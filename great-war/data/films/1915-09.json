@@ -1,0 +1,2329 @@
+{
+ "id": "1915-09",
+ "title": {
+  "en": "The Tsar at Mogilev",
+  "tr": "Mogilev'de Çar"
+ },
+ "grade": "lamp",
+ "poster": 30,
+ "cast": {
+  "nicholas": {
+   "ref": "nicholas"
+  },
+  "alexandra": {
+   "name": {
+    "en": "Empress Alexandra",
+    "tr": "İmparatoriçe Aleksandra"
+   },
+   "sex": "f",
+   "coat": "#7a7a76",
+   "skirt": "dress",
+   "skirtColor": "#76766f",
+   "apron": "#d8d4c8",
+   "collar": "low",
+   "hat": "nurse",
+   "hair": "bun",
+   "hairColor": "#7a4a2e",
+   "height": 1.78,
+   "build": 0.9,
+   "face": {
+    "long": 1.08,
+    "jaw": 0.95,
+    "age": 0.35
+   }
+  },
+  "nikolainik": {
+   "ref": "nikolainik",
+   "medals": 1,
+   "hat": "none"
+  },
+  "alekseev": {
+   "name": {
+    "en": "General Mikhail Alekseev",
+    "tr": "General Mihail Alekseyev"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "epaulettes": true,
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "none",
+   "glasses": true,
+   "mustache": "walrus",
+   "hair": "short",
+   "hairColor": "#8e8a82",
+   "brows": "bushy",
+   "height": 1.66,
+   "build": 0.95,
+   "right": "pen",
+   "face": {
+    "age": 0.6,
+    "width": 1.04
+   }
+  },
+  "boy": {
+   "name": {
+    "en": "Refugee boy",
+    "tr": "Mülteci çocuk"
+   },
+   "coat": "#5a4c3a",
+   "trousers": "#3a3228",
+   "skirt": "tunic",
+   "collar": "none",
+   "hat": "flatcap",
+   "hatColor": "#2e2a24",
+   "hair": "short",
+   "hairColor": "#6a5030",
+   "mustache": "none",
+   "beard": "none",
+   "stubble": false,
+   "height": 1.34,
+   "build": 0.8,
+   "face": {
+    "age": 0,
+    "width": 0.95
+   }
+  },
+  "soldier": {
+   "ref": "soldier-russian",
+   "coat": "#7d7858",
+   "skirt": "tunic",
+   "hat": "peaked",
+   "hatColor": "#6d6a4c",
+   "bandolier": true
+  },
+  "sentry": {
+   "ref": "soldier-russian",
+   "hat": "peaked",
+   "hatColor": "#6d6a4c",
+   "beard": "none"
+  },
+  "officer": {
+   "name": {
+    "en": "Russian officer",
+    "tr": "Rus subayı"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6d6a4c",
+   "mustache": "full",
+   "left": "paper"
+  },
+  "deputy": {
+   "name": {
+    "en": "Duma deputy",
+    "tr": "Duma milletvekili"
+   },
+   "coat": "#24242a",
+   "trousers": "#222226",
+   "skirt": "longcoat",
+   "collar": "wing",
+   "hat": "homburg",
+   "hatColor": "#1c1c20",
+   "mustache": "full",
+   "beard": "short"
+  }
+ },
+ "sources": [
+  "Alexandra to Nicholas, letter of 22 August (4 September) 1915, written in English; Letters of the Tsaritsa to the Tsar, 1914–1916 (1923)",
+  "Nicholas II, rescript to Grand Duke Nicholas, 23 August (5 September) 1915",
+  "Nicholas II, Order to the Army and Navy, 23 August (5 September) 1915",
+  "Nicholas to Alexandra, letter from Stavka, 25 August (7 September) 1915, written in English; The Letters of the Tsar to the Tsaritsa, 1914–1917 (1929)"
+ ],
+ "shots": [
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "season": "summer",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.95,
+     0.06,
+     -0.3
+    ],
+    "haystacks": 10,
+    "mist": false,
+    "trees": 1400
+   },
+   "actors": [
+    {
+     "id": "soldier",
+     "at": [
+      -26,
+      -2.2
+     ],
+     "face": -90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -31,
+         -2.4
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "c1",
+     "kind": "peasant",
+     "load": "bundles",
+     "riders": [
+      "peasant",
+      {
+       "sex": "f",
+       "coat": "#4a3a34",
+       "skirt": "dress",
+       "skirtColor": "#3a3030",
+       "hat": "none",
+       "hair": "bun"
+      }
+     ],
+     "path": [
+      [
+       40,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 2,
+     "offset": -30
+    },
+    {
+     "type": "oxcart",
+     "id": "c2",
+     "load": "hay",
+     "path": [
+      [
+       40,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "offset": -42
+    },
+    {
+     "type": "cart",
+     "id": "c3",
+     "kind": "farm",
+     "load": "furniture",
+     "path": [
+      [
+       40,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "offset": -20
+    },
+    {
+     "type": "crowd",
+     "id": "ref",
+     "styles": [
+      "worker"
+     ],
+     "n": 60,
+     "area": [
+      2,
+      1.4,
+      80,
+      3.2
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -40,
+       0
+      ]
+     ],
+     "speed": 1.2
+    },
+    {
+     "type": "crowd",
+     "id": "inf",
+     "styles": [
+      "russian"
+     ],
+     "n": 70,
+     "area": [
+      0,
+      -2.8,
+      90,
+      -0.9
+     ],
+     "face": -90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -40,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      110,
+      0,
+      -40
+     ],
+     "power": 60,
+     "range": 132
+    },
+    {
+     "type": "smoke",
+     "at": [
+      110,
+      2,
+      -40
+     ],
+     "n": 50,
+     "size1": 1400,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 3
+    },
+    {
+     "type": "fire",
+     "at": [
+      170,
+      0,
+      35
+     ],
+     "power": 50,
+     "range": 110.00000000000001
+    },
+    {
+     "type": "smoke",
+     "at": [
+      170,
+      2,
+      35
+     ],
+     "n": 50,
+     "size1": 1300,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 4
+    },
+    {
+     "type": "fire",
+     "at": [
+      240,
+      0,
+      -15
+     ],
+     "power": 50,
+     "range": 110.00000000000001
+    },
+    {
+     "type": "smoke",
+     "at": [
+      240,
+      2,
+      -15
+     ],
+     "n": 50,
+     "size1": 1600,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 5
+    },
+    {
+     "type": "fire",
+     "at": [
+      90,
+      0,
+      60
+     ],
+     "power": 40,
+     "range": 88
+    },
+    {
+     "type": "smoke",
+     "at": [
+      90,
+      2,
+      60
+     ],
+     "n": 50,
+     "size1": 1200,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "soldier",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -34,
+       0.7,
+       0.9
+      ],
+      "look": [
+       20,
+       2.6,
+       -0.2
+      ],
+      "fov": 38
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       -35,
+       0.7,
+       0.9
+      ],
+      "look": [
+       20,
+       2.7,
+       -0.2
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "fire",
+   "title": {
+    "t": 0.4,
+    "d": 4,
+    "en": "The Tsar at Mogilev",
+    "tr": "Mogilev'de Çar",
+    "sub": {
+     "en": "Eastern Front, summer 1915",
+     "tr": "Doğu Cephesi, 1915 yazı"
+    }
+   },
+   "in": "fade",
+   "exposure": 1
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "season": "summer",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.95,
+     0.06,
+     -0.3
+    ],
+    "haystacks": 10,
+    "mist": false,
+    "trees": 1400
+   },
+   "actors": [
+    {
+     "id": "boy",
+     "at": [
+      1.55,
+      0.4
+     ],
+     "y": 0.82,
+     "face": 80,
+     "pose": "sit",
+     "lookAt": [
+      120,
+      6,
+      -30
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "cb",
+     "kind": "peasant",
+     "load": "bundles",
+     "at": [
+      0,
+      0.4
+     ],
+     "face": -90,
+     "seed": 3
+    },
+    {
+     "type": "crowd",
+     "id": "ref",
+     "styles": [
+      "worker"
+     ],
+     "n": 24,
+     "area": [
+      -6,
+      1.6,
+      24,
+      3.2
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -30,
+       0
+      ]
+     ],
+     "speed": 1.2
+    },
+    {
+     "type": "crowd",
+     "id": "inf",
+     "styles": [
+      "russian"
+     ],
+     "n": 24,
+     "area": [
+      -6,
+      -2.8,
+      24,
+      -1.2
+     ],
+     "face": -90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -30,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      110,
+      0,
+      -40
+     ],
+     "power": 60,
+     "range": 132
+    },
+    {
+     "type": "smoke",
+     "at": [
+      110,
+      2,
+      -40
+     ],
+     "n": 50,
+     "size1": 1400,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 3
+    },
+    {
+     "type": "fire",
+     "at": [
+      170,
+      0,
+      35
+     ],
+     "power": 50,
+     "range": 110.00000000000001
+    },
+    {
+     "type": "smoke",
+     "at": [
+      170,
+      2,
+      35
+     ],
+     "n": 50,
+     "size1": 1300,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 4
+    },
+    {
+     "type": "embers",
+     "center": [
+      4,
+      3,
+      0
+     ],
+     "box": [
+      14,
+      8,
+      14
+     ],
+     "n": 160,
+     "opacity": 0.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "boy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.75,
+       1.6
+      ],
+      "look": [
+       40,
+       1.5,
+       -8
+      ],
+      "fov": 34
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -0.6,
+       1.72,
+       1.45
+      ],
+      "look": [
+       40,
+       1.6,
+       -8
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "grade": "fire",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "Since May, German and Austro-Hungarian armies have driven the Russians out of Poland.",
+     "tr": "Mayıs'tan beri Alman ve Avusturya-Macaristan orduları Rusları Polonya'dan söküp atıyor."
+    }
+   ]
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "season": "summer",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.95,
+     0.06,
+     -0.3
+    ],
+    "haystacks": 10,
+    "mist": false,
+    "trees": 1400
+   },
+   "actors": [
+    {
+     "id": "soldier",
+     "at": [
+      -22,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -31,
+         -1.6
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "c1",
+     "kind": "peasant",
+     "load": "bundles",
+     "riders": [
+      "peasant"
+     ],
+     "path": [
+      [
+       60,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 2,
+     "offset": -62
+    },
+    {
+     "type": "oxcart",
+     "id": "c2",
+     "load": "hay",
+     "path": [
+      [
+       60,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "offset": -45
+    },
+    {
+     "type": "cart",
+     "id": "c3",
+     "kind": "farm",
+     "load": "furniture",
+     "path": [
+      [
+       60,
+       0.4
+      ],
+      [
+       -90,
+       0.4
+      ]
+     ],
+     "speed": 1.2,
+     "offset": -30
+    },
+    {
+     "type": "crowd",
+     "id": "ref",
+     "styles": [
+      "worker"
+     ],
+     "n": 140,
+     "area": [
+      -18,
+      1.3,
+      90,
+      3.4
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -40,
+       0
+      ]
+     ],
+     "speed": 1.2
+    },
+    {
+     "type": "crowd",
+     "id": "inf",
+     "styles": [
+      "russian"
+     ],
+     "n": 130,
+     "area": [
+      -16,
+      -2.9,
+      110,
+      -0.9
+     ],
+     "face": -90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -40,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      110,
+      0,
+      -40
+     ],
+     "power": 60,
+     "range": 132
+    },
+    {
+     "type": "smoke",
+     "at": [
+      110,
+      2,
+      -40
+     ],
+     "n": 50,
+     "size1": 1400,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 3
+    },
+    {
+     "type": "fire",
+     "at": [
+      170,
+      0,
+      35
+     ],
+     "power": 50,
+     "range": 110.00000000000001
+    },
+    {
+     "type": "smoke",
+     "at": [
+      170,
+      2,
+      35
+     ],
+     "n": 50,
+     "size1": 1300,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 4
+    },
+    {
+     "type": "fire",
+     "at": [
+      240,
+      0,
+      -15
+     ],
+     "power": 50,
+     "range": 110.00000000000001
+    },
+    {
+     "type": "smoke",
+     "at": [
+      240,
+      2,
+      -15
+     ],
+     "n": 50,
+     "size1": 1600,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 5
+    },
+    {
+     "type": "fire",
+     "at": [
+      90,
+      0,
+      60
+     ],
+     "power": 40,
+     "range": 88
+    },
+    {
+     "type": "smoke",
+     "at": [
+      90,
+      2,
+      60
+     ],
+     "n": 50,
+     "size1": 1200,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 6
+    },
+    {
+     "type": "fire",
+     "at": [
+      150,
+      0,
+      -90
+     ],
+     "power": 40,
+     "range": 88
+    },
+    {
+     "type": "smoke",
+     "at": [
+      150,
+      2,
+      -90
+     ],
+     "n": 50,
+     "size1": 1300,
+     "life": 16,
+     "rise": 1.8,
+     "opacity": 0.5,
+     "seed": 7
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "soldier",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -44,
+       0.8,
+       1.2
+      ],
+      "look": [
+       20,
+       2.8,
+       -0.3
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       -58,
+       17,
+       2.5
+      ],
+      "look": [
+       25,
+       1,
+       -0.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "fire",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.1,
+     "who": "narrator",
+     "en": "The retreating army burns what it leaves behind. Millions of refugees walk east beside it.",
+     "tr": "Geri çekilen ordu arkasında bıraktığını yakıyor. Milyonlarca mülteci onunla birlikte doğuya yürüyor."
+    }
+   ],
+   "exposure": 1
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0,
+      -1.7
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "hat": "none",
+      "right": "document"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.79,
+      -1.15
+     ],
+     "power": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.25,
+       1.25,
+       0.6
+      ],
+      "look": [
+       -0.25,
+       1.5,
+       -1.9
+      ],
+      "fov": 36
+     },
+     {
+      "t": 7,
+      "pos": [
+       1.05,
+       1.25,
+       0.3
+      ],
+      "look": [
+       -0.25,
+       1.5,
+       -1.9
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "fill": 0.1,
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "Petrograd is afraid. Eight ministers sign a letter begging the Tsar not to take command himself.",
+     "tr": "Petrograd korku içinde. Sekiz bakan, Çar'a komutayı bizzat üstlenmemesi için yalvaran bir mektup imzalıyor."
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.85,
+      0.79,
+      -1.45
+     ],
+     "power": 3
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "at": [
+      0.05,
+      0.8,
+      -0.9
+     ],
+     "face": 0,
+     "w": 0.26,
+     "doc": {
+      "title": "Всемилостивейший Государь!",
+      "body": "Не поставьте нам в вину наше смелое и откровенное обращение к Вам…\n\nП. Харитонов\nА. Кривошеин\nС. Сазонов\nП. Барк\nН. Щербатов\nА. Самарин\nП. Игнатьев\nВ. Шаховской",
+      "tint": [
+       214,
+       202,
+       172
+      ]
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "letter",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.02,
+       1.13,
+       -0.5
+      ],
+      "look": [
+       0.06,
+       0.79,
+       -0.9
+      ],
+      "fov": 30
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       -0.02,
+       1.07,
+       -0.56
+      ],
+      "look": [
+       0.06,
+       0.79,
+       -0.91
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.7,
+     "who": "narrator",
+     "en": "They warn that defeat will then strike the throne itself.",
+     "tr": "Yenilginin o zaman doğrudan tahtı vuracağı uyarısında bulunuyorlar."
+    }
+   ],
+   "exposure": 0.5
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "desk": false,
+    "doors": [
+     {
+      "side": "back",
+      "u": 2.8,
+      "w": 1.6,
+      "h": 3.2,
+      "double": true,
+      "open": 0.8,
+      "beyond": "lit"
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0,
+      -1.75
+     ],
+     "face": 0,
+     "pose": "think",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "alexandra",
+     "at": [
+      2.8,
+      -3.75
+     ],
+     "face": -25,
+     "pose": "stand",
+     "lookAt": "nicholas"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.79,
+      -1.1
+     ],
+     "power": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.35,
+       1.1,
+       1.25
+      ],
+      "look": [
+       1.5,
+       1.55,
+       -2.9
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       -1.2,
+       1.1,
+       1
+      ],
+      "look": [
+       1.5,
+       1.55,
+       -2.9
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.05,
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "The Empress, and the holy man Rasputin, urge him on.",
+     "tr": "İmparatoriçe ve “ermiş” Rasputin ise onu yüreklendiriyor."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "forest",
+    "place": "birch",
+    "time": "night",
+    "weather": "clear",
+    "siding": true,
+    "mist": false,
+    "fogDensity": 0.008
+   },
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       6,
+       -26
+      ],
+      [
+       6,
+       240
+      ]
+     ],
+     "speed": 9,
+     "livery": "imperial",
+     "cars": [
+      "imperial",
+      "saloon",
+      "saloon",
+      "corridor"
+     ],
+     "lit": true,
+     "y": 0.52
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tr",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       1,
+       12
+      ],
+      "look": [
+       6.5,
+       2.4,
+       -16
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       1.4,
+       0.95,
+       11
+      ],
+      "look": [
+       6.5,
+       2.4,
+       -8
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "night",
+   "exposure": 1.3
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "night",
+    "weather": "fog",
+    "view": "forest",
+    "blinds": 0.2
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      -0.85,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "hat": "none",
+      "right": "paper"
+     }
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "nicholas",
+    "angle": 45,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.05
+   },
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.8,
+     "who": "alexandra",
+     "en": "You have fought this great fight for your country and throne — alone and with bravery and decision.",
+     "tr": "Bu büyük kavgayı vatanın ve tahtın için verdin; tek başına, cesaretle ve kararlılıkla.",
+     "src": "Alexandra to Nicholas, letter of 22 August (4 September) 1915, written in English; Letters of the Tsaritsa to the Tsar, 1914–1916 (1923)"
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "street",
+    "style": "warsaw",
+    "time": "day",
+    "weather": "fog",
+    "vista": false,
+    "clutter": 0.5
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      2.2,
+      -8.3
+     ],
+     "face": 0,
+     "pose": "present"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      -2.2,
+      -8.3
+     ],
+     "face": 0,
+     "pose": "present"
+    },
+    {
+     "id": "officer",
+     "at": [
+      0,
+      -8.8
+     ],
+     "face": 0,
+     "pose": "salute"
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "car",
+     "style": "tourer",
+     "hood": "up",
+     "color": "#1a1c20",
+     "driver": "chauffeur",
+     "path": [
+      [
+       -34,
+       2.5
+      ],
+      [
+       -1,
+       2.5
+      ]
+     ],
+     "speed": 6,
+     "accel": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6.2,
+       0.85,
+       -4.6
+      ],
+      "look": [
+       -7,
+       2.2,
+       -6.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       5.8,
+       0.85,
+       -4.7
+      ],
+      "look": [
+       -7,
+       2.2,
+       -6.6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "On 5 September the train reaches Mogilev, where the army's headquarters now stands above the Dnieper.",
+     "tr": "5 Eylül'de tren, ordu karargâhının artık Dinyeper'e bakan tepede durduğu Mogilev'e varıyor."
+    }
+   ],
+   "exposure": 0.6
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "nikolainik",
+     "at": [
+      -0.6,
+      -1.6
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": "nicholas",
+     "acts": [
+      {
+       "t": 1,
+       "pose": "bow",
+       "dur": 1
+      },
+      {
+       "t": 3.4,
+       "pose": "handshake",
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "nicholas",
+     "at": [
+      0.55,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "nikolainik",
+     "look": {
+      "hat": "none"
+     },
+     "acts": [
+      {
+       "t": 3.4,
+       "pose": "handshake",
+       "dur": 0.7
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      0,
+      1.9,
+      -3.72
+     ],
+     "y": 1.9,
+     "w": 2.6,
+     "face": 0,
+     "map": {
+      "region": "eastern-front",
+      "cities": [
+       "petrograd",
+       "riga",
+       "warsaw"
+      ],
+      "pins": [
+       {
+        "at": [
+         30.33,
+         53.9
+        ],
+        "t": 0
+       }
+      ],
+      "labels": [
+       {
+        "at": [
+         30.33,
+         53.6
+        ],
+        "en": "Mogilev",
+        "tr": "Mogilev"
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          23.6,
+          56.95
+         ],
+         [
+          24.4,
+          56.7
+         ],
+         [
+          25.5,
+          56.35
+         ],
+         [
+          26.5,
+          55.85
+         ],
+         [
+          26.7,
+          55.2
+         ],
+         [
+          26.4,
+          54.5
+         ],
+         [
+          26,
+          53.7
+         ],
+         [
+          25.9,
+          53.1
+         ],
+         [
+          26.1,
+          52.1
+         ],
+         [
+          25.7,
+          51.3
+         ],
+         [
+          25.6,
+          50.5
+         ],
+         [
+          25.6,
+          49.6
+         ],
+         [
+          25.9,
+          48.6
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.1
+       }
+      ]
+     }
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "nicholas",
+    "with": "nikolainik",
+    "angle": 25,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.3,
+    "shake": 0.04
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.7,
+     "who": "caption",
+     "en": "“…when the enemy has penetrated into the interior of the Empire, to take the supreme command of the active forces…”",
+     "tr": "“…düşman İmparatorluğun içlerine girmişken, muharip kuvvetlerin başkomutanlığını üstlenmek…”",
+     "src": "Nicholas II, rescript to Grand Duke Nicholas, 23 August (5 September) 1915"
+    }
+   ]
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "day",
+    "weather": "overcast",
+    "table": false
+   },
+   "actors": [
+    {
+     "id": "alekseev",
+     "at": [
+      0.2,
+      -0.95
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": "mt"
+    },
+    {
+     "id": "nicholas",
+     "at": [
+      1.3,
+      -0.75
+     ],
+     "face": -35,
+     "pose": "behind",
+     "look": {
+      "hat": "none"
+     },
+     "lookAt": "mt"
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      0.2,
+      0
+     ],
+     "w": 2,
+     "d": 1.2,
+     "map": "europe"
+    },
+    {
+     "type": "papers",
+     "kind": "telegrams",
+     "at": [
+      -0.4,
+      0.8,
+      -0.3
+     ],
+     "n": 6,
+     "spread": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "alekseev",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.75,
+       2.3
+      ],
+      "look": [
+       0.6,
+       1.2,
+       -0.8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.8,
+      "pos": [
+       -0.7,
+       1.7,
+       1.9
+      ],
+      "look": [
+       0.6,
+       1.2,
+       -0.8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "The Grand Duke, popular with the troops, is sent to the Caucasus.",
+     "tr": "Askerlerin sevdiği Grandük Kafkasya'ya gönderiliyor."
+    },
+    {
+     "t": 4.6,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "The real work passes to the chief of staff, General Alekseev.",
+     "tr": "Asıl iş kurmay başkanı General Alekseyev'e kalıyor."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "square",
+    "preset": "generic",
+    "style": "petrograd",
+    "time": "night",
+    "weather": "clear",
+    "monument": false,
+    "lampsLit": true,
+    "clutter": 0
+   },
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      0,
+      -4
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "left": "none",
+      "right": "paper"
+     }
+    },
+    {
+     "id": "sentry",
+     "at": [
+      0.9,
+      -3.8
+     ],
+     "face": -30,
+     "pose": "stand",
+     "look": {
+      "right": "lamp"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "ranks",
+     "styles": [
+      "russian"
+     ],
+     "n": 60,
+     "at": [
+      0,
+      3
+     ],
+     "rows": {
+      "cols": 12,
+      "spacing": [
+       0.85,
+       1.3
+      ]
+     },
+     "face": 180,
+     "mode": "idle"
+    },
+    {
+     "type": "oillamp",
+     "id": "lantern",
+     "kind": "hurricane",
+     "at": [
+      0.85,
+      1.05,
+      -3.5
+     ],
+     "power": 6,
+     "range": 14,
+     "flicker": true
+    },
+    {
+     "type": "crate",
+     "at": [
+      -1.1,
+      -3.4
+     ],
+     "size": 0.5
+    },
+    {
+     "type": "oillamp",
+     "id": "lantern2",
+     "kind": "hurricane",
+     "at": [
+      -1.1,
+      0.52,
+      -3.4
+     ],
+     "power": 5,
+     "range": 12,
+     "flicker": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "steam",
+     "at": [
+      0,
+      1.7,
+      -0.5
+     ],
+     "n": 30,
+     "spread": 4,
+     "rise": 0.4,
+     "life": 3,
+     "size0": 20,
+     "size1": 90,
+     "opacity": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.2,
+       1.95,
+       -6.6
+      ],
+      "look": [
+       0.7,
+       1.35,
+       2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8,
+      "pos": [
+       -1,
+       1.95,
+       -6.1
+      ],
+      "look": [
+       0.7,
+       1.35,
+       2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "caption",
+     "en": "“…we shall fulfil our holy duty to defend the motherland to the end, and shall not disgrace the Russian land.”",
+     "tr": "“…vatanı sonuna kadar savunma kutsal görevimizi yerine getirecek ve Rus toprağını utandırmayacağız.”",
+     "src": "Nicholas II, Order to the Army and Navy, 23 August (5 September) 1915"
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "room",
+    "style": "bedroom",
+    "time": "night",
+    "weather": "clear",
+    "dress": "sparse",
+    "lamps": false,
+    "chandelier": false
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0.9,
+      -1.6
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "hat": "none",
+      "right": "pen",
+      "collar": "low"
+     },
+     "acts": [
+      {
+       "t": 3.2,
+       "look": [
+        0.62,
+        0.95,
+        -0.9
+       ]
+      },
+      {
+       "t": 5,
+       "look": [
+        0.9,
+        0.78,
+        -1
+       ]
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "plain",
+     "w": 1,
+     "d": 0.7,
+     "at": [
+      0.9,
+      -1
+     ]
+    },
+    {
+     "type": "candles",
+     "id": "cand",
+     "kind": "sticks",
+     "n": 2,
+     "at": [
+      1.3,
+      -0.8
+     ],
+     "y": 0.76,
+     "power": 1.2
+    },
+    {
+     "type": "document",
+     "id": "page",
+     "at": [
+      0.95,
+      0.77,
+      -1.05
+     ],
+     "face": 180,
+     "w": 0.2,
+     "doc": {
+      "title": "",
+      "body": "…"
+     }
+    },
+    {
+     "type": "bed",
+     "kind": "camp",
+     "at": [
+      -1.4,
+      -1.7
+     ],
+     "face": 90
+    },
+    {
+     "type": "icon",
+     "kind": "icon",
+     "at": [
+      1.9,
+      -2.7
+     ],
+     "y": 1.9,
+     "face": 0
+    },
+    {
+     "type": "portrait",
+     "kind": "lady",
+     "at": [
+      1.25,
+      -1.2
+     ],
+     "y": 0.77,
+     "w": 0.16,
+     "h": 0.22,
+     "face": 200
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "nicholas",
+    "angle": -30,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.3,
+    "shake": 0.04
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "right",
+    "angle": 40,
+    "elev": 5,
+    "power": 3,
+    "color": "#ffc27a"
+   },
+   "fill": 0.08,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.8,
+     "who": "nicholas",
+     "en": "Thank God it is all over, and here I am with this new responsibility on my shoulders.",
+     "tr": "Tanrı'ya şükür her şey bitti; işte omuzlarımda bu yeni sorumlulukla buradayım.",
+     "src": "Nicholas to Alexandra, letter from Stavka, 25 August (7 September) 1915, written in English; The Letters of the Tsar to the Tsaritsa, 1914–1917 (1929)"
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "dusk",
+    "weather": "fog",
+    "lampsLit": true,
+    "vista": false
+   },
+   "actors": [
+    {
+     "id": "deputy",
+     "at": [
+      3,
+      -8.2
+     ],
+     "face": -95,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -10,
+         -8.4
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "deputy2",
+     "as": "deputy",
+     "at": [
+      4.6,
+      -7.6
+     ],
+     "face": -95,
+     "pose": "stand",
+     "look": {
+      "beard": "none",
+      "hat": "bowler"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -8,
+         -7.8
+        ]
+       ],
+       "speed": 1.05
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "deps",
+     "styles": [
+      "civilian"
+     ],
+     "n": 14,
+     "area": [
+      -12,
+      -9.4,
+      -2,
+      -7.4
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -10,
+       0
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "deputy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       1.3,
+       -5.5
+      ],
+      "look": [
+       -10,
+       2.2,
+       -8.6
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       9.2,
+       1.3,
+       -5.6
+      ],
+      "look": [
+       -12,
+       2.2,
+       -8.6
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "On 16 September the Duma is sent home. In the capital, the Empress and Rasputin gain a free hand.",
+     "tr": "16 Eylül'de Duma tatil ediliyor. Başkentte İmparatoriçe ile Rasputin'in önü açılıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "dusk",
+    "weather": "clear",
+    "chandelier": false,
+    "dress": false,
+    "windows": {
+     "n": 1
+    },
+    "sunElev": 8
+   },
+   "props": [
+    {
+     "type": "portrait",
+     "id": "tsar",
+     "kind": "uniform",
+     "at": [
+      5.85,
+      -0.5
+     ],
+     "y": 2.8,
+     "w": 1.3,
+     "h": 1.75,
+     "face": -90
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tsar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       1.8,
+       3.2
+      ],
+      "look": [
+       5.85,
+       2.7,
+       -0.5
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       2.2,
+       2.25,
+       0.6
+      ],
+      "look": [
+       5.85,
+       2.75,
+       -0.5
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "From now on every defeat carries the Tsar's name. Eighteen months later, it will cost him his throne.",
+     "tr": "Artık her yenilgi Çar'ın adını taşıyor. On sekiz ay sonra bu, ona tahtını kaybettirecek."
+    }
+   ],
+   "out": "fade",
+   "key": {
+    "on": "tsar",
+    "side": "left",
+    "angle": 50,
+    "elev": 15,
+    "power": 4,
+    "color": "#ffcf9a"
+   },
+   "exposure": 0.75,
+   "fill": 0.05
+  }
+ ]
+}

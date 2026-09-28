@@ -1,0 +1,2149 @@
+{
+ "id": "1916-01",
+ "title": {
+  "en": "The Last Boat",
+  "tr": "Son Tekne"
+ },
+ "grade": "overcast",
+ "poster": 50,
+ "cast": {
+  "tommy": {
+   "ref": "soldier-british-1914",
+   "skirt": "greatcoat",
+   "name": {
+    "en": "British soldier",
+    "tr": "İngiliz askeri"
+   }
+  },
+  "navy": {
+   "ref": "officer-navy",
+   "coat": "#1c1e20",
+   "trousers": "#1c1e20",
+   "skirt": "longcoat",
+   "right": "lamp",
+   "mustache": "full",
+   "name": {
+    "en": "Beach master",
+    "tr": "İskele subayı"
+   }
+  },
+  "nco": {
+   "ref": "soldier-british-1914",
+   "skirt": "greatcoat",
+   "right": "none",
+   "name": {
+    "en": "British sergeant",
+    "tr": "İngiliz çavuşu"
+   }
+  },
+  "otto": {
+   "ref": "soldier-ottoman"
+  },
+  "mehmet": {
+   "ref": "soldier-ottoman",
+   "skirt": "greatcoat"
+  },
+  "officer": {
+   "ref": "officer-ottoman",
+   "skirt": "greatcoat",
+   "name": {
+    "en": "Ottoman officer",
+    "tr": "Osmanlı subayı"
+   }
+  }
+ },
+ "sources": [],
+ "shots": [
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "day",
+    "weather": "overcast",
+    "fort": false,
+    "ships": 0,
+    "sunDir": [
+     0.3,
+     0.35,
+     -1
+    ]
+   },
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -95,
+      21.95,
+      -62
+     ],
+     "t": 0.4,
+     "size": 3.2,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -60,
+      21.17,
+      -66
+     ],
+     "t": 1.5,
+     "size": 3.6,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -125,
+      25.15,
+      -70
+     ],
+     "t": 2.5,
+     "size": 3.2,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -30,
+      21.49,
+      -60
+     ],
+     "t": 3.4,
+     "size": 3.8,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -78,
+      21.45,
+      -75
+     ],
+     "t": 4.4,
+     "size": 3.4,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -110,
+      21.58,
+      -58
+     ],
+     "t": 5.3,
+     "size": 3.2,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -80,
+      24,
+      -75
+     ],
+     "n": 30,
+     "spread": 40,
+     "rise": 0.6,
+     "life": 14,
+     "size0": 6000,
+     "size1": 26000,
+     "color0": "#4a4642",
+     "color1": "#9a968e",
+     "opacity": 0.5,
+     "wind": 0.8
+    }
+   ],
+   "props": [
+    {
+     "type": "ship",
+     "kind": "destroyer",
+     "at": [
+      -60,
+      520
+     ],
+     "face": 100,
+     "speed": 0,
+     "smoke": "light"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "beach",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -175,
+       1.6,
+       -6
+      ],
+      "look": [
+       -60,
+       22,
+       -58
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       -172,
+       1.7,
+       -6.5
+      ],
+      "look": [
+       -60,
+       22,
+       -58
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "title": {
+    "t": 0.4,
+    "d": 4.4,
+    "en": "THE LAST BOAT",
+    "tr": "SON TEKNE",
+    "sub": {
+     "en": "Helles, Gallipoli. 7 January 1916.",
+     "tr": "Seddülbahir, Gelibolu. 7 Ocak 1916."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "front": "gallipoli",
+    "cover": false,
+    "layout": "straight",
+    "slope": 0.08,
+    "time": "day",
+    "weather": "overcast",
+    "dress": 0.9
+   },
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -0.6,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "crouch"
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      1,
+      -0.95
+     ],
+     "face": 175,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 3.4,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      2.5,
+      0.1
+     ],
+     "face": 210,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 1.3,
+       "gesture": "flinch"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -3,
+      0.4,
+      -9
+     ],
+     "t": 1.1,
+     "size": 1.5,
+     "flash": 0.2,
+     "shake": 0.5
+    },
+    {
+     "type": "explosion",
+     "at": [
+      2.5,
+      0.4,
+      -12
+     ],
+     "t": 3.3,
+     "size": 1.7,
+     "flash": 0.2,
+     "shake": 0.5
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -6,
+      0.4,
+      -7.5
+     ],
+     "t": 4.9,
+     "size": 1.4,
+     "flash": 0.2,
+     "shake": 0.5
+    },
+    {
+     "type": "dust",
+     "n": 300,
+     "box": [
+      5,
+      2,
+      3
+     ],
+     "opacity": 0.35
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tommy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.6,
+       1.25,
+       2.1
+      ],
+      "look": [
+       -0.6,
+       -0.4,
+       -3
+      ],
+      "fov": 46
+     },
+     {
+      "t": 6,
+      "pos": [
+       2.4,
+       1.2,
+       1.9
+      ],
+      "look": [
+       -0.6,
+       -0.4,
+       -3
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5,
+     "who": "narrator",
+     "en": "Three weeks after Anzac and Suvla, only Helles was left.",
+     "tr": "Arıburnu ve Anafartalar'dan üç hafta sonra geriye yalnızca Seddülbahir kalmıştı."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "weather": "overcast",
+    "ships": 0,
+    "sunDir": [
+     0.15,
+     0.22,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "attack",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 46,
+     "area": [
+      -16,
+      -5,
+      16,
+      3
+     ],
+     "face": 0,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       -21
+      ],
+      [
+       0,
+       -5
+      ]
+     ],
+     "speed": 2.6,
+     "seed": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "otto",
+     "at": [
+      -2.2,
+      -13.5
+     ],
+     "face": 0,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0,
+       "run": [
+        [
+         -2,
+         -2
+        ]
+       ],
+       "speed": 2.4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      7,
+      -1.67,
+      -16
+     ],
+     "t": 2.2,
+     "size": 1.3,
+     "flash": 0.15,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -9,
+      -5.54,
+      -20
+     ],
+     "t": 4.1,
+     "size": 1.4,
+     "flash": 0.15,
+     "shake": 0.2
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      -4,
+      -24
+     ],
+     "n": 20,
+     "spread": 18,
+     "rise": 0.4,
+     "life": 10,
+     "size0": 4000,
+     "size1": 14000,
+     "color0": "#8a8680",
+     "color1": "#c8c4bc",
+     "opacity": 0.4,
+     "wind": 0.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "otto",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       0.4,
+       0.5
+      ],
+      "look": [
+       -0.8,
+       1.9,
+       -30
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6,
+      "pos": [
+       1.1,
+       0.38,
+       0.1
+      ],
+      "look": [
+       -0.8,
+       1.9,
+       -30
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "Liman von Sanders struck it with a heavy bombardment and an infantry attack.",
+     "tr": "Liman von Sanders buraya ağır bir bombardıman ve piyade hücumuyla yüklendi."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "front": "gallipoli",
+    "cover": false,
+    "layout": "straight",
+    "slope": 0.08,
+    "time": "day",
+    "weather": "overcast",
+    "dress": 0.9
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "mg",
+     "kind": "vickers",
+     "at": [
+      0.25,
+      -1.9
+     ],
+     "face": 180,
+     "burst": [
+      [
+       0.3,
+       2.4
+      ],
+      [
+       3.2,
+       5.6
+      ]
+     ]
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -14,
+      -3,
+      14,
+      3
+     ],
+     "face": 180,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       -26
+      ],
+      [
+       0,
+       -40
+      ]
+     ],
+     "speed": 1.8,
+     "seed": 9
+    }
+   ],
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      0.2,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "crouch"
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      -1.3,
+      -0.95
+     ],
+     "face": 185,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      1.7,
+      -0.95
+     ],
+     "face": 175,
+     "pose": "rifle_aim"
+    }
+   ],
+   "fx": [
+    {
+     "type": "groundsmoke",
+     "area": [
+      -30,
+      -40,
+      30,
+      -14
+     ],
+     "opacity": 0.5
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -8,
+      -1.5,
+      -30
+     ],
+     "t": 1.4,
+     "size": 1.6,
+     "flash": 0.1,
+     "shake": 0.1
+    },
+    {
+     "type": "explosion",
+     "at": [
+      9,
+      -2,
+      -36
+     ],
+     "t": 4.6,
+     "size": 1.8,
+     "flash": 0.1,
+     "shake": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tommy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.05,
+       0.5
+      ],
+      "look": [
+       0.8,
+       -0.2,
+       -14
+      ],
+      "fov": 46
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -0.45,
+       1.02,
+       0.35
+      ],
+      "look": [
+       0.8,
+       -0.2,
+       -14
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.9,
+     "who": "narrator",
+     "en": "The attack was beaten off. The British garrison, already thinned out, had only one more night to hold.",
+     "tr": "Hücum püskürtüldü. Zaten azaltılmış olan İngiliz garnizonunun dayanması gereken tek bir gece kalmıştı."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dusk",
+    "weather": "rain",
+    "fort": false,
+    "piers": true,
+    "stores": true,
+    "waves": 0.7
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "hulk",
+     "kind": "cargo",
+     "at": [
+      -66,
+      72
+     ],
+     "face": 95,
+     "speed": 0,
+     "smoke": false,
+     "y": -5.2,
+     "heel": 6,
+     "lights": false
+    },
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "cutter",
+     "at": [
+      -55.5,
+      38
+     ],
+     "face": 0,
+     "men": 12,
+     "hat": "cap",
+     "rowers": true
+    },
+    {
+     "type": "boat",
+     "id": "b2",
+     "kind": "whaler",
+     "at": [
+      -64.5,
+      50
+     ],
+     "face": 180,
+     "men": 10,
+     "hat": "cap",
+     "rowers": true,
+     "seed": 3
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british14"
+     ],
+     "n": 26,
+     "rows": {
+      "cols": 2,
+      "spacing": [
+       0.9,
+       1.3
+      ]
+     },
+     "face": 5,
+     "mode": "walk",
+     "path": [
+      [
+       -50,
+       -34
+      ],
+      [
+       -57,
+       -8
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 4
+    },
+    {
+     "type": "mule",
+     "at": [
+      -22,
+      -20
+     ],
+     "face": 80
+    },
+    {
+     "type": "mule",
+     "at": [
+      -19.5,
+      -21
+     ],
+     "face": 95
+    }
+   ],
+   "actors": [
+    {
+     "id": "nco",
+     "at": [
+      -55.5,
+      -6
+     ],
+     "face": 200,
+     "pose": "point"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nco",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -38,
+       9,
+       -36
+      ],
+      "look": [
+       -62,
+       2,
+       40
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       -39,
+       8.6,
+       -34
+      ],
+      "look": [
+       -62,
+       2,
+       40
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "8 January. At dusk the final parties began to file down to the beaches.",
+     "tr": "8 Ocak. Hava kararırken son gruplar sahillere inmeye başladı."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dusk",
+    "weather": "rain",
+    "fort": false,
+    "piers": true,
+    "stores": true,
+    "waves": 0.7
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "hulk",
+     "kind": "cargo",
+     "at": [
+      -66,
+      72
+     ],
+     "face": 95,
+     "speed": 0,
+     "smoke": false,
+     "y": -5.2,
+     "heel": 6,
+     "lights": false
+    },
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "cutter",
+     "at": [
+      -55.5,
+      30
+     ],
+     "face": 0,
+     "men": 10,
+     "hat": "cap",
+     "rowers": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "navy",
+     "at": [
+      -57.6,
+      -4.5
+     ],
+     "face": 160,
+     "pose": "wave",
+     "lookAt": "tommy"
+    },
+    {
+     "id": "tommy",
+     "at": [
+      -54,
+      -13
+     ],
+     "face": 330,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -58.6,
+         -3
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      -52.5,
+      -15.5
+     ],
+     "face": 330,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -57.6,
+         -5.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      -51,
+      -18
+     ],
+     "face": 330,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         -56.4,
+         -7.6
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      -63.5,
+      -0.3,
+      8
+     ],
+     "t": 1.2,
+     "size": 0.6
+    },
+    {
+     "type": "splash",
+     "at": [
+      -52,
+      -0.3,
+      14
+     ],
+     "t": 3.8,
+     "size": 0.7
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "navy",
+    "angle": -30,
+    "elev": -6
+   },
+   "key": {
+    "on": "navy",
+    "side": "left",
+    "angle": 50,
+    "elev": 25,
+    "power": 5,
+    "color": "#ffc890"
+   },
+   "fill": 0.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "A rising wind whipped up the sea. The sailors had hours, not days, to get everyone off.",
+     "tr": "Giderek sertleşen rüzgâr denizi kabarttı. Denizcilerin herkesi gemilere almak için günleri değil, saatleri vardı."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "front": "gallipoli",
+    "cover": false,
+    "layout": "straight",
+    "slope": 0.08,
+    "time": "night",
+    "weather": "storm",
+    "dress": 0.7
+   },
+   "props": [
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "hurricane",
+     "at": [
+      0.9,
+      0.35
+     ],
+     "power": 7,
+     "flicker": 0.3
+    },
+    {
+     "type": "wirebelt",
+     "path": [
+      [
+       -2.4,
+       -0.9
+      ],
+      [
+       -2.2,
+       0.8
+      ]
+     ],
+     "kind": "concertina"
+    }
+   ],
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -1.4,
+      0.1
+     ],
+     "face": 270,
+     "pose": "crouch",
+     "lookAt": [
+      -2.3,
+      -1.2,
+      0
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      0.4,
+      0.2
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "lookAt": [
+      0.6,
+      -1.4,
+      -0.3
+     ]
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      1.6,
+      0.2
+     ],
+     "face": 250,
+     "pose": "stand",
+     "lookAt": "t2"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      0.62,
+      -1.3,
+      -0.25
+     ],
+     "n": 20,
+     "size0": 60,
+     "size1": 12,
+     "spread": 0.05,
+     "rise": 0.25,
+     "power": 2.5,
+     "range": 4,
+     "t0": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       1.15,
+       -2.5
+      ],
+      "look": [
+       -0.5,
+       -1,
+       0.2
+      ],
+      "fov": 46
+     },
+     {
+      "t": 8,
+      "pos": [
+       1.5,
+       1.1,
+       -2.3
+      ],
+      "look": [
+       -0.5,
+       -1,
+       0.2
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "The last rear parties closed the gaps in the wire behind them and lit the long fuses to the ammunition dumps.",
+     "tr": "Son artçı gruplar arkalarındaki tel örgülerin geçitlerini kapattı ve cephaneliklere uzanan uzun fitilleri ateşledi."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "night",
+    "weather": "storm",
+    "fort": false,
+    "piers": true,
+    "stores": true,
+    "waves": 0.8
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "hulk",
+     "kind": "cargo",
+     "at": [
+      -66,
+      72
+     ],
+     "face": 95,
+     "speed": 0,
+     "smoke": false,
+     "y": -5.2,
+     "heel": 6,
+     "lights": false
+    },
+    {
+     "type": "boat",
+     "id": "last",
+     "kind": "cutter",
+     "path": [
+      [
+       -56,
+       20
+      ],
+      [
+       -51,
+       34
+      ]
+     ],
+     "speed": 1.1,
+     "men": 14,
+     "hat": "cap",
+     "rowers": true,
+     "rowing": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -30,
+      0.9299999999999999,
+      -14
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 7,
+     "spread": 5,
+     "size0": 1800,
+     "size1": 500,
+     "power": 160,
+     "range": 110
+    },
+    {
+     "type": "fire",
+     "at": [
+      -4,
+      1.13,
+      -18
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 4.2,
+     "spread": 3,
+     "size0": 1080,
+     "size1": 300,
+     "power": 96,
+     "range": 66
+    },
+    {
+     "type": "fire",
+     "at": [
+      60,
+      1.06,
+      -15
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 6.3,
+     "spread": 4.5,
+     "size0": 1620,
+     "size1": 450,
+     "power": 144,
+     "range": 99
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -30,
+      2,
+      -14
+     ],
+     "n": 30,
+     "spread": 8,
+     "rise": 1.2,
+     "life": 14,
+     "size0": 3000,
+     "size1": 16000,
+     "color0": "#2a2420",
+     "color1": "#6a5a4a",
+     "opacity": 0.5,
+     "wind": 0.9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "last",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -43,
+       1.2,
+       46
+      ],
+      "look": [
+       -50,
+       3,
+       -10
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -43.5,
+       1.3,
+       45
+      ],
+      "look": [
+       -50,
+       3,
+       -10
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 1.4,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.5,
+     "who": "caption",
+     "en": "9 January 1916, before 4 a.m. The last lighters leave Helles.",
+     "tr": "9 Ocak 1916, saat 04.00'ten önce. Son mavnalar Seddülbahir'den ayrılıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "night",
+    "weather": "storm",
+    "fort": false,
+    "piers": true,
+    "stores": true,
+    "waves": 0.8
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "hulk",
+     "kind": "cargo",
+     "at": [
+      -66,
+      72
+     ],
+     "face": 95,
+     "speed": 0,
+     "smoke": false,
+     "y": -5.2,
+     "heel": 6,
+     "lights": false
+    },
+    {
+     "type": "tow",
+     "id": "tow",
+     "at": [
+      -34,
+      70
+     ],
+     "face": 70,
+     "speed": 2,
+     "boats": 3,
+     "men": 20,
+     "hat": "cap"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -30,
+      0.9299999999999999,
+      -14
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 7,
+     "spread": 5,
+     "size0": 1800,
+     "size1": 500,
+     "power": 160,
+     "range": 110
+    },
+    {
+     "type": "fire",
+     "at": [
+      -4,
+      1.13,
+      -18
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 4.2,
+     "spread": 3,
+     "size0": 1080,
+     "size1": 300,
+     "power": 96,
+     "range": 66
+    },
+    {
+     "type": "fire",
+     "at": [
+      60,
+      1.06,
+      -15
+     ],
+     "n": 90,
+     "life": 2.2,
+     "rise": 6.3,
+     "spread": 4.5,
+     "size0": 1620,
+     "size1": 450,
+     "power": 144,
+     "range": 99
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -24,
+      1.71,
+      -18
+     ],
+     "t": 0.7,
+     "size": 8,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      58,
+      1.9300000000000002,
+      -20
+     ],
+     "t": 2.3,
+     "size": 9,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -96,
+      3.09,
+      -26
+     ],
+     "t": 3.8,
+     "size": 8,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      20,
+      2.1799999999999997,
+      -24
+     ],
+     "t": 5,
+     "size": 8.5,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -44,
+      0.45,
+      -6
+     ],
+     "t": 6,
+     "size": 2.5,
+     "flash": 0.15,
+     "shake": 0.15
+    },
+    {
+     "type": "explosion",
+     "at": [
+      34,
+      0.21000000000000002,
+      -4
+     ],
+     "t": 6.7,
+     "size": 2.5,
+     "flash": 0.15,
+     "shake": 0.15
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tow",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       2.2,
+       112
+      ],
+      "look": [
+       -20,
+       12,
+       -20
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       -10,
+       2.4,
+       106
+      ],
+      "look": [
+       -21,
+       12,
+       -20
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Behind them the dumps blew up and lit the peninsula. Ottoman guns opened fire on empty beaches.",
+     "tr": "Arkalarında cephanelikler havaya uçarak yarımadayı aydınlattı. Osmanlı topları boş sahillere ateş açtı."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "front": "gallipoli",
+    "cover": false,
+    "layout": "straight",
+    "slope": 0.08,
+    "time": "dawn",
+    "weather": "overcast",
+    "dress": 1
+   },
+   "props": [
+    {
+     "type": "crate",
+     "at": [
+      1.2,
+      0.3
+     ],
+     "seed": 2
+    },
+    {
+     "type": "crate",
+     "kind": "ammo",
+     "at": [
+      -1.8,
+      0.4
+     ],
+     "seed": 5
+    },
+    {
+     "type": "document",
+     "at": [
+      0.2,
+      -1.33,
+      0.1
+     ],
+     "doc": {
+      "title": "",
+      "body": ""
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "mehmet",
+     "at": [
+      -0.8,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -0.8,
+         -0.95
+        ],
+        [
+         -0.6,
+         0.1
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "as": "mehmet",
+     "at": [
+      0.9,
+      -3.6
+     ],
+     "face": 350,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 1.6,
+       "walk": [
+        [
+         0.9,
+         -0.95
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "as": "mehmet",
+     "at": [
+      -2.4,
+      -3.8
+     ],
+     "face": 10,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.8,
+       -0.55,
+       0.35
+      ],
+      "look": [
+       -0.6,
+       1,
+       -2
+      ],
+      "fov": 46
+     },
+     {
+      "t": 6,
+      "pos": [
+       2.6,
+       -0.5,
+       0.35
+      ],
+      "look": [
+       -0.6,
+       1,
+       -2
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "At first light Ottoman soldiers climbed into the empty trenches.",
+     "tr": "Gün ağarırken Osmanlı askerleri boş siperlere indi."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dawn",
+    "weather": "overcast",
+    "ships": 0
+   },
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      238,
+      16
+     ],
+     "face": 330,
+     "pose": "behind"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       243,
+       37.699999999999996,
+       8.5
+      ],
+      "look": [
+       150,
+       8,
+       160
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6,
+      "pos": [
+       243.4,
+       37.699999999999996,
+       9.2
+      ],
+      "look": [
+       150,
+       8,
+       160
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "For the first time since April, no enemy soldier stood on the peninsula.",
+     "tr": "Nisan'dan beri ilk kez yarımadada tek bir düşman askeri kalmamıştı."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dawn",
+    "weather": "overcast",
+    "ships": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 30,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       1,
+       1.4
+      ]
+     },
+     "face": 250,
+     "mode": "walk",
+     "path": [
+      [
+       172,
+       -12
+      ],
+      [
+       146,
+       -2
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 6
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      138,
+      1,
+      -12
+     ],
+     "n": 26,
+     "spread": 10,
+     "rise": 0.8,
+     "life": 16,
+     "size0": 5000,
+     "size1": 24000,
+     "color0": "#3a3632",
+     "color1": "#8a847a",
+     "opacity": 0.55,
+     "wind": 0.7
+    },
+    {
+     "type": "smoke",
+     "at": [
+      168,
+      4,
+      -22
+     ],
+     "n": 20,
+     "spread": 8,
+     "rise": 0.7,
+     "life": 16,
+     "size0": 4000,
+     "size1": 18000,
+     "color0": "#3a3632",
+     "color1": "#8a847a",
+     "opacity": 0.5,
+     "wind": 0.7,
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fort",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       100,
+       1.6,
+       2
+      ],
+      "look": [
+       250,
+       26,
+       -40
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       98,
+       1.7,
+       3
+      ],
+      "look": [
+       250,
+       26,
+       -40
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.5,
+     "who": "caption",
+     "en": "Seddülbahir, 9 January 1916. The Gallipoli campaign is over.",
+     "tr": "Seddülbahir, 9 Ocak 1916. Çanakkale Savaşları sona erdi."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "dusk",
+    "weather": "clear",
+    "ships": 3,
+    "sunDir": [
+     -1,
+     0.07,
+     0.22
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 56,
+     "rows": {
+      "cols": 2,
+      "spacing": [
+       0.9,
+       1.3
+      ]
+     },
+     "face": 270,
+     "mode": "march",
+     "path": [
+      [
+       -4,
+       0
+      ],
+      [
+       -40,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 8
+    },
+    {
+     "type": "limber",
+     "path": [
+      [
+       2,
+       -2.4
+      ],
+      [
+       -40,
+       -2.4
+      ]
+     ],
+     "speed": 1.2,
+     "crew": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full"
+     }
+    },
+    {
+     "type": "cart",
+     "kind": "ox",
+     "load": "sacks",
+     "path": [
+      [
+       9,
+       2.2
+      ],
+      [
+       -40,
+       2.2
+      ]
+     ],
+     "speed": 1.1,
+     "driver": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full"
+     }
+    },
+    {
+     "type": "cross",
+     "at": [
+      -9,
+      6
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -15,
+      7.5
+     ]
+    },
+    {
+     "type": "headstone",
+     "at": [
+      -6,
+      -5.5
+     ]
+    },
+    {
+     "type": "headstone",
+     "at": [
+      -12,
+      -6.5
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12,
+       1.1,
+       1.4
+      ],
+      "look": [
+       -60,
+       1.8,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       11,
+       1.1,
+       1.3
+      ],
+      "look": [
+       -60,
+       1.8,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "Counting the sick, the two sides had lost around half a million men or more.",
+     "tr": "Hastalar da sayılınca iki tarafın kaybı yarım milyonu buluyor ya da aşıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "dusk",
+    "weather": "clear",
+    "ships": 3,
+    "sunDir": [
+     -1,
+     0.07,
+     0.22
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 110,
+     "rows": {
+      "cols": 2,
+      "spacing": [
+       0.9,
+       1.3
+      ]
+     },
+     "face": 270,
+     "mode": "march",
+     "path": [
+      [
+       30,
+       0
+      ],
+      [
+       -20,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 8
+    },
+    {
+     "type": "limber",
+     "path": [
+      [
+       40,
+       -2.4
+      ],
+      [
+       -20,
+       -2.4
+      ]
+     ],
+     "speed": 1.2,
+     "crew": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       2,
+       7
+      ],
+      "look": [
+       -40,
+       1,
+       -6
+      ],
+      "fov": 44
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       70,
+       150,
+       150
+      ],
+      "look": [
+       -60,
+       -80,
+       -1300
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "The victorious divisions now marched away, to Iraq, to the Caucasus, and soon to Galicia. The war went on.",
+     "tr": "Zafer kazanan tümenler şimdi Irak'a, Kafkasya'ya ve yakında Galiçya'ya doğru yola çıkıyordu. Savaş sürüyordu."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
