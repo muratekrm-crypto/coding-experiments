@@ -5,7 +5,7 @@
   "tr": "Tahttan Feragat"
  },
  "grade": "lamp",
- "poster": 30,
+ "poster": 40.4,
  "cast": {
   "nicholas": {
    "ref": "nicholas",
@@ -1822,13 +1822,13 @@
     },
     {
      "type": "lamp",
-     "kind": "student",
+     "kind": "green",
      "at": [
-      -1.05,
+      -1.1,
       0.76,
-      2.62
+      2.95
      ],
-     "power": 3,
+     "power": 3.4,
      "shadow": true
     }
    ],

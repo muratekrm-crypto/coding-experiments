@@ -1,28 +1,1842 @@
 {
-  "id": "1917-10", "title": {"en":"t","tr":"t"}, "grade": "lamp", "poster": 1,
-  "cast": { "sentry": { "ref": "soldier-italian", "skirt": "greatcoat" }, "storm": { "ref": "soldier-german" }, "rommel": { "ref": "soldier-german", "name": {"en":"Erwin Rommel","tr":"Erwin Rommel"}, "hat": "kepi", "hatColor": "#5f6358", "right": "binoculars", "mustache": "none", "tallBoots": false, "puttees": "#4a4a40" }, "italian": { "ref": "soldier-italian" }, "civ": { "ref": "civilian" } },
-  "sources": [],
-  "shots": [
-    { "dur": 2, "set": { "type": "trench", "army": "italian", "time": "night", "weather": "rain", "flares": false, "brazier": false, "gunline": false, "ground": "chalk" },
-      "props": [ { "type": "oillamp", "id": "lantern", "kind": "hurricane", "at": [0.9, 1.5, 0.4], "power": 8, "shadow": true } ],
-      "actors": [ { "id": "sentry", "at": [0, 0], "face": 180, "pose": "shoulder_arms" } ],
-      "fx": [ { "type": "gunline", "dist": 220, "y": 40, "span": 400, "n": 40, "glow": 1.2 } ],
-      "cam": { "type": "keys", "on": "sentry", "keys": [{ "t": 0, "pos": [2.6, -0.2, 0.2], "look": [-1, 0.6, -2.5], "fov": 46 }] } },
-    { "dur": 2, "set": { "type": "mountain", "place": "isonzo", "time": "day", "weather": "overcast", "meter": "subject" },
-      "props": [ { "type": "crowd", "styles": ["german16"], "n": 14, "rows": { "n": 14, "cols": 1, "gap": 1.6 }, "path": [[0, 10], [0, -30]], "mode": "march", "speed": 1.4 } ],
-      "actors": [ { "id": "storm", "at": [0.4, 2], "face": 180, "pose": "stand", "acts": [{ "t": 0.1, "walk": [[0.4, -10]], "speed": 1.5 }] } ],
-      "fx": [ { "type": "fog", "opacity": 0.45, "y": 1.5, "layers": 4, "gap": 0.6, "size": 300, "color": 12105912 } ],
-      "cam": { "type": "keys", "on": "storm", "keys": [{ "t": 0, "pos": [5, 2.4, 14], "look": [-40, 60, -300], "fov": 50 }] } },
-    { "dur": 2, "set": { "type": "mountain", "place": "kocatepe", "time": "day", "weather": "clear", "meter": "subject" },
-      "actors": [ { "id": "rommel", "at": [0, 0], "face": 160, "pose": "binoculars" }, { "id": "storm", "at": [-1.6, 1.2], "face": 170, "pose": "stand" } ],
-      "fx": [ { "type": "fog", "opacity": 0.5, "y": -6, "layers": 4, "gap": 1.5, "size": 600, "color": 14211288 } ],
-      "cam": { "type": "full", "on": "rommel", "angle": 30, "elev": -14, "fov": 40 } },
-    { "dur": 2, "set": { "type": "forest", "place": "road", "time": "day", "weather": "rain" },
-      "props": [ { "type": "crowd", "styles": ["civilian", "italian"], "n": 110, "area": [-3.5, -80, 3.5, 2], "face": 180, "mode": "walk" }, { "type": "cart", "kind": "ox", "load": "furniture", "at": [1.6, -9], "face": 180 }, { "type": "cart", "kind": "farm", "load": "bundles", "at": [-1.5, -18], "face": 180 } ],
-      "actors": [ { "id": "civ", "at": [0.6, 0], "face": 180, "pose": "stand" } ],
-      "cam": { "type": "keys", "on": "civ", "keys": [{ "t": 0, "pos": [2.2, 2.6, 9], "look": [0, 1.5, -50], "fov": 40 }] } },
-    { "dur": 2, "set": { "type": "trench", "army": "italian", "time": "dusk", "weather": "overcast", "ground": "grass", "brazier": "lit" },
-      "actors": [ { "id": "italian", "at": [0, -1.2], "face": 180, "pose": "rifle_aim" }, { "id": "sentry", "at": [2, 0], "face": 200, "pose": "crouch" } ],
-      "cam": { "type": "keys", "on": "italian", "keys": [{ "t": 0, "pos": [-3, 1.0, 1.2], "look": [1, 0.2, -1], "fov": 46 }] } }
-  ]
+ "id": "1917-10",
+ "title": {
+  "en": "Fog over Caporetto",
+  "tr": "Caporetto'da Sis"
+ },
+ "grade": "lamp",
+ "poster": 53,
+ "cast": {
+  "sentry": {
+   "ref": "soldier-italian",
+   "skirt": "greatcoat",
+   "name": {
+    "en": "Italian sentry",
+    "tr": "İtalyan nöbetçi"
+   }
+  },
+  "italian": {
+   "ref": "soldier-italian"
+  },
+  "storm": {
+   "ref": "soldier-german",
+   "bandolier": true,
+   "name": {
+    "en": "German assault trooper",
+    "tr": "Alman hücum askeri"
+   }
+  },
+  "alpine": {
+   "ref": "soldier-german",
+   "hat": "kepi",
+   "hatColor": "#5a5e54",
+   "name": {
+    "en": "German mountain trooper",
+    "tr": "Alman dağ askeri"
+   }
+  },
+  "rommel": {
+   "name": {
+    "en": "Erwin Rommel",
+    "tr": "Erwin Rommel"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "puttees": "#4a4a40",
+   "hat": "kepi",
+   "hatColor": "#5a5e54",
+   "mustache": "none",
+   "hair": "short",
+   "hairColor": "#4a3a2a",
+   "right": "binoculars",
+   "build": 0.9,
+   "height": 1.7,
+   "face": {
+    "age": 0,
+    "jaw": 1.05
+   }
+  },
+  "cadorna": {
+   "ref": "cadorna"
+  },
+  "aide": {
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "coat": "#6a6a58",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "none",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#2a2018"
+  },
+  "woman": {
+   "ref": "woman",
+   "hat": "none",
+   "coat": "#3a3430",
+   "skirtColor": "#2e2a26"
+  },
+  "civ": {
+   "ref": "civilian",
+   "hat": "flatcap"
+  }
+ },
+ "sources": [
+  "Erwin Rommel, Infanterie greift an (1937)",
+  "Comando Supremo war bulletin of 28 October 1917 (condensed); quoted in Mark Thompson, The White War (2008)"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "trench",
+    "army": "italian",
+    "time": "night",
+    "weather": "rain",
+    "flares": false,
+    "brazier": false,
+    "gunline": false,
+    "ground": "chalk",
+    "dugoutAt": 0.62
+   },
+   "props": [
+    {
+     "type": "oillamp",
+     "id": "lantern",
+     "kind": "hurricane",
+     "at": [
+      0.9,
+      -0.05,
+      0.78
+     ],
+     "power": 7,
+     "range": 7,
+     "flicker": true,
+     "shadow": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      0.2,
+      -0.1
+     ],
+     "face": 95,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 1.4,
+       "gesture": "sigh"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.4,
+       -0.45,
+       0.15
+      ],
+      "look": [
+       -2,
+       0.1,
+       -0.3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       3.1,
+       -0.45,
+       0.1
+      ],
+      "look": [
+       -2,
+       0.15,
+       -0.3
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "FOG OVER CAPORETTO",
+    "tr": "CAPORETTO'DA SİS",
+    "sub": {
+     "en": "Upper Isonzo valley. 24 October 1917, 02:00.",
+     "tr": "Yukarı İsonzo vadisi. 24 Ekim 1917, saat 02.00."
+    }
+   },
+   "grade": "night",
+   "in": "fade"
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "trench",
+    "army": "italian",
+    "time": "night",
+    "weather": "rain",
+    "flares": false,
+    "brazier": false,
+    "gunline": false,
+    "ground": "chalk",
+    "dugoutAt": 0.62
+   },
+   "props": [
+    {
+     "type": "oillamp",
+     "id": "lantern",
+     "kind": "hurricane",
+     "at": [
+      0.9,
+      -0.05,
+      0.78
+     ],
+     "power": 7,
+     "range": 7,
+     "flicker": true,
+     "shadow": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      0.3,
+      -1.25
+     ],
+     "face": 178,
+     "pose": "shoulder_arms",
+     "lookAt": [
+      0,
+      30,
+      -200
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "barrage",
+     "area": [
+      -110,
+      -240,
+      110,
+      -150
+     ],
+     "n": 36,
+     "t0": 0.4,
+     "span": 1.6,
+     "size": 1.3,
+     "flash": 0.08,
+     "shake": 0
+    },
+    {
+     "type": "barrage",
+     "area": [
+      -90,
+      -230,
+      90,
+      -160
+     ],
+     "n": 16,
+     "t0": 2.2,
+     "span": 1.2,
+     "size": 1,
+     "flash": 0.05,
+     "shake": 0,
+     "seed": 7
+    },
+    {
+     "type": "explosion",
+     "at": [
+      6,
+      0,
+      -18
+     ],
+     "t": 3.6,
+     "size": 0.7,
+     "flash": 0.1,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -7,
+      0,
+      -14
+     ],
+     "t": 4.3,
+     "size": 0.6,
+     "flash": 0.1,
+     "shake": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       1.45,
+       3.4
+      ],
+      "look": [
+       -0.5,
+       3.5,
+       -60
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       1.5,
+       1.4,
+       3
+      ],
+      "look": [
+       -0.5,
+       4,
+       -60
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "exposure": 1.1,
+   "gradeOverride": {
+    "fogDensity": 0.0015
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "Hundreds of gas projectors fire at once. Phosgene fills the valley floor near Plezzo.",
+     "tr": "Yüzlerce gaz atar aynı anda ateşleniyor. Fosgen, Plezzo yakınlarında vadinin tabanını dolduruyor."
+    }
+   ],
+   "grade": "night"
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "trench",
+    "army": "italian",
+    "time": "night",
+    "weather": "rain",
+    "flares": false,
+    "brazier": false,
+    "gunline": false,
+    "ground": "chalk",
+    "dugoutAt": 0.62
+   },
+   "props": [
+    {
+     "type": "oillamp",
+     "id": "lantern",
+     "kind": "hurricane",
+     "at": [
+      0.9,
+      -0.05,
+      0.78
+     ],
+     "power": 7,
+     "range": 7,
+     "flicker": true,
+     "shadow": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "gas",
+     "at": [
+      -7,
+      -1.1,
+      0
+     ],
+     "dir": [
+      1,
+      0.02,
+      0
+     ],
+     "spread": 3,
+     "rise": 0.05,
+     "n": 180,
+     "life": 14,
+     "size0": 600,
+     "size1": 2200,
+     "wind": 0.5,
+     "color0": 12106416,
+     "color1": 9343110,
+     "opacity": 0.3
+    },
+    {
+     "type": "gas",
+     "at": [
+      -2,
+      0.2,
+      -6
+     ],
+     "dir": [
+      0.3,
+      -0.05,
+      1
+     ],
+     "spread": 8,
+     "n": 120,
+     "life": 12,
+     "color0": 13619392,
+     "color1": 11053720,
+     "opacity": 0.3,
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trench",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.6,
+       -0.5,
+       0.2
+      ],
+      "look": [
+       -4,
+       -0.5,
+       0.1
+      ],
+      "fov": 46
+     },
+     {
+      "t": 8,
+      "pos": [
+       3.3,
+       -0.55,
+       0.25
+      ],
+      "look": [
+       -4,
+       -0.6,
+       0.2
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "The Italian masks cannot cope with the concentration. Several hundred men die in their dugouts without seeing the enemy.",
+     "tr": "İtalyan maskeleri bu yoğunluğa dayanamıyor. Birkaç yüz asker, düşmanı görmeden sığınaklarında ölüyor."
+    }
+   ],
+   "grade": "gas",
+   "exposure": 0.8,
+   "out": "fade"
+  },
+  {
+   "dur": 9.5,
+   "set": {
+    "type": "mountain",
+    "place": "isonzo",
+    "time": "day",
+    "weather": "overcast",
+    "meter": "subject",
+    "fogDensity": 0.0045
+   },
+   "props": [
+    {
+     "type": "phone",
+     "id": "phone",
+     "kind": "field",
+     "at": [
+      3.2,
+      25.2
+     ],
+     "face": 30
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "german16"
+     ],
+     "n": 16,
+     "rows": {
+      "n": 16,
+      "cols": 1,
+      "gap": 1.8
+     },
+     "path": [
+      [
+       -90,
+       27.5
+      ],
+      [
+       -20,
+       27.5
+      ]
+     ],
+     "mode": "march",
+     "speed": 1.8
+    }
+   ],
+   "actors": [
+    {
+     "id": "storm",
+     "at": [
+      -8,
+      27.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         14,
+         27.2
+        ]
+       ],
+       "speed": 1.9
+      }
+     ]
+    },
+    {
+     "id": "storm2",
+     "as": "storm",
+     "at": [
+      -10.2,
+      27.4
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         12,
+         27.4
+        ]
+       ],
+       "speed": 1.9
+      }
+     ]
+    },
+    {
+     "id": "storm3",
+     "as": "storm",
+     "at": [
+      -12.4,
+      27.1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         10,
+         27.1
+        ]
+       ],
+       "speed": 1.9
+      }
+     ]
+    },
+    {
+     "id": "storm4",
+     "as": "storm",
+     "at": [
+      -14.6,
+      27.3
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         8,
+         27.3
+        ]
+       ],
+       "speed": 1.9
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.5,
+     "y": 0.8,
+     "layers": 4,
+     "gap": 1.2,
+     "size": 400,
+     "color": 14211284
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "storm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       0.7,
+       24.8
+      ],
+      "look": [
+       -40,
+       3,
+       28
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.5,
+      "pos": [
+       4.2,
+       0.7,
+       24.6
+      ],
+      "look": [
+       -30,
+       2.6,
+       28.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.6,
+     "who": "narrator",
+     "en": "Around eight the infantry moves: not in waves, but in small groups with light machine guns, keeping to the valley floors.",
+     "tr": "Saat sekiz sularında piyade harekete geçiyor: dalgalar hâlinde değil, hafif makineli tüfekli küçük gruplar hâlinde, vadi tabanlarından ilerleyerek."
+    }
+   ],
+   "grade": "overcast",
+   "in": "fade"
+  },
+  {
+   "dur": 8.5,
+   "set": {
+    "type": "square",
+    "preset": "church",
+    "time": "day",
+    "weather": "fog"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "german16"
+     ],
+     "n": 18,
+     "rows": {
+      "n": 9,
+      "cols": 2,
+      "gap": 1.6
+     },
+     "path": [
+      [
+       1,
+       17
+      ],
+      [
+       1,
+       -12
+      ]
+     ],
+     "mode": "march",
+     "speed": 1.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "storm",
+     "at": [
+      -1.8,
+      15
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -1.4,
+         2
+        ]
+       ],
+       "speed": 1.5
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "storm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.5,
+       1.1,
+       22
+      ],
+      "look": [
+       -1,
+       6,
+       -24
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       4,
+       1.3,
+       19.5
+      ],
+      "look": [
+       -1,
+       7,
+       -24
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "The strongpoints on the heights are simply bypassed. By afternoon German troops are in Caporetto, far behind the Italian front.",
+     "tr": "Tepelerdeki direnek noktaları öylece atlanıyor. Öğleden sonra Alman askerleri, İtalyan cephesinin çok gerisindeki Caporetto'dadır."
+    }
+   ],
+   "grade": "overcast"
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "mountain",
+    "place": "kocatepe",
+    "time": "day",
+    "weather": "clear",
+    "meter": "subject",
+    "sunDir": [
+     -0.35,
+     0.5,
+     -0.8
+    ]
+   },
+   "actors": [
+    {
+     "id": "rommel",
+     "at": [
+      0.5,
+      3.5
+     ],
+     "face": 190,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.2,
+         0.5
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "alpine",
+     "at": [
+      -1.4,
+      5
+     ],
+     "face": 185,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         -1.2,
+         1.8
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "alpine2",
+     "as": "alpine",
+     "at": [
+      2.2,
+      5.6
+     ],
+     "face": 175,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         1.9,
+         2.4
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.5,
+     "y": -1.5,
+     "layers": 4,
+     "gap": 1.2,
+     "size": 400,
+     "color": 14211284
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "rommel",
+    "angle": 20,
+    "elev": -16,
+    "fov": 42,
+    "move": "rise",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7,
+     "who": "narrator",
+     "en": "On the heights a young lieutenant, Erwin Rommel, leads a few companies of mountain troops behind the Italian positions.",
+     "tr": "Tepelerde genç bir üsteğmen, Erwin Rommel, birkaç dağ bölüğünü İtalyan mevzilerinin arkasına sokuyor."
+    }
+   ],
+   "grade": "day",
+   "exposure": 0.85,
+   "in": "fade"
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "mountain",
+    "place": "kocatepe",
+    "time": "day",
+    "weather": "clear",
+    "meter": "subject",
+    "sunDir": [
+     -0.35,
+     0.5,
+     -0.8
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "italian"
+     ],
+     "n": 60,
+     "rows": {
+      "n": 30,
+      "cols": 2,
+      "gap": 1.5
+     },
+     "path": [
+      [
+       1.5,
+       -4
+      ],
+      [
+       4,
+       -30
+      ],
+      [
+       8,
+       -70
+      ]
+     ],
+     "mode": "walk",
+     "speed": 1
+    }
+   ],
+   "actors": [
+    {
+     "id": "rommel",
+     "at": [
+      0.2,
+      0.5
+     ],
+     "face": 170,
+     "pose": "stand",
+     "lookAt": [
+      8,
+      0,
+      -20
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "rommel",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       2.1,
+       2.9
+      ],
+      "look": [
+       4,
+       -3,
+       -26
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       -0.8,
+       2.2,
+       2.7
+      ],
+      "look": [
+       4,
+       -3,
+       -26
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "On the morning of 26 October his men reach the summit of Monte Matajur.",
+     "tr": "26 Ekim sabahı askerleri Matajur Dağı'nın zirvesine ulaşıyor."
+    }
+   ],
+   "grade": "day",
+   "exposure": 0.85
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "mountain",
+    "place": "kocatepe",
+    "time": "day",
+    "weather": "clear",
+    "meter": "subject",
+    "sunDir": [
+     0.3,
+     0.3,
+     0.9
+    ]
+   },
+   "actors": [
+    {
+     "id": "rommel",
+     "at": [
+      0.2,
+      0.5
+     ],
+     "face": 170,
+     "pose": "binoculars",
+     "acts": [
+      {
+       "t": 2.2,
+       "pose": "stand",
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.5,
+     "y": -3,
+     "layers": 4,
+     "gap": 1.2,
+     "size": 400,
+     "color": 14211284
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "rommel",
+    "angle": 18,
+    "elev": -10,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": false,
+   "fill": 0.08,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "caption",
+     "en": "Rommel's own count: about 150 officers, 9,000 men and 81 guns captured.",
+     "tr": "Rommel'in kendi hesabı: yaklaşık 150 subay, 9.000 er ve 81 top ele geçirildi.",
+     "src": "Erwin Rommel, Infanterie greift an (1937)"
+    }
+   ],
+   "grade": "day",
+   "exposure": 0.85,
+   "out": "fade"
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "day",
+    "weather": "rain",
+    "fogDensity": 0.012
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "civilian",
+      "italian",
+      "civilian"
+     ],
+     "n": 150,
+     "area": [
+      -100,
+      -3.3,
+      2,
+      3.3
+     ],
+     "face": 270,
+     "mode": "walk",
+     "seed": 3
+    },
+    {
+     "type": "cart",
+     "kind": "ox",
+     "load": "furniture",
+     "at": [
+      -8,
+      1.5
+     ],
+     "face": 270
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "load": "bundles",
+     "at": [
+      -17,
+      -1.6
+     ],
+     "face": 270
+    },
+    {
+     "type": "cart",
+     "kind": "gs",
+     "load": "crates",
+     "at": [
+      -30,
+      1.4
+     ],
+     "face": 270,
+     "horses": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -320,
+      5,
+      -40
+     ],
+     "n": 50,
+     "life": 16,
+     "rise": 5,
+     "spread": 14,
+     "size0": 6000,
+     "size1": 22000,
+     "color0": 1447446,
+     "color1": 2763306,
+     "opacity": 0.85,
+     "wind": 0.4
+    },
+    {
+     "type": "lightning",
+     "times": [
+      2.6,
+      5.9
+     ],
+     "strength": 0.12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       3.2,
+       0.8
+      ],
+      "look": [
+       -60,
+       1.2,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       8.5,
+       3,
+       0.8
+      ],
+      "look": [
+       -60,
+       1.2,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Cadorna orders a retreat to the Tagliamento. Soldiers, guns and refugees pour across the plain of Friuli.",
+     "tr": "Cadorna Tagliamento'ya geri çekilme emri veriyor. Askerler, toplar ve mülteciler Friuli ovasına akın ediyor."
+    }
+   ],
+   "grade": "overcast",
+   "in": "fade"
+  },
+  {
+   "dur": 4.3,
+   "set": {
+    "type": "forest",
+    "place": "road",
+    "time": "day",
+    "weather": "rain",
+    "fogDensity": 0.012
+   },
+   "props": [
+    {
+     "type": "staffcar",
+     "id": "car",
+     "at": [
+      -14,
+      2.6
+     ],
+     "face": 250
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "italian"
+     ],
+     "n": 40,
+     "area": [
+      -40,
+      -3,
+      -10,
+      1.5
+     ],
+     "face": 270,
+     "mode": "walk",
+     "seed": 8
+    }
+   ],
+   "actors": [
+    {
+     "id": "woman",
+     "at": [
+      -10.5,
+      0.4
+     ],
+     "face": 270,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         -20,
+         0
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "italian",
+     "at": [
+      -11.5,
+      -0.8
+     ],
+     "face": 275,
+     "pose": "stand",
+     "look": {
+      "right": null
+     },
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -20,
+         -1
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "lightning",
+     "times": [
+      0.9,
+      2.7
+     ],
+     "strength": 0.18
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "woman",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6.5,
+       1.1,
+       3.6
+      ],
+      "look": [
+       -15,
+       1.4,
+       0
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.3,
+      "pos": [
+       -7.2,
+       1.1,
+       3.5
+      ],
+      "look": [
+       -16,
+       1.4,
+       0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "Udine, the army's headquarters town, falls on 28 October.",
+     "tr": "Ordu karargâhının bulunduğu Udine 28 Ekim'de düşüyor."
+    }
+   ],
+   "grade": "overcast"
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse",
+    "curtains": true
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0.8,
+      -1
+     ],
+     "kind": "pedestal",
+     "wood": "dark"
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      1.25,
+      -0.85
+     ],
+     "power": 8,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "desk",
+     "at": [
+      0.55,
+      -0.85
+     ],
+     "kind": "stack"
+    },
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      -1.3,
+      2.1,
+      -3.95
+     ],
+     "y": 2.1,
+     "w": 2.6,
+     "face": 0,
+     "map": {
+      "region": "italian-front",
+      "cities": [
+       "venice",
+       "trieste",
+       "gorizia",
+       "caporetto"
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          13.55,
+          46.3
+         ],
+         [
+          13.2,
+          46.15
+         ],
+         [
+          12.95,
+          46
+         ]
+        ],
+        "style": "arrow",
+        "color": "black",
+        "width": 4,
+        "t0": 0,
+        "t1": 0.1
+       },
+       {
+        "pts": [
+         [
+          13.62,
+          45.95
+         ],
+         [
+          13.25,
+          45.85
+         ],
+         [
+          12.95,
+          45.78
+         ]
+        ],
+        "style": "arrow",
+        "color": "black",
+        "width": 4,
+        "t0": 0,
+        "t1": 0.1
+       }
+      ]
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "cadorna",
+     "at": [
+      -2.3,
+      -2.5
+     ],
+     "face": 250,
+     "pose": "behind",
+     "look": {
+      "hat": "none"
+     }
+    },
+    {
+     "id": "aide",
+     "at": [
+      0.8,
+      -1.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cadorna",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.3,
+       1.55,
+       0.7
+      ],
+      "look": [
+       -2.2,
+       1.6,
+       -2.7
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       1,
+       1.55,
+       0.4
+      ],
+      "look": [
+       -2.2,
+       1.6,
+       -2.7
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "cadorna",
+    "side": "right",
+    "power": 8,
+    "color": "#ffd8a0"
+   },
+   "exposure": 1.4,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.8,
+     "who": "cadorna",
+     "en": "Units of the Second Army retreated in cowardly fashion without fighting, or ignominiously surrendered to the enemy.",
+     "tr": "2. Ordu'nun bazı birlikleri savaşmadan korkakça geri çekildi ya da utanç verici biçimde düşmana teslim oldu.",
+     "src": "Comando Supremo war bulletin of 28 October 1917 (condensed); quoted in Mark Thompson, The White War (2008)"
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "rain",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse",
+    "curtains": true
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0.8,
+      -1
+     ],
+     "kind": "pedestal",
+     "wood": "dark"
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "on": "desk",
+     "at": [
+      1.25,
+      -0.85
+     ],
+     "power": 8,
+     "shadow": true
+    },
+    {
+     "type": "telegraph",
+     "id": "key",
+     "on": "desk",
+     "at": [
+      0.35,
+      -0.8
+     ]
+    },
+    {
+     "type": "document",
+     "id": "bulletin",
+     "on": "desk",
+     "at": [
+      0.85,
+      -1.02
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "COMANDO SUPREMO",
+      "title": "Bollettino di guerra — 28 ottobre 1917",
+      "body": "La mancata resistenza di reparti della II Armata, vilmente ritiratisi senza combattere o ignominiosamente arresisi al nemico, ha permesso alle forze armate austro-germaniche di rompere la nostra ala sinistra sulla fronte Giulia.",
+      "signature": "Cadorna",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bulletin",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.88,
+       1.2,
+       -0.7
+      ],
+      "look": [
+       0.85,
+       0.79,
+       -1.02
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       0.87,
+       1.12,
+       -0.76
+      ],
+      "look": [
+       0.85,
+       0.79,
+       -1.02
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "The government softens the words for the Italian press. But the accusation has already gone abroad.",
+     "tr": "Hükümet, İtalyan basını için ifadeleri yumuşatıyor. Ama suçlama çoktan yurt dışına ulaşmıştır."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "mountain",
+    "place": "isonzo",
+    "time": "dusk",
+    "weather": "overcast",
+    "meter": "subject",
+    "fogDensity": 0.009,
+    "trees": 0
+   },
+   "props": [
+    {
+     "type": "sandbags",
+     "at": [
+      -2.5,
+      43.5
+     ],
+     "face": 0,
+     "n": 10,
+     "rows": 3
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      2.8,
+      43.8
+     ],
+     "face": 0,
+     "n": 10,
+     "rows": 3,
+     "seed": 2
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      8.5,
+      43.4
+     ],
+     "face": 0,
+     "n": 10,
+     "rows": 3,
+     "seed": 3
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      -8.4,
+      43.2
+     ],
+     "face": 0,
+     "n": 10,
+     "rows": 3,
+     "seed": 4
+    },
+    {
+     "type": "mg",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      2.8,
+      43.2
+     ],
+     "face": 0,
+     "nest": false
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      -5.5,
+      0.4,
+      42.6
+     ],
+     "power": 3
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      6,
+      0.4,
+      42.7
+     ],
+     "power": 3
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      -16,
+      0.4,
+      42.8
+     ],
+     "power": 3
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      18,
+      0.4,
+      42.5
+     ],
+     "power": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "italian",
+     "at": [
+      -2.2,
+      42.4
+     ],
+     "face": 0,
+     "pose": "crouch"
+    },
+    {
+     "id": "italian2",
+     "as": "italian",
+     "at": [
+      -0.4,
+      42.2
+     ],
+     "face": 10,
+     "pose": "kneel"
+    },
+    {
+     "id": "italian3",
+     "as": "italian",
+     "at": [
+      2.4,
+      42.3
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "italian4",
+     "as": "italian",
+     "at": [
+      3.4,
+      42
+     ],
+     "face": -10,
+     "pose": "kneel",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "italian5",
+     "as": "italian",
+     "at": [
+      7.8,
+      42.1
+     ],
+     "face": 5,
+     "pose": "rifle_aim"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.4,
+     "y": 0.6,
+     "layers": 3,
+     "gap": 0.6,
+     "size": 300,
+     "color": 10133672
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "italian2",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4.8,
+       1.25,
+       39.6
+      ],
+      "look": [
+       6,
+       0.9,
+       43
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.2,
+      "pos": [
+       -12,
+       3,
+       35.5
+      ],
+      "look": [
+       6,
+       0.5,
+       46
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.3,
+     "who": "narrator",
+     "en": "Italy loses some 265,000–300,000 men as prisoners and falls back more than 100 kilometres. On the Piave, in November, the line holds.",
+     "tr": "İtalya 265.000 ile 300.000 arasında askerini esir veriyor ve 100 kilometreden fazla geri çekiliyor. Kasımda Piave'de hat nihayet tutunuyor."
+    }
+   ],
+   "grade": "dusk",
+   "exposure": 0.8,
+   "in": "fade",
+   "out": "fade"
+  }
+ ]
 }

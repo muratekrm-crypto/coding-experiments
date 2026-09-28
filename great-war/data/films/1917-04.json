@@ -1,111 +1,19 @@
 {
  "id": "1917-04",
  "title": {
-  "en": "test",
-  "tr": "test"
+  "en": "Safe for Democracy",
+  "tr": "Demokrasi İçin Güvenli"
  },
  "grade": "lamp",
+ "poster": 38,
  "cast": {
-  "holtzendorff": {
-   "ref": "officer-navy",
+  "wilson": {
+   "ref": "wilson"
+  },
+  "lafollette": {
    "name": {
-    "en": "Admiral Henning von Holtzendorff",
-    "tr": "Amiral Henning von Holtzendorff"
-   },
-   "skirt": "frock",
-   "hat": "none",
-   "cuff": "#8a6a2a",
-   "hair": "receding",
-   "hairColor": "#c8c4bc",
-   "mustache": "full",
-   "beard": "short",
-   "beardColor": "#c8c4bc",
-   "build": 1.05,
-   "height": 1.78,
-   "face": {
-    "age": 0.8,
-    "long": 1.04
-   }
-  },
-  "wilhelm": {
-   "ref": "wilhelm",
-   "hat": "none"
-  },
-  "hindenburg": {
-   "ref": "hindenburg",
-   "hat": "none"
-  },
-  "ludendorff": {
-   "ref": "ludendorff",
-   "hat": "none"
-  },
-  "bethmann": {
-   "ref": "bethmann"
-  },
-  "aide": {
-   "name": {
-    "en": "Aide",
-    "tr": "Yaver"
-   },
-   "coat": "#5f6358",
-   "skirt": "greatcoat",
-   "belt": true,
-   "collar": "high",
-   "collarColor": "#8a2a22",
-   "tallBoots": true,
-   "hat": "peaked",
-   "hatColor": "#5f6358",
-   "mustache": "thin",
-   "hair": "short",
-   "face": {
-    "age": 0.2
-   }
-  },
-  "sentry": {
-   "ref": "soldier-german",
-   "name": {
-    "en": "Sentry",
-    "tr": "Nöbetçi"
-   },
-   "skirt": "greatcoat",
-   "pack": false
-  },
-  "clerk": {
-   "ref": "clerk",
-   "name": {
-    "en": "Cipher clerk",
-    "tr": "Şifre kâtibi"
-   }
-  },
-  "zimmermann": {
-   "ref": "zimmermann"
-  },
-  "bernstorff": {
-   "name": {
-    "en": "Count Johann von Bernstorff",
-    "tr": "Kont Johann von Bernstorff"
-   },
-   "coat": "#1c1c20",
-   "trousers": "#2a2a2e",
-   "skirt": "frock",
-   "collar": "wing",
-   "shirtFront": "#e0dcd0",
-   "tie": "#101012",
-   "buttons": "none",
-   "mustache": "thin",
-   "hair": "parted",
-   "hairColor": "#5a4a3a",
-   "build": 0.95,
-   "height": 1.8,
-   "face": {
-    "age": 0.45,
-    "long": 1.04
-   }
-  },
-  "lansing": {
-   "name": {
-    "en": "Robert Lansing",
-    "tr": "Robert Lansing"
+    "en": "Senator Robert La Follette",
+    "tr": "Senatör Robert La Follette"
    },
    "coat": "#26262a",
    "trousers": "#26262a",
@@ -113,186 +21,391 @@
    "collar": "wing",
    "shirtFront": "#e0dcd0",
    "tie": "#101012",
-   "hair": "parted",
-   "hairColor": "#e4e0d8",
-   "mustache": "full",
-   "build": 1,
+   "hair": "swept",
+   "hairColor": "#b8b4ac",
+   "mustache": "none",
+   "stubble": false,
+   "build": 1.15,
+   "height": 1.68,
    "face": {
     "age": 0.6,
-    "width": 1.04
+    "width": 1.08
    }
+  },
+  "rankin": {
+   "name": {
+    "en": "Jeannette Rankin",
+    "tr": "Jeannette Rankin"
+   },
+   "sex": "f",
+   "coat": "#26242a",
+   "skirt": "dress",
+   "skirtColor": "#26242a",
+   "collar": "low",
+   "collarColor": "#e8e4dc",
+   "hat": "none",
+   "hair": "bun",
+   "hairColor": "#3a2a1c",
+   "build": 0.88,
+   "face": {
+    "age": 0.2
+   }
+  },
+  "member": {
+   "ref": "clerk",
+   "name": {
+    "en": "Member of Congress",
+    "tr": "Kongre üyesi"
+   },
+   "coat": "#1e1e22",
+   "trousers": "#26262a",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#5a4a3a"
+  },
+  "rollclerk": {
+   "ref": "clerk",
+   "name": {
+    "en": "Reading clerk",
+    "tr": "Meclis kâtibi"
+   }
+  },
+  "official": {
+   "ref": "diplomat",
+   "name": {
+    "en": "Official",
+    "tr": "Yetkili"
+   },
+   "hat": "none"
   }
  },
  "sources": [
-  "Minutes of the conference at Pless, 9 January 1917, printed by the Reichstag's commission of inquiry (English in Official German Documents Relating to the World War, 1923); wording condensed",
-  "Order of Wilhelm II, Pless, 9 January 1917",
-  "German memorandum of 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)"
+  "Wilson's address to a joint session of Congress, 2 April 1917",
+  "Wilson's address to a joint session of Congress, 2 April 1917 (closing words)",
+  "Congressional Record, House of Representatives, 6 April 1917"
  ],
  "shots": [
   {
-   "dur": 3,
+   "dur": 4,
    "set": {
-    "type": "room",
-    "style": "study",
-    "time": "night",
-    "weather": "rain",
-    "desk": false,
-    "moon": 1.4
+    "type": "sea",
+    "time": "dusk",
+    "weather": "storm",
+    "amp": 1.1,
+    "sunDir": [
+     0.6,
+     0.06,
+     -0.8
+    ]
    },
-   "actors": [
-    {
-     "id": "holtzendorff",
-     "at": [
-      -2.4,
-      0.2
-     ],
-     "face": 90,
-     "pose": "sit_write",
-     "look": {
-      "right": "pen"
-     },
-     "lookAt": "memo"
-    }
-   ],
    "props": [
     {
-     "type": "desk",
-     "id": "desk1",
-     "kind": "pedestal",
-     "wood": "dark",
+     "type": "ship",
+     "id": "st",
+     "kind": "cargo",
      "at": [
-      -1.65,
-      0.2
-     ],
-     "face": 90
-    },
-    {
-     "type": "lamp",
-     "kind": "green",
-     "on": "desk1",
-     "at": [
-      -1.45,
-      -0.4
-     ],
-     "power": 6,
-     "shadow": true
-    },
-    {
-     "type": "document",
-     "id": "memo",
-     "on": "desk1",
-     "at": [
-      -1.8,
-      0.3
-     ],
-     "face": -90,
-     "w": 0.22,
-     "doc": {
-      "letterhead": "Admiralstab der Marine",
-      "title": "Geheim",
-      "body": "…\n…",
-      "signature": "v. Holtzendorff",
-      "font": "type"
-     }
-    },
-    {
-     "type": "papers",
-     "on": "desk1",
-     "at": [
-      -1.5,
-      0.75
-     ],
-     "kind": "stack",
-     "n": 4
-    },
-    {
-     "type": "inkwell",
-     "on": "desk1",
-     "at": [
-      -1.4,
-      0.45
-     ]
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.46,
-      1.9,
-      -1.25
+      0,
+      0
      ],
      "face": 90,
-     "power": 1.2
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.46,
-      1.9,
-      1.25
-     ],
-     "face": 90,
-     "power": 1.2
+     "speed": 4,
+     "lit": true,
+     "lights": true,
+     "markings": "usa",
+     "smoke": true
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "holtzendorff",
+    "on": "st",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.25,
-       1.2,
-       0.75
+       -30,
+       2.6,
+       52
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       8,
+       7,
+       0
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4,
+      "pos": [
+       -25,
+       2.5,
+       50
+      ],
+      "look": [
+       14,
+       7,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "night",
+   "exposure": 1.3,
+   "in": "fade",
+   "title": {
+    "t": 0.4,
+    "d": 3.4,
+    "en": "Safe for Democracy",
+    "tr": "Demokrasi İçin Güvenli",
+    "sub": {
+     "en": "North Atlantic, March 1917",
+     "tr": "Kuzey Atlantik, Mart 1917"
+    }
+   }
+  },
+  {
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "weather": "storm",
+    "amp": 1,
+    "sunDir": [
+     0.6,
+     0.06,
+     -0.8
+    ]
+   },
+   "exposure": 1.3,
+   "props": [
+    {
+     "type": "ship",
+     "id": "u",
+     "kind": "uboat",
+     "at": [
+      -33,
+      38
+     ],
+     "face": 75,
+     "speed": 2,
+     "depth": "periscope"
+    },
+    {
+     "type": "ship",
+     "id": "st",
+     "kind": "cargo",
+     "at": [
+      8,
+      0
+     ],
+     "face": 90,
+     "speed": 4,
+     "lit": true,
+     "lights": true,
+     "markings": "usa",
+     "smoke": true,
+     "hits": [
+      {
+       "t": 2.6,
+       "at": [
+        2,
+        1,
+        1
+       ],
+       "kind": "torpedo"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "st",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       1.4,
+       50
+      ],
+      "look": [
+       0,
+       3,
+       0
       ],
       "fov": 38
      },
      {
-      "t": 3,
+      "t": 5,
       "pos": [
-       -0.4,
-       1.2,
-       0.65
+       -39,
+       1.4,
+       49
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       8,
+       4,
+       0
       ],
       "fov": 38
      }
     ]
    },
-   "key": {
-    "on": "holtzendorff",
-    "side": "right",
-    "angle": 50,
-    "elev": 10,
-    "power": 2,
-    "color": "#ffd49a"
-   },
-   "fill": 0.2
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "Germany had resumed unrestricted submarine warfare on 1 February.",
+     "tr": "Almanya 1 Şubat'ta sınırsız denizaltı savaşını yeniden başlatmıştı."
+    }
+   ],
+   "dur": 4.6
   },
   {
-   "dur": 3,
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "weather": "storm",
+    "amp": 0.9,
+    "sunDir": [
+     0.6,
+     0.06,
+     -0.8
+    ]
+   },
+   "exposure": 1.2,
+   "props": [
+    {
+     "type": "ship",
+     "id": "st",
+     "kind": "cargo",
+     "at": [
+      0,
+      0
+     ],
+     "face": 90,
+     "speed": 0.5,
+     "lit": true,
+     "markings": "usa",
+     "smoke": "light",
+     "fires": [
+      {
+       "at": [
+        4,
+        6,
+        0
+       ],
+       "size": 1.2
+      }
+     ],
+     "sink": {
+      "t": -8,
+      "d": 70,
+      "list": 0.22,
+      "trim": 0.03,
+      "depth": 4
+     }
+    },
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "whaler",
+     "at": [
+      -10,
+      42
+     ],
+     "face": 200,
+     "speed": 1.1,
+     "rowers": true,
+     "rowing": true
+    },
+    {
+     "type": "boat",
+     "id": "b2",
+     "kind": "whaler",
+     "at": [
+      3,
+      47
+     ],
+     "face": 170,
+     "speed": 1.1,
+     "rowers": true,
+     "rowing": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -4,
+      0,
+      20
+     ],
+     "t": 0,
+     "height": 55,
+     "power": 10
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "b1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -17,
+       2,
+       60
+      ],
+      "look": [
+       0,
+       6,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5,
+      "pos": [
+       -17,
+       1.9,
+       62
+      ],
+      "look": [
+       2,
+       6,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.4,
+     "who": "narrator",
+     "en": "In mid-March its U-boats sank three American merchant ships in three days.",
+     "tr": "Mart ortasında denizaltıları üç günde üç Amerikan ticaret gemisini batırdı."
+    }
+   ],
+   "dur": 5.1
+  },
+  {
    "set": {
     "type": "room",
     "style": "study",
     "time": "dusk",
     "weather": "rain",
-    "desk": false,
-    "moon": 1.4
+    "desk": false
    },
+   "grade": "night",
+   "rimAmt": 1.5,
    "actors": [
     {
-     "id": "holtzendorff",
+     "id": "wilson",
      "at": [
       -2.4,
       0.2
@@ -302,13 +415,23 @@
      "look": {
       "right": "pen"
      },
-     "lookAt": "memo"
+     "lookAt": "draft",
+     "acts": [
+      {
+       "t": 3.4,
+       "look": [
+        -3.5,
+        1.6,
+        0.4
+       ]
+      }
+     ]
     }
    ],
    "props": [
     {
      "type": "desk",
-     "id": "desk1",
+     "id": "wd",
      "kind": "pedestal",
      "wood": "dark",
      "at": [
@@ -318,51 +441,40 @@
      "face": 90
     },
     {
-     "type": "lamp",
-     "kind": "green",
-     "on": "desk1",
+     "type": "typewriter",
+     "on": "wd",
      "at": [
-      -1.45,
-      -0.4
+      -1.55,
+      0.72
      ],
-     "power": 6,
-     "shadow": true
+     "face": -90
     },
     {
      "type": "document",
-     "id": "memo",
-     "on": "desk1",
+     "id": "draft",
+     "on": "wd",
      "at": [
       -1.8,
-      0.3
+      0.15
      ],
      "face": -90,
      "w": 0.22,
      "doc": {
-      "letterhead": "Admiralstab der Marine",
-      "title": "Geheim",
-      "body": "…\n…",
-      "signature": "v. Holtzendorff",
+      "title": "",
+      "body": "Gentlemen of the Congress:\n…",
       "font": "type"
      }
     },
     {
-     "type": "papers",
-     "on": "desk1",
+     "type": "lamp",
+     "kind": "green",
+     "on": "wd",
      "at": [
-      -1.5,
-      0.75
+      -1.45,
+      -0.42
      ],
-     "kind": "stack",
-     "n": 4
-    },
-    {
-     "type": "inkwell",
-     "on": "desk1",
-     "at": [
-      -1.4,
-      0.45
-     ]
+     "power": 6,
+     "shadow": true
     },
     {
      "type": "sconce",
@@ -373,7 +485,7 @@
       -1.25
      ],
      "face": 90,
-     "power": 1.2
+     "power": 1.1
     },
     {
      "type": "sconce",
@@ -384,45 +496,45 @@
       1.25
      ],
      "face": 90,
-     "power": 1.2
+     "power": 1.1
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "holtzendorff",
+    "on": "wilson",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.25,
-       1.2,
-       0.75
+       -0.3,
+       1.08,
+       0.7
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       -2.4,
+       0.95,
+       0.15
       ],
-      "fov": 38
+      "fov": 36
      },
      {
-      "t": 3,
+      "t": 5.5,
       "pos": [
-       -0.4,
-       1.2,
-       0.65
+       -0.55,
+       1.06,
+       0.6
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       -2.4,
+       0.95,
+       0.15
       ],
-      "fov": 38
+      "fov": 33
      }
     ]
    },
    "key": {
-    "on": "holtzendorff",
+    "on": "wilson",
     "side": "right",
     "angle": 50,
     "elev": 10,
@@ -430,692 +542,1994 @@
     "color": "#ffd49a"
    },
    "fill": 0.2,
-   "rimAmt": 1.6,
-   "grade": "night"
-  },
-  {
-   "dur": 3,
-   "set": {
-    "type": "room",
-    "style": "ministry",
-    "time": "night",
-    "weather": "rain",
-    "desk": false,
-    "moon": 1.4,
-    "windows": {
-     "n": 1,
-     "w": 1.6,
-     "h": 3.2
-    }
-   },
-   "actors": [
+   "subs": [
     {
-     "id": "holtzendorff",
-     "at": [
-      -2.4,
-      0.2
-     ],
-     "face": 90,
-     "pose": "sit_write",
-     "look": {
-      "right": "pen"
-     },
-     "lookAt": "memo"
+     "t": 0.35,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "Five months earlier he had been re-elected as the man who kept America out of war.",
+     "tr": "Beş ay önce Amerika'yı savaştan uzak tutan adam olarak yeniden seçilmişti."
     }
    ],
+   "dur": 5.4
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "city",
+    "city": "washington",
+    "time": "night",
+    "weather": "rain"
+   },
    "props": [
     {
-     "type": "desk",
-     "id": "desk1",
-     "kind": "pedestal",
-     "wood": "dark",
-     "at": [
-      -1.65,
-      0.2
+     "type": "cavalry",
+     "id": "esc",
+     "n": 8,
+     "formation": "column",
+     "files": 2,
+     "spacing": [
+      4.4,
+      4
      ],
-     "face": 90
+     "path": [
+      [
+       0,
+       -326
+      ],
+      [
+       0,
+       -410
+      ]
+     ],
+     "speed": 3,
+     "rider": {
+      "coat": "#5d5a3c",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "slouch",
+      "hatColor": "#5a4a34",
+      "puttees": "#5a5a3a",
+      "mustache": "none"
+     },
+     "gait": "walk",
+     "dust": false
     },
     {
-     "type": "lamp",
-     "kind": "green",
-     "on": "desk1",
-     "at": [
-      -1.45,
-      -0.4
+     "type": "car",
+     "id": "car",
+     "style": "limousine",
+     "hood": "closed",
+     "color": "#101012",
+     "lit": true,
+     "driver": true,
+     "path": [
+      [
+       0,
+       -332
+      ],
+      [
+       0,
+       -416
+      ]
      ],
-     "power": 6,
-     "shadow": true
-    },
+     "speed": 3
+    }
+   ],
+   "fx": [
     {
-     "type": "document",
-     "id": "memo",
-     "on": "desk1",
-     "at": [
-      -1.8,
-      0.3
-     ],
-     "face": -90,
-     "w": 0.22,
-     "doc": {
-      "letterhead": "Admiralstab der Marine",
-      "title": "Geheim",
-      "body": "…\n…",
-      "signature": "v. Holtzendorff",
-      "font": "type"
-     }
-    },
-    {
-     "type": "papers",
-     "on": "desk1",
-     "at": [
-      -1.5,
-      0.75
-     ],
-     "kind": "stack",
-     "n": 4
-    },
-    {
-     "type": "inkwell",
-     "on": "desk1",
-     "at": [
-      -1.4,
-      0.45
-     ]
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -4.48,
-      1.9,
-      -1.25
-     ],
-     "face": 90,
-     "power": 1.2
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -4.48,
-      1.9,
-      1.25
-     ],
-     "face": 90,
-     "power": 1.2
+     "type": "rain"
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "holtzendorff",
+    "on": "car",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.25,
-       1.2,
-       0.75
+       -5,
+       12.2,
+       -316
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       0,
+       40,
+       -460
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       -4.8,
+       12.3,
+       -318
+      ],
+      "look": [
+       0,
+       40,
+       -460
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2,
+     "who": "caption",
+     "en": "Washington, 2 April 1917, evening",
+     "tr": "Washington, 2 Nisan 1917, akşam"
+    }
+   ]
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "speak",
+     "lookAt": [
+      0,
+      1.6,
+      3
+     ]
+    },
+    {
+     "id": "m1",
+     "as": "member",
+     "at": [
+      -0.97,
+      0.15
+     ],
+     "y": 0,
+     "face": 168,
+     "pose": "sit",
+     "lookAt": "wilson"
+    },
+    {
+     "id": "m2",
+     "as": "member",
+     "at": [
+      0.65,
+      0.2
+     ],
+     "y": 0,
+     "face": 188,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "hairColor": "#b8b4ac"
+     }
+    },
+    {
+     "id": "m3",
+     "as": "member",
+     "at": [
+      -2,
+      1.1
+     ],
+     "y": 0.32,
+     "face": 160,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "mustache": "none",
+      "hairColor": "#3a2a1c"
+     }
+    },
+    {
+     "id": "m4",
+     "as": "member",
+     "at": [
+      1.42,
+      1.28
+     ],
+     "y": 0.32,
+     "face": 194,
+     "pose": "sit",
+     "lookAt": "wilson"
+    },
+    {
+     "id": "m5",
+     "as": "member",
+     "at": [
+      -0.74,
+      2.61
+     ],
+     "y": 0.64,
+     "face": 174,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "hair": "bald"
+     }
+    },
+    {
+     "id": "m6",
+     "as": "member",
+     "at": [
+      2.87,
+      2.04
+     ],
+     "y": 0.64,
+     "face": 204,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "mustache": "walrus"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "gbase",
+     "at": [
+      0,
+      40
+     ],
+     "w": 0.5,
+     "d": 0.5
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -8.4,
+      6,
+      8.4,
+      7.6
+     ],
+     "face": 180,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      -8.8,
+      -3,
+      -7,
+      3
+     ],
+     "face": 90,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 8
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      7,
+      -3,
+      8.8,
+      3
+     ],
+     "face": 270,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 9
+    },
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.9,
+       1.85,
+       -1.2
+      ],
+      "look": [
+       0,
+       2.05,
+       -5.8
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8,
+      "pos": [
+       2.4,
+       1.9,
+       -1.9
+      ],
+      "look": [
+       0,
+       2.05,
+       -5.8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "wilson",
+    "side": "left",
+    "angle": 40,
+    "elev": 35,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.1,
+     "who": "wilson",
+     "en": "The present German submarine warfare against commerce is a warfare against mankind. It is a war against all nations.",
+     "tr": "Bugünkü Alman denizaltı savaşı, ticarete karşı yürütülen, insanlığa karşı bir savaştır. Bütün uluslara karşı bir savaştır.",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    }
+   ],
+   "dur": 7.7
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "speak",
+     "lookAt": [
+      0,
+      1.6,
+      3
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.75,
+       2.02,
+       -3.85
+      ],
+      "look": [
+       0,
+       1.92,
+       -5.55
+      ],
+      "fov": 34
+     },
+     {
+      "t": 8,
+      "pos": [
+       0.68,
+       2.02,
+       -4
+      ],
+      "look": [
+       0,
+       1.92,
+       -5.55
+      ],
+      "fov": 33
+     }
+    ]
+   },
+   "key": {
+    "on": "wilson",
+    "side": "left",
+    "angle": 45,
+    "elev": 35,
+    "power": 5
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.3,
+     "who": "wilson",
+     "en": "…I advise that the Congress declare the recent course of the Imperial German Government to be in fact nothing less than war…",
+     "tr": "…Kongre'ye, İmparatorluk Alman Hükümeti'nin son tutumunun fiilen savaştan başka bir şey olmadığını ilan etmesini öneriyorum…",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    }
+   ],
+   "dur": 8
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "speak",
+     "lookAt": [
+      0,
+      1.6,
+      3
+     ]
+    },
+    {
+     "id": "m1",
+     "as": "member",
+     "at": [
+      -0.97,
+      0.15
+     ],
+     "y": 0,
+     "face": 168,
+     "pose": "sit",
+     "lookAt": "wilson"
+    },
+    {
+     "id": "m2",
+     "as": "member",
+     "at": [
+      0.41,
+      0.23
+     ],
+     "y": 0,
+     "face": 185,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "hairColor": "#b8b4ac"
+     }
+    },
+    {
+     "id": "m3",
+     "as": "member",
+     "at": [
+      -0.41,
+      1.44
+     ],
+     "y": 0.32,
+     "face": 176,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "mustache": "none"
+     }
+    },
+    {
+     "id": "m4",
+     "as": "member",
+     "at": [
+      1.22,
+      1.32
+     ],
+     "y": 0.32,
+     "face": 192,
+     "pose": "sit",
+     "lookAt": "wilson"
+    },
+    {
+     "id": "m5",
+     "as": "member",
+     "at": [
+      -1.1,
+      2.56
+     ],
+     "y": 0.64,
+     "face": 171,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "hair": "bald"
+     }
+    },
+    {
+     "id": "m6",
+     "as": "member",
+     "at": [
+      0.86,
+      2.6
+     ],
+     "y": 0.64,
+     "face": 187,
+     "pose": "sit",
+     "lookAt": "wilson",
+     "look": {
+      "mustache": "walrus"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "gbase",
+     "at": [
+      0,
+      40
+     ],
+     "w": 0.5,
+     "d": 0.5
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -8.4,
+      6,
+      8.4,
+      7.6
+     ],
+     "face": 180,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      -8.8,
+      -3,
+      -7,
+      3
+     ],
+     "face": 90,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 8
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      7,
+      -3,
+      8.8,
+      3
+     ],
+     "face": 270,
+     "mode": "idle",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 9
+    },
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "m2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.6,
+       -2.1
+      ],
+      "look": [
+       0.05,
+       1.35,
+       0.9
+      ],
+      "fov": 36
+     },
+     {
+      "t": 3.5,
+      "pos": [
+       0.3,
+       1.6,
+       -1.9
+      ],
+      "look": [
+       0.05,
+       1.35,
+       0.9
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "m2",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 2.5,
+     "who": "wilson",
+     "en": "We have no quarrel with the German people.",
+     "tr": "Alman halkıyla hiçbir kavgamız yok.",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    }
+   ],
+   "dur": 3.2
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "speak",
+     "lookAt": [
+      0,
+      1.6,
+      3
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.55,
+       2.15,
+       -4.15
+      ],
+      "look": [
+       0,
+       2.08,
+       -5.55
+      ],
+      "fov": 32
+     },
+     {
+      "t": 4,
+      "pos": [
+       0.5,
+       2.15,
+       -4.3
+      ],
+      "look": [
+       0,
+       2.08,
+       -5.55
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "key": {
+    "on": "wilson",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 2.9,
+     "who": "wilson",
+     "en": "The world must be made safe for democracy.",
+     "tr": "Dünya demokrasi için güvenli hâle getirilmelidir.",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    }
+   ],
+   "dur": 3.6
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "speak",
+     "lookAt": [
+      0,
+      1.6,
+      3
+     ]
+    },
+    {
+     "id": "m1",
+     "as": "member",
+     "at": [
+      -0.94,
+      0
+     ],
+     "y": 0,
+     "face": 168,
+     "pose": "wave"
+    },
+    {
+     "id": "m2",
+     "as": "member",
+     "at": [
+      0.63,
+      0.06
+     ],
+     "y": 0,
+     "face": 188,
+     "pose": "fist",
+     "look": {
+      "hairColor": "#b8b4ac"
+     }
+    },
+    {
+     "id": "m3",
+     "as": "member",
+     "at": [
+      -2.14,
+      0.88
+     ],
+     "y": 0.32,
+     "face": 158,
+     "pose": "wave",
+     "look": {
+      "mustache": "none"
+     }
+    },
+    {
+     "id": "m4",
+     "as": "member",
+     "at": [
+      2.5,
+      0.72
+     ],
+     "y": 0.32,
+     "face": 206,
+     "pose": "point_up"
+    },
+    {
+     "id": "m5",
+     "as": "member",
+     "at": [
+      -0.96,
+      2.43
+     ],
+     "y": 0.64,
+     "face": 172,
+     "pose": "wave",
+     "look": {
+      "hair": "bald"
+     }
+    },
+    {
+     "id": "m6",
+     "as": "member",
+     "at": [
+      2.13,
+      2.16
+     ],
+     "y": 0.64,
+     "face": 198,
+     "pose": "fist",
+     "look": {
+      "mustache": "walrus"
+     }
+    },
+    {
+     "id": "lafollette",
+     "at": [
+      0.41,
+      1.44
+     ],
+     "y": 0.32,
+     "face": 184,
+     "pose": "sit",
+     "lookAt": "wilson"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "gbase",
+     "at": [
+      0,
+      40
+     ],
+     "w": 0.5,
+     "d": 0.5
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 30,
+     "area": [
+      -8.4,
+      6,
+      8.4,
+      7.6
+     ],
+     "face": 180,
+     "mode": "cheer",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      -8.8,
+      -3,
+      -7,
+      3
+     ],
+     "face": 90,
+     "mode": "cheer",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 8
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      7,
+      -3,
+      8.8,
+      3
+     ],
+     "face": 270,
+     "mode": "cheer",
+     "on": "gbase",
+     "lift": 4.03,
+     "seed": 9
+    },
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lafollette",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1.45,
+       -2.3
+      ],
+      "look": [
+       0.2,
+       2.5,
+       5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8,
+      "pos": [
+       0.85,
+       1.45,
+       -2
+      ],
+      "look": [
+       0.2,
+       2.5,
+       5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "key": {
+    "on": "lafollette",
+    "side": "left",
+    "angle": 45,
+    "elev": 35,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 8,
+     "who": "narrator",
+     "en": "Most of the chamber rose and cheered. A handful of opponents of the war, Senator Robert La Follette among them, did not applaud.",
+     "tr": "Salonun büyük kısmı ayağa kalkıp alkışladı. Aralarında Senatör Robert La Follette'in de bulunduğu birkaç savaş karşıtı alkışa katılmadı."
+    }
+   ],
+   "dur": 8.7
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "stand",
+     "lookAt": "pages"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.6,
+       1.95,
+       -4.2
+      ],
+      "look": [
+       0,
+       1.98,
+       -5.55
+      ],
+      "fov": 34
+     },
+     {
+      "t": 5,
+      "pos": [
+       -1.5,
+       1.95,
+       -4.3
+      ],
+      "look": [
+       0,
+       1.98,
+       -5.55
+      ],
+      "fov": 33
+     }
+    ]
+   },
+   "key": {
+    "on": "wilson",
+    "side": "right",
+    "angle": 50,
+    "elev": 30,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3.9,
+     "who": "wilson",
+     "en": "It is a fearful thing to lead this great peaceful people into war…",
+     "tr": "Bu büyük ve barışsever halkı savaşa sürüklemek korkunç bir şeydir…",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    }
+   ],
+   "dur": 4.6
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    }
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -5.55
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "behind",
+     "lookAt": [
+      0,
+      1.8,
+      3
+     ],
+     "acts": [
+      {
+       "t": 5.2,
+       "look": "pages"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "pages",
+     "at": [
+      0.05,
+      1.69,
+      -5.05
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.45,
+       2.12,
+       -4.35
+      ],
+      "look": [
+       0,
+       2.12,
+       -5.55
+      ],
+      "fov": 30
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       -0.42,
+       2.12,
+       -4.5
+      ],
+      "look": [
+       0,
+       2.12,
+       -5.55
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "key": {
+    "on": "wilson",
+    "side": "right",
+    "angle": 45,
+    "elev": 30,
+    "power": 4
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 2.5,
+     "who": "wilson",
+     "en": "But the right is more precious than peace…",
+     "tr": "Ama hak, barıştan daha değerlidir…",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917"
+    },
+    {
+     "t": 2.95,
+     "d": 2.8,
+     "who": "wilson",
+     "en": "…God helping her, she can do no other.",
+     "tr": "…Tanrı yardımcısı olsun, başka türlü davranamaz.",
+     "src": "Wilson's address to a joint session of Congress, 2 April 1917 (closing words)"
+    }
+   ],
+   "dur": 6.1
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    },
+    "chandelierPower": 0.7
+   },
+   "actors": [
+    {
+     "id": "m1",
+     "as": "member",
+     "at": [
+      -0.81,
+      1.39
+     ],
+     "y": 0.32,
+     "face": 172,
+     "pose": "slump"
+    },
+    {
+     "id": "m2",
+     "as": "member",
+     "at": [
+      1.02,
+      1.36
+     ],
+     "y": 0.32,
+     "face": 190,
+     "pose": "sit_lean",
+     "look": {
+      "hairColor": "#b8b4ac"
+     }
+    },
+    {
+     "id": "m3",
+     "as": "member",
+     "at": [
+      -1.44,
+      0.02
+     ],
+     "y": 0,
+     "face": 162,
+     "pose": "slump",
+     "look": {
+      "mustache": "none"
+     }
+    },
+    {
+     "id": "m4",
+     "as": "member",
+     "at": [
+      2.41,
+      2.22
+     ],
+     "y": 0.64,
+     "face": 200,
+     "pose": "sit"
+    },
+    {
+     "id": "m5",
+     "as": "member",
+     "at": [
+      -0.25,
+      2.65
+     ],
+     "y": 0.64,
+     "face": 178,
+     "pose": "sit_lean",
+     "look": {
+      "hair": "bald"
+     }
+    },
+    {
+     "id": "rollclerk",
+     "at": [
+      0.9,
+      -4.45
+     ],
+     "face": 0,
+     "pose": "speak",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "tally"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "tally",
+     "at": [
+      0.9,
+      0.755,
+      -3.75
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "ROLL CALL",
+      "body": "H. J. Res. 169\nYEAS  |||| |||| |||| |||| |||| |||| |||| …\nNAYS  |||| |||| |||| |||| …",
+      "font": "type"
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      1.35,
+      0.75,
+      -3.8
+     ],
+     "power": 3.2,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "m1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.1,
+       1.75,
+       -1.6
+      ],
+      "look": [
+       0.2,
+       1.05,
+       1.6
       ],
       "fov": 38
      },
      {
-      "t": 3,
+      "t": 5.5,
       "pos": [
-       -0.4,
-       1.2,
-       0.65
+       -2,
+       1.75,
+       -1.4
       ],
       "look": [
-       -2.45,
-       1.25,
-       0.12
+       0.2,
+       1.05,
+       1.6
       ],
       "fov": 38
      }
     ]
    },
    "key": {
-    "on": "holtzendorff",
-    "side": "right",
+    "on": "m1",
+    "side": "left",
     "angle": 50,
-    "elev": 10,
-    "power": 2,
-    "color": "#ffd49a"
+    "elev": 40,
+    "power": 3
    },
-   "fill": 0.2
+   "fill": 0.2,
+   "grade": "night",
+   "exposure": 1.4,
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.8,
+     "who": "caption",
+     "en": "Senate, 4 April: 82 votes to 6. House of Representatives, 6 April: 373 to 50.",
+     "tr": "Senato, 4 Nisan: 6'ya karşı 82 oy. Temsilciler Meclisi, 6 Nisan: 50'ye karşı 373."
+    }
+   ],
+   "dur": 5.4
   },
   {
-   "dur": 3,
    "set": {
     "type": "room",
-    "style": "cabinet",
+    "style": "chamber",
     "time": "night",
-    "weather": "snow",
-    "table": false,
-    "desk": false,
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
     "override": {
-     "wallFinish": "boiserie",
-     "wall": 4862500,
-     "wains": 3020820
+     "flag": "usa"
     },
-    "moon": 1.6
+    "chandelierPower": 0.7
    },
    "actors": [
     {
-     "id": "wilhelm",
+     "id": "rankin",
      "at": [
-      0,
-      -3.2
+      -2.32,
+      0.81
      ],
-     "face": 0,
-     "pose": "behind",
-     "lookAt": "bethmann"
+     "y": 0.32,
+     "face": 156,
+     "pose": "sit",
+     "acts": [
+      {
+       "t": 0.2,
+       "pose": "stand",
+       "dur": 0.8
+      }
+     ]
     },
     {
-     "id": "hindenburg",
+     "id": "m1",
+     "as": "member",
      "at": [
-      1.1,
-      -1.8
+      -0.81,
+      1.39
      ],
-     "face": -90,
-     "pose": "stand",
-     "lookAt": "bethmann"
+     "y": 0.32,
+     "face": 172,
+     "pose": "sit",
+     "lookAt": "rankin"
     },
     {
-     "id": "ludendorff",
+     "id": "m3",
+     "as": "member",
      "at": [
-      1.1,
-      -0.7
+      -1.44,
+      0.02
      ],
-     "face": -95,
-     "pose": "crossed",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "holtzendorff",
-     "at": [
-      1.1,
-      0.45
-     ],
-     "face": -100,
-     "pose": "stand",
-     "lookAt": "bethmann",
+     "y": 0,
+     "face": 162,
+     "pose": "sit",
+     "lookAt": "rankin",
      "look": {
-      "left": "paper"
+      "mustache": "none"
      }
     },
     {
-     "id": "bethmann",
+     "id": "m5",
+     "as": "member",
      "at": [
-      -1.15,
-      0.1
+      -0.25,
+      2.65
      ],
-     "face": 115,
-     "pose": "speak",
-     "lookAt": "wilhelm",
-     "acts": [
-      {
-       "t": 1.8,
-       "pose": "offer",
-       "dur": 1
-      },
-      {
-       "t": 3.6,
-       "look": "hindenburg"
-      },
-      {
-       "t": 5.4,
-       "pose": "stand",
-       "dur": 1
-      }
-     ]
+     "y": 0.64,
+     "face": 178,
+     "pose": "sit_lean",
+     "lookAt": "rankin",
+     "look": {
+      "hair": "bald"
+     }
+    },
+    {
+     "id": "m4",
+     "as": "member",
+     "at": [
+      -3.94,
+      1.44
+     ],
+     "y": 0.64,
+     "face": 146,
+     "pose": "sit",
+     "lookAt": "rankin"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "rankin",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.2,
+       1.85,
+       -1.35
+      ],
+      "look": [
+       -2.32,
+       1.85,
+       0.81
+      ],
+      "fov": 32
+     },
+     {
+      "t": 4,
+      "pos": [
+       -1.25,
+       1.85,
+       -1.2
+      ],
+      "look": [
+       -2.32,
+       1.85,
+       0.81
+      ],
+      "fov": 31
+     }
+    ]
+   },
+   "key": {
+    "on": "rankin",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 4
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.7,
+     "d": 3.4,
+     "who": "rankin",
+     "en": "I want to stand by my country, but I cannot vote for war.",
+     "tr": "Ülkemin yanında durmak istiyorum, ama savaşa oy veremem.",
+     "src": "Congressional Record, House of Representatives, 6 April 1917"
+    }
+   ],
+   "dur": 4.4
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "chamber",
+    "time": "night",
+    "weather": "rain",
+    "rows": 4,
+    "seats": false,
+    "override": {
+     "flag": "usa"
+    },
+    "chandelierPower": 0.7
+   },
+   "actors": [
+    {
+     "id": "rollclerk",
+     "at": [
+      0.9,
+      -3.3
+     ],
+     "face": 180,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "tally"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "tally",
+     "at": [
+      0.9,
+      0.755,
+      -3.75
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "ROLL CALL",
+      "body": "H. J. Res. 169\nYEAS  |||| |||| |||| |||| |||| |||| |||| …\nNAYS  |||| |||| |||| |||| …",
+      "font": "type"
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      1.35,
+      0.75,
+      -3.8
+     ],
+     "power": 3.2,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tally",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.7,
+       1.35,
+       -4.35
+      ],
+      "look": [
+       0.9,
+       0.76,
+       -3.75
+      ],
+      "fov": 34
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       0.72,
+       1.28,
+       -4.28
+      ],
+      "look": [
+       0.9,
+       0.76,
+       -3.75
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Jeannette Rankin of Montana, the first woman elected to Congress, voted no. So did the House majority leader, Claude Kitchin.",
+     "tr": "Kongre'ye seçilen ilk kadın olan Montanalı Jeannette Rankin ret oyu verdi. Meclis çoğunluk lideri Claude Kitchin de öyle."
+    }
+   ],
+   "dur": 8
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -1.05
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "res"
+    },
+    {
+     "id": "official",
+     "at": [
+      -1.1,
+      -1.35
+     ],
+     "face": 40,
+     "pose": "behind",
+     "lookAt": "res"
+    },
+    {
+     "id": "official2",
+     "as": "official",
+     "at": [
+      1.15,
+      -1.25
+     ],
+     "face": -40,
+     "pose": "stand",
+     "lookAt": "res",
+     "look": {
+      "mustache": "none",
+      "hairColor": "#8a8680"
+     }
     }
    ],
    "props": [
     {
      "type": "table",
-     "id": "ctable",
-     "kind": "long",
-     "w": 4.2,
-     "d": 1.2,
+     "id": "st",
+     "kind": "plain",
+     "w": 1.1,
+     "d": 0.7,
      "at": [
       0,
-      -0.5
-     ],
-     "face": 90,
-     "cloth": "#2a3a2a"
+      -0.45
+     ]
     },
     {
-     "type": "pendant",
-     "kind": "oil",
+     "type": "document",
+     "id": "res",
+     "on": "st",
      "at": [
       0,
-      -1.6
+      -0.45
      ],
-     "y": 2.1,
-     "power": 3.6,
-     "shadow": false
-    },
-    {
-     "type": "pendant",
-     "kind": "oil",
-     "at": [
-      0,
-      0.6
-     ],
-     "y": 2.1,
-     "power": 3,
-     "shadow": true
-    },
-    {
-     "type": "papers",
-     "on": "ctable",
-     "at": [
-      -0.2,
-      0.4
-     ],
-     "kind": "files",
-     "n": 3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      -1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    }
-   ],
-   "cam": {
-    "type": "medium",
-    "on": "bethmann",
-    "angle": -10,
-    "elev": -6,
-    "move": "push",
-    "amount": 0.4
-   },
-   "rimAmt": 1.4
-  },
-  {
-   "dur": 3,
-   "set": {
-    "type": "room",
-    "style": "cabinet",
-    "time": "night",
-    "weather": "snow",
-    "table": false,
-    "desk": false,
-    "override": {
-     "wallFinish": "boiserie",
-     "wall": 4862500,
-     "wains": 3020820
-    },
-    "moon": 1.6
-   },
-   "actors": [
-    {
-     "id": "wilhelm",
-     "at": [
-      0,
-      -3.2
-     ],
-     "face": 0,
-     "pose": "behind",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "hindenburg",
-     "at": [
-      1.1,
-      -1.8
-     ],
-     "face": -90,
-     "pose": "stand",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "ludendorff",
-     "at": [
-      1.1,
-      -0.7
-     ],
-     "face": -95,
-     "pose": "crossed",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "holtzendorff",
-     "at": [
-      1.1,
-      0.45
-     ],
-     "face": -100,
-     "pose": "stand",
-     "lookAt": "bethmann",
-     "look": {
-      "left": "paper"
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "JOINT RESOLUTION",
+      "body": "Declaring that a state of war exists between the Imperial German Government and the Government and people of the United States and making provision to prosecute the same.\n…",
+      "signature": "Woodrow Wilson",
+      "font": "type"
+     },
+     "reveal": {
+      "t": -3,
+      "d": 6
      }
     },
     {
-     "id": "bethmann",
+     "type": "inkwell",
+     "on": "st",
      "at": [
-      -1.15,
-      0.1
-     ],
-     "face": 115,
-     "pose": "speak",
-     "lookAt": "wilhelm",
-     "acts": [
-      {
-       "t": 1.8,
-       "pose": "offer",
-       "dur": 1
-      },
-      {
-       "t": 3.6,
-       "look": "hindenburg"
-      },
-      {
-       "t": 5.4,
-       "pose": "stand",
-       "dur": 1
-      }
-     ]
-    }
-   ],
-   "props": [
-    {
-     "type": "table",
-     "id": "ctable",
-     "kind": "long",
-     "w": 4.2,
-     "d": 1.2,
-     "at": [
-      0,
-      -0.5
-     ],
-     "face": 90,
-     "cloth": "#2a3a2a"
-    },
-    {
-     "type": "pendant",
-     "kind": "oil",
-     "at": [
-      0,
-      -1.6
-     ],
-     "y": 2.1,
-     "power": 3.6,
-     "shadow": false
-    },
-    {
-     "type": "pendant",
-     "kind": "oil",
-     "at": [
-      0,
-      0.6
-     ],
-     "y": 2.1,
-     "power": 3,
-     "shadow": true
-    },
-    {
-     "type": "papers",
-     "on": "ctable",
-     "at": [
-      -0.2,
-      0.4
-     ],
-     "kind": "files",
-     "n": 3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      -1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    },
-    {
-     "type": "candles",
-     "on": "ctable",
-     "at": [
-      -0.3,
-      -0.6
-     ]
-    },
-    {
-     "type": "candles",
-     "on": "ctable",
-     "at": [
-      0.3,
-      0.9
+      0.35,
+      -0.55
      ]
     }
    ],
    "cam": {
-    "type": "medium",
-    "on": "bethmann",
-    "angle": 20,
-    "elev": -6,
-    "move": "push",
-    "amount": 0.4
+    "type": "keys",
+    "on": "wilson",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.55,
+       1.35,
+       1.2
+      ],
+      "look": [
+       0,
+       1.05,
+       -1.1
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7,
+      "pos": [
+       0.45,
+       1.35,
+       1
+      ],
+      "look": [
+       0,
+       1.05,
+       -1.1
+      ],
+      "fov": 36
+     }
+    ]
    },
-   "rimAmt": 1.6
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "That afternoon, Good Friday, Wilson signed the resolution. The United States was at war with Germany.",
+     "tr": "O öğleden sonra, Kutsal Cuma günü, Wilson kararı imzaladı. Birleşik Devletler artık Almanya ile savaştaydı."
+    }
+   ],
+   "dur": 7
   },
   {
-   "dur": 3,
+   "dur": 10.5,
    "set": {
-    "type": "room",
-    "style": "cabinet",
+    "type": "map",
+    "view": "table",
     "time": "night",
-    "weather": "snow",
-    "table": false,
-    "desk": false,
-    "override": {
-     "wallFinish": "boiserie",
-     "wall": 4862500,
-     "wains": 3020820
-    },
-    "moon": 1.6
-   },
-   "actors": [
-    {
-     "id": "wilhelm",
-     "at": [
-      0,
-      -3.2
+    "map": {
+     "region": [
+      -80,
+      28,
+      8,
+      58
      ],
-     "face": 0,
-     "pose": "behind",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "hindenburg",
-     "at": [
-      1.1,
-      -1.8
+     "title": {
+      "en": "The Atlantic, April 1917",
+      "tr": "Atlas Okyanusu, Nisan 1917"
+     },
+     "cities": [
+      "london",
+      "dublin"
      ],
-     "face": -90,
-     "pose": "stand",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "ludendorff",
-     "at": [
-      1.1,
-      -0.7
-     ],
-     "face": -95,
-     "pose": "crossed",
-     "lookAt": "bethmann"
-    },
-    {
-     "id": "holtzendorff",
-     "at": [
-      1.1,
-      0.45
-     ],
-     "face": -100,
-     "pose": "stand",
-     "lookAt": "bethmann",
-     "look": {
-      "left": "paper"
-     }
-    },
-    {
-     "id": "bethmann",
-     "at": [
-      -1.15,
-      0.1
-     ],
-     "face": 115,
-     "pose": "speak",
-     "lookAt": "wilhelm",
-     "acts": [
+     "names": [
       {
-       "t": 1.8,
-       "pose": "offer",
-       "dur": 1
+       "at": [
+        -42,
+        40
+       ],
+       "en": "ATLANTIC OCEAN",
+       "tr": "ATLAS OKYANUSU",
+       "size": 1,
+       "italic": true
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        -74,
+        40.7
+       ],
+       "en": "New York",
+       "tr": "New York",
+       "t": 0.3
       },
       {
-       "t": 3.6,
-       "look": "hindenburg"
-      },
+       "at": [
+        2.3,
+        46.6
+       ],
+       "en": "FRANCE",
+       "tr": "FRANSA",
+       "t": 0.3
+      }
+     ],
+     "pins": [
       {
-       "t": 5.4,
-       "pose": "stand",
-       "dur": 1
+       "at": [
+        -74,
+        40.7
+       ],
+       "t": 0.2
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         -74,
+         40.7
+        ],
+        [
+         -62,
+         42.6
+        ],
+        [
+         -45,
+         45.2
+        ],
+        [
+         -28,
+         46.8
+        ],
+        [
+         -12,
+         47.5
+        ],
+        [
+         -2.2,
+         47.3
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "width": 5,
+       "t0": 1.2,
+       "t1": 9.5
       }
      ]
     }
-   ],
-   "props": [
-    {
-     "type": "table",
-     "id": "ctable",
-     "kind": "long",
-     "w": 4.2,
-     "d": 1.2,
-     "at": [
-      0,
-      -0.5
-     ],
-     "face": 90,
-     "cloth": "#2a3a2a"
-    },
-    {
-     "type": "pendant",
-     "kind": "oil",
-     "at": [
-      0,
-      -1.6
-     ],
-     "y": 2.1,
-     "power": 3.6,
-     "shadow": false
-    },
-    {
-     "type": "pendant",
-     "kind": "oil",
-     "at": [
-      0,
-      0.6
-     ],
-     "y": 2.1,
-     "power": 3,
-     "shadow": true
-    },
-    {
-     "type": "papers",
-     "on": "ctable",
-     "at": [
-      -0.2,
-      0.4
-     ],
-     "kind": "files",
-     "n": 3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      -1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    },
-    {
-     "type": "sconce",
-     "kind": "shade",
-     "at": [
-      -3.71,
-      1.95,
-      1.6
-     ],
-     "face": 90,
-     "power": 1.3
-    },
-    {
-     "type": "candles",
-     "on": "ctable",
-     "at": [
-      -0.3,
-      -0.6
-     ]
-    },
-    {
-     "type": "candles",
-     "on": "ctable",
-     "at": [
-      0.3,
-      0.9
-     ]
-    }
-   ],
-   "cam": {
-    "type": "closeup",
-    "on": "bethmann",
-    "angle": -15,
-    "elev": -4
    },
-   "rimAmt": 1.6
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.8,
+       1.9,
+       1.25
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 10.4,
+      "pos": [
+       0.5,
+       1.72,
+       0.95
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "out": "fade",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "America had money, factories and ships, but only about 130,000 regular soldiers.",
+     "tr": "Amerika'nın parası, fabrikaları ve gemileri vardı, ama düzenli ordusu ancak 130.000 kişiydi."
+    },
+    {
+     "t": 5.85,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "The question was whether the Allies could hold on until its army arrived.",
+     "tr": "Soru, müttefiklerin bu ordu gelene kadar dayanıp dayanamayacağıydı."
+    }
+   ]
   }
  ]
 }
