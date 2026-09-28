@@ -73,6 +73,10 @@ function fgDefault(map, p) {
   return undefined;
 }
 
+/** C172P tuning (see tools/P/c172-perf.mjs; POH C172P 2,300-2,400 lb). Mutable so the perf script can sweep it. */
+export const C172_TUNE = { pilot: 170, copilot: 170, baggage: 120, fuelPerTank: 159, clMax: 1.66, flapCL: [0.25, 0.4, 0.5], cdo: 0.028,
+  cpScale: 1.0, ctScale: 1.0, jScale: 1.0, bsfc: 0, cdiScale: 0.85, ctLow: 0.045, cpLow: -0.12 };
+
 const A320_READY = {
   '/controls/fctl/switches/elac1': 1, '/controls/fctl/switches/elac2': 1, '/controls/fctl/switches/sec1': 1, '/controls/fctl/switches/sec2': 1,
   '/controls/fctl/switches/sec3': 1, '/controls/fctl/switches/fac1': 1, '/controls/fctl/switches/fac2': 1,
@@ -91,18 +95,50 @@ const A320_READY = {
 // ---------------------------------------------------------------------------------------------
 export const SOURCES = {
   // Cessna 172P — JSBSim repository model (standalone, no FlightGear dependencies), with the visual reference
-  // point moved so that the gear sits where the FlightGear c172p 3D model (agent M) has its wheels.
+  // point moved so that the gear sits where the FlightGear c172p 3D model (agent M) has its wheels, and performance
+  // retuned to the POH (tools/P/c172-perf.mjs): coarser/heavier fixed-pitch prop, stall CLmax, flap lift, typical load.
   c172p: {
     model: 'c172p',
-    origin: 'JSBSim aircraft/c172p (JSBSim team, LGPL-2.1)',
+    origin: 'JSBSim aircraft/c172p (JSBSim team, LGPL-2.1), performance-tuned by agent P',
     files() {
+      const T = C172_TUNE;
       let xml = read(`${JSBSIM}/aircraft/c172p/c172p.xml`);
       // FG c172p-team VRP equivalent: main gear at (23.3, ±43, -51.0) in rel. VRP, nose (-41.3, 0, -56.0)
       xml = setLocation(xml, 'VRP', 'IN', [34.9, 0, 35.5]);
+      // typical load: pilot + passenger, bags, full fuel (2 x 159 lb)
+      const pm = (name, w) => { xml = replaceOnce(xml, new RegExp(`(<pointmass name="${name}">\\s*<weight unit="LBS">)\\s*[\\d.]+\\s*(</weight>)`), `$1 ${w} $2`, name); };
+      pm('Pilot', T.pilot); pm('Co-Pilot', T.copilot); pm('Baggage', T.baggage);
+      xml = xml.replace(/(<capacity unit="LBS">\s*185\s*<\/capacity>\s*<contents unit="LBS">)\s*100\s*(<\/contents>)/g, `$1 ${T.fuelPerTank} $2`);
+      // stall: pre-stall lift raised toward the linear lift curve (CLmax 1.47 -> T.clMax), flap lift increments
+      if (T.clMax) {
+        const rows = { 0.14: 1.04, 0.16: 1.12, 0.17: 1.17, 0.19: 1.26, 0.21: 1.35, 0.24: 1.49, 0.26: 1.58, 0.28: T.clMax, 0.30: T.clMax - 0.06, 0.32: T.clMax - 0.16, 0.34: T.clMax - 0.30 };
+        xml = xml.replace(/(<function name="aero\/coefficient\/CLwbh">[\s\S]*?<tableData>)([\s\S]*?)(<\/tableData>)/, (m, a, body, c) =>
+          a + body.replace(/^(\s*)(0\.\d+)(\s+)([-\d.]+)(\s+[-\d.]+\s*)$/gm, (l, i, al, sp, v, rest) => (rows[Number(al)] !== undefined ? `${i}${al}${sp}${rows[Number(al)].toFixed(4)}${rest}` : l)) + c);
+      }
+      if (T.flapCL) xml = xml.replace(/(<function name="aero\/coefficient\/CLDf">[\s\S]*?<tableData>)([\s\S]*?)(<\/tableData>)/, (m, a, body, c) =>
+        `${a}\n 0.0000 0.0000\n 10.0000 ${T.flapCL[0]}\n 20.0000 ${T.flapCL[1]}\n 30.0000 ${T.flapCL[2]}\n ${c}`);
+      if (T.cdo) xml = replaceOnce(xml, /(<function name="aero\/coefficient\/CDo">[\s\S]*?<value>)\s*0\.027\s*(<\/value>)/, `$1 ${T.cdo} $2`, 'CDo');
+      // lift-dependent drag of the clean wing (CDwbh flaps-0 column) was ~1.5x too high (Oswald e ~0.5): scale it
+      if (T.cdiScale && T.cdiScale !== 1) xml = xml.replace(/(<function name="aero\/coefficient\/CDwbh">[\s\S]*?<tableData>)([\s\S]*?)(<\/tableData>)/, (m, a, body, c) =>
+        a + body.replace(/^(\s*)(-?0\.\d+)(\s+)([-\d.]+)(\s+.*)$/gm, (l, i, al, sp, v, rest) => `${i}${al}${sp}${(Number(v) * T.cdiScale).toFixed(4)}${rest}`) + c);
+      // propeller: scale the (active) C_POWER / C_THRUST tables
+      let prop = read(`${JSBSIM}/engine/prop_75in2f.xml`).replace(/<!--[\s\S]*?-->/g, '');
+      const scaleTable = (txt, name, k, jk = 1) => txt.replace(new RegExp(`(<table name="${name}"[^>]*>\\s*<tableData>)([\\s\\S]*?)(</tableData>)`), (m, a, body, c) =>
+        a + body.replace(/^(\s*)([\d.]+)(\s+)([-\d.]+)\s*$/gm, (l, i, j, sp, v) => `${i}${(Number(j) * jk).toFixed(3)}${sp}${(Number(v) * k).toFixed(4)}`) + c);
+      prop = scaleTable(prop, 'C_POWER', T.cpScale, T.jScale);
+      prop = scaleTable(prop, 'C_THRUST', T.ctScale, T.jScale);
+      // lighter at low J (static ~2,300 rpm like a C172 climb prop): C_POWER x (1 + cpLow) at J <= 0.3 tapering to 1 at J >= 0.6
+      if (T.cpLow) prop = prop.replace(/(<table name="C_POWER"[^>]*>\s*<tableData>)([\s\S]*?)(<\/tableData>)/, (m, a, body, c) =>
+        a + body.replace(/^(\s*)([\d.]+)(\s+)([-\d.]+)\s*$/gm, (l, i, j, sp, v) => { const J = Number(j), k = 1 + T.cpLow * Math.min(1, Math.max(0, (0.6 - J) / 0.3)); return `${i}${j}${sp}${(Number(v) * k).toFixed(4)}`; }) + c);
+      // climb-prop thrust: +ctLow at J <= 0.5 tapering to 0 at J >= 0.8 (static/climb efficiency ~0.65 instead of 0.60)
+      if (T.ctLow) prop = prop.replace(/(<table name="C_THRUST"[^>]*>\s*<tableData>)([\s\S]*?)(<\/tableData>)/, (m, a, body, c) =>
+        a + body.replace(/^(\s*)([\d.]+)(\s+)([-\d.]+)\s*$/gm, (l, i, j, sp, v) => { const J = Number(j), k = 1 + T.ctLow * Math.min(1, Math.max(0, (0.8 - J) / 0.3)); return `${i}${j}${sp}${(Number(v) * k).toFixed(4)}`; }) + c);
       return {
         'aircraft/c172p/c172p.xml': xml,
-        'engine/eng_io320.xml': read(`${JSBSIM}/engine/eng_io320.xml`),
-        'engine/prop_75in2f.xml': read(`${JSBSIM}/engine/prop_75in2f.xml`),
+        // the fixed <bsfc> 0.32 lets the full-rich fuel flow set the power (240 hp at 2,900 rpm): drop it so JSBSim
+        // derives ISFC from <maxhp> 160 at 2,700 rpm / 28.5 inHg (optional T.bsfc keeps a value)
+        'engine/eng_io320.xml': T.bsfc ? read(`${JSBSIM}/engine/eng_io320.xml`) : read(`${JSBSIM}/engine/eng_io320.xml`).replace(/<bsfc>[^<]*<\/bsfc>/, ''),
+        'engine/prop_75in2f.xml': prop,
       };
     },
   },

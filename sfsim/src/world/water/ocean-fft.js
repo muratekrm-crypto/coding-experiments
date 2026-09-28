@@ -32,7 +32,11 @@ float jonswapK(float k, float cosT, float U, float F, float spread) {
   float r = exp(-(w - wp) * (w - wp) / (2.0 * sigma * sigma * wp * wp));
   float S = alpha * GRAV * GRAV / pow(w, 5.0) * exp(-1.25 * pow(wp / w, 4.0)) * pow(3.3, r);
   float dwdk = GRAV / (2.0 * w);
-  float D = pow(max(cosT, 0.0), 2.0 * spread) / sqrt(PI / spread);   // cos^2s spreading, ∫dθ ≈ 1
+  // frequency-dependent spreading (Hasselmann 1980 shape): narrow at the peak, nearly isotropic for the
+  // short waves that carry most of the slope -> short-crested, non-streaky surface
+  float wr = w / wp;
+  float s = clamp(wr <= 1.0 ? spread * pow(wr, 4.0) : spread * pow(wr, -2.5), 1.0, spread);
+  float D = pow(max(cosT, 0.0), 2.0 * s) / sqrt(PI / (s + 0.25));   // ∫dθ ≈ 1
   return S * dwdk / k * D * exp(-k * k * 0.0004);                    // tiny-wave damping
 }
 `;
@@ -62,7 +66,7 @@ float spectrum(vec2 k, int c) {
     float e = uSwell.w * uSwell.w / 16.0;                             // m0 = Hs²/16
     float radial = exp(-0.5 * pow((kl - uSwell.z) / sk, 2.0)) / (sqrt(2.0 * PI) * sk);
     float c2 = max(dot(k / kl, uSwell.xy), 0.0);
-    float dir = pow(c2, 40.0) * 2.523;                                 // narrow cos^40 (∫dθ ≈ 1)
+    float dir = pow(c2, 16.0) / sqrt(PI / 8.25);                       // cos^16 (∫dθ ≈ 1): broad soft swell
     s += e * radial * dir / kl;
   }
   return s;
@@ -188,7 +192,7 @@ export class OceanFFT {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.evolveMat);
     this.quad.frustumCulled = false;
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.params = { windDir: new THREE.Vector2(1, 0), windSpeed: 6, swellDir: new THREE.Vector2(0.94, 0.34), swellK: 0.028, swellHs: 1.5, spread: 8 };
+    this.params = { windDir: new THREE.Vector2(1, 0), windSpeed: 6, swellDir: new THREE.Vector2(0.94, 0.34), swellK: 0.028, swellHs: 1.0, spread: 6 };
     this._cpuDirty = true;
     this.components = null;
   }
@@ -248,13 +252,14 @@ export class OceanFFT {
     const sigma = w <= wp ? 0.07 : 0.09, r = Math.exp(-((w - wp) ** 2) / (2 * sigma * sigma * wp * wp));
     let S = (alpha * G * G) / w ** 5 * Math.exp(-1.25 * (wp / w) ** 4) * Math.pow(3.3, r);
     const cosT = Math.max(0, (kx * p.windDir.x + kz * p.windDir.y) / k);
-    const D = Math.pow(cosT, 2 * p.spread) / Math.sqrt(Math.PI / p.spread);
+    const wr = w / wp, sp = Math.min(p.spread, Math.max(1, wr <= 1 ? p.spread * wr ** 4 : p.spread * wr ** -2.5));
+    const D = Math.pow(cosT, 2 * sp) / Math.sqrt(Math.PI / (sp + 0.25));
     S = S * (G / (2 * w)) / k * D * Math.exp(-k * k * 0.0004);
     if (c === 0 && p.swellHs > 0 && p.swellK > 0) {
       const sk = 0.12 * p.swellK, e = p.swellHs ** 2 / 16;
       const radial = Math.exp(-0.5 * ((k - p.swellK) / sk) ** 2) / (Math.sqrt(2 * Math.PI) * sk);
       const c2 = Math.max(0, (kx * p.swellDir.x + kz * p.swellDir.y) / k);
-      S += (e * radial * Math.pow(c2, 40) * 2.523) / k;
+      S += (e * radial * Math.pow(c2, 16) / Math.sqrt(Math.PI / 8.25)) / k;
     }
     return S;
   }

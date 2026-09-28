@@ -85,15 +85,19 @@ sandbox/T-mocktiles.js        development stand-in for engine.data.tiles (terrar
   (A1 `far` not delivered yet) the far ring is drawn only on the Pacific side of the ocean/bay line.
 * **FFT** (water high/ultra, needs EXT_color_buffer_float): 256² × 3 cascades (1024 m / 128 m / 16 m
   patches, band-limited), JONSWAP (fetch 300 km for the long cascade, 20 km for the short ones) with
-  cos²ˢ spreading from `env.wind` (or the weather preset) + a 12 s WNW swell (Hs ≈ 1.1 + 0.06·U).
+  **frequency-dependent cos²ˢ spreading** (s = 6 at the peak, falling as (ω/ωp)^-2.5 to 1 for short
+  waves → short-crested, non-streaky ripples) from `env.wind` (or the weather preset) + a soft 12 s WNW
+  swell (cos¹⁶, Hs ≈ 0.8 + 0.04·U).
   18 offscreen passes/frame (1 evolve MRT, 16 Stockham butterflies MRT, 1 finalize per cascade).
   Outputs: displacement array (λDx, Dy, λDz) and slope array (sx, sz, E[s²], Jacobian), RGBA16F mipmapped.
 * **Regions**: an analytic ocean/bay polyline (Golden Gate transition) gives `oceanExposure`; the long
   cascade (swell) is scaled 0.15 in the Bay and 1.0 on the Pacific; shoaling damps waves in < 4 m.
 * **Shading**: LEAN (mip-averaged slopes + variance) → GGX roughness, so distant glitter becomes a
-  broad sun road; Fresnel sky reflection from `env.skyEquirect` (mip by roughness) or a gradient;
+  broad sun road; the resolved slopes of the two short cascades fade to 35 % between 120 m and 2.2 km
+  and their energy moves into roughness (calm, mostly sky-reflecting surface from altitude); Fresnel sky reflection from `env.skyEquirect` (mip by roughness) or a gradient;
   GGX key-light specular (HDR, bloom); body colour by depth (A1 bathymetry in the normal tiles) for bay
-  (turbid green-grey) vs ocean (deep blue); depth-based transparency over the seabed imagery; whitecaps
+  (turbid grey-green/brown, ≥ 42 % opaque even at the shore, 95 % by ~5 m) vs ocean (deep blue, clear);
+  depth-based transparency over the seabed imagery; whitecaps
   from the Jacobian (wind dependent); moving surf bands where exposure > 0 and depth < 8 m (Ocean Beach,
   Baker Beach), swash foam at the waterline; land-mask and above-sea-level discard at the shore.
 * **Planar reflection** (water `ultra`): half-res HalfFloat target, mirrored camera with an oblique

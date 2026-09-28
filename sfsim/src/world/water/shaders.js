@@ -198,9 +198,12 @@ void main() {
     vec4 t0 = texture(uSlope, vec3(xz * uCascInvL.x, 0.0));
     vec4 t1 = texture(uSlope, vec3(xz * uCascInvL.y, 1.0));
     vec4 t2 = texture(uSlope, vec3(xz * uCascInvL.z, 2.0));
-    s = t0.xy * a0 + t1.xy * uAmp.z + t2.xy * uAmp.w;
+    // resolved slopes of the short cascades fade into roughness with distance (calm, glittering far water)
+    float dK = mix(1.0, 0.35, smoothstep(120.0, 2200.0, camDist));
+    vec2 s1 = t1.xy * uAmp.z, s2 = t2.xy * uAmp.w;
+    s = t0.xy * a0 + (s1 + s2) * dK;
     var = max(t0.z - dot(t0.xy, t0.xy), 0.0) * a0 * a0 + max(t1.z - dot(t1.xy, t1.xy), 0.0) * uAmp.z * uAmp.z
-        + max(t2.z - dot(t2.xy, t2.xy), 0.0) * uAmp.w * uAmp.w;
+        + max(t2.z - dot(t2.xy, t2.xy), 0.0) * uAmp.w * uAmp.w + (1.0 - dK * dK) * (dot(s1, s1) + dot(s2, s2));
     J = 1.0 + (t0.w - 1.0) * a0 + (t1.w - 1.0) * uAmp.z;
   } else {
     // low quality: two scrolling noise normals
@@ -213,7 +216,7 @@ void main() {
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
   vec3 V = normalize(cameraPosition - vWorld);
   float NdotV = max(dot(N, V), 1e-3);
-  float windRough = mix(0.035, 0.07, smoothstep(2.0, 12.0, uWave.x));
+  float windRough = mix(0.045, 0.085, smoothstep(2.0, 12.0, uWave.x));
   float alpha = sqrt(windRough * windRough + var * shoal * shoal);
   alpha = clamp(alpha, 0.02, 0.6);
 
@@ -245,7 +248,7 @@ void main() {
   vec3 Eb = skyIrradiance(vec3(0.0, 1.0, 0.0)) + E * max(Ld.y, 0.0);
   vec3 body = bodyAlb * Eb * RECIPROCAL_PI;
   // light scattered in thin wave crests (subsurface glow)
-  body += bodyAlb * E * RECIPROCAL_PI * 0.6 * max(dot(-V, Ld), 0.0) * smoothstep(0.0, 0.25, length(s));
+  body += bodyAlb * E * RECIPROCAL_PI * 0.3 * max(dot(-V, Ld), 0.0) * smoothstep(0.0, 0.25, length(s));
 
   // ---- foam: whitecaps, surf bands, shoreline ----
   float foam = 0.0;
@@ -272,7 +275,7 @@ void main() {
   vec3 foamCol = vec3(0.8) * Eb * RECIPROCAL_PI;
 
   // ---- composite (blend over the seabed; shallow water is clear) ----
-  float aBody = 1.0 - exp(-depth * mix(0.11, 0.16, ex));
+  float aBody = 1.0 - exp(-(depth + mix(1.2, 0.0, ex)) * mix(0.45, 0.16, ex));   // turbid bay, clear ocean
   float aOut = 1.0 - (1.0 - F) * (1.0 - aBody);
   vec3 col = (F * refl + (1.0 - F) * aBody * body) / max(aOut, 1e-3);
   col = mix(col, foamCol, foam);

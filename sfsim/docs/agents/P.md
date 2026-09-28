@@ -23,7 +23,7 @@ queued behind other agents' jobs and cancelled; the same code paths are covered 
 | `tools/P/proplist.mjs` | FlightGear PropertyList flattener (A320 glue defaults) |
 
 Regenerate: `tools/P/build-jsbsim.sh` (wasm + glue), `node tools/P/bundle-fdm.mjs` (XML bundles), then
-`node tools/P/test-flight.mjs [ids]` and `node tools/P/test-keyboard.mjs <id>`.
+`node tools/P/test-flight.mjs [ids]`, `node tools/P/test-keyboard.mjs <id>` and `node tools/P/c172-perf.mjs [key=value…]` (C172 POH check / tune sweep).
 
 ## API (`engine.aircraft`, ARCHITECTURE §7)
 
@@ -115,19 +115,27 @@ Jonathan Redpath, Matthew Maring et al., GPL-2.0 (https://github.com/Octal450/A3
 ## FDM choice and patches (tools/P/fdm-sources.mjs)
 | aircraft | FDM | why / patches |
 |---|---|---|
-| C172P | JSBSim repo `aircraft/c172p` (+ `engine/eng_io320`, `prop_75in2f`) | The FG c172p-team FDM depends on ~130 FG/Nasal properties (engine start, fuel, damage, bushkit, floats…) and 17 systems; the repo model is standalone and trims cleanly. Patch: VRP → (34.9, 0, 35.5) in so its main/nose gear sit where the FG c172p model's wheels are relative to the model origin. Payload: pilot + passenger + 60 lb bags (≈ 2,120 lb). |
+| C172P | JSBSim repo `aircraft/c172p` (+ `engine/eng_io320`, `prop_75in2f`) | The FG c172p-team FDM depends on ~130 FG/Nasal properties (engine start, fuel, damage, bushkit, floats…) and 17 systems; the repo model is standalone and trims cleanly. Patches (`C172_TUNE` in fdm-sources.mjs, checked by `tools/P/c172-perf.mjs`): VRP → (34.9, 0, 35.5) in (gear matches the FG c172p model); load = pilot + passenger 340 lb + 120 lb bags + full fuel 318 lb → 2,278 lb; engine `<bsfc>` removed (the fixed 0.32 let full-rich fuel flow make 240 hp at 2,900 rpm — JSBSim now derives ISFC from 160 hp @ 2,700 rpm); prop C_POWER ×0.88 at J ≤ 0.3 (tapering out by J 0.6) and C_THRUST +4.5 % at J ≤ 0.5 (tapering out by J 0.8) for climb-prop static/climb behaviour; CDo 0.027 → 0.028 and the clean-wing lift-dependent drag (CDwbh flaps-0 column) ×0.85 (Oswald e was ≈ 0.5); CLwbh pre-stall rows raised toward the linear lift curve (CLmax 1.47 → 1.66) and flap ΔCL 0.20/0.30/0.35 → 0.25/0.40/0.50. |
 | A320 | **FlightGear A320-family FDE** (Josh Davidson/Octal450 et al., GPL-2.0): `FDE/A320-200-CFM.xml` + `FDE/Config/*` + systems `a320-core, a320-fbw, a320-fcs, a320-spoilers, a320-cfm56-5b4-engine-fadec` + CFM56-5B4 engines | Much better aero than the repo A320 (which reached Mach 1.05 at 10,000 ft) and a JSBSim normal-law FBW (C* pitch law, auto-trim THS, bank/alpha protection) = pleasant keyboard flying; matches M's FG model exactly. Nasal-driven systems (electrics, hydraulics, pneumatics, ECAM, FMGC, fuel transfer…) dropped; `Systems/sfsim-a320-glue.xml` (generated) declares the ~160 FG properties they would provide with "powered, ready" values (buses 28/115 V, 3000 psi, FCC switches on, `/options/maxflap` 35). Engines feed from centre/wing tanks directly; APU removed. FlightModel emulates the FG FDM interface (`/velocities/*`, `/orientation/*`, `/gear/gear[n]/wow`, `/engines/engine[n]/*`, `/position/altitude-agl-ft`…) and pilot inputs go to FG `/controls/*` like FlightGear does. The FG property rule the FBW needs (`a320-fbw-rules.xml` load-factor PI) and the IAS predictor from `core-rules.xml` are ported to JS (`configs.js` `preStep`). Thrust lever = FG lever: IDLE 0, CL 0.60–0.65, FLX/MCT 0.78–0.83, TOGA ≥ 0.95. JSBSim's static trim cannot trim an FBW aircraft, so air spawns use a "fly-in trim" (alpha secant for 1 g + 1 s windows re-placed with RunIC until speed/configuration/engines are steady; 0.2–1.3 s at spawn). |
 | F-16 | JSBSim repo `aircraft/f16` (NASA TP-1538 data, FLCS in XML) + `F100-PW-229` | The FG f16 FDM needs 125 FG/Nasal properties (electrics, hydraulics, avionics, pushback…) and ~12k lines of XML; the repo model is self-contained, trims, flies its FLCS and goes supersonic. Patches: VRP → FG f16 model origin, nose gear z matched to the FG model. Throttle: lever 0–0.85 = idle–MIL, 0.85–1 = afterburner. |
 
-## Test results (tools/P/test-flight.mjs, flat 3 m field, ISA, no wind; test pilot = simple PD loops)
-| | C172P (2,120 lb) | A320 (60 t, CONF 1+F, TOGA) | F-16 |
-|---|---|---|---|
-| Vr / ground roll | 55 KIAS at 236 m, liftoff 60 kt at 290 m (POH 890 ft @ 2,400 lb) | Vr 145 at 822 m, liftoff 169 kt at 1,154 m | Vr 150 at 231 m, liftoff 205 kt at 450 m (MIL+AB) |
-| climb | 1,200 fpm at 80 KIAS (POH ≈ 850 fpm at this weight — repo model is strong) | ~3,000–6,000 fpm at 250 kt (TOGA→CL) | 18,700 fpm at 478 kt (AB) |
-| level flight | max 137 KTAS at 5,000 ft (prop overspeeds to 2,900 rpm; POH ≈ 120 KTAS) | N1 ≈ 50 % at 210–300 kt / 2,000 ft; approach 145 kt FULL on 3° N1 ≈ 73 % | Mach 1.17 at 20,000 ft (MIL); **Mach 1.71 at 30,000 ft (AB)**, M1 in 5 s from 350 kt |
-| 30° bank turn | 5.9 °/s (theory 6.2), 1.15 g | 2.4 °/s (theory 2.4), 1.16 g | 1.4 °/s at 350 kt (theory 1.7) |
-| approach / landing | 65 kt, touchdown 66 kt, stops in 364 m | 137–145 kt; FBW flare with the crude test pilot still lands hard | 155 kt, td 593 fpm at 9.9° pitch, stops in 730 m |
-| stall | clean 51 KIAS, flaps 30° 47 KIAS (POH 44/33 KCAS) | normal-law alpha protection: cannot stall, min ≈ 157 kt clean / 113 kt FULL | FLCS AoA limiter, min ≈ 146 kt |
+## Test results (tools/P/test-flight.mjs + tools/P/c172-perf.mjs, flat field, ISA, no wind; test pilot = simple PD loops)
+C172P at 2,278 lb (sea level unless noted) vs POH C172P: static 2,322 rpm (414 lb thrust); Vr 55 KIAS at 303 m, lift-off 59 kt
+after a 364 m ground roll (test pilot holds neutral elevator until Vr); best-rate climb **722 fpm at 74 KIAS, 2,504 rpm**
+(POH ≈ 700–730); **2,400 rpm → 112 KTAS** (105 hp ≈ 66 %); full throttle level 2,705 rpm / 128 KTAS at 1,000 ft, 2,666 rpm /
+125 KTAS at 5,000 ft (POH max ≈ 123 KTAS); 1-g stall from the tables 48 KCAS clean / 42 KCAS flaps 30; 30° bank turn 6.1 °/s
+(theory 5.8), 1.15 g; approach 65–70 kt, touchdown 530 fpm, stops in 364 m.
+
+| | A320 (60 t, CONF 1+F, TOGA) | F-16 |
+|---|---|---|
+| Vr / ground roll | Vr 145 at 822 m, liftoff 169 kt at 1,154 m | Vr 150 at 231 m, liftoff 205 kt at 450 m (MIL+AB) |
+| climb | ~3,000–6,000 fpm at 250 kt (TOGA→CL) | 18,700 fpm at 478 kt (AB) |
+| level flight | N1 ≈ 50 % at 210–300 kt / 2,000 ft; approach 145 kt FULL on 3° N1 ≈ 73 % | Mach 1.17 at 20,000 ft (MIL); **Mach 1.71 at 30,000 ft (AB)**, M1 in 5 s from 350 kt |
+| 30° bank turn | 2.4 °/s (theory 2.4), 1.16 g | 1.4 °/s at 350 kt (theory 1.7) |
+| approach / landing | 137–145 kt; FBW flare with the crude test pilot still lands hard | 155 kt, td 593 fpm at 9.9° pitch, stops in 730 m |
+| stall | normal-law alpha protection: cannot stall, min ≈ 157 kt clean / 113 kt FULL | FLCS AoA limiter, min ≈ 146 kt |
+(A320/F-16 bundles are byte-identical after the C172 retune.)
+
 Keyboard test (`test-keyboard.mjs`, real key events, assists on): C172 — Shift+B, Shift+PageUp, hold ↓ at Vr for 6 s after
 lift-off: pitch capped ≈ 20°/AoA 7.5°, wings level, then hands-off climb 560 fpm at 62 kt, AP holds 250 ft ±20 ft, 2 s of →
 gives a held 35° bank; A320 and F-16 take off, retract gear and hold altitude on the AP the same way (no crash).
@@ -135,8 +143,8 @@ gives a held 35° bank; A320 and F-16 take off, retract gear and hold altitude o
 Per step (JSBSim + JS glue): C172 ≈ 45–70 µs, F-16 ≈ 60–150 µs, A320 ≈ 130–200 µs (Node, shared 4-core machine; browser 70 µs for the C172).
 
 ## Known issues / next
-* C172 (JSBSim repo model) is too strong: ~1,200 fpm climb at 2,120 lb and the fixed-pitch prop overspeeds (2,900 rpm) at full
-  throttle in level flight. Candidate fix: port the FG c172p-team aero/engine (needs its Nasal-driven systems replaced like the A320).
+* C172: take-off ground roll (364 m) is ~30 % longer than the POH short-field figure (the test pilot does not use back
+  pressure or 10° technique exactly); max level speed ~5 kt above the POH.
 * A320: the crude Node test pilot does not flare the FBW aircraft well (hard landing in the test; the aircraft itself is fine).
   A/THR, autobrake, reversers (FG FADEC reverse logic is lever-driven below idle) and the FG "flare law" are not simulated.
   The FG A320's level-flight N1 (~50 % at 250 kt) and approach N1 (~73 %) come from Octal450's model.

@@ -71,7 +71,7 @@ class WaterSystem {
       uDisp: { value: this.fft ? this.fft.disp : dummyArr }, uSlope: { value: this.fft ? this.fft.slope : dummyArr },
       uTNormal: { value: dummyArr }, uTMask: { value: dummyArr }, uMaskN: { value: 256 },
       uCascInvL: { value: new THREE.Vector3(1 / 1024, 1 / 128, 1 / 16) },
-      uAmp: { value: new THREE.Vector4(0.15, 1.0, 1.0, 1.0) },
+      uAmp: { value: new THREE.Vector4(0.15, 0.85, 0.8, 0.6) },
       uDispCfg: { value: new THREE.Vector4(1500, 4000, N, this.fft ? 1 : 0) },
       uPoly: { value: polyU }, uFarMode: { value: 0 },
       uSky: { value: dummySky }, uHasSky: { value: 0 },
@@ -82,8 +82,8 @@ class WaterSystem {
       tHorizon: { value: new THREE.Vector3(0.5, 0.6, 0.75) }, tZenith: { value: new THREE.Vector3(0.15, 0.3, 0.6) },
       uColOceanDeep: { value: new THREE.Vector3(0.0045, 0.013, 0.028) },
       uColOceanShallow: { value: new THREE.Vector3(0.014, 0.04, 0.046) },
-      uColBayDeep: { value: new THREE.Vector3(0.017, 0.028, 0.032) },
-      uColBayShallow: { value: new THREE.Vector3(0.03, 0.045, 0.038) },
+      uColBayDeep: { value: new THREE.Vector3(0.019, 0.026, 0.026) },
+      uColBayShallow: { value: new THREE.Vector3(0.032, 0.036, 0.028) },
       tSunDir: su.uSunDir, tSunColor: su.uSunColor, tAmbient: su.uAmbient,
       ...(lighting?.uniforms || {}),
     };
@@ -197,7 +197,7 @@ class WaterSystem {
     // wind & waves
     let wx = env.wind.x, wz = env.wind.z, U = Math.hypot(wx, wz);
     if (U < 0.2) { const w = env.weather || _empty; U = w.windSpeed ?? 5; const d = dirOfHeading(((w.windDir ?? 290) + 180) % 360, _d1); wx = d.x; wz = d.z; }
-    const swellHs = 1.1 + 0.06 * U;
+    const swellHs = 0.8 + 0.04 * U;
     u.uWave.value.set(U, THREE.MathUtils.lerp(-0.3, 0.55, THREE.MathUtils.smoothstep(U, 4, 16)), THREE.MathUtils.smoothstep(U, 5, 12) * 0.9, this.fft ? 1 : 0);
     if (this.fft) {
       const sd = dirOfHeading(110, _d2);

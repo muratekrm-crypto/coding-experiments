@@ -49,7 +49,7 @@ export const FDM_CONFIGS = {
     retractableGear: false, hasSpeedbrake: false,
     speeds: { vr: 55, vx: 62, vy: 74, vs0: 40, vs1: 48, vfe: 85, vno: 127, vne: 158, approach: 65, cruise: 110, cleanSpawn: 0 },
     takeoffFlaps: 1 / 3,
-    payload: { 'inertia/pointmass-weight-lbs[1]': 180, 'inertia/pointmass-weight-lbs[4]': 60 },   // pilot + passenger + bags ≈ 2,120 lb
+    // load (pilot + passenger + 120 lb bags + full fuel ≈ 2,280 lb) is set in the FDM XML (tools/P/fdm-sources.mjs C172_TUNE)
     limits: { gPos: 3.8, gNeg: -1.52, ultimate: 1.5, sinkCrash: 4.6, sinkHard: 3.0, tailStrikePitch: 13.5, maxTaxiTurnSpeed: 20, maxPitch: 20 },
     stallAlpha: 16, stallWarnAlpha: 13.5,
     groundSteerFadeKt: [25, 50],   // nose-wheel steering from rudder fades between these ground speeds

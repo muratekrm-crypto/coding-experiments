@@ -4,8 +4,8 @@
   "c172p": {
    "model": "c172p",
    "file": "fdm/aircraft-c172p.json",
-   "bytes": 26095,
-   "origin": "JSBSim aircraft/c172p (JSBSim team, LGPL-2.1)"
+   "bytes": 26194,
+   "origin": "JSBSim aircraft/c172p (JSBSim team, LGPL-2.1), performance-tuned by agent P"
   },
   "a320": {
    "model": "A320",
