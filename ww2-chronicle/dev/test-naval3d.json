@@ -1,0 +1,8 @@
+{"id":"1941-05","title":{"en":"Sea","tr":"Deniz"},"scenes":[
+ {"kit":"naval","params":{"type":"surface-battle","time":"night","weather":"clear"},"caption":{"en":"Cape Matapan","tr":"Matapan"},"lines":[]},
+ {"kit":"naval","params":{"type":"sinking","time":"day","weather":"clear"},"caption":{"en":"Bismarck sinks","tr":"Bismarck batıyor"},"lines":[]},
+ {"kit":"naval","params":{"type":"convoy","time":"day","weather":"storm"},"caption":{"en":"Convoy","tr":"Konvoy"},"lines":[]},
+ {"kit":"naval","params":{"type":"harbor-attack","time":"day","weather":"clear"},"caption":{"en":"Pearl Harbor","tr":"Pearl Harbor"},"lines":[]},
+ {"kit":"naval","params":{"type":"evacuation","time":"dawn","weather":"clear"},"caption":{"en":"Dunkirk","tr":"Dunkirk"},"lines":[]},
+ {"kit":"naval","params":{"type":"u-boat","time":"night","weather":"clear"},"caption":{"en":"U-boat","tr":"Denizaltı"},"lines":[]}
+]}

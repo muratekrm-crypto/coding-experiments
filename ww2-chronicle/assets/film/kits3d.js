@@ -292,3 +292,221 @@
   };
   NF.KITS3D.battle = battle3d;
 })();
+
+/* ------------------------------------------------------------------ naval (3D) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const flat = K.__flatNaval || K.naval;
+  K.__flatNaval = flat;
+  const use3D = () => W3.available() && !NF.force2D && W3.ocean;
+  const TAU = Math.PI * 2;
+  function textOf(scene) {
+    return JSON.stringify([scene.caption || '', scene.action || '', (scene.lines || []).map((l) => l.en)]).toLowerCase();
+  }
+  function naval3d(scene, film) {
+    const p = scene.params || {};
+    const type = p.type || 'surface-battle';
+    const time = p.time || (p.weather === 'night' ? 'night' : 'night');
+    const weather = p.weather || 'clear';
+    const night = time === 'night' || weather === 'night';
+    const storm = weather === 'storm';
+    const fog = weather === 'fog';
+    const txt = textOf(scene);
+    const seed = NF.seedOf(film.id + type + (scene.caption ? scene.caption.en : '') + time);
+    const key = 'naval|' + film.id + '|' + seed;
+    const skyName = night ? (storm ? 'storm' : 'moon') : time === 'dawn' ? 'dawn' : time === 'dusk' ? 'dusk' : storm ? 'storm' : fog ? 'overcast' : txt.includes('pacific') || txt.includes('midway') || txt.includes('pearl') ? 'tropic' : 'overcast';
+    const mainType = /yamato|musashi/.test(txt) ? 'yamato' : /battleship|bismarck|hood|tirpitz|scharnhorst|warspite|prince of wales|repulse|kirishima|arizona/.test(txt) ? 'battleship' : /carrier|ark royal|hornet|lexington|yorktown|akagi|shokaku|zuikaku/.test(txt) ? 'carrier' : /cruiser|graf spee|blücher|blucher|exeter|sydney/.test(txt) ? 'cruiser' : /liner|laconia|lancastria|cap arcona|wilhelm gustloff|struma|refugee|salvador|mefküre|mefkure/.test(txt) ? 'liner' : /u-boat|submarine|u-47|u-boot/.test(txt) ? 'uboat' : /convoy|merchant|tanker|freighter|pq ?17|liberty|ship/.test(txt) ? 'merchant' : 'destroyer';
+    const build = () => {
+      const T = W3.T();
+      const R0 = W3.rng(seed);
+      const S = W3.SKY[skyName];
+      const fogCol = night ? '#0a1018' : storm ? '#3a4048' : fog ? '#6a7278' : time === 'dawn' ? '#6a5048' : time === 'dusk' ? '#4a3434' : '#6a7480';
+      const world = new W3.World({ fov: 38, fog: fogCol, fogDensity: fog ? 0.0028 : storm ? 0.0018 : night ? 0.0011 : 0.0008, skyLight: S.mid, groundLight: '#0a0c10', hemi: night ? 0.3 : 0.7 });
+      const lightDir = night ? [-0.35, 0.3, -1] : time === 'dawn' || time === 'dusk' ? [0.5, 0.08, -1] : [0.4, 0.55, -0.7];
+      W3.skyDome(world, skyName, { sunDir: lightDir, moonDir: lightDir, seed: seed % 97 });
+      world.sun(lightDir, night ? '#9ab0d0' : time === 'dawn' ? '#ffb070' : time === 'dusk' ? '#ff9a60' : '#e8ecf0', night ? 0.4 : 2.0, { shadows: true, extent: 260, tz: -300 });
+      W3.ocean(world, { amp: storm ? 1.1 : fog ? 0.45 : 0.6, size: storm ? 1100 : 1600, seg: storm ? 460 : 420, lightDir, lightCol: night ? '#b8c8e0' : time === 'dawn' || time === 'dusk' ? '#ffb070' : '#ffffff', glitter: night ? 1 : 0.8, foam: storm ? 1 : 0.4, deep: night ? '#010306' : '#0a1418', hor: fogCol, top: S.mid });
+      const flashes = [], splashes = [], fires = [], smokes = [], booms = [];
+      let cam = { pos: [-70, 9, 0], look: [40, 12, -260], drift: [10, 0, -6] };
+      const fleet = [];
+      if (type === 'surface-battle' || type === 'carrier-battle') {
+        const fgType = type === 'carrier-battle' ? 'carrier' : mainType === 'liner' || mainType === 'merchant' || mainType === 'uboat' ? 'cruiser' : mainType;
+        fleet.push({ type: fgType, x: 0, z: -150, heading: 0.12, speed: 9 });
+        fleet.push({ type: 'destroyer', x: -300, z: -230, heading: 0.12, speed: 10 });
+        for (let i = 0; i < 3; i++) fleet.push({ type: i === 0 ? (fgType === 'carrier' ? 'carrier' : 'battleship') : 'cruiser', x: -260 + i * 330, z: -760 - i * 50, heading: 0.08, speed: 8, list: i === 1 ? 0.06 : 0 });
+        cam = { pos: [-110, 26, -10], look: [40, 8, -420], drift: [18, 0, -6] };
+      } else if (type === 'sinking') {
+        fleet.push({ type: mainType, x: 0, z: -320, heading: 0.35, speed: 0, list: 0.12, sink: { t0: 0.5, dur: 16, bowUp: /liner|merchant/.test(mainType) } });
+        for (let i = 0; i < 4; i++) fleet.push({ type: 'smallboat', x: -80 + R0() * 160, z: -240 + R0() * 50, heading: R0() * TAU, speed: 0.6 });
+        cam = { pos: [-160, 3.5, -30], look: [0, 16, -320], drift: [12, 0, 4] };
+      } else if (type === 'convoy' || type === 'u-boat' || type === 'periscope' || type === 'landing-fleet') {
+        const lf = type === 'landing-fleet';
+        for (let c = 0; c < 4; c++)
+          for (let r = 0; r < 4; r++)
+            fleet.push({ type: lf ? (r % 2 ? 'lst' : 'lcvp') : r === 0 && c === 3 ? 'liner' : 'merchant', x: -500 + r * 260 + R0() * 40, z: -520 - c * 190 - R0() * 30, heading: 0.05, speed: lf ? 4 : 5 });
+        if (type === 'u-boat') {
+          fleet.push({ type: 'uboat', x: 30, z: -120, heading: 0.2, speed: 2.5, sit: 0.4 });
+          cam = { pos: [-60, 4, -40], look: [30, 6, -200], drift: [6, 0, -2] };
+        } else if (type === 'periscope') cam = { pos: [0, 2.8, 0], look: [-60, 6, -700], drift: [0, 0, 0] };
+        else {
+          fleet.push({ type: 'destroyer', x: -40, z: -160, heading: 0.05, speed: 7 });
+          cam = { pos: [-150, 12, -40], look: [80, 8, -500], drift: [14, 0, -4] };
+        }
+        // one ship torpedoed
+        if (type !== 'landing-fleet') {
+          const hit = fleet[5];
+          booms.push({ t: 1.4, x: hit.x, y: 4, z: hit.z, size: 22 });
+          hit.list = 0.15;
+          hit.sink = { t0: 2, dur: 30, bowUp: false };
+          fires.push({ ship: 5, x: 0, y: 10, z: 0, size: 10 });
+        }
+      } else if (type === 'evacuation') {
+        for (let i = 0; i < 3; i++) fleet.push({ type: 'destroyer', x: -300 + i * 280, z: -520 - R0() * 120, heading: Math.PI * 0.95, speed: 0.5 });
+        for (let i = 0; i < 14; i++) fleet.push({ type: 'smallboat', x: -250 + R0() * 500, z: -150 - R0() * 260, heading: R0() * TAU, speed: 1.2 });
+        cam = { pos: [-30, 6, 60], look: [10, 3, -300], drift: [8, 0, -2] };
+      } else if (type === 'harbor-attack') {
+        for (let i = 0; i < 5; i++) fleet.push({ type: 'battleship', x: -420 + i * 200, z: -420 - (i % 2) * 70, heading: 0.03, speed: 0, list: i === 1 ? 0.08 : 0, sink: i === 1 ? { t0: 3, dur: 40 } : null });
+        fleet.push({ type: 'cruiser', x: 240, z: -250, heading: 3.1, speed: 0 });
+        cam = { pos: [-200, 20, 80], look: [100, 10, -420], drift: [16, -1, -4] };
+      }
+      const F = W3.fleet(world, fleet);
+      W3.wakes(world, F);
+      // gun duels
+      if (type === 'surface-battle' || type === 'carrier-battle') {
+        const me = F[0].m;
+        for (let k = 0; k < 6; k++) flashes.push({ t: 0.8 + k * 1.3 + R0() * 0.3, obj: me, off: [me.userData.L * (k % 2 ? 0.42 : -0.3), me.userData.F + 5, 0], size: 26 });
+        for (let e = 2; e < F.length; e++) {
+          const en = F[e].m;
+          for (let k = 0; k < 5; k++) flashes.push({ t: 0.3 + k * 1.6 + R0(), obj: en, off: [en.userData.L * 0.3, en.userData.F + 6, 0], size: 30 });
+        }
+        for (let k = 0; k < 10; k++) splashes.push({ t: 1.1 + k * 0.8 + R0() * 0.4, x: F[0].s.x + (R0() - 0.5) * 360, z: F[0].s.z + (R0() - 0.5) * 160 - 60, size: 7 + R0() * 5 });
+        for (let k = 0; k < 8; k++) splashes.push({ t: 0.9 + k * 1.1, x: -400 + R0() * 1100, z: -1000 - R0() * 150, size: 12 });
+        fires.push({ ship: 3, x: 20, y: 14, z: 0, size: 14 });
+        if (night) {
+          W3.flares(world, [{ t0: 0.2, x: -80, z: -950, y0: 260, fall: 3 }, { t0: 3.5, x: 260, z: -1000, y0: 280, fall: 3 }], { power: 60000 });
+          W3.searchlights && W3.searchlights(world, [{ x: F[2].s.x, y: 40, z: F[2].s.z, az: -0.2, el: 0.02, sweep: 0.25 }, { x: F[4].s.x, y: 36, z: F[4].s.z, az: -0.35, el: 0.03, sweep: 0.3 }], { len: 1400, amt: 0.25 });
+        }
+      }
+      if (type === 'sinking') {
+        fires.push({ ship: 0, x: 10, y: 12, z: 0, size: 16 }, { ship: 0, x: -30, y: 10, z: 0, size: 12 });
+        booms.push({ t: 1.2, x: 0, y: 10, z: -320, size: 18 });
+      }
+      if (type === 'harbor-attack') {
+        for (let i = 0; i < 6; i++) booms.push({ t: 0.6 + i * 1.2 + R0() * 0.4, x: -420 + Math.floor(R0() * 5) * 200 + (R0() - 0.5) * 60, y: 8, z: -420 - R0() * 70, size: 18 + R0() * 10 });
+        for (let i = 0; i < 4; i++) fires.push({ ship: i, x: (R0() - 0.5) * 80, y: 12, z: 0, size: 10 + R0() * 8 });
+        // hills around the harbour
+        W3.terrain(world, { size: 4000, seg: 120, amp: 0, color: '#1a2016', color2: '#0e120c', height: (x, z) => (z < -700 ? Math.max(-5, (W3.fbm(x * 0.003 + 4, z * 0.003, 5) - 0.3) * 260 * Math.min(1, (-700 - z) / 400)) : -20) });
+        world.height = () => 0;
+        const planes = [];
+        const pid = /pearl|japan|hawaii/.test(txt) ? ['kate', 'val', 'zero'] : ['swordfish', 'swordfish', 'swordfish'];
+        for (let i = 0; i < 7; i++) {
+          const id = pid[i % 3];
+          planes.push({ id, path: W3.linePath(-700 + i * 60, 25 + (i % 3) * 30 + R0() * 20, -250 - i * 25, 1, i % 3 === 1 ? -0.05 : 0, -0.1, 70 + R0() * 20, i) });
+        }
+        W3.flights(world, planes);
+        W3.tracers(world, [{ from: [-220, 20, -420], dir: [0.3, 0.9, 0.3], rate: 9, color: '#ffc070', speed: 220 }, { from: [180, 22, -440], dir: [-0.4, 0.85, 0.35], rate: 8, color: '#ffc070', speed: 220 }]);
+      }
+      if (type === 'carrier-battle') {
+        const planes = [];
+        for (let i = 0; i < 5; i++) planes.push({ id: i < 2 ? 'dauntless' : 'wildcat', path: W3.linePath(-400 + i * 120, 300 + i * 40, -900 + i * 30, 0.6, -0.55, 0.5, 90, i) });
+        W3.flights(world, planes);
+        W3.flak(world, { count: 50, box: { x0: -500, x1: 500, y0: 120, y1: 420, z0: -1200, z1: -400 } });
+      }
+      if (type === 'evacuation') {
+        // beach and dunes in the foreground, smoke of the burning town behind the camera side
+        W3.terrain(world, { size: 1600, seg: 140, amp: 0, color: '#6a5a44', color2: '#4a3e30', height: (x, z) => (z + 60) * 0.045 + W3.fbm(x * 0.02, z * 0.02, 4) * 1.5 - 1.2 });
+        world.height = (x, z) => (z + 60) * 0.045 + W3.fbm(x * 0.02, z * 0.02, 4) * 1.5 - 1.2;
+        if (W3.peopleReady()) {
+          const lines = [];
+          for (let l = 0; l < 4; l++) for (let i = 0; i < 12; i++) lines.push({ x: -60 + l * 34 + (W3.hash(l * 20 + i) - 0.5) * 2, z: -20 - i * 3.2, heading: Math.PI, speed: 0.25, phase: W3.hash(i + l * 7), pose: 'walk' });
+          W3.people(world, 'uk', 'walk', lines, { rifle: true, pack: true });
+        }
+        smokes.push({ x: 200, y: 0, z: 200, size: 40, rise: 400, lit: 0.6, dark: 0.03, alpha: 0.9, life: 20 }, { x: -260, y: 0, z: 150, size: 30, rise: 300, lit: 0.5, dark: 0.03, alpha: 0.85, life: 18 });
+      }
+      // fires on ships follow their hull
+      if (fires.length) {
+        const list = fires.map((f) => ({ x: 0, y: 0, z: 0, size: f.size, inten: 1, f }));
+        W3.fires(world, list, { power: night ? 50 : 20, lights: 2 });
+        const sm = fires.map((f) => ({ x: 0, y: 0, z: 0, size: f.size * 1.6, rise: 240, lit: night ? 0.9 : 0.35, dark: 0.03, alpha: 0.9, life: 16, f }));
+        W3.smoke(world, sm, { per: 20, wind: [5, 0, 2] });
+        const v = new T.Vector3();
+        world.on(() => {
+          for (const L of [list, sm])
+            for (const s of L) {
+              const shipObj = F[s.f.ship] ? F[s.f.ship].m : null;
+              if (!shipObj) continue;
+              v.set(s.f.x, s.f.y, s.f.z);
+              shipObj.localToWorld(v);
+              s.x = v.x;
+              s.y = v.y;
+              s.z = v.z;
+            }
+        });
+      }
+      if (smokes.length) W3.smoke(world, smokes, { per: 24, wind: [4, 0, -3] });
+      if (booms.length) W3.explosions(world, booms, { power: night ? 50 : 20 });
+      if (flashes.length) W3.gunFlashes(world, flashes);
+      if (splashes.length) W3.splashes(world, splashes);
+      if (storm) W3.precip(world, { kind: 'rain', count: 2500, box: 70 });
+      world.camFn = (t, c) => {
+        const k = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = k * k * (3 - 2 * k);
+        const fl = world.flashAt(t);
+        const bob = W3.seaHeight(cam.pos[0], cam.pos[2], t, storm ? 1.1 : 0.6) * 0.35;
+        c.position.set(cam.pos[0] + cam.drift[0] * e, cam.pos[1] + cam.drift[1] * e + bob + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.5, cam.pos[2] + cam.drift[2] * e);
+        c.lookAt(cam.look[0] + cam.drift[0] * e * 0.5, cam.look[1], cam.look[2]);
+        if (storm) c.rotateZ(Math.sin(t * 0.6) * 0.03);
+      };
+      return world;
+    };
+    let world = null;
+    return {
+      minDur: type === 'sinking' ? 8 : 7,
+      grade: { sat: night ? 0.55 : 0.6, contrast: 1.16, bloom: night ? 1.0 : 0.7, thresh: 0.5, htint: [0.01, 0.006, -0.006], stint: [0.0, 0.01, 0.025], ink: 0.15, exposure: 1.05 },
+      cam: () => ({}),
+      post: (t) => ({ flash: world ? Math.min(0.2, world.flashAt(t) * 0.2) : 0 }),
+      draw: (S, t, info) => {
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+        if (type === 'periscope')
+          S.screen((g) => {
+            // periscope reticle and circular mask
+            g.save();
+            g.fillStyle = '#000';
+            g.beginPath();
+            g.rect(0, 0, W, H);
+            g.arc(W / 2, H / 2, H * 0.44, 0, TAU, true);
+            g.fill('evenodd');
+            g.strokeStyle = 'rgba(0,0,0,0.85)';
+            g.lineWidth = 3;
+            g.beginPath();
+            g.moveTo(W / 2 - H * 0.44, H / 2);
+            g.lineTo(W / 2 + H * 0.44, H / 2);
+            g.moveTo(W / 2, H / 2 - H * 0.44);
+            g.lineTo(W / 2, H / 2 + H * 0.44);
+            for (let i = -4; i <= 4; i++) {
+              g.moveTo(W / 2 + i * 34, H / 2 - 8);
+              g.lineTo(W / 2 + i * 34, H / 2 + 8);
+            }
+            g.stroke();
+            const vg = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.45);
+            vg.addColorStop(0, 'rgba(0,0,0,0)');
+            vg.addColorStop(1, 'rgba(0,0,0,0.85)');
+            g.fillStyle = vg;
+            g.fillRect(0, 0, W, H);
+            g.restore();
+          });
+      },
+    };
+  }
+  K.naval = function (scene, film) {
+    return use3D() ? naval3d(scene, film) : flat(scene, film);
+  };
+  NF.KITS3D.naval = naval3d;
+})();

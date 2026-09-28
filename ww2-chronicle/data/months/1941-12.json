@@ -1,0 +1,799 @@
+{
+  "id": "1941-12",
+  "year": 1941,
+  "month": 12,
+  "theaters": [
+    "europe-east",
+    "pacific",
+    "southeast-asia",
+    "diplomacy",
+    "home-front",
+    "mediterranean",
+    "africa",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Moscow and Pearl Harbor: The War Goes Global",
+    "dek": "In a single week the Red Army drove the Germans back from Moscow, Japan attacked from Hawaii to Malaya, and Hitler declared war on America: the war became truly global.",
+    "summary": [
+      "December 1941 was the month in which the Second World War became a truly global war. On 5 and 6 December, in bitter frost, the Red Army launched a counter-offensive against the German armies that had exhausted themselves on the outskirts of Moscow. For the first time in the war the Wehrmacht was thrown back on a large scale: Klin, Kalinin and Kaluga were retaken, Tikhvin near Leningrad was recovered on 9 December, and on 19 December Hitler dismissed the army's commander-in-chief, Field Marshal von Brauchitsch, and took personal command of the army.",
+      "On 7 December Japanese carrier aircraft attacked the US Pacific Fleet at Pearl Harbor, while other Japanese forces struck Malaya, Thailand, Hong Kong, the Philippines, Guam and Wake at almost the same time. Roosevelt called it ‘a date which will live in infamy’, and the United States and Britain declared war on Japan. On 10 December Japanese aircraft sank the British capital ships Prince of Wales and Repulse; on 11 December Germany and Italy declared war on the United States. By Christmas, Wake had fallen, Hong Kong had surrendered and MacArthur's army was retreating into Bataan. In Libya Rommel abandoned Cyrenaica, but Italian human-torpedo crews crippled two British battleships at Alexandria. In Washington, Churchill and Roosevelt opened the Arcadia Conference and confirmed that Germany would be defeated first. And at Chełmno in occupied Poland, on 8 December, the SS began murdering Jews in the first stationary killing centre of the Holocaust."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-12-01",
+        "text": "In Tokyo an Imperial Conference, held in the presence of Emperor Hirohito, approves war against the United States, Britain and the Netherlands."
+      },
+      {
+        "date": "1941-12-02",
+        "text": "The Combined Fleet signals ‘Climb Mount Niitaka 1208’ to the carrier force already at sea: the attack on Pearl Harbor is to go ahead on 8 December, Japanese time."
+      },
+      {
+        "date": "1941-12-04",
+        "text": "In Moscow, Stalin and the Polish Prime Minister, General Władysław Sikorski, sign a declaration of friendship and mutual assistance."
+      },
+      {
+        "date": "1941-12-05",
+        "text": "The German offensive against Moscow comes to a halt in severe frost. North-west of the capital, Konev's Kalinin Front opens the Soviet counter-offensive."
+      },
+      {
+        "date": "1941-12-06",
+        "text": "Zhukov's Western Front and the right wing of the South-Western Front attack on both sides of Moscow. Roosevelt sends a personal appeal for peace to Emperor Hirohito."
+      },
+      {
+        "date": "1941-12-07",
+        "text": "Field Marshal Keitel issues, on Hitler's orders, the ‘Night and Fog’ (Nacht und Nebel) decree: people in the occupied West suspected of resistance are to disappear secretly into Germany."
+      },
+      {
+        "date": "1941-12-07",
+        "text": "07:55 Hawaii time: Japanese carrier aircraft attack the US Pacific Fleet at Pearl Harbor. Japan's note breaking off negotiations reaches Secretary of State Hull only after the attack has begun."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Shortly after midnight local time — more than an hour before the bombs fall on Pearl Harbor — Japanese troops land at Kota Bharu in Malaya; further landings follow at Singora and Patani in Thailand. Singapore is bombed; Thailand agrees to a ceasefire within hours."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Japanese forces attack Hong Kong, Guam and Wake. In the Philippines, hours after the news from Hawaii, bombers catch much of MacArthur's air force on the ground at Clark Field. An Imperial Rescript declares war on the United States and the British Empire."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Roosevelt asks Congress for war: ‘a date which will live in infamy’. The Senate votes 82–0 and the House 388–1. Britain and the Netherlands also declare war on Japan; Canada had done so the evening before. Hitler's Directive No. 39 puts the army in the East on the defensive."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "At Chełmno (Kulmhof), in German-annexed western Poland, an SS detachment begins murdering Jews from the surrounding towns — the first stationary killing centre of the Holocaust. Near Riga, the murder of about 25,000 Jews of the Riga ghetto at Rumbula, begun on 30 November, is completed."
+      },
+      {
+        "date": "1941-12-09",
+        "text": "Soviet troops under General Kirill Meretskov retake Tikhvin, reopening the railway towards Lake Ladoga. China formally declares war on Japan, Germany and Italy. Roosevelt tells Americans by radio: ‘We are now in this war.’"
+      },
+      {
+        "date": "1941-12-10",
+        "text": "Japanese naval aircraft from Indochina sink the battleship Prince of Wales and the battlecruiser Repulse off Kuantan, Malaya; about 840 men die, among them Admiral Sir Tom Phillips. Guam surrenders; Japanese troops land in northern Luzon. By now the siege of Tobruk has been lifted."
+      },
+      {
+        "date": "1941-12-11",
+        "text": "Germany and Italy declare war on the United States: Hitler announces it in a long speech to the Reichstag, Mussolini from his balcony in Rome. Congress declares war on both the same day."
+      },
+      {
+        "date": "1941-12-11",
+        "text": "On Wake Island, US Marines beat off the first Japanese landing and sink two destroyers. In northern Malaya the battle of Jitra begins (11–12 December) and ends in a British defeat."
+      },
+      {
+        "date": "1941-12-13",
+        "text": "The Soviet Information Bureau announces ‘the failure of the German plan to encircle and capture Moscow’. The last defenders of Hong Kong's mainland withdraw to the island."
+      },
+      {
+        "date": "1941-12-15",
+        "text": "The Red Army retakes Klin, north-west of Moscow."
+      },
+      {
+        "date": "1941-12-16",
+        "text": "Kalinin is liberated. Hitler forbids any large-scale withdrawal and orders his troops to hold their positions. In Moscow, Stalin begins talks with the British Foreign Secretary, Anthony Eden (16–20 December). Japanese troops land in British Borneo."
+      },
+      {
+        "date": "1941-12-17",
+        "text": "Manstein's 11th Army opens an assault on Sevastopol. Admiral Husband Kimmel and General Walter Short are relieved of their commands in Hawaii; Admiral Chester Nimitz is named commander of the Pacific Fleet."
+      },
+      {
+        "date": "1941-12-18",
+        "text": "During the night Japanese troops cross to Hong Kong Island."
+      },
+      {
+        "date": "1941-12-19",
+        "text": "Hitler dismisses Field Marshal Walther von Brauchitsch and makes himself commander-in-chief of the army. At Alexandria, Italian human torpedoes cripple the battleships Queen Elizabeth and Valiant; off Tripoli, Britain's Force K runs into a minefield and loses the cruiser Neptune."
+      },
+      {
+        "date": "1941-12-21",
+        "text": "Thailand signs a treaty of alliance with Japan. In the Atlantic the escort carrier Audacity is sunk while defending convoy HG 76, a battle that also costs the Germans several U-boats."
+      },
+      {
+        "date": "1941-12-22",
+        "text": "The main force of General Masaharu Homma's 14th Army lands at Lingayen Gulf on Luzon. Churchill arrives in Washington: the Arcadia Conference begins."
+      },
+      {
+        "date": "1941-12-23",
+        "text": "Wake Island falls to a second Japanese assault. MacArthur orders his forces on Luzon to withdraw into the Bataan peninsula."
+      },
+      {
+        "date": "1941-12-24",
+        "text": "British troops enter Benghazi. Free French forces seize the islands of Saint-Pierre and Miquelon off Newfoundland. MacArthur moves his headquarters to Corregidor."
+      },
+      {
+        "date": "1941-12-25",
+        "text": "‘Black Christmas’: Governor Sir Mark Young surrenders Hong Kong after 18 days of fighting. In besieged Leningrad the bread ration is raised for the first time."
+      },
+      {
+        "date": "1941-12-26",
+        "text": "Churchill addresses a joint meeting of the US Congress. MacArthur declares Manila an open city. Soviet troops begin landing on the Kerch peninsula in the Crimea. Hitler dismisses General Heinz Guderian."
+      },
+      {
+        "date": "1941-12-27",
+        "text": "Australia's Prime Minister John Curtin declares that ‘Australia looks to America’. Japanese aircraft bomb Manila despite its open-city status."
+      },
+      {
+        "date": "1941-12-29",
+        "text": "Soviet troops land at Feodosia in the Crimea, forcing Manstein to break off his assault on Sevastopol."
+      },
+      {
+        "date": "1941-12-30",
+        "text": "The Red Army retakes Kaluga. In Ottawa, Churchill tells the Canadian Parliament ‘Some chicken! Some neck!’. On Corregidor, Manuel Quezon is sworn in for a second term as President of the Philippines."
+      },
+      {
+        "date": "1941-12-31",
+        "text": "Admiral Chester Nimitz takes command of the US Pacific Fleet at Pearl Harbor. In Libya, after checking the British near Agedabia (27–30 December), Rommel continues his retreat towards El Agheila."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Before Moscow: The Red Army Strikes Back",
+        "paragraphs": [
+          "By the first days of December the German drive on Moscow, Operation Typhoon, had burned itself out. North of the capital, German tanks had crossed the Moscow–Volga Canal and reached villages some 30 kilometres from the Kremlin; to the south, General Heinz Guderian's Second Panzer Army had swung round the city of Tula but could not take it. The German divisions were exhausted and far below strength, and the cold was brutal: temperatures sometimes fell below −30 °C. Most soldiers still wore summer uniforms, engines refused to start and weapons froze. By 5 December the commanders of Army Group Centre had to admit that the offensive had failed and that their troops could go no further.",
+          "The Soviet command had prepared for exactly this moment. Throughout November, while the defenders fought for every village, Stalin and the Stavka — the Soviet supreme headquarters — had held back fresh reserves: three new armies, the 1st Shock, 10th and 20th, and divisions brought from Central Asia, Siberia and the Far East. Some of these troops could be moved west because Soviet intelligence had concluded that Japan would strike south rather than attack the USSR. On 5 December Colonel-General Ivan Konev's Kalinin Front attacked north-west of the capital; the next day General Georgy Zhukov's Western Front and the right wing of Marshal Semyon Timoshenko's South-Western Front joined in. About a million Soviet soldiers took part.",
+          "The blow fell on German troops who were neither prepared nor dug in for defence. North-west of Moscow the armies that had threatened the capital were driven back: Klin was retaken on 15 December, Kalinin on 16 December and Volokolamsk on 20 December. South of the capital Guderian's army fell back from Tula, and Yelets had been freed on 9 December. By the end of the month Soviet troops had recaptured Naro-Fominsk and, on 30 December, Kaluga; in places the front had moved back 100 kilometres or more. Retreating German units abandoned tanks, guns and vehicles in the snow. On 13 December the Soviet Information Bureau told the nation of ‘the failure of the German plan to encircle and capture Moscow’.",
+          "The victory had limits. The Red Army itself was short of tanks, trucks, radios and experienced officers; many attacks were costly frontal assaults, and most German formations escaped encirclement to fight again. Soviet losses in the counter-offensive ran into the hundreds of thousands. But the psychological effect was immense. For the first time since 1939 the German army had suffered a major defeat on land, and the belief in its invincibility was broken. Moscow was safe, and Hitler's plan to destroy the Soviet Union in a single campaign had failed. Encouraged, Stalin began to plan a general offensive along the whole front for January — an ambition that would prove beyond the Red Army's strength."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Hitler Takes Command; Tikhvin, Leningrad and the Crimea",
+        "paragraphs": [
+          "Hitler's answer to the crisis was to forbid retreat. On 8 December, in Directive No. 39, he ordered the army in the East to go over to the defensive for the winter, but when his generals asked to fall back to shorter lines he refused. From 16 December he insisted that the troops hold their positions whatever the cost. Some historians believe that this ‘stand fast’ order helped prevent a disorderly collapse like that of Napoleon's army in 1812; others stress that it cost many lives and left units cut off. In Germany, just before Christmas, Joseph Goebbels appealed to the public to donate furs, woollens and skis for the soldiers in the East — an open admission that the army had not been equipped for a winter war.",
+          "Hitler also used the crisis to take direct control of the army. On 19 December he accepted the resignation of its commander-in-chief, Field Marshal Walther von Brauchitsch, who had suffered a heart attack in November and whom Hitler blamed for the failures, and took the post himself. Already head of state and supreme commander of the armed forces, he now also directed the army's operations. A wave of dismissals followed. Field Marshal Gerd von Rundstedt had been removed on 1 December after the loss of Rostov; Field Marshal Fedor von Bock left Army Group Centre, officially because of illness, and was replaced by Field Marshal Günther von Kluge; Guderian was dismissed on 26 December for withdrawing without permission.",
+          "Further north, the Soviet 4th Army under General Kirill Meretskov retook the town of Tikhvin on 9 December. The Germans had seized it in November to cut the last railway along which supplies reached Lake Ladoga for Leningrad; its recovery, and the German retreat behind the Volkhov River by the end of the month, reopened that route. Supplies now crossed the frozen lake on the ‘Road of Life’, an ice road opened in late November. But relief came very slowly to the besieged city. In December Leningrad had almost no fuel, electricity or public transport, and the lowest bread ration was 125 grams a day. Tens of thousands of people died of hunger and cold that month alone. On 25 December the ration was raised for the first time.",
+          "In the south, the Red Army had retaken Rostov-on-Don at the end of November, the first major city recaptured from the Germans. In the Crimea, General Erich von Manstein's 11th Army launched a new assault on the fortress port of Sevastopol on 17 December. Then, from 26 December, Soviet troops landed from the sea on the Kerch peninsula in the east of the Crimea, and on 29 December at Feodosia, threatening to cut off Manstein's forces; he broke off the attack on Sevastopol and turned east. Meanwhile, at Soviet request, Britain had declared war on Finland, Hungary and Romania in the first days of December, because all three were fighting alongside Germany against the USSR."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pearl Harbor",
+        "paragraphs": [
+          "Japan's decision for war grew out of the deadlock over China. After Japanese troops moved into southern French Indochina in July 1941, the United States, Britain and the Netherlands froze Japanese assets and cut off oil supplies; Japan imported most of its oil and had reserves for perhaps eighteen months to two years. Negotiations in Washington led nowhere. On 26 November Secretary of State Cordell Hull restated the American demand that Japan withdraw from China and Indochina. That same day a Japanese carrier force left the Kuril Islands for Hawaii, and on 1 December an Imperial Conference approved war. Tokyo's leaders hoped to seize the resources of South-East Asia and hold them behind a defensive perimeter until the Americans tired of the war.",
+          "The plan to cripple the US Pacific Fleet at its base was the work of Admiral Isoroku Yamamoto, commander of Japan's Combined Fleet. Vice-Admiral Chūichi Nagumo led six aircraft carriers — Akagi, Kaga, Sōryū, Hiryū, Shōkaku and Zuikaku — across the northern Pacific in radio silence. Early on Sunday 7 December, from a position north of Oahu, they launched 353 aircraft in two waves. An American radar station detected the first wave, but the warning was taken for a flight of US bombers expected from California. At about 7.55 a.m. bombs and torpedoes began to strike the battleships moored along ‘Battleship Row’, while other aircraft attacked the airfields across the island. The attack leader, Commander Mitsuo Fuchida, had already signalled ‘Tora! Tora! Tora!’ — the code words meaning that surprise had been achieved.",
+          "In less than two hours the attackers hit all eight battleships in the harbour. Arizona blew up and sank with 1,177 of her crew; Oklahoma capsized; California and West Virginia sank at their moorings, and Nevada was run aground to avoid blocking the channel. Altogether 19 ships were sunk or damaged, and some 190 aircraft were destroyed, most of them on the ground. In all 2,403 Americans died, 68 of them civilians, and nearly 1,200 were wounded. Japan lost 29 aircraft, five two-man midget submarines and 64 men. One of the submarine officers, Kazuo Sakamaki, became the first Japanese prisoner of war taken by the Americans.",
+          "Yet the blow was less decisive than it seemed. The Pacific Fleet's three aircraft carriers were not in port, and Nagumo, anxious for his own ships, decided against a further strike that might have destroyed the fuel tanks, dry docks and repair shops. All but three of the damaged ships — Arizona, Oklahoma and the old target ship Utah — would return to service. Above all, the surprise attack, launched while Japanese diplomats were still negotiating, united a divided American public overnight. Japan's note breaking off the talks, meant to be delivered just before the attack, was handed to Hull at 2.20 p.m. Washington time, about an hour after the first bombs fell. Most historians see Pearl Harbor as a brilliant tactical success and a strategic blunder."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "The British Empire in Asia: Malaya, Force Z and Hong Kong",
+        "paragraphs": [
+          "Pearl Harbor was only one part of a vast offensive, timed across half the globe. Because of the International Date Line, most of the other attacks took place on 8 December, local time. In fact the Pacific war began not in Hawaii but in Malaya: shortly after midnight, more than an hour before the first bombs fell on Pearl Harbor, troops of General Tomoyuki Yamashita's 25th Army went ashore at Kota Bharu in the north-east of the peninsula, where Indian troops met them on the beaches. Other Japanese forces landed at Singora and Patani in southern Thailand, and bombers raided Singapore. Thailand's government, led by Field Marshal Plaek Phibunsongkhram, ordered its forces to stop resisting after a few hours and let the Japanese pass through; on 21 December it signed an alliance with Japan.",
+          "Britain had sent the new battleship Prince of Wales and the old battlecruiser Repulse to Singapore to deter Japan, but without the aircraft carrier that was meant to accompany them. On the evening of 8 December Admiral Sir Tom Phillips sailed north with the two ships and four destroyers — ‘Force Z’ — to attack the Japanese invasion fleet. On 10 December, off Kuantan on the east coast of Malaya, more than 80 Japanese naval bombers and torpedo aircraft from bases in Indochina found the ships, which had no fighter cover. Within about two hours both had been sunk; around 840 men lost their lives, among them Admiral Phillips, while the destroyers rescued more than 2,000. Never before had capital ships been sunk by aircraft alone while under way at sea. ‘In all the war I never received a more direct shock,’ Churchill later wrote.",
+          "On land, the Japanese pushed rapidly down the Malay peninsula. They were fewer than the defenders, but they had command of the air, tanks — of which the British in Malaya had none — and experienced troops trained to move fast through plantations and jungle, often on bicycles. At Jitra on 11–12 December they routed the 11th Indian Division. The British abandoned the island of Penang, which the Japanese occupied on 19 December, and by the end of the month British, Indian and Australian forces were fighting delaying actions far to the south, around Kampar. From 16 December Japanese troops also landed in British Borneo, whose oilfields were a prize in themselves.",
+          "Hong Kong had no hope of relief. Its garrison of about 14,000 men — British and Indian battalions, local volunteers and nearly 2,000 Canadians who had arrived only in November — faced the Japanese 38th Division. The attack began on the morning of 8 December; within days the defensive line on the mainland had been broken, and by 13 December the defenders had withdrawn to Hong Kong Island. Japanese troops crossed to the island on the night of 18 December and split the defence in heavy fighting. On the afternoon of 25 December Governor Sir Mark Young surrendered: ‘Black Christmas’. During and after the battle Japanese soldiers murdered wounded men, prisoners and medical staff in several places, among them St Stephen's College on Christmas morning. About 10,000 defenders went into captivity, and the colony's people faced three years and eight months of occupation."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Guam, Wake and the Philippines",
+        "paragraphs": [
+          "In the central Pacific, Japan moved at once against the small American bases that lay across its lines of communication. Guam, in the Marianas, had only a few hundred lightly armed defenders and surrendered on 10 December. Wake, a tiny atoll some 3,700 kilometres west of Hawaii, was a different story. Its garrison — about 450 Marines under Major James Devereux, a squadron of Wildcat fighters, a few dozen naval personnel and more than 1,000 civilian construction workers, all under Commander Winfield Scott Cunningham — lost most of its fighters in the first air raid on 8 December. But on 11 December its coastal guns and the four remaining fighters beat off the first Japanese landing force and sank two destroyers. It was the first time in the war that a Japanese landing had been repulsed.",
+          "A relief expedition built around the aircraft carrier Saratoga set out from Pearl Harbor, but on 22 December, with the enemy's strength uncertain, it was recalled. The next day a second and much stronger Japanese assault, supported by aircraft from two of the carriers that had struck Pearl Harbor, overwhelmed the defenders, and Cunningham surrendered. Wake was a small episode in a vast war, but for an American public reeling from the shock of 7 December its sixteen-day defence became a symbol of resistance.",
+          "In the Philippines, an American Commonwealth preparing for full independence, General Douglas MacArthur commanded about 130,000 troops, most of them in newly mobilised Philippine Army divisions that lacked training and equipment. His strongest weapon was the Far East Air Force, including 35 B-17 heavy bombers. Yet when Japanese bombers from Formosa (Taiwan) arrived over Clark Field, north of Manila, at about 12.30 p.m. on 8 December — some nine hours after the news of Pearl Harbor had reached Manila — they found many American aircraft on the ground. About half of MacArthur's air force was destroyed on the first day. Who was responsible for the fatal delay has been disputed ever since.",
+          "Japanese landings followed in quick succession: in northern Luzon at Aparri and Vigan on 10 December, at Legaspi in the south-east on 12 December and at Davao on Mindanao on 20 December. On 10 December bombers wrecked the naval base at Cavite, and the weak US Asiatic Fleet withdrew south. The main blow came on 22 December, when Lieutenant-General Masaharu Homma's 14th Army landed in strength at Lingayen Gulf, north of Manila; on 24 December another force came ashore at Lamon Bay, south-east of the capital. MacArthur had planned to fight on the beaches, but his forces could not stop the invaders. On 23 December he returned to the pre-war plan known as War Plan Orange-3: all forces on Luzon would withdraw into the mountainous Bataan peninsula and the island fortress of Corregidor, and hold out until help came.",
+          "The withdrawal into Bataan, carried out over a few roads and bridges while rearguards held off the Japanese, was skilfully conducted. But in the haste much of the food and supplies stored elsewhere could not be moved, which would have grave consequences in the months ahead. On 24 December MacArthur moved his headquarters, together with President Manuel Quezon and the US High Commissioner Francis Sayre, to Corregidor, and on 26 December he declared Manila an open city to spare it destruction; Japanese aircraft bombed it nonetheless. On 30 December, outside the tunnels of Corregidor, Quezon was sworn in for his second term as President of the Philippines. After Pearl Harbor, however, Washington had almost no means of sending the help the defenders were waiting for."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "One World War: Declarations, Alliances and Home Fronts",
+        "paragraphs": [
+          "On 8 December Roosevelt went before a joint session of Congress. In a speech of about seven minutes he called the previous day ‘a date which will live in infamy’ — his typed draft had said ‘world history’ — and listed the Japanese attacks from Malaya to Midway. Within an hour the Senate voted for war by 82 votes to none and the House by 388 to 1; the only vote against came from Jeannette Rankin of Montana, a pacifist who had also voted against war in 1917. Britain declared war on Japan the same day, as did the Dutch government-in-exile; Canada had done so the evening before, and Australia, New Zealand and South Africa soon followed. On 9 December China, which had fought Japan without a formal declaration since 1937, declared war on Japan, Germany and Italy.",
+          "The great question was what Germany would do. The Tripartite Pact obliged its members to help one another only if one of them was attacked — and it was Japan that had attacked. Yet on 11 December Hitler declared war on the United States. In a long speech to the Reichstag in Berlin's Kroll Opera House he blamed Roosevelt for the war, portraying him, in antisemitic terms, as the tool of a Jewish conspiracy. Mussolini made the same announcement from his balcony in Rome, and the three Axis powers agreed not to make a separate peace. Congress replied that same day with declarations of war on Germany and Italy. Hitler believed that war with America was coming anyway — the US was already supplying Britain and the USSR and escorting convoys in the Atlantic — and hoped that Japan would tie down American power in the Pacific. He badly underrated America's industrial might.",
+          "Churchill, who later wrote that on hearing of Pearl Harbor he thought ‘So we had won after all!’, wasted no time. He crossed the Atlantic on the new battleship Duke of York and on 22 December arrived at the White House, where he stayed, with short breaks, until mid-January. The Arcadia Conference confirmed the principle agreed in secret staff talks earlier in 1941: Germany, the stronger and more dangerous enemy, would be defeated first, while the Allies held the line against Japan. It created the Combined Chiefs of Staff, a joint British–American command body, agreed on a unified Allied command in South-East Asia under General Sir Archibald Wavell, and prepared the Declaration by United Nations, which 26 countries signed on 1 January 1942. On 26 December Churchill addressed Congress, and on 30 December he spoke to the Canadian Parliament in Ottawa.",
+          "The alliance with the Soviet Union also took shape, not without friction. On 4 December Stalin and General Sikorski signed a Polish–Soviet declaration of friendship and mutual assistance; a Polish army under General Władysław Anders was forming on Soviet soil from Poles released from Soviet camps and prisons. From 16 to 20 December the British Foreign Secretary, Anthony Eden, held talks with Stalin in Moscow. Stalin demanded that Britain recognise the Soviet frontiers of June 1941, including the annexed Baltic states; Eden could not agree without consulting Washington and the Dominions, and the question was left open. The Soviet Union, bound by its neutrality pact with Japan and fighting for its life in the west, stayed out of the Pacific war. Germany's allies — Romania, Hungary, Bulgaria, Slovakia and Croatia — followed Berlin and declared war on the United States within days.",
+          "The home fronts changed almost overnight. In the United States isolationism collapsed; young men queued at recruiting offices, and on 9 December Roosevelt told the nation by radio: ‘We are now in this war. We are all in it — all the way.’ The First War Powers Act gave the President sweeping powers, an Office of Censorship was set up, and a new law made all men aged 20 to 44 liable for military service. Hundreds of Japanese community leaders, as well as German and Italian nationals, were detained as ‘enemy aliens’. In Britain a new law in December made unmarried women aged 20 to 30 liable to be called up. In Japan, jubilant crowds greeted the news, and the government named the conflict the ‘Greater East Asia War’. On 27 December Australia's Prime Minister John Curtin declared that his country now looked to America for its security."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "North Africa and the Mediterranean: Victory on Land, Disaster at Sea",
+        "paragraphs": [
+          "In the Western Desert, Operation Crusader — the British Eighth Army's offensive launched on 18 November — reached its climax. After weeks of confused tank battles around Sidi Rezegh, Rommel's German–Italian army had been worn down. On 7 December he broke off the siege of Tobruk, which had held out since April, and fell back to a line at Gazala, west of the port. After heavy fighting there on 13–16 December, and with his supplies running short, he decided to abandon the whole of Cyrenaica, the eastern province of Libya, rather than risk being cut off.",
+          "The British, commanded in the field by Lieutenant-General Neil Ritchie under General Sir Claude Auchinleck, followed. They entered Derna and, on 24 December, Benghazi. But Rommel was retreating in good order. Near Agedabia, between 27 and 30 December, his panzers turned and inflicted heavy losses on a British armoured brigade, then continued to fall back to the strong position at El Agheila, on the edge of Tripolitania — the place from which he had launched his first offensive in March. Axis garrisons left behind at Bardia and on the Egyptian frontier held out into January. Crusader had relieved Tobruk and cost the Axis heavy losses, but Rommel's army had escaped destruction.",
+          "At sea, December was a disastrous month for the Royal Navy in the Mediterranean, coming just after the loss of the aircraft carrier Ark Royal and the battleship Barham in November. The cruiser Galatea was torpedoed off Alexandria on the night of 14–15 December. On the night of 18–19 December the Italian submarine Scirè, commanded by Prince Junio Valerio Borghese, released three human torpedoes — small underwater craft ridden by two men each — outside Alexandria. The six men slipped into the harbour as the boom was opened for returning British destroyers and placed explosive charges under the battleships Queen Elizabeth and Valiant and a tanker. Both battleships settled on the shallow harbour bottom, out of action for many months. All six Italians were captured.",
+          "The same night Force K, the Malta-based cruiser squadron that had sunk many Axis supply ships during the autumn, ran into an Italian minefield off Tripoli. The cruiser Neptune sank with almost all of her crew of more than 700 — only one man survived — and the destroyer Kandahar was lost. Within a few weeks the British had lost almost all their heavy ships in the Mediterranean, although they managed to hide the state of the two battleships from the enemy for some time. At the same time Hitler moved an air corps from the Eastern Front to Sicily under Field Marshal Albert Kesselring, and the bombing of Malta intensified. Axis convoys could once again reach Libya, and Rommel would soon be reinforced."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Chełmno and ‘Night and Fog’",
+        "paragraphs": [
+          "On 8 December, at Chełmno (Kulmhof), in the part of western Poland annexed to Germany as the ‘Wartheland’, an SS special detachment began murdering Jews brought from the surrounding towns. Chełmno was the first stationary killing centre of the Holocaust. From January 1942 Jews from the Łódź ghetto, as well as Roma held there, were deported to it. By January 1945 at least 150,000 people, the great majority of them Jews, had been murdered at Chełmno. On the same 8 December, near Riga in Latvia, German SS and police units with Latvian auxiliaries completed the murder of about 25,000 Jews of the Riga ghetto in the Rumbula forest, begun on 30 November. In Romanian-occupied Transnistria, from 21 December, Romanian gendarmes and local police and militias murdered tens of thousands of Jews held at Bogdanovka.",
+          "These crimes were part of a wider escalation. Since the summer, SS and police units had murdered hundreds of thousands of Jews in the occupied Soviet territories, and in the autumn the deportation of Jews from Germany, Austria and the Czech lands to ghettos in the East had begun. Reinhard Heydrich had invited senior officials to a meeting at Wannsee in Berlin on 9 December to coordinate the so-called ‘Final Solution’; after Pearl Harbor it was postponed to 20 January 1942. Historians still debate when exactly the Nazi leadership decided to murder all the Jews of Europe; many see the autumn and winter of 1941, including the days after the declaration of war on the United States, as decisive.",
+          "Other victims of German policy in the East were Soviet prisoners of war: of the more than three million captured in 1941, some two million had died in German captivity by early 1942. In occupied Western Europe, on 7 December, Field Marshal Wilhelm Keitel issued on Hitler's orders the so-called ‘Night and Fog’ (Nacht und Nebel) decree. It directed that people accused of resistance against the occupying power who could not be tried and sentenced quickly on the spot were to be taken secretly to Germany, and that their families and the public were to be told nothing of their fate. Thousands of men and women from France, Belgium, the Netherlands and Norway vanished in this way into German prisons and concentration camps. At Nuremberg the decree was among the crimes for which Keitel was convicted."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: A Neutral in a World War",
+      "paragraphs": [
+        "The news of December 1941 reached Ankara as a series of shocks. Within a week the Red Army had driven the Germans back from Moscow, Japan had attacked the United States and the British Empire, and Germany and Italy had declared war on America. The war that Turkey had been watching from its borders was now being fought on every continent and ocean. President İsmet İnönü's government, with Refik Saydam as Prime Minister and Şükrü Saracoğlu as Foreign Minister, responded as it had since 1939: by staying out. Turkey kept diplomatic relations with all the belligerents — including Japan, with which it would not break off relations until January 1945 — and continued to apply the Montreux Convention strictly, keeping the Straits closed to the warships of the countries at war.",
+        "The American entry changed Turkey's calculations. Just before Pearl Harbor, on 3 December, Roosevelt had declared the defence of Turkey vital to the defence of the United States, making the country eligible for Lend-Lease aid. Turkey was bound to Britain by the alliance treaty of 1939 and to Germany by the friendship treaty of June 1941, and in October it had agreed to sell chromite to Germany from 1943, once its contract with Britain expired. With the United States at war and the Germans halted before Moscow, a quick German victory looked far less likely. But Turkish leaders also feared the opposite outcome: a triumphant Soviet Union might revive the claims on the Straits that Molotov had raised in Berlin in November 1940. Ankara's answer was to keep balancing between the great powers.",
+        "At home the war was felt through hardship rather than bombs. Turkey kept a large army mobilised, taking hundreds of thousands of men away from farms and workshops, and defence spending swallowed much of the budget. Imports dried up, prices rose steeply, and goods such as sugar, coffee, fuel and cloth became scarce; a black market (karaborsa) flourished despite the price controls of the National Protection Law of 1940. Bread rationing was about to be introduced in the big cities in January 1942. These strains would lead, less than a year later, to the Capital Tax (Varlık Vergisi), which fell most heavily on non-Muslim citizens.",
+        "The world war also reached Istanbul in the form of refugees. In mid-December the Struma, an old and overcrowded vessel carrying nearly 800 Jewish refugees from Romania, arrived in Istanbul with a failed engine. The British authorities refused to let the passengers go on to Palestine, and the Turkish government would not allow them to land. The ship would remain at anchor off Istanbul for more than two months, until its tragic end in February 1942."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "So we had won after all!",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1941-12-07",
+        "context": "Recalling in his war memoirs (The Grand Alliance, 1950) his feelings at Chequers on the night he heard of the attack on Pearl Harbor.",
+        "sourceIds": [
+          "g15c-006"
+        ]
+      },
+      {
+        "quote": "We hereby declare War on the United States of America and the British Empire.",
+        "speaker": "Emperor Hirohito",
+        "role": "Emperor of Japan",
+        "date": "1941-12-08",
+        "context": "Imperial Rescript declaring war, issued in Tokyo on 8 December, Japan time (official English translation).",
+        "sourceIds": [
+          "g15c-050",
+          "g15c-044"
+        ]
+      },
+      {
+        "quote": "Yesterday, December 7th, 1941 — a date which will live in infamy — the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1941-12-08",
+        "context": "Opening words of his address to a joint session of Congress asking for a declaration of war on Japan.",
+        "sourceIds": [
+          "g15c-004",
+          "g15c-001"
+        ]
+      },
+      {
+        "quote": "The failure of the German plan to encircle and capture Moscow.",
+        "speaker": "Soviet Information Bureau (Sovinformburo)",
+        "role": "Official Soviet war-news agency",
+        "date": "1941-12-13",
+        "context": "Heading of the communiqué announcing the success of the counter-offensive, read on Moscow radio and published in Pravda (translation).",
+        "sourceIds": [
+          "g15c-051",
+          "g15c-010"
+        ]
+      },
+      {
+        "quote": "I cannot help reflecting that if my father had been American and my mother British, instead of the other way round, I might have got here on my own.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1941-12-26",
+        "context": "Address to a joint meeting of the US Congress in Washington during the Arcadia Conference; his mother, Jennie Jerome, was American.",
+        "sourceIds": [
+          "g15c-007",
+          "g15c-028"
+        ]
+      },
+      {
+        "quote": "Without any inhibitions of any kind, I make it quite clear that Australia looks to America, free of any pangs as to our traditional links or kinship with the United Kingdom.",
+        "speaker": "John Curtin",
+        "role": "Prime Minister of Australia",
+        "date": "1941-12-27",
+        "context": "New Year article ‘The Task Ahead’ in the Melbourne Herald, as Japanese forces advanced towards Australia's north.",
+        "sourceIds": [
+          "g15c-052"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz and Jonathan M. House",
+        "work": "When Titans Clashed: How the Red Army Stopped Hitler (1995)",
+        "point": "Glantz and House present the Moscow counter-offensive as the Wehrmacht's first major strategic defeat, won by committing fresh reserve armies at the moment when the German spearheads were exhausted and over-extended. They also show that Stalin overestimated the success and in January 1942 broadened it into a general offensive along the whole front, which scattered the Red Army's limited strength.",
+        "sourceIds": [
+          "g15c-009"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Fateful Choices: Ten Decisions That Changed the World, 1940–1941 (2007)",
+        "point": "Kershaw argues that Hitler's declaration of war on the United States, which looks like folly in hindsight, followed a logic of its own: Hitler believed war with America was coming anyway, that the United States was already waging an undeclared war in the Atlantic, and that Japan's entry offered the chance to strike before American rearmament was complete. The decision was taken with hardly any opposition from his generals or ministers.",
+        "sourceIds": [
+          "g15c-015"
+        ]
+      },
+      {
+        "historian": "Christian Gerlach",
+        "work": "‘The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews’ (Journal of Modern History, 1998)",
+        "point": "Gerlach argues that the American entry into the war was a turning point for the Holocaust: in a meeting with Nazi party leaders on 12 December 1941, Hitler announced what Gerlach calls a decision in principle to murder all the Jews of Europe. Other historians, such as Christopher Browning, place the key decisions earlier, in the autumn of 1941, and see December as one stage in a process of escalation.",
+        "sourceIds": [
+          "g15c-036",
+          "g15c-034"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (1989)",
+        "point": "Deringil describes Turkey's wartime course as an ‘active neutrality’: Ankara feared both a German and a Soviet victory. The entry of the United States made an eventual Allied victory more likely, but it did not change Turkey's determination to stay out of the fighting and to bargain with both sides for its security.",
+        "sourceIds": [
+          "g15c-040"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "353",
+        "label": "Japanese aircraft from six carriers in the two waves that attacked Pearl Harbor"
+      },
+      {
+        "value": "2,403",
+        "label": "Americans killed at Pearl Harbor, 68 of them civilians; 1,177 died aboard USS Arizona"
+      },
+      {
+        "value": "≈ 840",
+        "label": "British sailors lost when Prince of Wales and Repulse were sunk on 10 December"
+      },
+      {
+        "value": "≈ 1 million",
+        "label": "Soviet soldiers committed to the counter-offensive before Moscow (estimates vary)"
+      },
+      {
+        "value": "82–0 · 388–1",
+        "label": "Votes in the US Senate and House of Representatives for war with Japan, 8 December"
+      },
+      {
+        "value": "18 days",
+        "label": "Length of the battle for Hong Kong (8–25 December); about 10,000 defenders went into captivity"
+      },
+      {
+        "value": "≥ 150,000",
+        "label": "People, most of them Jews, murdered at the Chełmno killing centre between December 1941 and January 1945"
+      },
+      {
+        "value": "125 g",
+        "label": "Lowest daily bread ration in besieged Leningrad until it was raised on 25 December"
+      }
+    ],
+    "whyItMatters": "December 1941 turned two separate wars into one world war and changed its likely outcome. Before Moscow the Wehrmacht suffered its first great defeat; Hitler's plan to destroy the Soviet Union in one campaign had failed, and Germany now faced a long war of attrition in the East. At Pearl Harbor Japan won a stunning tactical victory but brought the world's greatest industrial power into the war, united and determined — and four days later Hitler declared war on it too. The Allies now combined the manpower of the Soviet Union, the resources of the British Empire and the industry of the United States, and at Arcadia they agreed to defeat Germany first. Months of Japanese victories still lay ahead, but the balance of power had shifted against the Axis. At Chełmno, meanwhile, the Holocaust entered the era of the killing centres."
+  },
+  "tr": {
+    "title": "Moskova ve Pearl Harbor: Savaş Küreselleşiyor",
+    "dek": "Tek bir haftada Kızıl Ordu Almanları Moskova önlerinden geri püskürttü, Japonya Hawaii'den Malaya'ya kadar saldırdı ve Hitler Amerika'ya savaş ilan etti: savaş artık gerçekten küreseldi.",
+    "summary": [
+      "Aralık 1941, İkinci Dünya Savaşı'nın gerçek anlamda bir dünya savaşına dönüştüğü aydır. 5 ve 6 Aralık'ta, dondurucu bir ayazda Kızıl Ordu, Moskova'nın eteklerinde gücünü tüketmiş Alman ordularına karşı büyük bir karşı taarruz başlattı. Savaşta ilk kez Wehrmacht geniş bir cephede geri atıldı: Klin, Kalinin ve Kaluga geri alındı, Leningrad yakınlarındaki Tihvin 9 Aralık'ta kurtarıldı; 19 Aralık'ta da Hitler, Kara Kuvvetleri Başkomutanı Mareşal von Brauchitsch'i görevden alarak ordunun komutasını bizzat üstlendi.",
+      "7 Aralık'ta Japon uçak gemilerinden kalkan uçaklar Pearl Harbor'daki ABD Pasifik Filosu'na saldırdı; hemen hemen aynı saatlerde başka Japon kuvvetleri Malaya'ya, Tayland'a, Hong Kong'a, Filipinler'e, Guam'a ve Wake'e yüklendi. Roosevelt bu günü “utançla anılacak bir tarih” diye niteledi; ABD ve İngiltere Japonya'ya savaş ilan etti. 10 Aralık'ta Japon uçakları İngiltere'nin iki büyük savaş gemisini, Prince of Wales ile Repulse'u batırdı; 11 Aralık'ta Almanya ve İtalya ABD'ye savaş ilan etti. Noel geldiğinde Wake düşmüş, Hong Kong teslim olmuş, MacArthur'un ordusu Bataan'a çekilmekteydi. Libya'da Rommel Sirenayka'yı bıraktı, ama İtalyan insanlı torpido ekipleri İskenderiye'de iki İngiliz zırhlısını saf dışı bıraktı. Washington'da Churchill ile Roosevelt Arcadia Konferansı'nı açtı ve önce Almanya'nın yenilmesi ilkesini teyit etti. İşgal altındaki Polonya'da, Chełmno'da ise SS 8 Aralık'ta Holokost'un ilk sabit imha merkezinde Yahudileri öldürmeye başladı."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-12-01",
+        "text": "Tokyo'da İmparator Hirohito'nun huzurunda toplanan İmparatorluk Konferansı ABD, İngiltere ve Hollanda'ya karşı savaşı onaylar."
+      },
+      {
+        "date": "1941-12-02",
+        "text": "Birleşik Filo, çoktan denize açılmış olan uçak gemisi kuvvetine “Niitaka Dağı'na tırmanın 1208” şifresini gönderir: Pearl Harbor saldırısı Japonya saatiyle 8 Aralık'ta yapılacaktır."
+      },
+      {
+        "date": "1941-12-04",
+        "text": "Moskova'da Stalin ile Polonya Başbakanı General Władysław Sikorski bir dostluk ve karşılıklı yardım bildirisi imzalar."
+      },
+      {
+        "date": "1941-12-05",
+        "text": "Moskova'ya yönelik Alman taarruzu şiddetli ayazda durma noktasına gelir. Başkentin kuzeybatısında Konev'in Kalinin Cephesi Sovyet karşı taarruzunu başlatır."
+      },
+      {
+        "date": "1941-12-06",
+        "text": "Jukov'un Batı Cephesi ile Güneybatı Cephesi'nin sağ kanadı Moskova'nın iki yanında saldırıya geçer. Roosevelt, İmparator Hirohito'ya barış için kişisel bir çağrı gönderir."
+      },
+      {
+        "date": "1941-12-07",
+        "text": "Mareşal Keitel, Hitler'in emriyle “Gece ve Sis” (Nacht und Nebel) kararnamesini yayımlar: işgal altındaki Batı Avrupa'da direnişten şüphelenilen kişiler gizlice Almanya'ya götürülüp ortadan kaybolacaktır."
+      },
+      {
+        "date": "1941-12-07",
+        "text": "Hawaii saatiyle 07.55: Japon uçak gemilerinden kalkan uçaklar Pearl Harbor'daki ABD Pasifik Filosu'na saldırır. Japonya'nın müzakereleri kesen notası Dışişleri Bakanı Hull'a ancak saldırı başladıktan sonra ulaşır."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Yerel saatle gece yarısından kısa süre sonra — Pearl Harbor'a ilk bombalar düşmeden bir saatten fazla önce — Japon birlikleri Malaya'da Kota Bharu'ya çıkar; bunu Tayland'da Singora ve Patani'ye yapılan çıkarmalar izler. Singapur bombalanır; Tayland birkaç saat içinde ateşkesi kabul eder."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Japon kuvvetleri Hong Kong'a, Guam'a ve Wake'e saldırır. Filipinler'de, Hawaii'den gelen haberden saatler sonra, Japon bombardıman uçakları MacArthur'un hava kuvvetlerinin büyük bölümünü Clark Field'da yerde yakalar. Bir İmparatorluk Fermanı ABD'ye ve Britanya İmparatorluğu'na savaş ilan eder."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Roosevelt Kongre'den savaş ilanı ister: “utançla anılacak bir tarih”. Senato 82'ye 0, Temsilciler Meclisi 388'e 1 oyla savaş kararı alır. İngiltere ve Hollanda da Japonya'ya savaş ilan eder; Kanada bunu bir önceki akşam yapmıştır. Hitler'in 39 Numaralı Direktifi doğudaki orduyu savunmaya geçirir."
+      },
+      {
+        "date": "1941-12-08",
+        "text": "Almanya'ya ilhak edilmiş batı Polonya'daki Chełmno'da (Kulmhof) bir SS birliği çevre kasabalardan getirilen Yahudileri öldürmeye başlar: bu, Holokost'un ilk sabit imha merkezidir. Riga yakınlarındaki Rumbula ormanında, 30 Kasım'da başlayan ve Riga gettosundaki yaklaşık 25 bin Yahudinin katledildiği katliam tamamlanır."
+      },
+      {
+        "date": "1941-12-09",
+        "text": "General Kirill Meretskov komutasındaki Sovyet birlikleri Tihvin'i geri alarak Ladoga Gölü'ne uzanan demiryolunu yeniden açar. Çin, Japonya'ya, Almanya'ya ve İtalya'ya resmen savaş ilan eder. Roosevelt radyoda Amerikalılara “Artık bu savaşın içindeyiz” der."
+      },
+      {
+        "date": "1941-12-10",
+        "text": "Çinhindi'ndeki üslerden kalkan Japon deniz uçakları Prince of Wales zırhlısını ve Repulse muharebe kruvazörünü Malaya'nın Kuantan açıklarında batırır; aralarında Amiral Sir Tom Phillips'in de bulunduğu 840 kadar denizci hayatını kaybeder. Guam teslim olur; Japon birlikleri kuzey Luzon'a çıkar. Bu sırada Tobruk kuşatması kaldırılmıştır."
+      },
+      {
+        "date": "1941-12-11",
+        "text": "Almanya ve İtalya ABD'ye savaş ilan eder: Hitler bunu Reichstag'da uzun bir konuşmayla, Mussolini ise Roma'da balkonundan duyurur. ABD Kongresi aynı gün iki ülkeye de savaş ilan eder."
+      },
+      {
+        "date": "1941-12-11",
+        "text": "Wake Adası'nda ABD deniz piyadeleri ilk Japon çıkarma girişimini püskürtür ve iki muhribi batırır. Kuzey Malaya'da Jitra muharebesi başlar (11–12 Aralık) ve İngilizlerin yenilgisiyle sonuçlanır."
+      },
+      {
+        "date": "1941-12-13",
+        "text": "Sovyet Enformasyon Bürosu “Moskova'yı kuşatıp ele geçirmeye yönelik Alman planının iflas ettiğini” duyurur. Hong Kong'un anakara kesimindeki son savunucular adaya çekilir."
+      },
+      {
+        "date": "1941-12-15",
+        "text": "Kızıl Ordu, Moskova'nın kuzeybatısındaki Klin'i geri alır."
+      },
+      {
+        "date": "1941-12-16",
+        "text": "Kalinin kurtarılır. Hitler geniş çaplı her türlü geri çekilmeyi yasaklar ve birliklerine mevzilerini korumalarını emreder. Moskova'da Stalin, İngiltere Dışişleri Bakanı Anthony Eden ile görüşmelere başlar (16–20 Aralık). Japon birlikleri Britanya'ya ait Borneo'ya çıkar."
+      },
+      {
+        "date": "1941-12-17",
+        "text": "Manstein'ın 11. Ordusu Sivastopol'a saldırı başlatır. Amiral Husband Kimmel ve General Walter Short Hawaii'deki görevlerinden alınır; Amiral Chester Nimitz Pasifik Filosu komutanlığına atanır."
+      },
+      {
+        "date": "1941-12-18",
+        "text": "Japon birlikleri gece Hong Kong Adası'na geçer."
+      },
+      {
+        "date": "1941-12-19",
+        "text": "Hitler, Mareşal Walther von Brauchitsch'i görevden alır ve Kara Kuvvetleri Başkomutanlığı'nı kendisi üstlenir. İskenderiye'de İtalyan insanlı torpidoları Queen Elizabeth ve Valiant zırhlılarını saf dışı bırakır; Trablusgarp açıklarında İngiliz K Kuvveti bir mayın tarlasına girer ve Neptune kruvazörünü kaybeder."
+      },
+      {
+        "date": "1941-12-21",
+        "text": "Tayland Japonya ile bir ittifak antlaşması imzalar. Atlantik'te HG 76 konvoyunu koruyan eskort uçak gemisi Audacity batırılır; aynı çarpışmalarda Almanlar da birkaç U-botu kaybeder."
+      },
+      {
+        "date": "1941-12-22",
+        "text": "General Masaharu Homma komutasındaki 14. Ordu'nun ana gücü Luzon'daki Lingayen Körfezi'ne çıkar. Churchill Washington'a varır: Arcadia Konferansı başlar."
+      },
+      {
+        "date": "1941-12-23",
+        "text": "Wake Adası ikinci bir Japon saldırısıyla düşer. MacArthur, Luzon'daki kuvvetlerine Bataan Yarımadası'na çekilme emri verir."
+      },
+      {
+        "date": "1941-12-24",
+        "text": "İngiliz birlikleri Bingazi'ye girer. Özgür Fransız kuvvetleri Newfoundland açıklarındaki Saint-Pierre ve Miquelon adalarını ele geçirir. MacArthur karargâhını Corregidor'a taşır."
+      },
+      {
+        "date": "1941-12-25",
+        "text": "“Kara Noel”: Vali Sir Mark Young, 18 günlük çarpışmanın ardından Hong Kong'u teslim eder. Kuşatma altındaki Leningrad'da ekmek tayını ilk kez artırılır."
+      },
+      {
+        "date": "1941-12-26",
+        "text": "Churchill ABD Kongresi'nin ortak oturumunda konuşur. MacArthur Manila'yı açık şehir ilan eder. Sovyet birlikleri Kırım'daki Kerç Yarımadası'na çıkmaya başlar. Hitler General Heinz Guderian'ı görevden alır."
+      },
+      {
+        "date": "1941-12-27",
+        "text": "Avustralya Başbakanı John Curtin, ülkesinin artık “Amerika'ya yöneldiğini” açıklar. Japon uçakları, açık şehir ilan edilmesine rağmen Manila'yı bombalar."
+      },
+      {
+        "date": "1941-12-29",
+        "text": "Sovyet birlikleri Kırım'da Feodosiya'ya çıkarma yapar; Manstein Sivastopol'a yönelik saldırısını durdurmak zorunda kalır."
+      },
+      {
+        "date": "1941-12-30",
+        "text": "Kızıl Ordu Kaluga'yı geri alır. Ottawa'da Churchill Kanada Parlamentosu'nda “Hem de ne tavuk! Hem de ne boyun!” der. Corregidor'da Manuel Quezon, Filipinler Cumhurbaşkanı olarak ikinci dönemi için yemin eder."
+      },
+      {
+        "date": "1941-12-31",
+        "text": "Amiral Chester Nimitz, Pearl Harbor'da ABD Pasifik Filosu'nun komutasını devralır. Libya'da Agedabia yakınlarında İngilizleri durdurduktan (27–30 Aralık) sonra Rommel, El Agheila'ya doğru çekilmeyi sürdürür."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Moskova Önlerinde: Kızıl Ordu Karşı Saldırıda",
+        "paragraphs": [
+          "Aralık ayının ilk günlerinde Almanların Moskova taarruzu, yani Tayfun Harekâtı, gücünü tamamen yitirmişti. Başkentin kuzeyinde Alman tankları Moskova–Volga Kanalı'nı geçmiş, Kremlin'e 30 kilometre kadar uzaklıktaki köylere ulaşmıştı; güneyde ise General Heinz Guderian'ın 2. Panzer Ordusu Tula şehrinin çevresini dolaşmış ama şehri alamamıştı. Alman tümenleri bitkindi, mevcutları olması gerekenin çok altına düşmüştü; soğuk ise acımasızdı: sıcaklık zaman zaman −30 °C'nin altına iniyordu. Askerlerin çoğu hâlâ yazlık üniformalar giyiyor, motorlar çalışmıyor, silahlar donuyordu. 5 Aralık'a gelindiğinde Merkez Ordular Grubu'nun komutanları, taarruzun başarısız olduğunu ve birliklerin daha fazla ilerleyemeyeceğini kabul etmek zorunda kaldı.",
+          "Sovyet komutanlığı tam da bu anı beklemişti. Kasım boyunca savunucular her köy için çarpışırken Stalin ve Stavka — Sovyet başkomutanlık karargâhı — taze yedekleri geride tutmuştu: 1. Şok, 10. ve 20. adlı üç yeni ordu ile Orta Asya'dan, Sibirya'dan ve Uzak Doğu'dan getirilen tümenler. Bu birliklerin bir kısmı, Sovyet istihbaratı Japonya'nın SSCB'ye değil güneye saldıracağı sonucuna vardığı için batıya kaydırılabilmişti. 5 Aralık'ta General İvan Konev'in Kalinin Cephesi başkentin kuzeybatısında saldırıya geçti; ertesi gün General Georgi Jukov'un Batı Cephesi ile Mareşal Semyon Timoşenko'nun Güneybatı Cephesi'nin sağ kanadı da harekâta katıldı. Karşı taarruzda yaklaşık bir milyon Sovyet askeri yer aldı.",
+          "Darbe, savunmaya hazırlanmamış ve mevzi kazmamış Alman birliklerinin üzerine indi. Moskova'nın kuzeybatısında başkenti tehdit eden ordular geri sürüldü: Klin 15 Aralık'ta, Kalinin 16 Aralık'ta, Volokolamsk 20 Aralık'ta geri alındı. Başkentin güneyinde Guderian'ın ordusu Tula önlerinden çekildi; Yelets ise 9 Aralık'ta kurtarılmıştı. Ay sonuna kadar Sovyet birlikleri Naro-Fominsk'i ve 30 Aralık'ta Kaluga'yı geri aldı; cephe yer yer 100 kilometre, hatta daha fazla geriye itilmişti. Geri çekilen Alman birlikleri tanklarını, toplarını ve araçlarını karda bırakıp gitti. 13 Aralık'ta Sovyet Enformasyon Bürosu ülkeye “Moskova'yı kuşatıp ele geçirmeye yönelik Alman planının iflas ettiğini” duyurdu.",
+          "Zaferin sınırları da vardı. Kızıl Ordu'nun kendisi de tank, kamyon, telsiz ve deneyimli subay sıkıntısı çekiyordu; saldırıların çoğu pahalıya mal olan cepheden hücumlardı ve Alman birliklerinin büyük kısmı kuşatılmaktan kurtulup savaşmayı sürdürdü. Sovyetlerin karşı taarruzdaki kayıpları yüz binleri buldu. Ama psikolojik etkisi muazzamdı. 1939'dan beri ilk kez Alman ordusu karada büyük bir yenilgiye uğramış, yenilmezlik efsanesi yıkılmıştı. Moskova kurtulmuştu; Hitler'in Sovyetler Birliği'ni tek bir seferde yok etme planı iflas etmişti. Bu başarıdan cesaret alan Stalin, ocak ayı için bütün cephe boyunca genel bir taarruz planlamaya başladı — Kızıl Ordu'nun gücünü aşacak bir hırstı bu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Hitler Komutayı Alıyor; Tihvin, Leningrad ve Kırım",
+        "paragraphs": [
+          "Hitler'in krize cevabı geri çekilmeyi yasaklamak oldu. 8 Aralık'ta 39 Numaralı Direktif'le doğudaki orduya kış boyunca savunmaya geçmesini emretti; ama generalleri daha kısa hatlara çekilmek için izin istediğinde reddetti. 16 Aralık'tan itibaren birliklerin ne pahasına olursa olsun mevzilerini korumasında ısrar etti. Bazı tarihçiler bu “yerinde dur” emrinin, Napolyon ordusunun 1812'deki dağınık çöküşüne benzer bir felaketi önlediğini düşünür; bazıları ise emrin pek çok cana mal olduğunu ve birlikleri kuşatmaya terk ettiğini vurgular. Almanya'da Noel'den hemen önce Joseph Goebbels halka, doğudaki askerler için kürk, yünlü giysi ve kayak bağışlaması çağrısında bulundu — bu, ordunun bir kış savaşına hazırlıksız girdiğinin açık bir itirafıydı.",
+          "Hitler krizi, ordunun doğrudan denetimini ele geçirmek için de kullandı. 19 Aralık'ta, kasım ayında kalp krizi geçiren ve başarısızlıklardan sorumlu tuttuğu Kara Kuvvetleri Başkomutanı Mareşal Walther von Brauchitsch'in istifasını kabul etti ve bu makamı kendisi üstlendi. Zaten devlet başkanı ve silahlı kuvvetlerin başkomutanı olan Hitler, artık ordunun harekâtını da bizzat yönetiyordu. Ardından bir görevden alma dalgası geldi. Mareşal Gerd von Rundstedt, Rostov'un kaybedilmesinin ardından 1 Aralık'ta görevden alınmıştı; Mareşal Fedor von Bock resmî olarak hastalık gerekçesiyle Merkez Ordular Grubu'ndan ayrıldı ve yerine Mareşal Günther von Kluge geçti; Guderian ise izinsiz geri çekildiği için 26 Aralık'ta görevinden uzaklaştırıldı.",
+          "Daha kuzeyde, General Kirill Meretskov komutasındaki Sovyet 4. Ordusu 9 Aralık'ta Tihvin kasabasını geri aldı. Almanlar kasabayı kasım ayında, Leningrad'a gidecek erzakın Ladoga Gölü'ne ulaştığı son demiryolunu kesmek için ele geçirmişti; kasabanın kurtarılması ve Almanların ay sonuna kadar Volhov Nehri'nin gerisine çekilmesi bu yolu yeniden açtı. Erzak artık donmuş gölün üzerinden, kasım sonunda açılan buz yolu “Hayat Yolu” ile taşınıyordu. Ama yardım kuşatılmış şehre çok yavaş ulaştı. Aralıkta Leningrad'da neredeyse hiç yakıt, elektrik ve toplu taşıma kalmamıştı; en düşük ekmek tayını günde 125 gramdı. Yalnızca o ay on binlerce insan açlıktan ve soğuktan hayatını kaybetti. 25 Aralık'ta tayın ilk kez artırıldı.",
+          "Güneyde Kızıl Ordu kasım sonunda Don üzerindeki Rostov'u geri almıştı; bu, Almanlardan geri alınan ilk büyük şehirdi. Kırım'da General Erich von Manstein'ın 11. Ordusu 17 Aralık'ta kale-liman Sivastopol'a yeni bir saldırı başlattı. Ardından 26 Aralık'tan itibaren Sovyet birlikleri denizden Kırım'ın doğusundaki Kerç Yarımadası'na, 29 Aralık'ta da Feodosiya'ya çıkarma yaparak Manstein'ın kuvvetlerini kuşatma tehdidi yarattı; Manstein Sivastopol saldırısını durdurup doğuya döndü. Bu arada İngiltere, Sovyetlerin isteği üzerine, aralığın ilk günlerinde Finlandiya, Macaristan ve Romanya'ya savaş ilan etmişti; üçü de SSCB'ye karşı Almanya'nın yanında savaşıyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Pearl Harbor Baskını",
+        "paragraphs": [
+          "Japonya'nın savaş kararı Çin meselesindeki çıkmazdan doğdu. Japon birlikleri Temmuz 1941'de Fransız Çinhindi'nin güneyine girince ABD, İngiltere ve Hollanda Japon varlıklarını dondurdu ve petrol satışını kesti; petrolünün çoğunu ithal eden Japonya'nın ancak on sekiz ay ile iki yıl arasında yetecek yedeği vardı. Washington'daki müzakereler sonuç vermedi. 26 Kasım'da Dışişleri Bakanı Cordell Hull, Japonya'nın Çin'den ve Çinhindi'nden çekilmesi yönündeki Amerikan talebini yineledi. Aynı gün bir Japon uçak gemisi kuvveti Kuril Adaları'ndan Hawaii'ye doğru yola çıktı; 1 Aralık'ta da İmparatorluk Konferansı savaşı onayladı. Tokyo'daki liderler Güneydoğu Asya'nın kaynaklarını ele geçirip, Amerikalılar savaştan bıkıncaya kadar bunları bir savunma çemberinin ardında tutmayı umuyordu.",
+          "ABD Pasifik Filosu'nu kendi üssünde felç etme planı, Japon Birleşik Filosu'nun komutanı Amiral İsoroku Yamamoto'nun eseriydi. Koramiral Chūichi Nagumo altı uçak gemisini — Akagi, Kaga, Sōryū, Hiryū, Shōkaku ve Zuikaku — telsiz sessizliği içinde kuzey Pasifik'ten geçirdi. 7 Aralık Pazar sabahı erken saatlerde, Oahu'nun kuzeyindeki bir noktadan iki dalga hâlinde 353 uçak havalandı. Bir Amerikan radar istasyonu ilk dalgayı fark etti, ama uyarı Kaliforniya'dan beklenen bir Amerikan bombardıman uçağı kolu sanıldı. Sabah 07.55 sularında bombalar ve torpidolar “Zırhlılar Sırası”nda demirli savaş gemilerini vurmaya başladı; başka uçaklar da adadaki hava alanlarına saldırdı. Saldırı komutanı Yarbay Mitsuo Fuchida, baskının başarıldığını bildiren “Tora! Tora! Tora!” parolasını çoktan göndermişti.",
+          "Saldırganlar iki saatten kısa bir sürede limandaki sekiz zırhlının hepsini vurdu. Arizona infilak edip mürettebatından 1.177 kişiyle birlikte battı; Oklahoma alabora oldu; California ile West Virginia bağlı oldukları yerde battı, Nevada ise kanalı tıkamamak için karaya oturtuldu. Toplam 19 gemi batırıldı ya da hasar gördü; çoğu yerde olmak üzere 190 kadar uçak yok edildi. Saldırıda 68'i sivil olmak üzere 2.403 Amerikalı hayatını kaybetti, 1.200'e yakın kişi yaralandı. Japonya ise 29 uçak, beş adet iki kişilik cep denizaltısı ve 64 adam kaybetti. Denizaltı subaylarından Kazuo Sakamaki, Amerikalıların esir aldığı ilk Japon savaş esiri oldu.",
+          "Yine de darbe göründüğü kadar kesin değildi. Pasifik Filosu'nun üç uçak gemisi limanda değildi; kendi gemileri için kaygılanan Nagumo da yakıt tanklarını, kuru havuzları ve tamir atölyelerini yok edebilecek yeni bir saldırıdan vazgeçti. Hasar gören gemilerden üçü — Arizona, Oklahoma ve eski hedef gemisi Utah — dışında hepsi yeniden hizmete girecekti. Hepsinden önemlisi, Japon diplomatları hâlâ müzakere masasındayken yapılan baskın, bölünmüş Amerikan kamuoyunu bir gecede birleştirdi. Japonya'nın müzakereleri kesen ve saldırıdan hemen önce teslim edilmesi gereken notası, Hull'a Washington saatiyle 14.20'de, ilk bombaların düşmesinden bir saat kadar sonra verilebildi. Tarihçilerin çoğu Pearl Harbor'u parlak bir taktik başarı, ama stratejik bir hata olarak görür."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Asya'da Britanya İmparatorluğu: Malaya, Z Kuvveti ve Hong Kong",
+        "paragraphs": [
+          "Pearl Harbor, yarım küreye yayılan ve saati saatine hesaplanmış dev bir taarruzun yalnızca bir parçasıydı. Uluslararası Tarih Değiştirme Çizgisi yüzünden öteki saldırıların çoğu yerel saatle 8 Aralık'ta gerçekleşti. Aslında Pasifik savaşı Hawaii'de değil Malaya'da başladı: gece yarısından kısa süre sonra, Pearl Harbor'a ilk bombalar düşmeden bir saatten fazla önce, General Tomoyuki Yamashita'nın 25. Ordusu'na bağlı birlikler yarımadanın kuzeydoğusundaki Kota Bharu'ya çıktı ve sahilde Hint birlikleriyle karşılaştı. Başka Japon kuvvetleri güney Tayland'da Singora ve Patani'ye çıkarma yaptı, bombardıman uçakları Singapur'a saldırdı. Mareşal Plaek Phibunsongkhram'ın başında bulunduğu Tayland hükümeti birkaç saat sonra birliklerine direnişi bırakma emri verdi ve Japonların ülkeden geçmesine izin verdi; 21 Aralık'ta da Japonya ile bir ittifak antlaşması imzaladı.",
+          "İngiltere, Japonya'yı caydırmak için yeni zırhlı Prince of Wales'i ve eski muharebe kruvazörü Repulse'u Singapur'a göndermişti; ama onlara eşlik etmesi gereken uçak gemisi olmadan. 8 Aralık akşamı Amiral Sir Tom Phillips bu iki gemi ve dört muhriple — “Z Kuvveti” — Japon çıkarma filosuna saldırmak üzere kuzeye açıldı. 10 Aralık'ta, Malaya'nın doğu kıyısındaki Kuantan açıklarında, Çinhindi'ndeki üslerden kalkan 80'i aşkın Japon deniz bombardıman ve torpido uçağı, hiçbir avcı koruması olmayan gemileri buldu. Yaklaşık iki saat içinde iki gemi de batırıldı; aralarında Amiral Phillips'in de bulunduğu 840 kadar denizci hayatını kaybetti, muhripler ise 2 binden fazla kişiyi kurtardı. Seyir hâlindeki büyük savaş gemileri ilk kez yalnızca uçaklar tarafından batırılıyordu. Churchill sonradan “Bütün savaş boyunca bundan daha doğrudan bir sarsıntı yaşamadım” diye yazacaktı.",
+          "Karada da Japonlar Malay Yarımadası boyunca hızla güneye ilerledi. Sayıca savunuculardan azdılar, ama hava üstünlüğüne, tanklara — Malaya'daki İngilizlerin hiç tankı yoktu — ve plantasyonlarla ormanlarda, çoğu zaman bisikletle hızla ilerlemek üzere eğitilmiş deneyimli birliklere sahiptiler. 11–12 Aralık'ta Jitra'da 11. Hint Tümeni'ni bozguna uğrattılar. İngilizler Penang Adası'nı terk etti; Japonlar adayı 19 Aralık'ta işgal etti. Ay sonuna gelindiğinde İngiliz, Hint ve Avustralya kuvvetleri çok daha güneyde, Kampar çevresinde oyalama muharebeleri veriyordu. 16 Aralık'tan itibaren Japon birlikleri, petrol yatakları başlı başına bir ganimet olan Britanya Borneo'suna da çıktı.",
+          "Hong Kong'un yardım alma umudu yoktu. Yaklaşık 14 bin kişilik garnizonu — İngiliz ve Hint taburları, yerel gönüllüler ve daha kasım ayında gelmiş 2 bine yakın Kanadalı — Japon 38. Tümeni'nin karşısındaydı. Saldırı 8 Aralık sabahı başladı; birkaç gün içinde anakaradaki savunma hattı yarıldı ve 13 Aralık'a kadar savunucular Hong Kong Adası'na çekildi. Japon birlikleri 18 Aralık gecesi adaya geçti ve ağır çarpışmalarla savunmayı ikiye böldü. 25 Aralık öğleden sonra Vali Sir Mark Young teslim oldu: “Kara Noel”. Muharebe sırasında ve sonrasında Japon askerleri birçok yerde yaralıları, esirleri ve sağlık personelini katletti; bunlardan biri de Noel sabahı St Stephen's College'da yaşandı. Yaklaşık 10 bin savunucu esir düştü; koloninin halkını ise üç yıl sekiz ay sürecek bir işgal bekliyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Guam, Wake ve Filipinler",
+        "paragraphs": [
+          "Orta Pasifik'te Japonya, ikmal yollarının üzerinde duran küçük Amerikan üslerine hemen saldırdı. Mariana Adaları'ndaki Guam'ın yalnızca birkaç yüz hafif silahlı savunucusu vardı ve ada 10 Aralık'ta teslim oldu. Hawaii'nin 3.700 kilometre kadar batısındaki minik mercan adası Wake'te ise durum farklıydı. Adanın garnizonu — Binbaşı James Devereux komutasındaki 450 kadar deniz piyadesi, bir Wildcat avcı filosu, birkaç düzine donanma personeli ve bini aşkın sivil inşaat işçisi; hepsinin başında Yarbay Winfield Scott Cunningham — 8 Aralık'taki ilk hava saldırısında avcı uçaklarının çoğunu kaybetti. Ama 11 Aralık'ta kıyı topları ve geriye kalan dört avcı uçağı ilk Japon çıkarma kuvvetini püskürttü ve iki muhribi batırdı. Savaşta ilk kez bir Japon çıkarması geri püskürtülmüştü.",
+          "Pearl Harbor'dan, Saratoga uçak gemisinin çevresinde kurulmuş bir yardım kuvveti yola çıktı; ama 22 Aralık'ta, düşmanın gücü belirsiz olduğu için geri çağrıldı. Ertesi gün, Pearl Harbor'a saldırmış uçak gemilerinden ikisinin uçaklarıyla desteklenen ikinci ve çok daha güçlü bir Japon saldırısı savunucuları ezdi ve Cunningham teslim oldu. Wake, dev bir savaşta küçük bir olaydı; ama 7 Aralık'ın şokunu yaşayan Amerikan kamuoyu için adanın on altı günlük savunması bir direniş simgesine dönüştü.",
+          "Tam bağımsızlığa hazırlanan bir Amerikan Commonwealth'i olan Filipinler'de General Douglas MacArthur yaklaşık 130 bin askere komuta ediyordu; ama bunların çoğu, eğitimi ve teçhizatı yetersiz, yeni seferber edilmiş Filipin Ordusu tümenlerindeydi. En güçlü silahı, aralarında 35 B-17 ağır bombardıman uçağının da bulunduğu Uzak Doğu Hava Kuvvetleri'ydi. Ne var ki Formoza'dan (Tayvan) kalkan Japon bombardıman uçakları 8 Aralık'ta 12.30 sularında Manila'nın kuzeyindeki Clark Field'ın üzerine vardığında — Pearl Harbor haberinin Manila'ya ulaşmasından dokuz saat kadar sonra — pek çok Amerikan uçağını yerde buldu. MacArthur'un hava kuvvetlerinin yarısı kadarı daha ilk gün yok edildi. Bu ölümcül gecikmenin sorumlusunun kim olduğu o günden beri tartışılır.",
+          "Japon çıkarmaları birbirini izledi: 10 Aralık'ta kuzey Luzon'da Aparri ve Vigan'a, 12 Aralık'ta güneydoğudaki Legaspi'ye, 20 Aralık'ta Mindanao'daki Davao'ya. 10 Aralık'ta bombardıman uçakları Cavite deniz üssünü harap etti; zayıf ABD Asya Filosu güneye çekildi. Asıl darbe 22 Aralık'ta geldi: Korgeneral Masaharu Homma'nın 14. Ordusu Manila'nın kuzeyindeki Lingayen Körfezi'ne güçlü bir çıkarma yaptı; 24 Aralık'ta başka bir kuvvet başkentin güneydoğusundaki Lamon Körfezi'ne çıktı. MacArthur işgalcileri sahillerde karşılamayı planlamıştı, ama kuvvetleri onları durduramadı. 23 Aralık'ta savaştan önce hazırlanmış Turuncu Savaş Planı-3'e (WPO-3) döndü: Luzon'daki bütün kuvvetler dağlık Bataan Yarımadası'na ve Corregidor ada kalesine çekilecek, yardım gelene kadar dayanacaktı.",
+          "Birkaç yol ve köprü üzerinden, artçılar Japonları oyalarken yapılan Bataan'a çekilme ustalıkla yürütüldü. Ama telaş içinde başka yerlerde depolanmış yiyecek ve malzemenin büyük kısmı taşınamadı; bunun ağır sonuçları önümüzdeki aylarda görülecekti. 24 Aralık'ta MacArthur karargâhını, Cumhurbaşkanı Manuel Quezon ve ABD Yüksek Komiseri Francis Sayre ile birlikte Corregidor'a taşıdı; 26 Aralık'ta da şehri yıkımdan korumak için Manila'yı açık şehir ilan etti, ama Japon uçakları şehri yine de bombaladı. 30 Aralık'ta Corregidor tünellerinin önünde Quezon, Filipinler Cumhurbaşkanı olarak ikinci dönemi için yemin etti. Oysa Pearl Harbor'dan sonra Washington'ın, savunucuların beklediği yardımı gönderecek imkânı neredeyse yoktu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tek Bir Dünya Savaşı: Savaş İlanları, İttifaklar ve Cephe Gerisi",
+        "paragraphs": [
+          "8 Aralık'ta Roosevelt Kongre'nin ortak oturumuna çıktı. Yedi dakika kadar süren konuşmasında bir önceki günü “utançla anılacak bir tarih” diye niteledi — daktiloyla yazılmış taslakta “dünya tarihinde yaşayacak bir tarih” yazıyordu — ve Malaya'dan Midway'e kadar Japon saldırılarını tek tek saydı. Bir saat geçmeden Senato oybirliğiyle, 82 oyla, Temsilciler Meclisi de 388'e karşı 1 oyla savaş kararı aldı; tek ret oyu, 1917'de de savaşa karşı oy vermiş olan pasifist Montana temsilcisi Jeannette Rankin'den geldi. İngiltere de aynı gün Japonya'ya savaş ilan etti, sürgündeki Hollanda hükümeti de; Kanada bunu bir önceki akşam yapmıştı, Avustralya, Yeni Zelanda ve Güney Afrika da kısa sürede onları izledi. 9 Aralık'ta, 1937'den beri Japonya ile resmî bir savaş ilanı olmadan savaşan Çin de Japonya'ya, Almanya'ya ve İtalya'ya savaş ilan etti.",
+          "Asıl soru Almanya'nın ne yapacağıydı. Üçlü Pakt, üyelerini ancak içlerinden biri saldırıya uğradığında birbirine yardım etmekle yükümlü kılıyordu — oysa saldıran Japonya'ydı. Buna rağmen 11 Aralık'ta Hitler ABD'ye savaş ilan etti. Berlin'deki Kroll Operası'nda toplanan Reichstag'da yaptığı uzun konuşmada savaşın sorumluluğunu Roosevelt'e yükledi ve onu, antisemit bir dille, bir Yahudi komplosunun aleti olarak tasvir etti. Mussolini de aynı kararı Roma'da balkonundan duyurdu; üç Mihver devleti ayrı barış yapmama konusunda anlaştı. ABD Kongresi aynı gün Almanya'ya ve İtalya'ya savaş ilan ederek karşılık verdi. Hitler, Amerika ile savaşın zaten kaçınılmaz olduğuna inanıyordu — ABD İngiltere'ye ve SSCB'ye silah gönderiyor, Atlantik'te konvoylara eşlik ediyordu — ve Japonya'nın Amerikan gücünü Pasifik'te bağlayacağını umuyordu. Amerika'nın sanayi gücünü ise fena hâlde küçümsüyordu.",
+          "Pearl Harbor haberini aldığında “Demek ki sonunda kazanmıştık!” diye düşündüğünü sonradan yazacak olan Churchill hiç vakit kaybetmedi. Yeni zırhlı Duke of York ile Atlantik'i geçti ve 22 Aralık'ta Beyaz Saray'a vardı; kısa aralarla ocak ortasına kadar orada kaldı. Arcadia Konferansı, 1941'in başlarında yapılan gizli kurmay görüşmelerinde benimsenen ilkeyi teyit etti: düşmanların en güçlüsü ve en tehlikelisi olan Almanya önce yenilecek, Müttefikler bu arada Japonya'ya karşı hattı tutacaktı. Konferans, İngiliz ve Amerikan kurmaylarını bir araya getiren Birleşik Kurmay Başkanları Kurulu'nu kurdu, Güneydoğu Asya'da General Sir Archibald Wavell komutasında birleşik bir Müttefik komutanlığı oluşturulmasında anlaştı ve 26 ülkenin 1 Ocak 1942'de imzalayacağı Birleşmiş Milletler Bildirisi'ni hazırladı. Churchill 26 Aralık'ta ABD Kongresi'nde, 30 Aralık'ta da Ottawa'da Kanada Parlamentosu'nda konuştu.",
+          "Sovyetler Birliği ile ittifak da, sürtüşmesiz olmasa da, şekilleniyordu. 4 Aralık'ta Stalin ile General Sikorski bir Polonya-Sovyet dostluk ve karşılıklı yardım bildirisi imzaladı; Sovyet kamplarından ve hapishanelerinden serbest bırakılan Polonyalılardan, General Władysław Anders komutasında Sovyet topraklarında bir Polonya ordusu kuruluyordu. 16–20 Aralık tarihlerinde İngiltere Dışişleri Bakanı Anthony Eden Moskova'da Stalin ile görüştü. Stalin, İngiltere'nin ilhak edilen Baltık ülkeleri de dahil olmak üzere Sovyetler Birliği'nin Haziran 1941'deki sınırlarını tanımasını istedi; Eden, Washington'a ve dominyonlara danışmadan buna onay veremezdi ve mesele açık kaldı. Japonya ile tarafsızlık paktına bağlı olan ve batıda varlık mücadelesi veren Sovyetler Birliği Pasifik savaşının dışında kaldı. Almanya'nın müttefikleri Romanya, Macaristan, Bulgaristan, Slovakya ve Hırvatistan ise Berlin'in izinden giderek birkaç gün içinde ABD'ye savaş ilan etti.",
+          "Cephe gerisi neredeyse bir gecede değişti. ABD'de yalnızcılık çöktü; gençler askerlik şubelerinin önünde kuyruk oldu. 9 Aralık'ta Roosevelt radyoda ulusa şöyle seslendi: “Artık bu savaşın içindeyiz. Hepimiz içindeyiz — sonuna kadar.” Birinci Savaş Yetkileri Yasası başkana geniş yetkiler verdi, bir Sansür Dairesi kuruldu ve yeni bir yasayla 20–44 yaş arasındaki bütün erkekler askerlikle yükümlü tutuldu. Yüzlerce Japon toplum önderi, Alman ve İtalyan uyruklularla birlikte “düşman yabancı” olarak gözaltına alındı. İngiltere'de aralıkta çıkarılan bir yasayla 20–30 yaş arasındaki bekâr kadınlar da hizmete çağrılabilir hâle geldi. Japonya'da coşkulu kalabalıklar haberleri kutladı ve hükümet savaşa “Büyük Doğu Asya Savaşı” adını verdi. 27 Aralık'ta Avustralya Başbakanı John Curtin, ülkesinin güvenliği için artık Amerika'ya yöneldiğini açıkladı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Kuzey Afrika ve Akdeniz: Karada Zafer, Denizde Felaket",
+        "paragraphs": [
+          "Batı Çölü'nde, İngiliz 8. Ordusu'nun 18 Kasım'da başlattığı Crusader Harekâtı doruk noktasına ulaştı. Sidi Rezegh çevresinde haftalarca süren karmaşık tank muharebelerinden sonra Rommel'in Alman-İtalyan ordusu yıpranmıştı. 7 Aralık'ta Rommel, nisandan beri direnen Tobruk'un kuşatmasını kaldırdı ve limanın batısındaki Gazala hattına çekildi. 13–16 Aralık'ta orada verilen ağır çarpışmalardan sonra, ikmal maddeleri de tükenmek üzereyken, kuşatılma tehlikesine girmektense Libya'nın doğu eyaleti Sirenayka'nın tamamını boşaltmaya karar verdi.",
+          "General Sir Claude Auchinleck'e bağlı olarak sahada Korgeneral Neil Ritchie'nin komuta ettiği İngilizler onu izledi. Derne'ye ve 24 Aralık'ta Bingazi'ye girdiler. Ama Rommel düzen içinde çekiliyordu. 27–30 Aralık'ta Agedabia yakınlarında panzerleri geri dönüp bir İngiliz zırhlı tugayına ağır kayıplar verdirdi; ardından Trablusgarp sınırındaki sağlam El Agheila mevziine, mart ayında ilk taarruzunu başlattığı yere doğru çekilmeyi sürdürdü. Geride kalan Mihver garnizonları Bardia'da ve Mısır sınırında ocak ayına kadar direndi. Crusader Tobruk'u kurtarmış ve Mihver'e ağır kayıplar verdirmişti, ama Rommel'in ordusu yok olmaktan kurtulmuştu.",
+          "Denizde ise aralık, Kraliyet Donanması için Akdeniz'de felaket bir ay oldu; üstelik daha kasımda Ark Royal uçak gemisi ile Barham zırhlısı kaybedilmişti. 14–15 Aralık gecesi Galatea kruvazörü İskenderiye açıklarında torpillendi. 18–19 Aralık gecesi, Prens Junio Valerio Borghese komutasındaki İtalyan denizaltısı Scirè, İskenderiye önlerinde üç insanlı torpido — her birini iki kişinin sürdüğü küçük sualtı araçları — suya bıraktı. Altı adam, dönen İngiliz muhriplerine yol vermek için liman ağı açıldığında içeri süzüldü ve Queen Elizabeth ile Valiant zırhlılarının ve bir tankerin altına patlayıcı yükler yerleştirdi. İki zırhlı da limanın sığ dibine oturdu ve aylarca hizmet dışı kaldı. Altı İtalyanın hepsi esir alındı.",
+          "Aynı gece, sonbaharda Mihver'in pek çok ikmal gemisini batırmış olan ve Malta'da üslenen kruvazör filosu K Kuvveti, Trablusgarp açıklarında bir İtalyan mayın tarlasına girdi. Neptune kruvazörü, 700'ü aşkın mürettebatının neredeyse tamamıyla birlikte battı — yalnızca bir kişi kurtuldu — ve Kandahar muhribi de kaybedildi. Birkaç hafta içinde İngilizler Akdeniz'deki ağır gemilerinin neredeyse hepsini yitirmişti; yine de iki zırhlının durumunu bir süre düşmandan gizlemeyi başardılar. Aynı dönemde Hitler, Mareşal Albert Kesselring komutasında bir hava kolordusunu Doğu Cephesi'nden Sicilya'ya kaydırdı ve Malta'nın bombalanması şiddetlendi. Mihver konvoyları yeniden Libya'ya ulaşabiliyordu; Rommel kısa süre içinde takviye alacaktı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Chełmno ve “Gece ve Sis”",
+        "paragraphs": [
+          "8 Aralık'ta, batı Polonya'nın “Wartheland” adıyla Almanya'ya ilhak edilen bölümündeki Chełmno'da (Kulmhof), bir SS özel birliği çevre kasabalardan getirilen Yahudileri öldürmeye başladı. Chełmno, Holokost'un ilk sabit imha merkeziydi. Ocak 1942'den itibaren Łódź gettosundaki Yahudiler ve orada tutulan Romanlar buraya sürüldü. Ocak 1945'e kadar Chełmno'da, büyük çoğunluğu Yahudi olmak üzere en az 150 bin kişi katledildi. Aynı 8 Aralık günü Letonya'da, Riga yakınlarındaki Rumbula ormanında Alman SS ve polis birlikleri, Letonyalı yardımcılarıyla birlikte, 30 Kasım'da başlattıkları ve Riga gettosundaki yaklaşık 25 bin Yahudinin katledildiği katliamı tamamladı. Romanya'nın işgalindeki Transnistriya'da ise 21 Aralık'tan itibaren Romen jandarmaları ile yerel polis ve milisler Bogdanovka'da tutulan on binlerce Yahudiyi katletti.",
+          "Bu suçlar daha geniş bir tırmanışın parçasıydı. Yazdan beri SS ve polis birlikleri işgal altındaki Sovyet topraklarında yüz binlerce Yahudiyi katletmişti; sonbaharda da Almanya'dan, Avusturya'dan ve Çek topraklarından Yahudilerin doğudaki gettolara sürülmesi başlamıştı. Reinhard Heydrich, sözde “Nihai Çözüm”ün eşgüdümünü sağlamak için üst düzey yetkilileri 9 Aralık'ta Berlin'de Wannsee'de bir toplantıya çağırmıştı; Pearl Harbor'dan sonra toplantı 20 Ocak 1942'ye ertelendi. Tarihçiler, Nazi yönetiminin Avrupa'daki bütün Yahudileri öldürme kararını tam olarak ne zaman aldığını hâlâ tartışır; birçoğu, ABD'ye savaş ilanını izleyen günler de dahil olmak üzere, 1941 sonbaharını ve kışını belirleyici görür.",
+          "Almanya'nın doğudaki politikasının öteki kurbanları Sovyet savaş esirleriydi: 1941'de esir alınan üç milyonu aşkın askerden yaklaşık iki milyonu 1942 başına kadar Alman esaretinde hayatını kaybetmişti. İşgal altındaki Batı Avrupa'da ise 7 Aralık'ta Mareşal Wilhelm Keitel, Hitler'in emriyle “Gece ve Sis” (Nacht und Nebel) diye anılan kararnameyi yayımladı. Kararnameye göre işgal makamlarına karşı direnişle suçlanan ve yerinde hızla yargılanıp cezalandırılamayan kişiler gizlice Almanya'ya götürülecek, ailelerine ve kamuoyuna akıbetleri hakkında hiçbir bilgi verilmeyecekti. Fransa'dan, Belçika'dan, Hollanda'dan ve Norveç'ten binlerce kadın ve erkek bu yolla Alman hapishanelerinde ve toplama kamplarında kayboldu. Nürnberg'de bu kararname, Keitel'in mahkûm edildiği suçlar arasındaydı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Bir Dünya Savaşında Tarafsız Kalmak",
+      "paragraphs": [
+        "Aralık 1941'in haberleri Ankara'ya art arda gelen sarsıntılar hâlinde ulaştı. Bir hafta içinde Kızıl Ordu Almanları Moskova önlerinden geri sürmüş, Japonya ABD'ye ve Britanya İmparatorluğu'na saldırmış, Almanya ve İtalya da Amerika'ya savaş ilan etmişti. Türkiye'nin sınırlarından izlediği savaş artık bütün kıtalarda ve okyanuslarda sürüyordu. Cumhurbaşkanı İsmet İnönü'nün, Başbakan Refik Saydam ve Dışişleri Bakanı Şükrü Saracoğlu ile yürüttüğü hükümet, 1939'dan beri yaptığını yaptı: savaşın dışında kaldı. Türkiye savaşan bütün devletlerle — ilişkilerini ancak Ocak 1945'te keseceği Japonya dahil — diplomatik ilişkilerini sürdürdü ve Montrö Boğazlar Sözleşmesi'ni titizlikle uygulayarak Boğazları savaşan ülkelerin savaş gemilerine kapalı tuttu.",
+        "Amerika'nın savaşa girmesi Türkiye'nin hesaplarını değiştirdi. Pearl Harbor'dan hemen önce, 3 Aralık'ta Roosevelt Türkiye'nin savunmasını ABD'nin savunması için hayati ilan etmiş, böylece ülke Ödünç Verme ve Kiralama Yasası (Lend-Lease) kapsamındaki yardımlardan yararlanabilir hâle gelmişti. Türkiye, İngiltere'ye 1939 tarihli Türk-İngiliz-Fransız Üçlü İttifak Antlaşması ile, Almanya'ya ise Haziran 1941'deki Türk-Alman Dostluk ve Saldırmazlık Antlaşması ile bağlıydı; ekimde de İngiltere ile sözleşmesi sona erdikten sonra, 1943'ten itibaren Almanya'ya krom satmayı kabul etmişti. ABD savaşa girip Almanlar Moskova önlerinde durdurulunca hızlı bir Alman zaferi çok daha uzak görünmeye başladı. Ama Türk yöneticiler tersinden de korkuyordu: zafer kazanmış bir Sovyetler Birliği, Molotov'un Kasım 1940'ta Berlin'de dile getirdiği Boğazlar üzerindeki talepleri yeniden gündeme getirebilirdi. Ankara'nın cevabı, büyük güçler arasındaki denge siyasetini sürdürmek oldu.",
+        "Savaş, yurt içinde bombalarla değil yoksunlukla hissediliyordu. Türkiye büyük bir orduyu silah altında tutuyor, yüz binlerce erkeği tarladan ve atölyeden uzaklaştırıyordu; savunma harcamaları bütçenin büyük kısmını yutuyordu. İthalat kurudu, fiyatlar hızla yükseldi; şeker, kahve, yakıt ve kumaş gibi mallar kıtlaştı. 1940'ta çıkarılan Millî Korunma Kanunu'nun fiyat denetimlerine rağmen karaborsa yaygınlaştı. Büyük şehirlerde Ocak 1942'de ekmek karnesi uygulamasına geçilmek üzereydi. Bu sıkıntılar, bir yıl dolmadan, yükü en ağır biçimde gayrimüslim yurttaşlara bindirilen Varlık Vergisi'ne yol açacaktı.",
+        "Dünya savaşı İstanbul'a mülteciler aracılığıyla da ulaştı. Aralık ortasında, Romanya'dan kaçan 800'e yakın Yahudi mülteciyi taşıyan eski ve aşırı kalabalık Struma gemisi, motoru arızalı hâlde İstanbul'a geldi. İngiliz makamları yolcuların Filistin'e gitmesine izin vermedi; Türk hükümeti de karaya çıkmalarına izin vermedi. Gemi, Şubat 1942'deki trajik sonuna kadar iki aydan uzun bir süre İstanbul açıklarında demirli kalacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Demek ki sonunda kazanmıştık!",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1941-12-07",
+        "context": "Savaş anılarında (The Grand Alliance, 1950), Pearl Harbor saldırısını öğrendiği gece Chequers'ta hissettiklerini anlatırken (çeviri).",
+        "sourceIds": [
+          "g15c-006"
+        ]
+      },
+      {
+        "quote": "İşbu fermanla Amerika Birleşik Devletleri'ne ve Britanya İmparatorluğu'na savaş ilan ediyoruz.",
+        "speaker": "İmparator Hirohito",
+        "role": "Japonya İmparatoru",
+        "date": "1941-12-08",
+        "context": "Tokyo'da, Japonya saatiyle 8 Aralık'ta yayımlanan savaş ilanı fermanı (resmî İngilizce çevirisinden).",
+        "sourceIds": [
+          "g15c-050",
+          "g15c-044"
+        ]
+      },
+      {
+        "quote": "Dün, 7 Aralık 1941 — utançla anılacak bir tarih — Amerika Birleşik Devletleri, Japon İmparatorluğu'nun deniz ve hava kuvvetlerinin ani ve kasıtlı saldırısına uğradı.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1941-12-08",
+        "context": "Japonya'ya savaş ilan edilmesini istediği, Kongre'nin ortak oturumunda yaptığı konuşmanın açılış sözleri (çeviri).",
+        "sourceIds": [
+          "g15c-004",
+          "g15c-001"
+        ]
+      },
+      {
+        "quote": "Moskova'yı kuşatıp ele geçirmeye yönelik Alman planının iflası.",
+        "speaker": "Sovyet Enformasyon Bürosu (Sovinformbüro)",
+        "role": "Resmî Sovyet savaş haberleri ajansı",
+        "date": "1941-12-13",
+        "context": "Karşı taarruzun başarısını duyuran, Moskova radyosunda okunup Pravda'da yayımlanan bildirinin başlığı (çeviri).",
+        "sourceIds": [
+          "g15c-051",
+          "g15c-010"
+        ]
+      },
+      {
+        "quote": "Babam Amerikalı, annem İngiliz olsaydı — yani durum tam tersi olsaydı — buraya kendi başıma da gelebilirdim diye düşünmeden edemiyorum.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1941-12-26",
+        "context": "Arcadia Konferansı sırasında Washington'da ABD Kongresi'nin ortak toplantısında yaptığı konuşma; annesi Jennie Jerome Amerikalıydı (çeviri).",
+        "sourceIds": [
+          "g15c-007",
+          "g15c-028"
+        ]
+      },
+      {
+        "quote": "Hiçbir çekince taşımadan açıkça belirtiyorum ki Avustralya, Birleşik Krallık ile geleneksel bağlarımız ya da akrabalığımız konusunda hiçbir burukluk duymaksızın, Amerika'ya yönelmektedir.",
+        "speaker": "John Curtin",
+        "role": "Avustralya Başbakanı",
+        "date": "1941-12-27",
+        "context": "Japon kuvvetleri Avustralya'nın kuzeyine doğru ilerlerken Melbourne Herald gazetesinde yayımlanan “The Task Ahead” (Önümüzdeki Görev) başlıklı yeni yıl yazısı (çeviri).",
+        "sourceIds": [
+          "g15c-052"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz ve Jonathan M. House",
+        "work": "When Titans Clashed: How the Red Army Stopped Hitler (1995)",
+        "point": "Glantz ve House, Moskova karşı taarruzunu Wehrmacht'ın ilk büyük stratejik yenilgisi olarak sunar: bu zafer, Alman öncü birliklerinin tükendiği ve fazla uzandığı anda taze yedek orduların savaşa sürülmesiyle kazanılmıştı. Ama Stalin'in bu başarıyı abarttığını ve Ocak 1942'de onu bütün cepheye yayılan genel bir taarruza dönüştürerek Kızıl Ordu'nun sınırlı gücünü dağıttığını da gösterirler.",
+        "sourceIds": [
+          "g15c-009"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Fateful Choices: Ten Decisions That Changed the World, 1940–1941 (2007)",
+        "point": "Kershaw'a göre Hitler'in ABD'ye savaş ilanı, geriye bakınca bir çılgınlık gibi görünse de kendi içinde bir mantığa dayanıyordu: Hitler Amerika ile savaşın zaten geleceğine, ABD'nin Atlantik'te ilan edilmemiş bir savaş yürüttüğüne ve Japonya'nın savaşa girmesinin Amerikan silahlanması tamamlanmadan vurma fırsatı sunduğuna inanıyordu. Karar, generallerinden ya da bakanlarından neredeyse hiçbir itiraz görmeden alındı.",
+        "sourceIds": [
+          "g15c-015"
+        ]
+      },
+      {
+        "historian": "Christian Gerlach",
+        "work": "“The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews” (Journal of Modern History, 1998)",
+        "point": "Gerlach, Amerika'nın savaşa girmesinin Holokost için bir dönüm noktası olduğunu savunur: ona göre Hitler, 12 Aralık 1941'de Nazi parti önderleriyle yaptığı toplantıda Avrupa'daki bütün Yahudilerin öldürülmesi yönünde, Gerlach'ın “ilke kararı” dediği bir kararı açıkladı. Christopher Browning gibi başka tarihçiler ise kilit kararları daha erkene, 1941 sonbaharına yerleştirir ve aralık ayını bir tırmanma sürecinin aşamalarından biri olarak görür.",
+        "sourceIds": [
+          "g15c-036",
+          "g15c-034"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (1989)",
+        "point": "Deringil, Türkiye'nin savaş dönemindeki tutumunu “etkin tarafsızlık” olarak tanımlar: Ankara hem Alman hem de Sovyet zaferinden korkuyordu. ABD'nin savaşa girmesi Müttefiklerin nihai zaferini daha olası kılsa da Türkiye'nin savaşın dışında kalma ve güvenliği için iki tarafla da pazarlık etme kararlılığını değiştirmedi.",
+        "sourceIds": [
+          "g15c-040"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "353",
+        "label": "Pearl Harbor'a iki dalga hâlinde saldıran, altı uçak gemisinden kalkmış Japon uçağı"
+      },
+      {
+        "value": "2.403",
+        "label": "Pearl Harbor'da hayatını kaybeden Amerikalı; 68'i sivil, 1.177'si USS Arizona'da"
+      },
+      {
+        "value": "≈ 840",
+        "label": "10 Aralık'ta Prince of Wales ve Repulse batırıldığında hayatını kaybeden İngiliz denizci"
+      },
+      {
+        "value": "≈ 1 milyon",
+        "label": "Moskova önlerindeki karşı taarruza katılan Sovyet askeri (tahminler farklıdır)"
+      },
+      {
+        "value": "82–0 · 388–1",
+        "label": "8 Aralık'ta ABD Senatosu'nda ve Temsilciler Meclisi'nde Japonya'ya savaş ilanı için kullanılan oylar"
+      },
+      {
+        "value": "18 gün",
+        "label": "Hong Kong muharebesinin süresi (8–25 Aralık); yaklaşık 10 bin savunucu esir düştü"
+      },
+      {
+        "value": "≥ 150.000",
+        "label": "Aralık 1941 ile Ocak 1945 arasında Chełmno imha merkezinde katledilen, çoğu Yahudi insan"
+      },
+      {
+        "value": "125 g",
+        "label": "Kuşatma altındaki Leningrad'da 25 Aralık'ta artırılana kadar geçerli olan en düşük günlük ekmek tayını"
+      }
+    ],
+    "whyItMatters": "Aralık 1941, iki ayrı savaşı tek bir dünya savaşına dönüştürdü ve savaşın muhtemel sonucunu değiştirdi. Moskova önlerinde Wehrmacht ilk büyük yenilgisini aldı; Hitler'in Sovyetler Birliği'ni tek bir seferde yok etme planı çökmüştü ve Almanya artık doğuda uzun bir yıpratma savaşıyla karşı karşıyaydı. Pearl Harbor'da Japonya göz kamaştırıcı bir taktik zafer kazandı, ama dünyanın en büyük sanayi gücünü birleşmiş ve kararlı bir hâlde savaşa soktu — dört gün sonra da Hitler bu güce savaş ilan etti. Müttefikler artık Sovyetler Birliği'nin insan gücünü, Britanya İmparatorluğu'nun kaynaklarını ve ABD'nin sanayisini bir araya getiriyordu ve Arcadia'da önce Almanya'yı yenmekte anlaştılar. Önde daha aylarca sürecek Japon zaferleri vardı, ama güç dengesi Mihver'in aleyhine dönmüştü. Bu arada Chełmno'da Holokost, imha merkezleri dönemine girdi."
+  },
+  "sourceIds": [
+    "g15c-001",
+    "g15c-002",
+    "g15c-003",
+    "g15c-004",
+    "g15c-005",
+    "g15c-006",
+    "g15c-007",
+    "g15c-008",
+    "g15c-009",
+    "g15c-010",
+    "g15c-011",
+    "g15c-012",
+    "g15c-013",
+    "g15c-014",
+    "g15c-015",
+    "g15c-016",
+    "g15c-017",
+    "g15c-018",
+    "g15c-019",
+    "g15c-020",
+    "g15c-021",
+    "g15c-022",
+    "g15c-023",
+    "g15c-024",
+    "g15c-025",
+    "g15c-026",
+    "g15c-027",
+    "g15c-028",
+    "g15c-029",
+    "g15c-030",
+    "g15c-031",
+    "g15c-032",
+    "g15c-033",
+    "g15c-034",
+    "g15c-035",
+    "g15c-036",
+    "g15c-037",
+    "g15c-038",
+    "g15c-039",
+    "g15c-040",
+    "g15c-041",
+    "g15c-042",
+    "g15c-043",
+    "g15c-044",
+    "g15c-045",
+    "g15c-046",
+    "g15c-047",
+    "g15c-048",
+    "g15c-049",
+    "g15c-050",
+    "g15c-051",
+    "g15c-052",
+    "g15c-053",
+    "g15c-054",
+    "g15c-055",
+    "g15c-056",
+    "g15c-057"
+  ]
+}

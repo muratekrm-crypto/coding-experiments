@@ -1,0 +1,464 @@
+{
+  "id": "1941-12",
+  "title": {
+    "en": "A Date Which Will Live in Infamy",
+    "tr": "Utançla Anılacak Bir Tarih"
+  },
+  "logline": {
+    "en": "As the Red Army throws the Germans back from Moscow, Japan strikes Pearl Harbor and South-East Asia, Hitler declares war on America and Hong Kong falls at Christmas — in one December the war becomes a world war.",
+    "tr": "Kızıl Ordu Almanları Moskova önlerinden geri püskürtürken Japonya Pearl Harbor'a ve Güneydoğu Asya'ya saldırır, Hitler Amerika'ya savaş ilan eder ve Hong Kong Noel'de düşer — tek bir aralık ayında savaş bir dünya savaşına dönüşür."
+  },
+  "scenes": [
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "snow",
+        "units": [
+          "infantry",
+          "tanks",
+          "horses"
+        ],
+        "side": "soviet",
+        "time": "dawn",
+        "weather": "snow"
+      },
+      "caption": {
+        "en": "BEFORE MOSCOW · 5–6 DECEMBER 1941",
+        "tr": "MOSKOVA ÖNLERİ · 5–6 ARALIK 1941"
+      },
+      "characters": [
+        "soldier_su",
+        "soldier_de"
+      ],
+      "action": "Snow swirls over the edge of a frozen forest at first light; Soviet ski troops in white smocks and tanks surge forward, while German soldiers in thin grey greatcoats abandon frozen vehicles and fall back across the drifts.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Early December. Frozen and exhausted, the German armies stall on the outskirts of Moscow.",
+          "tr": "Aralık başı. Donmuş ve bitkin Alman orduları Moskova'nın eteklerinde durur."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "5–6 December: fresh Soviet armies strike back, and the Wehrmacht is driven back on a large scale.",
+          "tr": "5–6 Aralık: taze Sovyet orduları karşı saldırıya geçer; Wehrmacht ilk kez geniş çapta geri sürülür."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "harbor-attack",
+        "time": "dawn",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "PEARL HARBOR, HAWAII · 7 DECEMBER 1941 · 07:55",
+        "tr": "PEARL HARBOR, HAWAII · 7 ARALIK 1941 · 07.55"
+      },
+      "characters": [
+        "sailor",
+        "pilot",
+        "officer"
+      ],
+      "action": "Low morning sun over the moored battleships; torpedo planes skim the harbour and dive-bombers drop out of broken cloud; towering black smoke rises from Battleship Row as sailors run to their guns and an officer hammers out a signal.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Sunday morning. 353 aircraft from six Japanese carriers strike the US Pacific Fleet.",
+          "tr": "Pazar sabahı. Altı Japon uçak gemisinden kalkan 353 uçak ABD Pasifik Filosu'na saldırır."
+        },
+        {
+          "speaker": "officer",
+          "type": "document",
+          "sourceIds": [
+            "g15c-001",
+            "g15c-003"
+          ],
+          "en": "AIR RAID PEARL HARBOR. THIS IS NOT DRILL.",
+          "tr": "HAVA SALDIRISI PEARL HARBOR. BU TATBİKAT DEĞİLDİR."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Eight battleships are hit and 2,403 Americans die. But the carriers are at sea.",
+          "tr": "Sekiz zırhlı vurulur, 2.403 Amerikalı ölür. Ama uçak gemileri denizdedir."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "home",
+        "listeners": "officials",
+        "nation": "uk",
+        "time": "night",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "CHEQUERS, ENGLAND · 7 DECEMBER 1941 · 21:00",
+        "tr": "CHEQUERS, İNGİLTERE · 7 ARALIK 1941 · 21.00"
+      },
+      "characters": [
+        "churchill",
+        "winant",
+        "roosevelt"
+      ],
+      "action": "After dinner at the Prime Minister's country house, a small portable wireless crackles with the nine o'clock news; the American ambassador listens in silence; Churchill rises, asks for a call to the White House, and Roosevelt's voice comes down the line.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At Chequers, Churchill hears the news on the nine o'clock bulletin and telephones the President.",
+          "tr": "Chequers'ta Churchill haberi saat dokuz bülteninde duyar ve Başkan'ı telefonla arar."
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "reported",
+          "sourceIds": [
+            "g15c-006"
+          ],
+          "en": "It's quite true. They have attacked us at Pearl Harbor.",
+          "tr": "Tamamen doğru. Pearl Harbor'da bize saldırdılar."
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "reported",
+          "sourceIds": [
+            "g15c-006"
+          ],
+          "en": "We are all in the same boat now.",
+          "tr": "Artık hepimiz aynı gemideyiz."
+        },
+        {
+          "speaker": "churchill",
+          "type": "reported",
+          "sourceIds": [
+            "g15c-006"
+          ],
+          "en": "So we had won after all!",
+          "tr": "Demek ki sonunda kazanmıştık!"
+        }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": {
+        "venue": "congress",
+        "crowd": true
+      },
+      "caption": {
+        "en": "WASHINGTON · 8 DECEMBER 1941 · 12:30",
+        "tr": "WASHINGTON · 8 ARALIK 1941 · 12.30"
+      },
+      "characters": [
+        "roosevelt",
+        "crowd"
+      ],
+      "action": "Roosevelt grips the lectern in the packed House chamber, his speech in a black binder before him; senators, representatives and cabinet members sit in silence under the lights.",
+      "lines": [
+        {
+          "speaker": "roosevelt",
+          "type": "quote",
+          "sourceIds": [
+            "g15c-004"
+          ],
+          "en": "Yesterday, December 7th, 1941 — a date which will live in infamy —",
+          "tr": "Dün, 7 Aralık 1941 — utançla anılacak bir tarih —"
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "quote",
+          "sourceIds": [
+            "g15c-004"
+          ],
+          "en": "the United States of America was suddenly and deliberately attacked",
+          "tr": "Amerika Birleşik Devletleri, Japon İmparatorluğu'nun deniz ve hava kuvvetlerinin"
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "quote",
+          "sourceIds": [
+            "g15c-004"
+          ],
+          "en": "by naval and air forces of the Empire of Japan.",
+          "tr": "ani ve kasıtlı saldırısına uğradı."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Within the hour Congress votes for war: 82–0 in the Senate, 388–1 in the House.",
+          "tr": "Bir saat içinde Kongre savaş kararı alır: Senato'da 82'ye 0, Temsilciler Meclisi'nde 388'e 1."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "candles"
+      },
+      "caption": {
+        "en": "CHEŁMNO (KULMHOF) · GERMAN-ANNEXED POLAND · 8 DECEMBER 1941",
+        "tr": "CHEŁMNO (KULMHOF) · ALMANYA'YA İLHAK EDİLMİŞ POLONYA · 8 ARALIK 1941"
+      },
+      "characters": [],
+      "action": "A row of candles flickers in the darkness before a snow-covered field and a bare line of trees; no figures appear.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "8 December. At Chełmno, in German-annexed Poland, the SS begins murdering Jews from nearby towns.",
+          "tr": "8 Aralık. İlhak edilmiş Polonya'daki Chełmno'da SS, yakın kasabaların Yahudilerini öldürmeye başlar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "It is the first stationary killing centre of the Holocaust. At least 150,000 people will be murdered here.",
+          "tr": "Burası Holokost'un ilk sabit imha merkezidir. Burada en az 150 bin kişi katledilecektir."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "sinking",
+        "time": "day",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "OFF KUANTAN, MALAYA · 10 DECEMBER 1941",
+        "tr": "KUANTAN AÇIKLARI, MALAYA · 10 ARALIK 1941"
+      },
+      "characters": [
+        "sailor",
+        "churchill"
+      ],
+      "action": "Under a hard tropical sky two great grey warships twist and turn as waves of twin-engined bombers come in low over the sea; the battlecruiser rolls over, the battleship slowly settles, and destroyers close in to pick up survivors. Final beat: in London, Churchill, alone under a lamp, slowly puts down the telephone.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "With no fighter cover, Prince of Wales and Repulse are found by Japanese bombers from Indochina.",
+          "tr": "Avcı koruması olmayan Prince of Wales ve Repulse'u Çinhindi'nden gelen Japon uçakları bulur."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Both ships are sunk within two hours. About 840 men die; destroyers rescue more than 2,000.",
+          "tr": "İki gemi de iki saat içinde batar. 840 kadar denizci ölür; muhripler 2 binden fazla kişiyi kurtarır."
+        },
+        {
+          "speaker": "churchill",
+          "type": "reported",
+          "sourceIds": [
+            "g15c-006"
+          ],
+          "en": "In all the war I never received a more direct shock.",
+          "tr": "Bütün savaş boyunca bundan daha doğrudan bir sarsıntı yaşamadım."
+        }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          {
+            "name": {
+              "en": "Moscow",
+              "tr": "Moskova"
+            },
+            "lon": 37.62,
+            "lat": 55.75,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Berlin",
+              "tr": "Berlin"
+            },
+            "lon": 13.4,
+            "lat": 52.52,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Benghazi",
+              "tr": "Bingazi"
+            },
+            "lon": 20.07,
+            "lat": 32.12,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Washington — Arcadia",
+              "tr": "Washington — Arcadia"
+            },
+            "lon": -77.04,
+            "lat": 38.9,
+            "kind": "conference"
+          },
+          {
+            "name": {
+              "en": "Pearl Harbor",
+              "tr": "Pearl Harbor"
+            },
+            "lon": -157.95,
+            "lat": 21.35,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Wake",
+              "tr": "Wake"
+            },
+            "lon": 166.62,
+            "lat": 19.3,
+            "kind": "surrender"
+          },
+          {
+            "name": {
+              "en": "Lingayen Gulf",
+              "tr": "Lingayen Körfezi"
+            },
+            "lon": 120.3,
+            "lat": 16.2,
+            "kind": "landing"
+          },
+          {
+            "name": {
+              "en": "Hong Kong",
+              "tr": "Hong Kong"
+            },
+            "lon": 114.17,
+            "lat": 22.3,
+            "kind": "surrender"
+          },
+          {
+            "name": {
+              "en": "Kota Bharu",
+              "tr": "Kota Bharu"
+            },
+            "lon": 102.24,
+            "lat": 6.13,
+            "kind": "landing"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              37.4,
+              55.95
+            ],
+            "to": [
+              35.9,
+              56.86
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              37.4,
+              55.5
+            ],
+            "to": [
+              36.25,
+              54.5
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              120.6,
+              22.8
+            ],
+            "to": [
+              120.3,
+              16.4
+            ],
+            "side": "japan"
+          },
+          {
+            "from": [
+              109.5,
+              18.3
+            ],
+            "to": [
+              102.4,
+              6.3
+            ],
+            "side": "japan"
+          },
+          {
+            "from": [
+              -4.9,
+              55.9
+            ],
+            "to": [
+              -76.3,
+              37.0
+            ],
+            "side": "allies"
+          }
+        ]
+      },
+      "caption": {
+        "en": "DECEMBER 1941 · A WORLD WAR",
+        "tr": "ARALIK 1941 · BİR DÜNYA SAVAŞI"
+      },
+      "characters": [],
+      "action": "The camera pulls back from Europe until the whole globe is lit by flashes: red arrows push west from Moscow, Japanese arrows fan out across Asia, and a thin Allied line crosses the Atlantic to Washington.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "11 December: Germany and Italy declare war on the United States. The war now spans the globe.",
+          "tr": "11 Aralık: Almanya ve İtalya ABD'ye savaş ilan eder. Savaş artık bütün dünyayı sarmıştır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Christmas Day: after 18 days of fighting, Hong Kong surrenders — ‘Black Christmas’.",
+          "tr": "Noel günü: 18 günlük çarpışmanın ardından Hong Kong teslim olur — “Kara Noel”."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Washington, Churchill and Roosevelt agree: Germany will be defeated first.",
+          "tr": "Washington'da Churchill ile Roosevelt anlaşır: önce Almanya yenilecek."
+        }
+      ]
+    }
+  ],
+  "newCharacters": [
+    {
+      "id": "winant",
+      "name": {
+        "en": "John G. Winant",
+        "tr": "John G. Winant"
+      },
+      "look": "US ambassador in London, about 52: tall, lean and slightly stooped; untidy dark hair falling over the forehead; deep-set dark eyes and a craggy, Lincoln-like face; rumpled dark three-piece suit and plain tie."
+    }
+  ],
+  "sourceIds": [
+    "g15c-001",
+    "g15c-003",
+    "g15c-004",
+    "g15c-006",
+    "g15c-009",
+    "g15c-010",
+    "g15c-015",
+    "g15c-019",
+    "g15c-020",
+    "g15c-021",
+    "g15c-022",
+    "g15c-024",
+    "g15c-028",
+    "g15c-029",
+    "g15c-035",
+    "g15c-037"
+  ]
+}
