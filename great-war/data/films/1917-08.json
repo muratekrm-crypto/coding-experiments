@@ -1,0 +1,1566 @@
+{
+ "id": "1917-08",
+ "title": {
+  "en": "The Useless Massacre",
+  "tr": "Anlamsız Katliam"
+ },
+ "poster": 66,
+ "cast": {
+  "benedict": {
+   "name": {
+    "en": "Pope Benedict XV",
+    "tr": "Papa XV. Benedictus"
+   },
+   "coat": "#ece8e0",
+   "skirt": "robe",
+   "skirtColor": "#e8e4dc",
+   "collar": "none",
+   "buttons": "single",
+   "buttonColor": "#d8d4cc",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "mustache": "none",
+   "stubble": false,
+   "skin": "#c8b090",
+   "build": 0.8,
+   "height": 1.6,
+   "face": {
+    "age": 0.6,
+    "long": 1.06,
+    "width": 0.9,
+    "nose": 1.1
+   }
+  },
+  "gasparri": {
+   "name": {
+    "en": "Cardinal Pietro Gasparri",
+    "tr": "Kardinal Pietro Gasparri"
+   },
+   "coat": "#161416",
+   "skirt": "robe",
+   "skirtColor": "#161416",
+   "sash": "#8a1818",
+   "buttons": "single",
+   "buttonColor": "#8a1818",
+   "collar": "none",
+   "hair": "bald",
+   "hairColor": "#8a8680",
+   "mustache": "none",
+   "stubble": false,
+   "build": 1.25,
+   "belly": 0.4,
+   "face": {
+    "age": 0.7,
+    "width": 1.15
+   }
+  },
+  "diplomat": {
+   "ref": "diplomat",
+   "hat": null
+  },
+  "clerk": {
+   "ref": "clerk"
+  },
+  "tommy": {
+   "ref": "soldier-british",
+   "coat": "#4e4a3a"
+  },
+  "vaughan": {
+   "name": {
+    "en": "Edwin Campion Vaughan",
+    "tr": "Edwin Campion Vaughan"
+   },
+   "coat": "#58523e",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "breeches": true,
+   "puttees": "#4a4030",
+   "hat": "brodie",
+   "mustache": "none",
+   "stubble": 0.3,
+   "hairColor": "#4a3a2a",
+   "build": 0.82,
+   "face": {
+    "age": 0,
+    "width": 0.93
+   }
+  },
+  "wilson": {
+   "ref": "wilson"
+  }
+ },
+ "sources": [
+  "Benedict XV, note of 1 August 1917 (French incipit “Dès le début”).",
+  "Benedict XV, note to the heads of the belligerent peoples, 1 August 1917 (Italian text; sent in French as “Dès le début”).",
+  "Benedict XV, note of 1 August 1917 (Italian: “inutile strage”).",
+  "Edwin Campion Vaughan, diary entry for 27 August 1917, published as Some Desperate Glory (1981).",
+  "Reply of President Wilson to Pope Benedict XV, transmitted by Secretary of State Robert Lansing, 27 August 1917."
+ ],
+ "shots": [
+  {
+   "dur": 6.5,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "desk": false,
+    "lamps": false,
+    "view": "city",
+    "moon": 2.2,
+    "beams": true
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0,
+     "wood": "walnut",
+     "w": 1.6
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.4,
+      0.79,
+      -1.3
+     ],
+     "kind": "loose"
+    },
+    {
+     "type": "candles",
+     "kind": "candelabra",
+     "at": [
+      -0.6,
+      0.79,
+      -1.45
+     ],
+     "power": 1.2
+    }
+   ],
+   "actors": [
+    {
+     "id": "benedict",
+     "at": [
+      0,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     }
+    }
+   ],
+   "key": {
+    "on": "benedict",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 4,
+    "color": "#ffd29a"
+   },
+   "cam": {
+    "type": "keys",
+    "on": "benedict",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       1.9,
+       3.2
+      ],
+      "look": [
+       -0.6,
+       1.2,
+       -1.6
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.5,
+      "pos": [
+       2.1,
+       1.8,
+       2.6
+      ],
+      "look": [
+       -0.5,
+       1.15,
+       -1.6
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.5,
+    "d": 4.2,
+    "en": "The Useless Massacre",
+    "tr": "Anlamsız Katliam",
+    "sub": {
+     "en": "Rome, August 1917",
+     "tr": "Roma, Ağustos 1917"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "desk": false,
+    "lamps": false,
+    "view": "city"
+   },
+   "exposure": 0.9,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0,
+     "wood": "walnut",
+     "w": 1.6
+    },
+    {
+     "type": "document",
+     "id": "draft",
+     "at": [
+      0.05,
+      0.795,
+      -1.12
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "Aux Chefs des Peuples belligérants",
+      "body": "Dès le début de Notre Pontificat…",
+      "font": "hand"
+     }
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.5,
+      0.79,
+      -1.3
+     ],
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "benedict",
+     "at": [
+      0,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "draft"
+    },
+    {
+     "id": "gasparri",
+     "at": [
+      0.75,
+      -1.55
+     ],
+     "face": 250,
+     "pose": "point",
+     "lookAt": "draft",
+     "acts": [
+      {
+       "t": 4.5,
+       "pose": "behind",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "key": {
+    "on": "benedict",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 6,
+    "color": "#ffd29a"
+   },
+   "cam": {
+    "type": "keys",
+    "on": "benedict",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.3,
+       1.45,
+       0.9
+      ],
+      "look": [
+       0.25,
+       1.15,
+       -1.7
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8,
+      "pos": [
+       -1,
+       1.4,
+       0.5
+      ],
+      "look": [
+       0.25,
+       1.15,
+       -1.7
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.5,
+     "who": "narrator",
+     "en": "The Vatican, summer 1917. Pope Benedict XV and Cardinal Gasparri prepare a peace plan for every warring government.",
+     "tr": "Vatikan, 1917 yazı. Papa XV. Benedictus ve Kardinal Gasparri, savaşan bütün hükümetlere sunulacak bir barış planı hazırlıyor."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "desk": false,
+    "lamps": false,
+    "view": "city"
+   },
+   "exposure": 0.45,
+   "fill": 0.08,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0,
+     "wood": "walnut",
+     "w": 1.6
+    },
+    {
+     "type": "document",
+     "id": "draft",
+     "at": [
+      0.05,
+      0.795,
+      -1.12
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "Aux Chefs des Peuples belligérants",
+      "body": "Dès le début de Notre Pontificat…",
+      "signature": "Benedictus PP. XV",
+      "font": "hand",
+      "size": 38
+     },
+     "reveal": {
+      "t": 0.2,
+      "d": 4
+     }
+    }
+   ],
+   "key": {
+    "on": "draft",
+    "side": "left",
+    "angle": 30,
+    "elev": 40,
+    "power": 4,
+    "color": "#ffd29a"
+   },
+   "cam": {
+    "type": "closeup",
+    "on": "draft",
+    "angle": 0,
+    "elev": 64,
+    "frame": 0.26,
+    "lookOff": [
+     0,
+     0,
+     -0.02
+    ],
+    "move": "push",
+    "amount": 0.2
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "caption",
+     "en": "Note to the heads of the belligerent peoples, 1 August 1917",
+     "tr": "Savaşan halkların yöneticilerine nota, 1 Ağustos 1917",
+     "src": "Benedict XV, note of 1 August 1917 (French incipit “Dès le début”)."
+    }
+   ]
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "desk": false,
+    "lamps": false,
+    "view": "city"
+   },
+   "exposure": 0.7,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0,
+     "wood": "walnut",
+     "w": 1.6
+    }
+   ],
+   "actors": [
+    {
+     "id": "benedict",
+     "at": [
+      0,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 1.2,
+       "pose": "sit",
+       "dur": 1
+      },
+      {
+       "t": 1.6,
+       "look": [
+        -4,
+        1.6,
+        -0.5
+       ]
+      }
+     ]
+    }
+   ],
+   "key": {
+    "on": "benedict",
+    "side": "right",
+    "angle": 60,
+    "elev": 15,
+    "power": 4,
+    "color": "#aebedc"
+   },
+   "cam": {
+    "type": "medium",
+    "on": "benedict",
+    "angle": -25,
+    "elev": 2,
+    "fov": 30,
+    "lookOff": [
+     0,
+     0.1,
+     0
+    ],
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "benedict",
+     "en": "…the fundamental point must be that the material force of arms give way to the moral force of right…",
+     "tr": "…temel nokta, silahların maddi gücünün yerini hakkın manevi gücüne bırakması olmalıdır…",
+     "src": "Benedict XV, note to the heads of the belligerent peoples, 1 August 1917 (Italian text; sent in French as “Dès le début”)."
+    }
+   ]
+  },
+  {
+   "dur": 9,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "exposure": 0.85,
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0.6,
+      -0.6
+     ],
+     "w": 2.4,
+     "d": 1
+    },
+    {
+     "type": "document",
+     "id": "note",
+     "on": "tbl",
+     "at": [
+      0.9,
+      -0.55
+     ],
+     "face": 0,
+     "w": 0.21,
+     "doc": {
+      "title": "Aux Chefs des Peuples belligérants",
+      "body": "Dès le début de Notre Pontificat…",
+      "seal": true,
+      "font": "type"
+     }
+    },
+    {
+     "type": "typewriter",
+     "on": "tbl",
+     "at": [
+      -0.2,
+      -0.75
+     ]
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      0.2,
+      -0.4
+     ],
+     "kind": "stack"
+    }
+   ],
+   "actors": [
+    {
+     "id": "diplomat",
+     "at": [
+      1.2,
+      -1.4
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     }
+    },
+    {
+     "id": "c1",
+     "as": "clerk",
+     "at": [
+      -0.2,
+      -1.4
+     ],
+     "face": 0,
+     "pose": "sit_write"
+    },
+    {
+     "id": "c2",
+     "as": "clerk",
+     "at": [
+      -1.5,
+      0.6
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "mustache": "full",
+      "hair": "receding"
+     }
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "diplomat",
+    "with": "c1",
+    "angle": 20,
+    "elev": 6,
+    "fov": 38,
+    "move": "drift"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.5,
+     "who": "narrator",
+     "en": "In mid-August the note reached the warring governments: disarmament, arbitration, freedom of the seas, the evacuation of Belgium and France.",
+     "tr": "Nota ağustos ortasında savaşan hükümetlere ulaştı: silahsızlanma, hakemlik, denizlerin serbestliği, Belçika ile Fransa'nın boşaltılması."
+    }
+   ]
+  },
+  {
+   "dur": 5.5,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "exposure": 0.55,
+   "fill": 0.1,
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0.6,
+      -0.6
+     ],
+     "w": 2.4,
+     "d": 1
+    },
+    {
+     "type": "document",
+     "id": "copy",
+     "on": "tbl",
+     "at": [
+      0.6,
+      -0.55
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "body": "…questa lotta tremenda, la quale, ogni giorno più, apparisce inutile strage.",
+      "font": "type",
+      "size": 40
+     }
+    }
+   ],
+   "key": {
+    "on": "copy",
+    "side": "left",
+    "angle": 30,
+    "elev": 45,
+    "power": 3,
+    "color": "#e8e4dc"
+   },
+   "cam": {
+    "type": "closeup",
+    "on": "copy",
+    "angle": 0,
+    "elev": 62,
+    "frame": 0.16,
+    "lookOff": [
+     0,
+     0,
+     -0.09
+    ],
+    "move": "push",
+    "amount": 0.2
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "caption",
+     "en": "“…this terrible struggle, which appears more and more a useless massacre.”",
+     "tr": "“…her geçen gün daha çok anlamsız bir katliam gibi görünen bu korkunç mücadele.”",
+     "src": "Benedict XV, note of 1 August 1917 (Italian: “inutile strage”)."
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "dawn",
+    "weather": "rain",
+    "pools": 1,
+    "craters": 260,
+    "trees": 10,
+    "tracks": true,
+    "pillboxes": [
+     [
+      4,
+      -30,
+      170
+     ]
+    ],
+    "wire": [],
+    "smoke": true
+   },
+   "exposure": 0.8,
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      0.5,
+      -2
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.8,
+         -5
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      -2.5,
+      -4
+     ],
+     "face": 175,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -2.2,
+         -7
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -10,
+      26,
+      -60
+     ],
+     "t": 0.2,
+     "height": 30,
+     "power": 5000,
+     "range": 180
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "t1",
+    "angle": 180,
+    "elev": -6,
+    "dist": 4.5,
+    "fov": 44,
+    "lookOff": [
+     0,
+     0.4,
+     -6
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.8,
+     "who": "caption",
+     "en": "Langemarck, Flanders, 16 August 1917",
+     "tr": "Langemarck, Flandra, 16 Ağustos 1917"
+    }
+   ]
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "dawn",
+    "weather": "rain",
+    "pools": 1,
+    "craters": 260,
+    "trees": 10,
+    "tracks": true,
+    "pillboxes": [
+     [
+      4,
+      -30,
+      170
+     ]
+    ],
+    "wire": [],
+    "smoke": true,
+    "groundSmoke": true
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 14,
+     "area": [
+      -16,
+      -6,
+      16,
+      -2
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -6
+      ]
+     ],
+     "speed": 0.7
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      1.2,
+      2
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1.5,
+         -3
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      8,
+      28,
+      -50
+     ],
+     "t": 1,
+     "height": 32,
+     "power": 5000,
+     "range": 180
+    },
+    {
+     "type": "gunline",
+     "dist": 400,
+     "span": 900,
+     "n": 30,
+     "glow": 1.4
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "t1",
+    "angle": 160,
+    "elev": 4,
+    "dist": 9,
+    "fov": 44,
+    "lookOff": [
+     0,
+     0.5,
+     -12
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.8,
+     "who": "narrator",
+     "en": "The same week the British attacked again east of Ypres, wading through flooded shell holes towards concrete pillboxes.",
+     "tr": "Aynı hafta İngilizler Ypres'in doğusunda yeniden saldırdı; su dolu mermi çukurlarının içinden beton sığınaklara doğru ilerlediler."
+    }
+   ]
+  },
+  {
+   "dur": 4.3,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "dawn",
+    "weather": "rain",
+    "pools": 1,
+    "craters": 260,
+    "trees": 10,
+    "tracks": true,
+    "pillboxes": [],
+    "wire": [],
+    "smoke": true,
+    "groundSmoke": true
+   },
+   "exposure": 0.75,
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      3,
+      0,
+      -18
+     ],
+     "n": 24,
+     "size1": 1400,
+     "life": 12,
+     "opacity": 0.5
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "pb",
+    "angle": 10,
+    "elev": -4,
+    "dist": 9,
+    "fov": 42,
+    "lookOff": [
+     0,
+     1.2,
+     0
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "Langemarck fell. Almost everywhere else the attack failed.",
+     "tr": "Langemarck düştü. Hemen her yerde ise saldırı başarısız oldu."
+    }
+   ],
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "pb",
+     "at": [
+      0,
+      -12
+     ],
+     "face": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "t9",
+     "as": "tommy",
+     "at": [
+      -6,
+      -20
+     ],
+     "face": 170,
+     "pose": "fallen"
+    }
+   ]
+  },
+  {
+   "dur": 3.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "night",
+    "weather": "rain",
+    "moon": 0.35,
+    "pools": 1,
+    "craters": 320,
+    "trees": 14,
+    "wire": [
+     -10
+    ],
+    "wireKind": "loose",
+    "smoke": false,
+    "fogDensity": 0.004
+   },
+   "exposure": 1,
+   "props": [
+    {
+     "type": "stump",
+     "id": "stump",
+     "at": [
+      1.5,
+      -6
+     ],
+     "v": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -4,
+      24,
+      -30
+     ],
+     "t": 0.2,
+     "height": 26,
+     "power": 6000,
+     "range": 160
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stump",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.2,
+       3.4,
+       3.5
+      ],
+      "look": [
+       1,
+       -0.5,
+       -12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       2.1,
+       3.3,
+       3
+      ],
+      "look": [
+       1,
+       -0.5,
+       -12
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.2,
+     "who": "caption",
+     "en": "Near St Julien, Ypres salient, 27 August 1917",
+     "tr": "St Julien yakınları, Ypres çıkıntısı, 27 Ağustos 1917"
+    }
+   ]
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "room",
+    "style": "pillbox",
+    "time": "night"
+   },
+   "exposure": 0.7,
+   "fill": 0.1,
+   "props": [
+    {
+     "type": "candles",
+     "kind": "bottle",
+     "n": 1,
+     "at": [
+      0.5,
+      -0.9
+     ],
+     "y": 0.02,
+     "power": 1.4
+    }
+   ],
+   "actors": [
+    {
+     "id": "vaughan",
+     "at": [
+      -0.2,
+      -1.2
+     ],
+     "face": 20,
+     "pose": "sit_lean",
+     "lookAt": [
+      1.5,
+      1.4,
+      1.5
+     ]
+    }
+   ],
+   "key": {
+    "on": "vaughan",
+    "side": "right",
+    "angle": 50,
+    "elev": -10,
+    "color": "#ffb870",
+    "power": 5
+   },
+   "cam": {
+    "type": "keys",
+    "on": "vaughan",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1.1,
+       0.9
+      ],
+      "look": [
+       -0.3,
+       0.75,
+       -1.3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       0.45,
+       0.95,
+       0.1
+      ],
+      "look": [
+       -0.25,
+       0.8,
+       -1.25
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.1,
+     "who": "vaughan",
+     "en": "From the darkness on all sides came the groans and wails of wounded men; faint, long, sobbing moans of agony, and despairing shrieks.",
+     "tr": "Karanlığın her yanından yaralıların inlemeleri ve feryatları geliyordu; zayıf, uzun, hıçkırıklı acı iniltileri ve umutsuz çığlıklar.",
+     "src": "Edwin Campion Vaughan, diary entry for 27 August 1917, published as Some Desperate Glory (1981)."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "night",
+    "weather": "rain",
+    "moon": 0.3,
+    "pools": 1,
+    "craters": 300,
+    "trees": 12,
+    "wire": [],
+    "smoke": false
+   },
+   "exposure": 1.1,
+   "props": [
+    {
+     "type": "stump",
+     "id": "stump",
+     "at": [
+      -1,
+      -4
+     ],
+     "v": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      5,
+      22,
+      -22
+     ],
+     "t": -0.5,
+     "height": 24,
+     "power": 7000,
+     "range": 150
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stump",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       0.6,
+       3
+      ],
+      "look": [
+       -1,
+       0.2,
+       -8
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       0.4,
+       0.55,
+       2.2
+      ],
+      "look": [
+       -1,
+       0.2,
+       -8
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "Wounded men who had crawled into shell holes for shelter drowned as the water rose around them.",
+     "tr": "Sığınmak için mermi çukurlarına sürünen yaralılar, çevrelerinde yükselen suda boğuldu."
+    }
+   ]
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "shutters": 0.7,
+    "sun": 1.3,
+    "desk": false,
+    "lamps": false
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "pedestal",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0
+    },
+    {
+     "type": "document",
+     "id": "reply",
+     "at": [
+      0.05,
+      0.795,
+      -1.1
+     ],
+     "face": 0,
+     "w": 0.21,
+     "doc": {
+      "letterhead": "DEPARTMENT OF STATE",
+      "body": "…We cannot take the word of the present rulers of Germany as a guarantee of anything that is to endure…",
+      "signature": "Robert Lansing",
+      "font": "type"
+     }
+    },
+    {
+     "type": "typewriter",
+     "at": [
+      -0.55,
+      0.79,
+      -1.3
+     ]
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.55,
+      0.79,
+      -1.3
+     ],
+     "kind": "stack"
+    }
+   ],
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "read",
+     "lookAt": "reply",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 6.5,
+       "pose": "sit_write",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "key": {
+    "on": "wilson",
+    "side": "left",
+    "angle": 50,
+    "elev": 25,
+    "power": 5,
+    "color": "#fff0d8"
+   },
+   "cam": {
+    "type": "medium",
+    "on": "wilson",
+    "angle": 20,
+    "elev": 4,
+    "fov": 32,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.2,
+     "who": "caption",
+     "en": "Washington, 27 August 1917",
+     "tr": "Washington, 27 Ağustos 1917"
+    },
+    {
+     "t": 2.6,
+     "d": 6,
+     "who": "wilson",
+     "en": "We cannot take the word of the present rulers of Germany as a guarantee of anything that is to endure…",
+     "tr": "Almanya'nın bugünkü yöneticilerinin sözünü kalıcı olacak hiçbir şeyin güvencesi olarak kabul edemeyiz…",
+     "src": "Reply of President Wilson to Pope Benedict XV, transmitted by Secretary of State Robert Lansing, 27 August 1917."
+    }
+   ]
+  },
+  {
+   "dur": 2.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "day",
+    "weather": "overcast",
+    "pools": 1,
+    "craters": 300,
+    "trees": 12,
+    "wire": [],
+    "smoke": true
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "stump",
+     "id": "stump",
+     "at": [
+      0.5,
+      -5
+     ],
+     "v": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stump",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.2,
+       3
+      ],
+      "look": [
+       0,
+       0,
+       -12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 2.4,
+      "pos": [
+       1.4,
+       1.15,
+       2.6
+      ],
+      "look": [
+       0,
+       0,
+       -12
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 9,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "shutters": 0.7,
+    "sun": 1.3,
+    "desk": false,
+    "lamps": false
+   },
+   "exposure": 0.5,
+   "fill": 0.1,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "pedestal",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0
+    },
+    {
+     "type": "document",
+     "id": "env",
+     "at": [
+      0.12,
+      0.795,
+      -1.05
+     ],
+     "face": -6,
+     "w": 0.2,
+     "doc": {
+      "body": "",
+      "seal": true,
+      "tint": [
+       200,
+       190,
+       168
+      ]
+     }
+    },
+    {
+     "type": "document",
+     "id": "reply",
+     "at": [
+      -0.2,
+      0.795,
+      -1.2
+     ],
+     "face": 8,
+     "w": 0.21,
+     "doc": {
+      "letterhead": "DEPARTMENT OF STATE",
+      "body": "…We cannot take the word of the present rulers of Germany as a guarantee of anything that is to endure…",
+      "signature": "Robert Lansing",
+      "font": "type"
+     }
+    }
+   ],
+   "key": {
+    "on": "env",
+    "side": "left",
+    "angle": 40,
+    "elev": 35,
+    "power": 3,
+    "color": "#fff0d8"
+   },
+   "cam": {
+    "type": "keys",
+    "on": "env",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       1.35,
+       -0.45
+      ],
+      "look": [
+       -0.02,
+       0.79,
+       -1.12
+      ],
+      "fov": 36
+     },
+     {
+      "t": 9,
+      "pos": [
+       0.08,
+       1.1,
+       -0.68
+      ],
+      "look": [
+       0.1,
+       0.79,
+       -1.06
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.6,
+     "who": "narrator",
+     "en": "The Pope's plan failed. But disarmament and freedom of the seas returned in Wilson's own Fourteen Points in January 1918.",
+     "tr": "Papa'nın planı başarısız oldu. Ama silahsızlanma ve denizlerin serbestliği Ocak 1918'de Wilson'ın kendi On Dört İlkesi'nde yeniden ortaya çıktı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

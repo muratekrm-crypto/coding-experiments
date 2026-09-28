@@ -5,7 +5,7 @@
   "tr": "Akabe Yolu"
  },
  "grade": "desert",
- "poster": 50,
+ "poster": 79,
  "cast": {
   "lawrence": {
    "ref": "lawrence"
@@ -96,10 +96,10 @@
      {
       "kind": "destroyer",
       "at": [
-       -120,
-       380
+       300,
+       250
       ],
-      "face": 80
+      "face": 90
      }
     ]
    },
@@ -247,10 +247,10 @@
      {
       "kind": "destroyer",
       "at": [
-       -120,
-       380
+       300,
+       250
       ],
-      "face": 80
+      "face": 90
      }
     ]
    },
@@ -586,33 +586,33 @@
    ],
    "cam": {
     "type": "keys",
-    "on": "auda",
+    "on": "a1",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -2.4,
-       0.8,
-       2.6
+       3,
+       1.9,
+       2.4
       ],
       "look": [
-       0.4,
-       1,
-       -0.4
+       -0.6,
+       0.7,
+       -0.3
       ],
       "fov": 42
      },
      {
       "t": 7.6,
       "pos": [
-       -2.1,
-       0.8,
-       2.2
+       2.6,
+       1.8,
+       2
       ],
       "look": [
-       0.4,
-       1.05,
-       -0.4
+       -0.6,
+       0.7,
+       -0.3
       ],
       "fov": 42
      }
@@ -629,9 +629,9 @@
    ],
    "in": "dissolve",
    "key": {
-    "on": "auda",
-    "side": "left",
-    "angle": 60,
+    "on": "a1",
+    "side": "right",
+    "angle": 40,
     "elev": -5,
     "color": "#ff9a50",
     "power": 6
@@ -849,7 +849,7 @@
      "tr": "Denizden bir çıkarma İtm Vadisi geçidindeki Osmanlı karakollarıyla karşılaşacaktı. Onlar Akabe'ye karadan inmeyi planlıyor."
     }
    ],
-   "exposure": 0.8
+   "exposure": 0.65
   },
   {
    "dur": 7.4,
@@ -1032,16 +1032,16 @@
      "animal": "horse",
      "rider": "arab",
      "formation": "loose",
-     "spread": 24,
-     "depth": 10,
+     "spread": 16,
+     "depth": 12,
      "path": [
       [
-       0,
-       -50
+       -4,
+       -42
       ],
       [
-       0,
-       20
+       -4,
+       30
       ]
      ],
      "speed": 10,
@@ -1055,43 +1055,21 @@
      "id": "o1",
      "as": "otto",
      "at": [
-      -2,
-      2
-     ],
-     "face": 0,
-     "pose": "stand",
-     "acts": [
-      {
-       "t": 1.8,
-       "run": [
-        [
-         -6,
-         14
-        ]
-       ],
-       "speed": 3.2
-      }
-     ]
-    },
-    {
-     "id": "o2",
-     "as": "otto",
-     "at": [
       2.5,
-      3
+      -4
      ],
      "face": 20,
      "pose": "stand",
      "acts": [
       {
-       "t": 2.2,
+       "t": 1.2,
        "run": [
         [
-         6,
-         15
+         7,
+         4
         ]
        ],
-       "speed": 3
+       "speed": 3.2
       }
      ]
     }
@@ -1103,30 +1081,30 @@
      {
       "t": 0,
       "pos": [
-       7,
-       1,
-       9
+       5,
+       0.9,
+       5
       ],
       "look": [
-       -1,
-       2.5,
-       -25
+       -4,
+       3,
+       -30
       ],
-      "fov": 44
+      "fov": 46
      },
      {
       "t": 6.4,
       "pos": [
-       7,
-       1.1,
-       9.5
+       5.2,
+       0.9,
+       5.5
       ],
       "look": [
-       -2,
-       2.2,
-       0
+       -5,
+       2,
+       12
       ],
-      "fov": 44
+      "fov": 46
      }
     ]
    },
@@ -1826,14 +1804,15 @@
     "time": "day",
     "weather": "clear",
     "shutters": 0.85,
-    "sun": 1.4,
+    "sun": 1,
     "desk": false,
     "lamps": false,
     "override": {
      "w": 8,
      "d": 8,
      "h": 4.2
-    }
+    },
+    "dress": false
    },
    "props": [
     {
@@ -1867,11 +1846,70 @@
      "w": 3,
      "face": 0,
      "map": {
-      "region": "palestine",
+      "region": [
+       31.8,
+       29.4,
+       36.2,
+       33.4
+      ],
       "title": {
-       "en": "Sinai and Palestine",
-       "tr": "Sina ve Filistin"
-      }
+       "en": "Sinai and Palestine, 1917",
+       "tr": "Sina ve Filistin, 1917"
+      },
+      "labels": [
+       {
+        "at": [
+         34.47,
+         31.5
+        ],
+        "en": "Gaza",
+        "tr": "Gazze"
+       },
+       {
+        "at": [
+         34.79,
+         31.25
+        ],
+        "en": "Beersheba",
+        "tr": "Birüssebi"
+       },
+       {
+        "at": [
+         35.21,
+         31.77
+        ],
+        "en": "Jerusalem",
+        "tr": "Kudüs"
+       },
+       {
+        "at": [
+         32.55,
+         29.97
+        ],
+        "en": "Suez",
+        "tr": "Süveyş"
+       },
+       {
+        "at": [
+         35,
+         29.53
+        ],
+        "en": "Aqaba",
+        "tr": "Akabe"
+       }
+      ],
+      "names": [
+       {
+        "at": [
+         33.6,
+         30.4
+        ],
+        "en": "SINAI",
+        "tr": "SİNA",
+        "size": 0.9,
+        "spaced": true
+       }
+      ]
      }
     }
    ],
@@ -1944,14 +1982,15 @@
     "time": "day",
     "weather": "clear",
     "shutters": 0.85,
-    "sun": 1.4,
+    "sun": 1,
     "desk": false,
     "lamps": false,
     "override": {
      "w": 8,
      "d": 8,
      "h": 4.2
-    }
+    },
+    "dress": false
    },
    "props": [
     {
@@ -1985,11 +2024,70 @@
      "w": 3,
      "face": 0,
      "map": {
-      "region": "palestine",
+      "region": [
+       31.8,
+       29.4,
+       36.2,
+       33.4
+      ],
       "title": {
-       "en": "Sinai and Palestine",
-       "tr": "Sina ve Filistin"
-      }
+       "en": "Sinai and Palestine, 1917",
+       "tr": "Sina ve Filistin, 1917"
+      },
+      "labels": [
+       {
+        "at": [
+         34.47,
+         31.5
+        ],
+        "en": "Gaza",
+        "tr": "Gazze"
+       },
+       {
+        "at": [
+         34.79,
+         31.25
+        ],
+        "en": "Beersheba",
+        "tr": "Birüssebi"
+       },
+       {
+        "at": [
+         35.21,
+         31.77
+        ],
+        "en": "Jerusalem",
+        "tr": "Kudüs"
+       },
+       {
+        "at": [
+         32.55,
+         29.97
+        ],
+        "en": "Suez",
+        "tr": "Süveyş"
+       },
+       {
+        "at": [
+         35,
+         29.53
+        ],
+        "en": "Aqaba",
+        "tr": "Akabe"
+       }
+      ],
+      "names": [
+       {
+        "at": [
+         33.6,
+         30.4
+        ],
+        "en": "SINAI",
+        "tr": "SİNA",
+        "size": 0.9,
+        "spaced": true
+       }
+      ]
      }
     }
    ],
@@ -2064,7 +2162,7 @@
     }
    ],
    "out": "fade",
-   "exposure": 0.7
+   "exposure": 0.6
   }
  ]
 }

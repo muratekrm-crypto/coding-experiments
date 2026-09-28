@@ -4,7 +4,7 @@
   "en": "Zero Hour at Messines",
   "tr": "Messines'te Sıfır Saati"
  },
- "poster": 39.6,
+ "poster": 40.4,
  "cast": {
   "harington": {
    "name": {
@@ -2011,14 +2011,23 @@
   {
    "dur": 7.2,
    "set": {
-    "type": "street",
-    "style": "village",
+    "type": "battlefield",
+    "ground": "verdun",
     "time": "day",
     "weather": "overcast",
-    "ruin": 0.85,
-    "ends": false,
-    "clutter": 0.6,
-    "focusX": 0
+    "craters": 220,
+    "trees": 30,
+    "wire": [],
+    "smoke": true,
+    "groundSmoke": true,
+    "clear": [
+     [
+      0,
+      0,
+      8
+     ]
+    ],
+    "fogDensity": 0.012
    },
    "props": [
     {
@@ -2026,14 +2035,14 @@
      "styles": [
       "british16"
      ],
-     "n": 16,
+     "n": 14,
      "area": [
-      8,
-      -3,
-      20,
-      3
+      -12,
+      -16,
+      12,
+      -10
      ],
-     "face": 270,
+     "face": 0,
      "mode": "walk",
      "pose": "rifle_port",
      "path": [
@@ -2042,25 +2051,53 @@
        0
       ],
       [
-       -8,
-       0
+       0,
+       6
       ]
      ],
-     "speed": 1.1
+     "speed": 1
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -4,
+      -3
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      3.5,
+      -6
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -7,
+      -9
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      6,
+      2.5
+     ]
     },
     {
      "type": "stump",
      "at": [
-      -3,
-      3
+      -2.5,
+      -7
      ],
      "v": 2
     },
     {
      "type": "stump",
      "at": [
-      2,
-      -3.5
+      4.5,
+      -11
      ],
      "v": 4
     }
@@ -2070,18 +2107,18 @@
      "id": "tm1",
      "as": "tommy",
      "at": [
-      4,
-      -0.8
+      0.6,
+      -4
      ],
-     "face": 270,
+     "face": 0,
      "pose": "rifle_port",
      "acts": [
       {
        "t": 0,
        "walk": [
         [
-         -2.5,
-         -0.6
+         0.8,
+         2.5
         ]
        ],
        "speed": 1
@@ -2092,18 +2129,18 @@
      "id": "tm2",
      "as": "tommy",
      "at": [
-      5.4,
-      0.6
+      -1.8,
+      -5.5
      ],
-     "face": 270,
+     "face": 10,
      "pose": "rifle_port",
      "acts": [
       {
-       "t": 0.3,
+       "t": 0.4,
        "walk": [
         [
-         -1.2,
-         0.8
+         -1.4,
+         1
         ]
        ],
        "speed": 1
@@ -2115,9 +2152,9 @@
     {
      "type": "smoke",
      "at": [
-      -20,
+      -14,
       0,
-      -8
+      -18
      ],
      "n": 24,
      "size1": 1600,
@@ -2125,27 +2162,29 @@
      "opacity": 0.45
     },
     {
-     "type": "groundsmoke",
-     "area": [
-      -30,
-      -10,
-      30,
-      10
+     "type": "smoke",
+     "at": [
+      12,
+      0,
+      -24
      ],
+     "n": 20,
+     "size1": 1600,
+     "life": 12,
      "opacity": 0.4
     }
    ],
    "cam": {
     "type": "full",
     "on": "tm1",
-    "angle": 18,
-    "elev": -7,
+    "angle": 20,
+    "elev": -8,
     "dist": 5.5,
     "fov": 42,
     "lookOff": [
      0,
-     0.6,
-     0
+     0.8,
+     -2
     ]
    },
    "subs": [
@@ -2157,20 +2196,36 @@
      "tr": "Wytschaete'de 16. ve 36. Tümenlerin milliyetçi ve birlikçi (unionist) İrlandalı askerleri omuz omuza saldırdı."
     }
    ],
-   "exposure": 0.65,
-   "fill": 0.12
+   "exposure": 0.75
   },
   {
    "dur": 8.8,
    "set": {
-    "type": "street",
-    "style": "village",
+    "type": "battlefield",
+    "ground": "verdun",
     "time": "day",
     "weather": "overcast",
-    "ruin": 0.85,
-    "ends": false,
-    "clutter": 0.6,
-    "focusX": 0
+    "craters": 220,
+    "trees": 30,
+    "wire": [],
+    "smoke": true,
+    "groundSmoke": true,
+    "clear": [
+     [
+      0,
+      0,
+      9
+     ]
+    ],
+    "fogDensity": 0.012,
+    "flatten": [
+     {
+      "x": 0,
+      "z": 0,
+      "r": 7,
+      "y": 0
+     }
+    ]
    },
    "props": [
     {
@@ -2182,9 +2237,16 @@
      "at": [
       0,
       0.72,
-      -0.6
+      0
      ],
      "face": 90
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -7,
+      -9
+     ]
     }
    ],
    "actors": [
@@ -2193,7 +2255,7 @@
      "as": "bearer",
      "at": [
       -1.25,
-      -0.6
+      0
      ],
      "face": 270,
      "pose": "stand"
@@ -2203,7 +2265,7 @@
      "as": "bearer",
      "at": [
       1.25,
-      -0.6
+      0
      ],
      "face": 270,
      "pose": "stand"
@@ -2213,9 +2275,9 @@
     {
      "type": "smoke",
      "at": [
-      -12,
+      -10,
       0,
-      -6
+      -14
      ],
      "n": 24,
      "size1": 1600,
@@ -2232,11 +2294,11 @@
       "pos": [
        1,
        0.55,
-       2.3
+       2.8
       ],
       "look": [
        -0.2,
-       0.85,
+       0.9,
        -2
       ],
       "fov": 42
@@ -2244,16 +2306,16 @@
      {
       "t": 8.8,
       "pos": [
-       0.4,
-       0.55,
-       2
+       0.75,
+       0.6,
+       2.8
       ],
       "look": [
-       -0.4,
-       0.85,
+       -0.35,
+       0.95,
        -2
       ],
-      "fov": 42
+      "fov": 44
      }
     ]
    },
