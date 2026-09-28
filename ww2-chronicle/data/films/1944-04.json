@@ -1,0 +1,81 @@
+{
+"id": "1944-04",
+"title": {"en": "The Chrome Decision", "tr": "Krom Kararı"},
+"logline": {"en": "As the Red Army sweeps into Crimea and Kohima holds, a girl in hiding writes her hopes, two prisoners escape Auschwitz to warn the world, and Turkey turns off the chrome that fed Hitler's tanks.", "tr": "Kızıl Ordu Kırım'a akın ederken ve Kohima direnirken saklanan bir kız umutlarını yazar, iki mahkûm dünyayı uyarmak için Auschwitz'den kaçar, Türkiye de Hitler'in tanklarını besleyen kromu keser."},
+"newCharacters": [
+ {"id": "anne_frank", "name": {"en": "Anne Frank", "tr": "Anne Frank"}, "look": "Slender Jewish girl of fourteen; shoulder-length dark hair parted at the side and held back with a clip, large dark eyes; knitted cardigan over a simple dress; writing in a small checked diary at a table under a window."},
+ {"id": "hugessen", "name": {"en": "Sir Hughe Knatchbull-Hugessen", "tr": "Sir Hughe Knatchbull-Hugessen"}, "look": "Tall British ambassador in his late fifties; thinning grey hair, long composed face, dark double-breasted suit with a white pocket handkerchief, carrying a leather document folder."}
+],
+"scenes": [
+{"kit": "map",
+ "params": {"region": "east-europe",
+  "markers": [
+   {"name": {"en": "Odessa", "tr": "Odessa"}, "lon": 30.73, "lat": 46.48, "kind": "city"},
+   {"name": {"en": "Perekop", "tr": "Or Kapı (Perekop)"}, "lon": 33.7, "lat": 46.15, "kind": "battle"},
+   {"name": {"en": "Kerch", "tr": "Kerç"}, "lon": 36.47, "lat": 45.36, "kind": "battle"},
+   {"name": {"en": "Simferopol", "tr": "Akmescit (Simferopol)"}, "lon": 34.1, "lat": 44.95, "kind": "battle"},
+   {"name": {"en": "Sevastopol", "tr": "Sivastopol"}, "lon": 33.52, "lat": 44.6, "kind": "siege"}],
+  "arrows": [
+   {"from": [31.5, 47.2], "to": [30.73, 46.48], "side": "soviet"},
+   {"from": [34.0, 46.6], "to": [34.1, 44.95], "side": "soviet"},
+   {"from": [36.47, 45.36], "to": [34.3, 45.0], "side": "soviet"},
+   {"from": [34.1, 44.95], "to": [33.6, 44.65], "side": "soviet"}]},
+ "caption": {"en": "ODESSA AND CRIMEA · APRIL 1944", "tr": "ODESSA VE KIRIM · NİSAN 1944"},
+ "characters": [],
+ "action": "Soviet arrows burst through the narrow neck of the Crimean peninsula and from Kerch in the east, converging on the fortress of Sevastopol on the south-western tip.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "10 April: Odessa is free. Two days earlier the Red Army has stormed into Crimea.", "tr": "10 Nisan: Odessa özgürdür. İki gün önce Kızıl Ordu Kırım'a girmiştir."},
+  {"speaker": "narrator", "type": "narration", "en": "In less than a week the Germans and Romanians are driven back into Sevastopol.", "tr": "Bir haftadan kısa sürede Almanlar ve Romenler Sivastopol'e geri püskürtülür."}]},
+{"kit": "portrait",
+ "params": {"light": "window", "background": "window-rain"},
+ "caption": {"en": "THE SECRET ANNEXE, AMSTERDAM · APRIL 1944", "tr": "GİZLİ EK BİNA, AMSTERDAM · NİSAN 1944"},
+ "characters": ["anne_frank"],
+ "action": "Grey light through a curtained attic window; a girl bends over her diary, pauses, looks up at the rain on the glass, and writes again.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "In a hidden attic in Amsterdam, fourteen-year-old Anne Frank writes in her diary.", "tr": "Amsterdam'da gizli bir çatı katında on dört yaşındaki Anne Frank günlüğünü yazar."},
+  {"speaker": "anne_frank", "type": "quote", "sourceIds": ["g10-115"], "en": "Who has inflicted this upon us? Who has made us Jews different to all other people?", "tr": "Bunu başımıza kim getirdi? Biz Yahudileri bütün öteki insanlardan farklı kılan kim?"},
+  {"speaker": "anne_frank", "type": "quote", "sourceIds": ["g10-115"], "en": "I want to go on living even after my death!", "tr": "Ölümümden sonra da yaşamayı sürdürmek istiyorum!"}]},
+{"kit": "memorial",
+ "params": {"motif": "wire"},
+ "caption": {"en": "AUSCHWITZ-BIRKENAU · 7–10 APRIL 1944", "tr": "AUSCHWITZ-BİRKENAU · 7-10 NİSAN 1944"},
+ "characters": [],
+ "action": "Night; searchlights sweep across rows of wire and a stack of timber; then the light moves on, and the frame follows two faint footprints leading away into a dark forest.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "Two prisoners, Rudolf Vrba and Alfréd Wetzler, hide for three days in a woodpile inside the camp.", "tr": "İki mahkûm, Rudolf Vrba ve Alfréd Wetzler, kampın içindeki bir kereste yığınında üç gün saklanır."},
+  {"speaker": "narrator", "type": "narration", "en": "They reach Slovakia and write the first detailed report on Auschwitz: Hungary's Jews are next.", "tr": "Slovakya'ya ulaşır ve Auschwitz hakkındaki ilk ayrıntılı raporu yazarlar: Sıra Macaristan Yahudilerindedir."}]},
+{"kit": "battle",
+ "params": {"terrain": "jungle", "units": ["infantry"], "side": "mixed", "time": "night", "weather": "smoke"},
+ "caption": {"en": "KOHIMA, NORTH-EAST INDIA · 5–18 APRIL 1944", "tr": "KOHİMA, KUZEYDOĞU HİNDİSTAN · 5-18 NİSAN 1944"},
+ "characters": ["soldier_uk", "soldier_jp"],
+ "action": "On a shell-torn hill ridge, British and Indian soldiers crouch in trenches beside a ruined bungalow and a tennis court; flares hang over the pines and shadows rush across the court.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "At Kohima some 1,500 men hold a ridge against a Japanese division. Water is rationed by the cupful.", "tr": "Kohima'da 1.500 kadar asker bir Japon tümenine karşı bir sırtı tutar. Su bardak bardak dağıtılır."},
+  {"speaker": "narrator", "type": "narration", "en": "They fight across a tennis court only metres wide. Relief arrives on 18 April.", "tr": "Yalnızca birkaç metre genişliğindeki bir tenis kortunun iki yanında savaşırlar. Yardım 18 Nisan'da gelir."},
+  {"speaker": "narrator", "type": "document", "sourceIds": ["g10-099", "g10-122"], "en": "When you go home, tell them of us and say, for your tomorrow, we gave our today.", "tr": "Evinize döndüğünüzde bizden söz edin ve deyin ki: Sizin yarınınız için biz bugünümüzü verdik."}]},
+{"kit": "conference",
+ "params": {"room": "office", "action": "reading", "time": "day"},
+ "caption": {"en": "FOREIGN MINISTRY, ANKARA · 20 APRIL 1944", "tr": "DIŞİŞLERİ BAKANLIĞI, ANKARA · 20 NİSAN 1944"},
+ "characters": ["menemencioglu", "hugessen"],
+ "action": "Spring sunlight in a plain ministry office; Menemencioğlu reads a short statement to the British ambassador, who writes rapidly in his notebook.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "14 April: Britain and America warn Ankara—the chrome that hardens German armour must stop.", "tr": "14 Nisan: İngiltere ve ABD Ankara'yı uyarır: Alman zırhını sertleştiren krom durmalıdır."},
+  {"speaker": "narrator", "type": "narration", "en": "20 April: Numan Menemencioğlu tells the Allied envoys that chrome exports to Germany will stop.", "tr": "20 Nisan: Numan Menemencioğlu, Müttefik elçilere Almanya'ya krom ihracatının duracağını bildirir."}]},
+{"kit": "landing",
+ "params": {"beach": "jungle-coast", "time": "dawn"},
+ "caption": {"en": "HOLLANDIA, NEW GUINEA · 22 APRIL 1944", "tr": "HOLLANDİA, YENİ GİNE · 22 NİSAN 1944"},
+ "characters": ["soldier_us"],
+ "action": "Landing craft run in under a green mountain wall; American soldiers splash ashore onto an almost empty beach as smoke rises from wrecked Japanese aircraft on distant airfields.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "Guided by broken Japanese codes, MacArthur leaps some 700 km behind the enemy.", "tr": "Çözülen Japon şifrelerinin yol gösterdiği MacArthur, düşmanın 700 kilometre kadar gerisine sıçrar."},
+  {"speaker": "narrator", "type": "narration", "en": "At Hollandia the surprised defenders flee into the jungle. A whole Japanese army is left behind.", "tr": "Hollandia'da gafil avlanan savunucular ormana kaçar. Koca bir Japon ordusu geride kalır."}]},
+{"kit": "naval",
+ "params": {"type": "convoy", "time": "night", "weather": "clear"},
+ "caption": {"en": "LYME BAY, ENGLAND · 28 APRIL 1944", "tr": "LYME KÖRFEZİ, İNGİLTERE · 28 NİSAN 1944"},
+ "characters": ["sailor", "soldier_us"],
+ "action": "Dark silhouettes of landing ships steam in line on a calm night sea; low shapes race in from the darkness, and two ships erupt in fire.",
+ "lines": [
+  {"speaker": "narrator", "type": "narration", "en": "In a rehearsal for D-Day, German torpedo boats strike a convoy of landing ships.", "tr": "D-Günü provası sırasında Alman torpido botları bir çıkarma gemisi konvoyuna saldırır."},
+  {"speaker": "narrator", "type": "narration", "en": "749 Americans die. The disaster is kept secret to protect the invasion.", "tr": "749 Amerikalı ölür. Çıkarmayı korumak için felaket gizli tutulur."}]}
+],
+"sourceIds": ["g10-045", "g10-061", "g10-115", "g10-113", "g10-114", "g10-099", "g10-122", "g10-058", "g10-031", "g10-033", "g10-030", "g10-106", "g10-116", "g10-119", "g10-118"]
+}

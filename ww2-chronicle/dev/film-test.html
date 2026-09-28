@@ -25,6 +25,8 @@
 <script src="../assets/film/props.js"></script>
 <script src="../assets/film/sets.js"></script>
 <script src="../assets/film/bust.js"></script>
+<script src="../assets/film/bust3d.js"></script>
+<script src="../assets/film/bust3d_style.js"></script>
 <script src="../assets/film/shots.js"></script>
 <script src="../assets/film/kits.js"></script>
 <script src="../assets/film/kits2.js"></script>
@@ -38,6 +40,8 @@
   const brief = await (await fetch(src)).json();
   const meta = { label: qs.get('label') || 'September 1939', labelTr: qs.get('labelTr') || 'Eylül 1939', nation: qs.get('nation') || 'uk' };
   if (NF.loadGeo) await NF.loadGeo('../data/geo.json');
+  NF.assetBase = '../';
+  if (NF.B3 && qs.get('no3d') !== '1') await NF.B3.init('../');
   try { await document.fonts.ready; await Promise.all(['600 88px Cinzel','600 30px "Courier Prime"','italic 400 28px "Source Serif 4"','400 34px "Source Serif 4"','600 34px "Source Serif 4"'].map(f=>document.fonts.load(f))); } catch(e){}
   const stage = new NF.Stage(1280);
   const post = new NF.Post(document.getElementById('out'));

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'shots', 'kits', 'kits2', 'kits3', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'map', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 
@@ -24,7 +24,10 @@
     if (!enginePromise) {
       const have = window.NF && window.NF.Film && window.NF.KITS && window.NF.KITS.naval;
       const scripts = have ? Promise.resolve() : ENGINE.reduce((p, name) => p.then(() => loadScript(App.base + 'assets/film/' + name + '.js')), Promise.resolve());
-      enginePromise = scripts.then(() => Promise.all([window.NF.loadGeo(App.base + 'data/geo.json'), fontsReady()]));
+      enginePromise = scripts.then(() => {
+        window.NF.assetBase = App.base;
+        return Promise.all([window.NF.loadGeo(App.base + 'data/geo.json'), fontsReady(), window.NF.B3 ? window.NF.B3.init(App.base) : null]);
+      });
       enginePromise.catch(() => (enginePromise = null));
     }
     return enginePromise;

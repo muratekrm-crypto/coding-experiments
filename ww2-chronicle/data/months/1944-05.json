@@ -1,0 +1,628 @@
+{
+ "id": "1944-05",
+ "year": 1944,
+ "month": 5,
+ "theaters": [
+  "europe-east",
+  "mediterranean",
+  "holocaust",
+  "air-war",
+  "europe-west",
+  "southeast-asia",
+  "china",
+  "pacific",
+  "balkans",
+  "home-front",
+  "turkey"
+ ],
+ "en": {
+  "title": "Victory at Cassino, Exile from Crimea",
+  "dek": "Polish soldiers raised their flag over Monte Cassino and the Allies broke through towards Rome; the Red Army retook Sevastopol—then Stalin deported the whole Crimean Tatar nation; and Hungary's Jews began to be sent to Auschwitz.",
+  "summary": [
+   "May 1944 brought victories and crimes in the same breath. On 9 May the Red Army liberated Sevastopol, completing the reconquest of Crimea. Barely a week later, on 18 May, Soviet security troops began deporting the entire Crimean Tatar people—about 190,000 men, women and children—to Central Asia, accusing them of collective treason. Thousands died on the journey and many more in the first years of exile. In Hungary, the mass deportation of Jews to Auschwitz-Birkenau began on 15 May; in less than two months more than 430,000 people would be deported, most of them murdered on arrival.",
+   "In Italy, the Allies launched Operation Diadem on 11 May. French colonial troops broke through the mountains south of the Liri valley, and on 18 May soldiers of the Polish II Corps raised their flag over the ruins of the Monte Cassino abbey. The Anzio force broke out on 23 May, and by the end of the month American troops were closing in on Rome. Over Germany, American bombers began a systematic assault on synthetic-oil plants that would cripple the German war machine. In Turkey, İnönü's government cracked down on pan-Turkist nationalists, and in Istanbul a Hungarian Jew named Joel Brand arrived with a monstrous offer from Adolf Eichmann."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-05-02",
+    "text": "Spain agrees with Britain and the United States to cut its exports of tungsten (wolfram) to Germany sharply, in return for the resumption of oil supplies."
+   },
+   {
+    "date": "1944-05-03",
+    "text": "In Ankara, nationalist students demonstrate in support of the writer Nihal Atsız during his libel trial; in the following days police arrest dozens of pan-Turkist activists."
+   },
+   {
+    "date": "1944-05-05",
+    "text": "Soviet forces open their final assault on Sevastopol; on 7 May they storm the Sapun Ridge that dominates the city."
+   },
+   {
+    "date": "1944-05-09",
+    "text": "The Red Army liberates Sevastopol, which the Germans had captured in July 1942 after a siege of eight months."
+   },
+   {
+    "date": "1944-05-11",
+    "text": "The State Defence Committee in Moscow orders the deportation of all Crimean Tatars; at 11 p.m. in Italy some 1,600 Allied guns open Operation Diadem against the Gustav Line."
+   },
+   {
+    "date": "1944-05-12",
+    "text": "The last German and Romanian troops in Crimea surrender at Cape Chersonese; the US Eighth Air Force begins its offensive against Germany's synthetic-oil plants."
+   },
+   {
+    "date": "1944-05-13",
+    "text": "The French Expeditionary Corps captures Monte Maio, breaking into the Aurunci Mountains and outflanking the German defences in the Liri valley."
+   },
+   {
+    "date": "1944-05-15",
+    "text": "The deportation of Hungarian Jews to Auschwitz-Birkenau begins; in London, the King and Churchill attend the final Overlord briefing at St Paul's School."
+   },
+   {
+    "date": "1944-05-16",
+    "text": "In the 'Gypsy family camp' at Auschwitz-Birkenau, Roma and Sinti prisoners resist an SS attempt to clear the camp, forcing the SS to withdraw for the time being."
+   },
+   {
+    "date": "1944-05-17",
+    "text": "Merrill's Marauders and Chinese troops seize the airfield at Myitkyina in northern Burma; US troops land near Wakde off New Guinea."
+   },
+   {
+    "date": "1944-05-18",
+    "text": "Soldiers of the Polish II Corps raise their flag over the ruins of the Monte Cassino abbey; the same dawn NKVD troops begin rounding up the Crimean Tatars."
+   },
+   {
+    "date": "1944-05-19",
+    "text": "In a Youth Day speech in Ankara, President İnönü denounces racism and Turanism; the same day Joel Brand arrives in Istanbul with Eichmann's 'goods for blood' proposal."
+   },
+   {
+    "date": "1944-05-20",
+    "text": "The NKVD reports the deportation of the Crimean Tatars complete; Soviet figures give about 191,000 people deported, most of them to Uzbekistan."
+   },
+   {
+    "date": "1944-05-23",
+    "text": "The Allied force at Anzio breaks out of the beachhead, while Canadian and Polish troops assault the Hitler Line in the Liri valley."
+   },
+   {
+    "date": "1944-05-25",
+    "text": "Troops from Anzio and from the southern front link up; German paratroopers raid Tito's headquarters at Drvar, but Tito escapes; in China, Luoyang falls to the Japanese."
+   },
+   {
+    "date": "1944-05-26",
+    "text": "General Clark turns the main weight of VI Corps towards Rome instead of cutting the German Tenth Army's line of retreat at Valmontone."
+   },
+   {
+    "date": "1944-05-27",
+    "text": "US troops land on Biak island off New Guinea, where Japanese defenders fight from caves; in China, Japan opens the Hunan phase of Ichi-Go towards Changsha."
+   },
+   {
+    "date": "1944-05-30",
+    "text": "The US 36th Division slips through a gap on Monte Artemisio, breaching the last German defences in the Alban Hills south of Rome."
+   },
+   {
+    "date": "1944-05-31",
+    "text": "At Kohima, the Japanese divisional commander Satō Kōtoku orders his starving troops to withdraw, defying his army commander."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Sevastopol Retaken",
+    "paragraphs": [
+     "After the collapse of the Crimean front in April, tens of thousands of German and Romanian soldiers were crammed into the Sevastopol perimeter. The commander of the 17th Army, General Erwin Jaenecke, urged a full evacuation by sea; Hitler refused and replaced him at the beginning of May. Sevastopol, the proud base of the Russian Black Sea Fleet, had become a symbol for both sides: its defenders had held out for eight months in 1941–42, and Hitler wanted it held again.",
+     "The Soviet assault began on 5 May, with the 2nd Guards Army attacking from the north. On 7 May, after a tremendous artillery and air bombardment, the Coastal Army and the 51st Army stormed the Sapun Ridge, the high ground that dominates the city from the east. On 9 May Soviet troops fought their way into Sevastopol and raised the red flag over the ruins. The remnants of the 17th Army fled to the flat headland of Cape Chersonese, hoping for evacuation, but Soviet aircraft and warships sank many of the ships sent to rescue them. On 12 May the last defenders surrendered. German and Romanian losses in Crimea ran into tens of thousands killed, drowned or captured.",
+     "With Crimea recovered, the Soviet Union regained its Black Sea naval bases and control of the northern Black Sea. Romania's coast now lay exposed, and Turkey faced a Soviet fleet that could once again operate freely towards the Bosphorus. Sevastopol itself was a field of ruins; like many liberated cities, it would take years to rebuild. For the Soviet leadership, its recapture also avenged July 1942, when tens of thousands of the city's defenders had been taken prisoner."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Sürgün: The Deportation of the Crimean Tatars",
+    "paragraphs": [
+     "The Crimean Tatars are a Turkic Muslim people whose Crimean Khanate was for three centuries closely tied to the Ottoman Empire until Russia annexed the peninsula in 1783. Waves of emigration to the Ottoman lands in the nineteenth century had reduced their numbers at home, and by 1944 they formed only a minority of Crimea's population—about 200,000 people. Many Turkish citizens today are descended from those earlier emigrants. The Crimean Tatar language is closely related to Turkish, and the memory of the khans' capital, Bakhchisaray, and its palace remains strong.",
+     "During the German occupation of 1941–44, some thousands of Crimean Tatars served in German-organised 'self-defence' units, and some collaborated. But many others fought in the Red Army or with the Soviet partisans, and Tatar villages also suffered German reprisals. Stalin's regime nonetheless declared the whole nation guilty. On 11 May 1944 the State Defence Committee, chaired by Stalin, ordered the deportation of all Crimean Tatars, and Beria's NKVD carried it out.",
+     "The operation began before dawn on 18 May. Soldiers entered villages and town quarters, woke families and gave them often only minutes to gather a few belongings. People were taken by truck to railway stations and packed into freight wagons. By 20 May the NKVD reported the operation complete: about 191,000 people had been deported, most of them to Uzbekistan and the rest to the Urals and other remote regions. The journey took weeks, in heat and filth, with little water or food.",
+     "Many of the old and the very young died on the way, and many more in the first years in the 'special settlements', from hunger and disease. Estimates of the deaths vary: Soviet documents suggest that around a fifth of the deportees died within a few years, while surveys by Crimean Tatar activists put the figure much higher, close to half. Crimean Tatar men serving in the Red Army were later demobilised and sent after their families. In June the Greeks, Bulgarians and Armenians of Crimea were also deported, and in the following years Tatar place names across the peninsula were replaced with Russian ones.",
+     "The Crimean Tatars call the deportation Sürgünlik, 'exile'. They were not allowed to return home until the late 1980s. In 2015 Ukraine's parliament recognised the deportation as genocide, and in 2016 the Crimean Tatar singer Jamala won the Eurovision Song Contest with a song called '1944' about her family's fate. Each year on 18 May the deportation is commemorated by Crimean Tatars in Crimea, in Ukraine and in Turkey, home to a large community of Crimean Tatar descent. The return became possible partly thanks to decades of peaceful campaigning by activists such as Mustafa Dzhemilev (Mustafa Abdülcemil Kırımoğlu), who spent many years in Soviet prisons."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Diadem: Cassino Falls and the Road to Rome Opens",
+    "paragraphs": [
+     "For the spring offensive, General Alexander secretly moved most of the British Eighth Army from the Adriatic side of Italy to the Cassino front, while a deception plan persuaded Kesselring to expect another landing near Rome. At 11 p.m. on 11 May some 1,600 Allied guns opened fire along the Gustav Line. British and Indian troops crossed the Rapido in the Liri valley, the Polish II Corps attacked the heights of Monte Cassino, the French Expeditionary Corps struck into the Aurunci Mountains and the US II Corps pushed along the coast.",
+     "The decisive breakthrough came in the mountains. General Alphonse Juin's French corps, largely made up of North African soldiers, including Moroccan mountain troops known as goumiers, took Monte Maio on 13 May and swept across trackless ridges that the Germans had thought impassable, outflanking the defences of the Liri valley. The advance was followed by a wave of rapes and other crimes committed by some of these troops against Italian civilians in the Ciociaria region, a trauma remembered in Italy as the 'marocchinate' and later portrayed in Alberto Moravia's novel La Ciociara. Estimates of the number of victims vary widely.",
+     "At Monte Cassino, the Polish attacks of 12 May were thrown back with heavy losses. On 17 May the Poles attacked again, and that night the German paratroopers, threatened with encirclement by the British advance below, withdrew. On the morning of 18 May a patrol of the 12th Podolian Uhlans raised a Polish flag over the ruins of the abbey, and a bugler played the Hejnał, the medieval trumpet call of Kraków. About a thousand Polish soldiers died in the battles for Monte Cassino; many lie in the Polish war cemetery below the abbey, where General Anders himself was buried in 1970. The song 'The Red Poppies on Monte Cassino', written during the battle, became one of the best-loved Polish songs of the war.",
+     "The next German position, the Hitler Line, was broken between 23 and 25 May by Canadian troops at Pontecorvo and by the Poles at Piedimonte. On 23 May the Americans and British at Anzio attacked out of the beachhead, and on 25 May they linked up with troops advancing from the south. Alexander's plan was for VI Corps to drive to Valmontone on Highway 6 and cut off the retreating German Tenth Army. The Canadian assault on the Hitler Line on 23 May was one of the costliest days of Canada's whole Italian campaign.",
+     "On 26 May, however, General Clark ordered most of VI Corps to turn north-west towards Rome, leaving only a smaller force heading for Valmontone. The German Tenth Army slipped away to fight again further north. Clark insisted that Rome was the proper objective and that his Fifth Army had earned the right to take it. After hard fighting in the Alban Hills, the US 36th Division found an undefended gap on Monte Artemisio on the night of 30–31 May, breaching the last German line before the city."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Hungary: The Deportations Begin",
+    "paragraphs": [
+     "By early May the Jews of Carpathian Ruthenia, north-eastern Hungary and Northern Transylvania had been forced into ghettos, often in brickyards and open fields, where they suffered hunger, beatings and the constant looting of their last possessions by gendarmes searching for hidden valuables. German and Hungarian officials agreed a railway timetable that would carry the Jews of the provinces to Auschwitz zone by zone. In Northern Transylvania, annexed by Hungary in 1940, the Jews of Kolozsvár (Cluj), Nagyvárad (Oradea) and other towns were confined in brickyards and ghettos in early May.",
+     "On 15 May the first trains left. Crammed into freight wagons, around 3,000 people to a train, the deportees travelled through Kassa (Košice) to Auschwitz-Birkenau, where a new railway spur had just been built to bring trains right into the camp. Transports arrived day after day; most of those on board were murdered on the day of arrival, and a minority were selected for forced labour. By the time the deportations were stopped in July, German reports counted about 437,000 Jews deported from Hungary—one of the fastest and largest deportation operations of the Holocaust.",
+     "In Budapest, Jewish leaders tried desperately to negotiate. Eichmann had offered Joel Brand, of the Jewish rescue committee, to release a million Jews in exchange for goods, including 10,000 trucks for the Eastern Front. Brand flew to Istanbul on 19 May to put the proposal to Jewish Agency representatives and the Allies. The British and Americans, suspecting a German attempt to split them from the Soviet Union, refused to deal. Diplomats of neutral countries in Budapest, including the Swiss vice-consul Carl Lutz, began to issue protective documents to save individuals.",
+     "In Auschwitz-Birkenau, the SS also planned to murder the Roma and Sinti of the 'Gypsy family camp'. On 16 May, warned in advance, the prisoners armed themselves with tools, sticks and stones and refused to leave their barracks. The SS withdrew. It was a rare act of collective resistance, commemorated today as Romani Resistance Day. But the respite was short: the family camp was destroyed at the beginning of August, and nearly all of those still there were murdered. Most of the roughly 23,000 Roma and Sinti deported to Auschwitz did not survive."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "The Oil Campaign: Striking the Heart of the War Machine",
+    "paragraphs": [
+     "With the German fighter force weakened, General Spaatz finally won approval to strike the target he believed would be fatal to Germany: oil. On 12 May some 900 heavy bombers of the US Eighth Air Force, with strong fighter escort, attacked synthetic-fuel plants in central Germany and Bohemia, including the great Leuna works near Merseburg, Böhlen, Zeitz, Lützkendorf and Brüx. These factories turned coal into fuel and supplied most of Germany's aviation spirit. The Luftwaffe fought back hard, but it could not stop the raids.",
+     "Albert Speer, the armaments minister, flew to the Leuna works to inspect the damage and later wrote that on that day the technological war had been decided. Further attacks followed at the end of May and continued all summer, alongside the Fifteenth Air Force's raids on Ploiești. German aviation-fuel production fell dramatically in the following months, and the shortage of fuel crippled pilot training, grounded aircraft and immobilised tanks. Germany had to pull fighters and anti-aircraft guns back from the fronts to protect the plants, and hundreds of thousands of workers, many of them forced labourers, were mobilised for emergency repairs.",
+     "At the same time the Transportation Plan reached its peak. Railway centres across France and Belgium were bombed again and again, and from late May fighter-bombers began destroying the bridges over the Seine and Loire to isolate Normandy. Thousands of French and Belgian civilians were killed in these raids. Churchill appealed to Roosevelt to limit them, but the President replied that he would not restrict military operations that the commanders considered essential to the success of the invasion. French railway workers, many of them in the resistance, added their own sabotage to the damage."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Last Days Before Overlord",
+    "paragraphs": [
+     "In May Eisenhower fixed the date of the invasion: 5 June. The choice was dictated by nature. The landings needed a low but rising tide shortly after dawn, so that obstacles on the beaches would be visible, and a moon bright enough for the paratroopers to be dropped at night. Only a few days in each month met these conditions; if the first chance was missed, the next would come around 19 June. The final word would belong to the meteorologists, led by the Scottish forecaster Group Captain James Stagg.",
+     "On 15 May the commanders presented the final plan at St Paul's School in London to an audience that included King George VI, Churchill and the South African prime minister Jan Smuts. At the end of the month the assault troops were sealed into camps behind barbed wire near the embarkation ports. Only now were they briefed with real maps and told their targets; the place names were still disguised. Nearly 160,000 men were to land on the first day, carried and supported by some 7,000 ships and craft.",
+     "Across the Channel, Field Marshal Erwin Rommel, commander of Army Group B, was working feverishly to strengthen the 'Atlantic Wall'. Millions of mines were laid, and beaches were covered with steel and wooden obstacles; fields behind the coast were planted with poles against gliders. Rommel believed that the invasion had to be defeated on the beaches within the first day, and he wanted the panzer divisions close to the coast. His superior, Field Marshal Gerd von Rundstedt, and the panzer commander General Leo Geyr von Schweppenburg wanted them held back for a counter-attack. Hitler imposed a compromise that satisfied no one.",
+     "The Germans still did not know where the blow would fall. Operation Fortitude's fictitious army group in south-east England kept their attention on the Pas-de-Calais, and double agents confirmed the story. Hitler himself sometimes suspected Normandy, but the German Fifteenth Army, the strongest force in the west, remained north of the Seine, waiting for an attack that would never come. Even after the landings began, the Germans would keep it in place for weeks, convinced that Normandy was only a diversion."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Asia and the Pacific: Kohima's Ridge, Myitkyina, Luoyang and Biak",
+    "paragraphs": [
+     "At Kohima, the British 2nd Division and Indian brigades spent May fighting for every hill of the ridge—Jail Hill, Kuki Piquet, Garrison Hill and the Naga Village—in the first monsoon rains. On 13 May a tank was dragged up to the tennis court and destroyed the Japanese bunkers that had held out there for weeks. The Japanese 31st Division, without food or ammunition, was starving. On 31 May its commander, Satō Kōtoku, ordered a withdrawal in defiance of Mutaguchi. Around Imphal, the Japanese 15th and 33rd Divisions threw themselves against the defences at Bishenpur and the Shenam Pass. Mutaguchi dismissed his divisional commanders one after another, but it could not change the outcome.",
+     "In northern Burma, Merrill's Marauders and Chinese troops seized the airfield at Myitkyina on 17 May after a secret march over the mountains, but the Japanese garrison of the town held out, and the siege would last until August. The Marauders, exhausted and riddled with disease, were virtually finished as a fighting force, and Stilwell was sharply criticised for driving them beyond the limits of their strength. On 11 May, under heavy American pressure, Chinese forces in Yunnan crossed the Salween river to join the offensive.",
+     "In China, Ichi-Go swept on. Luoyang fell on 25 May, completing the conquest of Henan, and two days later the Japanese opened a second phase in Hunan, aimed at Changsha and the American airfields beyond it. In the south-west Pacific, MacArthur's forces landed near Wakde on 17 May and on Biak on 27 May. On Biak the Japanese had abandoned their old tactic of fighting on the beaches; they waited in caves and ridges inland, and a bitter battle for the island's airfields followed—a foretaste of the defensive tactics the Americans would meet on Peleliu, Iwo Jima and Okinawa."
+    ]
+   },
+   {
+    "theater": "balkans",
+    "heading": "The Balkans: The Raid on Drvar and Romania's Secret Talks",
+    "paragraphs": [
+     "In Yugoslavia, Tito's Partisans now controlled large areas of the mountains and received British supplies and liaison officers. On 25 May—Tito's official birthday—the Germans tried to kill or capture him in Operation Rösselsprung ('Knight's Move'). SS paratroopers and glider troops landed at Drvar in western Bosnia, where Tito had his headquarters in a cave above the town. After hours of fierce fighting Tito escaped with his staff through the hills; he was later flown to Italy and then established himself on the island of Vis under British protection. The raid failed, and Tito's international standing only grew.",
+     "Romania, facing the Red Army on its own soil, was secretly seeking a way out. In Cairo, Romanian envoys held talks with British, American and Soviet representatives, who demanded that Romania turn against Germany. Marshal Antonescu hesitated, fearing both German retaliation and Soviet occupation, but King Michael and the opposition parties were preparing to act without him. Meanwhile American bombers were striking Bucharest and Ploiești, bringing the war home to Romanian civilians.",
+     "In Greece, the rival political and resistance groups met in Lebanon from 17 to 20 May and agreed to form a government of national unity under Georgios Papandreou. The agreement papered over deep divisions between the communist-led resistance and its opponents, divisions that would erupt into civil war after liberation. Meanwhile the German occupiers continued to answer resistance attacks with savage reprisals against Greek villages, which would culminate in June in the massacre at Distomo."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Turkey: The Crackdown on Turanism and the Shadow of the Crimean Exile",
+   "paragraphs": [
+    "On 3 May, as the libel case between the writer Sabahattin Ali and the nationalist writer Nihal Atsız continued in Ankara, nationalist students and supporters of Atsız marched through the city. The government regarded the pan-Turkist, or Turanist, movement—which dreamed of uniting the Turkic peoples, many of them living in the Soviet Union—as a danger, especially since some of its members had looked hopefully to Germany in 1941–42. In the following days police arrested dozens of people, among them Nihal Atsız, his brother Necdet Sancar, Reha Oğuz Türkkan, the historian Zeki Velidi Togan and a young army officer, Alparslan Türkeş, who decades later would lead the Nationalist Movement Party (MHP).",
+    "On 19 May, at the Youth and Sports Day celebrations in Ankara, President İnönü condemned racism and Turanism in unusually strong terms, presenting them as harmful and dangerous currents that could only damage Turkey and its relations with its neighbours. The accused were tried from September by a martial-law court; the convictions were later overturned on appeal. Many historians see the crackdown partly as a signal to the Allies—and above all to Moscow—that Turkey had no designs on the Turkic lands of the Soviet Union at a moment when the Red Army stood on the Black Sea coast.",
+    "The deportation of the Crimean Tatars touched Turkey closely. Hundreds of thousands of Crimean Tatars had emigrated to the Ottoman Empire since the late eighteenth century, and their descendants lived in towns across Anatolia and Thrace. News of the 1944 exile reached them only slowly, through émigré networks. Ankara, anxious about Soviet intentions towards the Straits, avoided any step that might provoke Moscow. For the Crimean Tatar community in Turkey, 18 May would become a day of mourning. In November 1944 the Soviet authorities would also deport the Meskhetian Turks (Ahıska Turks) from southern Georgia, close to the Turkish border.",
+    "Istanbul was also the stage for one of the strangest episodes of the Holocaust. On 19 May Joel Brand arrived from Vienna with Eichmann's offer to exchange Jewish lives for trucks and other goods. He met representatives of the Jewish Agency for Palestine, but Turkish officials were unwilling to let him stay long, and he travelled on to Aleppo in Syria, where the British arrested him in June. Meanwhile small boats continued to bring Jewish refugees from Romanian ports across the Black Sea to Istanbul, from where many were allowed to continue to Palestine."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "…On that day the technological war was decided.",
+    "speaker": "Albert Speer",
+    "role": "German Minister of Armaments and War Production",
+    "date": "1969",
+    "context": "Speer's memoir (English: Inside the Third Reich, 1970), recalling the American attack on the synthetic-fuel plants on 12 May 1944 (translation).",
+    "sourceIds": [
+     "g10-123"
+    ]
+   },
+   {
+    "quote": "The red poppies on Monte Cassino / Drank Polish blood instead of dew.",
+    "speaker": "Feliks Konarski",
+    "role": "Polish poet and soldier-entertainer with the Polish II Corps",
+    "date": "1944-05-18",
+    "context": "Opening lines of 'The Red Poppies on Monte Cassino', written during the night the battle ended, with music by Alfred Schütz (translation).",
+    "sourceIds": [
+     "g10-073",
+     "g10-130"
+    ]
+   },
+   {
+    "quote": "We Polish soldiers / For our freedom and yours / Have given our souls to God / Our bodies to the soil of Italy / And our hearts to Poland.",
+    "speaker": "Inscription, Polish War Cemetery at Monte Cassino",
+    "role": "Memorial to the soldiers of the Polish II Corps",
+    "date": "1945",
+    "context": "Inscription at the cemetery below the abbey, where about a thousand Polish soldiers who fell in May 1944 are buried (translation).",
+    "sourceIds": [
+     "g10-073",
+     "g10-130"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Brian Glyn Williams",
+    "work": "The Crimean Tatars: The Diaspora Experience and the Forging of a Nation (2001)",
+    "point": "Williams argues that the charge of collective treason was a pretext: the collaboration of some Tatars was matched by the service of many others in the Red Army and the partisans, and Soviet suspicion of a Muslim, Turkic people living on a strategic peninsula facing Turkey helped drive the decision to remove the entire nation.",
+    "sourceIds": [
+     "g10-126"
+    ]
+   },
+   {
+    "historian": "Christian Gerlach and Götz Aly",
+    "work": "Das letzte Kapitel (2002)",
+    "point": "Gerlach and Aly stress that the Hungarian state was an active partner, not a passive tool, in the destruction of Hungarian Jewry: officials pursued their own nationalist and economic goals, above all the seizure and redistribution of Jewish property, while Germany sought labour and plunder.",
+    "sourceIds": [
+     "g10-093"
+    ]
+   },
+   {
+    "historian": "Carlo D'Este",
+    "work": "Fatal Decision: Anzio and the Battle for Rome (1991)",
+    "point": "D'Este sharply criticises Clark's decision of 26 May to turn VI Corps towards Rome instead of cutting the German Tenth Army's line of retreat at Valmontone, arguing that he traded the chance to destroy an army for the prestige of being first into the Eternal City.",
+    "sourceIds": [
+     "g10-018"
+    ]
+   },
+   {
+    "historian": "Adam Tooze",
+    "work": "The Wages of Destruction: The Making and Breaking of the Nazi Economy (2006)",
+    "point": "Tooze argues that the Allied attack on the synthetic-fuel plants from May 1944 struck at the German war economy's most vulnerable point, and that the collapse of fuel production that followed did more than any other bombing campaign to cripple Germany's ability to fight.",
+    "sourceIds": [
+     "g10-129"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 191,000",
+    "label": "Crimean Tatars deported on 18–20 May, according to NKVD reports"
+   },
+   {
+    "value": "≈ 20–46%",
+    "label": "Estimated share of the deportees who died in the first years of exile (Soviet documents vs. Crimean Tatar surveys)"
+   },
+   {
+    "value": "≈ 437,000",
+    "label": "Jews deported from Hungary, almost all to Auschwitz, between 15 May and early July"
+   },
+   {
+    "value": "10,000",
+    "label": "Trucks demanded by Eichmann in the 'goods for blood' offer carried by Joel Brand"
+   },
+   {
+    "value": "≈ 1,600",
+    "label": "Allied guns that opened Operation Diadem at 11 p.m. on 11 May"
+   },
+   {
+    "value": "≈ 1,000",
+    "label": "Polish soldiers killed in the battles for Monte Cassino"
+   },
+   {
+    "value": "≈ 900",
+    "label": "US heavy bombers sent against German synthetic-fuel plants on 12 May"
+   }
+  ],
+  "whyItMatters": "May 1944 showed both faces of the war's final phase. On the battlefield the Allies were winning everywhere: Crimea was recovered, the Gustav Line was broken and Rome was within reach, and the oil offensive began to drain the lifeblood of the German war machine just before the invasion of France. Yet victory did not stop the crimes. Stalin punished an entire people—the Crimean Tatars—for the actions of a few, and the deportation of Hungary's Jews to Auschwitz began at a speed never seen before. For Turkey, the month brought a sharp turn at home against pan-Turkism, a signal that Ankara now wanted good relations with the coming victors, and a painful reminder of the fate of Turkic peoples under Soviet rule."
+ },
+ "tr": {
+  "title": "Cassino'da Zafer, Kırım'dan Sürgün",
+  "dek": "Polonyalı askerler Monte Cassino'ya bayraklarını dikti ve Müttefikler Roma'ya doğru cepheyi yardı; Kızıl Ordu Sivastopol'ü geri aldı, ardından Stalin bütün Kırım Tatar milletini sürdü; Macaristan Yahudileri de Auschwitz'e gönderilmeye başlandı.",
+  "summary": [
+   "Mayıs 1944, zaferlerle suçları aynı nefeste getirdi. 9 Mayıs'ta Kızıl Ordu Sivastopol'ü kurtararak Kırım'ın geri alınmasını tamamladı. Bundan ancak bir hafta sonra, 18 Mayıs'ta Sovyet güvenlik birlikleri, toplu ihanetle suçladıkları bütün Kırım Tatar halkını, yani kadın, erkek ve çocuktan oluşan yaklaşık 190.000 kişiyi Orta Asya'ya sürmeye başladı. Binlercesi yolda, çok daha fazlası sürgünün ilk yıllarında öldü. Macaristan'da ise Yahudilerin Auschwitz-Birkenau'ya toplu sürgünü 15 Mayıs'ta başladı; iki aydan kısa bir sürede 430.000'den fazla insan sürülecek, çoğu varışta katledilecekti.",
+   "İtalya'da Müttefikler 11 Mayıs'ta Diadem Harekâtı'nı başlattı. Fransız sömürge birlikleri Liri Vadisi'nin güneyindeki dağlarda cepheyi yardı; 18 Mayıs'ta da Polonya 2. Kolordusu'nun askerleri Monte Cassino manastırının harabeleri üzerine bayraklarını dikti. Anzio'daki kuvvet 23 Mayıs'ta çıkarma bölgesinden taşarak ilerledi ve ay sonunda Amerikan birlikleri Roma'ya yaklaşıyordu. Almanya semalarında Amerikan bombardıman uçakları, Alman savaş makinesini felç edecek olan sentetik yakıt tesislerine yönelik sistemli bir saldırı başlattı. Türkiye'de İnönü hükûmeti Turancı milliyetçilere karşı sert bir baskı harekâtına girişti; İstanbul'a ise Joel Brand adlı Macar bir Yahudi, Adolf Eichmann'ın korkunç bir teklifiyle geldi."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-05-02",
+    "text": "İspanya, petrol ikmalinin yeniden başlaması karşılığında Almanya'ya volfram ihracatını büyük ölçüde azaltmayı İngiltere ve ABD ile kararlaştırır."
+   },
+   {
+    "date": "1944-05-03",
+    "text": "Ankara'da milliyetçi öğrenciler, hakaret davası süren yazar Nihal Atsız'ı desteklemek için gösteri yapar; sonraki günlerde polis onlarca Turancı eylemciyi tutuklar."
+   },
+   {
+    "date": "1944-05-05",
+    "text": "Sovyet kuvvetleri Sivastopol'e son saldırıyı başlatır; 7 Mayıs'ta şehre hâkim olan Sapun Sırtı'nı ele geçirirler."
+   },
+   {
+    "date": "1944-05-09",
+    "text": "Kızıl Ordu, Almanların Temmuz 1942'de sekiz aylık bir kuşatmanın ardından ele geçirdiği Sivastopol'ü kurtarır."
+   },
+   {
+    "date": "1944-05-11",
+    "text": "Moskova'daki Devlet Savunma Komitesi bütün Kırım Tatarlarının sürülmesini emreder; İtalya'da ise saat 23.00'te 1.600 kadar Müttefik topu Gustav Hattı'na karşı Diadem Harekâtı'nı başlatır."
+   },
+   {
+    "date": "1944-05-12",
+    "text": "Kırım'daki son Alman ve Romen birlikleri Hersones Burnu'nda teslim olur; ABD 8. Hava Ordusu Almanya'nın sentetik yakıt tesislerine karşı taarruza başlar."
+   },
+   {
+    "date": "1944-05-13",
+    "text": "Fransız Seferî Kolordusu Monte Maio'yu alarak Aurunci Dağları'na girer ve Liri Vadisi'ndeki Alman savunmasını kanattan kuşatır."
+   },
+   {
+    "date": "1944-05-15",
+    "text": "Macaristan Yahudilerinin Auschwitz-Birkenau'ya sürgünü başlar; Londra'da Kral ve Churchill, St Paul's Okulu'ndaki son Overlord brifingine katılır."
+   },
+   {
+    "date": "1944-05-16",
+    "text": "Auschwitz-Birkenau'daki \"Çingene aile kampı\"nda Roman ve Sinti mahkûmlar, kampı boşaltma yönündeki SS girişimine direnir ve SS'i şimdilik geri çekilmek zorunda bırakır."
+   },
+   {
+    "date": "1944-05-17",
+    "text": "\"Merrill'in Yağmacıları\" ve Çinli birlikler Kuzey Burma'daki Myitkyina havaalanını ele geçirir; ABD birlikleri Yeni Gine açıklarındaki Wakde yakınlarına çıkar."
+   },
+   {
+    "date": "1944-05-18",
+    "text": "Polonya 2. Kolordusu'nun askerleri Monte Cassino manastırının harabelerine bayraklarını diker; aynı şafakta NKVD birlikleri Kırım Tatarlarını toplamaya başlar."
+   },
+   {
+    "date": "1944-05-19",
+    "text": "Cumhurbaşkanı İnönü, Ankara'daki Gençlik Bayramı konuşmasında ırkçılığı ve Turancılığı kınar; aynı gün Joel Brand, Eichmann'ın \"kan karşılığı mal\" teklifiyle İstanbul'a gelir."
+   },
+   {
+    "date": "1944-05-20",
+    "text": "NKVD, Kırım Tatarlarının sürgününün tamamlandığını bildirir; Sovyet rakamlarına göre çoğu Özbekistan'a olmak üzere yaklaşık 191.000 kişi sürülmüştür."
+   },
+   {
+    "date": "1944-05-23",
+    "text": "Anzio'daki Müttefik kuvveti çıkarma bölgesinden taşarak saldırıya geçer; Kanadalı ve Polonyalı birlikler Liri Vadisi'nde Hitler Hattı'na yüklenir."
+   },
+   {
+    "date": "1944-05-25",
+    "text": "Anzio'dan ve güney cephesinden gelen birlikler birleşir; Alman paraşütçüleri Tito'nun Drvar'daki karargâhına baskın yapar, ama Tito kaçar; Çin'de Luoyang Japonların eline düşer."
+   },
+   {
+    "date": "1944-05-26",
+    "text": "General Clark, 6. Kolordu'nun ana gücünü Valmontone'de Alman 10. Ordusu'nun geri çekilme yolunu kesmek yerine Roma'ya yöneltir."
+   },
+   {
+    "date": "1944-05-27",
+    "text": "ABD birlikleri, Japon savunucuların mağaralardan savaştığı Yeni Gine açıklarındaki Biak adasına çıkar; Çin'de Japonya, Ichi-Go'nun Changsha'ya yönelik Hunan evresini başlatır."
+   },
+   {
+    "date": "1944-05-30",
+    "text": "ABD 36. Tümeni Monte Artemisio'daki bir boşluktan sızarak Roma'nın güneyindeki Alban Tepeleri'nde son Alman savunma hattını yarar."
+   },
+   {
+    "date": "1944-05-31",
+    "text": "Kohima'da Japon tümen komutanı Satō Kōtoku, ordu komutanına karşı gelerek açlık çeken askerlerine geri çekilme emri verir."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Sivastopol Geri Alınıyor",
+    "paragraphs": [
+     "Nisandaki Kırım cephesinin çöküşünden sonra on binlerce Alman ve Romen askeri Sivastopol'ün savunma çemberine sıkışmıştı. 17. Ordu komutanı General Erwin Jaenecke deniz yoluyla tam bir tahliye yapılmasını istedi; Hitler bunu reddetti ve mayıs başında onu görevden aldı. Rus Karadeniz Filosu'nun gururlu üssü Sivastopol, iki taraf için de bir simgeye dönüşmüştü: savunucuları 1941-42'de sekiz ay direnmişti ve Hitler şehrin yeniden elde tutulmasını istiyordu.",
+     "Sovyet saldırısı 5 Mayıs'ta 2. Muhafız Ordusu'nun kuzeyden hücumuyla başladı. 7 Mayıs'ta muazzam bir topçu ve hava bombardımanının ardından Sahil Ordusu ile 51. Ordu, şehre doğudan hâkim olan Sapun Sırtı'nı zapt etti. 9 Mayıs'ta Sovyet askerleri savaşarak Sivastopol'e girdi ve harabelerin üzerine kızıl bayrağı dikti. 17. Ordu'nun artıkları tahliye umuduyla düz bir burun olan Hersones Burnu'na kaçtı; ancak Sovyet uçakları ve savaş gemileri onları kurtarmak için gönderilen gemilerin pek çoğunu batırdı. 12 Mayıs'ta son savunucular teslim oldu. Kırım'daki Alman ve Romen kayıpları, ölen, boğulan ya da esir düşenlerle birlikte on binleri buldu.",
+     "Kırım'ın geri alınmasıyla Sovyetler Birliği Karadeniz'deki deniz üslerine ve Karadeniz'in kuzeyinin denetimine yeniden kavuştu. Romanya kıyıları artık savunmasızdı; Türkiye ise bir kez daha İstanbul Boğazı'na doğru serbestçe hareket edebilecek bir Sovyet filosuyla karşı karşıyaydı. Sivastopol'ün kendisi bir yıkıntı alanıydı; kurtarılan pek çok şehir gibi yeniden inşası yıllar alacaktı. Sovyet yönetimi için şehrin geri alınması, on binlerce savunucusunun esir düştüğü Temmuz 1942'nin de intikamıydı."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Sürgün: Kırım Tatarlarının Sürülmesi",
+    "paragraphs": [
+     "Kırım Tatarları, Kırım Hanlığı'nın üç yüzyıl boyunca Osmanlı İmparatorluğu'na sıkı sıkıya bağlı kaldığı, Rusya'nın yarımadayı 1783'te ilhakına kadar süren bir geçmişe sahip Türk ve Müslüman bir halktır. On dokuzuncu yüzyılda Osmanlı topraklarına yönelen göç dalgaları yarımadadaki nüfuslarını azaltmıştı; 1944'e gelindiğinde yaklaşık 200.000 kişiyle Kırım nüfusunun yalnızca bir azınlığını oluşturuyorlardı. Bugün pek çok Türkiye Cumhuriyeti vatandaşı, o eski göçmenlerin torunlarıdır. Kırım Tatarcası Türkçeye çok yakın bir dildir; hanların başkenti Bahçesaray'ın ve sarayının hatırası da bu halk arasında hâlâ canlıdır.",
+     "1941-44 Alman işgali sırasında birkaç bin Kırım Tatarı Almanların kurduğu \"öz savunma\" birliklerinde görev almış, bazıları da iş birliği yapmıştı. Ama çok daha fazlası Kızıl Ordu'da ya da Sovyet partizanlarıyla birlikte savaşmıştı; Tatar köyleri de Alman misillemelerinden nasibini almıştı. Buna rağmen Stalin rejimi bütün milleti suçlu ilan etti. 11 Mayıs 1944'te Stalin'in başkanlık ettiği Devlet Savunma Komitesi bütün Kırım Tatarlarının sürülmesini emretti; Beriya'nın NKVD'si de bu emri uyguladı.",
+     "Harekât 18 Mayıs'ta şafak sökmeden başladı. Askerler köylere ve mahallelere girdi, aileleri uykularından uyandırdı ve birkaç parça eşya toplamaları için çoğu zaman yalnızca birkaç dakika tanıdı. İnsanlar kamyonlarla tren istasyonlarına götürülüp yük vagonlarına dolduruldu. 20 Mayıs'ta NKVD harekâtın tamamlandığını bildirdi: çoğu Özbekistan'a, geri kalanı Urallara ve diğer uzak bölgelere olmak üzere yaklaşık 191.000 kişi sürülmüştü. Yolculuk sıcakta ve pislik içinde, çok az su ve yiyecekle haftalarca sürdü.",
+     "Yaşlıların ve küçük çocukların pek çoğu yolda, çok daha fazlası da \"özel iskân yerleri\"ndeki ilk yıllarda açlıktan ve hastalıktan öldü. Ölü sayısına dair tahminler farklıdır: Sovyet belgeleri sürgün edilenlerin yaklaşık beşte birinin birkaç yıl içinde öldüğünü gösterirken, Kırım Tatar eylemcilerinin yaptığı araştırmalar bu oranı çok daha yüksek, yarıya yakın bir düzeyde gösterir. Kızıl Ordu'da görev yapan Kırım Tatarı erkekler daha sonra terhis edilerek ailelerinin ardından sürgüne gönderildi. Haziranda Kırım'ın Rumları, Bulgarları ve Ermenileri de sürüldü; sonraki yıllarda yarımadanın dört bir yanındaki Tatarca yer adları Rusça adlarla değiştirildi.",
+     "Kırım Tatarları bu sürgüne \"Sürgünlik\" der. Yurtlarına dönmelerine ancak 1980'lerin sonunda izin verildi. 2015'te Ukrayna parlamentosu sürgünü soykırım olarak tanıdı; 2016'da Kırım Tatarı şarkıcı Jamala, ailesinin başına gelenleri anlatan \"1944\" adlı şarkısıyla Eurovision Şarkı Yarışması'nı kazandı. Her yıl 18 Mayıs'ta sürgün, Kırım'da, Ukrayna'da ve büyük bir Kırım Tatarı kökenli topluluğa ev sahipliği yapan Türkiye'de anılır. Dönüş, kısmen Sovyet hapishanelerinde uzun yıllar geçiren Mustafa Abdülcemil Kırımoğlu gibi eylemcilerin on yıllar süren barışçı mücadelesi sayesinde mümkün oldu."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Diadem: Cassino Düşüyor, Roma Yolu Açılıyor",
+    "paragraphs": [
+     "İlkbahar taarruzu için General Alexander, İngiliz 8. Ordusu'nun büyük kısmını gizlice İtalya'nın Adriyatik yakasından Cassino cephesine kaydırdı; bir aldatma planı da Kesselring'i Roma yakınlarına yeni bir çıkarma yapılacağına inandırdı. 11 Mayıs gecesi saat 23.00'te 1.600 kadar Müttefik topu Gustav Hattı boyunca ateş açtı. İngiliz ve Hint birlikleri Liri Vadisi'nde Rapido'yu geçti, Polonya 2. Kolordusu Monte Cassino tepelerine saldırdı, Fransız Seferî Kolordusu Aurunci Dağları'na daldı, ABD 2. Kolordusu da kıyı boyunca ilerledi.",
+     "Belirleyici yarma dağlarda gerçekleşti. General Alphonse Juin komutasındaki, büyük kısmı Kuzey Afrikalı askerlerden ve goumier denen Faslı dağ birliklerinden oluşan Fransız kolordusu, 13 Mayıs'ta Monte Maio'yu aldı ve Almanların geçit vermez sandığı yolsuz sırtları aşarak Liri Vadisi'ndeki savunmayı kanattan kuşattı. Bu ilerleyişi, söz konusu birliklerin bir kısmının Ciociaria bölgesindeki İtalyan sivillere karşı işlediği tecavüzler ve başka suçlardan oluşan bir dalga izledi. İtalya'da \"marocchinate\" diye hatırlanan bu travma, daha sonra Alberto Moravia'nın \"La Ciociara\" adlı romanına konu oldu. Kurban sayısına dair tahminler birbirinden çok farklıdır.",
+     "Monte Cassino'da Polonyalıların 12 Mayıs'taki saldırıları ağır kayıplarla püskürtüldü. 17 Mayıs'ta Polonyalılar yeniden saldırdı; aşağıdaki İngiliz ilerleyişi yüzünden kuşatılma tehlikesiyle karşılaşan Alman paraşütçüleri de o gece geri çekildi. 18 Mayıs sabahı 12. Podolya Ulanları'ndan bir devriye manastır harabelerinin üzerine Polonya bayrağını dikti ve bir borazancı, Krakow'un ortaçağdan kalma boru çağrısı Hejnał'ı çaldı. Monte Cassino muharebelerinde bin kadar Polonyalı asker öldü; pek çoğu manastırın eteğindeki Polonya savaş mezarlığında yatıyor. General Anders de 1970'te oraya gömüldü. Muharebe sırasında yazılan \"Monte Cassino'nun Kırmızı Gelincikleri\" şarkısı, savaşın en sevilen Polonya şarkılarından biri oldu.",
+     "Bir sonraki Alman mevzisi Hitler Hattı, 23-25 Mayıs arasında Pontecorvo'da Kanadalı birlikler ve Piedimonte'de Polonyalılar tarafından yarıldı. 23 Mayıs'ta Anzio'daki Amerikalılar ve İngilizler çıkarma bölgesinden taşarak saldırdı; 25 Mayıs'ta güneyden ilerleyen birliklerle birleştiler. Alexander'ın planına göre 6. Kolordu, 6 numaralı karayolu üzerindeki Valmontone'ye yürüyerek geri çekilen Alman 10. Ordusu'nun yolunu kesecekti. Kanadalıların 23 Mayıs'ta Hitler Hattı'na saldırısı, Kanada ordusunun bütün İtalya seferindeki en kanlı günlerinden biri oldu.",
+     "Ne var ki 26 Mayıs'ta General Clark, 6. Kolordu'nun büyük kısmına kuzeybatıya, Roma'ya dönme emri verdi ve Valmontone'ye yalnızca daha küçük bir kuvvet gönderdi. Alman 10. Ordusu sıyrılıp kurtuldu ve daha kuzeyde yeniden savaşacaktı. Clark, asıl hedefin Roma olduğunu ve 5. Ordusu'nun şehri alma hakkını kazandığını savundu. Alban Tepeleri'ndeki çetin çarpışmalardan sonra ABD 36. Tümeni, 30-31 Mayıs gecesi Monte Artemisio'da savunmasız bir boşluk buldu ve şehrin önündeki son Alman hattını yardı."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Macaristan: Sürgünler Başlıyor",
+    "paragraphs": [
+     "Mayıs başına gelindiğinde Karpat Rutenyası'nın, Kuzeydoğu Macaristan'ın ve Kuzey Transilvanya'nın Yahudileri çoğu zaman tuğla fabrikalarında ve açık arazilerde kurulan gettolara zorla doldurulmuştu. Burada açlık, dayak ve saklanmış değerli eşya arayan jandarmaların son varlıklarını da durmadan yağmalamasıyla karşı karşıyaydılar. Alman ve Macar yetkililer, taşradaki Yahudileri bölge bölge Auschwitz'e taşıyacak bir demiryolu takvimi üzerinde anlaştı. Macaristan'ın 1940'ta ilhak ettiği Kuzey Transilvanya'da Kolozsvár (Cluj), Nagyvárad (Oradea) ve diğer kasabaların Yahudileri mayıs başında tuğla fabrikalarına ve gettolara kapatıldı.",
+     "15 Mayıs'ta ilk trenler yola çıktı. Tren başına 3.000 kadar kişi olmak üzere yük vagonlarına tıkıştırılan sürgünler, Kassa (Košice) üzerinden Auschwitz-Birkenau'ya götürüldü; burada trenleri kampın içine kadar getirmek için yeni bir demiryolu hattı kısa süre önce döşenmişti. Kafileler gün be gün geldi; trenlerdekilerin çoğu vardıkları gün katledildi, bir azınlık ise zorla çalıştırılmak üzere seçildi. Sürgünler temmuzda durdurulduğunda Alman raporları Macaristan'dan sürülen yaklaşık 437.000 Yahudi sayıyordu. Bu, Holokost'un en hızlı ve en büyük sürgün harekâtlarından biriydi.",
+     "Budapeşte'de Yahudi liderler umutsuzca pazarlık etmeye çalıştı. Eichmann, Yahudi kurtarma komitesinden Joel Brand'e, aralarında Doğu Cephesi için 10.000 kamyonun da bulunduğu mallar karşılığında bir milyon Yahudiyi serbest bırakmayı teklif etmişti. Brand teklifi Yahudi Ajansı temsilcilerine ve Müttefiklere iletmek için 19 Mayıs'ta uçakla İstanbul'a geldi. Almanların kendilerini Sovyetler Birliği'nden koparmaya çalıştığından şüphelenen İngilizler ve Amerikalılar pazarlığı reddetti. Budapeşte'deki tarafsız ülke diplomatları, aralarında İsviçre konsolos yardımcısı Carl Lutz'un da bulunduğu kişiler, tek tek insanları kurtarmak için koruma belgeleri vermeye başladı.",
+     "Auschwitz-Birkenau'da SS, \"Çingene aile kampı\"ndaki Romanları ve Sintileri de katletmeyi planlıyordu. 16 Mayıs'ta önceden uyarılan mahkûmlar alet, sopa ve taşlarla silahlanarak barakalarından çıkmayı reddetti. SS geri çekildi. Bu, nadir görülen bir toplu direniş eylemiydi ve bugün Roman Direniş Günü olarak anılıyor. Ama nefes alınan süre kısa oldu: aile kampı ağustos başında ortadan kaldırıldı ve orada kalanların neredeyse tamamı katledildi. Auschwitz'e sürülen 23.000 kadar Roman ve Sintinin çoğu hayatta kalamadı."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Petrol Taarruzu: Savaş Makinesinin Kalbine Darbe",
+    "paragraphs": [
+     "Alman avcı gücü zayıflayınca General Spaatz, Almanya için ölümcül olacağına inandığı hedefi vurmak için nihayet onay aldı: petrol. 12 Mayıs'ta ABD 8. Hava Ordusu'nun güçlü avcı refakatindeki 900 kadar ağır bombardıman uçağı, Orta Almanya'daki ve Bohemya'daki sentetik yakıt tesislerine saldırdı; aralarında Merseburg yakınlarındaki dev Leuna tesisleri, Böhlen, Zeitz, Lützkendorf ve Brüx vardı. Kömürü yakıta dönüştüren bu fabrikalar Almanya'nın uçak yakıtının büyük kısmını üretiyordu. Luftwaffe sıkı bir direniş gösterdi, ama baskınları durduramadı.",
+     "Silahlanma Bakanı Albert Speer hasarı incelemek için Leuna tesislerine uçtu; daha sonra teknolojik savaşın o gün karara bağlandığını yazacaktı. Ay sonunda yeni saldırılar geldi ve bunlar bütün yaz boyunca, 15. Hava Ordusu'nun Ploieşti baskınlarıyla birlikte sürdü. Sonraki aylarda Alman uçak yakıtı üretimi çarpıcı biçimde düştü; yakıt kıtlığı pilot eğitimini sekteye uğrattı, uçakları yerde bıraktı ve tankları hareketsiz kıldı. Almanya tesisleri korumak için cephelerden avcı uçakları ve uçaksavar topları çekmek zorunda kaldı; acil onarımlar için çoğu zorla çalıştırılan yüz binlerce işçi seferber edildi.",
+     "Aynı dönemde Ulaşım Planı da doruğuna ulaştı. Fransa ve Belçika'daki demiryolu merkezleri tekrar tekrar bombalandı; mayıs sonundan itibaren avcı-bombardıman uçakları Normandiya'yı yalıtmak için Seine ve Loire nehirleri üzerindeki köprüleri yıkmaya başladı. Bu baskınlarda binlerce Fransız ve Belçikalı sivil öldü. Churchill, Roosevelt'ten baskınları sınırlamasını istedi; ama Başkan, komutanların çıkarmanın başarısı için vazgeçilmez gördüğü askerî harekâtları kısıtlamayacağını bildirdi. Çoğu direnişe katılmış Fransız demiryolu işçileri de kendi sabotajlarıyla tahribata katkıda bulundu."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Overlord'dan Önceki Son Günler",
+    "paragraphs": [
+     "Mayısta Eisenhower çıkarma tarihini belirledi: 5 Haziran. Bu seçimi doğa dayatıyordu. Çıkarmalar, plajlardaki engellerin görülebilmesi için şafaktan kısa süre sonra alçak ama yükselmekte olan bir gelgite, paraşütçülerin gece atılabilmesi için de yeterince parlak bir aya ihtiyaç duyuyordu. Her ay ancak birkaç gün bu şartları sağlıyordu; ilk fırsat kaçırılırsa bir sonraki 19 Haziran civarında gelecekti. Son sözü, İskoç hava tahmincisi Albay James Stagg'in başında bulunduğu meteorologlar söyleyecekti.",
+     "15 Mayıs'ta komutanlar son planı Londra'daki St Paul's Okulu'nda, aralarında Kral VI. George'un, Churchill'in ve Güney Afrika Başbakanı Jan Smuts'un bulunduğu bir topluluğa sundu. Ay sonunda hücum birlikleri, gemiye bineceği limanların yakınında dikenli tellerle çevrili kamplara kapatıldı. Ancak şimdi gerçek haritalarla bilgilendirildiler ve hedefleri kendilerine söylendi; yer adları ise hâlâ gizleniyordu. İlk gün 160.000'e yakın askerin, yaklaşık 7.000 gemi ve teknenin taşıyıp desteklediği bir çıkarmayla karaya ayak basması planlanıyordu.",
+     "Manş'ın öbür yakasında B Ordular Grubu komutanı Mareşal Erwin Rommel, \"Atlantik Duvarı\"nı güçlendirmek için hummalı bir çaba harcıyordu. Milyonlarca mayın döşendi; plajlar çelik ve ahşap engellerle kaplandı, kıyının gerisindeki tarlalara planörlere karşı direkler dikildi. Rommel çıkarmanın ilk gün içinde plajlarda yenilgiye uğratılması gerektiğine inanıyor ve zırhlı tümenleri kıyıya yakın tutmak istiyordu. Üstü Mareşal Gerd von Rundstedt ile zırhlı birlikler komutanı General Leo Geyr von Schweppenburg ise onları bir karşı saldırı için geride tutmayı savunuyordu. Hitler kimseyi memnun etmeyen bir orta yol dayattı.",
+     "Almanlar darbenin nereye ineceğini hâlâ bilmiyordu. Fortitude Harekâtı'nın Güneydoğu İngiltere'deki hayalî ordular grubu onların dikkatini Pas-de-Calais'de tutuyor, çift taraflı ajanlar da hikâyeyi doğruluyordu. Hitler zaman zaman Normandiya'dan şüphelense de batıdaki en güçlü Alman kuvveti olan 15. Ordu, hiç gelmeyecek bir saldırıyı bekleyerek Seine'in kuzeyinde kaldı. Çıkarmalar başladıktan sonra bile Almanlar, Normandiya'nın yalnızca bir oyalama olduğuna inanarak bu orduyu haftalarca yerinde tutacaktı."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Asya ve Pasifik: Kohima Sırtı, Myitkyina, Luoyang ve Biak",
+    "paragraphs": [
+     "Kohima'da İngiliz 2. Tümeni ve Hint tugayları mayıs ayını, ilk muson yağmurları altında sırtın her tepesi için, yani Hapishane Tepesi, Kuki Karakolu, Garnizon Tepesi ve Naga Köyü için savaşarak geçirdi. 13 Mayıs'ta bir tank tenis kortuna kadar çekilerek çıkarıldı ve haftalardır orada direnen Japon sığınaklarını yok etti. Yiyeceksiz ve cephanesiz kalan Japon 31. Tümeni açlıktan kırılıyordu. 31 Mayıs'ta komutanı Satō Kōtoku, Mutaguçi'ye karşı gelerek geri çekilme emri verdi. Imphal çevresinde ise Japon 15. ve 33. Tümenleri Bişenpur'daki ve Şenam Geçidi'ndeki savunmaya kendilerini paralarcasına saldırdı. Mutaguçi tümen komutanlarını birbiri ardına görevden aldı; ama bu, sonucu değiştiremedi.",
+     "Kuzey Burma'da \"Merrill'in Yağmacıları\" ve Çinli birlikler dağların üzerinden gizli bir yürüyüşün ardından 17 Mayıs'ta Myitkyina havaalanını ele geçirdi; ancak kasabadaki Japon garnizonu direndi ve kuşatma ağustosa kadar sürecekti. Bitkin düşen ve hastalıklarla kırılan Yağmacılar, muharip bir birlik olarak fiilen tükenmişti; Stilwell de onları güçlerinin sınırlarının ötesine zorladığı için sert eleştirilere hedef oldu. 11 Mayıs'ta, ağır Amerikan baskısı altında, Yunnan'daki Çin kuvvetleri taarruza katılmak üzere Salween Nehri'ni geçti.",
+     "Çin'de Ichi-Go ilerlemeyi sürdürdü. Luoyang 25 Mayıs'ta düştü ve Henan'ın fethi tamamlandı; iki gün sonra Japonlar Changsha'yı ve onun ötesindeki Amerikan havaalanlarını hedef alan ikinci evreyi Hunan'da başlattı. Güneybatı Pasifik'te MacArthur'un kuvvetleri 17 Mayıs'ta Wakde yakınlarına, 27 Mayıs'ta da Biak'a çıktı. Biak'ta Japonlar plajlarda savaşma yönündeki eski taktiklerinden vazgeçmişti; iç kesimlerdeki mağaralarda ve sırtlarda beklediler. Adanın havaalanları için çetin bir muharebe başladı. Bu, Amerikalıların Peleliu'da, Iwo Jima'da ve Okinawa'da karşılaşacağı savunma taktiklerinin bir habercisiydi."
+    ]
+   },
+   {
+    "theater": "balkans",
+    "heading": "Balkanlar: Drvar Baskını ve Romanya'nın Gizli Görüşmeleri",
+    "paragraphs": [
+     "Yugoslavya'da Tito'nun partizanları artık dağlık bölgelerin büyük kısmını kontrol ediyor, İngilizlerden malzeme ve irtibat subayları alıyordu. Tito'nun resmî doğum günü olan 25 Mayıs'ta Almanlar, Rösselsprung (\"At Hamlesi\") Harekâtı ile onu öldürmeye ya da yakalamaya çalıştı. SS paraşütçüleri ve planör birlikleri, Tito'nun kasabanın yukarısındaki bir mağarada karargâh kurduğu Batı Bosna'daki Drvar'a indi. Saatler süren şiddetli çarpışmalardan sonra Tito karargâhıyla birlikte tepelerden kaçtı; daha sonra uçakla İtalya'ya götürüldü ve ardından İngiliz koruması altında Vis adasına yerleşti. Baskın başarısız oldu ve Tito'nun uluslararası itibarı daha da arttı.",
+     "Kızıl Ordu'yla kendi topraklarında yüz yüze gelen Romanya, gizlice bir çıkış yolu arıyordu. Kahire'de Romen temsilciler İngiliz, Amerikan ve Sovyet yetkilileriyle görüştü; Müttefikler Romanya'nın Almanya'ya karşı cephe almasını talep etti. Mareşal Antonescu hem Alman misillemesinden hem de Sovyet işgalinden korkarak tereddüt etti; ancak Kral Mihai ve muhalefet partileri ondan bağımsız harekete geçmeye hazırlanıyordu. Bu arada Amerikan bombardıman uçakları Bükreş'i ve Ploieşti'yi vurarak savaşı Romen sivillerin kapısına kadar getiriyordu.",
+     "Yunanistan'da birbirine rakip siyasi ve direniş grupları 17-20 Mayıs'ta Lübnan'da toplandı ve Georgios Papandreu başkanlığında bir ulusal birlik hükûmeti kurmayı kabul etti. Anlaşma, komünistlerin önderliğindeki direniş ile muhalifleri arasındaki derin ayrılıkları geçici olarak örttü; bu ayrılıklar kurtuluştan sonra iç savaş olarak patlak verecekti. Bu arada Alman işgalciler direniş saldırılarına Yunan köylerine yönelik vahşi misillemelerle karşılık vermeyi sürdürüyordu; bu misillemeler haziranda Distomo katliamıyla doruğa ulaşacaktı."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Türkiye: Turancılığa Karşı Baskı ve Kırım Sürgününün Gölgesi",
+   "paragraphs": [
+    "3 Mayıs'ta, yazar Sabahattin Ali ile milliyetçi yazar Nihal Atsız arasındaki hakaret davası Ankara'da sürerken, milliyetçi öğrenciler ve Atsız taraftarları şehirde yürüyüş yaptı. Hükûmet, çoğu Sovyetler Birliği'nde yaşayan Türk halklarını birleştirmeyi düşleyen Turancı hareketi, özellikle bazı mensupları 1941-42'de umutla Almanya'ya baktığı için bir tehlike olarak görüyordu. Sonraki günlerde polis, aralarında Nihal Atsız, kardeşi Necdet Sancar, Reha Oğuz Türkkan, tarihçi Zeki Velidi Togan ve on yıllar sonra Milliyetçi Hareket Partisi'nin (MHP) liderliğini yapacak genç bir subay olan Alparslan Türkeş'in de bulunduğu onlarca kişiyi tutukladı.",
+    "19 Mayıs'ta Ankara'daki Gençlik ve Spor Bayramı törenlerinde Cumhurbaşkanı İnönü, ırkçılığı ve Turancılığı alışılmadık derecede sert bir dille kınadı; bunları Türkiye'ye ve komşularıyla ilişkilerine ancak zarar verebilecek, tehlikeli ve zararlı akımlar olarak nitelendirdi. Sanıklar eylülden itibaren sıkıyönetim mahkemesinde yargılandı; verilen mahkûmiyet kararları daha sonra temyizde bozuldu. Pek çok tarihçi bu baskıyı kısmen, Kızıl Ordu Karadeniz kıyısına dayanmışken Türkiye'nin Sovyetler Birliği'ndeki Türk topraklarında gözü olmadığına dair Müttefiklere, özellikle de Moskova'ya verilmiş bir mesaj olarak görür.",
+    "Kırım Tatarlarının sürülmesi Türkiye'yi yakından ilgilendiriyordu. On sekizinci yüzyılın sonlarından beri yüz binlerce Kırım Tatarı Osmanlı İmparatorluğu'na göç etmişti; torunları Anadolu'nun ve Trakya'nın dört bir yanındaki kasabalarda yaşıyordu. 1944 sürgününün haberi onlara ancak yavaş yavaş, göçmen ağları aracılığıyla ulaştı. Sovyetlerin Boğazlar'a dair niyetlerinden kaygı duyan Ankara, Moskova'yı kışkırtabilecek her adımdan kaçındı. Türkiye'deki Kırım Tatar topluluğu için 18 Mayıs bir yas günü olacaktı. Kasım 1944'te Sovyet makamları, Türkiye sınırına yakın Güney Gürcistan'daki Ahıska Türklerini de sürecekti.",
+    "İstanbul, Holokost'un en tuhaf olaylarından birine de sahne oldu. 19 Mayıs'ta Joel Brand, Eichmann'ın Yahudilerin hayatını kamyonlar ve başka mallar karşılığında takas etme teklifiyle Viyana'dan geldi. Filistin Yahudi Ajansı temsilcileriyle görüştü; ancak Türk yetkililer onun uzun süre kalmasına izin vermek istemedi ve Brand, İngilizlerin haziranda kendisini tutuklayacağı Suriye'deki Halep'e geçti. Bu arada küçük tekneler, Romanya limanlarından Karadeniz üzerinden İstanbul'a Yahudi mülteciler getirmeyi sürdürüyordu; bunların pek çoğunun buradan Filistin'e geçmesine izin verildi."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "…O gün teknolojik savaşın sonucu belli oldu.",
+    "speaker": "Albert Speer",
+    "role": "Alman Silahlanma ve Savaş Üretimi Bakanı",
+    "date": "1969",
+    "context": "Speer'in anıları (İngilizcesi: Inside the Third Reich, 1970); 12 Mayıs 1944'te sentetik yakıt tesislerine yapılan Amerikan saldırısını anlatır (çeviri).",
+    "sourceIds": [
+     "g10-123"
+    ]
+   },
+   {
+    "quote": "Monte Cassino'nun kırmızı gelincikleri / Çiy yerine Polonya kanı içti.",
+    "speaker": "Feliks Konarski",
+    "role": "Polonya 2. Kolordusu'nda görev yapan Polonyalı şair ve asker-sanatçı",
+    "date": "1944-05-18",
+    "context": "Muharebenin sona erdiği gece yazılan ve bestesi Alfred Schütz'e ait \"Monte Cassino'nun Kırmızı Gelincikleri\" şarkısının ilk dizeleri (çeviri).",
+    "sourceIds": [
+     "g10-073",
+     "g10-130"
+    ]
+   },
+   {
+    "quote": "Biz Polonyalı askerler / Sizin ve bizim özgürlüğümüz için / Ruhumuzu Tanrı'ya / Bedenimizi İtalya toprağına / Kalbimizi Polonya'ya verdik.",
+    "speaker": "Monte Cassino Polonya Savaş Mezarlığı kitabesi",
+    "role": "Polonya 2. Kolordusu askerlerinin anıtı",
+    "date": "1945",
+    "context": "Mayıs 1944'te ölen bin kadar Polonyalı askerin yattığı, manastırın eteğindeki mezarlıkta yer alan kitabe (çeviri).",
+    "sourceIds": [
+     "g10-073",
+     "g10-130"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Brian Glyn Williams",
+    "work": "The Crimean Tatars: The Diaspora Experience and the Forging of a Nation (2001)",
+    "point": "Williams, toplu ihanet suçlamasının bir bahane olduğunu savunur: bazı Tatarların iş birliğine karşılık pek çoğu Kızıl Ordu'da ve partizanlarla birlikte savaşmıştı; Türkiye'nin karşısındaki stratejik bir yarımadada yaşayan Müslüman ve Türk bir halka duyulan Sovyet kuşkusu da bütün milleti yurdundan sökme kararında etkili olmuştu.",
+    "sourceIds": [
+     "g10-126"
+    ]
+   },
+   {
+    "historian": "Christian Gerlach ve Götz Aly",
+    "work": "Das letzte Kapitel (2002)",
+    "point": "Gerlach ve Aly, Macar devletinin Macaristan Yahudilerinin yok edilmesinde edilgen bir araç değil, etkin bir ortak olduğunu vurgular: Almanya emek gücü ve yağma peşindeyken Macar yetkililer kendi milliyetçi ve ekonomik hedeflerini, özellikle Yahudi mallarına el konulup yeniden dağıtılmasını izliyordu.",
+    "sourceIds": [
+     "g10-093"
+    ]
+   },
+   {
+    "historian": "Carlo D'Este",
+    "work": "Fatal Decision: Anzio and the Battle for Rome (1991)",
+    "point": "D'Este, Clark'ın 26 Mayıs'ta 6. Kolordu'yu Valmontone'de Alman 10. Ordusu'nun geri çekilme yolunu kesmek yerine Roma'ya yöneltme kararını sert biçimde eleştirir; Clark'ın bir orduyu yok etme fırsatını Ebedî Şehre ilk giren olmanın prestijine feda ettiğini savunur.",
+    "sourceIds": [
+     "g10-018"
+    ]
+   },
+   {
+    "historian": "Adam Tooze",
+    "work": "The Wages of Destruction: The Making and Breaking of the Nazi Economy (2006)",
+    "point": "Tooze, Mayıs 1944'ten itibaren sentetik yakıt tesislerine yapılan Müttefik saldırısının Alman savaş ekonomisini en zayıf noktasından vurduğunu ve ardından gelen yakıt üretimi çöküşünün Almanya'nın savaşma yeteneğini başka hiçbir bombardıman kampanyasının yapamadığı ölçüde felç ettiğini savunur.",
+    "sourceIds": [
+     "g10-129"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 191.000",
+    "label": "NKVD raporlarına göre 18-20 Mayıs'ta sürülen Kırım Tatarı"
+   },
+   {
+    "value": "≈ %20-46",
+    "label": "Sürgünün ilk yıllarında ölen sürgünlerin tahmini oranı (Sovyet belgeleri ile Kırım Tatarlarının araştırmaları)"
+   },
+   {
+    "value": "≈ 437.000",
+    "label": "15 Mayıs ile temmuz başı arasında neredeyse tamamı Auschwitz'e olmak üzere Macaristan'dan sürülen Yahudi"
+   },
+   {
+    "value": "10.000",
+    "label": "Joel Brand'in taşıdığı \"kan karşılığı mal\" teklifinde Eichmann'ın istediği kamyon sayısı"
+   },
+   {
+    "value": "≈ 1.600",
+    "label": "11 Mayıs saat 23.00'te Diadem Harekâtı'nı başlatan Müttefik topu"
+   },
+   {
+    "value": "≈ 1.000",
+    "label": "Monte Cassino muharebelerinde ölen Polonyalı asker"
+   },
+   {
+    "value": "≈ 900",
+    "label": "12 Mayıs'ta Alman sentetik yakıt tesislerine gönderilen ABD ağır bombardıman uçağı"
+   }
+  ],
+  "whyItMatters": "Mayıs 1944, savaşın son evresinin iki yüzünü birden gösterdi. Savaş alanında Müttefikler her yerde kazanıyordu: Kırım geri alındı, Gustav Hattı yarıldı, Roma ulaşılabilir hâle geldi ve petrol taarruzu, Fransa çıkarmasından hemen önce Alman savaş makinesinin can damarını kurutmaya başladı. Ne var ki zafer suçları durdurmadı. Stalin, birkaç kişinin eylemleri yüzünden bütün bir halkı, Kırım Tatarlarını cezalandırdı; Macaristan Yahudilerinin Auschwitz'e sürgünü de daha önce görülmemiş bir hızla başladı. Türkiye için bu ay, içeride Turancılığa karşı sert bir dönüşü, Ankara'nın artık yaklaşan galiplerle iyi ilişkiler istediğine dair bir işareti ve Sovyet yönetimi altındaki Türk halklarının kaderine dair acı bir hatırlatmayı beraberinde getirdi."
+ },
+ "sourceIds": [
+  "g10-009",
+  "g10-011",
+  "g10-017",
+  "g10-018",
+  "g10-019",
+  "g10-023",
+  "g10-027",
+  "g10-028",
+  "g10-030",
+  "g10-031",
+  "g10-044",
+  "g10-045",
+  "g10-046",
+  "g10-047",
+  "g10-049",
+  "g10-050",
+  "g10-054",
+  "g10-058",
+  "g10-060",
+  "g10-061",
+  "g10-063",
+  "g10-064",
+  "g10-066",
+  "g10-067",
+  "g10-073",
+  "g10-074",
+  "g10-075",
+  "g10-076",
+  "g10-079",
+  "g10-082",
+  "g10-083",
+  "g10-084",
+  "g10-090",
+  "g10-092",
+  "g10-093",
+  "g10-099",
+  "g10-100",
+  "g10-101",
+  "g10-103",
+  "g10-107",
+  "g10-110",
+  "g10-111",
+  "g10-112",
+  "g10-114",
+  "g10-116",
+  "g10-117",
+  "g10-118",
+  "g10-123",
+  "g10-126",
+  "g10-127",
+  "g10-128",
+  "g10-129",
+  "g10-130",
+  "g10-131",
+  "g10-132",
+  "g10-133",
+  "g10-134",
+  "g10-135",
+  "g10-136",
+  "g10-137"
+ ]
+}

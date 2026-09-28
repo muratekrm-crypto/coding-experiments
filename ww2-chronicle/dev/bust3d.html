@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>3D bust test</title>
+<style>html,body{margin:0;background:#050506}#out{display:block}</style></head>
+<body><canvas id="out" width="1440" height="720"></canvas>
+<script src="../assets/film/core.js"></script>
+<script>NF.assetBase = '../';</script>
+<script src="../assets/film/figures.js"></script>
+<script src="../assets/film/bust3d.js"></script>
+<script src="../assets/film/bust3d_style.js"></script>
+<script>
+(async function(){
+  await NF.B3.init('../');
+  const out = document.getElementById('out').getContext('2d');
+  window.shot = function(list){
+    // list: [{who, face, key, rim1, rim2, mouth, blink, frame}]
+    out.fillStyle = '#060607'; out.fillRect(0,0,1440,720);
+    const n = list.length, w = 1440 / n;
+    list.forEach((o, i) => {
+      const cv = NF.B3.render(Object.assign({ size: 720 }, o));
+      if (cv) out.drawImage(cv, 0, 0, 720, 720, i * w + (w - 720 * Math.min(1, w/720))/2, 0, 720 * Math.min(1, w/720), 720 * Math.min(1, w/720));
+    });
+    return true;
+  };
+  window.ready = NF.B3.ready;
+  window.failed = NF.B3.failed;
+})();
+</script></body></html>

@@ -1,0 +1,634 @@
+{
+ "id": "1944-04",
+ "year": 1944,
+ "month": 4,
+ "theaters": [
+  "europe-east",
+  "southeast-asia",
+  "pacific",
+  "china",
+  "holocaust",
+  "europe-west",
+  "air-war",
+  "diplomacy",
+  "turkey"
+ ],
+ "en": {
+  "title": "Turkey Stops the Chrome, the Red Army Retakes Crimea",
+  "dek": "Under Allied pressure Turkey halted chrome sales to Germany; the Red Army freed Odessa and most of Crimea; Kohima was besieged; MacArthur leapt to Hollandia; and two prisoners escaped Auschwitz to warn the world.",
+  "summary": [
+   "In April 1944 the pressure on Germany and its partners grew on every side. The Red Army liberated Odessa on 10 April and in less than a week broke into Crimea, driving the German and Romanian 17th Army back into the fortress of Sevastopol. Soviet troops entered Romania itself. Under strong British and American pressure, neutral Turkey announced on 20 April that it would stop exporting chromium ore—an essential ingredient of armour steel—to Germany. In Britain, preparations for the invasion of France reached fever pitch, marred on 28 April by a disaster during a rehearsal off the Devon coast, where German torpedo boats killed hundreds of American soldiers and sailors.",
+   "In Asia, the fighting was fierce. At Kohima, in north-east India, a small British and Indian garrison held out for two weeks against a Japanese division until relieved on 18 April, while Imphal remained besieged. On 22 April General MacArthur's forces leapt some 700 km along the New Guinea coast to Hollandia, bypassing tens of thousands of Japanese troops. In China, Japan launched Operation Ichi-Go, the largest offensive in its history. And in occupied Europe, as Hungary began to herd its Jews into ghettos, two young Slovak Jews, Rudolf Vrba and Alfréd Wetzler, escaped from Auschwitz and wrote the first detailed report on the camp to reach the outside world."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-04-02",
+    "text": "As Soviet troops cross into north-eastern Romania, Foreign Minister Molotov declares that the USSR does not seek to annex Romanian territory or change its social order."
+   },
+   {
+    "date": "1944-04-05",
+    "text": "The US Fifteenth Air Force bombs the Ploiești oil refineries in Romania for the first time since the costly low-level raid of August 1943; the Japanese begin their assault on Kohima the same night."
+   },
+   {
+    "date": "1944-04-06",
+    "text": "At Izieu, near Lyon, the Gestapo under Klaus Barbie raids a children's home and arrests 44 Jewish children and 7 adults; nearly all will be murdered at Auschwitz."
+   },
+   {
+    "date": "1944-04-07",
+    "text": "Rudolf Vrba and Alfréd Wetzler hide in a woodpile inside Auschwitz-Birkenau; on 10 April they slip out of the camp area and begin an 11-day trek to Slovakia."
+   },
+   {
+    "date": "1944-04-08",
+    "text": "The 4th Ukrainian Front opens the Crimean offensive, attacking across the Perekop isthmus and the Sivash lagoons."
+   },
+   {
+    "date": "1944-04-09",
+    "text": "US Secretary of State Cordell Hull, in a radio address, warns neutral countries that the Allies will no longer tolerate their supplying Germany."
+   },
+   {
+    "date": "1944-04-10",
+    "text": "The 3rd Ukrainian Front liberates Odessa, occupied since October 1941 by Romanian and German forces."
+   },
+   {
+    "date": "1944-04-11",
+    "text": "The Separate Coastal Army liberates Kerch in eastern Crimea."
+   },
+   {
+    "date": "1944-04-12",
+    "text": "King Victor Emmanuel III of Italy announces that he will hand his powers to his son Umberto once Rome is liberated."
+   },
+   {
+    "date": "1944-04-13",
+    "text": "Soviet troops liberate Simferopol, the Crimean capital, as well as Feodosia and Yevpatoria."
+   },
+   {
+    "date": "1944-04-14",
+    "text": "Britain and the United States deliver notes to Turkey warning that continued chrome exports to Germany will bring blockade measures; the same day Eisenhower takes over direction of the strategic bomber forces for the invasion."
+   },
+   {
+    "date": "1944-04-15",
+    "text": "General Nikolai Vatutin dies in Kiev of the wounds he received in February; in western Ukraine the German 'fortress' of Tarnopol falls."
+   },
+   {
+    "date": "1944-04-16",
+    "text": "Hungarian authorities begin forcing Jews into ghettos, starting in Carpathian Ruthenia and north-eastern Hungary."
+   },
+   {
+    "date": "1944-04-17",
+    "text": "Britain bans all foreign diplomats, except those of the US and USSR, from sending uncensored messages or couriers abroad, to protect the secret of the invasion."
+   },
+   {
+    "date": "1944-04-17",
+    "text": "On the night of 17–18 April Japanese troops cross the Yellow River in Henan, opening Operation Ichi-Go, the largest offensive of Japan's war in China."
+   },
+   {
+    "date": "1944-04-18",
+    "text": "Troops of the British 2nd Division break through to the exhausted defenders of Kohima's Garrison Hill, ending the first phase of the siege."
+   },
+   {
+    "date": "1944-04-20",
+    "text": "Foreign Minister Numan Menemencioğlu informs the British and American ambassadors that Turkey will stop all chrome exports to Germany from 21 April."
+   },
+   {
+    "date": "1944-04-21",
+    "text": "Colonel General Hans-Valentin Hube, whose 1st Panzer Army had just broken out of Soviet encirclement, is killed in an air crash after receiving a decoration from Hitler."
+   },
+   {
+    "date": "1944-04-22",
+    "text": "US forces land at Hollandia and Aitape on the north coast of New Guinea, far behind the Japanese 18th Army; in Italy, a new Badoglio government including the anti-fascist parties is formed."
+   },
+   {
+    "date": "1944-04-25",
+    "text": "In Žilina, Slovakia, Vrba and Wetzler begin dictating their report on Auschwitz to Jewish leaders, warning that Hungary's Jews are next."
+   },
+   {
+    "date": "1944-04-28",
+    "text": "Exercise Tiger: German torpedo boats attack a convoy of landing ships rehearsing for D-Day in Lyme Bay, off Devon; 749 American servicemen are killed."
+   },
+   {
+    "date": "1944-04-29",
+    "text": "US carriers strike Truk again, destroying most of the aircraft the Japanese had flown in to replace their February losses."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Odessa and Crimea: The Black Sea Coast Freed",
+    "paragraphs": [
+     "The Red Army's spring offensive rolled on along the Black Sea. On 10 April General Malinovsky's 3rd Ukrainian Front liberated Odessa, the great port that Romanian and German forces had held since October 1941. Under Romanian rule the city had witnessed one of the worst massacres of Jews of the war in October 1941, and tens of thousands more had been deported to camps in Transnistria. Now survivors and partisans who had hidden in the catacombs beneath the city came out to meet the Soviet troops.",
+     "Two days earlier, on 8 April, General Fyodor Tolbukhin's 4th Ukrainian Front had attacked Crimea from the north, across the narrow Perekop isthmus and the shallow, salty Sivash lagoons, while the Separate Coastal Army of General Andrei Yeryomenko struck from the Kerch peninsula in the east. The defences of the German 17th Army, which included many Romanian troops, collapsed within days. Kerch fell on 11 April, and Simferopol, Feodosia and Yevpatoria on 13 April. By mid-April the survivors had fallen back into Sevastopol, which Hitler ordered them to hold at all costs.",
+     "In western Ukraine, the German 1st Panzer Army completed its fighting escape from the Kamenets-Podolsky pocket in early April, linking up with SS panzer divisions sent from France near Buchach. It was a rare German success, but it could not change the overall picture. The encircled 'fortress' of Tarnopol fell in mid-April with almost its entire garrison lost. Hube, the panzer army's commander, was killed on 21 April when his aircraft crashed just after Hitler had decorated him. On 15 April Nikolai Vatutin, the Soviet general wounded by Ukrainian nationalist insurgents in February, died in Kiev.",
+     "Soviet troops had now crossed the Prut into Romania itself. On 2 April Molotov declared that the Soviet Union had no intention of annexing Romanian territory or changing the country's social order, and that its troops had entered only because of military necessity—words designed to encourage Romania to change sides. In the following weeks, heavy fighting around Târgu Frumos and Iași halted the Soviet advance into Romania for the time being. The Romanian dictator, Marshal Ion Antonescu, stayed loyal to Hitler, but secret Romanian contacts with the Allies multiplied."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Kohima and Imphal: The Sieges",
+    "paragraphs": [
+     "The Japanese 31st Division under Lieutenant General Satō Kōtoku reached Kohima, a hill station on the road from Imphal to the railhead at Dimapur, in early April. Its garrison consisted of some 1,500 fighting men—mostly the 4th Battalion of the Royal West Kent Regiment, the Assam Regiment and the Assam Rifles—plus hundreds of non-combatants. From 5 April they were surrounded on a ridge only a few hundred metres long. Water was so short that it had to be rationed by the cupful, and the wounded lay in the open under fire.",
+     "Some of the most savage fighting of the whole war took place around the District Commissioner's bungalow, where the two sides fought across a tennis court only a few metres wide, throwing grenades at each other at point-blank range. The perimeter shrank day by day to a small area around Garrison Hill. On 18 April the leading troops of the British 2nd Division, pushing up the road from Dimapur, broke through to the defenders. The siege was over, but the battle for Kohima was not: the Japanese still held much of the ridge, and weeks of fighting lay ahead.",
+     "The courage of the local Naga people was vital. Naga villagers carried supplies, guided British patrols, gathered intelligence and cared for wounded soldiers, often at great risk. The Japanese, who had hoped to live off the land, found little food in the hills. Hunger would soon become the Japanese soldiers' most relentless enemy. British officials who served there, among them the district's senior British administrator, Charles Pawsey, who stayed with the garrison throughout the siege, later paid tribute to the Nagas' loyalty.",
+     "At Imphal, some 60 km to the south, four British and Indian divisions were surrounded on the plain by the Japanese 15th and 33rd Divisions. Unlike Kohima's garrison, they could be supplied by air, and transport aircraft flew in food, ammunition and reinforcements and flew out the wounded. The Japanese attacked hills and villages around the edge of the plain—at Nunshigum, on 13 April, British tanks and Indian infantry retook a vital ridge—but they could not break into the plain. Slim now waited for the Japanese to exhaust themselves before the monsoon.",
+     "Far to the south, the Chindits' strongholds behind Japanese lines were fighting their own battles, and in the north Stilwell's Chinese troops advanced slowly towards Myitkyina. Everywhere in Burma, the war had become a contest of supply—and the Allies, with their aircraft, were winning it. The Chindit brigades, cut off from any normal supply line, depended entirely on air drops, and as the weeks passed disease and exhaustion took an ever heavier toll on them."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Hollandia: MacArthur's Great Leap",
+    "paragraphs": [
+     "General MacArthur had planned to advance along the New Guinea coast step by step, but in early 1944 his codebreakers gave him a priceless advantage. Decoded Japanese army messages—part of the intelligence known as Ultra—showed that the Japanese expected the next landing at Hansa Bay or Wewak, where they had concentrated their 18th Army, and that Hollandia, far to the west, was held mainly by base and air units. The Japanese army's codes had become readable largely because Australian troops had found a complete set of buried code books at Sio, on the New Guinea coast, in January.",
+     "MacArthur decided to jump right over the enemy. On 22 April, supported by the carriers of the US Pacific Fleet, American troops landed at two points near Hollandia and at Aitape, a leap of some 700 km beyond the nearest Allied positions. The Japanese, surprised, fled into the jungle. Hollandia's airfields, where hundreds of Japanese aircraft had been destroyed by American bombers in the weeks before, were captured within days. The Japanese 18th Army, some 50,000 men, was cut off behind the landings.",
+     "Hollandia became a vast base for MacArthur's next advances and, later, his headquarters. For the Japanese stranded in the jungle, the result was catastrophic: many of those who fled west from Hollandia died of hunger and disease on the march. The operation showed how intelligence, air power and carrier support now allowed the Americans to choose where to fight and to leave whole Japanese armies behind, isolated and useless. Allied engineers soon turned the swampy lakeside at Hollandia into a sprawling complex of airfields, docks, depots and hospitals.",
+     "In the central Pacific, US carriers returned to Truk on 29–30 April and destroyed most of the aircraft the Japanese had flown in to replace their February losses. The Japanese navy, meanwhile, was reorganising for a decisive battle. Admiral Toyoda Soemu would be named commander of the Combined Fleet at the beginning of May. Under him the navy prepared a plan, 'A-Go', to lure the American fleet into a decisive battle near the Palaus or the Marianas, where land-based aircraft could support the Japanese carriers."
+    ]
+   },
+   {
+    "theater": "china",
+    "heading": "Ichi-Go: Japan's Last Great Offensive in China",
+    "paragraphs": [
+     "On the night of 17–18 April Japanese troops crossed the Yellow River in Henan province. It was the opening of Operation Ichi-Go ('Number One'), the largest land offensive in Japan's history, eventually involving some 500,000 men. Its aims were to destroy the American air bases in southern China, from which bombers were attacking Japanese shipping and would soon be able to reach Japan itself, and to open a land corridor from Manchuria and northern China to French Indochina, since Japan's sea routes were being cut by American submarines.",
+     "The first phase struck Henan, a province still devastated by the famine of 1942–43, in which millions had died. The Chinese armies there were poorly fed and hated by the peasants, from whom they had requisitioned grain even during the famine. As the Chinese troops retreated in disorder, some villagers attacked and disarmed them. The American journalist Theodore White, who had reported on the famine, later described how years of requisitions and abuse had earned the army the peasants' hatred. Zhengzhou fell within days, and by May Japanese columns were advancing on the ancient city of Luoyang.",
+     "Ichi-Go exposed the weakness of Chiang Kai-shek's Nationalist army, exhausted after seven years of war and starved of equipment, since most Allied supplies went to Europe and only a trickle crossed the Hump. It also deepened the quarrel between Chiang and General Stilwell, who blamed the Chinese leadership, and it strengthened the position of Mao Zedong's Communists, who expanded their base areas behind Japanese lines as Nationalist authority collapsed. Roosevelt would soon press Chiang to give Stilwell command of all Chinese forces—a demand that led to a bitter crisis later in the year."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Escape from Auschwitz: The Warning That Came Too Late",
+    "paragraphs": [
+     "On 7 April two young Slovak Jews who had been prisoners in Auschwitz since 1942, Rudolf Vrba and Alfréd Wetzler, hid in a cavity inside a stack of timber in the Birkenau construction area. Friends had sprinkled the area with tobacco soaked in petrol to confuse the guard dogs. For three days they lay still while the SS searched; on the night of 10 April, when the search was called off, they slipped out and began an 11-day trek on foot through southern Poland to the Slovak border. Both men had worked in camp jobs that allowed them to watch the arrival of the transports and to memorise figures.",
+     "In Žilina, from 25 April, they dictated a detailed report to the local Jewish council: the layout of the camp, the arrival of transports, the selections on the ramp and the mass murder of those not chosen for work, with estimates of the number of victims by country. Vrba had seen the SS preparing to receive huge new transports and warned that Hungary's Jews were next. The Vrba–Wetzler report is one of the most important documents of the Holocaust. Together with accounts by later escapees, it became known as the 'Auschwitz Protocols'.",
+     "The warning spread slowly. Copies reached Jewish leaders in Budapest by the end of April or in May, and later Switzerland, the Vatican and the Allies. Some of those who read it in Budapest did not make it public, a decision that remains controversial. Meanwhile, from 16 April, the Hungarian gendarmerie began forcing Jews in Carpathian Ruthenia and north-eastern Hungary into overcrowded ghettos, brickyards and makeshift camps, stripping them of their property. In late April Eichmann also summoned Joel Brand, of Budapest's Jewish rescue committee, and proposed to trade Jewish lives for goods, including trucks.",
+     "In France, too, the persecution went on to the end. On 6 April, on orders from the Gestapo chief in Lyon, Klaus Barbie, German police raided a children's home in the village of Izieu, where Jewish children had been hidden. Forty-four children, aged from about four to seventeen, and seven adults were deported; only one adult survived. In 1987 a French court sentenced Barbie to life imprisonment for crimes against humanity, the Izieu raid being a central charge."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Countdown to D-Day: Secrecy, Rehearsals and Disaster in Lyme Bay",
+    "paragraphs": [
+     "By April southern England had become one huge military camp. Well over a million American soldiers had arrived in Britain, and roads, fields and harbours were packed with troops, vehicles and landing craft. To protect the secret, the British government banned visitors from a coastal strip from the Wash to Land's End from 1 April, and on 17 April stopped foreign diplomats—except those of the United States and the Soviet Union—from sending uncensored messages or couriers abroad. On 7 April Montgomery presented the invasion plan to the senior commanders in a large exercise at St Paul's School in London.",
+     "Meanwhile Operation Fortitude, the great deception plan, tried to convince the Germans that the main blow would fall on the Pas-de-Calais, the part of France closest to England. A fictitious 'First US Army Group', supposedly commanded by General George S. Patton, was created with fake radio traffic and reports from double agents controlled by British intelligence. German intelligence swallowed much of it. Another strand, Fortitude North, suggested a landing in Norway, helping to keep large German forces tied down there.",
+     "The rehearsals were dangerous. On the night of 27–28 April, during Exercise Tiger, a practice for the landing on Utah Beach at Slapton Sands in Devon, a convoy of tank landing ships in Lyme Bay was attacked by German fast torpedo boats (E-boats). Two ships sank and others were damaged. By the official count 749 American soldiers and sailors died—more than would be killed on Utah Beach on D-Day itself. Many men drowned because they had never been shown how to wear their life belts properly. The disaster was kept secret for fear of revealing the invasion plans, and for decades it was little known.",
+     "The French were preparing too. In April de Gaulle took control of the Free French armed forces, pushing aside his rival General Henri Giraud, and the resistance movements inside France were being organised into the French Forces of the Interior. Their task on D-Day would be to cut railways, telephone lines and roads. The BBC would tell them when to act through coded 'personal messages' broadcast in its French service."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Rails and Oil: The Bombers Prepare the Invasion",
+    "paragraphs": [
+     "On 14 April Eisenhower took over the direction of the Allied strategic bombers for the invasion. Under the Transportation Plan, British and American bombers now attacked railway yards, repair shops and bridges across northern France and Belgium night after night. The raids steadily reduced the capacity of the French railways, but they also killed thousands of French and Belgian civilians who lived near the targets. Churchill and some members of the British cabinet worried that the deaths would turn the French against the Allies; Roosevelt would later decline to intervene in what he considered a military decision.",
+     "At the same time the US Fifteenth Air Force, flying from Italy, began bombing the Romanian oil refineries at Ploiești, Germany's most important source of natural oil, with a first major raid on 5 April. The attacks, repeated many times over the following months, cut German fuel supplies and prepared the ground for the great offensive against Germany's synthetic-oil plants in May. Ringed by heavy anti-aircraft guns and smoke screens, Ploiești was among the most dangerous targets in Europe.",
+     "The Luftwaffe was fighting a losing battle on every front. Its daylight fighter force was shrinking under attrition, and its bombers, which had been sent against London in the 'Baby Blitz', were being worn down with little result. By late April the Allies had air superiority over Western Europe—a precondition for Overlord that had seemed far from certain only a few months earlier. In the first months of 1944 the Luftwaffe lost thousands of aircrew, among them many of its most experienced fighter pilots and commanders."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Neutrals Squeezed, Italy Reorganised, Finland Refuses",
+    "paragraphs": [
+     "On 9 April Secretary of State Cordell Hull gave a radio address on American foreign policy in which he warned the neutral countries that the Allies would no longer accept their supplying Germany with vital materials. The message was aimed at Sweden, Switzerland, Spain, Portugal and Turkey. Spain agreed at the beginning of May to cut its wolfram exports sharply in return for the resumption of American oil deliveries. Turkey's answer came on 20 April. Sweden and Switzerland, whose trade with Germany was bound up with their own economic survival, bargained harder and reduced their exports only step by step.",
+     "In Italy, King Victor Emmanuel III, discredited by his long collaboration with Mussolini, announced on 12 April that he would hand his powers to his son Umberto as 'Lieutenant General of the Realm' once Rome was liberated. On 22 April Marshal Badoglio formed a new government that, for the first time, included all six anti-fascist parties of the Committee of National Liberation, among them the Communists and the Socialists. The monarchy's future was left open; it would be settled only by the referendum of June 1946, in which Italians voted for a republic.",
+     "Finland, after weeks of hesitation, rejected the Soviet armistice terms in April, judging the reparations impossible and the demand to intern German troops unenforceable. The decision left the country exposed to a Soviet summer offensive. Finland's leaders hoped that their fortified lines on the Karelian Isthmus would hold until a better moment for peace. In Moscow, Stalin was preparing the blows of the summer, and he assured Churchill and Roosevelt that the Red Army would launch a major offensive to coincide with the landing in France."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Turkey: The Chrome Decision",
+   "paragraphs": [
+    "Chromium is essential for hardening steel—for armour plate, gun barrels, ball bearings and aircraft engines. Germany had almost no chrome of its own and depended on imports from the Balkans and from Turkey, then one of the world's leading producers. Under an agreement signed in October 1941, Turkey had undertaken to deliver chrome ore to Germany from 1943, after the expiry of an earlier contract that reserved its output for Britain, in exchange for German weapons and industrial goods. The British and Americans had tried to limit these sales by buying up as much Turkish chrome as they could, at high prices.",
+    "Albert Speer, Hitler's armaments minister, warned in late 1943 that if supplies from the Balkans and Turkey were cut off, Germany's stocks of chrome would last only a matter of months. For the Allies, stopping Turkish chrome was therefore one of the most effective blows they could strike without firing a shot. On 9 April Secretary of State Cordell Hull warned the neutrals publicly, and on 14 April Britain and the United States delivered notes to Ankara warning that if the exports continued, they would apply to Turkey the blockade measures used against other neutrals that supplied the enemy. Turkey, denied British arms since February, could not afford a complete break with the Western powers while Soviet armies stood on the Romanian border.",
+    "On 20 April Foreign Minister Numan Menemencioğlu informed the British and American ambassadors that Turkey would stop all chrome exports to Germany from the following day. Germany protested bitterly, and Ambassador Franz von Papen warned of consequences, but Berlin no longer had the strength to threaten Turkey. In the following weeks Ankara also began to reduce its other exports to Germany. The decision marked a clear turn in Turkish policy: after years of careful balancing, Turkey was moving, slowly and cautiously, towards the Allied side—a course that would lead to the break of diplomatic relations with Germany in August 1944.",
+    "At home, tension was rising between the government and pan-Turkist nationalists, some of whom had openly sympathised with Germany. In late April a libel case brought by the writer Sabahattin Ali against the nationalist writer Nihal Atsız opened in Ankara. Its hearings became the scene of nationalist demonstrations that would lead, in May, to a sweeping crackdown by İnönü's government."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "I want to go on living even after my death!",
+    "speaker": "Anne Frank",
+    "role": "Jewish girl of fourteen in hiding in Amsterdam",
+    "date": "1944-04-05",
+    "context": "Diary entry written in the 'Secret Annexe', where she dreamed of becoming a writer; four months later the hiding place was betrayed (translation by B. M. Mooyaart-Doubleday).",
+    "sourceIds": [
+     "g10-115"
+    ]
+   },
+   {
+    "quote": "Who has inflicted this upon us? Who has made us Jews different to all other people? Who has allowed us to suffer so terribly up till now?",
+    "speaker": "Anne Frank",
+    "role": "Jewish girl of fourteen in hiding in Amsterdam",
+    "date": "1944-04-11",
+    "context": "Diary entry written after a burglary in the building had terrified the eight people in hiding (translation by B. M. Mooyaart-Doubleday).",
+    "sourceIds": [
+     "g10-115"
+    ]
+   },
+   {
+    "quote": "When you go home, tell them of us and say, for your tomorrow, we gave our today.",
+    "speaker": "John Maxwell Edmonds",
+    "role": "British classicist; author of the Kohima epitaph",
+    "date": "1944",
+    "context": "Epitaph adapted from Edmonds's lines and carved on the memorial of the British 2nd Division at Kohima, where the siege was broken on 18 April 1944.",
+    "sourceIds": [
+     "g10-099",
+     "g10-122"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Selim Deringil",
+    "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+    "point": "Deringil presents Turkey's wartime choices as the policy of a weak state trying to survive between great powers; in this light the chrome decision of April 1944 was a carefully timed concession, made when an Allied victory was clear and Germany could no longer punish Turkey.",
+    "sourceIds": [
+     "g10-031"
+    ]
+   },
+   {
+    "historian": "Edward J. Drea",
+    "work": "MacArthur's ULTRA: Codebreaking and the War against Japan, 1942–1945 (1992)",
+    "point": "Drea shows that decrypted Japanese army messages revealed both where the Japanese expected the next landing and how weakly Hollandia was held, making MacArthur's long leap of April 1944 one of the clearest cases of intelligence shaping a campaign.",
+    "sourceIds": [
+     "g10-106"
+    ]
+   },
+   {
+    "historian": "Rana Mitter",
+    "work": "China's War with Japan, 1937–1945: The Struggle for Survival (2013)",
+    "point": "Mitter argues that Ichi-Go, coming after the Henan famine, exposed and deepened the exhaustion of the Nationalist state, badly damaged Chiang Kai-shek's standing with the Americans and weakened the Nationalists for the civil war that followed Japan's defeat.",
+    "sourceIds": [
+     "g10-110"
+    ]
+   },
+   {
+    "historian": "Jonathan Freedland",
+    "work": "The Escape Artist (2022)",
+    "point": "Freedland shows how the Vrba–Wetzler report, which gave the first detailed eyewitness account of Auschwitz and warned of the coming deportation of Hungary's Jews, was delayed, kept quiet or disbelieved by many who received it, so that its warning came too late for most of those it was meant to save.",
+    "sourceIds": [
+     "g10-114"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "21 April",
+    "label": "Day from which Turkey stopped all chrome exports to Germany"
+   },
+   {
+    "value": "≈ 500,000",
+    "label": "Japanese troops eventually committed to Operation Ichi-Go, Japan's largest offensive of the war"
+   },
+   {
+    "value": "749",
+    "label": "US servicemen killed in the Exercise Tiger disaster in Lyme Bay, 28 April (official figure)"
+   },
+   {
+    "value": "44",
+    "label": "Jewish children arrested at the Izieu children's home on 6 April"
+   },
+   {
+    "value": "≈ 700 km",
+    "label": "Length of MacArthur's leap along the New Guinea coast to Hollandia, 22 April"
+   },
+   {
+    "value": "≈ 1,500",
+    "label": "Fighting men of the Kohima garrison besieged from 5 to 18 April"
+   },
+   {
+    "value": "11 days",
+    "label": "Vrba and Wetzler's trek on foot from Auschwitz to Slovakia"
+   }
+  ],
+  "whyItMatters": "April 1944 showed the Allies winning with every tool of war. Economic pressure, rather than battle, persuaded Turkey to stop the chrome that German armour depended on, and pushed Ankara towards the Allied camp. The liberation of Odessa and most of Crimea gave the Soviet Union back the Black Sea coast and brought the war to Romania. At Kohima and Imphal, the Japanese invasion of India stalled against defenders supplied by air, while Hollandia showed how intelligence and sea power let the Americans bypass whole armies. At the same time Ichi-Go revealed the fragility of Nationalist China, and the Vrba–Wetzler report gave the world a detailed warning of Auschwitz just as the deportation of Hungary's Jews was about to begin."
+ },
+ "tr": {
+  "title": "Türkiye Kromu Kesiyor, Kızıl Ordu Kırım'ı Geri Alıyor",
+  "dek": "Müttefik baskısıyla Türkiye Almanya'ya krom satışını durdurdu; Kızıl Ordu Odessa'yı ve Kırım'ın büyük kısmını kurtardı; Kohima kuşatıldı; MacArthur Hollandia'ya sıçradı; iki mahkûm da dünyayı uyarmak için Auschwitz'den kaçtı.",
+  "summary": [
+   "Nisan 1944'te Almanya ve ortakları üzerindeki baskı her yönden arttı. Kızıl Ordu 10 Nisan'da Odessa'yı kurtardı ve bir haftadan kısa bir sürede Kırım'a girerek Alman ve Romen askerlerinden oluşan 17. Ordu'yu Sivastopol kalesine sıkıştırdı. Sovyet birlikleri Romanya topraklarına da girdi. Güçlü İngiliz ve Amerikan baskısı altında tarafsız Türkiye, 20 Nisan'da zırh çeliğinin vazgeçilmez hammaddesi olan krom cevherini artık Almanya'ya ihraç etmeyeceğini açıkladı. İngiltere'de Fransa çıkarmasının hazırlıkları doruğa ulaştı; ancak 28 Nisan'da Devon kıyısı açıklarındaki bir tatbikatta Alman torpido botlarının yüzlerce Amerikan askerini ve denizcisini öldürmesiyle büyük bir felaket yaşandı.",
+   "Asya'da çarpışmalar son derece şiddetliydi. Kuzeydoğu Hindistan'daki Kohima'da küçük bir İngiliz ve Hint garnizonu, 18 Nisan'da kurtarılana kadar iki hafta boyunca bir Japon tümenine karşı direndi; Imphal ise kuşatma altında kalmaya devam etti. 22 Nisan'da General MacArthur'un kuvvetleri Yeni Gine kıyısı boyunca 700 kilometre kadar sıçrayarak Hollandia'ya çıktı ve on binlerce Japon askerini geride bıraktı. Çin'de Japonya, tarihindeki en büyük taarruz olan Ichi-Go Harekâtı'nı başlattı. İşgal altındaki Avrupa'da ise Macaristan Yahudilerini gettolara sürmeye başlarken iki genç Slovak Yahudi, Rudolf Vrba ve Alfréd Wetzler, Auschwitz'den kaçtı ve kamp hakkında dış dünyaya ulaşan ilk ayrıntılı raporu yazdı."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-04-02",
+    "text": "Sovyet birlikleri Kuzeydoğu Romanya'ya girerken Dışişleri Bakanı Molotov, SSCB'nin Romanya topraklarını ilhak etmek ya da ülkenin toplumsal düzenini değiştirmek niyetinde olmadığını açıklar."
+   },
+   {
+    "date": "1944-04-05",
+    "text": "ABD 15. Hava Ordusu, Ağustos 1943'teki ağır kayıplı alçak irtifa baskınından bu yana ilk kez Romanya'daki Ploieşti petrol rafinerilerini bombalar; aynı gece Japonlar Kohima'ya saldırıya başlar."
+   },
+   {
+    "date": "1944-04-06",
+    "text": "Lyon yakınlarındaki Izieu'de Klaus Barbie komutasındaki Gestapo bir çocuk yurdunu basar ve 44 Yahudi çocuk ile 7 yetişkini tutuklar; neredeyse hepsi Auschwitz'de katledilecektir."
+   },
+   {
+    "date": "1944-04-07",
+    "text": "Rudolf Vrba ve Alfréd Wetzler, Auschwitz-Birkenau'daki bir kereste yığınının içine saklanır; 10 Nisan'da kamp alanından sıvışarak Slovakya'ya 11 gün sürecek bir yürüyüşe başlarlar."
+   },
+   {
+    "date": "1944-04-08",
+    "text": "4. Ukrayna Cephesi, Or Kapı (Perekop) berzahı ve Sivaş lagünleri üzerinden saldırarak Kırım taarruzunu başlatır."
+   },
+   {
+    "date": "1944-04-09",
+    "text": "ABD Dışişleri Bakanı Cordell Hull bir radyo konuşmasında tarafsız ülkeleri, Müttefiklerin Almanya'ya malzeme sağlamalarına artık göz yummayacağı konusunda uyarır."
+   },
+   {
+    "date": "1944-04-10",
+    "text": "3. Ukrayna Cephesi, Ekim 1941'den beri Romen ve Alman kuvvetlerinin elinde bulunan Odessa'yı kurtarır."
+   },
+   {
+    "date": "1944-04-11",
+    "text": "Bağımsız Sahil Ordusu, Kırım'ın doğusundaki Kerç'i kurtarır."
+   },
+   {
+    "date": "1944-04-12",
+    "text": "İtalya Kralı III. Vittorio Emanuele, Roma kurtarıldığında yetkilerini oğlu Umberto'ya devredeceğini açıklar."
+   },
+   {
+    "date": "1944-04-13",
+    "text": "Sovyet birlikleri Kırım'ın merkezi Akmescit'i (Simferopol) ve Kefe (Feodosiya) ile Gözleve'yi (Yevpatoriya) kurtarır."
+   },
+   {
+    "date": "1944-04-14",
+    "text": "İngiltere ve ABD, Türkiye'ye Almanya'ya krom ihracatının sürmesi hâlinde abluka önlemlerine başvurulacağı uyarısını içeren notalar verir; aynı gün Eisenhower çıkarma için stratejik bombardıman kuvvetlerinin yönetimini devralır."
+   },
+   {
+    "date": "1944-04-15",
+    "text": "General Nikolay Vatutin, şubatta aldığı yaralar yüzünden Kiev'de ölür; Batı Ukrayna'da Almanların \"kale\" ilan ettiği Tarnopol düşer."
+   },
+   {
+    "date": "1944-04-16",
+    "text": "Macar makamları, Karpat Rutenyası ve Kuzeydoğu Macaristan'dan başlayarak Yahudileri gettolara doldurmaya başlar."
+   },
+   {
+    "date": "1944-04-17",
+    "text": "İngiltere, çıkarmanın sırrını korumak için ABD ve SSCB dışındaki bütün yabancı diplomatların sansürsüz mesaj ve kurye göndermesini yasaklar."
+   },
+   {
+    "date": "1944-04-17",
+    "text": "17-18 Nisan gecesi Japon birlikleri Henan'da Sarı Irmak'ı geçerek Japonya'nın Çin'deki savaşının en büyük taarruzu olan Ichi-Go Harekâtı'nı başlatır."
+   },
+   {
+    "date": "1944-04-18",
+    "text": "İngiliz 2. Tümeni'nin birlikleri, Kohima'daki Garnizon Tepesi'nin bitkin savunucularına ulaşarak kuşatmanın ilk evresine son verir."
+   },
+   {
+    "date": "1944-04-20",
+    "text": "Dışişleri Bakanı Numan Menemencioğlu, İngiliz ve Amerikan büyükelçilerine Türkiye'nin 21 Nisan'dan itibaren Almanya'ya bütün krom ihracatını durduracağını bildirir."
+   },
+   {
+    "date": "1944-04-21",
+    "text": "1. Zırhlı Ordusu kısa süre önce Sovyet kuşatmasını yarmış olan Generaloberst Hans-Valentin Hube, Hitler'den nişan aldıktan hemen sonra bir uçak kazasında ölür."
+   },
+   {
+    "date": "1944-04-22",
+    "text": "ABD kuvvetleri Yeni Gine'nin kuzey kıyısında, Japon 18. Ordusu'nun çok gerisindeki Hollandia ve Aitape'ye çıkar; İtalya'da faşizm karşıtı partileri de içeren yeni bir Badoglio hükûmeti kurulur."
+   },
+   {
+    "date": "1944-04-25",
+    "text": "Slovakya'nın Žilina şehrinde Vrba ve Wetzler, Auschwitz hakkındaki raporlarını Yahudi liderlere dikte etmeye başlar ve sıranın Macaristan Yahudilerine geldiği uyarısını yapar."
+   },
+   {
+    "date": "1944-04-28",
+    "text": "Tiger Tatbikatı: Alman torpido botları, Devon açıklarındaki Lyme Körfezi'nde D-Günü provası yapan çıkarma gemisi konvoyuna saldırır; 749 Amerikan askeri ve denizcisi ölür."
+   },
+   {
+    "date": "1944-04-29",
+    "text": "ABD uçak gemileri Truk'a yeniden saldırır ve Japonların şubattaki kayıpları yerine getirdiği uçakların çoğunu yok eder."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Odessa ve Kırım: Karadeniz Kıyısı Kurtuluyor",
+    "paragraphs": [
+     "Kızıl Ordu'nun ilkbahar taarruzu Karadeniz boyunca ilerlemeyi sürdürdü. 10 Nisan'da General Malinovski'nin 3. Ukrayna Cephesi, Romen ve Alman kuvvetlerinin Ekim 1941'den beri elinde tuttuğu büyük liman şehri Odessa'yı kurtardı. Romen yönetimi altındaki şehir, Ekim 1941'de savaşın en korkunç Yahudi katliamlarından birine sahne olmuş, on binlerce kişi de Transnistriya'daki kamplara sürülmüştü. Şimdi şehrin altındaki yeraltı dehlizlerinde saklanan hayatta kalanlar ve partizanlar, Sovyet askerlerini karşılamak için gün ışığına çıktı.",
+     "İki gün önce, 8 Nisan'da, General Fyodor Tolbuhin'in 4. Ukrayna Cephesi, dar Or Kapı (Perekop) berzahı ve sığ, tuzlu Sivaş lagünleri üzerinden Kırım'a kuzeyden saldırmıştı; General Andrey Yeryomenko'nun Bağımsız Sahil Ordusu da doğudaki Kerç Yarımadası'ndan yüklendi. Saflarında çok sayıda Romen askeri bulunan Alman 17. Ordusu'nun savunması birkaç gün içinde çöktü. Kerç 11 Nisan'da, Akmescit (Simferopol), Kefe (Feodosiya) ve Gözleve (Yevpatoriya) 13 Nisan'da düştü. Nisan ortasına gelindiğinde hayatta kalanlar, Hitler'in ne pahasına olursa olsun elde tutulmasını emrettiği Sivastopol'e çekilmişti.",
+     "Batı Ukrayna'da Alman 1. Zırhlı Ordusu, nisan başında Kamenets-Podolski cebinden savaşarak kaçışını tamamladı ve Buçaç yakınlarında Fransa'dan gönderilen SS zırhlı tümenleriyle birleşti. Bu, Almanlar için nadir bir başarıydı; ama genel tabloyu değiştiremezdi. Kuşatılmış \"kale\" Tarnopol, nisan ortasında garnizonunun neredeyse tamamı kaybedilerek düştü. Zırhlı ordunun komutanı Hube, 21 Nisan'da Hitler'den nişan aldıktan hemen sonra uçağı düşünce öldü. 15 Nisan'da ise şubatta Ukraynalı milliyetçi isyancılar tarafından yaralanan Sovyet generali Nikolay Vatutin Kiev'de hayatını kaybetti.",
+     "Sovyet birlikleri artık Prut'u geçip Romanya'ya girmişti. 2 Nisan'da Molotov, Sovyetler Birliği'nin Romanya topraklarını ilhak etmek ya da ülkenin toplumsal düzenini değiştirmek gibi bir niyeti olmadığını, birliklerinin yalnızca askerî zorunluluk nedeniyle girdiğini açıkladı. Bu sözler Romanya'yı saf değiştirmeye teşvik etmek için söylenmişti. Sonraki haftalarda Târgu Frumos ve Yaş (Iaşi) çevresindeki ağır çarpışmalar, Sovyetlerin Romanya'daki ilerleyişini şimdilik durdurdu. Romanya diktatörü Mareşal Ion Antonescu Hitler'e bağlı kaldı; ancak Romanya'nın Müttefiklerle gizli temasları giderek çoğaldı."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Kohima ve Imphal: Kuşatmalar",
+    "paragraphs": [
+     "Korgeneral Satō Kōtoku komutasındaki Japon 31. Tümeni, nisan başında Imphal'den Dimapur'daki demiryolu ucuna giden yol üzerindeki bir dağ kasabası olan Kohima'ya ulaştı. Buradaki garnizon, çoğu Kraliyet Batı Kent Alayı'nın 4. Taburu, Assam Alayı ve Assam Tüfekçileri'nden oluşan yaklaşık 1.500 muharip askerle yüzlerce muharip olmayan personelden ibaretti. 5 Nisan'dan itibaren yalnızca birkaç yüz metre uzunluğundaki bir sırtta kuşatıldılar. Su o kadar kıttı ki bardak bardak dağıtılıyor, yaralılar ateş altında açıkta yatıyordu.",
+     "Bütün savaşın en vahşi çarpışmalarından bazıları, iki tarafın yalnızca birkaç metre genişliğindeki bir tenis kortunun iki yanından birbirine burun buruna el bombası attığı Bölge Valisi'nin bungalovu çevresinde yaşandı. Savunma hattı gün geçtikçe daralarak Garnizon Tepesi çevresindeki küçük bir alana sıkıştı. 18 Nisan'da Dimapur'dan yol boyunca ilerleyen İngiliz 2. Tümeni'nin öncü birlikleri savunuculara ulaştı. Kuşatma sona ermişti; ama Kohima muharebesi bitmemişti: Japonlar sırtın büyük kısmını hâlâ elinde tutuyordu ve önde haftalarca sürecek çarpışmalar vardı.",
+     "Yerel Naga halkının cesareti hayati önem taşıyordu. Naga köylüleri çoğu zaman büyük tehlikeler göze alarak ikmal malzemesi taşıdı, İngiliz devriyelerine rehberlik etti, istihbarat topladı ve yaralı askerlerle ilgilendi. Topraktan geçinmeyi uman Japonlar ise tepelerde çok az yiyecek bulabildi. Açlık, kısa süre içinde Japon askerlerinin en amansız düşmanı hâline gelecekti. Kuşatma boyunca garnizonla birlikte kalan bölgenin en kıdemli İngiliz yöneticisi Charles Pawsey gibi orada görev yapan İngiliz yetkililer, daha sonra Nagaların sadakatini övgüyle andı.",
+     "Yaklaşık 60 km güneydeki Imphal'de ise dört İngiliz ve Hint tümeni, ovada Japon 15. ve 33. Tümenlerince kuşatılmıştı. Kohima garnizonunun aksine bunlar havadan beslenebiliyordu; nakliye uçakları yiyecek, cephane ve takviye getiriyor, yaralıları götürüyordu. Japonlar ovanın kenarlarındaki tepelere ve köylere saldırdı; 13 Nisan'da Nunşigum'da İngiliz tankları ve Hint piyadesi hayati bir sırtı geri aldı. Ama Japonlar ovaya giremedi. Slim artık Japonların muson yağmurlarından önce tükenmesini bekliyordu.",
+     "Çok daha güneyde Chindit'lerin Japon hatları gerisindeki kaleleri kendi muharebelerini veriyor, kuzeyde ise Stilwell'in Çinli birlikleri Myitkyina'ya doğru yavaş yavaş ilerliyordu. Burma'nın her yerinde savaş bir ikmal yarışına dönüşmüştü ve uçaklarıyla bu yarışı Müttefikler kazanıyordu. Olağan ikmal hatlarından tamamen kopuk olan Chindit tugayları bütünüyle havadan atılan malzemeye bağımlıydı; haftalar geçtikçe hastalık ve bitkinlik onlardan giderek daha ağır bir bedel alıyordu."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Hollandia: MacArthur'un Büyük Sıçrayışı",
+    "paragraphs": [
+     "General MacArthur, Yeni Gine kıyısı boyunca adım adım ilerlemeyi planlamıştı; ancak 1944 başında şifre çözücüleri ona paha biçilmez bir üstünlük sağladı. Ultra adı verilen istihbaratın parçası olan çözülmüş Japon kara ordusu mesajları, Japonların bir sonraki çıkarmayı 18. Ordu'yu topladıkları Hansa Körfezi'ne ya da Wewak'a beklediğini, çok daha batıdaki Hollandia'nın ise esas olarak üs ve hava birlikleri tarafından tutulduğunu gösteriyordu. Japon kara ordusunun şifrelerinin okunabilmesi büyük ölçüde, Avustralyalı askerlerin ocak ayında Yeni Gine kıyısındaki Sio'da toprağa gömülmüş eksiksiz bir şifre kitabı takımı bulmasının eseriydi.",
+     "MacArthur düşmanın tam üzerinden atlamaya karar verdi. 22 Nisan'da ABD Pasifik Filosu'nun uçak gemilerinin desteğiyle Amerikan birlikleri Hollandia yakınlarındaki iki noktaya ve Aitape'ye çıktı; bu, en yakın Müttefik mevzilerinin 700 kilometre kadar ötesine bir sıçrayıştı. Gafil avlanan Japonlar ormana kaçtı. Önceki haftalarda Amerikan bombardıman uçaklarının yüzlerce Japon uçağını yok ettiği Hollandia havaalanları birkaç gün içinde ele geçirildi. Yaklaşık 50.000 kişilik Japon 18. Ordusu çıkarma bölgelerinin gerisinde kapana kısıldı.",
+     "Hollandia, MacArthur'un sonraki ilerleyişleri için dev bir üsse, daha sonra da karargâhına dönüştü. Ormanda mahsur kalan Japonlar içinse sonuç felaket oldu: Hollandia'dan batıya kaçanların pek çoğu yürüyüş sırasında açlık ve hastalıktan öldü. Harekât, istihbaratın, hava gücünün ve uçak gemisi desteğinin Amerikalılara artık nerede savaşacaklarını seçme ve koca Japon ordularını yalıtılmış ve işe yaramaz hâlde geride bırakma imkânı verdiğini gösterdi. Müttefik istihkâmcıları kısa sürede Hollandia'daki bataklık göl kıyısını havaalanları, rıhtımlar, depolar ve hastanelerden oluşan geniş bir üs kompleksine dönüştürdü.",
+     "Orta Pasifik'te ABD uçak gemileri 29-30 Nisan'da Truk'a geri döndü ve Japonların şubattaki kayıplarını karşılamak için getirdiği uçakların çoğunu yok etti. Japon donanması ise belirleyici bir muharebe için yeniden örgütleniyordu. Amiral Toyoda Soemu mayıs başında Birleşik Filo komutanlığına atanacaktı. Onun yönetiminde donanma, Amerikan filosunu kara üslü uçakların Japon uçak gemilerini destekleyebileceği Palau ya da Mariana Adaları yakınlarında belirleyici bir muharebeye çekmeyi amaçlayan \"A-Go\" planını hazırladı."
+    ]
+   },
+   {
+    "theater": "china",
+    "heading": "Ichi-Go: Japonya'nın Çin'deki Son Büyük Taarruzu",
+    "paragraphs": [
+     "17-18 Nisan gecesi Japon birlikleri Henan eyaletinde Sarı Irmak'ı geçti. Bu, Japonya tarihinin en büyük kara taarruzu olan ve sonunda 500.000 kadar askerin katıldığı Ichi-Go (\"Bir Numara\") Harekâtı'nın başlangıcıydı. Amaçlardan biri, bombardıman uçaklarının Japon gemilerine saldırdığı ve yakında Japonya'nın kendisine de ulaşabilecek olan Güney Çin'deki Amerikan hava üslerini yok etmekti. Diğeri ise Amerikan denizaltıları Japonya'nın deniz yollarını kestiği için Mançurya ve Kuzey Çin'den Fransız Çinhindi'ne uzanan bir kara koridoru açmaktı.",
+     "İlk evre, milyonlarca insanın öldüğü 1942-43 kıtlığının yaralarını hâlâ taşıyan Henan eyaletini vurdu. Oradaki Çin orduları kötü besleniyordu ve kıtlık sırasında bile tahıllarına el koydukları köylülerin nefretini kazanmıştı. Çin birlikleri düzensizce geri çekilirken bazı köylüler onlara saldırıp silahlarını aldı. Kıtlığı haber yapmış olan Amerikalı gazeteci Theodore White, yıllar süren el koymaların ve kötü muamelenin ordunun köylülerin nefretini nasıl kazandığını daha sonra anlatacaktı. Zhengzhou birkaç gün içinde düştü; mayısa gelindiğinde Japon kolları kadim Luoyang şehrine doğru ilerliyordu.",
+     "Ichi-Go, yedi yıllık savaşın ardından bitkin düşmüş ve Müttefik yardımının büyük kısmı Avrupa'ya gittiği, yalnızca küçük bir kısmı \"Kambur\" üzerinden ulaşabildiği için teçhizat bakımından yoksul kalmış Çan Kay-şek'in Milliyetçi ordusunun zaafını açığa çıkardı. Harekât, Çin yönetimini suçlayan General Stilwell ile Çan arasındaki kavgayı derinleştirdi; Milliyetçi otorite çökerken Japon hatlarının gerisindeki üs bölgelerini genişleten Mao Zedong'un Komünistlerinin konumunu da güçlendirdi. Roosevelt çok geçmeden Çan'ı bütün Çin kuvvetlerinin komutasını Stilwell'e vermeye zorlayacak, bu talep yılın ilerleyen aylarında sert bir bunalıma yol açacaktı."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Auschwitz'den Kaçış: Geç Kalan Uyarı",
+    "paragraphs": [
+     "7 Nisan'da 1942'den beri Auschwitz'de mahkûm olan iki genç Slovak Yahudi, Rudolf Vrba ve Alfréd Wetzler, Birkenau'nun inşaat alanındaki bir kereste yığınının içindeki boşluğa saklandı. Arkadaşları, bekçi köpeklerini şaşırtmak için çevreye benzine batırılmış tütün serpmişti. SS arama yaparken üç gün boyunca kıpırdamadan yattılar; 10 Nisan gecesi arama durdurulunca dışarı sıvıştılar ve Güney Polonya'dan Slovakya sınırına yaya olarak 11 gün sürecek bir yolculuğa çıktılar. İki adam da kampta sürgün trenlerinin gelişini izleyebildikleri ve rakamları akıllarında tutabildikleri işlerde çalışmıştı.",
+     "Žilina'da 25 Nisan'dan itibaren yerel Yahudi konseyine ayrıntılı bir rapor dikte ettiler: kampın yerleşimi, sürgün trenlerinin gelişi, rampadaki seçimler ve çalışmaya seçilmeyenlerin toplu olarak katledilmesi; ayrıca ülkelere göre kurban sayısına dair tahminler. Vrba, SS'in yeni ve çok büyük sürgün kafilelerini karşılamaya hazırlandığını görmüştü ve sıranın Macaristan Yahudilerine geldiği uyarısını yaptı. Vrba-Wetzler raporu, Holokost'un en önemli belgelerinden biridir. Rapor, daha sonra kaçmayı başaran başka mahkûmların anlatımlarıyla birleştirilerek \"Auschwitz Protokolleri\" adıyla tanındı.",
+     "Uyarı yavaş yayıldı. Raporun kopyaları nisan sonunda ya da mayısta Budapeşte'deki Yahudi liderlere, daha sonra da İsviçre'ye, Vatikan'a ve Müttefiklere ulaştı. Budapeşte'de raporu okuyanların bir kısmı onu kamuoyuna açıklamadı; bu karar hâlâ tartışılır. Bu arada 16 Nisan'dan itibaren Macar jandarması, Karpat Rutenyası'ndaki ve Kuzeydoğu Macaristan'daki Yahudileri mallarına el koyarak aşırı kalabalık gettolara, tuğla fabrikalarına ve derme çatma kamplara doldurmaya başladı. Nisan sonunda Eichmann, Budapeşte'deki Yahudi kurtarma komitesinden Joel Brand'i çağırdı ve Yahudilerin hayatını, aralarında kamyonların da bulunduğu mallar karşılığında takas etmeyi önerdi.",
+     "Fransa'da da zulüm sonuna kadar sürdü. 6 Nisan'da Lyon Gestapo şefi Klaus Barbie'nin emriyle Alman polisi, Yahudi çocukların saklandığı Izieu köyündeki bir çocuk yurdunu bastı. Yaşları yaklaşık dört ile on yedi arasında değişen kırk dört çocuk ve yedi yetişkin sürgün edildi; yalnızca bir yetişkin hayatta kaldı. 1987'de bir Fransız mahkemesi, Izieu baskınının iddianamenin merkezinde yer aldığı davada Barbie'yi insanlığa karşı suçlardan ömür boyu hapse mahkûm etti."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "D-Günü'ne Geri Sayım: Gizlilik, Provalar ve Lyme Körfezi'ndeki Felaket",
+    "paragraphs": [
+     "Nisan ayına gelindiğinde Güney İngiltere dev bir askerî kampa dönüşmüştü. Bir milyonu çok aşan Amerikan askeri Britanya'ya gelmişti; yollar, tarlalar ve limanlar asker, araç ve çıkarma gemisiyle doluydu. Sırrı korumak için İngiliz hükûmeti 1 Nisan'dan itibaren Wash'tan Land's End'e kadar uzanan bir kıyı şeridine ziyaretçi girişini yasakladı; 17 Nisan'da da ABD ve Sovyetler Birliği dışındaki yabancı diplomatların sansürsüz mesaj ve kurye göndermesini durdurdu. 7 Nisan'da Montgomery, Londra'daki St Paul's Okulu'nda yapılan büyük bir çalışmada çıkarma planını üst düzey komutanlara sundu.",
+     "Bu arada büyük aldatma planı Fortitude Harekâtı, Almanları asıl darbenin İngiltere'ye en yakın Fransız bölgesi olan Pas-de-Calais'ye indirileceğine inandırmaya çalışıyordu. Sözde General George S. Patton'ın komutasındaki hayalî bir \"1. ABD Ordular Grubu\", sahte telsiz trafiği ve İngiliz istihbaratının kontrolündeki çift taraflı ajanların raporlarıyla yaratıldı. Alman istihbaratı bu aldatmacanın büyük kısmını yuttu. Planın \"Kuzey Fortitude\" adlı bir başka kolu ise Norveç'e çıkarma yapılacağı izlenimini yaratarak büyük Alman kuvvetlerinin orada bağlı kalmasına yardım etti.",
+     "Provalar tehlikeliydi. 27-28 Nisan gecesi, Devon'daki Slapton Sands'te Utah Plajı çıkarmasının provası olan Tiger Tatbikatı sırasında Lyme Körfezi'ndeki bir tank çıkarma gemisi konvoyu, hızlı Alman torpido botlarının (E-botlar) saldırısına uğradı. İki gemi battı, diğerleri hasar gördü. Resmî rakama göre 749 Amerikan askeri ve denizcisi öldü; bu, D-Günü'nde Utah Plajı'nda ölecek askerlerden daha fazlaydı. Pek çok asker, can kemerlerini doğru takmaları kendilerine hiç gösterilmediği için boğuldu. Felaket, çıkarma planlarını açığa vurma korkusuyla gizli tutuldu ve on yıllarca pek bilinmedi.",
+     "Fransızlar da hazırlanıyordu. Nisan ayında de Gaulle, rakibi General Henri Giraud'yu kenara iterek Özgür Fransız silahlı kuvvetlerinin kontrolünü eline aldı; Fransa içindeki direniş hareketleri de Fransız İç Kuvvetleri adı altında örgütleniyordu. Bu kuvvetlerin D-Günü'ndeki görevi demiryollarını, telefon hatlarını ve yolları kesmek olacaktı. BBC, harekete geçme zamanını onlara Fransızca yayınlarında okunan şifreli \"kişisel mesajlarla\" bildirecekti."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Raylar ve Petrol: Bombardıman Uçakları Çıkarmayı Hazırlıyor",
+    "paragraphs": [
+     "14 Nisan'da Eisenhower, çıkarma için Müttefik stratejik bombardıman uçaklarının yönetimini üstlendi. Ulaşım Planı çerçevesinde İngiliz ve Amerikan bombardıman uçakları artık gece gündüz Kuzey Fransa ve Belçika'daki demiryolu garlarına, bakım atölyelerine ve köprülere saldırıyordu. Baskınlar Fransız demiryollarının kapasitesini giderek düşürdü; ama hedeflerin yakınında yaşayan binlerce Fransız ve Belçikalı sivilin de ölümüne yol açtı. Churchill ve İngiliz kabinesinin bazı üyeleri bu ölümlerin Fransızları Müttefiklere düşman edeceğinden endişe ediyordu; Roosevelt ise askerî bir karar olarak gördüğü bu meseleye daha sonra müdahale etmeyi reddedecekti.",
+     "Aynı dönemde İtalya'dan kalkan ABD 15. Hava Ordusu, 5 Nisan'daki ilk büyük baskınla Almanya'nın en önemli doğal petrol kaynağı olan Romanya'daki Ploieşti rafinerilerini bombalamaya başladı. Sonraki aylarda defalarca tekrarlanan saldırılar Alman yakıt ikmalini azalttı ve mayıstaki Alman sentetik yakıt tesislerine yönelik büyük taarruzun zeminini hazırladı. Ağır uçaksavar toplarıyla ve sis perdeleriyle çevrili Ploieşti, Avrupa'nın en tehlikeli hedeflerinden biriydi.",
+     "Luftwaffe her cephede kaybedilmiş bir savaş veriyordu. Gündüz avcı gücü yıpratma savaşıyla eriyor, \"Küçük Blitz\"te Londra'ya gönderilen bombardıman uçakları da pek bir sonuç alamadan tükeniyordu. Nisan sonunda Müttefikler Batı Avrupa üzerinde hava üstünlüğünü ele geçirmişti. Bu, birkaç ay önce hiç de kesin görünmeyen, Overlord'un vazgeçilmez ön şartıydı. 1944'ün ilk aylarında Luftwaffe, aralarında en deneyimli avcı pilotlarının ve komutanlarının da bulunduğu binlerce uçucu personelini kaybetti."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Sıkıştırılan Tarafsızlar, Yeniden Düzenlenen İtalya, Direnen Finlandiya",
+    "paragraphs": [
+     "9 Nisan'da Dışişleri Bakanı Cordell Hull, Amerikan dış politikası üzerine yaptığı radyo konuşmasında tarafsız ülkeleri, Müttefiklerin onların Almanya'ya hayati malzeme sağlamasını artık kabul etmeyeceği konusunda uyardı. Mesaj İsveç'e, İsviçre'ye, İspanya'ya, Portekiz'e ve Türkiye'ye yönelikti. İspanya mayıs başında, Amerikan petrol sevkiyatının yeniden başlaması karşılığında volfram ihracatını büyük ölçüde azaltmayı kabul etti. Türkiye'nin cevabı ise 20 Nisan'da geldi. Almanya ile ticareti kendi ekonomik varlıklarıyla iç içe geçmiş olan İsveç ve İsviçre ise daha sıkı pazarlık etti ve ihracatlarını ancak adım adım azalttı.",
+     "İtalya'da Mussolini'yle uzun süreli iş birliği yüzünden itibarını yitirmiş olan Kral III. Vittorio Emanuele, 12 Nisan'da Roma kurtarıldığında yetkilerini \"Krallık Naibi\" sıfatıyla oğlu Umberto'ya devredeceğini açıkladı. 22 Nisan'da Mareşal Badoglio, ilk kez Ulusal Kurtuluş Komitesi'ni oluşturan altı faşizm karşıtı partinin tamamını, aralarında Komünistlerin ve Sosyalistlerin de bulunduğu partileri içeren yeni bir hükûmet kurdu. Monarşinin geleceği açık bırakıldı; bu mesele ancak İtalyanların cumhuriyetten yana oy verdiği Haziran 1946 referandumuyla çözülecekti.",
+     "Finlandiya ise haftalar süren tereddütten sonra nisanda Sovyet ateşkes şartlarını reddetti; tazminatı ödenemez, Alman birliklerinin enterne edilmesi talebini de uygulanamaz buluyordu. Bu karar ülkeyi bir Sovyet yaz taarruzuna açık bıraktı. Fin yöneticiler, Karelya Kıstağı'ndaki tahkimatlı hatlarının barış için daha elverişli bir ana kadar dayanacağını umuyordu. Moskova'da Stalin yaz darbelerini hazırlıyor ve Churchill ile Roosevelt'e Kızıl Ordu'nun Fransa çıkarmasıyla eş zamanlı olarak büyük bir taarruz başlatacağı güvencesini veriyordu."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Türkiye: Krom Kararı",
+   "paragraphs": [
+    "Krom, çeliği sertleştirmek için, yani zırh plakası, top namlusu, bilyeli rulman ve uçak motoru yapımında vazgeçilmezdir. Almanya'nın neredeyse hiç kendi kromu yoktu; Balkanlar'dan ve o dönemde dünyanın önde gelen üreticilerinden biri olan Türkiye'den yapılan ithalata bağımlıydı. Ekim 1941'de imzalanan bir anlaşmayla Türkiye, üretimini İngiltere'ye ayıran önceki sözleşmenin süresi dolduktan sonra, 1943'ten itibaren Alman silahları ve sanayi ürünleri karşılığında Almanya'ya krom cevheri teslim etmeyi taahhüt etmişti. İngilizler ve Amerikalılar, Türk kromundan alabildikleri kadarını yüksek fiyatlarla satın alarak bu satışları sınırlamaya çalışıyordu.",
+    "Hitler'in silahlanma bakanı Albert Speer, 1943 sonunda Balkanlar'dan ve Türkiye'den gelen ikmal kesilirse Almanya'nın krom stoklarının yalnızca birkaç ay yeteceği uyarısında bulunmuştu. Bu yüzden Türk kromunu durdurmak, Müttefiklerin tek kurşun atmadan indirebileceği en etkili darbelerden biriydi. 9 Nisan'da Dışişleri Bakanı Cordell Hull tarafsız ülkeleri açıkça uyardı; 14 Nisan'da İngiltere ve ABD Ankara'ya birer nota vererek ihracat sürerse düşmana malzeme sağlayan diğer tarafsız ülkelere uygulanan abluka önlemlerinin Türkiye'ye de uygulanacağını bildirdi. Şubattan beri İngiliz silahlarından mahrum kalan Türkiye, Sovyet orduları Romanya sınırındayken Batılı büyük devletlerle tam bir kopuşu göze alamazdı.",
+    "20 Nisan'da Dışişleri Bakanı Numan Menemencioğlu, İngiliz ve Amerikan büyükelçilerine Türkiye'nin ertesi günden itibaren Almanya'ya bütün krom ihracatını durduracağını bildirdi. Almanya sert bir dille protesto etti; Büyükelçi Franz von Papen sonuçları olacağı uyarısında bulundu; ama Berlin'in Türkiye'yi tehdit edecek gücü artık kalmamıştı. Sonraki haftalarda Ankara Almanya'ya yaptığı diğer ihracatı da azaltmaya başladı. Bu karar Türk politikasında açık bir dönüşü işaret ediyordu: Yıllar süren dikkatli bir denge siyasetinden sonra Türkiye yavaş ve temkinli adımlarla Müttefik safına doğru ilerliyordu. Bu yol, Ağustos 1944'te Almanya ile diplomatik ilişkilerin kesilmesine varacaktı.",
+    "Ülke içinde ise hükûmet ile bazıları Almanya'ya açıkça sempati duymuş olan Turancı milliyetçiler arasındaki gerginlik artıyordu. Nisan sonunda Ankara'da yazar Sabahattin Ali'nin milliyetçi yazar Nihal Atsız aleyhine açtığı hakaret davası başladı. Duruşmalar, mayısta İnönü hükûmetinin kapsamlı bir baskı harekâtına girişmesine yol açacak milliyetçi gösterilere sahne oldu."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "Ölümümden sonra da yaşamayı sürdürmek istiyorum!",
+    "speaker": "Anne Frank",
+    "role": "Amsterdam'da saklanan on dört yaşındaki Yahudi kız",
+    "date": "1944-04-05",
+    "context": "Yazar olmayı düşlediği \"Gizli Ek Bina\"da yazdığı günlük sayfası; saklandıkları yer dört ay sonra ihbar edilecekti (çeviri).",
+    "sourceIds": [
+     "g10-115"
+    ]
+   },
+   {
+    "quote": "Bunu başımıza kim getirdi? Biz Yahudileri bütün öteki insanlardan farklı kılan kim? Bugüne kadar bu kadar korkunç acılar çekmemize kim izin verdi?",
+    "speaker": "Anne Frank",
+    "role": "Amsterdam'da saklanan on dört yaşındaki Yahudi kız",
+    "date": "1944-04-11",
+    "context": "Binaya giren hırsızların saklanan sekiz kişiyi dehşete düşürmesinin ardından yazdığı günlük sayfası (çeviri).",
+    "sourceIds": [
+     "g10-115"
+    ]
+   },
+   {
+    "quote": "Evinize döndüğünüzde onlara bizden söz edin ve deyin ki: Sizin yarınınız için biz bugünümüzü verdik.",
+    "speaker": "John Maxwell Edmonds",
+    "role": "İngiliz klasik filolog; Kohima kitabesinin yazarı",
+    "date": "1944",
+    "context": "Edmonds'un dizelerinden uyarlanarak kuşatmanın 18 Nisan 1944'te kırıldığı Kohima'daki İngiliz 2. Tümeni anıtına kazınan kitabe (çeviri).",
+    "sourceIds": [
+     "g10-099",
+     "g10-122"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Selim Deringil",
+    "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+    "point": "Deringil, Türkiye'nin savaş yıllarındaki tercihlerini büyük devletler arasında ayakta kalmaya çalışan zayıf bir devletin politikası olarak sunar; bu açıdan bakıldığında Nisan 1944'teki krom kararı, Müttefik zaferinin belirginleştiği ve Almanya'nın artık Türkiye'yi cezalandıramayacağı bir anda yapılmış, zamanlaması dikkatle seçilmiş bir tavizdi.",
+    "sourceIds": [
+     "g10-031"
+    ]
+   },
+   {
+    "historian": "Edward J. Drea",
+    "work": "MacArthur's ULTRA: Codebreaking and the War against Japan, 1942–1945 (1992)",
+    "point": "Drea, çözülen Japon kara ordusu mesajlarının hem Japonların bir sonraki çıkarmayı nerede beklediğini hem de Hollandia'nın ne kadar zayıf savunulduğunu ortaya koyduğunu gösterir; bu da MacArthur'un Nisan 1944'teki uzun sıçrayışını istihbaratın bir seferi biçimlendirdiği en açık örneklerden biri yapar.",
+    "sourceIds": [
+     "g10-106"
+    ]
+   },
+   {
+    "historian": "Rana Mitter",
+    "work": "China's War with Japan, 1937–1945: The Struggle for Survival (2013)",
+    "point": "Mitter'e göre Henan kıtlığının ardından gelen Ichi-Go, Milliyetçi devletin bitkinliğini hem açığa çıkardı hem de derinleştirdi; Çan Kay-şek'in Amerikalılar gözündeki itibarını ağır biçimde zedeledi ve Milliyetçileri Japonya'nın yenilgisinden sonra gelen iç savaşa zayıf düşmüş olarak soktu.",
+    "sourceIds": [
+     "g10-110"
+    ]
+   },
+   {
+    "historian": "Jonathan Freedland",
+    "work": "The Escape Artist (2022)",
+    "point": "Freedland, Auschwitz'e dair ilk ayrıntılı görgü tanıklığını sunan ve Macaristan Yahudilerinin sürgün edileceği uyarısını yapan Vrba-Wetzler raporunun, onu alanların pek çoğu tarafından geciktirildiğini, sessizce bekletildiğini ya da inanılmadığını gösterir; bu yüzden uyarı, kurtarmak istediği insanların çoğu için çok geç kaldı.",
+    "sourceIds": [
+     "g10-114"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "21 Nisan",
+    "label": "Türkiye'nin Almanya'ya bütün krom ihracatını durdurduğu gün"
+   },
+   {
+    "value": "≈ 500.000",
+    "label": "Japonya'nın savaştaki en büyük taarruzu Ichi-Go Harekâtı'na sonunda katılan Japon askeri"
+   },
+   {
+    "value": "749",
+    "label": "28 Nisan'da Lyme Körfezi'ndeki Tiger Tatbikatı felaketinde ölen ABD askeri (resmî rakam)"
+   },
+   {
+    "value": "44",
+    "label": "6 Nisan'da Izieu çocuk yurdunda tutuklanan Yahudi çocuk"
+   },
+   {
+    "value": "≈ 700 km",
+    "label": "22 Nisan'da MacArthur'un Yeni Gine kıyısı boyunca Hollandia'ya sıçrayışının uzunluğu"
+   },
+   {
+    "value": "≈ 1.500",
+    "label": "5-18 Nisan arasında kuşatılan Kohima garnizonunun muharip asker sayısı"
+   },
+   {
+    "value": "11 gün",
+    "label": "Vrba ile Wetzler'in Auschwitz'den Slovakya'ya yaya yolculuğu"
+   }
+  ],
+  "whyItMatters": "Nisan 1944, Müttefiklerin savaşın bütün araçlarıyla kazandığını gösterdi. Çarpışma değil ekonomik baskı, Alman zırhının bağlı olduğu kromu Türkiye'ye durdurttu ve Ankara'yı Müttefik kampına doğru itti. Odessa'nın ve Kırım'ın büyük kısmının kurtarılması Sovyetler Birliği'ne Karadeniz kıyısını geri verdi ve savaşı Romanya'ya taşıdı. Kohima ve Imphal'de Japonların Hindistan istilası, havadan beslenen savunucular karşısında tıkandı; Hollandia ise istihbaratın ve deniz gücünün Amerikalıların koca orduları atlayıp geçmesine nasıl imkân verdiğini gösterdi. Aynı dönemde Ichi-Go Milliyetçi Çin'in kırılganlığını ortaya koydu; Vrba-Wetzler raporu da tam Macaristan Yahudilerinin sürgünü başlamak üzereyken dünyaya Auschwitz hakkında ayrıntılı bir uyarı verdi."
+ },
+ "sourceIds": [
+  "g10-019",
+  "g10-028",
+  "g10-030",
+  "g10-031",
+  "g10-032",
+  "g10-033",
+  "g10-034",
+  "g10-039",
+  "g10-044",
+  "g10-045",
+  "g10-046",
+  "g10-047",
+  "g10-049",
+  "g10-050",
+  "g10-054",
+  "g10-058",
+  "g10-061",
+  "g10-075",
+  "g10-079",
+  "g10-084",
+  "g10-086",
+  "g10-087",
+  "g10-092",
+  "g10-099",
+  "g10-100",
+  "g10-103",
+  "g10-106",
+  "g10-107",
+  "g10-108",
+  "g10-109",
+  "g10-110",
+  "g10-111",
+  "g10-112",
+  "g10-113",
+  "g10-114",
+  "g10-115",
+  "g10-116",
+  "g10-117",
+  "g10-118",
+  "g10-119",
+  "g10-120",
+  "g10-121",
+  "g10-122",
+  "g10-123",
+  "g10-124",
+  "g10-125"
+ ]
+}

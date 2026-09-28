@@ -1,0 +1,340 @@
+{
+ "id": "1944-03",
+ "title": {
+  "en": "The Ides of March, 1944",
+  "tr": "1944'ün Mart Fırtınası"
+ },
+ "logline": {
+  "en": "Hitler seizes Hungary and its Jews, the SS takes revenge in Rome, Japan marches on India, and Allied airmen suffer their worst night—and the murder of the Great Escapers.",
+  "tr": "Hitler Macaristan'ı ve Yahudilerini ele geçirir, SS Roma'da intikam alır, Japonya Hindistan'a yürür; Müttefik havacılar ise en kötü gecelerini ve Büyük Firar kahramanlarının katledilişini yaşar."
+ },
+ "newCharacters": [
+  {
+   "id": "bose",
+   "name": {
+    "en": "Subhas Chandra Bose",
+    "tr": "Subhas Chandra Bose"
+   },
+   "look": "Indian nationalist leader of 47; round face, receding dark hair, round wire-rimmed spectacles; khaki military uniform with peaked cap, Sam Browne belt and riding boots."
+  }
+ ],
+ "scenes": [
+  {
+   "kit": "map",
+   "params": {
+    "region": "east-europe",
+    "markers": [
+     {
+      "name": {
+       "en": "Budapest",
+       "tr": "Budapeşte"
+      },
+      "lon": 19.04,
+      "lat": 47.5,
+      "kind": "city"
+     },
+     {
+      "name": {
+       "en": "Kamenets-Podolsky pocket",
+       "tr": "Kamenets-Podolski cebi"
+      },
+      "lon": 26.58,
+      "lat": 48.68,
+      "kind": "siege"
+     },
+     {
+      "name": {
+       "en": "Uman",
+       "tr": "Uman"
+      },
+      "lon": 30.22,
+      "lat": 48.75,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Prut river (Romanian border)",
+       "tr": "Prut Nehri (Romanya sınırı)"
+      },
+      "lon": 27.6,
+      "lat": 47.3,
+      "kind": "battle"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       16.37,
+       48.2
+      ],
+      "to": [
+       19.04,
+       47.5
+      ],
+      "side": "axis"
+     },
+     {
+      "from": [
+       30.22,
+       48.75
+      ],
+      "to": [
+       27.6,
+       47.3
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       27.0,
+       49.4
+      ],
+      "to": [
+       25.94,
+       48.29
+      ],
+      "side": "soviet"
+     }
+    ]
+   },
+   "caption": {
+    "en": "CENTRAL AND EASTERN EUROPE · MARCH 1944",
+    "tr": "ORTA VE DOĞU AVRUPA · MART 1944"
+   },
+   "characters": [],
+   "action": "Soviet arrows plough south-west through a map streaked with mud-brown, crossing three rivers to the Prut; at the same time a grey German arrow slides from Vienna into Hungary.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Through deep spring mud the Red Army crosses three rivers and reaches Romania's border on 26 March.",
+     "tr": "Kızıl Ordu ilkbaharın derin çamurunda üç nehri geçer ve 26 Mart'ta Romanya sınırına ulaşır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Fearing that Hungary will quit the war, Hitler orders his troops into his own ally.",
+     "tr": "Macaristan'ın savaştan çekileceğinden korkan Hitler, kendi müttefikinin topraklarına asker sokar."
+    }
+   ]
+  },
+  {
+   "kit": "conference",
+   "params": {
+    "room": "palace",
+    "action": "argument",
+    "time": "day"
+   },
+   "caption": {
+    "en": "KLESSHEIM CASTLE, NEAR SALZBURG · 18 MARCH 1944",
+    "tr": "KLESSHEIM ŞATOSU, SALZBURG YAKINI · 18 MART 1944"
+   },
+   "characters": [
+    "hitler",
+    "horthy"
+   ],
+   "action": "In a gilded baroque salon, Hitler leans over a table towards the elderly admiral in naval uniform; Horthy rises stiffly, gripping the back of his chair.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Hitler summons Hungary's regent, Admiral Horthy, and demands a new government.",
+     "tr": "Hitler, Macaristan Naibi Amiral Horthy'yi çağırır ve yeni bir hükûmet kurulmasını ister."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "While Horthy's train is held up, German troops cross the border. Adolf Eichmann follows them.",
+     "tr": "Horthy'nin treni oyalanırken Alman birlikleri sınırı geçer. Adolf Eichmann da peşlerinden gelir."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "teletype",
+    "text": {
+     "en": "STATEMENT BY THE PRESIDENT · WASHINGTON · 24 MARCH 1944",
+     "tr": "BAŞKANIN AÇIKLAMASI · WASHINGTON · 24 MART 1944"
+    }
+   },
+   "caption": {
+    "en": "THE WHITE HOUSE · 24 MARCH 1944",
+    "tr": "BEYAZ SARAY · 24 MART 1944"
+   },
+   "characters": [
+    "roosevelt"
+   ],
+   "action": "A teleprinter hammers out the President's words line by line; the paper curls into a wire basket as a clerk tears it off for the press.",
+   "lines": [
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-104"
+     ],
+     "en": "In one of the blackest crimes of all history…",
+     "tr": "Tarihin en kara suçlarından birinde…"
+    },
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-104"
+     ],
+     "en": "…the wholesale systematic murder of the Jews of Europe goes on unabated every hour.",
+     "tr": "…Avrupa Yahudilerinin toptan ve sistemli biçimde katledilmesi her saat hız kesmeden sürüyor."
+    },
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-104"
+     ],
+     "en": "…none who participate in these acts of savagery shall go unpunished.",
+     "tr": "…bu vahşet eylemlerine katılanların hiçbiri cezasız kalmayacaktır."
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "names"
+   },
+   "caption": {
+    "en": "ARDEATINE CAVES, ROME · 24 MARCH 1944",
+    "tr": "ARDEATINE MAĞARALARI, ROMA · 24 MART 1944"
+   },
+   "characters": [],
+   "action": "A dark cave mouth among pines; one by one, names appear carved in pale stone and glow faintly in candlelight.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "After partisans kill 33 German policemen in Rome, the SS demands ten Italian lives for each.",
+     "tr": "Partizanlar Roma'da 33 Alman polisini öldürünce SS, her biri için on İtalyan'ın canını ister."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "335 men and boys are murdered at the Ardeatine Caves. The youngest is fifteen.",
+     "tr": "Ardeatine Mağaraları'nda 335 erkek ve çocuk katledilir. En küçükleri on beş yaşındadır."
+    }
+   ]
+  },
+  {
+   "kit": "battle",
+   "params": {
+    "terrain": "jungle",
+    "units": [
+     "infantry",
+     "horses"
+    ],
+    "side": "japan",
+    "time": "dusk",
+    "weather": "dust"
+   },
+   "caption": {
+    "en": "CHINDWIN RIVER, BURMA–INDIA BORDER · MARCH 1944",
+    "tr": "CHINDWIN NEHRİ, BURMA-HİNDİSTAN SINIRI · MART 1944"
+   },
+   "characters": [
+    "soldier_jp",
+    "bose"
+   ],
+   "action": "Long columns of Japanese soldiers, pack horses and cattle climb jungle-covered ridges at dusk; on a hilltop, Bose in khaki raises his arm towards the west.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "8 March: Japan invades India. Its soldiers carry three weeks' food and plan to seize British depots.",
+     "tr": "8 Mart: Japonya Hindistan'a saldırır. Askerleri üç haftalık erzak taşır; İngiliz depolarını ele geçirmeyi planlarlar."
+    },
+    {
+     "speaker": "bose",
+     "type": "quote",
+     "sourceIds": [
+      "g10-107"
+     ],
+     "en": "Chalo Delhi! — On to Delhi!",
+     "tr": "Chalo Delhi! — Delhi'ye!"
+    }
+   ]
+  },
+  {
+   "kit": "air",
+   "params": {
+    "type": "night-raid",
+    "aircraft": [
+     "lancaster",
+     "ju88"
+    ],
+    "below": "clouds"
+   },
+   "caption": {
+    "en": "OVER GERMANY · NIGHT OF 30–31 MARCH 1944",
+    "tr": "ALMANYA ÜZERİ · 30-31 MART GECESİ, 1944"
+   },
+   "characters": [
+    "pilot"
+   ],
+   "action": "Under a bright moon, white condensation trails betray a long stream of Lancasters; one after another, burning bombers fall towards thin cloud.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "795 bombers set out for Nuremberg under a bright moon. German night fighters are waiting.",
+     "tr": "795 bombardıman uçağı parlak ay ışığında Nürnberg'e uçar. Alman gece avcıları onları beklemektedir."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Ninety-five do not return—Bomber Command's worst night of the war.",
+     "tr": "Doksan beşi geri dönmez; bu, Bombardıman Komutanlığı'nın savaştaki en kötü gecesidir."
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "wire"
+   },
+   "caption": {
+    "en": "STALAG LUFT III, SAGAN · 24–25 MARCH 1944",
+    "tr": "STALAG LUFT III, SAGAN · 24-25 MART 1944"
+   },
+   "characters": [],
+   "action": "Snow on a pine forest beside a barbed-wire fence; a small dark hole in the ground just beyond the wire; fifty faint lights appear one by one among the trees.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Seventy-six airmen crawl out through a tunnel called 'Harry'. Only three reach freedom.",
+     "tr": "Yetmiş altı havacı \"Harry\" adlı bir tünelden sürünerek kaçar. Yalnızca üçü özgürlüğe ulaşır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "On Hitler's orders, fifty of the recaptured men are murdered.",
+     "tr": "Hitler'in emriyle yeniden yakalananlardan elli kişi katledilir."
+    }
+   ]
+  }
+ ],
+ "sourceIds": [
+  "g10-045",
+  "g10-046",
+  "g10-061",
+  "g10-088",
+  "g10-092",
+  "g10-104",
+  "g10-097",
+  "g10-098",
+  "g10-049",
+  "g10-100",
+  "g10-107",
+  "g10-096",
+  "g10-094",
+  "g10-095"
+ ]
+}

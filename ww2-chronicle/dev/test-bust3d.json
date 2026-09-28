@@ -1,0 +1,6 @@
+{"id":"test","title":{"en":"Close-ups","tr":"Yakın çekimler"},"scenes":[
+ {"kit":"conference","params":{"room":"kremlin","time":"night","action":"talk"},"caption":{"en":"Kremlin","tr":"Kremlin"},"characters":["stalin","churchill"],"lines":[{"speaker":"stalin","type":"narration","en":"Test line one for the close-up.","tr":"Test"},{"speaker":"churchill","type":"narration","en":"Test line two for the reply.","tr":"Test"}]},
+ {"kit":"speech","params":{"venue":"commons"},"caption":{"en":"Commons","tr":"Avam"},"characters":["churchill"],"lines":[{"speaker":"churchill","type":"quote","en":"We shall fight on the beaches.","tr":"Sahillerde savaşacağız."}]},
+ {"kit":"portrait","params":{"light":"lamp","background":"dark"},"caption":{"en":"Ankara","tr":"Ankara"},"characters":["inonu"],"lines":[{"speaker":"inonu","type":"narration","en":"A portrait test line.","tr":"Test"}]},
+ {"kit":"radio","params":{"place":"home","listeners":"family","nation":"uk","time":"night"},"caption":{"en":"Radio","tr":"Radyo"},"characters":["chamberlain"],"lines":[{"speaker":"chamberlain","type":"quote","en":"This country is at war with Germany.","tr":"Bu ülke Almanya ile savaş halindedir."}]}
+]}

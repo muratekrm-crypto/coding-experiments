@@ -76,7 +76,64 @@
 
   // close-up bust: cel-lit silhouette (mid band + thin rim + cold back rim) then carved details.
   // o: {who, face, key:{color}, u, x, y, speaking, backColor, seed}
+  // syllable-like mouth motion while a line is spoken
+  function mouthAt(t, seed, speaking) {
+    if (!speaking) return 0;
+    const syl = NF.n1(t * 7.8, seed) * 0.7 + NF.n1(t * 13.3, seed + 4) * 0.3;
+    return NF.clamp((syl - 0.28) * 1.8) * (0.55 + 0.45 * NF.n1(t * 1.3, seed + 8));
+  }
+  function blinkAt(t, seed) {
+    const period = 3.2 + NF.hash(seed) * 2.4;
+    const ph = (t + NF.hash(seed + 3) * period) % period;
+    return ph < 0.16 ? Math.sin((ph / 0.16) * Math.PI) : 0;
+  }
+  SH.mouthAt = mouthAt;
+  SH.blinkAt = blinkAt;
+  // 3D close-up (three.js bust) composited as a stage layer
+  function bust3d(S, t, o) {
+    const face = o.face || 1;
+    const u = o.u || 290;
+    const x = o.x != null ? o.x : face > 0 ? W * 0.34 : W * 0.66;
+    const y = o.y != null ? o.y : 400;
+    const seed = o.seed || 1;
+    const keyC = (o.key && o.key.color) || '#e8c89a';
+    const amt = (o.key && o.key.amt) || 1;
+    const back = o.backColor || '#7f97b8';
+    const sizeD = 2.08 * u; // design px of the square render
+    const px = Math.max(256, Math.min(1100, Math.round(sizeD * S.k * 1.15)));
+    const spk = !!o.speaking;
+    const L = o.light || {};
+    const aspect = 1.5;
+    const cv = NF.B3.render({
+      who: o.who,
+      face,
+      t,
+      size: px,
+      aspect,
+      yaw: 0.5 + 0.035 * Math.sin(t * 0.45 + seed) + (L.yaw || 0),
+      pitch: 0,
+      mouth: mouthAt(t, seed, spk),
+      blink: blinkAt(t, seed),
+      brow: spk ? 0.25 * NF.clamp(NF.n1(t * 0.9, seed + 2) * 2 - 1, -1, 1) : 0,
+      gazeX: (L.gaze != null ? L.gaze : -0.18) * face,
+      gazeY: -0.03,
+      camY: 0.25 + 0.04 * Math.sin(t * 0.3 + seed),
+      key: { dir: L.keyDir ? [L.keyDir[0] * face, L.keyDir[1], L.keyDir[2]] : [0.72 * face, 0.62, 0.42], color: keyC, amt: 1.55 * amt * (L.keyAmt || 1) },
+      fill: { dir: [-0.6 * face, -0.2, 0.7], color: L.fill || '#34445a', amt: L.fillAmt != null ? L.fillAmt : 0.1 },
+      rim1: { dir: [-0.95 * face, 0.35, -0.45], color: back, amt: L.rimAmt != null ? L.rimAmt : 0.85 },
+      rim2: { dir: [0.9 * face, 0.15, -0.5], color: keyC, amt: 0.3 * amt },
+      amb: L.amb || '#07080b',
+      crisp: 0.06,
+    });
+    if (!cv) return false;
+    // align: the render is centred on the head; ear canal sits ~0.47 of the height
+    const x0 = x + face * 0.22 * u - sizeD / 2;
+    const y0 = y - sizeD * 0.47;
+    S.layer({ d: 1 }, (g) => g.drawImage(cv, 0, 0, cv.width, cv.height, x0, y0, sizeD, sizeD * aspect));
+    return true;
+  }
   SH.bust = function (S, t, o) {
+    if (NF.B3 && NF.B3.ready && !o.flat2d && bust3d(S, t, o)) return;
     const face = o.face || 1;
     const u = o.u || 290;
     const x = o.x != null ? o.x : face > 0 ? W * 0.34 : W * 0.66;

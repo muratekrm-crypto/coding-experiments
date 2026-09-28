@@ -1,0 +1,375 @@
+{
+ "id": "1944-05",
+ "title": {
+  "en": "Poppies and Exile",
+  "tr": "Gelincikler ve Sürgün"
+ },
+ "logline": {
+  "en": "Sevastopol is freed and Polish soldiers take Monte Cassino—while Stalin exiles the Crimean Tatars, Hungary's Jews are sent to Auschwitz, and an impossible offer reaches Istanbul.",
+  "tr": "Sivastopol kurtulur ve Polonyalı askerler Monte Cassino'yu alır; bu sırada Stalin Kırım Tatarlarını sürer, Macaristan Yahudileri Auschwitz'e gönderilir ve İstanbul'a akıl almaz bir teklif ulaşır."
+ },
+ "newCharacters": [
+  {
+   "id": "konarski",
+   "name": {
+    "en": "Feliks Konarski",
+    "tr": "Feliks Konarski"
+   },
+   "look": "Polish soldier-poet in his mid-thirties; lean face, dark hair combed back; British-pattern battledress with Polish eagle insignia and a beret; notebook and pencil in hand."
+  },
+  {
+   "id": "joel_brand",
+   "name": {
+    "en": "Joel Brand",
+    "tr": "Joel Brand"
+   },
+   "look": "Hungarian-Jewish rescue activist in his late thirties; solid build, dark wavy hair, heavy brows, tired eyes; dark overcoat, felt hat and a small leather suitcase."
+  }
+ ],
+ "scenes": [
+  {
+   "kit": "map",
+   "params": {
+    "region": "europe",
+    "markers": [
+     {
+      "name": {
+       "en": "Sevastopol",
+       "tr": "Sivastopol"
+      },
+      "lon": 33.52,
+      "lat": 44.6,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Bakhchisaray",
+       "tr": "Bahçesaray"
+      },
+      "lon": 33.86,
+      "lat": 44.75,
+      "kind": "city"
+     },
+     {
+      "name": {
+       "en": "Monte Cassino",
+       "tr": "Monte Cassino"
+      },
+      "lon": 13.81,
+      "lat": 41.49,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Budapest",
+       "tr": "Budapeşte"
+      },
+      "lon": 19.04,
+      "lat": 47.5,
+      "kind": "city"
+     },
+     {
+      "name": {
+       "en": "Auschwitz",
+       "tr": "Auschwitz"
+      },
+      "lon": 19.2,
+      "lat": 50.03,
+      "kind": "massacre"
+     },
+     {
+      "name": {
+       "en": "Istanbul",
+       "tr": "İstanbul"
+      },
+      "lon": 28.98,
+      "lat": 41.01,
+      "kind": "city"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       34.5,
+       45.3
+      ],
+      "to": [
+       33.52,
+       44.6
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       13.81,
+       41.49
+      ],
+      "to": [
+       12.5,
+       41.9
+      ],
+      "side": "allies"
+     },
+     {
+      "from": [
+       12.65,
+       41.45
+      ],
+      "to": [
+       12.9,
+       41.75
+      ],
+      "side": "allies"
+     }
+    ]
+   },
+   "caption": {
+    "en": "EUROPE · MAY 1944",
+    "tr": "AVRUPA · MAYIS 1944"
+   },
+   "characters": [],
+   "action": "A red arrow closes on Sevastopol at the tip of Crimea; in Italy, Allied arrows burst out of Cassino and Anzio and converge towards Rome.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "9 May: the Red Army retakes Sevastopol. Crimea is Soviet again.",
+     "tr": "9 Mayıs: Kızıl Ordu Sivastopol'ü geri alır. Kırım yeniden Sovyetlerin elindedir."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In Italy, the Allied spring offensive breaks the Gustav Line and opens the road to Rome.",
+     "tr": "İtalya'da Müttefiklerin ilkbahar taarruzu Gustav Hattı'nı yarar ve Roma yolunu açar."
+    }
+   ]
+  },
+  {
+   "kit": "flag",
+   "params": {
+    "type": "raising",
+    "flag": "pl",
+    "place": "summit"
+   },
+   "caption": {
+    "en": "MONTE CASSINO · 18 MAY 1944",
+    "tr": "MONTE CASSİNO · 18 MAYIS 1944"
+   },
+   "characters": [
+    "soldier_pl",
+    "konarski"
+   ],
+   "action": "Dawn light on the shattered walls of the abbey; a handful of exhausted Polish soldiers fix a red-and-white flag to a broken beam; a bugler lifts his instrument; poppies tremble on the slopes below.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "After a week of slaughter, a Polish patrol raises its flag over the ruined abbey.",
+     "tr": "Bir haftalık kıyımdan sonra Polonyalı bir devriye yıkık manastıra bayrağını diker."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A bugler plays the Hejnał, the old trumpet call of Kraków.",
+     "tr": "Bir borazancı, Krakow'un eski boru çağrısı Hejnał'ı çalar."
+    },
+    {
+     "speaker": "konarski",
+     "type": "quote",
+     "sourceIds": [
+      "g10-073",
+      "g10-130"
+     ],
+     "en": "The red poppies on Monte Cassino / Drank Polish blood instead of dew.",
+     "tr": "Monte Cassino'nun kırmızı gelincikleri / Çiy yerine Polonya kanı içti."
+    },
+    {
+     "speaker": "narrator",
+     "type": "document",
+     "sourceIds": [
+      "g10-073",
+      "g10-130"
+     ],
+     "en": "We Polish soldiers / For our freedom and yours / Have given our souls to God…",
+     "tr": "Biz Polonyalı askerler / Sizin ve bizim özgürlüğümüz için / Ruhumuzu Tanrı'ya…"
+    },
+    {
+     "speaker": "narrator",
+     "type": "document",
+     "sourceIds": [
+      "g10-073",
+      "g10-130"
+     ],
+     "en": "…Our bodies to the soil of Italy / And our hearts to Poland.",
+     "tr": "…Bedenimizi İtalya toprağına / Kalbimizi Polonya'ya verdik."
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "empty-street"
+   },
+   "caption": {
+    "en": "CRIMEA · 18 MAY 1944",
+    "tr": "KIRIM · 18 MAYIS 1944"
+   },
+   "characters": [],
+   "action": "First light over an empty Crimean Tatar village street; doors stand open, a teapot sits on a low table, a pair of slippers waits at a threshold; far away, a train whistle fades.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Before dawn, soldiers wake Crimean Tatar families. Often they have only minutes to leave.",
+     "tr": "Şafaktan önce askerler Kırım Tatarı aileleri uyandırır. Çoğu zaman evlerini terk etmek için birkaç dakikaları vardır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "About 191,000 people are sent east in freight wagons. Thousands die on the way, many more in exile.",
+     "tr": "Yaklaşık 191.000 kişi yük vagonlarıyla doğuya gönderilir. Binlercesi yolda, çok daha fazlası sürgünde ölür."
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "rails"
+   },
+   "caption": {
+    "en": "HUNGARY TO AUSCHWITZ · FROM 15 MAY 1944",
+    "tr": "MACARİSTAN'DAN AUSCHWITZ'E · 15 MAYIS 1944'TEN İTİBAREN"
+   },
+   "characters": [],
+   "action": "Rails run into mist between rows of birch trees; one by one, small candle flames appear along the track until they stretch out of sight.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "From 15 May, train after train carries the Jews of Hungary to Auschwitz-Birkenau.",
+     "tr": "15 Mayıs'tan itibaren tren tren ardına Macaristan Yahudilerini Auschwitz-Birkenau'ya taşır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In less than two months some 437,000 people are deported. Most are murdered on arrival.",
+     "tr": "İki aydan kısa sürede yaklaşık 437.000 kişi sürülür. Çoğu varışta katledilir."
+    }
+   ]
+  },
+  {
+   "kit": "air",
+   "params": {
+    "type": "bomber-stream",
+    "aircraft": [
+     "b17",
+     "p51",
+     "bf109"
+    ],
+    "below": "countryside"
+   },
+   "caption": {
+    "en": "LEUNA, GERMANY · 12 MAY 1944",
+    "tr": "LEUNA, ALMANYA · 12 MAYIS 1944"
+   },
+   "characters": [
+    "speer"
+   ],
+   "action": "Black smoke towers rise from a vast chemical works as bombers pass overhead; later, Speer walks through twisted pipes and burning tanks, his face grim.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Some 900 American bombers strike the plants that turn German coal into fuel.",
+     "tr": "900 kadar Amerikan bombardıman uçağı, Alman kömürünü yakıta dönüştüren tesisleri vurur."
+    },
+    {
+     "speaker": "speer",
+     "type": "quote",
+     "sourceIds": [
+      "g10-123"
+     ],
+     "en": "…On that day the technological war was decided.",
+     "tr": "…O gün teknolojik savaşın sonucu belli oldu."
+    }
+   ]
+  },
+  {
+   "kit": "speech",
+   "params": {
+    "venue": "parade",
+    "crowd": true
+   },
+   "caption": {
+    "en": "ANKARA · 19 MAY 1944",
+    "tr": "ANKARA · 19 MAYIS 1944"
+   },
+   "characters": [
+    "inonu",
+    "crowd"
+   ],
+   "action": "Youth Day in Ankara: ranks of students in white stand in a stadium under bright sun as İnönü speaks from the tribune, his voice echoing from loudspeakers.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "On Youth Day, President İnönü condemns racism and Turanism. Dozens of pan-Turkists are under arrest.",
+     "tr": "Gençlik Bayramı'nda Cumhurbaşkanı İnönü ırkçılığı ve Turancılığı kınar. Onlarca Turancı tutukludur."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Ankara signals to Moscow and the Allies that it has no designs on Soviet lands.",
+     "tr": "Ankara, Moskova'ya ve Müttefiklere Sovyet topraklarında gözü olmadığı mesajını verir."
+    }
+   ]
+  },
+  {
+   "kit": "city",
+   "params": {
+    "city": "istanbul",
+    "state": "night-calm",
+    "time": "night"
+   },
+   "caption": {
+    "en": "ISTANBUL · 19 MAY 1944",
+    "tr": "İSTANBUL · 19 MAYIS 1944"
+   },
+   "characters": [
+    "joel_brand"
+   ],
+   "action": "Night over the Bosphorus; minarets and ferry lights in the mist; a tired man with a small suitcase steps out of a car in front of a hotel and looks around nervously.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Joel Brand lands in Istanbul with Eichmann's offer: a million Jewish lives for goods and 10,000 trucks.",
+     "tr": "Joel Brand, Eichmann'ın teklifiyle İstanbul'a gelir: mallar ve 10.000 kamyon karşılığında bir milyon Yahudinin hayatı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "The Allies refuse to bargain with the SS. In June the British arrest Brand in Aleppo.",
+     "tr": "Müttefikler SS ile pazarlığı reddeder. Haziranda İngilizler Brand'i Halep'te tutuklar."
+    }
+   ]
+  }
+ ],
+ "sourceIds": [
+  "g10-045",
+  "g10-061",
+  "g10-017",
+  "g10-073",
+  "g10-130",
+  "g10-126",
+  "g10-063",
+  "g10-092",
+  "g10-093",
+  "g10-075",
+  "g10-123",
+  "g10-129",
+  "g10-103",
+  "g10-131",
+  "g10-132"
+ ]
+}
