@@ -1,0 +1,1357 @@
+{
+ "id": "1914-07",
+ "title": {
+  "en": "The Ultimatum",
+  "tr": "Ültimatom"
+ },
+ "grade": "lamp",
+ "poster": 61.8,
+ "cast": {
+  "giesl": {
+   "ref": "giesl"
+  },
+  "pacu": {
+   "ref": "pacu"
+  },
+  "pasic": {
+   "ref": "pasic",
+   "right": "paper"
+  },
+  "wilhelm": {
+   "ref": "wilhelm",
+   "hat": "none",
+   "coat": "#23283a",
+   "right": "pen"
+  },
+  "telegraphist": {
+   "ref": "telegraphist"
+  },
+  "servant": {
+   "ref": "worker",
+   "hat": "none",
+   "name": {
+    "en": "Servant",
+    "tr": "Hizmetli"
+   }
+  }
+ },
+ "sources": [
+  "Giesl’s report to Berchtold, Belgrade, 23 July 1914 (Österreich-Ungarns Außenpolitik, vol. 8); quoted in Albertini, The Origins of the War of 1914, vol. 2 (1953), and Clark, The Sleepwalkers (2012)",
+  "Austro-Hungarian note to Serbia, 23 July 1914, point 6 (British Blue Book translation)",
+  "Austro-Hungarian note to Serbia, 23 July 1914, closing sentence (British Blue Book translation)",
+  "Serbian reply to the Austro-Hungarian note, 25 July 1914, on point 6 (British Blue Book translation)",
+  "Wilhelm II, marginal note on the Serbian reply, 28 July 1914, in Die Deutschen Dokumente zum Kriegsausbruch 1914 (1919); trans. in Geiss, July 1914 (1967)",
+  "Austro-Hungarian declaration of war on Serbia, telegram of 28 July 1914, signed by Count Berchtold (French original: « L’Autriche-Hongrie se considère donc dès ce moment en état de guerre avec la Serbie »)"
+ ],
+ "shots": [
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "day",
+    "weather": "clear",
+    "sunDir": [
+     -0.6,
+     0.3,
+     0.75
+    ]
+   },
+   "cam": {
+    "type": "keys",
+    "on": "cathedral",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       140,
+       5,
+       -60
+      ],
+      "look": [
+       235,
+       52,
+       -420
+      ],
+      "fov": 30
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       145,
+       5,
+       -63
+      ],
+      "look": [
+       238,
+       52,
+       -420
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "grade": "day",
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "The Ultimatum",
+    "tr": "Ültimatom",
+    "sub": {
+     "en": "Belgrade, Thursday 23 July 1914. Six in the evening.",
+     "tr": "Belgrad, 23 Temmuz 1914 Perşembe. Akşam saat altı."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "clear",
+    "shops": true,
+    "closed": true,
+    "sunDir": [
+     0.9,
+     0.3,
+     0.28
+    ],
+    "vista": "cathedral"
+   },
+   "props": [
+    {
+     "type": "carriage",
+     "id": "cab",
+     "path": [
+      [
+       -22,
+       -1.5
+      ],
+      [
+       40,
+       -1.5
+      ]
+     ],
+     "speed": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cab",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       0.9,
+       -5.4
+      ],
+      "look": [
+       -10,
+       2.6,
+       -1.5
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       15,
+       0.9,
+       -5.4
+      ],
+      "look": [
+       -2,
+       2.4,
+       -1.5
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 8,
+     "who": "narrator",
+     "en": "Twenty-five days after the Sarajevo killings, Austria-Hungary’s minister, Baron Giesl, brings Serbia a note drafted in secret in Vienna.",
+     "tr": "Saraybosna suikastından yirmi beş gün sonra Avusturya-Macaristan elçisi Baron Giesl, Viyana’da gizlice hazırlanmış bir notayı Sırbistan’a getiriyor."
+    }
+   ]
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "balkan",
+    "time": "day",
+    "weather": "clear",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "giesl",
+     "at": [
+      0.2,
+      0.75
+     ],
+     "face": 180,
+     "pose": "offer",
+     "look": {
+      "hat": "none",
+      "left": "hat"
+     },
+     "lookAt": "pacu"
+    },
+    {
+     "id": "pacu",
+     "at": [
+      0.2,
+      -1.35
+     ],
+     "face": 0,
+     "pose": "stand",
+     "lookAt": "giesl",
+     "acts": [
+      {
+       "t": 1.6,
+       "pose": "point",
+       "dur": 0.8
+      },
+      {
+       "t": 2.2,
+       "look": [
+        -1.5,
+        1,
+        -3.1
+       ]
+      },
+      {
+       "t": 4,
+       "look": "giesl"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0.2,
+      -0.6
+     ]
+    },
+    {
+     "type": "document",
+     "id": "env",
+     "at": [
+      0.25,
+      0.8,
+      -0.4
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "",
+      "seal": true
+     }
+    },
+    {
+     "type": "chair",
+     "at": [
+      -1.8,
+      -3.05
+     ],
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      -0.8,
+      -3.05
+     ],
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      1.2,
+      -3.05
+     ],
+     "face": 0
+    },
+    {
+     "type": "chair",
+     "at": [
+      2.2,
+      -3.05
+     ],
+     "face": 0
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "giesl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.9,
+       1.45,
+       -0.1
+      ],
+      "look": [
+       -1.4,
+       1.5,
+       -0.3
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       2.6,
+       1.45,
+       -0.2
+      ],
+      "look": [
+       -1.4,
+       1.5,
+       -0.3
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.45,
+     "d": 7.5,
+     "who": "giesl",
+     "en": "The return of the ministers in the age of railways, telegraph and telephone, in a land of that size, could only be a matter of a few hours.",
+     "tr": "Demiryolu, telgraf ve telefon çağında, bu büyüklükte bir ülkede bakanların dönüşü ancak birkaç saatlik bir iş olabilir.",
+     "src": "Giesl’s report to Berchtold, Belgrade, 23 July 1914 (Österreich-Ungarns Außenpolitik, vol. 8); quoted in Albertini, The Origins of the War of 1914, vol. 2 (1953), and Clark, The Sleepwalkers (2012)"
+    }
+   ]
+  },
+  {
+   "dur": 11.6,
+   "set": {
+    "type": "room",
+    "style": "balkan",
+    "time": "day",
+    "weather": "clear",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0.2,
+      -0.6
+     ]
+    },
+    {
+     "type": "document",
+     "id": "note",
+     "at": [
+      0.2,
+      0.8,
+      -0.45
+     ],
+     "face": 0,
+     "w": 0.24,
+     "doc": {
+      "letterhead": "Légation d’Autriche-Hongrie",
+      "title": "Note",
+      "body": "…\n5° …\n6° d’ouvrir une enquête judiciaire contre les partisans du complot du 28 juin …\n…\n…",
+      "font": "type",
+      "tint": [
+       214,
+       204,
+       180
+      ]
+     }
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.65,
+      0.79,
+      -0.75
+     ]
+    }
+   ],
+   "fx": [],
+   "cam": {
+    "type": "keys",
+    "on": "note",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.26,
+       1.24,
+       0.02
+      ],
+      "look": [
+       0.2,
+       0.8,
+       -0.38
+      ],
+      "fov": 26
+     },
+     {
+      "t": 11.6,
+      "pos": [
+       0.24,
+       1.14,
+       -0.06
+      ],
+      "look": [
+       0.2,
+       0.8,
+       -0.42
+      ],
+      "fov": 26
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.9,
+     "who": "caption",
+     "en": "Point 6: “…delegates of the Austro-Hungarian Government will take part in the investigation relating thereto.”",
+     "tr": "6. madde: “…Avusturya-Macaristan Hükümeti’nin temsilcileri bununla ilgili soruşturmaya katılacaktır.”",
+     "src": "Austro-Hungarian note to Serbia, 23 July 1914, point 6 (British Blue Book translation)"
+    },
+    {
+     "t": 6.4,
+     "d": 4.9,
+     "who": "caption",
+     "en": "The reply is expected “at the latest by 6 o’clock on Saturday evening, the 25th of July”.",
+     "tr": "Yanıt “en geç 25 Temmuz Cumartesi akşamı saat 6’ya kadar” bekleniyor.",
+     "src": "Austro-Hungarian note to Serbia, 23 July 1914, closing sentence (British Blue Book translation)"
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 12
+   },
+   "actors": [
+    {
+     "id": "pasic",
+     "at": [
+      0.1,
+      -1.8
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.1,
+         1.4
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    },
+    {
+     "id": "servant",
+     "at": [
+      -2.4,
+      0.4
+     ],
+     "face": 120,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         -1.2,
+         3.2
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "trunk",
+     "at": [
+      -1.9,
+      -0.9
+     ],
+     "face": 20
+    },
+    {
+     "type": "trunk",
+     "kind": "domed",
+     "at": [
+      -2.2,
+      1.6
+     ],
+     "face": -10
+    },
+    {
+     "type": "trunk",
+     "at": [
+      1.9,
+      0.3
+     ],
+     "face": 80
+    },
+    {
+     "type": "trunk",
+     "kind": "valise",
+     "at": [
+      1.5,
+      1.4
+     ],
+     "face": 30
+    },
+    {
+     "type": "crate",
+     "at": [
+      2.4,
+      -1.6
+     ],
+     "size": 0.7
+    },
+    {
+     "type": "crate",
+     "at": [
+      2.7,
+      -0.9
+     ],
+     "size": 0.5,
+     "seed": 3
+    },
+    {
+     "type": "trunk",
+     "kind": "dispatch",
+     "at": [
+      -1.1,
+      2.4
+     ],
+     "face": 60
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pasic",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1,
+       4.2
+      ],
+      "look": [
+       0,
+       1.6,
+       -1.8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       0.8,
+       1,
+       4
+      ],
+      "look": [
+       0,
+       1.6,
+       0.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7,
+     "who": "narrator",
+     "en": "Pašić brought the reply himself. It accepted most demands, several with conditions, and offered to go to The Hague.",
+     "tr": "Paşiç yanıtı kendisi getirdi. Yanıt taleplerin çoğunu, bazılarını şartlı olarak kabul ediyor ve Lahey’e başvurmayı öneriyordu."
+    }
+   ],
+   "exposure": 0.65
+  },
+  {
+   "dur": 5.1,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 14,
+    "desk": false,
+    "view": "city"
+   },
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "document",
+     "id": "reply",
+     "at": [
+      0,
+      0.8,
+      -0.95
+     ],
+     "face": 0,
+     "w": 0.24,
+     "doc": {
+      "letterhead": "Royaume de Serbie",
+      "title": "Réponse",
+      "body": "…\n6. …\n…\n…",
+      "font": "type",
+      "tint": [
+       214,
+       204,
+       180
+      ]
+     }
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.45,
+      0.79,
+      -1.2
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "reply",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.05,
+       1.33,
+       -0.45
+      ],
+      "look": [
+       0,
+       0.78,
+       -0.87
+      ],
+      "fov": 30
+     },
+     {
+      "t": 5.1,
+      "pos": [
+       0.04,
+       1.26,
+       -0.5
+      ],
+      "look": [
+       0,
+       0.78,
+       -0.87
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.6,
+     "who": "caption",
+     "en": "Serbian reply on point 6: “…the Royal Government cannot accept such an arrangement,",
+     "tr": "Sırp yanıtı, 6. madde: “…Kraliyet Hükümeti böyle bir düzenlemeyi kabul edemez;",
+     "src": "Serbian reply to the Austro-Hungarian note, 25 July 1914, on point 6 (British Blue Book translation)"
+    }
+   ]
+  },
+  {
+   "dur": 5.1,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 14,
+    "desk": false,
+    "view": "city"
+   },
+   "actors": [
+    {
+     "id": "giesl",
+     "at": [
+      -2.75,
+      -0.25
+     ],
+     "face": 60,
+     "pose": "read",
+     "look": {
+      "hat": "none",
+      "right": "document"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "giesl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       1.5,
+       1.5
+      ],
+      "look": [
+       -2.9,
+       1.6,
+       -0.4
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.1,
+      "pos": [
+       -0.5,
+       1.5,
+       1.3
+      ],
+      "look": [
+       -2.9,
+       1.6,
+       -0.4
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.6,
+     "who": "caption",
+     "en": "as it would be a violation of the Constitution and of the law of criminal procedure.”",
+     "tr": "çünkü bu, Anayasa’nın ve ceza muhakemesi yasasının çiğnenmesi olur.”",
+     "src": "Serbian reply to the Austro-Hungarian note, 25 July 1914, on point 6 (British Blue Book translation)"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "trunk",
+     "at": [
+      1.6,
+      0.9
+     ],
+     "face": 70
+    }
+   ]
+  },
+  {
+   "dur": 5.9,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 14,
+    "desk": false,
+    "view": "city"
+   },
+   "actors": [
+    {
+     "id": "giesl",
+     "at": [
+      0,
+      -1.75
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "hat": "none",
+      "right": "pen"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "clock",
+     "kind": "wall",
+     "time": "17:58",
+     "at": [
+      0.9,
+      -3.2
+     ],
+     "y": 2.35,
+     "face": 0,
+     "r": 0.26
+    },
+    {
+     "type": "document",
+     "at": [
+      0.1,
+      0.8,
+      -0.95
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "font": "type"
+     }
+    },
+    {
+     "type": "trunk",
+     "at": [
+      1.9,
+      -0.6
+     ],
+     "face": 80
+    },
+    {
+     "type": "trunk",
+     "kind": "domed",
+     "at": [
+      -2.1,
+      0.4
+     ],
+     "face": -10
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "giesl",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.75,
+       1.1,
+       0.7
+      ],
+      "look": [
+       0.35,
+       1.55,
+       -2.4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       0.68,
+       1.1,
+       0.45
+      ],
+      "look": [
+       0.35,
+       1.55,
+       -2.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "Giesl’s orders allowed nothing short of unconditional acceptance. He broke off relations at once.",
+     "tr": "Giesl’in talimatı koşulsuz kabulden azına izin vermiyordu. İlişkileri derhâl kesti."
+    }
+   ]
+  },
+  {
+   "dur": 5.9,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "dusk",
+    "sunDir": [
+     -1,
+     0.1,
+     0.4
+    ]
+   },
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       -420,
+       12.24,
+       -100
+      ],
+      [
+       -420,
+       12.24,
+       260
+      ]
+     ],
+     "speed": 7,
+     "cars": [
+      "passenger",
+      "passenger",
+      "saloon",
+      "van"
+     ],
+     "smoke": true,
+     "lit": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tr",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -300,
+       2.5,
+       -10
+      ],
+      "look": [
+       -420,
+       16,
+       -75
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.9,
+      "pos": [
+       -302,
+       2.5,
+       -12
+      ],
+      "look": [
+       -420,
+       16,
+       -65
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "At 6.30 the legation’s train crossed the Sava to Zemun, on Austro-Hungarian soil.",
+     "tr": "Saat 18.30’da elçilik treni Sava’yı geçerek Avusturya-Macaristan topraklarındaki Zemun’a vardı."
+    }
+   ]
+  },
+  {
+   "dur": 5.5,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 20
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -1.25
+     ],
+     "face": 0,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wilhelm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.9,
+       1.5,
+       2.2
+      ],
+      "look": [
+       0,
+       1.3,
+       -1.2
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       -1.6,
+       1.45,
+       1.8
+      ],
+      "look": [
+       0,
+       1.3,
+       -1.2
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5,
+     "who": "caption",
+     "en": "Potsdam, Tuesday 28 July, morning. The Kaiser, back from his cruise, reads Serbia’s reply.",
+     "tr": "Potsdam, 28 Temmuz Salı, sabah. Gezisinden dönen Kayzer, Sırbistan’ın yanıtını okuyor."
+    }
+   ],
+   "exposure": 0.7,
+   "key": {
+    "on": "wilhelm",
+    "side": "left",
+    "angle": 60,
+    "elev": 25,
+    "power": 1.4
+   }
+  },
+  {
+   "dur": 8.5,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 20
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -1.25
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "acts": [
+      {
+       "t": 4.2,
+       "pose": "sit",
+       "dur": 1
+      },
+      {
+       "t": 6.6,
+       "gesture": "sigh"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "wilhelm",
+    "angle": -30,
+    "elev": -3,
+    "move": "push"
+   },
+   "key": {
+    "on": "wilhelm",
+    "side": "left",
+    "angle": 70,
+    "elev": 25,
+    "power": 1.5
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 8,
+     "who": "wilhelm",
+     "en": "A great moral success for Vienna; but with it every reason for war drops away, and Giesl ought to have remained quietly in Belgrade!",
+     "tr": "Viyana için büyük bir manevi zafer; ama bununla savaş için her türlü gerekçe ortadan kalkıyor ve Giesl’in sessizce Belgrad’da kalması gerekirdi!",
+     "src": "Wilhelm II, marginal note on the Serbian reply, 28 July 1914, in Die Deutschen Dokumente zum Kriegsausbruch 1914 (1919); trans. in Geiss, July 1914 (1967)"
+    }
+   ]
+  },
+  {
+   "dur": 4.9,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "day",
+    "weather": "clear"
+   },
+   "actors": [
+    {
+     "id": "telegraphist",
+     "at": [
+      -1.75,
+      0.1
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "telegraphist",
+    "angle": 50,
+    "elev": 4,
+    "move": "push"
+   },
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.4,
+     "who": "caption",
+     "en": "Niš, 28 July 1914. A telegram from Vienna, in French, to the Serbian government.",
+     "tr": "Niş, 28 Temmuz 1914. Viyana’dan Sırp hükümetine Fransızca bir telgraf."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "pasic",
+     "at": [
+      0.2,
+      -0.4
+     ],
+     "face": 20,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "pasic",
+    "angle": 25,
+    "elev": 2,
+    "move": "orbit",
+    "amount": 20
+   },
+   "key": {
+    "on": "pasic",
+    "side": "left",
+    "angle": 70,
+    "elev": 20,
+    "power": 1.4
+   },
+   "fill": 0.1,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.7,
+     "who": "caption",
+     "en": "“The Royal Government of Serbia not having answered in a satisfactory manner the note…",
+     "tr": "“Sırbistan Kraliyet Hükümeti notaya tatmin edici bir yanıt vermediğinden…",
+     "src": "Austro-Hungarian declaration of war on Serbia, telegram of 28 July 1914, signed by Count Berchtold (French original: « L’Autriche-Hongrie se considère donc dès ce moment en état de guerre avec la Serbie »)"
+    }
+   ]
+  },
+  {
+   "dur": 5.3,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "pasic",
+     "at": [
+      0.2,
+      -0.4
+     ],
+     "face": 20,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "pasic",
+    "angle": -15,
+    "elev": 0,
+    "move": "push"
+   },
+   "key": {
+    "on": "pasic",
+    "side": "left",
+    "angle": 80,
+    "elev": 20,
+    "power": 1.5
+   },
+   "fill": 0.07,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.8,
+     "who": "caption",
+     "en": "Austria-Hungary considers itself from this moment in a state of war with Serbia.”",
+     "tr": "Avusturya-Macaristan bu andan itibaren kendini Sırbistan’la savaş hâlinde saymaktadır.”",
+     "src": "Austro-Hungarian declaration of war on Serbia, telegram of 28 July 1914, signed by Count Berchtold (French original: « L’Autriche-Hongrie se considère donc dès ce moment en état de guerre avec la Serbie »)"
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "night",
+    "weather": "clear"
+   },
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      150,
+      84,
+      -412
+     ],
+     "t": 1.4,
+     "size": 4,
+     "flash": 0.15,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      250,
+      74,
+      -410
+     ],
+     "t": 4.2,
+     "size": 3.5,
+     "flash": 0.12,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cathedral",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       120,
+       4,
+       30
+      ],
+      "look": [
+       195,
+       62,
+       -420
+      ],
+      "fov": 32
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       124,
+       4,
+       28
+      ],
+      "look": [
+       197,
+       62,
+       -420
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "That night Austro-Hungarian monitors shelled Belgrade. Within a week, Europe’s great powers were at war.",
+     "tr": "O gece Avusturya-Macaristan monitörleri Belgrad’ı topa tuttu. Bir hafta içinde Avrupa’nın büyük devletleri savaştaydı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

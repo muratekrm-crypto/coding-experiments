@@ -1,0 +1,1774 @@
+{
+ "id": "1915-08",
+ "title": {
+  "en": "Conkbayırı, 10 August",
+  "tr": "Conkbayırı, 10 Ağustos"
+ },
+ "poster": 64.9,
+ "cast": {
+  "nz": {
+   "ref": "anzac",
+   "name": {
+    "en": "New Zealand infantryman",
+    "tr": "Yeni Zelandalı er"
+   },
+   "hatTilt": 0
+  },
+  "malone": {
+   "name": {
+    "en": "Lt-Colonel William Malone",
+    "tr": "Yarbay William Malone"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "puttees": "#6a5e42",
+   "hat": "slouch",
+   "mustache": "full",
+   "hairColor": "#9a968e",
+   "right": "pistol",
+   "build": 0.9,
+   "face": {
+    "long": 1.05,
+    "age": 0.75
+   }
+  },
+  "liman": {
+   "ref": "liman"
+  },
+  "staff": {
+   "ref": "officer-ottoman"
+  },
+  "orderly": {
+   "ref": "soldier-ottoman",
+   "right": "none",
+   "pack": false
+  },
+  "kemal": {
+   "ref": "kemal",
+   "hatColor": "#2e2a26",
+   "right": "cane"
+  },
+  "mehmet": {
+   "ref": "soldier-ottoman"
+  },
+  "officer": {
+   "ref": "officer-ottoman"
+  },
+  "tommy": {
+   "ref": "soldier-british-1914"
+  }
+ },
+ "sources": [
+  "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign); wording varies slightly between published versions"
+ ],
+ "shots": [
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.15,
+     0.02,
+     -1
+    ],
+    "ships": 4
+   },
+   "grade": "night",
+   "exposure": 0.9,
+   "actors": [
+    {
+     "id": "nz",
+     "at": [
+      0.6,
+      7
+     ],
+     "face": 178,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.4,
+         1.6
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "n2",
+     "as": "nz",
+     "at": [
+      -2.2,
+      8.5
+     ],
+     "face": 182,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -2,
+         2.4
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "n3",
+     "as": "nz",
+     "at": [
+      3.2,
+      9.5
+     ],
+     "face": 175,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         3,
+         3.2
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "nz",
+    "angle": 180,
+    "elev": -5,
+    "dist": 8
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.9,
+    "en": "Conkbayırı, 10 August",
+    "tr": "Conkbayırı, 10 Ağustos",
+    "sub": {
+     "en": "Chunuk Bair (Conkbayırı), 8 August 1915, before dawn",
+     "tr": "Conkbayırı, 8 Ağustos 1915, şafaktan önce"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.12,
+     0.05,
+     -1
+    ],
+    "ships": 0
+   },
+   "grade": "dawn",
+   "actors": [
+    {
+     "id": "nz",
+     "as": "nz",
+     "at": [
+      0,
+      0.4
+     ],
+     "face": 180,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.1,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 0.6,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.2000000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.7000000000000002,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.3000000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 2.8000000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.4000000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.9000000000000004,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 4.5,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5.6,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.1,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "n2",
+     "as": "nz",
+     "at": [
+      2.2,
+      0.8
+     ],
+     "face": 175,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.6,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.1,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.7000000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 2.2,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.8000000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.3000000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.9000000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 4.4,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5.5,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 6.1,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.6,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "n3",
+     "as": "nz",
+     "at": [
+      -2.4,
+      0.6
+     ],
+     "face": 185,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.35,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 0.85,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.4500000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.9500000000000002,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.5500000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.0500000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.6500000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 4.15,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 4.75,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5.25,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5.85,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.35,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "n4",
+     "as": "nz",
+     "at": [
+      4.4,
+      1.6
+     ],
+     "face": 170,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "nz",
+    "angle": 168,
+    "elev": 8,
+    "dist": 7.5
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "New Zealanders of the Wellington Battalion reach the summit. Far below, for the first time, they can see the Dardanelles.",
+     "tr": "Wellington Taburu’nun Yeni Zelandalı askerleri zirveye ulaşır. Aşağıda, ilk kez, Çanakkale Boğazı’nı görürler."
+    }
+   ]
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.6,
+     0.35,
+     -0.7
+    ],
+    "ships": 4
+   },
+   "actors": [
+    {
+     "id": "malone",
+     "at": [
+      0,
+      1.2
+     ],
+     "face": 95,
+     "pose": "stand",
+     "lookAt": [
+      40,
+      3,
+      0
+     ]
+    },
+    {
+     "id": "nz",
+     "at": [
+      -1.8,
+      0.2
+     ],
+     "face": 190,
+     "pose": "rifle_aim"
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 90,
+     "y": 6,
+     "span": 200,
+     "n": 12,
+     "glow": 0.2
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "malone",
+    "angle": -30,
+    "elev": -4,
+    "move": "push",
+    "amount": 0.12
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "All day the Ottomans counter-attack. Malone is killed. By nightfall only some 50 to 70 of about 760 men are unwounded.",
+     "tr": "Osmanlılar gün boyu karşı taarruz eder. Malone ölür. Akşam olduğunda yaklaşık 760 askerden yalnızca 50-70 kadarı yarasızdır."
+    }
+   ]
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "battlefield",
+    "ground": "gallipoli",
+    "time": "night",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "clearing": 14,
+    "smoke": false,
+    "flatten": [
+     {
+      "x": 0,
+      "z": -2,
+      "r": 16,
+      "y": 0
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "tent",
+     "kind": "marquee",
+     "at": [
+      0.5,
+      -6.2
+     ]
+    },
+    {
+     "type": "maptable",
+     "id": "map",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.6,
+     "d": 1,
+     "map": "front"
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      0.45,
+      0.8,
+      0.1
+     ],
+     "power": 5
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "at": [
+      -1.5,
+      0.05,
+      -0.2
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "liman",
+     "at": [
+      0,
+      -0.9
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "acts": [
+      {
+       "t": 3.8,
+       "pose": "stand",
+       "dur": 0.8
+      },
+      {
+       "t": 4.4,
+       "look": "staff"
+      }
+     ]
+    },
+    {
+     "id": "staff",
+     "at": [
+      1,
+      0.5
+     ],
+     "face": -120,
+     "pose": "point",
+     "lookAt": "map"
+    },
+    {
+     "id": "orderly",
+     "at": [
+      -1.6,
+      0.4
+     ],
+     "face": 170,
+     "pose": "crouch"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "liman",
+    "angle": 25,
+    "elev": 8
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Evening, 8 August 1915",
+     "tr": "8 Ağustos 1915, akşam"
+    },
+    {
+     "t": 2.3,
+     "d": 4.5,
+     "who": "narrator",
+     "en": "Liman von Sanders removes the commander who has failed to attack at Suvla.",
+     "tr": "Liman von Sanders, Suvla’da taarruza geçemeyen komutanı görevden alır."
+    }
+   ]
+  },
+  {
+   "dur": 4.5,
+   "set": {
+    "type": "battlefield",
+    "ground": "gallipoli",
+    "time": "night",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "clearing": 14,
+    "smoke": false,
+    "flatten": [
+     {
+      "x": 20,
+      "z": 10,
+      "r": 10,
+      "y": 0
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      20,
+      10
+     ],
+     "face": 200,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     },
+     "acts": [
+      {
+       "t": 2.4,
+       "look": [
+        0,
+        30,
+        -300
+       ]
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      20.25,
+      1.1,
+      9.72
+     ],
+     "n": 20,
+     "size0": 60,
+     "size1": 12,
+     "spread": 0.05,
+     "rise": 0.25,
+     "power": 2.5,
+     "range": 4,
+     "t0": 0
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kemal",
+    "angle": 20,
+    "elev": -6
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "He gives the whole Anafarta front to Colonel Mustafa Kemal.",
+     "tr": "Bütün Anafartalar cephesini Albay Mustafa Kemal’e verir."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "night",
+    "ships": 3
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 90,
+     "area": [
+      -16,
+      -24,
+      16,
+      -9
+     ],
+     "face": 5,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      -6,
+      -7.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         2,
+         -7
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "officer",
+     "at": [
+      -7.4,
+      -6.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         0.4,
+         -6.2
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      4,
+      30,
+      6
+     ],
+     "t": 0.3,
+     "height": 26,
+     "power": 3000,
+     "range": 180
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "kemal",
+    "angle": 140,
+    "elev": 12,
+    "dist": 11
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "That night the Conkbayırı front is added to Kemal’s command. He gathers fresh regiments in the ravines just below the crest.",
+     "tr": "O gece Conkbayırı cephesi de Mustafa Kemal’in komutasına verilir. Taze alayları sırtın hemen altındaki derelerde toplar."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "night",
+    "ships": 3
+   },
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      -2.2
+     ],
+     "face": 0,
+     "pose": "binoculars",
+     "look": {
+      "right": "binoculars"
+     }
+    },
+    {
+     "id": "officer",
+     "at": [
+      -1.2,
+      -3.2
+     ],
+     "face": 10,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -8,
+      3,
+      -34
+     ],
+     "t": 0.1,
+     "height": 10,
+     "power": 3000,
+     "range": 160
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kemal",
+    "angle": 35,
+    "elev": -6
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.1,
+     "who": "narrator",
+     "en": "There will be no bombardment to warn the enemy. The attack will go in with the bayonet at first light.",
+     "tr": "Düşmanı uyaracak bir topçu ateşi olmayacaktır. Hücum gün ağarırken süngüyle yapılacaktır."
+    }
+   ]
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.2,
+     0.06,
+     -1
+    ],
+    "ships": 4
+   },
+   "grade": "dawn",
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 60,
+     "area": [
+      -14,
+      -16,
+      14,
+      -6
+     ],
+     "face": 5,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 7
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      -2.5
+     ],
+     "face": 185,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kemal",
+    "angle": 15,
+    "elev": -8
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.9,
+     "who": "caption",
+     "en": "Conkbayırı, 10 August 1915, first light",
+     "tr": "Conkbayırı, 10 Ağustos 1915, gün ağarırken"
+    },
+    {
+     "t": 3.4,
+     "d": 4.3,
+     "who": "kemal",
+     "en": "Soldiers! There is no doubt at all that we will defeat the enemy facing us.",
+     "tr": "Askerler! Karşımızdaki düşmanı mağlup edeceğimize asla şüphe yok.",
+     "src": "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign); wording varies slightly between published versions"
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.2,
+     0.06,
+     -1
+    ],
+    "ships": 4
+   },
+   "grade": "dawn",
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 60,
+     "area": [
+      -14,
+      -16,
+      14,
+      -6
+     ],
+     "face": 5,
+     "mode": "idle",
+     "pose": "kneel",
+     "seed": 7
+    }
+   ],
+   "actors": [
+    {
+     "id": "mehmet",
+     "at": [
+      0.4,
+      -5.2
+     ],
+     "face": 5,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      1.6,
+      -2.5
+     ]
+    },
+    {
+     "id": "m2",
+     "as": "mehmet",
+     "at": [
+      1.6,
+      -5.4
+     ],
+     "face": 0,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      1.6,
+      -2.5
+     ]
+    },
+    {
+     "id": "m3",
+     "as": "mehmet",
+     "at": [
+      -0.9,
+      -5.3
+     ],
+     "face": 10,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      1.6,
+      -2.5
+     ],
+     "look": {
+      "beard": "short"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.6,
+       1.2,
+       -3.3
+      ],
+      "look": [
+       2.6,
+       0.9,
+       -5.6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -0.4,
+       1.2,
+       -3.2
+      ],
+      "look": [
+       2.6,
+       0.9,
+       -5.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.1,
+     "who": "kemal",
+     "en": "Do not hurry. Let me go forward first. When you see me give the signal with my whip, all charge together.",
+     "tr": "Siz acele etmeyin; evvela ben ileri gideyim. Siz benim kamçımla işaret ettiğimi gördüğünüz zaman hep birden atılırsınız.",
+     "src": "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign); wording varies slightly between published versions"
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.2,
+     0.06,
+     -1
+    ],
+    "ships": 4
+   },
+   "grade": "dawn",
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 70,
+     "area": [
+      -16,
+      -6,
+      16,
+      4
+     ],
+     "face": 0,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       -12
+      ],
+      [
+       0,
+       30
+      ]
+     ],
+     "speed": 3,
+     "seed": 8
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      -2.5,
+      1.5
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "pose": "point_up",
+       "dur": 0.4
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.5,
+       8
+      ],
+      "look": [
+       -1,
+       2.5,
+       -20
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       1.8,
+       1.6,
+       8.6
+      ],
+      "look": [
+       -1,
+       2.5,
+       -20
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "At his signal the lines rise and pour over the crest.",
+     "tr": "Onun işaretiyle saflar ayağa kalkar ve sırtın üzerinden taşar."
+    }
+   ]
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.3,
+     0.12,
+     -1
+    ],
+    "ships": 6
+   },
+   "grade": "dawn",
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 60,
+     "area": [
+      -18,
+      -4,
+      18,
+      6
+     ],
+     "face": 5,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       8
+      ],
+      [
+       0,
+       70
+      ]
+     ],
+     "speed": 2.6,
+     "seed": 9
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british14"
+     ],
+     "n": 14,
+     "area": [
+      -14,
+      -3,
+      14,
+      3
+     ],
+     "face": 0,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       30
+      ],
+      [
+       0,
+       90
+      ]
+     ],
+     "speed": 2.8,
+     "seed": 10
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      8,
+      -8,
+      55
+     ],
+     "t": 2.2,
+     "size": 2.4,
+     "flash": 0.15,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -14,
+      -12,
+      70
+     ],
+     "t": 3.9,
+     "size": 2.8,
+     "flash": 0.15,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      2,
+      -16,
+      85
+     ],
+     "t": 5.6,
+     "size": 3,
+     "flash": 0.15,
+     "shake": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ridge",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       3.6,
+       1
+      ],
+      "look": [
+       6,
+       -24,
+       120
+      ],
+      "fov": 46
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -3,
+       3.8,
+       2
+      ],
+      "look": [
+       6,
+       -24,
+       120
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "The British battalions on the summit are swept away. The wave rolls down to The Farm, until naval guns tear into it.",
+     "tr": "Zirvedeki İngiliz taburları süpürülür. Hücum dalgası The Farm denilen düzlüğe kadar iner, ta ki gemi topları onu parçalayana dek."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.3,
+     0.15,
+     -1
+    ],
+    "ships": 6
+   },
+   "grade": "dawn",
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      2
+     ],
+     "face": 10,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1,
+       "gesture": "flinch"
+      },
+      {
+       "t": 1.1,
+       "pose": "clutch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.6,
+       "pose": "wave",
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      1.5,
+      16,
+      8
+     ],
+     "t0": 0.8,
+     "loop": false,
+     "n": 8,
+     "life": 7,
+     "period": 0.15,
+     "rise": 0.4,
+     "spread": 2,
+     "size0": 3500,
+     "size1": 9000,
+     "color0": "#ece8e0",
+     "color1": "#b8b4ac",
+     "opacity": 0.9,
+     "wind": 0.4
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kemal",
+    "angle": 20,
+    "elev": -10
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.9,
+     "who": "narrator",
+     "en": "A shrapnel ball strikes Kemal in the chest. By his own later account, the watch in his pocket takes the blow.",
+     "tr": "Bir şarapnel parçası Mustafa Kemal’in göğsüne isabet eder. Kendi sonraki anlatımına göre darbeyi cebindeki saat karşılar."
+    }
+   ]
+  },
+  {
+   "dur": 7.3,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     -0.1,
+     0.22,
+     1
+    ],
+    "ships": 8,
+    "fogDensity": 0.0005
+   },
+   "actors": [
+    {
+     "id": "mehmet",
+     "as": "mehmet",
+     "at": [
+      0,
+      3
+     ],
+     "face": 5,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.1,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 0.6,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.2000000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.7000000000000002,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.3000000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 2.8000000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.4000000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.9000000000000004,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 4.5,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5.6,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.1,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "as": "mehmet",
+     "at": [
+      2.3,
+      3.4
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.6,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.1,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.7000000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 2.2,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.8000000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.3000000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.9000000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 4.4,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5.5,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 6.1,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.6,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "as": "mehmet",
+     "at": [
+      -2.4,
+      3.2
+     ],
+     "face": 10,
+     "pose": "crouch",
+     "look": {
+      "right": "cane",
+      "pack": false
+     },
+     "acts": [
+      {
+       "t": 0.35,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 0.85,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 1.4500000000000002,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 1.9500000000000002,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 2.5500000000000003,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 3.0500000000000003,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 3.6500000000000004,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 4.15,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 4.75,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 5.25,
+       "pose": "crouch",
+       "dur": 0.3
+      },
+      {
+       "t": 5.85,
+       "pose": "carry",
+       "dur": 0.35
+      },
+      {
+       "t": 6.35,
+       "pose": "crouch",
+       "dur": 0.3
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      30,
+      -40,
+      160
+     ],
+     "n": 30,
+     "spread": 30,
+     "rise": 1,
+     "life": 14,
+     "size0": 12000,
+     "size1": 40000,
+     "color0": "#8a867e",
+     "color1": "#b8b4ac",
+     "opacity": 0.4
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "mehmet",
+    "angle": 172,
+    "elev": 6,
+    "dist": 8
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "By mid-morning the whole Sarı Bair crest is Ottoman again. The Allies will never hold it again.",
+     "tr": "Öğleye doğru bütün Sarıbayır sırtı yeniden Osmanlıların elindedir. İtilaf kuvvetleri orayı bir daha asla tutamayacaktır."
+    }
+   ]
+  },
+  {
+   "dur": 10.4,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     -0.1,
+     0.22,
+     1
+    ],
+    "ships": 8,
+    "fogDensity": 0.0004
+   },
+   "actors": [
+    {
+     "id": "mehmet",
+     "at": [
+      0,
+      3
+     ],
+     "face": 5,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "m2",
+     "as": "mehmet",
+     "at": [
+      2.4,
+      3.4
+     ],
+     "face": 0,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       2.8,
+       -5
+      ],
+      "look": [
+       10,
+       -40,
+       500
+      ],
+      "fov": 44
+     },
+     {
+      "t": 10.4,
+      "pos": [
+       -30,
+       70,
+       -160
+      ],
+      "look": [
+       20,
+       -100,
+       900
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "The August offensive has failed. By January 1916 the Allies will have left the peninsula.",
+     "tr": "Ağustos taarruzu çökmüştür. Ocak 1916’da İtilaf kuvvetleri yarımadayı terk etmiş olacaktır."
+    },
+    {
+     "t": 6.1,
+     "d": 4,
+     "who": "narrator",
+     "en": "For Colonel Mustafa Kemal, Anafartalar is the beginning of a legend.",
+     "tr": "Albay Mustafa Kemal için Anafartalar bir efsanenin başlangıcıdır."
+    }
+   ],
+   "out": "fade",
+   "exposure": 0.85
+  }
+ ]
+}

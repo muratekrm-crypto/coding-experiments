@@ -1,307 +1,2088 @@
 {
-  "id": "1915-03",
-  "title": { "en": "The Eighteenth of March", "tr": "18 Mart" },
-  "poster": 44.0,
-  "cast": {
-    "hakki": { "ref": "officer-navy", "name": { "en": "Hakkı Bey, commander of Nusret", "tr": "Yüzbaşı Hakkı Bey" }, "skirt": "greatcoat", "coat": "#1a1e2a", "trousers": "#1a1e2a", "right": "binoculars", "mustache": "full", "face": { "age": 0.3 } },
-    "nazmi": { "ref": "officer-navy", "name": { "en": "Nazmi Bey", "tr": "Nazmi Bey" }, "skirt": "greatcoat", "coat": "#1c2030", "trousers": "#1c2030", "right": "document", "left": "pen", "mustache": "upturned", "face": { "age": 0.2, "long": 1.04 } },
-    "sailor": { "ref": "sailor-ottoman" },
-    "derobeck": { "ref": "officer-navy", "name": { "en": "Vice-Admiral de Robeck", "tr": "Koramiral de Robeck" }, "mustache": "none", "stubble": false, "height": 1.86, "build": 1.08, "medals": 3, "hair": "short", "hairColor": "#6a6258", "face": { "jaw": 1.16, "width": 1.04, "chin": 1.08, "age": 0.45 } },
-    "keyes": { "ref": "officer-navy", "name": { "en": "Commodore Roger Keyes", "tr": "Komodor Roger Keyes" }, "skirt": "greatcoat", "collar": "high", "mustache": "none", "stubble": false, "build": 0.88, "height": 1.8, "right": "binoculars", "face": { "long": 1.08, "width": 0.92, "nose": 1.08, "age": 0.25 } },
-    "hamilton": { "ref": "hamilton", "hat": "none", "collarColor": "#8a2a22", "medals": 4 },
-    "staff": { "name": { "en": "Staff officer", "tr": "Kurmay subay" }, "coat": "#6f6446", "skirt": "tunic", "belt": true, "strap": true, "collar": "low", "collarColor": "#8a2a22", "tallBoots": true, "mustache": "toothbrush", "hair": "parted", "hairColor": "#5a4a3a", "face": { "age": 0.35 } },
-    "seyit": { "ref": "soldier-ottoman", "name": { "en": "Corporal Seyit", "tr": "Seyit Onbaşı" }, "coat": "#857a5c", "skirt": "none", "pack": false, "right": "shell", "build": 1.28, "height": 1.8, "mustache": "full", "hairColor": "#1a1410", "face": { "jaw": 1.12, "width": 1.08, "age": 0.1 } },
-    "gunner": { "ref": "soldier-ottoman", "name": { "en": "Ottoman gunner", "tr": "Topçu eri" }, "right": "none", "pack": false },
-    "soldier": { "ref": "soldier-ottoman" },
-    "officer": { "ref": "officer-ottoman", "right": "binoculars" }
+ "id": "1915-03",
+ "title": {
+  "en": "The Eighteenth of March",
+  "tr": "18 Mart"
+ },
+ "poster": 60.5,
+ "cast": {
+  "hakki": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Hakkı Bey, commander of Nusret",
+    "tr": "Yüzbaşı Hakkı Bey"
+   },
+   "skirt": "greatcoat",
+   "coat": "#1a1e2a",
+   "trousers": "#1a1e2a",
+   "right": "binoculars",
+   "mustache": "full",
+   "face": {
+    "age": 0.3
+   }
   },
-  "sources": [
-    "Roger Keyes, Naval Memoirs, vol. 1 (1934)",
-    "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915"
-  ],
-  "shots": [
+  "nazmi": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Nazmi Bey",
+    "tr": "Nazmi Bey"
+   },
+   "skirt": "greatcoat",
+   "coat": "#1c2030",
+   "trousers": "#1c2030",
+   "right": "document",
+   "left": "pen",
+   "mustache": "upturned",
+   "face": {
+    "age": 0.2,
+    "long": 1.04
+   }
+  },
+  "sailor": {
+   "ref": "sailor-ottoman"
+  },
+  "derobeck": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Vice-Admiral de Robeck",
+    "tr": "Koramiral de Robeck"
+   },
+   "mustache": "none",
+   "stubble": false,
+   "height": 1.86,
+   "build": 1.08,
+   "medals": 3,
+   "hair": "short",
+   "hairColor": "#6a6258",
+   "face": {
+    "jaw": 1.16,
+    "width": 1.04,
+    "chin": 1.08,
+    "age": 0.45
+   },
+   "hat": "none"
+  },
+  "keyes": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Commodore Roger Keyes",
+    "tr": "Komodor Roger Keyes"
+   },
+   "skirt": "greatcoat",
+   "collar": "high",
+   "mustache": "none",
+   "stubble": false,
+   "build": 0.88,
+   "height": 1.8,
+   "right": "binoculars",
+   "face": {
+    "long": 1.08,
+    "width": 0.92,
+    "nose": 1.08,
+    "age": 0.25
+   }
+  },
+  "hamilton": {
+   "ref": "hamilton",
+   "hat": "none",
+   "collarColor": "#8a2a22",
+   "medals": 4
+  },
+  "staff": {
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "mustache": "toothbrush",
+   "hair": "parted",
+   "hairColor": "#5a4a3a",
+   "face": {
+    "age": 0.35
+   },
+   "hat": "none"
+  },
+  "seyit": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Corporal Seyit",
+    "tr": "Seyit Onbaşı"
+   },
+   "coat": "#857a5c",
+   "skirt": "none",
+   "pack": false,
+   "right": "shell",
+   "build": 1.28,
+   "height": 1.8,
+   "mustache": "full",
+   "hairColor": "#1a1410",
+   "face": {
+    "jaw": 1.12,
+    "width": 1.08,
+    "age": 0.1
+   }
+  },
+  "gunner": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Ottoman gunner",
+    "tr": "Topçu eri"
+   },
+   "right": "none",
+   "pack": false
+  },
+  "soldier": {
+   "ref": "soldier-ottoman"
+  },
+  "officer": {
+   "ref": "officer-ottoman",
+   "right": "binoculars"
+  }
+ },
+ "sources": [
+  "Roger Keyes, Naval Memoirs, vol. 1 (1934)",
+  "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "sea",
+    "time": "night",
+    "coast": "both",
+    "width": 800,
+    "calm": true,
+    "amp": 0.22,
+    "searchlights": [
+     {
+      "at": [
+       -260,
+       14,
+       -1100
+      ],
+      "sweep": [
+       [
+        160,
+        1
+       ],
+       [
+        205,
+        0.9
+       ]
+      ],
+      "period": 16,
+      "phase": 3
+     }
+    ]
+   },
+   "props": [
     {
-      "dur": 5.2,
-      "set": { "type": "sea", "time": "night", "coast": "both", "width": 800, "calm": true, "amp": 0.22,
-        "searchlights": [ { "at": [-60, 14, -1100], "sweep": [[150, 1.0], [205, 0.9]], "period": 16, "phase": 3 } ] },
-      "props": [
-        { "type": "ship", "id": "n", "kind": "minelayer", "at": [0, 0], "face": 183, "speed": 3, "lights": false, "lit": false, "smoke": "light" }
-      ],
-      "cam": { "type": "keys", "on": "n", "keys": [
-        { "t": 0, "pos": [10, 2.6, 36], "look": [-2, 4, -40], "fov": 36 },
-        { "t": 5.2, "pos": [9, 2.6, 24], "look": [-3, 4, -54], "fov": 36 } ] },
-      "title": { "t": 0.5, "d": 4.2, "en": "The Eighteenth of March", "tr": "18 Mart",
-        "sub": { "en": "Night of 7–8 March 1915. The minelayer Nusret.", "tr": "7-8 Mart 1915 gecesi. Nusret mayın gemisi." } },
-      "in": "fade"
-    },
-    {
-      "dur": 7.6,
-      "set": { "type": "deck", "ship": "minelayer", "spot": "bridge", "time": "night", "speed": 3, "coast": "both", "width": 800, "calm": true, "amp": 0.22,
-        "searchlights": [ { "at": [70, 14, 1000], "sweep": [[-28, 1.0], [26, 0.9]], "period": 14, "phase": 1 } ] },
-      "actors": [
-        { "id": "hakki", "at": [0.7, 0.7], "face": 4, "pose": "binoculars" },
-        { "id": "nazmi", "at": [-0.9, 0.1], "face": 30, "pose": "read", "acts": [ { "t": 3.6, "look": "hakki" } ] }
-      ],
-      "cam": { "type": "keys", "on": "hakki", "keys": [
-        { "t": 0, "pos": [-1.6, 2.3, -3.2], "look": [0.4, 1.7, 6], "fov": 40 },
-        { "t": 7.6, "pos": [-1.3, 2.25, -2.6], "look": [0.4, 1.7, 6], "fov": 40 } ] },
-      "subs": [
-        { "t": 0.4, "d": 6.8, "who": "narrator", "en": "Ottoman observers had noticed that Allied battleships turned in Erenköy Bay during their bombardments.", "tr": "Osmanlı gözcüleri, İtilaf zırhlılarının bombardımanlar sırasında Erenköy Koyu’nda dönüş yaptığını fark etmişti." }
-      ]
-    },
-    {
-      "dur": 7.2,
-      "set": { "type": "sea", "time": "night", "coast": "both", "width": 800, "calm": true, "amp": 0.2,
-        "searchlights": [ { "at": [-60, 14, -1100], "sweep": [[160, 1.0], [210, 0.9]], "period": 16 } ] },
-      "props": [
-        { "type": "ship", "id": "n", "kind": "minelayer", "at": [0, 0], "face": 180, "speed": 2, "lights": false, "lit": false, "smoke": "light", "mines": { "t": 0.8, "every": 0.8 } }
-      ],
-      "actors": [
-        { "id": "sailor", "attach": { "to": "n", "seat": [1.3, 1.85, -13.5], "face": 180 }, "pose": "crouch" },
-        { "id": "sailor2", "as": "sailor", "attach": { "to": "n", "seat": [-1.2, 1.85, -12.2], "face": 170 }, "pose": "crouch" },
-        { "id": "sailor3", "as": "sailor", "attach": { "to": "n", "seat": [0.2, 1.85, -10.5], "face": 185 }, "pose": "stand" }
-      ],
-      "cam": { "type": "keys", "on": "n", "keys": [
-        { "t": 0, "pos": [8, 3.6, 46], "look": [0, 2.2, 14], "fov": 36 },
-        { "t": 7.2, "pos": [8, 3.6, 31.6], "look": [0, 2.2, -0.4], "fov": 36 } ] },
-      "subs": [
-        { "t": 0.4, "d": 6.6, "who": "narrator", "en": "Without lights, Nusret slipped down the Straits and laid 26 mines there, in a line parallel to the shore.", "tr": "Nusret ışıklarını karartıp Boğaz’dan aşağı süzüldü ve oraya, kıyıya paralel bir hat halinde 26 mayın döktü." }
-      ]
-    },
-    {
-      "dur": 4.2,
-      "set": { "type": "sea", "time": "dawn", "coast": "both", "width": 800, "calm": true, "amp": 0.2, "sunDir": [0.15, 0.03, -1] },
-      "props": [
-        { "type": "ship", "id": "n", "kind": "minelayer", "path": [[0, 40], [0, 0], [-25, -60], [-40, -160]], "speed": 3, "lights": false, "smoke": "light", "mines": { "t": 0.2, "every": 30 } }
-      ],
-      "cam": { "type": "keys", "on": "n", "keys": [
-        { "t": 0, "pos": [14, 2.2, 90], "look": [-6, 5, -60], "fov": 34 },
-        { "t": 4.2, "pos": [13, 2.3, 86], "look": [-8, 5, -64], "fov": 34 } ] },
-      "exposure": 1.4,
-      "subs": [
-        { "t": 0.4, "d": 3.3, "who": "narrator", "en": "The Allied minesweepers never found them.", "tr": "İtilaf mayın tarayıcıları bu mayınları hiç bulamadı." }
-      ]
-    },
-    {
-      "dur": 6.8,
-      "set": { "type": "sea", "time": "day", "coast": "both", "width": 900, "forts": true, "amp": 0.3, "sunDir": [0.85, 0.42, -0.2] },
-      "props": [
-        { "type": "ship", "id": "qe", "kind": "queenelizabeth", "at": [-30, -40], "face": 180, "speed": 4 },
-        { "type": "ship", "id": "ag", "kind": "agamemnon", "at": [-30, 180], "face": 180, "speed": 4, "seed": 2 },
-        { "type": "ship", "id": "ln", "kind": "predreadnought", "at": [-30, 400], "face": 180, "speed": 4, "seed": 3 },
-        { "type": "ship", "id": "in", "kind": "invincible", "at": [-30, 620], "face": 180, "speed": 4, "seed": 4 }
-      ],
-      "cam": { "type": "keys", "on": "qe", "keys": [
-        { "t": 0, "pos": [70, 5, -330], "look": [-30, 16, 60], "fov": 34 },
-        { "t": 6.8, "pos": [66, 5, -318], "look": [-30, 16, 40], "fov": 34 } ] },
-      "subs": [
-        { "t": 0.4, "d": 2.0, "who": "caption", "en": "18 March 1915.", "tr": "18 Mart 1915." },
-        { "t": 2.6, "d": 3.8, "who": "narrator", "en": "Late in the morning sixteen British and French battleships…", "tr": "Öğleye doğru on altı İngiliz ve Fransız zırhlısı…" }
-      ]
-    },
-    {
-      "dur": 4.8,
-      "set": { "type": "sea", "time": "day", "coast": "both", "width": 900, "forts": true, "amp": 0.3, "sunDir": [0.85, 0.42, -0.2] },
-      "props": [
-        { "type": "ship", "id": "qe", "kind": "queenelizabeth", "at": [0, 0], "face": 180, "speed": 2.5, "fire": [0.7, 3.0], "aim": { "bearing": 45, "elev": 9 } },
-        { "type": "ship", "id": "ag", "kind": "agamemnon", "at": [60, 320], "face": 180, "speed": 2.5, "seed": 2, "fire": [2.1], "aim": { "bearing": 50, "elev": 8 } }
-      ],
-      "fx": [
-        { "type": "explosion", "at": [-470, 38, -720], "t": 1.9, "size": 2.6, "flash": 0.08, "shake": 0 },
-        { "type": "explosion", "at": [-440, 30, -600], "t": 2.4, "size": 2.2, "flash": 0.05, "shake": 0 },
-        { "type": "explosion", "at": [-490, 44, -800], "t": 4.1, "size": 2.4, "flash": 0.05, "shake": 0 }
-      ],
-      "cam": { "type": "keys", "on": "qe", "keys": [
-        { "t": 0, "pos": [-70, 6, 150], "look": [-230, 26, -620], "fov": 36 },
-        { "t": 4.8, "pos": [-72, 6, 140], "look": [-232, 26, -630], "fov": 36 } ] },
-      "subs": [
-        { "t": 0.3, "d": 3.9, "who": "narrator", "en": "…steamed in to silence the forts at the Narrows.", "tr": "…Boğaz’ın dar kesimindeki tabyaları susturmak için içeri girdi." }
-      ]
-    },
-    {
-      "dur": 4.6,
-      "set": { "type": "battlefield", "ground": "gallipoli", "time": "day", "sunDir": [-0.3, 0.35, 0.9], "craters": 6, "trees": 0, "wire": [], "clearing": 9 },
-      "props": [
-        { "type": "gun", "id": "gun", "kind": "howitzer", "at": [0, 0], "face": 0, "elev": 18, "pit": true, "fire": [1.1, 3.9] },
-        { "type": "shells", "kind": "heavy", "at": [-3.2, -2.4], "n": 8 }
-      ],
-      "actors": [
-        { "id": "gunner", "at": [1.9, -1.6], "face": 20, "pose": "crouch" },
-        { "id": "gunner2", "as": "gunner", "at": [-4.5, -5.5], "face": 40, "pose": "stand", "acts": [ { "t": 0.2, "run": [[-2.2, -2.4]], "speed": 3.2 }, { "t": 1.4, "pose": "crouch", "dur": 0.5 } ] },
-        { "id": "gunner3", "as": "gunner", "at": [3.5, -5], "face": -20, "pose": "stand", "acts": [ { "t": 0.5, "run": [[2.4, -2.8]], "speed": 3 } ] }
-      ],
-      "fx": [
-        { "type": "explosion", "at": [9, 0, 34], "t": 1.8, "size": 1.3, "flash": 0.2, "shake": 0.3 },
-        { "type": "explosion", "at": [-14, 0, 42], "t": 3.2, "size": 1.5, "flash": 0.15, "shake": 0.2 },
-        { "type": "smoke", "at": [2, 0, 14], "spread": 10, "rise": 1.2, "opacity": 0.55 },
-        { "type": "dust" }
-      ],
-      "cam": { "type": "keys", "on": "gun", "keys": [
-        { "t": 0, "pos": [4.2, 1.1, -7.5], "look": [-0.5, 2.2, 6], "fov": 42 },
-        { "t": 4.6, "pos": [3.8, 1.15, -7.0], "look": [-0.5, 2.3, 6], "fov": 42 } ] },
-      "subs": [
-        { "t": 0.4, "d": 3.6, "who": "narrator", "en": "The forts and the hidden howitzers fought back all day.", "tr": "Tabyalar ve gizli obüsler gün boyu karşılık verdi." }
-      ]
-    },
-    {
-      "dur": 8.0,
-      "set": { "type": "battlefield", "ground": "gallipoli", "time": "day", "sunDir": [-0.2, 0.3, 0.95], "craters": 6, "trees": 0, "wire": [], "clearing": 9 },
-      "props": [
-        { "type": "gun", "id": "gun", "kind": "howitzer", "at": [0, 0], "face": 0, "elev": 18, "pit": true }
-      ],
-      "actors": [
-        { "id": "seyit", "at": [-1.2, -6.2], "face": 12, "pose": "carry", "acts": [ { "t": 0.3, "walk": [[-0.9, -2.6]], "speed": 0.45 } ] },
-        { "id": "gunner", "at": [1.6, -1.4], "face": -40, "pose": "stand", "lookAt": "seyit" },
-        { "id": "gunner2", "as": "gunner", "at": [-2.8, -1.9], "face": 60, "pose": "crouch", "lookAt": "seyit" }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [0, 0, 8], "spread": 12, "rise": 0.8, "opacity": 0.6 },
-        { "type": "dust" }
-      ],
-      "key": { "on": "seyit", "angle": 165, "elev": 22, "power": 1.6 },
-      "rimAmt": 1.4,
-      "cam": { "type": "keys", "on": "seyit", "keys": [
-        { "t": 0, "pos": [0.6, 0.6, -0.4], "look": [-1.2, 1.7, -6], "fov": 38 },
-        { "t": 8.0, "pos": [0.4, 0.62, -0.1], "look": [-1.0, 1.75, -3.6], "fov": 38 } ] },
-      "subs": [
-        { "t": 0.5, "d": 7.0, "who": "narrator", "en": "Turkish tradition tells of Corporal Seyit, who carried shells of over 200 kilos to his gun when the hoist broke.", "tr": "Türk hafızası, vinç bozulunca 200 kilodan ağır mermileri sırtında topa taşıyan Seyit Onbaşı’yı anlatır." }
-      ]
-    },
-    {
-      "dur": 7.8,
-      "set": { "type": "sea", "time": "day", "coast": "both", "width": 1200, "amp": 0.3, "sunDir": [-0.6, 0.5, -0.6] },
-      "props": [
-        { "type": "ship", "id": "bv", "kind": "bouvet", "path": [[40, 160], [20, 60], [-20, -10], [-90, -50]], "speed": 5,
-          "hits": [ { "t": 1.0, "at": [12, 0, -1], "kind": "mine" } ],
-          "sink": { "t": 1.5, "d": 6.0, "list": -0.5, "roll": -1.9, "trim": -0.12, "depth": 34 } },
-        { "type": "ship", "id": "fr2", "kind": "predreadnought", "at": [-260, -380], "face": 215, "speed": 4, "seed": 5 }
-      ],
-      "fx": [
-        { "type": "splash", "at": [-60, 0, 90], "t": 3.6, "size": 1.2 },
-        { "type": "splash", "at": [80, 0, -60], "t": 5.4, "size": 1.0 }
-      ],
-      "cam": { "type": "keys", "on": "bv", "keys": [
-        { "t": 0, "pos": [300, 95, 330], "look": [-10, 4, 20], "fov": 24 },
-        { "t": 7.8, "pos": [296, 94, 318], "look": [-25, 2, 5], "fov": 24 } ] },
-      "subs": [
-        { "t": 0.4, "d": 7.0, "who": "narrator", "en": "Just before two o’clock the French battleship Bouvet struck a mine. She capsized and sank in about two minutes.", "tr": "Saat ikiye doğru Fransız zırhlısı Bouvet bir mayına çarptı. Alabora oldu ve iki dakika kadar içinde battı." }
-      ]
-    },
-    {
-      "dur": 4.0,
-      "set": { "type": "sea", "time": "day", "coast": "both", "width": 1200, "amp": 0.3, "sunDir": [-0.6, 0.5, -0.6] },
-      "props": [
-        { "type": "boat", "id": "b1", "kind": "cutter", "at": [40, 70], "face": 200, "speed": 1.6, "rowers": true },
-        { "type": "boat", "id": "b2", "kind": "whaler", "at": [-70, 30], "face": 120, "speed": 1.5, "rowers": true },
-        { "type": "ship", "id": "fr2", "kind": "predreadnought", "at": [-300, -420], "face": 215, "speed": 3, "seed": 5 }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [-40, 1, -20], "spread": 30, "rise": 0.4, "size0": 600, "size1": 2600, "opacity": 0.5, "wind": 0.6 }
-      ],
-      "cam": { "type": "keys", "on": "b1", "keys": [
-        { "t": 0, "pos": [240, 110, 300], "look": [-30, 0, -10], "fov": 26 },
-        { "t": 4.0, "pos": [238, 110, 296], "look": [-32, 0, -14], "fov": 26 } ] },
-      "subs": [
-        { "t": 0.4, "d": 3.3, "who": "narrator", "en": "More than 600 of her crew died with her.", "tr": "Mürettebatından 600’den fazlası onunla birlikte öldü." }
-      ]
-    },
-    {
-      "dur": 7.8,
-      "set": { "type": "sea", "time": "dusk", "coast": "both", "width": 900, "amp": 0.3, "sunDir": [-0.15, 0.07, -1] },
-      "props": [
-        { "type": "ship", "id": "ir", "kind": "predreadnought", "at": [0, 0], "face": 250, "speed": 0.3, "heel": -11, "seed": 6,
-          "fires": [ { "at": [10, 9, 0], "size": 1.2 } ] },
-        { "type": "ship", "id": "d1", "kind": "destroyer", "at": [-8, 34], "face": 250, "speed": 0.5, "seed": 7 },
-        { "type": "ship", "id": "d2", "kind": "destroyer", "at": [60, 70], "face": 300, "speed": 5, "seed": 8 },
-        { "type": "ship", "id": "inf", "kind": "invincible", "at": [-420, -380], "face": 150, "speed": 3.5, "heel": 3, "seed": 9 }
-      ],
-      "fx": [
-        { "type": "splash", "at": [-60, 0, -70], "t": 2.2, "size": 1.3 },
-        { "type": "splash", "at": [45, 0, -40], "t": 4.8, "size": 1.1 },
-        { "type": "smoke", "at": [-80, 1, -60], "spread": 40, "rise": 0.3, "size0": 900, "size1": 3000, "opacity": 0.45, "wind": 0.5 }
-      ],
-      "cam": { "type": "keys", "on": "ir", "keys": [
-        { "t": 0, "pos": [150, 5, 230], "look": [-20, 12, -30], "fov": 34 },
-        { "t": 7.8, "pos": [142, 5, 222], "look": [-22, 12, -32], "fov": 34 } ] },
-      "subs": [
-        { "t": 0.4, "d": 7.0, "who": "narrator", "en": "Around four o’clock Inflexible and Irresistible struck mines. At six, Ocean, sent to help, was mined too.", "tr": "Saat dört sularında Inflexible ve Irresistible mayına çarptı. Saat altıda yardıma gönderilen Ocean da mayına bindi." }
-      ]
-    },
-    {
-      "dur": 5.6,
-      "set": { "type": "sea", "time": "dusk", "coast": "both", "width": 900, "amp": 0.3, "sunDir": [-0.1, 0.04, -1] },
-      "props": [
-        { "type": "ship", "id": "oc", "kind": "predreadnought", "at": [0, 0], "face": 260, "speed": 2.5, "seed": 11,
-          "hits": [ { "t": 1.0, "at": [-18, 0, 1], "kind": "mine" } ],
-          "sink": { "t": 1.4, "d": 40, "list": -0.25, "trim": 0.04, "depth": 3 } }
-      ],
-      "fx": [
-        { "type": "smoke", "at": [-150, 1, -120], "spread": 50, "rise": 0.3, "size0": 900, "size1": 3200, "opacity": 0.4, "wind": 0.5 }
-      ],
-      "cam": { "type": "keys", "on": "oc", "keys": [
-        { "t": 0, "pos": [40, 4, 260], "look": [0, 14, -20], "fov": 30 },
-        { "t": 5.6, "pos": [36, 4, 252], "look": [-4, 14, -24], "fov": 30 } ] },
-      "subs": [
-        { "t": 0.5, "d": 4.7, "who": "narrator", "en": "De Robeck broke off the attack. Irresistible and Ocean sank in the night.", "tr": "De Robeck saldırıyı durdurdu. Irresistible ve Ocean gece battı." }
-      ]
-    },
-    {
-      "dur": 6.0,
-      "set": { "type": "deck", "ship": "destroyer", "spot": "bridge", "time": "night", "speed": 3, "coast": "both", "width": 800, "amp": 0.3,
-        "searchlights": [ { "at": [-400, 30, 350], "sweep": [[-150, 2.5], [-100, 2.0]], "period": 12 }, { "at": [400, 30, 700], "sweep": [[-60, 2.0], [-20, 2.5]], "period": 15, "phase": 4 } ] },
-      "actors": [
-        { "id": "keyes", "at": [0.2, 0.5], "face": 10, "pose": "binoculars", "acts": [ { "t": 2.2, "pose": "stand", "dur": 0.8 } ] }
-      ],
-      "cam": { "type": "medium", "on": "keyes", "angle": 35, "elev": -6, "move": "push", "amount": 0.15 },
-      "subs": [
-        { "t": 0.4, "d": 5.2, "who": "keyes", "en": "I had a most indelible impression that we were in the presence of a beaten foe.", "tr": "Yenik bir düşmanın karşısında olduğumuza dair silinmez bir izlenimim vardı.", "src": "Roger Keyes, Naval Memoirs, vol. 1 (1934)" }
-      ]
-    },
-    {
-      "dur": 7.4,
-      "set": { "type": "sea", "time": "night", "coast": "both", "width": 800, "amp": 0.25,
-        "searchlights": [ { "at": [-400, 30, -200], "sweep": [[88, 3.6], [150, 3.6]], "period": 14 }, { "at": [400, 30, -500], "sweep": [[-120, 2.2], [-160, 2.4]], "period": 18, "phase": 5 } ] },
-      "props": [
-        { "type": "ship", "id": "dd", "kind": "destroyer", "at": [0, 0], "face": 180, "speed": 3, "lights": false }
-      ],
-      "cam": { "type": "keys", "on": "dd", "keys": [
-        { "t": 0, "pos": [70, 4, 50], "look": [-20, 4, -40], "fov": 38 },
-        { "t": 7.4, "pos": [66, 4, 38], "look": [-22, 4, -56], "fov": 38 } ] },
-      "subs": [
-        { "t": 0.4, "d": 6.6, "who": "narrator", "en": "Keyes wanted to attack again. But the minefields were intact, and the ships had no answer to them.", "tr": "Keyes yeniden saldırmak istiyordu. Ama mayın hatları sağlamdı ve gemilerin bunlara karşı bir çaresi yoktu." }
-      ]
-    },
-    {
-      "dur": 8.6,
-      "set": { "type": "room", "style": "wardroom", "time": "day", "weather": "overcast" },
-      "actors": [
-        { "id": "derobeck", "at": [0, -3.0], "face": 0, "pose": "sit", "lookAt": "hamilton" },
-        { "id": "hamilton", "at": [0.95, -2.05], "face": -90, "pose": "sit", "lookAt": "derobeck", "acts": [ { "t": 7.2, "gesture": "nod" } ] },
-        { "id": "keyes", "at": [-1.0, -3.6], "face": 40, "pose": "behind", "lookAt": "hamilton", "look": { "skirt": "jacket", "right": "none", "collar": "low" } },
-        { "id": "staff", "at": [1.9, -2.9], "face": -60, "pose": "behind", "lookAt": "derobeck" }
-      ],
-      "cam": { "type": "two", "on": "hamilton", "with": "derobeck", "angle": 30, "elev": 5 },
-      "subs": [
-        { "t": 0.5, "d": 7.6, "who": "hamilton", "en": "The moment we sat down de Robeck told us he was now quite clear he could not get through without the help of all my troops.", "tr": "Oturur oturmaz de Robeck, bütün askerlerimin yardımı olmadan geçemeyeceğinden artık kesinlikle emin olduğunu söyledi.", "src": "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915" }
-      ]
-    },
-    {
-      "dur": 10.8,
-      "set": { "type": "coast", "place": "ridge", "time": "dawn", "ships": 0 },
-      "actors": [
-        { "id": "officer", "at": [2, 14], "face": 5, "pose": "binoculars" },
-        { "id": "soldier", "at": [5.4, 12.6], "face": 15, "pose": "shoulder_arms" },
-        { "id": "soldier2", "as": "soldier", "at": [-1.2, 12.2], "face": -5, "pose": "stand" }
-      ],
-      "exposure": 1.6,
-      "cam": { "type": "keys", "on": "officer", "keys": [
-        { "t": 0, "pos": [-3, 3.2, 3], "look": [30, -190, 1200], "fov": 44 },
-        { "t": 10.8, "pos": [-3.6, 3.4, 4.2], "look": [30, -190, 1200], "fov": 44 } ] },
-      "subs": [
-        { "t": 0.5, "d": 4.6, "who": "caption", "en": "In Turkey, 18 March is remembered as the day of the Çanakkale naval victory.", "tr": "Türkiye’de 18 Mart, Çanakkale Deniz Zaferi’nin günü olarak anılır." },
-        { "t": 5.5, "d": 4.7, "who": "narrator", "en": "The fleet would not try again. On 25 April the army would land on Gallipoli.", "tr": "Donanma bir daha denemeyecekti. 25 Nisan’da ordu Gelibolu’ya çıkacaktı." }
-      ],
-      "out": "fade"
+     "type": "ship",
+     "id": "n",
+     "kind": "minelayer",
+     "at": [
+      0,
+      0
+     ],
+     "face": 250,
+     "speed": 3,
+     "lights": false,
+     "lit": false,
+     "smoke": "light"
     }
-  ]
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "n",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       2.6,
+       42
+      ],
+      "look": [
+       -38,
+       5,
+       -50
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5,
+      "pos": [
+       4,
+       2.6,
+       40
+      ],
+      "look": [
+       -51,
+       5,
+       -54
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "title": {
+    "t": 0.5,
+    "d": 4,
+    "en": "The Eighteenth of March",
+    "tr": "18 Mart",
+    "sub": {
+     "en": "Night of 7–8 March 1915. The minelayer Nusret.",
+     "tr": "7-8 Mart 1915 gecesi. Nusret mayın gemisi."
+    }
+   },
+   "in": "fade",
+   "exposure": 0.85
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "deck",
+    "ship": "minelayer",
+    "spot": "bridge",
+    "time": "night",
+    "speed": 3,
+    "coast": "both",
+    "width": 800,
+    "calm": true,
+    "amp": 0.22,
+    "searchlights": [
+     {
+      "at": [
+       70,
+       14,
+       1000
+      ],
+      "sweep": [
+       [
+        -28,
+        1
+       ],
+       [
+        26,
+        0.9
+       ]
+      ],
+      "period": 14,
+      "phase": 1
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "hakki",
+     "at": [
+      0.5,
+      0.2
+     ],
+     "face": 0,
+     "pose": "binoculars"
+    },
+    {
+     "id": "nazmi",
+     "at": [
+      -0.8,
+      -0.3
+     ],
+     "face": 20,
+     "pose": "read",
+     "acts": [
+      {
+       "t": 3.6,
+       "look": "hakki"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "two",
+    "on": "hakki",
+    "with": "nazmi",
+    "angle": 150,
+    "elev": 2
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Ottoman observers had noticed that Allied battleships turned in Erenköy Bay during their bombardments.",
+     "tr": "Osmanlı gözcüleri, İtilaf zırhlılarının bombardımanlar sırasında Erenköy Koyu’nda dönüş yaptığını fark etmişti."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "deck",
+    "ship": "minelayer",
+    "spot": "quarterdeck",
+    "time": "night",
+    "speed": 2,
+    "coast": "both",
+    "width": 800,
+    "calm": true,
+    "amp": 0.2,
+    "searchlights": [
+     {
+      "at": [
+       -60,
+       14,
+       -1100
+      ],
+      "sweep": [
+       [
+        -20,
+        1
+       ],
+       [
+        25,
+        0.9
+       ]
+      ],
+      "period": 16
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "sailor",
+     "at": [
+      1.5,
+      -2.2
+     ],
+     "face": 100,
+     "pose": "crouch"
+    },
+    {
+     "id": "sailor2",
+     "as": "sailor",
+     "at": [
+      -1.5,
+      -3.4
+     ],
+     "face": -80,
+     "pose": "crouch"
+    },
+    {
+     "id": "sailor3",
+     "as": "sailor",
+     "at": [
+      0.3,
+      -0.6
+     ],
+     "face": 175,
+     "pose": "stand",
+     "lookAt": [
+      0,
+      -1,
+      -9
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sailor3",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.75,
+       3.6
+      ],
+      "look": [
+       0.3,
+       0.6,
+       -5.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7,
+      "pos": [
+       -0.7,
+       1.7,
+       3.1
+      ],
+      "look": [
+       0.3,
+       0.6,
+       -5.5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Without lights, Nusret slipped down the Straits and laid 26 mines there, in a line parallel to the shore.",
+     "tr": "Nusret ışıklarını karartıp Boğaz’dan aşağı süzüldü ve oraya, kıyıya paralel bir hat halinde 26 mayın döktü."
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      2.3,
+      -1.9,
+      -8.5
+     ],
+     "t": 1,
+     "size": 0.35,
+     "size0": 900,
+     "size1": 2600
+    },
+    {
+     "type": "splash",
+     "at": [
+      -2.3,
+      -1.9,
+      -8.5
+     ],
+     "t": 2.3,
+     "size": 0.35,
+     "size0": 900,
+     "size1": 2600
+    },
+    {
+     "type": "splash",
+     "at": [
+      2.3,
+      -1.9,
+      -8.5
+     ],
+     "t": 3.6,
+     "size": 0.35,
+     "size0": 900,
+     "size1": 2600
+    },
+    {
+     "type": "splash",
+     "at": [
+      -2.3,
+      -1.9,
+      -8.5
+     ],
+     "t": 4.9,
+     "size": 0.35,
+     "size0": 900,
+     "size1": 2600
+    },
+    {
+     "type": "splash",
+     "at": [
+      2.3,
+      -1.9,
+      -8.5
+     ],
+     "t": 6.2,
+     "size": 0.35,
+     "size0": 900,
+     "size1": 2600
+    }
+   ],
+   "key": {
+    "on": "sailor3",
+    "angle": 140,
+    "elev": 30,
+    "power": 6,
+    "color": "#9fb2d8"
+   }
+  },
+  {
+   "dur": 3.8,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "coast": "both",
+    "width": 800,
+    "calm": true,
+    "amp": 0.2,
+    "sunDir": [
+     0.15,
+     0.03,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "n",
+     "kind": "minelayer",
+     "path": [
+      [
+       0,
+       40
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -25,
+       -60
+      ],
+      [
+       -40,
+       -160
+      ]
+     ],
+     "speed": 3,
+     "lights": false,
+     "smoke": "light",
+     "mines": {
+      "t": 0.2,
+      "every": 30
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "n",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       14,
+       2.2,
+       90
+      ],
+      "look": [
+       -6,
+       5,
+       -60
+      ],
+      "fov": 34
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       13,
+       2.3,
+       86
+      ],
+      "look": [
+       -8,
+       5,
+       -64
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "exposure": 1.4,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.2,
+     "who": "narrator",
+     "en": "The Allied minesweepers never found them.",
+     "tr": "İtilaf mayın tarayıcıları bu mayınları hiç bulamadı."
+    }
+   ]
+  },
+  {
+   "dur": 6.1,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "coast": "both",
+    "width": 900,
+    "forts": true,
+    "amp": 0.3,
+    "sunDir": [
+     0.3,
+     0.3,
+     0.9
+    ],
+    "fogDensity": 0.0006
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "qe",
+     "kind": "queenelizabeth",
+     "at": [
+      -30,
+      -40
+     ],
+     "face": 180,
+     "speed": 4
+    },
+    {
+     "type": "ship",
+     "id": "ag",
+     "kind": "agamemnon",
+     "at": [
+      -30,
+      180
+     ],
+     "face": 180,
+     "speed": 4,
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "ln",
+     "kind": "predreadnought",
+     "at": [
+      -30,
+      400
+     ],
+     "face": 180,
+     "speed": 4,
+     "seed": 3
+    },
+    {
+     "type": "ship",
+     "id": "in",
+     "kind": "invincible",
+     "at": [
+      -30,
+      620
+     ],
+     "face": 180,
+     "speed": 4,
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "qe",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       30,
+       3,
+       -250
+      ],
+      "look": [
+       -60,
+       14,
+       120
+      ],
+      "fov": 22
+     },
+     {
+      "t": 6.1,
+      "pos": [
+       27,
+       3,
+       -244
+      ],
+      "look": [
+       -60,
+       14,
+       110
+      ],
+      "fov": 22
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.8,
+     "who": "caption",
+     "en": "18 March 1915.",
+     "tr": "18 Mart 1915."
+    },
+    {
+     "t": 2.3,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "Late in the morning sixteen British and French battleships…",
+     "tr": "Öğleye doğru on altı İngiliz ve Fransız zırhlısı…"
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "coast": "both",
+    "width": 900,
+    "forts": true,
+    "amp": 0.3,
+    "sunDir": [
+     0.3,
+     0.3,
+     0.9
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "qe",
+     "kind": "queenelizabeth",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "fire": [
+      0.6,
+      2.7
+     ],
+     "aim": {
+      "bearing": 75,
+      "elev": 10
+     }
+    },
+    {
+     "type": "ship",
+     "id": "ag",
+     "kind": "agamemnon",
+     "at": [
+      20,
+      330
+     ],
+     "face": 180,
+     "speed": 2.5,
+     "seed": 2,
+     "fire": [
+      1.8
+     ],
+     "aim": {
+      "bearing": 70,
+      "elev": 9
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "qe",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130,
+       5,
+       70
+      ],
+      "look": [
+       -110,
+       20,
+       -140
+      ],
+      "fov": 30
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       128,
+       5,
+       62
+      ],
+      "look": [
+       -112,
+       20,
+       -146
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "…steamed in to silence the forts at the Narrows.",
+     "tr": "…Boğaz’ın dar kesimindeki tabyaları susturmak için içeri girdi."
+    }
+   ]
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "battlefield",
+    "ground": "gallipoli",
+    "time": "day",
+    "sunDir": [
+     0.2,
+     0.28,
+     0.95
+    ],
+    "craters": 4,
+    "trees": 0,
+    "wire": [],
+    "clearing": 14,
+    "flatten": [
+     {
+      "x": 0,
+      "z": -3,
+      "r": 15,
+      "y": 0
+     }
+    ],
+    "smoke": false
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "gun",
+     "kind": "howitzer",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "elev": 22,
+     "fire": [
+      0.9,
+      3.4
+     ]
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      0,
+      3.4
+     ],
+     "face": 0,
+     "n": 14,
+     "rows": 4,
+     "curve": 0.8,
+     "army": "ottoman"
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      -4.6,
+      1.6
+     ],
+     "face": 35,
+     "n": 8,
+     "rows": 3,
+     "army": "ottoman",
+     "seed": 3
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -2.6,
+      -1.8
+     ],
+     "n": 8
+    },
+    {
+     "type": "ammo",
+     "at": [
+      2.9,
+      -2.4
+     ],
+     "n": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "gunner",
+     "at": [
+      1.3,
+      -1.7
+     ],
+     "face": 10,
+     "pose": "crouch"
+    },
+    {
+     "id": "gunner2",
+     "as": "gunner",
+     "at": [
+      -6,
+      -3
+     ],
+     "face": 60,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.1,
+       "run": [
+        [
+         -1.8,
+         -1.2
+        ]
+       ],
+       "speed": 3.2
+      },
+      {
+       "t": 1.6,
+       "pose": "crouch",
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "id": "gunner3",
+     "as": "gunner",
+     "at": [
+      2.6,
+      0.6
+     ],
+     "face": -20,
+     "pose": "point"
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      8,
+      0,
+      52
+     ],
+     "t": 1.5,
+     "size": 1.8,
+     "flash": 0.2,
+     "shake": 0.3
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -12,
+      0,
+      60
+     ],
+     "t": 2.8,
+     "size": 2,
+     "flash": 0.15,
+     "shake": 0.2
+    },
+    {
+     "type": "smoke",
+     "at": [
+      1,
+      0,
+      12
+     ],
+     "n": 40,
+     "spread": 12,
+     "rise": 0.7,
+     "life": 12,
+     "size0": 2500,
+     "size1": 9000,
+     "color0": "#8a8274",
+     "color1": "#c8c0b0",
+     "opacity": 0.35,
+     "wind": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gun",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3.4,
+       1,
+       -6
+      ],
+      "look": [
+       0.6,
+       1.6,
+       4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4,
+      "pos": [
+       -3.2,
+       1.05,
+       -5.6
+      ],
+      "look": [
+       0.6,
+       1.65,
+       4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.4,
+     "who": "narrator",
+     "en": "The forts and the hidden howitzers fought back all day.",
+     "tr": "Tabyalar ve gizli obüsler gün boyu karşılık verdi."
+    }
+   ]
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "battlefield",
+    "ground": "gallipoli",
+    "time": "day",
+    "sunDir": [
+     -0.2,
+     0.3,
+     -0.93
+    ],
+    "craters": 4,
+    "trees": 0,
+    "wire": [],
+    "clearing": 14,
+    "flatten": [
+     {
+      "x": 0,
+      "z": -3,
+      "r": 15,
+      "y": 0
+     }
+    ],
+    "smoke": false
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "gun",
+     "kind": "howitzer",
+     "at": [
+      1.2,
+      2
+     ],
+     "face": 0,
+     "elev": 22
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      1.2,
+      5.4
+     ],
+     "face": 0,
+     "n": 14,
+     "rows": 4,
+     "curve": 0.8,
+     "army": "ottoman"
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -3.4,
+      -5.2
+     ],
+     "n": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "seyit",
+     "at": [
+      -1.6,
+      -9.5
+     ],
+     "face": 3,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -1.3,
+         -5.4
+        ]
+       ],
+       "speed": 0.55
+      }
+     ]
+    },
+    {
+     "id": "gunner",
+     "at": [
+      -4.6,
+      -11.5
+     ],
+     "face": 30,
+     "pose": "stand",
+     "lookAt": "seyit"
+    },
+    {
+     "id": "gunner2",
+     "as": "gunner",
+     "at": [
+      2.4,
+      -12.2
+     ],
+     "face": -30,
+     "pose": "crouch",
+     "lookAt": "seyit"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -1,
+      0,
+      -16
+     ],
+     "n": 40,
+     "spread": 12,
+     "rise": 0.7,
+     "life": 12,
+     "size0": 2500,
+     "size1": 9000,
+     "color0": "#8a8274",
+     "color1": "#c8c0b0",
+     "opacity": 0.35,
+     "wind": 0.4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      3,
+      0,
+      -24
+     ],
+     "n": 40,
+     "spread": 12,
+     "rise": 0.7,
+     "life": 12,
+     "size0": 2500,
+     "size1": 9000,
+     "color0": "#8a8274",
+     "color1": "#c8c0b0",
+     "opacity": 0.35,
+     "wind": 0.4
+    }
+   ],
+   "key": {
+    "on": "seyit",
+    "angle": 160,
+    "elev": 24,
+    "power": 12
+   },
+   "rimAmt": 1.5,
+   "cam": {
+    "type": "keys",
+    "on": "seyit",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       0.45,
+       -3
+      ],
+      "look": [
+       -1.5,
+       1.9,
+       -10
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       -0.35,
+       0.5,
+       -2.8
+      ],
+      "look": [
+       -1.4,
+       1.8,
+       -7
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "Turkish tradition tells of Corporal Seyit, who carried shells of over 200 kilos to his gun when the hoist broke.",
+     "tr": "Türk hafızası, vinç bozulunca 200 kilodan ağır mermileri sırtında topa taşıyan Seyit Onbaşı’yı anlatır."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "coast": "both",
+    "width": 1200,
+    "amp": 0.3,
+    "sunDir": [
+     -0.55,
+     0.32,
+     -0.77
+    ],
+    "fogDensity": 0.0007
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "bv",
+     "kind": "bouvet",
+     "path": [
+      [
+       40,
+       160
+      ],
+      [
+       20,
+       60
+      ],
+      [
+       -20,
+       -10
+      ],
+      [
+       -90,
+       -50
+      ]
+     ],
+     "speed": 5,
+     "hits": [
+      {
+       "t": 1,
+       "at": [
+        12,
+        0,
+        -1
+       ],
+       "kind": "mine"
+      }
+     ],
+     "sink": {
+      "t": 1.5,
+      "d": 5.2,
+      "list": -0.5,
+      "roll": -1.9,
+      "trim": -0.12,
+      "depth": 34
+     }
+    },
+    {
+     "type": "ship",
+     "id": "fr2",
+     "kind": "predreadnought",
+     "at": [
+      -260,
+      -380
+     ],
+     "face": 215,
+     "speed": 4,
+     "seed": 5
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      -60,
+      0,
+      90
+     ],
+     "t": 3.6,
+     "size": 1.2
+    },
+    {
+     "type": "splash",
+     "at": [
+      80,
+      0,
+      -60
+     ],
+     "t": 5.4,
+     "size": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bv",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       360,
+       150,
+       420
+      ],
+      "look": [
+       -10,
+       3,
+       20
+      ],
+      "fov": 15
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       356,
+       149,
+       412
+      ],
+      "look": [
+       -22,
+       2,
+       6
+      ],
+      "fov": 15
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Just before two o’clock the French battleship Bouvet struck a mine. She capsized and sank in about two minutes.",
+     "tr": "Saat ikiye doğru Fransız zırhlısı Bouvet bir mayına çarptı. Alabora oldu ve iki dakika kadar içinde battı."
+    }
+   ],
+   "exposure": 0.9
+  },
+  {
+   "dur": 3.8,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "coast": "both",
+    "width": 1200,
+    "amp": 0.3,
+    "sunDir": [
+     -0.55,
+     0.32,
+     -0.77
+    ],
+    "fogDensity": 0.0007
+   },
+   "props": [
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "cutter",
+     "at": [
+      30,
+      45
+     ],
+     "face": 215,
+     "speed": 1.6,
+     "rowers": true
+    },
+    {
+     "type": "boat",
+     "id": "b2",
+     "kind": "whaler",
+     "at": [
+      -50,
+      20
+     ],
+     "face": 110,
+     "speed": 1.5,
+     "rowers": true,
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "fr2",
+     "kind": "predreadnought",
+     "at": [
+      -300,
+      -420
+     ],
+     "face": 215,
+     "speed": 3,
+     "seed": 5
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -10,
+      1,
+      -10
+     ],
+     "spread": 30,
+     "rise": 0.4,
+     "size0": 20000,
+     "size1": 60000,
+     "opacity": 0.45,
+     "wind": 0.6,
+     "color0": "#6a6a68",
+     "color1": "#aaa8a2"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "b1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       120,
+       42,
+       140
+      ],
+      "look": [
+       0,
+       0,
+       10
+      ],
+      "fov": 18
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       118,
+       42,
+       137
+      ],
+      "look": [
+       -2,
+       0,
+       7
+      ],
+      "fov": 18
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.2,
+     "who": "narrator",
+     "en": "More than 600 of her crew died with her.",
+     "tr": "Mürettebatından 600’den fazlası onunla birlikte öldü."
+    }
+   ]
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "coast": "both",
+    "width": 900,
+    "amp": 0.3,
+    "sunDir": [
+     -0.15,
+     0.07,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "ir",
+     "kind": "predreadnought",
+     "at": [
+      0,
+      0
+     ],
+     "face": 250,
+     "speed": 0.3,
+     "heel": -11,
+     "seed": 6,
+     "fires": [
+      {
+       "at": [
+        10,
+        9,
+        0
+       ],
+       "size": 1.2
+      }
+     ]
+    },
+    {
+     "type": "ship",
+     "id": "d1",
+     "kind": "destroyer",
+     "at": [
+      -8,
+      34
+     ],
+     "face": 250,
+     "speed": 0.5,
+     "seed": 7
+    },
+    {
+     "type": "ship",
+     "id": "d2",
+     "kind": "destroyer",
+     "at": [
+      60,
+      70
+     ],
+     "face": 300,
+     "speed": 5,
+     "seed": 8
+    },
+    {
+     "type": "ship",
+     "id": "inf",
+     "kind": "invincible",
+     "at": [
+      -420,
+      -380
+     ],
+     "face": 150,
+     "speed": 3.5,
+     "heel": 3,
+     "seed": 9
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      -60,
+      0,
+      -70
+     ],
+     "t": 2.2,
+     "size": 1.3
+    },
+    {
+     "type": "splash",
+     "at": [
+      45,
+      0,
+      -40
+     ],
+     "t": 4.8,
+     "size": 1.1
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -80,
+      1,
+      -60
+     ],
+     "spread": 40,
+     "rise": 0.3,
+     "size0": 900,
+     "size1": 3000,
+     "opacity": 0.45,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ir",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       150,
+       5,
+       230
+      ],
+      "look": [
+       -20,
+       12,
+       -30
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       142,
+       5,
+       222
+      ],
+      "look": [
+       -22,
+       12,
+       -32
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.9,
+     "who": "narrator",
+     "en": "Around four o’clock Inflexible and Irresistible struck mines. At six, Ocean, sent to help, was mined too.",
+     "tr": "Saat dört sularında Inflexible ve Irresistible mayına çarptı. Saat altıda yardıma gönderilen Ocean da mayına bindi."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "coast": "both",
+    "width": 900,
+    "amp": 0.3,
+    "sunDir": [
+     -0.1,
+     0.04,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "oc",
+     "kind": "predreadnought",
+     "at": [
+      0,
+      0
+     ],
+     "face": 260,
+     "speed": 2.5,
+     "seed": 11,
+     "hits": [
+      {
+       "t": 1,
+       "at": [
+        -18,
+        0,
+        1
+       ],
+       "kind": "mine"
+      }
+     ],
+     "sink": {
+      "t": 1.4,
+      "d": 40,
+      "list": -0.25,
+      "trim": 0.04,
+      "depth": 3
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -150,
+      1,
+      -120
+     ],
+     "spread": 50,
+     "rise": 0.3,
+     "size0": 900,
+     "size1": 3200,
+     "opacity": 0.4,
+     "wind": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "oc",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       40,
+       4,
+       260
+      ],
+      "look": [
+       0,
+       14,
+       -20
+      ],
+      "fov": 30
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       36,
+       4,
+       252
+      ],
+      "look": [
+       -4,
+       14,
+       -24
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.4,
+     "who": "narrator",
+     "en": "De Robeck broke off the attack. Irresistible and Ocean sank in the night.",
+     "tr": "De Robeck saldırıyı durdurdu. Irresistible ve Ocean gece battı."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "deck",
+    "ship": "destroyer",
+    "spot": "bridge",
+    "time": "night",
+    "speed": 3,
+    "coast": "both",
+    "width": 800,
+    "amp": 0.3,
+    "searchlights": [
+     {
+      "at": [
+       -400,
+       30,
+       350
+      ],
+      "sweep": [
+       [
+        -150,
+        2.5
+       ],
+       [
+        -100,
+        2
+       ]
+      ],
+      "period": 12
+     },
+     {
+      "at": [
+       400,
+       30,
+       700
+      ],
+      "sweep": [
+       [
+        -60,
+        2
+       ],
+       [
+        -20,
+        2.5
+       ]
+      ],
+      "period": 15,
+      "phase": 4
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "keyes",
+     "at": [
+      0.2,
+      0.5
+     ],
+     "face": 10,
+     "pose": "binoculars",
+     "acts": [
+      {
+       "t": 2.2,
+       "pose": "stand",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "keyes",
+    "angle": 35,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.15
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.8,
+     "who": "keyes",
+     "en": "I had a most indelible impression that we were in the presence of a beaten foe.",
+     "tr": "Yenik bir düşmanın karşısında olduğumuza dair silinmez bir izlenimim vardı.",
+     "src": "Roger Keyes, Naval Memoirs, vol. 1 (1934)"
+    }
+   ]
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "sea",
+    "time": "night",
+    "coast": "both",
+    "width": 800,
+    "amp": 0.25,
+    "searchlights": [
+     {
+      "at": [
+       -400,
+       30,
+       -200
+      ],
+      "sweep": [
+       [
+        98,
+        3.8
+       ],
+       [
+        134,
+        3.6
+       ]
+      ],
+      "period": 20
+     },
+     {
+      "at": [
+       400,
+       30,
+       -500
+      ],
+      "sweep": [
+       [
+        -120,
+        2.2
+       ],
+       [
+        -160,
+        2.4
+       ]
+      ],
+      "period": 18,
+      "phase": 5
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "dd",
+     "kind": "destroyer",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "speed": 3,
+     "lights": false
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "dd",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       70,
+       4,
+       50
+      ],
+      "look": [
+       -20,
+       4,
+       -40
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       66,
+       4,
+       38
+      ],
+      "look": [
+       -22,
+       4,
+       -56
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Keyes wanted to attack again. But the minefields were intact, and the ships had no answer to them.",
+     "tr": "Keyes yeniden saldırmak istiyordu. Ama mayın hatları sağlamdı ve gemilerin bunlara karşı bir çaresi yoktu."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "wardroom",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "derobeck",
+     "at": [
+      0,
+      -3
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "hamilton"
+    },
+    {
+     "id": "hamilton",
+     "at": [
+      0.95,
+      -2.05
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "derobeck",
+     "acts": [
+      {
+       "t": 7,
+       "gesture": "nod"
+      }
+     ]
+    },
+    {
+     "id": "keyes",
+     "at": [
+      2.3,
+      -2.6
+     ],
+     "face": -100,
+     "pose": "behind",
+     "lookAt": "hamilton",
+     "look": {
+      "skirt": "jacket",
+      "right": "none",
+      "collar": "low",
+      "hat": "none"
+     }
+    },
+    {
+     "id": "staff",
+     "at": [
+      2,
+      -0.8
+     ],
+     "face": -120,
+     "pose": "behind",
+     "lookAt": "hamilton"
+    }
+   ],
+   "cam": {
+    "type": "ots",
+    "on": "hamilton",
+    "from": "derobeck"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "hamilton",
+     "en": "The moment we sat down de Robeck told us he was now quite clear he could not get through without the help of all my troops.",
+     "tr": "Oturur oturmaz de Robeck, bütün askerlerimin yardımı olmadan geçemeyeceğinden artık kesinlikle emin olduğunu söyledi.",
+     "src": "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915"
+    }
+   ]
+  },
+  {
+   "dur": 10.4,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "day",
+    "sunDir": [
+     0.8,
+     0.2,
+     -0.55
+    ],
+    "ships": 0
+   },
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      2,
+      14
+     ],
+     "face": 5,
+     "pose": "binoculars"
+    },
+    {
+     "id": "soldier",
+     "at": [
+      5.4,
+      12.6
+     ],
+     "face": 15,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "soldier2",
+     "as": "soldier",
+     "at": [
+      -1.2,
+      12.2
+     ],
+     "face": -5,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "officer",
+    "angle": 165,
+    "elev": 4,
+    "dist": 8,
+    "move": "push",
+    "amount": 0.12
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "caption",
+     "en": "In Turkey, 18 March is remembered as the day of the Çanakkale naval victory.",
+     "tr": "Türkiye’de 18 Mart, Çanakkale Deniz Zaferi’nin günü olarak anılır."
+    },
+    {
+     "t": 5.2,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "The fleet would not try again. On 25 April the army would land on Gallipoli.",
+     "tr": "Donanma bir daha denemeyecekti. 25 Nisan’da ordu Gelibolu’ya çıkacaktı."
+    }
+   ],
+   "out": "fade",
+   "grade": "dawn"
+  }
+ ]
 }

@@ -1,0 +1,1427 @@
+{
+ "id": "1914-08",
+ "title": {
+  "en": "The Lamps and the Straits",
+  "tr": "Lambalar ve Boğaz"
+ },
+ "grade": "lamp",
+ "poster": 70,
+ "cast": {
+  "grey": {
+   "ref": "grey"
+  },
+  "spender": {
+   "name": {
+    "en": "J. A. Spender",
+    "tr": "J. A. Spender"
+   },
+   "coat": "#26262a",
+   "trousers": "#26262a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#dcd8cc",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#3a3a3a",
+   "left": "hat",
+   "build": 1.05,
+   "face": {
+    "age": 0.45
+   }
+  },
+  "souchon": {
+   "ref": "souchon",
+   "left": "paper"
+  },
+  "troubridge": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Rear Admiral Troubridge",
+    "tr": "Tuğamiral Troubridge"
+   },
+   "mustache": "none",
+   "stubble": false,
+   "hairColor": "#9a9690",
+   "height": 1.88,
+   "build": 1.15,
+   "face": {
+    "age": 0.55
+   }
+  },
+  "captain": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Flag captain",
+    "tr": "Amiral gemisi kaptanı"
+   }
+  },
+  "cemal": {
+   "ref": "cemal"
+  },
+  "sailorde": {
+   "name": {
+    "en": "German sailor",
+    "tr": "Alman denizci"
+   },
+   "coat": "#e0dcd0",
+   "trousers": "#e0dcd0",
+   "skirt": "jacket",
+   "collar": "none",
+   "hat": "fez",
+   "mustache": "full"
+  },
+  "cipher": {
+   "ref": "clerk",
+   "hat": "fez",
+   "name": {
+    "en": "Cipher clerk",
+    "tr": "Şifre kâtibi"
+   }
+  }
+ },
+ "sources": [
+  "Grey, Twenty-Five Years, 1892–1916 (1925), vol. 2, p. 20, as remembered by his friend J. A. Spender",
+  "Winston S. Churchill, The World Crisis, vol. 1 (1923)"
+ ],
+ "shots": [
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "whitehall",
+    "time": "dusk",
+    "weather": "clear",
+    "roadW": 22,
+    "lampsLit": true,
+    "lampStyle": "london",
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 10,
+     "area": [
+      -20,
+      -13.6,
+      20,
+      -12.2
+     ],
+     "face": 90,
+     "mode": "walk"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "northFacade",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -30,
+       1.4,
+       6
+      ],
+      "look": [
+       30,
+       13,
+       -13
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       -28,
+       1.4,
+       6
+      ],
+      "look": [
+       32,
+       13,
+       -13
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "title": {
+    "t": 0.4,
+    "d": 3.9,
+    "en": "The Lamps and the Straits",
+    "tr": "Lambalar ve Boğaz",
+    "sub": {
+     "en": "London, the Foreign Office. Monday, 3 August 1914.",
+     "tr": "Londra, Dışişleri Bakanlığı. 3 Ağustos 1914, Pazartesi."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "dusk",
+    "weather": "clear",
+    "view": "city",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "grey",
+     "at": [
+      -3.75,
+      -2
+     ],
+     "face": -92,
+     "pose": "behind"
+    },
+    {
+     "id": "spender",
+     "at": [
+      -3.3,
+      -1.05
+     ],
+     "face": -70,
+     "pose": "stand",
+     "lookAt": "grey"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "kind": "partners",
+     "wood": "dark",
+     "at": [
+      -0.9,
+      0.9
+     ]
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -0.5,
+      0.79,
+      0.75
+     ],
+     "power": 1.3
+    },
+    {
+     "type": "papers",
+     "kind": "telegrams",
+     "at": [
+      -1.2,
+      0.79,
+      0.8
+     ],
+     "n": 6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "grey",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.4,
+       1.55,
+       0.5
+      ],
+      "look": [
+       -4.5,
+       1.85,
+       -2.1
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       -1.8,
+       1.55,
+       0.2
+      ],
+      "look": [
+       -4.5,
+       1.85,
+       -2.1
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "exposure": 0.75,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.4,
+     "who": "grey",
+     "en": "The lamps are going out all over Europe; we shall not see them lit again in our life-time.",
+     "tr": "Avrupa'nın her yerinde lambalar sönüyor; ömrümüz boyunca onların yeniden yandığını görmeyeceğiz.",
+     "src": "Grey, Twenty-Five Years, 1892–1916 (1925), vol. 2, p. 20, as remembered by his friend J. A. Spender"
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "weather": "clear",
+    "horizon": "hills",
+    "town": true,
+    "sunDir": [
+     0.8,
+     0.12,
+     -0.5
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "goeben",
+     "kind": "goeben",
+     "at": [
+      0,
+      0
+     ],
+     "face": 175,
+     "speed": 7
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "goeben",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       70,
+       4,
+       110
+      ],
+      "look": [
+       0,
+       12,
+       -40
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       66,
+       4,
+       80
+      ],
+      "look": [
+       -2,
+       12,
+       -70
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.2,
+     "who": "caption",
+     "en": "Off the coast of French Algeria. 4 August 1914, dawn.",
+     "tr": "Fransız Cezayiri kıyıları açıkları. 4 Ağustos 1914, şafak."
+    },
+    {
+     "t": 1.6,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "Hours earlier a wireless order had reached Rear Admiral Souchon:",
+     "tr": "Birkaç saat önce Tuğamiral Souchon'a telsizle bir emir ulaşmıştı:"
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "deck",
+    "ship": "goeben",
+    "spot": "bridge",
+    "time": "dawn",
+    "speed": 7,
+    "horizon": "hills",
+    "town": true,
+    "sunDir": [
+     0.7,
+     0.2,
+     0.5
+    ]
+   },
+   "actors": [
+    {
+     "id": "souchon",
+     "at": [
+      0.9,
+      0.9
+     ],
+     "face": 0,
+     "pose": "binoculars",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "stand",
+       "dur": 0.9
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "souchon",
+    "angle": 25,
+    "elev": -6,
+    "move": "push"
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "an alliance with Turkey was concluded; he was to proceed at once to Constantinople.",
+     "tr": "Türkiye ile ittifak yapılmıştı; derhâl İstanbul'a gidecekti."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "weather": "clear",
+    "horizon": "hills",
+    "town": true,
+    "sunDir": [
+     0.8,
+     0.14,
+     -0.5
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "goeben",
+     "kind": "goeben",
+     "at": [
+      0,
+      -150
+     ],
+     "face": 90,
+     "speed": 2,
+     "aimAt": [
+      0,
+      5,
+      -800
+     ],
+     "fire": [
+      1.6,
+      4.4
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -40,
+      6,
+      -790
+     ],
+     "t": 2.8,
+     "size": 5,
+     "flash": 0.1,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      60,
+      6,
+      -800
+     ],
+     "t": 5.6,
+     "size": 5,
+     "flash": 0.1,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "goeben",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -70,
+       14,
+       -40
+      ],
+      "look": [
+       30,
+       6,
+       -420
+      ],
+      "fov": 36
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       -60,
+       14,
+       -44
+      ],
+      "look": [
+       34,
+       6,
+       -420
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "First he shelled Philippeville and Bône, where French colonial troops were to embark. Then he turned east.",
+     "tr": "Önce, Fransız sömürge birliklerinin gemiye bineceği Philippeville ve Bône limanlarını topa tuttu. Sonra rotasını doğuya çevirdi."
+    }
+   ]
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "clear",
+    "coast": "left",
+    "width": 700,
+    "town": "left",
+    "sunDir": [
+     0.5,
+     0.6,
+     -0.6
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "goeben",
+     "kind": "goeben",
+     "at": [
+      0,
+      0
+     ],
+     "face": 175,
+     "speed": 5,
+     "smoke": "heavy"
+    },
+    {
+     "type": "ship",
+     "id": "breslau",
+     "kind": "breslau",
+     "at": [
+      12,
+      170
+     ],
+     "face": 175,
+     "speed": 5
+    },
+    {
+     "type": "ship",
+     "id": "gloucester",
+     "kind": "aurora",
+     "at": [
+      260,
+      -1700
+     ],
+     "face": 95,
+     "speed": 3,
+     "smoke": "heavy"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "goeben",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       130,
+       40,
+       260
+      ],
+      "look": [
+       -110,
+       0,
+       -260
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       130,
+       40,
+       225
+      ],
+      "look": [
+       -110,
+       0,
+       -300
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "At five in the afternoon of 6 August, Goeben and Breslau slipped out. A British light cruiser was watching the southern exit of the strait.",
+     "tr": "6 Ağustos'ta saat beşte Goeben ve Breslau limandan sıvıştı. Boğazın güney çıkışını bir İngiliz hafif kruvazörü gözlüyordu."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "sea",
+    "time": "night",
+    "weather": "clear"
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "defence",
+     "kind": "cruiser",
+     "at": [
+      -40,
+      -120
+     ],
+     "face": 80,
+     "speed": 11,
+     "smoke": "heavy"
+    },
+    {
+     "type": "ship",
+     "id": "c2",
+     "kind": "cruiser",
+     "at": [
+      -250,
+      -165
+     ],
+     "face": 80,
+     "speed": 11,
+     "smoke": "heavy",
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "c3",
+     "kind": "cruiser",
+     "at": [
+      -460,
+      -210
+     ],
+     "face": 80,
+     "speed": 11,
+     "smoke": "heavy",
+     "seed": 3
+    },
+    {
+     "type": "ship",
+     "id": "c4",
+     "kind": "cruiser",
+     "at": [
+      -670,
+      -255
+     ],
+     "face": 80,
+     "speed": 11,
+     "smoke": "heavy",
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "defence",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       60,
+       7,
+       170
+      ],
+      "look": [
+       -120,
+       14,
+       -150
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6,
+      "pos": [
+       90,
+       7,
+       166
+      ],
+      "look": [
+       -90,
+       14,
+       -150
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Rear Admiral Troubridge's four armoured cruisers raced south to catch Goeben before daylight.",
+     "tr": "Tuğamiral Troubridge'in dört zırhlı kruvazörü Goeben'e gün ağarmadan yetişmek için güneye koştu."
+    }
+   ]
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "deck",
+    "ship": "cruiser",
+    "spot": "bridge",
+    "time": "night",
+    "speed": 11
+   },
+   "actors": [
+    {
+     "id": "troubridge",
+     "at": [
+      0.7,
+      0.9
+     ],
+     "face": 10,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 4.6,
+       "turn": -60
+      }
+     ]
+    },
+    {
+     "id": "captain",
+     "at": [
+      -0.9,
+      0.2
+     ],
+     "face": 20,
+     "pose": "lean_table",
+     "lookAt": "troubridge"
+    }
+   ],
+   "props": [],
+   "cam": {
+    "type": "medium",
+    "on": "troubridge",
+    "angle": -30,
+    "elev": -4,
+    "move": "push"
+   },
+   "key": {
+    "on": "troubridge",
+    "side": "right",
+    "angle": 60,
+    "elev": 20,
+    "power": 1.2
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "Before dawn he turned back. His older ships, he judged, could not fight guns that outranged their own.",
+     "tr": "Şafaktan önce geri döndü. Eski gemilerinin kendilerinden uzun menzilli toplarla dövüşemeyeceğine karar vermişti."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "night"
+   },
+   "actors": [
+    {
+     "id": "cipher",
+     "at": [
+      -1.75,
+      0.1
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "table",
+     "at": [
+      -2.2,
+      0.8,
+      0.65
+     ],
+     "power": 1
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "cipher",
+    "angle": 45,
+    "elev": 6,
+    "move": "push"
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "War Minister Enver Pasha gave permission for the German ships to enter the strait.",
+     "tr": "Harbiye Nazırı Enver Paşa, Alman gemilerinin Boğaz'a girmesine izin verdi."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "clear",
+    "coast": "both",
+    "width": 900,
+    "forts": true,
+    "sunDir": [
+     -0.5,
+     0.5,
+     0.6
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "tb",
+     "kind": "torpedoboat",
+     "at": [
+      20,
+      -60
+     ],
+     "face": 185,
+     "speed": 5
+    },
+    {
+     "type": "ship",
+     "id": "goeben",
+     "kind": "goeben",
+     "at": [
+      0,
+      90
+     ],
+     "face": 180,
+     "speed": 3
+    },
+    {
+     "type": "ship",
+     "id": "breslau",
+     "kind": "breslau",
+     "at": [
+      -15,
+      260
+     ],
+     "face": 180,
+     "speed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "goeben",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       240,
+       26,
+       180
+      ],
+      "look": [
+       0,
+       8,
+       20
+      ],
+      "fov": 36
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       236,
+       26,
+       160
+      ],
+      "look": [
+       0,
+       8,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "On 10 August Goeben and Breslau reached the Dardanelles. An Ottoman torpedo boat came out and led them in.",
+     "tr": "10 Ağustos'ta Goeben ve Breslau Çanakkale Boğazı'na ulaştı. Bir Osmanlı torpido botu açığa çıkıp onlara yol gösterdi."
+    }
+   ]
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "deck",
+    "ship": "goeben",
+    "spot": "quarterdeck",
+    "time": "day",
+    "weather": "clear",
+    "coast": "both",
+    "width": 900,
+    "town": "left",
+    "calm": true,
+    "others": [
+     {
+      "kind": "boat",
+      "at": [
+       26,
+       18
+      ],
+      "face": 60
+     },
+     {
+      "kind": "boat",
+      "at": [
+       34,
+       -12
+      ],
+      "face": 120,
+      "seed": 3
+     },
+     {
+      "kind": "steamer",
+      "at": [
+       120,
+       40
+      ],
+      "face": 200
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "s1",
+     "as": "sailorde",
+     "at": [
+      -2.2,
+      -1.6
+     ],
+     "face": 90,
+     "pose": "attention"
+    },
+    {
+     "id": "s2",
+     "as": "sailorde",
+     "at": [
+      -2.2,
+      -0.6
+     ],
+     "face": 90,
+     "pose": "attention"
+    },
+    {
+     "id": "s3",
+     "as": "sailorde",
+     "at": [
+      -2.2,
+      0.4
+     ],
+     "face": 90,
+     "pose": "attention"
+    },
+    {
+     "id": "s4",
+     "as": "sailorde",
+     "at": [
+      -2.2,
+      1.4
+     ],
+     "face": 90,
+     "pose": "attention"
+    },
+    {
+     "id": "cemal",
+     "at": [
+      -0.9,
+      -2.2
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -0.9,
+         1.8
+        ]
+       ],
+       "speed": 0.5
+      }
+     ]
+    },
+    {
+     "id": "souchon",
+     "at": [
+      -0.1,
+      -2.4
+     ],
+     "face": 0,
+     "pose": "stand",
+     "look": {
+      "coat": "#e0dcd0",
+      "trousers": "#e0dcd0",
+      "hat": "fez",
+      "left": false
+     },
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         -0.1,
+         1.6
+        ]
+       ],
+       "speed": 0.5
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "flag",
+     "id": "flag",
+     "flag": "ottoman",
+     "pole": 4.4,
+     "w": 2,
+     "h": 1.35,
+     "at": [
+      0.3,
+      -4.6
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.2,
+       1.5,
+       4.3
+      ],
+      "look": [
+       -0.8,
+       2.25,
+       -2.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       1.1,
+       1.5,
+       4
+      ],
+      "look": [
+       -0.8,
+       2.2,
+       -2.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.3,
+     "who": "caption",
+     "en": "16 August 1914. Goeben becomes Yavuz Sultan Selim; Breslau becomes Midilli.",
+     "tr": "16 Ağustos 1914. Goeben, Yavuz Sultan Selim; Breslau ise Midilli oluyor."
+    },
+    {
+     "t": 3.2,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "The sale was largely a fiction. The German crews stayed aboard in fezzes, and Souchon stayed in command.",
+     "tr": "Satış büyük ölçüde göstermelikti. Alman mürettebat fes giyip gemilerde kaldı; komuta da Souchon'daydı."
+    }
+   ]
+  },
+  {
+   "dur": 8.5,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "clear",
+    "coast": "both",
+    "width": 900,
+    "town": "left",
+    "calm": true
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "yavuz",
+     "kind": "goeben",
+     "at": [
+      0,
+      -80
+     ],
+     "face": 20,
+     "speed": 0,
+     "smoke": "light",
+     "ensign": "ottoman"
+    },
+    {
+     "type": "boat",
+     "at": [
+      4,
+      66
+     ],
+     "face": 200,
+     "men": 10,
+     "hat": "fez",
+     "rifles": false,
+     "rowers": true,
+     "speed": 0.8,
+     "seed": 2
+    },
+    {
+     "type": "boat",
+     "at": [
+      -9,
+      58
+     ],
+     "face": 160,
+     "men": 9,
+     "hat": "fez",
+     "rifles": false,
+     "rowers": true,
+     "speed": 0.8,
+     "seed": 5
+    },
+    {
+     "type": "boat",
+     "at": [
+      17,
+      54
+     ],
+     "face": 230,
+     "men": 10,
+     "hat": "fez",
+     "rifles": false,
+     "rowers": true,
+     "speed": 0.6,
+     "seed": 8
+    },
+    {
+     "type": "boat",
+     "at": [
+      -20,
+      46
+     ],
+     "face": 120,
+     "men": 8,
+     "hat": "fez",
+     "rifles": false,
+     "rowers": true,
+     "speed": 0.6,
+     "seed": 11
+    },
+    {
+     "type": "ship",
+     "kind": "steamer",
+     "at": [
+      110,
+      -10
+     ],
+     "face": 250,
+     "speed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "yavuz",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       2.4,
+       86
+      ],
+      "look": [
+       -4,
+       10,
+       -80
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       16,
+       2.4,
+       82
+      ],
+      "look": [
+       -2,
+       10,
+       -80
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7.8,
+     "who": "narrator",
+     "en": "Crowds cheered. Britain had seized two battleships built for the Ottoman navy; now Germany seemed to be giving two.",
+     "tr": "Kalabalıklar sevinçle karşıladı. İngiltere, Osmanlı donanması için yapılan iki zırhlıya el koymuştu; şimdi Almanya iki gemi veriyor gibiydi."
+    }
+   ]
+  },
+  {
+   "dur": 9,
+   "set": {
+    "type": "sea",
+    "time": "night",
+    "weather": "fog",
+    "coast": "both",
+    "width": 900,
+    "town": "left",
+    "calm": true
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "yavuz",
+     "kind": "goeben",
+     "at": [
+      0,
+      -60
+     ],
+     "face": 20,
+     "speed": 0,
+     "smoke": false,
+     "lights": true,
+     "ensign": "ottoman"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "yavuz",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       60,
+       3,
+       70
+      ],
+      "look": [
+       0,
+       10,
+       -60
+      ],
+      "fov": 38
+     },
+     {
+      "t": 9,
+      "pos": [
+       60,
+       9,
+       76
+      ],
+      "look": [
+       0,
+       8,
+       -60
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.2,
+     "who": "caption",
+     "en": "Churchill later wrote that Goeben brought “more slaughter, more misery and more ruin than has ever before been borne within the compass of a ship.”",
+     "tr": "Churchill yıllar sonra, Goeben'in “daha önce hiçbir geminin gövdesine sığmamış kadar katliam, sefalet ve yıkım” getirdiğini yazdı.",
+     "src": "Winston S. Churchill, The World Crisis, vol. 1 (1923)"
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "time": "night",
+    "map": {
+     "region": "black-sea",
+     "title": {
+      "en": "The Black Sea, 1914",
+      "tr": "Karadeniz, 1914"
+     },
+     "lines": [
+      {
+       "pts": [
+        "constantinople",
+        [
+         29.6,
+         42.6
+        ],
+        [
+         30.4,
+         44.6
+        ],
+        "odessa"
+       ],
+       "style": "arrow",
+       "color": "red",
+       "width": 3,
+       "t0": 1,
+       "t1": 3.4
+      },
+      {
+       "pts": [
+        "constantinople",
+        [
+         30.6,
+         42.4
+        ],
+        [
+         32.4,
+         43.6
+        ],
+        "sevastopol"
+       ],
+       "style": "arrow",
+       "color": "red",
+       "width": 3,
+       "t0": 1.8,
+       "t1": 4.2
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.2,
+       1.95,
+       0.8
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       0.1,
+       1.75,
+       0.6
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "At the end of October these ships would shell Russia's Black Sea coast, and the Ottoman Empire would be at war.",
+     "tr": "Ekim sonunda bu gemiler Rusya'nın Karadeniz kıyılarını topa tutacak ve Osmanlı Devleti savaşa girecekti."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
