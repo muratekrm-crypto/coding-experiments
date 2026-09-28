@@ -378,7 +378,7 @@
    "in": "fade"
   },
   {
-   "dur": 4.4,
+   "dur": 4.3,
    "set": {
     "type": "street",
     "style": "paris",
@@ -536,7 +536,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 3.7,
+     "d": 3.6,
      "who": "gallieni",
      "en": "I have received the mandate to defend Paris against the invader.",
      "tr": "Paris'i istilacıya karşı savunma görevini aldım.",
@@ -804,7 +804,7 @@
    ]
   },
   {
-   "dur": 8.1,
+   "dur": 8,
    "set": {
     "type": "battlefield",
     "ground": "grass",
@@ -996,7 +996,7 @@
     },
     {
      "t": 3,
-     "d": 4.8,
+     "d": 4.7,
      "who": "narrator",
      "en": "Its flank now lay open to the Paris garrison. Gallieni urged Joffre to strike.",
      "tr": "Ordunun yanı artık Paris garnizonuna açıktı. Gallieni, Joffre'u saldırmaya zorladı."
@@ -1936,7 +1936,7 @@
    ]
   },
   {
-   "dur": 7.3,
+   "dur": 7.2,
    "set": {
     "type": "room",
     "style": "salon",
@@ -2148,7 +2148,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 6.6,
+     "d": 6.5,
      "who": "narrator",
      "en": "Moltke had sent Lieutenant Colonel Hentsch with only verbal authority to coordinate a retreat, if one was needed.",
      "tr": "Moltke, Yarbay Hentsch'i gerekirse bir geri çekilmeyi koordine etmesi için yalnızca sözlü bir yetkiyle göndermişti."
@@ -2157,7 +2157,7 @@
    "out": "fade"
   },
   {
-   "dur": 10.1,
+   "dur": 10,
    "set": {
     "type": "street",
     "style": "village",
@@ -2237,7 +2237,7 @@
       "fov": 44
      },
      {
-      "t": 10.1,
+      "t": 10,
       "pos": [
        -6.2,
        1,
@@ -2263,7 +2263,7 @@
     },
     {
      "t": 3.65,
-     "d": 6.1,
+     "d": 6,
      "who": "narrator",
      "en": "Hentsch drove on and told the First Army to follow. The German right wing withdrew towards the Aisne.",
      "tr": "Hentsch yoluna devam edip Birinci Ordu'ya da çekilmesini bildirdi. Alman sağ kanadı Aisne'e doğru çekildi."
@@ -2272,7 +2272,7 @@
    "in": "fade"
   },
   {
-   "dur": 7.3,
+   "dur": 7.2,
    "set": {
     "type": "trench",
     "army": "german",
@@ -2358,7 +2358,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 6.6,
+     "d": 6.5,
      "who": "narrator",
      "en": "On 14 September the Kaiser replaced Moltke with Erich von Falkenhayn. On the Aisne, both armies began to dig.",
      "tr": "14 Eylül'de Kayzer, Moltke'nin yerine Erich von Falkenhayn'ı getirdi. Aisne'de iki ordu da toprağı kazmaya başladı."

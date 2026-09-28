@@ -153,7 +153,8 @@
     ],
     "haystacks": 10,
     "mist": false,
-    "trees": 1400
+    "trees": 1800,
+    "poplars": false
    },
    "actors": [
     {
@@ -461,21 +462,21 @@
     ],
     "haystacks": 10,
     "mist": false,
-    "trees": 1400
+    "trees": 1800,
+    "poplars": false
    },
    "actors": [
     {
      "id": "boy",
      "at": [
-      1.55,
-      0.4
+      2.6,
+      0.5
      ],
-     "y": 0.82,
      "face": 80,
-     "pose": "sit",
+     "pose": "stand",
      "lookAt": [
       120,
-      6,
+      8,
       -30
      ]
     }
@@ -486,6 +487,9 @@
      "id": "cb",
      "kind": "peasant",
      "load": "bundles",
+     "riders": [
+      "peasant"
+     ],
      "at": [
       0,
       0.4
@@ -615,38 +619,13 @@
     }
    ],
    "cam": {
-    "type": "keys",
+    "type": "medium",
     "on": "boy",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -0.9,
-       1.75,
-       1.6
-      ],
-      "look": [
-       40,
-       1.5,
-       -8
-      ],
-      "fov": 34
-     },
-     {
-      "t": 6.4,
-      "pos": [
-       -0.6,
-       1.72,
-       1.45
-      ],
-      "look": [
-       40,
-       1.6,
-       -8
-      ],
-      "fov": 34
-     }
-    ]
+    "angle": 200,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.25,
+    "shake": 0.05
    },
    "grade": "fire",
    "subs": [
@@ -657,7 +636,8 @@
      "en": "Since May, German and Austro-Hungarian armies have driven the Russians out of Poland.",
      "tr": "Mayıs'tan beri Alman ve Avusturya-Macaristan orduları Rusları Polonya'dan söküp atıyor."
     }
-   ]
+   ],
+   "exposure": 1
   },
   {
    "dur": 6.8,
@@ -674,7 +654,8 @@
     ],
     "haystacks": 10,
     "mist": false,
-    "trees": 1400
+    "trees": 1800,
+    "poplars": false
    },
    "actors": [
     {
@@ -1291,11 +1272,10 @@
    "set": {
     "type": "forest",
     "place": "birch",
-    "time": "night",
-    "weather": "clear",
+    "time": "dusk",
+    "weather": "fog",
     "siding": true,
-    "mist": false,
-    "fogDensity": 0.008
+    "mist": false
    },
    "props": [
     {
@@ -1330,13 +1310,13 @@
      {
       "t": 0,
       "pos": [
-       1.6,
-       1,
-       12
+       2.2,
+       0.8,
+       10
       ],
       "look": [
-       6.5,
-       2.4,
+       6.3,
+       3,
        -16
       ],
       "fov": 44
@@ -1344,13 +1324,13 @@
      {
       "t": 4.2,
       "pos": [
-       1.4,
-       0.95,
-       11
+       2,
+       0.75,
+       9
       ],
       "look": [
-       6.5,
-       2.4,
+       6.3,
+       3,
        -8
       ],
       "fov": 44
@@ -1358,7 +1338,7 @@
     ]
    },
    "grade": "night",
-   "exposure": 1.3
+   "exposure": 0.9
   },
   {
    "dur": 7.6,
@@ -1922,30 +1902,30 @@
      {
       "t": 0,
       "pos": [
-       -1.2,
-       1.95,
-       -6.6
+       -0.75,
+       1.9,
+       -6.1
       ],
       "look": [
-       0.7,
-       1.35,
-       2
+       0.9,
+       1.4,
+       1.5
       ],
-      "fov": 40
+      "fov": 42
      },
      {
       "t": 8,
       "pos": [
-       -1,
-       1.95,
-       -6.1
+       -0.6,
+       1.9,
+       -5.7
       ],
       "look": [
-       0.7,
-       1.35,
-       2
+       0.9,
+       1.4,
+       1.5
       ],
-      "fov": 40
+      "fov": 42
      }
     ]
    },
@@ -2244,29 +2224,26 @@
    "dur": 7.6,
    "set": {
     "type": "room",
-    "style": "palace",
+    "style": "chamber",
+    "layout": "hemicycle",
     "time": "dusk",
-    "weather": "clear",
-    "chandelier": false,
-    "dress": false,
-    "windows": {
-     "n": 1
-    },
-    "sunElev": 8
+    "weather": "overcast",
+    "chandelier": false
    },
    "props": [
     {
      "type": "portrait",
      "id": "tsar",
      "kind": "uniform",
+     "seed": 4,
      "at": [
-      5.85,
-      -0.5
+      0,
+      -7.9
      ],
-     "y": 2.8,
-     "w": 1.3,
-     "h": 1.75,
-     "face": -90
+     "y": 5,
+     "w": 2.3,
+     "h": 3.2,
+     "face": 0
     }
    ],
    "cam": {
@@ -2276,30 +2253,30 @@
      {
       "t": 0,
       "pos": [
-       -1.5,
-       1.8,
-       3.2
+       2.2,
+       3.6,
+       5.5
       ],
       "look": [
-       5.85,
-       2.7,
-       -0.5
+       0,
+       4.2,
+       -8
       ],
-      "fov": 38
+      "fov": 40
      },
      {
       "t": 7.6,
       "pos": [
-       2.2,
-       2.25,
-       0.6
+       1.2,
+       3.8,
+       1
       ],
       "look": [
-       5.85,
-       2.75,
-       -0.5
+       0,
+       4.6,
+       -8
       ],
-      "fov": 38
+      "fov": 40
      }
     ]
    },
@@ -2317,13 +2294,13 @@
    "key": {
     "on": "tsar",
     "side": "left",
-    "angle": 50,
-    "elev": 15,
-    "power": 4,
-    "color": "#ffcf9a"
+    "angle": 40,
+    "elev": 25,
+    "power": 5,
+    "color": "#ffd2a0"
    },
-   "exposure": 0.75,
-   "fill": 0.05
+   "exposure": 0.8,
+   "fill": 0.06
   }
  ]
 }
