@@ -1,0 +1,2226 @@
+{
+ "id": "1916-08",
+ "title": {
+  "en": "The Decision at Pless",
+  "tr": "Pless'teki Karar"
+ },
+ "grade": "lamp",
+ "poster": 70,
+ "cast": {
+  "ferdinand": {
+   "name": {
+    "en": "King Ferdinand I",
+    "tr": "Kral I. Ferdinand"
+   },
+   "coat": "#262a36",
+   "trousers": "#1e2028",
+   "skirt": "tunic",
+   "belt": "#b08a3a",
+   "sash": "#6a1e22",
+   "collar": "high",
+   "collarColor": "#7a1e22",
+   "epaulettes": true,
+   "buttons": "single",
+   "buttonColor": "#b08a3a",
+   "tallBoots": true,
+   "medals": 3,
+   "hair": "parted",
+   "hairColor": "#5a4a38",
+   "mustache": "full",
+   "beard": "goatee",
+   "beardColor": "#5a4a38",
+   "height": 1.86,
+   "build": 0.85,
+   "face": {
+    "long": 1.1,
+    "width": 0.9,
+    "jaw": 0.95,
+    "age": 0.45
+   }
+  },
+  "bratianu": {
+   "name": {
+    "en": "Ion I. C. Brătianu",
+    "tr": "Ion I. C. Brătianu"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "mustache": "full",
+   "beard": "full",
+   "beardColor": "#2a2018",
+   "build": 1.15,
+   "height": 1.8,
+   "face": {
+    "width": 1.05,
+    "age": 0.45
+   }
+  },
+  "minister": {
+   "name": {
+    "en": "Crown councillor",
+    "tr": "Taç Konseyi üyesi"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.6
+   }
+  },
+  "rom": {
+   "name": {
+    "en": "Romanian soldier",
+    "tr": "Romen askeri"
+   },
+   "coat": "#5a5e52",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "low",
+   "hat": "kepi",
+   "hatColor": "#4a4e44",
+   "puttees": "#4a4c40",
+   "mustache": "full",
+   "right": "rifle",
+   "pack": "#4a4438"
+  },
+  "sentry": {
+   "ref": "soldier-german-1914",
+   "name": {
+    "en": "Sentry",
+    "tr": "Nöbetçi"
+   },
+   "skirt": "greatcoat"
+  },
+  "orderly": {
+   "name": {
+    "en": "Orderly",
+    "tr": "Emir eri"
+   },
+   "coat": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#5f6358",
+   "tallBoots": true,
+   "hat": "none",
+   "hair": "short",
+   "hairColor": "#4a3a2a",
+   "mustache": "none",
+   "right": "paper"
+  },
+  "kaiser": {
+   "ref": "wilhelm",
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "hairColor": "#8a8278",
+   "face": {
+    "jaw": 1.02,
+    "brow": 1.15,
+    "nose": 1.05,
+    "age": 0.5
+   }
+  },
+  "falkenhayn": {
+   "ref": "falkenhayn",
+   "collarColor": "#8a2a22"
+  },
+  "hindenburg": {
+   "ref": "hindenburg",
+   "skirt": "greatcoat"
+  },
+  "ludendorff": {
+   "ref": "ludendorff"
+  },
+  "aide": {
+   "name": {
+    "en": "Aide",
+    "tr": "Emir subayı"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "mustache": "thin",
+   "hairColor": "#5a4a3a"
+  },
+  "wworker": {
+   "ref": "woman",
+   "name": {
+    "en": "Munitions worker",
+    "tr": "Cephane işçisi"
+   },
+   "hat": "none",
+   "apron": "#7a7266",
+   "coat": "#3a3430",
+   "skirtColor": "#2e2a26"
+  },
+  "oldworker": {
+   "ref": "worker",
+   "name": {
+    "en": "Worker",
+    "tr": "İşçi"
+   },
+   "hairColor": "#c8c4bc",
+   "mustache": "walrus",
+   "face": {
+    "age": 0.85
+   }
+  }
+ },
+ "sources": [],
+ "shots": [
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 16,
+    "chandelier": false,
+    "override": {
+     "seatKind": "dining",
+     "seatColor": "#2e3026"
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "w": 5.6,
+     "d": 1.3,
+     "cloth": "#2c3a2e",
+     "drop": 0.25,
+     "face": 90,
+     "at": [
+      0,
+      -0.4
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.35,
+      -2.9
+     ],
+     "on": "tbl",
+     "n": 4
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      0.4,
+      -1.3
+     ],
+     "on": "tbl",
+     "n": 3,
+     "seed": 3
+    },
+    {
+     "type": "papers",
+     "kind": "loose",
+     "at": [
+      -0.4,
+      0.1
+     ],
+     "on": "tbl",
+     "n": 4,
+     "seed": 5
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      -0.2,
+      -2.7
+     ],
+     "on": "tbl"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ferdinand",
+     "at": [
+      0,
+      -3.6
+     ],
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "id": "bratianu",
+     "at": [
+      0.98,
+      -2.5
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "lookAt": "ferdinand"
+    },
+    {
+     "id": "m1",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -2.5
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "ferdinand",
+     "look": {
+      "hair": "bald",
+      "mustache": "walrus",
+      "hairColor": "#9a9690"
+     }
+    },
+    {
+     "id": "m2",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "bratianu",
+     "look": {
+      "beard": "short",
+      "beardColor": "#3a3028",
+      "hairColor": "#3a3028",
+      "face": {
+       "age": 0.4
+      }
+     }
+    },
+    {
+     "id": "m3",
+     "as": "minister",
+     "at": [
+      0.98,
+      -1.2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "ferdinand",
+     "look": {
+      "glasses": true,
+      "hairColor": "#b8b4ac",
+      "face": {
+       "age": 0.8
+      }
+     }
+    },
+    {
+     "id": "m4",
+     "as": "minister",
+     "at": [
+      -0.98,
+      0.1
+     ],
+     "face": 90,
+     "pose": "sit_lean",
+     "lookAt": "ferdinand",
+     "look": {
+      "mustache": "upturned",
+      "hairColor": "#2a2018",
+      "face": {
+       "age": 0.3
+      }
+     }
+    },
+    {
+     "id": "m5",
+     "as": "minister",
+     "at": [
+      0.98,
+      0.1
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "ferdinand",
+     "look": {
+      "beard": "full",
+      "beardColor": "#8a8680",
+      "hairColor": "#8a8680",
+      "face": {
+       "age": 0.7
+      }
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust",
+     "at": [
+      -2,
+      1.8,
+      -1
+     ],
+     "box": [
+      7,
+      3.5,
+      8
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ferdinand",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.1,
+       1.3,
+       2.8
+      ],
+      "look": [
+       0.6,
+       1.05,
+       -2.6
+      ],
+      "fov": 38
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       -2,
+       1.25,
+       0.9
+      ],
+      "look": [
+       0.2,
+       1.05,
+       -3.3
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "The Decision at Pless",
+    "tr": "Pless'teki Karar",
+    "sub": {
+     "en": "August 1916",
+     "tr": "Ağustos 1916"
+    }
+   },
+   "subs": [
+    {
+     "t": 3.2,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "Bucharest, 27 August 1916. King Ferdinand, born a Hohenzollern prince, calls his Crown Council.",
+     "tr": "Bükreş, 27 Ağustos 1916. Doğuştan bir Hohenzollern prensi olan Kral Ferdinand, Taç Konseyi'ni topluyor."
+    }
+   ],
+   "in": "fade",
+   "exposure": 0.8,
+   "fill": 0.1
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 16,
+    "chandelier": false,
+    "override": {
+     "seatKind": "dining",
+     "seatColor": "#2e3026"
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "w": 5.6,
+     "d": 1.3,
+     "cloth": "#2c3a2e",
+     "drop": 0.25,
+     "face": 90,
+     "at": [
+      0,
+      -0.4
+     ]
+    },
+    {
+     "type": "document",
+     "id": "memo",
+     "at": [
+      0.5,
+      -2.5
+     ],
+     "on": "tbl",
+     "face": -90,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "",
+      "font": "type"
+     }
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      0.4,
+      -1.3
+     ],
+     "on": "tbl",
+     "n": 3,
+     "seed": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "ferdinand",
+     "at": [
+      0,
+      -3.6
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "bratianu"
+    },
+    {
+     "id": "bratianu",
+     "at": [
+      0.98,
+      -2.5
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "lookAt": "ferdinand"
+    },
+    {
+     "id": "m3",
+     "as": "minister",
+     "at": [
+      0.98,
+      -1.2
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "bratianu",
+     "look": {
+      "glasses": true,
+      "hairColor": "#b8b4ac",
+      "face": {
+       "age": 0.8
+      }
+     }
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "bratianu",
+    "angle": 30,
+    "elev": 4,
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "Most of the men around the table back war against Austria-Hungary, for Transylvania.",
+     "tr": "Masanın etrafındakilerin çoğu, Erdel için Avusturya-Macaristan'a karşı savaştan yana."
+    }
+   ],
+   "exposure": 0.85,
+   "fill": 0.12
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day",
+    "weather": "clear",
+    "sunElev": 16,
+    "chandelier": false,
+    "override": {
+     "seatKind": "dining",
+     "seatColor": "#2e3026"
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "w": 5.6,
+     "d": 1.3,
+     "cloth": "#2c3a2e",
+     "drop": 0.25,
+     "face": 90,
+     "at": [
+      0,
+      -0.4
+     ]
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      0.35,
+      -2.9
+     ],
+     "on": "tbl",
+     "n": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "ferdinand",
+     "at": [
+      0,
+      -3.6
+     ],
+     "face": 0,
+     "pose": "sit_lean",
+     "lookAt": [
+      0.6,
+      1.2,
+      -1.5
+     ],
+     "acts": [
+      {
+       "t": 1.6,
+       "gesture": "nod"
+      },
+      {
+       "t": 3.2,
+       "look": [
+        0,
+        1.1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bratianu",
+     "at": [
+      0.98,
+      -2.5
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "lookAt": "ferdinand"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "ferdinand",
+    "angle": 18,
+    "elev": -2,
+    "move": "push",
+    "amount": 0.25
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "caption",
+     "en": "27 August, evening: Romania's declaration of war is handed over in Vienna.",
+     "tr": "27 Ağustos akşamı: Romanya'nın savaş ilanı Viyana'da teslim ediliyor."
+    }
+   ],
+   "out": "fade",
+   "key": {
+    "on": "ferdinand",
+    "side": "left",
+    "angle": 60,
+    "elev": 15,
+    "power": 1.3
+   },
+   "fill": 0.12
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "snow",
+    "place": "carpathians",
+    "time": "night",
+    "weather": "clear",
+    "snow": false,
+    "barrier": {
+     "open": true
+    },
+    "moon": 2.4
+   },
+   "props": [
+    {
+     "type": "brazier",
+     "id": "fire",
+     "at": [
+      10.2,
+      8.1
+     ],
+     "power": 10
+    },
+    {
+     "type": "lamppost",
+     "style": "plain",
+     "lit": true,
+     "power": 6,
+     "at": [
+      13.2,
+      8.6
+     ]
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "austrian"
+     ],
+     "n": 24,
+     "area": [
+      -30,
+      -10,
+      -14,
+      -5
+     ],
+     "face": 70,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       4
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "as": "rom",
+     "at": [
+      4,
+      1.2
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         16,
+         4.9
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "as": "rom",
+     "at": [
+      3.2,
+      2.4
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "look": {
+      "left": "lamp"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         15.2,
+         6.1
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "r3",
+     "as": "rom",
+     "at": [
+      1.8,
+      0.4
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         13.8,
+         4.1
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "r4",
+     "as": "rom",
+     "at": [
+      1,
+      1.7
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         13,
+         5.4
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "r5",
+     "as": "rom",
+     "at": [
+      -0.4,
+      -0.3
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         11.6,
+         3.4
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "r6",
+     "as": "rom",
+     "at": [
+      -1.2,
+      1
+     ],
+     "face": 75,
+     "pose": "shoulder_arms",
+     "look": {
+      "left": "lamp"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         10.8,
+         4.7
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "r1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       19,
+       0.7,
+       6.5
+      ],
+      "look": [
+       5,
+       2.3,
+       1.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       19.3,
+       0.75,
+       7.2
+      ],
+      "look": [
+       8,
+       2.2,
+       3
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "That night Romanian columns cross the Carpathian passes into Transylvania, where the Austro-Hungarians have only thin forces.",
+     "tr": "O gece Romen kolları Karpat geçitlerini aşarak Avusturya-Macaristan'ın ancak zayıf kuvvetler bulundurduğu Erdel'e giriyor."
+    }
+   ],
+   "in": "fade",
+   "exposure": 1.3
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "snow",
+    "place": "carpathians",
+    "time": "night",
+    "weather": "clear",
+    "snow": false,
+    "barrier": {
+     "open": true
+    },
+    "moon": 2.4
+   },
+   "props": [
+    {
+     "type": "limber",
+     "id": "gun",
+     "path": [
+      [
+       -9,
+       -3.1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       14,
+       4.6
+      ]
+     ],
+     "speed": 1.4,
+     "gait": "walk",
+     "crew": {
+      "coat": "#5a5e52",
+      "skirt": "greatcoat",
+      "belt": true,
+      "hat": "kepi",
+      "hatColor": "#4a4e44",
+      "mustache": "full"
+     }
+    },
+    {
+     "type": "brazier",
+     "id": "fire",
+     "at": [
+      1.5,
+      4.8
+     ],
+     "power": 10
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "austrian"
+     ],
+     "n": 30,
+     "area": [
+      -34,
+      -12,
+      -16,
+      -5
+     ],
+     "face": 70,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       8,
+       3
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 7
+    }
+   ],
+   "exposure": 1.3,
+   "cam": {
+    "type": "keys",
+    "on": "gun",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       0.8,
+       7.5
+      ],
+      "look": [
+       -3,
+       1.5,
+       -1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       6,
+       0.85,
+       7.4
+      ],
+      "look": [
+       0,
+       1.5,
+       0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 3.4,
+     "who": "caption",
+     "en": "Romania has mobilised about 800,000 men.",
+     "tr": "Romanya yaklaşık 800.000 kişiyi silah altına aldı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0,
+    "sides": "EW"
+   },
+   "props": [
+    {
+     "type": "car",
+     "id": "car1",
+     "style": "tourer",
+     "color": "#44463e",
+     "hood": "up",
+     "driver": "german",
+     "at": [
+      3.4,
+      -1.5
+     ],
+     "face": 250
+    },
+    {
+     "type": "car",
+     "id": "car2",
+     "style": "tourer",
+     "color": "#44463e",
+     "hood": "up",
+     "at": [
+      -7,
+      -12
+     ],
+     "face": 100
+    }
+   ],
+   "actors": [
+    {
+     "id": "s1",
+     "as": "sentry",
+     "at": [
+      -2.4,
+      -21.2
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "s2",
+     "as": "sentry",
+     "at": [
+      2.4,
+      -21.2
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8.5,
+       1.2,
+       6
+      ],
+      "look": [
+       -1.5,
+       6,
+       -25
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       7.8,
+       1.2,
+       4.2
+      ],
+      "look": [
+       -1.5,
+       6,
+       -25
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Pless. When the news from Bucharest reaches German headquarters, it lands like a blow.",
+     "tr": "Pless. Bükreş'ten gelen haber Alman karargâhına ulaştığında bir darbe gibi iniyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "corridor",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "orderly",
+     "at": [
+      0.3,
+      -7
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.35,
+         5.6
+        ]
+       ],
+       "speed": 1.85
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "orderly",
+    "ease": "linear",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.45,
+       -2.6
+      ],
+      "look": [
+       0.3,
+       1.45,
+       -7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       -0.5,
+       1.45,
+       9.2
+      ],
+      "look": [
+       0.35,
+       1.45,
+       5.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "Falkenhayn had assured the Kaiser that Romania would not move before the harvest was in.",
+     "tr": "Falkenhayn, Kayzer'e Romanya'nın hasat kaldırılmadan harekete geçmeyeceğine dair güvence vermişti."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      -3.1,
+      -1.4
+     ],
+     "face": -70,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "falkenhayn",
+     "at": [
+      -0.4,
+      0.9
+     ],
+     "face": -130,
+     "pose": "attention",
+     "lookAt": "kaiser"
+    }
+   ],
+   "cam": {
+    "type": "ots",
+    "on": "kaiser",
+    "from": "falkenhayn"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "On 28 August, without consulting him, the Kaiser summons Field Marshal von Hindenburg.",
+     "tr": "28 Ağustos'ta Kayzer, ona danışmadan Mareşal von Hindenburg'u çağırıyor."
+    }
+   ]
+  },
+  {
+   "dur": 3.4,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      -3.1,
+      -1.4
+     ],
+     "face": -70,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "falkenhayn",
+     "at": [
+      -0.5,
+      0.9
+     ],
+     "face": -125,
+     "pose": "attention",
+     "lookAt": "kaiser"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "falkenhayn",
+    "angle": 25,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "falkenhayn",
+    "side": "left",
+    "angle": 70,
+    "elev": 15,
+    "power": 1.4
+   },
+   "fill": 0.1,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 2.4,
+     "who": "narrator",
+     "en": "Falkenhayn resigns.",
+     "tr": "Falkenhayn istifa ediyor."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast",
+    "doors": [
+     {
+      "side": "back",
+      "u": 2.6,
+      "w": 1.6,
+      "h": 3.1,
+      "double": true,
+      "open": 0.9,
+      "beyond": "lit"
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      -2.4,
+      -1.6
+     ],
+     "map": "europe"
+    }
+   ],
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      2.3,
+      -3.3
+     ],
+     "face": 200,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         1.6,
+         -1
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      3,
+      -3.7
+     ],
+     "face": 200,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         2.5,
+         -1.6
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "hindenburg",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.1,
+       0.45,
+       2.4
+      ],
+      "look": [
+       2.1,
+       1.75,
+       -2.6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       0.2,
+       0.45,
+       2.2
+      ],
+      "look": [
+       1.9,
+       1.8,
+       -1.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.4,
+     "who": "caption",
+     "en": "29 August 1916: Hindenburg, 68, becomes Chief of the General Staff of the Field Army.",
+     "tr": "29 Ağustos 1916: 68 yaşındaki Hindenburg, Sahra Ordusu Genelkurmay Başkanı oluyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      -2.4,
+      -1.6
+     ],
+     "map": "europe"
+    }
+   ],
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": "hindenburg",
+     "acts": [
+      {
+       "t": 0.8,
+       "pose": "handshake",
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      0.45,
+      0.2
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "kaiser",
+     "acts": [
+      {
+       "t": 0.9,
+       "pose": "handshake",
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.3,
+      -0.65
+     ],
+     "face": -105,
+     "pose": "attention",
+     "lookAt": "kaiser"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "hindenburg",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.1,
+       1.35,
+       3.2
+      ],
+      "look": [
+       0.15,
+       1.45,
+       -0.1
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       0.1,
+       1.35,
+       2.8
+      ],
+      "look": [
+       0.15,
+       1.45,
+       -0.1
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "caption",
+     "en": "Ludendorff, 51, becomes First Quartermaster-General, sharing responsibility for every decision.",
+     "tr": "51 yaşındaki Ludendorff, her kararın sorumluluğunu paylaşan Birinci Genel Levazım Başkanı oluyor."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      -2.4,
+      -1.6
+     ],
+     "map": "europe"
+    }
+   ],
+   "actors": [
+    {
+     "id": "kaiser",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": "hindenburg"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      0.45,
+      0.2
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "kaiser"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.3,
+      -0.65
+     ],
+     "face": -105,
+     "pose": "attention",
+     "lookAt": "kaiser",
+     "acts": [
+      {
+       "t": 2.2,
+       "look": "mt"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "ludendorff",
+    "angle": 25,
+    "elev": -4,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "ludendorff",
+    "side": "right",
+    "angle": 75,
+    "elev": 15,
+    "power": 1.3
+   },
+   "fill": 0.12,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "Germany's two most popular soldiers now command its whole war.",
+     "tr": "Almanya'nın en sevilen iki askeri artık bütün savaşın komutasını elinde tutuyor."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "berlin",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "clutter": 0.4,
+    "train": {
+     "cars": [
+      "passenger",
+      "passenger",
+      "van"
+     ],
+     "lit": true
+    },
+    "focusX": -4
+   },
+   "actors": [
+    {
+     "id": "falkenhayn",
+     "at": [
+      -11,
+      -2.6
+     ],
+     "y": 0.55,
+     "face": 90,
+     "pose": "stand",
+     "look": {
+      "skirt": "greatcoat"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -4.5,
+         -2.8
+        ]
+       ],
+       "speed": 1.1
+      },
+      {
+       "t": 5.6,
+       "turn": 180
+      }
+     ]
+    },
+    {
+     "id": "aide",
+     "at": [
+      -12.3,
+      -2.1
+     ],
+     "y": 0.55,
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -5.9,
+         -2.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "steam",
+     "at": [
+      -6,
+      0.4,
+      -4.6
+     ],
+     "n": 40,
+     "spread": 1.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "falkenhayn",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.6,
+       1.35,
+       -3.5
+      ],
+      "look": [
+       -9,
+       1.7,
+       -3.6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7,
+      "pos": [
+       -0.8,
+       1.35,
+       -3.4
+      ],
+      "look": [
+       -5,
+       1.6,
+       -3.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "Falkenhayn leaves headquarters. Within weeks he will be leading an army against Romania.",
+     "tr": "Falkenhayn karargâhtan ayrılıyor. Birkaç hafta içinde Romanya'ya karşı bir orduya komuta edecek."
+    }
+   ],
+   "in": "fade",
+   "out": "fade"
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "dress": false,
+    "desk": false,
+    "table": false,
+    "lamps": false,
+    "chandelier": false,
+    "override": {
+     "w": 18,
+     "d": 34,
+     "h": 10,
+     "wall": "#5a4a3e",
+     "wallFinish": "brick",
+     "wains": null,
+     "cornice": null,
+     "trim": "#2a2622",
+     "floor": "#4a4640",
+     "floorKind": "cement",
+     "ceiling": "#2a2622",
+     "ceilKind": "beams",
+     "beamC": "#1a1816",
+     "beamSpacing": 2.4,
+     "windows": null,
+     "doors": [],
+     "fireplace": null,
+     "view": "none"
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "b1",
+     "kind": "trestle",
+     "w": 3.2,
+     "d": 0.9,
+     "at": [
+      -2.4,
+      4
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "b2",
+     "kind": "trestle",
+     "w": 3.2,
+     "d": 0.9,
+     "at": [
+      2.4,
+      4
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "b3",
+     "kind": "trestle",
+     "w": 3.2,
+     "d": 0.9,
+     "at": [
+      -2.4,
+      -2
+     ],
+     "face": 90
+    },
+    {
+     "type": "table",
+     "id": "b4",
+     "kind": "trestle",
+     "w": 3.2,
+     "d": 0.9,
+     "at": [
+      2.4,
+      -2
+     ],
+     "face": 90
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -5.5,
+      6
+     ],
+     "n": 40,
+     "seed": 1
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      5.5,
+      6
+     ],
+     "n": 40,
+     "seed": 2
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -5.5,
+      0
+     ],
+     "n": 40,
+     "seed": 3
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      5.5,
+      0
+     ],
+     "n": 40,
+     "seed": 4
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      -5.5,
+      -6
+     ],
+     "n": 40,
+     "seed": 5
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      5.5,
+      -6
+     ],
+     "n": 40,
+     "seed": 6
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      -2.4,
+      4
+     ],
+     "y": 2.6,
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      2.4,
+      4
+     ],
+     "y": 2.6,
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      -2.4,
+      -2
+     ],
+     "y": 2.6,
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      2.4,
+      -2
+     ],
+     "y": 2.6,
+     "power": 3
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 26,
+     "area": [
+      -6,
+      -14,
+      6,
+      -7
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "w1",
+     "as": "wworker",
+     "at": [
+      -1.65,
+      4.6
+     ],
+     "face": 90,
+     "pose": "lean_table"
+    },
+    {
+     "id": "w2",
+     "as": "wworker",
+     "at": [
+      -1.65,
+      3.2
+     ],
+     "face": 90,
+     "pose": "lean_table",
+     "look": {
+      "hairColor": "#6a4a30"
+     }
+    },
+    {
+     "id": "o1",
+     "as": "oldworker",
+     "at": [
+      1.65,
+      4.2
+     ],
+     "face": -90,
+     "pose": "lean_table"
+    },
+    {
+     "id": "w3",
+     "as": "wworker",
+     "at": [
+      1.65,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "lean_table",
+     "look": {
+      "hairColor": "#2a2018"
+     }
+    },
+    {
+     "id": "w4",
+     "as": "wworker",
+     "at": [
+      -1.65,
+      -2.4
+     ],
+     "face": 90,
+     "pose": "carry",
+     "look": {
+      "right": "shell"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -3,
+      0.3,
+      -15.5
+     ],
+     "power": 70,
+     "range": 45
+    },
+    {
+     "type": "fire",
+     "at": [
+      3.5,
+      0.3,
+      -15.5
+     ],
+     "power": 50,
+     "range": 40
+    },
+    {
+     "type": "embers",
+     "at": [
+      0,
+      1.5,
+      -13
+     ],
+     "box": [
+      10,
+      4,
+      5
+     ],
+     "n": 160
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      4,
+      -12
+     ],
+     "n": 40,
+     "spread": 7,
+     "rise": 0.6,
+     "opacity": 0.3,
+     "life": 12,
+     "color0": 2761760,
+     "color1": 5917248
+    },
+    {
+     "type": "dust",
+     "at": [
+      0,
+      2.5,
+      3
+     ],
+     "box": [
+      12,
+      5,
+      14
+     ],
+     "color": 16763024
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "w1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       1.3,
+       8.2
+      ],
+      "look": [
+       -0.6,
+       1.2,
+       -8
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       -0.2,
+       6.8,
+       7.6
+      ],
+      "look": [
+       0,
+       2.2,
+       -12
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Within days the new command demands far more guns and shells, and the mobilisation of Germany's whole economy.",
+     "tr": "Yeni komuta birkaç gün içinde çok daha fazla top ve mermi, Alman ekonomisinin tümüyle seferber edilmesini talep ediyor."
+    }
+   ],
+   "in": "fade",
+   "grade": "fire"
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      -1.6,
+      -1
+     ],
+     "map": "europe"
+    }
+   ],
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      -3.25,
+      0.55
+     ],
+     "face": -90,
+     "pose": "behind"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      -3.15,
+      -0.45
+     ],
+     "face": -95,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "hindenburg",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       0.95,
+       1.5
+      ],
+      "look": [
+       -4.5,
+       1.9,
+       -0.1
+      ],
+      "fov": 46
+     },
+     {
+      "t": 9.2,
+      "pos": [
+       -1.2,
+       0.9,
+       1.3
+      ],
+      "look": [
+       -4.5,
+       1.95,
+       -0.1
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "exposure": 0.55,
+   "key": false,
+   "fill": 0.05,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.9,
+     "who": "narrator",
+     "en": "The “silent dictatorship” of Hindenburg and Ludendorff has begun. It will shape Germany's war until the autumn of 1918.",
+     "tr": "Hindenburg ile Ludendorff'un “sessiz diktatörlüğü” başladı. Almanya'nın savaşını 1918 sonbaharına kadar bu yönetim belirleyecek."
+    }
+   ],
+   "in": "fade",
+   "out": "fade"
+  }
+ ]
+}
