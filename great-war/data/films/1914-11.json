@@ -1,0 +1,2319 @@
+{
+ "id": "1914-11",
+ "title": {
+  "en": "The Call",
+  "tr": "Çağrı"
+ },
+ "grade": "overcast",
+ "poster": 23.5,
+ "cast": {
+  "priest": {
+   "name": {
+    "en": "Priest",
+    "tr": "Papaz"
+   },
+   "coat": "#141414",
+   "skirt": "robe",
+   "skirtColor": "#141414",
+   "hat": "none",
+   "hair": "long",
+   "hairColor": "#8a8680",
+   "beard": "long",
+   "beardColor": "#8a8680",
+   "mustache": "full",
+   "face": {
+    "age": 0.8
+   }
+  },
+  "student": {
+   "name": {
+    "en": "Student",
+    "tr": "Öğrenci"
+   },
+   "coat": "#26262e",
+   "trousers": "#26262e",
+   "skirt": "greatcoat",
+   "buttons": "double",
+   "hat": "peaked",
+   "hatColor": "#26262e",
+   "mustache": "none",
+   "face": {
+    "age": 0.02
+   },
+   "right": "paper"
+  },
+  "rwoman": {
+   "ref": "woman",
+   "name": {
+    "en": "Woman",
+    "tr": "Kadın"
+   },
+   "hat": "none",
+   "hair": "bun",
+   "coat": "#3a3036",
+   "skirtColor": "#302a2e"
+  },
+  "rman": {
+   "ref": "worker",
+   "name": {
+    "en": "Man in a fur cap",
+    "tr": "Kürk kalpaklı adam"
+   },
+   "hat": "papakha",
+   "hatColor": "#3a3430",
+   "skirt": "greatcoat",
+   "coat": "#3a3a36",
+   "beard": "full",
+   "beardColor": "#4a3a2a"
+  },
+  "asquith": {
+   "ref": "asquith",
+   "tie": "#ecebe6",
+   "shirtFront": "#ecebe6"
+  },
+  "guest": {
+   "name": {
+    "en": "Guest",
+    "tr": "Davetli"
+   },
+   "coat": "#141416",
+   "trousers": "#141416",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e8e6e0",
+   "tie": "#e8e6e0",
+   "hat": "none",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.5
+   }
+  },
+  "mehmed": {
+   "ref": "mehmed5"
+  },
+  "official": {
+   "ref": "diplomat",
+   "name": {
+    "en": "Official",
+    "tr": "Devlet adamı"
+   },
+   "hat": "fez",
+   "coat": "#1c1c20",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#3a3530"
+  },
+  "sheikh": {
+   "ref": "imam",
+   "name": {
+    "en": "Şeyhülislam Hayri Efendi",
+    "tr": "Şeyhülislam Hayri Efendi"
+   },
+   "hatColor": "#ecebe6",
+   "coat": "#2a2a30",
+   "skirtColor": "#2a2a30",
+   "beardColor": "#9a968e",
+   "right": "pen",
+   "face": {
+    "age": 0.55
+   }
+  },
+  "reader": {
+   "ref": "imam",
+   "name": {
+    "en": "Religious official",
+    "tr": "Din görevlisi"
+   },
+   "hatColor": "#ecebe6",
+   "coat": "#3a3228",
+   "skirtColor": "#3a3228"
+  },
+  "oldimam": {
+   "ref": "imam",
+   "name": {
+    "en": "Old imam",
+    "tr": "Yaşlı imam"
+   },
+   "hatColor": "#dcd8cc",
+   "beardColor": "#d8d4cc",
+   "face": {
+    "age": 0.9
+   }
+  },
+  "townsman": {
+   "ref": "civilian",
+   "name": {
+    "en": "Townsman",
+    "tr": "Şehirli"
+   },
+   "hat": "fez",
+   "mustache": "full",
+   "coat": "#2e2a26"
+  },
+  "askar": {
+   "ref": "soldier-ottoman"
+  },
+  "indian": {
+   "name": {
+    "en": "Indian soldier",
+    "tr": "Hintli asker"
+   },
+   "coat": "#8a7a58",
+   "trousers": "#8a7a58",
+   "skirt": "tunic",
+   "belt": true,
+   "puttees": "#7a6a4a",
+   "hat": "turban",
+   "hatColor": "#9a8a62",
+   "mustache": "full",
+   "beard": "full",
+   "beardColor": "#1c1612",
+   "hairColor": "#1c1612",
+   "skin": "#8a5a3a",
+   "right": "rifle",
+   "pack": "#6a6048"
+  },
+  "officer": {
+   "name": {
+    "en": "British officer",
+    "tr": "İngiliz subayı"
+   },
+   "coat": "#6f6446",
+   "trousers": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "toothbrush"
+  }
+ },
+ "sources": [
+  "Manifesto of Nicholas II, 20 Oct (O.S.) / 2 Nov 1914 (English translation, condensed)",
+  "Asquith, Guildhall speech, 9 Nov 1914 (The Times, 10 Nov 1914)"
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "day",
+    "weather": "fog",
+    "fogDensity": 0.012,
+    "seed": 11,
+    "focusX": 0,
+    "sunDir": [
+     0.8,
+     0.2,
+     0.4
+    ]
+   },
+   "actors": [
+    {
+     "id": "student",
+     "at": [
+      0.35,
+      -8.75
+     ],
+     "face": 175,
+     "pose": "read",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "priest",
+     "at": [
+      -0.9,
+      -8.95
+     ],
+     "face": 190,
+     "pose": "behind",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "rwoman",
+     "at": [
+      1.25,
+      -8.6
+     ],
+     "face": 168,
+     "pose": "stand",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "rman",
+     "at": [
+      -1.9,
+      -8.7
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "manifesto"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "manifesto",
+     "at": [
+      0,
+      2.05,
+      -9.93
+     ],
+     "upright": true,
+     "face": 0,
+     "w": 1,
+     "doc": {
+      "letterhead": "БОЖІЕЮ МИЛОСТІЮ",
+      "title": "МАНИФЕСТЪ",
+      "body": "",
+      "seed": 3
+     }
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 14,
+     "area": [
+      -6,
+      -8.6,
+      5,
+      -6.4
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "student",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -13,
+       1.2,
+       -3.2
+      ],
+      "look": [
+       40,
+       7,
+       -3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       -12,
+       1.2,
+       -3.3
+      ],
+      "look": [
+       40,
+       7.5,
+       -3
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "overcast",
+   "exposure": 0.8,
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "The Call",
+    "tr": "Çağrı",
+    "sub": {
+     "en": "Petrograd, 2 November 1914 (20 October in the Russian calendar).",
+     "tr": "Petrograd, 2 Kasım 1914 (Rus takvimine göre 20 Ekim)."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "day",
+    "weather": "fog",
+    "fogDensity": 0.012,
+    "seed": 11,
+    "focusX": 0,
+    "sunDir": [
+     0.8,
+     0.2,
+     0.4
+    ]
+   },
+   "actors": [
+    {
+     "id": "student",
+     "at": [
+      0.35,
+      -8.75
+     ],
+     "face": 175,
+     "pose": "read",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "priest",
+     "at": [
+      -0.9,
+      -8.95
+     ],
+     "face": 190,
+     "pose": "behind",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "rwoman",
+     "at": [
+      1.25,
+      -8.6
+     ],
+     "face": 168,
+     "pose": "stand",
+     "lookAt": "manifesto"
+    },
+    {
+     "id": "rman",
+     "at": [
+      -1.9,
+      -8.7
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "manifesto"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "manifesto",
+     "at": [
+      0,
+      2.05,
+      -9.93
+     ],
+     "upright": true,
+     "face": 0,
+     "w": 1,
+     "doc": {
+      "letterhead": "БОЖІЕЮ МИЛОСТІЮ",
+      "title": "МАНИФЕСТЪ",
+      "body": "",
+      "seed": 3
+     }
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 8,
+     "area": [
+      -5,
+      -8.2,
+      -2.6,
+      -6.8
+     ],
+     "face": 175,
+     "mode": "idle",
+     "seed": 4
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 6,
+     "area": [
+      2.6,
+      -8.2,
+      5,
+      -6.8
+     ],
+     "face": 190,
+     "mode": "idle",
+     "seed": 9
+    }
+   ],
+   "fx": [
+    {
+     "type": "steam",
+     "at": [
+      0.35,
+      1.72,
+      -8.95
+     ],
+     "n": 20,
+     "life": 2.5,
+     "size1": 120,
+     "opacity": 0.25
+    }
+   ],
+   "exposure": 0.8,
+   "cam": {
+    "type": "keys",
+    "on": "manifesto",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.5,
+       -5.9
+      ],
+      "look": [
+       0.05,
+       1.95,
+       -9.93
+      ],
+      "fov": 40
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       0.15,
+       1.72,
+       -7.9
+      ],
+      "look": [
+       0.05,
+       2.05,
+       -9.93
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.2,
+     "who": "caption",
+     "en": "“Turkey's rash intervention will only…",
+     "tr": "“Türkiye'nin düşüncesizce müdahalesi…",
+     "src": "Manifesto of Nicholas II, 20 Oct (O.S.) / 2 Nov 1914 (English translation, condensed)"
+    },
+    {
+     "t": 2.8,
+     "d": 6.5,
+     "who": "caption",
+     "en": "…open the way for Russia to solve the historic tasks bequeathed by her forefathers on the shores of the Black Sea.”",
+     "tr": "…Rusya'ya, atalarından Karadeniz kıyılarında miras kalan tarihî görevleri yerine getirmenin yolunu açacaktır.”",
+     "src": "Manifesto of Nicholas II, 20 Oct (O.S.) / 2 Nov 1914 (English translation, condensed)"
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "dusk",
+    "map": {
+     "region": [
+      25.2,
+      39.6,
+      42,
+      47.2
+     ],
+     "title": {
+      "en": "The Black Sea and the Straits, 1914",
+      "tr": "Karadeniz ve Boğazlar, 1914"
+     },
+     "cities": [
+      "constantinople",
+      "odessa",
+      "sevastopol",
+      "batum",
+      "trabzon"
+     ],
+     "names": [
+      {
+       "at": [
+        34,
+        43.3
+       ],
+       "en": "BLACK SEA",
+       "tr": "KARADENİZ",
+       "size": 1,
+       "spaced": true
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        "sevastopol",
+        [
+         31.6,
+         43.1
+        ],
+        [
+         29.6,
+         41.7
+        ],
+        "constantinople"
+       ],
+       "style": "dash",
+       "color": "red",
+       "width": 4,
+       "t0": 0.5,
+       "t1": 2.6
+      }
+     ],
+     "zones": [
+      {
+       "pts": [
+        [
+         28.75,
+         41.35
+        ],
+        [
+         29.35,
+         41.35
+        ],
+        [
+         29.25,
+         40.9
+        ],
+        [
+         28.85,
+         40.9
+        ]
+       ],
+       "color": "red",
+       "alpha": 0.45,
+       "t0": 2.5,
+       "t1": 3.2
+      },
+      {
+       "pts": [
+        [
+         26,
+         39.95
+        ],
+        [
+         26.75,
+         40.55
+        ],
+        [
+         26.95,
+         40.35
+        ],
+        [
+         26.2,
+         39.85
+        ]
+       ],
+       "color": "red",
+       "alpha": 0.45,
+       "t0": 3,
+       "t1": 3.7
+      }
+     ],
+     "pins": [
+      {
+       "at": "constantinople",
+       "color": "red",
+       "t": 2.6
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.8,
+       2.2
+      ],
+      "look": [
+       0,
+       1.7,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       0.05,
+       1.72,
+       1.8
+      ],
+      "look": [
+       -0.15,
+       1.62,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "Educated Russians knew what those historic tasks were: Constantinople and the Straits.",
+     "tr": "Okumuş Ruslar bu tarihî görevlerin ne olduğunu biliyordu: İstanbul ve Boğazlar."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 4.7,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "weather": "clear",
+    "amp": 0.3,
+    "sunDir": [
+     0.15,
+     0.06,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "indom",
+     "kind": "invincible",
+     "at": [
+      -240,
+      -430
+     ],
+     "face": 90,
+     "speed": 3,
+     "fire": [
+      0.7,
+      3.2
+     ],
+     "aim": {
+      "bearing": 90,
+      "elev": 6
+     }
+    },
+    {
+     "type": "ship",
+     "id": "indef",
+     "kind": "invincible",
+     "at": [
+      -20,
+      -470
+     ],
+     "face": 90,
+     "speed": 3,
+     "fire": [
+      1.5,
+      3.9
+     ],
+     "aim": {
+      "bearing": 90,
+      "elev": 6
+     },
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "suffren",
+     "kind": "bouvet",
+     "at": [
+      200,
+      -450
+     ],
+     "face": 90,
+     "speed": 3,
+     "fire": [
+      2.3
+     ],
+     "aim": {
+      "bearing": 90,
+      "elev": 6
+     },
+     "seed": 3
+    },
+    {
+     "type": "ship",
+     "id": "verite",
+     "kind": "predreadnought",
+     "at": [
+      420,
+      -500
+     ],
+     "face": 90,
+     "speed": 3,
+     "fire": [
+      0.2,
+      2.9
+     ],
+     "aim": {
+      "bearing": 90,
+      "elev": 6
+     },
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "indef",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       60,
+       2.2,
+       40
+      ],
+      "look": [
+       40,
+       16,
+       -460
+      ],
+      "fov": 34
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       56,
+       2.2,
+       34
+      ],
+      "look": [
+       36,
+       16,
+       -460
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "grade": "dawn",
+   "exposure": 0.75,
+   "in": "fade",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4,
+     "who": "caption",
+     "en": "The Dardanelles, 3 November 1914. Britain has not yet declared war.",
+     "tr": "Çanakkale Boğazı, 3 Kasım 1914. İngiltere henüz savaş ilan etmemiştir."
+    }
+   ]
+  },
+  {
+   "dur": 8.7,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "dawn",
+    "weather": "overcast",
+    "intact": true,
+    "ships": 0
+   },
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      240,
+      0,
+      150
+     ],
+     "t": 0.7
+    },
+    {
+     "type": "explosion",
+     "at": [
+      262,
+      8,
+      58
+     ],
+     "t": 2,
+     "size": 2.6,
+     "flash": 0.08,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      300,
+      26,
+      10
+     ],
+     "t": 3.6,
+     "size": 2.8,
+     "flash": 0.08,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      285,
+      42,
+      -42
+     ],
+     "t": 5.6,
+     "size": 8,
+     "flash": 0.35,
+     "shake": 0.4
+    },
+    {
+     "type": "explosion",
+     "at": [
+      300,
+      40,
+      -30
+     ],
+     "t": 5.9,
+     "size": 5,
+     "flash": 0.1,
+     "shake": 0
+    },
+    {
+     "type": "smoke",
+     "at": [
+      285,
+      46,
+      -42
+     ],
+     "t0": 5.8,
+     "loop": false,
+     "n": 50,
+     "period": 2.5,
+     "life": 14,
+     "rise": 5,
+     "spread": 8,
+     "size0": 2400,
+     "size1": 6000,
+     "color0": 1315344,
+     "color1": 3814962,
+     "opacity": 0.85
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fort",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       120,
+       4,
+       340
+      ],
+      "look": [
+       275,
+       34,
+       -40
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       134,
+       4,
+       322
+      ],
+      "look": [
+       277,
+       38,
+       -40
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8,
+     "who": "narrator",
+     "en": "British and French warships shelled the entrance forts for less than half an hour. One shell hit the magazine at Seddülbahir.",
+     "tr": "İngiliz ve Fransız savaş gemileri giriş tabyalarını yarım saatten kısa bir süre bombaladı. Bir mermi Seddülbahir'in cephaneliğine isabet etti."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "day",
+    "weather": "overcast",
+    "intact": false,
+    "ships": 0
+   },
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      285,
+      44,
+      -42
+     ],
+     "n": 60,
+     "life": 16,
+     "rise": 3,
+     "spread": 10,
+     "size0": 1600,
+     "size1": 5200,
+     "wind": 1.2,
+     "color0": 1973274,
+     "color1": 5920338,
+     "opacity": 0.75
+    },
+    {
+     "type": "fire",
+     "at": [
+      290,
+      42,
+      -30
+     ],
+     "power": 60,
+     "range": 80
+    },
+    {
+     "type": "smoke",
+     "at": [
+      260,
+      36,
+      -60
+     ],
+     "n": 30,
+     "life": 12,
+     "rise": 2,
+     "spread": 6,
+     "size0": 900,
+     "size1": 3000,
+     "wind": 1.2,
+     "color0": 2762790,
+     "color1": 6973026,
+     "opacity": 0.55
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fort",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       170,
+       4,
+       230
+      ],
+      "look": [
+       285,
+       34,
+       -40
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7,
+      "pos": [
+       176,
+       4,
+       218
+      ],
+      "look": [
+       285,
+       34,
+       -40
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Dozens of defenders died. The Ottomans and their German advisers drew the lesson and began to fortify the Straits.",
+     "tr": "Onlarca savunmacı hayatını kaybetti. Osmanlılar ve Alman danışmanları dersini aldı ve Boğaz'ı tahkim etmeye koyuldu."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 2.8,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "dress": false,
+    "chandelierPower": 1.4
+   },
+   "actors": [
+    {
+     "id": "asquith",
+     "at": [
+      0,
+      -3.9
+     ],
+     "face": 0,
+     "pose": "stand"
+    },
+    {
+     "id": "g0",
+     "as": "guest",
+     "at": [
+      -1,
+      -2.4
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 0
+    },
+    {
+     "id": "g1",
+     "as": "guest",
+     "at": [
+      1,
+      -1.7
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 1
+    },
+    {
+     "id": "g2",
+     "as": "guest",
+     "at": [
+      -1,
+      -0.4
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 2
+    },
+    {
+     "id": "g3",
+     "as": "guest",
+     "at": [
+      1,
+      0.4
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 3
+    },
+    {
+     "id": "g4",
+     "as": "guest",
+     "at": [
+      -1,
+      1.6
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 4
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "at": [
+      0,
+      -0.5
+     ],
+     "w": 1.3,
+     "d": 6.4,
+     "cloth": "#e4e0d4"
+    },
+    {
+     "type": "candles",
+     "at": [
+      -0.42,
+      0.8,
+      -2
+     ],
+     "kind": "candelabra",
+     "power": 1.5
+    },
+    {
+     "type": "candles",
+     "at": [
+      0.42,
+      0.8,
+      0.4
+     ],
+     "kind": "candelabra",
+     "power": 1.5
+    },
+    {
+     "type": "flag",
+     "flag": "uk",
+     "at": [
+      -2.6,
+      -5.4
+     ],
+     "stand": true,
+     "pole": 3.2,
+     "w": 1.4,
+     "h": 0.9
+    },
+    {
+     "type": "flag",
+     "flag": "uk",
+     "at": [
+      2.6,
+      -5.4
+     ],
+     "stand": true,
+     "pole": 3.2,
+     "w": 1.4,
+     "h": 0.9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "asquith",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.55,
+       1.05,
+       3.4
+      ],
+      "look": [
+       0,
+       1.85,
+       -3.9
+      ],
+      "fov": 36
+     },
+     {
+      "t": 3,
+      "pos": [
+       -0.5,
+       1.05,
+       3.1
+      ],
+      "look": [
+       0,
+       1.87,
+       -3.9
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "lamp",
+   "key": {
+    "on": "asquith",
+    "side": "right",
+    "color": 16767144,
+    "power": 9
+   },
+   "in": "fade",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2,
+     "who": "caption",
+     "en": "London, Guildhall. 9 November 1914.",
+     "tr": "Londra, Guildhall. 9 Kasım 1914."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "dress": false,
+    "chandelierPower": 1.4
+   },
+   "actors": [
+    {
+     "id": "asquith",
+     "at": [
+      0,
+      -3.9
+     ],
+     "face": 0,
+     "pose": "speak"
+    },
+    {
+     "id": "g0",
+     "as": "guest",
+     "at": [
+      -1,
+      -2.4
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 0
+    },
+    {
+     "id": "g1",
+     "as": "guest",
+     "at": [
+      1,
+      -1.7
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "asquith",
+     "seed": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "at": [
+      0,
+      -0.5
+     ],
+     "w": 1.3,
+     "d": 6.4,
+     "cloth": "#e4e0d4"
+    },
+    {
+     "type": "candles",
+     "at": [
+      -0.42,
+      0.8,
+      -2
+     ],
+     "kind": "candelabra",
+     "power": 1.5
+    },
+    {
+     "type": "candles",
+     "at": [
+      0.42,
+      0.8,
+      0.4
+     ],
+     "kind": "candelabra",
+     "power": 1.5
+    },
+    {
+     "type": "flag",
+     "flag": "uk",
+     "at": [
+      -2.6,
+      -5.4
+     ],
+     "stand": true,
+     "pole": 3.2,
+     "w": 1.4,
+     "h": 0.9
+    },
+    {
+     "type": "flag",
+     "flag": "uk",
+     "at": [
+      2.6,
+      -5.4
+     ],
+     "stand": true,
+     "pole": 3.2,
+     "w": 1.4,
+     "h": 0.9
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "asquith",
+    "angle": 12,
+    "elev": -16,
+    "move": "push",
+    "amount": 0.1
+   },
+   "grade": "lamp",
+   "key": {
+    "on": "asquith",
+    "side": "right",
+    "color": 16767144,
+    "power": 9
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7,
+     "who": "asquith",
+     "en": "It is the Ottoman Government, and not we, who have rung the death knell of Ottoman dominion, not only in Europe but in Asia.",
+     "tr": "Osmanlı egemenliğinin ölüm çanını biz değil, Osmanlı hükûmeti çalmıştır; hem de yalnız Avrupa'da değil, Asya'da da.",
+     "src": "Asquith, Guildhall speech, 9 Nov 1914 (The Times, 10 Nov 1914)"
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "day",
+    "weather": "overcast",
+    "view": "river",
+    "dress": false
+   },
+   "actors": [
+    {
+     "id": "mehmed",
+     "at": [
+      0,
+      -0.75
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "decl"
+    },
+    {
+     "id": "o1",
+     "as": "official",
+     "at": [
+      -1.3,
+      -1.5
+     ],
+     "face": 40,
+     "pose": "attention",
+     "lookAt": "mehmed"
+    },
+    {
+     "id": "o2",
+     "as": "official",
+     "at": [
+      1.35,
+      -1.4
+     ],
+     "face": -40,
+     "pose": "behind",
+     "lookAt": "mehmed",
+     "seed": 2
+    },
+    {
+     "id": "o3",
+     "as": "official",
+     "at": [
+      0.8,
+      0.9
+     ],
+     "face": -150,
+     "pose": "stand",
+     "lookAt": "mehmed",
+     "seed": 3
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "plain",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.4,
+     "d": 0.9,
+     "cloth": "#5a1a16"
+    },
+    {
+     "type": "document",
+     "id": "decl",
+     "at": [
+      0.02,
+      0.8,
+      -0.15
+     ],
+     "face": 0,
+     "w": 0.24,
+     "doc": {
+      "body": "",
+      "seal": true,
+      "seed": 5
+     }
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.4,
+      0.8,
+      -0.1
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmed",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.6,
+       1.3,
+       2.6
+      ],
+      "look": [
+       0,
+       1.15,
+       -0.8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       -1.35,
+       1.3,
+       2.2
+      ],
+      "look": [
+       0,
+       1.15,
+       -0.8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "caption",
+     "en": "Istanbul, 11 November 1914. The empire formally declares war on Russia, Britain and France.",
+     "tr": "İstanbul, 11 Kasım 1914. İmparatorluk Rusya, İngiltere ve Fransa'ya resmen savaş ilan ediyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "sheikh",
+     "at": [
+      0,
+      -0.72
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "fatwa"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0,
+     "wood": "walnut"
+    },
+    {
+     "type": "document",
+     "id": "fatwa",
+     "at": [
+      0.05,
+      0.79,
+      -0.15
+     ],
+     "face": 0,
+     "w": 0.2,
+     "doc": {
+      "body": "",
+      "seed": 9
+     }
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      -0.4,
+      0.79,
+      -0.05
+     ],
+     "n": 5
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.38,
+      0.79,
+      -0.1
+     ]
+    }
+   ],
+   "key": {
+    "on": "sheikh",
+    "side": "left",
+    "color": 14673130,
+    "power": 7
+   },
+   "cam": {
+    "type": "medium",
+    "on": "sheikh",
+    "angle": -35,
+    "elev": 4,
+    "move": "push",
+    "amount": 0.1
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "The same day the Şeyhülislam, Hayri Efendi, signed five fatwas, each a question of religious law with a short answer.",
+     "tr": "Aynı gün Şeyhülislam Hayri Efendi, her biri kısa bir cevapla karşılanan birer dinî hukuk sorusu olan beş fetva imzaladı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.7,
+   "set": {
+    "type": "square",
+    "preset": "fatih",
+    "time": "day",
+    "weather": "overcast",
+    "seed": 5
+   },
+   "actors": [
+    {
+     "id": "reader",
+     "at": [
+      0,
+      -40.5
+     ],
+     "y": 0.55,
+     "face": 0,
+     "pose": "orate"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "kursu",
+     "kind": "plain",
+     "at": [
+      0,
+      -40.5
+     ],
+     "w": 2.4,
+     "d": 1.4,
+     "h": 0.55
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      -2.2,
+      -41.2
+     ],
+     "pole": 4.2,
+     "w": 1.6,
+     "h": 1.1
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      2.2,
+      -41.2
+     ],
+     "pole": 4.2,
+     "w": 1.6,
+     "h": 1.1
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 120,
+     "area": [
+      -34,
+      -36,
+      34,
+      12
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "reader",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       7.5,
+       30
+      ],
+      "look": [
+       0,
+       12,
+       -80
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       8,
+       7.2,
+       26
+      ],
+      "look": [
+       0,
+       12,
+       -80
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "overcast",
+   "in": "fade",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.4,
+     "who": "caption",
+     "en": "Fatih Mosque, Istanbul. 14 November 1914.",
+     "tr": "Fatih Camii, İstanbul. 14 Kasım 1914."
+    },
+    {
+     "t": 2,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Before a vast crowd, the fatwas were read aloud: holy war was now a duty for every Muslim.",
+     "tr": "Kalabalık bir topluluğun önünde fetvalar yüksek sesle okundu: Cihad artık her Müslümana farzdı."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "square",
+    "preset": "fatih",
+    "time": "day",
+    "weather": "overcast",
+    "seed": 5
+   },
+   "actors": [
+    {
+     "id": "reader",
+     "at": [
+      0,
+      -40.5
+     ],
+     "y": 0.55,
+     "face": 0,
+     "pose": "orate"
+    },
+    {
+     "id": "oldimam",
+     "at": [
+      -1.6,
+      -37.6
+     ],
+     "face": 170,
+     "pose": "behind",
+     "lookAt": "reader"
+    },
+    {
+     "id": "askar",
+     "at": [
+      1.3,
+      -37.2
+     ],
+     "face": 195,
+     "pose": "shoulder_arms",
+     "lookAt": "reader"
+    },
+    {
+     "id": "townsman",
+     "at": [
+      0.2,
+      -36.6
+     ],
+     "face": 182,
+     "pose": "stand",
+     "lookAt": "reader"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "kursu",
+     "kind": "plain",
+     "at": [
+      0,
+      -40.5
+     ],
+     "w": 2.4,
+     "d": 1.4,
+     "h": 0.55
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      -2.2,
+      -41.2
+     ],
+     "pole": 4.2,
+     "w": 1.6,
+     "h": 1.1
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      2.2,
+      -41.2
+     ],
+     "pole": 4.2,
+     "w": 1.6,
+     "h": 1.1
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 40,
+     "area": [
+      -12,
+      -36,
+      12,
+      -26
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 8
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "reader",
+    "angle": 18,
+    "elev": -14,
+    "move": "push",
+    "amount": 0.12
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.5,
+     "who": "narrator",
+     "en": "The duty bound Muslims under British, French and Russian rule too.",
+     "tr": "Bu yükümlülük İngiliz, Fransız ve Rus yönetimindeki Müslümanları da bağlıyordu."
+    }
+   ]
+  },
+  {
+   "dur": 5.5,
+   "set": {
+    "type": "street",
+    "style": "istanbul",
+    "time": "day",
+    "weather": "overcast",
+    "seed": 7,
+    "vista": "minarets",
+    "roadW": 10
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "procession",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 70,
+     "area": [
+      -40,
+      -3.5,
+      -4,
+      3.5
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       12,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 6
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      -8,
+      0.6
+     ],
+     "pole": 3.6,
+     "w": 1.4,
+     "h": 0.95
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "procession",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       3.4,
+       3.2
+      ],
+      "look": [
+       -22,
+       1,
+       -0.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       2.4,
+       3.3,
+       3.1
+      ],
+      "look": [
+       -22,
+       1.1,
+       -0.5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "exposure": 1.15,
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "narrator",
+     "en": "Fighting Germany or Austria-Hungary was declared a grave sin.",
+     "tr": "Almanya'ya ya da Avusturya-Macaristan'a karşı savaşmak büyük günah sayıldı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "clear",
+    "river": {
+     "z": -90,
+     "width": 120
+    },
+    "palms": true,
+    "town": {
+     "n": 24,
+     "x": 20,
+     "z": 34,
+     "spread": 40,
+     "minaret": true
+    },
+    "sunDir": [
+     -0.5,
+     0.45,
+     0.6
+    ]
+   },
+   "actors": [
+    {
+     "id": "i0",
+     "as": "indian",
+     "at": [
+      -6,
+      -24
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         16,
+         -24
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "i1",
+     "as": "indian",
+     "at": [
+      -6,
+      -22.9
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         16,
+         -22.9
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "i2",
+     "as": "indian",
+     "at": [
+      -7.6,
+      -24
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         14.4,
+         -24
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "i3",
+     "as": "indian",
+     "at": [
+      -7.6,
+      -22.9
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         14.4,
+         -22.9
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "i4",
+     "as": "indian",
+     "at": [
+      -9.2,
+      -24
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         12.8,
+         -24
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "i5",
+     "as": "indian",
+     "at": [
+      -9.2,
+      -22.9
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         12.8,
+         -22.9
+        ]
+       ],
+       "speed": 1.35
+      }
+     ]
+    },
+    {
+     "id": "officer",
+     "at": [
+      10.5,
+      -27.4
+     ],
+     "face": 150,
+     "pose": "salute"
+    }
+   ],
+   "props": [
+    {
+     "type": "flag",
+     "flag": "uk",
+     "at": [
+      11.3,
+      -28
+     ],
+     "pole": 6,
+     "w": 1.8,
+     "h": 0.9
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british14"
+     ],
+     "n": 24,
+     "area": [
+      -40,
+      -25.2,
+      -14,
+      -21.8
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       11,
+       0
+      ]
+     ],
+     "speed": 1.35,
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "at": [
+      -60,
+      -90
+     ],
+     "face": 95,
+     "speed": 1.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "i0",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       15,
+       1.3,
+       -14.5
+      ],
+      "look": [
+       -4,
+       2,
+       -25
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8,
+      "pos": [
+       14.2,
+       1.3,
+       -14.8
+      ],
+      "look": [
+       0,
+       2.1,
+       -25
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Basra, 22 November 1914.",
+     "tr": "Basra, 22 Kasım 1914."
+    },
+    {
+     "t": 1.6,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "No great Muslim rising followed. Indian soldiers, many of them Muslims, marched into Basra in British service.",
+     "tr": "Büyük bir Müslüman ayaklanması olmadı. Çoğu Müslüman olan Hintli askerler İngiliz hizmetinde Basra'ya girdi."
+    }
+   ]
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "river": {
+     "z": -90,
+     "width": 120
+    },
+    "palms": true,
+    "town": {
+     "n": 24,
+     "x": 20,
+     "z": 34,
+     "spread": 40,
+     "minaret": true
+    },
+    "sunDir": [
+     -0.5,
+     0.45,
+     0.6
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "at": [
+      -40,
+      -90
+     ],
+     "face": 95,
+     "speed": 1.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "steamer",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       20,
+       3,
+       10
+      ],
+      "look": [
+       -120,
+       4,
+       -80
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       40,
+       55,
+       40
+      ],
+      "look": [
+       -420,
+       0,
+       -90
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "But fear of the holy war haunted Allied capitals, and turned their eyes towards Istanbul itself.",
+     "tr": "Ama cihad korkusu İtilaf başkentlerinin peşini bırakmadı ve gözlerini doğrudan İstanbul'a çevirdi."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

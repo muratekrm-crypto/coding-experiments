@@ -1,0 +1,2128 @@
+{
+ "id": "1914-12",
+ "title": {
+  "en": "Silent Night in Flanders",
+  "tr": "Flandre'da Sessiz Gece"
+ },
+ "grade": "night",
+ "poster": 59.8,
+ "cast": {
+  "benedict": {
+   "name": {
+    "en": "Pope Benedict XV",
+    "tr": "Papa XV. Benedictus"
+   },
+   "coat": "#ecebe6",
+   "skirt": "robe",
+   "skirtColor": "#ecebe6",
+   "collar": "none",
+   "hat": "none",
+   "hair": "short",
+   "hairColor": "#2a2622",
+   "mustache": "none",
+   "build": 0.82,
+   "height": 1.62,
+   "face": {
+    "long": 1.1,
+    "width": 0.88,
+    "age": 0.55
+   },
+   "right": "paper"
+  },
+  "telegraphist": {
+   "ref": "telegraphist"
+  },
+  "williams": {
+   "ref": "soldier-british-1914",
+   "name": {
+    "en": "Rifleman Graham Williams",
+    "tr": "Er Graham Williams"
+   },
+   "skirt": "greatcoat",
+   "coat": "#6a5e44",
+   "mustache": "none",
+   "face": {
+    "age": 0.05
+   }
+  },
+  "tommy": {
+   "ref": "soldier-british-1914",
+   "skirt": "greatcoat",
+   "coat": "#6a5e44"
+  },
+  "german": {
+   "ref": "soldier-german-1914",
+   "skirt": "greatcoat"
+  },
+  "fritz": {
+   "name": {
+    "en": "German soldier",
+    "tr": "Alman askeri"
+   },
+   "coat": "#5f6358",
+   "trousers": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "pickelhaube",
+   "hatColor": "#6a6e62",
+   "mustache": "full",
+   "hairColor": "#5a4a3a"
+  },
+  "chater": {
+   "name": {
+    "en": "2nd Lt Dougan Chater",
+    "tr": "Asteğmen Dougan Chater"
+   },
+   "coat": "#6f6446",
+   "trousers": "#2e3a30",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "puttees": "#8a7a5a",
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "none",
+   "hairColor": "#6a4a30",
+   "face": {
+    "age": 0.05
+   }
+  },
+  "miles": {
+   "name": {
+    "en": "Captain Robert Miles",
+    "tr": "Yüzbaşı Robert Miles"
+   },
+   "coat": "#6f6446",
+   "trousers": "#6f6446",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "toothbrush",
+   "hairColor": "#4a3a2a",
+   "right": "pen",
+   "left": "paper"
+  },
+  "chaplain": {
+   "name": {
+    "en": "Chaplain",
+    "tr": "Papaz"
+   },
+   "coat": "#6f6446",
+   "trousers": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#6a5e42",
+   "hat": "none",
+   "hair": "short",
+   "hairColor": "#5a4a3a",
+   "mustache": "none",
+   "face": {
+    "age": 0.5
+   }
+  },
+  "bareb": {
+   "name": {
+    "en": "British soldier",
+    "tr": "İngiliz askeri"
+   },
+   "coat": "#6f6446",
+   "trousers": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#6a5e42",
+   "hat": "none",
+   "hair": "short",
+   "hairColor": "#4a3626",
+   "mustache": "toothbrush",
+   "left": "hat"
+  },
+  "bareg": {
+   "name": {
+    "en": "German soldier",
+    "tr": "Alman askeri"
+   },
+   "coat": "#5f6358",
+   "trousers": "#5f6358",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "none",
+   "hair": "crew",
+   "hairColor": "#8a7a5a",
+   "mustache": "full",
+   "left": "hat"
+  },
+  "captain": {
+   "name": {
+    "en": "British captain",
+    "tr": "İngiliz yüzbaşı"
+   },
+   "coat": "#6f6446",
+   "trousers": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "full",
+   "right": "pistol"
+  },
+  "ottw": {
+   "ref": "soldier-ottoman",
+   "skirt": "greatcoat",
+   "coat": "#5e5846",
+   "trousers": "#5e5846",
+   "puttees": "#4a4436"
+  },
+  "ottlamp": {
+   "ref": "soldier-ottoman",
+   "skirt": "greatcoat",
+   "coat": "#5e5846",
+   "trousers": "#5e5846",
+   "puttees": "#4a4436",
+   "left": "lamp"
+  },
+  "snowed": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Ottoman soldier",
+    "tr": "Osmanlı askeri"
+   },
+   "coat": "#b4b8be",
+   "trousers": "#b4b8be",
+   "skirt": "greatcoat",
+   "hatColor": "#c4c8cc",
+   "puttees": "#b4b8be",
+   "pack": "#b4b8be"
+  }
+ },
+ "sources": [
+  "Graham Williams, later recorded recollection, widely quoted in histories of the truce",
+  "Dougan Chater, letter to his mother, 25 Dec 1914",
+  "Robert Miles, letter written on Christmas Day 1914"
+ ],
+ "shots": [
+  {
+   "dur": 10.4,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "day",
+    "weather": "overcast",
+    "view": "city",
+    "sunElev": 18
+   },
+   "actors": [
+    {
+     "id": "benedict",
+     "at": [
+      -3.35,
+      -2
+     ],
+     "face": -95,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "benedict",
+    "angle": 150,
+    "elev": 4,
+    "move": "push",
+    "amount": 0.15
+   },
+   "grade": "overcast",
+   "exposure": 0.62,
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "Silent Night in Flanders",
+    "tr": "Flandre'da Sessiz Gece",
+    "sub": {
+     "en": "The Vatican, 7 December 1914.",
+     "tr": "Vatikan, 7 Aralık 1914."
+    }
+   },
+   "subs": [
+    {
+     "t": 4.4,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "Pope Benedict XV appealed for a truce, so that the guns might fall silent at least on Christmas night.",
+     "tr": "Papa XV. Benedictus, hiç değilse Noel gecesi silahların susması için bir ateşkes çağrısında bulundu."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "telegraphist",
+     "at": [
+      -1.75,
+      0.1
+     ],
+     "face": 0,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "telegraphist",
+    "angle": 50,
+    "elev": 6,
+    "move": "push",
+    "amount": 0.15
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.9,
+     "who": "narrator",
+     "en": "The warring governments ignored the Pope's appeal.",
+     "tr": "Savaşan hükûmetler Papa'nın çağrısına kulak asmadı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "trench",
+    "army": "german",
+    "ground": "flanders",
+    "time": "night",
+    "weather": "clear",
+    "layout": "straight",
+    "moon": 1.6,
+    "sunDir": [
+     0.15,
+     0.22,
+     1
+    ],
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false,
+    "concrete": false,
+    "fill": 0.3,
+    "gunline": false,
+    "enemy": false
+   },
+   "actors": [
+    {
+     "id": "h0",
+     "as": "german",
+     "at": [
+      -6.8,
+      -0.9
+     ],
+     "y": 0.45,
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -6.8,
+      1.2,
+      -30
+     ]
+    },
+    {
+     "id": "h1",
+     "as": "german",
+     "at": [
+      -3.6,
+      -0.9
+     ],
+     "y": 0.45,
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -3.6,
+      1.2,
+      -30
+     ]
+    },
+    {
+     "id": "h2",
+     "as": "german",
+     "at": [
+      -0.5,
+      -0.9
+     ],
+     "y": 0.45,
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -0.5,
+      1.2,
+      -30
+     ]
+    },
+    {
+     "id": "h3",
+     "as": "german",
+     "at": [
+      3.6,
+      -0.9
+     ],
+     "y": 0.45,
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      3.6,
+      1.2,
+      -30
+     ]
+    },
+    {
+     "id": "h4",
+     "as": "german",
+     "at": [
+      6.8,
+      -0.9
+     ],
+     "y": 0.45,
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      6.8,
+      1.2,
+      -30
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -8.4,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 20
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      -8.25,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -5.2,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 21
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      -5.05,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -2.1,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 22
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      -1.9500000000000002,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      2.1,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 23
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      2.25,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      5.2,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 24
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      5.3500000000000005,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      8.4,
+      -3.2
+     ],
+     "scale": 0.065,
+     "seed": 25
+    },
+    {
+     "type": "candles",
+     "kind": "bare",
+     "at": [
+      8.55,
+      0.62,
+      -3.4
+     ],
+     "n": 3,
+     "power": 2.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "h2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       0.35,
+       -9.5
+      ],
+      "look": [
+       0,
+       0.95,
+       -1.5
+      ],
+      "fov": 38
+     },
+     {
+      "t": 9,
+      "pos": [
+       0.2,
+       0.38,
+       -8
+      ],
+      "look": [
+       0,
+       0.95,
+       -1.5
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "night",
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Flanders, Christmas Eve 1914.",
+     "tr": "Flandre, Noel arifesi, 1914."
+    },
+    {
+     "t": 1.4,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "Along the German trenches, small Christmas trees appeared, lit with candles. Then came singing: ‘Stille Nacht, heilige Nacht’.",
+     "tr": "Alman siperleri boyunca mumlarla aydınlatılmış küçük Noel ağaçları belirdi. Ardından şarkı geldi: “Stille Nacht, heilige Nacht”."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 8.3,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "time": "night",
+    "weather": "clear",
+    "layout": "straight",
+    "gap": 30,
+    "moon": 1.4,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false,
+    "fill": 0.35,
+    "gunline": false
+   },
+   "actors": [
+    {
+     "id": "williams",
+     "at": [
+      -2.2,
+      -0.85
+     ],
+     "face": 170,
+     "pose": "stand",
+     "lookAt": [
+      0,
+      0.8,
+      -28
+     ]
+    },
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -0.6,
+      -0.85
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "lookAt": [
+      0,
+      0.8,
+      -28
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      1.2,
+      0.2
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "williams"
+    }
+   ],
+   "fx": [
+    {
+     "type": "steam",
+     "at": [
+      -2.2,
+      0.72,
+      -1
+     ],
+     "n": 16,
+     "life": 2.2,
+     "size0": 20,
+     "size1": 110,
+     "rise": 0.4,
+     "opacity": 0.25
+    },
+    {
+     "type": "steam",
+     "at": [
+      -0.6,
+      0.7,
+      -1
+     ],
+     "n": 16,
+     "life": 2.2,
+     "size0": 20,
+     "size1": 110,
+     "rise": 0.4,
+     "opacity": 0.22,
+     "seed": 4
+    }
+   ],
+   "key": {
+    "on": "williams",
+    "side": "left",
+    "color": 16760954,
+    "power": 6
+   },
+   "cam": {
+    "type": "keys",
+    "on": "williams",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -4.1,
+       -0.05,
+       0.3
+      ],
+      "look": [
+       1.2,
+       -0.3,
+       -0.3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8,
+      "pos": [
+       -3.8,
+       -0.03,
+       0.3
+      ],
+      "look": [
+       1.2,
+       -0.28,
+       -0.3
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "night",
+   "exposure": 1.4,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "williams",
+     "en": "…when we started up ‘O Come, All Ye Faithful’ the Germans immediately joined in singing the same hymn to the Latin words ‘Adeste Fideles’.",
+     "tr": "…biz “O Come, All Ye Faithful”a başlayınca Almanlar hemen aynı ilahiye Latince sözleriyle, “Adeste Fideles” diye katıldı.",
+     "src": "Graham Williams, later recorded recollection, widely quoted in histories of the truce"
+    }
+   ]
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "time": "dawn",
+    "weather": "clear",
+    "layout": "straight",
+    "gap": 30,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false
+   },
+   "actors": [
+    {
+     "id": "fritz",
+     "at": [
+      -1,
+      -27.4
+     ],
+     "y": 0.5,
+     "face": 0,
+     "pose": "wave"
+    },
+    {
+     "id": "f2",
+     "as": "fritz",
+     "at": [
+      -4.5,
+      -28.2
+     ],
+     "face": 10,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         -4,
+         -21
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "f3",
+     "as": "fritz",
+     "at": [
+      3,
+      -28.4
+     ],
+     "face": -10,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1.6,
+       "walk": [
+        [
+         2.6,
+         -22
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -12,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 20
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -8,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 21
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      -4,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 22
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      0,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 23
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      4,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 24
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      8,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 25
+    },
+    {
+     "type": "tree",
+     "kind": "fir",
+     "at": [
+      12,
+      -27.4
+     ],
+     "scale": 0.14,
+     "seed": 26
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fritz",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       1.35,
+       -0.45
+      ],
+      "look": [
+       -1,
+       1.1,
+       -27
+      ],
+      "fov": 24
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       0.55,
+       1.38,
+       -0.5
+      ],
+      "look": [
+       -1.1,
+       1,
+       -25
+      ],
+      "fov": 24
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 1.8,
+     "who": "caption",
+     "en": "Christmas Day, 1914.",
+     "tr": "Noel günü, 1914."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "time": "dawn",
+    "weather": "clear",
+    "layout": "straight",
+    "gap": 30,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false
+   },
+   "actors": [
+    {
+     "id": "chater",
+     "at": [
+      0,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      0,
+      1,
+      -26
+     ]
+    },
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      1.5,
+      -0.95
+     ],
+     "face": 185,
+     "pose": "rifle_aim",
+     "acts": [
+      {
+       "t": 2.2,
+       "pose": "rifle_port",
+       "dur": 1.2
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "chater",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.3,
+       0,
+       0.25
+      ],
+      "look": [
+       0.25,
+       0.55,
+       -1.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -1.15,
+       0,
+       0.15
+      ],
+      "look": [
+       0.25,
+       0.57,
+       -1.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "chater",
+     "en": "I think I have seen one of the most extraordinary sights today that anyone has ever seen.",
+     "tr": "Sanırım bugün, bir insanın görebileceği en olağanüstü manzaralardan birini gördüm.",
+     "src": "Dougan Chater, letter to his mother, 25 Dec 1914"
+    }
+   ]
+  },
+  {
+   "dur": 6.1,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "day",
+    "weather": "clear",
+    "craters": 16,
+    "trees": 8,
+    "wire": [
+     -24,
+     24
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      12
+     ]
+    ],
+    "smoke": false,
+    "gunline": false,
+    "sunDir": [
+     0.6,
+     0.18,
+     -0.8
+    ]
+   },
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -0.5,
+      0.4
+     ],
+     "face": 80,
+     "pose": "handshake",
+     "lookAt": "fritz"
+    },
+    {
+     "id": "fritz",
+     "at": [
+      0.45,
+      0.5
+     ],
+     "face": -95,
+     "pose": "handshake",
+     "lookAt": "t1"
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      2.4,
+      -1.4
+     ],
+     "face": 60,
+     "pose": "offer",
+     "lookAt": "f2"
+    },
+    {
+     "id": "f2",
+     "as": "fritz",
+     "at": [
+      3.2,
+      -0.8
+     ],
+     "face": -120,
+     "pose": "stand",
+     "lookAt": "t2"
+    },
+    {
+     "id": "t3",
+     "as": "tommy",
+     "at": [
+      -2.6,
+      -1.6
+     ],
+     "face": 110,
+     "pose": "stand",
+     "lookAt": "f3"
+    },
+    {
+     "id": "f3",
+     "as": "german",
+     "at": [
+      -1.9,
+      -2.3
+     ],
+     "face": -30,
+     "pose": "stand",
+     "lookAt": "t3"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "british14",
+      "german14"
+     ],
+     "n": 26,
+     "area": [
+      -18,
+      -14,
+      18,
+      -5
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british14",
+      "german14"
+     ],
+     "n": 10,
+     "area": [
+      -4,
+      -26,
+      6,
+      -20
+     ],
+     "face": 90,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       0,
+       4
+      ]
+     ],
+     "speed": 2.2,
+     "seed": 12
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.8,
+       1.1,
+       4.4
+      ],
+      "look": [
+       0,
+       1.4,
+       -3
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6,
+      "pos": [
+       0.5,
+       1.1,
+       3.8
+      ],
+      "look": [
+       0,
+       1.45,
+       -3
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "They swapped cigarettes, chocolate, buttons and addresses. Here and there, somebody found a ball.",
+     "tr": "Sigara, çikolata, düğme ve adres değiş tokuş ettiler. Orada burada biri bir top buldu."
+    }
+   ]
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "day",
+    "weather": "clear",
+    "craters": 16,
+    "trees": 8,
+    "wire": [
+     -24,
+     24
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      12
+     ]
+    ],
+    "smoke": false,
+    "gunline": false,
+    "sunDir": [
+     0.6,
+     0.18,
+     -0.8
+    ]
+   },
+   "actors": [
+    {
+     "id": "miles",
+     "at": [
+      1.2,
+      2.2
+     ],
+     "face": -150,
+     "pose": "kneel",
+     "acts": [
+      {
+       "t": 4.8,
+       "look": [
+        -6,
+        1.5,
+        -12
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -3.6,
+      -3.4
+     ],
+     "face": 80,
+     "pose": "handshake",
+     "lookAt": "fritz"
+    },
+    {
+     "id": "fritz",
+     "at": [
+      -2.7,
+      -3.3
+     ],
+     "face": -95,
+     "pose": "handshake",
+     "lookAt": "t1"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "british14",
+      "german14"
+     ],
+     "n": 22,
+     "area": [
+      -18,
+      -16,
+      14,
+      -6
+     ],
+     "face": 170,
+     "mode": "idle",
+     "seed": 3
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "british14",
+      "german14"
+     ],
+     "n": 10,
+     "area": [
+      -10,
+      -24,
+      0,
+      -20
+     ],
+     "face": 90,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       0,
+       4
+      ]
+     ],
+     "speed": 2.2,
+     "seed": 12
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "miles",
+    "angle": 35,
+    "elev": 10,
+    "move": "push",
+    "amount": 0.1
+   },
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "miles",
+     "en": "A sort of unarranged and quite unauthorized but perfectly understood and scrupulously observed truce exists",
+     "tr": "Kimsenin ayarlamadığı, hiç de izin verilmemiş ama herkesin çok iyi anladığı ve titizlikle uyduğu bir tür ateşkes var,",
+     "src": "Robert Miles, letter written on Christmas Day 1914"
+    },
+    {
+     "t": 7.1,
+     "d": 2.2,
+     "who": "miles",
+     "en": "between us and our friends in front.",
+     "tr": "bizimle karşıdaki dostlarımız arasında.",
+     "src": "Robert Miles, letter written on Christmas Day 1914"
+    }
+   ]
+  },
+  {
+   "dur": 5.7,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "dusk",
+    "weather": "clear",
+    "craters": 10,
+    "trees": 12,
+    "treeKinds": [
+     "poplar"
+    ],
+    "wire": [
+     -26
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      14
+     ]
+    ],
+    "smoke": false,
+    "gunline": false,
+    "sunDir": [
+     0,
+     0.05,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "b0",
+     "as": "bareb",
+     "at": [
+      -4.2,
+      -0.8
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b1",
+     "as": "bareg",
+     "at": [
+      -2.6,
+      -1.3
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b2",
+     "as": "bareb",
+     "at": [
+      -1,
+      -0.8
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b3",
+     "as": "bareg",
+     "at": [
+      0.6,
+      -1.3
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b4",
+     "as": "bareb",
+     "at": [
+      2.2,
+      -0.8
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b5",
+     "as": "bareg",
+     "at": [
+      3.8,
+      -1.3
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "chaplain",
+     "at": [
+      0,
+      -5.6
+     ],
+     "face": 0,
+     "pose": "read"
+    }
+   ],
+   "props": [
+    {
+     "type": "cross",
+     "at": [
+      -5,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 0
+    },
+    {
+     "type": "cross",
+     "at": [
+      -3,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 1
+    },
+    {
+     "type": "cross",
+     "at": [
+      -1,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 2
+    },
+    {
+     "type": "cross",
+     "at": [
+      1,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 3
+    },
+    {
+     "type": "cross",
+     "at": [
+      3,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 4
+    },
+    {
+     "type": "cross",
+     "at": [
+      5,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "b2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       0.9,
+       7.5
+      ],
+      "look": [
+       0,
+       1.6,
+       -8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       1.2,
+       0.95,
+       6.8
+      ],
+      "look": [
+       0,
+       1.6,
+       -8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "narrator",
+     "en": "Above all, the truce was used to bury the dead who had lain between the lines for weeks.",
+     "tr": "Ateşkes her şeyden önce, haftalardır iki hat arasında yatan ölüleri gömmek için kullanıldı."
+    }
+   ]
+  },
+  {
+   "dur": 7.3,
+   "set": {
+    "type": "battlefield",
+    "ground": "flanders",
+    "time": "dusk",
+    "weather": "clear",
+    "craters": 10,
+    "trees": 12,
+    "treeKinds": [
+     "poplar"
+    ],
+    "wire": [
+     -26
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      14
+     ]
+    ],
+    "smoke": false,
+    "gunline": false,
+    "sunDir": [
+     0,
+     0.05,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "chaplain",
+     "at": [
+      0,
+      -5.6
+     ],
+     "face": 0,
+     "pose": "read"
+    },
+    {
+     "id": "g1",
+     "as": "bareg",
+     "at": [
+      1.1,
+      -5.9
+     ],
+     "face": -15,
+     "pose": "stand"
+    },
+    {
+     "id": "b1",
+     "as": "bareb",
+     "at": [
+      -1.2,
+      -0.9
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "b2",
+     "as": "bareg",
+     "at": [
+      0.6,
+      -0.6
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "cross",
+     "at": [
+      -5,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 0
+    },
+    {
+     "type": "cross",
+     "at": [
+      -3,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 1
+    },
+    {
+     "type": "cross",
+     "at": [
+      -1,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 2
+    },
+    {
+     "type": "cross",
+     "at": [
+      1,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 3
+    },
+    {
+     "type": "cross",
+     "at": [
+      3,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 4
+    },
+    {
+     "type": "cross",
+     "at": [
+      5,
+      -3.2
+     ],
+     "face": 0,
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "chaplain",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.2,
+       1.3,
+       -1.6
+      ],
+      "look": [
+       0.3,
+       1.5,
+       -5.8
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       -1.9,
+       1.3,
+       -2
+      ],
+      "look": [
+       0.3,
+       1.5,
+       -5.8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Near Fleurbaix, British and German soldiers stood together at the graves while prayers were said in English and German.",
+     "tr": "Fleurbaix yakınlarında İngiliz ve Alman askerleri mezarların başında yan yana durdu; dualar İngilizce ve Almanca okundu."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "time": "day",
+    "weather": "overcast",
+    "layout": "straight",
+    "gap": 30,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false
+   },
+   "actors": [
+    {
+     "id": "captain",
+     "at": [
+      0.2,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1.2,
+       "pose": "point_up",
+       "dur": 0.3
+      },
+      {
+       "t": 2,
+       "pose": "stand",
+       "dur": 0.3
+      },
+      {
+       "t": 2.6,
+       "pose": "point_up",
+       "dur": 0.3
+      },
+      {
+       "t": 3.4,
+       "pose": "stand",
+       "dur": 0.3
+      },
+      {
+       "t": 4,
+       "pose": "point_up",
+       "dur": 0.3
+      },
+      {
+       "t": 5,
+       "pose": "stand",
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      -1.6,
+      0.1
+     ],
+     "face": 150,
+     "pose": "stand",
+     "lookAt": "captain"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "captain",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.9,
+       -0.45,
+       0.3
+      ],
+      "look": [
+       0.1,
+       0.95,
+       -1
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       1.75,
+       -0.45,
+       0.28
+      ],
+      "look": [
+       0.1,
+       1,
+       -1
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "overcast",
+   "in": "fade",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "In most places the truce faded within a day or two. In one sector a British captain ended it with three shots fired into the air.",
+     "tr": "Ateşkes çoğu yerde bir iki gün içinde söndü. Bir kesimde bir İngiliz yüzbaşısı ona havaya üç el ateş ederek son verdi."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "time": "day",
+    "weather": "overcast",
+    "layout": "straight",
+    "gap": 30,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false
+   },
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tommy",
+     "at": [
+      0.3,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1,
+       "pose": "rifle_aim",
+       "dur": 1.4
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "t1",
+    "angle": 150,
+    "elev": 4,
+    "move": "push",
+    "amount": 0.1
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "The high commands ordered that it must never happen again. On this scale, it never did.",
+     "tr": "Yüksek komutanlıklar bunun bir daha asla yaşanmamasını emretti. Bu ölçüde, bir daha hiç yaşanmadı."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 10.4,
+   "set": {
+    "type": "snow",
+    "place": "allahuekber",
+    "time": "night",
+    "weather": "snow",
+    "wind": 1.8
+   },
+   "actors": [
+    {
+     "id": "ottlamp",
+     "at": [
+      -8,
+      3.1
+     ],
+     "face": -70,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -12,
+         4.4
+        ]
+       ],
+       "speed": 0.35
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "ottw",
+     "at": [
+      -4,
+      1.9
+     ],
+     "face": -72,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -8,
+         3.1
+        ]
+       ],
+       "speed": 0.35
+      }
+     ]
+    },
+    {
+     "id": "o3",
+     "as": "ottw",
+     "at": [
+      0,
+      0.7
+     ],
+     "face": -75,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -4,
+         1.9
+        ]
+       ],
+       "speed": 0.33
+      }
+     ]
+    },
+    {
+     "id": "o4",
+     "as": "ottw",
+     "at": [
+      4,
+      0.3
+     ],
+     "face": -80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0,
+         0.7
+        ]
+       ],
+       "speed": 0.35
+      }
+     ]
+    }
+   ],
+   "key": {
+    "on": "ottlamp",
+    "side": "left",
+    "color": 16756832,
+    "power": 7
+   },
+   "exposure": 1.3,
+   "cam": {
+    "type": "wide",
+    "on": "o2",
+    "angle": 115,
+    "elev": 6,
+    "move": "truck",
+    "amount": 0.25
+   },
+   "grade": "snow",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.2,
+     "who": "caption",
+     "en": "Allahuekber Mountains, night of 25–26 December 1914.",
+     "tr": "Allahuekber Dağları, 25'i 26 Aralık'a bağlayan gece, 1914."
+    },
+    {
+     "t": 2.6,
+     "d": 7.5,
+     "who": "narrator",
+     "en": "That same Christmas night, far to the east, Ottoman soldiers were climbing the Allahuekber Mountains in a blizzard, bound for Sarıkamış.",
+     "tr": "Aynı Noel gecesi, çok uzakta, doğuda, Osmanlı askerleri Sarıkamış'a ulaşmak için tipi içinde Allahuekber Dağları'na tırmanıyordu."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "snow",
+    "place": "allahuekber",
+    "time": "night",
+    "weather": "snow",
+    "wind": 1.8
+   },
+   "exposure": 1.3,
+   "actors": [
+    {
+     "id": "s1",
+     "as": "snowed",
+     "at": [
+      2.5,
+      1.6
+     ],
+     "face": 160,
+     "pose": "sit"
+    },
+    {
+     "id": "s2",
+     "as": "snowed",
+     "at": [
+      4.2,
+      1.1
+     ],
+     "face": 200,
+     "pose": "slump"
+    },
+    {
+     "id": "ottlamp",
+     "at": [
+      -14,
+      4.9
+     ],
+     "face": -70,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -22,
+         7.5
+        ]
+       ],
+       "speed": 0.4
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "ottw",
+     "at": [
+      -11,
+      4
+     ],
+     "face": -72,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -19,
+         6.6
+        ]
+       ],
+       "speed": 0.4
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "s1",
+    "angle": 140,
+    "elev": 10,
+    "move": "pull",
+    "amount": 0.3
+   },
+   "grade": "snow",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "Thousands froze before they ever saw the enemy. The catastrophe of Sarıkamış had begun.",
+     "tr": "Binlercesi düşmanı görmeden dondu. Sarıkamış felaketi başlamıştı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
