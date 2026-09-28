@@ -390,8 +390,8 @@ function ggMaterials(ctx, toWorld, L) {
   const steel = lib.paint('gg', GG_ORANGE, { roughness: 0.58, repeat: 0.25 });
   // tower floodlights (virtual, per pixel): pier-level lights in front of each face + deck-level lights
   const lights = [];
-  const col = new THREE.Color(1.0, 0.82, 0.6).multiplyScalar(6000);
-  const colDeck = new THREE.Color(1.0, 0.8, 0.55).multiplyScalar(600);
+  const col = new THREE.Color(1.0, 0.82, 0.6).multiplyScalar(3600);
+  const colDeck = new THREE.Color(1.0, 0.8, 0.55).multiplyScalar(330);
   for (const tu of [0, L]) {
     for (const e of [-1, 1]) {
       const [x, z] = toWorld(tu + e * 90, 0);

@@ -3,7 +3,7 @@
 STATUS: v1 — Golden Gate Bridge (hero), Bay Bridge (west suspension spans + YBI + SAS east span + Skyway),
 Salesforce, Transamerica, Coit, Sutro, Ferry Building, City Hall, Palace of Fine Arts, Alcatraz, Fort Point,
 Chase Center, 181 Fremont, Millennium Tower, Oracle Park, San Mateo Bridge. Full app `/?autostart=1&test=1&spawn=goldengate&aircraft=c172p&camera=chase&time=17.5`
-→ `ok: true` (73 s load, 333 draw calls total). Not done: Pier 39 details, Richmond–San Rafael and
+→ `ok: true` (73 s load, 333 draw calls total); final module with `only=terrain,water,landmarks` day→night steps → `ok: true`, no console errors (162 calls, 1.52 M tris whole scene). Not done: Pier 39 details, Richmond–San Rafael and
 Dumbarton bridges, Oakland container cranes (outside A2's Overture bbox / time).
 
 ## Files
