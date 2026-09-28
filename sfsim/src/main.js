@@ -72,7 +72,7 @@ async function boot() {
   engine.startFlight = startFlight;
   const defaults = { aircraft: params.aircraft || 'c172p', spawn: params.spawn || 'sfo-01r', time: params.time ?? 17.25, weather: params.weather || 'fewClouds', camera: params.camera || 'chase' };
   sim.bootSub = 'warm-startFlight';
-  await startFlight(defaults, { silent: true });
+  await safeStartFlight(defaults, { silent: true });
   engine.setPaused(true);
   sim.bootSub = 'warm-frames';
   engine.start();
@@ -83,8 +83,8 @@ async function boot() {
   pWarm(1, 'ready');
   loading.hide();
   sim.phase = 'menu';
-  if (params.autostart || !engine.ui?.showMainMenu) await startFlight(defaults);
-  else await startFlight({ ...defaults, ...(await engine.ui.showMainMenu(defaults)) });
+  if (params.autostart || !engine.ui?.showMainMenu) await safeStartFlight(defaults);
+  else await safeStartFlight({ ...defaults, ...(await engine.ui.showMainMenu(defaults)) });
   if (params.paused) engine.setPaused(true);
   sim.bootSub = 'final-frames';
   for (let i = 0; i < 3; i++) await nextFrame();
@@ -92,6 +92,16 @@ async function boot() {
   sim.bootLog.push({ stage: 'ready', t: Math.round(performance.now() - t0) });
   if (params.test) console.log(`[boot] ready +${Math.round(performance.now() - t0)} ms`);
   engine.events.emit('ready', {});
+}
+
+/** Boot-time flight start that never takes the whole app down (e.g. if the flight model cannot start). */
+async function safeStartFlight(opts, flags) {
+  try { await startFlight(opts, flags); } catch (err) {
+    console.error('[main] startFlight failed', err);
+    sim.loadErrors.push({ module: 'startFlight', message: String(err?.message || err) });
+    engine.events.emit('toast', { text: 'Flight could not start: ' + String(err?.message || err).slice(0, 120) });
+    if (!flags?.silent) engine.setPaused(false);
+  }
 }
 
 /** (Re)start a flight: opts = { aircraft, spawn, time, weather, camera }. */
