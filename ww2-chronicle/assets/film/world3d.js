@@ -720,7 +720,7 @@
       const x1 = x0 + Math.cos(a) * L, y1 = h + Math.sin(a) * L;
       const k = 0.6 + R0() * 0.5;
       // summer steppe: straw-coloured feather grass with a few green blades among it
-      const c = straw ? (R0() < 0.3 ? [96 * k, 100 * k, 60 * k] : [142 * k, 124 * k, 80 * k]) : dry ? [80 * k, 72 * k, 50 * k] : [46 * k, 54 * k, 30 * k];
+      const c = straw ? (R0() < 0.3 ? [96 * k, 100 * k, 60 * k] : [142 * k, 124 * k, 80 * k]) : dry ? [80 * k, 72 * k, 50 * k] : [56 * k, 64 * k, 36 * k];
       // blades darken toward the root
       const gr = g.createLinearGradient(0, h, 0, y1);
       gr.addColorStop(0, rgb(c[0] * 0.45, c[1] * 0.45, c[2] * 0.45));
@@ -809,11 +809,11 @@
   /* foliage material: volume normals are not flipped on back faces; snow settles on the upward
      faces of the cards; light shining through thin leaves; a slow sway in the wind */
   function foliageMat(map, o = {}) {
-    const key = 'fol|' + map.uuid + '|' + (o.snow || 0) + '|' + (o.color || '') + '|' + (o.sway || 0);
+    const key = 'fol|' + map.uuid + '|' + (o.snow || 0) + '|' + (o.color || '') + '|' + (o.sway || 0) + '|' + (o.spec == null ? 1 : o.spec);
     const C = R.mats || (R.mats = {});
     if (C[key]) return C[key];
     const m = new THREE.MeshStandardMaterial({ map, alphaTest: o.alphaTest || 0.42, side: THREE.DoubleSide, roughness: 0.88, metalness: 0, vertexColors: true, color: o.color || '#ffffff' });
-    m.userData.uniforms = { uSnow: { value: o.snow || 0 }, uTime: { value: 0 }, uSway: { value: o.sway == null ? 0.05 : o.sway }, uTrans: { value: o.trans == null ? 0.25 : o.trans } };
+    m.userData.uniforms = { uSnow: { value: o.snow || 0 }, uTime: { value: 0 }, uSway: { value: o.sway == null ? 0.05 : o.sway }, uTrans: { value: o.trans == null ? 0.25 : o.trans }, uSpec: { value: o.spec == null ? 1 : o.spec } };
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, m.userData.uniforms);
       sh.vertexShader = sh.vertexShader
@@ -846,7 +846,7 @@
           }`
         );
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uSnow; uniform float uTrans; varying vec3 vWP;\nfloat fh2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }')
+        .replace('#include <common>', '#include <common>\nuniform float uSnow; uniform float uTrans; uniform float uSpec; varying vec3 vWP;\nfloat fh2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }')
         .replace(
           '#include <alphatest_fragment>',
           `#include <alphatest_fragment>
@@ -867,6 +867,10 @@
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
+          // low plants shaded with an upward normal are seen edge-on: without this the grazing
+          // Fresnel turns them into white sheets under a flare or a low sun
+          reflectedLight.directSpecular *= uSpec;
+          reflectedLight.indirectSpecular *= uSpec;
           #if NUM_DIR_LIGHTS > 0
           {
             // thin leaves glow when the sun is behind them
@@ -1701,6 +1705,11 @@
         out.w = sz * (0.35 + 0.5 * hash(i * 9.3)) * (0.5 + 0.7 * k);
         out.h = out.w * 1.9 * (wide > 1 ? 0.55 + 0.45 * tall : 1);
         fireCol(ph, out, (s.inten == null ? 1 : s.inten) * (j < 4 ? 1.3 : 1));
+        if (s.warm) {
+          // seen through smoke and distance a fire is red-orange, never a white lamp
+          out.g *= 1 - 0.4 * s.warm;
+          out.b *= 1 - 0.75 * s.warm;
+        }
         out.a = Math.min(1, ph * 8) * k * 0.9;
         out.rot = (hash(i * 4.4) - 0.5) * 0.4;
       },
@@ -1868,12 +1877,12 @@
           out.x = f.x + Math.sin(a0 * 0.7) * 2 + wind[0] * back + (hash(i * 2.3) - 0.5) * 0.8;
           out.z = f.z + wind[2] * back;
           out.y = y + back * 0.25;
-          out.w = out.h = 1.6 + back * 1.4;
-          const lit = 1 / (1 + back * 0.9);
-          out.r = 0.08 + 0.9 * lit;
-          out.g = 0.08 + 0.85 * lit;
-          out.b = 0.09 + 0.75 * lit;
-          out.a = (o.trailA || 0.5) * Math.min(1, back * 2) * Math.max(0, 1 - back / (per * 0.55));
+          out.w = out.h = 0.9 + back * 0.8;
+          const lit = 1 / (1 + back * 2.6);
+          out.r = 0.06 + 0.5 * lit;
+          out.g = 0.06 + 0.47 * lit;
+          out.b = 0.07 + 0.42 * lit;
+          out.a = (o.trailA || 0.3) * Math.min(1, back * 2) * Math.max(0, 1 - back / (per * 0.55));
           out.rot = hash(i * 3.1) * TAU;
         },
       });
@@ -2411,7 +2420,7 @@
   function lcvp(o = {}) {
     const g = new THREE.Group();
     const hullC = o.color || '#4a5048';
-    const P = new THREE.MeshStandardMaterial({ color: hullC, roughness: 0.85, metalness: 0.1, map: grimeTex() });
+    const P = new THREE.MeshStandardMaterial({ color: hullC, roughness: 0.85, metalness: 0.1, map: grimeTex(), side: THREE.DoubleSide });
     const Ds = new THREE.MeshStandardMaterial({ color: '#2a2e2c', roughness: 0.7, metalness: 0.5, map: grimeTex() });
     const L = 10.9, Bm = 3.2, Hh = 1.9;
     const parts = [], dark = [];
@@ -2420,17 +2429,42 @@
       b.translate(x, y, z);
       arr.push(b);
     };
-    // bottom, sides (slightly flared), transom, stern deck, coxswain station
-    B(L - 0.6, 0.2, Bm - 0.2, -0.3, -0.4, 0, parts);
-    for (const s of [-1, 1]) {
-      const side = new THREE.BoxGeometry(L - 1.2, Hh, 0.12);
-      side.translate(-0.6, Hh / 2 - 0.45, s * (Bm / 2 - 0.06));
-      parts.push(side);
-      B(L - 1.3, 0.1, 0.35, -0.6, Hh - 0.45, s * (Bm / 2 - 0.12), parts);
+    // the hull skin lofted through stations from the transom to the ramp: flared sides, a hard
+    // chine, a shallow vee that flattens toward the bow, the sheer rising a little forward
+    const xs = [];
+    for (let i = 0; i <= 12; i++) xs.push(-L / 2 + (i / 12) * (L - 0.9));
+    const sect = (x) => {
+      const u = (x + L / 2) / (L - 0.9);
+      const hb = (Bm / 2) * (u < 0.12 ? 0.9 + (u / 0.12) * 0.1 : 1);
+      const yg = Hh - 0.45 + 0.12 * Math.max(0, (u - 0.6) / 0.4);
+      const yk = -0.62 + 0.22 * u;
+      return [[-hb, yg], [-hb * 0.84, -0.28], [0, yk], [hb * 0.84, -0.28], [hb, yg]];
+    };
+    const sk = [];
+    for (let i = 0; i < xs.length - 1; i++) {
+      const A = sect(xs[i]), Bq = sect(xs[i + 1]);
+      for (let k = 0; k < 4; k++) {
+        const a0 = [xs[i], A[k][1], A[k][0]], a1 = [xs[i], A[k + 1][1], A[k + 1][0]];
+        const b0 = [xs[i + 1], Bq[k][1], Bq[k][0]], b1 = [xs[i + 1], Bq[k + 1][1], Bq[k + 1][0]];
+        sk.push(...a0, ...b0, ...a1, ...a1, ...b0, ...b1);
+      }
     }
-    B(0.15, Hh, Bm, -L / 2, Hh / 2 - 0.45, 0, parts);
-    B(2.6, 0.12, Bm - 0.2, -L / 2 + 1.4, Hh - 0.7, 0, parts);
-    B(0.9, 0.9, 1.0, -L / 2 + 1.2, Hh - 0.2, 0.7, parts);
+    // the transom
+    const TS = sect(-L / 2);
+    for (let k = 0; k < 4; k++) sk.push(-L / 2, TS[k][1], TS[k][0], -L / 2, TS[k + 1][1], TS[k + 1][0], -L / 2, Hh - 0.45, 0);
+    const skin = new THREE.BufferGeometry();
+    skin.setAttribute('position', new THREE.Float32BufferAttribute(sk, 3));
+    skin.computeVertexNormals();
+    parts.push(skin);
+    B(L - 1.2, 0.08, Bm - 0.5, -0.5, -0.24, 0, parts); // the well deck
+    for (const s of [-1, 1]) {
+      // gunwale capping and a rubbing strake along the side
+      B(L - 1.1, 0.1, 0.3, -0.55, Hh - 0.42, s * (Bm / 2 - 0.1), dark);
+      B(L - 1.4, 0.12, 0.08, -0.6, Hh - 0.85, s * (Bm / 2 + 0.03), dark);
+    }
+    B(1.5, 0.35, 1.7, -L / 2 + 1.0, Hh - 0.55, -0.1, parts); // engine hatch
+    B(0.9, 0.95, 0.9, -L / 2 + 1.25, Hh - 0.1, 0.9, parts); // coxswain's station
+    B(0.05, 0.35, 0.8, -L / 2 + 1.7, Hh + 0.45, 0.9, dark); // its screen
     // gun tubs at the stern
     for (const s of [-1, 1]) {
       const tub = new THREE.CylinderGeometry(0.42, 0.42, 0.7, 10, 1, true);
@@ -2557,19 +2591,341 @@
     return m;
   }
   W3.surf = surf;
+
+  /* tileable textures for the surf: a ripple normal map (sum of periodic waves) and a foam lace
+     (the borders of Worley cells: bright threads around dark holes) */
+  function surfTex(name) {
+    if (R.tex[name]) return R.tex[name];
+    const N = 256;
+    if (name === 'ripple')
+      R.tex[name] = canvasTex(N, N, (g) => {
+        const R1 = rng(71);
+        const waves = [];
+        for (let i = 0; i < 56; i++) {
+          const m = 3 + Math.floor(Math.pow(R1(), 1.6) * 34);
+          const a = R1() * TAU;
+          const nx = Math.round(Math.cos(a) * m), ny = Math.round(Math.sin(a) * m);
+          if (!nx && !ny) continue;
+          waves.push([nx, ny, 1 / Math.pow(Math.hypot(nx, ny), 1.25), R1() * TAU]);
+        }
+        const img = g.createImageData(N, N);
+        const gx = new Float32Array(N * N), gy = new Float32Array(N * N);
+        let mx = 0;
+        for (let y = 0; y < N; y++)
+          for (let x = 0; x < N; x++) {
+            let sx = 0, sy = 0;
+            for (const [nx, ny, a, ph] of waves) {
+              const c = Math.cos((TAU * (nx * x + ny * y)) / N + ph) * a;
+              sx += c * nx;
+              sy += c * ny;
+            }
+            gx[y * N + x] = sx;
+            gy[y * N + x] = sy;
+            mx = Math.max(mx, Math.abs(sx), Math.abs(sy));
+          }
+        for (let i = 0; i < N * N; i++) {
+          img.data[i * 4] = 128 + (gx[i] / mx) * 127;
+          img.data[i * 4 + 1] = 128 + (gy[i] / mx) * 127;
+          img.data[i * 4 + 2] = 255;
+          img.data[i * 4 + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+      }, { repeat: true, linear: true });
+    else if (name === 'lace')
+      R.tex[name] = canvasTex(N, N, (g) => {
+        const img = g.createImageData(N, N);
+        const val = new Float32Array(N * N);
+        for (const [cells, w, seed] of [[9, 0.6, 3], [19, 0.4, 5]]) {
+          const R1 = rng(seed);
+          const pts = [];
+          for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) pts.push([(i + R1()) / cells, (j + R1()) / cells]);
+          for (let y = 0; y < N; y++)
+            for (let x = 0; x < N; x++) {
+              const u = x / N, v = y / N;
+              let f1 = 9, f2 = 9;
+              const ci = Math.floor(u * cells), cj = Math.floor(v * cells);
+              for (let dj = -1; dj <= 1; dj++)
+                for (let di = -1; di <= 1; di++) {
+                  const ii = (ci + di + cells) % cells, jj = (cj + dj + cells) % cells;
+                  const pt = pts[jj * cells + ii];
+                  // the neighbour across the tile edge is the wrapped cell's point, shifted by one tile
+                  const dx = u - (pt[0] + (ci + di - ii) / cells), dy = v - (pt[1] + (cj + dj - jj) / cells);
+                  const d = Math.hypot(dx, dy) * cells;
+                  if (d < f1) {
+                    f2 = f1;
+                    f1 = d;
+                  } else if (d < f2) f2 = d;
+                }
+              // threads along the cell borders, thicker where three cells meet
+              val[y * N + x] += w * Math.pow(Math.max(0, 1 - (f2 - f1) * 2.2), 2.2);
+            }
+        }
+        for (let i = 0; i < N * N; i++) {
+          const v = Math.min(255, val[i] * 255 * 1.1);
+          img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+          img.data[i * 4 + 3] = 255;
+        }
+        g.putImageData(img, 0, 0);
+      }, { repeat: true, linear: true });
+    return R.tex[name];
+  }
+
+  /* The sea in the surf zone of a landing beach. The depth comes from the ground under the water
+     (sand showing through the shallows, green-black further out); a low swell runs up the beach, so
+     the waterline itself comes and goes; breakers and their foam where the water shoals, lace at the
+     edge, choppy ripples, the sky in the reflections and the sun's glitter. Colours are display
+     colours (the sky dome is not tone-mapped either), so reflections match the sky.
+     o: shore (z of the mean waterline; the sea lies toward +z), deep, shallow, foam, foamCol, sunDir,
+        sunCol, glitter, swell (m), breakReach (m from the shore where waves still break), reach.
+     Returns { mesh, at(x, z, t) } — the water level, for things that float. */
+  function shallows(world, o = {}) {
+    const shore = o.shore == null ? -24 : o.shore;
+    const S = world.skyPreset || SKY.overcast;
+    const X0 = o.x0 == null ? -320 : o.x0, X1 = o.x1 == null ? 320 : o.x1;
+    const Z0 = shore - 60, Z1 = shore + (o.reach || 420);
+    const N = 256, DMAX = 12;
+    const data = new Uint8Array(N * N * 4);
+    const hf = world.height || (() => -DMAX);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = X0 + ((i + 0.5) / N) * (X1 - X0), z = Z0 + ((j + 0.5) / N) * (Z1 - Z0);
+        const d = Math.min(DMAX, Math.max(0, -hf(x, z)));
+        const k = (j * N + i) * 4;
+        data[k] = Math.round(Math.sqrt(d / DMAX) * 255); // finer steps in the shallows
+        data[k + 3] = 255;
+      }
+    const dtex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+    dtex.magFilter = dtex.minFilter = THREE.LinearFilter;
+    dtex.wrapS = dtex.wrapT = THREE.ClampToEdgeWrapping;
+    dtex.needsUpdate = true;
+    const depthJS = (x, z) => Math.min(DMAX, Math.max(0, -hf(x, z)));
+    const SW = o.swell == null ? 0.14 : o.swell;
+    // the swell: two trains running shoreward; smaller where the water is very shallow
+    const swellAt = (x, z, t, d) => {
+      const a = SW * (0.45 + 0.55 * Math.min(1, Math.max(0, (d - 0.3) / 2.7)));
+      return a * (Math.sin(0.2856 * (z - shore) + 1.65 * t + 0.3 * Math.sin(x * 0.01) + (o.phase || 0)) * 0.7 + Math.sin(0.483 * (z * 0.94 + x * 0.34) + 2.2 * t) * 0.3);
+    };
+    const U = Object.assign(
+      {
+        uTime: { value: 0 }, uShore: { value: shore }, uSwell: { value: SW },
+        uDepth: { value: dtex }, uRect: { value: new THREE.Vector4(X0, Z0, 1 / (X1 - X0), 1 / (Z1 - Z0)) },
+        uHor: { value: new THREE.Color(o.hor || S.hor) }, uMid: { value: new THREE.Color(o.mid || S.mid) }, uTop: { value: new THREE.Color(o.top || S.top) },
+        uDeep: { value: new THREE.Color(o.deep || '#0b1414') }, uShallow: { value: new THREE.Color(o.shallow || '#4e5446') },
+        uFoamCol: { value: new THREE.Color(o.foamCol || '#b4b8b4') }, uFoam: { value: o.foam == null ? 0.8 : o.foam },
+        uSunDir: { value: new THREE.Vector3(...(o.sunDir || [0.4, 0.4, -1])).normalize() }, uSunCol: { value: new THREE.Color(o.sunCol || '#fff0d8') },
+        uGlitter: { value: o.glitter == null ? 1 : o.glitter }, uBreak: { value: o.breakReach == null ? 60 : o.breakReach },
+        uRip: { value: surfTex('ripple') }, uLace: { value: surfTex('lace') },
+        uLand: { value: new THREE.Color(o.land || '#2e2a26') }, uLandH: { value: o.landH == null ? 0.06 : o.landH }, uPhase: { value: o.phase || 0 },
+      },
+      THREE.UniformsLib.fog
+    );
+    const COMMON = `
+      uniform float uTime, uShore, uSwell, uPhase; uniform sampler2D uDepth; uniform vec4 uRect;
+      float depthAt(vec2 xz) {
+        vec2 uv = (xz - uRect.xy) * uRect.zw;
+        if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 12.0;
+        float v = texture2D(uDepth, uv).r;
+        return v * v * 12.0;
+      }
+      float swellH(vec3 p, float d) {
+        float a = uSwell * (0.45 + 0.55 * clamp((d - 0.3) / 2.7, 0.0, 1.0));
+        return a * (sin(0.2856 * (p.z - uShore) + 1.65 * uTime + 0.3 * sin(p.x * 0.01) + uPhase) * 0.7 + sin(0.483 * (p.z * 0.94 + p.x * 0.34) + 2.2 * uTime) * 0.3);
+      }`;
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      fog: true,
+      toneMapped: false,
+      uniforms: U,
+      vertexShader: `${COMMON}
+        varying vec3 vW; varying float vD;
+        #include <fog_pars_vertex>
+        void main(){
+          vec3 p = (modelMatrix * vec4(position, 1.0)).xyz;
+          float d = depthAt(p.xz);
+          p.y += swellH(p, d);
+          vW = p; vD = d;
+          vec4 mvPosition = viewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `${COMMON}
+        uniform vec3 uHor, uMid, uTop, uDeep, uShallow, uFoamCol, uSunDir, uSunCol; uniform float uFoam, uGlitter, uBreak;
+        uniform sampler2D uRip, uLace; uniform vec3 uLand; uniform float uLandH;
+        varying vec3 vW; varying float vD;
+        #include <fog_pars_fragment>
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+        float vn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+        // one train of chop: amplitude a, wavelength L, direction angle th from shoreward
+        vec2 chop(vec2 p, float a, float L, float th, float ph, float fade) {
+          float k = 6.2831853 / L; vec2 dir = vec2(sin(th), -cos(th));
+          float w = sqrt(9.8 * k);
+          return dir * (a * k * cos(k * dot(dir, p) + w * uTime + ph)) * fade;
+        }
+        void main(){
+          float d = max(depthAt(vW.xz), 0.0);
+          vec3 V = normalize(cameraPosition - vW);
+          float dist = length(cameraPosition - vW);
+          // choppy surface: fine trains fade out with distance before they can alias
+          vec2 p = vW.xz;
+          vec2 g = vec2(0.0);
+          float calm = 0.35 + 0.65 * smoothstep(0.0, 1.2, d);
+          g += chop(p, 0.10, 7.0, 0.25, 0.0, 1.0);
+          g += chop(p, 0.06, 4.3, -0.5, 1.3, 1.0 / (1.0 + dist * 0.004));
+          g += chop(p, 0.035, 2.6, 0.9, 2.1, 1.0 / (1.0 + dist * 0.01));
+          g += chop(p, 0.02, 1.5, -1.2, 0.7, 1.0 / (1.0 + dist * 0.025));
+          g += chop(p, 0.012, 0.9, 0.4, 4.2, 1.0 / (1.0 + dist * 0.05));
+          g += chop(p, 0.007, 0.55, -0.8, 5.1, 1.0 / (1.0 + dist * 0.1));
+          // fine ripples from the tiled normal map, two scales drifting apart
+          vec2 r1 = texture2D(uRip, p * 0.19 + vec2(0.013, -0.031) * uTime).xy * 2.0 - 1.0;
+          vec2 r2 = texture2D(uRip, p * 0.53 + vec2(-0.027, -0.019) * uTime).xy * 2.0 - 1.0;
+          g += (r1 * 0.5 + r2 * 0.38) / (1.0 + dist * 0.012);
+          g *= calm;
+          vec3 N = normalize(vec3(-g.x, 1.0, -g.y));
+          float NV = max(dot(N, V), 0.0);
+          float F = 0.02 + 0.98 * pow(1.0 - NV, 5.0);
+          vec3 R = reflect(-V, N);
+          float ry = max(R.y, 0.0);
+          vec3 sky = mix(uHor, uMid, smoothstep(0.0, 0.22, ry));
+          sky = mix(sky, uTop, smoothstep(0.22, 0.8, ry));
+          // low reflections toward the land show the beach and what stands behind it, dark
+          float landH = uLandH * smoothstep(0.1, -0.6, R.z);
+          sky = mix(uLand, sky, smoothstep(landH * 0.5, landH * 1.3 + 0.004, ry));
+          // the water itself: sand through the shallows, dark green-black where it deepens
+          float lit = 0.55 + 0.45 * clamp(uSunDir.y * 2.0, 0.0, 1.0);
+          vec3 body = mix(uShallow, uDeep, 1.0 - exp(-d * 0.85)) * lit;
+          body *= 0.85 + 0.3 * vn(p * 0.08 + 3.0);
+          vec3 col = mix(body, sky, F);
+          // glitter of the sun or moon
+          float sp = max(dot(R, uSunDir), 0.0);
+          col += uSunCol * (pow(sp, 420.0) * 2.5 + pow(sp, 40.0) * 0.12) * uGlitter;
+          // breakers: where the swell shoals it spills over in a line of white that runs shoreward
+          float ph = 0.2856 * (vW.z - uShore) + 1.65 * uTime + 0.3 * sin(vW.x * 0.01) + uPhase;
+          float s1 = sin(ph);
+          float brk = smoothstep(1.9, 0.9, d) * smoothstep(0.04, 0.35, d) * (1.0 - smoothstep(uBreak, uBreak + 25.0, vW.z - uShore));
+          float ns = vn(vec2(vW.x * 0.35, vW.z * 1.2 + uTime * 0.4)) * 0.6 + vn(vW.xz * 1.6 + vec2(0.0, uTime)) * 0.4;
+          // the crest breaks in stretches, not along the whole beach at once
+          float crest = smoothstep(0.86, 0.995, s1) * smoothstep(0.42, 0.72, ns + 0.08 * sin(vW.x * 0.05 + ph * 0.3));
+          // the whitewater left behind the crest, thinning into streaks
+          float trail = smoothstep(0.55, 0.98, sin(ph - 0.75)) * smoothstep(0.5, 0.8, ns) * 0.4;
+          float foam = (crest + trail) * brk;
+          // lace where the last of each wave runs up the sand
+          float edge = smoothstep(0.16, 0.015, d) * (0.55 + 0.45 * (0.5 + 0.5 * s1));
+          foam = max(foam, edge * smoothstep(0.4, 0.75, vn(vW.xz * 1.1 + vec2(uTime * 0.3, 0.0)) * 0.65 + vn(vW.xz * 4.0) * 0.35));
+          // scattered patches of old foam further out
+          foam = max(foam, smoothstep(0.72, 0.9, vn(vW.xz * 0.22 + vec2(0.0, uTime * 0.05)) * vn(vW.xz * 0.9)) * 0.35 * (1.0 - smoothstep(60.0, 260.0, vW.z - uShore)));
+          foam = clamp(foam * uFoam * (1.0 - smoothstep(150.0, 600.0, dist)), 0.0, 1.0);
+          // the foam is a lace of threads that fills in where it is thick
+          float lace = texture2D(uLace, p * 0.16 + vec2(0.0, uTime * 0.02) + g * 0.05).r * 0.65 + texture2D(uLace, p * 0.41 - vec2(uTime * 0.01, 0.0)).r * 0.35;
+          // close to the lens the foam must not read as flat paint: it opens into threads and holes
+          float nearF = 1.0 - smoothstep(10.0, 60.0, dist);
+          float fm = smoothstep(1.0 - foam * (1.0 - 0.3 * nearF), 1.12 - foam * (0.85 - 0.35 * nearF), lace + foam * (0.35 - 0.2 * nearF));
+          fm = mix(fm, foam, smoothstep(80.0, 300.0, dist));
+          // thick foam is brighter than thin lace; the grain of the surface shades it
+          float thick = smoothstep(0.3, 0.95, lace + foam * 0.3);
+          vec3 fc = uFoamCol * (0.5 + 0.22 * N.y + 0.2 * thick) * (0.82 + 0.3 * vn(p * 0.9 + g * 2.0)) * lit;
+          col = mix(col, fc, fm * (0.9 - 0.15 * nearF));
+          foam = fm;
+          // the thinnest water at the edge lets the wet sand show
+          float a = mix(0.45, 1.0, smoothstep(0.02, 0.45, d));
+          a = max(a, foam);
+          gl_FragColor = vec4(col, a);
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`,
+    });
+    // a grid fine near the beach and coarse toward the horizon
+    const seg = o.seg || 170, kw = 0.05;
+    const gw = (u) => Math.sign(u) * (kw * Math.abs(u) + (1 - kw) * Math.pow(Math.abs(u), 3));
+    const cx = o.cx || 0, cz = shore + (o.cz == null ? 30 : o.cz);
+    const SX = 4000, SN = 4000, SF = 70;
+    const n1 = seg + 1;
+    const pos = new Float32Array(n1 * n1 * 3);
+    for (let j = 0; j < n1; j++)
+      for (let i = 0; i < n1; i++) {
+        const u = (i / seg) * 2 - 1, v = (j / seg) * 2 - 1;
+        const k = (j * n1 + i) * 3;
+        pos[k] = cx + SX * gw(u);
+        pos[k + 1] = 0;
+        pos[k + 2] = cz + (v < 0 ? SF * (v < 0 ? -Math.pow(-v, 1.2) : 0) : SN * gw(v));
+      }
+    const idx = [];
+    for (let j = 0; j < seg; j++)
+      for (let i = 0; i < seg; i++) {
+        const a = j * n1 + i, b = a + 1, c = a + n1, e = c + 1;
+        idx.push(a, c, b, b, c, e);
+      }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 1;
+    world.scene.add(mesh);
+    world.on((t) => (U.uTime.value = t));
+    return { mesh, at: (x, z, t) => swellAt(x, z, t, depthJS(x, z)), depth: depthJS };
+  }
+  W3.shallows = shallows;
+  /* a 3-ton army lorry (Opel Blitz, Bedford, ZiS-5 alike): bonnet and wings, a boxy cab with its
+     windscreen, a dropside bed under a canvas tilt on bows, dual rear wheels. +x forward, ground y = 0 */
   function truck(color = '#3a3a30') {
     const g = new THREE.Group();
-    const M = steel(color, 0.85), D = steel('#101010', 0.9);
-    g.add(box(2.0, 1.4, 2.1, M, 2.0, 1.4, 0, 0.12)); // cab
-    const bed = box(3.6, 1.6, 2.3, new THREE.MeshStandardMaterial({ color: '#3c3a2c', roughness: 1 }), -0.9, 1.6, 0, 0.3); // canvas top
-    g.add(bed);
-    for (const x of [2.2, -0.2, -1.8])
-      for (const s of [-1, 1]) {
-        const w = cyl(0.45, 0.45, 0.35, D, 12);
-        w.rotation.x = Math.PI / 2;
-        w.position.set(x, 0.45, s * 1.05);
-        g.add(w);
-      }
+    const M = steel(color, 0.85), D = steel('#0e0e0e', 0.9);
+    const Cv = new THREE.MeshStandardMaterial({ color: '#4a4636', roughness: 1, side: THREE.DoubleSide });
+    const body = [], dark = [], canvas = [];
+    const bx = (list, w, h, d, x, y, z, rz = 0) => {
+      const q = new THREE.BoxGeometry(w, h, d);
+      if (rz) q.rotateZ(rz);
+      q.translate(x, y, z);
+      list.push(q);
+    };
+    bx(dark, 5.5, 0.22, 0.9, -0.2, 0.72, 0); // chassis rails
+    bx(body, 1.35, 0.78, 1.05, 2.3, 1.22, 0); // bonnet
+    bx(body, 0.5, 0.3, 1.05, 2.25, 1.66, 0, 0.12);
+    bx(dark, 0.08, 0.66, 0.9, 3.0, 1.18, 0); // grille
+    for (const sd of [-1, 1]) {
+      bx(body, 1.25, 0.1, 0.42, 2.35, 1.02, sd * 0.86, -0.08); // front wings
+      bx(body, 0.35, 0.1, 0.42, 2.95, 0.84, sd * 0.86, -0.7);
+      bx(dark, 0.22, 0.2, 0.2, 3.0, 1.28, sd * 0.62); // lamps
+    }
+    bx(body, 1.25, 1.3, 1.95, 1.05, 1.72, 0); // cab
+    bx(body, 1.35, 0.08, 2.0, 1.05, 2.4, 0); // cab roof
+    bx(dark, 0.06, 0.52, 1.7, 1.69, 2.02, 0); // windscreen
+    for (const sd of [-1, 1]) bx(dark, 0.62, 0.46, 0.04, 1.05, 2.05, sd * 0.98); // side windows
+    bx(body, 3.5, 0.12, 2.2, -1.25, 1.02, 0); // bed floor
+    for (const sd of [-1, 1]) bx(body, 3.5, 0.5, 0.07, -1.25, 1.33, sd * 1.08); // dropsides
+    bx(body, 0.07, 0.5, 2.2, -3.0, 1.33, 0); // tailgate
+    // the tilt: a canvas half-tube over bows, a little slack between them
+    const tilt = new THREE.CylinderGeometry(1.1, 1.1, 3.4, 12, 4, true, 0, Math.PI);
+    tilt.rotateZ(Math.PI / 2);
+    tilt.scale(1, 0.72, 1);
+    const tp = tilt.attributes.position;
+    for (let i = 0; i < tp.count; i++) {
+      const x = tp.getX(i), y = tp.getY(i);
+      const sag = 0.05 * Math.abs(Math.sin(((x + 1.7) / 3.4) * Math.PI * 4));
+      tp.setY(i, y - sag * Math.max(0, y / 0.8));
+    }
+    tilt.translate(-1.25, 1.55, 0);
+    canvas.push(tilt);
+    bx(canvas, 0.05, 0.78, 2.18, -2.95, 1.93, 0); // rear flap, rolled half down
+    // wheels: singles in front, doubled at the back
+    const wheel = (x, z, wd) => {
+      const w = new THREE.CylinderGeometry(0.46, 0.46, wd, 14);
+      w.rotateX(Math.PI / 2);
+      w.translate(x, 0.46, z);
+      dark.push(w);
+      const hub = new THREE.CylinderGeometry(0.2, 0.2, wd + 0.04, 8);
+      hub.rotateX(Math.PI / 2);
+      hub.translate(x, 0.46, z);
+      body.push(hub);
+    };
+    for (const sd of [-1, 1]) {
+      wheel(2.3, sd * 0.84, 0.26);
+      wheel(-1.35, sd * 0.78, 0.5);
+    }
+    for (const [list, mat] of [[body, M], [dark, D], [canvas, Cv]]) {
+      const m = new THREE.Mesh(mergeGeos(list), mat);
+      g.add(m);
+    }
     return g;
   }
   function fieldGun(color = '#34362e') {
@@ -2761,7 +3117,7 @@
   const GROUND = {
     snow: { c: ['#96a0ac', '#848e9c', '#4e4640'], rough: 0.82, tile: 3.2, bump: 0.7 },
     mud: { c: ['#4a4034', '#3a3228', '#221c16'], rough: 0.95, tile: 3, bump: 2.2 },
-    grass: { c: ['#3a3e26', '#2c2e1e', '#3a3024'], rough: 0.95, tile: 2.5, bump: 1.2 },
+    grass: { c: ['#44482c', '#343622', '#3a3024'], rough: 0.95, tile: 2.5, bump: 1.2 },
     steppe: { c: ['#6a6244', '#56503a', '#3e3426'], rough: 0.95, tile: 2.5, bump: 1.0 },
     sand: { c: ['#9a8660', '#86744f', '#5e4e36'], rough: 0.92, tile: 3.5, bump: 0.8 },
     beach: { c: ['#8a7a5c', '#6e6048', '#3e3426'], rough: 0.9, tile: 3, bump: 1.2 },
@@ -2905,6 +3261,11 @@
           const sc = Math.min(1, Math.max(0, (fbm(x * 0.02 + 4, z * 0.02, 4) - (1 - o.snowCover)) * 3));
           tmp.lerp(snowC, sc * (1 - I.dist * 0.8));
         }
+        if (o.tint) {
+          // a second cover the caller lays over parts of the ground (grass on a bluff above the sand)
+          const r = o.tint(x, z, I.h);
+          if (r) tmp.lerp(r[0], r[1]);
+        }
         if (I.road) tmp.lerp(roadC, I.road * 0.8);
         if (I.dist) tmp.lerp(cD, I.dist * (0.55 + 0.45 * fbm(x * 0.4, z * 0.4, 2)));
         if (I.scorch) tmp.lerp(scorchC, I.scorch * 0.7);
@@ -2957,6 +3318,8 @@
         .replace(
           '#include <lights_fragment_end>',
           `#include <lights_fragment_end>
+          // dry sand and earth scatter a low sun instead of mirroring it into a glare
+          reflectedLight.directSpecular *= mix(uSnow > 0.5 ? 0.6 : 0.3, 1.0, vWet);
           if (uSnow > 0.5) {
             // glints: a few crystals catch the key light, depending on where the eye is
             vec3 Vw = normalize(cameraPosition - vFW);
@@ -3107,7 +3470,7 @@
       upCard(b, new THREE.Vector3(0, 0.5, 0), sv, _up(), 0.5, 0.5, { normal: () => new THREE.Vector3(0, 1, 0), color: (t, q) => 0.45 + 0.55 * q.y, lowShade: 1 });
     }
     const geo = b.geo();
-    const mat = foliageMat(tex, { alphaTest: 0.35, sway: 0.6, trans: 0.06, color: o.color || '#ffffff' });
+    const mat = foliageMat(tex, { alphaTest: 0.35, sway: 0.6, trans: 0.06, color: o.color || '#ffffff', spec: 0 });
     const list = [];
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     const col = new THREE.Color();
@@ -4204,7 +4567,9 @@
         out.z = s.from[2] + dz * (d - L * 0.5);
         tmp.set(dx, dy, dz).transformDirection(world.camera.matrixWorldInverse);
         out.w = Math.max(0.3, L * Math.hypot(tmp.x, tmp.y));
-        out.h = s.width || 0.3;
+        // a thin line of light near to, not a bar: the width shrinks as the round comes close
+        const dcam = cp.set(out.x, out.y, out.z).distanceTo(world.camera.position);
+        out.h = (s.width || 0.3) * Math.min(1, 0.25 + dcam / 80);
         out.rot = Math.atan2(tmp.y, tmp.x);
         const c = cols[si];
         // a round passing close to the lens is a blur, not a bar of light across the frame
@@ -4366,9 +4731,12 @@
      list: [{t, x, y, z, size, kind}] ; o.power for the flash light */
   function blasts(world, list, o = {}) {
     const n = list.length;
-    const KC = { earth: ['#2a241e', '#4a3e30'], mud: ['#1e1a16', '#3a3024'], snow: ['#c8ccd2', '#3a342c'], sand: ['#8a7456', '#6a5a44'], rubble: ['#6a625a', '#8a8278'], water: ['#aab4bc', '#8a949c'] };
-    const colsA = list.map((e) => new THREE.Color((KC[e.kind] || KC.earth)[0]));
-    const colsB = list.map((e) => new THREE.Color((KC[e.kind] || KC.earth)[1]));
+    // the colours of the thrown-up stuff as it looks in daylight (o.shade darkens it for the hour)
+    const KC = { earth: ['#44392e', '#62543f'], mud: ['#342c24', '#4e4232'], snow: ['#c8ccd2', '#5a544c'], sand: ['#8a7456', '#6a5a44'], rubble: ['#6a625a', '#8a8278'], water: ['#aab4bc', '#8a949c'], ash: ['#2e2c2a', '#4a4745'] };
+    // o.shade: how much light falls on the dirt and spray (low at night, where white spray would glare)
+    const shade = o.shade == null ? 1 : o.shade;
+    const colsA = list.map((e) => new THREE.Color((KC[e.kind] || KC.earth)[0]).multiplyScalar(shade));
+    const colsB = list.map((e) => new THREE.Color((KC[e.kind] || KC.earth)[1]).multiplyScalar(shade));
     // flash and fireball: a few frames of light low in the burst, then only a glow inside the dirt
     // (drawn before the fountain, so the earth thrown up hides most of it)
     particles(world, {
@@ -4389,15 +4757,15 @@
         out.z = e.z + (hash(i * 3) - 0.5) * sz * 0.35;
         out.w = sz * (j === 0 ? 1.7 * (1 - k * 0.5) : 0.55 + k * 0.6);
         out.h = out.w * (j === 0 ? 0.75 : 0.9);
-        const f = j === 0 ? 1 - k : (1 - k) * (1 - k);
-        out.r = (j === 0 ? 1.5 : 1.1) * f;
-        out.g = (j === 0 ? 0.85 : 0.45) * f;
-        out.b = (j === 0 ? 0.35 : 0.1) * f;
+        const f = (j === 0 ? 1 - k : (1 - k) * (1 - k)) * (o.glow == null ? 1 : o.glow);
+        out.r = (j === 0 ? 1.3 : 0.8) * f;
+        out.g = (j === 0 ? 0.72 : 0.3) * f;
+        out.b = (j === 0 ? 0.28 : 0.06) * f;
         out.a = f;
       },
     });
     // earth fountain: dense dark jets rising in a cone, falling back
-    const perJ = 16;
+    const perJ = 22;
     particles(world, {
       count: n * perJ,
       tex: 'puff',
@@ -4408,20 +4776,21 @@
         if (age < 0 || age > 3.2) return;
         const sz = e.size || 8;
         const a = hash(i * 1.3) * TAU, spread = 0.12 + hash(i * 2.7) * 0.3;
-        const v0 = sz * (1.2 + hash(i * 3.9) * 1.1);
+        // thrown up ten or fifteen metres at most, the heavier part falling back at once
+        const v0 = Math.min(sz, 9) * (1.0 + hash(i * 3.9) * 0.8);
         const up = v0 * age - 9.8 * age * age * 0.5;
         const h = Math.max(0, up);
         out.x = e.x + Math.cos(a) * spread * v0 * age * 0.6;
         out.z = e.z + Math.sin(a) * spread * v0 * age * 0.6;
         out.y = e.y + h;
-        out.w = out.h = sz * (0.35 + age * 0.55) * (0.7 + hash(i * 5.1) * 0.6);
+        out.w = out.h = sz * (0.26 + age * 0.36) * (0.7 + hash(i * 5.1) * 0.6);
         out.rot = hash(i * 7.7) * TAU + age;
         const c = hash(i * 8.1) < 0.6 ? colsA[ei] : colsB[ei];
-        const lit = Math.max(0, 1 - age * 3) * 0.6;
+        const lit = Math.max(0, 1 - age * 3) * 0.6 * Math.min(1, shade * 1.5);
         out.r = c.r + lit;
         out.g = c.g + lit * 0.5;
         out.b = c.b + lit * 0.15;
-        out.a = Math.min(1, age * 20) * Math.max(0, 1 - age / 3.2) * (up < -2 ? 0.3 : 0.95);
+        out.a = Math.min(1, age * 20) * Math.max(0, 1 - age / 3.2) * (up < -2 ? 0.25 : 0.8) * (0.6 + 0.4 * Math.max(0, 1 - h / 14));
       },
     });
     // clods and stones
@@ -4459,19 +4828,22 @@
       fn: (i, t, out) => {
         const ei = Math.floor(i / perS), e = list[ei];
         const age = t - e.t - 0.25;
-        if (age < 0 || age > 14) return;
-        const sz = e.size || 8;
-        const k = age / 14;
+        // spray from a shell in the water falls back as a brief mist; earth and smoke hang for a while
+        const wet = e.kind === 'water';
+        const lifeS = wet ? 3.5 : 14;
+        if (age < 0 || age > lifeS) return;
+        const sz = (e.size || 8) * (wet ? 0.6 : 1);
+        const k = age / lifeS;
         out.x = e.x + (hash(i * 2.1) - 0.5) * sz + (o.wind ? o.wind[0] : 1.5) * age;
         out.z = e.z + (hash(i * 4.2) - 0.5) * sz * 0.6 + (o.wind ? o.wind[2] : 0) * age;
-        out.y = e.y + sz * 0.4 + Math.sqrt(age) * sz * 0.9 * (0.5 + hash(i * 5.3));
-        out.w = out.h = sz * (1 + Math.sqrt(age) * 1.1) * (0.8 + hash(i * 6.6) * 0.4);
+        out.y = e.y + sz * 0.4 + Math.sqrt(age) * sz * (wet ? 0.3 : 0.55) * (0.5 + hash(i * 5.3));
+        out.w = out.h = sz * (0.8 + Math.sqrt(age) * 0.9) * (0.8 + hash(i * 6.6) * 0.4);
         const c = colsB[ei];
-        const lit = Math.max(0, 1 - age * 1.5) * 0.5;
-        out.r = c.r * 0.7 + 0.06 + lit;
-        out.g = c.g * 0.7 + 0.06 + lit * 0.45;
-        out.b = c.b * 0.7 + 0.07 + lit * 0.12;
-        out.a = Math.min(1, age * 3) * (1 - k) * 0.75;
+        const lit = Math.max(0, 1 - age * 1.5) * 0.5 * Math.min(1, shade * 1.5);
+        out.r = c.r * 0.7 + 0.06 * shade + lit;
+        out.g = c.g * 0.7 + 0.06 * shade + lit * 0.45;
+        out.b = c.b * 0.7 + 0.07 * shade + lit * 0.12;
+        out.a = Math.min(1, age * 3) * (1 - k) * 0.62;
         out.rot = hash(i * 8.8) * TAU + age * 0.1;
       },
     });
@@ -4482,8 +4854,8 @@
       let best = 0, e0 = null;
       for (const e of list) {
         const age = t - e.t;
-        if (age >= 0 && age < 0.3) {
-          const f = (1 - age / 0.3) * (e.size || 8);
+        if (age >= 0 && age < 0.16) {
+          const f = (1 - age / 0.16) * (e.size || 8);
           if (f > best) {
             best = f;
             e0 = e;
@@ -4491,7 +4863,7 @@
         }
       }
       L.intensity = best * best * (o.power || 60);
-      if (e0) L.position.set(e0.x, e0.y + 3, e0.z);
+      if (e0) L.position.set(e0.x, e0.y + 5, e0.z);
     });
     const prev = world.flashAt;
     world.flashAt = (t) => {

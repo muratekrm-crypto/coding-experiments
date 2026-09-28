@@ -462,6 +462,35 @@
     b.quaternion.setFromUnitVectors(rest, d);
     b.updateMatrixWorld(true);
   }
+  /* two-bone reach: put a hand at a point given in person space, the elbow bending toward `pole` */
+  const _hv = (P, n) => P.holder.worldToLocal(P.B[n].getWorldPosition(new THREE.Vector3()));
+  function reachArm(P, side, target, pole) {
+    const S = _hv(P, 'upperarm.' + side);
+    const L1 = P.rest['forearm.' + side].length(), L2 = P.rest['hand.' + side].length();
+    const H = new THREE.Vector3(...target);
+    const u = H.clone().sub(S);
+    const d = Math.min(Math.max(u.length(), Math.abs(L1 - L2) + 1e-3), (L1 + L2) * 0.999);
+    u.normalize();
+    const v = new THREE.Vector3(...pole);
+    v.addScaledVector(u, -v.dot(u)).normalize();
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const E = S.clone().addScaledVector(u, a).addScaledVector(v, h);
+    const Hc = S.clone().addScaledVector(u, d);
+    aimBone(P, 'upperarm.' + side, 'forearm.' + side, E.clone().sub(S).toArray());
+    aimBone(P, 'forearm.' + side, 'hand.' + side, Hc.sub(E).toArray());
+  }
+  /* shouldering a rifle: the butt in the pocket of the right shoulder, the trigger hand behind the
+     grip, the left hand under the fore-end; `dip` lowers the muzzle a little */
+  function shoulderRifle(P, dip = 0.04) {
+    P.mesh.updateMatrixWorld(true);
+    const SR = _hv(P, 'upperarm.R'), SL = _hv(P, 'upperarm.L');
+    const F = new THREE.Vector3(0, -dip, 1).normalize();
+    const butt = SR.clone().lerp(SL, 0.15).add(new THREE.Vector3(0, -0.03, 0.06));
+    const hr = butt.clone().addScaledVector(F, 0.14).add(new THREE.Vector3(0, -0.05, 0));
+    const hl = butt.clone().addScaledVector(F, 0.42).add(new THREE.Vector3(0, -0.06, 0));
+    reachArm(P, 'R', hr.toArray(), [-1, -0.35, -0.2]);
+    reachArm(P, 'L', hl.toArray(), [0.35, -1, 0]);
+  }
   function aimArms(P, ul, fl, ur, fr) {
     aimBone(P, 'upperarm.L', 'forearm.L', ul);
     aimBone(P, 'forearm.L', 'hand.L', fl);
@@ -507,36 +536,66 @@
         set('forearm.R', run ? -1.2 : -0.25, 0, 0);
       }
     } else if (kind === 'aim') {
-      set('thigh.L', -0.15, 0, 0.08);
-      set('thigh.R', 0.12, 0, -0.08);
-      set('spine', 0.05, 0.25, 0);
-      set('chest', 0.05, 0.15, 0);
-      set('head', 0.1, -0.35, 0);
-      set('upperarm.L', -1.3, 0.2, 0.75);
-      set('forearm.L', -0.25, 0, 0);
-      set('upperarm.R', -0.85, -0.5, -0.2);
-      set('forearm.R', -1.7, 0, 0);
+      // feet apart, the left forward, leaning into the rifle; the sway of breathing
+      set('thigh.L', -0.2, 0, 0.1);
+      set('thigh.R', 0.14, 0, -0.1);
+      set('shin.L', 0.12, 0, 0);
+      // bladed: the left shoulder toward the target, the head turned back to look along the sights
+      set('spine', 0.12 + 0.01 * Math.sin(t * 1.4 + P.phase * 9), -0.28, 0);
+      set('chest', 0.04, -0.2, 0);
+      set('neck', 0.1, 0.2, 0);
+      set('head', 0.22, 0.26, -0.1);
+      if (P.rifle) shoulderRifle(P, 0.03);
+      else {
+        P.mesh.updateMatrixWorld(true);
+        aimArms(P, [0.18, -1, 0.1], [0.1, -0.8, 0.5], [-0.18, -1, 0.1], [-0.1, -0.8, 0.5]);
+      }
     } else if (kind === 'kneel') {
       B.root.position.y -= 0.42;
-      set('thigh.L', -1.45, 0, 0);
+      set('thigh.L', -1.45, 0, 0.05);
       set('shin.L', 1.45, 0, 0);
-      set('thigh.R', 0.15, 0, 0);
+      set('thigh.R', 0.15, 0, -0.05);
       set('shin.R', 1.6, 0, 0);
       set('foot.R', 0.6, 0, 0);
-      set('spine', 0.18, 0.25, 0);
-      set('head', 0.05, -0.3, 0);
-      set('upperarm.L', -1.3, 0.2, 0.75);
-      set('forearm.L', -0.25, 0, 0);
-      set('upperarm.R', -0.85, -0.5, -0.2);
-      set('forearm.R', -1.7, 0, 0);
+      set('spine', 0.2 + 0.01 * Math.sin(t * 1.4 + P.phase * 9), -0.28, 0);
+      set('chest', 0.04, -0.2, 0);
+      set('neck', 0.1, 0.2, 0);
+      set('head', 0.2, 0.26, -0.1);
+      if (P.rifle) shoulderRifle(P, 0.05);
+      else {
+        P.mesh.updateMatrixWorld(true);
+        aimArms(P, [0.2, -0.9, 0.35], [0.05, -0.5, 1], [-0.2, -0.9, 0.35], [-0.05, -0.5, 1]);
+      }
     } else if (kind === 'prone') {
+      // flat on the ground, legs apart, propped on the elbows behind the rifle
       B.root.position.y -= 0.8;
       B.root.rotation.x = 1.45;
-      set('head', -1.0, 0, 0);
-      set('upperarm.L', -2.4, 0, 0.6);
-      set('upperarm.R', -2.4, 0, -0.6);
-      set('forearm.L', 0.5, 0, 0);
-      set('forearm.R', 0.5, 0, 0);
+      set('thigh.L', 0, 0, 0.16);
+      set('thigh.R', 0, 0, -0.16);
+      set('foot.L', 0.9, 0, 0);
+      set('foot.R', 0.9, 0, 0);
+      set('chest', -0.16, 0, 0);
+      set('neck', -0.35, 0, 0);
+      set('head', -0.4, 0.1, -0.08);
+      if (P.rifle) shoulderRifle(P, -0.04);
+      else {
+        P.mesh.updateMatrixWorld(true);
+        aimArms(P, [0.35, -0.6, 0.7], [-0.4, -0.1, 0.9], [-0.35, -0.6, 0.7], [0.4, -0.1, 0.9]);
+      }
+    } else if (kind === 'fallen') {
+      // a body where it fell: face down, one arm flung forward, the other trailing, the head to one side
+      B.root.position.y -= 0.84;
+      B.root.rotation.x = 1.52;
+      B.root.rotation.z = 0.12;
+      set('thigh.L', 0, 0, 0.38);
+      set('shin.L', 0.22, 0, 0);
+      set('thigh.R', 0, 0, -0.08);
+      set('foot.L', 0.35, 0, 0);
+      set('foot.R', 0.5, 0, 0);
+      set('chest', 0.05, 0.1, 0);
+      set('head', 0.1, 1.05, 0);
+      P.mesh.updateMatrixWorld(true);
+      aimArms(P, [0.62, -0.35, 0.7], [0.35, -0.45, 0.82], [-0.28, -0.4, -0.87], [-0.12, -0.35, -0.93]);
     } else if (kind === 'sit_lap') {
       // seated without a table: hands resting on the thighs
       B.root.position.y -= 0.43;
@@ -710,7 +769,11 @@
     // work in holder space
     P.holder.worldToLocal(hL);
     P.holder.worldToLocal(hR);
-    if (kind === 'aim' || kind === 'kneel' || kind === 'prone') {
+    if (kind === 'fallen') {
+      // dropped on the ground beside the body
+      r.position.set(hR.x - 0.15, 0.04, hR.z + 0.2);
+      r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-0.45, 0, 0.9).normalize()));
+    } else if (kind === 'aim' || kind === 'kneel' || kind === 'prone') {
       const dir = hL.clone().sub(hR).normalize();
       r.position.copy(hR).addScaledVector(dir, 0.1);
       r.quaternion.copy(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir));
