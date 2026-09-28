@@ -2,7 +2,7 @@
   "id": "1918-02",
   "title": { "en": "Neither War Nor Peace", "tr": "Ne Savaş Ne Barış" },
   "grade": "overcast",
-  "poster": 30,
+  "poster": 19.5,
   "cast": {
     "trotsky": { "ref": "trotsky" },
     "kuhlmann": { "name": { "en": "Richard von Kühlmann", "tr": "Richard von Kühlmann" }, "coat": "#1c1c20", "trousers": "#222226", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "buttons": "none", "hair": "receding", "hairColor": "#4a3a2c", "mustache": "none", "build": 1.25, "belly": 0.45, "height": 1.84, "face": { "width": 1.12, "jaw": 1.12, "chin": 1.08, "age": 0.3 } },
@@ -150,7 +150,7 @@
         { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#23402a", "at": [0,0] },
         { "type": "pendant", "kind": "enamel", "at": [0,-1.6], "y": 1.95, "drop": 2.4, "power": 2.4 },
         { "type": "pendant", "kind": "enamel", "at": [0,1.6], "y": 1.95, "drop": 2.4, "power": 2.4 },
-        { "type": "document", "id": "decl", "at": [-0.15,-0.55], "face": -90, "w": 0.24, "doc": { "title": "DECLARATION OF THE RUSSIAN DELEGATION", "body": "Russia, refusing to sign an annexationist treaty, declares for its part the state of war with Germany, Austria-Hungary, Turkey and Bulgaria at an end.", "font": "type" }, "on": "table" },
+        { "type": "document", "id": "decl", "at": [-0.15,-0.55], "face": 90, "w": 0.24, "doc": { "title": "DECLARATION OF THE RUSSIAN DELEGATION", "body": "Russia, refusing to sign an annexationist treaty, declares for its part the state of war with Germany, Austria-Hungary, Turkey and Bulgaria at an end.", "font": "type" }, "on": "table" },
         { "type": "papers", "kind": "loose", "at": [0.3,-0.1], "n": 3, "on": "table" }
       ],
       "cam": { "type": "keys", "on": "decl", "keys": [ { "t": 0, "pos": [0.42,1.2,-0.62], "look": [-0.15,0.77,-0.55], "fov": 34 },{ "t": 10.6, "pos": [0.32,1.08,-0.6], "look": [-0.15,0.77,-0.55], "fov": 34 } ] },
@@ -165,10 +165,12 @@
       "dur": 6.8,
       "set": { "type": "room", "style": "cabinet", "time": "day", "weather": "overcast", "view": "snow", "override": { "lamps": 0, "cloth": "#23402a" }, "table": false },
       "actors": [
-        { "id": "hoffmann", "at": [0.98,-1.2], "face": -90, "pose": "sit", "lookAt": "trotsky", "acts": [ { "t": 2.4, "look": "kuhlmann" },{ "t": 4.2, "gesture": "shake" } ] },
+        { "id": "hoffmann", "at": [0.98,-1.2], "face": -90, "pose": "sit", "lookAt": "trotsky", "acts": [ { "t": 2.4, "look": "kuhlmann" },{ "t": 4.4, "look": "trotsky" } ] },
         { "id": "austrian", "at": [0.98,-0.4], "face": -90, "pose": "sit", "lookAt": "trotsky" },
+        { "id": "ottomandel", "at": [0.98,0.4], "face": -90, "pose": "sit", "lookAt": "trotsky" },
+        { "id": "bulgarian", "at": [0.98,1.2], "face": -90, "pose": "sit", "lookAt": "trotsky" },
         { "id": "kuhlmann", "at": [0,-3.7], "face": 0, "pose": "sit", "lookAt": "trotsky" },
-        { "id": "trotsky", "at": [-1.3,-0.4], "face": 90, "pose": "stand", "lookAt": "hoffmann" }
+        { "id": "trotsky", "at": [-1.3,0.2], "face": 90, "pose": "stand", "lookAt": "hoffmann" }
       ],
       "props": [
         { "type": "table", "id": "table", "kind": "long", "w": 6.4, "d": 1.4, "face": 90, "cloth": "#23402a", "at": [0,0] },
@@ -182,13 +184,13 @@
         { "type": "pendant", "kind": "enamel", "at": [0,-1.6], "y": 1.95, "drop": 2.4, "power": 2.4 },
         { "type": "pendant", "kind": "enamel", "at": [0,1.6], "y": 1.95, "drop": 2.4, "power": 2.4 }
       ],
-      "cam": { "type": "closeup", "on": "hoffmann", "angle": -35, "elev": -4, "move": "push", "amount": 0.25 },
-      "key": { "on": "hoffmann", "side": "right", "angle": 70, "elev": 25, "power": 1, "color": "#e8e4dc" },
-      "fill": 0.05,
+      "cam": { "type": "keys", "on": "hoffmann", "keys": [ { "t": 0, "pos": [-0.35,1.3,-2.75], "look": [0.95,1.15,0.1], "fov": 38 },{ "t": 6.8, "pos": [-0.3,1.28,-2.5], "look": [0.95,1.15,0.1], "fov": 38 } ] },
+      "key": { "on": "hoffmann", "side": "left", "angle": 40, "elev": 20, "power": 1.3, "color": "#e8e4dc" },
+      "fill": 0.1,
       "subs": [
         { "t": 0.4, "d": 6.1, "who": "narrator", "en": "Silence. Then, according to later accounts, General Hoffmann could only exclaim: ‘Unheard of!’", "tr": "Sessizlik. Sonradan anlatılanlara göre General Hoffmann yalnızca şöyle haykırabildi: ‘Duyulmamış şey!’" }
       ],
-      "exposure": 0.75
+      "exposure": 0.9
     },
     {
       "dur": 5,
@@ -221,18 +223,18 @@
     },
     {
       "dur": 4.2,
-      "set": { "type": "station", "kind": "canopy", "style": "petrograd", "snow": true, "time": "night", "weather": "snow", "lampsLit": true, "clutter": 0.5, "focusX": -60 },
+      "set": { "type": "station", "kind": "canopy", "style": "petrograd", "snow": true, "time": "night", "weather": "snow", "lampsLit": true, "clutter": 0.5, "focusX": -10 },
       "actors": [
-        { "id": "guard1", "as": "sentry", "at": [-66,-2.6], "y": 0.55, "face": 80, "pose": "shoulder_arms" },
-        { "id": "guard2", "as": "sentry", "at": [-58,-2.8], "y": 0.55, "face": 100, "pose": "shoulder_arms" }
+        { "id": "guard1", "as": "sentry", "at": [-10.5,-3], "y": 0.55, "face": 185, "pose": "shoulder_arms" },
+        { "id": "guard2", "as": "sentry", "at": [-14.8,-3.2], "y": 0.55, "face": 170, "pose": "shoulder_arms" }
       ],
       "props": [
         { "type": "train", "id": "tr", "livery": "russian", "lit": true, "path": [[20,-5.5],[400,-5.5]], "speed": 10, "accel": 1.2, "start": -3, "cars": ["saloon", "corridor", "van"] }
       ],
       "fx": [
-        { "type": "steam", "at": [-40,0.6,-5.5], "n": 20, "opacity": 0.3 }
+        { "type": "steam", "at": [-2,0.6,-5.5], "n": 20, "opacity": 0.3 }
       ],
-      "cam": { "type": "keys", "on": "tr", "keys": [ { "t": 0, "pos": [-76,1.4,-2.6], "look": [0,2,-5.5], "fov": 38 },{ "t": 4.2, "pos": [-76.5,1.4,-2.5], "look": [0,2,-5.5], "fov": 38 } ] }
+      "cam": { "type": "keys", "on": "tr", "keys": [ { "t": 0, "pos": [-12.5,1.5,-0.6], "look": [-8,2,-5.5], "fov": 40 },{ "t": 4.2, "pos": [-12.8,1.5,-0.7], "look": [-6,2,-5.5], "fov": 40 } ] }
     },
     {
       "dur": 6.9,
@@ -254,9 +256,9 @@
       "dur": 3.4,
       "set": { "type": "station", "kind": "halt", "style": "petrograd", "snow": true, "time": "dusk", "weather": "snow", "clutter": 0.3, "focusX": 40 },
       "props": [
-        { "type": "train", "id": "gtr", "livery": "prussian", "lit": true, "path": [[220,-5.5],[-20,-5.5]], "speed": 12, "start": -15.9, "cars": [ { "kind": "flat", "load": "mg" },{ "kind": "open", "load": "troops", "troops": "german" },{ "kind": "open", "load": "troops", "troops": "german" },{ "kind": "flat", "load": "gun" } ] }
+        { "type": "train", "id": "gtr", "livery": "prussian", "lit": true, "path": [[220,-5.5],[-60,-5.5]], "speed": 11, "start": -17.87, "cars": [ { "kind": "flat", "load": "mg" },{ "kind": "open", "load": "troops", "troops": "german" },{ "kind": "open", "load": "troops", "troops": "german" },{ "kind": "flat", "load": "gun" } ] }
       ],
-      "cam": { "type": "keys", "on": "gtr", "keys": [ { "t": 0, "pos": [-30,1.2,-2.8], "look": [60,2.5,-5.5], "fov": 40 },{ "t": 3.4, "pos": [-30,1.2,-2.8], "look": [40,2.4,-5.5], "fov": 40 } ] },
+      "cam": { "type": "keys", "on": "gtr", "keys": [ { "t": 0, "pos": [-26,1,-3], "look": [10,2.3,-5.5], "fov": 36 },{ "t": 3.4, "pos": [-26,1,-3], "look": [-4,2.4,-5.5], "fov": 36 } ] },
       "subs": [
         { "t": 0.3, "d": 2.9, "who": "caption", "en": "18 February 1918, noon. The armistice is over.", "tr": "18 Şubat 1918, öğle. Ateşkes sona erdi." }
       ],
@@ -298,21 +300,22 @@
       "dur": 7.4,
       "set": { "type": "street", "style": "petrograd", "time": "night", "weather": "snow", "lampsLit": true, "vista": false, "clutter": 0.3, "focusX": 0, "seed": 5 },
       "actors": [
-        { "id": "redguard", "at": [-1.2,-9.2], "face": 160, "pose": "stand", "lookAt": [0,0.6,-10.4] },
-        { "id": "redguard2", "as": "redguard", "at": [0.9,-9.6], "face": 230, "pose": "shoulder_arms", "lookAt": [0,0.6,-10.4] },
-        { "id": "redguard3", "as": "redguard", "at": [0.4,-11.2], "face": 20, "pose": "stand", "lookAt": [0,0.6,-10.4], "look": { "coat": "#4a3a2c", "hat": "flatcap" } }
+        { "id": "redguard", "at": [-0.7,-2.7], "face": 170, "pose": "stand", "lookAt": [0,0.7,-3.5] },
+        { "id": "redguard2", "as": "redguard", "at": [0.85,-3.1], "face": 235, "pose": "shoulder_arms", "lookAt": [0,0.7,-3.5] },
+        { "id": "redguard3", "as": "redguard", "at": [0.3,-4.4], "face": 10, "pose": "stand", "lookAt": [0,0.7,-3.5], "look": { "coat": "#4a3a2c", "hat": "flatcap" } }
       ],
       "props": [
-        { "type": "brazier", "id": "br", "at": [0,-10.4] }
+        { "type": "brazier", "id": "br", "at": [0,-3.5], "power": 8 }
       ],
       "fx": [
-        { "type": "fire", "at": [0,0.95,-10.4], "size": 1 },
-        { "type": "embers", "at": [0,1.2,-10.4] }
+        { "type": "fire", "at": [0,0.95,-3.5], "size": 1.5 }
       ],
-      "cam": { "type": "keys", "on": "br", "keys": [ { "t": 0, "pos": [-2.6,0.95,-6.4], "look": [0.1,1.4,-10.6], "fov": 40 },{ "t": 7.4, "pos": [-2.35,0.95,-6.8], "look": [0.1,1.4,-10.6], "fov": 40 } ] },
+      "cam": { "type": "keys", "on": "redguard3", "keys": [ { "t": 0, "pos": [-1.4,1.1,-0.4], "look": [0.1,1.2,-4.2], "fov": 40 },{ "t": 7.4, "pos": [-1.2,1.08,-0.9], "look": [0.1,1.2,-4.2], "fov": 40 } ] },
       "subs": [
         { "t": 0.4, "d": 6.8, "who": "narrator", "en": "On 23 February new German terms arrive, harsher than before. Lenin threatens to resign unless they are accepted.", "tr": "23 Şubat’ta yeni Alman şartları geliyor; öncekilerden de ağır. Lenin, kabul edilmezse istifa edeceğini söylüyor." }
-      ]
+      ],
+      "key": { "on": "redguard3", "side": "right", "angle": 0, "elev": -25, "power": 2.2, "color": "#ff9a50" },
+      "exposure": 1.25
     },
     {
       "dur": 6.4,
@@ -339,8 +342,8 @@
     },
     {
       "dur": 7.2,
-      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": [36.5,38.8,47.5,43.6], "title": { "en": "Kars, Ardahan and Batum, March 1918", "tr": "Kars, Ardahan ve Batum, Mart 1918" }, "cities": ["batum", "kars", "ardahan", "trabzon", "erzurum", "tiflis", "erivan", "sarikamis"], "pins": [ { "at": "kars", "color": "red", "t": 1.2 },{ "at": "ardahan", "color": "red", "t": 2 },{ "at": "batum", "color": "red", "t": 2.8 } ] } },
-      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [0.3,1.7,0.95], "look": [0.05,0.9,-0.1], "fov": 36 },{ "t": 7.2, "pos": [0.2,1.45,0.6], "look": [0.02,0.9,-0.12], "fov": 36 } ] },
+      "set": { "type": "map", "view": "table", "time": "night", "map": { "region": [36.5,38.8,47.5,43.6], "title": { "en": "Kars, Ardahan and Batum, March 1918", "tr": "Kars, Ardahan ve Batum, Mart 1918" }, "cities": ["batum", "kars", "ardahan", "trabzon", "erzurum", "tiflis", "erivan", "sarikamis"], "pins": [ { "at": "batum", "color": "red", "t": 1.6 },{ "at": "ardahan", "color": "red", "t": 2.2 },{ "at": "kars", "color": "red", "t": 2.8 } ], "zones": [ { "pts": [[41.53,41.5],[41.72,41.9],[42.3,41.75],[42.8,41.55],[43.45,41.3],[43.62,40.95],[43.75,40.55],[43.62,40.1],[43.1,40.08],[42.6,40.2],[42.05,40.45],[41.7,40.85],[41.5,41.2]], "color": "red", "alpha": 0.28, "hatch": true, "t0": 0.8, "t1": 2.2 } ], "labels": [ { "at": [40.75,41.62], "en": "Batum", "tr": "Batum", "t": 1.7, "size": 1.2, "color": "red" },{ "at": [42.75,41.35], "en": "Ardahan", "tr": "Ardahan", "t": 2.3, "size": 1.2, "color": "red" },{ "at": [43.1,40.4], "en": "Kars", "tr": "Kars", "t": 2.9, "size": 1.2, "color": "red" } ] } },
+      "cam": { "type": "keys", "on": "map", "keys": [ { "t": 0, "pos": [0.25,1.9,1.15], "look": [0.1,0.9,0.22], "fov": 36 },{ "t": 7.2, "pos": [0.18,1.55,0.8], "look": [0.1,0.9,0.2], "fov": 36 } ] },
       "subs": [
         { "t": 0.4, "d": 6.5, "who": "narrator", "en": "Among its terms: Russia would evacuate Kars, Ardahan and Batum, the districts the Ottomans had lost in 1878.", "tr": "Şartlardan biri de Rusya’nın, Osmanlıların 1878’de kaybettiği Kars, Ardahan ve Batum’u boşaltmasıydı." }
       ],

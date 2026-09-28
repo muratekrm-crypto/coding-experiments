@@ -1,0 +1,2591 @@
+{
+ "id": "1918-06",
+ "title": {
+  "en": "The Peace of Batum",
+  "tr": "Batum Barışı"
+ },
+ "grade": "lamp",
+ "poster": 71.4,
+ "cast": {
+  "halilbey": {
+   "name": {
+    "en": "Halil (Menteşe) Bey",
+    "tr": "Halil (Menteşe) Bey"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#26262a",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hat": "fez",
+   "hatColor": "#7a1c1c",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#1c1612",
+   "build": 1.18,
+   "belly": 0.35,
+   "height": 1.72,
+   "face": {
+    "width": 1.06,
+    "jaw": 1.05,
+    "age": 0.35
+   }
+  },
+  "vehib": {
+   "name": {
+    "en": "Mehmed Vehib Pasha",
+    "tr": "Mehmed Vehib Paşa"
+   },
+   "coat": "#6e6650",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "collarColor": "#6a2a22",
+   "epaulettes": true,
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "kalpak",
+   "hatColor": "#8a8680",
+   "mustache": "walrus",
+   "hair": "short",
+   "hairColor": "#2a2018",
+   "medals": 3,
+   "build": 1.05,
+   "height": 1.86,
+   "face": {
+    "long": 1.05,
+    "jaw": 1.05,
+    "age": 0.3
+   }
+  },
+  "chkhenkeli": {
+   "name": {
+    "en": "Akaki Chkhenkeli",
+    "tr": "Akaki Çhenkeli"
+   },
+   "coat": "#24242a",
+   "trousers": "#24242a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#dcd8cc",
+   "tie": "#101012",
+   "buttons": "single",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#2a2018",
+   "face": {
+    "long": 1.05,
+    "age": 0.35
+   }
+  },
+  "delegate": {
+   "name": {
+    "en": "Delegate",
+    "tr": "Delege"
+   },
+   "coat": "#2a2a2e",
+   "trousers": "#2a2a2e",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#dcd8cc",
+   "tie": "#101012",
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#1c1612",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "sentry": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Ottoman sentry",
+    "tr": "Osmanlı nöbetçisi"
+   },
+   "skirt": "greatcoat",
+   "coat": "#6a6048",
+   "boots": "#5a4630"
+  },
+  "asker": {
+   "ref": "soldier-ottoman",
+   "build": 0.92,
+   "boots": "#6a5238",
+   "face": {
+    "age": 0.15,
+    "cheek": 1.1
+   }
+  },
+  "asker2": {
+   "ref": "soldier-ottoman",
+   "mustache": "chevron",
+   "boots": "#6a5238",
+   "puttees": "#6e6656",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "armsoldier": {
+   "ref": "soldier-russian",
+   "name": {
+    "en": "Armenian soldier",
+    "tr": "Ermeni askeri"
+   },
+   "hat": "peaked",
+   "hatColor": "#6a6448",
+   "beard": "none"
+  },
+  "refugee": {
+   "name": {
+    "en": "Refugee",
+    "tr": "Mülteci"
+   },
+   "sex": "f",
+   "coat": "#3a3230",
+   "skirt": "dress",
+   "skirtColor": "#2e2826",
+   "hat": "keffiyeh",
+   "hatColor": "#5a4e44",
+   "hair": "bun",
+   "hairColor": "#1c1612",
+   "collar": "none",
+   "face": {
+    "age": 0.4
+   }
+  },
+  "villager": {
+   "name": {
+    "en": "Refugee",
+    "tr": "Mülteci"
+   },
+   "coat": "#4a3e30",
+   "trousers": "#3a3228",
+   "skirt": "longcoat",
+   "belt": true,
+   "hat": "papakha",
+   "hatColor": "#2a2622",
+   "mustache": "full",
+   "beard": "short",
+   "tallBoots": true,
+   "face": {
+    "age": 0.55
+   }
+  },
+  "kress": {
+   "name": {
+    "en": "Friedrich Kress von Kressenstein",
+    "tr": "Friedrich Kress von Kressenstein"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "breeches": true,
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "mustache": "toothbrush",
+   "hairColor": "#6a5a4a",
+   "build": 0.88,
+   "face": {
+    "long": 1.06,
+    "age": 0.4
+   }
+  },
+  "nuri": {
+   "name": {
+    "en": "Nuri Pasha",
+    "tr": "Nuri Paşa"
+   },
+   "coat": "#75694a",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "collarColor": "#6a2a22",
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "kalpak",
+   "hatColor": "#1e1c1a",
+   "mustache": "thin",
+   "hair": "short",
+   "hairColor": "#1c1612",
+   "left": "binoculars",
+   "build": 0.88,
+   "height": 1.76,
+   "face": {
+    "jaw": 0.95,
+    "long": 1.05,
+    "cheek": 1.1,
+    "age": 0
+   }
+  },
+  "volunteer": {
+   "name": {
+    "en": "Volunteer",
+    "tr": "Gönüllü"
+   },
+   "coat": "#3e3428",
+   "trousers": "#2e2a24",
+   "skirt": "longcoat",
+   "belt": true,
+   "bandolier": true,
+   "hat": "papakha",
+   "hatColor": "#1e1a18",
+   "mustache": "full",
+   "right": "rifle",
+   "tallBoots": true,
+   "face": {
+    "age": 0.35
+   }
+  }
+ },
+ "sources": [
+  "Ottoman–Azerbaijani treaty of friendship, Batum, 4 June 1918, art. 4, as summarised by 1914-1918-online and Habertürk"
+ ],
+ "shots": [
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "sea",
+    "time": "dawn",
+    "weather": "fog",
+    "anchorage": "harbour",
+    "calm": true,
+    "fogDensity": 0.0025
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "at": [
+      22,
+      -70
+     ],
+     "face": 215,
+     "speed": 2.2,
+     "ensign": "ottoman",
+     "smoke": "light"
+    },
+    {
+     "type": "ship",
+     "id": "cargo",
+     "kind": "cargo",
+     "at": [
+      -90,
+      -190
+     ],
+     "face": 70,
+     "speed": 0,
+     "ensign": "ottoman"
+    },
+    {
+     "type": "boat",
+     "id": "caique",
+     "kind": "whaler",
+     "at": [
+      -9,
+      16
+     ],
+     "face": 70,
+     "rowers": true,
+     "rowing": true,
+     "hat": "fez",
+     "path": [
+      [
+       -16,
+       20
+      ],
+      [
+       6,
+       12
+      ]
+     ],
+     "speed": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "steamer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       2.2,
+       42
+      ],
+      "look": [
+       -12,
+       12,
+       -300
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       0,
+       2.2,
+       39
+      ],
+      "look": [
+       -12,
+       12,
+       -300
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.4,
+    "en": "The Peace of Batum",
+    "tr": "Batum Barışı",
+    "sub": {
+     "en": "Batum, Black Sea coast. June 1918.",
+     "tr": "Batum, Karadeniz kıyısı. Haziran 1918."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "street",
+    "style": "balkan",
+    "time": "dawn",
+    "weather": "fog",
+    "river": true,
+    "riverW": 170,
+    "bridge": false,
+    "hills": false,
+    "trees": false,
+    "seed": 5,
+    "focusX": 0,
+    "lampsLit": true
+   },
+   "actors": [
+    {
+     "id": "s1",
+     "as": "sentry",
+     "at": [
+      -0.9,
+      8.4
+     ],
+     "face": 200,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "s2",
+     "as": "sentry",
+     "at": [
+      1.3,
+      8.3
+     ],
+     "face": 165,
+     "pose": "shoulder_arms",
+     "look": {
+      "mustache": "walrus",
+      "face": {
+       "age": 0.5
+      }
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "flag",
+     "id": "flag",
+     "flag": "ottoman",
+     "at": [
+      0.2,
+      9.2
+     ],
+     "pole": 6,
+     "w": 2.4,
+     "h": 1.6,
+     "wind": 0.3,
+     "hang": 0.8
+    },
+    {
+     "type": "ship",
+     "kind": "steamer",
+     "at": [
+      22,
+      45
+     ],
+     "y": -4.45,
+     "face": 100,
+     "speed": 0,
+     "ensign": "ottoman",
+     "smoke": "light"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "s1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9.5,
+       1.3,
+       4
+      ],
+      "look": [
+       0.2,
+       2.2,
+       9
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       -8.9,
+       1.3,
+       4.2
+      ],
+      "look": [
+       0.2,
+       2.3,
+       9
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "Forty years after losing it to Russia, the Ottoman Empire was back in Batum.",
+     "tr": "Rusya'ya kaptırılışından kırk yıl sonra Osmanlı Devleti yeniden Batum'daydı."
+    }
+   ]
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "street",
+    "style": "sarajevo",
+    "time": "dawn",
+    "weather": "fog",
+    "tram": false,
+    "lampsLit": true,
+    "seed": 12,
+    "focusX": 0,
+    "clutter": 0.5
+   },
+   "props": [
+    {
+     "type": "carriage",
+     "id": "c1",
+     "style": "brougham",
+     "horses": 2,
+     "lit": true,
+     "path": [
+      [
+       -12,
+       1.8
+      ],
+      [
+       60,
+       1.8
+      ]
+     ],
+     "speed": 2.6
+    },
+    {
+     "type": "carriage",
+     "id": "c2",
+     "style": "brougham",
+     "horses": 2,
+     "lit": true,
+     "path": [
+      [
+       -22,
+       1.8
+      ],
+      [
+       60,
+       1.8
+      ]
+     ],
+     "speed": 2.6,
+     "coat": "black"
+    },
+    {
+     "type": "carriage",
+     "id": "c3",
+     "style": "brougham",
+     "horses": 2,
+     "lit": true,
+     "path": [
+      [
+       -32,
+       1.8
+      ],
+      [
+       60,
+       1.8
+      ]
+     ],
+     "speed": 2.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "c1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       1.5,
+       -2.2
+      ],
+      "look": [
+       10,
+       2.6,
+       2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -33,
+       1.55,
+       -2
+      ],
+      "look": [
+       16,
+       2.8,
+       2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "Russia had collapsed. In late May three new republics were born south of the Caucasus:",
+     "tr": "Rusya çökmüştü. Mayıs sonunda Kafkasların güneyinde üç yeni cumhuriyet doğdu:"
+    },
+    {
+     "t": 5.8,
+     "d": 2.2,
+     "who": "narrator",
+     "en": "Georgia, Armenia and Azerbaijan.",
+     "tr": "Gürcistan, Ermenistan ve Azerbaycan."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "clear",
+    "view": "harbour",
+    "table": false,
+    "shutters": 0.6,
+    "sunElev": 30
+   },
+   "actors": [
+    {
+     "id": "halilbey",
+     "at": [
+      0,
+      -3
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "chkhenkeli"
+    },
+    {
+     "id": "vehib",
+     "at": [
+      0.85,
+      -2.95
+     ],
+     "face": -15,
+     "pose": "sit",
+     "lookAt": "d3"
+    },
+    {
+     "id": "chkhenkeli",
+     "at": [
+      -0.98,
+      -1.7
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "halilbey"
+    },
+    {
+     "id": "d2",
+     "as": "delegate",
+     "at": [
+      -0.98,
+      -0.7
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "halilbey",
+     "look": {
+      "mustache": "walrus",
+      "hairColor": "#6a6660",
+      "face": {
+       "age": 0.55
+      }
+     }
+    },
+    {
+     "id": "d3",
+     "as": "delegate",
+     "at": [
+      0.98,
+      -1.7
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "halilbey",
+     "look": {
+      "beard": "short",
+      "hairColor": "#141010"
+     }
+    },
+    {
+     "id": "d4",
+     "as": "delegate",
+     "at": [
+      0.98,
+      -0.7
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "halilbey",
+     "look": {
+      "glasses": true,
+      "hairColor": "#3a3026"
+     }
+    },
+    {
+     "id": "d5",
+     "as": "delegate",
+     "at": [
+      -0.98,
+      0.4
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "halilbey",
+     "look": {
+      "hat": "papakha",
+      "hatColor": "#2a2622",
+      "skirt": "frock"
+     }
+    },
+    {
+     "id": "d6",
+     "as": "delegate",
+     "at": [
+      0.98,
+      0.4
+     ],
+     "face": -90,
+     "pose": "sit",
+     "lookAt": "halilbey",
+     "look": {
+      "mustache": "thin",
+      "hairColor": "#2a2018"
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0,
+      -0.9
+     ],
+     "w": 1.3,
+     "d": 4,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0,
+      -1.2
+     ],
+     "y": 2.1,
+     "drop": 2.2,
+     "power": 2.5
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      0,
+      -2.55
+     ],
+     "n": 4,
+     "spread": 0.3,
+     "kind": "stack",
+     "seed": 2
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      -0.45,
+      -1.2
+     ],
+     "n": 3,
+     "kind": "loose",
+     "seed": 3
+    },
+    {
+     "type": "papers",
+     "on": "tbl",
+     "at": [
+      0.45,
+      -1.2
+     ],
+     "n": 3,
+     "kind": "loose",
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "halilbey",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.55,
+       3.6
+      ],
+      "look": [
+       0,
+       1.15,
+       -2.8
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       0.3,
+       1.52,
+       3.2
+      ],
+      "look": [
+       0,
+       1.15,
+       -2.8
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "The Ottoman terms were hard. Georgia gave up Batum, Ahıska and Ahılkelek.",
+     "tr": "Osmanlı şartları ağırdı. Gürcistan Batum'u, Ahıska'yı ve Ahılkelek'i bıraktı."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      40.8,
+      39,
+      46.8,
+      42.4
+     ],
+     "paper": "old",
+     "cities": [
+      "batum",
+      "tiflis",
+      "kars",
+      "ardahan",
+      "erivan"
+     ],
+     "rivers": [
+      "aras"
+     ],
+     "labels": [
+      {
+       "at": [
+        42.98,
+        41.64
+       ],
+       "en": "Ahıska",
+       "tr": "Ahıska",
+       "size": 0.85
+      },
+      {
+       "at": [
+        43.49,
+        41.41
+       ],
+       "en": "Ahılkelek",
+       "tr": "Ahılkelek",
+       "size": 0.85
+      },
+      {
+       "at": [
+        43.85,
+        40.79
+       ],
+       "en": "Alexandropol",
+       "tr": "Gümrü",
+       "size": 0.85
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         41.75,
+         41.85
+        ],
+        [
+         42.4,
+         41.8
+        ],
+        [
+         43,
+         41.78
+        ],
+        [
+         43.55,
+         41.52
+        ],
+        [
+         43.95,
+         41.1
+        ],
+        [
+         44.05,
+         40.8
+        ],
+        [
+         44.2,
+         40.45
+        ],
+        [
+         44.35,
+         40.2
+        ],
+        [
+         44.6,
+         39.9
+        ],
+        [
+         45.1,
+         39.5
+        ],
+        [
+         45.6,
+         38.98
+        ]
+       ],
+       "style": "border",
+       "color": "red",
+       "width": 3,
+       "t0": 0.4,
+       "t1": 4.4
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.05,
+       1.72,
+       1.6
+      ],
+      "look": [
+       0.05,
+       1.7,
+       0
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       0.06,
+       1.71,
+       1.35
+      ],
+      "look": [
+       0.06,
+       1.7,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "exposure": 0.8,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "caption",
+     "en": "4 June 1918: three separate treaties, with Georgia, Armenia and Azerbaijan.",
+     "tr": "4 Haziran 1918: Gürcistan, Ermenistan ve Azerbaycan'la üç ayrı antlaşma."
+    }
+   ]
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "day",
+    "weather": "clear",
+    "view": "harbour",
+    "table": false,
+    "shutters": 0.6,
+    "sunElev": 30
+   },
+   "actors": [
+    {
+     "id": "halilbey",
+     "at": [
+      0,
+      -3
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "t2",
+     "look": {
+      "right": "pen"
+     }
+    },
+    {
+     "id": "vehib",
+     "at": [
+      0.85,
+      -2.95
+     ],
+     "face": -15,
+     "pose": "sit",
+     "lookAt": "t2"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "long",
+     "at": [
+      0,
+      -0.9
+     ],
+     "w": 1.3,
+     "d": 4,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "document",
+     "id": "t2",
+     "on": "tbl",
+     "at": [
+      0.05,
+      -2.58
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "signature": " ",
+      "seal": true,
+      "font": "type",
+      "seed": 2
+     }
+    },
+    {
+     "type": "document",
+     "id": "t1",
+     "on": "tbl",
+     "at": [
+      -0.35,
+      -2.45
+     ],
+     "face": 15,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "signature": " ",
+      "seal": true,
+      "font": "type",
+      "seed": 1
+     }
+    },
+    {
+     "type": "document",
+     "id": "t3",
+     "on": "tbl",
+     "at": [
+      0.42,
+      -2.4
+     ],
+     "face": -12,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "…",
+      "signature": " ",
+      "seal": true,
+      "font": "type",
+      "seed": 3
+     }
+    },
+    {
+     "type": "inkwell",
+     "on": "tbl",
+     "at": [
+      0.25,
+      -2.72
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "halilbey",
+    "angle": 25,
+    "elev": 12,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.25
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "The empire gained some 20,000 square kilometres, and the use of the railway from Kars toward Persia.",
+     "tr": "İmparatorluk 20.000 kilometrekare kadar toprak ve Kars'tan İran'a uzanan demiryolunu kullanma hakkı kazandı."
+    }
+   ],
+   "key": {
+    "on": "halilbey",
+    "side": "right",
+    "angle": 35,
+    "elev": 30,
+    "power": 6,
+    "color": "#fff0d8"
+   }
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "square",
+    "preset": "generic",
+    "style": "balkan",
+    "ground": "earth",
+    "monument": false,
+    "trees": false,
+    "size": [
+     60,
+     44
+    ],
+    "time": "day",
+    "weather": "clear",
+    "sunDir": [
+     0.35,
+     0.85,
+     0.4
+    ],
+    "clutter": 1,
+    "seed": 6
+   },
+   "actors": [
+    {
+     "id": "r1",
+     "as": "refugee",
+     "at": [
+      -6.5,
+      6
+     ],
+     "face": 120,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "r2",
+     "as": "villager",
+     "at": [
+      -5.4,
+      6.6
+     ],
+     "face": 150,
+     "pose": "sit"
+    },
+    {
+     "id": "r3",
+     "as": "refugee",
+     "at": [
+      -3.2,
+      5.5
+     ],
+     "face": 200,
+     "pose": "slump",
+     "look": {
+      "hatColor": "#2a2624",
+      "face": {
+       "age": 0.7
+      }
+     }
+    },
+    {
+     "id": "g1",
+     "as": "armsoldier",
+     "at": [
+      -1.4,
+      -14.5
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "g2",
+     "as": "armsoldier",
+     "at": [
+      1.4,
+      -14.5
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "crate",
+     "at": [
+      -6.5,
+      6.12
+     ],
+     "size": 0.64
+    },
+    {
+     "type": "crate",
+     "at": [
+      -5.4,
+      6.72
+     ],
+     "size": 0.64
+    },
+    {
+     "type": "cart",
+     "kind": "hand",
+     "load": "bundles",
+     "at": [
+      -8.2,
+      4.4
+     ],
+     "face": 30,
+     "driver": false
+    },
+    {
+     "type": "cart",
+     "kind": "peasant",
+     "load": "bundles",
+     "at": [
+      7,
+      2
+     ],
+     "face": 250,
+     "horses": 0,
+     "driver": false
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 40,
+     "area": [
+      -14,
+      -8,
+      14,
+      6
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 21
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "r1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9.5,
+       1.3,
+       9.5
+      ],
+      "look": [
+       0,
+       3.2,
+       -14
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.7,
+      "pos": [
+       -8.8,
+       1.35,
+       9.2
+      ],
+      "look": [
+       0,
+       3.4,
+       -14
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "Armenia had just stopped the Ottoman advance at Sardarabad. It still had to sign.",
+     "tr": "Ermenistan Osmanlı ilerleyişini Serdarabad'da daha yeni durdurmuştu. Yine de imzalamak zorundaydı."
+    }
+   ],
+   "grade": "day",
+   "gradeOverride": {
+    "contrast": 1.2
+   }
+  },
+  {
+   "dur": 8.1,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      42.6,
+      39.3,
+      46.4,
+      41.6
+     ],
+     "paper": "old",
+     "cities": [
+      "erivan",
+      "sardarabad",
+      "kars"
+     ],
+     "rivers": [
+      "aras"
+     ],
+     "labels": [
+      {
+       "at": [
+        45.05,
+        40.62
+       ],
+       "en": "ARMENIA",
+       "tr": "ERMENİSTAN",
+       "size": 1.1
+      },
+      {
+       "at": [
+        43.85,
+        40.79
+       ],
+       "en": "Alexandropol",
+       "tr": "Gümrü",
+       "size": 0.85
+      }
+     ],
+     "zones": [
+      {
+       "pts": [
+        [
+         44.42,
+         40.05
+        ],
+        [
+         44.5,
+         40.4
+        ],
+        [
+         44.7,
+         40.72
+        ],
+        [
+         45.2,
+         40.85
+        ],
+        [
+         45.7,
+         40.62
+        ],
+        [
+         45.62,
+         40.2
+        ],
+        [
+         45.2,
+         39.9
+        ],
+        [
+         44.8,
+         39.82
+        ],
+        [
+         44.55,
+         39.9
+        ]
+       ],
+       "color": "#8a3a2a",
+       "alpha": 0.22,
+       "hatch": true,
+       "t0": 0.6,
+       "t1": 2.4
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         43.95,
+         41.1
+        ],
+        [
+         44.05,
+         40.8
+        ],
+        [
+         44.2,
+         40.45
+        ],
+        [
+         44.35,
+         40.2
+        ],
+        [
+         44.6,
+         39.9
+        ],
+        [
+         45.1,
+         39.5
+        ],
+        [
+         45.6,
+         39
+        ]
+       ],
+       "style": "border",
+       "color": "red",
+       "width": 3,
+       "t0": 2.4,
+       "t1": 5.2
+      }
+     ],
+     "pins": [
+      {
+       "at": "erivan",
+       "color": "black",
+       "t": 0.4
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.05,
+       1.72,
+       1.9
+      ],
+      "look": [
+       0.05,
+       1.68,
+       0
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.1,
+      "pos": [
+       0.08,
+       1.7,
+       1.5
+      ],
+      "look": [
+       0.08,
+       1.68,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "exposure": 0.8,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "The new republic kept about 11,000 square kilometres, crowded with refugees, with Ottoman troops a few kilometres from Yerevan.",
+     "tr": "Yeni cumhuriyete mültecilerle dolu yaklaşık 11.000 kilometrekare kaldı; Osmanlı birlikleri Erivan'a birkaç kilometre uzaktaydı."
+    }
+   ]
+  },
+  {
+   "dur": 7.5,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "day",
+    "weather": "clear",
+    "tram": true,
+    "seed": 8,
+    "focusX": 0,
+    "clutter": 0.4,
+    "sunDir": [
+     0.5,
+     0.6,
+     0.6
+    ]
+   },
+   "actors": [
+    {
+     "id": "kress",
+     "attach": {
+      "to": "horse"
+     },
+     "pose": "ride",
+     "lookAt": "col"
+    }
+   ],
+   "props": [
+    {
+     "type": "horse",
+     "id": "horse",
+     "at": [
+      0,
+      5.4
+     ],
+     "face": 290,
+     "coat": "darkbay",
+     "tack": "riding"
+    },
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "german16"
+     ],
+     "n": 60,
+     "area": [
+      -2,
+      -1.8,
+      26,
+      1.8
+     ],
+     "face": 270,
+     "mode": "march",
+     "path": [
+      [
+       6,
+       0
+      ],
+      [
+       -20,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 31
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "worker",
+      "civilian"
+     ],
+     "n": 40,
+     "area": [
+      -30,
+      8.6,
+      20,
+      11
+     ],
+     "face": 180,
+     "mode": "wave",
+     "seed": 32
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian",
+      "worker"
+     ],
+     "n": 30,
+     "area": [
+      -30,
+      -11,
+      -8,
+      -8.6
+     ],
+     "face": 0,
+     "mode": "wave",
+     "seed": 33
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6,
+       1.1,
+       4.2
+      ],
+      "look": [
+       12,
+       2.2,
+       -1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       -5.4,
+       1.12,
+       4.3
+      ],
+      "look": [
+       12,
+       2.3,
+       -1
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "Germany had taken Georgia under its protection on 28 May. It wanted Georgian manganese, and the road to Baku's oil.",
+     "tr": "Almanya 28 Mayıs'ta Gürcistan'ı himayesine almıştı. Gürcü manganezini ve Bakü petrolüne giden yolu istiyordu."
+    }
+   ],
+   "grade": "day"
+  },
+  {
+   "dur": 8.9,
+   "set": {
+    "type": "snow",
+    "place": "pass",
+    "time": "dusk",
+    "weather": "clear",
+    "snow": false,
+    "trees": 0,
+    "sunDir": [
+     -0.9,
+     0.08,
+     -0.4
+    ]
+   },
+   "actors": [
+    {
+     "id": "a1",
+     "as": "asker",
+     "at": [
+      -3,
+      1.6
+     ],
+     "face": 95,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "a2",
+     "as": "asker2",
+     "at": [
+      -4.2,
+      -1.2
+     ],
+     "face": 88,
+     "pose": "rifle_aim"
+    }
+   ],
+   "props": [
+    {
+     "type": "gun",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      -2.4,
+      -3
+     ],
+     "face": 95,
+     "smoke": false,
+     "burst": [
+      [
+       0.6,
+       2.2
+      ],
+      [
+       3.4,
+       5
+      ],
+      [
+       6.2,
+       7.4
+      ]
+     ]
+    },
+    {
+     "type": "crowd",
+     "id": "retreat",
+     "styles": [
+      "russian"
+     ],
+     "n": 30,
+     "area": [
+      -3,
+      -6,
+      8,
+      6
+     ],
+     "face": 90,
+     "mode": "run",
+     "pose": "rifle_port",
+     "path": [
+      [
+       10,
+       0
+      ],
+      [
+       40,
+       0
+      ]
+     ],
+     "speed": 2.4,
+     "seed": 41
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      16,
+      1,
+      0
+     ],
+     "n": 40,
+     "life": 8,
+     "rise": 0.5,
+     "spread": 12,
+     "size0": 2500,
+     "size1": 10000,
+     "color0": "#4a4440",
+     "color1": "#7a726a",
+     "opacity": 0.45,
+     "wind": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "a1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8.5,
+       1,
+       3.6
+      ],
+      "look": [
+       20,
+       1.4,
+       -1
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.9,
+      "pos": [
+       -8.1,
+       1,
+       3.4
+      ],
+      "look": [
+       20,
+       1.5,
+       -1
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "On 10 June Ottoman troops attacked the Georgians at Vorontsovka and took German prisoners.",
+     "tr": "10 Haziran'da Osmanlı birlikleri Vorontsovka'da Gürcülere saldırdı ve Alman esirler aldı."
+    },
+    {
+     "t": 6,
+     "d": 2.6,
+     "who": "narrator",
+     "en": "Berlin threatened to withdraw its support.",
+     "tr": "Berlin desteğini çekmekle tehdit etti."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "square",
+    "preset": "mosque",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     -0.1,
+     0.04,
+     -1
+    ],
+    "seed": 3
+   },
+   "actors": [
+    {
+     "id": "nuri",
+     "at": [
+      -3,
+      0.2
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         2.5,
+         0.2
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "a1",
+     "as": "asker",
+     "at": [
+      -2.4,
+      -1.4
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "a2",
+     "as": "asker2",
+     "at": [
+      -0.8,
+      -1.45
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "a3",
+     "as": "asker",
+     "at": [
+      0.8,
+      -1.4
+     ],
+     "face": 0,
+     "pose": "shoulder_arms",
+     "look": {
+      "mustache": "walrus",
+      "face": {
+       "age": 0.5
+      }
+     }
+    },
+    {
+     "id": "a4",
+     "as": "asker2",
+     "at": [
+      2.4,
+      -1.45
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -12,
+      -2,
+      12,
+      -1
+     ],
+     "face": 0,
+     "mode": "idle",
+     "pose": "shoulder_arms",
+     "seed": 51
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "russian"
+     ],
+     "n": 30,
+     "area": [
+      -12,
+      -6,
+      12,
+      -3.5
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 52
+    },
+    {
+     "type": "brazier",
+     "at": [
+      -5.5,
+      1.8
+     ],
+     "lit": true,
+     "power": 2.5
+    },
+    {
+     "type": "brazier",
+     "at": [
+      5.5,
+      1.8
+     ],
+     "lit": true,
+     "power": 2.5
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -5.5,
+      0.8,
+      1.8
+     ],
+     "size": 1
+    },
+    {
+     "type": "fire",
+     "at": [
+      5.5,
+      0.8,
+      1.8
+     ],
+     "size": 1,
+     "t0": 2.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nuri",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.1,
+       9.5
+      ],
+      "look": [
+       0,
+       4.5,
+       -12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       1.3,
+       1.1,
+       8.8
+      ],
+      "look": [
+       0,
+       4.6,
+       -12
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "key": {
+    "on": "nuri",
+    "side": "right",
+    "angle": 30,
+    "elev": 20,
+    "power": 5,
+    "color": "#ffc080"
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "caption",
+     "en": "Treaty with Azerbaijan, Article 4 (in summary): Ottoman armed help, if Azerbaijan asks for it.",
+     "tr": "Azerbaycan antlaşması, 4. madde (özetle): Azerbaycan isterse Osmanlı silahlı yardımı.",
+     "src": "Ottoman–Azerbaijani treaty of friendship, Batum, 4 June 1918, art. 4, as summarised by 1914-1918-online and Habertürk"
+    }
+   ],
+   "exposure": 0.7,
+   "gradeOverride": {
+    "contrast": 1.35
+   }
+  },
+  {
+   "dur": 6.1,
+   "set": {
+    "type": "square",
+    "preset": "mosque",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     -0.25,
+     0.07,
+     -0.96
+    ],
+    "seed": 3
+   },
+   "actors": [
+    {
+     "id": "nuri",
+     "at": [
+      1.8,
+      -2.4
+     ],
+     "face": 180,
+     "pose": "stand",
+     "lookAt": "v2",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -0.8,
+         -2.4
+        ]
+       ],
+       "speed": 0.6
+      },
+      {
+       "t": 4.6,
+       "look": "v1"
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "as": "volunteer",
+     "at": [
+      -1.8,
+      -4
+     ],
+     "face": 10,
+     "pose": "shoulder_arms",
+     "lookAt": "nuri"
+    },
+    {
+     "id": "v2",
+     "as": "volunteer",
+     "at": [
+      0,
+      -4.1
+     ],
+     "face": 355,
+     "pose": "shoulder_arms",
+     "lookAt": "nuri",
+     "look": {
+      "beard": "full",
+      "beardColor": "#2a2018",
+      "face": {
+       "age": 0.55
+      }
+     }
+    },
+    {
+     "id": "v3",
+     "as": "volunteer",
+     "at": [
+      1.8,
+      -4
+     ],
+     "face": 5,
+     "pose": "stand",
+     "lookAt": "nuri",
+     "look": {
+      "hatColor": "#6a5a48",
+      "bandolier": false
+     }
+    },
+    {
+     "id": "v4",
+     "as": "volunteer",
+     "at": [
+      3.5,
+      -4.05
+     ],
+     "face": 350,
+     "pose": "shoulder_arms",
+     "look": {
+      "mustache": "walrus",
+      "face": {
+       "age": 0.7
+      }
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "russian"
+     ],
+     "n": 26,
+     "area": [
+      -10,
+      -7,
+      10,
+      -5
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 53
+    },
+    {
+     "type": "brazier",
+     "at": [
+      -3.4,
+      -1.6
+     ],
+     "lit": true,
+     "power": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -3.4,
+      0.8,
+      -1.6
+     ],
+     "size": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nuri",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       1.35,
+       1.2
+      ],
+      "look": [
+       -0.4,
+       1.7,
+       -3.6
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.1,
+      "pos": [
+       2.8,
+       1.35,
+       0.9
+      ],
+      "look": [
+       -0.6,
+       1.72,
+       -3.6
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "nuri",
+    "side": "left",
+    "angle": 35,
+    "elev": 15,
+    "power": 6,
+    "color": "#ffb070"
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Enver's brother Nuri Pasha was already in Ganja, building an ‘Army of Islam’.",
+     "tr": "Enver Paşa'nın kardeşi Nuri Paşa bir ‘İslam Ordusu’ kurmak için çoktan Gence'ye gelmişti."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "square",
+    "preset": "mosque",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     -0.25,
+     0.07,
+     -0.96
+    ],
+    "seed": 3
+   },
+   "actors": [
+    {
+     "id": "nuri",
+     "at": [
+      -0.8,
+      -2.4
+     ],
+     "face": 90,
+     "pose": "stand",
+     "lookAt": [
+      40,
+      1.8,
+      -2.4
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "brazier",
+     "at": [
+      -2.4,
+      -1.4
+     ],
+     "lit": true,
+     "power": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -2.4,
+      0.8,
+      -1.4
+     ],
+     "size": 1
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "nuri",
+    "angle": -30,
+    "elev": -6,
+    "fov": 30,
+    "move": "push",
+    "amount": 0.25
+   },
+   "key": {
+    "on": "nuri",
+    "side": "left",
+    "angle": 45,
+    "elev": 5,
+    "power": 7,
+    "color": "#ffb070"
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.1,
+     "who": "narrator",
+     "en": "At Göyçay, from 27 June, it won its first battle against the forces of the Baku Commune.",
+     "tr": "27 Haziran'dan itibaren Göyçay'da Bakü Komünü'nün kuvvetlerine karşı ilk zaferini kazandı."
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "sand": "#8a7e66",
+    "thorn": 0,
+    "seed": 7,
+    "sunDir": [
+     -0.8,
+     0.35,
+     0.3
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 70,
+     "area": [
+      -50,
+      -1,
+      0,
+      1
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       18,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 61
+    },
+    {
+     "type": "mule",
+     "id": "m1",
+     "tack": "pack",
+     "speed": 1.2,
+     "path": [
+      [
+       -12,
+       -2.6
+      ],
+      [
+       30,
+       -2.6
+      ]
+     ],
+     "coat": "darkbay"
+    },
+    {
+     "type": "limber",
+     "id": "gun1",
+     "path": [
+      [
+       -4,
+       -3.2
+      ],
+      [
+       40,
+       -3.2
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "crew": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      520,
+      4,
+      -30
+     ],
+     "n": 24,
+     "life": 24,
+     "rise": 0.3,
+     "spread": 220,
+     "size0": 30000,
+     "size1": 80000,
+     "color0": "#b86a30",
+     "color1": "#4a2a1c",
+     "opacity": 0.16,
+     "wind": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.3,
+       4
+      ],
+      "look": [
+       14,
+       2.6,
+       -2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       4.6,
+       0.3,
+       4
+      ],
+      "look": [
+       14.6,
+       2.6,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.4,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "Batum marked the high tide of Ottoman fortunes in the war.",
+     "tr": "Batum, savaşta Osmanlı talihinin en yüksek noktasıydı."
+    }
+   ],
+   "gradeOverride": {
+    "fogDensity": 0.0004
+   }
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "sand": "#8a7e66",
+    "thorn": 0,
+    "seed": 7,
+    "sunDir": [
+     -0.8,
+     0.35,
+     0.3
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "col",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 160,
+     "area": [
+      -110,
+      -1,
+      0,
+      1
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       26,
+       0
+      ],
+      [
+       70,
+       0
+      ]
+     ],
+     "speed": 1.2,
+     "seed": 62
+    },
+    {
+     "type": "limber",
+     "id": "gun1",
+     "path": [
+      [
+       0,
+       -3.2
+      ],
+      [
+       40,
+       -3.2
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "crew": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      520,
+      4,
+      -30
+     ],
+     "n": 24,
+     "life": 24,
+     "rise": 0.3,
+     "spread": 220,
+     "size0": 30000,
+     "size1": 80000,
+     "color0": "#b86a30",
+     "color1": "#4a2a1c",
+     "opacity": 0.16,
+     "wind": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       1.2,
+       8
+      ],
+      "look": [
+       60,
+       3,
+       -2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -72,
+       22,
+       20
+      ],
+      "look": [
+       60,
+       0,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.35,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "Now the race for Baku had begun: against the Bolsheviks, against the British, and against Germany, the empire's own ally.",
+     "tr": "Artık Bakü için yarış başlamıştı: Bolşeviklere, İngilizlere ve imparatorluğun kendi müttefiki Almanya'ya karşı."
+    }
+   ],
+   "out": "fade",
+   "gradeOverride": {
+    "fogDensity": 0.0004
+   }
+  }
+ ]
+}

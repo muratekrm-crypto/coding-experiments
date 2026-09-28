@@ -5,7 +5,7 @@
   "tr": "Kafkasya'da Üç Bayrak"
  },
  "grade": "lamp",
- "poster": 24,
+ "poster": 25.5,
  "cast": {
   "halilbey": {
    "name": {
@@ -269,8 +269,8 @@
    "breeches": true,
    "tallBoots": true,
    "hat": "kalpak",
-   "hatColor": "#3a3834",
-   "mustache": "upturned",
+   "hatColor": "#1e1c1a",
+   "mustache": "thin",
    "hair": "short",
    "hairColor": "#1c1612",
    "build": 0.9,
@@ -360,7 +360,8 @@
     "hills": false,
     "seed": 5,
     "focusX": -4,
-    "clutter": 0.7
+    "clutter": 0.7,
+    "trees": false
    },
    "props": [
     {
@@ -368,10 +369,10 @@
      "id": "flag",
      "flag": "ottoman",
      "at": [
-      -4,
+      -5,
       9.2
      ],
-     "pole": 9,
+     "pole": 7.5,
      "w": 2.6,
      "h": 1.7,
      "wind": 1.2
@@ -395,8 +396,8 @@
      "id": "steamer",
      "kind": "steamer",
      "at": [
-      -20,
-      95
+      40,
+      110
      ],
      "y": -4.45,
      "face": 80,
@@ -426,9 +427,9 @@
      ],
      "n": 8,
      "area": [
-      -11,
+      -12,
       7.6,
-      -6,
+      -7,
       9.4
      ],
      "face": 200,
@@ -459,13 +460,13 @@
      {
       "t": 0,
       "pos": [
-       -16,
-       6.5,
-       2
+       -4,
+       5.8,
+       -1
       ],
       "look": [
-       8,
-       1,
+       18,
+       1.8,
        40
       ],
       "fov": 44
@@ -473,13 +474,13 @@
      {
       "t": 4.8,
       "pos": [
-       -15.2,
-       6.3,
-       2.4
+       -3.4,
+       5.65,
+       -0.6
       ],
       "look": [
-       8.5,
-       1,
+       18.5,
+       1.8,
        40
       ],
       "fov": 44
@@ -496,7 +497,12 @@
      "tr": "Batum, Mayıs 1918"
     }
    },
-   "in": "fade"
+   "in": "fade",
+   "exposure": 0.75,
+   "gradeOverride": {
+    "contrast": 1.25
+   },
+   "grade": "overcast"
   },
   {
    "dur": 3.7,
@@ -774,7 +780,7 @@
    "key": {
     "on": "halilbey",
     "side": "left",
-    "power": 6
+    "power": 8
    },
    "subs": [
     {
@@ -868,35 +874,39 @@
   {
    "dur": 4.9,
    "set": {
-    "type": "snow",
-    "place": "allahuekber",
+    "type": "desert",
+    "terrain": "flat",
     "time": "day",
     "weather": "clear",
-    "snow": false,
-    "trees": 0,
     "sunDir": [
-     0.8,
-     0.4,
-     -0.45
-    ]
+     0.6,
+     0.35,
+     -0.7
+    ],
+    "sand": "#6a5e46",
+    "thorn": 1.2,
+    "railway": {
+     "x": 0
+    },
+    "seed": 4
    },
    "actors": [
     {
      "id": "a1",
      "as": "asker",
      "at": [
-      2.6,
-      0.2
+      -5.2,
+      -6.5
      ],
-     "face": 95,
+     "face": 2,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0,
        "walk": [
         [
-         8.2,
-         -0.2
+         -5,
+         -0.8
         ]
        ],
        "speed": 1.2
@@ -907,18 +917,18 @@
      "id": "a2",
      "as": "asker2",
      "at": [
-      1.6,
-      1.2
+      -6.4,
+      -7.8
      ],
-     "face": 95,
+     "face": 0,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.2,
        "walk": [
         [
-         7,
-         0.8
+         -6.3,
+         -2.2
         ]
        ],
        "speed": 1.2
@@ -929,18 +939,18 @@
      "id": "a3",
      "as": "asker",
      "at": [
-      0.2,
-      -0.3
+      -5.1,
+      -9.6
      ],
-     "face": 95,
+     "face": 358,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.1,
        "walk": [
         [
-         5.6,
-         -0.6
+         -5,
+         -3.9
         ]
        ],
        "speed": 1.2
@@ -957,18 +967,18 @@
      "id": "a4",
      "as": "asker2",
      "at": [
-      -1.2,
-      1
+      -6.3,
+      -11.2
      ],
-     "face": 95,
+     "face": 0,
      "pose": "shoulder_arms",
      "acts": [
       {
        "t": 0.4,
        "walk": [
         [
-         4.2,
-         0.9
+         -6.2,
+         -5.6
         ]
        ],
        "speed": 1.2
@@ -983,22 +993,22 @@
      "styles": [
       "ottoman"
      ],
-     "n": 70,
+     "n": 90,
      "area": [
-      -30,
-      -1.2,
-      -3,
-      1.5
+      -1.3,
+      -60,
+      1.3,
+      0
      ],
-     "face": 90,
+     "face": 0,
      "mode": "march",
      "path": [
       [
-       0,
-       0
+       -5.7,
+       -14
       ],
       [
-       10,
+       -5.7,
        0
       ]
      ],
@@ -1010,19 +1020,19 @@
     {
      "type": "smoke",
      "at": [
-      -14,
-      0.4,
-      0.5
+      -5.7,
+      0.5,
+      -30
      ],
-     "n": 24,
-     "life": 6,
-     "rise": 0.25,
-     "spread": 10,
-     "size0": 900,
-     "size1": 3400,
+     "n": 30,
+     "life": 7,
+     "rise": 0.3,
+     "spread": 14,
+     "size0": 1200,
+     "size1": 4600,
      "color0": "#8a7c62",
-     "color1": "#a89a80",
-     "opacity": 0.22,
+     "color1": "#b0a286",
+     "opacity": 0.25,
      "wind": 0.5
     }
    ],
@@ -1033,28 +1043,28 @@
      {
       "t": 0,
       "pos": [
-       12,
-       3.9,
-       -6
-      ],
-      "look": [
-       0,
+       -2.6,
        0.8,
        4
+      ],
+      "look": [
+       -5.6,
+       1.7,
+       -16
       ],
       "fov": 40
      },
      {
       "t": 4.9,
       "pos": [
-       12.6,
-       3.9,
-       -5.8
+       -2.5,
+       0.85,
+       4.4
       ],
       "look": [
-       1.5,
-       0.9,
-       4
+       -5.6,
+       1.75,
+       -16
       ],
       "fov": 40
      }
@@ -1068,7 +1078,11 @@
      "en": "Four days later Ottoman troops took Alexandropol and marched on Erivan.",
      "tr": "Dört gün sonra Osmanlı birlikleri Gümrü'yü aldı ve Erivan'a yürüdü."
     }
-   ]
+   ],
+   "gradeOverride": {
+    "contrast": 1.35
+   },
+   "exposure": 0.7
   },
   {
    "dur": 6,
@@ -1259,7 +1273,11 @@
      "tr": "Askerler, mülteciler ve köylüler karşı taarruza geçti."
     }
    ],
-   "exposure": 0.85
+   "exposure": 0.85,
+   "grade": "dawn",
+   "gradeOverride": {
+    "contrast": 1.3
+   }
   },
   {
    "dur": 5.5,
@@ -1298,75 +1316,6 @@
       "right": null,
       "left": "binoculars"
      }
-    },
-    {
-     "id": "s1",
-     "as": "armsoldier",
-     "at": [
-      70,
-      -3
-     ],
-     "face": 270,
-     "pose": "rifle_port",
-     "acts": [
-      {
-       "t": 0,
-       "walk": [
-        [
-         57,
-         -3.5
-        ]
-       ],
-       "speed": 1.4
-      }
-     ]
-    },
-    {
-     "id": "s2",
-     "as": "villager",
-     "at": [
-      72,
-      3
-     ],
-     "face": 270,
-     "pose": "rifle_port",
-     "acts": [
-      {
-       "t": 0.3,
-       "walk": [
-        [
-         59,
-         3.5
-        ]
-       ],
-       "speed": 1.35
-      }
-     ]
-    },
-    {
-     "id": "s3",
-     "as": "armsoldier",
-     "at": [
-      76,
-      5.5
-     ],
-     "face": 270,
-     "pose": "rifle_port",
-     "acts": [
-      {
-       "t": 0.1,
-       "walk": [
-        [
-         62,
-         6
-        ]
-       ],
-       "speed": 1.4
-      }
-     ],
-     "look": {
-      "beard": "none"
-     }
     }
    ],
    "props": [
@@ -1389,7 +1338,7 @@
      "pose": "rifle_port",
      "path": [
       [
-       92,
+       84,
        2
       ],
       [
@@ -1425,8 +1374,8 @@
    "cam": {
     "type": "medium",
     "on": "silikyan",
-    "angle": -70,
-    "elev": -10,
+    "angle": -55,
+    "elev": -8,
     "fov": 34,
     "move": "push",
     "amount": 0.2
@@ -1447,7 +1396,12 @@
      "en": "Armenian tradition says the church bells around Etchmiadzin rang to call them.",
      "tr": "Ermeni geleneğine göre Eçmiyazin çevresindeki kiliselerin çanları onları çağırdı."
     }
-   ]
+   ],
+   "exposure": 0.75,
+   "grade": "dawn",
+   "gradeOverride": {
+    "contrast": 1.3
+   }
   },
   {
    "dur": 4.4,
@@ -1574,30 +1528,30 @@
      {
       "t": 0,
       "pos": [
-       3.6,
-       0.6,
-       2.2
+       3.3,
+       1.1,
+       -2.2
       ],
       "look": [
        -2.1,
-       1.45,
-       0.4
+       1.4,
+       2.2
       ],
-      "fov": 34
+      "fov": 36
      },
      {
       "t": 4.4,
       "pos": [
-       3.4,
-       0.62,
-       2
+       3.2,
+       1.1,
+       -1.9
       ],
       "look": [
        -2.1,
-       1.45,
-       0.5
+       1.4,
+       2.3
       ],
-      "fov": 34
+      "fov": 36
      }
     ]
    },
@@ -1609,7 +1563,12 @@
      "en": "After days of fighting the Ottoman column fell back.",
      "tr": "Günlerce süren çarpışmalardan sonra Osmanlı kolu geri çekildi."
     }
-   ]
+   ],
+   "exposure": 0.8,
+   "grade": "dawn",
+   "gradeOverride": {
+    "contrast": 1.3
+   }
   },
   {
    "dur": 4.2,
@@ -1636,8 +1595,8 @@
      "id": "cases",
      "kind": "cases",
      "at": [
-      2.4,
-      5.2
+      2,
+      4.6
      ],
      "r": 0.6
     }
@@ -1646,20 +1605,39 @@
     {
      "type": "smoke",
      "at": [
-      8,
-      2,
-      -70
+      -45,
+      4,
+      -140
      ],
-     "n": 26,
+     "n": 30,
+     "life": 14,
+     "rise": 0.8,
+     "spread": 40,
+     "size0": 5000,
+     "size1": 20000,
+     "color0": "#3a3230",
+     "color1": "#6a5e56",
+     "opacity": 0.45,
+     "wind": 1
+    },
+    {
+     "type": "smoke",
+     "at": [
+      10,
+      2,
+      -50
+     ],
+     "n": 20,
      "life": 12,
-     "rise": 0.6,
-     "spread": 30,
+     "rise": 0.5,
+     "spread": 25,
      "size0": 3000,
-     "size1": 14000,
+     "size1": 12000,
      "color0": "#5a5048",
      "color1": "#8a7e70",
-     "opacity": 0.3,
-     "wind": 1.2
+     "opacity": 0.25,
+     "wind": 1.2,
+     "seed": 3
     }
    ],
    "cam": {
@@ -1669,13 +1647,13 @@
      {
       "t": 0,
       "pos": [
-       3.6,
-       0.7,
+       2.9,
+       1.6,
        8
       ],
       "look": [
-       0.5,
-       1.2,
+       0.3,
+       1,
        -60
       ],
       "fov": 42
@@ -1683,13 +1661,13 @@
      {
       "t": 4.2,
       "pos": [
-       3.6,
-       0.75,
+       2.9,
+       1.6,
        7.4
       ],
       "look": [
-       0.5,
-       1.25,
+       0.3,
+       1.05,
        -60
       ],
       "fov": 42
@@ -1933,30 +1911,30 @@
      {
       "t": 0,
       "pos": [
-       1.2,
-       2.3,
-       -4.6
+       0.9,
+       1.7,
+       -3.4
       ],
       "look": [
        0,
-       1.3,
+       1.4,
        3
       ],
-      "fov": 44
+      "fov": 40
      },
      {
       "t": 4.7,
       "pos": [
-       1,
-       2.3,
-       -4.9
+       0.8,
+       1.7,
+       -3.7
       ],
       "look": [
        0,
-       1.35,
+       1.45,
        3
       ],
-      "fov": 44
+      "fov": 40
      }
     ]
    },
@@ -1976,7 +1954,8 @@
     "elev": 35,
     "power": 5
    },
-   "fill": 0.25
+   "fill": 0.25,
+   "exposure": 1.2
   },
   {
    "dur": 7.4,
@@ -2179,30 +2158,31 @@
     "focusX": 0,
     "clutter": 0.5,
     "sunDir": [
-     0.4,
-     0.5,
-     0.75
-    ]
+     -0.5,
+     0.55,
+     0.65
+    ],
+    "trees": false
    },
    "actors": [
     {
      "id": "gs1",
      "as": "german",
      "at": [
-      -0.6,
-      8.2
+      -0.4,
+      8
      ],
-     "face": 250,
+     "face": 240,
      "pose": "shoulder_arms"
     },
     {
      "id": "gs2",
      "as": "german",
      "at": [
-      2.2,
-      8.4
+      2,
+      8.2
      ],
-     "face": 250,
+     "face": 235,
      "pose": "shoulder_arms"
     }
    ],
@@ -2215,9 +2195,9 @@
       0.8,
       9.2
      ],
-     "pole": 9,
-     "w": 2.6,
-     "h": 1.7,
+     "pole": 6,
+     "w": 2.4,
+     "h": 1.6,
      "wind": 1.1
     },
     {
@@ -2241,28 +2221,28 @@
      {
       "t": 0,
       "pos": [
-       -9,
+       -7.6,
        1,
-       6
+       4.8
       ],
       "look": [
        0.8,
-       4.8,
-       9.2
+       2.6,
+       9
       ],
       "fov": 44
      },
      {
       "t": 4.8,
       "pos": [
-       -8.4,
+       -7.1,
        1,
-       6.2
+       5
       ],
       "look": [
        0.8,
-       5,
-       9.2
+       2.7,
+       9
       ],
       "fov": 44
      }
@@ -2276,7 +2256,11 @@
      "en": "Two days later, at Poti, Georgia placed itself under German protection.",
      "tr": "İki gün sonra Poti'de Gürcistan kendini Alman himayesine soktu."
     }
-   ]
+   ],
+   "gradeOverride": {
+    "contrast": 1.2
+   },
+   "exposure": 0.85
   },
   {
    "dur": 10.1,
@@ -2496,32 +2480,36 @@
    "dur": 7,
    "set": {
     "type": "station",
-    "kind": "canopy",
+    "kind": "halt",
     "style": "petrograd",
     "time": "day",
     "weather": "clear",
-    "train": true,
     "clutter": 0.6,
     "name": "ЕЛИСАВЕТПОЛЬ",
-    "focusX": 0
+    "focusX": 0,
+    "sunDir": [
+     0.3,
+     0.6,
+     0.75
+    ]
    },
    "actors": [
     {
      "id": "nuri",
      "at": [
-      0.4,
-      -2.2
+      0.5,
+      -2
      ],
-     "face": 20,
+     "face": 8,
      "pose": "behind",
-     "lookAt": "v2"
+     "lookAt": "v1"
     },
     {
      "id": "o1",
      "as": "ottofficer",
      "at": [
-      -2.2,
-      -3.6
+      -2.4,
+      -3.7
      ],
      "face": 60,
      "pose": "stand",
@@ -2530,8 +2518,8 @@
        "t": 0.3,
        "walk": [
         [
-         -1.2,
-         -2.6
+         -1.4,
+         -2.8
         ]
        ],
        "speed": 0.9
@@ -2542,8 +2530,8 @@
      "id": "o2",
      "as": "ottofficer",
      "at": [
-      -3.4,
-      -3.8
+      -3.6,
+      -3.9
      ],
      "face": 60,
      "pose": "stand",
@@ -2552,8 +2540,8 @@
        "t": 1,
        "walk": [
         [
-         -2.4,
-         -2.9
+         -2.6,
+         -3.1
         ]
        ],
        "speed": 0.9
@@ -2570,10 +2558,10 @@
      "id": "v1",
      "as": "volunteer",
      "at": [
-      -1.4,
-      1.6
+      -0.8,
+      2
      ],
-     "face": 170,
+     "face": 175,
      "pose": "shoulder_arms",
      "lookAt": "nuri"
     },
@@ -2581,10 +2569,10 @@
      "id": "v2",
      "as": "volunteer",
      "at": [
-      0.5,
-      2
+      2.2,
+      2.4
      ],
-     "face": 190,
+     "face": 195,
      "pose": "stand",
      "lookAt": "nuri",
      "look": {
@@ -2599,10 +2587,10 @@
      "id": "v3",
      "as": "volunteer",
      "at": [
-      2,
-      1.5
+      3.4,
+      1.2
      ],
-     "face": 200,
+     "face": 215,
      "pose": "shoulder_arms",
      "lookAt": "nuri",
      "look": {
@@ -2618,16 +2606,50 @@
       "russian",
       "worker"
      ],
-     "n": 40,
+     "n": 22,
      "area": [
-      -9,
-      2.4,
-      9,
-      5
+      -10,
+      0.8,
+      -2.2,
+      3.6
      ],
-     "face": 180,
+     "face": 170,
      "mode": "idle",
      "seed": 14
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "russian",
+      "worker"
+     ],
+     "n": 18,
+     "area": [
+      4.5,
+      0.4,
+      11,
+      3.6
+     ],
+     "face": 200,
+     "mode": "idle",
+     "seed": 15
+    },
+    {
+     "type": "train",
+     "id": "train",
+     "at": [
+      24,
+      -5.5
+     ],
+     "face": 90,
+     "livery": "russian",
+     "cars": [
+      "passenger",
+      "passenger",
+      "passenger",
+      "van"
+     ],
+     "smoke": "light"
     }
    ],
    "fx": [
@@ -2642,30 +2664,30 @@
      {
       "t": 0,
       "pos": [
-       5.5,
-       1.5,
-       -0.2
+       0.55,
+       1.62,
+       4.9
       ],
       "look": [
-       0,
-       2.1,
-       -0.2
+       0.4,
+       1.6,
+       -2
       ],
-      "fov": 40
+      "fov": 25
      },
      {
       "t": 7,
       "pos": [
-       5,
-       1.5,
-       -0.1
+       0.55,
+       1.62,
+       4.4
       ],
       "look": [
-       0,
-       2.15,
-       -0.2
+       0.4,
+       1.62,
+       -2
       ],
-      "fov": 38
+      "fov": 24
      }
     ]
    },
@@ -2677,7 +2699,15 @@
      "en": "Baku was in Bolshevik hands. At Ganja, Nuri Paşa had begun raising the Army of Islam to take it.",
      "tr": "Bakü Bolşeviklerin elindeydi. Gence'de Nuri Paşa onu almak için Kafkas İslam Ordusu'nu kurmaya başlamıştı."
     }
-   ]
+   ],
+   "key": {
+    "on": "nuri",
+    "side": "right",
+    "angle": 30,
+    "elev": 25,
+    "power": 7
+   },
+   "fill": 0.3
   },
   {
    "dur": 7.8,
@@ -2882,205 +2912,156 @@
   {
    "dur": 6,
    "set": {
-    "type": "room",
-    "style": "hq",
-    "time": "night",
-    "weather": "clear",
-    "chandelier": false,
-    "lamps": false,
-    "desk": false,
-    "table": false,
-    "dress": "sparse"
-   },
-   "actors": [
-    {
-     "id": "am2",
-     "as": "armmember",
-     "at": [
-      0.95,
-      0.3
+    "type": "map",
+    "view": "wall",
+    "map": {
+     "region": [
+      41,
+      39,
+      47.2,
+      42.3
      ],
-     "face": -80,
-     "pose": "sit_lean",
-     "lookAt": "map",
-     "look": {
-      "glasses": true,
-      "hairColor": "#8a8680",
-      "face": {
-       "age": 0.6
+     "paper": "old",
+     "cities": [
+      "batum",
+      "tiflis",
+      "kars",
+      "erivan",
+      "sardarabad"
+     ],
+     "labels": [
+      {
+       "at": [
+        43.5,
+        40.98
+       ],
+       "en": "Alexandropol",
+       "tr": "Gümrü",
+       "size": 0.9
+      },
+      {
+       "at": [
+        44.8,
+        40.98
+       ],
+       "en": "Karakilisa",
+       "tr": "Karakilise",
+       "size": 0.9
+      },
+      {
+       "at": [
+        45.25,
+        40.35
+       ],
+       "en": "L. Sevan",
+       "tr": "Gökçe Gölü",
+       "size": 0.8,
+       "italic": true
+      },
+      {
+       "at": [
+        46.36,
+        40.68
+       ],
+       "en": "Ganja",
+       "tr": "Gence",
+       "size": 0.9
       }
-     }
-    }
-   ],
-   "props": [
-    {
-     "type": "table",
-     "id": "tbl",
-     "kind": "plain",
-     "at": [
-      0,
-      0.4
      ],
-     "w": 1.4,
-     "d": 2.2
-    },
-    {
-     "type": "oillamp",
-     "id": "lamp",
-     "kind": "table",
-     "on": "tbl",
-     "at": [
-      0.25,
-      0.3
-     ],
-     "power": 3.5,
-     "flicker": 0.3
-    },
-    {
-     "type": "mapsheet",
-     "id": "map",
-     "on": "tbl",
-     "at": [
-      -0.15,
-      0.75
-     ],
-     "w": 0.8,
-     "face": 0,
-     "map": {
-      "region": [
-       42.3,
-       39.5,
-       46.5,
-       41.9
-      ],
-      "paper": "old",
-      "cities": [
-       "erivan",
-       "sardarabad",
-       "kars",
-       "tiflis"
-      ],
-      "labels": [
-       {
-        "at": [
+     "lines": [
+      {
+       "pts": [
+        [
          43.85,
-         40.79
+         40.76
         ],
-        "en": "Alexandropol",
-        "tr": "Gümrü",
-        "size": 0.9
-       },
-       {
-        "at": [
-         44.49,
-         40.84
+        [
+         43.93,
+         40.45
         ],
-        "en": "Karakilisa",
-        "tr": "Karakilise",
-        "size": 0.9
-       },
-       {
-        "at": [
-         45.25,
-         40.35
+        [
+         44.02,
+         40.17
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 2.5,
+       "t0": 0.4,
+       "t1": 2
+      },
+      {
+       "pts": [
+        [
+         43.88,
+         40.78
         ],
-        "en": "L. Sevan",
-        "tr": "Gökçe Gölü",
-        "size": 0.8,
-        "italic": true
-       }
-      ],
-      "lines": [
-       {
-        "pts": [
-         [
-          43.85,
-          40.76
-         ],
-         [
-          43.93,
-          40.45
-         ],
-         [
-          44.02,
-          40.17
-         ]
+        [
+         44.2,
+         40.64
         ],
-        "style": "arrow",
-        "color": "black",
-        "width": 2.5,
-        "t0": 0.4,
-        "t1": 2
-       },
-       {
-        "pts": [
-         [
-          43.88,
-          40.78
-         ],
-         [
-          44.2,
-          40.64
-         ],
-         [
-          44.36,
-          40.55
-         ],
-         [
-          44.46,
-          40.25
-         ]
+        [
+         44.36,
+         40.55
         ],
-        "style": "arrow",
-        "color": "black",
-        "width": 2.5,
-        "t0": 1.2,
-        "t1": 3
-       },
-       {
-        "pts": [
-         [
-          43.9,
-          40.8
-         ],
-         [
-          44.2,
-          40.83
-         ],
-         [
-          44.44,
-          40.81
-         ]
+        [
+         44.46,
+         40.25
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 2.5,
+       "t0": 1.2,
+       "t1": 3
+      },
+      {
+       "pts": [
+        [
+         43.9,
+         40.8
         ],
-        "style": "arrow",
-        "color": "black",
-        "width": 2.5,
-        "t0": 2,
-        "t1": 3.6
-       }
-      ],
-      "pins": [
-       {
-        "at": "erivan",
-        "color": "red",
-        "t": 3.4
-       }
-      ]
-     }
-    },
-    {
-     "type": "papers",
-     "on": "tbl",
-     "at": [
-      0.4,
-      1.2
+        [
+         44.2,
+         40.83
+        ],
+        [
+         44.44,
+         40.81
+        ]
+       ],
+       "style": "arrow",
+       "color": "black",
+       "width": 2.5,
+       "t0": 2,
+       "t1": 3.6
+      }
      ],
-     "n": 5,
-     "spread": 0.4,
-     "kind": "telegrams",
-     "seed": 6
-    }
-   ],
+     "pins": [
+      {
+       "at": "erivan",
+       "color": "red",
+       "t": 3.4
+      }
+     ],
+     "rivers": [
+      "aras"
+     ],
+     "names": [
+      {
+       "at": [
+        44.3,
+        39.7
+       ],
+       "en": "Ararat",
+       "tr": "Ağrı Dağı",
+       "size": 0.8,
+       "italic": true
+      }
+     ]
+    },
+    "time": "night"
+   },
    "cam": {
     "type": "keys",
     "on": "map",
@@ -3088,42 +3069,33 @@
      {
       "t": 0,
       "pos": [
-       -0.35,
-       1.75,
-       1.5
+       0.04,
+       1.72,
+       1.75
       ],
       "look": [
-       -0.15,
-       0.78,
-       0.72
+       0.04,
+       1.68,
+       0
       ],
-      "fov": 38
+      "fov": 36
      },
      {
       "t": 6,
       "pos": [
-       -0.3,
-       1.6,
-       1.3
+       0.02,
+       1.7,
+       1.35
       ],
       "look": [
-       -0.12,
-       0.78,
-       0.7
+       0.05,
+       1.68,
+       0
       ],
       "fov": 36
      }
     ]
    },
-   "key": {
-    "on": "map",
-    "side": "right",
-    "angle": 20,
-    "elev": 30,
-    "power": 2.5,
-    "color": "#ffc888"
-   },
-   "grade": "lamp",
    "subs": [
     {
      "t": 0.4,
@@ -3149,32 +3121,32 @@
     "seed": 17,
     "focusX": 0,
     "clutter": 0.8,
-    "moon": 1.3,
-    "length": 100
+    "moon": 0.4,
+    "length": 100,
+    "fogDensity": 0.0015
    },
    "actors": [
     {
      "id": "rf1",
      "as": "refugee",
      "at": [
-      1.8,
-      6.1
+      6,
+      5
      ],
      "face": 185,
-     "pose": "slump"
+     "pose": "sit_lean"
     },
     {
      "id": "child",
      "as": "refugee",
      "at": [
-      2.45,
-      6
+      6.75,
+      4.95
      ],
      "face": 200,
-     "pose": "slump",
+     "pose": "sit",
      "scale": 0.6,
      "look": {
-      "hat": "keffiyeh",
       "hatColor": "#4a3e36",
       "skirtColor": "#3a302a",
       "face": {
@@ -3186,11 +3158,11 @@
      "id": "rf2",
      "as": "villager",
      "at": [
-      4.6,
-      6.2
+      8.9,
+      5.2
      ],
      "face": 175,
-     "pose": "slump",
+     "pose": "sit_lean",
      "look": {
       "right": null
      }
@@ -3199,11 +3171,11 @@
      "id": "rf3",
      "as": "refugee",
      "at": [
-      6.5,
-      -6.1
+      9.5,
+      -5.3
      ],
      "face": 10,
-     "pose": "slump",
+     "pose": "sit_lean",
      "look": {
       "hatColor": "#2a2624",
       "face": {
@@ -3215,8 +3187,8 @@
      "id": "rf4",
      "as": "villager",
      "at": [
-      9,
-      -6.2
+      12,
+      -5.4
      ],
      "face": 350,
      "pose": "sit",
@@ -3228,11 +3200,51 @@
    ],
    "props": [
     {
+     "type": "crate",
+     "at": [
+      6,
+      5.12
+     ],
+     "size": 0.64
+    },
+    {
+     "type": "crate",
+     "at": [
+      6.75,
+      5.02
+     ],
+     "size": 0.4
+    },
+    {
+     "type": "crate",
+     "at": [
+      8.9,
+      5.32
+     ],
+     "size": 0.64
+    },
+    {
+     "type": "crate",
+     "at": [
+      9.5,
+      -5.42
+     ],
+     "size": 0.64
+    },
+    {
+     "type": "trunk",
+     "at": [
+      12,
+      -5.55
+     ],
+     "face": 90
+    },
+    {
      "type": "brazier",
      "id": "brazier",
      "at": [
-      3.2,
-      4.9
+      7.3,
+      3.9
      ],
      "lit": true,
      "power": 2.2
@@ -3242,8 +3254,8 @@
      "kind": "peasant",
      "load": "bundles",
      "at": [
-      14,
-      3.2
+      18,
+      2.8
      ],
      "face": 90,
      "horses": 0,
@@ -3254,9 +3266,9 @@
     {
      "type": "fire",
      "at": [
-      3.2,
+      7.3,
       0.75,
-      4.9
+      3.9
      ],
      "size": 1
     }
@@ -3268,28 +3280,28 @@
      {
       "t": 0,
       "pos": [
-       -6,
-       0.7,
-       2
+       3,
+       0.75,
+       2.2
       ],
       "look": [
        20,
-       5.5,
-       0.5
+       4.5,
+       8
       ],
       "fov": 44
      },
      {
       "t": 10,
       "pos": [
-       -4.8,
-       0.75,
-       2.2
+       3.6,
+       0.8,
+       2.3
       ],
       "look": [
        20,
-       6,
-       0.5
+       5,
+       8
       ],
       "fov": 44
      }
@@ -3316,10 +3328,10 @@
    "out": "fade",
    "key": {
     "on": "rf1",
-    "side": "right",
-    "angle": 60,
-    "elev": 10,
-    "power": 5,
+    "side": "left",
+    "angle": 20,
+    "elev": 0,
+    "power": 8,
     "color": "#ffb070"
    }
   }

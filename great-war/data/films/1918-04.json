@@ -1,0 +1,308 @@
+{
+  "id": "1918-04",
+  "title": { "en": "Backs to the Wall", "tr": "Sırtımız Duvarda" },
+  "grade": "overcast",
+  "poster": 58.6,
+  "cast": {
+    "portuguese": { "name": { "en": "Portuguese soldier", "tr": "Portekizli asker" }, "coat": "#5c6670", "trousers": "#5c6670", "skirt": "tunic", "belt": true, "collar": "high", "puttees": "#4c545c", "hat": "brodie", "hatColor": "#5a5e56", "right": "rifle", "mustache": "full", "face": { "age": 0.1 } },
+    "storm": { "ref": "soldier-german", "name": { "en": "German soldier", "tr": "Alman askeri" } },
+    "tommy": { "ref": "soldier-british" },
+    "civilian": { "ref": "civilian" },
+    "woman": { "ref": "woman" },
+    "haig": { "ref": "haig", "hat": "none" },
+    "staff": { "name": { "en": "Staff officer", "tr": "Kurmay subay" }, "coat": "#6f6446", "skirt": "tunic", "belt": true, "strap": true, "collar": "low", "collarColor": "#8a2a22", "tallBoots": true, "hat": "peaked", "hatColor": "#6f6446", "mustache": "thin", "hairColor": "#5a4a3a" },
+    "aussie": { "ref": "soldier-british", "name": { "en": "Australian soldier", "tr": "Avustralyalı asker" }, "coat": "#6a5c40", "puttees": "#5e5238" },
+    "aussieofficer": { "ref": "soldier-british", "name": { "en": "Australian officer", "tr": "Avustralyalı subay" }, "coat": "#6a5c40", "strap": true, "hat": "none", "right": "none", "mustache": "none", "hairColor": "#6a5238", "face": { "age": 0.05 } },
+    "poilu": { "ref": "soldier-french" },
+    "alpine": { "ref": "soldier-german", "name": { "en": "German Alpine Corps soldier", "tr": "Alman Alp Kolordusu askeri" } }
+  },
+  "sources": [
+    "Haig, Special Order of the Day, 11 April 1918"
+  ],
+  "shots": [
+    {
+      "dur": 5,
+      "set": { "type": "trench", "army": "british", "revet": "bags", "ground": "flanders", "water": 0.7, "time": "night", "weather": "fog", "flares": [] },
+      "actors": [
+        { "id": "portuguese", "at": [0.2,-0.85], "face": 180, "pose": "rifle_port" },
+        { "id": "port2", "as": "portuguese", "at": [-1.8,-0.85], "face": 175, "pose": "stand", "look": { "mustache": "none" } }
+      ],
+      "props": [
+        { "type": "oillamp", "kind": "hurricane", "at": [-1.2,-1.35,0.2], "power": 1.6 }
+      ],
+      "cam": { "type": "keys", "on": "portuguese", "keys": [ { "t": 0, "pos": [3.9,-0.45,0.35], "look": [-1.5,0.1,-0.6], "fov": 44 },{ "t": 5, "pos": [3.7,-0.43,0.33], "look": [-1.5,0.1,-0.6], "fov": 44 } ] },
+      "title": { "t": 0.4, "d": 4.2, "en": "Backs to the Wall", "tr": "Sırtımız Duvarda", "sub": { "en": "April 1918", "tr": "Nisan 1918" } },
+      "in": "fade",
+      "exposure": 1.1,
+      "gradeOverride": { "sat": 0.55 }
+    },
+    {
+      "dur": 3.8,
+      "set": { "type": "trench", "army": "british", "revet": "bags", "ground": "flanders", "water": 0.7, "time": "night", "weather": "fog", "flares": [] },
+      "actors": [
+        { "id": "portuguese", "at": [0.2,-0.85], "face": 180, "pose": "rifle_port", "acts": [ { "t": 1.4, "gesture": "flinch" } ] }
+      ],
+      "fx": [
+        { "type": "gunline", "dist": 450, "span": 1400, "n": 60, "glow": 2.6 },
+        { "type": "barrage", "area": [-60,-110,60,-30], "n": 16, "t0": 0.3, "span": 3.4, "size": 3, "flash": 0.3, "shake": 0.3 }
+      ],
+      "cam": { "type": "keys", "on": "portuguese", "keys": [ { "t": 0, "pos": [0.95,0.8,-0.45], "look": [-0.5,2,-20], "fov": 46 },{ "t": 3.8, "pos": [0.9,0.82,-0.5], "look": [-0.5,2.2,-20], "fov": 46 } ] },
+      "subs": [
+        { "t": 0.3, "d": 3.3, "who": "caption", "en": "9 April 1918, 04:15. The River Lys, French Flanders.", "tr": "9 Nisan 1918, saat 04.15. Lys Nehri, Fransız Flandre'ı." }
+      ],
+      "gradeOverride": { "sat": 0.55 }
+    },
+    {
+      "dur": 6.4,
+      "set": { "type": "trench", "army": "british", "revet": "bags", "ground": "flanders", "water": 0.7, "time": "night", "weather": "fog", "flares": [] },
+      "actors": [
+        { "id": "port2", "as": "portuguese", "at": [0,-0.85], "face": 10, "pose": "crouch", "look": { "mustache": "none" }, "acts": [ { "t": 1.1, "gesture": "flinch" },{ "t": 3.3, "gesture": "flinch" },{ "t": 5.2, "gesture": "flinch" } ] }
+      ],
+      "fx": [
+        { "type": "gunline", "dist": 450, "span": 1400, "n": 60, "glow": 2.6 },
+        { "type": "barrage", "area": [-30,-60,30,-15], "n": 7, "t0": 0.8, "span": 5, "size": 1.6, "flash": 0.35, "shake": 0.7 }
+      ],
+      "cam": { "type": "keys", "on": "port2", "keys": [ { "t": 0, "pos": [0.75,0.5,0.3], "look": [0,0.5,-0.85], "fov": 40 },{ "t": 6.4, "pos": [0.65,0.5,0.25], "look": [0,0.5,-0.85], "fov": 40 } ] },
+      "key": { "on": "port2", "side": "left", "angle": 40, "elev": 20, "power": 3.2, "color": "#ffa860" },
+      "fill": 0.15,
+      "subs": [
+        { "t": 0.4, "d": 5.8, "who": "narrator", "en": "The Portuguese 2nd Division was due to be relieved that morning. The German barrage came first.", "tr": "Portekiz 2. Tümeni o sabah değiştirilecekti. Önce Alman bombardımanı geldi." }
+      ],
+      "gradeOverride": { "sat": 0.55 }
+    },
+    {
+      "dur": 6.4,
+      "set": { "type": "battlefield", "ground": "flanders", "time": "dawn", "weather": "fog", "fogAmount": 0.15, "pools": 0.8, "craters": 40, "trees": 8, "tracks": true, "wire": [6], "clearing": 8, "smoke": false },
+      "actors": [
+        { "id": "storm", "at": [-1.2,-12], "face": 5, "pose": "rifle_charge", "acts": [ { "t": 0, "walk": [[-1,-4]], "speed": 1.3 } ] },
+        { "id": "storm2", "as": "storm", "at": [2.6,-15], "face": 355, "pose": "rifle_port", "acts": [ { "t": 0.4, "walk": [[2.2,-7]], "speed": 1.3 } ] },
+        { "id": "storm3", "as": "storm", "at": [5.5,-19], "face": 350, "pose": "rifle_charge", "acts": [ { "t": 0.8, "walk": [[4.8,-11]], "speed": 1.3 } ] },
+        { "id": "storm4", "as": "storm", "at": [-5,-21], "face": 10, "pose": "rifle_port", "acts": [ { "t": 1.2, "walk": [[-4.2,-13]], "speed": 1.3 } ] }
+      ],
+      "props": [
+        { "type": "crowd", "styles": ["german16"], "n": 18, "area": [-22,-44,22,-30], "face": 0, "mode": "walk", "path": [[0,0],[0,9]], "speed": 1.3, "seed": 9 }
+      ],
+      "cam": { "type": "wide", "on": "storm", "angle": -10, "elev": -3, "dist": 11, "fov": 42, "move": "push", "amount": 0.25 },
+      "exposure": 0.9,
+      "subs": [
+        { "t": 0.4, "d": 5.8, "who": "narrator", "en": "By evening the Germans were across the Lys, heading for Hazebrouck and the Channel ports beyond.", "tr": "Akşama kadar Almanlar Lys'i geçmiş, Hazebrouck'a ve ötesindeki Manş limanlarına yönelmişti." }
+      ]
+    },
+    {
+      "dur": 3.2,
+      "set": { "type": "street", "style": "village", "time": "dusk", "weather": "overcast", "vista": "church", "ruin": 0.45, "clutter": 0.6, "litChance": 0, "seed": 8 },
+      "fx": [
+        { "type": "fire", "at": [70,4,-8], "power": 140, "range": 140, "size0": 3800, "size1": 900, "spread": 5, "rise": 6, "n": 120, "life": 2 },
+        { "type": "fire", "at": [55,2,8], "power": 60, "range": 60, "size0": 2400, "size1": 600, "spread": 3, "rise": 4, "n": 60, "life": 1.6 },
+        { "type": "smoke", "at": [70,22,-8], "n": 40, "size0": 700, "size1": 3200, "life": 12, "rise": 6, "spread": 16, "opacity": 0.6, "color0": "#1a1614", "color1": "#3a3430" }
+      ],
+      "cam": { "type": "keys", "on": "street", "keys": [ { "t": 0, "pos": [-24,1.4,2.5], "look": [70,12,0], "fov": 40 },{ "t": 3.2, "pos": [-22.5,1.45,2.3], "look": [70,12.5,0], "fov": 40 } ] },
+      "exposure": 0.8,
+      "subs": [
+        { "t": 0.3, "d": 2.6, "who": "caption", "en": "Armentières, 10–11 April.", "tr": "Armentières, 10-11 Nisan." }
+      ]
+    },
+    {
+      "dur": 7.5,
+      "set": { "type": "street", "style": "village", "time": "dusk", "weather": "overcast", "vista": "church", "ruin": 0.45, "clutter": 0.6, "litChance": 0, "seed": 8 },
+      "actors": [
+        { "id": "tommy", "at": [-3,1.2], "face": 270, "pose": "shoulder_arms", "acts": [ { "t": 0, "walk": [[-12,1.1]], "speed": 1.1 } ] },
+        { "id": "tommy2", "as": "tommy", "at": [-1.6,-0.4], "face": 270, "pose": "shoulder_arms", "acts": [ { "t": 0.3, "walk": [[-10,-0.5]], "speed": 1.05 } ] },
+        { "id": "woman", "at": [-4.6,4], "face": 270, "pose": "carry", "acts": [ { "t": 0, "walk": [[-11,4]], "speed": 0.8 } ] }
+      ],
+      "props": [
+        { "type": "crowd", "styles": ["british16"], "n": 24, "area": [6,-2,26,2], "face": 270, "mode": "walk", "path": [[0,0],[-14,0]], "speed": 1.1, "seed": 12 },
+        { "type": "crowd", "styles": ["civilian"], "n": 10, "area": [2,3,20,5], "face": 270, "mode": "walk", "path": [[0,0],[-10,0]], "speed": 0.8, "seed": 13 },
+        { "type": "handcart", "at": [-6.5,4.6], "face": 270, "load": true },
+        { "type": "cart", "path": [[24,-3.8],[-40,-3.8]], "speed": 1.1 }
+      ],
+      "fx": [
+        { "type": "fire", "at": [70,4,-8], "power": 140, "range": 140, "size0": 3800, "size1": 900, "spread": 5, "rise": 6, "n": 120, "life": 2 },
+        { "type": "fire", "at": [55,2,8], "power": 60, "range": 60, "size0": 2400, "size1": 600, "spread": 3, "rise": 4, "n": 60, "life": 1.6 },
+        { "type": "smoke", "at": [70,22,-8], "n": 40, "size0": 700, "size1": 3200, "life": 12, "rise": 6, "spread": 16, "opacity": 0.6, "color0": "#1a1614", "color1": "#3a3430" }
+      ],
+      "cam": { "type": "keys", "on": "tommy", "keys": [ { "t": 0, "pos": [-9,1.2,5.8], "look": [8,2.4,-0.5], "fov": 42 },{ "t": 7.5, "pos": [-10.5,1.2,5.8], "look": [6,2.4,-0.5], "fov": 42 } ] },
+      "exposure": 0.85,
+      "subs": [
+        { "t": 0.4, "d": 6.9, "who": "narrator", "en": "Armentières, British since 1914, fell. So did the Messines Ridge, won at great cost the year before.", "tr": "1914'ten beri İngilizlerin elinde olan Armentières düştü. Bir yıl önce büyük bedellerle kazanılan Messines sırtı da." }
+      ]
+    },
+    {
+      "dur": 4.2,
+      "set": { "type": "room", "style": "study", "time": "dusk", "weather": "rain", "desk": false, "view": "trees" },
+      "actors": [
+        { "id": "haig", "at": [0,-0.72], "face": 0, "pose": "sit_write", "lookAt": "order" },
+        { "id": "staff", "at": [-2.2,2.4], "face": 120, "pose": "attention", "look": { "right": "none", "hat": "none" } }
+      ],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "pedestal", "wood": "dark", "at": [0,0], "face": 0 },
+        { "type": "lamp", "kind": "green", "at": [-0.55,-0.3], "on": "desk", "power": 2.6 },
+        { "type": "document", "id": "order", "at": [0.02,-0.15], "on": "desk", "face": 0, "w": 0.21, "doc": { "title": "SPECIAL ORDER OF THE DAY", "body": "Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.\n\nEvery position must be held to the last man: there must be no retirement. With our backs to the wall and believing in the justice of our cause each one of us must fight on to the end.", "signature": "D. Haig, F.M.", "font": "type" } },
+        { "type": "wallmap", "at": [0,1.95,-3.2], "w": 1.8, "face": 0, "map": { "region": [2,50.45,3.3,51.1], "title": { "en": "The Lys, 12 April 1918", "tr": "Lys, 12 Nisan 1918" }, "cities": [], "names": [ { "at": [2.54,50.735], "en": "Hazebrouck", "tr": "Hazebrouck", "size": 0.9 },{ "at": [2.9,50.67], "en": "Armentières", "tr": "Armentières", "size": 0.8 },{ "at": [2.9,50.86], "en": "Ypres", "tr": "Ypres", "size": 0.8 } ], "lines": [ { "pts": [[2.78,50.53],[2.8,50.58],[2.86,50.63],[2.95,50.68],[2.95,50.74],[2.93,50.8],[2.95,50.86]], "style": "dash", "color": "black", "width": 4 },{ "pts": [[2.76,50.53],[2.7,50.58],[2.62,50.62],[2.6,50.67],[2.64,50.71],[2.72,50.73],[2.8,50.74],[2.88,50.76],[2.93,50.8],[2.95,50.86]], "style": "front", "color": "red", "width": 5 },{ "pts": [[2.8,50.66],[2.68,50.69],[2.59,50.71]], "style": "arrow", "color": "red", "width": 4 } ], "pins": [ { "at": [2.54,50.72], "color": "red", "t": 0 },{ "at": [2.6,50.735], "color": "red", "t": 0 },{ "at": [2.5,50.705], "color": "red", "t": 0 } ] } }
+      ],
+      "cam": { "type": "keys", "on": "haig", "keys": [ { "t": 0, "pos": [1.9,1.5,2], "look": [-0.4,1.2,-0.8], "fov": 44 },{ "t": 4.2, "pos": [1.75,1.5,1.8], "look": [-0.4,1.2,-0.8], "fov": 44 } ] },
+      "key": { "on": "haig", "side": "left", "angle": 35, "elev": 25, "power": 2.2, "color": "#ffd8a0" },
+      "fx": [
+        { "type": "rain" }
+      ],
+      "subs": [
+        { "t": 0.3, "d": 3.6, "who": "caption", "en": "British General Headquarters, Montreuil-sur-Mer, 11 April.", "tr": "İngiliz Genel Karargâhı, Montreuil-sur-Mer, 11 Nisan." }
+      ],
+      "exposure": 1.3,
+      "fill": 0.2
+    },
+    {
+      "dur": 5,
+      "set": { "type": "room", "style": "study", "time": "dusk", "weather": "rain", "desk": false, "view": "trees" },
+      "actors": [
+        { "id": "haig", "at": [0,-0.72], "face": 0, "pose": "sit_write", "lookAt": "order", "acts": [ { "t": 2.8, "gesture": "sigh" } ] }
+      ],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "pedestal", "wood": "dark", "at": [0,0], "face": 0 },
+        { "type": "lamp", "kind": "green", "at": [-0.55,-0.3], "on": "desk", "power": 2.6 },
+        { "type": "document", "id": "order", "at": [0.02,-0.15], "on": "desk", "face": 0, "w": 0.21, "doc": { "title": "SPECIAL ORDER OF THE DAY", "body": "Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.\n\nEvery position must be held to the last man: there must be no retirement. With our backs to the wall and believing in the justice of our cause each one of us must fight on to the end.", "signature": "D. Haig, F.M.", "font": "type" } },
+        { "type": "wallmap", "at": [0,1.95,-3.2], "w": 1.8, "face": 0, "map": { "region": [2,50.45,3.3,51.1], "title": { "en": "The Lys, 12 April 1918", "tr": "Lys, 12 Nisan 1918" }, "cities": [], "names": [ { "at": [2.54,50.735], "en": "Hazebrouck", "tr": "Hazebrouck", "size": 0.9 },{ "at": [2.9,50.67], "en": "Armentières", "tr": "Armentières", "size": 0.8 },{ "at": [2.9,50.86], "en": "Ypres", "tr": "Ypres", "size": 0.8 } ], "lines": [ { "pts": [[2.78,50.53],[2.8,50.58],[2.86,50.63],[2.95,50.68],[2.95,50.74],[2.93,50.8],[2.95,50.86]], "style": "dash", "color": "black", "width": 4 },{ "pts": [[2.76,50.53],[2.7,50.58],[2.62,50.62],[2.6,50.67],[2.64,50.71],[2.72,50.73],[2.8,50.74],[2.88,50.76],[2.93,50.8],[2.95,50.86]], "style": "front", "color": "red", "width": 5 },{ "pts": [[2.8,50.66],[2.68,50.69],[2.59,50.71]], "style": "arrow", "color": "red", "width": 4 } ], "pins": [ { "at": [2.54,50.72], "color": "red", "t": 0 },{ "at": [2.6,50.735], "color": "red", "t": 0 },{ "at": [2.5,50.705], "color": "red", "t": 0 } ] } }
+      ],
+      "cam": { "type": "medium", "on": "haig", "angle": 30, "elev": 4, "fov": 36, "move": "push", "amount": 0.3 },
+      "key": { "on": "haig", "side": "left", "angle": 35, "elev": 25, "power": 2, "color": "#ffd8a0" },
+      "exposure": 0.85,
+      "subs": [
+        { "t": 0.4, "d": 4.4, "who": "narrator", "en": "Haig, usually cool and guarded on paper, wrote this order himself.", "tr": "Kâğıt üzerinde genellikle soğuk ve ölçülü olan Haig bu emri kendisi yazdı." }
+      ]
+    },
+    {
+      "dur": 7.6,
+      "set": { "type": "room", "style": "study", "time": "dusk", "weather": "rain", "desk": false, "view": "trees" },
+      "actors": [],
+      "props": [
+        { "type": "desk", "id": "desk", "kind": "pedestal", "wood": "dark", "at": [0,0], "face": 0 },
+        { "type": "lamp", "kind": "green", "at": [-0.55,-0.3], "on": "desk", "power": 2.6 },
+        { "type": "document", "id": "order", "at": [0.02,-0.15], "on": "desk", "face": 0, "w": 0.21, "doc": { "title": "SPECIAL ORDER OF THE DAY", "body": "Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.\n\nEvery position must be held to the last man: there must be no retirement. With our backs to the wall and believing in the justice of our cause each one of us must fight on to the end.", "signature": "D. Haig, F.M.", "font": "type" } },
+        { "type": "inkwell", "at": [0.32,-0.25], "on": "desk", "face": 0 }
+      ],
+      "cam": { "type": "keys", "on": "order", "keys": [ { "t": 0, "pos": [0.02,1.1,0.2], "look": [0.02,0.79,-0.12], "fov": 30 },{ "t": 7.6, "pos": [0.02,1.06,0.16], "look": [0.02,0.79,-0.12], "fov": 30 } ] },
+      "key": { "on": "order", "side": "left", "angle": 40, "elev": 50, "power": 1.6, "color": "#ffd8a0" },
+      "exposure": 0.45,
+      "subs": [
+        { "t": 0.4, "d": 7, "who": "caption", "en": "“Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.”", "tr": "“Aramızda pek çoğumuz artık yorgun. Onlara şunu söylerim: Zafer en uzun dayanan tarafa ait olacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
+      ]
+    },
+    {
+      "dur": 5.2,
+      "set": { "type": "forest", "place": "edge", "season": "winter", "time": "night", "weather": "fog", "mist": true },
+      "actors": [
+        { "id": "aussie", "at": [0,0], "face": 180, "pose": "kneel" },
+        { "id": "aussie2", "as": "aussie", "at": [1.6,0.3], "face": 175, "pose": "crouch", "look": { "mustache": "none" } },
+        { "id": "aussie3", "as": "aussie", "at": [-1.8,0.2], "face": 190, "pose": "kneel", "look": { "mustache": "walrus" } },
+        { "id": "aussie4", "as": "aussie", "at": [3.4,1.8], "face": 200, "pose": "shoulder_arms", "acts": [ { "t": 0, "walk": [[2.6,0.9]], "speed": 1 } ] }
+      ],
+      "props": [
+        { "type": "lorry", "id": "lorry", "at": [4.5,5.5], "face": 215, "lit": true }
+      ],
+      "cam": { "type": "keys", "on": "aussie", "keys": [ { "t": 0, "pos": [-1.8,1.3,-6.2], "look": [0.8,1,1.5], "fov": 42 },{ "t": 5.2, "pos": [-1.6,1.3,-5.8], "look": [0.8,1,1.5], "fov": 42 } ] },
+      "exposure": 1.4,
+      "subs": [
+        { "t": 0.3, "d": 4.6, "who": "caption", "en": "“Every position must be held to the last man: there must be no retirement.”", "tr": "“Her mevzi son adama kadar tutulmalıdır: Geri çekilme olmayacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
+      ],
+      "fx": [
+        { "type": "flare", "at": [-12,0,-45], "t": 0.3 }
+      ],
+      "fill": 0.3
+    },
+    {
+      "dur": 7.2,
+      "set": { "type": "room", "style": "farmhouse", "time": "night", "weather": "fog", "ruined": true, "table": false, "lamps": false },
+      "actors": [
+        { "id": "aussieofficer", "at": [0,-1.2], "face": 0, "pose": "read" },
+        { "id": "aussie", "at": [-1.1,0.2], "face": 150, "pose": "sit", "lookAt": "aussieofficer" },
+        { "id": "aussie2", "as": "aussie", "at": [1.1,0.1], "face": 215, "pose": "sit", "lookAt": "aussieofficer", "look": { "mustache": "none" } },
+        { "id": "aussie3", "as": "aussie", "at": [-0.4,1.1], "face": 175, "pose": "crouch", "lookAt": "aussieofficer", "look": { "mustache": "walrus" } },
+        { "id": "aussie4", "as": "aussie", "at": [0.7,1.2], "face": 190, "pose": "stand", "lookAt": "aussieofficer" }
+      ],
+      "props": [
+        { "type": "table", "id": "tbl", "kind": "kitchen", "at": [-0.9,-1.4], "w": 1, "d": 0.6 },
+        { "type": "candles", "at": [-0.8,-1.35], "on": "tbl" },
+        { "type": "oillamp", "kind": "hurricane", "at": [0.9,-1.5], "power": 1.4 }
+      ],
+      "cam": { "type": "keys", "on": "aussieofficer", "keys": [ { "t": 0, "pos": [0.7,1.35,2.7], "look": [0,1.2,-1.1], "fov": 40 },{ "t": 7.2, "pos": [0.6,1.32,2.3], "look": [0,1.2,-1.1], "fov": 40 } ] },
+      "key": { "on": "aussieofficer", "side": "right", "angle": 50, "elev": -5, "power": 2.2, "color": "#ffc880" },
+      "fill": 0.08,
+      "subs": [
+        { "t": 0.4, "d": 6.6, "who": "caption", "en": "“With our backs to the wall and believing in the justice of our cause each one of us must fight on to the end.”", "tr": "“Sırtımız duvara dayalı ve davamızın haklılığına inanarak her birimiz sonuna kadar savaşmalıyız.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
+      ]
+    },
+    {
+      "dur": 8.7,
+      "set": { "type": "battlefield", "ground": "flanders", "time": "night", "weather": "clear", "craters": 20, "trees": 14, "pools": 0.6, "clearing": 8, "fogAmount": 0.2, "smoke": false },
+      "actors": [
+        { "id": "aussie", "at": [0,0], "face": 180, "pose": "stand" },
+        { "id": "aussie2", "as": "aussie", "at": [1.3,0.4], "face": 185, "pose": "rifle_port", "look": { "mustache": "none" } }
+      ],
+      "fx": [
+        { "type": "fire", "at": [8,0,-95], "power": 260, "range": 300, "size0": 9000, "size1": 2000, "spread": 16, "rise": 12, "n": 160, "life": 2.2 },
+        { "type": "fire", "at": [-38,0,-120], "power": 140, "range": 220, "size0": 6000, "size1": 1400, "spread": 10, "rise": 9, "n": 110, "life": 2 },
+        { "type": "smoke", "at": [0,18,-100], "n": 36, "size0": 900, "size1": 4200, "life": 12, "rise": 6, "spread": 20, "opacity": 0.45, "color0": "#2a2220", "color1": "#4a3a30" },
+        { "type": "gunline", "dist": 300, "span": 900, "n": 40, "glow": 2.2 },
+        { "type": "flare", "at": [-20,0,-70], "t": 0.4 }
+      ],
+      "cam": { "type": "full", "on": "aussie", "angle": 178, "elev": -4, "dist": 4.5, "fov": 40, "lookOff": [0,0.4,-8] },
+      "exposure": 1.6,
+      "subs": [
+        { "t": 0.4, "d": 8.1, "who": "narrator", "en": "Near Vieux-Berquin the 4th Guards Brigade fought almost to the last man, buying time for the Australians to dig in.", "tr": "Vieux-Berquin yakınlarında 4. Muhafız Tugayı neredeyse son adamına kadar savaşarak Avustralyalıların siper kazmasına zaman kazandırdı." }
+      ]
+    },
+    {
+      "dur": 3,
+      "set": { "type": "battlefield", "ground": "verdun", "terrain": "rolling", "amp": 2.5, "time": "dawn", "weather": "overcast", "trees": 40, "craters": 80, "smoke": true, "clearing": 5 },
+      "actors": [
+        { "id": "poilu", "at": [0,0], "face": 180, "pose": "crouch" }
+      ],
+      "fx": [
+        { "type": "barrage", "area": [-60,-120,60,-40], "n": 10, "t0": 0.2, "span": 2.8, "size": 2.2, "flash": 0.25, "shake": 0.3 },
+        { "type": "gas", "at": [0,0,-30], "spread": 30, "t0": 0 }
+      ],
+      "cam": { "type": "wide", "on": "poilu", "angle": 175, "elev": 2, "dist": 6, "fov": 42, "lookOff": [0,4,-20] },
+      "subs": [
+        { "t": 0.3, "d": 2.4, "who": "caption", "en": "Mount Kemmel, 25 April.", "tr": "Kemmel Tepesi, 25 Nisan." }
+      ]
+    },
+    {
+      "dur": 8.2,
+      "set": { "type": "battlefield", "ground": "verdun", "terrain": "rolling", "amp": 2.5, "time": "dawn", "weather": "overcast", "trees": 40, "craters": 80, "smoke": true, "clearing": 5 },
+      "actors": [
+        { "id": "poilu", "at": [-0.6,0.6], "face": 180, "pose": "crouch" },
+        { "id": "poilu2", "as": "poilu", "at": [0.9,0.5], "face": 175, "pose": "kneel", "look": { "mustache": "walrus" } },
+        { "id": "alpine", "at": [-4,-26], "face": 0, "pose": "rifle_port", "acts": [ { "t": 0, "walk": [[-3.5,-20]], "speed": 0.8 } ] },
+        { "id": "alpine2", "as": "alpine", "at": [3,-30], "face": 355, "pose": "rifle_charge", "acts": [ { "t": 0.5, "walk": [[2.6,-24]], "speed": 0.8 } ] },
+        { "id": "alpine3", "as": "alpine", "at": [8,-33], "face": 350, "pose": "rifle_port", "acts": [ { "t": 1, "walk": [[7.5,-27]], "speed": 0.8 } ] }
+      ],
+      "props": [
+        { "type": "gun", "id": "mg", "kind": "mg", "army": "french", "at": [0.2,-0.3], "face": 180, "burst": [[0.6,2.6],[4.2,6.8]] }
+      ],
+      "fx": [
+        { "type": "gas", "at": [0,0,-26], "spread": 22, "t0": 0 },
+        { "type": "barrage", "area": [-50,-90,50,-35], "n": 7, "t0": 0.5, "span": 7, "size": 1.8, "flash": 0.2, "shake": 0.25 }
+      ],
+      "cam": { "type": "medium", "on": "poilu", "angle": 155, "elev": 8, "fov": 42, "lookOff": [0.5,-0.3,-4] },
+      "subs": [
+        { "t": 0.4, "d": 7.6, "who": "narrator", "en": "The Germans took the highest hill in Flanders. Four days later their last attack failed, and Ludendorff called off Georgette.", "tr": "Almanlar Flandre'ın en yüksek tepesini aldı. Dört gün sonra son saldırıları başarısız oldu ve Ludendorff Georgette'e son verdi." }
+      ]
+    },
+    {
+      "dur": 8.6,
+      "set": { "type": "battlefield", "ground": "flanders", "time": "day", "weather": "overcast", "craters": 120, "trees": 30, "pools": 0.7, "smoke": true, "fogAmount": 0.2, "clearing": 5 },
+      "actors": [
+        { "id": "poilu", "at": [0,0], "face": 200, "pose": "stand" }
+      ],
+      "fx": [
+        { "type": "smoke", "at": [-120,10,-400], "n": 30, "size0": 800, "size1": 4000, "life": 14, "rise": 8, "spread": 20, "opacity": 0.5, "color0": "#2a2826", "color1": "#4a4640" },
+        { "type": "smoke", "at": [160,10,-520], "n": 30, "size0": 800, "size1": 4000, "life": 14, "rise": 8, "spread": 20, "opacity": 0.45, "color0": "#2a2826", "color1": "#4a4640" }
+      ],
+      "cam": { "type": "wide", "on": "poilu", "angle": 160, "elev": 14, "dist": 9, "fov": 44, "lookOff": [0,-2,-40], "move": "pull", "amount": 0.3 },
+      "subs": [
+        { "t": 0.4, "d": 7.4, "who": "narrator", "en": "The line had bent but not broken. The Channel ports were safe, and Ludendorff turned south, towards the French on the Aisne.", "tr": "Hat eğilmiş ama kırılmamıştı. Manş limanları kurtulmuştu; Ludendorff ise gözünü güneye, Aisne'deki Fransızlara çevirdi." }
+      ],
+      "out": "fade"
+    }
+  ]
+}
