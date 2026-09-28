@@ -1,0 +1,1105 @@
+{
+  "id": "1918-01",
+  "title": {
+    "en": "The War of Words",
+    "tr": "Sözlerin Savaşı"
+  },
+  "tagline": {
+    "en": "Lloyd George and Wilson set out their war aims, Trotsky duels with the generals at Brest-Litovsk, and Midilli goes down off Imbros.",
+    "tr": "Lloyd George ve Wilson savaş amaçlarını açıklıyor, Troçki Brest-Litovsk’ta generallerle kapışıyor, Midilli ise İmroz açıklarında batıyor."
+  },
+  "lead": {
+    "en": "January 1918 was fought with words as much as with guns. On 5 January Lloyd George told British trade unionists what Britain was fighting for: not to take from Turkey its capital or the Turkish lands of Anatolia and Thrace, though its Arab provinces and Armenia were another matter. Three days later President Wilson answered with his Fourteen Points, a programme for peace built on open diplomacy, free trade and the self-determination of peoples; Point XII promised the ‘Turkish portion’ of the Ottoman Empire a ‘secure sovereignty’. At Brest-Litovsk, Leon Trotsky turned the peace conference into a public debate with the German generals, while in Petrograd the Bolsheviks shut down the freely elected Constituent Assembly after a single night. Mass strikes for bread and peace swept Vienna and Berlin. On the 20th Yavuz and Midilli sortied from the Dardanelles; Midilli sank in a minefield and Yavuz ran aground. At the month’s end Finland slid into civil war.",
+    "tr": "Ocak 1918’de savaş silahlar kadar sözlerle de yürütüldü. 5 Ocak’ta Lloyd George İngiliz sendikacılarına İngiltere’nin ne için savaştığını anlattı: Türkiye’yi başkentinden ya da Anadolu ve Trakya’nın Türk topraklarından yoksun bırakmak için savaşmıyorlardı; ama Arap vilayetleri ve Ermenistan başka bir meseleydi. Üç gün sonra Başkan Wilson, açık diplomasi, serbest ticaret ve halkların kendi kaderini tayin hakkı üzerine kurulu bir barış programı olan On Dört Madde ile cevap verdi; XII. madde Osmanlı Devleti’nin ‘Türk kısmına’ ‘güvenli bir egemenlik’ vaat ediyordu. Brest-Litovsk’ta Lev Troçki barış konferansını Alman generallerle kamuoyu önünde yapılan bir tartışmaya çevirirken Petrograd’da Bolşevikler, serbest seçimle oluşmuş Kurucu Meclis’i tek bir gecenin ardından dağıttı. Viyana’yı ve Berlin’i ekmek ve barış için yapılan kitlesel grevler sardı. Ayın 20’sinde Yavuz ve Midilli Çanakkale Boğazı’ndan dışarı çıktı; Midilli bir mayın tarlasında battı, Yavuz ise karaya oturdu. Ay sonunda Finlandiya bir iç savaşa sürüklendi."
+  },
+  "context": {
+    "en": "As 1918 began, the war had changed shape. Russia had stopped fighting and was bargaining for peace at Brest-Litovsk, where the armistice was due to run out on 14 January. Germany was moving dozens of divisions west for a decisive blow before the American army, still small in France, could arrive in strength. Britain and France were exhausted after Passchendaele and the French army mutinies of 1917, and their governments faced growing demands, from socialists at home and from the Bolsheviks abroad, to say what they were fighting for. The Bolsheviks had just published the Allies’ secret treaties, including the plans to partition the Ottoman Empire. In Palestine the British held Jerusalem; in the Caucasus the Erzincan armistice held, uneasily.",
+    "tr": "1918 başladığında savaşın görünümü değişmişti. Rusya çarpışmayı bırakmış, ateşkesin 14 Ocak’ta sona ereceği Brest-Litovsk’ta barış pazarlığı yapıyordu. Almanya, Fransa’daki Amerikan ordusu henüz küçükken kesin sonuçlu bir darbe indirmek için onlarca tümeni batıya taşıyordu. İngiltere ve Fransa, Passchendaele’den ve 1917’deki Fransız ordusu isyanlarından sonra tükenmiş durumdaydı; hükümetleri, hem ülke içindeki sosyalistlerden hem de dışarıdaki Bolşeviklerden yükselen ‘ne için savaşıyorsunuz?’ sorusuna cevap vermeye zorlanıyordu. Bolşevikler, Osmanlı Devleti’nin paylaşılmasına dair planlar da dahil olmak üzere İtilaf Devletleri’nin gizli antlaşmalarını yeni yayımlamıştı. Filistin’de İngilizler Kudüs’ü elinde tutuyordu; Kafkasya’da ise Erzincan Mütarekesi tedirgin bir biçimde sürüyordu."
+  },
+  "events": [
+    {
+      "date": "1918-01-05",
+      "place": {
+        "en": "London, Caxton Hall",
+        "tr": "Londra, Caxton Hall"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Lloyd George states Britain’s war aims",
+        "tr": "Lloyd George İngiltere’nin savaş amaçlarını açıklıyor"
+      },
+      "body": {
+        "en": "Speaking to trade union delegates at Caxton Hall in Westminster, Prime Minister David Lloyd George gave the fullest public statement of British war aims so far. He needed the unions’ consent to call up more skilled workers, and he had to reassure a Labour movement increasingly doubtful about the war. Britain, he said, was not fighting to destroy Germany or Austria-Hungary. It wanted Belgium, Serbia and the occupied lands restored, an independent Poland, a ‘reconsideration’ of Alsace-Lorraine and self-government for the peoples of Austria-Hungary. On Turkey he was precise: Britain was not fighting ‘to deprive Turkey of its capital, or of the rich and renowned lands of Asia Minor and Thrace, which are predominantly Turkish in race’. But Arabia, Armenia, Mesopotamia, Syria and Palestine were ‘entitled to a recognition of their separate national conditions’, and the Straits were to be internationalised.",
+        "tr": "Başbakan David Lloyd George, Westminster’deki Caxton Hall’da sendika delegelerine hitap ederek o güne kadar İngiliz savaş amaçlarına dair yapılmış en kapsamlı açıklamayı yaptı. Daha fazla kalifiye işçiyi askere alabilmek için sendikaların onayına ihtiyacı vardı; savaştan giderek kuşkulanan işçi hareketini de ikna etmesi gerekiyordu. İngiltere, dedi, Almanya’yı ya da Avusturya-Macaristan’ı yok etmek için savaşmıyordu. Belçika’nın, Sırbistan’ın ve işgal altındaki toprakların eski hâline getirilmesini, bağımsız bir Polonya’yı, Alsace-Lorraine meselesinin ‘yeniden ele alınmasını’ ve Avusturya-Macaristan halklarına özyönetim verilmesini istiyordu. Türkiye konusunda açık konuştu: İngiltere, ‘Türkiye’yi başkentinden ya da Küçük Asya’nın ve Trakya’nın, nüfusu ağırlıklı olarak Türk olan zengin ve ünlü topraklarından yoksun bırakmak için’ savaşmıyordu. Ama Arabistan, Ermenistan, Mezopotamya, Suriye ve Filistin ‘kendilerine özgü millî koşullarının tanınmasını’ hak ediyordu; Boğazlar da uluslararası bir statüye kavuşturulacaktı."
+      }
+    },
+    {
+      "date": "1918-01-08",
+      "place": {
+        "en": "Washington, D.C., the Capitol",
+        "tr": "Washington, Kongre Binası"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Wilson’s Fourteen Points",
+        "tr": "Wilson’ın On Dört Maddesi"
+      },
+      "body": {
+        "en": "President Woodrow Wilson went before a joint session of Congress and set out ‘the programme of the world’s peace’ in fourteen points. The first five were general: open diplomacy (‘open covenants of peace, openly arrived at’), freedom of the seas, free trade, arms reduction and an impartial settlement of colonial claims. The next eight dealt with territory: the evacuation of Russia, Belgium and France; Alsace-Lorraine; Italy’s borders; ‘autonomous development’ for the peoples of Austria-Hungary; the Balkans; the Ottoman Empire; and an independent Poland with access to the sea. The last called for ‘a general association of nations’, the future League of Nations. The speech drew on the work of ‘the Inquiry’, a team of experts assembled by Wilson’s adviser Colonel Edward House. Printed in millions of copies and scattered over enemy lines, it made Wilson a hero to nationalists from Cairo to Seoul, and in October Germany would ask for an armistice on its basis.",
+        "tr": "Başkan Woodrow Wilson Kongre’nin ortak oturumuna çıkarak ‘dünya barışının programını’ on dört madde hâlinde açıkladı. İlk beş madde genel ilkelerdi: açık diplomasi (‘açıkça varılmış açık barış antlaşmaları’), denizlerde serbestlik, serbest ticaret, silahların azaltılması ve sömürge taleplerinin tarafsız biçimde çözümü. Sonraki sekiz madde toprak meselelerini ele alıyordu: Rusya’nın, Belçika’nın ve Fransa’nın boşaltılması; Alsace-Lorraine; İtalya’nın sınırları; Avusturya-Macaristan halkları için ‘özerk gelişme’; Balkanlar; Osmanlı Devleti ve denize çıkışı olan bağımsız bir Polonya. Son madde, sonradan Milletler Cemiyeti’ne dönüşecek ‘milletlerin genel bir birliği’nin kurulmasını öngörüyordu. Konuşma, Wilson’ın danışmanı Albay Edward House’un bir araya getirdiği ‘Inquiry’ adlı uzmanlar grubunun çalışmalarından yararlanıyordu. Milyonlarca nüsha basılıp düşman hatlarına da atılan metin Wilson’ı Kahire’den Seul’e kadar milliyetçilerin kahramanı yaptı; ekimde Almanya da ateşkes isterken bu maddeleri temel alacaktı."
+      }
+    },
+    {
+      "date": "1918-01-09",
+      "place": {
+        "en": "Brest-Litovsk",
+        "tr": "Brest-Litovsk"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Trotsky takes over at Brest-Litovsk",
+        "tr": "Troçki Brest-Litovsk’ta masaya oturuyor"
+      },
+      "body": {
+        "en": "When the talks resumed, the Soviet delegation had a new leader: the People’s Commissar for Foreign Affairs, Leon Trotsky. He ended the shared dinners and friendly conversations of December, which he felt had made his colleagues too pliable, and turned every session into a debate aimed over the delegates’ heads at the workers of Europe. His instructions from Lenin were to drag out the talks for as long as possible. Facing him sat Kühlmann, a polished diplomat who argued about self-determination in the language of international law; Czernin, desperate for peace because Vienna was running out of bread; and General Hoffmann, who wanted a quick settlement dictated by force. A delegation from Ukraine’s Central Rada, which claimed to speak for Ukraine independently of Petrograd, sat at the table too, and the Central Powers began to court it. The Ottoman delegates pressed for Russia to leave eastern Anatolia and to stay out of Ottoman affairs.",
+        "tr": "Görüşmeler yeniden başladığında Sovyet heyetinin yeni bir başkanı vardı: Dışişleri Halk Komiseri Lev Troçki. Troçki, arkadaşlarını fazla yumuşattığını düşündüğü aralık ayındaki ortak akşam yemeklerine ve dostane sohbetlere son verdi; her oturumu delegelerin başlarının üzerinden Avrupa işçilerine seslenen bir tartışmaya çevirdi. Lenin’den aldığı talimat görüşmeleri olabildiğince uzatmaktı. Karşısında, kendi kaderini tayin hakkını uluslararası hukuk diliyle tartışan kibar diplomat Kühlmann; Viyana’da ekmek tükendiği için barışa can atan Czernin ve zorla dikte edilecek hızlı bir barış isteyen General Hoffmann oturuyordu. Petrograd’dan bağımsız olarak Ukrayna adına konuştuğunu ileri süren Merkez Radası’nın heyeti de masadaydı ve İttifak Devletleri ona kur yapmaya başladı. Osmanlı delegeleri ise Rusya’nın Doğu Anadolu’dan çekilmesi ve Osmanlı işlerine karışmaması konusunda ısrar ediyordu."
+      }
+    },
+    {
+      "date": "1918-01-14/1918-01-21",
+      "place": {
+        "en": "Wiener Neustadt, Vienna and beyond",
+        "tr": "Wiener Neustadt, Viyana ve ötesi"
+      },
+      "front": "home-front",
+      "importance": 2,
+      "title": {
+        "en": "The January strike in Austria-Hungary",
+        "tr": "Avusturya-Macaristan’da ocak grevi"
+      },
+      "body": {
+        "en": "On 14 January workers at the Daimler aero-engine works in Wiener Neustadt, south of Vienna, walked out after the government announced a cut in the daily flour ration. Within days the strike had spread to Vienna, Lower Austria, Styria, Bohemia and Hungary, involving by most estimates some 700,000 people, the largest strike in the monarchy’s history. The strikers demanded more food, an end to military discipline in the factories, and a peace at Brest-Litovsk without annexations. Workers’ councils appeared, inspired by the Russian example. The Social Democratic leaders, fearing a revolution they could not control, negotiated promises on food and peace with the government and persuaded most strikers back to work by 21 January. Czernin followed the news at Brest-Litovsk and concluded that Austria-Hungary could not hold out without grain from Ukraine.",
+        "tr": "14 Ocak’ta Viyana’nın güneyindeki Wiener Neustadt’ta Daimler uçak motoru fabrikasının işçileri, hükümetin günlük un tayınını azalttığını duyurması üzerine iş bıraktı. Birkaç gün içinde grev Viyana’ya, Aşağı Avusturya’ya, Steiermark’a, Bohemya’ya ve Macaristan’a yayıldı; tahminlerin çoğuna göre 700.000 kadar kişinin katıldığı bu hareket, monarşinin tarihindeki en büyük grevdi. Grevciler daha fazla gıda, fabrikalardaki askerî disipline son verilmesi ve Brest-Litovsk’ta ilhaksız bir barış istiyordu. Rus örneğinden ilham alan işçi konseyleri ortaya çıktı. Denetleyemeyecekleri bir devrimden korkan Sosyal Demokrat liderler, hükümetten gıda ve barış konusunda vaatler koparıp grevcilerin çoğunu 21 Ocak’a kadar işbaşı yapmaya ikna etti. Gelişmeleri Brest-Litovsk’tan izleyen Czernin, Avusturya-Macaristan’ın Ukrayna tahılı olmadan dayanamayacağı sonucuna vardı."
+      }
+    },
+    {
+      "date": "1918-01-18",
+      "place": {
+        "en": "Brest-Litovsk and Petrograd",
+        "tr": "Brest-Litovsk ve Petrograd"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Hoffmann’s map and the Bolsheviks’ dilemma",
+        "tr": "Hoffmann’ın haritası ve Bolşeviklerin açmazı"
+      },
+      "body": {
+        "en": "The debate about principles ended when General Hoffmann laid a map on the table. The line drawn on it showed what the Central Powers meant to keep under their control: Russian Poland, Lithuania and Courland, including Riga and the islands of the Gulf of Riga taken by the German army in the autumn. Trotsky asked for a recess and returned to Petrograd. There the Bolshevik leadership split three ways. Lenin wanted to accept the terms at once, to save the revolution; Nikolai Bukharin and the ‘Left Communists’ wanted a revolutionary war. Trotsky proposed a third course: declare the war over and demobilise, but refuse to sign an annexationist peace, betting that Germany would not dare to advance or that its workers would stop it. On 24 January the Central Committee backed Trotsky’s formula by 9 votes to 7, while instructing him to drag out the talks.",
+        "tr": "İlkeler üzerine tartışma, General Hoffmann masaya bir harita koyduğunda sona erdi. Haritaya çizilen hat, İttifak Devletleri’nin denetiminde tutmak istediği toprakları gösteriyordu: Rus Polonyası, Litvanya ve Kurland; buna Alman ordusunun sonbaharda ele geçirdiği Riga ve Riga Körfezi’ndeki adalar da dahildi. Troçki ara verilmesini istedi ve Petrograd’a döndü. Orada Bolşevik liderlik üçe bölündü. Lenin devrimi kurtarmak için şartların hemen kabul edilmesini istiyordu; Nikolay Buharin ve ‘Sol Komünistler’ ise devrimci bir savaştan yanaydı. Troçki üçüncü bir yol önerdi: savaşı sona ermiş ilan edip orduyu terhis etmek, ama ilhakçı bir barışı imzalamayı reddetmek. Almanya’nın ilerlemeye cesaret edemeyeceğine ya da Alman işçilerinin buna engel olacağına bahse giriyordu. 24 Ocak’ta Merkez Komitesi Troçki’nin formülünü 7’ye karşı 9 oyla destekledi, bu arada ondan görüşmeleri uzatmasını da istedi."
+      }
+    },
+    {
+      "date": "1918-01-18/1918-01-19",
+      "place": {
+        "en": "Petrograd, Tauride Palace",
+        "tr": "Petrograd, Tavrida Sarayı"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "The Constituent Assembly: one night of democracy",
+        "tr": "Kurucu Meclis: bir gecelik demokrasi"
+      },
+      "body": {
+        "en": "Russia’s Constituent Assembly, elected in November by universal suffrage in the freest vote the country had yet known, finally met in the Tauride Palace in Petrograd on 18 January. The Bolsheviks had won about a quarter of the votes; the Socialist Revolutionaries, the peasants’ party, won the largest share, around 40 per cent. Earlier that day Red Guards fired on a march in support of the Assembly, killing a number of people. Inside, the deputies elected the Socialist Revolutionary leader Viktor Chernov as chairman and refused to endorse the Bolshevik declaration giving power to the Soviets. The Bolsheviks and their allies walked out. At about four in the morning the anarchist sailor Anatoly Zheleznyakov, commander of the guard, told Chernov that the hall had to be cleared because ‘the guard is tired’. The deputies were never allowed back. The first Russian assembly elected by universal suffrage had lasted less than a day.",
+        "tr": "Kasımda genel oy ilkesiyle, ülkenin o güne kadar gördüğü en özgür seçimle belirlenen Rusya Kurucu Meclisi nihayet 18 Ocak’ta Petrograd’daki Tavrida Sarayı’nda toplandı. Bolşevikler oyların dörtte biri kadarını almıştı; en büyük payı, yüzde 40 civarında oyla köylülerin partisi Sosyalist Devrimciler kazanmıştı. Aynı gün Kızıl Muhafızlar, meclisi desteklemek için yürüyen bir kalabalığa ateş açarak birkaç kişiyi öldürdü. İçeride milletvekilleri Sosyalist Devrimci lider Viktor Çernov’u başkan seçti ve iktidarı Sovyetlere veren Bolşevik bildirgesini onaylamayı reddetti. Bolşevikler ve müttefikleri salonu terk etti. Sabaha karşı dört sularında muhafızların komutanı anarşist bahriyeli Anatoli Jeleznyakov, Çernov’a ‘muhafızlar yorgun’ olduğu için salonun boşaltılması gerektiğini söyledi. Milletvekillerinin bir daha içeri girmesine izin verilmedi. Rusya’da genel oyla seçilen ilk meclis bir günden kısa sürmüştü."
+      }
+    },
+    {
+      "date": "1918-01-20",
+      "place": {
+        "en": "Imbros (Gökçeada) and the Dardanelles",
+        "tr": "İmroz (Gökçeada) ve Çanakkale Boğazı"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "Battle of Imbros: Midilli sinks, Yavuz runs aground",
+        "tr": "İmroz Baskını: Midilli batıyor, Yavuz karaya oturuyor"
+      },
+      "body": {
+        "en": "Before dawn the battlecruiser Yavuz (Goeben) and the light cruiser Midilli (Breslau), German-built ships flying the Ottoman flag and still largely German-crewed, slipped out of the Dardanelles under Vice-Admiral Hubert von Rebeur-Paschwitz. The aim was to strike the British ships watching the Straits while the main Allied squadron was away. Yavuz struck a mine on the way out but carried on. At Kusu Bay on Imbros the two ships caught the British monitors Raglan and M28 at anchor and sank them. Heading for Mudros, they ran into a British minefield. Midilli hit several mines and sank within minutes, taking about 330 men with her; British destroyers picked up the survivors. Yavuz hit two more mines, turned back and ran aground off Nara Burnu, inside the Dardanelles. For six days British aircraft bombed her, with little effect, until on 26 January she was pulled free with the help of the old battleship Turgut Reis.",
+        "tr": "Şafaktan önce, Osmanlı bayrağı taşıyan ama Almanya’da inşa edilmiş ve hâlâ büyük ölçüde Alman mürettebatlı muharebe kruvazörü Yavuz (Goeben) ile hafif kruvazör Midilli (Breslau), Koramiral Hubert von Rebeur-Paschwitz komutasında Çanakkale Boğazı’ndan sessizce dışarı süzüldü. Amaç, İtilaf filosunun ana gücü uzaktayken Boğaz’ı gözetleyen İngiliz gemilerine saldırmaktı. Yavuz çıkışta bir mayına çarptı ama yoluna devam etti. İmroz’daki (Gökçeada) Kuzu Limanı’nda, İngilizlerin deyişiyle Kusu Koyu’nda, iki gemi demirli İngiliz monitörleri Raglan ve M28’i yakalayıp batırdı. Mondros’a doğru ilerlerken bir İngiliz mayın tarlasına girdiler. Birkaç mayına çarpan Midilli dakikalar içinde battı ve yaklaşık 330 denizciyi de beraberinde götürdü; kurtulanları İngiliz muhripleri topladı. İki mayına daha çarpan Yavuz geri döndü ve Boğaz’ın içinde Nara Burnu açıklarında karaya oturdu. Altı gün boyunca İngiliz uçakları onu fazla etkili olamayan bombalarla hedef aldı; sonunda 26 Ocak’ta eski zırhlı Turgut Reis’in de yardımıyla kurtarıldı."
+      }
+    },
+    {
+      "date": "1918-01-22",
+      "place": {
+        "en": "Kyiv",
+        "tr": "Kiev"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Ukraine declares independence",
+        "tr": "Ukrayna bağımsızlığını ilan ediyor"
+      },
+      "body": {
+        "en": "In Kyiv the Central Rada, Ukraine’s revolutionary parliament chaired by the historian Mykhailo Hrushevsky, issued its Fourth Universal, proclaiming the Ukrainian People’s Republic an independent, free and sovereign state of the Ukrainian people, subject to no one. The Rada had first sought autonomy within a democratic Russia, but the Bolshevik seizure of power and an invasion by Red forces from the east pushed it to break away completely. Independence also allowed its delegates at Brest-Litovsk to sign a separate peace. It was a desperate moment: Red columns were closing on Kyiv, and at Kruty, on 29–30 January, a few hundred Ukrainian volunteers, many of them students, were overwhelmed trying to block their way. Kyiv itself would fall to the Bolsheviks less than two weeks later.",
+        "tr": "Kiev’de, tarihçi Mıhaylo Hruşevski başkanlığındaki Ukrayna’nın devrimci parlamentosu Merkez Rada, Dördüncü Universal adlı bildirisini yayımlayarak Ukrayna Halk Cumhuriyeti’ni Ukrayna halkının hiçbir güce bağlı olmayan, bağımsız, özgür ve egemen devleti ilan etti. Rada başlangıçta demokratik bir Rusya içinde özerklik istemişti; ama Bolşeviklerin iktidarı ele geçirmesi ve doğudan gelen Kızıl kuvvetlerin saldırısı onu tamamen ayrılmaya itti. Bağımsızlık, Rada’nın Brest-Litovsk’taki delegelerine ayrı bir barış imzalama imkânı da veriyordu. Durum çaresizdi: Kızıl birlikler Kiev’e yaklaşıyordu ve 29-30 Ocak’ta Kruti’de, çoğu öğrenci olan birkaç yüz Ukraynalı gönüllü onların yolunu kesmeye çalışırken ezildi. Kiev de iki haftadan kısa bir süre sonra Bolşeviklerin eline geçecekti."
+      }
+    },
+    {
+      "date": "1918-01-25",
+      "place": {
+        "en": "Tafila, south-east of the Dead Sea",
+        "tr": "Tafile, Lut Gölü’nün güneydoğusu"
+      },
+      "front": "arabia",
+      "importance": 1,
+      "title": {
+        "en": "Arab victory at Tafila",
+        "tr": "Tafile’de Arap zaferi"
+      },
+      "body": {
+        "en": "In the hills south-east of the Dead Sea, Arab forces under Emir Zeid, a younger son of Sharif Hüseyin, with T. E. Lawrence at his side, defeated an Ottoman column sent to retake the small town of Tafila, which the Arabs had occupied earlier in the month. The Ottoman force, commanded by Hamid Fahri Bey, advanced across an open plateau and was caught between Arab regulars, armed villagers and machine guns firing from the flanks. Hamid Fahri was killed and his column broke up, losing its guns and many prisoners. It was one of the few set-piece battles of the Arab Revolt, and Lawrence received the Distinguished Service Order for it. The victory was short-lived: in March an Ottoman counter-attack retook Tafila.",
+        "tr": "Lut Gölü’nün güneydoğusundaki tepelerde, Şerif Hüseyin’in küçük oğullarından Emir Zeyd komutasındaki Arap kuvvetleri, yanında T. E. Lawrence de olduğu hâlde, ay başında Arapların ele geçirdiği küçük Tafile kasabasını geri almak için gönderilen bir Osmanlı birliğini yendi. Hamid Fahri Bey komutasındaki Osmanlı kuvveti açık bir yaylada ilerlerken Arap düzenli askerleri, silahlı köylüler ve kanatlardan ateş eden makineli tüfekler arasında kaldı. Hamid Fahri Bey şehit düştü, birliği dağıldı; toplarını ve çok sayıda esir kaybetti. Bu, Arap İsyanı’nın az sayıdaki meydan muharebesinden biriydi ve Lawrence bu çarpışma için Seçkin Hizmet Nişanı (DSO) aldı. Zafer kısa ömürlü oldu: martta bir Osmanlı karşı taarruzu Tafile’yi geri aldı."
+      }
+    },
+    {
+      "date": "1918-01-27",
+      "place": {
+        "en": "Helsinki and Ostrobothnia",
+        "tr": "Helsinki ve Ostrobotniya"
+      },
+      "front": "revolution",
+      "importance": 2,
+      "title": {
+        "en": "Finland’s civil war begins",
+        "tr": "Finlandiya’da iç savaş başlıyor"
+      },
+      "body": {
+        "en": "On the evening of 27 January a red lantern was lit in the tower of the Workers’ Hall in Helsinki, the signal for the Red Guards to seize the capital. The Finnish Social Democrats, radicalised by food shortages, unemployment and the struggle over who should rule after independence, had chosen revolution. That same night, in Ostrobothnia on the west coast, General Carl Gustaf Mannerheim, a former officer of the tsar, sent the White Guards against the Russian garrisons still in the country and disarmed them; the senators who escaped from Helsinki set up their government in Vaasa. Finland split roughly along a line from the Gulf of Bothnia to Lake Ladoga: the Reds held the industrial south, the Whites the countryside of the north and centre. The war, which lasted until May, and its aftermath cost some 36,000 lives, many of them Reds executed or dead of hunger and disease in prison camps.",
+        "tr": "27 Ocak akşamı Helsinki’deki İşçi Evi’nin kulesinde bir kırmızı fener yakıldı; bu, Kızıl Muhafızların başkenti ele geçirmesi için işaretti. Gıda kıtlığı, işsizlik ve bağımsızlıktan sonra ülkeyi kimin yöneteceği mücadelesiyle radikalleşen Fin Sosyal Demokratları devrimi seçmişti. Aynı gece batı kıyısındaki Ostrobotniya’da, eski bir Çarlık subayı olan General Carl Gustaf Mannerheim, Beyaz Muhafızları ülkede hâlâ bulunan Rus garnizonlarının üzerine sürdü ve onları silahsızlandırdı; Helsinki’den kaçmayı başaran senatörler hükümetlerini Vaasa’da kurdu. Finlandiya kabaca Botni Körfezi’nden Ladoga Gölü’ne uzanan bir hat boyunca ikiye bölündü: Kızıllar sanayileşmiş güneyi, Beyazlar ise kuzeyin ve orta kesimin kırsalını tutuyordu. Mayısa kadar süren savaş ve ardından yaşananlar yaklaşık 36.000 kişinin hayatına mal oldu; bunların çoğu idam edilen ya da esir kamplarında açlık ve hastalıktan ölen Kızıllardı."
+      }
+    },
+    {
+      "date": "1918-01-28",
+      "place": {
+        "en": "Berlin and other German cities",
+        "tr": "Berlin ve diğer Alman şehirleri"
+      },
+      "front": "home-front",
+      "importance": 2,
+      "title": {
+        "en": "Mass strike in Berlin",
+        "tr": "Berlin’de kitlesel grev"
+      },
+      "body": {
+        "en": "On 28 January some 400,000 workers in Berlin, many of them in armaments factories, went on strike, and hundreds of thousands more followed in Hamburg, Kiel, Munich and other cities. The movement was led by the ‘revolutionary shop stewards’, radical trade unionists around Richard Müller, together with the Independent Social Democrats. The strikers demanded peace without annexations, including a fair settlement with Russia at Brest-Litovsk, more food, an end to the state of siege and equal voting rights in Prussia. Friedrich Ebert and other leaders of the majority Social Democrats joined the strike committee, later saying they had done so to bring the strike to a quick end. The authorities answered with force: factories were placed under military control, leaders were arrested and thousands of strikers were sent to the front. By early February the strike was over.",
+        "tr": "28 Ocak’ta Berlin’de çoğu silah fabrikalarında çalışan yaklaşık 400.000 işçi greve çıktı; Hamburg’da, Kiel’de, Münih’te ve başka şehirlerde yüz binlercesi onları izledi. Hareketi, Richard Müller çevresindeki radikal sendikacılardan oluşan ‘devrimci işyeri temsilcileri’ ile Bağımsız Sosyal Demokratlar yönetiyordu. Grevciler, Brest-Litovsk’ta Rusya ile adil bir uzlaşma da dahil olmak üzere ilhaksız bir barış, daha fazla gıda, sıkıyönetimin kaldırılması ve Prusya’da eşit oy hakkı istiyordu. Çoğunluk Sosyal Demokratlarının lideri Friedrich Ebert ve arkadaşları grev komitesine katıldı; sonradan bunu grevi çabucak bitirmek için yaptıklarını söyleyeceklerdi. Yetkililer sertlikle karşılık verdi: fabrikalar askerî denetime alındı, liderler tutuklandı ve binlerce grevci cepheye gönderildi. Şubat başında grev sona ermişti."
+      }
+    },
+    {
+      "date": "1918-01-30/1918-02-02",
+      "place": {
+        "en": "Versailles",
+        "tr": "Versay"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "The Allies plan to knock out the Ottomans",
+        "tr": "İtilaf Devletleri Osmanlı’yı savaş dışı bırakmayı planlıyor"
+      },
+      "body": {
+        "en": "Meeting at Versailles from 30 January to 2 February, the Allied Supreme War Council, set up after Caporetto to coordinate strategy, debated its military advisers’ plan for 1918, known as Joint Note 12. With Russia gone and the Americans not yet ready, the Allies would stand on the defensive in France and Italy. The one place for an offensive was the Middle East: a decisive campaign against the Ottoman Empire might knock it out of the war and free men and ships. The idea appealed to Lloyd George, who had long seen the Ottomans as Germany’s weak partner, and it angered the generals who put the Western Front first, above all the British chief of staff, Sir William Robertson, who lost his post within weeks. Allenby was told to prepare an advance. The German offensive in France in March would force much of that plan to be abandoned.",
+        "tr": "30 Ocak–2 Şubat tarihleri arasında Versay’da toplanan ve Caporetto’dan sonra stratejiyi eşgüdümlemek için kurulan İtilaf Yüksek Savaş Konseyi, askerî danışmanlarının ‘12 No’lu Ortak Nota’ adıyla bilinen 1918 planını görüştü. Rusya savaştan çıkmış, Amerikalılar ise henüz hazır değilken İtilaf Devletleri Fransa’da ve İtalya’da savunmada kalacaktı. Taarruz için tek uygun yer Orta Doğu’ydu: Osmanlı Devleti’ne karşı kesin sonuçlu bir harekât onu savaş dışı bırakabilir, asker ve gemi tasarrufu sağlayabilirdi. Bu fikir, Osmanlıları uzun zamandır Almanya’nın zayıf ortağı olarak gören Lloyd George’un hoşuna gitti; Batı Cephesi’ni her şeyin önünde tutan generalleri ise, özellikle birkaç hafta içinde görevini kaybedecek olan İngiliz Genelkurmay Başkanı Sir William Robertson’ı kızdırdı. Allenby’ye bir ileri harekât hazırlaması bildirildi. Almanların martta Fransa’da başlatacağı taarruz ise bu planın büyük kısmından vazgeçilmesine yol açacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "Quiet in the winter cold. The British took over more of the line from the French, stretching Gough’s Fifth Army thin south of St-Quentin. Behind the German front, divisions arriving from the east trained in storm-troop tactics, and on 21 January Ludendorff chose to strike the British first, around St-Quentin.",
+        "tr": "Kış soğuğunda cephe sessizdi. İngilizler hattın daha büyük bir kısmını Fransızlardan devraldı ve Gough’un 5. Ordusu Saint-Quentin’in güneyinde incecik bir hat boyunca yayıldı. Alman cephesinin gerisinde doğudan gelen tümenler hücum birliği taktikleri üzerine eğitim görüyordu; 21 Ocak’ta Ludendorff ilk darbeyi Saint-Quentin çevresinde İngilizlere indirmeye karar verdi."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The armistice held while the talks went on. Red forces were fighting the Ukrainian Rada and advancing on Kyiv; Romanian troops entered Bessarabia, and on 26 January Soviet Russia broke off relations with Romania. The old Russian army had all but ceased to exist.",
+        "tr": "Görüşmeler sürerken ateşkes de sürüyordu. Kızıl kuvvetler Ukrayna Radası’yla çarpışıyor ve Kiev’e doğru ilerliyordu; Romen birlikleri Besarabya’ya girdi ve 26 Ocak’ta Sovyet Rusya Romanya ile ilişkilerini kesti. Eski Rus ordusu fiilen ortadan kalkmıştı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "A winter lull on the Piave and in the mountains. The Italian army was being rebuilt under Diaz, with better food, more leave and new artillery, while the Austro-Hungarian army facing it grew hungrier.",
+        "tr": "Piave boyunca ve dağlarda bir kış durgunluğu yaşanıyordu. İtalyan ordusu Diaz yönetiminde daha iyi yiyecek, daha fazla izin ve yeni toplarla yeniden düzenlenirken karşısındaki Avusturya-Macaristan ordusu giderek daha çok açlık çekiyordu."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "After Imbros, Yavuz returned to Istanbul for repairs and Midilli was gone, ending the Ottoman fleet’s power to strike in the Aegean. The British submarine E14, sent to torpedo the stranded Yavuz, was lost in the Dardanelles on 28 January.",
+        "tr": "İmroz Baskını’ndan sonra Yavuz onarım için İstanbul’a döndü; Midilli’nin kaybıyla Osmanlı donanmasının Ege’de saldırı gücü sona erdi. Karaya oturmuş Yavuz’u torpillemek için gönderilen İngiliz denizaltısı E14 de 28 Ocak’ta Çanakkale Boğazı’nda kaybedildi."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Winter rains held the front north of Jerusalem and along the Auja. Allenby prepared an advance east towards Jericho and the Jordan to secure his flank and threaten the Hejaz railway, while the Yıldırım Army Group rebuilt its battered divisions.",
+        "tr": "Kış yağmurları cepheyi Kudüs’ün kuzeyinde ve Avca Nehri boyunca dondurmuştu. Allenby, kanadını güvenceye almak ve Hicaz Demiryolu’nu tehdit etmek için doğuya, Eriha’ya ve Şeria (Ürdün) Nehri’ne doğru bir ileri harekât hazırlarken Yıldırım Orduları Grubu yıpranmış tümenlerini yeniden toparlıyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Erzincan armistice held, but the Russian army had almost gone. Thinly spread Armenian units held a long line from the Black Sea to Van, and reports multiplied of attacks on Muslim villagers. The Ottoman Third Army prepared to advance.",
+        "tr": "Erzincan Mütarekesi sürüyordu, ama Rus ordusu neredeyse tamamen çekilmişti. Karadeniz’den Van’a uzanan uzun bir hattı seyrek dağılmış Ermeni birlikleri tutuyor, Müslüman köylülere yapılan saldırılara dair haberler çoğalıyordu. Osmanlı 3. Ordusu ileri harekâta hazırlanıyordu."
+      }
+    },
+    {
+      "front": "persia",
+      "text": {
+        "en": "With the Russians leaving northern Persia, a small British mission under Major-General Lionel Dunsterville set out from Baghdad at the end of January, aiming for the Caspian and the Caucasus beyond.",
+        "tr": "Ruslar Kuzey İran’dan çekilirken Tümgeneral Lionel Dunsterville komutasındaki küçük bir İngiliz heyeti, Hazar Denizi’ne ve onun ötesindeki Kafkasya’ya ulaşmak amacıyla ocak sonunda Bağdat’tan yola çıktı."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "Arab forces took Tafila and beat off the Ottoman attempt to retake it. The Ottoman garrison of Medina under Fahreddin Paşa, isolated at the end of a much-raided railway, held out.",
+        "tr": "Arap kuvvetleri Tafile’yi aldı ve kasabayı geri almak isteyen Osmanlı birliğini püskürttü. Sık sık baskına uğrayan demiryolunun ucunda yalnız kalan Fahreddin Paşa komutasındaki Medine garnizonu ise direnmeyi sürdürdü."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Point XII and the loss of Midilli",
+      "tr": "XII. Madde ve Midilli’nin kaybı"
+    },
+    "body": {
+      "en": "January brought the Ottoman government two public statements about its future. Lloyd George declared that Britain was not fighting to deprive Turkey of its capital or of ‘the rich and renowned lands of Asia Minor and Thrace’, and Wilson’s Point XII promised the ‘Turkish portion’ of the empire ‘a secure sovereignty’. That was a real change. Under the wartime agreements the Bolsheviks had just published, Istanbul and the Straits had been promised to Russia, and large parts of Anatolia to France and Italy. Now the Allies spoke of a Turkish state with Istanbul as its capital, though without the Arab provinces or Armenia and with the Straits open to all. Both pledges would be quoted back at the Allies in 1919–20, by Turkish nationalists and by the Indian Muslims of the Khilafat movement.\n\nAt Brest-Litovsk the Ottoman delegation under İbrahim Hakkı Paşa demanded that Russia withdraw from eastern Anatolia and give up any role in Ottoman internal affairs. The Soviet decree on ‘Turkish Armenia’, published in mid-January, which promised the Armenians of the occupied provinces the right to decide their own future, alarmed Istanbul. Talat Paşa wanted more: Kars, Ardahan and Batum, the ‘three provinces’ (*Elviye-i Selâse*) lost in 1878. Germany, wary of new Ottoman claims, was reluctant to back him.\n\nOn the Caucasus front, as the Russian army melted away, Vehip Paşa sent the Russian command protests about killings of Muslim villagers by Armenian irregulars around Erzincan and Erzurum, and readied the Third Army to move.\n\nThe loss of Midilli was a blow to Ottoman pride. For three and a half years the cruiser had been the empire’s most active warship in the Black Sea, and the grounding of Yavuz a few miles from Çanakkale was followed anxiously until she was freed. In the south, the defeat at Tafila showed that the Arab Revolt, backed by British gold and advisers, could now beat regular Ottoman troops in the field.",
+      "tr": "Ocak ayı Osmanlı hükümetine, geleceğiyle ilgili iki kamuoyu açıklaması getirdi. Lloyd George, İngiltere’nin Türkiye’yi başkentinden ya da ‘Küçük Asya’nın ve Trakya’nın zengin ve ünlü topraklarından’ yoksun bırakmak için savaşmadığını söylemişti; Wilson’ın XII. maddesi de imparatorluğun ‘Türk kısmına’ ‘güvenli bir egemenlik’ vaat ediyordu. Bu gerçek bir değişiklikti. Bolşeviklerin yeni yayımladığı savaş dönemi anlaşmalarına göre İstanbul ve Boğazlar Rusya’ya, Anadolu’nun geniş kısımları da Fransa’ya ve İtalya’ya vaat edilmişti. Şimdi İtilaf Devletleri, Arap vilayetleri ve Ermenistan olmaksızın ve Boğazlar herkese açık olmak kaydıyla, başkenti İstanbul olan bir Türk devletinden söz ediyordu. Bu iki taahhüt 1919-20’de hem Türk milliyetçileri hem de Hindistan’daki Hilafet Hareketi’nin Müslümanları tarafından İtilaf Devletleri’ne sık sık hatırlatılacaktı.\n\nBrest-Litovsk’ta İbrahim Hakkı Paşa başkanlığındaki Osmanlı heyeti, Rusya’nın Doğu Anadolu’dan çekilmesini ve Osmanlı iç işlerinde her türlü rolden vazgeçmesini istedi. Ocak ortasında yayımlanan ve işgal altındaki vilayetlerin Ermenilerine kendi geleceklerini belirleme hakkı tanıyan Sovyet ‘Türkiye Ermenistanı’ kararnamesi İstanbul’u kaygılandırdı. Talat Paşa daha fazlasını istiyordu: 1878’de kaybedilen Kars, Ardahan ve Batum, yani Elviye-i Selâse. Yeni Osmanlı taleplerine temkinle yaklaşan Almanya ise onu desteklemeye pek istekli değildi.\n\nKafkas Cephesi’nde Rus ordusu eriyip giderken Vehip Paşa, Erzincan ve Erzurum çevresinde Ermeni çetelerinin Müslüman köylüleri öldürmesini Rus komutanlığı nezdinde protesto ediyor ve 3. Ordu’yu harekete hazırlıyordu.\n\nMidilli’nin kaybı Osmanlı gururuna indirilmiş bir darbeydi. Kruvazör üç buçuk yıl boyunca imparatorluğun Karadeniz’deki en faal savaş gemisi olmuştu; Yavuz’un Çanakkale’ye birkaç mil mesafede karaya oturması da gemi kurtarılana kadar büyük bir kaygıyla izlendi. Güneyde ise Tafile yenilgisi, İngiliz altını ve danışmanlarıyla desteklenen Arap İsyanı’nın artık düzenli Osmanlı birliklerini meydan muharebesinde yenebildiğini gösterdi."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Erez Manela",
+      "work": "The Wilsonian Moment: Self-Determination and the International Origins of Anticolonial Nationalism (2007)",
+      "text": {
+        "en": "Manela shows how Wilson’s words travelled far beyond what he intended. In Egypt, India, China and Korea, nationalists read the Fourteen Points, and Wilson’s later speeches on self-determination, as a promise that applied to them too. When the peace conference of 1919 failed to deliver, their disappointment fed the great protests of that spring, from the Egyptian revolution to the March First movement in Korea and the May Fourth movement in China.",
+        "tr": "Manela, Wilson’ın sözlerinin onun amaçladığından çok daha uzaklara ulaştığını gösterir. Mısır’da, Hindistan’da, Çin’de ve Kore’de milliyetçiler On Dört Madde’yi ve Wilson’ın kendi kaderini tayin hakkı üzerine sonraki konuşmalarını kendilerini de kapsayan bir vaat olarak okudu. 1919 barış konferansı bu vaadi yerine getirmeyince duydukları hayal kırıklığı, Mısır’daki devrimden Kore’deki 1 Mart Hareketi’ne ve Çin’deki 4 Mayıs Hareketi’ne kadar o baharın büyük protestolarını besledi."
+      }
+    },
+    {
+      "historian": "Margaret MacMillan",
+      "work": "Peacemakers: The Paris Conference of 1919 and Its Attempt to End War (2001)",
+      "text": {
+        "en": "MacMillan notes that the Fourteen Points were less a detailed plan than a statement of principles, drafted quickly and full of ambiguities. How was self-determination to be squared with defensible borders, or ‘autonomous development’ with the survival of existing states? Britain and France never formally endorsed the programme before the armistice, and its ambiguities returned to haunt the peacemakers in Paris.",
+        "tr": "MacMillan, On Dört Madde’nin ayrıntılı bir plandan çok, aceleyle kaleme alınmış ve belirsizliklerle dolu bir ilkeler bildirgesi olduğuna dikkat çeker. Kendi kaderini tayin hakkı savunulabilir sınırlarla, ‘özerk gelişme’ ise mevcut devletlerin varlığıyla nasıl bağdaştırılacaktı? İngiltere ve Fransa ateşkesten önce programı hiçbir zaman resmen benimsemedi; programın belirsizlikleri de Paris’te barışı kurmaya çalışanların karşısına yeniden çıktı."
+      }
+    },
+    {
+      "historian": "Michael A. Reynolds",
+      "work": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918 (2011)",
+      "text": {
+        "en": "Reynolds argues that Ottoman policy at Brest-Litovsk and in the Caucasus was driven less by pan-Turkist dreams than by hard geopolitics. With Russia collapsing, Istanbul wanted a buffer of weak states between itself and a Russia it expected to recover, and it wanted the return of Kars, Ardahan and Batum. Its leaders feared that whatever Russia lost now, it would try to take back as soon as it was strong again.",
+        "tr": "Reynolds, Osmanlı’nın Brest-Litovsk’taki ve Kafkasya’daki politikasını pan-Türkist hayallerden çok sert jeopolitik hesapların belirlediğini savunur. Rusya çökerken İstanbul, kendisiyle yeniden toparlanacağını düşündüğü Rusya arasında zayıf devletlerden oluşan bir tampon bölge istiyor, Kars, Ardahan ve Batum’un geri verilmesini talep ediyordu. Osmanlı liderleri, Rusya’nın şimdi kaybettiği her şeyi yeniden güçlendiği anda geri almaya çalışacağından korkuyordu."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Points in Wilson’s programme",
+        "tr": "Wilson programındaki madde sayısı"
+      },
+      "value": {
+        "en": "14",
+        "tr": "14"
+      },
+      "note": {
+        "en": "Point XII dealt with the Ottoman Empire.",
+        "tr": "XII. madde Osmanlı Devleti’yle ilgiliydi."
+      }
+    },
+    {
+      "label": {
+        "en": "Bolshevik share of the Constituent Assembly vote",
+        "tr": "Kurucu Meclis seçiminde Bolşeviklerin oy oranı"
+      },
+      "value": {
+        "en": "about 24%",
+        "tr": "yaklaşık %24"
+      },
+      "note": {
+        "en": "The Socialist Revolutionaries won about 40%.",
+        "tr": "Sosyalist Devrimciler yaklaşık %40 aldı."
+      }
+    },
+    {
+      "label": {
+        "en": "Strikers in Austria-Hungary, January 1918",
+        "tr": "Avusturya-Macaristan’da grevciler (Ocak 1918)"
+      },
+      "value": {
+        "en": "about 700,000",
+        "tr": "yaklaşık 700.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Strikers in Berlin, 28 January",
+        "tr": "Berlin’de grevciler (28 Ocak)"
+      },
+      "value": {
+        "en": "about 400,000",
+        "tr": "yaklaşık 400.000"
+      },
+      "note": {
+        "en": "Estimates for Germany as a whole reach about a million.",
+        "tr": "Tüm Almanya için yapılan tahminler bir milyona kadar çıkar."
+      }
+    },
+    {
+      "label": {
+        "en": "Men lost with Midilli",
+        "tr": "Midilli ile birlikte kaybedilen denizciler"
+      },
+      "value": {
+        "en": "about 330",
+        "tr": "yaklaşık 330"
+      },
+      "note": {
+        "en": "Figures differ slightly between sources.",
+        "tr": "Rakamlar kaynaklara göre biraz farklılık gösterir."
+      }
+    },
+    {
+      "label": {
+        "en": "Days Yavuz lay aground at Nara Burnu",
+        "tr": "Yavuz’un Nara Burnu’nda karaya oturmuş kaldığı gün sayısı"
+      },
+      "value": {
+        "en": "6 (20–26 January)",
+        "tr": "6 (20-26 Ocak)"
+      }
+    },
+    {
+      "label": {
+        "en": "Deaths in the Finnish Civil War and its aftermath",
+        "tr": "Fin İç Savaşı’nda ve sonrasında ölenler"
+      },
+      "value": {
+        "en": "about 36,000",
+        "tr": "yaklaşık 36.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Bolshevik Central Committee vote for Trotsky’s formula, 24 January",
+        "tr": "Bolşevik Merkez Komitesi’nde Troçki’nin formülüne verilen oy (24 Ocak)"
+      },
+      "value": {
+        "en": "9 to 7",
+        "tr": "7’ye karşı 9"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "David Lloyd George, British prime minister",
+        "tr": "İngiltere Başbakanı David Lloyd George"
+      },
+      "text": {
+        "en": "Nor are we fighting to deprive Turkey of its capital, or of the rich and renowned lands of Asia Minor and Thrace, which are predominantly Turkish in race.",
+        "tr": "Türkiye’yi başkentinden ya da Küçük Asya’nın ve Trakya’nın, nüfusu ağırlıklı olarak Türk olan zengin ve ünlü topraklarından yoksun bırakmak için de savaşmıyoruz."
+      },
+      "date": "1918-01-05",
+      "source": "David Lloyd George, speech on British war aims to the Trade Union Conference, Caxton Hall, London, 5 January 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Woodrow Wilson, Point XII of the Fourteen Points",
+        "tr": "Woodrow Wilson, On Dört Madde’nin XII. maddesi"
+      },
+      "text": {
+        "en": "The Turkish portion of the present Ottoman Empire should be assured a secure sovereignty, but the other nationalities which are now under Turkish rule should be assured an undoubted security of life and an absolutely unmolested opportunity of autonomous development, and the Dardanelles should be permanently opened as a free passage to the ships and commerce of all nations under international guarantees.",
+        "tr": "Bugünkü Osmanlı İmparatorluğu’nun Türk kısmına güvenli bir egemenlik sağlanmalı; fakat şu anda Türk yönetimi altında bulunan diğer milletlere de şüphe götürmez bir can güvenliği ve hiçbir engelle karşılaşmadan özerk biçimde gelişme imkânı güvence altına alınmalı, Çanakkale Boğazı da uluslararası güvenceler altında bütün milletlerin gemilerine ve ticaretine serbest geçit olarak sürekli açık tutulmalıdır."
+      },
+      "date": "1918-01-08",
+      "source": "Woodrow Wilson, Address to a Joint Session of Congress on the Conditions of Peace, 8 January 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Woodrow Wilson, Point I of the Fourteen Points",
+        "tr": "Woodrow Wilson, On Dört Madde’nin I. maddesi"
+      },
+      "text": {
+        "en": "Open covenants of peace, openly arrived at, after which there shall be no private international understandings of any kind but diplomacy shall proceed always frankly and in the public view.",
+        "tr": "Açıkça varılmış açık barış antlaşmaları; bundan sonra hiçbir türden gizli uluslararası anlaşma yapılmayacak, diplomasi her zaman açık yüreklilikle ve kamuoyunun gözü önünde yürütülecektir."
+      },
+      "date": "1918-01-08",
+      "source": "Woodrow Wilson, Address to a Joint Session of Congress on the Conditions of Peace, 8 January 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Anatoly Zheleznyakov, commander of the guard at the Tauride Palace",
+        "tr": "Tavrida Sarayı muhafız komutanı Anatoli Jeleznyakov"
+      },
+      "text": {
+        "en": "I have been instructed to inform you that all those present should leave the hall, because the guard is tired.",
+        "tr": "Hazır bulunan herkesin toplantı salonunu terk etmesi gerektiğini size bildirmem talimatını aldım, çünkü muhafızlar yorgun."
+      },
+      "original": "Я получил инструкцию, чтобы довести до вашего сведения, чтобы все присутствующие покинули зал заседания, потому что караул устал.",
+      "date": "1918-01-19",
+      "source": "Stenographic record of the Constituent Assembly, Petrograd, session of 18–19 January 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Colonel Edward M. House, Wilson’s adviser, in his diary",
+        "tr": "Wilson’ın danışmanı Albay Edward M. House, günlüğünde"
+      },
+      "text": {
+        "en": "We actually got down to work at half past ten and finished remaking the map of the world, as we would have it, at half past twelve o’clock.",
+        "tr": "Saat on buçukta işe koyulduk ve dünya haritasını, olmasını istediğimiz gibi yeniden çizme işini saat on iki buçukta bitirdik."
+      },
+      "date": "1918-01-05",
+      "source": "Diary of Edward M. House on the drafting session of Saturday 5 January 1918, in Charles Seymour (ed.), The Intimate Papers of Colonel House, vol. III (1928)",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Clemenceau quipped: ‘God gave us Ten Commandments and we broke them. Wilson gives us Fourteen Points. We shall see.’",
+        "tr": "Clemenceau, ‘Tanrı bize On Emir verdi, biz onları çiğnedik. Wilson bize On Dört Madde veriyor. Göreceğiz’ diye alay etti."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "Versions of this joke, including the shorter ‘The good Lord had only ten!’, are attributed to Clemenceau in many books, but they come from later anecdotes, not from a contemporary record of his words. The scepticism behind them was real: Britain and France never formally endorsed the Fourteen Points before the armistice, and in November 1918 they accepted them as the basis for peace only with reservations on freedom of the seas and on reparations.",
+        "tr": "Daha kısa ‘Yüce Tanrı’nın yalnızca on maddesi vardı!’ biçimi de dahil olmak üzere bu esprinin çeşitli versiyonları pek çok kitapta Clemenceau’ya atfedilir; ama bunlar onun sözlerinin çağdaş bir kaydından değil, sonraki anekdotlardan gelir. Arkasındaki kuşku ise gerçekti: İngiltere ve Fransa ateşkesten önce On Dört Madde’yi hiçbir zaman resmen benimsemedi; Kasım 1918’de de barışın temeli olarak ancak denizlerin serbestliği ve savaş tazminatı konularında çekinceler koyarak kabul ettiler."
+      }
+    },
+    {
+      "claim": {
+        "en": "Wilson’s Point XII promised to keep the Ottoman Empire intact.",
+        "tr": "Wilson’ın XII. maddesi Osmanlı Devleti’nin topraklarının korunacağını vaat ediyordu."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Point XII guaranteed ‘a secure sovereignty’ only to ‘the Turkish portion of the present Ottoman Empire’. The empire’s other nationalities were to have ‘an undoubted security of life and an absolutely unmolested opportunity of autonomous development’, and the Dardanelles were to be permanently open to all ships under international guarantees. The point left undefined which lands counted as ‘Turkish’, a question that would be fought over, on battlefields and at conference tables, until the Treaty of Lausanne in 1923.",
+        "tr": "XII. madde ‘güvenli bir egemenliği’ yalnızca ‘bugünkü Osmanlı İmparatorluğu’nun Türk kısmına’ güvence altına alıyordu. İmparatorluğun diğer milletlerine ‘şüphe götürmez bir can güvenliği ve hiçbir engelle karşılaşmadan özerk gelişme imkânı’ tanınacak, Çanakkale Boğazı da uluslararası güvenceler altında bütün gemilere sürekli açık olacaktı. Madde hangi toprakların ‘Türk’ sayılacağını tanımlamıyordu; bu soru 1923’teki Lozan Antlaşması’na kadar hem savaş alanlarında hem de konferans masalarında tartışılacaktı."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Fourteen Points were an answer to the Bolsheviks.",
+        "tr": "On Dört Madde, Bolşeviklere verilmiş bir cevaptı."
+      },
+      "verdict": "true",
+      "explanation": {
+        "en": "Largely true. Wilson had several audiences, but the Bolshevik challenge set the timing: Lenin’s Decree on Peace, the publication of the Allies’ secret treaties and the talks at Brest-Litovsk forced the Allies to say what they were fighting for. The speech opens with the Brest-Litovsk negotiations, calls the Russian representatives ‘sincere and in earnest’, and devotes its sixth point to Russia. The programme itself, however, drew on months of work by Colonel House’s experts, the Inquiry.",
+        "tr": "Büyük ölçüde doğru. Wilson’ın birden fazla muhatabı vardı, ama zamanlamayı Bolşevik meydan okuması belirledi: Lenin’in Barış Kararnamesi, İtilaf Devletleri’nin gizli antlaşmalarının yayımlanması ve Brest-Litovsk görüşmeleri, İtilaf Devletleri’ni ne için savaştıklarını açıklamaya zorladı. Konuşma Brest-Litovsk müzakereleriyle açılır, Rus temsilcileri ‘samimi ve ciddi’ diye niteler ve altıncı maddesini Rusya’ya ayırır. Yine de programın kendisi, Albay House’un ‘Inquiry’ adlı uzmanlar grubunun aylarca süren çalışmasına dayanıyordu."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Woodrow Wilson",
+        "tr": "Woodrow Wilson"
+      },
+      "role": {
+        "en": "President of the United States; set out the Fourteen Points to Congress on 8 January",
+        "tr": "ABD Başkanı; 8 Ocak’ta Kongre’de On Dört Madde’yi açıkladı"
+      }
+    },
+    {
+      "name": {
+        "en": "David Lloyd George",
+        "tr": "David Lloyd George"
+      },
+      "role": {
+        "en": "British prime minister; stated Britain’s war aims at Caxton Hall on 5 January",
+        "tr": "İngiltere başbakanı; 5 Ocak’ta Caxton Hall’da İngiliz savaş amaçlarını açıkladı"
+      }
+    },
+    {
+      "name": {
+        "en": "Edward M. House",
+        "tr": "Edward M. House"
+      },
+      "role": {
+        "en": "Wilson’s closest adviser; organised the Inquiry and helped draft the Fourteen Points",
+        "tr": "Wilson’ın en yakın danışmanı; Inquiry’yi örgütledi ve On Dört Madde’nin yazımına yardım etti"
+      }
+    },
+    {
+      "name": {
+        "en": "Leon Trotsky",
+        "tr": "Lev Troçki"
+      },
+      "role": {
+        "en": "Soviet foreign commissar; led the Soviet delegation at Brest-Litovsk from January",
+        "tr": "Sovyet dışişleri halk komiseri; ocaktan itibaren Brest-Litovsk’ta Sovyet heyetine başkanlık etti"
+      }
+    },
+    {
+      "name": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "role": {
+        "en": "Bolshevik leader; urged acceptance of the German terms to save the revolution",
+        "tr": "Bolşevik lider; devrimi kurtarmak için Alman şartlarının kabul edilmesini savundu"
+      }
+    },
+    {
+      "name": {
+        "en": "Richard von Kühlmann",
+        "tr": "Richard von Kühlmann"
+      },
+      "role": {
+        "en": "German foreign secretary; debated self-determination with Trotsky",
+        "tr": "Alman dışişleri bakanı; kendi kaderini tayin hakkını Troçki ile tartıştı"
+      }
+    },
+    {
+      "name": {
+        "en": "Max Hoffmann",
+        "tr": "Max Hoffmann"
+      },
+      "role": {
+        "en": "German general; laid the map of the Central Powers’ demands on the table on 18 January",
+        "tr": "Alman general; 18 Ocak’ta İttifak Devletleri’nin taleplerini gösteren haritayı masaya koydu"
+      }
+    },
+    {
+      "name": {
+        "en": "Ottokar Czernin",
+        "tr": "Ottokar Czernin"
+      },
+      "role": {
+        "en": "Austro-Hungarian foreign minister, desperate for peace and for Ukrainian grain",
+        "tr": "Barışa ve Ukrayna tahılına muhtaç Avusturya-Macaristan dışişleri bakanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Viktor Chernov",
+        "tr": "Viktor Çernov"
+      },
+      "role": {
+        "en": "Socialist Revolutionary leader; chairman of the Constituent Assembly for its single night",
+        "tr": "Sosyalist Devrimci lider; tek gece süren Kurucu Meclis’in başkanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Hubert von Rebeur-Paschwitz",
+        "tr": "Hubert von Rebeur-Paschwitz"
+      },
+      "role": {
+        "en": "German vice-admiral commanding the Ottoman fleet; led the sortie to Imbros",
+        "tr": "Osmanlı donanmasına komuta eden Alman koramiral; İmroz baskınını yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Talat Paşa",
+        "tr": "Talat Paşa"
+      },
+      "role": {
+        "en": "Grand Vizier; sought the return of Kars, Ardahan and Batum",
+        "tr": "Sadrazam; Kars, Ardahan ve Batum’un geri alınmasını istedi"
+      }
+    },
+    {
+      "name": {
+        "en": "Carl Gustaf Mannerheim",
+        "tr": "Carl Gustaf Mannerheim"
+      },
+      "role": {
+        "en": "Former tsarist general who led the Finnish Whites in the civil war",
+        "tr": "Fin İç Savaşı’nda Beyazlara komuta eden eski Çarlık generali"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Self-determination",
+        "tr": "Kendi kaderini tayin hakkı"
+      },
+      "definition": {
+        "en": "The principle that a people should choose its own government and state. Wilson and the Bolsheviks both used it, with very different meanings.",
+        "tr": "Bir halkın kendi hükümetini ve devletini kendisinin seçmesi gerektiği ilkesi. Wilson da Bolşevikler de bu kavramı, çok farklı anlamlar yükleyerek kullandı."
+      }
+    },
+    {
+      "term": {
+        "en": "Annexation",
+        "tr": "İlhak"
+      },
+      "definition": {
+        "en": "Taking over another state’s territory by force or by treaty. ‘No annexations, no indemnities’ was the Bolshevik peace formula.",
+        "tr": "Başka bir devletin topraklarını zorla ya da antlaşmayla kendi topraklarına katmak. ‘İlhak yok, tazminat yok’ Bolşeviklerin barış formülüydü."
+      }
+    },
+    {
+      "term": {
+        "en": "Monitor",
+        "tr": "Monitör"
+      },
+      "definition": {
+        "en": "A slow, shallow-draught warship carrying one or two heavy guns, built to bombard coasts; the British used them off Gallipoli and in the Aegean.",
+        "tr": "Kıyıları bombalamak için yapılmış, bir ya da iki ağır topa sahip, yavaş ve su çekimi az bir savaş gemisi; İngilizler bunları Çanakkale açıklarında ve Ege’de kullandı."
+      }
+    },
+    {
+      "term": {
+        "en": "Constituent Assembly",
+        "tr": "Kurucu Meclis"
+      },
+      "definition": {
+        "en": "An elected body whose task is to write a constitution and decide a country’s form of government.",
+        "tr": "Görevi bir anayasa yazmak ve ülkenin yönetim biçimini belirlemek olan seçilmiş meclis."
+      }
+    },
+    {
+      "term": {
+        "en": "Elviye-i Selâse (the ‘three provinces’)",
+        "tr": "Elviye-i Selâse"
+      },
+      "definition": {
+        "en": "Kars, Ardahan and Batum, ceded to Russia after the war of 1877–78 and claimed back by the Ottomans in 1918.",
+        "tr": "‘Üç sancak’: 1877-78 Osmanlı-Rus Savaşı’ndan sonra Rusya’ya bırakılan ve Osmanlıların 1918’de geri istediği Kars, Ardahan ve Batum."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "document",
+      "author": "Woodrow Wilson",
+      "title": "Address to a Joint Session of Congress on the Conditions of Peace (the Fourteen Points), 8 January 1918",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "author": "David Lloyd George",
+      "title": "Statement of British war aims to the Trade Union Conference, Caxton Hall, London, 5 January 1918",
+      "year": "1918"
+    },
+    {
+      "type": "document",
+      "title": "Proceedings of the Brest-Litovsk Peace Conference: The Peace Negotiations between Russia and the Central Powers, 21 November 1917 – 3 March 1918",
+      "year": "1918",
+      "publisher": "US Department of State, Government Printing Office"
+    },
+    {
+      "type": "document",
+      "title": "Stenographic record of the All-Russian Constituent Assembly, session of 18–19 January 1918",
+      "year": "1918"
+    },
+    {
+      "type": "book",
+      "author": "Charles Seymour (ed.)",
+      "title": "The Intimate Papers of Colonel House, vol. III",
+      "year": "1928",
+      "publisher": "Houghton Mifflin"
+    },
+    {
+      "type": "book",
+      "author": "Erez Manela",
+      "title": "The Wilsonian Moment: Self-Determination and the International Origins of Anticolonial Nationalism",
+      "year": "2007",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Margaret MacMillan",
+      "title": "Peacemakers: The Paris Conference of 1919 and Its Attempt to End War",
+      "year": "2001",
+      "publisher": "John Murray"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "John W. Wheeler-Bennett",
+      "title": "Brest-Litovsk: The Forgotten Peace, March 1918",
+      "year": "1938",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Borislav Chernev",
+      "title": "Twilight of Empire: The Brest-Litovsk Conference and the Remaking of East-Central Europe, 1917–1918",
+      "year": "2017",
+      "publisher": "University of Toronto Press"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People’s Tragedy: The Russian Revolution, 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Richard Pipes",
+      "title": "The Russian Revolution",
+      "year": "1990",
+      "publisher": "Alfred A. Knopf"
+    },
+    {
+      "type": "book",
+      "author": "Alexander Watson",
+      "title": "Ring of Steel: Germany and Austria-Hungary at War, 1914–1918",
+      "year": "2014",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "With Our Backs to the Wall: Victory and Defeat in 1918",
+      "year": "2011",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Paul G. Halpern",
+      "title": "A Naval History of World War I",
+      "year": "1994",
+      "publisher": "Naval Institute Press"
+    },
+    {
+      "type": "book",
+      "author": "Bernd Langensiepen and Ahmet Güleryüz",
+      "title": "The Ottoman Steam Navy, 1828–1923",
+      "year": "1995",
+      "publisher": "Conway Maritime Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "T. E. Lawrence",
+      "title": "Seven Pillars of Wisdom",
+      "year": "1935",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Anthony F. Upton",
+      "title": "The Finnish Revolution, 1917–1918",
+      "year": "1980",
+      "publisher": "University of Minnesota Press"
+    },
+    {
+      "type": "book",
+      "author": "Robert Gerwarth",
+      "title": "The Vanquished: Why the First World War Failed to End, 1917–1923",
+      "year": "2016",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Matthew Hughes",
+      "title": "Allenby and British Strategy in the Middle East, 1917–1919",
+      "year": "1999",
+      "publisher": "Frank Cass"
+    },
+    {
+      "type": "book",
+      "author": "Isaac Deutscher",
+      "title": "The Prophet Armed: Trotsky, 1879–1921",
+      "year": "1954",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Orest Subtelny",
+      "title": "Ukraine: A History",
+      "year": "1988",
+      "publisher": "University of Toronto Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Fourteen Points",
+      "tr": "On Dört Madde"
+    },
+    "logline": {
+      "en": "In one week of January 1918, a prime minister and a president tell the world what the war is for, and sketch a new map of the Ottoman lands.",
+      "tr": "Ocak 1918’in bir haftasında bir başbakan ve bir başkan, savaşın ne için yapıldığını dünyaya açıklar ve Osmanlı topraklarının yeni haritasını çizer."
+    },
+    "focus": "Wilson’s Fourteen Points of 8 January 1918, set against Lloyd George’s Caxton Hall speech three days earlier and the Brest-Litovsk talks that provoked both. Chosen over the sinking of Midilli because every spoken line can be taken verbatim from published texts (the two speeches and Colonel House’s diary), and because Point XII set the terms in which the Ottoman question would be argued until 1923.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "London, Caxton Hall, Westminster: a conference of trade union delegates",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1918-01-05",
+        "time": "day",
+        "weather": "fog",
+        "visual": "Wide establishing shot: London in yellow winter fog, the Gothic bulk of Westminster dissolving into the murk, gas lamps haloed. Inside Caxton Hall, a packed room of trade union delegates in dark suits, pipe smoke hanging under the lamps. Lloyd George, short and stocky with a mane of white hair, grips the lectern and leans forward. Slow push-in as he speaks; behind him a large map of Europe and the Near East stands half in shadow.",
+        "cast": [
+          {
+            "id": "lloydgeorge",
+            "name": "David Lloyd George",
+            "look": "British prime minister, 54; short and stocky, long swept-back white hair, bushy white moustache, dark frock coat, spectacles on a cord"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "London, 5 January 1918. Britain needs more men from the factories, and the unions want to know what they are fighting for.",
+            "tr": "Londra, 5 Ocak 1918. İngiltere’nin fabrikalardan daha fazla askere ihtiyacı var; sendikalar da ne için savaştıklarını bilmek istiyor."
+          },
+          {
+            "who": "lloydgeorge",
+            "en": "Nor are we fighting to deprive Turkey of its capital, or of the rich and renowned lands of Asia Minor and Thrace…",
+            "tr": "Türkiye’yi başkentinden ya da Küçük Asya’nın ve Trakya’nın zengin ve ünlü topraklarından yoksun bırakmak için de savaşmıyoruz…",
+            "source": "Lloyd George, statement of British war aims, Caxton Hall, 5 January 1918",
+            "reliability": "documented"
+          },
+          {
+            "who": "lloydgeorge",
+            "en": "Arabia, Armenia, Mesopotamia, Syria and Palestine are in our judgment entitled to a recognition of their separate national conditions.",
+            "tr": "Arabistan, Ermenistan, Mezopotamya, Suriye ve Filistin, kanaatimizce kendilerine özgü millî koşullarının tanınmasını hak etmektedir.",
+            "source": "Lloyd George, statement of British war aims, Caxton Hall, 5 January 1918",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Washington, the White House, the president’s study",
+        "place": {
+          "en": "Washington",
+          "tr": "Washington"
+        },
+        "date": "1918-01-05",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "A book-lined study, grey winter light at the tall windows. Maps and typed memoranda from the Inquiry are spread across a broad desk. Close-up: Wilson at his own typewriter, long fingers striking the keys, the page rising line by line. House, small and quiet, watches from an armchair, then leans in to tap a border on the map with his pencil. A clock on the mantelpiece: half past twelve.",
+        "cast": [
+          {
+            "id": "wilson",
+            "name": "Woodrow Wilson",
+            "look": "US president, 61; tall and lean, long narrow face, rimless pince-nez, grey hair, dark three-piece suit"
+          },
+          {
+            "id": "house",
+            "name": "Colonel Edward M. House",
+            "look": "Wilson’s adviser, 59; small and slight, neat grey moustache, soft-spoken, dark suit; an honorary ‘colonel’ who never served as a soldier"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Washington, the same day. President Wilson and his adviser, Colonel Edward House, work through maps and memoranda prepared by a team of experts.",
+            "tr": "Washington, aynı gün. Başkan Wilson ve danışmanı Albay Edward House, bir uzmanlar ekibinin hazırladığı haritalar ve raporlar üzerinde çalışıyor."
+          },
+          {
+            "who": "house",
+            "en": "We actually got down to work at half past ten and finished remaking the map of the world, as we would have it, at half past twelve o’clock.",
+            "tr": "Saat on buçukta işe koyulduk ve dünya haritasını, olmasını istediğimiz gibi yeniden çizme işini saat on iki buçukta bitirdik.",
+            "source": "Diary of Edward M. House on the session of Saturday 5 January 1918, in C. Seymour (ed.), The Intimate Papers of Colonel House, vol. III (1928)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "Lloyd George has spoken first. Wilson means to go further, and to speak to the whole world.",
+            "tr": "Lloyd George ilk sözü söylemiştir. Wilson ise daha ileri gitmeye ve bütün dünyaya seslenmeye kararlıdır."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Washington, the Capitol, chamber of the House of Representatives: a joint session of Congress",
+        "place": {
+          "en": "Washington, the Capitol",
+          "tr": "Washington, Kongre Binası"
+        },
+        "date": "1918-01-08",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "The chamber packed to the galleries. Members rise as Wilson enters; the camera tracks with him to the rostrum beneath a great flag. He reads from small typed pages in a level, precise voice, one hand resting on the desk. Cutaways: a reporter scribbling in the press gallery; foreign diplomats exchanging glances; pale light slanting from the skylight onto rows of dark suits.",
+        "cast": [
+          {
+            "id": "wilson",
+            "name": "Woodrow Wilson",
+            "look": "US president, 61; tall and lean, long narrow face, rimless pince-nez, grey hair, dark morning coat"
+          }
+        ],
+        "lines": [
+          {
+            "who": "wilson",
+            "en": "Open covenants of peace, openly arrived at…",
+            "tr": "Açıkça varılmış açık barış antlaşmaları…",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918, Point I",
+            "reliability": "documented"
+          },
+          {
+            "who": "wilson",
+            "en": "The Russian representatives were sincere and in earnest.",
+            "tr": "Rus temsilciler samimi ve ciddiydi.",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918",
+            "reliability": "documented"
+          },
+          {
+            "who": "wilson",
+            "en": "The treatment accorded Russia by her sister nations in the months to come will be the acid test of their good will…",
+            "tr": "Önümüzdeki aylarda kardeş milletlerin Rusya’ya nasıl davranacağı, iyi niyetlerinin asıl sınavı olacaktır…",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918, Point VI",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Symbolic sequence: an inked map of the Ottoman Empire, with the text of Point XII appearing over it",
+        "place": {
+          "en": "The Ottoman lands",
+          "tr": "Osmanlı toprakları"
+        },
+        "date": "1918-01-08",
+        "time": "night",
+        "weather": "clear",
+        "visual": "A vast inked map of the Ottoman Empire, from Thrace to Yemen, lit as if by a single lamp. As each clause appears, the light shifts: first it pools over Istanbul and Anatolia; then it spreads south over Syria, Iraq and Arabia and east towards Armenia, where the borders blur like wet ink; finally it runs along the Dardanelles, where the silhouette of a merchant ship glides through. The ink lines tremble but do not settle.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "XII. The Turkish portion of the present Ottoman Empire should be assured a secure sovereignty…",
+            "tr": "XII. Bugünkü Osmanlı İmparatorluğu’nun Türk kısmına güvenli bir egemenlik sağlanmalı…",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII",
+            "reliability": "documented"
+          },
+          {
+            "who": "caption",
+            "en": "…but the other nationalities which are now under Turkish rule should be assured… an absolutely unmolested opportunity of autonomous development…",
+            "tr": "…fakat şu anda Türk yönetimi altındaki diğer milletlere… hiçbir engelle karşılaşmadan özerk biçimde gelişme imkânı güvence altına alınmalı…",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII",
+            "reliability": "documented"
+          },
+          {
+            "who": "caption",
+            "en": "…and the Dardanelles should be permanently opened as a free passage to the ships and commerce of all nations under international guarantees.",
+            "tr": "…ve Çanakkale Boğazı uluslararası güvenceler altında bütün milletlerin gemilerine ve ticaretine serbest geçit olarak sürekli açık tutulmalıdır.",
+            "source": "Woodrow Wilson, address to Congress, 8 January 1918, Point XII",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "Which lands were the ‘Turkish portion’? Point XII did not say.",
+            "tr": "‘Türk kısmı’ hangi topraklardı? XII. madde bunu söylemiyordu."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Brest-Litovsk fortress, the conference room",
+        "place": {
+          "en": "Brest-Litovsk",
+          "tr": "Brest-Litovsk"
+        },
+        "date": "1918-01-18",
+        "time": "day",
+        "weather": "snow",
+        "visual": "Snow falls on the red-brick casemates of the fortress. Inside, a long table under hanging lamps: on one side German and Austro-Hungarian officers and diplomats, on the other the Soviet delegation, Trotsky in the centre with his arms folded. Hoffmann stands and unrolls a large map; a thick line runs down it from the Baltic. Close-up on Trotsky’s eyes behind his pince-nez, following the line south. Silence, except for the scratch of the stenographers’ pens.",
+        "cast": [
+          {
+            "id": "trotsky",
+            "name": "Leon Trotsky",
+            "look": "Soviet foreign commissar, 38; thick dark hair swept back, pince-nez, small pointed beard and moustache, dark suit"
+          },
+          {
+            "id": "hoffmann",
+            "name": "General Max Hoffmann",
+            "look": "Chief of staff of the German Eastern Front, 48; heavy-set, close-cropped head, field-grey general’s uniform with red collar patches"
+          },
+          {
+            "id": "kuhlmann",
+            "name": "Richard von Kühlmann",
+            "look": "German foreign secretary, 44; large and heavy-featured, dark civilian frock coat"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Brest-Litovsk. For ten days Trotsky has argued with Kühlmann about the meaning of ‘self-determination’.",
+            "tr": "Brest-Litovsk. Troçki on gündür Kühlmann’la ‘kendi kaderini tayin hakkının’ ne anlama geldiğini tartışıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "On 18 January General Hoffmann ends the debate with a map. The line shows what Germany means to keep.",
+            "tr": "18 Ocak’ta General Hoffmann tartışmayı bir haritayla bitirir. Haritadaki çizgi, Almanya’nın elinde tutmak istediği toprakları gösterir."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Istanbul, the Bosphorus at dusk; then an inked timeline of what followed",
+        "place": {
+          "en": "Istanbul",
+          "tr": "İstanbul"
+        },
+        "date": "1918-01",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "The Bosphorus at dusk, minarets and cypresses black against a copper sky; Yavuz, back from the Dardanelles, lies at anchor with repair scaffolding along her scarred side. A newspaper page bearing Wilson’s portrait blows along the quay and catches against a bollard. Slow dissolve to an inked timeline: October 1918, a German note asking for peace; December 1918, a lamplit meeting room in Istanbul; the ink bleeds into the map of 1919.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In October 1918 Germany will ask for an armistice on the basis of the Fourteen Points.",
+            "tr": "Ekim 1918’de Almanya, On Dört Madde’yi temel alarak ateşkes isteyecek."
+          },
+          {
+            "who": "narrator",
+            "en": "And in Istanbul, within a year, Turkish intellectuals will found a ‘Wilsonian Principles Society’, appealing to these very words.",
+            "tr": "İstanbul’da ise bir yıl içinde Türk aydınları, tam da bu sözlere dayanarak ‘Wilson Prensipleri Cemiyeti’ni kuracak."
+          }
+        ]
+      }
+    ]
+  }
+}

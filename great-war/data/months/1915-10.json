@@ -1,0 +1,1096 @@
+{
+  "id": "1915-10",
+  "title": {
+    "en": "The Fall of Belgrade",
+    "tr": "Belgrad'ın Düşüşü"
+  },
+  "tagline": {
+    "en": "Germany, Austria-Hungary and Bulgaria invade Serbia, the Allies land at Salonika too late, and the road from Berlin to Istanbul opens.",
+    "tr": "Almanya, Avusturya-Macaristan ve Bulgaristan Sırbistan'a girer, İtilaf Selanik'e geç kalarak çıkar, Berlin'den İstanbul'a giden yol açılır."
+  },
+  "lead": {
+    "en": "October 1915 belonged to the Central Powers in the Balkans. On 6 October German and Austro-Hungarian guns opened fire along the Sava and the Danube, and Field Marshal August von Mackensen's armies crossed the rivers; after three days of street fighting Belgrade fell on 9 October. On 14 October Bulgaria declared war on Serbia and struck its eastern flank, soon cutting the railway to Salonika, where British and French troops had begun to land on 5 October at the invitation of the Greek prime minister, Eleftherios Venizelos. King Constantine forced him out the same day. By the end of the month the Central Powers had joined hands in north-eastern Serbia and opened the Danube route to Bulgaria: German shells could now reach Istanbul, and the railway would soon follow. In Brussels the Germans shot the British nurse Edith Cavell. On the Isonzo, Italy's third offensive failed. At Gallipoli Sir Ian Hamilton was dismissed, and his successor recommended evacuation. In Cairo, Britain made a fateful promise to Mecca's Sharif.",
+    "tr": "Ekim 1915, Balkanlarda İttifak Devletleri'nin ayı oldu. 6 Ekim'de Alman ve Avusturya-Macaristan topları Sava ve Tuna boyunca ateş açtı, Mareşal August von Mackensen'in orduları nehirleri geçti; üç gün süren sokak çarpışmalarından sonra Belgrad 9 Ekim'de düştü. 14 Ekim'de Bulgaristan Sırbistan'a savaş ilan edip doğu kanadına yüklendi ve kısa sürede Selanik demiryolunu kesti. Oysa İngiliz ve Fransız askerleri, Yunan Başbakanı Elefterios Venizelos'un çağrısıyla 5 Ekim'de Selanik'te karaya çıkmaya başlamıştı; Kral Konstantin aynı gün Venizelos'u görevden uzaklaştırdı. Ay biterken İttifak Devletleri Sırbistan'ın kuzeydoğusunda birleşmiş ve Bulgaristan'a uzanan Tuna yolunu açmıştı: Alman mermileri nihayet İstanbul'a ulaşabilecekti, demiryolu da çok geçmeden açılacaktı. Brüksel'de Almanlar İngiliz hemşire Edith Cavell'i kurşuna dizdi. Isonzo'da İtalya'nın üçüncü taarruzu başarısız oldu. Çanakkale'de Sir Ian Hamilton görevden alındı, yerine gelen general tahliye önerdi. Kahire'de ise İngiltere, Mekke Şerifi'ne sonradan çok tartışılacak bir söz verdi."
+  },
+  "context": {
+    "en": "As October began, Serbia, which had thrown back two Austro-Hungarian invasions in 1914, was exhausted. A typhus epidemic had ravaged the country in the spring, and its army, perhaps 250,000–300,000 men, was short of guns, shells and boots. Bulgaria and Greece had mobilised; Britain and France had promised troops for Salonika. At Gallipoli the Ottoman Fifth Army was holding the British and French but was short of artillery shells, because German munitions reached it only in driblets through neutral Romania and Bulgaria. In the west the Loos and Champagne offensives were grinding to a halt. In Iraq, Townshend's division had pushed on past Kut towards Baghdad.",
+    "tr": "Ekim başladığında, 1914'te iki Avusturya-Macaristan istilasını geri püskürten Sırbistan tükenmişti. İlkbaharda bir tifüs salgını ülkeyi kasıp kavurmuştu; 250.000-300.000 kadar askerden oluşan ordusunun topu, mermisi, postalı eksikti. Bulgaristan ve Yunanistan seferberlik ilan etmiş, İngiltere ve Fransa Selanik'e asker göndermeye söz vermişti. Çanakkale'de Osmanlı 5. Ordusu İngilizleri ve Fransızları durduruyordu, ama top mermisi sıkıntısı çekiyordu; çünkü Alman cephanesi tarafsız Romanya ve Bulgaristan üzerinden ancak damla damla gelebiliyordu. Batıda Loos ve Champagne taarruzları sönümlenmek üzereydi. Irak'ta Townshend'in tümeni Kût'u geride bırakıp Bağdat'a doğru ilerlemişti."
+  },
+  "events": [
+    {
+      "date": "1915-10-05",
+      "place": {
+        "en": "Salonika (Thessaloniki), Greece",
+        "tr": "Selanik, Yunanistan"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "The Allies land at Salonika; Venizelos falls",
+        "tr": "İtilaf Selanik'e çıkıyor, Venizelos düşüyor"
+      },
+      "body": {
+        "en": "On 5 October the first troops of the French 156th Division and the British 10th (Irish) Division, brought from Gallipoli and Mudros, began to come ashore at Salonika, Greece's great northern port. They came at the invitation of Prime Minister Venizelos, who wanted Allied help to honour Greece's treaty with Serbia. But Greece was still neutral, and its government lodged a formal protest. The same day King Constantine, determined to keep Greece out of the war, forced Venizelos to resign, although the prime minister had just won a vote of confidence in parliament. The Allies had landed in a neutral country whose king did not want them. General Maurice Sarrail, sent from France, soon took command of the Armée d'Orient, the Army of the Orient. It was far too small to save Serbia, and Serbia's railway link to Salonika was about to be cut.",
+        "tr": "5 Ekim'de Çanakkale'den ve Mondros'tan getirilen Fransız 156. Tümeni ile İngiliz 10. (İrlanda) Tümeni'nin ilk birlikleri, Yunanistan'ın kuzeydeki büyük limanı Selanik'te karaya çıkmaya başladı. Yunanistan'ın Sırbistan'la yaptığı antlaşmaya İtilaf'ın yardımıyla bağlı kalmak isteyen Başbakan Venizelos'un çağrısı üzerine gelmişlerdi. Ne var ki Yunanistan hâlâ tarafsızdı ve hükümeti resmen protesto etti. Aynı gün, ülkesini savaşın dışında tutmaya kararlı Kral Konstantin, parlamentodan henüz güvenoyu almış olan Venizelos'u istifaya zorladı. İtilaf, kralı onları istemeyen tarafsız bir ülkeye çıkmıştı. Fransa'dan gönderilen General Maurice Sarrail kısa süre sonra Armée d'Orient'ın, yani Şark Ordusu'nun komutasını aldı. Bu kuvvet Sırbistan'ı kurtarmaya yetmeyecek kadar küçüktü; üstelik Sırbistan'ı Selanik'e bağlayan demiryolu kesilmek üzereydi."
+      }
+    },
+    {
+      "date": "1915-10-06/1915-10-07",
+      "place": {
+        "en": "The Sava and Danube, Serbia",
+        "tr": "Sava ve Tuna nehirleri, Sırbistan"
+      },
+      "front": "balkan",
+      "importance": 3,
+      "title": {
+        "en": "Mackensen crosses the Sava and the Danube",
+        "tr": "Mackensen Sava'yı ve Tuna'yı geçiyor"
+      },
+      "body": {
+        "en": "Germany's chief of staff, Erich von Falkenhayn, wanted Serbia crushed quickly, to open a direct route to the Ottoman Empire before the Allies could break through at Gallipoli. Mackensen's army group had gathered on the north banks of the Sava and the Danube: the German Eleventh Army under Max von Gallwitz and the Austro-Hungarian Third Army under Hermann Kövess, with heavy artillery brought from the Russian front. On 6 October the guns opened a bombardment that set parts of Belgrade ablaze. Through the night and the next day, pontoons and boats carried the infantry across rivers several hundred metres wide, whipped by the gusty local wind, the košava. Serbian soldiers, many of them reservists, fought for every island and river bank, but by the evening of 7 October the invaders held bridgeheads on the Serbian shore.",
+        "tr": "Alman Genelkurmay Başkanı Erich von Falkenhayn, İtilaf Çanakkale'de bir sonuç almadan Osmanlı Devleti'ne doğrudan bir yol açmak için Sırbistan'ın çabucak ezilmesini istiyordu. Mackensen'in ordular grubu Sava ve Tuna'nın kuzey kıyılarında toplanmıştı: Max von Gallwitz'in Alman 11. Ordusu ve Hermann Kövess'in Avusturya-Macaristan 3. Ordusu; Rus cephesinden getirilmiş ağır topçu da onlarla birlikteydi. 6 Ekim'de toplar Belgrad'ın bazı semtlerini alevler içinde bırakan bir bombardıman başlattı. Gece boyunca ve ertesi gün, duba ve kayıklar piyadeyi yer yer birkaç yüz metre genişliğindeki, bölgenin sert rüzgârı košavanın dalgalandırdığı nehirlerin karşı yakasına taşıdı. Birçoğu yedek asker olan Sırplar her adacık ve her kıyı parçası için dövüştü, ama 7 Ekim akşamı istilacılar Sırp kıyısında köprübaşları tutuyordu."
+      }
+    },
+    {
+      "date": "1915-10-07/1915-10-09",
+      "place": {
+        "en": "Belgrade",
+        "tr": "Belgrad"
+      },
+      "front": "balkan",
+      "importance": 3,
+      "title": {
+        "en": "Belgrade falls after three days of street fighting",
+        "tr": "Belgrad üç günlük sokak çarpışmasından sonra düşüyor"
+      },
+      "body": {
+        "en": "Belgrade was defended by a few thousand Serbian soldiers, gendarmes and volunteers, helped by small Allied naval detachments, including a British one under Admiral Ernest Troubridge, manning guns on the rivers. On 7 October, as enemy troops pushed into the lower town below the fortress, Major Dragutin Gavrilović gathered what was left of his battalion of the 10th Infantry Regiment for a counter-attack. His words, as recorded by survivors, became part of Serbian national memory: the high command, he told his men, had struck the regiment from its rolls, and their lives no longer counted. The charge briefly threw the enemy back, and Gavrilović was badly wounded. Street by street the invaders pressed on, and by 9 October the city was in their hands. Mackensen later had a memorial raised over the graves of Serbian defenders, inscribed “Hier ruhen serbische Helden”: “Here lie Serbian heroes”.",
+        "tr": "Belgrad'ı birkaç bin Sırp askeri, jandarma ve gönüllü savunuyordu; nehirlerdeki topların başında ise aralarında Amiral Ernest Troubridge komutasında bir İngiliz birliğinin de bulunduğu küçük İtilaf deniz müfrezeleri vardı. 7 Ekim'de düşman askerleri kalenin altındaki aşağı şehre girerken Binbaşı Dragutin Gavrilović, 10. Piyade Alayı'na bağlı taburundan geriye kalanları bir karşı saldırı için topladı. Hayatta kalanların aktardığı sözleri Sırp millî hafızasına kazındı: Yüksek komuta, dedi askerlerine, alayı kadrolarından silmişti; artık canları hesaba katılmıyordu. Hücum düşmanı kısa bir süre için geri attı, Gavrilović ağır yaralandı. İstilacılar sokak sokak ilerledi ve 9 Ekim'de şehir ellerindeydi. Mackensen daha sonra Sırp savunucuların mezarları üzerine “Hier ruhen serbische Helden”, yani “Burada Sırp kahramanları yatıyor” yazılı bir anıt diktirdi."
+      }
+    },
+    {
+      "date": "1915-10-12",
+      "place": {
+        "en": "Schaerbeek, Brussels",
+        "tr": "Schaerbeek, Brüksel"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "Edith Cavell is executed",
+        "tr": "Edith Cavell kurşuna diziliyor"
+      },
+      "body": {
+        "en": "At dawn on 12 October the English nurse Edith Cavell, 49, head of a nursing school in Brussels, was shot by a German firing squad at the Tir National rifle range in Schaerbeek, together with the Belgian architect Philippe Baucq. Since the winter of 1914 she had sheltered British and French soldiers trapped behind the lines and helped some 200 of them escape to the neutral Netherlands. A German court martial convicted her and others of “conducting soldiers to the enemy”, a capital offence under German military law. The American and Spanish diplomats in Brussels pleaded for mercy in vain. On the eve of her death she told the Anglican chaplain, the Reverend Stirling Gahan, that patriotism was not enough and that she must have no hatred or bitterness towards anyone. The execution was a propaganda disaster for Germany: in Britain and neutral America her story was told everywhere, and her face appeared on recruiting posters.",
+        "tr": "12 Ekim'in şafağında, Brüksel'de bir hemşire okulunu yöneten 49 yaşındaki İngiliz hemşire Edith Cavell, Belçikalı mimar Philippe Baucq ile birlikte Schaerbeek'teki Tir National atış alanında bir Alman idam mangası tarafından kurşuna dizildi. Cavell, 1914 kışından beri cephe gerisinde mahsur kalan İngiliz ve Fransız askerlerini saklamış, bunlardan 200 kadarının tarafsız Hollanda'ya kaçmasına yardım etmişti. Bir Alman askerî mahkemesi onu ve arkadaşlarını, Alman askerî hukukunda cezası ölüm olan “düşmana asker kaçırmak” suçundan mahkûm etti. Brüksel'deki Amerikan ve İspanyol diplomatların af dilekleri sonuçsuz kaldı. Ölümünden önceki akşam Anglikan papaz Stirling Gahan'a, vatanseverliğin yetmediğini, kimseye karşı nefret ya da kin beslememesi gerektiğini söyledi. İdam Almanya için bir propaganda felaketi oldu: hikâyesi İngiltere'de ve tarafsız Amerika'da dilden dile dolaştı, yüzü asker toplama afişlerine basıldı."
+      }
+    },
+    {
+      "date": "1915-10-13",
+      "place": {
+        "en": "Hohenzollern Redoubt, Loos",
+        "tr": "Hohenzollern Tabyası, Loos"
+      },
+      "front": "western",
+      "importance": 1,
+      "title": {
+        "en": "The last attack at Loos",
+        "tr": "Loos'ta son saldırı"
+      },
+      "body": {
+        "en": "The British made one last attempt at Loos on 13 October. After a release of gas and smoke, the 46th (North Midland) Division, Territorial soldiers from the Midlands, attacked the Hohenzollern Redoubt. Machine-guns in the flanking trenches cut them down, and the division lost more than 3,500 men, most of them in the first minutes. Among those killed that day near Hulluch was Captain Charles Sorley of the Suffolk Regiment, aged 20, one of the most gifted young poets of the war. A sonnet found in his kit, beginning “When you see millions of the mouthless dead”, was published in 1916. The Battle of Loos was over. It had cost the British some 50,000–60,000 casualties for a small bulge in the line. The quarrel over the late reserves would end in December with Sir John French's replacement by Douglas Haig.",
+        "tr": "İngilizler 13 Ekim'de Loos'ta son bir deneme yaptı. Gaz ve sis bırakıldıktan sonra Midlands bölgesinin Territorial (yedek gönüllü) askerlerinden oluşan 46. (Kuzey Midland) Tümeni, Hohenzollern Tabyası'na saldırdı. Yan siperlerdeki makineli tüfekler onları biçti; tümen, çoğu ilk dakikalarda olmak üzere 3.500'ü aşkın asker kaybetti. O gün Hulluch yakınında ölenler arasında Suffolk Alayı'ndan 20 yaşındaki Yüzbaşı Charles Sorley de vardı; savaşın en yetenekli genç şairlerinden biriydi. Eşyaları arasında bulunan ve “Milyonlarca ağızsız ölüyü gördüğünde” dizesiyle başlayan sonesi 1916'da yayımlandı. Loos Muharebesi sona ermişti. İngilizlere hatta küçük bir çıkıntı karşılığında 50.000-60.000 kadar kayba mal olmuştu. Geç kalan yedekler üzerine süren tartışma Aralık'ta Sir John French'in yerine Douglas Haig'in getirilmesiyle son bulacaktı."
+      }
+    },
+    {
+      "date": "1915-10-14",
+      "place": {
+        "en": "Sofia and the Serbian–Bulgarian border",
+        "tr": "Sofya ve Sırp-Bulgar sınırı"
+      },
+      "front": "balkan",
+      "importance": 3,
+      "title": {
+        "en": "Bulgaria declares war on Serbia",
+        "tr": "Bulgaristan Sırbistan'a savaş ilan ediyor"
+      },
+      "body": {
+        "en": "On 14 October Bulgaria declared war on Serbia; Britain declared war on Bulgaria the next day, France on the 16th, and Russia and Italy soon after. Bulgarian armies were already on the move. The First Army under General Kliment Boyadzhiev attacked westwards towards Niš and the Morava valley, into the rear of the Serbian armies fighting Mackensen. The Second Army under General Georgi Todorov struck south-west into Macedonia, towards Vranje, Kumanovo and Skopje, to cut the railway from Niš to Salonika, Serbia's only link with its allies. Serbia's commander, the ailing Field Marshal Radomir Putnik, now faced enemies on two sides with no reserves left. For Bulgaria the war was a chance to take back the Macedonia it had lost in 1913; for Serbs it was a blow in the back from a neighbouring Slav nation.",
+        "tr": "14 Ekim'de Bulgaristan Sırbistan'a savaş ilan etti; İngiltere ertesi gün, Fransa 16 Ekim'de, Rusya ve İtalya da kısa süre sonra Bulgaristan'a savaş ilan etti. Bulgar orduları çoktan harekete geçmişti. General Kliment Boyadjiev'in 1. Ordusu batıya, Niş'e ve Morava vadisine, yani Mackensen'le çarpışan Sırp ordularının gerisine doğru saldırdı. General Georgi Todorov'un 2. Ordusu ise güneybatıya, Makedonya'ya, Vranya, Kumanova ve Üsküp yönüne yüklenerek Sırbistan'ın müttefikleriyle tek bağlantısı olan Niş-Selanik demiryolunu kesmeye yöneldi. Sırp ordusunun başındaki hasta Mareşal Radomir Putnik artık iki yandan kuşatılmıştı ve elinde yedek kalmamıştı. Bulgaristan için bu savaş, 1913'te kaybettiği Makedonya'yı geri almanın fırsatıydı; Sırplar içinse komşu bir Slav milletinden sırtlarına indirilmiş bir darbe."
+      }
+    },
+    {
+      "date": "1915-10-16",
+      "place": {
+        "en": "Imbros and Gallipoli",
+        "tr": "İmroz ve Gelibolu"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Hamilton is recalled",
+        "tr": "Hamilton geri çağrılıyor"
+      },
+      "body": {
+        "en": "On 16 October General Sir Ian Hamilton, at his headquarters on the island of Imbros, received a telegram from Kitchener recalling him to London. Since the spring he had commanded the Mediterranean Expeditionary Force at Gallipoli, through the costly landings at Helles and Anzac, the bloody summer battles and the failure at Suvla in August. Critical reports from officers and journalists, among them Keith Murdoch's letter, and his own August request for 95,000 more men had convinced the Dardanelles Committee in London that he had lost his grip. His successor, General Sir Charles Monro, a Western Front commander with little faith in distant “side-shows”, was told to report whether the peninsula should be evacuated. Hamilton left on 17 October. He never again held an active command.",
+        "tr": "16 Ekim'de İmroz Adası'ndaki karargâhında bulunan General Sir Ian Hamilton, Kitchener'den kendisini Londra'ya çağıran bir telgraf aldı. İlkbahardan beri Çanakkale'deki Akdeniz Seferî Kuvveti'ne komuta ediyordu: Seddülbahir'e ve Arıburnu'na yapılan pahalı çıkarmalar, kanlı yaz muharebeleri ve Ağustos'taki Anafartalar başarısızlığı onun dönemindeydi. Keith Murdoch'un mektubu da dahil olmak üzere subaylardan ve gazetecilerden gelen eleştirel raporlar ve kendisinin Ağustos'ta 95.000 asker daha istemesi, Londra'daki Çanakkale Komitesi'ni işin denetimini kaybettiğine inandırmıştı. Yerine atanan, uzak cephelerdeki “yan gösterilere” pek inanmayan Batı Cephesi komutanı General Sir Charles Monro'dan yarımadanın tahliye edilip edilmemesi gerektiğini bildirmesi istendi. Hamilton 17 Ekim'de ayrıldı. Bir daha hiçbir fiilî komuta görevi almadı."
+      }
+    },
+    {
+      "date": "1915-10-18/1915-11-04",
+      "place": {
+        "en": "Isonzo (Soča) front",
+        "tr": "Isonzo (Soča) Cephesi"
+      },
+      "front": "italian",
+      "importance": 2,
+      "title": {
+        "en": "The Third Battle of the Isonzo",
+        "tr": "Üçüncü Isonzo Muharebesi"
+      },
+      "body": {
+        "en": "On 18 October General Luigi Cadorna opened Italy's third offensive on the Isonzo. After a heavy bombardment, Italian infantry attacked the heights around Gorizia, the bridgehead at Plava and the stony Carso (Karst) plateau, where every trench had to be blasted out of limestone and shell bursts turned rock into lethal splinters. The Austro-Hungarian Fifth Army of General Svetozar Boroević, heavily outnumbered, clung to Monte San Michele and the hills around Gorizia, counter-attacking every lost position. By 4 November, when the offensive was halted, the Italians had gained almost nothing. Losses were heavy on both sides, roughly 65,000–70,000 Italian and some 40,000 Austro-Hungarian casualties. Cadorna, convinced that one more push would break through, prepared a fourth attack within days.",
+        "tr": "18 Ekim'de General Luigi Cadorna, İtalya'nın Isonzo'daki üçüncü taarruzunu başlattı. Ağır bir bombardımanın ardından İtalyan piyadesi Gorizia çevresindeki tepelere, Plava köprübaşına ve taşlık Carso (Karst) yaylasına saldırdı. Carso'da her siper kireçtaşına dinamitle oyulmak zorundaydı ve patlayan mermiler kayayı öldürücü kıymıklara dönüştürüyordu. Sayıca çok zayıf olan General Svetozar Boroević'in Avusturya-Macaristan 5. Ordusu San Michele Dağı'na ve Gorizia çevresindeki tepelere tutundu, kaybettiği her mevzie karşı saldırıyla geri döndü. Taarruz 4 Kasım'da durdurulduğunda İtalyanlar hemen hiçbir şey kazanamamıştı. İki taraf da ağır kayıp verdi: 65.000-70.000 kadar İtalyan ve 40.000 dolayında Avusturya-Macaristan askeri. Bir hamlenin daha yarmayı getireceğine inanan Cadorna, birkaç gün içinde dördüncü taarruzu hazırladı."
+      }
+    },
+    {
+      "date": "1915-10-22",
+      "place": {
+        "en": "Skopje (Üsküp), Macedonia",
+        "tr": "Üsküp, Makedonya"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Bulgarians take Skopje; Serbia is cut off",
+        "tr": "Bulgarlar Üsküp'ü alıyor, Sırbistan'ın bağlantısı kesiliyor"
+      },
+      "body": {
+        "en": "The Bulgarian Second Army moved fast through the Macedonian hills. It took Vranje, cutting the railway north of Skopje, and on 22 October entered Skopje (Üsküp) itself, the old Ottoman city on the Vardar. Serbia was now severed from Salonika, the only route by which Allied help could reach it. The French under Sarrail pushed north up the Vardar valley to Krivolak and the Crna (Černa) river and beat off Bulgarian attacks there, but they were far too few to break through. In the north, Mackensen's armies advanced slowly up the Morava valley through autumn rain and mud, their heavy guns grinding through Serbian rearguards. The Serbian army, fighting on every ridge, fell back towards the old heart of the country around Kragujevac and Kraljevo, followed by crowds of civilians fleeing with carts and cattle.",
+        "tr": "Bulgar 2. Ordusu Makedonya tepeleri arasında hızla ilerledi. Vranya'yı alarak Üsküp'ün kuzeyinde demiryolunu kesti ve 22 Ekim'de Vardar kıyısındaki eski Osmanlı şehri Üsküp'e girdi. Sırbistan artık İtilaf yardımının ulaşabileceği tek yol olan Selanik'ten tamamen kopmuştu. Sarrail komutasındaki Fransızlar Vardar vadisi boyunca kuzeye, Krivolak'a ve Karasu (Crna) Nehri'ne kadar ilerleyip oradaki Bulgar saldırılarını püskürttü, ama yarma yapamayacak kadar azdılar. Kuzeyde Mackensen'in orduları sonbahar yağmuru ve çamur içinde Morava vadisinde ağır ağır ilerliyor, ağır topları Sırp artçılarını ezip geçiyordu. Her sırtta dövüşen Sırp ordusu, ülkenin eski kalbi sayılan Kraguyevats ve Kralyevo çevresine doğru çekiliyordu; arkasından arabaları ve hayvanlarıyla kaçan sivil kalabalıkları geliyordu."
+      }
+    },
+    {
+      "date": "1915-10-23",
+      "place": {
+        "en": "London and Aziziye, Iraq",
+        "tr": "Londra ve Aziziye, Irak"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "London approves the march on Baghdad",
+        "tr": "Londra Bağdat yürüyüşünü onaylıyor"
+      },
+      "body": {
+        "en": "After Kut, Townshend had followed the Ottomans upstream to Aziziye, roughly halfway to Baghdad, and halted there for lack of supplies and river transport. In London, ministers looking for a victory to set against failure at Gallipoli and the Balkans discussed Baghdad, a name that would echo across the Muslim world. On 23 October the government authorised General Sir John Nixon to march on Baghdad if he judged his force strong enough, and promised two Indian divisions from France as reinforcements, though they could not arrive for months. Nixon was confident. Townshend, who had warned that one tired division was not enough, obeyed. Neither knew that fresh Ottoman divisions were already on their way to Iraq, or how strongly the old site of Ctesiphon, 35 kilometres from Baghdad, had been fortified.",
+        "tr": "Kût'tan sonra Townshend, Osmanlı kuvvetlerini nehir boyunca Bağdat yolunun aşağı yukarı yarısındaki Aziziye'ye kadar izlemiş, ikmal ve nehir taşıtı yetersizliği yüzünden orada durmuştu. Londra'da Çanakkale ve Balkanlardaki başarısızlıkları dengeleyecek bir zafer arayan bakanlar, bütün İslam dünyasında yankı uyandıracak bir isim olan Bağdat'ı tartışıyordu. 23 Ekim'de hükümet General Sir John Nixon'a, kuvvetini yeterli görürse Bağdat üzerine yürüme yetkisi verdi ve takviye olarak Fransa'dan iki Hint tümeni vaat etti; ama bu tümenlerin gelmesi aylar sürecekti. Nixon kendinden emindi. Yorgun tek bir tümenin yetmeyeceği uyarısında bulunan Townshend ise emre uydu. İkisi de yeni Osmanlı tümenlerinin Irak'a doğru yola çıktığını, Bağdat'a 35 kilometre uzaklıktaki eski Ktesifon'un (Selman-ı Pak) ne denli sağlam tahkim edildiğini bilmiyordu."
+      }
+    },
+    {
+      "date": "1915-10-24",
+      "place": {
+        "en": "Cairo",
+        "tr": "Kahire"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "McMahon's letter to Sharif Hussein",
+        "tr": "McMahon'un Şerif Hüseyin'e mektubu"
+      },
+      "body": {
+        "en": "On 24 October Sir Henry McMahon, the British High Commissioner in Egypt, sent the key letter of his correspondence with Sharif Hussein of Mecca, the Ottoman-appointed emir of Islam's holiest city. Hussein had offered an Arab revolt against the Ottomans in return for British recognition of Arab independence over a vast area. McMahon was spurred on by Muhammad Sharif al-Faruqi, an Arab officer who had deserted from the Ottoman army at Gallipoli and claimed that Arab officers were ready to rise. He answered that Britain was prepared to recognise and support Arab independence within the limits Hussein demanded, with exceptions: the districts of Mersin and Alexandretta and “portions of Syria lying to the west of the districts of Damascus, Homs, Hama and Aleppo” were excluded, and French interests reserved. The vague wording would be argued over for decades, above all over Palestine.",
+        "tr": "24 Ekim'de İngiltere'nin Mısır Yüksek Komiseri Sir Henry McMahon, İslam'ın en kutsal şehrinin Osmanlı tarafından atanmış emiri Mekke Şerifi Hüseyin ile yürüttüğü yazışmanın en önemli mektubunu gönderdi. Şerif Hüseyin, geniş bir bölgede Arap bağımsızlığının İngiltere tarafından tanınması karşılığında Osmanlı'ya karşı bir Arap isyanı önermişti. McMahon'u cesaretlendiren, Çanakkale'de Osmanlı ordusundan kaçan ve Arap subayların ayaklanmaya hazır olduğunu öne süren Arap subay Muhammed Şerif el-Faruki oldu. McMahon, İngiltere'nin Şerif'in istediği sınırlar içinde Arap bağımsızlığını tanımaya ve desteklemeye hazır olduğunu, ama bazı istisnalarla, yazdı: Mersin ve İskenderun bölgeleri ile “Suriye'nin Şam, Humus, Hama ve Halep bölgelerinin batısında kalan kısımları” bunun dışındaydı; Fransa'nın çıkarları da saklı tutuluyordu. Bu belirsiz ifadeler, özellikle Filistin konusunda, on yıllarca tartışılacaktı."
+      }
+    },
+    {
+      "date": "1915-10-25/1915-10-31",
+      "place": {
+        "en": "The Danube, north-eastern Serbia",
+        "tr": "Tuna, kuzeydoğu Sırbistan"
+      },
+      "front": "economy",
+      "importance": 3,
+      "title": {
+        "en": "The Danube route to Istanbul opens",
+        "tr": "İstanbul'a giden Tuna yolu açılıyor"
+      },
+      "body": {
+        "en": "In the last week of October the Central Powers joined hands in north-eastern Serbia. Austro-Hungarian and German troops crossing the Danube near the Iron Gates linked up with the Bulgarian First Army, and the Serbian bank of the river was cleared. For the first time since the war began, barges could carry German and Austro-Hungarian munitions down the Danube to Bulgarian river ports, and from there by rail through Sofia and Edirne to Istanbul. After Niš fell in early November, the main railway through Belgrade and Sofia was repaired; the first through train, the Balkanzug, left Berlin for Istanbul in January 1916. For the Ottoman army, which had fought at Gallipoli on rationed shells, the new route meant guns, ammunition and, later, whole German units. For the Allies at Gallipoli, it meant facing heavier guns with every week that passed.",
+        "tr": "Ekim'in son haftasında İttifak Devletleri'nin orduları Sırbistan'ın kuzeydoğusunda birleşti. Tuna'yı Demirkapı yakınlarında geçen Avusturya-Macaristan ve Alman birlikleri Bulgar 1. Ordusu ile buluştu ve nehrin Sırp kıyısı temizlendi. Savaşın başından beri ilk kez mavnalar, Alman ve Avusturya-Macaristan cephanesini Tuna'dan aşağı Bulgar nehir limanlarına, oradan da demiryoluyla Sofya ve Edirne üzerinden İstanbul'a taşıyabilecekti. Kasım başında Niş düştükten sonra Belgrad ve Sofya'dan geçen ana demiryolu onarıldı; ilk doğrudan tren, Balkanzug, Ocak 1916'da Berlin'den İstanbul'a hareket etti. Çanakkale'de hesapla dağıtılan mermilerle savaşmış olan Osmanlı ordusu için yeni yol top, cephane ve daha sonra bütün Alman birlikleri demekti. Çanakkale'deki İtilaf askerleri içinse her geçen hafta daha ağır toplarla karşılaşmak anlamına geliyordu."
+      }
+    },
+    {
+      "date": "1915-10-29",
+      "place": {
+        "en": "Paris",
+        "tr": "Paris"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "Briand forms a government in Paris",
+        "tr": "Paris'te Briand hükümeti kuruluyor"
+      },
+      "body": {
+        "en": "In Paris the Balkan disaster brought down the government. Foreign Minister Théophile Delcassé, whose diplomacy had failed to win Bulgaria, resigned in mid-October, and on 29 October René Viviani's cabinet fell. Aristide Briand, a former socialist and a skilled parliamentary manager, became prime minister and foreign minister, and General Joseph Gallieni, hailed as the saviour of Paris in September 1914, became minister of war. Briand was a keen supporter of the Salonika expedition. He saw it as a way to keep Serbia in the war, to draw Greece and Romania to the Allied side and to give France a say in the future of the Balkans and the eastern Mediterranean. His arrival ensured that the Allies would stay at Salonika even after Serbia fell, against the doubts of the British general staff.",
+        "tr": "Paris'te Balkan felaketi hükümeti devirdi. Diplomasisi Bulgaristan'ı kazanmayı başaramayan Dışişleri Bakanı Théophile Delcassé Ekim ortasında istifa etti; 29 Ekim'de René Viviani kabinesi düştü. Eski bir sosyalist ve usta bir parlamento politikacısı olan Aristide Briand başbakan ve dışişleri bakanı, Eylül 1914'te “Paris'in kurtarıcısı” diye alkışlanan General Joseph Gallieni de savaş bakanı oldu. Briand, Selanik seferinin hararetli bir savunucusuydu. Bu seferi Sırbistan'ı savaşta tutmanın, Yunanistan'ı ve Romanya'yı İtilaf safına çekmenin ve Fransa'ya Balkanların ve Doğu Akdeniz'in geleceğinde söz hakkı kazandırmanın yolu olarak görüyordu. Onun iktidara gelmesi, İngiliz genelkurmayının kuşkularına rağmen İtilaf'ın Sırbistan düştükten sonra da Selanik'te kalmasını sağladı."
+      }
+    },
+    {
+      "date": "1915-10-30/1915-10-31",
+      "place": {
+        "en": "Helles, Anzac and Suvla",
+        "tr": "Seddülbahir, Arıburnu ve Anafartalar"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Monro recommends evacuation",
+        "tr": "Monro tahliye öneriyor"
+      },
+      "body": {
+        "en": "General Monro reached the Aegean at the end of October. On 30 October he toured all three fronts, Helles, Anzac and Suvla, in a single day, asking commanders whether their men could withstand a serious Ottoman attack backed by German heavy artillery. The answers were gloomy: the troops were sick and worn out, the beaches were exposed, and winter was coming. On 31 October he telegraphed London recommending evacuation, accepting that it might be costly. Churchill, who had championed the campaign, later summed up the visit in a famous jibe: “He came, he saw, he capitulated.” Kitchener, suspecting defeatism, decided to go and see for himself. On the same 30 October the French submarine Turquoise ran aground in the Dardanelles and was captured intact, with papers that would lead to the loss of a British submarine in November.",
+        "tr": "General Monro Ekim sonunda Ege'ye ulaştı. 30 Ekim'de üç cepheyi, Seddülbahir'i, Arıburnu'nu ve Anafartalar'ı, tek bir günde dolaştı ve komutanlara askerlerinin Alman ağır topçusunun desteklediği ciddi bir Osmanlı saldırısına dayanıp dayanamayacağını sordu. Aldığı cevaplar karamsardı: askerler hasta ve bitkindi, kıyılar açıktaydı, kış geliyordu. 31 Ekim'de Londra'ya çektiği telgrafta, pahalıya mal olabileceğini kabul ederek tahliyeyi önerdi. Harekâtın baş savunucusu olan Churchill bu ziyareti sonradan meşhur bir iğnelemeyle özetleyecekti: “Geldi, gördü, teslim oldu.” Monro'yu bozgunculukla suçlayan Kitchener, durumu kendi gözüyle görmeye karar verdi. Aynı 30 Ekim günü Fransız denizaltısı Turquoise Çanakkale Boğazı'nda karaya oturdu ve sağlam olarak ele geçirildi; içinden çıkan belgeler Kasım'da bir İngiliz denizaltısının kaybına yol açacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Serbia was being crushed between three armies. Belgrade, Skopje and much of the Morava valley were lost, the arsenal at Kragujevac was about to fall, and the railway to Salonika was cut. The Anglo-French force at Salonika was growing but far too small; French troops on the Vardar and the Crna could not reach the Serbs.",
+        "tr": "Sırbistan üç ordu arasında eziliyordu. Belgrad, Üsküp ve Morava vadisinin büyük kısmı kaybedilmiş, Kraguyevats'taki cephanelik düşmek üzereydi; Selanik demiryolu kesilmişti. Selanik'teki İngiliz-Fransız kuvveti büyüyordu ama çok küçüktü; Vardar ve Karasu boyundaki Fransız birlikleri Sırplara ulaşamıyordu."
+      }
+    },
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "Monro had recommended evacuation, and Kitchener was preparing to go and see for himself. The Allied troops faced winter in shallow trenches with little shelter from rain and cold. The Ottomans, knowing that German supplies would soon arrive by the new route, prepared to shell the beachheads harder.",
+        "tr": "Monro tahliye önermişti; Kitchener durumu yerinde görmek için yola çıkmaya hazırlanıyordu. İtilaf askerleri kışı yağmura ve soğuğa karşı pek korunağı olmayan sığ siperlerde karşılayacaktı. Yeni yoldan yakında Alman malzemesi geleceğini bilen Osmanlılar ise çıkarma bölgelerini daha şiddetle dövmeye hazırlanıyordu."
+      }
+    },
+    {
+      "front": "western",
+      "text": {
+        "en": "The autumn offensives were over at Loos and nearly over in Champagne; neither side had gained anything of strategic value. Both dug in for the winter. In Britain enlistment was falling, and in October Lord Derby launched a last scheme to save voluntary recruitment before conscription.",
+        "tr": "Sonbahar taarruzları Loos'ta bitmiş, Champagne'da bitmek üzereydi; iki taraf da stratejik değeri olan hiçbir şey kazanmamıştı. Her iki ordu da kış için siperlere gömüldü. İngiltere'de gönüllü sayısı düşüyordu; Lord Derby Ekim'de zorunlu askerlikten önce gönüllülük sistemini kurtarmak için son bir plan başlattı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Third Battle of the Isonzo was ending in failure, and Cadorna was already planning a fourth. Rain and cold were setting in on the Carso, where both armies lived among bare rock, mud and the unburied dead.",
+        "tr": "Üçüncü Isonzo Muharebesi başarısızlıkla bitmek üzereydi ve Cadorna şimdiden dördüncüsünü planlıyordu. İki ordunun da çıplak kayalar, çamur ve gömülmemiş ölüler arasında yaşamak zorunda kaldığı Carso yaylasına sonbaharın yağmuru ve soğuğu çöküyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The front from Riga to the Romanian border had settled into trench warfare. German attacks towards Riga and Dvinsk made little progress, and both sides dug in for the winter. Behind the Russian lines, war-industry committees and local councils were beginning to make good the shortages of 1915.",
+        "tr": "Riga'dan Romanya sınırına uzanan cephede siper savaşı başlamıştı. Riga ve Dvinsk yönündeki Alman saldırıları pek ilerleyemedi; iki taraf da kış için toprağa gömüldü. Rus hatlarının gerisinde savaş sanayii komiteleri ve yerel meclisler 1915'in eksiklerini kapatmaya başlıyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Townshend's division waited at Aziziye, gathering supplies for the advance on Baghdad that London had now approved. Upstream, Nureddin Bey's force was being reinforced and dug in at Selman-ı Pak, where two lines of trenches barred the way to the city.",
+        "tr": "Townshend'in tümeni Aziziye'de bekliyor, Londra'nın artık onayladığı Bağdat yürüyüşü için malzeme biriktiriyordu. Nehrin yukarısında Nurettin Bey'in kuvvetleri takviye alıyor ve şehrin yolunu iki hat siperle kesen Selman-ı Pak'ta mevziye yerleşiyordu."
+      }
+    },
+    {
+      "front": "persia",
+      "text": {
+        "en": "Neutral Persia was a battleground of agents. German officers and Ottoman envoys were rallying tribes and gendarmes against Britain and Russia. At the end of October Russian troops under General Nikolai Baratov began landing at Enzeli on the Caspian coast, to secure Tehran and the young Ahmad Shah.",
+        "tr": "Tarafsız İran bir casuslar savaşının alanıydı. Alman subayları ve Osmanlı elçileri aşiretleri ve jandarmayı İngiltere ile Rusya'ya karşı örgütlüyordu. Ekim sonunda General Nikolay Baratov komutasındaki Rus birlikleri, Tahran'ı ve genç Ahmed Şah'ı güvence altına almak için Hazar kıyısındaki Enzeli'ye çıkmaya başladı."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "German U-boats operating from Austro-Hungarian bases in the Adriatic were sinking Allied ships in the Mediterranean. On 23 October the transport Marquette was torpedoed in the Aegean on its way to Salonika; among the dead were ten New Zealand nurses.",
+        "tr": "Adriyatik'teki Avusturya-Macaristan üslerinden çıkan Alman denizaltıları Akdeniz'de İtilaf gemilerini birer birer batırıyordu. 23 Ekim'de asker ve sağlık personelini Selanik'e taşıyan Marquette nakliye gemisi Ege'de torpillendi; ölenler arasında on Yeni Zelandalı hemşire de vardı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "A land bridge to Germany",
+      "tr": "Almanya'ya bir kara köprüsü"
+    },
+    "body": {
+      "en": "For the Ottoman government, the invasion of Serbia was the decisive event of October. Since late 1914 Romania had blocked the transit of war material, and German shells, fuses and guns had reached Istanbul only in small quantities, smuggled in baggage or disguised as other goods. At Gallipoli the Fifth Army's gunners had counted every round, and the Straits forts were short of heavy ammunition. By the end of October the Danube was open to German barges, and in the following weeks river boats and trains would bring shells, howitzers, aircraft and technical troops. Liman von Sanders and Enver Paşa knew that time was now on their side at Gallipoli.\n\nIn Iraq the Ottoman command prepared to meet Townshend. Nureddin Bey was fortifying Selman-ı Pak, and the 51st Division and other units were being sent south. Enver created a new Sixth Army for Iraq and gave it to the Prussian field marshal Colmar von der Goltz, who had spent twelve years reorganising the Ottoman army in the 1880s and 1890s. In Istanbul the German ambassador, Hans von Wangenheim, a central figure of the alliance, died on 25 October.\n\nThe deportation of Armenians continued through the autumn. At Urfa, Armenians who had barricaded their quarter at the end of September were overwhelmed in October by troops with artillery. Survivors of the convoys were crowded into camps along the Euphrates, around Meskene and Deir ez-Zor, where hunger and disease killed many. Most genocide scholars and many states call these events genocide; the Republic of Turkey rejects that term, citing wartime conditions, Armenian revolutionary activity and cooperation with Russia, and the heavy losses of Muslim civilians in the same region.\n\nIstanbul knew nothing of McMahon's letter, but it watched the Hejaz warily. In Syria, Cemal Paşa had already hanged the first suspected Arab nationalists in Beirut in August.",
+      "tr": "Osmanlı hükümeti açısından Ekim ayının belirleyici olayı Sırbistan'ın işgaliydi. 1914 sonundan beri Romanya savaş malzemesinin transit geçişini engelliyordu; Alman mermileri, tapaları ve topları İstanbul'a ancak az miktarda, bagajlarda saklanarak ya da başka mal kılığında kaçırılarak ulaşabiliyordu. Çanakkale'de 5. Ordu'nun topçuları her mermiyi sayarak atmış, Boğaz tabyalarında ağır mermi sıkıntısı çekilmişti. Ekim sonunda Tuna Alman mavnalarına açılmıştı; sonraki haftalarda nehir gemileri ve trenler mermi, obüs, uçak ve teknik birlikler getirecekti. Liman von Sanders ve Enver Paşa, Çanakkale'de zamanın artık kendilerinden yana işlediğini biliyordu.\n\nIrak'ta Osmanlı komutanlığı Townshend'i karşılamaya hazırlanıyordu. Nurettin Bey Selman-ı Pak'ı tahkim ediyor, 51. Tümen ve başka birlikler güneye gönderiliyordu. Enver Paşa Irak için yeni bir 6. Ordu kurdu ve bu orduyu 1880'lerde ve 1890'larda on iki yıl boyunca Osmanlı ordusunu yeniden düzenlemiş olan Prusyalı Mareşal Colmar von der Goltz'a verdi. İstanbul'da ittifakın kilit isimlerinden Alman Büyükelçisi Hans von Wangenheim 25 Ekim'de öldü.\n\nErmenilerin tehciri sonbahar boyunca sürdü. Urfa'da, Eylül sonunda mahallelerine barikat kuran Ermeniler Ekim'de topçu desteğine sahip birliklerce ezildi. Kafilelerden sağ kalanlar Fırat boyunda, Meskene ve Deyrizor çevresindeki kamplara yığıldı; açlık ve salgınlar buralarda pek çok kişinin ölümüne yol açtı. Soykırım araştırmacılarının çoğu ve pek çok devlet bu olayları soykırım olarak nitelendirir; Türkiye Cumhuriyeti ise savaş koşullarını, Ermeni devrimci faaliyetlerini ve Rusya ile işbirliğini, aynı bölgede Müslüman sivillerin uğradığı ağır kayıpları öne sürerek bu nitelemeyi reddeder.\n\nİstanbul McMahon'un mektubundan habersizdi, ama Hicaz'ı kuşkuyla izliyordu. Suriye'de Cemal Paşa, Arap milliyetçiliğiyle suçlanan ilk kişileri daha Ağustos'ta Beyrut'ta astırmıştı."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Robert T. Foley",
+      "work": "German Strategy and the Path to Verdun (2005)",
+      "text": {
+        "en": "Foley places the Serbian campaign inside Falkenhayn's wider strategy. Having failed to knock Russia out, Falkenhayn wanted a quick, limited operation that would secure the Ottoman ally, open the land route to Istanbul and bring Bulgaria in, while freeing German troops for a decisive effort in the west. For Foley, Serbia was a means of splitting and wearing down the enemy coalition, not an end in itself, and the same logic led Falkenhayn to Verdun.",
+        "tr": "Foley, Sırbistan seferini Falkenhayn'ın genel stratejisinin içine yerleştirir. Rusya'yı savaş dışı bırakamayan Falkenhayn, Osmanlı müttefikini güvenceye alacak, İstanbul'a kara yolunu açacak ve Bulgaristan'ı savaşa sokacak hızlı ve sınırlı bir harekât istiyordu; böylece Alman birlikleri batıda belirleyici bir çaba için serbest kalacaktı. Foley'e göre Sırbistan bir amaç değil, düşman koalisyonunu bölmenin ve yıpratmanın aracıydı; aynı mantık Falkenhayn'ı Verdun'e götürecekti."
+      }
+    },
+    {
+      "historian": "Andrej Mitrović",
+      "work": "Serbia's Great War 1914–1918 (2007)",
+      "text": {
+        "en": "Mitrović argues that Serbia's collapse in 1915 was as much a failure of Allied strategy as a German triumph. The Entente hesitated for months over Bulgaria, pressed Serbia to give up Macedonia to buy Sofia's neutrality, and then sent too few troops to Salonika too late. Serbian leaders felt abandoned, and that experience shaped Serbia's war aims and its bargaining at the peace.",
+        "tr": "Mitrović, Sırbistan'ın 1915'teki çöküşünün bir Alman zaferi olduğu kadar İtilaf stratejisinin de başarısızlığı olduğunu savunur. İtilaf aylarca Bulgaristan konusunda tereddüt etti, Sofya'nın tarafsızlığını satın almak için Sırbistan'ı Makedonya'dan vazgeçmeye zorladı, sonra da Selanik'e çok geç ve çok az asker gönderdi. Sırp önderler kendilerini terk edilmiş hissetti; bu deneyim Sırbistan'ın savaş hedeflerini ve barıştaki pazarlıklarını biçimlendirdi."
+      }
+    },
+    {
+      "historian": "David Fromkin",
+      "work": "A Peace to End All Peace (1989)",
+      "text": {
+        "en": "Fromkin argues that British policy towards the Arabs rested on misunderstanding. Officials in Cairo believed al-Faruqi's claims of a vast Arab secret movement and wrote McMahon's letter in deliberately vague terms, promising enough to win Hussein without clearly committing Britain against French claims or its own plans. The result was a set of overlapping promises that later poisoned relations between Britain, France and the Arabs.",
+        "tr": "Fromkin, İngiltere'nin Araplara yönelik politikasının bir yanlış anlamaya dayandığını savunur. Kahire'deki yetkililer el-Faruki'nin geniş bir Arap gizli örgütü bulunduğu yolundaki iddialarına inandı ve McMahon'un mektubunu bilerek belirsiz bir dille yazdı: Şerif Hüseyin'i kazanacak kadar söz verip İngiltere'yi Fransız talepleri ya da kendi planları karşısında açıkça bağlamamaya çalıştı. Sonuç, İngiltere, Fransa ve Araplar arasındaki ilişkileri ileride zehirleyecek, birbiriyle çakışan vaatler oldu."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Serbian army at the start of the invasion",
+        "tr": "İşgal başladığında Sırp ordusu"
+      },
+      "value": {
+        "en": "about 250,000–300,000 men",
+        "tr": "250.000-300.000 kadar asker"
+      },
+      "note": {
+        "en": "Outnumbered roughly two to one by the German, Austro-Hungarian and Bulgarian forces, and far more heavily in artillery; estimates vary.",
+        "tr": "Alman, Avusturya-Macaristan ve Bulgar kuvvetleri karşısında sayıca aşağı yukarı yarı yarıya, topçuda ise çok daha fazla geride; tahminler değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Days from the river crossings to the fall of Belgrade",
+        "tr": "Nehir geçişlerinden Belgrad'ın düşüşüne kadar geçen gün"
+      },
+      "value": {
+        "en": "3 (7–9 October)",
+        "tr": "3 (7-9 Ekim)"
+      }
+    },
+    {
+      "label": {
+        "en": "Allied soldiers helped to escape by Edith Cavell's network",
+        "tr": "Edith Cavell'in şebekesinin kaçmasına yardım ettiği İtilaf askeri"
+      },
+      "value": {
+        "en": "about 200",
+        "tr": "200 kadar"
+      },
+      "note": {
+        "en": "Smuggled from occupied Belgium to the neutral Netherlands, 1914–15.",
+        "tr": "1914-15'te işgal altındaki Belçika'dan tarafsız Hollanda'ya kaçırıldılar."
+      }
+    },
+    {
+      "label": {
+        "en": "Casualties in the Third Battle of the Isonzo",
+        "tr": "Üçüncü Isonzo Muharebesi'nde kayıplar"
+      },
+      "value": {
+        "en": "about 65,000–70,000 Italian; about 40,000 Austro-Hungarian",
+        "tr": "65.000-70.000 kadar İtalyan; 40.000 dolayında Avusturya-Macaristan"
+      },
+      "note": {
+        "en": "18 October–4 November; figures vary between sources.",
+        "tr": "18 Ekim-4 Kasım; rakamlar kaynaklara göre değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Losses of the 46th Division at the Hohenzollern Redoubt, 13 October",
+        "tr": "46. Tümen'in 13 Ekim'de Hohenzollern Tabyası'ndaki kaybı"
+      },
+      "value": {
+        "en": "more than 3,500 men",
+        "tr": "3.500'ü aşkın asker"
+      }
+    },
+    {
+      "label": {
+        "en": "Reinforcements Hamilton had requested in August",
+        "tr": "Hamilton'ın Ağustos'ta istediği takviye"
+      },
+      "value": {
+        "en": "95,000 men",
+        "tr": "95.000 asker"
+      },
+      "note": {
+        "en": "The request helped convince London that the campaign had no end in sight.",
+        "tr": "Bu talep, Londra'yı harekâtın sonunun görünmediğine inandırmaya katkıda bulundu."
+      }
+    },
+    {
+      "label": {
+        "en": "First through train from Berlin to Istanbul (the Balkanzug)",
+        "tr": "Berlin'den İstanbul'a ilk doğrudan tren (Balkanzug)"
+      },
+      "value": {
+        "en": "January 1916",
+        "tr": "Ocak 1916"
+      },
+      "note": {
+        "en": "Made possible by the conquest of Serbia; Danube barges carried munitions from late October 1915.",
+        "tr": "Sırbistan'ın ele geçirilmesiyle mümkün oldu; cephane Ekim 1915 sonundan itibaren Tuna mavnalarıyla taşındı."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Major Dragutin Gavrilović, to his men in Belgrade",
+        "tr": "Binbaşı Dragutin Gavrilović, Belgrad'da askerlerine"
+      },
+      "text": {
+        "en": "Soldiers, heroes! The Supreme Command has erased our regiment from its records. Our regiment has been sacrificed for the honour of Belgrade and the Fatherland. You no longer need to worry about your lives: they no longer exist. So, forward to glory!",
+        "tr": "Askerler, kahramanlar! Yüksek Komuta alayımızı kadrolardan sildi. Alayımız Belgrad'ın ve vatanın şerefi için feda edildi. Artık canlarınız için kaygılanmanıza gerek yok: onlar artık yok. Öyleyse ileri, şerefe!"
+      },
+      "date": "1915-10-07",
+      "source": "Address before the counter-attack of 7 October 1915, as recorded by surviving soldiers and widely reproduced in Serbian histories; the wording varies slightly between versions",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Edith Cavell, on the eve of her execution",
+        "tr": "Edith Cavell, idamından önceki akşam"
+      },
+      "text": {
+        "en": "Patriotism is not enough, I must have no hatred or bitterness towards anyone.",
+        "tr": "Vatanseverlik yetmez; kimseye karşı nefret ya da kin beslememeliyim."
+      },
+      "date": "1915-10-11",
+      "source": "Reported by the Rev. H. Stirling Gahan, Anglican chaplain in Brussels, who visited her in St Gilles prison on the evening of 11 October 1915",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Sir Henry McMahon, letter to Sharif Hussein",
+        "tr": "Sir Henry McMahon, Şerif Hüseyin'e mektup"
+      },
+      "text": {
+        "en": "Great Britain is prepared to recognise and support the independence of the Arabs in all the regions within the limits demanded by the Sherif of Mecca.",
+        "tr": "Büyük Britanya, Mekke Şerifi'nin talep ettiği sınırlar içindeki bütün bölgelerde Arapların bağımsızlığını tanımaya ve desteklemeye hazırdır."
+      },
+      "date": "1915-10-24",
+      "source": "McMahon to Hussein, 24 October 1915; published in the British White Paper Cmd. 5957 (1939). The sentence was qualified by the exclusions and reservations that follow it",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Captain Charles Sorley, poem found in his kit",
+        "tr": "Yüzbaşı Charles Sorley, eşyaları arasında bulunan şiir"
+      },
+      "text": {
+        "en": "When you see millions of the mouthless dead / Across your dreams in pale battalions go…",
+        "tr": "Milyonlarca ağızsız ölüyü gördüğünde / Düşlerinden solgun taburlar hâlinde geçerken…"
+      },
+      "date": "1915-10",
+      "source": "Charles Hamilton Sorley, untitled sonnet, in Marlborough and Other Poems (1916); Sorley was killed near Hulluch on 13 October 1915",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Winston Churchill, on Monro's visit to Gallipoli",
+        "tr": "Winston Churchill, Monro'nun Çanakkale ziyareti üzerine"
+      },
+      "text": {
+        "en": "He came, he saw, he capitulated.",
+        "tr": "Geldi, gördü, teslim oldu."
+      },
+      "date": "1923",
+      "source": "Winston S. Churchill, The World Crisis, vol. II: 1915 (1923)",
+      "reliability": "memoir"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Edith Cavell was executed as a spy.",
+        "tr": "Edith Cavell casus olarak idam edildi."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Cavell was tried and shot for helping Allied soldiers escape, “conducting soldiers to the enemy”, not for espionage, and she admitted what she had done. Some historians have argued that members of the escape network she belonged to also passed military information to the Allies, but she was not tried on that basis. Her offence was capital under German military law; the outrage came from shooting a nurse who had also cared for wounded Germans.",
+        "tr": "Cavell casusluktan değil, İtilaf askerlerinin kaçmasına yardım etmekten, yani “düşmana asker kaçırmaktan” yargılanıp kurşuna dizildi ve yaptığını kabul etti. Bazı tarihçiler, üyesi olduğu kaçış şebekesinden bazı kişilerin İtilaf'a askerî bilgi de aktardığını ileri sürmüştür; ama Cavell bu gerekçeyle yargılanmadı. Suçu Alman askerî hukukunda ölümle cezalandırılıyordu; tepkiyi doğuran, yaralı Almanlara da bakmış bir hemşirenin kurşuna dizilmesiydi."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Allies landed at Salonika against Greece's will.",
+        "tr": "İtilaf, Yunanistan'ın iradesine rağmen Selanik'e çıktı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The landing was invited by Greece's elected prime minister, Venizelos, who had a majority in parliament. But Greece was neutral, King Constantine opposed the move, and the Greek government formally protested as the troops came ashore; Venizelos was forced out the same day. The Allies thus arrived at the invitation of one half of a divided Greek state and against the wishes of the other, a split that deepened into the “National Schism”.",
+        "tr": "Çıkarmayı, parlamentoda çoğunluğa sahip seçilmiş Yunan Başbakanı Venizelos davet etmişti. Ama Yunanistan tarafsızdı, Kral Konstantin karşı çıkıyordu ve askerler karaya çıkarken Yunan hükümeti resmen protesto etti; Venizelos aynı gün görevden uzaklaştırıldı. Yani İtilaf, bölünmüş bir Yunan devletinin bir yarısının davetiyle ve öteki yarısının isteğine rağmen geldi; bu bölünme “Millî Bölünme”ye dönüşecekti."
+      }
+    },
+    {
+      "claim": {
+        "en": "Hamilton was sacked because of Keith Murdoch's letter.",
+        "tr": "Hamilton, Keith Murdoch'un mektubu yüzünden görevden alındı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Murdoch's letter, circulated to British ministers in late September, added to the pressure, but it was one factor among many. Hamilton had failed to break through in April, in the summer and at Suvla in August. Other journalists, notably Ellis Ashmead-Bartlett, and officers returning to London told similar stories, and his request for 95,000 more men alarmed ministers already looking to Salonika and the Western Front.",
+        "tr": "Murdoch'un Eylül sonunda İngiliz bakanlar arasında dolaşan mektubu baskıyı artırdı, ama pek çok etkenden yalnızca biriydi. Hamilton Nisan'da, yaz aylarında ve Ağustos'ta Anafartalar'da yarma yapamamıştı. Başta Ellis Ashmead-Bartlett olmak üzere başka gazeteciler ve Londra'ya dönen subaylar da benzer şeyler anlatıyordu; 95.000 asker daha istemesi ise gözlerini zaten Selanik'e ve Batı Cephesi'ne çevirmiş bakanları kaygılandırdı."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "August von Mackensen",
+        "tr": "August von Mackensen"
+      },
+      "role": {
+        "en": "German field marshal, 65; commanded the German, Austro-Hungarian and Bulgarian invasion of Serbia.",
+        "tr": "65 yaşında Alman mareşal; Sırbistan'ın Alman, Avusturya-Macaristan ve Bulgar kuvvetlerince işgalini yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Erich von Falkenhayn",
+        "tr": "Erich von Falkenhayn"
+      },
+      "role": {
+        "en": "Chief of the German General Staff; chose to crush Serbia to open the route to Istanbul.",
+        "tr": "Alman Genelkurmay Başkanı; İstanbul yolunu açmak için Sırbistan'ı ezmeye karar verdi."
+      }
+    },
+    {
+      "name": {
+        "en": "Radomir Putnik",
+        "tr": "Radomir Putnik"
+      },
+      "role": {
+        "en": "Serbian field marshal and chief of staff; ill, but directing Serbia's fighting withdrawal.",
+        "tr": "Sırp mareşal ve genelkurmay başkanı; hasta olmasına rağmen Sırbistan'ın çarpışarak geri çekilişini yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Dragutin Gavrilović",
+        "tr": "Dragutin Gavrilović"
+      },
+      "role": {
+        "en": "Serbian major; led a desperate counter-attack in Belgrade on 7 October and was badly wounded.",
+        "tr": "Sırp binbaşı; 7 Ekim'de Belgrad'da umutsuz bir karşı saldırıya önderlik etti ve ağır yaralandı."
+      }
+    },
+    {
+      "name": {
+        "en": "King Constantine I of Greece",
+        "tr": "Yunan Kralı I. Konstantin"
+      },
+      "role": {
+        "en": "Kaiser Wilhelm's brother-in-law; forced Venizelos out and kept Greece neutral.",
+        "tr": "Kayzer Wilhelm'in eniştesi; Venizelos'u görevden uzaklaştırdı ve Yunanistan'ı tarafsız tuttu."
+      }
+    },
+    {
+      "name": {
+        "en": "Eleftherios Venizelos",
+        "tr": "Elefterios Venizelos"
+      },
+      "role": {
+        "en": "Greek prime minister; invited the Allies to Salonika and was forced to resign on 5 October.",
+        "tr": "Yunan başbakanı; İtilaf'ı Selanik'e davet etti ve 5 Ekim'de istifaya zorlandı."
+      }
+    },
+    {
+      "name": {
+        "en": "Maurice Sarrail",
+        "tr": "Maurice Sarrail"
+      },
+      "role": {
+        "en": "French general; commander of the Army of the Orient at Salonika.",
+        "tr": "Fransız general; Selanik'teki Şark Ordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Edith Cavell",
+        "tr": "Edith Cavell"
+      },
+      "role": {
+        "en": "British nurse in Brussels; helped Allied soldiers escape and was shot on 12 October.",
+        "tr": "Brüksel'de İngiliz hemşire; İtilaf askerlerinin kaçmasına yardım etti, 12 Ekim'de kurşuna dizildi."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Ian Hamilton",
+        "tr": "Sir Ian Hamilton"
+      },
+      "role": {
+        "en": "Commander of the Mediterranean Expeditionary Force at Gallipoli; recalled on 16 October.",
+        "tr": "Çanakkale'deki Akdeniz Seferî Kuvveti komutanı; 16 Ekim'de geri çağrıldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Charles Monro",
+        "tr": "Sir Charles Monro"
+      },
+      "role": {
+        "en": "Hamilton's successor; recommended evacuating Gallipoli on 31 October.",
+        "tr": "Hamilton'ın halefi; 31 Ekim'de Gelibolu'nun tahliyesini önerdi."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Henry McMahon",
+        "tr": "Sir Henry McMahon"
+      },
+      "role": {
+        "en": "British High Commissioner in Egypt; wrote the letter of 24 October to Sharif Hussein.",
+        "tr": "İngiltere'nin Mısır Yüksek Komiseri; Şerif Hüseyin'e 24 Ekim mektubunu yazdı."
+      }
+    },
+    {
+      "name": {
+        "en": "Sharif Hussein bin Ali",
+        "tr": "Şerif Hüseyin bin Ali"
+      },
+      "role": {
+        "en": "Emir of Mecca; negotiating secretly with Britain over an Arab revolt against the Ottomans.",
+        "tr": "Mekke Emiri; Osmanlı'ya karşı bir Arap isyanı için İngiltere ile gizlice pazarlık ediyordu."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Army group",
+        "tr": "Ordular grubu"
+      },
+      "definition": {
+        "en": "Several armies under one commander, such as Mackensen's army group for the invasion of Serbia.",
+        "tr": "Tek bir komutan altında toplanmış birkaç ordu; Sırbistan'ın işgali için kurulan Mackensen Ordular Grubu gibi."
+      }
+    },
+    {
+      "term": {
+        "en": "Bridgehead",
+        "tr": "Köprübaşı"
+      },
+      "definition": {
+        "en": "A foothold on the enemy's side of a river, held to cover further crossings.",
+        "tr": "Bir nehrin düşman tarafındaki kıyısında tutulan ve yeni geçişleri korumaya yarayan dayanak noktası."
+      }
+    },
+    {
+      "term": {
+        "en": "Neutrality",
+        "tr": "Tarafsızlık"
+      },
+      "definition": {
+        "en": "A state's non-participation in a war. Belligerents were not supposed to use neutral territory, which is why the Allied landing at neutral Greece's Salonika was so contentious.",
+        "tr": "Bir devletin savaşa katılmaması. Savaşanların tarafsız toprakları kullanmaması gerekiyordu; tarafsız Yunanistan'ın Selanik limanına yapılan İtilaf çıkarmasının bu kadar tartışılmasının nedeni buydu."
+      }
+    },
+    {
+      "term": {
+        "en": "Sharif of Mecca",
+        "tr": "Mekke Şerifi"
+      },
+      "definition": {
+        "en": "The emir of Mecca, chosen from the Prophet Muhammad's descendants and appointed by the Ottoman sultan; guardian of the holy places and the pilgrimage.",
+        "tr": "Hz. Muhammed'in soyundan gelenler arasından Osmanlı padişahınca atanan Mekke emiri; kutsal yerlerin ve hac yolunun koruyucusu."
+      }
+    },
+    {
+      "term": {
+        "en": "Armée d'Orient",
+        "tr": "Şark Ordusu (Armée d'Orient)"
+      },
+      "definition": {
+        "en": "The French “Army of the Orient”, based at Salonika from October 1915; the core of the later multinational Allied force in Macedonia.",
+        "tr": "Ekim 1915'ten itibaren Selanik'te konuşlanan Fransız ordusu; daha sonra Makedonya'daki çok uluslu İtilaf kuvvetinin çekirdeği."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Robert T. Foley",
+      "title": "German Strategy and the Path to Verdun: Erich von Falkenhayn and the Development of Attrition, 1870–1916",
+      "year": "2005",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Holger H. Herwig",
+      "title": "The First World War: Germany and Austria-Hungary 1914–1918",
+      "year": "1997",
+      "publisher": "Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Andrej Mitrović",
+      "title": "Serbia's Great War 1914–1918",
+      "year": "2007",
+      "publisher": "Hurst"
+    },
+    {
+      "type": "book",
+      "author": "Richard C. Hall",
+      "title": "Balkan Breakthrough: The Battle of Dobro Pole 1918",
+      "year": "2010",
+      "publisher": "Indiana University Press"
+    },
+    {
+      "type": "book",
+      "author": "Richard C. Hall",
+      "title": "Bulgaria's Road to the First World War",
+      "year": "1996",
+      "publisher": "East European Monographs"
+    },
+    {
+      "type": "book",
+      "author": "Alan Palmer",
+      "title": "The Gardeners of Salonika",
+      "year": "1965",
+      "publisher": "André Deutsch"
+    },
+    {
+      "type": "book",
+      "author": "Mark Mazower",
+      "title": "Salonica, City of Ghosts: Christians, Muslims and Jews 1430–1950",
+      "year": "2004",
+      "publisher": "HarperCollins"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "John R. Schindler",
+      "title": "Isonzo: The Forgotten Sacrifice of the Great War",
+      "year": "2001",
+      "publisher": "Praeger"
+    },
+    {
+      "type": "book",
+      "author": "Diana Souhami",
+      "title": "Edith Cavell",
+      "year": "2010",
+      "publisher": "Quercus"
+    },
+    {
+      "type": "book",
+      "author": "Nick Lloyd",
+      "title": "Loos 1915",
+      "year": "2006",
+      "publisher": "Tempus"
+    },
+    {
+      "type": "book",
+      "author": "Charles Hamilton Sorley",
+      "title": "Marlborough and Other Poems",
+      "year": "1916",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Ian Hamilton",
+      "title": "Gallipoli Diary",
+      "year": "1920",
+      "publisher": "Edward Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Winston S. Churchill",
+      "title": "The World Crisis, vol. II: 1915",
+      "year": "1923",
+      "publisher": "Thornton Butterworth"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "year": "2009",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "Gallipoli",
+      "year": "2011",
+      "publisher": "Profile Books"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Gallipoli: The Ottoman Campaign",
+      "year": "2010",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Ulrich Trumpener",
+      "title": "Germany and the Ottoman Empire, 1914–1918",
+      "year": "1968",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "David Fromkin",
+      "title": "A Peace to End All Peace: The Fall of the Ottoman Empire and the Creation of the Modern Middle East",
+      "year": "1989",
+      "publisher": "Henry Holt"
+    },
+    {
+      "type": "document",
+      "title": "Correspondence between Sir Henry McMahon and the Sherif Hussein of Mecca, July 1915–March 1916 (Cmd. 5957)",
+      "publisher": "HMSO",
+      "year": "1939"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Charles Townshend",
+      "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921",
+      "year": "2010",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "Paul G. Halpern",
+      "title": "A Naval History of World War I",
+      "year": "1994",
+      "publisher": "Naval Institute Press"
+    },
+    {
+      "type": "book",
+      "author": "Raymond Kévorkian",
+      "title": "The Armenian Genocide: A Complete History",
+      "year": "2011",
+      "publisher": "I.B. Tauris"
+    },
+    {
+      "type": "book",
+      "author": "Yusuf Halaçoğlu",
+      "title": "Ermeni Tehciri ve Gerçekler (1914–1918)",
+      "year": "2001",
+      "publisher": "Türk Tarih Kurumu"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1914–1918: The History of the First World War",
+      "year": "2004",
+      "publisher": "Allen Lane"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Last Charge at Belgrade",
+      "tr": "Belgrad'da Son Hücum"
+    },
+    "logline": {
+      "en": "As Mackensen's armies storm across the Danube and the Sava, a Serbian major leads his sacrificed battalion in one last charge for the capital.",
+      "tr": "Mackensen'in orduları Tuna'yı ve Sava'yı aşarken bir Sırp binbaşı, feda edilmiş taburunu başkent için son bir hücuma kaldırır."
+    },
+    "focus": "The Austro-German invasion of Serbia and the fall of Belgrade, 6–9 October 1915, seen through the city's defence. It is the month's defining development: it doomed Serbia, brought Bulgaria into the fighting and opened the route from Berlin to Istanbul that transformed the Ottoman war effort. The only character lines are Major Dragutin Gavrilović's address as recorded by survivors (reliability: reported); everything else is narration or captions.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "The Austro-Hungarian bank of the Sava at Zemun (Semlin), facing the Belgrade fortress across the confluence with the Danube",
+        "place": {
+          "en": "Zemun, facing Belgrade",
+          "tr": "Zemun, Belgrad karşısı"
+        },
+        "date": "1915-10-06",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Night on the northern bank. Rows of heavy howitzers stand in silhouette under a starless sky; gunners in cloth-covered spiked helmets and soft Austro-Hungarian field caps heave shells into the breeches. A flash, then another: each muzzle blast lights up the black river and, across it, the walls of the Kalemegdan fortress and the roofs of Belgrade. Slow push across the water as the first fires take hold in the city.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Belgrade, 6 October 1915",
+            "tr": "Belgrad, 6 Ekim 1915"
+          },
+          {
+            "who": "narrator",
+            "en": "Germany, Austria-Hungary and Bulgaria have agreed to crush Serbia. Field Marshal August von Mackensen is in command.",
+            "tr": "Almanya, Avusturya-Macaristan ve Bulgaristan Sırbistan'ı ezmekte anlaştı. Komuta Mareşal August von Mackensen'de."
+          },
+          {
+            "who": "narrator",
+            "en": "Hundreds of guns open fire on the Serbian capital.",
+            "tr": "Yüzlerce top Sırp başkentine ateş açıyor."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Sava and Danube at the confluence, the flat Great War Island and the Serbian riverbank below the fortress",
+        "place": {
+          "en": "Belgrade riverbank",
+          "tr": "Belgrad kıyısı"
+        },
+        "date": "1915-10-07",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "Grey first light, a hard wind raising whitecaps on the water. Pontoons and rowing boats packed with helmeted infantry push off from reed beds. On the Serbian bank, riflemen in šajkača caps fire from shallow pits; a machine-gun chatters from a ruined warehouse. Spray, smoke and splinters; a boat drifts empty. Wide shot from the fortress walls: dozens of small craft crawling across the broad river under a sky stained by smoke.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Before dawn the infantry crosses in pontoons and boats, into the fire of Serbian rifles.",
+            "tr": "Şafaktan önce piyade dubalar ve kayıklarla, Sırp tüfeklerinin ateşine doğru nehri geçiyor."
+          },
+          {
+            "who": "narrator",
+            "en": "By nightfall the invaders cling to the Serbian bank, and the fighting moves into the streets.",
+            "tr": "Akşama doğru istilacılar Sırp kıyısına tutunmuş, çarpışmalar sokaklara taşınmıştır."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A shattered street in the lower town of Belgrade, below the Kalemegdan fortress",
+        "place": {
+          "en": "Belgrade, lower town",
+          "tr": "Belgrad, aşağı şehir"
+        },
+        "date": "1915-10-07",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Smoke drifts between roofless houses. A few dozen Serbian soldiers crouch behind rubble and an overturned cart, bayonets fixed, faces grimy, some wearing peasant opanci instead of boots. Major Gavrilović stands up among them, cap straight, and speaks in a low, hard voice; the camera circles slowly, catching the men's faces as they understand. Behind him, through the smoke, the dark outline of the fortress.",
+        "cast": [
+          {
+            "id": "gavrilovic",
+            "name": "Major Dragutin Gavrilović",
+            "look": "Serbian infantry officer, 33, lean face, dark moustache; olive-grey Serbian officer's tunic and šajkača field cap with the royal cockade, sabre at his side, revolver in hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "gavrilovic",
+            "en": "Soldiers, heroes! The Supreme Command has erased our regiment from its records.",
+            "tr": "Askerler, kahramanlar! Yüksek Komuta alayımızı kadrolardan sildi.",
+            "source": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers; widely reproduced in Serbian histories, with slight variations",
+            "reliability": "reported"
+          },
+          {
+            "who": "gavrilovic",
+            "en": "Our regiment has been sacrificed for the honour of Belgrade and the Fatherland.",
+            "tr": "Alayımız Belgrad'ın ve vatanın şerefi için feda edildi.",
+            "source": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers",
+            "reliability": "reported"
+          },
+          {
+            "who": "gavrilovic",
+            "en": "You no longer need to worry about your lives: they no longer exist. So, forward to glory!",
+            "tr": "Artık canlarınız için kaygılanmanıza gerek yok: onlar artık yok. Öyleyse ileri, şerefe!",
+            "source": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers",
+            "reliability": "reported"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The same streets, during the counter-attack",
+        "place": {
+          "en": "Belgrade, lower town",
+          "tr": "Belgrad, aşağı şehir"
+        },
+        "date": "1915-10-07",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "The Serbs rise from the rubble and charge, silhouettes against burning houses, bayonets glinting orange. Grenade flashes in the smoke; enemy soldiers fall back towards the river. Close-up: Gavrilović stumbles and falls; two soldiers drag him into a doorway. The camera lifts away over the roofs as the firing goes on in the darkness, street after street.",
+        "cast": [
+          {
+            "id": "gavrilovic",
+            "name": "Major Dragutin Gavrilović",
+            "look": "33, olive-grey tunic, šajkača cap, now bareheaded and wounded"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "The charge throws the enemy back towards the river. Gavrilović falls, badly wounded, but survives.",
+            "tr": "Hücum düşmanı nehre doğru geri atıyor. Gavrilović ağır yaralanarak düşüyor, ama sağ kalacak."
+          },
+          {
+            "who": "narrator",
+            "en": "For two more days Belgrade is defended street by street.",
+            "tr": "Belgrad iki gün daha sokak sokak savunuluyor."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Central Belgrade after the fighting",
+        "place": {
+          "en": "Belgrade",
+          "tr": "Belgrad"
+        },
+        "date": "1915-10-09",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain on smoking ruins. Columns of German infantry in field grey, spiked helmets under cloth covers, and Austro-Hungarian troops in pike-grey march through a wrecked square. Women and old men watch from doorways. On the fortress above, a flag is hauled up a pole and hangs heavy in the rain. Close-up: a Serbian cap lying in a puddle.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "9 October 1915: Belgrade falls.",
+            "tr": "9 Ekim 1915: Belgrad düşüyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Five days later Bulgaria declares war. Serbia is now attacked from two sides.",
+            "tr": "Beş gün sonra Bulgaristan savaş ilan ediyor. Sırbistan artık iki yandan saldırı altında."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The Danube below the Iron Gates, then a railway line in Bulgaria",
+        "place": {
+          "en": "The Danube and the road to Istanbul",
+          "tr": "Tuna ve İstanbul yolu"
+        },
+        "date": "1915-10-31",
+        "time": "dusk",
+        "weather": "fog",
+        "visual": "Mist lies on the Danube between steep dark cliffs. A tug pulls a line of barges stacked with crates stencilled with German markings; a sentry's lantern swings on the bow. Dissolve to a goods train steaming south-east through the Bulgarian night, its firebox glowing, wagons loaded with shells. The camera follows the rails into the dark towards Istanbul.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "By the end of October the Central Powers have joined hands. The Danube is open.",
+            "tr": "Ekim sonunda İttifak Devletleri birleşmiştir. Tuna yolu açıktır."
+          },
+          {
+            "who": "narrator",
+            "en": "German shells will soon reach the Ottoman guns at Gallipoli. For the Allies there, time has run out.",
+            "tr": "Alman mermileri yakında Çanakkale'deki Osmanlı toplarına ulaşacak. Oradaki İtilaf askerleri için zaman dolmuştur."
+          }
+        ]
+      }
+    ]
+  }
+}

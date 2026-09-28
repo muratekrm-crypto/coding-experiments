@@ -1,0 +1,1089 @@
+{
+  "id": "1915-08",
+  "title": {
+    "en": "Anafartalar and Warsaw",
+    "tr": "Anafartalar ve Varşova"
+  },
+  "tagline": {
+    "en": "The Allies' great offensive at Gallipoli broke on the heights of Conkbayırı and Anafartalar, while in the east Warsaw, Kovno and Brest-Litovsk fell.",
+    "tr": "İtilaf kuvvetlerinin Çanakkale'deki büyük taarruzu Conkbayırı ve Anafartalar sırtlarında kırıldı; doğuda ise Varşova, Kovno ve Brest-Litovsk düştü."
+  },
+  "lead": {
+    "en": "August 1915 decided the Gallipoli campaign. On 6 August the Allies launched their last great attempt to win it: a diversion at Lone Pine (Kanlısırt), a night march by columns from Anzac towards the heights of Sarı Bair, and a fresh landing at Suvla Bay. For a few days everything hung on a handful of ridges. New Zealanders reached the summit of Chunuk Bair (Conkbayırı) at dawn on 8 August. Australian light horsemen died in minutes at The Nek. At Suvla some 20,000 British troops landed against a thin Ottoman screen but failed to push inland. Liman von Sanders gave Mustafa Kemal command of the whole Anafarta front, and his counter-attacks of 9 and 10 August, above all the dawn charge at Conkbayırı, swept the Allies off the heights. A last Allied push on 21 August failed. In the east Warsaw fell on 5 August, followed by Kovno, Novogeorgievsk and Brest-Litovsk, and the sinking of the liner *Arabic* strained German-American relations again.",
+    "tr": "1915 Ağustosu Çanakkale Cephesi'nin kaderini belirledi. İtilaf kuvvetleri 6 Ağustos'ta harekâtı kazanmak için son büyük denemelerine giriştiler: Kanlısırt'ta bir şaşırtma taarruzu, Arıburnu'ndan Sarıbayır tepelerine gece yürüyüşüyle ilerleyen kollar ve Suvla Koyu'na yeni bir çıkarma. Birkaç gün boyunca her şey bir avuç sırtın elde tutulmasına bağlı kaldı. Yeni Zelandalılar 8 Ağustos şafağında Conkbayırı'nın zirvesine ulaştı. Avustralyalı hafif süvariler The Nek denilen dar sırtta dakikalar içinde can verdi. Suvla'da ince bir Osmanlı perdesinin karşısına yaklaşık 20.000 İngiliz askeri çıktı, ama içerilere ilerleyemedi. Liman von Sanders bütün Anafartalar cephesinin komutasını Mustafa Kemal'e verdi; onun 9 ve 10 Ağustos'taki karşı taarruzları, özellikle Conkbayırı'ndaki şafak hücumu, İtilaf kuvvetlerini tepelerden süpürdü. 21 Ağustos'taki son İtilaf taarruzu da başarısız oldu. Doğuda 5 Ağustos'ta Varşova düştü; onu Kovno, Novogeorgievsk ve Brest-Litovsk izledi. Arabic yolcu gemisinin batırılması da Almanya ile ABD arasındaki ilişkileri yeniden gerdi."
+  },
+  "context": {
+    "en": "By August the Allies had held two small bridgeheads on the Gallipoli peninsula for more than three months. The Helles battles of June and July had failed, and Hamilton now placed his hopes on the north: on breaking out of Anzac to seize the Sarı Bair heights, from which the Narrows could be seen and dominated, and on a surprise landing at Suvla. Five new British divisions had arrived. On the Ottoman side, Liman von Sanders's Fifth Army held the heights with tired divisions and kept its reserves near Bolayır and on the Asian shore. In the east the Russian armies were retreating from Poland under German pressure; Lublin had fallen and Warsaw was being evacuated.",
+    "tr": "Ağustosa gelindiğinde İtilaf kuvvetleri üç aydan uzun süredir Gelibolu Yarımadası'nda iki dar çıkarma bölgesini tutuyordu. Haziran ve temmuzdaki Seddülbahir muharebeleri başarısız olmuştu; Hamilton artık umudunu kuzeye bağlamıştı: Arıburnu'ndan çıkıp Boğaz'ın dar kesimini görüp denetleyebilecekleri Sarıbayır tepelerini ele geçirmeye ve Suvla'ya ani bir çıkarma yapmaya. Beş yeni İngiliz tümeni gelmişti. Osmanlı tarafında Liman von Sanders'in 5. Ordusu tepeleri yorgun tümenlerle tutuyor, ihtiyatlarını Bolayır yakınlarında ve Anadolu yakasında bekletiyordu. Doğuda Rus orduları Alman baskısı altında Polonya'dan çekiliyordu; Lublin düşmüş, Varşova boşaltılıyordu."
+  },
+  "events": [
+    {
+      "date": "1915-08-04/1915-08-05",
+      "place": {
+        "en": "Warsaw",
+        "tr": "Varşova"
+      },
+      "front": "eastern",
+      "importance": 3,
+      "title": {
+        "en": "Warsaw falls to the Germans",
+        "tr": "Varşova Almanların eline geçiyor"
+      },
+      "body": {
+        "en": "Warsaw, the third city of the Russian Empire and capital of Russian Poland, had been under Russian rule since 1815. By early August the German pincer from the Narew and from the south was closing, and the Russians decided to abandon the line of the Vistula. They stripped the city of factory machinery, archives and anything of military value, sent officials and many workers east, and on the night of 4–5 August blew up the Vistula bridges. Upriver, the fortress of Ivangorod fell on 4 August. On 5 August troops of Prince Leopold of Bavaria's German Ninth Army marched into Warsaw. Many Poles greeted the end of Russian rule with relief, but the Germans soon imposed their own occupation, requisitioning food, metal and labour. For Russia the loss of Warsaw was a heavy blow to prestige, and it opened the way to the fortresses further east.",
+        "tr": "Rus İmparatorluğu'nun üçüncü büyük şehri ve Rus Polonyası'nın başkenti Varşova 1815'ten beri Rus yönetimindeydi. Ağustos başında Narew'den ve güneyden gelen Alman kıskacı kapanırken Ruslar Vistül hattını bırakmaya karar verdi. Şehirdeki fabrika makinelerini, arşivleri ve askerî değeri olan her şeyi söküp götürdüler, memurları ve çok sayıda işçiyi doğuya gönderdiler; 4'ü 5 Ağustos'a bağlayan gece de Vistül köprülerini havaya uçurdular. Nehrin yukarısındaki İvangorod kalesi 4 Ağustos'ta düştü. 5 Ağustos'ta Bavyera Prensi Leopold'ün Alman 9. Ordusu'na bağlı birlikler Varşova'ya girdi. Pek çok Polonyalı Rus yönetiminin sona ermesini rahatlamayla karşıladı; ancak Almanlar kısa sürede gıdaya, metale ve işgücüne el koyan kendi işgal düzenlerini kurdu. Varşova'nın kaybı Rusya'nın prestijine ağır bir darbe vurdu ve daha doğudaki kalelerin yolunu açtı."
+      }
+    },
+    {
+      "date": "1915-08-06",
+      "time": "17:30",
+      "place": {
+        "en": "Lone Pine (Kanlısırt), Anzac",
+        "tr": "Kanlısırt, Arıburnu"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Lone Pine (Kanlısırt)",
+        "tr": "Kanlısırt Muharebesi"
+      },
+      "body": {
+        "en": "The August offensive opened with a diversion. At 5.30 p.m. on 6 August, after a bombardment, the Australian 1st Brigade charged across a narrow no-man's land at Lone Pine (Kanlısırt), on the southern part of the 400 Plateau. They found the Ottoman front trenches roofed over with heavy pine logs. Some men tore gaps in the roof and dropped into the dark trenches below; others ran on and jumped into the communication trenches behind. Within half an hour the Australians held the position. For the next four days Ottoman reinforcements counter-attacked again and again, fighting at a few metres' range with rifles, bayonets and hand bombs made from jam tins. Seven Australians won the Victoria Cross. Australian casualties were about 2,300; Ottoman losses were heavier, commonly estimated at 5,000–7,000. The attack drew Ottoman reserves south, as intended, but opened the way to nothing.",
+        "tr": "Ağustos taarruzu bir şaşırtma harekâtıyla başladı. 6 Ağustos'ta saat 17.30'da, topçu ateşinin ardından Avustralya 1. Tugayı, 400 Platosu'nun güney kesimindeki Kanlısırt'ta dar bir ara bölgeyi koşarak geçti. Osmanlı ön siperlerinin üzerinin kalın çam kütükleriyle örtülü olduğunu gördüler. Bazı askerler çatıda delik açarak alttaki karanlık siperlere atladı; diğerleri ilerleyip gerideki bağlantı siperlerine girdi. Yarım saat içinde Avustralyalılar mevziyi ele geçirmişti. Sonraki dört gün boyunca Osmanlı takviyeleri defalarca karşı taarruz etti; birkaç metre mesafeden tüfekle, süngüyle ve reçel tenekelerinden yapılmış el bombalarıyla boğaz boğaza çarpışıldı. Yedi Avustralyalı Victoria Haçı aldı. Avustralya kayıpları 2.300 civarındaydı; Osmanlı kayıpları daha ağırdı ve genellikle 5.000-7.000 arasında tahmin edilir. Taarruz, amaçlandığı gibi Osmanlı ihtiyatlarını güneye çekti, ama hiçbir yere kapı açmadı."
+      }
+    },
+    {
+      "date": "1915-08-06/1915-08-07",
+      "place": {
+        "en": "Suvla Bay",
+        "tr": "Suvla Koyu"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "The Suvla landing",
+        "tr": "Suvla çıkarması"
+      },
+      "body": {
+        "en": "On the night of 6–7 August the British IX Corps began landing at Suvla Bay, north of Anzac. The aim was to secure a harbour for the winter, take the ring of low hills around the Suvla plain, and then help the breakout from Anzac. Some 20,000 men came ashore that night and the next morning, many from the new armoured “beetles”. Facing them was a thin screen of about 1,500 Ottoman soldiers and gendarmes under the German major Wilhelm Willmer. In the dark some units landed on the wrong beaches and brigades lost touch with one another, and there was little drinking water. Lieutenant-General Stopford, who stayed aboard the sloop *Jonquil*, had told his commanders to secure the beaches before pushing on, and his divisional generals, uncertain and exhausted, did little on 7 and 8 August. Willmer's men clung to the hills, buying time for Ottoman reinforcements marching down from Bolayır.",
+        "tr": "6'yı 7 Ağustos'a bağlayan gece İngiliz 9. Kolordusu, Arıburnu'nun kuzeyindeki Suvla Koyu'na çıkmaya başladı. Amaç kış için bir liman elde etmek, Suvla ovasını çevreleyen alçak tepeleri almak ve ardından Arıburnu'ndan yapılacak yarmaya destek olmaktı. O gece ve ertesi sabah, çoğu yeni zırhlı “böcek” mavnalarla olmak üzere yaklaşık 20.000 asker karaya çıktı. Karşılarında Alman Binbaşı Wilhelm Willmer komutasındaki yaklaşık 1.500 Osmanlı askeri ve jandarmasından oluşan ince bir perde vardı. Karanlıkta bazı birlikler yanlış sahillere çıktı, tugaylar birbiriyle bağlantısını yitirdi; içme suyu da yok denecek kadar azdı. Jonquil adlı savaş gemisinde kalan Korgeneral Stopford komutanlarına ilerlemeden önce sahilleri güvenceye almalarını söylemişti; kararsız ve yorgun tümen komutanları 7 ve 8 Ağustos'ta pek bir şey yapmadı. Willmer'in askerleri tepelere tutunarak Bolayır'dan yürüyerek gelen Osmanlı takviyelerine zaman kazandırdı."
+      }
+    },
+    {
+      "date": "1915-08-07",
+      "time": "04:30",
+      "place": {
+        "en": "The Nek, Anzac",
+        "tr": "The Nek, Arıburnu"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "The charge at The Nek",
+        "tr": "The Nek hücumu"
+      },
+      "body": {
+        "en": "At The Nek, a strip of ridge only a few dozen metres wide, men of the Australian 3rd Light Horse Brigade, fighting on foot, were to charge the Ottoman trenches at 4.30 a.m. on 7 August. The attack was meant to help the New Zealanders who were supposed to be coming down from Chunuk Bair; in fact they were nowhere near. The naval bombardment stopped about seven minutes early, and the Ottoman defenders had time to man their trenches. The first line of 150 men of the 8th Light Horse was cut down within seconds, then the second. The attack was not called off: a third line, from the 10th Light Horse, and part of a fourth went over and were shot down in turn. Of about 600 men, 372 became casualties, 234 of them killed. The defenders lost few men. In Australia The Nek became a byword for lives thrown away by poor command.",
+        "tr": "Yalnızca birkaç düzine metre genişliğindeki dar bir sırt olan The Nek'te, Avustralya 3. Hafif Süvari Tugayı'nın yaya olarak savaşan askerleri 7 Ağustos'ta saat 04.30'da Osmanlı siperlerine hücum edecekti. Taarruz, Conkbayırı'ndan aşağı ineceği varsayılan Yeni Zelandalılara destek amacı taşıyordu; oysa onlar oraya yaklaşamamıştı bile. Gemi topçusunun ateşi yaklaşık yedi dakika erken kesildi ve Osmanlı askerleri siperlerine dönmeye vakit buldu. 8. Hafif Süvari Alayı'ndan 150 kişilik ilk dalga saniyeler içinde biçildi, ardından ikincisi. Taarruz durdurulmadı: 10. Hafif Süvari Alayı'ndan üçüncü dalga ve dördüncünün bir kısmı da siperden çıktı ve onlar da vuruldu. Yaklaşık 600 askerden 372'si kayıp verildi; bunların 234'ü öldü. Savunanların kaybı azdı. Avustralya'da The Nek, kötü komuta yüzünden boşa harcanan hayatların simgesi haline geldi."
+      }
+    },
+    {
+      "date": "1915-08-08",
+      "place": {
+        "en": "Chunuk Bair (Conkbayırı)",
+        "tr": "Conkbayırı"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "New Zealanders on the summit of Chunuk Bair",
+        "tr": "Yeni Zelandalılar Conkbayırı'nın zirvesinde"
+      },
+      "body": {
+        "en": "The main blow of the August offensive was a night march. On 6–7 August columns of New Zealanders, Australians, British, Indians and Gurkhas left the Anzac perimeter and climbed through a maze of ravines and scrub towards the Sarı Bair heights. They lost their way, fell behind schedule and were exhausted by dawn. On 7 August a daylight attack on Chunuk Bair (Conkbayırı) by the Auckland Battalion was shot to pieces, and Lieutenant-Colonel William Malone of the Wellington Battalion refused to repeat it by day. Before dawn on 8 August his men climbed to the summit, found it almost empty and dug in. From the top they could see the Dardanelles, the goal of the whole campaign. All day Ottoman troops counter-attacked from the higher ground on either side. Malone was killed in the late afternoon, probably by a shell from his own side. When the survivors were relieved that night, only about 70 of the roughly 760 Wellingtons who had reached the crest were unwounded.",
+        "tr": "Ağustos taarruzunun asıl darbesi bir gece yürüyüşüydü. 6'yı 7 Ağustos'a bağlayan gece Yeni Zelandalı, Avustralyalı, İngiliz, Hintli ve Gurka askerlerinden oluşan kollar Arıburnu çemberinden çıkıp dere ve çalılıklardan oluşan bir labirentin içinden Sarıbayır tepelerine doğru tırmandı. Yollarını kaybettiler, zaman çizelgesinin gerisinde kaldılar ve şafak söktüğünde bitkin düşmüşlerdi. 7 Ağustos'ta Auckland Taburu'nun Conkbayırı'na gündüz yaptığı taarruz ateş altında dağıldı; Wellington Taburu komutanı Yarbay William Malone bu taarruzu gündüz tekrarlamayı reddetti. 8 Ağustos'ta şafaktan önce Malone'un askerleri zirveye tırmandı, orayı neredeyse boş buldu ve siper kazdı. Tepeden bütün harekâtın hedefi olan Çanakkale Boğazı görünüyordu. Gün boyunca Osmanlı birlikleri iki yandaki daha yüksek mevzilerden karşı taarruz etti. Malone öğleden sonra, büyük olasılıkla kendi tarafının attığı bir mermiyle öldü. Hayatta kalanlar o gece değiştirildiğinde, sırta ulaşan yaklaşık 760 Wellington askerinden yalnızca 70 kadarı yarasızdı."
+      }
+    },
+    {
+      "date": "1915-08-08",
+      "place": {
+        "en": "Off Bolayır, Sea of Marmara",
+        "tr": "Bolayır açıkları, Marmara"
+      },
+      "front": "naval",
+      "importance": 1,
+      "title": {
+        "en": "The battleship Barbaros Hayreddin is sunk",
+        "tr": "Barbaros Hayreddin zırhlısı batırılıyor"
+      },
+      "body": {
+        "en": "Early on 8 August the British submarine E11, under Lieutenant-Commander Martin Nasmith, on her second patrol inside the Sea of Marmara, torpedoed the Ottoman battleship *Barbaros Hayreddin* off Bolayır, near the northern entrance of the Dardanelles. The old battleship, bought from Germany in 1910, was on her way towards the Straits as the fighting on the peninsula reached its height. She capsized and sank within minutes, and more than 250 of her crew were lost. The sinking showed how dangerous the British submarines in the Marmara had become to the sea route that supplied the Fifth Army. More and more men, food and ammunition had to go by the slow road through Thrace or on small craft by night.",
+        "tr": "8 Ağustos sabahı erken saatlerde, Binbaşı Martin Nasmith komutasındaki İngiliz denizaltısı E11, Marmara'daki ikinci akını sırasında Çanakkale Boğazı'nın kuzey girişine yakın Bolayır açıklarında Osmanlı zırhlısı Barbaros Hayreddin'i torpiledi. 1910'da Almanya'dan satın alınmış olan eski zırhlı, yarımadadaki muharebeler doruğa ulaşırken Boğaz'a doğru ilerliyordu. Gemi birkaç dakika içinde alabora olup battı; 250'den fazla denizci şehit düştü. Bu olay, Marmara'daki İngiliz denizaltılarının 5. Ordu'yu besleyen deniz yolu için ne kadar tehlikeli hale geldiğini gösterdi. Asker, erzak ve cephanenin giderek daha büyük kısmı Trakya üzerinden yavaş kara yoluyla ya da geceleri küçük teknelerle taşınmak zorunda kaldı."
+      }
+    },
+    {
+      "date": "1915-08-09",
+      "place": {
+        "en": "Anafarta hills and Tekke Tepe",
+        "tr": "Anafartalar ve Tekke Tepe"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "Mustafa Kemal takes the Anafarta front: the First Battle of Anafartalar",
+        "tr": "Mustafa Kemal Anafartalar Grubu'nun başında: Birinci Anafartalar Muharebesi"
+      },
+      "body": {
+        "en": "By 8 August Liman von Sanders had lost patience. Two divisions sent down from Bolayır had reached the Suvla area, but their corps commander, Colonel Feyzi Bey, judged his men too tired to attack at once. That evening Liman removed him and gave Colonel Mustafa Kemal command of all troops in the sector, the new Anafarta Group. Kemal attacked at dawn on 9 August. His men reached the crest of the Tekke Tepe ridge just as British battalions were climbing towards it from the plain, and threw them back: by some accounts the Ottomans won this race for the heights by less than an hour. The same morning a small force of Gurkhas and British troops briefly reached the saddle near Hill Q on the Sarı Bair ridge and saw the Straits, before shellfire, possibly from their own side, and Ottoman counter-attacks drove them off. That evening Kemal's command was extended to the Conkbayırı front. Turkish historians call the fighting of 9–10 August the First Battle of Anafartalar.",
+        "tr": "8 Ağustos'ta Liman von Sanders'in sabrı tükenmişti. Bolayır'dan gönderilen iki tümen Suvla bölgesine ulaşmıştı, fakat kolordu komutanları Albay Feyzi Bey askerlerinin hemen taarruz edemeyecek kadar yorgun olduğunu düşünüyordu. Liman o akşam onu görevden aldı ve bölgedeki bütün birliklerin, yeni kurulan Anafartalar Grubu'nun komutasını Albay Mustafa Kemal'e verdi. Mustafa Kemal 9 Ağustos şafağında taarruza geçti. Askerleri, İngiliz taburları ovadan tırmanırken Tekke Tepe sırtına ulaştı ve onları geri püskürttü; bazı anlatımlara göre Osmanlılar bu tepe yarışını bir saatten az bir farkla kazandı. Aynı sabah küçük bir Gurka ve İngiliz kuvveti Sarıbayır sırtındaki Q Tepesi yakınlarındaki boyuna kısa bir süre için ulaşıp Boğaz'ı gördü; ancak belki de kendi taraflarından atılan mermiler ve Osmanlı karşı taarruzları onları geri attı. O akşam Mustafa Kemal'in komutasına Conkbayırı cephesi de eklendi. Türk tarihçiler 9-10 Ağustos çarpışmalarını Birinci Anafartalar Muharebesi olarak adlandırır."
+      }
+    },
+    {
+      "date": "1915-08-10",
+      "place": {
+        "en": "Chunuk Bair (Conkbayırı)",
+        "tr": "Conkbayırı"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "The dawn counter-attack at Conkbayırı",
+        "tr": "Conkbayırı'nda şafak hücumu"
+      },
+      "body": {
+        "en": "On the night of 9 August the exhausted New Zealanders on Chunuk Bair were relieved by two fresh British New Army battalions, the 6th Loyal North Lancashires and the 5th Wiltshires. Mustafa Kemal spent the same night gathering fresh regiments in the ravines just below the crest on the Ottoman side. At first light on 10 August, without a preliminary bombardment, he led them over the crest himself in a massed bayonet charge. The British battalions on the summit and on the slopes were overrun, and survivors fled down the seaward side. The Ottoman wave swept on as far as the plateau known as The Farm, where British reinforcements were cut to pieces and their brigadier, Anthony Baldwin, was killed, until naval guns and machine guns took a heavy toll of the attackers. By mid-morning the Ottomans held the whole Sarı Bair crest again. During the attack Kemal was struck in the chest by a shrapnel ball; by his own later account, his pocket watch took the blow.",
+        "tr": "9 Ağustos gecesi Conkbayırı'ndaki bitkin Yeni Zelandalıların yerini İngiliz Yeni Ordusu'nun iki taze taburu, 6. Loyal North Lancashire ve 5. Wiltshire taburları aldı. Mustafa Kemal aynı geceyi, sırtın hemen altındaki Osmanlı tarafı derelerinde taze alayları toplamakla geçirdi. 10 Ağustos'ta gün ağarırken, topçu hazırlığı yapmadan, bu birlikleri bizzat önlerinde yürüyerek toplu bir süngü hücumuyla sırtın üzerinden aşırdı. Zirvedeki ve yamaçlardaki İngiliz taburları ezildi; kurtulanlar denize bakan yamaçtan aşağı kaçtı. Osmanlı hücum dalgası İngilizlerin The Farm (Çiftlik) dediği düzlüğe kadar indi; orada İngiliz takviyeleri biçildi ve tugay komutanları Anthony Baldwin öldü. Sonunda gemi topları ve makineli tüfekler hücum edenlere ağır kayıplar verdirdi. Öğleye doğru bütün Sarıbayır sırtı yeniden Osmanlıların elindeydi. Hücum sırasında Mustafa Kemal göğsünden bir şarapnel parçasıyla vuruldu; kendi sonraki anlatımına göre darbeyi cebindeki saat karşıladı."
+      }
+    },
+    {
+      "date": "1915-08-17/1915-08-26",
+      "place": {
+        "en": "Kovno, Novogeorgievsk and Brest-Litovsk",
+        "tr": "Kovno, Novogeorgievsk ve Brest-Litovsk"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Russia's fortresses fall; the Tsar resolves to take command",
+        "tr": "Rus kaleleri düşüyor; Çar komutayı üstlenmeye karar veriyor"
+      },
+      "body": {
+        "en": "The loss of Poland brought down Russia's chain of western fortresses. Kovno (Kaunas), guarding the Niemen, fell to the German Tenth Army on 17–18 August after a short siege; its commander, General Vladimir Grigoriev, had left the fortress and was later sentenced to fifteen years' hard labour. Novogeorgievsk (Modlin), north-west of Warsaw, surrendered on 19–20 August to a German force under Hans von Beseler, who had taken Antwerp in 1914; some 80,000–90,000 Russian soldiers and well over a thousand guns were captured. On 25–26 August German and Austro-Hungarian troops took Brest-Litovsk, which the Russians set on fire and abandoned. In the same weeks Nicholas II told his ministers that he would dismiss Grand Duke Nicholas and take supreme command himself. Most of them begged him not to, fearing that every future defeat would now be blamed on the throne. He took command on 5 September.",
+        "tr": "Polonya'nın kaybı Rusya'nın batıdaki kaleler zincirini de çökertti. Neman (Niemen) Nehri'ni koruyan Kovno (Kaunas), kısa bir kuşatmanın ardından 17-18 Ağustos'ta Alman 10. Ordusu'na düştü; kale komutanı General Vladimir Grigoryev kaleyi terk etmişti ve daha sonra on beş yıl ağır hapse mahkûm edildi. Varşova'nın kuzeybatısındaki Novogeorgievsk (Modlin), 1914'te Anvers'i almış olan Hans von Beseler komutasındaki Alman kuvvetine 19-20 Ağustos'ta teslim oldu; 80.000-90.000 kadar Rus askeri ve binden fazla top ele geçirildi. 25-26 Ağustos'ta Alman ve Avusturya-Macaristan birlikleri Rusların ateşe verip terk ettiği Brest-Litovsk'u aldı. Aynı haftalarda II. Nikolay nazırlarına Grandük Nikolay'ı görevden alıp başkomutanlığı bizzat üstleneceğini bildirdi. Nazırların çoğu, bundan sonraki her yenilginin tahta mal edileceğinden korkarak ona bu kararından vazgeçmesi için yalvardı. Çar 5 Eylül'de komutayı devraldı."
+      }
+    },
+    {
+      "date": "1915-08-19",
+      "place": {
+        "en": "Off southern Ireland",
+        "tr": "İrlanda'nın güney açıkları"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "The Arabic is sunk; the Baralong incident",
+        "tr": "Arabic batırılıyor; Baralong olayı"
+      },
+      "body": {
+        "en": "On 19 August the German submarine U-24 torpedoed the British liner *Arabic*, outward bound from Liverpool to New York, off southern Ireland. She sank in about ten minutes and 44 people died, Americans among them. Coming three months after the *Lusitania* and four weeks after Wilson's warning, the sinking set off a new crisis with Washington. The German ambassador, Count Johann Heinrich von Bernstorff, moved to calm it, and on 1 September gave the United States a written promise, the “Arabic pledge”, that liners would not be sunk without warning. On the same day as the *Arabic* sinking, the British Q-ship *Baralong*, a decoy flying American colours, sank the U-boat U-27 while it was stopping a British steamer, and its marines killed German survivors in the water and aboard the steamer. American muleteers on the steamer witnessed it, and Germany denounced the killings as murder.",
+        "tr": "19 Ağustos'ta Alman denizaltısı U-24, Liverpool'dan New York'a gitmekte olan İngiliz yolcu gemisi Arabic'i İrlanda'nın güney açıklarında torpiledi. Gemi yaklaşık on dakikada battı ve aralarında Amerikalıların da bulunduğu 44 kişi öldü. Lusitania'dan üç ay, Wilson'ın uyarısından dört hafta sonra gelen bu batırma Washington'la yeni bir kriz başlattı. Almanya'nın Washington Büyükelçisi Kont Johann Heinrich von Bernstorff krizi yatıştırmak için harekete geçti ve 1 Eylül'de ABD'ye yolcu gemilerinin uyarı yapılmadan batırılmayacağına dair yazılı bir güvence, “Arabic taahhüdü”nü verdi. Arabic'in batırıldığı gün, Amerikan bayrağı çekmiş bir tuzak gemi olan İngiliz Baralong, bir İngiliz ticaret gemisini durdurmakta olan U-27 denizaltısını batırdı; Baralong'un deniz piyadeleri sudaki ve ticaret gemisine sığınan Alman denizcileri öldürdü. Olayı gemideki Amerikalı katır bakıcıları gördü ve Almanya bu öldürmeleri cinayet olarak kınadı."
+      }
+    },
+    {
+      "date": "1915-08-21",
+      "place": {
+        "en": "Beirut",
+        "tr": "Beyrut"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "The first Arab nationalists are hanged in Beirut",
+        "tr": "Beyrut'ta ilk Arap milliyetçileri idam ediliyor"
+      },
+      "body": {
+        "en": "On 21 August eleven men, most of them Arab activists of the reform and decentralisation movement, were hanged in Beirut's main square on the orders of Cemal Paşa. A military court sitting at Aley, in Mount Lebanon, had convicted them of treason, largely on the evidence of papers seized from the French consulates at the start of the war, which revealed contacts between Arab reformists and France. Among them was Abd al-Karim al-Khalil, a prominent figure of the movement. More executions followed in May 1916, when 21 men were hanged in Beirut and Damascus. The hangings earned Cemal Paşa the name *al-Saffah*, “the blood-shedder”, in Arab memory, and pushed some Arab leaders towards the Sharif of Mecca. Yet many more Arabs, as soldiers, officers and officials, went on serving the Ottoman state until 1918.",
+        "tr": "21 Ağustos'ta, çoğu ademimerkeziyet ve reform hareketine mensup Arap aktivistlerden oluşan on bir kişi Cemal Paşa'nın emriyle Beyrut'un ana meydanında idam edildi. Lübnan Dağı'ndaki Aley'de toplanan divan-ı harp onları vatana ihanetten mahkûm etmişti; başlıca delil, savaşın başında Fransız konsolosluklarında ele geçirilen ve Arap reformcularla Fransa arasındaki temasları ortaya koyan belgelerdi. İdam edilenler arasında hareketin önde gelen isimlerinden Abdülkerim el-Halil de vardı. Mayıs 1916'da Beyrut'ta ve Şam'da 21 kişinin daha asılmasıyla idamlar sürdü. Bu idamlar Arap hafızasında Cemal Paşa'ya “es-Seffâh”, yani “kan dökücü” lakabını kazandırdı ve bazı Arap önderlerini Mekke Şerifi Hüseyin'e yaklaştırdı. Buna karşılık çok daha fazla Arap asker, subay ve memur olarak 1918'e kadar Osmanlı Devleti'ne hizmet etmeyi sürdürdü."
+      }
+    },
+    {
+      "date": "1915-08-21/1915-08-29",
+      "place": {
+        "en": "Scimitar Hill and Hill 60",
+        "tr": "Yusufçuk Tepe ve 60 Rakımlı Tepe"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Scimitar Hill and Hill 60: the Second Battle of Anafartalar",
+        "tr": "Yusufçuk Tepe ve 60 Rakımlı Tepe: İkinci Anafartalar Muharebesi"
+      },
+      "body": {
+        "en": "Hamilton tried once more, with the 29th Division brought round from Helles and the dismounted yeomanry of the 2nd Mounted Division from Egypt. Stopford had been dismissed on 15 August. On the afternoon of 21 August the largest single attack of the campaign went in against Scimitar Hill (Yusufçuk Tepe) and the W Hills (İsmailoğlu Tepe) from Suvla, and against Hill 60 from Anzac. The yeomanry marched in the open across the dry salt lake under Ottoman shrapnel; the scrub caught fire, and many wounded burned to death. Scimitar Hill was taken and lost again. At Hill 60, Australians, New Zealanders, Indians and Irish battalions fought for a week for a low knoll and won only part of it. By 29 August the offensive was over. In Turkey this is remembered as the Second Battle of Anafartalar, a defensive victory for Mustafa Kemal's Anafarta Group. The front would not move again before the evacuation.",
+        "tr": "Hamilton, Seddülbahir'den getirilen 29. Tümen ve Mısır'dan gelen 2. Süvari Tümeni'nin atsız yeomanry birlikleriyle bir kez daha denedi. Stopford 15 Ağustos'ta görevden alınmıştı. 21 Ağustos öğleden sonra harekâtın tek günde yapılan en büyük taarruzu başladı: Suvla'dan Yusufçuk Tepe'ye ve İsmailoğlu Tepe'ye, Arıburnu'ndan da 60 Rakımlı Tepe'ye. Yeomanry birlikleri kuru Tuzla Gölü'nü Osmanlı şarapnel ateşi altında açıkta yürüyerek geçti; çalılıklar tutuştu ve pek çok yaralı yanarak öldü. Yusufçuk Tepe alındı ve yeniden kaybedildi. 60 Rakımlı Tepe'de Avustralyalılar, Yeni Zelandalılar, Hintliler ve İrlanda taburları alçak bir tepecik için bir hafta çarpıştı ve ancak bir kısmını alabildi. 29 Ağustos'ta taarruz sona ermişti. Türkiye'de bu çarpışmalar, Mustafa Kemal'in Anafartalar Grubu'nun kazandığı bir savunma zaferi olarak İkinci Anafartalar Muharebesi adıyla anılır. Cephe tahliyeye kadar bir daha kıpırdamayacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "The August offensive had failed. The Allies now held a longer front, joining Anzac and Suvla, but the Ottomans held every height that mattered: Kocaçimen, Conkbayırı and the Anafarta hills. Hamilton asked London for tens of thousands of fresh troops; London hesitated. Dysentery spread through the new divisions, and the first talk of evacuation began.",
+        "tr": "Ağustos taarruzu başarısız olmuştu. İtilaf kuvvetleri artık Arıburnu ile Suvla'yı birleştiren daha uzun bir cepheyi tutuyordu, ama önemli tepelerin hepsi Osmanlıların elindeydi: Kocaçimen, Conkbayırı ve Anafarta sırtları. Hamilton Londra'dan on binlerce taze asker istedi; Londra tereddüt etti. Dizanteri yeni tümenlerde de yayıldı ve ilk kez tahliyeden söz edilmeye başlandı."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The Russian retreat went on. After Warsaw, Kovno, Novogeorgievsk and Brest-Litovsk, German armies pushed towards Grodno and Vilna. Nicholas II was about to take supreme command himself, with General Mikhail Alekseyev as his chief of staff, and the Russian front would stabilise only in late September.",
+        "tr": "Rus geri çekilmesi sürüyordu. Varşova, Kovno, Novogeorgievsk ve Brest-Litovsk'tan sonra Alman orduları Grodno ve Vilna'ya yöneldi. II. Nikolay, kurmay başkanlığına General Mihail Alekseyev'i getirerek başkomutanlığı bizzat üstlenmek üzereydi; Rus cephesi ancak eylül sonunda istikrar kazanacaktı."
+      }
+    },
+    {
+      "front": "western",
+      "text": {
+        "en": "Still quiet. The French and British were preparing a joint offensive for late September, the French in Champagne and Artois, the British at Loos. British commanders doubted the ground at Loos, but agreed to attack in order to support their ally.",
+        "tr": "Cephe hâlâ sakindi. Fransızlar ve İngilizler eylül sonu için ortak bir taarruz hazırlıyordu: Fransızlar Champagne'da ve Artois'da, İngilizler Loos'ta saldıracaktı. İngiliz komutanlar Loos'taki arazinin uygunluğundan şüphe ediyordu, ama müttefiklerini desteklemek için taarruza razı oldular."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "After the Second Battle of the Isonzo ended on 3 August, both armies rested and rebuilt. Italy declared war on the Ottoman Empire on 21 August, though not yet on Germany. Cadorna prepared a third offensive for the autumn.",
+        "tr": "İkinci İsonzo Muharebesi 3 Ağustos'ta sona erdikten sonra iki ordu da dinlenip toparlandı. İtalya 21 Ağustos'ta Osmanlı Devleti'ne savaş ilan etti, ama Almanya'ya henüz etmedi. Cadorna sonbahar için üçüncü bir taarruz hazırlıyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "In early August General Yudenich's Russians struck back at Karakilise, north of Lake Van, and threw Abdülkerim Paşa's over-extended forces back towards the west. After this the front settled down, and both sides prepared for the Anatolian winter.",
+        "tr": "Ağustos başında General Yudeniç'in Rus kuvvetleri Van Gölü'nün kuzeyindeki Karakilise'de karşı taarruza geçti ve fazla uzamış Abdülkerim Paşa kuvvetlerini batıya doğru geri attı. Bundan sonra cephe durulmaya başladı ve iki taraf da Anadolu kışına hazırlandı."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Townshend's reinforced division was preparing to advance from Amara up the Tigris towards Kut al-Amara, in the last weeks of the summer heat. The attack on the Ottoman positions below Kut would come at the end of September.",
+        "tr": "Townshend'in takviye edilmiş tümeni, yaz sıcağının son haftalarında Amare'den Dicle boyunca Kûtülamâre'ye doğru ilerlemeye hazırlanıyordu. Kût'un güneyindeki Osmanlı mevzilerine yapılacak taarruz eylül sonunda gelecek ve İngilizleri Bağdat yolunda daha da ileriye çekecekti."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "British submarines were at their most active in the Sea of Marmara, sinking the battleship Barbaros Hayreddin and many transports and small craft. Around the British Isles, the Arabic crisis pushed Germany towards restricting U-boat attacks on passenger liners.",
+        "tr": "İngiliz denizaltıları Marmara'da en etkin dönemlerini yaşıyordu; Barbaros Hayreddin zırhlısını ve çok sayıda nakliye gemisiyle küçük tekneyi batırdılar. Britanya adaları çevresinde ise Arabic krizi Almanya'yı denizaltıların yolcu gemilerine saldırılarını sınırlamaya doğru itti."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Anafartalar: a victory and its price",
+      "tr": "Anafartalar: bir zafer ve bedeli"
+    },
+    "body": {
+      "en": "August brought the Ottoman army its greatest defensive victory of the war so far. Between 6 and 10 August the Fifth Army was surprised at three points at once, at Kanlısırt, on the Sarı Bair heights and at Suvla, and for two days the fate of the peninsula hung in the balance. Liman von Sanders moved divisions from Bolayır and the Asian shore, and on the evening of 8 August gave the whole Anafarta front to Mustafa Kemal. Kemal's counter-attacks at Tekke Tepe on 9 August and at Conkbayırı on 10 August restored the line, and on 21 August the Anafarta Group held against the largest attack of the campaign. The 34-year-old colonel's reputation in the army soared, and the name Anafartalar would become one of the landmarks of Turkish memory. The price was high: Ottoman losses in the August battles ran to tens of thousands, and Istanbul's schools and public buildings filled with wounded brought across the Marmara. The battleship Barbaros Hayreddin was lost to a British submarine.\n\nThe empire's troubles grew elsewhere too. On 21 August Italy declared war, and the same day Cemal Paşa had eleven Arab activists hanged in Beirut. The deportation of the Armenians now reached western Anatolia, including the provinces of Ankara, Bursa and İzmit; convoys moved along the roads and railways towards Syria, and many deportees died of exhaustion, hunger, disease or violence. On Musa Dağ, the Armenians who had taken to the mountain were still holding out. Commonly cited estimates of Armenian deaths in 1915–16 range from about 600,000 to 1.5 million. Most genocide scholars and many states call these events genocide; the Republic of Turkey rejects the term, describing a wartime relocation made necessary by Armenian revolutionary activity and cooperation with Russia, and stressing the heavy Muslim civilian losses of the same years.",
+      "tr": "Ağustos, Osmanlı ordusuna savaşın o güne kadarki en büyük savunma zaferini getirdi. 6-10 Ağustos arasında 5. Ordu aynı anda üç noktada, Kanlısırt'ta, Sarıbayır tepelerinde ve Suvla'da gafil avlandı; iki gün boyunca yarımadanın kaderi pamuk ipliğine bağlı kaldı. Liman von Sanders Bolayır'dan ve Anadolu yakasından tümenler getirdi ve 8 Ağustos akşamı bütün Anafartalar cephesini Mustafa Kemal'e verdi. Mustafa Kemal'in 9 Ağustos'ta Tekke Tepe'de ve 10 Ağustos'ta Conkbayırı'nda yaptığı karşı taarruzlar hattı yeniden kurdu; 21 Ağustos'ta Anafartalar Grubu harekâtın en büyük taarruzuna karşı direndi. 34 yaşındaki albayın ordudaki ünü hızla yükseldi; Anafartalar adı ise zamanla Türk hafızasının en önemli duraklarından biri olacaktı. Bedeli ağırdı: Ağustos muharebelerindeki Osmanlı kayıpları on binleri buldu; İstanbul'un okulları ve kamu binaları Marmara üzerinden getirilen yaralılarla doldu. Barbaros Hayreddin zırhlısı bir İngiliz denizaltısı tarafından batırıldı.\n\nİmparatorluğun sıkıntıları başka yerlerde de büyüyordu. 21 Ağustos'ta İtalya savaş ilan etti; aynı gün Cemal Paşa Beyrut'ta on bir Arap aktivisti idam ettirdi. Ermenilerin tehciri artık Ankara, Bursa ve İzmit dahil Batı Anadolu'ya ulaşmıştı; kafileler yollar ve demiryolları boyunca Suriye'ye doğru ilerliyor, sürgünlerin çoğu yorgunluk, açlık, hastalık ya da şiddet yüzünden hayatını kaybediyordu. Musa Dağı'na çekilen Ermeniler hâlâ direniyordu. 1915-1916'da ölen Ermenilerin sayısı için yaygın olarak verilen tahminler yaklaşık 600.000 ile 1,5 milyon arasındadır. Soykırım araştırmacılarının çoğu ve birçok devlet bu olayları soykırım olarak nitelendirir; Türkiye Cumhuriyeti ise bu nitelendirmeyi reddeder, yaşananları Ermeni komitelerinin isyan hareketleri ve Rusya ile işbirliği yüzünden zorunlu hale gelmiş bir savaş dönemi yer değiştirmesi olarak tanımlar ve aynı yıllarda Müslüman sivillerin de ağır kayıplar verdiğini vurgular."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Robin Prior",
+      "work": "Gallipoli: The End of the Myth (2009)",
+      "text": {
+        "en": "Prior argues that the August plan asked the impossible. Sick, exhausted troops were sent on night marches up unknown ravines to seize heights that even fresh troops would have struggled to hold. In his view, even a lasting hold on Chunuk Bair would not have won the campaign, because the Allies lacked the men and guns to push on across the peninsula to the Narrows. The August offensive was not a near miss but a plan that could not work.",
+        "tr": "Prior'a göre ağustos planı imkânsızı istiyordu. Hasta ve bitkin askerler, taze birliklerin bile tutmakta zorlanacağı tepeleri almak için bilinmeyen derelerden gece yürüyüşlerine gönderildi. Prior'un görüşüne göre Conkbayırı kalıcı olarak tutulsa bile harekât kazanılamazdı, çünkü İtilaf kuvvetlerinin yarımadayı aşıp Boğaz'ın dar kesimine ilerleyecek askeri ve topu yoktu. Ağustos taarruzu kıl payı kaçırılmış bir zafer değil, işlemesi mümkün olmayan bir plandı."
+      }
+    },
+    {
+      "historian": "Les Carlyon",
+      "work": "Gallipoli (2001)",
+      "text": {
+        "en": "Carlyon's narrative dwells on Allied command failures, from Stopford's inertia at Suvla to the decision to keep sending lines of light horsemen forward at The Nek, and treats the New Zealanders' hold on Chunuk Bair as the high point of the Allied effort. He writes with open admiration of Mustafa Kemal, whose decisiveness on 9 and 10 August he sees as the turning point of the August battles.",
+        "tr": "Carlyon'un anlatısı, Suvla'da Stopford'un hareketsizliğinden The Nek'te hafif süvari dalgalarını ölüme göndermekte ısrar edilmesine kadar İtilaf tarafının komuta hataları üzerinde durur ve Yeni Zelandalıların Conkbayırı'nı tutmasını İtilaf çabasının doruk noktası sayar. Mustafa Kemal'den açık bir hayranlıkla söz eder; onun 9 ve 10 Ağustos'taki kararlılığını ağustos muharebelerinin dönüm noktası olarak görür."
+      }
+    },
+    {
+      "historian": "Edward J. Erickson",
+      "work": "Gallipoli: The Ottoman Campaign (2010)",
+      "text": {
+        "en": "Erickson credits the Ottoman victory in August to the Fifth Army as a system as well as to individuals: well-trained divisions, a staff able to move reserves quickly across the peninsula, and commanders willing to take risks. He rates Mustafa Kemal's leadership at Anafartalar and Conkbayırı very highly, while also stressing the delaying action of Willmer's small detachment at Suvla and Liman von Sanders's timely decisions.",
+        "tr": "Erickson, Osmanlıların ağustostaki zaferini bireyler kadar bir sistem olarak 5. Ordu'ya da bağlar: iyi eğitilmiş tümenler, ihtiyatları yarımadanın bir ucundan öbürüne hızla kaydırabilen bir kurmay heyeti ve risk almaktan çekinmeyen komutanlar. Mustafa Kemal'in Anafartalar ve Conkbayırı'ndaki komutanlığını çok yüksek değerlendirir; bunun yanında Willmer'in küçük müfrezesinin Suvla'daki geciktirme muharebesini ve Liman von Sanders'in zamanında aldığı kararları da vurgular."
+      }
+    },
+    {
+      "historian": "Christopher Pugsley",
+      "work": "Gallipoli: The New Zealand Story (1984)",
+      "text": {
+        "en": "Pugsley places the New Zealanders' ordeal on Chunuk Bair at the centre of his account. He presents Malone as a commander who refused to waste his men in a hopeless daylight attack, took the summit by a well-judged move before dawn, and then held it through a day of slaughter. For Pugsley, Chunuk Bair became a defining moment in New Zealand's memory of the war.",
+        "tr": "Pugsley, Yeni Zelandalıların Conkbayırı'nda yaşadıklarını anlatısının merkezine koyar. Malone'u, askerlerini umutsuz bir gündüz taarruzunda harcamayı reddeden, zirveyi şafaktan önce isabetli bir hareketle alan ve ardından bir kıyım gününe rağmen elde tutan bir komutan olarak tanıtır. Pugsley'e göre Conkbayırı, Yeni Zelanda'nın savaş hafızasının belirleyici anlarından biri oldu."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Lone Pine (Kanlısırt), casualties, 6–10 August",
+        "tr": "Kanlısırt kayıpları, 6-10 Ağustos"
+      },
+      "value": {
+        "en": "c. 2,300 Australian; 5,000–7,000 Ottoman",
+        "tr": "Avustralya: yaklaşık 2.300; Osmanlı: 5.000-7.000"
+      },
+      "note": {
+        "en": "Ottoman figures are estimates.",
+        "tr": "Osmanlı rakamları tahminidir."
+      }
+    },
+    {
+      "label": {
+        "en": "Victoria Crosses won at Lone Pine",
+        "tr": "Kanlısırt'ta verilen Victoria Haçı"
+      },
+      "value": {
+        "en": "7",
+        "tr": "7"
+      }
+    },
+    {
+      "label": {
+        "en": "The Nek, 7 August: casualties among some 600 attackers",
+        "tr": "The Nek, 7 Ağustos: yaklaşık 600 kişilik hücum kuvvetinin kaybı"
+      },
+      "value": {
+        "en": "372, of whom 234 killed",
+        "tr": "372; bunların 234'ü ölü"
+      }
+    },
+    {
+      "label": {
+        "en": "Wellington Battalion on Chunuk Bair, 8 August",
+        "tr": "Conkbayırı'ndaki Wellington Taburu, 8 Ağustos"
+      },
+      "value": {
+        "en": "about 70 unwounded of c. 760",
+        "tr": "yaklaşık 760 askerden 70 kadarı yarasız"
+      }
+    },
+    {
+      "label": {
+        "en": "Suvla landing, 6–7 August",
+        "tr": "Suvla çıkarması, 6-7 Ağustos"
+      },
+      "value": {
+        "en": "c. 20,000 British against c. 1,500 Ottoman defenders",
+        "tr": "yaklaşık 20.000 İngiliz askerine karşı yaklaşık 1.500 Osmanlı savunucusu"
+      }
+    },
+    {
+      "label": {
+        "en": "Russian prisoners at Novogeorgievsk (19–20 August)",
+        "tr": "Novogeorgievsk'te esir alınan Ruslar (19-20 Ağustos)"
+      },
+      "value": {
+        "en": "c. 80,000–90,000",
+        "tr": "yaklaşık 80.000-90.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Dead in the sinking of the Arabic (19 August)",
+        "tr": "Arabic'in batırılmasında ölenler (19 Ağustos)"
+      },
+      "value": {
+        "en": "44",
+        "tr": "44"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Colonel Mustafa Kemal to his troops before the dawn attack at Conkbayırı",
+        "tr": "Albay Mustafa Kemal, Conkbayırı'ndaki şafak hücumundan önce askerlerine"
+      },
+      "text": {
+        "en": "Soldiers! I have no doubt that we will defeat the enemy facing us. But do not hurry. Let me go forward first. When you see me give the signal with my whip, all charge together.",
+        "tr": "Askerler! Karşımızdaki düşmanı mağlup edeceğimize asla şüphem yok. Fakat siz acele etmeyin; evvela ben ileri gideyim. Siz benim kamçımla işaret ettiğimi gördüğünüz zaman hep birden atılırsınız."
+      },
+      "date": "1915-08-10",
+      "source": "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign)",
+      "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "Count Johann Heinrich von Bernstorff, German ambassador, to Secretary of State Robert Lansing (the “Arabic pledge”)",
+        "tr": "Almanya'nın Washington Büyükelçisi Kont Johann Heinrich von Bernstorff'tan Dışişleri Bakanı Robert Lansing'e (“Arabic taahhüdü”)"
+      },
+      "text": {
+        "en": "Liners will not be sunk by our submarines without warning and without safety of the lives of noncombatants, provided that the liners do not try to escape or offer resistance.",
+        "tr": "Yolcu gemileri, kaçmaya ya da direnmeye kalkışmadıkları sürece, denizaltılarımız tarafından uyarı yapılmadan ve savaşa katılmayanların hayatları güvenceye alınmadan batırılmayacaktır."
+      },
+      "date": "1915-09-01",
+      "source": "Bernstorff to Lansing, 1 September 1915; Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "At Conkbayırı on 10 August a shrapnel ball struck Mustafa Kemal over the heart, and his pocket watch saved his life.",
+        "tr": "10 Ağustos'ta Conkbayırı'nda bir şarapnel parçası Mustafa Kemal'in kalbinin üzerine isabet etti ve cebindeki saat onun hayatını kurtardı."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "The story may well be true, but it rests mainly on Mustafa Kemal's own account and on the recollections of officers close to him, not on independent records made at the time. It is usually added that he later gave the shattered watch to Liman von Sanders and received Liman's own watch in return. The damaged watch has not been found, and details, such as where exactly he was hit and how the watches were exchanged, vary between tellings. It is best treated as attested by its protagonist but unverified.",
+        "tr": "Hikâye pekâlâ doğru olabilir, ama bağımsız çağdaş kayıtlara değil, esas olarak Mustafa Kemal'in kendi anlatımına ve ona yakın subayların hatıralarına dayanır. Genellikle, parçalanan saati daha sonra Liman von Sanders'e verdiği ve karşılığında Liman'ın kendi saatini aldığı da eklenir. Hasar gören saat bulunamamıştır; nereden vurulduğu, saatlerin nasıl değiş tokuş edildiği gibi ayrıntılar anlatımdan anlatıma değişir. En doğrusu, olayı yaşayan kişinin tanıklığına dayanan ama bağımsız olarak doğrulanmamış bir anlatı olarak görmektir."
+      }
+    },
+    {
+      "claim": {
+        "en": "Mustafa Kemal's famous words “I don't order you to attack, I order you to die” were spoken at Conkbayırı on 10 August.",
+        "tr": "Mustafa Kemal'in “Ben size taarruzu emretmiyorum, ölmeyi emrediyorum” sözü 10 Ağustos'ta Conkbayırı'nda söylenmiştir."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Those words belong to 25 April 1915, the day of the Anzac landing, when Mustafa Kemal threw the 57th Regiment against the Anzacs on the heights above Arıburnu. They are known from his own account, given in a 1918 interview with the journalist Ruşen Eşref (Ünaydın). On 10 August at Conkbayırı his recorded words were different: he told his men not to hurry, to let him go forward first, and to charge together at the signal of his whip.",
+        "tr": "Bu söz, Anzak çıkarmasının yapıldığı 25 Nisan 1915'e aittir; o gün Mustafa Kemal 57. Alay'ı Arıburnu'nun üzerindeki tepelerde Anzaklara karşı taarruza sürmüştü. Söz, onun 1918'de gazeteci Ruşen Eşref'e (Ünaydın) verdiği mülakattaki kendi anlatımından bilinir. 10 Ağustos'ta Conkbayırı'nda kaydedilen sözleri farklıdır: askerlerine acele etmemelerini, önce kendisinin ileri gideceğini ve kamçısıyla işaret verdiğinde hep birlikte atılmalarını söylemiştir."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Australians at The Nek were sacrificed on British orders to cover the Suvla landing.",
+        "tr": "The Nek'teki Avustralyalılar Suvla çıkarmasını örtmek için İngilizlerin emriyle feda edildi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "This idea owes much to Peter Weir's 1981 film Gallipoli, which links the charge to the Suvla landing and shows British troops idling on the beach. In fact the attack at The Nek was part of the plan to support the New Zealanders' assault on Chunuk Bair. The decisions to keep sending lines forward were made by Australian officers of the 3rd Light Horse Brigade, notably its brigade major, John Antill. The failures at Suvla were real, but they did not cause the slaughter at The Nek.",
+        "tr": "Bu düşüncenin yayılmasında Peter Weir'in 1981 yapımı Gallipoli filminin payı büyüktür; film hücumu Suvla çıkarmasına bağlar ve İngiliz askerlerini sahilde oyalanırken gösterir. Gerçekte The Nek taarruzu, Yeni Zelandalıların Conkbayırı'na yapacağı hücumu desteklemek için tasarlanmıştı. Dalgaları ileri göndermeyi sürdürme kararlarını 3. Hafif Süvari Tugayı'nın Avustralyalı subayları, özellikle tugayın kurmay subayı John Antill verdi. Suvla'daki başarısızlıklar gerçekti, ama The Nek'teki kıyıma onlar yol açmadı."
+      }
+    },
+    {
+      "claim": {
+        "en": "On 12 August 1915 a battalion of the Norfolk Regiment vanished into a mysterious cloud at Suvla.",
+        "tr": "12 Ağustos 1915'te Norfolk Alayı'na bağlı bir tabur Suvla'da gizemli bir bulutun içinde kayboldu."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The 1/5th Norfolks, which included men from the royal estate at Sandringham, lost many men, among them their commanding officer, in an attack towards Kavak Tepe on 12 August, and for years their fate was unknown. The story that they marched into a strange cloud and disappeared was first told by a group of New Zealand veterans in 1965, fifty years later. In 1919 a graves registration unit found the remains of many of the missing men on the battlefield. They had been killed in the fighting.",
+        "tr": "Aralarında Sandringham kraliyet arazisinden gelen askerlerin de bulunduğu 1/5. Norfolk Taburu, 12 Ağustos'ta Kavak Tepe yönünde yaptığı taarruzda komutanı dahil çok sayıda asker kaybetti ve uzun yıllar bu askerlerin akıbeti bilinmedi. Taburun garip bir bulutun içine girip kaybolduğu hikâyesini ilk kez elli yıl sonra, 1965'te bir grup Yeni Zelandalı gazi anlattı. 1919'da bir mezar kayıt birliği kayıpların çoğunun kalıntılarını muharebe alanında buldu. Askerler çarpışmada ölmüştü."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Mustafa Kemal",
+        "tr": "Mustafa Kemal"
+      },
+      "role": {
+        "en": "Colonel commanding the Anafarta Group from 8 August; led the dawn counter-attack at Conkbayırı",
+        "tr": "8 Ağustos'tan itibaren Anafartalar Grubu Komutanı albay; Conkbayırı'ndaki şafak hücumunu yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Otto Liman von Sanders",
+        "tr": "Liman von Sanders"
+      },
+      "role": {
+        "en": "Commander of the Ottoman Fifth Army; shifted reserves and gave Kemal the Anafarta front",
+        "tr": "5. Ordu Komutanı; ihtiyatları kaydırdı ve Anafartalar cephesini Mustafa Kemal'e verdi"
+      }
+    },
+    {
+      "name": {
+        "en": "Wilhelm Willmer",
+        "tr": "Wilhelm Willmer"
+      },
+      "role": {
+        "en": "German major whose small detachment delayed the British at Suvla",
+        "tr": "Küçük müfrezesiyle İngilizleri Suvla'da oyalayan Alman binbaşı"
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Ian Hamilton",
+        "tr": "Sir Ian Hamilton"
+      },
+      "role": {
+        "en": "Allied commander at Gallipoli who planned the August offensive",
+        "tr": "Ağustos taarruzunu planlayan İtilaf komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "William Birdwood",
+        "tr": "William Birdwood"
+      },
+      "role": {
+        "en": "Commander of the Anzac corps; planned the breakout towards Sarı Bair",
+        "tr": "Anzak kolordusunun komutanı; Sarıbayır'a doğru yarmayı planladı"
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Frederick Stopford",
+        "tr": "Sir Frederick Stopford"
+      },
+      "role": {
+        "en": "IX Corps commander at Suvla; dismissed on 15 August",
+        "tr": "Suvla'daki 9. Kolordu komutanı; 15 Ağustos'ta görevden alındı"
+      }
+    },
+    {
+      "name": {
+        "en": "William Malone",
+        "tr": "William Malone"
+      },
+      "role": {
+        "en": "New Zealand colonel who took the summit of Chunuk Bair and was killed there on 8 August",
+        "tr": "Conkbayırı zirvesini alan ve 8 Ağustos'ta orada ölen Yeni Zelandalı yarbay"
+      }
+    },
+    {
+      "name": {
+        "en": "John Antill",
+        "tr": "John Antill"
+      },
+      "role": {
+        "en": "Brigade major of the 3rd Light Horse Brigade; kept the attack at The Nek going",
+        "tr": "3. Hafif Süvari Tugayı'nın kurmay subayı; The Nek taarruzunun sürdürülmesinde ısrar etti"
+      }
+    },
+    {
+      "name": {
+        "en": "Martin Nasmith",
+        "tr": "Martin Nasmith"
+      },
+      "role": {
+        "en": "Commander of the submarine E11; sank the battleship Barbaros Hayreddin",
+        "tr": "E11 denizaltısının komutanı; Barbaros Hayreddin zırhlısını batırdı"
+      }
+    },
+    {
+      "name": {
+        "en": "Prince Leopold of Bavaria",
+        "tr": "Bavyera Prensi Leopold"
+      },
+      "role": {
+        "en": "Commander of the German Ninth Army, whose troops entered Warsaw on 5 August",
+        "tr": "Birlikleri 5 Ağustos'ta Varşova'ya giren Alman 9. Ordusu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Nicholas II",
+        "tr": "II. Nikolay"
+      },
+      "role": {
+        "en": "Russian Tsar; decided in August to take supreme command of his armies",
+        "tr": "Rus Çarı; ağustosta ordularının başkomutanlığını bizzat üstlenmeye karar verdi"
+      }
+    },
+    {
+      "name": {
+        "en": "Count Johann Heinrich von Bernstorff",
+        "tr": "Kont Johann Heinrich von Bernstorff"
+      },
+      "role": {
+        "en": "German ambassador in Washington; gave the “Arabic pledge”",
+        "tr": "Almanya'nın Washington büyükelçisi; “Arabic taahhüdü”nü verdi"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Diversion",
+        "tr": "Şaşırtma taarruzu"
+      },
+      "definition": {
+        "en": "An attack meant to draw the enemy's attention and reserves away from the main blow, as at Lone Pine on 6 August.",
+        "tr": "Düşmanın dikkatini ve ihtiyatlarını asıl darbeden uzaklaştırmak için yapılan taarruz; 6 Ağustos'taki Kanlısırt taarruzu gibi."
+      }
+    },
+    {
+      "term": {
+        "en": "Light Horse",
+        "tr": "Hafif süvari (Light Horse)"
+      },
+      "definition": {
+        "en": "Australian mounted infantry. They rode to battle but fought on foot; at Gallipoli they served without their horses.",
+        "tr": "Avustralya'nın atlı piyadesi. Muharebe alanına atla gider, yaya savaşırlardı; Çanakkale'de atları olmadan görev yaptılar."
+      }
+    },
+    {
+      "term": {
+        "en": "Anafarta Group",
+        "tr": "Anafartalar Grubu"
+      },
+      "definition": {
+        "en": "The Ottoman command created on 8 August 1915 for the Suvla–Anafarta sector and given to Mustafa Kemal; the Conkbayırı front was soon added to it.",
+        "tr": "8 Ağustos 1915'te Suvla-Anafarta kesimi için kurulup Mustafa Kemal'e verilen Osmanlı komutanlığı; kısa süre sonra Conkbayırı cephesi de ona bağlandı."
+      }
+    },
+    {
+      "term": {
+        "en": "Shrapnel",
+        "tr": "Şarapnel"
+      },
+      "definition": {
+        "en": "A shell filled with lead balls that bursts in the air and sprays them forward and down; a leading cause of wounds in 1915.",
+        "tr": "Havada patlayıp içindeki kurşun bilyeleri ileriye ve aşağıya saçan top mermisi; 1915'te yaraların başlıca sebeplerinden biriydi."
+      }
+    },
+    {
+      "term": {
+        "en": "Q-ship",
+        "tr": "Tuzak gemi (Q-ship)"
+      },
+      "definition": {
+        "en": "A warship disguised as a harmless merchant vessel, meant to lure U-boats within range of its hidden guns.",
+        "tr": "Denizaltıları gizli toplarının menziline çekmek için zararsız bir ticaret gemisi kılığına sokulmuş savaş gemisi."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "year": "2009",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Les Carlyon",
+      "title": "Gallipoli",
+      "year": "2001",
+      "publisher": "Pan Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Gallipoli: The Ottoman Campaign",
+      "year": "2010",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "Gallipoli",
+      "year": "2011",
+      "publisher": "Profile Books"
+    },
+    {
+      "type": "book",
+      "author": "Tim Travers",
+      "title": "Gallipoli 1915",
+      "year": "2001",
+      "publisher": "Tempus"
+    },
+    {
+      "type": "book",
+      "author": "Christopher Pugsley",
+      "title": "Gallipoli: The New Zealand Story",
+      "year": "1984",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "C. E. W. Bean",
+      "title": "The Official History of Australia in the War of 1914–1918, vol. II: The Story of Anzac",
+      "year": "1924",
+      "publisher": "Angus & Robertson"
+    },
+    {
+      "type": "book",
+      "author": "C. F. Aspinall-Oglander",
+      "title": "Military Operations: Gallipoli, vol. II (British official history)",
+      "year": "1932",
+      "publisher": "Heinemann"
+    },
+    {
+      "type": "book",
+      "author": "Otto Liman von Sanders",
+      "title": "Five Years in Turkey (Fünf Jahre Türkei, 1920)",
+      "year": "1927",
+      "publisher": "United States Naval Institute"
+    },
+    {
+      "type": "book",
+      "author": "Ian Hamilton",
+      "title": "Gallipoli Diary, 2 vols",
+      "year": "1920",
+      "publisher": "Edward Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Mustafa Kemal (Atatürk)",
+      "title": "Anafartalar Muharebatı'na Ait Tarihçe (his own account of the August 1915 battles)"
+    },
+    {
+      "type": "article",
+      "author": "Ruşen Eşref (Ünaydın)",
+      "title": "Anafartalar Kumandanı Mustafa Kemal Bey'le Mülakat (interview with Mustafa Kemal)",
+      "year": "1918"
+    },
+    {
+      "type": "book",
+      "author": "Genelkurmay ATASE Başkanlığı",
+      "title": "Birinci Dünya Harbinde Türk Harbi, V. Cilt: Çanakkale Cephesi Harekâtı",
+      "publisher": "Genelkurmay Basımevi, Ankara"
+    },
+    {
+      "type": "book",
+      "author": "Andrew Mango",
+      "title": "Atatürk",
+      "year": "1999",
+      "publisher": "John Murray"
+    },
+    {
+      "type": "book",
+      "author": "M. Şükrü Hanioğlu",
+      "title": "Atatürk: An Intellectual Biography",
+      "year": "2011",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Kevin Fewster, Vecihi Başarın and Hatice Hürmüz Başarın",
+      "title": "Gallipoli: The Turkish Story",
+      "year": "2003",
+      "publisher": "Allen & Unwin"
+    },
+    {
+      "type": "book",
+      "author": "Bernd Langensiepen and Ahmet Güleryüz",
+      "title": "The Ottoman Steam Navy 1828–1923",
+      "year": "1995",
+      "publisher": "Conway Maritime Press"
+    },
+    {
+      "type": "book",
+      "author": "Norman Stone",
+      "title": "The Eastern Front 1914–1917",
+      "year": "1975",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Germany Ascendant: The Eastern Front 1915",
+      "year": "2015",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Holger H. Herwig",
+      "title": "The First World War: Germany and Austria-Hungary 1914–1918",
+      "year": "1997",
+      "publisher": "Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Arthur S. Link",
+      "title": "Wilson: The Struggle for Neutrality, 1914–1915",
+      "year": "1960",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "document",
+      "title": "Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War (Bernstorff to Lansing, 1 September 1915)",
+      "year": "1928",
+      "publisher": "US Government Printing Office"
+    },
+    {
+      "type": "book",
+      "author": "Eliezer Tauber",
+      "title": "The Arab Movements in World War I",
+      "year": "1993",
+      "publisher": "Frank Cass"
+    },
+    {
+      "type": "book",
+      "author": "M. Talha Çiçek",
+      "title": "War and State Formation in Syria: Cemal Pasha's Governorate During World War I, 1914–17",
+      "year": "2014",
+      "publisher": "Routledge"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide",
+      "year": "2015",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Guenter Lewy",
+      "title": "The Armenian Massacres in Ottoman Turkey: A Disputed Genocide",
+      "year": "2005",
+      "publisher": "University of Utah Press"
+    },
+    {
+      "type": "book",
+      "author": "Kamuran Gürün",
+      "title": "Ermeni Dosyası",
+      "year": "1983",
+      "publisher": "Türk Tarih Kurumu"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Conkbayırı, 10 August",
+      "tr": "Conkbayırı, 10 Ağustos"
+    },
+    "logline": {
+      "en": "At first light on 10 August 1915, Colonel Mustafa Kemal leads a silent bayonet charge that sweeps the Allies from the heights of Conkbayırı.",
+      "tr": "10 Ağustos 1915'te gün ağarırken Albay Mustafa Kemal, İtilaf kuvvetlerini Conkbayırı sırtlarından süpüren sessiz bir süngü hücumunun başında yürür."
+    },
+    "focus": "The recapture of Chunuk Bair (Conkbayırı) on 10 August 1915, the decisive moment of the August offensive and of the whole Gallipoli campaign, told from the New Zealanders' capture of the summit on 8 August to the Ottoman dawn counter-attack. Mustafa Kemal's two lines come from his own account of the Anafarta battles (reliability: memoir). The pocket-watch episode is narrated explicitly as his own later account, because it is not independently documented. Liman von Sanders and William Malone appear without dialogue: no words of theirs from these hours were verified for this chapter.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "The summit of Chunuk Bair (Conkbayırı), last minutes before dawn and the day of 8 August 1915",
+        "place": {
+          "en": "Chunuk Bair (Conkbayırı)",
+          "tr": "Conkbayırı"
+        },
+        "date": "1915-08-08",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Blue-black pre-dawn. Silhouettes of New Zealand infantry in peaked felt hats climb the last scrub-covered slope and stop on the crest. Far below to the east, first light glints on a thin silver strip of water: the Dardanelles. Men hack at hard, stony ground with entrenching tools. Close on their grey-moustached colonel peering along the crest as rifle fire begins to crackle from the higher ground on both flanks; by evening the trench is lined with the wounded and the dead.",
+        "cast": [
+          {
+            "id": "malone",
+            "name": "Lieutenant-Colonel William Malone",
+            "look": "Commander of the Wellington Battalion, 56, lean, grey moustache, felt hat pinched into a peaked 'lemon squeezer', khaki tunic, Sam Browne belt, revolver"
+          },
+          {
+            "id": "nz_soldier",
+            "name": "New Zealand infantryman",
+            "look": "Stubbled and gaunt, khaki shirt with rolled sleeves, 'lemon squeezer' felt hat, webbing, bayoneted rifle, entrenching tool"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Chunuk Bair (Conkbayırı), 8 August 1915, before dawn",
+            "tr": "Conkbayırı, 8 Ağustos 1915, şafaktan önce"
+          },
+          {
+            "who": "narrator",
+            "en": "New Zealanders of the Wellington Battalion reach the summit. Far below, for the first time, they can see the Dardanelles.",
+            "tr": "Wellington Taburu'nun Yeni Zelandalı askerleri zirveye ulaşır. Aşağıda, ilk kez, Çanakkale Boğazı'nı görürler."
+          },
+          {
+            "who": "narrator",
+            "en": "All day the Ottomans counter-attack. Malone is killed. By nightfall only about 70 of some 760 men are unwounded.",
+            "tr": "Osmanlılar gün boyu karşı taarruz eder. Malone ölür. Akşam olduğunda yaklaşık 760 askerden yalnızca 70 kadarı yarasızdır."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Ottoman Fifth Army command post on a dark hillside behind the Anafarta hills, evening of 8 August 1915; then a dusty track below the ridges",
+        "place": {
+          "en": "Behind the Anafarta hills",
+          "tr": "Anafarta sırtlarının gerisi"
+        },
+        "date": "1915-08-08",
+        "time": "night",
+        "weather": "clear",
+        "visual": "A tent on a dark hillside lit by a single oil lamp. A white-haired German general bends over a map pinned with small flags while a staff officer taps the Suvla plain. He straightens and dictates; an orderly cranks a field telephone. Cut to a dusty track where a slim officer in a dark kalpak, riding whip under his arm, reads a message by the flare of a match, then looks up at the black line of the ridges.",
+        "cast": [
+          {
+            "id": "liman",
+            "name": "General Otto Liman von Sanders",
+            "look": "German commander of the Ottoman Fifth Army, 60, tall and erect, white hair and moustache, German field uniform with an Ottoman fur kalpak, field glasses"
+          },
+          {
+            "id": "mustafa_kemal",
+            "name": "Colonel Mustafa Kemal",
+            "look": "34, slim and upright, fair hair, pale blue-grey eyes, clipped moustache; khaki officer's tunic and breeches, dark astrakhan kalpak, binoculars on his chest, riding whip"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Evening, 8 August 1915",
+            "tr": "8 Ağustos 1915, akşam"
+          },
+          {
+            "who": "narrator",
+            "en": "Liman von Sanders removes the commander who has failed to attack at Suvla. He gives the whole Anafarta front to Colonel Mustafa Kemal.",
+            "tr": "Liman von Sanders, Suvla'da taarruza geçemeyen komutanı görevden alır. Bütün Anafartalar cephesini Albay Mustafa Kemal'e verir."
+          },
+          {
+            "who": "narrator",
+            "en": "At dawn on 9 August Kemal's men win the race for the Tekke Tepe ridge and drive the British back to the plain.",
+            "tr": "9 Ağustos şafağında Mustafa Kemal'in askerleri Tekke Tepe sırtı için yapılan yarışı kazanır ve İngilizleri ovaya geri atar."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A steep ravine just below the crest of Conkbayırı on the Ottoman side, night of 9–10 August 1915",
+        "place": {
+          "en": "Below Conkbayırı",
+          "tr": "Conkbayırı'nın altı"
+        },
+        "date": "1915-08-09/1915-08-10",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Moonless night in a steep ravine. Hundreds of Ottoman soldiers in kabalak helmets sit packed shoulder to shoulder on the slopes, bayonets fixed, rifles upright, faces lit only when a flare drifts over the ridge above. No one smokes, no one speaks. Mustafa Kemal moves along the ranks with a few officers, pausing to look at the men, then climbs to a fold in the ground just below the skyline to study the enemy positions.",
+        "cast": [
+          {
+            "id": "mustafa_kemal",
+            "name": "Colonel Mustafa Kemal",
+            "look": "34, slim and upright, fair hair, pale blue-grey eyes, clipped moustache; khaki officer's tunic and breeches, dark astrakhan kalpak, binoculars on his chest, riding whip"
+          },
+          {
+            "id": "ottoman_soldiers",
+            "name": "Ottoman infantry",
+            "look": "Khaki-brown tunics, puttees, cloth-wrapped kabalak helmets, bandoliers, Mauser rifles with fixed bayonets; many young, some bearded reservists"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "That night the Conkbayırı front is added to Kemal's command. He gathers fresh regiments in the ravines just below the crest.",
+            "tr": "O gece Conkbayırı cephesi de Mustafa Kemal'in komutasına verilir. Taze alayları sırtın hemen altındaki derelerde toplar."
+          },
+          {
+            "who": "narrator",
+            "en": "There will be no bombardment to warn the enemy. The attack will go in with the bayonet at first light.",
+            "tr": "Düşmanı uyaracak bir topçu ateşi olmayacaktır. Hücum gün ağarırken süngüyle yapılacaktır."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Just below the crest of Conkbayırı, first light of 10 August 1915",
+        "place": {
+          "en": "Conkbayırı",
+          "tr": "Conkbayırı"
+        },
+        "date": "1915-08-10",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Grey first light. Mustafa Kemal stands a few paces ahead of the front rank, his silhouette sharp against the paling sky, riding whip in his right hand. He turns to the men and speaks. Reverse shot along a line of faces under kabalak helmets, bayonets catching the light. He walks forward alone towards the skyline; the whip rises, and the whole slope stands up and surges past him, a dark wave pouring over the crest.",
+        "cast": [
+          {
+            "id": "mustafa_kemal",
+            "name": "Colonel Mustafa Kemal",
+            "look": "34, slim and upright, fair hair, pale blue-grey eyes, clipped moustache; khaki officer's tunic and breeches, dark astrakhan kalpak, binoculars on his chest, riding whip"
+          },
+          {
+            "id": "ottoman_soldiers",
+            "name": "Ottoman infantry",
+            "look": "Khaki-brown tunics, puttees, cloth-wrapped kabalak helmets, bandoliers, Mauser rifles with fixed bayonets"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Conkbayırı, 10 August 1915, first light",
+            "tr": "Conkbayırı, 10 Ağustos 1915, gün ağarırken"
+          },
+          {
+            "who": "mustafa_kemal",
+            "en": "Soldiers! I have no doubt that we will defeat the enemy facing us.",
+            "tr": "Askerler! Karşımızdaki düşmanı mağlup edeceğimize asla şüphem yok.",
+            "source": "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "mustafa_kemal",
+            "en": "Do not hurry. Let me go forward first. When you see me give the signal with my whip, all charge together.",
+            "tr": "Siz acele etmeyin; evvela ben ileri gideyim. Siz benim kamçımla işaret ettiğimi gördüğünüz zaman hep birden atılırsınız.",
+            "source": "Mustafa Kemal's own account of the Anafarta battles, Anafartalar Muharebatı'na Ait Tarihçe (written after the campaign)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "At his signal the lines rise and pour over the crest.",
+            "tr": "Onun işaretiyle saflar ayağa kalkar ve sırtın üzerinden taşar."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The summit and seaward slopes of Chunuk Bair down to the small plateau called The Farm, morning of 10 August 1915",
+        "place": {
+          "en": "Conkbayırı and The Farm",
+          "tr": "Conkbayırı ve The Farm (Çiftlik)"
+        },
+        "date": "1915-08-10",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "On the summit, young British soldiers in khaki drill scramble out of shallow trenches as the wave reaches them, and figures tumble down the seaward slope in the half-light. The Ottoman line rolls on towards a small plateau with a ruined stone hut. Then the sea behind erupts with gun flashes, and warships' shells burst along the slope in towers of smoke and earth. Close on Kemal on the crest: a shrapnel burst overhead, he jerks as something strikes his chest, his hand goes to his breast pocket; he steadies himself and waves the men on.",
+        "cast": [
+          {
+            "id": "mustafa_kemal",
+            "name": "Colonel Mustafa Kemal",
+            "look": "34, slim and upright, fair hair, pale blue-grey eyes, clipped moustache; khaki officer's tunic and breeches, dark astrakhan kalpak, binoculars on his chest, riding whip"
+          },
+          {
+            "id": "british_soldier",
+            "name": "British New Army soldier (6th Loyal North Lancashires)",
+            "look": "Young and exhausted, khaki drill uniform, soft peaked cap, webbing, Lee-Enfield rifle; no steel helmet in 1915"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "The British battalions on the summit are swept away. The wave rolls down to The Farm, until naval guns tear into it.",
+            "tr": "Zirvedeki İngiliz taburları süpürülür. Hücum dalgası The Farm denilen düzlüğe kadar iner, ta ki gemi topları onu parçalayana dek."
+          },
+          {
+            "who": "narrator",
+            "en": "A shrapnel ball strikes Kemal in the chest. By his own later account, the watch in his pocket takes the blow.",
+            "tr": "Bir şarapnel parçası Mustafa Kemal'in göğsüne isabet eder. Kendi sonraki anlatımına göre darbeyi cebindeki saat karşılar."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The Sarı Bair crest in Ottoman hands, looking west over the Aegean, later on the morning of 10 August 1915",
+        "place": {
+          "en": "Sarı Bair heights",
+          "tr": "Sarıbayır tepeleri"
+        },
+        "date": "1915-08-10",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Morning light over the crest. Ottoman soldiers dig new trenches along the skyline while stretcher-bearers move among the wounded on the slopes. From the summit the camera looks west: the Aegean glittering, the Allied beaches and ships small and far below, smoke drifting from the shelled slopes. Slowly pull back and up until the ridge is a dark line between sea and sky.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "By mid-morning the whole Sarı Bair crest is Ottoman again. The Allies will never hold it again.",
+            "tr": "Öğleye doğru bütün Sarıbayır sırtı yeniden Osmanlıların elindedir. İtilaf kuvvetleri orayı bir daha asla tutamayacaktır."
+          },
+          {
+            "who": "narrator",
+            "en": "The August offensive has failed. By January 1916 the Allies will have left the peninsula. For Colonel Mustafa Kemal, Anafartalar is the beginning of a legend.",
+            "tr": "Ağustos taarruzu çökmüştür. Ocak 1916'da İtilaf kuvvetleri yarımadayı terk etmiş olacaktır. Albay Mustafa Kemal için Anafartalar bir efsanenin başlangıcıdır."
+          }
+        ]
+      }
+    ]
+  }
+}

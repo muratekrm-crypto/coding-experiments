@@ -1,0 +1,170 @@
+// FilmEngine: loads a film script, pre-builds sculpted characters in workers,
+// builds shots on demand and renders any moment t deterministically.
+import * as THREE from "../vendor/three.module.min.js";
+import { Post } from "./post.js";
+import { makeTAM, inkUniforms } from "./ink.js";
+import * as A from "./anatomy.js";
+import { figureShapeRequests } from "./figures.js";
+import { buildShot } from "./director.js";
+import { crowdLooks } from "./crowd.js";
+
+// ---------------------------------------------------------------- shape workers
+class ShapeService {
+  constructor(n) {
+    this.n = n;
+    this.workers = [];
+    this.pending = new Map();
+    this.seq = 0;
+    this.ok = typeof Worker !== "undefined";
+  }
+  ensure() {
+    if (!this.ok || this.workers.length) return;
+    try {
+      for (let i = 0; i < this.n; i++) {
+        const w = new Worker(new URL("./shapeWorker.js", import.meta.url), { type: "module" });
+        w.onmessage = (e) => { const cb = this.pending.get(e.data.id); if (cb) { this.pending.delete(e.data.id); cb(e.data); } };
+        w.onerror = () => { this.ok = false; };
+        this.workers.push(w);
+      }
+    } catch (err) { this.ok = false; }
+  }
+  // requests: [[fn, args], ...]; resolves when all are in the shared cache
+  async prefetch(requests, onProgress) {
+    const todo = [];
+    const seen = new Set();
+    for (const [fn, args] of requests) {
+      const key = A.keyFor(fn, args);
+      if (!key || seen.has(key) || A.shapeCache.has(key)) continue;
+      seen.add(key);
+      todo.push({ fn, args, key });
+    }
+    if (!todo.length) return;
+    this.ensure();
+    let done = 0;
+    const total = todo.length;
+    if (!this.ok) {
+      for (const job of todo) { A.buildRaw(job.fn, job.args); done++; onProgress && onProgress(done / total); await new Promise((r) => setTimeout(r, 0)); }
+      return;
+    }
+    await Promise.all(todo.map((job, i) => new Promise((resolve) => {
+      const id = ++this.seq;
+      this.pending.set(id, (msg) => {
+        if (msg.data) A.injectShape(job.key, msg.data);
+        else A.buildRaw(job.fn, job.args); // fall back to main thread
+        done++; onProgress && onProgress(done / total);
+        resolve();
+      });
+      this.workers[i % this.workers.length].postMessage({ id, fn: job.fn, args: job.args });
+    })));
+  }
+}
+export const shapes = new ShapeService(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
+
+// ---------------------------------------------------------------- engine
+export class FilmEngine {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: !!opts.preserve });
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.setPixelRatio(1);
+    this.post = new Post(this.renderer);
+    if (!inkUniforms.uTAM.value) makeTAM();
+    this.lang = opts.lang || "en";
+    this.quality = opts.quality ?? 1;
+    this.film = null;
+    this.built = new Map();
+    this.aspect = 2.39;
+  }
+
+  setSize(w, h) {
+    const q = this.quality;
+    this.w = Math.max(64, Math.floor(w * q));
+    this.h = Math.max(32, Math.floor(h * q));
+    this.renderer.setSize(this.w, this.h, false);
+    this.post.setSize(this.w, this.h);
+    this.aspect = this.w / this.h;
+    for (const b of this.built.values()) { b.camera.aspect = this.aspect; b.camera.updateProjectionMatrix(); }
+  }
+
+  async load(film, onProgress) {
+    this.dispose();
+    this.film = film;
+    this.starts = [];
+    let t = 0;
+    for (const s of film.shots) { this.starts.push(t); t += s.dur || 6; }
+    this.duration = t;
+    // pre-build every sculpted character used by the film
+    const reqs = [];
+    const looks = [];
+    for (const shot of film.shots) for (const a of shot.actors || []) looks.push({ ...(film.cast?.[a.id] || {}), ...(a.as ? film.cast?.[a.as] : {}), ...(a.look || {}) });
+    for (const shot of film.shots) for (const p of shot.props || []) if (p.type === "crowd") for (const st of p.styles || [p.style || "civilian"]) looks.push(...crowdLooks(st));
+    for (const l of looks) reqs.push(...figureShapeRequests(l));
+    await shapes.prefetch(reqs, (p) => onProgress && onProgress(p * 0.9));
+    // build the first shot now
+    this.shotIndexAt(0);
+    this.ensureBuilt(0);
+    onProgress && onProgress(1);
+  }
+
+  shotIndexAt(t) {
+    let i = 0;
+    while (i < this.starts.length - 1 && this.starts[i + 1] <= t) i++;
+    return i;
+  }
+
+  ensureBuilt(i) {
+    if (this.built.has(i)) return this.built.get(i);
+    const shot = buildShot(this.film, this.film.shots[i], { aspect: this.aspect, lang: this.lang });
+    shot.ctx.viewH = this.h;
+    this.built.set(i, shot);
+    // keep at most three shots alive
+    for (const k of [...this.built.keys()]) if (Math.abs(k - i) > 1) { this.built.get(k).dispose(); this.built.delete(k); }
+    return shot;
+  }
+
+  // Current subtitle cues, title card, for the UI layer.
+  cuesAt(t) {
+    const i = this.shotIndexAt(t);
+    const spec = this.film.shots[i];
+    const local = t - this.starts[i];
+    const subs = (spec.subs || []).filter((s) => local >= s.t && local <= s.t + s.d);
+    const title = spec.title && local >= (spec.title.t ?? 0) && local <= (spec.title.t ?? 0) + (spec.title.d ?? 4) ? spec.title : null;
+    return { index: i, local, subs, title, spec };
+  }
+
+  renderAt(t) {
+    if (!this.film) return;
+    t = Math.max(0, Math.min(this.duration - 1e-3, t));
+    const i = this.shotIndexAt(t);
+    const spec = this.film.shots[i];
+    const local = t - this.starts[i];
+    const dur = spec.dur || 6;
+    const shot = this.ensureBuilt(i);
+    shot.ctx.viewH = this.h;
+    shot.update(local);
+    // transitions
+    const fin = spec.in || (i === 0 ? "fade" : "cut");
+    const fout = spec.out || (i === this.film.shots.length - 1 ? "fade" : "cut");
+    const fd = spec.fadeDur ?? 0.7;
+    let fade = 0, flash = [0, 0, 0];
+    if (fin === "fade") fade = Math.max(fade, 1 - clamp01(local / fd));
+    if (fout === "fade") fade = Math.max(fade, 1 - clamp01((dur - local) / fd));
+    if (fin === "flash") { const k = Math.max(0, 1 - local / 0.5); flash = [k * 1.2, k * 1.1, k * 1.0]; }
+    if (fin === "redflash") { const k = Math.max(0, 1 - local / 0.6); flash = [k * 1.2, k * 0.3, k * 0.2]; }
+    this.post.render(shot.scene, shot.camera, shot.grade, t, { fade, flash });
+    // warm up the next shot while this one plays
+    if (local > dur * 0.4 && i + 1 < this.film.shots.length && !this.built.has(i + 1)) this.pendingBuild = i + 1;
+  }
+
+  // Called from the player's idle time to build the next shot without hitching mid-frame.
+  buildPending() {
+    if (this.pendingBuild != null) { const i = this.pendingBuild; this.pendingBuild = null; this.ensureBuilt(i); }
+  }
+
+  dispose() {
+    for (const b of this.built.values()) b.dispose();
+    this.built.clear();
+  }
+}
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);

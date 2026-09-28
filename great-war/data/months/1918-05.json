@@ -1,0 +1,1074 @@
+{
+  "id": "1918-05",
+  "title": {
+    "en": "From the Aisne to Sardarabad",
+    "tr": "Aisne'den Serdarabad'a"
+  },
+  "tagline": {
+    "en": "Germany breaks through on the Chemin des Dames, while in the Caucasus three new republics are born under the shadow of Ottoman guns.",
+    "tr": "Almanya Chemin des Dames'da cepheyi yararken, Kafkasya'da Osmanlı toplarının gölgesinde üç yeni cumhuriyet doğar."
+  },
+  "lead": {
+    "en": "May 1918 began with a dictated peace and ended with a breakthrough. On 7 May defeated Romania signed the Treaty of Bucharest, handing the Central Powers its oil and Dobruja. In the Caucasus, Ottoman and Transcaucasian delegates met at Batum, but the Ottoman army kept advancing, took Alexandropol and marched on Erivan. At Sardarabad, Bash Abaran and Karakilisa, Armenian soldiers and volunteers fought desperate battles in the last ten days of the month. Meanwhile the Transcaucasian Federation fell apart: Georgia declared independence under German protection on 26 May, Armenia and Azerbaijan on 28 May, and the Ottoman-led Army of Islam began to form at Ganja. In Russia the Czechoslovak Legion rose against the Bolsheviks along the Trans-Siberian railway. And on 27 May the Germans smashed through the French line on the Chemin des Dames, reaching the Marne within four days. On 28 May, at Cantigny, the Americans made their first attack of the war.",
+    "tr": "Mayıs 1918 dikte edilmiş bir barışla başladı, bir cephe yarmasıyla bitti. 7 Mayıs'ta yenik Romanya Bükreş Antlaşması'nı imzalayarak petrolünü ve Dobruca'yı İttifak Devletleri'ne bıraktı. Kafkasya'da Osmanlı ve Maverâ-yı Kafkas heyetleri Batum'da masaya oturdu; ama Osmanlı ordusu ilerlemeyi sürdürdü, Gümrü'yü aldı ve Erivan'a yöneldi. Ayın son on gününde Serdarabad, Baş Abaran ve Karakilise'de Ermeni askerleri ve gönüllüler çaresizce savaştı. Bu arada Maverâ-yı Kafkas Federasyonu dağıldı: Gürcistan 26 Mayıs'ta Alman himayesinde, Ermenistan ile Azerbaycan 28 Mayıs'ta bağımsızlıklarını ilan etti; Gence'de de Osmanlı komutasındaki Kafkas İslam Ordusu kurulmaya başladı. Rusya'da Çek Lejyonu Trans-Sibirya demiryolu boyunca Bolşeviklere karşı ayaklandı. 27 Mayıs'ta ise Almanlar Chemin des Dames'da Fransız hattını yardı ve dört gün içinde Marne'a ulaştı. 28 Mayıs'ta Cantigny'de Amerikalılar savaştaki ilk taarruzlarını yaptı."
+  },
+  "context": {
+    "en": "As May began, both of Ludendorff's offensives had stalled, but Germany still held the initiative in the West and was preparing a third blow, this time against the French. Foch, now General-in-Chief, was trying to build up reserves while American troops arrived in rising numbers. In the East, Germany was tightening its hold on Ukraine and the Baltic, and Romania was about to sign its peace. In the Caucasus the Ottomans held Batum and Kars, and the Transcaucasian Federation, only days old, was divided over how far to bow to Ottoman demands.",
+    "tr": "Mayıs başladığında Ludendorff'un iki taarruzu da tıkanmıştı; ama Almanya Batı'da inisiyatifi hâlâ elinde tutuyor ve bu kez Fransızlara karşı üçüncü bir darbe hazırlıyordu. Artık başkomutan olan Foch, Amerikan askerleri artan sayılarla gelirken yedek biriktirmeye çalışıyordu. Doğu'da Almanya Ukrayna ve Baltık üzerindeki hâkimiyetini pekiştiriyor, Romanya da barışı imzalamaya hazırlanıyordu. Kafkasya'da Osmanlılar Batum'u ve Kars'ı elinde tutuyordu; henüz birkaç günlük olan Maverâ-yı Kafkas Federasyonu ise Osmanlı taleplerine ne ölçüde boyun eğileceği konusunda bölünmüştü."
+  },
+  "events": [
+    {
+      "date": "1918-05-07",
+      "place": {
+        "en": "Bucharest",
+        "tr": "Bükreş"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Romania signs the Treaty of Bucharest",
+        "tr": "Romanya Bükreş Antlaşması'nı imzalıyor"
+      },
+      "body": {
+        "en": "Romania signed the Treaty of Bucharest with the Central Powers. Prime Minister Alexandru Marghiloman accepted terms that turned the country into an economic dependency of Germany. Southern Dobruja and part of the north went to Bulgaria; the rest of Dobruja was placed under the joint administration of the Central Powers, because Bulgaria and the Ottoman Empire could not agree on how to divide it. Austria-Hungary took the Carpathian passes. Germany gained a 90-year lease on Romania's oil fields and control of its grain exports, and occupation troops would remain. In return the Central Powers accepted Romania's union with Bessarabia. King Ferdinand refused to sign the treaty into law, and it was annulled when the Central Powers collapsed in the autumn.",
+        "tr": "Romanya İttifak Devletleri ile Bükreş Antlaşması'nı imzaladı. Başbakan Alexandru Marghiloman, ülkeyi Almanya'nın ekonomik bir bağımlısı hâline getiren şartları kabul etti. Güney Dobruca ve kuzeyin bir kısmı Bulgaristan'a verildi; Bulgaristan ile Osmanlı Devleti paylaşımda anlaşamadığı için Dobruca'nın geri kalanı İttifak Devletleri'nin ortak yönetimine bırakıldı. Avusturya-Macaristan Karpat geçitlerini aldı. Almanya Romanya'nın petrol yataklarını 90 yıllığına kiraladı ve tahıl ihracatının denetimini ele geçirdi; işgal birlikleri ülkede kalacaktı. Buna karşılık İttifak Devletleri Romanya'nın Besarabya ile birleşmesini kabul etti. Kral Ferdinand antlaşmayı onaylayıp yürürlüğe koymayı reddetti; antlaşma sonbaharda İttifak Devletleri çöktüğünde geçersiz sayıldı."
+      }
+    },
+    {
+      "date": "1918-05-11",
+      "place": {
+        "en": "Batum",
+        "tr": "Batum"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "The Batum conference opens",
+        "tr": "Batum Konferansı açılıyor"
+      },
+      "body": {
+        "en": "Peace talks between the Ottoman Empire and the new Transcaucasian Federation opened at Batum, now in Ottoman hands. The Ottoman delegation was led by Halil (Menteşe) Bey, the minister of justice, with Vehip Paşa; Germany sent General Otto von Lossow as an observer. Chkhenkeli came expecting to negotiate on the basis of Brest-Litovsk. Instead, Halil Bey declared that the fighting since then had changed the situation, and presented a draft treaty with new demands: the districts of Akhalkalaki and Akhaltsikhe, and control of the Kars–Alexandropol–Julfa railway, the strategic route towards northern Persia and Baku. The Transcaucasian delegates asked for time. The Ottoman army did not wait: four days later it seized Alexandropol.",
+        "tr": "Osmanlı Devleti ile yeni Maverâ-yı Kafkas Federasyonu arasındaki barış görüşmeleri, artık Osmanlı elindeki Batum'da başladı. Osmanlı heyetine Adliye Nazırı Halil (Menteşe) Bey başkanlık ediyor, Vehip Paşa da heyette yer alıyordu; Almanya gözlemci olarak General Otto von Lossow'u göndermişti. Çhenkeli, Brest-Litovsk temelinde görüşmeyi bekleyerek gelmişti. Oysa Halil Bey, o tarihten bu yana yaşanan çatışmaların durumu değiştirdiğini söyledi ve yeni talepler içeren bir antlaşma taslağı sundu: Ahılkelek ve Ahıska sancakları ile Kuzey İran'a ve Bakü'ye giden stratejik yol olan Kars-Gümrü-Culfa demiryolunun denetimi. Kafkas heyeti süre istedi. Osmanlı ordusu beklemedi: Dört gün sonra Gümrü'yü aldı."
+      }
+    },
+    {
+      "date": "1918-05-12",
+      "place": {
+        "en": "Spa, German General Headquarters",
+        "tr": "Spa, Alman Genel Karargâhı"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "At Spa, Austria-Hungary submits to Germany",
+        "tr": "Spa'da Avusturya-Macaristan Almanya'ya boyun eğiyor"
+      },
+      "body": {
+        "en": "At German headquarters in Spa, Emperor Karl of Austria-Hungary met Wilhelm II in a mood of humiliation. In April Clemenceau had published Karl's secret 1917 letter, carried by his brother-in-law Prince Sixtus of Bourbon-Parma, which acknowledged France's “just claims” to Alsace-Lorraine. Czernin had resigned, and Berlin regarded its ally with deep suspicion. At Spa Karl agreed in principle to a closer military alliance and an economic union with Germany. The meeting marked the end of any independent Austro-Hungarian foreign policy. For the empire's Czechs, Poles and South Slavs it was another sign that Vienna had become Berlin's junior partner, and in the weeks that followed the Allies began openly to back their independence movements.",
+        "tr": "Spa'daki Alman karargâhında Avusturya-Macaristan İmparatoru Karl, aşağılanmış bir hâlde II. Wilhelm ile görüştü. Nisanda Clemenceau, Karl'ın 1917'de kayınbiraderi Bourbon-Parma Prensi Sixtus aracılığıyla gönderdiği ve Fransa'nın Alsas-Loren üzerindeki “haklı taleplerini” kabul eden gizli mektubunu yayımlamıştı. Dışişleri Bakanı Czernin istifa etmiş, Berlin müttefikine derin bir kuşkuyla bakar olmuştu. Karl, Spa'da Almanya ile daha sıkı bir askerî ittifaka ve ekonomik birliğe ilke olarak razı oldu. Bu görüşme Avusturya-Macaristan'ın bağımsız dış politikasının sonu oldu. İmparatorluğun Çekleri, Polonyalıları ve Güney Slavları için Viyana'nın Berlin'in küçük ortağına dönüştüğünün bir işaretiydi; sonraki haftalarda İtilaf Devletleri bu halkların bağımsızlık hareketlerini açıkça desteklemeye başladı."
+      }
+    },
+    {
+      "date": "1918-05-14",
+      "place": {
+        "en": "Chelyabinsk, Urals",
+        "tr": "Çelyabinsk, Urallar"
+      },
+      "front": "revolution",
+      "importance": 1,
+      "title": {
+        "en": "The Chelyabinsk incident",
+        "tr": "Çelyabinsk olayı"
+      },
+      "body": {
+        "en": "At Chelyabinsk station in the Urals, a train of Czechoslovak legionaries heading east met a train of Hungarian prisoners of war going west to be repatriated. Someone threw a piece of iron from the Hungarian train, injuring a Czech soldier, and his comrades lynched the man they held responsible. When the local Soviet arrested several legionaries, their comrades occupied the town on 17 May and freed them. The Czechoslovak Legion, some 40,000 men formed from Czech and Slovak prisoners of war and settlers in Russia, had been promised free passage to Vladivostok, to be shipped from there to France. Now its leaders, meeting in Chelyabinsk, refused Soviet demands that they give up their weapons.",
+        "tr": "Urallar'daki Çelyabinsk istasyonunda doğuya giden Çekoslovak lejyonerlerin treni, ülkelerine dönmek üzere batıya giden Macar savaş esirlerinin treniyle karşılaştı. Macar treninden atılan bir demir parçası bir Çek askerini yaraladı; arkadaşları sorumlu tuttukları adamı linç etti. Yerel Sovyet birkaç lejyoneri tutuklayınca arkadaşları 17 Mayıs'ta şehri işgal ederek onları kurtardı. Rusya'daki Çek ve Slovak savaş esirlerinden ve göçmenlerden oluşan yaklaşık 40.000 kişilik Çekoslovak Lejyonu'na, oradan Fransa'ya gönderilmek üzere Vladivostok'a serbestçe gitme sözü verilmişti. Şimdi Çelyabinsk'te toplanan liderleri, silahlarını teslim etmelerini isteyen Sovyet taleplerini reddetti."
+      }
+    },
+    {
+      "date": "1918-05-15",
+      "place": {
+        "en": "Alexandropol (Gümrü, today Gyumri)",
+        "tr": "Gümrü (Aleksandropol)"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "Ottoman troops take Alexandropol",
+        "tr": "Osmanlı birlikleri Gümrü'yü alıyor"
+      },
+      "body": {
+        "en": "While the talks at Batum went on, the Ottoman command demanded the use of the railway through Alexandropol (Gümrü), the main Armenian-held town on the old frontier. When the Armenian commanders asked for time, Ottoman troops attacked and took the town on 15 May. The Ottoman army then advanced on two lines: south-east along the railway towards Erivan, and east through the mountains towards Karakilisa and the railway to Tiflis. Erivan, crowded with refugees from Kars, Van and the other lost districts, seemed defenceless. The Armenian National Council in Tiflis called every man who could carry a rifle to the front. Within a week the Armenians faced a fight for survival.",
+        "tr": "Batum'daki görüşmeler sürerken Osmanlı komutanlığı, eski sınırdaki en önemli Ermeni şehri Gümrü'den (Aleksandropol) geçen demiryolunun kullanılmasını istedi. Ermeni komutanlar süre isteyince Osmanlı birlikleri saldırdı ve 15 Mayıs'ta şehri aldı. Osmanlı ordusu ardından iki kol hâlinde ilerledi: Demiryolu boyunca güneydoğuya, Erivan'a doğru ve dağların arasından doğuya, Karakilise'ye ve Tiflis demiryoluna doğru. Kars'tan, Van'dan ve kaybedilen öteki bölgelerden gelen mültecilerle dolu Erivan savunmasız görünüyordu. Tiflis'teki Ermeni Millî Meclisi tüfek taşıyabilen herkesi cepheye çağırdı. Bir hafta içinde Ermeniler bir varoluş savaşıyla karşı karşıyaydı."
+      }
+    },
+    {
+      "date": "1918-05-21/1918-05-29",
+      "place": {
+        "en": "Sardarabad, west of Erivan",
+        "tr": "Serdarabad, Erivan'ın batısı"
+      },
+      "front": "caucasus",
+      "importance": 3,
+      "title": {
+        "en": "The Battle of Sardarabad",
+        "tr": "Serdarabad Muharebesi"
+      },
+      "body": {
+        "en": "On 21 May an Ottoman column advancing from Alexandropol along the railway took the station of Sardarabad, about 40 km west of Erivan. The next day Armenian forces under General Movses Silikyan, with Colonel Daniel Bek-Pirumyan leading the troops at Sardarabad, counter-attacked. Refugees and peasant volunteers joined the soldiers; according to Armenian tradition, the bells of the churches around Etchmiadzin, seat of the Armenian Catholicos, rang to call the villages to arms. After several days of fighting the Ottoman force was driven back, and by 29 May it had withdrawn towards Alexandropol. For Armenians, Sardarabad became the battle that saved the nation from extinction. Turkish accounts treat these clashes as limited engagements in a campaign whose aims were already shifting towards Baku and the Batum talks. Both agree that the advance on Erivan was stopped.",
+        "tr": "21 Mayıs'ta Gümrü'den demiryolu boyunca ilerleyen bir Osmanlı kolu, Erivan'ın 40 kilometre kadar batısındaki Serdarabad istasyonunu aldı. Ertesi gün General Movses Silikyan komutasındaki Ermeni kuvvetleri, Serdarabad'daki birliklerin başında Albay Daniel Bek-Pirumyan olmak üzere karşı taarruza geçti. Askerlere mülteciler ve köylü gönüllüler katıldı; Ermeni geleneğine göre Ermeni Katolikosluğu'nun merkezi Eçmiyazin çevresindeki kiliselerin çanları köyleri silaha çağırdı. Birkaç gün süren çarpışmalardan sonra Osmanlı kuvveti geri püskürtüldü ve 29 Mayıs'a kadar Gümrü yönüne çekildi. Ermeniler için Serdarabad, milleti yok olmaktan kurtaran muharebe oldu. Türk anlatımları ise bu çatışmaları, hedefleri Bakü'ye ve Batum görüşmelerine kaymakta olan bir harekât içindeki sınırlı muharebeler olarak ele alır. İki yaklaşım da Erivan'a yönelik ilerleyişin durdurulduğunda birleşir."
+      }
+    },
+    {
+      "date": "1918-05-21/1918-05-28",
+      "place": {
+        "en": "Bash Abaran and Karakilisa",
+        "tr": "Baş Abaran ve Karakilise"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "Bash Abaran and Karakilisa",
+        "tr": "Baş Abaran ve Karakilise muharebeleri"
+      },
+      "body": {
+        "en": "Further north two more battles shaped the future Armenian state. In the pass of Bash Abaran, on the road from Alexandropol towards Erivan, Armenian troops under Drastamat Kanayan, known as Dro, held and then drove back an Ottoman column between 21 and 24 May. At Karakilisa (today Vanadzor), on the railway to Tiflis, the main Armenian force under General Tovmas Nazarbekian fought from 25 to 28 May. There the Ottomans won: the Armenians were defeated with heavy losses, and the town was taken. But the Ottoman army had also suffered heavily and was far from its bases. Together with Sardarabad, these battles left the Armenians holding a small territory around Erivan and Lake Sevan, the core of the republic declared on 28 May.",
+        "tr": "Daha kuzeyde iki muharebe daha gelecekteki Ermeni devletinin biçimini belirledi. Gümrü'den Erivan'a giden yol üzerindeki Baş Abaran geçidinde, “Dro” lakabıyla bilinen Drastamat Kanayan komutasındaki Ermeni birlikleri 21-24 Mayıs arasında bir Osmanlı kolunu durdurup geri püskürttü. Tiflis demiryolu üzerindeki Karakilise'de (bugünkü Vanadzor) General Tovmas Nazarbekyan komutasındaki asıl Ermeni kuvveti 25-28 Mayıs'ta savaştı. Burada kazanan Osmanlılar oldu: Ermeniler ağır kayıplarla yenildi ve şehir alındı. Ama Osmanlı ordusu da ağır kayıp vermişti ve üslerinden çok uzaktaydı. Serdarabad ile birlikte bu muharebeler, 28 Mayıs'ta ilan edilen cumhuriyetin çekirdeği olan Erivan ve Gökçe Gölü (Sevan) çevresindeki küçük bir toprağı Ermenilerin elinde bıraktı."
+      }
+    },
+    {
+      "date": "1918-05-25",
+      "place": {
+        "en": "Along the Trans-Siberian railway",
+        "tr": "Trans-Sibirya demiryolu boyunca"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "The Czechoslovak Legion rises",
+        "tr": "Çekoslovak Lejyonu ayaklanıyor"
+      },
+      "body": {
+        "en": "On 25 May Trotsky, as People's Commissar for War, ordered every Soviet along the railway to disarm the Czechoslovaks and to shoot on the spot any legionary found armed. The order backfired. Well organised and far stronger than the scattered Red Guards, the legionaries struck first. Within days they had seized Novonikolaevsk, Penza, Syzran and a string of stations, and by early June they controlled long stretches of the Trans-Siberian railway from the Volga into Siberia. Under their protection anti-Bolshevik governments sprang up, beginning with the Socialist Revolutionaries' Komuch at Samara in June. Scattered resistance turned into full-scale civil war, and the Allies saw in the legion a possible way to reopen an Eastern Front.",
+        "tr": "25 Mayıs'ta Savaş Halk Komiseri Troçki, demiryolu boyuncaki bütün Sovyetlere Çekoslovakları silahsızlandırma ve silahlı yakalanan her lejyoneri yerinde kurşuna dizme emri verdi. Emir ters tepti. İyi örgütlenmiş ve dağınık Kızıl Muhafızlardan çok daha güçlü olan lejyonerler önce davrandı. Birkaç gün içinde Novonikolayevsk'i, Penza'yı, Sızran'ı ve bir dizi istasyonu ele geçirdiler; haziran başında Volga'dan Sibirya içlerine kadar Trans-Sibirya demiryolunun uzun kesimleri denetimlerindeydi. Onların koruması altında Bolşevik karşıtı hükûmetler ortaya çıktı; ilki haziranda Samara'da Sosyalist Devrimcilerin kurduğu Komuç'tu. Dağınık bir direniş tam ölçekli bir iç savaşa dönüştü; İtilaf Devletleri de lejyonda yeni bir Doğu Cephesi açmanın olası bir aracını gördü."
+      }
+    },
+    {
+      "date": "1918-05-25",
+      "place": {
+        "en": "Ganja (Gence), Azerbaijan",
+        "tr": "Gence, Azerbaycan"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "Nuri Paşa reaches Ganja: the Army of Islam",
+        "tr": "Nuri Paşa Gence'de: Kafkas İslam Ordusu"
+      },
+      "body": {
+        "en": "On 25 May Nuri Paşa, Enver's younger brother, reached Ganja, the main town of the Azerbaijani lands west of Baku, with a small staff of Ottoman officers. His task was to build the Army of Islam (*Kafkas İslam Ordusu*): a force of Azerbaijani volunteers stiffened by Ottoman regulars, meant to drive the Bolsheviks and the Armenian units of the Baku Commune out of Baku and eastern Transcaucasia. At first Nuri had little more than officers and promises, and recruiting was slow. The core of the army, the Ottoman 5th Caucasian Division, arrived only in June. Berlin watched with alarm: Germany hoped to obtain Baku's oil from the Bolsheviks by agreement and saw an Ottoman march to the Caspian as a threat to its own plans.",
+        "tr": "25 Mayıs'ta Enver Paşa'nın küçük kardeşi Nuri Paşa, küçük bir Osmanlı subay kadrosuyla Bakü'nün batısındaki Azerbaycan topraklarının merkezi Gence'ye ulaştı. Görevi Kafkas İslam Ordusu'nu kurmaktı: Osmanlı düzenli birlikleriyle güçlendirilmiş Azerbaycanlı gönüllülerden oluşacak bu kuvvet, Bolşevikleri ve Bakü Komünü'nün Ermeni birliklerini Bakü'den ve Doğu Kafkasya'dan çıkaracaktı. Nuri'nin başlangıçta elinde subaylardan ve vaatlerden başka pek bir şey yoktu; gönüllü toplamak yavaş ilerliyordu. Ordunun çekirdeği olan Osmanlı 5. Kafkas Tümeni ancak haziranda gelecekti. Berlin gelişmeleri kaygıyla izliyordu: Almanya Bakü petrolünü Bolşeviklerle anlaşarak elde etmeyi umuyor, Osmanlıların Hazar'a yürüyüşünü kendi planlarına bir tehdit sayıyordu."
+      }
+    },
+    {
+      "date": "1918-05-26",
+      "place": {
+        "en": "Tiflis (Tbilisi) and Poti",
+        "tr": "Tiflis ve Poti"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "The federation dissolves; Georgia declares independence",
+        "tr": "Federasyon dağılıyor, Gürcistan bağımsızlığını ilan ediyor"
+      },
+      "body": {
+        "en": "In Tiflis the Transcaucasian Seim met for the last time. With Ottoman troops advancing and the three peoples unable to agree, the federation dissolved itself, and that same afternoon the Georgian National Council proclaimed the independence of the Democratic Republic of Georgia. Its Menshevik leaders, of whom Noe Zhordania was the most prominent, had already chosen their protector. Two days later, at the Black Sea port of Poti, Chkhenkeli and General Otto von Lossow signed an agreement placing Georgia under German protection, with German troops to follow, German use of the railways and access to Georgia's manganese. For Istanbul it was a painful blow: its own ally had closed the road to Tiflis and to parts of the Caucasus that the Ottomans had hoped to dominate.",
+        "tr": "Tiflis'te Maverâ-yı Kafkas Seymi son kez toplandı. Osmanlı birlikleri ilerlerken ve üç halk anlaşamazken federasyon kendini feshetti; aynı öğleden sonra Gürcü Millî Konseyi Gürcistan Demokratik Cumhuriyeti'nin bağımsızlığını ilan etti. En tanınmış siması Noe Jordania olan Menşevik liderler hamilerini çoktan seçmişti. İki gün sonra Karadeniz limanı Poti'de Çhenkeli ile General Otto von Lossow, Gürcistan'ı Alman himayesine sokan bir anlaşma imzaladı; anlaşma Alman askerlerinin gelişini, demiryollarının Almanlarca kullanılmasını ve Gürcistan manganezine erişimi öngörüyordu. İstanbul için bu acı bir darbeydi: Kendi müttefiki, Tiflis'e ve Osmanlıların hâkim olmayı umduğu Kafkasya'nın bir kısmına giden yolu kapatmıştı."
+      }
+    },
+    {
+      "date": "1918-05-27",
+      "time": "01:00",
+      "place": {
+        "en": "Chemin des Dames, north of the Aisne",
+        "tr": "Chemin des Dames, Aisne'nin kuzeyi"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Operation Blücher-Yorck: breakthrough on the Aisne",
+        "tr": "Blücher-Yorck Harekâtı: Aisne'de yarma"
+      },
+      "body": {
+        "en": "At 01:00 some 4,000 German guns opened fire along about 40 km of the Chemin des Dames, the long ridge north of the Aisne that the French had won at terrible cost in 1917. General Denis Duchêne, commanding the French Sixth Army, had packed his infantry into the forward positions, ignoring Pétain's instructions to defend in depth. Among his troops were four British divisions of IX Corps, sent to this “quiet” sector to recover from March and April. After nearly three hours of Bruchmüller's bombardment the German infantry attacked at 03:40, seized the ridge, found bridges over the Aisne intact and crossed them. By nightfall they had advanced some 20 km, the deepest single-day advance on the Western Front since 1914. The 2nd Battalion of the Devonshire Regiment, which fought to the end at the Bois des Buttes, was later awarded the French Croix de Guerre.",
+        "tr": "Saat 01.00'de yaklaşık 4.000 Alman topu, Fransızların 1917'de korkunç bedellerle ele geçirdiği, Aisne'nin kuzeyindeki uzun sırt Chemin des Dames boyunca 40 kilometre kadarlık bir cephede ateş açtı. Fransız 6. Ordusu komutanı General Denis Duchêne, Pétain'in derinlemesine savunma talimatlarını hiçe sayarak piyadesini ileri mevzilere yığmıştı. Emrindeki birlikler arasında, mart ve nisanın yaralarını sarmak için bu “sakin” kesime gönderilmiş İngiliz 9. Kolordusu'nun dört tümeni de vardı. Bruchmüller'in yaklaşık üç saatlik bombardımanının ardından Alman piyadesi 03.40'ta hücuma kalktı, sırtı ele geçirdi, Aisne üzerindeki köprüleri sağlam buldu ve nehri geçti. Akşam olduğunda 20 kilometre kadar ilerlemişlerdi; bu, 1914'ten beri Batı Cephesi'nde tek günde yapılan en derin ilerleyişti. Bois des Buttes'te sonuna kadar savaşan 2. Devonshire Taburu'na sonradan Fransız Savaş Haçı verildi."
+      }
+    },
+    {
+      "date": "1918-05-28",
+      "place": {
+        "en": "Tiflis (Tbilisi)",
+        "tr": "Tiflis"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "Azerbaijan and Armenia declare independence",
+        "tr": "Azerbaycan ve Ermenistan bağımsızlıklarını ilan ediyor"
+      },
+      "body": {
+        "en": "Two days after Georgia, the other two peoples of Transcaucasia followed. In Tiflis the Azerbaijani National Council, chaired by Mammad Amin Rasulzade, proclaimed the Azerbaijan Democratic Republic, often described as the first democratic republic in the Muslim world, with Fatali Khan Khoyski as prime minister. Its intended capital was Baku, but Baku was in Bolshevik hands, so the government moved to Ganja, where Nuri Paşa's Army of Islam was forming. The Armenian National Council, meeting in the same city, declared itself the supreme and sole authority in the Armenian provinces. It did so reluctantly: independence was forced on the Armenians by the collapse of the federation, with Ottoman troops a few dozen kilometres from Erivan. Within a week all three republics would sign treaties with the Ottoman Empire at Batum.",
+        "tr": "Gürcistan'dan iki gün sonra Maverâ-yı Kafkas'ın öteki iki halkı da aynı yolu izledi. Tiflis'te Memmed Emin Resulzade başkanlığındaki Azerbaycan Millî Şûrası, çoğu zaman Müslüman dünyasının ilk demokratik cumhuriyeti olarak anılan Azerbaycan Demokratik Cumhuriyeti'ni ilan etti; başbakanlığa Fethali Han Hoyski getirildi. Başkentin Bakü olması tasarlanmıştı, ama Bakü Bolşeviklerin elindeydi; bu yüzden hükûmet Nuri Paşa'nın Kafkas İslam Ordusu'nu kurduğu Gence'ye taşındı. Aynı şehirde toplanan Ermeni Millî Meclisi de kendini Ermeni vilayetlerinin en yüksek ve tek yönetimi ilan etti. Bunu isteksizce yaptı: Osmanlı birlikleri Erivan'a birkaç düzine kilometre uzaktayken bağımsızlık, federasyonun çöküşüyle Ermenilere dayatılmıştı. Bir hafta içinde üç cumhuriyet de Batum'da Osmanlı Devleti ile antlaşma imzalayacaktı."
+      }
+    },
+    {
+      "date": "1918-05-28",
+      "time": "06:45",
+      "place": {
+        "en": "Cantigny, near Montdidier",
+        "tr": "Cantigny, Montdidier yakınları"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Cantigny: the first American attack",
+        "tr": "Cantigny: ilk Amerikan taarruzu"
+      },
+      "body": {
+        "en": "Near Montdidier, at the western tip of the salient won by the Germans in March, the US 1st Division made the first American attack of the war. After an hour's bombardment, the 28th Infantry Regiment under Colonel Hanson Ely advanced at 06:45 behind a rolling barrage, supported by French tanks, flamethrowers and artillery, and took the village of Cantigny in about half an hour. The real test came afterwards. For three days the Americans held the ruins against repeated German counter-attacks and heavy shelling, at a cost of roughly 1,000 casualties. The operation, planned in part by a young staff officer named George C. Marshall, was small, but it answered French and British doubts about whether American troops could attack and hold what they had taken.",
+        "tr": "Montdidier yakınlarında, Almanların martta kazandığı çıkıntının batı ucunda ABD 1. Tümeni savaştaki ilk Amerikan taarruzunu yaptı. Bir saatlik bombardımanın ardından Albay Hanson Ely komutasındaki 28. Piyade Alayı 06.45'te yürüyen ateş perdesinin gerisinde, Fransız tankları, alev makineleri ve topçusunun desteğiyle ilerledi ve Cantigny köyünü yarım saat kadar içinde aldı. Asıl sınav sonra geldi. Amerikalılar üç gün boyunca yıkıntıları tekrarlanan Alman karşı taarruzlarına ve ağır bombardımana karşı tuttu; bunun bedeli 1.000 civarında kayıptı. Kısmen genç bir kurmay subay olan George C. Marshall'ın planladığı harekât küçüktü; ama Amerikan askerlerinin saldırıp aldıkları yeri tutabileceğinden kuşku duyan Fransız ve İngilizlere bir yanıt verdi."
+      }
+    },
+    {
+      "date": "1918-05-29/1918-05-31",
+      "place": {
+        "en": "Soissons and Château-Thierry",
+        "tr": "Soissons ve Château-Thierry"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The Germans reach the Marne",
+        "tr": "Almanlar Marne'a ulaşıyor"
+      },
+      "body": {
+        "en": "The Aisne offensive had been meant as a diversion to draw French reserves away from Flanders, but its success tempted Ludendorff to push on. Soissons fell on 29 May. On 30–31 May German troops reached the Marne at Château-Thierry, about 90 km from Paris, the same river on which their advance had been stopped in September 1914. They took tens of thousands of prisoners and hundreds of guns. The long-range guns resumed shelling Paris, many residents fled, and the government discussed leaving the capital. Foch refused to panic and fed in reserves, among them the US 2nd and 3rd Divisions; American machine-gunners reached the bridges at Château-Thierry on 31 May. But the Germans now held another deep, exposed salient, which would soon become a trap.",
+        "tr": "Aisne taarruzu, Fransız yedeklerini Flandre'dan uzaklaştırmak için bir oyalama olarak tasarlanmıştı; ama başarısı Ludendorff'u ilerlemeyi sürdürmeye özendirdi. Soissons 29 Mayıs'ta düştü. 30-31 Mayıs'ta Alman birlikleri, Paris'e yaklaşık 90 kilometre uzaklıktaki Château-Thierry'de, ilerleyişlerinin Eylül 1914'te durdurulduğu Marne Nehri'ne ulaştı. On binlerce esir ve yüzlerce top ele geçirdiler. Uzun menzilli toplar Paris'i yeniden dövmeye başladı, pek çok Parisli şehirden kaçtı, hükûmet başkenti terk etmeyi tartıştı. Foch paniğe kapılmadı ve aralarında ABD 2. ve 3. tümenlerinin de bulunduğu yedekleri muharebeye sürdü; Amerikan makineli tüfekçileri 31 Mayıs'ta Château-Thierry köprülerine ulaştı. Ama Almanların elinde şimdi derin ve açıkta kalan bir çıkıntı daha vardı; bu çıkıntı yakında bir tuzağa dönüşecekti."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "The Aisne offensive had carried the Germans to the Marne at Château-Thierry, some 90 km from Paris. The French Sixth Army was shattered and Duchêne would soon be dismissed, but Foch kept his nerve and his reserves. American divisions were entering the line in growing numbers, and the new German salient was long, narrow and hard to supply.",
+        "tr": "Aisne taarruzu Almanları, Paris'e 90 kilometre kadar uzaklıktaki Château-Thierry'de Marne'a ulaştırmıştı. Fransız 6. Ordusu dağılmıştı ve Duchêne yakında görevden alınacaktı; ama Foch soğukkanlılığını ve yedeklerini korudu. Amerikan tümenleri giderek artan sayılarla cepheye giriyordu; yeni Alman çıkıntısı ise uzun, dar ve ikmali zordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The Czechoslovak Legion's revolt was spreading along the Trans-Siberian railway, and Soviet power was collapsing across much of the Volga region and Siberia. In Finland the Whites had won the civil war and celebrated with a victory parade in Helsinki on 16 May. Germany ruled Ukraine through Hetman Skoropadsky.",
+        "tr": "Çekoslovak Lejyonu'nun ayaklanması Trans-Sibirya demiryolu boyunca yayılıyor, Sovyet iktidarı Volga bölgesinin ve Sibirya'nın büyük kısmında çöküyordu. Finlandiya'da iç savaşı Beyazlar kazanmış, zaferlerini 16 Mayıs'ta Helsinki'de bir geçit töreniyle kutlamıştı. Almanya Ukrayna'yı Hetman Skoropadskiy aracılığıyla yönetiyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "Transcaucasia had split into three republics. Ottoman forces held Kars, Batum and Alexandropol and had taken Karakilisa, but had been stopped at Sardarabad and Bash Abaran. At Batum the Ottomans were about to impose treaties on all three states, while Germany protected Georgia and Nuri Paşa gathered forces at Ganja for a march on Baku.",
+        "tr": "Maverâ-yı Kafkasya üç cumhuriyete bölünmüştü. Osmanlı kuvvetleri Kars'ı, Batum'u ve Gümrü'yü elinde tutuyor, Karakilise'yi de almış bulunuyordu; ama Serdarabad'da ve Baş Abaran'da durdurulmuşlardı. Osmanlılar Batum'da üç devlete de antlaşma kabul ettirmek üzereydi; Almanya ise Gürcistan'ı koruyor, Nuri Paşa da Bakü üzerine yürümek için Gence'de kuvvet topluyordu."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Allenby's second raid across the Jordan had failed by 4 May, when Ottoman counter-attacks threatened to cut off his mounted troops at Es Salt. Both sides settled in for a hot, malarial summer in the Jordan valley while the British reorganised their army with Indian units.",
+        "tr": "Allenby'nin Şeria ötesine ikinci akını 4 Mayıs'ta başarısızlıkla sona erdi; Osmanlı karşı taarruzları Salt'taki atlı birliklerinin geri çekilme yolunu kesmekle tehdit etmişti. İki taraf da Şeria vadisinde sıcak ve sıtmalı bir yaza hazırlanırken İngilizler ordularını Hint birlikleriyle yeniden düzenliyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "British troops entered Kirkuk on 7 May, but finding it hard to supply so far north, they withdrew later in the month. The front then settled down for the hot season, and the Ottoman Sixth Army grew weaker still as men and supplies went to the Caucasus.",
+        "tr": "İngiliz birlikleri 7 Mayıs'ta Kerkük'e girdi; ama bu kadar kuzeyde ikmal zorlaşınca ay sonunda şehirden çekildi. Cephe ardından sıcak mevsim için durulurken, asker ve ikmal Kafkasya'ya gittikçe Osmanlı 6. Ordusu daha da zayıfladı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Italian army, rebuilt under General Armando Diaz, was strengthening its positions along the Piave and in the mountains to meet the Austro-Hungarian offensive expected in June. Hungry and dependent on Germany, Austria-Hungary needed a victory to hold its empire together.",
+        "tr": "General Armando Diaz'ın yeniden kurduğu İtalyan ordusu, haziranda beklenen Avusturya-Macaristan taarruzunu karşılamak için Piave boyunca ve dağlarda mevzilerini güçlendiriyordu. Aç ve Almanya'ya bağımlı Avusturya-Macaristan'ın imparatorluğunu bir arada tutmak için bir zafere ihtiyacı vardı."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "On the Macedonian front Greek troops, with French support, stormed the Bulgarian positions at Skra-di-Legen at the end of May, the first major action of the new Greek army. The success raised Allied hopes for an offensive in the Balkans.",
+        "tr": "Makedonya Cephesi'nde Yunan birlikleri Fransız desteğiyle ay sonunda Skra-di-Legen'deki Bulgar mevzilerine saldırıp ele geçirdi; bu, yeni Yunan ordusunun ilk büyük harekâtıydı. Başarı, İtilaf Devletleri'nin Balkanlar'da bir taarruz umudunu güçlendirdi."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "In a second raid on 10 May the Royal Navy sank the battered Vindictive as a blockship at Ostend, again with limited effect. American troopships were crossing in great numbers, and at the end of May German U-boats began operating off the east coast of the United States.",
+        "tr": "10 Mayıs'taki ikinci baskında Kraliyet Donanması yıpranmış Vindictive'i Ostende'de tıkama gemisi olarak batırdı; etkisi yine sınırlı kaldı. Amerikan asker gemileri büyük sayılarla okyanusu geçiyordu; mayıs sonunda Alman denizaltıları Amerika Birleşik Devletleri'nin doğu kıyılarında da faaliyete başladı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "The Caucasian gamble",
+      "tr": "Kafkas kumarı"
+    },
+    "body": {
+      "en": "May 1918 took the Ottoman Empire deeper into the Caucasus than at any time in its history. At Batum Halil (Menteşe) Bey demanded far more than Brest-Litovsk had given, and the army enforced the demands: Alexandropol fell on 15 May, and columns pushed towards Erivan and Karakilisa. Armenian resistance at Sardarabad and Bash Abaran stopped them short of Erivan, while the Ottomans won at Karakilisa. When the Transcaucasian Federation broke up, Istanbul found itself dealing with three states: a Georgia under German protection, an Azerbaijan that looked to the Ottomans for help, and a small, desperate Armenia. At Ganja, Nuri Paşa began to build the Army of Islam for the march on Baku.\n\nTo Enver and his circle this looked like the recovery of Ottoman power in the East, perhaps the start of a wider Turkic and Muslim sphere around the Caspian. To Germany it looked like a dangerous distraction by an ally that should have been defending Palestine and Mesopotamia. The quarrel over Georgia, the railways and Baku's oil soured relations between Istanbul and Berlin for the rest of the war.\n\nThe Treaty of Bucharest brought another quarrel. Bulgaria wanted all of Dobruja; Istanbul replied that if Sofia gained so much, the land along the Maritsa (Meriç) given to Bulgaria in 1915 should come back. The compromise, a joint administration of northern Dobruja, satisfied no one and exposed the strains inside the alliance.\n\nElsewhere the news was mixed. East of the Jordan, Ottoman troops defeated Allenby's second raid at Es Salt in early May; in Iraq the British briefly occupied Kirkuk. The old and ailing Sultan Mehmed V Reşad reigned over an empire whose people were hungry and exhausted, and whose armies were scattered from Medina to the Caspian.",
+      "tr": "Mayıs 1918, Osmanlı Devleti'ni tarihinin hiçbir döneminde olmadığı kadar Kafkasya'nın içlerine taşıdı. Batum'da Halil (Menteşe) Bey, Brest-Litovsk'un verdiğinden çok daha fazlasını istedi; ordu da bu talepleri silah zoruyla uyguladı: Gümrü 15 Mayıs'ta düştü, Osmanlı kolları Erivan'a ve Karakilise'ye doğru ilerledi. Serdarabad'da ve Baş Abaran'da Ermeni direnişi onları Erivan'a varmadan durdurdu; Karakilise'de ise Osmanlılar kazandı. Maverâ-yı Kafkas Federasyonu dağılınca İstanbul kendini üç devletle karşı karşıya buldu: Alman himayesindeki Gürcistan, Osmanlılardan yardım bekleyen Azerbaycan ve küçük, çaresiz bir Ermenistan. Gence'de Nuri Paşa, Bakü'ye yürüyecek Kafkas İslam Ordusu'nu kurmaya başladı.\n\nEnver Paşa ve çevresine göre bu, Osmanlı gücünün Doğu'da yeniden canlanması, belki de Hazar çevresinde daha geniş bir Türk ve Müslüman nüfuz alanının başlangıcıydı. Almanya'ya göre ise Filistin'i ve Irak'ı savunması gereken bir müttefikin tehlikeli bir oyalanmasıydı. Gürcistan, demiryolları ve Bakü petrolü üzerine çıkan anlaşmazlık, savaşın sonuna kadar İstanbul ile Berlin arasındaki ilişkileri zehirledi.\n\nBükreş Antlaşması başka bir çekişmeyi gündeme getirdi. Bulgaristan Dobruca'nın tamamını istiyordu; İstanbul ise Sofya bu kadar kazanacaksa 1915'te Bulgaristan'a bırakılan Meriç boyundaki toprakların geri verilmesi gerektiğini söyledi. Kuzey Dobruca'nın ortak yönetimi biçimindeki uzlaşma kimseyi memnun etmedi ve ittifak içindeki gerilimleri gün yüzüne çıkardı.\n\nBaşka cephelerden gelen haberler karışıktı. Şeria'nın doğusunda Osmanlı birlikleri mayıs başında Allenby'nin ikinci akınını Salt'ta bozguna uğrattı; Irak'ta İngilizler Kerkük'ü kısa bir süre işgal etti. Yaşlı ve hasta Sultan V. Mehmed Reşad, halkı aç ve bitkin, orduları Medine'den Hazar'a kadar dağılmış bir imparatorluğun başındaydı."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Richard G. Hovannisian",
+      "work": "Armenia on the Road to Independence, 1918 (1967)",
+      "text": {
+        "en": "Hovannisian shows that Armenian independence in May 1918 was not the fulfilment of a long-prepared plan but a desperate improvisation. Armenian leaders had hoped to remain within a democratic Russia, or at least a Transcaucasian federation; independence came only when the federation collapsed and Ottoman troops stood near Erivan. He treats the May battles, above all Sardarabad, as the decisive resistance that allowed a small Armenian state to survive at all.",
+        "tr": "Hovannisian, Mayıs 1918'deki Ermeni bağımsızlığının uzun süredir hazırlanan bir planın gerçekleşmesi değil, çaresiz bir doğaçlama olduğunu gösterir. Ermeni liderler demokratik bir Rusya'nın ya da en azından bir Kafkas federasyonunun içinde kalmayı ummuştu; bağımsızlık ancak federasyon çöküp Osmanlı birlikleri Erivan'a yaklaşınca geldi. Hovannisian mayıs muharebelerini, özellikle Serdarabad'ı, küçük bir Ermeni devletinin ayakta kalabilmesini sağlayan belirleyici direniş olarak değerlendirir."
+      }
+    },
+    {
+      "historian": "Michael A. Reynolds",
+      "work": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918 (2011)",
+      "text": {
+        "en": "Reynolds reads the Batum demands and the Army of Islam as geopolitics rather than ideology. Expecting Russia to return, Ottoman leaders wanted buffer states between Anatolia and any future Russian power, a friendly Azerbaijan, and control of the railways that carried troops and supplies. He notes that the Ottomans accepted a small Armenian republic at Batum, and argues that rivalry with Germany over the Caucasus shaped Ottoman decisions more than pan-Turkist dreams did.",
+        "tr": "Reynolds Batum taleplerini ve Kafkas İslam Ordusu'nu ideolojiyle değil jeopolitikle açıklar. Rusya'nın geri döneceğini bekleyen Osmanlı yöneticileri, Anadolu ile gelecekteki bir Rus gücü arasında tampon devletler, dost bir Azerbaycan ve asker ile ikmal taşıyan demiryollarının denetimini istiyordu. Osmanlıların Batum'da küçük bir Ermeni cumhuriyetini kabul ettiğine dikkat çeker ve Kafkasya üzerindeki Alman rekabetinin Osmanlı kararlarını Turancı hayallerden daha çok belirlediğini savunur."
+      }
+    },
+    {
+      "historian": "Evan Mawdsley",
+      "work": "The Russian Civil War (1987)",
+      "text": {
+        "en": "Mawdsley sees the revolt of the Czechoslovak Legion as the moment when Russia's scattered conflicts became a full-scale civil war. A disciplined, well-armed force of foreign soldiers suddenly controlled the Trans-Siberian railway, the spine of the country, and anti-Bolshevik governments could form under its protection on the Volga and in Siberia. In his account the Bolsheviks' clumsy attempt to disarm the legion turned men who wanted only to leave Russia into their most dangerous early enemy.",
+        "tr": "Mawdsley, Çekoslovak Lejyonu'nun ayaklanmasını Rusya'daki dağınık çatışmaların tam ölçekli bir iç savaşa dönüştüğü an olarak görür. Disiplinli ve iyi silahlanmış bir yabancı asker kuvveti bir anda ülkenin omurgası olan Trans-Sibirya demiryolunu denetimine almış, Volga'da ve Sibirya'da Bolşevik karşıtı hükûmetler onun koruması altında kurulabilmişti. Ona göre Bolşeviklerin lejyonu silahsızlandırmaya yönelik beceriksiz girişimi, yalnızca Rusya'dan ayrılmak isteyen insanları en tehlikeli ilk düşmanlarına dönüştürdü."
+      }
+    },
+    {
+      "historian": "Martin Kitchen",
+      "work": "The German Offensives of 1918 (2001)",
+      "text": {
+        "en": "Kitchen argues that the Aisne offensive exposes the German high command's central flaw: it confused tactical success with strategic progress. Planned as a diversion to pull French reserves south before a decisive blow in Flanders, the attack succeeded so spectacularly that Ludendorff let it run on to the Marne. The result was a deep salient with poor railways, held by tiring troops, which the Allies would strike in July. Brilliant methods, in his view, could not make up for the lack of a realistic war aim.",
+        "tr": "Kitchen, Aisne taarruzunun Alman yüksek komutanlığının temel kusurunu gösterdiğini savunur: Taktik başarıyı stratejik ilerlemeyle karıştırmak. Flandre'da vurulacak belirleyici darbeden önce Fransız yedeklerini güneye çekmek için bir oyalama olarak tasarlanan taarruz o kadar parlak bir başarı kazandı ki Ludendorff onu Marne'a kadar sürdürdü. Sonuç, demiryolu bağlantıları zayıf, yorgun birliklerce tutulan ve müttefiklerin temmuzda vuracağı derin bir çıkıntı oldu. Ona göre parlak yöntemler gerçekçi bir savaş amacının yokluğunu telafi edemezdi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "German guns on 27 May",
+        "tr": "27 Mayıs'ta Alman topları"
+      },
+      "value": {
+        "en": "about 4,000",
+        "tr": "yaklaşık 4.000"
+      }
+    },
+    {
+      "label": {
+        "en": "German advance on 27 May",
+        "tr": "27 Mayıs'taki Alman ilerleyişi"
+      },
+      "value": {
+        "en": "about 20 km (13 miles)",
+        "tr": "yaklaşık 20 km"
+      },
+      "note": {
+        "en": "The deepest one-day advance on the Western Front since 1914.",
+        "tr": "1914'ten beri Batı Cephesi'nde tek günde yapılan en derin ilerleyiş."
+      }
+    },
+    {
+      "label": {
+        "en": "Distance from Château-Thierry to Paris",
+        "tr": "Château-Thierry'nin Paris'e uzaklığı"
+      },
+      "value": {
+        "en": "about 90 km (56 miles)",
+        "tr": "yaklaşık 90 km"
+      }
+    },
+    {
+      "label": {
+        "en": "American casualties at Cantigny",
+        "tr": "Cantigny'de Amerikan kayıpları"
+      },
+      "value": {
+        "en": "roughly 1,000",
+        "tr": "1.000 civarında"
+      }
+    },
+    {
+      "label": {
+        "en": "Strength of the Czechoslovak Legion",
+        "tr": "Çekoslovak Lejyonu'nun mevcudu"
+      },
+      "value": {
+        "en": "about 40,000 men",
+        "tr": "yaklaşık 40.000 asker"
+      },
+      "note": {
+        "en": "Estimates vary; the legion grew later in 1918.",
+        "tr": "Tahminler değişir; lejyon 1918'in ilerleyen aylarında büyüdü."
+      }
+    },
+    {
+      "label": {
+        "en": "Germany's lease on Romanian oil fields",
+        "tr": "Almanya'nın Romanya petrol yataklarını kiralama süresi"
+      },
+      "value": {
+        "en": "90 years",
+        "tr": "90 yıl"
+      }
+    },
+    {
+      "label": {
+        "en": "Republics proclaimed in Transcaucasia, 26–28 May",
+        "tr": "26-28 Mayıs'ta Maverâ-yı Kafkasya'da ilan edilen cumhuriyetler"
+      },
+      "value": {
+        "en": "3: Georgia, Azerbaijan, Armenia",
+        "tr": "3: Gürcistan, Azerbaycan, Ermenistan"
+      }
+    },
+    {
+      "label": {
+        "en": "Distance from Sardarabad to Erivan",
+        "tr": "Serdarabad'ın Erivan'a uzaklığı"
+      },
+      "value": {
+        "en": "about 40 km",
+        "tr": "yaklaşık 40 km"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Act of Independence of Georgia, Article 1",
+        "tr": "Gürcistan Bağımsızlık Senedi, 1. madde"
+      },
+      "text": {
+        "en": "Henceforth the Georgian people are the bearers of sovereign rights, and Georgia is a fully independent state.",
+        "tr": "Bundan böyle Gürcü halkı egemenlik haklarının sahibidir ve Gürcistan tam bağımsız bir devlettir."
+      },
+      "date": "1918-05-26",
+      "source": "Act of Independence of Georgia, adopted by the Georgian National Council in Tiflis, 26 May 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Leon Trotsky, People's Commissar for War",
+        "tr": "Lev Troçki, Savaş Halk Komiseri"
+      },
+      "text": {
+        "en": "All Soviets are hereby instructed to disarm the Czechoslovaks immediately. Every armed Czechoslovak found on the railway is to be shot on the spot; every train in which even one armed man is found shall be unloaded, and its soldiers shall be interned in a war prisoners' camp.",
+        "tr": "Bütün Sovyetlere Çekoslovakları derhal silahsızlandırmaları emredilmiştir. Demiryolu üzerinde silahlı olarak bulunan her Çekoslovak yerinde kurşuna dizilecektir; içinde tek bir silahlı adam bulunan her tren boşaltılacak ve askerleri bir savaş esirleri kampına kapatılacaktır."
+      },
+      "date": "1918-05-25",
+      "source": "Trotsky, telegraphed order to the Soviets along the railway, 25 May 1918; quoted in standard accounts such as Mawdsley, The Russian Civil War (1987)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Declaration of Independence of Azerbaijan, Article 1",
+        "tr": "Azerbaycan İstiklal Beyannamesi, 1. madde"
+      },
+      "text": {
+        "en": "From this day onward, the Azerbaijani people are the holders of sovereign rights, and Azerbaijan, consisting of Eastern and Southern Transcaucasia, is a fully independent state.",
+        "tr": "Bugünden itibaren Azerbaycan halkı egemenlik haklarının sahibidir; Doğu ve Güney Maverâ-yı Kafkas'tan oluşan Azerbaycan tam bağımsız bir devlettir."
+      },
+      "date": "1918-05-28",
+      "source": "Declaration of Independence of Azerbaijan, adopted by the Azerbaijani National Council in Tiflis, 28 May 1918",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Armenian National Council",
+        "tr": "Ermeni Millî Meclisi"
+      },
+      "text": {
+        "en": "In view of the dissolution of the political unity of Transcaucasia and the new situation created by the proclamation of the independence of Georgia and Azerbaijan, the Armenian National Council declares itself the supreme and only administration for the Armenian provinces.",
+        "tr": "Maverâ-yı Kafkas'ın siyasi birliğinin dağılması ve Gürcistan ile Azerbaycan'ın bağımsızlıklarını ilan etmesiyle doğan yeni durum karşısında Ermeni Millî Meclisi, kendisini Ermeni vilayetlerinin en yüksek ve tek yönetimi ilan eder."
+      },
+      "date": "1918-05-28",
+      "source": "Declaration of the Armenian National Council, dated 28 May 1918 and published 30 May; text in Hovannisian, Armenia on the Road to Independence (1967)",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The Ottoman advance on Erivan stopped only because of the Armenian victories.",
+        "tr": "Osmanlıların Erivan'a ilerleyişi yalnızca Ermeni zaferleri yüzünden durdu."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "Armenian historiography credits Sardarabad and Bash Abaran with saving Armenia, and those battles did force Ottoman columns back. But the Ottomans won at Karakilisa, and their leaders had other reasons to halt: the Batum negotiations, German pressure, stretched supply lines and the growing priority of Azerbaijan and Baku. Historians such as Hovannisian stress the Armenian resistance; others, including Reynolds, give more weight to Ottoman strategic choices. Both played a part.",
+        "tr": "Ermeni tarih yazımı Ermenistan'ı kurtaranın Serdarabad ve Baş Abaran olduğunu kabul eder; bu muharebeler gerçekten de Osmanlı kollarını geri çekilmeye zorladı. Ama Karakilise'yi Osmanlılar kazandı ve liderlerinin durmak için başka nedenleri de vardı: Batum görüşmeleri, Alman baskısı, uzayan ikmal hatları ve Azerbaycan ile Bakü'nün giderek öne çıkan önceliği. Hovannisian gibi tarihçiler Ermeni direnişini vurgular; Reynolds gibi başkaları Osmanlıların stratejik tercihlerine daha çok ağırlık verir. Her ikisi de rol oynadı."
+      }
+    },
+    {
+      "claim": {
+        "en": "Cantigny was the first time American soldiers fought in the war.",
+        "tr": "Amerikan askerleri savaşta ilk kez Cantigny'de çarpıştı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "American troops had been in the line since late 1917 and had already fought and died in trench raids and German attacks, notably at Seicheprey on 20 April 1918, where the 26th Division lost heavily. Cantigny on 28 May was something different: the first deliberate American offensive on a regimental and divisional scale, planned, carried out and then held against counter-attacks.",
+        "tr": "Amerikan birlikleri 1917 sonundan beri cephedeydi ve siper baskınlarında ve Alman saldırılarında çoktan savaşmış, kayıp vermişti; özellikle 20 Nisan 1918'de Seicheprey'de 26. Tümen ağır kayıplara uğramıştı. 28 Mayıs'taki Cantigny ise farklı bir şeydi: Alay ve tümen ölçeğinde planlanan, uygulanan ve ardından karşı taarruzlara karşı tutulan ilk bilinçli Amerikan taarruzu."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Czechoslovak Legion's revolt was an Allied plot.",
+        "tr": "Çekoslovak Lejyonu'nun ayaklanması bir İtilaf komplosuydu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The Allies, especially the French, wanted the legion in France and later welcomed its revolt as a chance to rebuild an Eastern Front. But the rising grew out of local events: the Chelyabinsk incident of 14 May, the legionaries' fear of being disarmed and handed over to the Germans, and Trotsky's order of 25 May to shoot armed legionaries. Allied intervention followed the revolt rather than causing it.",
+        "tr": "İtilaf Devletleri, özellikle Fransızlar, lejyonu Fransa'da görmek istiyordu; sonradan ayaklanmayı bir Doğu Cephesi'ni yeniden kurma fırsatı olarak memnuniyetle karşıladılar. Ama isyan yerel olaylardan doğdu: 14 Mayıs'taki Çelyabinsk olayı, lejyonerlerin silahsızlandırılıp Almanlara teslim edilme korkusu ve Troçki'nin silahlı lejyonerlerin kurşuna dizilmesini isteyen 25 Mayıs emri. İtilaf müdahalesi ayaklanmanın nedeni değil, sonucu oldu."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Alexandru Marghiloman",
+        "tr": "Alexandru Marghiloman"
+      },
+      "role": {
+        "en": "Romanian prime minister who signed the Treaty of Bucharest.",
+        "tr": "Bükreş Antlaşması'nı imzalayan Romanya başbakanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Halil (Menteşe) Bey",
+        "tr": "Halil (Menteşe) Bey"
+      },
+      "role": {
+        "en": "Ottoman minister of justice; led the Ottoman delegation at the Batum conference.",
+        "tr": "Adliye nazırı; Batum Konferansı'nda Osmanlı heyetine başkanlık etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Mehmed Vehip Paşa",
+        "tr": "Mehmed Vehip Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman forces on the Caucasus front; took part in the Batum talks.",
+        "tr": "Kafkas Cephesi'ndeki Osmanlı kuvvetlerinin komutanı; Batum görüşmelerine katıldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Nuri Paşa (Killigil)",
+        "tr": "Nuri Paşa (Killigil)"
+      },
+      "role": {
+        "en": "Enver's younger brother; reached Ganja on 25 May to organise the Army of Islam.",
+        "tr": "Enver Paşa'nın küçük kardeşi; Kafkas İslam Ordusu'nu kurmak için 25 Mayıs'ta Gence'ye ulaştı."
+      }
+    },
+    {
+      "name": {
+        "en": "Movses Silikyan",
+        "tr": "Movses Silikyan"
+      },
+      "role": {
+        "en": "Armenian general who led the defence of the Erivan region and the victory at Sardarabad.",
+        "tr": "Erivan bölgesinin savunmasını ve Serdarabad zaferini yöneten Ermeni general."
+      }
+    },
+    {
+      "name": {
+        "en": "Drastamat Kanayan (Dro)",
+        "tr": "Drastamat Kanayan (Dro)"
+      },
+      "role": {
+        "en": "Armenian commander who held the Bash Abaran pass.",
+        "tr": "Baş Abaran geçidini tutan Ermeni komutan."
+      }
+    },
+    {
+      "name": {
+        "en": "Noe Zhordania",
+        "tr": "Noe Jordania"
+      },
+      "role": {
+        "en": "Georgian Menshevik leader who headed the National Council that declared Georgia's independence.",
+        "tr": "Gürcistan'ın bağımsızlığını ilan eden Millî Konsey'e başkanlık eden Gürcü Menşevik lider."
+      }
+    },
+    {
+      "name": {
+        "en": "Mammad Amin Rasulzade",
+        "tr": "Memmed Emin Resulzade"
+      },
+      "role": {
+        "en": "Chairman of the Azerbaijani National Council; proclaimed the Azerbaijan Democratic Republic.",
+        "tr": "Azerbaycan Millî Şûrası başkanı; Azerbaycan Demokratik Cumhuriyeti'ni ilan etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Otto von Lossow",
+        "tr": "Otto von Lossow"
+      },
+      "role": {
+        "en": "German general at Batum; signed the Poti agreement placing Georgia under German protection.",
+        "tr": "Batum'daki Alman general; Gürcistan'ı Alman himayesine sokan Poti anlaşmasını imzaladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Leon Trotsky",
+        "tr": "Lev Troçki"
+      },
+      "role": {
+        "en": "Soviet People's Commissar for War; ordered the Czechoslovak Legion disarmed on 25 May.",
+        "tr": "Sovyet Savaş Halk Komiseri; 25 Mayıs'ta Çekoslovak Lejyonu'nun silahsızlandırılmasını emretti."
+      }
+    },
+    {
+      "name": {
+        "en": "Denis Duchêne",
+        "tr": "Denis Duchêne"
+      },
+      "role": {
+        "en": "Commander of the French Sixth Army, broken on the Chemin des Dames on 27 May.",
+        "tr": "27 Mayıs'ta Chemin des Dames'da dağılan Fransız 6. Ordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Robert Lee Bullard",
+        "tr": "Robert Lee Bullard"
+      },
+      "role": {
+        "en": "Commander of the US 1st Division, which made the attack at Cantigny.",
+        "tr": "Cantigny taarruzunu yapan ABD 1. Tümeni'nin komutanı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Chemin des Dames",
+        "tr": "Chemin des Dames"
+      },
+      "definition": {
+        "en": "“The Ladies' Path”: a ridge road north of the Aisne, named after daughters of Louis XV, and the scene of heavy fighting in 1914, 1917 and 1918.",
+        "tr": "“Hanımlar Yolu”: Aisne'nin kuzeyinde, adını XV. Louis'nin kızlarından alan sırt yolu; 1914, 1917 ve 1918'de ağır çarpışmalara sahne oldu."
+      }
+    },
+    {
+      "term": {
+        "en": "Army of Islam (Kafkas İslam Ordusu)",
+        "tr": "Kafkas İslam Ordusu"
+      },
+      "definition": {
+        "en": "An Ottoman-led force of Ottoman regulars and Azerbaijani volunteers, formed in 1918 under Nuri Paşa to take Baku.",
+        "tr": "1918'de Nuri Paşa komutasında Bakü'yü almak için Osmanlı düzenli birlikleri ve Azerbaycanlı gönüllülerden kurulan, Osmanlı komutasındaki kuvvet."
+      }
+    },
+    {
+      "term": {
+        "en": "Czechoslovak Legion",
+        "tr": "Çekoslovak Lejyonu"
+      },
+      "definition": {
+        "en": "An army of Czech and Slovak volunteers, many of them former Austro-Hungarian prisoners, who fought for the Allies in Russia hoping to win an independent state.",
+        "tr": "Çoğu eski Avusturya-Macaristan esiri olan Çek ve Slovak gönüllülerden oluşan, bağımsız bir devlet kazanmak umuduyla Rusya'da İtilaf safında savaşan ordu."
+      }
+    },
+    {
+      "term": {
+        "en": "Condominium",
+        "tr": "Ortak yönetim (kondominyum)"
+      },
+      "definition": {
+        "en": "Joint rule of a territory by two or more states, as the Central Powers imposed on northern Dobruja in 1918.",
+        "tr": "Bir toprağın iki ya da daha fazla devlet tarafından birlikte yönetilmesi; İttifak Devletleri 1918'de Kuzey Dobruca'yı böyle yönetti."
+      }
+    },
+    {
+      "term": {
+        "en": "Catholicos",
+        "tr": "Katolikos"
+      },
+      "definition": {
+        "en": "The supreme patriarch of the Armenian Apostolic Church, whose seat is Etchmiadzin, west of Erivan.",
+        "tr": "Merkezi Erivan'ın batısındaki Eçmiyazin olan Ermeni Apostolik Kilisesi'nin en yüksek ruhani lideri."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Richard G. Hovannisian",
+      "title": "Armenia on the Road to Independence, 1918",
+      "year": "1967",
+      "publisher": "University of California Press"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Firuz Kazemzadeh",
+      "title": "The Struggle for Transcaucasia (1917–1921)",
+      "year": "1951",
+      "publisher": "Philosophical Library"
+    },
+    {
+      "type": "book",
+      "author": "Tadeusz Swietochowski",
+      "title": "Russian Azerbaijan, 1905–1920: The Shaping of National Identity in a Muslim Community",
+      "year": "1985",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Evan Mawdsley",
+      "title": "The Russian Civil War",
+      "year": "1987",
+      "publisher": "Allen & Unwin"
+    },
+    {
+      "type": "book",
+      "author": "Martin Kitchen",
+      "title": "The German Offensives of 1918",
+      "year": "2001",
+      "publisher": "Tempus"
+    },
+    {
+      "type": "book",
+      "author": "David T. Zabecki",
+      "title": "The German 1918 Offensives: A Case Study in the Operational Level of War",
+      "year": "2006",
+      "publisher": "Routledge"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "With Our Backs to the Wall: Victory and Defeat in 1918",
+      "year": "2011",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Holger H. Herwig",
+      "title": "The First World War: Germany and Austria-Hungary 1914–1918",
+      "year": "1997",
+      "publisher": "Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Edward M. Coffman",
+      "title": "The War to End All Wars: The American Military Experience in World War I",
+      "year": "1968",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Glenn E. Torrey",
+      "title": "The Romanian Battlefront in World War I",
+      "year": "2011",
+      "publisher": "University Press of Kansas"
+    },
+    {
+      "type": "web",
+      "title": "Treaty of Batum",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_Batum"
+    },
+    {
+      "type": "web",
+      "title": "Batum Antlaşması",
+      "site": "Vikipedi",
+      "url": "https://tr.wikipedia.org/wiki/Batum_Antla%C5%9Fmas%C4%B1"
+    },
+    {
+      "type": "web",
+      "title": "Treaty of Poti",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Treaty_of_Poti"
+    },
+    {
+      "type": "web",
+      "title": "Declaration of Independence of Azerbaijan",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Declaration_of_Independence_of_Azerbaijan"
+    },
+    {
+      "type": "web",
+      "title": "Azerbaijan",
+      "site": "1914-1918-online: International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/azerbaijan/"
+    },
+    {
+      "type": "web",
+      "title": "Islamic Army of the Caucasus",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Islamic_Army_of_the_Caucasus"
+    },
+    {
+      "type": "web",
+      "title": "Transcaucasian Democratic Federative Republic",
+      "site": "Georgian Encyclopedia",
+      "url": "https://georgianencyclopedia.ge/en/form_eng/284"
+    },
+    {
+      "type": "web",
+      "title": "Elviye-i Selâse",
+      "site": "TDV İslâm Ansiklopedisi",
+      "url": "https://islamansiklopedisi.org.tr/elviye-i-selase"
+    },
+    {
+      "type": "web",
+      "title": "Trebizond Peace Conference",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Trebizond_Peace_Conference"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Three Flags over the Caucasus",
+      "tr": "Kafkasya'da Üç Bayrak"
+    },
+    "logline": {
+      "en": "As Ottoman columns march on Erivan and the Transcaucasian Federation collapses, three peoples declare their independence within three days.",
+      "tr": "Osmanlı kolları Erivan'a yürür ve Maverâ-yı Kafkas Federasyonu çökerken, üç halk üç gün içinde bağımsızlığını ilan eder."
+    },
+    "focus": "The dissolution of the Transcaucasian Federation and the birth of Georgia, Azerbaijan and Armenia on 26–28 May 1918, with the Batum conference, the Ottoman advance and the battle of Sardarabad as the forces driving it. Chosen because it is the month's defining development for the Ottoman and Caucasian story, and because the words on screen can come from the three declarations themselves.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Batum, a hall near the harbour: the Ottoman and Transcaucasian delegations at the conference table",
+        "place": {
+          "en": "Batum",
+          "tr": "Batum"
+        },
+        "date": "1918-05-11",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Establishing shot: Batum harbour under low cloud, oil tanks and cranes in silhouette, an Ottoman flag over a building on the quay. Inside, a long table: Ottoman delegates in fezzes and frock coats, officers in kalpaks; opposite them the Transcaucasian delegates in dark suits. A German general sits a little apart, watching. Halil Bey slides a thick draft treaty across the table; Chkhenkeli reads it, and his face tightens.",
+        "cast": [
+          {
+            "id": "halil",
+            "name": "Halil (Menteşe) Bey",
+            "look": "Ottoman minister of justice, 44, stocky, full dark moustache, red fez, dark frock coat"
+          },
+          {
+            "id": "chkhenkeli",
+            "name": "Akaki Chkhenkeli",
+            "look": "Georgian Menshevik politician, 44, moustache, dark three-piece suit and tie, papers in hand"
+          },
+          {
+            "id": "lossow",
+            "name": "General Otto von Lossow",
+            "look": "German general, about 50, field-grey uniform with red collar patches, peaked cap on the table"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Batum, 11 May 1918. The peace conference opens.",
+            "tr": "Batum, 11 Mayıs 1918. Barış konferansı açılıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "The Ottomans now asked for more than Brest-Litovsk had given: more districts, and the railway to Julfa and Persia.",
+            "tr": "Osmanlılar şimdi Brest-Litovsk'un verdiğinden fazlasını istiyordu: Yeni sancaklar ve Culfa'ya, İran'a giden demiryolu."
+          },
+          {
+            "who": "narrator",
+            "en": "Four days later Ottoman troops took Alexandropol and marched on Erivan.",
+            "tr": "Dört gün sonra Osmanlı birlikleri Gümrü'yü aldı ve Erivan'a yürüdü."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Ararat plain near Sardarabad station, west of Erivan",
+        "place": {
+          "en": "Sardarabad",
+          "tr": "Serdarabad"
+        },
+        "date": "1918-05-22",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Dawn over the Ararat plain: the double peak of Ararat pale on the horizon, a railway line running straight across dry fields. Armenian soldiers in Russian-style tunics and fur papakhas, with villagers carrying old rifles, advance in long, uneven lines. Distant church bells; smoke from burning haystacks drifts across the plain. Ottoman soldiers in cloth kabalak helmets fire from behind the railway embankment. Wide shot at dusk: the embankment empty, the smoke thinning.",
+        "cast": [
+          {
+            "id": "silikyan",
+            "name": "General Movses Silikyan",
+            "look": "Armenian commander, 55, grey moustache, Russian-style general's tunic, papakha fur hat, field glasses"
+          },
+          {
+            "id": "askari",
+            "name": "Ottoman infantryman",
+            "look": "Khaki kabalak cloth helmet wound like a turban, khaki tunic, puttees, Mauser rifle, gaunt and sunburnt"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Sardarabad, west of Erivan, 22 May.",
+            "tr": "Serdarabad, Erivan'ın batısı, 22 Mayıs."
+          },
+          {
+            "who": "narrator",
+            "en": "Soldiers, refugees and villagers counter-attacked. Armenian tradition says the church bells around Etchmiadzin rang to call them.",
+            "tr": "Askerler, mülteciler ve köylüler karşı taarruza geçti. Ermeni geleneğine göre Eçmiyazin çevresindeki kiliselerin çanları onları çağırdı."
+          },
+          {
+            "who": "narrator",
+            "en": "After days of fighting the Ottoman column fell back. Further north, at Karakilisa, the Ottomans won.",
+            "tr": "Günlerce süren çarpışmalardan sonra Osmanlı kolu geri çekildi. Daha kuzeyde, Karakilise'de ise Osmanlılar kazandı."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Tiflis, the hall of the Transcaucasian Seim",
+        "place": {
+          "en": "Tiflis (Tbilisi)",
+          "tr": "Tiflis"
+        },
+        "date": "1918-05-26",
+        "time": "day",
+        "weather": "clear",
+        "visual": "The Seim's hall in Tiflis: tall windows, dusty chandeliers, rows of deputies. The Azerbaijani and Armenian members sit silent as the Georgian deputies rise and file out. In another room the Georgian National Council gathers; Zhordania reads a short text while pens wait over the paper. Outside, a crowd on the steps; a dark-red flag with black and white stripes in its corner lifts in the wind.",
+        "cast": [
+          {
+            "id": "zhordania",
+            "name": "Noe Zhordania",
+            "look": "Georgian Menshevik leader, 49, full grey beard, dark suit, calm and professorial"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Tiflis, 26 May. The Transcaucasian Federation dissolves itself.",
+            "tr": "Tiflis, 26 Mayıs. Maverâ-yı Kafkas Federasyonu kendini feshediyor."
+          },
+          {
+            "who": "caption",
+            "en": "“Henceforth the Georgian people are the bearers of sovereign rights, and Georgia is a fully independent state.”",
+            "tr": "“Bundan böyle Gürcü halkı egemenlik haklarının sahibidir ve Gürcistan tam bağımsız bir devlettir.”",
+            "source": "Act of Independence of Georgia, 26 May 1918, Art. 1"
+          },
+          {
+            "who": "narrator",
+            "en": "Two days later, at Poti, Georgia placed itself under German protection.",
+            "tr": "İki gün sonra Poti'de Gürcistan kendini Alman himayesine soktu."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Tiflis, the Azerbaijani National Council; then the railway station at Ganja",
+        "place": {
+          "en": "Tiflis and Ganja",
+          "tr": "Tiflis ve Gence"
+        },
+        "date": "1918-05-28",
+        "time": "day",
+        "weather": "clear",
+        "visual": "A smaller room in Tiflis with heavy curtains, lamps lit even by day. Members of the Azerbaijani National Council, some in European suits, some in lambskin hats, lean over a table as Rasulzade signs. Hard cut to Ganja: a dusty station platform, Ottoman officers in kalpaks stepping down from a carriage; Nuri Paşa, young and sharp-featured, looks over a crowd of volunteers holding hunting rifles.",
+        "cast": [
+          {
+            "id": "rasulzade",
+            "name": "Mammad Amin Rasulzade",
+            "look": "Azerbaijani leader, 34, dark moustache, dark suit and tie, intense gaze"
+          },
+          {
+            "id": "nuri",
+            "name": "Nuri Paşa",
+            "look": "Ottoman officer in his late twenties, lean, dark moustache, astrakhan kalpak, field uniform with riding boots"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Tiflis, 28 May.",
+            "tr": "Tiflis, 28 Mayıs."
+          },
+          {
+            "who": "caption",
+            "en": "“From this day onward, the Azerbaijani people are the holders of sovereign rights, and Azerbaijan … is a fully independent state.”",
+            "tr": "“Bugünden itibaren Azerbaycan halkı egemenlik haklarının sahibidir; Azerbaycan… tam bağımsız bir devlettir.”",
+            "source": "Declaration of Independence of Azerbaijan, 28 May 1918, Art. 1"
+          },
+          {
+            "who": "narrator",
+            "en": "Baku was in Bolshevik hands. At Ganja, Nuri Paşa had begun raising the Army of Islam to take it.",
+            "tr": "Bakü Bolşeviklerin elindeydi. Gence'de Nuri Paşa onu almak için Kafkas İslam Ordusu'nu kurmaya başlamıştı."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Tiflis, the Armenian National Council at night; then the crowded streets of Erivan",
+        "place": {
+          "en": "Tiflis and Erivan",
+          "tr": "Tiflis ve Erivan"
+        },
+        "date": "1918-05-28",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Night in Tiflis: a dim room thick with cigarette smoke, exhausted men around a table covered with telegrams from the front, one oil lamp. A member reads the declaration aloud while the others stare at a map on which pencilled arrows point at Erivan. Cut to Erivan: refugees sleeping in doorways and courtyards, a child wrapped in a shawl, a church dome black against the stars.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "“…the Armenian National Council declares itself the supreme and only administration for the Armenian provinces.”",
+            "tr": "“…Ermeni Millî Meclisi kendisini Ermeni vilayetlerinin en yüksek ve tek yönetimi ilan eder.”",
+            "source": "Declaration of the Armenian National Council, 28 May 1918"
+          },
+          {
+            "who": "narrator",
+            "en": "Independence had come not as a dream fulfilled, but as the only choice left.",
+            "tr": "Bağımsızlık gerçekleşmiş bir hayal olarak değil, geriye kalan tek seçenek olarak gelmişti."
+          },
+          {
+            "who": "narrator",
+            "en": "On 4 June, at Batum, all three republics signed treaties with the Ottoman Empire. Armenia kept only a small territory around Erivan and Lake Sevan.",
+            "tr": "4 Haziran'da Batum'da üç cumhuriyet de Osmanlı Devleti ile antlaşma imzaladı. Ermenistan'a Erivan ve Gökçe Gölü çevresinde küçük bir toprak kaldı."
+          }
+        ]
+      }
+    ]
+  }
+}

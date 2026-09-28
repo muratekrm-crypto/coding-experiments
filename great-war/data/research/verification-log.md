@@ -1,0 +1,82 @@
+# Verification log (internal)
+
+The session-wide web-search budget (200) ran out early in the research. Items below were flagged
+by the chapter authors as not re-checked online; the fact-check pass must review each one.
+
+## prologue
+- Edirne recaptured 21–22 July 1913 (given as range); 12 executions after Mahmud Şevket Paşa's murder;
+  Liman von Sanders' arrival Dec 1913; Enver retiring "more than a thousand" officers; conspirators' route/weapons.
+- Balkan War refugee numbers given as a range. Ortaylı voices paraphrase his books (no direct quote).
+
+## 1914-08 / 1914-09
+- Most of September not web-checked. Least certain: Liman von Sanders commanding the Ottoman First Army;
+  German officers ordering the Straits closed; "230,000 books" lost at Leuven.
+- Omitted: Enver "let them in", Tirpitz wireless wording, Gallieni taxi remark, Moltke "we have lost the war",
+  Samsonov's last words, Madras death toll.
+
+## 1916-03 / 1916-04 / 1916-05
+- April–May not web-checked. Least certain: £2 million offer at Kut; 14/7 split of 1916 hangings between
+  Beirut and Damascus; Trentino offensive losses; date of Joffre's order (given as March 1916).
+- May quotes Hasan Kayalı and M. Talha Çiçek (books) instead of Ortaylı/Şengör.
+
+## 1916-09 / 1916-10 / 1916-11
+- October–November not web-checked. Franz Joseph "wake me at half past three" marked traditional.
+- Omitted exact casualty figures, Ottoman divisions in the Danube crossing, Nivelle quotes.
+
+## 1917-09 / 1917-10 / 1917-11
+- October–November not web-checked. İsmet Bey commanding III Corps at Beersheba; Antonov-Ovseenko arrest
+  line (Maliantovich memoir, "reported"); several casualty ranges. Haydarpaşa cause marked disputed.
+- Only historian voice: Ortaylı on Haydarpaşa (Hürriyet, 10 Sep 2017).
+
+## 1918-06 / 1918-07 / 1918-08
+- July–August not web-checked. Gouraud order of the day and two Ludendorff memoir lines quoted from memory.
+- Batum film uses narration/captions only.
+
+## 1918-09 / 1918-10
+- Nearly all October not web-checked. Recheck: Tisza's 17 October wording; German text of Karl's manifesto;
+  Baku massacre range; Vittorio Veneto prisoner total; Mustafa Kemal "War Minister" telegram.
+- Mudros film uses narration + treaty-text captions (no Rauf/Calthorpe quotes).
+
+## 1915-01 / 1915-02 / 1915-03
+- ~14 searches (Sarıkamış, Hafız Hakkı, Şengör) then budget exhausted. Kitchener, Keyes, Hamilton quote
+  wordings not re-checked. Ranges: Ottoman losses 18 March, Masuria prisoners (German claim), Canal casualties.
+- Şengör "akılsız" remark on Enver only found on Turkish Wikiquote without original source -> not used.
+- Seyit Onbaşı line marked traditional. Sarıkamış and Canal films: narration/captions only.
+
+## 1914-10 / 1914-11 / 1914-12
+- 13 searches (Black Sea raid, Enver order 22 Oct, Hafız Hakkı diary) then exhausted. Nov–Dec not re-checked.
+- Spot-check quotes: Souchon "powder keg" line; Chater, Miles, Williams letters and the Pope's truce appeal
+  (sources given as "widely quoted", not exact citations).
+- Hedged/omitted: Seddülbahir death toll ("dozens"), Sarıkamış strength/deaths (in January), Bergmann casualties,
+  Dover holly-tree anecdote ("reportedly").
+
+## 1917-06 / 1917-07 / 1917-08
+- 22 searches (June + early Yıldırım dates). July–August not web-checked: Seven Pillars lines, Vaughan diary,
+  the Pope's note, Wilson's reply, Chernov remark. Unverified: ~100 British sorties vs Gothas, Pacelli meeting dates,
+  Mărăști advance depth, Hill 70 and Turin tolls.
+
+## 1915-12 / 1916-01 / 1916-02
+- 8 searches (December). Least certain: Balkanzug date (15 Jan), German army report of 26 Feb (condensed),
+  Ford quote (reported), Kut garrison (range), SPD "about 20". Only voice: Ortaylı's 1981 book on German influence.
+
+## 1915-06 / 1915-07 / 1915-08
+- No web checks at all. Needs checking: wording of Mustafa Kemal's 10 August speech (Anafartalar Tarihçe);
+  "Feyzi Bey" and date Vehip Paşa took over; Ottoman losses at Krithia and Lone Pine; deaths at Nasiriyah,
+  Hull and on Barbaros Hayreddin; prisoners at Novogeorgievsk. Pocket watch in factcheck as disputed.
+
+## 1915-09 / 1915-10 / 1915-11
+- 4 searches. Not re-checked: Nicholas/Alexandra letters wording; the Tsar's order text; Gavrilović speech
+  (reported); Churchill resignation letter; Einstein closing sentence; dates of Baghdad go-ahead (23 Oct) and
+  Skopje's fall (22 Oct). Ctesiphon presented as Nureddin's battle.
+
+## 1916-06 / 1916-07 / 1916-08
+- 10 searches (June). July–August not web-checked. Spot-check: Raws letter and de Lisle's tribute wording;
+  Kermanshah and Hamadan dates; Romani losses (~4,000 prisoners, ~1,100 British/Anzac); XV Corps size (~30,000);
+  Delville Wood roll call (~780 of ~3,150). Voice: Hasan Kayalı (1997 book).
+- Omitted: whether Muş was lost again late August; Kaiser "war is lost"; King Ferdinand Hohenzollern remark.
+
+## 1918-03 / 1918-04 / 1918-05
+- 12 searches: Brest-Litovsk Art. IV, Erzurum, Trabzon talks, Batum and Transcaucasian dates, Michael day-one.
+  Rest from Stevenson, Middlebrook, Reynolds, Hovannisian, Greenhalgh, Bean (spot-check).
+- Hedged: first flu case (4 or 11 March), Ludendorff "punch a hole" (reported), casualty ranges.
+- Omitted: Lenin "obscene peace", Clemenceau/Foch "fine gift", Pétain "capitulate", Brest signatories.

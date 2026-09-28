@@ -1,0 +1,43 @@
+{
+  "id": "test",
+  "title": { "en": "Test Reel", "tr": "Deneme" },
+  "grade": "lamp",
+  "cast": {
+    "berchtold": { "name": { "en": "Count Berchtold", "tr": "Kont Berchtold" }, "coat": 2500136, "trousers": 2302506, "skirt": "frock", "shirtFront": 14472902, "tie": 1118481, "hair": "parted", "hairColor": 9078144, "mustache": "thin", "face": { "jaw": 0.92, "long": 1.06, "nose": 1.15, "brow": 0.85 }, "build": 0.92 },
+    "hoyos": { "name": { "en": "Count Hoyos", "tr": "Kont Hoyos" }, "coat": 1776416, "skirt": "frock", "shirtFront": 14472902, "hair": "short", "hairColor": 3350559, "mustache": "chevron", "face": { "jaw": 1.05 }, "build": 1.0 }
+  },
+  "shots": [
+    {
+      "dur": 7,
+      "set": { "type": "room", "style": "ministry", "time": "night", "rays": 0.6,
+        "furniture": [
+          { "type": "desk", "at": [0, -0.6], "face": 0 },
+          { "type": "chair", "at": [0, -1.35], "face": 0 },
+          { "type": "lamp", "at": [0.62, 0.78, -0.45], "shadow": true, "power": 3.4 },
+          { "type": "inkwell", "at": [-0.45, 0.8, -0.35] },
+          { "type": "bookcase", "at": [-3.2, -3.75], "face": 0 },
+          { "type": "globe", "at": [3.1, -2.9] }
+        ] },
+      "actors": [
+        { "id": "berchtold", "at": [0, -1.15], "face": 0, "pose": "sit_write", "acts": [ { "t": 4.5, "gesture": "sigh", "dur": 1.5 } ] },
+        { "id": "hoyos", "at": [2.4, 1.6], "face": -140, "pose": "behind", "acts": [ { "t": 1.0, "walk": [[1.2, 0.5]] }, { "t": 3.4, "pose": "speak" }, { "t": 3.0, "look": "berchtold" } ] }
+      ],
+      "props": [ { "type": "document", "id": "note", "at": [0.0, 0.8, -0.3], "face": 0, "doc": { "title": "Note to the Royal Serbian Government", "body": "The Royal Serbian Government has tolerated the machinations of various societies and associations directed against the Monarchy..." } } ],
+      "cam": { "type": "wide", "on": "berchtold", "angle": 35, "elev": 14, "move": "push", "frame": 5.2, "fov": 36 },
+      "title": { "t": 0.4, "d": 4, "en": "VIENNA", "tr": "VİYANA", "sub": { "en": "Foreign Ministry, 19 July 1914", "tr": "Dışişleri Bakanlığı, 19 Temmuz 1914" } },
+      "subs": [ { "t": 3.4, "d": 3.2, "who": "hoyos", "en": "The note must be unacceptable.", "tr": "Nota kabul edilemez olmalı." } ]
+    },
+    {
+      "dur": 5,
+      "set": { "type": "room", "style": "ministry", "time": "night",
+        "furniture": [
+          { "type": "desk", "at": [0, -0.6], "face": 0 },
+          { "type": "chair", "at": [0, -1.35], "face": 0 },
+          { "type": "lamp", "at": [0.62, 0.78, -0.45], "shadow": true, "power": 3.4 }
+        ] },
+      "actors": [ { "id": "berchtold", "at": [0, -1.15], "face": 0, "pose": "sit_write", "acts": [ { "t": 1.5, "look": "camera" } ] } ],
+      "cam": { "type": "closeup", "on": "berchtold", "angle": 25, "elev": 4, "move": "push" },
+      "subs": [ { "t": 0.5, "d": 3.8, "who": "narrator", "en": "In the lamplight, the words of the ultimatum took shape.", "tr": "Lamba ışığında ültimatomun cümleleri biçimleniyordu." } ]
+    }
+  ]
+}

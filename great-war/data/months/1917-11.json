@@ -1,0 +1,1202 @@
+{
+  "id": "1917-11",
+  "title": {
+    "en": "Balfour's Letter, Lenin's Revolution",
+    "tr": "Balfour'un Mektubu, Lenin'in Devrimi"
+  },
+  "tagline": {
+    "en": "A British letter backs a Jewish national home in Palestine, the Bolsheviks seize Petrograd, Gaza and Jaffa fall, and massed tanks strike at Cambrai.",
+    "tr": "Bir İngiliz mektubu Filistin'de bir Yahudi yurduna destek veriyor, Bolşevikler Petrograd'ı ele geçiriyor, Gazze ve Yafa düşüyor, Cambrai'de tanklar kitle hâlinde saldırıyor."
+  },
+  "lead": {
+    "en": "November 1917 changed the shape of the century. On the 2nd the British foreign secretary, Arthur Balfour, signed a short letter telling Lord Rothschild that the government viewed “with favour the establishment in Palestine of a national home for the Jewish people”, while promising to protect the rights of the country's non-Jewish majority. Five days later the Bolsheviks overthrew Kerensky's Provisional Government in Petrograd, took the Winter Palace and issued decrees on peace and land. By the end of the month they had published the Allies' secret treaties, Sykes–Picot among them, and asked Germany for an armistice. In Palestine Allenby's army broke the Gaza line and took Jaffa. In Italy the retreat stopped on the Piave. Haig's Flanders offensive ended at Passchendaele, and at Cambrai hundreds of tanks broke into the Hindenburg Line before a German counter-attack took most of the ground back. In Paris, Georges Clemenceau took power promising war and nothing but war.",
+    "tr": "Kasım 1917, yüzyılın biçimini değiştirdi. Ayın 2'sinde İngiliz Dışişleri Bakanı Arthur Balfour, Lord Rothschild'e hitaben yazılmış kısa bir mektubu imzaladı. Mektupta hükümetin “Filistin'de Yahudi halkı için bir milli yurt kurulmasını olumlu karşıladığı” bildiriliyor, ülkenin Yahudi olmayan çoğunluğunun haklarının korunacağı da vaat ediliyordu. Beş gün sonra Bolşevikler Petrograd'da Kerenski'nin Geçici Hükümeti'ni devirdi, Kışlık Saray'ı ele geçirdi, barış ve toprak kararnamelerini ilan etti. Ay sonuna kadar Sykes-Picot da dahil olmak üzere İtilaf Devletleri'nin gizli antlaşmalarını yayımlamış ve Almanya'dan ateşkes istemişlerdi. Filistin'de Allenby'nin ordusu Gazze hattını kırıp Yafa'yı aldı. İtalya'da geri çekiliş Piave'de durdu. Haig'in Flandre taarruzu Passchendaele'de sona erdi; Cambrai'de ise yüzlerce tank Hindenburg Hattı'nı yardı, ama bir Alman karşı taarruzu kazanılan toprakların çoğunu geri aldı. Paris'te Georges Clemenceau, savaştan ve yalnızca savaştan söz ederek iktidara geldi."
+  },
+  "context": {
+    "en": "As November began, the Allies were on the defensive almost everywhere except the Middle East. Italy was in full retreat after Caporetto and needed British and French divisions. Russia's army had almost stopped fighting, and in Petrograd the Bolshevik-led Military Revolutionary Committee was openly preparing to take power. In Flanders the Canadians were closing on Passchendaele; the Americans had only a few divisions in France. In Palestine Beersheba had fallen on 31 October, and the Ottoman line to Gaza was about to be rolled up. In London the War Cabinet, after months of lobbying by the Zionist leader Chaim Weizmann and his allies, had approved on 31 October a declaration of support for a Jewish national home in Palestine.",
+    "tr": "Kasım başladığında İtilaf Devletleri Ortadoğu dışında hemen her yerde savunmadaydı. Caporetto'dan sonra tam bir geri çekilme içindeki İtalya'nın İngiliz ve Fransız tümenlerine ihtiyacı vardı. Rus ordusu neredeyse savaşmayı bırakmıştı; Petrograd'da Bolşeviklerin yönettiği Askerî Devrim Komitesi iktidarı almaya açıkça hazırlanıyordu. Flandre'da Kanadalılar Passchendaele'ye yaklaşıyordu; Amerikalıların Fransa'da ancak birkaç tümeni vardı. Filistin'de Birüssebi 31 Ekim'de düşmüştü ve Gazze'ye uzanan Osmanlı hattı kanattan sarılmak üzereydi. Londra'da Savaş Kabinesi, Siyonist önder Chaim Weizmann ve çevresinin aylar süren lobi faaliyetinden sonra, 31 Ekim'de Filistin'de bir Yahudi milli yurduna destek veren bir bildiriyi onaylamıştı."
+  },
+  "events": [
+    {
+      "date": "1917-11-01/1917-11-07",
+      "place": {
+        "en": "Gaza and the Gaza–Beersheba line",
+        "tr": "Gazze ve Gazze–Birüssebi hattı"
+      },
+      "front": "palestine",
+      "importance": 3,
+      "title": {
+        "en": "Third Battle of Gaza: the line breaks",
+        "tr": "Üçüncü Gazze Muharebesi: hat kırılıyor"
+      },
+      "body": {
+        "en": "With Beersheba taken, Allenby tightened the vice. On the night of 1–2 November the infantry of XXI Corps attacked Gaza's coastal defences at Umbrella Hill and toward Sheikh Hasan, supported by warships offshore, pinning the Ottoman reserves to the town. Inland, fierce fighting at Tel el-Khuweilfe, in the hills north of Beersheba, drew in more Ottoman troops, and on 6 November the British broke through at Hareira and Tel esh-Sheria in the centre of the line. With the line turned from the east, the Ottoman command ordered Gaza evacuated. The garrison slipped away in the night, and on 7 November British troops entered a ruined, empty town that had held out through two battles in the spring. The Ottoman Seventh and Eighth Armies fell back north, fighting rearguard actions, while Allenby's mounted divisions tried and failed to cut them off.",
+        "tr": "Birüssebi'nin alınmasıyla Allenby mengeneyi sıktı. 1–2 Kasım gecesi XXI. Kolordu'nun piyadeleri, açıktaki savaş gemilerinin desteğiyle Gazze'nin sahil savunmalarına, Umbrella Tepesi'ne ve Şeyh Hasan yönüne saldırdı; böylece Osmanlı ihtiyatlarını şehre bağladı. İç kesimde Birüssebi'nin kuzeyindeki tepelerde, Tel el-Huveylife'de süren çetin çarpışmalar daha fazla Osmanlı birliğini üzerine çekti. 6 Kasım'da İngilizler hattın ortasında, Hareyre ve Tel eş-Şeria'da yarma yaptı. Hattın doğudan çevrilmesi üzerine Osmanlı komutanlığı Gazze'nin boşaltılmasını emretti. Garnizon gece sessizce çekildi; 7 Kasım'da İngiliz birlikleri, ilkbaharda iki muharebeye direnmiş olan harap ve bomboş şehre girdi. Osmanlı 7. ve 8. orduları artçı muharebeleri vererek kuzeye çekildi; Allenby'nin atlı tümenleri onların yolunu kesmeye çalıştıysa da başaramadı."
+      }
+    },
+    {
+      "date": "1917-11-02",
+      "place": {
+        "en": "London, Foreign Office",
+        "tr": "Londra, Dışişleri Bakanlığı"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "The Balfour Declaration",
+        "tr": "Balfour Deklarasyonu"
+      },
+      "body": {
+        "en": "On 31 October the War Cabinet approved a text that had been drafted and redrafted since the summer, and on 2 November Arthur Balfour signed it as a letter to Walter, 2nd Baron Rothschild, asking him to pass it on to the Zionist Federation. It said that His Majesty's Government “view with favour the establishment in Palestine of a national home for the Jewish people” and would “use their best endeavours” to achieve it, on the understanding that “nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine”. The only Jewish member of the cabinet, Edwin Montagu, fought it as a threat to Jews elsewhere. The motives were mixed: sympathy for Zionism among ministers, the hope of rallying Jewish opinion in America and Russia, and the strategic wish for a British Palestine beside the Suez Canal. Palestine was still Ottoman; about nine-tenths of its roughly 700,000 people were Arabs, Muslim and Christian, and they were not consulted. The text appeared in the press on 9 November.",
+        "tr": "31 Ekim'de Savaş Kabinesi yazdan beri defalarca yazılıp düzeltilen bir metni onayladı; 2 Kasım'da Arthur Balfour bu metni, Siyonist Federasyonu'na iletmesini rica ettiği 2. Baron Walter Rothschild'e hitaben bir mektup olarak imzaladı. Mektupta Majestelerinin Hükümeti'nin “Filistin'de Yahudi halkı için bir milli yurt kurulmasını olumlu karşıladığı” ve bu amaca ulaşmak için “elinden gelen çabayı göstereceği” belirtiliyor, ancak “Filistin'de mevcut Yahudi olmayan toplulukların medeni ve dinî haklarına halel getirecek hiçbir şey yapılmayacağının açıkça anlaşıldığı” ekleniyordu. Kabinenin tek Yahudi üyesi Edwin Montagu, bildiriye başka ülkelerdeki Yahudiler için bir tehdit olduğu gerekçesiyle karşı çıktı. Güdüler karışıktı: bakanların Siyonizme duyduğu sempati, Amerika'daki ve Rusya'daki Yahudi kamuoyunu kazanma umudu ve Süveyş Kanalı'nın yanı başında bir İngiliz Filistin'i isteyen stratejik hesap. Filistin hâlâ Osmanlı toprağıydı; yaklaşık 700.000 kişilik nüfusunun onda dokuzu Müslüman ve Hristiyan Araplardı ve onlara hiçbir şey sorulmadı. Metin 9 Kasım'da basında yayımlandı."
+      }
+    },
+    {
+      "date": "1917-11-05/1917-11-07",
+      "place": {
+        "en": "Rapallo, Italy",
+        "tr": "Rapallo, İtalya"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Rapallo: the Supreme War Council is born",
+        "tr": "Rapallo: Yüksek Savaş Konseyi kuruluyor"
+      },
+      "body": {
+        "en": "As the Italian army reeled back, Lloyd George, Painlevé and the Italian leaders met at Rapallo on the Ligurian coast. Britain and France agreed to send divisions to Italy, eventually six French and five British, and on 7 November the three governments set up a Supreme War Council, to sit at Versailles, with a permanent military representative from each ally. Lloyd George wanted to coordinate Allied strategy, and also to gain some control over his own generals, Haig and Robertson, whose Flanders offensive he distrusted. In a speech in Paris on 12 November he said as much, lamenting the appalling casualty lists of the Western Front. The council was a first step toward the single Allied command that would finally be created, under Foch, in the crisis of spring 1918.",
+        "tr": "İtalyan ordusu sarsılarak geri çekilirken Lloyd George, Painlevé ve İtalyan liderler Liguria kıyısındaki Rapallo'da bir araya geldi. İngiltere ve Fransa İtalya'ya tümen göndermeyi kabul etti; bunlar sonunda altı Fransız ve beş İngiliz tümenini buldu. 7 Kasım'da üç hükümet, Versailles'da toplanacak ve her müttefikin daimî bir askerî temsilcisinin bulunacağı bir Yüksek Savaş Konseyi kurdu. Lloyd George hem müttefik stratejisini eşgüdümlemek hem de Flandre taarruzuna güvenmediği kendi generalleri Haig ve Robertson üzerinde bir denetim kurmak istiyordu. 12 Kasım'da Paris'te yaptığı konuşmada Batı Cephesi'nin korkunç kayıp listelerinden yakınarak bunu açıkça ima etti. Konsey, 1918 ilkbaharındaki bunalımda Foch'un komutasında nihayet kurulacak olan tek müttefik komutanlığına doğru atılmış ilk adımdı."
+      }
+    },
+    {
+      "date": "1917-11-06/1917-11-10",
+      "time": "06:00",
+      "place": {
+        "en": "Passchendaele ridge",
+        "tr": "Passchendaele sırtı"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Passchendaele taken; the Flanders offensive ends",
+        "tr": "Passchendaele alınıyor; Flandre taarruzu sona eriyor"
+      },
+      "body": {
+        "en": "At 06:00 on 6 November the Canadians attacked again and within about three hours took the heap of brick dust that had been Passchendaele village. On 10 November a final push secured more of the ridge, and Haig closed the offensive. The Third Battle of Ypres had lasted more than three months and moved the line forward about eight kilometres. Its cost is still argued over: British Empire casualties are usually put at 240,000–275,000, German losses at anything from about 217,000 to 400,000, depending on how they are counted. The Canadians alone lost almost 16,000 men in their fortnight, close to Currie's forecast. The narrow salient won was so exposed that it would be given up without a fight during the German offensive of April 1918.",
+        "tr": "6 Kasım'da saat 06.00'da Kanadalılar yeniden taarruz etti ve yaklaşık üç saat içinde, bir zamanlar Passchendaele köyü olan tuğla tozu yığınını ele geçirdi. 10 Kasım'daki son bir hamleyle sırtın bir bölümü daha alındı ve Haig taarruzu durdurdu. Üçüncü Ypres Muharebesi üç aydan uzun sürmüş, cephe hattını yaklaşık sekiz kilometre ileri taşımıştı. Bedeli hâlâ tartışılıyor: İngiliz İmparatorluğu'nun kayıpları genellikle 240.000–275.000, Almanlarınki ise nasıl hesaplandığına göre 217.000 ile 400.000 arasında gösteriliyor. Yalnızca Kanadalılar iki haftada, Currie'nin tahminine çok yakın biçimde, 16.000'e yakın kayıp verdi. Kazanılan dar çıkıntı öylesine açıktaydı ki Nisan 1918'deki Alman taarruzu sırasında çarpışmadan terk edilecekti."
+      }
+    },
+    {
+      "date": "1917-11-07/1917-11-08",
+      "place": {
+        "en": "Petrograd, Winter Palace",
+        "tr": "Petrograd, Kışlık Saray"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "The October Revolution: the Bolsheviks take power",
+        "tr": "Ekim Devrimi: Bolşevikler iktidarı alıyor"
+      },
+      "body": {
+        "en": "In the small hours of 7 November (25 October by the Julian calendar, hence the “October” Revolution), Red Guards, sailors and soldiers obeying the Military Revolutionary Committee occupied the bridges, railway stations, telephone exchange and state bank of Petrograd, almost without a shot. At 10:00 Lenin issued a proclamation “To the Citizens of Russia” announcing that the Provisional Government had been deposed. Kerensky had already left the city by car to look for loyal troops. His ministers held out in the Winter Palace, guarded by officer cadets, Cossacks and a women's battalion, who drifted away as the evening wore on. At 21:40 the cruiser *Aurora*, anchored in the Neva, fired a blank round as a signal; the guns of the Peter and Paul Fortress later fired a few live shells. Soon after 02:00 on 8 November the attackers found the room where the ministers sat and arrested them. The casualties of the day were counted in handfuls.",
+        "tr": "7 Kasım'ın ilk saatlerinde (Jülyen takvimine göre 25 Ekim; devrimin “Ekim” diye anılması bundandır) Askerî Devrim Komitesi'ne bağlı Kızıl Muhafızlar, denizciler ve askerler Petrograd'ın köprülerini, tren istasyonlarını, telefon santralini ve devlet bankasını neredeyse tek kurşun atmadan ele geçirdi. Saat 10.00'da Lenin, Geçici Hükümet'in devrildiğini duyuran “Rusya Yurttaşlarına” başlıklı bildiriyi yayımladı. Kerenski sadık birlikler bulmak için şehirden otomobille çoktan ayrılmıştı. Bakanları, harbiyeli subay adayları, Kazaklar ve bir kadın taburunun koruduğu Kışlık Saray'da direndi; ama akşam ilerledikçe muhafızlar birer birer dağıldı. Saat 21.40'ta Neva'da demirli *Aurora* kruvazörü işaret olarak bir kuru sıkı atış yaptı; Petro-Pavlovsk Kalesi'nin topları daha sonra birkaç gerçek mermi attı. 8 Kasım saat 02.00'yi biraz geçe saldıranlar bakanların oturduğu odayı buldu ve onları tutukladı. Günün kayıpları bir elin parmaklarıyla sayılacak kadardı."
+      }
+    },
+    {
+      "date": "1917-11-08",
+      "place": {
+        "en": "Smolny Institute, Petrograd",
+        "tr": "Smolnıy Enstitüsü, Petrograd"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "Decrees on Peace and Land; Lenin heads the government",
+        "tr": "Barış ve Toprak kararnameleri; Lenin hükümetin başında"
+      },
+      "body": {
+        "en": "The Second All-Russian Congress of Soviets had opened at the Smolny Institute late on 7 November. Most Mensheviks and Right Socialist Revolutionaries walked out in protest at the armed seizure, leaving the Bolsheviks and Left SRs in control. On the evening of 8 November Lenin read out two decrees. The Decree on Peace called on all the warring peoples and their governments to open talks at once for “a just, democratic peace” without annexations or indemnities. The Decree on Land abolished private ownership of the landed estates and handed them to peasant committees, largely adopting the Socialist Revolutionaries' own programme and legalising the land seizures already under way in the villages. The congress then approved a new government, the Council of People's Commissars (Sovnarkom), with Lenin as chairman and Trotsky as commissar for foreign affairs, to rule until the Constituent Assembly met.",
+        "tr": "İkinci Tüm Rusya Sovyetler Kongresi 7 Kasım gecesi geç saatlerde Smolnıy Enstitüsü'nde açılmıştı. Menşeviklerin ve Sağ Sosyalist Devrimcilerin çoğu silahlı el koymayı protesto ederek salonu terk etti; kongre Bolşeviklerle Sol SR'lere kaldı. 8 Kasım akşamı Lenin iki kararname okudu. Barış Kararnamesi, savaşan bütün halkları ve hükümetlerini ilhaksız ve tazminatsız “adil, demokratik bir barış” için derhâl görüşmelere başlamaya çağırıyordu. Toprak Kararnamesi büyük toprak mülklerinde özel mülkiyeti kaldırıyor ve bu toprakları köylü komitelerine devrediyordu; böylece büyük ölçüde Sosyalist Devrimcilerin kendi programını benimsiyor, köylerde zaten başlamış olan toprak işgallerini de yasallaştırıyordu. Kongre ardından yeni bir hükümeti, başkanlığını Lenin'in yaptığı ve Troçki'nin dışişlerinden sorumlu halk komiseri olduğu Halk Komiserleri Konseyi'ni (Sovnarkom) onayladı. Bu hükümet Kurucu Meclis toplanana dek görev yapacaktı."
+      }
+    },
+    {
+      "date": "1917-11-08/1917-11-10",
+      "place": {
+        "en": "Peschiera and the Piave",
+        "tr": "Peschiera ve Piave"
+      },
+      "front": "italian",
+      "importance": 2,
+      "title": {
+        "en": "Diaz replaces Cadorna; Italy stands on the Piave",
+        "tr": "Diaz, Cadorna'nın yerine geçiyor; İtalya Piave'de direniyor"
+      },
+      "body": {
+        "en": "On 8 November, at Peschiera on Lake Garda, King Victor Emmanuel III met the Allied leaders and assured them that Italy would stand on the Piave. The same day General Armando Diaz, a quiet Neapolitan staff officer, was appointed to replace Cadorna, who was moved to the new Supreme War Council. Diaz set about repairing the army: more leave, better food, less brutal discipline, and propaganda that explained to peasant soldiers what they were fighting for. By 9–10 November the last units of the retreating army were behind the Piave, their line anchored in the north on the Monte Grappa massif. Austro-German attacks on the Grappa and across the river went on for weeks, but the line held, while French and British divisions took up positions behind it.",
+        "tr": "8 Kasım'da Garda Gölü kıyısındaki Peschiera'da Kral III. Vittorio Emanuele müttefik liderlerle görüştü ve İtalya'nın Piave'de direneceği güvencesini verdi. Aynı gün, Napolili, sakin mizaçlı bir kurmay subay olan General Armando Diaz, yeni Yüksek Savaş Konseyi'ne gönderilen Cadorna'nın yerine atandı. Diaz orduyu onarmaya girişti: daha fazla izin, daha iyi yiyecek, daha az acımasız bir disiplin ve köylü askerlere ne için savaştıklarını anlatan bir propaganda. 9–10 Kasım'da geri çekilen ordunun son birlikleri de Piave'nin gerisine geçmişti; hat kuzeyde Grappa Dağı kütlesine dayanıyordu. Avusturya-Alman kuvvetlerinin Grappa'ya ve nehrin karşısına saldırıları haftalarca sürdü, ama hat dayandı; bu arada Fransız ve İngiliz tümenleri hattın gerisinde mevzilendi."
+      }
+    },
+    {
+      "date": "1917-11-12/1917-11-15",
+      "place": {
+        "en": "Pulkovo heights and Moscow",
+        "tr": "Pulkovo tepeleri ve Moskova"
+      },
+      "front": "revolution",
+      "importance": 2,
+      "title": {
+        "en": "The new regime fights for its life",
+        "tr": "Yeni rejim var olma savaşı veriyor"
+      },
+      "body": {
+        "en": "Kerensky persuaded General Pyotr Krasnov to march on Petrograd with a few hundred Cossacks. They took Tsarskoe Selo, but on 12 November (30 October, Julian) they were stopped on the Pulkovo heights by sailors, Red Guards and soldiers, and Kerensky went into hiding and, eventually, exile. In Petrograd a rising of officer cadets was put down. In Moscow the fighting was far bloodier: for a week Red Guards and Bolshevik soldiers fought in the streets and around the Kremlin, which was shelled, until its defenders surrendered on 15 November. Hundreds died. Within weeks Soviet power had spread along the railways to most cities of central and northern Russia, while Ukraine, Finland, the Caucasus and the Cossack lands went their own ways.",
+        "tr": "Kerenski, General Pyotr Krasnov'u birkaç yüz Kazak atlısıyla Petrograd üzerine yürümeye ikna etti. Kazaklar Tsarskoye Selo'yu aldı; ama 12 Kasım'da (Jülyen takvimine göre 30 Ekim) Pulkovo tepelerinde denizciler, Kızıl Muhafızlar ve askerler tarafından durduruldular. Kerenski önce saklandı, sonra ülkeyi terk etti. Petrograd'da harbiyelilerin çıkardığı bir ayaklanma bastırıldı. Moskova'daki çarpışmalar çok daha kanlıydı: Kızıl Muhafızlar ve Bolşevik askerler bir hafta boyunca sokaklarda ve topa tutulan Kremlin çevresinde savaştı; Kremlin'in savunucuları ancak 15 Kasım'da teslim oldu. Yüzlerce kişi öldü. Birkaç hafta içinde Sovyet iktidarı demiryolları boyunca Orta ve Kuzey Rusya'nın şehirlerinin çoğuna yayıldı; Ukrayna, Finlandiya, Kafkasya ve Kazak toprakları ise kendi yollarına gitti."
+      }
+    },
+    {
+      "date": "1917-11-13/1917-11-16",
+      "place": {
+        "en": "El Mughar, Junction Station and Jaffa",
+        "tr": "El Mughar, Kavşak İstasyonu ve Yafa"
+      },
+      "front": "palestine",
+      "importance": 2,
+      "title": {
+        "en": "Junction Station and Jaffa fall",
+        "tr": "Kavşak İstasyonu ve Yafa düşüyor"
+      },
+      "body": {
+        "en": "Allenby's army pursued the retreating Ottomans up the coastal plain. On 8 November at Huj, British yeomanry charged and captured a battery of Austrian and Ottoman guns covering the retreat. On 13 November mounted troops and infantry stormed the ridge at El Mughar, and the next day they took Junction Station, where the branch line to Jerusalem left the main railway, splitting the Ottoman Seventh Army in the Judean hills from the Eighth Army near the coast. On 16 November the New Zealand Mounted Rifles rode into Jaffa unopposed. Allenby then turned east toward Jerusalem, but the winter rains had begun, and the fighting in the hills around Nebi Samwil in the last ten days of the month was bitter and indecisive. The Ottoman defence was bending, but not yet broken.",
+        "tr": "Allenby'nin ordusu geri çekilen Osmanlı birliklerini sahil ovası boyunca kovaladı. 8 Kasım'da Huj'da İngiliz yeomanry süvarileri, geri çekilişi koruyan Avusturya ve Osmanlı toplarından oluşan bir bataryaya hücum edip ele geçirdi. 13 Kasım'da atlı birlikler ve piyade El Mughar sırtını bastırdı; ertesi gün Kudüs'e giden şube hattının ana demiryolundan ayrıldığı Kavşak İstasyonu'nu (Vadi Sarar) aldılar. Böylece Yahudiye tepelerindeki Osmanlı 7. Ordusu ile sahildeki 8. Ordu birbirinden ayrıldı. 16 Kasım'da Yeni Zelanda Atlı Tüfekçileri direnişle karşılaşmadan Yafa'ya girdi. Allenby ardından doğuya, Kudüs'e yöneldi; ama kış yağmurları başlamıştı ve ayın son on gününde Nebi Samvil çevresindeki tepelerde süren çarpışmalar çetin ve sonuçsuz geçti. Osmanlı savunması eğiliyordu, ama henüz kırılmamıştı."
+      }
+    },
+    {
+      "date": "1917-11-16",
+      "place": {
+        "en": "Paris",
+        "tr": "Paris"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Clemenceau takes power: “War, nothing but war”",
+        "tr": "Clemenceau iktidarda: “Savaş, yalnızca savaş”"
+      },
+      "body": {
+        "en": "Painlevé's government fell on 13 November, defeated in the Chamber of Deputies. President Raymond Poincaré, who had long clashed with him, turned to the 76-year-old Georges Clemenceau, nicknamed “the Tiger”. Clemenceau formed a small cabinet on 16 November and kept the War Ministry for himself. On 20 November he told the Chamber that his government came before it with “the single thought of total war” and promised to pursue defeatists and traitors: no more pacifist campaigns, no more German intrigues, “war, nothing but war”. The former prime minister Joseph Caillaux, who had favoured a compromise peace, was soon under investigation. Clemenceau visited the trenches constantly, in a battered hat and gaiters, and gave France a leader who would not bargain. He would lead the country to victory.",
+        "tr": "Painlevé hükümeti 13 Kasım'da Temsilciler Meclisi'nde yenilgiye uğrayarak düştü. Cumhurbaşkanı Raymond Poincaré, uzun zamandır anlaşamadığı 76 yaşındaki “Kaplan” lakaplı Georges Clemenceau'ya döndü. Clemenceau 16 Kasım'da küçük bir kabine kurdu ve Savaş Bakanlığı'nı kendisine ayırdı. 20 Kasım'da Meclis'e, hükümetinin karşılarına “topyekûn savaşın tek düşüncesiyle” çıktığını söyledi; bozguncuların ve hainlerin peşine düşeceğine söz verdi: artık pasifist kampanya yok, Alman entrikası yok, “savaş, yalnızca savaş”. Uzlaşmacı bir barıştan yana olan eski başbakan Joseph Caillaux kısa süre sonra soruşturmaya uğradı. Eski şapkası ve tozluklarıyla durmadan siperleri dolaşan Clemenceau, Fransa'ya pazarlık etmeyecek bir önder verdi. Ülkeyi zafere o götürecekti."
+      }
+    },
+    {
+      "date": "1917-11-18",
+      "place": {
+        "en": "Baghdad and Tikrit",
+        "tr": "Bağdat ve Tikrit"
+      },
+      "front": "mesopotamia",
+      "importance": 1,
+      "title": {
+        "en": "Tikrit taken; Maude dies in Baghdad",
+        "tr": "Tikrit alınıyor; Maude Bağdat'ta ölüyor"
+      },
+      "body": {
+        "en": "Early in November Maude's troops pushed up the Tigris and, after a sharp fight on 5 November, took Tikrit, about 150 kilometres north-west of Baghdad up the Tigris. It was his last success. On 18 November Maude died of cholera in Baghdad, reportedly a few days after drinking milk at a reception given in his honour at a Jewish school in the city; he was 53. He had rebuilt the army defeated at Kut and taken Baghdad, and he was succeeded by Lieutenant-General William Marshall. For the Ottomans, Tikrit was one more step in a slow retreat toward Mosul, conducted by Halil Paşa's Sixth Army, which had lost its hope of real reinforcement once the Yıldırım divisions were sent to Palestine.",
+        "tr": "Kasım başında Maude'un birlikleri Dicle boyunca ilerledi ve 5 Kasım'daki çetin bir çarpışmadan sonra Dicle boyunca Bağdat'ın yaklaşık 150 kilometre kuzeybatısındaki Tikrit'i aldı. Bu, onun son başarısıydı. 18 Kasım'da Maude Bağdat'ta koleradan öldü; rivayete göre birkaç gün önce şehirdeki bir Yahudi okulunda onuruna verilen bir kabulde süt içmişti. 53 yaşındaydı. Kûtülamâre'de yenilen orduyu yeniden kurmuş ve Bağdat'ı almıştı; yerine Korgeneral William Marshall geçti. Osmanlılar için Tikrit, Halil Paşa'nın 6. Ordusu'nun Musul'a doğru yavaş geri çekilişinde bir adım daha demekti. Yıldırım tümenleri Filistin'e gönderildiğinden beri bu ordunun gerçek bir takviye alma umudu kalmamıştı."
+      }
+    },
+    {
+      "date": "1917-11-20",
+      "time": "06:20",
+      "place": {
+        "en": "Cambrai, Hindenburg Line",
+        "tr": "Cambrai, Hindenburg Hattı"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Cambrai: the tanks break in",
+        "tr": "Cambrai: tanklar hattı yarıyor"
+      },
+      "body": {
+        "en": "At 06:20 on 20 November, south-west of Cambrai, Sir Julian Byng's Third Army attacked the Hindenburg Line without the usual days of warning bombardment. Some 476 tanks, 378 of them fighting machines, led six infantry divisions forward through the morning mist, crushing paths through the deep wire and dropping bundles of brushwood (fascines) to cross the wide trenches. The guns opened fire only at zero hour, their targets registered in advance by map, survey and calibration rather than by ranging shots. In a few hours the British advanced up to six kilometres. At Flesquières, however, German field guns knocked out many tanks, and by nightfall about 180 were out of action, most from breakdowns and ditching rather than enemy fire. No fresh reserves were ready to exploit the gap, and the cavalry could not get through. In Britain church bells were rung on 23 November to celebrate a victory, for the first time in the war.",
+        "tr": "20 Kasım'da saat 06.20'de, Cambrai'nin güneybatısında, Sir Julian Byng'in 3. Ordusu alışılmış günlerce süren uyarıcı bombardıman olmaksızın Hindenburg Hattı'na taarruz etti. 378'i muharebe tankı olmak üzere yaklaşık 476 tank, sabah sisinin içinden altı piyade tümenine öncülük etti; derin tel örgülerde yollar açtı, geniş siperleri geçmek için çalı demetleri (fasin) bıraktı. Toplar ancak taarruz saatinde ateş açtı; hedefleri deneme atışlarıyla değil, harita, ölçüm ve kalibrasyonla önceden belirlenmişti. İngilizler birkaç saat içinde altı kilometreye kadar ilerledi. Ancak Flesquières'de Alman sahra topları birçok tankı vurdu; akşama kadar 180 kadar tank saf dışı kalmıştı, çoğu düşman ateşinden değil arızadan ya da hendeğe saplanmaktan. Açılan gediği genişletecek taze ihtiyatlar hazır değildi, süvari de geçemedi. İngiltere'de savaş boyunca ilk kez bir zafer kutlamak için 23 Kasım'da kilise çanları çalındı."
+      }
+    },
+    {
+      "date": "1917-11-23",
+      "place": {
+        "en": "Petrograd",
+        "tr": "Petrograd"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "The Bolsheviks publish the secret treaties",
+        "tr": "Bolşevikler gizli antlaşmaları yayımlıyor"
+      },
+      "body": {
+        "en": "True to its promise of open diplomacy, the new government began to publish the secret agreements found in the archives of the Russian foreign ministry. From 23 November (10 November, Julian), Trotsky's commissariat printed them in *Izvestia* and *Pravda*: the 1915 agreement promising Istanbul and the Straits to Russia, the Treaty of London that had bought Italy's entry into the war, and the 1916 Sykes–Picot agreement dividing the Ottoman Arab provinces into British and French spheres. British newspapers, led by the *Manchester Guardian*, soon reprinted the texts. The revelations embarrassed London and Paris, fed American suspicion of Allied war aims, and handed Ottoman propaganda a weapon: in early December Cemal Paşa used Sykes–Picot to warn the Arabs that Britain and France meant to divide their lands between them.",
+        "tr": "Açık diplomasi vaadine sadık kalan yeni hükümet, Rus Dışişleri Bakanlığı arşivlerinde bulunan gizli antlaşmaları yayımlamaya başladı. 23 Kasım'dan (Jülyen takvimine göre 10 Kasım) itibaren Troçki'nin halk komiserliği bunları *İzvestiya* ve *Pravda*'da bastı: İstanbul'u ve Boğazları Rusya'ya vaat eden 1915 anlaşması, İtalya'nın savaşa girmesini satın alan Londra Antlaşması ve Osmanlı'nın Arap vilayetlerini İngiliz ve Fransız nüfuz bölgelerine bölen 1916 tarihli Sykes-Picot Antlaşması. Başta *Manchester Guardian* olmak üzere İngiliz gazeteleri kısa süre sonra metinleri yeniden yayımladı. İfşaatlar Londra'yı ve Paris'i utandırdı, Amerika'nın müttefiklerin savaş amaçlarına duyduğu kuşkuyu besledi ve Osmanlı propagandasının eline bir silah verdi: Cemal Paşa aralık başında Sykes-Picot'yu kullanarak Araplara, İngiltere ve Fransa'nın topraklarını aralarında paylaşmak niyetinde olduğunu duyurdu."
+      }
+    },
+    {
+      "date": "1917-11-25",
+      "place": {
+        "en": "Across Russia",
+        "tr": "Rusya genelinde"
+      },
+      "front": "revolution",
+      "importance": 2,
+      "title": {
+        "en": "Russia votes for a Constituent Assembly",
+        "tr": "Rusya Kurucu Meclis için sandığa gidiyor"
+      },
+      "body": {
+        "en": "The elections to the Constituent Assembly, long promised by the Provisional Government, went ahead from 25 November (12 November, Julian). More than 40 million people voted, in what was for its time a remarkably open election held amid war and upheaval. The result was a blow to the Bolsheviks. They won roughly a quarter of the vote, strongest in the cities and among the soldiers of the northern and western fronts, while the Socialist Revolutionaries, the peasants' party, won around 40 per cent and the largest bloc of seats. National parties did well in Ukraine, the Caucasus and elsewhere. Lenin's answer came in January 1918, when the Assembly met once and was dispersed by force.",
+        "tr": "Geçici Hükümet'in uzun süredir vaat ettiği Kurucu Meclis seçimleri 25 Kasım'dan (Jülyen takvimine göre 12 Kasım) itibaren yapıldı. Kırk milyonu aşkın kişi oy kullandı; savaşın ve kargaşanın ortasında yapılan bu seçim, dönemi için dikkat çekici ölçüde serbestti. Sonuç Bolşevikler için bir darbe oldu. Oyların aşağı yukarı dörtte birini aldılar ve şehirlerde, kuzey ve batı cephelerindeki askerler arasında güçlüydüler. Köylülerin partisi olan Sosyalist Devrimciler ise oyların yüzde 40 kadarını ve en büyük sandalye grubunu kazandı. Ukrayna'da, Kafkasya'da ve başka yerlerde milliyetçi partiler de başarılı oldu. Lenin'in cevabı Ocak 1918'de geldi: Meclis bir kez toplandı ve zorla dağıtıldı."
+      }
+    },
+    {
+      "date": "1917-11-26",
+      "place": {
+        "en": "The front near Dvinsk (Daugavpils)",
+        "tr": "Dvinsk (Daugavpils) yakınlarında cephe"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Russia asks for an armistice",
+        "tr": "Rusya ateşkes istiyor"
+      },
+      "body": {
+        "en": "On 21 November (8 November, Julian) the Soviet government ordered the acting commander-in-chief, General Nikolai Dukhonin, to propose an immediate armistice to the enemy. When he refused, he was dismissed, and Lenin appealed over his head to the soldiers to elect delegates and open talks themselves. A Bolshevik ensign, Nikolai Krylenko, was named commander-in-chief. On 26 November three Russian envoys crossed the German lines near Dvinsk under a white flag, and the German command agreed to negotiate. Talks opened at Brest-Litovsk, headquarters of the German eastern command, on 3 December. For Germany it was the chance, at last, to fight on one front. For the Ottomans it promised the end of the Caucasus war and a chance to recover the eastern provinces.",
+        "tr": "21 Kasım'da (Jülyen takvimine göre 8 Kasım) Sovyet hükümeti başkomutan vekili General Nikolay Duhonin'e düşmana derhâl ateşkes önermesini emretti. Duhonin bunu reddedince görevden alındı; Lenin onun üzerinden doğrudan askerlere seslenerek temsilci seçmelerini ve görüşmeleri kendilerinin açmalarını istedi. Bolşevik bir asteğmen olan Nikolay Krılenko başkomutan yapıldı. 26 Kasım'da üç Rus temsilcisi beyaz bayrakla Dvinsk yakınlarında Alman hatlarına geçti ve Alman komutanlığı görüşmeyi kabul etti. Müzakereler 3 Aralık'ta Alman doğu komutanlığının karargâhı Brest-Litovsk'ta başladı. Almanya için bu, nihayet tek cephede savaşma fırsatıydı. Osmanlılar içinse Kafkas savaşının sonu ve doğu vilayetlerini geri alma şansı demekti."
+      }
+    },
+    {
+      "date": "1917-11-29",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "The Lansdowne letter calls for a negotiated peace",
+        "tr": "Lansdowne mektubu uzlaşmalı barış istiyor"
+      },
+      "body": {
+        "en": "On 29 November the *Daily Telegraph* printed a letter from Lord Lansdowne, a former foreign secretary and one of the grandest figures of the Conservative party, after *The Times* had refused it. “We are not going to lose this war,” he wrote, “but its prolongation will spell ruin for the civilised world.” He urged the Allies to state moderate war aims, including no wish to annihilate Germany or deny it its place among nations, so that a negotiated peace might become possible. The government disowned him and most newspapers denounced him as a defeatist. But the letter showed that doubts about a fight to the finish reached the very top of British society, and it drew many sympathetic letters from war-weary readers.",
+        "tr": "29 Kasım'da *Daily Telegraph*, *The Times*'ın yayımlamayı reddettiği bir mektubu bastı. Mektup eski dışişleri bakanı ve Muhafazakâr Parti'nin en saygın isimlerinden Lord Lansdowne'a aitti. “Bu savaşı kaybetmeyeceğiz,” diye yazıyordu, “ama uzaması uygar dünyanın yıkımı anlamına gelecek.” Müttefikleri, uzlaşmalı bir barışı mümkün kılmak için ölçülü savaş amaçları açıklamaya çağırıyordu; bunlar arasında Almanya'yı yok etme ya da onu milletler arasındaki yerinden yoksun bırakma niyeti taşımadıklarını söylemek de vardı. Hükümet onu reddetti, gazetelerin çoğu onu bozguncu diye kınadı. Ama mektup, sonuna kadar savaşma fikrine dair kuşkuların İngiliz toplumunun en tepesine kadar ulaştığını gösterdi ve savaştan bıkmış okurlardan pek çok destek mektubu aldı."
+      }
+    },
+    {
+      "date": "1917-11-30",
+      "place": {
+        "en": "Cambrai salient: Gonnelieu to Bourlon",
+        "tr": "Cambrai çıkıntısı: Gonnelieu'den Bourlon'a"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The German counter-stroke at Cambrai",
+        "tr": "Cambrai'de Alman karşı darbesi"
+      },
+      "body": {
+        "en": "Ten days later the Germans struck back. After Bourlon Wood had been fought over for a week, on 30 November General Georg von der Marwitz's Second Army attacked both flanks of the new British salient after a short, violent bombardment with gas and smoke, using small assault groups and low-flying aircraft in close support. In the south they broke through near Gonnelieu and Villers-Guislain, overrunning British batteries and headquarters and advancing up to about five kilometres in a day. Desperate stands and counter-attacks, including the Guards Division's recapture of Gouzeaucourt, prevented a collapse. By the time the battle ended in early December, the Germans had retaken most of the ground lost and captured some British positions besides. Each side had lost roughly 40,000–45,000 men. The bells in Britain had rung too soon.",
+        "tr": "On gün sonra Almanlar karşılık verdi. Bourlon Ormanı için bir hafta süren çarpışmaların ardından, 30 Kasım'da General Georg von der Marwitz'in 2. Ordusu gaz ve sis mermileriyle kısa ve şiddetli bir bombardımandan sonra yeni İngiliz çıkıntısının iki kanadına birden saldırdı. Küçük hücum gruplarından ve yakın destek veren alçak uçuşlu uçaklardan yararlandı. Güneyde Gonnelieu ve Villers-Guislain yakınlarında yarma yaptılar, İngiliz bataryalarını ve karargâhlarını ele geçirip bir günde beş kilometre kadar ilerlediler. Umutsuz direnişler ve karşı taarruzlar, bu arada Muhafız Tümeni'nin Gouzeaucourt'u geri alması, bir çöküşü önledi. Muharebe aralık başında sona erdiğinde Almanlar kaybettikleri toprakların çoğunu geri almış, üstüne bazı İngiliz mevzilerini de ele geçirmişti. İki taraf da kabaca 40.000–45.000 asker kaybetmişti. İngiltere'de çanlar erken çalınmıştı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "Passchendaele had been taken and the Flanders offensive closed; at Cambrai the German counter-attack of 30 November was retaking the ground won by the tanks. With Russia seeking an armistice, the German command could now plan to bring dozens of divisions west for a decisive offensive in 1918.",
+        "tr": "Passchendaele alınmış ve Flandre taarruzu kapanmıştı; Cambrai'de 30 Kasım'daki Alman karşı taarruzu tankların kazandığı toprakları geri alıyordu. Rusya ateşkes isterken Alman komutanlığı artık 1918'de kesin sonuç alacak bir taarruz için onlarca tümeni batıya getirmeyi planlayabilirdi."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Italian army, now under Diaz, held a shortened line along the Piave and the Monte Grappa massif. Austro-German attacks on the Grappa continued in snow and cold. Six French and five British divisions were arriving, and Plumer had been sent from Flanders to command the British contingent.",
+        "tr": "Artık Diaz'ın komutasındaki İtalyan ordusu, Piave boyunca ve Grappa Dağı kütlesi üzerinde kısalmış bir hattı tutuyordu. Avusturya-Alman kuvvetlerinin Grappa'ya saldırıları kar ve soğuk altında sürüyordu. Altı Fransız ve beş İngiliz tümeni geliyordu; Plumer da İngiliz birliklerine komuta etmek üzere Flandre'dan İtalya'ya gönderilmişti."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "Fighting had all but stopped. Russian envoys had crossed the lines to ask for an armistice, and talks were set to open at Brest-Litovsk on 3 December. The empire was breaking apart: on 20 November the Central Rada in Kiev proclaimed a Ukrainian People's Republic, and Finland was preparing to declare independence.",
+        "tr": "Çarpışmalar neredeyse durmuştu. Rus temsilcileri ateşkes istemek için hatları geçmişti; müzakerelerin 3 Aralık'ta Brest-Litovsk'ta başlaması kararlaştırılmıştı. İmparatorluk parçalanıyordu: 20 Kasım'da Kiev'deki Merkezî Rada Ukrayna Halk Cumhuriyeti'ni ilan etti, Finlandiya da bağımsızlığını ilan etmeye hazırlanıyordu."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Gaza and Jaffa had fallen and the British held the coastal plain. In the Judean hills north-west of Jerusalem, Ottoman troops had stopped Allenby's first thrust around Nebi Samwil, but the city was now within reach, and winter rain was turning the roads to mud.",
+        "tr": "Gazze ve Yafa düşmüş, sahil ovası İngilizlerin eline geçmişti. Kudüs'ün kuzeybatısındaki Yahudiye tepelerinde Osmanlı birlikleri Allenby'nin ilk hamlesini Nebi Samvil çevresinde durdurmuştu; ama şehir artık menzil içindeydi ve kış yağmurları yolları çamura çeviriyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "After taking Tikrit the British paused for the winter. Maude's death on 18 November brought Lieutenant-General William Marshall to command. The Ottoman Sixth Army held the line of the Tigris north of Tikrit, covering Mosul.",
+        "tr": "Tikrit'i aldıktan sonra İngilizler kış için ara verdi. Maude'un 18 Kasım'daki ölümüyle komutaya Korgeneral William Marshall geçti. Osmanlı 6. Ordusu, Musul'u korumak için Tikrit'in kuzeyinde Dicle hattını tutuyordu."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "Lawrence's attempt to blow up a railway bridge in the Yarmuk valley on 7–8 November, timed to help Allenby's offensive, failed when the raiders were discovered. Arab forces went on raiding the Hejaz Railway, and Medina's garrison held out.",
+        "tr": "Lawrence'ın Allenby'nin taarruzuna yardım etmek için 7–8 Kasım'da Yermük vadisindeki bir demiryolu köprüsünü havaya uçurma girişimi, akıncılar fark edilince başarısız oldu. Arap kuvvetleri Hicaz Demiryolu'na baskınlarını sürdürdü; Medine garnizonu direnmeye devam etti."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "On 25 November Lettow-Vorbeck led his remaining force, some 300 Germans and under 2,000 African soldiers, across the Rovuma river into Portuguese East Africa, where he seized a Portuguese post at Ngomano and its supplies. German East Africa was now in Allied hands, but its defenders were still in the field.",
+        "tr": "25 Kasım'da Lettow-Vorbeck, geriye kalan kuvvetini, yaklaşık 300 Alman ile 2.000'den az Afrikalı askeri Rovuma Nehri'nden geçirerek Portekiz Doğu Afrikası'na soktu ve Ngomano'daki bir Portekiz karakolunu erzakıyla birlikte ele geçirdi. Alman Doğu Afrikası artık müttefiklerin elindeydi, ama savunucuları hâlâ savaşıyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Russian Caucasus Army was dissolving as soldiers went home, and in Tiflis a Transcaucasian Commissariat took power without recognising the Bolsheviks. Ottoman commanders prepared to take advantage; an armistice on this front would follow in December.",
+        "tr": "Rus Kafkas Ordusu, askerler evlerine döndükçe dağılıyordu; Tiflis'te Bolşevikleri tanımayan bir Transkafkasya Komiserliği yönetimi ele aldı. Osmanlı komutanları bu durumdan yararlanmaya hazırlanıyordu; bu cephede aralıkta bir ateşkes imzalanacaktı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Loss in the south, hope from the north",
+      "tr": "Güneyde kayıp, kuzeyden umut"
+    },
+    "body": {
+      "en": "November 1917 brought the Ottoman Empire its worst news from the south and its best news from the north.\n\nIn Palestine the Gaza–Beersheba line collapsed within a week of Beersheba's fall. Gaza was abandoned on the night of 6–7 November and Jaffa fell on the 16th. Fevzi Paşa's Seventh Army withdrew into the Judean hills to cover Jerusalem, while the Eighth Army fell back up the coast. Falkenhayn and the Yıldırım staff, created to retake Baghdad, now found themselves fighting to hold Jerusalem, a city whose loss would weigh heavily on a Muslim empire and its sultan-caliph. Hungry and short of ammunition, Ottoman soldiers fought hard rearguard actions, and by the end of the month they had checked the British in the hills at Nebi Samwil. In Iraq, Tikrit was lost. For the government in Istanbul, Balfour's letter concerned a province still in Ottoman hands; its full meaning would become clear only after the war, under British rule.\n\nFrom Petrograd came news of a very different kind. The Bolshevik seizure of power, the Decree on Peace and the request for an armistice meant that the Russian army, which had held Erzurum, Trabzon and Erzincan since 1916, was falling apart. The new regime denounced the secret treaties, including the tsarist claim to Istanbul and the Straits, which it would formally renounce in early December, and its publication of those treaties exposed the Allies' plans to partition the empire, Sykes–Picot included. Cemal Paşa would soon use the revelation to warn the Arabs of British and French intentions. For Enver Paşa, Russia's collapse opened the prospect of recovering the lost eastern provinces and even pushing into the Caucasus, a prospect that would shape Ottoman strategy in 1918, at the very moment when the Arab provinces were slipping away.",
+      "tr": "Kasım 1917, Osmanlı Devleti'ne güneyden en kötü, kuzeyden ise en iyi haberleri getirdi.\n\nFilistin'de Gazze–Birüssebi hattı, Birüssebi'nin düşüşünden sonraki bir hafta içinde çöktü. Gazze 6–7 Kasım gecesi boşaltıldı, Yafa 16 Kasım'da düştü. Fevzi Paşa'nın 7. Ordusu Kudüs'ü korumak için Yahudiye tepelerine çekildi, 8. Ordu ise sahil boyunca kuzeye geriledi. Bağdat'ı geri almak için kurulan Falkenhayn ve Yıldırım karargâhı, kendini Kudüs'ü tutmak için savaşırken buldu. Kudüs'ün kaybı, bir Müslüman imparatorluk ve onun halife-padişahı için ağır bir yük olacaktı. Aç ve cephanesi az olan Osmanlı askerleri çetin artçı muharebeleri verdi ve ay sonuna doğru İngilizleri Nebi Samvil tepelerinde durdurdu. Irak'ta Tikrit kaybedildi. İstanbul'daki hükümet için Balfour'un mektubu henüz Osmanlı elindeki bir vilayetle ilgiliydi; gerçek anlamı ancak savaştan sonra, İngiliz yönetimi altında ortaya çıkacaktı.\n\nPetrograd'dan ise bambaşka haberler geliyordu. Bolşeviklerin iktidarı ele geçirmesi, Barış Kararnamesi ve ateşkes talebi, 1916'dan beri Erzurum'u, Trabzon'u ve Erzincan'ı elinde tutan Rus ordusunun dağılmakta olduğu anlamına geliyordu. Yeni rejim, çarlığın İstanbul ve Boğazlar üzerindeki iddiası da dahil olmak üzere gizli antlaşmaları kınadı; bu iddiadan aralık başında resmen vazgeçecekti. Antlaşmaları yayımlaması da Sykes-Picot dahil, İtilaf Devletleri'nin imparatorluğu paylaşma planlarını gözler önüne serdi. Cemal Paşa bu ifşaatı çok geçmeden Arapları İngiliz ve Fransız niyetlerine karşı uyarmak için kullanacaktı. Enver Paşa için Rusya'nın çöküşü, kaybedilen doğu vilayetlerini geri alma, hatta Kafkasya'ya ilerleme ihtimalini doğuruyordu. Bu ihtimal, Arap vilayetlerinin tam da elden çıkmakta olduğu bir anda, Osmanlı'nın 1918 stratejisini belirleyecekti."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Jonathan Schneer",
+      "work": "The Balfour Declaration: The Origins of the Arab-Israeli Conflict (2010)",
+      "text": {
+        "en": "Schneer shows that the declaration emerged from a tangle of contradictory wartime British moves: promises to Sharif Hüseyin, the Sykes–Picot bargain with France, and even secret feelers toward a separate peace with the Ottomans. He argues that it was the product of short-term calculation rather than a coherent plan, and that its contradictions sowed the seeds of the conflict that followed.",
+        "tr": "Schneer, bildirinin İngiltere'nin savaş dönemindeki birbiriyle çelişen hamlelerinin içinden doğduğunu gösterir: Şerif Hüseyin'e verilen vaatler, Fransa ile yapılan Sykes-Picot pazarlığı, hatta Osmanlılarla ayrı bir barış için yapılan gizli yoklamalar. Ona göre bildiri tutarlı bir planın değil kısa vadeli hesapların ürünüydü ve içerdiği çelişkiler ardından gelen çatışmanın tohumlarını ekti."
+      }
+    },
+    {
+      "historian": "Rashid Khalidi",
+      "work": "The Hundred Years' War on Palestine (2020)",
+      "text": {
+        "en": "Khalidi reads the declaration as the opening shot of a colonial conflict. A great power promised a national home to one people in a land where another formed the overwhelming majority, and referred to that majority only as “existing non-Jewish communities”, with civil and religious rights but no national or political ones. For Palestinians, he argues, the text defined the problem for the next century.",
+        "tr": "Khalidi bildiriyi sömürgeci bir çatışmanın ilk kurşunu olarak okur. Büyük bir güç, başka bir halkın ezici çoğunluğu oluşturduğu bir ülkede bir halka milli yurt vaat etmiş ve bu çoğunluktan yalnızca medeni ve dinî hakları olan, ama millî ya da siyasi hakları anılmayan “mevcut Yahudi olmayan topluluklar” diye söz etmişti. Ona göre Filistinliler için bu metin, sonraki yüzyılın sorununu tanımladı."
+      }
+    },
+    {
+      "historian": "Orlando Figes",
+      "work": "A People's Tragedy: The Russian Revolution 1891–1924 (1996)",
+      "text": {
+        "en": "Figes describes the October insurrection itself as a coup carried out by a small number of activists, with little of the mass heroism of later Soviet legend. But he argues that it rode on a real social revolution: peasants seizing land, soldiers leaving the front, workers taking over factories. The Bolsheviks won because they alone promised what these people were already taking.",
+        "tr": "Figes, Ekim ayaklanmasının kendisini, sonraki Sovyet efsanesindeki kitlesel kahramanlıktan uzak, az sayıda militanın gerçekleştirdiği bir darbe olarak anlatır. Ama bu darbenin gerçek bir toplumsal devrimin sırtında yükseldiğini savunur: toprağa el koyan köylüler, cepheyi terk eden askerler, fabrikalara el koyan işçiler. Ona göre Bolşevikler, bu insanların zaten almakta olduğu şeyi yalnızca onlar vaat ettiği için kazandı."
+      }
+    },
+    {
+      "historian": "Sean McMeekin",
+      "work": "The Ottoman Endgame: War, Revolution and the Making of the Modern Middle East (2015)",
+      "text": {
+        "en": "McMeekin stresses that the Russian revolution was a reprieve for the Ottoman Empire. Tsarist Russia had been the power most determined to take Istanbul and the Straits and to annex eastern Anatolia; its collapse removed that threat, freed Ottoman armies in the east and let Enver pursue expansion in the Caucasus in 1918, even as Palestine and Iraq were being lost to Britain.",
+        "tr": "McMeekin, Rus devriminin Osmanlı Devleti için bir soluklanma olduğunu vurgular. Çarlık Rusyası İstanbul'u ve Boğazları almaya, Doğu Anadolu'yu ilhak etmeye en kararlı güçtü; onun çöküşü bu tehdidi ortadan kaldırdı, doğudaki Osmanlı ordularını serbest bıraktı ve Filistin ile Irak İngiltere'ye kaptırılırken bile Enver'in 1918'de Kafkasya'da genişleme peşine düşmesine imkân verdi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Words in the Balfour Declaration's key sentence",
+        "tr": "Balfour Deklarasyonu'nun asıl cümlesindeki kelime sayısı"
+      },
+      "value": {
+        "en": "67",
+        "tr": "67"
+      }
+    },
+    {
+      "label": {
+        "en": "Population of Ottoman Palestine, 1917–18",
+        "tr": "Osmanlı Filistini'nin nüfusu, 1917–18"
+      },
+      "value": {
+        "en": "about 700,000, some nine-tenths Arab",
+        "tr": "yaklaşık 700.000; onda dokuzu Arap"
+      },
+      "note": {
+        "en": "Estimates; the Jewish community had shrunk during the war to perhaps 55,000–60,000.",
+        "tr": "Tahminidir; Yahudi topluluğu savaş sırasında 55.000–60.000 civarına gerilemişti."
+      }
+    },
+    {
+      "label": {
+        "en": "British tanks at Cambrai, 20 November",
+        "tr": "Cambrai'de İngiliz tankları, 20 Kasım"
+      },
+      "value": {
+        "en": "476 (378 fighting tanks)",
+        "tr": "476 (378'i muharebe tankı)"
+      },
+      "note": {
+        "en": "About 180 were out of action by nightfall, mostly from breakdowns and ditching.",
+        "tr": "Akşama kadar 180 kadarı, çoğu arıza ve hendeğe saplanma yüzünden, saf dışı kaldı."
+      }
+    },
+    {
+      "label": {
+        "en": "Losses at Cambrai, 20 Nov–early Dec",
+        "tr": "Cambrai'deki kayıplar, 20 Kasım–aralık başı"
+      },
+      "value": {
+        "en": "roughly 40,000–45,000 on each side",
+        "tr": "her iki tarafta kabaca 40.000–45.000"
+      }
+    },
+    {
+      "label": {
+        "en": "British Empire casualties, Third Ypres (31 July–10 Nov)",
+        "tr": "İngiliz İmparatorluğu kayıpları, Üçüncü Ypres (31 Temmuz–10 Kasım)"
+      },
+      "value": {
+        "en": "about 240,000–275,000",
+        "tr": "yaklaşık 240.000–275.000"
+      },
+      "note": {
+        "en": "German losses are estimated at 217,000–400,000; the figures remain disputed.",
+        "tr": "Alman kayıpları 217.000–400.000 arasında tahmin ediliyor; rakamlar hâlâ tartışmalı."
+      }
+    },
+    {
+      "label": {
+        "en": "Canadian casualties at Passchendaele",
+        "tr": "Passchendaele'de Kanada kayıpları"
+      },
+      "value": {
+        "en": "almost 16,000",
+        "tr": "16.000'e yakın"
+      }
+    },
+    {
+      "label": {
+        "en": "Constituent Assembly vote",
+        "tr": "Kurucu Meclis seçim sonuçları"
+      },
+      "value": {
+        "en": "SRs about 40%, Bolsheviks about 24%",
+        "tr": "SR'ler yaklaşık %40, Bolşevikler yaklaşık %24"
+      },
+      "note": {
+        "en": "More than 40 million votes; exact shares vary with how regional parties are counted.",
+        "tr": "Kırk milyonu aşkın oy; kesin oranlar bölgesel partilerin nasıl sayıldığına göre değişiyor."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Arthur James Balfour, British foreign secretary, to Lord Rothschild",
+        "tr": "İngiltere Dışişleri Bakanı Arthur James Balfour'dan Lord Rothschild'e"
+      },
+      "text": {
+        "en": "His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people, and will use their best endeavours to facilitate the achievement of this object, it being clearly understood that nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine, or the rights and political status enjoyed by Jews in any other country.",
+        "tr": "Majestelerinin Hükümeti, Filistin'de Yahudi halkı için bir milli yurt kurulmasını olumlu karşılamakta ve bu amacın gerçekleşmesini kolaylaştırmak için elinden gelen çabayı gösterecektir; ancak Filistin'de mevcut Yahudi olmayan toplulukların medeni ve dinî haklarına ya da Yahudilerin başka herhangi bir ülkede sahip oldukları haklara ve siyasi statüye halel getirecek hiçbir şey yapılmayacağı açıkça anlaşılmıştır."
+      },
+      "date": "1917-11-02",
+      "source": "Letter from A. J. Balfour to Lord Rothschild, Foreign Office, 2 November 1917 (British Library, Add MS 41178)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Lenin, for the Military Revolutionary Committee",
+        "tr": "Askerî Devrim Komitesi adına Lenin"
+      },
+      "text": {
+        "en": "The Provisional Government has been deposed. State power has passed into the hands of the organ of the Petrograd Soviet of Workers' and Soldiers' Deputies, the Military Revolutionary Committee.",
+        "tr": "Geçici Hükümet devrilmiştir. Devlet iktidarı, Petrograd İşçi ve Asker Temsilcileri Sovyeti'nin organı olan Askerî Devrim Komitesi'nin eline geçmiştir."
+      },
+      "original": "Временное правительство низложено. Государственная власть перешла в руки органа Петроградского Совета рабочих и солдатских депутатов — Военно-революционного комитета.",
+      "date": "1917-11-07",
+      "source": "Proclamation “To the Citizens of Russia!”, 25 October (Julian) 1917, 10 a.m.; Lenin, Collected Works, vol. 26",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Decree on Peace, Second Congress of Soviets",
+        "tr": "Barış Kararnamesi, İkinci Sovyetler Kongresi"
+      },
+      "text": {
+        "en": "The workers' and peasants' government… proposes to all the belligerent peoples and their governments to start immediate negotiations for a just, democratic peace.",
+        "tr": "İşçi ve köylü hükümeti… savaşan bütün halklara ve onların hükümetlerine, adil ve demokratik bir barış için derhâl görüşmelere başlamayı önerir."
+      },
+      "original": "Рабочее и крестьянское правительство… предлагает всем воюющим народам и их правительствам начать немедленно переговоры о справедливом демократическом мире.",
+      "date": "1917-11-08",
+      "source": "Decree on Peace, adopted 26 October (Julian) 1917; Lenin, Collected Works, vol. 26",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Lenin at the Congress of Soviets",
+        "tr": "Sovyetler Kongresi'nde Lenin"
+      },
+      "text": {
+        "en": "We shall now proceed to construct the socialist order!",
+        "tr": "Şimdi sosyalist düzeni kurmaya geçeceğiz!"
+      },
+      "date": "1917-11-08",
+      "source": "John Reed, Ten Days That Shook the World (1919), ch. 5, as heard by Reed in the hall",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Georges Clemenceau, to the Chamber of Deputies",
+        "tr": "Georges Clemenceau, Temsilciler Meclisi'nde"
+      },
+      "text": {
+        "en": "No treason, no half-treason: war. Nothing but war.",
+        "tr": "Ne ihanet ne yarım ihanet: savaş. Yalnızca savaş."
+      },
+      "original": "Ni trahison, ni demi-trahison : la guerre. Rien que la guerre.",
+      "date": "1917-11-20",
+      "source": "Ministerial declaration of 20 November 1917, Journal officiel, Débats parlementaires, Chambre des députés",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Lord Lansdowne",
+        "tr": "Lord Lansdowne"
+      },
+      "text": {
+        "en": "We are not going to lose this war, but its prolongation will spell ruin for the civilised world.",
+        "tr": "Bu savaşı kaybetmeyeceğiz, ama uzaması uygar dünyanın yıkımı anlamına gelecek."
+      },
+      "date": "1917-11-29",
+      "source": "Letter to the editor, The Daily Telegraph, 29 November 1917",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The Winter Palace was stormed by a great mass assault, as in Eisenstein's film “October”.",
+        "tr": "Kışlık Saray, Eisenstein'ın “Ekim” filmindeki gibi büyük bir kitlesel hücumla alındı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The palace was taken in a confused, piecemeal way: most of its defenders drifted off during the evening, and small groups of attackers found their way in through side entrances before the ministers were arrested soon after 02:00. Casualties were few. The heroic images come from a mass re-enactment staged in 1920 and from Sergei Eisenstein's 1927 film. The *Aurora* fired a single blank, not a bombardment.",
+        "tr": "Saray karmaşık ve parça parça ele geçirildi: savunucularının çoğu akşam boyunca dağılıp gitti, saldıranlar küçük gruplar hâlinde yan kapılardan içeri sızdı ve bakanlar saat 02.00'yi biraz geçe tutuklandı. Kayıplar çok azdı. Kahramanca görüntüler 1920'de sahnelenen kitlesel bir canlandırmadan ve Sergey Eisenstein'ın 1927 tarihli filminden gelir. *Aurora* da bir bombardıman yapmadı, tek bir kuru sıkı atış yaptı."
+      }
+    },
+    {
+      "claim": {
+        "en": "Kerensky fled the Winter Palace disguised as a nurse.",
+        "tr": "Kerenski Kışlık Saray'dan hemşire kılığında kaçtı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Kerensky left Petrograd on the morning of 7 November in his own open car, in uniform, to find loyal troops at the front; a car flying the US flag, borrowed from the American embassy, followed. The story of the woman's or nurse's dress was Soviet mockery. Kerensky denied it for the rest of his long life in exile.",
+        "tr": "Kerenski 7 Kasım sabahı cephede sadık birlikler bulmak için üniformasıyla kendi üstü açık otomobiline binerek Petrograd'dan ayrıldı; arkasından Amerikan elçiliğinden ödünç alınmış, ABD bayrağı taşıyan bir otomobil geliyordu. Kadın ya da hemşire kıyafeti hikâyesi Sovyet alayıydı. Kerenski sürgünde geçen uzun ömrü boyunca bunu yalanladı."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Balfour Declaration promised the Jews a state in Palestine.",
+        "tr": "Balfour Deklarasyonu Yahudilere Filistin'de bir devlet vaat etti."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The letter backed “a national home for the Jewish people” in Palestine, a deliberately vague phrase; stronger drafts speaking of Palestine being reconstituted as the Jewish national home were watered down. It protected the “civil and religious” rights of the Arab majority, but said nothing of their political rights. It was a statement of British policy, not a treaty, though it was later written into the League of Nations Mandate for Palestine in 1922.",
+        "tr": "Mektup Filistin'de “Yahudi halkı için bir milli yurt” kurulmasını destekliyordu; bu, bilerek belirsiz bırakılmış bir ifadeydi. Filistin'in Yahudi milli yurdu olarak yeniden kurulmasından söz eden daha güçlü taslaklar yumuşatılmıştı. Metin Arap çoğunluğun “medeni ve dinî” haklarını koruyor, ama siyasi haklarından hiç söz etmiyordu. Bir antlaşma değil, bir İngiliz politika beyanıydı; ancak sonradan, 1922'de Milletler Cemiyeti'nin Filistin Mandası'na eklendi."
+      }
+    },
+    {
+      "claim": {
+        "en": "Cambrai was the first battle in which tanks were used.",
+        "tr": "Cambrai, tankların ilk kez kullanıldığı muharebeydi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "British tanks first went into action at Flers–Courcelette on the Somme on 15 September 1916 and were used in small numbers throughout 1917. Cambrai was the first time they were massed in hundreds on good ground with surprise. Historians such as Bryn Hammond stress that its initial success owed as much to the new artillery methods, firing without ranging shots, and to infantry cooperation as to the tanks themselves.",
+        "tr": "İngiliz tankları ilk kez 15 Eylül 1916'da Somme'da Flers–Courcelette'te çarpışmaya girmiş ve 1917 boyunca az sayıda kullanılmıştı. Cambrai, tankların uygun arazide ve baskın yoluyla yüzlercesinin bir arada kullanıldığı ilk muharebeydi. Bryn Hammond gibi tarihçiler ilk başarının tanklar kadar, deneme atışı yapmadan ateş etmeye dayanan yeni topçu yöntemlerine ve piyadeyle iş birliğine de bağlı olduğunu vurgular."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Arthur James Balfour",
+        "tr": "Arthur James Balfour"
+      },
+      "role": {
+        "en": "British foreign secretary; signed the declaration of 2 November.",
+        "tr": "İngiltere Dışişleri Bakanı; 2 Kasım bildirisini imzaladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Walter Rothschild",
+        "tr": "Walter Rothschild"
+      },
+      "role": {
+        "en": "2nd Baron Rothschild, Zionist leader and zoologist; the letter's addressee.",
+        "tr": "2. Baron Rothschild; Siyonist önder ve zoolog; mektubun muhatabı."
+      }
+    },
+    {
+      "name": {
+        "en": "Chaim Weizmann",
+        "tr": "Chaim Weizmann"
+      },
+      "role": {
+        "en": "Chemist and Zionist leader in Britain; chief lobbyist for the declaration.",
+        "tr": "İngiltere'deki kimyager ve Siyonist lider; bildirinin baş savunucusu."
+      }
+    },
+    {
+      "name": {
+        "en": "Edwin Montagu",
+        "tr": "Edwin Montagu"
+      },
+      "role": {
+        "en": "Secretary of State for India; the cabinet's only Jewish member and the declaration's chief opponent.",
+        "tr": "Hindistan Bakanı; kabinenin tek Yahudi üyesi ve bildirinin baş muhalifi."
+      }
+    },
+    {
+      "name": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "role": {
+        "en": "Bolshevik leader; chairman of the Council of People's Commissars from 8 November.",
+        "tr": "Bolşevik lider; 8 Kasım'dan itibaren Halk Komiserleri Konseyi başkanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Leon Trotsky",
+        "tr": "Lev Troçki"
+      },
+      "role": {
+        "en": "Organiser of the seizure of power; commissar for foreign affairs who published the secret treaties.",
+        "tr": "İktidarın ele geçirilmesinin örgütleyicisi; gizli antlaşmaları yayımlayan dışişleri halk komiseri."
+      }
+    },
+    {
+      "name": {
+        "en": "Alexander Kerensky",
+        "tr": "Aleksandr Kerenski"
+      },
+      "role": {
+        "en": "Head of the overthrown Provisional Government; his counter-attack failed at Pulkovo.",
+        "tr": "Devrilen Geçici Hükümet'in başı; karşı saldırısı Pulkovo'da başarısız oldu."
+      }
+    },
+    {
+      "name": {
+        "en": "Vladimir Antonov-Ovseenko",
+        "tr": "Vladimir Antonov-Ovseyenko"
+      },
+      "role": {
+        "en": "Military Revolutionary Committee leader who arrested the ministers in the Winter Palace.",
+        "tr": "Kışlık Saray'da bakanları tutuklayan Askerî Devrim Komitesi yöneticisi."
+      }
+    },
+    {
+      "name": {
+        "en": "Georges Clemenceau",
+        "tr": "Georges Clemenceau"
+      },
+      "role": {
+        "en": "French prime minister and war minister from 16 November; “the Tiger”.",
+        "tr": "16 Kasım'dan itibaren Fransa Başbakanı ve Savaş Bakanı; “Kaplan”."
+      }
+    },
+    {
+      "name": {
+        "en": "Armando Diaz",
+        "tr": "Armando Diaz"
+      },
+      "role": {
+        "en": "Italian chief of staff from 8 November; rebuilt the army on the Piave.",
+        "tr": "8 Kasım'dan itibaren İtalyan Genelkurmay Başkanı; orduyu Piave'de yeniden kurdu."
+      }
+    },
+    {
+      "name": {
+        "en": "Julian Byng",
+        "tr": "Julian Byng"
+      },
+      "role": {
+        "en": "Commander of the British Third Army at Cambrai.",
+        "tr": "Cambrai'de İngiliz 3. Ordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Edmund Allenby",
+        "tr": "Edmund Allenby"
+      },
+      "role": {
+        "en": "British commander in Palestine; took Gaza and Jaffa.",
+        "tr": "Filistin'deki İngiliz komutanı; Gazze'yi ve Yafa'yı aldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Fevzi Paşa (Çakmak)",
+        "tr": "Fevzi (Çakmak) Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman Seventh Army, defending the Judean hills and Jerusalem.",
+        "tr": "Yahudiye tepelerini ve Kudüs'ü savunan Osmanlı 7. Ordu Komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Lord Lansdowne",
+        "tr": "Lord Lansdowne"
+      },
+      "role": {
+        "en": "Former British foreign secretary whose letter urged a negotiated peace.",
+        "tr": "Mektubunda uzlaşmalı bir barış isteyen eski İngiliz dışişleri bakanı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "National home",
+        "tr": "Milli yurt"
+      },
+      "definition": {
+        "en": "The deliberately vague phrase of the Balfour Declaration: a Jewish homeland in Palestine, without saying whether it meant a state.",
+        "tr": "Balfour Deklarasyonu'ndaki bilerek belirsiz bırakılmış ifade: Filistin'de bir Yahudi yurdu; bunun bir devlet anlamına gelip gelmediği söylenmez."
+      }
+    },
+    {
+      "term": {
+        "en": "Soviet",
+        "tr": "Sovyet"
+      },
+      "definition": {
+        "en": "Russian for “council”: an elected assembly of workers', soldiers' or peasants' deputies, the power base of the Bolsheviks in 1917.",
+        "tr": "Rusçada “konsey” demektir: işçi, asker ya da köylü temsilcilerinden oluşan seçilmiş meclis; 1917'de Bolşeviklerin güç tabanı."
+      }
+    },
+    {
+      "term": {
+        "en": "Sovnarkom",
+        "tr": "Sovnarkom"
+      },
+      "definition": {
+        "en": "Council of People's Commissars: the Bolshevik government formed on 8 November 1917, with Lenin as chairman.",
+        "tr": "Halk Komiserleri Konseyi: 8 Kasım 1917'de kurulan, başkanlığını Lenin'in yaptığı Bolşevik hükümeti."
+      }
+    },
+    {
+      "term": {
+        "en": "Supreme War Council",
+        "tr": "Yüksek Savaş Konseyi"
+      },
+      "definition": {
+        "en": "Allied body created at Rapallo on 7 November 1917 to coordinate strategy, sitting at Versailles.",
+        "tr": "7 Kasım 1917'de Rapallo'da stratejiyi eşgüdümlemek için kurulan ve Versailles'da toplanan müttefik kurulu."
+      }
+    },
+    {
+      "term": {
+        "en": "Predicted fire",
+        "tr": "Önceden hesaplanmış atış"
+      },
+      "definition": {
+        "en": "Artillery fire aimed by map, survey and gun calibration instead of ranging shots, so that a bombardment could begin without warning the enemy.",
+        "tr": "Deneme atışları yerine harita, ölçüm ve top kalibrasyonuyla nişan alınan topçu ateşi; böylece bombardıman düşmanı uyarmadan başlayabilirdi."
+      }
+    },
+    {
+      "term": {
+        "en": "Constituent Assembly",
+        "tr": "Kurucu Meclis"
+      },
+      "definition": {
+        "en": "The elected body meant to decide Russia's constitution; elected in November 1917 and dispersed by the Bolsheviks in January 1918.",
+        "tr": "Rusya'nın anayasasını belirlemesi beklenen seçilmiş meclis; Kasım 1917'de seçildi, Ocak 1918'de Bolşeviklerce dağıtıldı."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "document",
+      "title": "Letter from A. J. Balfour to Lord Rothschild, 2 November 1917 (the Balfour Declaration)",
+      "publisher": "British Library, Add MS 41178"
+    },
+    {
+      "type": "book",
+      "author": "Jonathan Schneer",
+      "title": "The Balfour Declaration: The Origins of the Arab-Israeli Conflict",
+      "year": "2010",
+      "publisher": "Random House"
+    },
+    {
+      "type": "book",
+      "author": "Rashid Khalidi",
+      "title": "The Hundred Years' War on Palestine: A History of Settler Colonialism and Resistance, 1917–2017",
+      "year": "2020",
+      "publisher": "Metropolitan Books"
+    },
+    {
+      "type": "book",
+      "author": "David Fromkin",
+      "title": "A Peace to End All Peace: The Fall of the Ottoman Empire and the Creation of the Modern Middle East",
+      "year": "1989",
+      "publisher": "Henry Holt"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Sean McMeekin",
+      "title": "The Ottoman Endgame: War, Revolution and the Making of the Modern Middle East, 1908–1923",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Cyril Falls",
+      "title": "History of the Great War: Military Operations, Egypt and Palestine, vol. II",
+      "year": "1930",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "F. J. Moberly",
+      "title": "History of the Great War: The Campaign in Mesopotamia 1914–1918, vol. IV",
+      "year": "1927",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Richard Pipes",
+      "title": "The Russian Revolution",
+      "year": "1990",
+      "publisher": "Alfred A. Knopf"
+    },
+    {
+      "type": "book",
+      "author": "Alexander Rabinowitch",
+      "title": "The Bolsheviks Come to Power: The Revolution of 1917 in Petrograd",
+      "year": "1976",
+      "publisher": "W. W. Norton"
+    },
+    {
+      "type": "book",
+      "author": "John Reed",
+      "title": "Ten Days That Shook the World",
+      "year": "1919",
+      "publisher": "Boni & Liveright"
+    },
+    {
+      "type": "document",
+      "title": "Lenin, “To the Citizens of Russia!” (25 October 1917) and the Decrees on Peace and Land (26 October 1917), Collected Works, vol. 26"
+    },
+    {
+      "type": "book",
+      "author": "Oliver H. Radkey",
+      "title": "Russia Goes to the Polls: The Election to the All-Russian Constituent Assembly, 1917",
+      "year": "1990",
+      "publisher": "Cornell University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "Passchendaele: The Untold Story",
+      "year": "1996",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "G. W. L. Nicholson",
+      "title": "Canadian Expeditionary Force 1914–1919 (Official History of the Canadian Army in the First World War)",
+      "year": "1962",
+      "publisher": "Queen's Printer"
+    },
+    {
+      "type": "book",
+      "author": "Bryn Hammond",
+      "title": "Cambrai 1917: The Myth of the First Great Tank Battle",
+      "year": "2008",
+      "publisher": "Weidenfeld & Nicolson"
+    },
+    {
+      "type": "book",
+      "author": "Elizabeth Greenhalgh",
+      "title": "Victory through Coalition: Britain and France during the First World War",
+      "year": "2005",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "Jean-Baptiste Duroselle",
+      "title": "Clemenceau",
+      "year": "1988",
+      "publisher": "Fayard"
+    },
+    {
+      "type": "document",
+      "title": "Clemenceau's ministerial declaration, 20 November 1917 (Journal officiel, Chambre des députés)"
+    },
+    {
+      "type": "document",
+      "title": "Lord Lansdowne, letter to The Daily Telegraph, 29 November 1917"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1917: War, Peace, and Revolution",
+      "year": "2017",
+      "publisher": "Oxford University Press"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "A Letter and a Palace",
+      "tr": "Bir Mektup ve Bir Saray"
+    },
+    "logline": {
+      "en": "In one week of November 1917, a 67-word letter signed in London and a night assault in Petrograd set loose forces that would shape the century.",
+      "tr": "Kasım 1917'nin bir haftasında, Londra'da imzalanan 67 kelimelik bir mektup ile Petrograd'daki bir gece baskını, yüzyılı biçimlendirecek güçleri serbest bırakıyor."
+    },
+    "focus": "Two documents of the same week: the Balfour Declaration (2 November) and the Bolshevik seizure of power, from the storming of the Winter Palace to the Decree on Peace (7–8 November). Both survive word for word, so their texts can appear on screen as captions; the only spoken lines are recorded ones (Antonov-Ovseenko's arrest of the ministers, as recalled by the minister Pavel Maliantovich; Lenin at the Congress, as heard by John Reed). The fall of Gaza links the letter to the war in Palestine; the publication of the secret treaties closes the film.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "London, Foreign Office, the foreign secretary's room overlooking St James's Park; a desk lamp, a blotter, a single typed sheet",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1917-11-02",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain streams down tall windows; the grey light of a London afternoon barely reaches the desk, where a green-shaded lamp burns. A very tall, stooping elderly man in a frock coat reads a single typed sheet, dips his pen and signs. Extreme close-up of the nib crossing the paper, then of the letterhead: Foreign Office. The camera rises until the sheet is a small pale rectangle in a dark, panelled room.",
+        "cast": [
+          {
+            "id": "balfour",
+            "name": "Arthur James Balfour",
+            "look": "British foreign secretary, 69, very tall and slightly stooped, high forehead, thinning grey hair, drooping grey moustache, dark frock coat and wing collar"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Foreign Office, London. 2 November 1917.",
+            "tr": "Dışişleri Bakanlığı, Londra. 2 Kasım 1917."
+          },
+          {
+            "who": "narrator",
+            "en": "After months of drafts, the War Cabinet has approved one sentence. Arthur Balfour signs it as a letter to Lord Rothschild.",
+            "tr": "Aylar süren taslaklardan sonra Savaş Kabinesi tek bir cümleyi onaylamıştır. Arthur Balfour onu Lord Rothschild'e yazılmış bir mektup olarak imzalıyor."
+          },
+          {
+            "who": "caption",
+            "en": "“His Majesty's Government view with favour the establishment in Palestine of a national home for the Jewish people…”",
+            "tr": "“Majestelerinin Hükümeti, Filistin'de Yahudi halkı için bir milli yurt kurulmasını olumlu karşılamaktadır…”",
+            "source": "Balfour Declaration, 2 November 1917 (British Library, Add MS 41178)"
+          },
+          {
+            "who": "caption",
+            "en": "“…nothing shall be done which may prejudice the civil and religious rights of existing non-Jewish communities in Palestine…”",
+            "tr": "“…Filistin'de mevcut Yahudi olmayan toplulukların medeni ve dinî haklarına halel getirecek hiçbir şey yapılmayacaktır…”",
+            "source": "Balfour Declaration, 2 November 1917 (British Library, Add MS 41178)"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Gaza, the shattered streets of the evacuated town; the Great Mosque's minaret damaged by shellfire",
+        "place": {
+          "en": "Gaza",
+          "tr": "Gazze"
+        },
+        "date": "1917-11-07",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Dawn over a silent, ruined town: roofless houses, a shell-scarred minaret black against a pale sky, smoke drifting from a burnt-out warehouse. A file of British infantry in shorts and Brodie helmets picks its way between heaps of rubble; a mounted officer stops at a crossroads and looks around at empty streets. Close-up of an abandoned Ottoman *kabalak* helmet lying in the dust.",
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Palestine is still an Ottoman province. About nine-tenths of its 700,000 people are Arabs. They have not been asked.",
+            "tr": "Filistin hâlâ bir Osmanlı vilayetidir. 700.000 kişilik nüfusunun onda dokuzu Araptır. Onlara hiçbir şey sorulmamıştır."
+          },
+          {
+            "who": "narrator",
+            "en": "On 7 November, after the Ottoman garrison slips away in the night, British troops enter the ruins of Gaza.",
+            "tr": "7 Kasım'da, Osmanlı garnizonu gece sessizce çekildikten sonra, İngiliz birlikleri Gazze'nin yıkıntılarına giriyor."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Petrograd, the Neva embankment; the cruiser Aurora anchored by the Nikolaevsky bridge, the Winter Palace across the water",
+        "place": {
+          "en": "Petrograd",
+          "tr": "Petrograd"
+        },
+        "date": "1917-11-07",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Night, low cloud, the black river moving fast. The three tall funnels of a cruiser loom against the glow of the city; along the embankment, armed sailors and Red Guards in caps and greatcoats crouch behind stacks of firewood, rifles pointed at the long dark facade of the Winter Palace, where only a few windows are lit. A sudden flash from the cruiser's bow gun lights the water white for an instant. Then silence, and the sound of running boots.",
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Petrograd, 7 November 1917 (25 October by the Russian calendar). 21:40.",
+            "tr": "Petrograd, 7 Kasım 1917 (Rus takvimine göre 25 Ekim). Saat 21.40."
+          },
+          {
+            "who": "narrator",
+            "en": "The cruiser *Aurora* fires a single blank round: the signal to take the Winter Palace, where the last ministers of the Provisional Government sit.",
+            "tr": "*Aurora* kruvazörü tek bir kuru sıkı atış yapıyor: Geçici Hükümet'in son bakanlarının oturduğu Kışlık Saray'ın alınması için işaret."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Winter Palace, a small dining room inside the palace; ministers seated around a table under a single chandelier",
+        "place": {
+          "en": "Winter Palace, Petrograd",
+          "tr": "Kışlık Saray, Petrograd"
+        },
+        "date": "1917-11-08",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Long corridors of gilt and marble, dim and empty, with cadets' rifles abandoned against the walls. The sound of many footsteps grows. In a small room a dozen middle-aged men in dark suits sit in silence around a table under a chandelier. The door bursts open: a thin man with long hair, a wide-brimmed hat and pince-nez comes in first, pushed forward by a crowd of sailors and soldiers whose bayonets glint in the doorway. The ministers do not rise.",
+        "cast": [
+          {
+            "id": "antonov",
+            "name": "Vladimir Antonov-Ovseenko",
+            "look": "Bolshevik leader of the Military Revolutionary Committee, 34, thin, long reddish hair to his collar under a wide-brimmed felt hat, pince-nez, dark overcoat, revolver in hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "The defenders have drifted away. Soon after two in the morning, the attackers find the room where the ministers are waiting.",
+            "tr": "Savunucular dağılıp gitmiştir. Sabah saat ikiyi biraz geçe saldıranlar, bakanların beklediği odayı buluyor."
+          },
+          {
+            "who": "antonov",
+            "en": "I declare to you, all of you, members of the Provisional Government, that you are under arrest.",
+            "tr": "Size, hepinize, Geçici Hükümet üyelerine, tutuklu olduğunuzu bildiriyorum.",
+            "source": "As recalled by the justice minister Pavel Maliantovich, “In the Winter Palace, 25–26 October 1917”, Byloe (1918)",
+            "reliability": "reported"
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Petrograd, Smolny Institute, the great white assembly hall with chandeliers, packed with soldiers, sailors and workers; tobacco smoke",
+        "place": {
+          "en": "Smolny Institute, Petrograd",
+          "tr": "Smolnıy Enstitüsü, Petrograd"
+        },
+        "date": "1917-11-08",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "A white-columned hall lit by chandeliers, blue with tobacco smoke and packed to the walls with men in greatcoats and sailors' caps. A wave of cheering rolls through the crowd as a short, stocky, bald man steps up to the tribune and grips its edges, waiting for the noise to die. Close-up of his hands on the wood, then of a sheet of paper: the Decree on Peace. Wide shot from the back of the hall as hundreds of arms go up in a vote.",
+        "cast": [
+          {
+            "id": "lenin",
+            "name": "Vladimir Lenin",
+            "look": "Bolshevik leader, 47, short and stocky, large bald head, small narrow eyes, chin shaven during his months in hiding and bristling with returning beard, rumpled dark suit and tie"
+          }
+        ],
+        "lines": [
+          {
+            "who": "lenin",
+            "en": "We shall now proceed to construct the socialist order!",
+            "tr": "Şimdi sosyalist düzeni kurmaya geçeceğiz!",
+            "source": "John Reed, Ten Days That Shook the World (1919), ch. 5",
+            "reliability": "reported"
+          },
+          {
+            "who": "caption",
+            "en": "Decree on Peace: “…immediate negotiations for a just, democratic peace.”",
+            "tr": "Barış Kararnamesi: “…adil ve demokratik bir barış için derhâl görüşmeler.”",
+            "source": "Decree on Peace, 26 October (8 November) 1917"
+          },
+          {
+            "who": "narrator",
+            "en": "A second decree hands the great landed estates to the peasants. Lenin now heads a new government, the Council of People's Commissars.",
+            "tr": "İkinci bir kararname büyük toprak mülklerini köylülere veriyor. Lenin artık yeni bir hükümetin, Halk Komiserleri Konseyi'nin başındadır."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Petrograd, a newspaper printing works at night; rotary presses, stacks of Izvestia",
+        "place": {
+          "en": "Petrograd",
+          "tr": "Petrograd"
+        },
+        "date": "1917-11-23",
+        "time": "night",
+        "weather": "snow",
+        "visual": "In a cavernous print shop the rotary presses thunder under bare bulbs; ink-stained printers in aprons feed paper, and freshly printed sheets pile up. Close-up of a headline and columns of treaty text; a map of the Ottoman Arab provinces divided into zones slides past on the moving paper. Outside, snow falls on a queue of people waiting for the newspapers.",
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Within weeks the Bolsheviks publish the Allies' secret treaties, Sykes–Picot among them, and ask Germany for an armistice.",
+            "tr": "Birkaç hafta içinde Bolşevikler, Sykes-Picot da dahil olmak üzere İtilaf Devletleri'nin gizli antlaşmalarını yayımlıyor ve Almanya'dan ateşkes istiyor."
+          },
+          {
+            "who": "narrator",
+            "en": "A letter in London and a night in Petrograd: both would shape the century that followed the war.",
+            "tr": "Londra'da bir mektup ve Petrograd'da bir gece: ikisi de savaştan sonraki yüzyılı biçimlendirecekti."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1083 @@
+{
+  "id": "1917-06",
+  "title": {
+    "en": "Messines Erupts, America Arrives",
+    "tr": "Messines Patlıyor, Amerika Geliyor"
+  },
+  "tagline": {
+    "en": "Nineteen mines tear open a Flemish ridge, Greece is pushed into the war, and the first American soldiers step ashore in France.",
+    "tr": "On dokuz mayın bir Flaman sırtını yerle bir ediyor, Yunanistan savaşa itiliyor, ilk Amerikan askerleri Fransa'ya ayak basıyor."
+  },
+  "lead": {
+    "en": "At 03:10 on 7 June 1917, nineteen mines packed with some 450 tonnes of explosive burst under the Messines–Wytschaete ridge south of Ypres. General Sir Herbert Plumer's Second Army then took the ridge within hours, one of the most complete British successes of the war so far. Six days later, German Gotha bombers struck London in broad daylight; one bomb killed eighteen children in a Poplar school. The same day General John J. Pershing landed at Boulogne, and on 26 June the first American troops came ashore at Saint-Nazaire. In Athens the Allies forced King Constantine off his throne, bringing Eleftherios Venizelos back to power and Greece into the war. In Russia, War Minister Alexander Kerensky toured the front to rouse a weary army for a new offensive. And in Aleppo, Enver Pasha pressed his doubtful generals to accept a new Ottoman–German army group, Yıldırım, just as General Edmund Allenby arrived in Egypt to take command against them.",
+    "tr": "7 Haziran 1917'de saat 03.10'da, Ypres'in güneyindeki Messines–Wytschaete sırtının altına yerleştirilmiş ve toplam 450 ton kadar patlayıcıyla doldurulmuş on dokuz mayın infilak etti. General Sir Herbert Plumer'in 2. Ordusu sırtı birkaç saat içinde ele geçirdi; bu, İngilizlerin savaşta o güne kadar kazandığı en eksiksiz başarılardan biriydi. Altı gün sonra Alman Gotha bombardıman uçakları güpegündüz Londra'yı vurdu; bir bomba Poplar'daki bir okulda on sekiz çocuğu öldürdü. Aynı gün General John J. Pershing Boulogne'da karaya çıktı; 26 Haziran'da da ilk Amerikan birlikleri Saint-Nazaire'e ayak bastı. Atina'da İtilaf Devletleri Kral Konstantin'i tahtı bırakmaya zorladı; Elefterios Venizelos iktidara döndü ve Yunanistan savaşa girdi. Rusya'da Savaş Bakanı Aleksandr Kerenski, bitkin orduyu yeni bir taarruza hazırlamak için cepheyi dolaştı. Halep'te ise Enver Paşa, kuşku içindeki komutanlarına yeni bir Osmanlı-Alman ordular grubunu, Yıldırım'ı kabul ettirdi; tam o sırada General Edmund Allenby, karşılarındaki İngiliz ordusunun komutasını almak üzere Mısır'a ulaştı."
+  },
+  "context": {
+    "en": "By June 1917 the Allies' spring had gone badly. Nivelle's offensive on the Chemin des Dames had failed in April and May, and mutinies had spread through dozens of French divisions; Pétain, the new commander-in-chief, was restoring order with leave, rest and a small number of executions. The British now carried the main burden in the west, and Haig turned north to Flanders, where he had long wanted to strike. Russia, three months after the tsar's fall, was governed uneasily by a Provisional Government and the Petrograd Soviet. The United States had declared war on Germany on 6 April but had almost no army ready. German U-boats were still sinking hundreds of thousands of tons of shipping a month.",
+    "tr": "Haziran 1917'ye gelindiğinde İtilaf Devletleri'nin baharı kötü geçmişti. Nivelle'in Chemin des Dames taarruzu nisan ve mayısta başarısız olmuş, Fransız ordusunda onlarca tümene isyanlar yayılmıştı; yeni başkomutan Pétain düzeni izinler, dinlenme ve sınırlı sayıda idamla yeniden kuruyordu. Batı'daki asıl yük artık İngilizlerin omzundaydı ve Haig gözünü uzun zamandır saldırmak istediği Flandra'ya çevirdi. Çar'ın düşüşünden üç ay sonra Rusya, Geçici Hükümet ile Petrograd Sovyeti arasında huzursuz bir ikili yönetimle idare ediliyordu. Amerika Birleşik Devletleri 6 Nisan'da Almanya'ya savaş ilan etmişti ama hazır bir ordusu yok denecek kadar azdı. Alman denizaltıları ise her ay yüz binlerce tonluk gemiyi batırmayı sürdürüyordu."
+  },
+  "events": [
+    {
+      "date": "1917-06-05",
+      "place": {
+        "en": "United States",
+        "tr": "Amerika Birleşik Devletleri"
+      },
+      "front": "home-front",
+      "importance": 2,
+      "title": {
+        "en": "America registers its young men",
+        "tr": "Amerika gençlerini kayda geçiriyor"
+      },
+      "body": {
+        "en": "On 5 June 1917, registration day under the Selective Service Act of 18 May, about 9.6 million American men aged 21 to 30 queued at polling places and local boards to put their names on the draft rolls. The United States had entered the war on 6 April with a regular army of only about 130,000 men, and President Woodrow Wilson had chosen conscription rather than rely on volunteers. Registration passed off quietly in most places, though there were protests and arrests among socialists and some farmers in the South and West. The names formed the pool from which a national lottery, held in July, would draw the first men. By the Armistice some 24 million men had registered and about 2.8 million had been drafted.",
+        "tr": "18 Mayıs'ta çıkarılan Seçici Hizmet Yasası'nın belirlediği kayıt günü olan 5 Haziran 1917'de, 21-30 yaş arasındaki yaklaşık 9,6 milyon Amerikalı erkek, askerlik listelerine adlarını yazdırmak için sandık yerlerinin ve yerel kurulların önünde sıraya girdi. Birleşik Devletler 6 Nisan'da savaşa girdiğinde düzenli ordusu ancak 130.000 kişi kadardı; Başkan Woodrow Wilson gönüllülere güvenmek yerine zorunlu askerliği seçmişti. Kayıt işlemi çoğu yerde sakin geçti; yine de sosyalistler ve Güney ile Batı'daki bazı çiftçiler arasında protestolar ve tutuklamalar yaşandı. Toplanan isimler, temmuzda yapılacak ulusal kurayla ilk askerlerin seçileceği havuzu oluşturdu. Mütarekeye kadar yaklaşık 24 milyon erkek kayda geçecek, bunların 2,8 milyon kadarı silah altına alınacaktı."
+      }
+    },
+    {
+      "date": "1917-06-07",
+      "time": "03:10",
+      "place": {
+        "en": "Messines–Wytschaete ridge, Belgium",
+        "tr": "Messines–Wytschaete sırtı, Belçika"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Nineteen mines at 03:10",
+        "tr": "Saat 03.10'da on dokuz mayın"
+      },
+      "body": {
+        "en": "For well over a year, British, Canadian, Australian and New Zealand tunnelling companies had dug deep galleries under the ridge that gave the Germans a view over the Ypres salient (a *salient* is a bulge in the front line, exposed on three sides). They worked in blue clay up to about 30 metres down, in silence, knowing German miners were listening for them. By June the chambers at the ends of the galleries were packed with ammonal, a cheap explosive of ammonium nitrate and aluminium powder: some 450 tonnes in all. At 03:10 on 7 June nineteen mines were fired within about twenty seconds. Columns of flame and earth rose along some 15 kilometres of front, and men felt the ground heave far behind the lines. The largest charge, at St Eloi, held about 43 tonnes. One mine had been lost to German counter-mining in 1916 and several were never fired; one of these blew up during a thunderstorm in 1955.",
+        "tr": "Bir yılı aşkın süredir İngiliz, Kanadalı, Avustralyalı ve Yeni Zelandalı lağımcı bölükleri, Almanlara Ypres çıkıntısını tepeden gözetleme imkânı veren sırtın altına derin galeriler kazıyordu (*çıkıntı*, cephe hattının düşman tarafına doğru şişen ve üç yandan açık kalan bölümüdür). Yer yer 30 metre derinlikteki mavi kilde, Alman lağımcıların kendilerini dinlediğini bilerek sessizce çalıştılar. Haziran'a gelindiğinde galerilerin ucundaki odalar, amonyum nitrat ile alüminyum tozundan yapılan ucuz bir patlayıcı olan amonalla doldurulmuştu: toplam 450 ton kadar. 7 Haziran'da saat 03.10'da on dokuz mayın yaklaşık yirmi saniye içinde ateşlendi. Yaklaşık 15 kilometrelik cephe boyunca alev ve toprak sütunları yükseldi; hatların çok gerisindeki askerler bile yerin sarsıldığını hissetti. En büyük şarj, St Eloi'daki, 43 ton kadardı. Bir mayın 1916'da Alman karşı lağımlarıyla yok edilmiş, birkaçı ise hiç ateşlenmemişti; bunlardan biri 1955'te bir gök gürültülü fırtına sırasında infilak etti."
+      }
+    },
+    {
+      "date": "1917-06-07/1917-06-14",
+      "place": {
+        "en": "Messines and Wytschaete",
+        "tr": "Messines ve Wytschaete"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Plumer takes the ridge",
+        "tr": "Plumer sırtı ele geçiriyor"
+      },
+      "body": {
+        "en": "Behind the mines came a barrage from more than 2,000 guns and nine assaulting divisions of three corps. The New Zealand Division took the village of Messines, with Australian divisions attacking to the south and, in the afternoon, beyond it. At Wytschaete the 16th (Irish) and 36th (Ulster) Divisions, nationalist and unionist Irishmen, attacked side by side. Major Willie Redmond, a 56-year-old nationalist MP, was mortally wounded and carried back by Ulster stretcher-bearers. Many German defenders, stunned by the blasts, surrendered at once. The crest fell within hours; later waves pushed on to the Oosttaverne Line in the afternoon, where crowding and German shelling caused heavy losses. German counter-attacks failed. By 14 June the Second Army had lost 24,562 men; German losses were about 25,000, including more than 7,000 prisoners. Plumer's methods, careful rehearsal, a large scale model of the ridge and limited objectives within range of the guns, became a model for later attacks.",
+        "tr": "Mayınların ardından iki binden fazla topun ateşi başladı ve üç kolorduya bağlı dokuz tümen hücuma kalktı. Yeni Zelanda Tümeni Messines köyünü aldı; Avustralya tümenleri güneyden ve öğleden sonra daha ileriden saldırdı. Wytschaete'de İrlanda milliyetçilerinden oluşan 16. (İrlanda) Tümeni ile Britanya'ya bağlılık yanlısı (unionist) Ulsterlılardan oluşan 36. (Ulster) Tümeni omuz omuza ilerledi. 56 yaşındaki milliyetçi milletvekili Binbaşı Willie Redmond ölümcül biçimde yaralandı ve Ulsterlı sedyeciler tarafından geri taşındı. Patlamalarla sersemleyen Alman askerlerinin çoğu hemen teslim oldu. Sırtın doruğu birkaç saatte düştü; öğleden sonra Oosttaverne hattına ilerleyen dalgalar ise sıkışıklık ve Alman topçusu yüzünden ağır kayıp verdi. Alman karşı taarruzları sonuçsuz kaldı. 14 Haziran'a kadar 2. Ordu 24.562 kayıp vermişti; Alman kayıpları ise 7.000'i aşkın esir dahil yaklaşık 25.000'di. Plumer'in yöntemleri, yani titiz provalar, sırtın büyük bir maketi ve topçu menzili içinde kalan sınırlı hedefler, sonraki taarruzlar için örnek oldu."
+      }
+    },
+    {
+      "date": "1917-06-10/1917-06-29",
+      "place": {
+        "en": "Mount Ortigara, Asiago plateau",
+        "tr": "Ortigara Dağı, Asiago Platosu"
+      },
+      "front": "italian",
+      "importance": 1,
+      "title": {
+        "en": "The Alpini's ordeal on Ortigara",
+        "tr": "Alpinilerin Ortigara çilesi"
+      },
+      "body": {
+        "en": "On 10 June the Italian Sixth Army attacked on the Asiago plateau to win back mountain ground lost to the Austro-Hungarian offensive of May 1916. The key was Mount Ortigara, a bare limestone summit just over 2,100 metres high. Alpini, Italy's mountain troops, took the peak on 19 June after days of fighting in fog and snow, but Austro-Hungarian troops retook it in a surprise attack on 25 June, and the operation was abandoned. Italian losses ran into many thousands, far higher than those of the defenders. For the Alpini, Ortigara became a byword for sacrifice. Coming just after the Tenth Battle of the Isonzo, it showed how costly every attack on mountain positions had become, and it turned General Luigi Cadorna back to the Isonzo for his next blow.",
+        "tr": "10 Haziran'da İtalyan 6. Ordusu, Avusturya-Macaristan'ın Mayıs 1916 taarruzunda kaybedilen dağlık araziyi geri almak için Asiago Platosu'nda taarruza geçti. Kilit nokta, 2.100 metreyi biraz aşan çıplak kireçtaşı zirvesiyle Ortigara Dağı'ydı. İtalya'nın dağ birlikleri Alpiniler, sis ve karda günlerce süren çarpışmalardan sonra 19 Haziran'da zirveyi aldı; ama Avusturya-Macaristan birlikleri 25 Haziran'da ani bir baskınla tepeyi geri kazandı ve harekât durduruldu. İtalyan kayıpları binlerle ölçülüyordu ve savunanlarınkinden çok daha yüksekti. Ortigara, Alpiniler için fedakârlığın simgesi oldu. Onuncu Isonzo Muharebesi'nin hemen ardından gelen bu başarısızlık, dağ mevzilerine yapılan her saldırının ne kadar pahalıya mal olduğunu gösterdi ve General Luigi Cadorna'yı bir sonraki darbe için yeniden Isonzo'ya yöneltti."
+      }
+    },
+    {
+      "date": "1917-06-11",
+      "place": {
+        "en": "Athens",
+        "tr": "Atina"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "The Allies push King Constantine out",
+        "tr": "İtilaf Devletleri Kral Konstantin'i tahttan uzaklaştırıyor"
+      },
+      "body": {
+        "en": "Greece had been split since 1915 between King Constantine, who wanted neutrality and was married to the Kaiser's sister Sophie, and the former prime minister Eleftherios Venizelos, who wanted to join the Allies and had set up a rival government in Thessaloniki in 1916. With French troops moving into Thessaly and the Isthmus of Corinth, the French senator Charles Jonnart, sent to Greece as the Allies' High Commissioner, demanded that the king give up the throne. On 11 June Constantine gave way. He did not formally abdicate: he handed the crown to his second son, Alexander, passing over his heir, Crown Prince George, whom the Allies also considered pro-German. Within days he sailed into exile and settled in Switzerland. Greece still used the Julian calendar, so Greek documents give these dates 13 days earlier.",
+        "tr": "Yunanistan 1915'ten beri ikiye bölünmüştü: bir yanda tarafsız kalmak isteyen ve Kayzer'in kız kardeşi Sophie ile evli olan Kral Konstantin, öbür yanda İtilaf Devletleri'nin yanında savaşa girmek isteyen ve 1916'da Selanik'te rakip bir hükümet kuran eski başbakan Elefterios Venizelos vardı. Fransız birlikleri Teselya'ya ve Korint Kıstağı'na girerken, İtilaf Devletleri'nin Yüksek Komiseri olarak Yunanistan'a gönderilen Fransız senatör Charles Jonnart, kralın tahtı bırakmasını istedi. 11 Haziran'da Konstantin boyun eğdi. Resmen tahttan feragat etmedi; tacı, İtilaf Devletleri'nin Almancı saydığı veliaht Prens Yorgo'yu atlayarak ikinci oğlu Aleksandros'a bıraktı. Birkaç gün içinde deniz yoluyla sürgüne gitti ve İsviçre'ye yerleşti. Yunanistan hâlâ Jülyen takvimini kullandığı için Yunan belgelerinde bu tarihler 13 gün geride görünür."
+      }
+    },
+    {
+      "date": "1917-06-13",
+      "time": "11:30",
+      "place": {
+        "en": "London (the City and Poplar)",
+        "tr": "Londra (City ve Poplar)"
+      },
+      "front": "air",
+      "importance": 2,
+      "title": {
+        "en": "Gothas over London in daylight",
+        "tr": "Güpegündüz Londra semalarında Gothalar"
+      },
+      "body": {
+        "en": "Towards midday on 13 June, fourteen twin-engined Gotha bombers of Kagohl 3, the German 'England Squadron' led by Captain Ernst Brandenburg, appeared over London flying in formation. They had taken off from airfields near Ghent. Their bombs fell around Liverpool Street station, the City and the East End. At Upper North Street School in Poplar, a bomb crashed through three floors and exploded in the infants' classroom: 18 children, most of them five or six years old, were killed. In all the raid killed 162 people and injured 432, the deadliest single air raid on Britain in the war (some counts give lower totals). Nearly a hundred British aircraft went up, but none brought down a Gotha. Public fury led the government to bring two fighter squadrons back from France for a time and, after a second daylight raid in July, to set up an inquiry under General Jan Smuts, whose report led to the creation of the Royal Air Force in 1918.",
+        "tr": "13 Haziran'da öğleye doğru, Yüzbaşı Ernst Brandenburg komutasındaki Alman 'İngiltere Filosu' Kagohl 3'e ait on dört çift motorlu Gotha bombardıman uçağı, düzenli bir kol hâlinde Londra semalarında belirdi. Gent yakınlarındaki havaalanlarından havalanmışlardı. Bombalar Liverpool Street istasyonu, City ve Doğu Londra'ya düştü. Poplar'daki Upper North Street Okulu'na isabet eden bir bomba üç katı delip geçti ve anaokulu sınıfında patladı: çoğu beş-altı yaşında 18 çocuk öldü. Baskında toplam 162 kişi öldü, 432 kişi yaralandı; bu, savaş boyunca Britanya'ya yapılan en ölümcül tekil hava saldırısıydı (bazı sayımlar daha düşük rakamlar verir). Yüze yakın İngiliz uçağı havalandı ama hiçbiri bir Gotha düşüremedi. Kamuoyunun öfkesi üzerine hükümet Fransa'dan iki avcı filosunu geçici olarak geri çağırdı; temmuzdaki ikinci gündüz baskınından sonra da General Jan Smuts başkanlığında bir inceleme başlattı. Smuts'un raporu, 1918'de Kraliyet Hava Kuvvetleri'nin (RAF) kurulmasına yol açtı."
+      }
+    },
+    {
+      "date": "1917-06-13",
+      "place": {
+        "en": "Boulogne and Paris",
+        "tr": "Boulogne ve Paris"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Pershing lands in France",
+        "tr": "Pershing Fransa'da"
+      },
+      "body": {
+        "en": "The commander of the new American Expeditionary Forces (AEF), General John J. Pershing, had sailed from New York on the liner *Baltic* on 28 May with a party of about 190 officers, soldiers and civilians, and had stopped in Britain on the way. On 13 June he crossed to Boulogne and reached Paris the same day, where huge crowds cheered him through the streets. His party was tiny, but its meaning was large: the United States had promised an army. Pershing, 56, a stiff, exacting cavalryman who had led the 1916 expedition into Mexico, carried orders from Washington to keep American forces together as a separate army rather than feed them into French and British units. That principle would cause friction with the Allies until the end of the war.",
+        "tr": "Yeni kurulan Amerikan Seferi Kuvvetleri'nin (AEF) komutanı General John J. Pershing, 28 Mayıs'ta yaklaşık 190 subay, asker ve sivilden oluşan heyetiyle *Baltic* adlı yolcu gemisine binerek New York'tan yola çıkmış, yolda Britanya'ya uğramıştı. 13 Haziran'da Boulogne'a geçti ve aynı gün Paris'e ulaştı; büyük kalabalıklar onu sokaklarda coşkuyla karşıladı. Heyet küçüktü ama anlamı büyüktü: Birleşik Devletler bir ordu sözü vermişti. 1916'da Meksika seferine komuta etmiş, 56 yaşındaki katı ve titiz süvari subayı Pershing, Washington'dan aldığı talimat gereği Amerikan birliklerini Fransız ve İngiliz tümenlerine dağıtmayacak, ayrı bir ordu olarak bir arada tutacaktı. Bu ilke savaşın sonuna kadar müttefiklerle sürtüşmeye yol açtı."
+      }
+    },
+    {
+      "date": "1917-06-16/1917-07-07",
+      "place": {
+        "en": "Petrograd and the Galician front",
+        "tr": "Petrograd ve Galiçya Cephesi"
+      },
+      "front": "revolution",
+      "importance": 2,
+      "title": {
+        "en": "Kerensky rallies, Lenin challenges",
+        "tr": "Kerenski coşturuyor, Lenin meydan okuyor"
+      },
+      "body": {
+        "en": "Since May, War Minister Alexander Kerensky had toured the front making speeches to win soldiers over to a new offensive, which the Provisional Government hoped would restore discipline and reassure the Allies; soldiers nicknamed him the 'persuader-in-chief'. On 4 June General Aleksei Brusilov, hero of the 1916 offensive, replaced General Mikhail Alekseev as supreme commander. On 16 June the First All-Russian Congress of Soviets opened in Petrograd, dominated by Mensheviks and Socialist Revolutionaries. When the Menshevik minister Irakli Tsereteli said that no party in Russia was ready to take power alone, Lenin answered that there was: his Bolsheviks. Many delegates laughed. The laughter hid a real danger: in the capital's factories and garrison, the slogans 'All power to the Soviets' and an end to the war were spreading fast. (Russian dates in this period run 13 days behind: the Congress opened on 3 June Old Style.)",
+        "tr": "Savaş Bakanı Aleksandr Kerenski mayıstan beri, askerleri yeni bir taarruza ikna etmek için cepheyi dolaşıp nutuklar atıyordu; Geçici Hükümet bu taarruzun disiplini geri getireceğini ve müttefikleri rahatlatacağını umuyordu. Askerler ona alaycı bir dille 'İkna Başkomutanı' lakabını taktı. 4 Haziran'da 1916 taarruzunun kahramanı General Aleksey Brusilov, General Mihail Alekseyev'in yerine başkomutan oldu. 16 Haziran'da Petrograd'da Menşeviklerin ve Sosyalist Devrimcilerin ağırlıkta olduğu Birinci Tüm Rusya Sovyetler Kongresi toplandı. Menşevik bakan İrakli Tsereteli, Rusya'da iktidarı tek başına almaya hazır hiçbir parti olmadığını söyleyince Lenin böyle bir partinin var olduğunu, bunun Bolşevikler olduğunu söyledi. Delegelerin çoğu güldü. Oysa bu kahkahalar gerçek bir tehlikeyi gizliyordu: başkentin fabrikalarında ve garnizonunda 'Bütün iktidar Sovyetlere' sloganı ve savaşa son verme çağrısı hızla yayılıyordu. (Rus tarihleri bu dönemde 13 gün geridedir: Kongre, Eski Takvim'e göre 3 Haziran'da açıldı.)"
+      }
+    },
+    {
+      "date": "1917-06-24",
+      "place": {
+        "en": "Aleppo",
+        "tr": "Halep"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "Enver's Aleppo council creates Yıldırım",
+        "tr": "Enver'in Halep toplantısı: Yıldırım doğuyor"
+      },
+      "body": {
+        "en": "After the British took Baghdad in March, Enver Pasha, the Ottoman war minister and deputy commander-in-chief, agreed with the German high command on a bold plan to win it back. On 24 June he gathered his senior commanders in Aleppo: Cemal Pasha of the Fourth Army in Syria, Halil Pasha of the Sixth Army in Iraq, Mustafa Kemal Pasha of the Second Army, and İzzet Pasha. He proposed a new army group under the former German chief of the general staff, General Erich von Falkenhayn, with a German contingent, the Asienkorps (Asia Corps), at its core. Its name was Yıldırım, 'Thunderbolt', the epithet of Sultan Bayezid I. The Ottoman commanders doubted that an army could reach Baghdad across hundreds of kilometres of desert, and they disliked German command, but the decision stood. In July Mustafa Kemal was appointed to command the group's Seventh Army, and the Sultan approved Falkenhayn's appointment.",
+        "tr": "İngilizlerin mart ayında Bağdat'ı almasının ardından Başkomutan Vekili ve Harbiye Nazırı Enver Paşa, şehri geri almak için Alman Genelkurmayı ile iddialı bir plan üzerinde anlaştı. 24 Haziran'da üst düzey komutanlarını Halep'te topladı: Suriye'deki 4. Ordu'nun komutanı Cemal Paşa, Irak'taki 6. Ordu'nun komutanı Halil Paşa, 2. Ordu'nun komutanı Mustafa Kemal Paşa ve İzzet Paşa. Enver, eski Alman Genelkurmay Başkanı General Erich von Falkenhayn'ın komutasında, çekirdeğini Asya Kolordusu (Asienkorps) adlı Alman birliğinin oluşturacağı yeni bir ordular grubu önerdi. Grubun adı, Sultan I. Bayezid'in lakabı olan Yıldırım'dı. Osmanlı komutanları yüzlerce kilometrelik çölü aşıp Bağdat'a ulaşılabileceğinden kuşkuluydu ve Alman komutasından hoşnut değildi; ama karar değişmedi. Temmuzda Mustafa Kemal grubun 7. Ordusu'nun komutanlığına atandı, Falkenhayn'ın atanması da padişahın onayından geçti."
+      }
+    },
+    {
+      "date": "1917-06-26",
+      "place": {
+        "en": "Saint-Nazaire, Brittany",
+        "tr": "Saint-Nazaire, Bretanya"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The first Americans come ashore",
+        "tr": "İlk Amerikan askerleri karaya çıkıyor"
+      },
+      "body": {
+        "en": "On 26 June the first convoy carrying the 1st Division reached Saint-Nazaire at the mouth of the Loire and began to disembark some 14,000 men, together with a contingent of Marines. Many were raw recruits who had joined only weeks before; French onlookers greeted them with delight, and French officers noted with alarm how little training they had. The men were sent to camps in Lorraine to learn trench warfare from French instructors, and they would not hold a sector of the front until October. Their arrival was symbolic rather than military, but it promised a flow of fresh men at the moment when the French army was shaken by mutiny and the Russian army was falling apart. By the Armistice, some two million Americans had crossed the Atlantic to France.",
+        "tr": "26 Haziran'da 1. Tümen'i taşıyan ilk konvoy Loire ağzındaki Saint-Nazaire'e ulaştı ve bir deniz piyadesi birliğiyle birlikte yaklaşık 14.000 askeri karaya çıkarmaya başladı. Pek çoğu birkaç hafta önce orduya katılmış acemilerdi; Fransız halkı onları sevinçle karşıladı, Fransız subaylar ise ne kadar az eğitim gördüklerini kaygıyla not etti. Askerler siper savaşını Fransız eğitmenlerden öğrenmek üzere Lorraine'deki kamplara gönderildi ve ancak ekimde cephede bir kesimi tutabildiler. Gelişleri askerî olmaktan çok simgeseldi; ama Fransız ordusunun isyanlarla sarsıldığı, Rus ordusunun dağılmakta olduğu bir anda taze insan gücü akışının habercisiydi. Mütareke imzalandığında iki milyon kadar Amerikalı asker Atlantik'i geçip Fransa'ya ulaşmıştı."
+      }
+    },
+    {
+      "date": "1917-06-26/1917-06-29",
+      "place": {
+        "en": "Berlin and Bad Kreuznach",
+        "tr": "Berlin ve Bad Kreuznach"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "The Pope's envoy sounds out Germany",
+        "tr": "Papa'nın elçisi Almanya'nın nabzını yokluyor"
+      },
+      "body": {
+        "en": "Pope Benedict XV, who had called for peace since his election in 1914, sent a new nuncio (papal ambassador) to Munich in May: Archbishop Eugenio Pacelli, the future Pope Pius XII. On 26 June Pacelli met Chancellor Theobald von Bethmann Hollweg in Berlin, and on 29 June he was received by Kaiser Wilhelm II at army headquarters in Bad Kreuznach, carrying a letter from the Pope. Bethmann, who was looking for a way out of the war, spoke encouragingly about restoring Belgium's independence and about limiting armaments. Wilhelm was courteous but vague. The Vatican took these talks as encouragement enough to prepare a formal peace appeal, which the Pope would issue on 1 August. By then, however, Bethmann had fallen, and the men who replaced him had far less room to compromise.",
+        "tr": "1914'te seçildiğinden beri barış çağrısı yapan Papa XV. Benedictus, mayısta Münih'e yeni bir nuncio (papalık büyükelçisi) gönderdi: ileride Papa XII. Pius olacak Başpiskopos Eugenio Pacelli. Pacelli 26 Haziran'da Berlin'de Şansölye Theobald von Bethmann Hollweg ile görüştü; 29 Haziran'da da Bad Kreuznach'taki ordu karargâhında Kayzer II. Wilhelm tarafından kabul edildi ve ona Papa'nın bir mektubunu sundu. Savaştan çıkış yolu arayan Bethmann, Belçika'nın bağımsızlığının iadesi ve silahların sınırlandırılması konusunda umut verici konuştu. Wilhelm nazik ama belirsizdi. Vatikan bu görüşmeleri, Papa'nın 1 Ağustos'ta yayımlayacağı resmî barış çağrısını hazırlamak için yeterince cesaret verici buldu. Ne var ki o tarihe kadar Bethmann düşmüş, yerine gelenlerin uzlaşma alanı çok daralmıştı."
+      }
+    },
+    {
+      "date": "1917-06-28",
+      "place": {
+        "en": "Cairo and the Gaza front",
+        "tr": "Kahire ve Gazze cephesi"
+      },
+      "front": "palestine",
+      "importance": 2,
+      "title": {
+        "en": "Allenby takes over in Egypt",
+        "tr": "Allenby Mısır'da komutayı devralıyor"
+      },
+      "body": {
+        "en": "After two failed British attacks on Gaza in March and April, General Sir Archibald Murray was recalled, and on 28 June General Sir Edmund Allenby took command of the Egyptian Expeditionary Force. Allenby, 56, a big, short-tempered cavalryman nicknamed 'the Bull', had commanded the Third Army at Arras; he had clashed with Haig, and his move to Egypt was seen at the time as a sidelining. Lloyd George asked him to take Jerusalem by Christmas. Allenby moved his headquarters from Cairo up to the front near Khan Yunis, visited his units constantly, and asked London for more divisions, aircraft and heavy guns, most of which he received. Facing him along the Gaza–Beersheba line stood the Ottoman troops of the German general Friedrich Kress von Kressenstein, soon to be reinforced through the Yıldırım army group.",
+        "tr": "İngilizlerin mart ve nisandaki iki Gazze taarruzu başarısız olunca General Sir Archibald Murray geri çağrıldı ve 28 Haziran'da General Sir Edmund Allenby Mısır Seferi Kuvvetleri'nin komutasını devraldı. 'Boğa' lakaplı, iri yapılı ve sert mizaçlı 56 yaşındaki süvari subayı Allenby, Arras'ta 3. Ordu'ya komuta etmişti; Haig ile ters düşmüştü ve Mısır'a atanması o sırada bir tür kenara itilme olarak görüldü. Lloyd George ondan Kudüs'ü Noel'e kadar almasını istedi. Allenby karargâhını Kahire'den Han Yunus yakınlarında cepheye taşıdı, birliklerini durmadan denetledi ve Londra'dan daha fazla tümen, uçak ve ağır top istedi; isteklerinin çoğu karşılandı. Karşısında, Gazze–Birüssebi hattında, yakında Yıldırım Orduları Grubu aracılığıyla takviye edilecek olan Alman general Friedrich Kress von Kressenstein komutasındaki Osmanlı birlikleri duruyordu."
+      }
+    },
+    {
+      "date": "1917-06-29",
+      "place": {
+        "en": "Athens",
+        "tr": "Atina"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Venizelos takes Greece into the war",
+        "tr": "Venizelos Yunanistan'ı savaşa sokuyor"
+      },
+      "body": {
+        "en": "With Constantine gone, Venizelos returned to Athens from Thessaloniki and on 26 June became prime minister of a reunited Greece, backed by Allied troops. Within days his government broke off relations with Germany, Austria-Hungary, Bulgaria and the Ottoman Empire; sources date Greece's entry into the war to 29 or 30 June. The parliament elected in 1915, which the king had dissolved, was recalled and gave Venizelos his majority. Greek entry added some nine or ten divisions to the Allied Army of the Orient on the Macedonian front by 1918, though mobilisation was slow and in places resisted by royalists. It also deepened the bitter 'National Schism' between Venizelists and royalists, which would shape Greek politics for years and the Greek campaign in Anatolia after 1919.",
+        "tr": "Konstantin'in gidişiyle Venizelos Selanik'ten Atina'ya döndü ve 26 Haziran'da, İtilaf birliklerinin desteğiyle yeniden birleşen Yunanistan'ın başbakanı oldu. Birkaç gün içinde hükümeti Almanya, Avusturya-Macaristan, Bulgaristan ve Osmanlı Devleti ile ilişkilerini kesti; kaynaklar Yunanistan'ın savaşa girişini 29 ya da 30 Haziran olarak tarihlendirir. Kralın feshettiği 1915 meclisi yeniden toplandı ve Venizelos'a çoğunluğu sağladı. Yunanistan'ın katılımı 1918'e kadar Makedonya Cephesi'ndeki İtilaf Doğu Ordusu'na dokuz-on tümen kattı; ancak seferberlik yavaş ilerledi ve bazı yerlerde kralcıların direnişiyle karşılaştı. Savaşa giriş, Venizelosçularla kralcılar arasındaki derin 'Milli Bölünme'yi de keskinleştirdi; bu bölünme yıllarca Yunan siyasetini ve 1919'dan sonraki Anadolu seferini etkileyecekti."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "Messines was secure, and Haig was preparing the main Flanders offensive east of Ypres, now entrusted to General Hubert Gough's Fifth Army. The French army, recovering from the spring mutinies under Pétain, could offer only limited attacks. The German Fourth Army was deepening its defences, with concrete machine-gun posts and counter-attack divisions held back behind the line.",
+        "tr": "Messines güvence altındaydı; Haig, Ypres'in doğusundaki büyük Flandra taarruzunu hazırlıyor, bu görevi General Hubert Gough'un 5. Ordusu'na veriyordu. Pétain yönetiminde bahar isyanlarından toparlanan Fransız ordusu ancak sınırlı saldırılar yapabilirdi. Alman 4. Ordusu ise savunmasını derinleştiriyor, beton makineli tüfek yuvaları kuruyor ve karşı taarruz tümenlerini hattın gerisinde hazır tutuyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "Russian armies in Galicia were massing for Kerensky's offensive; the preliminary bombardment opened on 29 June. Behind the front, soldiers' committees debated orders, desertion was widespread and some units refused to attack at all. The Germans and Austro-Hungarians, warned by deserters and fraternisation, waited.",
+        "tr": "Galiçya'daki Rus orduları Kerenski Taarruzu için yığınak yapıyordu; topçu hazırlığı 29 Haziran'da başladı. Cephe gerisinde asker komiteleri emirleri tartışıyor, firar yaygınlaşıyor, bazı birlikler saldırmayı tümüyle reddediyordu. Firariler ve kardeşleşme sayesinde uyarılmış olan Almanlar ve Avusturya-Macaristanlılar bekliyordu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "After the Tenth Isonzo and the failure on Ortigara, both armies on the Italian front were worn out. Cadorna was planning an eleventh, larger attack across the Isonzo for August, while Austria-Hungary's army, short of men and food, held on with difficulty.",
+        "tr": "Onuncu Isonzo ve Ortigara başarısızlığından sonra İtalyan cephesindeki iki ordu da yıpranmıştı. Cadorna ağustos için Isonzo'da daha büyük, on birinci bir taarruz planlıyordu; insan ve yiyecek sıkıntısı çeken Avusturya-Macaristan ordusu ise güçlükle direniyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "On the Macedonian front, the Allied Army of the Orient under General Maurice Sarrail held a line from Albania to the Struma. Greece's entry promised new divisions, and on 3 June Italy proclaimed a protectorate over Albania. Malaria cost the Allies more men than the fighting did.",
+        "tr": "Makedonya Cephesi'nde General Maurice Sarrail komutasındaki İtilaf Doğu Ordusu, Arnavutluk'tan Struma'ya uzanan bir hattı tutuyordu. Yunanistan'ın savaşa girmesi yeni tümenler vaat ediyordu; İtalya da 3 Haziran'da Arnavutluk üzerinde himaye ilan etti. Sıtma, İtilaf ordusuna çarpışmalardan daha fazla asker kaybettiriyordu."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Along the Gaza–Beersheba line the front was quiet in the summer heat. Allenby was reorganising and reinforcing the British army, while the Ottoman defenders under Kress von Kressenstein strengthened their trenches. Far to the south-east, a small Arab force with Auda abu Tayi and T. E. Lawrence was moving through the desert towards Aqaba.",
+        "tr": "Gazze–Birüssebi hattında cephe yaz sıcağında sakindi. Allenby İngiliz ordusunu yeniden düzenleyip güçlendiriyor, Kress von Kressenstein komutasındaki Osmanlı birlikleri siperlerini sağlamlaştırıyordu. Çok daha güneydoğuda ise Auda Ebu Tayi ve T. E. Lawrence'ın da içinde bulunduğu küçük bir Arap kuvveti çölü aşarak Akabe'ye doğru ilerliyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "British troops under General Stanley Maude held Baghdad but had suspended major operations in the summer heat, when temperatures passed 45°C. The Ottoman Sixth Army under Halil Pasha had fallen back north of the city and awaited the promised Yıldırım reinforcements.",
+        "tr": "General Stanley Maude komutasındaki İngiliz birlikleri Bağdat'ı tutuyor, ancak sıcaklığın 45 dereceyi aştığı yaz aylarında büyük harekâtı askıya almış bulunuyordu. Halil Paşa komutasındaki Osmanlı 6. Ordusu şehrin kuzeyine çekilmiş, vaat edilen Yıldırım takviyelerini bekliyordu."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "German U-boats were still sinking roughly 600,000 to 700,000 tons of Allied and neutral shipping a month. The Admiralty, after trial runs in May, was starting to organise convoys, merchant ships sailing in groups under naval escort, which would soon cut losses sharply.",
+        "tr": "Alman denizaltıları İtilaf ve tarafsız ülkelere ait gemilerden ayda kabaca 600.000 ila 700.000 tonu batırmayı sürdürüyordu. İngiliz Amirallığı mayıstaki denemelerden sonra, ticaret gemilerinin savaş gemilerinin refakatinde topluca seyrettiği konvoy sistemini kurmaya başlıyordu; bu sistem kayıpları kısa sürede büyük ölçüde azaltacaktı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Yıldırım: a plan to win back Baghdad",
+      "tr": "Yıldırım: Bağdat'ı geri alma planı"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, June 1917 was a month of planning rather than fighting. The loss of Baghdad in March had shaken the government of the Grand Vizier, Talat Pasha, and Enver Pasha wanted the city back. With Russia's army in the Caucasus decaying after the revolution, he believed troops could be freed from the east and from Galicia, where Ottoman divisions had fought alongside their allies. Germany offered officers, artillery, aircraft and a German corps. At the Aleppo meeting on 24 June, Enver proposed the Yıldırım army group under Erich von Falkenhayn. His army commanders, Mustafa Kemal among them, thought the project unrealistic, and Cemal Pasha, who governed Syria and commanded the Fourth Army, was wary of a German-led headquarters in his region. The decision went ahead all the same.\n\nEverywhere the strain showed. The Hejaz railway, the empire's lifeline to Medina, was under constant Arab raids, and Fahreddin Pasha's garrison in the holy city was cut off in all but name. In Syria and Mount Lebanon a famine, driven by the Allied naval blockade, locusts, hoarding and army requisitioning, was killing tens of thousands; estimates for Mount Lebanon alone range from about 100,000 to 200,000 deaths over the war, with more in Syria as a whole. In Istanbul bread was rationed and prices had risen several times over since 1914. At the end of the month the Venizelos government in Athens broke with the Central Powers, making Greece, too, an enemy. Yet the Ottoman army still held Gaza, Medina and northern Iraq, and Russia's slide into chaos gave Enver hope that the war in the east might soon end in the empire's favour.",
+      "tr": "Osmanlı Devleti için Haziran 1917 savaştan çok plan ayıydı. Mart ayında Bağdat'ın kaybı Sadrazam Talat Paşa hükümetini sarsmıştı; Enver Paşa şehri geri almak istiyordu. Devrimin ardından Kafkasya'daki Rus ordusu çözülürken, doğudan ve Osmanlı tümenlerinin müttefiklerle omuz omuza savaştığı Galiçya'dan kuvvet çekilebileceğine inanıyordu. Almanya subay, top, uçak ve bir Alman kolordusu önerdi. 24 Haziran'daki Halep toplantısında Enver, Erich von Falkenhayn komutasında Yıldırım Orduları Grubu'nun kurulmasını teklif etti. Aralarında Mustafa Kemal'in de bulunduğu ordu komutanları projeyi gerçekçi bulmuyordu; Suriye'yi yöneten ve 4. Ordu'ya komuta eden Cemal Paşa da kendi bölgesinde Alman ağırlıklı bir karargâh kurulmasına temkinle bakıyordu. Yine de karar uygulandı.\n\nSıkıntı her yerde kendini gösteriyordu. İmparatorluğun Medine'ye uzanan can damarı Hicaz Demiryolu sürekli Arap baskınlarına uğruyor, Fahreddin Paşa'nın mukaddes şehirdeki garnizonu fiilen kuşatma altında yaşıyordu. Suriye ve Lübnan Dağı'nda İtilaf deniz ablukası, çekirge istilası, karaborsacılık ve ordunun el koymalarıyla derinleşen kıtlık on binlerce can alıyordu; tahminler yalnızca Lübnan Dağı için savaş boyunca 100.000 ile 200.000 arasında ölüm verir, Suriye'nin genelinde sayı daha yüksektir. İstanbul'da ekmek karneye bağlanmıştı ve fiyatlar 1914'ten bu yana kat kat artmıştı. Ay sonunda Atina'daki Venizelos hükümeti İttifak Devletleri'yle ilişkilerini keserek Yunanistan'ı da düşmanlar arasına kattı. Buna rağmen Osmanlı ordusu hâlâ Gazze'yi, Medine'yi ve Kuzey Irak'ı elinde tutuyordu; Rusya'nın kaosa sürüklenmesi de Enver'e doğudaki savaşın yakında imparatorluğun lehine biteceği umudunu veriyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Robin Prior and Trevor Wilson",
+      "work": "Passchendaele: The Untold Story (1996)",
+      "text": {
+        "en": "Prior and Wilson see Messines as a model of what the British army could now do: a limited advance to a line within range of its guns, carried by an enormous weight of artillery as well as by the mines. They argue that its lessons were then set aside. Haig gave the main Flanders offensive to Gough, who planned a deep breakthrough, and the seven weeks between Messines and 31 July gave the Germans time to strengthen their defences.",
+        "tr": "Prior ve Wilson, Messines'i İngiliz ordusunun artık neler yapabildiğinin örneği olarak görür: mayınların yanı sıra muazzam bir topçu gücüyle desteklenen, topların menzili içindeki bir hatta kadar yapılan sınırlı bir ilerleyiş. Onlara göre bu dersler hemen ardından bir kenara bırakıldı. Haig büyük Flandra taarruzunu derin bir yarma planlayan Gough'a verdi; Messines ile 31 Temmuz arasındaki yedi hafta da Almanlara savunmalarını güçlendirmek için zaman kazandırdı."
+      }
+    },
+    {
+      "historian": "Gary Sheffield",
+      "work": "Forgotten Victory: The First World War, Myths and Realities (2001)",
+      "text": {
+        "en": "Sheffield uses Messines as evidence of the British army's 'learning curve'. By 1917 it could combine artillery, infantry tactics, mining and air observation with a skill it had lacked on the Somme a year earlier. For him the battle shows that the army which won in 1918 was being built step by step, even in a year of costly failures.",
+        "tr": "Sheffield, Messines'i İngiliz ordusunun 'öğrenme eğrisi'nin kanıtı olarak kullanır. 1917'ye gelindiğinde ordu topçuyu, piyade taktiklerini, lağımcılığı ve havadan gözetlemeyi, bir yıl önce Somme'da sahip olmadığı bir ustalıkla birleştirebiliyordu. Ona göre muharebe, 1918'de kazanacak olan ordunun pahalı başarısızlıklarla dolu bir yılda bile adım adım inşa edildiğini gösterir."
+      }
+    },
+    {
+      "historian": "David Stevenson",
+      "work": "1917: War, Peace, and Revolution (2017)",
+      "text": {
+        "en": "Stevenson treats the spring and summer of 1917 as a hinge of the war. Within a few months the United States committed itself, Russia's Provisional Government chose to fight on, and the British government let Haig prepare his Flanders offensive despite Lloyd George's doubts. He argues that these decisions, taken in a short space of time, locked the war into another year and a half of fighting.",
+        "tr": "Stevenson, 1917 baharını ve yazını savaşın dönüm noktası olarak ele alır. Birkaç ay içinde Birleşik Devletler savaşa bağlandı, Rusya'nın Geçici Hükümeti savaşı sürdürmeyi seçti, İngiliz hükümeti de Lloyd George'un kuşkularına rağmen Haig'in Flandra taarruzunu hazırlamasına izin verdi. Stevenson'a göre kısa bir süre içinde alınan bu kararlar savaşı bir buçuk yıl daha sürecek bir çatışmaya kilitledi."
+      }
+    },
+    {
+      "historian": "Eugene Rogan",
+      "work": "The Fall of the Ottomans (2015)",
+      "text": {
+        "en": "Rogan describes how, after losing Baghdad and failing to break the stalemate in Palestine, the Ottomans pinned their hopes on the German-led Yıldırım group, while Allenby's appointment brought new energy and resources to the British side. He stresses the friction between Ottoman commanders and their German allies over who would direct the empire's war.",
+        "tr": "Rogan, Bağdat'ı kaybeden ve Filistin'deki çıkmazı kıramayan Osmanlıların umutlarını Alman komutasındaki Yıldırım grubuna bağladığını, Allenby'nin atanmasının ise İngiliz tarafına yeni bir enerji ve bol kaynak getirdiğini anlatır. Yazar ayrıca, imparatorluğun savaşını asıl kimin yöneteceği konusunda Osmanlı komutanlarıyla Alman müttefikleri arasında baştan beri süren sürtüşmenin altını özellikle çizer."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Mines fired at Messines, 7 June",
+        "tr": "Messines'te 7 Haziran'da ateşlenen mayın"
+      },
+      "value": {
+        "en": "19 (about 450 tonnes of explosive)",
+        "tr": "19 (yaklaşık 450 ton patlayıcı)"
+      },
+      "note": {
+        "en": "Several more were lost or never fired; one exploded during a thunderstorm in 1955.",
+        "tr": "Birkaçı kaybedildi ya da hiç ateşlenmedi; biri 1955'te bir fırtına sırasında infilak etti."
+      }
+    },
+    {
+      "label": {
+        "en": "British casualties at Messines, 7–14 June",
+        "tr": "Messines'te İngiliz kayıpları, 7-14 Haziran"
+      },
+      "value": {
+        "en": "24,562",
+        "tr": "24.562"
+      },
+      "note": {
+        "en": "German losses were about 25,000, including more than 7,000 prisoners.",
+        "tr": "Alman kayıpları, 7.000'i aşkın esir dahil yaklaşık 25.000'dir."
+      }
+    },
+    {
+      "label": {
+        "en": "Guns supporting the Messines attack",
+        "tr": "Messines taarruzunu destekleyen top"
+      },
+      "value": {
+        "en": "more than 2,000",
+        "tr": "2.000'den fazla"
+      }
+    },
+    {
+      "label": {
+        "en": "Killed in the Gotha raid on London, 13 June",
+        "tr": "13 Haziran Gotha baskınında Londra'da ölenler"
+      },
+      "value": {
+        "en": "162 (432 injured)",
+        "tr": "162 (432 yaralı)"
+      },
+      "note": {
+        "en": "Some counts give lower totals; 18 of the dead were children at Upper North Street School, Poplar.",
+        "tr": "Bazı sayımlar daha düşük rakamlar verir; ölenlerin 18'i Poplar'daki Upper North Street Okulu'nun çocuklarıydı."
+      }
+    },
+    {
+      "label": {
+        "en": "American men registered for the draft on 5 June",
+        "tr": "5 Haziran'da askerlik kaydı yaptıran Amerikalı erkek"
+      },
+      "value": {
+        "en": "about 9.6 million",
+        "tr": "yaklaşık 9,6 milyon"
+      }
+    },
+    {
+      "label": {
+        "en": "Soldiers in the first US convoy at Saint-Nazaire",
+        "tr": "Saint-Nazaire'e ulaşan ilk ABD konvoyundaki asker"
+      },
+      "value": {
+        "en": "about 14,000",
+        "tr": "yaklaşık 14.000"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Major-General Charles Harington, chief of staff, British Second Army",
+        "tr": "Tümgeneral Charles Harington, İngiliz 2. Ordusu kurmay başkanı"
+      },
+      "text": {
+        "en": "Gentlemen, I don't know whether we are going to make history tomorrow, but at any rate we shall change geography.",
+        "tr": "Beyler, yarın tarih yazacak mıyız bilmiyorum, ama coğrafyayı değiştireceğimiz kesin."
+      },
+      "date": "1917-06-06",
+      "source": "Remark to war correspondents on the eve of the attack, as reported by them; the wording varies between accounts (see Europe Centenary, “The mines of Messines”).",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Philip Gibbs, war correspondent, watching from near Mount Kemmel",
+        "tr": "Savaş muhabiri Philip Gibbs, Kemmel Dağı yakınlarından izlerken"
+      },
+      "text": {
+        "en": "Out of the dark ridges of Messines and Wytschaete and the ill-famed Hill 60, there gushed out and up enormous volumes of scarlet flame from the exploding mines … so that all the countryside was illuminated by red light.",
+        "tr": "Messines'in, Wytschaete'nin ve o kötü şöhretli 60 Rakımlı Tepe'nin karanlık sırtlarından, patlayan mayınlardan fışkıran muazzam kızıl alev kütleleri yükseldi … öyle ki bütün kır kızıl bir ışıkla aydınlandı."
+      },
+      "date": "1917-06-07",
+      "source": "Philip Gibbs, newspaper dispatch on the battle, reprinted in From Bapaume to Passchendaele (1918); quoted by the Anzac Memorial, Sydney.",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "The Times, reporting the night of 6–7 June",
+        "tr": "The Times gazetesi, 6-7 Haziran gecesine dair haberinde"
+      },
+      "text": {
+        "en": "…persons in the neighbourhood of the premier's official residence in London also heard what they judged to be heavy guns across the Channel.",
+        "tr": "…başbakanın Londra'daki resmî konutunun çevresindeki kişiler de Manş'ın ötesinden gelen ağır top sesleri olduğunu düşündükleri sesleri duydular."
+      },
+      "date": "1917-06",
+      "source": "The Times, June 1917, as quoted by Simon Jones, “Myths of Messines: The Big Bang Heard in Downing Street” (2017).",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "V. I. Lenin, at the First All-Russian Congress of Soviets",
+        "tr": "V. İ. Lenin, Birinci Tüm Rusya Sovyetler Kongresi'nde"
+      },
+      "text": {
+        "en": "I reply: ‘There is!’ No party can refuse this, and our Party certainly doesn't. It is ready to take over full power at any moment.",
+        "tr": "Cevabım şu: 'Var!' Hiçbir parti bunu reddedemez; bizim partimiz de reddetmiyor. Her an iktidarı bütünüyle almaya hazırdır."
+      },
+      "original": "Я отвечаю: «есть!» Ни одна партия от этого отказаться не может, и наша партия от этого не отказывается: каждую минуту она готова взять власть целиком.",
+      "date": "1917-06-17",
+      "source": "Lenin, speech on the attitude to the Provisional Government, 4 (17) June 1917, Collected Works, vol. 25 (marxists.org).",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Lloyd George heard the Messines mines explode in Downing Street.",
+        "tr": "Lloyd George, Messines mayınlarının patlamasını Downing Street'ten duydu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The story grew from a report in The Times that the prime minister heard the firing at his house at Walton Heath in Surrey, roughly as far from Messines as Downing Street, and that people near his official residence heard what they took for heavy guns across the Channel. What they heard may well have been the barrage of more than 2,000 guns that followed the mines. The blasts themselves were certainly felt and heard far across Flanders and northern France.",
+        "tr": "Hikâye, The Times'ta çıkan bir haberden doğdu: habere göre başbakan sesi, Messines'e aşağı yukarı Downing Street kadar uzak olan Surrey'deki Walton Heath evinde duymuş, resmî konutunun çevresindekiler de Manş'ın ötesinden gelen ağır top sesleri sandıkları sesleri işitmişti. Duyulan, mayınların hemen ardından ateş açan 2.000'i aşkın topun sesi de olabilir. Patlamaların kendisi ise Flandra'nın ve Kuzey Fransa'nın geniş bir bölümünde kuşkusuz hissedildi ve duyuldu."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Messines mines alone killed 10,000 German soldiers.",
+        "tr": "Messines mayınları tek başına 10.000 Alman askerini öldürdü."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "The figure appears in many popular accounts, but it is an estimate, not a count. German records do not separate those killed by the mines from those killed by shellfire, and many men listed as missing had been taken prisoner. Total German losses for 7–14 June were about 25,000, including more than 7,000 prisoners. The mines certainly killed or buried several thousand men within seconds.",
+        "tr": "Bu rakam pek çok popüler anlatımda geçer, ama bir sayım değil tahmindir. Alman kayıtları mayınlarla ölenleri top ateşiyle ölenlerden ayırmaz; kayıp olarak listelenenlerin çoğu da esir düşmüştü. 7-14 Haziran arasındaki toplam Alman kaybı, 7.000'i aşkın esir dahil yaklaşık 25.000'di. Mayınların birkaç saniye içinde birkaç bin askeri öldürdüğü ya da toprağa gömdüğü ise kesindir."
+      }
+    },
+    {
+      "claim": {
+        "en": "King Constantine of Greece abdicated in June 1917.",
+        "tr": "Yunan Kralı Konstantin Haziran 1917'de tahttan feragat etti."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Constantine left the throne and the country under Allied pressure, but he never signed a formal abdication. He handed the crown to his second son, Alexander, and treated his departure as temporary. After Alexander died in 1920 from an infected monkey bite, a plebiscite brought Constantine back, and he reigned until 1922, when he did abdicate after the Greek defeat in Anatolia.",
+        "tr": "Konstantin İtilaf baskısıyla tahtı ve ülkeyi bıraktı, ama hiçbir zaman resmî bir feragatname imzalamadı. Tacı ikinci oğlu Aleksandros'a devretti ve gidişini geçici saydı. Aleksandros 1920'de bir maymun ısırığından kaynaklanan enfeksiyonla ölünce bir halkoylaması Konstantin'i geri getirdi; Konstantin 1922'de Yunan ordusunun Anadolu'daki yenilgisinden sonra bu kez gerçekten tahttan çekilene kadar hüküm sürdü."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Herbert Plumer",
+        "tr": "Herbert Plumer"
+      },
+      "role": {
+        "en": "Commander of the British Second Army; planner of Messines, known for meticulous preparation.",
+        "tr": "İngiliz 2. Ordusu komutanı; titiz hazırlığıyla tanınan Messines taarruzunun planlayıcısı."
+      }
+    },
+    {
+      "name": {
+        "en": "Charles Harington",
+        "tr": "Charles Harington"
+      },
+      "role": {
+        "en": "Plumer's chief of staff; remembered for his remark about changing geography.",
+        "tr": "Plumer'in kurmay başkanı; coğrafyayı değiştirmeye dair sözüyle hatırlanır."
+      }
+    },
+    {
+      "name": {
+        "en": "Philip Gibbs",
+        "tr": "Philip Gibbs"
+      },
+      "role": {
+        "en": "British war correspondent who watched the Messines mines explode.",
+        "tr": "Messines mayınlarının patlayışını izleyen İngiliz savaş muhabiri."
+      }
+    },
+    {
+      "name": {
+        "en": "Ernst Brandenburg",
+        "tr": "Ernst Brandenburg"
+      },
+      "role": {
+        "en": "German captain commanding Kagohl 3, the Gotha squadron that bombed London on 13 June.",
+        "tr": "13 Haziran'da Londra'yı bombalayan Gotha filosu Kagohl 3'ün komutanı Alman yüzbaşı."
+      }
+    },
+    {
+      "name": {
+        "en": "John J. Pershing",
+        "tr": "John J. Pershing"
+      },
+      "role": {
+        "en": "Commander of the American Expeditionary Forces; landed in France on 13 June.",
+        "tr": "Amerikan Seferi Kuvvetleri komutanı; 13 Haziran'da Fransa'ya ayak bastı."
+      }
+    },
+    {
+      "name": {
+        "en": "Constantine I",
+        "tr": "I. Konstantin"
+      },
+      "role": {
+        "en": "King of the Hellenes; forced by the Allies to leave the throne on 11 June.",
+        "tr": "Yunanistan kralı; 11 Haziran'da İtilaf Devletleri tarafından tahtı bırakmaya zorlandı."
+      }
+    },
+    {
+      "name": {
+        "en": "Eleftherios Venizelos",
+        "tr": "Elefterios Venizelos"
+      },
+      "role": {
+        "en": "Greek statesman; returned as prime minister and took Greece into the war on the Allied side.",
+        "tr": "Yunan devlet adamı; başbakan olarak geri döndü ve Yunanistan'ı İtilaf safında savaşa soktu."
+      }
+    },
+    {
+      "name": {
+        "en": "Alexander Kerensky",
+        "tr": "Aleksandr Kerenski"
+      },
+      "role": {
+        "en": "Russian war minister; toured the front to prepare the summer offensive.",
+        "tr": "Rusya Savaş Bakanı; yaz taarruzunu hazırlamak için cepheyi dolaştı."
+      }
+    },
+    {
+      "name": {
+        "en": "Enver Pasha",
+        "tr": "Enver Paşa"
+      },
+      "role": {
+        "en": "Ottoman war minister and deputy commander-in-chief; architect of the Yıldırım plan.",
+        "tr": "Harbiye Nazırı ve Başkomutan Vekili; Yıldırım planının mimarı."
+      }
+    },
+    {
+      "name": {
+        "en": "Erich von Falkenhayn",
+        "tr": "Erich von Falkenhayn"
+      },
+      "role": {
+        "en": "Former German chief of the general staff; chosen to command the Yıldırım army group.",
+        "tr": "Eski Alman Genelkurmay Başkanı; Yıldırım Orduları Grubu'nun komutanlığına seçildi."
+      }
+    },
+    {
+      "name": {
+        "en": "Edmund Allenby",
+        "tr": "Edmund Allenby"
+      },
+      "role": {
+        "en": "British general; took command of the Egyptian Expeditionary Force on 28 June.",
+        "tr": "İngiliz general; 28 Haziran'da Mısır Seferi Kuvvetleri'nin komutasını devraldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Eugenio Pacelli",
+        "tr": "Eugenio Pacelli"
+      },
+      "role": {
+        "en": "Papal nuncio in Munich who sounded out Bethmann Hollweg and Wilhelm II; later Pope Pius XII.",
+        "tr": "Bethmann Hollweg ve II. Wilhelm'in nabzını yoklayan Münih nunciosu; sonradan Papa XII. Pius."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Mine (tunnel warfare)",
+        "tr": "Lağım (tünel savaşı)"
+      },
+      "definition": {
+        "en": "An explosive charge placed at the end of a tunnel dug under enemy positions and fired to destroy them from below.",
+        "tr": "Düşman mevzilerinin altına kazılan bir tünelin ucuna yerleştirilen ve mevzileri aşağıdan havaya uçurmak için ateşlenen patlayıcı yükü."
+      }
+    },
+    {
+      "term": {
+        "en": "Ammonal",
+        "tr": "Amonal"
+      },
+      "definition": {
+        "en": "A cheap, stable explosive made of ammonium nitrate mixed with aluminium powder; used for most of the Messines mines.",
+        "tr": "Amonyum nitratın alüminyum tozuyla karıştırılmasıyla yapılan ucuz ve dengeli bir patlayıcı; Messines mayınlarının çoğunda kullanıldı."
+      }
+    },
+    {
+      "term": {
+        "en": "Salient",
+        "tr": "Çıkıntı"
+      },
+      "definition": {
+        "en": "A bulge in the front line pushing into enemy-held ground, exposed to fire from three sides. Ypres was the most famous.",
+        "tr": "Cephe hattının düşman tarafına doğru şişen ve üç yandan ateşe açık olan bölümü. En ünlüsü Ypres çıkıntısıdır."
+      }
+    },
+    {
+      "term": {
+        "en": "Bite and hold",
+        "tr": "Isır ve tut"
+      },
+      "definition": {
+        "en": "A method of attack aiming at a limited advance to a line within artillery range, then holding it against counter-attacks, rather than seeking a breakthrough.",
+        "tr": "Yarma aramak yerine topçu menzili içindeki bir hatta kadar sınırlı ilerleyip o hattı karşı taarruzlara karşı tutmayı hedefleyen saldırı yöntemi."
+      }
+    },
+    {
+      "term": {
+        "en": "Nuncio",
+        "tr": "Nuncio"
+      },
+      "definition": {
+        "en": "The Pope's ambassador to a foreign state or government.",
+        "tr": "Papa'nın bir yabancı devlet ya da hükümet nezdindeki büyükelçisi."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "Battle of Messines 7–14 Jun 1917",
+      "site": "Imperial War Museums",
+      "url": "https://www.iwm.org.uk/history/first-world-war/messines"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Messines (1917)",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/event/Battle-of-Messines"
+    },
+    {
+      "type": "web",
+      "title": "The Battle of Messines, 1917",
+      "site": "FirstWorldWar.com",
+      "url": "https://www.firstworldwar.com/battles/messines.htm"
+    },
+    {
+      "type": "web",
+      "title": "This explosion was the biggest blast before atomic bombs",
+      "site": "National Geographic",
+      "url": "https://www.nationalgeographic.com/history/article/biggest-blast-before-atomic-bombs-messines-world-war"
+    },
+    {
+      "type": "web",
+      "title": "Myths of Messines: ‘The Big Bang Heard in Downing Street’",
+      "site": "Simon Jones Historian",
+      "url": "https://simonjoneshistorian.com/2017/04/19/the-big-bang-heard-in-downing-street/"
+    },
+    {
+      "type": "web",
+      "title": "Myths of Messines: The ‘Lost Mines’",
+      "site": "Simon Jones Historian",
+      "url": "https://simonjoneshistorian.com/2017/05/01/lost-mines-of-messines/"
+    },
+    {
+      "type": "web",
+      "title": "The mines of Messines: “We may not change history tomorrow, but we will certainly change geography”",
+      "site": "Europe Centenary",
+      "url": "https://europecentenary.eu/the-mines-of-messines-we-may-not-change-history-tomorrow-but-we-will-certainly-change-geography/"
+    },
+    {
+      "type": "web",
+      "title": "7 June 1917: The Battle of Messines",
+      "site": "Anzac Memorial, Hyde Park, Sydney",
+      "url": "https://www.anzacmemorial.nsw.gov.au/our-stories/our-stories/7-june-1917-battle-messines"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Messines, 7 to 14 June 1917",
+      "site": "Anzac Portal, Department of Veterans' Affairs (Australia)",
+      "url": "https://anzacportal.dva.gov.au/wars-and-missions/ww1/where-australians-served/western-front/battle-of-messines"
+    },
+    {
+      "type": "web",
+      "title": "The Gotha Air Raid on London, 13 June 1917",
+      "site": "The Western Front Association",
+      "url": "https://www.westernfrontassociation.com/world-war-i-articles/2021/june/the-gotha-air-raid-on-london-13-june-1917/"
+    },
+    {
+      "type": "web",
+      "title": "Air Raid: The Tragedy of Upper North Street School",
+      "site": "Historic England (Heritage Calling blog)",
+      "url": "https://heritagecalling.com/2017/06/13/air-raid-the-tragedy-of-upper-north-street-school/"
+    },
+    {
+      "type": "web",
+      "title": "The First World War air raids on London",
+      "site": "London Museum",
+      "url": "https://www.londonmuseum.org.uk/collections/london-stories/first-world-war-air-raids-london/"
+    },
+    {
+      "type": "web",
+      "title": "Remembering World War I: Gen. John J. Pershing Arrives in Europe",
+      "site": "American Battle Monuments Commission",
+      "url": "https://www.abmc.gov/news-events/news/remembering-world-war-i-gen-john-j-pershing-arrives-europe/"
+    },
+    {
+      "type": "web",
+      "title": "First U.S. troops arrive in France, June 26, 1917",
+      "site": "HISTORY",
+      "url": "https://www.history.com/this-day-in-history/june-26/first-u-s-troops-arrive-in-france"
+    },
+    {
+      "type": "web",
+      "title": "Allied Proclamation on King Constantine's Abdication, June 1917",
+      "site": "FirstWorldWar.com (Primary Documents)",
+      "url": "https://www2.firstworldwar.com/source/greece_jonnart2.htm"
+    },
+    {
+      "type": "web",
+      "title": "Greece breaks diplomatic ties with the Central Powers, June 29, 1917",
+      "site": "HISTORY",
+      "url": "https://www.history.com/this-day-in-history/june-29/greece-declares-war-on-central-powers"
+    },
+    {
+      "type": "web",
+      "title": "June 1917: Royalty and World War I",
+      "site": "Unofficial Royalty",
+      "url": "https://www.unofficialroyalty.com/june-1917-royalty-and-world-war-i/"
+    },
+    {
+      "type": "web",
+      "title": "Yildirim Army Group (Odile Moreau)",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/yildirim-army-group/"
+    },
+    {
+      "type": "web",
+      "title": "Mustafa Kemal Paşa ve Yıldırım Ordular Grup Komutanlığı",
+      "site": "Atatürk Araştırma Merkezi Dergisi (DergiPark)",
+      "url": "https://dergipark.org.tr/tr/pub/aamd/article/755219"
+    },
+    {
+      "type": "web",
+      "title": "Allenby, Edmund Henry Hynman Allenby, Viscount",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/allenby-edmund-henry-hynman-allenby-viscount/"
+    },
+    {
+      "type": "web",
+      "title": "Allenby Takes Command",
+      "site": "WarHistory.org",
+      "url": "https://warhistory.org/article/allenby-takes-command"
+    },
+    {
+      "type": "web",
+      "title": "The Palestine Campaign: How Britain Captured Jerusalem in World War One",
+      "site": "History Hit",
+      "url": "https://www.historyhit.com/1917-general-allenby-enters-jerusalem/"
+    },
+    {
+      "type": "web",
+      "title": "June Offensive (Kerensky Offensive)",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/event/June-Offensive"
+    },
+    {
+      "type": "web",
+      "title": "Aleksey Alekseyevich Brusilov",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/biography/Aleksey-Alekseyevich-Brusilov"
+    },
+    {
+      "type": "web",
+      "title": "Alexander Kerensky",
+      "site": "Alpha History",
+      "url": "https://alphahistory.com/russianrevolution/alexander-kerensky/"
+    },
+    {
+      "type": "web",
+      "title": "Lenin: First All-Russia Congress of Soviets of Workers' and Soldiers' Deputies",
+      "site": "Marxists Internet Archive",
+      "url": "https://www.marxists.org/archive/lenin/works/1917/jul/07.htm"
+    },
+    {
+      "type": "web",
+      "title": "First All-Russian Congress of Soviets, Resolutions, June 1917",
+      "site": "Seventeen Moments in Soviet History",
+      "url": "https://soviethistory.msu.edu/first-all-russian-congress-of-soviets-resolutions-june-1917/"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "Passchendaele: The Untold Story",
+      "year": "1996",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Gary Sheffield",
+      "title": "Forgotten Victory: The First World War, Myths and Realities",
+      "year": "2001",
+      "publisher": "Headline"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1917: War, Peace, and Revolution",
+      "year": "2017",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Philip Gibbs",
+      "title": "From Bapaume to Passchendaele, 1917",
+      "year": "1918",
+      "publisher": "William Heinemann"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Zero Hour at Messines",
+      "tr": "Messines'te Sıfır Saati"
+    },
+    "logline": {
+      "en": "On a June night in Flanders, nineteen mines dug over many months turn a German-held ridge into craters in about twenty seconds.",
+      "tr": "Flandra'da bir haziran gecesi, aylarca kazılan on dokuz mayın, Alman elindeki bir sırtı yirmi saniye kadar içinde kraterlere çeviriyor."
+    },
+    "focus": "The firing of the Messines mines at 03:10 on 7 June 1917 and the capture of the ridge: the month's defining military event and the clearest example of the British army's new, meticulously prepared 'bite and hold' method. It is told through the planners on the eve, the tunnellers underground, a correspondent's eyes at zero hour and the Irish divisions at Wytschaete, ending with the (misreported) sound heard in England. Character lines are only Harington's reported remark and Philip Gibbs's published dispatch; everything else is narration or captions.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Cassel, hilltop town in French Flanders; Second Army headquarters, a room where the chief of staff briefs war correspondents on the eve of the attack",
+        "place": {
+          "en": "Cassel, French Flanders",
+          "tr": "Cassel, Fransız Flandrası"
+        },
+        "date": "1917-06-06",
+        "time": "dusk",
+        "weather": "clear",
+        "visual": "Wide establishing shot: the hilltop town of Cassel at dusk, a windmill black against a blood-red western sky, staff cars and dispatch riders on the cobbled square below. Inside, oil lamps throw hard shadows across a large map of the ridge pinned to the wall. A dozen correspondents in khaki without badges of rank sit with notebooks on their knees. Harington, slim and precise, taps the map with a pencil; close-up on the correspondents' pencils moving. Through the tall window, far to the north-east, the horizon flickers with the bombardment.",
+        "cast": [
+          {
+            "id": "harington",
+            "name": "Major-General Charles Harington",
+            "look": "British staff officer, 45, slim, neat moustache, khaki service dress with red staff gorget tabs, Sam Browne belt, peaked cap with red band on the table beside him"
+          },
+          {
+            "id": "gibbs",
+            "name": "Philip Gibbs",
+            "look": "war correspondent, 40, thin and sharp-featured, clean-shaven, officer-style khaki uniform without badges of rank, notebook in hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Cassel, 6 June 1917. For months the British Second Army has prepared to attack the Messines ridge, south of Ypres.",
+            "tr": "Cassel, 6 Haziran 1917. İngiliz 2. Ordusu aylardır Ypres'in güneyindeki Messines sırtına yapılacak saldırıya hazırlanıyor."
+          },
+          {
+            "who": "harington",
+            "en": "Gentlemen, I don't know whether we are going to make history tomorrow, but at any rate we shall change geography.",
+            "tr": "Beyler, yarın tarih yazacak mıyız bilmiyorum, ama coğrafyayı değiştireceğimiz kesin.",
+            "source": "Harington's remark to war correspondents on the eve of the attack, as reported by them; wording varies between accounts (Europe Centenary, “The mines of Messines”).",
+            "reliability": "reported"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Deep mine gallery under the Messines ridge, a charged chamber at the end of a timbered tunnel in blue clay",
+        "place": {
+          "en": "Under the Messines ridge",
+          "tr": "Messines sırtının altında"
+        },
+        "date": "1917-06-06",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Cross-section shot: above, the ridge with its trenches, wire and shattered trees; below, a narrow timbered gallery in wet blue clay, lit by a single electric bulb. A tunneller in shirtsleeves and a soft cap checks the firing cables running along the floor past stacked boxes of explosive and walls of sandbags. Another presses a listening device to the timber, eyes closed, water dripping. The camera pulls back through the earth to reveal nineteen glowing chambers strung along the ridge like beads on a wire.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Under the ridge lie nineteen charges, some 450 tonnes of explosive, some of them almost 30 metres down in blue clay.",
+            "tr": "Sırtın altında on dokuz şarj yatıyor: toplam 450 ton kadar patlayıcı, bazıları mavi kilin içinde 30 metreye yakın derinlikte."
+          },
+          {
+            "who": "narrator",
+            "en": "British, Canadian, Australian and New Zealand tunnellers have dug for over a year, listening all the while for German miners digging towards them.",
+            "tr": "İngiliz, Kanadalı, Avustralyalı ve Yeni Zelandalı lağımcılar bir yılı aşkın süredir kazıyor; bir yandan da kendilerine doğru kazan Alman lağımcıları dinliyorlar."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Slope of Mount Kemmel, about seven kilometres from the ridge; a knot of observers and correspondents before dawn",
+        "place": {
+          "en": "Mount Kemmel, Flanders",
+          "tr": "Kemmel Dağı, Flandra"
+        },
+        "date": "1917-06-07",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Blue-black darkness before dawn; silhouettes of observers on a hillside, a wristwatch glowing in close-up as the second hand sweeps towards 03:10. Silence. Then the whole horizon erupts: nineteen towers of scarlet flame and earth rise one after another along the ridge, lighting faces from below in red. The ground heaves; men stagger and grab each other. Gibbs stands transfixed, notebook forgotten, the red light flickering in his eyes, as the guns open behind them in a rolling wall of muzzle flashes.",
+        "cast": [
+          {
+            "id": "gibbs",
+            "name": "Philip Gibbs",
+            "look": "war correspondent, 40, thin and sharp-featured, clean-shaven, officer-style khaki uniform without badges of rank, trench coat"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "03:10, 7 June 1917",
+            "tr": "Saat 03.10, 7 Haziran 1917"
+          },
+          {
+            "who": "gibbs",
+            "en": "…there gushed out and up enormous volumes of scarlet flame from the exploding mines… so that all the countryside was illuminated by red light.",
+            "tr": "…patlayan mayınlardan muazzam kızıl alev kütleleri fışkırdı… öyle ki bütün kır kızıl bir ışıkla aydınlandı.",
+            "source": "Philip Gibbs, newspaper dispatch on the battle, reprinted in From Bapaume to Passchendaele (1918); quoted by the Anzac Memorial, Sydney.",
+            "reliability": "documented"
+          },
+          {
+            "who": "gibbs",
+            "en": "The most diabolical splendour I have ever seen.",
+            "tr": "Hayatımda gördüğüm en şeytani ihtişam.",
+            "source": "Philip Gibbs, dispatch on Messines, June 1917; quoted by the Anzac Memorial, Sydney.",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The German front line on the crest of the ridge, among fresh craters, as the British and ANZAC infantry come up behind the barrage",
+        "place": {
+          "en": "Messines–Wytschaete ridge",
+          "tr": "Messines–Wytschaete sırtı"
+        },
+        "date": "1917-06-07",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Grey dawn through drifting dust and smoke. Enormous craters steam where German strongpoints stood. Dazed German soldiers in coal-scuttle Stahlhelm helmets and field-grey stumble out of shattered dugouts, hands raised, deafened. Out of the haze come lines of infantry in Brodie helmets, bayonets fixed, following a curtain of shellbursts; New Zealanders climb towards the ruins of Messines village. No bodies in close-up: only silhouettes, ash and the flicker of the barrage.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Many defenders were killed or buried in seconds. Survivors, deafened and dazed, surrendered in their hundreds.",
+            "tr": "Savunanların çoğu birkaç saniye içinde öldü ya da toprak altında kaldı. Sağır olmuş, sersemlemiş hayatta kalanlar yüzlercesi birden teslim oldu."
+          },
+          {
+            "who": "narrator",
+            "en": "Within hours the ridge, held by the Germans since 1914, was in British hands.",
+            "tr": "Birkaç saat içinde, 1914'ten beri Almanların elinde olan sırt İngilizlere geçti."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Ruins of Wytschaete village; stretcher-bearers of the 36th (Ulster) Division carrying a wounded older officer of the 16th (Irish) Division",
+        "place": {
+          "en": "Wytschaete",
+          "tr": "Wytschaete"
+        },
+        "date": "1917-06-07",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Midday among broken walls and splintered trees. Irish soldiers of two divisions move through the rubble side by side: some with a green shamrock sign on their sleeves, others with the red hand of Ulster. Two stretcher-bearers with Red Cross armbands carry a grey-moustached major back through the smoke, careful over the broken ground. A low camera angle frames them against the pale sky; the sound of the battle fades to a single distant gun.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "At Wytschaete, nationalist and unionist Irishmen of the 16th and 36th Divisions attacked side by side.",
+            "tr": "Wytschaete'de 16. ve 36. Tümenlerin milliyetçi ve unionist İrlandalı askerleri omuz omuza saldırdı."
+          },
+          {
+            "who": "narrator",
+            "en": "Major Willie Redmond, a nationalist MP aged 56, was mortally wounded. Ulster stretcher-bearers carried him back; he died that day.",
+            "tr": "56 yaşındaki milliyetçi milletvekili Binbaşı Willie Redmond ölümcül biçimde yaralandı. Ulsterlı sedyeciler onu geri taşıdı; aynı gün öldü."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "London at dawn: a newspaper printing hall, then the empty street outside Downing Street",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1917-06-07",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "Slow push-in on the iron presses of a newspaper hall at first light, sheets of newsprint flying past in the lamplight. Cut to the empty street outside Downing Street in grey dawn, a single policeman in a helmet under a gas lamp, turning his head towards the south-east as a faint rumble rolls in. Final shot: a map of the Channel with a thin line drawn from Flanders to London, then a slow fade to black.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "“…persons in the neighbourhood of the premier's official residence in London also heard what they judged to be heavy guns across the Channel.” The Times",
+            "tr": "“…başbakanın Londra'daki resmî konutunun çevresindekiler de Manş'ın ötesinden gelen ağır top sesleri olduğunu düşündükleri sesleri duydular.” The Times",
+            "source": "The Times, June 1917, as quoted by Simon Jones, “Myths of Messines: The Big Bang Heard in Downing Street” (2017)."
+          },
+          {
+            "who": "narrator",
+            "en": "The ridge fell in a day. But seven weeks passed before the main Flanders offensive began, and the Germans used them well.",
+            "tr": "Sırt bir günde düştü. Ama büyük Flandra taarruzu başlayana kadar yedi hafta geçti ve Almanlar bu zamanı iyi kullandı."
+          }
+        ]
+      }
+    ]
+  }
+}

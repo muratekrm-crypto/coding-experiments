@@ -1,0 +1,23 @@
+{ "id": "ext", "grade": "day",
+  "cast": { "ff": { "coat": "#c8c4b4", "skirt": "tunic", "belt": true, "hat": "peaked", "hatColor": "#2a3450", "mustache": "handlebar", "epaulettes": true, "medals": 3 },
+            "soph": { "sex": "f", "coat": "#e0dcd0", "skirt": "dress", "skirtColor": "#e0dcd0", "hat": "womanhat", "hatColor": "#f0ece4", "hair": "bun" } },
+  "shots": [
+    { "dur": 4, "set": { "type": "street", "style": "sarajevo", "time": "day", "river": true, "bridge": 30, "signs": ["Moritz Schiller"] },
+      "props": [ { "type": "car", "id": "car", "path": [[-40, 1.5], [60, 1.5]], "speed": 4, "face": 90, "pennant": true },
+                 { "type": "crowd", "styles": ["civilian"], "n": 60, "area": [-40, -8, 40, -5.5], "face": 180, "mode": "wave" } ],
+      "actors": [ { "id": "ff", "attach": { "to": "car", "seat": [0.38, 0.85, -1.25] }, "pose": "sit_car" }, { "id": "soph", "attach": { "to": "car", "seat": [-0.38, 0.85, -1.25] }, "pose": "sit_car" } ],
+      "cam": { "type": "keys", "keys": [ { "t": 0, "pos": [-10, 4.5, 14], "look": [0, 1.5, 0], "fov": 40 }, { "t": 4, "pos": [0, 4, 14], "look": [8, 1.5, 0], "fov": 40 } ] } },
+    { "dur": 4, "set": { "type": "trench", "time": "night", "army": "british" },
+      "props": [ { "type": "crowd", "styles": ["british16"], "n": 8, "rows": { "cols": 1, "spacing": [1, 1.6] }, "at": [-8, 0], "face": 90, "mode": "idle" } ],
+      "fx": [ { "type": "flare", "at": [4, 0, -30], "t": 0.2, "height": 45, "shadow": true } ],
+      "cam": { "type": "keys", "keys": [ { "t": 0, "pos": [-2, 0.2, 1.8], "look": [-12, -0.5, -1], "fov": 44 }, { "t": 4, "pos": [-3, 0.2, 1.6], "look": [-12, -0.4, -1], "fov": 44 } ] } },
+    { "dur": 4, "set": { "type": "sea", "time": "day", "coast": "both", "width": 900, "forts": true, "weather": "clear" },
+      "props": [ { "type": "ship", "kind": "predreadnought", "at": [-60, 0, -200], "face": 20 }, { "type": "ship", "kind": "dreadnought", "at": [80, 0, -420], "face": 10, "fire": [1.0, 2.6] } ],
+      "fx": [ { "type": "funnel", "at": [-60, 18, -200] }, { "type": "splash", "at": [-20, 0, -260], "t": 1.5 } ],
+      "cam": { "type": "keys", "keys": [ { "t": 0, "pos": [0, 12, 60], "look": [0, 10, -300], "fov": 40 }, { "t": 4, "pos": [10, 12, 55], "look": [0, 10, -300], "fov": 40 } ] } },
+    { "dur": 4, "set": { "type": "city", "city": "istanbul", "time": "dusk" },
+      "cam": { "type": "keys", "keys": [ { "t": 0, "pos": [0, 20, 120], "look": [0, 30, -450], "fov": 40 }, { "t": 4, "pos": [20, 20, 110], "look": [0, 30, -450], "fov": 40 } ] } },
+    { "dur": 4, "set": { "type": "desert", "time": "day", "arch": { "at": [0, 0, -140] }, "palms": 60, "terrain": "flat" },
+      "props": [ { "type": "crowd", "styles": ["ottoman"], "n": 30, "area": [-15, -60, 15, -40], "face": 180, "mode": "idle" } ],
+      "cam": { "type": "keys", "keys": [ { "t": 0, "pos": [10, 3, 20], "look": [0, 12, -140], "fov": 40 }, { "t": 4, "pos": [0, 3, 18], "look": [0, 12, -140], "fov": 40 } ] } }
+  ] }

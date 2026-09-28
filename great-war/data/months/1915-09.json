@@ -1,0 +1,1162 @@
+{
+  "id": "1915-09",
+  "title": {
+    "en": "The Tsar Takes Command",
+    "tr": "Çar Komutayı Devralıyor"
+  },
+  "tagline": {
+    "en": "Nicholas II ties his throne to his armies, Bulgaria joins the Central Powers, and the Allies bleed at Loos and in Champagne.",
+    "tr": "II. Nikolay tahtını ordularının kaderine bağlar, Bulgaristan İttifak Devletleri'ne katılır, İtilaf orduları Loos'ta ve Champagne'da kan kaybeder."
+  },
+  "lead": {
+    "en": "In September 1915 the war changed shape on three fronts at once. On the 5th, with his armies driven out of Poland, Tsar Nicholas II dismissed his uncle, Grand Duke Nicholas, and took supreme command himself at Mogilev, against the advice of almost all his ministers. From now on every defeat would carry his name. The next day Bulgaria signed a secret alliance with Germany and Austria-Hungary; the Ottoman Empire paid part of the price by handing Bulgaria a strip of Thrace along the Maritsa (Meriç) river. The aim was to crush Serbia and open a railway from Berlin to Istanbul. In the west, Britain and France launched their biggest offensive yet on 25 September: the British at Loos, using poison gas for the first time, the French in Champagne. Both broke into the German lines, then stalled. In Anatolia the deportation of Armenians went on. Only in Iraq did the Allies advance: on 28 September Townshend's Anglo-Indian division drove the Ottomans from Kut.",
+    "tr": "Eylül 1915'te savaş üç cephede birden biçim değiştirdi. Ayın 5'inde, orduları Polonya'dan çıkarılmış olan Çar II. Nikolay amcası Grandük Nikolay'ı görevden aldı ve Mogilev'de başkomutanlığı bizzat üstlendi. Bakanlarının neredeyse tamamı bu karara karşıydı; artık her yenilgi doğrudan Çar'ın adıyla anılacaktı. Ertesi gün Bulgaristan, Almanya ve Avusturya-Macaristan'la gizli bir ittifak antlaşması imzaladı. Bedelin bir kısmını Osmanlı Devleti ödedi: Meriç boyundaki bir Trakya şeridi Bulgaristan'a bırakıldı. Hedef, Sırbistan'ı ezmek ve Berlin'den İstanbul'a uzanan demiryolunu açmaktı. Batıda İngilizler ve Fransızlar 25 Eylül'de o güne kadarki en büyük taarruzlarını başlattı: İngilizler Loos'ta ilk kez zehirli gaz kullandı, Fransızlar Champagne'da yüklendi. İki taarruz da Alman hatlarına girdi, sonra tıkanıp kaldı. Anadolu'da Ermenilerin sürgünü sürüyordu. İtilaf yalnızca Irak'ta ilerledi: 28 Eylül'de Townshend'in İngiliz-Hint tümeni Osmanlı kuvvetlerini Kûtülamâre'den çıkardı."
+  },
+  "context": {
+    "en": "At the end of August 1915 the Central Powers were winning in the east. Since the breakthrough at Gorlice in May, German and Austro-Hungarian armies had taken Warsaw and the fortresses of Novogeorgievsk, Kovno and Brest-Litovsk, and were pushing into Lithuania and Belarus. Russia's “Great Retreat” had cost well over a million men, many of them prisoners, and millions of refugees trudged east. At Gallipoli, the August offensive at Anzac and Suvla had failed and both sides were digging in. In France, Joffre and the British were preparing a joint autumn offensive to relieve Russia. In the Balkans, Bulgaria, neutral since 1914, was being courted by both camps.",
+    "tr": "Ağustos 1915 biterken doğuda üstünlük İttifak Devletleri'ndeydi. Mayıs ayındaki Gorlice yarmasından bu yana Alman ve Avusturya-Macaristan orduları Varşova'yı, Novogeorgiyevsk, Kovno ve Brest-Litovsk kalelerini almış, Litvanya ve Beyaz Rusya içlerine ilerliyordu. Rusya'nın “Büyük Geri Çekiliş”i bir milyonu aşkın askere, bunların önemli bir kısmı esir olmak üzere, mal olmuştu; milyonlarca mülteci doğuya doğru yollara düşmüştü. Çanakkale'de Arıburnu ve Anafartalar'daki Ağustos taarruzu başarısız olmuş, iki taraf da siperlere gömülmüştü. Fransa'da Joffre ve İngilizler, Rusya'nın yükünü hafifletmek için ortak bir sonbahar taarruzu hazırlıyordu. Balkanlarda 1914'ten beri tarafsız kalan Bulgaristan'ı iki blok da kendi yanına çekmeye çalışıyordu."
+  },
+  "events": [
+    {
+      "date": "1915-09-05",
+      "place": {
+        "en": "Mogilev (Stavka), Belarus",
+        "tr": "Mogilev (Stavka), Beyaz Rusya"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "The Tsar makes himself Supreme Commander",
+        "tr": "Çar başkomutanlığı kendi üzerine alıyor"
+      },
+      "body": {
+        "en": "On 5 September (23 August by the Russian calendar) Nicholas II arrived at Stavka, the army's supreme headquarters, which the retreat had pushed back to the provincial town of Mogilev on the Dnieper. There he relieved his uncle, Grand Duke Nicholas Nikolaevich, and made himself Supreme Commander-in-Chief. In a rescript to the Grand Duke he wrote that duty compelled him, “when the enemy has penetrated into the interior of the Empire”, to share the army's burdens. The Grand Duke was sent to Tiflis as Viceroy of the Caucasus. Real direction of operations passed to the new chief of staff, General Mikhail Alekseev, a careful, hard-working professional. Almost the whole Council of Ministers had begged the Tsar not to go, and eight ministers signed a joint letter warning of grave consequences for Russia and the dynasty. Empress Alexandra and Rasputin had urged him on. The decision tied the monarchy to the fortunes of the battlefield and left Petrograd to the Empress.",
+        "tr": "5 Eylül'de (Rus takvimiyle 23 Ağustos) II. Nikolay, geri çekiliş yüzünden Dinyeper kıyısındaki taşra kenti Mogilev'e taşınmış olan ordu başkarargâhı Stavka'ya geldi. Burada amcası Grandük Nikolay Nikolayeviç'i görevden aldı ve başkomutanlığı kendi üzerine aldı. Grandük'e gönderdiği fermanda, “düşman İmparatorluğun içlerine girmişken” ordunun yükünü paylaşmanın vatana karşı görevi olduğunu yazdı. Grandük, Kafkasya Genel Valisi olarak Tiflis'e gönderildi. Harekâtın fiilî yönetimi yeni kurmay başkanı General Mihail Alekseyev'e geçti; titiz ve çalışkan bir meslek askeriydi. Bakanlar Kurulu'nun neredeyse tamamı Çar'a bu işe girişmemesi için yalvarmış, sekiz bakan Rusya ve hanedan için ağır sonuçlar doğacağı uyarısını içeren ortak bir mektup imzalamıştı. İmparatoriçe Aleksandra ve Rasputin ise onu yüreklendiriyordu. Bu karar monarşiyi savaş alanının talihine bağladı, Petrograd'ı da İmparatoriçe'ye bıraktı."
+      }
+    },
+    {
+      "date": "1915-09-05/1915-09-08",
+      "place": {
+        "en": "Zimmerwald, near Bern, Switzerland",
+        "tr": "Zimmerwald, Bern yakınları, İsviçre"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "Anti-war socialists meet at Zimmerwald",
+        "tr": "Savaş karşıtı sosyalistler Zimmerwald'da buluşuyor"
+      },
+      "body": {
+        "en": "While the Tsar took command, about forty socialists from across Europe met quietly in a hotel in the Swiss village of Zimmerwald, near Bern. They came from both sides of the lines: Germans, French, Italians, Russians, Poles and others who rejected their own parties' support for the war. Lenin, living in exile in Switzerland, led a radical minority that wanted to turn the “imperialist war” into civil war and revolution. The majority settled for a manifesto, drafted largely by Leon Trotsky, that called for a peace without annexations or indemnities. Trotsky later joked that, half a century after the First International, all Europe's internationalists could still fit into four coaches. The meeting changed little in 1915, but it gave Lenin a network and a programme that would matter in 1917.",
+        "tr": "Çar komutayı devralırken Avrupa'nın dört bir yanından kırk kadar sosyalist, Bern yakınlarındaki İsviçre köyü Zimmerwald'da bir otelde sessizce toplandı. Cephenin iki yakasından da gelmişlerdi: kendi partilerinin savaşı desteklemesine karşı çıkan Almanlar, Fransızlar, İtalyanlar, Ruslar, Polonyalılar ve başkaları. İsviçre'de sürgünde yaşayan Lenin, “emperyalist savaşı” iç savaşa ve devrime dönüştürmek isteyen radikal bir azınlığa önderlik etti. Çoğunluk ise büyük bölümünü Troçki'nin kaleme aldığı, ilhaksız ve tazminatsız bir barış isteyen bir bildiriyle yetindi. Troçki yıllar sonra, Birinci Enternasyonal'in kuruluşundan yarım asır sonra bile Avrupa'nın bütün enternasyonalistlerinin dört arabaya sığabildiğini alaycı bir dille anlatacaktı. Toplantı 1915'te pek bir şey değiştirmedi; ama Lenin'e 1917'de işine yarayacak bir çevre ve bir program kazandırdı."
+      }
+    },
+    {
+      "date": "1915-09-06",
+      "place": {
+        "en": "Sofia and Pless",
+        "tr": "Sofya ve Pless"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Bulgaria signs up with the Central Powers",
+        "tr": "Bulgaristan İttifak Devletleri'nin safına geçiyor"
+      },
+      "body": {
+        "en": "On 6 September Bulgaria's prime minister, Vasil Radoslavov, signed a secret treaty of alliance with Germany in Sofia, with a secret annex on territorial gains; Austria-Hungary adhered to it. The same day a military convention was signed at Pless, the German supreme headquarters. Bulgaria was promised all of Serbian (Vardar) Macedonia, the prize it had lost in the Second Balkan War of 1913, and more if Romania or Greece joined the Allies. Germany and Austria-Hungary would attack Serbia within 30 days and Bulgaria within 35, all under Field Marshal August von Mackensen. The Allies had also bid for Bulgaria, but they could not hand over Macedonia: Serbia held it and refused. Germany's summer victories over Russia and the Allied failure at Gallipoli made Tsar Ferdinand's choice easier. An Ottoman–Bulgarian border convention, signed in Sofia at the same time, ceded the land west of the Maritsa (Meriç), so that the railway to Dedeağaç would run wholly through Bulgarian territory.",
+        "tr": "6 Eylül'de Bulgaristan Başbakanı Vasil Radoslavov, Sofya'da Almanya ile gizli bir ittifak antlaşması ve toprak kazanımlarını düzenleyen gizli bir ek protokol imzaladı; Avusturya-Macaristan da antlaşmaya katıldı. Aynı gün Alman başkarargâhının bulunduğu Pless'te bir askerî sözleşme imzalandı. Bulgaristan'a, 1913'teki İkinci Balkan Savaşı'nda elinden kaçırdığı Sırp (Vardar) Makedonyası'nın tamamı, Romanya ya da Yunanistan İtilaf'a katılırsa daha fazlası vaat edildi. Almanya ve Avusturya-Macaristan Sırbistan'a 30 gün içinde, Bulgaristan 35 gün içinde saldıracak, bütün harekâtı Mareşal August von Mackensen yönetecekti. İtilaf da Bulgaristan'ı kazanmaya çalışmıştı, ama Makedonya'yı veremezdi: toprak Sırbistan'ın elindeydi ve Sırplar razı değildi. Almanya'nın yazın Rusya'ya karşı kazandığı zaferler ve İtilaf'ın Çanakkale'deki başarısızlığı Çar Ferdinand'ın seçimini kolaylaştırdı. Aynı sırada Sofya'da imzalanan Osmanlı-Bulgar sınır sözleşmesiyle Meriç'in batısındaki topraklar Bulgaristan'a bırakıldı; böylece Dedeağaç demiryolu baştan sona Bulgar topraklarından geçecekti."
+      }
+    },
+    {
+      "date": "1915-09-08",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "air",
+      "importance": 1,
+      "title": {
+        "en": "The most destructive Zeppelin raid of 1915",
+        "tr": "1915'in en yıkıcı Zeplin baskını"
+      },
+      "body": {
+        "en": "On the night of 8 September the naval Zeppelin L 13, commanded by Kapitänleutnant Heinrich Mathy, crossed London from west to east and dropped high explosives and incendiaries on the City. Textile warehouses north of St Paul's Cathedral went up in flames, and fire engines raced through streets lit by the blaze. Twenty-two people were killed and 87 injured. The material damage, more than half a million pounds, made it the most destructive air raid of the year. Searchlights caught the airship and the guns fired, but their shells burst far below it. The raid fed public anger and pushed the government to strengthen London's anti-aircraft defences, which were soon placed under Admiral Sir Percy Scott of the Royal Navy.",
+        "tr": "8 Eylül gecesi, Yüzbaşı (Kapitänleutnant) Heinrich Mathy komutasındaki Alman donanmasına ait L 13 zeplini Londra'yı batıdan doğuya geçti ve City'ye yüksek infilaklı ve yangın bombaları bıraktı. St Paul's Katedrali'nin kuzeyindeki dokuma depoları alev aldı; itfaiye araçları yangının aydınlattığı sokaklarda koşturdu. Yirmi iki kişi öldü, 87 kişi yaralandı. Yarım milyon sterlini aşan maddi hasarla bu, yılın en yıkıcı hava saldırısı oldu. Projektörler zeplini yakaladı, toplar ateş açtı, ama mermiler hava gemisinin çok altında patladı. Baskın halkın öfkesini körükledi ve hükümeti Londra'nın uçaksavar savunmasını güçlendirmeye itti; bu savunma kısa süre sonra Kraliyet Donanması'ndan Amiral Sir Percy Scott'un yönetimine verildi."
+      }
+    },
+    {
+      "date": "1915-09-12/1915-09-26",
+      "place": {
+        "en": "Musa Dagh and Anatolia",
+        "tr": "Musa Dağı ve Anadolu"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "Deportations go on; rescue at Musa Dagh",
+        "tr": "Tehcir sürüyor; Musa Dağı'ndan kurtarılanlar"
+      },
+      "body": {
+        "en": "Across Anatolia the deportation of Armenians begun in the spring went on through September, now reaching communities in the west of the empire as well as the east. Convoys of women, children and old men were marched south towards Aleppo and the Syrian desert; many died along the way from killings, hunger, thirst and disease. On the Mediterranean coast near Antioch, the Armenians of six villages had refused to leave and held out on the mountain of Musa Dagh for about seven weeks. In mid-September French warships spotted their banner and carried some 4,000 people to Port Said in Egypt, a story later told in Franz Werfel's novel The Forty Days of Musa Dagh. On 26 September the government issued a temporary law on the “abandoned property” (emval-i metruke) of the deportees, regulating how their land and goods would be administered and liquidated.",
+        "tr": "İlkbaharda başlayan Ermeni tehciri Eylül boyunca sürdü ve artık imparatorluğun doğusunun yanı sıra batısındaki toplulukları da kapsıyordu. Kadınlar, çocuklar ve yaşlılardan oluşan kafileler güneye, Halep'e ve Suriye çölüne doğru yürütüldü; pek çoğu yolda katliamlar, açlık, susuzluk ve salgın hastalıklar yüzünden hayatını kaybetti. Antakya yakınlarında, Akdeniz kıyısındaki altı köyün Ermenileri sürgüne gitmeyi reddetmiş ve yaklaşık yedi hafta Musa Dağı'nda direnmişti. Eylül ortasında Fransız savaş gemileri astıkları bayrağı fark etti ve 4.000 kadar kişiyi Mısır'da Port Said'e taşıdı; olay daha sonra Franz Werfel'in Musa Dağ'da Kırk Gün romanına konu oldu. 26 Eylül'de hükümet, sürgün edilenlerin “emval-i metruke”si (geride bıraktıkları mallar) hakkında geçici bir kanun çıkardı; kanun bu kişilerin toprak ve mallarının nasıl yönetileceğini ve tasfiye edileceğini düzenliyordu."
+      }
+    },
+    {
+      "date": "1915-09-16",
+      "place": {
+        "en": "Petrograd",
+        "tr": "Petrograd"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "The Duma is sent home",
+        "tr": "Duma tatil ediliyor"
+      },
+      "body": {
+        "en": "The Tsar's move alarmed the Duma, Russia's elected parliament, which had reconvened in the summer. A majority of its deputies, from moderate conservatives to liberals, had formed the Progressive Bloc, demanding a “ministry of public confidence” that could work with the Duma and run the war effort properly. Several ministers sympathised. Nicholas and the elderly premier Ivan Goremykin refused. On 16 September (3 September Old Style) the Duma was prorogued and the deputies sent home. In the following weeks ministers who had opposed the Tsar's decision, among them the interior minister Prince Nikolai Shcherbatov and Alexander Samarin, head of the Holy Synod, were dismissed. With Nicholas at Mogilev, the Empress, listening to Rasputin, gained a growing say over appointments; the reshuffles that followed became known as “ministerial leapfrog”.",
+        "tr": "Çar'ın kararı, yazın yeniden toplanmış olan seçilmiş Rus meclisi Duma'yı kaygılandırdı. Ilımlı muhafazakârlardan liberallere uzanan milletvekillerinin çoğunluğu İlerici Blok'u kurmuştu; Duma ile birlikte çalışabilecek ve savaş çabasını düzgün yönetebilecek, “kamuoyunun güvenine sahip bir hükümet” istiyorlardı. Bazı bakanlar da bu fikre sıcak bakıyordu. Nikolay ve yaşlı başbakan İvan Goremıkin ise yanaşmadı. 16 Eylül'de (eski takvimle 3 Eylül) Duma tatil edildi, milletvekilleri evlerine gönderildi. Sonraki haftalarda Çar'ın kararına karşı çıkan bakanlar, aralarında İçişleri Bakanı Prens Nikolay Şçerbatov ile Kutsal Sinod'un başındaki Aleksandr Samarin de olmak üzere, görevden alındı. Nikolay Mogilev'deyken Rasputin'in sözünü dinleyen İmparatoriçe'nin atamalardaki ağırlığı giderek arttı; ardı ardına gelen kabine değişiklikleri “bakanlar birdirbiri” diye anılır oldu."
+      }
+    },
+    {
+      "date": "1915-09-18/1915-09-19",
+      "place": {
+        "en": "Vilna (Vilnius), Lithuania",
+        "tr": "Vilna (Vilnius), Litvanya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Vilna falls and the Great Retreat ends",
+        "tr": "Vilna düşüyor, Büyük Geri Çekiliş sona eriyor"
+      },
+      "body": {
+        "en": "The last big German blow of the summer fell in Lithuania. In the second week of September Hermann von Eichhorn's Tenth Army attacked north of Vilna (Vilnius), and German cavalry slipped through a gap near Sventiany (Švenčionys), riding deep behind the Russian lines towards the railways east of the city. For a few days a whole Russian army seemed about to be encircled. Alekseev, in his first test as chief of staff, pulled his troops back in time and closed the gap, but Vilna had to be given up; the Germans entered it on 18–19 September. By the end of the month the Great Retreat was over. The front now ran almost straight from Riga on the Baltic through Dvinsk, Pinsk and Dubno to the Romanian border. In the north that line would hardly move for two years. Russia had lost Poland, Lithuania and a large share of its western industry and railways.",
+        "tr": "Yazın son büyük Alman darbesi Litvanya'ya indi. Eylül'ün ikinci haftasında Hermann von Eichhorn'un 10. Ordusu Vilna'nın (Vilnius) kuzeyinde taarruza geçti; Alman süvarisi Sventsiani (Švenčionys) yakınlarındaki bir boşluktan sızarak Rus hatlarının çok gerisine, kentin doğusundaki demiryollarına doğru ilerledi. Birkaç gün boyunca koca bir Rus ordusu kuşatılmak üzereymiş gibi göründü. Kurmay başkanı olarak ilk sınavını veren Alekseyev birliklerini zamanında geri çekip boşluğu kapattı, ama Vilna'dan vazgeçmek zorunda kaldı; Almanlar 18-19 Eylül'de kente girdi. Ay biterken Büyük Geri Çekiliş sona ermişti. Cephe artık Baltık kıyısındaki Riga'dan Dvinsk, Pinsk ve Dubno üzerinden Romanya sınırına neredeyse dümdüz uzanıyordu. Bu hat kuzeyde iki yıl boyunca hemen hiç kıpırdamayacaktı. Rusya, Polonya'yı, Litvanya'yı ve batıdaki sanayisiyle demiryollarının büyük bir bölümünü yitirmişti."
+      }
+    },
+    {
+      "date": "1915-09-21/1915-09-24",
+      "place": {
+        "en": "Sofia and Athens",
+        "tr": "Sofya ve Atina"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Bulgaria mobilises; Venizelos calls in the Allies",
+        "tr": "Bulgaristan seferberlik ilan ediyor, Venizelos İtilaf'ı çağırıyor"
+      },
+      "body": {
+        "en": "In the last ten days of September Bulgaria mobilised its army, and there was little doubt left about which way it would march. Greece mobilised in reply. Its prime minister, Eleftherios Venizelos, wanted to honour Greece's 1913 alliance with Serbia, under which Serbia was to provide 150,000 men against a Bulgarian attack. Serbia, facing the Austro-Germans on the Danube, could not. Venizelos therefore asked Britain and France to send 150,000 troops of their own to Salonika. They agreed and began to pull a French and a British division out of Gallipoli. King Constantine, married to the Kaiser's sister and convinced that Germany would win, wanted Greece to stay neutral. The quarrel between king and prime minister, the beginning of Greece's “National Schism”, would decide how the Allies arrived in October.",
+        "tr": "Eylül'ün son on gününde Bulgaristan ordusunu seferber etti; hangi yöne yürüyeceği konusunda artık pek kuşku kalmamıştı. Yunanistan da karşılık olarak seferberlik ilan etti. Başbakan Elefterios Venizelos, Yunanistan'ın 1913'te Sırbistan'la yaptığı ittifaka bağlı kalmak istiyordu; bu ittifaka göre bir Bulgar saldırısında Sırbistan 150.000 asker sağlayacaktı. Tuna'da Avusturya-Alman ordularıyla yüz yüze olan Sırbistan'ın buna gücü yetmezdi. Venizelos bu yüzden İngiltere ve Fransa'dan Selanik'e kendi askerlerinden 150.000 kişi göndermelerini istedi. İki devlet kabul etti ve Çanakkale'den birer Fransız ve İngiliz tümenini çekmeye başladı. Kayzer'in kız kardeşiyle evli olan ve Almanya'nın kazanacağına inanan Kral Konstantin ise Yunanistan'ın tarafsız kalmasını istiyordu. Kral ile başbakan arasındaki bu çekişme, Yunanistan'daki “Millî Bölünme”nin başlangıcıydı ve İtilaf askerlerinin Ekim'de ülkeye nasıl gireceğini belirleyecekti."
+      }
+    },
+    {
+      "date": "1915-09-23",
+      "place": {
+        "en": "Gallipoli peninsula",
+        "tr": "Gelibolu Yarımadası"
+      },
+      "front": "gallipoli",
+      "importance": 1,
+      "title": {
+        "en": "Stalemate, sickness and a journalist's letter",
+        "tr": "Çıkmaz, salgın ve bir gazetecinin mektubu"
+      },
+      "body": {
+        "en": "At Gallipoli the front had frozen after the failed August offensives. British, dominion and French troops clung to three beachheads, Helles, Anzac and Suvla, overlooked by Ottoman trenches on the heights. In the late summer heat dysentery and typhoid spread through both armies, and flies swarmed over latrines and unburied bodies. At sea, the British submarine E7 was caught in the Ottoman anti-submarine net off Nara (Nagara) on 4 September and scuttled by her crew, who were taken prisoner. On 23 September the Australian journalist Keith Murdoch, who had visited Anzac, wrote a long letter to his prime minister, Andrew Fisher, attacking the campaign's leadership and describing the men's conditions. Copied to British ministers, it helped turn opinion in London against the commander-in-chief, Sir Ian Hamilton, and against the whole enterprise.",
+        "tr": "Çanakkale'de Ağustos taarruzlarının başarısızlığından sonra cephe donup kalmıştı. İngiliz, dominyon ve Fransız askerleri Seddülbahir, Arıburnu ve Anafartalar'daki üç çıkarma bölgesine tutunuyor, tepelerdeki Osmanlı siperleri onlara yukarıdan bakıyordu. Yaz sonu sıcağında dizanteri ve tifo iki ordunun saflarında da yayıldı; sinekler helaların ve gömülemeyen cesetlerin üzerinde bulut gibi dolaşıyordu. Denizde, İngiliz denizaltısı E7, 4 Eylül'de Nara açıklarındaki Osmanlı denizaltı ağına takıldı; mürettebatı gemiyi batırıp esir düştü. 23 Eylül'de Arıburnu'nu ziyaret etmiş olan Avustralyalı gazeteci Keith Murdoch, Başbakan Andrew Fisher'a harekâtın yönetimini eleştiren ve askerlerin koşullarını anlatan uzun bir mektup yazdı. İngiliz bakanlara da ulaştırılan mektup, Londra'da Başkomutan Sir Ian Hamilton'a ve harekâtın bütününe karşı havanın dönmesine katkıda bulundu."
+      }
+    },
+    {
+      "date": "1915-09-25",
+      "time": "05:50",
+      "place": {
+        "en": "Loos-en-Gohelle, Artois, France",
+        "tr": "Loos-en-Gohelle, Artois, Fransa"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Loos: Britain's first gas attack",
+        "tr": "Loos: İngilizlerin ilk gaz saldırısı"
+      },
+      "body": {
+        "en": "At 5.50 a.m. on 25 September British engineers opened the valves of more than 5,000 cylinders along the front north of Lens, releasing chlorine, code-named “the accessory”, towards the German lines. Forty minutes later six divisions of Sir Douglas Haig's First Army went over the top. The wind was feeble and fickle: in places the gas hung in no man's land or drifted back into British trenches. In the south the attack went well. The 15th (Scottish) Division took the mining village of Loos and pushed up Hill 70, and Piper Daniel Laidlaw of the King's Own Scottish Borderers won the Victoria Cross for piping his company forward through the gas. Further north the 9th (Scottish) Division stormed the Hohenzollern Redoubt, a German strongpoint. But the leading battalions were exhausted and thinned out, and the reserves Haig needed were miles behind the lines, held back by the commander-in-chief, Sir John French.",
+        "tr": "25 Eylül sabahı saat 5.50'de İngiliz istihkâmcıları, Lens'in kuzeyindeki cephe boyunca 5.000'i aşkın gaz tüpünün vanalarını açtı ve “aksesuar” şifre adı verilen klor gazını Alman hatlarına doğru saldı. Kırk dakika sonra Sir Douglas Haig'in 1. Ordusu'na bağlı altı tümen siperlerden fırladı. Rüzgâr zayıf ve kararsızdı: gaz yer yer iki siper arasındaki ölü bölgede asılı kaldı ya da geri dönüp İngiliz siperlerine doldu. Güneyde taarruz iyi gitti. 15. (İskoç) Tümen, Loos maden köyünü alıp 70 Rakımlı Tepe'ye tırmandı; King's Own Scottish Borderers alayından gaydacı Daniel Laidlaw, gazın içinde gayda çalarak bölüğünü ileri sürüklediği için Victoria Haçı aldı. Daha kuzeyde 9. (İskoç) Tümen bir Alman tahkimatı olan Hohenzollern Tabyası'nı ele geçirdi. Ama öndeki taburlar bitkin ve seyrelmişti; Haig'in ihtiyaç duyduğu yedekler ise Başkomutan Sir John French tarafından kilometrelerce geride tutuluyordu."
+      }
+    },
+    {
+      "date": "1915-09-25",
+      "place": {
+        "en": "Champagne and Artois, France",
+        "tr": "Champagne ve Artois, Fransa"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The French attack in Champagne and Artois",
+        "tr": "Fransızlar Champagne ve Artois'da saldırıyor"
+      },
+      "body": {
+        "en": "The same morning, after days of bombardment, the French launched their main blow in Champagne, east of Reims, with the Second Army under Philippe Pétain and the Fourth under Fernand de Langle de Cary. In driving rain the infantry, in the new “horizon blue” uniforms, overran the German front line on a front of more than 20 kilometres and advanced a few kilometres. The German second position, sited on reverse slopes out of sight of the French guns, held. The attack stalled at places such as the Butte de Tahure and Navarin Farm, where the Swiss-born poet Blaise Cendrars, a volunteer in the Foreign Legion, lost his right arm on 28 September. Further north, the Tenth Army attacked in Artois and took Souchez but not Vimy Ridge. Joffre kept the Champagne offensive going into early November. It cost the French about 145,000 casualties.",
+        "tr": "Aynı sabah, günlerce süren topçu bombardımanının ardından Fransızlar asıl darbelerini Reims'in doğusunda, Champagne'da indirdi: Philippe Pétain'in 2. Ordusu ile Fernand de Langle de Cary'nin 4. Ordusu. Bardaktan boşanırcasına yağan yağmurda, yeni “ufuk mavisi” üniformalarıyla ilerleyen piyade 20 kilometreyi aşan bir cephede Alman ön hattını çiğnedi ve birkaç kilometre ilerledi. Ama Fransız toplarının göremediği ters yamaçlara kurulmuş Alman ikinci mevzii dayandı. Taarruz Tahure Tepesi ve Navarin Çiftliği gibi yerlerde tıkandı; İsviçre doğumlu şair Blaise Cendrars, Yabancı Lejyon gönüllüsü olarak savaştığı Navarin Çiftliği'nde 28 Eylül'de sağ kolunu kaybetti. Daha kuzeyde 10. Ordu Artois'da saldırıp Souchez'yi aldı, ama Vimy Sırtı'nı alamadı. Joffre, Champagne taarruzunu Kasım başına kadar sürdürdü. Bu taarruz Fransızlara 145.000 kadar kayba mal oldu."
+      }
+    },
+    {
+      "date": "1915-09-26/1915-09-27",
+      "place": {
+        "en": "Loos, between Hulluch and Hill 70",
+        "tr": "Loos, Hulluch ile 70 Rakımlı Tepe arası"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The “corpse field of Loos”; John Kipling missing",
+        "tr": "“Loos'un ceset tarlası”; John Kipling kayıp"
+      },
+      "body": {
+        "en": "On 26 September the reserves finally came up: the 21st and 24th Divisions, raw volunteers of Kitchener's New Armies who had marched through the night and had never been in battle. They were sent up an open slope between Hulluch and Hill 70 against an intact German second line and uncut barbed wire. German machine-gunners fired until, by their own account, they could hardly bear it; a German regimental history called the ground the Leichenfeld von Loos, “the corpse field of Loos”. Within a few hours the two divisions lost around 8,000 men. On 27 September the Guards Division attacked near Chalk Pit Wood. Among the missing was Second Lieutenant John Kipling of the Irish Guards, the 18-year-old only son of Rudyard Kipling, last seen wounded. The same day Captain Fergus Bowes-Lyon, brother of the future Queen Elizabeth, was killed at the Hohenzollern Redoubt. The British kept Loos village; the Germans won back most of the rest.",
+        "tr": "26 Eylül'de yedekler nihayet geldi: Kitchener'in Yeni Ordularına ait 21. ve 24. Tümenler. Gece boyunca yürümüş, hiç savaş görmemiş acemi gönüllülerdi. Hulluch ile 70 Rakımlı Tepe arasındaki açık bir yamaçtan, sapasağlam duran Alman ikinci hattına ve kesilmemiş dikenli tellere doğru sürüldüler. Alman makineli tüfekçileri, kendi anlattıklarına göre artık dayanamayacak hâle gelene kadar ateş etti; bir Alman alay tarihi bu araziyi Leichenfeld von Loos, yani “Loos'un ceset tarlası” diye andı. Birkaç saat içinde iki tümen 8.000 kadar asker kaybetti. 27 Eylül'de Muhafız Tümeni Chalk Pit (Tebeşir Ocağı) Korusu yakınında saldırdı. Kayıplar arasında İrlanda Muhafızları'ndan Asteğmen John Kipling de vardı: Rudyard Kipling'in 18 yaşındaki tek oğlu en son yaralı hâlde görülmüştü. Aynı gün, geleceğin Kraliçe Elizabeth'inin ağabeyi Yüzbaşı Fergus Bowes-Lyon, Hohenzollern Tabyası'nda öldü. İngilizler Loos köyünü elde tuttu; kalan toprakların çoğunu Almanlar geri aldı."
+      }
+    },
+    {
+      "date": "1915-09-28",
+      "place": {
+        "en": "Es Sinn, below Kut al-Amara, Iraq",
+        "tr": "Es-Sinn, Kûtülamâre'nin güneyi, Irak"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "Townshend drives the Ottomans from Kut",
+        "tr": "Townshend Osmanlı kuvvetlerini Kût'tan çıkarıyor"
+      },
+      "body": {
+        "en": "In Iraq, Major-General Charles Townshend's 6th (Poona) Division, a mixed British and Indian force, had advanced up the Tigris from Amara. Below Kut al-Amara, Nureddin Bey's Ottoman troops held strong entrenchments astride the river at Es Sinn. Townshend feinted on one bank, marched a column through the night around the Ottoman left and attacked on 28 September. After a day of fighting in heat and thirst the Ottoman line gave way, and Nureddin withdrew upstream in good order; the British entered Kut the next day. The victory convinced Townshend's superior, General Sir John Nixon, and the government of India that Baghdad, about 160 kilometres away in a straight line and much further by the winding river, was within reach. Townshend himself warned that his supply line, which depended on a handful of river steamers, was already badly stretched.",
+        "tr": "Irak'ta Tümgeneral Charles Townshend'in İngiliz ve Hintli askerlerden oluşan 6. (Poona) Tümeni, Amare'den Dicle boyunca yukarı ilerlemişti. Kûtülamâre'nin güneyinde, Es-Sinn'de, Nurettin Bey komutasındaki Osmanlı kuvvetleri nehrin iki yakasına kurulmuş sağlam mevzilerde bekliyordu. Townshend bir yakada oyalayıcı bir saldırı yaptı, bir kolunu gece yürüyüşüyle Osmanlı sol kanadının arkasına dolandırdı ve 28 Eylül'de taarruza geçti. Sıcak ve susuzluk içinde geçen bir günlük çarpışmanın sonunda Osmanlı hattı çözüldü; Nurettin Bey kuvvetlerini düzen içinde nehrin yukarısına çekti. İngilizler ertesi gün Kût'a girdi. Bu zafer, Townshend'in amiri General Sir John Nixon'ı ve Hindistan hükümetini, kuş uçuşu 160 kilometre kadar, kıvrılarak akan nehir yoluyla çok daha uzak olan Bağdat'ın ulaşılabilir olduğuna inandırdı. Townshend ise bir avuç nehir vapuruna bağlı ikmal hattının şimdiden fazlasıyla gerildiği uyarısında bulundu."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "The Allied autumn offensive had broken into the German defences in Artois and Champagne but had broken through nowhere. At Loos the British held the village but had lost the crest of Hill 70 and most of the Hohenzollern Redoubt, and a bitter quarrel over the late reserves had begun. In Champagne the French were still battering the German second position.",
+        "tr": "İtilaf'ın sonbahar taarruzu Artois'da ve Champagne'da Alman savunmasına girmiş, ama hiçbir yerde yarma yapamamıştı. Loos'ta İngilizler köyü elde tutuyor, fakat 70 Rakımlı Tepe'nin doruğunu ve Hohenzollern Tabyası'nın çoğunu kaybetmiş bulunuyordu; geç kalan yedekler yüzünden sert bir tartışma başlamıştı. Champagne'da Fransızlar hâlâ Alman ikinci mevziine yükleniyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The Great Retreat was over. After the fall of Vilna the front ran from Riga through Dvinsk, Pinsk and Dubno to the Romanian border. With Nicholas II at Mogilev and Alekseev directing operations, the Russian armies were battered but intact. The Germans, short of men, turned their attention south, towards Serbia.",
+        "tr": "Büyük Geri Çekiliş sona ermişti. Vilna'nın düşüşünden sonra cephe Riga'dan Dvinsk, Pinsk ve Dubno üzerinden Romanya sınırına uzanıyordu. II. Nikolay Mogilev'de, harekâtın yönetimi Alekseyev'in elindeydi; Rus orduları hırpalanmıştı ama dağılmamıştı. İnsan gücü sıkıntısı çeken Almanlar dikkatlerini güneye, Sırbistan'a çevirdi."
+      }
+    },
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "Stalemate at Helles, Anzac and Suvla. Sickness disabled more men than bullets. Two Allied divisions were being withdrawn for Salonika, and in London doubts about the campaign were growing. On the heights, Liman von Sanders's Ottoman Fifth Army held firm but was badly short of artillery ammunition.",
+        "tr": "Seddülbahir'de, Arıburnu'nda ve Anafartalar'da çıkmaz sürüyordu. Hastalık kurşundan daha çok askeri saf dışı bırakıyordu. İki İtilaf tümeni Selanik'e gönderilmek üzere çekiliyor, Londra'da harekâta duyulan kuşku büyüyordu. Tepelerde Liman von Sanders'in 5. Ordusu sağlam duruyordu ama topçu cephanesi son derece kıttı."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Bulgaria and Greece had mobilised. Serbia, still recovering from the typhus epidemic of the spring, faced German and Austro-Hungarian armies gathering on the Danube and the Sava, and a Bulgarian army on its eastern border. The Allies had promised troops for Salonika, but none had yet landed.",
+        "tr": "Bulgaristan ve Yunanistan seferberlik ilan etmişti. İlkbahardaki tifüs salgınının yaralarını henüz saramamış olan Sırbistan, Tuna ve Sava boyunda toplanan Alman ve Avusturya-Macaristan ordularıyla ve doğu sınırındaki Bulgar ordusuyla karşı karşıyaydı. İtilaf Selanik'e asker göndermeye söz vermişti, ama henüz karaya çıkan olmamıştı."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Townshend held Kut and was following the retreating Ottomans up the Tigris towards Aziziye. Nureddin Bey fell back to fortified lines at Selman-ı Pak (Ctesiphon), some 35 kilometres from Baghdad. In London and in Simla, the summer seat of the government of India, the question was whether to march on Baghdad.",
+        "tr": "Townshend Kût'u elinde tutuyor, geri çekilen Osmanlı kuvvetlerini Dicle boyunca Aziziye'ye doğru izliyordu. Nurettin Bey, Bağdat'a 35 kilometre kadar uzaklıktaki Selman-ı Pak (Ktesifon) tahkimatına çekildi. Londra'da ve Hindistan hükümetinin yazlık merkezi Simla'da tartışılan soru, Bağdat üzerine yürünüp yürünmeyeceğiydi."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "After the summer battles around Malazgirt, the Caucasus front was quiet. Grand Duke Nicholas was on his way to Tiflis as viceroy and commander-in-chief, while General Nikolai Yudenich kept operational command of the Caucasus Army. Both sides prepared for another winter in the mountains.",
+        "tr": "Malazgirt çevresindeki yaz muharebelerinden sonra Kafkas Cephesi sakindi. Grandük Nikolay genel vali ve başkomutan olarak Tiflis yolundaydı; Kafkas Ordusu'nun harekât komutası General Nikolay Yudeniç'te kaldı. İki taraf da dağlarda geçecek yeni bir kışa hazırlanıyordu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "After two costly offensives on the Isonzo in June and July, General Luigi Cadorna was rebuilding his divisions and stockpiling shells for a third, planned for October. Austro-Hungarian troops under Svetozar Boroević held the Carso (Karst) plateau and the heights around Gorizia.",
+        "tr": "Haziran ve Temmuz'da Isonzo'da iki pahalı taarruzdan sonra General Luigi Cadorna tümenlerini yeniden toparlıyor, Ekim'de yapılacak üçüncü taarruz için cephane biriktiriyordu. Svetozar Boroević komutasındaki Avusturya-Macaristan birlikleri Carso (Karst) yaylasını ve Gorizia çevresindeki tepeleri tutuyordu."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "After a U-boat sank the liner Arabic in August, Germany promised the United States not to sink passenger liners without warning, and on 18 September it withdrew its U-boats from the Channel and the waters west of Britain. The submarine war shifted to the Mediterranean, where U-boats hunted Allied transports.",
+        "tr": "Arabic yolcu gemisinin Ağustos'ta bir denizaltı tarafından batırılmasından sonra Almanya, Birleşik Devletler'e yolcu gemilerini uyarmadan batırmayacağına söz verdi ve 18 Eylül'de denizaltılarını Manş'tan ve Britanya'nın batısındaki sulardan çekti. Denizaltı savaşı İtilaf nakliye gemilerinin avlandığı Akdeniz'e kaydı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "The price of a Bulgarian ally",
+      "tr": "Bir Bulgar müttefikinin bedeli"
+    },
+    "body": {
+      "en": "For Istanbul, September 1915 was the month in which the empire bought itself a land bridge to Germany. Since the war began, German guns and shells had reached the Ottomans only in small quantities, smuggled through neutral Romania and Bulgaria, and at Gallipoli Ottoman batteries rationed every round. To bring Bulgaria into the war, Enver Paşa and Talat Paşa agreed, under German pressure, to give up the strip of Thrace on the west bank of the Meriç (Maritsa), including Dimetoka, so that Bulgaria's railway to its Aegean port of Dedeağaç would no longer cross Ottoman soil. It was bitter to cede land won back from Bulgaria only in 1913, but the prize, an open road to the arsenals of Germany and Austria-Hungary, seemed worth it.\n\nOn the peninsula, the Fifth Army under Liman von Sanders held the heights; Mustafa Kemal commanded the Anafartalar Group facing Suvla. In Iraq the loss of Kut on 28 September was a blow, but Nureddin Bey saved his force and fell back to fortified lines at Selman-ı Pak, below Baghdad, while reinforcements were sought.\n\nInside Anatolia the deportation of Armenians continued, and on 26 September a temporary law set out how the property of the deported would be administered and liquidated. Death marches, massacres, hunger and epidemics killed very large numbers; commonly cited estimates of Armenian deaths range from about 600,000 to over 1,000,000–1,500,000. Most genocide scholars, the International Association of Genocide Scholars and many states call these events genocide. The Republic of Turkey officially rejects that term, pointing to wartime conditions, Armenian revolutionary activity and cooperation with Russia, as at Van, and to the heavy losses of Muslim civilians in the same region.\n\nIn Syria and Lebanon, a plague of locusts, requisitioning and the Allied naval blockade were turning shortage into famine. By 1918 it would kill hundreds of thousands of people; estimates vary widely.",
+      "tr": "İstanbul açısından Eylül 1915, imparatorluğun Almanya'ya bir kara köprüsü satın aldığı aydı. Savaşın başından beri Alman topları ve mermileri Osmanlı'ya ancak az miktarda, tarafsız Romanya ve Bulgaristan üzerinden kaçak yollarla ulaşabiliyordu; Çanakkale'deki Osmanlı bataryaları her mermiyi hesapla atıyordu. Bulgaristan'ı savaşa sokmak için Enver Paşa ile Talat Paşa, Alman baskısı altında, Dimetoka dahil Meriç'in batı yakasındaki Trakya şeridini bırakmayı kabul etti; böylece Bulgaristan'ın Ege'deki limanı Dedeağaç'a giden demiryolu artık Osmanlı topraklarından geçmeyecekti. Daha 1913'te Bulgarlardan geri alınan toprakları bırakmak acıydı; ama karşılığında Almanya'nın ve Avusturya-Macaristan'ın cephaneliklerine açılan bir yol, bu bedele değer görünüyordu.\n\nYarımadada Liman von Sanders komutasındaki 5. Ordu tepeleri tutuyordu; Mustafa Kemal Anafartalar'da, Suvla karşısında Anafartalar Grubu'na komuta ediyordu. Irak'ta Kût'un 28 Eylül'de kaybedilmesi ağır bir darbeydi, ama Nurettin Bey kuvvetlerini kurtardı ve takviye beklerken Bağdat'ın güneyindeki Selman-ı Pak tahkimatına çekildi.\n\nAnadolu'da Ermenilerin tehciri sürüyordu; 26 Eylül'de çıkarılan geçici bir kanun, sürgün edilenlerin mallarının nasıl yönetilip tasfiye edileceğini belirledi. Ölüm yürüyüşleri, katliamlar, açlık ve salgınlar çok sayıda insanın ölümüne yol açtı; Ermeni kayıpları için sıkça anılan tahminler 600.000 civarından 1.000.000-1.500.000'in üzerine kadar uzanır. Soykırım araştırmacılarının çoğu, Uluslararası Soykırım Araştırmacıları Derneği ve pek çok devlet bu olayları soykırım olarak nitelendirir. Türkiye Cumhuriyeti ise bu nitelemeyi resmen reddeder; savaş koşullarına, Ermeni devrimci faaliyetlerine ve Van'da olduğu gibi Rusya ile işbirliğine, aynı bölgede Müslüman sivillerin uğradığı ağır kayıplara dikkat çeker.\n\nSuriye ve Lübnan'da çekirge istilası, el koymalar ve İtilaf'ın deniz ablukası kıtlığı açlığa dönüştürüyordu. 1918'e kadar bu açlık yüz binlerce insanın ölümüne yol açacaktı; tahminler birbirinden çok farklıdır."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Orlando Figes",
+      "work": "A People's Tragedy: The Russian Revolution 1891–1924 (1996)",
+      "text": {
+        "en": "Figes treats the Tsar's decision as one of the fatal mistakes of the reign. Nicholas had no military talent, and by moving to Mogilev he made himself personally answerable for every defeat while cutting himself off from the capital. Government in Petrograd fell increasingly to the Empress and Rasputin's circle, whose meddling in appointments discredited the regime among loyal conservatives as well as liberals. In his account, the late summer of 1915 is when the monarchy began to lose the political class.",
+        "tr": "Figes, Çar'ın bu kararını saltanatın ölümcül hatalarından biri sayar. Nikolay'ın askerî yeteneği yoktu; Mogilev'e giderek her yenilgiden şahsen sorumlu tutulacak duruma düştü ve başkentle bağını kopardı. Petrograd'daki yönetim giderek İmparatoriçe'nin ve Rasputin çevresinin eline geçti; bu çevrenin atamalara karışması rejimi liberallerin yanı sıra sadık muhafazakârların gözünde de itibarsızlaştırdı. Figes'e göre monarşinin siyasi seçkinleri kaybetmeye başladığı an, 1915 yaz sonudur."
+      }
+    },
+    {
+      "historian": "Norman Stone",
+      "work": "The Eastern Front 1914–1917 (1975)",
+      "text": {
+        "en": "Stone argues that the change of command mattered less on the battlefield than in politics. Operations were run by Alekseev, a capable and tireless chief of staff, and the Russian army of 1916 was far better supplied than that of 1915: shell production rose sharply, as Brusilov's offensive would show. For Stone, Russia's troubles were not simple backwardness but chaotic organisation, inflation and a collapse of trust between the regime and educated society.",
+        "tr": "Stone'a göre komuta değişikliği savaş alanından çok siyasette önem taşıyordu. Harekâtı yetenekli ve yorulmak bilmez bir kurmay başkanı olan Alekseyev yönetiyordu; 1916'nın Rus ordusu 1915'tekinden çok daha iyi donatılmıştı ve Brusilov taarruzunun göstereceği gibi top mermisi üretimi hızla artmıştı. Stone, Rusya'nın sorunlarını basit bir geri kalmışlıkta değil, düzensiz örgütlenmede, enflasyonda ve rejim ile eğitimli toplum arasındaki güvenin çöküşünde görür."
+      }
+    },
+    {
+      "historian": "Nick Lloyd",
+      "work": "Loos 1915 (2006)",
+      "text": {
+        "en": "Lloyd shows that Loos was fought over ground Haig himself had judged unsuitable, at French insistence and on Kitchener's orders to support an ally in trouble. He argues that the notorious quarrel over the reserves, which helped cost Sir John French his command in December, has obscured deeper problems: too few guns and shells, over-reliance on gas and inexperienced staffs. Yet the battle taught the British army lessons it would apply, painfully, on the Somme.",
+        "tr": "Lloyd, Loos'un Haig'in bizzat elverişsiz bulduğu bir arazide, Fransızların ısrarı ve zor durumdaki müttefiki desteklemek isteyen Kitchener'in emriyle yapıldığını gösterir. Aralık'ta Sir John French'in görevini kaybetmesine katkıda bulunan meşhur yedekler tartışmasının daha derin sorunları gölgelediğini savunur: yetersiz top ve mermi, gaza aşırı güvenme, deneyimsiz kurmaylar. Yine de bu muharebe İngiliz ordusuna, Somme'da acı biçimde uygulayacağı dersler öğretmiştir."
+      }
+    },
+    {
+      "historian": "Richard C. Hall",
+      "work": "Bulgaria's Road to the First World War (1996)",
+      "text": {
+        "en": "Hall explains Bulgaria's choice as the logic of 1913. Humiliated in the Second Balkan War, Sofia's overriding aim was Macedonia, and only the Central Powers, already at war with Serbia, could promise it outright. Radoslavov's government waited until Russia's defeats and the deadlock at Gallipoli made a German victory look likely, then sold its alliance at the highest price, including territory from the Ottoman Empire.",
+        "tr": "Hall, Bulgaristan'ın seçimini 1913'ün mantığıyla açıklar. İkinci Balkan Savaşı'nda hezimete uğrayan Sofya'nın başlıca hedefi Makedonya'ydı ve bunu açıkça vaat edebilecek olanlar, zaten Sırbistan'la savaşan İttifak Devletleri'ydi. Radoslavov hükümeti, Rusya'nın yenilgileri ve Çanakkale'deki kilitlenme bir Alman zaferini olası gösterene kadar bekledi; sonra, Osmanlı'dan alınan topraklar da dahil, ittifakını en yüksek fiyata sattı."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "British casualties at Loos",
+        "tr": "Loos'ta İngiliz kayıpları"
+      },
+      "value": {
+        "en": "about 50,000–60,000",
+        "tr": "yaklaşık 50.000-60.000"
+      },
+      "note": {
+        "en": "25 September to mid-October; totals differ depending on which subsidiary attacks are counted. German losses were perhaps 20,000–26,000.",
+        "tr": "25 Eylül'den Ekim ortasına; hangi yan saldırıların sayıldığına göre toplam değişir. Alman kayıpları 20.000-26.000 dolayındaydı."
+      }
+    },
+    {
+      "label": {
+        "en": "French casualties in the Second Battle of Champagne",
+        "tr": "İkinci Champagne Muharebesi'nde Fransız kayıpları"
+      },
+      "value": {
+        "en": "about 145,000",
+        "tr": "yaklaşık 145.000"
+      },
+      "note": {
+        "en": "25 September–6 November; German losses were roughly half as high by most estimates.",
+        "tr": "25 Eylül-6 Kasım; Alman kayıpları çoğu tahmine göre bunun yarısı kadardı."
+      }
+    },
+    {
+      "label": {
+        "en": "Men lost by the 21st and 24th Divisions at Loos on 26 September",
+        "tr": "21. ve 24. Tümenlerin 26 Eylül'de Loos'taki kaybı"
+      },
+      "value": {
+        "en": "around 8,000",
+        "tr": "8.000 kadar"
+      },
+      "note": {
+        "en": "Out of roughly 10,000 who attacked, within a few hours.",
+        "tr": "Saldıran 10.000 kadar askerden, birkaç saat içinde."
+      }
+    },
+    {
+      "label": {
+        "en": "Russian losses in the 1915 campaign",
+        "tr": "Rusya'nın 1915 seferindeki kayıpları"
+      },
+      "value": {
+        "en": "1.5–2.5 million killed, wounded or captured",
+        "tr": "1,5-2,5 milyon ölü, yaralı ve esir"
+      },
+      "note": {
+        "en": "Estimates vary widely; perhaps a million were taken prisoner.",
+        "tr": "Tahminler çok farklıdır; esir düşenlerin sayısı bir milyon kadar olabilir."
+      }
+    },
+    {
+      "label": {
+        "en": "Armenians evacuated from Musa Dagh",
+        "tr": "Musa Dağı'ndan tahliye edilen Ermeniler"
+      },
+      "value": {
+        "en": "about 4,000",
+        "tr": "yaklaşık 4.000"
+      },
+      "note": {
+        "en": "Taken by French warships to Port Said, Egypt, in mid-September.",
+        "tr": "Eylül ortasında Fransız savaş gemileriyle Mısır'da Port Said'e götürüldüler."
+      }
+    },
+    {
+      "label": {
+        "en": "Commonly cited estimates of Armenian deaths, 1915–16",
+        "tr": "1915-16 Ermeni kayıpları için sık anılan tahminler"
+      },
+      "value": {
+        "en": "about 600,000 to over 1,000,000–1,500,000",
+        "tr": "600.000 civarından 1.000.000-1.500.000'in üzerine"
+      },
+      "note": {
+        "en": "Figures depend on sources and methods; see the Ottoman section.",
+        "tr": "Rakamlar kaynaklara ve yöntemlere göre değişir; Osmanlı bölümüne bakınız."
+      }
+    },
+    {
+      "label": {
+        "en": "Zeppelin raid on London, 8 September",
+        "tr": "8 Eylül Londra Zeplin baskını"
+      },
+      "value": {
+        "en": "22 dead, 87 injured",
+        "tr": "22 ölü, 87 yaralı"
+      },
+      "note": {
+        "en": "Material damage over £500,000, the costliest raid of 1915.",
+        "tr": "Maddi hasar 500.000 sterlinin üzerinde; 1915'in en pahalıya mal olan baskını."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Nicholas II, to Grand Duke Nicholas",
+        "tr": "II. Nikolay, Grandük Nikolay'a"
+      },
+      "text": {
+        "en": "My duty to my country, which has been entrusted to me by God, impels me to-day, when the enemy has penetrated into the interior of the Empire, to take the supreme command of the active forces and to share with my army the fatigues of war.",
+        "tr": "Tanrı'nın bana emanet ettiği vatanıma karşı görevim, düşman İmparatorluğun içlerine girmişken bugün muharip kuvvetlerin başkomutanlığını üstlenmemi ve savaşın zahmetlerini ordumla paylaşmamı gerektiriyor."
+      },
+      "date": "1915-09-05",
+      "source": "Imperial rescript to Grand Duke Nicholas, 23 August (5 September) 1915; English text reproduced at FirstWorldWar.com, Primary Documents",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Nicholas II, letter to Empress Alexandra",
+        "tr": "II. Nikolay, İmparatoriçe Aleksandra'ya mektup"
+      },
+      "text": {
+        "en": "Thank God it is all over, and here I am with this new responsibility on my shoulders. But God's will be fulfilled — I feel so calm.",
+        "tr": "Tanrı'ya şükür her şey bitti; işte omuzlarımda bu yeni sorumlulukla buradayım. Ama Tanrı'nın dediği olsun; öyle huzurluyum ki."
+      },
+      "date": "1915-09-07",
+      "source": "Letter from Stavka, 25 August (7 September) 1915, written in English; The Letters of the Tsar to the Tsaritsa, 1914–1917 (1929)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Empress Alexandra, letter to Nicholas II",
+        "tr": "İmparatoriçe Aleksandra, II. Nikolay'a mektup"
+      },
+      "text": {
+        "en": "You have fought this great fight for your country and throne — alone and with bravery and decision.",
+        "tr": "Bu büyük kavgayı vatanın ve tahtın için verdin; tek başına, cesaretle ve kararlılıkla."
+      },
+      "date": "1915-09-04",
+      "source": "Letter of 22 August (4 September) 1915, written in English; Letters of the Tsaritsa to the Tsar, 1914–1916 (1923)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Leon Trotsky, on the Zimmerwald conference",
+        "tr": "Lev Troçki, Zimmerwald Konferansı üzerine"
+      },
+      "text": {
+        "en": "The delegates themselves joked about the fact that, half a century after the founding of the First International, it was still possible to seat all the internationalists in four coaches.",
+        "tr": "Delegeler, Birinci Enternasyonal'in kuruluşundan yarım asır sonra bütün enternasyonalistlerin hâlâ dört arabaya sığabilmesiyle kendileri de alay ediyordu."
+      },
+      "date": "1915-09-05",
+      "source": "Leon Trotsky, My Life (1930)",
+      "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "Rudyard Kipling, “Common Form”",
+        "tr": "Rudyard Kipling, “Common Form” (Sıradan Kalıp)"
+      },
+      "text": {
+        "en": "If any question why we died, / Tell them, because our fathers lied.",
+        "tr": "Biri sorarsa neden öldüğümüzü, / Söyleyin: babalarımız yalan söyledi."
+      },
+      "date": "1919",
+      "source": "Kipling, “Epitaphs of the War”, in The Years Between (1919); written after the loss of his son John at Loos",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "After September 1915 Nicholas II personally directed Russia's battles.",
+        "tr": "Eylül 1915'ten sonra Rusya'nın muharebelerini II. Nikolay bizzat yönetti."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Nicholas held the title and signed the orders, but operations were planned and run by his chief of staff, General Mikhail Alekseev. The Tsar attended briefings, reviewed troops and approved decisions; he seldom overruled his generals. The real effect of his move was political: he became personally identified with the army's fortunes and was absent from Petrograd while the Empress and Rasputin's circle shaped government appointments.",
+        "tr": "Nikolay unvanı taşıyor ve emirleri imzalıyordu, ama harekâtı planlayan ve yöneten kurmay başkanı General Mihail Alekseyev'di. Çar brifinglere katılıyor, birlikleri denetliyor ve kararları onaylıyordu; generallerini nadiren geri çevirdi. Kararın asıl etkisi siyasiydi: Çar ordunun talihiyle özdeşleşti, İmparatoriçe ve Rasputin çevresi hükümet atamalarını yönlendirirken de Petrograd'dan uzakta kaldı."
+      }
+    },
+    {
+      "claim": {
+        "en": "Britain's first gas attack, at Loos, worked as planned.",
+        "tr": "İngilizlerin Loos'taki ilk gaz saldırısı planlandığı gibi işledi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Where the wind carried it towards the Germans, the chlorine helped, notably in front of the 15th and 47th Divisions. But the breeze was light and shifting. In several sectors the gas lingered in no man's land or blew back, and the British recorded more than 2,000 gas casualties among their own men, though few of them died. The crude flannel gas helmets left soldiers half-blinded and breathless as they advanced.",
+        "tr": "Rüzgârın Almanlara doğru taşıdığı yerlerde klor işe yaradı; özellikle 15. ve 47. Tümenlerin önünde. Ama esinti zayıf ve değişkendi. Birçok kesimde gaz iki siper arasında asılı kaldı ya da geri döndü; İngilizler kendi askerleri arasında 2.000'i aşkın gaz yaralısı kaydetti, gerçi bunların pek azı öldü. İlkel flanel gaz başlıkları, ilerleyen askerleri yarı kör ve nefes nefese bırakıyordu."
+      }
+    },
+    {
+      "claim": {
+        "en": "John Kipling's grave has been identified beyond doubt.",
+        "tr": "John Kipling'in mezarı kesin olarak tespit edilmiştir."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "John Kipling's body was not identified during the war, and his parents searched for him in vain. In 1992 the Commonwealth War Graves Commission re-marked the grave of an unknown Irish Guards officer in St Mary's Advanced Dressing Station Cemetery, near Loos, as his. Some researchers have challenged this, pointing to the rank recorded for the unknown officer and to where the body was found. The Commission has kept its identification.",
+        "tr": "John Kipling'in cesedi savaş sırasında teşhis edilemedi; anne ve babası onu boş yere aradı. 1992'de Commonwealth Savaş Mezarları Komisyonu, Loos yakınındaki St Mary's İleri Sargı Yeri Mezarlığı'nda kimliği bilinmeyen bir İrlanda Muhafızları subayının mezarını onun mezarı olarak yeniden işaretledi. Bazı araştırmacılar, bilinmeyen subay için kaydedilen rütbeye ve cesedin bulunduğu yere dayanarak buna itiraz etti. Komisyon teşhisinden vazgeçmedi."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Nicholas II",
+        "tr": "II. Nikolay"
+      },
+      "role": {
+        "en": "Emperor of Russia, 47; took supreme command of the army and navy at Mogilev on 5 September 1915.",
+        "tr": "Rusya İmparatoru, 47 yaşında; 5 Eylül 1915'te Mogilev'de kara ve deniz kuvvetlerinin başkomutanlığını üstlendi."
+      }
+    },
+    {
+      "name": {
+        "en": "Empress Alexandra Feodorovna",
+        "tr": "İmparatoriçe Aleksandra Fyodorovna"
+      },
+      "role": {
+        "en": "Wife of Nicholas II; with the Tsar at the front, she gained growing influence over government, guided by Rasputin.",
+        "tr": "II. Nikolay'ın eşi; Çar cephedeyken Rasputin'in yönlendirmesiyle hükümet üzerinde giderek artan bir etki kazandı."
+      }
+    },
+    {
+      "name": {
+        "en": "Grand Duke Nicholas Nikolaevich",
+        "tr": "Grandük Nikolay Nikolayeviç"
+      },
+      "role": {
+        "en": "The Tsar's uncle; Supreme Commander 1914–15, sent to the Caucasus as viceroy and commander-in-chief.",
+        "tr": "Çar'ın amcası; 1914-15'te başkomutan, ardından genel vali ve başkomutan olarak Kafkasya'ya gönderildi."
+      }
+    },
+    {
+      "name": {
+        "en": "Mikhail Alekseev",
+        "tr": "Mihail Alekseyev"
+      },
+      "role": {
+        "en": "General; chief of staff at Stavka from September 1915 and the real director of Russian operations.",
+        "tr": "General; Eylül 1915'ten itibaren Stavka'da kurmay başkanı ve Rus harekâtının asıl yöneticisi."
+      }
+    },
+    {
+      "name": {
+        "en": "Tsar Ferdinand of Bulgaria",
+        "tr": "Bulgar Çarı Ferdinand"
+      },
+      "role": {
+        "en": "Ruler of Bulgaria since 1887; took his country into the war on the side of the Central Powers.",
+        "tr": "1887'den beri Bulgaristan'ın hükümdarı; ülkesini İttifak Devletleri'nin yanında savaşa soktu."
+      }
+    },
+    {
+      "name": {
+        "en": "Vasil Radoslavov",
+        "tr": "Vasil Radoslavov"
+      },
+      "role": {
+        "en": "Bulgarian prime minister; signed the secret alliance with Germany on 6 September 1915.",
+        "tr": "Bulgaristan başbakanı; 6 Eylül 1915'te Almanya ile gizli ittifakı imzaladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Eleftherios Venizelos",
+        "tr": "Elefterios Venizelos"
+      },
+      "role": {
+        "en": "Greek prime minister; asked Britain and France to send troops to Salonika to help Serbia.",
+        "tr": "Yunanistan başbakanı; Sırbistan'a yardım için İngiltere ve Fransa'dan Selanik'e asker göndermelerini istedi."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Douglas Haig",
+        "tr": "Sir Douglas Haig"
+      },
+      "role": {
+        "en": "Commander of the British First Army; planned and fought the Battle of Loos.",
+        "tr": "İngiliz 1. Ordusu komutanı; Loos Muharebesi'ni planladı ve yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir John French",
+        "tr": "Sir John French"
+      },
+      "role": {
+        "en": "Commander-in-chief of the British Expeditionary Force; blamed for holding the reserves too far back at Loos.",
+        "tr": "İngiliz Seferî Kuvvetleri başkomutanı; Loos'ta yedekleri fazla geride tutmakla suçlandı."
+      }
+    },
+    {
+      "name": {
+        "en": "John Kipling",
+        "tr": "John Kipling"
+      },
+      "role": {
+        "en": "Second lieutenant, Irish Guards, aged 18; Rudyard Kipling's only son, missing at Loos on 27 September.",
+        "tr": "İrlanda Muhafızları'nda 18 yaşında asteğmen; Rudyard Kipling'in tek oğlu, 27 Eylül'de Loos'ta kayboldu."
+      }
+    },
+    {
+      "name": {
+        "en": "Charles Townshend",
+        "tr": "Charles Townshend"
+      },
+      "role": {
+        "en": "British major-general commanding the 6th (Poona) Division; took Kut at the end of September.",
+        "tr": "6. (Poona) Tümeni'nin komutanı İngiliz tümgeneral; Eylül sonunda Kût'u aldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Nureddin Bey",
+        "tr": "Nurettin Bey"
+      },
+      "role": {
+        "en": "Ottoman commander in Iraq; lost Kut but withdrew his force intact to Selman-ı Pak.",
+        "tr": "Irak ve Havalisi Komutanı; Kût'u kaybetti, ama kuvvetlerini dağıtmadan Selman-ı Pak'a çekti."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Stavka",
+        "tr": "Stavka"
+      },
+      "definition": {
+        "en": "The Russian army's supreme headquarters; from August 1915 it was at Mogilev, in today's Belarus.",
+        "tr": "Rus ordusunun başkarargâhı; Ağustos 1915'ten itibaren bugünkü Beyaz Rusya'daki Mogilev'deydi."
+      }
+    },
+    {
+      "term": {
+        "en": "Cloud gas attack",
+        "tr": "Bulut hâlinde gaz saldırısı"
+      },
+      "definition": {
+        "en": "Releasing poison gas, here chlorine, from cylinders in the front trench and letting the wind carry it to the enemy; wholly at the mercy of the weather.",
+        "tr": "Zehirli gazın, burada klorun, ön siperdeki tüplerden salınıp rüzgârla düşmana taşınması; tamamen havanın insafına kalmış bir yöntem."
+      }
+    },
+    {
+      "term": {
+        "en": "Redoubt",
+        "tr": "Tabya"
+      },
+      "definition": {
+        "en": "A self-contained fortified strongpoint that can be defended from all sides, such as the Hohenzollern Redoubt at Loos.",
+        "tr": "Her yönden savunulabilen, kendi başına ayakta durabilen tahkimatlı mevzi; Loos'taki Hohenzollern Tabyası gibi."
+      }
+    },
+    {
+      "term": {
+        "en": "Tehcir (deportation)",
+        "tr": "Tehcir"
+      },
+      "definition": {
+        "en": "Forced removal of a population. The Ottoman temporary law of 27 May 1915 (Tehcir Kanunu) authorised the army to deport groups it deemed a threat.",
+        "tr": "Bir nüfusun zorla yerinden edilmesi. 27 Mayıs 1915 tarihli geçici kanun (Tehcir Kanunu), orduya tehdit saydığı toplulukları sürgün etme yetkisi verdi."
+      }
+    },
+    {
+      "term": {
+        "en": "Emval-i metruke",
+        "tr": "Emval-i metruke"
+      },
+      "definition": {
+        "en": "Ottoman legal term, “abandoned property”, for the land and goods left behind by deported Armenians.",
+        "tr": "“Terk edilmiş mallar” anlamına gelen Osmanlı hukuk terimi; sürgün edilen Ermenilerin geride bıraktığı toprak ve mallar için kullanıldı."
+      }
+    },
+    {
+      "term": {
+        "en": "Progressive Bloc",
+        "tr": "İlerici Blok"
+      },
+      "definition": {
+        "en": "Alliance formed in August 1915 by a majority of Duma deputies, demanding a government that enjoyed public confidence.",
+        "tr": "Ağustos 1915'te Duma milletvekillerinin çoğunluğunca kurulan ve kamuoyunun güvenine sahip bir hükümet isteyen ittifak."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "Tsar Nicholas II Takes Command of Russian Armies, 5 September 1915",
+      "site": "FirstWorldWar.com (Primary Documents)",
+      "url": "https://www.firstworldwar.com/source/russia_tsarincommand.htm"
+    },
+    {
+      "type": "web",
+      "title": "General Headquarters (Russian Empire)",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/general-headquarters-russian-empire/"
+    },
+    {
+      "type": "web",
+      "title": "Nicholas II, Emperor of Russia",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/nicholas-ii-emperor-of-russia/"
+    },
+    {
+      "type": "web",
+      "title": "Letters from Tsar Nicholas to Tsaritsa Alexandra – August 1915",
+      "site": "Alexander Palace Time Machine",
+      "url": "https://www.alexanderpalace.org/letters/august15.html"
+    },
+    {
+      "type": "web",
+      "title": "The Tsarina's letter to Nicholas II (1915)",
+      "site": "Alpha History",
+      "url": "https://alphahistory.com/russianrevolution/tsarina-letter-to-nicholas-ii-1915/"
+    },
+    {
+      "type": "web",
+      "title": "Nicholas II assumes command of the Russian Imperial Army, 1915",
+      "site": "tsarnicholas.org",
+      "url": "https://tsarnicholas.org/2023/09/05/nicholas-ii-assumes-command-of-the-russian-imperial-army-1915/"
+    },
+    {
+      "type": "web",
+      "title": "Pierre Gilliard, Thirteen Years at the Russian Court, ch. XII: Nicholas II, Commander-in-Chief",
+      "site": "Alexander Palace Time Machine",
+      "url": "https://www.alexanderpalace.org/2006pierre/chapter_XII.html"
+    },
+    {
+      "type": "web",
+      "title": "Nicholas, Russian grand duke",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/biography/Nicholas-Russian-grand-duke"
+    },
+    {
+      "type": "book",
+      "author": "Nicholas II (ed. C. E. Vulliamy)",
+      "title": "The Letters of the Tsar to the Tsaritsa, 1914–1917",
+      "year": "1929",
+      "publisher": "John Lane The Bodley Head"
+    },
+    {
+      "type": "book",
+      "author": "Alexandra Feodorovna",
+      "title": "Letters of the Tsaritsa to the Tsar, 1914–1916",
+      "year": "1923",
+      "publisher": "Duckworth"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Norman Stone",
+      "title": "The Eastern Front 1914–1917",
+      "year": "1975",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Germany Ascendant: The Eastern Front 1915",
+      "year": "2015",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Peter Gatrell",
+      "title": "A Whole Empire Walking: Refugees in Russia during World War I",
+      "year": "1999",
+      "publisher": "Indiana University Press"
+    },
+    {
+      "type": "book",
+      "author": "Leon Trotsky",
+      "title": "My Life",
+      "year": "1930",
+      "publisher": "Charles Scribner's Sons"
+    },
+    {
+      "type": "book",
+      "author": "Richard C. Hall",
+      "title": "Bulgaria's Road to the First World War",
+      "year": "1996",
+      "publisher": "East European Monographs"
+    },
+    {
+      "type": "book",
+      "author": "Ulrich Trumpener",
+      "title": "Germany and the Ottoman Empire, 1914–1918",
+      "year": "1968",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Nick Lloyd",
+      "title": "Loos 1915",
+      "year": "2006",
+      "publisher": "Tempus"
+    },
+    {
+      "type": "book",
+      "author": "Robert A. Doughty",
+      "title": "Pyrrhic Victory: French Strategy and Operations in the Great War",
+      "year": "2005",
+      "publisher": "Harvard University Press"
+    },
+    {
+      "type": "book",
+      "author": "Rudyard Kipling",
+      "title": "The Irish Guards in the Great War",
+      "year": "1923",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Tonie and Valmai Holt",
+      "title": "My Boy Jack? The Search for Kipling's Only Son",
+      "year": "1998",
+      "publisher": "Leo Cooper"
+    },
+    {
+      "type": "book",
+      "author": "Ian Castle",
+      "title": "London 1914–17: The Zeppelin Menace",
+      "year": "2008",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Les Carlyon",
+      "title": "Gallipoli",
+      "year": "2001",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Charles Townshend",
+      "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921",
+      "year": "2010",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide",
+      "year": "2015",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Guenter Lewy",
+      "title": "The Armenian Massacres in Ottoman Turkey: A Disputed Genocide",
+      "year": "2005",
+      "publisher": "University of Utah Press"
+    },
+    {
+      "type": "book",
+      "author": "Yusuf Halaçoğlu",
+      "title": "Ermeni Tehciri ve Gerçekler (1914–1918)",
+      "year": "2001",
+      "publisher": "Türk Tarih Kurumu"
+    },
+    {
+      "type": "book",
+      "author": "Melanie S. Tanielian",
+      "title": "The Charity of War: Famine, Humanitarian Aid, and World War I in the Middle East",
+      "year": "2017",
+      "publisher": "Stanford University Press"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1914–1918: The History of the First World War",
+      "year": "2004",
+      "publisher": "Allen Lane"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Tsar at Mogilev",
+      "tr": "Mogilev'de Çar"
+    },
+    "logline": {
+      "en": "In a summer of defeat, Nicholas II overrules his ministers, takes command of his armies and stakes his throne on the war.",
+      "tr": "Yenilgilerle geçen bir yazda II. Nikolay bakanlarını dinlemez, ordularının komutasını alır ve tahtını savaşın talihine bağlar."
+    },
+    "focus": "Nicholas II's assumption of supreme command at Mogilev on 5 September 1915 (23 August Old Style). It is the month's defining decision: it handed real direction of operations to Alekseev, tied the monarchy's fate to the battlefield and left Petrograd to the Empress and Rasputin, a road that led to 1917. Character lines come only from documents: the Tsar's rescript and order of the day, and the couple's letters, which they wrote to each other in English.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "A dusty high road in western Russia (today's Belarus) during the Great Retreat",
+        "place": {
+          "en": "Western Russia",
+          "tr": "Batı Rusya"
+        },
+        "date": "1915-08",
+        "time": "dusk",
+        "weather": "heat",
+        "visual": "Wide establishing shot: a dusty high road runs to the horizon, choked with peasant carts, cattle, families on foot and grey columns of retreating infantry in peaked caps with rolled greatcoats across their chests. Behind them villages and hayricks burn under a blood-red sky; the army is destroying what it leaves. Close-up: a boy on a cart looks back at the fire. The camera cranes up to show thousands of silhouettes moving east against the flames.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Eastern Front, summer 1915",
+            "tr": "Doğu Cephesi, 1915 yazı"
+          },
+          {
+            "who": "narrator",
+            "en": "Since May, German and Austro-Hungarian armies have driven the Russians out of Poland.",
+            "tr": "Mayıs'tan beri Alman ve Avusturya-Macaristan orduları Rusları Polonya'dan söküp atıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "The retreating army burns what it leaves behind. Millions of refugees walk east beside it.",
+            "tr": "Geri çekilen ordu arkasında bıraktığını yakıyor. Milyonlarca mülteci onunla birlikte doğuya yürüyor."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Tsarskoye Selo, the Alexander Palace, the Tsar's study",
+        "place": {
+          "en": "Tsarskoye Selo, near Petrograd",
+          "tr": "Tsarskoye Selo, Petrograd yakınları"
+        },
+        "date": "1915-09-03",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Rain runs down tall palace windows; a single green-shaded lamp lights the Tsar's desk and leaves the rest of the study in black. Close-up: a sheet of paper and a column of signatures. Nicholas reads slowly, his face calm and closed, then folds the letter and sets it aside. He lights a cigarette and the match flares on his beard. In the doorway behind him stands the tall silhouette of the Empress, watching.",
+        "cast": [
+          {
+            "id": "nicholas",
+            "name": "Nicholas II, Emperor of Russia",
+            "look": "47, medium height, trim brown beard and moustache, calm grey-blue eyes; plain khaki officer's tunic with a colonel's shoulder boards, leather belt, high boots, peaked cap; often a cigarette in hand"
+          },
+          {
+            "id": "alexandra",
+            "name": "Empress Alexandra Feodorovna",
+            "look": "43, tall and upright, auburn hair piled high, pale strained face; grey Red Cross nursing dress with a white headscarf marked with a small red cross"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Petrograd is afraid. Eight ministers sign a letter begging the Tsar not to take command himself.",
+            "tr": "Petrograd korku içinde. Sekiz bakan, Çar'a komutayı bizzat üstlenmemesi için yalvaran bir mektup imzalıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "They warn that defeat will then strike the throne itself. The Empress, and the holy man Rasputin, urge him on.",
+            "tr": "Yenilginin o zaman doğrudan tahtı vuracağı uyarısında bulunuyorlar. İmparatoriçe ve “ermiş” Rasputin ise onu yüreklendiriyor."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The imperial train, the Tsar's wood-panelled compartment, travelling to Stavka",
+        "place": {
+          "en": "On the railway to Mogilev",
+          "tr": "Mogilev demiryolunda"
+        },
+        "date": "1915-09-04",
+        "time": "night",
+        "weather": "fog",
+        "visual": "The imperial train, a line of dark blue carriages, steams south through birch forest, sparks streaming from the engine. Inside, a wood-panelled compartment lit by a swaying lamp. Nicholas opens an envelope in his wife's handwriting and reads; her voice carries over the image, and her face floats for a moment in the black window glass. He looks out at passing trees as fog swallows the train.",
+        "cast": [
+          {
+            "id": "nicholas",
+            "name": "Nicholas II, Emperor of Russia",
+            "look": "47, trim brown beard, khaki colonel's tunic, sitting by a lamp with a letter"
+          },
+          {
+            "id": "alexandra",
+            "name": "Empress Alexandra Feodorovna",
+            "look": "43, auburn hair piled high, pale face, seen only as a reflection in the window"
+          }
+        ],
+        "lines": [
+          {
+            "who": "alexandra",
+            "en": "You have fought this great fight for your country and throne — alone and with bravery and decision.",
+            "tr": "Bu büyük kavgayı vatanın ve tahtın için verdin; tek başına, cesaretle ve kararlılıkla.",
+            "source": "Alexandra to Nicholas, letter of 22 August (4 September) 1915, written in English; Letters of the Tsaritsa to the Tsar, 1914–1916 (1923)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "On 5 September the train reaches Mogilev, where the army's headquarters now stands above the Dnieper.",
+            "tr": "5 Eylül'de tren, ordu karargâhının artık Dinyeper'e bakan tepede durduğu Mogilev'e varıyor."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Mogilev, Stavka: the governor's house and the staff map room",
+        "place": {
+          "en": "Mogilev",
+          "tr": "Mogilev"
+        },
+        "date": "1915-09-05",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "The governor's house on the high bank of the Dnieper under a low grey sky; sentries present arms as the Tsar's car arrives. Inside, a map room: pins and red cords trace a front bent far to the east. The towering Grand Duke bows and takes his leave; Nicholas, a head shorter, embraces him. At the map table the small, bespectacled General Alekseev waits with a pencil and a sheaf of telegrams.",
+        "cast": [
+          {
+            "id": "nicholas",
+            "name": "Nicholas II, Emperor of Russia",
+            "look": "47, trim brown beard, khaki colonel's tunic and peaked cap"
+          },
+          {
+            "id": "grand_duke",
+            "name": "Grand Duke Nicholas Nikolaevich",
+            "look": "58, towering, nearly two metres tall, lean, grey pointed beard; general's khaki tunic with the St George Cross"
+          },
+          {
+            "id": "alekseev",
+            "name": "General Mikhail Alekseev",
+            "look": "57, short and slightly stooped, spectacles, bushy grey moustache; plain general's khaki tunic, papers always in hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "“…when the enemy has penetrated into the interior of the Empire, to take the supreme command of the active forces…”",
+            "tr": "“…düşman İmparatorluğun içlerine girmişken, muharip kuvvetlerin başkomutanlığını üstlenmek…”",
+            "source": "Nicholas II, rescript to Grand Duke Nicholas, 23 August (5 September) 1915"
+          },
+          {
+            "who": "narrator",
+            "en": "The Grand Duke, popular with the troops, is sent to the Caucasus. The real work passes to the chief of staff, General Alekseev.",
+            "tr": "Askerlerin sevdiği Grandük Kafkasya'ya gönderiliyor. Asıl iş kurmay başkanı General Alekseyev'e kalıyor."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Mogilev: a parade ground, then the Tsar's small bedroom in the governor's house",
+        "place": {
+          "en": "Mogilev",
+          "tr": "Mogilev"
+        },
+        "date": "1915-09-07",
+        "time": "night",
+        "weather": "clear",
+        "visual": "On a parade ground, an officer reads the Tsar's order of the day by lantern light to ranks of soldiers in greatcoats; their breath steams in the chill. Cut to a small bedroom: an iron camp bed, icons, photographs of the children on a table. Nicholas writes by candlelight, the pen scratching. He pauses, looks into the flame, and writes on.",
+        "cast": [
+          {
+            "id": "nicholas",
+            "name": "Nicholas II, Emperor of Russia",
+            "look": "47, trim brown beard, tunic unbuttoned at the collar, writing by candlelight"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "“…we shall fulfil our holy duty to defend the motherland to the end, and shall not disgrace the Russian land.”",
+            "tr": "“…vatanı sonuna kadar savunma kutsal görevimizi yerine getirecek ve Rus toprağını utandırmayacağız.”",
+            "original": "…будем исполнять наш святой долг защиты Родины до конца и не посрамим земли Русской.",
+            "source": "Nicholas II, Order to the Army and Navy, 23 August (5 September) 1915"
+          },
+          {
+            "who": "nicholas",
+            "en": "Thank God it is all over, and here I am with this new responsibility on my shoulders.",
+            "tr": "Tanrı'ya şükür her şey bitti; işte omuzlarımda bu yeni sorumlulukla buradayım.",
+            "source": "Nicholas to Alexandra, letter from Stavka, 25 August (7 September) 1915, written in English; The Letters of the Tsar to the Tsaritsa, 1914–1917 (1929)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Petrograd, the Tauride Palace, seat of the State Duma",
+        "place": {
+          "en": "Petrograd",
+          "tr": "Petrograd"
+        },
+        "date": "1915-09-16",
+        "time": "dusk",
+        "weather": "fog",
+        "visual": "Fog rolls in from the Neva and the street lamps glow like smudges. Deputies in overcoats and hats file out between the white columns of the Tauride Palace, their shadows stretching down the steps; the great doors close behind them. Final shot: a portrait of the Tsar in an empty hall, lit by one window, as darkness closes in from the edges of the frame.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "On 16 September the Duma is sent home. In the capital, the Empress and Rasputin gain a free hand.",
+            "tr": "16 Eylül'de Duma tatil ediliyor. Başkentte İmparatoriçe ile Rasputin'in önü açılıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "From now on every defeat carries the Tsar's name. Eighteen months later, it will cost him his throne.",
+            "tr": "Artık her yenilgi Çar'ın adını taşıyor. On sekiz ay sonra bu, ona tahtını kaybettirecek."
+          }
+        ]
+      }
+    ]
+  }
+}

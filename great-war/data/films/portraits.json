@@ -1,0 +1,17 @@
+{ "id": "portraits", "grade": "lamp",
+  "cast": {
+    "kaiser": { "name": {"en":"Wilhelm II","tr":"II. Wilhelm"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "hat": "pickelhaube", "mustache": "kaiser", "hair": "short", "hairColor": "#5a4a3a", "face": { "jaw": 1.02, "brow": 1.15, "nose": 1.05 }, "epaulettes": true, "medals": 3, "buttons": "single", "collar": "high" },
+    "fj": { "name": {"en":"Franz Joseph","tr":"Franz Joseph"}, "coat": "#c9c3b4", "skirt": "tunic", "belt": "#b08a3a", "hair": "bald", "hairColor": "#d8d4cc", "mustache": "full", "beard": "whiskers", "face": { "jaw": 1.0, "age": 1, "long": 1.04 }, "epaulettes": true, "medals": 4, "collar": "high", "collarColor": "#7a1e22" },
+    "tsar": { "name": {"en":"Nicholas II","tr":"II. Nikolay"}, "coat": "#6d6a4c", "skirt": "tunic", "belt": true, "hat": "peaked", "hatColor": "#6d6a4c", "hair": "short", "hairColor": "#5a4030", "mustache": "full", "beard": "short", "face": { "jaw": 0.95, "nose": 1.0 }, "epaulettes": true },
+    "enver": { "name": {"en":"Enver Pasha","tr":"Enver Paşa"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kalpak", "mustache": "upturned", "hair": "short", "hairColor": "#1a1612", "face": { "jaw": 0.95, "brow": 1.1, "nose": 1.05 }, "epaulettes": true, "collar": "high" },
+    "kemal": { "name": {"en":"Mustafa Kemal","tr":"Mustafa Kemal"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kalpak", "mustache": "thin", "hair": "swept", "hairColor": "#8a6a4a", "face": { "jaw": 1.08, "brow": 1.3, "cheek": 1.25, "nose": 1.0, "sock": 1.1 }, "collar": "high" },
+    "wilson": { "name": {"en":"Woodrow Wilson","tr":"Woodrow Wilson"}, "coat": "#1c1d22", "skirt": "frock", "shirtFront": "#dcd6c6", "tie": "#111", "hair": "receding", "hairColor": "#8a8580", "glasses": true, "face": { "jaw": 1.05, "long": 1.12, "nose": 1.15, "chin": 1.3 } }
+  },
+  "shots": [
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "kaiser", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "kaiser", "angle": 28, "elev": 3 } },
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "fj", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "fj", "angle": -25, "elev": 3 } },
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "tsar", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "tsar", "angle": 25, "elev": 3 } },
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "enver", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "enver", "angle": -28, "elev": 3 } },
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "kemal", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "kemal", "angle": 25, "elev": 3 } },
+    { "dur": 2, "set": { "type": "void" }, "actors": [ { "id": "wilson", "at": [0,0], "pose": "attention", "lookAt": "camera" } ], "cam": { "type": "closeup", "on": "wilson", "angle": -25, "elev": 3 } }
+  ] }

@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from "../../js/vendor/three.module.min.js";
+import { Post, defaultGrade } from "../../js/film/post.js";
+import { inkMaterial, makeTAM } from "../../js/film/ink.js";
+makeTAM();
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c") }); r.setSize(640, 268, false);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x101010);
+const mat = q.get("std") ? new THREE.MeshStandardMaterial({ color: 0x888888 }) : inkMaterial({ color: 0x888888 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), mat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), mat); ceil.rotation.x = Math.PI / 2; ceil.position.y = 4.4; ceil.castShadow = true; s.add(ceil);
+const wall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 4.4, 8), mat); wall.position.set(-4.65, 2.2, 0); wall.castShadow = true; s.add(wall);
+const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); box.position.set(0, 0.5, 0); box.castShadow = true; box.receiveShadow = true; s.add(box);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.position.set(-12, 6.5, -3); sun.target.position.set(0, 0, 0); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 60 }); sun.shadow.camera.updateProjectionMatrix();
+s.add(sun, sun.target); s.add(new THREE.AmbientLight(0x404040, 0.5));
+const cam = new THREE.PerspectiveCamera(q.get("top") ? 90 : 44, 640 / 268, 0.05, 900);
+if (q.get("top")) { cam.position.set(0.5, 4.2, 0.3); cam.lookAt(-1, 0, 0.2); } else { cam.position.set(3.8, 2.4, 3.6); cam.lookAt(-1.5, 0.6, -0.5); }
+if (q.get("post")) { const p = new Post(r); p.setSize(640, 268); p.render(s, cam, { ...defaultGrade }, 1); } else r.render(s, cam);
+window.done = true;
+</script>

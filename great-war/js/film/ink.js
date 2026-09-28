@@ -1,0 +1,307 @@
+// Ink materials: physically lit surfaces turned into a heavily inked,
+// graphic-novel look — posterised light, solid black shadow shapes,
+// cross-hatching in the half-tones, hard rim light and glinting highlights.
+import * as THREE from "../vendor/three.module.min.js";
+
+// Shared by every ink material; the director sets these per shot.
+export const inkUniforms = {
+  uHatchScale: { value: 2.9 },    // hatch texture tiles per metre
+  uTAM: { value: null },
+  uHatchAmt: { value: 0.8 },
+  uShadowCut: { value: 0.16 },    // light level under which a surface becomes solid ink
+  uShadowSoft: { value: 0.03 },
+  uPosterize: { value: 0.7 },
+  uRimColor: { value: new THREE.Color(0.62, 0.68, 0.8) },
+  uRimAmt: { value: 0.6 },
+  uInkColor: { value: new THREE.Color(0.012, 0.011, 0.014) },
+  uSpecBoost: { value: 1.0 },
+  uRimDir: { value: new THREE.Vector3(-0.6, 0.4, -0.5).normalize() },
+  uLightScale: { value: 1.0 },
+  uDebugL: { value: 0.0 },
+};
+
+const VERT_PARS = /* glsl */ `
+varying vec3 vInkObj;
+varying vec3 vInkObjN;
+varying vec3 vInkWorld;
+`;
+const VERT_MAIN = /* glsl */ `
+{
+  vec3 inkScale = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
+  #ifdef USE_INSTANCING
+    inkScale *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+  #endif
+  vInkObj = position * inkScale;
+  vInkObjN = normal;
+  vec4 inkW = vec4(position, 1.0);
+  #ifdef USE_INSTANCING
+    inkW = instanceMatrix * inkW;
+  #endif
+  vInkWorld = (modelMatrix * inkW).xyz;
+  #ifdef USE_INSTANCING
+    vInkObj += instanceMatrix[3].xyz * 0.37;
+  #endif
+}
+`;
+
+const FRAG_PARS = /* glsl */ `
+varying vec3 vInkObj;
+varying vec3 vInkObjN;
+varying vec3 vInkWorld;
+
+uniform float uHatchScale, uHatchAmt, uShadowCut, uShadowSoft, uPosterize, uRimAmt, uSpecBoost;
+uniform vec3 uRimColor, uInkColor, uRimDir;
+uniform float uLightScale, uDebugL;
+uniform float uMatHatch, uMatHatchAmt, uMatInk, uMatRim;
+uniform sampler2D uTAM;
+float tamSample(vec3 p, vec3 bw, float d) {
+  vec4 t = texture2D(uTAM, p.zy) * bw.x + texture2D(uTAM, p.xz + 0.31) * bw.y + texture2D(uTAM, p.xy + 0.67) * bw.z;
+  float lv = clamp(d, 0.0, 1.0) * 4.0;
+  return lv < 1.0 ? t.r * lv : lv < 2.0 ? mix(t.r, t.g, lv - 1.0) : lv < 3.0 ? mix(t.g, t.b, lv - 2.0) : mix(t.b, t.a, lv - 3.0);
+}
+
+float inkHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float inkNoise(vec3 x) {
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(inkHash(i), inkHash(i + vec3(1,0,0)), f.x), mix(inkHash(i + vec3(0,1,0)), inkHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(inkHash(i + vec3(0,0,1)), inkHash(i + vec3(1,0,1)), f.x), mix(inkHash(i + vec3(0,1,1)), inkHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float inkLine(vec2 uv, float ang, float dark) {
+  float c = cos(ang), s = sin(ang);
+  float v = uv.x * c + uv.y * s;
+  v += 0.11 * sin((uv.x * s - uv.y * c) * 0.85);
+  float w = fwidth(v);
+  float halfW = mix(0.07, 0.27, dark);
+  float d = abs(fract(v) - 0.5);
+  float line = 1.0 - smoothstep(halfW - w, halfW + w, d);
+  return mix(line, halfW * 1.6, smoothstep(0.22, 0.55, w));
+}
+float inkTri(vec3 p, vec3 bw, float ang, float dark) {
+  return inkLine(p.zy, ang, dark) * bw.x + inkLine(p.xz, ang, dark) * bw.y + inkLine(p.xy, ang, dark) * bw.z;
+}
+uniform float uPatScale, uPaint, uGrime;
+float pHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float lineAA(float d, float w) { float fw = fwidth(d); return 1.0 - smoothstep(w - fw, w + fw, abs(d)); }
+// returns vec2(line mask, tone multiplier)
+vec2 inkPattern(vec2 uv) {
+  vec2 r = vec2(0.0, 1.0);
+#if INK_PATTERN == 1
+  // planks along u
+  float bw = 0.19; float row = floor(uv.y / bw);
+  float off = pHash(vec2(row, 3.1)) * 3.0;
+  float seg = 2.4; float col = floor((uv.x + off) / seg);
+  float ly = lineAA(fract(uv.y / bw + 0.5) - 0.5, 0.012) ;
+  float lx = lineAA(fract((uv.x + off) / seg + 0.5) - 0.5, 0.0025);
+  r.x = max(ly, lx);
+  r.y = 0.86 + 0.28 * pHash(vec2(row, col));
+  // grain streaks
+  r.y *= 0.92 + 0.08 * sin(uv.x * 22.0 + pHash(vec2(row, 1.0)) * 40.0 + sin(uv.x * 3.0) * 2.0);
+#elif INK_PATTERN == 2
+  // bricks
+  vec2 b = vec2(0.24, 0.075); float row = floor(uv.y / b.y);
+  float x = uv.x / b.x + (mod(row, 2.0) * 0.5);
+  r.x = max(lineAA(fract(uv.y / b.y + 0.5) - 0.5, 0.07), lineAA(fract(x + 0.5) - 0.5, 0.025));
+  r.y = 0.82 + 0.3 * pHash(vec2(floor(x), row));
+#elif INK_PATTERN == 3
+  // ashlar stone blocks
+  vec2 b = vec2(0.62, 0.34); float row = floor(uv.y / b.y);
+  float x = uv.x / b.x + pHash(vec2(row, 7.0)) * 0.7;
+  r.x = max(lineAA(fract(uv.y / b.y + 0.5) - 0.5, 0.025), lineAA(fract(x + 0.5) - 0.5, 0.012));
+  r.y = 0.8 + 0.34 * pHash(vec2(floor(x), row));
+#elif INK_PATTERN == 4
+  // wall panelling (wainscot)
+  vec2 b = vec2(0.9, 1.1); vec2 f = fract(uv / b);
+  float frameL = max(lineAA(f.x - 0.08, 0.004), lineAA(f.x - 0.92, 0.004));
+  float frameB = max(lineAA(f.y - 0.1, 0.004), lineAA(f.y - 0.9, 0.004));
+  float inside = step(0.08, f.x) * step(f.x, 0.92) * step(0.1, f.y) * step(f.y, 0.9);
+  r.x = max(max(frameL, frameB) * 0.9, max(lineAA(f.x, 0.006), lineAA(f.y, 0.006)));
+  r.y = mix(0.9, 1.05, inside);
+#elif INK_PATTERN == 5
+  // wallpaper: stripes and a lozenge motif
+  float s = sin(uv.x * 3.14159 / 0.06);
+  vec2 g = fract(uv / vec2(0.12, 0.16)) - 0.5;
+  float motif = 1.0 - smoothstep(0.1, 0.13, abs(g.x) + abs(g.y) * 0.75);
+  r.x = motif * 0.35 + lineAA(fract(uv.x / 0.12 + 0.5) - 0.5, 0.01) * 0.5;
+  r.y = 0.95 + 0.05 * s;
+#elif INK_PATTERN == 6
+  // square tiles
+  vec2 f = fract(uv / 0.3 + 0.5) - 0.5;
+  r.x = max(lineAA(f.x, 0.012), lineAA(f.y, 0.012));
+  r.y = 0.9 + 0.2 * pHash(floor(uv / 0.3));
+#elif INK_PATTERN == 7
+  // rough plaster / earth: tone only
+  r.y = 0.85 + 0.3 * inkNoise(vec3(uv * 3.0, 1.0));
+#elif INK_PATTERN == 8
+  // hair / fur strands: fine wavy lines
+  float v = vInkObj.x * 330.0 + sin(vInkObj.z * 35.0) * 1.2 + inkNoise(vInkObj * 30.0) * 2.0;
+  r.x = lineAA(fract(v) - 0.5, 0.1) * 0.3;
+  r.y = 0.9 + 0.2 * inkNoise(vec3(uv * 60.0, 3.0));
+#endif
+  return r;
+}
+`;
+
+const FRAG_MAIN = /* glsl */ `
+{
+  vec3 inkAlb = max(diffuseColor.rgb, vec3(0.012));
+  vec3 inkLight = totalDiffuse / inkAlb;
+  float patLine = 0.0;
+#if INK_PATTERN > 0
+  {
+    vec3 an = abs(vInkObjN);
+    vec2 puv = an.y > max(an.x, an.z) ? vInkObj.xz : (an.x > an.z ? vInkObj.zy : vInkObj.xy);
+    vec2 pr = inkPattern(puv * uPatScale);
+    patLine = pr.x;
+    inkAlb *= pr.y;
+  }
+#endif
+  // painterly variation and grime toward the floor
+  inkAlb *= 1.0 + (inkNoise(vInkObj * 1.7) - 0.5) * uPaint + (inkNoise(vInkObj * 9.0) - 0.5) * uPaint * 0.5;
+  inkAlb *= 1.0 - uGrime * (1.0 - smoothstep(0.0, 1.2, vInkWorld.y));
+  float Lr = dot(inkLight, vec3(0.2126, 0.7152, 0.0722));
+  vec3 inkTint = inkLight / max(Lr, 1e-4);
+  inkTint = mix(vec3(dot(inkTint, vec3(0.333))), inkTint, 0.85);
+  float L = Lr * uLightScale;
+  L = L / (L + 0.9) * 1.9;
+  float nz = (inkNoise(vInkObj * 14.0) - 0.5) * 0.7 + (inkNoise(vInkObj * 3.0) - 0.5) * 0.3;
+  float Ln = L * (1.0 + nz * 0.12);
+  float c0 = uShadowCut, c1 = uShadowCut * 2.8;
+  // soft-banded tone: half posterised, half continuous
+  float q = floor(Ln * 4.0 + 0.5) / 4.0;
+  float tone = mix(Ln, q, uPosterize * 0.6);
+  tone = max(tone, 0.16) * 0.95 + max(L - 1.4, 0.0) * 0.5;
+  vec3 col = inkAlb * inkTint * tone;
+  // hand-drawn hatching strokes (tonal art map) in the shadow tones
+  vec3 wn = inverseTransformDirection(normal, viewMatrix);
+  vec3 bw = pow(abs(wn), vec3(4.0)); bw /= (bw.x + bw.y + bw.z + 1e-5);
+  float dark = 1.0 - smoothstep(c0 * 0.95, c1, Ln);
+  float hatch = tamSample(vInkObj * uHatchScale * uMatHatch, bw, dark * 1.05);
+  col *= 1.0 - hatch * uHatchAmt * uMatHatchAmt;
+  // solid black shadow shapes with a brushed edge
+  float ink = 1.0 - smoothstep(c0 * 0.85, c0 * 1.05, L * (1.0 + nz * 0.25));
+  col = mix(col, uInkColor, ink * uMatInk);
+  col = mix(col, uInkColor, patLine * 0.78 * (1.0 - smoothstep(0.35, 1.0, fwidth(vInkObj.x + vInkObj.y + vInkObj.z) * 20.0)));
+  // specular glints, posterised
+  float sp = dot(totalSpecular, vec3(0.2126, 0.7152, 0.0722));
+  float gloss = (1.0 - roughnessFactor) * (1.0 - roughnessFactor);
+  col += (totalSpecular / max(sp, 1e-4)) * smoothstep(0.3, 0.45, sp) * min(sp, 0.7) * uSpecBoost * gloss * 1.6;
+  // rim light from the back-light direction (view space)
+  float ndv = saturate(dot(normal, normalize(vViewPosition)));
+  float rimMask = saturate(dot(normal, uRimDir) * 1.6 + 0.1);
+  float rim = smoothstep(0.62, 0.7, 1.0 - ndv) * rimMask;
+  col += uRimColor * rim * uRimAmt * uMatRim;
+  col += totalEmissiveRadiance;
+  if (uDebugL > 0.5) col = vec3(L * 0.5, Lr * uLightScale * 0.25, 0.0);
+  outgoingLight = col;
+}
+`;
+
+let uid = 0;
+// Ink material factory.
+// opts: color, roughness, metalness, emissive, emissiveIntensity, map, side,
+//       hatch (density multiplier), hatchAmt, ink (0..1 solid-black allowance), rim, flat
+export function inkMaterial(opts = {}) {
+  const m = new THREE.MeshStandardMaterial({
+    color: opts.color ?? 0x808080,
+    roughness: opts.roughness ?? 0.85,
+    metalness: opts.metalness ?? 0.0,
+    emissive: opts.emissive ?? 0x000000,
+    emissiveIntensity: opts.emissiveIntensity ?? 1,
+    map: opts.map ?? null,
+    side: opts.side ?? THREE.FrontSide,
+    flatShading: opts.flat ?? false,
+    transparent: opts.transparent ?? false,
+    opacity: opts.opacity ?? 1,
+    vertexColors: opts.vertexColors ?? false,
+  });
+  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8 }[opts.pattern] ?? 0;
+  m.defines = { INK_PATTERN: pat };
+  const matU = {
+    uPatScale: { value: opts.patScale ?? 1 },
+    uPaint: { value: opts.paint ?? 0.12 },
+    uGrime: { value: opts.grime ?? 0 },
+    uMatHatch: { value: opts.hatch ?? 1 },
+    uMatHatchAmt: { value: opts.hatchAmt ?? 1 },
+    uMatInk: { value: opts.ink ?? 1 },
+    uMatRim: { value: opts.rim ?? 0 },
+  };
+  m.userData.ink = matU;
+  m.userData.lineW = opts.lineW ?? 1;
+  const vx = opts.vertex || null;
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, inkUniforms, matU, opts.uniforms || {});
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\n" + VERT_PARS + (vx ? vx.pars : ""))
+      .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\n" + VERT_MAIN);
+    if (vx) shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + vx.begin);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\n" + FRAG_PARS)
+      .replace("#include <opaque_fragment>", FRAG_MAIN + "\n#include <opaque_fragment>");
+  };
+  m.customProgramCacheKey = () => "ink-v4-" + pat + (vx ? "-" + (vx.key || "vx") : "");
+  m.name = opts.name || `ink${uid++}`;
+  return m;
+}
+
+// Emissive, unlit material for lamps, windows, fire, sky glow (HDR values allowed).
+export function glowMaterial(color = 0xffcc88, intensity = 3, opts = {}) {
+  const c = new THREE.Color(color).multiplyScalar(intensity);
+  return new THREE.MeshBasicMaterial({
+    color: c, transparent: opts.transparent ?? false, opacity: opts.opacity ?? 1,
+    side: opts.side ?? THREE.FrontSide, depthWrite: opts.depthWrite ?? true,
+    blending: opts.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    toneMapped: false, fog: opts.fog ?? true,
+  });
+}
+
+// Cached palette of common materials so scenes share programs and uniforms.
+const cache = new Map();
+export function mat(key, opts) {
+  if (!cache.has(key)) cache.set(key, inkMaterial({ name: key, ...opts }));
+  return cache.get(key);
+}
+
+// Tonal art map: four nested densities of hand-drawn hatch strokes packed in RGBA.
+export function makeTAM(size = 256, seed = 7) {
+  let a = seed >>> 0;
+  const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const cv = document.createElement("canvas");
+  cv.getContext("2d", { willReadFrequently: true });
+  cv.width = cv.height = size;
+  const ctx = cv.getContext("2d");
+  const levels = [];
+  const counts = [30, 56, 44, 90];
+  const angles = [0.85, 0.9, -0.62, 0.8];
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = "#fff"; ctx.lineCap = "round";
+  for (let lv = 0; lv < 4; lv++) {
+    for (let i = 0; i < counts[lv]; i++) {
+      const x = rnd() * size, y = rnd() * size;
+      const len = size * (0.08 + rnd() * 0.1);
+      const ang = angles[lv] + (rnd() - 0.5) * 0.28;
+      const w = 2.2 + rnd() * 1.4 + lv * 0.3;
+      const bend = (rnd() - 0.5) * len * 0.12;
+      for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+        const x0 = x + ox, y0 = y + oy;
+        const dx = Math.cos(ang) * len * 0.5, dy = Math.sin(ang) * len * 0.5;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(x0 - dx, y0 - dy);
+        ctx.quadraticCurveTo(x0 - dy * 0.0 + bend * Math.sin(ang), y0 + bend * Math.cos(ang), x0 + dx, y0 + dy);
+        ctx.stroke();
+      }
+    }
+    levels.push(ctx.getImageData(0, 0, size, size).data.slice());
+  }
+  const data = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) for (let c = 0; c < 4; c++) data[i * 4 + c] = levels[c][i * 4];
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  inkUniforms.uTAM.value = tex;
+  return tex;
+}

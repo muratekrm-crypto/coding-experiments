@@ -1,0 +1,971 @@
+{
+  "id": "1916-01",
+  "title": {
+    "en": "The End of Gallipoli",
+    "tr": "Çanakkale Seferi'nin Sonu"
+  },
+  "tagline": {
+    "en": "The last Allied soldiers left Gallipoli, Montenegro surrendered, Russia struck in the Caucasus and Britain turned to conscription.",
+    "tr": "Son İtilaf askerleri Gelibolu'dan ayrıldı, Karadağ teslim oldu, Rusya Kafkasya'da saldırıya geçti ve İngiltere zorunlu askerliğe yöneldi."
+  },
+  "lead": {
+    "en": "January 1916 closed the Gallipoli campaign. On the night of 8–9 January the last British troops slipped away from Helles, and at dawn Ottoman soldiers walked into empty trenches. After eight and a half months the Allied attempt to force the Dardanelles had failed, at a cost, counting the sick, of around half a million casualties or more on the two sides together. Elsewhere the Central Powers kept the initiative. Austro-Hungarian troops stormed Mount Lovćen and forced Montenegro to capitulate, while the survivors of the Serbian army were ferried to Corfu. On the Tigris, three British attempts to break through to Kut failed at Sheikh Sa'ad, the Wadi and Hanna. In the Caucasus, however, General Nikolai Yudenich surprised the Ottoman Third Army with a winter offensive and drove it back to the forts of Erzurum. The first ‘Balkanzug’ express linked Berlin and Constantinople by rail, and Britain passed its first conscription law.",
+    "tr": "Ocak 1916, Çanakkale Seferi'ni kapattı. 8–9 Ocak gecesi son İngiliz birlikleri Seddülbahir'den sessizce ayrıldı; gün ağarırken Osmanlı askerleri boş siperlere girdi. Sekiz buçuk ay süren savaşın sonunda İtilaf Devletleri'nin Çanakkale Boğazı'nı zorlama girişimi başarısız olmuştu; hastalar da sayılınca iki tarafın toplam kaybı yarım milyonu buluyor ya da aşıyordu. Başka cephelerde inisiyatif hâlâ İttifak Devletleri'ndeydi. Avusturya-Macaristan birlikleri Lovçen Dağı'nı alarak Karadağ'ı teslim olmaya zorladı; Sırp ordusundan sağ kalanlar ise gemilerle Korfu'ya taşındı. Dicle'de İngilizlerin Kûtülamâre'ye ulaşmak için yaptığı üç girişim Şeyh Saad'da, Vadi'de ve Hanna'da başarısız oldu. Kafkasya'da ise General Nikolay Yudeniç bir kış taarruzuyla Osmanlı 3. Ordusu'nu gafil avladı ve onu Erzurum kalelerine kadar geri itti. İlk ‘Balkanzug’ ekspresi Berlin'i demiryoluyla İstanbul'a bağladı; İngiltere de ilk zorunlu askerlik yasasını çıkardı."
+  },
+  "context": {
+    "en": "As 1916 began, the Allies had abandoned Anzac and Suvla but still held Helles at the tip of the Gallipoli peninsula, where British and French troops were quietly thinning their lines. The survivors of the Serbian army waited on the Albanian coast, and Montenegro stood alone against Austria-Hungary. On the Tigris, Townshend's division had been besieged in Kut since 7 December, and a relief force under General Sir Fenton Aylmer was gathering downstream, pressed to move quickly because Townshend reported only limited food. In the Caucasus, snow covered the front east of Erzurum. In Britain, Lord Derby's recruiting scheme had failed to bring in enough single men, and the Asquith government was preparing a conscription bill.",
+    "tr": "1916 başladığında İtilaf Devletleri Arıburnu ve Anafartalar'ı boşaltmış, ama Gelibolu Yarımadası'nın ucundaki Seddülbahir'i hâlâ tutuyordu; İngiliz ve Fransız birlikleri burada hatlarını sessizce inceltiyordu. Sırp ordusundan sağ kalanlar Arnavutluk kıyısında bekliyor, Karadağ ise Avusturya-Macaristan karşısında yalnız kalmıştı. Dicle'de Townshend'in tümeni 7 Aralık'tan beri Kûtülamâre'de kuşatma altındaydı; General Sir Fenton Aylmer komutasındaki kurtarma kuvveti aşağıda toplanıyordu ve Townshend yiyeceğinin kısıtlı olduğunu bildirdiği için acele etmesi isteniyordu. Kafkasya'da Erzurum'un doğusundaki cepheyi kar örtmüştü. İngiltere'de Lord Derby'nin gönüllü kayıt planı yeterince bekâr erkek toplayamamıştı; Asquith hükümeti bir zorunlu askerlik yasa tasarısı hazırlıyordu."
+  },
+  "events": [
+    {
+      "date": "1916-01-01",
+      "place": {
+        "en": "Jaunde (Yaoundé), Kamerun",
+        "tr": "Yaunde (Yaoundé), Kamerun"
+      },
+      "front": "africa",
+      "importance": 1,
+      "title": {
+        "en": "Jaunde falls; the Germans head for Spanish Guinea",
+        "tr": "Yaunde düşüyor; Almanlar İspanyol Ginesi'ne yöneliyor"
+      },
+      "body": {
+        "en": "On 1 January British troops entered Jaunde (Yaoundé), the inland town to which the German administration and command in Kamerun had withdrawn after the coastal capital, Duala, fell in September 1914. The small German force of Colonel Carl Zimmermann, mostly African soldiers under German officers, had fought a long retreat through forest and savannah against British and French columns. Rather than surrender, Zimmermann led his troops, officials and many African followers south-west towards the neutral Spanish colony of Río Muni (Spanish Guinea). The Allied pursuit was too slow to cut them off. Kamerun was almost lost for Germany; only the northern mountain stronghold of Mora still held out.",
+        "tr": "1 Ocak'ta İngiliz birlikleri, kıyıdaki başkent Duala'nın Eylül 1914'te düşmesinden sonra Kamerun'daki Alman yönetiminin ve komutanlığının çekildiği iç bölgedeki Yaunde (Yaoundé) kasabasına girdi. Albay Carl Zimmermann'ın, çoğu Alman subayların komutasındaki Afrikalı askerlerden oluşan küçük kuvveti, İngiliz ve Fransız kollarına karşı ormanlar ve savanlar boyunca uzun bir geri çekilme savaşı vermişti. Zimmermann teslim olmak yerine askerlerini, memurları ve kendilerine eşlik eden çok sayıda Afrikalıyı güneybatıya, tarafsız İspanyol sömürgesi Río Muni'ye (İspanyol Ginesi) doğru götürdü. İtilaf kuvvetlerinin takibi onların yolunu kesecek kadar hızlı değildi. Kamerun Almanya için neredeyse kaybedilmişti; yalnızca kuzeydeki Mora dağ kalesi direniyordu."
+      }
+    },
+    {
+      "date": "1916-01-03",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Sykes and Picot draft a partition of the Arab provinces",
+        "tr": "Sykes ve Picot, Arap vilayetlerinin paylaşımını taslağa döküyor"
+      },
+      "body": {
+        "en": "On 3 January the British diplomat Sir Mark Sykes and the French diplomat François Georges-Picot agreed the draft of a secret plan for dividing the Ottoman Empire's Arab provinces after the war. France would rule the Syrian coast and Lebanon directly and have a sphere of influence reaching inland to Damascus, Aleppo and Mosul. Britain would rule lower Mesopotamia around Basra and Baghdad and have a sphere stretching from southern Palestine towards Kirkuk. Much of Palestine would go under an international administration. Within the spheres, the two powers would support an Arab state or confederation of states under their protection, a promise that sat uneasily with Britain's parallel correspondence with Sharif Hussein of Mecca. Russia's consent followed in the spring, and the agreement was formalised in May 1916.",
+        "tr": "3 Ocak'ta İngiliz diplomat Sir Mark Sykes ile Fransız diplomat François Georges-Picot, savaştan sonra Osmanlı Devleti'nin Arap vilayetlerini paylaşmayı öngören gizli bir planın taslağında anlaştı. Fransa Suriye kıyısını ve Lübnan'ı doğrudan yönetecek, iç kesimde Şam, Halep ve Musul'a uzanan bir nüfuz bölgesine sahip olacaktı. İngiltere ise Basra ve Bağdat çevresindeki aşağı Irak'ı yönetecek, güney Filistin'den Kerkük'e doğru uzanan bir nüfuz bölgesi alacaktı. Filistin'in büyük bölümü uluslararası bir yönetime bırakılacaktı. Nüfuz bölgelerinde iki devlet, kendi himayeleri altında bir Arap devletini ya da devletler konfederasyonunu destekleyecekti; bu vaat, İngiltere'nin aynı sırada Mekke Emiri Şerif Hüseyin'le sürdürdüğü yazışmalarla pek bağdaşmıyordu. Rusya'nın onayı baharda geldi; Sykes-Picot Antlaşması Mayıs 1916'da kesinleşti."
+      }
+    },
+    {
+      "date": "1916-01-06/1916-01-07",
+      "place": {
+        "en": "Mojkovac, Montenegro",
+        "tr": "Mojkovac, Karadağ"
+      },
+      "front": "balkan",
+      "importance": 1,
+      "title": {
+        "en": "The Montenegrins stand at Mojkovac",
+        "tr": "Karadağlılar Mojkovac'ta direniyor"
+      },
+      "body": {
+        "en": "On 6–7 January, the Orthodox Christmas, the Montenegrin Sandžak Army (named after the former Ottoman district of Novi Pazar) under Serdar Janko Vukotić held off a stronger Austro-Hungarian attack around Mojkovac, in the snow of the Tara valley. The Montenegrins were fighting to cover the retreat of the Serbian army towards the Adriatic, and they succeeded: the Austro-Hungarian advance on that front was checked. The battle became a source of lasting pride in Montenegrin memory, but it could not change the outcome of the war for the small kingdom. Montenegro's army was poorly supplied and cut off from its allies, and within days the main Austro-Hungarian blow fell on Mount Lovćen, the mountain that towers above the Bay of Kotor.",
+        "tr": "Ortodoks Noeli'ne denk gelen 6–7 Ocak'ta, Serdar Janko Vukotić komutasındaki ve adını eski Osmanlı Yenipazar Sancağı'ndan alan Karadağ Sancak Ordusu, Tara vadisinin karları arasında Mojkovac çevresinde daha güçlü bir Avusturya-Macaristan saldırısını durdurdu. Karadağlılar Sırp ordusunun Adriyatik'e çekilişini korumak için savaşıyordu ve bunu başardılar: Avusturya-Macaristan'ın bu kesimdeki ilerleyişi durduruldu. Muharebe Karadağ hafızasında kalıcı bir gurur kaynağı oldu, ama küçük krallığın savaştaki kaderini değiştiremedi. İkmali zayıf ve müttefiklerinden kopmuş Karadağ ordusu birkaç gün içinde asıl darbeyle, Kotor Körfezi'ne tepeden bakan Lovçen Dağı'na yönelen Avusturya-Macaristan saldırısıyla karşılaştı."
+      }
+    },
+    {
+      "date": "1916-01-06/1916-01-08",
+      "place": {
+        "en": "Sheikh Sa'ad, on the Tigris",
+        "tr": "Şeyh Saad, Dicle kıyısı"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "The first attempt to relieve Kut: Sheikh Sa'ad",
+        "tr": "Kûtülamâre'yi kurtarmanın ilk denemesi: Şeyh Saad"
+      },
+      "body": {
+        "en": "The relief of Kut began in a hurry. Believing Townshend's early reports that his food would soon run out, General Sir Fenton Aylmer sent his Tigris Corps up the river before it was fully assembled, short of artillery, transport and medical staff. On 6–8 January his leading division, under Major-General Sir George Younghusband, attacked Ottoman trenches astride the Tigris at Sheikh Sa'ad across flat, open ground. The Ottomans withdrew after three days, but the British and Indian troops lost about 4,000 men. Hundreds of wounded lay for days in the rain and mud waiting for boats; the breakdown of medical care caused an outcry when it became known in Britain and India.",
+        "tr": "Kûtülamâre'yi kurtarma harekâtı aceleyle başladı. Townshend'in, yiyeceğinin yakında tükeneceğini bildiren ilk raporlarına güvenen General Sir Fenton Aylmer, Dicle Kolordusu'nu daha tam toplanmadan, top, nakliye ve sağlık personeli eksik halde nehrin yukarısına gönderdi. 6–8 Ocak'ta Tümgeneral Sir George Younghusband komutasındaki öncü tümen, Şeyh Saad'da Dicle'nin iki yakasındaki Osmanlı siperlerine düz ve açık arazide saldırdı. Osmanlı birlikleri üç gün sonra çekildi, ama İngiliz ve Hintli birlikler yaklaşık 4.000 kayıp verdi. Yüzlerce yaralı gemi bekleyerek günlerce yağmurda ve çamurda kaldı; sağlık hizmetlerindeki bu çöküş İngiltere ve Hindistan'da duyulunca büyük tepki doğurdu."
+      }
+    },
+    {
+      "date": "1916-01-07/1916-01-09",
+      "place": {
+        "en": "Helles (Seddülbahir), Gallipoli",
+        "tr": "Seddülbahir, Gelibolu"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "The last boats leave Helles: the Gallipoli campaign ends",
+        "tr": "Son tekneler Seddülbahir'den ayrılıyor: Çanakkale Savaşları sona eriyor"
+      },
+      "body": {
+        "en": "On 7 January Liman von Sanders launched the attack he had been preparing against Helles. After a heavy bombardment, Ottoman infantry struck the British line near Gully Spur, but the assault was beaten off. The next night the British completed their withdrawal. Most of the French had already gone, and about 35,000 men had been taken off in the final phase. On the night of 8–9 January, as a rising wind whipped up the sea, the last parties left the front line, fuses were lit in the ammunition dumps, and the final lighters pulled away from W Beach and Gully Beach before 4 a.m. The dumps exploded behind them. At dawn Ottoman troops entered the empty trenches. The Gallipoli campaign, begun with the naval attacks of February 1915, was over.",
+        "tr": "7 Ocak'ta Liman von Sanders, Seddülbahir'e karşı hazırladığı taarruzu başlattı. Ağır bir bombardımanın ardından Osmanlı piyadesi Zığındere yakınındaki İngiliz hattına saldırdı, ama hücum püskürtüldü. Ertesi gece İngilizler çekilişi tamamladı. Fransızların çoğu zaten ayrılmıştı; son aşamada yaklaşık 35.000 asker gemilere alınmıştı. 8–9 Ocak gecesi, rüzgâr gittikçe sertleşip denizi dalgalandırırken son gruplar ön hattan ayrıldı, cephaneliklerdeki fitiller ateşlendi ve son mavnalar saat 04.00'ten önce Tekke Koyu (W Plajı) ile Zığındere ağzından uzaklaştı. Arkalarında cephanelikler havaya uçtu. Gün ağarırken Osmanlı askerleri boş siperlere girdi. Şubat 1915'teki deniz saldırılarıyla başlayan Çanakkale Savaşları sona ermişti."
+      }
+    },
+    {
+      "date": "1916-01-08/1916-01-25",
+      "place": {
+        "en": "Mount Lovćen and Cetinje, Montenegro",
+        "tr": "Lovçen Dağı ve Çetine, Karadağ"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Montenegro falls and capitulates",
+        "tr": "Karadağ düşüyor ve teslim oluyor"
+      },
+      "body": {
+        "en": "On 8 January the Austro-Hungarian Third Army under General Hermann Kövess attacked Mount Lovćen, the mountain stronghold above the Bay of Kotor, supported by the guns of warships in the bay. The Montenegrin defenders gave way within days, and on 13 January Austro-Hungarian troops entered the capital, Cetinje. King Nicholas I asked for terms, then left for Italy and France, leaving part of his government behind. Late in January the Montenegrin army laid down its arms. Montenegro was the first Allied state to be knocked out of the war. King Nicholas later denied that he had authorised the surrender, and the episode was used against him when Montenegro was absorbed into the new Yugoslav state in 1918.",
+        "tr": "8 Ocak'ta General Hermann Kövess komutasındaki Avusturya-Macaristan 3. Ordusu, körfezdeki savaş gemilerinin top ateşi desteğiyle Kotor Körfezi'ne hâkim dağ kalesi Lovçen'e saldırdı. Karadağlı savunucular birkaç gün içinde çözüldü; 13 Ocak'ta Avusturya-Macaristan birlikleri başkent Çetine'ye girdi. Kral I. Nikola barış şartlarını sordu, ardından hükümetinin bir kısmını geride bırakarak önce İtalya'ya, sonra Fransa'ya gitti. Ocak sonunda Karadağ ordusu silahlarını bıraktı. Karadağ, savaş dışı kalan ilk İtilaf devleti oldu. Kral Nikola sonradan teslimiyete izin vermediğini ileri sürdü; bu olay, Karadağ 1918'de yeni Yugoslav devletine katıldığında onun aleyhine kullanıldı."
+      }
+    },
+    {
+      "date": "1916-01-10/1916-01-19",
+      "place": {
+        "en": "Köprüköy, east of Erzurum",
+        "tr": "Köprüköy, Erzurum'un doğusu"
+      },
+      "front": "caucasus",
+      "importance": 3,
+      "title": {
+        "en": "Yudenich's winter offensive breaks the Ottoman line at Köprüköy",
+        "tr": "Yudeniç'in kış taarruzu Köprüköy'de Osmanlı hattını yarıyor"
+      },
+      "body": {
+        "en": "On 10 January (28 December by the Russian calendar) General Nikolai Yudenich's Caucasus Army attacked the Ottoman Third Army of Mahmud Kâmil Pasha along the Aras river and around Köprüköy, east of Erzurum. The Ottoman command had not expected a major offensive in the depth of winter, and several divisions had been sent to other fronts. The Russians, well supplied with winter clothing, struck at points the Ottomans thought impassable. After a week of fighting in temperatures far below freezing, the Third Army's front broke. Its units fell back, losing many men to cold, capture and desertion, and by about 19 January they were behind the fortified Deveboynu line in front of Erzurum. The Russians followed and prepared to storm the fortress.",
+        "tr": "10 Ocak'ta (Rus takvimine göre 28 Aralık) General Nikolay Yudeniç'in Kafkas Ordusu, Erzurum'un doğusunda, Aras Nehri boyunca ve Köprüköy çevresinde Mahmut Kâmil Paşa komutasındaki Osmanlı 3. Ordusu'na saldırdı. Osmanlı komutanlığı kışın ortasında büyük bir taarruz beklemiyordu; ayrıca birkaç tümen başka cephelere gönderilmişti. Kışlık giyimi eksiksiz olan Rus birlikleri, Osmanlıların geçilmez saydığı noktalardan yüklendi. Sıfırın çok altındaki sıcaklıklarda bir hafta süren çarpışmalardan sonra 3. Ordu'nun cephesi çöktü. Birlikler soğuk, esir düşme ve firar yüzünden büyük kayıplar vererek 19 Ocak'a doğru Erzurum önündeki Deveboynu tahkimat hattının gerisine çekildi. Ruslar peşlerinden gelerek kaleye hücum hazırlığına girişti."
+      }
+    },
+    {
+      "date": "1916-01-11",
+      "place": {
+        "en": "Corfu, Greece",
+        "tr": "Korfu, Yunanistan"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "The Serbian army is ferried to Corfu",
+        "tr": "Sırp ordusu Korfu'ya taşınıyor"
+      },
+      "body": {
+        "en": "On 11 January French troops landed on the Greek island of Corfu, over the protests of the neutral Greek government, to prepare a refuge for the Serbian army. From the middle of the month Italian, French and British ships began carrying Serbian soldiers from the Albanian ports of San Giovanni di Medua, Durazzo and Valona; the transfer continued into February, and in all about 140,000–150,000 men were brought over. Many arrived starving and sick with typhus, dysentery and exhaustion. Thousands died, many of them on the islet of Vido, which served as a hospital; so many bodies were buried at sea that Serbs call the waters around it the ‘Blue Tomb’. Rested and re-equipped, the Serbian army would return to the war on the Salonika front later in 1916.",
+        "tr": "11 Ocak'ta Fransız birlikleri, tarafsız Yunan hükümetinin itirazlarına rağmen Sırp ordusuna sığınak hazırlamak için Yunanistan'a ait Korfu Adası'na çıktı. Ay ortasından itibaren İtalyan, Fransız ve İngiliz gemileri Sırp askerlerini Arnavutluk'taki Medua, Dıraç ve Avlonya limanlarından taşımaya başladı; nakil Şubat'a kadar sürdü ve toplam 140.000–150.000 kadar asker adaya getirildi. Birçoğu açlıktan bitkin, tifüs ve dizanteriden hasta halde geldi. Binlercesi öldü; ölenlerin çoğu hastane olarak kullanılan küçük Vido Adası'ndaydı. Denize gömülen ceset sayısı o kadar fazlaydı ki Sırplar adanın çevresindeki sulara ‘Mavi Mezar’ der. Dinlenip yeniden donatılan Sırp ordusu, 1916'nın ilerleyen aylarında Selanik cephesinde savaşa dönecekti."
+      }
+    },
+    {
+      "date": "1916-01-13/1916-01-21",
+      "place": {
+        "en": "The Wadi and Hanna, on the Tigris",
+        "tr": "Vadi ve Hanna, Dicle kıyısı"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "The relief force is stopped at the Wadi and Hanna",
+        "tr": "Kurtarma kuvveti Vadi'de ve Hanna'da durduruluyor"
+      },
+      "body": {
+        "en": "Aylmer pressed on. On 13 January his troops attacked the Ottoman position on the Wadi, a stream bed running into the Tigris, and tried to outflank it on the left bank; the Ottomans pulled back in good order to the Hanna defile, a narrow strip of dry ground between the river and the Suwaikiya marsh. On 21 January, in pouring rain, British and Indian battalions advanced frontally across open, flooded ground against the Hanna trenches and were cut down: about 2,700 men were lost in a few hours. The relief force was exhausted. Only afterwards did a search in Kut uncover hidden grain stores that would let Townshend hold out far longer than he had reported. Had this been known earlier, Aylmer might have waited to gather his full strength.",
+        "tr": "Aylmer ilerlemeyi sürdürdü. 13 Ocak'ta birlikleri, Dicle'ye dökülen bir dere yatağı olan Vadi'deki Osmanlı mevziine saldırdı ve onu sol yakadan kuşatmaya çalıştı; Osmanlı birlikleri düzen içinde, nehirle Süveykiye bataklığı arasındaki dar kuru şerit olan Hanna boğazına çekildi. 21 Ocak'ta, bardaktan boşanırcasına yağan yağmur altında, İngiliz ve Hintli taburlar açık ve su basmış arazide Hanna siperlerine cepheden yürüdü ve biçildi: Birkaç saatte yaklaşık 2.700 kayıp verildi. Kurtarma kuvveti tükenmişti. Ancak bundan sonra Kûtülamâre'de yapılan bir arama, gizlenmiş tahıl stoklarını ortaya çıkardı; Townshend bildirdiğinden çok daha uzun süre dayanabilecekti. Bu daha önce bilinseydi Aylmer bütün kuvvetini toplamayı bekleyebilirdi."
+      }
+    },
+    {
+      "date": "1916-01-15",
+      "place": {
+        "en": "Berlin to Constantinople",
+        "tr": "Berlin'den İstanbul'a"
+      },
+      "front": "economy",
+      "importance": 2,
+      "title": {
+        "en": "The first ‘Balkanzug’ links Berlin and Constantinople",
+        "tr": "İlk ‘Balkanzug’ Berlin'i İstanbul'a bağlıyor"
+      },
+      "body": {
+        "en": "On 15 January the first ‘Balkanzug’ (Balkan train), a through express with sleeping and dining cars, left Berlin for Constantinople. Its route ran through Austria-Hungary, occupied Serbia and Bulgaria, a line that had become usable only after the conquest of Serbia and Bulgaria's entry into the war in autumn 1915. The train carried officers, officials, diplomats, businessmen and mail, and travel needed official permission. Its arrival at Sirkeci station was celebrated in Constantinople as a symbol of the alliance and of the old German dream of a railway axis from Berlin towards Baghdad. More important in practice were the freight trains on the same line, which now brought German guns, shells and specialists directly into the Ottoman Empire.",
+        "tr": "15 Ocak'ta yataklı ve yemekli vagonlarıyla doğrudan sefer yapan ilk ‘Balkanzug’ (Balkan Treni) Berlin'den İstanbul'a doğru yola çıktı. Güzergâhı Avusturya-Macaristan, işgal altındaki Sırbistan ve Bulgaristan'dan geçiyordu; bu hat ancak 1915 sonbaharında Sırbistan'ın fethi ve Bulgaristan'ın savaşa girmesiyle kullanılabilir hale gelmişti. Tren subayları, memurları, diplomatları, iş insanlarını ve postayı taşıyordu; yolculuk resmî izne bağlıydı. Trenin Sirkeci Garı'na varışı İstanbul'da ittifakın ve Berlin'den Bağdat'a uzanan bir demiryolu ekseni şeklindeki eski Alman hayalinin simgesi olarak kutlandı. Asıl önemli olan ise aynı hattan geçen ve Alman toplarını, mermilerini ve uzmanlarını artık doğrudan Osmanlı topraklarına getiren yük trenleriydi."
+      }
+    },
+    {
+      "date": "1916-01-27",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "home-front",
+      "importance": 3,
+      "title": {
+        "en": "Britain adopts conscription",
+        "tr": "İngiltere zorunlu askerliğe geçiyor"
+      },
+      "body": {
+        "en": "On 27 January the Military Service Act became law, ending Britain's long tradition of relying on volunteers. It applied to men in Great Britain (not Ireland) aged 18 to 41 who were unmarried or widowers without dependent children: they were deemed to have enlisted, and from March they began to be called up. Local tribunals heard claims for exemption on grounds of work of national importance, hardship, ill health or conscientious objection. The Home Secretary, Sir John Simon, had resigned in protest earlier in the month, and the No-Conscription Fellowship campaigned against the law. Some 16,000 men registered as conscientious objectors during the war. In May 1916 a second act extended conscription to married men.",
+        "tr": "27 Ocak'ta Askerlik Hizmeti Yasası (Military Service Act) kabul edildi ve İngiltere'nin gönüllülere dayanan uzun geleneği sona erdi. Yasa, Büyük Britanya'da (İrlanda hariç) yaşayan, 18–41 yaş arasındaki bekâr erkekleri ve bakmakla yükümlü çocuğu olmayan dul erkekleri kapsıyordu: Bu kişiler askere yazılmış sayıldı ve Mart'tan itibaren silah altına çağrılmaya başlandı. Yerel kurullar; ulusal önemde iş, maddi zorluk, sağlık sorunu ya da vicdani ret gerekçesiyle yapılan muafiyet başvurularını dinledi. İçişleri Bakanı Sir John Simon ay başında protesto için istifa etmişti; Zorunlu Askerliğe Karşı Birlik (No-Conscription Fellowship) de yasaya karşı kampanya yürüttü. Savaş boyunca yaklaşık 16.000 kişi vicdani retçi olarak kayda geçti. Mayıs 1916'da ikinci bir yasa zorunlu askerliği evli erkeklere de genişletti."
+      }
+    },
+    {
+      "date": "1916-01-31",
+      "place": {
+        "en": "The English Midlands",
+        "tr": "İngiltere'nin Midlands bölgesi"
+      },
+      "front": "air",
+      "importance": 1,
+      "title": {
+        "en": "Zeppelins bomb the Midlands",
+        "tr": "Zeplinler Midlands'i bombalıyor"
+      },
+      "body": {
+        "en": "On the night of 31 January nine German naval Zeppelins set out to bomb Liverpool. Lost in fog and darkness, their crews mistook the towns of the English Midlands for their targets and dropped their bombs on the Black Country, around Tipton, Wednesbury and Walsall, and on Burton upon Trent. Some sixty people were killed and many more injured, most of them civilians in their homes and streets. The raid showed how poorly defended the British interior was: there were few anti-aircraft guns, no effective blackout and no night fighters able to find the airships. It led to stricter lighting restrictions across Britain and to a reorganisation of home air defence in the following months.",
+        "tr": "31 Ocak gecesi Alman donanmasına ait dokuz Zeplin, Liverpool'u bombalamak için havalandı. Sis ve karanlıkta yolunu kaybeden mürettebat, İngiltere'nin Midlands bölgesindeki kasabaları hedefleri sandı ve bombalarını ‘Kara Ülke’ (Black Country) denen sanayi bölgesinde Tipton, Wednesbury ve Walsall çevresine, bir de Burton upon Trent'e bıraktı. Çoğu evlerinde ya da sokakta yakalanan siviller olmak üzere altmış kadar kişi öldü, çok daha fazlası yaralandı. Baskın, İngiltere'nin iç bölgelerinin ne kadar savunmasız olduğunu gösterdi: Uçaksavar topu azdı, etkili bir karartma yoktu ve hava gemilerini bulabilecek gece avcı uçakları bulunmuyordu. Sonraki aylarda İngiltere genelinde ışıklandırma yasakları sıkılaştırıldı ve yurt içi hava savunması yeniden örgütlendi."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "The front was quiet under winter rain. Haig and Joffre discussed a joint Anglo-French offensive for the summer, while opposite Verdun the German Fifth Army massed guns, shells and troops in great secrecy. The attack was set for 12 February.",
+        "tr": "Kış yağmuru altında cephe sakindi. Haig ile Joffre yaz için ortak bir İngiliz-Fransız taarruzunu görüşürken, Verdun karşısında Alman 5. Ordusu büyük bir gizlilik içinde top, mermi ve asker yığıyordu. Taarruz 12 Şubat'a planlanmıştı."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The Russian winter attacks on the Strypa and near the Bessarabian border died away in January after heavy losses. Both sides used the lull to rebuild their armies, and Russian munitions output was rising fast.",
+        "tr": "Strypa'da ve Besarabya sınırı yakınındaki Rus kış saldırıları Ocak'ta ağır kayıplardan sonra söndü. İki taraf da bu duraklamayı ordularını yeniden kurmak için kullandı; Rusya'nın top mermisi ve tüfek üretimi de hızla artıyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Montenegro had capitulated and the Serbian army was being shipped to Corfu. Austro-Hungarian troops pushed into northern Albania, entering Scutari (Shkodër) late in the month. The Allies held Salonika, now ringed with trenches and wire.",
+        "tr": "Karadağ teslim olmuş, Sırp ordusu gemilerle Korfu'ya taşınıyordu. Avusturya-Macaristan birlikleri kuzey Arnavutluk'a ilerleyerek ay sonunda İşkodra'ya girdi. İtilaf kuvvetleri ise artık siperler ve dikenli tel kuşaklarıyla çevrilmiş olan Selanik'i sıkı sıkıya tutuyordu."
+      }
+    },
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "The whole peninsula was in Ottoman hands again. The Allied troops taken off went to Egypt and the Aegean islands, to be reorganised for France, Salonika and the defence of the Suez Canal. The Ottoman divisions freed by the victory were soon sent to other fronts.",
+        "tr": "Yarımadanın tamamı yeniden Osmanlıların elindeydi. Tahliye edilen İtilaf birlikleri, Fransa, Selanik ve Süveyş Kanalı savunması için yeniden düzenlenmek üzere Mısır'a ve Ege adalarına gönderildi. Zaferle serbest kalan Osmanlı tümenleri de kısa sürede başka cephelere yollandı."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Aylmer's relief force had been stopped at Hanna with heavy losses, and Townshend's garrison in Kut went on reduced rations. The Ottoman troops on the Tigris, commanded from January by Halil Bey under Goltz, dug in on both banks to block the next attempt.",
+        "tr": "Aylmer'in kurtarma kuvveti Hanna'da ağır kayıplarla durdurulmuş, Townshend'in Kûtülamâre'deki garnizonu azaltılmış tayına geçmişti. Ocak'tan itibaren Goltz Paşa'nın emrinde Halil Bey'in komuta ettiği Dicle'deki Osmanlı birlikleri, bir sonraki girişimi durdurmak için iki yakada da mevzilerini tahkim etti."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "After Köprüköy the Russians stood before the forts of the Deveboynu ridge, the eastern shield of Erzurum. Yudenich won the approval of the Grand Duke Nicholas, the viceroy of the Caucasus, to storm the fortress without waiting for spring.",
+        "tr": "Köprüköy'den sonra Ruslar, Erzurum'un doğu kalkanı olan Deveboynu sırtındaki tabyaların önüne dayanmıştı. Yudeniç, Kafkasya Genel Valisi Grandük Nikolay'ı ikna ederek baharı beklemeden, kışın ortasında kaleye hücum etme onayını aldı."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "In Kamerun the Germans were retreating from Jaunde towards neutral Spanish Guinea, with Allied columns behind them. In East Africa both sides prepared for a British offensive due in the spring, with strong reinforcements from South Africa.",
+        "tr": "Kamerun'da Almanlar, peşlerindeki İtilaf kollarıyla birlikte Yaunde'den tarafsız İspanyol Ginesi'ne doğru çekiliyordu. Doğu Afrika'da ise iki taraf da, Güney Afrika'dan gelen güçlü takviyelerle baharda başlaması beklenen büyük İngiliz taarruzuna hazırlanıyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Victory at Gallipoli, danger in the east",
+      "tr": "Çanakkale'de zafer, doğuda tehlike"
+    },
+    "body": {
+      "en": "On 9 January the Ottoman Empire learned that no enemy soldier was left on the Gallipoli peninsula. The victory was celebrated across the empire: the Dardanelles had held against the two greatest naval powers of the age, and Istanbul was safe. The price was enormous. Ottoman dead are usually put at about 57,000, with some estimates approaching 87,000, and total casualties, including the sick, at around a quarter of a million.\n\nThe victory also freed an army. Divisions of Liman von Sanders's Fifth Army were soon moved to other fronts: some to the Caucasus and Iraq, and later others to Galicia and Romania. Mustafa Kemal, the hero of Anafartalar, took command of the XVI Corps at Edirne, which would soon be sent east. The opening of the Balkan railway, celebrated with the arrival of the first ‘Balkanzug’ at Sirkeci, promised German weapons and supplies.\n\nIn the east, however, the news was grim. Yudenich's winter offensive broke the Third Army at Köprüköy, and by the end of the month the Russians stood before Erzurum. The Third Army, never fully rebuilt after Sarıkamış, lost thousands of men to frostbite and desertion. In Iraq the picture was brighter: the troops blocking the Tigris below Kut threw back three British relief attacks, and in January Halil Bey, Enver Pasha's uncle, took over command on the Tigris under Goltz.\n\nBehind the lines, Syria was entering its worst years. Cemal Pasha ruled the region as commander of the Fourth Army. The Allied naval blockade, the locust plague of 1915, requisitioning and hoarding had begun to push the people of Syria and Lebanon towards famine; estimates of the deaths by 1918 in Mount Lebanon alone range from about 100,000 to 200,000.",
+      "tr": "9 Ocak'ta Osmanlı Devleti, Gelibolu Yarımadası'nda tek bir düşman askerinin kalmadığını öğrendi. Zafer bütün ülkede kutlandı: Çanakkale Boğazı çağın en büyük iki deniz gücüne geçit vermemiş, İstanbul kurtulmuştu. Bedel ise çok ağırdı. Osmanlı şehit sayısı genellikle 57.000 civarında gösterilir, bazı tahminler 87.000'e yaklaşır; hastalar da dahil toplam kayıp çeyrek milyon dolayındadır.\n\nZafer bir orduyu da serbest bıraktı. Liman von Sanders'in 5. Ordusu'ndan tümenler kısa sürede başka cephelere kaydırıldı: Bir kısmı Kafkasya'ya ve Irak'a, daha sonra başkaları da Galiçya'ya ve Romanya'ya gönderildi. Anafartalar kahramanı Mustafa Kemal, yakında doğuya sevk edilecek olan Edirne'deki 16. Kolordu'nun komutasını üstlendi. İlk ‘Balkanzug’un Sirkeci'ye varışıyla kutlanan Balkan demiryolunun açılması da Alman silahları ve malzemesi vaat ediyordu.\n\nDoğudan gelen haberler ise karanlıktı. Yudeniç'in kış taarruzu Köprüköy'de 3. Ordu'yu çökertti ve ay sonunda Ruslar Erzurum önüne dayandı. Sarıkamış'tan sonra hiçbir zaman tam toparlanamamış olan 3. Ordu, soğuk ve firar yüzünden binlerce asker kaybetti. Irak'ta tablo daha parlaktı: Kûtülamâre'nin aşağısında Dicle'yi tutan birlikler üç İngiliz kurtarma girişimini püskürttü; Ocak'ta Enver Paşa'nın amcası Halil Bey (sonradan Halil Kut Paşa), Goltz Paşa'nın emrinde Dicle cephesinin komutasını üstlendi.\n\nCephe gerisinde Suriye en kötü yıllarına giriyordu. Bölgeyi 4. Ordu Komutanı sıfatıyla Cemal Paşa yönetiyordu. İtilaf donanmasının ablukası, 1915'teki çekirge istilası, el koymalar ve karaborsacılık Suriye ve Lübnan halkını kıtlığa doğru itmeye başlamıştı; 1918'e kadar yalnızca Cebel-i Lübnan'da ölenlerin sayısına ilişkin tahminler 100.000 ile 200.000 arasında değişir."
+    }
+  },
+  "voices": [
+    {
+      "historian": "İlber Ortaylı",
+      "text": {
+        "en": "In his study of German influence in the reign of Abdülhamid II, Ortaylı traced how Germany built its position in the Ottoman Empire from the 1880s onwards: through Colmar von der Goltz's mission to reform the Ottoman army, the Anatolian and Baghdad railway concessions, German banks and growing trade.",
+        "tr": "Ortaylı, II. Abdülhamid döneminde Alman nüfuzunu incelediği çalışmasında, Almanya'nın 1880'lerden itibaren Osmanlı Devleti'ndeki konumunu nasıl kurduğunu izler: Colmar von der Goltz'un Osmanlı ordusunu ıslah heyeti, Anadolu ve Bağdat demiryolu imtiyazları, Alman bankaları ve büyüyen ticaret."
+      },
+      "source": "İlber Ortaylı, İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu (first published Ankara, 1981; later editions by İletişim Yayınları)."
+    }
+  ],
+  "historians": [
+    {
+      "historian": "Eugene Rogan",
+      "work": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920 (2015)",
+      "text": {
+        "en": "Rogan presents Gallipoli as the Ottoman army's greatest victory of the war, one that restored confidence after the defeats in Libya, the Balkans and at Sarıkamış, and that humiliated Britain and France. He stresses that it was won at a terrible cost to Turkish and Arab soldiers alike, and that it freed Ottoman forces to turn against the British in Mesopotamia, where Kut would soon bring a second triumph.",
+        "tr": "Rogan, Çanakkale'yi Osmanlı ordusunun savaştaki en büyük zaferi olarak sunar: Trablusgarp'ta, Balkanlar'da ve Sarıkamış'ta alınan yenilgilerden sonra özgüveni yeniden kazandıran ve İngiltere ile Fransa'yı küçük düşüren bir zafer. Bu zaferin Türk ve Arap askerlerine korkunç bir bedelle kazanıldığını, ayrıca Osmanlı kuvvetlerinin Irak'taki İngilizlere yönelmesini sağladığını vurgular; orada Kûtülamâre kısa süre sonra ikinci bir zafer getirecekti."
+      }
+    },
+    {
+      "historian": "Edward J. Erickson",
+      "work": "Ordered to Die (2001); Gallipoli: The Ottoman Campaign (2010)",
+      "text": {
+        "en": "Erickson argues that the Ottoman victory at Gallipoli was the work not of fanatical masses but of a competent, well-staffed army that adapted quickly, handled its reserves well and was led by able Ottoman and German officers. The same army could still break when overstretched: at Köprüköy the understrength Third Army, short of men and winter supplies, was outmanoeuvred by a better-prepared Russian force.",
+        "tr": "Erickson'a göre Çanakkale'deki Osmanlı zaferi fanatik kitlelerin değil, hızla uyum sağlayan, yedeklerini iyi kullanan, yetenekli Osmanlı ve Alman subaylarınca yönetilen, kurmay heyeti güçlü bir ordunun eseriydi. Ancak aynı ordu aşırı yüklendiğinde yine de çözülebiliyordu: Köprüköy'de asker ve kışlık malzeme sıkıntısı çeken, mevcudu eksik 3. Ordu, daha iyi hazırlanmış bir Rus kuvvetine manevrada yenildi."
+      }
+    },
+    {
+      "historian": "Adrian Gregory",
+      "work": "The Last Great War: British Society and the First World War (2008)",
+      "text": {
+        "en": "Gregory argues that conscription was less a break with British public opinion than a response to it. By late 1915 many Britons, including the families of volunteers, felt it was unfair that some men served while others stayed at home, and conscription promised ‘equality of sacrifice’. The argument was as much about fairness and the sharing of manpower between the army and industry as about a simple shortage of soldiers.",
+        "tr": "Gregory'ye göre zorunlu askerlik İngiliz kamuoyuna karşı bir kopuştan çok, ona verilmiş bir yanıttı. 1915 sonunda gönüllülerin aileleri de dahil birçok İngiliz, bazı erkekler cephede savaşırken ötekilerin evde kalmasını adaletsiz buluyordu; zorunlu askerlik ‘fedakârlıkta eşitlik’ vaat ediyordu. Tartışma, basit bir asker açığından çok adalet ve insan gücünün ordu ile sanayi arasında paylaştırılması üzerineydi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Men taken off Helles in the final phase",
+        "tr": "Son aşamada Seddülbahir'den tahliye edilen asker"
+      },
+      "value": {
+        "en": "about 35,000",
+        "tr": "yaklaşık 35.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Length of the Gallipoli land campaign",
+        "tr": "Çanakkale kara savaşlarının süresi"
+      },
+      "value": {
+        "en": "about 8.5 months (25 Apr 1915–9 Jan 1916)",
+        "tr": "yaklaşık 8,5 ay (25 Nisan 1915–9 Ocak 1916)"
+      }
+    },
+    {
+      "label": {
+        "en": "Allied dead at Gallipoli",
+        "tr": "Çanakkale'de ölen İtilaf askerleri"
+      },
+      "value": {
+        "en": "about 44,000–56,000",
+        "tr": "yaklaşık 44.000–56.000"
+      },
+      "note": {
+        "en": "British and Irish, French, Australian, New Zealand, Indian and Newfoundland troops. Total casualties including the sick are often put at 250,000–300,000.",
+        "tr": "İngiliz ve İrlandalı, Fransız, Avustralyalı, Yeni Zelandalı, Hintli ve Newfoundlandlı askerler. Hastalar dahil toplam kayıp genellikle 250.000–300.000 olarak verilir."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman dead at Gallipoli",
+        "tr": "Çanakkale'de Osmanlı şehitleri"
+      },
+      "value": {
+        "en": "about 57,000–87,000",
+        "tr": "yaklaşık 57.000–87.000"
+      },
+      "note": {
+        "en": "Official figures are near 57,000; later estimates run higher. Total casualties including the sick are usually put at 250,000 or more.",
+        "tr": "Resmî rakamlar 57.000 dolayındadır; sonraki tahminler daha yüksektir. Hastalar dahil toplam kayıp genellikle 250.000 ve üzeri olarak verilir."
+      }
+    },
+    {
+      "label": {
+        "en": "British and Indian losses in the three January relief battles",
+        "tr": "Ocak'taki üç kurtarma muharebesinde İngiliz ve Hintli kayıplar"
+      },
+      "value": {
+        "en": "over 8,000",
+        "tr": "8.000'in üzerinde"
+      },
+      "note": {
+        "en": "Approximate: Sheikh Sa'ad about 4,000, the Wadi about 1,600, Hanna about 2,700. Estimates vary.",
+        "tr": "Yaklaşık: Şeyh Saad 4.000, Vadi 1.600, Hanna 2.700 kadar. Tahminler değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Serbian soldiers carried to Corfu (January–February 1916)",
+        "tr": "Korfu'ya taşınan Sırp askerleri (Ocak–Şubat 1916)"
+      },
+      "value": {
+        "en": "about 140,000–150,000",
+        "tr": "yaklaşık 140.000–150.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Men covered by the first Military Service Act",
+        "tr": "İlk Askerlik Hizmeti Yasası'nın kapsadığı erkekler"
+      },
+      "value": {
+        "en": "single men and childless widowers aged 18–41",
+        "tr": "18–41 yaş arası bekârlar ve çocuksuz dullar"
+      },
+      "note": {
+        "en": "Great Britain only, not Ireland; call-ups began in March 1916.",
+        "tr": "Yalnızca Büyük Britanya, İrlanda hariç; çağrılar Mart 1916'da başladı."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Military Service Act 1916, section 1",
+        "tr": "1916 Askerlik Hizmeti Yasası, 1. madde"
+      },
+      "text": {
+        "en": "Every male British subject who… had attained the age of eighteen years and had not attained the age of forty-one years… and… was unmarried or was a widower without any child dependent on him… shall… be deemed to have been duly enlisted in His Majesty's regular forces for general service with the colours or in the reserve for the period of the war.",
+        "tr": "On sekiz yaşını doldurmuş ve kırk bir yaşını doldurmamış… ve… bekâr ya da bakmakla yükümlü çocuğu olmayan dul olan… her erkek İngiliz uyruğu… savaş süresince Majestelerinin düzenli kuvvetlerine, silah altında ya da yedekte genel hizmet için usulüne uygun olarak yazılmış sayılır."
+      },
+      "date": "1916-01-27",
+      "source": "Military Service Act 1916 (Royal Assent 27 January 1916), section 1",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Charles Bean, Australian official historian",
+        "tr": "Avustralya'nın resmî savaş tarihçisi Charles Bean"
+      },
+      "text": {
+        "en": "Anzac stood, and still stands, for reckless valour in a good cause, for enterprise, resourcefulness, fidelity, comradeship, and endurance that will never own defeat.",
+        "tr": "Anzak, haklı bir dava uğruna gözü kara yiğitliğin, girişkenliğin, becerikliliğin, sadakatin, yoldaşlığın ve asla yenilgiyi kabul etmeyen dayanıklılığın simgesiydi ve hâlâ öyledir."
+      },
+      "date": "1924",
+      "source": "C. E. W. Bean, The Story of Anzac, vol. II, Official History of Australia in the War of 1914–1918 (1924), closing passage",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Mehmet Âkif Ersoy, poet of the Turkish national anthem, to the fallen of Çanakkale",
+        "tr": "İstiklal Marşı şairi Mehmet Âkif Ersoy, Çanakkale şehitlerine"
+      },
+      "text": {
+        "en": "O martyr, son of a martyr, do not ask me for a tomb: the Prophet stands waiting for you with open arms.",
+        "tr": "Ey şehîd oğlu şehîd, isteme benden makber, / Sana âgûşunu açmış duruyor Peygamber."
+      },
+      "original": "Ey şehîd oğlu şehîd, isteme benden makber, / Sana âgûşunu açmış duruyor Peygamber.",
+      "date": "1924",
+      "source": "Mehmet Âkif Ersoy, ‘Çanakkale Şehitlerine’, in Safahat, Book VI: Âsım (1924)",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Gallipoli was fought mainly by Australians and New Zealanders.",
+        "tr": "Çanakkale Savaşları'nda İtilaf tarafında esas olarak Avustralyalılar ve Yeni Zelandalılar savaştı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Anzac troops played a famous part, but British and Irish units formed the largest Allied contingent and suffered by far the most deaths, followed by the French; Indian and Newfoundland troops also served. On the other side, the Ottoman army included Turkish, Arab, Kurdish and other soldiers: two largely Arab regiments, the 72nd and 77th, served in Mustafa Kemal's 19th Division. National remembrance in Australia, New Zealand and Turkey has made the campaign look narrower than it was.",
+        "tr": "Anzak birlikleri ünlü bir rol oynadı; ama İtilaf tarafında en kalabalık birlikler İngiliz ve İrlandalıydı ve en çok ölüyü onlar verdi, onları Fransızlar izledi; Hintli ve Newfoundlandlı askerler de savaştı. Karşı tarafta Osmanlı ordusunda Türk, Arap, Kürt ve başka kökenlerden askerler vardı: Büyük ölçüde Araplardan oluşan 72. ve 77. alaylar, Mustafa Kemal'in 19. Tümeni'nde savaştı. Avustralya, Yeni Zelanda ve Türkiye'deki ulusal anma gelenekleri, seferi olduğundan daha dar bir çerçevede göstermiştir."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Military Service Act of January 1916 conscripted all British men aged 18 to 41.",
+        "tr": "Ocak 1916 tarihli Askerlik Hizmeti Yasası, 18–41 yaş arasındaki bütün İngiliz erkeklerini askere aldı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The first act covered only unmarried men and childless widowers in Great Britain; Ireland was left out throughout the war. Tribunals could exempt men in vital work, hardship cases, the sick and conscientious objectors. Married men were brought in only by a second act in May 1916, and the upper age limit was raised to 50 in 1918.",
+        "tr": "İlk yasa yalnızca Büyük Britanya'daki bekâr erkekleri ve çocuksuz dulları kapsıyordu; İrlanda savaş boyunca kapsam dışında kaldı. Kurullar hayati işlerde çalışanları, maddi zorluk içindekileri, hastaları ve vicdani retçileri muaf tutabiliyordu. Evli erkekler ancak Mayıs 1916'daki ikinci yasayla kapsama alındı; üst yaş sınırı da 1918'de 50'ye çıkarıldı."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Otto Liman von Sanders",
+        "tr": "Liman von Sanders Paşa"
+      },
+      "role": {
+        "en": "German general commanding the Ottoman Fifth Army; led the defence of Gallipoli to its end",
+        "tr": "Osmanlı 5. Ordusu'nun Alman komutanı; Çanakkale savunmasını sonuna kadar yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Mustafa Kemal",
+        "tr": "Mustafa Kemal"
+      },
+      "role": {
+        "en": "Ottoman colonel, hero of Anafartalar; took command of the XVI Corps at Edirne",
+        "tr": "Anafartalar kahramanı Osmanlı albayı; Edirne'deki 16. Kolordu'nun komutasını üstlendi"
+      }
+    },
+    {
+      "name": {
+        "en": "Nikolai Yudenich",
+        "tr": "Nikolay Yudeniç"
+      },
+      "role": {
+        "en": "Commander of the Russian Caucasus Army; launched the winter offensive at Köprüköy",
+        "tr": "Rus Kafkas Ordusu komutanı; Köprüköy'deki kış taarruzunu başlattı"
+      }
+    },
+    {
+      "name": {
+        "en": "Mahmud Kâmil Pasha",
+        "tr": "Mahmut Kâmil Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman Third Army, defeated at Köprüköy",
+        "tr": "Köprüköy'de yenilen Osmanlı 3. Ordusu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Halil Bey (later Halil Kut Pasha)",
+        "tr": "Halil (Kut) Paşa"
+      },
+      "role": {
+        "en": "Enver Pasha's uncle; took command of the Ottoman troops on the Tigris in January",
+        "tr": "Enver Paşa'nın amcası; Ocak'ta Dicle'deki Osmanlı birliklerinin komutasını üstlendi"
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Fenton Aylmer",
+        "tr": "Sir Fenton Aylmer"
+      },
+      "role": {
+        "en": "British general commanding the Tigris Corps sent to relieve Kut",
+        "tr": "Kûtülamâre'yi kurtarmaya gönderilen Dicle Kolordusu'nun İngiliz komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "King Nicholas I of Montenegro",
+        "tr": "Karadağ Kralı I. Nikola"
+      },
+      "role": {
+        "en": "Aged ruler who left for Italy as his kingdom was overrun",
+        "tr": "Krallığı işgal edilirken İtalya'ya giden yaşlı hükümdar"
+      }
+    },
+    {
+      "name": {
+        "en": "Hermann Kövess",
+        "tr": "Hermann Kövess"
+      },
+      "role": {
+        "en": "Austro-Hungarian general whose Third Army took Mount Lovćen and Cetinje",
+        "tr": "3. Ordusu Lovçen Dağı'nı ve Çetine'yi alan Avusturya-Macaristan generali"
+      }
+    },
+    {
+      "name": {
+        "en": "H. H. Asquith",
+        "tr": "H. H. Asquith"
+      },
+      "role": {
+        "en": "British prime minister who carried the first conscription law through Parliament",
+        "tr": "İlk zorunlu askerlik yasasını Parlamento'dan geçiren İngiltere başbakanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Sir John Simon",
+        "tr": "Sir John Simon"
+      },
+      "role": {
+        "en": "Home Secretary who resigned in protest against conscription",
+        "tr": "Zorunlu askerliği protesto ederek istifa eden İçişleri Bakanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Mark Sykes and François Georges-Picot",
+        "tr": "Mark Sykes ve François Georges-Picot"
+      },
+      "role": {
+        "en": "British and French diplomats who drafted the secret partition plan of 3 January",
+        "tr": "3 Ocak tarihli gizli paylaşım planını hazırlayan İngiliz ve Fransız diplomatlar"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Conscription",
+        "tr": "Zorunlu askerlik"
+      },
+      "definition": {
+        "en": "A legal obligation for men of certain ages to serve in the armed forces, instead of relying on volunteers.",
+        "tr": "Gönüllülere dayanmak yerine, belirli yaşlardaki erkeklerin silahlı kuvvetlerde hizmet etmesini zorunlu kılan yasal yükümlülük."
+      }
+    },
+    {
+      "term": {
+        "en": "Conscientious objector",
+        "tr": "Vicdani retçi"
+      },
+      "definition": {
+        "en": "A person who refuses military service on grounds of conscience, whether religious, moral or political.",
+        "tr": "Dinî, ahlaki ya da siyasi vicdan gerekçesiyle askerlik hizmetini reddeden kişi."
+      }
+    },
+    {
+      "term": {
+        "en": "Capitulation",
+        "tr": "Teslimiyet"
+      },
+      "definition": {
+        "en": "The formal surrender of an army or a state to the enemy, usually on agreed terms.",
+        "tr": "Bir ordunun ya da devletin, genellikle üzerinde anlaşılmış şartlarla, düşmana resmen teslim olması."
+      }
+    },
+    {
+      "term": {
+        "en": "Relief force",
+        "tr": "Kurtarma kuvveti"
+      },
+      "definition": {
+        "en": "Troops sent to break a siege from outside and rescue a surrounded garrison.",
+        "tr": "Bir kuşatmayı dışarıdan kırmak ve çevrilmiş bir garnizonu kurtarmak için gönderilen birlikler."
+      }
+    },
+    {
+      "term": {
+        "en": "Lighter",
+        "tr": "Mavna"
+      },
+      "definition": {
+        "en": "A flat-bottomed barge used to carry men and stores between ships and the shore; the last men left Gallipoli in lighters.",
+        "tr": "Gemilerle kıyı arasında asker ve malzeme taşımakta kullanılan düz tabanlı tekne; son askerler Gelibolu'dan mavnalarla ayrıldı."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "Path to the Gallipoli Campaign, Part 6: Evacuation and Reorganisation",
+      "site": "The Cove (Australian Army)",
+      "url": "https://cove.army.gov.au/article/path-gallipoli-campaign-part-6"
+    },
+    {
+      "type": "web",
+      "title": "Evacuation from Gallipoli 1915",
+      "site": "Anzac Portal, Department of Veterans' Affairs (Australia)",
+      "url": "https://anzacportal.dva.gov.au/wars-and-missions/ww1/where-australians-served/gallipoli/evacuations-from-anzac"
+    },
+    {
+      "type": "web",
+      "title": "Siege of Kut",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Siege_of_Kut"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Sheikh Sa'ad",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Sheikh_Sa%27ad"
+    },
+    {
+      "type": "web",
+      "title": "The Siege of Kut-al-Amara, 1916",
+      "site": "FirstWorldWar.com",
+      "url": "https://www.firstworldwar.com/battles/siegeofkut.htm"
+    },
+    {
+      "type": "web",
+      "title": "Great Retreat (Serbia)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Great_Retreat_(Serbia)"
+    },
+    {
+      "type": "web",
+      "title": "Serbian campaign (1915)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Serbian_campaign_(1915)"
+    },
+    {
+      "type": "document",
+      "title": "Military Service Act 1916",
+      "site": "UK Parliament (Royal Assent 27 January 1916)"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "Gallipoli",
+      "year": "2011",
+      "publisher": "Profile Books"
+    },
+    {
+      "type": "book",
+      "author": "Les Carlyon",
+      "title": "Gallipoli",
+      "year": "2001",
+      "publisher": "Pan Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Gallipoli: The Ottoman Campaign",
+      "year": "2010",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Otto Liman von Sanders",
+      "title": "Five Years in Turkey",
+      "year": "1927",
+      "publisher": "United States Naval Institute"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Charles Townshend",
+      "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921",
+      "year": "2010",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "W. E. D. Allen and Paul Muratoff",
+      "title": "Caucasian Battlefields: A History of the Wars on the Turco-Caucasian Border, 1828–1921",
+      "year": "1953",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Adrian Gregory",
+      "title": "The Last Great War: British Society and the First World War",
+      "year": "2008",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "James Barr",
+      "title": "A Line in the Sand: Britain, France and the Struggle that Shaped the Middle East",
+      "year": "2011",
+      "publisher": "Simon & Schuster"
+    },
+    {
+      "type": "book",
+      "author": "Andrej Mitrović",
+      "title": "Serbia's Great War, 1914–1918",
+      "year": "2007",
+      "publisher": "Hurst"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War",
+      "year": "2003",
+      "publisher": "Simon & Schuster"
+    },
+    {
+      "type": "book",
+      "author": "İlber Ortaylı",
+      "title": "İkinci Abdülhamit Döneminde Osmanlı İmparatorluğu'nda Alman Nüfuzu",
+      "year": "1981",
+      "publisher": "Ankara (first edition); later editions İletişim Yayınları"
+    },
+    {
+      "type": "book",
+      "author": "C. E. W. Bean",
+      "title": "The Story of Anzac, vol. II (Official History of Australia in the War of 1914–1918)",
+      "year": "1924",
+      "publisher": "Angus & Robertson"
+    },
+    {
+      "type": "book",
+      "author": "Mehmet Âkif Ersoy",
+      "title": "Safahat, Book VI: Âsım",
+      "year": "1924",
+      "publisher": "Istanbul"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Last Boat",
+      "tr": "Son Tekne"
+    },
+    "logline": {
+      "en": "On a stormy January night the last British soldiers slip away from Helles, and at dawn Ottoman soldiers walk into empty trenches.",
+      "tr": "Fırtınalı bir Ocak gecesi son İngiliz askerleri Seddülbahir'den sessizce ayrılır; şafakta Osmanlı askerleri boş siperlere girer."
+    },
+    "focus": "The final evacuation of Helles on the night of 8–9 January 1916 and the Ottoman soldiers entering the empty trenches at dawn: the moment the Gallipoli campaign ended, seen from both sides of the wire. It closes the story told in the Gallipoli chapters since March 1915. No character speech is used, because no reliably recorded words fit these scenes; narration and captions carry the story.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "The British front line on Gully Spur above Gully Ravine (Zığındere), Helles, under Ottoman bombardment",
+        "place": {
+          "en": "Gully Spur, Helles",
+          "tr": "Zığındere sırtları, Seddülbahir"
+        },
+        "date": "1916-01-07",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Wide shot of the narrow spur above the sea, lashed by shellfire; earth and smoke fountain along the British trenches. British soldiers in peaked caps and khaki greatcoats crouch low as the bombardment lifts. Across no man's land, lines of Ottoman soldiers in kabalak helmets rise and surge forward, silhouetted against a pale sky, into rifle and machine-gun fire. The attack falters and ebbs back into the smoke. Restrained throughout: silhouettes and smoke, no gore.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Helles, Gallipoli. 7 January 1916.",
+            "tr": "Seddülbahir, Gelibolu. 7 Ocak 1916."
+          },
+          {
+            "who": "narrator",
+            "en": "Three weeks after Anzac and Suvla, only Helles was left. Liman von Sanders struck it with a heavy bombardment and an infantry attack.",
+            "tr": "Arıburnu ve Anafartalar'dan üç hafta sonra geriye yalnızca Seddülbahir kalmıştı. Liman von Sanders buraya ağır bir bombardıman ve piyade hücumuyla yüklendi."
+          },
+          {
+            "who": "narrator",
+            "en": "The attack was beaten off. The British garrison, already thinned out, had only one more night to hold.",
+            "tr": "Hücum püskürtüldü. Zaten azaltılmış olan İngiliz garnizonunun dayanması gereken tek bir gece kalmıştı."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "W Beach (Tekke Koyu), Helles: piers built out on sunken hulks, stacked stores, cliff paths down to the sea",
+        "place": {
+          "en": "W Beach, Helles",
+          "tr": "Tekke Koyu, Seddülbahir"
+        },
+        "date": "1916-01-08",
+        "time": "dusk",
+        "weather": "storm",
+        "visual": "Dusk over W Beach: jetties built out on sunken ships, the silhouettes of cranes and piled crates. Columns of men move silently down the cliff paths to the piers, where lighters rise and fall on a growing swell. The wind is getting up; spray bursts over the breakwater, and naval officers in oilskins gesture urgently, signalling with shaded lamps. Tethered mules stand in the gloom behind the stores.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "8 January. At dusk the final parties began to file down to the beaches.",
+            "tr": "8 Ocak. Hava kararırken son gruplar sahillere inmeye başladı."
+          },
+          {
+            "who": "narrator",
+            "en": "A rising wind whipped up the sea. The sailors had hours, not days, to get everyone off.",
+            "tr": "Giderek sertleşen rüzgâr denizi kabarttı. Denizcilerin herkesi gemilere almak için günleri değil, saatleri vardı."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The Helles front trench after midnight: empty firing bays, a small rear party, fuses",
+        "place": {
+          "en": "Helles front line",
+          "tr": "Seddülbahir ön hattı"
+        },
+        "date": "1916-01-09",
+        "time": "night",
+        "weather": "storm",
+        "visual": "Inside the front trench, a handful of men work by the light of a shaded candle. They drag coils of barbed wire across the gaps behind them and light long fuses that fizz away into the dark towards the ammunition dumps. Then they turn and move quickly down the communication trench, rifles slung, heads bowed against the wind. The gale howls over the empty parapets; a loose sandbag flaps.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "The last rear parties closed the gaps in the wire behind them and lit the long fuses to the ammunition dumps.",
+            "tr": "Son artçı gruplar arkalarındaki tel örgülerin geçitlerini kapattı ve cephaneliklere uzanan uzun fitilleri ateşledi."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Off W Beach, just before 4 a.m.: the last lighter pulls away as the dumps explode",
+        "place": {
+          "en": "W Beach, Helles",
+          "tr": "Tekke Koyu, Seddülbahir"
+        },
+        "date": "1916-01-09",
+        "time": "night",
+        "weather": "storm",
+        "visual": "Low shot from the water: the last lighter, packed with dark figures, backs away from the pier into heavy swell. Behind it the shore erupts as the ammunition dumps explode one after another, columns of orange fire and smoke lighting the cliffs and the wrecked hulks. Ottoman shells begin to fall on the empty beaches, raising spouts of sand. The lighter turns towards the dark shapes of the waiting ships.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "9 January 1916, before 4 a.m. The last lighters leave Helles.",
+            "tr": "9 Ocak 1916, saat 04.00'ten önce. Son mavnalar Seddülbahir'den ayrılıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Behind them the dumps blew up and lit the peninsula. Ottoman guns opened fire on empty beaches.",
+            "tr": "Arkalarında cephanelikler havaya uçarak yarımadayı aydınlattı. Osmanlı topları boş sahillere ateş açtı."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The abandoned Allied front trenches at Seddülbahir, at first light after the storm",
+        "place": {
+          "en": "Seddülbahir (Helles)",
+          "tr": "Seddülbahir"
+        },
+        "date": "1916-01-09",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "Grey dawn after the storm. Ottoman soldiers in kabalak helmets and long greatcoats climb cautiously over the parapet of the enemy trench, bayonets fixed, and drop inside. The trench is empty: abandoned tins, broken crates, scattered papers. More soldiers follow, moving down towards the sea past smoking dumps. On the headland an officer in a fur kalpak looks out over an empty sea where, a day before, ships had crowded. The ruined fort of Seddülbahir stands dark against the sky.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "At first light Ottoman soldiers climbed into the empty trenches. For the first time since April, no enemy soldier stood on the peninsula.",
+            "tr": "Gün ağarırken Osmanlı askerleri boş siperlere indi. Nisan'dan beri ilk kez yarımadada tek bir düşman askeri kalmamıştı."
+          },
+          {
+            "who": "caption",
+            "en": "Seddülbahir, 9 January 1916. The Gallipoli campaign is over.",
+            "tr": "Seddülbahir, 9 Ocak 1916. Çanakkale Savaşları sona erdi."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "A muddy road leading north from the peninsula: Ottoman columns marching away past the battlefields",
+        "place": {
+          "en": "Gallipoli peninsula",
+          "tr": "Gelibolu Yarımadası"
+        },
+        "date": "1916-01",
+        "time": "dusk",
+        "weather": "clear",
+        "visual": "A long column of Ottoman soldiers marches away along a muddy road, silhouetted against a red winter sunset, with ox-carts and limbered guns. Behind them rise the scarred ridges, the trench lines and the scattered graves of both sides. Slow crane shot upwards until the column is a thin dark line and the whole peninsula lies below, with the Dardanelles glinting beyond.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Counting the sick, the two sides had lost around half a million men or more.",
+            "tr": "Hastalar da sayılınca iki tarafın kaybı yarım milyonu buluyor ya da aşıyordu."
+          },
+          {
+            "who": "narrator",
+            "en": "The victorious divisions now marched away, to Iraq, to the Caucasus, and soon to Galicia. The war went on.",
+            "tr": "Zafer kazanan tümenler şimdi Irak'a, Kafkasya'ya ve yakında Galiçya'ya doğru yola çıkıyordu. Savaş sürüyordu."
+          }
+        ]
+      }
+    ]
+  }
+}

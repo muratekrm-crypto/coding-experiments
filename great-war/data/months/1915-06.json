@@ -1,0 +1,1059 @@
+{
+  "id": "1915-06",
+  "title": {
+    "en": "From Krithia to Lemberg",
+    "tr": "Kirte'den Lemberg'e"
+  },
+  "tagline": {
+    "en": "At Gallipoli the Allies bled for a few hundred yards in the heat, while in Galicia the Central Powers retook Przemyśl and Lemberg.",
+    "tr": "Çanakkale'de İtilaf askerleri yakıcı sıcakta birkaç yüz metre için kan dökerken, Galiçya'da İttifak Devletleri Przemyśl'i ve Lemberg'i geri aldı."
+  },
+  "lead": {
+    "en": "June 1915 showed two faces of the war. On the Gallipoli peninsula the Allies tried once more to break through at Helles. The Third Battle of Krithia on 4 June won a few hundred yards and cost some 6,500 British and French casualties; the French attacks at Kereves Dere and the opening of the Gully Ravine battle on 28 June repeated the pattern. Ottoman counter-attacks were just as costly. Between the battles, men on both sides lived in trenches baked by the sun, swarming with flies and ravaged by dysentery. In Galicia the war moved fast: German and Austro-Hungarian armies retook the fortress of Przemyśl on 3 June and the city of Lemberg on 22 June, driving the Russians out of almost all of Austrian Poland. Italy opened its first offensive on the Isonzo. Inside the Ottoman Empire the deportation of Armenians spread across the eastern provinces, and locust swarms stripped the fields of Syria and Palestine.",
+    "tr": "1915 Haziranı savaşın iki ayrı yüzünü gösterdi. Gelibolu Yarımadası'nda İtilaf kuvvetleri Seddülbahir cephesinde bir kez daha yarma denedi. 4 Haziran'daki Üçüncü Kirte Muharebesi birkaç yüz metrelik bir ilerlemeye karşılık İngilizlere ve Fransızlara yaklaşık 6.500 kayba mal oldu; Kerevizdere taarruzları ve 28 Haziran'da başlayan Zığındere Muharebesi aynı tabloyu tekrarladı. Osmanlı karşı taarruzları da en az o kadar kanlıydı. Muharebelerin arasında iki tarafın askerleri de güneşte kavrulan, sineklerle kaynayan ve dizanterinin kırıp geçirdiği siperlerde yaşadı. Galiçya'da ise cephe hızla yer değiştiriyordu: Alman ve Avusturya-Macaristan orduları 3 Haziran'da Przemyśl kalesini, 22 Haziran'da Lemberg şehrini geri alarak Rusları Avusturya Polonyası'nın neredeyse tamamından çıkardı. İtalya, İsonzo boyunda ilk taarruzunu başlattı. Osmanlı Devleti'nin içinde Ermenilerin tehciri doğu vilayetlerine yayıldı; Suriye ve Filistin'de çekirge sürüleri tarlaları silip süpürdü."
+  },
+  "context": {
+    "en": "As June began, the Gallipoli landings of 25 April had turned into a siege in reverse. The Allies held two small bridgeheads, Helles (Seddülbahir) in the south and Anzac (Arıburnu) further north, and two battles for the village of Krithia had failed to reach the hill of Achi Baba (Alçıtepe). The Ottoman Fifth Army under Liman von Sanders had lost some 10,000 men in its own failed assault at Arıburnu on 19 May. A German submarine had sunk two British battleships off the peninsula in late May. In Galicia, the German-Austrian breakthrough at Gorlice–Tarnów on 2 May had thrown the Russians back to the river San. Italy had declared war on Austria-Hungary on 23 May, and in Istanbul the Temporary Law of Deportation had been passed on 27 May.",
+    "tr": "Haziran başında, 25 Nisan'da başlayan Çanakkale kara harekâtı bir tür ters kuşatmaya dönüşmüştü. İtilaf kuvvetleri yalnızca iki dar çıkarma bölgesini tutuyordu: güneyde Seddülbahir, daha kuzeyde Arıburnu. Kirte köyü için yapılan iki muharebe de Alçıtepe'ye ulaşmaya yetmemişti. Liman von Sanders komutasındaki Osmanlı 5. Ordusu ise 19 Mayıs'ta Arıburnu'nda giriştiği büyük taarruzda yaklaşık 10.000 kayıp vermiş, sonuç alamamıştı. Mayıs sonunda bir Alman denizaltısı yarımada açıklarında iki İngiliz zırhlısını batırmıştı. Galiçya'da 2 Mayıs'taki Gorlice-Tarnów yarması Rusları San Nehri'ne kadar geri atmıştı. İtalya 23 Mayıs'ta Avusturya-Macaristan'a savaş ilan etmiş, İstanbul'da ise 27 Mayıs'ta Tehcir Kanunu çıkarılmıştı."
+  },
+  "events": [
+    {
+      "date": "1915-06",
+      "place": {
+        "en": "Gallipoli peninsula",
+        "tr": "Gelibolu Yarımadası"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Heat, flies and dysentery in the trenches",
+        "tr": "Siperlerde sıcak, sinek ve dizanteri"
+      },
+      "body": {
+        "en": "By June the peninsula had become an oven. Temperatures climbed well above 30°C, and the unburied dead of earlier battles lay in the scrub between the lines. They bred flies in their millions. The flies settled on every scrap of food, and soldiers of both armies later remembered waving them off each mouthful of bread and jam. They also carried disease. Dysentery and enteric (typhoid) fever swept through the Allied bridgeheads. At Anzac most water came by sea in lighters and was carried up the gullies in cans, strictly rationed. The Ottoman side had wells and the villages of the peninsula behind it, but its soldiers suffered from the same heat, lice and sickness. Over the whole campaign, sickness took at least as many Allied soldiers off the peninsula as wounds did.",
+        "tr": "Haziran geldiğinde yarımada bir fırına dönmüştü. Sıcaklık 30 derecenin çok üzerine çıkıyor, önceki muharebelerde ölenlerin gömülemeyen cesetleri iki siper hattı arasındaki çalılıklarda çürüyordu. Bu cesetler milyonlarca sineğin üremesine yol açtı. Sinekler her lokmaya konuyordu; iki ordunun askerleri de yıllar sonra ekmeği, reçeli ağızlarına götürürken sinekleri kovalamak zorunda kaldıklarını anlatacaktı. Sinekler hastalığı da yaydı. Dizanteri ve tifo İtilaf mevzilerini kasıp kavurdu. Arıburnu'nda suyun büyük kısmı denizden mavnalarla getiriliyor, tenekelerle yamaçlara taşınıyor ve sıkı bir tayınla dağıtılıyordu. Osmanlı tarafının gerisinde kuyular ve yarımadanın köyleri vardı, ama Mehmetçik de aynı sıcaktan, bitten ve salgınlardan nasibini aldı. Harekât boyunca İtilaf ordularında hastalık yüzünden yarımadadan çekilen asker sayısı, en az yaralıların sayısı kadardı."
+      }
+    },
+    {
+      "date": "1915-06",
+      "place": {
+        "en": "Syria and Palestine",
+        "tr": "Suriye ve Filistin"
+      },
+      "front": "home-front",
+      "importance": 2,
+      "title": {
+        "en": "Locusts over Syria and Palestine",
+        "tr": "Suriye ve Filistin'de çekirge afeti"
+      },
+      "body": {
+        "en": "In March 1915 huge swarms of locusts crossed into Palestine and Syria, and through the summer their young hatched and crawled across the fields. They ate the wheat, the vegetables, the leaves of olive and fig trees and the orange groves. Cemal Paşa, commander of the Fourth Army and in effect ruler of the region, mobilised the population: every man of working age had to collect and hand in a set weight of locust eggs, and villagers dug trenches to trap and bury the crawling young. He put the agronomist Aaron Aaronsohn, a Jewish settler from Zikhron Ya'akov, in charge of the campaign. The effort saved some crops but not the harvest. Together with the Allied naval blockade, army requisitions, hoarding and the breakdown of transport, the locusts helped set off the famine that killed hundreds of thousands in Greater Syria and Mount Lebanon between 1915 and 1918.",
+        "tr": "Mart 1915'te dev çekirge sürüleri Filistin'e ve Suriye'ye girdi; yaz boyunca yumurtalardan çıkan yavrular tarlaları istila etti. Çekirgeler buğdayı, sebzeyi, zeytin ve incir ağaçlarının yapraklarını, portakal bahçelerini yiyip bitirdi. Bölgenin fiilî yöneticisi olan 4. Ordu Komutanı Cemal Paşa halkı seferber etti: çalışabilecek yaştaki her erkek belli bir miktar çekirge yumurtası toplayıp teslim etmek zorundaydı; köylüler sürünen yavruları kazdıkları hendeklere doldurup gömdü. Mücadelenin başına Zihron Yaakov'da yaşayan Yahudi ziraat uzmanı Aaron Aaronsohn getirildi. Bu seferberlik bazı ürünleri kurtardı, fakat hasadı kurtaramadı. İtilaf donanmasının ablukası, ordunun el koymaları, karaborsacılık ve ulaşımın çökmesiyle birleşen çekirge afeti, 1915-1918 arasında Büyük Suriye'de ve Lübnan Dağı'nda yüz binlerce insanın ölümüne yol açan kıtlığın başlangıcı oldu."
+      }
+    },
+    {
+      "date": "1915-06-01",
+      "place": {
+        "en": "Eastern Anatolia and Istanbul",
+        "tr": "Doğu Anadolu ve İstanbul"
+      },
+      "front": "humanitarian",
+      "importance": 3,
+      "title": {
+        "en": "The deportation law is published; convoys leave the eastern provinces",
+        "tr": "Tehcir Kanunu yayımlanıyor; doğu vilayetlerinden kafileler yola çıkıyor"
+      },
+      "body": {
+        "en": "The Temporary Law of Deportation (*Tehcir Kanunu*), adopted on 27 May, was published on 1 June. It did not name the Armenians: it allowed army commanders to deport the people of any village or town suspected of espionage or treason. In practice it was applied to the Armenian population of whole provinces, far beyond the war zone. In June convoys left Erzurum, Trabzon, Sivas, Diyarbakır and Harput (Mamuretülaziz) for the Syrian desert. Many never arrived. On the roads deportees were robbed and killed by gendarmes, by irregular bands linked to the Special Organisation (*Teşkilât-ı Mahsusa*) and by local tribesmen, or died of hunger, thirst and disease. In Diyarbakır province, governor Mehmed Reşid's men also massacred Assyrian (Syriac) Christians, and the Armenian Catholic archbishop of Mardin, Ignatius Maloyan, was shot on 11 June. On 15 June twenty members of the Hunchak party were hanged in Istanbul's Beyazıt Square. Officials who refused to take part were dismissed, and some were killed.",
+        "tr": "27 Mayıs'ta kabul edilen Tehcir Kanunu (Sevk ve İskân Kanunu) 1 Haziran'da yayımlandı. Kanun Ermenilerin adını anmıyordu: ordu komutanlarına, casusluk ya da ihanetinden şüphelenilen köy ve kasabaların halkını başka yerlere sevk etme yetkisi veriyordu. Uygulamada ise cephe bölgesinin çok ötesinde, bütün vilayetlerin Ermeni nüfusuna uygulandı. Haziranda Erzurum, Trabzon, Sivas, Diyarbakır ve Harput'tan (Mamuretülaziz) Suriye çöllerine doğru kafileler yola çıkarıldı. Bunların önemli bir kısmı hedefe ulaşamadı. Yollarda soyuldular; jandarmaların, Teşkilât-ı Mahsusa'ya bağlı düzensiz birliklerin ve yerel aşiretlerin saldırılarında öldürüldüler ya da açlıktan, susuzluktan ve salgınlardan hayatlarını kaybettiler. Diyarbakır vilayetinde Vali Mehmed Reşid'in adamları Süryani Hristiyanları da katletti; Mardin Ermeni Katolik Başpiskoposu İgnatios Maloyan 11 Haziran'da kurşuna dizildi. 15 Haziran'da Hınçak Partisi'nin yirmi üyesi İstanbul'da Beyazıt Meydanı'nda idam edildi. Uygulamaya katılmayı reddeden memurlar görevden alındı, bazıları öldürüldü."
+      }
+    },
+    {
+      "date": "1915-06-03",
+      "place": {
+        "en": "Przemyśl, Galicia",
+        "tr": "Przemyśl, Galiçya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Przemyśl is retaken",
+        "tr": "Przemyśl geri alınıyor"
+      },
+      "body": {
+        "en": "Przemyśl, the great Austro-Hungarian fortress on the river San, had surrendered to the Russians on 22 March after a siege of 133 days, and about 117,000 men had gone into captivity. Its loss had humiliated Vienna. Now the tide ran the other way. After the breakthrough at Gorlice–Tarnów, August von Mackensen's German 11th Army and the Austro-Hungarian armies beside it pushed east, and heavy siege guns battered forts the Russians had only partly repaired. The Russian garrison pulled out rather than face a new siege, and on 3 June German and Austro-Hungarian troops marched back into the town. The recapture opened the road to Lemberg (Lviv), the capital of Austrian Galicia, and freed Mackensen's army for its next push.",
+        "tr": "San Nehri üzerindeki büyük Avusturya-Macaristan kalesi Przemyśl, 133 gün süren kuşatmanın ardından 22 Mart'ta Ruslara teslim olmuş, yaklaşık 117.000 asker esir düşmüştü. Bu kayıp Viyana için ağır bir aşağılanmaydı. Şimdi rüzgâr tersine esiyordu. Gorlice-Tarnów yarmasından sonra August von Mackensen'in Alman 11. Ordusu ve yanındaki Avusturya-Macaristan orduları doğuya ilerledi; ağır kuşatma topları, Rusların ancak kısmen onarabildiği tabyaları dövdü. Rus garnizonu yeni bir kuşatmayı göze almayıp çekildi ve 3 Haziran'da Alman ve Avusturya-Macaristan birlikleri şehre yeniden girdi. Przemyśl'in geri alınması, Avusturya Galiçyası'nın başkenti Lemberg'in (Lviv) yolunu açtı ve Mackensen'in ordusunu yeni bir hamle için serbest bıraktı."
+      }
+    },
+    {
+      "date": "1915-06-03",
+      "place": {
+        "en": "Amara, on the Tigris",
+        "tr": "Amare, Dicle kıyısı"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "“Townshend's Regatta” takes Amara",
+        "tr": "“Townshend'in Regatası” Amare'yi alıyor"
+      },
+      "body": {
+        "en": "In Mesopotamia the British had held Basra since November 1914 and Qurna, where the Tigris and Euphrates meet, since December. On 31 May Major-General Charles Townshend's 6th (Poona) Division attacked the Ottoman outposts north of Qurna across flooded marshland. The infantry went forward in hundreds of *bellums*, the local flat-bottomed boats, some fitted with armour plate, and the operation became known as “Townshend's Regatta”. The Ottoman defenders fell back up the Tigris. Townshend chased them with a small flotilla of gunboats and launches, far ahead of his troops, and on 3 June the demoralised garrison of Amara surrendered to him and a handful of sailors and soldiers before his main force had arrived. The easy victory encouraged the British commander in Mesopotamia, General Sir John Nixon, and the Government of India to think of pushing further upriver, towards Kut and one day Baghdad.",
+        "tr": "Irak Cephesi'nde İngilizler Kasım 1914'ten beri Basra'yı, Aralık'tan beri de Dicle ile Fırat'ın birleştiği Kurna'yı elinde tutuyordu. 31 Mayıs'ta Tümgeneral Charles Townshend'in 6. (Poona) Tümeni, Kurna'nın kuzeyindeki Osmanlı ileri karakollarına sular altındaki bataklıkların içinden taarruz etti. Piyadeler, bir kısmına zırh levhası takılmış yüzlerce yerli yassı tekneyle (belem) ilerledi; harekât bu yüzden “Townshend'in Regatası” diye anıldı. Osmanlı birlikleri Dicle boyunca geri çekildi. Townshend, birliklerinin çok önünde, küçük bir gambot ve motor filosuyla takibe koyuldu. 3 Haziran'da moral bozukluğu içindeki Amare garnizonu, İngiliz ana kuvveti henüz yetişmeden, Townshend'in ve bir avuç denizci ile askerin önünde teslim oldu. Bu kolay zafer, Irak'taki İngiliz komutanı General Sir John Nixon'ı ve Hindistan hükümetini nehrin daha yukarısına, Kûtülamâre'ye ve bir gün Bağdat'a doğru ilerleme düşüncesine cesaretlendirdi."
+      }
+    },
+    {
+      "date": "1915-06-04",
+      "time": "12:00",
+      "place": {
+        "en": "Krithia, Helles front",
+        "tr": "Kirte, Seddülbahir cephesi"
+      },
+      "front": "gallipoli",
+      "importance": 3,
+      "title": {
+        "en": "The Third Battle of Krithia",
+        "tr": "Üçüncü Kirte Muharebesi"
+      },
+      "body": {
+        "en": "The Allies' third attempt to take the village of Krithia (Kirte) and the hill of Achi Baba (Alçıtepe) began with a four-hour bombardment. Shortly after 11 a.m. the guns fell silent, and the British troops cheered and raised their bayonets above the parapet, a ruse meant to lure the Ottoman defenders into their front trenches; then the shelling resumed. At noon the British and French infantry went over the top. In the centre, the Manchester battalions of the 42nd (East Lancashire) Division broke into the Ottoman line and advanced about 1,000 yards (900 metres). On the flanks the attack failed: the 14th Sikhs were cut down in Gully Ravine (Zığındere), the Royal Naval Division's Collingwood Battalion was almost wiped out, and the French at Kereves Dere were stopped. Ottoman counter-attacks struck the exposed centre, which had to fall back. The British lost about 4,500 men and the French about 2,000; Ottoman losses were at least as heavy, by some estimates around 9,000.",
+        "tr": "İtilaf kuvvetlerinin Kirte köyünü ve Alçıtepe'yi almak için üçüncü denemesi dört saat süren bir topçu ateşiyle başladı. Saat 11'i biraz geçe toplar sustu; İngiliz askerleri tezahürat yaparak süngülerini siper kenarının üzerine kaldırdı. Amaç, Osmanlı askerlerini ön siperlere çekmekti; ardından bombardıman yeniden başladı. Öğle vakti İngiliz ve Fransız piyadeleri siperlerden çıktı. Merkezde 42. (Doğu Lancashire) Tümeni'nin Manchester taburları Osmanlı hattına girdi ve yaklaşık 900 metre ilerledi. Kanatlarda ise taarruz çöktü: 14. Sih Taburu Zığındere vadisinde biçildi, Kraliyet Deniz Tümeni'nin Collingwood Taburu neredeyse tamamen yok oldu, Fransızlar da Kerevizdere'de durduruldu. Osmanlı karşı taarruzları açıkta kalan merkezi vurdu ve İngilizler geri çekilmek zorunda kaldı. İngilizler yaklaşık 4.500, Fransızlar 2.000 kadar kayıp verdi. Osmanlı kayıpları da en az bu kadar ağırdı; bazı tahminlere göre 9.000 civarındaydı."
+      }
+    },
+    {
+      "date": "1915-06-06/1915-06-07",
+      "place": {
+        "en": "Hull and Ghent",
+        "tr": "Hull ve Gent"
+      },
+      "front": "air",
+      "importance": 1,
+      "title": {
+        "en": "Zeppelins over England, and the first airship shot down by an aeroplane",
+        "tr": "İngiltere üzerinde zeplinler ve bir uçağın düşürdüğü ilk zeplin"
+      },
+      "body": {
+        "en": "On the night of 6–7 June the German naval airship L 9 bombed Hull, on England's east coast, killing more than twenty civilians; angry crowds then attacked shops owned by people with German-sounding names. Only a week earlier, on 31 May, the army airship LZ 38 had made the first raid on London. The same night as the Hull raid, the British struck back over Belgium. Flight Sub-Lieutenant Reginald Warneford of the Royal Naval Air Service chased the army airship LZ 37 near Ghent, climbed above it in his small Morane monoplane and dropped his bombs onto its envelope. The Zeppelin exploded and fell onto a convent, and the blast flipped Warneford's aircraft over. It was the first airship destroyed in the air by an aeroplane. Other naval pilots destroyed LZ 38 in its shed at Evere, near Brussels. Warneford received the Victoria Cross, but was killed in a flying accident near Paris on 17 June.",
+        "tr": "6'yı 7 Haziran'a bağlayan gece Alman donanmasına ait L 9 zeplini İngiltere'nin doğu kıyısındaki Hull şehrini bombaladı ve yirmiden fazla sivili öldürdü; ardından öfkeli kalabalıklar Almanca isimli kişilere ait dükkânlara saldırdı. Bundan yalnızca bir hafta önce, 31 Mayıs'ta, Alman ordusunun LZ 38 zeplini Londra'ya ilk hava saldırısını yapmıştı. Hull baskınının yapıldığı gece İngilizler Belçika semalarında karşılık verdi. Kraliyet Deniz Hava Servisi'nden Pilot Asteğmen Reginald Warneford, Gent yakınlarında LZ 37 zeplinini kovaladı, küçük Morane tek kanatlı uçağıyla onun üzerine yükseldi ve bombalarını zeplinin gövdesine bıraktı. Zeplin infilak ederek bir manastırın üzerine düştü; patlamanın etkisiyle Warneford'un uçağı ters döndü. Bu, bir uçağın havada düşürdüğü ilk zeplindi. Aynı gece başka İngiliz deniz pilotları da LZ 38'i Brüksel yakınlarındaki Evere'de hangarında yok etti. Warneford Victoria Haçı ile ödüllendirildi, ancak 17 Haziran'da Paris yakınlarında bir uçuş kazasında öldü."
+      }
+    },
+    {
+      "date": "1915-06-09",
+      "place": {
+        "en": "Washington",
+        "tr": "Washington"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "Bryan resigns over the second Lusitania note",
+        "tr": "Bryan ikinci Lusitania notası yüzünden istifa ediyor"
+      },
+      "body": {
+        "en": "Nearly 1,200 people had died when a U-boat sank the liner *Lusitania* on 7 May, 128 of them Americans. President Woodrow Wilson's first note to Germany had demanded that Berlin disavow the attack and stop sinking passenger ships without warning. The German reply of 28 May was evasive, and Wilson drafted a second, firmer note. His Secretary of State, William Jennings Bryan, a Democrat with pacifist leanings, believed it would drag the United States towards war and that Americans should simply be warned off belligerent ships. He resigned on 8 June rather than sign it. The note went out on 9 June over the signature of his successor, Robert Lansing, insisting on “the rights of humanity”. Bryan's resignation showed how divided Americans still were; the note showed that Wilson would not let the submarine question drop.",
+        "tr": "Lusitania yolcu gemisi 7 Mayıs'ta bir Alman denizaltısı tarafından batırıldığında yaklaşık 1.200 kişi ölmüştü; bunların 128'i Amerikalıydı. Başkan Woodrow Wilson'ın Almanya'ya gönderdiği ilk nota, saldırının reddedilmesini ve yolcu gemilerinin uyarı yapılmadan batırılmasına son verilmesini istemişti. Berlin'in 28 Mayıs tarihli cevabı kaçamaklıydı; Wilson da ikinci ve daha sert bir nota hazırladı. Barışçı eğilimli Demokrat Dışişleri Bakanı William Jennings Bryan, bu notanın ABD'yi savaşa sürükleyeceğine, Amerikalıları savaşan devletlerin gemilerine binmemeleri konusunda uyarmanın yeterli olacağına inanıyordu. Notayı imzalamak yerine 8 Haziran'da istifa etti. Nota 9 Haziran'da halefi Robert Lansing'in imzasıyla gönderildi ve “insanlık hakları” üzerinde ısrar etti. Bryan'ın istifası Amerikan kamuoyunun hâlâ ne kadar bölünmüş olduğunu, nota ise Wilson'ın denizaltı meselesinin peşini bırakmayacağını gösterdi."
+      }
+    },
+    {
+      "date": "1915-06-21/1915-06-30",
+      "place": {
+        "en": "Kereves Dere, Helles front",
+        "tr": "Kerevizdere, Seddülbahir cephesi"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "The French at Kereves Dere; Gouraud wounded",
+        "tr": "Fransızlar Kerevizdere'de; Gouraud yaralanıyor"
+      },
+      "body": {
+        "en": "On the right of the Helles front, where the ground falls into the deep valley of Kereves Dere (Kerevizdere), the French Expeditionary Corps attacked again on 21 June. Its new commander, General Henri Gouraud, had massed his artillery on a narrow front. French and Senegalese infantry stormed the Ottoman strongpoint the French called the Haricot redoubt and held most of it against counter-attacks through the night. The fighting was costly on both sides. On 30 June a second attack took a stretch of trenches the French called the Quadrilateral. The same day a shell fired from the Asian shore burst beside Gouraud near the beach. His right arm had to be amputated, and he left the peninsula; General Maurice Bailloud took over. Gouraud would return to command in France and after the war became French High Commissioner in Syria and Lebanon.",
+        "tr": "Seddülbahir cephesinin sağ ucunda, arazinin derin Kerevizdere vadisine indiği kesimde Fransız Şark Seferi Kolordusu 21 Haziran'da yeniden taarruz etti. Kolordunun yeni komutanı General Henri Gouraud topçusunu dar bir cephede toplamıştı. Fransız ve Senegalli piyadeler, Fransızların “Haricot” (Fasulye) tabyası dediği Osmanlı mevzisine hücum etti ve gece boyunca gelen karşı taarruzlara rağmen tabyanın büyük kısmını elde tuttu. Muharebe iki taraf için de ağır kayıplara mal oldu. 30 Haziran'daki ikinci taarruzla Fransızlar “Dörtgen” adını verdikleri siper kesimini aldı. Aynı gün, Anadolu yakasından atılan bir top mermisi sahil yakınında Gouraud'nun yanı başında patladı. Sağ kolu kesilmek zorunda kalan general yarımadadan ayrıldı; yerine General Maurice Bailloud geçti. Gouraud daha sonra Fransa'da yeniden komuta üstlenecek, savaştan sonra da Fransa'nın Suriye ve Lübnan Yüksek Komiseri olacaktı."
+      }
+    },
+    {
+      "date": "1915-06-22",
+      "place": {
+        "en": "Lemberg (Lviv), Galicia",
+        "tr": "Lemberg (Lviv), Galiçya"
+      },
+      "front": "eastern",
+      "importance": 3,
+      "title": {
+        "en": "Lemberg falls back into Austrian hands",
+        "tr": "Lemberg yeniden Avusturya'nın elinde"
+      },
+      "body": {
+        "en": "After Przemyśl, Mackensen's army group turned on Lemberg (Lwów, today's Lviv), the capital of Austrian Galicia, lost to the Russians in September 1914. German and Austro-Hungarian troops broke the Russian line along the Gródek lakes west of the city in mid-June, and on 22 June Austro-Hungarian troops of Eduard von Böhm-Ermolli's Second Army entered Lemberg. Vienna celebrated; Kaiser Wilhelm II made Mackensen a field marshal. Since 2 May the Russian armies in Galicia had been pushed back some 200 kilometres and had lost hundreds of thousands of men, a great many of them as prisoners. The Russian Third and Eighth Armies were battered but not destroyed. The German supreme command under Erich von Falkenhayn now chose not to halt, but to turn the offensive north into Russian Poland, where the next blow would fall in July.",
+        "tr": "Przemyśl'den sonra Mackensen'in ordular grubu, Eylül 1914'te Rusların eline geçen Avusturya Galiçyası'nın başkenti Lemberg'e (Lwów, bugünkü Lviv) yöneldi. Alman ve Avusturya-Macaristan birlikleri haziran ortasında şehrin batısındaki Gródek gölleri hattında Rus savunmasını kırdı ve 22 Haziran'da Eduard von Böhm-Ermolli'nin 2. Ordusu'na bağlı Avusturya-Macaristan birlikleri Lemberg'e girdi. Viyana'da sevinç gösterileri yapıldı; II. Wilhelm, Mackensen'i mareşalliğe yükseltti. 2 Mayıs'tan bu yana Galiçya'daki Rus orduları yaklaşık 200 kilometre geri atılmış, çok büyük kısmı esir olmak üzere yüz binlerce asker kaybetmişti. Rus 3. ve 8. orduları ağır yara almış, fakat yok edilmemişti. Erich von Falkenhayn yönetimindeki Alman Başkomutanlığı durmak yerine taarruzu kuzeye, Rus Polonyası'na çevirmeye karar verdi; yeni darbe temmuzda gelecekti."
+      }
+    },
+    {
+      "date": "1915-06-23",
+      "place": {
+        "en": "Isonzo (Soča) river",
+        "tr": "İsonzo (Soča) Nehri"
+      },
+      "front": "italian",
+      "importance": 2,
+      "title": {
+        "en": "The First Battle of the Isonzo",
+        "tr": "Birinci İsonzo Muharebesi"
+      },
+      "body": {
+        "en": "Italy had entered the war a month earlier. Its chief of staff, General Luigi Cadorna, planned to break through on the Isonzo (Soča) river, along the eastern border with Austria-Hungary, and march on Trieste and Ljubljana. On 23 June his Second and Third Armies opened the First Battle of the Isonzo. They faced General Svetozar Boroević's Austro-Hungarian Fifth Army, dug in on the heights above the river: the bare limestone plateau of the Carso (Kras), the hills of the Gorizia bridgehead and Monte Sabotino. The Italians were short of heavy guns, of shells, even of tools to cut barbed wire. Attack after attack broke on the wire. When the battle ended on 7 July the Italians had gained almost nothing and lost about 15,000 men; the defenders lost about 10,000. It was the first of twelve battles on the Isonzo.",
+        "tr": "İtalya bir ay önce savaşa girmişti. Genelkurmay Başkanı General Luigi Cadorna, Avusturya-Macaristan'la doğu sınırını oluşturan İsonzo (Soča) Nehri boyunca yarma yapıp Trieste ve Ljubljana üzerine yürümeyi planlıyordu. 23 Haziran'da İtalyan 2. ve 3. orduları Birinci İsonzo Muharebesi'ni başlattı. Karşılarında General Svetozar Boroević'in Avusturya-Macaristan 5. Ordusu vardı ve nehre hâkim tepelere yerleşmişti: Karst (Carso) denilen çıplak kireçtaşı platosu, Gorizia köprübaşının tepeleri ve Sabotino Dağı. İtalyanların ağır topu, mermisi, hatta dikenli tel kesecek aleti bile yetersizdi. Taarruz dalgaları birbiri ardına tel örgülerde kırıldı. Muharebe 7 Temmuz'da sona erdiğinde İtalyanlar neredeyse hiç toprak kazanamamış, yaklaşık 15.000 kayıp vermişti; savunanların kaybı 10.000 civarındaydı. Bu, İsonzo boyunca yapılacak on iki muharebenin ilkiydi."
+      }
+    },
+    {
+      "date": "1915-06-28",
+      "place": {
+        "en": "Gully Ravine (Zığındere), Helles front",
+        "tr": "Zığındere, Seddülbahir cephesi"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "The battle of Gully Ravine (Zığındere) begins",
+        "tr": "Zığındere Muharebesi başlıyor"
+      },
+      "body": {
+        "en": "On 28 June the British attacked on the left of the Helles front, along the Aegean coast. The ground there was split by Gully Ravine (Zığındere), a steep, twisting gorge running up towards Krithia. After a morning bombardment, the 29th Division and an Indian brigade that included Gurkhas pushed along Gully Spur and up the ravine itself, took several lines of Ottoman trenches and advanced about 1,000 yards. On neighbouring Fir Tree Spur, where the guns had barely touched the Ottoman trenches, a brigade of Scottish Territorials from the 52nd (Lowland) Division was shot down in the open. The Ottoman command answered with counter-attack after counter-attack, mostly at night, from 29 June to 5 July. Wave after wave was cut down by rifles, machine guns and naval gunfire. Ottoman losses in the Zığındere fighting are usually put at 14,000–16,000; the British lost about 3,800. The dead lay between the lines for weeks.",
+        "tr": "28 Haziran'da İngilizler Seddülbahir cephesinin sol kanadında, Ege kıyısı boyunca taarruza geçti. Buradaki araziyi, Kirte'ye doğru kıvrılarak yükselen sarp bir vadi, Zığındere ikiye bölüyordu. Sabah yapılan topçu hazırlığının ardından 29. Tümen ve aralarında Gurkaların da bulunduğu bir Hint tugayı, vadinin batısındaki sırt boyunca ve vadinin içinde ilerledi; birkaç Osmanlı siper hattını düşürerek 900 metre kadar yol aldı. Doğudaki komşu sırtta ise Osmanlı siperleri topçu ateşinden neredeyse hiç etkilenmemişti; 52. (Lowland) Tümeni'nin İskoç gönüllülerinden oluşan bir tugayı açık arazide ağır kayıp verdi. Osmanlı komutanlığı 29 Haziran'dan 5 Temmuz'a kadar çoğu gece yapılan bir dizi karşı taarruzla cevap verdi. Dalga dalga ilerleyen birlikler tüfek, makineli tüfek ve gemi toplarının ateşiyle biçildi. Zığındere muharebelerindeki Osmanlı kayıpları genellikle 14.000 ile 16.000 arasında gösterilir; İngilizlerin kaybı 3.800 civarındaydı. Ölüler haftalarca iki hat arasında kaldı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "Deadlock at both bridgeheads. At Helles the Gully Ravine battle was still raging as the month ended, with Ottoman night counter-attacks against the new British line. At Anzac the Australians and New Zealanders held a narrow strip of ridges, in places only metres from the Ottoman trenches. Hamilton was asking London for fresh divisions and planning a new blow further north.",
+        "tr": "Her iki çıkarma bölgesinde de kilitlenme sürüyordu. Seddülbahir'de ay biterken Zığındere muharebesi devam ediyor, Osmanlı birlikleri yeni İngiliz hattına gece taarruzları yapıyordu. Arıburnu'nda Anzaklar, bazı noktalarda Osmanlı siperlerine yalnızca birkaç metre uzaklıktaki dar bir sırtlar şeridini tutuyordu. Hamilton Londra'dan yeni tümenler istiyor, daha kuzeyde yeni bir darbe planlıyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "Galicia was almost entirely back in Austro-Hungarian hands after the fall of Przemyśl and Lemberg. The Russian armies were falling back towards the Bug, short of shells and even of rifles. In June the Tsar dismissed his war minister, Vladimir Sukhomlinov, and appointed Alexei Polivanov. The Germans prepared to strike north into Russian Poland.",
+        "tr": "Przemyśl ve Lemberg'in düşmesinden sonra Galiçya neredeyse tamamen yeniden Avusturya-Macaristan'ın elindeydi. Rus orduları mermi, hatta tüfek sıkıntısı içinde Bug Nehri'ne doğru çekiliyordu. Çar haziranda Harbiye Nazırı Vladimir Suhomlinov'u görevden alıp yerine Aleksey Polivanov'u getirdi. Almanlar kuzeye, Rus Polonyası'na yönelecek yeni bir taarruz hazırlıyordu."
+      }
+    },
+    {
+      "front": "western",
+      "text": {
+        "en": "The French offensive in Artois, launched on 9 May against Vimy Ridge, was called off on 18 June after costing France about 100,000 casualties. The British made smaller, costly attacks at Givenchy and Bellewaarde in mid-June. Along the whole front both sides dug deeper and waited for more guns and shells.",
+        "tr": "Fransızların 9 Mayıs'ta Vimy sırtlarına karşı başlattığı Artois taarruzu, Fransa'ya yaklaşık 100.000 kayba mal olduktan sonra 18 Haziran'da durduruldu. İngilizler haziran ortasında Givenchy'de ve Bellewaarde'da daha küçük ama kanlı taarruzlar yaptı. Bütün cephe boyunca iki taraf da siperlerini derinleştiriyor, daha fazla top ve mermi bekliyordu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The First Battle of the Isonzo was still under way at the end of June, with the Italians making no real progress on the Carso plateau or before Gorizia. High in the Alps, along the Trentino and Carnia frontiers, both armies were fortifying passes and peaks for a mountain war.",
+        "tr": "Haziran sonunda Birinci İsonzo Muharebesi sürüyordu; İtalyanlar ne Karst platosunda ne de Gorizia önlerinde gerçek bir ilerleme sağlayabilmişti. Alplerin yükseklerinde, Trentino ve Karnia sınırlarında iki ordu da geçitleri ve zirveleri bir dağ savaşı için tahkim ediyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Townshend's division held Amara on the Tigris. On the Euphrates, a second British column under Major-General George Gorringe set out in late June through the marshes towards Nasiriyah, in summer heat that regularly passed 45°C in the shade.",
+        "tr": "Townshend'in tümeni Dicle üzerindeki Amare'yi tutuyordu. Fırat üzerinde ise Tümgeneral George Gorringe komutasındaki ikinci bir İngiliz kolu, haziran sonunda gölgede sık sık 45 dereceyi aşan yaz sıcağında bataklıkların içinden Nasıriye'ye doğru yola çıktı."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "After Russian troops and Armenian volunteer units reached Van in May, the Russians pushed west and north of Lake Van. The Ottoman Third Army, still rebuilding after the disaster of Sarıkamış, was gathering forces for a counter-stroke towards Malazgirt.",
+        "tr": "Mayısta Rus birlikleri ve Ermeni gönüllü birlikleri Van'a girdikten sonra Ruslar Van Gölü'nün batısına ve kuzeyine doğru ilerledi. Sarıkamış felaketinden sonra hâlâ toparlanmaya çalışan Osmanlı 3. Ordusu, Malazgirt yönünde bir karşı taarruz için kuvvet topluyordu."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "In German South West Africa, Louis Botha's South African columns were closing in on the last German forces in the north, around Otavi and Tsumeb. In Kamerun, British and French troops took the northern German stronghold of Garua on 10 June.",
+        "tr": "Alman Güneybatı Afrikası'nda Louis Botha'nın Güney Afrika kolları, kuzeyde Otavi ve Tsumeb çevresindeki son Alman kuvvetlerini kuşatmak üzereydi. Kamerun'da İngiliz ve Fransız birlikleri 10 Haziran'da kuzeydeki Alman kalesi Garua'yı ele geçirdi."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "British submarines kept raiding the Sea of Marmara. E11 slipped back to the Aegean in early June after three weeks inside, having sunk transports and torpedoed a ship alongside the quays of Istanbul. German U-boats had forced the big Allied warships to shelter at Mudros and Imbros.",
+        "tr": "İngiliz denizaltıları Marmara'daki akınlarını sürdürdü. E11, nakliye gemilerini batırdığı ve İstanbul rıhtımında bir gemiyi torpilediği üç haftalık akının ardından haziran başında Ege'ye geri döndü. Alman denizaltıları ise büyük İtilaf savaş gemilerini Mondros ve İmroz limanlarına sığınmaya zorlamıştı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Holding Gallipoli, deporting the Armenians",
+      "tr": "Çanakkale'de direniş, doğuda tehcir"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, June 1915 was a month of costly success. On the Gallipoli peninsula the Fifth Army held every line that mattered. At Helles the Southern Group under the German general Weber Paşa threw back the Krithia attack and then launched the Zığındere counter-attacks, which failed with terrible losses. At Arıburnu the Northern Group under Esat Paşa kept the Anzacs penned in, and on 1 June Mustafa Kemal, commander of the 19th Division, was promoted to colonel for his part in stopping the landing. Divisions were fed into the line from Thrace and Anatolia. Since the general mobilisation (*seferberlik*) of August 1914 the army had called up men from about 20 to 45, and many villages had lost almost all their working men. The state requisitioned grain, animals and carts under the war levy (*tekâlif-i harbiye*), and prices in the cities rose fast.\n\nBehind the lines the government pressed on with the deportation of the Armenians, which in June spread across the eastern provinces. Deportees were marched south in convoys, and very many were killed on the way or died of exhaustion, hunger and disease. Commonly cited estimates of Armenian deaths in 1915–16 range from about 600,000 to over 1 million, and some reach 1.5 million. Most genocide scholars, the International Association of Genocide Scholars and many states call these events genocide. The Republic of Turkey rejects that term: it describes the deportation as a wartime security measure taken in response to Armenian revolutionary activity and cooperation with Russia, above all at Van, and points to the heavy losses of Muslim civilians in the same region from war, flight and epidemics. Assyrian and Syriac Christians in Diyarbakır and Hakkari also suffered mass killings in 1915.",
+      "tr": "Osmanlı Devleti için 1915 Haziranı, bedeli ağır başarıların ayı oldu. Gelibolu Yarımadası'nda 5. Ordu önemli hatların hiçbirini kaptırmadı. Seddülbahir'de Alman General Weber Paşa komutasındaki Güney Grubu Kirte taarruzunu püskürttü, ardından Zığındere'de karşı taarruzlara girişti; bunlar korkunç kayıplarla sonuçsuz kaldı. Arıburnu'nda Esat Paşa'nın Kuzey Grubu Anzakları dar kıyı şeridinde tutmaya devam etti. 19. Tümen Komutanı Mustafa Kemal, çıkarmanın durdurulmasındaki payı nedeniyle 1 Haziran'da albaylığa (miralay) terfi etti. Trakya'dan ve Anadolu'dan getirilen tümenler birbiri ardına hatta sürüldü. Ağustos 1914'teki seferberlikten beri ordu yaklaşık 20 ile 45 yaş arasındaki erkekleri silah altına almıştı ve pek çok köyde çalışabilecek erkek kalmamıştı. Devlet tekâlif-i harbiye adı verilen savaş yükümlülükleriyle tahıla, hayvana ve arabaya el koyuyor, şehirlerde fiyatlar hızla yükseliyordu.\n\nCephe gerisinde hükümet Ermenilerin tehcirini sürdürüyordu; haziranda uygulama bütün doğu vilayetlerine yayıldı. Kafileler halinde güneye yürütülen sürgünlerin çok büyük bir kısmı yolda öldürüldü ya da yorgunluk, açlık ve salgınlar yüzünden hayatını kaybetti. 1915-1916'da ölen Ermenilerin sayısı için yaygın olarak verilen tahminler yaklaşık 600.000 ile 1 milyonun üzeri arasında değişir; bazı tahminler 1,5 milyona kadar çıkar. Soykırım araştırmacılarının çoğu, Uluslararası Soykırım Araştırmacıları Derneği ve birçok devlet bu olayları soykırım olarak nitelendirir. Türkiye Cumhuriyeti ise bu nitelendirmeyi reddeder: tehciri, Ermeni komitelerinin isyan hareketleri ve başta Van olmak üzere Rusya ile işbirliği karşısında alınmış bir savaş dönemi güvenlik tedbiri olarak tanımlar ve aynı bölgede savaş, göç ve salgınlar yüzünden hayatını kaybeden çok sayıdaki Müslüman sivile dikkat çeker. Diyarbakır ve Hakkâri'deki Süryani ve Asuri Hristiyanlar da 1915'te toplu katliamlara uğradı."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Robin Prior",
+      "work": "Gallipoli: The End of the Myth (2009)",
+      "text": {
+        "en": "Prior argues that the Helles battles of June and July were doomed before they began. The British and French never had enough guns, and above all not enough high-explosive shells, to destroy Ottoman trenches and machine guns, so each attack bought a few hundred yards at enormous cost. In his view, even the capture of Achi Baba would not have unlocked the Straits, and the whole campaign rested on a strategic illusion.",
+        "tr": "Prior'a göre haziran ve temmuzdaki Seddülbahir muharebeleri daha başlamadan kaybedilmişti. İngilizlerin ve Fransızların Osmanlı siperlerini ve makineli tüfeklerini yok edecek kadar topu, hele yeterli miktarda yüksek infilaklı mermisi hiç olmadı; bu yüzden her taarruz birkaç yüz metre karşılığında muazzam kayıplara mal oldu. Prior'a göre Alçıtepe alınsa bile Boğaz açılmayacaktı; bütün harekât stratejik bir yanılsamaya dayanıyordu."
+      }
+    },
+    {
+      "historian": "Edward J. Erickson",
+      "work": "Gallipoli: The Ottoman Campaign (2010)",
+      "text": {
+        "en": "Erickson presents the Ottoman Fifth Army as a capable, well-staffed force that learned quickly, but he does not hide its costly mistakes. At Zığındere, as at Arıburnu on 19 May, commanders tried to drive the enemy into the sea with massed infantry counter-attacks against entrenched troops backed by naval guns, and lost thousands of men for little gain. The lesson, he argues, pushed the Ottomans towards a more economical defence built on trenches, machine guns and artillery.",
+        "tr": "Erickson, Osmanlı 5. Ordusu'nu hızla öğrenen, kurmay kadrosu güçlü, yetenekli bir kuvvet olarak tanıtır; ancak pahalıya mal olan hatalarını da gizlemez. 19 Mayıs'ta Arıburnu'nda olduğu gibi Zığındere'de de komutanlar, gemi toplarıyla desteklenen ve siperlere yerleşmiş düşmanı kitle halindeki piyade karşı taarruzlarıyla denize dökmeye çalışmış, küçük kazançlar için binlerce asker kaybetmişti. Erickson'a göre bu ders Osmanlıları siperlere, makineli tüfeklere ve topçuya dayanan daha tutumlu bir savunmaya yöneltti."
+      }
+    },
+    {
+      "historian": "Norman Stone",
+      "work": "The Eastern Front 1914–1917 (1975)",
+      "text": {
+        "en": "Stone argues that Russia's defeats of 1915 were not simply the result of industrial backwardness. The front was short of shells partly because of poor organisation: large stocks of guns and ammunition sat in fortresses, and the War Ministry and the army command quarrelled over supply. In his reading, the German success in Galicia came from concentrated artillery, good railways and the Russian command's refusal to give up ground in time.",
+        "tr": "Stone'a göre Rusya'nın 1915 yenilgileri yalnızca sanayideki geriliğin sonucu değildi. Cephedeki mermi sıkıntısı kısmen kötü örgütlenmeden kaynaklanıyordu: büyük miktarda top ve cephane kalelerde bekliyor, Harbiye Nezareti ile ordu komutanlığı ikmal konusunda birbiriyle çekişiyordu. Stone'un yorumunda Almanların Galiçya'daki başarısı, yoğunlaştırılmış topçu ateşinden, iyi demiryollarından ve Rus komutanlığının toprak bırakmakta geç kalmasından kaynaklanıyordu."
+      }
+    },
+    {
+      "historian": "Mark Thompson",
+      "work": "The White War: Life and Death on the Italian Front 1915–1919 (2008)",
+      "text": {
+        "en": "Thompson portrays the first Isonzo battles as the opening of a national tragedy. Italy's leaders entered the war expecting a quick advance to Trieste, but the army had to attack uphill against an enemy entrenched on the Carso and the heights around Gorizia. Cadorna answered failure with harsh discipline and ever more frontal assaults, which Thompson traces both to the general's rigidity and to the political gamble Italy's government had made in May.",
+        "tr": "Thompson ilk İsonzo muharebelerini bir ulusal trajedinin başlangıcı olarak anlatır. İtalya'nın yöneticileri savaşa Trieste'ye hızla ulaşma beklentisiyle girmişti; oysa ordu, Karst platosuna ve Gorizia çevresindeki tepelere yerleşmiş bir düşmana yokuş yukarı saldırmak zorunda kaldı. Cadorna başarısızlıklara sert bir disiplinle ve giderek artan cephe taarruzlarıyla cevap verdi. Thompson bunu hem generalin katılığına hem de İtalyan hükümetinin mayısta giriştiği siyasi kumara bağlar."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Third Battle of Krithia, casualties (4 June)",
+        "tr": "Üçüncü Kirte Muharebesi kayıpları (4 Haziran)"
+      },
+      "value": {
+        "en": "c. 6,500 Allied; perhaps 9,000 Ottoman",
+        "tr": "İtilaf: yaklaşık 6.500; Osmanlı: belki 9.000"
+      },
+      "note": {
+        "en": "About 4,500 British and 2,000 French. Ottoman figures are less certain.",
+        "tr": "Yaklaşık 4.500 İngiliz ve 2.000 Fransız. Osmanlı rakamları daha belirsizdir."
+      }
+    },
+    {
+      "label": {
+        "en": "Gully Ravine / Zığındere, casualties (28 June–5 July)",
+        "tr": "Zığındere muharebeleri kayıpları (28 Haziran-5 Temmuz)"
+      },
+      "value": {
+        "en": "14,000–16,000 Ottoman; c. 3,800 British",
+        "tr": "Osmanlı: 14.000-16.000; İngiliz: yaklaşık 3.800"
+      },
+      "note": {
+        "en": "Most Ottoman losses came in the night counter-attacks of 29 June–5 July.",
+        "tr": "Osmanlı kayıplarının çoğu 29 Haziran-5 Temmuz arasındaki gece karşı taarruzlarında verildi."
+      }
+    },
+    {
+      "label": {
+        "en": "First Battle of the Isonzo, casualties",
+        "tr": "Birinci İsonzo Muharebesi kayıpları"
+      },
+      "value": {
+        "en": "c. 15,000 Italian; c. 10,000 Austro-Hungarian",
+        "tr": "İtalyan: yaklaşık 15.000; Avusturya-Macaristan: yaklaşık 10.000"
+      },
+      "note": {
+        "en": "23 June–7 July 1915.",
+        "tr": "23 Haziran-7 Temmuz 1915."
+      }
+    },
+    {
+      "label": {
+        "en": "French casualties in the Artois offensive (9 May–18 June)",
+        "tr": "Artois taarruzunda Fransız kayıpları (9 Mayıs-18 Haziran)"
+      },
+      "value": {
+        "en": "about 100,000",
+        "tr": "yaklaşık 100.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Armenian deaths, 1915–16 (estimates)",
+        "tr": "Ölen Ermeniler, 1915-1916 (tahminler)"
+      },
+      "value": {
+        "en": "about 600,000 to 1.5 million",
+        "tr": "yaklaşık 600.000 ile 1,5 milyon arası"
+      },
+      "note": {
+        "en": "Commonly cited range; estimates depend on pre-war population figures, which are themselves disputed.",
+        "tr": "Yaygın olarak verilen aralık; tahminler, kendisi de tartışmalı olan savaş öncesi nüfus rakamlarına göre değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Famine deaths in Greater Syria and Mount Lebanon, 1915–18",
+        "tr": "Büyük Suriye ve Lübnan Dağı'nda kıtlıkta ölenler, 1915-1918"
+      },
+      "value": {
+        "en": "hundreds of thousands",
+        "tr": "yüz binlerce"
+      },
+      "note": {
+        "en": "Estimates vary widely, commonly from about 300,000 to 500,000.",
+        "tr": "Tahminler çok farklıdır; genellikle 300.000 ile 500.000 arasında verilir."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Temporary Law of Deportation, Article 2",
+        "tr": "Tehcir Kanunu, 2. madde"
+      },
+      "text": {
+        "en": "[Army, corps and divisional commanders] may deport, individually or collectively, the inhabitants of villages and towns whom they suspect of espionage or treason, and settle them in other places.",
+        "tr": "[Ordu, kolordu ve tümen komutanları] casusluk ve ihanetlerinden şüphelendikleri köy ve kasaba halkını tek tek ya da toplu olarak başka yerlere sevk ve iskân ettirebilirler."
+      },
+      "original": "…casusluk ve hıyanetlerini hissettikleri kura ve kasabat ahalisini münferiden veya müctemian diğer mahallere sevk ve iskân ettirebilirler.",
+      "date": "1915-06-01",
+      "source": "Law of 27 May 1915 (14 Mayıs 1331), published in Takvim-i Vekayi on 1 June 1915 (19 Mayıs 1331)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "United States note to Germany, signed by Robert Lansing",
+        "tr": "ABD'nin Almanya'ya notası, Robert Lansing imzalı"
+      },
+      "text": {
+        "en": "The Government of the United States is contending for something much greater than mere rights of property or privileges of commerce. It is contending for nothing less high and sacred than the rights of humanity…",
+        "tr": "Birleşik Devletler Hükümeti, mülkiyet haklarından ya da ticari ayrıcalıklardan çok daha büyük bir şey için mücadele etmektedir. İnsanlık hakları kadar yüce ve kutsal bir şey için mücadele etmektedir…"
+      },
+      "date": "1915-06-09",
+      "source": "Second Lusitania note, 9 June 1915; Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Victoria Cross citation for Reginald Warneford",
+        "tr": "Reginald Warneford'un Victoria Haçı gerekçesi"
+      },
+      "text": {
+        "en": "For most conspicuous bravery on the 7th June, 1915, when he attacked and, single-handed, completely destroyed a Zeppelin in mid-air.",
+        "tr": "7 Haziran 1915'te bir zeplinle tek başına çarpışıp onu havada tamamen yok ederek gösterdiği olağanüstü cesaret için."
+      },
+      "date": "1915-06",
+      "source": "The London Gazette, June 1915 (VC citation)",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The 1915 deportation law named the Armenians as its target.",
+        "tr": "1915 Tehcir Kanunu hedef olarak Ermenilerin adını açıkça anıyordu."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The Temporary Law of 27 May 1915 is written in general terms. It lets army commanders deport the inhabitants of villages and towns suspected of espionage or treason, and it never mentions Armenians. The orders that applied it to the Armenians came from the Interior Ministry under Talat Paşa, and in practice it was used against Armenian communities across Anatolia, many of them far from any front. Historians therefore judge it by how it was carried out, not only by its wording.",
+        "tr": "27 Mayıs 1915 tarihli geçici kanun genel ifadelerle yazılmıştır: ordu komutanlarına casusluk veya ihanetinden şüphelenilen köy ve kasabaların halkını sevk etme yetkisi verir ve Ermenilerden hiç söz etmez. Kanunu Ermenilere uygulayan emirler Talat Paşa'nın başındaki Dahiliye Nezareti'nden çıktı; uygulamada kanun, çoğu herhangi bir cepheden çok uzakta yaşayan Anadolu'nun dört bir yanındaki Ermeni topluluklarına karşı kullanıldı. Bu yüzden tarihçiler kanunu yalnızca metnine göre değil, nasıl uygulandığına göre değerlendirir."
+      }
+    },
+    {
+      "claim": {
+        "en": "At Gallipoli, enemy fire was by far the main thing that took soldiers out of the line.",
+        "tr": "Çanakkale'de askerleri saf dışı bırakan başlıca etken açık ara düşman ateşiydi."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Battle casualties were enormous, but sickness removed at least as many men. Dysentery, enteric fever and other diseases, spread by flies, bad water and heat, emptied the Allied trenches steadily from June onwards, and the numbers evacuated sick rivalled or exceeded those evacuated wounded. The Ottoman army also lost many men to dysentery, typhus and other illnesses, although its medical records are less complete.",
+        "tr": "Muharebe kayıpları çok büyüktü, ama hastalıklar en az o kadar askeri saf dışı bıraktı. Sinekler, kirli su ve sıcakla yayılan dizanteri, tifo ve başka hastalıklar hazirandan itibaren İtilaf siperlerini durmadan boşalttı; hastalık yüzünden tahliye edilenlerin sayısı yaralı olarak tahliye edilenlerle boy ölçüştü, hatta onu aştı. Osmanlı ordusu da dizanteri, lekeli humma ve diğer hastalıklar yüzünden çok asker kaybetti; ancak onun sağlık kayıtları daha eksiktir."
+      }
+    },
+    {
+      "claim": {
+        "en": "Austria-Hungary won back Przemyśl and Lemberg on its own.",
+        "tr": "Avusturya-Macaristan, Przemyśl'i ve Lemberg'i tek başına geri aldı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Austro-Hungarian troops were first into Lemberg, and Vienna celebrated both victories as its own. But the offensive was planned and led by the Germans. August von Mackensen's German 11th Army broke the Russian line at Gorlice–Tarnów, German heavy artillery did much of the work, and Mackensen's German chief of staff, Hans von Seeckt, directed the army group. The campaign left Austria-Hungary ever more dependent on German command.",
+        "tr": "Lemberg'e ilk giren Avusturya-Macaristan birlikleriydi ve Viyana iki zaferi de kendi zaferi olarak kutladı. Ancak taarruzu Almanlar planlayıp yönetti. Gorlice-Tarnów'da Rus hattını August von Mackensen'in Alman 11. Ordusu yardı, işin büyük kısmını Alman ağır topçusu gördü ve ordular grubunu Mackensen'in Alman kurmay başkanı Hans von Seeckt yönetti. Harekât, Avusturya-Macaristan'ı Alman komutasına her zamankinden daha bağımlı hale getirdi."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Sir Ian Hamilton",
+        "tr": "Sir Ian Hamilton"
+      },
+      "role": {
+        "en": "Commander of the Allied Mediterranean Expeditionary Force at Gallipoli",
+        "tr": "Çanakkale'deki İtilaf Akdeniz Sefer Kuvveti'nin komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Aylmer Hunter-Weston",
+        "tr": "Aylmer Hunter-Weston"
+      },
+      "role": {
+        "en": "British VIII Corps commander at Helles; directed the Krithia and Gully Ravine attacks",
+        "tr": "Seddülbahir'deki İngiliz 8. Kolordu komutanı; Kirte ve Zığındere taarruzlarını yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Henri Gouraud",
+        "tr": "Henri Gouraud"
+      },
+      "role": {
+        "en": "Commander of the French Expeditionary Corps at Gallipoli; lost his right arm on 30 June",
+        "tr": "Çanakkale'deki Fransız Şark Seferi Kolordusu komutanı; 30 Haziran'da sağ kolunu kaybetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Otto Liman von Sanders",
+        "tr": "Liman von Sanders"
+      },
+      "role": {
+        "en": "German general commanding the Ottoman Fifth Army on the Gallipoli peninsula",
+        "tr": "Gelibolu Yarımadası'ndaki Osmanlı 5. Ordusu'nun Alman komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Mustafa Kemal",
+        "tr": "Mustafa Kemal"
+      },
+      "role": {
+        "en": "Commander of the 19th Division at Arıburnu; promoted to colonel on 1 June 1915",
+        "tr": "Arıburnu'ndaki 19. Tümen'in komutanı; 1 Haziran 1915'te albaylığa terfi etti"
+      }
+    },
+    {
+      "name": {
+        "en": "Talat Paşa",
+        "tr": "Talat Paşa"
+      },
+      "role": {
+        "en": "Ottoman Minister of the Interior; directed the deportation of the Armenians",
+        "tr": "Dahiliye Nazırı; Ermenilerin tehcirini yönetti"
+      }
+    },
+    {
+      "name": {
+        "en": "Cemal Paşa",
+        "tr": "Cemal Paşa"
+      },
+      "role": {
+        "en": "Minister of the Navy and Fourth Army commander, ruling Syria and Palestine",
+        "tr": "Bahriye Nazırı ve Suriye ile Filistin'i yöneten 4. Ordu Komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "August von Mackensen",
+        "tr": "August von Mackensen"
+      },
+      "role": {
+        "en": "German commander whose army group retook Przemyśl and Lemberg; field marshal from June 1915",
+        "tr": "Ordular grubu Przemyśl'i ve Lemberg'i geri alan Alman komutan; Haziran 1915'ten itibaren mareşal"
+      }
+    },
+    {
+      "name": {
+        "en": "Luigi Cadorna",
+        "tr": "Luigi Cadorna"
+      },
+      "role": {
+        "en": "Italian chief of staff who launched the first Isonzo offensive",
+        "tr": "İlk İsonzo taarruzunu başlatan İtalyan genelkurmay başkanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Svetozar Boroević",
+        "tr": "Svetozar Boroević"
+      },
+      "role": {
+        "en": "Austro-Hungarian general defending the Isonzo line with the Fifth Army",
+        "tr": "5. Ordu ile İsonzo hattını savunan Avusturya-Macaristan generali"
+      }
+    },
+    {
+      "name": {
+        "en": "Charles Townshend",
+        "tr": "Charles Townshend"
+      },
+      "role": {
+        "en": "British commander of the 6th (Poona) Division; took Amara on 3 June",
+        "tr": "İngiliz 6. (Poona) Tümeni komutanı; 3 Haziran'da Amare'yi aldı"
+      }
+    },
+    {
+      "name": {
+        "en": "Reginald Warneford",
+        "tr": "Reginald Warneford"
+      },
+      "role": {
+        "en": "Naval pilot who destroyed Zeppelin LZ 37 on 7 June; killed ten days later",
+        "tr": "7 Haziran'da LZ 37 zeplinini düşüren deniz pilotu; on gün sonra öldü"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Redoubt",
+        "tr": "Tabya"
+      },
+      "definition": {
+        "en": "A small, closed fortification, often a strongpoint in a trench line, built to be defended from every side.",
+        "tr": "Her yönden savunulacak biçimde yapılmış küçük, kapalı istihkâm; çoğu zaman bir siper hattının içindeki dayanak noktası."
+      }
+    },
+    {
+      "term": {
+        "en": "Enteric fever and dysentery",
+        "tr": "Tifo ve dizanteri"
+      },
+      "definition": {
+        "en": "Enteric fever is typhoid; dysentery is a severe infection of the bowel. Both spread through dirty water, food and flies, and both raged in the Gallipoli trenches.",
+        "tr": "Tifo ve ağır bir bağırsak enfeksiyonu olan dizanteri kirli su, yiyecek ve sineklerle yayılır; ikisi de Çanakkale siperlerinde salgın halindeydi."
+      }
+    },
+    {
+      "term": {
+        "en": "Seferberlik",
+        "tr": "Seferberlik"
+      },
+      "definition": {
+        "en": "General mobilisation: the call-up of men and the requisition of animals and goods for war. The Ottoman mobilisation began in August 1914.",
+        "tr": "Genel seferberlik: savaş için erkeklerin silah altına alınması, hayvan ve mallara el konulması. Osmanlı seferberliği Ağustos 1914'te başladı."
+      }
+    },
+    {
+      "term": {
+        "en": "Tekâlif-i harbiye",
+        "tr": "Tekâlif-i harbiye"
+      },
+      "definition": {
+        "en": "Ottoman wartime requisitions: grain, animals, carts and other goods taken for the army, usually against receipts that were paid late or never.",
+        "tr": "Savaş döneminde ordu için tahıla, hayvana, arabaya ve başka mallara el konulması; karşılığında verilen makbuzlar genellikle geç ödendi ya da hiç ödenmedi."
+      }
+    },
+    {
+      "term": {
+        "en": "Tehcir",
+        "tr": "Tehcir"
+      },
+      "definition": {
+        "en": "Ottoman term for forced deportation and resettlement, used for the law of May 1915 and for the deportation of the Armenians.",
+        "tr": "Zorla yerinden etme ve başka yere yerleştirme anlamına gelen Osmanlıca terim; Mayıs 1915 kanunu ve Ermenilerin sürgünü için kullanılır."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "year": "2009",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Gallipoli: The Ottoman Campaign",
+      "year": "2010",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "Gallipoli",
+      "year": "2011",
+      "publisher": "Profile Books"
+    },
+    {
+      "type": "book",
+      "author": "Tim Travers",
+      "title": "Gallipoli 1915",
+      "year": "2001",
+      "publisher": "Tempus"
+    },
+    {
+      "type": "book",
+      "author": "C. F. Aspinall-Oglander",
+      "title": "Military Operations: Gallipoli, vol. II (British official history)",
+      "year": "1932",
+      "publisher": "Heinemann"
+    },
+    {
+      "type": "book",
+      "author": "Otto Liman von Sanders",
+      "title": "Five Years in Turkey (Fünf Jahre Türkei, 1920)",
+      "year": "1927",
+      "publisher": "United States Naval Institute"
+    },
+    {
+      "type": "book",
+      "author": "Ian Hamilton",
+      "title": "Gallipoli Diary, 2 vols",
+      "year": "1920",
+      "publisher": "Edward Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Genelkurmay ATASE Başkanlığı",
+      "title": "Birinci Dünya Harbinde Türk Harbi, V. Cilt: Çanakkale Cephesi Harekâtı",
+      "publisher": "Genelkurmay Basımevi, Ankara"
+    },
+    {
+      "type": "book",
+      "author": "Andrew Mango",
+      "title": "Atatürk",
+      "year": "1999",
+      "publisher": "John Murray"
+    },
+    {
+      "type": "book",
+      "author": "Norman Stone",
+      "title": "The Eastern Front 1914–1917",
+      "year": "1975",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Germany Ascendant: The Eastern Front 1915",
+      "year": "2015",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Richard L. DiNardo",
+      "title": "Breakthrough: The Gorlice-Tarnow Campaign, 1915",
+      "year": "2010",
+      "publisher": "Praeger"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "John R. Schindler",
+      "title": "Isonzo: The Forgotten Sacrifice of the Great War",
+      "year": "2001",
+      "publisher": "Praeger"
+    },
+    {
+      "type": "book",
+      "author": "Charles Townshend",
+      "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921",
+      "year": "2010",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "F. J. Moberly",
+      "title": "The Campaign in Mesopotamia 1914–1918, vol. I (British official history)",
+      "year": "1923",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "Ian Castle",
+      "title": "London 1914–17: The Zeppelin Menace",
+      "year": "2008",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Arthur S. Link",
+      "title": "Wilson: The Struggle for Neutrality, 1914–1915",
+      "year": "1960",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "document",
+      "title": "Papers Relating to the Foreign Relations of the United States, 1915, Supplement: The World War (second Lusitania note, 9 June 1915)",
+      "year": "1928",
+      "publisher": "US Government Printing Office"
+    },
+    {
+      "type": "document",
+      "title": "Temporary Law of Deportation (Sevk ve İskân Kanunu), 27 May 1915, Takvim-i Vekayi, 1 June 1915"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Yiğit Akın",
+      "title": "When the War Came Home: The Ottomans' Great War and the Devastation of an Empire",
+      "year": "2018",
+      "publisher": "Stanford University Press"
+    },
+    {
+      "type": "article",
+      "author": "Zachary J. Foster",
+      "title": "The 1915 Locust Attack in Syria and Palestine and its Role in the Famine During the First World War",
+      "year": "2015",
+      "publisher": "Middle Eastern Studies, vol. 51, no. 3"
+    },
+    {
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide",
+      "year": "2015",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Taner Akçam",
+      "title": "The Young Turks' Crime Against Humanity",
+      "year": "2012",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Guenter Lewy",
+      "title": "The Armenian Massacres in Ottoman Turkey: A Disputed Genocide",
+      "year": "2005",
+      "publisher": "University of Utah Press"
+    },
+    {
+      "type": "book",
+      "author": "Kamuran Gürün",
+      "title": "Ermeni Dosyası",
+      "year": "1983",
+      "publisher": "Türk Tarih Kurumu"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Helles, High Summer",
+      "tr": "Seddülbahir'de Yaz"
+    },
+    "logline": {
+      "en": "From the bayonet ruse of 4 June to the night attacks in Zığındere, one June at Helles shows how heat, flies and machine guns locked the peninsula.",
+      "tr": "4 Haziran'daki süngü hilesinden Zığındere'deki gece taarruzlarına, Seddülbahir'de geçen bir haziran, sıcağın, sineğin ve makineli tüfeğin yarımadayı nasıl kilitlediğini gösteriyor."
+    },
+    "focus": "The Helles front in June 1915: the Third Battle of Krithia, trench life in the summer heat, the French attacks at Kereves Dere and the opening of Gully Ravine (Zığındere). Gallipoli is the month's defining Ottoman story and its battles and trench conditions are the best documented of the month. No verbatim dialogue from these days could be verified for this chapter, so the film uses narration and captions only, with no invented speech.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Helles front, British forward trenches below Achi Baba (Alçıtepe), late morning of 4 June 1915",
+        "place": {
+          "en": "Helles",
+          "tr": "Seddülbahir"
+        },
+        "date": "1915-06-04",
+        "time": "day",
+        "weather": "heat",
+        "visual": "Wide establishing shot: the long, bare slope rising towards the dark hump of Achi Baba, smoke rolling across it under a white-hot sky. Close on a line of British soldiers crouched in a trench, fixed bayonets glinting. The bombardment stops and silence falls. On an order the men cheer and lift their bayonets above the parapet, a row of blades in silhouette. Reverse shot: in the Ottoman trench, soldiers in kabalak helmets hurry forward to the firing step, and the shells come down again, filling the frame with black smoke.",
+        "cast": [
+          {
+            "id": "tommy",
+            "name": "British infantryman (42nd East Lancashire Division)",
+            "look": "Young man in sweat-stained khaki drill tunic and shorts, soft peaked cap with neck cloth, webbing, long bayoneted rifle; no steel helmet in 1915"
+          },
+          {
+            "id": "mehmetcik",
+            "name": "Ottoman infantryman",
+            "look": "Wiry soldier in khaki-brown tunic and puttees, cloth-wrapped kabalak helmet, bandolier across the chest, Mauser rifle"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Helles (Seddülbahir), 4 June 1915, a little after 11 a.m.",
+            "tr": "Seddülbahir, 4 Haziran 1915, saat 11'i biraz geçe"
+          },
+          {
+            "who": "narrator",
+            "en": "After four hours of shelling the British guns fall silent. The men cheer and raise their bayonets: a trick to draw the defenders forward.",
+            "tr": "Dört saatlik bombardımandan sonra İngiliz topları susar. Askerler bağırıp süngülerini kaldırır: savunanları ön siperlere çekmek için bir hile."
+          },
+          {
+            "who": "narrator",
+            "en": "Then the guns open again. At noon the whistles blow.",
+            "tr": "Sonra toplar yeniden gürler. Öğle vakti düdükler öter."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Krithia battlefield: the centre, Gully Ravine on the left and Kereves Dere on the right, noon to dusk, 4 June 1915",
+        "place": {
+          "en": "Krithia (Kirte)",
+          "tr": "Kirte"
+        },
+        "date": "1915-06-04",
+        "time": "dusk",
+        "weather": "heat",
+        "visual": "Low tracking shot: waves of infantry run through dry scrub and trampled wheat, some falling in silhouette against drifting smoke; the survivors leap into a captured Ottoman trench. Cut to the left flank: a narrow, twisting gully where turbaned Sikh soldiers are pinned under crossfire from the ridges. Cut to the right: French infantry halted before the deep valley of Kereves Dere. At dusk, under a red sky, Ottoman troops counter-attack along a communication trench, and the British in the centre fall back past their own dead.",
+        "cast": [
+          {
+            "id": "sikh",
+            "name": "Soldier of the 14th Sikhs",
+            "look": "Tall bearded soldier in khaki turban and tunic, puttees, bayoneted rifle"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In the centre, men of the 42nd Division break the Ottoman line and advance some 900 metres.",
+            "tr": "Merkezde 42. Tümen'in askerleri Osmanlı hattını yarar ve 900 metre kadar ilerler."
+          },
+          {
+            "who": "narrator",
+            "en": "On the flanks the attack dies: the 14th Sikhs in Gully Ravine, the French before Kereves Dere.",
+            "tr": "Kanatlarda taarruz söner: Zığındere'de 14. Sih Taburu, Kerevizdere önünde Fransızlar."
+          },
+          {
+            "who": "narrator",
+            "en": "By nightfall Ottoman counter-attacks force the centre back. Thousands have fallen on both sides for a few hundred metres.",
+            "tr": "Akşama doğru Osmanlı karşı taarruzları merkezi geri atar. Birkaç yüz metre için iki taraftan binlerce asker düşmüştür."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A front-line trench at Helles in mid-June 1915, midday, then night",
+        "place": {
+          "en": "Helles",
+          "tr": "Seddülbahir"
+        },
+        "date": "1915-06",
+        "time": "day",
+        "weather": "heat",
+        "visual": "Extreme close-up: a slab of bread and jam turning black with flies; a hand waves them off, and they settle again at once. Pull back: exhausted men in cut-down shorts doze in a thin strip of shade while a water can is passed along the trench, one mouthful each. A sick soldier, bent double, is helped towards the rear. In a periscope mirror, a few dozen metres away, the kabalak of an Ottoman sentry shows for an instant. Night falls: a flare hangs over the scrub and the unburied dead, bleaching both trench lines in cold white light.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Mid-June 1915. The thermometer passes 30°C.",
+            "tr": "Haziran ortası 1915. Termometre 30 dereceyi geçer."
+          },
+          {
+            "who": "narrator",
+            "en": "The dead between the lines cannot be buried. They breed flies by the million.",
+            "tr": "İki hat arasındaki ölüler gömülemez. Milyonlarca sinek onlardan ürer."
+          },
+          {
+            "who": "narrator",
+            "en": "The flies carry dysentery and typhoid. Soon sickness takes as many men out of the line as bullets do.",
+            "tr": "Sinekler dizanteri ve tifo taşır. Kısa süre sonra hastalık, kurşunlar kadar askeri saf dışı bırakır."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Kereves Dere on 21 June, then the crowded beach at Seddülbahir on 30 June 1915",
+        "place": {
+          "en": "Kereves Dere and Helles",
+          "tr": "Kerevizdere ve Seddülbahir"
+        },
+        "date": "1915-06-21/1915-06-30",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Wide shot: French and Senegalese infantry storm a hilltop redoubt through bursting shells, rifles and bayonets black against a curtain of dust. Cut to the beach at Seddülbahir, packed with crates, mule lines and tents. A tall, bearded French general in a képi walks among stretchers. Across the Straits a gun flashes on the Asian shore; a shell arcs over the water, a flash, a column of smoke, and orderlies run towards it.",
+        "cast": [
+          {
+            "id": "gouraud",
+            "name": "General Henri Gouraud",
+            "look": "French general, 48, tall and broad-shouldered, full dark beard, képi with general's oak-leaf braid, dark tunic, riding boots"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Kereves Dere (Kerevizdere), 21 June 1915",
+            "tr": "Kerevizdere, 21 Haziran 1915"
+          },
+          {
+            "who": "narrator",
+            "en": "The French storm the Haricot redoubt and hold most of it through the night.",
+            "tr": "Fransızlar Haricot tabyasına hücum eder ve büyük kısmını gece boyunca elde tutar."
+          },
+          {
+            "who": "narrator",
+            "en": "On 30 June a shell from the Asian shore wounds General Gouraud. He loses his right arm.",
+            "tr": "30 Haziran'da Anadolu yakasından atılan bir mermi General Gouraud'yu yaralar. Sağ kolunu kaybeder."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Gully Ravine (Zığındere): the British attack by day on 28 June, then Ottoman assembly positions and night counter-attacks until 5 July 1915",
+        "place": {
+          "en": "Gully Ravine (Zığındere)",
+          "tr": "Zığındere"
+        },
+        "date": "1915-06-28/1915-07-05",
+        "time": "night",
+        "weather": "clear",
+        "visual": "High shot down the twisting ravine, its sides pocked with dugouts, as British and Gurkha troops push up it in daylight. Night: in a dry streambed behind the Ottoman line, companies in kabalak helmets fix bayonets while officers in kalpaks move along the ranks by the glow of a shaded lantern. Flares rise and the lines surge forward, caught in the searchlight beams of warships offshore. Machine-gun muzzle flashes stutter in the dark and silhouettes fall. Grey dawn shows the scrub strewn with bodies, smoke drifting out over the sea.",
+        "cast": [
+          {
+            "id": "ottoman_officer",
+            "name": "Ottoman company officer",
+            "look": "Young officer in a dark astrakhan kalpak and belted khaki tunic, binoculars, drawn sword or pistol, moustache"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Gully Ravine (Zığındere), 28 June 1915",
+            "tr": "Zığındere, 28 Haziran 1915"
+          },
+          {
+            "who": "narrator",
+            "en": "The British push up the coast and the ravine, taking several lines of Ottoman trenches.",
+            "tr": "İngilizler kıyı boyunca ve vadinin içinde ilerleyip birkaç Osmanlı siper hattını düşürür."
+          },
+          {
+            "who": "narrator",
+            "en": "For a week the Ottomans counter-attack by night. Warship searchlights and machine guns cut them down.",
+            "tr": "Bir hafta boyunca Osmanlılar geceleri karşı taarruz eder. Gemi projektörleri ve makineli tüfekler onları biçer."
+          },
+          {
+            "who": "narrator",
+            "en": "Some 14,000 to 16,000 Ottoman soldiers fall at Zığındere. Helles is locked, and Hamilton turns north, towards Suvla and the heights of Sarı Bair.",
+            "tr": "Zığındere'de 14.000 ile 16.000 arasında Osmanlı askeri kayıp verilir. Seddülbahir kilitlenmiştir; Hamilton gözünü kuzeye, Suvla'ya ve Sarıbayır tepelerine çevirir."
+          }
+        ]
+      }
+    ]
+  }
+}

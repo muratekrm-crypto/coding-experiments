@@ -1,0 +1,1262 @@
+{
+  "id": "1918-03",
+  "title": {
+    "en": "Peace in the East, Storm in the West",
+    "tr": "Doğuda Barış, Batıda Fırtına"
+  },
+  "tagline": {
+    "en": "Russia signs away an empire, the Ottomans return to Erzurum, and Germany gambles everything on one last great offensive in the West.",
+    "tr": "Rusya bir imparatorluğu elden çıkarır, Osmanlı ordusu Erzurum'a döner, Almanya ise her şeyi Batı'daki son büyük taarruza yatırır."
+  },
+  "lead": {
+    "en": "March 1918 turned the war upside down twice. On 3 March Soviet Russia signed the Treaty of Brest-Litovsk, giving up Poland, the Baltic lands, Finland and Ukraine, and handing Kars, Ardahan and Batum back to the Ottoman Empire, which had lost them in 1878. In eastern Anatolia Ottoman troops re-entered Erzurum on 12 March and pushed on towards the old frontier, while at Trabzon their diplomats bargained with the new authorities of Transcaucasia. Freed in the East, Germany struck in the West. At 04:40 on 21 March thousands of guns opened the *Kaiserschlacht*, the Kaiser's Battle, and stormtroops came out of the fog to break the British Fifth Army. Within a week the Germans had advanced farther than any army on the Western Front since 1914, a giant gun was shelling Paris from over 100 km away, and at Doullens the Allies at last placed their armies under one coordinator, Ferdinand Foch. Meanwhile, in a Kansas army camp, a new influenza appeared.",
+    "tr": "Mart 1918, savaşın dengesini iki kez altüst etti. 3 Mart'ta Sovyet Rusya Brest-Litovsk Antlaşması'nı imzaladı; Polonya'dan, Baltık topraklarından, Finlandiya'dan ve Ukrayna'dan vazgeçti, 1878'de kaybedilen Kars, Ardahan ve Batum'u da Osmanlı Devleti'ne geri verdi. Doğu Anadolu'da Osmanlı birlikleri 12 Mart'ta Erzurum'a yeniden girdi ve eski sınıra doğru ilerlemeyi sürdürdü; Trabzon'da ise Osmanlı diplomatları Maverâ-yı Kafkas'ın yeni yöneticileriyle pazarlığa oturdu. Doğuda elleri serbest kalan Almanlar bu kez Batı'da saldırdı. 21 Mart sabahı saat 04.40'ta binlerce top “Kaiserschlacht”ı, yani İmparator Savaşı'nı başlattı; sisin içinden çıkan hücum kıtaları İngiliz 5. Ordusu'nu yardı. Bir hafta içinde Almanlar Batı Cephesi'nde 1914'ten beri hiçbir ordunun ilerleyemediği kadar ilerlemiş, yüz kilometreyi aşkın uzaklıktan ateş eden dev bir top Paris'i dövmeye başlamış, İtilaf Devletleri de Doullens'da ordularını nihayet tek bir eşgüdümcüye, Ferdinand Foch'a bırakmıştı. Bu sırada Kansas'taki bir ordu kampında yeni bir grip salgını baş gösteriyordu."
+  },
+  "context": {
+    "en": "As March began, Russia's war was over in all but name. Trotsky's policy of “neither war nor peace” had collapsed on 18 February, when German troops resumed their advance and met almost no resistance; the Bolsheviks gave in and accepted harsher terms than before. Romania, isolated by Russia's exit, had signed an armistice in December and now had to negotiate. Over the winter Germany had moved dozens of divisions from East to West, gaining a brief edge in numbers before the Americans arrived in strength. The Ottoman Empire had lost Baghdad and Jerusalem in 1917, but in February its Third Army had begun to retake eastern Anatolia as Russian units dissolved.",
+    "tr": "Mart başladığında Rusya'nın savaşı fiilen sona ermişti. Troçki'nin “ne savaş ne barış” politikası 18 Şubat'ta, Alman birlikleri neredeyse hiç direnişle karşılaşmadan yeniden ilerlemeye başlayınca çökmüştü; Bolşevikler boyun eğip öncekinden daha ağır şartları kabul ettiler. Rusya'nın savaştan çekilmesiyle yalnız kalan Romanya aralıkta ateşkes imzalamıştı ve şimdi barış görüşmesi yapmak zorundaydı. Almanya kış boyunca onlarca tümeni doğudan batıya taşımış, Amerikalılar büyük sayılarla gelmeden önce kısa süreli bir sayısal üstünlük elde etmişti. Osmanlı Devleti 1917'de Bağdat'ı ve Kudüs'ü kaybetmişti; ama şubatta 3. Ordu, dağılan Rus birliklerinin boşalttığı Doğu Anadolu'yu geri almaya başlamıştı."
+  },
+  "events": [
+    {
+      "date": "1918-03-03",
+      "place": {
+        "en": "Brest-Litovsk",
+        "tr": "Brest-Litovsk"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Russia signs the Treaty of Brest-Litovsk",
+        "tr": "Rusya Brest-Litovsk Antlaşması'nı imzalıyor"
+      },
+      "body": {
+        "en": "In the fortress of Brest-Litovsk, German headquarters on the old Eastern Front, a Soviet delegation led by Grigori Sokolnikov signed peace with Germany, Austria-Hungary, Bulgaria and the Ottoman Empire. The Bolsheviks had refused terms in February; the German advance that followed took Dvinsk, Pskov and Reval in days and changed their minds. Russia gave up Poland, Lithuania and Courland, left Livonia and Estonia to a German “police” occupation, accepted the independence of Finland and Ukraine and promised to demobilise its army and disarm its fleet. It lost about a third of its pre-war population, much of its best farmland and most of its coal and iron. Lenin argued that a “breathing space” was worth almost any price if it saved the revolution. Germany gained a vast sphere of influence in the East, but had to keep large forces, by many estimates close to a million men, there as occupiers.",
+        "tr": "Eski Doğu Cephesi'nde Alman karargâhı olarak kullanılan Brest-Litovsk kalesinde, Grigori Sokolnikov başkanlığındaki Sovyet heyeti Almanya, Avusturya-Macaristan, Bulgaristan ve Osmanlı Devleti ile barış imzaladı. Bolşevikler şubatta şartları reddetmişti; ardından gelen Alman ilerleyişi birkaç gün içinde Dvinsk'i, Pskov'u ve Reval'i (Tallinn) düşürünce fikir değiştirdiler. Rusya Polonya, Litvanya ve Kurland'dan vazgeçti; Livonya ile Estonya'yı Alman “inzibat” işgaline bıraktı, Finlandiya ile Ukrayna'nın bağımsızlığını kabul etti, ordusunu terhis etmeyi ve donanmasını silahsızlandırmayı üstlendi. Savaş öncesi nüfusunun yaklaşık üçte birini, en verimli tarım topraklarının büyük kısmını, kömür ve demir üretiminin çoğunu kaybetti. Lenin, devrimi kurtaracaksa bir “nefes alma payının” neredeyse her bedele değdiğini savundu. Almanya Doğu'da geniş bir nüfuz alanı kazandı; ama birçok tahmine göre bir milyona yakın askerini işgalci olarak orada tutmak zorunda kaldı."
+      }
+    },
+    {
+      "date": "1918-03-03",
+      "place": {
+        "en": "Brest-Litovsk and Istanbul",
+        "tr": "Brest-Litovsk ve İstanbul"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Article IV: Kars, Ardahan and Batum",
+        "tr": "4. madde: Kars, Ardahan ve Batum"
+      },
+      "body": {
+        "en": "For the Ottoman Empire the treaty's most important lines were in Article IV. Russia promised to evacuate the provinces of eastern Anatolia and to clear “without delay” the districts of Ardahan, Kars and Batum, which it had taken in the war of 1877–78. It would not interfere in their future, leaving their inhabitants to reorganise them “in agreement with the neighbouring States, especially with Turkey”. In Istanbul the three districts were known as the *Elviye-i Selâse*, the “Three Sanjaks”, and their return was hailed as the first real victory of the war won at the conference table. Grand Vizier Talat Paşa had followed the Caucasian question in person during the talks at Brest-Litovsk. But the promise had a catch. The authorities in Tiflis, who had not signed the treaty, refused to recognise it, and the vote on the districts' future was held only in the summer of 1918, under Ottoman military control.",
+        "tr": "Osmanlı Devleti açısından antlaşmanın en önemli satırları 4. maddedeydi. Rusya Doğu Anadolu vilayetlerini boşaltmayı ve 1877-78 Osmanlı-Rus Harbi'nde (93 Harbi) aldığı Ardahan, Kars ve Batum sancaklarını “derhal” tahliye etmeyi üstlendi. Bu sancakların geleceğine karışmayacak, yeni durumlarını “komşu devletlerle, özellikle Osmanlı Devleti ile anlaşarak” belirlemeyi ahaliye bırakacaktı. İstanbul'da “Elviye-i Selâse” (Üç Sancak) diye anılan bu toprakların geri dönüşü, savaşın masa başında kazanılan ilk gerçek zaferi olarak karşılandı. Sadrazam Talat Paşa, Brest-Litovsk görüşmeleri sırasında Kafkasya meselesini bizzat takip etmişti. Ancak vaadin bir şartı vardı: Antlaşmayı imzalamamış olan Tiflis yönetimi onu tanımayı reddetti. Üç sancağın geleceğini belirleyen halk oylaması ise ancak 1918 yazında, Osmanlı askerî denetimi altında yapılabildi."
+      }
+    },
+    {
+      "date": "1918-03-04/1918-03-11",
+      "place": {
+        "en": "Camp Funston, Kansas",
+        "tr": "Camp Funston, Kansas"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "Influenza breaks out at Camp Funston",
+        "tr": "Camp Funston'da grip salgını"
+      },
+      "body": {
+        "en": "At Camp Funston, a huge training camp at Fort Riley, Kansas, where tens of thousands of recruits were packed into barracks, a company cook named Albert Gitchell reported sick with fever, sore throat and aching limbs. Accounts date this to 4 or 11 March. Within hours dozens more followed, and within three weeks more than a thousand soldiers had been admitted to hospital. It is the first well-recorded outbreak of the pandemic later called “Spanish flu”, although historians still debate where the virus first emerged: rural Kansas, the British base at Étaples in France and northern China have all been proposed. Troop trains and transports soon carried it to other camps and across the Atlantic. The spring wave was relatively mild. The far deadlier second wave would come in the autumn of 1918.",
+        "tr": "Kansas'taki Fort Riley'de, on binlerce acemi erin koğuşlara doldurulduğu dev eğitim kampı Camp Funston'da bölük aşçısı Albert Gitchell ateş, boğaz ve kas ağrılarıyla revire başvurdu. Kaynaklar bunu 4 ya da 11 Mart'a tarihler. Birkaç saat içinde onlarca asker daha geldi; üç hafta içinde binden fazla asker hastaneye yatırılmıştı. Bu, sonradan “İspanyol gribi” adını alacak salgının iyi belgelenmiş ilk büyük olayıdır. Ancak virüsün ilk nerede ortaya çıktığı hâlâ tartışmalıdır: Kansas kırsalı, Fransa'daki Étaples İngiliz üssü ve Kuzey Çin ileri sürülen yerler arasındadır. Asker trenleri ve nakliye gemileri hastalığı kısa sürede başka kamplara ve Atlantik'in öte yakasına taşıdı. İlkbahar dalgası görece hafif geçti; asıl ölümcül ikinci dalga 1918 sonbaharında gelecekti."
+      }
+    },
+    {
+      "date": "1918-03-05",
+      "place": {
+        "en": "Buftea, near Bucharest",
+        "tr": "Buftea, Bükreş yakınları"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Romania accepts the preliminary Peace of Buftea",
+        "tr": "Romanya Buftea ön barışını kabul ediyor"
+      },
+      "body": {
+        "en": "Cut off by Russia's collapse, Romania had signed an armistice at Focșani in December 1917. Now, at Buftea, a small town outside occupied Bucharest, its government accepted a preliminary peace with the Central Powers. Germany's foreign secretary Richard von Kühlmann and Austria-Hungary's foreign minister Count Ottokar Czernin had come in person to force the pace. Romania agreed to give up Dobruja, to accept “rectifications” of its Carpathian border in Austria-Hungary's favour and to demobilise much of its army. General Alexandru Averescu's cabinet resigned rather than sign the final treaty, and in mid-March the pro-German conservative Alexandru Marghiloman became prime minister to complete it. The definitive Treaty of Bucharest followed on 7 May. King Ferdinand and the army remained in unoccupied Moldavia, humiliated but intact.",
+        "tr": "Rusya'nın çöküşüyle yalnız kalan Romanya, Aralık 1917'de Focşani'de ateşkes imzalamıştı. Şimdi işgal altındaki Bükreş'in hemen dışındaki küçük Buftea kasabasında Romanya hükûmeti İttifak Devletleri'yle ön barışı kabul etti. Almanya Dışişleri Bakanı Richard von Kühlmann ile Avusturya-Macaristan Dışişleri Bakanı Kont Ottokar Czernin süreci hızlandırmak için bizzat gelmişti. Romanya Dobruca'yı bırakmayı, Karpat sınırında Avusturya-Macaristan lehine “düzeltmeleri” kabul etmeyi ve ordusunun önemli bir kısmını terhis etmeyi üstlendi. General Alexandru Averescu'nun kabinesi kesin antlaşmayı imzalamaktansa istifa etti; mart ortasında Alman yanlısı muhafazakâr Alexandru Marghiloman işi tamamlamak üzere başbakan oldu. Kesin Bükreş Antlaşması 7 Mayıs'ta imzalanacaktı. Kral Ferdinand ve ordu, işgal edilmemiş Boğdan'da (Moldova) kaldı: aşağılanmış ama dağılmamış."
+      }
+    },
+    {
+      "date": "1918-03-12",
+      "place": {
+        "en": "Erzurum",
+        "tr": "Erzurum"
+      },
+      "front": "caucasus",
+      "importance": 3,
+      "title": {
+        "en": "The Ottoman army re-enters Erzurum",
+        "tr": "Osmanlı ordusu Erzurum'a yeniden giriyor"
+      },
+      "body": {
+        "en": "Two years after its fall to the Russians in February 1916, Erzurum was back in Ottoman hands. As the Russian Caucasus Army dissolved after the revolution, Mehmed Vehip Paşa's Third Army had advanced in February, retaking Erzincan and Trabzon. The defence of Erzurum was left to Armenian units and irregular bands, too few to hold the great fortress. On the afternoon of 12 March Kâzım Karabekir, commander of the I Caucasian Corps, entered the city with his headquarters. Before withdrawing, Armenian irregulars had killed Muslim civilians in and around Erzincan and Erzurum; a Russian officer serving in the city, Lieutenant-Colonel Tverdokhlebov, recorded such killings, and the high figures later published by Ottoman commissions remain disputed. Thousands of Armenian civilians, fearing revenge, fled east with the retreating troops. By the end of March the Ottoman army stood close to the frontier of 1914.",
+        "tr": "Şubat 1916'da Ruslara düşen Erzurum, iki yıl sonra yeniden Osmanlı idaresine geçti. Devrimden sonra Rus Kafkas Ordusu dağılırken Mehmed Vehip Paşa komutasındaki 3. Ordu şubatta ileri harekâta geçmiş, Erzincan'ı ve Trabzon'u geri almıştı. Erzurum'un savunması, büyük kaleyi tutmaya yetmeyecek sayıdaki Ermeni birliklerine ve çetelerine kalmıştı. 12 Mart öğleden sonra 1. Kafkas Kolordusu Komutanı Kâzım Karabekir karargâhıyla birlikte şehre girdi. Çekilmeden önce Ermeni çeteleri Erzincan ve Erzurum ile çevresinde Müslüman sivilleri öldürmüştü; şehirde görevli Rus subayı Yarbay Tverdohlebov bu cinayetleri kayda geçirdi, Osmanlı komisyonlarının sonradan yayımladığı yüksek rakamlar ise tartışmalıdır. İntikamdan korkan binlerce Ermeni sivil de çekilen birliklerle birlikte doğuya kaçtı. Mart sonunda Osmanlı ordusu 1914 sınırına yaklaşmıştı."
+      }
+    },
+    {
+      "date": "1918-03-14",
+      "place": {
+        "en": "Trabzon (Trebizond)",
+        "tr": "Trabzon"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Peace talks open at Trabzon",
+        "tr": "Trabzon Konferansı açılıyor"
+      },
+      "body": {
+        "en": "An Ottoman delegation under the navy minister Rauf (Orbay) Bey opened talks at Trabzon with a delegation of the Transcaucasian Seim, the assembly that had taken power in Tiflis after the Bolshevik coup. The Georgian Menshevik Akaki Chkhenkeli led it, with the Azerbaijani Khalil bey Khasmammadov and the Armenian Alexander Khatisian among its members. The two sides talked past each other. The Transcaucasians wanted a peace that ignored Brest-Litovsk, which they had not signed, and hoped to keep Kars and Batum. Rauf Bey insisted that Article IV was binding and that Istanbul could deal only with a state that had formally broken with Russia. Meanwhile the Ottoman army kept advancing. On 5 April Chkhenkeli accepted Brest-Litovsk as a basis for talks, but the Seim disowned him, and the conference broke up in mid-April.",
+        "tr": "Bahriye Nazırı Rauf (Orbay) Bey başkanlığındaki Osmanlı heyeti, Bolşevik darbesinden sonra Tiflis'te yönetimi üstlenen Maverâ-yı Kafkas Seymi'nin heyetiyle Trabzon'da görüşmelere başladı. Karşı heyete Gürcü Menşevik Akaki Çhenkeli başkanlık ediyordu; üyeleri arasında Azerbaycanlı Halil Bey Hasmemmedov ve Ermeni Aleksandr Hatisyan da vardı. Taraflar birbirini anlamıyordu. Kafkasyalılar imzalamadıkları Brest-Litovsk Antlaşması'nı yok sayan bir barış istiyor, Kars'ı ve Batum'u ellerinde tutmayı umuyorlardı. Rauf Bey ise 4. maddenin bağlayıcı olduğunu, İstanbul'un ancak Rusya'dan resmen ayrılmış bir devletle anlaşabileceğini söylüyordu. Bu sırada Osmanlı ordusu ilerlemeyi sürdürdü. 5 Nisan'da Çhenkeli Brest-Litovsk'u görüşmelerin temeli olarak kabul etti; fakat Seym onu yalanladı ve konferans nisan ortasında dağıldı."
+      }
+    },
+    {
+      "date": "1918-03-14/1918-03-16",
+      "place": {
+        "en": "Moscow",
+        "tr": "Moskova"
+      },
+      "front": "revolution",
+      "importance": 2,
+      "title": {
+        "en": "Moscow becomes the capital; the Soviets ratify the peace",
+        "tr": "Moskova başkent oluyor, Sovyetler barışı onaylıyor"
+      },
+      "body": {
+        "en": "Fearing that the Germans might yet march on Petrograd, the Soviet government moved to Moscow on 10–11 March, making the old city Russia's capital again after two centuries. There the Fourth Extraordinary Congress of Soviets met from 14 to 16 March and, after Lenin argued that Russia had no army left to fight with, ratified the treaty by a large majority. The Left Socialist Revolutionaries, the Bolsheviks' only coalition partners, voted against and left the government in protest. Trotsky, whose delaying tactics had failed, handed the foreign affairs commissariat to Georgy Chicherin and became People's Commissar for War, charged with building a new Red Army. The treaty ended Russia's war with Germany, but it did not bring peace: within weeks the country was sliding into civil war.",
+        "tr": "Almanların yine de Petrograd'a yürüyebileceğinden korkan Sovyet hükûmeti 10-11 Mart'ta Moskova'ya taşındı; eski şehir iki yüzyıl sonra yeniden Rusya'nın başkenti oldu. 14-16 Mart'ta burada toplanan Dördüncü Olağanüstü Sovyetler Kongresi, Lenin'in Rusya'nın savaşacak ordusu kalmadığını savunmasının ardından antlaşmayı büyük bir çoğunlukla onayladı. Bolşeviklerin tek koalisyon ortağı olan Sol Sosyalist Devrimciler aleyhte oy verdi ve protesto için hükûmetten çekildi. Oyalama taktiği başarısız olan Troçki, Dışişleri Halk Komiserliği'ni Georgi Çiçerin'e bıraktı ve yeni bir Kızıl Ordu kurmakla görevli Savaş Halk Komiseri oldu. Antlaşma Rusya'nın Almanya ile savaşını bitirdi, ama barış getirmedi: Birkaç hafta içinde ülke iç savaşa sürükleniyordu."
+      }
+    },
+    {
+      "date": "1918-03-21",
+      "time": "04:40",
+      "place": {
+        "en": "Between Arras and La Fère, Somme",
+        "tr": "Arras ile La Fère arası, Somme"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Operation Michael: the Kaiser's Battle begins",
+        "tr": "Michael Harekâtı: İmparator Savaşı başlıyor"
+      },
+      "body": {
+        "en": "At 04:40 German artillery opened fire along some 80 km of the British front between Arras and La Fère. The fire plan was the work of Colonel Georg Bruchmüller: about 6,500 guns and 3,500 trench mortars fired well over a million shells in five hours, mixing gas and high explosive to blind batteries, cut telephone lines and stun the infantry, then moving forward as a rolling barrage. At 09:40 the infantry advanced, led by stormtroops, small assault groups with light machine guns, flamethrowers and grenades, trained to bypass strong points and keep moving. A thick morning fog hid them. General Hubert Gough's Fifth Army, holding the longest sector with the fewest men and with its defences unfinished, lost its forward zone within hours. By nightfall the British had lost about 38,500 men, some 21,000 of them prisoners. German losses were around 40,000.",
+        "tr": "Saat 04.40'ta Alman topçusu, Arras ile La Fère arasındaki 80 kilometrelik İngiliz cephesi boyunca ateş açtı. Ateş planı Albay Georg Bruchmüller'in eseriydi: Yaklaşık 6.500 top ve 3.500 siper havanı beş saatte bir milyonu aşkın mermi attı. Zehirli gaz ile yüksek tahripli mermiler karıştırılarak bataryalar körleştirildi, telefon hatları koparıldı, piyade sersemletildi; ardından ateş perdesi ileri kaydırıldı. Saat 09.40'ta piyade hücuma kalktı. Önde hafif makineli tüfek, alev makinesi ve el bombasıyla donatılmış, dayanak noktalarını atlayıp ilerlemeyi sürdürmek üzere eğitilmiş küçük hücum grupları, yani hücum kıtaları vardı. Yoğun sabah sisi onları gizledi. En uzun kesimi en az askerle ve yarım kalmış mevzilerle tutan General Hubert Gough'un 5. Ordusu, ileri savunma bölgesini birkaç saat içinde kaybetti. Akşam olduğunda İngilizlerin kaybı, yaklaşık 21.000'i esir olmak üzere 38.500 kadardı. Almanların kaybı da 40.000 civarındaydı."
+      }
+    },
+    {
+      "date": "1918-03-21/1918-04-02",
+      "place": {
+        "en": "Es Salt and Amman, east of the Jordan",
+        "tr": "Salt ve Amman, Şeria Nehri'nin doğusu"
+      },
+      "front": "palestine",
+      "importance": 2,
+      "title": {
+        "en": "Allenby's first raid across the Jordan fails at Amman",
+        "tr": "Allenby'nin Şeria ötesine ilk akını Amman'da başarısız oluyor"
+      },
+      "body": {
+        "en": "In Palestine General Sir Edmund Allenby sent a raiding force across the Jordan to cut the Hejaz railway at Amman and to help the Arab Revolt's forces further south. The first attempts to cross the flooded river began on the night of 21–22 March in heavy rain. British, Australian and New Zealand troops took Es Salt on 25 March and reached Amman on 27 March, but there Ottoman and German defenders, reinforced by rail, held the heights around the town. Rain turned the tracks to mud, and guns and supplies could not be brought up. After four days of costly attacks the raiders withdrew, and by 2 April they were back west of the river. For Liman von Sanders, who had replaced Falkenhayn at the head of the Yıldırım Army Group at the beginning of March, and for the Fourth Army of the younger Cemal Paşa, it was a clear defensive success.",
+        "tr": "Filistin'de General Sir Edmund Allenby, Amman'da Hicaz Demiryolu'nu kesmek ve daha güneydeki Arap İsyanı kuvvetlerine yardım etmek için Şeria (Ürdün) Nehri'nin ötesine bir akın kuvveti gönderdi. Taşkın hâlindeki nehri geçme girişimleri 21-22 Mart gecesi sağanak altında başladı. İngiliz, Avustralyalı ve Yeni Zelandalı birlikler 25 Mart'ta Salt'ı aldı ve 27 Mart'ta Amman önlerine ulaştı. Ama burada demiryoluyla takviye edilen Osmanlı ve Alman savunucular kasabayı çevreleyen tepeleri tuttu. Yağmur yolları çamura çevirdi; toplar ve ikmal ileri taşınamadı. Dört gün süren kanlı hücumlardan sonra akıncılar geri çekildi ve 2 Nisan'a kadar nehrin batısına döndü. Mart başında Falkenhayn'ın yerine Yıldırım Orduları Grubu'nun başına geçen Liman von Sanders ve Küçük Cemal Paşa'nın 4. Ordusu için bu, açık bir savunma başarısıydı."
+      }
+    },
+    {
+      "date": "1918-03-23",
+      "place": {
+        "en": "Paris",
+        "tr": "Paris"
+      },
+      "front": "science-tech",
+      "importance": 2,
+      "title": {
+        "en": "The Paris Gun opens fire",
+        "tr": "Paris Topu ateş açıyor"
+      },
+      "body": {
+        "en": "Shortly after 7 a.m. a shell exploded on the Quai de la Seine in north-eastern Paris. More followed at intervals of about a quarter of an hour, yet no aircraft could be seen. Parisians at first suspected high-flying bombers; within a day French experts worked out that the city was being shelled by a gun. The Krupp-built *Paris-Geschütz* was firing from a wooded hill near Crépy, north-west of Laon, about 120 km away. Its shells climbed some 40 km, higher than any man-made object before, and took about three minutes to arrive. On Good Friday, 29 March, a shell struck the church of Saint-Gervais during the afternoon service and brought down part of the vault: between 88 and 91 people died, many of them women. Between March and August the long-range guns killed about 250 Parisians. They were weapons of terror, of no real military consequence.",
+        "tr": "Sabah saat 7'yi biraz geçe Paris'in kuzeydoğusunda, Quai de la Seine'de bir mermi patladı. Yaklaşık çeyrek saat arayla yenileri geldi; oysa gökyüzünde hiçbir uçak görünmüyordu. Parisliler önce çok yüksekten uçan bombardıman uçaklarından şüphelendi; bir gün içinde Fransız uzmanlar şehrin bir topla dövüldüğünü anladı. Krupp'un ürettiği “Paris-Geschütz”, Laon'un kuzeybatısında, Crépy yakınlarındaki ağaçlık bir tepeden, yaklaşık 120 kilometre öteden ateş ediyordu. Mermileri o güne dek insan eliyle yapılmış hiçbir şeyin çıkmadığı 40 kilometre kadar yüksekliğe tırmanıyor, hedefe yaklaşık üç dakikada ulaşıyordu. Kutsal Cuma günü, 29 Mart'ta, bir mermi öğleden sonraki ayin sırasında Saint-Gervais Kilisesi'ne isabet etti ve tonozun bir bölümünü çökertti: Çoğu kadın, 88 ila 91 kişi öldü. Mart-ağustos arasında bu uzun menzilli toplar yaklaşık 250 Parisliyi öldürdü. Askerî bir sonuç doğurmayan birer korku silahıydılar."
+      }
+    },
+    {
+      "date": "1918-03-24/1918-03-27",
+      "place": {
+        "en": "Péronne, Bapaume, Albert and Montdidier",
+        "tr": "Péronne, Bapaume, Albert ve Montdidier"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Retreat across the old Somme battlefield",
+        "tr": "Eski Somme savaş alanında geri çekiliş"
+      },
+      "body": {
+        "en": "Oskar von Hutier's Eighteenth Army drove the Fifth Army back across the Somme, while the German Seventeenth and Second Armies pressed Julian Byng's Third Army further north. Péronne and Bapaume fell on 24 March, Albert on 26 March and Montdidier on 27 March. Ground bought at enormous cost in 1916 was lost in days. The retreat opened a gap between the British and the French. Late on 24 March, at Dury, Pétain told Haig that if the Germans pushed on he would have to cover Paris first; Haig concluded that the two armies might be forced apart, with the British falling back on the Channel ports. Historians still argue about what exactly Pétain said and meant, but the fear of separation was real. It sent the politicians hurrying to a meeting at Doullens.",
+        "tr": "Oskar von Hutier'in 18. Ordusu İngiliz 5. Ordusu'nu Somme Nehri'nin gerisine sürerken, daha kuzeyde 17. ve 2. Alman orduları Julian Byng'in 3. Ordusu'nu sıkıştırdı. Péronne ve Bapaume 24 Mart'ta, Albert 26 Mart'ta, Montdidier 27 Mart'ta düştü. 1916'da korkunç bedellerle kazanılmış topraklar birkaç günde elden çıktı. Geri çekiliş İngiliz ve Fransız orduları arasında bir boşluk açtı. 24 Mart gecesi Dury'de Pétain, Almanlar ilerlemeyi sürdürürse önce Paris'i korumak zorunda kalacağını Haig'e söyledi; Haig iki ordunun birbirinden koparılabileceği ve İngilizlerin Manş limanlarına çekilmek zorunda kalacağı sonucuna vardı. Pétain'in tam olarak ne dediği ve ne kastettiği hâlâ tartışılıyor, ama kopma korkusu gerçekti. Bu korku siyasetçileri aceleyle Doullens'daki toplantıya götürdü."
+      }
+    },
+    {
+      "date": "1918-03-26",
+      "place": {
+        "en": "Doullens town hall, north of Amiens",
+        "tr": "Doullens belediye binası, Amiens'in kuzeyi"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Doullens: Foch is made coordinator of the Allied armies",
+        "tr": "Doullens: Foch müttefik ordularının eşgüdümcüsü oluyor"
+      },
+      "body": {
+        "en": "Around midday French and British leaders met in the town hall of Doullens, a small town north of Amiens. President Raymond Poincaré chaired. Prime Minister Georges Clemenceau, Pétain, Foch and the armaments minister Louis Loucheur sat for France; Lord Milner of the War Cabinet, Haig and the Chief of the Imperial General Staff, Sir Henry Wilson, for Britain. Amiens, the rail junction that linked the two armies, was in danger. Pétain was gloomy; Foch insisted that they must fight where they stood and give up no more ground. Milner and Clemenceau agreed on a text and Haig accepted it: Foch was “charged by the British and French Governments to coordinate the action of the Allied armies on the Western Front”. This was not yet supreme command, only coordination by persuasion, but for the first time one man could send reserves wherever both armies needed them.",
+        "tr": "Öğle saatlerinde Fransız ve İngiliz liderler, Amiens'in kuzeyindeki küçük Doullens kasabasının belediye binasında toplandı. Toplantıya Cumhurbaşkanı Raymond Poincaré başkanlık etti. Fransa adına Başbakan Georges Clemenceau, Pétain, Foch ve Silahlanma Bakanı Louis Loucheur; İngiltere adına Savaş Kabinesi üyesi Lord Milner, Haig ve İmparatorluk Genelkurmay Başkanı Sir Henry Wilson masadaydı. İki orduyu birbirine bağlayan demiryolu kavşağı Amiens tehlikedeydi. Pétain karamsardı; Foch ise bulundukları yerde savaşmaları ve tek adım daha geri çekilmemeleri gerektiğinde direndi. Milner ile Clemenceau bir metinde uzlaştı, Haig de kabul etti: Foch, “İngiliz ve Fransız hükûmetlerince Batı Cephesi'ndeki müttefik orduların harekâtını koordine etmekle” görevlendirildi. Bu henüz başkomutanlık değil, ikna yoluyla yürütülecek bir eşgüdümdü; ama ilk kez tek bir adam yedekleri iki ordunun da ihtiyaç duyduğu yere gönderebilecekti."
+      }
+    },
+    {
+      "date": "1918-03-26",
+      "place": {
+        "en": "Khan al-Baghdadi, on the Euphrates",
+        "tr": "Han Bağdadi, Fırat kıyısı"
+      },
+      "front": "mesopotamia",
+      "importance": 1,
+      "title": {
+        "en": "Khan al-Baghdadi: an Ottoman force trapped on the Euphrates",
+        "tr": "Han Bağdadi: Fırat'ta kuşatılan Osmanlı kuvveti"
+      },
+      "body": {
+        "en": "On the Euphrates, north-west of Baghdad, the British pushed upriver from Hit, which the Ottomans had abandoned earlier in the month. At Khan al-Baghdadi Major-General Sir Harry Brooking's 15th Indian Division pinned the Ottoman garrison from the front while armoured cars and cavalry swung round behind it to block the road to the north-west. When the defenders tried to fall back, they found the way closed. Around 5,000 Ottoman soldiers surrendered, together with their guns and stores. The pursuit continued up the river towards Ana. It was one of the most complete small victories of the Mesopotamian campaign, and a sign of how thinly stretched Halil Paşa's Sixth Army had become while Istanbul's attention turned to the Caucasus.",
+        "tr": "Bağdat'ın kuzeybatısında, Fırat üzerinde İngilizler, Osmanlı birliklerinin ay başında boşalttığı Hit'ten nehir boyunca ilerledi. Han Bağdadi'de Tümgeneral Sir Harry Brooking'in 15. Hint Tümeni Osmanlı birliğini cepheden tutarken zırhlı otomobiller ve süvariler arkaya dolanıp kuzeybatıya giden yolu kesti. Savunucular geri çekilmeye çalıştığında yolun kapandığını gördü. Yaklaşık 5.000 Osmanlı askeri, topları ve ikmal maddeleriyle birlikte esir düştü. Takip nehir boyunca Ane'ye doğru sürdü. Bu, Irak Cephesi'nin en eksiksiz küçük zaferlerinden biriydi. İstanbul'un dikkati Kafkasya'ya kayarken Halil Paşa'nın 6. Ordusu'nun ne kadar zayıf düştüğünü de açıkça gösteriyordu."
+      }
+    },
+    {
+      "date": "1918-03-28",
+      "place": {
+        "en": "Clermont-sur-Oise",
+        "tr": "Clermont-sur-Oise"
+      },
+      "front": "western",
+      "importance": 1,
+      "title": {
+        "en": "Pershing offers Foch “all that we have”",
+        "tr": "Pershing Foch'a “neyimiz varsa” sunuyor"
+      },
+      "body": {
+        "en": "General John J. Pershing had insisted since 1917 that American troops must fight as an independent American army, not be fed piecemeal into British and French units. On 28 March, with the Germans nearing Amiens, he drove to Foch's headquarters at Clermont-sur-Oise and, speaking in French, offered his divisions for the battle. By his own account he said that infantry, artillery and aviation, “all that we have”, were Foch's to use as he wished. The gesture was generous and widely publicised, but in practice the Americans in France were still few and largely untrained, and only a handful of their divisions were ready for the line. The 1st Division moved to the Picardy front in April, and in May it would make the first American attack of the war at Cantigny.",
+        "tr": "General John J. Pershing, 1917'den beri Amerikan askerlerinin İngiliz ve Fransız birliklerine parça parça dağıtılmadan, bağımsız bir Amerikan ordusu olarak savaşması gerektiğinde ısrar ediyordu. 28 Mart'ta, Almanlar Amiens'e yaklaşırken, Clermont-sur-Oise'deki Foch karargâhına gitti ve Fransızca konuşarak tümenlerini muharebe için önerdi. Kendi anlatımına göre piyadenin, topçunun, havacılığın, kısacası “neyimiz varsa” Foch'un emrinde olduğunu söyledi. Jest cömertti ve geniş yankı uyandırdı; ama Fransa'daki Amerikalılar henüz azdı, çoğu eğitimsizdi ve cepheye girmeye hazır tümenleri bir elin parmaklarını geçmiyordu. 1. Tümen nisanda Picardie cephesine kaydırıldı; mayısta savaşın ilk Amerikan taarruzunu Cantigny'de yapacaktı."
+      }
+    },
+    {
+      "date": "1918-03-28/1918-03-30",
+      "place": {
+        "en": "Arras and Moreuil Wood",
+        "tr": "Arras ve Moreuil Ormanı"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Michael runs out of breath",
+        "tr": "Michael Harekâtı nefessiz kalıyor"
+      },
+      "body": {
+        "en": "Ludendorff had no fixed objective beyond breaking through and exploiting success, and his armies were now spreading out in different directions. On 28 March he launched Operation Mars against the British Third Army around Arras, hoping to widen the breach northwards. Here the British defences were deeper and better manned, and the attack failed with heavy losses in a single day. In the south the drive on Amiens was slowing: exhausted German troops had outrun their artillery, and some stopped to plunder British supply dumps full of food, drink and boots. On 30 March, at Moreuil Wood south-east of Amiens, the Canadian Cavalry Brigade charged and helped to retake the wood; Lieutenant Gordon Flowerdew won a posthumous Victoria Cross. Michael would be halted in the first days of April, a few miles short of Amiens.",
+        "tr": "Ludendorff'un cepheyi yarmak ve başarıyı genişletmek dışında belirli bir hedefi yoktu; orduları şimdi farklı yönlere dağılıyordu. 28 Mart'ta, gediği kuzeye doğru genişletmek umuduyla Arras çevresinde İngiliz 3. Ordusu'na karşı Mars Harekâtı'nı başlattı. Burada İngiliz savunması daha derin ve daha kalabalıktı; hücum tek günde ağır kayıplarla başarısız oldu. Güneyde Amiens'e yönelik ilerleyiş yavaşlıyordu: Bitkin Alman askerleri topçularının önüne geçmişti, bazıları da yiyecek, içki ve postal dolu İngiliz ikmal depolarını yağmalamak için duruyordu. 30 Mart'ta Amiens'in güneydoğusundaki Moreuil Ormanı'nda Kanada Süvari Tugayı hücuma kalkarak ormanın geri alınmasına yardım etti; Teğmen Gordon Flowerdew ölümünden sonra Victoria Haçı aldı. Michael Harekâtı nisanın ilk günlerinde, Amiens'e birkaç kilometre kala durdurulacaktı."
+      }
+    },
+    {
+      "date": "1918-03-30/1918-04-02",
+      "place": {
+        "en": "Baku",
+        "tr": "Bakü"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "The “March Days” in Baku",
+        "tr": "Bakü'de “Mart Olayları”"
+      },
+      "body": {
+        "en": "In Baku, the oil city on the Caspian, a clash between the Bolshevik-led Baku Soviet and the Muslim Musavat party turned into mass violence. The spark was a dispute over the disarming of a Muslim unit at the end of March. The Soviet, headed by Stepan Shaumian, used Red Guards and the armed units of the Armenian Revolutionary Federation (the Dashnaks) against the Muslim quarters, which were also shelled from ships in the bay. Over three days thousands of Azerbaijani and other Muslim civilians were killed; commonly cited estimates range from about 3,000 to 12,000. Many more fled the city. The Bolsheviks gained control of Baku, but the killings hardened Muslim opinion across Transcaucasia and fed appeals to Istanbul for help. They were remembered in turn when Armenians in Baku were killed after the Ottoman-led Army of Islam took the city in September 1918.",
+        "tr": "Hazar kıyısındaki petrol şehri Bakü'de, Bolşeviklerin yönettiği Bakü Sovyeti ile Müslüman Müsavat Partisi arasındaki çatışma kitlesel bir şiddete dönüştü. Kıvılcım, mart sonunda bir Müslüman birliğinin silahsızlandırılması üzerine çıkan anlaşmazlıktı. Stepan Şaumyan başkanlığındaki Sovyet, Kızıl Muhafızları ve Ermeni Devrimci Federasyonu'nun (Taşnaksutyun) silahlı birliklerini Müslüman mahallelerine karşı kullandı; bu mahalleler körfezdeki gemilerden de topa tutuldu. Üç gün içinde binlerce Azerbaycanlı ve başka Müslüman sivil öldürüldü; yaygın olarak aktarılan tahminler 3.000 ile 12.000 arasında değişir. Çok daha fazlası şehirden kaçtı. Bolşevikler Bakü'ye hâkim oldu; fakat katliam Kafkasya'daki Müslüman kamuoyunu sertleştirdi ve İstanbul'dan yardım istenmesine yol açtı. Osmanlı komutasındaki Kafkas İslam Ordusu şehri Eylül 1918'de aldığında Bakü Ermenileri öldürülürken bu olaylar da hatırlanacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "By 31 March the German advance had carved a salient up to 60 km deep between Arras and Montdidier, the largest gain on the Western Front since 1914. But the Germans had neither taken Amiens nor split the Allies. Their best troops were tired and their supply lines ran across the wasteland of the old Somme battlefield, while Foch shifted French reserves north to hold the line east of Amiens.",
+        "tr": "31 Mart itibarıyla Alman ilerleyişi Arras ile Montdidier arasında 60 kilometreye varan derinlikte bir çıkıntı açmıştı; bu, 1914'ten beri Batı Cephesi'ndeki en büyük kazançtı. Ama Almanlar ne Amiens'i alabilmiş ne de müttefikleri birbirinden ayırabilmişti. En iyi birlikleri yorgundu, ikmal hatları eski Somme savaş alanının çorak arazisinden geçiyordu; Foch ise Amiens'in doğusundaki hattı tutmak için Fransız yedeklerini kuzeye kaydırıyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The war with Russia was formally over. German and Austro-Hungarian troops were occupying Ukraine under the “bread peace” signed with the Ukrainian government in February, entering Odessa in mid-March. In Finland a civil war raged between Reds and Whites. Russia's new rulers faced growing resistance at home, and small Allied landing parties had come ashore at Murmansk.",
+        "tr": "Rusya ile savaş resmen bitmişti. Alman ve Avusturya-Macaristan birlikleri, şubatta Ukrayna hükûmetiyle imzalanan “ekmek barışı” uyarınca Ukrayna'yı işgal ediyor, mart ortasında Odesa'ya giriyordu. Finlandiya'da Kızıllar ile Beyazlar arasında iç savaş sürüyordu. Rusya'nın yeni yöneticileri içeride artan bir direnişle karşı karşıyaydı; Murmansk'a da küçük İtilaf çıkarma birlikleri ayak basmıştı."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Ottoman Third Army had recovered Erzincan, Trabzon and Erzurum and was nearing the 1914 border against weak Armenian and Georgian forces. At Trabzon the talks with the Transcaucasian delegation were deadlocked over Kars and Batum, and Istanbul was preparing to take by force what Brest-Litovsk had promised on paper.",
+        "tr": "Osmanlı 3. Ordusu Erzincan'ı, Trabzon'u ve Erzurum'u geri almış, zayıf Ermeni ve Gürcü kuvvetleri karşısında 1914 sınırına yaklaşmıştı. Trabzon'daki görüşmeler Kars ve Batum yüzünden tıkanmıştı; İstanbul, Brest-Litovsk'un kâğıt üzerinde vaat ettiğini zorla almaya hazırlanıyordu."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Allenby held Jerusalem, Jericho and a line north of Jerusalem. His first raid across the Jordan had been beaten back at Amman. After 21 March London ordered two of his divisions and many British battalions to France, which would keep him on the defensive until late summer while Indian units arrived to replace them.",
+        "tr": "Allenby Kudüs'ü, Eriha'yı ve Kudüs'ün kuzeyindeki hattı elinde tutuyordu. Şeria ötesine ilk akını Amman'da geri püskürtülmüştü. 21 Mart'tan sonra Londra, iki tümeninin ve pek çok İngiliz taburunun Fransa'ya gönderilmesini emretti; bu karar, yerlerine Hint birlikleri gelirken onu yaz sonuna kadar savunmada tutacaktı."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "British forces under General Sir William Marshall had pushed up the Euphrates to Hit, Khan al-Baghdadi and Ana. The Ottoman Sixth Army, short of men, animals and supplies, was falling back and could do little more than delay them.",
+        "tr": "General Sir William Marshall komutasındaki İngiliz kuvvetleri Fırat boyunca Hit'e, Han Bağdadi'ye ve Ane'ye kadar ilerlemişti. Asker, hayvan ve ikmal sıkıntısı çeken Osmanlı 6. Ordusu geri çekiliyor, ilerleyişi ancak geciktirebiliyordu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Italian front was quiet along the Piave and on Monte Grappa, where the line had held since the disaster at Caporetto. General Armando Diaz was rebuilding the Italian army, while a hungry and exhausted Austria-Hungary prepared an offensive for the summer.",
+        "tr": "İtalya Cephesi, Caporetto felaketinden beri tutunulan Piave Nehri ve Grappa Dağı hattında sakindi. General Armando Diaz İtalyan ordusunu yeniden kuruyordu; aç ve bitkin Avusturya-Macaristan ise yaz için bir taarruz hazırlıyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "On the Macedonian front the Allied Armée d'Orient under General Adolphe Guillaumat, now including a growing Greek army, faced the Bulgarians and a shrinking German contingent. Both sides stayed largely on the defensive through the spring.",
+        "tr": "Makedonya Cephesi'nde General Adolphe Guillaumat komutasındaki müttefik Doğu Ordusu, giderek büyüyen Yunan ordusuyla birlikte Bulgarlara ve azalan Alman birliklerine karşı duruyordu. İki taraf da ilkbahar boyunca büyük ölçüde savunmada kaldı."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "The U-boat campaign went on, but convoys and new anti-submarine measures had cut Allied shipping losses far below the peak of 1917. American troopships crossed the Atlantic in growing numbers, with very few losses.",
+        "tr": "Denizaltı savaşı sürüyordu; ama konvoy sistemi ve yeni denizaltı savar önlemleri müttefiklerin gemi kayıplarını 1917'deki zirvenin çok altına indirmişti. Amerikan asker gemileri Atlantik'i giderek artan sayılarla ve çok az kayıpla geçiyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Brest-Litovsk and the return to the East",
+      "tr": "Brest-Litovsk ve Doğu'ya dönüş"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, March 1918 was the brightest month of a grim war. Brest-Litovsk promised the return of Kars, Ardahan and Batum, lost forty years earlier, and eastern Anatolia was being recovered almost without a fight. Mehmed Vehip Paşa's Third Army re-entered Erzurum on 12 March, and Kâzım Karabekir's corps pressed on towards the old frontier. What the officers found shocked them: burnt villages and the bodies of Muslim civilians killed by Armenian bands before the retreat. Armenian refugees, many of them survivors of 1915, streamed east ahead of the army. Violence against civilians on both sides would mark the whole Caucasian campaign of 1918.\n\nAt Trabzon Rauf Bey demanded that the Transcaucasian delegation accept Brest-Litovsk and declare its independence from Russia. Behind the diplomacy lay a larger question. Enver Paşa, the war minister, saw in Russia's collapse a chance to secure the Caucasus and to reach the Muslims of Azerbaijan and perhaps the Caspian. His critics, then and later, called this a pan-Turkist dream; some historians see it rather as a hard-headed attempt to build a buffer against a revived Russia. Either way, men and supplies were being drawn east just as the southern fronts were crumbling.\n\nIn the south the picture was bleak. The British advanced up the Euphrates and took some 5,000 prisoners at Khan al-Baghdadi on 26 March. In Palestine, Liman von Sanders now commanded the Yıldırım Army Group, and the defence of Amman at the end of the month showed that Ottoman units could still fight hard. At home prices had risen many times over since 1914, bread was scarce, and desertion was widespread. The Empire was winning in the East while it slowly bled elsewhere.",
+      "tr": "Osmanlı Devleti için Mart 1918, karanlık bir savaşın en parlak ayıydı. Brest-Litovsk, kırk yıl önce kaybedilen Kars, Ardahan ve Batum'un geri dönüşünü vaat ediyordu; Doğu Anadolu ise neredeyse savaşmadan geri alınıyordu. Mehmed Vehip Paşa'nın 3. Ordusu 12 Mart'ta Erzurum'a girdi, Kâzım Karabekir'in kolordusu eski sınıra doğru ilerlemeyi sürdürdü. Subayların gördükleri onları sarstı: Yakılmış köyler ve geri çekilmeden önce Ermeni çetelerince öldürülmüş Müslüman sivillerin cesetleri. Birçoğu 1915'ten sağ kurtulmuş Ermeni mülteciler de ordunun önünden doğuya akıyordu. Sivillere yönelik iki taraflı şiddet, 1918 Kafkas harekâtının tamamına damgasını vuracaktı.\n\nTrabzon'da Rauf Bey, Maverâ-yı Kafkas heyetinden Brest-Litovsk'u kabul etmesini ve Rusya'dan bağımsızlığını ilan etmesini istedi. Diplomasinin ardında daha büyük bir soru yatıyordu. Harbiye Nazırı Enver Paşa, Rusya'nın çöküşünde Kafkasya'yı güvenceye alma, Azerbaycan Müslümanlarına ve belki Hazar'a ulaşma fırsatı görüyordu. Onu eleştirenler, o günden bugüne bunu Turancı bir hayal olarak nitelendirdi; bazı tarihçiler ise yeniden güçlenecek bir Rusya'ya karşı tampon oluşturmaya yönelik soğukkanlı bir hesap olarak görür. Her durumda asker ve ikmal, tam da güney cepheleri çözülürken doğuya çekiliyordu.\n\nGüneyde tablo kötüydü. İngilizler Fırat boyunca ilerledi ve 26 Mart'ta Han Bağdadi'de yaklaşık 5.000 esir aldı. Filistin'de Yıldırım Orduları Grubu'nun komutası artık Liman von Sanders'teydi; ay sonunda Amman'ın savunulması, Osmanlı birliklerinin hâlâ inatla savaşabildiğini gösterdi. İçeride fiyatlar 1914'ten bu yana kat kat artmış, ekmek kıtlaşmış, firar yaygınlaşmıştı. İmparatorluk doğuda kazanırken başka cephelerde yavaş yavaş kan kaybediyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "John W. Wheeler-Bennett",
+      "work": "Brest-Litovsk: The Forgotten Peace, March 1918 (1938)",
+      "text": {
+        "en": "Wheeler-Bennett called Brest-Litovsk “the forgotten peace” and argued that it deserved to be remembered as a warning. In his view it showed what a victorious Germany intended for Europe: a belt of dependent states in the East under German economic and military control. He also stressed Lenin's cold realism. By accepting humiliating terms the Bolsheviks bought the time they needed to survive, and the treaty itself vanished with Germany's defeat eight months later.",
+        "tr": "Wheeler-Bennett, Brest-Litovsk'u “unutulmuş barış” diye adlandırdı ve bir uyarı olarak hatırlanması gerektiğini savundu. Ona göre antlaşma, galip bir Almanya'nın Avrupa için ne tasarladığını gösteriyordu: Doğu'da Alman ekonomik ve askerî denetimi altında bir bağımlı devletler kuşağı. Lenin'in soğukkanlı gerçekçiliğini de vurguladı. Bolşevikler aşağılayıcı şartları kabul ederek ayakta kalmak için gereken zamanı satın almıştı; antlaşmanın kendisi ise sekiz ay sonra Almanya'nın yenilgisiyle ortadan kalktı."
+      }
+    },
+    {
+      "historian": "David Stevenson",
+      "work": "With Our Backs to the Wall: Victory and Defeat in 1918 (2011)",
+      "text": {
+        "en": "Stevenson treats the March offensive as a tactical masterpiece resting on a strategic void. Germany had a few months before American strength told, and Ludendorff gambled on breaking the British army. The new artillery and infantry methods won ground on a scale unseen since 1914, but the attack lacked a clear operational goal, drifted into the empty spaces of the old Somme battlefield and cost Germany elite troops it could not replace. The losses of spring 1918, in his account, left Germany unable to withstand the Allied counter-offensives that followed.",
+        "tr": "Stevenson mart taarruzunu stratejik bir boşluk üzerine kurulmuş taktik bir başyapıt olarak ele alır. Almanya'nın, Amerikan gücü ağırlığını koymadan önce birkaç aylık zamanı vardı ve Ludendorff İngiliz ordusunu kırmak için kumar oynadı. Yeni topçu ve piyade yöntemleri 1914'ten beri görülmemiş ölçüde toprak kazandırdı; ama taarruzun açık bir harekât hedefi yoktu, eski Somme savaş alanının boş arazisine doğru kaydı ve Almanya'ya yerine konamayacak seçkin birliklere mal oldu. Ona göre 1918 baharının kayıpları, Almanya'yı ardından gelen müttefik karşı taarruzlarına dayanamaz hâle getirdi."
+      }
+    },
+    {
+      "historian": "Michael A. Reynolds",
+      "work": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918 (2011)",
+      "text": {
+        "en": "Reynolds rejects the view that pan-Turkist ideology drove the Ottoman push into the Caucasus in 1918. He argues that Ottoman leaders acted from geopolitical fear: Russia's collapse was probably temporary, and before it recovered they wanted to regain the lost provinces and surround Anatolia with friendly buffer states. In this reading, Brest-Litovsk and the talks at Trabzon were moves in an old rivalry between empires, now played out as new nation-states were being born.",
+        "tr": "Reynolds, Osmanlı'nın 1918'de Kafkasya'ya yönelişini Turancı ideolojinin yönlendirdiği görüşüne karşı çıkar. Ona göre Osmanlı yöneticileri jeopolitik bir kaygıyla hareket ediyordu: Rusya'nın çöküşü büyük olasılıkla geçiciydi ve Rusya toparlanmadan önce kaybedilen vilayetleri geri almak, Anadolu'yu dost tampon devletlerle çevrelemek istiyorlardı. Bu okumada Brest-Litovsk ve Trabzon görüşmeleri, yeni ulus devletler doğarken sürdürülen eski bir imparatorluklar rekabetinin hamleleriydi."
+      }
+    },
+    {
+      "historian": "Elizabeth Greenhalgh",
+      "work": "Foch in Command (2011); “Myth and Memory: Sir Douglas Haig and the Imposition of Allied Unified Command in March 1918”, Journal of Military History (2004)",
+      "text": {
+        "en": "Greenhalgh shows that Foch's authority was built step by step rather than handed over at Doullens. The Doullens text gave him only the right to coordinate; the Beauvais agreement of 3 April added strategic direction, and the title of General-in-Chief followed on 14 April. Working from the documents, she also argues that Haig later exaggerated his own part in Foch's appointment, and that the real pressure for it came from the French and from Milner.",
+        "tr": "Greenhalgh, Foch'un yetkisinin Doullens'da bir anda devredilmediğini, adım adım inşa edildiğini gösterir. Doullens metni ona yalnızca eşgüdüm hakkı vermişti; 3 Nisan'daki Beauvais anlaşması stratejik yönetimi ekledi, “başkomutan” unvanı ise 14 Nisan'da geldi. Belgelere dayanarak Haig'in, Foch'un atanmasındaki kendi payını sonradan abarttığını, asıl baskının Fransızlardan ve Milner'den geldiğini de savunur."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Pre-war population Russia lost at Brest-Litovsk",
+        "tr": "Rusya'nın Brest-Litovsk'ta kaybettiği savaş öncesi nüfus"
+      },
+      "value": {
+        "en": "about one-third (55–62 million people)",
+        "tr": "yaklaşık üçte bir (55-62 milyon kişi)"
+      },
+      "note": {
+        "en": "Estimates vary with the source and the borders used.",
+        "tr": "Tahminler kaynağa ve esas alınan sınırlara göre değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "German guns and mortars on 21 March",
+        "tr": "21 Mart'ta Alman topları ve havanları"
+      },
+      "value": {
+        "en": "about 6,500 guns and 3,500 mortars",
+        "tr": "yaklaşık 6.500 top ve 3.500 havan"
+      },
+      "note": {
+        "en": "They fired more than a million shells in five hours.",
+        "tr": "Beş saatte bir milyonu aşkın mermi attılar."
+      }
+    },
+    {
+      "label": {
+        "en": "British losses on 21 March",
+        "tr": "21 Mart'ta İngiliz kayıpları"
+      },
+      "value": {
+        "en": "about 38,500, including some 21,000 prisoners",
+        "tr": "yaklaşık 38.500; 21.000 kadarı esir"
+      },
+      "note": {
+        "en": "The second-worst day in British military history after 1 July 1916 (CWGC).",
+        "tr": "1 Temmuz 1916'dan sonra İngiliz askerî tarihinin en kötü ikinci günü (CWGC)."
+      }
+    },
+    {
+      "label": {
+        "en": "German losses on 21 March",
+        "tr": "21 Mart'ta Alman kayıpları"
+      },
+      "value": {
+        "en": "about 40,000",
+        "tr": "yaklaşık 40.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Deepest German advance by early April",
+        "tr": "Nisan başına kadar en derin Alman ilerleyişi"
+      },
+      "value": {
+        "en": "about 60 km (40 miles)",
+        "tr": "yaklaşık 60 km"
+      }
+    },
+    {
+      "label": {
+        "en": "Range of the Paris Gun",
+        "tr": "Paris Topu'nun menzili"
+      },
+      "value": {
+        "en": "about 120 km; shell flight about three minutes",
+        "tr": "yaklaşık 120 km; mermi uçuşu yaklaşık üç dakika"
+      }
+    },
+    {
+      "label": {
+        "en": "Killed at Saint-Gervais church, Good Friday",
+        "tr": "Kutsal Cuma günü Saint-Gervais Kilisesi'nde ölenler"
+      },
+      "value": {
+        "en": "88–91",
+        "tr": "88-91"
+      },
+      "note": {
+        "en": "Sources differ slightly on the final toll.",
+        "tr": "Kaynaklar son bilanço konusunda küçük farklar gösterir."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman prisoners at Khan al-Baghdadi",
+        "tr": "Han Bağdadi'de esir düşen Osmanlı askerleri"
+      },
+      "value": {
+        "en": "about 5,000",
+        "tr": "yaklaşık 5.000"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Treaty of Brest-Litovsk, Article IV",
+        "tr": "Brest-Litovsk Antlaşması, 4. madde"
+      },
+      "text": {
+        "en": "The districts of Ardahan, Kars, and Batum will likewise and without delay be cleared of the Russian troops. Russia will not interfere in the reorganization of the national and international relations of these districts, but leave it to the population of these districts to carry out this reorganization in agreement with the neighboring States, especially with Turkey.",
+        "tr": "Ardahan, Kars ve Batum sancakları da gecikmeksizin Rus askerlerinden tahliye edilecektir. Rusya bu sancakların milli ve milletlerarası ilişkilerinin yeniden düzenlenmesine karışmayacak, bu düzenlemeyi komşu devletlerle, özellikle Osmanlı Devleti ile anlaşarak yapmayı bu sancakların ahalisine bırakacaktır."
+      },
+      "original": "Ardahan, Kars ve Batum sancakları dahi derhal Rus askerleri tarafından tahliye edilecektir… (Ottoman Turkish text as quoted in Turkish scholarship)",
+      "date": "1918-03-03",
+      "source": "Treaty of Brest-Litovsk, 3 March 1918, Art. IV; English translation from the Avalon Project, Yale Law School",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Georges Clemenceau, in the Chamber of Deputies",
+        "tr": "Georges Clemenceau, Fransız Millet Meclisi'nde"
+      },
+      "text": {
+        "en": "Home policy? I wage war. Foreign policy? I wage war. All the time I wage war.",
+        "tr": "İç politika mı? Savaşıyorum. Dış politika mı? Savaşıyorum. Her zaman savaşıyorum."
+      },
+      "original": "Politique intérieure, je fais la guerre. Politique extérieure, je fais la guerre. Je fais toujours la guerre.",
+      "date": "1918-03-08",
+      "source": "Clemenceau, speech in the Chamber of Deputies, 8 March 1918 (Journal officiel, Débats parlementaires)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "General Erich Ludendorff, to Crown Prince Rupprecht of Bavaria",
+        "tr": "General Erich Ludendorff, Bavyera Veliaht Prensi Rupprecht'e"
+      },
+      "text": {
+        "en": "I object to the word “operation”. We will punch a hole. The rest will follow.",
+        "tr": "“Harekât” kelimesini duymak istemiyorum. Bir delik açacağız. Gerisi kendiliğinden gelir."
+      },
+      "original": "Ich verbitte mir das Wort Operation. Wir hauen ein Loch hinein. Das Weitere findet sich.",
+      "source": "Recorded by Crown Prince Rupprecht in his war diary, published as Mein Kriegstagebuch (1929); quoted by Stevenson and other historians of 1918",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "General Ferdinand Foch, at Doullens",
+        "tr": "General Ferdinand Foch, Doullens'da"
+      },
+      "text": {
+        "en": "We must fight in front of Amiens, we must fight where we are now. As we have not been able to stop the enemy on the Somme, we must not now retire a single inch.",
+        "tr": "Amiens'in önünde savaşmalıyız, şimdi bulunduğumuz yerde savaşmalıyız. Düşmanı Somme'da durduramadığımıza göre artık bir karış bile geri çekilmemeliyiz."
+      },
+      "date": "1918-03-26",
+      "source": "Foch, The Memoirs of Marshal Foch (English ed. 1931), account of the Doullens conference",
+      "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "The Doullens agreement",
+        "tr": "Doullens anlaşması"
+      },
+      "text": {
+        "en": "General Foch is charged by the British and French Governments to coordinate the action of the Allied armies on the Western Front. He will make arrangements to this effect with the two Generals-in-Chief, who are invited to furnish him with the necessary information.",
+        "tr": "General Foch, İngiliz ve Fransız hükûmetlerince Batı Cephesi'ndeki müttefik orduların harekâtını koordine etmekle görevlendirilmiştir. Bu amaçla iki başkomutanla anlaşacaktır; başkomutanlardan kendisine gerekli bilgileri vermeleri istenmektedir."
+      },
+      "original": "Le général Foch est chargé par les gouvernements britannique et français de coordonner l'action des armées alliées sur le front ouest. Il s'entendra à cet effet avec les généraux en chef, qui sont invités à lui fournir les renseignements nécessaires.",
+      "date": "1918-03-26",
+      "source": "Doullens agreement, 26 March 1918, signed by Clemenceau and Milner",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "General John J. Pershing, to Foch",
+        "tr": "General John J. Pershing, Foch'a"
+      },
+      "text": {
+        "en": "Infantry, artillery, aviation, all that we have are yours; use them as you wish.",
+        "tr": "Piyade, topçu, havacılık, neyimiz varsa sizindir; onları dilediğiniz gibi kullanın."
+      },
+      "date": "1918-03-28",
+      "source": "Pershing, My Experiences in the World War (1931)",
+      "reliability": "memoir"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The “Spanish flu” began in Spain.",
+        "tr": "“İspanyol gribi” İspanya'da başladı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Spain was neutral, so its newspapers were not under military censorship and reported the epidemic openly in May 1918, when King Alfonso XIII fell ill. Readers in countries whose own press was muzzled assumed it had started there. The first well-recorded outbreak was at Camp Funston in Kansas in March 1918; other researchers point to the British camp at Étaples or to northern China. Where the virus first passed to humans is still unknown.",
+        "tr": "İspanya tarafsızdı; basını askerî sansür altında olmadığından salgını Mayıs 1918'de, Kral XIII. Alfonso hastalandığında açıkça yazdı. Kendi basınları susturulmuş ülkelerin okurları salgının oradan başladığını sandı. İyi belgelenmiş ilk büyük salgın Mart 1918'de Kansas'taki Camp Funston'da görüldü; başka araştırmacılar Étaples'daki İngiliz kampını ya da Kuzey Çin'i işaret eder. Virüsün insana ilk nerede geçtiği hâlâ bilinmiyor."
+      }
+    },
+    {
+      "claim": {
+        "en": "The gun that shelled Paris was “Big Bertha”.",
+        "tr": "Paris'i döven top “Şişman Bertha” idi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Parisians nicknamed the long-range guns “la Grosse Bertha”, but the original Big Bertha (*Dicke Bertha*) was Krupp's 42 cm siege howitzer, which smashed the Belgian forts in 1914 and had a range of only about 9–12 km. The Paris Gun was a quite different weapon: a very long gun of about 21 cm calibre that threw small shells to extreme range. None was ever captured; the Germans removed or destroyed them before the war ended.",
+        "tr": "Parisliler uzun menzilli toplara “la Grosse Bertha” (Şişman Bertha) lakabını taktı; ama asıl “Dicke Bertha”, 1914'te Belçika kalelerini döven, menzili yalnızca 9-12 kilometre kadar olan Krupp'un 42 santimlik kuşatma obüsüydü. Paris Topu bambaşka bir silahtı: Küçük mermileri olağanüstü mesafelere fırlatan, 21 santim kadar çaplı, çok uzun namlulu bir top. Hiçbiri ele geçirilemedi; Almanlar savaş bitmeden onları söküp götürdü ya da imha etti."
+      }
+    },
+    {
+      "claim": {
+        "en": "Haig himself proposed putting Foch in charge at Doullens.",
+        "tr": "Foch'un Doullens'da başa geçirilmesini bizzat Haig önerdi."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "Haig's diary survives in a handwritten version and a later typed version with additions, and the typed text suggests that he took the initiative in asking for Foch. Historians such as Elizabeth Greenhalgh, comparing it with the manuscript and other records, argue that the typed version enlarged his role, and that the pressure came from Clemenceau, Foch and Milner. Haig did accept the arrangement readily and worked loyally with Foch afterwards.",
+        "tr": "Haig'in günlüğünün el yazması bir nüshası ve sonradan eklemeler yapılmış daktilo bir nüshası vardır; daktilo metin, Foch'u isteme girişiminin ondan geldiğini ima eder. Elizabeth Greenhalgh gibi tarihçiler bu metni el yazması ve başka kayıtlarla karşılaştırarak daktilo nüshanın Haig'in rolünü büyüttüğünü, baskının Clemenceau'dan, Foch'tan ve Milner'den geldiğini savunur. Yine de Haig düzenlemeyi kolayca kabul etti ve sonrasında Foch'la sadakatle çalıştı."
+      }
+    },
+    {
+      "claim": {
+        "en": "Brest-Litovsk simply handed Kars, Ardahan and Batum to the Ottomans.",
+        "tr": "Brest-Litovsk, Kars, Ardahan ve Batum'u doğrudan Osmanlılara verdi."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Article IV only obliged Russia to withdraw its troops and to let the local population decide the districts' future “in agreement with the neighbouring States, especially with Turkey”. The Transcaucasian authorities, who actually held the region, rejected the treaty. The Ottoman army took Batum and Kars by force in April 1918, and the promised vote was held under Ottoman military control that summer. After the Armistice of Mudros the Ottomans had to withdraw again.",
+        "tr": "4. madde Rusya'ya yalnızca askerlerini çekme ve sancakların geleceğini “komşu devletlerle, özellikle Osmanlı Devleti ile anlaşarak” ahalinin belirlemesine bırakma yükümlülüğü getiriyordu. Bölgeyi fiilen elinde tutan Maverâ-yı Kafkas yönetimi antlaşmayı reddetti. Osmanlı ordusu Batum'u ve Kars'ı Nisan 1918'de zorla aldı; vaat edilen halk oylaması o yaz Osmanlı askerî denetimi altında yapıldı. Mondros Mütarekesi'nden sonra Osmanlılar bölgeden yeniden çekilmek zorunda kaldı."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "role": {
+        "en": "Bolshevik leader who forced the Brest-Litovsk peace through his party as the price of the revolution's survival.",
+        "tr": "Brest-Litovsk barışını devrimin hayatta kalmasının bedeli olarak partisine kabul ettiren Bolşevik lider."
+      }
+    },
+    {
+      "name": {
+        "en": "Grigori Sokolnikov",
+        "tr": "Grigori Sokolnikov"
+      },
+      "role": {
+        "en": "Bolshevik who led the Soviet delegation and signed the treaty on 3 March.",
+        "tr": "Sovyet heyetine başkanlık eden ve antlaşmayı 3 Mart'ta imzalayan Bolşevik."
+      }
+    },
+    {
+      "name": {
+        "en": "Talat Paşa",
+        "tr": "Talat Paşa"
+      },
+      "role": {
+        "en": "Ottoman Grand Vizier; pressed the Empire's Caucasian claims during the Brest-Litovsk talks.",
+        "tr": "Osmanlı sadrazamı; Brest-Litovsk görüşmelerinde Kafkasya taleplerini bizzat takip etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Enver Paşa",
+        "tr": "Enver Paşa"
+      },
+      "role": {
+        "en": "Ottoman war minister and deputy commander-in-chief; drove the 1918 advance into the Caucasus.",
+        "tr": "Harbiye nazırı ve başkomutan vekili; 1918'de Kafkasya'ya ilerleyişin mimarı."
+      }
+    },
+    {
+      "name": {
+        "en": "Kâzım Karabekir",
+        "tr": "Kâzım Karabekir"
+      },
+      "role": {
+        "en": "Commander of the Ottoman I Caucasian Corps; entered Erzurum on 12 March.",
+        "tr": "1. Kafkas Kolordusu komutanı; 12 Mart'ta Erzurum'a girdi."
+      }
+    },
+    {
+      "name": {
+        "en": "Rauf (Orbay) Bey",
+        "tr": "Rauf (Orbay) Bey"
+      },
+      "role": {
+        "en": "Ottoman navy minister; led the Ottoman delegation at the Trabzon conference.",
+        "tr": "Bahriye nazırı; Trabzon Konferansı'nda Osmanlı heyetine başkanlık etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Akaki Chkhenkeli",
+        "tr": "Akaki Çhenkeli"
+      },
+      "role": {
+        "en": "Georgian Menshevik; led the Transcaucasian delegation at Trabzon.",
+        "tr": "Gürcü Menşevik; Trabzon'da Maverâ-yı Kafkas heyetine başkanlık etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Erich Ludendorff",
+        "tr": "Erich Ludendorff"
+      },
+      "role": {
+        "en": "First Quartermaster-General; the real director of Germany's war effort and planner of the spring offensive.",
+        "tr": "Birinci Levazım Genel Müdürü; Almanya'nın savaşını fiilen yöneten ve bahar taarruzunu planlayan general."
+      }
+    },
+    {
+      "name": {
+        "en": "Georg Bruchmüller",
+        "tr": "Georg Bruchmüller"
+      },
+      "role": {
+        "en": "German artillery colonel whose short, intense fire plans opened the offensive.",
+        "tr": "Taarruzu açan kısa ve yoğun ateş planlarının mimarı Alman topçu albayı."
+      }
+    },
+    {
+      "name": {
+        "en": "Hubert Gough",
+        "tr": "Hubert Gough"
+      },
+      "role": {
+        "en": "Commander of the British Fifth Army, which bore the brunt of 21 March; removed from command on 28 March.",
+        "tr": "21 Mart'ın yükünü taşıyan İngiliz 5. Ordusu'nun komutanı; 28 Mart'ta görevden alındı."
+      }
+    },
+    {
+      "name": {
+        "en": "Ferdinand Foch",
+        "tr": "Ferdinand Foch"
+      },
+      "role": {
+        "en": "French general appointed at Doullens to coordinate the Allied armies on the Western Front.",
+        "tr": "Doullens'da Batı Cephesi'ndeki müttefik ordularının eşgüdümüyle görevlendirilen Fransız general."
+      }
+    },
+    {
+      "name": {
+        "en": "Douglas Haig",
+        "tr": "Douglas Haig"
+      },
+      "role": {
+        "en": "Commander-in-chief of the British armies in France; accepted Foch's coordinating role.",
+        "tr": "Fransa'daki İngiliz ordularının başkomutanı; Foch'un eşgüdüm rolünü kabul etti."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Stormtroops (Stoßtruppen)",
+        "tr": "Hücum kıtaları (Stoßtruppen)"
+      },
+      "definition": {
+        "en": "Specially trained German assault infantry who moved in small groups with light machine guns, flamethrowers and grenades, bypassing strong points to strike deep into enemy positions.",
+        "tr": "Hafif makineli tüfek, alev makinesi ve el bombalarıyla küçük gruplar hâlinde ilerleyen, dayanak noktalarını atlayıp düşman mevzilerinin derinliğine sızan, özel eğitimli Alman hücum piyadesi."
+      }
+    },
+    {
+      "term": {
+        "en": "Defence in depth",
+        "tr": "Derinlemesine savunma"
+      },
+      "definition": {
+        "en": "A layered defensive system: a lightly held forward zone, a main battle zone with strong points and a rear zone, meant to absorb an attack rather than stop it at the front line.",
+        "tr": "Hafif tutulan bir ileri bölge, dayanak noktalarıyla güçlendirilmiş asıl muharebe bölgesi ve bir gerilik bölgesinden oluşan, taarruzu ön hatta durdurmak yerine emmeyi amaçlayan katmanlı savunma düzeni."
+      }
+    },
+    {
+      "term": {
+        "en": "Elviye-i Selâse",
+        "tr": "Elviye-i Selâse"
+      },
+      "definition": {
+        "en": "“The Three Sanjaks”: the Ottoman name for Kars, Ardahan and Batum, lost to Russia in 1878 and promised back at Brest-Litovsk.",
+        "tr": "“Üç Sancak”: 1878'de Rusya'ya bırakılan ve Brest-Litovsk'ta geri verilmesi vaat edilen Kars, Ardahan ve Batum için kullanılan Osmanlıca ad."
+      }
+    },
+    {
+      "term": {
+        "en": "Seim (Transcaucasian)",
+        "tr": "Seym (Maverâ-yı Kafkas)"
+      },
+      "definition": {
+        "en": "The Transcaucasian assembly in Tiflis, formed in February 1918 from the region's deputies to the Russian Constituent Assembly; Georgian Mensheviks, Armenian Dashnaks and Azerbaijani Musavatists dominated it.",
+        "tr": "Şubat 1918'de bölgenin Rus Kurucu Meclisi'ne seçilmiş milletvekillerinden oluşturulan, Tiflis'te toplanan Maverâ-yı Kafkas meclisi; Gürcü Menşevikler, Ermeni Taşnaklar ve Azerbaycanlı Müsavatçılar ağırlıktaydı."
+      }
+    },
+    {
+      "term": {
+        "en": "Unified command",
+        "tr": "Tek komuta"
+      },
+      "definition": {
+        "en": "Placing several allied armies under a single commander. The Allies took the first step at Doullens on 26 March and completed it in April.",
+        "tr": "Birden fazla müttefik ordunun tek bir komutana bağlanması. İtilaf Devletleri ilk adımı 26 Mart'ta Doullens'da attı, nisanda tamamladı."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "document",
+      "title": "Treaty of Brest-Litovsk, 3 March 1918 (English text)",
+      "site": "Avalon Project, Yale Law School",
+      "url": "https://avalon.law.yale.edu/20th_century/brest.asp"
+    },
+    {
+      "type": "web",
+      "title": "The Peace of Brest-Litovsk (3 March 1918)",
+      "site": "Oxford Public International Law",
+      "url": "https://opil.ouplaw.com/page/Peace-of-Brest-Litovsk"
+    },
+    {
+      "type": "web",
+      "title": "The Treaty of Brest-Litovsk",
+      "site": "History Today",
+      "url": "https://www.historytoday.com/archive/months-past/treaty-brest-litovsk"
+    },
+    {
+      "type": "web",
+      "title": "The Treaty of Brest-Litovsk",
+      "site": "Alpha History",
+      "url": "https://alphahistory.com/russianrevolution/treaty-of-brest-litovsk/"
+    },
+    {
+      "type": "web",
+      "title": "Elviye-i Selâse",
+      "site": "TDV İslâm Ansiklopedisi",
+      "url": "https://islamansiklopedisi.org.tr/elviye-i-selase"
+    },
+    {
+      "type": "article",
+      "title": "Brest-Litovsk Müzakereleri ve Barışı (20 Aralık 1917 – 3 Mart 1918)",
+      "site": "Belleten, cilt 31, sayı 123 (1967)",
+      "url": "https://belleten.gov.tr/eng/full-text/3269/tur"
+    },
+    {
+      "type": "article",
+      "title": "Dış basın ve Osmanlı arşiv belgeleri ışığında Brest-Litovsk (makale)",
+      "site": "DergiPark",
+      "url": "https://dergipark.org.tr/en/download/article-file/303487"
+    },
+    {
+      "type": "article",
+      "title": "Brest-Litowsk görüşmelerinde Kafkasya: Talat Paşa'nın bölge hakkındaki öngörüleri",
+      "site": "Academia.edu",
+      "url": "https://www.academia.edu/126930572/BREST_LITOWSK_G%C3%96R%C3%9C%C5%9EMELERINDE_KAFKASYA_TALAT_PA%C5%9EA_NIN_B%C3%96LGE_HAKKINDAKI_%C3%96NG%C3%96R%C3%9CLERI"
+    },
+    {
+      "type": "web",
+      "title": "Elviye-i Selâse (Kars, Ardahan and Batum) During the National Struggle",
+      "site": "Türkiye Bilimler Akademisi (TÜBA)",
+      "url": "https://www.tuba.gov.tr/files/yayinlar/tarih-serisi/TUBA-978-625-8352-71-9_ch04.pdf"
+    },
+    {
+      "type": "web",
+      "title": "12 Mart 1918 Erzurum'un Düşman İşgalinden Kurtuluşu",
+      "site": "Erzurum İl Milli Eğitim Müdürlüğü",
+      "url": "https://erzurum.meb.gov.tr/www/12-mart-1918-erzurum039un-dusman-isgalinden-kurtulusu-mesaji/icerik/2195"
+    },
+    {
+      "type": "web",
+      "title": "Şark Fatihi: Kazım Karabekir",
+      "site": "Anadolu Ajansı",
+      "url": "https://www.aa.com.tr/tr/portre/sark-fatihi-kazim-karabekir/1374499"
+    },
+    {
+      "type": "web",
+      "title": "Trebizond Peace Conference",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Trebizond_Peace_Conference"
+    },
+    {
+      "type": "web",
+      "title": "How 21 March 1918 became the second worst day in British military history",
+      "site": "Commonwealth War Graves Commission",
+      "url": "https://www.cwgc.org/our-work/news/how-21-march-1918-became-the-second-worst-day-in-british-military-history/"
+    },
+    {
+      "type": "web",
+      "title": "Operation Michael: How Imperial Germany tried to win World War One (and how it failed)",
+      "site": "Commonwealth War Graves Commission",
+      "url": "https://www.cwgc.org/our-work/blog/operation-michael-how-imperial-germany-tried-to-win-world-war-one-and-how-it-failed/"
+    },
+    {
+      "type": "web",
+      "title": "Operation Michael",
+      "site": "The Tank Museum",
+      "url": "https://tankmuseum.org/article/operation-michael"
+    },
+    {
+      "type": "web",
+      "title": "Operation Michael, The Thirty Worst and an Advanced Dressing Station",
+      "site": "The Western Front Association",
+      "url": "https://www.westernfrontassociation.com/world-war-i-articles/2020/march/operation-michael-the-thirty-worst-and-an-advanced-dressing-station/"
+    },
+    {
+      "type": "web",
+      "title": "Georg Bruchmüller",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Georg_Bruchm%C3%BCller"
+    },
+    {
+      "type": "book",
+      "author": "John W. Wheeler-Bennett",
+      "title": "Brest-Litovsk: The Forgotten Peace, March 1918",
+      "year": "1938",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "With Our Backs to the Wall: Victory and Defeat in 1918",
+      "year": "2011",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Martin Middlebrook",
+      "title": "The Kaiser's Battle: 21 March 1918, the First Day of the German Spring Offensive",
+      "year": "1978",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Elizabeth Greenhalgh",
+      "title": "Foch in Command: The Forging of a First World War General",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "article",
+      "author": "Elizabeth Greenhalgh",
+      "title": "Myth and Memory: Sir Douglas Haig and the Imposition of Allied Unified Command in March 1918",
+      "year": "2004",
+      "publisher": "The Journal of Military History 68/3"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Richard G. Hovannisian",
+      "title": "Armenia on the Road to Independence, 1918",
+      "year": "1967",
+      "publisher": "University of California Press"
+    },
+    {
+      "type": "book",
+      "author": "Firuz Kazemzadeh",
+      "title": "The Struggle for Transcaucasia (1917–1921)",
+      "year": "1951",
+      "publisher": "Philosophical Library"
+    },
+    {
+      "type": "book",
+      "author": "Cyril Falls",
+      "title": "Military Operations: Egypt and Palestine, vol. 2 (British Official History)",
+      "year": "1930",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "John M. Barry",
+      "title": "The Great Influenza: The Epic Story of the Deadliest Plague in History",
+      "year": "2004",
+      "publisher": "Viking"
+    },
+    {
+      "type": "book",
+      "author": "Laura Spinney",
+      "title": "Pale Rider: The Spanish Flu of 1918 and How It Changed the World",
+      "year": "2017",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Ferdinand Foch",
+      "title": "The Memoirs of Marshal Foch (trans. T. Bentley Mott)",
+      "year": "1931",
+      "publisher": "Heinemann"
+    },
+    {
+      "type": "book",
+      "author": "John J. Pershing",
+      "title": "My Experiences in the World War",
+      "year": "1931",
+      "publisher": "Frederick A. Stokes"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Doullens, 26 March",
+      "tr": "Doullens, 26 Mart"
+    },
+    "logline": {
+      "en": "As the German storm tears open the British front, Allied leaders meet in a small town hall and give one general the task of holding their armies together.",
+      "tr": "Alman fırtınası İngiliz cephesini yırtarken müttefik liderler küçük bir belediye binasında toplanır ve ordularını bir arada tutma görevini tek bir generale verir."
+    },
+    "focus": "The Doullens conference of 26 March 1918, where the crisis created by Operation Michael forced Britain and France to give Foch the coordination of their armies: the first step towards the unified command that won the war in the West. Chosen because it is a decision taken in a room, with documented words (the signed agreement, Foch's own account, Pershing's memoir), framed by the offensive that made it necessary.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "British forward zone near Saint-Quentin, before and after the German barrage",
+        "place": {
+          "en": "Near Saint-Quentin",
+          "tr": "Saint-Quentin yakınları"
+        },
+        "date": "1918-03-21",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Wide shot: a trench line dissolving into thick white fog, a lone sentry silhouetted against a shaded lamp. At 04:40 the horizon behind the fog erupts in pulsing orange flashes and the fog glows from within like a lantern. Close-up: the sentry's face lit by the flashes as he pulls on his gas mask. Cut to an artillery dugout where an officer shakes a dead telephone. Final shot, hours later: grey shapes in coal-scuttle helmets emerge from the fog, bent low, carrying light machine guns and bags of grenades.",
+        "cast": [
+          {
+            "id": "sentry",
+            "name": "British sentry",
+            "look": "Young private, Brodie steel helmet, khaki greatcoat, rifle with fixed bayonet, gas-mask satchel on his chest"
+          },
+          {
+            "id": "stormtrooper",
+            "name": "German stormtrooper",
+            "look": "Assault infantryman, coal-scuttle Stahlhelm, field-grey tunic, grenade bags slung across the chest, light machine gun or carbine, gas mask canister at the hip"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "21 March 1918, 04:40. The British front near Saint-Quentin.",
+            "tr": "21 Mart 1918, saat 04.40. Saint-Quentin yakınlarında İngiliz cephesi."
+          },
+          {
+            "who": "narrator",
+            "en": "In five hours some 6,500 German guns fired more than a million shells, gas mixed with high explosive.",
+            "tr": "Beş saat içinde 6.500 kadar Alman topu, yüksek tahripli mermilerle gazı karıştırarak bir milyonu aşkın mermi attı."
+          },
+          {
+            "who": "narrator",
+            "en": "At 09:40 the stormtroops came out of the fog. By nightfall some 21,000 British soldiers were prisoners.",
+            "tr": "Saat 09.40'ta hücum kıtaları sisin içinden çıktı. Akşam olduğunda 21.000 kadar İngiliz askeri esir düşmüştü."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Paris, Quai de la Seine, morning; then a forest clearing near Crépy, north-west of Laon",
+        "place": {
+          "en": "Paris",
+          "tr": "Paris"
+        },
+        "date": "1918-03-23",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Morning on the Quai de la Seine: barges on the canal basin, workers in caps walking to work. A sudden blast throws up cobbles and smoke; people freeze and look up at an empty sky. Slow tilt up past chimney pots to blank grey cloud. Hard cut far to the north-east: in a forest clearing a monstrous barrel, braced with cables like a bridge, fires, and its muzzle flash lights the trees for an instant.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Paris, 23 March. No aircraft in the sky.",
+            "tr": "Paris, 23 Mart. Gökyüzünde uçak yok."
+          },
+          {
+            "who": "narrator",
+            "en": "The shells came from a gun about 120 kilometres away. Each took some three minutes to arrive.",
+            "tr": "Mermiler yaklaşık 120 kilometre öteki bir toptan geliyordu. Her biri hedefe üç dakika kadar sonra ulaşıyordu."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Doullens, the square in front of the town hall",
+        "place": {
+          "en": "Doullens",
+          "tr": "Doullens"
+        },
+        "date": "1918-03-26",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Wide shot of the small square in Doullens: a grey stone town hall with tall windows, staff cars pulling up, drivers in leather coats and goggles. Retreating lorries and refugee carts pass behind them. Clemenceau paces with his cane, grey gloves on; Foch arrives, short and quick, kepi pulled low; Haig steps out of his car, tall and immaculate. Low angle as the leaders climb the steps and the doors close behind them.",
+        "cast": [
+          {
+            "id": "clemenceau",
+            "name": "Georges Clemenceau",
+            "look": "French prime minister, 76, stocky, bald, thick drooping white moustache, grey suede gloves, dark overcoat, soft felt hat, walking stick"
+          },
+          {
+            "id": "foch",
+            "name": "General Ferdinand Foch",
+            "look": "French general, 66, short and wiry, white moustache, kepi with gold oak-leaf embroidery, horizon-blue tunic, riding boots, restless gesturing hands"
+          },
+          {
+            "id": "haig",
+            "name": "Field Marshal Sir Douglas Haig",
+            "look": "British commander-in-chief, 56, upright, neat grey-sandy moustache, peaked cap with red band, khaki service dress with red gorget patches, polished riding boots, still and reserved"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Doullens, 26 March 1918, around midday.",
+            "tr": "Doullens, 26 Mart 1918, öğle saatleri."
+          },
+          {
+            "who": "narrator",
+            "en": "Amiens, the rail junction linking the British and French armies, was in danger. If it fell, the two armies could be split apart.",
+            "tr": "İngiliz ve Fransız ordularını birbirine bağlayan demiryolu kavşağı Amiens tehlikedeydi. Düşerse iki ordu birbirinden koparılabilirdi."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Doullens town hall, the council room",
+        "place": {
+          "en": "Doullens",
+          "tr": "Doullens"
+        },
+        "date": "1918-03-26",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Interior: a long table under a map of Picardy, grey light falling in bars through the tall windows, tobacco smoke curling. Poincaré sits at the head; Milner and Wilson on one side; Pétain gaunt and silent; Clemenceau's gloved hands folded. Foch rises, stabs a finger at Amiens on the map and paces. Close-up on Haig, listening, then a slight nod. A pen scratches a single paragraph onto paper.",
+        "cast": [
+          {
+            "id": "foch",
+            "name": "General Ferdinand Foch",
+            "look": "French general, 66, short and wiry, white moustache, kepi on the table, horizon-blue tunic, restless gesturing hands"
+          },
+          {
+            "id": "haig",
+            "name": "Field Marshal Sir Douglas Haig",
+            "look": "British commander-in-chief, 56, grey-sandy moustache, khaki service dress with red gorget patches, seated very straight"
+          },
+          {
+            "id": "poincare",
+            "name": "President Raymond Poincaré",
+            "look": "President of France, 57, neat short grey beard, dark civilian suit, formal and composed"
+          },
+          {
+            "id": "petain",
+            "name": "General Philippe Pétain",
+            "look": "French commander-in-chief, 61, tall and pale, white moustache, horizon-blue uniform, arms folded, drawn face"
+          },
+          {
+            "id": "milner",
+            "name": "Lord Milner",
+            "look": "British War Cabinet member, 64, tall, balding, grey moustache, dark civilian suit"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Pétain was gloomy about the battle. Foch argued for standing firm.",
+            "tr": "Pétain muharebe konusunda karamsardı. Foch ise direnmekten yana konuştu."
+          },
+          {
+            "who": "foch",
+            "en": "We must fight in front of Amiens, we must fight where we are now.",
+            "tr": "Amiens'in önünde savaşmalıyız, şimdi bulunduğumuz yerde savaşmalıyız.",
+            "source": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference",
+            "reliability": "memoir"
+          },
+          {
+            "who": "foch",
+            "en": "As we have not been able to stop the enemy on the Somme, we must not now retire a single inch.",
+            "tr": "Düşmanı Somme'da durduramadığımıza göre artık bir karış bile geri çekilmemeliyiz.",
+            "source": "Foch, The Memoirs of Marshal Foch (1931), account of the Doullens conference",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "Milner and Clemenceau agreed a text. Haig accepted that Foch should coordinate both armies.",
+            "tr": "Milner ile Clemenceau bir metinde uzlaştı. Haig, iki orduyu Foch'un koordine etmesini kabul etti."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Doullens town hall, the signed agreement on the table",
+        "place": {
+          "en": "Doullens",
+          "tr": "Doullens"
+        },
+        "date": "1918-03-26",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Extreme close-up of the short handwritten agreement on a green baize tablecloth, a desk lamp already lit, casting a warm pool in the grey room. Two pens sign, one after the other. Pull back: Foch folds a copy into his tunic. Through the window, drivers crank their engines and the cars pull out in a line.",
+        "cast": [
+          {
+            "id": "foch",
+            "name": "General Ferdinand Foch",
+            "look": "French general, 66, short and wiry, white moustache, kepi with gold oak leaves, horizon-blue tunic"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "“General Foch is charged by the British and French Governments to coordinate the action of the Allied armies on the Western Front.”",
+            "tr": "“General Foch, İngiliz ve Fransız hükûmetlerince Batı Cephesi'ndeki müttefik orduların harekâtını koordine etmekle görevlendirilmiştir.”",
+            "source": "Doullens agreement, 26 March 1918"
+          },
+          {
+            "who": "narrator",
+            "en": "It was coordination, not command. Foch had no army of his own, only a small staff and his powers of persuasion.",
+            "tr": "Bu komuta değil, eşgüdümdü. Foch'un kendi ordusu yoktu; küçük bir kurmay heyeti ve ikna gücünden başka bir şeyi yoktu."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Clermont-sur-Oise, Foch's headquarters, two days later",
+        "place": {
+          "en": "Clermont-sur-Oise",
+          "tr": "Clermont-sur-Oise"
+        },
+        "date": "1918-03-28",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "A house used as Foch's headquarters at dusk, lamplight in the windows. Inside, Pershing, ramrod-straight, faces Foch across a table spread with maps and speaks slowly in careful French. Foch seizes his arm. Final wide shot: the lit window in a dark landscape, distant gun flashes flickering on the eastern horizon.",
+        "cast": [
+          {
+            "id": "pershing",
+            "name": "General John J. Pershing",
+            "look": "American commander, 57, ramrod-straight, clipped grey moustache, peaked cap under his arm, khaki tunic with Sam Browne belt, riding breeches and boots"
+          },
+          {
+            "id": "foch",
+            "name": "General Ferdinand Foch",
+            "look": "French general, 66, short and wiry, white moustache, horizon-blue tunic"
+          }
+        ],
+        "lines": [
+          {
+            "who": "pershing",
+            "en": "Infantry, artillery, aviation, all that we have are yours; use them as you wish.",
+            "tr": "Piyade, topçu, havacılık, neyimiz varsa sizindir; onları dilediğiniz gibi kullanın.",
+            "source": "Pershing, My Experiences in the World War (1931)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "Within three weeks Foch's coordination became command. Michael was stopped before Amiens, but Ludendorff was already preparing his next blow.",
+            "tr": "Üç hafta içinde Foch'un eşgüdüm yetkisi komutaya dönüştü. Michael Harekâtı Amiens önünde durduruldu; ama Ludendorff bir sonraki darbesini çoktan hazırlıyordu."
+          }
+        ]
+      }
+    ]
+  }
+}

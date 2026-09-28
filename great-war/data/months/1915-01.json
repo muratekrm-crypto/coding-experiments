@@ -1,0 +1,1096 @@
+{
+  "id": "1915-01",
+  "title": {
+    "en": "The Snows of Sarıkamış",
+    "tr": "Sarıkamış’ın Karları"
+  },
+  "tagline": {
+    "en": "An Ottoman army perishes in the Caucasus snow, Zeppelins bomb England, and London decides to force the Dardanelles.",
+    "tr": "Bir Osmanlı ordusu Kafkasya’nın karında erirken Zeplinler İngiltere’yi bombalar, Londra da Çanakkale Boğazı’nı zorlamaya karar verir."
+  },
+  "lead": {
+    "en": "January 1915 opened with a catastrophe on the Caucasus Front. Enver Pasha’s bold plan to encircle the Russian army at Sarıkamış collapsed in deep snow on mountains nearly 3,000 metres high. On 4 January the remnants of the Ottoman IX Corps surrendered with their commander, İhsan Pasha; by mid-month the Third Army had lost most of its men to battle, frost, hunger and typhus. At home the disaster was hushed up. Elsewhere the war was learning new methods. German Zeppelins bombed English towns for the first time and killed four civilians. At Dogger Bank British battlecruisers, warned by codebreakers, sank the German armoured cruiser *Blücher*. At Bolimów in Poland German tear-gas shells failed in the frost. In the Carpathians Austria-Hungary began a winter offensive that would bleed its army white. And in London the War Council answered a Russian call for help with a fateful decision: the Royal Navy would try to force the Dardanelles.",
+    "tr": "1915 yılı Kafkas Cephesi’nde bir felaketle açıldı. Enver Paşa’nın Rus ordusunu Sarıkamış’ta kuşatma planı, yüksekliği 3.000 metreye yaklaşan dağlarda, derin karın içinde çöktü. 4 Ocak’ta IX. Kolordu’nun geride kalanları komutanları İhsan Paşa ile birlikte teslim oldu; ayın ortasına gelindiğinde 3. Ordu askerlerinin büyük kısmını çarpışmada, soğukta, açlıkta ve tifüste kaybetmişti. Felaket kamuoyundan gizlendi. Savaş başka cephelerde yeni yöntemler öğreniyordu. Alman Zeplinleri İngiliz kasabalarını ilk kez bombaladı ve dört sivili öldürdü. Dogger Bank’ta şifre çözücülerin uyardığı İngiliz muharebe kruvazörleri Alman zırhlı kruvazörü *Blücher*’i batırdı. Polonya’da Bolimów’da Alman göz yaşartıcı gaz mermileri dondurucu soğukta işe yaramadı. Avusturya-Macaristan, Karpatlar’da kendi ordusunu kan kaybından tüketecek bir kış taarruzu başlattı. Londra’da ise Savaş Konseyi, Rusya’nın yardım çağrısına kaderi değiştirecek bir kararla cevap verdi: Kraliyet Donanması Çanakkale Boğazı’nı zorlayacaktı."
+  },
+  "context": {
+    "en": "As 1915 began, the war that was supposed to be over by Christmas had frozen into trenches from the North Sea to Switzerland. In the east Germany had saved East Prussia, but Austria-Hungary had lost most of Galicia and its fortress of Przemyśl was under siege again. Serbia had thrown the Habsburg invaders out in December. The Ottoman Empire, at war since November 1914, had proclaimed a holy war and opened three fronts: the Caucasus, where Enver Pasha had personally launched an offensive on 22 December; Mesopotamia, where British-Indian troops had taken Basra and Qurna; and Syria, where Cemal Pasha was preparing to strike at the Suez Canal. At the Dardanelles the Allies had so far fired only one short bombardment, on 3 November.",
+    "tr": "1915 başladığında, Noel’e kadar biteceği sanılan savaş Kuzey Denizi’nden İsviçre’ye uzanan siperlerde donup kalmıştı. Doğuda Almanya Doğu Prusya’yı kurtarmıştı; ama Avusturya-Macaristan Galiçya’nın büyük bölümünü yitirmiş, Przemyśl kalesi yeniden kuşatılmıştı. Sırbistan aralıkta Habsburg ordularını topraklarından atmıştı. Kasım 1914’ten beri savaşta olan Osmanlı Devleti cihat ilan etmiş ve üç cephe açmıştı: Enver Paşa’nın 22 Aralık’ta bizzat taarruz başlattığı Kafkas Cephesi; İngiliz-Hint birliklerinin Basra ve Kurna’yı aldığı Irak Cephesi; ve Cemal Paşa’nın Süveyş Kanalı’na saldırı hazırladığı Suriye. Çanakkale’de ise İtilaf donanması o güne dek yalnızca bir kez, 3 Kasım’da, kısa bir bombardıman yapmıştı."
+  },
+  "events": [
+    {
+      "date": "1914-12-22/1915-01-04",
+      "place": {
+        "en": "Sarıkamış and the Allahuekber Mountains",
+        "tr": "Sarıkamış ve Allahuekber Dağları"
+      },
+      "front": "caucasus",
+      "importance": 3,
+      "title": {
+        "en": "The Sarıkamış offensive collapses",
+        "tr": "Sarıkamış Harekâtı çöküyor"
+      },
+      "body": {
+        "en": "Enver Pasha, the 33-year-old war minister, had taken personal command of the Third Army in December. His plan was to pin the Russians frontally with XI Corps while IX and X Corps marched through the mountains, seized the railhead at Sarıkamış and trapped the Russian Caucasus Army. The troops set out on 22 December into snowstorms, many in thin uniforms and rawhide sandals (*çarık*), with little food and no tents. X Corps was diverted towards Oltu and then crossed the Allahuekber Mountains at nearly 3,000 metres, losing thousands of men to the cold on a single march. IX Corps reached the edge of Sarıkamış on 26 December, but attacks until 29 December failed against defenders reinforced by rail. General Nikolai Yudenich, the Russian chief of staff, refused to retreat and counter-attacked. Surrounded in the forests, the IX Corps commander İhsan Pasha, his staff and his division commanders surrendered on 4 January.",
+        "tr": "Harbiye Nazırı ve Başkomutan Vekili Enver Paşa 33 yaşındaydı ve aralıkta 3. Ordu’nun komutasını bizzat üstlenmişti. Planına göre XI. Kolordu Rusları cepheden oyalayacak, IX. ve X. Kolordular dağ yollarından dolaşıp Sarıkamış’taki demiryolu başını ele geçirecek ve Rus Kafkas Ordusu’nu kapana kıstıracaktı. Birlikler 22 Aralık’ta tipiye rağmen yola çıktı; askerlerin çoğunun sırtında ince üniforma, ayağında çarık vardı; erzak azdı, çadır yoktu. Oltu yönüne sapan X. Kolordu, ardından yaklaşık 3.000 metrelik Allahuekber Dağları’nı aşarken tek bir yürüyüşte binlerce askerini soğuğa kurban verdi. IX. Kolordu 26 Aralık’ta Sarıkamış’ın kenarına ulaştı; ancak 29 Aralık’a kadar süren saldırılar demiryoluyla takviye alan savunmayı kıramadı. Rus Kafkas Ordusu’nun kurmay başkanı General Nikolay Yudeniç geri çekilmeyi reddedip karşı taarruza geçti. Ormanlık arazide çevrilen IX. Kolordu Komutanı İhsan Paşa, kurmay heyeti ve tümen komutanlarıyla birlikte 4 Ocak’ta esir düştü."
+      }
+    },
+    {
+      "date": "1915-01",
+      "place": {
+        "en": "Erzurum",
+        "tr": "Erzurum"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "Typhus stalks the survivors",
+        "tr": "Tifüs, kurtulanların peşinde"
+      },
+      "body": {
+        "en": "The survivors of Sarıkamış streamed back to Erzurum exhausted, frostbitten and infested with lice. Typhus, carried by body lice, spread through the crowded barracks, schools and makeshift hospitals of the city and from there into the surrounding villages. It killed soldiers and civilians, and also the doctors, nurses and orderlies who cared for them. The Third Army’s medical service, short of doctors, disinfection equipment and fuel, could not stop it. Many frostbitten men lost toes, feet or hands to amputation. In Istanbul the government kept the scale of the defeat out of the newspapers, and many families learned the fate of their sons only from letters or from wounded men returning home. The epidemic would kill Hafız Hakkı Pasha, the Third Army’s new commander, on 12 February, and it went on spreading among the civilian population of eastern Anatolia through the spring.",
+        "tr": "Sarıkamış’tan kurtulanlar bitkin, donmuş ve bitlenmiş halde Erzurum’a akın etti. Vücut biti yoluyla bulaşan tifüs, şehrin tıklım tıklım kışlalarına, okullarına ve derme çatma hastanelerine, oradan da çevre köylere yayıldı. Askerleri ve sivilleri, onlara bakan doktorları, hemşireleri ve hastabakıcıları da öldürdü. Doktoru, etüv (dezenfeksiyon) aracı ve yakıtı yetersiz olan 3. Ordu sağlık teşkilatı salgını durduramadı. Donmaya maruz kalan pek çok askerin parmakları, ayakları ya da elleri kesildi. İstanbul’da hükümet yenilginin boyutunu gazetelerden uzak tuttu; birçok aile oğullarının akıbetini ancak mektuplardan ya da memleketine dönen yaralılardan öğrendi. Salgın, 12 Şubat’ta 3. Ordu’nun yeni komutanı Hafız Hakkı Paşa’nın da canını alacak ve bahar boyunca Doğu Anadolu’nun sivil halkı arasında yayılmayı sürdürecekti."
+      }
+    },
+    {
+      "date": "1915-01-02",
+      "place": {
+        "en": "Petrograd and London",
+        "tr": "Petrograd ve Londra"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Russia asks for a diversion",
+        "tr": "Rusya’dan yardım çağrısı"
+      },
+      "body": {
+        "en": "On 2 January the British ambassador in Petrograd, Sir George Buchanan, relayed an urgent request from the Russian commander-in-chief, Grand Duke Nicholas. With Ottoman troops before Sarıkamış, he asked whether Britain could stage “a demonstration of some kind against the Turks elsewhere, either naval or military”. The crisis in the Caucasus was over within days, but the request set London in motion. Lord Kitchener, the Secretary of State for War, wrote to Winston Churchill, First Lord of the Admiralty, that he had no troops to land anywhere, and that the only place where a demonstration might stop reinforcements going east was the Dardanelles. On 3 January Churchill cabled Vice-Admiral Sackville Carden, commanding the British squadron off the Straits, to ask whether forcing the Dardanelles “by ships alone” was a practicable operation.",
+        "tr": "2 Ocak’ta İngiltere’nin Petrograd Büyükelçisi Sir George Buchanan, Rus Başkomutanı Grandük Nikolay’ın acil bir ricasını Londra’ya iletti. Osmanlı birlikleri Sarıkamış önlerindeyken Grandük, İngiltere’nin “Türklere karşı başka bir yerde, denizden ya da karadan, bir tür gösteri harekâtı” yapıp yapamayacağını soruyordu. Kafkasya’daki tehlike birkaç gün içinde geçti; ama bu rica Londra’yı harekete geçirdi. Savaş Bakanı Lord Kitchener, Amirallik Birinci Lordu (Deniz Bakanı) Winston Churchill’e hiçbir yere çıkaracak askeri olmadığını, Doğu’ya giden takviyeleri durdurabilecek bir gösterinin ancak Çanakkale Boğazı’nda yapılabileceğini yazdı. 3 Ocak’ta Churchill, Boğaz önündeki İngiliz filosunun komutanı Koramiral Sackville Carden’a telgraf çekerek Çanakkale’yi “yalnızca gemilerle” zorlamanın uygulanabilir olup olmadığını sordu."
+      }
+    },
+    {
+      "date": "1915-01-04/1915-01-17",
+      "place": {
+        "en": "Between Sarıkamış and Erzurum",
+        "tr": "Sarıkamış ile Erzurum arası"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "An army destroyed, and a dispute over numbers",
+        "tr": "Eriyen bir ordu ve tartışmalı rakamlar"
+      },
+      "body": {
+        "en": "After IX Corps surrendered, the Russians turned on X and XI Corps, which fell back towards Erzurum in fighting that lasted until mid-January. Enver handed the shattered Third Army to Hafız Hakkı, now promoted to pasha, and returned to Istanbul. How many men were lost is still disputed. The attacking corps had numbered roughly 90,000–100,000; only a fraction came back under arms. Commandant Maurice Larcher’s French study (1926) spoke of 90,000 dead plus many prisoners. Research associated with Marshal Fevzi Çakmak put total losses at about 60,000: some 33,000 killed, 10,000 dead in hospital, 7,000 captured and 10,000 wounded. A few Turkish writers argue that the dead were far fewer. The figures differ because records were lost, because some writers count only the dead and others every kind of loss, and because deaths from frostbite and typhus went on for weeks. Russian losses were about 28,000, some 12,000 of them from sickness and frostbite.",
+        "tr": "IX. Kolordu’nun tesliminden sonra Ruslar X. ve XI. Kolordulara yöneldi; bu kolordular ocak ortasına kadar süren çarpışmalarla Erzurum yönüne çekildi. Enver Paşa, dağılmış 3. Ordu’yu paşalığa terfi eden Hafız Hakkı’ya bırakıp İstanbul’a döndü. Kaybın büyüklüğü bugün de tartışmalıdır. Taarruz eden kolorduların mevcudu kabaca 90-100 bin kişiydi; bunların ancak küçük bir kısmı silah başında geri döndü. Fransız Binbaşı Maurice Larcher’in 1926 tarihli incelemesi 90.000 ölüden ve çok sayıda esirden söz eder. Mareşal Fevzi Çakmak’ın adıyla anılan araştırmalar toplam kaybı 60.000 civarında gösterir: yaklaşık 33.000 ölü, hastanede ölen 10.000, esir düşen 7.000 ve 10.000 yaralı. Bazı Türk yazarlar ölü sayısının çok daha düşük olduğunu savunur. Rakamlar farklıdır; çünkü kayıtların bir kısmı kaybolmuştur, kimi yazarlar yalnızca ölüleri, kimileri her türlü kaybı sayar, donma ve tifüs kaynaklı ölümler de haftalarca sürmüştür. Rus kaybı yaklaşık 28.000’di; bunun 12.000 kadarı hastalık ve donmadan kaynaklanıyordu."
+      }
+    },
+    {
+      "date": "1915-01-13",
+      "place": {
+        "en": "London, 10 Downing Street",
+        "tr": "Londra, Downing Sokağı 10 numara"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "The War Council approves a naval attack on the Dardanelles",
+        "tr": "Savaş Konseyi Çanakkale’ye deniz harekâtını onaylıyor"
+      },
+      "body": {
+        "en": "Carden had replied on 5 January that the Straits could not be “rushed” but “might be forced by extended operations with large number of ships”. On 11 January he sent a plan: destroy the forts at the entrance, then clear the minefields and silence the defences step by step up to the Narrows, and finally steam into the Sea of Marmara. On 13 January Churchill presented it to the War Council. Kitchener liked a scheme that needed no soldiers. The old battleships to be used were of little value in the North Sea, and the new super-dreadnought *Queen Elizabeth* could calibrate her 15-inch guns against the forts. Admiral Lord Fisher, the First Sea Lord, stayed silent. The Council concluded that the Admiralty should “prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective”. Historians have often noted the oddity of ordering ships to “take” a peninsula.",
+        "tr": "Carden 5 Ocak’ta verdiği cevapta Boğaz’ın “bir hamlede geçilemeyeceğini”, ama “çok sayıda gemiyle uzun süreli harekâtla zorlanabileceğini” bildirmişti. 11 Ocak’ta bir plan gönderdi: önce Boğaz girişindeki tabyalar yok edilecek, sonra mayın hatları temizlenip savunma adım adım Boğaz’ın dar kısmına kadar susturulacak, en sonunda filo Marmara’ya girecekti. 13 Ocak’ta Churchill planı Savaş Konseyi’ne sundu. Kitchener asker gerektirmeyen bir planı beğendi. Kullanılacak eski zırhlıların Kuzey Denizi’nde pek değeri yoktu; yeni süper drednot *Queen Elizabeth* de 381 mm’lik toplarının ayarını tabyalar üzerinde yapabilirdi. Birinci Deniz Lordu Amiral Fisher sesini çıkarmadı. Konsey, Amirallik’in “Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlaması” kararını aldı. Tarihçiler, gemilerden bir yarımadayı “ele geçirmelerinin” istenmesindeki tuhaflığa sık sık dikkat çekmiştir."
+      }
+    },
+    {
+      "date": "1915-01-14/1915-02-01",
+      "place": {
+        "en": "Sinai Desert, from Beersheba to the Suez Canal",
+        "tr": "Sina Çölü, Birüssebi’den Süveyş Kanalı’na"
+      },
+      "front": "palestine",
+      "importance": 2,
+      "title": {
+        "en": "An Ottoman army crosses the Sinai",
+        "tr": "Osmanlı ordusu Sina Çölü’nü geçiyor"
+      },
+      "body": {
+        "en": "From mid-January the Ottoman expeditionary force for the Suez Canal set out from Beersheba across the Sinai. It numbered about 20,000 men of the Fourth Army under Cemal Pasha, with the German Colonel Friedrich Kress von Kressenstein as chief of staff. The troops moved in echelons along the central desert route, often marching by night to avoid detection, and drank from wells and cisterns that engineers had prepared in advance. Thousands of camels carried water, food and ammunition. The soldiers also hauled some two dozen metal pontoons on wheeled carriages over sand and rock for about 250 kilometres, a remarkable feat of logistics. Cemal hoped that a successful crossing would spark a rising of Egyptians against British rule. By the first days of February the columns lay hidden in the dunes a few kilometres east of the canal, between Lake Timsah and the Great Bitter Lake.",
+        "tr": "Ocak ortasından itibaren Süveyş Kanalı’na yönelecek Osmanlı sefer kuvveti Birüssebi’den Sina Çölü’ne açıldı. Kuvvet, Cemal Paşa komutasındaki 4. Ordu’dan yaklaşık 20.000 askerden oluşuyordu; kurmay başkanı Alman Albay Friedrich Kress von Kressenstein’dı. Birlikler kademeler halinde çölün orta yolunu izledi, fark edilmemek için çoğunlukla gece yürüdü ve istihkâmcıların önceden hazırladığı kuyu ve sarnıçlardan su içti. Binlerce deve su, erzak ve cephane taşıdı. Askerler ayrıca yirmi kadar madenî dubayı tekerlekli arabalar üzerinde kum ve taş arasında yaklaşık 250 kilometre sürükledi; bu, lojistik açıdan dikkate değer bir başarıydı. Cemal Paşa, başarılı bir geçişin Mısırlıları İngiliz yönetimine karşı ayaklandıracağını umuyordu. Şubatın ilk günlerinde kollar, kanalın birkaç kilometre doğusunda, Timsah Gölü ile Büyük Acı Göl arasındaki kumullarda gizlenmişti."
+      }
+    },
+    {
+      "date": "1915-01-18",
+      "place": {
+        "en": "Beijing",
+        "tr": "Pekin"
+      },
+      "front": "asia-pacific",
+      "importance": 2,
+      "title": {
+        "en": "Japan presents China with the Twenty-One Demands",
+        "tr": "Japonya Çin’e Yirmi Bir Talep’i dayatıyor"
+      },
+      "body": {
+        "en": "On 18 January the Japanese minister in Beijing, Hioki Eki, handed China’s president Yuan Shikai a secret list of Twenty-One Demands. Japan, which had seized Germany’s leased territory at Qingdao in November 1914, wanted to keep Germany’s rights in Shandong, extend its own leases in Manchuria, control important mines and, in a fifth group of demands, place Japanese advisers in China’s government and police. With the European powers absorbed in their own war, Tokyo saw a chance to turn China into a dependency. Yuan’s government leaked the demands to the press and played for time. In May, under an ultimatum, China accepted a reduced version without the fifth group. The episode poisoned relations between the two countries for decades, and 9 May, the day of acceptance, was remembered in China as a Day of National Humiliation.",
+        "tr": "18 Ocak’ta Japonya’nın Pekin elçisi Hioki Eki, Çin Cumhurbaşkanı Yuan Şikay’a gizli bir Yirmi Bir Talep listesi verdi. Kasım 1914’te Almanya’nın kiraladığı Tsingtao’yu (Qingdao) ele geçirmiş olan Japonya, Almanya’nın Şandong’daki haklarını devralmak, Mançurya’daki kira sürelerini uzatmak, önemli madenleri denetlemek ve beşinci grup taleplerle Çin hükümetine ve polisine Japon danışmanlar yerleştirmek istiyordu. Avrupalı büyük devletler kendi savaşlarına gömülmüşken Tokyo, Çin’i kendine bağımlı kılmak için bir fırsat görüyordu. Yuan hükümeti talepleri basına sızdırdı ve zaman kazanmaya çalıştı. Mayısta bir ültimatom karşısında Çin, beşinci grup çıkarılmış, hafifletilmiş bir metni kabul etti. Olay iki ülke ilişkilerini onlarca yıl zehirledi; kabulün yapıldığı 9 Mayıs, Çin’de Ulusal Aşağılanma Günü olarak hatırlandı."
+      }
+    },
+    {
+      "date": "1915-01-19",
+      "place": {
+        "en": "Great Yarmouth and King’s Lynn, Norfolk",
+        "tr": "Great Yarmouth ve King’s Lynn, Norfolk"
+      },
+      "front": "air",
+      "importance": 2,
+      "title": {
+        "en": "The first Zeppelin raid on Britain",
+        "tr": "İngiltere’ye ilk Zeplin saldırısı"
+      },
+      "body": {
+        "en": "On the evening of 19 January two German naval airships, *L 3* and *L 4*, crossed the North Sea and reached the Norfolk coast; a third, *L 6*, turned back with engine trouble. Kaiser Wilhelm II had approved raids on Britain but ruled out London for the time being. Navigating by dead reckoning in darkness and poor weather, the crews dropped high-explosive and incendiary bombs on Great Yarmouth, Sheringham, Snettisham and King’s Lynn. In Great Yarmouth a shoemaker, Samuel Smith, and a 72-year-old woman, Martha Taylor, were killed, the first British civilians to die in an air raid. In King’s Lynn a 14-year-old boy, Percy Goate, and a young widow, Alice Gazley, whose husband had been killed in France, also died. Sixteen people were injured. The damage was small, but the raid showed that the sea no longer protected Britain’s homes.",
+        "tr": "19 Ocak akşamı Alman Donanması’na ait iki hava gemisi, *L 3* ve *L 4*, Kuzey Denizi’ni aşarak Norfolk kıyılarına ulaştı; üçüncüsü *L 6* motor arızası yüzünden geri döndü. II. Wilhelm İngiltere’ye hava saldırılarına izin vermiş, ama Londra’yı şimdilik bunun dışında tutmuştu. Karanlıkta ve kötü havada tahmini seyirle yön bulan mürettebat, Great Yarmouth, Sheringham, Snettisham ve King’s Lynn’e tahrip ve yangın bombaları attı. Great Yarmouth’ta ayakkabıcı Samuel Smith ile 72 yaşındaki Martha Taylor öldü; bunlar hava saldırısında ölen ilk İngiliz sivillerdi. King’s Lynn’de 14 yaşındaki Percy Goate ile kocası Fransa’da ölmüş genç dul Alice Gazley de hayatını kaybetti. On altı kişi yaralandı. Hasar küçüktü; ama saldırı, denizin artık İngiliz evlerini korumadığını gösterdi."
+      }
+    },
+    {
+      "date": "1915-01-23",
+      "place": {
+        "en": "Carpathian Mountains",
+        "tr": "Karpat Dağları"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Austria-Hungary’s Carpathian winter offensive",
+        "tr": "Avusturya-Macaristan’ın Karpatlar’daki kış taarruzu"
+      },
+      "body": {
+        "en": "On 23 January the Austro-Hungarian chief of staff, Franz Conrad von Hötzendorf, launched an offensive across the Carpathian passes, supported by a newly formed German ‘South Army’. He wanted to relieve the besieged fortress of Przemyśl, where some 120,000 soldiers were running out of food, and to impress neutral Italy and Romania. The troops attacked uphill through deep snow, in temperatures far below freezing and without proper winter equipment, along a handful of mountain roads. Rifles jammed with ice, supply columns stalled and wounded men froze to death before they could be carried down. The Russians held the passes, and within weeks the offensive had failed. Conrad attacked again in February and March. By April, according to the historian Graydon Tunstall, the Carpathian winter war had cost Austria-Hungary around 800,000 men killed, wounded, captured or sick. The Habsburg army never fully recovered.",
+        "tr": "23 Ocak’ta Avusturya-Macaristan Genelkurmay Başkanı Franz Conrad von Hötzendorf, yeni kurulan bir Alman “Güney Ordusu”nun desteğiyle Karpat geçitlerinde taarruz başlattı. Amacı, yaklaşık 120.000 askerin erzakının tükenmekte olduğu kuşatma altındaki Przemyśl kalesini kurtarmak ve tarafsız İtalya ile Romanya’yı etkilemekti. Askerler derin karda, sıfırın çok altındaki sıcaklıklarda, doğru dürüst kışlık donanım olmadan ve bir avuç dağ yolundan yokuş yukarı saldırdı. Tüfekler buzdan tutukluk yaptı, ikmal kolları yolda kaldı, yaralılar aşağı taşınamadan donarak öldü. Ruslar geçitleri tuttu ve taarruz birkaç hafta içinde çöktü. Conrad şubat ve mart aylarında yeniden saldırdı. Tarihçi Graydon Tunstall’a göre nisana gelindiğinde Karpat kış savaşı Avusturya-Macaristan’a ölü, yaralı, esir ve hasta olarak 800.000 civarında askere mal olmuştu. Habsburg ordusu bu darbeden bir daha tam olarak toparlanamadı."
+      }
+    },
+    {
+      "date": "1915-01-24",
+      "place": {
+        "en": "Dogger Bank, North Sea",
+        "tr": "Dogger Bank, Kuzey Denizi"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "Battle of Dogger Bank",
+        "tr": "Dogger Bank Muharebesi"
+      },
+      "body": {
+        "en": "British codebreakers in the Admiralty’s Room 40 read German signals and learned that Rear-Admiral Franz Hipper’s battlecruisers would sweep the Dogger Bank. At dawn on 24 January Vice-Admiral David Beatty’s five battlecruisers caught them. In a high-speed chase a British shell pierced the rear turrets of *Seydlitz*; the fire killed about 160 men, and only the flooding of her magazines saved the ship. The slower armoured cruiser *Blücher* fell behind, was battered into a wreck and capsized with the loss of about 800 of her crew. Then Beatty’s flagship *Lion* was crippled, and confusing flag signals led the other British ships to finish off *Blücher* instead of chasing Hipper, who escaped. Britain celebrated a victory. The Kaiser, alarmed, restricted his fleet and replaced its commander, Admiral Friedrich von Ingenohl, with Admiral Hugo von Pohl. The Germans improved their anti-flash precautions against ammunition fires; the British did not.",
+        "tr": "Amirallik’in şifre çözme bürosu “Room 40”, Alman telsiz mesajlarını okuyarak Tuğamiral Franz Hipper’in muharebe kruvazörlerinin Dogger Bank’ta tarama yapacağını öğrendi. 24 Ocak şafağında Koramiral David Beatty’nin beş muharebe kruvazörü Almanları yakaladı. Yüksek süratli kovalamaca sırasında bir İngiliz mermisi *Seydlitz*’in kıç taretlerini deldi; çıkan yangın 160 kadar denizciyi öldürdü, gemiyi ancak cephaneliklere su basılması kurtardı. Daha yavaş olan zırhlı kruvazör *Blücher* geride kaldı, enkaza döndü ve 800 kadar mürettebatıyla birlikte alabora oldu. Ardından Beatty’nin amiral gemisi *Lion* ağır yara aldı; karışık işaret sancakları öbür İngiliz gemilerinin Hipper’i kovalamak yerine *Blücher*’i bitirmesine yol açtı ve Hipper kurtuldu. İngiltere zaferi kutladı. Telaşlanan Kayzer donanmasının hareketlerini kısıtladı ve komutanı Amiral Friedrich von Ingenohl’un yerine Amiral Hugo von Pohl’u getirdi. Almanlar cephane yangınlarına karşı alev önleyici tedbirlerini geliştirdi; İngilizler geliştirmedi."
+      }
+    },
+    {
+      "date": "1915-01-28",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Fisher protests, the fleet is committed",
+        "tr": "Fisher itiraz ediyor, donanma yola çıkıyor"
+      },
+      "body": {
+        "en": "Admiral Fisher had come to hate the Dardanelles plan. He wanted the fleet kept concentrated against Germany in the North Sea, or else a combined attack with an army, not ships alone. On 28 January, when the War Council took up the operation again, he rose from the table meaning to resign. Kitchener followed him to a window and persuaded him to return to his seat. Later that day Fisher told Churchill he would go along with the scheme. The Council confirmed the naval attack, and the Admiralty began gathering old British and French battleships, minesweepers and colliers around the Aegean island of Tenedos (Bozcaada). No troops were yet allotted. In February, as doubts grew about whether ships alone could hold what they won, planning for an army would begin; but the first blows would be struck by the fleet on its own.",
+        "tr": "Amiral Fisher, Çanakkale planından nefret eder hale gelmişti. Donanmanın Kuzey Denizi’nde Almanya’ya karşı toplu tutulmasını ya da yalnız gemilerle değil, bir orduyla birlikte ortak bir harekât yapılmasını istiyordu. 28 Ocak’ta Savaş Konseyi harekâtı yeniden ele aldığında istifa etmek niyetiyle masadan kalktı. Kitchener peşinden pencerenin önüne gitti ve onu yerine dönmeye ikna etti. Aynı gün Fisher, Churchill’e plana katılacağını söyledi. Konsey deniz harekâtını onayladı; Amirallik eski İngiliz ve Fransız zırhlılarını, mayın tarama gemilerini ve kömür gemilerini Ege’deki Bozcaada (Tenedos) çevresinde toplamaya başladı. Henüz hiçbir kara birliği ayrılmamıştı. Şubatta gemilerin tek başına kazandıklarını elde tutup tutamayacağı konusunda kuşkular büyüyünce bir ordu hazırlığına başlanacaktı; ama ilk darbeleri donanma tek başına vuracaktı."
+      }
+    },
+    {
+      "date": "1915-01-31",
+      "place": {
+        "en": "Bolimów, west of Warsaw",
+        "tr": "Bolimów, Varşova’nın batısı"
+      },
+      "front": "science-tech",
+      "importance": 2,
+      "title": {
+        "en": "Gas shells at Bolimów",
+        "tr": "Bolimów’da gaz mermileri"
+      },
+      "body": {
+        "en": "On 31 January the German Ninth Army attacked the Russians near Bolimów, on the Rawka river west of Warsaw, partly to distract them from a coming offensive in East Prussia. Before the assault German guns fired about 18,000 shells filled with xylyl bromide, a tear gas known as *T-Stoff*, developed by the chemist Hans Tappen. It was the first large-scale use of gas shells in the war. It failed. In the bitter cold the liquid did not evaporate into a cloud, and the Russians barely noticed it; some of the gas drifted back towards the German lines. The attack gained little, and the Russians did not warn their allies about the new weapon. The German army drew its own lessons: gas needed the right weather and more powerful chemicals. Less than three months later, at Ypres, it would release clouds of chlorine from cylinders.",
+        "tr": "31 Ocak’ta Alman 9. Ordusu, Varşova’nın batısında Rawka Irmağı üzerindeki Bolimów yakınlarında Ruslara saldırdı; amaçlardan biri, Doğu Prusya’da yakında başlayacak taarruzdan dikkati dağıtmaktı. Saldırıdan önce Alman topları, kimyager Hans Tappen’in geliştirdiği ve *T-Stoff* denen göz yaşartıcı ksilil bromürle doldurulmuş yaklaşık 18.000 mermi attı. Bu, savaşta gaz mermilerinin ilk kez büyük ölçekte kullanılmasıydı. Sonuç başarısızlıktı. Dondurucu soğukta sıvı buharlaşıp bulut oluşturmadı, Rus askerleri gazı neredeyse fark etmedi; gazın bir kısmı Alman hatlarına doğru geri sürüklendi. Taarruz pek bir şey kazandırmadı; Ruslar da yeni silah konusunda müttefiklerini uyarmadı. Alman ordusu kendi derslerini çıkardı: gaz için uygun hava ve daha etkili kimyasallar gerekiyordu. Üç aydan kısa bir süre sonra Ypres’te tüplerden klor bulutları salacaktı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Third Army was a wreck. Its survivors held a thin line in front of Erzurum while typhus raged behind them. The Russians, who had also lost heavily, did not follow far into the snow. General Yudenich emerged as the real master of the Russian Caucasus Army. Both sides settled into winter positions, and the front stayed largely quiet until spring.",
+        "tr": "3. Ordu enkaza dönmüştü. Kurtulanlar Erzurum önünde ince bir hat tutarken gerilerinde tifüs kol geziyordu. Ağır kayıp veren Ruslar da karın içinde fazla ilerlemedi. General Yudeniç, Rus Kafkas Ordusu’nun asıl yöneticisi olarak öne çıktı. İki taraf da kış mevzilerine çekildi ve cephe bahara kadar büyük ölçüde sakin kaldı."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "At the end of January Cemal Pasha’s expeditionary force was nearing the Suez Canal after crossing the Sinai. British and Indian troops waited behind the waterway, supported by warships in the canal and its lakes, and French seaplanes had already spotted Ottoman columns in the desert. The attack would come in the first days of February.",
+        "tr": "Ocak sonunda Cemal Paşa’nın sefer kuvveti Sina’yı aşmış, Süveyş Kanalı’na yaklaşıyordu. İngiliz ve Hint birlikleri kanalın ve göllerin içindeki savaş gemilerinin desteğiyle suyolunun gerisinde bekliyordu; Fransız deniz uçakları çöldeki Osmanlı kollarını çoktan fark etmişti. Taarruz şubatın ilk günlerinde gelecekti."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "British-Indian troops held Basra and Qurna at the head of the Persian Gulf, guarding the Anglo-Persian oil installations at Abadan. The Ottomans, whose best units had been sent elsewhere, gathered regulars and Arab tribal fighters under Süleyman Askerî Bey to strike back at Basra in the spring.",
+        "tr": "İngiliz-Hint birlikleri Basra Körfezi’nin başında Basra ve Kurna’yı elinde tutuyor, Abadan’daki İngiliz-İran petrol tesislerini koruyordu. En iyi birlikleri başka cephelere gönderilmiş olan Osmanlılar, baharda Basra’ya karşı saldırıya geçmek için Süleyman Askerî Bey komutasında düzenli birliklerle Arap aşiret savaşçılarını topluyordu."
+      }
+    },
+    {
+      "front": "western",
+      "text": {
+        "en": "The Western Front was frozen and flooded. French attacks in Champagne, begun in December, went on at great cost for little ground, and north of Soissons the Germans threw the French back across the Aisne in mid-January. The British, reinforced by Indian and Territorial divisions, were planning their first deliberate offensive, at Neuve Chapelle, for March.",
+        "tr": "Batı Cephesi donmuş ve su basmıştı. Fransızların aralıkta Champagne’da başlattığı saldırılar ağır kayıplar pahasına pek az toprak kazandırarak sürüyordu; ocak ortasında Soissons’un kuzeyinde Almanlar Fransızları Aisne Irmağı’nın gerisine attı. Hint ve Territorial (yedek) tümenleriyle güçlenen İngilizler, mart ayı için Neuve Chapelle’de ilk planlı taarruzlarını hazırlıyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "In the Carpathians Conrad’s winter offensive was dying in the snow while Przemyśl starved. In Poland the Germans probed at Bolimów and secretly moved new corps north to East Prussia, where Hindenburg and Ludendorff planned to encircle the Russian Tenth Army in February.",
+        "tr": "Karpatlar’da Conrad’ın kış taarruzu karın içinde sönerken Przemyśl açlıkla boğuşuyordu. Polonya’da Almanlar Bolimów’da yoklama saldırıları yaptı ve yeni kolorduları gizlice kuzeye, Doğu Prusya’ya kaydırdı; Hindenburg ile Ludendorff orada şubatta Rus 10. Ordusu’nu kuşatmayı planlıyordu."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "After Dogger Bank the German High Seas Fleet stayed in port. In the Aegean, British and French battleships gathered off Tenedos and Lemnos for the Dardanelles. The German navy was preparing a new weapon against Britain: a declared war zone in which U-boats would sink merchant ships.",
+        "tr": "Dogger Bank’tan sonra Alman Açık Deniz Filosu limandan çıkmadı. Ege’de İngiliz ve Fransız zırhlıları Çanakkale için Bozcaada ve Limni açıklarında toplanıyordu. Alman donanması İngiltere’ye karşı yeni bir silah hazırlıyordu: denizaltıların ticaret gemilerini batıracağı ilan edilmiş bir savaş bölgesi."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Serbia, victorious in December, had no enemy troops on its soil but was ravaged by a typhus epidemic that killed soldiers, prisoners of war, civilians and many of its doctors. Bulgaria, Romania and Greece stayed neutral, watching the Carpathians and the Dardanelles before choosing sides.",
+        "tr": "Aralıkta zafer kazanan Sırbistan’ın topraklarında düşman askeri kalmamıştı; ama ülke askerleri, savaş esirlerini, sivilleri ve hekimlerinin önemli bir kısmını öldüren bir tifüs salgınıyla kırılıyordu. Bulgaristan, Romanya ve Yunanistan taraf seçmeden önce Karpatlar’a ve Çanakkale’ye bakarak tarafsız kaldı."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "After Sarıkamış: silence, typhus and new plans",
+      "tr": "Sarıkamış’tan sonra: sessizlik, tifüs ve yeni planlar"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, January 1915 was the month of Sarıkamış. The Third Army, the empire’s main force in the east, had lost most of its fighting strength in three weeks. Whole regiments had vanished in the snow. Thousands of prisoners were marched off to Russian camps, some as far as Siberia, among them the IX Corps chief of staff, Lieutenant-Colonel Şerif (İlden) Bey. His memoir *Sarıkamış*, first published as newspaper articles in 1921, remains one of the bitterest Ottoman accounts of the campaign. Enver Pasha returned to Istanbul and never again commanded an army in the field during the war. The government censored news of the defeat, and the public learned the truth slowly, through rumour, letters and the folk laments (*ağıt*) still sung in eastern Anatolia.\n\nBehind the front, typhus turned Erzurum into a city of hospitals. Soldiers, civilians, doctors and nurses died together, and the new army commander, Hafız Hakkı Pasha, would himself die of the disease on 12 February.\n\nThe defeat had darker consequences too. Armenian volunteer units had fought in the Russian Caucasus army, and some Ottoman Armenian soldiers had deserted. Leaders in Istanbul came to see the empire’s Armenians as a security threat. Historians such as Eugene Rogan and Ronald Grigor Suny see this suspicion as one root of the deportation decisions of spring 1915.\n\nMeanwhile the empire looked south. Cemal Pasha, navy minister and now commander of the Fourth Army in Damascus, led some 20,000 men across the Sinai towards the Suez Canal, hoping to cut Britain’s route to India and spark an Egyptian rising. In Mesopotamia Süleyman Askerî Bey gathered troops and tribal fighters to retake Basra. At the Dardanelles the Çanakkale Fortified Zone, under Cevat Pasha and advised by German officers, strengthened its minefields and batteries, unaware that London had just chosen the Straits as its next target.",
+      "tr": "Osmanlı Devleti için Ocak 1915, Sarıkamış ayıydı. İmparatorluğun doğudaki ana gücü olan 3. Ordu, üç hafta içinde muharebe gücünün büyük kısmını yitirmişti. Koca alaylar karın içinde yok olmuştu. Binlerce esir Rus kamplarına, bazıları Sibirya’ya kadar götürüldü; bunlar arasında IX. Kolordu Kurmay Başkanı Yarbay Şerif (İlden) Bey de vardı. Önce 1921’de gazete tefrikası olarak yayımlanan *Sarıkamış* adlı hatıratı, harekâta dair en acı Osmanlı tanıklıklarından biri olmayı sürdürüyor. Enver Paşa İstanbul’a döndü ve savaş boyunca bir daha sahada ordu komuta etmedi. Hükümet yenilgi haberlerini sansürledi; halk gerçeği yavaş yavaş, söylentilerden, mektuplardan ve Doğu Anadolu’da bugün hâlâ söylenen ağıtlardan öğrendi.\n\nCephenin gerisinde tifüs Erzurum’u bir hastaneler şehrine çevirdi. Askerler, siviller, doktorlar ve hemşireler birlikte öldü; ordunun yeni komutanı Hafız Hakkı Paşa da 12 Şubat’ta aynı hastalıktan hayatını kaybedecekti.\n\nYenilginin daha karanlık sonuçları da oldu. Rus Kafkas Ordusu’nda Ermeni gönüllü birlikleri savaşmış, bazı Osmanlı Ermenisi askerler de firar etmişti. İstanbul’daki yöneticiler imparatorluğun Ermenilerini bir güvenlik tehdidi olarak görmeye başladı. Eugene Rogan ve Ronald Grigor Suny gibi tarihçiler bu kuşkuyu, 1915 baharındaki tehcir kararlarının köklerinden biri sayar.\n\nBu arada imparatorluk yüzünü güneye çevirdi. Bahriye Nazırı ve artık Şam’daki 4. Ordu’nun komutanı olan Cemal Paşa, İngiltere’nin Hindistan yolunu kesmek ve Mısır’da bir ayaklanma başlatmak umuduyla 20.000 kadar askeri Sina üzerinden Süveyş Kanalı’na götürüyordu. Irak’ta Süleyman Askerî Bey, Basra’yı geri almak için asker ve aşiret savaşçısı topluyordu. Çanakkale’de ise Cevat Paşa komutasındaki ve Alman subaylarının danışmanlık ettiği Çanakkale Müstahkem Mevki Komutanlığı, Londra’nın bir sonraki hedef olarak Boğaz’ı seçtiğinden habersiz, mayın hatlarını ve bataryalarını güçlendiriyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Edward J. Erickson",
+      "work": "Ordered to Die: A History of the Ottoman Army in the First World War (2001)",
+      "text": {
+        "en": "Erickson, who worked extensively with Turkish General Staff histories, argues that Enver’s idea of a double envelopment was not absurd in itself. What doomed it was the gap between concept and capability: it demanded speed, coordination and supply that the Ottoman army could not provide in a Caucasus winter. Bad roads, no winter clothing, weak logistics and corps commanders who changed routes on their own turned a bold manoeuvre into a disaster in which most losses came from cold and disease rather than combat.",
+        "tr": "Türk Genelkurmayı’nın harp tarihleriyle kapsamlı biçimde çalışmış olan Erickson, Enver’in çifte kuşatma fikrinin kendi başına saçma olmadığını savunur. Harekâtı mahveden, fikir ile imkân arasındaki uçurumdu: plan, Osmanlı ordusunun Kafkas kışında sağlayamayacağı bir sürat, koordinasyon ve ikmal gerektiriyordu. Kötü yollar, kışlık giysi eksikliği, zayıf lojistik ve güzergâhları kendi başına değiştiren kolordu komutanları, cesur bir manevrayı kayıpların çoğunun çarpışmadan değil soğuk ve hastalıktan geldiği bir felakete dönüştürdü."
+      }
+    },
+    {
+      "historian": "Eugene Rogan",
+      "work": "The Fall of the Ottomans: The Great War in the Middle East (2015)",
+      "text": {
+        "en": "Rogan treats Sarıkamış as one of the worst Ottoman defeats of the war and a turning point beyond the battlefield. Enver concealed the scale of the disaster, but in Istanbul the defeat was partly blamed on Armenian disloyalty, pointing to the Armenian volunteers in Russian service. Rogan argues that this narrative of betrayal helped turn wartime suspicion into the policy of deportation and mass killing that began a few months later.",
+        "tr": "Rogan, Sarıkamış’ı savaşın en ağır Osmanlı yenilgilerinden biri ve savaş alanının ötesinde bir dönüm noktası olarak ele alır. Enver felaketin boyutunu gizledi; ama İstanbul’da yenilginin bir kısmı, Rus ordusundaki Ermeni gönüllüler gösterilerek Ermenilerin sadakatsizliğine bağlandı. Rogan’a göre bu ihanet anlatısı, savaş dönemi kuşkusunun birkaç ay sonra başlayan tehcir ve toplu katliam politikasına dönüşmesine katkıda bulundu."
+      }
+    },
+    {
+      "historian": "Robin Prior",
+      "work": "Gallipoli: The End of the Myth (2009)",
+      "text": {
+        "en": "Prior argues that the Dardanelles decision was taken in haste by a War Council that never tested its assumptions. Churchill presented Carden’s cautious telegram as an endorsement, Kitchener welcomed an operation that needed no troops, and the naval experts kept silent. Above all, no one explained how a fleet in the Sea of Marmara would actually force the Ottoman government to surrender.",
+        "tr": "Prior’a göre Çanakkale kararı, varsayımlarını hiç sınamayan bir Savaş Konseyi tarafından aceleyle alındı. Churchill, Carden’ın temkinli telgrafını bir onay gibi sundu; Kitchener asker gerektirmeyen bir harekâtı memnuniyetle karşıladı; deniz uzmanları sustu. Hepsinden önemlisi, Marmara’ya giren bir filonun Osmanlı hükümetini teslim olmaya nasıl zorlayacağını kimse açıklamadı."
+      }
+    },
+    {
+      "historian": "Graydon A. Tunstall",
+      "work": "Blood on the Snow: The Carpathian Winter War of 1915 (2010)",
+      "text": {
+        "en": "Tunstall rescues from obscurity a campaign he regards as a catastrophe for Austria-Hungary. Conrad attacked for political reasons, to save Przemyśl and deter Italy and Romania, in mountains and weather where attackers had little chance. Around 800,000 casualties, a large share from frostbite and disease, destroyed much of what remained of the Habsburg army’s pre-war professional core and left it ever more dependent on Germany.",
+        "tr": "Tunstall, Avusturya-Macaristan için bir felaket saydığı bu unutulmuş harekâtı gün yüzüne çıkarır. Conrad, Przemyśl’i kurtarmak, İtalya ile Romanya’yı caydırmak gibi siyasi sebeplerle, saldıranın pek şansı olmayan dağlarda ve havada taarruza geçti. Önemli kısmı donma ve hastalıktan kaynaklanan 800.000 civarındaki kayıp, Habsburg ordusunun savaş öncesi profesyonel çekirdeğinden geriye kalanın büyük bölümünü yok etti ve orduyu Almanya’ya giderek daha bağımlı hale getirdi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Ottoman losses in the Sarıkamış operation",
+        "tr": "Sarıkamış Harekâtı’nda Osmanlı kaybı"
+      },
+      "value": {
+        "en": "about 60,000–90,000",
+        "tr": "yaklaşık 60-90 bin"
+      },
+      "note": {
+        "en": "Killed, wounded, captured, frozen and sick. Figures based on Fevzi Çakmak’s research give about 60,000; Larcher’s French study gives 90,000 dead. Records are incomplete.",
+        "tr": "Ölü, yaralı, esir, donan ve hastalananlar. Fevzi Çakmak’ın araştırmasına dayanan rakamlar 60.000 civarında; Larcher’in Fransız incelemesi 90.000 ölü verir. Kayıtlar eksiktir."
+      }
+    },
+    {
+      "label": {
+        "en": "Strength of the Ottoman attacking corps",
+        "tr": "Taarruz eden Osmanlı kolordularının mevcudu"
+      },
+      "value": {
+        "en": "roughly 90,000–100,000 men",
+        "tr": "kabaca 90-100 bin asker"
+      },
+      "note": {
+        "en": "Estimates vary with the units counted.",
+        "tr": "Tahminler, hesaba katılan birliklere göre değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Russian losses at Sarıkamış",
+        "tr": "Sarıkamış’ta Rus kaybı"
+      },
+      "value": {
+        "en": "about 28,000",
+        "tr": "yaklaşık 28.000"
+      },
+      "note": {
+        "en": "Including some 12,000 sick and frostbitten (Allen and Muratoff).",
+        "tr": "Bunun 12.000 kadarı hastalık ve donma kaybıdır (Allen ve Muratoff)."
+      }
+    },
+    {
+      "label": {
+        "en": "Victims of the first Zeppelin raid on Britain",
+        "tr": "İngiltere’ye ilk Zeplin saldırısının kurbanları"
+      },
+      "value": {
+        "en": "4 killed, 16 injured",
+        "tr": "4 ölü, 16 yaralı"
+      }
+    },
+    {
+      "label": {
+        "en": "German sailors killed at Dogger Bank",
+        "tr": "Dogger Bank’ta ölen Alman denizciler"
+      },
+      "value": {
+        "en": "about 950",
+        "tr": "yaklaşık 950"
+      },
+      "note": {
+        "en": "Most of them aboard Blücher; British losses were fewer than 50 killed and wounded.",
+        "tr": "Çoğu Blücher’deydi; İngiliz kaybı 50’den az ölü ve yaralıydı."
+      }
+    },
+    {
+      "label": {
+        "en": "Tear-gas shells fired at Bolimów",
+        "tr": "Bolimów’da atılan göz yaşartıcı gaz mermisi"
+      },
+      "value": {
+        "en": "about 18,000",
+        "tr": "yaklaşık 18.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Austro-Hungarian losses in the Carpathians, January–April 1915",
+        "tr": "Karpatlar’da Avusturya-Macaristan kaybı, Ocak-Nisan 1915"
+      },
+      "value": {
+        "en": "about 800,000",
+        "tr": "yaklaşık 800.000"
+      },
+      "note": {
+        "en": "Killed, wounded, captured and sick, as estimated by Graydon Tunstall.",
+        "tr": "Ölü, yaralı, esir ve hasta; Graydon Tunstall’ın tahmini."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Grand Duke Nicholas, Russian commander-in-chief (as relayed by Ambassador Buchanan)",
+        "tr": "Rus Başkomutanı Grandük Nikolay (Büyükelçi Buchanan’ın aktarımıyla)"
+      },
+      "text": {
+        "en": "…a demonstration of some kind against the Turks elsewhere, either naval or military…",
+        "tr": "…Türklere karşı başka bir yerde, denizden ya da karadan, bir tür gösteri harekâtı…"
+      },
+      "date": "1915-01-02",
+      "source": "Telegram from Sir George Buchanan to the Foreign Office, 2 January 1915; quoted in Dardanelles Commission, First Report (1917) and in Churchill, The World Crisis 1915 (1923)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Lord Kitchener, letter to Churchill",
+        "tr": "Lord Kitchener, Churchill’e mektubu"
+      },
+      "text": {
+        "en": "We have no troops to land anywhere… The only place that a demonstration might have some effect in stopping reinforcements going East would be the Dardanelles.",
+        "tr": "Hiçbir yere çıkaracak askerimiz yok… Doğu’ya giden takviyeleri durdurmakta bir gösterinin etkili olabileceği tek yer Çanakkale olurdu."
+      },
+      "date": "1915-01-02",
+      "source": "Kitchener to Churchill, 2 January 1915, printed in Churchill, The World Crisis 1915 (1923)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Winston Churchill, telegram to Vice-Admiral Carden",
+        "tr": "Winston Churchill, Koramiral Carden’a telgraf"
+      },
+      "text": {
+        "en": "Do you consider the forcing of the Dardanelles by ships alone a practicable operation?",
+        "tr": "Çanakkale’nin yalnızca gemilerle zorlanmasını uygulanabilir bir harekât sayıyor musunuz?"
+      },
+      "date": "1915-01-03",
+      "source": "Admiralty telegram of 3 January 1915; Dardanelles Commission, First Report (1917)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Vice-Admiral Sackville Carden, reply to the Admiralty",
+        "tr": "Koramiral Sackville Carden, Amirallik’e cevap"
+      },
+      "text": {
+        "en": "I do not consider Dardanelles can be rushed. They might be forced by extended operations with large number of ships.",
+        "tr": "Çanakkale’nin bir hamlede geçilebileceğini sanmıyorum. Çok sayıda gemiyle uzun süreli harekâtla zorlanabilir."
+      },
+      "date": "1915-01-05",
+      "source": "Carden’s telegram of 5 January 1915; Dardanelles Commission, First Report (1917)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "British War Council, conclusion",
+        "tr": "İngiliz Savaş Konseyi, karar metni"
+      },
+      "text": {
+        "en": "That the Admiralty should also prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective.",
+        "tr": "Amirallik ayrıca Şubat’ta, hedefi İstanbul olmak üzere, Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlamalıdır."
+      },
+      "date": "1915-01-13",
+      "source": "Minutes of the War Council, 13 January 1915; quoted in Dardanelles Commission, First Report (1917)",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "At Sarıkamış 90,000 Ottoman soldiers froze to death without firing a single shot.",
+        "tr": "Sarıkamış’ta 90.000 Osmanlı askeri tek kurşun atmadan donarak öldü."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Cold killed thousands, above all during X Corps’ crossing of the Allahuekber Mountains, and frostbite and typhus caused a large share of Ottoman losses. But there was hard fighting too: at Oltu, around Sarıkamış itself from 26 to 29 December, and during the retreat. Total losses, counting the killed, wounded, captured, sick and frozen, are estimated at 60,000–90,000. The figure of 90,000 dead comes from Larcher’s French study; Turkish official research puts the total loss nearer 60,000.",
+        "tr": "Soğuk, özellikle X. Kolordu’nun Allahuekber Dağları’nı aşışı sırasında binlerce askeri öldürdü; donma ve tifüs Osmanlı kayıplarının büyük bir bölümüne yol açtı. Ama çetin çarpışmalar da yaşandı: Oltu’da, 26-29 Aralık arasında bizzat Sarıkamış çevresinde ve geri çekilme sırasında. Ölü, yaralı, esir, hasta ve donanlarla birlikte toplam kayıp 60-90 bin arasında tahmin edilir. 90.000 ölü rakamı Larcher’in Fransız incelemesinden gelir; Türk resmî araştırmaları toplam kaybı 60.000’e yakın gösterir."
+      }
+    },
+    {
+      "claim": {
+        "en": "Poison gas was first used at Ypres in April 1915.",
+        "tr": "Zehirli gaz ilk kez Nisan 1915’te Ypres’te kullanıldı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Ypres, on 22 April 1915, saw the first large-scale release of a lethal gas, chlorine. Before that the French had used tear-gas grenades on a small scale in 1914, the Germans had fired shells containing an irritant at Neuve Chapelle in October 1914, and on 31 January 1915 they fired about 18,000 xylyl bromide shells at Bolimów, which failed in the cold. Gas warfare developed step by step.",
+        "tr": "22 Nisan 1915’te Ypres’te ilk kez öldürücü bir gaz, klor, büyük ölçekte salındı. Ondan önce Fransızlar 1914’te sınırlı ölçüde göz yaşartıcı el bombaları kullanmış, Almanlar Ekim 1914’te Neuve Chapelle’de tahriş edici madde içeren mermiler atmış, 31 Ocak 1915’te de Bolimów’da soğukta etkisiz kalan yaklaşık 18.000 ksilil bromür mermisi ateşlemişti. Gaz savaşı adım adım gelişti."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Dardanelles campaign was Churchill’s idea alone.",
+        "tr": "Çanakkale harekâtı yalnızca Churchill’in fikriydi."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Churchill was its most energetic champion, but the idea had many parents. Kitchener named the Dardanelles as the place for a demonstration; Maurice Hankey, the War Council’s secretary, had urged a blow against Turkey in a memorandum of late December 1914; Fisher first proposed a combined attack with troops; Carden drew up the naval plan; and the War Council approved it on 13 and 28 January. The Dardanelles Commission later criticised the Council’s handling as a whole.",
+        "tr": "Churchill harekâtın en hevesli savunucusuydu; ama fikrin pek çok babası vardı. Gösteri harekâtı için Çanakkale’yi Kitchener işaret etti; Savaş Konseyi sekreteri Maurice Hankey Aralık 1914 sonunda yazdığı bir muhtırada Türkiye’ye darbe vurulmasını önermişti; Fisher önce askerle birlikte ortak bir saldırı teklif etti; deniz planını Carden hazırladı; Savaş Konseyi de planı 13 ve 28 Ocak’ta onayladı. Çanakkale Soruşturma Komisyonu daha sonra Konsey’in tutumunu bir bütün olarak eleştirdi."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Enver Pasha",
+        "tr": "Enver Paşa"
+      },
+      "role": {
+        "en": "Ottoman war minister and deputy commander-in-chief; personally led the failed Sarıkamış offensive.",
+        "tr": "Harbiye Nazırı ve Başkomutan Vekili; başarısız Sarıkamış Harekâtı’nı bizzat yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Hafız Hakkı Pasha",
+        "tr": "Hafız Hakkı Paşa"
+      },
+      "role": {
+        "en": "Commander of X Corps, then of the Third Army after Sarıkamış; died of typhus on 12 February 1915.",
+        "tr": "X. Kolordu, Sarıkamış’tan sonra 3. Ordu komutanı; 12 Şubat 1915’te tifüsten öldü."
+      }
+    },
+    {
+      "name": {
+        "en": "İhsan Pasha",
+        "tr": "İhsan Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman IX Corps; surrendered with his staff near Sarıkamış on 4 January 1915.",
+        "tr": "IX. Kolordu Komutanı; 4 Ocak 1915’te kurmaylarıyla birlikte Sarıkamış yakınlarında esir düştü."
+      }
+    },
+    {
+      "name": {
+        "en": "Şerif (İlden) Bey",
+        "tr": "Köprülülü Şerif (İlden) Bey"
+      },
+      "role": {
+        "en": "IX Corps chief of staff, captured at Sarıkamış; author of the memoir *Sarıkamış*.",
+        "tr": "IX. Kolordu kurmay başkanı; Sarıkamış’ta esir düştü; *Sarıkamış* hatıratının yazarı."
+      }
+    },
+    {
+      "name": {
+        "en": "Nikolai Yudenich",
+        "tr": "Nikolay Yudeniç"
+      },
+      "role": {
+        "en": "Chief of staff of the Russian Caucasus Army; refused to retreat and directed the Russian victory.",
+        "tr": "Rus Kafkas Ordusu kurmay başkanı; geri çekilmeyi reddedip Rus zaferini yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Winston Churchill",
+        "tr": "Winston Churchill"
+      },
+      "role": {
+        "en": "First Lord of the Admiralty; drove the plan to force the Dardanelles with the fleet.",
+        "tr": "Amirallik Birinci Lordu; Çanakkale’yi donanmayla zorlama planının itici gücü."
+      }
+    },
+    {
+      "name": {
+        "en": "Sackville Carden",
+        "tr": "Sackville Carden"
+      },
+      "role": {
+        "en": "British vice-admiral off the Dardanelles; drafted the step-by-step naval plan.",
+        "tr": "Çanakkale önündeki İngiliz koramirali; adım adım ilerleyen deniz planını hazırladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Lord Fisher",
+        "tr": "Lord Fisher"
+      },
+      "role": {
+        "en": "First Sea Lord, aged 74; distrusted a naval-only attack but did not stop it.",
+        "tr": "74 yaşındaki Birinci Deniz Lordu; yalnız donanmayla saldırıya güvenmedi ama engel de olmadı."
+      }
+    },
+    {
+      "name": {
+        "en": "Lord Kitchener",
+        "tr": "Lord Kitchener"
+      },
+      "role": {
+        "en": "Secretary of State for War; pointed to the Dardanelles but refused to provide troops.",
+        "tr": "Savaş Bakanı; Çanakkale’yi işaret etti ama asker vermeyi reddetti."
+      }
+    },
+    {
+      "name": {
+        "en": "David Beatty",
+        "tr": "David Beatty"
+      },
+      "role": {
+        "en": "Commander of the British battlecruisers; victor at Dogger Bank.",
+        "tr": "İngiliz muharebe kruvazörlerinin komutanı; Dogger Bank’ın galibi."
+      }
+    },
+    {
+      "name": {
+        "en": "Franz Conrad von Hötzendorf",
+        "tr": "Conrad von Hötzendorf"
+      },
+      "role": {
+        "en": "Austro-Hungarian chief of staff; launched the disastrous Carpathian winter offensive.",
+        "tr": "Avusturya-Macaristan genelkurmay başkanı; felaketle sonuçlanan Karpat kış taarruzunu başlattı."
+      }
+    },
+    {
+      "name": {
+        "en": "Cemal Pasha",
+        "tr": "Cemal Paşa"
+      },
+      "role": {
+        "en": "Navy minister and Fourth Army commander in Syria; led the expedition against the Suez Canal.",
+        "tr": "Bahriye Nazırı ve Suriye’deki 4. Ordu komutanı; Kanal Harekâtı’nı yönetti."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Envelopment",
+        "tr": "Kuşatma (çevirme) harekâtı"
+      },
+      "definition": {
+        "en": "A manoeuvre in which attacking troops go round an enemy’s flank to strike from the side or rear and cut off his retreat. A *double envelopment* does this on both flanks at once.",
+        "tr": "Saldıran birliklerin düşmanın kanadından dolaşarak yandan ya da arkadan vurduğu ve geri çekilme yolunu kestiği manevra. *Çifte kuşatmada* bu iki kanattan birden yapılır."
+      }
+    },
+    {
+      "term": {
+        "en": "Typhus",
+        "tr": "Tifüs (lekeli humma)"
+      },
+      "definition": {
+        "en": "An infectious disease spread by body lice, causing high fever, rash and delirium. It thrived in cold, crowded, unwashed armies and killed huge numbers in the Caucasus and Serbia in 1915.",
+        "tr": "Vücut bitiyle bulaşan, yüksek ateş, döküntü ve sayıklamaya yol açan bulaşıcı hastalık. Soğuk, kalabalık ve yıkanma imkânı olmayan ordularda hızla yayıldı; 1915’te Kafkasya’da ve Sırbistan’da çok sayıda insanı öldürdü."
+      }
+    },
+    {
+      "term": {
+        "en": "Zeppelin",
+        "tr": "Zeplin"
+      },
+      "definition": {
+        "en": "A rigid airship: a long frame of light metal covered in fabric, lifted by cells of hydrogen gas and driven by engines. Germany used them to bomb Britain from January 1915.",
+        "tr": "Hidrojen gazı hücreleriyle havada duran, kumaş kaplı hafif metal iskeletli ve motorlarla ilerleyen sert gövdeli hava gemisi. Almanya Ocak 1915’ten itibaren İngiltere’yi bunlarla bombaladı."
+      }
+    },
+    {
+      "term": {
+        "en": "Battlecruiser",
+        "tr": "Muharebe kruvazörü"
+      },
+      "definition": {
+        "en": "A warship with battleship-sized guns but lighter armour, built for speed: fast enough to hunt cruisers, but vulnerable to heavy shells.",
+        "tr": "Zırhlı büyüklüğünde toplara ama daha hafif zırha sahip, sürat için yapılmış savaş gemisi: kruvazörleri avlayacak kadar hızlı, ağır mermilere karşı ise kırılgan."
+      }
+    },
+    {
+      "term": {
+        "en": "War Council",
+        "tr": "Savaş Konseyi"
+      },
+      "definition": {
+        "en": "The small committee of the British cabinet, with its military and naval advisers, that directed British strategy from November 1914 until May 1915.",
+        "tr": "Kasım 1914’ten Mayıs 1915’e kadar İngiliz stratejisini yöneten, kabinenin askerî ve deniz danışmanlarıyla birlikte toplanan küçük komitesi."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "Sarıkamış Harekâtı",
+      "site": "TDV İslâm Ansiklopedisi",
+      "url": "https://islamansiklopedisi.org.tr/sarikamis-harekati"
+    },
+    {
+      "type": "web",
+      "title": "Sarıkamış, Battle of",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/sarkams-battle-of-1-1/"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Sarıkamıs",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/topic/Battle-of-Sarikamis"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Sarikamish",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Sarikamish"
+    },
+    {
+      "type": "article",
+      "title": "Sarıkamış Harekâtı’nda Türk ve Rus Kayıpları",
+      "site": "Yeni Türkiye, no. 73 (2015), pp. 795–805",
+      "url": "https://www.academia.edu/20433072/Sar%C4%B1kam%C4%B1%C5%9F_Harek%C3%A2t%C4%B1nda_T%C3%BCrk_ve_Rus_Kay%C4%B1plar%C4%B1_Yeni_T%C3%BCrkiye_Kafkaslar_%C3%96zel_Say%C4%B1s%C4%B1_III_Temmuz_Aral%C4%B1k_2015_Say%C4%B1_73_s_795_805"
+    },
+    {
+      "type": "article",
+      "title": "Birinci Dünya Savaşı’nda Sarıkamış Muharebeleri (22 Aralık 1914 – 10 Ocak 1915)",
+      "site": "DergiPark",
+      "url": "https://dergipark.org.tr/en/pub/ankuayd/issue/59159/850867"
+    },
+    {
+      "type": "article",
+      "title": "Sarıkamış Harekâtı esnasında cephede yaşananlar",
+      "site": "Ankara Üniversitesi Dil ve Tarih-Coğrafya Fakültesi Dergisi (DergiPark)",
+      "url": "https://dergipark.org.tr/tr/download/article-file/2153413"
+    },
+    {
+      "type": "article",
+      "title": "Rus kaynaklarına göre Sarıkamış Harekâtı",
+      "site": "DergiPark",
+      "url": "https://dergipark.org.tr/tr/download/article-file/837450"
+    },
+    {
+      "type": "article",
+      "title": "Birinci Dünya Savaşı’nın sıcağında Hafız Hakkı Paşa",
+      "site": "DergiPark",
+      "url": "https://dergipark.org.tr/en/download/article-file/1994746"
+    },
+    {
+      "type": "article",
+      "title": "Manastır’dan Erzurum’a Hafız Hakkı Paşa (1879–1915)",
+      "site": "Academia.edu",
+      "url": "https://www.academia.edu/86276365/MANASTIRDAN_ERZURUMA_HAFIZ_HAKKI_PA%C5%9EA_1879_1915"
+    },
+    {
+      "type": "web",
+      "title": "Murat Bardakçı, “Sarıkamış’taki büyük felâketin sorumlusu Hafız Hakkı Paşa’nın pişmanlık günlüğü”",
+      "site": "Habertürk",
+      "url": "https://www.haberturk.com/yazarlar/murat-bardakci/805664-sarikamistaki-buyuk-felaketin-sorumlusu-hafiz-hakki-pasanin-pismanlik-gunlugu"
+    },
+    {
+      "type": "web",
+      "title": "İlk Şehidi Hafız Hakkı Paşa Olan Erzurum Kars Kapı Şehitliği",
+      "site": "Erzurum Portalı",
+      "url": "https://erzurumportali.com/shf/2181/ilk-sehidi-hafiz-hakki-pasa-olan-erzurum-kars-kapi-sehitligi"
+    },
+    {
+      "type": "web",
+      "title": "Sarıkamış – Köprülü Şerif İlden (book page)",
+      "site": "1000Kitap",
+      "url": "https://1000kitap.com/kitap/sarikamis--32423"
+    },
+    {
+      "type": "book",
+      "author": "Köprülülü Şerif İlden",
+      "title": "Sarıkamış (memoir, first serialised in the newspaper Akşam from 1921)"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East",
+      "year": "2015",
+      "publisher": "Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "W. E. D. Allen and Paul Muratoff",
+      "title": "Caucasian Battlefields: A History of the Wars on the Turco-Caucasian Border, 1828–1921",
+      "year": "1953",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Maurice Larcher",
+      "title": "La Guerre turque dans la guerre mondiale",
+      "year": "1926",
+      "publisher": "Chiron & Berger-Levrault"
+    },
+    {
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "“They Can Live in the Desert but Nowhere Else”: A History of the Armenian Genocide",
+      "year": "2015",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "year": "2009",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Winston S. Churchill",
+      "title": "The World Crisis 1915",
+      "year": "1923",
+      "publisher": "Thornton Butterworth"
+    },
+    {
+      "type": "document",
+      "title": "Dardanelles Commission, First Report",
+      "year": "1917",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "Graydon A. Tunstall",
+      "title": "Blood on the Snow: The Carpathian Winter War of 1915",
+      "year": "2010",
+      "publisher": "University Press of Kansas"
+    },
+    {
+      "type": "book",
+      "author": "Robert K. Massie",
+      "title": "Castles of Steel: Britain, Germany and the Winning of the Great War at Sea",
+      "year": "2003",
+      "publisher": "Random House"
+    },
+    {
+      "type": "book",
+      "author": "Christopher Cole and E. F. Cheesman",
+      "title": "The Air Defence of Britain 1914–1918",
+      "year": "1984",
+      "publisher": "Putnam"
+    },
+    {
+      "type": "book",
+      "author": "L. F. Haber",
+      "title": "The Poisonous Cloud: Chemical Warfare in the First World War",
+      "year": "1986",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Frederick R. Dickinson",
+      "title": "War and National Reinvention: Japan in the Great War, 1914–1919",
+      "year": "1999",
+      "publisher": "Harvard University Asia Center"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Frozen Mountains",
+      "tr": "Donmuş Dağlar"
+    },
+    "logline": {
+      "en": "In the winter of 1914–15 an Ottoman army marches into the high snows to encircle the Russians at Sarıkamış, and the mountains destroy it.",
+      "tr": "1914-15 kışında bir Osmanlı ordusu Rusları Sarıkamış’ta kuşatmak için karlı dağlara yürür ve dağlar onu yok eder."
+    },
+    "focus": "The collapse of the Sarıkamış operation (22 December 1914 to mid-January 1915), the defining event of the month for the Ottoman Empire: it destroyed the Third Army, fed the suspicions that shaped the tragedies of 1915, and the Russian appeal for help during the crisis set the Dardanelles decision in motion. No recorded words from the campaign could be verified for this storyboard, so the soldiers do not speak: the film is carried by narration and by captions quoting documents. The dead are shown with restraint and dignity, never as spectacle.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Ottoman camp near Köprüköy, east of Erzurum, as the Third Army sets out",
+        "place": {
+          "en": "Köprüköy, near Erzurum",
+          "tr": "Köprüköy, Erzurum yakınları"
+        },
+        "date": "1914-12-22",
+        "time": "dawn",
+        "weather": "snow",
+        "visual": "Wide establishing shot: a white valley under a low, iron-grey sky; columns of Ottoman infantry file out of camp in black silhouette, rifles slung, breath steaming. Close-up on feet: rawhide sandals wrapped in rags sinking into fresh snow. On a rise a mounted officer in a dark kalpak, Enver Pasha, watches, the only still figure in a moving landscape, lit from behind by a pale dawn. The camera cranes up to reveal the mountain ridges ahead, black against the snow, swallowing the columns one by one.",
+        "cast": [
+          {
+            "id": "enver",
+            "name": "Enver Pasha",
+            "look": "Ottoman war minister, 33, slim and upright, neat upturned black moustache, grey astrakhan kalpak, long grey greatcoat with fur collar, riding boots, on a dark horse"
+          },
+          {
+            "id": "soldiers",
+            "name": "Ottoman infantrymen",
+            "look": "Men aged 18 to 40, khaki-grey wool uniforms, cloth-wrapped kabalak headgear, thin greatcoats, blanket rolls, many in rawhide çarık sandals"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Köprüköy, east of Erzurum. 22 December 1914.",
+            "tr": "Köprüköy, Erzurum’un doğusu. 22 Aralık 1914."
+          },
+          {
+            "who": "narrator",
+            "en": "Enver Pasha planned to send two army corps through the mountains to encircle the Russian army at Sarıkamış.",
+            "tr": "Enver Paşa, iki kolorduyu dağların içinden geçirerek Rus ordusunu Sarıkamış’ta kuşatmayı planlıyordu."
+          },
+          {
+            "who": "narrator",
+            "en": "Many of his soldiers wore rawhide sandals and thin uniforms. Supplies were short. There were no tents.",
+            "tr": "Askerlerinin çoğunun ayağında çarık, sırtında ince üniforma vardı. Erzak kıttı. Çadır yoktu."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "A high pass in the Allahuekber Mountains during the X Corps crossing",
+        "place": {
+          "en": "Allahuekber Mountains",
+          "tr": "Allahuekber Dağları"
+        },
+        "date": "1914-12",
+        "time": "night",
+        "weather": "storm",
+        "visual": "Blizzard on a high pass at night. A single lantern bobs at the head of a column; wind tears at greatcoats; men lean on each other and on their rifles. The camera tracks slowly along the line: a soldier sits down in the snow to rest; his comrades pause, then must move on. No faces in agony: the figures who stop become soft white shapes under drifting snow. The shot ends on the crest, where the lantern disappears into whirling white.",
+        "cast": [
+          {
+            "id": "hafiz_hakki",
+            "name": "Hafız Hakkı Bey",
+            "look": "Commander of X Corps, in his thirties, lean, dark moustache, kalpak, heavy greatcoat, on foot among his men with a walking stick"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Allahuekber Mountains, nearly 3,000 metres. Last days of December 1914.",
+            "tr": "Allahuekber Dağları, yaklaşık 3.000 metre. Aralık 1914’ün son günleri."
+          },
+          {
+            "who": "narrator",
+            "en": "The X Corps crossed the pass in a blizzard. Thousands of men died of cold before they ever saw the enemy.",
+            "tr": "X. Kolordu geçidi tipide aştı. Binlerce asker daha düşmanı görmeden soğuktan öldü."
+          },
+          {
+            "who": "narrator",
+            "en": "Men who sat down in the snow to rest often never rose again.",
+            "tr": "Dinlenmek için kara oturanların çoğu bir daha kalkamadı."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The railway town of Sarıkamış in its bowl of pine forest, during the Ottoman attacks",
+        "place": {
+          "en": "Sarıkamış",
+          "tr": "Sarıkamış"
+        },
+        "date": "1914-12",
+        "time": "night",
+        "weather": "snow",
+        "visual": "The railway town in a bowl of dark pines: a station, wooden barracks, a church silhouette. Ottoman soldiers surge out of the forest in waves, silhouetted against burning buildings; Russian riflemen fire from windows and snow trenches, muzzle flashes stabbing the dark. A train arrives, its headlamp cutting through falling snow, and reinforcements jump down. The attack ebbs back into the trees.",
+        "cast": [
+          {
+            "id": "russians",
+            "name": "Russian infantry and Cossacks",
+            "look": "Papakha fur hats, long grey greatcoats with bashlyk hoods, Mosin rifles; Cossacks in dark burka cloaks"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "At the end of December the IX Corps reached Sarıkamış. For four days it attacked the town.",
+            "tr": "Aralık sonunda IX. Kolordu Sarıkamış’a ulaştı. Dört gün boyunca kasabaya saldırdı."
+          },
+          {
+            "who": "narrator",
+            "en": "Russian reinforcements arrived by train. General Yudenich refused to retreat, and struck back.",
+            "tr": "Rus takviyeleri trenle geldi. General Yudeniç geri çekilmeyi reddetti ve karşı saldırıya geçti."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Snow-laden forest near Sarıkamış, the surrender of the IX Corps staff",
+        "place": {
+          "en": "Near Sarıkamış",
+          "tr": "Sarıkamış yakınları"
+        },
+        "date": "1915-01-04",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Grey light among snow-laden pines. A small group of Ottoman officers stand together, gaunt, greatcoats white with frost; around them the last soldiers of the corps lower their rifles. Russian soldiers emerge from the trees in a slow, wide semicircle. Close-up on a gloved hand closing a map case. The camera pulls back and up until the figures are small dark marks in an immense white forest.",
+        "cast": [
+          {
+            "id": "ihsan",
+            "name": "İhsan Pasha",
+            "look": "Commander of IX Corps, middle-aged, moustache, grey kalpak, general’s greatcoat crusted with frost"
+          },
+          {
+            "id": "serif",
+            "name": "Lieutenant-Colonel Şerif Bey (İlden)",
+            "look": "IX Corps chief of staff, moustache, kalpak, staff officer’s greatcoat, leather map case"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "4 January 1915.",
+            "tr": "4 Ocak 1915."
+          },
+          {
+            "who": "narrator",
+            "en": "Surrounded in the forest, İhsan Pasha, his staff and the remnants of the IX Corps surrendered.",
+            "tr": "Ormanda çembere alınan İhsan Paşa, kurmayları ve IX. Kolordu’nun geride kalanları teslim oldu."
+          },
+          {
+            "who": "narrator",
+            "en": "His chief of staff, Şerif Bey, spent the next years in Russian captivity. His memoir of Sarıkamış is one of its bitterest accounts.",
+            "tr": "Kurmay başkanı Şerif Bey sonraki yılları Rus esaretinde geçirdi. Sarıkamış hatıratı, harekâtın en acı tanıklıklarından biridir."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "A school in Erzurum turned into a military hospital during the typhus epidemic",
+        "place": {
+          "en": "Erzurum",
+          "tr": "Erzurum"
+        },
+        "date": "1915-01",
+        "time": "night",
+        "weather": "snow",
+        "visual": "Oil lamps in a crowded schoolroom: rows of men on straw mattresses under army blankets, frost flowers on the windows. A nurse in a white headscarf moves between them with a basin; an exhausted army doctor sits for a moment with his head in his hands. Outside, ox-carts wait in the snow. The camera holds on an empty mattress with a folded greatcoat laid neatly on it.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In Erzurum typhus spread among the survivors. It killed soldiers, civilians, doctors and nurses.",
+            "tr": "Erzurum’da tifüs, kurtulanların arasında yayıldı. Askerleri, sivilleri, doktorları ve hemşireleri öldürdü."
+          },
+          {
+            "who": "narrator",
+            "en": "On 12 February it killed the new army commander, Hafız Hakkı Pasha. Between 60,000 and 90,000 men had been lost.",
+            "tr": "12 Şubat’ta ordunun yeni komutanı Hafız Hakkı Paşa’yı da aldı. Kaybedilen asker sayısı 60 ile 90 bin arasındaydı."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "London, 10 Downing Street, meeting of the War Council",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1915-01-13",
+        "time": "day",
+        "weather": "fog",
+        "visual": "Fog over Whitehall; gaslight in a panelled room. Around a long table sit statesmen in dark frock coats and officers in uniform; a chart of the Dardanelles lies unrolled under a lamp. Close-up of a pen writing the conclusion into the minutes. Match cut from the ink line along the narrow strait on the chart to the white line of a mountain ridge in the Caucasus, then back to the fog outside the window.",
+        "cast": [
+          {
+            "id": "churchill",
+            "name": "Winston Churchill",
+            "look": "First Lord of the Admiralty, 40, round face, thinning reddish hair, bow tie, dark frock coat, restless hands"
+          },
+          {
+            "id": "kitchener",
+            "name": "Lord Kitchener",
+            "look": "Secretary of State for War, 64, tall and heavy, huge sweeping moustache, field marshal’s khaki uniform"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Grand Duke Nicholas to London, 2 January: “a demonstration of some kind against the Turks elsewhere, either naval or military”.",
+            "tr": "Grandük Nikolay’dan Londra’ya, 2 Ocak: “Türklere karşı başka bir yerde, denizden ya da karadan, bir tür gösteri harekâtı”.",
+            "source": "Buchanan’s telegram of 2 January 1915; Dardanelles Commission, First Report (1917)",
+            "reliability": "documented"
+          },
+          {
+            "who": "caption",
+            "en": "War Council, 13 January: “prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective”.",
+            "tr": "Savaş Konseyi, 13 Ocak: “Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlansın”.",
+            "source": "War Council minutes, 13 January 1915; Dardanelles Commission, First Report (1917)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "Russia had asked for help against the Turks. Britain’s answer would be the Dardanelles.",
+            "tr": "Rusya Türklere karşı yardım istemişti. İngiltere’nin cevabı Çanakkale olacaktı."
+          }
+        ]
+      }
+    ]
+  }
+}

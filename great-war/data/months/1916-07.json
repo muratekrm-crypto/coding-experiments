@@ -1,0 +1,1067 @@
+{
+  "id": "1916-07",
+  "title": {
+    "en": "Whistles on the Somme",
+    "tr": "Somme'da Düdük Sesleri"
+  },
+  "tagline": {
+    "en": "On 1 July, on the Somme, the British army suffered the worst day in its history; Russia took Erzincan, and Ottoman troops left for Galicia.",
+    "tr": "1 Temmuz'da Somme'da İngiliz ordusu tarihinin en kanlı gününü yaşadı; Ruslar Erzincan'ı aldı, Osmanlı birlikleri de Galiçya'ya doğru yola çıktı."
+  },
+  "lead": {
+    "en": "At 7.30 on the morning of 1 July 1916, whistles sent British and French infantry out of their trenches along the Somme. South of the river and at the southern end of the British line the attack went well: the French took their objectives and the British captured Montauban and Mametz. Further north, where the bombardment had failed to cut the wire or destroy the German dugouts, machine guns cut down wave after wave. By nightfall the British had 57,470 casualties, 19,240 of them dead, the heaviest one-day loss in their army's history. The battle ground on: a successful dawn attack at Bazentin Ridge on 14 July, then the long ordeal of Delville Wood and Pozières, and a disastrous diversion at Fromelles. In the east the Russians broke the Ottoman Third Army and took Erzincan on 25 July, while Enver Paşa sent the XV Corps to fight in Galicia and a German-Ottoman column crossed the Sinai towards the Suez Canal.",
+    "tr": "1 Temmuz 1916 sabahı saat 7.30'da çalan düdükler, Somme boyunca İngiliz ve Fransız piyadesini siperlerinden çıkardı. Nehrin güneyinde ve İngiliz hattının güney ucunda taarruz iyi gitti: Fransızlar hedeflerini aldı, İngilizler de Montauban ile Mametz'i ele geçirdi. Daha kuzeyde ise bombardımanın telleri kesemediği ve Alman sığınaklarını yıkamadığı yerlerde makineli tüfekler dalga dalga gelen askerleri biçti. Akşam olduğunda İngilizlerin kaybı 57.470'i bulmuştu; bunların 19.240'ı ölüydü. Bu, İngiliz ordusunun tarihindeki en ağır tek günlük kayıptı. Muharebe sürdü: 14 Temmuz'da Bazentin Sırtı'nda başarılı bir şafak taarruzu yapıldı, ardından Delville Ormanı'nda ve Pozières'de uzun bir çile yaşandı, Fromelles'de ise bir oyalama saldırısı felaketle sonuçlandı. Doğuda Ruslar Osmanlı 3. Ordusu'nun hatlarını yardı ve 25 Temmuz'da Erzincan'ı aldı. Bu sırada Enver Paşa 15. Kolordu'yu Galiçya'da savaşmaya gönderiyor, bir Alman-Osmanlı kuvveti de Süveyş Kanalı'na doğru Sina Çölü'nü geçiyordu."
+  },
+  "context": {
+    "en": "July opened with the Allies attacking on several fronts at once, as their commanders had agreed at Chantilly the previous winter. On the Somme, British and French guns had been firing for a week. At Verdun the Germans, having taken Fleury on 23 June, were preparing one more push towards Fort Souville. In the east Brusilov's offensive had torn open the Austro-Hungarian front, and the Russians were planning further attacks towards Kovel and Baranovichi. For the Ottomans, the Arab Revolt had cost Mecca and Jeddah; in the Caucasus the Third Army was still waiting for the Second Army to arrive from Thrace; and in Persia the XIII Corps was advancing on Kermanshah.",
+    "tr": "Temmuz, müttefik komutanların geçen kış Chantilly'de kararlaştırdığı gibi birkaç cephede aynı anda yapılan taarruzlarla açıldı. Somme'da İngiliz ve Fransız topları bir haftadır ateş ediyordu. Verdun'da 23 Haziran'da Fleury'yi alan Almanlar, Souville Kalesi'ne doğru son bir hamle hazırlıyordu. Doğuda Brusilov Taarruzu Avusturya-Macaristan cephesini yarmıştı; Ruslar Kovel ve Baranoviçi yönünde yeni saldırılar planlıyordu. Osmanlılar açısından Arap İsyanı, Mekke'nin ve Cidde'nin kaybına yol açmıştı; Kafkas Cephesi'nde 3. Ordu, Trakya'dan gelecek 2. Ordu'yu hâlâ bekliyordu; İran'da ise 13. Kolordu Kirmanşah'a doğru ilerliyordu."
+  },
+  "events": [
+    {
+      "date": "1916-07",
+      "place": {
+        "en": "From Istanbul to eastern Galicia",
+        "tr": "İstanbul'dan Doğu Galiçya'ya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "An Ottoman corps goes to Galicia",
+        "tr": "Bir Osmanlı kolordusu Galiçya'ya gidiyor"
+      },
+      "body": {
+        "en": "After Gallipoli, Enver Paşa believed he had divisions to spare and offered them to his allies. Falkenhayn accepted: the Brusilov offensive had left the Central Powers short of men in the east. In July the Ottoman XV Corps under Yakup Şevki Paşa, made up of the 19th and 20th Divisions and full of Gallipoli veterans, began the long rail journey from Istanbul through the Balkans and Hungary to Galicia, about 30,000 men in all. It was placed under General Felix von Bothmer's German South Army on the Zlota Lipa river and went into action in August. Ottoman soldiers were now defending Habsburg soil against Russia. Critics then and since argued that these men would have been better used in the Caucasus or Palestine, where the empire's own frontiers were under threat.",
+        "tr": "Çanakkale'den sonra Enver Paşa, elinde fazladan tümenler bulunduğuna inanıyor ve bunları müttefiklerine önermişti. Falkenhayn kabul etti; çünkü Brusilov Taarruzu, İttifak Devletleri'ni doğuda asker sıkıntısına düşürmüştü. Temmuzda Yakup Şevki Paşa komutasındaki, 19. ve 20. Tümenlerden oluşan ve Çanakkale gazileriyle dolu 15. Kolordu, İstanbul'dan Balkanlar ve Macaristan üzerinden Galiçya'ya uzanan uzun demiryolu yolculuğuna başladı; toplam 30.000 kadar askerdi. Kolordu, Zlota Lipa Nehri üzerinde General Felix von Bothmer'in Alman Güney Ordusu'nun emrine verildi ve ağustosta çarpışmaya girdi. Osmanlı askerleri artık Habsburg topraklarını Rusya'ya karşı savunuyordu. O günden bu yana pek çok eleştirmen, bu askerlerin imparatorluğun kendi sınırlarının tehdit altında olduğu Kafkasya'da ya da Filistin'de daha iyi değerlendirilebileceğini savundu."
+      }
+    },
+    {
+      "date": "1916-07",
+      "place": {
+        "en": "Northern Sinai",
+        "tr": "Kuzey Sina"
+      },
+      "front": "palestine",
+      "importance": 1,
+      "title": {
+        "en": "A second march on the Suez Canal",
+        "tr": "Süveyş Kanalı'na ikinci yürüyüş"
+      },
+      "body": {
+        "en": "Cemal Paşa had not given up on the Suez Canal. In July a mixed force under the German colonel Friedrich Kress von Kressenstein, built around the Ottoman 3rd Infantry Division with German machine-gun, artillery and anti-aircraft units, set out from El Arish across the northern Sinai. Marching mostly at night to escape the heat, some 16,000 men reached the oases around Bir el Abd and Oghratina, a few days' march from the canal, where British aircraft soon spotted them. The British had spent the spring pushing a railway and a water pipeline east from Qantara, and had fortified a line of sand dunes around Romani, about 35 km from the canal, held by infantry and by the Australian and New Zealand horsemen of the Anzac Mounted Division. Both sides now prepared for battle in the hottest weeks of the desert summer.",
+        "tr": "Cemal Paşa, Süveyş Kanalı hedefinden vazgeçmemişti. Temmuzda Alman Albay Friedrich Kress von Kressenstein komutasında, Osmanlı 3. Piyade Tümeni'ne Alman makineli tüfek, topçu ve uçaksavar birliklerinin eklenmesiyle oluşturulan karma bir kuvvet El-Arîş'ten kuzey Sina'ya doğru yola çıktı. Sıcaktan kaçmak için çoğunlukla geceleri yürüyen yaklaşık 16.000 asker, kanala birkaç günlük mesafedeki Bir el-Abd ve Oğratina vahalarına ulaştı; İngiliz uçakları onları kısa sürede fark etti. İngilizler baharı Kantara'dan doğuya doğru bir demiryolu ve su borusu döşemekle geçirmiş, kanaldan yaklaşık 35 km uzaktaki Romani çevresinde bir kum tepeleri hattını tahkim etmişti. Bu hattı piyadeler ile Avustralyalı ve Yeni Zelandalı süvarilerden oluşan Anzak Atlı Tümeni tutuyordu. İki taraf da çöl yazının en sıcak haftalarında muharebeye hazırlandı."
+      }
+    },
+    {
+      "date": "1916-07-01",
+      "time": "07:30",
+      "place": {
+        "en": "The Somme, from Gommecourt to Maricourt",
+        "tr": "Somme, Gommecourt'dan Maricourt'a"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "The first day of the Somme",
+        "tr": "Somme Muharebesi'nin ilk günü"
+      },
+      "body": {
+        "en": "At 7.28 a.m. mines exploded under the German lines, among them the huge Lochnagar charge at La Boisselle; at 7.30 officers blew their whistles and the infantry of 13 British divisions climbed out along a front of some 25 km. Many men, carrying around 30 kg of equipment, advanced at a steady pace, because the plan assumed the bombardment had done its work. Across much of the front it had not. The Germans had survived in deep dugouts, ran up their machine guns as the barrage lifted, and fired into lines of men caught in uncut wire. At Serre, Beaumont-Hamel, Thiepval and Ovillers the attack collapsed; the Ulster Division briefly seized the Schwaben Redoubt before being forced back. In the south, where the artillery had done better and French heavy guns helped, Montauban and Mametz fell. By nightfall 57,470 British soldiers were casualties, 19,240 of them dead.",
+        "tr": "Sabah 7.28'de Alman hatlarının altındaki lağımlar patladı; aralarında La Boisselle'deki devasa Lochnagar lağımı da vardı. Saat 7.30'da subaylar düdüklerini çaldı ve 13 İngiliz tümeninin piyadesi yaklaşık 25 km'lik bir cephe boyunca siperlerden çıktı. Plan, bombardımanın işini yaptığını varsaydığı için, sırtında 30 kilo kadar teçhizat taşıyan askerlerin çoğu ağır adımlarla ilerledi. Oysa cephenin büyük bölümünde bombardıman işini yapmamıştı. Derin sığınaklarında hayatta kalan Almanlar, ateş perdesi ileri kayar kaymaz makineli tüfeklerini mevziye taşıdı ve kesilmemiş tellere takılan asker sıralarına ateş açtı. Serre'de, Beaumont-Hamel'de, Thiepval'de ve Ovillers'de taarruz çöktü; Ulster Tümeni Schwaben Tabyası'nı kısa bir süre ele geçirdiyse de geri çekilmek zorunda kaldı. Topçunun daha başarılı olduğu ve Fransız ağır toplarının destek verdiği güneyde ise Montauban ve Mametz düştü. Akşama kadar 57.470 İngiliz askeri kayıp vermişti; bunların 19.240'ı ölmüştü."
+      }
+    },
+    {
+      "date": "1916-07-01",
+      "time": "09:15",
+      "place": {
+        "en": "Beaumont-Hamel",
+        "tr": "Beaumont-Hamel"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The Newfoundlanders at Beaumont-Hamel",
+        "tr": "Newfoundlandlılar Beaumont-Hamel'de"
+      },
+      "body": {
+        "en": "Newfoundland, then a separate dominion of the British Empire, had sent one regiment to war. At about 9.15 a.m. on 1 July the 1st Newfoundland Regiment, part of the 29th Division, was ordered forward near Beaumont-Hamel after the first waves had failed. It had to start from reserve trenches a few hundred metres behind the British front line and pass through gaps in its own wire before even reaching no man's land, the ground between the opposing trenches. German machine guns caught the men in the open; most fell before reaching the enemy wire, many near a lone tree the survivors later called the Danger Tree. The attack was over in about half an hour. About 800 men went forward; the next morning only 68 answered the roll call. In Newfoundland, 1 July is still Memorial Day, and the battlefield is preserved as a memorial park crowned by a bronze caribou.",
+        "tr": "O dönemde Britanya İmparatorluğu'nun ayrı bir dominyonu olan Newfoundland, savaşa tek bir alay göndermişti. 1 Temmuz sabahı 9.15 sularında, 29. Tümen'e bağlı 1. Newfoundland Alayı'na, ilk dalgalar başarısız olduktan sonra Beaumont-Hamel yakınlarında ileri atılma emri verildi. Alay, İngiliz ön hattının birkaç yüz metre gerisindeki yedek siperlerden çıkmak ve iki siper hattı arasındaki sahipsiz bölgeye ulaşmadan önce kendi tellerindeki boşluklardan geçmek zorundaydı. Alman makineli tüfekleri askerleri açıkta yakaladı; çoğu düşman tellerine varamadan, pek çoğu da hayatta kalanların sonradan “Tehlike Ağacı” adını verdiği yalnız bir ağacın yakınında düştü. Saldırı yarım saat kadar sürdü. İleri atılan yaklaşık 800 kişiden ertesi sabah yoklamaya yalnızca 68'i cevap verdi. Newfoundland'de 1 Temmuz hâlâ Anma Günü olarak yaşatılıyor; savaş alanı da tepesinde bronz bir karibu heykeli bulunan bir anıt park olarak korunuyor."
+      }
+    },
+    {
+      "date": "1916-07-10/1916-07-12",
+      "place": {
+        "en": "Monte Corno and Trento",
+        "tr": "Monte Corno ve Trento"
+      },
+      "front": "italian",
+      "importance": 1,
+      "title": {
+        "en": "Cesare Battisti captured and hanged",
+        "tr": "Cesare Battisti esir düşüyor ve idam ediliyor"
+      },
+      "body": {
+        "en": "Before the war Cesare Battisti had sat in the Austrian parliament in Vienna as a socialist deputy for Trento. An irredentist, he believed that the Italian-speaking Trentino belonged to Italy; in 1914 he crossed into Italy, campaigned for intervention and volunteered for the Alpini, the Italian mountain troops. On 10 July 1916, during the Italian counter-attacks in the Trentino, he was captured on Monte Corno together with a fellow officer, Fabio Filzi, also an Austrian subject. Tried for high treason in Trento, both were hanged in the ditch of the Buonconsiglio castle on 12 July. Photographs of the execution circulated widely and backfired on Vienna: they turned Battisti into one of Italy's great martyrs of the war.",
+        "tr": "Savaştan önce Cesare Battisti, Viyana'daki Avusturya parlamentosunda Trento'nun sosyalist milletvekili olarak bulunmuştu. İrredantist, yani İtalyanca konuşulan toprakların İtalya'ya katılmasını savunan biri olarak Trentino'nun İtalya'ya ait olduğuna inanıyordu; 1914'te İtalya'ya geçti, savaşa girilmesi için kampanya yürüttü ve İtalyan dağ birlikleri Alpini'ye gönüllü yazıldı. 10 Temmuz 1916'da Trentino'daki İtalyan karşı taarruzları sırasında, yine Avusturya uyruklu bir subay arkadaşı olan Fabio Filzi ile birlikte Monte Corno'da esir düştü. Trento'da vatana ihanetten yargılanan ikili, 12 Temmuz'da Buonconsiglio Kalesi'nin hendeğinde asıldı. İnfazın fotoğrafları geniş biçimde yayıldı ve Viyana'nın aleyhine döndü: Battisti'yi İtalya'nın bu savaştaki en büyük şehitlerinden biri hâline getirdi."
+      }
+    },
+    {
+      "date": "1916-07-11/1916-07-12",
+      "place": {
+        "en": "Fort Souville, Verdun",
+        "tr": "Souville Kalesi, Verdun"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The last German push at Verdun",
+        "tr": "Almanların Verdun'daki son büyük hamlesi"
+      },
+      "body": {
+        "en": "The last great German attempt to break through at Verdun came on 11 July. After another bombardment with Green Cross gas shells, German troops attacked towards Fort Souville, the last fort guarding the city from the north-east. On the morning of 12 July a small party reached the fort's battered superstructure, but French counter-attacks killed or captured them. It was the high-water mark of the German offensive. With the Somme now consuming men and shells, Falkenhayn ordered the Fifth Army to stand on the defensive. The killing at Verdun did not stop: the village of Fleury changed hands again and again through the summer. But from now on the initiative passed to the French, and Falkenhayn's hope of wearing down the French army at a lower cost to his own had plainly failed.",
+        "tr": "Almanların Verdun'da cepheyi yarmaya yönelik son büyük girişimi 11 Temmuz'da geldi. Yine Yeşil Haç gaz mermileriyle yapılan bir bombardımanın ardından Alman birlikleri, şehri kuzeydoğudan koruyan son kale olan Souville'e doğru saldırdı. 12 Temmuz sabahı küçük bir grup kalenin harap olmuş üst yapısına ulaştı, ama Fransız karşı taarruzları onları öldürdü ya da esir aldı. Bu, Alman taarruzunun ulaşabildiği en ileri noktaydı. Somme artık asker ve mermi yuttuğu için Falkenhayn, 5. Ordu'ya savunmaya geçme emri verdi. Verdun'daki kıyım durmadı; Fleury köyü yaz boyunca defalarca el değiştirdi. Ama bundan sonra inisiyatif Fransızlara geçti; Falkenhayn'ın Fransız ordusunu kendi ordusundan daha az kayıpla yıpratma umudu açıkça boşa çıkmıştı."
+      }
+    },
+    {
+      "date": "1916-07-14",
+      "time": "03:25",
+      "place": {
+        "en": "Bazentin Ridge, Somme",
+        "tr": "Bazentin Sırtı, Somme"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "A dawn attack takes Bazentin Ridge",
+        "tr": "Şafak taarruzu Bazentin Sırtı'nı alıyor"
+      },
+      "body": {
+        "en": "Two weeks after the disaster of 1 July, General Rawlinson tried something new. On the night of 13–14 July some 20,000 men of four divisions crept out into no man's land in the dark and lay down a few hundred metres from the German second line. Haig had doubted that the inexperienced New Army battalions could manage such a night approach. At 3.25 a.m. a five-minute hurricane bombardment crashed down, far denser than on 1 July because it covered a much shorter front, and the infantry rushed the trenches as it lifted. Bazentin-le-Grand, Bazentin-le-Petit and much of Longueval fell within hours, together with some 5 km of the German second position. In the evening two cavalry regiments, the 7th Dragoon Guards and the 20th Deccan Horse, charged near High Wood, a rare sight on the Western Front. But the chance of a breakthrough slipped away as German reserves arrived.",
+        "tr": "1 Temmuz felaketinden iki hafta sonra General Rawlinson yeni bir şey denedi. 13'ü 14 Temmuz'a bağlayan gece dört tümenden yaklaşık 20.000 asker karanlıkta sahipsiz bölgeye süzüldü ve Alman ikinci hattının birkaç yüz metre önünde yere uzandı. Haig, deneyimsiz “Yeni Ordu” taburlarının böyle bir gece yaklaşmasını başarabileceğinden şüphe etmişti. Saat 3.25'te beş dakikalık bir kasırga bombardımanı başladı; çok daha kısa bir cepheye yoğunlaştığı için 1 Temmuz'dakinden kat kat yoğundu. Ateş ileri kayar kaymaz piyade siperlere atıldı. Bazentin-le-Grand, Bazentin-le-Petit ve Longueval'in büyük kısmı birkaç saat içinde düştü; Alman ikinci mevziinin yaklaşık 5 km'si ele geçirildi. Akşam 7. Dragon Muhafızları ile 20. Deccan Süvari Alayı, Batı Cephesi'nde nadir görülen bir sahneyle High Wood yakınlarında hücum etti. Ama Alman yedekleri yetiştikçe yarma fırsatı elden kaçtı."
+      }
+    },
+    {
+      "date": "1916-07-15",
+      "place": {
+        "en": "Medina, Mecca and Ta'if",
+        "tr": "Medine, Mekke ve Taif"
+      },
+      "front": "arabia",
+      "importance": 2,
+      "title": {
+        "en": "Fahreddin takes command in the Hejaz",
+        "tr": "Fahreddin Paşa Hicaz'da komutayı alıyor"
+      },
+      "body": {
+        "en": "In July the revolt settled into a pattern. In Mecca the last Ottoman troops, holding out in their barracks on the Jeddah road, surrendered in early July once artillery supplied by the British had been brought up against them. Ta'if, with the governor Ghalib Paşa inside, remained under siege by Emir Abdullah, and other Red Sea ports fell to tribesmen backed by British warships. Istanbul answered by declaring Sharif Hussein deposed and naming a rival member of his family, Sharif Ali Haydar, as Emir of Mecca. On 15 July Fahreddin Paşa, whose troops had beaten off the attacks on Medina, was given command of the reinforced Hejaz Expeditionary Force (Hicaz Kuvve-i Seferiyesi). His task was to hold Medina and the railway. The Sharifian forces, short of discipline and artillery, could not take the city; the Ottomans, tied to the railway, could not crush the revolt.",
+        "tr": "Temmuzda isyan belli bir düzene oturdu. Mekke'de Cidde yolu üzerindeki kışlalarında direnen son Osmanlı askerleri, İngilizlerin sağladığı toplar karşılarına getirilince temmuz başında teslim oldu. Hicaz Valisi Galip Paşa'nın bulunduğu Taif, Emir Abdullah'ın kuşatması altında kalmaya devam etti; Kızıldeniz'deki öteki limanlar da İngiliz savaş gemilerinin desteklediği aşiret savaşçılarının eline geçti. İstanbul, Şerif Hüseyin'i azlettiğini açıklayarak ve ailenin rakip kolundan Şerif Ali Haydar'ı Mekke Emiri tayin ederek karşılık verdi. 15 Temmuz'da Medine'ye yapılan saldırıları püskürten Fahreddin Paşa, takviye edilen Hicaz Kuvve-i Seferiyesi'nin komutanlığına getirildi. Görevi Medine'yi ve demiryolunu elde tutmaktı. Disiplin ve topçudan yoksun Şerif kuvvetleri şehri alamıyordu; demiryoluna bağlı kalan Osmanlılar da isyanı ezemiyordu."
+      }
+    },
+    {
+      "date": "1916-07-15/1916-07-20",
+      "place": {
+        "en": "Delville Wood, Longueval",
+        "tr": "Delville Ormanı, Longueval"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The South Africans in Delville Wood",
+        "tr": "Güney Afrikalılar Delville Ormanı'nda"
+      },
+      "body": {
+        "en": "On the morning of 15 July the South African Brigade of the 9th (Scottish) Division was sent into Delville Wood, a dense tangle of trees and undergrowth beside the village of Longueval, with orders to take it and hold it at all costs. The South Africans cleared most of the wood within hours, then endured five days of counter-attacks and some of the heaviest shellfire of the battle, which reduced the trees to splintered stumps. Men scraped shallow holes among the roots and fought off German infantry at close range. When the brigade was relieved on 20 July, only about 780 of the roughly 3,150 men who had gone in answered the roll call. Soldiers called the place “Devil's Wood”. It changed hands several more times before the British finally secured it at the end of August. South Africa's national memorial to its war dead stands there today.",
+        "tr": "15 Temmuz sabahı 9. (İskoç) Tümeni'ne bağlı Güney Afrika Tugayı, Longueval köyünün yanındaki sık ağaçlı ve çalılık Delville Ormanı'na, burayı alma ve ne pahasına olursa olsun tutma emriyle gönderildi. Güney Afrikalılar ormanın büyük kısmını birkaç saat içinde temizledi; ardından beş gün boyunca karşı taarruzlara ve muharebenin en şiddetli top ateşlerinden birine göğüs gerdiler. Ağaçlar parçalanmış kütüklere dönüştü. Askerler köklerin arasına sığ çukurlar kazdı ve Alman piyadesini yakın mesafede püskürttü. Tugay 20 Temmuz'da cepheden çekildiğinde, ormana giren yaklaşık 3.150 kişiden ancak 780 kadarı yoklamaya cevap verebildi. Askerler buraya “Şeytan Ormanı” adını taktı. Orman, İngilizler ağustos sonunda kesin olarak ele geçirene kadar birkaç kez daha el değiştirdi. Bugün Güney Afrika'nın savaşta ölenler için ulusal anıtı orada yükseliyor."
+      }
+    },
+    {
+      "date": "1916-07-19/1916-07-20",
+      "time": "18:00",
+      "place": {
+        "en": "Fromelles, French Flanders",
+        "tr": "Fromelles, Fransız Flandrası"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Fromelles: Australia's worst night",
+        "tr": "Fromelles: Avustralya'nın en kara gecesi"
+      },
+      "body": {
+        "en": "To stop the Germans sending reserves from Flanders to the Somme, the British command ordered a diversionary attack at Fromelles, some 80 km to the north. The newly arrived Australian 5th Division and the British 61st Division were to take a German salient known as the Sugarloaf. After a seven-hour bombardment that failed to silence the defenders of the 6th Bavarian Reserve Division, the infantry attacked at 6 p.m. on 19 July, in daylight and across open fields, into machine-gun fire. Some Australian units got into the German lines but were cut off and driven back by morning. In less than a day the Australians lost 5,533 men killed, wounded or captured and the British 1,547; the Australian War Memorial calls it the worst 24 hours in Australia's history. In 2009 the remains of 250 soldiers were recovered from mass graves at Pheasant Wood, and many have since been identified through DNA.",
+        "tr": "Almanların Flandra'dan Somme'a yedek göndermesini önlemek için İngiliz komutanlığı, yaklaşık 80 km kuzeydeki Fromelles'de bir oyalama saldırısı emretti. Cepheye yeni gelen Avustralya 5. Tümeni ile İngiliz 61. Tümeni, “Şekerkülahı” (Sugarloaf) denen bir Alman çıkıntısını alacaktı. 6. Bavyera Yedek Tümeni'nin savunucularını susturamayan yedi saatlik bir bombardımanın ardından piyade, 19 Temmuz akşamı saat 6'da, gün ışığında ve açık tarlalar üzerinden makineli tüfek ateşine doğru saldırdı. Bazı Avustralya birlikleri Alman hatlarına girdi, ama çevrildi ve sabaha kadar geri atıldı. Bir günden kısa sürede Avustralyalılar 5.533, İngilizler 1.547 ölü, yaralı ve esir verdi. Avustralya Savaş Anıtı bu olayı ülke tarihinin en kötü 24 saati olarak niteler. 2009'da Pheasant Wood'daki toplu mezarlardan 250 askerin kalıntıları çıkarıldı; bunların pek çoğunun kimliği o zamandan beri DNA ile belirlendi."
+      }
+    },
+    {
+      "date": "1916-07-23",
+      "place": {
+        "en": "Pozières, Somme",
+        "tr": "Pozières, Somme"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The Australians take Pozières",
+        "tr": "Avustralyalılar Pozières'i alıyor"
+      },
+      "body": {
+        "en": "In the early hours of 23 July the Australian 1st Division attacked Pozières, a village on the crest of the ridge beside the Albert–Bapaume road, and took most of it within a day. The German command, determined to recover the high ground, turned its artillery on the village. For weeks the Australians endured one of the heaviest bombardments of the war; Pozières was ground into dust, and men were buried alive in their trenches. The 1st Division alone lost more than 5,000 men in a few days. The 2nd and 4th Divisions followed, pushing towards the ruined windmill at the top of the ridge and on to Mouquet Farm. By early September the three Australian divisions of I Anzac Corps had suffered about 23,000 casualties there. The official historian Charles Bean later wrote that the ridge was “more densely sown with Australian sacrifice than any other place on earth”.",
+        "tr": "23 Temmuz'un ilk saatlerinde Avustralya 1. Tümeni, Albert-Bapaume yolunun kenarında, sırtın tepesindeki Pozières köyüne saldırdı ve bir gün içinde köyün büyük bölümünü aldı. Yüksek araziyi geri almaya kararlı Alman komutanlığı bütün topçusunu köye çevirdi. Avustralyalılar haftalarca savaşın en ağır bombardımanlarından birine dayandı; Pozières toz duman oldu, askerler siperlerinde diri diri gömüldü. Yalnızca 1. Tümen birkaç günde 5.000'i aşkın kayıp verdi. Ardından 2. ve 4. Tümenler geldi; sırtın tepesindeki yıkık yel değirmenine ve oradan Mouquet Çiftliği'ne doğru ilerlediler. Eylül başına gelindiğinde 1. Anzak Kolordusu'nun üç Avustralya tümeni burada yaklaşık 23.000 kayıp vermişti. Resmî tarihçi Charles Bean daha sonra bu sırtın “yeryüzündeki başka hiçbir yerde olmadığı kadar yoğun biçimde Avustralya fedakârlığıyla ekilmiş” olduğunu yazacaktı."
+      }
+    },
+    {
+      "date": "1916-07-25",
+      "place": {
+        "en": "Erzincan",
+        "tr": "Erzincan"
+      },
+      "front": "caucasus",
+      "importance": 3,
+      "title": {
+        "en": "The Russians take Erzincan",
+        "tr": "Ruslar Erzincan'ı alıyor"
+      },
+      "body": {
+        "en": "In the Caucasus, General Nikolai Yudenich struck before the Ottoman Second Army could arrive to help the battered Third Army. In early July his Caucasus Army attacked west of Erzurum, broke Vehip Paşa's lines around Mamahatun (today's Tercan) and advanced along the valleys towards Bayburt and Erzincan. Ottoman units, short of men, guns and supplies after the disasters of the winter, fell back with heavy losses; many soldiers were captured and many deserted. On 25 July Russian troops entered Erzincan, the Third Army's main base and a large depot town. The Third Army withdrew westwards, and for the rest of the war its survivors held a thin line in the mountains. Tens of thousands of Muslim villagers and townspeople fled west ahead of the Russians, and many died of hunger and disease on the roads.",
+        "tr": "Kafkas Cephesi'nde General Nikolay Yudeniç, Osmanlı 2. Ordusu yıpranmış 3. Ordu'nun yardımına yetişemeden davrandı. Kafkas Ordusu temmuz başında Erzurum'un batısında taarruza geçti, Vehip Paşa'nın hatlarını Mamahatun (bugünkü Tercan) çevresinde yardı ve vadiler boyunca Bayburt ile Erzincan'a doğru ilerledi. Kıştaki felaketlerden sonra asker, top ve ikmal sıkıntısı çeken Osmanlı birlikleri ağır kayıplar vererek geri çekildi; pek çok asker esir düştü, pek çoğu da firar etti. 25 Temmuz'da Rus birlikleri, 3. Ordu'nun başlıca üssü ve büyük bir ikmal merkezi olan Erzincan'a girdi. 3. Ordu batıya çekildi; savaşın geri kalanında sağ kalanlar dağlarda ince bir hattı tuttu. On binlerce Müslüman köylü ve kasabalı Rusların önünden batıya kaçtı; bunların pek çoğu yollarda açlıktan ve hastalıktan öldü."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "On the Somme, British, Australian and South African troops were locked in attritional fighting for Pozières ridge, Delville Wood, High Wood and Guillemont, while the French had advanced further south of the river. At Verdun the Germans had gone over to the defensive after failing at Fort Souville on 12 July.",
+        "tr": "Somme'da İngiliz, Avustralyalı ve Güney Afrikalı birlikler Pozières sırtı, Delville Ormanı, High Wood ve Guillemont için bir yıpratma savaşına kilitlenmişti; Fransızlar ise nehrin güneyinde daha fazla ilerlemişti. Verdun'da Almanlar, 12 Temmuz'da Souville Kalesi önünde başarısız olduktan sonra savunmaya geçmişti."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "General Evert's attack at Baranovichi in early July had failed with heavy losses. At the end of the month Brusilov renewed his offensive: the Russian Guard was thrown towards Kovel across the marshes of the Stokhid river and bled badly. The Ottoman XV Corps was on its way to Galicia.",
+        "tr": "General Evert'in temmuz başında Baranoviçi'de yaptığı saldırı ağır kayıplarla başarısız olmuştu. Ay sonunda Brusilov taarruzu yeniden başlattı: Rus Muhafız birlikleri Stohid Nehri'nin bataklıkları üzerinden Kovel'e sürüldü ve ağır kan kaybetti. Osmanlı 15. Kolordusu Galiçya yolundaydı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Trentino front had settled after the Austro-Hungarian withdrawal at the end of June. Cadorna was quietly moving troops back to the Isonzo and preparing a surprise attack on Gorizia for early August.",
+        "tr": "Avusturya-Macaristan birliklerinin haziran sonunda geri çekilmesinden sonra Trentino cephesi durulmuştu. Cadorna, birliklerini sessizce Isonzo'ya geri kaydırıyor ve ağustos başı için Gorizia'ya bir baskın taarruzu hazırlıyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Russians held Erzurum, Trabzon, Bayburt and now Erzincan; the Ottoman Third Army had fallen back westwards into the mountains. Further south the Second Army of Ahmet İzzet Paşa, with Mustafa Kemal's XVI Corps, was finally ready to attack towards Muş and Bitlis.",
+        "tr": "Ruslar Erzurum'u, Trabzon'u, Bayburt'u ve artık Erzincan'ı elinde tutuyordu; Osmanlı 3. Ordusu batıya, dağlara çekilmişti. Daha güneyde Ahmet İzzet Paşa'nın 2. Ordusu, Mustafa Kemal'in 16. Kolordusu ile birlikte, Muş ve Bitlis yönünde taarruza nihayet hazırdı."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Kress von Kressenstein's German-Ottoman force was entrenched around Oghratina in the northern Sinai, facing the British positions on the dunes around Romani. The attack would come on the night of 3–4 August.",
+        "tr": "Kress von Kressenstein'ın Alman-Osmanlı kuvveti kuzey Sina'da Oğratina çevresinde siper kazmış, Romani çevresindeki kum tepelerinde bulunan İngiliz mevzilerinin karşısına yerleşmişti. Saldırı 3'ü 4 Ağustos'a bağlayan gece yapılacaktı."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "Fahreddin Paşa held Medina and the railway. Ta'if, with the governor inside, remained under siege, while the Sharif controlled Mecca and the Red Sea coast from Jeddah, supplied by the Royal Navy.",
+        "tr": "Fahreddin Paşa Medine'yi ve demiryolunu elinde tutuyordu. Valinin içinde bulunduğu Taif kuşatma altında kalmaya devam ederken Şerif, İngiliz donanmasının ikmal ettiği Mekke'yi ve Cidde'den itibaren Kızıldeniz kıyısını denetliyordu."
+      }
+    },
+    {
+      "front": "persia",
+      "text": {
+        "en": "Ali İhsan's Ottoman XIII Corps had taken Kermanshah in western Persia at the start of July and was pushing General Baratov's Russian corps back along the road towards Hamadan, following up the victory at Kut.",
+        "tr": "Ali İhsan (Sâbis) komutasındaki Osmanlı 13. Kolordusu temmuz başında batı İran'daki Kirmanşah'ı almıştı; şimdi Kût zaferinin ardından General Baratov'un Rus kolordusunu Hemedan yolu boyunca geri itiyor, İran'daki Rus tehdidini uzaklaştırmaya çalışıyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "The front below Kut was quiet in the summer heat. The British were rebuilding their army in Iraq and, above all, its river transport and supply lines, while Halil Paşa's Sixth Army held its positions on the Tigris.",
+        "tr": "Kût'un aşağısındaki cephe yaz sıcağında sessizdi. İngilizler Irak'taki ordularını, özellikle de nehir taşımacılığını ve ikmal hatlarını yeniden kuruyordu; Halil Paşa'nın 6. Ordusu ise Dicle üzerindeki mevzilerini koruyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Erzincan lost, divisions sent abroad",
+      "tr": "Erzincan düşüyor, tümenler yurt dışına"
+    },
+    "body": {
+      "en": "July showed how thinly the empire was stretched. In the east, the fall of Erzincan on 25 July completed the collapse of the Third Army's position in north-eastern Anatolia. In six months the Ottomans had lost Erzurum, Trabzon, Bayburt and Erzincan, and with them tens of thousands of soldiers killed, captured, sick or deserted. The Second Army of Ahmet İzzet Paşa, largely Gallipoli veterans, was only now assembling further south, after marching for weeks from the ends of the unfinished railways. A wave of Muslim refugees poured west into central Anatolia, where the authorities had little means to feed or shelter them.\n\nYet at the same moment Enver Paşa sent some of his best troops to Europe. The XV Corps left for Galicia, and more divisions would follow to Romania and Macedonia later in the year. Enver saw this as solidarity with his allies and a claim to a share of the victory; his critics saw a gamble with men the empire badly needed at home.\n\nOn other fronts the picture was mixed. At the start of July Ali İhsan's XIII Corps took Kermanshah in western Persia. In the Sinai, Kress von Kressenstein's column crossed the desert for a second attempt on the Suez Canal. In the Hejaz, the last Ottoman soldiers in Mecca surrendered and Ta'if remained besieged; Istanbul named Sharif Ali Haydar as a rival Emir of Mecca, and Fahreddin Paşa took command of the reinforced Hejaz Expeditionary Force in Medina. At home, prices kept rising and bread was short in the cities, while famine deepened in Syria and Lebanon.",
+      "tr": "Temmuz, imparatorluğun gücünün ne kadar zorlandığını gösterdi. Doğuda 25 Temmuz'da Erzincan'ın düşmesiyle 3. Ordu'nun kuzeydoğu Anadolu'daki mevzii tamamen çöktü. Osmanlılar altı ay içinde Erzurum'u, Trabzon'u, Bayburt'u ve Erzincan'ı kaybetmişti; bu kayıplarla birlikte on binlerce asker ölmüş, esir düşmüş, hastalanmış ya da firar etmişti. Büyük kısmı Çanakkale gazilerinden oluşan Ahmet İzzet Paşa'nın 2. Ordusu, tamamlanmamış demiryollarının uç noktalarından haftalarca yürüdükten sonra ancak şimdi daha güneyde toplanabiliyordu. Bir Müslüman göçmen dalgası batıya, orta Anadolu'ya aktı; yetkililerin onları besleyecek ya da barındıracak imkânı pek yoktu.\n\nYine de Enver Paşa tam da bu sırada en iyi birliklerinin bir kısmını Avrupa'ya gönderdi. 15. Kolordu Galiçya'ya hareket etti; yılın ilerleyen aylarında başka tümenler de Romanya'ya ve Makedonya'ya gidecekti. Enver bunu müttefiklerle dayanışma ve zaferden pay alma hakkı olarak görüyordu; eleştirmenleri ise imparatorluğun kendi topraklarında şiddetle ihtiyaç duyduğu askerlerle oynanan bir kumar olarak.\n\nÖteki cephelerde tablo karışıktı. Temmuz başında Ali İhsan (Sâbis) komutasındaki 13. Kolordu batı İran'da Kirmanşah'ı aldı. Sina'da Kress von Kressenstein'ın kuvveti, Süveyş Kanalı'na ikinci bir saldırı için çölü geçti. Hicaz'da Mekke'deki son Osmanlı askerleri teslim oldu, Taif kuşatma altında kaldı; İstanbul, Şerif Ali Haydar'ı rakip Mekke Emiri olarak atadı, Fahreddin Paşa da Medine'de takviye edilen Hicaz Kuvve-i Seferiyesi'nin komutasını üstlendi. Cephe gerisinde fiyatlar artmaya devam ediyor, şehirlerde ekmek bulmak zorlaşıyordu; Suriye'de ve Lübnan'da ise kıtlık derinleşiyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Martin Middlebrook",
+      "work": "The First Day on the Somme (1971)",
+      "text": {
+        "en": "Middlebrook built his account on interviews with hundreds of survivors, British and German. He showed that the disaster came not from any lack of courage but from a plan that trusted too much in the bombardment: the wire was not cut, the dugouts survived, and rigid timetables left the infantry without support once things went wrong. His book did much to fix 1 July in British memory as the symbol of the war's cost.",
+        "tr": "Middlebrook anlatısını, hayatta kalan yüzlerce İngiliz ve Alman askerle yaptığı görüşmelere dayandırdı. Felaketin cesaret eksikliğinden değil, bombardımana fazla güvenen bir plandan kaynaklandığını gösterdi: Teller kesilmemiş, sığınaklar ayakta kalmış, katı zaman çizelgeleri de işler ters gidince piyadeyi desteksiz bırakmıştı. Kitabı, 1 Temmuz'un İngiliz belleğinde savaşın bedelinin simgesi olarak yerleşmesinde büyük rol oynadı."
+      }
+    },
+    {
+      "historian": "Robin Prior and Trevor Wilson",
+      "work": "The Somme (2005)",
+      "text": {
+        "en": "Prior and Wilson lay the failure mainly at the door of the high command. Haig wanted a breakthrough, Rawlinson a more limited advance, and their compromise spread the guns over too wide a front and too great a depth of German defences, so the weight of shell on each stretch of trench was too light to do the job. The success of 14 July, when the artillery was concentrated on a narrow front, showed what the guns could achieve.",
+        "tr": "Prior ve Wilson başarısızlığın sorumluluğunu esas olarak yüksek komutaya yükler. Haig bir yarma istiyordu, Rawlinson ise daha sınırlı bir ilerleme; ikisinin uzlaşması topları fazla geniş bir cepheye ve Alman savunmasının fazla derinine yaydı, böylece her siper parçasına düşen mermi miktarı işi görmeye yetmedi. Topçunun dar bir cepheye yoğunlaştırıldığı 14 Temmuz'daki başarı, topların neler yapabileceğini gösterdi."
+      }
+    },
+    {
+      "historian": "Gary Sheffield",
+      "work": "The Somme (2003)",
+      "text": {
+        "en": "Sheffield accepts that 1 July was a disaster but rejects the idea that the Somme was pointless. For him the battle was a harsh but necessary stage in the education of a largely amateur British army, a “learning curve” in artillery, tactics and command, and it inflicted on the German army losses it could replace less easily than the Allies could replace theirs.",
+        "tr": "Sheffield 1 Temmuz'un bir felaket olduğunu kabul eder, ama Somme'un anlamsız olduğu görüşünü reddeder. Ona göre muharebe, büyük ölçüde amatör olan İngiliz ordusunun eğitiminde acı ama gerekli bir aşamaydı; topçu, taktik ve komuta alanında bir “öğrenme eğrisiydi”. Ayrıca Alman ordusuna, müttefiklerin kendi kayıplarını telafi edebildiğinden daha zor telafi edebileceği kayıplar verdirdi."
+      }
+    },
+    {
+      "historian": "Edward J. Erickson",
+      "work": "Ordered to Die: A History of the Ottoman Army in the First World War (2001)",
+      "text": {
+        "en": "Erickson shows that the Ottoman defeats in the east in 1916 were a matter of timing and logistics as much as of Russian strength. The Second Army, brought from Thrace after Gallipoli, arrived too late to fight alongside the Third. With poor roads and unfinished railways the two armies could never act together, and Yudenich was able to defeat them one after the other.",
+        "tr": "Erickson, 1916'da doğudaki Osmanlı yenilgilerinin Rus gücü kadar zamanlama ve lojistik meselesi olduğunu gösterir. Çanakkale'den sonra Trakya'dan getirilen 2. Ordu, 3. Ordu ile yan yana savaşmak için çok geç kaldı. Kötü yollar ve tamamlanmamış demiryolları yüzünden iki ordu hiçbir zaman birlikte hareket edemedi ve Yudeniç onları birbiri ardına yenebildi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "British casualties on 1 July 1916",
+        "tr": "1 Temmuz 1916'da İngiliz kayıpları"
+      },
+      "value": {
+        "en": "57,470, of whom 19,240 dead",
+        "tr": "57.470; bunların 19.240'ı ölü"
+      },
+      "note": {
+        "en": "The heaviest one-day loss in British military history.",
+        "tr": "İngiliz askerî tarihindeki en ağır tek günlük kayıp."
+      }
+    },
+    {
+      "label": {
+        "en": "Newfoundlanders at roll call on 2 July",
+        "tr": "2 Temmuz'daki yoklamada Newfoundlandlılar"
+      },
+      "value": {
+        "en": "68 of about 800",
+        "tr": "yaklaşık 800 kişiden 68'i"
+      }
+    },
+    {
+      "label": {
+        "en": "Australian casualties at Fromelles, 19–20 July",
+        "tr": "Fromelles'de Avustralya kayıpları, 19-20 Temmuz"
+      },
+      "value": {
+        "en": "5,533",
+        "tr": "5.533"
+      },
+      "note": {
+        "en": "The British 61st Division lost 1,547.",
+        "tr": "İngiliz 61. Tümeni'nin kaybı 1.547'ydi."
+      }
+    },
+    {
+      "label": {
+        "en": "South Africans at roll call after Delville Wood",
+        "tr": "Delville Ormanı'ndan sonra yoklamadaki Güney Afrikalılar"
+      },
+      "value": {
+        "en": "about 780 of some 3,150",
+        "tr": "yaklaşık 3.150 kişiden 780 kadarı"
+      }
+    },
+    {
+      "label": {
+        "en": "Australian casualties at Pozières and Mouquet Farm",
+        "tr": "Pozières ve Mouquet Çiftliği'nde Avustralya kayıpları"
+      },
+      "value": {
+        "en": "about 23,000",
+        "tr": "yaklaşık 23.000"
+      },
+      "note": {
+        "en": "Three divisions in about six weeks, late July to early September.",
+        "tr": "Üç tümen, temmuz sonundan eylül başına kadar yaklaşık altı haftada."
+      }
+    },
+    {
+      "label": {
+        "en": "Explosive in the Lochnagar mine at La Boisselle",
+        "tr": "La Boisselle'deki Lochnagar lağımında kullanılan patlayıcı"
+      },
+      "value": {
+        "en": "about 27 tonnes (60,000 lb) of ammonal",
+        "tr": "yaklaşık 27 ton (60.000 libre) amonal"
+      }
+    },
+    {
+      "label": {
+        "en": "Length of the Battle of the Somme",
+        "tr": "Somme Muharebesi'nin süresi"
+      },
+      "value": {
+        "en": "141 days",
+        "tr": "141 gün"
+      },
+      "note": {
+        "en": "1 July to 18 November 1916.",
+        "tr": "1 Temmuz-18 Kasım 1916."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Siegfried Sassoon, officer in the Royal Welch Fusiliers, near Fricourt",
+        "tr": "Siegfried Sassoon, Royal Welch Fusiliers subayı, Fricourt yakınlarında"
+      },
+      "text": {
+        "en": "I am staring at a sunlit picture of Hell.",
+        "tr": "Güneşle aydınlanmış bir cehennem tablosuna bakıyorum."
+      },
+      "date": "1916-07-01",
+      "source": "Sassoon's diary, 1 July 1916, in Siegfried Sassoon, Diaries 1915–1918, ed. Rupert Hart-Davis (1983).",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "General Sir Douglas Haig, in his diary",
+        "tr": "General Sir Douglas Haig, günlüğünde"
+      },
+      "text": {
+        "en": "…the total casualties are estimated at over 40,000 to date. This cannot be considered severe in view of the numbers engaged, and the length of front attacked.",
+        "tr": "…toplam kaybın şu ana kadar 40.000'i aştığı tahmin ediliyor. Çarpışmaya giren asker sayısı ve saldırılan cephenin uzunluğu göz önüne alındığında bu ağır sayılamaz."
+      },
+      "date": "1916-07-02",
+      "source": "Haig's diary, 2 July 1916, in Gary Sheffield and John Bourne (eds), Douglas Haig: War Diaries and Letters 1914–1918 (2005).",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Major-General Beauvoir de Lisle, commander of the 29th Division",
+        "tr": "Tümgeneral Beauvoir de Lisle, 29. Tümen komutanı"
+      },
+      "text": {
+        "en": "It was a magnificent display of trained and disciplined valour, and its assault only failed of success because dead men can advance no further.",
+        "tr": "Eğitimli ve disiplinli bir cesaretin muhteşem bir gösterisiydi; saldırı yalnızca ölüler daha fazla ilerleyemediği için başarıya ulaşamadı."
+      },
+      "date": "1916-07",
+      "source": "De Lisle's tribute to the Newfoundland Regiment after 1 July 1916, sent to the Prime Minister of Newfoundland; quoted in G. W. L. Nicholson, The Fighting Newfoundlander (1964).",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "A German general called the British soldiers “lions led by donkeys”.",
+        "tr": "Bir Alman generali İngiliz askerleri için “eşeklerin yönettiği aslanlar” demiştir."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The phrase is usually credited to an exchange between Ludendorff and Max Hoffmann, printed as an epigraph in Alan Clark's book The Donkeys (1961). Clark gave no verifiable source, and no such conversation has been found in German records. The image of brave men betrayed by foolish generals runs deep in British memory of the Somme, but it is a slogan, not a documented quotation.",
+        "tr": "Bu söz genellikle Ludendorff ile Max Hoffmann arasında geçtiği ileri sürülen bir konuşmaya dayandırılır ve Alan Clark'ın The Donkeys (1961) adlı kitabında epigraf olarak yer alır. Clark doğrulanabilir bir kaynak göstermedi; Alman kayıtlarında da böyle bir konuşma bulunamadı. Budala generallerin ihanetine uğrayan cesur askerler imgesi, Somme'un İngiliz belleğinde derin kökler salmıştır; ama bu belgelenmiş bir alıntı değil, bir slogandır."
+      }
+    },
+    {
+      "claim": {
+        "en": "On 1 July every British soldier walked slowly across no man's land into the machine guns.",
+        "tr": "1 Temmuz'da bütün İngiliz askerleri sahipsiz bölgede ağır ağır yürüyerek makineli tüfeklerin önüne gitti."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Fourth Army's instructions stressed a steady advance in successive lines, and many heavily loaded battalions did walk. But practice varied. Some units crept into no man's land before zero hour and rushed the German trench as the barrage lifted, as the 36th (Ulster) Division did at Thiepval; others went forward in small groups. Walking was not the main cause of failure: uncut wire and surviving machine guns were.",
+        "tr": "4. Ordu'nun talimatları art arda dizilmiş hatlar hâlinde düzenli bir ilerleyişi öngörüyordu ve ağır yüklü taburların çoğu gerçekten yürüdü. Ama uygulama birlikten birliğe değişti. Thiepval'deki 36. (Ulster) Tümeni gibi bazı birlikler sıfır saatinden önce sahipsiz bölgeye sokuldu ve ateş perdesi kalkar kalkmaz Alman siperine atıldı; bazıları ise küçük gruplar hâlinde ilerledi. Başarısızlığın asıl nedeni yürümek değil, kesilmemiş teller ve ayakta kalan makineli tüfeklerdi."
+      }
+    },
+    {
+      "claim": {
+        "en": "The first day of the Somme gained nothing.",
+        "tr": "Somme'un ilk günü hiçbir kazanç sağlamadı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "North of the Albert–Bapaume road the attack failed almost everywhere. In the south, however, the British took Montauban and Mametz, and the French Sixth Army, on both banks of the river, took its first-day objectives at far lower cost. These gains became the springboard for the successful attack of 14 July. The price paid for them was still out of all proportion to the ground won.",
+        "tr": "Albert-Bapaume yolunun kuzeyinde taarruz neredeyse her yerde başarısız oldu. Güneyde ise İngilizler Montauban'ı ve Mametz'i aldı; nehrin iki yakasında saldıran Fransız 6. Ordusu da ilk günün hedeflerini çok daha düşük bir bedelle ele geçirdi. Bu kazanımlar 14 Temmuz'daki başarılı taarruzun sıçrama tahtası oldu. Yine de ödenen bedel, kazanılan toprakla hiçbir şekilde orantılı değildi."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Sir Douglas Haig",
+        "tr": "Sir Douglas Haig"
+      },
+      "role": {
+        "en": "British commander-in-chief in France, 55; pressed for the Somme offensive and hoped for a breakthrough.",
+        "tr": "Fransa'daki İngiliz başkomutanı, 55 yaşında; Somme taarruzunu savundu ve bir yarma umdu."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Henry Rawlinson",
+        "tr": "Sir Henry Rawlinson"
+      },
+      "role": {
+        "en": "Commander of the British Fourth Army; planned 1 July and the successful night approach of 14 July.",
+        "tr": "İngiliz 4. Ordusu komutanı; 1 Temmuz taarruzunu ve 14 Temmuz'daki başarılı gece yaklaşmasını planladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Émile Fayolle",
+        "tr": "Émile Fayolle"
+      },
+      "role": {
+        "en": "Commander of the French Sixth Army, whose troops took their objectives on 1 July.",
+        "tr": "Birlikleri 1 Temmuz'da hedeflerini ele geçiren Fransız 6. Ordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Fritz von Below",
+        "tr": "Fritz von Below"
+      },
+      "role": {
+        "en": "Commander of the German Second Army on the Somme; demanded that every lost trench be retaken.",
+        "tr": "Somme'daki Alman 2. Ordusu'nun komutanı; kaybedilen her siperin geri alınmasını istedi."
+      }
+    },
+    {
+      "name": {
+        "en": "Wilfred “Billie” Nevill",
+        "tr": "Wilfred “Billie” Nevill"
+      },
+      "role": {
+        "en": "Captain, 8th East Surreys, 21; gave his men footballs to kick towards the German line on 1 July, and was killed.",
+        "tr": "8. East Surrey Taburu'nda yüzbaşı, 21 yaşında; 1 Temmuz'da askerlerine Alman hattına doğru tekmelemeleri için futbol topları verdi ve öldü."
+      }
+    },
+    {
+      "name": {
+        "en": "Siegfried Sassoon",
+        "tr": "Siegfried Sassoon"
+      },
+      "role": {
+        "en": "Poet and Royal Welch Fusiliers officer, 29; watched 1 July near Fricourt and recorded it in his diary.",
+        "tr": "Şair ve Royal Welch Fusiliers subayı, 29 yaşında; 1 Temmuz'u Fricourt yakınlarından izledi ve günlüğüne kaydetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Harold “Pompey” Elliott",
+        "tr": "Harold “Pompey” Elliott"
+      },
+      "role": {
+        "en": "Australian brigadier-general whose 15th Brigade was shattered at Fromelles.",
+        "tr": "15. Tugayı Fromelles'de paramparça olan Avustralyalı tuğgeneral."
+      }
+    },
+    {
+      "name": {
+        "en": "Charles Bean",
+        "tr": "Charles Bean"
+      },
+      "role": {
+        "en": "Australian war correspondent at Pozières, later author of the official history of Australia's war.",
+        "tr": "Pozières'deki Avustralyalı savaş muhabiri; daha sonra Avustralya'nın resmî savaş tarihini yazdı."
+      }
+    },
+    {
+      "name": {
+        "en": "Nikolai Yudenich",
+        "tr": "Nikolay Yudeniç"
+      },
+      "role": {
+        "en": "Commander of the Russian Caucasus Army; his troops took Erzurum, Trabzon and Erzincan in 1916.",
+        "tr": "Rus Kafkas Ordusu komutanı; birlikleri 1916'da Erzurum'u, Trabzon'u ve Erzincan'ı aldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Vehip Paşa",
+        "tr": "Vehip Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman Third Army, driven back from Erzincan in July.",
+        "tr": "Temmuzda Erzincan'dan geri atılan Osmanlı 3. Ordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Yakup Şevki Paşa",
+        "tr": "Yakup Şevki (Subaşı) Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman XV Corps sent to fight the Russians in Galicia.",
+        "tr": "Galiçya'da Ruslara karşı savaşmaya gönderilen Osmanlı 15. Kolordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Friedrich Kress von Kressenstein",
+        "tr": "Kress von Kressenstein"
+      },
+      "role": {
+        "en": "German colonel in Ottoman service; led the second expedition across the Sinai against the Suez Canal.",
+        "tr": "Osmanlı hizmetindeki Alman albay; Süveyş Kanalı'na karşı Sina'yı aşan ikinci seferin komutanı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Zero hour",
+        "tr": "Sıfır saati"
+      },
+      "definition": {
+        "en": "The exact time fixed for an attack to begin. On 1 July 1916 it was 7.30 a.m.",
+        "tr": "Bir taarruzun başlaması için belirlenen kesin saat. 1 Temmuz 1916'da sabah 7.30'du."
+      }
+    },
+    {
+      "term": {
+        "en": "No man's land",
+        "tr": "Sahipsiz bölge (no man's land)"
+      },
+      "definition": {
+        "en": "The strip of ground between opposing front-line trenches, from a few dozen to several hundred metres wide, covered by wire, shell holes and enemy fire.",
+        "tr": "Karşılıklı ön siperler arasında kalan, genişliği birkaç düzine metreden birkaç yüz metreye kadar değişen, tellerle, mermi çukurlarıyla kaplı ve düşman ateşi altındaki arazi şeridi."
+      }
+    },
+    {
+      "term": {
+        "en": "Pals battalion",
+        "tr": "Arkadaş taburu (Pals)"
+      },
+      "definition": {
+        "en": "A British volunteer battalion raised in 1914–15 from men of the same town, workplace or club, who enlisted on the promise of serving together. On 1 July whole communities lost their young men in a single morning.",
+        "tr": "1914-15'te aynı kasabadan, iş yerinden ya da kulüpten, birlikte hizmet etme vaadiyle gönüllü yazılan erkeklerden kurulan İngiliz taburu. 1 Temmuz'da bütün bir topluluk gençlerini tek bir sabahta kaybetti."
+      }
+    },
+    {
+      "term": {
+        "en": "Mine",
+        "tr": "Lağım"
+      },
+      "definition": {
+        "en": "A tunnel dug under the enemy line, packed with explosive and blown just before an attack. The Lochnagar mine at La Boisselle held about 27 tonnes of ammonal.",
+        "tr": "Düşman hattının altına kazılan, patlayıcıyla doldurulan ve bir taarruzdan hemen önce ateşlenen tünel. La Boisselle'deki Lochnagar lağımında yaklaşık 27 ton amonal vardı."
+      }
+    },
+    {
+      "term": {
+        "en": "Hurricane bombardment",
+        "tr": "Kasırga bombardımanı"
+      },
+      "definition": {
+        "en": "A very short, intense burst of artillery fire just before an attack, meant to stun the defenders and keep surprise, instead of a bombardment lasting days.",
+        "tr": "Günlerce süren bir bombardıman yerine, taarruzdan hemen önce yapılan, savunucuları sersemletmeyi ve baskın etkisini korumayı amaçlayan çok kısa ve yoğun topçu ateşi."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Martin Middlebrook",
+      "title": "The First Day on the Somme: 1 July 1916",
+      "year": "1971",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "The Somme",
+      "year": "2005",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Gary Sheffield",
+      "title": "The Somme",
+      "year": "2003",
+      "publisher": "Cassell"
+    },
+    {
+      "type": "book",
+      "author": "William Philpott",
+      "title": "Bloody Victory: The Sacrifice on the Somme and the Making of the Twentieth Century",
+      "year": "2009",
+      "publisher": "Little, Brown"
+    },
+    {
+      "type": "book",
+      "author": "Peter Hart",
+      "title": "The Somme",
+      "year": "2005",
+      "publisher": "Weidenfeld & Nicolson"
+    },
+    {
+      "type": "book",
+      "author": "Jack Sheldon",
+      "title": "The German Army on the Somme 1914–1916",
+      "year": "2005",
+      "publisher": "Pen & Sword"
+    },
+    {
+      "type": "book",
+      "author": "Gary Sheffield and John Bourne (eds)",
+      "title": "Douglas Haig: War Diaries and Letters 1914–1918",
+      "year": "2005",
+      "publisher": "Weidenfeld & Nicolson"
+    },
+    {
+      "type": "book",
+      "author": "Siegfried Sassoon (ed. Rupert Hart-Davis)",
+      "title": "Diaries 1915–1918",
+      "year": "1983",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "C. E. W. Bean",
+      "title": "The Official History of Australia in the War of 1914–1918, Vol. III: The Australian Imperial Force in France, 1916",
+      "year": "1929",
+      "publisher": "Angus & Robertson"
+    },
+    {
+      "type": "book",
+      "author": "Les Carlyon",
+      "title": "The Great War",
+      "year": "2006",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "G. W. L. Nicholson",
+      "title": "The Fighting Newfoundlander: A History of the Royal Newfoundland Regiment",
+      "year": "1964",
+      "publisher": "Government of Newfoundland"
+    },
+    {
+      "type": "book",
+      "author": "Alistair Horne",
+      "title": "The Price of Glory: Verdun 1916",
+      "year": "1962",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "Norman Stone",
+      "title": "The Eastern Front 1914–1917",
+      "year": "1975",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "W. E. D. Allen and Paul Muratoff",
+      "title": "Caucasian Battlefields: A History of the Wars on the Turco-Caucasian Border, 1828–1921",
+      "year": "1953",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Michael A. Reynolds",
+      "title": "Shattering Empires: The Clash and Collapse of the Ottoman and Russian Empires, 1908–1918",
+      "year": "2011",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Kristian Coates Ulrichsen",
+      "title": "The First World War in the Middle East",
+      "year": "2014",
+      "publisher": "Hurst"
+    },
+    {
+      "type": "web",
+      "title": "Brusilov offensive",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Brusilov_offensive"
+    },
+    {
+      "type": "web",
+      "title": "Brusilov Offensive (1916)",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/event/Brusilov-Offensive-1916"
+    },
+    {
+      "type": "web",
+      "title": "Fort Souville",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Fort_Souville"
+    },
+    {
+      "type": "web",
+      "title": "The Battle of Verdun – Phase 5: the last German offensive (23 June–6 September)",
+      "site": "wereldoorlog1418.nl",
+      "url": "https://www.wereldoorlog1418.nl/battleverdun/battleverdun55/index.htm"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Mecca (1916)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Mecca_(1916)"
+    },
+    {
+      "type": "web",
+      "title": "The Arab Revolt, 1916–18",
+      "site": "NZHistory (Manatū Taonga)",
+      "url": "https://nzhistory.govt.nz/war/ottoman-empire/arab-revolt"
+    },
+    {
+      "type": "web",
+      "title": "Fahreddin Paşa",
+      "site": "TDV İslâm Ansiklopedisi",
+      "url": "https://islamansiklopedisi.org.tr/fahreddin-pasa"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "1 July 1916",
+      "tr": "1 Temmuz 1916"
+    },
+    "logline": {
+      "en": "After a week of bombardment, whistles send the British army over the top on the Somme at 7.30 a.m., and by nightfall it has suffered the worst day in its history.",
+      "tr": "Bir haftalık bombardımanın ardından sabah 7.30'da çalan düdükler İngiliz ordusunu Somme'da siperlerden çıkarır; akşam olduğunda ordu tarihinin en kanlı gününü yaşamıştır."
+    },
+    "focus": "The first day of the Battle of the Somme, 1 July 1916, seen from the commander-in-chief's château, the front trench at zero hour, the killing ground at Beaumont-Hamel and an officer watching near Fricourt. Chosen because it is the defining development of the month and one of the defining days of the whole war: the moment the promise of the great bombardment met the reality of machine guns and uncut wire. Every spoken or written line is taken from contemporary diaries or messages.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Haig's advanced headquarters, a requisitioned château behind the Somme front",
+        "place": {
+          "en": "Behind the Somme front",
+          "tr": "Somme cephesinin gerisi"
+        },
+        "date": "1916-06-30",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Wide shot: a dark château under low cloud, one window lit. On the horizon, a continuous stutter of gun flashes lights the clouds from below like summer lightning. Inside, Haig sits alone at a desk under a lamp, writing in a leather diary; the flashes pulse faintly on the wallpaper behind him. Close-up on the pen and the neat handwriting. He pauses, looks towards the window, and resumes.",
+        "cast": [
+          {
+            "id": "haig",
+            "name": "General Sir Douglas Haig",
+            "look": "British commander-in-chief, 55, stocky, grey-white moustache, khaki general's tunic with red staff tabs, riding boots"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "30 June 1916. For seven days the British guns have pounded the German lines on the Somme.",
+            "tr": "30 Haziran 1916. İngiliz topları yedi gündür Somme'daki Alman hatlarını dövüyor."
+          },
+          {
+            "who": "haig",
+            "en": "The men are in splendid spirits… The wire has never been so well cut, nor the artillery preparation so thorough.",
+            "tr": "Askerlerin morali harika… Teller hiç bu kadar iyi kesilmemiş, topçu hazırlığı da hiç bu kadar kapsamlı olmamıştı.",
+            "source": "Haig's diary, 30 June 1916, in Sheffield and Bourne (eds), Douglas Haig: War Diaries and Letters 1914–1918 (2005)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "A British front-line trench near La Boisselle; ladders against the parapet, mist in no man's land",
+        "place": {
+          "en": "La Boisselle",
+          "tr": "La Boisselle"
+        },
+        "date": "1916-07-01",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Low mist lies over a chalky trench packed with men in Brodie helmets, bayonets fixed, packs on their backs; faces are silhouettes against a pale sky. An officer checks his wristwatch. Far to the north a column of earth and flame rises silently, then the sound arrives as a dull roar. Minutes later the ground under the trench heaves: close-up of chalk dust falling from the sandbags, men gripping the ladders. Beyond the parapet a colossal black fountain of earth climbs into the mist and hangs there.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "1 July 1916, 7.20 a.m. A mine is blown under Hawthorn Ridge, near Beaumont-Hamel.",
+            "tr": "1 Temmuz 1916, sabah 7.20. Beaumont-Hamel yakınlarında Hawthorn Sırtı'nın altında bir lağım patlatılıyor."
+          },
+          {
+            "who": "caption",
+            "en": "7.28 a.m. The Lochnagar mine, La Boisselle.",
+            "tr": "Sabah 7.28. La Boisselle'de Lochnagar lağımı."
+          },
+          {
+            "who": "narrator",
+            "en": "The bombardment is about to lift from the German front line. Everything now depends on what it has destroyed.",
+            "tr": "Bombardıman Alman ön hattından kalkmak üzere. Artık her şey, neyi yok edebildiğine bağlı."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The British line near Carnoy, facing Montauban",
+        "place": {
+          "en": "Carnoy",
+          "tr": "Carnoy"
+        },
+        "date": "1916-07-01",
+        "time": "day",
+        "weather": "clear",
+        "visual": "The mist burns off into bright sunshine. Close-up: a whistle rises to an officer's lips. Along the trench, whistles shrill one after another and lines of men climb the ladders and step into the open, walking forward in extended lines, rifles at the port. A football arcs over the grass, kicked by a young captain, and rolls towards the German wire; the men follow it. Smoke drifts across the frame and swallows them.",
+        "cast": [
+          {
+            "id": "nevill",
+            "name": "Captain Wilfred “Billie” Nevill",
+            "look": "officer of the 8th East Surreys, 21, slight build, Brodie steel helmet, khaki tunic with Sam Browne belt, whistle on a lanyard"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "7.30 a.m. Zero hour.",
+            "tr": "Sabah 7.30. Sıfır saati."
+          },
+          {
+            "who": "narrator",
+            "en": "Whistles blow along 25 kilometres of front. Line after line of men climbs out into the sunlight.",
+            "tr": "25 kilometrelik cephe boyunca düdükler çalıyor. Sıra sıra askerler güneş ışığına çıkıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Near Carnoy, Captain Nevill's East Surreys kick footballs towards the German trenches. Nevill does not survive the morning.",
+            "tr": "Carnoy yakınlarında Yüzbaşı Nevill'in East Surrey askerleri Alman siperlerine doğru futbol topu tekmeliyor. Nevill o sabahı sağ çıkaramayacak."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Beaumont-Hamel: the slope below the German line, a lone shattered tree in no man's land",
+        "place": {
+          "en": "Beaumont-Hamel",
+          "tr": "Beaumont-Hamel"
+        },
+        "date": "1916-07-01",
+        "time": "day",
+        "weather": "clear",
+        "visual": "High, wide shot of an open, gently falling slope glittering with coils of wire. Small figures in Brodie helmets emerge from a trench far back and walk downhill in the full glare of the sun. The camera holds on a lone, leafless tree, black against the sky, as the figures thin out around it. No blood is shown: only men stopping, kneeling, lying still in the grass. The shot slowly goes silent.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Beaumont-Hamel, about 9.15. The Newfoundland Regiment is sent forward from the reserve trenches, in full view of the German machine guns.",
+            "tr": "Beaumont-Hamel, saat 9.15 sularında. Newfoundland Alayı, Alman makineli tüfeklerinin tam görüş alanında, yedek siperlerden ileri sürülüyor."
+          },
+          {
+            "who": "caption",
+            "en": "About 800 went forward. The next morning, 68 answered the roll call.",
+            "tr": "Yaklaşık 800 kişi ileri atıldı. Ertesi sabah yoklamaya 68 kişi cevap verdi."
+          },
+          {
+            "who": "caption",
+            "en": "“It was a magnificent display of trained and disciplined valour, and its assault only failed of success because dead men can advance no further.”",
+            "tr": "“Eğitimli ve disiplinli bir cesaretin muhteşem bir gösterisiydi; saldırı yalnızca ölüler daha fazla ilerleyemediği için başarıya ulaşamadı.”",
+            "source": "Maj.-Gen. Beauvoir de Lisle, tribute to the Newfoundland Regiment, July 1916; quoted in Nicholson, The Fighting Newfoundlander (1964)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "A reserve trench of the Royal Welch Fusiliers on a slope facing Fricourt",
+        "place": {
+          "en": "Fricourt",
+          "tr": "Fricourt"
+        },
+        "date": "1916-07-01",
+        "time": "day",
+        "weather": "clear",
+        "visual": "A tall, lean officer leans on the parapet with field glasses; beyond him a sunlit valley is veiled in drifting smoke, with yellow wild flowers nodding in the breeze at the trench edge. Shell bursts blossom silently in the distance. He lowers the glasses, takes a notebook from his tunic and writes. Close-up on the pencil moving in the bright light.",
+        "cast": [
+          {
+            "id": "sassoon",
+            "name": "Siegfried Sassoon",
+            "look": "officer of the Royal Welch Fusiliers, 29, tall and lean, long narrow face, Brodie helmet, field glasses, small notebook"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Near Fricourt, a young officer watches the attack from a reserve trench and writes in his diary.",
+            "tr": "Fricourt yakınlarında genç bir subay taarruzu yedek siperden izliyor ve günlüğüne yazıyor."
+          },
+          {
+            "who": "sassoon",
+            "en": "I am staring at a sunlit picture of Hell.",
+            "tr": "Güneşle aydınlanmış bir cehennem tablosuna bakıyorum.",
+            "source": "Sassoon's diary, 1 July 1916, in Diaries 1915–1918, ed. Rupert Hart-Davis (1983)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "In the south, French and British troops take their objectives. In the north, from Serre to Thiepval, the attack breaks down.",
+            "tr": "Güneyde Fransız ve İngiliz birlikleri hedeflerini alıyor. Kuzeyde, Serre'den Thiepval'e kadar, taarruz çöküyor."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "A casualty clearing station behind the lines at night, then Haig's château the next day",
+        "place": {
+          "en": "Behind the Somme front",
+          "tr": "Somme cephesinin gerisi"
+        },
+        "date": "1916-07-02",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Lanterns sway in a long canvas tent; rows of stretchers stretch into darkness, orderlies moving between them as silhouettes. Outside, ambulances queue on a road lit only by their dim lamps. Cut to the château: Haig at the same desk, the same lamp, writing again. The camera pulls back through the window into the night, where the guns still flicker on the horizon.",
+        "cast": [
+          {
+            "id": "haig",
+            "name": "General Sir Douglas Haig",
+            "look": "British commander-in-chief, 55, stocky, grey-white moustache, khaki general's tunic with red staff tabs"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "British casualties, 1 July 1916: 57,470. Dead: 19,240.",
+            "tr": "1 Temmuz 1916'da İngiliz kayıpları: 57.470. Ölü: 19.240."
+          },
+          {
+            "who": "haig",
+            "en": "…the total casualties are estimated at over 40,000 to date. This cannot be considered severe in view of the numbers engaged, and the length of front attacked.",
+            "tr": "…toplam kaybın şu ana kadar 40.000'i aştığı tahmin ediliyor. Çarpışmaya giren asker sayısı ve saldırılan cephenin uzunluğu düşünülürse bu ağır sayılamaz.",
+            "source": "Haig's diary, 2 July 1916, in Sheffield and Bourne (eds), Douglas Haig: War Diaries and Letters 1914–1918 (2005)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "The battle would last 141 days and cost more than a million men killed, wounded or captured on all sides.",
+            "tr": "Muharebe 141 gün sürecek ve bütün taraflardan bir milyonu aşkın insanın ölmesine, yaralanmasına ya da esir düşmesine yol açacaktı."
+          }
+        ]
+      }
+    ]
+  }
+}

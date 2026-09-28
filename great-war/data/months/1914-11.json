@@ -1,0 +1,1031 @@
+{
+  "id": "1914-11",
+  "title": {
+    "en": "Holy War, World War",
+    "tr": "Cihad ve Dünya Savaşı"
+  },
+  "tagline": {
+    "en": "The Ottoman Empire enters the war and proclaims a holy war, while battles rage from Ypres to Basra, Coronel, Tsingtao and Tanga.",
+    "tr": "Osmanlı Devleti savaşa girip cihad ilan ederken Ypres'ten Basra'ya, Coronel'den Tsingtao ve Tanga'ya kadar muharebeler sürüyor."
+  },
+  "lead": {
+    "en": "In November 1914 the war became truly global. Russia declared war on the Ottoman Empire on 2 November, Britain and France on 5 November, and on 14 November the call to holy war, issued in the Caliph's name, was read out at the Fatih Mosque in Istanbul. Fighting flared on new fronts: Russian troops crossed into eastern Anatolia and were thrown back at Köprüköy and Azap; British and French warships shelled the forts at the mouth of the Dardanelles; an Anglo-Indian force landed at Fao and took Basra. Britain annexed Cyprus. At sea, Spee's squadron beat a British squadron off Coronel, and the raider Emden met her end at the Cocos Islands. Tsingtao surrendered to Japanese and British troops. In East Africa, a British landing at Tanga ended in humiliation. In Flanders, the First Battle of Ypres burned out on 22 November, leaving the old British regular army all but destroyed, while in Poland the Germans struck again at Łódź and in Serbia a third Austro-Hungarian invasion began.",
+    "tr": "1914 Kasım'ında savaş gerçek anlamda küreselleşti. Rusya 2 Kasım'da, İngiltere ve Fransa 5 Kasım'da Osmanlı Devleti'ne savaş ilan etti; 14 Kasım'da da Halife-Sultan adına yapılan cihad çağrısı İstanbul'da Fatih Camii'nde okundu. Yeni cepheler hemen alevlendi: Doğu Anadolu'ya giren Rus birlikleri Köprüköy ve Azap'ta geri püskürtüldü; İngiliz ve Fransız savaş gemileri Çanakkale Boğazı girişindeki tabyaları bombaladı; bir İngiliz-Hint kuvveti Fav'a çıkıp Basra'yı aldı. İngiltere Kıbrıs'ı ilhak etti. Denizde Spee'nin filosu Coronel açıklarında bir İngiliz filosunu yendi; akıncı kruvazör Emden ise Cocos Adaları'nda sonunu buldu. Tsingtao, Japon ve İngiliz birliklerine teslim oldu. Doğu Afrika'da Tanga'ya yapılan İngiliz çıkarması bir rezaletle bitti. Flandre'da Birinci Ypres Muharebesi 22 Kasım'da sönerken eski İngiliz muvazzaf ordusu neredeyse yok olmuştu; Polonya'da Almanlar Łódź'da yeniden saldırdı, Sırbistan'da ise Avusturya-Macaristan'ın üçüncü işgali başladı."
+  },
+  "context": {
+    "en": "On 1 November the Ottoman Empire was at war in all but name. Its fleet had shelled Russian ports, four of its ministers had resigned, and the Allied ambassadors were packing. Its armies were stretched thin: the Third Army at Erzurum faced Russia's Caucasus Army; the old forts of the Dardanelles were being hastily strengthened with German help; the garrison of Iraq had been stripped to reinforce other fronts. In Flanders, the Germans were still hammering at Ypres after their near-breakthrough of 31 October. In the East, Hindenburg had pulled back from Warsaw and was preparing a new blow. At sea, Spee's East Asia Squadron was off the coast of Chile, and the Emden was still loose in the Indian Ocean.",
+    "tr": "1 Kasım'da Osmanlı Devleti, adı konmamış olsa da fiilen savaştaydı. Donanması Rus limanlarını bombalamış, dört nazırı istifa etmiş, İtilaf büyükelçileri de bavullarını toplamıştı. Orduları dağınık ve inceydi: Erzurum'daki 3. Ordu, Rusya'nın Kafkas Ordusu'nun karşısındaydı; Çanakkale Boğazı'nın eski tabyaları Alman yardımıyla aceleyle güçlendiriliyordu; Irak'taki birlikler başka cepheleri takviye etmek için boşaltılmıştı. Flandre'da Almanlar, 31 Ekim'deki yarma girişiminin kıl payı başarısızlığa uğramasından sonra Ypres'e yüklenmeyi sürdürüyordu. Doğu'da Hindenburg Varşova önlerinden çekilmiş, yeni bir darbe hazırlıyordu. Denizde Spee'nin Doğu Asya Filosu Şili açıklarındaydı; Emden ise Hint Okyanusu'nda hâlâ serbestçe dolaşıyordu."
+  },
+  "events": [
+    {
+      "date": "1914-11-01",
+      "place": {
+        "en": "Off Coronel, Chile",
+        "tr": "Coronel açıkları, Şili"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "Disaster at Coronel",
+        "tr": "Coronel'de felaket"
+      },
+      "body": {
+        "en": "Admiral Maximilian von Spee's East Asia Squadron, led by the modern armoured cruisers Scharnhorst and Gneisenau with three light cruisers, had crossed the Pacific towards South America. Rear-Admiral Sir Christopher Cradock, with two old armoured cruisers, a light cruiser and an armed merchant ship, went looking for him, leaving the slow old battleship Canopus behind. They met off Coronel, on the coast of Chile, on the evening of 1 November. Spee kept his distance until the sun set behind the British ships, outlining them against the afterglow while his own ships were hidden against the darkening coast. Within about an hour HMS Good Hope and HMS Monmouth had been sunk with all hands, some 1,600 men, Cradock among them. The Germans had three men wounded. It was the Royal Navy's first defeat in a fleet action for more than a century, and London sent two battlecruisers south to avenge it.",
+        "tr": "Amiral Maximilian von Spee'nin, modern zırhlı kruvazörler Scharnhorst ve Gneisenau ile üç hafif kruvazörden oluşan Doğu Asya Filosu, Pasifik'i aşarak Güney Amerika'ya yönelmişti. Tuğamiral Sir Christopher Cradock iki eski zırhlı kruvazör, bir hafif kruvazör ve silahlandırılmış bir ticaret gemisiyle onu aramaya çıktı; yavaş ve eski zırhlı Canopus'u geride bıraktı. İki filo 1 Kasım akşamı Şili kıyısındaki Coronel açıklarında karşılaştı. Spee, güneş İngiliz gemilerinin arkasında batana kadar mesafeyi korudu: Batan güneşin son ışığı İngiliz gemilerinin siluetini ortaya çıkarırken kendi gemileri kararan kıyının önünde görünmez oldu. Yaklaşık bir saat içinde HMS Good Hope ve HMS Monmouth, Cradock da dâhil olmak üzere 1.600 kadar denizciyle birlikte battı; kurtulan olmadı. Almanların yalnızca üç yaralısı vardı. Bu, Kraliyet Donanması'nın bir asrı aşkın süredir bir filo muharebesinde aldığı ilk yenilgiydi; Londra intikam almak için güneye iki muharebe kruvazörü gönderdi."
+      }
+    },
+    {
+      "date": "1914-11-02",
+      "place": {
+        "en": "Petrograd",
+        "tr": "Petrograd"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Russia declares war on the Ottoman Empire",
+        "tr": "Rusya Osmanlı Devleti'ne savaş ilan ediyor"
+      },
+      "body": {
+        "en": "On 2 November (20 October in Russia's Julian calendar) Tsar Nicholas II issued a manifesto declaring war on the Ottoman Empire. It blamed the unprovoked attack in the Black Sea and promised that Turkey's rash intervention would open the way for Russia to solve ‘the historic tasks’ bequeathed by its forefathers on the shores of the Black Sea. Educated Russians knew what that meant: Constantinople and the Straits, the old dream of Russian foreign policy. Britain and France declared war on 5 November. By then the fighting had already begun: Russian troops crossed the Caucasus frontier on 2 November, and British and French warships bombarded the Dardanelles on the 3rd. In March 1915 Britain and France would secretly agree that, after victory, Russia should have Constantinople and the Straits.",
+        "tr": "2 Kasım'da (Rusya'da kullanılan Jülyen takvimine göre 20 Ekim) Çar II. Nikolay, Osmanlı Devleti'ne savaş ilan eden bir beyanname yayımladı. Beyanname, Karadeniz'deki sebepsiz saldırıyı suçluyor ve Türkiye'nin bu düşüncesizce müdahalesinin, Rusya'ya atalarından Karadeniz kıyılarında miras kalan “tarihî görevleri” yerine getirmenin yolunu açacağını vaat ediyordu. Okumuş Ruslar bunun ne anlama geldiğini biliyordu: İstanbul ve Boğazlar, Rus dış politikasının eski rüyası. İngiltere ve Fransa 5 Kasım'da savaş ilan etti. Çatışmalar ise çoktan başlamıştı: Rus birlikleri 2 Kasım'da Kafkas sınırını geçmiş, İngiliz ve Fransız savaş gemileri 3 Kasım'da Çanakkale Boğazı'nı bombalamıştı. Mart 1915'te İngiltere ve Fransa, zaferden sonra İstanbul ile Boğazların Rusya'ya verilmesini gizlice kabul edecekti."
+      }
+    },
+    {
+      "date": "1914-11-02/1914-11-05",
+      "place": {
+        "en": "Tanga, German East Africa",
+        "tr": "Tanga, Alman Doğu Afrikası"
+      },
+      "front": "africa",
+      "importance": 2,
+      "title": {
+        "en": "Fiasco at Tanga",
+        "tr": "Tanga'da hezimet"
+      },
+      "body": {
+        "en": "Britain planned to seize Tanga, the main northern port of German East Africa, with Indian Expeditionary Force B, about 8,000 men, many of them poorly trained. Its commander, Major-General Arthur Aitken, expected little resistance. The operation began on 2 November after a British cruiser had warned the town, and the Germans used the delay to rush reinforcements in by railway. When the Indian brigades advanced through plantations and thick bush on 4 November, they met Lieutenant-Colonel Paul von Lettow-Vorbeck's *Schutztruppe*, African soldiers (*askari*) led by German officers, at first only about 1,000 strong. Swarms of wild bees, disturbed by the firing, stung attackers and defenders alike. By 5 November the British had re-embarked, leaving behind rifles, machine guns and hundreds of thousands of rounds of ammunition. They lost more than 800 men killed and wounded; the Germans about 150. Lettow-Vorbeck would keep fighting until after the Armistice of 1918.",
+        "tr": "İngiltere, Alman Doğu Afrikası'nın kuzeydeki ana limanı Tanga'yı, çoğu eğitimsiz yaklaşık 8.000 askerden oluşan B Hint Seferî Kuvveti ile almayı planlıyordu. Komutan Tümgeneral Arthur Aitken ciddi bir direniş beklemiyordu. Harekât, bir İngiliz kruvazörünün kasabayı uyarmasının ardından 2 Kasım'da başladı; Almanlar bu gecikmeden yararlanarak demiryoluyla takviye getirdi. Hint tugayları 4 Kasım'da plantasyonlar ve sık çalılıklar arasından ilerlerken, Yarbay Paul von Lettow-Vorbeck'in Alman subaylarının komutasındaki Afrikalı askerlerden (*askari*) oluşan ve başlangıçta ancak 1.000 kadar kişi olan *Schutztruppe*'siyle karşılaştı. Silah seslerinden ürken yaban arısı sürüleri iki taraftan askerleri de soktu. 5 Kasım'da İngilizler yeniden gemilere binmişti; geride tüfekler, makineli tüfekler ve yüz binlerce mermi bıraktılar. 800'den fazla ölü ve yaralı verdiler; Almanların kaybı 150 kadardı. Lettow-Vorbeck, 1918 ateşkesinden sonrasına kadar savaşmayı sürdürecekti."
+      }
+    },
+    {
+      "date": "1914-11-02",
+      "place": {
+        "en": "Köprüköy and Azap, east of Erzurum",
+        "tr": "Erzurum'un doğusu, Köprüköy ve Azap"
+      },
+      "front": "caucasus",
+      "importance": 2,
+      "title": {
+        "en": "The Bergmann offensive is thrown back",
+        "tr": "Bergmann taarruzu geri püskürtülüyor"
+      },
+      "body": {
+        "en": "On 2 November General Georgy Bergmann's I Caucasus Corps crossed the frontier from Sarıkamış and advanced along the Aras valley towards Erzurum, while other Russian columns further south pushed into the border districts around Doğubayazıt. Bergmann took Köprüköy, a village on the Aras some 60 kilometres east of Erzurum, and pressed on. The Ottoman Third Army under Hasan İzzet Paşa counter-attacked, and in fierce fighting around Köprüköy and Azap during the middle of the month the Russians were driven back towards the border. Both sides lost thousands of men; the Ottoman units also suffered badly from desertion and from the cold. Still, the Istanbul press hailed it as the empire's first victory of the war. It also persuaded Enver Paşa that a far bigger blow, the encirclement of the whole Russian force in the Caucasus, could be struck before winter was over.",
+        "tr": "2 Kasım'da General Georgiy Bergmann'ın I. Kafkas Kolordusu Sarıkamış'tan sınırı geçerek Aras vadisi boyunca Erzurum'a doğru ilerledi; daha güneyde başka Rus kolları Doğubayazıt çevresindeki sınır bölgelerine girdi. Bergmann, Erzurum'un 60 kilometre kadar doğusunda, Aras kıyısındaki Köprüköy'ü aldı ve ilerlemeyi sürdürdü. Hasan İzzet Paşa komutasındaki Osmanlı 3. Ordusu karşı taarruza geçti; ay ortasında Köprüköy ve Azap çevresindeki şiddetli çarpışmalarda Ruslar sınıra doğru geri atıldı. İki taraf da binlerce asker kaybetti; Osmanlı birlikleri ayrıca firar ve soğuk yüzünden de ağır zarar gördü. Yine de İstanbul basını bunu savaşın ilk zaferi olarak kutladı. Bu başarı, Enver Paşa'yı çok daha büyük bir darbenin, Kafkasya'daki bütün Rus kuvvetini kuşatmanın, kış bitmeden mümkün olduğuna da inandırdı."
+      }
+    },
+    {
+      "date": "1914-11-03",
+      "place": {
+        "en": "Mouth of the Dardanelles: Seddülbahir and Kumkale",
+        "tr": "Çanakkale Boğazı girişi: Seddülbahir ve Kumkale"
+      },
+      "front": "gallipoli",
+      "importance": 2,
+      "title": {
+        "en": "Allied warships shell the Dardanelles forts",
+        "tr": "İtilaf gemileri Boğaz tabyalarını bombalıyor"
+      },
+      "body": {
+        "en": "Early on 3 November, two days before Britain formally declared war, the British battlecruisers Indomitable and Indefatigable and the French battleships Suffren and Vérité opened fire on the forts guarding the entrance to the Dardanelles: Seddülbahir on the European shore and Kumkale on the Asian side. The bombardment, ordered by Winston Churchill as First Lord of the Admiralty, lasted less than half an hour. But a shell struck the magazine of the Seddülbahir fort, which blew up with a tremendous explosion, killing dozens of the garrison. The raid told the Ottomans and their German advisers that the Allies might try to force the Straits. Over the following months they added minefields, guns and searchlights, so that when the Allied fleet returned in earnest in February and March 1915 the defences were far stronger. Many historians regard the 3 November bombardment as a blunder that warned the defenders.",
+        "tr": "3 Kasım sabahı erkenden, İngiltere'nin resmen savaş ilan etmesinden iki gün önce, İngiliz muharebe kruvazörleri Indomitable ve Indefatigable ile Fransız zırhlıları Suffren ve Vérité, Çanakkale Boğazı'nın girişini koruyan tabyalara ateş açtı: Rumeli yakasında Seddülbahir, Anadolu yakasında Kumkale. Bahriye Nazırı Winston Churchill'in emriyle yapılan bombardıman yarım saatten kısa sürdü. Ancak bir mermi Seddülbahir tabyasının cephaneliğine isabet etti; cephanelik korkunç bir patlamayla havaya uçtu ve tabya mürettebatından onlarca asker şehit oldu. Baskın, Osmanlılara ve Alman danışmanlarına İtilaf Devletlerinin Boğaz'ı zorlamaya kalkışabileceğini gösterdi. Sonraki aylarda mayın hatları, toplar ve projektörler eklendi; öyle ki Şubat ve Mart 1915'te İtilaf donanması asıl saldırı için döndüğünde savunma çok daha güçlüydü. Pek çok tarihçi 3 Kasım bombardımanını savunmayı uyaran bir hata olarak görür."
+      }
+    },
+    {
+      "date": "1914-11-05",
+      "place": {
+        "en": "London and Nicosia",
+        "tr": "Londra ve Lefkoşa"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Britain and France declare war; Cyprus annexed",
+        "tr": "İngiltere ve Fransa savaş ilan ediyor; Kıbrıs ilhak ediliyor"
+      },
+      "body": {
+        "en": "On 5 November Britain and France declared war on the Ottoman Empire. The same day a British Order in Council annexed Cyprus. The island had been under British administration since 1878, when Sultan Abdülhamid II handed it over in return for a British promise to help defend the empire against Russia, but it had remained legally Ottoman. Now Britain simply declared it British. In Egypt, another land under nominal Ottoman sovereignty but occupied by Britain since 1882, the British had already proclaimed martial law on 2 November. On 9 November the prime minister, H. H. Asquith, told the Lord Mayor's Banquet in London that it was the Ottoman government, not Britain, that had rung the death knell of Ottoman rule, ‘not only in Europe but in Asia’. The partition of the empire, discussed for decades, was now openly on the table.",
+        "tr": "5 Kasım'da İngiltere ve Fransa Osmanlı Devleti'ne savaş ilan etti. Aynı gün bir İngiliz kraliyet kararnamesiyle (Order in Council) Kıbrıs ilhak edildi. Ada, Sultan II. Abdülhamid'in İngiltere'nin Rusya'ya karşı imparatorluğu savunmaya yardım etme sözü karşılığında yönetimini devrettiği 1878'den beri İngiliz idaresindeydi, ama hukuken Osmanlı toprağı olarak kalmıştı. Şimdi İngiltere adayı düpedüz kendi toprağı ilan etti. Sözde Osmanlı egemenliği altında olan ama 1882'den beri İngiliz işgalindeki Mısır'da İngilizler 2 Kasım'da sıkıyönetim ilan etmişti bile. 9 Kasım'da Başbakan H. H. Asquith, Londra'daki Lord Mayor ziyafetinde Osmanlı yönetiminin ölüm çanını İngiltere'nin değil Osmanlı hükûmetinin kendisinin çaldığını, hem de “yalnız Avrupa'da değil Asya'da da” çaldığını söyledi. Onlarca yıldır konuşulan imparatorluğun paylaşılması artık açıkça masadaydı."
+      }
+    },
+    {
+      "date": "1914-11-06",
+      "place": {
+        "en": "Fao, at the head of the Persian Gulf",
+        "tr": "Fav, Basra Körfezi'nin kuzey ucu"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "Anglo-Indian troops land at Fao",
+        "tr": "İngiliz-Hint birlikleri Fav'a çıkıyor"
+      },
+      "body": {
+        "en": "Britain had prepared for this moment. In October a brigade of the Indian Army's 6th (Poona) Division, Indian Expeditionary Force D under Brigadier-General Walter Delamain, had sailed to the Persian Gulf and waited off Bahrain. Its main tasks were to protect the Anglo-Persian Oil Company's refinery on Abadan Island and the pipeline from the Persian oilfields, and to show the Gulf's Arab rulers that Britain was the power that counted. On 6 November, after a naval bombardment, troops landed at Fao, at the mouth of the Shatt al-Arab, and took the old Ottoman fort and the telegraph station. Over the next days they moved upriver, secured Abadan and beat off Ottoman attacks. It was the first step of the Mesopotamian campaign, which would eventually draw in hundreds of thousands of British and Indian soldiers.",
+        "tr": "İngiltere bu ana hazırlıklıydı. Ekimde Hint Ordusu'nun 6. (Poona) Tümeni'ne bağlı bir tugay, Tuğgeneral Walter Delamain komutasındaki D Hint Seferî Kuvveti, Basra Körfezi'ne gelip Bahreyn açıklarında beklemeye başlamıştı. Asıl görevleri, Anglo-Persian Oil Company'nin Abadan Adası'ndaki rafinerisini ve İran petrol sahalarından gelen boru hattını korumak, bir de Körfez'deki Arap yöneticilere sözü geçen gücün İngiltere olduğunu göstermekti. 6 Kasım'da deniz bombardımanının ardından birlikler Şattülarap'ın ağzındaki Fav'a çıktı, eski Osmanlı tabyasını ve telgraf istasyonunu ele geçirdi. Sonraki günlerde nehir boyunca ilerleyip Abadan'ı güvenceye aldılar ve Osmanlı saldırılarını püskürttüler. Bu, zamanla yüz binlerce İngiliz ve Hintli askeri içine çekecek olan Irak Cephesi'nin ilk adımıydı."
+      }
+    },
+    {
+      "date": "1914-11-07",
+      "place": {
+        "en": "Tsingtao (Qingdao), China",
+        "tr": "Tsingtao (Qingdao), Çin"
+      },
+      "front": "asia-pacific",
+      "importance": 2,
+      "title": {
+        "en": "Tsingtao surrenders",
+        "tr": "Tsingtao teslim oluyor"
+      },
+      "body": {
+        "en": "Germany's naval base at Tsingtao, on China's Shandong peninsula, was the jewel of its small Pacific empire. Japan, allied to Britain since 1902, had declared war on Germany in August and landed an army on the peninsula in September, later joined by a small British contingent. After weeks of siege works, a heavy bombardment began on 31 October. On the night of 6–7 November Japanese infantry stormed the central forts, and on 7 November the governor, Captain Alfred Meyer-Waldeck, surrendered. About 4,700 German and Austro-Hungarian prisoners were shipped to camps in Japan. Japan also kept the German islands in Micronesia that its navy had occupied in October. For Tokyo the war was an opportunity: in January 1915 it would present China with the notorious ‘Twenty-One Demands’.",
+        "tr": "Almanya'nın Çin'in Şantung Yarımadası'ndaki deniz üssü Tsingtao, küçük Pasifik imparatorluğunun gözbebeğiydi. 1902'den beri İngiltere'nin müttefiki olan Japonya, ağustosta Almanya'ya savaş ilan etmiş, eylülde yarımadaya bir ordu çıkarmıştı; sonra küçük bir İngiliz birliği de ona katıldı. Haftalarca süren kuşatma hazırlıklarından sonra 31 Ekim'de ağır bir bombardıman başladı. 6'yı 7 Kasım'a bağlayan gece Japon piyadesi merkezdeki tabyalara hücum etti ve 7 Kasım'da vali, Deniz Albay Alfred Meyer-Waldeck teslim oldu. Yaklaşık 4.700 Alman ve Avusturya-Macaristan esiri Japonya'daki kamplara gönderildi. Japonya, donanmasının ekimde işgal ettiği Mikronezya'daki Alman adalarını da elinde tuttu. Tokyo için savaş bir fırsattı: Ocak 1915'te Çin'e kötü şöhretli “Yirmi Bir Talep”i dayatacaktı."
+      }
+    },
+    {
+      "date": "1914-11-09",
+      "place": {
+        "en": "Direction Island, Cocos (Keeling) Islands",
+        "tr": "Direction Adası, Cocos (Keeling) Adaları"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "The end of the Emden",
+        "tr": "Emden'in sonu"
+      },
+      "body": {
+        "en": "On the morning of 9 November the Emden anchored off Direction Island in the Cocos (Keeling) Islands and landed a party under Lieutenant Hellmuth von Mücke to wreck the cable and wireless station. Before the Germans could silence it, the station sent out a distress call. It was picked up by the first convoy of Australian and New Zealand troops, which had sailed from Albany in Western Australia on 1 November and was passing about 50 miles away. The Australian cruiser HMAS Sydney raced to the scene. Faster and more heavily gunned, she battered the Emden until Captain Karl von Müller ran his burning ship aground on North Keeling Island. About 134 of Emden's crew were killed; Sydney lost four men. Mücke's landing party seized an old schooner, the Ayesha, and escaped. After an extraordinary odyssey they reached Yemen and, in 1915, made their way through Arabia to Istanbul.",
+        "tr": "9 Kasım sabahı Emden, Cocos (Keeling) Adaları'ndaki Direction Adası açıklarına demirledi ve kablo ile telsiz istasyonunu tahrip etmesi için Yüzbaşı Hellmuth von Mücke komutasında bir birlik çıkardı. Almanlar istasyonu susturmadan önce istasyon bir imdat çağrısı yayınladı. Çağrıyı, 1 Kasım'da Batı Avustralya'daki Albany'den yola çıkmış ve 50 mil kadar uzaktan geçmekte olan ilk Avustralya ve Yeni Zelanda asker konvoyu aldı. Avustralya kruvazörü HMAS Sydney olay yerine koştu. Daha hızlı ve daha ağır toplarla donanmış Sydney, Emden'i o kadar dövdü ki Kaptan Karl von Müller yanan gemisini Kuzey Keeling Adası'nda karaya oturttu. Emden mürettebatından yaklaşık 134 kişi öldü; Sydney dört kişi kaybetti. Mücke'nin karaya çıkan birliği eski bir yelkenliyi, Ayesha'yı ele geçirip kaçtı. Olağanüstü bir serüvenin ardından Yemen'e ulaştılar ve 1915'te Arabistan üzerinden İstanbul'a vardılar."
+      }
+    },
+    {
+      "date": "1914-11-11/1914-12-06",
+      "place": {
+        "en": "Łódź, Russian Poland",
+        "tr": "Łódź, Rus Polonyası"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "The Battle of Łódź",
+        "tr": "Łódź Muharebesi"
+      },
+      "body": {
+        "en": "Hindenburg and Ludendorff did not wait for the Russian ‘steamroller’ to reach Silesia. They moved the Ninth Army, now under August von Mackensen, by rail to the area around Thorn, and on 11 November struck south-east into the gap between two Russian armies, aiming at the textile city of Łódź. The Russian Second Army was almost encircled, but the Russians rushed in reinforcements, and it was the Germans who were trapped. The XXV Reserve Corps under General Reinhard von Scheffer-Boyadel, cut off near Brzeziny, fought its way out in bitter cold on 23–24 November, bringing thousands of Russian prisoners with it. Neither side won outright, but the Russian threat to Germany's industrial Silesia was stopped for good. The Russians abandoned Łódź on 6 December. Hindenburg was promoted to field marshal, and the Russian general Paul von Rennenkampf, blamed for slowness, was dismissed.",
+        "tr": "Hindenburg ve Ludendorff, Rus “buharlı silindirinin” Silezya'ya ulaşmasını beklemedi. Artık August von Mackensen'in komutasındaki 9. Ordu'yu demiryoluyla Thorn (Toruń) çevresine taşıdılar ve 11 Kasım'da iki Rus ordusu arasındaki boşluğa, güneydoğuya, dokuma şehri Łódź'a doğru saldırdılar. Rus 2. Ordusu neredeyse kuşatılmıştı; ama Ruslar aceleyle takviye getirdi ve tuzağa düşen Almanlar oldu. General Reinhard von Scheffer-Boyadel komutasındaki XXV. Yedek Kolordu, Brzeziny yakınlarında çevrildi; 23-24 Kasım'da dondurucu soğukta çemberi yardı ve yanında binlerce Rus esiri getirdi. Kesin bir galip çıkmadı; ama Almanya'nın sanayi bölgesi Silezya'ya yönelik Rus tehdidi kalıcı olarak durduruldu. Ruslar 6 Aralık'ta Łódź'u boşalttı. Hindenburg mareşalliğe yükseltildi; ağırdan almakla suçlanan Rus generali Paul von Rennenkampf ise görevden alındı."
+      }
+    },
+    {
+      "date": "1914-11-11/1914-11-14",
+      "place": {
+        "en": "Istanbul, Fatih Mosque",
+        "tr": "İstanbul, Fatih Camii"
+      },
+      "front": "politics",
+      "importance": 3,
+      "title": {
+        "en": "The call to holy war",
+        "tr": "Cihad ilanı"
+      },
+      "body": {
+        "en": "On 11 November Sultan Mehmed V Reşad approved the empire's formal declaration of war on Russia, Britain and France. The same day the Şeyhülislam, the empire's highest religious authority, Ürgüplü Mustafa Hayri Efendi, issued five *fatwas*, formal legal opinions set out as questions and answers. They ruled that, since the enemy had attacked the lands of Islam, holy war (*cihad*) was now a personal duty for every Muslim, including those living under British, French and Russian rule, and that fighting against the Caliph's allies, Germany and Austria-Hungary, was a grave sin. On 14 November the fatwas were read to a great crowd at the Fatih Mosque in Istanbul, followed by speeches and a march through the city. Translated into Arabic, Persian, Urdu and other languages, they were meant to stir the millions of Muslims in the Allied empires. German strategists had long hoped for such a call and encouraged it, but it was issued in the Caliph's name and served Ottoman aims too.",
+        "tr": "11 Kasım'da Sultan V. Mehmed Reşad, Rusya, İngiltere ve Fransa'ya karşı resmî savaş ilanını onayladı. Aynı gün imparatorluğun en yüksek dinî makamı olan Şeyhülislam Ürgüplü Mustafa Hayri Efendi, soru-cevap biçiminde yazılmış resmî hukuki görüşler olan beş *fetva* yayımladı. Fetvalara göre düşman İslam topraklarına saldırdığı için cihad artık İngiliz, Fransız ve Rus yönetimi altında yaşayanlar da dâhil her Müslümana farz-ı ayındı; Halife'nin müttefikleri Almanya ve Avusturya-Macaristan'a karşı savaşmak ise büyük günahtı. 14 Kasım'da fetvalar Fatih Camii'nde büyük bir kalabalığa okundu; ardından konuşmalar yapıldı ve şehirde yürüyüş düzenlendi. Arapça, Farsça, Urduca ve başka dillere çevrilen fetvaların amacı, İtilaf imparatorluklarındaki milyonlarca Müslümanı harekete geçirmekti. Alman stratejistler uzun süredir böyle bir çağrı umuyor ve onu teşvik ediyordu; ama çağrı Halife adına yapılmıştı ve Osmanlı hedeflerine de hizmet ediyordu."
+      }
+    },
+    {
+      "date": "1914-11-16",
+      "place": {
+        "en": "Kolubara river, western Serbia",
+        "tr": "Kolubara Nehri, batı Sırbistan"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Kolubara: Serbia on the brink",
+        "tr": "Kolubara: Sırbistan uçurumun kenarında"
+      },
+      "body": {
+        "en": "In early November General Oskar Potiorek launched his third invasion of Serbia. This time the Austro-Hungarian armies advanced steadily through the hills of the north-west and took Valjevo on 15 November. The Serbian army, exhausted and almost out of artillery shells, fell back behind the Kolubara river, where the battle began on 16 November amid rain and mud. Vojvoda (Field Marshal) Radomir Putnik, the Serbian commander, shortened his line and gave up Belgrade, which Austro-Hungarian troops entered on 2 December, in time for the anniversary of Emperor Franz Joseph's accession in 1848. Vienna celebrated. But Potiorek had outrun his supplies, and his men were cold, hungry and strung out along muddy mountain roads. Fresh artillery ammunition reached the Serbs from France, and General Živojin Mišić, newly in command of the Serbian First Army, prepared a counter-stroke.",
+        "tr": "Kasım başında General Oskar Potiorek Sırbistan'a üçüncü işgalini başlattı. Bu kez Avusturya-Macaristan orduları kuzeybatının tepelik arazisinde düzenli biçimde ilerledi ve 15 Kasım'da Valyevo'yu aldı. Bitkin düşmüş ve top mermisi neredeyse tükenmiş Sırp ordusu Kolubara Nehri'nin gerisine çekildi; muharebe 16 Kasım'da yağmur ve çamur içinde başladı. Sırp başkomutanı Vojvoda (Mareşal) Radomir Putnik hattını kısalttı ve Belgrad'ı bıraktı; Avusturya-Macaristan birlikleri 2 Aralık'ta, İmparator Franz Joseph'in 1848'deki tahta çıkışının yıl dönümüne yetişecek şekilde şehre girdi. Viyana kutlama yaptı. Ama Potiorek ikmal hatlarının çok ötesine geçmişti; askerleri üşüyor, açlık çekiyor ve çamurlu dağ yollarında dağılıyordu. Fransa'dan Sırplara taze top mermisi ulaştı; Sırp 1. Ordusu'nun başına yeni geçen General Živojin Mišić bir karşı darbe hazırlıyordu."
+      }
+    },
+    {
+      "date": "1914-11-22",
+      "place": {
+        "en": "Ypres salient",
+        "tr": "Ypres çıkıntısı"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "First Ypres burns out",
+        "tr": "Birinci Ypres sönüyor"
+      },
+      "body": {
+        "en": "The Germans made one last great effort at Ypres. On 10 November young reserve regiments attacked near Bixschoote and Langemarck, and Diksmuide, on the Yser, finally fell. On 11 November, in mist, picked battalions including the Prussian Guard broke through along the Menin Road into Nonne Bosschen wood, only to be driven out by a scratch force of engineers, cooks and orderlies and a counter-attack by the 2nd Oxfordshire and Buckinghamshire Light Infantry. The line held. Snow fell, and by 22 November the battle was over. The cost was appalling: the British lost about 58,000 men killed, wounded and missing, the French perhaps 50,000–85,000, the Belgians over 20,000 including the Yser, and the Germans around 130,000–135,000. The regular British army that had crossed to France in August had largely ceased to exist; many of its surviving officers and sergeants would train the volunteer armies of 1915–16.",
+        "tr": "Almanlar Ypres'te son büyük bir hamle yaptı. 10 Kasım'da genç yedek alaylar Bixschoote ve Langemarck yakınlarında saldırdı; Yser üzerindeki Diksmuide de sonunda düştü. 11 Kasım'da sis içinde Prusya Muhafız birlikleri de dâhil seçme taburlar Menin yolu boyunca İngiliz hattını yarıp Nonne Bosschen korusuna girdi; ama istihkâmcılar, aşçılar ve emir erlerinden derme çatma kurulmuş bir kuvvetle 2. Oxfordshire ve Buckinghamshire Hafif Piyade Taburu'nun karşı taarruzu onları dışarı attı. Hat dayandı. Kar yağdı ve 22 Kasım'da muharebe sona erdi. Bedeli korkunçtu: İngilizler yaklaşık 58.000 ölü, yaralı ve kayıp verdi; Fransızlar belki 50.000-85.000, Belçikalılar Yser dâhil 20.000'den fazla, Almanlar ise 130.000-135.000 civarında. Ağustosta Fransa'ya geçen İngiliz muvazzaf ordusu büyük ölçüde yok olmuştu; hayatta kalan subay ve çavuşlarının çoğu 1915-16'nın gönüllü ordularını yetiştirecekti."
+      }
+    },
+    {
+      "date": "1914-11-22",
+      "place": {
+        "en": "Basra",
+        "tr": "Basra"
+      },
+      "front": "mesopotamia",
+      "importance": 2,
+      "title": {
+        "en": "The British occupy Basra",
+        "tr": "İngilizler Basra'yı işgal ediyor"
+      },
+      "body": {
+        "en": "Reinforced by the rest of the 6th (Poona) Division under Lieutenant-General Sir Arthur Barrett, the Anglo-Indian force advanced up the Shatt al-Arab. At Sahil on 17 November it defeated an Ottoman force in a sharp fight. The Ottoman commanders, short of regular troops, evacuated Basra, the great port of southern Iraq, and fell back upriver; looters roamed the town until the British arrived. On 22 November British and Indian troops entered Basra, and the next day Sir Percy Cox, the force's chief political officer, read a proclamation telling its people that British rule would bring them liberty and justice and that they had nothing to fear. It was Britain's first conquest of Ottoman territory in the war. What began as a limited operation to protect oil would grow into a long and costly campaign up the Tigris towards Baghdad.",
+        "tr": "Korgeneral Sir Arthur Barrett komutasında 6. (Poona) Tümeni'nin geri kalanıyla takviye edilen İngiliz-Hint kuvveti Şattülarap boyunca ilerledi. 17 Kasım'da Sahil'de sert bir çarpışmada bir Osmanlı kuvvetini yendi. Muvazzaf asker sıkıntısı çeken Osmanlı komutanları güney Irak'ın büyük limanı Basra'yı boşaltıp nehrin yukarısına çekildi; İngilizler gelene kadar şehirde yağmacılar at koşturdu. 22 Kasım'da İngiliz ve Hintli askerler Basra'ya girdi; ertesi gün kuvvetin baş siyasi subayı Sir Percy Cox halka bir beyanname okuyarak İngiliz yönetiminin onlara özgürlük ve adalet getireceğini, korkacak bir şeyleri olmadığını söyledi. Bu, İngiltere'nin savaştaki ilk Osmanlı toprağı fethiydi. Petrolü korumak için başlayan sınırlı bir harekât, Dicle boyunca Bağdat'a uzanan uzun ve pahalı bir sefere dönüşecekti."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "With Ypres over, the line from the Swiss border to the sea was frozen into trenches. Both sides dug deeper and learned to live in mud and cold. Joffre was planning December attacks in Artois and Champagne to break the deadlock before Germany could reinforce its western armies.",
+        "tr": "Ypres sona erince İsviçre sınırından denize uzanan hat siperlerde dondu kaldı. İki taraf da daha derin kazdı ve çamurla soğukta yaşamayı öğrendi. Joffre, Almanya batıdaki ordularını takviye etmeden çıkmazı kırmak için Artois ve Champagne'da aralık taarruzları planlıyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "Around Łódź the battle was still raging at the month's end, with neither side able to finish the other. In Galicia the Russians had besieged Przemyśl for a second time and were pressing towards Kraków, while the Austro-Hungarians gathered forces for a counter-stroke. Both sides were exhausted as winter closed in.",
+        "tr": "Ay sonunda Łódź çevresinde muharebe hâlâ sürüyordu; iki taraf da ötekini bitiremiyordu. Galiçya'da Ruslar Przemyśl'i ikinci kez kuşatmış, Krakov'a doğru bastırıyordu; Avusturya-Macaristan ise bir karşı darbe için kuvvet topluyordu. Kış bastırırken iki taraf da tükenmişti."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "The Serbian army had been pushed back beyond the Kolubara and was about to abandon Belgrade. But Potiorek's armies were overstretched in the mountains, and the Serbs, resupplied with shells, were preparing to strike back. Many Serbian soldiers had now fought three wars in three years.",
+        "tr": "Sırp ordusu Kolubara'nın gerisine itilmişti ve başkent Belgrad'ı bırakmak üzereydi. Ama Potiorek'in orduları dağlarda ikmal hatlarının çok ötesine uzanmıştı; yeni mermi ikmali alan Sırplar ise sessizce karşı saldırıya hazırlanıyordu. Pek çok Sırp askeri üç yılda üç savaşa katılmıştı."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "After Köprüköy and Azap the front settled near the frontier, deep in snow. Enver Paşa was preparing to travel east himself, determined to encircle the Russian Caucasus Army with a winter march through the mountains.",
+        "tr": "Köprüköy ve Azap'tan sonra cephe, karlar içinde sınıra yakın bir hatta yerleşti. Enver Paşa, dağların içinden yapılacak bir kış yürüyüşüyle Rus Kafkas Ordusu'nu kuşatmaya kararlı olarak bizzat doğuya gitmeye hazırlanıyordu."
+      }
+    },
+    {
+      "front": "gallipoli",
+      "text": {
+        "en": "After the bombardment of 3 November the Dardanelles were quiet. Ottoman and German officers used the lull to lay more mines, emplace guns and install searchlights along the narrows, while Allied warships kept watch off the entrance.",
+        "tr": "3 Kasım bombardımanından sonra Çanakkale Boğazı sakindi. Osmanlı ve Alman subayları bu sükûneti, Boğaz'ın dar kesimine daha fazla mayın dökmek, top yerleştirmek ve projektör kurmak için kullandı; İtilaf gemileri ise giriş önünde nöbet tutuyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "The British held Basra and the Shatt al-Arab. Their next target was Qurna, where the Tigris and the Euphrates meet, about 70 kilometres upriver, to secure the whole province of Basra. The Ottoman forces in Iraq were scattered and weak, and reinforcements were weeks away.",
+        "tr": "İngilizler Basra'yı ve Şattülarap'ı tutuyordu. Sıradaki hedefleri, bütün Basra vilayetini güvenceye almak için nehrin 70 kilometre kadar yukarısında, Dicle ile Fırat'ın birleştiği küçük kasaba Kurna'ydı. Irak'taki Osmanlı kuvvetleri ise dağınık ve zayıftı; takviyelerin gelmesi haftalar alacaktı."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "Spee's squadron was heading round Cape Horn, while the battlecruisers Invincible and Inflexible raced south to hunt it. In the Black Sea, Yavuz clashed with the Russian battle fleet off Cape Sarych on 18 November and was hit before breaking away.",
+        "tr": "Spee'nin filosu Horn Burnu'nu dolaşmak üzere yoldaydı; Invincible ve Inflexible muharebe kruvazörleri ise onu avlamak için hızla güneye iniyordu. Karadeniz'de Yavuz, 18 Kasım'da Sarıç Burnu açıklarında Rus zırhlı filosuyla çatıştı ve isabet aldıktan sonra çekildi."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "Lettow-Vorbeck's victory at Tanga secured German East Africa for the moment. In South Africa, Botha defeated De Wet's rebels at Mushroom Valley on 12 November, and the rebellion was collapsing. Botha would soon be free to turn back to German South West Africa.",
+        "tr": "Lettow-Vorbeck'in Tanga zaferi Alman Doğu Afrikası'nı şimdilik güvenceye aldı. Güney Afrika'da ise Botha, 12 Kasım'da Mushroom Valley'de De Wet'in asi komandolarını yendi; isyan hızla çöküyordu. Botha yakında dikkatini yeniden Alman Güneybatı Afrikası'na çevirebilecekti."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "An empire at war on four fronts",
+      "tr": "Dört cephede savaşan bir imparatorluk"
+    },
+    "body": {
+      "en": "Within three weeks of the Black Sea raid, the Ottoman Empire was fighting on four fronts. In the Caucasus the Third Army threw back the Russian advance at Köprüköy and Azap, the first good news of the war, celebrated in the Istanbul press. At the Dardanelles the explosion at Seddülbahir on 3 November was a warning, and German and Ottoman engineers hurried to add guns, mines and searchlights. In the south, Basra was lost on 22 November; the Ottoman forces in Iraq were weak, since most regular troops had been sent elsewhere, and they came to rely on tribal volunteers.\n\nOn 11 November the empire formally declared war, and the holy war was proclaimed. It stirred enthusiasm among some Muslims at home and abroad, but it did not produce the hoped-for risings in India, Egypt, North Africa or Central Asia. Şerif Hüseyin, the Sharif of Mecca, sent loyal messages but avoided endorsing the call in public, pleading that a British naval blockade would starve the Hejaz. Most Muslim soldiers in the British, French and Russian armies went on fighting for their rulers.\n\nBritain answered by tearing up the fiction of Ottoman sovereignty in its sphere: Cyprus was annexed on 5 November and Egypt placed under martial law. The first Australian and New Zealand convoy, bound for England, was redirected to Egypt, where it began landing in early December. In late November Cemal Paşa, the navy minister, left Istanbul to take command in Syria and prepare an attack on the Suez Canal.\n\nOn the Caucasus frontier, Armenian volunteer units raised in the Russian Caucasus, joined by some Ottoman Armenians who had crossed the border, served with the Russian columns, while many Ottoman Armenian men had been conscripted into the Ottoman army. Ottoman officials increasingly regarded the Armenian population as a whole with suspicion, a suspicion that would have terrible consequences in 1915.",
+      "tr": "Karadeniz Baskını'ndan sonraki üç hafta içinde Osmanlı Devleti dört cephede savaşıyordu. Kafkasya'da 3. Ordu, Rus ilerleyişini Köprüköy ve Azap'ta geri püskürttü; savaşın ilk iyi haberi İstanbul basınında coşkuyla karşılandı. Çanakkale'de 3 Kasım'daki Seddülbahir patlaması bir uyarıydı; Alman ve Osmanlı mühendisleri aceleyle top, mayın ve projektör eklemeye koyuldu. Güneyde Basra 22 Kasım'da kaybedildi. Irak'taki Osmanlı kuvvetleri zayıftı, çünkü muvazzaf birliklerin çoğu başka cephelere gönderilmişti; giderek aşiret gönüllülerine dayanmak zorunda kaldılar.\n\n11 Kasım'da imparatorluk resmen savaş ilan etti ve cihad ilan edildi. Çağrı yurt içinde ve dışında bazı Müslümanlar arasında heyecan uyandırdı, ama Hindistan'da, Mısır'da, Kuzey Afrika'da ya da Orta Asya'da umulan ayaklanmaları doğurmadı. Mekke Emiri Şerif Hüseyin sadakat mesajları gönderdi, ama bir İngiliz deniz ablukasının Hicaz'ı aç bırakacağını öne sürerek çağrıyı açıkça desteklemekten kaçındı. İngiliz, Fransız ve Rus ordularındaki Müslüman askerlerin çoğu hükümdarları için savaşmayı sürdürdü.\n\nİngiltere, kendi nüfuz alanındaki Osmanlı egemenliği kurgusunu yırtıp atarak karşılık verdi: Kıbrıs 5 Kasım'da ilhak edildi, Mısır'da sıkıyönetim ilan edildi. İngiltere'ye gitmekte olan ilk Avustralya ve Yeni Zelanda konvoyu Mısır'a yönlendirildi ve aralık başında karaya çıkmaya başladı. Kasım sonunda Bahriye Nazırı Cemal Paşa, Suriye'de komutayı üstlenmek ve Süveyş Kanalı'na bir saldırı hazırlamak üzere İstanbul'dan ayrıldı.\n\nKafkas sınırında, Rus Kafkasyası'nda kurulan Ermeni gönüllü birlikleri, sınırı geçen bazı Osmanlı Ermenileriyle birlikte Rus kollarında savaşıyordu; öte yandan pek çok Osmanlı Ermenisi erkek Osmanlı ordusuna alınmıştı. Osmanlı yöneticileri Ermeni nüfusunun bütününe giderek artan bir kuşkuyla bakıyordu; bu kuşku 1915'te korkunç sonuçlar doğuracaktı."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Mustafa Aksakal",
+      "work": "“‘Holy War Made in Germany’? Ottoman Origins of the 1914 Jihad”, War in History (2011)",
+      "text": {
+        "en": "Aksakal challenges the view, popularised by the Dutch scholar Christiaan Snouck Hurgronje in 1915, that the jihad was a German invention. He shows that the call grew out of Ottoman political culture: decades of Pan-Islamic policy under Abdülhamid II, the loss of Muslim lands in the Balkans, and a Unionist leadership that genuinely hoped to mobilise Muslims at home and abroad. German planners encouraged it, but the Ottomans had their own reasons.",
+        "tr": "Aksakal, Hollandalı âlim Christiaan Snouck Hurgronje'nin 1915'te yaygınlaştırdığı, cihadın bir Alman icadı olduğu görüşüne karşı çıkar. Çağrının Osmanlı siyasi kültüründen doğduğunu gösterir: II. Abdülhamid döneminin onlarca yıllık İslamcı (Panislamist) siyaseti, Balkanlar'daki Müslüman toprakların kaybı ve Müslümanları yurt içinde ve dışında gerçekten seferber etmeyi uman bir İttihatçı yönetim. Alman planlamacılar bunu teşvik etmiştir, ama Osmanlıların kendi gerekçeleri vardı."
+      }
+    },
+    {
+      "historian": "Eugene Rogan",
+      "work": "The Fall of the Ottomans (2015)",
+      "text": {
+        "en": "Rogan argues that the jihad failed in its main aim, since no great Muslim uprising followed, but succeeded in a way its authors had not expected: it frightened the Allies. British and French officials, anxious about the loyalty of their Muslim subjects and soldiers, took the threat seriously enough to let it shape their strategy, and the wish to knock the Ottoman caliphate out of the war quickly helped draw them to the Dardanelles.",
+        "tr": "Rogan'a göre cihad asıl amacına ulaşamadı, çünkü büyük bir Müslüman ayaklanması olmadı; ama yazarlarının beklemediği bir biçimde başarılı oldu: İtilaf Devletlerini korkuttu. Müslüman tebaalarının ve askerlerinin sadakatinden kaygılanan İngiliz ve Fransız yöneticiler tehdidi stratejilerini etkileyecek kadar ciddiye aldı; Osmanlı hilafetini savaş dışına çabucak çıkarma isteği de onları Çanakkale'ye yönelten etkenlerden biri oldu."
+      }
+    },
+    {
+      "historian": "Charles Townshend",
+      "work": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921 (2010)",
+      "text": {
+        "en": "Townshend shows that the landing at Fao was planned in India and London as a limited operation: to protect the oil installations, reassure the Gulf rulers and forestall Ottoman propaganda among Muslims. The easy capture of Basra bred a dangerous overconfidence. Step by step, without a clear decision about ends and means, a campaign that began as a shield for oil turned into an open-ended drive on Baghdad.",
+        "tr": "Townshend, Fav çıkarmasının Hindistan'da ve Londra'da sınırlı bir harekât olarak planlandığını gösterir: petrol tesislerini korumak, Körfez yöneticilerine güven vermek ve Müslümanlar arasındaki Osmanlı propagandasının önünü kesmek. Basra'nın kolayca alınması tehlikeli bir aşırı özgüven doğurdu. Amaçlar ve araçlar hakkında açık bir karar verilmeden, adım adım, petrolü korumak için başlayan bir harekât Bağdat'a doğru ucu açık bir yürüyüşe dönüştü."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "British sailors killed at Coronel",
+        "tr": "Coronel'de ölen İngiliz denizciler"
+      },
+      "value": {
+        "en": "about 1,600",
+        "tr": "yaklaşık 1.600"
+      },
+      "note": {
+        "en": "Two cruisers lost with all hands; the Germans had three wounded.",
+        "tr": "İki kruvazör tüm mürettebatıyla battı; Almanların üç yaralısı vardı."
+      }
+    },
+    {
+      "label": {
+        "en": "Fatwas proclaiming holy war",
+        "tr": "Cihad ilan eden fetvalar"
+      },
+      "value": {
+        "en": "5",
+        "tr": "5"
+      },
+      "note": {
+        "en": "Issued by the Şeyhülislam on 11 November, read in public on 14 November.",
+        "tr": "Şeyhülislam tarafından 11 Kasım'da verildi, 14 Kasım'da halka okundu."
+      }
+    },
+    {
+      "label": {
+        "en": "Prisoners taken at Tsingtao",
+        "tr": "Tsingtao'da alınan esirler"
+      },
+      "value": {
+        "en": "about 4,700",
+        "tr": "yaklaşık 4.700"
+      },
+      "note": {
+        "en": "German and Austro-Hungarian; held in Japan until 1919–20.",
+        "tr": "Alman ve Avusturya-Macaristanlı; 1919-20'ye kadar Japonya'da tutuldular."
+      }
+    },
+    {
+      "label": {
+        "en": "Emden's crew killed at the Cocos Islands",
+        "tr": "Cocos Adaları'nda ölen Emden mürettebatı"
+      },
+      "value": {
+        "en": "about 134",
+        "tr": "yaklaşık 134"
+      },
+      "note": {
+        "en": "HMAS Sydney lost four men.",
+        "tr": "HMAS Sydney dört kişi kaybetti."
+      }
+    },
+    {
+      "label": {
+        "en": "British and Indian casualties at Tanga",
+        "tr": "Tanga'da İngiliz ve Hintli kayıplar"
+      },
+      "value": {
+        "en": "more than 800",
+        "tr": "800'ü aşkın"
+      },
+      "note": {
+        "en": "Against roughly 150 on the German side.",
+        "tr": "Alman tarafında ise yaklaşık 150."
+      }
+    },
+    {
+      "label": {
+        "en": "British losses at First Ypres (killed, wounded, missing)",
+        "tr": "Birinci Ypres'te İngiliz kayıpları (ölü, yaralı, kayıp)"
+      },
+      "value": {
+        "en": "about 58,000",
+        "tr": "yaklaşık 58.000"
+      },
+      "note": {
+        "en": "German losses about 130,000–135,000; French 50,000–85,000. Figures vary with the dates counted.",
+        "tr": "Alman kayıpları 130.000-135.000, Fransız kayıpları 50.000-85.000 civarında. Rakamlar sayılan tarih aralığına göre değişir."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Tsar Nicholas II, manifesto declaring war on Turkey",
+        "tr": "Çar II. Nikolay, Türkiye'ye savaş ilan eden beyanname"
+      },
+      "text": {
+        "en": "…the present rash intervention of Turkey will only hasten the fatal course of events for her and open the way for Russia to solve the historic tasks bequeathed to her by her forefathers on the shores of the Black Sea.",
+        "tr": "…Türkiye'nin bugünkü düşüncesizce müdahalesi, onun için mukadder olan akışı yalnızca hızlandıracak ve Rusya'ya, atalarından Karadeniz kıyılarında miras kalan tarihî görevleri yerine getirmenin yolunu açacaktır."
+      },
+      "date": "1914-11-02",
+      "source": "Imperial manifesto of 20 Oct (O.S.) / 2 Nov 1914; English translation, wording varies between translations",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "H. H. Asquith, British prime minister",
+        "tr": "H. H. Asquith, İngiltere Başbakanı"
+      },
+      "text": {
+        "en": "It is the Ottoman Government, and not we, who have rung the death knell of Ottoman dominion, not only in Europe but in Asia.",
+        "tr": "Osmanlı egemenliğinin ölüm çanını biz değil, Osmanlı hükûmeti çalmıştır; hem de yalnız Avrupa'da değil, Asya'da da."
+      },
+      "date": "1914-11-09",
+      "source": "Speech at the Lord Mayor's Banquet, Guildhall, London, 9 Nov 1914 (reported in The Times, 10 Nov 1914)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "German Supreme Army Command, daily communiqué",
+        "tr": "Alman Başkomutanlığı, günlük tebliğ"
+      },
+      "text": {
+        "en": "West of Langemarck, young regiments broke forward singing ‘Deutschland, Deutschland über alles’ against the first line of the enemy positions and took it.",
+        "tr": "Langemarck'ın batısında genç alaylar “Deutschland, Deutschland über alles” söyleyerek düşman mevzilerinin ilk hattına atıldı ve orayı aldı."
+      },
+      "original": "Westlich Langemarck brachen junge Regimenter unter dem Gesange ‚Deutschland, Deutschland über alles‘ gegen die erste Linie der feindlichen Stellungen vor und nahmen sie.",
+      "date": "1914-11-11",
+      "source": "Heeresbericht (army communiqué) of 11 Nov 1914; the attack actually took place near Bixschoote on 10 Nov",
+      "reliability": "documented"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The Ottoman jihad of 1914 was simply ‘made in Germany’.",
+        "tr": "1914 Osmanlı cihadı düpedüz “Almanya'da üretilmişti”."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The phrase comes from the title of a 1915 pamphlet by the Dutch orientalist Christiaan Snouck Hurgronje, and German planners such as Max von Oppenheim did push for a holy war to turn the Muslim world against Britain, France and Russia. But the fatwas were issued by the Ottoman Şeyhülislam in the Caliph's name, drew on decades of Ottoman Pan-Islamic policy, and served the Unionist government's own aims. It was a joint project, not a German puppet show.",
+        "tr": "İfade, Hollandalı şarkiyatçı Christiaan Snouck Hurgronje'nin 1915 tarihli bir risalesinin başlığından gelir; Max von Oppenheim gibi Alman planlamacılar da İslam dünyasını İngiltere, Fransa ve Rusya'ya karşı ayaklandıracak bir cihad için gerçekten bastırmıştı. Ama fetvaları Halife adına Osmanlı şeyhülislamı verdi; fetvalar Osmanlı'nın onlarca yıllık İslamcı siyasetine dayanıyor ve İttihatçı hükûmetin kendi amaçlarına hizmet ediyordu. Bu ortak bir projeydi, Almanların oynattığı bir kukla gösterisi değil."
+      }
+    },
+    {
+      "claim": {
+        "en": "The call to holy war had no effect at all.",
+        "tr": "Cihad çağrısının hiçbir etkisi olmadı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "No mass uprising followed, and most Muslim soldiers in Allied armies stayed loyal. But the call did have effects. It helped the Ottomans raise volunteers and tribal forces, it was used in propaganda aimed at Muslim prisoners of war, it played a part in small mutinies such as that of Indian troops at Singapore in February 1915, and above all it worried Allied governments, which kept troops in Egypt and India and weighed the threat in their strategy.",
+        "tr": "Kitlesel bir ayaklanma olmadı ve İtilaf ordularındaki Müslüman askerlerin çoğu sadık kaldı. Ama çağrının etkileri de oldu. Osmanlıların gönüllü ve aşiret kuvveti toplamasına yardım etti, Müslüman savaş esirlerine yönelik propagandada kullanıldı, Şubat 1915'te Singapur'daki Hintli askerlerin isyanı gibi küçük ayaklanmalarda rol oynadı ve hepsinden önemlisi İtilaf hükûmetlerini kaygılandırdı; bu hükûmetler Mısır'da ve Hindistan'da asker tuttu ve tehdidi stratejilerinde hesaba kattı."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Mehmed V Reşad",
+        "tr": "V. Mehmed Reşad"
+      },
+      "role": {
+        "en": "Ottoman sultan and caliph, aged 70; sanctioned the declaration of war and the holy war.",
+        "tr": "70 yaşındaki Osmanlı padişahı ve halifesi; savaş ilanını ve cihadı onayladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Mustafa Hayri Efendi (Ürgüplü)",
+        "tr": "Ürgüplü Mustafa Hayri Efendi"
+      },
+      "role": {
+        "en": "Şeyhülislam; issued the five fatwas proclaiming holy war.",
+        "tr": "Şeyhülislam; cihad ilan eden beş fetvayı verdi."
+      }
+    },
+    {
+      "name": {
+        "en": "Nicholas II",
+        "tr": "II. Nikolay"
+      },
+      "role": {
+        "en": "Tsar of Russia; declared war on the Ottoman Empire on 2 November.",
+        "tr": "Rus Çarı; 2 Kasım'da Osmanlı Devleti'ne savaş ilan etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Hasan İzzet Paşa",
+        "tr": "Hasan İzzet Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman Third Army; threw back the Russians at Köprüköy and Azap.",
+        "tr": "Osmanlı 3. Ordu komutanı; Rusları Köprüköy ve Azap'ta geri püskürttü."
+      }
+    },
+    {
+      "name": {
+        "en": "Georgy Bergmann",
+        "tr": "Georgiy Bergmann"
+      },
+      "role": {
+        "en": "Russian general whose corps invaded eastern Anatolia in November.",
+        "tr": "Kolordusu kasımda Doğu Anadolu'ya giren Rus generali."
+      }
+    },
+    {
+      "name": {
+        "en": "Maximilian von Spee",
+        "tr": "Maximilian von Spee"
+      },
+      "role": {
+        "en": "German admiral; destroyed Cradock's squadron at Coronel.",
+        "tr": "Alman amiral; Coronel'de Cradock'un filosunu yok etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Christopher Cradock",
+        "tr": "Christopher Cradock"
+      },
+      "role": {
+        "en": "British rear-admiral; died with his flagship at Coronel.",
+        "tr": "İngiliz tuğamiral; Coronel'de amiral gemisiyle birlikte öldü."
+      }
+    },
+    {
+      "name": {
+        "en": "Karl von Müller",
+        "tr": "Karl von Müller"
+      },
+      "role": {
+        "en": "Captain of the raider Emden; taken prisoner at the Cocos Islands.",
+        "tr": "Akıncı kruvazör Emden'in kaptanı; Cocos Adaları'nda esir düştü."
+      }
+    },
+    {
+      "name": {
+        "en": "Paul von Lettow-Vorbeck",
+        "tr": "Paul von Lettow-Vorbeck"
+      },
+      "role": {
+        "en": "Commander of German forces in East Africa; victor at Tanga.",
+        "tr": "Doğu Afrika'daki Alman kuvvetlerinin komutanı; Tanga'nın galibi."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Percy Cox",
+        "tr": "Sir Percy Cox"
+      },
+      "role": {
+        "en": "Chief political officer of the Anglo-Indian force; proclaimed British rule in Basra.",
+        "tr": "İngiliz-Hint kuvvetinin baş siyasi subayı; Basra'da İngiliz yönetimini ilan etti."
+      }
+    },
+    {
+      "name": {
+        "en": "H. H. Asquith",
+        "tr": "H. H. Asquith"
+      },
+      "role": {
+        "en": "British prime minister; declared that Ottoman rule was doomed in Europe and Asia.",
+        "tr": "İngiltere Başbakanı; Osmanlı yönetiminin Avrupa'da ve Asya'da sona erdiğini ilan etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Oskar Potiorek",
+        "tr": "Oskar Potiorek"
+      },
+      "role": {
+        "en": "Austro-Hungarian commander in the Balkans; launched the third invasion of Serbia.",
+        "tr": "Balkanlar'daki Avusturya-Macaristan komutanı; Sırbistan'a üçüncü işgali başlattı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Fatwa",
+        "tr": "Fetva"
+      },
+      "definition": {
+        "en": "A formal legal opinion by a qualified Muslim jurist, usually a short question and answer. In the Ottoman Empire the most authoritative ones came from the Şeyhülislam.",
+        "tr": "Yetkin bir İslam hukukçusunun, genellikle kısa bir soru ve cevap biçimindeki resmî hukuki görüşü. Osmanlı Devleti'nde en yetkili fetvaları şeyhülislam verirdi."
+      }
+    },
+    {
+      "term": {
+        "en": "Şeyhülislam",
+        "tr": "Şeyhülislam"
+      },
+      "definition": {
+        "en": "The chief religious and legal authority of the Ottoman Empire, appointed by the sultan and a member of the cabinet.",
+        "tr": "Padişah tarafından atanan ve kabinede yer alan, Osmanlı Devleti'nin en yüksek dinî ve hukuki makamı."
+      }
+    },
+    {
+      "term": {
+        "en": "Jihad",
+        "tr": "Cihad"
+      },
+      "definition": {
+        "en": "Struggle in God's cause; here, a religious duty to fight in defence of Muslim lands, proclaimed in the Caliph's name.",
+        "tr": "Allah yolunda mücadele; burada, Halife adına ilan edilen, Müslüman topraklarını savunmak için savaşma yükümlülüğü."
+      }
+    },
+    {
+      "term": {
+        "en": "Caliph",
+        "tr": "Halife"
+      },
+      "definition": {
+        "en": "Successor of the Prophet Muhammad as leader of the Muslim community; the Ottoman sultans claimed the title.",
+        "tr": "Müslüman toplumunun lideri olarak Hz. Muhammed'in halefi; Osmanlı padişahları bu unvanı taşıyordu."
+      }
+    },
+    {
+      "term": {
+        "en": "Order in Council",
+        "tr": "Order in Council (kraliyet kararnamesi)"
+      },
+      "definition": {
+        "en": "A British government decree issued in the monarch's name; the instrument used to annex Cyprus.",
+        "tr": "İngiliz hükûmetinin hükümdar adına çıkardığı kararname; Kıbrıs'ın ilhakında kullanılan araç."
+      }
+    },
+    {
+      "term": {
+        "en": "Askari",
+        "tr": "Askari"
+      },
+      "definition": {
+        "en": "African soldiers serving in European colonial armies; the backbone of Lettow-Vorbeck's force.",
+        "tr": "Avrupa sömürge ordularında görev yapan Afrikalı askerler; Lettow-Vorbeck'in kuvvetinin belkemiği."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane / Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "Mustafa Aksakal",
+      "title": "The Ottoman Road to War in 1914: The Ottoman Empire and the First World War",
+      "year": "2008",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "article",
+      "author": "Mustafa Aksakal",
+      "title": "‘Holy War Made in Germany’? Ottoman Origins of the 1914 Jihad",
+      "year": "2011",
+      "publisher": "War in History, vol. 18, no. 2"
+    },
+    {
+      "type": "document",
+      "author": "Christiaan Snouck Hurgronje",
+      "title": "Heilige Oorlog made in Germany",
+      "year": "1915",
+      "publisher": "De Gids"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War, Vol. I: To Arms",
+      "year": "2001",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "W. E. D. Allen and Paul Muratoff",
+      "title": "Caucasian Battlefields: A History of the Wars on the Turco-Caucasian Border, 1828–1921",
+      "year": "1953",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Charles Townshend",
+      "title": "When God Made Hell: The British Invasion of Mesopotamia and the Creation of Iraq, 1914–1921",
+      "year": "2010",
+      "publisher": "Faber & Faber"
+    },
+    {
+      "type": "book",
+      "author": "Sean McMeekin",
+      "title": "The Russian Origins of the First World War",
+      "year": "2011",
+      "publisher": "Harvard University Press"
+    },
+    {
+      "type": "book",
+      "author": "Ian F. W. Beckett",
+      "title": "Ypres: The First Battle, 1914",
+      "year": "2004",
+      "publisher": "Pearson Longman"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Collision of Empires: The War on the Eastern Front in 1914",
+      "year": "2014",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Geoffrey Wawro",
+      "title": "A Mad Catastrophe: The Outbreak of World War I and the Collapse of the Habsburg Empire",
+      "year": "2014",
+      "publisher": "Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "Paul G. Halpern",
+      "title": "A Naval History of World War I",
+      "year": "1994",
+      "publisher": "Naval Institute Press"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Bill Nasson",
+      "title": "Springboks on the Somme: South Africa in the Great War, 1914–1918",
+      "year": "2007",
+      "publisher": "Penguin"
+    },
+    {
+      "type": "web",
+      "title": "Kriegserklärung Russlands an das Osmanische Reich (1914)",
+      "site": "Wikipedia (de)",
+      "url": "https://de.wikipedia.org/wiki/Kriegserkl%C3%A4rung_Russlands_an_das_Osmanische_Reich_(1914)"
+    },
+    {
+      "type": "web",
+      "title": "Enver Pasha, Ismail (Feroz Ahmad)",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/wp-content/uploads/2023/01/ams/957534/pdf//1914-1918-Online-enver_pasha_ismail-2015-09-18.pdf"
+    },
+    {
+      "type": "web",
+      "title": "Naval Operations",
+      "site": "Turkey in the First World War",
+      "url": "https://turkeyswar.com/navy/naval-operations/"
+    },
+    {
+      "type": "web",
+      "title": "Black Sea raid (aftermath and declarations of war)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Black_Sea_raid"
+    },
+    {
+      "type": "article",
+      "title": "Rusya Dışişleri Bakanlığı Belgelerinde 29 Ekim 1914 Karadeniz Baskını ve Türk-Rus İlişkilerinin Sonu",
+      "site": "History Studies",
+      "url": "https://www.historystudies.net/rusya-disisleri-bakanligi-belgelerinde-29-ekim-1914-karadeniz-baskini-ve-turk-rus-iliskilerinin-sonu_2041"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Call",
+      "tr": "Çağrı"
+    },
+    "logline": {
+      "en": "As Russia, Britain and France declare war, the Ottoman Caliph's call to holy war rings out from the Fatih Mosque, and the world waits to see who will answer.",
+      "tr": "Rusya, İngiltere ve Fransa savaş ilan ederken Osmanlı halifesinin cihad çağrısı Fatih Camii'nden yükselir; dünya kimin cevap vereceğini bekler."
+    },
+    "focus": "The proclamation of holy war in Istanbul on 14 November 1914, framed by the Ottoman entry into the war: Russia's manifesto (2 November), the first shots at the Dardanelles (3 November), Asquith's Guildhall speech (9 November) and the formal declaration (11 November). It is the moment the Ottoman war became also a religious appeal to the Muslims of the whole world, and its limited effect is one of the month's key lessons. Only documented wording is spoken or shown; the fatwas are summarised in narration because their exact text is not quoted here.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Petrograd, a street wall where the Tsar's printed war manifesto has just been posted",
+        "place": {
+          "en": "Petrograd",
+          "tr": "Petrograd"
+        },
+        "date": "1914-11-02",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Low northern light over the Neva; the golden spire of the Admiralty glints through haze. On a stone wall, a freshly pasted sheet topped by the double-headed eagle. People in greatcoats, fur caps and shawls press close to read, their breath steaming. An old priest crosses himself; a student reads aloud to those at the back. Close-up on the printed lines, then a slow push past the crowd towards the grey river.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Petrograd, 2 November 1914 (20 October in the Russian calendar).",
+            "tr": "Petrograd, 2 Kasım 1914 (Rus takvimine göre 20 Ekim)."
+          },
+          {
+            "who": "caption",
+            "en": "“Turkey's rash intervention will only… open the way for Russia to solve the historic tasks bequeathed by her forefathers on the shores of the Black Sea.”",
+            "tr": "“Türkiye'nin düşüncesizce müdahalesi… Rusya'ya, atalarından Karadeniz kıyılarında miras kalan tarihî görevleri yerine getirmenin yolunu açacaktır.”",
+            "source": "Manifesto of Nicholas II, 20 Oct (O.S.) / 2 Nov 1914 (English translation, condensed)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "Educated Russians knew what those historic tasks were: Constantinople and the Straits.",
+            "tr": "Okumuş Ruslar bu tarihî görevlerin ne olduğunu biliyordu: İstanbul ve Boğazlar."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Mouth of the Dardanelles at first light; the old fort of Seddülbahir on the cliffs above the beach",
+        "place": {
+          "en": "Seddülbahir, Dardanelles",
+          "tr": "Seddülbahir, Çanakkale Boğazı"
+        },
+        "date": "1914-11-03",
+        "time": "dawn",
+        "weather": "overcast",
+        "visual": "Wide shot from the sea: the weathered stone walls of Seddülbahir above a pale beach. Ottoman gunners in dark tunics and kalpaks stand by old coastal guns. On the horizon, grey warships flash silently; seconds later the shells arrive, first short, then walking up the cliff. One lands inside the fort: a column of fire and black smoke climbs into the sky and the shockwave ripples across the water. Silence, smoke drifting over broken walls.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "The Dardanelles, 3 November 1914. Britain has not yet declared war.",
+            "tr": "Çanakkale Boğazı, 3 Kasım 1914. İngiltere henüz savaş ilan etmemiştir."
+          },
+          {
+            "who": "narrator",
+            "en": "British and French warships shelled the entrance forts for less than half an hour. One shell hit the magazine at Seddülbahir.",
+            "tr": "İngiliz ve Fransız savaş gemileri giriş tabyalarını yarım saatten kısa bir süre bombaladı. Bir mermi Seddülbahir'in cephaneliğine isabet etti."
+          },
+          {
+            "who": "narrator",
+            "en": "Dozens of defenders died. The Ottomans and their German advisers drew the lesson and began to fortify the Straits.",
+            "tr": "Onlarca asker şehit oldu. Osmanlılar ve Alman danışmanları dersini aldı ve Boğaz'ı tahkim etmeye koyuldu."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "London, the Guildhall, the Lord Mayor's Banquet; long tables under Gothic arches",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1914-11-09",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Chandeliers blaze over long tables, white shirt-fronts and silver; banners hang from dark Gothic arches. Asquith rises; the camera sits low at the end of the table, so he looms against the lights. Candle flames tremble as the guests break into applause. Cut to a tall window: below, a newsboy's placard on a dark, lamplit street.",
+        "cast": [
+          {
+            "id": "asquith",
+            "name": "H. H. Asquith",
+            "look": "British prime minister, 62, heavy-set, clean-shaven, thick white hair swept back, white tie and tailcoat"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "London, Guildhall. 9 November 1914.",
+            "tr": "Londra, Guildhall. 9 Kasım 1914."
+          },
+          {
+            "who": "asquith",
+            "en": "It is the Ottoman Government, and not we, who have rung the death knell of Ottoman dominion, not only in Europe but in Asia.",
+            "tr": "Osmanlı egemenliğinin ölüm çanını biz değil, Osmanlı hükûmeti çalmıştır; hem de yalnız Avrupa'da değil, Asya'da da.",
+            "source": "Asquith, Guildhall speech, 9 Nov 1914 (The Times, 10 Nov 1914)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Istanbul, Dolmabahçe Palace, a gilded audience room overlooking the Bosphorus",
+        "place": {
+          "en": "Istanbul",
+          "tr": "İstanbul"
+        },
+        "date": "1914-11-11",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Grey light off the Bosphorus falls through tall windows onto gilt, mirrors and a crystal chandelier. The elderly Sultan sits at a table; an official lays a document before him, and his hand moves slowly across it. Behind him, dark shapes of officials in fezzes stand in a half-circle. Close-up: ink drying on the paper, then a seal. The camera drifts to the window, where a warship lies at anchor on the water.",
+        "cast": [
+          {
+            "id": "mehmed",
+            "name": "Sultan Mehmed V Reşad",
+            "look": "Ottoman sultan and caliph, 70, heavy-set, white beard, fez, dark frock coat with the star of an order"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Istanbul, 11 November 1914. The empire formally declares war on Russia, Britain and France.",
+            "tr": "İstanbul, 11 Kasım 1914. İmparatorluk Rusya, İngiltere ve Fransa'ya resmen savaş ilan ediyor."
+          },
+          {
+            "who": "narrator",
+            "en": "The same day the Şeyhülislam, Hayri Efendi, signed five fatwas, each a question of religious law with a short answer.",
+            "tr": "Aynı gün Şeyhülislam Hayri Efendi, her biri kısa bir cevapla karşılanan birer dinî hukuk sorusu olan beş fetva imzaladı."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Istanbul, the courtyard and surrounding streets of the Fatih Mosque, packed with people",
+        "place": {
+          "en": "Istanbul, Fatih Mosque",
+          "tr": "İstanbul, Fatih Camii"
+        },
+        "date": "1914-11-14",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Wide establishing shot: the great dome and slender minarets of the Fatih Mosque above a sea of fezzes, turbans and kalpaks. On a raised platform a turbaned religious official in a long robe reads from a paper; flags stir above the crowd. Close-ups on faces: a young soldier, an old imam, a boy on his father's shoulders. The crowd surges forward, then pours out into the narrow streets in a long procession.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Fatih Mosque, Istanbul. 14 November 1914.",
+            "tr": "Fatih Camii, İstanbul. 14 Kasım 1914."
+          },
+          {
+            "who": "narrator",
+            "en": "Before a vast crowd, the fatwas were read aloud: holy war was now a duty for every Muslim.",
+            "tr": "Kalabalık bir topluluğun önünde fetvalar yüksek sesle okundu: Cihad artık her Müslümana farzdı."
+          },
+          {
+            "who": "narrator",
+            "en": "The duty bound Muslims under British, French and Russian rule too. Fighting Germany or Austria-Hungary was declared a grave sin.",
+            "tr": "Bu yükümlülük İngiliz, Fransız ve Rus yönetimindeki Müslümanları da bağlıyordu. Almanya'ya ya da Avusturya-Macaristan'a karşı savaşmak büyük günah sayıldı."
+          },
+          {
+            "who": "narrator",
+            "en": "Translated into Arabic, Persian, Urdu and other languages, the call went out to the Muslims of the Allied empires.",
+            "tr": "Arapça, Farsça, Urduca ve başka dillere çevrilen çağrı, İtilaf imparatorluklarındaki Müslümanlara ulaştırıldı."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Basra, the waterfront on the Shatt al-Arab, as Anglo-Indian troops march in",
+        "place": {
+          "en": "Basra",
+          "tr": "Basra"
+        },
+        "date": "1914-11-22",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Date palms and mud-brick houses line the broad brown river; a paddle steamer trails smoke. Indian soldiers in khaki turbans march along the quay in a long column, rifles sloped. A British officer raises the Union Jack on a pole outside a government building. Townspeople watch in silence from doorways and rooftops. The camera rises above the river, which winds north into haze, towards Baghdad.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Basra, 22 November 1914.",
+            "tr": "Basra, 22 Kasım 1914."
+          },
+          {
+            "who": "narrator",
+            "en": "No great Muslim rising followed. Indian soldiers, many of them Muslims, marched into Basra in British service.",
+            "tr": "Büyük bir Müslüman ayaklanması olmadı. Çoğu Müslüman olan Hintli askerler İngiliz hizmetinde Basra'ya girdi."
+          },
+          {
+            "who": "narrator",
+            "en": "But fear of the holy war haunted Allied capitals, and turned their eyes towards Istanbul itself.",
+            "tr": "Ama cihad korkusu İtilaf başkentlerinin peşini bırakmadı ve gözlerini doğrudan İstanbul'a çevirdi."
+          }
+        ]
+      }
+    ]
+  }
+}

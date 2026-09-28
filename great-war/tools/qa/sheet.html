@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><title>sheet</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+html,body{margin:0;background:#111;color:#ddd;font:11px monospace}
+#grid{display:grid;gap:4px;padding:4px}
+.cell{position:relative}
+.cell canvas{display:block}
+.cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:15px/1.3 'Source Serif 4',Georgia,serif;color:#f2eee6;text-shadow:0 1px 2px #000,0 0 6px #000;padding:0 10%}
+.cap b{display:block;font:600 9px/1.4 'Source Serif 4',serif;letter-spacing:.18em;text-transform:uppercase;color:#c9a24e}
+.ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 30px 'Bodoni Moda',serif;letter-spacing:.12em;color:#efe7d6;text-shadow:0 2px 12px #000}
+.ttl i{font:italic 13px 'Source Serif 4',serif;letter-spacing:0;color:#d8c9a4;margin-top:6px}
+.tag{position:absolute;left:4px;top:3px;color:#8f8;text-shadow:0 0 3px #000}
+</style>
+<div id="grid"></div>
+<canvas id="gl" style="display:none"></canvas>
+<script type="module">
+import { FilmEngine } from "../../js/film/engine.js";
+const q = new URLSearchParams(location.search);
+const id = q.get("id"), lang = q.get("lang") || "en";
+const W = +(q.get("w") || 640), H = Math.round(W / 2.39), cols = +(q.get("cols") || 2);
+const grid = document.getElementById("grid");
+grid.style.gridTemplateColumns = `repeat(${cols}, ${W}px)`;
+const eng = new FilmEngine(document.getElementById("gl"), { lang, preserve: true });
+eng.setSize(W, H);
+const film = await (await fetch(`../../data/films/${id}.json?${Date.now()}`)).json();
+await document.fonts.ready;
+await eng.load(film);
+let times = (q.get("t") || "").split(",").filter(Boolean).map(Number);
+if (!times.length) {
+  // default: two moments per shot
+  let s = 0;
+  for (const sh of film.shots) { const d = sh.dur || 6; times.push(+(s + d * 0.3).toFixed(2), +(s + d * 0.8).toFixed(2)); s += d; }
+}
+for (const t of times) {
+  eng.renderAt(t);
+  const cell = document.createElement("div"); cell.className = "cell";
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  c.getContext("2d").drawImage(eng.renderer.domElement, 0, 0, W, H);
+  cell.appendChild(c);
+  const cues = eng.cuesAt(t);
+  if (cues.subs.length) {
+    const d = document.createElement("div"); d.className = "cap";
+    d.innerHTML = cues.subs.map((s) => `${s.who && s.who !== "narrator" && s.who !== "caption" ? `<b>${(film.cast?.[s.who]?.name?.[lang]) || s.who}</b>` : ""}${s[lang]}`).join("<br>");
+    cell.appendChild(d);
+  }
+  if (cues.title) { const d = document.createElement("div"); d.className = "ttl"; d.innerHTML = `${cues.title[lang]}${cues.title.sub ? `<i>${cues.title.sub[lang]}</i>` : ""}`; cell.appendChild(d); }
+  const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = `t=${t} shot ${cues.index}`; cell.appendChild(tag);
+  grid.appendChild(cell);
+  await new Promise((r) => setTimeout(r, 0));
+}
+window.done = true;
+</script>

@@ -1,0 +1,1358 @@
+{
+  "id": "1914-08",
+  "title": {
+    "en": "The Lamps Go Out",
+    "tr": "Lambalar Sönüyor"
+  },
+  "tagline": {
+    "en": "In four weeks a Balkan crisis became a world war: Belgium invaded, France bled, a Russian army destroyed, and two German warships reached Constantinople.",
+    "tr": "Dört haftada bir Balkan krizi dünya savaşına dönüştü: Belçika işgal edildi, Fransa kan kaybetti, bir Rus ordusu yok oldu, iki Alman gemisi İstanbul'a ulaştı."
+  },
+  "lead": {
+    "en": "August 1914 turned a Balkan quarrel into a world war. Within four days Germany declared war on Russia and France, invaded neutral Belgium and so brought Britain and its empire in against it. Millions of reservists boarded trains that ran to timetables drawn up years before. In the west the German armies swung through Belgium, burning towns and shooting civilians they accused of sniping, while French offensives in Lorraine and the Ardennes collapsed; on 22 August alone some 27,000 French soldiers died. The British fought at Mons and Le Cateau and then joined a long retreat towards Paris. In the east Russia invaded East Prussia sooner than Germany expected, only to lose a whole army at Tannenberg. Further south Russian armies began to break Austria-Hungary in Galicia, and Serbia threw back its invader at Cer. Japan joined the Allies. In Constantinople a handful of Ottoman leaders signed a secret alliance with Germany, the empire mobilised, and Enver Pasha let two German warships, Goeben and Breslau, into the Straits.",
+    "tr": "Ağustos 1914, bir Balkan anlaşmazlığını dünya savaşına çevirdi. Dört gün içinde Almanya, Rusya'ya ve Fransa'ya savaş ilan etti, tarafsız Belçika'yı işgal etti ve böylece İngiltere'yi de imparatorluğuyla birlikte karşısına aldı. Milyonlarca yedek asker, yıllar önce hazırlanmış çizelgelere göre işleyen trenlere bindi. Batıda Alman orduları Belçika'yı dolanarak ilerlerken kasabaları yaktı, pusu kurduklarını iddia ettikleri sivilleri kurşuna dizdi. Fransızların Lorraine ve Ardennes taarruzları ise çöktü; yalnızca 22 Ağustos'ta yaklaşık 27.000 Fransız askeri öldü. İngilizler Mons'ta ve Le Cateau'da savaştı, ardından Paris'e doğru uzun bir geri çekilişe katıldı. Doğuda Rusya, Almanların beklediğinden erken davranıp Doğu Prusya'ya girdi, ama Tannenberg'de koca bir ordusunu kaybetti. Daha güneyde Rus orduları Galiçya'da Avusturya-Macaristan'ı yıpratmaya başladı, Sırbistan ise Cer Dağı'nda işgalciyi geri püskürttü. Japonya İtilaf Devletleri'nin safına katıldı. İstanbul'da bir avuç devlet adamı Almanya ile gizli bir ittifak imzaladı, seferberlik ilan edildi ve Enver Paşa iki Alman savaş gemisinin, Goeben ile Breslau'nun, Boğaz'a girmesine izin verdi."
+  },
+  "context": {
+    "en": "On 1 August 1914 Europe stood at the edge. Austria-Hungary had declared war on Serbia on 28 July and was shelling Belgrade. Russia had ordered general mobilisation on 30 July. Germany answered with an ultimatum giving Russia twelve hours to stop, and asked France whether it would stay neutral. France began to mobilise on the afternoon of 1 August. Britain's Liberal cabinet was split: years of staff talks and naval arrangements tied it to France, but no formal alliance did. Italy, a member of the Triple Alliance, was looking for a way out. In Constantinople the Young Turk leaders, who had failed to win an alliance with any Entente power, had been bargaining secretly with Germany since late July, while Britain was taking over two battleships built for the Ottoman navy in British yards.",
+    "tr": "1 Ağustos 1914'te Avrupa uçurumun kenarındaydı. Avusturya-Macaristan 28 Temmuz'da Sırbistan'a savaş ilan etmiş, Belgrad'ı topa tutuyordu. Rusya 30 Temmuz'da genel seferberlik ilan etmişti. Almanya buna, Rusya'ya seferberliği durdurması için on iki saat tanıyan bir ültimatomla karşılık verdi; Fransa'ya da tarafsız kalıp kalmayacağını sordu. Fransa 1 Ağustos öğleden sonra seferberliğe başladı. İngiltere'nin Liberal kabinesi bölünmüştü: yıllardır süren kurmay görüşmeleri ve deniz düzenlemeleri onu Fransa'ya bağlıyordu, ama ortada resmî bir ittifak yoktu. Üçlü İttifak üyesi İtalya savaşın dışında kalmanın yolunu arıyordu. İstanbul'da, İtilaf Devletleri'nden hiçbiriyle ittifak kuramayan İttihatçı liderler Temmuz sonundan beri Almanya ile gizlice pazarlık ediyordu. Bu sırada İngiltere, Osmanlı donanması için İngiliz tezgâhlarında yapılmış iki zırhlıya el koymaktaydı."
+  },
+  "events": [
+    {
+      "date": "1914-08-01/1914-08-03",
+      "place": {
+        "en": "St Petersburg and Paris",
+        "tr": "St. Petersburg ve Paris"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Germany declares war on Russia, then on France",
+        "tr": "Almanya önce Rusya'ya, sonra Fransa'ya savaş ilan ediyor"
+      },
+      "body": {
+        "en": "Russia let Germany's twelve-hour ultimatum expire. At about 7 p.m. on Saturday 1 August the German ambassador in St Petersburg, Count Friedrich von Pourtalès, handed the declaration of war to Foreign Minister Sergei Sazonov; Sazonov later recalled that the old ambassador wept. That same afternoon France and Germany both ordered general mobilisation. Germany's only war plan, drawn up under Alfred von Schlieffen and revised by Helmuth von Moltke, required it to knock out France first, by marching through Belgium, and only then turn on Russia. So Germany needed war in the west at once. Its troops entered Luxembourg on 2 August. On the evening of 3 August, citing invented French air raids on Nuremberg, Ambassador Wilhelm von Schoen handed Germany's declaration of war to the French prime minister, René Viviani, in Paris. Austria-Hungary, whose quarrel with Serbia had started the crisis, declared war on Russia only on 6 August.",
+        "tr": "Rusya, Almanya'nın on iki saatlik ültimatomunu yanıtsız bıraktı. 1 Ağustos Cumartesi akşamı saat yedi sularında Almanya'nın St. Petersburg Büyükelçisi Kont Friedrich von Pourtalès savaş ilanını Dışişleri Bakanı Sergey Sazonov'a verdi; Sazonov yıllar sonra yaşlı büyükelçinin ağladığını anlatacaktı. Aynı öğleden sonra Fransa ve Almanya genel seferberlik ilan etti. Almanya'nın elindeki tek savaş planı, Alfred von Schlieffen döneminde hazırlanıp Helmuth von Moltke'nin değiştirdiği plan, önce Belçika üzerinden yürüyerek Fransa'yı saf dışı bırakmayı, Rusya'ya ancak ondan sonra dönmeyi öngörüyordu. Bu yüzden Almanya'nın batıda hemen savaşa ihtiyacı vardı. Alman birlikleri 2 Ağustos'ta Lüksemburg'a girdi. 3 Ağustos akşamı Büyükelçi Wilhelm von Schoen, Fransız uçaklarının Nürnberg'i bombaladığı gibi uydurma gerekçelere dayanan savaş ilanını Paris'te Başbakan René Viviani'ye teslim etti. Krizi Sırbistan'la kavgasıyla başlatan Avusturya-Macaristan ise Rusya'ya ancak 6 Ağustos'ta savaş ilan edecekti."
+      }
+    },
+    {
+      "date": "1914-08-02",
+      "place": {
+        "en": "Constantinople (Yeniköy, on the Bosphorus)",
+        "tr": "İstanbul (Yeniköy)"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "A secret Ottoman–German alliance and general mobilisation",
+        "tr": "Gizli Osmanlı-Alman ittifakı ve seferberlik"
+      },
+      "body": {
+        "en": "On 2 August, in Grand Vizier Said Halim Pasha's waterside mansion at Yeniköy on the Bosphorus, Said Halim and the German ambassador, Baron Hans von Wangenheim, signed a secret treaty of alliance. Germany promised to defend Ottoman territory. The Ottomans promised to enter the war if Germany had to fight Russia in support of Austria-Hungary; since Germany had declared war on Russia the day before, on paper the alliance was already in force. The German military mission was to have an ‘effective influence’ on the conduct of the Ottoman army. Only a few men knew: Said Halim, War Minister Enver Pasha, Interior Minister Talat Bey and Halil (Menteşe), president of the Chamber of Deputies. The same day the government declared general mobilisation (*seferberlik*) and martial law, while publicly proclaiming armed neutrality. Posters and town criers called men of military age to the colours in every province. The treaty did not force an immediate entry into the war: the leaders played for time, bargained with both camps and watched the battlefields.",
+        "tr": "2 Ağustos'ta Sadrazam Said Halim Paşa'nın Boğaz'daki Yeniköy yalısında, Said Halim Paşa ile Alman Büyükelçisi Baron Hans von Wangenheim gizli bir ittifak antlaşması imzaladı. Almanya, Osmanlı topraklarını savunmayı üstlendi. Osmanlı Devleti ise Almanya, Avusturya-Macaristan'ı desteklemek için Rusya ile savaşmak zorunda kalırsa savaşa gireceğini taahhüt etti. Almanya bir gün önce Rusya'ya savaş ilan ettiği için ittifak, kâğıt üzerinde, imzalandığı anda yürürlüğe girmiş sayılırdı. Alman Askerî Heyeti ordunun sevk ve idaresinde “fiilî bir nüfuz” sahibi olacaktı. Antlaşmadan yalnızca birkaç kişinin haberi vardı: Said Halim Paşa, Harbiye Nazırı Enver Paşa, Dahiliye Nazırı Talat Bey ve Meclis-i Mebusan Reisi Halil (Menteşe) Bey. Aynı gün, Rumi takvimle 20 Temmuz 1330'da, seferberlik ve sıkıyönetim ilan edildi; hükümet dışarıya karşı silahlı tarafsızlık politikası izleyeceğini duyurdu. Duvar ilanları ve tellallar her vilayette askerlik çağındaki erkekleri silah altına çağırdı. Antlaşma Osmanlı'yı hemen savaşa sokmadı: liderler zaman kazanmaya, iki tarafla da pazarlık etmeye ve cephelerden gelecek haberleri beklemeye çalıştı."
+      }
+    },
+    {
+      "date": "1914-08-03",
+      "place": {
+        "en": "Rome",
+        "tr": "Roma"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "Italy stays out",
+        "tr": "İtalya savaşın dışında kalıyor"
+      },
+      "body": {
+        "en": "Italy had been allied to Germany and Austria-Hungary in the Triple Alliance since 1882. On 2 August the government of Prime Minister Antonio Salandra decided to stay neutral and announced it the next day. The legal argument was simple: the alliance was defensive, and Austria-Hungary had attacked Serbia without consulting Rome, so Italy had no duty to follow. The real reasons ran deeper. Italy's army was not ready, its long coasts lay open to the British and French fleets, and many Italians saw Austria-Hungary, which still ruled the Italian-speaking Trentino and Trieste, as the true enemy. Neutrality let France move troops from its Alpine frontier to the battles in the north-east. It also opened a long auction: over the following months both camps bid for Italy's support, and in May 1915 Italy entered the war on the Entente side.",
+        "tr": "İtalya 1882'den beri Almanya ve Avusturya-Macaristan ile Üçlü İttifak içindeydi. 2 Ağustos'ta Başbakan Antonio Salandra hükümeti tarafsız kalmaya karar verdi ve bunu ertesi gün açıkladı. Hukuki gerekçe basitti: İttifak savunma amaçlıydı; Avusturya-Macaristan ise Roma'ya danışmadan Sırbistan'a saldırmıştı, dolayısıyla İtalya'nın onun peşinden gitme yükümlülüğü yoktu. Asıl nedenler daha derindi. İtalyan ordusu hazır değildi, uzun kıyıları İngiliz ve Fransız donanmalarına açıktı ve pek çok İtalyan, İtalyanca konuşulan Trentino ile Trieste'yi hâlâ elinde tutan Avusturya-Macaristan'ı asıl düşman sayıyordu. İtalya'nın tarafsızlığı, Fransa'nın Alp sınırındaki birliklerini kuzeydoğudaki savaşlara kaydırmasını mümkün kıldı. Aynı zamanda uzun bir açık artırmayı başlattı: sonraki aylarda iki taraf da İtalya'yı kazanmak için teklif üstüne teklif yaptı ve İtalya Mayıs 1915'te İtilaf Devletleri'nin yanında savaşa girdi."
+      }
+    },
+    {
+      "date": "1914-08-03",
+      "place": {
+        "en": "London, House of Commons",
+        "tr": "Londra, Avam Kamarası"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Grey makes the case for war",
+        "tr": "Grey savaşın gerekçesini anlatıyor"
+      },
+      "body": {
+        "en": "On the afternoon of Monday 3 August, a bank holiday, Foreign Secretary Sir Edward Grey rose in a packed House of Commons. For more than an hour, speaking plainly and without notes of triumph, he set out Britain's position: the moral obligations to France that had grown out of years of military and naval talks, the danger of a German fleet in the Channel, and above all Belgium, whose neutrality Britain had guaranteed by the treaty of 1839. Germany had demanded free passage through Belgium the evening before, and Belgium had refused early that morning. Standing aside, Grey argued, would cost Britain its honour and its standing and spare it little: “we shall suffer but little more than we shall suffer even if we stand aside.” The House cheered; only a few Radicals and Labour's Ramsay MacDonald dissented. That evening, watching the lamps being lit below his office window, Grey made the remark his friend J. A. Spender remembered: the lamps were going out all over Europe.",
+        "tr": "3 Ağustos Pazartesi, resmî tatil günü öğleden sonra, Dışişleri Bakanı Sir Edward Grey tıklım tıklım dolu Avam Kamarası'nda söz aldı. Bir saati aşkın bir süre, gösterişsiz bir dille İngiltere'nin durumunu anlattı: yıllardır süren askerî ve deniz görüşmelerinden doğan, Fransa'ya karşı ahlaki yükümlülükler; Manş Denizi'nde bir Alman donanmasının yaratacağı tehlike ve hepsinden önemlisi, tarafsızlığını İngiltere'nin 1839 antlaşmasıyla güvence altına aldığı Belçika. Almanya bir önceki akşam Belçika'dan topraklarından geçiş izni istemiş, Belçika da o sabah erken saatte reddetmişti. Grey'e göre kenarda durmak İngiltere'ye onurunu ve itibarını kaybettirecek, üstelik onu pek bir şeyden de korumayacaktı: “Savaşa girersek, kenarda dursak da çekeceğimizden pek fazlasını çekmeyeceğiz.” Salon alkışladı; yalnızca birkaç radikal ile İşçi Partisi'nden Ramsay MacDonald karşı çıktı. O akşam Grey, bakanlıktaki odasının penceresinden aşağıda yakılan lambalara bakarken, dostu J. A. Spender'ın unutmadığı o sözü söyledi: Avrupa'nın her yerinde lambalar sönüyordu."
+      }
+    },
+    {
+      "date": "1914-08-04",
+      "time": "23:00",
+      "place": {
+        "en": "Gemmenich, Berlin and London",
+        "tr": "Gemmenich, Berlin ve Londra"
+      },
+      "front": "diplomacy",
+      "importance": 3,
+      "title": {
+        "en": "Germany invades Belgium; Britain declares war",
+        "tr": "Almanya Belçika'yı işgal ediyor, İngiltere savaşa giriyor"
+      },
+      "body": {
+        "en": "Early on 4 August German cavalry crossed the Belgian frontier at Gemmenich, near Aachen. That afternoon Chancellor Theobald von Bethmann Hollweg told the Reichstag openly that the invasion was a wrong, which Germany would try to make good once its military aims were reached. London had sent Berlin an ultimatum demanding an assurance that Belgian neutrality would be respected, with a deadline of midnight German time, 11 p.m. in London. That evening the British ambassador, Sir Edward Goschen, called on Bethmann Hollweg. By Goschen's account the agitated chancellor complained that Britain was going to war over a word, ‘neutrality’, just for ‘a scrap of paper’. Published by the British government, the phrase became one of the most effective pieces of propaganda of the war. No assurance came. At 11 p.m., as Big Ben struck the hour, Britain was at war with Germany. The declaration bound the whole Empire, from Canada and India to Australia, New Zealand and South Africa.",
+        "tr": "4 Ağustos sabahı erken saatlerde Alman süvarisi Aachen yakınındaki Gemmenich'te Belçika sınırını geçti. O öğleden sonra Başbakan Theobald von Bethmann Hollweg, Reichstag'da işgalin bir haksızlık olduğunu açıkça kabul etti ve Almanya'nın askerî hedeflerine ulaşınca bunu telafi etmeye çalışacağını söyledi. Londra, Berlin'e Belçika'nın tarafsızlığına saygı gösterileceğine dair güvence isteyen bir ültimatom göndermişti; süre Alman saatiyle gece yarısı, Londra saatiyle 23.00'te doluyordu. O akşam İngiliz Büyükelçisi Sir Edward Goschen, Bethmann Hollweg'i ziyaret etti. Goschen'in aktardığına göre heyecanlı şansölye, İngiltere'nin bir kelime, “tarafsızlık” kelimesi, sırf “bir kâğıt parçası” uğruna savaşa girdiğinden yakındı. İngiliz hükümetinin yayımladığı bu ifade, savaşın en etkili propaganda malzemelerinden biri oldu. Güvence gelmedi. Saat 23.00'te Big Ben çalarken İngiltere, Almanya ile savaş hâlindeydi. Bu ilan, Kanada'dan Hindistan'a, Avustralya'dan Yeni Zelanda ve Güney Afrika'ya kadar bütün imparatorluğu da savaşa soktu."
+      }
+    },
+    {
+      "date": "1914-08-04/1914-08-10",
+      "place": {
+        "en": "The Mediterranean, from Algeria to the Dardanelles",
+        "tr": "Cezayir kıyılarından Çanakkale Boğazı'na, Akdeniz"
+      },
+      "front": "naval",
+      "importance": 3,
+      "title": {
+        "en": "The chase of Goeben and Breslau",
+        "tr": "Goeben ve Breslau'nun kovalanması"
+      },
+      "body": {
+        "en": "Germany's Mediterranean Division, under Rear Admiral Wilhelm Souchon, was small but dangerous: the new battlecruiser *Goeben*, with ten 28-cm guns, and the fast light cruiser *Breslau*. Early on 4 August Souchon received orders to make for Constantinople, but first he carried out his plan to shell the Algerian ports of Philippeville and Bône, where French colonial troops were to embark for France. Later that day two British battlecruisers found him; Britain was not yet at war, so they could only shadow him, and *Goeben* soon pulled away. After coaling in neutral Italy's harbour of Messina, Souchon slipped out on the afternoon of 6 August. Rear Admiral Ernest Troubridge, waiting at the mouth of the Adriatic with four older armoured cruisers, decided before dawn on 7 August that he could not fight *Goeben*'s heavier, longer-range guns, and broke off; a court martial later acquitted him. A mistaken Admiralty signal on 8 August, announcing war with Austria-Hungary, briefly turned the British battlecruisers away. After a last coaling among the Aegean islands, the German ships reached the Dardanelles on 10 August, where Enver had already ordered that they be let in.",
+        "tr": "Tuğamiral Wilhelm Souchon komutasındaki Alman Akdeniz Filosu küçük ama tehlikeliydi: on adet 28 santimlik topu olan yeni muharebe kruvazörü Goeben ve hızlı hafif kruvazör Breslau. 4 Ağustos sabahı erken saatlerde Souchon'a İstanbul'a gitmesi emredildi; ama o önce, Fransız sömürge birliklerinin Fransa'ya gemiye bineceği Cezayir limanları Philippeville (bugünkü Skikda) ve Bône'u (Annaba) topa tutma planını uyguladı. Aynı gün iki İngiliz muharebe kruvazörü onu buldu; İngiltere henüz savaşta olmadığı için yalnızca izleyebildiler ve Goeben kısa sürede onlardan uzaklaştı. Tarafsız İtalya'nın Messina limanında kömür alan Souchon, 6 Ağustos öğleden sonra limandan sıvıştı. Adriyatik'in ağzında dört eski zırhlı kruvazörle bekleyen Tuğamiral Ernest Troubridge, 7 Ağustos şafağından önce Goeben'in daha ağır ve daha uzun menzilli toplarıyla çarpışamayacağına karar verip takibi bıraktı; sonradan divan-ı harpte yargılandı ve beraat etti. 8 Ağustos'ta Avusturya-Macaristan'la savaş başladığını bildiren hatalı bir Amirallik telgrafı da İngiliz muharebe kruvazörlerini bir süre başka yöne çevirdi. Ege adaları arasında son kez kömür alan Alman gemileri 10 Ağustos'ta Çanakkale Boğazı'nın ağzına ulaştı; Enver Paşa gemilerin içeri alınmasını çoktan emretmişti."
+      }
+    },
+    {
+      "date": "1914-08-05/1914-08-16",
+      "place": {
+        "en": "Liège, Belgium",
+        "tr": "Liège, Belçika"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Liège and the siege guns",
+        "tr": "Liège ve dev kuşatma topları"
+      },
+      "body": {
+        "en": "Liège guarded the Meuse crossings on the main German road into Belgium. Around it stood a ring of twelve forts built in the late 1880s by the engineer Henri Brialmont. The Germans hoped to seize the city by surprise with six brigades. Instead the Belgian garrison under General Gérard Leman fought back from 5 August, and the attackers lost heavily in night assaults. A staff officer, Erich Ludendorff, took over a brigade whose general had been killed, pushed into the city and received the surrender of its citadel on 7 August. The forts held out. The Germans then brought up giant siege howitzers, Krupp's 42-cm ‘Big Bertha’ and Austrian Škoda 30.5-cm mortars, whose shells smashed concrete never designed for such weights. On 15 August a shell exploded the magazine of Fort Loncin, and Leman was pulled unconscious from the ruins. The last forts surrendered on 16 August. The German advance lost only a few days, but Liège made Belgian resistance, and Ludendorff's name, famous.",
+        "tr": "Liège, Belçika'ya giden ana Alman yolu üzerindeki Meuse (Maas) nehri geçitlerini koruyordu. Şehrin çevresinde, mühendis Henri Brialmont'un 1880'lerin sonunda inşa ettiği on iki tabyadan oluşan bir halka vardı. Almanlar şehri altı tugayla bir baskınla ele geçirmeyi umuyordu. Oysa General Gérard Leman komutasındaki Belçika garnizonu 5 Ağustos'tan itibaren sert bir direniş gösterdi ve saldırganlar gece hücumlarında ağır kayıplar verdi. Bir kurmay subay olan Erich Ludendorff, generali ölen bir tugayın komutasını üstlendi, şehre girdi ve 7 Ağustos'ta iç kalenin teslimini kabul etti. Tabyalar ise dayanmayı sürdürdü. Bunun üzerine Almanlar dev kuşatma obüslerini getirdi: Krupp'un 42 santimlik “Koca Berta”sı ve Avusturya'nın 30,5 santimlik Škoda havanları. Mermileri, bu ağırlığa göre tasarlanmamış betonu parçaladı. 15 Ağustos'ta bir mermi Loncin Tabyası'nın cephaneliğini patlattı; Leman enkazın altından baygın hâlde çıkarıldı. Son tabyalar 16 Ağustos'ta teslim oldu. Alman ilerleyişi yalnızca birkaç gün gecikmişti, ama Liège hem Belçika direnişini hem de Ludendorff'un adını ünlü yaptı."
+      }
+    },
+    {
+      "date": "1914-08-14/1914-08-24",
+      "place": {
+        "en": "Lorraine, the Ardennes and the Sambre",
+        "tr": "Lorraine, Ardennes ve Sambre"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Battle of the Frontiers and France's deadliest day",
+        "tr": "Sınır Muharebeleri ve Fransa'nın en kanlı günü"
+      },
+      "body": {
+        "en": "France went to war with Plan XVII, the scheme of its commander-in-chief, General Joseph Joffre, to attack straight into Alsace and Lorraine, the provinces lost to Germany in 1871. French infantrymen still wore dark blue coats and red trousers, and their doctrine prized the *offensive à outrance*, attack pushed to the utmost. After briefly entering Mulhouse on 8 August, the First and Second Armies advanced into Lorraine on 14 August and were thrown back at Morhange and Sarrebourg on 20 August. Joffre then struck north into the wooded Ardennes, believing the German centre to be weak. It was not. On 22 August French columns marching through morning fog ran into German corps at Rossignol, Virton, Neufchâteau and other villages, while further west the Fifth Army was battered on the Sambre around Charleroi. Some 27,000 French soldiers were killed that day, the bloodiest in France's military history. By 24 August every French offensive had failed, and the armies were falling back.",
+        "tr": "Fransa savaşa, Başkomutan General Joseph Joffre'nin 17 Numaralı Planı ile girdi: 1871'de Almanya'ya kaptırılan Alsace ve Lorraine'e doğrudan saldırmak. Fransız piyadesi hâlâ koyu mavi kaputlar ve kırmızı pantolonlar giyiyordu; doktrini ise “sonuna kadar taarruz” (offensive à outrance) fikrini yüceltiyordu. 8 Ağustos'ta kısa bir süreliğine Mulhouse'a giren Fransız Birinci ve İkinci orduları 14 Ağustos'ta Lorraine'e ilerledi, 20 Ağustos'ta Morhange ve Sarrebourg'da geri püskürtüldü. Joffre bu kez, Alman merkezini zayıf sanarak kuzeyde ormanlık Ardennes bölgesine saldırdı. Merkez zayıf değildi. 22 Ağustos sabahı sisin içinde ilerleyen Fransız kolları Rossignol, Virton, Neufchâteau ve başka köylerde Alman kolordularına çarptı; daha batıda Beşinci Ordu, Charleroi çevresinde Sambre nehri boyunca ağır darbe yedi. O gün yaklaşık 27.000 Fransız askeri öldü; bu, Fransa'nın askerî tarihindeki en kanlı gündür. 24 Ağustos'a gelindiğinde bütün Fransız taarruzları çökmüştü ve ordular geri çekiliyordu."
+      }
+    },
+    {
+      "date": "1914-08-15/1914-08-24",
+      "place": {
+        "en": "Cer mountain, western Serbia",
+        "tr": "Cer Dağı, Batı Sırbistan"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Serbia wins at Cer",
+        "tr": "Sırbistan Cer'de kazanıyor"
+      },
+      "body": {
+        "en": "Austria-Hungary's punitive expedition against Serbia began on 12 August, when General Oskar Potiorek's armies crossed the Drina and Sava rivers into the fertile Mačva plain. Potiorek, the governor of Bosnia who had been responsible for Franz Ferdinand's safety in Sarajevo, wanted a quick and crushing victory, yet part of his force was already due to leave for Galicia to face Russia. On the night of 15–16 August Serbian troops under General Stepa Stepanović met the invaders on the slopes of Cer mountain. After four days of fighting, much of it at night and at close quarters, the Austro-Hungarian units broke, and by 24 August they had been driven back across the rivers. It was the first Allied victory of the war, and Stepanović was promoted to *vojvoda* (field marshal). The invaders left burned villages behind: Austro-Hungarian troops shot and hanged civilians, women and children among them, in Šabac and the villages of Mačva, killings documented by the Swiss criminologist Archibald Reiss at Serbia's invitation.",
+        "tr": "Avusturya-Macaristan'ın Sırbistan'a karşı “cezalandırma seferi” 12 Ağustos'ta, General Oskar Potiorek'in ordularının Drina ve Sava nehirlerini geçip verimli Mačva ovasına girmesiyle başladı. Saraybosna'da Franz Ferdinand'ın güvenliğinden sorumlu olan Bosna valisi Potiorek hızlı ve ezici bir zafer istiyordu; oysa kuvvetlerinin bir kısmı Rusya'ya karşı Galiçya'ya gönderilmek üzereydi. 15'i 16 Ağustos'a bağlayan gece, General Stepa Stepanović komutasındaki Sırp birlikleri Cer Dağı'nın yamaçlarında işgalcilerle karşılaştı. Çoğu gece ve göğüs göğüse geçen dört günlük çarpışmadan sonra Avusturya-Macaristan birlikleri dağıldı ve 24 Ağustos'a kadar nehirlerin ötesine sürüldü. Bu, savaşın İtilaf tarafındaki ilk zaferiydi; Stepanović vojvoda (mareşal) rütbesine yükseltildi. İşgalciler geride yanmış köyler bıraktı: Avusturya-Macaristan askerleri Šabac'ta ve Mačva köylerinde aralarında kadınlar ve çocukların da bulunduğu sivilleri kurşuna dizdi ve astı. Bu cinayetleri, Sırp hükümetinin davetiyle gelen İsviçreli kriminolog Archibald Reiss belgeledi."
+      }
+    },
+    {
+      "date": "1914-08-16",
+      "place": {
+        "en": "Constantinople",
+        "tr": "İstanbul"
+      },
+      "front": "naval",
+      "importance": 3,
+      "title": {
+        "en": "Goeben and Breslau become Yavuz and Midilli",
+        "tr": "Goeben ve Breslau, Yavuz ve Midilli oluyor"
+      },
+      "body": {
+        "en": "The arrival of two German warships put the Ottoman government in an awkward position. International law required a neutral state to send belligerent warships away or intern them, and Britain and France demanded that the German crews be removed. The answer, proposed in Constantinople and accepted in Berlin, was a sale that was largely a fiction. On 16 August Navy Minister Cemal Pasha accepted the ships into the Ottoman navy. *Goeben* became *Yavuz Sultan Selim*, after the sixteenth-century sultan Selim I, and *Breslau* became *Midilli*, the Turkish name for Lesbos, the island lost to Greece in 1912. The Ottoman flag went up, but the German crews stayed aboard, now wearing fezzes, and Souchon remained in command. For an Ottoman public still angry that Britain had seized the battleships *Sultan Osman I* and *Reşadiye*, the ‘purchase’ felt like justice. In reality Germany now had a powerful squadron inside the Straits that could strike at Russia in the Black Sea, whatever the Ottoman cabinet decided.",
+        "tr": "İki Alman savaş gemisinin gelişi Osmanlı hükümetini zor durumda bıraktı. Uluslararası hukuka göre tarafsız bir devlet, savaşan tarafların gemilerini ya limanlarından çıkarmak ya da gözaltına alıp silahsızlandırmak zorundaydı; İngiltere ve Fransa da Alman mürettebatının gemilerden indirilmesini istiyordu. İstanbul'da önerilen ve Berlin'in kabul ettiği çözüm, büyük ölçüde göstermelik bir satıştı. 16 Ağustos'ta Bahriye Nazırı Cemal Paşa gemileri Osmanlı donanmasına teslim aldı. Goeben, 16. yüzyılın padişahı I. Selim'e izafeten Yavuz Sultan Selim, Breslau ise 1912'de Yunanistan'a kaptırılan adanın adıyla Midilli oldu. Gemilere Osmanlı sancağı çekildi; ama Alman mürettebat, artık fes giymiş olarak gemilerde kaldı ve Souchon komutayı sürdürdü. İngiltere'nin Sultan Osman-ı Evvel ve Reşadiye zırhlılarına el koymasına hâlâ öfkeli olan Osmanlı kamuoyu için bu “satın alma” bir hak yerini bulmuş gibiydi. Gerçekte ise Almanya, Osmanlı kabinesi ne karar verirse versin Karadeniz'de Rusya'ya saldırabilecek güçlü bir filoyu Boğazlar'ın içine yerleştirmişti."
+      }
+    },
+    {
+      "date": "1914-08-20",
+      "place": {
+        "en": "Gumbinnen, East Prussia",
+        "tr": "Gumbinnen, Doğu Prusya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Gumbinnen: Russia strikes first",
+        "tr": "Gumbinnen: İlk darbeyi Rusya vuruyor"
+      },
+      "body": {
+        "en": "To help France, Russia attacked before its mobilisation was complete. Two armies invaded East Prussia: General Paul von Rennenkampf's First Army from the east and General Alexander Samsonov's Second Army from the south, separated by the Masurian lakes. On 20 August at Gumbinnen the German Eighth Army attacked Rennenkampf and was badly mauled; one corps, under August von Mackensen, fell back in disorder. The army's commander, General Max von Prittwitz, lost his nerve and spoke of retreating behind the Vistula, which would have abandoned East Prussia. Moltke replaced him at once. On 22 August a retired general of 66, Paul von Hindenburg, was recalled to command, with Erich Ludendorff, the hero of Liège, as his chief of staff. Hundreds of thousands of refugees fled west with carts and cattle, and stories of Cossack atrocities spread through Germany. A few days later Moltke also ordered two army corps from the west to East Prussia, weakening the German right wing in France just before the decisive battle.",
+        "tr": "Rusya, Fransa'ya yardım etmek için seferberliği tamamlanmadan saldırıya geçti. İki Rus ordusu Doğu Prusya'ya girdi: General Paul von Rennenkampf'ın Birinci Ordusu doğudan, General Aleksandr Samsonov'un İkinci Ordusu güneyden. Aralarında Mazurya gölleri vardı. 20 Ağustos'ta Gumbinnen'de Rennenkampf'a saldıran Alman Sekizinci Ordusu ağır hırpalandı; August von Mackensen'in kolordusu dağınık hâlde geri çekildi. Ordu komutanı General Max von Prittwitz soğukkanlılığını yitirdi ve Doğu Prusya'yı terk etmek anlamına gelen Vistül gerisine çekilmekten söz etti. Moltke onu derhâl görevden aldı. 22 Ağustos'ta 66 yaşındaki emekli general Paul von Hindenburg komutaya çağrıldı; kurmay başkanlığına Liège kahramanı Erich Ludendorff getirildi. Yüz binlerce mülteci at arabaları ve hayvanlarıyla batıya kaçtı; Kazak vahşetine dair hikâyeler bütün Almanya'ya yayıldı. Birkaç gün sonra Moltke batıdan iki kolorduyu da Doğu Prusya'ya gönderdi ve böylece belirleyici muharebeden hemen önce Fransa'daki Alman sağ kanadını zayıflattı."
+      }
+    },
+    {
+      "date": "1914-08-23/1914-08-28",
+      "place": {
+        "en": "Dinant and Leuven (Louvain), Belgium",
+        "tr": "Dinant ve Leuven (Louvain), Belçika"
+      },
+      "front": "humanitarian",
+      "importance": 2,
+      "title": {
+        "en": "Dinant and Leuven: the war on Belgian civilians",
+        "tr": "Dinant ve Leuven: Belçikalı sivillere karşı savaş"
+      },
+      "body": {
+        "en": "German troops entered Belgium convinced that civilians would shoot at them, as French irregulars, the *francs-tireurs*, had done in 1870. Nervous, exhausted units took friendly fire and stray shots for civilian ambushes and took revenge on whole communities. After mass killings at Aarschot, Andenne and Tamines, Saxon troops at Dinant on 23 August shot 674 men, women and children, many of them lined up against walls. On the night of 25 August, after a panic among their own troops, German soldiers in the university town of Leuven (Louvain) began burning streets and shooting inhabitants. Over several days 248 civilians were killed, hundreds were deported to Germany, and the university library burned with some 230,000 books, medieval manuscripts and early printed books among them. In all, the historians John Horne and Alan Kramer count about 6,500 civilians killed by German troops in Belgium and France between August and October 1914. The German government denied the massacres, and Allied propaganda embroidered them, but the killings themselves were real.",
+        "tr": "Alman askerleri Belçika'ya, 1870'te Fransız düzensiz savaşçıları “franc-tireur”lerin yaptığı gibi sivillerin kendilerine ateş açacağına inanarak girdi. Gergin ve bitkin birlikler, kendi ateşlerini ya da rastgele silah seslerini sivil pususu sandı ve bütün bir halktan intikam aldı. Aarschot, Andenne ve Tamines'teki toplu katliamların ardından, 23 Ağustos'ta Dinant'ta Sakson birlikleri 674 erkek, kadın ve çocuğu kurşuna dizdi; kurbanların çoğu duvar diplerine sıralanmıştı. 25 Ağustos gecesi, kendi birlikleri arasında çıkan bir paniğin ardından, üniversite şehri Leuven'de (Louvain) Alman askerleri sokakları ateşe vermeye ve halkı kurşunlamaya başladı. Birkaç gün içinde 248 sivil öldürüldü, yüzlercesi Almanya'ya sürüldü ve aralarında Ortaçağ yazmaları ile ilk basma kitapların da bulunduğu yaklaşık 230.000 kitaplık üniversite kütüphanesi yandı. Tarihçiler John Horne ve Alan Kramer, Ağustos-Ekim 1914 arasında Belçika ve Fransa'da Alman askerlerince öldürülen sivillerin sayısını 6.500 civarında hesaplar. Alman hükümeti katliamları inkâr etti, İtilaf propagandası ise bunları abartarak süsledi; ama cinayetlerin kendisi gerçekti."
+      }
+    },
+    {
+      "date": "1914-08-23/1914-08-26",
+      "place": {
+        "en": "Mons and Le Cateau",
+        "tr": "Mons ve Le Cateau"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Mons, Le Cateau and the Great Retreat",
+        "tr": "Mons, Le Cateau ve Büyük Geri Çekiliş"
+      },
+      "body": {
+        "en": "The British Expeditionary Force (BEF), four infantry divisions and a cavalry division of long-service regulars under Field Marshal Sir John French, took up positions along the Mons–Condé canal in Belgium on 22 August, on the left of the French Fifth Army. On 23 August General Alexander von Kluck's First Army attacked. British riflemen, trained to fire fifteen aimed rounds a minute, inflicted heavy losses, and two defenders of the Nimy bridge, Lieutenant Maurice Dease and Private Sidney Godley, won the war's first Victoria Crosses. But with the French retreating on their right, the British had to fall back too, after some 1,600 casualties. On 26 August at Le Cateau, General Horace Smith-Dorrien's II Corps, too exhausted to keep marching, turned and fought a delaying battle in the open. It cost about 7,800 men and 38 guns, but it checked the pursuit. Then the retreat went on, more than 200 km in thirteen days of summer heat and blistered feet, until it ended beyond the Marne on 5 September.",
+        "tr": "Mareşal Sir John French komutasındaki, uzun süreli hizmet yapmış profesyonel askerlerden oluşan dört piyade tümeni ve bir süvari tümenlik İngiliz Seferî Kuvveti (BEF), 22 Ağustos'ta Fransız Beşinci Ordusu'nun solunda, Belçika'daki Mons-Condé kanalı boyunca mevzilendi. 23 Ağustos'ta General Alexander von Kluck'un Birinci Ordusu saldırdı. Dakikada on beş nişanlı atış yapmak üzere eğitilmiş İngiliz tüfekçiler Almanlara ağır kayıplar verdirdi; Nimy köprüsünü savunan Teğmen Maurice Dease ile Er Sidney Godley, savaşın ilk Victoria Haçı nişanlarını kazandı. Ama sağlarındaki Fransızlar geri çekilince İngilizler de yaklaşık 1.600 kayıp verdikten sonra çekilmek zorunda kaldı. 26 Ağustos'ta Le Cateau'da, yürümeye takati kalmayan General Horace Smith-Dorrien'in II. Kolordusu geri dönüp açık arazide bir oyalama muharebesi verdi. Bu çarpışma yaklaşık 7.800 kayba ve 38 topa mal oldu, ama takibi yavaşlattı. Ardından geri çekiliş sürdü: yaz sıcağında, su toplamış ayaklarla on üç günde 200 kilometreyi aşan bir yürüyüş, 5 Eylül'de Marne'ın ötesinde sona erdi."
+      }
+    },
+    {
+      "date": "1914-08-23",
+      "place": {
+        "en": "Tokyo",
+        "tr": "Tokyo"
+      },
+      "front": "asia-pacific",
+      "importance": 2,
+      "title": {
+        "en": "Japan declares war on Germany",
+        "tr": "Japonya Almanya'ya savaş ilan ediyor"
+      },
+      "body": {
+        "en": "Japan had been Britain's ally since 1902. When Britain asked for help against German armed merchant cruisers in Chinese waters, Tokyo saw a much larger opportunity. On 15 August it sent Germany an ultimatum: withdraw its warships from Japanese and Chinese waters and hand over the leased territory of Kiaochow, with its naval base at Tsingtao (Qingdao), “with a view to the eventual restoration of the same to China”. Germany did not answer, and on 23 August Japan declared war. Its navy was soon hunting German ships and occupying German islands in the Pacific, and in early September Japanese troops landed on China's Shandong peninsula to besiege Tsingtao. The British, uneasy about Japan's ambitions in China, tried without success to keep Japan's war small. The European war had become a world war.",
+        "tr": "Japonya 1902'den beri İngiltere'nin müttefikiydi. İngiltere, Çin sularındaki silahlı Alman ticaret gemilerine karşı yardım isteyince Tokyo çok daha büyük bir fırsat gördü. 15 Ağustos'ta Almanya'ya bir ültimatom verdi: Alman savaş gemileri Japon ve Çin sularından çekilecek, Tsingtao (Çingdao) deniz üssünü de içeren kiralık Kiaochow toprağı “ileride Çin'e iade edilmek üzere” Japonya'ya teslim edilecekti. Almanya yanıt vermedi ve Japonya 23 Ağustos'ta savaş ilan etti. Japon donanması kısa sürede Pasifik'te Alman gemilerinin peşine düştü ve Alman adalarını işgal etmeye başladı; Eylül başında Japon askerleri Tsingtao'yu kuşatmak için Çin'in Şantung yarımadasına çıktı. Japonya'nın Çin'deki emellerinden kaygılanan İngilizler, Japonya'nın savaşını sınırlı tutmaya çalıştı ama başaramadı. Avrupa savaşı artık bir dünya savaşıydı."
+      }
+    },
+    {
+      "date": "1914-08-23/1914-08-30",
+      "place": {
+        "en": "Galicia (Kraśnik, Komarów, Gnila Lipa)",
+        "tr": "Galiçya (Kraśnik, Komarów, Gnila Lipa)"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Galicia: Austria-Hungary's gamble",
+        "tr": "Galiçya: Avusturya-Macaristan'ın kumarı"
+      },
+      "body": {
+        "en": "The Austro-Hungarian chief of staff, General Franz Conrad von Hötzendorf, had tried to fight Serbia and Russia at the same time. He sent his Second Army south against Serbia and then back north by rail, so that it arrived too late to matter on either front. In Galicia, the Austrian crown land now divided between Poland and Ukraine, he attacked north into Russian Poland. At first he won: at Kraśnik (23–25 August) and Komarów (26 August–2 September) his armies drove the Russians back. But two Russian armies were advancing from the east on the Galician capital, Lemberg (today Lviv). On the Gnila Lipa river, on 26–30 August, they broke the thin Austro-Hungarian eastern flank. The Habsburg army, which gave orders in German to soldiers speaking a dozen languages and was short of modern artillery, was losing men at a rate it could never replace. Lemberg would fall on 3 September.",
+        "tr": "Avusturya-Macaristan Genelkurmay Başkanı General Franz Conrad von Hötzendorf, Sırbistan ve Rusya ile aynı anda savaşmaya kalkmıştı. İkinci Ordusu'nu önce güneye, Sırbistan'a gönderdi, sonra demiryoluyla yeniden kuzeye aldı; ordu iki cepheye de etkili olamayacak kadar geç ulaştı. Bugün Polonya ile Ukrayna arasında paylaşılmış olan Avusturya eyaleti Galiçya'da Conrad, kuzeye, Rus Polonyası'na saldırdı. Başta kazandı: Kraśnik'te (23-25 Ağustos) ve Komarów'da (26 Ağustos-2 Eylül) orduları Rusları geri sürdü. Ama iki Rus ordusu doğudan Galiçya'nın başkenti Lemberg'e (bugünkü Lviv) doğru ilerliyordu. 26-30 Ağustos'ta Gnila Lipa nehri boyunca Avusturya-Macaristan'ın ince doğu kanadını yardılar. Bir düzine dil konuşan askerlerine Almanca komut veren ve modern topçusu yetersiz olan Habsburg ordusu, asla yerine koyamayacağı bir hızla asker kaybediyordu. Lemberg 3 Eylül'de düşecekti."
+      }
+    },
+    {
+      "date": "1914-08-26",
+      "place": {
+        "en": "Kamina, Togoland",
+        "tr": "Kamina, Togo"
+      },
+      "front": "africa",
+      "importance": 1,
+      "title": {
+        "en": "Togoland, the first German colony to fall",
+        "tr": "Togo: ilk düşen Alman sömürgesi"
+      },
+      "body": {
+        "en": "Germany's colonies were linked to Berlin by a chain of powerful wireless stations. The most important in Africa stood at Kamina, in Togoland, a narrow colony on the Gulf of Guinea. The German acting governor proposed that the colony stay neutral, but Britain and France wanted the station silenced. In early August the Gold Coast Regiment, West African soldiers led by British officers, crossed from the west, and French colonial troops from Dahomey from the east. The Germans, with only a few hundred police and settlers, fell back towards Kamina. After some sharp skirmishes they blew up the wireless masts on the night of 24–25 August and surrendered on 26 August. Togoland was the first German colony to fall. Britain and France divided it between them, a partition that still shapes the border between Ghana and Togo.",
+        "tr": "Almanya'nın sömürgeleri Berlin'e güçlü telsiz istasyonlarından oluşan bir zincirle bağlıydı. Afrika'daki en önemli istasyon, Gine Körfezi kıyısında dar bir sömürge olan Togo'daki Kamina'daydı. Sömürgenin vekil valisi Togo'nun tarafsız kalmasını önerdi, ama İngiltere ile Fransa istasyonun susturulmasını istiyordu. Ağustos başında İngiliz subayların komutasındaki Batı Afrikalı askerlerden oluşan Gold Coast Alayı batıdan, Dahomey'deki Fransız sömürge birlikleri de doğudan sınırı geçti. Yalnızca birkaç yüz polis ve yerleşimciden oluşan bir kuvvete sahip Almanlar Kamina'ya doğru çekildi. Birkaç sert çatışmadan sonra 24'ü 25 Ağustos'a bağlayan gece telsiz direklerini havaya uçurdular ve 26 Ağustos'ta teslim oldular. Togo, düşen ilk Alman sömürgesiydi. İngiltere ve Fransa onu aralarında paylaştı; bu paylaşım bugün de Gana ile Togo arasındaki sınırı belirliyor."
+      }
+    },
+    {
+      "date": "1914-08-26/1914-08-30",
+      "place": {
+        "en": "Tannenberg (Stębark), East Prussia",
+        "tr": "Tannenberg (Stębark), Doğu Prusya"
+      },
+      "front": "eastern",
+      "importance": 3,
+      "title": {
+        "en": "Tannenberg: a Russian army destroyed",
+        "tr": "Tannenberg: Bir Rus ordusunun yok oluşu"
+      },
+      "body": {
+        "en": "After Gumbinnen, Rennenkampf's army moved west only slowly, while Samsonov's Second Army pushed north into East Prussia, tired, hungry and poorly supplied. The Russians sent many radio orders uncoded, and the Germans listened. Hindenburg and Ludendorff, carrying out a plan largely prepared by the Eighth Army's operations officer, Lieutenant Colonel Max Hoffmann, left a thin screen facing Rennenkampf and turned almost everything against Samsonov, moving one corps by rail. From 26 August German corps closed on both of Samsonov's flanks, and by 29 August his centre was trapped in the forests. About 92,000 Russians were captured and tens of thousands killed or wounded, against German losses a fraction of that size. On the night of 29–30 August Samsonov walked away from his staff into the woods and shot himself. The Germans named the victory after nearby Tannenberg, where Poles and Lithuanians had defeated the Teutonic Knights in 1410. It made Hindenburg a national idol and Ludendorff his indispensable partner.",
+        "tr": "Gumbinnen'den sonra Rennenkampf'ın ordusu batıya ağır ağır ilerlerken, Samsonov'un İkinci Ordusu yorgun, aç ve ikmali bozuk hâlde kuzeye, Doğu Prusya'nın içlerine yürüdü. Ruslar pek çok telsiz emrini şifresiz gönderiyor, Almanlar da dinliyordu. Hindenburg ve Ludendorff, büyük ölçüde Sekizinci Ordu harekât şubesi müdürü Yarbay Max Hoffmann'ın hazırladığı planı uygulayarak Rennenkampf'ın karşısında ince bir perde bıraktı, bir kolorduyu demiryoluyla taşıyarak bütün ağırlığı Samsonov'a yöneltti. 26 Ağustos'tan itibaren Alman kolorduları Samsonov'un iki kanadını da sardı; 29 Ağustos'ta Rus merkezi ormanlarda kıskaca alınmıştı. Yaklaşık 92.000 Rus esir düştü, on binlercesi öldü ya da yaralandı; Alman kayıpları bunun küçük bir kesriydi. 29'u 30 Ağustos'a bağlayan gece Samsonov kurmaylarından ayrılıp ormana yürüdü ve kendini vurdu. Almanlar zafere, 1410'da Töton Şövalyeleri'nin Lehler ve Litvanyalılar karşısında yenildiği yakındaki Tannenberg köyünün adını verdi. Bu zafer Hindenburg'u ulusal bir kahramana, Ludendorff'u da onun vazgeçilmez ortağına dönüştürdü."
+      }
+    },
+    {
+      "date": "1914-08-28",
+      "place": {
+        "en": "Heligoland Bight, North Sea",
+        "tr": "Helgoland Körfezi, Kuzey Denizi"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "The Battle of Heligoland Bight",
+        "tr": "Helgoland Körfezi Muharebesi"
+      },
+      "body": {
+        "en": "Britain's Grand Fleet and Germany's High Seas Fleet, the two great battle fleets built during the pre-war naval race, spent August watching each other across the North Sea. Commodores Reginald Tyrwhitt and Roger Keyes planned a raid on the German destroyer patrols around the island of Heligoland, off the German coast. On the hazy morning of 28 August British light cruisers and destroyers attacked. The fight became confused, and several British ships were in trouble when Vice Admiral David Beatty brought his battlecruisers in at high speed. They sank three German light cruisers, *Mainz*, *Cöln* and *Ariadne*, and a destroyer. About 700 German sailors died and more than 300 were captured, among them a son of Grand Admiral Alfred von Tirpitz; the British lost 35 men killed and no ships. The victory owed as much to luck as to planning, but its effect lasted: the Kaiser ordered his admirals to avoid risks, and the High Seas Fleet stayed in harbour.",
+        "tr": "Savaş öncesindeki deniz silahlanma yarışında kurulan iki büyük filo, İngiliz Büyük Filosu ile Alman Açık Deniz Filosu, Ağustos ayını Kuzey Denizi'nin iki yakasından birbirini gözleyerek geçirdi. Komodor Reginald Tyrwhitt ve Roger Keyes, Alman kıyısı açığındaki Helgoland adası çevresinde devriye gezen Alman muhriplerine bir baskın planladı. 28 Ağustos'un puslu sabahında İngiliz hafif kruvazörleri ve muhripleri saldırdı. Çarpışma karmakarışık bir hâl aldı; birkaç İngiliz gemisi zor durumdayken Koramiral David Beatty muharebe kruvazörleriyle tam yolla savaş alanına girdi. Üç Alman hafif kruvazörü, Mainz, Cöln ve Ariadne, ile bir muhrip batırıldı. Yaklaşık 700 Alman denizci öldü, aralarında Büyükamiral Alfred von Tirpitz'in oğlunun da bulunduğu 300'den fazla denizci esir düştü; İngilizler ise 35 ölü verdi, hiç gemi kaybetmedi. Zafer, plan kadar şansın da eseriydi, ama etkisi kalıcı oldu: Kayzer amirallerine risk almamalarını emretti ve Açık Deniz Filosu limanda kaldı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "By 31 August the Allies were in full retreat across northern France. On the German right, Kluck's First Army had crossed the Somme and reached the Oise, and was turning south-east to chase the French Fifth Army, which had struck back at Guise on 29 August. Joffre was moving divisions from Lorraine to form a new Sixth Army near Paris. The Belgian army had withdrawn into the fortress of Antwerp.",
+        "tr": "31 Ağustos'ta Müttefikler kuzey Fransa'da tam bir geri çekiliş içindeydi. Alman sağ kanadında Kluck'un Birinci Ordusu Somme'u geçip Oise'a ulaşmış, 29 Ağustos'ta Guise'de karşı taarruza geçen Fransız Beşinci Ordusu'nu kovalamak için güneydoğuya dönüyordu. Joffre, Paris yakınında yeni bir Altıncı Ordu kurmak için Lorraine'den tümenler çekiyordu. Belçika ordusu Anvers kalesine çekilmişti."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "East Prussia was safe for Germany. Samsonov's army had ceased to exist, and Hindenburg was turning north-east against Rennenkampf reinforced by the two corps arriving from France. In Galicia the picture was reversed: Austria-Hungary's northern armies were still pushing into Russian Poland, but its eastern flank had collapsed on the Gnila Lipa and Russian armies were closing on Lemberg.",
+        "tr": "Doğu Prusya Almanya için güvendeydi. Samsonov'un ordusu yok olmuştu; Hindenburg, Fransa'dan gelmekte olan iki kolordunun da desteğiyle kuzeydoğuya, Rennenkampf'a yöneliyordu. Galiçya'da tablo tersineydi: Avusturya-Macaristan'ın kuzeydeki orduları Rus Polonyası'nda ilerlemeyi sürdürüyordu, ama doğu kanadı Gnila Lipa'da çökmüştü ve Rus orduları Lemberg'e yaklaşıyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "Serbia had cleared its territory after the victory at Cer, but its army was short of shells, rifles, boots and doctors. Montenegro had joined Serbia in the war on Austria-Hungary. Potiorek, stung by defeat and pressed by Vienna, was preparing a second invasion across the Drina for September.",
+        "tr": "Sırbistan, Cer zaferinden sonra topraklarını işgalciden temizlemişti; ama ordusu mermi, tüfek, postal ve doktor sıkıntısı çekiyordu. Karadağ da Avusturya-Macaristan'a karşı Sırbistan'ın yanında savaşa girmişti. Yenilgiyle sarsılan ve Viyana'nın baskısı altındaki Potiorek, Eylül için Drina üzerinden ikinci bir işgal hazırlıyordu."
+      }
+    },
+    {
+      "front": "naval",
+      "text": {
+        "en": "Britain held the ocean routes and had begun a distant blockade of Germany from the Channel and the northern North Sea. After Heligoland Bight the High Seas Fleet stayed in port. German cruisers still roamed: Admiral von Spee's East Asia Squadron was crossing the Pacific, and *Emden* and *Königsberg* threatened Allied shipping in the Indian Ocean.",
+        "tr": "İngiltere okyanus yollarını kontrol ediyor, Manş'tan ve Kuzey Denizi'nin kuzeyinden Almanya'ya uzaktan abluka uygulamaya başlamıştı. Helgoland Körfezi'nden sonra Alman Açık Deniz Filosu limandan çıkmadı. Alman kruvazörleri ise hâlâ denizlerdeydi: Amiral von Spee'nin Doğu Asya Filosu Pasifik'i geçiyor, Emden ve Königsberg Hint Okyanusu'nda Müttefik ticaret gemilerini tehdit ediyordu."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "Togoland had fallen. British and French columns were moving against Kamerun (Cameroon), South Africa had agreed to invade German South West Africa, and a British cruiser had shelled Dar es Salaam in German East Africa. There, Lieutenant Colonel Paul von Lettow-Vorbeck was preparing a long guerrilla war with African *askari* soldiers.",
+        "tr": "Togo düşmüştü. İngiliz ve Fransız birlikleri Kamerun'a karşı harekete geçmiş, Güney Afrika, Alman Güneybatı Afrikası'nı işgal etmeyi kabul etmişti; bir İngiliz kruvazörü de Alman Doğu Afrikası'ndaki Darüsselam'ı topa tutmuştu. Orada Yarbay Paul von Lettow-Vorbeck, Afrikalı askari askerleriyle uzun bir gerilla savaşına hazırlanıyordu."
+      }
+    },
+    {
+      "front": "asia-pacific",
+      "text": {
+        "en": "Japan was at war with Germany and preparing to besiege Tsingtao. New Zealand troops occupied German Samoa without resistance on 29 August, and an Australian naval and military force was sailing for German New Guinea and its wireless stations.",
+        "tr": "Japonya Almanya ile savaştaydı ve Tsingtao kuşatmasına hazırlanıyordu. Yeni Zelanda birlikleri 29 Ağustos'ta Alman Samoası'nı direnişle karşılaşmadan işgal etti; Avustralya'nın deniz ve kara kuvvetlerinden oluşan bir seferî birliği de Alman Yeni Gine'sine ve oradaki telsiz istasyonlarına doğru yola çıkmıştı."
+      }
+    },
+    {
+      "front": "home-front",
+      "text": {
+        "en": "In every capital old enemies closed ranks: France proclaimed a *union sacrée* (sacred union), Germany a *Burgfrieden* (castle peace). In Britain, Lord Kitchener, the new war minister, called for 100,000 volunteers and warned that the war would be long; after news of Mons and the retreat reached the papers, crowds besieged the recruiting offices.",
+        "tr": "Her başkentte eski rakipler saflarını sıklaştırdı: Fransa'da “kutsal birlik” (union sacrée), Almanya'da “kale barışı” (Burgfrieden) ilan edildi. İngiltere'de yeni Savaş Bakanı Lord Kitchener 100.000 gönüllü çağırdı ve savaşın uzun süreceği uyarısında bulundu; Mons ve geri çekiliş haberleri gazetelere düşünce askerlik şubelerinin önünde kuyruklar oluştu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Mobilisation, a secret alliance and two warships",
+      "tr": "Seferberlik, gizli ittifak ve iki savaş gemisi"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, August 1914 was a month of hidden commitments behind a screen of neutrality. The empire had lost almost all its European provinces in the Balkan Wars of 1912–13, and its Unionist leaders, above all Enver, Talat and Cemal, feared that isolation would mean partition by the Great Powers. Having failed to win an alliance with Britain, France or Russia, they turned to Germany. The treaty signed on 2 August was secret; the public heard only of general mobilisation and armed neutrality.\n\nMobilisation emptied villages at harvest time. Reservists walked for days to their depots, and animals, carts and grain were requisitioned. Trade stalled as shipping stopped and credit dried up. In Anatolian and Arab villages alike, *seferberlik* became a word for long absence, requisition and, later, hunger.\n\nPublic anger was aimed at Britain. The Royal Navy had taken over the dreadnoughts *Sultan Osman I* and *Reşadiye*, built for the Ottoman navy in British yards, just as Ottoman sailors under Rauf (Orbay) Bey waited in England to bring one home. Patriotic campaigns had raised donations for the fleet, and stories of women giving their jewellery, even their hair, are still retold. Recent research shows that the ships were paid for mainly with loans, but the sense of betrayal was real. So when *Goeben* and *Breslau* arrived on 10 August and were ‘bought’ on 16 August, the news was greeted with joy.\n\nBehind the scenes the leadership was divided. Enver and Talat leaned towards Germany. Grand Vizier Said Halim and Finance Minister Cavid Bey wanted to stay out of the war for as long as possible, and Cemal hesitated. Talat and Halil (Menteşe) travelled to Bucharest and Sofia to sound out Romania and Bulgaria, and Enver even raised with Russia's military attaché the idea of an Ottoman–Russian alliance, most likely to gain time. Meanwhile German officers, sailors and technicians began arriving by rail to strengthen the defences of the Straits.",
+      "tr": "Ağustos 1914, Osmanlı Devleti için tarafsızlık perdesinin ardında gizli taahhütlerin ayıydı. İmparatorluk 1912-13 Balkan Savaşları'nda Avrupa'daki topraklarının neredeyse tamamını kaybetmişti. Başta Enver, Talat ve Cemal olmak üzere İttihatçı liderler, yalnız kalmanın büyük devletler arasında paylaşılmak anlamına geleceğinden korkuyordu. İngiltere, Fransa ya da Rusya ile ittifak kuramayınca Almanya'ya yöneldiler. 2 Ağustos'ta imzalanan antlaşma gizliydi; halk yalnızca seferberliği ve silahlı tarafsızlığı duydu.\n\nSeferberlik, köyleri hasat mevsiminde boşalttı. Yedek askerler birliklerine ulaşmak için günlerce yürüdü; hayvanlara, arabalara ve tahıla el konuldu. Gemiler durup kredi kuruyunca ticaret felç oldu. Anadolu'da da Arap vilayetlerinde de “seferberlik” kelimesi uzun ayrılıkların, el koymaların ve sonraları açlığın adı oldu.\n\nKamuoyunun öfkesi İngiltere'ye yönelmişti. Kraliyet Donanması, Osmanlı donanması için İngiliz tezgâhlarında yapılan Sultan Osman-ı Evvel ve Reşadiye zırhlılarına, Rauf (Orbay) Bey komutasındaki Osmanlı denizcileri gemilerden birini teslim almak için İngiltere'de beklerken el koymuştu. Donanma için vatanseverlik kampanyalarıyla bağışlar toplanmıştı; takılarını, hatta saçlarını bağışlayan kadınların hikâyeleri bugün de anlatılır. Son araştırmalar gemilerin bedelinin büyük ölçüde kredilerle ödendiğini gösteriyor, ama duyulan ihanet duygusu gerçekti. Bu yüzden Goeben ve Breslau 10 Ağustos'ta gelip 16 Ağustos'ta “satın alındığında” haber sevinçle karşılandı.\n\nPerde arkasında yönetim bölünmüştü. Enver ve Talat Almanya'ya yakındı. Sadrazam Said Halim Paşa ve Maliye Nazırı Cavid Bey savaşın dışında olabildiğince uzun kalmak istiyor, Cemal Paşa ise kararsız duruyordu. Talat ve Halil (Menteşe) Beyler, Romanya ve Bulgaristan'ın nabzını yoklamak için Bükreş'e ve Sofya'ya gitti. Enver Paşa ise, büyük olasılıkla zaman kazanmak için, Rus askerî ataşesine bir Osmanlı-Rus ittifakı fikrini bile açtı. Bu arada Boğazlar'ın savunmasını güçlendirmek için Alman subayları, denizcileri ve teknisyenleri demiryoluyla İstanbul'a gelmeye başladı."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Mustafa Aksakal",
+      "work": "The Ottoman Road to War in 1914 (2008)",
+      "text": {
+        "en": "Aksakal argues that the Ottoman leaders were neither German puppets nor tricked into war by the Goeben affair. Frightened of partition after the Balkan Wars, they actively searched for a Great Power ally and found only Germany willing. For Enver, Talat and their circle, the alliance offered a way out of diplomatic isolation and foreign tutelage, including the hated capitulations. Entering the war was, in his reading, a deliberate if desperate choice made in Constantinople.",
+        "tr": "Aksakal'a göre Osmanlı liderleri ne Almanya'nın kuklasıydı ne de Goeben olayıyla kandırılarak savaşa sürüklendiler. Balkan Savaşları'ndan sonra paylaşılma korkusu yaşayan liderler bir büyük devletle ittifakı etkin biçimde aradılar ve buna yalnızca Almanya razı oldu. Enver, Talat ve çevreleri için ittifak, diplomatik yalnızlıktan ve nefret edilen kapitülasyonlar dahil yabancı vesayetten kurtulmanın yoluydu. Aksakal'ın yorumunda savaşa girmek, İstanbul'da verilmiş bilinçli ama çaresiz bir karardı."
+      }
+    },
+    {
+      "historian": "John Horne and Alan Kramer",
+      "work": "German Atrocities, 1914: A History of Denial (2001)",
+      "text": {
+        "en": "Working through German, Belgian and French records, Horne and Kramer showed that about 6,500 civilians were deliberately killed in 1914 and that there was no organised Belgian *franc-tireur* resistance. The killings grew out of a collective delusion in the German army, fed by memories of 1870, fear, exhaustion and friendly fire, and were then covered by official denial. Allied propaganda invented lurid details, which later made many people doubt that the massacres had happened at all.",
+        "tr": "Alman, Belçika ve Fransız kayıtlarını inceleyen Horne ve Kramer, 1914'te yaklaşık 6.500 sivilin kasten öldürüldüğünü ve örgütlü bir Belçika franc-tireur direnişinin bulunmadığını gösterdi. Cinayetler, Alman ordusunda 1870 hatıraları, korku, bitkinlik ve dost ateşiyle beslenen kolektif bir yanılsamadan doğmuş, ardından resmî inkârla örtülmüştü. İtilaf propagandası ise dehşet verici ayrıntılar uydurdu; bu da sonraları pek çok kişinin katliamların hiç yaşanmadığını düşünmesine yol açtı."
+      }
+    },
+    {
+      "historian": "Terence Zuber; Annika Mombauer",
+      "work": "Zuber, Inventing the Schlieffen Plan (2002); Mombauer, Helmuth von Moltke and the Origins of the First World War (2001)",
+      "text": {
+        "en": "Zuber argued that the ‘Schlieffen Plan’, a single master plan to envelop the French armies through Belgium, was largely a post-war construction by German officers who wanted to blame Moltke for defeat. Most specialists, Mombauer among them, reject this: whatever the status of Schlieffen's famous memorandum, German deployment in 1914 clearly aimed at a quick decision against France through Belgium, and Moltke had adapted rather than abandoned that idea.",
+        "tr": "Zuber'e göre, Fransız ordularını Belçika üzerinden kuşatmayı öngören tek bir ana plan olarak anlatılan “Schlieffen Planı”, büyük ölçüde yenilginin faturasını Moltke'ye kesmek isteyen Alman subaylarının savaş sonrası kurgusuydu. Mombauer'in de aralarında bulunduğu uzmanların çoğu bu görüşü reddeder: Schlieffen'in ünlü muhtırasının niteliği ne olursa olsun, Almanya'nın 1914'teki yığınağı açıkça Belçika üzerinden Fransa'ya karşı hızlı bir sonuç almayı hedefliyordu; Moltke bu fikri terk etmemiş, uyarlamıştı."
+      }
+    },
+    {
+      "historian": "Barbara Tuchman",
+      "work": "The Guns of August (1962)",
+      "text": {
+        "en": "Tuchman's classic narrative of the war's first month argued that its outcome fixed the pattern of everything that followed. She gave the escape of Goeben and Breslau a central place, as the event that helped bring the Ottoman Empire into the war, cut Russia off through the Straits and led on to Gallipoli. Later historians accept its importance but stress that the Ottoman decision was made in Constantinople, not forced by two ships alone.",
+        "tr": "Tuchman, savaşın ilk ayını anlatan klasik eserinde bu ayın sonucunun sonraki her şeyin kalıbını belirlediğini savundu. Goeben ve Breslau'nun kaçışına merkezi bir yer verdi: Ona göre bu olay Osmanlı Devleti'nin savaşa girmesine katkıda bulunmuş, Boğazlar yoluyla Rusya'yı dünyadan koparmış ve Çanakkale'ye giden yolu açmıştı. Sonraki tarihçiler olayın önemini kabul eder, ama Osmanlı kararının iki gemi tarafından dayatılmadığını, İstanbul'da verildiğini vurgular."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "French soldiers killed on 22 August 1914",
+        "tr": "22 Ağustos 1914'te ölen Fransız askeri"
+      },
+      "value": {
+        "en": "about 27,000",
+        "tr": "yaklaşık 27.000"
+      },
+      "note": {
+        "en": "The deadliest day in French military history.",
+        "tr": "Fransız askerî tarihinin en kanlı günü."
+      }
+    },
+    {
+      "label": {
+        "en": "Russian prisoners taken at Tannenberg",
+        "tr": "Tannenberg'de esir alınan Rus askeri"
+      },
+      "value": {
+        "en": "about 92,000",
+        "tr": "yaklaşık 92.000"
+      },
+      "note": {
+        "en": "Tens of thousands more were killed or wounded; estimates vary.",
+        "tr": "On binlercesi de öldü ya da yaralandı; tahminler farklıdır."
+      }
+    },
+    {
+      "label": {
+        "en": "Civilians killed by German troops in Belgium and France, Aug–Oct 1914",
+        "tr": "Ağustos-Ekim 1914'te Belçika ve Fransa'da Alman askerlerince öldürülen sivil"
+      },
+      "value": {
+        "en": "about 6,500",
+        "tr": "yaklaşık 6.500"
+      },
+      "note": {
+        "en": "Horne and Kramer's count; 674 died at Dinant on 23 August, 248 at Leuven.",
+        "tr": "Horne ve Kramer'in hesabı; 23 Ağustos'ta Dinant'ta 674, Leuven'de 248 kişi öldürüldü."
+      }
+    },
+    {
+      "label": {
+        "en": "Books lost when Leuven's university library burned",
+        "tr": "Leuven Üniversitesi kütüphanesi yanarken yok olan kitap"
+      },
+      "value": {
+        "en": "about 230,000",
+        "tr": "yaklaşık 230.000"
+      },
+      "note": {
+        "en": "Including medieval manuscripts and early printed books; some estimates are higher.",
+        "tr": "Ortaçağ yazmaları ve ilk basma kitaplar dahil; bazı tahminler daha yüksektir."
+      }
+    },
+    {
+      "label": {
+        "en": "Forts in the ring around Liège",
+        "tr": "Liège'i çevreleyen tabya sayısı"
+      },
+      "value": {
+        "en": "12",
+        "tr": "12"
+      },
+      "note": {
+        "en": "The last surrendered on 16 August, after the siege guns arrived.",
+        "tr": "Sonuncusu, kuşatma topları geldikten sonra 16 Ağustos'ta teslim oldu."
+      }
+    },
+    {
+      "label": {
+        "en": "British casualties at Mons / at Le Cateau",
+        "tr": "Mons'ta / Le Cateau'da İngiliz kaybı"
+      },
+      "value": {
+        "en": "about 1,600 / about 7,800",
+        "tr": "yaklaşık 1.600 / yaklaşık 7.800"
+      },
+      "note": {
+        "en": "Killed, wounded, missing and captured.",
+        "tr": "Ölü, yaralı, kayıp ve esir toplamı."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman dreadnoughts taken over by Britain",
+        "tr": "İngiltere'nin el koyduğu Osmanlı zırhlısı"
+      },
+      "value": {
+        "en": "2",
+        "tr": "2"
+      },
+      "note": {
+        "en": "Sultan Osman I became HMS Agincourt; Reşadiye became HMS Erin.",
+        "tr": "Sultan Osman-ı Evvel HMS Agincourt, Reşadiye ise HMS Erin adını aldı."
+      }
+    },
+    {
+      "label": {
+        "en": "Dead at Heligoland Bight, German / British",
+        "tr": "Helgoland Körfezi'nde ölen Alman / İngiliz denizci"
+      },
+      "value": {
+        "en": "about 700 / 35",
+        "tr": "yaklaşık 700 / 35"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Sir Edward Grey, British Foreign Secretary",
+        "tr": "Sir Edward Grey, İngiltere Dışişleri Bakanı"
+      },
+      "text": {
+        "en": "The lamps are going out all over Europe; we shall not see them lit again in our life-time.",
+        "tr": "Avrupa'nın her yerinde lambalar sönüyor; ömrümüz boyunca onların yeniden yandığını görmeyeceğiz."
+      },
+      "date": "1914-08-03",
+      "source": "Viscount Grey of Fallodon, Twenty-Five Years, 1892–1916 (1925), vol. 2, p. 20; Grey gives the words as his friend (J. A. Spender) remembered them",
+      "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "Sir Edward Grey, in the House of Commons",
+        "tr": "Sir Edward Grey, Avam Kamarası'nda"
+      },
+      "text": {
+        "en": "For us, with a powerful Fleet, which we believe able to protect our commerce, to protect our shores, and to protect our interests, if we are engaged in war, we shall suffer but little more than we shall suffer even if we stand aside.",
+        "tr": "Ticaretimizi, kıyılarımızı ve çıkarlarımızı koruyabileceğine inandığımız güçlü bir donanmaya sahip olan bizler, savaşa girersek, kenarda dursak da çekeceğimizden pek fazlasını çekmeyeceğiz."
+      },
+      "date": "1914-08-03",
+      "source": "House of Commons Debates (Hansard), 3 August 1914, vol. 65",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Theobald von Bethmann Hollweg, German Chancellor, to the Reichstag",
+        "tr": "Theobald von Bethmann Hollweg, Alman Başbakanı, Reichstag'da"
+      },
+      "text": {
+        "en": "We are now in a state of self-defence, and necessity knows no law! … The wrong, I speak openly, the wrong that we are committing we will try to make good as soon as our military goal has been reached.",
+        "tr": "Şu anda meşru müdafaa hâlindeyiz ve zaruret kanun tanımaz! … Açıkça söylüyorum, işlediğimiz bu haksızlığı, askerî hedefimize ulaşır ulaşmaz telafi etmeye çalışacağız."
+      },
+      "original": "Wir sind jetzt in der Notwehr; und Not kennt kein Gebot! … Das Unrecht – ich spreche offen –, das Unrecht, das wir damit tun, werden wir wieder gutzumachen suchen, sobald unser militärisches Ziel erreicht ist.",
+      "date": "1914-08-04",
+      "source": "Stenographische Berichte über die Verhandlungen des Reichstags, session of 4 August 1914",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Bethmann Hollweg, as reported by Ambassador Sir Edward Goschen",
+        "tr": "Bethmann Hollweg, Büyükelçi Sir Edward Goschen'in aktarımıyla"
+      },
+      "text": {
+        "en": "Just for a word—‘neutrality,’ a word which in war time had so often been disregarded—just for a scrap of paper Great Britain was going to make war on a kindred nation who desired nothing better than to be friends with her.",
+        "tr": "Sırf bir kelime uğruna, savaş zamanında pek çok kez hiçe sayılmış “tarafsızlık” kelimesi uğruna, sırf bir kâğıt parçası uğruna Büyük Britanya, onunla dost olmaktan başka bir şey istemeyen akraba bir millete savaş açacaktı."
+      },
+      "date": "1914-08-04",
+      "source": "Goschen to Grey, dispatch of 6 August 1914, published by the British government; text at gwpda.org/1914/paperscrap.html",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "Raymond Poincaré, President of France, message to Parliament",
+        "tr": "Raymond Poincaré, Fransa Cumhurbaşkanı, Parlamento'ya mesaj"
+      },
+      "text": {
+        "en": "She will be heroically defended by all her sons, whose sacred union nothing will break in the face of the enemy.",
+        "tr": "Fransa'yı bütün evlatları kahramanca savunacak; düşman karşısında onların kutsal birliğini hiçbir şey bozamayacak."
+      },
+      "original": "Elle sera héroïquement défendue par tous ses fils, dont rien ne brisera devant l'ennemi l'union sacrée.",
+      "date": "1914-08-04",
+      "source": "Poincaré's message to the Senate and Chamber of Deputies, read on 4 August 1914 (Journal officiel)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Winston Churchill, First Lord of the Admiralty in 1914, writing later",
+        "tr": "Winston Churchill, 1914'te Deniz Bakanı, yıllar sonra yazdığı eserinde"
+      },
+      "text": {
+        "en": "…more slaughter, more misery and more ruin than has ever before been borne within the compass of a ship.",
+        "tr": "…daha önce hiçbir geminin gövdesine sığmamış kadar çok katliam, çok sefalet ve çok yıkım."
+      },
+      "date": "1923",
+      "source": "Winston S. Churchill, The World Crisis, vol. 1 (1923), on what Goeben brought to the Middle East",
+      "reliability": "memoir"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Angels appeared at Mons to protect the retreating British.",
+        "tr": "Mons'ta geri çekilen İngilizleri korumak için melekler göründü."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The story began as fiction. On 29 September 1914 the London *Evening News* published Arthur Machen's short story ‘The Bowmen’, in which ghostly archers from Agincourt shoot down Germans at Mons. Parish magazines and readers retold it as fact, and by 1915 supposed witnesses described angels. Machen insisted that he had made it up, and no account written during the battle mentions any such vision.",
+        "tr": "Hikâye bir kurgu olarak doğdu. 29 Eylül 1914'te Londra'daki Evening News gazetesi, Arthur Machen'in, Agincourt'tan gelen hayalet okçuların Mons'ta Almanları vurduğu “Okçular” (The Bowmen) adlı öyküsünü yayımladı. Kilise bültenleri ve okurlar bunu gerçek diye anlattı; 1915'e gelindiğinde sözde tanıklar melekler gördüğünü anlatıyordu. Machen hikâyeyi kendisinin uydurduğunu ısrarla söyledi; muharebe sırasında yazılmış hiçbir kayıtta böyle bir görüntüden söz edilmez."
+      }
+    },
+    {
+      "claim": {
+        "en": "In August 1914 everyone expected the war to be over by Christmas.",
+        "tr": "Ağustos 1914'te herkes savaşın Noel'e kadar biteceğini sanıyordu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Many soldiers and civilians hoped for a short war, and armies planned for quick decisions. But some leaders feared otherwise. Lord Kitchener told the British cabinet that the war would last at least three years and would need armies of millions. Moltke himself had warned before 1914 that a great-power war could become a long and exhausting struggle. Hope for a short war was common; certainty was not.",
+        "tr": "Pek çok asker ve sivil kısa bir savaş umuyordu; ordular da hızlı sonuç almaya göre plan yapmıştı. Ama bazı liderler farklı düşünüyordu. Lord Kitchener, İngiliz kabinesine savaşın en az üç yıl süreceğini ve milyonluk ordular gerektireceğini söyledi. Moltke'nin kendisi de 1914'ten önce, büyük devletler arasındaki bir savaşın uzun ve yıpratıcı bir mücadeleye dönüşebileceği uyarısında bulunmuştu. Kısa savaş umudu yaygındı; kesinlik değil."
+      }
+    },
+    {
+      "claim": {
+        "en": "The Kaiser ordered his army to destroy Britain's ‘contemptible little army’.",
+        "tr": "Kayzer, ordusuna İngiltere'nin “aşağılık küçük ordusunu” yok etmesini emretti."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "British veterans of 1914 proudly called themselves the ‘Old Contemptibles’, after an order Wilhelm II supposedly issued on 19 August. No copy of such an order has been found in German records, and the Kaiser denied issuing it. Many historians think the text was a British propaganda invention or a garbled translation. The nickname the veterans adopted was real; the order probably was not.",
+        "tr": "1914'ün İngiliz gazileri kendilerine gururla “Eski Aşağılıklar” (Old Contemptibles) adını verdi; bu ad, II. Wilhelm'in 19 Ağustos'ta verdiği söylenen bir emirden geliyordu. Alman kayıtlarında böyle bir emrin hiçbir nüshası bulunamadı ve Kayzer böyle bir emir verdiğini inkâr etti. Pek çok tarihçi metnin bir İngiliz propaganda uydurması ya da bozuk bir çeviri olduğunu düşünür. Gazilerin benimsediği lakap gerçekti; emir ise büyük olasılıkla değildi."
+      }
+    },
+    {
+      "claim": {
+        "en": "The escape of Goeben and Breslau forced the Ottoman Empire into the war.",
+        "tr": "Goeben ve Breslau'nun kaçışı Osmanlı Devleti'ni savaşa girmeye zorladı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The alliance with Germany was signed on 2 August, eight days before the ships arrived, and the Ottoman side had sought it. The ships did strengthen the war party, angered the public against Britain after the dreadnought seizures and gave Germany a weapon inside the Straits. The Black Sea raid that finally brought war at the end of October was carried out by Souchon with Enver's secret backing. The ships made war likelier; they did not decide it alone.",
+        "tr": "Almanya ile ittifak, gemiler gelmeden sekiz gün önce, 2 Ağustos'ta imzalanmıştı ve bu ittifakı Osmanlı tarafı aramıştı. Gemiler savaş yanlılarını güçlendirdi, zırhlılara el konulmasından sonra kamuoyunu İngiltere'ye karşı daha da öfkelendirdi ve Almanya'ya Boğazlar'ın içinde bir silah verdi. Ekim sonunda savaşı fiilen başlatan Karadeniz baskınını Souchon, Enver Paşa'nın gizli desteğiyle yaptı. Gemiler savaşı daha olası kıldı; ama savaş kararını tek başlarına vermediler."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Sir Edward Grey",
+        "tr": "Sir Edward Grey"
+      },
+      "role": {
+        "en": "British Foreign Secretary; made the case for war to the Commons on 3 August.",
+        "tr": "İngiltere Dışişleri Bakanı; 3 Ağustos'ta savaşın gerekçesini Avam Kamarası'na anlattı."
+      }
+    },
+    {
+      "name": {
+        "en": "Theobald von Bethmann Hollweg",
+        "tr": "Theobald von Bethmann-Hollweg"
+      },
+      "role": {
+        "en": "German Chancellor; called the invasion of Belgium a wrong; the ‘scrap of paper’ remark.",
+        "tr": "Alman Başbakanı; Belçika'nın işgalini haksızlık diye niteledi; “kâğıt parçası” sözünün sahibi."
+      }
+    },
+    {
+      "name": {
+        "en": "Helmuth von Moltke (the Younger)",
+        "tr": "Helmuth von Moltke (Genç)"
+      },
+      "role": {
+        "en": "Chief of the German General Staff; directed the invasion of Belgium and France.",
+        "tr": "Alman Genelkurmay Başkanı; Belçika ve Fransa'nın işgalini yönetti."
+      }
+    },
+    {
+      "name": {
+        "en": "Joseph Joffre",
+        "tr": "Joseph Joffre"
+      },
+      "role": {
+        "en": "French commander-in-chief; author of Plan XVII; kept his nerve during the retreat.",
+        "tr": "Fransız Başkomutanı; 17 Numaralı Plan'ın sahibi; geri çekiliş sırasında soğukkanlılığını korudu."
+      }
+    },
+    {
+      "name": {
+        "en": "Wilhelm Souchon",
+        "tr": "Wilhelm Souchon"
+      },
+      "role": {
+        "en": "German rear admiral; took Goeben and Breslau to Constantinople and stayed in command.",
+        "tr": "Alman tuğamiral; Goeben ve Breslau'yu İstanbul'a getirdi ve komutada kaldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Enver Pasha",
+        "tr": "Enver Paşa"
+      },
+      "role": {
+        "en": "Ottoman War Minister, aged 32; champion of the German alliance; let the German ships in.",
+        "tr": "32 yaşındaki Harbiye Nazırı; Alman ittifakının savunucusu; Alman gemilerini Boğaz'a aldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Said Halim Pasha",
+        "tr": "Said Halim Paşa"
+      },
+      "role": {
+        "en": "Grand Vizier and Foreign Minister; signed the secret alliance yet hoped to delay entering the war.",
+        "tr": "Sadrazam ve Hariciye Nazırı; gizli ittifakı imzaladı ama savaşa girmeyi geciktirmek istedi."
+      }
+    },
+    {
+      "name": {
+        "en": "Paul von Hindenburg",
+        "tr": "Paul von Hindenburg"
+      },
+      "role": {
+        "en": "Retired general recalled on 22 August; commander of the Eighth Army at Tannenberg.",
+        "tr": "22 Ağustos'ta göreve çağrılan emekli general; Tannenberg'de Sekizinci Ordu komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Erich Ludendorff",
+        "tr": "Erich Ludendorff"
+      },
+      "role": {
+        "en": "Staff officer who took Liège's citadel; Hindenburg's chief of staff at Tannenberg.",
+        "tr": "Liège iç kalesini alan kurmay subay; Tannenberg'de Hindenburg'un kurmay başkanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Alexander Samsonov",
+        "tr": "Aleksandr Samsonov"
+      },
+      "role": {
+        "en": "Commander of the Russian Second Army; shot himself as it was destroyed.",
+        "tr": "Rus İkinci Ordusu komutanı; ordusu yok edilirken kendini vurdu."
+      }
+    },
+    {
+      "name": {
+        "en": "Sir John French",
+        "tr": "Sir John French"
+      },
+      "role": {
+        "en": "Field marshal commanding the British Expeditionary Force at Mons and in the retreat.",
+        "tr": "Mons'ta ve geri çekilişte İngiliz Seferî Kuvveti'ni yöneten mareşal."
+      }
+    },
+    {
+      "name": {
+        "en": "Stepa Stepanović",
+        "tr": "Stepa Stepanović"
+      },
+      "role": {
+        "en": "Serbian general who won the Battle of Cer; promoted to vojvoda.",
+        "tr": "Cer Muharebesi'ni kazanan Sırp general; vojvoda (mareşal) rütbesine yükseltildi."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Mobilisation (seferberlik)",
+        "tr": "Seferberlik"
+      },
+      "definition": {
+        "en": "Calling up reservists, requisitioning horses and transport, and moving an army by rail to its wartime positions. In 1914 it was seen as a step that made war almost certain.",
+        "tr": "Yedek askerlerin silah altına çağrılması, at ve taşıtlara el konulması ve ordunun demiryoluyla savaş mevzilerine taşınması. 1914'te savaşı neredeyse kesinleştiren bir adım olarak görülüyordu."
+      }
+    },
+    {
+      "term": {
+        "en": "Schlieffen Plan",
+        "tr": "Schlieffen Planı"
+      },
+      "definition": {
+        "en": "Germany's pre-war concept for defeating France quickly with a great wheel through Belgium, then turning east against Russia.",
+        "tr": "Almanya'nın, Belçika üzerinden geniş bir kavisle Fransa'yı hızla yenip sonra doğuya, Rusya'ya dönmeyi öngören savaş öncesi planı."
+      }
+    },
+    {
+      "term": {
+        "en": "Franc-tireur",
+        "tr": "Franc-tireur (serbest nişancı)"
+      },
+      "definition": {
+        "en": "A civilian or irregular fighter. German fear of them, rooted in 1870, fuelled the massacres of Belgian and French civilians in 1914.",
+        "tr": "Düzenli orduya mensup olmayan sivil ya da gayri nizami savaşçı. Almanların 1870'ten kalma bu korkusu, 1914'te Belçikalı ve Fransız sivillerin katledilmesine yol açtı."
+      }
+    },
+    {
+      "term": {
+        "en": "Casus foederis",
+        "tr": "Casus foederis"
+      },
+      "definition": {
+        "en": "Latin for ‘case of the alliance’: the event that obliges an ally to act under a treaty.",
+        "tr": "Latince “ittifak durumu”: Bir antlaşmaya göre müttefiki harekete geçmekle yükümlü kılan olay."
+      }
+    },
+    {
+      "term": {
+        "en": "Battlecruiser",
+        "tr": "Muharebe kruvazörü"
+      },
+      "definition": {
+        "en": "A large warship with battleship-sized guns but thinner armour, built to be fast. Goeben was one.",
+        "tr": "Zırhlı büyüklüğünde toplara ama daha ince bir zırha sahip, hız için yapılmış büyük savaş gemisi. Goeben de böyle bir gemiydi."
+      }
+    },
+    {
+      "term": {
+        "en": "Armed neutrality",
+        "tr": "Silahlı tarafsızlık"
+      },
+      "definition": {
+        "en": "Staying out of a war while mobilising the armed forces, the official Ottoman policy from August to October 1914.",
+        "tr": "Savaşa girmeden silahlı kuvvetleri seferber etme politikası; Osmanlı Devleti'nin Ağustos-Ekim 1914 arasındaki resmî tutumu."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Barbara W. Tuchman",
+      "title": "The Guns of August",
+      "year": "1962",
+      "publisher": "Macmillan"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War, Vol. I: To Arms",
+      "year": "2001",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Mustafa Aksakal",
+      "title": "The Ottoman Road to War in 1914: The Ottoman Empire and the First World War",
+      "year": "2008",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Basic Books"
+    },
+    {
+      "type": "book",
+      "author": "Ulrich Trumpener",
+      "title": "Germany and the Ottoman Empire, 1914–1918",
+      "year": "1968",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Geoffrey Miller",
+      "title": "Superior Force: The Conspiracy behind the Escape of Goeben and Breslau",
+      "year": "1996",
+      "publisher": "University of Hull Press"
+    },
+    {
+      "type": "book",
+      "author": "John Horne and Alan Kramer",
+      "title": "German Atrocities, 1914: A History of Denial",
+      "year": "2001",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Dennis E. Showalter",
+      "title": "Tannenberg: Clash of Empires",
+      "year": "1991",
+      "publisher": "Archon Books"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "Collision of Empires: The War on the Eastern Front in 1914",
+      "year": "2014",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "James Lyon",
+      "title": "Serbia and the Balkan Front, 1914: The Outbreak of the Great War",
+      "year": "2015",
+      "publisher": "Bloomsbury"
+    },
+    {
+      "type": "book",
+      "author": "Max Hastings",
+      "title": "Catastrophe 1914: Europe Goes to War",
+      "year": "2013",
+      "publisher": "William Collins"
+    },
+    {
+      "type": "book",
+      "author": "Terence Zuber",
+      "title": "Inventing the Schlieffen Plan: German War Planning, 1871–1914",
+      "year": "2002",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Annika Mombauer",
+      "title": "Helmuth von Moltke and the Origins of the First World War",
+      "year": "2001",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robert K. Massie",
+      "title": "Castles of Steel: Britain, Germany, and the Winning of the Great War at Sea",
+      "year": "2003",
+      "publisher": "Random House"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Jean-Michel Steg",
+      "title": "Le jour le plus meurtrier de l'histoire de France: 22 août 1914",
+      "year": "2013",
+      "publisher": "Fayard"
+    },
+    {
+      "type": "book",
+      "author": "Viscount Grey of Fallodon",
+      "title": "Twenty-Five Years, 1892–1916",
+      "year": "1925",
+      "publisher": "Hodder & Stoughton"
+    },
+    {
+      "type": "book",
+      "author": "Winston S. Churchill",
+      "title": "The World Crisis, vol. 1: 1911–1914",
+      "year": "1923",
+      "publisher": "Thornton Butterworth"
+    },
+    {
+      "type": "document",
+      "title": "House of Commons Debates, 3 August 1914 (Grey's statement on the European crisis)",
+      "site": "Hansard"
+    },
+    {
+      "type": "web",
+      "title": "4 August 1914: Origin of the Term “A Scrap of Paper” (Goschen's dispatch)",
+      "site": "The World War I Document Archive (GWPDA)",
+      "url": "http://www.gwpda.org/1914/paperscrap.html"
+    },
+    {
+      "type": "web",
+      "title": "Origin of the Term “A Scrap of Paper”",
+      "site": "World War I Document Archive, Brigham Young University Library",
+      "url": "https://wwi.lib.byu.edu/index.php/Origin_of_the_Term_%22A_Scrap_of_Paper%22"
+    },
+    {
+      "type": "web",
+      "title": "Primary Documents: The Scrap of Paper, 4 August 1914",
+      "site": "FirstWorldWar.com",
+      "url": "https://www.firstworldwar.com/source/scrapofpaper2.htm"
+    },
+    {
+      "type": "web",
+      "title": "Saturday, 1 August 1914: Germany declares war on Russia",
+      "site": "OUPblog (Oxford University Press)",
+      "url": "https://blog.oup.com/2014/08/1-august-1914-germany-declares-war-on-russia/"
+    },
+    {
+      "type": "web",
+      "title": "Maurice Paléologue, An Ambassador's Memoirs, ch. II: July 24–August 2, 1914",
+      "site": "Alexander Palace Time Machine",
+      "url": "https://www.alexanderpalace.org/mpmemoirs/2.html"
+    },
+    {
+      "type": "web",
+      "title": "World War I: Declarations of War from Around the Globe",
+      "site": "Law Library of Congress",
+      "url": "https://maint.loc.gov/law/help/digitized-books/world-war-i-declarations/foreign.php"
+    },
+    {
+      "type": "article",
+      "title": "İttifaktan Savaşa: 2 Ağustos 1914 Tarihli Osmanlı-Alman İttifak Anlaşması ve Yansımaları",
+      "site": "Ankara Üniversitesi SBF Dergisi (DergiPark)",
+      "url": "https://dergipark.org.tr/tr/pub/ausbf/issue/63111/809254"
+    },
+    {
+      "type": "web",
+      "title": "Murat Bardakçı: İşte, Osmanlı'nın çökmesine sebep olan 1914'teki “İttifak Anlaşması”nın orijinali",
+      "site": "Habertürk",
+      "url": "https://www.haberturk.com/yazarlar/murat-bardakci/1478595-iste-osmanlinin-cokmesine-sebep-olan-ve-bir-asirdan-buyana-heryerde-aranan-1914teki-ittifak-anlasmasinin-orijinal"
+    },
+    {
+      "type": "web",
+      "title": "Murat Bardakçı: İşte, bize bir imparatorluğa mâlolan 1914'teki o “çok gizli” emrin orijinali",
+      "site": "Habertürk",
+      "url": "https://www.haberturk.com/yazarlar/murat-bardakci/1021591-iste-bize-bir-imparatorluga-mlolan-1914teki-o-cok-gizli-emrin-orijinali"
+    },
+    {
+      "type": "web",
+      "title": "Yavuz ve Midilli Kruvazörü",
+      "site": "Çanakkale Savaşları Ansiklopedisi",
+      "url": "https://canakkalesavaslariansiklopedisi.com/content/yavuz-ve-midilli-kruvazoru/"
+    },
+    {
+      "type": "article",
+      "title": "Osmanlı İmparatorluğu Hizmetinde Breslau (Midilli) Kruvazörü",
+      "site": "Çanakkale Araştırmaları Türk Yıllığı (DergiPark)",
+      "url": "https://dergipark.org.tr/tr/pub/canakkalearastirmalari/article/52890"
+    },
+    {
+      "type": "article",
+      "title": "‘Our Dear Reşadiye’: The Legend and the Loans behind Ottoman Naval Rearmament, 1908–1914",
+      "site": "The International History Review, vol. 44, no. 2",
+      "url": "https://www.tandfonline.com/doi/full/10.1080/07075332.2021.1938634"
+    },
+    {
+      "type": "article",
+      "title": "The Impact of the Confiscation of the Turkish Dreadnoughts by Britain (DergiPark article)",
+      "site": "DergiPark",
+      "url": "https://dergipark.org.tr/tr/download/article-file/45128"
+    },
+    {
+      "type": "web",
+      "title": "Guns of August 1914–2014: “The Terrible ‘Ifs’ Accumulate”: The Escape of the Goeben",
+      "site": "International Churchill Society, Finest Hour 163",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-163/guns-of-august-1914-2014-the-terrible-ifs-accumulate-the-escape-of-the-goeben/"
+    },
+    {
+      "type": "web",
+      "title": "The Escape of the Goeben and Breslau, August 1914",
+      "site": "History Today",
+      "url": "https://www.historytoday.com/archive/escape-goeben-and-breslau-august-1914"
+    },
+    {
+      "type": "web",
+      "title": "Nick Lloyd, The Goeben and ‘Slaughter, Misery and Ruin’",
+      "site": "Nick Lloyd (Substack)",
+      "url": "https://nlloyd.substack.com/p/the-goeben-and-slaughter-misery-and"
+    },
+    {
+      "type": "web",
+      "title": "Court-Martial of Rear-Admiral Troubridge",
+      "site": "The Dreadnought Project",
+      "url": "https://www.dreadnoughtproject.org/tfs/index.php/Court-Martial_of_Rear-Admiral_Troubridge"
+    },
+    {
+      "type": "web",
+      "title": "Admiral Sir Berkeley Milne, The Flight of the Goeben and the Breslau (1921)",
+      "site": "AllWorldWars.com",
+      "url": "https://www.allworldwars.com/The-Flight-of-the-Goeben-and-the-Breslau-by-Admiral-Berkeley-Milne.html"
+    },
+    {
+      "type": "web",
+      "title": "Les bombardements de Bône et Philippeville en 1914",
+      "site": "Centre de Documentation Historique sur l'Algérie (CDHA)",
+      "url": "https://www.cdha.fr/les-bombardements-de-bone-et-philippeville-en-1914"
+    },
+    {
+      "type": "web",
+      "title": "August 22, 1914: The bloodiest day in French military history",
+      "site": "France 24",
+      "url": "https://www.france24.com/en/20140822-august-22-1914-battle-frontiers-bloodiest-day-french-military-history"
+    },
+    {
+      "type": "web",
+      "title": "Battle of the Frontiers (1914)",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/topic/Battle-of-the-Frontiers-1914"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Lamps and the Straits",
+      "tr": "Lambalar ve Boğaz"
+    },
+    "logline": {
+      "en": "As the lamps go out over Europe, two German warships race across the Mediterranean to Constantinople, and their arrival ties the Ottoman Empire's fate to Germany's.",
+      "tr": "Avrupa'da lambalar sönerken iki Alman savaş gemisi Akdeniz'i aşıp İstanbul'a koşar; gelişleri Osmanlı Devleti'nin kaderini Almanya'nınkine bağlar."
+    },
+    "focus": "A two-part film. Part one is a single moment: Grey at his Foreign Office window at dusk on 3 August, the month's defining image of Europe going dark. Part two dramatises the escape of Goeben and Breslau (4–16 August), the development of August 1914 that most directly shaped the Ottoman Empire's future: it put German warships inside the Straits, deepened Ottoman anger at Britain after the dreadnought seizures, and gave the war party the instrument it used in the Black Sea raid of October. The only spoken line is Grey's, from his memoirs; all else is narration and captions based on documents and standard accounts.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "London, the Foreign Office, the Foreign Secretary's room; a tall window looking down on the lamps outside",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1914-08-03",
+        "time": "dusk",
+        "weather": "clear",
+        "visual": "Establishing shot: the dark, heavy mass of the Foreign Office against a violet evening sky; below, a row of street lamps flickers on one by one. Inside, a high-ceilinged room lit by a single green-shaded desk lamp over piles of telegrams. Grey stands at the tall window in silhouette, hands clasped behind his back; his visitor, Spender, stands beside him, hat in hand. Close-up on Grey's tired, short-sighted eyes reflecting the lamps. As he speaks, the camera slowly pulls back through the window into the night, and the frame darkens at its edges.",
+        "cast": [
+          {
+            "id": "grey",
+            "name": "Sir Edward Grey",
+            "look": "British Foreign Secretary, 52, tall and lean, clean-shaven, thinning dark hair, aquiline nose, dark frock coat, high stiff collar; weary, stooping slightly"
+          },
+          {
+            "id": "spender",
+            "name": "J. A. Spender",
+            "look": "Journalist and editor of the Westminster Gazette, 51, dark three-piece suit, watch chain, bowler hat held in one hand"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "London, the Foreign Office. Monday, 3 August 1914.",
+            "tr": "Londra, Dışişleri Bakanlığı. 3 Ağustos 1914, Pazartesi."
+          },
+          {
+            "who": "narrator",
+            "en": "That afternoon Grey had told the Commons why Britain could not stand aside: France, and Belgium's neutrality.",
+            "tr": "O öğleden sonra Grey, İngiltere'nin neden kenarda duramayacağını Avam Kamarası'na anlatmıştı: Fransa ve Belçika'nın tarafsızlığı."
+          },
+          {
+            "who": "grey",
+            "en": "The lamps are going out all over Europe; we shall not see them lit again in our life-time.",
+            "tr": "Avrupa'nın her yerinde lambalar sönüyor; ömrümüz boyunca onların yeniden yandığını görmeyeceğiz.",
+            "source": "Grey, Twenty-Five Years, 1892–1916 (1925), vol. 2, p. 20, as remembered by his friend J. A. Spender",
+            "reliability": "memoir"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Off the Algerian port of Philippeville (Skikda), seen from the bridge of SMS Goeben",
+        "place": {
+          "en": "Off Philippeville, Algeria",
+          "tr": "Philippeville (Skikda) açıkları, Cezayir"
+        },
+        "date": "1914-08-04",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Dawn over a flat, pewter-grey sea. The long, low silhouette of Goeben, two tall funnels trailing black smoke, glides towards a white harbour town under dark hills. Close on a turret as its twin barrels swing and lift; muzzle flashes light the underside of the smoke, and fire blooms on the distant quay. On the bridge wing, Souchon lowers his binoculars; a wireless message form flutters in his other hand. The ship heels as she turns away east, her smoke smeared across the rising sun.",
+        "cast": [
+          {
+            "id": "souchon",
+            "name": "Rear Admiral Wilhelm Souchon",
+            "look": "German rear admiral, 50, short and compact, dark blue naval greatcoat with gold sleeve rings, peaked cap with gold oak leaves, binoculars on a strap"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Off the coast of French Algeria. 4 August 1914, dawn.",
+            "tr": "Fransız Cezayiri kıyıları açıkları. 4 Ağustos 1914, şafak."
+          },
+          {
+            "who": "narrator",
+            "en": "Hours earlier a wireless order had reached Rear Admiral Souchon: an alliance with Turkey was concluded; he was to proceed at once to Constantinople.",
+            "tr": "Birkaç saat önce Tuğamiral Souchon'a telsizle bir emir ulaşmıştı: Türkiye ile ittifak yapılmıştı; derhâl İstanbul'a gidecekti."
+          },
+          {
+            "who": "narrator",
+            "en": "First he shelled Philippeville and Bône, where French colonial troops were to embark. Then he turned east.",
+            "tr": "Önce, Fransız sömürge birliklerinin gemiye bineceği Philippeville ve Bône limanlarını topa tuttu. Sonra rotasını doğuya çevirdi."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Messina harbour, Sicily: Goeben alongside German merchant colliers",
+        "place": {
+          "en": "Messina, Sicily",
+          "tr": "Messina, Sicilya"
+        },
+        "date": "1914-08-06",
+        "time": "day",
+        "weather": "heat",
+        "visual": "Blinding afternoon glare; coal dust hangs in the air like a brown fog. Sailors stripped to the waist pass sacks of coal hand to hand up swaying planks from the colliers, their bodies streaked black with sweat and dust. Italian port officials watch from the quay, one tapping a pocket watch: a neutral port allows a warship only a short stay. At five o'clock the two cruisers cast off and slide past the harbour mole towards the open sea, where a thin British smudge of smoke waits on the horizon.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Messina, in neutral Italy. The German crews coaled day and night in the August heat.",
+            "tr": "Tarafsız İtalya'nın Messina limanı. Alman tayfalar ağustos sıcağında gece gündüz kömür yükledi."
+          },
+          {
+            "who": "narrator",
+            "en": "At five in the afternoon of 6 August, Goeben and Breslau slipped out. A British light cruiser was watching the southern exit of the strait.",
+            "tr": "6 Ağustos'ta saat beşte Goeben ve Breslau limandan sıvıştı. Boğazın güney çıkışını bir İngiliz hafif kruvazörü gözlüyordu."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Ionian Sea, off western Greece: the bridge of the armoured cruiser HMS Defence, leading three others",
+        "place": {
+          "en": "Ionian Sea",
+          "tr": "İyon Denizi"
+        },
+        "date": "1914-08-07",
+        "time": "night",
+        "weather": "clear",
+        "visual": "A bright, nearly full moon silvers the sea. Four armoured cruisers in line ahead race south, sparks and smoke pouring from their funnels, bow waves glowing white. On the open bridge of Defence, Troubridge and his flag captain bend over a chart lit by a hooded red lamp; a signalman's lamp blinks. Troubridge straightens and stares at the empty horizon for a long moment, then gives an order. Wide shot: one by one the cruisers turn away, their wakes curving back towards the north.",
+        "cast": [
+          {
+            "id": "troubridge",
+            "name": "Rear Admiral Ernest Troubridge",
+            "look": "British rear admiral, 52, tall and broad-shouldered, greying hair, navy greatcoat with gold buttons, peaked cap"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Rear Admiral Troubridge's four armoured cruisers raced south to catch Goeben before daylight.",
+            "tr": "Tuğamiral Troubridge'in dört zırhlı kruvazörü Goeben'e gün ağarmadan yetişmek için güneye koştu."
+          },
+          {
+            "who": "narrator",
+            "en": "Before dawn he turned back. His older ships, he judged, could not fight guns that outranged their own.",
+            "tr": "Şafaktan önce geri döndü. Eski gemilerinin kendilerinden uzun menzilli toplarla dövüşemeyeceğine karar vermişti."
+          },
+          {
+            "who": "caption",
+            "en": "Troubridge was court-martialled in November 1914 and acquitted.",
+            "tr": "Troubridge Kasım 1914'te divan-ı harpte yargılandı ve beraat etti."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The mouth of the Dardanelles between the forts of Seddülbahir and Kumkale; an Ottoman torpedo boat comes out to meet the German ships",
+        "place": {
+          "en": "Dardanelles",
+          "tr": "Çanakkale Boğazı"
+        },
+        "date": "1914-08-10",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Hot haze over the narrow mouth of the strait; old stone forts squat on both shores, their gunners in khaki uniforms watching behind the parapets. Goeben, her hull streaked with salt and rust, stops outside the minefield with signal flags snapping at her yard; Breslau waits astern. A small Ottoman torpedo boat, red crescent flag at the stern, comes out, turns in a wide arc and leads the way in. Insert shot: in a Constantinople office, a cipher clerk copies a telegram under a lamp, stamped in Ottoman script. The two grey ships slide between the forts into the strait.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Order of War Minister Enver Pasha to the Dardanelles command, marked very urgent and secret: let the German ships into the strait.",
+            "tr": "Harbiye Nazırı Enver Paşa'dan Çanakkale komutanlığına, “çok acele ve gizli” kayıtlı emir: Alman gemileri Boğaz'a alınsın.",
+            "source": "Enver's cipher order of 4 August 1914, published by Murat Bardakçı, Habertürk (wording summarised)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "On 10 August Goeben and Breslau reached the Dardanelles. An Ottoman torpedo boat came out and led them in.",
+            "tr": "10 Ağustos'ta Goeben ve Breslau Çanakkale Boğazı'na ulaştı. Bir Osmanlı torpido botu açığa çıkıp onlara yol gösterdi."
+          },
+          {
+            "who": "narrator",
+            "en": "The British ships following them arrived too late.",
+            "tr": "Peşlerindeki İngiliz gemileri geç kalmıştı."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Constantinople, the Bosphorus: the quarterdeck of the renamed Yavuz Sultan Selim",
+        "place": {
+          "en": "Constantinople",
+          "tr": "İstanbul"
+        },
+        "date": "1914-08-16",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Bright sun on the Bosphorus; minarets and wooden waterside mansions line the shore. On the battlecruiser's quarterdeck the German ensign comes down and the red Ottoman flag with its white crescent and star rises in its place. Rows of German sailors in white summer uniforms stand to attention, now wearing red fezzes. Cemal Pasha walks along the ranks with Souchon at his side. Around the ship, rowing boats and ferries crowd with spectators waving handkerchiefs.",
+        "cast": [
+          {
+            "id": "cemal",
+            "name": "Cemal Pasha",
+            "look": "Ottoman Navy Minister, 42, stocky, full black beard, dark piercing eyes, uniform with decorations and a kalpak"
+          },
+          {
+            "id": "souchon",
+            "name": "Rear Admiral Wilhelm Souchon",
+            "look": "German rear admiral, 50, short and compact, white summer naval uniform, now wearing a fez"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "16 August 1914. Goeben becomes Yavuz Sultan Selim; Breslau becomes Midilli.",
+            "tr": "16 Ağustos 1914. Goeben, Yavuz Sultan Selim; Breslau ise Midilli oluyor."
+          },
+          {
+            "who": "narrator",
+            "en": "The sale was largely a fiction. The German crews stayed aboard in fezzes, and Souchon stayed in command.",
+            "tr": "Satış büyük ölçüde göstermelikti. Alman mürettebat fes giyip gemilerde kaldı; komuta da Souchon'daydı."
+          },
+          {
+            "who": "narrator",
+            "en": "Crowds cheered. Britain had seized two battleships built for the Ottoman navy; now Germany seemed to be giving two.",
+            "tr": "Kalabalıklar sevinçle karşıladı. İngiltere, Osmanlı donanması için yapılan iki zırhlıya el koymuştu; şimdi Almanya iki gemi veriyor gibiydi."
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "setting": "The Bosphorus at night: Yavuz at anchor, then the camera rises towards the Black Sea",
+        "place": {
+          "en": "The Bosphorus",
+          "tr": "İstanbul Boğazı"
+        },
+        "date": "1914-08",
+        "time": "night",
+        "weather": "fog",
+        "visual": "Night. Yavuz lies at anchor, a black shape against the scattered lights of the shore; fog drifts across her guns and a single deck lantern glows. The camera rises slowly over the Bosphorus and turns north, where the Black Sea opens out, dark and empty. Faint lines of a map appear on the water, reaching towards Odessa and Sevastopol. Fade to black.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Churchill later wrote that Goeben brought “more slaughter, more misery and more ruin than has ever before been borne within the compass of a ship.”",
+            "tr": "Churchill yıllar sonra, Goeben'in “daha önce hiçbir geminin gövdesine sığmamış kadar katliam, sefalet ve yıkım” getirdiğini yazdı.",
+            "source": "Winston S. Churchill, The World Crisis, vol. 1 (1923)",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "At the end of October these ships would shell Russia's Black Sea coast, and the Ottoman Empire would be at war.",
+            "tr": "Ekim sonunda bu gemiler Rusya'nın Karadeniz kıyılarını topa tutacak ve Osmanlı Devleti savaşa girecekti."
+          }
+        ]
+      }
+    ]
+  }
+}

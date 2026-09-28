@@ -1,0 +1,1048 @@
+{
+  "id": "1916-09",
+  "title": {
+    "en": "Enter the Tanks",
+    "tr": "Tanklar Sahneye Çıkıyor"
+  },
+  "tagline": {
+    "en": "A new machine lurches out of the Somme mist, an airship burns over London, and Romania's gamble turns to disaster.",
+    "tr": "Somme'un sisinden yeni bir makine sallanarak çıkar, Londra semalarında bir hava gemisi yanar ve Romanya'nın kumarı felakete döner."
+  },
+  "lead": {
+    "en": "September 1916 was the month the war changed shape without coming any closer to its end. On the night of 2–3 September Lieutenant William Leefe Robinson set the German airship SL 11 on fire in sight of cheering crowds across London, and the airship raids began to lose their terror. On 15 September the British sent a secret weapon into battle on the Somme: the tank. Of 49 earmarked, only about 18 went into action, yet they helped take Flers and Courcelette, and Haig asked for many more. In the east, Romania's entry into the war turned sour. Bulgarian and German troops under Mackensen, soon joined by an Ottoman corps, stormed Tutrakan on 6 September and pushed into the Dobruja, while Falkenhayn, sacked as Chief of the General Staff, came back as a field commander and struck the Romanians at Hermannstadt. In Germany, Hindenburg and Ludendorff demanded that munitions output be doubled. In Macedonia, Serbian troops fought their way up the 2,524-metre peak of Kaymakchalan.",
+    "tr": "Eylül 1916, savaşın sonuna hiç yaklaşmadan biçim değiştirdiği aydı. 2'yi 3'e bağlayan gece Teğmen William Leefe Robinson, Alman hava gemisi SL 11'i Londra'nın dört bir yanında sevinçle bağıran kalabalıkların gözü önünde ateşe verdi; hava gemisi akınları bundan sonra dehşetini yitirmeye başladı. 15 Eylül'de İngilizler Somme'da gizli bir silahı savaşa sürdü: tankı. Harekât için ayrılan 49 tanktan ancak 18 kadarı çarpışmaya girebildi; yine de Flers ve Courcelette'in alınmasına yardım ettiler ve Haig çok daha fazlasını istedi. Doğuda Romanya'nın savaşa girişi kısa sürede tersine döndü. Mackensen komutasındaki Bulgar ve Alman birlikleri, kısa süre sonra bir Osmanlı kolordusunun da katılmasıyla, 6 Eylül'de Tutrakan'ı düşürüp Dobruca'ya ilerledi. Genelkurmay Başkanlığından alınan Falkenhayn ise bir ordu komutanı olarak geri döndü ve Romenlere Hermannstadt'ta (Sibiu) ağır bir darbe indirdi. Almanya'da Hindenburg ve Ludendorff cephane üretiminin iki katına çıkarılmasını istedi. Makedonya'da ise Sırp askerleri 2.524 metrelik Kaymakçalan zirvesine doğru kanlı bir tırmanışa girişti."
+  },
+  "context": {
+    "en": "As September began, the Allies were attacking on almost every front at once, as their commanders had agreed at Chantilly in December 1915. The Somme offensive, opened on 1 July, had cost the British and French hundreds of thousands of casualties for a few kilometres of chalk ridge. At Verdun the German attack had been halted. In the east, Brusilov's offensive had shattered much of the Austro-Hungarian army, and on 27 August Romania declared war on Austria-Hungary, hoping to win Transylvania. The shock cost Falkenhayn his post: on 29 August the Kaiser gave the Supreme Army Command to Hindenburg and Ludendorff. Germany, the Ottoman Empire and Bulgaria all declared war on Romania within days.",
+    "tr": "Eylül başladığında İtilaf Devletleri, komutanlarının Aralık 1915'te Chantilly'de kararlaştırdığı gibi, neredeyse bütün cephelerde aynı anda taarruz hâlindeydi. 1 Temmuz'da başlayan Somme taarruzu, birkaç kilometrelik bir tebeşir sırtı uğruna İngiliz ve Fransızlara yüz binlerce kayba mal olmuştu. Verdun'da Alman taarruzu durdurulmuştu. Doğuda Brusilov taarruzu Avusturya-Macaristan ordusunun büyük bölümünü dağıtmıştı; Romanya da Transilvanya'yı kazanma umuduyla 27 Ağustos'ta Avusturya-Macaristan'a savaş ilan etti. Bu şok Falkenhayn'ın makamına mal oldu: 29 Ağustos'ta Kayzer, Başkomutanlık Karargâhını (OHL) Hindenburg ve Ludendorff'a verdi. Almanya, Osmanlı Devleti ve Bulgaristan birkaç gün içinde Romanya'ya savaş ilan etti."
+  },
+  "events": [
+    {
+      "date": "1916-09",
+      "place": {
+        "en": "Berlin and German Supreme Army Command",
+        "tr": "Berlin ve Alman Başkomutanlık Karargâhı"
+      },
+      "front": "economy",
+      "importance": 2,
+      "title": {
+        "en": "The Hindenburg Programme",
+        "tr": "Hindenburg Programı"
+      },
+      "body": {
+        "en": "When Hindenburg and Ludendorff took over the Supreme Army Command (OHL) on 29 August, they concluded that the Somme was being lost in the factories as much as in the trenches: the Allies were firing far more shells than Germany. At the end of August Hindenburg demanded that the output of munitions be doubled, and that of artillery and machine guns tripled, by the spring of 1917. Through September officers and industrialists worked out what became the Hindenburg Programme. It led to a new War Office (Kriegsamt) under General Wilhelm Groener in November and, in December, to an Auxiliary Service Law that made every German man aged 17 to 60 not in uniform liable for war work. The targets were unrealistic. Factories competed for coal, trains and workers, and the programme helped bring on the transport and food crisis of the winter of 1916–17.",
+        "tr": "Hindenburg ve Ludendorff 29 Ağustos'ta Başkomutanlık Karargâhını (OHL) devraldıklarında Somme'un siperler kadar fabrikalarda da kaybedildiği sonucuna vardılar: İtilaf Devletleri Almanya'dan çok daha fazla mermi atıyordu. Hindenburg ağustos sonunda, 1917 baharına kadar cephane üretiminin iki, top ve makineli tüfek üretiminin üç katına çıkarılmasını istedi. Eylül boyunca subaylar ve sanayiciler Hindenburg Programı adıyla anılacak planın ayrıntılarını hazırladı. Program kasımda General Wilhelm Groener yönetiminde yeni bir Savaş Dairesi (Kriegsamt) kurulmasına, aralıkta da askerde olmayan 17-60 yaş arasındaki her Alman erkeğini savaş işlerinde çalışmakla yükümlü kılan Yardımcı Hizmet Kanunu'na yol açtı. Hedefler gerçekçi değildi. Fabrikalar kömür, vagon ve işçi için birbiriyle yarıştı; program 1916-17 kışındaki ulaşım ve gıda krizinin doğmasına katkıda bulundu."
+      }
+    },
+    {
+      "date": "1916-09-02/1916-09-03",
+      "place": {
+        "en": "Cuffley, Hertfordshire, north of London",
+        "tr": "Cuffley, Hertfordshire, Londra'nın kuzeyi"
+      },
+      "front": "air",
+      "importance": 2,
+      "title": {
+        "en": "An airship burns over London",
+        "tr": "Londra semalarında yanan hava gemisi"
+      },
+      "body": {
+        "en": "On the night of 2–3 September Germany launched its biggest airship raid of the war, with army and navy airships setting out together for England. Lieutenant William Leefe Robinson of No. 39 (Home Defence) Squadron took off from Sutton's Farm in Essex at 23:08 in a BE 2c biplane. Some three hours later he found the army airship SL 11, commanded by Hauptmann Wilhelm Schramm, held in searchlights north of London. He fired three drums of mixed explosive and incendiary bullets into it, and the third set it alight. The blazing airship fell at Cuffley in Hertfordshire, killing all sixteen men aboard, while crowds across London cheered. It was the first German airship brought down on British soil, and Robinson received the Victoria Cross within days. The new ammunition doomed the raiders: within a month three more airships were destroyed over England.",
+        "tr": "2'yi 3 Eylül'e bağlayan gece Almanya, kara ve deniz kuvvetlerine ait hava gemilerini birlikte İngiltere'ye göndererek savaşın en büyük hava gemisi akınını başlattı. 39. (Anavatan Savunma) Filosundan Teğmen William Leefe Robinson, BE 2c tipi çift kanatlı uçağıyla saat 23.08'de Essex'teki Sutton's Farm'dan havalandı. Yaklaşık üç saat sonra, Yüzbaşı Wilhelm Schramm komutasındaki ordu hava gemisi SL 11'i Londra'nın kuzeyinde ışıldakların içinde yakaladı. Hava gemisine patlayıcı ve yangın çıkarıcı mermilerle dolu üç şarjör boşalttı; üçüncüsü onu tutuşturdu. Alevler içindeki hava gemisi Hertfordshire'daki Cuffley'e düştü, içindeki on altı kişinin hepsi öldü; Londra'nın dört bir yanında kalabalıklar sevinç çığlıkları attı. Bu, İngiliz topraklarına düşürülen ilk Alman hava gemisiydi ve Robinson birkaç gün içinde Viktorya Haçı ile ödüllendirildi. Yeni mermiler akıncıların sonunu getirdi: bir ay içinde İngiltere üzerinde üç hava gemisi daha yok edildi."
+      }
+    },
+    {
+      "date": "1916-09-02/1916-09-06",
+      "place": {
+        "en": "Tutrakan (Turtucaia), on the Danube",
+        "tr": "Tutrakan (Turtucaia), Tuna kıyısı"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Romania's grief at Tutrakan",
+        "tr": "Tutrakan: Romanya'nın yası"
+      },
+      "body": {
+        "en": "Romania had hoped Bulgaria would stay passive. Instead Bulgaria declared war on 1 September, and Field Marshal August von Mackensen's mixed army struck north into the Dobruja, the Romanian-held land between the lower Danube and the Black Sea. The first target was Tutrakan, a fortified bridgehead on the Danube about 60 kilometres from Bucharest. The Bulgarian Third Army under General Stefan Toshev, with a small German detachment, attacked on 2 September. The Romanian garrison, badly led, short of heavy guns and mostly untested, cracked within four days. On the afternoon of 6 September its officers decided to surrender. Between 22,000 and 28,000 Romanian soldiers were taken prisoner, with several thousand more killed or wounded. Silistra was abandoned days later. The defeat wrecked Romania's war plan and forced its high command to pull troops back from Transylvania. Bulgarians still remember Tutrakan as a national epic.",
+        "tr": "Romanya, Bulgaristan'ın savaş dışında kalacağını umuyordu. Oysa Bulgaristan 1 Eylül'de savaş ilan etti ve Mareşal August von Mackensen'in karma ordusu, Tuna'nın aşağı kesimiyle Karadeniz arasında kalan ve Romanya'nın elindeki Dobruca'ya yüklendi. İlk hedef, Bükreş'e yaklaşık 60 kilometre uzaklıktaki tahkimli Tuna köprübaşı Tutrakan'dı. General Stefan Toşev komutasındaki Bulgar 3. Ordusu, küçük bir Alman müfrezesiyle birlikte 2 Eylül'de saldırdı. Kötü yönetilen, ağır topları yetersiz ve çoğu savaş görmemiş Romen garnizonu dört gün içinde çözüldü. 6 Eylül öğleden sonra subaylar teslim olmaya karar verdi. 22.000 ile 28.000 arasında Romen askeri esir düştü, birkaç bin kişi de öldü ya da yaralandı. Birkaç gün sonra Silistre de boşaltıldı. Yenilgi Romanya'nın savaş planını altüst etti ve başkomutanlığı Transilvanya'dan asker çekmeye zorladı. Bulgarlar Tutrakan'ı bugün hâlâ bir millî destan olarak anar."
+      }
+    },
+    {
+      "date": "1916-09-12/1916-09-30",
+      "place": {
+        "en": "Florina and Kaymakchalan, Macedonian front",
+        "tr": "Florina ve Kaymakçalan, Makedonya Cephesi"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Serbs climb back up Kaymakchalan",
+        "tr": "Sırplar Kaymakçalan'a yeniden tırmanıyor"
+      },
+      "body": {
+        "en": "In Macedonia the Allied Army of the Orient under the French general Maurice Sarrail went over to the offensive on 12 September, a month after a Bulgarian attack had seized Florina. French and Russian troops retook Florina within days. The hardest task fell to the rebuilt Serbian army, back in the line after its terrible retreat through Albania in the winter of 1915–16. Its target was Kaymakchalan (Kajmakčalan), a 2,524-metre peak on the old Greek–Serbian border held by the Bulgarians. For more than two weeks Serbian infantry fought up the bare, rocky slopes, reached the summit, lost it to a counter-attack and took it again on 30 September. For Serbs the peak became a national symbol: the first step back toward their occupied homeland. The offensive now pushed on toward Monastir (Bitola).",
+        "tr": "Makedonya'da Fransız general Maurice Sarrail komutasındaki Şark Ordusu, bir Bulgar taarruzunun Florina'yı ele geçirmesinden bir ay sonra, 12 Eylül'de taarruza geçti. Fransız ve Rus birlikleri Florina'yı birkaç gün içinde geri aldı. En ağır görev, 1915-16 kışındaki korkunç Arnavutluk ricatından sonra yeniden toparlanıp cepheye dönen Sırp ordusuna düştü. Hedef, eski Yunan-Sırp sınırında Bulgarların elinde bulunan 2.524 metrelik Kaymakçalan (Kajmakčalan) zirvesiydi. Sırp piyadesi iki haftadan uzun süre çıplak, kayalık yamaçlarda çarpışarak ilerledi, zirveye ulaştı, bir karşı taarruzla orayı kaybetti ve 30 Eylül'de yeniden aldı. Zirve Sırplar için millî bir simgeye dönüştü: işgal altındaki yurtlarına dönüşün ilk adımı. Taarruz bundan sonra Manastır'a (Bitola) yöneldi."
+      }
+    },
+    {
+      "date": "1916-09-14/1916-09-17",
+      "place": {
+        "en": "The Carso plateau, Isonzo front",
+        "tr": "Karst (Carso) platosu, İsonzo Cephesi"
+      },
+      "front": "italian",
+      "importance": 1,
+      "title": {
+        "en": "The Seventh Battle of the Isonzo",
+        "tr": "Yedinci İsonzo Muharebesi"
+      },
+      "body": {
+        "en": "After capturing Gorizia in August, the Italian commander, General Luigi Cadorna, kept up the pressure with a series of short, violent offensives instead of one long battle. The Seventh Battle of the Isonzo, fought from 14 to 17 September, struck the Carso (Karst), the bare limestone plateau south-east of Gorizia where shells split the rock into lethal splinters. Italian infantry gained a few hundred metres of ground at heavy cost before exhaustion and bad weather stopped them. The Austro-Hungarian defenders, stretched thin by the crises in Galicia and now in Transylvania, bent but held. The same pattern would be repeated in October and November: days of bombardment, a brief lunge forward, a halt to bring up guns and fresh men.",
+        "tr": "Ağustosta Gorizia'yı alan İtalyan başkomutanı General Luigi Cadorna, tek bir uzun muharebe yerine kısa ve şiddetli taarruzlar dizisiyle baskıyı sürdürdü. 14-17 Eylül arasında yapılan Yedinci İsonzo Muharebesi, Gorizia'nın güneydoğusundaki çıplak kireçtaşı platosu Karst'a (Carso) yöneldi; burada top mermileri kayaları öldürücü kıymıklara ayırıyordu. İtalyan piyadesi yorgunluk ve kötü hava onları durdurmadan önce, ağır kayıplar pahasına birkaç yüz metre ilerleyebildi. Galiçya'daki ve şimdi de Transilvanya'daki krizler yüzünden iyice incelen Avusturya-Macaristan savunması esnedi ama çökmedi. Aynı düzen ekim ve kasımda da tekrarlanacaktı: günlerce süren bombardıman, kısa bir atılım, topları ve taze birlikleri getirmek için bir duraklama."
+      }
+    },
+    {
+      "date": "1916-09-15",
+      "time": "06:20",
+      "place": {
+        "en": "Flers and Courcelette, the Somme",
+        "tr": "Flers ve Courcelette, Somme"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "The first tanks go into battle",
+        "tr": "İlk tanklar savaşa giriyor"
+      },
+      "body": {
+        "en": "At 06:20 on 15 September, after a three-day bombardment, twelve British and Dominion divisions attacked on a front of about ten kilometres. With them went a secret weapon, the Mark I tank: a 28-ton rhomboid of armour plate on caterpillar tracks, crewed by eight men of the Heavy Section, Machine Gun Corps. Forty-nine had been earmarked. Breakdowns, ditching and shell holes cut the number to 32 at the start line and about 18 that actually went into action, crawling at walking pace or slower. Where they arrived, the effect was dramatic. Tank D17, 'Dinnaken', led infantry of the 41st Division into Flers; the New Zealand Division pushed beyond it; the Canadians took Courcelette and the 15th (Scottish) Division took Martinpuich. High Wood, fought over since July, fell to the 47th (London) Division. The deepest advance was about two kilometres: a real gain by Somme standards, but not the breakthrough Haig had hoped for.",
+        "tr": "15 Eylül sabahı saat 06.20'de, üç günlük bir bombardımanın ardından, İngiliz ve dominyon ordularından on iki tümen yaklaşık on kilometrelik bir cephede taarruza kalktı. Yanlarında gizli bir silah vardı: Mark I tankı. Tırtıllar üzerinde yürüyen, eşkenar dörtgen biçimli, 28 tonluk bu zırhlı gövdeyi Makineli Tüfek Kolordusu'nun Ağır Kısmı'ndan sekiz asker kullanıyordu. Harekât için 49 tank ayrılmıştı. Arızalar, hendeklere saplanmalar ve mermi çukurları bu sayıyı başlangıç hattında 32'ye, fiilen çarpışmaya girenlerde ise 18 kadara indirdi; tanklar yaya hızında ya da daha yavaş sürünüyordu. Ulaştıkları yerde ise etkileri çarpıcıydı. 'Dinnaken' adlı D17 tankı 41. Tümen piyadesinin önünde Flers'e girdi, Yeni Zelanda Tümeni köyün ötesine ilerledi, Kanadalılar Courcelette'i, 15. (İskoç) Tümen de Martinpuich'i aldı. Temmuzdan beri uğruna çarpışılan High Wood, 47. (Londra) Tümeni'nin eline geçti. En derin ilerleme iki kilometre kadardı: Somme ölçülerine göre gerçek bir kazanç, ama Haig'in umduğu yarma değil."
+      }
+    },
+    {
+      "date": "1916-09-15",
+      "place": {
+        "en": "Between Ginchy and Lesboeufs, the Somme",
+        "tr": "Ginchy ile Lesboeufs arası, Somme"
+      },
+      "front": "politics",
+      "importance": 1,
+      "title": {
+        "en": "The Prime Minister's son falls",
+        "tr": "Başbakanın oğlu düşüyor"
+      },
+      "body": {
+        "en": "On the right of the attack the Guards Division advanced from Ginchy toward Lesboeufs into uncut wire and machine-gun fire. Among the officers of the 3rd Battalion, Grenadier Guards, was Lieutenant Raymond Asquith, eldest son of the Prime Minister, H. H. Asquith: a brilliant 37-year-old barrister and scholar. He was shot in the chest leading his men forward and died the same day. Among the Guards wounded that morning was a young Grenadier officer, Harold Macmillan, a future prime minister. Raymond Asquith's death devastated his father, whose leadership was already under fire for the slow conduct of the war. Within three months Asquith had been pushed out of office and replaced by David Lloyd George.",
+        "tr": "Taarruzun sağ kanadında Muhafız Tümeni, Ginchy'den Lesboeufs'e doğru, kesilmemiş tel örgülerin ve makineli tüfek ateşinin içine yürüdü. Grenadier Muhafızları 3. Taburu'nun subayları arasında Başbakan H. H. Asquith'in büyük oğlu Teğmen Raymond Asquith de vardı: 37 yaşında, parlak bir avukat ve aydın. Askerlerini ileri götürürken göğsünden vuruldu ve aynı gün öldü. O sabah yaralanan muhafız subayları arasında geleceğin başbakanlarından genç Harold Macmillan da bulunuyordu. Raymond'ın ölümü, savaşı ağır yürüttüğü gerekçesiyle zaten eleştirilen babasını derinden sarstı. Üç ay içinde Asquith görevden itilecek, yerine David Lloyd George geçecekti."
+      }
+    },
+    {
+      "date": "1916-09-17/1916-09-19",
+      "place": {
+        "en": "Rasova–Cobadin–Tuzla line, Dobruja",
+        "tr": "Rasova-Kobadin-Tuzla hattı, Dobruca"
+      },
+      "front": "balkan",
+      "importance": 2,
+      "title": {
+        "en": "Ottoman troops join the Dobruja campaign",
+        "tr": "Osmanlı birlikleri Dobruca Harekâtı'na katılıyor"
+      },
+      "body": {
+        "en": "After Tutrakan and the fighting around Dobrich, Mackensen's army pushed north until it met a Russo-Romanian line running from Rasova on the Danube through Cobadin to Tuzla on the Black Sea, held by the Russian general Andrei Zaionchkovsky's Dobruja Army, which included a Serbian volunteer division. In heavy fighting there on 17–19 September neither side broke through, and Mackensen paused to bring up heavy artillery and reinforcements. Among them was the Ottoman VI Corps under Mustafa Hilmi Pasha: the 15th and 25th Divisions, about 27,000 men, whose units took their place in the line beside Bulgarian and German troops in the second half of September. The Dobruja had been Ottoman land until 1878; now Ottoman soldiers returned to it as allies of the Bulgarians they had fought in 1912–13.",
+        "tr": "Tutrakan'dan ve Dobriç çevresindeki çarpışmalardan sonra Mackensen'in ordusu, Tuna kıyısındaki Rasova'dan Kobadin üzerinden Karadeniz kıyısındaki Tuzla'ya uzanan Rus-Romen hattına dayanana kadar kuzeye ilerledi. Bu hattı, içinde bir Sırp gönüllü tümeninin de bulunduğu, Rus general Andrey Zayonçkovski komutasındaki Dobruca Ordusu tutuyordu. 17-19 Eylül'deki şiddetli çarpışmalarda iki taraf da yarma yapamadı; Mackensen ağır topçu ve takviye getirmek için durakladı. Bu takviyeler arasında Mustafa Hilmi Paşa komutasındaki Osmanlı VI. Kolordusu da vardı: yaklaşık 27.000 kişilik 15. ve 25. tümenler. Kolordunun birlikleri eylülün ikinci yarısında Bulgar ve Alman birliklerinin yanında cephedeki yerlerini aldı. Dobruca 1878'e kadar Osmanlı toprağıydı; şimdi Osmanlı askerleri oraya, 1912-13'te savaştıkları Bulgarların müttefiki olarak dönüyordu."
+      }
+    },
+    {
+      "date": "1916-09-20",
+      "place": {
+        "en": "Volhynia and Galicia",
+        "tr": "Volinya ve Galiçya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "The Brusilov offensive burns out",
+        "tr": "Brusilov taarruzu sönüyor"
+      },
+      "body": {
+        "en": "The great Russian offensive led by General Aleksei Brusilov, begun on 4 June, finally ground to a halt around 20 September in the marshes before Kovel and the foothills of the Carpathians. It had been the most successful Allied offensive of the war so far. Estimates of Austro-Hungarian losses run from about 600,000 to more than a million, including some 400,000 prisoners; Russian losses were on a similar scale. It brought Romania into the war and forced Germany to prop up its ally: in September the Central Powers agreed on a joint supreme command under the Kaiser, which in practice meant Hindenburg and Ludendorff. Among the troops sent to plug the gaps in Galicia was the Ottoman XV Corps, fighting on the Zlota Lipa river under the German Südarmee. But Russia's army was exhausted, and its losses fed the discontent that would explode in 1917.",
+        "tr": "General Aleksey Brusilov'un 4 Haziran'da başlattığı büyük Rus taarruzu, 20 Eylül civarında Kovel önündeki bataklıklarda ve Karpat eteklerinde nihayet durdu. Bu, o güne kadar İtilaf Devletlerinin en başarılı taarruzu olmuştu. Avusturya-Macaristan kayıplarına ilişkin tahminler, 400.000 kadarı esir olmak üzere yaklaşık 600.000 ile bir milyonun üzeri arasında değişir; Rus kayıpları da benzer büyüklükteydi. Taarruz Romanya'yı savaşa soktu ve Almanya'yı müttefikine destek olmaya zorladı: İttifak Devletleri eylülde Kayzer'in başında bulunduğu, uygulamada ise Hindenburg ve Ludendorff'un yönettiği ortak bir yüksek komuta üzerinde anlaştı. Galiçya'daki gedikleri kapatmak için gönderilen birlikler arasında, Alman Güney Ordusu (Südarmee) emrinde Zlota Lipa ırmağı boyunca çarpışan Osmanlı XV. Kolordusu da vardı. Ne var ki Rus ordusu tükenmişti ve bu kayıplar, 1917'de patlayacak hoşnutsuzluğu besledi."
+      }
+    },
+    {
+      "date": "1916-09-22",
+      "place": {
+        "en": "Taif, the Hejaz",
+        "tr": "Taif, Hicaz"
+      },
+      "front": "arabia",
+      "importance": 1,
+      "title": {
+        "en": "Taif surrenders to the Arab Revolt",
+        "tr": "Taif, Arap İsyanı'na teslim oluyor"
+      },
+      "body": {
+        "en": "The Arab Revolt proclaimed by Sharif Hussein of Mecca in June had taken Mecca and the port of Jeddah, but it had stalled against Ottoman garrisons elsewhere. Taif, the cool mountain town above Mecca where the Ottoman governor of the Hejaz, Ghalib Pasha, spent the summer, had been besieged since June by tribal forces under Hussein's son Abdullah, helped by Egyptian artillery sent by the British. On 22 September Ghalib Pasha surrendered with his garrison. It was the revolt's first lasting success in months. Yet Medina, the terminus of the Hejaz Railway and the Prophet's city, remained firmly in Ottoman hands under Fahreddin Pasha, and he would hold it until January 1919, long after the war had ended elsewhere.",
+        "tr": "Mekke Şerifi Hüseyin'in haziranda başlattığı Arap İsyanı Mekke'yi ve Cidde limanını almış, ama başka yerlerdeki Osmanlı garnizonları karşısında tıkanmıştı. Hicaz valisi Galib Paşa'nın yazı geçirdiği, Mekke'nin yukarısındaki serin dağ kasabası Taif, haziranda başlayan bir kuşatma altındaydı. Kuşatmayı Hüseyin'in oğlu Abdullah komutasındaki aşiret kuvvetleri, İngilizlerin gönderdiği Mısır topçusunun desteğiyle sürdürüyordu. 22 Eylül'de Galib Paşa garnizonuyla birlikte teslim oldu. Bu, isyanın aylardır elde ettiği ilk kalıcı başarıydı. Ne var ki Hicaz Demiryolu'nun son durağı ve Peygamber şehri Medine, Fahreddin Paşa komutasında sımsıkı Osmanlı elinde kaldı; Fahreddin Paşa şehri, savaş başka her yerde bittikten çok sonra, Ocak 1919'a kadar savunacaktı."
+      }
+    },
+    {
+      "date": "1916-09-25/1916-09-28",
+      "place": {
+        "en": "Morval, Combles and Thiepval, the Somme",
+        "tr": "Morval, Combles ve Thiepval, Somme"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Morval and Thiepval fall at last",
+        "tr": "Morval ve Thiepval sonunda düşüyor"
+      },
+      "body": {
+        "en": "Ten days after Flers the British attacked again in fine weather. At the Battle of Morval, from 25 September, the Fourth Army took Morval, Lesboeufs and Gueudecourt, objectives it had failed to reach on the 15th, and British and French troops together squeezed the Germans out of the village of Combles on 26 September. On the same day, further north, the Reserve Army attacked the Thiepval ridge. Thiepval, a village the British had expected to take on 1 July, fell to the 18th (Eastern) Division after close fighting in its ruins and deep dugouts, and the 11th Division finally cleared Mouquet Farm, where the Australians had lost thousands of men in August and early September. By the end of the month the British held much of the high ground they had set out to take in July, but the autumn rains were coming.",
+        "tr": "Flers'ten on gün sonra İngilizler güzel bir havada yeniden saldırdı. 25 Eylül'de başlayan Morval Muharebesi'nde 4. Ordu, 15 Eylül'de ulaşamadığı hedefleri, Morval, Lesboeufs ve Gueudecourt'u aldı; İngiliz ve Fransız birlikleri 26 Eylül'de Almanları Combles köyünden birlikte çıkardı. Aynı gün daha kuzeyde Yedek Ordu, Thiepval sırtına yüklendi. İngilizlerin 1 Temmuz'da almayı umduğu Thiepval köyü, yıkıntılar ve derin sığınaklar arasındaki göğüs göğüse çarpışmalardan sonra 18. (Doğu) Tümeni'nin eline geçti; 11. Tümen de Avustralyalıların ağustosta ve eylül başında binlerce kayıp verdiği Mouquet Çiftliği'ni nihayet temizledi. Ay sonunda İngilizler temmuzda almak için yola çıktıkları yüksek arazinin büyük bölümünü tutuyordu; ama sonbahar yağmurları kapıdaydı."
+      }
+    },
+    {
+      "date": "1916-09-26/1916-09-29",
+      "place": {
+        "en": "Hermannstadt (Sibiu), Transylvania",
+        "tr": "Hermannstadt (Sibiu), Transilvanya"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Falkenhayn strikes at Hermannstadt",
+        "tr": "Falkenhayn Hermannstadt'ta vuruyor"
+      },
+      "body": {
+        "en": "Romania's invasion of Transylvania, launched on the night of 27–28 August, had crept through the Carpathian passes, taken Kronstadt (Brașov) and approached Hermannstadt (Sibiu). Then it stalled: the disaster at Tutrakan drew reserves south, and the Romanian commanders hesitated. Germany used the time. Erich von Falkenhayn, dismissed as Chief of the General Staff on 29 August, took command of a new German Ninth Army in Transylvania. On 26 September he attacked the Romanian force near Hermannstadt, while the Bavarian Alpine Corps marched across the mountains to seize the Red Tower Pass (Turnu Roșu) behind it. After three days of fighting the Romanians broke out southward through the pass, leaving guns, prisoners and dead behind. Falkenhayn at once turned east toward Kronstadt. From now on the Romanian army was on the defensive everywhere.",
+        "tr": "Romanya'nın 27'yi 28 Ağustos'a bağlayan gece başlattığı Transilvanya işgali, Karpat geçitlerinden ağır ağır ilerlemiş, Kronstadt'ı (Braşov) almış ve Hermannstadt'a (Sibiu) yaklaşmıştı. Sonra durdu: Tutrakan felaketi yedekleri güneye çekti, Romen komutanlar da tereddüt etti. Almanya bu zamanı iyi kullandı. 29 Ağustos'ta Genelkurmay Başkanlığından alınan Erich von Falkenhayn, Transilvanya'da yeni kurulan Alman 9. Ordusu'nun komutasını üstlendi. 26 Eylül'de Hermannstadt yakınlarındaki Romen kuvvetlerine saldırırken Bavyera Alp Kolordusu da dağları aşarak onların gerisindeki Kızılkule Geçidi'ni (Turnu Roşu) tutmaya yürüdü. Üç günlük çarpışmadan sonra Romenler, arkalarında top, esir ve ölü bırakarak geçitten güneye doğru yarıp çıktı. Falkenhayn hemen doğuya, Kronstadt'a yöneldi. Bundan sonra Romen ordusu her yerde savunmadaydı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "After Flers, Morval and Thiepval, the British and French held most of the Somme ridges and were pushing toward Le Transloy and the Ancre heights, but the weather was breaking. At Verdun the Germans had gone over to the defensive, and the French were quietly preparing a counter-stroke.",
+        "tr": "Flers, Morval ve Thiepval'den sonra İngilizler ve Fransızlar Somme sırtlarının çoğunu tutuyor, Le Transloy'a ve Ancre tepelerine doğru ilerliyordu; ama hava bozmaya başlamıştı. Verdun'da Almanlar savunmaya geçmişti; Fransızlar ise sessizce bir karşı taarruz hazırlıyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "Brusilov's offensive was over, leaving the Russians exhausted and the Austro-Hungarians dependent on German command. In Transylvania, Falkenhayn's Ninth Army had routed the Romanians at Hermannstadt and was turning on Kronstadt; the Romanian army was falling back toward the Carpathian passes.",
+        "tr": "Brusilov taarruzu sona ermişti; geride tükenmiş bir Rus ordusu ve artık Alman komutasına bağımlı hâle gelmiş bir Avusturya-Macaristan bırakmıştı. Transilvanya'da Falkenhayn'ın 9. Ordusu Hermannstadt'ta Romenleri bozguna uğratmış ve şimdi Kronstadt'a yönelmişti; Romen ordusu Karpat geçitlerine doğru geri çekiliyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "In the Dobruja, Mackensen's Bulgarian, German and Ottoman troops faced the Russo-Romanian line south of the Constanța railway, preparing a second blow. In Macedonia, Serbian troops held the summit of Kaymakchalan and the Allies were advancing on Monastir.",
+        "tr": "Dobruca'da Mackensen'in Bulgar, Alman ve Osmanlı birlikleri, Köstence demiryolunun güneyindeki Rus-Romen hattının karşısında mevzilenmiş, ikinci bir darbe için hazırlanıyordu. Makedonya'da Sırp askerleri Kaymakçalan zirvesini elinde tutuyor, İtilaf kuvvetleri de Manastır'a (Bitola) doğru ilerliyordu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "After the Seventh Battle of the Isonzo, the Italians held small gains on the Carso and were preparing the next assault. The Austro-Hungarian line, thinned to feed the Galician and Romanian fronts, had bent but not broken.",
+        "tr": "Yedinci İsonzo Muharebesi'nden sonra İtalyanlar Karst platosundaki küçük kazanımlarını elde tutuyor ve bir sonraki saldırıyı hazırlıyordu. Galiçya ve Romanya cephelerini beslemek için iyice inceltilen Avusturya-Macaristan hattı ise ağır baskı altında esnemiş, ama hiçbir yerde kırılmamıştı."
+      }
+    },
+    {
+      "front": "air",
+      "text": {
+        "en": "Over Britain, explosive and incendiary bullets had turned the airships into flying bonfires. Over the Somme, the balance was shifting against the Royal Flying Corps as German fighter squadrons (Jagdstaffeln) arrived with the new Albatros D.I; on 17 September a young pilot, Manfred von Richthofen, scored his first confirmed victory.",
+        "tr": "İngiltere semalarında patlayıcı ve yangın çıkarıcı mermiler hava gemilerini uçan birer ateş yığınına çevirmişti. Somme üzerinde ise yeni Albatros D.I uçaklarıyla donatılmış Alman av filolarının (Jagdstaffel) gelişiyle denge Kraliyet Uçan Kolordusu'nun aleyhine dönüyordu; 17 Eylül'de genç bir pilot, Manfred von Richthofen, onaylanmış ilk zaferini kazandı."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "In German East Africa, British forces took the colonial capital, Dar es Salaam, on 4 September, and Belgian troops from the Congo entered Tabora on 19 September. Lettow-Vorbeck's Schutztruppe slipped away southward, still undefeated.",
+        "tr": "Alman Doğu Afrikası'nda İngiliz kuvvetleri 4 Eylül'de sömürgenin başkenti Darüsselam'ı ele geçirdi; Kongo'dan gelen Belçika birlikleri de 19 Eylül'de Tabora'ya girdi. Lettow-Vorbeck komutasındaki Alman sömürge ordusu (Schutztruppe) ise hâlâ yenilmemiş olarak güneye doğru sıyrılıp çekildi."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "With Mecca, Jeddah and now Taif in Arab hands, the revolt controlled the southern Hejaz. But Fahreddin Pasha held Medina and the railway, and British officials argued over whether to land troops at Rabigh to protect Mecca.",
+        "tr": "Mekke, Cidde ve şimdi de Taif Arapların elindeyken isyan Güney Hicaz'a hâkimdi. Ama Fahreddin Paşa Medine'yi ve demiryolunu tutuyordu; İngiliz yetkililer de Mekke'yi korumak için Rabiğ'e asker çıkarıp çıkarmamayı tartışıyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "Ottoman divisions go to Europe",
+      "tr": "Osmanlı tümenleri Avrupa'ya gidiyor"
+    },
+    "body": {
+      "en": "The Ottoman Empire declared war on Romania on 30 August, and September showed how far Enver Pasha was willing to go for the alliance. Two army corps were now fighting in Europe. In Galicia, the XV Corps under Yakup Şevki Pasha, with the 19th and 20th Divisions (the 19th had been Mustafa Kemal's division at Gallipoli), held a sector of the Zlota Lipa river under the German Südarmee and fought off Russian attacks. In the Dobruja, the VI Corps under Mustafa Hilmi Pasha, about 27,000 men of the 15th and 25th Divisions, joined Mackensen's army beside Bulgarians and Germans; more Ottoman troops would follow to Macedonia. German commanders valued these veterans. Critics, then and since, asked why they were not sent where Ottoman territory itself was in danger.\n\nFor danger there was. In eastern Anatolia the Russians held Erzurum, Trabzon and Erzincan. In August Mustafa Kemal's XVI Corps had retaken Bitlis and Muş, but the Second Army's wider offensive ran out of strength, and as September ended the Caucasus front was freezing into a winter of hunger and typhus. In Iraq, Halil Pasha's Sixth Army, victorious at Kut in April, faced a rebuilt British force under General Stanley Maude, who was building up railways, river steamers and supplies. In the Hejaz, Taif fell on 22 September, while Fahreddin Pasha held Medina. At home, the cost of bread and cloth kept climbing, and soldiers' families waited for letters from fronts that now ran from the Danube to the Persian mountains.",
+      "tr": "Osmanlı Devleti 30 Ağustos'ta Romanya'ya savaş ilan etti; eylül ayı Enver Paşa'nın ittifak uğruna ne kadar ileri gitmeye hazır olduğunu gösterdi. Artık iki kolordu Avrupa'da savaşıyordu. Galiçya'da Yakup Şevki Paşa komutasındaki XV. Kolordu, 19. ve 20. tümenleriyle (19. Tümen, Çanakkale'de Mustafa Kemal'in tümeniydi) Alman Güney Ordusu emrinde Zlota Lipa ırmağı boyunca bir kesimi tutuyor, Rus saldırılarını geri püskürtüyordu. Dobruca'da ise Mustafa Hilmi Paşa komutasındaki VI. Kolordu, 15. ve 25. tümenlerden oluşan yaklaşık 27.000 askeriyle Bulgar ve Alman birliklerinin yanında Mackensen'in ordusuna katıldı; Makedonya'ya da yeni Osmanlı birlikleri gidecekti. Alman komutanlar bu savaş görmüş askerlere değer veriyordu. O dönemde de sonradan da eleştirenler, bu birliklerin neden bizzat Osmanlı topraklarının tehlikede olduğu cephelere gönderilmediğini sordu.\n\nÇünkü tehlike gerçekti. Doğu Anadolu'da Ruslar Erzurum'u, Trabzon'u ve Erzincan'ı elinde tutuyordu. Ağustosta Mustafa Kemal'in XVI. Kolordusu Bitlis ve Muş'u geri almıştı, ama 2. Ordu'nun daha geniş taarruzu gücünü yitirdi; eylül biterken Kafkas Cephesi açlık ve tifüsle geçecek bir kışa doğru donuyordu. Irak Cephesi'nde nisanda Kûtülamâre'de zafer kazanan Halil Paşa'nın 6. Ordusu, General Stanley Maude komutasında yeniden kurulan, demiryolu, nehir vapuru ve ikmal biriktiren bir İngiliz kuvvetiyle karşı karşıyaydı. Hicaz'da Taif 22 Eylül'de düştü, Fahreddin Paşa ise Medine'yi tutuyordu. İç cephede ekmeğin ve kumaşın fiyatı durmadan artıyor, asker aileleri artık Tuna'dan İran dağlarına uzanan cephelerden mektup bekliyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Robin Prior and Trevor Wilson",
+      "work": "The Somme (2005)",
+      "text": {
+        "en": "Prior and Wilson are sharply critical of how the first tanks were used. To give the machines a clear path, lanes were left open in the creeping barrage along their routes. Where tanks broke down or never arrived, as happened to most of them, the infantry attacked German machine guns that no shell had touched. They see 15 September as a partial success bought at a high price by a command that still hoped for a breakthrough.",
+        "tr": "Prior ve Wilson ilk tankların kullanılış biçimini sert bir dille eleştirir. Makinelere açık bir yol bırakmak için, geçecekleri güzergâh boyunca yürüyen baraj ateşinde koridorlar açık bırakılmıştı. Tankların çoğunun başına geldiği gibi arızalandıkları ya da hiç gelmedikleri yerlerde piyade, tek bir merminin bile dokunmadığı Alman makineli tüfeklerine saldırdı. Yazarlar 15 Eylül'ü, hâlâ yarma umudu taşıyan bir komutanın yüksek bedelle satın aldığı kısmi bir başarı olarak görür."
+      }
+    },
+    {
+      "historian": "William Philpott",
+      "work": "Bloody Victory: The Sacrifice on the Somme (2009)",
+      "text": {
+        "en": "Philpott places Flers–Courcelette inside a joint Anglo-French battle of attrition. In his view, by September the Allies were grinding down the German army faster than it could recover, and the French, whose large contribution British memory often forgets, advanced as far as or further than the British. The Somme, he argues, was a bloody but real step toward victory, not simply a futile slaughter.",
+        "tr": "Philpott, Flers-Courcelette'i ortak bir İngiliz-Fransız yıpratma muharebesinin içine yerleştirir. Ona göre eylüle gelindiğinde İtilaf Devletleri Alman ordusunu toparlanabileceğinden daha hızlı aşındırıyordu; İngiliz hafızasının çoğu zaman unuttuğu büyük katkılarıyla Fransızlar da en az İngilizler kadar ilerlemişti. Yazara göre Somme, boşuna bir kıyım değil, kanlı ama gerçek bir zafer adımıydı."
+      }
+    },
+    {
+      "historian": "Glenn E. Torrey",
+      "work": "The Romanian Battlefront in World War I (2011); article \"The Battle of Turtucaia (Tutrakan): Romania's Grief, Bulgaria's Glory\"",
+      "text": {
+        "en": "Torrey calls Tutrakan 'Romania's grief, Bulgaria's glory'. He shows an army that entered the war short of heavy artillery, machine guns and trained officers, with a plan that assumed Bulgaria would stay quiet. When the Danube bridgehead fell in four days, the Romanian high command panicked, shifted troops from Transylvania to the south and lost the initiative everywhere.",
+        "tr": "Torrey, Tutrakan'ı 'Romanya'nın yası, Bulgaristan'ın şanı' diye niteler. Savaşa ağır topçudan, makineli tüfekten ve eğitimli subaydan yoksun, Bulgaristan'ın sessiz kalacağını varsayan bir planla giren bir ordu tablosu çizer. Tuna köprübaşı dört günde düşünce Romen başkomutanlığı paniğe kapıldı, Transilvanya'daki birlikleri güneye kaydırdı ve her yerde inisiyatifi kaybetti."
+      }
+    },
+    {
+      "historian": "Gerald D. Feldman",
+      "work": "Army, Industry and Labor in Germany, 1914–1918 (1966)",
+      "text": {
+        "en": "Feldman argues that the Hindenburg Programme was less a triumph of military planning than a surrender to heavy industry. Its impossible targets fed chaos in coal and transport, while the Auxiliary Service Law that followed gave trade unions and employers new power. The attempt at total mobilisation, in his account, weakened the old imperial state it was meant to save.",
+        "tr": "Feldman'a göre Hindenburg Programı askerî planlamanın bir zaferi olmaktan çok ağır sanayiye bir teslimiyetti. İmkânsız hedefleri kömür ve ulaşımda kaosu besledi; ardından gelen Yardımcı Hizmet Kanunu ise sendikalara ve işverenlere yeni bir güç kazandırdı. Yazarın anlatımında topyekûn seferberlik girişimi, kurtarmaya çalıştığı eski imparatorluk devletini zayıflattı."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Tanks earmarked / at the start line / in action, 15 September",
+        "tr": "15 Eylül'de ayrılan / başlangıç hattına varan / çarpışmaya giren tank"
+      },
+      "value": {
+        "en": "49 / 32 / about 18",
+        "tr": "49 / 32 / 18 kadar"
+      },
+      "note": {
+        "en": "Tank Museum figures; other accounts give 35–36 at the start line, depending on how they count.",
+        "tr": "Tank Müzesi rakamları; bazı anlatımlar, sayım biçimine göre başlangıç hattında 35-36 tank verir."
+      }
+    },
+    {
+      "label": {
+        "en": "Mark I tank",
+        "tr": "Mark I tankı"
+      },
+      "value": {
+        "en": "about 28 tons, crew of 8",
+        "tr": "yaklaşık 28 ton, 8 kişilik mürettebat"
+      }
+    },
+    {
+      "label": {
+        "en": "Crew of SL 11 killed at Cuffley",
+        "tr": "Cuffley'de ölen SL 11 mürettebatı"
+      },
+      "value": {
+        "en": "16 (all aboard)",
+        "tr": "16 (tamamı)"
+      }
+    },
+    {
+      "label": {
+        "en": "Romanian prisoners at Tutrakan",
+        "tr": "Tutrakan'da esir düşen Romen askeri"
+      },
+      "value": {
+        "en": "22,000–28,000",
+        "tr": "22.000-28.000"
+      },
+      "note": {
+        "en": "Plus roughly 450–480 officers; estimates vary between sources.",
+        "tr": "Bunlara 450-480 kadar subay eklenir; tahminler kaynaktan kaynağa değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Ottoman VI Corps sent to the Dobruja",
+        "tr": "Dobruca'ya gönderilen Osmanlı VI. Kolordusu"
+      },
+      "value": {
+        "en": "about 27,000 men",
+        "tr": "yaklaşık 27.000 asker"
+      },
+      "note": {
+        "en": "15th and 25th Divisions under Mustafa Hilmi Pasha.",
+        "tr": "Mustafa Hilmi Paşa komutasındaki 15. ve 25. tümenler."
+      }
+    },
+    {
+      "label": {
+        "en": "Height of Kaymakchalan",
+        "tr": "Kaymakçalan'ın yüksekliği"
+      },
+      "value": {
+        "en": "2,524 m",
+        "tr": "2.524 m"
+      }
+    },
+    {
+      "label": {
+        "en": "Hindenburg Programme targets by spring 1917",
+        "tr": "Hindenburg Programı'nın 1917 baharı hedefleri"
+      },
+      "value": {
+        "en": "munitions ×2; guns and machine guns ×3",
+        "tr": "cephane ×2; top ve makineli tüfek ×3"
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Lt William Leefe Robinson, No. 39 (Home Defence) Squadron",
+        "tr": "Teğmen William Leefe Robinson, 39. (Anavatan Savunma) Filosu"
+      },
+      "text": {
+        "en": "I had hardly finished the drum before I saw the part fired at, glow. In a few seconds the whole rear part was blazing.",
+        "tr": "Şarjörü daha bitirmemiştim ki ateş ettiğim kısmın kızardığını gördüm. Birkaç saniye içinde bütün arka kısım alev alev yanıyordu."
+      },
+      "date": "1916-09-03",
+      "source": "Leefe Robinson's combat report to his commanding officer, 3 September 1916, as quoted by the RAF Museum and other accounts",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "War diary, 15th Battalion, Hampshire Regiment",
+        "tr": "Hampshire Alayı 15. Taburu'nun harp ceridesi"
+      },
+      "text": {
+        "en": "One of the armoured cars did most useful work smashing in the enemy's Strong Points and … also gave the men great confidence.",
+        "tr": "Zırhlı araçlardan biri düşmanın dayanak noktalarını ezerek son derece yararlı iş gördü ve … askerlere de büyük bir güven verdi."
+      },
+      "date": "1916-09-15",
+      "source": "15th Hampshire war diary, 15 September 1916, quoted by the Tank Museum ('Tanks at Flers') and in Trevor Pidgeon, The Tanks at Flers",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "A British airman's report, as printed in the press",
+        "tr": "Bir İngiliz havacının raporu, basında çıktığı biçimiyle"
+      },
+      "text": {
+        "en": "A tank is walking up the High Street of Flers with the British Army cheering behind.",
+        "tr": "Bir tank Flers'in ana caddesinde yürüyor, arkasında İngiliz ordusu tezahürat yapıyor."
+      },
+      "date": "1916-09-15",
+      "source": "British newspaper reports of September 1916, quoted e.g. by the Library of Congress 'Inside Adams' blog and Spartacus Educational; the wording of the original air report differs between accounts",
+      "reliability": "reported"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "The first tanks were a flop and made no difference on 15 September.",
+        "tr": "İlk tanklar tam bir fiyaskoydu ve 15 Eylül'de hiçbir fark yaratmadı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "Most did fail: of 49 earmarked, only 32 reached the start line and about 18 went into action. But where they got forward they mattered. D17 led the infantry into Flers, and one battalion's war diary said a tank 'gave the men great confidence'. Haig immediately asked for many more. The real limits were mechanical unreliability, small numbers and dispersal in ones and twos, lessons applied at Cambrai in November 1917.",
+        "tr": "Tankların çoğu gerçekten başarısız oldu: ayrılan 49 tanktan yalnızca 32'si başlangıç hattına ulaştı, 18 kadarı çarpışmaya girdi. Ama ilerleyebildikleri yerde fark yarattılar. D17 piyadenin önünde Flers'e girdi, bir taburun harp ceridesi de tankın 'askerlere büyük bir güven verdiğini' yazdı. Haig hemen çok daha fazlasını istedi. Asıl sınırlar mekanik güvenilmezlik, azlık ve teker ikişer dağıtılmalarıydı; bu dersler Kasım 1917'de Cambrai'de uygulandı."
+      }
+    },
+    {
+      "claim": {
+        "en": "Leefe Robinson shot down a Zeppelin.",
+        "tr": "Leefe Robinson bir Zeppelin düşürdü."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "SL 11 was not a Zeppelin but a Schütte-Lanz, a rival design built around a wooden frame rather than the Zeppelin company's aluminium alloy one, and it belonged to the German army, not the navy. The British authorities and newspapers of the day called it a Zeppelin, and the name stuck in popular memory. The distinction mattered little to the crowds who watched it burn.",
+        "tr": "SL 11 bir Zeppelin değil, Schütte-Lanz'dı: Zeppelin şirketinin alüminyum alaşımlı iskeleti yerine ahşap bir iskelet üzerine kurulan rakip bir tasarım. Üstelik donanmaya değil, Alman ordusuna aitti. Dönemin İngiliz makamları ve gazeteleri ona Zeppelin dedi ve bu ad halkın hafızasına yerleşti. Onun yanışını izleyen kalabalıklar için bu ayrımın pek önemi yoktu."
+      }
+    },
+    {
+      "claim": {
+        "en": "The word 'tank' was chosen to hide what the new weapon was.",
+        "tr": "'Tank' kelimesi yeni silahın ne olduğunu gizlemek için seçildi."
+      },
+      "verdict": "true",
+      "explanation": {
+        "en": "While the machines were being designed and built in 1915–16, secrecy was paramount. Workers and outsiders were told they were water carriers, and 'tank', as in water tank, was adopted as a cover name. It outlived the secret: the machines went into battle in September 1916 as tanks, and the word passed into almost every language, including Turkish.",
+        "tr": "Makineler 1915-16'da tasarlanıp üretilirken gizlilik her şeyden önemliydi. İşçilere ve dışarıdakilere bunların su taşıyıcıları olduğu söylendi ve su deposu anlamındaki 'tank' kelimesi bir örtü adı olarak benimsendi. Ad sırrından uzun yaşadı: makineler Eylül 1916'da tank adıyla savaşa girdi ve kelime Türkçe dahil neredeyse bütün dillere geçti."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Sir Douglas Haig",
+        "tr": "Sir Douglas Haig"
+      },
+      "role": {
+        "en": "British commander-in-chief in France; committed the first tanks at Flers and then asked for more",
+        "tr": "Fransa'daki İngiliz başkomutanı; ilk tankları Flers'te savaşa sürdü, ardından daha fazlasını istedi"
+      }
+    },
+    {
+      "name": {
+        "en": "Sir Henry Rawlinson",
+        "tr": "Sir Henry Rawlinson"
+      },
+      "role": {
+        "en": "Commander of the British Fourth Army, which made the main attack on 15 September",
+        "tr": "15 Eylül'deki ana taarruzu yapan İngiliz 4. Ordusu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Stuart Hastie",
+        "tr": "Stuart Hastie"
+      },
+      "role": {
+        "en": "Second lieutenant commanding tank D17 'Dinnaken', which led the infantry into Flers",
+        "tr": "Piyadenin önünde Flers'e giren 'Dinnaken' adlı D17 tankının komutanı, asteğmen"
+      }
+    },
+    {
+      "name": {
+        "en": "William Leefe Robinson",
+        "tr": "William Leefe Robinson"
+      },
+      "role": {
+        "en": "RFC pilot, 21, who shot down SL 11 over Cuffley and won the Victoria Cross",
+        "tr": "SL 11'i Cuffley üzerinde düşürüp Viktorya Haçı kazanan 21 yaşındaki İngiliz pilot"
+      }
+    },
+    {
+      "name": {
+        "en": "Wilhelm Schramm",
+        "tr": "Wilhelm Schramm"
+      },
+      "role": {
+        "en": "German army captain commanding airship SL 11; killed with his whole crew",
+        "tr": "SL 11 hava gemisinin komutanı Alman yüzbaşı; bütün mürettebatıyla birlikte öldü"
+      }
+    },
+    {
+      "name": {
+        "en": "August von Mackensen",
+        "tr": "August von Mackensen"
+      },
+      "role": {
+        "en": "German field marshal commanding the Bulgarian, German and Ottoman forces invading the Dobruja",
+        "tr": "Dobruca'ya giren Bulgar, Alman ve Osmanlı kuvvetlerine komuta eden Alman mareşal"
+      }
+    },
+    {
+      "name": {
+        "en": "Stefan Toshev",
+        "tr": "Stefan Toşev"
+      },
+      "role": {
+        "en": "Bulgarian general whose Third Army stormed Tutrakan",
+        "tr": "Tutrakan'ı düşüren Bulgar 3. Ordusu'nun komutanı general"
+      }
+    },
+    {
+      "name": {
+        "en": "Erich von Falkenhayn",
+        "tr": "Erich von Falkenhayn"
+      },
+      "role": {
+        "en": "Former German Chief of the General Staff, now commanding the Ninth Army in Transylvania",
+        "tr": "Eski Alman Genelkurmay Başkanı; şimdi Transilvanya'da 9. Ordu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Paul von Hindenburg and Erich Ludendorff",
+        "tr": "Paul von Hindenburg ve Erich Ludendorff"
+      },
+      "role": {
+        "en": "New heads of the German Supreme Army Command from 29 August; authors of the Hindenburg Programme",
+        "tr": "29 Ağustos'tan itibaren Alman Başkomutanlık Karargâhının yeni yöneticileri; Hindenburg Programı'nın mimarları"
+      }
+    },
+    {
+      "name": {
+        "en": "Mustafa Hilmi Pasha",
+        "tr": "Mustafa Hilmi Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman VI Corps on the Romanian front",
+        "tr": "Romanya Cephesi'ndeki Osmanlı VI. Kolordusu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Yakup Şevki Pasha",
+        "tr": "Yakup Şevki Paşa"
+      },
+      "role": {
+        "en": "Commander of the Ottoman XV Corps in Galicia",
+        "tr": "Galiçya'daki Osmanlı XV. Kolordusu'nun komutanı"
+      }
+    },
+    {
+      "name": {
+        "en": "Raymond Asquith",
+        "tr": "Raymond Asquith"
+      },
+      "role": {
+        "en": "Grenadier Guards officer and eldest son of the British Prime Minister; killed on 15 September",
+        "tr": "Grenadier Muhafızları subayı, İngiliz başbakanının büyük oğlu; 15 Eylül'de öldü"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Tank, 'male' and 'female'",
+        "tr": "Tank, 'erkek' ve 'dişi'"
+      },
+      "definition": {
+        "en": "The Mark I came in two versions: 'male' tanks carried two 6-pounder guns in side sponsons as well as machine guns; 'female' tanks carried only machine guns, to deal with enemy infantry.",
+        "tr": "Mark I iki türde üretildi: 'erkek' tanklar yan çıkıntılarında makineli tüfeklerin yanı sıra iki adet 6 librelik top taşıyordu; 'dişi' tanklarda ise düşman piyadesine karşı yalnızca makineli tüfek vardı."
+      }
+    },
+    {
+      "term": {
+        "en": "Creeping barrage",
+        "tr": "Yürüyen baraj ateşi"
+      },
+      "definition": {
+        "en": "A curtain of artillery fire that moves forward in timed steps just ahead of the attacking infantry, forcing defenders to keep their heads down until the attackers are upon them.",
+        "tr": "Taarruz eden piyadenin hemen önünde, belirli zaman aralıklarıyla ileri kaydırılan topçu ateşi perdesi; savunanları, saldıranlar tepelerine gelene kadar başlarını kaldıramaz hâlde tutar."
+      }
+    },
+    {
+      "term": {
+        "en": "Bridgehead",
+        "tr": "Köprübaşı"
+      },
+      "definition": {
+        "en": "A fortified position on the far bank of a river that protects a crossing and lets an army move across; Tutrakan was a Romanian bridgehead south of the Danube.",
+        "tr": "Bir nehrin karşı kıyısında, geçiş noktasını koruyan ve bir ordunun karşıya geçmesini sağlayan tahkimli mevzi; Tutrakan, Romanya'nın Tuna'nın güneyindeki köprübaşıydı."
+      }
+    },
+    {
+      "term": {
+        "en": "OHL (Oberste Heeresleitung)",
+        "tr": "OHL (Oberste Heeresleitung)"
+      },
+      "definition": {
+        "en": "The German Supreme Army Command, the headquarters that directed Germany's land war; from August 1916 it was run by Hindenburg and Ludendorff.",
+        "tr": "Alman Başkomutanlık Karargâhı; Almanya'nın kara savaşını yöneten karargâh. Ağustos 1916'dan itibaren Hindenburg ve Ludendorff tarafından yönetildi."
+      }
+    },
+    {
+      "term": {
+        "en": "Incendiary ammunition",
+        "tr": "Yangın çıkarıcı mermi"
+      },
+      "definition": {
+        "en": "Bullets designed to ignite what they hit. Mixed with explosive rounds (the Brock and Pomeroy types), they set fire to the hydrogen gas that kept airships aloft.",
+        "tr": "İsabet ettiği şeyi tutuşturmak için tasarlanmış mermiler. Patlayıcı mermilerle (Brock ve Pomeroy türleri) karıştırılarak kullanıldıklarında hava gemilerini havada tutan hidrojen gazını ateşlediler."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "Tanks at Flers",
+      "site": "The Tank Museum",
+      "url": "https://tankmuseum.org/article/tanks-at-flers/"
+    },
+    {
+      "type": "web",
+      "title": "The First Tank Battle",
+      "site": "The Tank Museum / Google Arts & Culture",
+      "url": "https://artsandculture.google.com/story/the-first-tank-battle-tank-museum/qwVhsxA8MB4hIA?hl=en-GB"
+    },
+    {
+      "type": "web",
+      "title": "Attack of the tanks",
+      "site": "National Army Museum",
+      "url": "https://www.nam.ac.uk/explore/attack-tanks"
+    },
+    {
+      "type": "web",
+      "title": "The Battle of Flers-Courcelette, 1916",
+      "site": "FirstWorldWar.com",
+      "url": "https://www.firstworldwar.com/battles/flers.htm"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Flers–Courcelette",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Flers%E2%80%93Courcelette"
+    },
+    {
+      "type": "web",
+      "title": "World War I: The Tech of the Tank",
+      "site": "Library of Congress, Inside Adams blog",
+      "url": "https://blogs.loc.gov/inside_adams/2016/09/world-war-i-the-tech-of-the-tank/"
+    },
+    {
+      "type": "web",
+      "title": "Flers-Courcelette",
+      "site": "Spartacus Educational",
+      "url": "https://spartacus-educational.com/FWWflers.htm"
+    },
+    {
+      "type": "article",
+      "title": "Tanks at Courcelette (Canadian Military History)",
+      "site": "Canadian Military History",
+      "url": "http://www.canadianmilitaryhistory.ca/wp-content/uploads/2012/03/2-McEwen-Tanks-at-Courcelette.pdf"
+    },
+    {
+      "type": "web",
+      "title": "For Valour: Lieutenant William Leefe Robinson VC",
+      "site": "RAF Museum",
+      "url": "https://www.rafmuseum.org.uk/blog/for-valour-lieutenant-william-leefe-robinson-vc/"
+    },
+    {
+      "type": "web",
+      "title": "Destruction of a \"baby killer\"",
+      "site": "RAF Museum",
+      "url": "https://www.rafmuseum.org.uk/blog/destruction-of-a-baby-killer/"
+    },
+    {
+      "type": "web",
+      "title": "Fragment of fabric from the Schütte-Lanz SL11 airship, brought down over Cuffley, 3 September 1916",
+      "site": "National Army Museum, Online Collection",
+      "url": "https://collection.nam.ac.uk/detail.php?acc=2019-03-2-5-1"
+    },
+    {
+      "type": "web",
+      "title": "Schütte-Lanz SL 11",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Sch%C3%BCtte-Lanz_SL_11"
+    },
+    {
+      "type": "web",
+      "title": "The Pilot Whose Act Of Bravery Was An Aviation First",
+      "site": "Londonist",
+      "url": "https://londonist.com/2016/09/the-airship-hunter"
+    },
+    {
+      "type": "web",
+      "title": "Battle of Turtucaia",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Turtucaia"
+    },
+    {
+      "type": "web",
+      "title": "Epic of Tutrakan",
+      "site": "Tutrakan Historical Museum",
+      "url": "http://www.museumtutrakan.com/en/?cid=7"
+    },
+    {
+      "type": "web",
+      "title": "100 Years since the Battle of Tutrakan",
+      "site": "Radio Romania International",
+      "url": "https://www.rri.ro/en/features-and-reports/the-history-show/100-years-since-the-battle-of-tutrakan-id129672.html"
+    },
+    {
+      "type": "article",
+      "author": "Glenn E. Torrey",
+      "title": "The Battle of Turtucaia (Tutrakan) (2–6 September 1916): Romania's Grief, Bulgaria's Glory",
+      "site": "East European Quarterly",
+      "url": "https://www.proquest.com/openview/63bf2123584ae28c9cd576b4dc093c74/1?pq-origsite=gscholar&cbl=47966"
+    },
+    {
+      "type": "web",
+      "title": "Romanian campaign (1916)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Romanian_campaign_(1916)"
+    },
+    {
+      "type": "web",
+      "title": "Dobruja Campaign",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Dobruja_Campaign"
+    },
+    {
+      "type": "web",
+      "title": "August von Mackensen: Report on the Romanian Campaign, 3 March 1917",
+      "site": "FirstWorldWar.com, Primary Documents",
+      "url": "https://www.firstworldwar.com/source/romania_mackensen.htm"
+    },
+    {
+      "type": "web",
+      "title": "VI Corps (Ottoman Empire)",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/VI_Corps_(Ottoman_Empire)"
+    },
+    {
+      "type": "web",
+      "title": "Mustafa Hilmi Pasha",
+      "site": "Turkey in the First World War",
+      "url": "https://turkeyswar.com/whoswho/mustafahilmi/"
+    },
+    {
+      "type": "article",
+      "author": "Güzin Çaykıran",
+      "title": "Romanya Cephesinde Osmanlı 6'ncı Kolordusu'nun harp sahası (Harp Tarihi Dergisi, sayı 9)",
+      "site": "Millî Savunma Üniversitesi",
+      "url": "https://htd.msu.edu.tr/Content/sayilar/dokuman/sayi-9/G%C3%BCzin%20%C3%87AYKIRAN%20-%20Romanya%20Cephesinde%20Osmanl%C4%B1%206%E2%80%99nc%C4%B1%20Kolordusu%E2%80%99nun%20Harp%20Sahas%C4%B1.pdf"
+    },
+    {
+      "type": "web",
+      "title": "Monastir offensive",
+      "site": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Monastir_Offensive"
+    },
+    {
+      "type": "book",
+      "author": "Trevor Pidgeon",
+      "title": "The Tanks at Flers",
+      "year": "1995",
+      "publisher": "Fairmile Books (reissued by The Tank Museum)"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "The Somme",
+      "year": "2005",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "William Philpott",
+      "title": "Bloody Victory: The Sacrifice on the Somme and the Making of the Twentieth Century",
+      "year": "2009",
+      "publisher": "Little, Brown"
+    },
+    {
+      "type": "book",
+      "author": "Glenn E. Torrey",
+      "title": "The Romanian Battlefront in World War I",
+      "year": "2011",
+      "publisher": "University Press of Kansas"
+    },
+    {
+      "type": "book",
+      "author": "Gerald D. Feldman",
+      "title": "Army, Industry and Labor in Germany, 1914–1918",
+      "year": "1966",
+      "publisher": "Princeton University Press"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Holger H. Herwig",
+      "title": "The First World War: Germany and Austria-Hungary 1914–1918",
+      "year": "1997",
+      "publisher": "Arnold"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Tanks",
+      "tr": "Tanklar"
+    },
+    "logline": {
+      "en": "At dawn on 15 September 1916 a handful of steel machines crawl out of the Somme mist toward the village of Flers: the first tanks in battle.",
+      "tr": "15 Eylül 1916 şafağında bir avuç çelik makine Somme'un sisinden sürünerek Flers köyüne doğru ilerler: savaşa giren ilk tanklar."
+    },
+    "focus": "The first use of tanks in battle, at Flers–Courcelette on 15 September 1916: the month's defining development, a new technology that would reshape land warfare. The film follows the night approach, zero hour, a German trench, tank D17 'Dinnaken' in Flers and the airman's famous report. All spoken words are narration or on-screen captions quoting documented or press-reported text (15th Hampshire war diary; the newspaper version of the air report); no invented dialogue.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Behind the British line south of Flers, tank assembly area among shell craters, night before the attack",
+        "place": {
+          "en": "The Somme",
+          "tr": "Somme"
+        },
+        "date": "1916-09-14",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "Wide shot of a moonless crater field; gun flashes flicker along the horizon. Black rhomboid silhouettes of Mark I tanks crawl forward, exhaust glowing red, while an officer walks ahead holding a shaded lamp beside a line of white tape. Close-up inside a tank: eight men crammed around the engine, faces lit orange by its heat, some wearing leather helmets and chain-mail face masks. Cut outside: one tank noses into a crater, tilts and stops; its crew clamber out and stare at it in the dark.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "The Somme, night of 14–15 September 1916.",
+            "tr": "Somme, 14'ü 15 Eylül 1916'ya bağlayan gece."
+          },
+          {
+            "who": "narrator",
+            "en": "Forty-nine tanks had been earmarked for the attack. In the dark some broke down; others slid into shell holes and stuck.",
+            "tr": "Taarruz için kırk dokuz tank ayrılmıştı. Karanlıkta bazıları arızalandı, bazıları da mermi çukurlarına kayıp saplandı."
+          },
+          {
+            "who": "narrator",
+            "en": "Each Mark I carried eight men, shut in with the heat, the din and the fumes of its engine.",
+            "tr": "Her Mark I'in içinde, motorun sıcağı, gürültüsü ve dumanıyla birlikte kapatılmış sekiz kişi vardı."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "British front line opposite Flers, the moment the barrage opens",
+        "place": {
+          "en": "Before Flers",
+          "tr": "Flers önleri"
+        },
+        "date": "1916-09-15",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Low mist lies in the hollows, grey against a paling sky. Suddenly the whole horizon behind the camera erupts in flashes and the mist glows orange from within. Infantry in Brodie helmets rise from their trench as black silhouettes. Tracking shot: a tank lurches forward along a lane where no shells are falling, while on either side the ground ahead boils with explosions.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "06:20, 15 September. Zero hour.",
+            "tr": "15 Eylül, saat 06.20. Taarruz anı."
+          },
+          {
+            "who": "narrator",
+            "en": "Thirty-two tanks reached the start line. About eighteen went into action, most of them alone or in pairs.",
+            "tr": "Başlangıç hattına otuz iki tank ulaştı. On sekiz kadarı çarpışmaya girdi; çoğu tek başına ya da ikişer ikişer."
+          },
+          {
+            "who": "narrator",
+            "en": "Lanes were left in the barrage for the tanks. Where a tank failed, the German machine guns in its lane were left untouched.",
+            "tr": "Baraj ateşinde tanklar için koridorlar bırakılmıştı. Bir tankın arızalandığı yerde, onun koridorundaki Alman makineli tüfeklerine hiç dokunulmamış oldu."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "A German front-line trench in front of Flers",
+        "place": {
+          "en": "Before Flers",
+          "tr": "Flers önleri"
+        },
+        "date": "1916-09-15",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Inside the trench, German soldiers, some in the new steel helmet and some in cloth-covered spiked helmets, peer into the mist. A huge angular shape grows out of the grey, its tracks churning, its outline lit by distant flashes. Close-up: bullets strike its armour and spark harmlessly. The machine tilts over the parapet and blots out the sky; figures scramble back along the trench, a few raise their hands.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "No soldier had ever faced such a machine. Rifle and machine-gun bullets sparked off its armour plate.",
+            "tr": "Hiçbir asker daha önce böyle bir makineyle karşılaşmamıştı. Tüfek ve makineli tüfek mermileri zırhından kıvılcım saçarak sekiyordu."
+          },
+          {
+            "who": "narrator",
+            "en": "At several points the defenders fell back or surrendered as the tanks crossed their trenches.",
+            "tr": "Birkaç noktada tanklar siperlerini aşarken savunanlar geri çekildi ya da teslim oldu."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The main street of Flers village, ruined houses on both sides",
+        "place": {
+          "en": "Flers",
+          "tr": "Flers"
+        },
+        "date": "1916-09-15",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "Low angle down a rubble-strewn street, smoke drifting across broken roofs. A mud-caked tank marked 'D17' grinds over bricks and splintered beams, its guns flashing into a cellar strongpoint that collapses in dust. Infantry in Brodie helmets follow close in its shadow, bayonets glinting. Brief shot through the vision slit: the young commander's eyes behind a chain-mail mask.",
+        "cast": [
+          {
+            "id": "hastie",
+            "name": "Second Lieutenant Stuart Hastie",
+            "look": "Young British tank commander, slim, in khaki with a leather crash helmet and chain-mail face mask, face streaked with oil and sweat"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Tank D17, 'Dinnaken', commanded by Second Lieutenant Stuart Hastie, crawled up the main street of Flers with infantry close behind.",
+            "tr": "Asteğmen Stuart Hastie komutasındaki 'Dinnaken' adlı D17 tankı, piyade hemen arkasında, Flers'in ana caddesinde sürünerek ilerledi."
+          },
+          {
+            "who": "caption",
+            "en": "“One of the armoured cars did most useful work smashing in the enemy's Strong Points… also gave the men great confidence.” War diary, 15th Hampshire",
+            "tr": "“Zırhlı araçlardan biri düşmanın dayanak noktalarını ezerek son derece yararlı iş gördü… askerlere de büyük güven verdi.” 15. Hampshire harp ceridesi",
+            "source": "War diary, 15th Battalion, Hampshire Regiment, 15 September 1916 (quoted by the Tank Museum)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "In the air above Flers, a British two-seater on contact patrol; then a London newspaper office",
+        "place": {
+          "en": "Above Flers; London",
+          "tr": "Flers semaları; Londra"
+        },
+        "date": "1916-09-15",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "The camera rides beside the observer's cockpit of a British biplane as he leans out, goggles pushed up, scanning the smoking village below. Far beneath, a tiny rhomboid moves along the street with a trickle of khaki figures behind it. He scribbles on a message pad. Match cut: a rotary press spinning in a dark London print room, lit by a single hanging bulb, and newspaper placards.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Overhead, a British airman watched a tank and the troops moving through the village.",
+            "tr": "Yukarıda bir İngiliz havacı, köyün içinden geçen bir tankı ve askerleri izliyordu."
+          },
+          {
+            "who": "caption",
+            "en": "“A tank is walking up the High Street of Flers with the British Army cheering behind.”",
+            "tr": "“Bir tank Flers'in ana caddesinde yürüyor, arkasında İngiliz ordusu tezahürat yapıyor.”",
+            "source": "Newspaper version of an air report, September 1916 (quoted by the Library of Congress and Spartacus Educational)",
+            "reliability": "reported"
+          },
+          {
+            "who": "narrator",
+            "en": "That was the newspapers' version of his report. Within days all Britain was talking about tanks.",
+            "tr": "Bu, onun raporunun gazetelerdeki hâliydi. Birkaç gün içinde bütün İngiltere tankları konuşuyordu."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The battlefield between Flers and High Wood at dusk, ditched and abandoned tanks",
+        "place": {
+          "en": "Between Flers and High Wood",
+          "tr": "Flers ile High Wood arası"
+        },
+        "date": "1916-09-15",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "A blood-red sky over a cratered ridge. Stranded tanks stand in silhouette at odd angles, one nose-down in a crater, one burned out. Exhausted crews sit against the tracks as stretcher-bearers pass. Slow crane shot upward: the smoke of the day drifts away over the stumps of High Wood.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "By evening Flers, Courcelette, Martinpuich and High Wood were in British hands. There was no breakthrough.",
+            "tr": "Akşama kadar Flers, Courcelette, Martinpuich ve High Wood İngilizlerin eline geçmişti. Ama yarma olmadı."
+          },
+          {
+            "who": "narrator",
+            "en": "Yet Haig asked for many more tanks. Fourteen months later, at Cambrai, they would attack in their hundreds.",
+            "tr": "Yine de Haig çok daha fazla tank istedi. On dört ay sonra Cambrai'de tanklar yüzlercesiyle saldıracaktı."
+          }
+        ]
+      }
+    ]
+  }
+}

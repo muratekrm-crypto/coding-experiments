@@ -1,0 +1,1040 @@
+{
+  "id": "1917-10",
+  "title": {
+    "en": "Caporetto and Beersheba",
+    "tr": "Caporetto ve Birüssebi"
+  },
+  "tagline": {
+    "en": "An Austro-German blow shatters the Italian front at Caporetto, Canadians sink into Passchendaele's mud, and Australian horsemen gallop into Beersheba at dusk.",
+    "tr": "Avusturya-Alman darbesi Caporetto'da İtalyan cephesini parçalıyor, Kanadalılar Passchendaele çamuruna gömülüyor, Avustralyalı atlılar alacakaranlıkta Birüssebi'ye dalıyor."
+  },
+  "lead": {
+    "en": "October 1917 showed that the Central Powers could still win great victories. On the 24th a combined Austro-German army attacked in the Julian Alps near the small town of Caporetto (Kobarid). Gas, surprise and small assault groups working along the valleys broke the Italian Second Army within hours. In little more than two weeks Italy lost some 265,000–300,000 men as prisoners, with hundreds of thousands more scattered as stragglers, and fell back more than 100 kilometres to the Piave. Its commander, Luigi Cadorna, publicly blamed his own soldiers. In the Baltic, Germany seized the islands of the Gulf of Riga; in Flanders, Haig's offensive ground on through rain and mud toward the ruined village of Passchendaele. In Petrograd, Lenin won the Bolshevik Central Committee over to insurrection. Brazil declared war, France shot the dancer Mata Hari as a spy, and on the last day of the month Allenby's army broke the Ottoman line at Beersheba, opening the road to Gaza and Jerusalem.",
+    "tr": "Ekim 1917, İttifak Devletleri'nin hâlâ büyük zaferler kazanabileceğini gösterdi. Ayın 24'ünde Avusturya-Alman ortak ordusu, Jülyen Alpleri'nde Caporetto (Kobarid) adlı küçük kasabanın yakınında taarruza geçti. Gaz, baskın ve vadiler boyunca ilerleyen küçük hücum grupları İtalyan 2. Ordusu'nu birkaç saat içinde çökertti. İki haftadan biraz fazla bir sürede İtalya 265.000 ile 300.000 arasında askerini esir verdi, yüz binlercesi de dağınık başıboş askerler hâlinde geriye aktı; ordu 100 kilometreden fazla geri çekilerek Piave Nehri'ne dayandı. Başkomutan Luigi Cadorna yenilgiyi açıkça kendi askerlerinin üzerine yıktı. Baltık'ta Almanya Riga Körfezi'ndeki adaları ele geçirdi; Flandre'da Haig'in taarruzu yağmur ve çamur içinde, yıkık Passchendaele köyüne doğru ağır ağır ilerledi. Petrograd'da Lenin, Bolşevik Merkez Komitesi'ni ayaklanmaya ikna etti. Brezilya savaş ilan etti, Fransa dansçı Mata Hari'yi casus olarak kurşuna dizdi. Ayın son günü ise Allenby'nin ordusu Birüssebi'de Osmanlı hattını yararak Gazze'nin ve Kudüs'ün yolunu açtı."
+  },
+  "context": {
+    "en": "At the start of October the Western Front was dominated by Haig's Flanders offensive. Plumer's September blows had taken most of the Gheluvelt plateau, and Haig believed German morale was cracking. Italy had fought eleven battles on the Isonzo; the last had strained Austria-Hungary so badly that Emperor Karl asked Germany for help, and seven German divisions were moving secretly into the mountains. Russia, now a republic, was sliding toward a second revolution as the Bolsheviks took over the soviets. In Palestine, Allenby had spent the summer building up an army of seven infantry and three mounted divisions opposite the Gaza–Beersheba line. The Ottoman Yıldırım Army Group, meant for Baghdad, was being redirected to meet him.",
+    "tr": "Ekim başında Batı Cephesi'nde gündemi Haig'in Flandre taarruzu belirliyordu. Plumer'ın eylül darbeleri Gheluvelt Platosu'nun büyük kısmını almıştı ve Haig Alman moralinin çatırdadığına inanıyordu. İtalya İsonzo'da on bir muharebe vermişti; sonuncusu Avusturya-Macaristan'ı öylesine zorlamıştı ki İmparator Karl Almanya'dan yardım istemiş, yedi Alman tümeni gizlice dağlara kaydırılmıştı. Artık bir cumhuriyet olan Rusya, Bolşevikler sovyetleri ele geçirdikçe ikinci bir devrime doğru kayıyordu. Filistin'de Allenby, yazı Gazze–Birüssebi hattının karşısında yedi piyade ve üç atlı tümenden oluşan bir ordu kurmakla geçirmişti. Bağdat için kurulan Osmanlı Yıldırım Orduları Grubu ise ona karşı koymak üzere Filistin'e yönlendiriliyordu."
+  },
+  "events": [
+    {
+      "date": "1917-10",
+      "place": {
+        "en": "Southern Palestine",
+        "tr": "Güney Filistin"
+      },
+      "front": "palestine",
+      "importance": 2,
+      "title": {
+        "en": "Allenby's plan: strike at Beersheba, pretend Gaza",
+        "tr": "Allenby'nin planı: Birüssebi'yi vur, Gazze'yi hedefliyormuş gibi yap"
+      },
+      "body": {
+        "en": "General Sir Edmund Allenby had taken command in Egypt at the end of June, with Lloyd George's wish that he should take Jerusalem by Christmas. The British had twice failed in frontal attacks on Gaza in the spring. Allenby's plan, built on an appreciation by General Philip Chetwode, was to fall instead on Beersheba, at the open eastern end of the Ottoman line, whose wells could water his horses, and then roll the line up toward the sea. Everything depended on surprise and water. Engineers pushed a railway and water pipelines forward; troops moved by night; dummy camps, false wireless traffic and a heavy bombardment of Gaza from 27 October, with Royal Navy ships joining in, all pointed at the coast. The best-known trick, a haversack of false papers dropped near an Ottoman patrol on 10 October, was later claimed by the intelligence officer Richard Meinertzhagen.",
+        "tr": "General Sir Edmund Allenby haziran sonunda Mısır'daki komutayı, Lloyd George'un Kudüs'ü Noel'e kadar almasını istediği bir ortamda devralmıştı. İngilizler ilkbaharda Gazze'ye yaptıkları iki cepheden taarruzda da başarısız olmuştu. Allenby'nin General Philip Chetwode'un bir değerlendirmesine dayanan planı, bunun yerine Osmanlı hattının açık doğu ucundaki Birüssebi'ye yüklenmek, kuyularıyla atlarını suvarmak ve ardından hattı denize doğru sarmaktı. Her şey baskına ve suya bağlıydı. İstihkâmcılar demiryolunu ve su borularını ileri uzattı; birlikler geceleri yer değiştirdi; sahte ordugâhlar, yanıltıcı telsiz trafiği ve 27 Ekim'den itibaren Kraliyet Donanması gemilerinin de katıldığı ağır Gazze bombardımanı, hepsi sahili işaret ediyordu. En ünlü hile, 10 Ekim'de bir Osmanlı devriyesinin yakınına düşürülen sahte belgelerle dolu bir heybeydi; bu işi sonradan istihbarat subayı Richard Meinertzhagen üstlenecekti."
+      }
+    },
+    {
+      "date": "1917-10-04",
+      "place": {
+        "en": "Broodseinde ridge, east of Ypres",
+        "tr": "Broodseinde sırtı, Ypres'in doğusu"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Broodseinde, the last dry-weather victory",
+        "tr": "Broodseinde: kuru havadaki son zafer"
+      },
+      "body": {
+        "en": "Plumer's third step fell on the Broodseinde ridge on 4 October. By chance the Germans had massed troops in their forward positions for an attack of their own that morning, and the British barrage caught them in the open. Australian and New Zealand divisions in the centre, with British divisions on their flanks, took the crest of the ridge and about 5,000 prisoners. It was the most complete success of the campaign, and it forced the German command to rethink its defensive tactics yet again. But rain began to fall that evening. The shelled ground of the Flanders lowlands, its drainage ditches destroyed by months of bombardment, turned into a swamp in which guns sank to their axles and shell holes filled with water.",
+        "tr": "Plumer'ın üçüncü adımı 4 Ekim'de Broodseinde sırtına indi. Tesadüfen Almanlar o sabah kendi taarruzlarını yapmak için ön mevzilerine asker yığmıştı ve İngiliz baraj ateşi onları açıkta yakaladı. Merkezde Avustralya ve Yeni Zelanda tümenleri, kanatlarda İngiliz tümenleri sırtın doruğunu aldı ve yaklaşık 5.000 esir topladı. Bu, harekâtın en eksiksiz başarısıydı ve Alman komutanlığını savunma taktiklerini bir kez daha gözden geçirmeye zorladı. Ama o akşam yağmur başladı. Aylardır süren bombardımanla drenaj kanalları yok olmuş Flandre ovasının topraklarında toplar dingillerine kadar gömüldü, mermi çukurları suyla doldu; arazi bir bataklığa dönüştü."
+      }
+    },
+    {
+      "date": "1917-10-09/1917-10-12",
+      "place": {
+        "en": "Poelcappelle and Bellevue Spur, near Passchendaele",
+        "tr": "Poelcappelle ve Bellevue Sırtı, Passchendaele yakınları"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Poelcappelle and First Passchendaele: attacks in the mud",
+        "tr": "Poelcappelle ve Birinci Passchendaele: çamurda taarruz"
+      },
+      "body": {
+        "en": "Haig pressed on, convinced that German morale was near breaking. On 9 October at Poelcappelle and on 12 October in the First Battle of Passchendaele, British, Australian and New Zealand troops attacked through mud that swallowed men and mules, behind barrages that were thin and ragged because the guns could not be brought forward or kept level on their sinking platforms. Most of the gains were lost. On 12 October the New Zealand Division, caught in uncut wire under machine-gun fire on the Bellevue Spur, suffered about 2,700 casualties, some 840 of them killed or mortally wounded, still the bloodiest day in New Zealand's history. Plumer's method had depended on dry ground and massed, accurate artillery. Now it had neither.",
+        "tr": "Alman moralinin çökmek üzere olduğuna inanan Haig ısrar etti. 9 Ekim'de Poelcappelle'de ve 12 Ekim'de Birinci Passchendaele Muharebesi'nde İngiliz, Avustralya ve Yeni Zelanda birlikleri insanları ve katırları yutan bir çamurun içinden taarruz etti. Toplar ileri taşınamadığı ve batan platformlarında dengede tutulamadığı için baraj ateşleri cılız ve dağınıktı. Kazanılan yerlerin çoğu geri kaybedildi. 12 Ekim'de Bellevue Sırtı'nda kesilmemiş tel örgülere takılıp makineli tüfek ateşine yakalanan Yeni Zelanda Tümeni yaklaşık 2.700 kayıp verdi; bunların 840 kadarı ölü ya da sonradan yaralarından ölenlerdi. Bu gün, bugün hâlâ Yeni Zelanda tarihinin en kanlı günüdür. Plumer'ın yöntemi kuru zemine ve yoğun, isabetli topçuya dayanıyordu; artık ikisi de yoktu."
+      }
+    },
+    {
+      "date": "1917-10-12/1917-10-20",
+      "place": {
+        "en": "Ösel (Saaremaa), Moon and Dagö, Gulf of Riga",
+        "tr": "Ösel (Saaremaa), Moon ve Dagö adaları, Riga Körfezi"
+      },
+      "front": "naval",
+      "importance": 2,
+      "title": {
+        "en": "Operation Albion: Germany takes the Baltic islands",
+        "tr": "Albion Harekâtı: Almanya Baltık adalarını alıyor"
+      },
+      "body": {
+        "en": "On 12 October German troops landed on Ösel (Saaremaa), the largest of the islands guarding the Gulf of Riga, supported by some ten dreadnoughts of the High Seas Fleet and about 300 other vessels. It was one of the most successful combined operations of the war. In a week the Germans took Ösel, Moon (Muhu) and Dagö (Hiiumaa). On 17 October, in the Moon Sound, German battleships crippled the old Russian battleship *Slava*, which was scuttled in the channel. Russian sailors and soldiers, many of them hostile to their officers, fought unevenly, and about 20,000 were taken prisoner. Petrograd, some 500 kilometres away, suddenly felt exposed. When Kerensky's government talked of moving to Moscow, the Bolsheviks accused it of planning to surrender the capital to the Germans.",
+        "tr": "12 Ekim'de Alman birlikleri, Açık Deniz Filosu'na ait on kadar dretnot ile yaklaşık 300 başka geminin desteğinde, Riga Körfezi'nin ağzını koruyan adaların en büyüğü Ösel'e (Saaremaa) çıktı. Bu, savaşın en başarılı kara-deniz ortak harekâtlarından biriydi. Bir hafta içinde Almanlar Ösel, Moon (Muhu) ve Dagö (Hiiumaa) adalarını aldı. 17 Ekim'de Moon Boğazı'nda Alman zırhlıları eski Rus zırhlısı *Slava*'yı ağır yaraladı; gemi kanalda batırıldı. Çoğu subaylarına düşman olan Rus denizcileri ve askerleri dağınık bir direniş gösterdi; yaklaşık 20.000'i esir düştü. Yaklaşık 500 kilometre ötedeki Petrograd birden savunmasız kalmış gibi göründü. Kerenski hükümeti Moskova'ya taşınmaktan söz edince Bolşevikler onu başkenti Almanlara teslim etmeye hazırlanmakla suçladı."
+      }
+    },
+    {
+      "date": "1917-10-15",
+      "place": {
+        "en": "Vincennes, near Paris",
+        "tr": "Vincennes, Paris yakınları"
+      },
+      "front": "home-front",
+      "importance": 1,
+      "title": {
+        "en": "Mata Hari is executed",
+        "tr": "Mata Hari kurşuna diziliyor"
+      },
+      "body": {
+        "en": "At dawn on 15 October Margaretha Zelle, the Dutch dancer known as Mata Hari, was shot by a firing squad at Vincennes, outside Paris. Arrested in February, she had been tried by a French military court in July and convicted of spying for Germany. She had indeed taken money from a German intelligence officer, who listed her as agent H-21, and she had also offered her services to French intelligence; what she ever passed to either side seems to have been of little value. In a year of mutinies, defeatism scandals and fear of spies, the trial served a political purpose: it showed France punishing treason. Her name became a byword for the seductive female spy, a legend far larger than the evidence against her.",
+        "tr": "15 Ekim şafağında, Mata Hari adıyla tanınan Hollandalı dansçı Margaretha Zelle, Paris'in dışındaki Vincennes'de bir idam mangası tarafından kurşuna dizildi. Şubatta tutuklanmış, temmuzda bir Fransız askerî mahkemesinde yargılanmış ve Almanya hesabına casusluktan mahkûm edilmişti. Gerçekten de onu H-21 kod adlı ajan olarak kaydeden bir Alman istihbarat subayından para almıştı; ama hizmetlerini Fransız istihbaratına da sunmuştu. İki tarafa da verdiği bilgilerin pek bir değeri yok gibi görünüyor. İsyanların, bozgunculuk skandallarının ve casus korkusunun damgasını vurduğu bir yılda dava siyasi bir işlev gördü: Fransa'nın ihaneti cezalandırdığını gösterdi. Adı, baştan çıkarıcı kadın casusun simgesi hâline geldi; efsane, aleyhindeki kanıtlardan çok daha büyüktü."
+      }
+    },
+    {
+      "date": "1917-10-23",
+      "place": {
+        "en": "Petrograd",
+        "tr": "Petrograd"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "The Bolsheviks vote for insurrection",
+        "tr": "Bolşevikler ayaklanma kararı alıyor"
+      },
+      "body": {
+        "en": "On the night of 23 October (10 October by the Julian calendar), Lenin, clean-shaven and wearing a wig, slipped back into Petrograd for a secret meeting of the Bolshevik Central Committee in a private flat. After a night of argument it voted by ten to two that an armed insurrection was inevitable and that its time was fully ripe. The two dissenters, Lev Kamenev and Grigory Zinoviev, feared a premature rising would be crushed; on 31 October they set out their objections in Maxim Gorky's newspaper *Novaya Zhizn*, all but announcing the plan. Meanwhile the Petrograd Soviet, chaired by Leon Trotsky since 8 October, created a Military Revolutionary Committee, officially to defend the capital against the Germans and counter-revolution. In practice it became the general staff of the coming seizure of power.",
+        "tr": "23 Ekim gecesi (Jülyen takvimine göre 10 Ekim) sakalını kesmiş ve peruk takmış olan Lenin, Bolşevik Merkez Komitesi'nin bir evde yapılan gizli toplantısı için Petrograd'a sızdı. Sabaha kadar süren tartışmanın sonunda komite, silahlı ayaklanmanın kaçınılmaz olduğuna ve zamanının tamamen olgunlaştığına ona karşı iki oyla karar verdi. Karşı çıkan Lev Kamenev ile Grigori Zinovyev erken bir ayaklanmanın ezileceğinden korkuyordu. 31 Ekim'de itirazlarını Maksim Gorki'nin *Novaya Jizn* gazetesinde açıklayarak planı neredeyse ilan etmiş oldular. Bu arada 8 Ekim'den beri Lev Troçki'nin başkanlık ettiği Petrograd Sovyeti bir Askerî Devrim Komitesi kurdu. Resmî görevi başkenti Almanlara ve karşıdevrime karşı savunmaktı; uygulamada ise yaklaşan iktidar darbesinin genelkurmayı oldu."
+      }
+    },
+    {
+      "date": "1917-10-23/1917-10-27",
+      "place": {
+        "en": "La Malmaison, Chemin des Dames",
+        "tr": "La Malmaison, Chemin des Dames sırtı"
+      },
+      "front": "western",
+      "importance": 1,
+      "title": {
+        "en": "La Malmaison: Pétain's limited victory",
+        "tr": "La Malmaison: Pétain'in sınırlı zaferi"
+      },
+      "body": {
+        "en": "Pétain, rebuilding the French army after the mutinies, wanted victories that were cheap and certain. At La Malmaison, at the western end of the Chemin des Dames ridge where Nivelle's offensive had failed in April, General Paul Maistre's Sixth Army attacked on 23 October after a six-day bombardment, with tanks in support. In four days the French took the ruined fort and the heights beyond, capturing about 11,000 prisoners and nearly 200 guns for far lighter losses of their own. On 2 November the Germans abandoned the rest of the Chemin des Dames. The battle proved that the French army could attack again, as long as the objectives were limited and the artillery overwhelming.",
+        "tr": "İsyanlardan sonra Fransız ordusunu yeniden toparlayan Pétain ucuz ve garantili zaferler istiyordu. Nivelle taarruzunun nisanda başarısız olduğu Chemin des Dames sırtının batı ucundaki La Malmaison'da, General Paul Maistre'nin 6. Ordusu altı gün süren bir bombardımandan sonra 23 Ekim'de tankların desteğiyle taarruza geçti. Fransızlar dört günde yıkık kaleyi ve ötesindeki tepeleri aldı; kendi kayıpları çok daha hafif kalırken yaklaşık 11.000 esir ve 200'e yakın top ele geçirdiler. 2 Kasım'da Almanlar Chemin des Dames'ın geri kalanını da boşalttı. Muharebe, hedefler sınırlı ve topçu ezici olduğu sürece Fransız ordusunun yeniden taarruz edebileceğini kanıtladı."
+      }
+    },
+    {
+      "date": "1917-10-24",
+      "time": "02:00",
+      "place": {
+        "en": "Upper Isonzo valley: Flitsch (Bovec) to Caporetto (Kobarid)",
+        "tr": "Yukarı İsonzo vadisi: Flitsch (Bovec) ile Caporetto (Kobarid) arası"
+      },
+      "front": "italian",
+      "importance": 3,
+      "title": {
+        "en": "Caporetto: the Twelfth Battle of the Isonzo",
+        "tr": "Caporetto: On İkinci İsonzo Muharebesi"
+      },
+      "body": {
+        "en": "At 02:00 on 24 October, in rain and mist, the guns of the new Austro-German Fourteenth Army under General Otto von Below opened fire on the Italian lines in the upper Isonzo valley. Near Flitsch (Plezzo, today Bovec) German gas troops fired hundreds of gas projectors at once, filling the valley floor with phosgene; the Italian masks could not cope with the concentration, and several hundred men died in their dugouts. The infantry went in around 08:00, not in lines but in small groups with light machine guns that pushed along the valley bottoms and left the strongpoints on the heights to be dealt with later. By the afternoon the Silesians of the German 12th Division had pushed along the valley floor to Caporetto itself, far behind the Italian front line. The Italian IV and XXVII Corps collapsed, their artillery silent and their telephone lines cut.",
+        "tr": "24 Ekim'de saat 02.00'de, yağmur ve sis altında, General Otto von Below komutasındaki yeni Avusturya-Alman 14. Ordusu'nun topları yukarı İsonzo vadisindeki İtalyan hatlarına ateş açtı. Flitsch (Plezzo, bugünkü Bovec) yakınlarında Alman gaz birlikleri yüzlerce gaz atar aygıtını aynı anda ateşleyerek vadi tabanını fosgenle doldurdu. İtalyan gaz maskeleri bu yoğunluğa dayanamadı ve birkaç yüz asker sığınaklarında can verdi. Piyade saat 08.00 sularında saldırıya geçti; ama dalgalar hâlinde değil, hafif makineli tüfeklerle donatılmış küçük gruplar hâlinde. Bu gruplar vadi tabanları boyunca ilerliyor, tepelerdeki direnek noktalarını sonraya bırakıyordu. Öğleden sonra Alman 12. Tümeni'nin Silezyalı askerleri vadi tabanı boyunca ilerleyerek İtalyan ön hattının çok gerisindeki Caporetto'ya ulaştı. İtalyan IV. ve XXVII. kolorduları çöktü; topları susmuş, telefon hatları kesilmişti."
+      }
+    },
+    {
+      "date": "1917-10-25/1917-10-26",
+      "place": {
+        "en": "Kolovrat ridge and Monte Matajur",
+        "tr": "Kolovrat sırtı ve Matajur Dağı"
+      },
+      "front": "italian",
+      "importance": 1,
+      "title": {
+        "en": "Rommel takes Monte Matajur",
+        "tr": "Rommel Matajur Dağı'nı alıyor"
+      },
+      "body": {
+        "en": "Among the attackers was the Württemberg Mountain Battalion, part of which was led by a 25-year-old first lieutenant, Erwin Rommel. For some 50 hours his detachment of a few companies climbed through the Italian positions on the Kolovrat ridge, appearing behind Italian units and persuading or bluffing them into surrender. On the morning of 26 October Rommel's men reached the summit of Monte Matajur, the 1,641-metre peak that dominated the valleys around Caporetto. In his book *Infanterie greift an* (Infantry Attacks, 1937) he claimed about 150 officers, 9,000 men and 81 guns captured, for six of his own men killed and 30 wounded. The figures are his own, but the episode became a classic lesson in infiltration and initiative, and it made Rommel's name.",
+        "tr": "Saldıran birlikler arasında, bir kısmına 25 yaşındaki Üsteğmen Erwin Rommel'in komuta ettiği Württemberg Dağ Taburu da vardı. Birkaç bölükten oluşan müfrezesi yaklaşık 50 saat boyunca Kolovrat sırtındaki İtalyan mevzileri arasında tırmandı; İtalyan birliklerinin arkasında beliriyor, onları ikna ederek ya da blöf yaparak teslim alıyordu. 26 Ekim sabahı Rommel'in askerleri, Caporetto çevresindeki vadilere hâkim olan 1.641 metrelik Matajur Dağı'nın zirvesine ulaştı. Rommel, *Infanterie greift an* (Piyade Saldırıyor, 1937) adlı kitabında kendi birliğinden altı ölü ve 30 yaralıya karşılık yaklaşık 150 subay, 9.000 er ve 81 top ele geçirdiğini yazdı. Rakamlar kendisine ait; ama olay sızma ve inisiyatif konusunda klasik bir ders hâline geldi ve Rommel'in adını duyurdu."
+      }
+    },
+    {
+      "date": "1917-10-26",
+      "place": {
+        "en": "Rio de Janeiro",
+        "tr": "Rio de Janeiro"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "Brazil declares war on Germany",
+        "tr": "Brezilya Almanya'ya savaş ilan ediyor"
+      },
+      "body": {
+        "en": "Brazil had broken off relations with Germany in April, after a U-boat sank its merchant ship *Paraná* off the French coast. When the steamer *Macau* was torpedoed off Spain on 18 October and its captain taken prisoner, President Venceslau Brás asked Congress for war, and on 26 October Brazil recognised a state of war with the German Empire. It was the only South American country to enter the war. Its contribution was modest but real: German ships lying in Brazilian ports were seized and put to use, a naval squadron later patrolled the Atlantic off West Africa, and a medical mission and army aviators went to France. The declaration also earned Brazil a seat at the Paris Peace Conference in 1919.",
+        "tr": "Brezilya, bir Alman denizaltısının *Paraná* adlı ticaret gemisini Fransa kıyısı açıklarında batırması üzerine nisan ayında Almanya ile ilişkilerini kesmişti. 18 Ekim'de *Macau* adlı buharlı gemi İspanya açıklarında torpillenip kaptanı esir alınınca Devlet Başkanı Venceslau Brás Kongre'den savaş kararı istedi. Brezilya 26 Ekim'de Alman İmparatorluğu ile savaş hâlinde olduğunu tanıdı. Savaşa giren tek Güney Amerika ülkesiydi. Katkısı mütevazı ama gerçekti: Brezilya limanlarındaki Alman gemilerine el konup kullanıldı, bir deniz filosu sonradan Batı Afrika açıklarında Atlas Okyanusu'nda devriye gezdi, Fransa'ya bir tıbbi heyet ve askerî pilotlar gönderildi. Savaş ilanı Brezilya'ya 1919 Paris Barış Konferansı'nda bir sandalye de kazandırdı."
+      }
+    },
+    {
+      "date": "1917-10-26/1917-10-30",
+      "place": {
+        "en": "Ravebeek valley, below Passchendaele",
+        "tr": "Ravebeek vadisi, Passchendaele'nin eteği"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "The Canadians attack at Passchendaele",
+        "tr": "Kanadalılar Passchendaele'de taarruza geçiyor"
+      },
+      "body": {
+        "en": "Haig now called in the Canadian Corps. Its commander, Lieutenant-General Sir Arthur Currie, warned that taking Passchendaele would cost about 16,000 casualties, but he prepared the attack with care, building plank roads, gun platforms and tramways before sending his men forward. On 26 and 30 October the Canadians, with British divisions on their flanks, fought their way up from the flooded valley of the Ravebeek toward the ridge. Advances were measured in hundreds of metres. Wounded men drowned in shell holes, and stretcher-bearers needed hours to carry one man back through the mud. By the end of the month the Canadians were on the edge of the village, and the final assault was set for 6 November.",
+        "tr": "Haig bu kez Kanada Kolordusu'nu devreye soktu. Komutanı Korgeneral Sir Arthur Currie, Passchendaele'yi almanın yaklaşık 16.000 kayba mal olacağını söyledi; ama taarruzu özenle hazırladı, askerlerini ileri göndermeden önce tahta yollar, top platformları ve dekovil hatları döşetti. 26 ve 30 Ekim'de kanatlarında İngiliz tümenleriyle Kanadalılar, sular altındaki Ravebeek vadisinden sırta doğru çarpışarak ilerledi. İlerleme yüzlerce metreyle ölçülüyordu. Yaralılar mermi çukurlarında boğuluyor, sedyeciler tek bir yaralıyı çamurun içinden geriye taşımak için saatler harcıyordu. Ay sonunda Kanadalılar köyün eşiğine gelmişti; son hücum 6 Kasım'a planlandı."
+      }
+    },
+    {
+      "date": "1917-10-28",
+      "place": {
+        "en": "Udine and the roads of Friuli",
+        "tr": "Udine ve Friuli yolları"
+      },
+      "front": "italian",
+      "importance": 2,
+      "title": {
+        "en": "Cadorna blames his soldiers; the great retreat",
+        "tr": "Cadorna askerlerini suçluyor; büyük geri çekiliş"
+      },
+      "body": {
+        "en": "On 27 October Cadorna ordered a general retreat to the Tagliamento river, and his headquarters left Udine, which Austro-German troops entered the next day. On 28 October his bulletin told Italy that the enemy had broken through because units of the Second Army had “retreated in cowardly fashion without fighting or ignominiously surrendered”. The government softened the wording for the Italian press, but the original went abroad. The charge was unjust: the collapse owed far more to surprise, gas, poor Italian defensive arrangements and failures of command than to cowardice. Along roads choked with guns, carts and refugees, the army fell back; on 30 October Vittorio Emanuele Orlando replaced Paolo Boselli as prime minister, and Britain and France began sending divisions to Italy.",
+        "tr": "Cadorna 27 Ekim'de Tagliamento Nehri'ne genel bir geri çekilme emri verdi; karargâhı Udine'yi terk etti, Avusturya-Alman birlikleri ertesi gün şehre girdi. 28 Ekim'de yayımlanan tebliğinde Cadorna, düşmanın 2. Ordu'ya bağlı birliklerin “savaşmadan korkakça geri çekilmesi ya da utanç verici biçimde düşmana teslim olması” sayesinde cepheyi yardığını ilan etti. Hükümet İtalyan basını için ifadeleri yumuşattı, ama asıl metin yurt dışına ulaştı. Suçlama haksızdı: çöküşün asıl nedenleri korkaklık değil; baskın, gaz, İtalyanların zayıf savunma düzeni ve komuta hatalarıydı. Ordu, topların, arabaların ve mültecilerin tıkadığı yollardan geri çekildi. 30 Ekim'de Vittorio Emanuele Orlando, Paolo Boselli'nin yerine başbakan oldu; İngiltere ve Fransa da İtalya'ya tümen göndermeye başladı."
+      }
+    },
+    {
+      "date": "1917-10-31",
+      "time": "16:30",
+      "place": {
+        "en": "Beersheba (Birüssebi)",
+        "tr": "Birüssebi (Beersheba)"
+      },
+      "front": "palestine",
+      "importance": 3,
+      "title": {
+        "en": "Beersheba and the charge of the Light Horse",
+        "tr": "Birüssebi ve Hafif Süvari hücumu"
+      },
+      "body": {
+        "en": "At dawn on 31 October, after long night marches across the desert, Chetwode's XX Corps attacked Beersheba from the south-west while Sir Harry Chauvel's Desert Mounted Corps circled round to the east. The town was held by some 4,000–4,500 Ottoman troops of the III Corps under Colonel İsmet Bey (later İsmet İnönü), who fought stubbornly all day. By late afternoon the wells, without which the horses could not survive another day, were still in Ottoman hands. At about 16:30 Chauvel sent in Brigadier-General William Grant's 4th Light Horse Brigade. Some 800 men of the 4th and 12th Light Horse Regiments galloped about six kilometres across open ground under fire, jumped the trenches and rode into the town at dusk. Most of the wells were taken intact and more than 1,000 prisoners were captured, for 31 of the chargers killed. The Gaza–Beersheba line had been turned.",
+        "tr": "31 Ekim şafağında, çölde yapılan uzun gece yürüyüşlerinin ardından Chetwode'un XX. Kolordusu Birüssebi'ye güneybatıdan saldırdı; Sir Harry Chauvel'in Çöl Atlı Kolordusu ise doğuya dolanıyordu. Kasabayı, Albay İsmet Bey'in (İnönü) komutasındaki III. Kolordu'ya bağlı 4.000–4.500 kadar Osmanlı askeri savunuyordu ve gün boyu inatla direndiler. Öğleden sonra geç saatlerde, atların bir gün daha dayanamayacağı kuyular hâlâ Osmanlıların elindeydi. Saat 16.30 sularında Chauvel, Tuğgeneral William Grant'in 4. Hafif Süvari Tugayı'nı hücuma kaldırdı. 4. ve 12. Hafif Süvari alaylarından 800 kadar atlı, ateş altında açık arazide yaklaşık altı kilometre dörtnala koştu, siperlerin üzerinden atlayarak alacakaranlıkta kasabaya daldı. Kuyuların çoğu sağlam ele geçirildi, 1.000'den fazla esir alındı; hücum eden atlılardan 31'i hayatını kaybetti. Gazze–Birüssebi hattı artık kanattan çevrilmişti."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "The Canadians stood at the edge of Passchendaele village, the French had cleared the Chemin des Dames, and in secret Byng's Third Army was preparing a surprise attack with massed tanks near Cambrai. American troops of the 1st Division had entered a quiet sector in Lorraine and fired their first shells on 23 October.",
+        "tr": "Kanadalılar Passchendaele köyünün eşiğindeydi, Fransızlar Chemin des Dames'ı temizlemişti; Byng'in 3. Ordusu ise gizlice Cambrai yakınlarında kitle hâlinde tanklarla bir baskın taarruzu hazırlıyordu. Amerikan 1. Tümeni'nin askerleri Lorraine'de sakin bir kesimde cepheye girmiş ve ilk mermilerini 23 Ekim'de atmıştı."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Italian army was streaming back across the plain of Friuli toward the Tagliamento, blowing bridges behind it, with the Austro-German armies close on its heels. The Second Army had largely dissolved. Cadorna was already preparing to fall back further, to the Piave, and British and French divisions were on their way.",
+        "tr": "İtalyan ordusu, Avusturya-Alman orduları peşinde, arkasındaki köprüleri havaya uçurarak Friuli ovasından Tagliamento'ya doğru akın akın geri çekiliyordu. 2. Ordu büyük ölçüde dağılmıştı. Cadorna daha da geriye, Piave'ye çekilmeye hazırlanıyordu; İngiliz ve Fransız tümenleri yoldaydı."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "With the Baltic islands lost, the Russian northern front lay open at sea as well as on land, but the Germans did not press further. Along the whole front Russian soldiers were fraternising, deserting or voting in committees, and the army's fighting value was close to nothing.",
+        "tr": "Baltık adalarının kaybıyla Rus kuzey cephesi karada olduğu kadar denizde de açık kalmıştı, ama Almanlar daha ileri gitmedi. Cephenin her yerinde Rus askerleri düşmanla kardeşleşiyor, firar ediyor ya da komitelerde oy kullanıyordu; ordunun savaş değeri sıfıra yaklaşmıştı."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Beersheba had fallen on 31 October and Gaza was under heavy bombardment from land and sea. Allenby's next step was to roll up the Ottoman line from the east, at Tel esh-Sheria and in the Judean foothills, while his infantry attacked Gaza's coastal defences.",
+        "tr": "Birüssebi 31 Ekim'de düşmüş, Gazze karadan ve denizden ağır bombardıman altındaydı. Allenby'nin bir sonraki adımı, piyadesi Gazze'nin sahil savunmalarına saldırırken Osmanlı hattını doğudan, Tel eş-Şeria'da ve Yahudiye tepelerinin eteklerinde sarmaktı."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "Maude's army held Baghdad and its approaches and was pushing up the Tigris toward Tikrit. Halil Paşa's Sixth Army, weakened by the loss of Ramadi and without the Yıldırım reinforcements it had been promised, could only delay the British advance.",
+        "tr": "Maude'un ordusu Bağdat'ı ve çevresini tutuyor, Dicle boyunca Tikrit'e doğru ilerliyordu. Ramadi'nin kaybıyla zayıflayan ve kendisine vaat edilen Yıldırım takviyelerinden yoksun kalan Halil Paşa'nın 6. Ordusu, İngiliz ilerleyişini ancak geciktirebiliyordu."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "Faisal's Arab army, based at Aqaba, kept raiding the Hejaz Railway, while Lawrence prepared a raid on the Yarmuk valley bridges to cut the Ottoman line from Damascus in time for Allenby's offensive. Fahreddin Paşa's garrison still held Medina.",
+        "tr": "Akabe'deki Faysal'ın Arap ordusu Hicaz Demiryolu'na baskınlarını sürdürüyordu; Lawrence ise Allenby'nin taarruzuyla eş zamanlı olarak Osmanlıların Şam'dan gelen hattını kesmek için Yermük vadisindeki köprülere bir baskın hazırlıyordu. Fahreddin Paşa'nın garnizonu Medine'yi hâlâ tutuyordu."
+      }
+    },
+    {
+      "front": "africa",
+      "text": {
+        "en": "In the south-east of German East Africa, Lettow-Vorbeck's force fought one of the bloodiest battles of the campaign at Mahiwa (15–18 October). British and African losses were several times the German ones, but Lettow-Vorbeck could not replace his men or his ammunition, and he was being pushed toward the Rovuma river and Portuguese territory.",
+        "tr": "Alman Doğu Afrikası'nın güneydoğusunda Lettow-Vorbeck'in kuvvetleri, harekâtın en kanlı çarpışmalarından birini Mahiwa'da (15–18 Ekim) verdi. İngiliz ve Afrikalı birliklerin kayıpları Almanlarınkinin birkaç katıydı; ama Lettow-Vorbeck ne askerlerini ne de cephanesini yenileyebiliyordu ve Rovuma Nehri'ne, Portekiz topraklarına doğru itiliyordu."
+      }
+    },
+    {
+      "front": "caucasus",
+      "text": {
+        "en": "The Caucasus front was silent. The Russian army in eastern Anatolia was melting away as soldiers went home, and Ottoman commanders were watching closely for the moment when the lost provinces of the east might be recovered.",
+        "tr": "Kafkas Cephesi'nde sessizlik hâkimdi. Doğu Anadolu'daki Rus ordusu, askerler kendiliğinden evlerine döndükçe gün be gün eriyordu; Osmanlı komutanları ise 1916'da kaybedilen doğu vilayetlerinin geri alınabileceği anı yakından kolluyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "The south gives way",
+      "tr": "Güney çözülüyor"
+    },
+    "body": {
+      "en": "For the Ottoman Empire, October 1917 was the month the war in Palestine changed shape. Mustafa Kemal's resignation, sent to Enver early in the month, took effect in mid-October, when he left Aleppo for Istanbul; the Seventh Army passed to Fevzi Paşa, the future Marshal Fevzi Çakmak. The Yıldırım divisions meant for Baghdad were fed instead into southern Palestine, where the Eighth Army under the German general Kress von Kressenstein held the line of some 40 kilometres from Gaza to Beersheba.\n\nThe defenders were outnumbered by about two to one and short of guns, aircraft, lorries and even water, and many units arrived weakened by long marches and disease. Falkenhayn hoped to strike first, but Allenby beat him to it. At Beersheba on 31 October, Colonel İsmet Bey's III Corps held off the British infantry through a long, hot day before the Australian charge broke into the town at dusk; İsmet withdrew north with what he could save. The loss of Beersheba, its wells and the eastern anchor of the line meant that Gaza, which had withstood two British assaults in the spring, could now be outflanked.\n\nIn Istanbul the news from the south still felt distant. The capital lived with shortages and high prices, and the government of Talat Paşa watched the Russian turmoil with hope: the collapse of the Russian army might free the Caucasus front and open the way to recovering the eastern provinces lost in 1916. In Iraq, Halil Paşa's Sixth Army, having lost Ramadi, tried to hold the Tigris north of Baghdad. In the Hejaz, Fahreddin Paşa's Medina garrison, supplied by a railway under constant attack, fought on in growing isolation.",
+      "tr": "Ekim 1917, Osmanlı Devleti açısından Filistin'deki savaşın çehresinin değiştiği aydı. Mustafa Kemal'in ay başında Enver Paşa'ya gönderdiği istifası ekim ortasında yürürlüğe girdi ve Mustafa Kemal Halep'ten İstanbul'a döndü; 7. Ordu, sonraki yılların Mareşal Fevzi Çakmak'ı olan Fevzi Paşa'ya geçti. Bağdat için ayrılan Yıldırım tümenleri bunun yerine Güney Filistin'e sevk edildi. Orada Alman General Kress von Kressenstein komutasındaki 8. Ordu, Gazze'den Birüssebi'ye uzanan 40 kilometrelik hattı tutuyordu.\n\nSavunanlar yaklaşık iki kat üstün bir düşmanla karşı karşıyaydı; toptan, uçaktan, kamyondan, hatta sudan yoksundular ve birçok birlik uzun yürüyüşler ve hastalıklarla yıpranmış olarak cepheye varıyordu. Falkenhayn önce kendisi vurmayı umuyordu, ama Allenby ondan önce davrandı. 31 Ekim'de Birüssebi'de Albay İsmet Bey'in III. Kolordusu uzun ve sıcak bir gün boyunca İngiliz piyadesini durdurdu; ta ki alacakaranlıkta Avustralya süvari hücumu kasabaya dalana dek. İsmet Bey kurtarabildiği birliklerle kuzeye çekildi. Birüssebi'nin, kuyularının ve hattın doğu dayanağının kaybı, ilkbaharda iki İngiliz taarruzuna direnen Gazze'nin artık kanattan kuşatılabileceği anlamına geliyordu.\n\nİstanbul'da güneyden gelen haberler hâlâ uzak görünüyordu. Başkent kıtlık ve pahalılıkla yaşıyordu. Talat Paşa hükümeti Rusya'daki kargaşayı umutla izliyordu: Rus ordusunun çöküşü Kafkas Cephesi'ni rahatlatabilir, 1916'da kaybedilen doğu vilayetlerinin geri alınmasının yolunu açabilirdi. Irak'ta Ramadi'yi kaybeden Halil Paşa'nın 6. Ordusu, Bağdat'ın kuzeyinde Dicle hattını tutmaya çalışıyordu. Hicaz'da ise durmadan saldırıya uğrayan bir demiryoluyla beslenen Fahreddin Paşa'nın Medine garnizonu, giderek artan bir yalnızlık içinde direnmeyi sürdürüyordu."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Mark Thompson",
+      "work": "The White War: Life and Death on the Italian Front 1915–1919 (2008)",
+      "text": {
+        "en": "Thompson reads Caporetto as the product of a command culture rather than a failure of the soldiers. Cadorna's harsh discipline, his distrust of his own men and the neglect of defence in depth left the Second Army badly deployed when the blow fell. His bulletin blaming the troops, Thompson argues, was the final expression of that culture, and it helped to cost Cadorna his command.",
+        "tr": "Thompson, Caporetto'yu askerlerin başarısızlığından çok bir komuta kültürünün ürünü olarak okur. Cadorna'nın sert disiplini, kendi askerlerine güvensizliği ve derinlemesine savunmanın ihmal edilmesi, darbe geldiğinde 2. Ordu'yu kötü konuşlanmış hâlde yakaladı. Thompson'a göre askerleri suçlayan tebliğ bu kültürün son ifadesiydi ve Cadorna'nın komutanlığını kaybetmesine de katkıda bulundu."
+      }
+    },
+    {
+      "historian": "John Gooch",
+      "work": "The Italian Army and the First World War (2014)",
+      "text": {
+        "en": "Gooch stresses tactical and organisational causes: the Second Army had been arranged for attack rather than defence, communications between corps broke down, and the Italian command could not match the enemy's speed. He also points out that the army did not disintegrate morally; its recovery on the Piave within weeks shows how much of the disaster was a failure of leadership and system.",
+        "tr": "Gooch taktik ve örgütsel nedenleri öne çıkarır: 2. Ordu savunmaya değil taarruza göre düzenlenmişti, kolordular arasındaki haberleşme çöktü, İtalyan komutanlığı düşmanın hızına ayak uyduramadı. Ordunun ahlaken dağılmadığını da vurgular; birkaç hafta içinde Piave'de toparlanması, felaketin ne kadarının liderlik ve sistem hatasından kaynaklandığını gösterir."
+      }
+    },
+    {
+      "historian": "Eugene Rogan",
+      "work": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920 (2015)",
+      "text": {
+        "en": "Rogan emphasises how hard the outnumbered and under-supplied Ottoman soldiers fought at Beersheba and Gaza, and how the capture of Beersheba's wells, more than any single charge, decided the campaign. He places the battle within a British drive for Jerusalem that was as much political as military: a morale-raising victory for a war-weary public at the end of a grim year.",
+        "tr": "Rogan, sayıca az ve ikmalden yoksun Osmanlı askerlerinin Birüssebi'de ve Gazze'de ne kadar çetin savaştığını ve harekâtın sonucunu herhangi bir süvari hücumundan çok Birüssebi kuyularının ele geçirilmesinin belirlediğini vurgular. Muharebeyi, askerî olduğu kadar siyasi de olan bir Kudüs hamlesinin içine yerleştirir: kasvetli bir yılın sonunda savaştan bıkmış bir kamuoyunun moralini yükseltecek bir zafer."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Italian soldiers taken prisoner after Caporetto",
+        "tr": "Caporetto'dan sonra esir düşen İtalyan askerleri"
+      },
+      "value": {
+        "en": "about 265,000–300,000",
+        "tr": "yaklaşık 265.000–300.000"
+      },
+      "note": {
+        "en": "Hundreds of thousands more were scattered as stragglers; figures vary by source.",
+        "tr": "Yüz binlercesi de başıboş asker olarak dağıldı; rakamlar kaynağa göre değişiyor."
+      }
+    },
+    {
+      "label": {
+        "en": "Italian killed and wounded",
+        "tr": "İtalyan ölü ve yaralıları"
+      },
+      "value": {
+        "en": "about 10,000 killed, 30,000 wounded",
+        "tr": "yaklaşık 10.000 ölü, 30.000 yaralı"
+      }
+    },
+    {
+      "label": {
+        "en": "Italian guns lost",
+        "tr": "İtalyanların kaybettiği toplar"
+      },
+      "value": {
+        "en": "more than 3,000",
+        "tr": "3.000'den fazla"
+      }
+    },
+    {
+      "label": {
+        "en": "Rommel's claimed captures on the Kolovrat and Matajur",
+        "tr": "Rommel'in Kolovrat ve Matajur'da ele geçirdiğini söylediği"
+      },
+      "value": {
+        "en": "about 150 officers, 9,000 men, 81 guns",
+        "tr": "yaklaşık 150 subay, 9.000 er, 81 top"
+      },
+      "note": {
+        "en": "Rommel's own figures, in Infanterie greift an (1937).",
+        "tr": "Rommel'in kendi rakamları, Infanterie greift an (1937)."
+      }
+    },
+    {
+      "label": {
+        "en": "New Zealand casualties on 12 October",
+        "tr": "Yeni Zelanda'nın 12 Ekim'deki kayıpları"
+      },
+      "value": {
+        "en": "about 2,700, including some 840 dead",
+        "tr": "yaklaşık 2.700 (840 kadarı ölü)"
+      }
+    },
+    {
+      "label": {
+        "en": "Russian prisoners in Operation Albion",
+        "tr": "Albion Harekâtı'nda esir alınan Ruslar"
+      },
+      "value": {
+        "en": "about 20,000",
+        "tr": "yaklaşık 20.000"
+      }
+    },
+    {
+      "label": {
+        "en": "Light Horsemen in the Beersheba charge",
+        "tr": "Birüssebi hücumuna katılan Avustralya hafif süvarileri"
+      },
+      "value": {
+        "en": "about 800; 31 killed",
+        "tr": "yaklaşık 800; 31 ölü"
+      },
+      "note": {
+        "en": "More than 1,000 Ottoman prisoners were taken in the town.",
+        "tr": "Kasabada 1.000'den fazla Osmanlı askeri esir alındı."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "General Luigi Cadorna, Italian chief of staff",
+        "tr": "İtalyan Genelkurmay Başkanı General Luigi Cadorna"
+      },
+      "text": {
+        "en": "The failure to resist of units of the Second Army, which retreated in cowardly fashion without fighting or ignominiously surrendered to the enemy, has allowed the Austro-German forces to break our left wing on the Julian front.",
+        "tr": "Savaşmadan korkakça geri çekilen ya da utanç verici biçimde düşmana teslim olan 2. Ordu birliklerinin direnmemesi, Avusturya-Alman kuvvetlerinin Jülyen cephesinde sol kanadımızı yarmasına imkân vermiştir."
+      },
+      "original": "La mancata resistenza di reparti della II Armata, vilmente ritiratisi senza combattere o ignominiosamente arresisi al nemico, ha permesso alle forze armate austro-germaniche di rompere la nostra ala sinistra sulla fronte Giulia.",
+      "date": "1917-10-28",
+      "source": "Comando Supremo war bulletin of 28 October 1917 (original version, softened by the government for the Italian press); quoted in Mark Thompson, The White War (2008)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "text": {
+        "en": "The crisis has matured. The whole future of the Russian revolution is at stake.",
+        "tr": "Kriz olgunlaşmıştır. Rus devriminin bütün geleceği tehlikededir."
+      },
+      "original": "Кризис назрел. Все будущее русской революции поставлено на карту.",
+      "date": "1917-10-12",
+      "source": "Lenin, “The Crisis Has Matured”, written 29 September (Julian) 1917, published in Rabochy Put; Collected Works, vol. 26",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Bolshevik Central Committee resolution",
+        "tr": "Bolşevik Merkez Komitesi kararı"
+      },
+      "text": {
+        "en": "Recognising that an armed uprising is inevitable and that its time has fully matured, the Central Committee calls on all party organisations to be guided by this.",
+        "tr": "Silahlı ayaklanmanın kaçınılmaz olduğunu ve zamanının tamamen olgunlaştığını kabul eden Merkez Komitesi, bütün parti örgütlerini buna göre hareket etmeye çağırır."
+      },
+      "date": "1917-10-23",
+      "source": "Resolution of the Central Committee of the RSDLP(b), 10 October (Julian) 1917, drafted by Lenin; Collected Works, vol. 26",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Lieutenant-General Sir Harry Chauvel, Desert Mounted Corps",
+        "tr": "Çöl Atlı Kolordusu Komutanı Korgeneral Sir Harry Chauvel"
+      },
+      "text": {
+        "en": "Put Grant straight at it.",
+        "tr": "Grant'i doğrudan üstüne sal."
+      },
+      "date": "1917-10-31",
+      "source": "Chauvel's order for the 4th Light Horse Brigade to charge Beersheba, as recorded in H. S. Gullett, The Australian Imperial Force in Sinai and Palestine (1923)",
+      "reliability": "reported"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "Caporetto happened because Italian soldiers were cowards, as Cadorna's bulletin said.",
+        "tr": "Caporetto, Cadorna'nın tebliğinde dendiği gibi İtalyan askerleri korkak olduğu için yaşandı."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "Some units did surrender quickly, and many exhausted soldiers hoped the war was ending. But the Italian parliamentary commission of inquiry into Caporetto, which reported in 1919, laid the main responsibility on the high command: poor defensive dispositions, artillery that did not fire, broken communications and slow decisions. Historians agree that surprise, gas and new infiltration methods, not cowardice, broke the front, and the same soldiers held the Piave weeks later.",
+        "tr": "Bazı birlikler gerçekten çabuk teslim oldu, bitkin askerlerin çoğu da savaşın bittiğini umuyordu. Ama 1919'da raporunu açıklayan İtalyan meclis soruşturma komisyonu asıl sorumluluğu yüksek komutaya yükledi: kötü savunma düzeni, ateş açmayan topçu, kopan haberleşme ve geciken kararlar. Tarihçiler cepheyi korkaklığın değil baskının, gazın ve yeni sızma yöntemlerinin çökerttiği konusunda hemfikirdir; aynı askerler birkaç hafta sonra Piave'yi tuttu."
+      }
+    },
+    {
+      "claim": {
+        "en": "The charge at Beersheba was the last great cavalry charge in history.",
+        "tr": "Birüssebi hücumu tarihteki son büyük süvari hücumuydu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The Light Horse were mounted infantry, armed with rifles and bayonets rather than sabres, who normally rode to battle and fought on foot. Nor was it the last mounted charge: British yeomanry charged Ottoman guns at Huj on 8 November and at El Mughar on 13 November 1917, and mounted charges were made in the Russian Civil War and even in the Second World War. Beersheba was one of the last successful large charges, not the last.",
+        "tr": "Hafif Süvari (Light Horse) birlikleri kılıç değil tüfek ve süngüyle donanmış atlı piyadelerdi; normalde savaş alanına atla gidip yaya çarpışırlardı. Üstelik son atlı hücum da değildi: İngiliz yeomanry süvarileri 8 Kasım 1917'de Huj'da ve 13 Kasım'da El Mughar'da Osmanlı toplarına hücum etti; Rus İç Savaşı'nda, hatta İkinci Dünya Savaşı'nda da atlı hücumlar yapıldı. Birüssebi son büyük başarılı hücumlardan biriydi, sonuncusu değil."
+      }
+    },
+    {
+      "claim": {
+        "en": "Meinertzhagen's “haversack ruse” fooled the enemy and won the battle of Beersheba.",
+        "tr": "Meinertzhagen'in “heybe hilesi” düşmanı kandırdı ve Birüssebi muharebesini kazandırdı."
+      },
+      "verdict": "disputed",
+      "explanation": {
+        "en": "A haversack of false papers suggesting an attack on Gaza was dropped near an Ottoman patrol in October, and Richard Meinertzhagen later claimed the idea and the ride. But his diaries were shown by Brian Garfield and others to contain many fabrications, and other officers may have carried out the ruse. The Ottoman and German command did reinforce Beersheba somewhat. The ruse probably reinforced existing expectations about Gaza; concentration, water and speed decided the battle.",
+        "tr": "Ekimde, Gazze'ye taarruz edileceğini ima eden sahte belgelerle dolu bir heybe bir Osmanlı devriyesinin yakınına düşürüldü; Richard Meinertzhagen de sonradan hem fikrin hem de uygulamanın kendisine ait olduğunu iddia etti. Ancak Brian Garfield ve başkaları, günlüklerinin çok sayıda uydurma içerdiğini gösterdi; hileyi başka subaylar yapmış olabilir. Osmanlı ve Alman komutanlığı Birüssebi'yi bir ölçüde takviye de etmişti. Hile muhtemelen Gazze konusundaki mevcut beklentileri güçlendirdi; muharebeyi ise kuvvet yığınağı, su ve hız belirledi."
+      }
+    },
+    {
+      "claim": {
+        "en": "Mata Hari was a master spy whose information cost thousands of French lives.",
+        "tr": "Mata Hari, verdiği bilgiler binlerce Fransız askerinin ölümüne yol açan usta bir casustu."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "She did accept German money and a code name, and she was a reckless go-between who also offered to spy for France. But historians who have studied the trial find little evidence that she ever passed anything of military value. The claims of huge losses were made at the time without proof. Her trial reflected France's hunt for traitors in the crisis year of 1917 more than her real importance.",
+        "tr": "Almanlardan para ve bir kod adı aldığı doğrudur; Fransa için de casusluk yapmayı teklif eden, tedbirsiz bir aracıydı. Ama davayı inceleyen tarihçiler askerî değeri olan herhangi bir bilgi aktardığına dair pek az kanıt buluyor. Büyük kayıplara yol açtığı iddiaları o dönemde kanıtsız ortaya atıldı. Dava, onun gerçek öneminden çok 1917'nin bunalımlı yılında Fransa'nın hain avını yansıtıyordu."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Otto von Below",
+        "tr": "Otto von Below"
+      },
+      "role": {
+        "en": "German general commanding the Austro-German Fourteenth Army at Caporetto.",
+        "tr": "Caporetto'da Avusturya-Alman 14. Ordusu'na komuta eden Alman generali."
+      }
+    },
+    {
+      "name": {
+        "en": "Luigi Cadorna",
+        "tr": "Luigi Cadorna"
+      },
+      "role": {
+        "en": "Italian chief of staff; ordered the retreat and publicly blamed his troops.",
+        "tr": "İtalyan Genelkurmay Başkanı; geri çekilme emrini verdi ve yenilgiyi açıkça askerlerine yükledi."
+      }
+    },
+    {
+      "name": {
+        "en": "Erwin Rommel",
+        "tr": "Erwin Rommel"
+      },
+      "role": {
+        "en": "German first lieutenant of the Württemberg Mountain Battalion; took Monte Matajur.",
+        "tr": "Württemberg Dağ Taburu'nda Alman üsteğmen; Matajur Dağı'nı aldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Arthur Currie",
+        "tr": "Arthur Currie"
+      },
+      "role": {
+        "en": "Commander of the Canadian Corps, sent to take Passchendaele.",
+        "tr": "Passchendaele'yi almakla görevlendirilen Kanada Kolordusu'nun komutanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Mata Hari (Margaretha Zelle)",
+        "tr": "Mata Hari (asıl adı Margaretha Zelle)"
+      },
+      "role": {
+        "en": "Dutch dancer executed by France on 15 October for spying for Germany.",
+        "tr": "Almanya hesabına casusluk suçlamasıyla 15 Ekim'de Fransa'da kurşuna dizilen Hollandalı dansçı."
+      }
+    },
+    {
+      "name": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "role": {
+        "en": "Bolshevik leader; won the Central Committee's vote for armed insurrection.",
+        "tr": "Bolşevik lider; Merkez Komitesi'nden silahlı ayaklanma kararını çıkardı."
+      }
+    },
+    {
+      "name": {
+        "en": "Leon Trotsky",
+        "tr": "Lev Troçki"
+      },
+      "role": {
+        "en": "Chairman of the Petrograd Soviet from 8 October; driving force of its Military Revolutionary Committee.",
+        "tr": "8 Ekim'den itibaren Petrograd Sovyeti başkanı; Askerî Devrim Komitesi'nin itici gücü."
+      }
+    },
+    {
+      "name": {
+        "en": "Edmund Allenby",
+        "tr": "Edmund Allenby"
+      },
+      "role": {
+        "en": "British commander in Egypt and Palestine; planned the blow at Beersheba.",
+        "tr": "Mısır ve Filistin'deki İngiliz komutanı; Birüssebi darbesini planladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Harry Chauvel",
+        "tr": "Harry Chauvel"
+      },
+      "role": {
+        "en": "Australian commander of the Desert Mounted Corps; ordered the Light Horse charge.",
+        "tr": "Çöl Atlı Kolordusu'nun Avustralyalı komutanı; Hafif Süvari hücumunu emretti."
+      }
+    },
+    {
+      "name": {
+        "en": "İsmet Bey (İsmet İnönü)",
+        "tr": "İsmet Bey (İnönü)"
+      },
+      "role": {
+        "en": "Ottoman colonel commanding the III Corps at Beersheba; later President of Turkey.",
+        "tr": "Birüssebi'de III. Kolordu'ya komuta eden Osmanlı albayı; sonraki yıllarda Türkiye Cumhurbaşkanı."
+      }
+    },
+    {
+      "name": {
+        "en": "Friedrich Kress von Kressenstein",
+        "tr": "Kress von Kressenstein"
+      },
+      "role": {
+        "en": "German general commanding the Ottoman Eighth Army on the Gaza–Beersheba line.",
+        "tr": "Gazze–Birüssebi hattındaki Osmanlı 8. Ordusu'na komuta eden Alman generali."
+      }
+    },
+    {
+      "name": {
+        "en": "Venceslau Brás",
+        "tr": "Venceslau Brás"
+      },
+      "role": {
+        "en": "President of Brazil, who led his country into the war on 26 October.",
+        "tr": "Ülkesini 26 Ekim'de savaşa sokan Brezilya Devlet Başkanı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Infiltration tactics",
+        "tr": "Sızma taktiği"
+      },
+      "definition": {
+        "en": "Attacks by small, well-armed groups that push through weak points and leave strongpoints to follow-up troops, instead of advancing in lines.",
+        "tr": "Hatlar hâlinde ilerlemek yerine zayıf noktalardan sızan ve direnek noktalarını arkadan gelen birliklere bırakan küçük, iyi silahlanmış grupların taarruzu."
+      }
+    },
+    {
+      "term": {
+        "en": "Gas projector",
+        "tr": "Gaz atar"
+      },
+      "definition": {
+        "en": "A simple buried tube that threw a large canister of gas; fired in hundreds at once, projectors created a sudden, dense cloud no mask could handle.",
+        "tr": "Büyük bir gaz kabını fırlatan, toprağa gömülü basit bir boru; yüzlercesi aynı anda ateşlenince hiçbir maskenin dayanamayacağı ani ve yoğun bir bulut oluştururdu."
+      }
+    },
+    {
+      "term": {
+        "en": "Light Horse",
+        "tr": "Hafif Süvari (Light Horse)"
+      },
+      "definition": {
+        "en": "Australian mounted infantry: soldiers who rode to battle on horseback but usually fought on foot with rifles.",
+        "tr": "Avustralya atlı piyadesi: savaş alanına atla giden ama genellikle tüfekle yaya çarpışan askerler."
+      }
+    },
+    {
+      "term": {
+        "en": "Military Revolutionary Committee",
+        "tr": "Askerî Devrim Komitesi"
+      },
+      "definition": {
+        "en": "Body created by the Petrograd Soviet in October 1917, dominated by Bolsheviks, which organised the seizure of power.",
+        "tr": "Ekim 1917'de Petrograd Sovyeti'nin kurduğu, Bolşeviklerin hâkim olduğu ve iktidarın ele geçirilmesini örgütleyen kurul."
+      }
+    },
+    {
+      "term": {
+        "en": "Stragglers",
+        "tr": "Başıboş askerler"
+      },
+      "definition": {
+        "en": "Soldiers separated from their units during a retreat; after Caporetto hundreds of thousands wandered the roads of Friuli and Veneto.",
+        "tr": "Geri çekilme sırasında birliklerinden kopan askerler; Caporetto'dan sonra yüz binlercesi Friuli ve Veneto yollarında dolaştı."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "book",
+      "author": "Mark Thompson",
+      "title": "The White War: Life and Death on the Italian Front 1915–1919",
+      "year": "2008",
+      "publisher": "Faber and Faber"
+    },
+    {
+      "type": "book",
+      "author": "John Gooch",
+      "title": "The Italian Army and the First World War",
+      "year": "2014",
+      "publisher": "Cambridge University Press"
+    },
+    {
+      "type": "book",
+      "author": "Erwin Rommel",
+      "title": "Infanterie greift an",
+      "year": "1937",
+      "publisher": "Voggenreiter"
+    },
+    {
+      "type": "book",
+      "author": "Holger H. Herwig",
+      "title": "The First World War: Germany and Austria-Hungary 1914–1918",
+      "year": "1997",
+      "publisher": "Arnold"
+    },
+    {
+      "type": "document",
+      "title": "Comando Supremo, war bulletin of 28 October 1917 (Cadorna's communiqué)"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "Passchendaele: The Untold Story",
+      "year": "1996",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "Glyn Harper",
+      "title": "Massacre at Passchendaele: The New Zealand Story",
+      "year": "2000",
+      "publisher": "HarperCollins"
+    },
+    {
+      "type": "book",
+      "author": "G. W. L. Nicholson",
+      "title": "Canadian Expeditionary Force 1914–1919 (Official History of the Canadian Army in the First World War)",
+      "year": "1962",
+      "publisher": "Queen's Printer"
+    },
+    {
+      "type": "book",
+      "author": "Prit Buttar",
+      "title": "The Splintered Empires: The Eastern Front 1917–21",
+      "year": "2017",
+      "publisher": "Osprey"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Alexander Rabinowitch",
+      "title": "The Bolsheviks Come to Power: The Revolution of 1917 in Petrograd",
+      "year": "1976",
+      "publisher": "W. W. Norton"
+    },
+    {
+      "type": "document",
+      "title": "V. I. Lenin, “The Crisis Has Matured” and the Central Committee resolution of 10 (23) October 1917, Collected Works, vol. 26"
+    },
+    {
+      "type": "book",
+      "author": "Pat Shipman",
+      "title": "Femme Fatale: Love, Lies and the Unknown Life of Mata Hari",
+      "year": "2007",
+      "publisher": "Weidenfeld & Nicolson"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Cyril Falls",
+      "title": "History of the Great War: Military Operations, Egypt and Palestine, vol. II",
+      "year": "1930",
+      "publisher": "HMSO"
+    },
+    {
+      "type": "book",
+      "author": "H. S. Gullett",
+      "title": "The Australian Imperial Force in Sinai and Palestine, 1914–1918 (Official History of Australia in the War of 1914–18, vol. VII)",
+      "year": "1923",
+      "publisher": "Angus & Robertson"
+    },
+    {
+      "type": "book",
+      "author": "Brian Garfield",
+      "title": "The Meinertzhagen Mystery: The Life and Legend of a Colossal Fraud",
+      "year": "2007",
+      "publisher": "Potomac Books"
+    },
+    {
+      "type": "book",
+      "author": "Hew Strachan",
+      "title": "The First World War in Africa",
+      "year": "2004",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1917: War, Peace, and Revolution",
+      "year": "2017",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "web",
+      "title": "Atatürk Kronolojisi",
+      "site": "T.C. Millî Savunma Bakanlığı",
+      "url": "https://ata.msb.gov.tr/Sayfa/SayfaGoster/ataturk-kronolojisi"
+    },
+    {
+      "type": "article",
+      "title": "Mustafa Kemal (Atatürk) Paşa'nın 7. Ordu Komutanlığı Görevine İlişkin Belgeler Işığında Genel Bir Değerlendirme",
+      "site": "ResearchGate",
+      "url": "https://www.researchgate.net/publication/350296933_MUSTAFA_KEMAL_ATATURK_PASA'NIN_7ORDU_KOMUTANLIGI_GOREVINE_ILISKIN_BELGELER_ISIGINDA_GENEL_BIR_DEGERLENDIRME"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "Fog over Caporetto",
+      "tr": "Caporetto'da Sis"
+    },
+    "logline": {
+      "en": "In the rain and fog of 24 October a new kind of attack breaks the Italian front in a day, and the general who lost the battle blames his soldiers.",
+      "tr": "24 Ekim'in yağmurunda ve sisinde yeni bir taarruz türü İtalyan cephesini bir günde kırıyor; muharebeyi kaybeden general ise suçu askerlerine yüklüyor."
+    },
+    "focus": "The breakthrough at Caporetto (24–28 October): the month's defining military event, the clearest demonstration of the new German methods (surprise, gas, infiltration), and a political scandal because of Cadorna's bulletin. It can be told with sourced words only: Cadorna's bulletin is a surviving document, and Rommel's figures come from his own memoir. No invented dialogue; the soldiers' experience is carried by narration. Beersheba is covered in the chapter text and the Ottoman section.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Upper Isonzo valley near Flitsch (Plezzo, today Bovec); Italian dugouts on the valley floor below dark mountain walls",
+        "place": {
+          "en": "Flitsch (Bovec)",
+          "tr": "Flitsch (Bovec)"
+        },
+        "date": "1917-10-24",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Black mountain walls, rain slanting through the beam of a single hooded lantern at a dugout entrance. An Italian sentry in a grey-green cape and Adrian helmet stamps his feet. Suddenly the far slope flickers with hundreds of simultaneous flashes; canisters arc overhead and thud into the valley. A low, pale cloud rolls along the ground toward the dugouts, swallowing the lantern light. The camera stays outside the dugout door as the cloud flows in; no bodies are shown.",
+        "cast": [
+          {
+            "id": "sentry",
+            "name": "Italian sentry",
+            "look": "Young Italian infantryman, grey-green uniform and rain cape, French-pattern Adrian steel helmet, rifle slung, gas-mask bag on his chest"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Upper Isonzo valley. 24 October 1917, 02:00.",
+            "tr": "Yukarı İsonzo vadisi. 24 Ekim 1917, saat 02.00."
+          },
+          {
+            "who": "narrator",
+            "en": "Hundreds of gas projectors fire at once. Phosgene fills the valley floor near Plezzo.",
+            "tr": "Yüzlerce gaz atar aynı anda ateşleniyor. Fosgen, Plezzo yakınlarında vadinin tabanını dolduruyor."
+          },
+          {
+            "who": "narrator",
+            "en": "The Italian masks cannot cope with the concentration. Several hundred men die in their dugouts without seeing the enemy.",
+            "tr": "İtalyan maskeleri bu yoğunluğa dayanamıyor. Birkaç yüz asker, düşmanı görmeden sığınaklarında ölüyor."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "The Isonzo valley road between Tolmein (Tolmin) and Caporetto; Italian positions on the fog-bound heights above",
+        "place": {
+          "en": "Isonzo valley",
+          "tr": "İsonzo vadisi"
+        },
+        "date": "1917-10-24",
+        "time": "day",
+        "weather": "fog",
+        "visual": "Thick grey fog lies over the river. Out of it, in single file, come German assault troops in steel helmets, carrying light machine guns and bags of grenades, moving fast along the valley road. Above them, the ridges where the Italian guns stand are only dark shapes in the mist; the Germans do not look up. Tracking shot as the column passes an abandoned Italian field telephone, its cut wire trailing in the mud. The fog thins to reveal the roofs and church tower of Caporetto.",
+        "cast": [
+          {
+            "id": "stormtroops",
+            "name": "German assault troops",
+            "look": "German infantry in 1916-pattern Stahlhelm steel helmets and field-grey tunics, light machine guns on their shoulders, grenade bags, puttees caked in mud"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Around eight the infantry moves: not in waves, but in small groups with light machine guns, keeping to the valley floors.",
+            "tr": "Saat sekiz sularında piyade harekete geçiyor: dalgalar hâlinde değil, hafif makineli tüfekli küçük gruplar hâlinde, vadi tabanlarından ilerleyerek."
+          },
+          {
+            "who": "narrator",
+            "en": "The strongpoints on the heights are simply bypassed. By afternoon German troops are in Caporetto, far behind the Italian front.",
+            "tr": "Tepelerdeki direnek noktaları öylece atlanıyor. Öğleden sonra Alman askerleri, İtalyan cephesinin çok gerisindeki Caporetto'dadır."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "The summit of Monte Matajur (1,641 m) above the Natisone valley",
+        "place": {
+          "en": "Monte Matajur",
+          "tr": "Matajur Dağı"
+        },
+        "date": "1917-10-26",
+        "time": "dawn",
+        "weather": "fog",
+        "visual": "Dawn light breaks through drifting cloud on a bare, rocky summit. A small, wiry German officer with binoculars scrambles up the last slope with a handful of mountain troops; below, long lines of Italian soldiers file down the mountain with their hands empty, their rifles stacked. Wide shot from above: the valleys around Caporetto spread out beneath, full of moving columns. The officer lowers his binoculars; his face stays in shadow.",
+        "cast": [
+          {
+            "id": "rommel",
+            "name": "Oberleutnant Erwin Rommel",
+            "look": "German first lieutenant, 25, short and wiry, clean-shaven, grey mountain-troops' cap, field-grey mountain tunic with puttees, binoculars around his neck"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "On the heights a young lieutenant, Erwin Rommel, leads a few companies of mountain troops behind the Italian positions.",
+            "tr": "Tepelerde genç bir üsteğmen, Erwin Rommel, birkaç dağ bölüğünü İtalyan mevzilerinin arkasına sokuyor."
+          },
+          {
+            "who": "narrator",
+            "en": "On the morning of 26 October his men reach the summit of Monte Matajur.",
+            "tr": "26 Ekim sabahı askerleri Matajur Dağı'nın zirvesine ulaşıyor."
+          },
+          {
+            "who": "caption",
+            "en": "Rommel's own count: about 150 officers, 9,000 men and 81 guns captured.",
+            "tr": "Rommel'in kendi hesabı: yaklaşık 150 subay, 9.000 er ve 81 top ele geçirildi.",
+            "source": "Erwin Rommel, Infanterie greift an (1937)"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "The plain of Friuli, a road toward the Tagliamento bridges; carts, guns, refugees and soldiers in the rain",
+        "place": {
+          "en": "Friuli",
+          "tr": "Friuli"
+        },
+        "date": "1917-10-28",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain hammers a straight road lined with poplars. It is choked from edge to edge: horse-drawn guns, ox carts piled with furniture, women with bundles, soldiers without rifles, a staff car stuck axle-deep. Wide shot from a low angle, the column vanishing into grey haze. Far behind, a column of black smoke rises where a bridge has been blown. A child's face in a cart, lit by a sudden flash of lightning.",
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Cadorna orders a retreat to the Tagliamento. Soldiers, guns and refugees pour across the plain of Friuli.",
+            "tr": "Cadorna Tagliamento'ya geri çekilme emri veriyor. Askerler, toplar ve mülteciler Friuli ovasına akın ediyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Udine, the army's headquarters town, falls on 28 October.",
+            "tr": "Ordu karargâhının bulunduğu Udine 28 Ekim'de düşüyor."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "Italian Supreme Command, a requisitioned villa office behind the lines; a desk, a telegraph clerk, maps with arrows pointing west",
+        "place": {
+          "en": "Italian headquarters",
+          "tr": "İtalyan karargâhı"
+        },
+        "date": "1917-10-28",
+        "time": "night",
+        "weather": "overcast",
+        "visual": "A tall, rigid old general stands by a curtained window, hands clasped behind his back; a single desk lamp throws his long shadow across a wall map covered in arrows pointing west. A young officer at a desk writes as he speaks; close-up of a telegraph key tapping out the bulletin. The general does not turn round. Slow push-in on the typed words as they come off the machine.",
+        "cast": [
+          {
+            "id": "cadorna",
+            "name": "General Luigi Cadorna",
+            "look": "Italian chief of staff, 67, rigid bearing, white hair and thick white moustache, grey-green general's uniform, peaked cap on the desk"
+          }
+        ],
+        "lines": [
+          {
+            "who": "cadorna",
+            "en": "Units of the Second Army retreated in cowardly fashion without fighting, or ignominiously surrendered to the enemy.",
+            "tr": "2. Ordu'nun bazı birlikleri savaşmadan korkakça geri çekildi ya da utanç verici biçimde düşmana teslim oldu.",
+            "source": "Comando Supremo war bulletin of 28 October 1917 (condensed); quoted in Mark Thompson, The White War (2008)",
+            "reliability": "documented"
+          },
+          {
+            "who": "narrator",
+            "en": "The government softens the words for the Italian press. But the accusation has already gone abroad.",
+            "tr": "Hükümet, İtalyan basını için ifadeleri yumuşatıyor. Ama suçlama çoktan yurt dışına ulaşmıştır."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "The Piave river, Italian trenches on the western bank; the far bank lost in mist",
+        "place": {
+          "en": "Piave river",
+          "tr": "Piave Nehri"
+        },
+        "date": "1917-11",
+        "time": "dusk",
+        "weather": "overcast",
+        "visual": "Dusk over a wide, braided river. On the near bank Italian soldiers, filthy and exhausted, dig in behind sandbags; a machine-gun crew sets up and waits. The camera pulls slowly back and up until the line of little lights along the bank looks like a thread across the dark plain.",
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Italy loses some 265,000–300,000 men as prisoners and falls back more than 100 kilometres. On the Piave, in November, the line holds.",
+            "tr": "İtalya 265.000 ile 300.000 arasında askerini esir veriyor ve 100 kilometreden fazla geri çekiliyor. Kasımda Piave'de hat nihayet tutunuyor."
+          }
+        ]
+      }
+    ]
+  }
+}

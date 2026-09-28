@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000">
+<canvas id="c" width="640" height="360"></canvas>
+<script type="module">
+import * as THREE from "../../js/vendor/three.module.min.js";
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById("c") });
+const s = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(50, 16/9, 0.1, 100); cam.position.set(2,2,4); cam.lookAt(0,0,0);
+s.add(new THREE.Mesh(new THREE.TorusKnotGeometry(1,0.3,128,16), new THREE.MeshStandardMaterial({color:0xc08040})));
+const l = new THREE.DirectionalLight(0xffffff, 3); l.position.set(3,4,2); s.add(l); s.add(new THREE.AmbientLight(0x404050));
+r.render(s, cam); document.title = "ok " + r.capabilities.isWebGL2; window.done = true;
+</script>

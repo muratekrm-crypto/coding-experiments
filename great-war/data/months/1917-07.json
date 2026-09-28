@@ -1,0 +1,1098 @@
+{
+  "id": "1917-07",
+  "title": {
+    "en": "Russia Breaks, Aqaba Falls",
+    "tr": "Rusya Çözülüyor, Akabe Düşüyor"
+  },
+  "tagline": {
+    "en": "Russia's last offensive collapses, Petrograd rises and is crushed, Germany changes chancellor, Arab fighters seize Aqaba, and Passchendaele begins in the rain.",
+    "tr": "Rusya'nın son taarruzu çöküyor, Petrograd ayaklanıp bastırılıyor, Almanya şansölye değiştiriyor, Arap kuvvetleri Akabe'yi alıyor ve Passchendaele yağmurda başlıyor."
+  },
+  "lead": {
+    "en": "July 1917 began with a Russian attack and ended with a British one. On 1 July Brusilov's armies, urged on by Kerensky, struck the Central Powers' lines in Galicia and made gains for a little over a week, until the German counter-attack of 19 July sent them into headlong flight. In Petrograd, soldiers, sailors and workers poured into the streets on 16–17 July demanding 'All power to the Soviets'; the rising failed, Lenin went into hiding and Kerensky became prime minister. In Berlin the army leadership forced out Chancellor Bethmann Hollweg, and on 19 July the Reichstag voted for a peace without annexations that the new government did not mean to follow. On Corfu, Serbian and Yugoslav leaders agreed on a common state. In the Arabian desert, Auda abu Tayi's tribesmen, with Sharif Nasir and T. E. Lawrence, seized the Red Sea port of Aqaba on 6 July. On 31 July the Third Battle of Ypres opened, and by evening it was raining.",
+    "tr": "Temmuz 1917 bir Rus taarruzuyla başladı, bir İngiliz taarruzuyla bitti. 1 Temmuz'da Kerenski'nin cesaretlendirdiği Brusilov'un orduları Galiçya'da İttifak Devletleri'nin hatlarına saldırdı ve bir haftayı biraz aşkın süre ilerledi; ta ki 19 Temmuz'daki Alman karşı taarruzu onları panik içinde geri kaçırana dek. Petrograd'da 16-17 Temmuz'da askerler, bahriyeliler ve işçiler 'Bütün iktidar Sovyetlere' diye haykırarak sokaklara döküldü; ayaklanma başarısız oldu, Lenin saklanmak zorunda kaldı ve Kerenski başbakan oldu. Berlin'de ordu yönetimi Şansölye Bethmann Hollweg'i düşürdü; 19 Temmuz'da Reichstag ilhaksız bir barış isteyen bir karar aldı, ama yeni hükümetin bu karara uymaya hiç niyeti yoktu. Korfu'da Sırp ve Yugoslav liderler ortak bir devlet kurmak üzere anlaştı. Arap çölünde, Şerif Nasır ve T. E. Lawrence ile birlikte hareket eden Auda Ebu Tayi'nin aşiret savaşçıları 6 Temmuz'da Kızıldeniz limanı Akabe'yi ele geçirdi. 31 Temmuz'da Üçüncü Ypres Muharebesi başladı ve akşam olduğunda yağmur yağıyordu."
+  },
+  "context": {
+    "en": "As July began, Russia's Provisional Government staked its survival on an offensive. Kerensky, the war minister, believed a victory would restore discipline and prove Russia a loyal ally; many soldiers wanted only peace and land. In Germany it was becoming obvious that unrestricted submarine warfare would not starve Britain into submission by the deadline the navy had promised, and the Reichstag majority of Social Democrats, Catholic Centre and Progressives was restless. Haig had won the War Cabinet's reluctant consent to prepare a great offensive in Flanders. In the Middle East, Allenby was rebuilding the British army before Gaza, and the Ottomans were forming the Yıldırım army group to strike back.",
+    "tr": "Temmuz başında Rusya'nın Geçici Hükümeti varlığını bir taarruzun başarısına bağlamıştı. Savaş Bakanı Kerenski, bir zaferin disiplini geri getireceğine ve Rusya'nın sadık bir müttefik olduğunu kanıtlayacağına inanıyordu; oysa askerlerin çoğu yalnızca barış ve toprak istiyordu. Almanya'da sınırsız denizaltı savaşının İngiltere'yi donanmanın vaat ettiği sürede açlıkla dize getiremeyeceği anlaşılmaya başlamıştı; Sosyal Demokratlar, Katolik Merkez ve İlericilerden oluşan Reichstag çoğunluğu huzursuzdu. Haig, Flandra'da büyük bir taarruz hazırlamak için Savaş Kabinesi'nin isteksiz onayını almıştı. Orta Doğu'da Allenby Gazze önünde İngiliz ordusunu yeniden kuruyor, Osmanlılar ise karşı darbe vurmak için Yıldırım Orduları Grubu'nu oluşturuyordu."
+  },
+  "events": [
+    {
+      "date": "1917-07-01",
+      "place": {
+        "en": "Galicia (Zborov and Brzezany)",
+        "tr": "Galiçya (Zborov ve Brzezany)"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "Kerensky's offensive",
+        "tr": "Kerenski Taarruzu"
+      },
+      "body": {
+        "en": "After a two-day bombardment, the Russian Eleventh and Seventh Armies attacked on 1 July (18 June Old Style) east of Lemberg (Lviv), towards Zborov and Brzezany. Their artillery, plentiful at last thanks to Allied supplies, broke the first enemy lines, and at Zborov on 2 July the Czechoslovak Rifle Brigade, formed from Czech and Slovak prisoners of war and émigrés, overran Austro-Hungarian regiments that themselves included many Czechs. Further south, General Lavr Kornilov's Eighth Army broke through west of Stanislau (Ivano-Frankivsk) and by 11 July had taken Halicz and Kalusz. But most of the gains came in the first days. Soldiers' committees debated whether to go on; units that had taken a line of trenches refused to advance further, or simply went home. The offensive lifted spirits in Petrograd for about a week. It also used up the army's last reserves of discipline.",
+        "tr": "İki günlük bir topçu hazırlığından sonra Rus 11. ve 7. Orduları 1 Temmuz'da (Eski Takvim'e göre 18 Haziran) Lemberg'in (Lviv) doğusunda Zborov ve Brzezany yönünde taarruza geçti. Müttefik yardımı sayesinde nihayet bol olan Rus topçusu düşmanın ilk hatlarını yardı; 2 Temmuz'da Zborov'da, Çek ve Slovak savaş esirleri ile göçmenlerden kurulan Çekoslovak Tüfek Tugayı, saflarında çok sayıda Çek bulunan Avusturya-Macaristan alaylarını bozguna uğrattı. Daha güneyde General Lavr Kornilov'un 8. Ordusu Stanislau'nun (İvano-Frankivsk) batısında cepheyi yardı ve 11 Temmuz'a kadar Halicz ile Kalusz'u aldı. Ama kazançların çoğu ilk günlerde elde edildi. Asker komiteleri ilerleyip ilerlememeyi tartışıyor; bir siper hattını alan birlikler daha fazla ilerlemeyi reddediyor ya da düpedüz evlerine dönüyordu. Taarruz Petrograd'da moralleri bir hafta kadar yükseltti; ama ordunun elinde kalan son disiplin kırıntılarını da tüketti."
+      }
+    },
+    {
+      "date": "1917-07-04",
+      "place": {
+        "en": "Paris, Picpus Cemetery",
+        "tr": "Paris, Picpus Mezarlığı"
+      },
+      "front": "diplomacy",
+      "importance": 1,
+      "title": {
+        "en": "“Lafayette, we are here!”",
+        "tr": "“Lafayette, işte buradayız!”"
+      },
+      "body": {
+        "en": "On American Independence Day, a battalion of the 16th Infantry Regiment, just landed with the 1st Division, paraded through Paris to cheering crowds. The march ended at Picpus Cemetery, at the grave of the Marquis de Lafayette, the French nobleman who had fought for American independence in the 1770s and 1780s. There Colonel Charles E. Stanton, a senior officer on Pershing's staff, ended his speech with the words 'Lafayette, we are here!' The phrase went round the world and was soon credited to Pershing, who in his memoirs gave it back to Stanton. It cast American intervention as the repayment of Lafayette's help in the War of Independence. In reality the Americans had only about 14,000 soldiers in France, and months of training still lay ahead of them.",
+        "tr": "Amerikan Bağımsızlık Günü'nde, 1. Tümen'le birlikte yeni karaya çıkmış olan 16. Piyade Alayı'nın bir taburu Paris sokaklarında coşkulu kalabalıkların arasından geçit yaptı. Yürüyüş, 1770'ler ve 1780'lerde Amerikan bağımsızlığı için savaşmış Fransız soylusu Marki de Lafayette'in Picpus Mezarlığı'ndaki kabrinde sona erdi. Burada Pershing'in karargâhındaki kıdemli subaylardan Albay Charles E. Stanton konuşmasını 'Lafayette, işte buradayız!' sözleriyle bitirdi. Söz dünyayı dolaştı ve kısa sürede Pershing'e mal edildi; Pershing ise anılarında sözün sahibinin Stanton olduğunu yazdı. İfade, Amerikan müdahalesini Lafayette'in Bağımsızlık Savaşı'ndaki yardımının karşılığının ödenmesi olarak sunuyordu. Oysa Amerikalıların Fransa'da henüz yalnızca 14.000 kadar askeri vardı ve önlerinde aylarca eğitim bekliyordu."
+      }
+    },
+    {
+      "date": "1917-07-06",
+      "place": {
+        "en": "Aqaba, at the head of the Gulf of Aqaba",
+        "tr": "Akabe, Akabe Körfezi'nin ucu"
+      },
+      "front": "arabia",
+      "importance": 3,
+      "title": {
+        "en": "Arab forces take Aqaba",
+        "tr": "Arap kuvvetleri Akabe'yi alıyor"
+      },
+      "body": {
+        "en": "Aqaba, a small port at the head of the gulf that bears its name, offered whoever held it a route into southern Syria and onto the flank of the Ottoman army at Gaza. A landing from the sea was risky: the town's approaches were covered by Ottoman posts in the Wadi Itm gorge behind it. In May a small party under Sharif Nasir, acting for Emir Faisal, with the Howeitat chief Auda abu Tayi and the British liaison officer T. E. Lawrence, left Wejh on a two-month ride of some 1,000 kilometres to raise the tribes and approach from inland. On 2 July, at Aba el-Lissan near Ma'an, Auda's horsemen and camel riders charged and broke an Ottoman battalion. The posts in Wadi Itm then surrendered or were overrun, and on 6 July the garrison of Aqaba laid down its arms. Lawrence rode on across Sinai to Suez and Cairo to report to the new British commander, General Allenby, who agreed to supply the Arab forces through the captured port.",
+        "tr": "Kendi adını taşıyan körfezin ucundaki küçük liman Akabe, onu elinde tutana Güney Suriye'ye ve Gazze'deki Osmanlı ordusunun yan tarafına uzanan bir yol sağlıyordu. Denizden bir çıkarma riskliydi; kasabanın yaklaşma yolları, gerisindeki İtm Vadisi geçidinde bulunan Osmanlı karakollarının denetimindeydi. Mayısta Emir Faysal adına hareket eden Şerif Nasır komutasındaki küçük bir grup, Huveytat aşiretinin şeyhi Auda Ebu Tayi ve İngiliz irtibat subayı T. E. Lawrence ile birlikte Vech'ten yola çıktı; aşiretleri ayaklandırmak ve limana karadan yaklaşmak için çölde iki ay süren, 1.000 kilometreyi bulan bir yolculuk yaptılar. 2 Temmuz'da Maan yakınlarındaki Ebu'l-Lisan'da Auda'nın atlı ve develi savaşçıları hücum ederek bir Osmanlı taburunu dağıttı. Ardından İtm Vadisi'ndeki karakollar teslim oldu ya da düştü; 6 Temmuz'da Akabe garnizonu da silahlarını bıraktı. Lawrence Sina'yı geçerek Süveyş'e ve Kahire'ye gitti ve yeni İngiliz komutan General Allenby'ye rapor verdi; Allenby Arap kuvvetlerini ele geçirilen liman üzerinden ikmal etmeyi kabul etti."
+      }
+    },
+    {
+      "date": "1917-07-06/1917-07-14",
+      "place": {
+        "en": "Berlin",
+        "tr": "Berlin"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "Bethmann Hollweg is forced out",
+        "tr": "Bethmann Hollweg düşürülüyor"
+      },
+      "body": {
+        "en": "On 6 July Matthias Erzberger, a leading deputy of the Catholic Centre Party, told the Reichstag's main committee that the submarine campaign would not force Britain to make peace as the navy had promised, and called for a declaration in favour of a negotiated peace. His speech broke the political truce of 1914. Chancellor Theobald von Bethmann Hollweg, in office since 1909, tried to hold the middle ground, and on 11 July persuaded the Kaiser to promise equal voting rights in Prussia. The army leaders, Hindenburg and Ludendorff, regarded him as weak and threatened to resign unless he went; the Crown Prince sounded out party leaders against him. On 13 July Bethmann resigned. In his place Wilhelm II appointed Georg Michaelis, a little-known Prussian food administrator acceptable to the Supreme Army Command. Many historians see this as the moment when real power in Germany passed to Hindenburg and Ludendorff.",
+        "tr": "6 Temmuz'da Katolik Merkez Partisi'nin önde gelen milletvekillerinden Matthias Erzberger, Reichstag'ın ana komisyonunda denizaltı savaşının donanmanın vaat ettiği gibi İngiltere'yi barışa zorlayamayacağını söyledi ve müzakereyle barıştan yana bir bildiri çağrısı yaptı. Konuşması 1914'ten beri süren siyasi ateşkesi bozdu. 1909'dan beri görevde olan Şansölye Theobald von Bethmann Hollweg orta yolu korumaya çalıştı ve 11 Temmuz'da Kayzer'e Prusya'da eşit oy hakkı sözü verdirdi. Ordu önderleri Hindenburg ile Ludendorff onu zayıf buluyor, gitmezse istifa edeceklerini söylüyordu; Veliaht Prens de parti liderleriyle görüşerek ona karşı zemin yokladı. Bethmann 13 Temmuz'da istifa etti. II. Wilhelm yerine, Ordu Başkomutanlığı'nın (OHL) kabul edebileceği, pek tanınmayan bir Prusya iaşe yöneticisi olan Georg Michaelis'i atadı. Pek çok tarihçi bu anı, Almanya'da gerçek gücün Hindenburg ile Ludendorff'a geçtiği an olarak görür."
+      }
+    },
+    {
+      "date": "1917-07-09",
+      "place": {
+        "en": "Scapa Flow, Orkney",
+        "tr": "Scapa Flow, Orkney Adaları"
+      },
+      "front": "naval",
+      "importance": 1,
+      "title": {
+        "en": "HMS Vanguard blows up at anchor",
+        "tr": "HMS Vanguard demirde infilak ediyor"
+      },
+      "body": {
+        "en": "Shortly before midnight on 9 July the dreadnought battleship HMS *Vanguard*, lying at anchor with the Grand Fleet at Scapa Flow, blew up and sank almost at once. Of the roughly 845 men aboard, only two survived; 843 were killed, one of the worst accidents in the Royal Navy's history. The court of inquiry thought the likeliest cause was cordite, the propellant for her guns, which had become unstable and caught fire in a magazine, possibly after overheating next to a boiler-room bulkhead. Sabotage was suspected at the time but never proved. The disaster struck a fleet that had spent months at anchor in its northern base, unable to force a second Jutland on the German High Seas Fleet, while the real naval war was being fought against the U-boats.",
+        "tr": "9 Temmuz'da gece yarısından kısa süre önce, Büyük Filo'yla birlikte Scapa Flow'da demirli bulunan dretnot zırhlısı HMS *Vanguard* infilak etti ve neredeyse anında battı. Gemideki yaklaşık 845 kişiden yalnızca ikisi kurtuldu; 843 denizci öldü. Bu, Kraliyet Donanması tarihinin en kötü kazalarından biriydi. Soruşturma kurulu en olası nedenin, gemi toplarının sevk barutu olan korditin bozularak bir cephanelikte tutuşması olduğunu düşündü; barut bir kazan dairesi perdesinin yanında aşırı ısınmış olabilirdi. O sırada sabotajdan şüphelenildi ama kanıtlanamadı. Felaket, Alman Açık Deniz Filosu'nu ikinci bir Jutland'e zorlayamadığı için aylardır kuzeydeki üssünde demirli bekleyen bir filoyu vurdu; asıl deniz savaşı ise denizaltılara karşı veriliyordu."
+      }
+    },
+    {
+      "date": "1917-07-12",
+      "place": {
+        "en": "Ypres",
+        "tr": "Ypres"
+      },
+      "front": "western",
+      "importance": 2,
+      "title": {
+        "en": "Mustard gas appears at Ypres",
+        "tr": "Hardal gazı Ypres'te ortaya çıkıyor"
+      },
+      "body": {
+        "en": "On the night of 12–13 July German artillery fired shells marked with a yellow cross into the British positions around Ypres. The gas inside, dichlorethyl sulphide, smelled faintly of mustard or garlic and caused little alarm at first. Hours later soldiers found their eyes swollen shut, their skin blistered wherever it was moist, and their throats and lungs burning. The British soon called it mustard gas; the French named it *ypérite*, after the town. It rarely killed quickly, but it put thousands of men out of action, lingered in the soil for days and soaked into clothing, so that even a gas mask gave only partial protection. The Germans used it to disrupt the British build-up for the coming offensive. By 1918 both sides were firing it on a massive scale.",
+        "tr": "12'yi 13 Temmuz'a bağlayan gece Alman topçusu, Ypres çevresindeki İngiliz mevzilerine sarı haçla işaretlenmiş mermiler attı. İçlerindeki diklorodietil sülfür hafifçe hardal ya da sarımsak gibi kokuyordu ve ilk başta pek telaş yaratmadı. Saatler sonra askerlerin gözleri şişip kapandı, derilerinin nemli her yeri su topladı, boğazları ve ciğerleri yanmaya başladı. İngilizler ona kısa sürede hardal gazı dedi; Fransızlar ise şehrin adından *yperit* adını verdi. Nadiren hemen öldürüyordu, ama binlerce askeri saf dışı bıraktı; günlerce toprakta kalıyor, giysilere işliyordu, bu yüzden gaz maskesi bile ancak kısmen koruyordu. Almanlar bu silahı, yaklaşan taarruz için yapılan İngiliz yığınağını bozmak amacıyla kullandı. 1918'e gelindiğinde iki taraf da onu çok büyük ölçekte kullanıyordu."
+      }
+    },
+    {
+      "date": "1917-07-16/1917-07-20",
+      "place": {
+        "en": "Petrograd",
+        "tr": "Petrograd"
+      },
+      "front": "revolution",
+      "importance": 3,
+      "title": {
+        "en": "The July Days in Petrograd",
+        "tr": "Petrograd'da Temmuz Günleri"
+      },
+      "body": {
+        "en": "On 16 July (3 July Old Style) the 1st Machine Gun Regiment, afraid of being sent to the front, called other units and factory workers onto the streets. The next day tens of thousands, joined by armed sailors from the Kronstadt naval base, marched on the Tauride Palace, where the Soviet sat, demanding that it take power. The Soviet leaders refused. A crowd seized the Socialist Revolutionary minister Viktor Chernov, and Leon Trotsky had to talk them into letting him go. The Bolshevik leaders hesitated, unsure whether to lead the rising or hold it back. Shooting broke out, and hundreds of people were killed or wounded. Then the government released claims that Lenin was a German agent, loyal troops arrived, and the movement collapsed. The offices of the Bolshevik newspaper *Pravda* were wrecked, leaders were arrested, and Lenin went into hiding and later fled to Finland. Prince Lvov resigned, and Kerensky took his place as prime minister.",
+        "tr": "16 Temmuz'da (Eski Takvim'e göre 3 Temmuz) cepheye gönderilmekten korkan 1. Makineli Tüfek Alayı, diğer birlikleri ve fabrika işçilerini sokağa çağırdı. Ertesi gün, Kronştadt deniz üssünden gelen silahlı bahriyelilerin de katıldığı on binlerce kişi, Sovyet'in toplandığı Tavrida Sarayı'na yürüyerek iktidarı almasını istedi. Sovyet yöneticileri reddetti. Kalabalık Sosyalist Devrimci bakan Viktor Çernov'u yakaladı; Lev Troçki onu bırakmaları için kalabalığı ikna etmek zorunda kaldı. Bolşevik önderler ayaklanmanın başına mı geçeceklerini yoksa onu mu frenleyeceklerini bilemeden duraksadı. Silahlar patladı; yüzlerce kişi öldü ya da yaralandı. Ardından hükümet Lenin'in bir Alman ajanı olduğu iddialarını kamuoyuna sızdırdı, sadık birlikler geldi ve hareket dağıldı. Bolşevik gazetesi *Pravda*'nın bürosu basıldı, önderler tutuklandı; Lenin önce saklandı, sonra Finlandiya'ya kaçtı. Prens Lvov istifa etti ve yerine başbakan olarak Kerenski geçti."
+      }
+    },
+    {
+      "date": "1917-07-17",
+      "place": {
+        "en": "London",
+        "tr": "Londra"
+      },
+      "front": "home-front",
+      "importance": 1,
+      "title": {
+        "en": "The royal house becomes Windsor",
+        "tr": "Kraliyet hanedanı Windsor adını alıyor"
+      },
+      "body": {
+        "en": "On 17 July King George V issued a proclamation changing the name of the British royal house from Saxe-Coburg and Gotha to Windsor, after the castle, and giving up German titles for himself and his family. Anti-German feeling had been rising for three years, and the Gotha bombers that struck London in June, bearing the name of the very duchy in the dynasty's title, made the old name impossible. Relatives followed suit: the Battenbergs, for example, became Mountbattens. The Kaiser is said to have joked that he would go to see 'The Merry Wives of Saxe-Coburg-Gotha', but the story is poorly sourced. In April the King had also pressed his government to withdraw Britain's offer of asylum to his cousin, the deposed Tsar Nicholas II, fearing the political damage of receiving him.",
+        "tr": "17 Temmuz'da Kral V. George bir bildiri yayımlayarak İngiliz kraliyet hanedanının adını Sachsen-Coburg ve Gotha'dan, şatonun adına izafeten Windsor'a çevirdi; kendisi ve ailesi Alman unvanlarından vazgeçti. Üç yıldır Alman karşıtlığı artıyordu; haziranda Londra'yı bombalayan uçakların hanedanın adındaki düklükle aynı adı, Gotha'yı taşıması eski adı savunulamaz hâle getirdi. Akrabalar da aynı yolu izledi: örneğin Battenberg'ler Mountbatten oldu. Kayzer'in bunu duyunca 'Sachsen-Coburg-Gotha'nın Şen Kadınları'nı izlemeye gideceğini söyleyerek alay ettiği anlatılır, ama bu hikâyenin kaynağı zayıftır. Kral nisan ayında da, siyasi zararından çekinerek, tahttan indirilen kuzeni Çar II. Nikolay'a Britanya'nın yaptığı sığınma teklifinin geri çekilmesi için hükümetine baskı yapmıştı."
+      }
+    },
+    {
+      "date": "1917-07-19",
+      "place": {
+        "en": "Berlin, the Reichstag",
+        "tr": "Berlin, Reichstag"
+      },
+      "front": "politics",
+      "importance": 2,
+      "title": {
+        "en": "The Reichstag votes for peace",
+        "tr": "Reichstag barış kararı alıyor"
+      },
+      "body": {
+        "en": "On 19 July the Reichstag passed, by 212 votes to 126, a resolution drafted by the Social Democrats, the Centre and the Progressives. 'The Reichstag strives for a peace of understanding and the lasting reconciliation of peoples,' it declared; 'forced acquisitions of territory and political, economic or financial oppression are incompatible with such a peace.' It was the first time a German parliamentary majority had openly rejected a peace of conquest. But the new chancellor, Michaelis, accepted the resolution only 'as I interpret it', and the Supreme Army Command ignored it. The Allies dismissed it as words without power behind them. The cooperation of the majority parties nevertheless lasted: in 1919 the same three parties would form the Weimar Coalition that founded Germany's first republic.",
+        "tr": "19 Temmuz'da Reichstag, Sosyal Demokratlar, Merkez Partisi ve İlericilerin hazırladığı bir kararı 126'ya karşı 212 oyla kabul etti. Karar şöyle diyordu: 'Reichstag bir uzlaşma barışını ve halkların kalıcı barışmasını amaçlar. Zorla toprak kazanımları ve siyasi, ekonomik ya da mali baskılar böyle bir barışla bağdaşmaz.' Bir Alman parlamento çoğunluğu ilk kez fetih barışını açıkça reddediyordu. Ama yeni şansölye Michaelis kararı ancak 'benim yorumladığım şekliyle' kabul ettiğini söyledi; Ordu Başkomutanlığı ise onu yok saydı. İtilaf Devletleri kararı arkasında güç olmayan sözler sayarak önemsemedi. Yine de çoğunluk partilerinin iş birliği sürdü: 1919'da aynı üç parti, Almanya'nın ilk cumhuriyetini kuran Weimar Koalisyonu'nu oluşturacaktı."
+      }
+    },
+    {
+      "date": "1917-07-19",
+      "place": {
+        "en": "Galicia (Zborov to Tarnopol)",
+        "tr": "Galiçya (Zborov'dan Tarnopol'e)"
+      },
+      "front": "eastern",
+      "importance": 2,
+      "title": {
+        "en": "The Russian army breaks",
+        "tr": "Rus ordusu çözülüyor"
+      },
+      "body": {
+        "en": "On 19 July German and Austro-Hungarian forces counter-attacked near Zborov against the Russian Eleventh Army. Within hours whole divisions abandoned their positions without fighting. Soldiers shot officers, looted supply depots and crowded the roads eastward, and reports from the front described panic and mass desertion. Tarnopol fell within a week, and by early August the Central Powers had retaken almost all of Galicia and much of Bukovina. General Kornilov, now commanding the South-Western Front, demanded the return of the death penalty at the front, which the government granted on 25 July, and at the end of the month Kerensky made him supreme commander in place of Brusilov. The failure of the offensive destroyed what remained of the Russian army's will to fight and turned many soldiers towards the Bolsheviks' promise of peace.",
+        "tr": "19 Temmuz'da Alman ve Avusturya-Macaristan kuvvetleri Zborov yakınlarında Rus 11. Ordusu'na karşı taarruza geçti. Birkaç saat içinde koca tümenler çarpışmadan mevzilerini terk etti. Askerler subaylarını vurdu, ikmal depolarını yağmaladı ve doğuya giden yolları doldurdu; cepheden gelen raporlar panik ve toplu firar sahnelerini anlatıyordu. Tarnopol bir hafta içinde düştü; ağustos başına gelindiğinde İttifak Devletleri Galiçya'nın neredeyse tamamını ve Bukovina'nın büyük kısmını geri almıştı. Güneybatı Cephesi'nin komutanlığına getirilen General Kornilov cephede idam cezasının yeniden uygulanmasını istedi; hükümet 25 Temmuz'da bunu kabul etti. Ay sonunda Kerenski, Brusilov'un yerine Kornilov'u başkomutan yaptı. Taarruzun başarısızlığı, Rus ordusunun savaşma iradesinden geriye kalanı da yok etti ve birçok askeri Bolşeviklerin barış vaadine yöneltti."
+      }
+    },
+    {
+      "date": "1917-07-20",
+      "place": {
+        "en": "Corfu",
+        "tr": "Korfu"
+      },
+      "front": "diplomacy",
+      "importance": 2,
+      "title": {
+        "en": "The Corfu Declaration",
+        "tr": "Korfu Bildirisi"
+      },
+      "body": {
+        "en": "On the Greek island of Corfu, where the Serbian government and the remnants of its army had taken refuge after the great retreat of 1915, the Serbian prime minister Nikola Pašić and Ante Trumbić, a Croatian lawyer who led the Yugoslav Committee of South Slav émigrés from Austria-Hungary, signed a declaration on 20 July. It called for a single state of Serbs, Croats and Slovenes, described as one 'three-named people', to be a constitutional, democratic and parliamentary monarchy under Serbia's Karađorđević dynasty, with equal rights for the Latin and Cyrillic alphabets and for the Orthodox, Catholic and Muslim faiths. It left the hardest question, whether the state would be centralised or federal, unresolved. The fall of Serbia's protector, the tsar, had pushed Pašić towards compromise. The declaration became the founding charter of the Kingdom of Serbs, Croats and Slovenes, proclaimed in December 1918 and later renamed Yugoslavia.",
+        "tr": "1915'teki büyük geri çekilişten sonra Sırp hükümetinin ve ordusunun kalıntılarının sığındığı Yunan adası Korfu'da, 20 Temmuz'da Sırbistan Başbakanı Nikola Paşiç ile Avusturya-Macaristan'dan kaçmış Güney Slav göçmenlerin oluşturduğu Yugoslav Komitesi'nin başkanı Hırvat avukat Ante Trumbić bir bildiri imzaladı. Bildiri, 'üç adlı tek bir halk' olarak tanımlanan Sırplar, Hırvatlar ve Slovenler için, Sırbistan'ın Karađorđević hanedanı altında anayasal, demokratik ve parlamenter bir krallık biçiminde tek bir devlet öngörüyordu; Latin ve Kiril alfabelerine ve Ortodoks, Katolik ve Müslüman inançlarına eşit haklar tanıyordu. En çetin soruyu, devletin merkeziyetçi mi yoksa federal mi olacağını ise açık bıraktı. Sırbistan'ın hamisi Çar'ın düşüşü Paşiç'i uzlaşmaya itmişti. Bildiri, Aralık 1918'de ilan edilen ve sonradan Yugoslavya adını alan Sırp, Hırvat ve Sloven Krallığı'nın kurucu metni oldu."
+      }
+    },
+    {
+      "date": "1917-07-24",
+      "place": {
+        "en": "Mărăști, Moldavia (Romania)",
+        "tr": "Mărăști, Boğdan (Romanya)"
+      },
+      "front": "eastern",
+      "importance": 1,
+      "title": {
+        "en": "Romania strikes back at Mărăști",
+        "tr": "Romanya Mărăști'de karşı saldırıda"
+      },
+      "body": {
+        "en": "Romania had lost Bucharest and about two-thirds of its territory in 1916, but over the winter its army, withdrawn into Moldavia, was rebuilt with French weapons and the advice of General Henri Berthelot's military mission. On 24 July the Romanian Second Army under General Alexandru Averescu, with Russian units alongside, attacked Austro-Hungarian and German positions at Mărăști in the foothills of the Carpathians. It broke through and advanced about 20 kilometres, taking prisoners and guns: the first real Romanian victory of the war. The advance was halted after about a week, not by the enemy but by the collapse of the Russian front in Galicia, which threatened the Romanians' northern flank. The Central Powers then prepared their own offensive to knock Romania out of the war, aimed at Mărășești.",
+        "tr": "Romanya 1916'da Bükreş'i ve topraklarının yaklaşık üçte ikisini kaybetmişti; ama kış boyunca Boğdan'a (Moldova) çekilen ordusu, Fransız silahları ve General Henri Berthelot'nun askerî heyetinin yardımıyla yeniden kuruldu. 24 Temmuz'da General Alexandru Averescu komutasındaki Romen 2. Ordusu, yanındaki Rus birlikleriyle birlikte Karpat eteklerindeki Mărăști'de Avusturya-Macaristan ve Alman mevzilerine saldırdı. Cepheyi yardı, 20 kilometre kadar ilerleyerek esir ve top ele geçirdi: bu, Romanya'nın savaştaki ilk gerçek zaferiydi. İlerleme bir hafta kadar sonra düşman yüzünden değil, Galiçya'daki Rus cephesinin çöküşü Romenlerin kuzey kanadını tehdit ettiği için durduruldu. Ardından İttifak Devletleri, Romanya'yı savaş dışı bırakmak için Mărășești'yi hedef alan kendi taarruzlarını hazırladı."
+      }
+    },
+    {
+      "date": "1917-07-31",
+      "time": "03:50",
+      "place": {
+        "en": "Ypres salient (Pilckem Ridge)",
+        "tr": "Ypres çıkıntısı (Pilckem Sırtı)"
+      },
+      "front": "western",
+      "importance": 3,
+      "title": {
+        "en": "Third Ypres begins in the rain",
+        "tr": "Üçüncü Ypres yağmurda başlıyor"
+      },
+      "body": {
+        "en": "At 03:50 on 31 July, after a bombardment of more than two weeks in which over 3,000 guns fired more than four million shells, General Hubert Gough's Fifth Army attacked east of Ypres, with the French First Army on its left and part of Plumer's Second Army on its right. Haig hoped to break through, clear the Belgian coast of U-boat bases and reach the railway junction of Roulers. In the north, British and French troops took Pilckem Ridge and advanced up to about three kilometres. On the right, on the Gheluvelt plateau, the key high ground, the attack stalled against pillboxes, small concrete machine-gun posts, and against German counter-attack divisions held back for exactly this purpose. In the afternoon rain began to fall, and it went on for days, turning ground churned by shellfire into swamp. The Welsh poet Ellis Evans, known as Hedd Wyn, and the Irish poet Francis Ledwidge were among those killed that day.",
+        "tr": "31 Temmuz saat 03.50'de, 3.000'i aşkın topun dört milyondan fazla mermi attığı iki haftayı aşkın bir bombardımanın ardından, General Hubert Gough'un 5. Ordusu, solunda Fransız 1. Ordusu ve sağında Plumer'in 2. Ordusu'nun bir kısmıyla birlikte Ypres'in doğusunda taarruza geçti. Haig cepheyi yarmayı, Belçika kıyısındaki denizaltı üslerini temizlemeyi ve Roulers demiryolu kavşağına ulaşmayı umuyordu. Kuzeyde İngiliz ve Fransız birlikleri Pilckem Sırtı'nı aldı ve yer yer üç kilometre kadar ilerledi. Sağda, kilit yükselti olan Gheluvelt Platosu'nda ise taarruz, küçük beton makineli tüfek yuvalarına ('pillbox') ve tam da bu iş için geride tutulan Alman karşı taarruz tümenlerine çarparak durdu. Öğleden sonra yağmur başladı ve günlerce sürdü; top ateşiyle altüst olmuş toprak bataklığa döndü. 'Hedd Wyn' adıyla tanınan Galli şair Ellis Evans ile İrlandalı şair Francis Ledwidge o gün ölenler arasındaydı."
+      }
+    }
+  ],
+  "fronts": [
+    {
+      "front": "western",
+      "text": {
+        "en": "Third Ypres had opened with partial success and heavy losses, roughly 30,000 British casualties in the first four days. Rain was already bogging the attack down on the Gheluvelt plateau. The French army, recovering from the mutinies, held most of the Allied line and supported the Flanders attack on its northern flank.",
+        "tr": "Üçüncü Ypres kısmi bir başarı ve ağır kayıplarla açılmıştı; ilk dört günde İngiliz kaybı kabaca 30.000'di. Yağmur, Gheluvelt Platosu'ndaki saldırıyı daha şimdiden çamura saplıyordu. İsyanlardan toparlanan Fransız ordusu İtilaf hattının büyük kısmını tutuyor, kuzey kanatta Flandra taarruzunu destekliyordu."
+      }
+    },
+    {
+      "front": "eastern",
+      "text": {
+        "en": "The Russian armies were in full retreat from Galicia; Tarnopol had fallen and Bukovina was being lost. Kornilov had replaced Brusilov as supreme commander and was demanding harsh discipline. On the Romanian front, Averescu's successful attack at Mărăști had been halted because of the Russian collapse to the north.",
+        "tr": "Rus orduları Galiçya'dan tam bir geri çekiliş içindeydi; Tarnopol düşmüş, Bukovina elden gidiyordu. Kornilov, Brusilov'un yerine başkomutan olmuş ve sert bir disiplin talep ediyordu. Romanya cephesinde Averescu'nun Mărăști'deki başarılı saldırısı, kuzeydeki Rus çöküşü yüzünden durdurulmuştu."
+      }
+    },
+    {
+      "front": "italian",
+      "text": {
+        "en": "The Italian front was quiet on the surface. Cadorna had massed his largest force yet for an eleventh offensive on the Isonzo, aimed at the Bainsizza plateau and the heights around Gorizia, while Austria-Hungary, short of men and food, waited for the blow.",
+        "tr": "İtalyan cephesi görünüşte sakindi. Cadorna, Bainsizza Platosu'nu ve Gorizia çevresindeki tepeleri hedef alan on birinci Isonzo taarruzu için o güne kadarki en büyük kuvvetini toplamıştı; insan ve yiyecek sıkıntısı çeken Avusturya-Macaristan ise darbeyi bekliyordu."
+      }
+    },
+    {
+      "front": "balkan",
+      "text": {
+        "en": "On the Macedonian front, Greek units were beginning to join the Allied Army of the Orient under Sarrail. Fighting was limited, and malaria was the main enemy of both sides in the Vardar and Struma valleys.",
+        "tr": "Makedonya Cephesi'nde yeni seferber edilen Yunan birlikleri, General Sarrail komutasındaki İtilaf Doğu Ordusu'na katılmaya başlıyordu. Çarpışmalar sınırlı kaldı; Vardar ve Struma vadilerinin sıcak ve bataklık ovalarında iki tarafın da en büyük düşmanı sıtmaydı."
+      }
+    },
+    {
+      "front": "arabia",
+      "text": {
+        "en": "Aqaba was in Arab hands and becoming the base for the Arab revolt's northern campaign, supplied by British ships. Emir Faisal prepared to move his army there. The Ottoman garrisons at Ma'an and along the Hejaz railway braced for raids, and Medina remained cut off.",
+        "tr": "Akabe Arapların elindeydi ve İngiliz gemileriyle ikmal edilen Arap İsyanı'nın kuzey harekâtı için üs hâline geliyordu. Emir Faysal ordusunu oraya taşımaya hazırlanıyordu. Maan'daki ve Hicaz Demiryolu boyundaki Osmanlı garnizonları baskınlara karşı tetikteydi; Medine ise dünyadan kopuk kalmaya devam ediyordu."
+      }
+    },
+    {
+      "front": "palestine",
+      "text": {
+        "en": "Allenby's army before Gaza was being reinforced and retrained for an autumn offensive. The Ottoman line from Gaza to Beersheba was held by Kress von Kressenstein's troops, while the Yıldırım army group was taking shape far to the north in Aleppo.",
+        "tr": "Allenby'nin Gazze önündeki ordusu bir sonbahar taarruzu için takviye ediliyor ve yeniden eğitiliyordu. Gazze'den Birüssebi'ye uzanan Osmanlı hattını Kress von Kressenstein'ın birlikleri tutuyor, Yıldırım Orduları Grubu ise çok kuzeyde, Halep'te şekilleniyordu."
+      }
+    },
+    {
+      "front": "mesopotamia",
+      "text": {
+        "en": "In the extreme summer heat, a British attempt in mid-July to take Ramadi on the Euphrates failed, with many men struck down by heatstroke. The Ottoman Sixth Army held positions north and west of Baghdad, waiting for Yıldırım.",
+        "tr": "Aşırı yaz sıcağında, temmuz ortasında Fırat üzerindeki Ramadi'yi almaya yönelik bir İngiliz girişimi başarısız oldu; pek çok asker sıcak çarpmasıyla yere serildi. Osmanlı 6. Ordusu Bağdat'ın kuzeyinde ve batısında mevzilerini koruyarak Yıldırım'ı bekliyordu."
+      }
+    }
+  ],
+  "ottoman": {
+    "title": {
+      "en": "The loss of Aqaba and the birth of Yıldırım",
+      "tr": "Akabe'nin kaybı ve Yıldırım'ın doğuşu"
+    },
+    "body": {
+      "en": "July brought the Ottoman Empire a setback in the south and a new army in the north. The fall of Aqaba on 6 July was small in numbers, a few hundred soldiers captured, but serious in its effects. The Arab revolt, until then confined to the Hejaz, now had a harbour that British ships could supply, within striking distance of the Hejaz railway at Ma'an and of the eastern flank of the Ottoman line in Palestine. Cemal Pasha, commander in Syria, had to send reinforcements to Ma'an and further south, weakening the Gaza front. Ottoman accounts of the loss are scarce; most of the detail comes from Lawrence's own later and self-dramatising memoir, so the figures for the fight at Aba el-Lissan are uncertain.\n\nIn Istanbul and Aleppo, meanwhile, the Yıldırım army group took shape. Falkenhayn's appointment was approved on 11 July and the order forming the group was issued on 15 July. German staff officers, the German Asia Corps and Ottoman divisions withdrawn from Galicia and other fronts were to gather at Aleppo for a march on Baghdad. On 5 July Mustafa Kemal Pasha was appointed to command its Seventh Army, and in mid-July he left Diyarbakır for Istanbul. Tension was built in from the start: Ottoman officers resented German command, and German officers complained about Ottoman supplies and railways. The Baghdad railway still had gaps where its tunnels through the Taurus and Amanus mountains were unfinished, so men and guns had to be unloaded and carried across the passes.\n\nThe July Days in Petrograd and the collapse in Galicia gave Ottoman leaders further proof that the Russian threat in the Caucasus was fading and that troops could be shifted south.",
+      "tr": "Temmuz, Osmanlı Devleti'ne güneyde bir yenilgi, kuzeyde ise yeni bir ordu getirdi. 6 Temmuz'da Akabe'nin kaybı sayı bakımından küçüktü, birkaç yüz asker esir düştü; ama sonuçları ağırdı. O zamana kadar Hicaz'la sınırlı kalan Arap İsyanı artık İngiliz gemilerinin ikmal edebileceği bir limana sahipti; buradan Maan'daki Hicaz Demiryolu'na ve Filistin'deki Osmanlı hattının doğu kanadına uzanabilirdi. Suriye'deki komutan Cemal Paşa, Maan'a ve daha güneye takviye göndermek zorunda kaldı; bu da Gazze cephesini zayıflattı. Kayba ilişkin Osmanlı anlatımları azdır; ayrıntıların çoğu Lawrence'ın sonradan yazdığı ve kendini öne çıkaran anılarından gelir, bu yüzden Ebu'l-Lisan çatışmasına ait rakamlar belirsizdir.\n\nBu arada İstanbul'da ve Halep'te Yıldırım Orduları Grubu şekilleniyordu. Falkenhayn'ın atanması 11 Temmuz'da onaylandı, grubun kuruluş emri 15 Temmuz'da yayımlandı. Alman kurmay subaylar, Alman Asya Kolordusu ve Galiçya ile başka cephelerden çekilen Osmanlı tümenleri, Bağdat üzerine yürümek için Halep'te toplanacaktı. 5 Temmuz'da Mustafa Kemal Paşa grubun 7. Ordusu'nun komutanlığına atandı; temmuz ortasında Diyarbakır'dan İstanbul'a hareket etti. Gerginlik baştan beri vardı: Osmanlı subayları Alman komutasına içerliyor, Alman subaylar ise Osmanlı ikmalinden ve demiryollarından yakınıyordu. Bağdat Demiryolu'nun Toros ve Amanos dağlarındaki tünelleri henüz tamamlanmamıştı; asker ve toplar trenden indirilip geçitlerin öte yanına taşınmak zorundaydı.\n\nPetrograd'daki Temmuz Günleri ve Galiçya'daki çöküş, Osmanlı yöneticilerine Kafkasya'daki Rus tehdidinin söndüğünü ve güneye asker kaydırılabileceğini bir kez daha gösterdi."
+    }
+  },
+  "voices": [],
+  "historians": [
+    {
+      "historian": "Alexander Rabinowitch",
+      "work": "Prelude to Revolution: The Petrograd Bolsheviks and the July 1917 Uprising (1968)",
+      "text": {
+        "en": "Rabinowitch argues that the July rising was not a planned Bolshevik coup. The pressure came from below, from the garrison, the Kronstadt sailors and radical workers, and from the Bolsheviks' own Military Organization, while Lenin and the Central Committee hesitated and then tried to put themselves at the head of a movement they could not control. The defeat taught Lenin to wait until success was certain.",
+        "tr": "Rabinowitch, temmuz ayaklanmasının planlanmış bir Bolşevik darbesi olmadığını savunur. Baskı aşağıdan, garnizondan, Kronştadt bahriyelilerinden ve radikal işçilerden, ayrıca Bolşeviklerin kendi Askerî Örgütü'nden geliyordu; Lenin ve Merkez Komitesi ise önce tereddüt etmiş, sonra denetleyemedikleri bir hareketin başına geçmeye çalışmıştı. Yenilgi, Lenin'e başarıdan emin olana dek beklemeyi öğretti."
+      }
+    },
+    {
+      "historian": "Richard Pipes",
+      "work": "The Russian Revolution (1990)",
+      "text": {
+        "en": "Pipes takes the opposite view. He sees the July Days as a Bolshevik attempt to seize power that Lenin prepared and then abandoned when it began to fail, presenting it afterwards as a spontaneous demonstration. He also gives weight to German funding of the Bolshevik party, which the government's accusations exposed in part.",
+        "tr": "Pipes tam tersi görüştedir. Temmuz Günleri'ni, Lenin'in hazırladığı, başarısız olmaya başlayınca da bıraktığı ve sonradan kendiliğinden gelişmiş bir gösteri gibi sunduğu bir Bolşevik iktidar girişimi olarak görür. Pipes ayrıca hükümetin temmuzdaki suçlamalarıyla kısmen açığa çıkan, Bolşevik partisine yapılan Alman mali yardımına da büyük önem verir."
+      }
+    },
+    {
+      "historian": "Martin Kitchen",
+      "work": "The Silent Dictatorship: The Politics of the German High Command under Hindenburg and Ludendorff, 1916–1918 (1976)",
+      "text": {
+        "en": "Kitchen describes how, after Bethmann's fall, Hindenburg and Ludendorff dominated German politics, choosing chancellors and vetoing policies while leaving formal authority with the Kaiser and the civil government. In his account, the Peace Resolution showed that the Reichstag could voice opposition, but not that it could control the conduct of the war.",
+        "tr": "Kitchen, Bethmann'ın düşüşünden sonra Hindenburg ile Ludendorff'un şansölyeleri fiilen seçerek ve beğenmedikleri politikaları veto ederek Alman siyasetine egemen olduğunu, resmî yetkiyi ise görünüşte Kayzer'de ve sivil hükümette bıraktığını anlatır. Kitchen'a göre Barış Kararı, Reichstag'ın artık açıkça muhalefet dile getirebildiğini gösterdi; ama meclisin savaşın yürütülmesini denetleyebildiğini göstermedi."
+      }
+    },
+    {
+      "historian": "Scott Anderson",
+      "work": "Lawrence in Arabia (2013)",
+      "text": {
+        "en": "Anderson stresses that Lawrence set out for Aqaba largely on his own initiative, without clear authority from his superiors, and that he knew of the secret Sykes–Picot agreement dividing the region between Britain and France. In Anderson's reading, the drive to win Aqaba was also Lawrence's attempt to put the Arabs in a position to claim Syria for themselves.",
+        "tr": "Anderson, Lawrence'ın Akabe'ye büyük ölçüde kendi inisiyatifiyle, amirlerinden açık bir yetki almadan yola çıktığını ve bölgeyi İngiltere ile Fransa arasında paylaştıran gizli Sykes-Picot Antlaşması'ndan haberdar olduğunu vurgular. Anderson'a göre Akabe'yi alma çabası aynı zamanda Lawrence'ın, Arapları savaş sonunda Suriye üzerinde kendi adlarına hak iddia edebilecek bir konuma getirme girişimiydi."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "label": {
+        "en": "Reichstag vote for the Peace Resolution, 19 July",
+        "tr": "19 Temmuz Barış Kararı için Reichstag oylaması"
+      },
+      "value": {
+        "en": "212 to 126",
+        "tr": "126'ya karşı 212"
+      }
+    },
+    {
+      "label": {
+        "en": "Guns in the Third Ypres preliminary bombardment",
+        "tr": "Üçüncü Ypres topçu hazırlığındaki top sayısı"
+      },
+      "value": {
+        "en": "more than 3,000",
+        "tr": "3.000'den fazla"
+      },
+      "note": {
+        "en": "They fired more than four million shells from mid-July.",
+        "tr": "Temmuz ortasından itibaren dört milyondan fazla mermi attılar."
+      }
+    },
+    {
+      "label": {
+        "en": "British casualties, first four days of Third Ypres",
+        "tr": "Üçüncü Ypres'in ilk dört gününde İngiliz kaybı"
+      },
+      "value": {
+        "en": "roughly 30,000",
+        "tr": "kabaca 30.000"
+      },
+      "note": {
+        "en": "Estimates for 31 July–3 August vary.",
+        "tr": "31 Temmuz-3 Ağustos için tahminler değişir."
+      }
+    },
+    {
+      "label": {
+        "en": "Men lost with HMS Vanguard, 9 July",
+        "tr": "9 Temmuz'da HMS Vanguard'la ölen denizci"
+      },
+      "value": {
+        "en": "843 (two survivors)",
+        "tr": "843 (iki kurtulan)"
+      }
+    },
+    {
+      "label": {
+        "en": "Ride of the Aqaba expedition from Wejh",
+        "tr": "Akabe seferinin Vech'ten itibaren kat ettiği yol"
+      },
+      "value": {
+        "en": "about 1,000 km in two months",
+        "tr": "iki ayda yaklaşık 1.000 km"
+      }
+    },
+    {
+      "label": {
+        "en": "First number drawn in the US draft lottery, 20 July",
+        "tr": "20 Temmuz ABD askerlik kurasında çekilen ilk numara"
+      },
+      "value": {
+        "en": "258",
+        "tr": "258"
+      },
+      "note": {
+        "en": "Drawn blindfold by Secretary of War Newton D. Baker in Washington.",
+        "tr": "Washington'da Savaş Bakanı Newton D. Baker tarafından gözleri bağlı çekildi."
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "speaker": {
+        "en": "Colonel Charles E. Stanton, at Lafayette's grave",
+        "tr": "Albay Charles E. Stanton, Lafayette'in kabri başında"
+      },
+      "text": {
+        "en": "Lafayette, we are here!",
+        "tr": "Lafayette, işte buradayız!"
+      },
+      "date": "1917-07-04",
+      "source": "Speech at Picpus Cemetery, Paris, 4 July 1917, reported in the press; attribution to Stanton confirmed by John J. Pershing, My Experiences in the World War (1931).",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "The Reichstag Peace Resolution",
+        "tr": "Reichstag Barış Kararı"
+      },
+      "text": {
+        "en": "The Reichstag strives for a peace of understanding and the lasting reconciliation of peoples. Forced acquisitions of territory and political, economic or financial oppression are incompatible with such a peace.",
+        "tr": "Reichstag bir uzlaşma barışını ve halkların kalıcı barışmasını amaçlar. Zorla toprak kazanımları ve siyasi, ekonomik ya da mali baskılar böyle bir barışla bağdaşmaz."
+      },
+      "original": "Der Reichstag erstrebt einen Frieden der Verständigung und der dauernden Versöhnung der Völker. Mit einem solchen Frieden sind erzwungene Gebietserwerbungen und politische, wirtschaftliche oder finanzielle Vergewaltigungen unvereinbar.",
+      "date": "1917-07-19",
+      "source": "Resolution of the Reichstag, 19 July 1917 (Friedensresolution).",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Chancellor Georg Michaelis, on the Peace Resolution",
+        "tr": "Şansölye Georg Michaelis, Barış Kararı hakkında"
+      },
+      "text": {
+        "en": "…as I interpret it.",
+        "tr": "…benim yorumladığım şekliyle."
+      },
+      "original": "…wie ich sie auffasse.",
+      "date": "1917-07-19",
+      "source": "Michaelis's first speech as chancellor in the Reichstag, 19 July 1917.",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "A worker in the crowd, to the minister Viktor Chernov",
+        "tr": "Kalabalıktaki bir işçi, bakan Viktor Çernov'a"
+      },
+      "text": {
+        "en": "Take power, you son of a bitch, when it's given to you!",
+        "tr": "Sana verilirken iktidarı alsana, it herif!"
+      },
+      "date": "1917-07-17",
+      "source": "Recorded by P. N. Miliukov; quoted in Orlando Figes, A People's Tragedy (1996).",
+      "reliability": "reported"
+    },
+    {
+      "speaker": {
+        "en": "T. E. Lawrence, on the entry into Aqaba",
+        "tr": "T. E. Lawrence, Akabe'ye girişi anlatırken"
+      },
+      "text": {
+        "en": "…we raced through a driving sand-storm down to Akaba … and splashed into the sea on July the sixth, just two months after our setting out from Wejh.",
+        "tr": "…savuran bir kum fırtınasının içinden Akabe'ye doğru yarıştık … ve Vech'ten yola çıkışımızdan tam iki ay sonra, 6 Temmuz'da denize daldık."
+      },
+      "date": "1917-07-06",
+      "source": "T. E. Lawrence, Seven Pillars of Wisdom (1926; public edition 1935), ch. LIV.",
+      "reliability": "memoir"
+    }
+  ],
+  "factcheck": [
+    {
+      "claim": {
+        "en": "General Pershing said “Lafayette, we are here!”",
+        "tr": "General Pershing “Lafayette, işte buradayız!” dedi."
+      },
+      "verdict": "false",
+      "explanation": {
+        "en": "The words were spoken by Colonel Charles E. Stanton at Lafayette's grave in Picpus Cemetery on 4 July 1917. Newspapers and later popular histories gave them to Pershing, the famous commander. Pershing himself, in his memoirs, credited Stanton and said he had no recollection of saying anything so splendid. The line is a real quotation, but from the wrong man.",
+        "tr": "Bu sözleri 4 Temmuz 1917'de Picpus Mezarlığı'ndaki Lafayette kabrinde Albay Charles E. Stanton söyledi. Gazeteler ve sonraki popüler tarih kitapları onları ünlü komutan Pershing'e mal etti. Pershing ise anılarında sözü Stanton'a atfetti ve böylesine parlak bir şey söylediğini hatırlamadığını yazdı. Söz gerçek bir alıntıdır, ama yanlış kişiye yakıştırılmıştır."
+      }
+    },
+    {
+      "claim": {
+        "en": "Aqaba fell easily because its guns could only point out to sea.",
+        "tr": "Akabe'nin topları yalnızca denize dönük olduğu için liman kolayca düştü."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "The idea owes much to the 1962 film Lawrence of Arabia. Aqaba's defences were built mainly against attack from the sea, but the landward approach was guarded by Ottoman posts in the Wadi Itm gorge. The Arab force first had to defeat an Ottoman battalion sent from Ma'an, at Aba el-Lissan, and then take or talk down those posts before the garrison gave up. The capture took two months of preparation and several fights.",
+        "tr": "Bu fikir büyük ölçüde 1962 yapımı Arabistanlı Lawrence filminden kaynaklanır. Akabe'nin savunması esas olarak denizden gelecek saldırıya göre kurulmuştu, ama kara yönündeki yaklaşma yolu İtm Vadisi geçidindeki Osmanlı karakollarıyla korunuyordu. Arap kuvveti garnizon teslim olmadan önce Ebu'l-Lisan'da Maan'dan gönderilen bir Osmanlı taburunu yenmek, ardından bu karakolları almak ya da ikna yoluyla teslim almak zorunda kaldı. Ele geçirme iki aylık hazırlık ve birkaç çatışma gerektirdi."
+      }
+    },
+    {
+      "claim": {
+        "en": "Lenin was a German agent.",
+        "tr": "Lenin bir Alman ajanıydı."
+      },
+      "verdict": "misleading",
+      "explanation": {
+        "en": "German government money did reach the Bolsheviks through intermediaries, and German Foreign Office records published after the Second World War show large sums set aside for revolutionary propaganda in Russia. Germany had also let Lenin travel home across its territory in April. But there is no evidence that Lenin took orders from Berlin; he used German help for his own ends. The charges published in July 1917 were rushed out with weak evidence.",
+        "tr": "Alman hükümetinin parası aracılar yoluyla Bolşeviklere ulaştı; İkinci Dünya Savaşı'ndan sonra yayımlanan Alman Dışişleri Bakanlığı belgeleri Rusya'daki devrimci propaganda için büyük meblağlar ayrıldığını gösterir. Almanya nisan ayında Lenin'in kendi topraklarından geçerek ülkesine dönmesine de izin vermişti. Ama Lenin'in Berlin'den emir aldığına dair kanıt yoktur; Alman yardımını kendi amaçları için kullandı. Temmuz 1917'de yayımlanan suçlamalar ise zayıf kanıtlarla aceleyle ortaya atılmıştı."
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": {
+        "en": "Alexander Kerensky",
+        "tr": "Aleksandr Kerenski"
+      },
+      "role": {
+        "en": "Russian war minister who launched the July offensive; became prime minister after the July Days.",
+        "tr": "Temmuz taarruzunu başlatan Rusya Savaş Bakanı; Temmuz Günleri'nden sonra başbakan oldu."
+      }
+    },
+    {
+      "name": {
+        "en": "Lavr Kornilov",
+        "tr": "Lavr Kornilov"
+      },
+      "role": {
+        "en": "Russian general; led the Eighth Army's breakthrough, then became supreme commander at the end of July.",
+        "tr": "Rus general; 8. Ordu'nun yarmasına komuta etti, temmuz sonunda başkomutan oldu."
+      }
+    },
+    {
+      "name": {
+        "en": "Vladimir Lenin",
+        "tr": "Vladimir Lenin"
+      },
+      "role": {
+        "en": "Bolshevik leader; hesitated during the July Days, then went into hiding accused of being a German agent.",
+        "tr": "Bolşevik önder; Temmuz Günleri'nde tereddüt etti, Alman ajanı olmakla suçlanınca saklandı."
+      }
+    },
+    {
+      "name": {
+        "en": "Theobald von Bethmann Hollweg",
+        "tr": "Theobald von Bethmann-Hollweg"
+      },
+      "role": {
+        "en": "German chancellor since 1909; forced out on 13 July by the army leadership.",
+        "tr": "1909'dan beri Almanya şansölyesi; 13 Temmuz'da ordu yönetiminin baskısıyla görevden ayrıldı."
+      }
+    },
+    {
+      "name": {
+        "en": "Georg Michaelis",
+        "tr": "Georg Michaelis"
+      },
+      "role": {
+        "en": "Prussian official who became chancellor; accepted the Peace Resolution only 'as I interpret it'.",
+        "tr": "Şansölye olan Prusyalı bürokrat; Barış Kararı'nı yalnızca 'kendi yorumladığı şekliyle' kabul etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Matthias Erzberger",
+        "tr": "Matthias Erzberger"
+      },
+      "role": {
+        "en": "Catholic Centre Party deputy whose speech of 6 July set off the peace resolution crisis.",
+        "tr": "6 Temmuz'daki konuşmasıyla barış kararı krizini başlatan Katolik Merkez Partisi milletvekili."
+      }
+    },
+    {
+      "name": {
+        "en": "Nikola Pašić",
+        "tr": "Nikola Paşiç"
+      },
+      "role": {
+        "en": "Serbian prime minister; signed the Corfu Declaration.",
+        "tr": "Sırbistan başbakanı; Korfu Bildirisi'ni imzaladı."
+      }
+    },
+    {
+      "name": {
+        "en": "Ante Trumbić",
+        "tr": "Ante Trumbić"
+      },
+      "role": {
+        "en": "Croatian lawyer and head of the Yugoslav Committee; co-signed the Corfu Declaration.",
+        "tr": "Hırvat avukat ve Yugoslav Komitesi başkanı; Korfu Bildirisi'ni birlikte imzaladı."
+      }
+    },
+    {
+      "name": {
+        "en": "T. E. Lawrence",
+        "tr": "T. E. Lawrence"
+      },
+      "role": {
+        "en": "British liaison officer with the Arab forces; rode with the Aqaba expedition and reported its success to Allenby.",
+        "tr": "Arap kuvvetleri yanındaki İngiliz irtibat subayı; Akabe seferine katıldı ve başarıyı Allenby'ye bildirdi."
+      }
+    },
+    {
+      "name": {
+        "en": "Auda abu Tayi",
+        "tr": "Auda Ebu Tayi"
+      },
+      "role": {
+        "en": "Chief of the Abu Tayi Howeitat; led the charge at Aba el-Lissan.",
+        "tr": "Huveytat aşiretinin Ebu Tayi kolunun şeyhi; Ebu'l-Lisan'daki hücuma önderlik etti."
+      }
+    },
+    {
+      "name": {
+        "en": "Sharif Nasir",
+        "tr": "Şerif Nasır"
+      },
+      "role": {
+        "en": "Hashemite sharif who led the Aqaba expedition on behalf of Emir Faisal.",
+        "tr": "Akabe seferine Emir Faysal adına komuta eden Haşimi şerif."
+      }
+    },
+    {
+      "name": {
+        "en": "Hubert Gough",
+        "tr": "Hubert Gough"
+      },
+      "role": {
+        "en": "Commander of the British Fifth Army, which opened the Third Battle of Ypres on 31 July.",
+        "tr": "31 Temmuz'da Üçüncü Ypres Muharebesi'ni başlatan İngiliz 5. Ordusu'nun komutanı."
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": {
+        "en": "Soviet",
+        "tr": "Sovyet"
+      },
+      "definition": {
+        "en": "Russian for 'council': an elected body of workers' and soldiers' deputies. The Petrograd Soviet shared power with the Provisional Government in 1917.",
+        "tr": "Rusça 'konsey' demektir: işçi ve asker temsilcilerinden oluşan seçilmiş kurul. 1917'de Petrograd Sovyeti iktidarı Geçici Hükümet'le paylaşıyordu."
+      }
+    },
+    {
+      "term": {
+        "en": "Dual power",
+        "tr": "İkili iktidar"
+      },
+      "definition": {
+        "en": "The uneasy sharing of authority in Russia between the Provisional Government and the soviets from March to November 1917.",
+        "tr": "Mart-Kasım 1917 arasında Rusya'da otoritenin Geçici Hükümet ile sovyetler arasında huzursuzca paylaşılması."
+      }
+    },
+    {
+      "term": {
+        "en": "Peace without annexations",
+        "tr": "İlhaksız barış"
+      },
+      "definition": {
+        "en": "A peace in which no state keeps territory taken by force; a slogan of the Petrograd Soviet and of the Reichstag majority in 1917.",
+        "tr": "Hiçbir devletin zorla aldığı toprakları elinde tutmadığı barış; 1917'de Petrograd Sovyeti'nin ve Reichstag çoğunluğunun sloganı."
+      }
+    },
+    {
+      "term": {
+        "en": "Pillbox",
+        "tr": "Pillbox (beton sığınak)"
+      },
+      "definition": {
+        "en": "A small reinforced-concrete machine-gun post, named for its shape. The Germans built many in Flanders, where waterlogged ground ruled out deep dugouts.",
+        "tr": "Biçiminden dolayı bu adı alan küçük, betonarme makineli tüfek yuvası. Almanlar, su basmış toprağın derin sığınaklara izin vermediği Flandra'da bunlardan çok sayıda inşa etti."
+      }
+    },
+    {
+      "term": {
+        "en": "Irregulars",
+        "tr": "Düzensiz kuvvetler"
+      },
+      "definition": {
+        "en": "Fighters outside the structure of a regular army, such as the tribal horsemen and camel riders of the Arab revolt.",
+        "tr": "Arap İsyanı'nın aşiret atlıları ve develi savaşçıları gibi düzenli bir ordunun yapısı dışında savaşanlar."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "type": "web",
+      "title": "June Offensive (Kerensky Offensive)",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/event/June-Offensive"
+    },
+    {
+      "type": "web",
+      "title": "Aleksey Alekseyevich Brusilov",
+      "site": "Encyclopaedia Britannica",
+      "url": "https://www.britannica.com/biography/Aleksey-Alekseyevich-Brusilov"
+    },
+    {
+      "type": "web",
+      "title": "Alexander Kerensky",
+      "site": "Alpha History",
+      "url": "https://alphahistory.com/russianrevolution/alexander-kerensky/"
+    },
+    {
+      "type": "web",
+      "title": "Yildirim Army Group (Odile Moreau)",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/yildirim-army-group/"
+    },
+    {
+      "type": "web",
+      "title": "Mustafa Kemal Paşa ve Yıldırım Ordular Grup Komutanlığı",
+      "site": "Atatürk Araştırma Merkezi Dergisi (DergiPark)",
+      "url": "https://dergipark.org.tr/tr/pub/aamd/article/755219"
+    },
+    {
+      "type": "web",
+      "title": "Mustafa Kemal (Atatürk) Paşa'nın 7. Ordu Komutanlığı Görevine İlişkin Belgeler Işığında Genel Bir Değerlendirme",
+      "site": "ResearchGate",
+      "url": "https://www.researchgate.net/publication/350296933_MUSTAFA_KEMAL_ATATURK_PASA'NIN_7ORDU_KOMUTANLIGI_GOREVINE_ILISKIN_BELGELER_ISIGINDA_GENEL_BIR_DEGERLENDIRME"
+    },
+    {
+      "type": "web",
+      "title": "Atatürk Kronolojisi",
+      "site": "T.C. Millî Eğitim Bakanlığı",
+      "url": "https://www.meb.gov.tr/ataturk/Hayati/Kronoloji"
+    },
+    {
+      "type": "web",
+      "title": "Harbiyeli Atatürk: Askerî Görevleri",
+      "site": "Millî Savunma Üniversitesi Kara Harp Okulu",
+      "url": "https://kho.msu.edu.tr/hakkinda/harbiyeli_ataturk/askeri_gorevleri.html"
+    },
+    {
+      "type": "web",
+      "title": "Allenby, Edmund Henry Hynman Allenby, Viscount",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/allenby-edmund-henry-hynman-allenby-viscount/"
+    },
+    {
+      "type": "web",
+      "title": "Allenby Takes Command",
+      "site": "WarHistory.org",
+      "url": "https://warhistory.org/article/allenby-takes-command"
+    },
+    {
+      "type": "web",
+      "title": "The Palestine Campaign: How Britain Captured Jerusalem in World War One",
+      "site": "History Hit",
+      "url": "https://www.historyhit.com/1917-general-allenby-enters-jerusalem/"
+    },
+    {
+      "type": "book",
+      "author": "T. E. Lawrence",
+      "title": "Seven Pillars of Wisdom",
+      "year": "1926 (public edition 1935)",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Scott Anderson",
+      "title": "Lawrence in Arabia: War, Deceit, Imperial Folly and the Making of the Modern Middle East",
+      "year": "2013",
+      "publisher": "Doubleday"
+    },
+    {
+      "type": "book",
+      "author": "Eugene Rogan",
+      "title": "The Fall of the Ottomans: The Great War in the Middle East, 1914–1920",
+      "year": "2015",
+      "publisher": "Allen Lane"
+    },
+    {
+      "type": "book",
+      "author": "Edward J. Erickson",
+      "title": "Ordered to Die: A History of the Ottoman Army in the First World War",
+      "year": "2001",
+      "publisher": "Greenwood Press"
+    },
+    {
+      "type": "book",
+      "author": "Alexander Rabinowitch",
+      "title": "Prelude to Revolution: The Petrograd Bolsheviks and the July 1917 Uprising",
+      "year": "1968",
+      "publisher": "Indiana University Press"
+    },
+    {
+      "type": "book",
+      "author": "Richard Pipes",
+      "title": "The Russian Revolution",
+      "year": "1990",
+      "publisher": "Alfred A. Knopf"
+    },
+    {
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution 1891–1924",
+      "year": "1996",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "book",
+      "author": "Martin Kitchen",
+      "title": "The Silent Dictatorship: The Politics of the German High Command under Hindenburg and Ludendorff, 1916–1918",
+      "year": "1976",
+      "publisher": "Croom Helm"
+    },
+    {
+      "type": "book",
+      "author": "David Stevenson",
+      "title": "1917: War, Peace, and Revolution",
+      "year": "2017",
+      "publisher": "Oxford University Press"
+    },
+    {
+      "type": "book",
+      "author": "Robin Prior and Trevor Wilson",
+      "title": "Passchendaele: The Untold Story",
+      "year": "1996",
+      "publisher": "Yale University Press"
+    },
+    {
+      "type": "book",
+      "author": "John J. Pershing",
+      "title": "My Experiences in the World War",
+      "year": "1931",
+      "publisher": "Frederick A. Stokes"
+    },
+    {
+      "type": "book",
+      "author": "Ivo Banac",
+      "title": "The National Question in Yugoslavia: Origins, History, Politics",
+      "year": "1984",
+      "publisher": "Cornell University Press"
+    },
+    {
+      "type": "book",
+      "author": "Glenn E. Torrey",
+      "title": "The Romanian Battlefront in World War I",
+      "year": "2011",
+      "publisher": "University Press of Kansas"
+    },
+    {
+      "type": "document",
+      "title": "Reichstag Peace Resolution (Friedensresolution), 19 July 1917",
+      "year": "1917"
+    },
+    {
+      "type": "document",
+      "title": "Declaration of Corfu, signed by Nikola Pašić and Ante Trumbić, 20 July 1917",
+      "year": "1917"
+    },
+    {
+      "type": "document",
+      "title": "Royal Proclamation changing the name of the Royal House to Windsor, 17 July 1917",
+      "year": "1917"
+    }
+  ],
+  "film": {
+    "title": {
+      "en": "The Road to Aqaba",
+      "tr": "Akabe Yolu"
+    },
+    "logline": {
+      "en": "A small band of riders leaves Wejh, gathers the desert tribes and takes the Red Sea port of Aqaba from the landward side.",
+      "tr": "Vech'ten yola çıkan küçük bir süvari grubu çöl aşiretlerini toplayarak Kızıldeniz limanı Akabe'yi kara tarafından ele geçiriyor."
+    },
+    "focus": "The capture of Aqaba on 6 July 1917: the month's defining development in the Middle East, which carried the Arab revolt out of the Hejaz and joined it to Allenby's campaign. The film follows the long approach from Wejh, the charge at Aba el-Lissan, the surrender of the port and Lawrence's report to Allenby. Character lines come only from Lawrence's Seven Pillars of Wisdom (a later, self-dramatising memoir, marked as memoir or reported). No words of the Ottoman defenders survive in accessible sources, so their side is told by narration only.",
+    "scenes": [
+      {
+        "id": "s1",
+        "setting": "Wejh, on the Red Sea coast of the Hejaz; Emir Faisal's camp by the shore",
+        "place": {
+          "en": "Wejh, Hejaz",
+          "tr": "Vech, Hicaz"
+        },
+        "date": "1917-05-09",
+        "time": "dawn",
+        "weather": "heat",
+        "visual": "Wide shot at first light: white tents and palm-frond shelters along a coral shore, dhows at anchor, a grey British warship on the horizon. A small column of camel riders forms up in long shadows. Sharif Nasir in white robes, the grizzled Auda abu Tayi in dark robes with crossed bandoliers, and a slight fair-haired figure in white Arab dress, Lawrence, mount up. Close-up on heavy saddlebags. The column files out into the glare, silhouettes shrinking into the heat haze.",
+        "cast": [
+          {
+            "id": "nasir",
+            "name": "Sharif Nasir",
+            "look": "young Hashemite sharif, slight build, white robes and headcloth held by a dark cord, rifle across the saddle"
+          },
+          {
+            "id": "auda",
+            "name": "Auda abu Tayi",
+            "look": "Howeitat chief in middle age, lean and hawk-faced, black beard streaked with grey, dark robes and headcloth, crossed bandoliers, long rifle"
+          },
+          {
+            "id": "lawrence",
+            "name": "T. E. Lawrence",
+            "look": "British officer, 28, short and slight, fair hair, clean-shaven, white Arab robes and headcloth with a gold cord, curved dagger at the belt, riding a camel"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Wejh, on the Red Sea coast, 9 May 1917. A small party rides north into the desert.",
+            "tr": "Kızıldeniz kıyısında Vech, 9 Mayıs 1917. Küçük bir grup çöle, kuzeye doğru yola çıkıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Sharif Nasir leads it for Emir Faisal, with Auda abu Tayi and T. E. Lawrence. Their goal is the Ottoman port of Aqaba.",
+            "tr": "Grubu Emir Faysal adına Şerif Nasır yönetiyor; yanında Auda Ebu Tayi ve T. E. Lawrence var. Hedefleri Osmanlı limanı Akabe."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "setting": "Camps of the Howeitat in the Wadi Sirhan, far to the north-east of Aqaba",
+        "place": {
+          "en": "Wadi Sirhan",
+          "tr": "Sirhan Vadisi"
+        },
+        "date": "1917-06",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Overhead shot of the column crossing a white, empty plain at noon, each camel's shadow pinned beneath it. Dissolve to night in the Wadi Sirhan: black goat-hair tents, fires throwing orange light onto bearded faces, coffee poured from brass pots, Auda speaking with his hands while tribesmen listen. A map overlay traces the route: a long loop east and north, then a hook back west towards the sea at Aqaba.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Through June they swing far to the east, gathering Howeitat and other tribesmen in the Wadi Sirhan.",
+            "tr": "Haziran boyunca doğuya doğru geniş bir yay çiziyor, Sirhan Vadisi'nde Huveytat ve başka aşiretlerden savaşçı topluyorlar."
+          },
+          {
+            "who": "narrator",
+            "en": "A landing from the sea would face Ottoman posts in the Wadi Itm gorge. They mean to come down on Aqaba from the land.",
+            "tr": "Denizden bir çıkarma İtm Vadisi geçidindeki Osmanlı karakollarıyla karşılaşacaktı. Onlar Akabe'ye karadan inmeyi planlıyor."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "setting": "Aba el-Lissan, a spring in the hills near Ma'an, where an Ottoman battalion has camped",
+        "place": {
+          "en": "Aba el-Lissan, near Ma'an",
+          "tr": "Ebu'l-Lisan, Maan yakınları"
+        },
+        "date": "1917-07-02",
+        "time": "dusk",
+        "weather": "heat",
+        "visual": "A copper sky over bare hills. In the hollow below, Ottoman infantry in khaki and cloth-wrapped kabalak helmets rest by a spring, rifles stacked, cooking smoke rising. On the ridge above, Auda's horsemen gather in silhouette. The charge pours down the slope in a storm of dust; the camp scatters; a camel stumbles and throws its rider, Lawrence, into the dust. No wounds shown: only dust, shadows and running figures. Afterwards Auda strides up on foot, eyes blazing, holding up his broken field-glasses.",
+        "cast": [
+          {
+            "id": "auda",
+            "name": "Auda abu Tayi",
+            "look": "Howeitat chief in middle age, lean and hawk-faced, black beard streaked with grey, dark robes torn by bullets, crossed bandoliers, broken field-glasses in hand"
+          },
+          {
+            "id": "lawrence",
+            "name": "T. E. Lawrence",
+            "look": "British officer, 28, short and slight, fair hair, white Arab robes now dust-covered, headcloth askew"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Aba el-Lissan, near Ma'an, 2 July 1917",
+            "tr": "Ebu'l-Lisan, Maan yakınları, 2 Temmuz 1917"
+          },
+          {
+            "who": "narrator",
+            "en": "An Ottoman battalion sent from Ma'an has camped by the spring. At dusk Auda's horsemen charge downhill while the camel riders strike its flank.",
+            "tr": "Maan'dan gönderilen bir Osmanlı taburu pınarın başında konaklamış. Akşamüstü Auda'nın atlıları yokuş aşağı hücum ediyor, develi savaşçılar da taburun yanına saldırıyor."
+          },
+          {
+            "who": "auda",
+            "en": "Work, work, where are words, work, bullets, Abu Tayi…",
+            "tr": "İş, iş, söz nerede, iş, kurşunlar, Ebu Tayi…",
+            "source": "Auda's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV.",
+            "reliability": "reported"
+          },
+          {
+            "who": "narrator",
+            "en": "The battalion broke. Lawrence's account gives heavy Ottoman losses; no independent count survives.",
+            "tr": "Tabur dağıldı. Lawrence'ın anlatımı ağır Osmanlı kayıplarından söz eder; bağımsız bir sayım günümüze ulaşmamıştır."
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "setting": "Wadi Itm, the granite gorge leading down to Aqaba, with small Ottoman blockhouses on its slopes",
+        "place": {
+          "en": "Wadi Itm",
+          "tr": "İtm Vadisi"
+        },
+        "date": "1917-07-05",
+        "time": "day",
+        "weather": "heat",
+        "visual": "A narrow gorge of red granite shimmering in the heat. Small stone blockhouses cling to the slopes, a crescent-and-star flag hanging limp over one. A white cloth appears on a rifle barrel; figures in khaki come down slowly with hands raised as tribesmen close in. Tight shots of cracked lips and empty water-skins on both sides. Far below, at the mouth of the gorge, a thin strip of blue sea.",
+        "cast": [],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In the gorge of Wadi Itm, one Ottoman post after another surrendered or was overrun.",
+            "tr": "İtm Vadisi geçidinde Osmanlı karakolları birbiri ardına teslim oldu ya da düştü."
+          },
+          {
+            "who": "narrator",
+            "en": "The small garrison of Aqaba, now cut off from Ma'an, had no hope of relief.",
+            "tr": "Artık Maan'la bağlantısı kesilen Akabe'nin küçük garnizonunun yardım alma umudu kalmamıştı."
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "setting": "The beach and old fort of Aqaba, at the head of the gulf",
+        "place": {
+          "en": "Aqaba",
+          "tr": "Akabe"
+        },
+        "date": "1917-07-06",
+        "time": "day",
+        "weather": "storm",
+        "visual": "A wall of sand rolls down the valley; riders burst out of it at full gallop, robes streaming. Palms bend over the low mud-brick houses and the old fort. The Ottoman flag comes down; prisoners sit in the shade of the fort wall under guard, heads bowed. Lawrence rides his camel straight into the surf and stops, the sea churning grey-green around its legs, the storm passing over the mountains behind.",
+        "cast": [
+          {
+            "id": "lawrence",
+            "name": "T. E. Lawrence",
+            "look": "British officer, 28, short and slight, fair hair, white Arab robes and headcloth whipped by the wind, riding a camel into the surf"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Aqaba, 6 July 1917",
+            "tr": "Akabe, 6 Temmuz 1917"
+          },
+          {
+            "who": "lawrence",
+            "en": "…we raced through a driving sand-storm down to Akaba… and splashed into the sea on July the sixth, just two months after our setting out from Wejh.",
+            "tr": "…savuran bir kum fırtınasının içinden Akabe'ye doğru yarıştık… ve Vech'ten yola çıkışımızdan tam iki ay sonra, 6 Temmuz'da denize daldık.",
+            "source": "T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV.",
+            "reliability": "memoir"
+          },
+          {
+            "who": "narrator",
+            "en": "The garrison, a few hundred men, laid down its arms.",
+            "tr": "Birkaç yüz kişilik garnizon silahlarını bıraktı."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Cairo, British General Headquarters; the new commander-in-chief's office",
+        "place": {
+          "en": "Cairo",
+          "tr": "Kahire"
+        },
+        "date": "1917-07",
+        "time": "day",
+        "weather": "heat",
+        "visual": "Hard sunlight through tall shutters cuts bars of light across a room with a large map of Sinai and Palestine. Allenby, huge in khaki, sits behind a desk. Opposite him stands Lawrence, sunburnt and thin, still in white Arab robes, a small figure against the map. A ceiling fan turns slowly, dust drifting in the light. Close-up: Allenby studies him sideways, puzzled, then lifts his chin.",
+        "cast": [
+          {
+            "id": "lawrence",
+            "name": "T. E. Lawrence",
+            "look": "British officer, 28, short and slight, sunburnt, fair hair, clean-shaven, white Arab robes and headcloth, barefoot"
+          },
+          {
+            "id": "allenby",
+            "name": "General Sir Edmund Allenby",
+            "look": "British general, 56, tall and heavy-set, clipped moustache, khaki service dress with red staff tabs and medal ribbons, riding boots"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Lawrence crossed Sinai to Suez, then went on to Cairo to report to the new commander-in-chief.",
+            "tr": "Lawrence Sina'yı geçip Süveyş'e ulaştı, oradan yeni başkomutana rapor vermek için Kahire'ye gitti."
+          },
+          {
+            "who": "allenby",
+            "en": "Well, I will do for you what I can.",
+            "tr": "Pekâlâ, sizin için elimden geleni yapacağım.",
+            "source": "Allenby's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LV.",
+            "reliability": "reported"
+          },
+          {
+            "who": "narrator",
+            "en": "Aqaba became the Arab army's base. The revolt had left the Hejaz; from now on it fought on Allenby's flank.",
+            "tr": "Akabe Arap ordusunun üssü oldu. İsyan Hicaz'ın dışına taşmıştı; artık Allenby'nin kanadında savaşacaktı."
+          }
+        ]
+      }
+    ]
+  }
+}
