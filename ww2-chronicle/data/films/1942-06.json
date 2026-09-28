@@ -92,7 +92,7 @@
       "params": { "room": "office", "action": "reading", "time": "day" },
       "caption": { "en": "WHITE HOUSE · 21 JUNE 1942", "tr": "BEYAZ SARAY · 21 HAZİRAN 1942" },
       "characters": ["roosevelt", "churchill"],
-      "action": "In the Oval Office a slip of pink paper passes from Roosevelt's hand to Churchill's; Churchill reads it and turns away to the window.",
+      "action": "At the White House a slip of pink paper passes from Roosevelt's hand to Churchill's; Churchill reads it and turns away to the window.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "A message is handed to Roosevelt, who passes it to Churchill: Tobruk has surrendered.",

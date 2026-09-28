@@ -64,7 +64,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter", "text": { "en": "Directive No. 21 — Case Barbarossa. Most secret. Preparations to be completed by 15 May 1941.", "tr": "21 No'lu Direktif — Barbarossa Planı. Çok gizli. Hazırlıklar 15 Mayıs 1941'e kadar tamamlanacak." } },
+      "params": { "medium": "typewriter", "setting": "green", "stamp": "GEHEIME KOMMANDOSACHE", "text": { "en": "Directive No. 21 — Case Barbarossa. Most secret. Preparations to be completed by 15 May 1941.", "tr": "21 No'lu Direktif — Barbarossa Planı. Çok gizli. Hazırlıklar 15 Mayıs 1941'e kadar tamamlanacak." } },
       "caption": { "en": "BERLIN · 18 DECEMBER 1940", "tr": "BERLİN · 18 ARALIK 1940" },
       "characters": ["hitler"],
       "action": "Typewriter keys strike paper under a green desk lamp; a gloved hand signs the order, and the carbon copies are locked away.",
@@ -92,7 +92,7 @@
           "tr": "Silivri açıklarındaki bir fırtınada küçük mülteci gemisi Salvador parçalanır." },
         { "speaker": "narrator", "type": "narration",
           "en": "More than 200 Jewish refugees bound for Palestine drown, many of them children.",
-          "tr": "Filistin'e gitmeye çalışan, çoğu çocuk 200'ü aşkın Yahudi mülteci boğulur." }
+          "tr": "Filistin'e gitmeye çalışan 200'ü aşkın Yahudi mülteci boğulur; aralarında çok sayıda çocuk vardır." }
       ]
     },
     {
@@ -102,9 +102,9 @@
       "characters": ["churchill"],
       "action": "Walls of flame surround the dome of St Paul's; firemen with failing hoses stand silhouetted in the smoke while fire-watchers on the cathedral roof beat out incendiaries.",
       "lines": [
-        { "speaker": "churchill", "type": "reported", "sourceIds": ["g03-003", "g03-034"],
-          "en": "St Paul's must be saved at all costs.",
-          "tr": "Aziz Pavlus ne pahasına olursa olsun kurtarılmalı." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Churchill reportedly sends word: St Paul's must be saved at all costs.",
+          "tr": "Anlatılanlara göre Churchill haber gönderir: Aziz Pavlus ne pahasına olursa olsun kurtarılmalı." },
         { "speaker": "narrator", "type": "narration",
           "en": "The City burns around it. But the dome survives.",
           "tr": "City çevresinde yanar. Ama kubbe ayakta kalır." }

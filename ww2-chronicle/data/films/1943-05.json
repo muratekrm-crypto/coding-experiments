@@ -57,12 +57,12 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype",
+      "params": { "medium": "teletype", "setting": "field",
         "text": { "en": "SIR, IT IS MY DUTY TO REPORT THAT THE TUNISIAN CAMPAIGN IS OVER. ALL ENEMY RESISTANCE HAS CEASED.",
                   "tr": "EFENDİM, TUNUS HAREKÂTININ SONA ERDİĞİNİ BİLDİRMEK GÖREVİMDİR. BÜTÜN DÜŞMAN DİRENİŞİ SONA ERMİŞTİR." } },
-      "caption": { "en": "TUNISIA — LONDON · 13 MAY 1943", "tr": "TUNUS — LONDRA · 13 MAYIS 1943" },
+      "caption": { "en": "TUNISIA — WASHINGTON · 13 MAY 1943", "tr": "TUNUS — WASHINGTON · 13 MAYIS 1943" },
       "characters": ["alexander", "churchill"],
-      "action": "In a desert signals tent a teleprinter clatters; in London, Churchill reads the strip of paper and lifts his head.",
+      "action": "In a desert signals tent a teleprinter clatters; in Washington, Churchill reads the strip of paper and lifts his head.",
       "lines": [
         { "speaker": "alexander", "type": "document", "sourceIds": ["g08-083", "g08-068"],
           "en": "Sir, it is my duty to report that the Tunisian campaign is over.",
@@ -102,7 +102,7 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "16–17 May. Nineteen Lancasters fly at treetop height across Germany to attack the dams of the Ruhr.",
-          "tr": "16–17 Mayıs. On dokuz Lancaster, Ruhr barajlarına saldırmak için Almanya üzerinde ağaç tepeleri hizasında uçar." },
+          "tr": "16–17 Mayıs. On dokuz Lancaster, Ruhr barajlarına saldırmak için Almanya üzerinde ağaç tepesi hizasında uçar." },
         { "speaker": "narrator", "type": "narration",
           "en": "Two dams burst. The floods kill more than 1,300 people, many of them forced labourers.",
           "tr": "İki baraj yıkılır. Sel suları, çoğu zorunlu işçi olan 1.300'ü aşkın insanı öldürür." },

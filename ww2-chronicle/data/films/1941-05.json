@@ -81,7 +81,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype", "text": { "en": "SHIP UNMANOEUVRABLE. WE WILL FIGHT TO THE LAST SHELL. LONG LIVE THE FÜHRER.", "tr": "GEMİ MANEVRA YAPAMIYOR. SON MERMİYE KADAR SAVAŞACAĞIZ. YAŞASIN FÜHRER." } },
+      "params": { "medium": "teletype", "setting": "ship", "text": { "en": "SHIP UNMANOEUVRABLE. WE WILL FIGHT TO THE LAST SHELL. LONG LIVE THE FÜHRER.", "tr": "GEMİ MANEVRA YAPAMIYOR. SON MERMİYE KADAR SAVAŞACAĞIZ. YAŞASIN FÜHRER." } },
       "caption": { "en": "NORTH ATLANTIC · 26–27 MAY 1941", "tr": "KUZEY ATLANTİK · 26–27 MAYIS 1941" },
       "characters": ["lutjens"],
       "action": "In Bismarck's dim radio room, a signal is keyed out; the admiral stands motionless as the ship, rudder jammed, turns slowly in a heavy sea.",

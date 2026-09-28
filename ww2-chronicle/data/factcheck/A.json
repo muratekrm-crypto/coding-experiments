@@ -1,0 +1,564 @@
+{
+  "checked": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1939-11",
+    "1939-12",
+    "1940-01",
+    "1940-02"
+  ],
+  "corrections": [
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "SS men in Polish uniforms seize",
+      "after": "SS men posing as Polish insurgents seize",
+      "reason": "Gleiwitz raiders posed as Polish insurgents (civilian clothes), not in Polish uniforms."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "Polonya üniforması giymiş SS'liler Gleiwitz radyo istasyonunu basıp",
+      "after": "Polonyalı isyancı kılığındaki SS'liler Gleiwitz radyosunu basıp",
+      "reason": "Gleiwitz raiders posed as Polish insurgents (civilian clothes), not in Polish uniforms."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[1].lines[0].en",
+      "before": "At 04:40 bombs fall on the town of Wieluń.",
+      "after": "At dawn bombs fall on the town of Wieluń.",
+      "reason": "The 04:40 timing of the Wieluń raid is traditional but disputed; neutral 'at dawn' used."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[1].lines[0].tr",
+      "before": "Saat 04.40'ta bombalar Wieluń kasabasına düşer.",
+      "after": "Şafak vakti bombalar Wieluń kasabasına düşer.",
+      "reason": "The 04:40 timing of the Wieluń raid is traditional but disputed; neutral 'at dawn' used."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[3].lines[2].en",
+      "before": "a U-boat sinks the liner Athenia.",
+      "after": "a U-boat torpedoes the liner Athenia.",
+      "reason": "Athenia was torpedoed that evening but sank only the next morning (4 September)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[3].lines[2].tr",
+      "before": "Athenia yolcu gemisini batırır.",
+      "after": "Athenia yolcu gemisini torpiller.",
+      "reason": "Athenia was torpedoed that evening but sank only the next morning (4 September)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[5].lines[1].en",
+      "before": "the internal instability of the Polish State",
+      "after": "the internal bankruptcy of the Polish State",
+      "reason": "Standard English translation of the Soviet note is 'internal bankruptcy' (not 'instability')."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/films/1939-09.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "iç istikrarsızlığını",
+      "after": "iç iflasını",
+      "reason": "Standard English translation of the Soviet note is 'internal bankruptcy' (not 'instability')."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/films/1939-10.json",
+      "field": "scenes[6].lines[1].en",
+      "before": "Backdated to 1 September, this order begins the murder of the disabled: about 70,000 by August 1941.",
+      "after": "Backdated to 1 September, the order launches the T4 murders: about 70,000 patients by August 1941.",
+      "reason": "The children's 'euthanasia' killings and SS murders of patients in occupied Poland had already begun; this order launched the adult T4 programme, to which the 70,000 figure refers. The Turkish line also exceeded 110 characters."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/films/1939-10.json",
+      "field": "scenes[6].lines[1].tr",
+      "before": "1 Eylül tarihli gösterilen bu emir engellilerin katledilmesini başlatır: Ağustos 1941'e dek yaklaşık 70.000 kişi.",
+      "after": "1 Eylül tarihli gösterilen emirle T4 cinayetleri başlar: Ağustos 1941'e dek yaklaşık 70.000 hasta.",
+      "reason": "The children's 'euthanasia' killings and SS murders of patients in occupied Poland had already begun; this order launched the adult T4 programme, to which the 70,000 figure refers. The Turkish line also exceeded 110 characters."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/films/1940-01.json",
+      "field": "scenes[1].lines[2].en",
+      "before": "By 8 January the division is gone. Of some 17,000 men, about 1,000 are captured and 700 escape.",
+      "after": "By 8 January the division is shattered. Thousands of its 17,000 men are killed or captured.",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/films/1940-01.json",
+      "field": "scenes[1].lines[2].tr",
+      "before": "8 Ocak'ta tümen yok olmuştur. Yaklaşık 17.000 askerden 1.000 kadarı esir düşer, 700 kadarı kaçabilir.",
+      "after": "8 Ocak'ta tümen dağılmıştır. 17.000 askerinden binlercesi ölür ya da esir düşer.",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/films/1940-01.json",
+      "field": "scenes[1].lines[1].en",
+      "before": "— stacks of logs waiting to be chopped.",
+      "after": "— firewood stacked to be collected later.",
+      "reason": "A 'motti' is a stacked measure of cut firewood left in the forest to be collected later (as the month text says), not logs 'waiting to be chopped'."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/films/1940-01.json",
+      "field": "scenes[1].lines[1].tr",
+      "before": "kesilmeyi bekleyen odun yığınları.",
+      "after": "sonra toplanmak üzere istiflenmiş odunlar.",
+      "reason": "A 'motti' is a stacked measure of cut firewood left in the forest to be collected later (as the month text says), not logs 'waiting to be chopped'."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/films/prologue.json",
+      "field": "scenes[4].lines[5].speaker",
+      "before": "chamberlain",
+      "after": "narrator",
+      "reason": "The closing words at Downing Street are reported in different versions ('Go home and get a nice quiet sleep' / 'go home and sleep quietly in your beds'); exact wording not certain, so the line is now neutral narration."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/films/prologue.json",
+      "field": "scenes[4].lines[5].type",
+      "before": "quote",
+      "after": "narration",
+      "reason": "The closing words at Downing Street are reported in different versions ('Go home and get a nice quiet sleep' / 'go home and sleep quietly in your beds'); exact wording not certain, so the line is now neutral narration."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/films/prologue.json",
+      "field": "scenes[4].lines[5].sourceIds",
+      "before": "[\"p00-032\"]",
+      "after": "(removed)",
+      "reason": "The closing words at Downing Street are reported in different versions ('Go home and get a nice quiet sleep' / 'go home and sleep quietly in your beds'); exact wording not certain, so the line is now neutral narration."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/films/prologue.json",
+      "field": "scenes[4].lines[5].en",
+      "before": "…Go home and get a nice quiet sleep.",
+      "after": "He thanks the cheering crowd and sends them home to sleep.",
+      "reason": "The closing words at Downing Street are reported in different versions ('Go home and get a nice quiet sleep' / 'go home and sleep quietly in your beds'); exact wording not certain, so the line is now neutral narration."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/films/prologue.json",
+      "field": "scenes[4].lines[5].tr",
+      "before": "…Evinize gidin ve güzel, huzurlu bir uyku çekin.",
+      "after": "Coşkulu kalabalığa teşekkür eder ve onları evlerine, uyumaya gönderir.",
+      "reason": "The closing words at Downing Street are reported in different versions ('Go home and get a nice quiet sleep' / 'go home and sleep quietly in your beds'); exact wording not certain, so the line is now neutral narration."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.summary[0]",
+      "before": "more than 2,000 tanks and some 1,300 aircraft,",
+      "after": "more than 2,000 tanks and some 1,300 combat aircraft,",
+      "reason": "≈1,300 is the figure for combat aircraft (bombers, dive-bombers, fighters); with reconnaissance and transport machines the Luftwaffe committed considerably more. Aligned with numbers[1] ('combat aircraft')."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.summary[0]",
+      "before": "1.300 civarında uçağın desteğiyle",
+      "after": "1.300 civarında savaş uçağının desteğiyle",
+      "reason": "≈1,300 is the figure for combat aircraft (bombers, dive-bombers, fighters); with reconnaissance and transport machines the Luftwaffe committed considerably more. Aligned with numbers[1] ('combat aircraft')."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "and some 1,300 aircraft took part.",
+      "after": "and some 1,300 combat aircraft took part.",
+      "reason": "≈1,300 is the figure for combat aircraft (bombers, dive-bombers, fighters); with reconnaissance and transport machines the Luftwaffe committed considerably more. Aligned with numbers[1] ('combat aircraft')."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "1.300 civarında uçak harekâtta yer aldı.",
+      "after": "1.300 civarında savaş uçağı harekâtta yer aldı.",
+      "reason": "≈1,300 is the figure for combat aircraft (bombers, dive-bombers, fighters); with reconnaissance and transport machines the Luftwaffe committed considerably more. Aligned with numbers[1] ('combat aircraft')."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.summary[1]",
+      "before": "At sea, the U-boat war began on the very first evening.",
+      "after": "At sea, the U-boat war began on the very evening Britain declared war.",
+      "reason": "The first U-boat attack (Athenia) came on the evening of 3 September, not on the first evening of the invasion (1 September)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.summary[1]",
+      "before": "Denizlerde U-botu savaşı daha ilk akşam başladı.",
+      "after": "Denizlerde U-botu savaşı, İngiltere'nin savaş ilan ettiği günün akşamı başladı.",
+      "reason": "The first U-boat attack (Athenia) came on the evening of 3 September, not on the first evening of the invasion (1 September)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.keyDates[0].text",
+      "before": "Context: SS men in Polish uniforms seize",
+      "after": "Context: SS men posing as Polish insurgents seize",
+      "reason": "The Gleiwitz raiders posed as Polish (Silesian) insurgents in civilian clothes; Polish army uniforms belong to other 'Operation Himmler' incidents (e.g. Hochlinden)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.keyDates[0].text",
+      "before": "Bağlam: Polonya üniforması giymiş SS'liler",
+      "after": "Bağlam: Polonyalı isyancı kılığına girmiş SS'liler",
+      "reason": "The Gleiwitz raiders posed as Polish (Silesian) insurgents in civilian clothes; Polish army uniforms belong to other 'Operation Himmler' incidents (e.g. Hochlinden)."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.keyDates[1].text",
+      "before": "04:40 – German dive-bombers begin destroying the undefended town of Wieluń; estimates of the civilian dead range from several hundred to about 1,300.",
+      "after": "Early morning (traditionally timed at 04:40) – German dive-bombers begin destroying the undefended town of Wieluń; estimates of the civilian dead vary widely, from over a hundred to more than a thousand.",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.keyDates[1].text",
+      "before": "04.40 – Alman pike bombardıman uçakları savunmasız Wieluń kasabasını yerle bir etmeye başlar; hayatını kaybeden sivillerin sayısına ilişkin tahminler birkaç yüz ile 1.300 civarı arasında değişir.",
+      "after": "Sabahın erken saatleri (geleneksel anlatıya göre 04.40) – Alman pike bombardıman uçakları savunmasız Wieluń kasabasını yerle bir etmeye başlar; hayatını kaybeden sivillerin sayısına ilişkin tahminler yüzü aşkın kişiden binin üzerine kadar geniş bir aralıkta değişir.",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[0].paragraphs[4]",
+      "before": "Five minutes before Westerplatte, at 04:40, Junkers",
+      "after": "According to the traditional account, five minutes before Westerplatte, at 04:40, Junkers",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[0].paragraphs[4]",
+      "before": "estimates of the civilian dead range from several hundred to about 1,300.",
+      "after": "estimates of the civilian dead vary widely, from over a hundred to more than a thousand.",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[0].paragraphs[4]",
+      "before": "Westerplatte'den beş dakika önce, saat 04.40'ta, Junkers",
+      "after": "Geleneksel anlatıya göre Westerplatte'den beş dakika önce, saat 04.40'ta, Junkers",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[0].paragraphs[4]",
+      "before": "tahminler birkaç yüz ile 1.300 civarı arasında değişiyor.",
+      "after": "tahminler yüzü aşkın kişiden binin üzerine kadar geniş bir aralıkta değişiyor.",
+      "reason": "The 04:40 timing of the Wieluń raid is the traditional one but has been disputed; and published estimates of the dead range more widely than 'several hundred to about 1,300' (some research gives far lower figures). Softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[2].paragraphs[1]",
+      "before": "revealed the internal instability of the Polish State",
+      "after": "revealed the internal bankruptcy of the Polish State",
+      "reason": "The standard English translation of the Soviet note of 17 September 1939 ('внутреннюю несостоятельность') is 'internal bankruptcy' (e.g. Degras, Soviet Documents on Foreign Policy); 'instability' is a loose rendering."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[2].paragraphs[1]",
+      "before": "Polonya Devleti'nin iç istikrarsızlığını",
+      "after": "Polonya Devleti'nin iç iflasını",
+      "reason": "The standard English translation of the Soviet note of 17 September 1939 ('внутреннюю несостоятельность') is 'internal bankruptcy' (e.g. Degras, Soviet Documents on Foreign Policy); 'instability' is a loose rendering."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.voices[3].quote",
+      "before": "revealed the internal instability of the Polish State.",
+      "after": "revealed the internal bankruptcy of the Polish State.",
+      "reason": "The standard English translation of the Soviet note of 17 September 1939 ('внутреннюю несостоятельность') is 'internal bankruptcy' (e.g. Degras, Soviet Documents on Foreign Policy); 'instability' is a loose rendering."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.voices[3].quote",
+      "before": "Polonya Devleti'nin iç istikrarsızlığını",
+      "after": "Polonya Devleti'nin iç iflasını",
+      "reason": "The standard English translation of the Soviet note of 17 September 1939 ('внутреннюю несостоятельность') is 'internal bankruptcy' (e.g. Degras, Soviet Documents on Foreign Policy); 'instability' is a loose rendering."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "called it 'a wonderful success', and",
+      "after": "hailed it as a great success, and",
+      "reason": "Exact wording of Dönitz's comment ('a wonderful success') could not be confirmed; turned into a paraphrase without quotation marks."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "bunu \"harika bir başarı\" diye niteledi;",
+      "after": "bunu büyük bir başarı olarak selamladı;",
+      "reason": "Exact wording of Dönitz's comment ('a wonderful success') could not be confirmed; turned into a paraphrase without quotation marks."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[5].paragraphs[1]",
+      "before": "at Ciepielów on 8 September.",
+      "after": "at Ciepielów in the second week of September.",
+      "reason": "The Ciepielów killing of Polish POWs is usually dated 9 September 1939; exact day softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[5].paragraphs[1]",
+      "before": "örneğin 8 Eylül'de Ciepielów'da.",
+      "after": "örneğin eylülün ikinci haftasında Ciepielów'da.",
+      "reason": "The Ciepielów killing of Polish POWs is usually dated 9 September 1939; exact day softened."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.sections[6].paragraphs[0]",
+      "before": "arguing that it gave passive aid to an aggressor.",
+      "after": "arguing that repeal would make it more likely, not less, that the United States stayed at peace.",
+      "reason": "Roosevelt's message of 21 September 1939 argued chiefly that repeal (and a return to international law) would make it more likely that the US stayed at peace; the 'aid to an aggressor' argument comes from his January 1939 State of the Union."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.sections[6].paragraphs[0]",
+      "before": "ambargonun fiilen saldırgana yardım anlamına geldiğini savundu.",
+      "after": "ambargonun kaldırılmasının ABD'nin barış içinde kalma olasılığını azaltmayacağını, tersine artıracağını savundu.",
+      "reason": "Roosevelt's message of 21 September 1939 argued chiefly that repeal (and a return to international law) would make it more likely that the US stayed at peace; the 'aid to an aggressor' argument comes from his January 1939 State of the Union."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.turkey.paragraphs[3]",
+      "before": "Saracoğlu refused. He reported to Ankara",
+      "after": "Saracoğlu refused. According to Turkish accounts, he reported to Ankara",
+      "reason": "Details of Saracoğlu's reports rest on Turkish diplomatic accounts; attribution added."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.turkey.paragraphs[3]",
+      "before": "Saracoğlu bu talepleri reddetti. Ankara'ya gönderdiği raporda",
+      "after": "Saracoğlu bu talepleri reddetti. Türk kaynaklarına göre Ankara'ya gönderdiği raporda",
+      "reason": "Details of Saracoğlu's reports rest on Turkish diplomatic accounts; attribution added."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "en.numbers[6].label",
+      "before": "People killed when U-30 sank the liner Athenia",
+      "after": "People killed when U-30 torpedoed the liner Athenia",
+      "reason": "Athenia was torpedoed on the evening of 3 September and sank the next morning."
+    },
+    {
+      "chapter": "1939-09",
+      "file": "data/months/1939-09.json",
+      "field": "tr.numbers[6].label",
+      "before": "U-30'un 3 Eylül'de batırdığı Athenia'da",
+      "after": "U-30'un 3 Eylül'de torpillediği Athenia'da",
+      "reason": "Athenia was torpedoed on the evening of 3 September and sank the next morning."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/months/1939-10.json",
+      "field": "en.sections[2].paragraphs[0]",
+      "before": "From the summer, doctors began to register and kill disabled children in special hospital wards, under a body with the harmless-sounding name 'Reich Committee for the Scientific Registration of Serious Hereditary and Congenital Illnesses'.",
+      "after": "From August, under a body with the harmless-sounding name 'Reich Committee for the Scientific Registration of Serious Hereditary and Congenital Illnesses', doctors and midwives had to register disabled newborns and young children, and within months such children were being killed in special hospital wards.",
+      "reason": "Registration of disabled children was ordered on 18 August 1939; systematic killing in special children's wards began only in the following months (first ward at Brandenburg-Görden, autumn 1939)."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/months/1939-10.json",
+      "field": "tr.sections[2].paragraphs[0]",
+      "before": "Yaz aylarından itibaren doktorlar, \"Ağır Kalıtsal ve Doğuştan Hastalıkların Bilimsel Kaydı için Reich Komitesi\" gibi zararsız görünen bir adın arkasında, engelli çocukları kayda geçirip özel hastane koğuşlarında öldürmeye başladı.",
+      "after": "Ağustos'tan itibaren doktorlar ve ebeler, \"Ağır Kalıtsal ve Doğuştan Hastalıkların Bilimsel Kaydı için Reich Komitesi\" gibi zararsız görünen bir adın arkasında, engelli yenidoğanları ve küçük çocukları kayda geçirmek zorunda bırakıldı; birkaç ay içinde bu çocuklar özel hastane koğuşlarında öldürülmeye başlandı.",
+      "reason": "Registration of disabled children was ordered on 18 August 1939; systematic killing in special children's wards began only in the following months (first ward at Brandenburg-Görden, autumn 1939)."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/months/1939-10.json",
+      "field": "en.sections[4].paragraphs[0]",
+      "before": "In June 1940 the Soviet Union would occupy and annex all three.",
+      "after": "The Soviet Union would occupy all three in June 1940 and annex them that August.",
+      "reason": "The Baltic states were occupied in June 1940 but formally annexed only on 3–6 August 1940."
+    },
+    {
+      "chapter": "1939-10",
+      "file": "data/months/1939-10.json",
+      "field": "tr.sections[4].paragraphs[0]",
+      "before": "Haziran 1940'ta Sovyetler Birliği üçünü de işgal edip ilhak edecekti.",
+      "after": "Sovyetler Birliği Haziran 1940'ta üçünü de işgal edecek, aynı yılın ağustos ayında da ilhak edecekti.",
+      "reason": "The Baltic states were occupied in June 1940 but formally annexed only on 3–6 August 1940."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "en.keyDates[3].text",
+      "before": "Of about 17,000 men of the 44th Division only some 700 escape and about 1,000 are captured; the Finns",
+      "after": "The 44th Division, about 17,000 strong, is destroyed as a fighting force, with thousands killed or captured (estimates vary); the Finns",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "tr.keyDates[3].text",
+      "before": "44. Tümen'in yaklaşık 17.000 askerinden ancak 700 kadarı kaçabilir, 1.000 kadarı esir düşer; Finler",
+      "after": "Yaklaşık 17.000 kişilik 44. Tümen bir savaş birliği olarak yok edilir; binlerce askeri ölür ya da esir düşer (tahminler farklıdır). Finler",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "By 8 January the division had ceased to exist. Of roughly 17,000 men, about 1,000 were captured and some 700 escaped; most of the rest died of wounds, cold or hunger.",
+      "after": "By 8 January the division had ceased to exist as a fighting force. Thousands of its roughly 17,000 men were killed, died of wounds, cold or hunger, or were captured, although estimates of the losses vary widely.",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "8 Ocak'ta tümen fiilen ortadan kalkmıştı. Yaklaşık 17.000 askerden 1.000 kadarı esir düştü, 700 kadarı kaçabildi; geri kalanların çoğu yaralardan, soğuktan ya da açlıktan öldü.",
+      "after": "8 Ocak'ta tümen bir savaş birliği olarak fiilen ortadan kalkmıştı. Yaklaşık 17.000 askerinden binlercesi çatışmalarda, yaralardan, soğuktan ya da açlıktan öldü veya esir düştü; ancak kayıplara ilişkin tahminler büyük farklılık gösteriyor.",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "en.numbers[0].label",
+      "before": "; about 1,000 captured, some 700 escaped",
+      "after": "; thousands were killed or captured (estimates vary)",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "1940-01",
+      "file": "data/months/1940-01.json",
+      "field": "tr.numbers[0].label",
+      "before": "; 1.000 kadarı esir düştü, 700 kadarı kaçabildi",
+      "after": "; binlercesi öldü ya da esir düştü (tahminler farklıdır)",
+      "reason": "Figures for the 44th Division's dead, captured and escaped differ widely between Finnish accounts and Soviet/Russian archival figures; the precise '700 escaped / 1,000 captured' split is not secure. Softened."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "en.summary[0]",
+      "before": "The peace treaties signed in and around Paris between 1919 and 1923 redrew",
+      "after": "The peace treaties signed between 1919 and 1923, most of them in and around Paris, redrew",
+      "reason": "The Treaty of Lausanne (1923) was signed in Switzerland, not in or around Paris; wording adjusted."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "tr.summary[0]",
+      "before": "1919-1923 yılları arasında Paris ve çevresinde imzalanan barış antlaşmaları",
+      "after": "1919-1923 yılları arasında, çoğu Paris ve çevresinde imzalanan barış antlaşmaları",
+      "reason": "The Treaty of Lausanne (1923) was signed in Switzerland, not in or around Paris; wording adjusted."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "en.sections[11].paragraphs[0]",
+      "before": "That night Czech President Emil Hácha was summoned to Berlin and bullied for hours",
+      "after": "That night Czech President Emil Hácha, who had travelled to Berlin to see Hitler, was bullied for hours",
+      "reason": "Hácha asked for the meeting himself and travelled to Berlin (under heavy German pressure); 'summoned' is a common but inaccurate simplification. Neutral wording used."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "tr.sections[11].paragraphs[0]",
+      "before": "O gece Çekoslovakya Cumhurbaşkanı Emil Hácha Berlin'e çağrıldı ve ülkesinin teslim belgesini",
+      "after": "O gece, Hitler'le görüşmek için Berlin'e gelen Çekoslovakya Cumhurbaşkanı Emil Hácha, ülkesinin teslim belgesini",
+      "reason": "Hácha asked for the meeting himself and travelled to Berlin (under heavy German pressure); 'summoned' is a common but inaccurate simplification. Neutral wording used."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "en.sections[11].paragraphs[4]",
+      "before": "That evening SS men in Polish uniforms staged a raid",
+      "after": "That evening SS men posing as Polish insurgents staged a raid",
+      "reason": "The Gleiwitz raiders posed as Polish (Silesian) insurgents in civilian clothes; Polish army uniforms were used in other 'Operation Himmler' incidents (e.g. Hochlinden). Now consistent with keyDates[59]."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "tr.sections[11].paragraphs[4]",
+      "before": "O akşam Polonya üniforması giymiş SS'ler,",
+      "after": "O akşam Polonyalı isyancı kılığına girmiş SS'ler,",
+      "reason": "The Gleiwitz raiders posed as Polish (Silesian) insurgents in civilian clothes; Polish army uniforms were used in other 'Operation Himmler' incidents (e.g. Hochlinden). Now consistent with keyDates[59]."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "en.turkey.paragraphs[1]",
+      "before": "In January 1939 Refik Saydam became Prime Minister and Şükrü Saracoğlu Foreign Minister.",
+      "after": "Şükrü Saracoğlu had become Foreign Minister in November 1938, and in January 1939 Refik Saydam replaced Celal Bayar as Prime Minister.",
+      "reason": "Şükrü Saracoğlu became Foreign Minister on 11 November 1938 (second Bayar cabinet, replacing Tevfik Rüştü Aras); only Refik Saydam's premiership dates from January 1939 (25 January)."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "tr.turkey.paragraphs[1]",
+      "before": "Ocak 1939'da Refik Saydam başbakan, Şükrü Saracoğlu dışişleri bakanı oldu.",
+      "after": "Şükrü Saracoğlu Kasım 1938'de dışişleri bakanı olmuştu; Ocak 1939'da da Celal Bayar'ın yerine Refik Saydam başbakanlığa getirildi.",
+      "reason": "Şükrü Saracoğlu became Foreign Minister on 11 November 1938 (second Bayar cabinet, replacing Tevfik Rüştü Aras); only Refik Saydam's premiership dates from January 1939 (25 January)."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "en.voices[2].context",
+      "before": "on his return from Munich.",
+      "after": "on his return from Munich (contemporary reports record his words in slightly different forms).",
+      "reason": "Chamberlain's Downing Street words survive in slightly different versions (e.g. The Times: 'this is the second time in our history that there has come back from Germany to Downing Street peace with honour'); quote kept, variance flagged."
+    },
+    {
+      "chapter": "prologue",
+      "file": "data/months/prologue.json",
+      "field": "tr.voices[2].context",
+      "before": "aşağıdaki kalabalığa seslenirken.",
+      "after": "aşağıdaki kalabalığa seslenirken (dönemin haberleri sözlerini biraz farklı biçimlerde aktarır).",
+      "reason": "Chamberlain's Downing Street words survive in slightly different versions (e.g. The Times: 'this is the second time in our history that there has come back from Germany to Downing Street peace with honour'); quote kept, variance flagged."
+    }
+  ],
+  "notes": [
+    "Scope: English and Turkish text of all seven chapters (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) and every line of the seven film briefs were reviewed; roughly 1,700 individual claims. No factual corrections were needed in 1939-11, 1939-12 or 1940-02 (texts or films).",
+    "Each correction is logged per language and per field (EN and TR entries are separate). 'before'/'after' give the replaced fragment, not always the whole field.",
+    "Kept but still somewhat uncertain (prologue): Chamberlain's Downing Street words of 30 Sept 1938 exist in variant versions; the standard 'for the second time in our history ... peace for our time' wording is kept in voices[2] and film scene[4] lines[3]-[4], and the variance is noted in voices[2].context. Only the closing sentence of the film ('Go home and get a nice quiet sleep') was turned into narration.",
+    "Kept (prologue keyDates[49]): Memel handover dated 23 March 1939. The treaty was signed on 22 March; German entry and Hitler's arrival were on 23 March. Acceptable as worded.",
+    "1939-09: voices[3] and film scene[5] now use the standard translation 'internal bankruptcy' (Degras). The cited source g01-021 (TVP World) renders the same sentence as 'internal instability'; editors may want to add a source for the standard translation. Kept as is: Bydgoszcz public executions dated 9 September (keyDates[11]); 'dozens' killed in Będzin; the Westerplatte garrison range; '≈1,300 combat aircraft', which is one of several published figures (total aircraft committed were considerably more).",
+    "1939-10 turkey[0] and keyDates[11]: I could not confirm or refute the exact dates of Saracoğlu's later meetings with Molotov (13 and 16 October) or his talk with Voroshilov without sources, so they are unchanged but worth checking.",
+    "1939-12 keyDates[9] ('German fighters shoot down 12 of 22') is a common simplification. About ten Wellingtons were shot down over the Bight, and the others lost ditched or crashed after fighter damage. The section's wording ('12 ... were lost') is more exact. Left unchanged.",
+    "Destinations of the first Soviet deportation (10 Feb 1940): the chapters say 'Siberia and Kazakhstan' (1939-12, 1940-01) and 'the Arctic north, Siberia and Kazakhstan' (1940-02). The February wave went mainly to northern European Russia and Siberia, and Kazakhstan was chiefly the destination of the April 1940 wave. Left unchanged because I am not certain; worth checking.",
+    "1940-01: the Raate road dates (4–8 January) and the captured-equipment figures (43 tanks, 71 field guns, 29 anti-tank guns, 260 trucks, 1,170 horses) are kept. Only the disputed breakdown of dead, captured and escaped men was softened.",
+    "Pre-existing EN/TR asymmetries, all factually accurate and left unchanged: prologue tr.sections[3].paragraphs[1] adds a sentence on soup-kitchen queues; 1939-11 tr.sections[3].paragraphs[3] adds the 1989 Velvet Revolution anniversary march; 1939-12 tr.sections[6].paragraphs[3] adds that Wang Jingwei's regime was proclaimed in Nanjing in March 1940.",
+    "Tone: some existing passages name a killing method, for example 1940-01 sections[6] (heading and paragraph 2 mention a 'gas chamber') and several passages saying people were 'shot' (e.g. 1940-01 sections[0].paragraphs[3], sections[6].paragraphs[0]). These were not changed because the brief limits edits in atrocity passages to factual corrections. Flagged for editorial review. None of my edits names or describes a killing method.",
+    "Subtitle length: 1939-10 film scene[6] line[1] (TR) was 113 characters; the corrected line is 98. All subtitles in the seven films are now at most 110 characters.",
+    "All edited files validate with python3 -m json.tool. EN/TR structures are identical, item counts are unchanged, and keyDates stay in chronological order. The film JSON files were edited in place to keep their hand formatting."
+  ]
+}

@@ -1,0 +1,492 @@
+{
+  "checked": [
+    "1940-03",
+    "1940-04",
+    "1940-05",
+    "1940-06",
+    "1940-07",
+    "1940-08",
+    "1940-09",
+    "1940-10",
+    "1940-11"
+  ],
+  "corrections": [
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "en.keyDates.9.text",
+      "before": "Hitler and Mussolini meet in Hitler's train at the Brenner Pass",
+      "after": "Hitler and Mussolini meet in a railway carriage at the Brenner Pass",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "tr.keyDates.9.text",
+      "before": "Brenner Geçidi'nde Hitler'in treninde buluşur",
+      "after": "Brenner Geçidi'nde bir tren vagonunda buluşur",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "en.sections.3.paragraphs.1",
+      "before": "met in Hitler's train at the Brenner Pass",
+      "after": "met in a railway carriage at the Brenner Pass",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "tr.sections.3.paragraphs.1",
+      "before": "Hitler'in özel treninde buluştu",
+      "after": "bir tren vagonunda buluştu",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "en.voices.1.quote",
+      "before": "between our country and the Soviet Union,",
+      "after": "between our country and Soviet Russia,",
+      "reason": "The standard English text of Mannerheim's Order of the Day No. 34 (his memoirs) reads 'between our country and Soviet Russia' (Finnish original: Neuvosto-Venäjä), not 'the Soviet Union'."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/months/1940-03.json",
+      "field": "tr.voices.1.quote",
+      "before": "Ülkemiz ile Sovyetler Birliği arasında",
+      "after": "Ülkemiz ile Sovyet Rusya arasında",
+      "reason": "The standard English text of Mannerheim's Order of the Day No. 34 (his memoirs) reads 'between our country and Soviet Russia' (Finnish original: Neuvosto-Venäjä), not 'the Soviet Union'."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.2.lines.0.en",
+      "before": "between our country and the Soviet Union,",
+      "after": "between our country and Soviet Russia,",
+      "reason": "The standard English text of Mannerheim's Order of the Day No. 34 (his memoirs) reads 'between our country and Soviet Russia' (Finnish original: Neuvosto-Venäjä), not 'the Soviet Union'."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.2.lines.0.tr",
+      "before": "Ülkemiz ile Sovyetler Birliği arasında",
+      "after": "Ülkemiz ile Sovyet Rusya arasında",
+      "reason": "The standard English text of Mannerheim's Order of the Day No. 34 (his memoirs) reads 'between our country and Soviet Russia' (Finnish original: Neuvosto-Venäjä), not 'the Soviet Union'."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.4.lines.0.en",
+      "before": "in Hitler's train,",
+      "after": "in a railway carriage,",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.4.lines.0.tr",
+      "before": "Hitler'in treninde,",
+      "after": "bir tren vagonunda,",
+      "reason": "Whose train hosted the 18 March 1940 Brenner meeting is not securely established (accounts differ; several place the talks in Mussolini's carriage); made neutral."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.3.lines.1.en",
+      "before": "The Politburo approves: Polish officers, policemen and officials held by the NKVD are to be shot without trial.",
+      "after": "The Politburo approves: Polish officers, policemen and officials held by the NKVD are condemned to death.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning. The new wording also no longer names the method of killing (tone rule)."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.3.lines.1.tr",
+      "before": "Politbüro onaylar: NKVD'nin elindeki Polonyalı subaylar, polisler ve memurlar yargılanmadan kurşuna dizilecektir.",
+      "after": "Politbüro onaylar: NKVD'nin elindeki Polonyalı subaylar, polisler ve memurlar yargısız ölüme mahkûm edilir.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning. The new wording also no longer names the method of killing (tone rule)."
+    },
+    {
+      "chapter": "1940-03",
+      "file": "data/films/1940-03.json",
+      "field": "scenes.5.lines.1.tr",
+      "before": "…karşılıklı mutabakat olmaksızın ne bir mütareke ne de bir barış antlaşması müzakere edecek ya da imzalayacaklardır.",
+      "after": "…karşılıklı mutabakat olmadan ne mütareke ne de barış antlaşması müzakere edecek ya da imzalayacaklardır.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning. Translation of the 28 March declaration kept faithful."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "en.sections.2.paragraphs.3",
+      "before": "ten of its twenty-two destroyers",
+      "after": "ten of the twenty destroyers it still had",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "tr.sections.2.paragraphs.3",
+      "before": "yirmi iki muhribinden onunu",
+      "after": "elinde kalan yirmi muhripten onunu",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "en.numbers.1.value",
+      "before": "10 of 22",
+      "after": "10 of 20",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "en.numbers.1.label",
+      "before": "almost half the Kriegsmarine's destroyer force",
+      "after": "half the destroyers the Kriegsmarine still had",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "tr.numbers.1.value",
+      "before": "22'de 10",
+      "after": "20'de 10",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "tr.numbers.1.label",
+      "before": "Alman donanmasının muhrip gücünün neredeyse yarısı",
+      "after": "Alman donanmasının elinde kalan muhriplerin yarısı",
+      "reason": "Germany built 22 destroyers before the war, but two (Leberecht Maass, Max Schultz) were lost on 22 Feb 1940 (Operation Wikinger); in April 1940 it had 20, so the 10 lost at Narvik were half the force."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "en.sections.4.paragraphs.3",
+      "before": "After the war a Soviet commission blamed the Germans",
+      "after": "In January 1944 a Soviet commission blamed the Germans",
+      "reason": "The Soviet (Burdenko) commission that blamed the Germans for Katyn reported in January 1944, during the war, not after it."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/months/1940-04.json",
+      "field": "tr.sections.4.paragraphs.3",
+      "before": "Savaştan sonra bir Sovyet komisyonu",
+      "after": "Ocak 1944'te bir Sovyet komisyonu",
+      "reason": "The Soviet (Burdenko) commission that blamed the Germans for Katyn reported in January 1944, during the war, not after it."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/films/1940-04.json",
+      "field": "scenes.4.lines.1.en",
+      "before": "13 April: the battleship Warspite returns and destroys the eight remaining German destroyers.",
+      "after": "13 April: the battleship Warspite leads a new attack that destroys the eight remaining German destroyers.",
+      "reason": "Warspite had not been at Narvik before 13 April, so 'returns' was wrong; it led the second attack. Rephrased within the 110-character limit."
+    },
+    {
+      "chapter": "1940-04",
+      "file": "data/films/1940-04.json",
+      "field": "scenes.4.lines.1.tr",
+      "before": "13 Nisan: Warspite zırhlısı geri döner ve kalan sekiz Alman muhribini yok eder.",
+      "after": "13 Nisan: Warspite zırhlısının önderliğindeki yeni bir saldırı, kalan sekiz Alman muhribini yok eder.",
+      "reason": "Warspite had not been at Narvik before 13 April, so 'returns' was wrong; it led the second attack. Rephrased within the 110-character limit."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "en.keyDates.2.text",
+      "before": "as some forty Conservatives vote against it",
+      "after": "as some forty government supporters vote against it",
+      "reason": "The roughly forty rebels were government supporters, not all of them Conservatives (the chapter's own section says 'about forty government supporters')."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "tr.keyDates.2.text",
+      "before": "Kırk kadar Muhafazakâr milletvekili",
+      "after": "Kırk kadar hükümet yanlısı milletvekili",
+      "reason": "The roughly forty rebels were government supporters, not all of them Conservatives (the chapter's own section says 'about forty government supporters')."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "en.keyDates.18.text",
+      "before": " In London, the War Cabinet's debate on peace feelers begins.",
+      "after": "",
+      "reason": "The War Cabinet debate on seeking terms through Mussolini began on 26 May (Halifax met the Italian ambassador Bastianini on 25 May); it did not begin on 24 May. Sentence removed from the 24 May entry."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "tr.keyDates.18.text",
+      "before": " Londra'da Savaş Kabinesi'nin barış yoklamaları üzerine tartışması başlar.",
+      "after": "",
+      "reason": "The War Cabinet debate on seeking terms through Mussolini began on 26 May (Halifax met the Italian ambassador Bastianini on 25 May); it did not begin on 24 May. Sentence removed from the 24 May entry."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "en.sections.0.paragraphs.4",
+      "before": "Between 24 and 28 May,",
+      "after": "Between 26 and 28 May,",
+      "reason": "The War Cabinet debate on seeking terms through Mussolini began on 26 May (Halifax met the Italian ambassador Bastianini on 25 May); it did not begin on 24 May."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "tr.sections.0.paragraphs.4",
+      "before": "24-28 Mayıs arasında",
+      "after": "26-28 Mayıs arasında",
+      "reason": "The War Cabinet debate on seeking terms through Mussolini began on 26 May (Halifax met the Italian ambassador Bastianini on 25 May); it did not begin on 24 May."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "en.sections.3.paragraphs.2",
+      "before": "When Churchill tried to reassure him, Reynaud repeated:",
+      "after": "When Churchill did not answer at once, Reynaud said again:",
+      "reason": "In Churchill's own account Reynaud repeated 'We are beaten; we have lost the battle' because Churchill did not immediately respond; Churchill's attempt to reassure him came afterwards."
+    },
+    {
+      "chapter": "1940-05",
+      "file": "data/months/1940-05.json",
+      "field": "tr.sections.3.paragraphs.2",
+      "before": "Churchill onu yatıştırmaya çalışınca Reynaud tekrarladı:",
+      "after": "Churchill hemen karşılık vermeyince Reynaud yineledi:",
+      "reason": "In Churchill's own account Reynaud repeated 'We are beaten; we have lost the battle' because Churchill did not immediately respond; Churchill's attempt to reassure him came afterwards."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "en.sections.2.paragraphs.1",
+      "before": "Italian armies faced the British colonies of Sudan, Kenya and Somaliland.",
+      "after": "Italian armies faced British-ruled Sudan, Kenya and British Somaliland.",
+      "reason": "Sudan was an Anglo-Egyptian condominium, not a British colony; wording corrected."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "tr.sections.2.paragraphs.1",
+      "before": "İtalyan orduları Sudan, Kenya ve Somaliland'deki İngiliz sömürgeleriyle karşı karşıya geldi.",
+      "after": "İtalyan orduları İngiliz yönetimindeki Sudan, Kenya ve İngiliz Somalisi ile karşı karşıya geldi.",
+      "reason": "Sudan was an Anglo-Egyptian condominium, not a British colony; wording corrected."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "en.sections.3.paragraphs.1",
+      "before": "On 16 June, at the suggestion of Jean Monnet and de Gaulle, the British government proposed",
+      "after": "On 16 June, taking up an idea promoted by Jean Monnet and backed by de Gaulle, the British government proposed",
+      "reason": "The Franco-British Union scheme was drafted by Monnet and others (Pleven, Vansittart); de Gaulle backed it and relayed it to Reynaud rather than co-originating it."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "tr.sections.3.paragraphs.1",
+      "before": "16 Haziran'da Jean Monnet ve de Gaulle'ün önerisiyle İngiliz hükümeti,",
+      "after": "16 Haziran'da Jean Monnet'nin öne sürdüğü ve de Gaulle'ün desteklediği bir fikirden yola çıkan İngiliz hükümeti,",
+      "reason": "The Franco-British Union scheme was drafted by Monnet and others (Pleven, Vansittart); de Gaulle backed it and relayed it to Reynaud rather than co-originating it."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "en.sections.5.paragraphs.2",
+      "before": "most would not return until 1945",
+      "after": "many would not return until 1945",
+      "reason": "Doubtful: roughly half of the c. 1.8 million prisoners were still held in 1945 (releases, escapes, exchanges); 'most' softened to 'many'."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "tr.sections.5.paragraphs.2",
+      "before": "çoğu ancak 1945'te dönebildi",
+      "after": "pek çoğu ancak 1945'te dönebildi",
+      "reason": "Doubtful: roughly half of the c. 1.8 million prisoners were still held in 1945 (releases, escapes, exchanges); 'most' softened to 'many'."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "en.numbers.3.label",
+      "before": "most were held in Germany until 1945",
+      "after": "many were held in Germany until 1945",
+      "reason": "Doubtful: roughly half of the c. 1.8 million prisoners were still held in 1945; 'most' softened to 'many'."
+    },
+    {
+      "chapter": "1940-06",
+      "file": "data/months/1940-06.json",
+      "field": "tr.numbers.3.label",
+      "before": "çoğu 1945'e kadar Almanya'da tutuldu",
+      "after": "pek çoğu 1945'e kadar Almanya'da tutuldu",
+      "reason": "Doubtful: roughly half of the c. 1.8 million prisoners were still held in 1945; 'most' softened to 'many'."
+    },
+    {
+      "chapter": "1940-08",
+      "file": "data/months/1940-08.json",
+      "field": "en.sections.2.paragraphs.0",
+      "before": "while the British in Sudan, Kenya and British Somaliland had only a few thousand.",
+      "after": "while the British forces in Sudan, Kenya and British Somaliland were far smaller.",
+      "reason": "Understatement: British and Commonwealth forces in the three territories totalled roughly 20,000 in mid-1940, not 'a few thousand'; softened without a new figure."
+    },
+    {
+      "chapter": "1940-08",
+      "file": "data/months/1940-08.json",
+      "field": "tr.sections.2.paragraphs.0",
+      "before": "Sudan, Kenya ve İngiliz Somalisi'ndeki İngilizlerin elindeyse yalnızca birkaç bin asker vardı.",
+      "after": "Sudan, Kenya ve İngiliz Somalisi'ndeki İngiliz kuvvetleri ise çok daha küçüktü.",
+      "reason": "Understatement: British and Commonwealth forces in the three territories totalled roughly 20,000 in mid-1940, not 'a few thousand'; softened without a new figure."
+    },
+    {
+      "chapter": "1940-08",
+      "file": "data/films/1940-08.json",
+      "field": "scenes.0.lines.0.tr",
+      "before": "Ağustos 1940. Göring, İngiltere'ye çıkarmanın önündeki son engel olan RAF'ı yok etmesi için Luftwaffe'yi gönderir.",
+      "after": "Ağustos 1940. Göring, İngiltere'ye çıkarmanın son engeli olan RAF'ı yok etmesi için Luftwaffe'yi gönderir.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1940-08",
+      "file": "data/films/1940-08.json",
+      "field": "scenes.3.lines.0.tr",
+      "before": "İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.",
+      "after": "İnsan çatışmalarında hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning. Translation of Churchill's words kept faithful ('in the field of human conflict')."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "en.sections.2.paragraphs.3",
+      "before": "Its argument was simple:",
+      "after": "The Committee's argument was simple:",
+      "reason": "Misattribution: after the inserted sentence on the scrap-metal embargo, 'Its argument' read as Washington's argument; the isolationist argument was America First's (the Turkish text already says 'Komitenin savı'). English only."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "en.sections.4.paragraphs.2",
+      "before": "Its success depended on the assumption",
+      "after": "The operation's success depended on the assumption",
+      "reason": "Ambiguity: 'Its' followed the sentence about Governor-General Boisson; the assumption was the operation's (Turkish already 'Harekâtın başarısı'). English only."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "en.sections.4.paragraphs.3",
+      "before": "The gunnery duel between British ships and the shore batteries went on for two days.",
+      "after": "The gunnery duel between British ships and the shore batteries lasted three days, from 23 to 25 September.",
+      "reason": "Fire was exchanged from 23 September (as the paragraph itself says) until the operation was abandoned on 25 September: three days, not two."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "tr.sections.4.paragraphs.3",
+      "before": "İngiliz gemileri ile kıyı bataryaları arasındaki topçu düellosu iki gün sürdü.",
+      "after": "İngiliz gemileri ile kıyı bataryaları arasındaki topçu düellosu 23-25 Eylül arasında üç gün sürdü.",
+      "reason": "Fire was exchanged from 23 September (as the paragraph itself says) until the operation was abandoned on 25 September: three days, not two."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "en.sections.6.paragraphs.2",
+      "before": "In Romania, the Iron Guard's arrival in government brought a wave of expropriations, beatings and humiliations of Jews. In Germany and the annexed territories, the systematic murder of disabled people under the programme later known as 'T4' was continuing in secret, and the methods and personnel developed there would later be used in the extermination camps. Jewish businesses were seized",
+      "after": "In Germany and the annexed territories, the systematic murder of disabled people under the programme later known as 'T4' was continuing in secret, and the methods and personnel developed there would later be used in the extermination camps. In Romania, the Iron Guard's arrival in government brought a wave of expropriations, beatings and humiliations of Jews. Jewish businesses were seized",
+      "reason": "Sentence order: the T4 sentence sat between two sentences about Romania, so the 'Romanianisation' seizures appeared to take place in Germany; T4 sentence moved to the start of the paragraph. No wording changed."
+    },
+    {
+      "chapter": "1940-09",
+      "file": "data/months/1940-09.json",
+      "field": "tr.sections.6.paragraphs.2",
+      "before": "Romanya'da Demir Muhafızların hükümete girmesi, Yahudilere yönelik bir el koyma, dayak ve aşağılama dalgası getirdi. Almanya'da ve ilhak edilen topraklarda, sonradan “T4” adıyla bilinecek program kapsamında engelli insanların sistematik olarak öldürülmesi gizlice sürüyordu. Orada yetişen kadrolar ve geliştirilen yöntemler, ileride imha kamplarında kullanılacaktı. Yahudi işyerlerine",
+      "after": "Almanya'da ve ilhak edilen topraklarda, sonradan “T4” adıyla bilinecek program kapsamında engelli insanların sistematik olarak öldürülmesi gizlice sürüyordu. Orada yetişen kadrolar ve geliştirilen yöntemler, ileride imha kamplarında kullanılacaktı. Romanya'da Demir Muhafızların hükümete girmesi, Yahudilere yönelik bir el koyma, dayak ve aşağılama dalgası getirdi. Yahudi işyerlerine",
+      "reason": "Sentence order: the T4 sentences sat between two sentences about Romania, so the 'Romanianisation' seizures appeared to take place in Germany; T4 sentences moved to the start of the paragraph. No wording changed."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/months/1940-10.json",
+      "field": "en.sections.1.paragraphs.1",
+      "before": "in which Spain agreed in principle to join the Axis at a time of its own choosing.",
+      "after": "in which Spain agreed in principle to join the Axis and to enter the war at a date to be fixed later by common agreement.",
+      "reason": "The Hendaye protocol left the date of Spain's entry to be set by common agreement of the three powers, not by Spain alone."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/months/1940-10.json",
+      "field": "tr.sections.1.paragraphs.1",
+      "before": "İspanya'nın Mihver'e kendi seçeceği bir zamanda katılmayı ilke olarak kabul ettiği",
+      "after": "İspanya'nın Mihver'e katılmayı ve savaşa daha sonra ortak kararla belirlenecek bir tarihte girmeyi ilke olarak kabul ettiği",
+      "reason": "The Hendaye protocol left the date of Spain's entry to be set by common agreement of the three powers, not by Spain alone."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/months/1940-10.json",
+      "field": "en.whyItMatters",
+      "before": "led to the first Allied land victories against the Axis that winter",
+      "after": "led to some of the first Allied land victories against the Axis that winter",
+      "reason": "Overstatement: Allied troops had already taken Narvik from the Germans on 28 May 1940; softened."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/months/1940-10.json",
+      "field": "tr.whyItMatters",
+      "before": "o kış Müttefiklerin Mihver'e karşı ilk kara zaferlerine yol açtı",
+      "after": "o kış Müttefiklerin Mihver'e karşı kazandığı ilk kara zaferlerinden bazılarına yol açtı",
+      "reason": "Overstatement: Allied troops had already taken Narvik from the Germans on 28 May 1940; softened."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/films/1940-10.json",
+      "field": "scenes.0.lines.1.en",
+      "before": "Franco's price for entering the war proves too high.",
+      "after": "Franco's price for entering the war is too high.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1940-10",
+      "file": "data/films/1940-10.json",
+      "field": "scenes.4.lines.0.tr",
+      "before": "Sabaha karşı saat üçte",
+      "after": "Sabaha karşı üçte",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1940-11",
+      "file": "data/months/1940-11.json",
+      "field": "en.sections.2.paragraphs.1",
+      "before": "Korçë was the most important place the Axis had yet lost in the war.",
+      "after": "Korçë was the Greeks' greatest prize so far.",
+      "reason": "Contestable superlative: Allied troops had taken Narvik from the Germans in May 1940; replaced with a claim that is certain."
+    },
+    {
+      "chapter": "1940-11",
+      "file": "data/months/1940-11.json",
+      "field": "tr.sections.2.paragraphs.1",
+      "before": "Korçe, Mihver'in savaşta o güne dek kaybettiği en önemli yerdi.",
+      "after": "Korçe, Yunanlıların o güne dek elde ettiği en büyük kazanımdı.",
+      "reason": "Contestable superlative: Allied troops had taken Narvik from the Germans in May 1940; replaced with a claim that is certain."
+    },
+    {
+      "chapter": "1940-11",
+      "file": "data/films/1940-11.json",
+      "field": "scenes.2.lines.1.tr",
+      "before": "Hitler Stalin'e İngiliz İmparatorluğu'ndan pay önerir. Molotov ise Finlandiya'yı, Bulgaristan'ı ve Boğazları sorar.",
+      "after": "Hitler Stalin'e İngiliz İmparatorluğu'ndan pay önerir. Molotov ise Finlandiya, Bulgaristan ve Boğazları sorar.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    }
+  ],
+  "notes": [
+    "Scope: the English text of every field of 1940-03 to 1940-11 (dek, summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters), plus every line of the nine matching films, was checked against established historiography from memory, without web access. About 2,500 individual claims were reviewed. Turkish text was checked for equivalence: numbers, dates and structure match the English in all nine files.",
+    "Logging convention: each correction entry covers one field in one language. 'before'/'after' give the changed fragment, or the whole sentence where the edit was a rewrite or a reordering. Film fields are paths from the film file root (for example scenes.2.lines.0.en). Month fields start with en. or tr.",
+    "Validation: all 18 assigned files pass python3 -m json.tool. EN and TR have the same structure and item counts. keyDates stay chronological and inside the month. All film subtitles are now 110 characters or fewer, and every quote/reported/document line still has sourceIds. No array items were added or removed.",
+    "Tone rule (flagged, not changed): these existing atrocity passages name the method of killing. The instruction was to correct only facts in atrocity passages, so they were left for the editor. 1940-03: summary.1, keyDates.1, sections.2.paragraphs.1 (quoting the Politburo decision), sections.2.paragraphs.2, voices.0.context, numbers.5 ('shoot/shot'). 1940-04: summary.1, sections.4.paragraphs.1, sections.5.paragraphs.0. 1940-05: sections.5.paragraphs.4 ('shot civilians'; also 'tried and hanged' for Knöchlein, a judicial sentence), sections.6.paragraphs.0. 1940-06: keyDates.12, sections.7.paragraphs.1 (Palmiry), historians.1.point (Bloch 'shot by the Germans'). 1940-08: keyDates.15 and sections.4.paragraphs.1 (Trotsky, ice axe). 1940-11: sections.7.paragraphs.1. The same applies to the matching Turkish fields. The one film line that named a method (1940-03 scene 3 line 1) had to be rewritten for length anyway, and the new wording names no method.",
+    "Left unchanged but noted: 1940-05 voices.2 and film scene 2 give Churchill's 13 May words as 'I can answer in one word: Victory — victory at all costs…'. That is the wording of his published speeches. Hansard reads 'It is victory, victory at all costs…'. Both versions are documented.",
+    "Left unchanged but noted: 1940-03 voices.0 and film scene 3 translate Beria's memo as 'hardened, incorrigible enemies of Soviet authority'. That is a faithful rendering of 'закоренелыми, неисправимыми врагами советской власти'. Some editions render it 'enemies of Soviet power'.",
+    "Left unchanged but noted: the 1940-04 quotations from Eriksen ('Either I will be decorated, or I will be court-martialled. Fire!') and Koht ('We will not submit voluntarily…') are standard reported words from Norwegian accounts. They are correctly marked as reported speech and translations.",
+    "Left unchanged but noted: in the 1940-03 film (scene 5 line 1), the joint Anglo-French declaration of 28 March is shown as a document with speaker 'reynaud'. It was a joint declaration of both governments. The preceding narration names Chamberlain and Reynaud, and the text itself is verbatim.",
+    "Doubtful details left as they stand, because sources vary. 1940-10 keyDates.2: the first German military-mission troops arrived in Romania some time between 7 and 12 October, depending on the source. 1940-07 keyDates.16 and sections.4.paragraphs.1: Estonia's formal request to join the USSR is sometimes dated 22 July. 1940-07 sections.0.paragraphs.2: the Alexandria agreement with Godfroy was negotiated over 3–7 July, which the text compresses. 1940-11: 'more than 400,000' in the Warsaw ghetto is the standard USHMM phrasing, though estimates at the moment of sealing run from about 380,000 to 400,000. 1940-05 historians.0: Lukacs's 'five days' are 24–28 May, but the War Cabinet argument itself ran 26–28 May, as corrected in keyDates.18 and sections.0.paragraphs.4.",
+    "Could not verify offline: 1940-06 historians.2 cites an İlber Ortaylı Hürriyet column, 'İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı'. The source log (g02-053) records a Hürriyet URL from the original research, so it was kept.",
+    "1940-07 has no corrections: every date, number, name and quotation checked out."
+  ]
+}

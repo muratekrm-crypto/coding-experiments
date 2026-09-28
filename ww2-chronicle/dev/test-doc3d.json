@@ -1,0 +1,229 @@
+{
+ "id": "test-doc3d",
+ "title": {
+  "en": "Documents",
+  "tr": "Belgeler"
+ },
+ "scenes": [
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "teletype",
+    "setting": "office",
+    "shadow": true,
+    "text": {
+     "en": "SURRENDER IS FORBIDDEN. SIXTH ARMY WILL HOLD THEIR POSITIONS TO THE LAST MAN AND THE LAST ROUND …",
+     "tr": "TESLİM OLMAK YASAKTIR. 6. ORDU MEVZİLERİNİ SON ADAMINA VE SON MERMİSİNE KADAR KORUYACAKTIR …"
+    }
+   },
+   "caption": {
+    "en": "Signals room",
+    "tr": "Muhabere odası"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "typewriter",
+    "setting": "bunker",
+    "stamp": "GEHEIME KOMMANDOSACHE",
+    "text": {
+     "en": "To the German Commander. N U T S ! The American Commander",
+     "tr": "Alman Komutanına. SAÇMALIK! Amerikan Komutanı"
+    }
+   },
+   "caption": {
+    "en": "Bastogne",
+    "tr": "Bastogne"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "telegraph",
+    "setting": "candle",
+    "text": {
+     "en": "TO HONOUR HER BRAVE PEOPLE I AWARD THE GEORGE CROSS TO THE ISLAND FORTRESS OF MALTA",
+     "tr": "CESUR HALKINI ONURLANDIRMAK İÇİN MALTA KALE ADASI'NA GEORGE HAÇI'NI VERİYORUM"
+    }
+   },
+   "caption": {
+    "en": "Malta",
+    "tr": "Malta"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "letter",
+    "setting": "field",
+    "pencil": true,
+    "date": {
+     "en": "July 5",
+     "tr": "5 Temmuz"
+    },
+    "text": {
+     "en": "Our landings in the Cherbourg-Havre area have failed to gain a satisfactory foothold and I have withdrawn the troops.",
+     "tr": "Cherbourg-Le Havre bölgesindeki çıkarmalarımız yeterli bir mevzi kazanamadı ve birlikleri geri çektim."
+    }
+   },
+   "caption": {
+    "en": "England",
+    "tr": "İngiltere"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "diary",
+    "setting": "green",
+    "text": {
+     "en": "I keep my ideals, because in spite of everything I still believe that people are really good at heart.",
+     "tr": "İdeallerime tutunuyorum; çünkü her şeye rağmen insanların özünde iyi olduğuna inanıyorum."
+    }
+   },
+   "caption": {
+    "en": "Amsterdam",
+    "tr": "Amsterdam"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "leaflet",
+    "text": {
+     "en": "FELLOW STUDENTS! SHAKEN AND BROKEN, OUR PEOPLE BEHOLD THE LOSS OF THE MEN OF STALINGRAD.",
+     "tr": "ÖĞRENCİ ARKADAŞLAR! HALKIMIZ SARSILMIŞ VE YIKILMIŞ HÂLDE STALİNGRAD'DAKİ ADAMLARININ KAYBINA BAKIYOR."
+    },
+    "more": {
+     "en": "Three hundred and thirty thousand German men have been senselessly and irresponsibly driven to death and ruin by the inspired strategy of our World War I Private First Class. Führer, we thank you!",
+     "tr": "Üç yüz otuz bin Alman erkeği, Birinci Dünya Savaşı onbaşımızın dâhiyane stratejisiyle anlamsızca ve sorumsuzca ölüme ve yıkıma sürüldü. Führer'imiz, sana teşekkür ederiz!"
+    }
+   },
+   "caption": {
+    "en": "Munich",
+    "tr": "Münih"
+   },
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A test line that is long enough to keep the scene on screen for a while.",
+     "tr": "Sahneyi bir süre ekranda tutacak kadar uzun bir deneme satırı."
+    }
+   ]
+  }
+ ]
+}

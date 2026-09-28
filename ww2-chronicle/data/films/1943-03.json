@@ -52,7 +52,7 @@
           "tr": "Mart 1943'ün ilk yirmi günündeki kadar yaklaşmadı." },
         { "speaker": "narrator", "type": "narration",
           "en": "Within weeks, escort carriers, long-range aircraft and codebreakers will turn the battle.",
-          "tr": "Birkaç hafta içinde eskort uçak gemileri, uzun menzilli uçaklar ve şifre çözücüler muharebeyi tersine çevirecek." }
+          "tr": "Birkaç haftada eskort uçak gemileri, uzun menzilli uçaklar ve şifre çözücüler muharebeyi tersine çevirecek." }
       ]
     },
     {
@@ -63,8 +63,8 @@
       "action": "German tanks in winter whitewash grind through a snow-covered square lined with gutted buildings; smoke rises over the city.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "Ukraine. Manstein's counterstroke rolls north. On 15 March the Germans retake Kharkov.",
-          "tr": "Ukrayna. Manstein'ın karşı darbesi kuzeye yuvarlanır. 15 Mart'ta Almanlar Harkov'u geri alır." },
+          "en": "Ukraine. Manstein's counterstroke rolls north. By mid-March the Germans have retaken Kharkov.",
+          "tr": "Ukrayna. Manstein'ın karşı darbesi kuzeye yuvarlanır. Mart ortasında Almanlar Harkov'u geri almıştır." },
         { "speaker": "narrator", "type": "narration",
           "en": "Then the thaw turns the steppe to mud. A great bulge in the front remains around Kursk.",
           "tr": "Sonra erime bozkırı çamura çevirir. Cephede, Kursk çevresinde büyük bir çıkıntı kalır." }

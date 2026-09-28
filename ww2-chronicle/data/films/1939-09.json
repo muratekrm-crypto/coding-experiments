@@ -8,7 +8,7 @@
   "scenes": [
     {
       "kit": "telegram",
-      "params": { "medium": "teletype", "text": { "en": "GROSSMUTTER GESTORBEN — 'Grandmother died'", "tr": "GROSSMUTTER GESTORBEN — \"Büyükanne öldü\"" } },
+      "params": { "medium": "teletype", "setting": "office", "text": { "en": "GROSSMUTTER GESTORBEN — 'Grandmother died'", "tr": "GROSSMUTTER GESTORBEN — \"Büyükanne öldü\"" } },
       "caption": { "en": "GLEIWITZ · 31 AUGUST 1939 · NIGHT", "tr": "GLEIWITZ · 31 AĞUSTOS 1939 · GECE" },
       "characters": [],
       "action": "A teletype hammers out the codeword in a dark SS office; cut to a radio mast black against a storm sky, a car's headlights sweeping the gate.",
@@ -17,8 +17,8 @@
           "en": "Codeword: 'Grossmutter gestorben' — Grandmother died.",
           "tr": "Parola: \"Grossmutter gestorben\" — Büyükanne öldü." },
         { "speaker": "narrator", "type": "narration",
-          "en": "SS men in Polish uniforms seize the Gleiwitz radio station and fake a 'Polish attack'.",
-          "tr": "Polonya üniforması giymiş SS'liler Gleiwitz radyo istasyonunu basıp sahte bir \"Polonya saldırısı\" düzenler." }
+          "en": "SS men posing as Polish insurgents seize the Gleiwitz radio station and fake a 'Polish attack'.",
+          "tr": "Polonyalı isyancı kılığındaki SS'liler Gleiwitz radyosunu basıp sahte bir \"Polonya saldırısı\" düzenler." }
       ]
     },
     {
@@ -47,8 +47,8 @@
       "action": "Red pulses at Wieluń and Westerplatte; German arrows stab into Poland from three sides; on the 17th Soviet arrows follow from the east.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "At 04:40 bombs fall on the town of Wieluń. At 04:45 a battleship opens fire on Westerplatte.",
-          "tr": "Saat 04.40'ta bombalar Wieluń kasabasına düşer. 04.45'te bir zırhlı Westerplatte'ye ateş açar." },
+          "en": "At dawn bombs fall on the town of Wieluń. At 04:45 a battleship opens fire on Westerplatte.",
+          "tr": "Şafak vakti bombalar Wieluń kasabasına düşer. 04.45'te bir zırhlı Westerplatte'ye ateş açar." },
         { "speaker": "narrator", "type": "narration",
           "en": "German armies pour into Poland from the north, the west and the south.",
           "tr": "Alman orduları kuzeyden, batıdan ve güneyden Polonya'ya akın eder." }
@@ -86,8 +86,8 @@
           "en": "and that consequently this country is at war with Germany.",
           "tr": "ve bunun sonucu olarak bu ülke Almanya ile savaş hâlindedir." },
         { "speaker": "narrator", "type": "narration",
-          "en": "France follows at five in the afternoon. That evening a U-boat sinks the liner Athenia.",
-          "tr": "Fransa akşam saat beşte onu izler. O akşam bir U-botu Athenia yolcu gemisini batırır." }
+          "en": "France follows at five in the afternoon. That evening a U-boat torpedoes the liner Athenia.",
+          "tr": "Fransa akşam saat beşte onu izler. O akşam bir U-botu Athenia yolcu gemisini torpiller." }
       ]
     },
     {
@@ -116,8 +116,8 @@
           "en": "On 17 September the Red Army invades from the east. Moscow's note to Poland reads:",
           "tr": "17 Eylül'de Kızıl Ordu doğudan saldırır. Moskova'nın Polonya'ya verdiği nota şöyle der:" },
         { "speaker": "molotov", "type": "document", "sourceIds": ["g01-021", "g01-019"],
-          "en": "'The Polish-German War has revealed the internal instability of the Polish State.'",
-          "tr": "\"Polonya-Alman Savaşı, Polonya Devleti'nin iç istikrarsızlığını açığa çıkarmıştır.\"" },
+          "en": "'The Polish-German War has revealed the internal bankruptcy of the Polish State.'",
+          "tr": "\"Polonya-Alman Savaşı, Polonya Devleti'nin iç iflasını açığa çıkarmıştır.\"" },
         { "speaker": "narrator", "type": "narration",
           "en": "On 28 September burning Warsaw surrenders. In Moscow the two invaders sign a treaty dividing Poland.",
           "tr": "28 Eylül'de yanan Varşova teslim olur. Moskova'da iki işgalci, Polonya'yı paylaşan bir antlaşma imzalar." }

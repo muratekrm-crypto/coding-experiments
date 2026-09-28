@@ -35,10 +35,10 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype", "text": { "en": "FOX KILLED IN THE OPEN", "tr": "TİLKİ AÇIKTA AVLANDI" } },
+      "params": { "medium": "teletype", "setting": "field", "text": { "en": "FOX KILLED IN THE OPEN", "tr": "TİLKİ AÇIKTA AVLANDI" } },
       "caption": { "en": "BEDA FOMM · 7 FEBRUARY 1941", "tr": "BEDA FOMM · 7 ŞUBAT 1941" },
       "characters": ["oconnor"],
-      "action": "In a dusty command truck, O'Connor dictates a message; the teletype hammers out four words in the half-light.",
+      "action": "In a dusty command truck, O'Connor dictates a message; the teletype hammers out five words in the half-light.",
       "lines": [
         { "speaker": "oconnor", "type": "document", "sourceIds": ["g04-091", "g04-092"], "en": "Fox killed in the open.", "tr": "Tilki açıkta avlandı." },
         { "speaker": "narrator", "type": "narration", "en": "O'Connor reports to Wavell in fox-hunting language. In ten weeks, some 130,000 Italians have been captured.", "tr": "O'Connor, Wavell'e tilki avı diliyle rapor verir. On haftada 130 bin kadar İtalyan esir alınmıştır." }

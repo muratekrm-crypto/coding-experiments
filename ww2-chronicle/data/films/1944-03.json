@@ -152,7 +152,7 @@
   {
    "kit": "telegram",
    "params": {
-    "medium": "teletype",
+    "medium": "teletype", "setting": "newsroom",
     "text": {
      "en": "STATEMENT BY THE PRESIDENT · WASHINGTON · 24 MARCH 1944",
      "tr": "BAŞKANIN AÇIKLAMASI · WASHINGTON · 24 MART 1944"
@@ -211,8 +211,8 @@
     {
      "speaker": "narrator",
      "type": "narration",
-     "en": "After partisans kill 33 German policemen in Rome, the SS demands ten Italian lives for each.",
-     "tr": "Partizanlar Roma'da 33 Alman polisini öldürünce SS, her biri için on İtalyan'ın canını ister."
+     "en": "After partisans kill 33 German policemen in Rome, the Germans demand ten Italian lives for each.",
+     "tr": "Partizanlar Roma'da 33 Alman polisini öldürünce Almanlar, her biri için on İtalyan'ın canını ister."
     },
     {
      "speaker": "narrator",
@@ -248,7 +248,7 @@
      "speaker": "narrator",
      "type": "narration",
      "en": "8 March: Japan invades India. Its soldiers carry three weeks' food and plan to seize British depots.",
-     "tr": "8 Mart: Japonya Hindistan'a saldırır. Askerleri üç haftalık erzak taşır; İngiliz depolarını ele geçirmeyi planlarlar."
+     "tr": "8 Mart: Japonya Hindistan'a saldırır. Askerler üç haftalık erzak taşır, İngiliz depolarını almayı umar."
     },
     {
      "speaker": "bose",

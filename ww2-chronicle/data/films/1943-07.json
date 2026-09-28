@@ -283,8 +283,8 @@
         {
           "speaker": "narrator",
           "type": "narration",
-          "en": "More assault troops land on the first day than will land in Normandy a year later.",
-          "tr": "İlk gün karaya çıkan hücum askeri, bir yıl sonra Normandiya'ya çıkacak olandan bile fazladır."
+          "en": "More divisions land on the first day than will land in Normandy eleven months later.",
+          "tr": "İlk gün karaya çıkan tümen sayısı, on bir ay sonra Normandiya'ya çıkacak olandan bile fazladır."
         }
       ]
     },
@@ -363,7 +363,7 @@
             "g09-021",
             "g09-022"
           ],
-          "en": "By order of His Majesty the King and Emperor, I assume the military government of the country, with full powers.",
+          "en": "By order of His Majesty the King and Emperor, I assume the military government of the country,",
           "tr": "Kral ve İmparator Hazretleri'nin emriyle ülkenin askerî yönetimini tam yetkiyle üstleniyorum."
         },
         {
@@ -373,7 +373,7 @@
             "g09-021",
             "g09-022"
           ],
-          "en": "The war continues.",
+          "en": "with full powers. The war continues.",
           "tr": "Savaş devam ediyor."
         },
         {

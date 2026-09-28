@@ -146,7 +146,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter",
+      "params": { "medium": "typewriter", "setting": "office",
         "text": { "en": "Berlin, 31 July 1941. To the Chief of the Security Police and the SD, SS-Gruppenführer Heydrich.",
                   "tr": "Berlin, 31 Temmuz 1941. Güvenlik Polisi ve SD Şefi SS-Gruppenführer Heydrich'e." } },
       "caption": { "en": "BERLIN · 31 JULY 1941", "tr": "BERLİN · 31 TEMMUZ 1941" },

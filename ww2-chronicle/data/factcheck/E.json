@@ -1,0 +1,451 @@
+{
+  "checked": [
+    "1942-06",
+    "1942-07",
+    "1942-08",
+    "1942-09",
+    "1942-10",
+    "1942-11",
+    "1942-12",
+    "1943-01",
+    "1943-02"
+  ],
+  "corrections": [
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "en.summary[0]",
+      "before": "and on 4 June dive-bombers from three US carriers sank four Japanese fleet carriers, the heart of the force that had attacked Pearl Harbor.",
+      "after": "and on 4 June dive-bombers from the US carriers Enterprise and Yorktown fatally damaged four Japanese fleet carriers, the heart of the force that had attacked Pearl Harbor.",
+      "reason": "Hornet's dive-bombers never found the Japanese carriers on 4 June; all four carriers were hit by dive-bombers from Enterprise and Yorktown (Yorktown's squadron flying from Enterprise in the afternoon strike on Hiryū). Akagi and Hiryū were scuttled only on 5 June, so 'fatally damaged' is more precise than 'sank'."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "tr.summary[0]",
+      "before": "4 Haziran'da üç ABD uçak gemisinden kalkan pike bombardıman uçakları, Pearl Harbor'a saldıran kuvvetin çekirdeğini oluşturan dört Japon filo uçak gemisini batırdı.",
+      "after": "4 Haziran'da ABD uçak gemileri Enterprise ve Yorktown'dan kalkan pike bombardıman uçakları, Pearl Harbor'a saldıran kuvvetin çekirdeğini oluşturan dört Japon filo uçak gemisini ölümcül biçimde vurdu.",
+      "reason": "Hornet's dive-bombers never found the Japanese carriers on 4 June; all four carriers were hit by dive-bombers from Enterprise and Yorktown (Yorktown's squadron flying from Enterprise in the afternoon strike on Hiryū). Akagi and Hiryū were scuttled only on 5 June, so 'fatally damaged' is more precise than 'sank'."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "The infantry assault, Operation Störfang ('Sturgeon Catch'), began on 7 June",
+      "after": "The infantry assault of Operation Störfang ('Sturgeon Catch') began on 7 June",
+      "reason": "Störfang was the code name of the whole German operation against Sevastopol, which opened with the bombardment of 2 June; the infantry assault of 7 June was its second phase."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "Piyade saldırısı Störfang Harekâtı ('Mersin Balığı Avı'), 7 Haziran'da",
+      "after": "Störfang Harekâtı'nın ('Mersin Balığı Avı') piyade saldırısı 7 Haziran'da",
+      "reason": "Störfang was the code name of the whole German operation against Sevastopol, which opened with the bombardment of 2 June; the infantry assault of 7 June was its second phase."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "en.sections[5].paragraphs[0]",
+      "before": "From Western Europe, trains now ran regularly to Auschwitz, and in June Adolf Eichmann's office",
+      "after": "From France, several deportation trains now left for Auschwitz, and in June Adolf Eichmann's office",
+      "reason": "In June 1942 deportation trains to Auschwitz from Western Europe left only from France (several convoys that month); deportations from the Netherlands began on 15 July and from Belgium on 4 August 1942."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "tr.sections[5].paragraphs[0]",
+      "before": "Batı Avrupa'dan Auschwitz'e artık düzenli olarak trenler gidiyordu;",
+      "after": "Fransa'dan Auschwitz'e artık birkaç sürgün treni kalkmıştı;",
+      "reason": "In June 1942 deportation trains to Auschwitz from Western Europe left only from France (several convoys that month); deportations from the Netherlands began on 15 July and from Belgium on 4 August 1942."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "en.sections[6].paragraphs[0]",
+      "before": "Churchill flew to the United States on 17–18 June for his second wartime conference with Roosevelt.",
+      "after": "Churchill flew to the United States on 17–18 June for the Second Washington Conference with Roosevelt.",
+      "reason": "Churchill had already met Roosevelt twice during the war (Atlantic Conference, August 1941; Arcadia Conference in Washington, December 1941–January 1942); the June 1942 meeting is known as the Second Washington Conference."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "tr.sections[6].paragraphs[0]",
+      "before": "Churchill, Roosevelt'le savaş dönemindeki ikinci konferansı için 17–18 Haziran'da uçakla ABD'ye gitti.",
+      "after": "Churchill, Roosevelt'le yapacağı İkinci Washington Konferansı için 17–18 Haziran'da uçakla ABD'ye gitti.",
+      "reason": "Churchill had already met Roosevelt twice during the war (Atlantic Conference, August 1941; Arcadia Conference in Washington, December 1941–January 1942); the June 1942 meeting is known as the Second Washington Conference."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "en.sections[6].paragraphs[1]",
+      "before": "On 21 June, in the Oval Office, Roosevelt was handed",
+      "after": "On 21 June, at the White House, Roosevelt was handed",
+      "reason": "The exact room is doubtful: Churchill's own account places him with Roosevelt in the President's study; 'Oval Office' is a later popular embellishment. Softened to 'at the White House'."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/months/1942-06.json",
+      "field": "tr.sections[6].paragraphs[1]",
+      "before": "21 Haziran'da Oval Ofis'te Roosevelt'e",
+      "after": "21 Haziran'da Beyaz Saray'da Roosevelt'e",
+      "reason": "The exact room is doubtful: Churchill's own account places him with Roosevelt in the President's study; 'Oval Office' is a later popular embellishment. Softened to 'at the White House'."
+    },
+    {
+      "chapter": "1942-06",
+      "file": "data/films/1942-06.json",
+      "field": "scenes[4].action",
+      "before": "In the Oval Office a slip of pink paper passes from Roosevelt's hand to Churchill's;",
+      "after": "At the White House a slip of pink paper passes from Roosevelt's hand to Churchill's;",
+      "reason": "The exact room is doubtful: Churchill's own account places him with Roosevelt in the President's study; 'Oval Office' is a later popular embellishment. Softened to 'at the White House'. (Scene direction text; English only.)"
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "German official figures give the 11th Army about 24,000 casualties in the final assault.",
+      "after": "German figures give the 11th Army about 24,000 casualties in the final assault, though estimates vary.",
+      "reason": "Figures for the 11th Army's casualties in the final assault on Sevastopol differ between sources; 'official' removed and the figure hedged."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "Alman resmî kayıtlarına göre 11. Ordu bu son taarruzda yaklaşık 24.000 kayıp verdi.",
+      "after": "Alman kayıtlarına göre 11. Ordu bu son taarruzda yaklaşık 24.000 kayıp verdi; ancak tahminler değişir.",
+      "reason": "Figures for the 11th Army's casualties in the final assault on Sevastopol differ between sources; 'official' removed and the figure hedged."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "According to figures from Soviet archives, in its first three months blocking detachments executed about 1,000 soldiers and sent some 24,000 to penal units; by October the regular blocking detachments were being quietly wound down, although penal units remained until the end of the war.",
+      "after": "According to figures from Soviet archives, in the order's first months blocking detachments executed about 1,000 soldiers and thousands more men were sent to penal units, which remained until the end of the war; the exact figures vary between sources.",
+      "reason": "Doubtful statistics: the widely cited NKVD summary for 1 August–15 October 1942 shows blocking detachments executing about 1,000 men but sending only a few thousand to penal units (most detainees were returned to their units), so 'some 24,000 sent to penal units' appears to conflate different figures; the claim that regular blocking detachments were wound down by October 1942 is also doubtful (army blocking detachments were formally disbanded only in 1944). Reduced to what is secure."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "Sovyet arşivlerinden aktarılan rakamlara göre ilk üç ayda engelleme müfrezeleri yaklaşık 1.000 askeri infaz etti ve 24.000 kadarını ceza birliklerine gönderdi; düzenli engelleme müfrezeleri Ekim'e gelindiğinde sessizce kaldırılmaya başlanmıştı, ceza birlikleri ise savaşın sonuna kadar varlığını sürdürdü.",
+      "after": "Sovyet arşivlerinden aktarılan rakamlara göre emrin ilk aylarında engelleme müfrezeleri yaklaşık 1.000 askeri infaz etti; binlerce asker de savaşın sonuna kadar varlığını sürdüren ceza birliklerine gönderildi. Kesin rakamlar kaynaktan kaynağa değişir.",
+      "reason": "Doubtful statistics: the widely cited NKVD summary for 1 August–15 October 1942 shows blocking detachments executing about 1,000 men but sending only a few thousand to penal units (most detainees were returned to their units), so 'some 24,000 sent to penal units' appears to conflate different figures; the claim that regular blocking detachments were wound down by October 1942 is also doubtful (army blocking detachments were formally disbanded only in 1944). Reduced to what is secure."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "en.sections[4].paragraphs[3]",
+      "before": "and some 10,000 killed inside the ghetto.",
+      "after": "and at least 10,000 killed inside the ghetto.",
+      "reason": "Estimates of the number killed inside the Warsaw ghetto during the Great Deportation vary considerably (some sources give much higher figures than 10,000); hedged to 'at least'."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/months/1942-07.json",
+      "field": "tr.sections[4].paragraphs[3]",
+      "before": "10.000 kadarı da gettonun içinde öldürülmüştü.",
+      "after": "en az 10.000 kişi de gettonun içinde öldürülmüştü.",
+      "reason": "Estimates of the number killed inside the Warsaw ghetto during the Great Deportation vary considerably (some sources give much higher figures than 10,000); hedged to 'at least'."
+    },
+    {
+      "chapter": "1942-07",
+      "file": "data/films/1942-07.json",
+      "field": "scenes[1].lines[0].tr",
+      "before": "Mısır'da Rommel, İskenderiye'ye 100 km uzaklıktaki El Alameyn'e ulaşır. Kahire'de İngilizler gizli dosyalarını yakar.",
+      "after": "Rommel, İskenderiye'ye 100 km uzaklıktaki El Alameyn'e ulaşır. Kahire'de İngilizler gizli dosyalarını yakar.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning (not a factual change)."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "en.summary[1]",
+      "before": "Brazil declared war after U-boats sank five of its ships.",
+      "after": "Brazil declared war after a German U-boat sank five of its ships in three days.",
+      "reason": "The trigger was a single U-boat, U-507, which sank five Brazilian ships on 15–17 August (as the chapter itself says); U-boats had sunk many more Brazilian ships earlier in 1942, so 'U-boats sank five of its ships' was misleading."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "tr.summary[1]",
+      "before": "Denizaltıların beş gemisini batırması üzerine Brezilya savaş ilan etti.",
+      "after": "Bir Alman denizaltısının üç gün içinde beş gemisini batırması üzerine Brezilya savaş ilan etti.",
+      "reason": "The trigger was a single U-boat, U-507, which sank five Brazilian ships on 15–17 August (as the chapter itself says); U-boats had sunk many more Brazilian ships earlier in 1942, so 'U-boats sank five of its ships' was misleading."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "en.sections[4].paragraphs[0]",
+      "before": "who arrived in the desert on 12 August. He took command the next day,",
+      "after": "who arrived in Cairo on 12 August. He took command in the desert the next day,",
+      "reason": "Montgomery flew into Cairo on 12 August; he went out to Eighth Army headquarters in the desert on 13 August and took command that day."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "tr.sections[4].paragraphs[0]",
+      "before": "Montgomery 12 Ağustos'ta çöle vardı ve ertesi gün, kendisine emredilenden daha erken, komutayı devraldı.",
+      "after": "Montgomery 12 Ağustos'ta Kahire'ye vardı ve ertesi gün çölde, kendisine emredilenden daha erken, komutayı devraldı.",
+      "reason": "Montgomery flew into Cairo on 12 August; he went out to Eighth Army headquarters in the desert on 13 August and took command that day."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "This provoked the first public protests by French bishops.",
+      "after": "These handovers from the southern zone, which had begun earlier in August with deportations from its internment camps, provoked the first public protests by French bishops.",
+      "reason": "Chronology error: Saliège's letter was read on 23 August, three days before the 26 August round-up, so that round-up cannot have provoked it. The bishops' protests were provoked by the handovers from the southern zone, which began in early August with deportations from its internment camps (e.g. Noé and Récébédou)."
+    },
+    {
+      "chapter": "1942-08",
+      "file": "data/months/1942-08.json",
+      "field": "tr.sections[7].paragraphs[2]",
+      "before": "Bu olay Fransız piskoposlarının ilk açık protestolarını doğurdu.",
+      "after": "Ağustos başında bölgedeki gözaltı kamplarından yapılan sürgünlerle başlamış olan bu teslimler, Fransız piskoposlarının ilk açık protestolarını doğurdu.",
+      "reason": "Chronology error: Saliège's letter was read on 23 August, three days before the 26 August round-up, so that round-up cannot have provoked it. The bishops' protests were provoked by the handovers from the southern zone, which began in early August with deportations from its internment camps (e.g. Noé and Récébédou)."
+    },
+    {
+      "chapter": "1942-09",
+      "file": "data/months/1942-09.json",
+      "field": "en.historians[1].point",
+      "before": "Drawing on interviews that Soviet historians recorded with defenders in 1943,",
+      "after": "Drawing on interviews that Soviet historians recorded with defenders during and just after the battle,",
+      "reason": "The Moscow historians' commission began recording interviews in Stalingrad while the battle was still being fought (winter 1942–43), not only in 1943; wording made accurate without a specific year."
+    },
+    {
+      "chapter": "1942-09",
+      "file": "data/months/1942-09.json",
+      "field": "tr.historians[1].point",
+      "before": "Sovyet tarihçilerin 1943'te savunmacılarla yaptığı görüşmelere dayanan Hellbeck,",
+      "after": "Sovyet tarihçilerin muharebe sırasında ve hemen ardından savunmacılarla yaptığı görüşmelere dayanan Hellbeck,",
+      "reason": "The Moscow historians' commission began recording interviews in Stalingrad while the battle was still being fought (winter 1942–43), not only in 1943; wording made accurate without a specific year."
+    },
+    {
+      "chapter": "1942-09",
+      "file": "data/months/1942-09.json",
+      "field": "tr.sections[6].paragraphs[0]",
+      "before": "Ordu İstihkâm Birliği, 13 Ağustos'ta işe başladığı New York bürosunun adını taşıyan Manhattan Mühendislik Bölgesi'ni kurdu.",
+      "after": "Ordu İstihkâm Birliği 13 Ağustos'ta, işe başladığı New York bürosunun adını taşıyan Manhattan Mühendislik Bölgesi'ni kurdu.",
+      "reason": "Turkish-only error: the sentence attached the date 13 August to the New York office instead of to the creation of the Manhattan Engineer District (as in the English). Word order/punctuation fixed."
+    },
+    {
+      "chapter": "1942-10",
+      "file": "data/months/1942-10.json",
+      "field": "en.keyDates[3].text",
+      "before": "Germany announces that Allied prisoners captured at Dieppe will be shackled in reprisal;",
+      "after": "Germany begins shackling Allied prisoners captured at Dieppe in reprisal;",
+      "reason": "The shackling of Dieppe prisoners began on 8 October (the German announcement came the day before), so the entry for 8 October should describe the start of the shackling."
+    },
+    {
+      "chapter": "1942-10",
+      "file": "data/months/1942-10.json",
+      "field": "tr.keyDates[3].text",
+      "before": "Almanya, Dieppe'de esir alınan Müttefik askerlerin misilleme olarak zincire vurulacağını duyurur;",
+      "after": "Almanya, misilleme olarak Dieppe'de esir alınan Müttefik askerleri zincire vurmaya başlar;",
+      "reason": "The shackling of Dieppe prisoners began on 8 October (the German announcement came the day before), so the entry for 8 October should describe the start of the shackling."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "Mersa Matruh was retaken on 7 November,",
+      "after": "Mersa Matruh was retaken on 7–8 November,",
+      "reason": "Axis troops left Mersa Matruh during the night of 7–8 November and most accounts date its reoccupation to 8 November; a date range is given."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "Mersa Matruh 7 Kasım'da,",
+      "after": "Mersa Matruh 7–8 Kasım'da,",
+      "reason": "Axis troops left Mersa Matruh during the night of 7–8 November and most accounts date its reoccupation to 8 November; a date range is given."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "en.sections[1].paragraphs[1]",
+      "before": "Hundreds of American and French servicemen were killed before the fighting ended between 8 and 11 November.",
+      "after": "Well over a thousand French and American servicemen were killed before the fighting ended between 8 and 11 November.",
+      "reason": "Understatement: French dead in the Torch fighting are usually put at well over 1,000 on their own, and several hundred Americans were also killed."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "tr.sections[1].paragraphs[1]",
+      "before": "8–11 Kasım arasında çarpışmalar sona erene kadar yüzlerce Amerikan ve Fransız askeri hayatını kaybetti.",
+      "after": "8–11 Kasım arasında çarpışmalar sona erene kadar binden fazla Fransız ve Amerikan askeri hayatını kaybetti.",
+      "reason": "Understatement: French dead in the Torch fighting are usually put at well over 1,000 on their own, and several hundred Americans were also killed."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "en.sections[3].paragraphs[1]",
+      "before": "At 07:30 on 19 November, after an artillery bombardment of about 80 minutes in thick fog,",
+      "after": "On 19 November, after an artillery bombardment of about 80 minutes that began at 07:30 in thick fog,",
+      "reason": "07:30 (Moscow time) was when the 80-minute Soviet artillery preparation began; the infantry and tanks attacked after it (about 08:50), not at 07:30."
+    },
+    {
+      "chapter": "1942-11",
+      "file": "data/months/1942-11.json",
+      "field": "tr.sections[3].paragraphs[1]",
+      "before": "19 Kasım saat 07.30'da, yoğun sis altında yaklaşık 80 dakika süren bir topçu bombardımanının ardından",
+      "after": "19 Kasım'da, yoğun sis altında saat 07.30'da başlayıp yaklaşık 80 dakika süren bir topçu bombardımanının ardından",
+      "reason": "07:30 (Moscow time) was when the 80-minute Soviet artillery preparation began; the infantry and tanks attacked after it (about 08:50), not at 07:30."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "Helping Jews in Poland was punishable by death for the whole family.",
+      "after": "Helping Jews in Poland was punishable by death, sometimes for the helper's whole family.",
+      "reason": "Precision: the German decree of October 1941 made helping Jews a capital offence for the helper; whole families were in practice sometimes put to death, but the penalty was not formally one 'for the whole family'. Minimal, restrained fix."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Polonya'da Yahudilere yardım etmenin cezası bütün aile için ölümdü.",
+      "after": "Polonya'da Yahudilere yardım etmenin cezası ölümdü; bu ceza kimi zaman yardım edenin bütün ailesine uygulandı.",
+      "reason": "Precision: the German decree of October 1941 made helping Jews a capital offence for the helper; whole families were in practice sometimes put to death, but the penalty was not formally one 'for the whole family'. Minimal, restrained fix."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "It ran for roughly four and a half minutes before he ordered it shut down.",
+      "after": "He let it run for a short while before ordering it shut down; accounts of the exact duration vary.",
+      "reason": "Accounts differ on how long Chicago Pile-1 ran on 2 December (about 4.5 minutes in some, 28 minutes in the US Department of Energy's account); the precise figure was removed."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "Tepkime, Fermi durdurulmasını emredene kadar yaklaşık dört buçuk dakika sürdü.",
+      "after": "Fermi tepkimenin bir süre devam etmesine izin verdi, ardından durdurulmasını emretti; kesin süre konusunda anlatımlar farklıdır.",
+      "reason": "Accounts differ on how long Chicago Pile-1 ran on 2 December (about 4.5 minutes in some, 28 minutes in the US Department of Energy's account); the precise figure was removed."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "en.turkey.paragraphs[1]",
+      "before": "It was finally abolished in March 1944, when those still in the camps were released and their remaining debts were cancelled.",
+      "after": "It was finally abolished in March 1944, when the remaining debts were cancelled; the men held in the labour camps were released around that time.",
+      "reason": "Doubtful: the labour-camp detainees are generally reported to have been released in December 1943, a few months before the law of March 1944 that cancelled the remaining debts. Timing of the release softened."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/months/1942-12.json",
+      "field": "tr.turkey.paragraphs[1]",
+      "before": "Varlık Vergisi nihayet Mart 1944'te kaldırıldı; kamplarda kalanlar serbest bırakıldı ve kalan borçları silindi.",
+      "after": "Varlık Vergisi nihayet Mart 1944'te kaldırıldı ve kalan borçlar silindi; çalışma kamplarında tutulanlar da aşağı yukarı bu dönemde serbest bırakıldı.",
+      "reason": "Doubtful: the labour-camp detainees are generally reported to have been released in December 1943, a few months before the law of March 1944 that cancelled the remaining debts. Timing of the release softened."
+    },
+    {
+      "chapter": "1942-12",
+      "file": "data/films/1942-12.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "İstanbul: Varlık Vergisi listeleri askıya çıkar. Bazı mal sahiplerinden sahip olduklarının tümünden fazlası istenir.",
+      "after": "İstanbul: Varlık Vergisi listeleri asılır. Bazı mal sahiplerinden sahip olduklarının tümünden fazlası istenir.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning (not a factual change)."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/months/1943-01.json",
+      "field": "en.summary[0]",
+      "before": "after some 17 months of siege",
+      "after": "after some 16 months of siege",
+      "reason": "The land blockade began on 8 September 1941 and was broken on 18 January 1943: 16 months and 10 days, not 'some 17 months'."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/months/1943-01.json",
+      "field": "tr.summary[0]",
+      "before": "yaklaşık 17 aylık kuşatmanın ardından",
+      "after": "yaklaşık 16 aylık kuşatmanın ardından",
+      "reason": "The land blockade began on 8 September 1941 and was broken on 18 January 1943: 16 months and 10 days, not 'some 17 months'."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/months/1943-01.json",
+      "field": "en.sections[3].paragraphs[3]",
+      "before": "General Dwight D. Eisenhower became supreme commander in the Mediterranean,",
+      "after": "General Dwight D. Eisenhower became supreme commander of the Allied forces in North Africa,",
+      "reason": "At Casablanca Eisenhower was confirmed as supreme commander of the Allied forces in North Africa (the Eighth Army to come under him on entering Tunisia); there was no unified Mediterranean supreme command until the end of 1943, and the Middle East remained a separate British command."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/months/1943-01.json",
+      "field": "tr.sections[3].paragraphs[3]",
+      "before": "General Dwight D. Eisenhower Akdeniz'de başkomutan oldu;",
+      "after": "General Dwight D. Eisenhower Kuzey Afrika'daki Müttefik kuvvetlerinin başkomutanı oldu;",
+      "reason": "At Casablanca Eisenhower was confirmed as supreme commander of the Allied forces in North Africa (the Eighth Army to come under him on entering Tunisia); there was no unified Mediterranean supreme command until the end of 1943, and the Middle East remained a separate British command."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/films/1943-01.json",
+      "field": "scenes[2].lines[0].en",
+      "before": "10 January: some 7,000 Soviet guns open Operation Ring. Within two weeks the pocket is cut in two.",
+      "after": "10 January: some 7,000 Soviet guns open Operation Ring. By 26 January the pocket is cut in two.",
+      "reason": "The pocket was split on 26 January, 16 days after Operation Ring began, i.e. not 'within two weeks'."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/films/1943-01.json",
+      "field": "scenes[2].lines[0].tr",
+      "before": "10 Ocak: Yaklaşık 7.000 Sovyet topu Halka Harekâtı'nı başlatır. İki hafta içinde cep ikiye bölünür.",
+      "after": "10 Ocak: Yaklaşık 7.000 Sovyet topu Halka Harekâtı'nı başlatır. 26 Ocak'ta cep ikiye bölünür.",
+      "reason": "The pocket was split on 26 January, 16 days after Operation Ring began, i.e. not 'within two weeks'."
+    },
+    {
+      "chapter": "1943-01",
+      "file": "data/films/1943-01.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "Modern silahlar teklif eder ve Türkiye'den 1943'ün ilerleyen aylarında Müttefikler için üsler hazırlamasını ister.",
+      "after": "Modern silahlar önerir, Türkiye'den 1943'ün ilerleyen aylarında Müttefikler için üsler hazırlamasını ister.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing the meaning (not a factual change)."
+    },
+    {
+      "chapter": "1943-02",
+      "file": "data/months/1943-02.json",
+      "field": "en.summary[0]",
+      "before": "In Tunisia, Rommel's panzers routed inexperienced American troops at Sidi Bou Zid and the Kasserine Pass before being stopped.",
+      "after": "In Tunisia, German panzers routed inexperienced American troops at Sidi Bou Zid and the Kasserine Pass before being stopped.",
+      "reason": "The Sidi Bou Zid attack of 14 February (Operation Frühlingswind) was made by the 10th and 21st Panzer Divisions of von Arnim's Fifth Panzer Army, not by Rommel's army; Rommel directed the separate thrust on Gafsa and then the Kasserine attack."
+    },
+    {
+      "chapter": "1943-02",
+      "file": "data/months/1943-02.json",
+      "field": "tr.summary[0]",
+      "before": "Tunus'ta Rommel'in panzerleri, durdurulmadan önce Sidi Bou Zid'de ve Kasserine Geçidi'nde deneyimsiz Amerikan birliklerini bozguna uğrattı.",
+      "after": "Tunus'ta Alman panzerleri, durdurulmadan önce Sidi Bou Zid'de ve Kasserine Geçidi'nde deneyimsiz Amerikan birliklerini bozguna uğrattı.",
+      "reason": "The Sidi Bou Zid attack of 14 February (Operation Frühlingswind) was made by the 10th and 21st Panzer Divisions of von Arnim's Fifth Panzer Army, not by Rommel's army; Rommel directed the separate thrust on Gafsa and then the Kasserine attack."
+    },
+    {
+      "chapter": "1943-02",
+      "file": "data/months/1943-02.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "On 14 February the 10th and 21st Panzer Divisions attacked US forces at Sidi Bou Zid.",
+      "after": "On 14 February the 10th and 21st Panzer Divisions of von Arnim's army attacked US forces at Sidi Bou Zid.",
+      "reason": "The Sidi Bou Zid attack of 14 February (Operation Frühlingswind) was made by the 10th and 21st Panzer Divisions of von Arnim's Fifth Panzer Army, not by Rommel's army; Rommel directed the separate thrust on Gafsa and then the Kasserine attack."
+    },
+    {
+      "chapter": "1943-02",
+      "file": "data/months/1943-02.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "14 Şubat'ta 10. ve 21. Panzer Tümenleri Sidi Bou Zid'de ABD kuvvetlerine saldırdı.",
+      "after": "14 Şubat'ta von Arnim'in ordusuna bağlı 10. ve 21. Panzer Tümenleri Sidi Bou Zid'de ABD kuvvetlerine saldırdı.",
+      "reason": "The Sidi Bou Zid attack of 14 February (Operation Frühlingswind) was made by the 10th and 21st Panzer Divisions of von Arnim's Fifth Panzer Army, not by Rommel's army; Rommel directed the separate thrust on Gafsa and then the Kasserine attack."
+    }
+  ],
+  "notes": [
+    "Scope: every English field of chapters 1942-06 to 1943-02 (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) was checked claim by claim (roughly 2,500 claims), together with every quote/reported/document line in the nine matching films. The Turkish text was read in full and compared with the English; apart from the items logged above, numbers, dates and names matched in every field.",
+    "No web access was available: checks rely on well-established historiography. Where a detail could not be confirmed it was hedged or removed rather than replaced with an unverified figure.",
+    "Corrections count: 53 string edits = 25 distinct factual corrections (each applied to both EN and TR, plus one English-only film stage direction and one Turkish-only word-order fix) and 3 Turkish subtitle-length fixes (not factual). JSON structure and item counts are unchanged; keyDates remain in chronological order.",
+    "Voices: all 39 quotations were judged genuine and correctly attributed and dated (e.g. Anne Frank's first diary entry, Churchill 'Defeat is one thing; disgrace is another', Laval 22 June 1942, Bevan 2 July 1942, Himmler 19 July 1942, Order No. 227, Saracoğlu 5 August 1942, Gandhi 'Do or Die', Montgomery 13 August and 23 October 1942, Saliège, Linlithgow, Rumkowski, Hartenstein, the Laconia Order, the Commando Order, Hitler to Rommel 3 November, Stalin 6 November, Churchill at the Mansion House, FDR on Darlan, MacArthur to Eichelberger as recalled in Eichelberger's memoir, Beveridge, Compton, the 17 December 1942 declaration, Reuber, FDR at Casablanca, the Casablanca Directive, Hitler to Paulus 24 January 1943, Göring 30 January 1943, the OKW announcement of 3 February 1943, Patch, Goebbels, the White Rose sixth leaflet, Hans Scholl). None had to be turned into a paraphrase.",
+    "Riegner telegram (1942-08 voices[1]): the quoted wording is the commonly reproduced, lightly normalised version of the telegraphic original (which reads 'occupied or controlled Germany ... in East'); the meaning is identical, so it was left unchanged.",
+    "Films: all 54 quote/reported/document lines were judged genuine and correctly attributed; none was downgraded to narration. Churchill's 'Defeat is one thing; disgrace is another' (1942-06) and 'It was like carrying a large lump of ice to the North Pole' (1942-08) come from his post-war memoir (The Hinge of Fate) rather than words spoken in the scene; they were kept as type 'reported' because they are correctly attributed to that memoir. Stalin's 6 November 'holiday on our street' line is shown in the 19–23 November Stalingrad scene (1942-11); it is genuine and correctly attributed, so it was kept.",
+    "Left as written but not fully verifiable offline: 1942-06 Turkey, the sentences in the Papen bomb trial (already hedged 'according to contemporary reports'); 1943-01 Turkey and keyDates, the Aşkale figures (first group of 32 on 27 January 1943; 1,229 sent in 1943, 21 deaths); the İlber Ortaylı paraphrases in 1943-01 historians[2] and 1943-02 historians[3] (attributed to Hürriyet columns and televised talks, which could not be consulted).",
+    "Judged acceptable and left unchanged: naming Operation Reinhard after Heydrich (1942-06; the mainstream view, though some scholars link the name to Fritz Reinhardt); 'the 23-year-old Mordechai Anielewicz' (1943-01; his birth year is usually given as 1919); 'several hundred' Łachwa escapees (1942-09; some sources give up to about 1,000); 'tens of thousands' of Soviet losses at Rzhev in summer 1942 (1942-08; true for killed and missing, although total casualties were far higher); the dek of 1942-06 saying the dive-bombers 'sank four Japanese carriers' (true as an overall outcome).",
+    "Minor EN/TR differences that are not factual errors were left: 1942-10 sections[5].paragraphs[2] ('some 6,000 kilometres' vs '6.000 kilometreyi aşkın'); 1943-02 sections[4].paragraphs[3] uses 'toplama kampları' for the US internment camps of Japanese Americans (common Turkish usage); Beveridge's 'giants' are rendered slightly differently in the Turkish of 1942-12 and 1943-01.",
+    "Tone: the corrections inside atrocity passages (1942-07 Warsaw ghetto; 1942-12 penalty for helping Jews) are minimal hedges; no passage was expanded and no description of methods of killing was introduced."
+  ]
+}

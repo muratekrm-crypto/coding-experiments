@@ -133,7 +133,7 @@
       "action": "Three pens move across one page in lamplight; the signatures dry side by side.",
       "lines": [
         {
-          "speaker": "roosevelt",
+          "speaker": "narrator",
           "type": "document",
           "sourceIds": [
             "g09-107"
@@ -142,7 +142,7 @@
           "tr": "Buraya umutla ve kararlılıkla geldik."
         },
         {
-          "speaker": "stalin",
+          "speaker": "narrator",
           "type": "document",
           "sourceIds": [
             "g09-107"

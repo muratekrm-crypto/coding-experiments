@@ -48,8 +48,8 @@
           "en": "Some 2.5 million civilians are trapped. The siege will last 872 days.",
           "tr": "Yaklaşık 2,5 milyon sivil mahsur kaldı. Kuşatma 872 gün sürecek." },
         { "speaker": "narrator", "type": "narration",
-          "en": "At the end of the month, a German naval staff directive records Hitler's decision:",
-          "tr": "Ay sonunda bir Alman deniz kurmaylığı direktifi Hitler'in kararını kaydediyor:" },
+          "en": "Late in the month, a German naval staff directive records Hitler's decision:",
+          "tr": "Ayın sonlarına doğru bir Alman deniz kurmaylığı direktifi Hitler'in kararını kaydediyor:" },
         { "speaker": "narrator", "type": "document", "sourceIds": ["g05-071"],
           "en": "The Führer has decided to wipe the city of Petersburg from the face of the earth.",
           "tr": "Führer, Petersburg şehrini yeryüzünden silmeye karar vermiştir." }
@@ -90,7 +90,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter",
+      "params": { "medium": "typewriter", "setting": "office",
         "text": { "en": "Police Decree on the Identification of Jews — 1 September 1941",
                   "tr": "Yahudilerin İşaretlenmesine İlişkin Polis Kararnamesi — 1 Eylül 1941" } },
       "caption": { "en": "BERLIN · 19 SEPTEMBER 1941", "tr": "BERLİN · 19 EYLÜL 1941" },

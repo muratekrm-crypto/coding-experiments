@@ -67,7 +67,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter",
+      "params": { "medium": "typewriter", "setting": "office",
         "text": { "en": "EXECUTIVE ORDER 9066 … military areas … from which any or all persons may be excluded …",
                   "tr": "9066 SAYILI KARARNAME … herhangi bir kişinin ya da tüm kişilerin çıkarılabileceği askerî bölgeler …" } },
       "caption": { "en": "WASHINGTON · 19 FEBRUARY 1942", "tr": "WASHINGTON · 19 ŞUBAT 1942" },
@@ -75,7 +75,7 @@
       "action": "Keys strike paper in a quiet White House office; the order is laid on the President's desk and signed.",
       "lines": [
         { "speaker": "narrator", "type": "document", "sourceIds": ["g06-123", "g06-133"],
-          "en": "…the successful prosecution of the war requires every possible protection against espionage and against sabotage…",
+          "en": "…successful prosecution of the war requires every possible protection against espionage and against sabotage…",
           "tr": "…savaşın başarıyla sürdürülmesi, casusluğa ve sabotaja karşı mümkün olan her türlü korumayı gerektirmektedir…" },
         { "speaker": "narrator", "type": "narration",
           "en": "About 120,000 Japanese Americans, two-thirds of them US citizens, will be forced from their homes.",
@@ -120,8 +120,8 @@
       "action": "Searchlights and gun flashes on a black sea; a cruiser burns and settles while the Japanese line steams on unseen.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "Admiral Doorman's Allied squadron meets the Japanese fleet. By midnight, his cruisers are gone.",
-          "tr": "Amiral Doorman'ın Müttefik filosu Japon filosuyla karşılaşıyor. Gece yarısına kadar kruvazörleri yok oluyor." },
+          "en": "Admiral Doorman's Allied squadron meets the Japanese fleet. That night both Dutch cruisers are sunk.",
+          "tr": "Amiral Doorman'ın Müttefik filosu Japon filosuyla karşılaşıyor. O gece iki Hollanda kruvazörü de batıyor." },
         { "speaker": "narrator", "type": "narration",
           "en": "About 2,300 Allied sailors die. Java lies open to invasion.",
           "tr": "Yaklaşık 2.300 Müttefik denizci ölüyor. Cava artık istilaya açık." }

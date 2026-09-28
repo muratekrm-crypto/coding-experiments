@@ -81,7 +81,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "telegraph",
+      "params": { "medium": "telegraph", "setting": "tunnel",
         "text": { "en": "Thus have the people of Okinawa fought. I ask that special consideration be given to them in the days to come.",
                   "tr": "Okinawa halkı işte böyle savaştı. Gelecekte bu halka özel bir ilgi gösterilmesini rica ederim." } },
       "caption": { "en": "OROKU, OKINAWA · 6 JUNE 1945", "tr": "OROKU, OKİNAWA · 6 HAZİRAN 1945" },

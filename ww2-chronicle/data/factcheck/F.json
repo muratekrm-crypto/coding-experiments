@@ -1,0 +1,802 @@
+{
+  "checked": [
+    "1943-03",
+    "1943-04",
+    "1943-05",
+    "1943-06",
+    "1943-07",
+    "1943-08",
+    "1943-09",
+    "1943-10",
+    "1943-11"
+  ],
+  "corrections": [
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.keyDates[13].text",
+      "before": "The Germans announce the recapture of Kharkov after days of street fighting.",
+      "after": "By 15 March, after days of street fighting, Kharkov is back in German hands.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.keyDates[13].text",
+      "before": "Almanlar günlerce süren sokak çatışmalarının ardından Harkov'u geri aldıklarını duyurur.",
+      "after": "Günlerce süren sokak çatışmalarının ardından Harkov, 15 Mart'a gelindiğinde yeniden Almanların elindedir.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.sections[1].paragraphs[0]",
+      "before": "Manstein's counterstroke, begun in the last days of February,",
+      "after": "Manstein's counterstroke, begun in the second half of February,",
+      "reason": "Manstein's counterstroke (Third Battle of Kharkov) began on 19-20 February, not in the last days of the month."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.sections[1].paragraphs[0]",
+      "before": "Manstein'ın şubatın son günlerinde başlayan karşı darbesi",
+      "after": "Manstein'ın şubatın ikinci yarısında başlayan karşı darbesi",
+      "reason": "Manstein's counterstroke (Third Battle of Kharkov) began on 19-20 February, not in the last days of the month."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.sections[1].paragraphs[0]",
+      "before": "On 15 March the Germans announced that Kharkov had been retaken.",
+      "after": "By 15 March Kharkov was back in German hands.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.sections[1].paragraphs[0]",
+      "before": "15 Mart'ta Almanlar Harkov'un geri alındığını duyurdu.",
+      "after": "15 Mart'a gelindiğinde Harkov yeniden Almanların elindeydi.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.sections[5].paragraphs[1]",
+      "before": "In all, 11,343 people were deported, most of them by boat up the Danube and then by train to Treblinka.",
+      "after": "In all, 11,343 people were deported to Treblinka — the Jews of Thrace by boat up the Danube and then by train, those of Macedonia by train from Skopje.",
+      "reason": "Wrong: only the roughly 4,000 Jews of Thrace went by Danube boats; the larger group, about 7,100 Jews of Macedonia, was sent by train from Skopje. So 'most' did not go by boat."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.sections[5].paragraphs[1]",
+      "before": "Toplam 11.343 kişi sürüldü; çoğu önce Tuna üzerinden gemiyle, ardından trenle Treblinka'ya götürüldü.",
+      "after": "Toplam 11.343 kişi Treblinka'ya sürüldü: Trakya Yahudileri önce Tuna üzerinden gemiyle, ardından trenle; Makedonya Yahudileri ise Üsküp'ten trenle götürüldü.",
+      "reason": "Wrong: only the roughly 4,000 Jews of Thrace went by Danube boats; the larger group, about 7,100 Jews of Macedonia, was sent by train from Skopje. So 'most' did not go by boat."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "It was the first mass strike in Axis-controlled Europe,",
+      "after": "It was the first mass strike in Italy since the Fascist regime had banned strikes in the 1920s,",
+      "reason": "Not the first mass strike in Axis-controlled Europe: the February Strike of 1941 in occupied Amsterdam came earlier. It was the first mass strike in Fascist Italy since strikes were outlawed (1926)."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "Bu, Mihver denetimindeki Avrupa'da ilk kitlesel grevdi",
+      "after": "Bu, Faşist rejimin 1920'lerde grevleri yasaklamasından bu yana İtalya'daki ilk kitlesel grevdi",
+      "reason": "Not the first mass strike in Axis-controlled Europe: the February Strike of 1941 in occupied Amsterdam came earlier. It was the first mass strike in Fascist Italy since strikes were outlawed (1926)."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": "The Republican People's Party controlled every seat in the Assembly,",
+      "after": "The Republican People's Party, the only legal party, dominated the Assembly,",
+      "reason": "Doubtful: in the single-party elections of the period the CHP also admitted a small number of approved 'independent' deputies, so 'every seat' is not certain. Softened."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/months/1943-03.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Cumhuriyet Halk Partisi Meclis'teki bütün sandalyeleri elinde tutuyordu",
+      "after": "Tek yasal parti olan Cumhuriyet Halk Partisi Meclis'e hâkimdi",
+      "reason": "Doubtful: in the single-party elections of the period the CHP also admitted a small number of approved 'independent' deputies, so 'every seat' is not certain. Softened."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/films/1943-03.json",
+      "field": "scenes[2].lines[0].en",
+      "before": "On 15 March the Germans retake Kharkov.",
+      "after": "By mid-March the Germans have retaken Kharkov.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/films/1943-03.json",
+      "field": "scenes[2].lines[0].tr",
+      "before": "15 Mart'ta Almanlar Harkov'u geri alır.",
+      "after": "Mart ortasında Almanlar Harkov'u geri almıştır.",
+      "reason": "Exact day of the German announcement is doubtful: the city was declared taken on 14 March by several accounts, with mopping-up into 15 March. Softened to 'by 15 March', which is certain."
+    },
+    {
+      "chapter": "1943-03",
+      "file": "data/films/1943-03.json",
+      "field": "scenes[1].lines[2].tr",
+      "before": "Birkaç hafta içinde eskort",
+      "after": "Birkaç haftada eskort",
+      "reason": "Subtitle length: Turkish line was 112 characters; trimmed to stay within the 110-character limit (meaning unchanged)."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.keyDates[8].text",
+      "before": "Germany makes the same request.",
+      "after": "Germany makes a similar request at almost the same time.",
+      "reason": "Doubtful detail: sources describe the German and Polish requests to the Red Cross as practically simultaneous, but not all date them to the same day (the German request is often dated 16 April). Softened."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.keyDates[8].text",
+      "before": "Almanya da aynı talepte bulunur.",
+      "after": "Almanya da hemen hemen aynı anda benzer bir talepte bulunur.",
+      "reason": "Doubtful detail: sources describe the German and Polish requests to the Red Cross as practically simultaneous, but not all date them to the same day (the German request is often dated 16 April). Softened."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "Germany made the same request that day, which allowed Stalin",
+      "after": "Germany made a similar request at almost the same moment, which allowed Stalin",
+      "reason": "Doubtful detail: sources describe the German and Polish requests to the Red Cross as practically simultaneous, but not all date them to the same day (the German request is often dated 16 April). Softened."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "Almanya'nın da aynı gün aynı talepte bulunması,",
+      "after": "Almanya'nın da hemen hemen aynı anda benzer bir talepte bulunması,",
+      "reason": "Doubtful detail: sources describe the German and Polish requests to the Red Cross as practically simultaneous, but not all date them to the same day (the German request is often dated 16 April). Softened."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.sections[2].paragraphs[3]",
+      "before": "but over a hundred survived the war.",
+      "after": "but more than a hundred got away.",
+      "reason": "Sources record that of the roughly 230 escapees about 118 got away (the rest were shot or recaptured); whether all of them survived the war is not documented. Wording aligned with the record."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.sections[2].paragraphs[3]",
+      "before": "ama yüzü aşkın kişi savaştan sağ çıktı.",
+      "after": "ama yüzü aşkın kişi kurtulmayı başardı.",
+      "reason": "Sources record that of the roughly 230 escapees about 118 got away (the rest were shot or recaptured); whether all of them survived the war is not documented. Wording aligned with the record."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "On 7 April more than 180 planes attacked",
+      "after": "On 7 April some 180 planes attacked",
+      "reason": "Doubtful figure: the 7 April strike is usually given as 177 aircraft (67 dive-bombers, 110 fighters); 'more than 180' softened to 'some 180'."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "7 Nisan'da 180'i aşkın uçak",
+      "after": "7 Nisan'da 180 kadar uçak",
+      "reason": "Doubtful figure: the 7 April strike is usually given as 177 aircraft (67 dive-bombers, 110 fighters); 'more than 180' softened to 'some 180'."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.sections[6].paragraphs[0]",
+      "before": "dozens of strikers had been executed and many more killed by security forces.",
+      "after": "dozens of strikers had been executed and dozens more killed by security forces.",
+      "reason": "The April-May 1943 strike was suppressed with about 80 executions after summary courts martial and a similar number of people shot during the strikes; 'many more' overstated the second group. Softened to 'dozens more'."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.sections[6].paragraphs[0]",
+      "before": "onlarca grevci idam edildi, çok daha fazlası da güvenlik kuvvetlerince öldürüldü.",
+      "after": "onlarca grevci idam edildi, onlarca kişi de güvenlik kuvvetlerince öldürüldü.",
+      "reason": "The April-May 1943 strike was suppressed with about 80 executions after summary courts martial and a similar number of people shot during the strikes; 'many more' overstated the second group. Softened to 'dozens more'."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "en.sections[6].paragraphs[3]",
+      "before": "although several thousand people survived in hiding, sheltered by courageous helpers.",
+      "after": "although of the several thousand Jews who went into hiding in the city, about 1,500–1,700 survived, sheltered by courageous helpers.",
+      "reason": "Wrong: of the several thousand Berlin Jews who went into hiding, only about 1,500-1,700 survived; 'several thousand survived in hiding' overstated the number."
+    },
+    {
+      "chapter": "1943-04",
+      "file": "data/months/1943-04.json",
+      "field": "tr.sections[6].paragraphs[3]",
+      "before": "oysa birkaç bin kişi, cesur yardımcıların koruması altında saklanarak hayatta kaldı.",
+      "after": "oysa kentte saklanmaya çalışan birkaç bin Yahudiden 1.500–1.700 kadarı, cesur yardımcıların koruması altında hayatta kaldı.",
+      "reason": "Wrong: of the several thousand Berlin Jews who went into hiding, only about 1,500-1,700 survived; 'several thousand survived in hiding' overstated the number."
+    },
+    {
+      "chapter": "1943-05",
+      "file": "data/months/1943-05.json",
+      "field": "en.sections[2].paragraphs[0]",
+      "before": "Among the most famous operations of the air war was carried out on the night of 16–17 May.",
+      "after": "One of the most famous operations of the air war was carried out on the night of 16–17 May.",
+      "reason": "Ungrammatical sentence corrected (no change of fact; Turkish text was already correct)."
+    },
+    {
+      "chapter": "1943-05",
+      "file": "data/films/1943-05.json",
+      "field": "scenes[2].caption.en",
+      "before": "TUNISIA — LONDON · 13 MAY 1943",
+      "after": "TUNISIA — WASHINGTON · 13 MAY 1943",
+      "reason": "Wrong place: on 13 May 1943 Churchill was in Washington for the Trident Conference (he arrived on 11 May), so Alexander's signal reached him there, not in London."
+    },
+    {
+      "chapter": "1943-05",
+      "file": "data/films/1943-05.json",
+      "field": "scenes[2].caption.tr",
+      "before": "TUNUS — LONDRA · 13 MAYIS 1943",
+      "after": "TUNUS — WASHINGTON · 13 MAYIS 1943",
+      "reason": "Wrong place: on 13 May 1943 Churchill was in Washington for the Trident Conference (he arrived on 11 May), so Alexander's signal reached him there, not in London."
+    },
+    {
+      "chapter": "1943-05",
+      "file": "data/films/1943-05.json",
+      "field": "scenes[2].action",
+      "before": "in London, Churchill reads the strip of paper",
+      "after": "in Washington, Churchill reads the strip of paper",
+      "reason": "Wrong place: on 13 May 1943 Churchill was in Washington for the Trident Conference (he arrived on 11 May), so Alexander's signal reached him there, not in London."
+    },
+    {
+      "chapter": "1943-05",
+      "file": "data/films/1943-05.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "ağaç tepeleri hizasında uçar.",
+      "after": "ağaç tepesi hizasında uçar.",
+      "reason": "Subtitle length: Turkish line was 111 characters; trimmed to stay within the 110-character limit (meaning unchanged)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "en.keyDates[9].text",
+      "before": "General Sir Archibald Wavell is named Viceroy of India;",
+      "after": "Field Marshal Sir Archibald Wavell is named Viceroy of India;",
+      "reason": "Wrong rank: Wavell had been promoted Field Marshal on 1 January 1943 (the October chapter already calls him Field Marshal)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "tr.keyDates[9].text",
+      "before": "General Sir Archibald Wavell Hindistan Genel Valisi olarak atanır;",
+      "after": "Mareşal Sir Archibald Wavell Hindistan Genel Valisi olarak atanır;",
+      "reason": "Wrong rank: Wavell had been promoted Field Marshal on 1 January 1943 (the October chapter already calls him Field Marshal)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "en.sections[5].paragraphs[2]",
+      "before": "named General Wavell Viceroy of India",
+      "after": "named Field Marshal Wavell Viceroy of India",
+      "reason": "Wrong rank: Wavell had been promoted Field Marshal on 1 January 1943 (the October chapter already calls him Field Marshal)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "tr.sections[5].paragraphs[2]",
+      "before": "General Wavell'i Hindistan Genel Valisi",
+      "after": "Mareşal Wavell'i Hindistan Genel Valisi",
+      "reason": "Wrong rank: Wavell had been promoted Field Marshal on 1 January 1943 (the October chapter already calls him Field Marshal)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "en.sections[7].paragraphs[1]",
+      "before": "other forces occupied Woodlark and Kiriwina islands in the Trobriands without opposition",
+      "after": "other forces occupied Woodlark Island and Kiriwina in the Trobriand Islands without opposition",
+      "reason": "Woodlark Island is not part of the Trobriand Islands; only Kiriwina is. Both were occupied on 30 June (Operation Chronicle)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "tr.sections[7].paragraphs[1]",
+      "before": "Trobriand grubundaki Woodlark ve Kiriwina adalarını direnişle karşılaşmadan işgal etti",
+      "after": "Woodlark Adası'nı ve Trobriand grubundaki Kiriwina'yı direnişle karşılaşmadan işgal etti",
+      "reason": "Woodlark Island is not part of the Trobriand Islands; only Kiriwina is. Both were occupied on 30 June (Operation Chronicle)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "en.voices[1].quote",
+      "before": "…it is a question here not just of the disappointment of the Soviet Government, but of the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
+      "after": "…the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
+      "reason": "Exact English wording of the opening clause is uncertain (published translations differ: 'the point here is not just the disappointment...' vs 'it is a question here not just of...'). Quote trimmed to the part whose wording is secure; the omitted idea is given as paraphrase in the context."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "tr.voices[1].quote",
+      "before": "…burada söz konusu olan yalnızca Sovyet hükümetinin hayal kırıklığı değil, müttefiklerine duyduğu güvenin korunmasıdır; bu güven ağır bir sınavdan geçmektedir.",
+      "after": "…müttefiklerine duyduğu güvenin korunması; bu güven ağır bir sınavdan geçmektedir.",
+      "reason": "Exact English wording of the opening clause is uncertain (published translations differ: 'the point here is not just the disappointment...' vs 'it is a question here not just of...'). Quote trimmed to the part whose wording is secure; the omitted idea is given as paraphrase in the context."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "en.voices[1].context",
+      "before": "Letter to Churchill protesting against the postponement of the invasion of France to 1944 (translation).",
+      "after": "Letter to Churchill protesting against the postponement of the invasion of France to 1944; Stalin stressed that more than the Soviet government's disappointment was at stake (translation).",
+      "reason": "Exact English wording of the opening clause is uncertain (published translations differ: 'the point here is not just the disappointment...' vs 'it is a question here not just of...'). Quote trimmed to the part whose wording is secure; the omitted idea is given as paraphrase in the context."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/months/1943-06.json",
+      "field": "tr.voices[1].context",
+      "before": "Fransa çıkarmasının 1944'e ertelenmesini protesto eden, Churchill'e yazılmış mektup (çeviri).",
+      "after": "Fransa çıkarmasının 1944'e ertelenmesini protesto eden, Churchill'e yazılmış mektup; Stalin, söz konusu olanın Sovyet hükümetinin hayal kırıklığından ibaret olmadığını vurgular (çeviri).",
+      "reason": "Exact English wording of the opening clause is uncertain (published translations differ: 'the point here is not just the disappointment...' vs 'it is a question here not just of...'). Quote trimmed to the part whose wording is secure; the omitted idea is given as paraphrase in the context."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/films/1943-06.json",
+      "field": "scenes[6].lines[1].tr",
+      "before": "Müttefik baskısına direnir — ve Almanya'ya krom satmayı sürdürür.",
+      "after": "Müttefik baskısına direnir; Almanya'ya krom satmayı sürdürür.",
+      "reason": "Subtitle length: Turkish line was 111 characters; trimmed to stay within the 110-character limit (meaning unchanged)."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/films/1943-06.json",
+      "field": "scenes[3].lines[1] (speaker/type/sourceIds/en/tr)",
+      "before": "{\"speaker\": \"stalin\", \"type\": \"document\", \"sourceIds\": [\"g08-151\", \"g08-106\"], \"en\": \"… it is a question here not just of the disappointment of the Soviet Government,\", \"tr\": \"… burada söz konusu olan yalnızca Sovyet hükümetinin hayal kırıklığı değil,\"}",
+      "after": "{\"speaker\": \"narrator\", \"type\": \"narration\", \"en\": \"For Stalin, the issue is not only the Soviet government's disappointment:\", \"tr\": \"Stalin'e göre mesele yalnızca Sovyet hükümetinin hayal kırıklığı değildir:\"}",
+      "reason": "Exact English wording of the first clause of Stalin's 24 June 1943 letter is uncertain (published translations differ). Line changed to neutral narration (speaker narrator, sourceIds removed); the following document line trimmed to the portion whose wording is secure."
+    },
+    {
+      "chapter": "1943-06",
+      "file": "data/films/1943-06.json",
+      "field": "scenes[3].lines[2].en / .tr",
+      "before": "EN: \"but of the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.\" TR: \"müttefiklerine duyduğu güvenin korunmasıdır; bu güven ağır bir sınavdan geçmektedir.\"",
+      "after": "EN: \"…the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.\" TR: \"…müttefiklerine duyduğu güvenin korunması; bu güven ağır bir sınavdan geçmektedir.\"",
+      "reason": "Trimmed to the securely attested fragment of the quote (matches the on-screen letter text of the same scene); also brings the English line from 112 to under 110 characters."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.summary[0]",
+      "before": "with about 900,000 men and some 2,400 tanks and assault guns.",
+      "after": "with some 780,000–900,000 men and 2,400–2,900 tanks and assault guns (estimates vary).",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.summary[0]",
+      "before": "Almanya 5 Temmuz'da yaklaşık 900.000 asker ve 2.400 kadar tank ile hücum topuyla Kursk çevresindeki Sovyet çıkıntısına saldırdı.",
+      "after": "Almanya 5 Temmuz'da, tahminlere göre 780.000 ile 900.000 arasında asker ve 2.400 ile 2.900 arasında tank ve hücum topuyla Kursk çevresindeki Sovyet çıkıntısına saldırdı.",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.sections[0].paragraphs[3]",
+      "before": "Citadel began on 5 July with about 900,000 German troops, roughly 2,400 tanks and assault guns and more than 2,000 aircraft.",
+      "after": "Citadel began on 5 July with some 780,000–900,000 German troops, roughly 2,400–2,900 tanks and assault guns and about 2,000 aircraft (estimates vary).",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter). Aircraft: about 1,800-2,100 depending on source, so 'more than 2,000' softened to 'about 2,000'."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.sections[0].paragraphs[3]",
+      "before": "Citadel 5 Temmuz'da yaklaşık 900.000 Alman askeri, 2.400 kadar tank ve hücum topu ve 2.000'i aşkın uçakla başladı.",
+      "after": "Citadel 5 Temmuz'da, tahminlere göre 780.000 ile 900.000 arasında Alman askeri, 2.400 ile 2.900 arasında tank ve hücum topu ve 2.000 kadar uçakla başladı.",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter). Aircraft: about 1,800-2,100 depending on source, so 'more than 2,000' softened to 'about 2,000'."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.numbers[0].value",
+      "before": "≈ 900,000",
+      "after": "≈ 780,000–900,000",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.numbers[0].value",
+      "before": "≈ 900.000",
+      "after": "≈ 780.000–900.000",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.numbers[0].label",
+      "before": "with about 2,400 tanks and assault guns",
+      "after": "with some 2,400–2,900 tanks and assault guns (estimates vary)",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.numbers[0].label",
+      "before": "yanlarında 2.400 kadar tank ve hücum topu",
+      "after": "yanlarında 2.400 ile 2.900 arasında tank ve hücum topu (tahminler değişiyor)",
+      "reason": "Contested figure: about 900,000 men is the Soviet-era estimate; modern German and Western studies (Frieser; Glantz & House) give about 780,000 men. Tank and assault-gun totals are given between about 2,400 and 2,900. Now shown as ranges (also consistent with the June chapter)."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.keyDates[4].text",
+      "before": "Churchill pays tribute to Sikorski as 'a great Polish patriot and staunch ally'.",
+      "after": "Churchill pays tribute to Sikorski, calling his death 'one of the heaviest strokes we have sustained'.",
+      "reason": "Doubtful quotation: the wording 'a great Polish patriot and staunch ally' could not be confirmed as Churchill's words in the Commons on 6 July; replaced by the phrase from the same tribute already used in this chapter's voices and film."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.keyDates[4].text",
+      "before": "Sikorski'yi \"büyük bir Polonyalı yurtsever ve sadık bir müttefik\" olarak anar.",
+      "after": "Sikorski'yi anar ve ölümünü \"uğradığımız en ağır darbelerden biri\" olarak niteler.",
+      "reason": "Doubtful quotation: the wording 'a great Polish patriot and staunch ally' could not be confirmed as Churchill's words in the Commons on 6 July; replaced by the phrase from the same tribute already used in this chapter's voices and film."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.sections[2].paragraphs[1]",
+      "before": "More assault troops came ashore on the first day than would land in Normandy eleven months later.",
+      "after": "More divisions came ashore on the first day than would land in Normandy eleven months later.",
+      "reason": "Overstated: the documented claim is that more divisions (seven) were put ashore on the first day in Sicily than in Normandy; the number of men landed on D-Day in Normandy (about 156,000) was not smaller."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.sections[2].paragraphs[1]",
+      "before": "İlk gün karaya çıkan hücum birliklerinin sayısı, on bir ay sonra Normandiya'ya çıkacak olanlardan bile fazlaydı.",
+      "after": "İlk gün karaya çıkan tümen sayısı, on bir ay sonra Normandiya'ya çıkacak olandan bile fazlaydı.",
+      "reason": "Overstated: the documented claim is that more divisions (seven) were put ashore on the first day in Sicily than in Normandy; the number of men landed on D-Day in Normandy (about 156,000) was not smaller."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.sections[4].paragraphs[0]",
+      "before": "Air Marshal Arthur Harris of RAF Bomber Command chose it",
+      "after": "Arthur Harris, the head of RAF Bomber Command, chose it",
+      "reason": "Rank error: by 1943 Harris was Air Chief Marshal (as the November chapter correctly says), not Air Marshal; rank dropped and function stated instead."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.sections[4].paragraphs[0]",
+      "before": "RAF Bombardıman Komutanlığı'nın başındaki Hava Mareşali Arthur Harris,",
+      "after": "RAF Bombardıman Komutanlığı'nın başındaki Arthur Harris,",
+      "reason": "Rank error: by 1943 Harris was Air Chief Marshal (as the November chapter correctly says), not Air Marshal; rank dropped and function stated instead."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "On 30 June American troops had landed on New Georgia to capture the airfield at Munda.",
+      "after": "On 30 June American troops had begun landing in the New Georgia islands to capture the airfield at Munda.",
+      "reason": "Imprecise: on 30 June the landings were on Rendova and Vangunu in the New Georgia group; troops reached New Georgia island itself (Zanana) on 2 July. Reworded to 'began landing in the New Georgia islands'."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/months/1943-07.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "Munda'daki havaalanını ele geçirmek için Yeni Georgia Adası'na çıkmıştı.",
+      "after": "Munda'daki havaalanını ele geçirmek için Yeni Georgia adalarına çıkmaya başlamıştı.",
+      "reason": "Imprecise: on 30 June the landings were on Rendova and Vangunu in the New Georgia group; troops reached New Georgia island itself (Zanana) on 2 July. Reworded to 'began landing in the New Georgia islands'."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/films/1943-07.json",
+      "field": "scenes[3].lines[1].en",
+      "before": "More assault troops land on the first day than will land in Normandy a year later.",
+      "after": "More divisions land on the first day than will land in Normandy eleven months later.",
+      "reason": "Overstated: the documented claim is that more divisions (seven) were put ashore on the first day in Sicily than in Normandy; the number of men landed on D-Day in Normandy (about 156,000) was not smaller. Also 'a year later' corrected: 10 July 1943 to 6 June 1944 is eleven months."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/films/1943-07.json",
+      "field": "scenes[3].lines[1].tr",
+      "before": "İlk gün karaya çıkan hücum askeri, bir yıl sonra Normandiya'ya çıkacak olandan bile fazladır.",
+      "after": "İlk gün karaya çıkan tümen sayısı, on bir ay sonra Normandiya'ya çıkacak olandan bile fazladır.",
+      "reason": "Overstated: the documented claim is that more divisions (seven) were put ashore on the first day in Sicily than in Normandy; the number of men landed on D-Day in Normandy (about 156,000) was not smaller. Also 'a year later' corrected: 10 July 1943 to 6 June 1944 is eleven months."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/films/1943-07.json",
+      "field": "scenes[5].lines[0].en",
+      "before": "I assume the military government of the country, with full powers.",
+      "after": "I assume the military government of the country,",
+      "reason": "Subtitle length: English line was 112 characters. The verbatim quote is unchanged; 'with full powers.' moved to the next line of the same speaker."
+    },
+    {
+      "chapter": "1943-07",
+      "file": "data/films/1943-07.json",
+      "field": "scenes[5].lines[1].en",
+      "before": "The war continues.",
+      "after": "with full powers. The war continues.",
+      "reason": "Subtitle length: English line was 112 characters. The verbatim quote is unchanged; 'with full powers.' moved to the next line of the same speaker."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "en.sections[6].paragraphs[1]",
+      "before": "and introduce the death penalty for sabotage, to be enforced by Danish courts.",
+      "after": "and introduce the death penalty for sabotage.",
+      "reason": "Doubtful detail: which courts were to try sabotage cases under the 28 August ultimatum could not be confirmed (accounts differ); the undisputed demands are kept and the court detail removed."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "tr.sections[6].paragraphs[1]",
+      "before": "sabotaja ölüm cezası getirilecek ve bu cezaları Danimarka mahkemeleri uygulayacaktı.",
+      "after": "sabotaja ölüm cezası getirilecekti.",
+      "reason": "Doubtful detail: which courts were to try sabotage cases under the 28 August ultimatum could not be confirmed (accounts differ); the undisputed demands are kept and the court detail removed."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "en.sections[5].paragraphs[2]",
+      "before": "one of its last victims were Jews from Białystok.",
+      "after": "among its last victims were Jews from Białystok.",
+      "reason": "Ungrammatical ('one of its last victims were'); corrected without change of meaning."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "tr.sections[5].paragraphs[2]",
+      "before": "son kurbanlarından biri Białystok Yahudileriydi.",
+      "after": "son kurbanları arasında Białystok Yahudileri de vardı.",
+      "reason": "Ungrammatical ('one of its last victims were'); corrected without change of meaning."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "the long jungle fight on New Georgia ended with the capture of the Munda airfield on 5 August.",
+      "after": "the long jungle fight for Munda on New Georgia ended with the capture of its airfield on 5 August.",
+      "reason": "Imprecise: fighting on New Georgia went on after Munda airfield fell on 5 August (mopping-up, Bairoko, until late August); what ended on 5 August was the fight for Munda."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "Yeni Georgia'daki uzun orman savaşı, 5 Ağustos'ta Munda havaalanının ele geçirilmesiyle sona erdi.",
+      "after": "Yeni Georgia'da Munda için verilen uzun orman savaşı, 5 Ağustos'ta havaalanının ele geçirilmesiyle sona erdi.",
+      "reason": "Imprecise: fighting on New Georgia went on after Munda airfield fell on 5 August (mopping-up, Bairoko, until late August); what ended on 5 August was the fight for Munda."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/films/1943-08.json",
+      "field": "scenes[3].caption.en",
+      "before": "SICILY → LONDON · 17 AUGUST 1943",
+      "after": "SICILY → QUEBEC · 17 AUGUST 1943",
+      "reason": "Wrong place: on 17 August 1943 Churchill was in Quebec for the Quadrant conference, where Alexander's signal reached him; not London."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/films/1943-08.json",
+      "field": "scenes[3].caption.tr",
+      "before": "SİCİLYA → LONDRA · 17 AĞUSTOS 1943",
+      "after": "SİCİLYA → QUEBEC · 17 AĞUSTOS 1943",
+      "reason": "Wrong place: on 17 August 1943 Churchill was in Quebec for the Quadrant conference, where Alexander's signal reached him; not London."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "en.keyDates[3].text",
+      "before": "commanded by Lieutenant John F. Kennedy;",
+      "after": "commanded by Lieutenant (junior grade) John F. Kennedy;",
+      "reason": "Rank imprecise: in August 1943 Kennedy was a Lieutenant (junior grade), promoted to full lieutenant only in October 1943; the equivalent Turkish naval rank is Üsteğmen."
+    },
+    {
+      "chapter": "1943-08",
+      "file": "data/months/1943-08.json",
+      "field": "tr.keyDates[3].text",
+      "before": "Teğmen John F. Kennedy komutasındaki",
+      "after": "Üsteğmen John F. Kennedy komutasındaki",
+      "reason": "Rank imprecise: in August 1943 Kennedy was a Lieutenant (junior grade), promoted to full lieutenant only in October 1943; the equivalent Turkish naval rank is Üsteğmen."
+    },
+    {
+      "chapter": "1943-09",
+      "file": "data/months/1943-09.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "killed Gandin on 24 September, together with most of his officers,",
+      "after": "killed Gandin on 24 September, together with many of his officers,",
+      "reason": "Doubtful: on 24 September Gandin was shot together with well over a hundred officers (figures of roughly 130-190 are given for the Casetta Rossa executions), out of some 500 in the division; 'most of his officers' is not established. Softened to 'many'."
+    },
+    {
+      "chapter": "1943-09",
+      "file": "data/months/1943-09.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "24 Eylül'de Gandin'i ve subaylarının çoğunu idam etti;",
+      "after": "24 Eylül'de Gandin'i ve subaylarının birçoğunu idam etti;",
+      "reason": "Doubtful: on 24 September Gandin was shot together with well over a hundred officers (figures of roughly 130-190 are given for the Casetta Rossa executions), out of some 500 in the division; 'most of his officers' is not established. Softened to 'many'."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "en.summary[1]",
+      "before": "the Albanian-born valet of the British ambassador",
+      "after": "the ethnic Albanian valet of the British ambassador",
+      "reason": "Imprecise: Elyesa Bazna was born in Pristina (then Ottoman, today Kosovo), of Albanian origin, not in Albania (the Turkish text already said 'Arnavut asıllı')."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "en.sections[1].paragraphs[4]",
+      "before": "It was the largest successful escape from a Nazi death camp.",
+      "after": "It was one of the largest escapes from a Nazi death camp.",
+      "reason": "Contested superlative: the Treblinka revolt of August 1943 produced a comparable number of escapees and survivors, so 'the largest successful escape' is disputed. Softened to 'one of the largest'."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "tr.sections[1].paragraphs[4]",
+      "before": "Bu, bir Nazi imha kampından gerçekleştirilen en büyük başarılı kaçıştı.",
+      "after": "Bu, Nazi imha kamplarından gerçekleştirilen en büyük kaçışlardan biriydi.",
+      "reason": "Contested superlative: the Treblinka revolt of August 1943 produced a comparable number of escapees and survivors, so 'the largest successful escape' is disputed. Softened to 'one of the largest'."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "en.sections[1].paragraphs[4]",
+      "before": "Days later, on 3 November,",
+      "after": "A few weeks later, on 3 November,",
+      "reason": "Timing: Aktion Erntefest (3 November) came about three weeks after the Sobibor revolt (14 October), not 'days later'."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "tr.sections[1].paragraphs[4]",
+      "before": "Birkaç gün sonra, 3 Kasım'da",
+      "after": "Birkaç hafta sonra, 3 Kasım'da",
+      "reason": "Timing: Aktion Erntefest (3 November) came about three weeks after the Sobibor revolt (14 October), not 'days later'."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": "the Germans retook Kos on 3–4 October;",
+      "after": "the Germans took Kos on 3–4 October;",
+      "reason": "Wording error: Kos had never been in German hands before October 1943 (it was Italian, then British), so the Germans 'took' rather than 'retook' it."
+    },
+    {
+      "chapter": "1943-10",
+      "file": "data/months/1943-10.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Almanlar 3-4 Ekim'de İstanköy'ü geri aldı;",
+      "after": "Almanlar 3-4 Ekim'de İstanköy'ü ele geçirdi;",
+      "reason": "Wording error: Kos had never been in German hands before October 1943 (it was Italian, then British), so the Germans 'took' rather than 'retook' it."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.summary[1]",
+      "before": "in 76 hours more than 1,000 US Marines and almost the entire Japanese garrison",
+      "after": "in 76 hours about 1,000 Americans and almost the entire Japanese garrison",
+      "reason": "Imprecise and inconsistent with the chapter's own section text: about 1,000 Americans (Marines and Navy personnel) were killed at Tarawa; 'more than 1,000 US Marines' overstated the Marine figure."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.summary[1]",
+      "before": "76 saat içinde 1.000'i aşkın ABD deniz piyadesi ve",
+      "after": "76 saat içinde 1.000 kadar Amerikalı ve",
+      "reason": "Imprecise and inconsistent with the chapter's own section text: about 1,000 Americans (Marines and Navy personnel) were killed at Tarawa; 'more than 1,000 US Marines' overstated the Marine figure."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.keyDates[9].text",
+      "before": "The Red Army liberates Zhitomir, west of Kiev.",
+      "after": "Around 12–13 November the Red Army liberates Zhitomir, west of Kiev.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.keyDates[9].text",
+      "before": "Kızıl Ordu, Kiev'in batısındaki Jitomir'i kurtarır.",
+      "after": "12-13 Kasım sıralarında Kızıl Ordu, Kiev'in batısındaki Jitomir'i kurtarır.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.keyDates[13].text",
+      "before": "German counter-attacks recapture Zhitomir.",
+      "after": "Around 19–20 November German counter-attacks recapture Zhitomir.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.keyDates[13].text",
+      "before": "Alman karşı saldırıları Jitomir'i geri alır.",
+      "after": "19-20 Kasım sıralarında Alman karşı saldırıları Jitomir'i geri alır.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "taking the rail junction of Fastov and, on 13 November, the city of Zhitomir.",
+      "after": "taking the rail junction of Fastov and, around 12–13 November, the city of Zhitomir.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "Fastov demiryolu kavşağını ve 13 Kasım'da Jitomir kentini aldı.",
+      "after": "Fastov demiryolu kavşağını ve 12-13 Kasım sıralarında Jitomir kentini aldı.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "and retook Zhitomir on 19 November.",
+      "after": "and retook Zhitomir around 19–20 November.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "ve 19 Kasım'da Jitomir'i geri aldı.",
+      "after": "ve 19-20 Kasım sıralarında Jitomir'i geri aldı.",
+      "reason": "Doubtful exact dates: accounts give 12 or 13 November for the Soviet capture of Zhitomir and 19 or 20 November for the German recapture. Given as ranges."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "en.turkey.paragraphs[2]",
+      "before": "and, three months later, Bolu–Gerede in February 1944.",
+      "after": "and, just over two months later, Bolu–Gerede in February 1944.",
+      "reason": "Wrong interval: the Bolu–Gerede earthquake (1 February 1944) came just over two months after Tosya–Ladik (26 November 1943), not three months."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/months/1943-11.json",
+      "field": "tr.turkey.paragraphs[2]",
+      "before": "ve üç ay sonra, Şubat 1944'teki Bolu-Gerede depremi.",
+      "after": "ve bundan iki ayı biraz aşkın bir süre sonra, Şubat 1944'teki Bolu-Gerede depremi.",
+      "reason": "Wrong interval: the Bolu–Gerede earthquake (1 February 1944) came just over two months after Tosya–Ladik (26 November 1943), not three months."
+    },
+    {
+      "chapter": "1943-11",
+      "file": "data/films/1943-11.json",
+      "field": "scenes[6].lines[2].en",
+      "before": "And they decide to summon Turkey's President İnönü to Cairo.",
+      "after": "And they decide to invite Turkey's President İnönü to Cairo.",
+      "reason": "Wording: Roosevelt and Churchill invited İnönü (as the month text and the Turkish subtitle 'davet etmeye' say); 'summon' misstated the relationship. Turkish unchanged."
+    }
+  ],
+  "notes": [
+    "Scope: data/months/1943-03 … 1943-11 and data/films/1943-03 … 1943-11. English text was checked claim by claim (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters), roughly 1,800 distinct factual claims in all (about 200 per chapter), plus about 150 film lines and captions. The Turkish text was cross-checked against the English: numbers and dates were compared field by field, and every Turkish 'turkey' section was read in full. Every correction was applied to both languages. JSON structure and item counts are unchanged, keyDates stay in chronological order, and every edited file passes python3 -m json.tool. No web access was available, so all checks rest on established historiography known to the checker.",
+    "Quotations and film lines of type quote/reported/document were checked and kept as genuine and correctly attributed: Admiralty Naval Staff verdict on March 1943; Rosenstrasse chant; Churchill 'cradle to the grave' (21 Mar 1943); Hitler Operations Order No. 6 'beacon' (15 Apr 1943); Ribbentrop to Horthy per Schmidt minutes (17 Apr 1943); Halsey 'peacock' signal; Anielewicz letter of 23 Apr 1943 (translation); Alexander 'Tunisian campaign is over' (13 May); Hitler to Guderian 'stomach turns over' (Guderian memoir); Zygielbojm farewell letter; Stroop report title; Dönitz 'We had lost the Battle of the Atlantic' (memoir); Himmler Ostland order (21 Jun); Katzmann report title; Badoglio proclamations (25 Jul, 8 Sep); Victor Emmanuel to Mussolini (as recounted by Mussolini, typed 'reported'); FDR 'first crack in the Axis' (28 Jul); Alexander 'last German soldier flung out of Sicily' (17 Aug); Eisenhower reprimand to Patton (17 Aug); Quebec Agreement clauses (19 Aug); Eisenhower armistice broadcast (8 Sep); Cunningham 'under the guns of the fortress of Malta' (11 Sep); Churchill 'Improvise and dare' telegram; Himmler Posen speech (NCA translation of 1919-PS); Churchill Azores statement (12 Oct); Four-Nation Declaration and Declaration on Austria (30 Oct); Moscow Statement on Atrocities; Hitler Directive No. 51; Harris minute of 3 Nov; Hull to Congress (18 Nov); Shoup situation report; Cairo Declaration clause.",
+    "One quotation was changed: in June, the opening clause of Stalin's letter of 24 June 1943 has different wordings in different published translations. The voice was trimmed to the fragment whose wording is secure, and the uncertain film line was turned into narration with its sourceIds removed.",
+    "Kept, but should be checked against the source when one is available: July voices[1] and the July film Commons line, Churchill's 'His death in the air crash at Gibraltar was one of the heaviest strokes we have sustained' (tribute of 6 July 1943). It is believed to be genuine but could not be re-verified here. The doubtful keyDate phrase 'a great Polish patriot and staunch ally' was replaced by it.",
+    "Doubtful details left unchanged because they are defensible and no better figure was certain: March keyDates[18] and section: the date of Peshev's protest letter is given as 19 March (some accounts date the letter 17 March and its delivery 19 March). May sections[3]: Stroop's claimed German losses of '16 dead and 85 wounded' (secondary sources also cite 17 dead and 93 wounded). June keyDates[5] and section: 'Comintern formally dissolved' on 10 June (some accounts put the final ECCI announcement on 8 June). July keyDates/section: Kiska evacuated 29 July, which is the Japanese date (28 July by US local reckoning). July section: 'some 60,000 German troops' in Sicily counts reinforcements (about 30,000–40,000 at the landing). September section: Cassibile signing 'in an olive grove' (sometimes described as an almond grove). November section: Royal Navy lost 'six destroyers' in the Aegean campaign (counts vary with whether Greek ships are included). November keyDates[15]: Shoup's report dated 21 November.",
+    "Rank and title checks: Wavell is Field Marshal from 1 January 1943 (fixed in June), Harris is Air Chief Marshal in 1943 (July wording fixed), and Kennedy is Lieutenant (junior grade) in August 1943 (fixed). 'Colonel' for Gersdorff and Tresckow in March 1943 follows common usage and was left unchanged.",
+    "In several July–November paragraphs the Turkish text has extra interpretive sentences with no English counterpart, for example on Bose's INA reaching the Indian border in 1944, the Treblinka memorial stones, Churchill staying at the British Legation in Tehran, and Philippine guerrillas. They were checked and no factual errors were found, so they were left in place. Those paragraphs are therefore not strictly sentence-for-sentence equivalent between EN and TR.",
+    "Film subtitle lengths: five pre-existing lines of 111–112 characters were brought within 110 without changing their meaning (1943-03 TR, 1943-05 TR, 1943-06 TR, 1943-06 EN Stalin line, 1943-07 EN Badoglio line). The Badoglio fix only moved 'with full powers.' to the next line of the same speaker, so the quote text is unchanged. No subtitle now exceeds 110 characters in the nine films.",
+    "Tone rules were respected: atrocity passages were edited only where a fact needed correcting (Kefalonia 'most' → 'many' officers; Bulgarian-zone deportation routes; Berlin hidden survivors; Erntefest timing), and no text was expanded."
+  ]
+}

@@ -67,22 +67,22 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "letter",
+      "params": { "medium": "telegraph", "setting": "green",
         "text": { "en": "…THE PRESERVATION OF ITS CONFIDENCE IN ITS ALLIES, A CONFIDENCE WHICH IS BEING SUBJECTED TO SEVERE STRESS.",
                   "tr": "…MÜTTEFİKLERİNE DUYDUĞU GÜVENİN KORUNMASI; BU GÜVEN AĞIR BİR SINAVDAN GEÇMEKTEDİR." } },
       "caption": { "en": "MOSCOW — LONDON · 24 JUNE 1943", "tr": "MOSKOVA — LONDRA · 24 HAZİRAN 1943" },
       "characters": ["stalin", "churchill"],
-      "action": "In the Kremlin, Stalin signs a letter under a green-shaded lamp; days later Churchill reads it at the window of Downing Street, his cigar gone cold.",
+      "action": "In the Kremlin, Stalin's message is cabled to London under a green-shaded lamp; days later Churchill reads it at the window of Downing Street, his cigar gone cold.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "Told there will be no invasion of France before 1944, Stalin writes to Churchill:",
           "tr": "Fransa'ya 1944'ten önce çıkarma yapılmayacağını öğrenen Stalin, Churchill'e yazar:" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "For Stalin, the issue is not only the Soviet government's disappointment:",
+          "tr": "Stalin'e göre mesele yalnızca Sovyet hükümetinin hayal kırıklığı değildir:" },
         { "speaker": "stalin", "type": "document", "sourceIds": ["g08-151", "g08-106"],
-          "en": "… it is a question here not just of the disappointment of the Soviet Government,",
-          "tr": "… burada söz konusu olan yalnızca Sovyet hükümetinin hayal kırıklığı değil," },
-        { "speaker": "stalin", "type": "document", "sourceIds": ["g08-151", "g08-106"],
-          "en": "but of the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
-          "tr": "müttefiklerine duyduğu güvenin korunmasıdır; bu güven ağır bir sınavdan geçmektedir." }
+          "en": "…the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
+          "tr": "…müttefiklerine duyduğu güvenin korunması; bu güven ağır bir sınavdan geçmektedir." }
       ]
     },
     {
@@ -130,7 +130,7 @@
           "tr": "20 Haziran. Türkiye'nin kuzeybatısında Adapazarı ve Hendek'i bir deprem vurur. Birkaç yüz kişi ölür." },
         { "speaker": "narrator", "type": "narration",
           "en": "Neutral Turkey resists Allied pressure to join the war — and keeps selling chromite to Germany.",
-          "tr": "Tarafsız Türkiye, savaşa girmesi için yapılan Müttefik baskısına direnir — ve Almanya'ya krom satmayı sürdürür." }
+          "tr": "Tarafsız Türkiye, savaşa girmesi için yapılan Müttefik baskısına direnir; Almanya'ya krom satmayı sürdürür." }
       ]
     }
   ],

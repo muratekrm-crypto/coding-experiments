@@ -248,15 +248,15 @@
     {
       "kit": "telegram",
       "params": {
-        "medium": "telegraph",
+        "medium": "telegraph", "setting": "field",
         "text": {
           "en": "By 10 a.m. this morning, August 17, 1943, the last German soldier was flung out of Sicily and the whole island is now in our hands.",
           "tr": "Bu sabah, 17 Ağustos 1943 saat 10.00 itibarıyla son Alman askeri Sicilya'dan atılmıştır ve bütün ada artık elimizdedir."
         }
       },
       "caption": {
-        "en": "SICILY → LONDON · 17 AUGUST 1943",
-        "tr": "SİCİLYA → LONDRA · 17 AĞUSTOS 1943"
+        "en": "SICILY → QUEBEC · 17 AUGUST 1943",
+        "tr": "SİCİLYA → QUEBEC · 17 AĞUSTOS 1943"
       },
       "characters": [
         "alexander"

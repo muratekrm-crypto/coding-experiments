@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'map', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 
@@ -17,7 +17,7 @@
   }
   function fontsReady() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    const faces = ['600 88px Cinzel', '500 34px Cinzel', '700 30px "Courier Prime"', '400 22px "Courier Prime"', 'italic 400 28px "Source Serif 4"', '400 34px "Source Serif 4"', '600 34px "Source Serif 4"', '700 34px "Source Sans 3"'];
+    const faces = ['600 88px Cinzel', '500 34px Cinzel', '700 30px "Courier Prime"', '400 22px "Courier Prime"', 'italic 400 28px "Source Serif 4"', '400 34px "Source Serif 4"', '600 34px "Source Serif 4"', '700 34px "Source Sans 3"', '400 40px "Cedarville Cursive"'];
     return Promise.all(faces.map((f) => document.fonts.load(f).catch(() => null)));
   }
   App.loadEngine = function () {

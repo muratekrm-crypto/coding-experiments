@@ -81,7 +81,7 @@
       "action": "Destroyers race through snow squalls between steep white mountains; a battleship's great guns flash at the head of the fjord.",
       "lines": [
         { "speaker": "narrator", "type": "narration", "en": "10 April: British destroyers strike at Narvik through a snowstorm.", "tr": "10 Nisan: İngiliz muhripleri kar fırtınasının içinden Narvik'e saldırır." },
-        { "speaker": "narrator", "type": "narration", "en": "13 April: the battleship Warspite returns and destroys the eight remaining German destroyers.", "tr": "13 Nisan: Warspite zırhlısı geri döner ve kalan sekiz Alman muhribini yok eder." },
+        { "speaker": "narrator", "type": "narration", "en": "13 April: the battleship Warspite leads a new attack that destroys the eight remaining German destroyers.", "tr": "13 Nisan: Warspite zırhlısının önderliğindeki yeni bir saldırı, kalan sekiz Alman muhribini yok eder." },
         { "speaker": "narrator", "type": "narration", "en": "But on land, Allied troops without skis or air cover are pushed back and withdrawn.", "tr": "Ama karada, kayakları ve hava desteği olmayan Müttefik birlikleri geri püskürtülür ve çekilir." }
       ]
     },

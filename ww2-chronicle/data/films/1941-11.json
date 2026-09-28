@@ -44,7 +44,7 @@
       "action": "Frost creeps across the dark map from the north. Grey arrows curl round Moscow from the north-west and the south, stab towards Tikhvin near Lake Ladoga and sweep across the Crimea to Kerch; one reaches Rostov — then a Soviet arrow drives it back.",
       "lines": [
         {"speaker": "narrator", "type": "narration", "en": "November 1941. The mud freezes, and Hitler orders a last drive on Moscow.", "tr": "Kasım 1941. Çamur donar; Hitler, Moskova'ya son bir taarruz emreder."},
-        {"speaker": "narrator", "type": "narration", "en": "In the south the Germans take the Crimea and Rostov — but on 29 November Rostov is retaken.", "tr": "Güneyde Almanlar Kırım'ı ve Rostov'u alır; ama 29 Kasım'da Kızıl Ordu Rostov'u geri alır."}
+        {"speaker": "narrator", "type": "narration", "en": "In the south the Germans take most of the Crimea and Rostov — but on 29 November Rostov is retaken.", "tr": "Güneyde Almanlar Kırım'ın büyük bölümünü ve Rostov'u alır; ama 29 Kasım'da Kızıl Ordu Rostov'u geri alır."}
       ]
     },
     {

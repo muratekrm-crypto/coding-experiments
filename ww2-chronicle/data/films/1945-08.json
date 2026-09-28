@@ -27,8 +27,8 @@
           "en": "August 1945. Japan's cities burn under American bombers, but Tokyo still refuses to surrender.",
           "tr": "Ağustos 1945. Japon şehirleri Amerikan bombaları altında yanıyor, ama Tokyo hâlâ teslim olmayı reddediyor." },
         { "speaker": "narrator", "type": "narration",
-          "en": "Before dawn on 6 August, a lone B-29 named Enola Gay takes off from Tinian carrying one bomb.",
-          "tr": "6 Ağustos'ta şafaktan önce, Enola Gay adlı tek bir B-29 tek bir bombayla Tinian'dan havalanır." }
+          "en": "Before dawn on 6 August, the B-29 Enola Gay takes off from Tinian carrying a single bomb.",
+          "tr": "6 Ağustos'ta şafaktan önce Enola Gay adlı B-29, tek bir bombayla Tinian'dan havalanır." }
       ]
     },
     {
@@ -93,7 +93,7 @@
     {
       "kit": "conference",
       "params": { "room": "bunker", "action": "discussion", "time": "night" },
-      "caption": { "en": "TOKYO · PALACE AIR-RAID SHELTER · 10 AUGUST 1945, 02:00", "tr": "TOKYO · SARAY SIĞINAĞI · 10 AĞUSTOS 1945, 02.00" },
+      "caption": { "en": "TOKYO · 10–12 AUGUST 1945", "tr": "TOKYO · 10–12 AĞUSTOS 1945" },
       "characters": ["hirohito", "suzuki", "togo", "anami"],
       "action": "A cramped, humid bunker lit by a single lamp. Ministers in uniform and dark suits sit in rigid rows; the Emperor sits apart at the head. Suzuki rises and bows; the Emperor speaks, and several men bow their heads.",
       "lines": [
@@ -153,7 +153,7 @@
           "tr": "Japonya bugün teslim oldu. Düşmanlarımızın sonuncusu da yere serildi." },
         { "speaker": "narrator", "type": "narration",
           "en": "Yet in Manchuria, Korea, Sakhalin and the Kurils the Red Army fights on. Asia's future is undecided.",
-          "tr": "Ama Mançurya'da, Kore'de, Sahalin'de ve Kurillerde Kızıl Ordu savaşmayı sürdürür. Asya'nın geleceği belirsizdir." }
+          "tr": "Ama Mançurya, Kore, Sahalin ve Kurillerde Kızıl Ordu savaşmayı sürdürür. Asya'nın geleceği belirsizdir." }
       ]
     }
   ],

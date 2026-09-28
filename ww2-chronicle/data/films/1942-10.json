@@ -61,7 +61,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter", "text": { "en": "COMMANDO ORDER — 18 OCTOBER 1942 — TOP SECRET", "tr": "KOMANDO EMRİ — 18 EKİM 1942 — ÇOK GİZLİ" } },
+      "params": { "medium": "typewriter", "setting": "office", "stamp": "GEHEIME KOMMANDOSACHE", "text": { "en": "COMMANDO ORDER — 18 OCTOBER 1942 — TOP SECRET", "tr": "KOMANDO EMRİ — 18 EKİM 1942 — ÇOK GİZLİ" } },
       "caption": { "en": "FÜHRER HEADQUARTERS · 18 OCTOBER 1942", "tr": "FÜHRER KARARGÂHI · 18 EKİM 1942" },
       "characters": ["hitler"],
       "action": "A typewriter hammers out a short order under a desk lamp; a hand stamps it ‘Geheime Kommandosache’.",

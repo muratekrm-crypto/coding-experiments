@@ -47,7 +47,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype",
+      "params": { "medium": "teletype", "setting": "tunnel",
         "text": { "en": "WITH BROKEN HEART AND HEAD BOWED IN SADNESS BUT NOT IN SHAME …",
                   "tr": "KIRIK BİR KALPLE, ÜZÜNTÜYLE AMA UTANÇLA DEĞİL, BAŞIM ÖNÜMDE …" } },
       "caption": { "en": "CORREGIDOR · 6 MAY 1942", "tr": "CORREGIDOR · 6 MAYIS 1942" },

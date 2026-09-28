@@ -1,0 +1,599 @@
+{
+  "checked": [
+    "1940-12",
+    "1941-01",
+    "1941-02",
+    "1941-03",
+    "1941-04",
+    "1941-05",
+    "1941-06",
+    "1941-07",
+    "1941-08"
+  ],
+  "corrections": [
+    {
+      "chapter": "1940-12",
+      "file": "data/months/1940-12.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "On the night of 7–8 December the British moved forward across the desert",
+      "after": "On 7–8 December the British moved forward across the desert",
+      "reason": "The force moved up over 7-8 December and into its attack positions on the night of 8-9 December; the specific 'night of 7-8' timing is doubtful, so the wording was softened."
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/months/1940-12.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "7'yi 8 Aralık'a bağlayan gece İngilizler çölde ilerledi",
+      "after": "7–8 Aralık'ta İngilizler çölde ilerledi",
+      "reason": "The force moved up over 7-8 December and into its attack positions on the night of 8-9 December; the specific 'night of 7-8' timing is doubtful, so the wording was softened. (TR equivalent)"
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/months/1940-12.json",
+      "field": "en.sections[3].paragraphs[2]",
+      "before": "Churchill sent word that St Paul's must be saved at all costs.",
+      "after": "According to widely repeated accounts, Churchill sent word that St Paul's must be saved at all costs.",
+      "reason": "The 'St Paul's must be saved at all costs' message is widely repeated but rests on secondary/anecdotal accounts, not on a documented text; attribution hedged."
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/months/1940-12.json",
+      "field": "tr.sections[3].paragraphs[2]",
+      "before": "Churchill, Aziz Pavlus'un ne pahasına olursa olsun kurtarılması gerektiği haberini gönderdi.",
+      "after": "Sıkça aktarılan anlatımlara göre Churchill, Aziz Pavlus'un ne pahasına olursa olsun kurtarılması gerektiği haberini gönderdi.",
+      "reason": "The 'St Paul's must be saved at all costs' message is widely repeated but rests on secondary/anecdotal accounts, not on a documented text; attribution hedged. (TR equivalent)"
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/months/1940-12.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Çoğu çocuk olmak üzere 200'ü aşkın kişi boğuldu.",
+      "after": "Aralarında çok sayıda çocuğun da bulunduğu 200'ü aşkın kişi boğuldu.",
+      "reason": "TR said 'most of them children' (çoğu çocuk); the dead (200+) included some 70 children. EN correctly says 'many of them children'; TR aligned with EN."
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/films/1940-12.json",
+      "field": "scenes[4].lines[1].tr",
+      "before": "Filistin'e gitmeye çalışan, çoğu çocuk 200'ü aşkın Yahudi mülteci boğulur.",
+      "after": "Filistin'e gitmeye çalışan 200'ü aşkın Yahudi mülteci boğulur; aralarında çok sayıda çocuk vardır.",
+      "reason": "TR said 'most of them children' (çoğu çocuk); the dead (200+) included some 70 children. EN correctly says 'many of them children'; TR aligned with EN. (film subtitle)"
+    },
+    {
+      "chapter": "1940-12",
+      "file": "data/films/1940-12.json",
+      "field": "scenes[5].lines[0]",
+      "before": "{ \"speaker\": \"churchill\", \"type\": \"reported\", \"sourceIds\": [\"g03-003\", \"g03-034\"], \"en\": \"St Paul's must be saved at all costs.\", \"tr\": \"Aziz Pavlus ne pahasına olursa olsun kurtarılmalı.\" }",
+      "after": "{ \"speaker\": \"narrator\", \"type\": \"narration\", \"en\": \"Churchill reportedly sends word: St Paul's must be saved at all costs.\", \"tr\": \"Anlatılanlara göre Churchill haber gönderir: Aziz Pavlus ne pahasına olursa olsun kurtarılmalı.\" }",
+      "reason": "Line typed 'reported' but the wording is not documented in a reliable witness record or memoir (anecdotal, widely repeated); converted to hedged neutral narration, speaker set to narrator, line sourceIds removed."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.keyDates[16].text",
+      "before": "British and Indian troops under General William Platt enter Eritrea at Kassala, which the Italians abandoned the day before.",
+      "after": "British and Indian troops under General William Platt reoccupy Kassala in Sudan, which the Italians abandoned the day before, and cross into Eritrea in pursuit.",
+      "reason": "Kassala is in Sudan (occupied by Italy in July 1940), not in Eritrea; Platt's troops reoccupied it on 19 January and then crossed into Eritrea, as the section text correctly states."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.keyDates[16].text",
+      "before": "General William Platt komutasındaki İngiliz ve Hint birlikleri, İtalyanların bir gün önce boşalttığı Kassala'dan Eritre'ye girer.",
+      "after": "General William Platt komutasındaki İngiliz ve Hint birlikleri, İtalyanların bir gün önce boşalttığı Sudan'daki Kassala'yı geri alır ve çekilen İtalyanları izleyerek Eritre'ye girer.",
+      "reason": "Aligned with the EN correction (Kassala is in Sudan)."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "because of his bristling red beard",
+      "after": "because of his bristling beard",
+      "reason": "The colour of Bergonzoli's beard ('red') is not established in reliable sources; detail removed."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "gür kızıl sakalı yüzünden",
+      "after": "gür sakalı yüzünden",
+      "reason": "The colour of Bergonzoli's beard ('red') is not established in reliable sources; detail removed. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[1].paragraphs[1]",
+      "before": "HMS Illustrious, the newest British aircraft carrier,",
+      "after": "HMS Illustrious, one of Britain's newest aircraft carriers,",
+      "reason": "Illustrious (commissioned May 1940) was not the newest British carrier in January 1941: her sister HMS Formidable was commissioned in November 1940."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[1].paragraphs[1]",
+      "before": "en yeni İngiliz uçak gemisi HMS Illustrious da vardı",
+      "after": "İngiltere'nin en yeni uçak gemilerinden HMS Illustrious da vardı",
+      "reason": "Illustrious (commissioned May 1940) was not the newest British carrier in January 1941: her sister HMS Formidable was commissioned in November 1940. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[4].paragraphs[3]",
+      "before": "arrived in Britain on 9 January and stayed for more than a month",
+      "after": "arrived in Britain on 9 January and stayed for about a month",
+      "reason": "Hopkins left Britain in early February (c. 8-10 February); 'more than a month' is doubtful, softened to 'about a month'."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[4].paragraphs[3]",
+      "before": "9 Ocak'ta İngiltere'ye geldi ve bir aydan fazla kaldı",
+      "after": "9 Ocak'ta İngiltere'ye geldi ve bir ay kadar kaldı",
+      "reason": "Hopkins left Britain in early February (c. 8-10 February); 'more than a month' is doubtful, softened to 'about a month'. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[5].paragraphs[0]",
+      "before": "Even before the rebellion itself began on 21 January, gangs of Legionaries",
+      "after": "As the rebellion began on 21 January, gangs of Legionaries",
+      "reason": "The Bucharest pogrom took place during the Legionnaires' rebellion of 21-23 January, not before it; the claim that the attacks began before the revolt is unsupported."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[5].paragraphs[0]",
+      "before": "İsyanın kendisi 21 Ocak'ta başlamadan önce bile Lejyoner çeteleri",
+      "after": "İsyan 21 Ocak'ta başlarken Lejyoner çeteleri",
+      "reason": "The Bucharest pogrom took place during the Legionnaires' rebellion of 21-23 January, not before it; the claim that the attacks began before the revolt is unsupported. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[6].paragraphs[1]",
+      "before": "The commander of the New Fourth Army, Ye Ting, was detained when he went to negotiate, and its political commissar, Xiang Ying, was killed; only about 2,000 people broke out.",
+      "after": "The commander of the New Fourth Army, Ye Ting, was detained when he went to negotiate; its deputy commander, Xiang Ying, escaped the encirclement but was killed some weeks later. Only about 2,000 people broke out.",
+      "reason": "Xiang Ying was the New Fourth Army's deputy commander (and its senior party leader). He escaped the January encirclement and was killed in March 1941 by one of his own aides; he was not killed in the fighting."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[6].paragraphs[1]",
+      "before": "Yeni Dördüncü Ordu'nun komutanı Ye Ting müzakereye gittiğinde alıkonuldu, siyasi komiseri Xiang Ying öldürüldü; kuşatmayı ancak 2 bin kadar kişi yarabildi.",
+      "after": "Yeni Dördüncü Ordu'nun komutanı Ye Ting müzakereye gittiğinde alıkonuldu; komutan yardımcısı Xiang Ying kuşatmadan kurtuldu, ama birkaç hafta sonra öldürüldü. Kuşatmayı ancak 2 bin kadar kişi yarabildi.",
+      "reason": "Xiang Ying was the New Fourth Army's deputy commander (and its senior party leader). He escaped the January encirclement and was killed in March 1941 by one of his own aides; he was not killed in the fighting. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.sections[6].paragraphs[2]",
+      "before": "Thailand's leader, Field Marshal Plaek Phibunsongkhram,",
+      "after": "Thailand's leader, Prime Minister Plaek Phibunsongkhram,",
+      "reason": "Anachronism: Plaek Phibunsongkhram was promoted field marshal only in July 1941, after the Franco-Thai war; in January 1941 he was prime minister."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.sections[6].paragraphs[2]",
+      "before": "Tayland'ın lideri Mareşal Plaek Phibunsongkhram",
+      "after": "Tayland'ın lideri Başbakan Plaek Phibunsongkhram",
+      "reason": "Anachronism: Plaek Phibunsongkhram was promoted field marshal only in July 1941, after the Franco-Thai war; in January 1941 he was prime minister. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "en.voices[3].context",
+      "before": "Toast at a dinner given by Tom Johnston at the Station Hotel, Glasgow, quoting",
+      "after": "Toast at a dinner given by Tom Johnston in Glasgow, quoting",
+      "reason": "Accounts differ on the hotel in which the Glasgow dinner of 17 January 1941 was held; the doubtful venue detail was removed."
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/months/1941-01.json",
+      "field": "tr.voices[3].context",
+      "before": "Tom Johnston'ın Glasgow'daki Station Hotel'de verdiği yemekte",
+      "after": "Tom Johnston'ın Glasgow'da verdiği yemekte",
+      "reason": "Accounts differ on the hotel in which the Glasgow dinner of 17 January 1941 was held; the doubtful venue detail was removed. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-01",
+      "file": "data/films/1941-01.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "İmparator Haile Selasiye, İtalyan işgalinin onu sürgüne göndermesinden yaklaşık beş yıl sonra Etiyopya'ya döner.",
+      "after": "İmparator Haile Selasiye, İtalyan işgalinin onu sürgüne göndermesinden beş yıl kadar sonra Etiyopya'ya döner.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing its meaning."
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "en.summary[0]",
+      "before": "a German general still little known outside his own army, Erwin Rommel,",
+      "after": "a German general still little known outside Germany, Erwin Rommel,",
+      "reason": "After the 1940 campaign in France Rommel was already a celebrated figure inside Germany (Knight's Cross, Goebbels' propaganda); he was little known abroad, not 'outside his own army'."
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "tr.summary[0]",
+      "before": "o sırada kendi ordusu dışında pek tanınmayan bir Alman generali",
+      "after": "o sırada Almanya dışında pek tanınmayan bir Alman generali",
+      "reason": "After the 1940 campaign in France Rommel was already a celebrated figure inside Germany (Knight's Cross, Goebbels' propaganda); he was little known abroad, not 'outside his own army'. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "en.sections[1].paragraphs[3]",
+      "before": "A column under Colonel Philippe Leclerc, supported by the British Long Range Desert Group, had raided the Italian oasis of Murzuk in January and was now besieging the fort at Kufra, deep in the Libyan desert; it would surrender on 1 March.",
+      "after": "In January the British Long Range Desert Group, with a small Free French detachment, had raided the Italian oasis of Murzuk, and a column under Colonel Philippe Leclerc was now besieging the fort at Kufra, deep in the Libyan desert; it would surrender on 1 March.",
+      "reason": "The Murzuk raid (11 January 1941) was a Long Range Desert Group operation with a small Free French detachment (under Lt-Col d'Ornano, who was killed); Leclerc did not lead it. Leclerc commanded the Kufra operation."
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "tr.sections[1].paragraphs[3]",
+      "before": "Albay Philippe Leclerc komutasındaki bir kol, İngiliz Uzun Menzilli Çöl Grubu'nun (LRDG) desteğiyle Ocak'ta İtalyanların Murzuk vahasına baskın yapmıştı; şimdi de Libya çölünün derinliklerindeki Kufra kalesini kuşatıyordu.",
+      "after": "Ocak'ta İngiliz Uzun Menzilli Çöl Grubu (LRDG), küçük bir Özgür Fransız birliğiyle birlikte İtalyanların Murzuk vahasına baskın yapmıştı; şimdi de Albay Philippe Leclerc komutasındaki bir kol, Libya çölünün derinliklerindeki Kufra kalesini kuşatıyordu.",
+      "reason": "The Murzuk raid (11 January 1941) was a Long Range Desert Group operation with a small Free French detachment (under Lt-Col d'Ornano, who was killed); Leclerc did not lead it. Leclerc commanded the Kufra operation. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "en.sections[3].paragraphs[4]",
+      "before": "to small towns in the Lublin district of occupied Poland",
+      "after": "to towns in the Lublin and Radom districts of occupied Poland",
+      "reason": "The Vienna transports of February-March 1941 went to Opole and Modliborzyce (Lublin district) but also to Kielce, Łagów and Opatów (Radom district)."
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/months/1941-02.json",
+      "field": "tr.sections[3].paragraphs[4]",
+      "before": "işgal altındaki Polonya'nın Lublin bölgesindeki küçük kasabalara sürüldü",
+      "after": "işgal altındaki Polonya'nın Lublin ve Radom bölgelerindeki kasabalara sürüldü",
+      "reason": "The Vienna transports of February-March 1941 went to Opole and Modliborzyce (Lublin district) but also to Kielce, Łagów and Opatów (Radom district). (TR equivalent)"
+    },
+    {
+      "chapter": "1941-02",
+      "file": "data/films/1941-02.json",
+      "field": "scenes[1].action",
+      "before": "the teletype hammers out four words in the half-light.",
+      "after": "the teletype hammers out five words in the half-light.",
+      "reason": "'Fox killed in the open' is five words, not four (scene action text)."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "en.keyDates[9].text",
+      "before": "‘An Act to Promote the Defense of the United States’",
+      "after": "‘An Act Further to Promote the Defense of the United States’",
+      "reason": "The official title of the Lend-Lease Act (Public Law 77-11, H.R. 1776) is 'An Act Further to Promote the Defense of the United States'."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "tr.keyDates[9].text",
+      "before": "“Birleşik Devletler'in Savunmasını Geliştirmeye Yönelik Yasa”yı",
+      "after": "“Birleşik Devletler'in Savunmasını Daha da Geliştirmeye Yönelik Yasa”yı",
+      "reason": "The official title of the Lend-Lease Act (Public Law 77-11, H.R. 1776) is 'An Act Further to Promote the Defense of the United States'. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/films/1941-03.json",
+      "field": "scenes[3].params.document.en",
+      "before": "An Act to Promote the Defense of the United States",
+      "after": "An Act Further to Promote the Defense of the United States",
+      "reason": "The official title of the Lend-Lease Act (Public Law 77-11, H.R. 1776) is 'An Act Further to Promote the Defense of the United States'. (document prop in the signing scene)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/films/1941-03.json",
+      "field": "scenes[3].params.document.tr",
+      "before": "Birleşik Devletler'in Savunmasını Geliştirme Yasası",
+      "after": "Birleşik Devletler'in Savunmasını Daha da Geliştirme Yasası",
+      "reason": "The official title of the Lend-Lease Act (Public Law 77-11, H.R. 1776) is 'An Act Further to Promote the Defense of the United States'. (TR document prop)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "Shortly after 10.30 p.m. the battleships",
+      "after": "At about 10.30 p.m. the battleships",
+      "reason": "The British battleships opened fire at about 22.27-22.28, i.e. just before rather than 'shortly after' 10.30 p.m.; wording softened to 'about'."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Saat 22.30'u biraz geçe Warspite",
+      "after": "Saat 22.30 sularında Warspite",
+      "reason": "The British battleships opened fire at about 22.27-22.28, i.e. just before rather than 'shortly after' 10.30 p.m.; wording softened to 'about'. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "en.sections[3].paragraphs[3]",
+      "before": "surrendered to Colonel Philippe Leclerc after a siege of several weeks; his small column",
+      "after": "surrendered to Colonel Philippe Leclerc; his small column",
+      "reason": "The siege of the Kufra fort itself lasted less than two weeks (from mid-February), although the whole operation began in late January; the doubtful 'siege of several weeks' was removed."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "tr.sections[3].paragraphs[3]",
+      "before": "1 Mart'ta Kufra'daki İtalyan garnizonu, birkaç haftalık bir kuşatmanın ardından Albay Philippe Leclerc'e teslim oldu;",
+      "after": "1 Mart'ta Kufra'daki İtalyan garnizonu Albay Philippe Leclerc'e teslim oldu;",
+      "reason": "The siege of the Kufra fort itself lasted less than two weeks (from mid-February), although the whole operation began in late January; the doubtful 'siege of several weeks' was removed. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "and ordered its large-scale expansion, including a new camp at nearby Birkenau and the supply of prisoner labour for a planned chemical plant of the IG Farben company.",
+      "after": "and ordered its large-scale expansion, including the supply of prisoner labour for a planned chemical plant of the IG Farben company and — according to the camp commandant's later testimony — a new camp at nearby Birkenau.",
+      "reason": "That Himmler ordered the Birkenau camp during his 1 March 1941 visit rests on commandant Rudolf Höss's postwar testimony; several historians date the Birkenau decision to autumn 1941. Hedged."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "tr.sections[7].paragraphs[2]",
+      "before": "buna yakındaki Birkenau'da yeni bir kamp kurulması ve IG Farben şirketinin planladığı bir kimya tesisine tutuklu işgücü sağlanması da dahildi.",
+      "after": "buna IG Farben şirketinin planladığı bir kimya tesisine tutuklu işgücü sağlanması ve — kamp komutanının savaş sonrası ifadesine göre — yakındaki Birkenau'da yeni bir kamp kurulması da dahildi.",
+      "reason": "That Himmler ordered the Birkenau camp during his 1 March 1941 visit rests on commandant Rudolf Höss's postwar testimony; several historians date the Birkenau decision to autumn 1941. Hedged. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": "only a few hours' drive from Edirne",
+      "after": "only a short distance from Edirne",
+      "reason": "Edirne lies right on the Bulgarian border, a few kilometres from it, not 'a few hours' drive' away."
+    },
+    {
+      "chapter": "1941-03",
+      "file": "data/months/1941-03.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Edirne'ye birkaç saatlik yol mesafesinde",
+      "after": "Edirne'nin hemen yakınında",
+      "reason": "Edirne lies right on the Bulgarian border, a few kilometres from it, not 'a few hours' drive' away. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/months/1941-04.json",
+      "field": "en.keyDates[1].text",
+      "before": "Rommel's troops enter Benghazi.",
+      "after": "The British abandon Benghazi to Rommel's advancing troops.",
+      "reason": "The British evacuated Benghazi on 3 April; German troops entered it only during the following night/next day, as the section text says. KeyDate made consistent."
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/months/1941-04.json",
+      "field": "tr.keyDates[1].text",
+      "before": "Rommel'in birlikleri Bingazi'ye girer.",
+      "after": "İngilizler, ilerleyen Rommel birliklerine bırakarak Bingazi'yi boşaltır.",
+      "reason": "The British evacuated Benghazi on 3 April; German troops entered it only during the following night/next day, as the section text says. KeyDate made consistent. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/months/1941-04.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "cost the British and Commonwealth forces several thousand killed and wounded and around 14,000 men taken prisoner",
+      "after": "cost the British and Commonwealth forces about 900 killed, more than a thousand wounded and around 14,000 men taken prisoner",
+      "reason": "Standard figures for British and Commonwealth losses in Greece are c. 900 killed, c. 1,200 wounded and c. 14,000 captured; 'several thousand killed and wounded' overstated them."
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/months/1941-04.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Yunanistan seferi İngiliz ve Commonwealth kuvvetlerine toplam birkaç bin ölü ve yaralıya, 14 bin kadar esire,",
+      "after": "Yunanistan seferi İngiliz ve Commonwealth kuvvetlerine 900 kadar ölüye, binden fazla yaralıya, 14 bin kadar esire,",
+      "reason": "Standard figures for British and Commonwealth losses in Greece are c. 900 killed, c. 1,200 wounded and c. 14,000 captured; 'several thousand killed and wounded' overstated them. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/films/1941-04.json",
+      "field": "scenes[6].lines[0].en",
+      "before": "German troops now stand on the Meriç river and occupy Aegean islands near Turkey's coast.",
+      "after": "German troops now stand on the Meriç river and have begun to seize Aegean islands near Turkey's coast.",
+      "reason": "By late April only Lemnos (25 April) had been occupied; Lesbos and Chios followed in early May."
+    },
+    {
+      "chapter": "1941-04",
+      "file": "data/films/1941-04.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "Alman askerleri artık Meriç kıyısında duruyor ve Türkiye kıyılarına yakın Ege adalarını işgal ediyor.",
+      "after": "Alman askerleri artık Meriç kıyısında duruyor ve Türkiye kıyılarına yakın Ege adalarını işgale başladı.",
+      "reason": "By late April only Lemnos (25 April) had been occupied; Lesbos and Chios followed in early May. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "en.sections[2].paragraphs[1]",
+      "before": "Within minutes of opening fire, a shell from Bismarck penetrated Hood's thin deck armour and set off her magazines.",
+      "after": "Within minutes of opening fire, a shell from Bismarck set off Hood's magazines; exactly how it reached them is still debated.",
+      "reason": "The traditional explanation (a plunging shell through thin deck armour) is disputed; the exact path of the shell that detonated Hood's magazines is still debated. Hedged."
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "tr.sections[2].paragraphs[1]",
+      "before": "Ateş açıldıktan birkaç dakika sonra Bismarck'tan gelen bir mermi Hood'un ince güverte zırhını delip cephaneliklerini ateşledi.",
+      "after": "Ateş açıldıktan birkaç dakika sonra Bismarck'tan gelen bir mermi Hood'un cephaneliklerini ateşledi; merminin oraya nasıl ulaştığı hâlâ tartışmalıdır.",
+      "reason": "The traditional explanation (a plunging shell through thin deck armour) is disputed; the exact path of the shell that detonated Hood's magazines is still debated. Hedged. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "about 1,100 kilometres west of Brest",
+      "after": "more than 1,000 kilometres west of Brest",
+      "reason": "Distances given for the Catalina sighting of 26 May vary (c. 690 miles or nautical miles from Brest); softened."
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Brest'in 1.100 kilometre kadar batısında",
+      "after": "Brest'in 1.000 kilometreden fazla batısında",
+      "reason": "Distances given for the Catalina sighting of 26 May vary (c. 690 miles or nautical miles from Brest); softened. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "en.sections[3].paragraphs[1]",
+      "before": "U-110 sank while under tow two days later",
+      "after": "U-110 sank while under tow the next day",
+      "reason": "U-110 was captured on 9 May and sank under tow on 10 May 1941, i.e. the next day, not two days later."
+    },
+    {
+      "chapter": "1941-05",
+      "file": "data/months/1941-05.json",
+      "field": "tr.sections[3].paragraphs[1]",
+      "before": "U-110 iki gün sonra yedekte çekilirken battı",
+      "after": "U-110 ertesi gün yedekte çekilirken battı",
+      "reason": "U-110 was captured on 9 May and sank under tow on 10 May 1941, i.e. the next day, not two days later. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "en.keyDates[3].text",
+      "before": "hundreds of people die in a crush in an overcrowded air-raid tunnel during a Japanese raid.",
+      "after": "hundreds of people — by some estimates more than a thousand — die in a crush in an overcrowded air-raid tunnel during a Japanese raid.",
+      "reason": "The death toll of the Chongqing air-raid tunnel disaster of 5 June 1941 is disputed: estimates range from several hundred to well over a thousand; hedged."
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "tr.keyDates[3].text",
+      "before": "sığınak tünelinde çıkan izdihamda yüzlerce kişi ölür.",
+      "after": "sığınak tünelinde çıkan izdihamda yüzlerce — bazı tahminlere göre binden fazla — kişi ölür.",
+      "reason": "The death toll of the Chongqing air-raid tunnel disaster of 5 June 1941 is disputed: estimates range from several hundred to well over a thousand; hedged. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "en.sections[6].paragraphs[3]",
+      "before": "on 5 June hundreds of people died in a crush in an overcrowded air-raid tunnel in Chongqing, the Nationalist capital.",
+      "after": "on 5 June hundreds of people — by some estimates more than a thousand — died in a crush in an overcrowded air-raid tunnel in Chongqing, the Nationalist capital.",
+      "reason": "The death toll of the Chongqing air-raid tunnel disaster of 5 June 1941 is disputed: estimates range from several hundred to well over a thousand; hedged."
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "tr.sections[6].paragraphs[3]",
+      "before": "tıka basa dolu bir sığınak tünelinde çıkan izdihamda yüzlerce kişi öldü.",
+      "after": "tıka basa dolu bir sığınak tünelinde çıkan izdihamda yüzlerce — bazı tahminlere göre binden fazla — kişi öldü.",
+      "reason": "The death toll of the Chongqing air-raid tunnel disaster of 5 June 1941 is disputed: estimates range from several hundred to well over a thousand; hedged. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "en.sections[0].paragraphs[2]",
+      "before": "the day before, a young Jewish scout attached to the Australians, Moshe Dayan, had lost an eye there",
+      "after": "at the very start of the campaign, a young Jewish scout attached to the Australians, Moshe Dayan, had lost an eye nearby",
+      "reason": "Accounts differ on whether Moshe Dayan was wounded on 7 or 8 June 1941, as the campaign opened; the precise 'the day before [9 June]' was softened."
+    },
+    {
+      "chapter": "1941-06",
+      "file": "data/months/1941-06.json",
+      "field": "tr.sections[0].paragraphs[2]",
+      "before": "bir gün önce Avustralyalılara iz sürücü olarak katılmış genç bir Yahudi, Moşe Dayan, orada bir gözünü kaybetmişti",
+      "after": "seferin hemen başında Avustralyalılara iz sürücü olarak katılmış genç bir Yahudi, Moşe Dayan, yakınlarda bir gözünü kaybetmişti",
+      "reason": "Accounts differ on whether Moshe Dayan was wounded on 7 or 8 June 1941, as the campaign opened; the precise 'the day before [9 June]' was softened. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-07",
+      "file": "data/months/1941-07.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "Murmansk, and later Archangel, would remain open as gateways for Allied aid.",
+      "after": "Murmansk and Archangel would remain open as gateways for Allied aid.",
+      "reason": "Archangel was the first port used by the Arctic convoys (convoy Dervish arrived there on 31 August 1941); 'Murmansk, and later Archangel' reversed the order."
+    },
+    {
+      "chapter": "1941-07",
+      "file": "data/months/1941-07.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "Murmansk ve daha sonra Arhangelsk, Müttefik yardımının giriş kapıları olarak açık kalacaktı.",
+      "after": "Murmansk ve Arhangelsk, Müttefik yardımının giriş kapıları olarak açık kalacaktı.",
+      "reason": "Archangel was the first port used by the Arctic convoys (convoy Dervish arrived there on 31 August 1941); 'Murmansk, and later Archangel' reversed the order. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "en.keyDates[25].text",
+      "before": "German troops take Tallinn after the Soviet Baltic Fleet's costly evacuation through mined waters.",
+      "after": "German troops take Tallinn as the Soviet Baltic Fleet makes a costly evacuation through mined waters.",
+      "reason": "The Baltic Fleet's evacuation convoys left Tallinn on 28 August and suffered their losses on 28-29 August, i.e. while the city fell (28 August), not before it, as the section text correctly says. Sequence corrected."
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "tr.keyDates[25].text",
+      "before": "Sovyet Baltık Filosu'nun mayınlı sulardan geçen ağır kayıplı tahliyesinin ardından Alman birlikleri Tallinn'i alır.",
+      "after": "Sovyet Baltık Filosu mayınlı sulardan geçerek ağır kayıplarla tahliye edilirken Alman birlikleri Tallinn'i alır.",
+      "reason": "The Baltic Fleet's evacuation convoys left Tallinn on 28 August and suffered their losses on 28-29 August, i.e. while the city fell (28 August), not before it, as the section text correctly says. Sequence corrected. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "Finland's second city before the Winter War",
+      "after": "one of Finland's largest cities before the Winter War",
+      "reason": "Viipuri's rank among Finnish cities in 1939 is given differently in sources (second to fourth largest); softened."
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Kış Savaşı'ndan önce Finlandiya'nın ikinci büyük şehri olan Viipuri'yi",
+      "after": "Kış Savaşı'ndan önce Finlandiya'nın en büyük şehirlerinden biri olan Viipuri'yi",
+      "reason": "Viipuri's rank among Finnish cities in 1939 is given differently in sources (second to fourth largest); softened. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "en.sections[5].paragraphs[0]",
+      "before": "RAF pilots and ground crews followed to help defend Murmansk",
+      "after": "RAF pilots and ground crews were also sent to help defend Murmansk",
+      "reason": "The personnel of the RAF Hurricane wing sailed with the Dervish convoy itself rather than 'following' it; wording neutralised (the TR text already said 'were also sent')."
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "en.sections[5].paragraphs[1]",
+      "before": "it was towed to Britain and later served in the Royal Navy as HMS Graph",
+      "after": "it was towed to Iceland and later served in the Royal Navy as HMS Graph",
+      "reason": "U-570 was towed to Iceland and beached at Þorlákshöfn, and only later taken to Britain after repairs; 'towed to Britain' was inaccurate."
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/months/1941-08.json",
+      "field": "tr.sections[5].paragraphs[1]",
+      "before": "denizaltı İngiltere'ye çekildi",
+      "after": "denizaltı İzlanda'ya çekildi",
+      "reason": "U-570 was towed to Iceland and beached at Þorlákshöfn, and only later taken to Britain after repairs; 'towed to Britain' was inaccurate. (TR equivalent)"
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/films/1941-08.json",
+      "field": "scenes[6].lines[0].en",
+      "before": "31 August: convoy “Dervish”, the first Allied Arctic convoy, reaches Archangel with raw materials and fighters.",
+      "after": "31 August: “Dervish”, the first Allied Arctic convoy, reaches Archangel with raw materials and fighters.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing its meaning."
+    },
+    {
+      "chapter": "1941-08",
+      "file": "data/films/1941-08.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "31 Ağustos: Müttefiklerin ilk Kuzey Kutbu konvoyu “Dervish”, hammadde ve avcı uçaklarıyla Arhangelsk'e varıyor.",
+      "after": "31 Ağustos: İlk Müttefik Kuzey Kutbu konvoyu “Dervish”, hammadde ve avcı uçaklarıyla Arhangelsk'e varıyor.",
+      "reason": "Subtitle exceeded the 110-character limit; shortened without changing its meaning."
+    }
+  ],
+  "notes": [
+    "Method: all nine chapters (EN and TR: summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) and their films were read line by line and checked against well-established historiography from memory; no web access was used. Roughly 2,000-2,500 discrete claims were reviewed. Only claims judged definitely wrong or doubtful were changed; wording was otherwise left alone.",
+    "Every change was made in both languages unless only one language was wrong (1940-12 TR 'çoğu çocuk'; 1941-08 EN 'followed', where TR was already correct). JSON structure, item counts and keyDates order are unchanged; all edited files validate with python3 -m json.tool.",
+    "Film quotes: every quote/reported/document line in the nine films was checked. All are genuine and correctly attributed and dated except the 1940-12 Churchill line 'St Paul's must be saved at all costs', which was converted to hedged narration (speaker narrator, line sourceIds removed). The film-level sourceIds list of 1940-12 was left unchanged (g03-003, g03-034 remain there as general sources for the scene). Edited subtitles are all under 110 characters.",
+    "Voices: all quotations in 'voices' were found to be genuine and correctly attributed (FDR 17 and 29 Dec 1940, 6 Jan and 27 May 1941; Directive Nos 21, 25, 30 and the 21 Aug 1941 order; Churchill 23 Dec 1940, 9 Feb, 27 Mar, 27 Apr, 22 Jun and 24 Aug 1941; Wheeler; Hopkins/Book of Ruth; Leclerc's Kufra oath; Belgrade slogans; Stalin/Schulenburg 13 Apr; Molotov 22 Jun; Antonescu 22 Jun; Stalin 3 Jul; Halder 3 Jul and 11 Aug; Anglo-Soviet Agreement; Göring 31 Jul (710-PS); Atlantic Charter points 3 and 6; Lütjens; Hunger Plan minutes 2 May). Only one context detail (the Glasgow hotel name) was removed.",
+    "Left unchanged but worth a second look: 1940-12 keyDates[0] - Badoglio's resignation is dated 4 December in some accounts (Cavallero took over on 6 December); 1941-05 sections[0].paragraphs[2] - Axel von Blomberg's death is dated 15 or 16 May in different accounts; 1941-06 keyDates[15] and sections[6].paragraphs[0] - Slovakia's declaration of war is given as 23 June in most chronologies, 24 June in some; 1941-04 sections[5].paragraphs[1] - Cunningham's 'more than 2,700 km' advance depends on how the distance is counted; 1941-08 keyDates[23] - EN says 'many', TR 'çoğu' (most) of the Kamianets-Podilskyi victims were deportees from Hungary (c. 14,000-16,000 of c. 23,600), both defensible; 1941-06 sections[5].paragraphs[2] - the Iași figure (>13,000) is described as the 'official Romanian count' (it rests on Romanian documentation cited by the 2004 International Commission).",
+    "Tone: several existing atrocity passages use the verb 'shot'/'kurşuna dizmek' (e.g. 1941-06 Gargždai, Kondomari, Commissar Order) and the film phrase 'Holocaust by bullets'. They were not expanded or rewritten, since the brief says to correct facts only; flagged here for the tone reviewer. No new description of killing methods was introduced by these corrections."
+  ]
+}

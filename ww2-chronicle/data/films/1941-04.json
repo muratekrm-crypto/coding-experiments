@@ -98,7 +98,7 @@
       "characters": ["inonu"],
       "action": "İnönü stands alone before a wall map of the Balkans, where new pins mark German positions along the Meriç and on the Aegean islands.",
       "lines": [
-        { "speaker": "narrator", "type": "narration", "en": "German troops now stand on the Meriç river and occupy Aegean islands near Turkey's coast.", "tr": "Alman askerleri artık Meriç kıyısında duruyor ve Türkiye kıyılarına yakın Ege adalarını işgal ediyor." },
+        { "speaker": "narrator", "type": "narration", "en": "German troops now stand on the Meriç river and have begun to seize Aegean islands near Turkey's coast.", "tr": "Alman askerleri artık Meriç kıyısında duruyor ve Türkiye kıyılarına yakın Ege adalarını işgale başladı." },
         { "speaker": "narrator", "type": "narration", "en": "Turkey's whole European border faces Hitler's army. Ankara keeps calm, and keeps its army ready.", "tr": "Türkiye'nin bütün Avrupa sınırı Hitler'in ordusuyla yüz yüze. Ankara soğukkanlı, ordusu tetikte." }
       ]
     }

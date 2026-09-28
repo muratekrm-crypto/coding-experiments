@@ -79,7 +79,7 @@
       "characters": ["haile_selassie"],
       "action": "Firelight on the Emperor's face at a dusty border camp; behind him, silhouettes of soldiers and pack camels against a pale sky.",
       "lines": [
-        { "speaker": "narrator", "type": "narration", "en": "Emperor Haile Selassie returns to Ethiopia, almost five years after the Italian invasion drove him into exile.", "tr": "İmparator Haile Selasiye, İtalyan işgalinin onu sürgüne göndermesinden yaklaşık beş yıl sonra Etiyopya'ya döner." },
+        { "speaker": "narrator", "type": "narration", "en": "Emperor Haile Selassie returns to Ethiopia, almost five years after the Italian invasion drove him into exile.", "tr": "İmparator Haile Selasiye, İtalyan işgalinin onu sürgüne göndermesinden beş yıl kadar sonra Etiyopya'ya döner." },
         { "speaker": "narrator", "type": "narration", "en": "The campaign to free East Africa has begun.", "tr": "Doğu Afrika'yı kurtarma seferi başlamıştır." }
       ]
     },

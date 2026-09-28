@@ -53,20 +53,20 @@
       "characters": ["mannerheim"],
       "action": "Grey light falls on the old marshal's face; behind him a Finnish flag hangs at half-mast outside the window.",
       "lines": [
-        { "speaker": "mannerheim", "type": "document", "sourceIds": ["g02-123"], "en": "Soldiers of the glorious Finnish army! Peace has been concluded between our country and the Soviet Union,", "tr": "Şanlı Fin ordusunun askerleri! Ülkemiz ile Sovyetler Birliği arasında barış yapıldı;" },
+        { "speaker": "mannerheim", "type": "document", "sourceIds": ["g02-123"], "en": "Soldiers of the glorious Finnish army! Peace has been concluded between our country and Soviet Russia,", "tr": "Şanlı Fin ordusunun askerleri! Ülkemiz ile Sovyet Rusya arasında barış yapıldı;" },
         { "speaker": "mannerheim", "type": "document", "sourceIds": ["g02-123"], "en": "an exacting peace which has ceded to Soviet Russia nearly every battlefield on which you have shed your blood…", "tr": "kanınızı döktüğünüz savaş alanlarının neredeyse tamamını Sovyet Rusya'ya bırakan ağır bir barış…" },
         { "speaker": "narrator", "type": "narration", "en": "More than 400,000 Karelians pack what they can carry and leave their homes.", "tr": "400.000'i aşkın Karelyalı taşıyabildiğini toplar ve evini terk eder." }
       ]
     },
     {
       "kit": "telegram",
-      "params": { "medium": "typewriter", "text": { "en": "NKVD USSR · No. 794/B · TOP SECRET · To Comrade Stalin", "tr": "SSCB NKVD · No. 794/B · ÇOK GİZLİ · Yoldaş Stalin'e" } },
+      "params": { "medium": "typewriter", "setting": "office", "text": { "en": "NKVD USSR · No. 794/B · TOP SECRET · To Comrade Stalin", "tr": "SSCB NKVD · No. 794/B · ÇOK GİZLİ · Yoldaş Stalin'e" } },
       "caption": { "en": "MOSCOW · 5 MARCH 1940", "tr": "MOSKOVA · 5 MART 1940" },
       "characters": ["beria", "stalin"],
       "action": "Typewriter keys strike in a dim office; the page is carried down a corridor and laid on Stalin's desk, where a blue pencil moves across it.",
       "lines": [
         { "speaker": "beria", "type": "document", "sourceIds": ["g02-143", "g02-093"], "en": "They are all hardened, incorrigible enemies of Soviet authority.", "tr": "Hepsi, Sovyet iktidarının katılaşmış, ıslah olmaz düşmanlarıdır." },
-        { "speaker": "narrator", "type": "narration", "en": "The Politburo approves: Polish officers, policemen and officials held by the NKVD are to be shot without trial.", "tr": "Politbüro onaylar: NKVD'nin elindeki Polonyalı subaylar, polisler ve memurlar yargılanmadan kurşuna dizilecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "The Politburo approves: Polish officers, policemen and officials held by the NKVD are condemned to death.", "tr": "Politbüro onaylar: NKVD'nin elindeki Polonyalı subaylar, polisler ve memurlar yargısız ölüme mahkûm edilir." },
         { "speaker": "narrator", "type": "narration", "en": "Nearly 22,000 people will be murdered that spring. For fifty years, Moscow will deny it.", "tr": "O bahar 22.000'e yakın insan öldürülecek. Moskova bunu elli yıl boyunca inkâr edecektir." }
       ]
     },
@@ -77,7 +77,7 @@
       "characters": ["hitler", "mussolini", "ribbentrop"],
       "action": "Snowy peaks fill the train windows; Hitler talks and gestures over a map while Mussolini, arms folded, listens and nods.",
       "lines": [
-        { "speaker": "narrator", "type": "narration", "en": "On the Alpine border, in Hitler's train, Mussolini promises to join the war — when the moment is right.", "tr": "Alp sınırında, Hitler'in treninde, Mussolini savaşa katılacağına söz verir: Zamanı geldiğinde." },
+        { "speaker": "narrator", "type": "narration", "en": "On the Alpine border, in a railway carriage, Mussolini promises to join the war — when the moment is right.", "tr": "Alp sınırında, bir tren vagonunda, Mussolini savaşa katılacağına söz verir: Zamanı geldiğinde." },
         { "speaker": "narrator", "type": "narration", "en": "In Paris, Daladier falls. Paul Reynaud takes over — with a majority of a single vote.", "tr": "Paris'te Daladier düşer. Paul Reynaud iş başına gelir: tek bir oyluk çoğunlukla." }
       ]
     },
@@ -89,7 +89,7 @@
       "action": "British and French leaders sign a short declaration; at the end of the table officers slide aside a map of the Caucasus marked with oil derricks.",
       "lines": [
         { "speaker": "narrator", "type": "narration", "en": "Chamberlain and Reynaud pledge that neither country will make peace without the other:", "tr": "Chamberlain ve Reynaud, iki ülkeden hiçbirinin diğeri olmadan barış yapmayacağına söz verir:" },
-        { "speaker": "reynaud", "type": "document", "sourceIds": ["g02-145"], "en": "…they will neither negotiate nor conclude an armistice or treaty of peace except by mutual agreement.", "tr": "…karşılıklı mutabakat olmaksızın ne bir mütareke ne de bir barış antlaşması müzakere edecek ya da imzalayacaklardır." },
+        { "speaker": "reynaud", "type": "document", "sourceIds": ["g02-145"], "en": "…they will neither negotiate nor conclude an armistice or treaty of peace except by mutual agreement.", "tr": "…karşılıklı mutabakat olmadan ne mütareke ne de barış antlaşması müzakere edecek ya da imzalayacaklardır." },
         { "speaker": "narrator", "type": "narration", "en": "Their planners still study a raid on Baku, flying over Turkey or Iran. In Ankara, alarm grows.", "tr": "Plancıları hâlâ Türkiye ya da İran üzerinden uçarak Bakü'ye bir akın tasarlıyor. Ankara'da kaygı büyüyor." }
       ]
     }

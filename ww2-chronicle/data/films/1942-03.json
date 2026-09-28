@@ -93,11 +93,11 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "diary",
+      "params": { "medium": "typewriter", "setting": "office",
         "text": { "en": "…Not much will remain of the Jews…", "tr": "…Yahudilerden geriye pek bir şey kalmayacak…" } },
       "caption": { "en": "BERLIN · 27 MARCH 1942", "tr": "BERLİN · 27 MART 1942" },
       "characters": ["goebbels"],
-      "action": "A fountain pen moves across a diary page under a desk lamp; the hand pauses, then writes on.",
+      "action": "Under a desk lamp, the day's dictated diary entry is typed up; the keys pause, then strike on.",
       "lines": [
         { "speaker": "goebbels", "type": "document", "sourceIds": ["g06-020"],
           "en": "Beginning with Lublin, the Jews in the General Government are now being evacuated eastward.",

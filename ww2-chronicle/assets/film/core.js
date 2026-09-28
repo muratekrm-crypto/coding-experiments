@@ -336,5 +336,6 @@
     serif: '"Source Serif 4", Georgia, serif',
     mono: '"Courier Prime", "Courier New", monospace',
     sans: '"Source Sans 3", "Helvetica Neue", Arial, sans-serif',
+    hand: '"Cedarville Cursive", "Source Serif 4", cursive',
   };
 })();

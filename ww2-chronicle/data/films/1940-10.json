@@ -36,7 +36,7 @@
           "en": "October 1940. With the invasion of Britain postponed, Hitler looks for allies in the west.",
           "tr": "Ekim 1940. İngiltere'ye çıkarma ertelenince Hitler batıda müttefik arar." },
         { "speaker": "narrator", "type": "narration",
-          "en": "At Hendaye, Franco's price for entering the war proves too high. Hitler says he would rather have teeth pulled.",
+          "en": "At Hendaye, Franco's price for entering the war is too high. Hitler says he would rather have teeth pulled.",
           "tr": "Hendaye'de Franco'nun savaşa girme bedeli fazla yüksek çıkar. Hitler diş çektirmeyi yeğleyeceğini söyler." },
         { "speaker": "narrator", "type": "narration",
           "en": "Mussolini, meanwhile, prepares a surprise of his own.",
@@ -97,7 +97,7 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "At three in the morning, Italy's envoy hands Metaxas an ultimatum: open Greece to Italian troops.",
-          "tr": "Sabaha karşı saat üçte İtalya'nın elçisi Metaksas'a bir ültimatom verir: Yunanistan'ı İtalyan askerlerine açın." },
+          "tr": "Sabaha karşı üçte İtalya'nın elçisi Metaksas'a bir ültimatom verir: Yunanistan'ı İtalyan askerlerine açın." },
         { "speaker": "metaxas", "type": "reported", "sourceIds": ["g03-083"],
           "en": "Alors, c'est la guerre. — Then it is war.",
           "tr": "Alors, c'est la guerre. — Öyleyse bu savaş demektir." }

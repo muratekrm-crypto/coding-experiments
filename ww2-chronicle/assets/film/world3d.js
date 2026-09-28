@@ -1106,6 +1106,7 @@
   W3.cyl = cyl;
   W3.steel = steel;
   W3.T = () => (boot(), THREE);
+  W3.renderer = () => (boot(), R.renderer);
   W3.hash = hash;
 
   /* Keep at most two worlds alive (current and previous scene). */

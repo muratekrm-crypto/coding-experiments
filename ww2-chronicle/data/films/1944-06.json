@@ -34,7 +34,7 @@
   {"speaker": "narrator", "type": "narration", "en": "Storms have already forced one delay. The chief meteorologist, James Stagg, forecasts a short break.", "tr": "Fırtınalar çıkarmayı bir kez ertelettirmiştir. Başmeteorolog James Stagg kısa bir düzelme öngörür."},
   {"speaker": "narrator", "type": "narration", "en": "Eisenhower hears his commanders out, then decides: the invasion goes ahead on 6 June.", "tr": "Eisenhower komutanlarını dinler ve kararını verir: çıkarma 6 Haziran'da yapılacaktır."}]},
 {"kit": "telegram",
- "params": {"medium": "letter", "text": {"en": "IN CASE OF FAILURE · handwritten note by the Supreme Commander, dated 'July 5' by mistake", "tr": "BAŞARISIZLIK HÂLİNDE · Başkomutanın el yazısı notu; tarihi yanlışlıkla \"5 Temmuz\" yazılmış"}},
+ "params": {"medium": "letter", "setting": "office", "pencil": true, "date": {"en": "July 5", "tr": "5 Temmuz"}, "text": {"en": "Our landings in the Cherbourg-Havre area have failed to gain a satisfactory foothold and I have withdrawn the troops.", "tr": "Cherbourg-Le Havre bölgesindeki çıkarmalarımız yeterli bir mevzi kazanamadı ve birlikleri geri çektim."}},
  "caption": {"en": "ENGLAND · 5 JUNE 1944", "tr": "İNGİLTERE · 5 HAZİRAN 1944"},
  "characters": ["eisenhower"],
  "action": "Alone at a small desk, Eisenhower writes a few lines in pencil on a notepad, reads them, folds the paper and slips it into his wallet.",

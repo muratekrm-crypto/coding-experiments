@@ -68,7 +68,7 @@
       "characters": ["civilian_man", "civilian_woman"],
       "action": "Men in overcoats crowd around lists pinned to the wall of a tax office in a cold, grey street; a shopkeeper stares at a figure beside his name.",
       "lines": [
-        { "speaker": "narrator", "type": "narration", "en": "Istanbul: the Capital Tax lists are posted. Some owners find they owe more than all they own.", "tr": "İstanbul: Varlık Vergisi listeleri askıya çıkar. Bazı mal sahiplerinden sahip olduklarının tümünden fazlası istenir." },
+        { "speaker": "narrator", "type": "narration", "en": "Istanbul: the Capital Tax lists are posted. Some owners find they owe more than all they own.", "tr": "İstanbul: Varlık Vergisi listeleri asılır. Bazı mal sahiplerinden sahip olduklarının tümünden fazlası istenir." },
         { "speaker": "narrator", "type": "narration", "en": "Those who cannot pay in time will lose their property — or be sent to labour camps at Aşkale.", "tr": "Zamanında ödeyemeyenler mallarını kaybedecek ya da Aşkale'deki çalışma kamplarına gönderilecektir." },
         { "speaker": "narrator", "type": "narration", "en": "On 20 December an earthquake devastates Niksar and Erbaa, killing thousands.", "tr": "20 Aralık'ta bir deprem Niksar ile Erbaa'yı yerle bir eder; binlerce kişi ölür." }
       ]

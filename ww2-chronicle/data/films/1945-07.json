@@ -55,17 +55,17 @@
     {
       "kit": "conference",
       "params": { "room": "palace", "action": "discussion", "time": "day" },
-      "caption": { "en": "CECILIENHOF, POTSDAM · 17 JULY 1945", "tr": "CECILIENHOF, POTSDAM · 17 TEMMUZ 1945" },
+      "caption": { "en": "POTSDAM · JULY 1945", "tr": "POTSDAM · TEMMUZ 1945" },
       "characters": ["truman", "stalin", "churchill", "attlee", "byrnes", "molotov", "stimson"],
       "action": "A round table under dark wood panelling; Stimson reads a folded cable in a side room, then the camera moves to the leaders at the table, flags between them.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "A coded cable reaches Secretary of War Stimson at Potsdam:",
           "tr": "Potsdam'daki Savaş Bakanı Stimson'a şifreli bir telgraf ulaşır:" },
-        { "speaker": "stimson", "type": "document", "sourceIds": ["g13-039", "g13-036"],
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-039", "g13-036"],
           "en": "Operated on this morning. Diagnosis not yet complete but results seem satisfactory…",
           "tr": "Bu sabah ameliyat edildi. Teşhis henüz tamamlanmadı ama sonuçlar tatmin edici görünüyor…" },
-        { "speaker": "stimson", "type": "document", "sourceIds": ["g13-039", "g13-036"],
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g13-039", "g13-036"],
           "en": "…and already exceed expectations.",
           "tr": "…ve şimdiden beklentileri aşıyor." },
         { "speaker": "narrator", "type": "narration",
@@ -147,8 +147,8 @@
           "en": "USS Indianapolis has delivered her secret cargo. Sailing alone, she is hit by two torpedoes from I-58.",
           "tr": "USS Indianapolis gizli yükünü teslim etmiştir. Tek başına seyrederken I-58'in iki torpidosuyla vurulur." },
         { "speaker": "narrator", "type": "narration",
-          "en": "About 900 men go into the sea. No one ashore knows they are missing. Days later, 316 are rescued.",
-          "tr": "Yaklaşık 900 kişi denize düşer. Karada kimse kaybolduklarını bilmez. Günler sonra 316 kişi kurtarılır." }
+          "en": "About 900 men go into the sea. No one ashore knows they are missing. Days later, only 316 survive.",
+          "tr": "Yaklaşık 900 kişi denize düşer. Karada kimse kaybolduklarını bilmez. Günler sonra ancak 316'sı sağ kalır." }
       ]
     }
   ],

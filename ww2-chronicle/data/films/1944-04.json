@@ -25,7 +25,7 @@
  "action": "Soviet arrows burst through the narrow neck of the Crimean peninsula and from Kerch in the east, converging on the fortress of Sevastopol on the south-western tip.",
  "lines": [
   {"speaker": "narrator", "type": "narration", "en": "10 April: Odessa is free. Two days earlier the Red Army has stormed into Crimea.", "tr": "10 Nisan: Odessa özgürdür. İki gün önce Kızıl Ordu Kırım'a girmiştir."},
-  {"speaker": "narrator", "type": "narration", "en": "In less than a week the Germans and Romanians are driven back into Sevastopol.", "tr": "Bir haftadan kısa sürede Almanlar ve Romenler Sivastopol'e geri püskürtülür."}]},
+  {"speaker": "narrator", "type": "narration", "en": "Within about a week the Germans and Romanians are driven back into Sevastopol.", "tr": "Yaklaşık bir hafta içinde Almanlar ve Romenler Sivastopol'e geri püskürtülür."}]},
 {"kit": "portrait",
  "params": {"light": "window", "background": "window-rain"},
  "caption": {"en": "THE SECRET ANNEXE, AMSTERDAM · APRIL 1944", "tr": "GİZLİ EK BİNA, AMSTERDAM · NİSAN 1944"},
@@ -42,7 +42,7 @@
  "action": "Night; searchlights sweep across rows of wire and a stack of timber; then the light moves on, and the frame follows two faint footprints leading away into a dark forest.",
  "lines": [
   {"speaker": "narrator", "type": "narration", "en": "Two prisoners, Rudolf Vrba and Alfréd Wetzler, hide for three days in a woodpile inside the camp.", "tr": "İki mahkûm, Rudolf Vrba ve Alfréd Wetzler, kampın içindeki bir kereste yığınında üç gün saklanır."},
-  {"speaker": "narrator", "type": "narration", "en": "They reach Slovakia and write the first detailed report on Auschwitz: Hungary's Jews are next.", "tr": "Slovakya'ya ulaşır ve Auschwitz hakkındaki ilk ayrıntılı raporu yazarlar: Sıra Macaristan Yahudilerindedir."}]},
+  {"speaker": "narrator", "type": "narration", "en": "They reach Slovakia and write one of the first detailed reports on Auschwitz: Hungary's Jews are next.", "tr": "Slovakya'ya ulaşıp Auschwitz'e dair ilk ayrıntılı raporlardan birini yazarlar: Sıra Macar Yahudilerinde."}]},
 {"kit": "battle",
  "params": {"terrain": "jungle", "units": ["infantry"], "side": "mixed", "time": "night", "weather": "smoke"},
  "caption": {"en": "KOHIMA, NORTH-EAST INDIA · 5–18 APRIL 1944", "tr": "KOHİMA, KUZEYDOĞU HİNDİSTAN · 5-18 NİSAN 1944"},

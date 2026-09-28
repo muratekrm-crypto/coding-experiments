@@ -68,8 +68,8 @@
       "action": "Thousands of muzzle flashes light up the snow before dawn; Soviet infantry in white smocks advance across the frozen steppe behind a line of tanks.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "10 January: some 7,000 Soviet guns open Operation Ring. Within two weeks the pocket is cut in two.",
-          "tr": "10 Ocak: Yaklaşık 7.000 Sovyet topu Halka Harekâtı'nı başlatır. İki hafta içinde cep ikiye bölünür." },
+          "en": "10 January: some 7,000 Soviet guns open Operation Ring. By 26 January the pocket is cut in two.",
+          "tr": "10 Ocak: Yaklaşık 7.000 Sovyet topu Halka Harekâtı'nı başlatır. 26 Ocak'ta cep ikiye bölünür." },
         { "speaker": "narrator", "type": "narration",
           "en": "The airfields fall. Supplies can only be dropped by parachute — often into Soviet lines.",
           "tr": "Havaalanları düşer. İkmal artık yalnızca paraşütle atılabilir — çoğu zaman da Sovyet hatlarına." }
@@ -77,7 +77,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype",
+      "params": { "medium": "teletype", "setting": "office",
         "text": { "en": "SURRENDER IS FORBIDDEN. SIXTH ARMY WILL HOLD THEIR POSITIONS TO THE LAST MAN AND THE LAST ROUND …",
                   "tr": "TESLİM OLMAK YASAKTIR. 6. ORDU MEVZİLERİNİ SON ADAMINA VE SON MERMİSİNE KADAR KORUYACAKTIR …" } },
       "caption": { "en": "FÜHRER HEADQUARTERS · 24 JANUARY 1943", "tr": "FÜHRER KARARGÂHI · 24 OCAK 1943" },
@@ -125,7 +125,7 @@
           "tr": "Churchill Türkiye'ye uçar ve Yenice'de bir tren vagonunda Cumhurbaşkanı İnönü ile görüşür." },
         { "speaker": "narrator", "type": "narration",
           "en": "He offers modern arms and asks Turkey to prepare bases for the Allies later in 1943.",
-          "tr": "Modern silahlar teklif eder ve Türkiye'den 1943'ün ilerleyen aylarında Müttefikler için üsler hazırlamasını ister." },
+          "tr": "Modern silahlar önerir, Türkiye'den 1943'ün ilerleyen aylarında Müttefikler için üsler hazırlamasını ister." },
         { "speaker": "narrator", "type": "narration",
           "en": "İnönü accepts the arms but names no date. Ankara fears what the Red Army will do once Germany falls.",
           "tr": "İnönü silahları kabul eder ama tarih vermez. Ankara, Almanya çökünce Kızıl Ordu'nun ne yapacağından kaygılı." }

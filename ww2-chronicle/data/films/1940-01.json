@@ -42,8 +42,8 @@
       "action": "White-clad ski troops glide between black pines toward a column of trucks and horses frozen on a single road; campfires flare, then go dark one by one.",
       "lines": [
         { "speaker": "narrator", "type": "narration", "en": "The Soviet 44th Division is strung out along one forest road, at far below minus 30 degrees.", "tr": "Sovyet 44. Tümeni tek bir orman yolu boyunca uzanmış, eksi 30 derecenin çok altında donmaktadır." },
-        { "speaker": "narrator", "type": "narration", "en": "Finnish ski troops cut the column into pockets they call 'motti' — stacks of logs waiting to be chopped.", "tr": "Kayaklı Fin askerleri kolu “motti” dedikleri ceplere böler: kesilmeyi bekleyen odun yığınları." },
-        { "speaker": "narrator", "type": "narration", "en": "By 8 January the division is gone. Of some 17,000 men, about 1,000 are captured and 700 escape.", "tr": "8 Ocak'ta tümen yok olmuştur. Yaklaşık 17.000 askerden 1.000 kadarı esir düşer, 700 kadarı kaçabilir." }
+        { "speaker": "narrator", "type": "narration", "en": "Finnish ski troops cut the column into pockets they call 'motti' — firewood stacked to be collected later.", "tr": "Kayaklı Fin askerleri kolu “motti” dedikleri ceplere böler: sonra toplanmak üzere istiflenmiş odunlar." },
+        { "speaker": "narrator", "type": "narration", "en": "By 8 January the division is shattered. Thousands of its 17,000 men are killed or captured.", "tr": "8 Ocak'ta tümen dağılmıştır. 17.000 askerinden binlercesi ölür ya da esir düşer." }
       ]
     },
     {

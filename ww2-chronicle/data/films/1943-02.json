@@ -342,9 +342,13 @@
       "kit": "telegram",
       "params": {
         "medium": "leaflet",
+        "more": {
+          "en": "Three hundred and thirty thousand German men have been senselessly and irresponsibly driven to death and ruin by the inspired strategy of our World War I Private First Class. Führer, we thank you!",
+          "tr": "Üç yüz otuz bin Alman erkeği, Birinci Dünya Savaşı onbaşımızın dâhiyane stratejisiyle anlamsızca ve sorumsuzca ölüme ve yıkıma sürüldü. Führer'imiz, sana teşekkür ederiz!"
+        },
         "text": {
-          "en": "FELLOW STUDENTS! SHAKEN AND BROKEN, OUR PEOPLE BEHOLD THE LOSS OF THE MEN OF STALINGRAD.",
-          "tr": "ÖĞRENCİ ARKADAŞLAR! HALKIMIZ SARSILMIŞ VE YIKILMIŞ HÂLDE STALİNGRAD'DAKİ ADAMLARININ KAYBINA BAKIYOR."
+          "en": "Fellow Students! Shaken and broken, our people behold the loss of the men of Stalingrad.",
+          "tr": "Öğrenci arkadaşlar! Halkımız sarsılmış ve yıkılmış hâlde Stalingrad'daki adamlarının kaybına bakıyor."
         }
       },
       "caption": {

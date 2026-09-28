@@ -31,7 +31,7 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "April 1942: Japan's carriers roam the Indian Ocean, and Bataan's starving defenders make their last stand.",
-          "tr": "Nisan 1942: Japon uçak gemileri Hint Okyanusu'nda kol geziyor, Bataan'ın aç savunucuları son direnişlerini veriyor." },
+          "tr": "Nisan 1942: Japon uçak gemileri Hint Okyanusu'nda kol geziyor; Bataan'ın aç savunucuları son kez direniyor." },
         { "speaker": "narrator", "type": "narration",
           "en": "Far out in the Pacific, an American carrier is carrying a secret cargo.",
           "tr": "Pasifik'in açıklarında bir Amerikan uçak gemisi gizli bir yük taşıyor." }
@@ -46,7 +46,7 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "Easter Sunday: Japanese dive-bombers sink the cruisers Dorsetshire and Cornwall in minutes.",
-          "tr": "Paskalya Pazarı: Japon pike bombardıman uçakları Dorsetshire ve Cornwall kruvazörlerini dakikalar içinde batırıyor." },
+          "tr": "Paskalya Pazarı: Japon pike bombardıman uçakları Dorsetshire ve Cornwall kruvazörlerini dakikalarda batırıyor." },
         { "speaker": "narrator", "type": "narration",
           "en": "Four days later the carrier Hermes goes down off Ceylon. Britain's fleet withdraws to Africa.",
           "tr": "Dört gün sonra Hermes uçak gemisi Seylan açıklarında batıyor. İngiliz filosu Afrika'ya çekiliyor." }
@@ -87,7 +87,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "telegraph",
+      "params": { "medium": "telegraph", "setting": "candle",
         "text": { "en": "TO HONOUR HER BRAVE PEOPLE I AWARD THE GEORGE CROSS TO THE ISLAND FORTRESS OF MALTA",
                   "tr": "CESUR HALKINI ONURLANDIRMAK İÇİN MALTA KALE ADASI'NA GEORGE HAÇI'NI VERİYORUM" } },
       "caption": { "en": "MALTA · 15 APRIL 1942", "tr": "MALTA · 15 NİSAN 1942" },
@@ -111,10 +111,10 @@
       "lines": [
         { "speaker": "narrator", "type": "narration",
           "en": "Sixteen American bombers, launched from the carrier Hornet, sweep low over Tokyo at midday.",
-          "tr": "Hornet uçak gemisinden havalanan on altı Amerikan bombardıman uçağı öğle vakti Tokyo'nun üzerinden alçaktan geçiyor." },
+          "tr": "Hornet uçak gemisinden kalkan on altı Amerikan bombardıman uçağı öğle vakti Tokyo üzerinde alçaktan uçuyor." },
         { "speaker": "narrator", "type": "narration",
-          "en": "The damage is small. The shock to Japan's leaders is enormous, and it will lead them to Midway.",
-          "tr": "Hasar küçük. Ama Japon liderlerin yaşadığı şok çok büyük ve onları Midway'e götürecek." }
+          "en": "The damage is small. The shock to Japan's leaders is enormous; it hardens their resolve to strike at Midway.",
+          "tr": "Hasar küçük. Ama Japon liderlerin yaşadığı şok çok büyük; Midway'e saldırma kararlılıkları pekişiyor." }
       ]
     }
   ],

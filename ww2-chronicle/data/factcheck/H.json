@@ -1,0 +1,374 @@
+{
+  "checked": [],
+  "corrections": [
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "en.keyDates[2].text",
+      "before": "French and American troops enter Lyon",
+      "after": "French troops and the Resistance enter Lyon",
+      "reason": "Lyon was liberated on 3 September by the French 1st Free French Division together with the FFI (Resistance); an American part in the entry into the city is doubtful, so it was removed."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "tr.keyDates[2].text",
+      "before": "Fransız ve Amerikan birlikleri Lyon'a girer",
+      "after": "Fransız birlikleri ve Direniş savaşçıları Lyon'a girer",
+      "reason": "Lyon was liberated on 3 September by the French 1st Free French Division together with the FFI (Resistance); an American part in the entry into the city is doubtful, so it was removed."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "en.keyDates[18].text",
+      "before": "Colonel John Frost’s men",
+      "after": "Lieutenant Colonel John Frost’s men",
+      "reason": "John Frost (2nd Parachute Battalion) was a lieutenant colonel, as the section text and the Turkish ('Yarbay') already say."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "en.sections[2].paragraphs[1]",
+      "before": "more than a thousand V-2s had struck England, most of them London, killing about 2,700 people in the capital. After the Allies began to use the port of Antwerp, it became an even bigger target:",
+      "after": "more than a thousand V-2s had been fired at England, most of them at London, killing about 2,700 people in the capital. From mid-October Antwerp, the port the Allies urgently needed, became an even bigger target:",
+      "reason": "Only about half of the V-2s that reached England fell in the London area (most were aimed at London); and the V-2 attacks on Antwerp began on 13 October 1944, six weeks before the port opened to Allied shipping on 28 November, so 'after the Allies began to use the port' reversed the order of events."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "tr.sections[2].paragraphs[1]",
+      "before": "Mart 1945'in sonuna kadar İngiltere'ye, çoğu Londra'ya olmak üzere binden fazla V-2 düştü ve yalnızca başkentte yaklaşık 2.700 kişi öldü. Müttefikler Anvers limanını kullanmaya başladıktan sonra bu şehir daha da büyük bir hedef hâline geldi:",
+      "after": "Mart 1945'in sonuna kadar İngiltere'ye, çoğu Londra'yı hedef alan binden fazla V-2 fırlatıldı ve yalnızca başkentte yaklaşık 2.700 kişi öldü. Ekim ortasından itibaren Müttefiklerin acilen ihtiyaç duyduğu Anvers limanı daha da büyük bir hedef hâline geldi:",
+      "reason": "Only about half of the V-2s that reached England fell in the London area (most were aimed at London); and the V-2 attacks on Antwerp began on 13 October 1944, six weeks before the port opened to Allied shipping on 28 November, so 'after the Allies began to use the port' reversed the order of events."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "the Red Army crossed the Danube frontier without meeting resistance",
+      "after": "the Red Army crossed the frontier from Romania without meeting resistance",
+      "reason": "The 3rd Ukrainian Front's main forces entered Bulgaria over the land border in Dobruja rather than across the Danube; wording made neutral."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "Kızıl Ordu Tuna sınırını hiçbir direnişle karşılaşmadan geçti",
+      "after": "Kızıl Ordu Romanya'dan Bulgaristan sınırını hiçbir direnişle karşılaşmadan geçti",
+      "reason": "The 3rd Ukrainian Front's main forces entered Bulgaria over the land border in Dobruja rather than across the Danube; wording made neutral."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "Soviet troops and the Czechoslovak Army Corps of General Ludvík Svoboda attacked",
+      "after": "Soviet troops and the 1st Czechoslovak Army Corps, soon commanded by General Ludvík Svoboda, attacked",
+      "reason": "When the Carpathian–Dukla offensive began on 8 September the 1st Czechoslovak Army Corps was led by General Jan Kratochvíl; Svoboda replaced him on 10 September."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/months/1944-09.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "Sovyet birlikleri ve General Ludvík Svoboda'nın Çekoslovak Kolordusu,",
+      "after": "Sovyet birlikleri ve kısa süre sonra komutasını General Ludvík Svoboda'nın üstleneceği 1. Çekoslovak Kolordusu,",
+      "reason": "When the Carpathian–Dukla offensive began on 8 September the 1st Czechoslovak Army Corps was led by General Jan Kratochvíl; Svoboda replaced him on 10 September."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/films/1944-09.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "and Finland makes peace.",
+      "after": "and Finland signs an armistice.",
+      "reason": "Finland signed an armistice in Moscow on 19 September 1944; the peace treaty came only in Paris in 1947."
+    },
+    {
+      "chapter": "1944-09",
+      "file": "data/films/1944-09.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "Finlandiya barış yapar.",
+      "after": "Finlandiya ateşkes imzalar.",
+      "reason": "Finland signed an armistice in Moscow on 19 September 1944; the peace treaty came only in Paris in 1947."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "en.keyDates[19].text",
+      "before": "the last transport from Theresienstadt reaches Auschwitz.",
+      "after": "the last transport from Theresienstadt to Auschwitz departs.",
+      "reason": "The last Theresienstadt–Auschwitz transport left the ghetto on 28 October 1944 and arrived at Auschwitz on 30 October; it did not reach Auschwitz on the 28th."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "tr.keyDates[19].text",
+      "before": "Theresienstadt'tan son sürgün treni Auschwitz'e ulaşır.",
+      "after": "Theresienstadt'tan Auschwitz'e giden son sürgün treni yola çıkar.",
+      "reason": "The last Theresienstadt–Auschwitz transport left the ghetto on 28 October 1944 and arrived at Auschwitz on 30 October; it did not reach Auschwitz on the 28th."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "en.sections[0].paragraphs[0]",
+      "before": "On 2 October General Bór-Komorowski signed the capitulation.",
+      "after": "On 2 October General Bór-Komorowski’s envoys signed the capitulation.",
+      "reason": "The capitulation agreement of 2 October was signed at Ożarów by Bór-Komorowski's delegates (Col. Kazimierz Iranek-Osmecki and Lt Col. Zygmunt Dobrowolski), not by the general in person."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "tr.sections[0].paragraphs[0]",
+      "before": "2 Ekim'de General Bór-Komorowski teslim belgesini imzaladı.",
+      "after": "2 Ekim'de General Bór-Komorowski'nin temsilcileri teslim belgesini imzaladı.",
+      "reason": "The capitulation agreement of 2 October was signed at Ożarów by Bór-Komorowski's delegates (Col. Kazimierz Iranek-Osmecki and Lt Col. Zygmunt Dobrowolski), not by the general in person."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "Far to the north Halsey’s aircraft sank all four of Ozawa’s carriers",
+      "after": "Far to the north Halsey’s forces sank all four of Ozawa’s carriers",
+      "reason": "Three of Ozawa's carriers were sunk by carrier aircraft, but the crippled Chiyoda was finished off by the gunfire of Halsey's cruisers."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "tr.sections[7].paragraphs[2]",
+      "before": "Çok kuzeyde ise Halsey'nin uçakları Ozawa'nın",
+      "after": "Çok kuzeyde ise Halsey'nin kuvvetleri Ozawa'nın",
+      "reason": "Three of Ozawa's carriers were sunk by carrier aircraft, but the crippled Chiyoda was finished off by the gunfire of Halsey's cruisers."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": "the Straits question, dormant since 1936, would return",
+      "after": "the Straits question, which Moscow had already raised in 1939 and 1940, would return",
+      "reason": "The Straits question was not dormant after 1936: Molotov raised it with Saracoğlu in Moscow in autumn 1939 and demanded Soviet bases on the Straits in his Berlin talks of November 1940."
+    },
+    {
+      "chapter": "1944-10",
+      "file": "data/months/1944-10.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Bu konuşma, 1936'dan beri uykuda olan Boğazlar meselesinin",
+      "after": "Bu konuşma, Moskova'nın daha 1939'da ve 1940'ta gündeme getirdiği Boğazlar meselesinin",
+      "reason": "The Straits question was not dormant after 1936: Molotov raised it with Saracoğlu in Moscow in autumn 1939 and demanded Soviet bases on the Straits in his Berlin talks of November 1940."
+    },
+    {
+      "chapter": "1944-11",
+      "file": "data/films/1944-11.json",
+      "field": "scenes[1].lines[1].en",
+      "before": "Harry S. Truman becomes vice-president.",
+      "after": "Harry S. Truman is elected vice-president.",
+      "reason": "In a scene dated 7 November 1944 Truman was only elected; he took office as vice-president on 20 January 1945."
+    },
+    {
+      "chapter": "1944-11",
+      "file": "data/films/1944-11.json",
+      "field": "scenes[1].lines[1].tr",
+      "before": "Harry S. Truman başkan yardımcısı olur.",
+      "after": "Harry S. Truman başkan yardımcısı seçilir.",
+      "reason": "In a scene dated 7 November 1944 Truman was only elected; he took office as vice-president on 20 January 1945."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.summary[0]",
+      "before": "fighting that Churchill ended only after flying to Athens on Christmas Day.",
+      "after": "fighting that went on even after Churchill flew to Athens on Christmas Day.",
+      "reason": "Churchill's visit (25–28 December) opened the all-party conference and led to the regency, but it did not end the fighting: ELAS left Athens only in early January and a truce was signed on 11 January 1945 (as the section text itself says)."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.summary[0]",
+      "before": "Churchill bu çatışmaları ancak Noel günü Atina'ya uçtuktan sonra sona erdirebildi.",
+      "after": "çatışmalar, Churchill'in Noel günü Atina'ya uçmasından sonra da sürdü.",
+      "reason": "Churchill's visit (25–28 December) opened the all-party conference and led to the regency, but it did not end the fighting: ELAS left Athens only in early January and a truce was signed on 11 January 1945 (as the section text itself says)."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.summary[1]",
+      "before": "De Gaulle signed a treaty with Stalin in Moscow,",
+      "after": "De Gaulle concluded a treaty of alliance with Stalin in Moscow,",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.summary[1]",
+      "before": "De Gaulle Moskova'da Stalin'le bir antlaşma imzaladı;",
+      "after": "De Gaulle Moskova'da Stalin'le bir ittifak antlaşması yaptı;",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.keyDates[5].text",
+      "before": "De Gaulle and Stalin sign the Franco-Soviet Treaty of Alliance in Moscow;",
+      "after": "In Moscow, in the presence of de Gaulle and Stalin, France and the Soviet Union sign a treaty of alliance;",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.keyDates[5].text",
+      "before": "De Gaulle ile Stalin Moskova'da Fransız-Sovyet İttifak Antlaşması'nı imzalar;",
+      "after": "Moskova'da, de Gaulle ile Stalin'in huzurunda Fransa ve Sovyetler Birliği bir ittifak antlaşması imzalar;",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "In the early hours of 10 December he and Stalin signed a Franco-Soviet Treaty of Alliance and Mutual Assistance directed against Germany.",
+      "after": "In the early hours of 10 December, with de Gaulle and Stalin looking on, their foreign ministers, Georges Bidault and Vyacheslav Molotov, signed a Franco-Soviet Treaty of Alliance and Mutual Assistance directed against Germany.",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "10 Aralık'ın ilk saatlerinde Stalin'le birlikte Almanya'ya karşı yönelik bir Fransız-Sovyet İttifak ve Karşılıklı Yardım Antlaşması imzaladı.",
+      "after": "10 Aralık'ın ilk saatlerinde, de Gaulle ile Stalin'in gözleri önünde, iki ülkenin dışişleri bakanları Georges Bidault ve Vyaçeslav Molotov Almanya'ya karşı yönelik bir Fransız-Sovyet İttifak ve Karşılıklı Yardım Antlaşması imzaladı.",
+      "reason": "The Franco-Soviet treaty of 10 December 1944 was signed by the foreign ministers Georges Bidault and Vyacheslav Molotov in the presence of de Gaulle and Stalin, not by the two leaders themselves."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.keyDates[18].text",
+      "before": "Churchill chairs an all-party conference in Athens.",
+      "after": "Churchill opens an all-party conference in Athens.",
+      "reason": "The Athens conference of 26 December was chaired by Archbishop Damaskinos; Churchill opened it with a speech (as the section text says)."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.keyDates[18].text",
+      "before": "Churchill Atina'da partiler üstü bir konferansa başkanlık eder.",
+      "after": "Churchill Atina'da partiler üstü bir konferansı açar.",
+      "reason": "The Athens conference of 26 December was chaired by Archbishop Damaskinos; Churchill opened it with a speech (as the section text says)."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "en.sections[7].paragraphs[1]",
+      "before": "including East Prussia and much of Silesia",
+      "after": "including much of East Prussia and the port of Danzig",
+      "reason": "In his Commons speech of 15 December 1944 Churchill spoke of East Prussia 'west and south of Königsberg' and Danzig; he did not name Silesia, so that detail was replaced with what the speech actually named."
+    },
+    {
+      "chapter": "1944-12",
+      "file": "data/months/1944-12.json",
+      "field": "tr.sections[7].paragraphs[1]",
+      "before": "batıda Doğu Prusya ve Silezya'nın büyük bölümü dahil",
+      "after": "batıda Doğu Prusya'nın büyük bölümü ve Danzig limanı dahil",
+      "reason": "In his Commons speech of 15 December 1944 Churchill spoke of East Prussia 'west and south of Königsberg' and Danzig; he did not name Silesia, so that detail was replaced with what the speech actually named."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.keyDates[26].text",
+      "before": "free more than 500 prisoners of war at Cabanatuan.",
+      "after": "free more than 500 prisoners at Cabanatuan, most of them American prisoners of war.",
+      "reason": "The Cabanatuan raid freed about 520 people, including some 30 civilians; 'more than 500 prisoners of war' overstated the number of POWs."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.keyDates[26].text",
+      "before": "Cabanatuan'da 500'ü aşkın savaş esirini kurtarır.",
+      "after": "Cabanatuan'da çoğu Amerikalı savaş esiri olan 500'ü aşkın tutsağı kurtarır.",
+      "reason": "The Cabanatuan raid freed about 520 people, including some 30 civilians; 'more than 500 prisoners of war' overstated the number of POWs."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "and freed more than 500 prisoners of war, many of them survivors of the 1942 Bataan Death March.",
+      "after": "and freed more than 500 prisoners, most of them American prisoners of war, many of whom had survived the 1942 Bataan Death March.",
+      "reason": "The Cabanatuan raid freed about 520 people, including some 30 civilians; 'more than 500 prisoners of war' overstated the number of POWs."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "ve çoğu 1942'deki Bataan Ölüm Yürüyüşü'nden sağ kurtulmuş 500'ü aşkın savaş esirini özgürlüğüne kavuşturdu.",
+      "after": "ve çoğu Amerikalı savaş esiri olan, pek çoğu 1942'deki Bataan Ölüm Yürüyüşü'nden sağ kurtulmuş 500'ü aşkın tutsağı özgürlüğüne kavuşturdu.",
+      "reason": "The Cabanatuan raid freed about 520 people, including some 30 civilians; 'more than 500 prisoners of war' overstated the number of POWs. The Turkish 'çoğu' (most) was also aligned with the English 'many' for the Bataan survivors."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[3].paragraphs[2]",
+      "before": "German losses are estimated at roughly 80,000–100,000.",
+      "after": "Estimates of German losses range from about 60,000 to 100,000.",
+      "reason": "Estimates of German casualties in the Ardennes vary widely (German records give about 63,000–67,000; some American estimates exceed 100,000); the range was widened and marked as an estimate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[3].paragraphs[2]",
+      "before": "Alman kayıplarının kabaca 80.000–100.000 olduğu tahmin edilir.",
+      "after": "Alman kayıplarına ilişkin tahminler 60.000 ile 100.000 arasında değişir.",
+      "reason": "Estimates of German casualties in the Ardennes vary widely (German records give about 63,000–67,000; some American estimates exceed 100,000); the range was widened and marked as an estimate."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[4].paragraphs[0]",
+      "before": "Between 4 and 12 January about two dozen ships were sunk and dozens more damaged.",
+      "after": "Between 4 and 12 January several ships were sunk and dozens more damaged.",
+      "reason": "Ships actually sunk in the approach to and at Lingayen Gulf on 4–12 January were fewer than ten (e.g. Ommaney Bay, the minesweepers Long, Hovey and Palmer, some landing craft); the figure of about two dozen sunk applies, if at all, to the whole Mindoro–Luzon period from mid-December. Softened."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[4].paragraphs[0]",
+      "before": "4-12 Ocak arasında yirmi dört kadar gemi battı, onlarcası da hasar gördü.",
+      "after": "4-12 Ocak arasında birkaç gemi battı, onlarcası da hasar gördü.",
+      "reason": "Ships actually sunk in the approach to and at Lingayen Gulf on 4–12 January were fewer than ten (e.g. Ommaney Bay, the minesweepers Long, Hovey and Palmer, some landing craft); the figure of about two dozen sunk applies, if at all, to the whole Mindoro–Luzon period from mid-December. Softened."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.sections[6].paragraphs[2]",
+      "before": "and his address of 556 words lasted just over six minutes.",
+      "after": "and his address, fewer than 600 words long, lasted only about six minutes.",
+      "reason": "Word counts of the fourth inaugural address differ between sources (roughly 550–575 words); the exact figure of 556 could not be confirmed, so it was softened."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.sections[6].paragraphs[2]",
+      "before": "556 kelimelik konuşması altı dakikayı ancak biraz aştı.",
+      "after": "600 kelimeyi bulmayan konuşması yalnızca altı dakika kadar sürdü.",
+      "reason": "Word counts of the fourth inaugural address differ between sources (roughly 550–575 words); the exact figure of 556 could not be confirmed, so it was softened."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": " The few Japanese diplomats left in Ankara were confined to their mission building.",
+      "after": "",
+      "reason": "No reliable evidence was found that the Japanese diplomats in Ankara were confined to their mission in January 1945; the unverified detail was removed."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": " Ankara'da kalan birkaç Japon diplomatın temsilcilik binasından dışarı çıkması yasaklandı.",
+      "after": "",
+      "reason": "No reliable evidence was found that the Japanese diplomats in Ankara were confined to their mission in January 1945; the unverified detail was removed."
+    },
+    {
+      "chapter": "1945-01",
+      "file": "data/months/1945-01.json",
+      "field": "en.voices[2].quote",
+      "before": "bound their eyes to the funeral scene.",
+      "after": "bound their eyes to the funereal scene.",
+      "reason": "Stuart Woolf's translation of The Truce reads 'the funereal scene' (Italian 'scenario funereo'); quotation corrected to the published wording."
+    }
+  ],
+  "notes": []
+}

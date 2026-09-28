@@ -55,7 +55,7 @@
     },
     {
       "kit": "signing",
-      "params": { "document": { "en": "An Act to Promote the Defense of the United States", "tr": "Birleşik Devletler'in Savunmasını Geliştirme Yasası" }, "signers": ["roosevelt"] },
+      "params": { "document": { "en": "An Act Further to Promote the Defense of the United States", "tr": "Birleşik Devletler'in Savunmasını Daha da Geliştirme Yasası" }, "signers": ["roosevelt"] },
       "caption": { "en": "WASHINGTON · 11 MARCH 1941", "tr": "WASHINGTON · 11 MART 1941" },
       "characters": ["roosevelt"],
       "action": "Close-up: Roosevelt's hand signs the bill with a series of pens; flashbulbs flare in the darkened room.",

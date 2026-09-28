@@ -1,0 +1,1012 @@
+{
+  "checked": [
+    "1943-12",
+    "1944-01",
+    "1944-02",
+    "1944-03",
+    "1944-04",
+    "1944-05",
+    "1944-06",
+    "1944-07",
+    "1944-08"
+  ],
+  "corrections": [
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.keyDates[7].text",
+      "before": "In Moscow, Czechoslovak President Edvard Beneš signs a treaty of friendship and post-war cooperation with the Soviet Union.",
+      "after": "During a visit to Moscow by Czechoslovak President Edvard Beneš, Czechoslovakia and the Soviet Union sign a treaty of friendship, mutual assistance and post-war cooperation.",
+      "reason": "The treaty was formally signed by plenipotentiaries (Molotov and the Czechoslovak envoy Zdeněk Fierlinger) during Beneš's visit to Moscow; Beneš himself was not the signatory."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.keyDates[7].text",
+      "before": "Moskova'da Çekoslovakya Cumhurbaşkanı Edvard Beneš, Sovyetler Birliği ile bir dostluk ve savaş sonrası işbirliği antlaşması imzalar.",
+      "after": "Çekoslovakya Cumhurbaşkanı Edvard Beneš'in Moskova ziyareti sırasında Çekoslovakya ile Sovyetler Birliği bir dostluk, karşılıklı yardım ve savaş sonrası işbirliği antlaşması imzalar.",
+      "reason": "The treaty was formally signed by plenipotentiaries (Molotov and the Czechoslovak envoy Zdeněk Fierlinger) during Beneš's visit to Moscow; Beneš himself was not the signatory."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.sections[5].paragraphs[3]",
+      "before": "On 12 December the Czechoslovak President-in-exile, Edvard Beneš, signed a treaty of friendship, mutual assistance and post-war cooperation with the Soviet Union in Moscow.",
+      "after": "On 12 December, during a visit to Moscow by the Czechoslovak President-in-exile, Edvard Beneš, Czechoslovakia signed a treaty of friendship, mutual assistance and post-war cooperation with the Soviet Union.",
+      "reason": "The treaty was formally signed by plenipotentiaries (Molotov and the Czechoslovak envoy Zdeněk Fierlinger) during Beneš's visit to Moscow; Beneš himself was not the signatory."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.sections[5].paragraphs[3]",
+      "before": "12 Aralık'ta sürgündeki Çekoslovakya Cumhurbaşkanı Edvard Beneš, Moskova'da Sovyetler Birliği ile bir dostluk, karşılıklı yardım ve savaş sonrası işbirliği antlaşması imzaladı.",
+      "after": "12 Aralık'ta, sürgündeki Çekoslovakya Cumhurbaşkanı Edvard Beneš'in Moskova ziyareti sırasında, Çekoslovakya Sovyetler Birliği ile bir dostluk, karşılıklı yardım ve savaş sonrası işbirliği antlaşması imzaladı.",
+      "reason": "The treaty was formally signed by plenipotentiaries (Molotov and the Czechoslovak envoy Zdeněk Fierlinger) during Beneš's visit to Moscow; Beneš himself was not the signatory."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "For Churchill, who remembered the Katyn massacre of Polish officers revealed that spring, the episode was deeply unsettling.",
+      "after": "For Churchill the episode was deeply unsettling; only that spring, the Katyn massacre of Polish officers had been revealed.",
+      "reason": "Churchill's account does not say that he thought of Katyn at that moment; the Katyn revelation is kept as context rather than as a claim about his thoughts."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "O bahar Polonyalı subayların Katın'da katledildiğinin ortaya çıktığını hatırlayan Churchill için bu olay son derece rahatsız ediciydi.",
+      "after": "Olay Churchill için son derece rahatsız ediciydi; Polonyalı subayların Katın'da katledildiği daha o bahar ortaya çıkmıştı.",
+      "reason": "Churchill's account does not say that he thought of Katyn at that moment; the Katyn revelation is kept as context rather than as a claim about his thoughts."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.sections[1].paragraphs[3]",
+      "before": "Churchill's chief of staff, General Alan Brooke, poured",
+      "after": "The Chief of the Imperial General Staff, General Sir Alan Brooke, poured",
+      "reason": "Alan Brooke was Chief of the Imperial General Staff (professional head of the British Army), not Churchill's chief of staff (that post, as Minister of Defence, was held by General Hastings Ismay)."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.sections[1].paragraphs[3]",
+      "before": "Churchill'in kurmay başkanı General Alan Brooke, konferansın",
+      "after": "İmparatorluk Genelkurmay Başkanı General Sir Alan Brooke, konferansın",
+      "reason": "Alan Brooke was Chief of the Imperial General Staff (professional head of the British Army), not Churchill's chief of staff (that post, as Minister of Defence, was held by General Hastings Ismay)."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.sections[3].paragraphs[3]",
+      "before": "The Allies had advanced only about a hundred kilometres since Naples",
+      "after": "The Allies had advanced less than a hundred kilometres since Naples",
+      "reason": "The Winter Line front at the end of 1943 (Mignano–Monte Camino) lay roughly 60–80 km from Naples; 'about a hundred kilometres' overstated the advance."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.sections[3].paragraphs[3]",
+      "before": "Müttefikler Napoli'den bu yana ancak yüz kilometre kadar ilerleyebilmişti",
+      "after": "Müttefikler Napoli'den bu yana yüz kilometre bile ilerleyememişti",
+      "reason": "The Winter Line front at the end of 1943 (Mignano–Monte Camino) lay roughly 60–80 km from Naples; 'about a hundred kilometres' overstated the advance."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "British destroyers then closed in and attacked from several sides.",
+      "after": "British and Norwegian destroyers then closed in and attacked from several sides.",
+      "reason": "The destroyers that closed in on the Scharnhorst included the Norwegian HNoMS Stord, not only British ships."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/months/1943-12.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "ardından İngiliz muhripleri yaklaşarak birkaç yönden saldırdı.",
+      "after": "ardından İngiliz ve Norveç muhripleri yaklaşarak birkaç yönden saldırdı.",
+      "reason": "The destroyers that closed in on the Scharnhorst included the Norwegian HNoMS Stord, not only British ships."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/films/1943-12.json",
+      "field": "scenes[2].lines[0].speaker",
+      "before": "roosevelt",
+      "after": "narrator",
+      "reason": "These are words of the joint Declaration of the Three Powers, not of Roosevelt or Stalin individually; the document lines are now attributed to the document (narrator voice), as for other joint declarations in the project. Wording and sources unchanged."
+    },
+    {
+      "chapter": "1943-12",
+      "file": "data/films/1943-12.json",
+      "field": "scenes[2].lines[1].speaker",
+      "before": "stalin",
+      "after": "narrator",
+      "reason": "These are words of the joint Declaration of the Three Powers, not of Roosevelt or Stalin individually; the document lines are now attributed to the document (narrator voice), as for other joint declarations in the project. Wording and sources unchanged."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.keyDates[10].text",
+      "before": "in two days of failed attacks it loses more than 2,000 men killed, wounded or captured.",
+      "after": "in two days of failed attacks it loses roughly 1,700 to 2,100 men killed, wounded or captured (counts differ).",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.keyDates[10].text",
+      "before": "iki gün süren başarısız saldırılarda ölü, yaralı ve esir olarak 2.000'den fazla asker kaybeder.",
+      "after": "iki gün süren başarısız saldırılarda ölü, yaralı ve esir olarak 1.700 ile 2.100 arasında asker kaybeder (hesaplar farklıdır).",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.sections[2].paragraphs[1]",
+      "before": "In two days the division suffered 155 killed, over 1,000 wounded and more than 900 captured or missing.",
+      "after": "In two days the division lost, by different counts, roughly 1,700 to 2,100 men killed, wounded, captured or missing.",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.sections[2].paragraphs[1]",
+      "before": "Tümen iki günde 155 ölü, 1.000'i aşkın yaralı ve 900'den fazla esir ya da kayıp verdi.",
+      "after": "Tümen iki günde, farklı hesaplara göre, 1.700 ile 2.100 arasında ölü, yaralı, esir ya da kayıp verdi.",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.numbers[4].value",
+      "before": "≈ 2,100",
+      "after": "≈ 1,700–2,100",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.numbers[4].value",
+      "before": "≈ 2.100",
+      "after": "≈ 1.700–2.100",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.numbers[4].label",
+      "before": "US 36th Division soldiers killed, wounded or captured at the Rapido, 20–22 January",
+      "after": "US 36th Division soldiers killed, wounded or captured at the Rapido, 20–22 January (counts differ)",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.numbers[4].label",
+      "before": "20-22 Ocak'ta Rapido'da ölen, yaralanan ya da esir düşen ABD 36. Tümen askeri",
+      "after": "20-22 Ocak'ta Rapido'da ölen, yaralanan ya da esir düşen ABD 36. Tümen askeri (hesaplar farklıdır)",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "MacArthur's troops landed at Saidor on 2 January, trapping Japanese forces retreating along the New Guinea coast, while US Marines",
+      "after": "MacArthur's troops landed at Saidor on 2 January, cutting the coastal route of Japanese forces retreating along the New Guinea coast—although most of them escaped through the mountains inland—while US Marines",
+      "reason": "The Saidor landing cut the coast road but did not trap the retreating Japanese 20th and 51st Divisions: most of their men bypassed Saidor on inland mountain tracks and reached Madang."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "MacArthur'un birlikleri 2 Ocak'ta Saidor'a çıkarak Yeni Gine kıyısı boyunca çekilen Japon kuvvetlerinin yolunu kesti;",
+      "after": "MacArthur'un birlikleri 2 Ocak'ta Saidor'a çıkarak Yeni Gine kıyısı boyunca çekilen Japon kuvvetlerinin kıyı yolunu kesti, ancak bu kuvvetlerin çoğu iç kesimlerdeki dağlardan dolaşarak kaçtı;",
+      "reason": "The Saidor landing cut the coast road but did not trap the retreating Japanese 20th and 51st Divisions: most of their men bypassed Saidor on inland mountain tracks and reached Madang."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.sections[5].paragraphs[2]",
+      "before": "laid largely by hand by huge numbers of Chinese labourers—a project that would soon provoke Japan's biggest offensive of the war in China.",
+      "after": "laid largely by hand by huge numbers of Chinese labourers. Japanese fear of American air power based in China would soon help provoke Japan's biggest offensive of the war there.",
+      "reason": "Ichi-Go was aimed chiefly at the US air bases in south-eastern China and at a land corridor to Indochina; the Chengdu B-29 fields were beyond its reach, so the direct causal link to the Chengdu project was overstated."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.sections[5].paragraphs[2]",
+      "before": "Bu proje, çok geçmeden Japonya'nın Çin'deki savaşın en büyük taarruzunu başlatmasına yol açacaktı.",
+      "after": "Çin'de üslenen Amerikan hava gücünden duyulan kaygı, çok geçmeden Japonya'nın Çin'deki savaşın en büyük taarruzunu başlatmasına katkıda bulunacaktı.",
+      "reason": "Ichi-Go was aimed chiefly at the US air bases in south-eastern China and at a land corridor to Indochina; the Chengdu B-29 fields were beyond its reach, so the direct causal link to the Chengdu project was overstated."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "After a show trial in Verona, Only six of the nineteen members who had voted against Mussolini were in Fascist hands; one, Tullio Cianetti,",
+      "after": "Only six of the nineteen members who had voted against Mussolini were in Fascist hands. After a show trial in Verona, one of them, Tullio Cianetti,",
+      "reason": "Garbled English sentence repaired ('After a show trial in Verona, Only six…' was a fragment); facts unchanged, now matching the Turkish text."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "en.whyItMatters",
+      "before": "removed the last German threat to the Soviet north and freed",
+      "after": "removed the German threat to Leningrad and freed",
+      "reason": "German forces still held the Soviet far north (the Murmansk front in Lapland) and Finland was still at war; the end of the siege removed the German threat to Leningrad, not 'the last German threat to the Soviet north'."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.whyItMatters",
+      "before": "Sovyetlerin kuzeyindeki son Alman tehdidini ortadan kaldırdı",
+      "after": "şehir üzerindeki Alman tehdidini ortadan kaldırdı",
+      "reason": "German forces still held the Soviet far north (the Murmansk front in Lapland) and Finland was still at war; the end of the siege removed the German threat to Leningrad, not 'the last German threat to the Soviet north'."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/films/1944-01.json",
+      "field": "scenes[3].lines[1].en",
+      "before": "In two days it loses more than 2,000 men killed, wounded or captured.",
+      "after": "In two days it loses some 1,700–2,100 men killed, wounded or captured.",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/films/1944-01.json",
+      "field": "scenes[3].lines[1].tr",
+      "before": "İki günde ölü, yaralı ve esir olarak 2.000'den fazla asker kaybeder.",
+      "after": "İki günde ölü, yaralı ve esir olarak 1.700-2.100 kadar asker kaybeder.",
+      "reason": "Casualty counts for the Rapido crossing differ between sources (figures of roughly 1,700 and of about 2,100 killed, wounded and missing both appear in the literature); the exact breakdown '155 killed, over 1,000 wounded, 900+ captured' and the single figure 'more than 2,000' are contested, so a range is given."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "en.keyDates[2].text",
+      "before": "almost the entire Japanese garrison of about 8,000 men, including Korean labourers, has died.",
+      "after": "almost the entire Japanese garrison of the atoll, about 8,000 men including Korean labourers, has died.",
+      "reason": "The figure of about 8,000 is the Japanese garrison of the whole Kwajalein Atoll (Kwajalein Island plus Roi-Namur), not of Kwajalein Island alone."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "tr.keyDates[2].text",
+      "before": "Koreli işçiler de dâhil yaklaşık 8.000 kişilik Japon garnizonunun neredeyse tamamı ölmüştür.",
+      "after": "atolün, Koreli işçiler de dâhil yaklaşık 8.000 kişilik Japon garnizonunun neredeyse tamamı ölmüştür.",
+      "reason": "The figure of about 8,000 is the Japanese garrison of the whole Kwajalein Atoll (Kwajalein Island plus Roi-Namur), not of Kwajalein Island alone."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "en.sections[1].paragraphs[0]",
+      "before": "and tens of thousands of Chechen and Ingush men were serving in the Red Army.",
+      "after": "and thousands of Chechen and Ingush men were serving in the Red Army.",
+      "reason": "Figures for Chechen and Ingush service in the Red Army vary widely and are disputed; 'tens of thousands' is contested, 'thousands' is safe."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "tr.sections[1].paragraphs[0]",
+      "before": "on binlerce Çeçen ve İnguş erkek de Kızıl Ordu'da savaşıyordu.",
+      "after": "binlerce Çeçen ve İnguş erkek de Kızıl Ordu'da savaşıyordu.",
+      "reason": "Figures for Chechen and Ingush service in the Red Army vary widely and are disputed; 'tens of thousands' is contested, 'thousands' is safe."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "en.sections[2].paragraphs[4]",
+      "before": "and at one point the attackers were only a few kilometres from the sea.",
+      "after": "and at one point the attackers reached the beachhead's final line of defence.",
+      "reason": "At their furthest the Fischfang attackers were stopped at the beachhead's final defence line (around the 'Flyover' on the Albano road), still several miles from the sea; 'only a few kilometres from the sea' is doubtful."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "tr.sections[2].paragraphs[4]",
+      "before": "bir ara saldıranlar denize yalnızca birkaç kilometre uzaklığa kadar yaklaştı.",
+      "after": "bir ara saldıranlar çıkarma bölgesinin son savunma hattına kadar ulaştı.",
+      "reason": "At their furthest the Fischfang attackers were stopped at the beachhead's final defence line (around the 'Flyover' on the Albano road), still several miles from the sea; 'only a few kilometres from the sea' is doubtful."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "en.sections[3].paragraphs[2]",
+      "before": "By the spring it was no longer able to contest the daylight skies over Germany, let alone over the Normandy beaches.",
+      "after": "By late spring it had lost control of the daylight skies over Germany, and it could barely contest those over the Normandy beaches.",
+      "reason": "Overstated: the Luftwaffe still fought hard over Germany in March–April 1944 (69 US bombers were lost over Berlin on 6 March); it lost control of the daylight skies by late spring."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/months/1944-02.json",
+      "field": "tr.sections[3].paragraphs[2]",
+      "before": "Bahara gelindiğinde gündüz saatlerinde Almanya semalarında, hele Normandiya kıyıları üzerinde, artık rekabet edemez hâle gelmişti.",
+      "after": "İlkbaharın sonuna gelindiğinde gündüz saatlerinde Almanya semalarının denetimini yitirmişti; Normandiya kıyıları üzerinde ise ancak güçlükle karşı koyabilecekti.",
+      "reason": "Overstated: the Luftwaffe still fought hard over Germany in March–April 1944 (69 US bombers were lost over Berlin on 6 March); it lost control of the daylight skies by late spring."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.keyDates[8].text",
+      "before": "Mount Vesuvius erupts near Naples, destroying villages on its slopes and some 80 US bombers at a nearby airfield;",
+      "after": "Mount Vesuvius begins to erupt near Naples; over the following days it destroys villages on its slopes and some 80 US bombers at a nearby airfield;",
+      "reason": "The eruption began on 18 March; the villages were overrun and the B-25s at the airfield near Pompeii wrecked by ash and tephra only in the following days (around 22–23 March)."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.keyDates[8].text",
+      "before": "Napoli yakınlarındaki Vezüv yanardağı patlar; yamaçlarındaki köyleri ve yakındaki bir havaalanında 80 kadar ABD bombardıman uçağını yok eder;",
+      "after": "Napoli yakınlarındaki Vezüv yanardağı patlamaya başlar; sonraki günlerde yamaçlarındaki köyleri ve yakındaki bir havaalanında 80 kadar ABD bombardıman uçağını yok eder;",
+      "reason": "The eruption began on 18 March; the villages were overrun and the B-25s at the airfield near Pompeii wrecked by ash and tephra only in the following days (around 22–23 March)."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "For the first time Soviet troops stood on the frontier of one of Germany's allies.",
+      "after": "For the first time since 1941 Soviet troops stood on the frontier of one of Germany's allies.",
+      "reason": "Soviet troops had already stood on the Prut, facing Germany's ally Romania, in June 1941; the milestone is the first time since 1941."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "Sovyet askerleri ilk kez Almanya'nın müttefiklerinden birinin sınırında duruyordu.",
+      "after": "Sovyet askerleri 1941'den beri ilk kez Almanya'nın müttefiklerinden birinin sınırında duruyordu.",
+      "reason": "Soviet troops had already stood on the Prut, facing Germany's ally Romania, in June 1941; the milestone is the first time since 1941."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.sections[3].paragraphs[1]",
+      "before": "from 19 March—the first time a whole division had been moved into battle by air.",
+      "after": "from 19 March—a remarkable feat: a whole division switched from one front to another by air.",
+      "reason": "'The first time a whole division had been moved into battle by air' is doubtful (German air-landing formations had been flown into battle in 1940–41); the airlift is described without the 'first' claim."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.sections[3].paragraphs[1]",
+      "before": "bu, bütün bir tümenin muharebeye hava yoluyla taşındığı ilk örnekti.",
+      "after": "bütün bir tümenin bir cepheden ötekine hava yoluyla taşınması dikkat çekici bir başarıydı.",
+      "reason": "'The first time a whole division had been moved into battle by air' is doubtful (German air-landing formations had been flown into battle in 1940–41); the airlift is described without the 'first' claim."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.sections[3].paragraphs[2]",
+      "before": "Brigadier Orde Wingate's long-range penetration troops",
+      "after": "Major General Orde Wingate's long-range penetration troops",
+      "reason": "Wingate had been promoted major general in 1943; by March 1944 he was Major General, not Brigadier (the 24 March key date already calls him Major General)."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.sections[3].paragraphs[2]",
+      "before": "Tuğgeneral Orde Wingate'in uzun menzilli",
+      "after": "Tümgeneral Orde Wingate'in uzun menzilli",
+      "reason": "Wingate had been promoted major general in 1943; by March 1944 he was Major General, not Brigadier (the 24 March key date already calls him Major General)."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.sections[5].paragraphs[3]",
+      "before": "On 25 March, at a conference chaired by Eisenhower, the Allies adopted the 'Transportation Plan' of his deputy, Tedder:",
+      "after": "On 25 March, at a conference in London, Eisenhower decided in favour of the 'Transportation Plan' championed by his deputy, Tedder:",
+      "reason": "The 25 March 1944 meeting in London is usually recorded as chaired by the Chief of the Air Staff, Sir Charles Portal, with Eisenhower deciding for the plan; the chair detail is removed rather than asserted."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.sections[5].paragraphs[3]",
+      "before": "25 Mart'ta Eisenhower başkanlığında yapılan bir toplantıda Müttefikler, yardımcısı Tedder'in \"Ulaşım Planı\"nı kabul etti:",
+      "after": "25 Mart'ta Londra'da yapılan bir toplantıda Eisenhower, yardımcısı Tedder'in savunduğu \"Ulaşım Planı\"ndan yana karar verdi:",
+      "reason": "The 25 March 1944 meeting in London is usually recorded as chaired by the Chief of the Air Staff, Sir Charles Portal, with Eisenhower deciding for the plan; the chair detail is removed rather than asserted."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "to establish full diplomatic relations with Marshal Badoglio's government",
+      "after": "to establish direct diplomatic relations with Marshal Badoglio's government",
+      "reason": "In March 1944 Moscow and the Badoglio government agreed to exchange representatives (direct relations); 'full diplomatic relations' overstates the step."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/months/1944-03.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "tam diplomatik ilişki kuran ilk Müttefik devlet oldu",
+      "after": "doğrudan diplomatik ilişki kuran ilk Müttefik devlet oldu",
+      "reason": "In March 1944 Moscow and the Badoglio government agreed to exchange representatives (direct relations); 'full diplomatic relations' overstates the step."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/films/1944-03.json",
+      "field": "scenes[3].lines[0].en",
+      "before": "the SS demands ten Italian lives for each.",
+      "after": "the Germans demand ten Italian lives for each.",
+      "reason": "The ten-for-one ratio was fixed by the German command on Hitler's demand, not by 'the SS'; the SS police under Kappler carried it out."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/films/1944-03.json",
+      "field": "scenes[3].lines[0].tr",
+      "before": "öldürünce SS, her biri için on İtalyan'ın canını ister.",
+      "after": "öldürünce Almanlar, her biri için on İtalyan'ın canını ister.",
+      "reason": "The ten-for-one ratio was fixed by the German command on Hitler's demand, not by 'the SS'; the SS police under Kappler carried it out."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.summary[0]",
+      "before": "The Red Army liberated Odessa on 10 April and in less than a week broke into Crimea, driving the German and Romanian 17th Army back into the fortress of Sevastopol.",
+      "after": "The Red Army liberated Odessa on 10 April, while an offensive launched into Crimea on 8 April drove the German and Romanian 17th Army back into the fortress of Sevastopol within about a week.",
+      "reason": "Sequence error: the Crimean offensive began on 8 April, two days before Odessa was liberated, not after it; the 17th Army was back in Sevastopol about a week after 8 April."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.summary[0]",
+      "before": "Kızıl Ordu 10 Nisan'da Odessa'yı kurtardı ve bir haftadan kısa bir sürede Kırım'a girerek Alman ve Romen askerlerinden oluşan 17. Ordu'yu Sivastopol kalesine sıkıştırdı.",
+      "after": "Kızıl Ordu 10 Nisan'da Odessa'yı kurtardı; 8 Nisan'da Kırım'a yönelik başlattığı taarruzla da yaklaşık bir hafta içinde Alman ve Romen askerlerinden oluşan 17. Ordu'yu Sivastopol kalesine sıkıştırdı.",
+      "reason": "Sequence error: the Crimean offensive began on 8 April, two days before Odessa was liberated, not after it; the 17th Army was back in Sevastopol about a week after 8 April."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.summary[1]",
+      "before": "and wrote the first detailed report on the camp to reach the outside world.",
+      "after": "and wrote one of the first detailed eyewitness reports on the camp to reach the outside world.",
+      "reason": "Earlier reports on Auschwitz had already reached the West (e.g. from the Polish underground, including Witold Pilecki's and Jerzy Tabeau's accounts); calling the Vrba–Wetzler report 'the first' is contested."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.summary[1]",
+      "before": "ve kamp hakkında dış dünyaya ulaşan ilk ayrıntılı raporu yazdı.",
+      "after": "ve kamp hakkında dış dünyaya ulaşan ilk ayrıntılı görgü tanığı raporlarından birini yazdı.",
+      "reason": "Earlier reports on Auschwitz had already reached the West (e.g. from the Polish underground, including Witold Pilecki's and Jerzy Tabeau's accounts); calling the Vrba–Wetzler report 'the first' is contested."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.keyDates[15].text",
+      "before": "Troops of the British 2nd Division break through to the exhausted defenders",
+      "after": "Relief troops—the 161st Indian Brigade, backed by the British 2nd Division—break through to the exhausted defenders",
+      "reason": "The first relief troops to reach the Kohima garrison on 18 April were from the 161st Indian Brigade (1/1st Punjab), backed by the tanks and guns of the British 2nd Division; 2nd Division battalions took over the positions in the following days."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.keyDates[15].text",
+      "before": "İngiliz 2. Tümeni'nin birlikleri, Kohima'daki",
+      "after": "İngiliz 2. Tümeni'nin desteklediği 161. Hint Tugayı'nın kurtarma birlikleri, Kohima'daki",
+      "reason": "The first relief troops to reach the Kohima garrison on 18 April were from the 161st Indian Brigade (1/1st Punjab), backed by the tanks and guns of the British 2nd Division; 2nd Division battalions took over the positions in the following days."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.sections[1].paragraphs[1]",
+      "before": "On 18 April the leading troops of the British 2nd Division, pushing up the road from Dimapur, broke through to the defenders.",
+      "after": "On 18 April British and Indian relief troops pushing up the road from Dimapur—led by the 161st Indian Brigade and backed by the tanks and guns of the British 2nd Division—broke through to the defenders.",
+      "reason": "The first relief troops to reach the Kohima garrison on 18 April were from the 161st Indian Brigade (1/1st Punjab), backed by the tanks and guns of the British 2nd Division; 2nd Division battalions took over the positions in the following days."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.sections[1].paragraphs[1]",
+      "before": "18 Nisan'da Dimapur'dan yol boyunca ilerleyen İngiliz 2. Tümeni'nin öncü birlikleri savunuculara ulaştı.",
+      "after": "18 Nisan'da Dimapur'dan yol boyunca ilerleyen İngiliz ve Hint kurtarma birlikleri, İngiliz 2. Tümeni'nin tanklarıyla ve toplarıyla desteklenen 161. Hint Tugayı'nın öncülüğünde savunuculara ulaştı.",
+      "reason": "The first relief troops to reach the Kohima garrison on 18 April were from the 161st Indian Brigade (1/1st Punjab), backed by the tanks and guns of the British 2nd Division; 2nd Division battalions took over the positions in the following days."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.sections[1].paragraphs[3]",
+      "before": "At Imphal, some 60 km to the south,",
+      "after": "At Imphal, about 100 km to the south,",
+      "reason": "Imphal lies about 100 km south of Kohima in a straight line (roughly 130 km by road), not 60 km."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.sections[1].paragraphs[3]",
+      "before": "Yaklaşık 60 km güneydeki Imphal'de",
+      "after": "Yaklaşık 100 km güneydeki Imphal'de",
+      "reason": "Imphal lies about 100 km south of Kohima in a straight line (roughly 130 km by road), not 60 km."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.sections[1].paragraphs[4]",
+      "before": "Far to the south, the Chindits' strongholds",
+      "after": "Far to the east, deep inside Burma, the Chindits' strongholds",
+      "reason": "The Chindit strongholds (Broadway, White City, Aberdeen) lay some 200–300 km east of Imphal in northern Burma, not far to the south."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.sections[1].paragraphs[4]",
+      "before": "Çok daha güneyde Chindit'lerin",
+      "after": "Çok daha doğuda, Burma'nın içlerinde, Chindit'lerin",
+      "reason": "The Chindit strongholds (Broadway, White City, Aberdeen) lay some 200–300 km east of Imphal in northern Burma, not far to the south."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "and proposed to trade Jewish lives for goods, including trucks.",
+      "after": "and proposed to trade Jewish lives for goods—a demand soon specified as trucks.",
+      "reason": "At the first meeting (late April) Eichmann offered lives for goods in general; the specific demand for trucks (10,000) was made at a subsequent meeting, so the detail is placed accordingly."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "ve Yahudilerin hayatını, aralarında kamyonların da bulunduğu mallar karşılığında takas etmeyi önerdi.",
+      "after": "ve Yahudilerin hayatını mallar karşılığında takas etmeyi önerdi; bu talep kısa süre sonra kamyon olarak somutlaştırıldı.",
+      "reason": "At the first meeting (late April) Eichmann offered lives for goods in general; the specific demand for trucks (10,000) was made at a subsequent meeting, so the detail is placed accordingly."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.voices[0].context",
+      "before": "four months later the hiding place was betrayed",
+      "after": "four months later the hiding place was raided",
+      "reason": "Whether the Secret Annexe was betrayed has never been established (as the August chapter itself states); 'raided' is certain."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.voices[0].context",
+      "before": "saklandıkları yer dört ay sonra ihbar edilecekti",
+      "after": "saklandıkları yer dört ay sonra basılacaktı",
+      "reason": "Whether the Secret Annexe was betrayed has never been established (as the August chapter itself states); 'raided' is certain."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "en.voices[2].context",
+      "before": "Epitaph adapted from Edmonds's lines and carved on the memorial",
+      "after": "Epitaph adapted from lines Edmonds had written during the First World War, carved on the memorial",
+      "reason": "With the date 1944 the entry could suggest Edmonds wrote the lines then; they come from epitaphs he wrote during the First World War and were adapted for the Kohima memorial."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/months/1944-04.json",
+      "field": "tr.voices[2].context",
+      "before": "Edmonds'un dizelerinden uyarlanarak",
+      "after": "Edmonds'un Birinci Dünya Savaşı sırasında yazdığı dizelerden uyarlanarak",
+      "reason": "With the date 1944 the entry could suggest Edmonds wrote the lines then; they come from epitaphs he wrote during the First World War and were adapted for the Kohima memorial."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/films/1944-04.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "In less than a week the Germans and Romanians are driven back into Sevastopol.",
+      "after": "Within about a week the Germans and Romanians are driven back into Sevastopol.",
+      "reason": "From the start of the Crimean offensive (8 April) to the retreat into Sevastopol (about 15–16 April) took about a week, not less."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/films/1944-04.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "Bir haftadan kısa sürede Almanlar ve Romenler Sivastopol'e geri püskürtülür.",
+      "after": "Yaklaşık bir hafta içinde Almanlar ve Romenler Sivastopol'e geri püskürtülür.",
+      "reason": "From the start of the Crimean offensive (8 April) to the retreat into Sevastopol (about 15–16 April) took about a week, not less."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/films/1944-04.json",
+      "field": "scenes[2].lines[1].en",
+      "before": "They reach Slovakia and write the first detailed report on Auschwitz: Hungary's Jews are next.",
+      "after": "They reach Slovakia and write one of the first detailed reports on Auschwitz: Hungary's Jews are next.",
+      "reason": "Earlier reports on Auschwitz had already reached the West (e.g. from the Polish underground, including Witold Pilecki's and Jerzy Tabeau's accounts); calling the Vrba–Wetzler report 'the first' is contested."
+    },
+    {
+      "chapter": "1944-04",
+      "file": "data/films/1944-04.json",
+      "field": "scenes[2].lines[1].tr",
+      "before": "Slovakya'ya ulaşır ve Auschwitz hakkındaki ilk ayrıntılı raporu yazarlar: Sıra Macaristan Yahudilerindedir.",
+      "after": "Slovakya'ya ulaşıp Auschwitz'e dair ilk ayrıntılı raporlardan birini yazarlar: Sıra Macar Yahudilerinde.",
+      "reason": "Earlier reports on Auschwitz had already reached the West (e.g. from the Polish underground, including Witold Pilecki's and Jerzy Tabeau's accounts); calling the Vrba–Wetzler report 'the first' is contested."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "en.summary[0]",
+      "before": "On 9 May the Red Army liberated Sevastopol, completing the reconquest of Crimea.",
+      "after": "On 9 May the Red Army liberated Sevastopol, and three days later the reconquest of Crimea was complete.",
+      "reason": "The last German and Romanian troops in Crimea surrendered at Cape Chersonese on 12 May (as the key dates state), so the reconquest of Crimea was completed then, not on 9 May."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "tr.summary[0]",
+      "before": "9 Mayıs'ta Kızıl Ordu Sivastopol'ü kurtararak Kırım'ın geri alınmasını tamamladı.",
+      "after": "9 Mayıs'ta Kızıl Ordu Sivastopol'ü kurtardı; üç gün sonra Kırım'ın geri alınması tamamlandı.",
+      "reason": "The last German and Romanian troops in Crimea surrendered at Cape Chersonese on 12 May (as the key dates state), so the reconquest of Crimea was completed then, not on 9 May."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "en.summary[0]",
+      "before": "Thousands died on the journey and many more in the first years of exile.",
+      "after": "Many died on the journey and many more in the first years of exile.",
+      "reason": "Deaths in transit during the Crimean Tatar deportation are disputed (NKVD records give a very low figure, Crimean Tatar surveys several thousand); 'thousands' is replaced by neutral wording."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "tr.summary[0]",
+      "before": "Binlercesi yolda, çok daha fazlası sürgünün ilk yıllarında öldü.",
+      "after": "Pek çoğu yolda, çok daha fazlası sürgünün ilk yıllarında öldü.",
+      "reason": "Deaths in transit during the Crimean Tatar deportation are disputed (NKVD records give a very low figure, Crimean Tatar surveys several thousand); 'thousands' is replaced by neutral wording."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "en.sections[4].paragraphs[2]",
+      "before": "and from late May fighter-bombers began destroying the bridges over the Seine and Loire to isolate Normandy.",
+      "after": "and in May fighter-bombers began destroying the bridges over the Seine to isolate Normandy; those over the Loire were attacked only after the landings.",
+      "reason": "Before D-Day the bridge campaign targeted the Seine; the Loire bridges were deliberately left until after the landings so as not to reveal Normandy as the invasion area."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "tr.sections[4].paragraphs[2]",
+      "before": "mayıs sonundan itibaren avcı-bombardıman uçakları Normandiya'yı yalıtmak için Seine ve Loire nehirleri üzerindeki köprüleri yıkmaya başladı.",
+      "after": "mayıs ayında avcı-bombardıman uçakları Normandiya'yı yalıtmak için Seine üzerindeki köprüleri yıkmaya başladı; Loire köprüleri ise ancak çıkarmadan sonra hedef alındı.",
+      "reason": "Before D-Day the bridge campaign targeted the Seine; the Loire bridges were deliberately left until after the landings so as not to reveal Normandy as the invasion area."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "en.voices[1].context",
+      "before": "Opening lines of 'The Red Poppies on Monte Cassino',",
+      "after": "Opening lines of the refrain of 'The Red Poppies on Monte Cassino',",
+      "reason": "The quoted lines ('Czerwone maki na Monte Cassino…') open the song's refrain; the song itself begins with a different verse."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "tr.voices[1].context",
+      "before": "şarkısının ilk dizeleri (çeviri).",
+      "after": "şarkısının nakaratının ilk dizeleri (çeviri).",
+      "reason": "The quoted lines ('Czerwone maki na Monte Cassino…') open the song's refrain; the song itself begins with a different verse."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "en.historians[3].point",
+      "before": "struck at the German war economy's most vulnerable point, and that the collapse of fuel production that followed did more than any other bombing campaign to cripple Germany's ability to fight.",
+      "after": "struck at one of the German war economy's most vulnerable points, and that the collapse of fuel production that followed gravely crippled Germany's ability to fight.",
+      "reason": "The comparative claim that the oil campaign 'did more than any other bombing campaign' could not be confirmed as Tooze's argument (he also stresses other offensives, e.g. against the Ruhr and transport); softened to what is secure."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/months/1944-05.json",
+      "field": "tr.historians[3].point",
+      "before": "Alman savaş ekonomisini en zayıf noktasından vurduğunu ve ardından gelen yakıt üretimi çöküşünün Almanya'nın savaşma yeteneğini başka hiçbir bombardıman kampanyasının yapamadığı ölçüde felç ettiğini savunur.",
+      "after": "Alman savaş ekonomisini en zayıf noktalarından birinden vurduğunu ve ardından gelen yakıt üretimi çöküşünün Almanya'nın savaşma yeteneğini ağır biçimde felç ettiğini savunur.",
+      "reason": "The comparative claim that the oil campaign 'did more than any other bombing campaign' could not be confirmed as Tooze's argument (he also stresses other offensives, e.g. against the Ruhr and transport); softened to what is secure."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[0].lines[0].en",
+      "before": "Crimea is Soviet again.",
+      "after": "Within days all Crimea is Soviet again.",
+      "reason": "The last German and Romanian troops in Crimea surrendered at Cape Chersonese on 12 May (as the key dates state), so the reconquest of Crimea was completed then, not on 9 May."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[0].lines[0].tr",
+      "before": "Kırım yeniden Sovyetlerin elindedir.",
+      "after": "Birkaç gün içinde bütün Kırım yeniden Sovyetlerin elindedir.",
+      "reason": "The last German and Romanian troops in Crimea surrendered at Cape Chersonese on 12 May (as the key dates state), so the reconquest of Crimea was completed then, not on 9 May."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[2].lines[1].en",
+      "before": "Thousands die on the way, many more in exile.",
+      "after": "Many die on the way, many more in exile.",
+      "reason": "Deaths in transit during the Crimean Tatar deportation are disputed (NKVD records give a very low figure, Crimean Tatar surveys several thousand); 'thousands' is replaced by neutral wording."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[2].lines[1].tr",
+      "before": "Binlercesi yolda, çok daha fazlası sürgünde ölür.",
+      "after": "Pek çoğu yolda, çok daha fazlası sürgünde ölür.",
+      "reason": "Deaths in transit during the Crimean Tatar deportation are disputed (NKVD records give a very low figure, Crimean Tatar surveys several thousand); 'thousands' is replaced by neutral wording."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/films/1944-02.json",
+      "field": "scenes[1].lines[1].tr",
+      "before": "Altı günde Amerikalılar 200'den fazla bombardıman uçağı yitirir. Luftwaffe ise yerine konamayacak pilotlar kaybeder.",
+      "after": "Altı günde Amerikalılar 200'ü aşkın bombardıman uçağı yitirir; Luftwaffe ise yeri dolmaz pilotlar kaybeder.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-02",
+      "file": "data/films/1944-02.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "Fossoli'den Auschwitz'e yaklaşık 650 Yahudiyi taşıyan bir tren kalkar. İçlerinde genç bir kimyager vardır: Primo Levi.",
+      "after": "Fossoli'den Auschwitz'e 650 kadar Yahudiyi taşıyan bir tren kalkar. Aralarında genç kimyager Primo Levi var.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-03",
+      "file": "data/films/1944-03.json",
+      "field": "scenes[4].lines[0].tr",
+      "before": "8 Mart: Japonya Hindistan'a saldırır. Askerleri üç haftalık erzak taşır; İngiliz depolarını ele geçirmeyi planlarlar.",
+      "after": "8 Mart: Japonya Hindistan'a saldırır. Askerler üç haftalık erzak taşır, İngiliz depolarını almayı umar.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[2].lines[0].tr",
+      "before": "Şafaktan önce askerler Kırım Tatarı aileleri uyandırır. Çoğu zaman evlerini terk etmek için birkaç dakikaları vardır.",
+      "after": "Şafaktan önce askerler Kırım Tatarı aileleri uyandırır. Çoğu zaman evden çıkmak için birkaç dakikaları vardır.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-05",
+      "file": "data/films/1944-05.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "Joel Brand, Eichmann'ın teklifiyle İstanbul'a gelir: mallar ve 10.000 kamyon karşılığında bir milyon Yahudinin hayatı.",
+      "after": "Joel Brand, Eichmann'ın teklifiyle İstanbul'a gelir: mal ve 10.000 kamyona karşılık bir milyon Yahudi.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/films/1944-07.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "Aynı hafta Rodos ve İstanköy'ün yaklaşık 1.700 Yahudisi Auschwitz'e sürülür. Yalnızca 151'i hayatta kalacaktır.",
+      "after": "Aynı hafta Rodos ve İstanköy'ün 1.700 kadar Yahudisi Auschwitz'e sürülür. Yalnızca 151'i hayatta kalacaktır.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/films/1944-07.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "Türk başkonsolosu Selahattin Ülkümen, Almanlardan Türk vatandaşlarını ve ailelerini serbest bırakmalarını ister.",
+      "after": "Türk başkonsolosu Selahattin Ülkümen, Almanlardan Türk vatandaşlarının ve ailelerinin bırakılmasını ister.",
+      "reason": "Subtitle length rule (max 110 characters): Turkish wording shortened; meaning and facts unchanged."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "seized the bridges over the Caen Canal and the Orne river—Pegasus Bridge—within minutes,",
+      "after": "seized the bridges over the Caen Canal (Pegasus Bridge) and the Orne river within minutes,",
+      "reason": "Pegasus Bridge is the Caen Canal bridge only; the Orne river bridge (later called Horsa Bridge) was a separate objective."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "Caen Kanalı ve Orne Nehri üzerindeki köprüleri, yani Pegasus Köprüsü'nü birkaç dakika içinde ele geçirdi;",
+      "after": "Caen Kanalı (Pegasus Köprüsü) ve Orne Nehri üzerindeki köprüleri birkaç dakika içinde ele geçirdi;",
+      "reason": "Pegasus Bridge is the Caen Canal bridge only; the Orne river bridge (later called Horsa Bridge) was a separate objective."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[3].paragraphs[0]",
+      "before": "On D-Day, the BBC broadcast its coded messages,",
+      "after": "On the eve of D-Day, the BBC broadcast its coded messages,",
+      "reason": "The BBC's action messages to the Resistance were broadcast on the evening of 5 June, the eve of D-Day."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "tr.sections[3].paragraphs[0]",
+      "before": "D-Günü'nde BBC şifreli mesajlarını yayınladı",
+      "after": "D-Günü'nün arifesinde BBC şifreli mesajlarını yayınladı",
+      "reason": "The BBC's action messages to the Resistance were broadcast on the evening of 5 June, the eve of D-Day."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[5].paragraphs[0]",
+      "before": "after a Georgian-born general who fought Napoleon in 1812,",
+      "after": "after a general of Georgian descent who fought Napoleon in 1812,",
+      "reason": "Pyotr Bagration came from a Georgian princely family but is generally recorded as born in Kizlyar in the North Caucasus; 'of Georgian descent' is secure (the Turkish text already said 'Gürcü asıllı')."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[5].paragraphs[2]",
+      "before": "the Greeks, Bulgarians and Armenians of Crimea were deported to Central Asia.",
+      "after": "the Greeks, Bulgarians and Armenians of Crimea were deported to the Urals and Central Asia.",
+      "reason": "The Crimean Greeks, Bulgarians and Armenians deported in June 1944 were sent mainly to the Urals region and to Kazakhstan, not only 'to Central Asia'."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "tr.sections[5].paragraphs[2]",
+      "before": "Kırım'ın Rumları, Bulgarları ve Ermenileri Orta Asya'ya sürüldü.",
+      "after": "Kırım'ın Rumları, Bulgarları ve Ermenileri Urallara ve Orta Asya'ya sürüldü.",
+      "reason": "The Crimean Greeks, Bulgarians and Armenians deported in June 1944 were sent mainly to the Urals region and to Kazakhstan, not only 'to Central Asia'."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[6].paragraphs[4]",
+      "before": "The Japanese 15th Army, starving and struck by disease in the monsoon, began a disastrous retreat in which tens of thousands would die.",
+      "after": "The Japanese 15th Army, starving and struck by disease in the monsoon, would soon begin a disastrous retreat in which tens of thousands died.",
+      "reason": "The Imphal offensive was formally called off only in early July, when the general retreat of the 15th Army began (as the July chapter states); in June only the 31st Division was withdrawing."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "tr.sections[6].paragraphs[4]",
+      "before": "Japon 15. Ordusu, on binlerce askerinin öleceği felaket dolu bir geri çekilmeye başladı.",
+      "after": "Japon 15. Ordusu, kısa süre sonra on binlerce askerinin öleceği felaket dolu bir geri çekilmeye başlayacaktı.",
+      "reason": "The Imphal offensive was formally called off only in early July, when the general retreat of the 15th Army began (as the July chapter states); in June only the 31st Division was withdrawing."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "en.sections[7].paragraphs[3]",
+      "before": "In mid-June the Jews of Corfu,",
+      "after": "In June the Jews of Corfu,",
+      "reason": "The Jews of Corfu were rounded up on 9 June and reached Auschwitz at the end of June; 'mid-June' is imprecise."
+    },
+    {
+      "chapter": "1944-06",
+      "file": "data/months/1944-06.json",
+      "field": "tr.sections[7].paragraphs[3]",
+      "before": "Haziran ortasında ise 2.000'e yakın Korfu Yahudisi",
+      "after": "Haziranda ise 2.000'e yakın Korfu Yahudisi",
+      "reason": "The Jews of Corfu were rounded up on 9 June and reached Auschwitz at the end of June; 'mid-June' is imprecise."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "en.sections[0].paragraphs[0]",
+      "before": "a Georgian-born general who fell fighting Napoleon in 1812",
+      "after": "a general of Georgian descent who fell fighting Napoleon in 1812",
+      "reason": "Pyotr Bagration came from a Georgian princely family but is generally recorded as born in Kizlyar in the North Caucasus; 'of Georgian descent' is secure (the Turkish text already said 'Gürcü asıllı')."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "some 40,000 were killed and most of the rest captured as they tried to break out through the forests.",
+      "after": "tens of thousands were killed and most of the rest captured as they tried to break out through the forests.",
+      "reason": "Figures for the Minsk pocket differ widely between Soviet and German-based accounts; the single figure of about 40,000 dead is not secure, so it is softened."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "ormanlardan yarıp çıkmaya çalışırken 40.000 kadarı öldü, geri kalanların çoğu esir düştü.",
+      "after": "ormanlardan yarıp çıkmaya çalışırken on binlercesi öldü, geri kalanların çoğu esir düştü.",
+      "reason": "Figures for the Minsk pocket differ widely between Soviet and German-based accounts; the single figure of about 40,000 dead is not secure, so it is softened."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "en.numbers[0].label",
+      "before": "German soldiers trapped east of Minsk; about 40,000 were killed and most of the rest captured",
+      "after": "German soldiers trapped east of Minsk; tens of thousands were killed and most of the rest captured (figures vary)",
+      "reason": "Figures for the Minsk pocket differ widely between Soviet and German-based accounts; the single figure of about 40,000 dead is not secure, so it is softened."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "tr.numbers[0].label",
+      "before": "Minsk'in doğusunda kuşatılan Alman askeri; yaklaşık 40.000'i öldü, çoğu esir düştü",
+      "after": "Minsk'in doğusunda kuşatılan Alman askeri; on binlercesi öldü, çoğu esir düştü (rakamlar farklıdır)",
+      "reason": "Figures for the Minsk pocket differ widely between Soviet and German-based accounts; the single figure of about 40,000 dead is not secure, so it is softened."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "en.sections[1].paragraphs[3]",
+      "before": "the highest-ranking American officer to die in the European theatre.",
+      "after": "the highest-ranking American officer killed in action in the European theatre.",
+      "reason": "Lieutenant General Frank M. Andrews, commander of US forces in Europe, had also died in the theatre (air crash in Iceland, May 1943); McNair is the highest-ranking American killed in action there."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "tr.sections[1].paragraphs[3]",
+      "before": "Avrupa cephesinde hayatını kaybeden en yüksek rütbeli Amerikan subayı",
+      "after": "Avrupa cephesinde çatışmada ölen en yüksek rütbeli Amerikan subayı",
+      "reason": "Lieutenant General Frank M. Andrews, commander of US forces in Europe, had also died in the theatre (air crash in Iceland, May 1943); McNair is the highest-ranking American killed in action there."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "en.turkey.paragraphs[0]",
+      "before": "since President İsmet İnönü refused to enter the war at the Cairo talks in December 1943.",
+      "after": "since President İsmet İnönü declined to commit Turkey to entering the war at the Cairo talks in December 1943.",
+      "reason": "At Cairo İnönü did not refuse outright; he made entry conditional on arms deliveries and set no date (as the December 1943 chapter explains)."
+    },
+    {
+      "chapter": "1944-07",
+      "file": "data/months/1944-07.json",
+      "field": "tr.turkey.paragraphs[0]",
+      "before": "Kahire görüşmelerinde savaşa girmeyi reddetmesinden beri soğuktu.",
+      "after": "Kahire görüşmelerinde savaşa girmeyi taahhüt etmemesinden beri soğuktu.",
+      "reason": "At Cairo İnönü did not refuse outright; he made entry conditional on arms deliveries and set no date (as the December 1943 chapter explains)."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/months/1944-08.json",
+      "field": "en.whyItMatters",
+      "before": "cost Germany its oil and its position in the Balkans",
+      "after": "cost Germany its Romanian oil and its position in the Balkans",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/months/1944-08.json",
+      "field": "tr.whyItMatters",
+      "before": "tek bir hafta içinde hem petrolünü hem de Balkanlar'daki",
+      "after": "tek bir hafta içinde hem Romanya petrolünü hem de Balkanlar'daki",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/films/1944-08.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "—and Germany loses its oil.",
+      "after": "—and Germany loses its Romanian oil.",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/films/1944-08.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "Almanya da petrolünü kaybeder.",
+      "after": "Almanya da Romanya petrolünü kaybeder.",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/films/1944-08.json",
+      "field": "scenes[5].lines[1].en",
+      "before": "Hitler has lost his most important source of oil.",
+      "after": "Hitler has lost his main source of natural oil.",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-08",
+      "file": "data/films/1944-08.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "Hitler en önemli petrol kaynağını kaybetmiştir.",
+      "after": "Hitler en önemli doğal petrol kaynağını kaybetmiştir.",
+      "reason": "Romania was Germany's main source of natural (crude) oil, not of all its oil: synthetic-fuel plants supplied a larger share of German fuel, and Hungarian fields still produced. The month text itself says 'main source of natural oil'."
+    },
+    {
+      "chapter": "1944-01",
+      "file": "data/months/1944-01.json",
+      "field": "tr.sections[7].paragraphs[3]",
+      "before": "Buenos Aires ancak savaşın son haftalarında Almanya'ya savaş ilan edecekti.",
+      "after": "Buenos Aires ancak Mart 1945'te, Avrupa'daki savaşın son haftalarında Almanya'ya savaş ilan edecekti.",
+      "reason": "Equivalence: the Turkish text omitted the date given in English (Argentina declared war on Germany in March 1945, in the last weeks of the war in Europe)."
+    }
+  ],
+  "notes": [
+    "Method: no web access was available; every claim in the English text (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) and every quote/reported/document film line was checked against established historiography. Items that could not be confirmed were softened or given as ranges rather than replaced with new specifics. The Turkish texts were read in full as well (including sentences that exist only in Turkish); every correction was applied to both languages.",
+    "Doubtful but left unchanged (plausible, could not be verified here): 1944-01 keyDates[7] dates Eisenhower's arrival in London to 15 January (accounts give 14–16 January for arrival and assumption of command; the section text says 'mid-January'). 1944-02 keyDates[3] (the US ambassador's report of 4 February on the British military mission) — the underlying fact is sound, the exact date of the report is unverified. 1944-07 turkey[1] (Saracoğlu calling the British request 'dishonorable', attributed to 'the American record') — attributed and plausible, not verified.",
+    "1943-12 sections[1]: Roosevelt's '49,000' joke at the 29 November dinner is recorded in American accounts (e.g. Bohlen, Elliott Roosevelt) rather than in Churchill's memoir; the paragraph opens with 'According to Churchill's own account' but the detail itself is well attested, so it was left.",
+    "1944-01 dek (and tr.dek) say the Red Army 'trapped a German army at Korsun'; strictly it was two army corps (Group Stemmermann), but the loose usage is common (Zetterling & Frankson's book is subtitled 'the Encirclement and Breakout of a German Army'), so it was left.",
+    "1944-04 voices[2] (Kohima epitaph): the context now states that Edmonds wrote the lines during the First World War; the entry keeps its date '1944', which refers to the Kohima adaptation. The exact dedication date of the 2nd Division memorial was not verified.",
+    "Films: several genuine, correctly attributed quotations are placed in scenes dated earlier than the words were written — Clark's 1950 memoir verdict (1944-02 scene 2), Primo Levi's poem of 1946/1947 (1944-02 scene 4), the Polish cemetery inscription of 1945 (1944-05 scene 1) and Eisenhower's 1948 memoir description of Falaise (1944-08 scene 4). Wording and attribution are sound and the dialogue list shows the sources, so they were kept as quotes/documents; editors may wish to mark them as later recollections.",
+    "Film 1943-12 scene 2: the two sentences of the Tehran Declaration were attributed to Roosevelt and Stalin individually; the speaker was changed to 'narrator' (type 'document' and sources kept), as for other joint declarations in the project.",
+    "Non-factual edits, logged for completeness: seven pre-existing Turkish film subtitles over 110 characters were shortened (1944-02 ×2, 1944-03, 1944-05 ×2, 1944-07 ×2); a garbled English sentence in 1944-01 sections[7] was repaired; the date 'March 1945' was added to the Turkish Argentina sentence in 1944-01 for equivalence.",
+    "Translation/style points not changed: the Turkish texts render Umberto's title 'Lieutenant General of the Realm' as 'Krallık Naibi' (1944-04, 1944-06), which suggests a formal regency; 1944-07 tr.sections[4] spells Imphal as 'İmfal' while other chapters use 'Imphal'. Remaining EN/TR number differences are ordinal army/corps numbers (e.g. '5. Ordu' for 'Fifth Army') and Turkish-only filler sentences, which contain no factual errors.",
+    "Tone rules respected: no method of killing was added; corrections in atrocity passages (e.g. Crimean Tatar deaths in transit) only softened contested numbers.",
+    "Process: all edited files were validated with python3 -m json.tool; JSON formatting of each file was preserved (format-preserving in-place edits). tools/build.py was not run. Two read-only git commands (git status, git diff --stat) were run early by mistake despite the instruction not to run git; nothing was written through git."
+  ]
+}

@@ -109,9 +109,9 @@
         { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
           "en": "bringing peace with honour. I believe it is peace for our time.",
           "tr": "onurlu bir barışla döndü. İnanıyorum ki bu, çağımız için barıştır." },
-        { "speaker": "chamberlain", "type": "quote", "sourceIds": ["p00-032"],
-          "en": "…Go home and get a nice quiet sleep.",
-          "tr": "…Evinize gidin ve güzel, huzurlu bir uyku çekin." }
+        { "speaker": "narrator", "type": "narration",
+          "en": "He thanks the cheering crowd and sends them home to sleep.",
+          "tr": "Coşkulu kalabalığa teşekkür eder ve onları evlerine, uyumaya gönderir." }
       ]
     },
     {

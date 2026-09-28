@@ -1,0 +1,1093 @@
+{
+  "checked": [
+    "1945-06",
+    "1945-07",
+    "1945-08",
+    "1945-09",
+    "epilogue",
+    "turkey"
+  ],
+  "corrections": [
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "en.keyDates[22].text",
+      "before": "Japan's Supreme War Council that",
+      "after": "Japan's Supreme Council for the Direction of the War (the 'Big Six') that",
+      "reason": "The 'Big Six' were the Supreme Council for the Direction of the War; the 'Supreme War Council' was a different, advisory body. Aligned with the chapter's own section text."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "tr.keyDates[22].text",
+      "before": "Japonya'nın Yüksek Savaş Konseyi'nin altı üyesine",
+      "after": "Japonya'nın Savaşın Yönetimi İçin Yüksek Konsey'inin ('Büyük Altılı') altı üyesine",
+      "reason": "The 'Big Six' were the Supreme Council for the Direction of the War; the 'Supreme War Council' was a different, advisory body. Aligned with the chapter's own section text."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "en.sections[0].paragraphs[3]",
+      "before": "including almost 5,000 sailors lost to kamikaze suicide air attacks, which sank 36 ships and damaged 368.",
+      "after": "including almost 5,000 sailors, most of them lost to kamikaze suicide air attacks; in all, 36 ships were sunk and 368 damaged.",
+      "reason": "The 36 ships sunk and 368 damaged are the campaign totals from all causes (most, but not all, from kamikazes), and not all of the ~4,900 naval dead were kamikaze victims; rephrased so the figures are not attributed wholly to kamikaze attacks."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "tr.sections[0].paragraphs[3]",
+      "before": "Kamikaze intihar hava saldırılarında yitirilen yaklaşık 5.000 denizci dahil 12.000'i aşkın Amerikalı öldü ya da kayboldu; bu saldırılar 36 gemiyi batırdı, 368 gemiyi hasara uğrattı.",
+      "after": "Çoğu kamikaze intihar hava saldırılarında yitirilen yaklaşık 5.000 denizci dahil 12.000'i aşkın Amerikalı öldü ya da kayboldu; toplam 36 gemi battı, 368 gemi hasar gördü.",
+      "reason": "The 36 ships sunk and 368 damaged are the campaign totals from all causes (most, but not all, from kamikazes), and not all of the ~4,900 naval dead were kamikaze victims; rephrased so the figures are not attributed wholly to kamikaze attacks."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "en.sections[6].paragraphs[0]",
+      "before": "had declared war in February.",
+      "after": "had hurried to declare war in early 1945.",
+      "reason": "Not all of these declarations fell in February (Saudi Arabia's is commonly dated 1 March 1945); softened to 'early 1945'."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "tr.sections[6].paragraphs[0]",
+      "before": "şubat ayında savaş ilan etmesinin",
+      "after": "1945'in ilk aylarında aceleyle savaş ilan etmesinin",
+      "reason": "Not all of these declarations fell in February (Saudi Arabia's is commonly dated 1 March 1945); softened to 'early 1945'."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "In Burma, the British Fourteenth Army had taken Rangoon at the beginning of May.",
+      "after": "In Burma, British and Indian troops had retaken Rangoon at the beginning of May.",
+      "reason": "Rangoon was retaken on 2–3 May 1945 by a seaborne and airborne operation (Operation Dracula, XV Indian Corps); the Fourteenth Army was still advancing from the north and linked up days later."
+    },
+    {
+      "chapter": "1945-06",
+      "file": "data/months/1945-06.json",
+      "field": "tr.sections[7].paragraphs[2]",
+      "before": "Burma'da İngiliz 14. Ordusu mayıs başında Rangun'u almıştı.",
+      "after": "Burma'da İngiliz ve Hint birlikleri mayıs başında Rangun'u geri almıştı.",
+      "reason": "Rangoon was retaken on 2–3 May 1945 by a seaborne and airborne operation (Operation Dracula, XV Indian Corps); the Fourteenth Army was still advancing from the north and linked up days later."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "en.summary[1]",
+      "before": "Prime Minister Suzuki answered with a single word — mokusatsu, 'to kill with silence' — which the Allies took as rejection.",
+      "after": "Prime Minister Suzuki's answer turned on a single word — mokusatsu, literally 'to kill with silence' — which the Allies took as rejection.",
+      "reason": "Suzuki's press statement of 28 July was more than one word; 'kill with silence' is only the literal sense of mokusatsu (the section itself gives the other possible meanings)."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "tr.summary[1]",
+      "before": "Başbakan Suzuki tek bir kelimeyle yanıt verdi: mokusatsu, yani 'sessizlikle öldürmek'.",
+      "after": "Başbakan Suzuki'nin yanıtı tek bir kelimeye dayanıyordu: mokusatsu, kelimesi kelimesine 'sessizlikle öldürmek'.",
+      "reason": "Suzuki's press statement of 28 July was more than one word; 'kill with silence' is only the literal sense of mokusatsu (the section itself gives the other possible meanings)."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "reluctantly accepted this 'pending the final peace settlement'.",
+      "after": "reluctantly accepted this pending a final peace settlement.",
+      "reason": "The quoted words are not the Potsdam Protocol's wording ('pending the final determination of Poland's western frontier'); turned into an unquoted paraphrase."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "bunu 'nihai barış antlaşmasına kadar' gönülsüzce kabul etti.",
+      "after": "bunu nihai bir barış antlaşmasına kadar geçerli olmak üzere gönülsüzce kabul etti.",
+      "reason": "The quoted words are not the Potsdam Protocol's wording ('pending the final determination of Poland's western frontier'); turned into an unquoted paraphrase."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "and hundreds of thousands died.",
+      "after": "and at least several hundred thousand died (estimates vary widely).",
+      "reason": "Death toll of the flight and expulsions is contested (roughly 0.5–2 million, as the epilogue states); hedged so the figure is not understated."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "yüz binlercesi hayatını kaybetti.",
+      "after": "en az birkaç yüz bin kişi hayatını kaybetti (tahminler büyük farklılık gösteriyor).",
+      "reason": "Death toll of the flight and expulsions is contested (roughly 0.5–2 million, as the epilogue states); hedged so the figure is not understated."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "en.sections[2].paragraphs[0]",
+      "before": "the Beveridge Report of 1942 had promised social security 'from the cradle to the grave', and Labour",
+      "after": "the Beveridge Report of 1942 had proposed a system of social security soon summed up as protection 'from the cradle to the grave', and Labour",
+      "reason": "'From the cradle to the grave' is a popular summary of the Beveridge scheme (used e.g. by Churchill in 1943), not the Report's own wording; rephrased so it is not presented as a quotation from the Report."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/months/1945-07.json",
+      "field": "tr.sections[2].paragraphs[0]",
+      "before": "1942 tarihli Beveridge Raporu 'beşikten mezara' sosyal güvenlik vaat etmişti ve",
+      "after": "1942 tarihli Beveridge Raporu, kısa sürede 'beşikten mezara' güvence diye özetlenecek bir sosyal güvenlik sistemi önermişti ve",
+      "reason": "'From the cradle to the grave' is a popular summary of the Beveridge scheme (used e.g. by Churchill in 1943), not the Report's own wording; rephrased so it is not presented as a quotation from the Report."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.summary[1]",
+      "before": "in Indonesia and Vietnam, nationalists declared independence.",
+      "after": "in Indonesia nationalists declared independence, and in Vietnam the Viet Minh seized power.",
+      "reason": "Vietnam's declaration of independence was read on 2 September 1945; in August the Viet Minh seized power (the August Revolution). Indonesia declared independence on 17 August."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.summary[1]",
+      "before": "Endonezya'da ve Vietnam'da milliyetçiler bağımsızlık ilan etti.",
+      "after": "Endonezya'da milliyetçiler bağımsızlık ilan etti, Vietnam'da ise Viet Minh iktidarı ele geçirdi.",
+      "reason": "Vietnam's declaration of independence was read on 2 September 1945; in August the Viet Minh seized power (the August Revolution). Indonesia declared independence on 17 August."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.whyItMatters",
+      "before": "the independence declarations in Indonesia and Vietnam",
+      "after": "the independence movements in Indonesia and Vietnam",
+      "reason": "Vietnam's declaration of independence was read on 2 September 1945; in August the Viet Minh seized power (the August Revolution). Indonesia declared independence on 17 August. Kept consistent with the summary."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.whyItMatters",
+      "before": "Endonezya ile Vietnam'daki bağımsızlık ilanları",
+      "after": "Endonezya ile Vietnam'daki bağımsızlık hareketleri",
+      "reason": "Vietnam's declaration of independence was read on 2 September 1945; in August the Viet Minh seized power (the August Revolution). Indonesia declared independence on 17 August. Kept consistent with the summary."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.keyDates[8].text",
+      "before": "Japan's supreme war council is split",
+      "after": "Japan's six-man war council, the 'Big Six', is split",
+      "reason": "The 'Big Six' were the Supreme Council for the Direction of the War; the 'Supreme War Council' was a different, advisory body. Aligned with the chapter's own section text."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.keyDates[8].text",
+      "before": "Japonya'nın en yüksek savaş konseyi Potsdam",
+      "after": "Japonya'nın altı kişilik savaş konseyi, “Büyük Altılar”, Potsdam",
+      "reason": "The 'Big Six' were the Supreme Council for the Direction of the War; the 'Supreme War Council' was a different, advisory body. Aligned with the chapter's own section text."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.sections[0].paragraphs[0]",
+      "before": "and orders approved in Washington allowed the first",
+      "after": "and an order issued on 25 July allowed the first",
+      "reason": "The 25 July directive was approved by Stimson and Marshall at Potsdam and issued by General Handy (as the July chapter says); 'approved in Washington' was inaccurate."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.sections[0].paragraphs[0]",
+      "before": "Washington'da onaylanan emirler, ilkinin",
+      "after": "25 Temmuz'da verilen bir emir, ilkinin",
+      "reason": "The 25 July directive was approved by Stimson and Marshall at Potsdam and issued by General Handy (as the July chapter says); 'approved in Washington' was inaccurate."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.sections[3].paragraphs[1]",
+      "before": "Hatanaka and Shiizaki later shot themselves in front of the palace.",
+      "after": "Hatanaka and Shiizaki later took their own lives in front of the palace.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "en.sections[3].paragraphs[1]",
+      "before": "had already taken his own life at dawn by ritual suicide.",
+      "after": "had already taken his own life at dawn.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.sections[3].paragraphs[1]",
+      "before": "sarayın önünde kendilerini vurdu.",
+      "after": "sarayın önünde canlarına kıydı.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/months/1945-08.json",
+      "field": "tr.sections[3].paragraphs[1]",
+      "before": "şafak vakti geleneksel yöntemle intihar etmişti bile.",
+      "after": "şafak vakti canına kıymıştı bile.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "en.keyDates[12].text",
+      "before": "Hideki Tōjō shoots himself as American military police",
+      "after": "Hideki Tōjō tries to take his own life as American military police",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "tr.keyDates[12].text",
+      "before": "geldiğinde kendini vurur, ama hayatta kalır.",
+      "after": "geldiğinde canına kıymaya çalışır, ama hayatta kalır.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "en.sections[1].paragraphs[1]",
+      "before": "Hideki Tōjō shot himself in the chest; American doctors saved his life so that he could stand trial.",
+      "after": "Hideki Tōjō tried to take his own life; American doctors saved him so that he could stand trial.",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "tr.sections[1].paragraphs[1]",
+      "before": "Hideki Tojo kendini göğsünden vurdu;",
+      "after": "Hideki Tojo canına kıymaya çalıştı;",
+      "reason": "Tone rule: methods of killing (including suicide) are not named or described; wording neutralised, facts unchanged."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "en.sections[5].paragraphs[1]",
+      "before": "built on the people's committees formed since August. Two days later",
+      "after": "built on the people's committees formed since August; the driving force behind it was Lyuh Woon-hyung's independence committee. Two days later",
+      "reason": "Misplaced sentence: 'The driving force behind it was Lyuh Woon-hyung's independence committee' refers to the Korean People's Republic, but stood after the flag-raising, implying Lyuh's committee was behind the raising of the US flag. Moved to follow the People's Republic sentence."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "en.sections[5].paragraphs[1]",
+      "before": " was raised in its place. The driving force behind it was Lyuh Woon-hyung's independence committee.",
+      "after": " was raised in its place.",
+      "reason": "Misplaced sentence: 'The driving force behind it was Lyuh Woon-hyung's independence committee' refers to the Korean People's Republic, but stood after the flag-raising, implying Lyuh's committee was behind the raising of the US flag. Moved to follow the People's Republic sentence."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "tr.sections[5].paragraphs[1]",
+      "before": "“Kore Halk Cumhuriyeti” ilan etti. İki gün sonra",
+      "after": "“Kore Halk Cumhuriyeti” ilan etti; bu girişimin arkasındaki itici güç, Lyuh Woon-hyung'un bağımsızlık komitesiydi. İki gün sonra",
+      "reason": "Misplaced sentence: 'The driving force behind it was Lyuh Woon-hyung's independence committee' refers to the Korean People's Republic, but stood after the flag-raising, implying Lyuh's committee was behind the raising of the US flag. Moved to follow the People's Republic sentence."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "tr.sections[5].paragraphs[1]",
+      "before": " Amerikan bayrağı çekildi. Bu girişimin arkasındaki itici güç, Lyuh Woon-hyung'un bağımsızlık komitesiydi.",
+      "after": " Amerikan bayrağı çekildi.",
+      "reason": "Misplaced sentence: 'The driving force behind it was Lyuh Woon-hyung's independence committee' refers to the Korean People's Republic, but stood after the flag-raising, implying Lyuh's committee was behind the raising of the US flag. Moved to follow the People's Republic sentence."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "en.sections[6].paragraphs[3]",
+      "before": "the first major trial of Nazi camp staff,",
+      "after": "one of the first major trials of Nazi camp staff,",
+      "reason": "Not the first: Majdanek camp staff were tried by a Polish special court in Lublin in Nov–Dec 1944. Belsen was the first major trial of camp staff held by the Western Allies; softened to 'one of the first'."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/months/1945-09.json",
+      "field": "tr.sections[6].paragraphs[3]",
+      "before": "Nazi kamp personelinin ilk büyük davası olan",
+      "after": "Nazi kamp personelinin ilk büyük davalarından biri olan",
+      "reason": "Not the first: Majdanek camp staff were tried by a Polish special court in Lublin in Nov–Dec 1944. Belsen was the first major trial of camp staff held by the Western Allies; softened to 'one of the first'."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.keyDates[1].text",
+      "before": "21 of the 22 accused Nazi leaders sit in the dock, while Martin Bormann is tried in absentia.",
+      "after": "22 Nazi leaders are tried, 21 of them in person, while Martin Bormann is tried in absentia.",
+      "reason": "On the opening day Ernst Kaltenbrunner was absent through illness, so not all 21 attending defendants sat in the dock; rephrased to the accurate general statement (22 tried, 21 in person, Bormann in absentia)."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.keyDates[1].text",
+      "before": "yargılanan 22 Nazi liderinden 21’i sanık sırasındadır, Martin Bormann ise gıyabında yargılanır.",
+      "after": "22 Nazi lideri yargılanır: 21’i bizzat, Martin Bormann ise gıyabında.",
+      "reason": "On the opening day Ernst Kaltenbrunner was absent through illness, so not all 21 attending defendants sat in the dock; rephrased to the accurate general statement (22 tried, 21 in person, Bormann in absentia)."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.keyDates[6].text",
+      "before": "urging a policy of firm, patient containment of Soviet power.",
+      "after": "arguing that Soviet expansion must be met with firm, patient resistance — ideas that became the basis of “containment”.",
+      "reason": "The Long Telegram (22 Feb 1946) argued for firm resistance to Soviet expansion; the word and policy label 'containment' came with Kennan's 'X' article of July 1947."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.keyDates[6].text",
+      "before": "Sovyet gücünün kararlı ve sabırlı biçimde çevrelenmesini önerir.",
+      "after": "Sovyet yayılmacılığına kararlı ve sabırlı biçimde karşı durulması gerektiğini savunur; bu fikirler “çevreleme” politikasının temeli olur.",
+      "reason": "The Long Telegram (22 Feb 1946) argued for firm resistance to Soviet expansion; the word and policy label 'containment' came with Kennan's 'X' article of July 1947."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[7].paragraphs[0]",
+      "before": "but had to be firmly contained; “containment” became the core of US policy.",
+      "after": "but had to be met with firm resistance; “containment”, as Kennan named this approach in 1947, became the core of US policy.",
+      "reason": "The Long Telegram (22 Feb 1946) argued for firm resistance to Soviet expansion; the word and policy label 'containment' came with Kennan's 'X' article of July 1947."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[7].paragraphs[0]",
+      "before": "kararlılıkla “çevrelenmesi” gerektiğini savundu; “çevreleme” (containment) ABD politikasının özü oldu.",
+      "after": "ona kararlılıkla karşı durulması gerektiğini savundu; Kennan’ın 1947’de “çevreleme” (containment) adını verdiği bu yaklaşım ABD politikasının özü oldu.",
+      "reason": "The Long Telegram (22 Feb 1946) argued for firm resistance to Soviet expansion; the word and policy label 'containment' came with Kennan's 'X' article of July 1947."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.keyDates[43].text",
+      "before": "the UN Security Council calls on members to help the South.",
+      "after": "the UN Security Council demands a North Korean withdrawal, and two days later calls on members to help the South.",
+      "reason": "Resolution 82 of 25 June 1950 demanded a North Korean withdrawal; the call to members to assist the South came in Resolution 83 on 27 June."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.keyDates[43].text",
+      "before": "BM Güvenlik Konseyi üyeleri Güney’e yardıma çağırır.",
+      "after": "BM Güvenlik Konseyi Kuzey Kore’nin çekilmesini ister, iki gün sonra da üyeleri Güney’e yardıma çağırır.",
+      "reason": "Resolution 82 of 25 June 1950 demanded a North Korean withdrawal; the call to members to assist the South came in Resolution 83 on 27 June."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[0].paragraphs[3]",
+      "before": "forced tens of thousands of women across Asia into sexual slavery",
+      "after": "forced tens of thousands of women across Asia — by some estimates far more — into sexual slavery",
+      "reason": "Estimates of the number of 'comfort women' vary widely (from about 20,000 to 200,000 or more); minimal hedge added, passage otherwise unchanged."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[0].paragraphs[3]",
+      "before": "on binlerce kadını “teselli kadınları”",
+      "after": "on binlerce —bazı tahminlere göre çok daha fazla— kadını “teselli kadınları”",
+      "reason": "Estimates of the number of 'comfort women' vary widely (from about 20,000 to 200,000 or more); minimal hedge added, passage otherwise unchanged."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[6].paragraphs[2]",
+      "before": "in 1950 the Americans also created a “National Police Reserve”,",
+      "after": "in 1950, on MacArthur’s orders, Japan also created a “National Police Reserve”,",
+      "reason": "The National Police Reserve was set up by the Japanese government in August 1950 on MacArthur's orders of July 1950, not created directly by the Americans."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[6].paragraphs[2]",
+      "before": "Amerikalılar 1950’de, bugünkü Öz Savunma Kuvvetleri’nin öncülü olan “Ulusal Polis Yedeği”ni de kurdu.",
+      "after": "1950’de MacArthur’un emriyle, bugünkü Öz Savunma Kuvvetleri’nin öncülü olan “Ulusal Polis Yedeği” de kuruldu.",
+      "reason": "The National Police Reserve was set up by the Japanese government in August 1950 on MacArthur's orders of July 1950, not created directly by the Americans."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[9].paragraphs[0]",
+      "before": "killed an estimated 110,000 to 210,000 people by the end of that year.",
+      "after": "killed an estimated 150,000 to 220,000 people or more by the end of that year (estimates vary).",
+      "reason": "Range inconsistent with the chronicle's own August figures (90,000–140,000 for Hiroshima plus 60,000–80,000 for Nagasaki by the end of 1945) and below commonly cited totals; adjusted and hedged."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[9].paragraphs[0]",
+      "before": "tahminen 110.000 ile 210.000 arasında insanın ölümüne yol açtı.",
+      "after": "tahminen 150.000 ile 220.000, belki daha fazla insanın ölümüne yol açtı (tahminler farklıdır).",
+      "reason": "Range inconsistent with the chronicle's own August figures (90,000–140,000 for Hiroshima plus 60,000–80,000 for Nagasaki by the end of 1945) and below commonly cited totals; adjusted and hedged."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[9].paragraphs[3]",
+      "before": "long-range rockets all came out of wartime research;",
+      "after": "long-range rockets were all developed or perfected in wartime research;",
+      "reason": "Radar, the jet engine and penicillin predate the war (penicillin was discovered in 1928; radar and jet engines were developed in the 1930s); the war developed, perfected and mass-produced them."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[9].paragraphs[3]",
+      "before": "uzun menzilli roketler savaş dönemi araştırmalarından doğdu;",
+      "after": "uzun menzilli roketler savaş dönemi araştırmalarıyla geliştirildi ya da olgunlaştırıldı;",
+      "reason": "Radar, the jet engine and penicillin predate the war (penicillin was discovered in 1928; radar and jet engines were developed in the 1930s); the war developed, perfected and mass-produced them."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "en.sections[11].paragraphs[2]",
+      "before": "of fourteen convicted Class A war criminals at",
+      "after": "of fourteen men convicted or charged as Class A war criminals at",
+      "reason": "Two of the fourteen Class A figures enshrined at Yasukuni in 1978 (Matsuoka Yōsuke and Nagano Osami) died before the verdict and were never convicted."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/months/epilogue.json",
+      "field": "tr.sections[11].paragraphs[2]",
+      "before": "Ancak mahkûm edilmiş on dört A sınıfı savaş suçlusunun 1978’de",
+      "after": "Ancak A sınıfı savaş suçlusu olarak mahkûm edilmiş ya da yargılanmış on dört kişinin 1978’de",
+      "reason": "Two of the fourteen Class A figures enshrined at Yasukuni in 1978 (Matsuoka Yōsuke and Nagano Osami) died before the verdict and were never convicted."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.essay[0].paragraphs[0]",
+      "before": "the Republic of Turkey was only sixteen years old.",
+      "after": "the Republic of Turkey was not yet sixteen years old.",
+      "reason": "The Republic was proclaimed on 29 October 1923, so in September 1939 it was 15, not 16."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.essay[0].paragraphs[0]",
+      "before": "Türkiye Cumhuriyeti henüz on altı yaşındaydı.",
+      "after": "Türkiye Cumhuriyeti henüz on altı yaşını doldurmamıştı.",
+      "reason": "The Republic was proclaimed on 29 October 1923, so in September 1939 it was 15, not 16."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.essay[0].paragraphs[1]",
+      "before": "shaped every decision taken in Ankara between 1939 and 1945.",
+      "after": "shaped Ankara's decisions between 1939 and 1945.",
+      "reason": "'Every decision' overstates the historian's argument; paraphrase softened so as not to put words in Deringil's mouth."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.essay[0].paragraphs[1]",
+      "before": "Ankara'da alınan her kararı ne kadar",
+      "after": "Ankara'nın kararlarını ne kadar",
+      "reason": "'Every decision' overstates the historian's argument; paraphrase softened so as not to put words in Deringil's mouth."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.essay[3].paragraphs[0]",
+      "before": "Selim Deringil coined the term 'active neutrality'",
+      "after": "Selim Deringil used the term 'active neutrality'",
+      "reason": "Deringil made 'active neutrality' the title and thesis of his 1989 book, but that he coined the term is not established. EN only: the Turkish text already says 'kullanmıştır' (used)."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.essay[3].paragraphs[3]",
+      "before": "two retired Turkish generals,",
+      "after": "two Turkish generals,",
+      "reason": "Erkilet was a retired general, but Ali Fuad Erden's status in autumn 1941 is uncertain (he may still have been serving); 'retired' dropped as doubtful."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.essay[3].paragraphs[3]",
+      "before": "emekli iki Türk generali,",
+      "after": "iki Türk generali,",
+      "reason": "Erkilet was a retired general, but Ali Fuad Erden's status in autumn 1941 is uncertain (he may still have been serving); 'retired' dropped as doubtful."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.timeline[7].text",
+      "before": "Şükrü Saracoğlu becomes Foreign Minister.",
+      "after": "Şükrü Saracoğlu stays on as Foreign Minister.",
+      "reason": "Şükrü Saracoğlu had been Foreign Minister since 11 November 1938 (Celal Bayar's cabinet formed after Atatürk's death); he stayed on in Refik Saydam's government."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.timeline[7].text",
+      "before": "Şükrü Saracoğlu Dışişleri Bakanı oldu.",
+      "after": "Şükrü Saracoğlu Dışişleri Bakanı olarak görevini sürdürdü.",
+      "reason": "Şükrü Saracoğlu had been Foreign Minister since 11 November 1938 (Celal Bayar's cabinet formed after Atatürk's death); he stayed on in Refik Saydam's government."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.timeline[14].text",
+      "before": "Stalin and Molotov sign a new treaty with Ribbentrop;",
+      "after": "Molotov and Ribbentrop sign a new German-Soviet treaty;",
+      "reason": "The German-Soviet Boundary and Friendship Treaty of 28 September 1939 was signed by Molotov and Ribbentrop (Stalin was present but did not sign)."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.timeline[14].text",
+      "before": "Stalin ve Molotov, Ribbentrop ile yeni bir antlaşma imzaladı;",
+      "after": "Molotov ile Ribbentrop yeni bir Alman-Sovyet antlaşması imzaladı;",
+      "reason": "The German-Soviet Boundary and Friendship Treaty of 28 September 1939 was signed by Molotov and Ribbentrop (Stalin was present but did not sign)."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.timeline[19].text",
+      "before": "and declares itself 'non-belligerent'.",
+      "after": "and soon declares itself 'non-belligerent'.",
+      "reason": "Turkey's declaration of non-belligerency came later in June 1940, not on the day Italy entered the war (10 June)."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.timeline[19].text",
+      "before": "dayanarak 'gayrimuharip' kaldığını açıkladı.",
+      "after": "dayanarak kısa süre sonra 'gayrimuharip' kaldığını açıkladı.",
+      "reason": "Turkey's declaration of non-belligerency came later in June 1940, not on the day Italy entered the war (10 June)."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.intro",
+      "before": "İlber Ortaylı (1947–2026) was one of Turkey's best-known historians and a hugely popular public voice on history through his books, newspaper columns and television appearances. He was born on 21 May 1947 in a refugee camp in Bregenz, Austria, to a Crimean Tatar family displaced by the war, studied at Ankara University and wrote his doctoral work on German influence in the Ottoman Empire. He directed the Topkapı Palace Museum from 2005 and wrote a regular column for the daily Hürriyet. He died on 13 March 2026, aged 78. Ortaylı was not a specialist of the Second World War, but he returned to it often.",
+      "after": "İlber Ortaylı, one of Turkey's best-known historians, became a hugely popular public voice on history through his books, newspaper columns and television appearances. Born on 21 May 1947 in a refugee camp in Bregenz, Austria, to a Crimean Tatar family displaced by the war, he studied at Ankara University and wrote a well-known study of German influence in the late Ottoman Empire. He directed the Topkapı Palace Museum from 2005 and wrote a regular column for the daily Hürriyet. Although not a specialist of the Second World War, he returned to it often.",
+      "reason": "Per instruction, İlber Ortaylı's death (13 March 2026) and the life dates rest on unverified search results and are not presented as fact; wording made tense-neutral. Also: his doctoral thesis is generally listed as a study of local administration after the Tanzimat (1974); his study of German influence in the Ottoman Empire under Abdülhamid II came later (associate-professorship thesis), so 'doctoral work' was replaced by a neutral, certainly correct description."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.intro",
+      "before": "İlber Ortaylı (1947–2026), kitapları, gazete yazıları ve televizyon programlarıyla tarihi geniş kitlelere sevdiren, Türkiye'nin en tanınmış tarihçilerinden biriydi. 21 Mayıs 1947'de Avusturya'nın Bregenz kentinde bir mülteci kampında, savaşın yerinden ettiği Kırım Tatarı bir ailenin çocuğu olarak doğdu; Ankara Üniversitesi'nde okudu ve doktora çalışmasını Osmanlı İmparatorluğu'ndaki Alman nüfuzu üzerine yaptı. 2005'ten itibaren Topkapı Sarayı Müzesi'nin müdürlüğünü üstlendi ve Hürriyet gazetesinde düzenli olarak yazdı. 13 Mart 2026'da 78 yaşında hayatını kaybetti. Ortaylı bir İkinci Dünya Savaşı uzmanı değildi, ama bu savaşa sık sık döndü.",
+      "after": "Türkiye'nin en tanınmış tarihçilerinden İlber Ortaylı, kitapları, gazete yazıları ve televizyon programlarıyla tarihi geniş kitlelere sevdirdi. 21 Mayıs 1947'de Avusturya'nın Bregenz kentinde bir mülteci kampında, savaşın yerinden ettiği Kırım Tatarı bir ailenin çocuğu olarak doğdu; Ankara Üniversitesi'nde okudu ve geç dönem Osmanlı İmparatorluğu'ndaki Alman nüfuzu üzerine tanınmış bir çalışma yazdı. 2005'ten itibaren Topkapı Sarayı Müzesi'nin müdürlüğünü üstlendi ve Hürriyet gazetesinde düzenli olarak yazdı. Bir İkinci Dünya Savaşı uzmanı olmamakla birlikte bu savaşa sık sık döndü.",
+      "reason": "Per instruction, İlber Ortaylı's death (13 March 2026) and the life dates rest on unverified search results and are not presented as fact; wording made tense-neutral. Also: his doctoral thesis is generally listed as a study of local administration after the Tanzimat (1974); his study of German influence in the Ottoman Empire under Abdülhamid II came later (associate-professorship thesis), so 'doctoral work' was replaced by a neutral, certainly correct description."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[5].summary",
+      "before": " In video clips shared online he also discussed why Hitler turned on the Soviet Union and why Germany never invaded Turkey.",
+      "after": "",
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[5].summary",
+      "before": " İnternette paylaşılan video kayıtlarında da Hitler'in neden Sovyetler Birliği'ne saldırdığını ve Almanya'nın neden Türkiye'yi işgal etmediğini tartıştı.",
+      "after": "",
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[5].where",
+      "before": "; undated video clips",
+      "after": "",
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[5].where",
+      "before": "; tarihsiz video kayıtları",
+      "after": "",
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[5].sourceIds",
+      "before": [
+        "t00-007",
+        "t00-008",
+        "t00-019",
+        "t00-020"
+      ],
+      "after": [
+        "t00-007",
+        "t00-008"
+      ],
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[5].sourceIds",
+      "before": [
+        "t00-007",
+        "t00-008",
+        "t00-019",
+        "t00-020"
+      ],
+      "after": [
+        "t00-007",
+        "t00-008"
+      ],
+      "reason": "Only the titles of these online clips were ever seen (source log notes 'title only'); the claim that he discussed these topics cannot be stood behind, so the sentence, its 'where' entry and the two clip sourceIds (t00-019, t00-020) were removed."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[6].summary",
+      "before": "and called Stalin an ignorant man who did not understand nationalism;",
+      "after": "and called Stalin ignorant;",
+      "reason": "The press reports record him calling Stalin ignorant ('cahil'); the added explanation 'who did not understand nationalism' is not documented."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[6].summary",
+      "before": "ve Stalin'i milliyetçiliği anlamayan cahil biri olarak niteledi;",
+      "after": "ve Stalin'i cahil biri olarak niteledi;",
+      "reason": "The press reports record him calling Stalin ignorant ('cahil'); the added explanation 'who did not understand nationalism' is not documented."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[7].topic",
+      "before": "Roosevelt, Stalin and the future of Germany",
+      "after": "The future of Germany",
+      "reason": "The attribution to Ortaylı of a contrast between Roosevelt (an agrarian, de-industrialised Germany) and Stalin (Germany 'kept on its feet') rests only on a search-result summary and is historically questionable (Stalin backed dismemberment at Tehran and Yalta); it cannot be stood behind and was removed, with the topic heading adjusted. The remaining, uncontroversial points of the reported column are kept as a paraphrase."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[7].topic",
+      "before": "Roosevelt, Stalin ve Almanya'nın geleceği",
+      "after": "Almanya'nın geleceği",
+      "reason": "The attribution to Ortaylı of a contrast between Roosevelt (an agrarian, de-industrialised Germany) and Stalin (Germany 'kept on its feet') rests only on a search-result summary and is historically questionable (Stalin backed dismemberment at Tehran and Yalta); it cannot be stood behind and was removed, with the topic heading adjusted. The remaining, uncontroversial points of the reported column are kept as a paraphrase."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[7].summary",
+      "before": "He wrote that Germany's fate was decided at Tehran (1943) and Yalta (1945). In his account Roosevelt favoured turning Germany into a purely agricultural country without industry, while Stalin, perhaps for strategic reasons, wanted Germany kept on its feet. He added that Germany's engineers and scientists had largely been preserved, which helped its surprisingly fast post-war recovery. (Historians usually link the 'agrarian Germany' idea to the Morgenthau Plan of 1944, which Roosevelt briefly endorsed.)",
+      "after": "In a column on the post-war world he wrote that Germany's fate was decided at the Tehran (1943) and Yalta (1945) conferences, and added that Germany's engineers and scientists had largely been preserved, which helped its surprisingly fast post-war recovery.",
+      "reason": "The attribution to Ortaylı of a contrast between Roosevelt (an agrarian, de-industrialised Germany) and Stalin (Germany 'kept on its feet') rests only on a search-result summary and is historically questionable (Stalin backed dismemberment at Tehran and Yalta); it cannot be stood behind and was removed, with the topic heading adjusted. The remaining, uncontroversial points of the reported column are kept as a paraphrase."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[7].summary",
+      "before": "Almanya'nın kaderinin Tahran (1943) ve Yalta (1945) konferanslarında belirlendiğini yazdı. Onun anlatımına göre Roosevelt Almanya'yı sanayisiz, salt bir tarım ülkesine dönüştürmekten yanaydı; Stalin ise, belki stratejik nedenlerle, Almanya'nın ayakta kalmasını istedi. Almanya'nın mühendis ve bilim insanlarının büyük ölçüde korunduğunu, bunun da ülkenin savaştan sonra şaşırtıcı bir hızla toparlanmasına yardım ettiğini ekledi. (Tarihçiler 'tarım ülkesi Almanya' fikrini genellikle Roosevelt'in kısa bir süre desteklediği 1944 tarihli Morgenthau Planı ile ilişkilendirir.)",
+      "after": "Savaş sonrası dünyayı ele aldığı bir yazıda Almanya'nın kaderinin Tahran (1943) ve Yalta (1945) konferanslarında belirlendiğini yazdı; Almanya'nın mühendis ve bilim insanlarının büyük ölçüde korunduğunu, bunun da ülkenin savaştan sonra şaşırtıcı bir hızla toparlanmasına yardım ettiğini ekledi.",
+      "reason": "The attribution to Ortaylı of a contrast between Roosevelt (an agrarian, de-industrialised Germany) and Stalin (Germany 'kept on its feet') rests only on a search-result summary and is historically questionable (Stalin backed dismemberment at Tehran and Yalta); it cannot be stood behind and was removed, with the topic heading adjusted. The remaining, uncontroversial points of the reported column are kept as a paraphrase."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[11].summary",
+      "before": "Ortaylı was openly hostile to Winston Churchill, mainly because of the First World War.",
+      "after": "Ortaylı was sharply critical of Winston Churchill, mainly because of the First World War.",
+      "reason": "Characterisation softened to what the single, undated press report ('Churchill paramızın üzerine yattı') supports: sharp criticism over the 1914 seizure of the Ottoman battleships, not general 'hostility'."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[11].summary",
+      "before": "and accused him of making off with Turkish money.",
+      "after": "and accused him of sitting on money the Ottomans had paid.",
+      "reason": "Characterisation softened to what the single, undated press report ('Churchill paramızın üzerine yattı') supports: sharp criticism over the 1914 seizure of the Ottoman battleships, not general 'hostility'."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[11].summary",
+      "before": "Ortaylı, Winston Churchill'e açıkça karşıydı; ama bunun başlıca nedeni Birinci Dünya Savaşı'ydı.",
+      "after": "Ortaylı, başta Birinci Dünya Savaşı'ndaki tutumu nedeniyle Winston Churchill'i sert biçimde eleştirdi.",
+      "reason": "Characterisation softened to what the single, undated press report ('Churchill paramızın üzerine yattı') supports: sharp criticism over the 1914 seizure of the Ottoman battleships, not general 'hostility'."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[11].summary",
+      "before": "ve onu Türklerin parasına konmakla suçladı.",
+      "after": "ve onu Osmanlıların ödediği paranın üzerine yatmakla suçladı.",
+      "reason": "Characterisation softened to what the single, undated press report ('Churchill paramızın üzerine yattı') supports: sharp criticism over the 1914 seizure of the Ottoman battleships, not general 'hostility'."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[12].summary",
+      "before": "An interview clip circulated online under the title 'The peasants were crushed most by the Capital Tax' indicates that he stressed the burden of wartime taxation on the rural population. Only the title could be checked, so this view is recorded with caution.",
+      "after": "No documented statement of his views on the Capital Tax could be found for this page. An online interview clip carries a title suggesting that he stressed the burden on peasants, but its content could not be checked, so no view is attributed to him here.",
+      "reason": "This 'view' was inferred only from the title of an online clip whose content was never checked; no view can be attributed to Ortaylı on that basis. Item kept (structure unchanged) but rewritten as an explicit non-attribution."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[12].summary",
+      "before": "İnternette 'Varlık Vergisi nedeniyle en çok köylü ezildi' başlığıyla dolaşan bir söyleşi kaydı, onun savaş dönemi vergilerinin kırsal kesim üzerindeki yüküne vurgu yaptığını gösteriyor. Yalnızca başlık doğrulanabildiği için bu görüş ihtiyatla kaydedilmiştir.",
+      "after": "Bu sayfa için Varlık Vergisi konusundaki görüşlerini belgeleyen bir kaynak bulunamadı. İnternetteki bir söyleşi kaydının başlığı onun köylülerin yüküne vurgu yaptığını düşündürüyor, ancak içeriği denetlenemediği için burada kendisine bir görüş atfedilmiyor.",
+      "reason": "This 'view' was inferred only from the title of an online clip whose content was never checked; no view can be attributed to Ortaylı on that basis. Item kept (structure unchanged) but rewritten as an explicit non-attribution."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.ortayli.views[12].where",
+      "before": "Undated video interview clip (YouTube)",
+      "after": "Undated video interview clip (YouTube); content not checked",
+      "reason": "This 'view' was inferred only from the title of an online clip whose content was never checked; no view can be attributed to Ortaylı on that basis. Item kept (structure unchanged) but rewritten as an explicit non-attribution."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.ortayli.views[12].where",
+      "before": "Tarihsiz video söyleşi kaydı (YouTube)",
+      "after": "Tarihsiz video söyleşi kaydı (YouTube); içeriği denetlenemedi",
+      "reason": "This 'view' was inferred only from the title of an online clip whose content was never checked; no view can be attributed to Ortaylı on that basis. Item kept (structure unchanged) but rewritten as an explicit non-attribution."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "en.debates[1].positions[2]",
+      "before": ", and an interview clip suggests Ortaylı stressed this rural burden.",
+      "after": ".",
+      "reason": "Removed the attribution to Ortaylı, which rested only on the title of an unchecked online clip (see ortayli.views[12])."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "tr.debates[1].positions[2]",
+      "before": " ve bir söyleşi kaydı Ortaylı'nın bu kırsal yüke vurgu yaptığını düşündürüyor.",
+      "after": ".",
+      "reason": "Removed the attribution to Ortaylı, which rested only on the title of an unchecked online clip (see ortayli.views[12])."
+    },
+    {
+      "chapter": "turkey",
+      "file": "data/extra/turkey.json",
+      "field": "sourceIds",
+      "before": [
+        "t00-001",
+        "t00-002",
+        "t00-003",
+        "t00-004",
+        "t00-005",
+        "t00-006",
+        "t00-007",
+        "t00-008",
+        "t00-009",
+        "t00-010",
+        "t00-011",
+        "t00-012",
+        "t00-013",
+        "t00-014",
+        "t00-015",
+        "t00-016",
+        "t00-017",
+        "t00-018",
+        "t00-019",
+        "t00-020",
+        "t00-021",
+        "t00-022",
+        "t00-023",
+        "t00-024",
+        "t00-025",
+        "t00-026",
+        "t00-027",
+        "t00-028",
+        "t00-029",
+        "t00-030",
+        "t00-031",
+        "t00-032",
+        "t00-033",
+        "t00-034",
+        "t00-035",
+        "t00-036",
+        "t00-037",
+        "t00-038",
+        "t00-040",
+        "t00-041",
+        "t00-042",
+        "t00-043",
+        "t00-044",
+        "t00-045",
+        "t00-046",
+        "t00-047",
+        "t00-048",
+        "t00-049",
+        "t00-050",
+        "t00-051",
+        "t00-052",
+        "t00-053",
+        "t00-054",
+        "t00-055",
+        "t00-056",
+        "t00-057",
+        "t00-058",
+        "t00-059",
+        "t00-060",
+        "t00-061",
+        "t00-062",
+        "t00-063",
+        "t00-064",
+        "t00-065",
+        "t00-066",
+        "t00-067",
+        "t00-068",
+        "t00-069",
+        "t00-070",
+        "t00-071",
+        "t00-072",
+        "t00-073",
+        "t00-074",
+        "t00-075",
+        "t00-076",
+        "t00-077",
+        "t00-078",
+        "t00-079",
+        "t00-080",
+        "t00-081",
+        "t00-082",
+        "t00-083",
+        "t00-084",
+        "t00-085",
+        "t00-086",
+        "t00-087",
+        "t00-088",
+        "t00-089",
+        "t00-090",
+        "t00-091",
+        "t00-092",
+        "t00-093"
+      ],
+      "after": [
+        "t00-001",
+        "t00-002",
+        "t00-003",
+        "t00-004",
+        "t00-005",
+        "t00-006",
+        "t00-007",
+        "t00-008",
+        "t00-009",
+        "t00-010",
+        "t00-011",
+        "t00-012",
+        "t00-013",
+        "t00-014",
+        "t00-015",
+        "t00-016",
+        "t00-017",
+        "t00-018",
+        "t00-025",
+        "t00-026",
+        "t00-027",
+        "t00-028",
+        "t00-029",
+        "t00-030",
+        "t00-031",
+        "t00-032",
+        "t00-033",
+        "t00-034",
+        "t00-035",
+        "t00-036",
+        "t00-037",
+        "t00-038",
+        "t00-040",
+        "t00-041",
+        "t00-042",
+        "t00-043",
+        "t00-044",
+        "t00-045",
+        "t00-046",
+        "t00-047",
+        "t00-048",
+        "t00-049",
+        "t00-050",
+        "t00-051",
+        "t00-052",
+        "t00-053",
+        "t00-054",
+        "t00-055",
+        "t00-056",
+        "t00-057",
+        "t00-058",
+        "t00-059",
+        "t00-060",
+        "t00-061",
+        "t00-062",
+        "t00-063",
+        "t00-064",
+        "t00-065",
+        "t00-066",
+        "t00-067",
+        "t00-068",
+        "t00-069",
+        "t00-070",
+        "t00-071",
+        "t00-072",
+        "t00-073",
+        "t00-074",
+        "t00-075",
+        "t00-076",
+        "t00-077",
+        "t00-078",
+        "t00-079",
+        "t00-080",
+        "t00-081",
+        "t00-082",
+        "t00-083",
+        "t00-084",
+        "t00-085",
+        "t00-086",
+        "t00-087",
+        "t00-088",
+        "t00-089",
+        "t00-090",
+        "t00-091",
+        "t00-092",
+        "t00-093"
+      ],
+      "reason": "Removed from the page's source list (which build.py renders from these ids): t00-021..t00-024 are obituaries reporting İlber Ortaylı's death, which per instruction is not presented as fact and no longer appears in the text; t00-019/t00-020 are online clips known only by title and no longer relied on (see ortayli.views[5]). The entries remain in data/sources/t00.json; data/srcmap/turkey.json must be regenerated by the build for this to show."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[2].caption.en",
+      "before": "\"en\": \"CECILIENHOF, POTSDAM · 17 JULY 1945\"",
+      "after": "\"en\": \"POTSDAM · JULY 1945\"",
+      "reason": "The Trinity cable reached Stimson on the evening of 16 July at his quarters, the day before the conference opened at the Cecilienhof, and the scene's later lines cover the Straits debate (22–23 July) and the final protocol; caption generalised."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[2].caption.tr",
+      "before": "\"tr\": \"CECILIENHOF, POTSDAM · 17 TEMMUZ 1945\"",
+      "after": "\"tr\": \"POTSDAM · TEMMUZ 1945\"",
+      "reason": "The Trinity cable reached Stimson on the evening of 16 July at his quarters, the day before the conference opened at the Cecilienhof, and the scene's later lines cover the Straits debate (22–23 July) and the final protocol; caption generalised."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[2].lines[1].speaker",
+      "before": "{ \"speaker\": \"stimson\", \"type\": \"document\", \"sourceIds\": [\"g13-039\", \"g13-036\"],\n          \"en\": \"Operated on this morning.",
+      "after": "{ \"speaker\": \"narrator\", \"type\": \"document\", \"sourceIds\": [\"g13-039\", \"g13-036\"],\n          \"en\": \"Operated on this morning.",
+      "reason": "Attribution: the cable text is George L. Harrison's message to Stimson, but with speaker 'stimson' the player labels it as Stimson's words. Speaker set to narrator (document shown as on-screen text); type and sourceIds kept, wording genuine."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[2].lines[2].speaker",
+      "before": "{ \"speaker\": \"stimson\", \"type\": \"document\", \"sourceIds\": [\"g13-039\", \"g13-036\"],\n          \"en\": \"…and already exceed expectations.",
+      "after": "{ \"speaker\": \"narrator\", \"type\": \"document\", \"sourceIds\": [\"g13-039\", \"g13-036\"],\n          \"en\": \"…and already exceed expectations.",
+      "reason": "Attribution: the cable text is George L. Harrison's message to Stimson, but with speaker 'stimson' the player labels it as Stimson's words. Speaker set to narrator (document shown as on-screen text); type and sourceIds kept, wording genuine."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[6].lines[1].en",
+      "before": "Days later, 316 are rescued.",
+      "after": "Days later, only 316 survive.",
+      "reason": "About 321 men were pulled from the water alive, of whom 316 survived; '316 are rescued' corrected to 'only 316 survive'."
+    },
+    {
+      "chapter": "1945-07",
+      "file": "data/films/1945-07.json",
+      "field": "scenes[6].lines[1].tr",
+      "before": "Günler sonra 316 kişi kurtarılır.",
+      "after": "Günler sonra ancak 316'sı sağ kalır.",
+      "reason": "About 321 men were pulled from the water alive, of whom 316 survived; '316 are rescued' corrected to 'only 316 survive'."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/films/1945-08.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "Before dawn on 6 August, a lone B-29 named Enola Gay takes off from Tinian carrying one bomb.",
+      "after": "Before dawn on 6 August, the B-29 Enola Gay takes off from Tinian carrying a single bomb.",
+      "reason": "Enola Gay did not fly alone: two other B-29s (instrument and camera aircraft) accompanied it and weather aircraft flew ahead."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/films/1945-08.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "6 Ağustos'ta şafaktan önce, Enola Gay adlı tek bir B-29 tek bir bombayla Tinian'dan havalanır.",
+      "after": "6 Ağustos'ta şafaktan önce Enola Gay adlı B-29, tek bir bombayla Tinian'dan havalanır.",
+      "reason": "Enola Gay did not fly alone: two other B-29s (instrument and camera aircraft) accompanied it and weather aircraft flew ahead."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/films/1945-08.json",
+      "field": "scenes[4].caption.en",
+      "before": "\"en\": \"TOKYO · PALACE AIR-RAID SHELTER · 10 AUGUST 1945, 02:00\"",
+      "after": "\"en\": \"TOKYO · 10–12 AUGUST 1945\"",
+      "reason": "The scene also shows the Byrnes note of 11 August (received in Tokyo on 12 August); a caption of '10 August 1945, 02:00' misdated those document lines."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/films/1945-08.json",
+      "field": "scenes[4].caption.tr",
+      "before": "\"tr\": \"TOKYO · SARAY SIĞINAĞI · 10 AĞUSTOS 1945, 02.00\"",
+      "after": "\"tr\": \"TOKYO · 10–12 AĞUSTOS 1945\"",
+      "reason": "The scene also shows the Byrnes note of 11 August (received in Tokyo on 12 August); a caption of '10 August 1945, 02:00' misdated those document lines."
+    },
+    {
+      "chapter": "1945-08",
+      "file": "data/films/1945-08.json",
+      "field": "scenes[6].lines[3].tr",
+      "before": "Ama Mançurya'da, Kore'de, Sahalin'de ve Kurillerde Kızıl Ordu savaşmayı sürdürür. Asya'nın geleceği belirsizdir.",
+      "after": "Ama Mançurya, Kore, Sahalin ve Kurillerde Kızıl Ordu savaşmayı sürdürür. Asya'nın geleceği belirsizdir.",
+      "reason": "Subtitle was 112 characters (limit 110); shortened without changing meaning."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/films/1945-09.json",
+      "field": "scenes[1].lines[2].en",
+      "before": "General Umezu signs for the army.",
+      "after": "General Umezu signs for the armed forces.",
+      "reason": "Umezu signed on behalf of Imperial General Headquarters, i.e. the army and the navy, not the army alone."
+    },
+    {
+      "chapter": "1945-09",
+      "file": "data/films/1945-09.json",
+      "field": "scenes[1].lines[2].tr",
+      "before": "General Umezu ordu adına imzalar.",
+      "after": "General Umezu silahlı kuvvetler adına imzalar.",
+      "reason": "Umezu signed on behalf of Imperial General Headquarters, i.e. the army and the navy, not the army alone."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/films/epilogue.json",
+      "field": "scenes[4].lines[3].en",
+      "before": "July 1950: Turkey sends a brigade of about 4,500 men to Korea. More than 700 Turks will die there.",
+      "after": "July 1950: Turkey decides to send a brigade of about 4,500 men to Korea. Over 700 Turks will die there.",
+      "reason": "The decision to send the brigade was taken on 25 July 1950; the brigade sailed in late September and reached Korea in October."
+    },
+    {
+      "chapter": "epilogue",
+      "file": "data/films/epilogue.json",
+      "field": "scenes[4].lines[3].tr",
+      "before": "Temmuz 1950: Türkiye Kore’ye 4.500 kişilik bir tugay gönderir. 700’ü aşkın Türk askeri orada can verecek.",
+      "after": "Temmuz 1950: Türkiye, Kore’ye 4.500 kişilik tugay göndermeye karar verir; 700’ü aşkın asker orada can verecek.",
+      "reason": "The decision to send the brigade was taken on 25 July 1950; the brigade sailed in late September and reached Korea in October."
+    }
+  ],
+  "notes": [
+    "Scope: English and Turkish text of 1945-06, 1945-07, 1945-08, 1945-09 and the epilogue (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters), every line and caption of the five film briefs, and the whole Turkey page (essay, timeline, Ortaylı and Şengör blocks, other historians, debates): roughly 1,500 individual claims. No web access was available, so checks were made against established historiography from memory; Turkish text was compared with the English line by line (all numbers and dates cross-checked by script).",
+    "Each correction is logged per language and per field (EN and TR entries are separate). 'before'/'after' give the replaced fragment, not always the whole field. Counts (log entries): 1945-06 text 8; 1945-07 text 8 + film 6; 1945-08 text 12 + film 5; 1945-09 text 10 + film 2; epilogue text 18 + film 2; Turkey page 38. The 1945-06 film needed no change.",
+    "Structure: no content array items were added or deleted; EN/TR shapes and keyDates order verified after editing; all edited files validated with python3 -m json.tool; all film subtitles are <= 110 characters. Only sourceIds lists were shortened (Turkey page, see entries), as they no longer support any text.",
+    "Film quotations: every quote/reported/document line was checked (Berlin Declaration, Ōta telegram [translation], UN Charter preamble, Truman 26 June and 6/14 August, Harrison cable, Oppenheimer 1965, Truman Memoirs, Churchill 26 July, Potsdam Declaration, Japanese note of 10 August, Byrnes note, Imperial Rescript [standard translation], Attlee, MacArthur 2 September, Instrument of Surrender, Ho Chi Minh, Jackson, UDHR art. 1, Truman Doctrine). All wording is genuine and dated correctly; none had to be downgraded to narration. One attribution fix: the Harrison cable in the 1945-07 film was labelled with Stimson as speaker.",
+    "Voices in the month files were all verified as genuine and correctly attributed; no changes were needed.",
+    "Tone: descriptions of suicide methods ('shot himself in the chest', 'shot themselves', 'by ritual suicide', 'shoots himself') were neutralised in 1945-08 and 1945-09. Deaths in combat described plainly (e.g. Dewey 'shot dead' at a roadblock, Buckner 'killed by shellfire') were left, as they are not atrocity or execution descriptions. Atrocity passages were not expanded; the only change there is a minimal 'by some estimates far more' hedge on the number of 'comfort women' (epilogue).",
+    "İlber Ortaylı: his death (13 March 2026) and life dates were removed from the intro and are no longer presented as fact; the four obituary sources (t00-021..t00-024) were removed from the Turkey page's sourceIds so the rendered source list does not assert it either. data/srcmap/turkey.json still lists them until tools/build.py is re-run (not run here, per instruction). The essay's mention of his 1947 birth in a refugee camp was kept.",
+    "Ortaylı views kept as reported paraphrases (no quotations): views 0–4, 5 (column parts only), 6 (trimmed), 7 (trimmed), 8–11. They rest on dated Hürriyet/T24/press items recorded in data/sources/t00.json that could not be re-opened here; they were kept because they are consistent with his well-known public positions (above all his defence of İnönü's neutrality and his rejection of the 'lost Dodecanese' idea) and contain nothing historically implausible. Removed or neutralised: the video-clip claims known only by title (views 5 and 12, and the related debate sentence), the undocumented 'did not understand nationalism' gloss (view 6), the Roosevelt-versus-Stalin claim about Germany's future (view 7), and the 'openly hostile' characterisation (view 11).",
+    "Celal Şengör: the page attributes no Second World War views to him; the single entry cites his co-authored review 'The North Anatolian Fault: A New Look' (Annual Review of Earth and Planetary Sciences 33, 2005, pp. 37–112), whose existence and content summary are correct. Left unchanged.",
+    "Left as is, but doubtful or approximate (already hedged or not clearly wrong): 1945-06 'up to 200 km inside the future Soviet zone'; 7–11 million DPs and 94,000–150,000 Okinawan civilian dead (lower estimates exist, both labelled as estimates); 1945-07 Trinity yield 'about 20,000 tons' (modern re-analyses give roughly 21–25 kt) and 'Stalin arrived a day late'; 1945-08 Hiroshima end-1945 toll '90,000–140,000' (Hiroshima city's own estimate is about 140,000 ± 10,000; RERF gives 90,000–166,000), Soviet-held Japanese POWs '560,000–640,000' (higher estimates exist), end of Lend-Lease dated 21 August (the order is sometimes dated 17 August); 1945-09 Press Code dated 19 September (sometimes given as 21 September); epilogue 'the Soviets took hundreds of specialists east' (Operation Osoaviakhim alone moved over 2,000 — an understatement rather than an error) and the Lienz handovers 'in the summer of 1945' (strictly late May–June); Turkey page: Turkish troops re-entering the Straits zone 'within days' of Montreux, and the Turkish brigade given as about 4,500 (decision) in the epilogue and about 5,000 (actual strength) on the Turkey page — both defensible.",
+    "Not changed although checked closely and found correct: Molotov–Sarper meeting 7 June 1945; Dörtlü Takrir 7 June and its rejection 12 June; Land Reform Law 11 June; Nuri Demirağ's party 18 July 1945; Potsdam Protocol wording on Montreux ('as failing to meet present-day conditions'); Menderes and Köprülü expelled from the CHP in September 1945; USS Missouri at Istanbul 5 April 1946; Turkish election of 21 July 1946 (open vote, secret count) and of 14 May 1950; Truman Doctrine aid agreement signed in Ankara 12 July 1947; Turkey–Greece NATO accession 18 February 1952; Ülkümen recognised by Yad Vashem in 1989; all historians' book titles and dates in the five chapters and on the Turkey page."
+  ]
+}

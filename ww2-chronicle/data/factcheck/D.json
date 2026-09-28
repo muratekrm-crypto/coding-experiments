@@ -1,0 +1,449 @@
+{
+  "checked": [
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-02",
+    "1942-03",
+    "1942-04",
+    "1942-05"
+  ],
+  "corrections": [
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "en.keyDates[3].text",
+      "before": "; Roosevelt calls it an act of piracy.",
+      "after": "; Roosevelt will later call it an act of piracy.",
+      "reason": "Roosevelt called the attack on the Greer 'piracy' in his fireside chat of 11 September, not on the day of the incident (4 September); order of events clarified."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "tr.keyDates[3].text",
+      "before": "; Roosevelt olayı korsanlık olarak niteler.",
+      "after": "; Roosevelt olayı daha sonra korsanlık olarak niteleyecektir.",
+      "reason": "Roosevelt called the attack on the Greer 'piracy' in his fireside chat of 11 September, not on the day of the incident (4 September); order of events clarified."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "en.sections[0].paragraphs[1]",
+      "before": "A German naval staff directive recorded at the end of the month that",
+      "after": "A German naval staff directive recorded late in the month that",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "tr.sections[0].paragraphs[1]",
+      "before": "Ay sonunda bir Alman deniz kuvvetleri direktifi,",
+      "after": "Ayın sonlarına doğru bir Alman deniz kuvvetleri direktifi,",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "en.voices[3].context",
+      "before": "rather than accept its surrender (translation).",
+      "after": "rather than accept its surrender (translation). The copy used at Nuremberg is dated 29 September; some sources date the directive 22 September.",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/months/1941-09.json",
+      "field": "tr.voices[3].context",
+      "before": "kuşatma kararını kaydeden direktif (çeviri).",
+      "after": "kuşatma kararını kaydeden direktif (çeviri). Nürnberg'de kullanılan nüsha 29 Eylül tarihlidir; bazı kaynaklar direktifin tarihini 22 Eylül olarak verir.",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/films/1941-09.json",
+      "field": "scenes[1].lines[2].en",
+      "before": "At the end of the month, a German",
+      "after": "Late in the month, a German",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-09",
+      "file": "data/films/1941-09.json",
+      "field": "scenes[1].lines[2].tr",
+      "before": "Ay sonunda bir Alman",
+      "after": "Ayın sonlarına doğru bir Alman",
+      "reason": "The date of the naval staff directive 'The Future of the City of Petersburg' differs between sources: the copy used at Nuremberg (document C-124) is dated 29 September 1941, other sources give 22 September. Softened to 'late in the month' and the discrepancy noted."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/months/1941-11.json",
+      "field": "en.sections[2].paragraphs[0]",
+      "before": "Hitler had decided not to storm the city but to starve it into surrender.",
+      "after": "Hitler had decided not to storm the city but to starve it; even an offer of surrender was to be refused.",
+      "reason": "Hitler did not intend to accept Leningrad's surrender: the naval staff directive of September 1941 and the OKW order of 7 October 1941 ruled out accepting a capitulation. The aim was to starve and destroy the city (as the September chapter states), not to 'starve it into surrender'."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/months/1941-11.json",
+      "field": "tr.sections[2].paragraphs[0]",
+      "before": "Hitler kenti saldırıyla ele geçirmek yerine aç bırakıp teslim almaya karar vermişti.",
+      "after": "Hitler kenti saldırıyla ele geçirmek yerine aç bırakmaya karar vermişti; bir teslim teklifi gelse bile reddedilecekti.",
+      "reason": "Hitler did not intend to accept Leningrad's surrender: the naval staff directive of September 1941 and the OKW order of 7 October 1941 ruled out accepting a capitulation. The aim was to starve and destroy the city (as the September chapter states), not to 'starve it into surrender'."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/months/1941-11.json",
+      "field": "en.turkey.paragraphs[1]",
+      "before": "Karl Clodius",
+      "after": "Carl Clodius",
+      "reason": "Name spelling: the German economic negotiator was Carl (August) Clodius, as spelled in the September and October chapters."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/months/1941-11.json",
+      "field": "tr.turkey.paragraphs[1]",
+      "before": "Karl Clodius'un",
+      "after": "Carl Clodius'un",
+      "reason": "Name spelling: the German economic negotiator was Carl (August) Clodius, as spelled in the September and October chapters."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/films/1941-11.json",
+      "field": "scenes[0].lines[1].en",
+      "before": "the Germans take the Crimea and Rostov",
+      "after": "the Germans take most of the Crimea and Rostov",
+      "reason": "Sevastopol held out until July 1942; in November 1941 the Germans took most of the Crimea, not all of it."
+    },
+    {
+      "chapter": "1941-11",
+      "file": "data/films/1941-11.json",
+      "field": "scenes[0].lines[1].tr",
+      "before": "Almanlar Kırım'ı ve Rostov'u alır",
+      "after": "Almanlar Kırım'ın büyük bölümünü ve Rostov'u alır",
+      "reason": "Sevastopol held out until July 1942; in November 1941 the Germans took most of the Crimea, not all of it."
+    },
+    {
+      "chapter": "1941-12",
+      "file": "data/months/1941-12.json",
+      "field": "en.sections[3].paragraphs[2]",
+      "before": "British, Indian and Australian forces were fighting delaying actions",
+      "after": "British and Indian troops were fighting delaying actions",
+      "reason": "Definite error: the Australian 8th Division did not fight on the Malayan mainland until mid-January 1942 (Gemas, 14 January). The delaying actions around Kampar at the end of December were fought by British and Indian units of the 11th Indian Division."
+    },
+    {
+      "chapter": "1941-12",
+      "file": "data/months/1941-12.json",
+      "field": "tr.sections[3].paragraphs[2]",
+      "before": "İngiliz, Hint ve Avustralya kuvvetleri çok daha güneyde",
+      "after": "İngiliz ve Hint birlikleri çok daha güneyde",
+      "reason": "Definite error: the Australian 8th Division did not fight on the Malayan mainland until mid-January 1942 (Gemas, 14 January). The delaying actions around Kampar at the end of December were fought by British and Indian units of the 11th Indian Division."
+    },
+    {
+      "chapter": "1941-12",
+      "file": "data/months/1941-12.json",
+      "field": "en.sections[2].paragraphs[2]",
+      "before": "Altogether 19 ships were sunk or damaged,",
+      "after": "Altogether about 20 ships were sunk or damaged (counts vary),",
+      "reason": "Contested count: sources give 18, 19 or 21 US ships sunk or damaged at Pearl Harbor depending on what is counted. Softened to 'about 20 (counts vary)'."
+    },
+    {
+      "chapter": "1941-12",
+      "file": "data/months/1941-12.json",
+      "field": "tr.sections[2].paragraphs[2]",
+      "before": "Toplam 19 gemi batırıldı ya da hasar gördü;",
+      "after": "Toplam 20 kadar gemi batırıldı ya da hasar gördü (sayılar kaynağa göre değişir);",
+      "reason": "Contested count: sources give 18, 19 or 21 US ships sunk or damaged at Pearl Harbor depending on what is counted. Softened to 'about 20 (counts vary)'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "en.sections[6].paragraphs[2]",
+      "before": "would bring the most dangerous political crisis of his wartime premiership.",
+      "after": "would bring one of the most serious political crises of his wartime premiership.",
+      "reason": "Contested superlative: the February 1942 crisis was grave, but the censure motion of July 1942 after the fall of Tobruk is also often described as his most serious parliamentary challenge. Softened to 'one of the most serious'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "tr.sections[6].paragraphs[2]",
+      "before": "savaş dönemi başbakanlığının en tehlikeli siyasi bunalımını doğuracaktı.",
+      "after": "savaş dönemi başbakanlığının en ağır siyasi bunalımlarından birini doğuracaktı.",
+      "reason": "Contested superlative: the February 1942 crisis was grave, but the censure motion of July 1942 after the fall of Tobruk is also often described as his most serious parliamentary challenge. Softened to 'one of the most serious'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "en.sections[7].paragraphs[2]",
+      "before": "at Chongqing only along the Burma Road",
+      "after": "at Chongqing mainly along the Burma Road",
+      "reason": "Overstatement: a long overland route from Soviet Central Asia (the north-western route through Xinjiang) still existed, although it carried little by 1942. 'Only'/'last' softened to 'mainly'/'main'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "tr.sections[7].paragraphs[2]",
+      "before": "malzeme ancak Birmanya Yolu üzerinden ulaşabiliyordu",
+      "after": "malzeme büyük ölçüde Birmanya Yolu üzerinden ulaşıyordu",
+      "reason": "Overstatement: a long overland route from Soviet Central Asia (the north-western route through Xinjiang) still existed, although it carried little by 1942. 'Only'/'last' softened to 'mainly'/'main'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "The Burma Road, the last overland route for supplies",
+      "after": "The Burma Road, the main overland route for supplies",
+      "reason": "Overstatement: a long overland route from Soviet Central Asia (the north-western route through Xinjiang) still existed, although it carried little by 1942. 'Only'/'last' softened to 'mainly'/'main'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "malzeme taşıyan son kara yolu olan Birmanya Yolu",
+      "after": "malzeme taşıyan başlıca kara yolu olan Birmanya Yolu",
+      "reason": "Overstatement: a long overland route from Soviet Central Asia (the north-western route through Xinjiang) still existed, although it carried little by 1942. 'Only'/'last' softened to 'mainly'/'main'."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "Thailand, which had accepted Japanese occupation in December,",
+      "after": "Thailand, which had let Japanese troops in and allied itself with Japan in December,",
+      "reason": "Thailand was not formally occupied: after a few hours of resistance on 8 December 1941 it let Japanese troops pass and signed an alliance with Japan on 21 December (as the December chapter states). 'Occupation' replaced with the alliance."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "Aralıkta Japon işgalini kabullenen Tayland",
+      "after": "Aralıkta Japon birliklerine topraklarını açıp Japonya ile ittifak kuran Tayland",
+      "reason": "Thailand was not formally occupied: after a few hours of resistance on 8 December 1941 it let Japanese troops pass and signed an alliance with Japan on 21 December (as the December chapter states). 'Occupation' replaced with the alliance."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "en.keyDates[20].text",
+      "before": "Thailand, occupied by Japan since December,",
+      "after": "Thailand, allied with Japan since December,",
+      "reason": "Thailand was not formally occupied: after a few hours of resistance on 8 December 1941 it let Japanese troops pass and signed an alliance with Japan on 21 December (as the December chapter states). 'Occupation' replaced with the alliance."
+    },
+    {
+      "chapter": "1942-01",
+      "file": "data/months/1942-01.json",
+      "field": "tr.keyDates[20].text",
+      "before": "Aralıktan beri Japon işgali altındaki Tayland",
+      "after": "Aralıktan beri Japonya'nın müttefiki olan Tayland",
+      "reason": "Thailand was not formally occupied: after a few hours of resistance on 8 December 1941 it let Japanese troops pass and signed an alliance with Japan on 21 December (as the December chapter states). 'Occupation' replaced with the alliance."
+    },
+    {
+      "chapter": "1942-02",
+      "file": "data/months/1942-02.json",
+      "field": "en.keyDates[12].text",
+      "before": "On Ambon, the massacre of Australian and Dutch prisoners at Laha begins.",
+      "after": "On Ambon, Japanese troops massacre captured Australian and Dutch soldiers at Laha, one of a series of such killings after the island's surrender.",
+      "reason": "Dating error: the Laha massacres on Ambon did not begin on 20 February. They were carried out in several episodes after the island's surrender on 3 February (from about 6 February); the last and largest took place around 20 February according to most accounts. Rephrased without the incorrect 'begins'."
+    },
+    {
+      "chapter": "1942-02",
+      "file": "data/months/1942-02.json",
+      "field": "tr.keyDates[12].text",
+      "before": "Ambon'da Avustralyalı ve Hollandalı esirlerin Laha'da katledilmesi başlar.",
+      "after": "Ambon'da Japon birlikleri Laha'da esir alınmış Avustralyalı ve Hollandalı askerleri katleder; bu, adanın teslim olmasının ardından yaşanan bir dizi katliamdan biridir.",
+      "reason": "Dating error: the Laha massacres on Ambon did not begin on 20 February. They were carried out in several episodes after the island's surrender on 3 February (from about 6 February); the last and largest took place around 20 February according to most accounts. Rephrased without the incorrect 'begins'."
+    },
+    {
+      "chapter": "1942-02",
+      "file": "data/films/1942-02.json",
+      "field": "scenes[3].lines[0].en",
+      "before": "…the successful prosecution",
+      "after": "…successful prosecution",
+      "reason": "Subtitle exceeded the 110-character limit (113). Shortened by moving the opening omission mark past 'the'; the quoted words are otherwise verbatim."
+    },
+    {
+      "chapter": "1942-02",
+      "file": "data/films/1942-02.json",
+      "field": "scenes[6].lines[0].en",
+      "before": "By midnight, his cruisers are gone.",
+      "after": "That night both Dutch cruisers are sunk.",
+      "reason": "Overstatement: only the two Dutch cruisers, De Ruyter and Java, were sunk that night. Exeter had been disabled earlier in the battle, and Perth and Houston escaped, to be sunk in the Sunda Strait on 28 February–1 March."
+    },
+    {
+      "chapter": "1942-02",
+      "file": "data/films/1942-02.json",
+      "field": "scenes[6].lines[0].tr",
+      "before": "Gece yarısına kadar kruvazörleri yok oluyor.",
+      "after": "O gece iki Hollanda kruvazörü de batıyor.",
+      "reason": "Overstatement: only the two Dutch cruisers, De Ruyter and Java, were sunk that night. Exeter had been disabled earlier in the battle, and Perth and Houston escaped, to be sunk in the Sunda Strait on 28 February–1 March."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "en.summary[1]",
+      "before": "after the RAF burned much of Lübeck and Rostock, the Luftwaffe answered with the 'Baedeker raids' on historic English cities.",
+      "after": "after the RAF burned much of Lübeck, the Luftwaffe answered with the 'Baedeker raids' on historic English cities, while the RAF went on to set Rostock ablaze.",
+      "reason": "Order of events: Hitler's retaliation order of 14 April answered the Lübeck raid (28–29 March). The first Baedeker raid (Exeter) and the first of the four Rostock raids took place on the same night, 23–24 April, so the Baedeker raids were not a response to an already completed Rostock raid."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "tr.summary[1]",
+      "before": "RAF, Lübeck'in ve Rostock'un büyük kısmını yakınca Luftwaffe de İngiltere'nin tarihî şehirlerine 'Baedeker akınları' ile karşılık verdi.",
+      "after": "RAF, Lübeck'in büyük kısmını yakınca Luftwaffe de İngiltere'nin tarihî şehirlerine 'Baedeker akınları' ile karşılık verdi; RAF ise aynı günlerde Rostock'u ateşe verdi.",
+      "reason": "Order of events: Hitler's retaliation order of 14 April answered the Lübeck raid (28–29 March). The first Baedeker raid (Exeter) and the first of the four Rostock raids took place on the same night, 23–24 April, so the Baedeker raids were not a response to an already completed Rostock raid."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "en.sections[1].paragraphs[3]",
+      "before": "now accepted Admiral Yamamoto's plan to seize Midway and destroy the American fleet.",
+      "after": "dropped their remaining objections to Admiral Yamamoto's plan to seize Midway and destroy the American fleet.",
+      "reason": "Overstatement of cause: the Naval General Staff had already agreed to Yamamoto's Midway operation in early April (about 5 April), before the Doolittle Raid of 18 April. The raid removed the remaining opposition and hardened the commitment rather than bringing about the acceptance."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "tr.sections[1].paragraphs[3]",
+      "before": "Amiral Yamamoto'nun Midway'i ele geçirip Amerikan filosunu yok etme planını artık kabul etti.",
+      "after": "Amiral Yamamoto'nun Midway'i ele geçirip Amerikan filosunu yok etme planına karşı kalan itirazlarından vazgeçti.",
+      "reason": "Overstatement of cause: the Naval General Staff had already agreed to Yamamoto's Midway operation in early April (about 5 April), before the Doolittle Raid of 18 April. The raid removed the remaining opposition and hardened the commitment rather than bringing about the acceptance."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "en.whyItMatters",
+      "before": "Yet the Doolittle Raid pushed Japan's leaders into the Midway gamble that would cost them their carrier fleet.",
+      "after": "Yet the Doolittle Raid hardened Japan's resolve to take the Midway gamble that would cost it four of its best carriers.",
+      "reason": "Same point on the Midway decision; also, Japan lost four fleet carriers at Midway (Akagi, Kaga, Sōryū, Hiryū), not its whole carrier fleet (Shōkaku, Zuikaku and others survived)."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "tr.whyItMatters",
+      "before": "Yine de Doolittle Akını, Japon liderleri uçak gemisi filolarına mal olacak Midway kumarına itti.",
+      "after": "Yine de Doolittle Akını, Japonya'yı en iyi dört uçak gemisine mal olacak Midway kumarına girmekte daha da kararlı kıldı.",
+      "reason": "Same point on the Midway decision; also, Japan lost four fleet carriers at Midway (Akagi, Kaga, Sōryū, Hiryū), not its whole carrier fleet (Shōkaku, Zuikaku and others survived)."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "en.keyDates[18].text",
+      "before": "new price controls come into force.",
+      "after": "new price controls are announced.",
+      "reason": "The General Maximum Price Regulation was issued on 28 April 1942 but only took effect in May; it did not 'come into force' on 28 April."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "tr.keyDates[18].text",
+      "before": "yeni fiyat denetimleri yürürlüğe girer.",
+      "after": "yeni fiyat denetimleri açıklanır.",
+      "reason": "The General Maximum Price Regulation was issued on 28 April 1942 but only took effect in May; it did not 'come into force' on 28 April."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "en.sections[7].paragraphs[3]",
+      "before": "On 28 April new regulations froze the prices of most goods at their March levels",
+      "after": "On 28 April the government issued regulations freezing the prices of most goods at their March levels",
+      "reason": "The General Maximum Price Regulation was issued on 28 April 1942 but only took effect in May; it did not 'come into force' on 28 April."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/months/1942-04.json",
+      "field": "tr.sections[7].paragraphs[3]",
+      "before": "28 Nisan'da yeni düzenlemeler çoğu malın fiyatını mart düzeyinde dondurdu;",
+      "after": "28 Nisan'da hükümet çoğu malın fiyatını mart düzeyinde donduran düzenlemeleri açıkladı;",
+      "reason": "The General Maximum Price Regulation was issued on 28 April 1942 but only took effect in May; it did not 'come into force' on 28 April."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/films/1942-04.json",
+      "field": "scenes[5].lines[1].en",
+      "before": "The shock to Japan's leaders is enormous, and it will lead them to Midway.",
+      "after": "The shock to Japan's leaders is enormous; it hardens their resolve to strike at Midway.",
+      "reason": "Overstatement of cause: the Naval General Staff had already agreed to Yamamoto's Midway operation in early April (about 5 April), before the Doolittle Raid of 18 April. The raid removed the remaining opposition and hardened the commitment rather than bringing about the acceptance."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/films/1942-04.json",
+      "field": "scenes[5].lines[1].tr",
+      "before": "Ama Japon liderlerin yaşadığı şok çok büyük ve onları Midway'e götürecek.",
+      "after": "Ama Japon liderlerin yaşadığı şok çok büyük; Midway'e saldırma kararlılıkları pekişiyor.",
+      "reason": "Overstatement of cause: the Naval General Staff had already agreed to Yamamoto's Midway operation in early April (about 5 April), before the Doolittle Raid of 18 April. The raid removed the remaining opposition and hardened the commitment rather than bringing about the acceptance."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/films/1942-04.json",
+      "field": "scenes[0].lines[0].tr",
+      "before": "Nisan 1942: Japon uçak gemileri Hint Okyanusu'nda kol geziyor, Bataan'ın aç savunucuları son direnişlerini veriyor.",
+      "after": "Nisan 1942: Japon uçak gemileri Hint Okyanusu'nda kol geziyor; Bataan'ın aç savunucuları son kez direniyor.",
+      "reason": "Turkish subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/films/1942-04.json",
+      "field": "scenes[1].lines[0].tr",
+      "before": "kruvazörlerini dakikalar içinde batırıyor.",
+      "after": "kruvazörlerini dakikalarda batırıyor.",
+      "reason": "Turkish subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1942-04",
+      "file": "data/films/1942-04.json",
+      "field": "scenes[5].lines[0].tr",
+      "before": "Hornet uçak gemisinden havalanan on altı Amerikan bombardıman uçağı öğle vakti Tokyo'nun üzerinden alçaktan geçiyor.",
+      "after": "Hornet uçak gemisinden kalkan on altı Amerikan bombardıman uçağı öğle vakti Tokyo üzerinde alçaktan uçuyor.",
+      "reason": "Turkish subtitle exceeded the 110-character limit; shortened without changing the meaning."
+    },
+    {
+      "chapter": "1942-05",
+      "file": "data/months/1942-05.json",
+      "field": "en.summary[1]",
+      "before": "more than a thousand RAF bombers attacked Cologne.",
+      "after": "more than a thousand RAF bombers were sent against Cologne.",
+      "reason": "Precision: 1,047 aircraft were dispatched to Cologne, but only about 870 reported bombing the city (as the chapter's own section states)."
+    },
+    {
+      "chapter": "1942-05",
+      "file": "data/months/1942-05.json",
+      "field": "tr.summary[1]",
+      "before": "binden fazla RAF bombardıman uçağı Köln'ü vurdu.",
+      "after": "binden fazla RAF bombardıman uçağı Köln'e gönderildi.",
+      "reason": "Precision: 1,047 aircraft were dispatched to Cologne, but only about 870 reported bombing the city (as the chapter's own section states)."
+    },
+    {
+      "chapter": "1942-05",
+      "file": "data/months/1942-05.json",
+      "field": "en.sections[1].paragraphs[2]",
+      "before": "The only remaining route for supplies was by air,",
+      "after": "The main remaining route for supplies was by air,",
+      "reason": "Overstatement: the paragraph itself says China was 'almost completely' cut off by land; a thin overland route from Soviet Central Asia still existed. 'Only' softened to 'main'."
+    },
+    {
+      "chapter": "1942-05",
+      "file": "data/months/1942-05.json",
+      "field": "tr.sections[1].paragraphs[2]",
+      "before": "İkmal için geriye yalnızca hava yolu kalmıştı:",
+      "after": "İkmal için geriye kalan başlıca yol hava yoluydu:",
+      "reason": "Overstatement: the paragraph itself says China was 'almost completely' cut off by land; a thin overland route from Soviet Central Asia still existed. 'Only' softened to 'main'."
+    }
+  ],
+  "notes": [
+    "Method: every factual claim in the English text (summary, keyDates, sections, turkey, voices, historians, numbers, whyItMatters) of the nine chapters was checked against established historiography from memory; no web access was used. The Turkish text was compared with the English field by field (all numbers and dates match, apart from Turkish forms such as '15 bin' and ordinal unit names like '8. Ordu'). Every correction was applied to both languages. No array items were added or removed, and keyDates remain in chronological order.",
+    "Scale: roughly 2,000–2,500 individual claims reviewed (about 250 per chapter). The log has 52 entries, one per field and per language. By chapter (entries / distinct issues): 1941-09: 8 / 2 (Greer 'piracy' timing; date of the Petersburg directive, in section, voice and film); 1941-10: 0 / 0; 1941-11: 6 / 3 (Hitler's no-surrender policy for Leningrad; Carl Clodius spelling; film 'the Crimea' → 'most of the Crimea'); 1941-12: 4 / 2 (no Australian troops at Kampar in December; Pearl Harbor ship count softened); 1942-01: 10 / 3 (Churchill 'most dangerous crisis' softened; Burma Road 'only/last' route softened; Thailand 'occupied' → allied); 1942-02: 5 / 3 (Laha massacre did not 'begin' on 20 February; film Java Sea overstatement; EO 9066 subtitle over 110 characters); 1942-03: 0 / 0; 1942-04: 15 / 5 (Baedeker/Rostock order of events; Doolittle Raid and the Midway decision in section, film and whyItMatters; Midway did not cost Japan its whole carrier fleet; price-control date; three Turkish subtitles over 110 characters); 1942-05: 4 / 2 (Cologne bombers 'sent', not all 'attacked'; air route not the 'only' remaining route).",
+    "Films: every line of type quote, reported or document in the nine films was checked for wording, attribution and date; all are genuine and correctly attributed (translations of German, Russian and Japanese documents follow standard English renderings), so no line had to be converted to narration and no sourceIds were removed. Narration lines were also checked; three were corrected (1941-11 Crimea, 1942-02 Java Sea, 1942-04 Midway) and one quoted line plus three Turkish narration lines were shortened to respect the 110-character limit.",
+    "Voices: all quotations in the nine chapters were judged genuine and correctly attributed and dated; none needed rewriting. The only amendment is a note on the disputed date of the naval staff directive on Petersburg (1941-09 voices[3]).",
+    "Left as doubtful / unverifiable offline — 1941-09 historians[3]: the title of İlber Ortaylı's Hürriyet column ('İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı') could not be verified without web access; the view attributed to him matches his published opinions on İnönü's neutrality, so the entry was kept as logged by the original researcher (source g05-053).",
+    "Left as is — 1941-09 keyDates[26]/sections[4].p3: the Beaverbrook–Harriman talks are dated from 29 September (official opening of the Moscow Conference); some accounts place the first meeting with Stalin on the evening of 28 September.",
+    "Left as is — 1941-09 sections[0].p1: Zhukov is said to have 'arrived in mid-September' in Leningrad; he arrived around 10 September and formally took command on 11–13 September, which is still broadly 'mid-September'.",
+    "Left as is — 1941-09 sections[0].p3: civilian death estimates for the siege of Leningrad ('about 800,000 to more than a million') omit the lower official Soviet figure (about 632,000), which most historians consider too low; wording already signals that estimates vary.",
+    "Minor inconsistency left for the editors — 1941-09 sections[5].p2 says Japanese troops 'fought their way to' Changsha at the end of September, while 1941-10 sections[5].p4 says they 'reached the outskirts'; several accounts say Japanese units briefly entered the city on 27–29 September 1941 before withdrawing. Neither wording is clearly wrong.",
+    "Minor inconsistency left for the editors — Rumbula: 1941-11 sections[7].p1 says 'about 25,000 Jews from the Riga ghetto, together with about 1,000 Jews just deported from Berlin', while keyDates[31] and the December chapter give about 25,000 in total including the Berlin Jews. Sources themselves differ (USHMM counts some 25,000 ghetto Jews plus the Berlin transport; others give 24,000 + 1,000); both wordings are approximate.",
+    "Left as is — 1942-03 keyDates[17], sections[4].p1 and film: '234 bombers attacked Lübeck' is the number dispatched (about 191 crews claimed to have bombed). This is conventional usage and the chapter does not contradict itself; by contrast, the May summary's 'more than a thousand bombers attacked Cologne' contradicted the chapter's own section (about 870 bombed) and was corrected.",
+    "Minor translation difference left — 1942-04 keyDates[3]: EN 'some two dozen' vs TR 'yirmi kadar' (about twenty) merchant ships sunk in the Bay of Bengal on 6 April; sources give roughly 20–23, so both approximations are defensible.",
+    "Left as is — 1942-05 keyDates[14]/sections[7].p2: Mexico's declaration of war is dated 22 May 1942 (the date from which Mexico declared a state of war; Congress formalised it at the end of May / 1 June).",
+    "Left as is — 1941-12 keyDates[15] and voices[3]: the Sovinformburo communiqué on 'the failure of the German plan to encircle and capture Moscow' is dated 13 December (its publication in Pravda); some accounts say it was first broadcast late on 12 December.",
+    "Left as is — 1942-03 sections[2].p1: the name 'Operation Reinhard' is given as a commemoration of Heydrich, the standard interpretation; a minority view links it to Fritz Reinhardt.",
+    "Tone rules respected: the corrections touching atrocity passages (1942-02 Laha keyDate, 1941-11 Leningrad starvation policy) only fix facts, stay brief, and do not describe methods of killing."
+  ]
+}

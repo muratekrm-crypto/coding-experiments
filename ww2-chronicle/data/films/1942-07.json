@@ -42,7 +42,7 @@
       "characters": ["soldier_uk"],
       "action": "Dust-choked gun lines on a flat ridge; silhouettes of German tanks halt against a red sky as British and South African guns flash.",
       "lines": [
-        { "speaker": "narrator", "type": "narration", "en": "In Egypt, Rommel reaches El Alamein, 100 km from Alexandria. In Cairo, the British burn their secret files.", "tr": "Mısır'da Rommel, İskenderiye'ye 100 km uzaklıktaki El Alameyn'e ulaşır. Kahire'de İngilizler gizli dosyalarını yakar." },
+        { "speaker": "narrator", "type": "narration", "en": "In Egypt, Rommel reaches El Alamein, 100 km from Alexandria. In Cairo, the British burn their secret files.", "tr": "Rommel, İskenderiye'ye 100 km uzaklıktaki El Alameyn'e ulaşır. Kahire'de İngilizler gizli dosyalarını yakar." },
         { "speaker": "narrator", "type": "narration", "en": "Auchinleck's Eighth Army holds the line. By 27 July, Rommel's drive on Egypt has been stopped.", "tr": "Auchinleck'in 8. Ordusu hattı tutar. 27 Temmuz'da Rommel'in Mısır taarruzu durdurulmuştur." }
       ]
     },
@@ -94,7 +94,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype", "text": { "en": "ORDER No. 227 — NOT ONE STEP BACK!", "tr": "227 SAYILI EMİR — GERİ ADIM YOK!" } },
+      "params": { "medium": "teletype", "setting": "office", "shadow": true, "text": { "en": "ORDER No. 227 — NOT ONE STEP BACK!", "tr": "227 SAYILI EMİR — GERİ ADIM YOK!" } },
       "caption": { "en": "MOSCOW · 28 JULY 1942", "tr": "MOSKOVA · 28 TEMMUZ 1942" },
       "characters": ["stalin"],
       "action": "A teletype hammers out the order in the Kremlin night; Stalin's shadow falls across the tape as it spools toward every front.",

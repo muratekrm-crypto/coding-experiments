@@ -23,7 +23,7 @@
     },
     {
       "kit": "telegram",
-      "params": { "medium": "teletype",
+      "params": { "medium": "teletype", "setting": "newsroom",
         "text": { "en": "JOINT DECLARATION BY THE PRESIDENT AND THE PRIME MINISTER — 14 AUGUST 1941",
                   "tr": "BAŞKAN VE BAŞBAKANIN ORTAK BİLDİRİSİ — 14 AĞUSTOS 1941" } },
       "caption": { "en": "14 AUGUST 1941 · THE ATLANTIC CHARTER", "tr": "14 AĞUSTOS 1941 · ATLANTİK BİLDİRİSİ" },
@@ -131,8 +131,8 @@
       "action": "Out of the Arctic fog, a line of rust-streaked merchant ships and grey escorts slides past wooden quays and cranes on the Northern Dvina; Soviet dockers watch the first crates swing ashore.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "31 August: convoy “Dervish”, the first Allied Arctic convoy, reaches Archangel with raw materials and fighters.",
-          "tr": "31 Ağustos: Müttefiklerin ilk Kuzey Kutbu konvoyu “Dervish”, hammadde ve avcı uçaklarıyla Arhangelsk'e varıyor." },
+          "en": "31 August: “Dervish”, the first Allied Arctic convoy, reaches Archangel with raw materials and fighters.",
+          "tr": "31 Ağustos: İlk Müttefik Kuzey Kutbu konvoyu “Dervish”, hammadde ve avcı uçaklarıyla Arhangelsk'e varıyor." },
         { "speaker": "narrator", "type": "narration",
           "en": "Hundreds of ships will follow it through the Arctic seas.",
           "tr": "Kuzey Kutbu denizlerinden yüzlerce gemi onun izinden gidecek." }

@@ -232,8 +232,8 @@
     {
      "speaker": "narrator",
      "type": "narration",
-     "en": "In two days it loses more than 2,000 men killed, wounded or captured. The Gustav Line holds.",
-     "tr": "İki günde ölü, yaralı ve esir olarak 2.000'den fazla asker kaybeder. Gustav Hattı yıkılmaz."
+     "en": "In two days it loses some 1,700–2,100 men killed, wounded or captured. The Gustav Line holds.",
+     "tr": "İki günde ölü, yaralı ve esir olarak 1.700-2.100 kadar asker kaybeder. Gustav Hattı yıkılmaz."
     }
    ]
   },
@@ -287,7 +287,7 @@
   {
    "kit": "telegram",
    "params": {
-    "medium": "typewriter",
+    "medium": "typewriter", "setting": "office",
     "text": {
      "en": "EXECUTIVE ORDER 9417 · ESTABLISHING A WAR REFUGEE BOARD · 22 JANUARY 1944",
      "tr": "9417 SAYILI KARARNAME · SAVAŞ MÜLTECİLERİ KURULU'NUN KURULUŞU · 22 OCAK 1944"
