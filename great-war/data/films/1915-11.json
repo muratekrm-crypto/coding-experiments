@@ -1,0 +1,2436 @@
+{
+ "id": "1915-11",
+ "title": {
+  "en": "Beneath the Arch of Ctesiphon",
+  "tr": "Selman-ı Pak: Kemerin Gölgesinde"
+ },
+ "grade": "desert",
+ "poster": 63.8,
+ "cast": {
+  "townshend": {
+   "ref": "townshend",
+   "coat": "#9a8a62",
+   "hatColor": "#9a8a62",
+   "right": "binoculars"
+  },
+  "sepoy": {
+   "name": {
+    "en": "Indian soldier",
+    "tr": "Hintli asker"
+   },
+   "coat": "#9a8a62",
+   "trousers": "#8a7a56",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#7a6a4a",
+   "hat": "turban",
+   "hatColor": "#a8946a",
+   "mustache": "full",
+   "beard": "full",
+   "beardColor": "#1a1410",
+   "hairColor": "#1a1410",
+   "skin": "#7a5a42",
+   "right": "rifle",
+   "pack": "#6a6048"
+  },
+  "tommy": {
+   "ref": "soldier-british-1914",
+   "coat": "#9a8a62",
+   "hatColor": "#9a8a62"
+  },
+  "nureddin": {
+   "name": {
+    "en": "Nureddin Bey",
+    "tr": "Nurettin Bey"
+   },
+   "coat": "#75694a",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "kalpak",
+   "hatColor": "#2e2a26",
+   "mustache": "full",
+   "beard": "full",
+   "beardColor": "#141010",
+   "hairColor": "#141010",
+   "build": 1.05,
+   "height": 1.74,
+   "face": {
+    "age": 0.3,
+    "width": 1.05,
+    "brow": 1.1
+   }
+  },
+  "mehmetcik": {
+   "ref": "soldier-ottoman"
+  },
+  "lantern": {
+   "ref": "soldier-ottoman",
+   "right": "lamp",
+   "pack": false
+  }
+ },
+ "sources": [],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.18,
+     0.05,
+     -1
+    ],
+    "river": {
+     "z": -40,
+     "width": 60
+    },
+    "arch": {
+     "at": [
+      60,
+      -420
+     ]
+    },
+    "tomb": {
+     "at": [
+      -320,
+      -620
+     ]
+    },
+    "camp": {
+     "x": -8,
+     "z": 20,
+     "n": 14,
+     "kind": "bell"
+    },
+    "palms": 12,
+    "palmArea": [
+     -160,
+     -80,
+     40,
+     -60
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "scale": 0.8,
+     "at": [
+      -30,
+      -14
+     ],
+     "face": 90,
+     "speed": 0,
+     "smoke": "light",
+     "lit": true
+    },
+    {
+     "type": "boat",
+     "id": "barge",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      -4,
+      -14
+     ],
+     "face": 90
+    },
+    {
+     "type": "boat",
+     "id": "barge2",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      12,
+      -15
+     ],
+     "face": 88,
+     "seed": 2
+    },
+    {
+     "type": "crowd",
+     "id": "camp",
+     "styles": [
+      "british14"
+     ],
+     "n": 18,
+     "area": [
+      -24,
+      8,
+      10,
+      26
+     ],
+     "face": 180,
+     "mode": "idle"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -10,
+      0.2,
+      14
+     ],
+     "power": 4,
+     "range": 12,
+     "n": 20,
+     "size0": 70,
+     "spread": 0.3
+    },
+    {
+     "type": "fire",
+     "at": [
+      4,
+      0.2,
+      18
+     ],
+     "power": 4,
+     "range": 12,
+     "n": 20,
+     "size0": 70,
+     "spread": 0.3
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -10,
+      1.5,
+      14
+     ],
+     "n": 16,
+     "size0": 60,
+     "size1": 500,
+     "spread": 0.4,
+     "rise": 1.5,
+     "life": 8,
+     "opacity": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "arch",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -62,
+       3,
+       24
+      ],
+      "look": [
+       60,
+       12,
+       -420
+      ],
+      "fov": 34
+     },
+     {
+      "t": 5,
+      "pos": [
+       -60,
+       3,
+       21
+      ],
+      "look": [
+       62,
+       12,
+       -420
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "grade": "dusk",
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "Beneath the Arch of Ctesiphon",
+    "tr": "Selman-ı Pak: Kemerin Gölgesinde",
+    "sub": {
+     "en": "Mesopotamia, November 1915",
+     "tr": "Irak, Kasım 1915"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.18,
+     0.05,
+     -1
+    ],
+    "river": {
+     "z": -40,
+     "width": 60
+    },
+    "arch": {
+     "at": [
+      60,
+      -420
+     ]
+    },
+    "tomb": {
+     "at": [
+      -320,
+      -620
+     ]
+    },
+    "camp": {
+     "x": -8,
+     "z": 20,
+     "n": 14,
+     "kind": "bell"
+    },
+    "palms": 12,
+    "palmArea": [
+     -160,
+     -80,
+     40,
+     -60
+    ]
+   },
+   "actors": [
+    {
+     "id": "townshend",
+     "at": [
+      0,
+      0
+     ],
+     "face": 172,
+     "pose": "binoculars"
+    },
+    {
+     "id": "sepoy",
+     "at": [
+      1.4,
+      0.9
+     ],
+     "face": 190,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "scale": 0.8,
+     "at": [
+      -30,
+      -14
+     ],
+     "face": 90,
+     "speed": 0,
+     "smoke": "light",
+     "lit": true
+    },
+    {
+     "type": "boat",
+     "id": "barge",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      -4,
+      -14
+     ],
+     "face": 90
+    },
+    {
+     "type": "boat",
+     "id": "barge2",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      12,
+      -15
+     ],
+     "face": 88,
+     "seed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "townshend",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.9,
+       1.2,
+       3.6
+      ],
+      "look": [
+       8,
+       3.2,
+       -60
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -1.6,
+       1.2,
+       3.1
+      ],
+      "look": [
+       8,
+       3.3,
+       -60
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.5,
+     "who": "narrator",
+     "en": "Townshend's Anglo-Indian division has been ordered to take Baghdad, 35 kilometres beyond the ruins of Ctesiphon.",
+     "tr": "Townshend'in İngiliz-Hint tümenine Ktesifon harabelerinin 35 kilometre ötesindeki Bağdat'ı alma emri verilmiş."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.18,
+     0.05,
+     -1
+    ],
+    "river": {
+     "z": -40,
+     "width": 60
+    },
+    "arch": {
+     "at": [
+      60,
+      -420
+     ]
+    },
+    "tomb": {
+     "at": [
+      -320,
+      -620
+     ]
+    },
+    "camp": false,
+    "palms": 12,
+    "palmArea": [
+     -160,
+     -80,
+     40,
+     -60
+    ]
+   },
+   "actors": [
+    {
+     "id": "sepoy",
+     "at": [
+      -5.2,
+      2.6
+     ],
+     "face": 60,
+     "pose": "crouch",
+     "look": {
+      "right": false
+     }
+    },
+    {
+     "id": "sepoy2",
+     "as": "sepoy",
+     "at": [
+      -2.8,
+      2.9
+     ],
+     "face": -70,
+     "pose": "kneel",
+     "look": {
+      "right": false,
+      "beard": "short"
+     }
+    },
+    {
+     "id": "sepoy3",
+     "as": "sepoy",
+     "at": [
+      -4.1,
+      0.8
+     ],
+     "face": 10,
+     "pose": "crouch",
+     "look": {
+      "right": false
+     }
+    },
+    {
+     "id": "tommy",
+     "at": [
+      -1.6,
+      1.2
+     ],
+     "face": -110,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "scale": 0.8,
+     "at": [
+      -30,
+      -14
+     ],
+     "face": 90,
+     "speed": 0,
+     "smoke": "light",
+     "lit": true
+    },
+    {
+     "type": "boat",
+     "id": "barge",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      -4,
+      -14
+     ],
+     "face": 90
+    },
+    {
+     "type": "boat",
+     "id": "barge2",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      12,
+      -15
+     ],
+     "face": 88,
+     "seed": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -4,
+      0.15,
+      2.2
+     ],
+     "power": 5,
+     "range": 10,
+     "n": 24,
+     "size0": 70,
+     "spread": 0.3
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -4,
+      1.2,
+      2.2
+     ],
+     "n": 16,
+     "size0": 60,
+     "size1": 500,
+     "spread": 0.4,
+     "rise": 1.5,
+     "life": 8,
+     "opacity": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sepoy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       0.9,
+       7
+      ],
+      "look": [
+       -14,
+       1.4,
+       -18
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       0.3,
+       0.9,
+       6.5
+      ],
+      "look": [
+       -14,
+       1.4,
+       -18
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "sepoy",
+    "side": "right",
+    "angle": 40,
+    "elev": 5,
+    "power": 3,
+    "color": "#ff9a50"
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.4,
+     "who": "narrator",
+     "en": "Ahead, beneath the great Persian arch, the Ottoman army is waiting.",
+     "tr": "İleride, o büyük Sasani kemerinin gölgesinde, Osmanlı ordusu bekliyor."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "trench": [
+     [
+      -60,
+      0
+     ],
+     [
+      60,
+      0
+     ]
+    ],
+    "tomb": {
+     "at": [
+      34,
+      -120
+     ],
+     "face": 10
+    },
+    "arch": {
+     "at": [
+      -160,
+      -560
+     ]
+    },
+    "dust": false,
+    "sunDir": [
+     0.3,
+     0.25,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "nureddin",
+     "at": [
+      2,
+      0.05
+     ],
+     "face": -90,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 2.2,
+       "look": "sleeper"
+      }
+     ]
+    },
+    {
+     "id": "lantern",
+     "at": [
+      3.1,
+      0.15
+     ],
+     "face": -95,
+     "pose": "stand"
+    },
+    {
+     "id": "sleeper",
+     "as": "mehmetcik",
+     "at": [
+      0.6,
+      -0.35
+     ],
+     "face": 170,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "sleeper2",
+     "as": "mehmetcik",
+     "at": [
+      -1.4,
+      -0.35
+     ],
+     "face": 190,
+     "pose": "slump"
+    }
+   ],
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      1.2,
+      0.3
+     ],
+     "power": 4,
+     "range": 7,
+     "flicker": true
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "nureddin",
+    "angle": 15,
+    "elev": 6,
+    "fov": 38,
+    "move": "push",
+    "amount": 0.3,
+    "shake": 0.04
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.2,
+     "who": "narrator",
+     "en": "Nureddin Bey has dug two lines of trenches across the plain.",
+     "tr": "Nurettin Bey ovayı boydan boya kesen iki hat siper kazdırmış."
+    }
+   ],
+   "exposure": 1.1
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "trench": [
+     [
+      -60,
+      0
+     ],
+     [
+      60,
+      0
+     ]
+    ],
+    "tomb": {
+     "at": [
+      34,
+      -120
+     ],
+     "face": 10
+    },
+    "arch": {
+     "at": [
+      -160,
+      -560
+     ]
+    },
+    "dust": false,
+    "sunDir": [
+     0.1,
+     0.1,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "arrivals",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 45,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.9,
+       1.3
+      ]
+     },
+     "at": [
+      -22,
+      -7
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       22,
+       0
+      ]
+     ],
+     "speed": 1.2
+    }
+   ],
+   "actors": [
+    {
+     "id": "mehmetcik",
+     "at": [
+      3.5,
+      -8
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         10,
+         -8
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmetcik",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       0.45,
+       5
+      ],
+      "look": [
+       -6,
+       2.6,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       3.4,
+       0.45,
+       5
+      ],
+      "look": [
+       -4,
+       2.6,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "Fresh troops of the 51st Division, Anatolian Turks, have just arrived.",
+     "tr": "Anadolu Türklerinden oluşan 51. Tümen'in taze birlikleri henüz yetişmiş."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     -0.6,
+     0.02,
+     -1
+    ],
+    "tomb": {
+     "at": [
+      34,
+      -120
+     ],
+     "face": 10
+    },
+    "arch": {
+     "at": [
+      -160,
+      -560
+     ]
+    },
+    "dust": false
+   },
+   "actors": [
+    {
+     "id": "mehmetcik",
+     "at": [
+      8,
+      -4
+     ],
+     "face": 175,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tomb",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9.5,
+       1,
+       6
+      ],
+      "look": [
+       34,
+       6,
+       -120
+      ],
+      "fov": 32
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       9.8,
+       1,
+       5
+      ],
+      "look": [
+       34,
+       6.5,
+       -120
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Nearby lies Salman the Persian, a Companion of the Prophet. The Turks call this place Selman-ı Pak.",
+     "tr": "Yakında Hz. Peygamber'in sahabesi Selmân-ı Fârisî yatıyor. Türkler buraya Selman-ı Pak der."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "sunDir": [
+     0.25,
+     0.4,
+     -1
+    ],
+    "trench": [
+     [
+      -80,
+      -20
+     ],
+     [
+      80,
+      -20
+     ]
+    ],
+    "arch": {
+     "at": [
+      -60,
+      -520
+     ]
+    }
+   },
+   "actors": [
+    {
+     "id": "sepoy",
+     "at": [
+      -3,
+      14
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -3,
+         6
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "sepoy2",
+     "as": "sepoy",
+     "at": [
+      1.5,
+      16
+     ],
+     "face": 178,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         1.5,
+         8
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "tommy",
+     "at": [
+      6,
+      15
+     ],
+     "face": 182,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         6,
+         7
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "line1",
+     "styles": [
+      "british14"
+     ],
+     "n": 40,
+     "area": [
+      -60,
+      4,
+      60,
+      6
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -20
+      ]
+     ],
+     "speed": 1.3
+    },
+    {
+     "type": "crowd",
+     "id": "line2",
+     "styles": [
+      "british14"
+     ],
+     "n": 40,
+     "area": [
+      -70,
+      22,
+      70,
+      24
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -20
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 6
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -12,
+      14,
+      -2
+     ],
+     "t": 1.2,
+     "size": 1.2,
+     "flash": 0.05,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      20,
+      16,
+      6
+     ],
+     "t": 2.8,
+     "size": 1.2,
+     "flash": 0.05,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -30,
+      13,
+      10
+     ],
+     "t": 4.4,
+     "size": 1.2,
+     "flash": 0.05,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sepoy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       1.1,
+       30
+      ],
+      "look": [
+       8,
+       3,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -12,
+       1.1,
+       26
+      ],
+      "look": [
+       8,
+       3,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.2,
+     "who": "caption",
+     "en": "22 November 1915",
+     "tr": "22 Kasım 1915"
+    },
+    {
+     "t": 2.9,
+     "d": 3.1,
+     "who": "narrator",
+     "en": "Four columns advance across the open plain.",
+     "tr": "Dört kol açık ovada ilerliyor."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "sunDir": [
+     0.25,
+     0.4,
+     -1
+    ],
+    "trench": [
+     [
+      -80,
+      -20
+     ],
+     [
+      80,
+      -20
+     ]
+    ],
+    "arch": {
+     "at": [
+      -60,
+      -520
+     ]
+    }
+   },
+   "actors": [
+    {
+     "id": "mehmetcik",
+     "at": [
+      -1.2,
+      -20.1
+     ],
+     "face": 0,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "m2",
+     "as": "mehmetcik",
+     "at": [
+      1.4,
+      -20
+     ],
+     "face": 5,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "m3",
+     "as": "mehmetcik",
+     "at": [
+      -3.8,
+      -20.1
+     ],
+     "face": -5,
+     "pose": "rifle_aim"
+    }
+   ],
+   "props": [
+    {
+     "type": "mg",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      -2.5,
+      -19.6
+     ],
+     "face": 0,
+     "burst": [
+      [
+       0.6,
+       2.2
+      ],
+      [
+       3.2,
+       5
+      ]
+     ]
+    },
+    {
+     "type": "crowd",
+     "id": "far",
+     "styles": [
+      "british14"
+     ],
+     "n": 50,
+     "area": [
+      -70,
+      40,
+      70,
+      44
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -10
+      ]
+     ],
+     "speed": 1.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "m2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.6,
+       -0.55,
+       -20.4
+      ],
+      "look": [
+       -6,
+       -0.2,
+       -18.4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       5.3,
+       -0.55,
+       -20.4
+      ],
+      "look": [
+       -6,
+       -0.2,
+       -18.4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "narrator",
+     "en": "By afternoon they have stormed the Vital Point and much of the first line.",
+     "tr": "Öğleden sonra Can Alıcı Nokta'yı ve ilk hattın büyük bölümünü ele geçirmişler."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "sunDir": [
+     0.25,
+     0.4,
+     -1
+    ],
+    "trench": [
+     [
+      -80,
+      -20
+     ],
+     [
+      80,
+      -20
+     ]
+    ],
+    "arch": {
+     "at": [
+      -60,
+      -520
+     ]
+    }
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "storm",
+     "styles": [
+      "british14"
+     ],
+     "n": 60,
+     "area": [
+      -30,
+      -14,
+      30,
+      -6
+     ],
+     "face": 180,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -24
+      ]
+     ],
+     "speed": 2.4
+    }
+   ],
+   "actors": [
+    {
+     "id": "sepoy",
+     "at": [
+      2,
+      -8
+     ],
+     "face": 180,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0,
+       "run": [
+        [
+         2,
+         -26
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "groundsmoke",
+     "area": [
+      -60,
+      -40,
+      60,
+      -18
+     ],
+     "opacity": 0.6
+    },
+    {
+     "type": "explosion",
+     "at": [
+      10,
+      0,
+      -30
+     ],
+     "t": 1.5,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sepoy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       1,
+       6
+      ],
+      "look": [
+       -40,
+       20,
+       -520
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       4,
+       1,
+       4
+      ],
+      "look": [
+       -40,
+       20,
+       -520
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.7,
+     "who": "narrator",
+     "en": "But the second line holds, and the cost is terrible.",
+     "tr": "Ama ikinci hat dayanıyor ve bedel korkunç."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "dust": false,
+    "arch": {
+     "at": [
+      -30,
+      -260
+     ]
+    },
+    "sunDir": [
+     0.05,
+     0.07,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "mehmetcik",
+     "at": [
+      -2.5,
+      -16
+     ],
+     "face": 8,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0,
+       "run": [
+        [
+         -1.2,
+         -3
+        ]
+       ],
+       "speed": 2.1
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "as": "mehmetcik",
+     "at": [
+      2.8,
+      -19
+     ],
+     "face": -6,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.3,
+       "run": [
+        [
+         2.2,
+         -5
+        ]
+       ],
+       "speed": 2
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "as": "mehmetcik",
+     "at": [
+      -7,
+      -21
+     ],
+     "face": 12,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.6,
+       "run": [
+        [
+         -5,
+         -8
+        ]
+       ],
+       "speed": 2
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "as": "mehmetcik",
+     "at": [
+      7.5,
+      -23
+     ],
+     "face": -10,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.9,
+       "run": [
+        [
+         5.5,
+         -10
+        ]
+       ],
+       "speed": 2.1
+      }
+     ]
+    },
+    {
+     "id": "m5",
+     "as": "mehmetcik",
+     "at": [
+      0.2,
+      -26
+     ],
+     "face": 0,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 1.2,
+       "run": [
+        [
+         0.4,
+         -12
+        ]
+       ],
+       "speed": 2
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "wave",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 70,
+     "area": [
+      -40,
+      -44,
+      40,
+      -30
+     ],
+     "face": 0,
+     "mode": "run",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       14
+      ]
+     ],
+     "speed": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -12,
+      40,
+      -50
+     ],
+     "t": 0.2,
+     "height": 30,
+     "power": 3000,
+     "range": 200
+    },
+    {
+     "type": "flare",
+     "at": [
+      18,
+      38,
+      -70
+     ],
+     "t": 2.4,
+     "height": 26,
+     "power": 3000,
+     "range": 200
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "mehmetcik",
+    "angle": 8,
+    "elev": -5,
+    "dist": 8,
+    "fov": 42,
+    "lookOff": [
+     0,
+     0.8,
+     0
+    ],
+    "shake": 0.06
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.9,
+     "who": "narrator",
+     "en": "For two days and nights Nureddin counter-attacks. Both armies are bleeding and exhausted.",
+     "tr": "Nurettin Bey iki gün iki gece ardı ardına karşı saldırıya geçiyor. İki ordu da kan kaybediyor, iki ordu da tükenmiş."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "trench": [
+     [
+      -80,
+      0
+     ],
+     [
+      80,
+      0
+     ]
+    ],
+    "arch": {
+     "at": [
+      -30,
+      -260
+     ]
+    },
+    "dust": false
+   },
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -6,
+      -150
+     ],
+     "face": 60,
+     "pose": "fallen"
+    },
+    {
+     "id": "sepoy",
+     "at": [
+      -14,
+      -160
+     ],
+     "face": 200,
+     "pose": "fallen"
+    },
+    {
+     "id": "sepoy2",
+     "as": "sepoy",
+     "at": [
+      2,
+      -172
+     ],
+     "face": 120,
+     "pose": "kneel",
+     "look": {
+      "right": false
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -20,
+      60,
+      -230
+     ],
+     "t": 0,
+     "height": 40,
+     "power": 6000,
+     "range": 260
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "arch",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       1.2,
+       -128
+      ],
+      "look": [
+       -30,
+       20,
+       -260
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       1.5,
+       1.2,
+       -132
+      ],
+      "look": [
+       -30,
+       21,
+       -260
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "Wounded men lie in the open around the ruins, with little water and no shelter.",
+     "tr": "Yaralılar harabelerin çevresinde, açıkta, susuz ve korunaksız yatıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "dust",
+    "sunDir": [
+     0.3,
+     0.03,
+     -1
+    ],
+    "river": {
+     "z": -40,
+     "width": 60
+    },
+    "arch": {
+     "at": [
+      60,
+      -420
+     ]
+    },
+    "tomb": {
+     "at": [
+      -320,
+      -620
+     ]
+    },
+    "camp": false,
+    "palms": 12,
+    "palmArea": [
+     -160,
+     -80,
+     40,
+     -60
+    ]
+   },
+   "actors": [
+    {
+     "id": "townshend",
+     "at": [
+      -10,
+      3
+     ],
+     "face": 215,
+     "pose": "behind",
+     "look": {
+      "right": false
+     },
+     "acts": [
+      {
+       "t": 3.8,
+       "turn": 160,
+       "dur": 1.6
+      }
+     ]
+    },
+    {
+     "id": "sepoy",
+     "at": [
+      -13.5,
+      4.6
+     ],
+     "face": 200,
+     "pose": "carry",
+     "look": {
+      "right": false
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -15.5,
+         1.8
+        ]
+       ],
+       "speed": 0.6
+      }
+     ]
+    },
+    {
+     "id": "sepoy2",
+     "as": "sepoy",
+     "at": [
+      -12.4,
+      5.6
+     ],
+     "face": 200,
+     "pose": "carry",
+     "look": {
+      "right": false
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -14.4,
+         2.8
+        ]
+       ],
+       "speed": 0.6
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "ship",
+     "id": "steamer",
+     "kind": "steamer",
+     "scale": 0.8,
+     "at": [
+      -30,
+      -14
+     ],
+     "face": 90,
+     "speed": 0,
+     "smoke": "light",
+     "lit": true
+    },
+    {
+     "type": "boat",
+     "id": "barge",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      -4,
+      -14
+     ],
+     "face": 90
+    },
+    {
+     "type": "boat",
+     "id": "barge2",
+     "kind": "cutter",
+     "length": 14,
+     "oars": false,
+     "men": 0,
+     "at": [
+      12,
+      -15
+     ],
+     "face": 88,
+     "seed": 2
+    },
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "british14"
+     ],
+     "n": 50,
+     "rows": {
+      "cols": 4,
+      "spacing": [
+       1.1,
+       1.5
+      ]
+     },
+     "at": [
+      -44,
+      -3
+     ],
+     "face": -90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -12,
+       0
+      ]
+     ],
+     "speed": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "townshend",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -5.2,
+       0.8,
+       8.4
+      ],
+      "look": [
+       -22,
+       3,
+       -12
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       -5.6,
+       0.8,
+       7.8
+      ],
+      "look": [
+       -22,
+       3,
+       -12
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "On 25 November Townshend orders the retreat. Nearly a third of his men are dead, wounded or missing.",
+     "tr": "25 Kasım'da Townshend geri çekilme emrini veriyor. Askerlerinin neredeyse üçte biri ölü, yaralı ya da kayıp."
+    }
+   ]
+  },
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dusk",
+    "weather": "dust",
+    "sunDir": [
+     0.3,
+     0.03,
+     -1
+    ],
+    "river": {
+     "z": -40,
+     "width": 60
+    },
+    "arch": {
+     "at": [
+      60,
+      -420
+     ]
+    },
+    "tomb": {
+     "at": [
+      -320,
+      -620
+     ]
+    },
+    "camp": false,
+    "palms": 12,
+    "palmArea": [
+     -160,
+     -80,
+     40,
+     -60
+    ]
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "arabs",
+     "n": 7,
+     "rider": "arab",
+     "formation": "line",
+     "spacing": [
+      4,
+      4
+     ],
+     "at": [
+      0,
+      -60
+     ],
+     "face": 90,
+     "path": [
+      [
+       -20,
+       -60
+      ],
+      [
+       60,
+       -60
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "weapon": "rifle",
+     "dust": false
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "arabs",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.8,
+       10
+      ],
+      "look": [
+       10,
+       4,
+       -80
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       5,
+       0.8,
+       9
+      ],
+      "look": [
+       12,
+       4,
+       -80
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4,
+     "who": "caption",
+     "en": "The Ottomans remember it as the victory of Selman-ı Pak.",
+     "tr": "Türkler bu muharebeyi Selman-ı Pak zaferi olarak anar."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "dust",
+    "fogDensity": 0.008,
+    "loop": {
+     "x": 0,
+     "z": -60,
+     "r": 110
+    },
+    "town": {
+     "n": 70,
+     "x": 0,
+     "z": -60,
+     "spread": 50,
+     "minaret": true
+    },
+    "palms": 20
+   },
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -2,
+      6
+     ],
+     "face": 170,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -2.5,
+         -1
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "sepoy",
+     "at": [
+      2.5,
+      4
+     ],
+     "face": 175,
+     "pose": "slump",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         2,
+         -2
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "british14"
+     ],
+     "n": 40,
+     "rows": {
+      "cols": 4,
+      "spacing": [
+       1.1,
+       1.5
+      ]
+     },
+     "at": [
+      0,
+      24
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -8
+      ]
+     ],
+     "speed": 0.9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "town",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1.6,
+       16
+      ],
+      "look": [
+       -4,
+       5,
+       -60
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       6,
+       1.6,
+       14
+      ],
+      "look": [
+       -4,
+       5,
+       -60
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "narrator",
+     "en": "On 3 December the British reach Kut. Within days they are surrounded.",
+     "tr": "3 Aralık'ta İngilizler Kût'a ulaşıyor. Birkaç gün içinde çevreleri sarılıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "clear",
+    "fogDensity": 0.0022,
+    "loop": {
+     "x": 0,
+     "z": -60,
+     "r": 110
+    },
+    "town": {
+     "n": 70,
+     "x": 0,
+     "z": -60,
+     "spread": 50,
+     "minaret": true
+    },
+    "palms": 20
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "ring",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 90,
+     "area": [
+      -150,
+      60,
+      150,
+      72
+     ],
+     "face": 180,
+     "mode": "idle"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "town",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       6,
+       110
+      ],
+      "look": [
+       0,
+       2,
+       -60
+      ],
+      "fov": 40
+     },
+     {
+      "t": 3.9,
+      "pos": [
+       0,
+       30,
+       150
+      ],
+      "look": [
+       0,
+       0,
+       -50
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       0,
+       70,
+       200
+      ],
+      "look": [
+       0,
+       0,
+       -60
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "The siege of Kut has begun. It will end in April 1916 with the surrender of Townshend's entire force.",
+     "tr": "Kûtülamâre Kuşatması başlamıştır. Nisan 1916'da Townshend'in bütün kuvvetinin teslim olmasıyla sona erecek."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

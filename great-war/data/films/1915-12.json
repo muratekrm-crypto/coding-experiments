@@ -1,0 +1,1569 @@
+{
+ "id": "1915-12",
+ "title": {
+  "en": "The Silent Evacuation",
+  "tr": "Sessiz Tahliye"
+ },
+ "grade": "night",
+ "poster": 30,
+ "cast": {
+  "anzac": {
+   "ref": "anzac",
+   "skirt": "greatcoat"
+  },
+  "nz": {
+   "ref": "anzac",
+   "hat": "lemonsqueezer",
+   "skirt": "greatcoat"
+  },
+  "scurry": {
+   "ref": "anzac",
+   "name": {
+    "en": "Lance Corporal William Scurry",
+    "tr": "Onbaşı William Scurry"
+   },
+   "coat": "#7a6e4e",
+   "mustache": "none",
+   "stubble": false,
+   "build": 0.85,
+   "right": false,
+   "pack": false,
+   "face": {
+    "age": 0.02,
+    "width": 0.94
+   }
+  },
+  "lawrence": {
+   "ref": "anzac",
+   "name": {
+    "en": "Private Alfred Lawrence",
+    "tr": "Er Alfred Lawrence"
+   },
+   "coat": "#4a4238",
+   "mustache": "none",
+   "build": 0.9,
+   "right": false,
+   "pack": false,
+   "face": {
+    "age": 0.05,
+    "long": 1.06
+   }
+  },
+  "staff": {
+   "ref": "anzac",
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "strap": true,
+   "skirt": "greatcoat",
+   "mustache": "full",
+   "right": "paper",
+   "left": "lamp",
+   "pack": false
+  },
+  "mehmetcik": {
+   "ref": "soldier-ottoman",
+   "skirt": "greatcoat"
+  },
+  "bey": {
+   "ref": "officer-ottoman",
+   "right": "binoculars",
+   "skirt": "greatcoat"
+  }
+ },
+ "sources": [],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "day",
+    "sunDir": [
+     0.1,
+     0.02,
+     -1
+    ],
+    "ships": 3,
+    "piers": true,
+    "dugouts": true
+   },
+   "props": [
+    {
+     "type": "tow",
+     "id": "t1",
+     "at": [
+      -30,
+      70
+     ],
+     "face": 185,
+     "speed": 1.6,
+     "boats": 3,
+     "hat": "slouch"
+    },
+    {
+     "type": "boat",
+     "id": "b1",
+     "kind": "cutter",
+     "at": [
+      20,
+      50
+     ],
+     "face": 175,
+     "speed": 1.2,
+     "men": 0,
+     "rowers": true,
+     "rowing": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       20,
+       4,
+       170
+      ],
+      "look": [
+       -10,
+       30,
+       -300
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5,
+      "pos": [
+       16,
+       4,
+       162
+      ],
+      "look": [
+       -12,
+       30,
+       -300
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "exposure": 0.9,
+   "title": {
+    "t": 0.4,
+    "d": 4.2,
+    "en": "The Silent Evacuation",
+    "tr": "Sessiz Tahliye",
+    "sub": {
+     "en": "Anzac Cove, Gallipoli. December 1915.",
+     "tr": "Arıburnu, Gelibolu. Aralık 1915."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "day",
+    "sunDir": [
+     0.1,
+     0.02,
+     -1
+    ],
+    "ships": 3,
+    "piers": true,
+    "dugouts": true
+   },
+   "actors": [
+    {
+     "id": "anzac",
+     "at": [
+      -26,
+      -6
+     ],
+     "face": 170,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -25,
+         3
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "as": "anzac",
+     "at": [
+      -27.5,
+      -9
+     ],
+     "face": 170,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -26.5,
+         0.5
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "as": "nz",
+     "at": [
+      -29,
+      -12
+     ],
+     "face": 168,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         -28,
+         -2
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "a4",
+     "as": "anzac",
+     "at": [
+      -30.5,
+      -15
+     ],
+     "face": 172,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.9,
+       "walk": [
+        [
+         -29.5,
+         -5
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "file",
+     "styles": [
+      "anzac"
+     ],
+     "n": 24,
+     "rows": {
+      "cols": 1,
+      "spacing": [
+       0.8,
+       1.6
+      ]
+     },
+     "at": [
+      -32,
+      -18
+     ],
+     "face": 170,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       2,
+       8
+      ]
+     ],
+     "speed": 0.9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "anzac",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -18,
+       1.2,
+       8
+      ],
+      "look": [
+       -32,
+       6,
+       -30
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       -18.5,
+       1.2,
+       7.4
+      ],
+      "look": [
+       -32,
+       6,
+       -30
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 0.9,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "On 7 December London decided to give up Anzac and Suvla. The men were told as little as possible.",
+     "tr": "7 Aralık'ta Londra, Arıburnu ve Anafartalar'dan vazgeçmeye karar verdi. Askerlere olabildiğince az şey söylendi."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "night",
+    "ships": 2,
+    "piers": true
+   },
+   "actors": [
+    {
+     "id": "staff",
+     "at": [
+      -38,
+      4
+     ],
+     "face": 100,
+     "pose": "read"
+    },
+    {
+     "id": "anzac",
+     "at": [
+      -35.5,
+      2.6
+     ],
+     "face": -80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -37,
+         2.8
+        ]
+       ],
+       "speed": 0.8
+      },
+      {
+       "t": 1.9,
+       "pose": "stand",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "as": "nz",
+     "at": [
+      -34,
+      2.4
+     ],
+     "face": -80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -35.4,
+         2.6
+        ]
+       ],
+       "speed": 0.8
+      },
+      {
+       "t": 1.9,
+       "pose": "stand",
+       "dur": 0.3
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -60,
+      60,
+      -200
+     ],
+     "t": 1.4,
+     "height": 30,
+     "power": 4000,
+     "range": 400
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "staff",
+    "angle": 40,
+    "elev": -4,
+    "fov": 38,
+    "shake": 0.04
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4,
+     "who": "narrator",
+     "en": "Night after night, a few thousand at a time, they slipped down to the boats.",
+     "tr": "Her gece birkaç bin kişi, sessizce teknelere indi."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "trench",
+    "army": "anzac",
+    "front": "gallipoli",
+    "layout": "straight",
+    "time": "night",
+    "weather": "clear",
+    "flares": [],
+    "gunline": false,
+    "dugouts": 1
+   },
+   "actors": [
+    {
+     "id": "scurry",
+     "at": [
+      -0.3,
+      -0.55
+     ],
+     "face": 180,
+     "pose": "crouch"
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      0.9,
+      -0.2
+     ],
+     "face": -120,
+     "pose": "crouch",
+     "lookAt": "scurry"
+    }
+   ],
+   "props": [
+    {
+     "type": "candles",
+     "id": "cand",
+     "kind": "tin",
+     "n": 1,
+     "at": [
+      0.35,
+      -0.75
+     ],
+     "power": 2.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "scurry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       -0.45,
+       0.45
+      ],
+      "look": [
+       -0.6,
+       -0.55,
+       -0.7
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       2.1,
+       -0.45,
+       0.4
+      ],
+      "look": [
+       -0.6,
+       -0.55,
+       -0.7
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "scurry",
+    "side": "right",
+    "angle": 40,
+    "elev": -10,
+    "power": 2.5,
+    "color": "#ffc27a"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7,
+     "who": "narrator",
+     "en": "Lance Corporal William Scurry of the 7th Battalion and his mate Alf Lawrence rigged a rifle to fire itself.",
+     "tr": "7. Tabur'dan Onbaşı William Scurry ve arkadaşı Alf Lawrence, kendi kendine ateş eden bir tüfek düzeneği kurdu."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "trench",
+    "army": "anzac",
+    "front": "gallipoli",
+    "layout": "straight",
+    "time": "night",
+    "weather": "clear",
+    "flares": [],
+    "gunline": false,
+    "dugouts": 1
+   },
+   "actors": [
+    {
+     "id": "scurry",
+     "at": [
+      -0.3,
+      -0.55
+     ],
+     "face": 180,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 5.9,
+       "look": "lawrence"
+      }
+     ]
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      0.9,
+      -0.2
+     ],
+     "face": -120,
+     "pose": "crouch",
+     "lookAt": [
+      -0.6,
+      0.3,
+      -1.4
+     ],
+     "acts": [
+      {
+       "t": 6.1,
+       "look": "scurry"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "candles",
+     "id": "cand",
+     "kind": "tin",
+     "n": 1,
+     "at": [
+      0.35,
+      -0.75
+     ],
+     "power": 2.2
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -0.8,
+      0.25,
+      -1.35
+     ],
+     "t": 5.2,
+     "size": 0.06,
+     "flash": 0.05,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lawrence",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.2,
+       -0.5,
+       0.5
+      ],
+      "look": [
+       0.6,
+       -0.5,
+       -0.5
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8,
+      "pos": [
+       -1.9,
+       -0.5,
+       0.45
+      ],
+      "look": [
+       0.6,
+       -0.5,
+       -0.5
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "lawrence",
+    "side": "left",
+    "angle": 30,
+    "elev": -10,
+    "power": 2.5,
+    "color": "#ffc27a"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "Water dripped into a tin tied to the trigger. When the tin was heavy enough, the rifle fired, with no one there.",
+     "tr": "Su, tetiğe bağlı bir tenekeye damlıyordu. Teneke yeterince ağırlaşınca tüfek, başında kimse olmadan ateş ediyordu."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "dusk",
+    "weather": "overcast",
+    "sunDir": [
+     -0.3,
+     0.05,
+     1
+    ],
+    "ships": 3
+   },
+   "actors": [
+    {
+     "id": "anzac",
+     "at": [
+      -60,
+      -30
+     ],
+     "face": 10,
+     "pose": "kneel",
+     "look": {
+      "hat": "none",
+      "left": "hat",
+      "right": false
+     }
+    },
+    {
+     "id": "a2",
+     "as": "nz",
+     "at": [
+      -63,
+      -33
+     ],
+     "face": 100,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         -56,
+         -36
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "as": "anzac",
+     "at": [
+      -57,
+      -26
+     ],
+     "face": 200,
+     "pose": "stand",
+     "look": {
+      "right": false
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "cross",
+     "at": [
+      -60,
+      -28.8
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -58.4,
+      -29
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -61.6,
+      -28.6
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -56.8,
+      -29.3
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -59.4,
+      -31
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -62.4,
+      -31.2
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -57.6,
+      -31.4
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "anzac",
+    "angle": 150,
+    "elev": -4,
+    "fov": 38,
+    "move": "push",
+    "amount": 0.3,
+    "shake": 0.04
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7,
+     "who": "narrator",
+     "en": "Before the last night, many men went to the cemeteries to say goodbye to the mates they were leaving behind.",
+     "tr": "Son geceden önce birçok asker, geride bıraktıkları arkadaşlarıyla vedalaşmak için mezarlıklara gitti."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "dusk",
+    "weather": "overcast",
+    "sunDir": [
+     -0.3,
+     0.05,
+     1
+    ],
+    "ships": 5
+   },
+   "actors": [
+    {
+     "id": "anzac",
+     "at": [
+      -60,
+      -30
+     ],
+     "face": 10,
+     "pose": "kneel",
+     "look": {
+      "hat": "none",
+      "left": "hat",
+      "right": false
+     }
+    }
+   ],
+   "props": [
+    {
+     "type": "cross",
+     "at": [
+      -60,
+      -28.8
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -58.4,
+      -29
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -61.6,
+      -28.6
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -56.8,
+      -29.3
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -59.4,
+      -31
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -62.4,
+      -31.2
+     ]
+    },
+    {
+     "type": "cross",
+     "at": [
+      -57.6,
+      -31.4
+     ]
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "anzac",
+    "angle": 160,
+    "elev": 16,
+    "dist": 26,
+    "fov": 40,
+    "lookOff": [
+     0,
+     -2,
+     30
+    ],
+    "move": "pull",
+    "amount": 0.4
+   },
+   "grade": "dusk"
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "trench",
+    "army": "anzac",
+    "front": "gallipoli",
+    "layout": "straight",
+    "time": "night",
+    "weather": "clear",
+    "flares": [],
+    "gunline": false,
+    "dugouts": 1
+   },
+   "actors": [
+    {
+     "id": "anzac",
+     "at": [
+      -1.5,
+      0
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         6,
+         0
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "a2",
+     "as": "nz",
+     "at": [
+      -3,
+      0.05
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         5,
+         0.05
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "as": "anzac",
+     "at": [
+      -4.5,
+      0
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         4,
+         0
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "candles",
+     "kind": "tin",
+     "n": 1,
+     "at": [
+      2.2,
+      -0.75
+     ],
+     "power": 1.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "anzac",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -5.8,
+       -0.3,
+       0.3
+      ],
+      "look": [
+       4,
+       -0.2,
+       -0.1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       -5,
+       -0.3,
+       0.3
+      ],
+      "look": [
+       4,
+       -0.2,
+       -0.1
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.1,
+     "who": "narrator",
+     "en": "19–20 December. The last parties left in silence, along trench floors muffled with sacking.",
+     "tr": "19–20 Aralık. Son gruplar, zeminlerine çuval serilmiş siperlerden sessizce ayrıldı."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "trench",
+    "army": "anzac",
+    "front": "gallipoli",
+    "layout": "straight",
+    "time": "night",
+    "weather": "clear",
+    "flares": [],
+    "gunline": false,
+    "dugouts": 1
+   },
+   "props": [
+    {
+     "type": "candles",
+     "kind": "tin",
+     "n": 1,
+     "at": [
+      1.5,
+      -0.75
+     ],
+     "power": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -0.6,
+      0.25,
+      -1.35
+     ],
+     "t": 1.2,
+     "size": 0.06,
+     "flash": 0.05,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      2.2,
+      0.25,
+      -1.35
+     ],
+     "t": 3.6,
+     "size": 0.06,
+     "flash": 0.05,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "firestep",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.8,
+       -0.35,
+       0.35
+      ],
+      "look": [
+       -2,
+       -0.4,
+       -0.9
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5,
+      "pos": [
+       3.6,
+       -0.35,
+       0.35
+      ],
+      "look": [
+       -2,
+       -0.4,
+       -0.9
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.2,
+     "who": "narrator",
+     "en": "Behind them, the drip rifles kept up a lazy fire into the dark.",
+     "tr": "Arkalarında damlalı tüfekler, karanlığa seyrek atışlarını sürdürüyordu."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "coast",
+    "place": "anzac",
+    "time": "day",
+    "sunDir": [
+     0.1,
+     0.02,
+     -1
+    ],
+    "ships": 2,
+    "piers": true,
+    "dugouts": true
+   },
+   "props": [
+    {
+     "type": "boat",
+     "id": "last",
+     "kind": "cutter",
+     "at": [
+      -40,
+      30
+     ],
+     "face": 175,
+     "speed": 1.1,
+     "men": 10,
+     "hat": "slouch",
+     "rifles": true,
+     "rowers": true,
+     "rowing": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "last",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -22,
+       2.2,
+       52
+      ],
+      "look": [
+       -44,
+       2,
+       10
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -23,
+       2.2,
+       55
+      ],
+      "look": [
+       -44,
+       2,
+       16
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "exposure": 0.9,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "caption",
+     "en": "20 December 1915, shortly after 4 a.m. The last boats leave Anzac.",
+     "tr": "20 Aralık 1915, saat 04.00'ü biraz geçe. Son tekneler Arıburnu'ndan ayrılıyor."
+    }
+   ]
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "coast",
+    "place": "suvla",
+    "time": "dawn",
+    "weather": "clear",
+    "stores": true,
+    "ships": 2
+   },
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -30,
+      1,
+      -12
+     ],
+     "power": 40,
+     "range": 60
+    },
+    {
+     "type": "fire",
+     "at": [
+      60,
+      1,
+      -10
+     ],
+     "power": 40,
+     "range": 60
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -30,
+      3,
+      -12
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 5000,
+     "spread": 4,
+     "rise": 2.5,
+     "life": 16,
+     "opacity": 0.6,
+     "wind": 1,
+     "color0": "#141210",
+     "color1": "#3a3634"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      60,
+      3,
+      -10
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 5000,
+     "spread": 4,
+     "rise": 2.5,
+     "life": 16,
+     "opacity": 0.6,
+     "wind": 1,
+     "color0": "#141210",
+     "color1": "#3a3634",
+     "seed": 8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sea",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       14,
+       -140
+      ],
+      "look": [
+       20,
+       2,
+       60
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       12,
+       14,
+       -134
+      ],
+      "look": [
+       20,
+       2,
+       60
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5,
+     "who": "narrator",
+     "en": "At first light, Ottoman patrols found the trenches of Anzac and Suvla empty.",
+     "tr": "Gün ağarırken Osmanlı devriyeleri Arıburnu ve Anafartalar siperlerini boş buldu."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "trench",
+    "army": "anzac",
+    "front": "gallipoli",
+    "layout": "straight",
+    "time": "dawn",
+    "weather": "clear",
+    "flares": [],
+    "gunline": false,
+    "dugouts": 1
+   },
+   "actors": [
+    {
+     "id": "mehmetcik",
+     "at": [
+      3.5,
+      0
+     ],
+     "face": -90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.8,
+         0
+        ]
+       ],
+       "speed": 0.7
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "as": "mehmetcik",
+     "at": [
+      5,
+      0.05
+     ],
+     "face": -90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         2.4,
+         0.05
+        ]
+       ],
+       "speed": 0.7
+      },
+      {
+       "t": 3,
+       "look": [
+        0,
+        -1,
+        -0.9
+       ]
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crate",
+     "at": [
+      -0.8,
+      0.3
+     ],
+     "size": 0.5
+    },
+    {
+     "type": "crate",
+     "at": [
+      -1.4,
+      -0.2
+     ],
+     "size": 0.4,
+     "seed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmetcik",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.8,
+       -0.35,
+       0.35
+      ],
+      "look": [
+       4,
+       -0.1,
+       -0.2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       -2.6,
+       -0.35,
+       0.35
+      ],
+      "look": [
+       4,
+       -0.1,
+       -0.2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "About 80,000 men had gone, almost without a casualty.",
+     "tr": "Yaklaşık 80.000 asker, neredeyse hiç kayıp vermeden gitmişti."
+    }
+   ]
+  },
+  {
+   "dur": 10,
+   "set": {
+    "type": "coast",
+    "place": "ridge",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.2,
+     0.06,
+     1
+    ],
+    "ships": 3
+   },
+   "actors": [
+    {
+     "id": "bey",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "binoculars",
+     "acts": [
+      {
+       "t": 4.4,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "mehmetcik",
+     "at": [
+      1.6,
+      0.8
+     ],
+     "face": 175,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bey",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.4,
+       1.5,
+       -3.6
+      ],
+      "look": [
+       4,
+       -20,
+       200
+      ],
+      "fov": 40
+     },
+     {
+      "t": 10,
+      "pos": [
+       -1.9,
+       1.7,
+       -4.6
+      ],
+      "look": [
+       4,
+       -20,
+       200
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "Only Helles remained. Within three weeks it too would be empty,",
+     "tr": "Geriye yalnızca Seddülbahir kalmıştı. Üç hafta içinde orası da boşalacak,"
+    },
+    {
+     "t": 5.2,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "and the Allies would turn to the great offensives agreed at Chantilly.",
+     "tr": "İtilaf Devletleri Chantilly'de kararlaştırılan büyük taarruzlara yönelecekti."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

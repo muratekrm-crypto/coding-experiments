@@ -1,0 +1,2714 @@
+{
+ "id": "1916-05",
+ "title": {
+  "en": "Lines in the Sand",
+  "tr": "Kumdaki Çizgiler"
+ },
+ "grade": "lamp",
+ "poster": 17,
+ "cast": {
+  "sykes": {
+   "ref": "sykes",
+   "hairColor": "#2a2018"
+  },
+  "picot": {
+   "ref": "picot"
+  },
+  "asquith": {
+   "ref": "asquith"
+  },
+  "grey": {
+   "ref": "grey"
+  },
+  "minister": {
+   "name": {
+    "en": "Minister",
+    "tr": "Bakan"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "full",
+   "hair": "receding",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.6
+   }
+  },
+  "cambon": {
+   "name": {
+    "en": "Paul Cambon",
+    "tr": "Paul Cambon"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "receding",
+   "hairColor": "#e4e0d8",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#e8e4dc",
+   "build": 0.9,
+   "height": 1.62,
+   "right": "hat",
+   "face": {
+    "age": 1
+   }
+  },
+  "beatty": {
+   "name": {
+    "en": "Vice-Admiral Sir David Beatty",
+    "tr": "Koramiral Sir David Beatty"
+   },
+   "ref": "officer-navy",
+   "mustache": "none",
+   "stubble": false,
+   "hatTilt": 10,
+   "face": {
+    "jaw": 1.18,
+    "chin": 1.1,
+    "age": 0.3
+   }
+  },
+  "chatfield": {
+   "name": {
+    "en": "Captain Ernle Chatfield",
+    "tr": "Kaptan Ernle Chatfield"
+   },
+   "ref": "officer-navy",
+   "mustache": "none",
+   "stubble": false,
+   "height": 1.86,
+   "face": {
+    "long": 1.06,
+    "age": 0.25
+   }
+  }
+ },
+ "sources": [
+  "Minutes of the War Committee, 16 December 1915, quoted in James Barr, A Line in the Sand (2011)",
+  "Sykes–Picot Agreement, art. 1 (Grey to Cambon, 16 May 1916)",
+  "As recalled by Chatfield, The Navy and Defence (1942)"
+ ],
+ "shots": [
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "street",
+    "style": "whitehall",
+    "time": "night",
+    "weather": "fog",
+    "roadW": 18,
+    "lampsLit": true,
+    "lampLights": true,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "limousine",
+     "id": "car",
+     "path": [
+      [
+       40,
+       -3
+      ],
+      [
+       -30,
+       -3
+      ]
+     ],
+     "speed": 3,
+     "lights": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "car",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8,
+       1.3,
+       7.5
+      ],
+      "look": [
+       14,
+       2.6,
+       -4
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -8.6,
+       1.3,
+       7.2
+      ],
+      "look": [
+       10,
+       2.6,
+       -4
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4.4,
+    "en": "LINES IN THE SAND",
+    "tr": "KUMDAKİ ÇİZGİLER",
+    "sub": {
+     "en": "London, 16 December 1915. The War Committee.",
+     "tr": "Londra, 16 Aralık 1915. Savaş Komitesi."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "fog",
+    "lamps": false,
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      3.7,
+      1.95,
+      -1.2
+     ],
+     "y": 1.95,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": [
+       30.5,
+       28.2,
+       50.5,
+       41.2
+      ],
+      "title": {
+       "en": "Ottoman Empire",
+       "tr": "Osmanlı Devleti"
+      },
+      "labels": [
+       {
+        "at": [
+         35.07,
+         32.93
+        ],
+        "en": "Acre",
+        "tr": "Akka",
+        "t": 0
+       },
+       {
+        "at": [
+         44.39,
+         35.47
+        ],
+        "en": "Kirkuk",
+        "tr": "Kerkük",
+        "t": 0
+       }
+      ],
+      "lines": []
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0,
+      0.79,
+      -2.4
+     ],
+     "power": 9
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0,
+      0.79,
+      -0.4
+     ],
+     "power": 8
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.3,
+      0.79,
+      -1.2
+     ],
+     "n": 6,
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "asquith",
+     "at": [
+      0,
+      -3.4
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "sykes"
+    },
+    {
+     "id": "min1",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "sykes"
+    },
+    {
+     "id": "min2",
+     "as": "minister",
+     "at": [
+      0.98,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "lookAt": "sykes",
+     "look": {
+      "hair": "bald",
+      "mustache": "walrus",
+      "hairColor": "#9a9690"
+     }
+    },
+    {
+     "id": "min3",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "sykes",
+     "look": {
+      "mustache": "none",
+      "hair": "parted",
+      "hairColor": "#3a3228"
+     }
+    },
+    {
+     "id": "sykes",
+     "at": [
+      2.7,
+      -0.9
+     ],
+     "face": -80,
+     "pose": "present",
+     "lookAt": "asquith"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      1.9,
+      -1.8
+     ],
+     "n": 16,
+     "life": 10,
+     "rise": 0.08,
+     "spread": 1.6,
+     "size0": 50,
+     "size1": 240,
+     "wind": 0.05,
+     "color0": "#8a8680",
+     "color1": "#5a5854",
+     "opacity": 0.16
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sykes",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.7,
+       1.9,
+       3.6
+      ],
+      "look": [
+       1.3,
+       1.1,
+       -2.2
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       -0.55,
+       1.85,
+       3.1
+      ],
+      "look": [
+       1.3,
+       1.1,
+       -2.2
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "Sir Mark Sykes, a young MP who had travelled widely in the Ottoman lands, was asked what arrangement he wanted with France.",
+     "tr": "Osmanlı topraklarını baştan başa dolaşmış genç milletvekili Sir Mark Sykes'a Fransa ile nasıl bir düzenleme istediği soruldu."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "fog",
+    "lamps": false,
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      3.7,
+      1.95,
+      -1.2
+     ],
+     "y": 1.95,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": [
+       30.5,
+       28.2,
+       50.5,
+       41.2
+      ],
+      "title": {
+       "en": "Ottoman Empire",
+       "tr": "Osmanlı Devleti"
+      },
+      "labels": [
+       {
+        "at": [
+         35.07,
+         32.93
+        ],
+        "en": "Acre",
+        "tr": "Akka",
+        "t": 0
+       },
+       {
+        "at": [
+         44.39,
+         35.47
+        ],
+        "en": "Kirkuk",
+        "tr": "Kerkük",
+        "t": 0
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          35.07,
+          32.93
+         ],
+         [
+          38.5,
+          33.9
+         ],
+         [
+          41.5,
+          34.8
+         ],
+         [
+          44.39,
+          35.47
+         ]
+        ],
+        "color": "black",
+        "width": 3,
+        "style": "route",
+        "t0": 0.9,
+        "t1": 4.1000000000000005
+       }
+      ]
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0,
+      0.79,
+      -2.4
+     ],
+     "power": 9
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0,
+      0.79,
+      -0.4
+     ],
+     "power": 8
+    }
+   ],
+   "actors": [
+    {
+     "id": "asquith",
+     "at": [
+      0,
+      -3.4
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "sykes"
+    },
+    {
+     "id": "min1",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "sykes"
+    },
+    {
+     "id": "min2",
+     "as": "minister",
+     "at": [
+      0.98,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "sit_lean",
+     "lookAt": "sykes",
+     "look": {
+      "hair": "bald",
+      "mustache": "walrus",
+      "hairColor": "#9a9690"
+     }
+    },
+    {
+     "id": "min3",
+     "as": "minister",
+     "at": [
+      -0.98,
+      -0.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "sykes",
+     "look": {
+      "mustache": "none",
+      "hair": "parted",
+      "hairColor": "#3a3228"
+     }
+    },
+    {
+     "id": "sykes",
+     "at": [
+      3.05,
+      -2.75
+     ],
+     "face": 80,
+     "pose": "point",
+     "lookAt": [
+      3.7,
+      1.75,
+      -1.85
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      1.9,
+      -1.8
+     ],
+     "n": 16,
+     "life": 10,
+     "rise": 0.08,
+     "spread": 1.6,
+     "size0": 50,
+     "size1": 240,
+     "wind": 0.05,
+     "color0": "#8a8680",
+     "color1": "#5a5854",
+     "opacity": 0.16
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sykes",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.25,
+       1.72,
+       -0.35
+      ],
+      "look": [
+       3.7,
+       1.72,
+       -1.75
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6,
+      "pos": [
+       1.45,
+       1.72,
+       -0.5
+      ],
+      "look": [
+       3.7,
+       1.72,
+       -1.7
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "sykes",
+    "side": "left",
+    "angle": 70,
+    "elev": 20,
+    "power": 7,
+    "color": "#ffd8a0"
+   },
+   "exposure": 1.1,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.2,
+     "who": "sykes",
+     "en": "I should like to draw a line from the “e” in Acre to the last “k” in Kirkuk.",
+     "tr": "Akka'daki “e” harfinden Kerkük'teki son “k” harfine kadar bir çizgi çekmek isterim.",
+     "src": "Minutes of the War Committee, 16 December 1915, quoted in James Barr, A Line in the Sand (2011)"
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "mtable",
+     "kind": "long",
+     "at": [
+      0.4,
+      -0.6
+     ],
+     "w": 2.4,
+     "d": 1.3
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      0.4,
+      0.79,
+      -0.6
+     ],
+     "w": 1.3,
+     "face": 0,
+     "map": {
+      "region": "middle-east",
+      "zones": [
+       {
+        "pts": [
+         [
+          34.95,
+          33.1
+         ],
+         [
+          35.6,
+          33.3
+         ],
+         [
+          36.05,
+          34.2
+         ],
+         [
+          36.45,
+          35.2
+         ],
+         [
+          36.8,
+          36.15
+         ],
+         [
+          37.8,
+          36.85
+         ],
+         [
+          39.2,
+          37.2
+         ],
+         [
+          40.6,
+          37.7
+         ],
+         [
+          41,
+          38.6
+         ],
+         [
+          39.6,
+          39.3
+         ],
+         [
+          37.6,
+          39.8
+         ],
+         [
+          35.9,
+          39
+         ],
+         [
+          34.4,
+          37.9
+         ],
+         [
+          33.9,
+          36.9
+         ],
+         [
+          34.8,
+          36.75
+         ],
+         [
+          35.9,
+          36.7
+         ],
+         [
+          36.1,
+          36.2
+         ],
+         [
+          35.75,
+          35.5
+         ],
+         [
+          35.95,
+          34.75
+         ],
+         [
+          35.55,
+          34.2
+         ],
+         [
+          35.2,
+          33.6
+         ]
+        ],
+        "color": "#2a4a9a",
+        "alpha": 0.72,
+        "t0": 0,
+        "t1": 0.1
+       },
+       {
+        "pts": [
+         [
+          43.7,
+          33.75
+         ],
+         [
+          45.3,
+          34
+         ],
+         [
+          46.4,
+          33
+         ],
+         [
+          47.8,
+          31.3
+         ],
+         [
+          48.6,
+          29.95
+         ],
+         [
+          47.9,
+          29.6
+         ],
+         [
+          46.6,
+          30.3
+         ],
+         [
+          45.1,
+          31.4
+         ],
+         [
+          43.9,
+          32.6
+         ]
+        ],
+        "color": "#a82a22",
+        "alpha": 0.72,
+        "t0": 0,
+        "t1": 0.1
+       }
+      ]
+     }
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      1.4,
+      0.79,
+      -1
+     ]
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      -0.55,
+      0.79,
+      -0.2
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "sykes",
+     "at": [
+      0.4,
+      0.45
+     ],
+     "face": 180,
+     "pose": "lean_table",
+     "lookAt": "chart",
+     "look": {
+      "skirt": "jacket"
+     }
+    },
+    {
+     "id": "picot",
+     "at": [
+      1.9,
+      -0.75
+     ],
+     "face": -90,
+     "pose": "lean_table",
+     "lookAt": "chart",
+     "acts": [
+      {
+       "t": 4.2,
+       "look": "sykes"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sykes",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.1,
+       1.5,
+       1.7
+      ],
+      "look": [
+       1,
+       1.05,
+       -0.6
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8,
+      "pos": [
+       -0.9,
+       1.5,
+       1.5
+      ],
+      "look": [
+       1,
+       1.05,
+       -0.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.25,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "Over the winter Sykes bargained with François Georges-Picot, a French diplomat who had been consul-general in Beirut.",
+     "tr": "Sykes kış boyunca Beyrut'ta başkonsolosluk yapmış Fransız diplomat François Georges-Picot ile pazarlık etti."
+    }
+   ]
+  },
+  {
+   "dur": 8.6,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "map": {
+     "region": [
+      30.5,
+      28.2,
+      50.5,
+      41.2
+     ],
+     "title": {
+      "en": "Asia Minor and the Arab lands, 1916",
+      "tr": "Anadolu ve Arap toprakları, 1916"
+     },
+     "zones": [
+      {
+       "pts": [
+        [
+         34.95,
+         33.1
+        ],
+        [
+         35.6,
+         33.3
+        ],
+        [
+         36.05,
+         34.2
+        ],
+        [
+         36.45,
+         35.2
+        ],
+        [
+         36.8,
+         36.15
+        ],
+        [
+         37.8,
+         36.85
+        ],
+        [
+         39.2,
+         37.2
+        ],
+        [
+         40.6,
+         37.7
+        ],
+        [
+         41,
+         38.6
+        ],
+        [
+         39.6,
+         39.3
+        ],
+        [
+         37.6,
+         39.8
+        ],
+        [
+         35.9,
+         39
+        ],
+        [
+         34.4,
+         37.9
+        ],
+        [
+         33.9,
+         36.9
+        ],
+        [
+         34.8,
+         36.75
+        ],
+        [
+         35.9,
+         36.7
+        ],
+        [
+         36.1,
+         36.2
+        ],
+        [
+         35.75,
+         35.5
+        ],
+        [
+         35.95,
+         34.75
+        ],
+        [
+         35.55,
+         34.2
+        ],
+        [
+         35.2,
+         33.6
+        ]
+       ],
+       "color": "#2a4a9a",
+       "alpha": 0.72,
+       "t0": 0.5,
+       "t1": 1.4
+      },
+      {
+       "pts": [
+        [
+         43.7,
+         33.75
+        ],
+        [
+         45.3,
+         34
+        ],
+        [
+         46.4,
+         33
+        ],
+        [
+         47.8,
+         31.3
+        ],
+        [
+         48.6,
+         29.95
+        ],
+        [
+         47.9,
+         29.6
+        ],
+        [
+         46.6,
+         30.3
+        ],
+        [
+         45.1,
+         31.4
+        ],
+        [
+         43.9,
+         32.6
+        ]
+       ],
+       "color": "#a82a22",
+       "alpha": 0.72,
+       "t0": 1.7,
+       "t1": 2.6
+      },
+      {
+       "pts": [
+        [
+         35.6,
+         33.3
+        ],
+        [
+         35.75,
+         32.75
+        ],
+        [
+         37.5,
+         32.7
+        ],
+        [
+         40,
+         33.4
+        ],
+        [
+         42.5,
+         34.4
+        ],
+        [
+         44.6,
+         35.2
+        ],
+        [
+         45.6,
+         35.9
+        ],
+        [
+         44.8,
+         37.2
+        ],
+        [
+         43,
+         37.4
+        ],
+        [
+         41,
+         37.3
+        ],
+        [
+         39.2,
+         37.2
+        ],
+        [
+         37.8,
+         36.85
+        ],
+        [
+         36.8,
+         36.15
+        ],
+        [
+         36.45,
+         35.2
+        ],
+        [
+         36.05,
+         34.2
+        ]
+       ],
+       "color": "#5a6fa8",
+       "alpha": 0.3,
+       "hatch": true,
+       "t0": 3.1,
+       "t1": 4
+      },
+      {
+       "pts": [
+        [
+         35.75,
+         32.75
+        ],
+        [
+         37.5,
+         32.7
+        ],
+        [
+         40,
+         33.4
+        ],
+        [
+         42.5,
+         34.4
+        ],
+        [
+         44.6,
+         35.2
+        ],
+        [
+         45.4,
+         34.4
+        ],
+        [
+         45.3,
+         34
+        ],
+        [
+         43.7,
+         33.75
+        ],
+        [
+         43.9,
+         32.6
+        ],
+        [
+         45.1,
+         31.4
+        ],
+        [
+         46.6,
+         30.3
+        ],
+        [
+         47.4,
+         29.2
+        ],
+        [
+         44,
+         29.3
+        ],
+        [
+         38,
+         29.5
+        ],
+        [
+         35,
+         29.55
+        ],
+        [
+         35.4,
+         31.2
+        ],
+        [
+         35.55,
+         32.4
+        ]
+       ],
+       "color": "#a8584a",
+       "alpha": 0.3,
+       "hatch": true,
+       "t0": 3.9,
+       "t1": 4.8
+      },
+      {
+       "pts": [
+        [
+         34.25,
+         31.3
+        ],
+        [
+         34.6,
+         31.9
+        ],
+        [
+         34.95,
+         32.75
+        ],
+        [
+         35.1,
+         33.08
+        ],
+        [
+         35.62,
+         33.25
+        ],
+        [
+         35.6,
+         32.7
+        ],
+        [
+         35.55,
+         32.4
+        ],
+        [
+         35.5,
+         31.4
+        ],
+        [
+         35.4,
+         31.2
+        ],
+        [
+         34.9,
+         31.1
+        ]
+       ],
+       "color": "#7a4a1e",
+       "alpha": 0.75,
+       "t0": 5.5,
+       "t1": 6.4
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        40.2,
+        35.9
+       ],
+       "en": "A",
+       "tr": "A",
+       "size": 2.2,
+       "t": 3.4
+      },
+      {
+       "at": [
+        39.6,
+        32.4
+       ],
+       "en": "B",
+       "tr": "B",
+       "size": 2.2,
+       "t": 4.2
+      }
+     ],
+     "cities": [
+      "beirut",
+      "damascus",
+      "aleppo",
+      "mosul",
+      "baghdad",
+      "basra",
+      "jerusalem",
+      "haifa",
+      "kirkuk",
+      "adana"
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       1.95,
+       1.3
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.6,
+      "pos": [
+       0.05,
+       2.25,
+       0.45
+      ],
+      "look": [
+       0.02,
+       0.9,
+       -0.02
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8,
+     "who": "narrator",
+     "en": "Blue for France, red for Britain. Between them, zones A and B for an Arab state. Palestine brown, under international rule.",
+     "tr": "Fransa'ya mavi, İngiltere'ye kırmızı. Aralarında bir Arap devleti için A ve B bölgeleri. Filistin kahverengi, uluslararası yönetimde."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "square",
+    "preset": "palace",
+    "size": [
+     80,
+     70
+    ],
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "litChance": 0.7,
+    "monument": false
+   },
+   "actors": [
+    {
+     "id": "sykes",
+     "at": [
+      3.2,
+      -12
+     ],
+     "face": 180,
+     "pose": "stand",
+     "look": {
+      "skirt": "greatcoat",
+      "coat": "#1a1a1c",
+      "hat": "homburg",
+      "hatColor": "#1a1a1c"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         2.4,
+         -21
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "picot",
+     "at": [
+      1.8,
+      -11.4
+     ],
+     "face": 180,
+     "pose": "stand",
+     "look": {
+      "skirt": "greatcoat",
+      "coat": "#1a1a1c",
+      "hat": "bowler"
+     },
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         1.2,
+         -20.4
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sykes",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1.6,
+       -3
+      ],
+      "look": [
+       0,
+       6,
+       -40
+      ],
+      "fov": 46
+     },
+     {
+      "t": 6,
+      "pos": [
+       5.6,
+       1.6,
+       -4
+      ],
+      "look": [
+       0,
+       6.5,
+       -40
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "exposure": 1.6,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "Russia gave its consent in April. Its price was Erzurum, Trabzon, Van and Bitlis.",
+     "tr": "Rusya onayını nisanda verdi. Bedeli Erzurum, Trabzon, Van ve Bitlis'ti."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "at": [
+      0,
+      -1.6
+     ],
+     "face": 0,
+     "wood": "mahogany"
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -0.85,
+      0.79,
+      -2.05
+     ],
+     "power": 6
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.55,
+      0.79,
+      -1.75
+     ]
+    },
+    {
+     "type": "trunk",
+     "kind": "dispatch",
+     "at": [
+      0.75,
+      0.79,
+      -1.35
+     ],
+     "color": "#7a1e1a"
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "at": [
+      0.05,
+      0.795,
+      -1.55
+     ],
+     "face": 0,
+     "doc": {
+      "letterhead": "FOREIGN OFFICE",
+      "title": "May 16, 1916",
+      "body": "1. That France and Great Britain are prepared to recognise and protect an independent Arab State or a Confederation of Arab States in the areas (A) and (B) marked on the annexed map, under the suzerainty of an Arab chief.",
+      "signature": "E. Grey",
+      "seed": 4
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "grey",
+     "at": [
+      0,
+      -2.25
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "letter"
+    },
+    {
+     "id": "cambon",
+     "at": [
+      -0.95,
+      -0.85
+     ],
+     "face": 145,
+     "pose": "stand",
+     "lookAt": "grey"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "grey",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.5,
+       -0.1
+      ],
+      "look": [
+       -0.5,
+       1.05,
+       -2.1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       1.3,
+       1.48,
+       -0.3
+      ],
+      "look": [
+       -0.5,
+       1.05,
+       -2.1
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "key": {
+    "on": "grey",
+    "side": "left",
+    "angle": 50,
+    "elev": 25,
+    "power": 6,
+    "color": "#ffe4c0"
+   },
+   "exposure": 1.35,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "In letters of 9 and 16 May, Cambon and Grey made it official. The agreement stayed secret.",
+     "tr": "9 ve 16 Mayıs tarihli mektuplarla Cambon ve Grey anlaşmayı resmîleştirdi. Anlaşma gizli kaldı."
+    }
+   ]
+  },
+  {
+   "dur": 10.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "at": [
+      0,
+      -1.6
+     ],
+     "face": 0,
+     "wood": "mahogany"
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -0.85,
+      0.79,
+      -2.05
+     ],
+     "power": 6
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.55,
+      0.79,
+      -1.75
+     ]
+    },
+    {
+     "type": "trunk",
+     "kind": "dispatch",
+     "at": [
+      0.75,
+      0.79,
+      -1.35
+     ],
+     "color": "#7a1e1a"
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "at": [
+      0.05,
+      0.795,
+      -1.55
+     ],
+     "face": 0,
+     "doc": {
+      "letterhead": "FOREIGN OFFICE",
+      "title": "May 16, 1916",
+      "body": "1. That France and Great Britain are prepared to recognise and protect an independent Arab State or a Confederation of Arab States in the areas (A) and (B) marked on the annexed map, under the suzerainty of an Arab chief.",
+      "signature": "E. Grey",
+      "seed": 4
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "grey",
+     "at": [
+      0,
+      -2.25
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "letter"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "letter",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.14,
+       1.28,
+       -1.16
+      ],
+      "look": [
+       0.05,
+       0.79,
+       -1.56
+      ],
+      "fov": 34
+     },
+     {
+      "t": 10.6,
+      "pos": [
+       0.1,
+       1.16,
+       -1.3
+      ],
+      "look": [
+       0.05,
+       0.79,
+       -1.57
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "letter",
+    "side": "left",
+    "power": 4,
+    "color": "#ffe8c8"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "caption",
+     "en": "“France and Great Britain are prepared to recognise and protect an independent Arab State",
+     "tr": "“Fransa ve Büyük Britanya, bir Arap reisinin hükümranlığı altında bağımsız bir Arap devletini",
+     "src": "Sykes–Picot Agreement, art. 1 (Grey to Cambon, 16 May 1916)"
+    },
+    {
+     "t": 6,
+     "d": 4.4,
+     "who": "caption",
+     "en": "or a Confederation of Arab States… under the suzerainty of an Arab chief.”",
+     "tr": "ya da Arap devletleri konfederasyonunu tanımaya ve korumaya hazırdır…”",
+     "src": "Sykes–Picot Agreement, art. 1 (Grey to Cambon, 16 May 1916)"
+    }
+   ]
+  },
+  {
+   "dur": 9,
+   "set": {
+    "type": "square",
+    "preset": "generic",
+    "style": "ottoman",
+    "time": "dawn",
+    "weather": "fog",
+    "clutter": 0,
+    "monument": false,
+    "trees": true,
+    "lampsLit": true
+   },
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.35,
+     "y": 0.25,
+     "layers": 3,
+     "gap": 0.35,
+     "size": 220,
+     "color": 12105912
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "centre",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1.6,
+       26
+      ],
+      "look": [
+       -1,
+       4,
+       -20
+      ],
+      "fov": 44
+     },
+     {
+      "t": 9,
+      "pos": [
+       3,
+       1.6,
+       26
+      ],
+      "look": [
+       -1,
+       4.2,
+       -20
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.4,
+     "who": "caption",
+     "en": "Beirut and Damascus, 6 May 1916.",
+     "tr": "Beyrut ve Şam, 6 Mayıs 1916."
+    },
+    {
+     "t": 3,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "The same month, Cemal Paşa hanged 21 Arab notables accused of plotting with France.",
+     "tr": "Aynı ay Cemal Paşa, Fransa ile iş birliği yapmakla suçlanan 21 Arap ileri gelenini astırdı."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "dawn",
+    "weather": "fog",
+    "desk": false,
+    "lamps": false
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "t",
+     "kind": "plain",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.4,
+     "d": 0.9
+    },
+    {
+     "type": "document",
+     "id": "consul",
+     "at": [
+      0.05,
+      0.775,
+      0.05
+     ],
+     "face": 12,
+     "doc": {
+      "letterhead": "CONSULAT GÉNÉRAL DE FRANCE",
+      "title": "Beyrouth",
+      "body": "…",
+      "seal": true,
+      "seed": 7
+     }
+    },
+    {
+     "type": "papers",
+     "at": [
+      -0.35,
+      0.775,
+      -0.15
+     ],
+     "n": 8,
+     "kind": "files",
+     "seed": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "consul",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.2,
+       1.3,
+       0.42
+      ],
+      "look": [
+       0.04,
+       0.78,
+       0.04
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       0.14,
+       1.2,
+       0.34
+      ],
+      "look": [
+       0.04,
+       0.78,
+       0.04
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "key": {
+    "on": "consul",
+    "side": "left",
+    "power": 4,
+    "color": "#e8e0d0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "Much of the evidence came from papers found in French consulates.",
+     "tr": "Delillerin çoğu Fransız konsolosluklarında bulunan belgelerden geliyordu."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "overcast",
+    "amp": 0.5,
+    "wind": [
+     -1,
+     -0.2
+    ],
+    "fogDensity": 0.0012
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "lion",
+     "kind": "battlecruiser",
+     "at": [
+      -30,
+      -90
+     ],
+     "face": 80,
+     "speed": 12,
+     "fire": [
+      0.4,
+      2.3
+     ],
+     "aim": {
+      "bearing": 95,
+      "elev": 9
+     },
+     "smoke": "heavy"
+    },
+    {
+     "type": "ship",
+     "id": "bc2",
+     "kind": "battlecruiser",
+     "at": [
+      -230,
+      -135
+     ],
+     "face": 80,
+     "speed": 12,
+     "fire": [
+      1.2,
+      3.1
+     ],
+     "aim": {
+      "bearing": 95,
+      "elev": 9
+     },
+     "smoke": "heavy",
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "bc3",
+     "kind": "battlecruiser",
+     "at": [
+      -430,
+      -180
+     ],
+     "face": 80,
+     "speed": 12,
+     "fire": [
+      0.8
+     ],
+     "aim": {
+      "bearing": 95,
+      "elev": 9
+     },
+     "smoke": "heavy",
+     "seed": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      40,
+      0,
+      -150
+     ],
+     "t": 1.8,
+     "size": 1.2
+    },
+    {
+     "type": "splash",
+     "at": [
+      -160,
+      0,
+      -190
+     ],
+     "t": 3,
+     "size": 1.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lion",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       60,
+       5,
+       120
+      ],
+      "look": [
+       -110,
+       14,
+       -130
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       72,
+       5,
+       118
+      ],
+      "look": [
+       -100,
+       14,
+       -130
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.2,
+     "who": "caption",
+     "en": "North Sea, off Jutland, 31 May 1916.",
+     "tr": "Kuzey Denizi, Jutland açıkları, 31 Mayıs 1916."
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "deck",
+    "ship": "battlecruiser",
+    "spot": "bridge",
+    "time": "day",
+    "weather": "overcast",
+    "speed": 12,
+    "amp": 0.5,
+    "others": [
+     {
+      "kind": "battlecruiser",
+      "at": [
+       -190,
+       300
+      ],
+      "face": 5,
+      "speed": 12,
+      "seed": 5,
+      "explode": {
+       "t": 1,
+       "size": 1.6
+      }
+     },
+     {
+      "kind": "battlecruiser",
+      "at": [
+       -120,
+       -260
+      ],
+      "face": 5,
+      "speed": 12,
+      "seed": 6
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "beatty",
+     "at": [
+      0.3,
+      0.6
+     ],
+     "face": -30,
+     "pose": "binoculars",
+     "lookAt": [
+      -190,
+      20,
+      300
+     ]
+    },
+    {
+     "id": "chatfield",
+     "at": [
+      -0.9,
+      0
+     ],
+     "face": -25,
+     "pose": "binoculars",
+     "lookAt": [
+      -190,
+      20,
+      300
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "beatty",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.6,
+       2,
+       -1.8
+      ],
+      "look": [
+       -60,
+       14,
+       110
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5,
+      "pos": [
+       1.5,
+       2,
+       -1.6
+      ],
+      "look": [
+       -60,
+       14,
+       110
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "overcast"
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "deck",
+    "ship": "battlecruiser",
+    "spot": "bridge",
+    "time": "day",
+    "weather": "overcast",
+    "speed": 12,
+    "amp": 0.5,
+    "others": [
+     {
+      "kind": "battlecruiser",
+      "at": [
+       -190,
+       300
+      ],
+      "face": 5,
+      "speed": 12,
+      "seed": 5,
+      "fires": [
+       {
+        "at": [
+         20,
+         8,
+         0
+        ],
+        "size": 2
+       }
+      ],
+      "sink": {
+       "t": -6,
+       "d": 30,
+       "trim": 0.25,
+       "depth": 22
+      }
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "beatty",
+     "at": [
+      0.3,
+      0.6
+     ],
+     "face": -30,
+     "pose": "binoculars",
+     "lookAt": [
+      -190,
+      20,
+      300
+     ],
+     "acts": [
+      {
+       "t": 0.4,
+       "pose": "stand",
+       "dur": 0.6
+      },
+      {
+       "t": 0.9,
+       "turn": -80
+      },
+      {
+       "t": 1,
+       "look": "chatfield"
+      }
+     ]
+    },
+    {
+     "id": "chatfield",
+     "at": [
+      -0.9,
+      0
+     ],
+     "face": -25,
+     "pose": "stand",
+     "lookAt": [
+      -190,
+      20,
+      300
+     ],
+     "acts": [
+      {
+       "t": 1.4,
+       "look": "beatty"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "beatty",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.1,
+       1.85,
+       2.2
+      ],
+      "look": [
+       0.2,
+       1.6,
+       0.4
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -1,
+       1.84,
+       2
+      ],
+      "look": [
+       0.2,
+       1.6,
+       0.4
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 1,
+     "d": 4,
+     "who": "beatty",
+     "en": "There seems to be something wrong with our bloody ships today.",
+     "tr": "Bugün bizim şu lanet gemilerimizde bir terslik var gibi.",
+     "src": "As recalled by Chatfield, The Navy and Defence (1942)"
+    }
+   ]
+  },
+  {
+   "dur": 10,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "map": {
+     "region": [
+      30.5,
+      28.2,
+      50.5,
+      41.2
+     ],
+     "title": {
+      "en": "Asia Minor and the Arab lands, 1916",
+      "tr": "Anadolu ve Arap toprakları, 1916"
+     },
+     "zones": [
+      {
+       "pts": [
+        [
+         34.95,
+         33.1
+        ],
+        [
+         35.6,
+         33.3
+        ],
+        [
+         36.05,
+         34.2
+        ],
+        [
+         36.45,
+         35.2
+        ],
+        [
+         36.8,
+         36.15
+        ],
+        [
+         37.8,
+         36.85
+        ],
+        [
+         39.2,
+         37.2
+        ],
+        [
+         40.6,
+         37.7
+        ],
+        [
+         41,
+         38.6
+        ],
+        [
+         39.6,
+         39.3
+        ],
+        [
+         37.6,
+         39.8
+        ],
+        [
+         35.9,
+         39
+        ],
+        [
+         34.4,
+         37.9
+        ],
+        [
+         33.9,
+         36.9
+        ],
+        [
+         34.8,
+         36.75
+        ],
+        [
+         35.9,
+         36.7
+        ],
+        [
+         36.1,
+         36.2
+        ],
+        [
+         35.75,
+         35.5
+        ],
+        [
+         35.95,
+         34.75
+        ],
+        [
+         35.55,
+         34.2
+        ],
+        [
+         35.2,
+         33.6
+        ]
+       ],
+       "color": "#2a4a9a",
+       "alpha": 0.72,
+       "t0": 0,
+       "t1": 0.1
+      },
+      {
+       "pts": [
+        [
+         43.7,
+         33.75
+        ],
+        [
+         45.3,
+         34
+        ],
+        [
+         46.4,
+         33
+        ],
+        [
+         47.8,
+         31.3
+        ],
+        [
+         48.6,
+         29.95
+        ],
+        [
+         47.9,
+         29.6
+        ],
+        [
+         46.6,
+         30.3
+        ],
+        [
+         45.1,
+         31.4
+        ],
+        [
+         43.9,
+         32.6
+        ]
+       ],
+       "color": "#a82a22",
+       "alpha": 0.72,
+       "t0": 0,
+       "t1": 0.1
+      },
+      {
+       "pts": [
+        [
+         35.6,
+         33.3
+        ],
+        [
+         35.75,
+         32.75
+        ],
+        [
+         37.5,
+         32.7
+        ],
+        [
+         40,
+         33.4
+        ],
+        [
+         42.5,
+         34.4
+        ],
+        [
+         44.6,
+         35.2
+        ],
+        [
+         45.6,
+         35.9
+        ],
+        [
+         44.8,
+         37.2
+        ],
+        [
+         43,
+         37.4
+        ],
+        [
+         41,
+         37.3
+        ],
+        [
+         39.2,
+         37.2
+        ],
+        [
+         37.8,
+         36.85
+        ],
+        [
+         36.8,
+         36.15
+        ],
+        [
+         36.45,
+         35.2
+        ],
+        [
+         36.05,
+         34.2
+        ]
+       ],
+       "color": "#5a6fa8",
+       "alpha": 0.3,
+       "hatch": true,
+       "t0": 0,
+       "t1": 0.1
+      },
+      {
+       "pts": [
+        [
+         35.75,
+         32.75
+        ],
+        [
+         37.5,
+         32.7
+        ],
+        [
+         40,
+         33.4
+        ],
+        [
+         42.5,
+         34.4
+        ],
+        [
+         44.6,
+         35.2
+        ],
+        [
+         45.4,
+         34.4
+        ],
+        [
+         45.3,
+         34
+        ],
+        [
+         43.7,
+         33.75
+        ],
+        [
+         43.9,
+         32.6
+        ],
+        [
+         45.1,
+         31.4
+        ],
+        [
+         46.6,
+         30.3
+        ],
+        [
+         47.4,
+         29.2
+        ],
+        [
+         44,
+         29.3
+        ],
+        [
+         38,
+         29.5
+        ],
+        [
+         35,
+         29.55
+        ],
+        [
+         35.4,
+         31.2
+        ],
+        [
+         35.55,
+         32.4
+        ]
+       ],
+       "color": "#a8584a",
+       "alpha": 0.3,
+       "hatch": true,
+       "t0": 0,
+       "t1": 0.1
+      },
+      {
+       "pts": [
+        [
+         34.25,
+         31.3
+        ],
+        [
+         34.6,
+         31.9
+        ],
+        [
+         34.95,
+         32.75
+        ],
+        [
+         35.1,
+         33.08
+        ],
+        [
+         35.62,
+         33.25
+        ],
+        [
+         35.6,
+         32.7
+        ],
+        [
+         35.55,
+         32.4
+        ],
+        [
+         35.5,
+         31.4
+        ],
+        [
+         35.4,
+         31.2
+        ],
+        [
+         34.9,
+         31.1
+        ]
+       ],
+       "color": "#7a4a1e",
+       "alpha": 0.75,
+       "t0": 0,
+       "t1": 0.1
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        40.2,
+        35.9
+       ],
+       "en": "A",
+       "tr": "A",
+       "size": 2.2,
+       "t": 0
+      },
+      {
+       "at": [
+        39.6,
+        32.4
+       ],
+       "en": "B",
+       "tr": "B",
+       "size": 2.2,
+       "t": 0
+      }
+     ],
+     "cities": [
+      "beirut",
+      "damascus",
+      "aleppo",
+      "mosul",
+      "baghdad",
+      "basra",
+      "jerusalem",
+      "haifa",
+      "kirkuk",
+      "adana"
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.7,
+       1.15
+      ],
+      "look": [
+       0.05,
+       0.9,
+       -0.05
+      ],
+      "fov": 36
+     },
+     {
+      "t": 10,
+      "pos": [
+       0.1,
+       1.45,
+       0.75
+      ],
+      "look": [
+       0.05,
+       0.9,
+       -0.1
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 9,
+     "who": "narrator",
+     "en": "Published by the Bolsheviks in November 1917, the secret agreement fed Arab anger at Western betrayal. Its name still stands for partition.",
+     "tr": "Bolşeviklerin Kasım 1917'de yayımladığı gizli anlaşma, Arapların Batı'nın ihanetine duyduğu öfkeyi besledi. Adı bugün hâlâ paylaşımı simgeliyor."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

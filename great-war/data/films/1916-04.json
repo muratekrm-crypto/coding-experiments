@@ -1,0 +1,2262 @@
+{
+ "id": "1916-04",
+ "title": {
+  "en": "Kut",
+  "tr": "Kûtülamâre"
+ },
+ "grade": "night",
+ "poster": 39.2,
+ "cast": {
+  "townshend": {
+   "ref": "townshend",
+   "build": 0.88,
+   "face": {
+    "age": 0.55,
+    "cheek": 0.85
+   }
+  },
+  "halil": {
+   "ref": "halil",
+   "name": {
+    "en": "Halil Bey",
+    "tr": "Halil Bey"
+   }
+  },
+  "staff": {
+   "ref": "officer-ottoman",
+   "name": {
+    "en": "Ottoman staff officer",
+    "tr": "Osmanlı kurmay subayı"
+   }
+  },
+  "otto": {
+   "ref": "soldier-ottoman"
+  },
+  "tommy": {
+   "ref": "soldier-british-1914",
+   "coat": "#6e6044",
+   "hatColor": "#6e6044",
+   "pack": false,
+   "build": 0.85,
+   "stubble": 0.8,
+   "face": {
+    "cheek": 0.8,
+    "age": 0.3
+   },
+   "name": {
+    "en": "British soldier",
+    "tr": "İngiliz askeri"
+   }
+  },
+  "sepoy": {
+   "name": {
+    "en": "Indian soldier",
+    "tr": "Hintli asker"
+   },
+   "coat": "#6e6044",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#6a5e42",
+   "hat": "turban",
+   "hatColor": "#9a8a66",
+   "mustache": "full",
+   "beard": "full",
+   "beardColor": "#1a1612",
+   "hairColor": "#1a1612",
+   "skin": "#8a6a50",
+   "build": 0.82,
+   "right": "rifle",
+   "face": {
+    "cheek": 0.8,
+    "long": 1.06,
+    "age": 0.3
+   }
+  },
+  "operator": {
+   "ref": "soldier-ottoman",
+   "right": "none",
+   "pack": false,
+   "name": {
+    "en": "Ottoman telegraphist",
+    "tr": "Osmanlı telgrafçısı"
+   }
+  },
+  "boy": {
+   "ref": "worker",
+   "hat": "flatcap",
+   "mustache": "none",
+   "stubble": false,
+   "height": 1.45,
+   "build": 0.8,
+   "right": "paper",
+   "face": {
+    "age": 0
+   },
+   "name": {
+    "en": "Newspaper boy",
+    "tr": "Gazeteci çocuk"
+   }
+  },
+  "reader": {
+   "ref": "civilian",
+   "hat": "fez",
+   "right": "paper",
+   "name": {
+    "en": "Istanbul townsman",
+    "tr": "İstanbullu"
+   }
+  },
+  "officer": {
+   "ref": "officer-ottoman",
+   "right": "paper"
+  }
+ },
+ "sources": [],
+ "shots": [
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "river": {
+     "z": -300,
+     "width": 160
+    },
+    "loop": {
+     "x": 0,
+     "z": -300,
+     "r": 340
+    },
+    "town": {
+     "n": 90,
+     "x": 0,
+     "z": -300,
+     "spread": 160,
+     "minaret": true
+    },
+    "palms": 60,
+    "clearing": 0,
+    "thorn": 0.6
+   },
+   "fx": [
+    {
+     "type": "flare",
+     "at": [
+      -120,
+      90,
+      -420
+     ],
+     "t": 0.2,
+     "height": 45,
+     "power": 12000,
+     "range": 700
+    },
+    {
+     "type": "flare",
+     "at": [
+      -60,
+      100,
+      -520
+     ],
+     "t": 3.6,
+     "height": 45,
+     "power": 10000,
+     "range": 650
+    },
+    {
+     "type": "flare",
+     "at": [
+      -200,
+      95,
+      -300
+     ],
+     "t": 6.2,
+     "height": 40,
+     "power": 9000,
+     "range": 650
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "town",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       150,
+       16,
+       -236
+      ],
+      "look": [
+       10,
+       13,
+       -312
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       140,
+       15,
+       -242
+      ],
+      "look": [
+       10,
+       13,
+       -312
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.3,
+   "title": {
+    "t": 0.4,
+    "d": 4,
+    "en": "KUT",
+    "tr": "KÛTÜLAMÂRE",
+    "sub": {
+     "en": "Mesopotamia, 1916",
+     "tr": "Irak, 1916"
+    }
+   },
+   "subs": [
+    {
+     "t": 4.5,
+     "d": 3.7,
+     "who": "caption",
+     "en": "Kut al-Amara, April 1916. Under siege since 7 December 1915.",
+     "tr": "Kûtülamâre, Nisan 1916. 7 Aralık 1915'ten beri kuşatma altında."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "street",
+    "style": "kut",
+    "time": "night",
+    "weather": "clear",
+    "roadW": 7,
+    "clutter": 0.7,
+    "lampsLit": false,
+    "litChance": 0.15
+   },
+   "props": [
+    {
+     "type": "basin",
+     "at": [
+      0.1,
+      -1.6
+     ]
+    },
+    {
+     "type": "crate",
+     "at": [
+      -2.6,
+      -2.9
+     ],
+     "seed": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "sepoy",
+     "at": [
+      -0.9,
+      -2.5
+     ],
+     "face": 150,
+     "pose": "crouch",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ]
+    },
+    {
+     "id": "tommy",
+     "at": [
+      1,
+      -2.5
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ]
+    },
+    {
+     "id": "s2",
+     "as": "sepoy",
+     "at": [
+      -2,
+      -2.9
+     ],
+     "face": 170,
+     "pose": "kneel",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      2.3,
+      -2.2
+     ],
+     "face": 235,
+     "pose": "crouch",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      0.1,
+      0.05,
+      -1.4
+     ],
+     "n": 26,
+     "size0": 110,
+     "size1": 20,
+     "spread": 0.12,
+     "rise": 0.4,
+     "power": 3,
+     "range": 7,
+     "lightColor": "#ffc890"
+    },
+    {
+     "type": "flare",
+     "at": [
+      -30,
+      70,
+      -140
+     ],
+     "t": 0.5,
+     "height": 30,
+     "power": 5000,
+     "range": 320
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sepoy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       0.75,
+       2.6
+      ],
+      "look": [
+       -0.2,
+       0.9,
+       -3.2
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       0.5,
+       0.75,
+       2.2
+      ],
+      "look": [
+       -0.2,
+       0.95,
+       -3.2
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "exposure": 0.7,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "Inside a loop of the Tigris, some 13,000 British and Indian soldiers and followers were running out of food.",
+     "tr": "Dicle'nin bir kıvrımında yaklaşık 13.000 İngiliz ve Hint askeri ile yardımcı personelin erzakı tükeniyordu."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "street",
+    "style": "kut",
+    "time": "night",
+    "weather": "clear",
+    "roadW": 7,
+    "clutter": 0.7,
+    "lampsLit": false,
+    "litChance": 0.15
+   },
+   "props": [
+    {
+     "type": "basin",
+     "at": [
+      0.1,
+      -1.6
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "sepoy",
+     "at": [
+      -0.9,
+      -2.5
+     ],
+     "face": 150,
+     "pose": "crouch",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ],
+     "acts": [
+      {
+       "t": 3,
+       "look": [
+        20,
+        40,
+        30
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tommy",
+     "at": [
+      1,
+      -2.5
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "lookAt": [
+      0.1,
+      0.2,
+      -1.6
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      0.1,
+      0.05,
+      -1.4
+     ],
+     "n": 26,
+     "size0": 110,
+     "size1": 20,
+     "spread": 0.12,
+     "rise": 0.4,
+     "power": 3,
+     "range": 7,
+     "lightColor": "#ffc890"
+    },
+    {
+     "type": "flare",
+     "at": [
+      30,
+      70,
+      60
+     ],
+     "t": 2.4,
+     "height": 30,
+     "power": 5000,
+     "range": 320
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "sepoy",
+    "angle": 10,
+    "elev": -8,
+    "move": "push",
+    "amount": 0.12
+   },
+   "exposure": 0.75,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "They had eaten most of their horses and mules. Aircraft dropped flour, but far too little.",
+     "tr": "Atlarının ve katırlarının çoğunu yemişlerdi. Uçaklar un atıyordu, ama çok azdı."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "river": {
+     "z": 0,
+     "width": 150,
+     "straight": true
+    },
+    "clearing": 0,
+    "palms": 30,
+    "thorn": 0.8
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "julnar",
+     "kind": "steamer",
+     "path": [
+      [
+       -150,
+       6
+      ],
+      [
+       -120,
+       4
+      ]
+     ],
+     "speed": 4.5,
+     "y": -3.2,
+     "smoke": "light",
+     "lights": false
+    },
+    {
+     "type": "searchlight",
+     "at": [
+      40,
+      1.5,
+      -85
+     ],
+     "target": "julnar",
+     "color": "#dde4ff",
+     "power": 3
+    },
+    {
+     "type": "gun",
+     "kind": "maxim",
+     "at": [
+      -110,
+      -84
+     ],
+     "face": 20,
+     "burst": [
+      [
+       0.6,
+       2.2
+      ],
+      [
+       3.4,
+       5.6
+      ]
+     ]
+    },
+    {
+     "type": "gun",
+     "kind": "maxim",
+     "at": [
+      -140,
+      84
+     ],
+     "face": 170,
+     "burst": [
+      [
+       1.4,
+       3.2
+      ],
+      [
+       4.2,
+       6
+      ]
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "julnar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -96,
+       -1.9,
+       46
+      ],
+      "look": [
+       -150,
+       2,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       -100,
+       -1.8,
+       44
+      ],
+      "look": [
+       -128,
+       2,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "caption",
+     "en": "Night of 24 April: the steamer Julnar tries to run the blockade with food for Kut.",
+     "tr": "24 Nisan gecesi: Julnar vapuru Kûtülamâre için erzakla ablukayı aşmaya çalışıyor."
+    }
+   ]
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "river": {
+     "z": 0,
+     "width": 150,
+     "straight": true
+    },
+    "clearing": 0,
+    "palms": 30,
+    "thorn": 0.8
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "julnar",
+     "kind": "steamer",
+     "path": [
+      [
+       -12,
+       4
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       6,
+       12
+      ]
+     ],
+     "speed": 3.2,
+     "y": -3.2,
+     "smoke": "light",
+     "lights": false,
+     "heel": 4
+    },
+    {
+     "type": "searchlight",
+     "at": [
+      40,
+      1.5,
+      -85
+     ],
+     "target": "julnar",
+     "color": "#dde4ff",
+     "power": 3
+    },
+    {
+     "type": "crowd",
+     "id": "bank",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 26,
+     "area": [
+      -30,
+      -96,
+      30,
+      -86
+     ],
+     "face": 0,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       6
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 3
+    },
+    {
+     "type": "gun",
+     "kind": "maxim",
+     "at": [
+      -20,
+      -84
+     ],
+     "face": 10,
+     "burst": [
+      [
+       0.4,
+       1.8
+      ],
+      [
+       2.8,
+       4.2
+      ]
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "julnar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       18,
+       -1.6,
+       70
+      ],
+      "look": [
+       -4,
+       3,
+       -30
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       16,
+       -1.5,
+       68
+      ],
+      "look": [
+       -2,
+       3,
+       -30
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 1.3,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "A cable across the river stopped her at Magasis. Her commander was killed. The food never reached Kut.",
+     "tr": "Nehrin üzerine gerilmiş bir tel onu Magasis'te durdurdu. Komutanı öldü. Erzak Kûtülamâre'ye hiç ulaşmadı."
+    }
+   ],
+   "out": "cut"
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "clear",
+    "river": {
+     "z": -100,
+     "width": 150,
+     "straight": true
+    },
+    "palms": 40,
+    "thorn": 0.8,
+    "sunDir": [
+     0.3,
+     0.9,
+     -0.5
+    ]
+   },
+   "props": [
+    {
+     "type": "tent",
+     "kind": "marquee",
+     "open": true,
+     "at": [
+      3.5,
+      4
+     ],
+     "face": 180,
+     "color": "#d8ccb0"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      -11,
+      12
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      -17,
+      7
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      15,
+      14
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      9,
+      1
+     ],
+     "pole": 5,
+     "w": 1.5,
+     "h": 1
+    },
+    {
+     "type": "ship",
+     "id": "launch",
+     "kind": "launch",
+     "at": [
+      1.5,
+      -47
+     ],
+     "face": 175,
+     "speed": 0,
+     "y": -3.2,
+     "smoke": "light"
+    },
+    {
+     "type": "flag",
+     "flag": "white",
+     "at": [
+      1.5,
+      -1.4,
+      -44.5
+     ],
+     "pole": 2.4,
+     "w": 1,
+     "h": 0.7
+    }
+   ],
+   "actors": [
+    {
+     "id": "townshend",
+     "at": [
+      0.4,
+      -28.5
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         0.5,
+         -23
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "staff",
+     "at": [
+      -1.6,
+      -20.5
+     ],
+     "face": 180,
+     "pose": "attention"
+    },
+    {
+     "id": "otto",
+     "at": [
+      2.6,
+      -21
+     ],
+     "face": 185,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "townshend",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.4,
+       1.4,
+       -15.5
+      ],
+      "look": [
+       0.6,
+       -1.6,
+       -44
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       0.4,
+       1.4,
+       -16.2
+      ],
+      "look": [
+       0.6,
+       -1.4,
+       -44
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "desert",
+   "in": "fade",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6,
+     "who": "narrator",
+     "en": "Townshend offered his guns and a million pounds, later two, if his men could go free on parole.",
+     "tr": "Townshend, askerleri şartlı olarak serbest bırakılırsa toplarını ve bir milyon sterlini, sonra iki milyonu önerdi."
+    }
+   ]
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "clear",
+    "river": {
+     "z": -100,
+     "width": 150,
+     "straight": true
+    },
+    "palms": 40,
+    "thorn": 0.8,
+    "sunDir": [
+     0.3,
+     0.9,
+     -0.5
+    ]
+   },
+   "props": [
+    {
+     "type": "tent",
+     "kind": "marquee",
+     "open": true,
+     "at": [
+      3.5,
+      4
+     ],
+     "face": 180,
+     "color": "#d8ccb0"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      -11,
+      12
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      -17,
+      7
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "tent",
+     "kind": "bell",
+     "at": [
+      15,
+      14
+     ],
+     "color": "#cfc2a4"
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      9,
+      1
+     ],
+     "pole": 5,
+     "w": 1.5,
+     "h": 1
+    },
+    {
+     "type": "table",
+     "kind": "trestle",
+     "at": [
+      0,
+      -4
+     ],
+     "w": 1.8,
+     "d": 0.9,
+     "h": 0.76
+    },
+    {
+     "type": "document",
+     "at": [
+      -0.25,
+      0.78,
+      -4.05
+     ],
+     "doc": {
+      "title": "",
+      "body": ""
+     }
+    },
+    {
+     "type": "document",
+     "at": [
+      0.3,
+      0.78,
+      -3.9
+     ],
+     "doc": {
+      "title": "",
+      "body": ""
+     },
+     "seed": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "townshend",
+     "at": [
+      -1.25,
+      -4
+     ],
+     "face": 90,
+     "pose": "lean_table",
+     "lookAt": "halil"
+    },
+    {
+     "id": "halil",
+     "at": [
+      1.25,
+      -4
+     ],
+     "face": 270,
+     "pose": "behind",
+     "lookAt": "townshend"
+    },
+    {
+     "id": "staff",
+     "at": [
+      2.3,
+      -5.3
+     ],
+     "face": 250,
+     "pose": "stand",
+     "lookAt": "townshend"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "halil",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.5,
+       1.55,
+       -3.2
+      ],
+      "look": [
+       1.3,
+       1.25,
+       -4.3
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       -2.3,
+       1.55,
+       -3.3
+      ],
+      "look": [
+       1.3,
+       1.25,
+       -4.3
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "fx": [
+    {
+     "type": "dust",
+     "n": 250,
+     "box": [
+      6,
+      3,
+      6
+     ],
+     "opacity": 0.25
+    }
+   ],
+   "grade": "desert"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "room",
+    "style": "dugout",
+    "time": "day",
+    "dress": "sparse"
+   },
+   "props": [
+    {
+     "type": "table",
+     "kind": "trestle",
+     "at": [
+      0,
+      0
+     ],
+     "w": 1.2,
+     "d": 0.7,
+     "h": 0.76
+    },
+    {
+     "type": "telegraph",
+     "id": "key",
+     "at": [
+      0.1,
+      0.77,
+      0.05
+     ],
+     "rate": 1.4
+    },
+    {
+     "type": "oillamp",
+     "kind": "hurricane",
+     "at": [
+      -0.45,
+      0.77,
+      -0.15
+     ],
+     "power": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "operator",
+     "at": [
+      0.1,
+      -0.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "key"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "key",
+    "angle": 30,
+    "elev": 25,
+    "move": "push",
+    "amount": 0.2
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "Halil passed the offer to Enver in Istanbul. The answer was no: surrender without conditions.",
+     "tr": "Halil teklifi İstanbul'daki Enver Paşa'ya iletti. Cevap hayırdı: kayıtsız şartsız teslimiyet."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "clear",
+    "river": {
+     "z": -160,
+     "width": 150,
+     "straight": true
+    },
+    "palms": 40,
+    "thorn": 0.6,
+    "town": {
+     "n": 30,
+     "x": -60,
+     "z": 60,
+     "spread": 60,
+     "minaret": true
+    }
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "g1",
+     "kind": "18pdr",
+     "at": [
+      -6,
+      -8
+     ],
+     "face": 170
+    },
+    {
+     "type": "gun",
+     "id": "g2",
+     "kind": "18pdr",
+     "at": [
+      9,
+      -14
+     ],
+     "face": 190
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      -6,
+      -10.2
+     ],
+     "n": 10,
+     "rows": 3
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      9,
+      -16.2
+     ],
+     "n": 10,
+     "rows": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -6,
+      0.8,
+      -8
+     ],
+     "t": 1.4,
+     "size": 1,
+     "flash": 0.25,
+     "shake": 0.25
+    },
+    {
+     "type": "explosion",
+     "at": [
+      9,
+      0.8,
+      -14
+     ],
+     "t": 4.2,
+     "size": 1.1,
+     "flash": 0.25,
+     "shake": 0.25
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -6,
+      1.5,
+      -8
+     ],
+     "t0": 1.5,
+     "loop": false,
+     "n": 34,
+     "life": 12,
+     "period": 0.2,
+     "rise": 3.2,
+     "spread": 1.6,
+     "size0": 700,
+     "size1": 5200,
+     "color0": "#2a2622",
+     "color1": "#6a645a",
+     "opacity": 0.85,
+     "wind": 0.05
+    },
+    {
+     "type": "smoke",
+     "at": [
+      9,
+      1.5,
+      -14
+     ],
+     "t0": 4.3,
+     "loop": false,
+     "n": 28,
+     "life": 12,
+     "period": 0.2,
+     "rise": 3.2,
+     "spread": 1.6,
+     "size0": 700,
+     "size1": 5200,
+     "color0": "#2a2622",
+     "color1": "#6a645a",
+     "opacity": 0.85,
+     "wind": 0.05,
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "g1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1,
+       2
+      ],
+      "look": [
+       -2,
+       2.6,
+       -14
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       2.6,
+       1,
+       1.4
+      ],
+      "look": [
+       -1.6,
+       2.9,
+       -14
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 1.8,
+     "who": "caption",
+     "en": "29 April 1916.",
+     "tr": "29 Nisan 1916."
+    },
+    {
+     "t": 2.4,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "The garrison blew up its guns and wireless. White flags went up over the town.",
+     "tr": "Garnizon toplarını ve telsizini havaya uçurdu. Kasabanın üzerinde beyaz bayraklar yükseldi."
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "street",
+    "style": "kut",
+    "time": "dawn",
+    "weather": "clear",
+    "roadW": 8,
+    "clutter": 0.6
+   },
+   "props": [
+    {
+     "type": "flag",
+     "id": "white",
+     "flag": "white",
+     "at": [
+      2,
+      -6.5
+     ],
+     "pole": 9,
+     "w": 1.6,
+     "h": 1.1
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      30,
+      2,
+      -60
+     ],
+     "n": 20,
+     "spread": 4,
+     "rise": 2.2,
+     "life": 12,
+     "size0": 3000,
+     "size1": 16000,
+     "color0": "#141210",
+     "color1": "#4a4640",
+     "opacity": 0.8,
+     "wind": 0.05
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "white",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       1.3,
+       4
+      ],
+      "look": [
+       2.4,
+       8.5,
+       -6.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       -3.2,
+       1.3,
+       4.3
+      ],
+      "look": [
+       2.4,
+       8.7,
+       -6.5
+      ],
+      "fov": 44
+     }
+    ]
+   }
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "street",
+    "style": "kut",
+    "time": "day",
+    "weather": "clear",
+    "roadW": 8,
+    "clutter": 0.6,
+    "sunDir": [
+     0.5,
+     0.55,
+     0.4
+    ],
+    "lamps": false,
+    "wires": false
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 36,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       1,
+       1.3
+      ]
+     },
+     "face": 0,
+     "mode": "walk",
+     "pose": "shoulder_arms",
+     "path": [
+      [
+       -24,
+       0.2
+      ],
+      [
+       30,
+       0.2
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "tommy",
+     "at": [
+      -1.5,
+      3.4
+     ],
+     "face": 190,
+     "pose": "crouch",
+     "lookAt": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": "sepoy",
+     "at": [
+      0.2,
+      3.6
+     ],
+     "face": 175,
+     "pose": "kneel",
+     "lookAt": [
+      0,
+      0.6,
+      0
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tommy",
+     "at": [
+      1.8,
+      3.3
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "lookAt": [
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "id": "s2",
+     "as": "sepoy",
+     "at": [
+      3.4,
+      3.7
+     ],
+     "face": 185,
+     "pose": "crouch",
+     "lookAt": [
+      3,
+      0.4,
+      0
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sepoy",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.6,
+       0.95,
+       5.6
+      ],
+      "look": [
+       -1.5,
+       1,
+       0.4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       4.4,
+       0.95,
+       5.3
+      ],
+      "look": [
+       -1.5,
+       1,
+       0.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "Ottoman troops marched in. About 13,000 men went into captivity.",
+     "tr": "Osmanlı askerleri kasabaya girdi. Yaklaşık 13.000 kişi esir düştü."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "street",
+    "style": "istanbul",
+    "time": "dusk",
+    "weather": "clear",
+    "roadW": 9,
+    "vista": "porte",
+    "lampsLit": true,
+    "lampLights": true,
+    "focusX": 0,
+    "clutter": 0.5
+   },
+   "props": [
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      -4,
+      -5.6
+     ],
+     "pole": 3.2,
+     "w": 1.3,
+     "h": 0.9
+    },
+    {
+     "type": "flag",
+     "flag": "ottoman",
+     "at": [
+      5,
+      -5.6
+     ],
+     "pole": 3.2,
+     "w": 1.3,
+     "h": 0.9
+    }
+   ],
+   "actors": [
+    {
+     "id": "boy",
+     "at": [
+      -12,
+      -0.6
+     ],
+     "face": 90,
+     "pose": "wave",
+     "acts": [
+      {
+       "t": 0.1,
+       "run": [
+        [
+         -3.2,
+         0.2
+        ]
+       ],
+       "speed": 2.6
+      },
+      {
+       "t": 3.6,
+       "pose": "offer",
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "id": "reader",
+     "at": [
+      0.2,
+      0.6
+     ],
+     "face": 240,
+     "pose": "read"
+    },
+    {
+     "id": "r2",
+     "as": "reader",
+     "at": [
+      -1.1,
+      1.3
+     ],
+     "face": 200,
+     "pose": "read",
+     "look": {
+      "mustache": "walrus",
+      "coat": "#2a2622"
+     }
+    },
+    {
+     "id": "r3",
+     "as": "reader",
+     "at": [
+      0.9,
+      -0.5
+     ],
+     "face": 290,
+     "pose": "stand",
+     "lookAt": "reader",
+     "look": {
+      "right": "none",
+      "hair": "short",
+      "mustache": "full"
+     }
+    },
+    {
+     "id": "officer",
+     "at": [
+      -0.4,
+      -1.2
+     ],
+     "face": 250,
+     "pose": "read"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "reader",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.2,
+       1.5,
+       2.4
+      ],
+      "look": [
+       -6,
+       1.6,
+       -0.6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       4.6,
+       1.5,
+       2.2
+      ],
+      "look": [
+       -6,
+       1.6,
+       -0.6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "In Istanbul the victory was hailed beside Çanakkale. Halil became the hero of Kut.",
+     "tr": "İstanbul'da zafer Çanakkale ile bir tutuldu. Halil, Kûtülamâre'nin kahramanı oldu."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "thorn": 0.5,
+    "sunDir": [
+     0.2,
+     0.8,
+     -0.4
+    ],
+    "clearing": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "british14"
+     ],
+     "n": 90,
+     "area": [
+      -60,
+      -2,
+      20,
+      2
+     ],
+     "face": 90,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 12
+    },
+    {
+     "type": "horse",
+     "at": [
+      -30,
+      5
+     ],
+     "face": 90,
+     "rider": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full",
+      "right": "rifle"
+     },
+     "path": [
+      [
+       -30,
+       5
+      ],
+      [
+       0,
+       5
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 1
+    },
+    {
+     "type": "horse",
+     "at": [
+      8,
+      -5
+     ],
+     "face": 90,
+     "rider": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full",
+      "right": "rifle"
+     },
+     "path": [
+      [
+       8,
+       -5
+      ],
+      [
+       38,
+       -5
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 2
+    },
+    {
+     "type": "cart",
+     "kind": "gs",
+     "load": "bundles",
+     "tilt": true,
+     "path": [
+      [
+       -110,
+       0.5
+      ],
+      [
+       -80,
+       0.5
+      ]
+     ],
+     "speed": 0.8,
+     "driver": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "hat": "kabalak",
+      "mustache": "full"
+     },
+     "riders": [
+      {
+       "coat": "#8a7a58",
+       "skirt": "tunic",
+       "hat": "peaked",
+       "hatColor": "#8a7a58",
+       "mustache": "full"
+      },
+      {
+       "coat": "#8a7a58",
+       "skirt": "tunic",
+       "hat": "peaked",
+       "hatColor": "#8a7a58"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pris",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       7,
+       70
+      ],
+      "look": [
+       -30,
+       0,
+       -4
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       14,
+       7,
+       70
+      ],
+      "look": [
+       -26,
+       0,
+       -4
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "grade": "desert",
+   "exposure": 0.9,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "The officers travelled north in relative comfort. Townshend was lodged in a villa on an island near Istanbul.",
+     "tr": "Subaylar kuzeye görece rahat koşullarda yolculuk etti. Townshend İstanbul yakınında bir adada bir köşke yerleştirildi."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "thorn": 0.5,
+    "sunDir": [
+     0.2,
+     0.8,
+     -0.4
+    ],
+    "clearing": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "british14"
+     ],
+     "n": 60,
+     "area": [
+      -40,
+      -1.6,
+      10,
+      1.6
+     ],
+     "face": 90,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       10,
+       0
+      ],
+      [
+       34,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 14
+    },
+    {
+     "type": "horse",
+     "at": [
+      -14,
+      -4.5
+     ],
+     "face": 90,
+     "rider": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full",
+      "right": "rifle"
+     },
+     "path": [
+      [
+       -14,
+       -4.5
+      ],
+      [
+       16,
+       -4.5
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "tommy",
+     "at": [
+      -5,
+      3.4
+     ],
+     "face": 160,
+     "pose": "crouch",
+     "look": {
+      "hat": "none",
+      "pack": false,
+      "right": "none"
+     }
+    },
+    {
+     "id": "p2",
+     "as": "sepoy",
+     "at": [
+      -7.2,
+      3.9
+     ],
+     "face": 200,
+     "pose": "kneel",
+     "look": {
+      "right": "none"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust",
+     "n": 400,
+     "box": [
+      40,
+      6,
+      20
+     ],
+     "opacity": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "p1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       1,
+       16
+      ],
+      "look": [
+       -6,
+       1.3,
+       -6
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       -3.6,
+       1,
+       15.6
+      ],
+      "look": [
+       -6,
+       1.3,
+       -6
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "The men marched. Thousands died of disease, hunger and ill-treatment before the war ended.",
+     "tr": "Erler yürüdü. Binlercesi savaş bitmeden hastalık, açlık ve kötü muameleden öldü."
+    }
+   ]
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "thorn": 0.5,
+    "sunDir": [
+     0.2,
+     0.8,
+     -0.4
+    ],
+    "clearing": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "pris",
+     "styles": [
+      "british14"
+     ],
+     "n": 80,
+     "area": [
+      -70,
+      -1.6,
+      0,
+      1.6
+     ],
+     "face": 90,
+     "mode": "walk",
+     "pose": "slump",
+     "path": [
+      [
+       40,
+       0
+      ],
+      [
+       60,
+       0
+      ]
+     ],
+     "speed": 0.8,
+     "seed": 16
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      30,
+      1,
+      0
+     ],
+     "n": 30,
+     "spread": 30,
+     "rise": 0.3,
+     "life": 16,
+     "size0": 9000,
+     "size1": 40000,
+     "color0": "#b8a888",
+     "color1": "#d8ccb4",
+     "opacity": 0.45,
+     "wind": 0.6
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "pris",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       3,
+       18
+      ],
+      "look": [
+       60,
+       1,
+       -2
+      ],
+      "fov": 36
+     },
+     {
+      "t": 7,
+      "pos": [
+       -40,
+       5,
+       18
+      ],
+      "look": [
+       60,
+       1,
+       -2
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "desert",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "Britain rebuilt its army in Mesopotamia, and under General Maude it took Baghdad in March 1917.",
+     "tr": "İngiltere Irak'taki ordusunu yeniden kurdu ve General Maude komutasında Mart 1917'de Bağdat'ı aldı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

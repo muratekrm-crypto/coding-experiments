@@ -1,0 +1,302 @@
+{
+  "id": "1915-06",
+  "title": {"en": "Helles, High Summer", "tr": "Seddülbahir’de Yaz"},
+  "poster": 35.7,
+  "cast": {
+    "tommy": {"ref": "soldier-british-1914", "name": {"en": "British soldier", "tr": "İngiliz askeri"}, "coat": "#8a7c5a", "trousers": "#8a7c5a", "hatColor": "#8a7c5a", "pack": null},
+    "tommy2": {"ref": "soldier-british-1914", "name": {"en": "British soldier", "tr": "İngiliz askeri"}, "coat": "#857656", "trousers": "#857656", "hatColor": "#857656", "mustache": "none", "pack": null, "face": {"age": 0.05}},
+    "mehmetcik": {"ref": "soldier-ottoman", "bandolier": true},
+    "mehmetcik2": {"ref": "soldier-ottoman", "mustache": "chevron", "bandolier": true, "face": {"age": 0.1}},
+    "subay": {"ref": "officer-ottoman", "right": "pistol"},
+    "sikh": {"name": {"en": "Sikh soldier", "tr": "Sih askeri"}, "coat": "#8a7a58", "trousers": "#8a7a58", "skirt": "tunic", "belt": true, "collar": "low", "puttees": "#6a5e42", "hat": "turban", "hatColor": "#9a8a66", "mustache": "full", "beard": "full", "beardColor": "#161210", "hairColor": "#161210", "skin": "#8a5e40", "right": "rifle", "height": 1.84},
+    "gouraud": {"name": {"en": "General Gouraud", "tr": "General Gouraud"}, "coat": "#1f2536", "trousers": "#1f2536", "skirt": "tunic", "belt": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kepi", "hatColor": "#1f2536", "hatBadge": "#b8963a", "mustache": "full", "beard": "full", "beardColor": "#2a2018", "hairColor": "#2a2018", "height": 1.9, "build": 1.1, "face": {"age": 0.35}},
+    "poilu": {"name": {"en": "French soldier", "tr": "Fransız askeri"}, "coat": "#6f8194", "trousers": "#6f8194", "skirt": "greatcoat", "belt": true, "collar": "low", "puttees": "#5a6a7a", "hat": "kepi", "hatColor": "#6f8194", "mustache": "full", "right": "rifle"},
+    "orderly": {"ref": "soldier-british-1914", "name": {"en": "Orderly", "tr": "Sıhhiyeci"}, "coat": "#8a7c5a", "trousers": "#8a7c5a", "hatColor": "#8a7c5a", "right": null, "pack": null}
+  },
+  "sources": [
+
+  ],
+  "shots": [
+    {
+      "dur": 4.8,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false},
+      "fx": [
+        {"type": "explosion", "at": [-7, 2.2, -24], "t": 0.9, "size": 1.6, "flash": 0.2, "shake": 0.4},
+        {"type": "explosion", "at": [9, 2.6, -28], "t": 2.4, "size": 1.8, "flash": 0.2, "shake": 0.4},
+        {"type": "explosion", "at": [1, 3.2, -33], "t": 3.6, "size": 2, "flash": 0.2, "shake": 0.4},
+        {"type": "smoke", "at": [-4, 3, -30], "n": 40, "size0": 2500, "size1": 9000, "life": 14, "opacity": 0.6},
+        {"type": "smoke", "at": [12, 3, -36], "n": 40, "size0": 2500, "size1": 9000, "life": 14, "opacity": 0.55}
+      ],
+      "cam": {"type": "keys", "on": "t2", "keys": [{"t": 0, "pos": [2.2, 0.95, 0.7], "look": [-1, 2.6, -40], "fov": 40}, {"t": 4.8, "pos": [2, 1, 0.5], "look": [-1, 2.8, -40], "fov": 40}]},
+      "grade": "desert",
+      "title": {"t": 0.4, "d": 4.2, "en": "Helles, High Summer", "tr": "Seddülbahir’de Yaz", "sub": {"en": "Helles (Seddülbahir), 4 June 1915, a little after 11 a.m.", "tr": "Seddülbahir, 4 Haziran 1915, saat 11’i biraz geçe"}},
+      "in": "fade",
+      "actors": [
+        {"id": "t1", "as": "tommy", "at": [-1.6, -0.7], "face": 180, "pose": "crouch"},
+        {"id": "t2", "as": "tommy2", "at": [0.8, -0.7], "face": 175, "pose": "crouch"}
+      ]
+    },
+    {
+      "dur": 9,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false},
+      "actors": [
+        {"id": "t1", "as": "tommy", "at": [-2.6, -0.7], "face": 180, "pose": "crouch", "acts": [{"t": 3.4, "pose": "point_up", "dur": 0.7}]},
+        {"id": "t2", "as": "tommy2", "at": [-1.3, -0.7], "face": 185, "pose": "crouch", "acts": [{"t": 3.6, "pose": "point_up", "dur": 0.7}]},
+        {"id": "t3", "as": "tommy", "at": [0, -0.7], "face": 175, "pose": "crouch", "acts": [{"t": 3.3, "pose": "point_up", "dur": 0.7}]},
+        {"id": "t4", "as": "tommy2", "at": [1.3, -0.7], "face": 180, "pose": "crouch", "acts": [{"t": 3.8, "pose": "point_up", "dur": 0.7}]},
+        {"id": "t5", "as": "tommy", "at": [2.6, -0.7], "face": 185, "pose": "crouch", "acts": [{"t": 3.5, "pose": "point_up", "dur": 0.7}]}
+      ],
+      "cam": {"type": "keys", "on": "t3", "keys": [{"t": 0, "pos": [5.4, -0.95, 0.3], "look": [-1, 0.9, -0.75], "fov": 46}, {"t": 9, "pos": [5.2, -0.95, 0.3], "look": [-1, 1, -0.75], "fov": 46}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 8.2, "who": "narrator", "en": "After four hours of shelling the British guns fall silent. The men cheer and raise their bayonets: a trick to draw the defenders forward.", "tr": "Dört saatlik bombardımandan sonra İngiliz topları susar. Askerler bağırıp süngülerini kaldırır: savunanları ön siperlere çekmek için bir hile."}
+      ]
+    },
+    {
+      "dur": 4,
+      "set": {"type": "trench", "army": "ottoman", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false},
+      "actors": [
+        {"id": "m1", "as": "mehmetcik", "at": [-4, 0.05], "face": 90, "pose": "rifle_port", "acts": [{"t": 0, "run": [[-1.2, 0.05]], "speed": 2.4}, {"t": 1.3, "turn": 180}, {"t": 1.4, "pose": "rifle_aim", "dur": 0.5}]},
+        {"id": "m2", "as": "mehmetcik2", "at": [-5.6, 0.05], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.2, "run": [[0.3, 0.05]], "speed": 2.4}]},
+        {"id": "m3", "as": "mehmetcik", "at": [1.8, -0.7], "face": 180, "pose": "rifle_aim"}
+      ],
+      "fx": [
+        {"type": "explosion", "at": [-3, 0.6, -7], "t": 1.6, "size": 1.3, "flash": 0.25, "shake": 0.8},
+        {"type": "explosion", "at": [5, 0, 5], "t": 2.5, "size": 1.6, "flash": 0.2, "shake": 0.9},
+        {"type": "smoke", "at": [-2, 1, -6], "n": 40, "size0": 800, "size1": 3000, "life": 8, "opacity": 0.8, "t0": 1.6}
+      ],
+      "cam": {"type": "keys", "on": "m3", "keys": [{"t": 0, "pos": [3.6, -0.55, 0.25], "look": [-3, -0.2, -0.45], "fov": 44}, {"t": 4, "pos": [3.5, -0.55, 0.25], "look": [-3, -0.2, -0.45], "fov": 44}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 3.3, "who": "narrator", "en": "Then the guns open again. At noon the whistles blow.", "tr": "Sonra toplar yeniden gürler. Öğle vakti düdükler öter."}
+      ],
+      "out": "flash"
+    },
+    {
+      "dur": 6.4,
+      "set": {"type": "battlefield", "ground": "gallipoli", "time": "day", "weather": "clear", "craters": 6, "trees": 0, "wire": [-34], "groundSmoke": true, "smoke": true, "clearing": 12, "flatten": [{"x": 0, "z": -6, "r": 24, "y": 0}], "sunDir": [0.4, 0.6, 1]},
+      "props": [
+        {"type": "crowd", "id": "wave", "styles": ["british14"], "n": 26, "area": [-16, -2, 12, 5], "face": 180, "mode": "run", "path": [[0, 0], [0, -12]], "speed": 2, "seed": 21},
+        {"type": "crowd", "id": "wave2", "styles": ["british14"], "n": 16, "area": [-18, 9, 14, 14], "face": 180, "mode": "run", "path": [[0, 0], [0, -12]], "speed": 2, "seed": 22}
+      ],
+      "actors": [
+        {"id": "a1", "as": "tommy", "at": [3.5, 1.5], "face": 180, "pose": "rifle_charge", "acts": [{"t": 0, "run": [[3.8, -11]], "speed": 2.1}]},
+        {"id": "f1", "as": "tommy2", "at": [-4, -12], "face": 180, "pose": "rifle_charge", "acts": [{"t": 0, "run": [[-4.2, -16]], "speed": 2.1}, {"t": 2, "pose": "fallen", "dur": 0.5}]}
+      ],
+      "fx": [
+        {"type": "explosion", "at": [-8, 0, -24], "t": 1.2, "size": 1.2, "flash": 0.1, "shake": 0.3},
+        {"type": "explosion", "at": [10, 0, -28], "t": 3.4, "size": 1.4, "flash": 0.1, "shake": 0.3},
+        {"type": "smoke", "at": [0, 2, -36], "n": 40, "size0": 1500, "size1": 6000, "life": 12, "opacity": 0.6}
+      ],
+      "cam": {"type": "keys", "on": "a1", "keys": [{"t": 0, "pos": [8.5, 0.8, 3], "look": [-4, 1.4, -12], "fov": 42}, {"t": 6.4, "pos": [8.5, 0.8, -5], "look": [-4, 1.4, -20], "fov": 42}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 5.6, "who": "narrator", "en": "In the centre, men of the 42nd Division break the Ottoman line and advance some 900 metres.", "tr": "Merkezde 42. Tümen’in askerleri Osmanlı hattını yarar ve 900 metre kadar ilerler."}
+      ]
+    },
+    {
+      "dur": 6.8,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false, "revet": "earth", "depth": 2.6, "width": 2.2, "dugouts": false, "ladders": false, "rifles": false, "periscopes": false},
+      "actors": [
+        {"id": "s1", "as": "sikh", "at": [-2, -0.3], "face": 120, "pose": "crouch", "lookAt": [0, 4, -6]},
+        {"id": "s2", "as": "sikh", "at": [-0.5, 0.4], "face": 170, "pose": "kneel", "lookAt": [0, 4, -6]},
+        {"id": "s3", "as": "sikh", "at": [1.1, -0.4], "face": 200, "pose": "crouch"},
+        {"id": "s4", "as": "sikh", "at": [2.6, 0.3], "face": 250, "pose": "crouch", "lookAt": [4, 4, 2]}
+      ],
+      "fx": [
+        {"type": "smoke", "at": [0, 1, -6], "n": 30, "size0": 900, "size1": 3500, "life": 10, "opacity": 0.5},
+        {"type": "dust", "n": 200, "box": [8, 3, 4], "opacity": 0.3}
+      ],
+      "cam": {"type": "keys", "on": "s2", "keys": [{"t": 0, "pos": [4.4, -1.55, 0.3], "look": [-1, -1.7, 0], "fov": 42}, {"t": 6.8, "pos": [4.1, -1.6, 0.3], "look": [-1, -1.7, 0], "fov": 42}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 6, "who": "narrator", "en": "On the flanks the attack dies: the 14th Sikhs in Gully Ravine, the French before Kereves Dere.", "tr": "Kanatlarda taarruz söner: Zığındere’de 14. Sih Taburu, Kerevizdere önünde Fransızlar."}
+      ]
+    },
+    {
+      "dur": 7.8,
+      "set": {"type": "battlefield", "ground": "gallipoli", "time": "dusk", "weather": "clear", "craters": 4, "trees": 0, "wire": [], "smoke": true, "clearing": 12, "sunDir": [0, 0.05, -1], "flatten": [{"x": 0, "z": -8, "r": 24, "y": 0}]},
+      "props": [
+        {"type": "crowd", "id": "att", "styles": ["ottoman"], "n": 30, "area": [-20, -24, 18, -16], "face": 0, "mode": "run", "path": [[0, 0], [0, 10]], "speed": 1.6, "seed": 23},
+        {"type": "crowd", "id": "fallen", "styles": ["british14"], "n": 5, "area": [-16, -12, 14, -6], "face": 30, "mode": "idle", "pose": "fallen", "seed": 24}
+      ],
+      "actors": [
+        {"id": "r1", "as": "tommy", "at": [-2.5, -3], "face": 0, "pose": "rifle_port", "acts": [{"t": 0.3, "walk": [[-1.8, 5]], "speed": 1.3}]},
+        {"id": "r2", "as": "tommy2", "at": [2.2, -5], "face": 10, "pose": "slump", "acts": [{"t": 0, "walk": [[3.2, 4]], "speed": 1.2}]}
+      ],
+      "fx": [
+        {"type": "smoke", "at": [-10, 3, -40], "n": 30, "size0": 1500, "size1": 6000, "life": 12, "opacity": 0.55}
+      ],
+      "cam": {"type": "keys", "on": "r1", "keys": [{"t": 0, "pos": [0.8, 0.5, 8], "look": [-1, 1.8, -24], "fov": 40}, {"t": 7.8, "pos": [0.6, 0.5, 7.4], "look": [-1, 1.8, -24], "fov": 40}]},
+      "grade": "dusk",
+      "subs": [
+        {"t": 0.4, "d": 7, "who": "narrator", "en": "By nightfall Ottoman counter-attacks force the centre back. Thousands have fallen on both sides for a few hundred metres.", "tr": "Akşama doğru Osmanlı karşı taarruzları merkezi geri atar. Birkaç yüz metre için iki taraftan binlerce asker düşmüştür."}
+      ]
+    },
+    {
+      "dur": 4.2,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false},
+      "actors": [
+        {"id": "t1", "as": "tommy", "at": [0.2, -0.3], "face": 5, "pose": "sit_lean"}
+      ],
+      "fx": [
+        {"type": "flies", "at": [0.2, -0.25, -0.2], "n": 70, "box": [0.9, 0.6, 0.9]}
+      ],
+      "cam": {"type": "keys", "on": "t1", "keys": [{"t": 0, "pos": [0.95, -0.3, 0.38], "look": [0.15, -0.4, -0.3], "fov": 36}, {"t": 4.2, "pos": [0.9, -0.3, 0.34], "look": [0.15, -0.4, -0.3], "fov": 36}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 3.5, "who": "caption", "en": "Mid-June 1915. The thermometer passes 30°C.", "tr": "Haziran ortası 1915. Termometre 30 dereceyi geçer."}
+      ]
+    },
+    {
+      "dur": 6.2,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false},
+      "actors": [
+        {"id": "t1", "as": "tommy", "at": [-2.6, -0.3], "face": 10, "pose": "sit_lean"},
+        {"id": "t2", "as": "tommy2", "at": [-1.1, -0.28], "face": 350, "pose": "sit"},
+        {"id": "t3", "as": "tommy", "at": [1.3, 0.15], "face": 260, "pose": "carry", "look": {"right": null}},
+        {"id": "t4", "as": "tommy2", "at": [2.7, -0.3], "face": 0, "pose": "sit_lean"}
+      ],
+      "fx": [
+        {"type": "flies", "at": [-1.5, -0.6, -0.2], "n": 120, "box": [4, 1.2, 1.2]}
+      ],
+      "cam": {"type": "keys", "on": "t2", "keys": [{"t": 0, "pos": [4.3, -0.55, 0.3], "look": [-2, -0.95, -0.2], "fov": 44}, {"t": 6.2, "pos": [4, -0.57, 0.3], "look": [-2, -0.95, -0.2], "fov": 44}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 5.5, "who": "narrator", "en": "The dead between the lines cannot be buried. They breed flies by the million.", "tr": "İki hat arasındaki ölüler gömülemez. Milyonlarca sinek onlardan ürer."}
+      ]
+    },
+    {
+      "dur": 7,
+      "set": {"type": "trench", "army": "british", "front": "gallipoli", "time": "night", "weather": "clear", "layout": "straight", "cover": false, "flares": [0.2, 4]},
+      "actors": [
+        {"id": "sick", "as": "tommy2", "at": [-3.6, -0.1], "face": 90, "pose": "slump", "acts": [{"t": 0.3, "walk": [[2.4, -0.1]], "speed": 0.8}]},
+        {"id": "h1", "as": "orderly", "at": [-3.9, 0.3], "face": 90, "pose": "stand", "acts": [{"t": 0.3, "walk": [[2.1, 0.3]], "speed": 0.8}]},
+        {"id": "w1", "as": "tommy", "at": [3, -0.7], "face": 180, "pose": "rifle_port"}
+      ],
+      "cam": {"type": "keys", "on": "sick", "keys": [{"t": 0, "pos": [4.3, -0.5, 0.2], "look": [-3, -0.6, 0.1], "fov": 42}, {"t": 7, "pos": [4.2, -0.5, 0.2], "look": [-1, -0.6, 0.1], "fov": 42}]},
+      "exposure": 1.3,
+      "subs": [
+        {"t": 0.4, "d": 6.3, "who": "narrator", "en": "The flies carry dysentery and typhoid. Soon sickness takes as many men out of the line as bullets do.", "tr": "Sinekler dizanteri ve tifo taşır. Kısa süre sonra hastalık, kurşunlar kadar askeri saf dışı bırakır."}
+      ]
+    },
+    {
+      "dur": 8.2,
+      "set": {"type": "battlefield", "ground": "gallipoli", "time": "day", "weather": "clear", "craters": 8, "trees": 0, "wire": [-24], "smoke": true, "clearing": 10, "trenches": [{"z": -32, "face": 1, "bags": true}], "flatten": [{"x": 0, "z": -8, "r": 22, "y": 0}], "sunDir": [0.3, 0.6, 1]},
+      "props": [
+        {"type": "crowd", "id": "fr", "styles": ["french16"], "n": 30, "area": [-16, -6, 16, 4], "face": 180, "mode": "run", "path": [[0, 0], [0, -14]], "speed": 1.9, "seed": 25}
+      ],
+      "actors": [
+        {"id": "p1", "as": "poilu", "at": [2, 3], "face": 180, "pose": "rifle_charge", "acts": [{"t": 0, "run": [[2.5, -14]], "speed": 2.1}]},
+        {"id": "p2", "as": "poilu", "at": [-1.5, 4.5], "face": 185, "pose": "rifle_charge", "acts": [{"t": 0.3, "run": [[-1.8, -12]], "speed": 2}]}
+      ],
+      "fx": [
+        {"type": "explosion", "at": [-8, 0, -20], "t": 1, "size": 1.6, "flash": 0.15, "shake": 0.4},
+        {"type": "explosion", "at": [9, 0, -26], "t": 2.6, "size": 1.8, "flash": 0.15, "shake": 0.4},
+        {"type": "explosion", "at": [-2, 0, -32], "t": 4.8, "size": 2, "flash": 0.15, "shake": 0.5},
+        {"type": "smoke", "at": [0, 2, -34], "n": 40, "size0": 2000, "size1": 8000, "life": 12, "opacity": 0.6}
+      ],
+      "cam": {"type": "keys", "on": "p1", "keys": [{"t": 0, "pos": [3.2, 0.7, 9], "look": [-1, 2.2, -30], "fov": 40}, {"t": 8.2, "pos": [3.2, 0.75, 7.6], "look": [-1, 2.2, -30], "fov": 40}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 2.4, "who": "caption", "en": "Kereves Dere (Kerevizdere), 21 June 1915", "tr": "Kerevizdere, 21 Haziran 1915"},
+        {"t": 2.6, "d": 5.3, "who": "narrator", "en": "The French storm the Haricot redoubt and hold most of it through the night.", "tr": "Fransızlar Haricot tabyasına hücum eder ve büyük kısmını gece boyunca elde tutar."}
+      ]
+    },
+    {
+      "dur": 6.4,
+      "set": {"type": "coast", "place": "helles", "time": "day", "weather": "clear", "ships": 3, "stores": true, "piers": true, "sunDir": [-0.5, 0.7, 0.6]},
+      "props": [
+        {"type": "bed", "kind": "stretcher", "occupied": true, "at": [1.6, -12.2], "face": 90, "blanket": "#6a6048"},
+        {"type": "bed", "kind": "stretcher", "occupied": true, "at": [1.5, -14.6], "face": 95, "blanket": "#5a5448"},
+        {"type": "bed", "kind": "stretcher", "occupied": true, "at": [-1.9, -13.4], "face": 80, "blanket": "#6a6048"},
+        {"type": "tent", "at": [-5, -22], "face": 20},
+        {"type": "tent", "at": [4.5, -24], "face": -10},
+        {"type": "crate", "at": [-3.2, -10.4], "kind": "ammo"},
+        {"type": "crate", "at": [-3.8, -10.9], "kind": "crate"}
+      ],
+      "actors": [
+        {"id": "gouraud", "at": [0.2, -17.5], "face": 350, "pose": "stand", "acts": [{"t": 0.2, "walk": [[-0.3, -12.2]], "speed": 1}, {"t": 4.5, "look": [20, 5, -34]}]},
+        {"id": "o1", "as": "orderly", "at": [2.7, -12.8], "face": 250, "pose": "crouch", "lookAt": [1.6, 0.3, -12.2]},
+        {"id": "o2", "as": "orderly", "at": [-2.9, -14.2], "face": 80, "pose": "kneel", "acts": [{"t": 4.6, "run": [[4, -22]], "speed": 2.8}]}
+      ],
+      "fx": [
+        {"type": "explosion", "at": [16, 3.8, -32], "t": 4.3, "size": 2.2, "flash": 0.35, "shake": 1.2}
+      ],
+      "cam": {"type": "keys", "on": "gouraud", "keys": [{"t": 0, "pos": [-1.4, 1.55, -6.8], "look": [0, 1.5, -15], "fov": 40}, {"t": 6.4, "pos": [-1.2, 1.55, -7.4], "look": [0, 1.5, -15], "fov": 40}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 5.8, "who": "narrator", "en": "On 30 June a shell from the Asian shore wounds General Gouraud. He loses his right arm.", "tr": "30 Haziran’da Anadolu yakasından atılan bir mermi General Gouraud’yu yaralar. Sağ kolunu kaybeder."}
+      ],
+      "out": "flash"
+    },
+    {
+      "dur": 8.8,
+      "set": {"type": "trench", "army": "ottoman", "front": "gallipoli", "time": "day", "weather": "clear", "layout": "straight", "cover": false, "revet": "earth", "depth": 2.8, "width": 2.6, "dugouts": 2},
+      "actors": [
+        {"id": "g0", "as": "tommy", "at": [-9, -0.4], "face": 90, "pose": "rifle_port", "acts": [{"t": 0, "walk": [[-1.5, -0.4]], "speed": 1.1}]},
+        {"id": "g1", "as": "tommy2", "at": [-10.7, 0.5], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.1, "walk": [[-3.2, 0.5]], "speed": 1.1}]},
+        {"id": "g2", "as": "tommy", "at": [-12.4, -0.4], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.2, "walk": [[-4.9, -0.4]], "speed": 1.1}]},
+        {"id": "g3", "as": "tommy2", "at": [-14.1, 0.5], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.30000000000000004, "walk": [[-6.6, 0.5]], "speed": 1.1}]},
+        {"id": "g4", "as": "tommy", "at": [-15.8, -0.4], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.4, "walk": [[-8.3, -0.4]], "speed": 1.1}]},
+        {"id": "g5", "as": "tommy2", "at": [-17.5, 0.5], "face": 90, "pose": "rifle_port", "acts": [{"t": 0.5, "walk": [[-10, 0.5]], "speed": 1.1}]}
+      ],
+      "fx": [
+        {"type": "smoke", "at": [8, 2, -8], "n": 30, "size0": 1500, "size1": 5000, "life": 12, "opacity": 0.5}
+      ],
+      "cam": {"type": "keys", "on": "g0", "keys": [{"t": 0, "pos": [5.5, -1.75, 0.2], "look": [-8, -1.5, 0], "fov": 42}, {"t": 8.8, "pos": [5.2, -1.75, 0.2], "look": [-6, -1.5, 0], "fov": 42}]},
+      "grade": "desert",
+      "subs": [
+        {"t": 0.4, "d": 2.4, "who": "caption", "en": "Gully Ravine (Zığındere), 28 June 1915", "tr": "Zığındere, 28 Haziran 1915"},
+        {"t": 2.8, "d": 5.6, "who": "narrator", "en": "The British push up the coast and the ravine, taking several lines of Ottoman trenches.", "tr": "İngilizler kıyı boyunca ve vadinin içinde ilerleyip birkaç Osmanlı siper hattını düşürür."}
+      ]
+    },
+    {
+      "dur": 7,
+      "set": {"type": "battlefield", "ground": "gallipoli", "time": "night", "craters": 3, "trees": 0, "wire": [-10], "smoke": false, "clearing": 12, "flatten": [{"x": 0, "z": -10, "r": 24, "y": 0}]},
+      "props": [
+        {"type": "crowd", "id": "att", "styles": ["ottoman"], "n": 30, "area": [-18, -26, 18, -18], "face": 0, "mode": "run", "path": [[0, 0], [0, 8]], "speed": 1.7, "seed": 27},
+        {"type": "gun", "id": "mg", "kind": "vickers", "army": "british", "at": [-3.2, 2.4], "face": 180, "burst": [[0.8, 3.2], [4, 6.6]]},
+        {"type": "sandbags", "at": [-3.2, 1.3], "face": 180, "n": 10, "rows": 2},
+        {"type": "searchlight", "id": "sl", "at": [-70, 7, -46], "sweep": [[82, 1.2], [98, 1.6]], "period": 7, "power": 16000}
+      ],
+      "actors": [
+        {"id": "g1", "as": "tommy", "at": [-2.2, 2.9], "face": 185, "pose": "crouch"}
+      ],
+      "fx": [
+        {"type": "flare", "at": [-6, 30, -24], "t": 0.3, "height": 40, "power": 9000, "range": 240},
+        {"type": "flare", "at": [12, 30, -30], "t": 3.5, "height": 40, "power": 8000, "range": 220}
+      ],
+      "cam": {"type": "keys", "on": "att", "keys": [{"t": 0, "pos": [1.5, 0.8, 5.4], "look": [0, 1.4, -30], "fov": 40}, {"t": 7, "pos": [1.4, 0.8, 5.1], "look": [0, 1.4, -30], "fov": 40}]},
+      "exposure": 1.2,
+      "subs": [
+        {"t": 0.4, "d": 6.3, "who": "narrator", "en": "For a week the Ottomans counter-attack by night. Warship searchlights and machine guns cut them down.", "tr": "Bir hafta boyunca Osmanlılar geceleri karşı taarruz eder. Gemi projektörleri ve makineli tüfekler onları biçer."}
+      ]
+    },
+    {
+      "dur": 5,
+      "set": {"type": "coast", "place": "helles", "time": "dawn", "weather": "overcast", "ships": 4, "sunDir": [0.8, 0.1, 0.6]},
+      "props": [
+        {"type": "crowd", "id": "fallen", "styles": ["ottoman"], "n": 9, "area": [-30, -150, 20, -120], "face": 0, "mode": "idle", "pose": "fallen", "seed": 28}
+      ],
+      "fx": [
+        {"type": "smoke", "at": [-40, 40, -100], "n": 30, "size0": 6000, "size1": 20000, "life": 16, "opacity": 0.5},
+        {"type": "smoke", "at": [40, 20, -60], "n": 30, "size0": 6000, "size1": 20000, "life": 16, "opacity": 0.45}
+      ],
+      "cam": {"type": "keys", "on": "fallen", "keys": [{"t": 0, "pos": [-10, 46, -190], "look": [10, 0, 150], "fov": 40}, {"t": 5, "pos": [-10, 47, -186], "look": [10, 0, 150], "fov": 40}]},
+      "grade": "dawn",
+      "subs": [
+        {"t": 0.4, "d": 4.3, "who": "narrator", "en": "Some 14,000 to 16,000 Ottoman soldiers fall at Zığındere.", "tr": "Zığındere’de 14.000 ile 16.000 arasında Osmanlı askeri kayıp verilir."}
+      ]
+    },
+    {
+      "dur": 6.6,
+      "set": {"type": "map", "view": "table", "map": {"region": [26.05, 39.95, 26.45, 40.32], "title": {"en": "Gallipoli, July 1915", "tr": "Gelibolu, Temmuz 1915"}, "names": [{"at": [26.1, 40.22], "en": "AEGEAN SEA", "tr": "EGE DENİZİ", "size": 0.8, "spaced": true}], "cities": ["seddulbahir", "suvla", "chunuk-bair", "anzac-cove", "krithia"], "lines": [{"pts": [[26.186, 40.093], [26.205, 40.085], [26.222, 40.076], [26.238, 40.068], [26.252, 40.063]], "style": "front", "color": "red", "t0": 0.3, "t1": 1.6}, {"pts": [[26.215, 40.11], [26.235, 40.17], [26.255, 40.23], [26.27, 40.28]], "style": "arrow", "color": "black", "t0": 2.4, "t1": 4.8}], "labels": [{"at": [26.232, 40.103], "en": "Achi Baba", "tr": "Alçıtepe", "t": 0.8}, {"at": [26.17, 40.085], "en": "Gully Ravine", "tr": "Zığındere", "t": 1}, {"at": [26.265, 40.07], "en": "Kereves Dere", "tr": "Kerevizdere", "t": 1.2}]}},
+      "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.25, 2.1, 1.4], "look": [0, 0.85, 0.1], "fov": 36}, {"t": 6.6, "pos": [0.15, 1.95, 1.2], "look": [0, 0.85, 0.1], "fov": 36}]},
+      "subs": [
+        {"t": 0.4, "d": 5.9, "who": "narrator", "en": "Helles is locked, and Hamilton turns north, towards Suvla and the heights of Sarı Bair.", "tr": "Seddülbahir kilitlenmiştir; Hamilton gözünü kuzeye, Suvla’ya ve Sarıbayır tepelerine çevirir."}
+      ],
+      "out": "fade"
+    }
+  ]
+}

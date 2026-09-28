@@ -1,7 +1,7 @@
 {
   "id": "1915-01",
   "title": {"en": "The Frozen Mountains", "tr": "Donmuş Dağlar"},
-  "poster": 20,
+  "poster": 22.5,
   "cast": {
     "enver": {"ref": "enver", "skirt": "greatcoat", "coat": "#5e5a4e"},
     "asker": {"ref": "soldier-ottoman", "boots": "#6a5238", "puttees": "#7a7262"},
@@ -34,7 +34,8 @@
       "cam": {"type": "keys", "on": "col1", "keys": [{"t": 0, "pos": [-20, 20, 30], "look": [12, 2, 0], "fov": 38}, {"t": 4.6, "pos": [-22, 27, 33], "look": [20, 5, -2], "fov": 38}]},
       "exposure": 0.7,
       "title": {"t": 0.4, "d": 4, "en": "The Frozen Mountains", "tr": "Donmuş Dağlar", "sub": {"en": "Köprüköy, east of Erzurum. 22 December 1914.", "tr": "Köprüköy, Erzurum’un doğusu. 22 Aralık 1914."}},
-      "in": "fade"
+      "in": "fade",
+      "gradeOverride": {"exposure": 0.86, "contrast": 1.16}
     },
     {
       "dur": 7.4,
@@ -54,7 +55,8 @@
       "exposure": 0.8,
       "subs": [
         {"t": 0.5, "d": 6.6, "who": "narrator", "en": "Enver Pasha planned to send two army corps through the mountains to encircle the Russian army at Sarıkamış.", "tr": "Enver Paşa, iki kolorduyu dağların içinden geçirerek Rus ordusunu Sarıkamış’ta kuşatmayı planlıyordu."}
-      ]
+      ],
+      "gradeOverride": {"exposure": 0.9, "contrast": 1.14}
     },
     {
       "dur": 7.1,
@@ -69,27 +71,31 @@
         {"id": "a4", "as": "asker", "at": [-0.8, 1.4], "face": 95, "pose": "shoulder_arms", "acts": [{"t": 0.4, "walk": [[4.8, 1]], "speed": 0.85}]},
         {"id": "a5", "as": "asker2", "at": [-2.4, 0.8], "face": 95, "pose": "shoulder_arms", "acts": [{"t": 0.3, "walk": [[3.2, 0.5]], "speed": 0.85}]}
       ],
-      "cam": {"type": "keys", "on": "a1", "keys": [{"t": 0, "pos": [6.6, 1.65, 0.9], "look": [2.4, 1.45, 0.4], "fov": 34}, {"t": 7.1, "pos": [12.1, 2.85, 0.5], "look": [8, 2.4, 0.1], "fov": 34}]},
+      "cam": {"type": "keys", "on": "a1", "keys": [{"t": 0, "pos": [6.6, 1.65, 0.9], "look": [2.4, 1.45, 1.9], "fov": 34}, {"t": 7.1, "pos": [12.1, 2.85, 0.5], "look": [8, 2.4, 1.6], "fov": 34}]},
       "exposure": 0.8,
       "subs": [
         {"t": 0.4, "d": 6.4, "who": "narrator", "en": "Many of his soldiers wore rawhide sandals and thin uniforms. Supplies were short. There were no tents.", "tr": "Askerlerinin çoğunun ayağında çarık, sırtında ince üniforma vardı. Erzak kıttı. Çadır yoktu."}
-      ]
+      ],
+      "gradeOverride": {"exposure": 0.86, "contrast": 1.16}
     },
     {
       "dur": 5.2,
       "set": {"type": "snow", "place": "allahuekber", "time": "night", "weather": "storm"},
       "props": [
-        {"type": "crowd", "id": "col", "styles": ["ottoman"], "n": 28, "area": [9, -1.1, 26, 1.2], "face": 90, "mode": "march", "seed": 8},
-        {"type": "oillamp", "id": "lantern", "kind": "hurricane", "at": [28.1, 0.1], "y": 6.6, "power": 9, "range": 24, "flicker": true}
+        {"type": "crowd", "id": "col", "styles": ["ottoman"], "n": 40, "area": [-3, -1, 16, 1.3], "face": 90, "mode": "march", "seed": 8},
+        {"type": "oillamp", "id": "lantern", "kind": "hurricane", "at": [18.6, 0.1], "y": 4.75, "power": 9, "range": 22, "flicker": true}
       ],
       "actors": [
-        {"id": "fener", "as": "asker3", "at": [28, 0.3], "face": 250, "pose": "stand", "look": {"left": "lamp", "right": "rifle"}}
+        {"id": "fener", "as": "asker3", "at": [18.5, 0.35], "face": 250, "pose": "stand", "look": {"left": "lamp", "right": "rifle"}}
       ],
-      "cam": {"type": "keys", "on": "lantern", "keys": [{"t": 0, "pos": [-2, 1.7, 1.9], "look": [26, 5.6, 0.3], "fov": 36}, {"t": 5.2, "pos": [-1.2, 1.75, 1.8], "look": [26, 5.7, 0.3], "fov": 36}]},
+      "cam": {"type": "keys", "on": "lantern", "keys": [{"t": 0, "pos": [-7, 12, 15], "look": [10, 1.5, -1], "fov": 40}, {"t": 5.2, "pos": [-6, 13.5, 14.4], "look": [11, 1.5, -1], "fov": 40}]},
       "grade": "night",
       "gradeOverride": {"sat": 0.3},
       "subs": [
-        {"t": 0.4, "d": 4.5, "who": "caption", "en": "Allahuekber Mountains, nearly 3, 000 metres. Last days of December 1914.", "tr": "Allahuekber Dağları, yaklaşık 3.000 metre. Aralık 1914’ün son günleri."}
+        {"t": 0.4, "d": 4.5, "who": "caption", "en": "Allahuekber Mountains, nearly 3,000 metres. Last days of December 1914.", "tr": "Allahuekber Dağları, yaklaşık 3.000 metre. Aralık 1914’ün son günleri."}
+      ],
+      "fx": [
+        {"type": "fire", "at": [18.6, 4.85, 0.1], "power": 1.5, "range": 6, "n": 14, "life": 0.5, "rise": 0.12, "spread": 0.06, "size0": 320, "size1": 160, "opacity": 1.1}
       ]
     },
     {
@@ -111,6 +117,9 @@
       "gradeOverride": {"sat": 0.3},
       "subs": [
         {"t": 0.4, "d": 6.7, "who": "narrator", "en": "The X Corps crossed the pass in a blizzard. Thousands of men died of cold before they ever saw the enemy.", "tr": "X. Kolordu geçidi tipide aştı. Binlerce asker daha düşmanı görmeden soğuktan öldü."}
+      ],
+      "fx": [
+        {"type": "fire", "at": [9.2, 2.62, 1.45], "power": 1.5, "range": 6, "n": 14, "life": 0.5, "rise": 0.12, "spread": 0.06, "size0": 320, "size1": 160, "opacity": 1.1}
       ]
     },
     {
@@ -131,6 +140,9 @@
       "gradeOverride": {"sat": 0.3},
       "subs": [
         {"t": 0.5, "d": 4.4, "who": "narrator", "en": "Men who sat down in the snow to rest often never rose again.", "tr": "Dinlenmek için kara oturanların çoğu bir daha kalkamadı."}
+      ],
+      "fx": [
+        {"type": "fire", "at": [11.1, 3.08, 0.75], "power": 1.5, "range": 6, "n": 14, "life": 0.5, "rise": 0.12, "spread": 0.06, "size0": 320, "size1": 160, "opacity": 1.1}
       ]
     },
     {
@@ -146,13 +158,13 @@
         {"id": "r2", "as": "rus", "at": [6.5, -9], "y": 0.55, "face": 355, "pose": "rifle_aim"}
       ],
       "fx": [
-        {"type": "fire", "at": [-6, 1.5, -10.6], "power": 90, "range": 60, "size0": 520, "spread": 3, "rise": 4, "n": 90},
-        {"type": "fire", "at": [4, 5.5, -10.6], "power": 60, "range": 50, "size0": 420, "spread": 2.5, "rise": 3.5, "n": 70},
-        {"type": "fire", "at": [-3, 9, -14], "power": 60, "range": 50, "size0": 600, "spread": 4, "rise": 5, "n": 90},
-        {"type": "fire", "at": [-34, 2, -20], "power": 50, "range": 40, "size0": 420, "spread": 3, "rise": 3, "n": 60},
+        {"type": "fire", "at": [-6, 1.2, -10.4], "power": 90, "range": 60, "size0": 2200, "size1": 500, "spread": 3, "rise": 4, "n": 90, "life": 1.6},
+        {"type": "fire", "at": [4, 4.5, -10.4], "power": 60, "range": 50, "size0": 1800, "size1": 400, "spread": 2.5, "rise": 3.5, "n": 70, "life": 1.5},
+        {"type": "fire", "at": [-3, 9, -13], "power": 60, "range": 50, "size0": 2600, "size1": 600, "spread": 5, "rise": 5, "n": 100, "life": 1.8},
+        {"type": "fire", "at": [-34, 2, -20], "power": 50, "range": 40, "size0": 1800, "size1": 400, "spread": 3, "rise": 3, "n": 60},
         {"type": "embers", "at": [-3, 6, -12]},
-        {"type": "smoke", "at": [-3, 11, -15], "n": 40, "opacity": 0.65},
-        {"type": "smoke", "at": [-34, 5, -21], "n": 30, "opacity": 0.5}
+        {"type": "smoke", "at": [-3, 12, -14], "n": 40, "size0": 600, "size1": 2400, "life": 10, "opacity": 0.6},
+        {"type": "smoke", "at": [-34, 5, -21], "n": 30, "size0": 500, "size1": 2000, "life": 10, "opacity": 0.5}
       ],
       "cam": {"type": "keys", "on": "r1", "keys": [{"t": 0, "pos": [3, 1.05, 29], "look": [0, 3.6, -12], "fov": 40}, {"t": 6.5, "pos": [2.8, 1.05, 27.4], "look": [0, 3.6, -12], "fov": 40}]},
       "grade": "fire",
@@ -164,8 +176,8 @@
       "dur": 6.7,
       "set": {"type": "station", "kind": "halt", "style": "petrograd", "snow": true, "time": "night", "weather": "snow", "lampsLit": true, "clutter": 0.5, "focusX": -20},
       "props": [
-        {"type": "train", "id": "tr", "livery": "russian", "lit": true, "path": [[170, -5.5], [-13, -5.5]], "speed": 9, "accel": 1.6, "start": -18.5, "cars": ["troop", "troop", "van", "troop", "troop", "troop"]},
-        {"type": "crowd", "id": "wait", "styles": ["russian"], "n": 16, "area": [-20, -2.6, -9, -0.6], "face": 80, "mode": "idle", "seed": 13}
+        {"type": "train", "id": "tr", "livery": "russian", "lit": true, "path": [[170, -5.5], [-13, -5.5]], "speed": 9, "accel": 1.6, "start": -20.45, "cars": ["troop", "troop", "van", "troop", "troop", "troop"]},
+        {"type": "crowd", "id": "wait", "styles": ["russian"], "n": 16, "area": [-20, -2.6, -9, -0.6], "face": 90, "mode": "idle", "y": 0.55, "path": [[0, 0], [1, 0]], "speed": 0, "seed": 13}
       ],
       "actors": [
 
@@ -181,7 +193,7 @@
     },
     {
       "dur": 3,
-      "set": {"type": "snow", "place": "allahuekber", "time": "day", "weather": "overcast"},
+      "set": {"type": "snow", "place": "allahuekber", "time": "day", "weather": "snow", "blizzard": false},
       "props": [
         {"type": "crowd", "id": "rus", "styles": ["russian"], "n": 22, "area": [-10, -15, 10, -9], "face": 0, "mode": "idle", "pose": "rifle_port", "seed": 14}
       ],
@@ -194,10 +206,10 @@
         {"id": "rw2", "as": "rus", "at": [3.5, -7.6], "face": 350, "pose": "rifle_port", "acts": [{"t": 0.3, "walk": [[2.8, -4.4]], "speed": 1}]}
       ],
       "cam": {"type": "keys", "on": "ihsan", "keys": [{"t": 0, "pos": [2.4, 1.05, 6.4], "look": [0.5, 3.8, -10], "fov": 40}, {"t": 3, "pos": [2.3, 1.05, 6], "look": [0.5, 3.8, -10], "fov": 40}]},
-      "exposure": 0.72,
       "subs": [
         {"t": 0.4, "d": 2.3, "who": "caption", "en": "4 January 1915.", "tr": "4 Ocak 1915."}
-      ]
+      ],
+      "gradeOverride": {"exposure": 0.84, "contrast": 1.2}
     },
     {
       "dur": 7.2,
@@ -214,45 +226,80 @@
         {"id": "s2", "as": "asker", "at": [2.2, 0.4], "face": 200, "pose": "rifle_port", "acts": [{"t": 1.8, "pose": "stand", "dur": 1.2}]},
         {"id": "s3", "as": "asker2", "at": [0.6, 0.9], "face": 175, "pose": "rifle_port", "acts": [{"t": 2.2, "pose": "stand", "dur": 1.2}]}
       ],
-      "cam": {"type": "keys", "on": "ihsan", "spline": true, "keys": [{"t": 0, "pos": [0.9, 1.35, -3.4], "look": [0.3, 1.7, -1.2], "fov": 38}, {"t": 3, "pos": [1.4, 8.5, -6], "look": [0.5, 0.6, 0], "fov": 40}, {"t": 7.2, "pos": [2, 34, -10], "look": [0.6, 0, 1], "fov": 40}]},
-      "exposure": 0.72,
+      "cam": {"type": "keys", "on": "ihsan", "spline": true, "keys": [{"t": 0, "pos": [0.9, 1.35, -3.4], "look": [0.3, 1.7, -1.2], "fov": 38}, {"t": 3, "pos": [-3.5, 7.5, -1.5], "look": [0.5, 0.6, 0], "fov": 40}, {"t": 7.2, "pos": [-14, 27, 2], "look": [0.6, 0, 0], "fov": 40}]},
       "subs": [
         {"t": 0.4, "d": 6.4, "who": "narrator", "en": "Surrounded in the forest, İhsan Pasha, his staff and the remnants of the IX Corps surrendered.", "tr": "Ormanda çembere alınan İhsan Paşa, kurmayları ve IX. Kolordu’nun geride kalanları teslim oldu."}
-      ]
+      ],
+      "gradeOverride": {"exposure": 0.84, "contrast": 1.2}
     },
     {
       "dur": 7,
-      "set": {"type": "room", "style": "ward", "time": "night", "weather": "snow", "straw": true, "school": true, "occupancy": 0.9},
+      "set": {"type": "room", "style": "ward", "time": "night", "weather": "snow", "straw": true, "school": true, "override": {"wall": 9340534, "ceiling": 7235676}},
       "actors": [
-        {"id": "nurse", "at": [-1.2, 3.2], "face": 180, "pose": "stand", "acts": [{"t": 0.3, "walk": [[-1.2, -3.4]], "speed": 0.75}]},
-        {"id": "doktor", "at": [1.2, -0.9], "face": 200, "pose": "sit_lean"}
+        {"id": "nurse", "at": [-1, 3.6], "face": 180, "pose": "stand", "acts": [{"t": 0.3, "walk": [[-1, -3.6]], "speed": 0.75}]},
+        {"id": "doktor", "at": [0.9, -1], "face": 200, "pose": "sit_lean"}
       ],
       "fx": [
         {"type": "dust", "n": 300, "box": [6, 3, 12], "opacity": 0.25}
       ],
-      "cam": {"type": "keys", "on": "doktor", "keys": [{"t": 0, "pos": [1.9, 1.75, 7.3], "look": [-0.4, 0.6, -5], "fov": 44}, {"t": 7, "pos": [1.7, 1.7, 6.8], "look": [-0.4, 0.6, -5], "fov": 44}]},
-      "exposure": 0.85,
-      "fill": 0.12,
+      "cam": {"type": "keys", "on": "doktor", "keys": [{"t": 0, "pos": [1.3, 2.3, 7.2], "look": [-0.2, 0.5, -4], "fov": 46}, {"t": 7, "pos": [1.15, 2.2, 6.6], "look": [-0.2, 0.5, -4], "fov": 46}]},
+      "exposure": 0.7,
+      "fill": 0.1,
       "subs": [
         {"t": 0.4, "d": 6.3, "who": "narrator", "en": "In Erzurum typhus spread among the survivors. It killed soldiers, civilians, doctors and nurses.", "tr": "Erzurum’da tifüs, kurtulanların arasında yayıldı. Askerleri, sivilleri, doktorları ve hemşireleri öldürdü."}
+      ],
+      "grade": "lamp",
+      "props": [
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -6.4], "face": 90, "blanket": "#5a5448", "seed": 1},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -4.8], "face": 90, "blanket": "#3e3c36", "seed": 2},
+        {"type": "bed", "kind": "straw", "occupied": false, "coat": true, "at": [-3.25, -3.2], "face": 90, "blanket": "#4a4438", "seed": 3},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -1.6], "face": 90, "blanket": "#4e4a40", "seed": 4},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 0], "face": 90, "blanket": "#5a5448", "seed": 5},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 1.6], "face": 90, "blanket": "#3e3c36", "seed": 6},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 3.2], "face": 90, "blanket": "#4a4438", "seed": 7},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 4.8], "face": 90, "blanket": "#4e4a40", "seed": 8},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -6.4], "face": -90, "blanket": "#5a5448", "seed": 9},
+        {"type": "bed", "kind": "straw", "occupied": false, "coat": true, "at": [3.25, -4.8], "face": -90, "blanket": "#3e3c36", "seed": 10},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -3.2], "face": -90, "blanket": "#4a4438", "seed": 11},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -1.6], "face": -90, "blanket": "#4e4a40", "seed": 12},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 0], "face": -90, "blanket": "#5a5448", "seed": 13},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 1.6], "face": -90, "blanket": "#3e3c36", "seed": 14},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 3.2], "face": -90, "blanket": "#4a4438", "seed": 15},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 4.8], "face": -90, "blanket": "#4e4a40", "seed": 16}
       ]
     },
     {
       "dur": 8,
-      "set": {"type": "room", "style": "ward", "time": "night", "weather": "snow", "straw": true, "school": true, "occupancy": 0.9},
+      "set": {"type": "room", "style": "ward", "time": "night", "weather": "snow", "straw": true, "school": true, "override": {"wall": 9340534, "ceiling": 7235676}},
       "props": [
-        {"type": "bed", "id": "empty", "kind": "straw", "occupied": false, "coat": true, "at": [-3.1, 1.2], "face": 90, "blanket": "#4e4a40"}
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -6.4], "face": 90, "blanket": "#5a5448", "seed": 1},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -4.8], "face": 90, "blanket": "#3e3c36", "seed": 2},
+        {"type": "bed", "kind": "straw", "occupied": false, "coat": true, "at": [-3.25, -3.2], "face": 90, "blanket": "#4a4438", "seed": 3},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, -1.6], "face": 90, "blanket": "#4e4a40", "seed": 4},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 0], "face": 90, "blanket": "#5a5448", "seed": 5},
+        {"type": "bed", "id": "empty", "kind": "straw", "occupied": false, "coat": true, "at": [-3.25, 1.6], "face": 90, "blanket": "#4e4a40", "seed": 6},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 3.2], "face": 90, "blanket": "#4a4438", "seed": 7},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [-3.25, 4.8], "face": 90, "blanket": "#4e4a40", "seed": 8},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -6.4], "face": -90, "blanket": "#5a5448", "seed": 9},
+        {"type": "bed", "kind": "straw", "occupied": false, "coat": true, "at": [3.25, -4.8], "face": -90, "blanket": "#3e3c36", "seed": 10},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -3.2], "face": -90, "blanket": "#4a4438", "seed": 11},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, -1.6], "face": -90, "blanket": "#4e4a40", "seed": 12},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 0], "face": -90, "blanket": "#5a5448", "seed": 13},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 1.6], "face": -90, "blanket": "#3e3c36", "seed": 14},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 3.2], "face": -90, "blanket": "#4a4438", "seed": 15},
+        {"type": "bed", "kind": "straw", "occupied": true, "coat": false, "at": [3.25, 4.8], "face": -90, "blanket": "#4e4a40", "seed": 16}
       ],
       "actors": [
-        {"id": "nurse", "at": [-2.2, -2.4], "face": 250, "pose": "kneel"}
+        {"id": "nurse", "at": [-2.1, -1.7], "face": 250, "pose": "kneel"}
       ],
-      "cam": {"type": "keys", "on": "empty", "keys": [{"t": 0, "pos": [-1.6, 0.95, 2.2], "look": [-3.1, 0.15, 0.9], "fov": 38}, {"t": 8, "pos": [-1.75, 0.85, 1.95], "look": [-3.1, 0.15, 0.9], "fov": 38}]},
+      "cam": {"type": "keys", "on": "empty", "keys": [{"t": 0, "pos": [-1.3, 1.05, 3.3], "look": [-3.2, 0.15, 1.4], "fov": 38}, {"t": 8, "pos": [-1.5, 0.9, 2.95], "look": [-3.2, 0.15, 1.4], "fov": 38}]},
       "key": {"on": "empty", "side": "right", "color": 16757872, "power": 5},
-      "exposure": 0.85,
-      "fill": 0.12,
+      "exposure": 0.7,
+      "fill": 0.1,
       "subs": [
-        {"t": 0.4, "d": 7.3, "who": "narrator", "en": "On 12 February it killed the new army commander, Hafız Hakkı Pasha. Between 60, 000 and 90, 000 men had been lost.", "tr": "12 Şubat’ta ordunun yeni komutanı Hafız Hakkı Paşa’yı da aldı. Kaybedilen asker sayısı 60 ile 90 bin arasındaydı."}
-      ]
+        {"t": 0.4, "d": 7.3, "who": "narrator", "en": "On 12 February it killed the new army commander, Hafız Hakkı Pasha. Between 60,000 and 90,000 men had been lost.", "tr": "12 Şubat’ta ordunun yeni komutanı Hafız Hakkı Paşa’yı da aldı. Kaybedilen asker sayısı 60 ile 90 bin arasındaydı."}
+      ],
+      "grade": "lamp"
     },
     {
       "dur": 4,
@@ -285,14 +332,14 @@
       "key": {"on": "churchill", "side": "left", "color": 16767136, "power": 7},
       "subs": [
         {"t": 0.4, "d": 2.4, "who": "caption", "en": "War Council, 13 January:", "tr": "Savaş Konseyi, 13 Ocak:"},
-        {"t": 2.9, "d": 8, "who": "caption", "en": "“Prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective.”", "tr": "“Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlansın.”", "src": "War Council minutes, 13 January 1915; Dardanelles Commission, First Report (1917)"}
+        {"t": 2.9, "d": 8, "who": "caption", "en": "“…prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective.”", "tr": "“Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlansın.”", "src": "War Council minutes, 13 January 1915; Dardanelles Commission, First Report (1917)"}
       ],
       "exposure": 1.1
     },
     {
       "dur": 5.8,
       "set": {"type": "map", "view": "table", "map": {"region": "straits", "title": {"en": "The Dardanelles, January 1915", "tr": "Çanakkale Boğazı, Ocak 1915"}, "names": [{"at": [25.85, 39.75], "en": "AEGEAN SEA", "tr": "EGE DENİZİ", "size": 0.8, "spaced": true}, {"at": [28.1, 40.72], "en": "SEA OF MARMARA", "tr": "MARMARA DENİZİ", "size": 0.8, "spaced": true}], "cities": ["constantinople", "canakkale", "gallipoli"], "pins": [{"at": "canakkale", "t": 1.2}, {"at": "constantinople", "t": 3.6}], "lines": [{"pts": [[25.8, 39.9], [26.18, 40.03], [26.38, 40.14], [26.62, 40.36], [27.3, 40.62], [28.4, 40.9], "constantinople"], "style": "arrow", "color": "red", "t0": 0.8, "t1": 4.4}]}},
-      "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.9, 1.95, 1.3], "look": [0, 0.9, 0], "fov": 34}, {"t": 5.8, "pos": [0.55, 1.75, 1], "look": [-0.1, 0.9, 0], "fov": 34}]},
+      "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0.25, 2.35, 0.95], "look": [0, 0.9, 0.05], "fov": 36}, {"t": 5.8, "pos": [0.2, 2.15, 0.8], "look": [0, 0.9, 0.05], "fov": 36}]},
       "subs": [
         {"t": 0.4, "d": 3.6, "who": "narrator", "en": "Britain’s answer would be the Dardanelles.", "tr": "İngiltere’nin cevabı Çanakkale olacaktı."}
       ],

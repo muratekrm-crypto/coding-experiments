@@ -1,0 +1,2342 @@
+{
+ "id": "1915-10",
+ "title": {
+  "en": "The Last Charge at Belgrade",
+  "tr": "Belgrad'da Son Hücum"
+ },
+ "grade": "lamp",
+ "poster": 9.2,
+ "cast": {
+  "gavrilovic": {
+   "name": {
+    "en": "Major Dragutin Gavrilović",
+    "tr": "Binbaşı Dragutin Gavriloviç"
+   },
+   "coat": "#5a5a4a",
+   "trousers": "#4e4e40",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "flatcap",
+   "hatColor": "#4a4a3c",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#1c1612",
+   "build": 0.9,
+   "height": 1.78,
+   "right": "pistol",
+   "face": {
+    "long": 1.06,
+    "width": 0.94,
+    "cheek": 1.1,
+    "jaw": 1.02,
+    "age": 0.15
+   }
+  },
+  "serb": {
+   "ref": "soldier-serbian"
+  },
+  "gunner": {
+   "ref": "soldier-german-1914",
+   "right": "shell",
+   "pack": false
+  },
+  "gunofficer": {
+   "ref": "soldier-german-1914",
+   "right": "binoculars",
+   "pack": false,
+   "strap": true,
+   "skirt": "greatcoat"
+  },
+  "austrian": {
+   "ref": "soldier-austrian",
+   "right": false,
+   "pack": false
+  },
+  "german": {
+   "ref": "soldier-german-1914"
+  },
+  "woman": {
+   "ref": "woman",
+   "coat": "#2a2624",
+   "skirtColor": "#262220",
+   "hat": "none"
+  },
+  "oldman": {
+   "ref": "civilian",
+   "hat": "flatcap",
+   "mustache": "walrus",
+   "hairColor": "#b8b4ac",
+   "face": {
+    "age": 0.85
+   }
+  },
+  "austrian2": {
+   "ref": "soldier-austrian"
+  }
+ },
+ "sources": [
+  "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers; widely reproduced in Serbian histories, with slight variations"
+ ],
+ "shots": [
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "night",
+    "weather": "overcast",
+    "moon": 0
+   },
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      300,
+      62,
+      -380
+     ],
+     "t": 1,
+     "size": 4,
+     "flash": 0.14,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      200,
+      50,
+      -360
+     ],
+     "t": 2.7,
+     "size": 3.5,
+     "flash": 0.12,
+     "shake": 0
+    },
+    {
+     "type": "fire",
+     "at": [
+      265,
+      42,
+      -330
+     ],
+     "power": 300,
+     "range": 260
+    },
+    {
+     "type": "fire",
+     "at": [
+      330,
+      50,
+      -336
+     ],
+     "power": 260,
+     "range": 240
+    },
+    {
+     "type": "fire",
+     "at": [
+      160,
+      30,
+      -312
+     ],
+     "power": 260,
+     "range": 240
+    },
+    {
+     "type": "smoke",
+     "at": [
+      265,
+      50,
+      -335
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 8,
+     "rise": 3,
+     "life": 16,
+     "opacity": 0.55,
+     "wind": 1.4,
+     "color0": "#1a1614",
+     "color1": "#5a504a"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      160,
+      40,
+      -315
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 8,
+     "rise": 3,
+     "life": 16,
+     "opacity": 0.5,
+     "wind": 1.4,
+     "color0": "#1a1614",
+     "color1": "#5a504a",
+     "seed": 9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kalemegdan",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       120,
+       3,
+       20
+      ],
+      "look": [
+       270,
+       34,
+       -400
+      ],
+      "fov": 21
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       124,
+       3,
+       14
+      ],
+      "look": [
+       272,
+       34,
+       -400
+      ],
+      "fov": 21
+     }
+    ]
+   },
+   "grade": "night",
+   "title": {
+    "t": 0.4,
+    "d": 4,
+    "en": "The Last Charge at Belgrade",
+    "tr": "Belgrad'da Son Hücum",
+    "sub": {
+     "en": "Belgrade, 6 October 1915",
+     "tr": "Belgrad, 6 Ekim 1915"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "forest",
+    "place": "fields",
+    "season": "autumn",
+    "time": "dusk",
+    "weather": "overcast",
+    "sunDir": [
+     0.15,
+     0.03,
+     -1
+    ],
+    "poplars": false,
+    "mist": false,
+    "trees": 900,
+    "haystacks": 4
+   },
+   "actors": [
+    {
+     "id": "gunner",
+     "at": [
+      1.7,
+      1.9
+     ],
+     "face": 200,
+     "pose": "carry"
+    },
+    {
+     "id": "gunner2",
+     "as": "gunner",
+     "at": [
+      -1.5,
+      1.5
+     ],
+     "face": 160,
+     "pose": "crouch",
+     "look": {
+      "right": false
+     }
+    },
+    {
+     "id": "gunofficer",
+     "at": [
+      3.4,
+      3.6
+     ],
+     "face": 195,
+     "pose": "binoculars"
+    },
+    {
+     "id": "austrian",
+     "at": [
+      -8.4,
+      5
+     ],
+     "face": 185,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "howitzer",
+     "id": "h1",
+     "kind": "21cm",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "elev": 42,
+     "fire": [
+      1.6,
+      5
+     ]
+    },
+    {
+     "type": "howitzer",
+     "id": "h2",
+     "kind": "howitzer",
+     "at": [
+      -10,
+      2.5
+     ],
+     "face": 185,
+     "elev": 40,
+     "fire": [
+      3.2,
+      7.4
+     ]
+    },
+    {
+     "type": "shells",
+     "at": [
+      2.6,
+      1.2
+     ]
+    },
+    {
+     "type": "crate",
+     "at": [
+      -2.8,
+      2.6
+     ],
+     "size": 0.6
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 400,
+     "span": 900,
+     "n": 30,
+     "glow": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "h1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7.8,
+       0.75,
+       0.2
+      ],
+      "look": [
+       -1,
+       1.9,
+       -1.8
+      ],
+      "fov": 31
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       7.3,
+       0.75,
+       0.5
+      ],
+      "look": [
+       -1,
+       2,
+       -1.8
+      ],
+      "fov": 31
+     }
+    ]
+   },
+   "exposure": 0.6,
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "Germany, Austria-Hungary and Bulgaria have agreed to crush Serbia. Field Marshal August von Mackensen is in command.",
+     "tr": "Almanya, Avusturya-Macaristan ve Bulgaristan Sırbistan'ı ezmekte anlaştı. Komuta Mareşal August von Mackensen'de."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "night",
+    "weather": "overcast",
+    "moon": 0
+   },
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      330,
+      60,
+      -390
+     ],
+     "t": 0.6,
+     "size": 4.5,
+     "flash": 0.15,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      250,
+      50,
+      -360
+     ],
+     "t": 2.2,
+     "size": 4,
+     "flash": 0.12,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      390,
+      56,
+      -420
+     ],
+     "t": 3.6,
+     "size": 4,
+     "flash": 0.12,
+     "shake": 0
+    },
+    {
+     "type": "fire",
+     "at": [
+      265,
+      42,
+      -330
+     ],
+     "power": 300,
+     "range": 260
+    },
+    {
+     "type": "fire",
+     "at": [
+      330,
+      50,
+      -336
+     ],
+     "power": 260,
+     "range": 240
+    },
+    {
+     "type": "fire",
+     "at": [
+      160,
+      30,
+      -312
+     ],
+     "power": 260,
+     "range": 240
+    },
+    {
+     "type": "smoke",
+     "at": [
+      265,
+      50,
+      -335
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 8,
+     "rise": 3,
+     "life": 16,
+     "opacity": 0.55,
+     "wind": 1.4,
+     "color0": "#1a1614",
+     "color1": "#5a504a"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      160,
+      40,
+      -315
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 8,
+     "rise": 3,
+     "life": 16,
+     "opacity": 0.5,
+     "wind": 1.4,
+     "color0": "#1a1614",
+     "color1": "#5a504a",
+     "seed": 9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kalemegdan",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       230,
+       3,
+       30
+      ],
+      "look": [
+       320,
+       40,
+       -400
+      ],
+      "fov": 15
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       232,
+       3,
+       22
+      ],
+      "look": [
+       320,
+       41,
+       -400
+      ],
+      "fov": 14
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "Hundreds of guns open fire on the Serbian capital.",
+     "tr": "Yüzlerce top Sırp başkentine ateş açıyor."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "city",
+    "city": "belgrade",
+    "time": "dawn",
+    "weather": "overcast",
+    "fogDensity": 0.0026
+   },
+   "props": [
+    {
+     "type": "boat",
+     "id": "b",
+     "kind": "cutter",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "speed": 2,
+     "men": 0,
+     "oars": false
+    },
+    {
+     "type": "tow",
+     "id": "t1",
+     "at": [
+      4,
+      -34
+     ],
+     "face": 180,
+     "speed": 2,
+     "boats": 3,
+     "hat": "cap"
+    },
+    {
+     "type": "tow",
+     "id": "t2",
+     "at": [
+      -38,
+      -56
+     ],
+     "face": 181,
+     "speed": 2,
+     "boats": 4,
+     "hat": "cap",
+     "seed": 7
+    },
+    {
+     "type": "boat",
+     "id": "b3",
+     "kind": "whaler",
+     "at": [
+      22,
+      -20
+     ],
+     "face": 178,
+     "speed": 1.8,
+     "men": 10,
+     "hat": "cap",
+     "rifles": true,
+     "rowers": true,
+     "rowing": true,
+     "seed": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      9,
+      0,
+      -30
+     ],
+     "t": 1.4,
+     "size": 0.45
+    },
+    {
+     "type": "splash",
+     "at": [
+      -7,
+      0,
+      -44
+     ],
+     "t": 3,
+     "size": 0.5
+    },
+    {
+     "type": "splash",
+     "at": [
+      14,
+      0,
+      -60
+     ],
+     "t": 4.6,
+     "size": 0.45
+    },
+    {
+     "type": "smoke",
+     "at": [
+      150,
+      20,
+      -330
+     ],
+     "n": 40,
+     "size0": 1200,
+     "size1": 5200,
+     "spread": 30,
+     "rise": 1.5,
+     "life": 16,
+     "opacity": 0.45,
+     "wind": 1.2,
+     "color0": "#3a3634",
+     "color1": "#8a8480"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "b",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       1.5,
+       7
+      ],
+      "look": [
+       0,
+       1.4,
+       -20
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       1,
+       1.5,
+       -6.2
+      ],
+      "look": [
+       0,
+       1.4,
+       -33.2
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "Before dawn the infantry crosses in pontoons and boats, into the fire of Serbian rifles.",
+     "tr": "Şafaktan önce piyade dubalar ve kayıklarla, Sırp tüfeklerinin ateşine doğru nehri geçiyor."
+    }
+   ],
+   "actors": [
+    {
+     "id": "german",
+     "attach": {
+      "to": "b",
+      "seat": [
+       -0.5,
+       0,
+       0
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    },
+    {
+     "id": "g2",
+     "as": "german",
+     "attach": {
+      "to": "b",
+      "seat": [
+       0.5,
+       0,
+       0
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    },
+    {
+     "id": "g3",
+     "as": "austrian2",
+     "attach": {
+      "to": "b",
+      "seat": [
+       -0.5,
+       0,
+       -1.47
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    },
+    {
+     "id": "g4",
+     "as": "austrian2",
+     "attach": {
+      "to": "b",
+      "seat": [
+       0.5,
+       0,
+       -1.47
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    },
+    {
+     "id": "g5",
+     "as": "german",
+     "attach": {
+      "to": "b",
+      "seat": [
+       -0.5,
+       0,
+       1.47
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    },
+    {
+     "id": "g6",
+     "as": "austrian2",
+     "attach": {
+      "to": "b",
+      "seat": [
+       0.5,
+       0,
+       1.47
+      ],
+      "face": 0
+     },
+     "pose": "sit"
+    }
+   ],
+   "exposure": 1
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "dawn",
+    "weather": "overcast",
+    "river": true,
+    "riverW": 120,
+    "ruin": 0.4,
+    "vista": false
+   },
+   "actors": [
+    {
+     "id": "serb",
+     "at": [
+      -3.2,
+      9.2
+     ],
+     "face": 5,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      -1.8,
+      9.3
+     ],
+     "face": -5,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "serb3",
+     "as": "serb",
+     "at": [
+      1.9,
+      9.2
+     ],
+     "face": 10,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "serb4",
+     "as": "serb",
+     "at": [
+      3.4,
+      9.1
+     ],
+     "face": 0,
+     "pose": "rifle_aim"
+    }
+   ],
+   "props": [
+    {
+     "type": "mg",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      0.1,
+      9
+     ],
+     "face": 0,
+     "burst": [
+      [
+       0.8,
+       2.4
+      ],
+      [
+       3.6,
+       5
+      ]
+     ]
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      -2.5,
+      9.9
+     ],
+     "n": 8,
+     "rows": 2
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      2.6,
+      9.9
+     ],
+     "n": 8,
+     "rows": 2,
+     "seed": 3
+    }
+   ],
+   "fx": [
+    {
+     "type": "splash",
+     "at": [
+      4,
+      -4,
+      40
+     ],
+     "t": 1.2,
+     "size": 0.4
+    },
+    {
+     "type": "splash",
+     "at": [
+      -10,
+      -4,
+      55
+     ],
+     "t": 3.1,
+     "size": 0.45
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      -2,
+      60
+     ],
+     "n": 40,
+     "size0": 1200,
+     "size1": 5000,
+     "spread": 30,
+     "rise": 0.5,
+     "life": 16,
+     "opacity": 0.5,
+     "wind": 1,
+     "color0": "#5a5652",
+     "color1": "#9a948c"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "serb2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -5.4,
+       1.75,
+       5.2
+      ],
+      "look": [
+       3,
+       1.1,
+       30
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7,
+      "pos": [
+       -5,
+       1.75,
+       5.6
+      ],
+      "look": [
+       3,
+       1.1,
+       30
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "dawn",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "By nightfall the invaders cling to the Serbian bank, and the fighting moves into the streets.",
+     "tr": "Akşama doğru istilacılar Sırp kıyısına tutunmuş, çarpışmalar sokaklara taşınmıştır."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "vista": "kalemegdan",
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "gavrilovic",
+     "at": [
+      -2,
+      0.4
+     ],
+     "face": 95,
+     "pose": "crouch"
+    },
+    {
+     "id": "serb",
+     "at": [
+      0.6,
+      -1.2
+     ],
+     "face": -80,
+     "pose": "crouch"
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      1.4,
+      0.3
+     ],
+     "face": -100,
+     "pose": "kneel"
+    },
+    {
+     "id": "serb3",
+     "as": "serb",
+     "at": [
+      0.4,
+      1.8
+     ],
+     "face": -120,
+     "pose": "crouch"
+    },
+    {
+     "id": "serb4",
+     "as": "serb",
+     "at": [
+      2.4,
+      2.4
+     ],
+     "face": -110,
+     "pose": "kneel"
+    },
+    {
+     "id": "serb5",
+     "as": "serb",
+     "at": [
+      2.2,
+      -2.2
+     ],
+     "face": -70,
+     "pose": "crouch"
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      -4.6,
+      -1.2
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -4.2,
+      2.6
+     ],
+     "seed": 3
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "horses": 0,
+     "driver": false,
+     "at": [
+      -4.8,
+      0.8
+     ],
+     "face": 10,
+     "tilt": [
+      0,
+      80
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -20,
+      2,
+      -3
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 10,
+     "rise": 1.2,
+     "life": 14,
+     "opacity": 0.45,
+     "wind": 0.6,
+     "color0": "#4a4642",
+     "color1": "#8a847c"
+    },
+    {
+     "type": "dust"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      4,
+      1,
+      -9
+     ],
+     "n": 30,
+     "size0": 600,
+     "size1": 3000,
+     "spread": 6,
+     "rise": 0.8,
+     "life": 12,
+     "opacity": 0.35,
+     "wind": 0.5,
+     "color0": "#5a5650",
+     "color1": "#9a948c",
+     "seed": 4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gavrilovic",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7.5,
+       3,
+       6.5
+      ],
+      "look": [
+       -3,
+       0.9,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       7,
+       2.8,
+       6
+      ],
+      "look": [
+       -3,
+       0.9,
+       0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "overcast",
+   "exposure": 0.65
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "vista": "kalemegdan",
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "gavrilovic",
+     "at": [
+      -2,
+      0.4
+     ],
+     "face": 95,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 0.2,
+       "pose": "stand",
+       "dur": 0.9
+      },
+      {
+       "t": 1.4,
+       "pose": "speak",
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "id": "serb",
+     "at": [
+      0.6,
+      -1.2
+     ],
+     "face": -80,
+     "pose": "crouch",
+     "lookAt": "gavrilovic"
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      1.4,
+      0.3
+     ],
+     "face": -100,
+     "pose": "kneel",
+     "lookAt": "gavrilovic"
+    },
+    {
+     "id": "serb3",
+     "as": "serb",
+     "at": [
+      0.4,
+      1.8
+     ],
+     "face": -120,
+     "pose": "crouch",
+     "lookAt": "gavrilovic"
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      -4.6,
+      -1.2
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -4.2,
+      2.6
+     ],
+     "seed": 3
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "horses": 0,
+     "driver": false,
+     "at": [
+      -4.8,
+      0.8
+     ],
+     "face": 10,
+     "tilt": [
+      0,
+      80
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -20,
+      2,
+      -3
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 10,
+     "rise": 1.2,
+     "life": 14,
+     "opacity": 0.45,
+     "wind": 0.6,
+     "color0": "#4a4642",
+     "color1": "#8a847c"
+    }
+   ],
+   "cam": {
+    "type": "cowboy",
+    "on": "gavrilovic",
+    "angle": 20,
+    "elev": -9,
+    "fov": 36,
+    "move": "push",
+    "amount": 0.3,
+    "shake": 0.05
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 5.2,
+     "who": "gavrilovic",
+     "en": "Soldiers, heroes! The Supreme Command has erased our regiment from its records.",
+     "tr": "Askerler, kahramanlar! Yüksek Komuta alayımızı kadrolardan sildi.",
+     "src": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers; widely reproduced in Serbian histories, with slight variations"
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "vista": "kalemegdan",
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "gavrilovic",
+     "at": [
+      -2,
+      0.4
+     ],
+     "face": 95,
+     "pose": "speak"
+    },
+    {
+     "id": "serb",
+     "at": [
+      0.6,
+      -1.2
+     ],
+     "face": -80,
+     "pose": "crouch",
+     "lookAt": "gavrilovic"
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      1.4,
+      0.3
+     ],
+     "face": -100,
+     "pose": "kneel",
+     "lookAt": "gavrilovic"
+    },
+    {
+     "id": "serb3",
+     "as": "serb",
+     "at": [
+      0.4,
+      1.8
+     ],
+     "face": -120,
+     "pose": "crouch",
+     "lookAt": "gavrilovic"
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      -4.6,
+      -1.2
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -4.2,
+      2.6
+     ],
+     "seed": 3
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "horses": 0,
+     "driver": false,
+     "at": [
+      -4.8,
+      0.8
+     ],
+     "face": 10,
+     "tilt": [
+      0,
+      80
+     ]
+    }
+   ],
+   "cam": {
+    "type": "ots",
+    "on": "gavrilovic",
+    "from": "serb2",
+    "side": "left",
+    "fov": 36
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "gavrilovic",
+     "en": "Our regiment has been sacrificed for the honour of Belgrade and the Fatherland.",
+     "tr": "Alayımız Belgrad'ın ve vatanın şerefi için feda edildi.",
+     "src": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers; widely reproduced in Serbian histories, with slight variations"
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.7,
+    "vista": "kalemegdan",
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "gavrilovic",
+     "at": [
+      -2,
+      0.4
+     ],
+     "face": 95,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 4.7,
+       "pose": "point",
+       "dur": 0.7
+      }
+     ],
+     "look": {
+      "right": false
+     }
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      1.4,
+      0.3
+     ],
+     "face": -100,
+     "pose": "kneel",
+     "lookAt": "gavrilovic"
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      -4.6,
+      -1.2
+     ]
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "horses": 0,
+     "driver": false,
+     "at": [
+      -4.8,
+      0.8
+     ],
+     "face": 10,
+     "tilt": [
+      0,
+      80
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -20,
+      2,
+      -3
+     ],
+     "n": 40,
+     "size0": 900,
+     "size1": 4200,
+     "spread": 10,
+     "rise": 1.2,
+     "life": 14,
+     "opacity": 0.45,
+     "wind": 0.6,
+     "color0": "#4a4642",
+     "color1": "#8a847c"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "gavrilovic",
+    "angle": -18,
+    "elev": -5,
+    "move": "push",
+    "amount": 0.4,
+    "shake": 0.05
+   },
+   "key": {
+    "on": "gavrilovic",
+    "side": "left",
+    "angle": 60,
+    "elev": 20,
+    "power": 1.4
+   },
+   "fill": 0.12,
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.8,
+     "who": "gavrilovic",
+     "en": "You no longer need to worry about your lives: they no longer exist. So, forward to glory!",
+     "tr": "Artık canlarınız için kaygılanmanıza gerek yok: onlar artık yok. Öyleyse ileri, şana doğru!",
+     "src": "Gavrilović's address of 7 October 1915, as recorded by surviving soldiers; widely reproduced in Serbian histories, with slight variations"
+    }
+   ],
+   "exposure": 0.85
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "dusk",
+    "weather": "overcast",
+    "ruin": 0.8,
+    "vista": false,
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "serb",
+     "at": [
+      -10,
+      -1.5
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.2,
+       "run": [
+        [
+         6,
+         -1
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    },
+    {
+     "id": "serb2",
+     "as": "serb",
+     "at": [
+      -12.5,
+      0.6
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.5,
+       "run": [
+        [
+         4,
+         1
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    },
+    {
+     "id": "serb3",
+     "as": "serb",
+     "at": [
+      -14,
+      2.5
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.9,
+       "run": [
+        [
+         3,
+         2.6
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    },
+    {
+     "id": "gavrilovic",
+     "at": [
+      -11.5,
+      -3.2
+     ],
+     "face": 90,
+     "pose": "point",
+     "acts": [
+      {
+       "t": 0.3,
+       "run": [
+        [
+         5,
+         -3
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    },
+    {
+     "id": "serb4",
+     "as": "serb",
+     "at": [
+      -16,
+      -0.8
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 1.3,
+       "run": [
+        [
+         1,
+         -0.6
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    },
+    {
+     "id": "serb5",
+     "as": "serb",
+     "at": [
+      -17.5,
+      1.6
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 1.6,
+       "run": [
+        [
+         0,
+         1.8
+        ]
+       ],
+       "speed": 2.6
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      2,
+      -4.6
+     ]
+    },
+    {
+     "type": "rubble",
+     "at": [
+      -6,
+      4.8
+     ],
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -26,
+      3,
+      -9
+     ],
+     "power": 60,
+     "range": 45
+    },
+    {
+     "type": "fire",
+     "at": [
+      -34,
+      5,
+      9
+     ],
+     "power": 60,
+     "range": 45
+    },
+    {
+     "type": "fire",
+     "at": [
+      -45,
+      2,
+      -2
+     ],
+     "power": 50,
+     "range": 45
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -30,
+      6,
+      0
+     ],
+     "n": 40,
+     "size0": 1200,
+     "size1": 5200,
+     "spread": 10,
+     "rise": 2,
+     "life": 14,
+     "opacity": 0.55,
+     "wind": 0.8,
+     "color0": "#1a1614",
+     "color1": "#4a403c"
+    },
+    {
+     "type": "embers",
+     "center": [
+      -20,
+      4,
+      0
+     ],
+     "box": [
+      30,
+      10,
+      16
+     ],
+     "n": 260,
+     "opacity": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "serb",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7,
+       0.6,
+       2.6
+      ],
+      "look": [
+       -20,
+       2.8,
+       -0.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       7.6,
+       0.6,
+       3
+      ],
+      "look": [
+       -20,
+       3,
+       -0.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "fire",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "The charge throws the enemy back towards the river. Gavrilović falls, badly wounded, but survives.",
+     "tr": "Hücum düşmanı nehre doğru geri atıyor. Gavrilović ağır yaralanarak düşüyor, ama sağ kalacak."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "dusk",
+    "weather": "overcast",
+    "ruin": 0.8,
+    "vista": false,
+    "clutter": 0.6
+   },
+   "actors": [
+    {
+     "id": "gavrilovic",
+     "at": [
+      -6,
+      -1
+     ],
+     "face": 90,
+     "pose": "point",
+     "acts": [
+      {
+       "t": 0,
+       "run": [
+        [
+         -1.5,
+         -0.8
+        ]
+       ],
+       "speed": 3
+      },
+      {
+       "t": 1.6,
+       "pose": "clutch",
+       "dur": 0.4
+      },
+      {
+       "t": 2.1,
+       "pose": "fallen",
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "serb",
+     "at": [
+      -9,
+      1.4
+     ],
+     "face": 90,
+     "pose": "rifle_charge",
+     "acts": [
+      {
+       "t": 0.3,
+       "run": [
+        [
+         -2.2,
+         0.4
+        ]
+       ],
+       "speed": 3
+      },
+      {
+       "t": 2.7,
+       "pose": "kneel",
+       "dur": 0.5
+      },
+      {
+       "t": 2.8,
+       "look": "gavrilovic"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "rubble",
+     "at": [
+      2,
+      -4.6
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -26,
+      3,
+      -9
+     ],
+     "power": 60,
+     "range": 45
+    },
+    {
+     "type": "fire",
+     "at": [
+      -34,
+      5,
+      9
+     ],
+     "power": 60,
+     "range": 45
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -30,
+      6,
+      0
+     ],
+     "n": 40,
+     "size0": 1200,
+     "size1": 5200,
+     "spread": 10,
+     "rise": 2,
+     "life": 14,
+     "opacity": 0.55,
+     "wind": 0.8,
+     "color0": "#1a1614",
+     "color1": "#4a403c"
+    },
+    {
+     "type": "embers",
+     "center": [
+      -12,
+      4,
+      0
+     ],
+     "box": [
+      30,
+      10,
+      16
+     ],
+     "n": 200,
+     "opacity": 0.8
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "gavrilovic",
+    "angle": 70,
+    "elev": 2,
+    "dist": 6.5,
+    "fov": 38,
+    "shake": 0.05
+   },
+   "grade": "fire",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "For two more days Belgrade is defended street by street.",
+     "tr": "Belgrad iki gün daha sokak sokak savunuluyor."
+    }
+   ]
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "street",
+    "style": "belgrade",
+    "time": "day",
+    "weather": "rain",
+    "ruin": 0.8,
+    "vista": "kalemegdan",
+    "clutter": 0.5
+   },
+   "actors": [
+    {
+     "id": "woman",
+     "at": [
+      6,
+      -9.3
+     ],
+     "face": 10,
+     "pose": "crossed"
+    },
+    {
+     "id": "oldman",
+     "at": [
+      3.8,
+      -9.5
+     ],
+     "face": 20,
+     "pose": "stand"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "id": "ger",
+     "styles": [
+      "german14"
+     ],
+     "n": 36,
+     "rows": {
+      "cols": 4,
+      "spacing": [
+       1,
+       1.4
+      ]
+     },
+     "at": [
+      -4,
+      -2.4
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ]
+     ],
+     "speed": 1.4
+    },
+    {
+     "type": "crowd",
+     "id": "aus",
+     "styles": [
+      "austrian"
+     ],
+     "n": 24,
+     "rows": {
+      "cols": 4,
+      "spacing": [
+       1,
+       1.4
+      ]
+     },
+     "at": [
+      -22,
+      -2.4
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ]
+     ],
+     "speed": 1.4,
+     "seed": 5
+    },
+    {
+     "type": "rubble",
+     "at": [
+      9,
+      5
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "rain"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -30,
+      4,
+      12
+     ],
+     "n": 30,
+     "size0": 1200,
+     "size1": 4800,
+     "spread": 8,
+     "rise": 1.2,
+     "life": 14,
+     "opacity": 0.4,
+     "wind": 0.6,
+     "color0": "#3a3634",
+     "color1": "#7a746c"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "woman",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10.5,
+       1.5,
+       -6.5
+      ],
+      "look": [
+       -10,
+       2.2,
+       -1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       10.2,
+       1.5,
+       -6.8
+      ],
+      "look": [
+       -10,
+       2.3,
+       -1.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.4,
+     "who": "caption",
+     "en": "9 October 1915: Belgrade falls.",
+     "tr": "9 Ekim 1915: Belgrad düşüyor."
+    },
+    {
+     "t": 3.1,
+     "d": 5,
+     "who": "narrator",
+     "en": "Five days later Bulgaria declares war. Serbia is now attacked from two sides.",
+     "tr": "Beş gün sonra Bulgaristan savaş ilan ediyor. Sırbistan artık iki yandan saldırı altında."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "weather": "fog",
+    "calm": true,
+    "amp": 0.1,
+    "coast": "both",
+    "width": 260,
+    "horizon": "cliffs",
+    "hillHeight": 160
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "tug",
+     "kind": "steamer",
+     "scale": 0.5,
+     "at": [
+      0,
+      -150
+     ],
+     "face": 0,
+     "speed": 3,
+     "lit": true,
+     "lights": true
+    },
+    {
+     "type": "boat",
+     "id": "barge1",
+     "kind": "cutter",
+     "length": 16,
+     "oars": false,
+     "men": 0,
+     "at": [
+      0,
+      -178
+     ],
+     "face": 0,
+     "speed": 3
+    },
+    {
+     "type": "boat",
+     "id": "barge2",
+     "kind": "cutter",
+     "length": 16,
+     "oars": false,
+     "men": 0,
+     "at": [
+      0,
+      -200
+     ],
+     "face": 0,
+     "speed": 3,
+     "seed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tug",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       3,
+       -100
+      ],
+      "look": [
+       0,
+       4,
+       -160
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       16,
+       3,
+       -92
+      ],
+      "look": [
+       0,
+       4,
+       -142
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "By the end of October the Central Powers have joined hands. The Danube is open.",
+     "tr": "Ekim sonunda İttifak Devletleri birleşmiştir. Tuna yolu açıktır."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "forest",
+    "place": "edge",
+    "time": "dusk",
+    "weather": "fog",
+    "rails": [
+     6
+    ],
+    "mist": false,
+    "season": "autumn"
+   },
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       6,
+       -40
+      ],
+      [
+       6,
+       300
+      ]
+     ],
+     "speed": 8,
+     "livery": "black",
+     "lit": true,
+     "y": 0.52,
+     "cars": [
+      {
+       "kind": "open",
+       "load": "crates"
+      },
+      {
+       "kind": "van"
+      },
+      {
+       "kind": "open",
+       "load": "crates"
+      },
+      {
+       "kind": "van"
+      },
+      {
+       "kind": "open",
+       "load": "crates"
+      },
+      {
+       "kind": "van"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "tr",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -24,
+       1.4,
+       4
+      ],
+      "look": [
+       6,
+       3.2,
+       -2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -24,
+       1.4,
+       7
+      ],
+      "look": [
+       6,
+       3.2,
+       8
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "exposure": 0.7,
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "German shells will soon reach the Ottoman guns at Gallipoli. For the Allies there, time has run out.",
+     "tr": "Alman mermileri yakında Çanakkale'deki Osmanlı toplarına ulaşacak. Oradaki İtilaf askerleri için zaman dolmuştur."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

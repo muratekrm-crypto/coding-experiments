@@ -1,0 +1,312 @@
+{
+  "id": "1915-02",
+  "title": {"en": "Night at the Canal", "tr": "Kanalda Gece"},
+  "poster": 27.5,
+  "cast": {
+    "cemal": {"ref": "cemal", "skirt": "greatcoat", "coat": "#4e4a3e"},
+    "kress": {"name": {"en": "Kress von Kressenstein", "tr": "Kress von Kressenstein"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "strap": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#4a4844", "mustache": "toothbrush", "hair": "short", "hairColor": "#8a7a6a", "build": 0.9, "height": 1.8, "face": {"long": 1.08, "age": 0.3}},
+    "asker": {"ref": "soldier-ottoman"},
+    "asker2": {"ref": "soldier-ottoman", "mustache": "chevron", "face": {"age": 0.1}},
+    "hamal": {"ref": "soldier-ottoman", "right": null, "mustache": "none", "face": {"age": 0.05}},
+    "kurmay": {"ref": "officer-ottoman", "name": {"en": "Staff officer", "tr": "Kurmay subay"}, "right": "pen", "left": "paper"},
+    "sepoy": {"name": {"en": "Indian soldier", "tr": "Hintli asker"}, "coat": "#8a7a58", "trousers": "#8a7a58", "skirt": "tunic", "belt": true, "collar": "low", "puttees": "#6a5e42", "hat": "turban", "hatColor": "#9a8a66", "mustache": "full", "beard": "full", "beardColor": "#1a1410", "hairColor": "#1a1410", "skin": "#8a5e40", "right": "rifle"},
+    "anzac": {"ref": "anzac", "right": null}
+  },
+  "sources": [
+
+  ],
+  "shots": [
+    {
+      "dur": 4.8,
+      "set": {"type": "desert", "terrain": "dunes", "time": "night", "weather": "clear", "sunDir": [-0.2, 1.1, 1], "dust": false},
+      "props": [
+        {"type": "crowd", "id": "col", "styles": ["ottoman"], "n": 50, "area": [-34, -2.5, 26, 2.5], "face": 90, "mode": "march", "seed": 3},
+        {"type": "camel", "at": [-20, 4], "path": [[-20, 4], [30, 4]], "speed": 1.1, "tack": "pack"},
+        {"type": "camel", "at": [-8, 4.2], "path": [[-8, 4.2], [40, 4.2]], "speed": 1.1, "tack": "pack"},
+        {"type": "camel", "at": [4, 3.8], "path": [[4, 3.8], [50, 3.8]], "speed": 1.1, "tack": "pack"},
+        {"type": "camel", "at": [16, 4], "path": [[16, 4], [60, 4]], "speed": 1.1, "tack": "pack"}
+      ],
+      "cam": {"type": "keys", "on": "col", "keys": [{"t": 0, "pos": [-8, 9, 30], "look": [6, 1, -6], "fov": 40}, {"t": 4.8, "pos": [-5, 10, 28.5], "look": [8, 1, -6], "fov": 40}]},
+      "title": {"t": 0.4, "d": 4.2, "en": "Night at the Canal", "tr": "Kanalda Gece", "sub": {"en": "Sinai Desert, January 1915.", "tr": "Sina Çölü, Ocak 1915."}},
+      "in": "fade",
+      "exposure": 1.15,
+      "gradeOverride": {"exposure": 0.72}
+    },
+    {
+      "dur": 8.4,
+      "set": {"type": "desert", "terrain": "dunes", "time": "night", "weather": "clear", "wells": [[0, -2, 0]], "sunDir": [1, 1.2, 0.5], "dust": false},
+      "props": [
+        {"type": "oillamp", "id": "lamp", "kind": "hurricane", "at": [1.3, -0.9], "power": 8, "range": 12, "flicker": true},
+        {"type": "camel", "at": [-4, -4.5], "face": 60, "head": "down", "tack": "pack"},
+        {"type": "camel", "at": [5.5, -7], "face": 300, "tack": "pack", "coat": "camelDark"},
+        {"type": "crowd", "id": "rest", "styles": ["ottoman"], "n": 18, "area": [-16, -16, 16, -10], "face": 170, "mode": "idle", "pose": "crouch", "seed": 4}
+      ],
+      "actors": [
+        {"id": "w1", "as": "asker", "at": [0.9, -1.1], "face": 210, "pose": "crouch", "lookAt": [0, 0.5, -2]},
+        {"id": "w2", "as": "asker2", "at": [-0.9, -1], "face": 145, "pose": "kneel", "lookAt": [0, 0.5, -2]},
+        {"id": "w3", "as": "asker", "at": [-2.3, -0.5], "face": 150, "pose": "stand", "lookAt": "w1"}
+      ],
+      "cam": {"type": "keys", "on": "w1", "keys": [{"t": 0, "pos": [3.4, 0.95, 2.6], "look": [0, 0.6, -2], "fov": 40}, {"t": 8.4, "pos": [3.1, 0.9, 2.3], "look": [0, 0.6, -2], "fov": 40}]},
+      "key": {"on": "w1", "side": "right", "color": 16756848, "power": 6},
+      "subs": [
+        {"t": 0.5, "d": 7.6, "who": "narrator", "en": "About 20,000 Ottoman soldiers crossed some 250 kilometres of desert, drinking from wells and cisterns prepared in advance.", "tr": "Yaklaşık 20.000 Osmanlı askeri, önceden hazırlanmış kuyu ve sarnıçlardan su içerek 250 kilometre kadar çöl geçti."}
+      ],
+      "exposure": 1.15,
+      "gradeOverride": {"exposure": 0.72}
+    },
+    {
+      "dur": 7.4,
+      "set": {"type": "desert", "terrain": "dunes", "time": "night", "weather": "clear", "sunDir": [0.3, 1, 1], "dust": false},
+      "props": [
+        {"type": "cart", "id": "wagon", "kind": "wagon", "horses": 0, "driver": false, "path": [[-9, 0.5], [4, 0.5]], "speed": 1},
+        {"type": "boat", "id": "pontoon", "kind": "whaler", "length": 6, "color": "#4a4e50", "oars": false, "wake": false, "y": 1.45, "path": [[-9, 0.5], [4, 0.5]], "speed": 1}
+      ],
+      "actors": [
+        {"id": "h1", "as": "hamal", "at": [-5.2, 0], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[2.2, 0]], "speed": 1}]},
+        {"id": "h2", "as": "hamal", "at": [-5.2, 1], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[2.2, 1]], "speed": 1}]},
+        {"id": "h3", "as": "asker", "at": [-3.8, 0], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[3.6, 0]], "speed": 1}]},
+        {"id": "h4", "as": "asker2", "at": [-3.8, 1], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[3.6, 1]], "speed": 1}]},
+        {"id": "h5", "as": "hamal", "at": [-2.4, 0], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[5, 0]], "speed": 1}]},
+        {"id": "h6", "as": "asker", "at": [-2.4, 1], "face": 90, "pose": "slump", "acts": [{"t": 0, "walk": [[5, 1]], "speed": 1}]}
+      ],
+      "cam": {"type": "keys", "on": "h3", "keys": [{"t": 0, "pos": [-3, 2.2, 9], "look": [-3, 0.8, 0], "fov": 38}, {"t": 7.4, "pos": [1.8, 2.2, 9], "look": [2, 0.8, 0], "fov": 38}]},
+      "subs": [
+        {"t": 0.4, "d": 6.7, "who": "narrator", "en": "They dragged metal pontoons with them. Their target was the Suez Canal, Britain’s lifeline to India.", "tr": "Yanlarında madenî dubaları sürüklüyorlardı. Hedefleri, İngiltere’nin Hindistan’a uzanan can damarı Süveyş Kanalı’ydı."}
+      ],
+      "exposure": 1.2,
+      "gradeOverride": {"exposure": 0.72}
+    },
+    {
+      "dur": 3.8,
+      "set": {"type": "desert", "terrain": "dunes", "time": "night", "weather": "clear", "sunDir": [-0.2, 1.3, -1], "dust": false},
+      "props": [
+        {"type": "horse", "id": "horse", "at": [1.6, -1.2], "face": 100, "coat": "darkbay", "tack": "riding"},
+        {"type": "crowd", "id": "col", "styles": ["ottoman"], "n": 30, "area": [-24, -20, 24, -13], "face": 90, "mode": "march", "seed": 5}
+      ],
+      "actors": [
+        {"id": "cemal", "attach": {"to": "horse"}, "pose": "ride", "lookAt": [-10, 1.6, -16]},
+        {"id": "kress", "at": [-0.4, 0.3], "face": 200, "pose": "binoculars"}
+      ],
+      "cam": {"type": "keys", "on": "cemal", "keys": [{"t": 0, "pos": [-2.6, 2.3, 5.2], "look": [1, 1.3, -2], "fov": 36}, {"t": 3.8, "pos": [-2.4, 2.25, 4.9], "look": [1, 1.3, -2], "fov": 36}]},
+      "key": {"on": "cemal", "side": "left", "color": 11583743, "power": 5},
+      "exposure": 1.2,
+      "gradeOverride": {"exposure": 0.72}
+    },
+    {
+      "dur": 4.4,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "night", "weather": "clear", "sunDir": [1, 1, 0.3], "dust": false},
+      "props": [
+        {"type": "boat", "id": "pontoon", "kind": "whaler", "length": 6, "color": "#4a4e50", "oars": false, "wake": false, "y": 1.72, "path": [[0, 3.6], [0, -1.2]], "speed": 1},
+        {"type": "crowd", "id": "bank", "styles": ["ottoman"], "n": 14, "area": [-14, -6, 14, -4], "face": 180, "mode": "idle", "pose": "crouch", "seed": 6},
+        {"type": "searchlight", "id": "slw", "at": [-70, 6, -88], "sweep": [[55, 3], [125, 3]], "period": 14, "power": 14000}
+      ],
+      "actors": [
+        {"id": "c1", "as": "hamal", "at": [-0.8, 1.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[-0.8, -3.2]], "speed": 1}]},
+        {"id": "c2", "as": "hamal", "at": [0.8, 1.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[0.8, -3.2]], "speed": 1}]},
+        {"id": "c3", "as": "asker", "at": [-0.8, 3.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[-0.8, -1.2]], "speed": 1}]},
+        {"id": "c4", "as": "asker2", "at": [0.8, 3.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[0.8, -1.2]], "speed": 1}]},
+        {"id": "c5", "as": "hamal", "at": [-0.8, 5.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[-0.8, 0.8]], "speed": 1}]},
+        {"id": "c6", "as": "asker", "at": [0.8, 5.6], "face": 180, "pose": "shoulder_arms", "acts": [{"t": 0, "walk": [[0.8, 0.8]], "speed": 1}]}
+      ],
+      "cam": {"type": "keys", "on": "pontoon", "keys": [{"t": 0, "pos": [1.9, 1.2, 9.5], "look": [0, 0.6, -40], "fov": 40}, {"t": 4.4, "pos": [1.7, 1.2, 8.6], "look": [0, 0.6, -40], "fov": 40}]},
+      "subs": [
+        {"t": 0.4, "d": 3.7, "who": "caption", "en": "Tussum, Suez Canal. Night of 2–3 February 1915.", "tr": "Tusun, Süveyş Kanalı. 2-3 Şubat 1915 gecesi."}
+      ],
+      "exposure": 1.3,
+      "gradeOverride": {"sat": 0.3}
+    },
+    {
+      "dur": 5.4,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "night", "weather": "clear", "sunDir": [-1, 1, 0.2], "dust": false},
+      "props": [
+        {"type": "boat", "id": "p1", "kind": "whaler", "length": 6, "color": "#3a3c3c", "rowing": true, "y": -2.35, "path": [[0, -13.4], [0, -16.8]], "speed": 0.62},
+        {"type": "oillamp", "id": "lamp", "kind": "hurricane", "at": [1.3, -10.9], "y": -1.97, "power": 5, "range": 8, "flicker": true},
+        {"type": "searchlight", "id": "slw", "at": [-70, 6, -88], "sweep": [[55, 3], [125, 3]], "period": 14, "power": 14000, "phase": 4}
+      ],
+      "actors": [
+        {"id": "k1", "as": "asker", "at": [-0.55, -10.7], "face": 180, "pose": "kneel", "lookAt": "p1", "acts": [{"t": 0, "walk": [[-0.55, -11.4]], "speed": 0.3}]},
+        {"id": "k2", "as": "hamal", "at": [0.6, -10.6], "face": 175, "pose": "crouch", "lookAt": "p1"},
+        {"id": "b1", "as": "asker2", "attach": {"to": "p1", "seat": [0.3, 0, 0.9], "face": 0}, "pose": "crouch"},
+        {"id": "b2", "as": "asker", "attach": {"to": "p1", "seat": [-0.3, 0, -0.4], "face": 0}, "pose": "crouch"}
+      ],
+      "cam": {"type": "keys", "on": "p1", "keys": [{"t": 0, "pos": [4.6, -1.15, -10.4], "look": [-1, -1.8, -13.4], "fov": 40}, {"t": 5.4, "pos": [4.3, -1.15, -10.6], "look": [-1, -1.9, -14.2], "fov": 40}]},
+      "subs": [
+        {"t": 0.5, "d": 4.4, "who": "narrator", "en": "In the small hours the first pontoons slid into the water.", "tr": "Gecenin ilerleyen saatlerinde ilk dubalar suya indirildi."}
+      ],
+      "exposure": 1.2,
+      "gradeOverride": {"sat": 0.3},
+      "key": {"on": "p1", "side": "right", "color": 16756848, "power": 9}
+    },
+    {
+      "dur": 6.9,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "night", "weather": "clear", "sunDir": [1, 0.9, 0.3], "dust": false},
+      "props": [
+        {"type": "sandbags", "at": [0, -81.6], "face": 0, "n": 16, "rows": 3, "army": "british"},
+        {"type": "gun", "id": "mg", "kind": "vickers", "army": "british", "at": [3.3, -82.6], "face": 0, "burst": [[0.8, 3], [4, 6.4]]},
+        {"type": "boat", "id": "p1", "kind": "whaler", "length": 6, "color": "#4a4e50", "rowing": true, "y": -2.35, "path": [[-6, -32], [-6, -42]], "speed": 1.2},
+        {"type": "boat", "id": "p2", "kind": "whaler", "length": 6, "color": "#4a4e50", "rowing": true, "y": -2.35, "path": [[8, -26], [8, -36]], "speed": 1.2},
+        {"type": "boat", "id": "p3", "kind": "whaler", "length": 6, "color": "#4a4e50", "rowing": true, "y": -2.35, "path": [[20, -36], [20, -45]], "speed": 1.1},
+        {"type": "searchlight", "id": "sl", "at": [46, 5, -86], "target": "p1", "power": 14000}
+      ],
+      "actors": [
+        {"id": "i1", "as": "sepoy", "at": [-2.4, -83.1], "face": 0, "pose": "rifle_aim"},
+        {"id": "i2", "as": "sepoy", "at": [-0.8, -83.2], "face": 5, "pose": "rifle_aim"},
+        {"id": "i3", "as": "sepoy", "at": [0.9, -83.1], "face": 355, "pose": "rifle_aim"},
+        {"id": "b1", "as": "asker", "attach": {"to": "p1", "seat": [0.35, 0, 1.5], "face": 0}, "pose": "crouch"},
+        {"id": "b2", "as": "asker2", "attach": {"to": "p1", "seat": [-0.35, 0, 0.3999999999999999], "face": 0}, "pose": "crouch"},
+        {"id": "b3", "as": "asker", "attach": {"to": "p1", "seat": [0.35, 0, -0.7000000000000002], "face": 0}, "pose": "crouch"},
+        {"id": "b4", "as": "asker", "attach": {"to": "p2", "seat": [0.35, 0, 1.5], "face": 0}, "pose": "crouch"},
+        {"id": "b5", "as": "asker2", "attach": {"to": "p2", "seat": [-0.35, 0, 0.3999999999999999], "face": 0}, "pose": "crouch"}
+      ],
+      "fx": [
+        {"type": "splash", "at": [-5, -2.4, -38], "t": 1.4, "size": 0.12},
+        {"type": "splash", "at": [7, -2.4, -33], "t": 2.2, "size": 0.12},
+        {"type": "splash", "at": [-7, -2.4, -41], "t": 3.1, "size": 0.12},
+        {"type": "splash", "at": [9, -2.4, -31], "t": 4.4, "size": 0.12},
+        {"type": "splash", "at": [-4.5, -2.4, -40], "t": 5.3, "size": 0.12}
+      ],
+      "cam": {"type": "keys", "on": "i2", "keys": [{"t": 0, "pos": [1.4, 1.35, -87.6], "look": [-1, -1.2, -30], "fov": 42}, {"t": 6.9, "pos": [1.2, 1.35, -87.2], "look": [-1, -1.2, -30], "fov": 42}]},
+      "subs": [
+        {"t": 0.4, "d": 6.2, "who": "narrator", "en": "Indian soldiers on the far bank heard them and opened fire. Most pontoons were holed and sank.", "tr": "Karşı kıyıdaki Hintli askerler sesleri duyup ateş açtı. Dubaların çoğu delinip battı."}
+      ],
+      "exposure": 1.3
+    },
+    {
+      "dur": 6.5,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "night", "weather": "clear", "sunDir": [1, 1, 0.3], "dust": false},
+      "props": [
+        {"type": "sandbags", "at": [0, -81.6], "face": 0, "n": 16, "rows": 3, "army": "british"},
+        {"type": "gun", "id": "mg", "kind": "vickers", "army": "british", "at": [3.3, -82.6], "face": 10, "burst": [[0.6, 2.6], [3.4, 6.2]]},
+        {"type": "boat", "id": "grounded", "kind": "whaler", "length": 6, "color": "#3a3c3c", "oars": false, "y": -2.3, "at": [-2.5, -69.8], "face": 175},
+        {"type": "searchlight", "id": "slt", "at": [46, 5, -86], "target": "grounded", "power": 14000}
+      ],
+      "fx": [
+        {"type": "flare", "at": [-6, 28, -60], "t": 0.2, "height": 34, "power": 9000, "range": 220},
+        {"type": "splash", "at": [-6, -2.4, -66], "t": 1.1, "size": 0.1},
+        {"type": "splash", "at": [1, -2.4, -67], "t": 2.6, "size": 0.1},
+        {"type": "splash", "at": [-4, -2.4, -64], "t": 4.1, "size": 0.1}
+      ],
+      "cam": {"type": "keys", "on": "o1", "keys": [{"t": 0, "pos": [3.2, 1.9, -85], "look": [-2, -1.6, -70], "fov": 40}, {"t": 6.5, "pos": [3, 1.9, -84.6], "look": [-2, -1.4, -70], "fov": 40}]},
+      "subs": [
+        {"t": 0.4, "d": 5.9, "who": "narrator", "en": "Only a few boats reached the west bank. The men who landed there were killed or captured.", "tr": "Ancak birkaç tekne batı kıyısına ulaşabildi. Oraya çıkan askerler öldürüldü ya da esir alındı."}
+      ],
+      "exposure": 1.2,
+      "gradeOverride": {"sat": 0.3},
+      "actors": [
+        {"id": "i1", "as": "sepoy", "at": [-1.2, -83.1], "face": 10, "pose": "rifle_aim"},
+        {"id": "i2", "as": "sepoy", "at": [0.8, -83.2], "face": 0, "pose": "rifle_aim"},
+        {"id": "o1", "as": "asker", "at": [-1.6, -72.6], "face": 180, "pose": "rifle_port", "acts": [{"t": 0.3, "walk": [[-1.2, -77.2]], "speed": 1.1}]},
+        {"id": "o2", "as": "asker2", "at": [-3.4, -72.3], "face": 185, "pose": "rifle_port", "acts": [{"t": 0.8, "walk": [[-3.2, -76.4]], "speed": 1.1}]},
+        {"id": "o3", "as": "hamal", "at": [-0.2, -72], "face": 175, "pose": "crouch"}
+      ]
+    },
+    {
+      "dur": 7.4,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -100, "width": 180}, "clearing": 6, "time": "dawn", "weather": "dust", "sunDir": [0.15, 0.08, 1]},
+      "props": [
+        {"type": "ship", "id": "hardinge", "kind": "transport", "at": [-50, -2.4, -95], "face": 90, "smoke": "light", "speed": 0, "hits": [{"t": 3.4, "at": [12, 14, 1], "kind": "shell"}]},
+        {"type": "ship", "id": "requin", "kind": "predreadnought", "at": [70, -2.4, -125], "face": 270, "speed": 0, "fire": [1, 4.6], "aimAt": [40, 10, 120]}
+      ],
+      "fx": [
+        {"type": "splash", "at": [-20, -2.4, -80], "t": 2.2, "size": 0.8},
+        {"type": "splash", "at": [40, -2.4, -110], "t": 5.4, "size": 0.8}
+      ],
+      "cam": {"type": "keys", "on": "hardinge", "keys": [{"t": 0, "pos": [10, 3, -262], "look": [4, 8, -100], "fov": 38}, {"t": 7.4, "pos": [13, 3, -256], "look": [4, 8, -100], "fov": 38}]},
+      "subs": [
+        {"t": 0.4, "d": 6.7, "who": "narrator", "en": "At dawn British and French warships joined the battle. Ottoman guns hit the armed troopship *Hardinge*.", "tr": "Şafakta İngiliz ve Fransız savaş gemileri çarpışmaya katıldı. Osmanlı topları silahlı nakliye gemisi *Hardinge*’i vurdu."}
+      ]
+    },
+    {
+      "dur": 3.4,
+      "set": {"type": "desert", "terrain": "dunes", "time": "dawn", "weather": "dust", "sunDir": [1, 0.1, 0.1]},
+      "props": [
+        {"type": "gun", "id": "gun", "kind": "77", "army": "german", "color": "#6a6450", "at": [0, 0], "face": 270, "elev": 12, "fire": [0.9]},
+        {"type": "shells", "kind": "field", "at": [1.8, -1.6], "n": 8}
+      ],
+      "actors": [
+        {"id": "g1", "as": "asker", "at": [1.2, 1.3], "face": 280, "pose": "crouch", "look": {"right": null}},
+        {"id": "g2", "as": "asker2", "at": [1.6, -1.1], "face": 260, "pose": "carry", "look": {"right": "shell"}},
+        {"id": "g3", "as": "hamal", "at": [2.8, 0.6], "face": 270, "pose": "point"}
+      ],
+      "cam": {"type": "keys", "on": "gun", "keys": [{"t": 0, "pos": [1.5, 0.7, 7.5], "look": [-1, 1.3, 0], "fov": 40}, {"t": 3.4, "pos": [1.3, 0.7, 7.1], "look": [-1, 1.3, 0], "fov": 40}]}
+    },
+    {
+      "dur": 5.4,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "dawn", "weather": "dust", "sunDir": [0.05, 0.08, 1]},
+      "props": [
+        {"type": "boat", "kind": "whaler", "length": 6, "color": "#5a4a38", "y": -2.35, "at": [-3, -13.4], "face": 20},
+        {"type": "boat", "kind": "whaler", "length": 6, "color": "#5a4a38", "y": -2.35, "at": [5, -13.8], "face": 340}
+      ],
+      "actors": [
+        {"id": "i1", "as": "sepoy", "at": [0.4, -8.4], "face": 0, "pose": "rifle_port", "acts": [{"t": 0, "walk": [[0.6, -1.6]], "speed": 1.15}]},
+        {"id": "i2", "as": "sepoy", "at": [-2.2, -9], "face": 5, "pose": "rifle_port", "acts": [{"t": 0.2, "walk": [[-1.8, -2.4]], "speed": 1.15}]},
+        {"id": "i3", "as": "sepoy", "at": [3, -9.2], "face": 355, "pose": "rifle_port", "acts": [{"t": 0.4, "walk": [[3.3, -2.8]], "speed": 1.15}]},
+        {"id": "i4", "as": "sepoy", "at": [-4.6, -9.6], "face": 5, "pose": "rifle_port", "acts": [{"t": 0.1, "walk": [[-4.4, -3.2]], "speed": 1.15}]},
+        {"id": "i5", "as": "sepoy", "at": [5.6, -9.9], "face": 350, "pose": "rifle_port", "acts": [{"t": 0.5, "walk": [[5.9, -3.6]], "speed": 1.15}]}
+      ],
+      "cam": {"type": "keys", "on": "i1", "keys": [{"t": 0, "pos": [1.2, -0.6, -12.2], "look": [0.5, 1.2, 6], "fov": 40}, {"t": 5.4, "pos": [1.1, -0.4, -11.6], "look": [0.5, 1.4, 6], "fov": 40}]},
+      "subs": [
+        {"t": 0.4, "d": 4.7, "who": "narrator", "en": "Indian troops crossed to the east bank and cleared the Ottoman trenches.", "tr": "Hint birlikleri doğu kıyısına geçip Osmanlı siperlerini temizledi."}
+      ]
+    },
+    {
+      "dur": 8.4,
+      "set": {"type": "desert", "terrain": "dunes", "time": "dusk", "weather": "dust", "sunDir": [-1, 0.07, -0.25]},
+      "props": [
+
+      ],
+      "actors": [
+        {"id": "cemal", "at": [52.2, -4], "face": 265, "pose": "binoculars", "acts": [{"t": 4.6, "pose": "stand", "dur": 0.9}, {"t": 5.6, "look": "kurmay"}]},
+        {"id": "kurmay", "at": [52.6, -2.1], "face": 230, "pose": "read"},
+        {"id": "kress", "at": [51.9, -6.1], "face": 275, "pose": "stand", "lookAt": [0, 2, -20]}
+      ],
+      "fx": [
+        {"type": "smoke", "at": [-60, 4, -40], "n": 30, "size0": 800, "size1": 3000, "life": 14, "opacity": 0.5}
+      ],
+      "cam": {"type": "keys", "on": "cemal", "keys": [{"t": 0, "pos": [61, 1.9, -1.2], "look": [52, 6.6, -4], "fov": 34}, {"t": 8.4, "pos": [60.4, 1.9, -1.5], "look": [52, 6.6, -4], "fov": 34}]},
+      "grade": "dusk",
+      "subs": [
+        {"t": 0.4, "d": 7.6, "who": "narrator", "en": "That afternoon Cemal Pasha ordered a retreat to save his army. The British, without desert transport, did not follow.", "tr": "O öğleden sonra Cemal Paşa ordusunu kurtarmak için geri çekilme emri verdi. Çölde ulaşım aracı olmayan İngilizler takip etmedi."}
+      ]
+    },
+    {
+      "dur": 6.2,
+      "set": {"type": "desert", "terrain": "dunes", "time": "dusk", "weather": "clear", "sunDir": [-1, 0.04, -0.2]},
+      "props": [
+        {"type": "crowd", "id": "col", "styles": ["ottoman"], "n": 40, "area": [-12, -4.4, 40, -2.4], "face": 90, "mode": "march", "seed": 7},
+        {"type": "camel", "at": [-6, -3.5], "path": [[-6, -3.5], [40, -3.5]], "speed": 1.1, "tack": "pack"},
+        {"type": "camel", "at": [2, -3.8], "path": [[2, -3.8], [48, -3.8]], "speed": 1.1, "tack": "pack"},
+        {"type": "camel", "at": [10, -3.2], "path": [[10, -3.2], [56, -3.2]], "speed": 1.1, "tack": "pack"}
+      ],
+      "cam": {"type": "keys", "on": "col", "keys": [{"t": 0, "pos": [-26, 6.5, 10], "look": [20, 0, -4], "fov": 38}, {"t": 6.2, "pos": [-25, 7.2, 9.5], "look": [24, 0, -4], "fov": 38}]},
+      "subs": [
+        {"t": 0.4, "d": 5.6, "who": "narrator", "en": "Between 1,300 and 2,000 Ottoman soldiers had been killed, wounded, lost or captured.", "tr": "1.300 ile 2.000 arasında Osmanlı askeri ölmüş, yaralanmış, kaybolmuş ya da esir düşmüştü."}
+      ]
+    },
+    {
+      "dur": 6,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "day", "weather": "clear"},
+      "props": [
+        {"type": "ship", "id": "troopship", "kind": "transport", "y": -2.4, "path": [[-400, -42], [200, -42]], "speed": 2.4, "start": -100},
+        {"type": "boat", "id": "wreck1", "kind": "whaler", "length": 6, "color": "#4a4e50", "oars": false, "y": -2.6, "at": [-7, -11.9], "face": 65},
+        {"type": "boat", "id": "wreck2", "kind": "whaler", "length": 6, "color": "#4a4e50", "oars": false, "y": -2.1, "at": [4, -11.2], "face": 115}
+      ],
+      "cam": {"type": "keys", "on": "wreck1", "keys": [{"t": 0, "pos": [9, 0.9, -7.5], "look": [-120, 6, -40], "fov": 36}, {"t": 6, "pos": [8.4, 0.9, -7.8], "look": [-120, 6, -40], "fov": 36}]},
+      "subs": [
+        {"t": 0.4, "d": 5.2, "who": "narrator", "en": "The canal stayed open. But Britain now had to guard Egypt with a large army.", "tr": "Kanal açık kaldı. Ama İngiltere artık Mısır’ı büyük bir orduyla korumak zorundaydı."}
+      ]
+    },
+    {
+      "dur": 5.8,
+      "set": {"type": "desert", "terrain": "flat", "canal": {"z": -40, "width": 60}, "clearing": 6, "time": "day", "weather": "clear"},
+      "props": [
+        {"type": "ship", "id": "troopship", "kind": "transport", "y": -2.4, "path": [[-400, -42], [200, -42]], "speed": 2.4, "start": -120}
+      ],
+      "cam": {"type": "keys", "on": "troopship", "spline": true, "keys": [{"t": 0, "pos": [-70, 16, -8], "look": [-110, 4, -42], "fov": 40}, {"t": 5.8, "pos": [-230, 90, -20], "look": [40, -2, -42], "fov": 40}]},
+      "subs": [
+        {"t": 0.4, "d": 4.8, "who": "narrator", "en": "And from Egypt’s camps the Anzacs would soon sail for Gallipoli.", "tr": "Mısır’daki kamplardan da Anzaklar yakında Gelibolu’ya doğru yola çıkacaktı."}
+      ],
+      "out": "fade"
+    }
+  ]
+}
