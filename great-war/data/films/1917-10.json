@@ -1,0 +1,28 @@
+{
+  "id": "1917-10", "title": {"en":"t","tr":"t"}, "grade": "lamp", "poster": 1,
+  "cast": { "sentry": { "ref": "soldier-italian", "skirt": "greatcoat" }, "storm": { "ref": "soldier-german" }, "rommel": { "ref": "soldier-german", "name": {"en":"Erwin Rommel","tr":"Erwin Rommel"}, "hat": "kepi", "hatColor": "#5f6358", "right": "binoculars", "mustache": "none", "tallBoots": false, "puttees": "#4a4a40" }, "italian": { "ref": "soldier-italian" }, "civ": { "ref": "civilian" } },
+  "sources": [],
+  "shots": [
+    { "dur": 2, "set": { "type": "trench", "army": "italian", "time": "night", "weather": "rain", "flares": false, "brazier": false, "gunline": false, "ground": "chalk" },
+      "props": [ { "type": "oillamp", "id": "lantern", "kind": "hurricane", "at": [0.9, 1.5, 0.4], "power": 8, "shadow": true } ],
+      "actors": [ { "id": "sentry", "at": [0, 0], "face": 180, "pose": "shoulder_arms" } ],
+      "fx": [ { "type": "gunline", "dist": 220, "y": 40, "span": 400, "n": 40, "glow": 1.2 } ],
+      "cam": { "type": "keys", "on": "sentry", "keys": [{ "t": 0, "pos": [2.6, -0.2, 0.2], "look": [-1, 0.6, -2.5], "fov": 46 }] } },
+    { "dur": 2, "set": { "type": "mountain", "place": "isonzo", "time": "day", "weather": "overcast", "meter": "subject" },
+      "props": [ { "type": "crowd", "styles": ["german16"], "n": 14, "rows": { "n": 14, "cols": 1, "gap": 1.6 }, "path": [[0, 10], [0, -30]], "mode": "march", "speed": 1.4 } ],
+      "actors": [ { "id": "storm", "at": [0.4, 2], "face": 180, "pose": "stand", "acts": [{ "t": 0.1, "walk": [[0.4, -10]], "speed": 1.5 }] } ],
+      "fx": [ { "type": "fog", "opacity": 0.45, "y": 1.5, "layers": 4, "gap": 0.6, "size": 300, "color": 12105912 } ],
+      "cam": { "type": "keys", "on": "storm", "keys": [{ "t": 0, "pos": [5, 2.4, 14], "look": [-40, 60, -300], "fov": 50 }] } },
+    { "dur": 2, "set": { "type": "mountain", "place": "kocatepe", "time": "day", "weather": "clear", "meter": "subject" },
+      "actors": [ { "id": "rommel", "at": [0, 0], "face": 160, "pose": "binoculars" }, { "id": "storm", "at": [-1.6, 1.2], "face": 170, "pose": "stand" } ],
+      "fx": [ { "type": "fog", "opacity": 0.5, "y": -6, "layers": 4, "gap": 1.5, "size": 600, "color": 14211288 } ],
+      "cam": { "type": "full", "on": "rommel", "angle": 30, "elev": -14, "fov": 40 } },
+    { "dur": 2, "set": { "type": "forest", "place": "road", "time": "day", "weather": "rain" },
+      "props": [ { "type": "crowd", "styles": ["civilian", "italian"], "n": 110, "area": [-3.5, -80, 3.5, 2], "face": 180, "mode": "walk" }, { "type": "cart", "kind": "ox", "load": "furniture", "at": [1.6, -9], "face": 180 }, { "type": "cart", "kind": "farm", "load": "bundles", "at": [-1.5, -18], "face": 180 } ],
+      "actors": [ { "id": "civ", "at": [0.6, 0], "face": 180, "pose": "stand" } ],
+      "cam": { "type": "keys", "on": "civ", "keys": [{ "t": 0, "pos": [2.2, 2.6, 9], "look": [0, 1.5, -50], "fov": 40 }] } },
+    { "dur": 2, "set": { "type": "trench", "army": "italian", "time": "dusk", "weather": "overcast", "ground": "grass", "brazier": "lit" },
+      "actors": [ { "id": "italian", "at": [0, -1.2], "face": 180, "pose": "rifle_aim" }, { "id": "sentry", "at": [2, 0], "face": 200, "pose": "crouch" } ],
+      "cam": { "type": "keys", "on": "italian", "keys": [{ "t": 0, "pos": [-3, 1.0, 1.2], "look": [1, 0.2, -1], "fov": 46 }] } }
+  ]
+}

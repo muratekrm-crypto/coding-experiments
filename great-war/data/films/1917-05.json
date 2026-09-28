@@ -1,0 +1,2082 @@
+{
+ "id": "1917-05",
+ "title": {
+  "en": "The Soldiers' Strike",
+  "tr": "Siperlerde Grev"
+ },
+ "poster": 76.6,
+ "cast": {
+  "poilu": {
+   "ref": "soldier-french"
+  },
+  "soldiers": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "Soldiers' song",
+    "tr": "Asker şarkısı"
+   },
+   "beard": "short",
+   "stubble": 0.6,
+   "right": null,
+   "face": {
+    "age": 0.2
+   }
+  },
+  "lieutenant": {
+   "name": {
+    "en": "French lieutenant",
+    "tr": "Fransız teğmen"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "buttons": "double",
+   "puttees": "#5a6a7a",
+   "hat": "adrian",
+   "mustache": "thin",
+   "hairColor": "#3a2a1c",
+   "build": 0.9,
+   "face": {
+    "age": 0.02,
+    "width": 0.94
+   }
+  },
+  "petain": {
+   "ref": "petain"
+  },
+  "judge": {
+   "name": {
+    "en": "French officer",
+    "tr": "Fransız subay"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "mustache": "full",
+   "hairColor": "#5a4a3a",
+   "face": {
+    "age": 0.45
+   }
+  },
+  "accused": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "French soldier",
+    "tr": "Fransız askeri"
+   },
+   "hat": null,
+   "right": null,
+   "pack": null,
+   "hair": "crew",
+   "hairColor": "#2a2018",
+   "stubble": 0.5
+  },
+  "poincare": {
+   "ref": "poincare",
+   "glasses": true
+  }
+ },
+ "sources": [
+  "Nivelle's order of the day for the offensive of 16 April 1917",
+  "La Chanson de Craonne, anonymous soldiers' song of 1917; text printed in Lefebvre and Vaillant-Couturier, La Guerre des soldats (1919)",
+  "French army reports on the mutinies, May–June 1917, as cited by Pedroncini (1967) and Loez (2010)"
+ ],
+ "shots": [
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "trench",
+    "army": "french",
+    "time": "night",
+    "weather": "rain",
+    "water": 0.7,
+    "layout": "straight",
+    "ladders": true,
+    "flares": [
+     0.4
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 6,
+     "area": [
+      2.4,
+      -0.95,
+      5.2,
+      -0.8
+     ],
+     "face": 180,
+     "pose": "rifle_port"
+    }
+   ],
+   "actors": [
+    {
+     "id": "lieutenant",
+     "at": [
+      0.6,
+      -0.05
+     ],
+     "face": 265,
+     "pose": "read",
+     "look": {
+      "right": "document",
+      "left": "lamp"
+     }
+    },
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      1.5,
+      -0.85
+     ],
+     "face": 190,
+     "pose": "rifle_port"
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      2.1,
+      -0.1
+     ],
+     "face": 250,
+     "pose": "crouch"
+    }
+   ],
+   "key": {
+    "on": "lieutenant",
+    "side": "right",
+    "angle": 50,
+    "elev": -5,
+    "color": "#ffc98a",
+    "power": 7
+   },
+   "cam": {
+    "type": "keys",
+    "on": "lieutenant",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.9,
+       0.02,
+       0.25
+      ],
+      "look": [
+       1.6,
+       -0.05,
+       -0.45
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -1.6,
+       0,
+       0.25
+      ],
+      "look": [
+       1.6,
+       -0.05,
+       -0.45
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "title": {
+    "t": 0.5,
+    "d": 4.3,
+    "en": "The Soldiers' Strike",
+    "tr": "Siperlerde Grev",
+    "sub": {
+     "en": "Chemin des Dames, 16 April 1917, 6 a.m.",
+     "tr": "Chemin des Dames, 16 Nisan 1917, sabah 6.00"
+    }
+   },
+   "in": "fade",
+   "exposure": 1,
+   "fx": [
+    {
+     "type": "snow",
+     "n": 300,
+     "opacity": 0.5
+    },
+    {
+     "type": "gunline",
+     "dist": 400,
+     "span": 900,
+     "n": 30,
+     "glow": 1.2
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "trench",
+    "army": "french",
+    "time": "night",
+    "weather": "rain",
+    "water": 0.7,
+    "layout": "straight",
+    "ladders": true
+   },
+   "props": [
+    {
+     "type": "crate",
+     "id": "box",
+     "kind": "ammo",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "face": 10
+    },
+    {
+     "type": "document",
+     "id": "order",
+     "on": "box",
+     "at": [
+      0.9,
+      0.1
+     ],
+     "face": 8,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "GRAND QUARTIER GÉNÉRAL",
+      "title": "ORDRE DU JOUR",
+      "body": "L'heure est venue !\nConfiance ! Courage !\nVive la France !",
+      "signature": "Nivelle",
+      "font": "type",
+      "tint": [
+       214,
+       206,
+       186
+      ],
+      "size": 40
+     }
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "hurricane",
+     "on": "box",
+     "at": [
+      1.12,
+      0
+     ],
+     "power": 2,
+     "flicker": true
+    }
+   ],
+   "key": {
+    "on": "order",
+    "side": "left",
+    "angle": 30,
+    "elev": 40,
+    "color": "#ffc98a",
+    "power": 4
+   },
+   "cam": {
+    "type": "closeup",
+    "on": "order",
+    "angle": 0,
+    "elev": 64,
+    "frame": 0.27,
+    "lookOff": [
+     0,
+     0,
+     -0.03
+    ],
+    "move": "push",
+    "amount": 0.25
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.7,
+     "who": "caption",
+     "en": "“The hour has come! Confidence! Courage! Long live France!” (General Nivelle's order of the day)",
+     "tr": "“Saat geldi! Güven! Cesaret! Yaşasın Fransa!” (General Nivelle'in günlük emri)",
+     "src": "Nivelle's order of the day for the offensive of 16 April 1917"
+    }
+   ],
+   "exposure": 1
+  },
+  {
+   "dur": 5.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dawn",
+    "weather": "clear",
+    "trenches": [
+     {
+      "z": 4,
+      "face": -1,
+      "bags": true
+     }
+    ],
+    "wire": [
+     -30
+    ],
+    "craters": 160,
+    "trees": 10,
+    "smoke": true,
+    "fogDensity": 0.008,
+    "sunDir": [
+     0.1,
+     0.04,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "wave1",
+     "styles": [
+      "french16"
+     ],
+     "n": 22,
+     "area": [
+      -16,
+      -1,
+      16,
+      1.5
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -8
+      ]
+     ],
+     "speed": 1.4
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 14,
+     "area": [
+      -18,
+      -9,
+      18,
+      -6
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -8
+      ]
+     ],
+     "speed": 1.4
+    }
+   ],
+   "actors": [
+    {
+     "id": "lieutenant",
+     "at": [
+      1.2,
+      0.5
+     ],
+     "face": 185,
+     "pose": "point",
+     "look": {
+      "right": "pistol"
+     },
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         1.4,
+         -6
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 260,
+     "span": 700,
+     "n": 40,
+     "glow": 1.6
+    },
+    {
+     "type": "flare",
+     "at": [
+      -12,
+      26,
+      -70
+     ],
+     "t": 0.3,
+     "height": 32,
+     "power": 5000,
+     "range": 180
+    },
+    {
+     "type": "rain",
+     "n": 1500,
+     "opacity": 0.35
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "lieutenant",
+    "angle": 180,
+    "elev": -8,
+    "dist": 5,
+    "fov": 46,
+    "lookOff": [
+     0,
+     1,
+     -8
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "Nivelle had promised to break the German front within two days. The ridge held.",
+     "tr": "Nivelle Alman cephesini iki gün içinde yaracağına söz vermişti. Sırt düşmedi."
+    }
+   ],
+   "exposure": 0.5,
+   "fill": 0.1,
+   "grade": "dawn"
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "somme",
+    "time": "dusk",
+    "weather": "clear",
+    "wire": [
+     -12,
+     -16
+    ],
+    "craters": 260,
+    "trees": 16,
+    "smoke": true,
+    "groundSmoke": true,
+    "sunDir": [
+     0.15,
+     0.05,
+     -1
+    ],
+    "fogDensity": 0.01
+   },
+   "props": [
+    {
+     "type": "stump",
+     "id": "stump",
+     "at": [
+      0.6,
+      -6
+     ],
+     "v": 2
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -14,
+      0,
+      -40
+     ],
+     "n": 30,
+     "size1": 1400,
+     "life": 14,
+     "opacity": 0.5
+    },
+    {
+     "type": "smoke",
+     "at": [
+      16,
+      0,
+      -55
+     ],
+     "n": 30,
+     "size1": 1400,
+     "life": 14,
+     "opacity": 0.45
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "stump",
+    "angle": 180,
+    "elev": -4,
+    "dist": 6,
+    "fov": 42,
+    "lookOff": [
+     0,
+     2,
+     -14
+    ]
+   },
+   "in": "dissolve",
+   "exposure": 0.7
+  },
+  {
+   "dur": 9.8,
+   "set": {
+    "type": "square",
+    "preset": "church",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.55,
+    "monument": "fountain",
+    "clutter": 0.4
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 10,
+     "area": [
+      -12,
+      -2,
+      -5,
+      3
+     ],
+     "face": 40,
+     "mode": "idle"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 8,
+     "area": [
+      -4,
+      -4,
+      4,
+      -1.5
+     ],
+     "face": 170,
+     "mode": "idle",
+     "pose": "crouch"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 10,
+     "area": [
+      5,
+      -1,
+      12,
+      4
+     ],
+     "face": -50,
+     "mode": "idle",
+     "pose": "crouch"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 6,
+     "area": [
+      4,
+      6,
+      9,
+      9
+     ],
+     "face": 230,
+     "mode": "idle"
+    },
+    {
+     "type": "cart",
+     "kind": "farm",
+     "load": "sacks",
+     "at": [
+      7.5,
+      7.5
+     ],
+     "face": -30,
+     "driver": false
+    },
+    {
+     "type": "crate",
+     "at": [
+      -1.2,
+      10.3
+     ]
+    },
+    {
+     "type": "crate",
+     "at": [
+      -0.8,
+      10.8
+     ],
+     "seed": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "lieutenant",
+     "at": [
+      1.4,
+      5.2
+     ],
+     "face": 210,
+     "pose": "offer",
+     "acts": [
+      {
+       "t": 3.5,
+       "pose": "speak",
+       "dur": 0.8
+      },
+      {
+       "t": 7.5,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      -1.9,
+      10.6
+     ],
+     "face": 60,
+     "pose": "crouch",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      -3.4,
+      11.2
+     ],
+     "face": 20,
+     "pose": "kneel",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "p3",
+     "as": "poilu",
+     "at": [
+      -2.7,
+      10.1
+     ],
+     "face": 100,
+     "pose": "crossed",
+     "look": {
+      "right": null
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lieutenant",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.3,
+       1.45,
+       14.4
+      ],
+      "look": [
+       0.8,
+       1.9,
+       -10
+      ],
+      "fov": 44
+     },
+     {
+      "t": 9.8,
+      "pos": [
+       0,
+       1.45,
+       13.6
+      ],
+      "look": [
+       0.8,
+       1.9,
+       -10
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.8,
+     "who": "caption",
+     "en": "Behind the Aisne front, late May 1917",
+     "tr": "Aisne cephesinin gerisi, Mayıs 1917 sonu"
+    },
+    {
+     "t": 1.6,
+     "d": 8,
+     "who": "narrator",
+     "en": "Ordered back to the line, battalion after battalion refused. Most said they would hold their trenches, but would not attack again.",
+     "tr": "Cepheye dönmeleri emredilen taburlar birbiri ardına reddetti. Çoğu siperlerini tutacaklarını, ama bir daha taarruza kalkmayacaklarını söyledi."
+    }
+   ]
+  },
+  {
+   "dur": 7.3,
+   "set": {
+    "type": "square",
+    "preset": "church",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.55,
+    "monument": "fountain",
+    "clutter": 0.4
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 10,
+     "area": [
+      -9,
+      -4,
+      -3,
+      2
+     ],
+     "face": 60,
+     "mode": "idle"
+    }
+   ],
+   "actors": [
+    {
+     "id": "soldiers",
+     "at": [
+      1.4,
+      2.2
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "lookAt": [
+      0,
+      3,
+      -20
+     ]
+    },
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      0.3,
+      2.9
+     ],
+     "face": 160,
+     "pose": "kneel",
+     "look": {
+      "right": null
+     },
+     "lookAt": "soldiers"
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      2.5,
+      3.2
+     ],
+     "face": 220,
+     "pose": "stand",
+     "look": {
+      "right": null
+     },
+     "lookAt": "soldiers"
+    },
+    {
+     "id": "p3",
+     "as": "poilu",
+     "at": [
+      -0.6,
+      1.6
+     ],
+     "face": 120,
+     "pose": "crossed",
+     "look": {
+      "right": null
+     }
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "soldiers",
+    "angle": 15,
+    "elev": -6,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.5,
+     "who": "soldiers",
+     "en": "It's at Craonne, on the plateau, that we're to leave our skins, for we are all condemned: we are the sacrificed.",
+     "tr": "Craonne'da, o yaylada bırakacağız canımızı; çünkü hepimiz mahkûmuz, kurban edilenler biziz.",
+     "src": "La Chanson de Craonne, anonymous soldiers' song of 1917; text printed in Lefebvre and Vaillant-Couturier, La Guerre des soldats (1919)"
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "train": true,
+    "clutter": 0.5,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 30,
+     "area": [
+      -9,
+      2.6,
+      9,
+      5
+     ],
+     "face": 180,
+     "mode": "cheer"
+    },
+    {
+     "type": "flag",
+     "id": "red",
+     "flag": "red",
+     "at": [
+      0.9,
+      2.3
+     ],
+     "pole": 2.7,
+     "w": 0.6,
+     "h": 0.42
+    }
+   ],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      0.2,
+      1.6
+     ],
+     "face": 190,
+     "pose": "stand",
+     "look": {
+      "right": null
+     },
+     "acts": [
+      {
+       "t": 1.2,
+       "pose": "fist",
+       "dur": 0.4
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "cowboy",
+    "on": "p1",
+    "angle": 25,
+    "elev": -12,
+    "fov": 40,
+    "lookOff": [
+     -0.4,
+     0.5,
+     0
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3,
+     "who": "caption",
+     "en": "Recorded in army reports: “Down with the war!”",
+     "tr": "Ordu raporlarına geçen slogan: “Kahrolsun savaş!”",
+     "src": "French army reports on the mutinies, May–June 1917, as cited by Pedroncini (1967) and Loez (2010)"
+    }
+   ]
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "train": true,
+    "clutter": 0.5,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "mass",
+     "styles": [
+      "french16"
+     ],
+     "n": 60,
+     "area": [
+      -14,
+      -3,
+      14,
+      3
+     ],
+     "face": 170,
+     "mode": "cheer"
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      0.6,
+      -0.5
+     ],
+     "pole": 2.3,
+     "w": 0.6,
+     "h": 0.42
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "platform",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       5.5,
+       6
+      ],
+      "look": [
+       -10,
+       0.8,
+       -2
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       18,
+       7.5,
+       7
+      ],
+      "look": [
+       -12,
+       0.8,
+       -2
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.7,
+     "who": "narrator",
+     "en": "By one careful count, incidents touched 68 of the army's 110 divisions. Perhaps 30,000 to 40,000 men took an active part.",
+     "tr": "Titiz bir sayıma göre olaylar ordunun 110 tümeninden 68'ini etkiledi. Belki 30.000 ile 40.000 arası asker olaylara fiilen katıldı."
+    }
+   ]
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "rain",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.75,
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      4.46,
+      1.75,
+      -1.2
+     ],
+     "y": 1.75,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": "western-front",
+      "title": {
+       "en": "The Western Front, May 1917",
+       "tr": "Batı Cephesi, Mayıs 1917"
+      },
+      "lines": [
+       {
+        "pts": [
+         [
+          2.75,
+          51.13
+         ],
+         [
+          2.86,
+          51.03
+         ],
+         [
+          2.95,
+          50.85
+         ],
+         [
+          2.9,
+          50.68
+         ],
+         [
+          2.8,
+          50.53
+         ],
+         [
+          2.83,
+          50.43
+         ],
+         [
+          2.87,
+          50.29
+         ],
+         [
+          2.95,
+          50.18
+         ],
+         [
+          3.12,
+          50.08
+         ],
+         [
+          3.22,
+          49.86
+         ],
+         [
+          3.37,
+          49.66
+         ],
+         [
+          3.42,
+          49.47
+         ],
+         [
+          3.6,
+          49.45
+         ],
+         [
+          3.79,
+          49.44
+         ],
+         [
+          3.92,
+          49.4
+         ],
+         [
+          4.08,
+          49.3
+         ],
+         [
+          4.4,
+          49.2
+         ],
+         [
+          4.65,
+          49.22
+         ],
+         [
+          4.95,
+          49.25
+         ],
+         [
+          5.4,
+          49.23
+         ],
+         [
+          5.6,
+          49.07
+         ],
+         [
+          5.54,
+          48.9
+         ],
+         [
+          6.05,
+          48.9
+         ],
+         [
+          6.7,
+          48.6
+         ],
+         [
+          7.1,
+          48.3
+         ],
+         [
+          7.2,
+          47.86
+         ],
+         [
+          7.1,
+          47.5
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.2
+       }
+      ],
+      "pins": [
+       {
+        "at": [
+         3.6,
+         49.45
+        ],
+        "t": 0.2
+       },
+       {
+        "at": [
+         3.79,
+         49.44
+        ],
+        "t": 0.3
+       },
+       {
+        "at": [
+         3.42,
+         49.47
+        ],
+        "t": 0.4
+       },
+       {
+        "at": [
+         4.08,
+         49.3
+        ],
+        "t": 0.5
+       },
+       {
+        "at": [
+         2.83,
+         49.42
+        ],
+        "t": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      3.2,
+      -2.5
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      3.3,
+      0.79,
+      -2.5
+     ],
+     "power": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "petain",
+     "at": [
+      3.5,
+      -1.1
+     ],
+     "face": 90,
+     "pose": "behind",
+     "look": {
+      "hat": null
+     }
+    }
+   ],
+   "key": {
+    "on": "petain",
+    "side": "right",
+    "angle": 30,
+    "elev": 10,
+    "color": "#ffd29a",
+    "power": 7
+   },
+   "cam": {
+    "type": "keys",
+    "on": "petain",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.3,
+       1.62,
+       1
+      ],
+      "look": [
+       4.2,
+       1.55,
+       -1.3
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7,
+      "pos": [
+       1.9,
+       1.62,
+       0.55
+      ],
+      "look": [
+       4.3,
+       1.55,
+       -1.3
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "On 15 May Pétain, the defender of Verdun, replaced Nivelle. He had opposed the offensive from the start.",
+     "tr": "15 Mayıs'ta Verdun'un savunucusu Pétain, Nivelle'in yerini aldı. Taarruza en başından beri karşı çıkmıştı."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false
+   },
+   "exposure": 0.55,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "at": [
+      0.6,
+      -1.2
+     ],
+     "face": 0,
+     "wood": "dark",
+     "w": 1.8
+    },
+    {
+     "type": "papers",
+     "at": [
+      1.15,
+      0.79,
+      -1.4
+     ],
+     "kind": "stack"
+    },
+    {
+     "type": "document",
+     "id": "directive",
+     "at": [
+      0.6,
+      0.795,
+      -1.15
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Grand Quartier Général",
+      "title": "Directive n° 1",
+      "body": "",
+      "font": "hand",
+      "size": 40
+     },
+     "reveal": {
+      "t": 1,
+      "d": 5
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "petain",
+     "at": [
+      0.6,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "directive",
+     "look": {
+      "hat": null,
+      "skirt": "tunic",
+      "right": "pen"
+     }
+    }
+   ],
+   "key": {
+    "on": "petain",
+    "side": "left",
+    "angle": 55,
+    "elev": 30,
+    "power": 6,
+    "color": "#ffcf94"
+   },
+   "cam": {
+    "type": "keys",
+    "on": "directive",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       1.45,
+       0.45
+      ],
+      "look": [
+       0.6,
+       1.1,
+       -1.7
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4,
+      "pos": [
+       0.85,
+       1.5,
+       -0.1
+      ],
+      "look": [
+       0.6,
+       1.05,
+       -1.5
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8,
+      "pos": [
+       0.6,
+       1.02,
+       -0.96
+      ],
+      "look": [
+       0.6,
+       0.79,
+       -1.23
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "His first directive ended the hunt for a breakthrough: only limited attacks, with massive artillery, at the lowest possible cost.",
+     "tr": "İlk direktifi yarma arayışına son verdi: yalnızca güçlü topçu desteğine dayanan, en düşük bedelle yapılacak sınırlı saldırılar."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "forest",
+    "place": "fields",
+    "season": "summer",
+    "time": "day",
+    "weather": "clear",
+    "sunDir": [
+     0.5,
+     0.3,
+     -0.8
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "ranks",
+     "styles": [
+      "french16"
+     ],
+     "n": 18,
+     "area": [
+      -9,
+      -1.6,
+      9,
+      -1.2
+     ],
+     "face": 0,
+     "mode": "idle",
+     "pose": "attention"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 14,
+     "area": [
+      -9,
+      -3.4,
+      9,
+      -3
+     ],
+     "face": 0,
+     "mode": "idle",
+     "pose": "attention"
+    },
+    {
+     "type": "tent",
+     "at": [
+      -8,
+      -11
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      -3,
+      -12
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      2,
+      -11.5
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      7,
+      -12
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      12,
+      -11
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "fieldkitchen",
+     "at": [
+      9,
+      -7
+     ],
+     "face": -120
+    },
+    {
+     "type": "staffcar",
+     "at": [
+      12,
+      2.5
+     ],
+     "face": -100,
+     "color": "#34383e"
+    }
+   ],
+   "actors": [
+    {
+     "id": "petain",
+     "at": [
+      4.5,
+      0.4
+     ],
+     "face": 270,
+     "pose": "behind",
+     "look": {
+      "gloves": "#8a8680"
+     },
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.5,
+         0.4
+        ]
+       ],
+       "speed": 0.7
+      },
+      {
+       "t": 2.5,
+       "look": [
+        0,
+        1.6,
+        -1.4
+       ]
+      },
+      {
+       "t": 5.5,
+       "look": [
+        -2,
+        1.6,
+        -1.4
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "cowboy",
+    "on": "petain",
+    "angle": 35,
+    "elev": -4,
+    "fov": 38,
+    "lookOff": [
+     0,
+     0,
+     -0.6
+    ],
+    "dist": 4.2
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "Pétain went from division to division, dozens of them, to see the camps and hear the men's complaints for himself.",
+     "tr": "Pétain kampları görmek ve askerlerin şikâyetlerini kendi kulaklarıyla duymak için tümen tümen dolaştı; onlarcasını ziyaret etti."
+    }
+   ],
+   "grade": "overcast",
+   "exposure": 0.8
+  },
+  {
+   "dur": 6.9,
+   "set": {
+    "type": "room",
+    "style": "schoolroom",
+    "time": "night",
+    "weather": "rain",
+    "lamps": false,
+    "dress": false
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "table",
+     "id": "bench",
+     "kind": "long",
+     "at": [
+      0,
+      -1.9
+     ],
+     "w": 3.4,
+     "d": 0.9,
+     "cloth": "#56575a"
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      -1.2
+     ],
+     "y": 2.5,
+     "power": 4
+    },
+    {
+     "type": "oillamp",
+     "kind": "table",
+     "at": [
+      -1.2,
+      0.79,
+      -1.8
+     ],
+     "power": 1.5
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.4,
+      0.79,
+      -1.8
+     ],
+     "kind": "files"
+    },
+    {
+     "type": "blackboard",
+     "at": [
+      -1.9,
+      1.6,
+      -3.9
+     ],
+     "y": 1.6,
+     "w": 1.6,
+     "face": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "j1",
+     "as": "judge",
+     "at": [
+      -1.3,
+      -2.55
+     ],
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "id": "j2",
+     "as": "judge",
+     "at": [
+      -0.65,
+      -2.55
+     ],
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "id": "j3",
+     "as": "judge",
+     "at": [
+      0,
+      -2.55
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     }
+    },
+    {
+     "id": "j4",
+     "as": "judge",
+     "at": [
+      0.65,
+      -2.55
+     ],
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "id": "j5",
+     "as": "judge",
+     "at": [
+      1.3,
+      -2.55
+     ],
+     "face": 0,
+     "pose": "sit"
+    },
+    {
+     "id": "accused",
+     "at": [
+      0.2,
+      0.4
+     ],
+     "face": 180,
+     "pose": "attention"
+    },
+    {
+     "id": "g1",
+     "as": "poilu",
+     "at": [
+      -1.8,
+      2.2
+     ],
+     "face": 170,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "g2",
+     "as": "poilu",
+     "at": [
+      1.9,
+      2.3
+     ],
+     "face": 190,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "j3",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.05,
+       1.45,
+       2.1
+      ],
+      "look": [
+       -0.1,
+       1.05,
+       -2.4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.9,
+      "pos": [
+       0.9,
+       1.42,
+       1.7
+      ],
+      "look": [
+       -0.1,
+       1.05,
+       -2.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "The repression was real but limited. Courts-martial convicted 3,427 men and passed 554 death sentences.",
+     "tr": "Cezalandırma gerçekti ama sınırlıydı. Askerî mahkemeler 3.427 kişiyi mahkûm etti ve 554 ölüm cezası verdi."
+    }
+   ]
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "desk": false,
+    "lamps": false
+   },
+   "exposure": 0.55,
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "bureau",
+     "at": [
+      0,
+      -1.2
+     ],
+     "face": 0,
+     "w": 1.9
+    },
+    {
+     "type": "document",
+     "id": "file",
+     "at": [
+      0.05,
+      0.795,
+      -1.1
+     ],
+     "face": 0,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "RÉPUBLIQUE FRANÇAISE",
+      "title": "Recours en grâce",
+      "body": "Vu le jugement du conseil de guerre,\n\nla peine de mort est commuée.",
+      "signature": "R. Poincaré",
+      "font": "type",
+      "size": 36,
+      "tint": [
+       200,
+       192,
+       172
+      ]
+     }
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.6,
+      0.79,
+      -1.4
+     ],
+     "kind": "files"
+    }
+   ],
+   "actors": [
+    {
+     "id": "poincare",
+     "at": [
+      0,
+      -1.85
+     ],
+     "face": 0,
+     "pose": "read",
+     "lookAt": "file",
+     "acts": [
+      {
+       "t": 3.6,
+       "pose": "sit_write",
+       "dur": 0.8
+      },
+      {
+       "t": 8.2,
+       "pose": "sit",
+       "dur": 0.8
+      }
+     ],
+     "look": {
+      "right": "pen"
+     }
+    }
+   ],
+   "key": {
+    "on": "poincare",
+    "side": "left",
+    "angle": 55,
+    "elev": 30,
+    "power": 6,
+    "color": "#ffcf94"
+   },
+   "cam": {
+    "type": "keys",
+    "on": "poincare",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.45,
+       1.45,
+       0.6
+      ],
+      "look": [
+       0,
+       1.1,
+       -1.8
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5,
+      "pos": [
+       0.25,
+       1.3,
+       -0.1
+      ],
+      "look": [
+       0,
+       0.95,
+       -1.4
+      ],
+      "fov": 36
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       0.1,
+       1.12,
+       -0.72
+      ],
+      "look": [
+       0.12,
+       0.79,
+       -1.1
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.2,
+     "who": "narrator",
+     "en": "President Poincaré commuted most of them.",
+     "tr": "Cumhurbaşkanı Poincaré bu cezaların çoğunu hafifletti."
+    },
+    {
+     "t": 3.8,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "Estimates of the men actually shot range from under thirty to about fifty.",
+     "tr": "Gerçekten kurşuna dizilenlerin sayısına ilişkin tahminler otuzdan az ile elli kadar arasında değişir."
+    }
+   ]
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "trench",
+    "army": "french",
+    "time": "dusk",
+    "weather": "clear",
+    "layout": "straight",
+    "fogDensity": 0.012
+   },
+   "props": [],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      0.2,
+      -0.85
+     ],
+     "face": 180,
+     "pose": "rifle_aim"
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      3.2,
+      -0.85
+     ],
+     "face": 170,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "p1",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.4,
+       0.45,
+       -3.4
+      ],
+      "look": [
+       0.2,
+       0.6,
+       0.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5,
+      "pos": [
+       3.5,
+       3.5,
+       -9
+      ],
+      "look": [
+       0.2,
+       -0.2,
+       1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       6,
+       9,
+       -20
+      ],
+      "look": [
+       0,
+       -1,
+       2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.1,
+     "who": "narrator",
+     "en": "For the rest of 1917 France would attack only where success was cheap and certain. The main weight of the war in the west passed to the British.",
+     "tr": "1917'nin geri kalanında Fransa yalnızca başarının ucuz ve kesin olduğu yerlerde saldıracaktı. Batı'daki savaşın asıl yükü İngilizlere geçti."
+    }
+   ],
+   "out": "fade",
+   "exposure": 0.8
+  }
+ ]
+}

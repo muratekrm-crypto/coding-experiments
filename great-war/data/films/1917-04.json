@@ -1,0 +1,1121 @@
+{
+ "id": "1917-04",
+ "title": {
+  "en": "test",
+  "tr": "test"
+ },
+ "grade": "lamp",
+ "cast": {
+  "holtzendorff": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Admiral Henning von Holtzendorff",
+    "tr": "Amiral Henning von Holtzendorff"
+   },
+   "skirt": "frock",
+   "hat": "none",
+   "cuff": "#8a6a2a",
+   "hair": "receding",
+   "hairColor": "#c8c4bc",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#c8c4bc",
+   "build": 1.05,
+   "height": 1.78,
+   "face": {
+    "age": 0.8,
+    "long": 1.04
+   }
+  },
+  "wilhelm": {
+   "ref": "wilhelm",
+   "hat": "none"
+  },
+  "hindenburg": {
+   "ref": "hindenburg",
+   "hat": "none"
+  },
+  "ludendorff": {
+   "ref": "ludendorff",
+   "hat": "none"
+  },
+  "bethmann": {
+   "ref": "bethmann"
+  },
+  "aide": {
+   "name": {
+    "en": "Aide",
+    "tr": "Yaver"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "mustache": "thin",
+   "hair": "short",
+   "face": {
+    "age": 0.2
+   }
+  },
+  "sentry": {
+   "ref": "soldier-german",
+   "name": {
+    "en": "Sentry",
+    "tr": "Nöbetçi"
+   },
+   "skirt": "greatcoat",
+   "pack": false
+  },
+  "clerk": {
+   "ref": "clerk",
+   "name": {
+    "en": "Cipher clerk",
+    "tr": "Şifre kâtibi"
+   }
+  },
+  "zimmermann": {
+   "ref": "zimmermann"
+  },
+  "bernstorff": {
+   "name": {
+    "en": "Count Johann von Bernstorff",
+    "tr": "Kont Johann von Bernstorff"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#2a2a2e",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#5a4a3a",
+   "build": 0.95,
+   "height": 1.8,
+   "face": {
+    "age": 0.45,
+    "long": 1.04
+   }
+  },
+  "lansing": {
+   "name": {
+    "en": "Robert Lansing",
+    "tr": "Robert Lansing"
+   },
+   "coat": "#26262a",
+   "trousers": "#26262a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "hair": "parted",
+   "hairColor": "#e4e0d8",
+   "mustache": "full",
+   "build": 1,
+   "face": {
+    "age": 0.6,
+    "width": 1.04
+   }
+  }
+ },
+ "sources": [
+  "Minutes of the conference at Pless, 9 January 1917, printed by the Reichstag's commission of inquiry (English in Official German Documents Relating to the World War, 1923); wording condensed",
+  "Order of Wilhelm II, Pless, 9 January 1917",
+  "German memorandum of 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)"
+ ],
+ "shots": [
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night",
+    "weather": "rain",
+    "desk": false,
+    "moon": 1.4
+   },
+   "actors": [
+    {
+     "id": "holtzendorff",
+     "at": [
+      -2.4,
+      0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "memo"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk1",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      -1.65,
+      0.2
+     ],
+     "face": 90
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "desk1",
+     "at": [
+      -1.45,
+      -0.4
+     ],
+     "power": 6,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "memo",
+     "on": "desk1",
+     "at": [
+      -1.8,
+      0.3
+     ],
+     "face": -90,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Admiralstab der Marine",
+      "title": "Geheim",
+      "body": "…\n…",
+      "signature": "v. Holtzendorff",
+      "font": "type"
+     }
+    },
+    {
+     "type": "papers",
+     "on": "desk1",
+     "at": [
+      -1.5,
+      0.75
+     ],
+     "kind": "stack",
+     "n": 4
+    },
+    {
+     "type": "inkwell",
+     "on": "desk1",
+     "at": [
+      -1.4,
+      0.45
+     ]
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      -1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "holtzendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.25,
+       1.2,
+       0.75
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -0.4,
+       1.2,
+       0.65
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "holtzendorff",
+    "side": "right",
+    "angle": 50,
+    "elev": 10,
+    "power": 2,
+    "color": "#ffd49a"
+   },
+   "fill": 0.2
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "dusk",
+    "weather": "rain",
+    "desk": false,
+    "moon": 1.4
+   },
+   "actors": [
+    {
+     "id": "holtzendorff",
+     "at": [
+      -2.4,
+      0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "memo"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk1",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      -1.65,
+      0.2
+     ],
+     "face": 90
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "desk1",
+     "at": [
+      -1.45,
+      -0.4
+     ],
+     "power": 6,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "memo",
+     "on": "desk1",
+     "at": [
+      -1.8,
+      0.3
+     ],
+     "face": -90,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Admiralstab der Marine",
+      "title": "Geheim",
+      "body": "…\n…",
+      "signature": "v. Holtzendorff",
+      "font": "type"
+     }
+    },
+    {
+     "type": "papers",
+     "on": "desk1",
+     "at": [
+      -1.5,
+      0.75
+     ],
+     "kind": "stack",
+     "n": 4
+    },
+    {
+     "type": "inkwell",
+     "on": "desk1",
+     "at": [
+      -1.4,
+      0.45
+     ]
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      -1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "holtzendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.25,
+       1.2,
+       0.75
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -0.4,
+       1.2,
+       0.65
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "holtzendorff",
+    "side": "right",
+    "angle": 50,
+    "elev": 10,
+    "power": 2,
+    "color": "#ffd49a"
+   },
+   "fill": 0.2,
+   "rimAmt": 1.6,
+   "grade": "night"
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "rain",
+    "desk": false,
+    "moon": 1.4,
+    "windows": {
+     "n": 1,
+     "w": 1.6,
+     "h": 3.2
+    }
+   },
+   "actors": [
+    {
+     "id": "holtzendorff",
+     "at": [
+      -2.4,
+      0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "memo"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk1",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      -1.65,
+      0.2
+     ],
+     "face": 90
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "desk1",
+     "at": [
+      -1.45,
+      -0.4
+     ],
+     "power": 6,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "memo",
+     "on": "desk1",
+     "at": [
+      -1.8,
+      0.3
+     ],
+     "face": -90,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Admiralstab der Marine",
+      "title": "Geheim",
+      "body": "…\n…",
+      "signature": "v. Holtzendorff",
+      "font": "type"
+     }
+    },
+    {
+     "type": "papers",
+     "on": "desk1",
+     "at": [
+      -1.5,
+      0.75
+     ],
+     "kind": "stack",
+     "n": 4
+    },
+    {
+     "type": "inkwell",
+     "on": "desk1",
+     "at": [
+      -1.4,
+      0.45
+     ]
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -4.48,
+      1.9,
+      -1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -4.48,
+      1.9,
+      1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "holtzendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.25,
+       1.2,
+       0.75
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -0.4,
+       1.2,
+       0.65
+      ],
+      "look": [
+       -2.45,
+       1.25,
+       0.12
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "holtzendorff",
+    "side": "right",
+    "angle": 50,
+    "elev": 10,
+    "power": 2,
+    "color": "#ffd49a"
+   },
+   "fill": 0.2
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "speak",
+     "lookAt": "wilhelm",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "offer",
+       "dur": 1
+      },
+      {
+       "t": 3.6,
+       "look": "hindenburg"
+      },
+      {
+       "t": 5.4,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": false
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      -0.2,
+      0.4
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "bethmann",
+    "angle": -10,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.4
+   },
+   "rimAmt": 1.4
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "speak",
+     "lookAt": "wilhelm",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "offer",
+       "dur": 1
+      },
+      {
+       "t": 3.6,
+       "look": "hindenburg"
+      },
+      {
+       "t": 5.4,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": false
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      -0.2,
+      0.4
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "candles",
+     "on": "ctable",
+     "at": [
+      -0.3,
+      -0.6
+     ]
+    },
+    {
+     "type": "candles",
+     "on": "ctable",
+     "at": [
+      0.3,
+      0.9
+     ]
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "bethmann",
+    "angle": 20,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.4
+   },
+   "rimAmt": 1.6
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "speak",
+     "lookAt": "wilhelm",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "offer",
+       "dur": 1
+      },
+      {
+       "t": 3.6,
+       "look": "hindenburg"
+      },
+      {
+       "t": 5.4,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": false
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      -0.2,
+      0.4
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "candles",
+     "on": "ctable",
+     "at": [
+      -0.3,
+      -0.6
+     ]
+    },
+    {
+     "type": "candles",
+     "on": "ctable",
+     "at": [
+      0.3,
+      0.9
+     ]
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "bethmann",
+    "angle": -15,
+    "elev": -4
+   },
+   "rimAmt": 1.6
+  }
+ ]
+}

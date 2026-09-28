@@ -1,0 +1,2133 @@
+{
+ "id": "1917-03",
+ "title": {
+  "en": "The Abdication",
+  "tr": "Tahttan Feragat"
+ },
+ "grade": "lamp",
+ "poster": 30,
+ "cast": {
+  "nicholas": {
+   "ref": "nicholas",
+   "hat": "none"
+  },
+  "khabalov": {
+   "name": {
+    "en": "General Sergei Khabalov",
+    "tr": "General Sergey Habalov"
+   },
+   "coat": "#5a5a48",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "epaulettes": true,
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#5a5a48",
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#b8b4ac",
+   "build": 1.15,
+   "face": {
+    "age": 0.7,
+    "width": 1.05
+   }
+  },
+  "ruzsky": {
+   "name": {
+    "en": "General Nikolai Ruzsky",
+    "tr": "General Nikolay Ruzski"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "epaulettes": true,
+   "tallBoots": true,
+   "glasses": true,
+   "mustache": "full",
+   "hair": "short",
+   "hairColor": "#b8b4ac",
+   "build": 0.85,
+   "face": {
+    "age": 0.75,
+    "long": 1.06
+   }
+  },
+  "guchkov": {
+   "name": {
+    "en": "Alexander Guchkov",
+    "tr": "Aleksandr Guçkov"
+   },
+   "coat": "#1e1e22",
+   "trousers": "#26262a",
+   "skirt": "longcoat",
+   "collar": "wing",
+   "shirtFront": "#dcd8cc",
+   "tie": "#101012",
+   "mustache": "full",
+   "beard": "short",
+   "hairColor": "#2a2018",
+   "beardColor": "#2a2018",
+   "build": 1.15,
+   "face": {
+    "age": 0.5,
+    "width": 1.06
+   }
+  },
+  "shulgin": {
+   "name": {
+    "en": "Vasily Shulgin",
+    "tr": "Vasili Şulgin"
+   },
+   "coat": "#1e1e22",
+   "trousers": "#26262a",
+   "skirt": "longcoat",
+   "collar": "wing",
+   "shirtFront": "#dcd8cc",
+   "tie": "#101012",
+   "mustache": "walrus",
+   "hair": "parted",
+   "hairColor": "#3a2a1c",
+   "height": 1.86,
+   "build": 0.85,
+   "face": {
+    "long": 1.12,
+    "width": 0.9,
+    "age": 0.3
+   }
+  },
+  "michael": {
+   "name": {
+    "en": "Grand Duke Michael",
+    "tr": "Grandük Mihail"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "epaulettes": true,
+   "tallBoots": true,
+   "mustache": "thin",
+   "hair": "short",
+   "hairColor": "#6a5a44",
+   "height": 1.88,
+   "build": 0.88,
+   "face": {
+    "age": 0.25,
+    "long": 1.06
+   }
+  },
+  "rodzianko": {
+   "name": {
+    "en": "Mikhail Rodzianko",
+    "tr": "Mihail Rodzyanko"
+   },
+   "coat": "#1c1c20",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "hair": "bald",
+   "hairColor": "#8a8680",
+   "mustache": "full",
+   "height": 1.95,
+   "build": 1.3,
+   "belly": 0.7,
+   "face": {
+    "width": 1.15,
+    "age": 0.65
+   }
+  },
+  "deputy": {
+   "ref": "diplomat",
+   "name": {
+    "en": "Duma deputy",
+    "tr": "Duma milletvekili"
+   },
+   "hat": "none"
+  },
+  "officer2": {
+   "name": {
+    "en": "Officer",
+    "tr": "Subay"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "epaulettes": true,
+   "tallBoots": true,
+   "mustache": "full",
+   "hairColor": "#4a3a2a"
+  },
+  "officer": {
+   "name": {
+    "en": "Officer",
+    "tr": "Subay"
+   },
+   "coat": "#6d6a4c",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6d6a4c",
+   "mustache": "full"
+  },
+  "w1": {
+   "name": {
+    "en": "Woman",
+    "tr": "Kadın"
+   },
+   "sex": "f",
+   "coat": "#3a3430",
+   "skirt": "dress",
+   "skirtColor": "#2e2a26",
+   "hat": "keffiyeh",
+   "hatColor": "#5a4a40",
+   "hair": "bun",
+   "hairColor": "#3a2a1c",
+   "collar": "none"
+  },
+  "police": {
+   "name": {
+    "en": "Policeman",
+    "tr": "Polis"
+   },
+   "coat": "#141416",
+   "trousers": "#141416",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "papakha",
+   "hatColor": "#141416",
+   "mustache": "full",
+   "build": 1.1
+  },
+  "clerk": {
+   "ref": "telegraphist"
+  },
+  "soldier": {
+   "ref": "soldier-russian"
+  },
+  "worker": {
+   "ref": "worker"
+  },
+  "sentry": {
+   "ref": "soldier-russian",
+   "name": {
+    "en": "Sentry",
+    "tr": "Nöbetçi"
+   }
+  }
+ },
+ "sources": [
+  "Nicholas II to General Khabalov, telegram of 25 February (10 March) 1917, as quoted in Khabalov's testimony to the Provisional Government's Extraordinary Commission",
+  "Khabalov's testimony to the Extraordinary Commission, 1917 (Padenie tsarskogo rezhima); quoted in Alpha History, “Telegrams on the eve of the February Revolution”",
+  "Nicholas II, diary entry for 2 (15) March 1917",
+  "V. V. Shulgin, Dni (1925), his account of the meeting at Pskov",
+  "Manifesto of abdication, Pskov, 2 (15) March 1917"
+ ],
+ "shots": [
+  {
+   "dur": 10.3,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "dawn",
+    "weather": "snow",
+    "closed": true,
+    "lampsLit": true,
+    "focusX": 1,
+    "clutter": 0.2,
+    "seed": 11,
+    "signAt": [
+     {
+      "x": 3,
+      "name": "БУЛОЧНАЯ",
+      "side": "north"
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "w1",
+     "at": [
+      1.3,
+      -8.7
+     ],
+     "face": 95,
+     "pose": "crossed"
+    },
+    {
+     "id": "w2",
+     "as": "w1",
+     "at": [
+      0.45,
+      -8.6
+     ],
+     "face": 85,
+     "pose": "stand",
+     "look": {
+      "hatColor": "#3a3440",
+      "coat": "#2e2a2c"
+     }
+    },
+    {
+     "id": "w3",
+     "as": "w1",
+     "at": [
+      -0.45,
+      -8.75
+     ],
+     "face": 100,
+     "pose": "behind",
+     "look": {
+      "hatColor": "#6a5a48"
+     }
+    },
+    {
+     "id": "w4",
+     "as": "w1",
+     "at": [
+      -1.35,
+      -8.6
+     ],
+     "face": 80,
+     "pose": "crossed",
+     "look": {
+      "hatColor": "#4a3a3a",
+      "coat": "#3a3028"
+     }
+    },
+    {
+     "id": "w5",
+     "as": "w1",
+     "at": [
+      -2.3,
+      -8.7
+     ],
+     "face": 95,
+     "pose": "stand",
+     "look": {
+      "hatColor": "#5a524a"
+     }
+    },
+    {
+     "id": "police",
+     "at": [
+      -9,
+      -7
+     ],
+     "face": 90,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -1.5,
+         -7
+        ]
+       ],
+       "speed": 0.75
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      -16,
+      -9.1,
+      -3.1,
+      -8.3
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "w2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.6,
+       1.35,
+       -6.4
+      ],
+      "look": [
+       -9,
+       1.5,
+       -8.9
+      ],
+      "fov": 40
+     },
+     {
+      "t": 10.3,
+      "pos": [
+       2.9,
+       1.3,
+       -6.6
+      ],
+      "look": [
+       -9,
+       1.5,
+       -8.9
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "dawn",
+   "in": "fade",
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "The Abdication",
+    "tr": "Tahttan Feragat",
+    "sub": {
+     "en": "Petrograd, 8 March 1917 (23 February, Old Style)",
+     "tr": "Petrograd, 8 Mart 1917 (eski takvimle 23 Şubat)"
+    }
+   },
+   "subs": [
+    {
+     "t": 4.4,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "It was International Women's Day. The women had queued for bread since before dawn, in the frost.",
+     "tr": "Dünya Kadınlar Günü'ydü. Kadınlar ayazda, şafaktan önce ekmek kuyruğuna girmişti."
+    }
+   ]
+  },
+  {
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0.2,
+    "seed": 13,
+    "vista": "admiralty"
+   },
+   "actors": [
+    {
+     "id": "w1",
+     "at": [
+      -1.5,
+      0.6
+     ],
+     "face": 270,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -6.5,
+         0.6
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "w2",
+     "as": "w1",
+     "at": [
+      -2.2,
+      -0.4
+     ],
+     "face": 270,
+     "pose": "wave",
+     "look": {
+      "hatColor": "#3a3440"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -6.7,
+         -0.4
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "w3",
+     "as": "w1",
+     "at": [
+      -1.8,
+      1.5
+     ],
+     "face": 270,
+     "pose": "stand",
+     "look": {
+      "hatColor": "#6a5a48"
+     },
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -6.3,
+         1.5
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "worker",
+      "civilian"
+     ],
+     "n": 70,
+     "area": [
+      0.5,
+      -4.5,
+      30,
+      4.5
+     ],
+     "face": 270,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -5.5,
+       0
+      ]
+     ],
+     "speed": 1.1,
+     "seed": 6
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      40,
+      26,
+      -40
+     ],
+     "n": 18,
+     "life": 12,
+     "rise": 1.2,
+     "spread": 6,
+     "size0": 400,
+     "size1": 2400,
+     "wind": 0.6,
+     "color0": "#2a2826",
+     "color1": "#4a4844",
+     "opacity": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "w2",
+    "spline": true,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -11.5,
+       1.2,
+       2.6
+      ],
+      "look": [
+       2,
+       1.8,
+       0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7,
+      "pos": [
+       -12.5,
+       2.8,
+       3.6
+      ],
+      "look": [
+       3,
+       1.6,
+       0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "They walked out of the mills and called the men to follow. Within two days the whole city was on strike.",
+     "tr": "Fabrikalardan çıkıp erkekleri de peşlerinden çağırdılar. İki gün içinde bütün şehir grevdeydi."
+    }
+   ],
+   "dur": 7
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "snow",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0,
+      -1.75
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "form"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "nd",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "nd",
+     "at": [
+      0.5,
+      -1.15
+     ],
+     "power": 4.5,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "form",
+     "on": "nd",
+     "at": [
+      0.02,
+      -0.95
+     ],
+     "face": 180,
+     "w": 0.2,
+     "doc": {
+      "letterhead": "ТЕЛЕГРАММА",
+      "title": "",
+      "body": "Петроградъ. Генералу Хабалову.\nПовелѣваю завтра же прекратить въ столицѣ безпорядки …",
+      "signature": "Николай",
+      "font": "type"
+     },
+     "reveal": {
+      "t": -2,
+      "d": 5
+     }
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -1.3,
+      1.9,
+      -3.96
+     ],
+     "face": 0,
+     "power": 1.1
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      1.3,
+      1.9,
+      -3.96
+     ],
+     "face": 0,
+     "power": 1.1
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "nicholas",
+    "angle": 35,
+    "elev": -4,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "left",
+    "angle": 45,
+    "elev": 10,
+    "power": 2.5,
+    "color": "#ffd49a"
+   },
+   "fill": 0.18,
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 3.9,
+     "who": "nicholas",
+     "en": "I command that the disorders in the capital… be stopped tomorrow.",
+     "tr": "Başkentteki kargaşanın… yarın sona erdirilmesini emrediyorum.",
+     "src": "Nicholas II to General Khabalov, telegram of 25 February (10 March) 1917, as quoted in Khabalov's testimony to the Provisional Government's Extraordinary Commission"
+    }
+   ],
+   "dur": 4.8
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "night",
+    "weather": "snow"
+   },
+   "actors": [
+    {
+     "id": "khabalov",
+     "at": [
+      0.35,
+      -0.55
+     ],
+     "face": 15,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     },
+     "acts": [
+      {
+       "t": 1.9,
+       "gesture": "sigh"
+      }
+     ]
+    },
+    {
+     "id": "clerk",
+     "at": [
+      -1.6,
+      -0.9
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "props": [
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.45,
+      -0.25
+     ],
+     "y": 2.45,
+     "power": 3.2,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "khabalov",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.25,
+       1.45,
+       1.35
+      ],
+      "look": [
+       0.35,
+       1.6,
+       -0.55
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3,
+      "pos": [
+       -0.2,
+       1.45,
+       1.2
+      ],
+      "look": [
+       0.35,
+       1.6,
+       -0.55
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "khabalov",
+    "side": "right",
+    "angle": 40,
+    "elev": 35,
+    "power": 5,
+    "color": "#ece8e0"
+   },
+   "fill": 0.2,
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 1.9,
+     "who": "khabalov",
+     "en": "It struck me like a thunderbolt.",
+     "tr": "Bana yıldırım gibi çarptı.",
+     "src": "Khabalov's testimony to the Extraordinary Commission, 1917 (Padenie tsarskogo rezhima); quoted in Alpha History, “Telegrams on the eve of the February Revolution”"
+    }
+   ]
+  },
+  {
+   "dur": 3,
+   "set": {
+    "type": "square",
+    "preset": "generic",
+    "style": "petrograd",
+    "size": [
+     44,
+     32
+    ],
+    "sides": "NEWS",
+    "time": "dawn",
+    "weather": "overcast",
+    "monument": false,
+    "clutter": 0,
+    "trees": false
+   },
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      -4,
+      2
+     ],
+     "face": 90,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         3,
+         2
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "russian"
+     ],
+     "n": 40,
+     "rows": {
+      "cols": 10,
+      "spacing": [
+       0.9,
+       1.3
+      ]
+     },
+     "area": [
+      -5,
+      -4,
+      5,
+      0
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -7.5,
+       1.1,
+       6.5
+      ],
+      "look": [
+       2,
+       1.8,
+       -2.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       -7.2,
+       1.1,
+       6.2
+      ],
+      "look": [
+       2,
+       1.8,
+       -2.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "night",
+   "exposure": 1.1,
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.3,
+     "who": "caption",
+     "en": "12 March 1917 (27 February, Old Style)",
+     "tr": "12 Mart 1917 (eski takvimle 27 Şubat)"
+    }
+   ]
+  },
+  {
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "dusk",
+    "weather": "overcast",
+    "clutter": 0.3,
+    "seed": 21,
+    "vista": false,
+    "focusX": 4
+   },
+   "actors": [
+    {
+     "id": "soldier",
+     "at": [
+      6,
+      2.2
+     ],
+     "face": 270,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -6,
+         2.2
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "soldier2",
+     "as": "soldier",
+     "at": [
+      6.8,
+      1.2
+     ],
+     "face": 270,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -5.2,
+         1.2
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "worker",
+     "at": [
+      5.2,
+      3.3
+     ],
+     "face": 270,
+     "pose": "fist",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -6.8,
+         3.3
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "russian",
+      "russian",
+      "worker"
+     ],
+     "n": 60,
+     "area": [
+      8,
+      -3,
+      40,
+      5
+     ],
+     "face": 270,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -10,
+       0
+      ]
+     ],
+     "speed": 1.3,
+     "seed": 8
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      -3.5,
+      -7.2
+     ],
+     "pole": 3.2,
+     "w": 1.2,
+     "h": 0.8
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      9,
+      6.8
+     ],
+     "pole": 3.2,
+     "w": 1.2,
+     "h": 0.8
+    },
+    {
+     "type": "barricade",
+     "at": [
+      -9,
+      -6.5
+     ],
+     "face": 20
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -6,
+      0.5,
+      -8.6
+     ],
+     "size": 2.2
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -6,
+      4,
+      -9
+     ],
+     "n": 16,
+     "life": 10,
+     "rise": 1.4,
+     "spread": 3,
+     "size0": 300,
+     "size1": 1800,
+     "wind": 0.5,
+     "color0": "#3a2a22",
+     "color1": "#5a4a40",
+     "opacity": 0.55
+    },
+    {
+     "type": "embers",
+     "at": [
+      -6,
+      2,
+      -8.5
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "soldier",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9,
+       1.1,
+       5.2
+      ],
+      "look": [
+       3,
+       2.2,
+       -1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.5,
+      "pos": [
+       -9.5,
+       1.1,
+       5.6
+      ],
+      "look": [
+       -2,
+       2.2,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "fire",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "The soldiers who had fired on the crowds refused to fire again. By nightfall more than 60,000 had joined the revolution.",
+     "tr": "Kalabalığa ateş eden askerler bir daha ateş etmeyi reddetti. Gece çöktüğünde 60.000'den fazlası devrime katılmıştı."
+    }
+   ],
+   "dur": 7.9
+  },
+  {
+   "set": {
+    "type": "station",
+    "kind": "halt",
+    "style": "petrograd",
+    "snow": true,
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0.3,
+    "name": "ПСКОВЪ",
+    "focusX": 0
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      2,
+      -2.7
+     ],
+     "y": 0.55,
+     "face": 180,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      -12,
+      -2.8
+     ],
+     "y": 0.55,
+     "face": 170,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "at": [
+      -8,
+      -5.5
+     ],
+     "face": 90,
+     "livery": "imperial",
+     "cars": [
+      "imperial",
+      "saloon",
+      "saloon"
+     ],
+     "lit": true,
+     "smoke": "light"
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    },
+    {
+     "type": "steam",
+     "at": [
+      12,
+      0.5,
+      -5.5
+     ],
+     "n": 18,
+     "opacity": 0.35
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       1.9,
+       -0.6
+      ],
+      "look": [
+       -14,
+       2.4,
+       -5.5
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7,
+      "pos": [
+       7,
+       1.9,
+       -0.9
+      ],
+      "look": [
+       -14,
+       2.4,
+       -5.5
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "grade": "snow",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "15 March, Pskov. His train could not reach the capital. Every front commander advised the same thing: abdicate.",
+     "tr": "15 Mart, Pskov. Treni başkente ulaşamamıştı. Bütün cephe komutanları aynı şeyi tavsiye etti: tahttan çekilmek."
+    }
+   ],
+   "dur": 7.4
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "day",
+    "weather": "snow",
+    "view": "forest",
+    "blinds": 0.2
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      -0.95,
+      0.05
+     ],
+     "face": 270,
+     "pose": "behind",
+     "lookAt": [
+      -3,
+      1.4,
+      0
+     ]
+    },
+    {
+     "id": "ruzsky",
+     "at": [
+      0.45,
+      -1.95
+     ],
+     "face": -30,
+     "pose": "stand",
+     "lookAt": "nicholas"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.55,
+       1.55,
+       0.95
+      ],
+      "look": [
+       -1.05,
+       1.5,
+       -0.1
+      ],
+      "fov": 36
+     },
+     {
+      "t": 7,
+      "pos": [
+       0.45,
+       1.55,
+       0.8
+      ],
+      "look": [
+       -1.05,
+       1.5,
+       -0.1
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "right",
+    "angle": 60,
+    "elev": 20,
+    "power": 3
+   },
+   "rimAmt": 1.4,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "nicholas",
+     "en": "The essence is that, to save Russia and keep the army at the front calm, I must decide on this step. I agreed.",
+     "tr": "Özü şu: Rusya'yı kurtarmak ve cephedeki orduyu sakin tutmak için bu adımı atmaya karar vermeliyim. Kabul ettim.",
+     "src": "Nicholas II, diary entry for 2 (15) March 1917"
+    }
+   ],
+   "dur": 7.4
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "night",
+    "weather": "snow",
+    "view": "forest",
+    "blinds": 0.3
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0.1,
+      -2.3
+     ],
+     "face": 5,
+     "pose": "stand",
+     "lookAt": "guchkov"
+    },
+    {
+     "id": "guchkov",
+     "at": [
+      -0.85,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "nicholas"
+    },
+    {
+     "id": "shulgin",
+     "at": [
+      0.72,
+      -0.95
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "nicholas"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.95,
+       1.45,
+       0.45
+      ],
+      "look": [
+       0.2,
+       1.4,
+       -2.3
+      ],
+      "fov": 36
+     },
+     {
+      "t": 5.5,
+      "pos": [
+       -0.85,
+       1.45,
+       0.25
+      ],
+      "look": [
+       0.2,
+       1.4,
+       -2.3
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "right",
+    "angle": 50,
+    "elev": 25,
+    "power": 3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.8,
+     "who": "nicholas",
+     "en": "Until three o'clock today I thought I could abdicate in favour of my son Alexei.",
+     "tr": "Bugün saat üçe kadar oğlum Aleksey lehine çekilebileceğimi düşünüyordum.",
+     "src": "V. V. Shulgin, Dni (1925), his account of the meeting at Pskov"
+    }
+   ],
+   "dur": 5.6
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "night",
+    "weather": "snow",
+    "view": "forest",
+    "blinds": 0.3
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0.1,
+      -2.3
+     ],
+     "face": 5,
+     "pose": "stand",
+     "lookAt": "guchkov",
+     "acts": [
+      {
+       "t": 4.6,
+       "look": "shulgin"
+      }
+     ]
+    },
+    {
+     "id": "guchkov",
+     "at": [
+      -0.85,
+      -1.2
+     ],
+     "face": 90,
+     "pose": "sit",
+     "lookAt": "nicholas"
+    },
+    {
+     "id": "shulgin",
+     "at": [
+      0.72,
+      -0.95
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "nicholas"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.05,
+       1.62,
+       -1.3
+      ],
+      "look": [
+       0.1,
+       1.5,
+       -2.3
+      ],
+      "fov": 34
+     },
+     {
+      "t": 8,
+      "pos": [
+       -0.02,
+       1.62,
+       -1.4
+      ],
+      "look": [
+       0.1,
+       1.5,
+       -2.3
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "right",
+    "angle": 50,
+    "elev": 25,
+    "power": 2
+   },
+   "fill": 0.2,
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.2,
+     "who": "nicholas",
+     "en": "But by now I have changed my decision in favour of my brother Michael.",
+     "tr": "Ama şimdi kararımı kardeşim Mihail lehine değiştirdim.",
+     "src": "V. V. Shulgin, Dni (1925), his account of the meeting at Pskov"
+    },
+    {
+     "t": 4.75,
+     "d": 2.8,
+     "who": "nicholas",
+     "en": "I hope you will understand a father's feelings.",
+     "tr": "Umarım bir babanın duygularını anlarsınız.",
+     "src": "V. V. Shulgin, Dni (1925), his account of the meeting at Pskov"
+    }
+   ],
+   "dur": 7.9
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "night",
+    "weather": "snow",
+    "view": "forest",
+    "blinds": 0.3
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0,
+      -1.95
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "man"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "man",
+     "at": [
+      0.05,
+      0.775,
+      -1.3
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "СТАВКА",
+      "title": "Начальнику Штаба",
+      "body": "Въ дни великой борьбы съ внѣшнимъ врагомъ …\n… признали Мы за благо отречься отъ Престола Государства Россійскаго и сложить съ Себя Верховную власть. …",
+      "signature": "Николай",
+      "font": "type"
+     },
+     "reveal": {
+      "t": -4,
+      "d": 6.5
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      0.42,
+      0.76,
+      -1.55
+     ],
+     "power": 4.5,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "man",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.28,
+       1.42,
+       -1.95
+      ],
+      "look": [
+       0.05,
+       0.78,
+       -1.3
+      ],
+      "fov": 30
+     },
+     {
+      "t": 7,
+      "pos": [
+       -0.24,
+       1.36,
+       -1.9
+      ],
+      "look": [
+       0.05,
+       0.78,
+       -1.3
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "exposure": 1.2,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.2,
+     "who": "caption",
+     "en": "“…We have judged it right to abdicate the Throne of the Russian State and to lay down the Supreme Power.”",
+     "tr": "“…Rus Devleti'nin Tahtından çekilmeyi ve Yüce İktidarı bırakmayı uygun gördük.”",
+     "src": "Manifesto of abdication, Pskov, 2 (15) March 1917"
+    }
+   ],
+   "dur": 7
+  },
+  {
+   "dur": 2.6,
+   "set": {
+    "type": "station",
+    "kind": "halt",
+    "style": "petrograd",
+    "snow": true,
+    "time": "night",
+    "weather": "snow",
+    "clutter": 0.3,
+    "name": "ПСКОВЪ",
+    "focusX": -20
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      -24,
+      -2.7
+     ],
+     "y": 0.55,
+     "face": 90,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "train",
+     "id": "tr",
+     "path": [
+      [
+       -28,
+       -5.5
+      ],
+      [
+       220,
+       -5.5
+      ]
+     ],
+     "speed": 6,
+     "accel": 0.8,
+     "livery": "imperial",
+     "cars": [
+      "imperial",
+      "saloon",
+      "saloon"
+     ],
+     "lit": true,
+     "smoke": true
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -33,
+       1.7,
+       -1.6
+      ],
+      "look": [
+       0,
+       2.4,
+       -5.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 2.6,
+      "pos": [
+       -33,
+       1.7,
+       -1.8
+      ],
+      "look": [
+       2,
+       2.4,
+       -5.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "night"
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "carriage",
+    "layout": "saloon",
+    "time": "night",
+    "weather": "snow",
+    "view": "forest",
+    "blinds": 0.3
+   },
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      -0.43,
+      2.2
+     ],
+     "face": 270,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "diary"
+    }
+   ],
+   "props": [
+    {
+     "type": "document",
+     "id": "diary",
+     "at": [
+      -1,
+      0.76,
+      2.2
+     ],
+     "face": 90,
+     "w": 0.17,
+     "doc": {
+      "title": "2-го марта. Четвергъ.",
+      "body": "… Въ часъ ночи уѣхалъ изъ Пскова съ тяжелымъ чувствомъ пережитаго.\nКругомъ измѣна и трусость, и обманъ!",
+      "tint": [
+       214,
+       204,
+       180
+      ]
+     },
+     "reveal": {
+      "t": -3,
+      "d": 7
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "student",
+     "at": [
+      -1.05,
+      0.76,
+      2.62
+     ],
+     "power": 3,
+     "shadow": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "nicholas",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.95,
+       1.25,
+       3.55
+      ],
+      "look": [
+       -0.5,
+       0.85,
+       2.2
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8,
+      "pos": [
+       -0.9,
+       1.22,
+       3.35
+      ],
+      "look": [
+       -0.5,
+       0.85,
+       2.2
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "nicholas",
+    "side": "left",
+    "angle": 50,
+    "elev": 10,
+    "power": 2.5,
+    "color": "#ffd49a"
+   },
+   "fill": 0.16,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "nicholas",
+     "en": "At one in the morning I left Pskov with a heavy feeling of what I had lived through. All around is treason, cowardice and deceit!",
+     "tr": "Gece saat birde, yaşadıklarımın ağır duygusuyla Pskov'dan ayrıldım. Her yanım ihanet, korkaklık ve aldatmaca!",
+     "src": "Nicholas II, diary entry for 2 (15) March 1917"
+    }
+   ],
+   "dur": 8.4
+  },
+  {
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "overcast"
+   },
+   "actors": [
+    {
+     "id": "michael",
+     "at": [
+      0.6,
+      -1.6
+     ],
+     "face": 200,
+     "pose": "stand",
+     "lookAt": "rodzianko"
+    },
+    {
+     "id": "rodzianko",
+     "at": [
+      -0.3,
+      0.1
+     ],
+     "face": 25,
+     "pose": "stand",
+     "lookAt": "michael",
+     "acts": [
+      {
+       "t": 5.2,
+       "pose": "bow",
+       "dur": 1.2
+      }
+     ]
+    },
+    {
+     "id": "deputy",
+     "at": [
+      -1.6,
+      -0.6
+     ],
+     "face": 60,
+     "pose": "crossed",
+     "lookAt": "michael"
+    },
+    {
+     "id": "deputy2",
+     "as": "deputy",
+     "at": [
+      1.9,
+      0.2
+     ],
+     "face": 250,
+     "pose": "behind",
+     "lookAt": "michael",
+     "look": {
+      "mustache": "walrus",
+      "hairColor": "#8a8680"
+     }
+    },
+    {
+     "id": "officer2",
+     "at": [
+      -2.4,
+      0.9
+     ],
+     "face": 45,
+     "pose": "stand",
+     "lookAt": "michael"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "michael",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.2,
+       1.45,
+       3.3
+      ],
+      "look": [
+       0.3,
+       1.5,
+       -1.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8,
+      "pos": [
+       -1,
+       1.45,
+       3
+      ],
+      "look": [
+       0.3,
+       1.5,
+       -1.2
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.8,
+     "who": "narrator",
+     "en": "Next morning Grand Duke Michael heard both sides, asked for time alone, and refused the crown unless an elected assembly offered it.",
+     "tr": "Ertesi sabah Grandük Mihail iki tarafı da dinledi, yalnız kalmak istedi ve seçilmiş bir meclis teklif etmedikçe tacı reddetti."
+    }
+   ],
+   "dur": 8.5
+  },
+  {
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "time": "day",
+    "weather": "snow",
+    "clutter": 0.2,
+    "seed": 31,
+    "vista": "admiralty"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "russian",
+      "civilian"
+     ],
+     "n": 90,
+     "area": [
+      -40,
+      -4.5,
+      20,
+      4.5
+     ],
+     "face": 90,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       0
+      ]
+     ],
+     "speed": 1.1,
+     "seed": 12
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      1.5,
+      -6.2
+     ],
+     "pole": 4.6,
+     "w": 2,
+     "h": 1.3
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      10,
+      5.8
+     ],
+     "pole": 3.4,
+     "w": 1.3,
+     "h": 0.85
+    },
+    {
+     "type": "flag",
+     "flag": "red",
+     "at": [
+      -5,
+      5.8
+     ],
+     "pole": 3.4,
+     "w": 1.3,
+     "h": 0.85
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "street",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       7.5,
+       -9.6
+      ],
+      "look": [
+       6,
+       0.5,
+       1
+      ],
+      "fov": 44
+     },
+     {
+      "t": 9,
+      "pos": [
+       -3.6,
+       8.2,
+       -9.8
+      ],
+      "look": [
+       8,
+       0.8,
+       1.5
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "grade": "overcast",
+   "out": "fade",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 8.2,
+     "who": "narrator",
+     "en": "After 304 years the Romanov dynasty was gone. Russia fought on, but its army, now electing its own committees, was beginning to dissolve.",
+     "tr": "304 yıl sonra Romanov hanedanı tarihe karışmıştı. Rusya savaşa devam etti; ama artık kendi komitelerini seçen ordusu dağılmaya başlamıştı."
+    }
+   ],
+   "dur": 9
+  }
+ ]
+}

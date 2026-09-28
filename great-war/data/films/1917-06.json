@@ -1,0 +1,2439 @@
+{
+ "id": "1917-06",
+ "title": {
+  "en": "Zero Hour at Messines",
+  "tr": "Messines'te Sıfır Saati"
+ },
+ "poster": 39.6,
+ "cast": {
+  "harington": {
+   "name": {
+    "en": "Maj.-Gen. Charles Harington",
+    "tr": "Tümgeneral Charles Harington"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "low",
+   "collarColor": "#8a2a22",
+   "breeches": true,
+   "tallBoots": true,
+   "mustache": "full",
+   "hair": "parted",
+   "hairColor": "#5a4a3a",
+   "build": 0.86,
+   "height": 1.8,
+   "face": {
+    "age": 0.4,
+    "long": 1.05,
+    "width": 0.94
+   }
+  },
+  "gibbs": {
+   "name": {
+    "en": "Philip Gibbs",
+    "tr": "Philip Gibbs"
+   },
+   "coat": "#6f6446",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "low",
+   "breeches": true,
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#6f6446",
+   "mustache": "none",
+   "stubble": false,
+   "hairColor": "#6a5a44",
+   "build": 0.84,
+   "face": {
+    "long": 1.1,
+    "width": 0.9,
+    "nose": 1.08,
+    "age": 0.3
+   }
+  },
+  "reporter": {
+   "name": {
+    "en": "War correspondent",
+    "tr": "Savaş muhabiri"
+   },
+   "coat": "#6f6446",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "breeches": true,
+   "tallBoots": true,
+   "mustache": "full",
+   "hairColor": "#4a3a2a",
+   "right": "paper"
+  },
+  "tunneller": {
+   "name": {
+    "en": "Tunneller",
+    "tr": "Lağımcı"
+   },
+   "coat": "#5e5a50",
+   "skirt": "none",
+   "collar": "low",
+   "trousers": "#3a3630",
+   "puttees": "#5a5040",
+   "hat": "flatcap",
+   "hatColor": "#3a342a",
+   "mustache": "full",
+   "stubble": 0.5
+  },
+  "observer": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "British officer",
+    "tr": "İngiliz subay"
+   },
+   "right": "binoculars",
+   "pack": null
+  },
+  "fritz": {
+   "ref": "soldier-german",
+   "right": null,
+   "pack": null
+  },
+  "tommy": {
+   "ref": "soldier-british"
+  },
+  "bearer": {
+   "ref": "soldier-british",
+   "name": {
+    "en": "Stretcher-bearer",
+    "tr": "Sedyeci"
+   },
+   "right": null,
+   "pack": null
+  },
+  "constable": {
+   "name": {
+    "en": "Police constable",
+    "tr": "Polis memuru"
+   },
+   "coat": "#15171f",
+   "trousers": "#15171f",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "buttons": "single",
+   "buttonColor": "#9a9a9a",
+   "hat": "wolseley",
+   "hatColor": "#15171f",
+   "mustache": "full",
+   "hairColor": "#3a2a1c"
+  }
+ },
+ "sources": [
+  "Harington's remark to war correspondents on the eve of the attack, as reported by them; wording varies between accounts (Europe Centenary, “The mines of Messines”).",
+  "Philip Gibbs, newspaper dispatch on the battle, reprinted in From Bapaume to Passchendaele (1918); quoted by the Anzac Memorial, Sydney.",
+  "Philip Gibbs, dispatch on Messines, June 1917; quoted by the Anzac Memorial, Sydney.",
+  "The Times, June 1917, as quoted by Simon Jones, “Myths of Messines: The Big Bang Heard in Downing Street” (2017)."
+ ],
+ "shots": [
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "square",
+    "preset": "townhall",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     0.1,
+     -0.02,
+     -1
+    ],
+    "litChance": 0.15,
+    "lampsLit": false,
+    "trees": true,
+    "clutter": 0,
+    "monument": false
+   },
+   "exposure": 0.5,
+   "fill": 0.06,
+   "props": [
+    {
+     "type": "staffcar",
+     "id": "car1",
+     "at": [
+      -3.5,
+      -12
+     ],
+     "face": 75,
+     "color": "#3a3c34"
+    },
+    {
+     "type": "staffcar",
+     "id": "car2",
+     "at": [
+      4,
+      -13.5
+     ],
+     "face": 110,
+     "color": "#3a3c34"
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 500,
+     "span": 1400,
+     "n": 50,
+     "glow": 2.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.9,
+       6
+      ],
+      "look": [
+       0,
+       6.5,
+       -23
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       3.4,
+       0.9,
+       4.8
+      ],
+      "look": [
+       0,
+       6.5,
+       -23
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "Zero Hour at Messines",
+    "tr": "Messines'te Sıfır Saati",
+    "sub": {
+     "en": "Flanders, June 1917",
+     "tr": "Flandra, Haziran 1917"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "dusk",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      4.46,
+      1.75,
+      -1.2
+     ],
+     "y": 1.75,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": [
+       2.74,
+       50.7,
+       3,
+       50.87
+      ],
+      "title": {
+       "en": "Messines Ridge",
+       "tr": "Messines Sırtı"
+      },
+      "labels": [
+       {
+        "at": [
+         2.885,
+         50.851
+        ],
+        "en": "Ypres",
+        "tr": "Ypres"
+       },
+       {
+        "at": [
+         2.895,
+         50.765
+        ],
+        "en": "Messines",
+        "tr": "Messines"
+       },
+       {
+        "at": [
+         2.875,
+         50.788
+        ],
+        "en": "Wytschaete",
+        "tr": "Wytschaete"
+       },
+       {
+        "at": [
+         2.815,
+         50.783
+        ],
+        "en": "Kemmel",
+        "tr": "Kemmel"
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          2.93,
+          50.83
+         ],
+         [
+          2.905,
+          50.815
+         ],
+         [
+          2.875,
+          50.8
+         ],
+         [
+          2.862,
+          50.785
+         ],
+         [
+          2.852,
+          50.775
+         ],
+         [
+          2.862,
+          50.765
+         ],
+         [
+          2.876,
+          50.755
+         ],
+         [
+          2.9,
+          50.738
+         ],
+         [
+          2.91,
+          50.72
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.2
+       }
+      ]
+     }
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      2.2,
+      -1.2
+     ],
+     "y": 2.6,
+     "power": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "harington",
+     "at": [
+      3.8,
+      -0.4
+     ],
+     "face": 250,
+     "pose": "point",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 3.5,
+       "pose": "speak",
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "id": "r1",
+     "as": "reporter",
+     "at": [
+      1.6,
+      -1.8
+     ],
+     "face": 80,
+     "pose": "sit_write"
+    },
+    {
+     "id": "r2",
+     "as": "reporter",
+     "at": [
+      1.4,
+      -0.6
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "mustache": "none"
+     }
+    },
+    {
+     "id": "gibbs",
+     "at": [
+      1.5,
+      0.6
+     ],
+     "face": 100,
+     "pose": "sit_write",
+     "look": {
+      "hat": null,
+      "right": "paper"
+     }
+    },
+    {
+     "id": "r4",
+     "as": "reporter",
+     "at": [
+      0.2,
+      -1.3
+     ],
+     "face": 85,
+     "pose": "sit_write",
+     "look": {
+      "hairColor": "#8a8680"
+     }
+    },
+    {
+     "id": "r5",
+     "as": "reporter",
+     "at": [
+      0.1,
+      0.1
+     ],
+     "face": 95,
+     "pose": "sit_write"
+    }
+   ],
+   "key": {
+    "on": "harington",
+    "side": "left",
+    "angle": 40,
+    "elev": 20,
+    "color": "#ffd29a",
+    "power": 7
+   },
+   "cam": {
+    "type": "keys",
+    "on": "harington",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.3,
+       1.3,
+       1.2
+      ],
+      "look": [
+       4.2,
+       1.45,
+       -0.9
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       -0.8,
+       1.28,
+       0.9
+      ],
+      "look": [
+       4.2,
+       1.45,
+       -0.9
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Cassel, 6 June 1917. For months the British Second Army has prepared to attack the Messines ridge, south of Ypres.",
+     "tr": "Cassel, 6 Haziran 1917. İngiliz 2. Ordusu aylardır Ypres'in güneyindeki Messines sırtına yapılacak saldırıya hazırlanıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "dusk",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.6,
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      4.46,
+      1.75,
+      -1.2
+     ],
+     "y": 1.75,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": [
+       2.74,
+       50.7,
+       3,
+       50.87
+      ],
+      "title": {
+       "en": "Messines Ridge",
+       "tr": "Messines Sırtı"
+      },
+      "labels": [
+       {
+        "at": [
+         2.885,
+         50.851
+        ],
+        "en": "Ypres",
+        "tr": "Ypres"
+       },
+       {
+        "at": [
+         2.895,
+         50.765
+        ],
+        "en": "Messines",
+        "tr": "Messines"
+       },
+       {
+        "at": [
+         2.875,
+         50.788
+        ],
+        "en": "Wytschaete",
+        "tr": "Wytschaete"
+       },
+       {
+        "at": [
+         2.815,
+         50.783
+        ],
+        "en": "Kemmel",
+        "tr": "Kemmel"
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          2.93,
+          50.83
+         ],
+         [
+          2.905,
+          50.815
+         ],
+         [
+          2.875,
+          50.8
+         ],
+         [
+          2.862,
+          50.785
+         ],
+         [
+          2.852,
+          50.775
+         ],
+         [
+          2.862,
+          50.765
+         ],
+         [
+          2.876,
+          50.755
+         ],
+         [
+          2.9,
+          50.738
+         ],
+         [
+          2.91,
+          50.72
+         ]
+        ],
+        "style": "front",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.2
+       }
+      ]
+     }
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      2.2,
+      -1.2
+     ],
+     "y": 2.6,
+     "power": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "harington",
+     "at": [
+      3.8,
+      -0.4
+     ],
+     "face": 250,
+     "pose": "speak",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "gibbs"
+    },
+    {
+     "id": "gibbs",
+     "at": [
+      1.5,
+      0.6
+     ],
+     "face": 100,
+     "pose": "sit_write",
+     "look": {
+      "hat": null,
+      "right": "paper"
+     },
+     "lookAt": "harington"
+    }
+   ],
+   "key": {
+    "on": "harington",
+    "side": "left",
+    "angle": 40,
+    "elev": 20,
+    "color": "#ffd29a",
+    "power": 7
+   },
+   "cam": {
+    "type": "medium",
+    "on": "harington",
+    "angle": 20,
+    "elev": -3,
+    "fov": 32,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "harington",
+     "en": "Gentlemen, I don't know whether we are going to make history tomorrow, but at any rate we shall change geography.",
+     "tr": "Beyler, yarın tarih yazacak mıyız bilmiyorum, ama coğrafyayı değiştireceğimiz kesin.",
+     "src": "Harington's remark to war correspondents on the eve of the attack, as reported by them; wording varies between accounts (Europe Centenary, “The mines of Messines”)."
+    }
+   ]
+  },
+  {
+   "dur": 8,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "time": "night",
+    "map": {
+     "region": [
+      2.74,
+      50.7,
+      3,
+      50.87
+     ],
+     "title": {
+      "en": "The Messines mines, 7 June 1917",
+      "tr": "Messines mayınları, 7 Haziran 1917"
+     },
+     "labels": [
+      {
+       "at": [
+        2.885,
+        50.851
+       ],
+       "en": "Ypres",
+       "tr": "Ypres"
+      },
+      {
+       "at": [
+        2.905,
+        50.762
+       ],
+       "en": "Messines",
+       "tr": "Messines"
+      },
+      {
+       "at": [
+        2.885,
+        50.791
+       ],
+       "en": "Wytschaete",
+       "tr": "Wytschaete"
+      },
+      {
+       "at": [
+        2.8,
+        50.783
+       ],
+       "en": "Kemmel",
+       "tr": "Kemmel"
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         2.93,
+         50.83
+        ],
+        [
+         2.905,
+         50.815
+        ],
+        [
+         2.875,
+         50.8
+        ],
+        [
+         2.862,
+         50.785
+        ],
+        [
+         2.852,
+         50.775
+        ],
+        [
+         2.862,
+         50.765
+        ],
+        [
+         2.876,
+         50.755
+        ],
+        [
+         2.9,
+         50.738
+        ],
+        [
+         2.91,
+         50.72
+        ]
+       ],
+       "style": "front",
+       "color": "black",
+       "t0": 0,
+       "t1": 0.3
+      }
+     ],
+     "pins": [
+      {
+       "at": [
+        2.9285,
+        50.8237
+       ],
+       "t": 0.8
+      },
+      {
+       "at": [
+        2.9315,
+        50.8215
+       ],
+       "t": 1.05
+      },
+      {
+       "at": [
+        2.892,
+        50.8114
+       ],
+       "t": 1.3
+      },
+      {
+       "at": [
+        2.8672,
+        50.7975
+       ],
+       "t": 1.55
+      },
+      {
+       "at": [
+        2.8662,
+        50.7962
+       ],
+       "t": 1.8
+      },
+      {
+       "at": [
+        2.8655,
+        50.7948
+       ],
+       "t": 2.05
+      },
+      {
+       "at": [
+        2.8612,
+        50.789
+       ],
+       "t": 2.3
+      },
+      {
+       "at": [
+        2.8604,
+        50.7874
+       ],
+       "t": 2.55
+      },
+      {
+       "at": [
+        2.8593,
+        50.7843
+       ],
+       "t": 2.8
+      },
+      {
+       "at": [
+        2.8544,
+        50.7792
+       ],
+       "t": 3.05
+      },
+      {
+       "at": [
+        2.8514,
+        50.7756
+       ],
+       "t": 3.3
+      },
+      {
+       "at": [
+        2.8605,
+        50.7712
+       ],
+       "t": 3.55
+      },
+      {
+       "at": [
+        2.8616,
+        50.7699
+       ],
+       "t": 3.8
+      },
+      {
+       "at": [
+        2.8628,
+        50.7688
+       ],
+       "t": 4.05
+      },
+      {
+       "at": [
+        2.87,
+        50.7585
+       ],
+       "t": 4.3
+      },
+      {
+       "at": [
+        2.8925,
+        50.7475
+       ],
+       "t": 4.55
+      },
+      {
+       "at": [
+        2.8938,
+        50.7462
+       ],
+       "t": 4.8
+      },
+      {
+       "at": [
+        2.9018,
+        50.7392
+       ],
+       "t": 5.05
+      },
+      {
+       "at": [
+        2.903,
+        50.738
+       ],
+       "t": 5.3
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.95,
+       1.25
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 8,
+      "pos": [
+       0.25,
+       1.7,
+       0.95
+      ],
+      "look": [
+       0,
+       0.9,
+       -0.05
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.4,
+     "who": "narrator",
+     "en": "Under the ridge lie nineteen charges, some 450 tonnes of explosive, some of them more than 30 metres down in blue clay.",
+     "tr": "Sırtın altında on dokuz şarj yatıyor: toplam 450 ton kadar patlayıcı, bazıları mavi kilin içinde 30 metreyi aşan derinlikte."
+    }
+   ]
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": false,
+    "override": {
+     "w": 1.7,
+     "d": 12,
+     "h": 1.9,
+     "wall": "#4a5560",
+     "ceiling": "#4a3a28",
+     "wallFinish": "plaster",
+     "ceilPat": "plaster",
+     "floor": "#3a3026",
+     "floorKind": "planks",
+     "vaultRise": 0.15,
+     "ribSpacing": 1.1
+    },
+    "doors": []
+   },
+   "exposure": 1,
+   "props": [
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0,
+      -1.5
+     ],
+     "y": 1.6,
+     "drop": 0.15,
+     "power": 4
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0,
+      -5.5
+     ],
+     "y": 1.6,
+     "drop": 0.15,
+     "power": 2.5
+    },
+    {
+     "type": "crate",
+     "kind": "ammo",
+     "at": [
+      0.35,
+      -5.2
+     ],
+     "seed": 1
+    },
+    {
+     "type": "crate",
+     "kind": "ammo",
+     "at": [
+      0.4,
+      -4.6
+     ],
+     "seed": 2
+    },
+    {
+     "type": "crate",
+     "kind": "ammo",
+     "at": [
+      -0.35,
+      -5
+     ],
+     "seed": 3
+    },
+    {
+     "type": "sandbags",
+     "at": [
+      0,
+      -5.9
+     ],
+     "n": 5,
+     "rows": 5,
+     "face": 0
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      -3.6
+     ],
+     "y": 1.7,
+     "power": 2
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      0.4
+     ],
+     "y": 1.7,
+     "power": 1.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "tunneller",
+     "at": [
+      0.2,
+      -2.2
+     ],
+     "face": 180,
+     "pose": "crouch",
+     "lookAt": [
+      0.3,
+      0,
+      -3.2
+     ]
+    },
+    {
+     "id": "t2",
+     "as": "tunneller",
+     "at": [
+      -0.4,
+      -1
+     ],
+     "face": 270,
+     "pose": "kneel",
+     "lookAt": [
+      -0.9,
+      1,
+      -1
+     ],
+     "look": {
+      "hat": null,
+      "hair": "crew"
+     }
+    }
+   ],
+   "key": {
+    "on": "t2",
+    "side": "right",
+    "angle": 30,
+    "elev": 40,
+    "color": "#ffe0a8",
+    "power": 4
+   },
+   "cam": {
+    "type": "keys",
+    "on": "t2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.45,
+       1.1,
+       0.2
+      ],
+      "look": [
+       -0.5,
+       0.95,
+       -3.2
+      ],
+      "fov": 46
+     },
+     {
+      "t": 9.2,
+      "pos": [
+       0.4,
+       1.08,
+       -0.15
+      ],
+      "look": [
+       -0.5,
+       0.95,
+       -3.2
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.6,
+     "who": "narrator",
+     "en": "British, Canadian and Australian tunnellers have dug for over a year, listening all the while for German miners digging towards them.",
+     "tr": "İngiliz, Kanadalı ve Avustralyalı lağımcılar bir yılı aşkın süredir kazıyor; bir yandan da kendilerine doğru kazan Alman lağımcıları dinliyorlar."
+    }
+   ],
+   "fill": 0.3
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "moon": 0.12,
+    "weather": "clear",
+    "terrain": "flat",
+    "craters": 0,
+    "trees": 6,
+    "wire": [],
+    "smoke": false,
+    "fogDensity": 0.0015
+   },
+   "exposure": 0.9,
+   "actors": [
+    {
+     "id": "gibbs",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 3.4,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "o1",
+     "as": "observer",
+     "at": [
+      -1.4,
+      0.5
+     ],
+     "face": 175,
+     "pose": "binoculars",
+     "acts": [
+      {
+       "t": 3.3,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "observer",
+     "at": [
+      1.3,
+      0.8
+     ],
+     "face": 190,
+     "pose": "stand",
+     "look": {
+      "right": null
+     },
+     "acts": [
+      {
+       "t": 3.5,
+       "gesture": "flinch"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      0,
+      0,
+      -380
+     ],
+     "t0": 3,
+     "size": 20,
+     "rise": 12,
+     "life": 4,
+     "spread": 320,
+     "size0": 120000,
+     "size1": 60000,
+     "n": 50,
+     "opacity": 0.28,
+     "color0": "#ff6a30",
+     "color1": "#4a0804",
+     "power": 0.1,
+     "range": 1
+    },
+    {
+     "type": "fire",
+     "at": [
+      -260,
+      0,
+      -360
+     ],
+     "t0": 3,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -260,
+      20,
+      -360
+     ],
+     "t0": 3.3,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -260,
+      0,
+      -360
+     ],
+     "t": 3,
+     "size": 10,
+     "flash": 0.35,
+     "shake": 1.4
+    },
+    {
+     "type": "fire",
+     "at": [
+      -110,
+      0,
+      -340
+     ],
+     "t0": 3.3,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -110,
+      20,
+      -340
+     ],
+     "t0": 3.5999999999999996,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      40,
+      0,
+      -370
+     ],
+     "t0": 3.6,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "explosion",
+     "at": [
+      40,
+      0,
+      -370
+     ],
+     "t": 3.6,
+     "size": 10,
+     "flash": 0.3,
+     "shake": 1
+    },
+    {
+     "type": "fire",
+     "at": [
+      170,
+      0,
+      -350
+     ],
+     "t0": 3.9,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      170,
+      20,
+      -350
+     ],
+     "t0": 4.2,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      300,
+      0,
+      -380
+     ],
+     "t0": 4.3,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "gibbs",
+    "angle": 180,
+    "elev": -3,
+    "dist": 4.2,
+    "fov": 44,
+    "lookOff": [
+     0,
+     3,
+     -25
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 2.4,
+     "who": "caption",
+     "en": "03:10, 7 June 1917",
+     "tr": "Saat 03.10, 7 Haziran 1917"
+    }
+   ]
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "moon": 0.12,
+    "weather": "clear",
+    "terrain": "flat",
+    "craters": 0,
+    "trees": 6,
+    "wire": [],
+    "smoke": false,
+    "fogDensity": 0.0015
+   },
+   "exposure": 0.75,
+   "actors": [
+    {
+     "id": "gibbs",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "stand",
+     "look": {
+      "right": "paper"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -60,
+      0,
+      -360
+     ],
+     "t": 0.2,
+     "size": 9,
+     "flash": 0.3,
+     "shake": 0.4
+    },
+    {
+     "type": "explosion",
+     "at": [
+      200,
+      0,
+      -380
+     ],
+     "t": 2.6,
+     "size": 9,
+     "flash": 0.25,
+     "shake": 0.3
+    }
+   ],
+   "key": {
+    "on": "gibbs",
+    "side": "left",
+    "angle": 25,
+    "elev": 8,
+    "color": "#c8703c",
+    "power": 4
+   },
+   "cam": {
+    "type": "closeup",
+    "on": "gibbs",
+    "angle": 25,
+    "elev": -4,
+    "fov": 30,
+    "lookOff": [
+     0,
+     -0.12,
+     0
+    ],
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.5,
+     "who": "gibbs",
+     "en": "…there gushed out and up enormous volumes of scarlet flame from the exploding mines… so that all the countryside was illuminated by red light.",
+     "tr": "…patlayan mayınlardan muazzam kızıl alev kütleleri fışkırdı… öyle ki bütün kır kızıl bir ışıkla aydınlandı.",
+     "src": "Philip Gibbs, newspaper dispatch on the battle, reprinted in From Bapaume to Passchendaele (1918); quoted by the Anzac Memorial, Sydney."
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "night",
+    "moon": 0.12,
+    "weather": "clear",
+    "terrain": "flat",
+    "craters": 0,
+    "trees": 6,
+    "wire": [],
+    "smoke": false,
+    "fogDensity": 0.0015
+   },
+   "exposure": 0.8,
+   "actors": [
+    {
+     "id": "gibbs",
+     "at": [
+      0,
+      0
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "o1",
+     "as": "observer",
+     "at": [
+      -1.4,
+      0.5
+     ],
+     "face": 175,
+     "pose": "binoculars"
+    },
+    {
+     "id": "o2",
+     "as": "observer",
+     "at": [
+      1.3,
+      0.8
+     ],
+     "face": 190,
+     "pose": "stand",
+     "look": {
+      "right": null
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      0,
+      0,
+      -380
+     ],
+     "t0": -3,
+     "size": 20,
+     "rise": 12,
+     "life": 4,
+     "spread": 320,
+     "size0": 120000,
+     "size1": 60000,
+     "n": 50,
+     "opacity": 0.28,
+     "color0": "#ff6a30",
+     "color1": "#4a0804",
+     "power": 0.1,
+     "range": 1
+    },
+    {
+     "type": "fire",
+     "at": [
+      -280,
+      0,
+      -360
+     ],
+     "t0": -3,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -280,
+      20,
+      -360
+     ],
+     "t0": -3.7,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      -120,
+      0,
+      -340
+     ],
+     "t0": -2,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "fire",
+     "at": [
+      40,
+      0,
+      -370
+     ],
+     "t0": -2.5,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      40,
+      20,
+      -370
+     ],
+     "t0": -2.7,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      180,
+      0,
+      -350
+     ],
+     "t0": -1.5,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "fire",
+     "at": [
+      310,
+      0,
+      -380
+     ],
+     "t0": -1,
+     "size": 16,
+     "rise": 55,
+     "life": 3,
+     "spread": 34,
+     "size0": 42000,
+     "size1": 14000,
+     "n": 140,
+     "opacity": 0.7,
+     "color0": "#ff9a50",
+     "color1": "#7a1206",
+     "power": 400,
+     "range": 900
+    },
+    {
+     "type": "smoke",
+     "at": [
+      310,
+      20,
+      -380
+     ],
+     "t0": -1.7,
+     "n": 40,
+     "life": 8,
+     "rise": 14,
+     "spread": 30,
+     "size0": 30000,
+     "size1": 90000,
+     "opacity": 0.8,
+     "color0": "#3a1a10",
+     "color1": "#2a2220",
+     "wind": 0.3,
+     "loop": false,
+     "period": 2.5
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -40,
+      0,
+      -350
+     ],
+     "t": 0.6,
+     "size": 10,
+     "flash": 0.25,
+     "shake": 0.3
+    },
+    {
+     "type": "gunline",
+     "dist": 700,
+     "span": 1600,
+     "n": 60,
+     "glow": 2.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gibbs",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       0.7,
+       5
+      ],
+      "look": [
+       -0.5,
+       6,
+       -60
+      ],
+      "fov": 44
+     },
+     {
+      "t": 3.6,
+      "pos": [
+       2.2,
+       0.75,
+       4.7
+      ],
+      "look": [
+       -0.5,
+       6,
+       -60
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.1,
+     "who": "gibbs",
+     "en": "The most diabolical splendour I have ever seen.",
+     "tr": "Hayatımda gördüğüm en şeytani ihtişam.",
+     "src": "Philip Gibbs, dispatch on Messines, June 1917; quoted by the Anzac Memorial, Sydney."
+    }
+   ]
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dawn",
+    "weather": "fog",
+    "craters": 320,
+    "trees": 12,
+    "wire": [
+     -6
+    ],
+    "groundSmoke": true,
+    "smoke": true,
+    "fogDensity": 0.012
+   },
+   "exposure": 0.7,
+   "props": [
+    {
+     "type": "crowd",
+     "id": "line",
+     "styles": [
+      "british16"
+     ],
+     "n": 14,
+     "area": [
+      -14,
+      14,
+      14,
+      17
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -6
+      ]
+     ],
+     "speed": 1
+    }
+   ],
+   "actors": [
+    {
+     "id": "f1",
+     "as": "fritz",
+     "at": [
+      -0.6,
+      0
+     ],
+     "face": 20,
+     "pose": "point_up",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.2,
+         3.5
+        ]
+       ],
+       "speed": 0.5
+      }
+     ]
+    },
+    {
+     "id": "f2",
+     "as": "fritz",
+     "at": [
+      1.2,
+      -1.2
+     ],
+     "face": 350,
+     "pose": "wave",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         1.6,
+         2.2
+        ]
+       ],
+       "speed": 0.45
+      }
+     ]
+    },
+    {
+     "id": "f3",
+     "as": "fritz",
+     "at": [
+      -2.4,
+      -2.2
+     ],
+     "face": 10,
+     "pose": "slump"
+    }
+   ],
+   "fx": [
+    {
+     "type": "groundsmoke",
+     "area": [
+      -30,
+      -30,
+      30,
+      10
+     ],
+     "opacity": 0.6
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -8,
+      0,
+      -16
+     ],
+     "n": 30,
+     "size1": 1400,
+     "life": 12,
+     "opacity": 0.5
+    },
+    {
+     "type": "smoke",
+     "at": [
+      10,
+      0,
+      -22
+     ],
+     "n": 30,
+     "size1": 1400,
+     "life": 12,
+     "opacity": 0.45
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "f1",
+    "angle": 150,
+    "elev": -4,
+    "dist": 5,
+    "fov": 44,
+    "lookOff": [
+     0,
+     0.5,
+     3
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.6,
+     "who": "narrator",
+     "en": "Many defenders were killed or buried in seconds. Survivors, deafened and dazed, surrendered in their hundreds.",
+     "tr": "Savunanların çoğu birkaç saniye içinde öldü ya da toprak altında kaldı. Sağır olmuş, sersemlemiş hayatta kalanlar yüzlercesi birden teslim oldu."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.85,
+    "ends": false,
+    "clutter": 0.6,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "british16"
+     ],
+     "n": 16,
+     "area": [
+      8,
+      -3,
+      20,
+      3
+     ],
+     "face": 270,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     "speed": 1.1
+    },
+    {
+     "type": "stump",
+     "at": [
+      -3,
+      3
+     ],
+     "v": 2
+    },
+    {
+     "type": "stump",
+     "at": [
+      2,
+      -3.5
+     ],
+     "v": 4
+    }
+   ],
+   "actors": [
+    {
+     "id": "tm1",
+     "as": "tommy",
+     "at": [
+      4,
+      -0.8
+     ],
+     "face": 270,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -2.5,
+         -0.6
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "tm2",
+     "as": "tommy",
+     "at": [
+      5.4,
+      0.6
+     ],
+     "face": 270,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         -1.2,
+         0.8
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -20,
+      0,
+      -8
+     ],
+     "n": 24,
+     "size1": 1600,
+     "life": 12,
+     "opacity": 0.45
+    },
+    {
+     "type": "groundsmoke",
+     "area": [
+      -30,
+      -10,
+      30,
+      10
+     ],
+     "opacity": 0.4
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "tm1",
+    "angle": 18,
+    "elev": -7,
+    "dist": 5.5,
+    "fov": 42,
+    "lookOff": [
+     0,
+     0.6,
+     0
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "At Wytschaete, nationalist and unionist Irishmen of the 16th and 36th Divisions attacked side by side.",
+     "tr": "Wytschaete'de 16. ve 36. Tümenlerin milliyetçi ve birlikçi (unionist) İrlandalı askerleri omuz omuza saldırdı."
+    }
+   ],
+   "exposure": 0.65,
+   "fill": 0.12
+  },
+  {
+   "dur": 8.8,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "day",
+    "weather": "overcast",
+    "ruin": 0.85,
+    "ends": false,
+    "clutter": 0.6,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "bed",
+     "id": "stretcher",
+     "kind": "stretcher",
+     "occupied": true,
+     "blanket": "#3a3428",
+     "at": [
+      0,
+      0.72,
+      -0.6
+     ],
+     "face": 90
+    }
+   ],
+   "actors": [
+    {
+     "id": "b1",
+     "as": "bearer",
+     "at": [
+      -1.25,
+      -0.6
+     ],
+     "face": 270,
+     "pose": "stand"
+    },
+    {
+     "id": "b2",
+     "as": "bearer",
+     "at": [
+      1.25,
+      -0.6
+     ],
+     "face": 270,
+     "pose": "stand"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -12,
+      0,
+      -6
+     ],
+     "n": 24,
+     "size1": 1600,
+     "life": 12,
+     "opacity": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stretcher",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1,
+       0.55,
+       2.3
+      ],
+      "look": [
+       -0.2,
+       0.85,
+       -2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.8,
+      "pos": [
+       0.4,
+       0.55,
+       2
+      ],
+      "look": [
+       -0.4,
+       0.85,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.2,
+     "who": "narrator",
+     "en": "Major Willie Redmond, a nationalist MP aged 56, was mortally wounded. Ulster stretcher-bearers carried him back; he died that day.",
+     "tr": "56 yaşındaki milliyetçi milletvekili Binbaşı Willie Redmond ölümcül biçimde yaralandı. Ulsterlı sedyeciler onu geri taşıdı; aynı gün öldü."
+    }
+   ],
+   "exposure": 0.7
+  },
+  {
+   "dur": 11,
+   "set": {
+    "type": "street",
+    "style": "downing",
+    "no10": true,
+    "time": "dawn",
+    "weather": "overcast",
+    "lampsLit": true,
+    "focusX": 0,
+    "roadW": 9
+   },
+   "actors": [
+    {
+     "id": "constable",
+     "at": [
+      1.5,
+      -6.6
+     ],
+     "face": 10,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 4.6,
+       "look": [
+        40,
+        1.7,
+        40
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "constable",
+    "angle": -30,
+    "elev": -4,
+    "dist": 5.5,
+    "fov": 40,
+    "lookOff": [
+     0,
+     0.9,
+     0
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "caption",
+     "en": "“…persons in the neighbourhood of the premier's official residence in London also heard…",
+     "tr": "“…başbakanın Londra'daki resmî konutunun çevresindekiler de…",
+     "src": "The Times, June 1917, as quoted by Simon Jones, “Myths of Messines: The Big Bang Heard in Downing Street” (2017)."
+    },
+    {
+     "t": 5.8,
+     "d": 5,
+     "who": "caption",
+     "en": "…what they judged to be heavy guns across the Channel.” The Times",
+     "tr": "…Manş'ın ötesinden gelen ağır top sesleri olduğunu düşündükleri sesleri duydular.” The Times",
+     "src": "The Times, June 1917, as quoted by Simon Jones, “Myths of Messines: The Big Bang Heard in Downing Street” (2017)."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "time": "night",
+    "map": {
+     "region": [
+      -0.6,
+      50,
+      3.6,
+      52
+     ],
+     "title": {
+      "en": "Flanders and London, June 1917",
+      "tr": "Flandra ve Londra, Haziran 1917"
+     },
+     "cities": [
+      "london"
+     ],
+     "labels": [
+      {
+       "at": [
+        2.885,
+        50.765
+       ],
+       "en": "Messines",
+       "tr": "Messines"
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         2.885,
+         50.765
+        ],
+        "london"
+       ],
+       "style": "dash",
+       "color": "red",
+       "t0": 0.8,
+       "t1": 4.5
+      }
+     ],
+     "pins": [
+      {
+       "at": [
+        2.885,
+        50.765
+       ],
+       "t": 0.5
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       2.15,
+       1.35
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       0,
+       1.95,
+       1.15
+      ],
+      "look": [
+       0,
+       0.9,
+       -0.02
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "The ridge fell in a day. But seven weeks passed before the main Flanders offensive began, and the Germans used them well.",
+     "tr": "Sırt bir günde düştü. Ama büyük Flandra taarruzu başlayana kadar yedi hafta geçti ve Almanlar bu zamanı iyi kullandı."
+    }
+   ],
+   "out": "fade",
+   "exposure": 0.7
+  }
+ ]
+}

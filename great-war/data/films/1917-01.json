@@ -1,0 +1,2236 @@
+{
+ "id": "1917-01",
+ "title": {
+  "en": "The Pless Decision",
+  "tr": "Pless Kararı"
+ },
+ "grade": "lamp",
+ "poster": 30,
+ "cast": {
+  "holtzendorff": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Admiral Henning von Holtzendorff",
+    "tr": "Amiral Henning von Holtzendorff"
+   },
+   "skirt": "frock",
+   "hat": "none",
+   "cuff": "#8a6a2a",
+   "hair": "receding",
+   "hairColor": "#c8c4bc",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#c8c4bc",
+   "build": 1.05,
+   "height": 1.78,
+   "face": {
+    "age": 0.8,
+    "long": 1.04
+   }
+  },
+  "wilhelm": {
+   "ref": "wilhelm",
+   "hat": "none"
+  },
+  "hindenburg": {
+   "ref": "hindenburg",
+   "hat": "none"
+  },
+  "ludendorff": {
+   "ref": "ludendorff",
+   "hat": "none"
+  },
+  "bethmann": {
+   "ref": "bethmann"
+  },
+  "aide": {
+   "name": {
+    "en": "Aide",
+    "tr": "Yaver"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "collarColor": "#8a2a22",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "mustache": "thin",
+   "hair": "short",
+   "face": {
+    "age": 0.2
+   }
+  },
+  "sentry": {
+   "ref": "soldier-german",
+   "name": {
+    "en": "Sentry",
+    "tr": "Nöbetçi"
+   },
+   "skirt": "greatcoat",
+   "pack": false
+  },
+  "clerk": {
+   "ref": "clerk",
+   "name": {
+    "en": "Cipher clerk",
+    "tr": "Şifre kâtibi"
+   }
+  },
+  "zimmermann": {
+   "ref": "zimmermann"
+  },
+  "bernstorff": {
+   "name": {
+    "en": "Count Johann von Bernstorff",
+    "tr": "Kont Johann von Bernstorff"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#2a2a2e",
+   "skirt": "frock",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "buttons": "none",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#5a4a3a",
+   "build": 0.95,
+   "height": 1.8,
+   "face": {
+    "age": 0.45,
+    "long": 1.04
+   }
+  },
+  "lansing": {
+   "name": {
+    "en": "Robert Lansing",
+    "tr": "Robert Lansing"
+   },
+   "coat": "#26262a",
+   "trousers": "#26262a",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "hair": "parted",
+   "hairColor": "#e4e0d8",
+   "mustache": "full",
+   "build": 1,
+   "face": {
+    "age": 0.6,
+    "width": 1.04
+   }
+  }
+ },
+ "sources": [
+  "Minutes of the conference at Pless, 9 January 1917, printed by the Reichstag's commission of inquiry (English in Official German Documents Relating to the World War, 1923); wording condensed",
+  "Order of Wilhelm II, Pless, 9 January 1917",
+  "German memorandum of 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)"
+ ],
+ "shots": [
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "street",
+    "style": "berlin",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "litChance": 0.3,
+    "clutter": 0.4,
+    "focusX": 2,
+    "vista": false,
+    "seed": 12
+   },
+   "props": [
+    {
+     "type": "carriage",
+     "id": "cab",
+     "at": [
+      3,
+      -4.6
+     ],
+     "face": 90,
+     "lit": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cab",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -12,
+       1.1,
+       2.6
+      ],
+      "look": [
+       6,
+       5.5,
+       -9
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       -11,
+       1.2,
+       2.3
+      ],
+      "look": [
+       6,
+       6,
+       -9
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "grade": "night",
+   "title": {
+    "t": 0.4,
+    "d": 4.1,
+    "en": "The Pless Decision",
+    "tr": "Pless Kararı",
+    "sub": {
+     "en": "Berlin, the Admiralty Staff. 22 December 1916.",
+     "tr": "Berlin, Amirallik Kurmayı. 22 Aralık 1916."
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "dusk",
+    "weather": "rain",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "holtzendorff",
+     "at": [
+      -2.4,
+      0.2
+     ],
+     "face": 90,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "memo"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk1",
+     "kind": "pedestal",
+     "wood": "dark",
+     "at": [
+      -1.65,
+      0.2
+     ],
+     "face": 90
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "desk1",
+     "at": [
+      -1.45,
+      -0.4
+     ],
+     "power": 6,
+     "shadow": true
+    },
+    {
+     "type": "document",
+     "id": "memo",
+     "on": "desk1",
+     "at": [
+      -1.8,
+      0.3
+     ],
+     "face": -90,
+     "w": 0.22,
+     "doc": {
+      "letterhead": "Admiralstab der Marine",
+      "title": "Geheim",
+      "body": "…\n…",
+      "signature": "v. Holtzendorff",
+      "font": "type"
+     }
+    },
+    {
+     "type": "papers",
+     "on": "desk1",
+     "at": [
+      -1.5,
+      0.75
+     ],
+     "kind": "stack",
+     "n": 4
+    },
+    {
+     "type": "inkwell",
+     "on": "desk1",
+     "at": [
+      -1.4,
+      0.45
+     ]
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      -1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.46,
+      1.9,
+      1.25
+     ],
+     "face": 90,
+     "power": 1.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "holtzendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.2,
+       1.05,
+       0.78
+      ],
+      "look": [
+       -2.45,
+       0.9,
+       0.12
+      ],
+      "fov": 38
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -0.55,
+       1.05,
+       0.62
+      ],
+      "look": [
+       -2.45,
+       0.92,
+       0.12
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.6,
+     "who": "narrator",
+     "en": "Admiral Henning von Holtzendorff sent Hindenburg a memorandum thick with statistics: harvests, freight rates, tonnage.",
+     "tr": "Amiral Henning von Holtzendorff, Hindenburg'a istatistiklerle dolu bir muhtıra gönderdi: hasatlar, navlun fiyatları, tonajlar."
+    }
+   ],
+   "key": {
+    "on": "holtzendorff",
+    "side": "right",
+    "angle": 50,
+    "elev": 10,
+    "power": 2,
+    "color": "#ffd49a"
+   },
+   "fill": 0.2,
+   "grade": "night",
+   "rimAmt": 1.6
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "map",
+    "view": "table",
+    "time": "night",
+    "map": {
+     "region": [
+      -17,
+      46.5,
+      7,
+      60.5
+     ],
+     "title": {
+      "en": "The British Isles",
+      "tr": "Britanya Adaları"
+     },
+     "cities": [
+      "london",
+      "dublin"
+     ],
+     "names": [
+      {
+       "at": [
+        -13.2,
+        54.2
+       ],
+       "en": "ATLANTIC OCEAN",
+       "tr": "ATLAS OKYANUSU",
+       "size": 0.8,
+       "italic": true
+      },
+      {
+       "at": [
+        3.2,
+        56.3
+       ],
+       "en": "NORTH SEA",
+       "tr": "KUZEY DENİZİ",
+       "size": 0.8,
+       "italic": true
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         -17,
+         51.2
+        ],
+        [
+         -10.5,
+         51.4
+        ],
+        [
+         -6.2,
+         52
+        ],
+        [
+         -4.6,
+         53.2
+        ],
+        [
+         -3.1,
+         53.42
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "width": 3,
+       "t0": 0.5,
+       "t1": 3
+      },
+      {
+       "pts": [
+        [
+         -17,
+         48.6
+        ],
+        [
+         -9,
+         48.9
+        ],
+        [
+         -5.2,
+         49.7
+        ],
+        [
+         -1.5,
+         50.3
+        ],
+        [
+         1.4,
+         51
+        ],
+        [
+         0.6,
+         51.45
+        ],
+        "london"
+       ],
+       "style": "route",
+       "color": "red",
+       "width": 3,
+       "t0": 1.2,
+       "t1": 4
+      },
+      {
+       "pts": [
+        [
+         -17,
+         56.4
+        ],
+        [
+         -9.5,
+         56
+        ],
+        [
+         -6.2,
+         55.6
+        ],
+        [
+         -4.9,
+         55.8
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "width": 3,
+       "t0": 2,
+       "t1": 4.4
+      },
+      {
+       "pts": [
+        [
+         5.2,
+         60.2
+        ],
+        [
+         1.5,
+         58.2
+        ],
+        [
+         -1.4,
+         55
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "width": 3,
+       "t0": 2.6,
+       "t1": 4.8
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.8,
+       1.85,
+       1.2
+      ],
+      "look": [
+       0,
+       0.9,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7,
+      "pos": [
+       0.55,
+       1.7,
+       0.95
+      ],
+      "look": [
+       -0.05,
+       0.9,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Sink 600,000 tons of shipping a month, he argued, and within five months Britain would have to seek peace.",
+     "tr": "Ayda 600.000 tonluk gemi batırılırsa, diyordu, İngiltere beş ay içinde barış istemek zorunda kalacaktı."
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "dusk",
+    "weather": "snow",
+    "litChance": 0.6,
+    "clutter": 0,
+    "monument": false,
+    "trees": true,
+    "winter": true
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      8.6,
+      -10.2
+     ],
+     "face": 200,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      -4.2,
+      -20.4
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "sentry",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9.9,
+       1.05,
+       -6.6
+      ],
+      "look": [
+       -1,
+       6.5,
+       -25
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       9.5,
+       1.1,
+       -7.2
+      ],
+      "look": [
+       -1,
+       6.8,
+       -25
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.6,
+     "who": "caption",
+     "en": "Pless, the Kaiser's headquarters. 8 January 1917.",
+     "tr": "Pless, Kayzer'in karargâhı. 8 Ocak 1917."
+    }
+   ],
+   "exposure": 0.6
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "night",
+    "weather": "snow",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      -1.75,
+      -0.3
+     ],
+     "face": 90,
+     "pose": "behind",
+     "lookAt": "holtzendorff",
+     "acts": [
+      {
+       "t": 5.6,
+       "gesture": "nod"
+      }
+     ]
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      -0.2,
+      -1.5
+     ],
+     "face": 10,
+     "pose": "stand",
+     "lookAt": "mt"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      0.85,
+      -1.45
+     ],
+     "face": -10,
+     "pose": "lean_table",
+     "lookAt": "mt"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      0.4,
+      0.95
+     ],
+     "face": 190,
+     "pose": "point",
+     "lookAt": "wilhelm",
+     "look": {
+      "left": "paper"
+     },
+     "acts": [
+      {
+       "t": 3.2,
+       "pose": "stand",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "maptable",
+     "id": "mt",
+     "at": [
+      0.2,
+      -0.3
+     ],
+     "w": 2.6,
+     "d": 1.4,
+     "map": "sea"
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      -0.45,
+      -0.3
+     ],
+     "y": 2.05,
+     "power": 3.2,
+     "shadow": true
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.85,
+      -0.3
+     ],
+     "y": 2.05,
+     "power": 2.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "hindenburg",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.5,
+       1.95,
+       1.45
+      ],
+      "look": [
+       -0.9,
+       1.05,
+       -0.6
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       2.2,
+       1.9,
+       1.2
+      ],
+      "look": [
+       -0.9,
+       1.1,
+       -0.6
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7,
+     "who": "narrator",
+     "en": "Hindenburg and Ludendorff backed the admirals. By the time the Chancellor arrived, the Kaiser had made up his mind.",
+     "tr": "Hindenburg ve Ludendorff amiralleri destekledi. Şansölye geldiğinde Kayzer kararını çoktan vermişti."
+    }
+   ]
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "day",
+    "weather": "snow",
+    "clutter": 0,
+    "monument": false,
+    "trees": true,
+    "winter": true
+   },
+   "actors": [
+    {
+     "id": "sentry",
+     "at": [
+      4.2,
+      -20.2
+     ],
+     "face": 10,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "sentry2",
+     "as": "sentry",
+     "at": [
+      -4.2,
+      -20.2
+     ],
+     "face": -10,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "car",
+     "style": "limousine",
+     "hood": "closed",
+     "color": "#161618",
+     "path": [
+      [
+       26,
+       -16
+      ],
+      [
+       2,
+       -16
+      ]
+     ],
+     "speed": 4.2,
+     "accel": 1.8,
+     "start": -0.4,
+     "driver": "chauffeur"
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "car",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.2,
+       0.7,
+       -11.6
+      ],
+      "look": [
+       9,
+       1.5,
+       -17.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       -2,
+       0.7,
+       -11.9
+      ],
+      "look": [
+       3.5,
+       1.6,
+       -18.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "grade": "snow",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "Chancellor Theobald von Bethmann Hollweg had resisted unrestricted submarine warfare for two years.",
+     "tr": "Şansölye Theobald von Bethmann Hollweg iki yıldır sınırsız denizaltı savaşına direniyordu."
+    }
+   ],
+   "exposure": 0.65
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "square",
+    "preset": "ballhausplatz",
+    "time": "day",
+    "weather": "snow",
+    "clutter": 0,
+    "monument": false,
+    "trees": true,
+    "winter": true
+   },
+   "actors": [
+    {
+     "id": "bethmann",
+     "at": [
+      0.2,
+      -17.6
+     ],
+     "face": 175,
+     "pose": "stand",
+     "look": {
+      "skirt": "longcoat",
+      "coat": "#4a4a48",
+      "trousers": "#2a2a2c",
+      "hat": "homburg",
+      "hatColor": "#1c1c1e"
+     },
+     "lookAt": [
+      0,
+      9,
+      -26
+     ]
+    },
+    {
+     "id": "aide",
+     "at": [
+      1.4,
+      -21.5
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         0.75,
+         -18.3
+        ]
+       ],
+       "speed": 1.5
+      },
+      {
+       "t": 2.4,
+       "look": "bethmann"
+      }
+     ]
+    },
+    {
+     "id": "sentry",
+     "at": [
+      4.2,
+      -20.2
+     ],
+     "face": 10,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "car",
+     "style": "limousine",
+     "hood": "closed",
+     "color": "#161618",
+     "at": [
+      3.2,
+      -16
+     ],
+     "face": 270,
+     "driver": "chauffeur"
+    }
+   ],
+   "fx": [
+    {
+     "type": "snow"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "bethmann",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.7,
+       1.15,
+       -14.1
+      ],
+      "look": [
+       0.5,
+       2.3,
+       -21
+      ],
+      "fov": 36
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -1.5,
+       1.15,
+       -14.4
+      ],
+      "look": [
+       0.5,
+       2.35,
+       -21
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "snow",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.4,
+     "who": "narrator",
+     "en": "He feared it would bring America into the war.",
+     "tr": "Bunun Amerika'yı savaşa sokacağından korkuyordu."
+    }
+   ],
+   "exposure": 0.75
+  },
+  {
+   "dur": 7.7,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "stand",
+     "lookAt": "wilhelm"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": true
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": false
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      0.2,
+      -1.6
+     ],
+     "kind": "loose",
+     "n": 6,
+     "spread": 0.5
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      -0.2,
+      0.4
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ludendorff",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.75,
+       2.15,
+       2.6
+      ],
+      "look": [
+       0.3,
+       1.15,
+       -2.1
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.7,
+      "pos": [
+       -1.6,
+       2.1,
+       2.3
+      ],
+      "look": [
+       0.3,
+       1.15,
+       -2.1
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.1,
+     "who": "narrator",
+     "en": "That evening the admirals promised victory within months, and Hindenburg declared the army ready for any consequences.",
+     "tr": "O akşam amiraller birkaç ay içinde zafer vaat etti, Hindenburg da ordunun her sonuca hazır olduğunu açıkladı."
+    }
+   ],
+   "exposure": 1.2
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "speak",
+     "lookAt": "wilhelm",
+     "acts": [
+      {
+       "t": 1.8,
+       "pose": "offer",
+       "dur": 1
+      },
+      {
+       "t": 3.6,
+       "look": "hindenburg"
+      },
+      {
+       "t": 5.4,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": false
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      -0.2,
+      0.4
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "bethmann",
+    "angle": -10,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.1,
+     "who": "bethmann",
+     "en": "If the military authorities consider the U-boat war essential, I am not in a position to oppose it.",
+     "tr": "Askerî makamlar denizaltı savaşını zorunlu görüyorsa, buna karşı çıkacak durumda değilim.",
+     "src": "Minutes of the conference at Pless, 9 January 1917, printed by the Reichstag's commission of inquiry (English in Official German Documents Relating to the World War, 1923); wording condensed"
+    }
+   ],
+   "rimAmt": 1.4
+  },
+  {
+   "dur": 2.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3.2
+     ],
+     "face": 0,
+     "pose": "behind",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "hindenburg",
+     "at": [
+      1.1,
+      -1.8
+     ],
+     "face": -90,
+     "pose": "stand",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "ludendorff",
+     "at": [
+      1.1,
+      -0.7
+     ],
+     "face": -95,
+     "pose": "crossed",
+     "lookAt": "bethmann"
+    },
+    {
+     "id": "holtzendorff",
+     "at": [
+      1.1,
+      0.45
+     ],
+     "face": -100,
+     "pose": "stand",
+     "lookAt": "bethmann",
+     "look": {
+      "left": "paper"
+     }
+    },
+    {
+     "id": "bethmann",
+     "at": [
+      -1.15,
+      0.1
+     ],
+     "face": 115,
+     "pose": "stand",
+     "lookAt": "wilhelm",
+     "acts": [
+      {
+       "t": 1.2,
+       "gesture": "sigh"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      -1.6
+     ],
+     "y": 2.1,
+     "power": 3.6,
+     "shadow": false
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      0,
+      0.6
+     ],
+     "y": 2.1,
+     "power": 3,
+     "shadow": true
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "bethmann",
+    "angle": -15,
+    "elev": -4,
+    "frame": 0.8,
+    "move": "push",
+    "amount": 0.15
+   }
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "room",
+    "style": "cabinet",
+    "time": "night",
+    "weather": "snow",
+    "table": false,
+    "desk": false,
+    "override": {
+     "wallFinish": "boiserie",
+     "wall": 4862500,
+     "wains": 3020820
+    },
+    "moon": 1.6
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctable",
+     "kind": "long",
+     "w": 4.2,
+     "d": 1.2,
+     "at": [
+      0,
+      -0.5
+     ],
+     "face": 90,
+     "cloth": "#2a3a2a"
+    },
+    {
+     "type": "document",
+     "id": "order",
+     "on": "ctable",
+     "at": [
+      0.02,
+      -2.4
+     ],
+     "face": 180,
+     "w": 0.24,
+     "doc": {
+      "letterhead": "Großes Hauptquartier, den 9. Januar 1917.",
+      "title": "",
+      "body": "Ich befehle, daß der uneingeschränkte U-Bootkrieg am 1. Februar mit aller Energie einzusetzen ist.\n…",
+      "signature": "Wilhelm I. R.",
+      "tint": [
+       222,
+       214,
+       196
+      ]
+     },
+     "reveal": {
+      "t": -3.5,
+      "d": 6
+     }
+    },
+    {
+     "type": "inkwell",
+     "on": "ctable",
+     "at": [
+      -0.42,
+      -2.5
+     ]
+    },
+    {
+     "type": "papers",
+     "on": "ctable",
+     "at": [
+      0.32,
+      -1.9
+     ],
+     "kind": "loose",
+     "n": 4,
+     "spread": 0.3
+    },
+    {
+     "type": "candles",
+     "on": "ctable",
+     "at": [
+      0.4,
+      -2.45
+     ]
+    },
+    {
+     "type": "pendant",
+     "kind": "oil",
+     "at": [
+      -0.5,
+      -2.1
+     ],
+     "y": 2,
+     "power": 2.4,
+     "shadow": true
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      -1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    },
+    {
+     "type": "sconce",
+     "kind": "shade",
+     "at": [
+      -3.71,
+      1.95,
+      1.6
+     ],
+     "face": 90,
+     "power": 1.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "order",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.72,
+       -2.92
+      ],
+      "look": [
+       0.02,
+       0.79,
+       -2.33
+      ],
+      "fov": 32
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       -0.45,
+       1.64,
+       -2.88
+      ],
+      "look": [
+       0.02,
+       0.79,
+       -2.33
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "caption",
+     "en": "“I order that unrestricted U-boat warfare begin with the utmost energy on 1 February.” Wilhelm II, Pless, 9 January 1917",
+     "tr": "“Sınırsız denizaltı savaşının 1 Şubat'ta bütün şiddetiyle başlamasını emrediyorum.” II. Wilhelm, Pless, 9 Ocak 1917",
+     "src": "Order of Wilhelm II, Pless, 9 January 1917"
+    }
+   ],
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      -3
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "order"
+    }
+   ]
+  },
+  {
+   "dur": 8.5,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false
+   },
+   "actors": [
+    {
+     "id": "clerk",
+     "at": [
+      0.3,
+      -1.35
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "groups"
+    },
+    {
+     "id": "zimmermann",
+     "at": [
+      0.95,
+      -1.85
+     ],
+     "face": -15,
+     "pose": "behind",
+     "lookAt": "groups",
+     "acts": [
+      {
+       "t": 6.2,
+       "gesture": "nod"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "cdesk",
+     "kind": "pedestal",
+     "wood": "oak",
+     "at": [
+      0.3,
+      -0.6
+     ]
+    },
+    {
+     "type": "document",
+     "id": "groups",
+     "on": "cdesk",
+     "at": [
+      0.35,
+      -0.5
+     ],
+     "face": 180,
+     "w": 0.22,
+     "doc": {
+      "title": "",
+      "body": "130 13042 13401 8501 115 3528 416 17214 6491 11310 18147 18222 21560 10247 11518 23677 13605 3494 14936 …",
+      "font": "type"
+     }
+    },
+    {
+     "type": "books",
+     "on": "cdesk",
+     "at": [
+      -0.2,
+      -0.45
+     ],
+     "n": 2
+    },
+    {
+     "type": "papers",
+     "on": "cdesk",
+     "at": [
+      0.8,
+      -0.55
+     ],
+     "kind": "telegrams",
+     "n": 4
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.3,
+      -0.7
+     ],
+     "y": 1.95,
+     "power": 2.2,
+     "shadow": true
+    },
+    {
+     "type": "telegraph",
+     "at": [
+      -2.4,
+      -2.3
+     ],
+     "y": 0.8
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "zimmermann",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.95,
+       1.4,
+       0.55
+      ],
+      "look": [
+       0.45,
+       1.25,
+       -1.55
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.5,
+      "pos": [
+       1.75,
+       1.38,
+       0.3
+      ],
+      "look": [
+       0.45,
+       1.25,
+       -1.55
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.8,
+     "who": "narrator",
+     "en": "Foreign Secretary Arthur Zimmermann prepared for the war with America that the U-boats would bring: he offered Mexico an alliance.",
+     "tr": "Dışişleri Bakanı Arthur Zimmermann, denizaltıların getireceği Amerika savaşına hazırlanıyordu: Meksika'ya ittifak önerdi."
+    }
+   ],
+   "key": {
+    "on": "zimmermann",
+    "side": "right",
+    "angle": 45,
+    "elev": 30,
+    "power": 6
+   },
+   "fill": 0.18
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false,
+    "windows": {
+     "n": 1,
+     "w": 2,
+     "h": 3.4
+    },
+    "sunElev": 12
+   },
+   "actors": [
+    {
+     "id": "lansing",
+     "at": [
+      -3.05,
+      -0.95
+     ],
+     "face": 0,
+     "pose": "stand",
+     "lookAt": "bernstorff"
+    },
+    {
+     "id": "bernstorff",
+     "at": [
+      -3,
+      0.95
+     ],
+     "face": 180,
+     "pose": "offer",
+     "look": {
+      "right": "paper"
+     },
+     "lookAt": "lansing"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "ldesk",
+     "kind": "partners",
+     "wood": "mahogany",
+     "at": [
+      -3.05,
+      0
+     ],
+     "face": 0
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "ldesk",
+     "at": [
+      -3.5,
+      0.1
+     ],
+     "power": 2.2
+    },
+    {
+     "type": "papers",
+     "on": "ldesk",
+     "at": [
+      -2.6,
+      -0.1
+     ],
+     "kind": "files",
+     "n": 3
+    },
+    {
+     "type": "flag",
+     "flag": "usa",
+     "stand": true,
+     "at": [
+      -3.9,
+      -2.6
+     ],
+     "pole": 2.6,
+     "w": 1.3,
+     "h": 0.85
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lansing",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.55,
+       1.35,
+       0.15
+      ],
+      "look": [
+       -3.3,
+       1.5,
+       0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.6,
+      "pos": [
+       -0.75,
+       1.35,
+       0.1
+      ],
+      "look": [
+       -3.3,
+       1.5,
+       0
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6,
+     "who": "narrator",
+     "en": "On 31 January Ambassador Bernstorff handed the Secretary of State, Robert Lansing, Germany's note.",
+     "tr": "31 Ocak'ta Büyükelçi Bernstorff, Almanya'nın notasını Dışişleri Bakanı Robert Lansing'e verdi."
+    }
+   ],
+   "key": {
+    "on": "lansing",
+    "side": "right",
+    "angle": 60,
+    "elev": 25,
+    "power": 5
+   },
+   "fill": 0.16
+  },
+  {
+   "dur": 9.1,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "overcast",
+    "desk": false,
+    "windows": {
+     "n": 1,
+     "w": 2,
+     "h": 3.4
+    },
+    "sunElev": 12
+   },
+   "actors": [
+    {
+     "id": "lansing",
+     "at": [
+      -3.85,
+      0.15
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "document"
+     },
+     "acts": [
+      {
+       "t": 7.2,
+       "gesture": "sigh"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "id": "ldesk",
+     "kind": "partners",
+     "wood": "mahogany",
+     "at": [
+      -2.2,
+      -0.9
+     ],
+     "face": 90
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "on": "ldesk",
+     "at": [
+      -2,
+      -1.4
+     ],
+     "power": 2.6
+    },
+    {
+     "type": "flag",
+     "flag": "usa",
+     "stand": true,
+     "at": [
+      -3.9,
+      -2.6
+     ],
+     "pole": 2.6,
+     "w": 1.3,
+     "h": 0.85
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lansing",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.35,
+       1.5,
+       0.45
+      ],
+      "look": [
+       -3.85,
+       1.55,
+       0.1
+      ],
+      "fov": 36
+     },
+     {
+      "t": 9.1,
+      "pos": [
+       -1.75,
+       1.5,
+       0.4
+      ],
+      "look": [
+       -3.85,
+       1.55,
+       0.1
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.5,
+     "who": "caption",
+     "en": "“…all sea traffic will be stopped with every available weapon and without further notice.” German note to the United States, 31 January 1917",
+     "tr": "“…bütün deniz trafiği eldeki her silahla ve başka bir uyarı yapılmaksızın durdurulacaktır.” Almanya'nın ABD'ye notası, 31 Ocak 1917",
+     "src": "German memorandum of 31 January 1917 (Foreign Relations of the United States, 1917, Supplement 1)"
+    }
+   ],
+   "key": {
+    "on": "lansing",
+    "side": "left",
+    "angle": 45,
+    "elev": 20,
+    "power": 4
+   },
+   "fill": 0.14,
+   "rimAmt": 1.4,
+   "exposure": 0.8
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "sea",
+    "time": "dusk",
+    "weather": "clear",
+    "amp": 0.55,
+    "sunDir": [
+     -0.86,
+     0.1,
+     -0.5
+    ]
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "u",
+     "kind": "uboat",
+     "at": [
+      0,
+      0
+     ],
+     "face": 250,
+     "speed": 2.5,
+     "depth": "surfaced",
+     "dive": {
+      "t": 1.8,
+      "d": 4.4,
+      "to": "submerged"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "u",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       16,
+       1.6,
+       20
+      ],
+      "look": [
+       -6,
+       2.4,
+       -3
+      ],
+      "fov": 32
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       14.5,
+       1.5,
+       18.5
+      ],
+      "look": [
+       -11,
+       2,
+       -5
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "Three days later the United States broke off relations with Germany. The gamble had begun.",
+     "tr": "Üç gün sonra ABD Almanya ile diplomatik ilişkilerini kesti. Kumar başlamıştı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

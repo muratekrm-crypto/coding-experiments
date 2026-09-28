@@ -1,0 +1,2070 @@
+{
+ "id": "1917-07",
+ "title": {
+  "en": "The Road to Aqaba",
+  "tr": "Akabe Yolu"
+ },
+ "grade": "desert",
+ "poster": 50,
+ "cast": {
+  "lawrence": {
+   "ref": "lawrence"
+  },
+  "nasir": {
+   "name": {
+    "en": "Sharif Nasir",
+    "tr": "Şerif Nasır"
+   },
+   "coat": "#e6e2d6",
+   "skirt": "robe",
+   "skirtColor": "#e0dccf",
+   "hat": "keffiyeh",
+   "hatColor": "#ece8dc",
+   "mustache": "thin",
+   "beard": "short",
+   "beardColor": "#141010",
+   "hairColor": "#141010",
+   "skin": "#a88a70",
+   "build": 0.85,
+   "face": {
+    "age": 0.05,
+    "long": 1.04
+   }
+  },
+  "auda": {
+   "name": {
+    "en": "Auda abu Tayi",
+    "tr": "Auda Ebu Tayi"
+   },
+   "coat": "#2e2a26",
+   "skirt": "robe",
+   "skirtColor": "#2a2622",
+   "hat": "keffiyeh",
+   "hatColor": "#5a5046",
+   "mustache": "full",
+   "beard": "short",
+   "beardColor": "#3a3632",
+   "hairColor": "#2a2622",
+   "skin": "#8a6a50",
+   "bandolier": true,
+   "build": 0.9,
+   "height": 1.8,
+   "face": {
+    "age": 0.6,
+    "long": 1.08,
+    "nose": 1.15,
+    "hook": 1.3,
+    "cheek": 1.2
+   },
+   "right": "rifle"
+  },
+  "arab": {
+   "ref": "arab-irregular"
+  },
+  "otto": {
+   "ref": "soldier-ottoman"
+  },
+  "ottoff": {
+   "ref": "officer-ottoman",
+   "hat": "kabalak",
+   "name": {
+    "en": "Ottoman officer",
+    "tr": "Osmanlı subayı"
+   }
+  },
+  "allenby": {
+   "ref": "allenby",
+   "hat": null,
+   "medals": 3
+  }
+ },
+ "sources": [
+  "Auda's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV.",
+  "T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV.",
+  "Allenby's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LV."
+ ],
+ "shots": [
+  {
+   "dur": 5,
+   "set": {
+    "type": "coast",
+    "place": "suvla",
+    "time": "dawn",
+    "weather": "clear",
+    "scrub": 0.2,
+    "ships": [
+     {
+      "kind": "destroyer",
+      "at": [
+       -120,
+       380
+      ],
+      "face": 80
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "tent",
+     "at": [
+      -8,
+      -14
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      -2,
+      -16
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      5,
+      -15
+     ],
+     "kind": "bedouin"
+    },
+    {
+     "type": "tent",
+     "at": [
+      12,
+      -17
+     ],
+     "kind": "bell"
+    },
+    {
+     "type": "tent",
+     "at": [
+      19,
+      -15
+     ],
+     "kind": "bedouin"
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      -12,
+      -20
+     ],
+     "scale": 1.1
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      9,
+      -22
+     ]
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      24,
+      -21
+     ],
+     "scale": 1.2
+    },
+    {
+     "type": "camel",
+     "id": "cm",
+     "at": [
+      2,
+      -8
+     ],
+     "face": 100,
+     "head": "down"
+    },
+    {
+     "type": "camel",
+     "at": [
+      6,
+      -9.5
+     ],
+     "face": 80
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "cm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -14,
+       1.6,
+       -4
+      ],
+      "look": [
+       10,
+       3,
+       -6
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       -13,
+       1.6,
+       -4.6
+      ],
+      "look": [
+       10,
+       3,
+       -6
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 4,
+    "en": "The Road to Aqaba",
+    "tr": "Akabe Yolu",
+    "sub": {
+     "en": "Hejaz, May 1917",
+     "tr": "Hicaz, Mayıs 1917"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "coast",
+    "place": "suvla",
+    "time": "dawn",
+    "weather": "clear",
+    "scrub": 0.2,
+    "ships": [
+     {
+      "kind": "destroyer",
+      "at": [
+       -120,
+       380
+      ],
+      "face": 80
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "camel",
+     "id": "c1",
+     "at": [
+      0,
+      -10
+     ],
+     "face": 250,
+     "tack": "camel"
+    },
+    {
+     "type": "camel",
+     "id": "c2",
+     "at": [
+      3,
+      -11.5
+     ],
+     "face": 250,
+     "tack": "camel",
+     "coat": "camelDark"
+    },
+    {
+     "type": "camel",
+     "id": "c3",
+     "at": [
+      -2.8,
+      -8.8
+     ],
+     "face": 250,
+     "tack": "camel"
+    },
+    {
+     "type": "tent",
+     "at": [
+      5,
+      -18
+     ],
+     "kind": "bedouin"
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      9,
+      -22
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "lawrence",
+     "attach": {
+      "to": "c1"
+     },
+     "pose": "ride"
+    },
+    {
+     "id": "auda",
+     "attach": {
+      "to": "c2"
+     },
+     "pose": "ride"
+    },
+    {
+     "id": "nasir",
+     "attach": {
+      "to": "c3"
+     },
+     "pose": "ride",
+     "look": {
+      "right": "rifle"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lawrence",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6.5,
+       1.2,
+       -6.5
+      ],
+      "look": [
+       1,
+       2.6,
+       -10.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       -6,
+       1.2,
+       -7.2
+      ],
+      "look": [
+       1,
+       2.6,
+       -10.5
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.4,
+     "who": "narrator",
+     "en": "Wejh, on the Red Sea coast, 9 May 1917. A small party rides north into the desert.",
+     "tr": "Kızıldeniz kıyısında Vech, 9 Mayıs 1917. Küçük bir grup çöle, kuzeye doğru yola çıkıyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "dawn",
+    "weather": "dust",
+    "sunDir": [
+     0.2,
+     0.08,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "caravan",
+     "id": "col",
+     "n": 9,
+     "rider": "arab",
+     "path": [
+      [
+       0,
+       10
+      ],
+      [
+       0,
+       -60
+      ]
+     ],
+     "speed": 1.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "col",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       2.6,
+       14
+      ],
+      "look": [
+       0,
+       1.8,
+       -10
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       3.5,
+       3.2,
+       11
+      ],
+      "look": [
+       0,
+       1.8,
+       -14
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Sharif Nasir leads it for Emir Faisal, with Auda abu Tayi and T. E. Lawrence. Their goal is the Ottoman port of Aqaba.",
+     "tr": "Grubu Emir Faysal adına Şerif Nasır yönetiyor; yanında Auda Ebu Tayi ve T. E. Lawrence var. Hedefleri Osmanlı limanı Akabe."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "night",
+    "weather": "clear",
+    "camp": {
+     "x": 0,
+     "z": -9,
+     "n": 5,
+     "kind": "bedouin"
+    },
+    "palms": 6,
+    "palmArea": [
+     -30,
+     -30,
+     30,
+     -14
+    ]
+   },
+   "exposure": 0.8,
+   "actors": [
+    {
+     "id": "auda",
+     "at": [
+      0.9,
+      0.2
+     ],
+     "face": 240,
+     "pose": "speak",
+     "acts": [
+      {
+       "t": 1.5,
+       "pose": "orate",
+       "dur": 0.8
+      },
+      {
+       "t": 4.5,
+       "pose": "speak",
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "id": "a1",
+     "as": "arab",
+     "at": [
+      -1.3,
+      0.8
+     ],
+     "face": 100,
+     "pose": "sit",
+     "look": {
+      "right": null
+     },
+     "lookAt": "auda"
+    },
+    {
+     "id": "a2",
+     "as": "arab",
+     "at": [
+      -0.9,
+      -1
+     ],
+     "face": 60,
+     "pose": "sit",
+     "look": {
+      "right": null,
+      "beard": "full"
+     },
+     "lookAt": "auda"
+    },
+    {
+     "id": "a3",
+     "as": "arab",
+     "at": [
+      0.4,
+      -1.5
+     ],
+     "face": 20,
+     "pose": "crouch",
+     "look": {
+      "right": null
+     },
+     "lookAt": "auda"
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      -1.8,
+      -0.4
+     ],
+     "face": 80,
+     "pose": "sit",
+     "lookAt": "auda"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fire",
+     "at": [
+      -0.2,
+      0,
+      -0.1
+     ],
+     "power": 6,
+     "range": 12,
+     "n": 36,
+     "life": 0.8,
+     "rise": 0.8,
+     "spread": 0.22,
+     "size0": 650,
+     "size1": 200,
+     "opacity": 0.75,
+     "color0": "#ffb060",
+     "color1": "#a02810"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -0.2,
+      0.8,
+      -0.1
+     ],
+     "n": 12,
+     "life": 5,
+     "rise": 0.8,
+     "spread": 0.3,
+     "size0": 500,
+     "size1": 2000,
+     "opacity": 0.3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "auda",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -2.4,
+       0.8,
+       2.6
+      ],
+      "look": [
+       0.4,
+       1,
+       -0.4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -2.1,
+       0.8,
+       2.2
+      ],
+      "look": [
+       0.4,
+       1.05,
+       -0.4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "narrator",
+     "en": "Through June they swing far to the east, gathering Howeitat and other tribesmen in the Wadi Sirhan.",
+     "tr": "Haziran boyunca doğuya doğru geniş bir yay çiziyor, Sirhan Vadisi'nde Huveytat ve başka aşiretlerden savaşçı topluyorlar."
+    }
+   ],
+   "in": "dissolve",
+   "key": {
+    "on": "auda",
+    "side": "left",
+    "angle": 60,
+    "elev": -5,
+    "color": "#ff9a50",
+    "power": 6
+   }
+  },
+  {
+   "dur": 7.8,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      34,
+      25.4,
+      40.2,
+      32.4
+     ],
+     "title": {
+      "en": "From Wejh to Aqaba, May–July 1917",
+      "tr": "Vech'ten Akabe'ye, Mayıs–Temmuz 1917"
+     },
+     "names": [
+      {
+       "at": [
+        34.9,
+        27
+       ],
+       "en": "RED SEA",
+       "tr": "KIZILDENİZ",
+       "size": 0.9,
+       "spaced": true
+      }
+     ],
+     "labels": [
+      {
+       "at": [
+        36.45,
+        26.23
+       ],
+       "en": "Wejh",
+       "tr": "Vech"
+      },
+      {
+       "at": [
+        35,
+        29.53
+       ],
+       "en": "Aqaba",
+       "tr": "Akabe"
+      },
+      {
+       "at": [
+        35.73,
+        30.2
+       ],
+       "en": "Ma'an",
+       "tr": "Maan"
+      },
+      {
+       "at": [
+        38.3,
+        30.9
+       ],
+       "en": "Wadi Sirhan",
+       "tr": "Sirhan Vadisi"
+      },
+      {
+       "at": [
+        35.25,
+        29.75
+       ],
+       "en": "Wadi Itm",
+       "tr": "İtm Vadisi",
+       "t": 5.5
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         35.73,
+         30.2
+        ],
+        [
+         36,
+         29.33
+        ],
+        [
+         36.57,
+         28.38
+        ],
+        [
+         37.2,
+         27.4
+        ],
+        [
+         37.92,
+         26.62
+        ],
+        [
+         38.6,
+         25.7
+        ]
+       ],
+       "style": "border",
+       "color": "black",
+       "t0": 0,
+       "t1": 0.2
+      },
+      {
+       "pts": [
+        [
+         36.45,
+         26.23
+        ],
+        [
+         36.9,
+         27.3
+        ],
+        [
+         37.5,
+         28.6
+        ],
+        [
+         37.9,
+         29.9
+        ],
+        [
+         37.9,
+         31.15
+        ],
+        [
+         37.2,
+         31
+        ],
+        [
+         36.68,
+         30.75
+        ],
+        [
+         36.2,
+         30.3
+        ],
+        [
+         35.62,
+         30.18
+        ],
+        [
+         35.2,
+         29.75
+        ],
+        [
+         35,
+         29.53
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "t0": 0.6,
+       "t1": 6.2
+      }
+     ],
+     "pins": [
+      {
+       "at": [
+        35,
+        29.53
+       ],
+       "t": 6.4
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.8,
+       2.9
+      ],
+      "look": [
+       0,
+       1.7,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.8,
+      "pos": [
+       0.1,
+       1.75,
+       2.55
+      ],
+      "look": [
+       0,
+       1.7,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "A landing from the sea would face Ottoman posts in the Wadi Itm gorge. They mean to come down on Aqaba from the land.",
+     "tr": "Denizden bir çıkarma İtm Vadisi geçidindeki Osmanlı karakollarıyla karşılaşacaktı. Onlar Akabe'ye karadan inmeyi planlıyor."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "clear",
+    "olives": 0,
+    "thorn": 0.6,
+    "sunDir": [
+     0.25,
+     0.12,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "tent",
+     "at": [
+      -4,
+      3
+     ],
+     "kind": "ottoman"
+    },
+    {
+     "type": "tent",
+     "at": [
+      3.5,
+      4.5
+     ],
+     "kind": "ottoman"
+    },
+    {
+     "type": "cavalry",
+     "id": "riders",
+     "n": 14,
+     "animal": "horse",
+     "rider": "arab",
+     "formation": "line",
+     "spread": 40,
+     "at": [
+      0,
+      -45
+     ],
+     "face": 0,
+     "speed": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "o1",
+     "as": "otto",
+     "at": [
+      -1.2,
+      1
+     ],
+     "face": 160,
+     "pose": "sit",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "o2",
+     "as": "otto",
+     "at": [
+      0.6,
+      1.6
+     ],
+     "face": 200,
+     "pose": "crouch",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "o3",
+     "as": "otto",
+     "at": [
+      1.8,
+      0.4
+     ],
+     "face": 250,
+     "pose": "stand"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0.2,
+      0.2,
+      2.5
+     ],
+     "n": 16,
+     "life": 6,
+     "rise": 1.2,
+     "spread": 0.6,
+     "size0": 400,
+     "size1": 1800,
+     "opacity": 0.35,
+     "color0": "#6a625a",
+     "color1": "#a8a098"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "o3",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       1.1,
+       7
+      ],
+      "look": [
+       0,
+       3.5,
+       -40
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       0.4,
+       1.1,
+       6.4
+      ],
+      "look": [
+       0,
+       3.8,
+       -40
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.6,
+     "who": "caption",
+     "en": "Aba el-Lissan, near Ma'an, 2 July 1917",
+     "tr": "Ebu'l-Lisan, Maan yakınları, 2 Temmuz 1917"
+    },
+    {
+     "t": 3.1,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "An Ottoman battalion sent from Ma'an has camped by the spring.",
+     "tr": "Maan'dan gönderilen bir Osmanlı taburu pınarın başında konaklamış."
+    }
+   ],
+   "grade": "dusk",
+   "fill": 0.32
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "dust",
+    "olives": 0,
+    "thorn": 0.6,
+    "sunDir": [
+     0.25,
+     0.12,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "charge",
+     "n": 14,
+     "animal": "horse",
+     "rider": "arab",
+     "formation": "loose",
+     "spread": 24,
+     "depth": 10,
+     "path": [
+      [
+       0,
+       -50
+      ],
+      [
+       0,
+       20
+      ]
+     ],
+     "speed": 10,
+     "gait": "gallop",
+     "dust": true,
+     "weapon": "rifle"
+    }
+   ],
+   "actors": [
+    {
+     "id": "o1",
+     "as": "otto",
+     "at": [
+      -2,
+      2
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 1.8,
+       "run": [
+        [
+         -6,
+         14
+        ]
+       ],
+       "speed": 3.2
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "otto",
+     "at": [
+      2.5,
+      3
+     ],
+     "face": 20,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 2.2,
+       "run": [
+        [
+         6,
+         15
+        ]
+       ],
+       "speed": 3
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "charge",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       7,
+       1,
+       9
+      ],
+      "look": [
+       -1,
+       2.5,
+       -25
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       7,
+       1.1,
+       9.5
+      ],
+      "look": [
+       -2,
+       2.2,
+       0
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6,
+     "who": "narrator",
+     "en": "At dusk Auda's horsemen charge downhill while the camel riders strike its flank.",
+     "tr": "Akşamüstü Auda'nın atlıları yokuş aşağı hücum ediyor, develi savaşçılar da taburun yanına saldırıyor."
+    }
+   ],
+   "grade": "dusk",
+   "fill": 0.32
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "dust",
+    "olives": 0,
+    "thorn": 0.6,
+    "sunDir": [
+     0.25,
+     0.12,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "auda",
+     "at": [
+      0,
+      0
+     ],
+     "face": 20,
+     "pose": "stand",
+     "look": {
+      "right": "binoculars"
+     },
+     "acts": [
+      {
+       "t": 0.5,
+       "pose": "fist",
+       "dur": 0.5
+      },
+      {
+       "t": 2.2,
+       "pose": "speak",
+       "dur": 0.5
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "auda",
+    "angle": 25,
+    "elev": -8,
+    "fov": 32,
+    "lookOff": [
+     0,
+     -0.1,
+     0
+    ],
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.3,
+     "who": "auda",
+     "en": "Work, work, where are words, work, bullets, Abu Tayi…",
+     "tr": "İş, iş, söz nerede, iş, kurşunlar, Ebu Tayi…",
+     "src": "Auda's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV."
+    }
+   ],
+   "grade": "dusk",
+   "fill": 0.32
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "day",
+    "weather": "dust",
+    "olives": 0,
+    "thorn": 0.6,
+    "sunDir": [
+     0.25,
+     0.12,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "camel",
+     "id": "cl",
+     "at": [
+      4.5,
+      -4.5
+     ],
+     "face": 300,
+     "tack": "camel",
+     "head": "down"
+    },
+    {
+     "type": "tent",
+     "at": [
+      -5,
+      -6
+     ],
+     "kind": "ottoman"
+    }
+   ],
+   "actors": [
+    {
+     "id": "lawrence",
+     "at": [
+      0,
+      0
+     ],
+     "face": 30,
+     "pose": "sit",
+     "look": {
+      "hatTilt": 12
+     },
+     "acts": [
+      {
+       "t": 3.5,
+       "look": "cl"
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -5,
+      0,
+      -8
+     ],
+     "n": 18,
+     "life": 8,
+     "rise": 1.2,
+     "spread": 3,
+     "size1": 3000,
+     "opacity": 0.4,
+     "color0": "#7a6a5a",
+     "color1": "#b8a890"
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "lawrence",
+    "angle": 35,
+    "elev": 8,
+    "dist": 4.2,
+    "fov": 40,
+    "move": "pull",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6,
+     "who": "narrator",
+     "en": "The battalion broke. Lawrence's account gives heavy Ottoman losses; independent figures are scarce.",
+     "tr": "Tabur dağıldı. Lawrence'ın anlatımı ağır Osmanlı kayıplarından söz eder; bağımsız rakamlar ise azdır."
+    }
+   ],
+   "grade": "dusk",
+   "fill": 0.32
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "day",
+    "weather": "clear"
+   },
+   "props": [
+    {
+     "type": "sandbags",
+     "at": [
+      3,
+      -8
+     ],
+     "n": 6,
+     "rows": 3,
+     "face": 10
+    },
+    {
+     "type": "flag",
+     "id": "crescent",
+     "flag": "ottoman",
+     "at": [
+      4.5,
+      -8.6
+     ],
+     "pole": 3.2,
+     "w": 1,
+     "h": 0.66,
+     "wind": 0.25
+    },
+    {
+     "type": "flag",
+     "id": "white",
+     "flag": "white",
+     "at": [
+      1.6,
+      -6.4
+     ],
+     "pole": 1.9,
+     "w": 0.5,
+     "h": 0.35,
+     "wind": 0.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "o1",
+     "as": "otto",
+     "at": [
+      1.2,
+      -6
+     ],
+     "face": 20,
+     "pose": "point_up",
+     "look": {
+      "right": null
+     },
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         0.6,
+         -2.5
+        ]
+       ],
+       "speed": 0.6
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "as": "otto",
+     "at": [
+      2.6,
+      -7
+     ],
+     "face": 0,
+     "pose": "wave",
+     "look": {
+      "right": null
+     },
+     "acts": [
+      {
+       "t": 1,
+       "walk": [
+        [
+         2,
+         -4
+        ]
+       ],
+       "speed": 0.55
+      }
+     ]
+    },
+    {
+     "id": "a1",
+     "as": "arab",
+     "at": [
+      -1.6,
+      1.5
+     ],
+     "face": 160,
+     "pose": "rifle_port"
+    },
+    {
+     "id": "a2",
+     "as": "arab",
+     "at": [
+      -3.2,
+      0.5
+     ],
+     "face": 140,
+     "pose": "rifle_aim"
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "a1",
+    "angle": 200,
+    "elev": -5,
+    "dist": 4.5,
+    "fov": 42,
+    "lookOff": [
+     1.5,
+     1,
+     -6
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "In the gorge of Wadi Itm, one Ottoman post after another surrendered or was overrun.",
+     "tr": "İtm Vadisi geçidinde Osmanlı karakolları birbiri ardına teslim oldu ya da düştü."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "day",
+    "weather": "dust"
+   },
+   "actors": [
+    {
+     "id": "o1",
+     "as": "otto",
+     "at": [
+      0,
+      0
+     ],
+     "face": 30,
+     "pose": "slump",
+     "look": {
+      "right": null,
+      "stubble": 0.8
+     }
+    },
+    {
+     "id": "o2",
+     "as": "otto",
+     "at": [
+      1.1,
+      -0.6
+     ],
+     "face": 350,
+     "pose": "sit",
+     "look": {
+      "right": null
+     }
+    },
+    {
+     "id": "a1",
+     "as": "arab",
+     "at": [
+      -1.4,
+      1.6
+     ],
+     "face": 150,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "o1",
+    "angle": 15,
+    "elev": 6,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "The small garrison of Aqaba, now cut off from Ma'an, had no hope of relief.",
+     "tr": "Artık Maan'la bağlantısı kesilen Akabe'nin küçük garnizonunun yardım alma umudu kalmamıştı."
+    }
+   ]
+  },
+  {
+   "dur": 2.8,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "day",
+    "weather": "storm"
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "storm",
+     "n": 10,
+     "animal": "camel",
+     "rider": "arab",
+     "formation": "loose",
+     "spread": 18,
+     "depth": 8,
+     "path": [
+      [
+       0,
+       -18
+      ],
+      [
+       0,
+       30
+      ]
+     ],
+     "speed": 8,
+     "gait": "gallop",
+     "dust": true
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "storm",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3,
+       1,
+       8
+      ],
+      "look": [
+       0,
+       2.5,
+       -20
+      ],
+      "fov": 46
+     },
+     {
+      "t": 2.8,
+      "pos": [
+       3,
+       1.1,
+       8.5
+      ],
+      "look": [
+       0,
+       2.3,
+       -8
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.3,
+     "who": "caption",
+     "en": "Aqaba, 6 July 1917",
+     "tr": "Akabe, 6 Temmuz 1917"
+    }
+   ],
+   "fx": []
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "coast",
+    "place": "helles",
+    "time": "day",
+    "weather": "clear",
+    "scrub": 0,
+    "clay": 1.2,
+    "intact": true,
+    "village": true
+   },
+   "props": [
+    {
+     "type": "camel",
+     "id": "lc",
+     "path": [
+      [
+       0,
+       -9
+      ],
+      [
+       0,
+       1.5
+      ]
+     ],
+     "speed": 1.3,
+     "face": 0,
+     "tack": "camel",
+     "gait": "walk"
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      -9,
+      -14
+     ],
+     "scale": 1.2
+    },
+    {
+     "type": "tree",
+     "kind": "palm",
+     "at": [
+      7,
+      -16
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "lawrence",
+     "attach": {
+      "to": "lc"
+     },
+     "pose": "ride"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lawrence",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       0.9,
+       5.2
+      ],
+      "look": [
+       0,
+       1.1,
+       -3
+      ],
+      "fov": 48
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       1.9,
+       0.9,
+       4.6
+      ],
+      "look": [
+       0,
+       1,
+       0.5
+      ],
+      "fov": 48
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.8,
+     "who": "lawrence",
+     "en": "…we raced through a driving sand-storm down to Akaba… and splashed into the sea on July the sixth, just two months after our setting out from Wejh.",
+     "tr": "…savuran bir kum fırtınasının içinden Akabe'ye doğru yarıştık… ve Vech'ten yola çıkışımızdan tam iki ay sonra, 6 Temmuz'da denize daldık.",
+     "src": "T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LIV."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "desert",
+    "terrain": "flat",
+    "time": "day",
+    "weather": "dust",
+    "town": {
+     "n": 12,
+     "x": 0,
+     "z": -48,
+     "spread": 22
+    },
+    "palms": 10,
+    "palmArea": [
+     -30,
+     -60,
+     30,
+     -30
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -7,
+      -13,
+      7,
+      -9
+     ],
+     "face": 0,
+     "mode": "idle",
+     "pose": "sit"
+    }
+   ],
+   "actors": [
+    {
+     "id": "a1",
+     "as": "arab",
+     "at": [
+      -4,
+      -5
+     ],
+     "face": 200,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "a2",
+     "as": "arab",
+     "at": [
+      3.5,
+      -4.5
+     ],
+     "face": 170,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "a1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       3.2,
+       6
+      ],
+      "look": [
+       -1,
+       0.6,
+       -12
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4,
+      "pos": [
+       4.6,
+       3.1,
+       5.4
+      ],
+      "look": [
+       -1,
+       0.6,
+       -12
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.4,
+     "who": "narrator",
+     "en": "The garrison, a few hundred men, laid down its arms.",
+     "tr": "Birkaç yüz kişilik garnizon silahlarını bıraktı."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "shutters": 0.85,
+    "sun": 1.4,
+    "desk": false,
+    "lamps": false,
+    "override": {
+     "w": 8,
+     "d": 8,
+     "h": 4.2
+    }
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "pedestal",
+     "at": [
+      0,
+      -2
+     ],
+     "face": 0
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.4,
+      0.79,
+      -2
+     ],
+     "kind": "files"
+    },
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      0,
+      2,
+      -3.95
+     ],
+     "y": 2,
+     "w": 3,
+     "face": 0,
+     "map": {
+      "region": "palestine",
+      "title": {
+       "en": "Sinai and Palestine",
+       "tr": "Sina ve Filistin"
+      }
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      0,
+      -2.65
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "lawrence",
+     "acts": [
+      {
+       "t": 2.2,
+       "gesture": "nod"
+      }
+     ]
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      0.4,
+      0.4
+     ],
+     "face": 185,
+     "pose": "stand",
+     "lookAt": "allenby"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "allenby",
+    "angle": 15,
+    "elev": 2,
+    "fov": 32,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.2,
+     "who": "caption",
+     "en": "Cairo, July 1917",
+     "tr": "Kahire, Temmuz 1917"
+    },
+    {
+     "t": 2.8,
+     "d": 3,
+     "who": "allenby",
+     "en": "Well, I will do for you what I can.",
+     "tr": "Pekâlâ, sizin için elimden geleni yapacağım.",
+     "src": "Allenby's words as recorded by T. E. Lawrence, Seven Pillars of Wisdom (1926; 1935), ch. LV."
+    }
+   ],
+   "exposure": 0.8
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "day",
+    "weather": "clear",
+    "shutters": 0.85,
+    "sun": 1.4,
+    "desk": false,
+    "lamps": false,
+    "override": {
+     "w": 8,
+     "d": 8,
+     "h": 4.2
+    }
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "pedestal",
+     "at": [
+      0,
+      -2
+     ],
+     "face": 0
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.4,
+      0.79,
+      -2
+     ],
+     "kind": "files"
+    },
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      0,
+      2,
+      -3.95
+     ],
+     "y": 2,
+     "w": 3,
+     "face": 0,
+     "map": {
+      "region": "palestine",
+      "title": {
+       "en": "Sinai and Palestine",
+       "tr": "Sina ve Filistin"
+      }
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      0,
+      -2.65
+     ],
+     "face": 0,
+     "pose": "sit",
+     "lookAt": "lawrence"
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      0.4,
+      0.4
+     ],
+     "face": 185,
+     "pose": "stand",
+     "lookAt": "allenby"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "allenby",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.5,
+       1.25,
+       2.7
+      ],
+      "look": [
+       -0.3,
+       1.6,
+       -3.5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7,
+      "pos": [
+       1.2,
+       1.3,
+       2.1
+      ],
+      "look": [
+       -0.3,
+       1.65,
+       -3.5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Aqaba became the Arab army's base. The revolt had left the Hejaz; from now on it fought on Allenby's flank.",
+     "tr": "Akabe Arap ordusunun üssü oldu. İsyan Hicaz'ın dışına taşmıştı; artık Allenby'nin kanadında savaşacaktı."
+    }
+   ],
+   "out": "fade",
+   "exposure": 0.7
+  }
+ ]
+}
