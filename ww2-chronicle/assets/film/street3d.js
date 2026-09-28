@@ -1141,8 +1141,55 @@
   function flagMesh(kind, w = 1.6, h = 1.0) {
     // stripes / plain colours; returns a plane with a waving vertex shader
     const c = mk(256, 160), g = c.getContext('2d');
-    const bands = { yu: ['#1c3a8a', '#e8e6e0', '#b01c1c'], uk: null, pl: ['#e8e6e0', '#c01c28'], su: ['#b01c1c'], us: null, cz: null, red: ['#8a1818'], tr: ['#c0101c'] }[kind];
-    if (kind === 'uk') {
+    const bands = { it: null, yu: ['#1c3a8a', '#e8e6e0', '#b01c1c'], uk: null, pl: ['#e8e6e0', '#c01c28'], su: ['#b01c1c'], us: null, cz: null, red: ['#8a1818'], tr: ['#c0101c'] }[kind];
+    if (kind === 'us') {
+      for (let i = 0; i < 13; i++) {
+        g.fillStyle = i % 2 ? '#e8e6e0' : '#a8161c';
+        g.fillRect(0, (i * 160) / 13, 256, 160 / 13 + 1);
+      }
+      g.fillStyle = '#1c2a5a';
+      g.fillRect(0, 0, 106, 86);
+      g.fillStyle = '#e8e6e0';
+      for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) g.fillRect(6 + c * 17 + (r % 2) * 8.5, 5 + r * 8.8, 3, 3);
+    } else if (kind === 'it') {
+      ['#1c6a3a', '#e8e6e0', '#b01c1c'].forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect((i * 256) / 3, 0, 256 / 3 + 1, 160);
+      });
+    } else if (kind === 'fr') {
+      ['#1c2c6a', '#e8e6e0', '#b01c1c'].forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect((i * 256) / 3, 0, 256 / 3 + 1, 160);
+      });
+    } else if (kind === 'jp') {
+      g.fillStyle = '#e8e6e0';
+      g.fillRect(0, 0, 256, 160);
+      g.fillStyle = '#b01c1c';
+      g.beginPath();
+      g.arc(128, 80, 46, 0, TAU);
+      g.fill();
+    } else if (kind === 'su') {
+      g.fillStyle = '#a8141a';
+      g.fillRect(0, 0, 256, 160);
+      g.strokeStyle = '#e8c050';
+      g.fillStyle = '#e8c050';
+      g.lineWidth = 5;
+      g.beginPath();
+      g.arc(46, 52, 16, -0.4, Math.PI * 0.9);
+      g.stroke();
+      g.save();
+      g.translate(40, 50);
+      g.rotate(-0.8);
+      g.fillRect(-3, -14, 6, 30);
+      g.fillRect(-9, -18, 18, 7);
+      g.restore();
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 3 : 7, a = (i / 10) * TAU - Math.PI / 2;
+        g.lineTo(46 + Math.cos(a) * r, 22 + Math.sin(a) * r);
+      }
+      g.fill();
+    } else if (kind === 'uk') {
       g.fillStyle = '#1c2a6a';
       g.fillRect(0, 0, 256, 160);
       g.strokeStyle = '#e8e6e0';
@@ -3119,7 +3166,10 @@
       return shot;
     };
   }
-  NF.STREET3D = { SCENES, building, street, car, tram, handcart, flagMesh, banner, rubble, bareTree, sky, lampLights, civVariants, materials, surfMat };
+  // exported helpers make sure three.js is bound before they run
+  const ready = (fn) => (...a) => ((T = W3.T()), fn(...a));
+  NF.STREET3D = { SCENES, mk };
+  Object.entries({ building, street, car, tram, handcart, flagMesh, banner, rubble, bareTree, leafyTrees, grassMat, sky, lampLights, civVariants, materials, surfMat, envFor, signTexture, camPath, lateSmoke, crowdOn, tint, boxG }).forEach(([k, fn]) => (NF.STREET3D[k] = ready(fn)));
   K.street = function (scene, film) {
     return use3D() ? streetScene(scene, film) : flat(scene, film);
   };

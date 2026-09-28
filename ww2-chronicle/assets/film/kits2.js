@@ -723,6 +723,8 @@
     const winter = p.weather === 'snow';
     return {
       minDur: 7,
+      segAt: segOf,
+      info3d: { type, night, winter, chars, seed },
       grade: { sat: type === 'deportation' ? 0.35 : 0.7, contrast: 1.15, bloom: 0.8, thresh: 0.5 },
       cam: coverCam(segOf, seed, [1.0, 1.1]),
       draw: (S, t, info) => {

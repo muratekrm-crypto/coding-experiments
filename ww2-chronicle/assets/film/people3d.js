@@ -457,7 +457,7 @@
         const s = p.spec;
         const hd = s.heading || 0;
         const moving = /walk|march|run|advance|carry|torch|suitcase/.test(p.pose);
-        const d = moving ? (s.speed || 1.3) * t : 0;
+        const d = moving ? (s.speed == null ? 1.3 : s.speed) * t : 0;
         const x = s.x + Math.sin(hd) * d, z = s.z + Math.cos(hd) * d;
         const y = world.height ? world.height(x, z) : 0;
         p.holder.position.set(x, y + (s.y || 0), z);
