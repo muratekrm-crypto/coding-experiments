@@ -136,7 +136,7 @@ SETS.city = (s, ctx) => {
     update(t, c) { for (const u of updates) u(t, c); },
     gradeOverride: { fogColor: rig.fogColor, fogDensity: rig.fog.density, lineFar: 900, ...townGrade(s) },
     anchors: Object.fromEntries(Object.entries(pano.anchors).map(([k, v]) => [k, [v[0], v[1], v[2] + dz]])),
-    groundY: pano.water ? null : (x, z) => pano.heightAt(x, z - dz),
+    groundY: pano.water ? null : (x, z) => pano.heightAt(x, z - dz), clampCamera: true,
     fx: [...rig.fx, ...smokes],
     shadowCut: s.shadowCut ?? 0.16,
   });

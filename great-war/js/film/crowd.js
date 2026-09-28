@@ -301,11 +301,31 @@ PROPS.crowd = (p, ctx) => {
   root.position.set(at[0], 0, at[1]);
   const cp = new THREE.Vector3(), wp = new THREE.Vector3();
   let lastSplit = "";
+  let dirty = false;
+  // a block moving along a path keeps every figure on the ground under it (slopes, ridges)
+  const followGround = (gY) => {
+    root.updateMatrixWorld(true);
+    for (const b of batches) {
+      for (let k = 0; k < b.m; k++) {
+        wp.set(b.mats[k * 16 + 12], 0, b.mats[k * 16 + 14]).applyMatrix4(g.matrixWorld);
+        const ly = gY(wp.x, wp.z) - root.position.y;
+        b.mats[k * 16 + 13] = ly; b.pos[k * 3 + 1] = ly + 1.5;
+      }
+    }
+    dirty = true;
+  };
   return {
     object: root, focus: [0, 1.6, 0],
-    update(t) {
+    update(t, c) {
       uniforms.uCTime.value = t;
-      if (p.path) { const q = pathAt(p, t); if (q) { root.position.set(q.x, q.y, q.z); g.rotation.y = q.heading - baseFace; } }
+      if (p.path) {
+        const q = pathAt(p, t);
+        if (q) { root.position.set(q.x, q.y, q.z); g.rotation.y = q.heading - baseFace; }
+        if (c?.groundY && p.ground !== false) {
+          followGround(c.groundY);
+          if (lodMode !== "auto") { for (const b of batches) { fill(b.near, b, () => true); fill(b.far, b, () => !b.near); } dirty = false; }
+        }
+      }
     },
     // after the camera is placed: figures whose head would be more than ~14 px tall stay detailed
     late(t, c, camera) {
@@ -325,8 +345,8 @@ PROPS.crowd = (p, ctx) => {
         sig += flags.join("");
         return flags;
       });
-      if (sig === lastSplit) return;
-      lastSplit = sig;
+      if (sig === lastSplit && !dirty) return;
+      lastSplit = sig; dirty = false;
       batches.forEach((b, i) => { fill(b.near, b, (k) => near[i][k] === 1); fill(b.far, b, (k) => near[i][k] === 0); });
     },
   };

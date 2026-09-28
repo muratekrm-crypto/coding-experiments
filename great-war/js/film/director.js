@@ -532,7 +532,7 @@ export function buildShot(film, spec, opts = {}) {
     scene.updateMatrixWorld(true);
     rig.update(t, dur, camera);
     // on open terrain never let the camera sink into the ground (hand-made keys use absolute y)
-    if (set.groundProps && ctx.groundY) {
+    if ((set.groundProps || set.clampCamera) && ctx.groundY) {
       const gy = ctx.groundY(camera.position.x, camera.position.z) + 0.3;
       if (camera.position.y < gy) camera.position.y = gy;
     }

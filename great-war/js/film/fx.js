@@ -172,7 +172,10 @@ FX.explosion = (o, ctx) => {
   const t0 = o.t ?? 1;
   const s = o.size ?? 1;
   const ball = puffs({ n: 40, life: 0.9, rise: 6 * s, spread: 2.5 * s, size0: 300 * s, size1: 900 * s, color0: 0xffe0a0, color1: 0xc03a10, opacity: 1.6, additive: true, loop: false, period: 0.12, t0, at, wind: 0 });
-  const smoke = puffs({ n: 50, life: 7, rise: 4 * s, spread: 4 * s, size0: 300 * s, size1: 1300 * s, color0: 0x1a1816, color1: 0x5a5652, opacity: 0.9, loop: false, period: 1.2, t0: t0 + 0.1, at, wind: 0.4 });
+  // smoke is born a moment after the flash and drawn beneath the fireball, so the first frames
+  // read as fire, not as a black ball
+  const smoke = puffs({ n: 50, life: 7, rise: 4 * s, spread: 4 * s, size0: 300 * s, size1: 1300 * s, color0: 0x2e2a26, color1: 0x5a5652, opacity: 0.9, loop: false, period: 1.2, t0: t0 + 0.25, at, wind: 0.4, renderOrder: 2 });
+  ball.object.renderOrder = 4;
   const dirt = puffs({ n: 50, life: 2.2, rise: 9 * s, spread: 5 * s, size0: 40 * s, size1: 60 * s, color0: 0x2a2018, color1: 0x2a2018, opacity: 1.0, loop: false, period: 0.1, t0, at, wind: 0 });
   dirt.mat.uniforms.uDir.value.set(0, 1, 0);
   g.add(ball.object, smoke.object, dirt.object);
