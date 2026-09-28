@@ -429,8 +429,10 @@ PROPS.wallmap = (p, ctx) => {
   for (const [sx, sy, bw, bh] of [[0, sheet.h / 2 + fw / 2, w + fw * 2, fw], [0, -sheet.h / 2 - fw / 2, w + fw * 2, fw], [w / 2 + fw / 2, 0, fw, sheet.h], [-w / 2 - fw / 2, 0, fw, sheet.h]]) g.add(mesh(new THREE.BoxGeometry(bw, bh, 0.035), frame, [sx, sy, 0]));
   sheet.group.position.z = 0.012;
   g.add(sheet.group);
-  const [x, , z] = p.at || [0, 0];
-  g.position.set(x, p.y ?? 1.7, z);
+  // at: [x, z] (height from y, default 1.7) or [x, y, z]
+  const at = p.at || [0, 0];
+  const [x, y, z] = at.length === 2 ? [at[0], p.y ?? 1.7, at[1]] : [at[0], p.y ?? at[1], at[2]];
+  g.position.set(x, y, z);
   g.rotation.y = (p.face ?? 0) * DEG;
   return { object: g, focus: [0, 0, 0.2], update: (t) => sheet.update(t) };
 };

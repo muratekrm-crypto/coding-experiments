@@ -266,7 +266,9 @@ export class Player {
     this.el.subs.innerHTML = c.subs.map((s) => {
       const cls = s.who === "caption" ? "cap" : !s.who || s.who === "narrator" ? "narr" : "";
       const name = cls ? "" : pick(cast[s.who]?.name, L) || s.who;
-      return `<span class="p-sub ${cls}">${name ? `<b>${esc(name)}</b>` : ""}${esc(pick(s, L))}</span>`;
+      // *words* in a subtitle are set in italics (titles of papers, ships, foreign words)
+      const text = esc(pick(s, L)).replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      return `<span class="p-sub ${cls}">${name ? `<b>${esc(name)}</b>` : ""}${text}</span>`;
     }).join("<br>");
     requestAnimationFrame(() => { for (const el of this.el.subs.children) el.classList.add("on"); });
   }

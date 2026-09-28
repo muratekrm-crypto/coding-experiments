@@ -1,0 +1,2958 @@
+{
+ "id": "1916-03",
+ "title": {
+  "en": "The Sacred Way",
+  "tr": "Kutsal Yol"
+ },
+ "poster": 12.8,
+ "cast": {
+  "petain": {
+   "ref": "petain"
+  },
+  "doumenc": {
+   "name": {
+    "en": "Captain Aimé Doumenc",
+    "tr": "Yüzbaşı Aimé Doumenc"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "mustache": "full",
+   "hairColor": "#2a1e16",
+   "build": 0.9,
+   "face": {
+    "age": 0.15,
+    "long": 1.04
+   }
+  },
+  "driver": {
+   "name": {
+    "en": "Lorry driver",
+    "tr": "Kamyon şoförü"
+   },
+   "coat": "#3a2a1e",
+   "skirt": "longcoat",
+   "trousers": "#6f8194",
+   "belt": true,
+   "collar": "high",
+   "hat": "kepi",
+   "hatColor": "#3a4050",
+   "mustache": "walrus",
+   "hairColor": "#3a2a1c",
+   "gloves": "#2a1e16",
+   "face": {
+    "age": 0.2
+   }
+  },
+  "territorial": {
+   "name": {
+    "en": "Territorial",
+    "tr": "Yaşlı yedek asker"
+   },
+   "coat": "#5f6a74",
+   "trousers": "#5f6a74",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#4a5460",
+   "hat": "adrian",
+   "mustache": "walrus",
+   "hairColor": "#6a6660",
+   "face": {
+    "age": 0.55
+   }
+  },
+  "poilu": {
+   "ref": "soldier-french"
+  },
+  "barres": {
+   "name": {
+    "en": "Maurice Barrès",
+    "tr": "Maurice Barrès"
+   },
+   "coat": "#1c1c20",
+   "trousers": "#1c1c20",
+   "skirt": "jacket",
+   "collar": "wing",
+   "shirtFront": "#e0dcd0",
+   "tie": "#101012",
+   "hair": "parted",
+   "hairColor": "#1a1612",
+   "mustache": "thin",
+   "build": 0.85,
+   "height": 1.8,
+   "face": {
+    "long": 1.08,
+    "width": 0.9,
+    "age": 0.45
+   }
+  }
+ },
+ "sources": [
+  "Traffic figure given for the Voie Sacrée after March 1916 (see sources: Voie Sacrée, Wikipedia; Fondation Berliet)",
+  "Voie Sacrée figures for 21 February–22 March 1916 (Wikipedia, ‘Voie Sacrée’)",
+  "Maurice Barrès, article in L'Écho de Paris, April 1916"
+ ],
+ "shots": [
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "village",
+    "name": "BAR-LE-DUC",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "clutter": 0.6,
+    "focusX": 0,
+    "train": {
+     "cars": [
+      "troop",
+      "troop",
+      "troop",
+      "troop",
+      "troop"
+     ],
+     "lit": true
+    }
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 40,
+     "area": [
+      -24,
+      -3.6,
+      6,
+      -0.8
+     ],
+     "face": 90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       8,
+       0
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "platform",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       26,
+       10,
+       7
+      ],
+      "look": [
+       -8,
+       0.5,
+       -3
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       24,
+       9,
+       6.5
+      ],
+      "look": [
+       -8,
+       0.5,
+       -3
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "title": {
+    "t": 0.5,
+    "d": 4.2,
+    "en": "THE SACRED WAY",
+    "tr": "KUTSAL YOL",
+    "sub": {
+     "en": "Bar-le-Duc, March 1916",
+     "tr": "Bar-le-Duc, Mart 1916"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "station",
+    "kind": "canopy",
+    "style": "village",
+    "name": "BAR-LE-DUC",
+    "time": "night",
+    "weather": "rain",
+    "lampsLit": true,
+    "clutter": 0.6,
+    "focusX": 0,
+    "train": {
+     "cars": [
+      "troop",
+      "troop",
+      "troop",
+      "troop",
+      "troop"
+     ],
+     "lit": true
+    }
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 26,
+     "area": [
+      -22,
+      -3.4,
+      -4,
+      -1
+     ],
+     "face": 90,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       7,
+       0
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      2.5,
+      -2.4
+     ],
+     "face": 90,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         7,
+         -2.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      0.8,
+      -3.1
+     ],
+     "face": 80,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.3,
+       "walk": [
+        [
+         5.5,
+         -2.9
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "as": "poilu",
+     "at": [
+      4,
+      -3.3
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 1.2,
+       "pose": "stand",
+       "dur": 0.8
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "p1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       1.9,
+       -0.6
+      ],
+      "look": [
+       -4,
+       1.4,
+       -3.2
+      ],
+      "fov": 46
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       9.4,
+       1.9,
+       -0.6
+      ],
+      "look": [
+       -4,
+       1.4,
+       -3.2
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "Verdun's railways were cut or under German guns.",
+     "tr": "Verdun'un demiryolları kesilmiş ya da Alman topçusunun ateşi altına girmişti."
+    }
+   ]
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 9,
+    "lampsLit": true,
+    "litChance": 0.45,
+    "ends": false,
+    "wet": 1,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 0,
+     "offset": 120,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops",
+     "id": "lead"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 0,
+     "offset": 106,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    }
+   ],
+   "actors": [
+    {
+     "id": "driver",
+     "at": [
+      -43.9,
+      2.7
+     ],
+     "face": 245,
+     "pose": "stand"
+    }
+   ],
+   "key": {
+    "on": "driver",
+    "side": "left",
+    "color": 16757872,
+    "power": 6
+   },
+   "cam": {
+    "type": "medium",
+    "on": "driver",
+    "angle": 12,
+    "elev": -5,
+    "dist": 2.3,
+    "fov": 38,
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.4,
+     "who": "narrator",
+     "en": "One narrow-gauge line and one road were left.",
+     "tr": "Geriye dar hatlı bir demiryolu ve tek bir yol kalmıştı."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 9,
+    "lampsLit": true,
+    "litChance": 0.45,
+    "ends": false,
+    "wet": 1,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "id": "first",
+     "path": [
+      [
+       -40,
+       1.4
+      ],
+      [
+       -120,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "accel": 1.5,
+     "start": 0.6,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops",
+     "marking": "RVF 14"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -26,
+       1.4
+      ],
+      [
+       -120,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "accel": 1.5,
+     "start": 1.6,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -12,
+       1.4
+      ],
+      [
+       -120,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "accel": 1.5,
+     "start": 2.6,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "first",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -52,
+       1,
+       3.8
+      ],
+      "look": [
+       -30,
+       1.6,
+       0.8
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       -53,
+       1,
+       3.8
+      ],
+      "look": [
+       -36,
+       1.6,
+       0.8
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "Everything the battle needed would have to come up that road.",
+     "tr": "Muharebenin ihtiyaç duyduğu her şey o yoldan gelmek zorundaydı."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "square",
+    "preset": "townhall",
+    "time": "night",
+    "weather": "fog",
+    "lampsLit": true,
+    "litChance": 0.7
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "id": "pass1",
+     "path": [
+      [
+       40,
+       -12
+      ],
+      [
+       -60,
+       -12
+      ]
+     ],
+     "speed": 5,
+     "offset": 12,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       40,
+       -12
+      ],
+      [
+       -60,
+       -12
+      ]
+     ],
+     "speed": 5,
+     "offset": 26,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       40,
+       -12
+      ],
+      [
+       -60,
+       -12
+      ]
+     ],
+     "speed": 5,
+     "offset": -2,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       40,
+       -12
+      ],
+      [
+       -60,
+       -12
+      ]
+     ],
+     "speed": 5,
+     "offset": -16,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8.5,
+       1.2,
+       -4.5
+      ],
+      "look": [
+       -2,
+       3.2,
+       -22
+      ],
+      "fov": 46
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       7.6,
+       1.2,
+       -5.5
+      ],
+      "look": [
+       -2,
+       3.2,
+       -22
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 7,
+     "who": "narrator",
+     "en": "General Pétain, still weak from pneumonia, directed the defence from the town hall at Souilly, on the road itself.",
+     "tr": "Zatürreden henüz kalkmış General Pétain, savunmayı yolun tam üzerindeki Souilly belediye binasından yönetiyordu."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      4.46,
+      1.75,
+      -1.2
+     ],
+     "y": 1.75,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": "verdun",
+      "labels": [
+       {
+        "at": [
+         5.438,
+         49.216
+        ],
+        "en": "Douaumont",
+        "tr": "Douaumont"
+       },
+       {
+        "at": [
+         5.27,
+         49.232
+        ],
+        "en": "Mort-Homme",
+        "tr": "Mort-Homme"
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          5.16,
+          48.77
+         ],
+         [
+          5.2,
+          48.84
+         ],
+         [
+          5.25,
+          48.93
+         ],
+         [
+          5.29,
+          49.03
+         ],
+         [
+          5.31,
+          49.08
+         ],
+         [
+          5.35,
+          49.14
+         ],
+         [
+          5.383,
+          49.16
+         ]
+        ],
+        "style": "route",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.1
+       }
+      ]
+     }
+    },
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      1.6,
+      -1
+     ]
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      1.6,
+      0.8,
+      -1
+     ],
+     "w": 0.9,
+     "face": 0,
+     "map": {
+      "region": [
+       4.85,
+       48.7,
+       5.75,
+       49.3
+      ],
+      "title": {
+       "en": "Bar-le-Duc – Verdun, 1916",
+       "tr": "Bar-le-Duc – Verdun, 1916"
+      },
+      "labels": [
+       {
+        "at": [
+         5.16,
+         48.77
+        ],
+        "en": "Bar-le-Duc",
+        "tr": "Bar-le-Duc"
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "en": "Souilly",
+        "tr": "Souilly"
+       }
+      ],
+      "pins": [
+       {
+        "at": [
+         5.16,
+         48.77
+        ],
+        "t": 0.3
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "t": 0.5
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          5.16,
+          48.77
+         ],
+         [
+          5.2,
+          48.84
+         ],
+         [
+          5.25,
+          48.93
+         ],
+         [
+          5.29,
+          49.03
+         ],
+         [
+          5.31,
+          49.08
+         ],
+         [
+          5.35,
+          49.14
+         ],
+         [
+          5.383,
+          49.16
+         ]
+        ],
+        "style": "route",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.1
+       }
+      ]
+     }
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      2.3,
+      0.79,
+      -1.3
+     ],
+     "power": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "doumenc",
+     "at": [
+      1.6,
+      0
+     ],
+     "face": 180,
+     "pose": "lean_table",
+     "lookAt": "chart"
+    },
+    {
+     "id": "petain",
+     "at": [
+      3.6,
+      -1.6
+     ],
+     "face": 90,
+     "pose": "behind",
+     "acts": [
+      {
+       "t": 2.2,
+       "look": "chart"
+      }
+     ]
+    }
+   ],
+   "key": {
+    "on": "doumenc",
+    "side": "left",
+    "color": 16757872,
+    "power": 6
+   },
+   "cam": {
+    "type": "keys",
+    "on": "doumenc",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       1.55,
+       -3.1
+      ],
+      "look": [
+       2.7,
+       1.3,
+       0
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       0.7,
+       1.52,
+       -2.8
+      ],
+      "look": [
+       2.7,
+       1.3,
+       0
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.3,
+     "who": "narrator",
+     "en": "Captain Aimé Doumenc ran the road like a railway:",
+     "tr": "Yüzbaşı Aimé Doumenc yolu bir demiryolu gibi işletti:"
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.7,
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      1.6,
+      -1
+     ]
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      1.6,
+      0.8,
+      -1
+     ],
+     "w": 0.9,
+     "face": 0,
+     "map": {
+      "region": [
+       4.85,
+       48.7,
+       5.75,
+       49.3
+      ],
+      "title": {
+       "en": "Bar-le-Duc – Verdun, 1916",
+       "tr": "Bar-le-Duc – Verdun, 1916"
+      },
+      "labels": [
+       {
+        "at": [
+         5.16,
+         48.77
+        ],
+        "en": "Bar-le-Duc",
+        "tr": "Bar-le-Duc"
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "en": "Souilly",
+        "tr": "Souilly"
+       }
+      ],
+      "pins": [
+       {
+        "at": [
+         5.16,
+         48.77
+        ],
+        "t": 0.3
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "t": 0.5
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          5.16,
+          48.77
+         ],
+         [
+          5.2,
+          48.84
+         ],
+         [
+          5.25,
+          48.93
+         ],
+         [
+          5.29,
+          49.03
+         ],
+         [
+          5.31,
+          49.08
+         ],
+         [
+          5.35,
+          49.14
+         ],
+         [
+          5.383,
+          49.16
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "t0": 0.5,
+        "t1": 3.2
+       },
+       {
+        "pts": [
+         [
+          5.413,
+          49.16
+         ],
+         [
+          5.38,
+          49.14
+         ],
+         [
+          5.34,
+          49.08
+         ],
+         [
+          5.32,
+          49.03
+         ],
+         [
+          5.28,
+          48.93
+         ],
+         [
+          5.23,
+          48.84
+         ],
+         [
+          5.19,
+          48.77
+         ]
+        ],
+        "style": "arrow",
+        "color": "blue",
+        "t0": 1.8,
+        "t1": 4.2
+       }
+      ]
+     }
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      2.3,
+      0.79,
+      -1.3
+     ],
+     "power": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "chart",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.35,
+       1.5,
+       -0.35
+      ],
+      "look": [
+       1.6,
+       0.8,
+       -1
+      ],
+      "fov": 38
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       1.4,
+       1.38,
+       -0.45
+      ],
+      "look": [
+       1.6,
+       0.8,
+       -1
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "motor vehicles only, no halts, two unbroken streams.",
+     "tr": "yalnızca motorlu araçlar, durmak yok, iki kesintisiz kol."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dusk",
+    "sunDir": [
+     0.15,
+     0.05,
+     1
+    ],
+    "weather": "rain",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "smoke": false,
+    "gunline": true,
+    "fogDensity": 0.008,
+    "clear": [
+     [
+      0,
+      30,
+      30
+     ],
+     [
+      0,
+      -20,
+      30
+     ],
+     [
+      0,
+      -70,
+      30
+     ],
+     [
+      0,
+      -120,
+      30
+     ],
+     [
+      0,
+      -170,
+      30
+     ],
+     [
+      0,
+      -220,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 60,
+     "lit": true,
+     "color": 5922918,
+     "id": "near",
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 46,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 32,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 74,
+     "lit": true,
+     "color": 5922918,
+     "load": "crates"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 420,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 440,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "near",
+    "angle": 55,
+    "elev": -4,
+    "dist": 5.5,
+    "fov": 50,
+    "lookOff": [
+     0,
+     -0.6,
+     -3
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 1.8,
+     "who": "caption",
+     "en": "One vehicle every 14 seconds.",
+     "tr": "Her 14 saniyede bir araç.",
+     "src": "Traffic figure given for the Voie Sacrée after March 1916 (see sources: Voie Sacrée, Wikipedia; Fondation Berliet)"
+    }
+   ]
+  },
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dusk",
+    "sunDir": [
+     0.15,
+     0.05,
+     1
+    ],
+    "weather": "rain",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "smoke": false,
+    "gunline": true,
+    "fogDensity": 0.008,
+    "clear": [
+     [
+      0,
+      30,
+      30
+     ],
+     [
+      0,
+      -20,
+      30
+     ],
+     [
+      0,
+      -70,
+      30
+     ],
+     [
+      0,
+      -120,
+      30
+     ],
+     [
+      0,
+      -170,
+      30
+     ],
+     [
+      0,
+      -220,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 73,
+     "lit": true,
+     "color": 5922918,
+     "id": "l1",
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 59,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 87,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 45,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 392,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 366,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "territorial",
+     "at": [
+      4,
+      -4
+     ],
+     "face": 270,
+     "pose": "crouch"
+    },
+    {
+     "id": "t2",
+     "as": "territorial",
+     "at": [
+      4.6,
+      -6.5
+     ],
+     "face": 250,
+     "pose": "carry"
+    },
+    {
+     "id": "t3",
+     "as": "territorial",
+     "at": [
+      5.2,
+      -2
+     ],
+     "face": 290,
+     "pose": "crouch"
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "t1",
+    "angle": 150,
+    "elev": -7,
+    "dist": 5.5,
+    "fov": 46,
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4,
+     "who": "narrator",
+     "en": "Older territorial soldiers shovelled stone under the wheels.",
+     "tr": "Yaşlı territoryal askerler tekerleklerin altına kürekle taş serdi."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dusk",
+    "sunDir": [
+     0.15,
+     0.05,
+     1
+    ],
+    "weather": "rain",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "smoke": false,
+    "gunline": true,
+    "fogDensity": 0.008,
+    "clear": [
+     [
+      0,
+      30,
+      30
+     ],
+     [
+      0,
+      -20,
+      30
+     ],
+     [
+      0,
+      -70,
+      30
+     ],
+     [
+      0,
+      -120,
+      30
+     ],
+     [
+      0,
+      -170,
+      30
+     ],
+     [
+      0,
+      -220,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "id": "stalled",
+     "at": [
+      5.2,
+      -12
+     ],
+     "face": 200,
+     "tilt": [
+      4,
+      -9
+     ],
+     "color": 5922918,
+     "load": "crates",
+     "engine": false
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 43,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 57,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 71,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 85,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 99,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 29,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 353,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 379,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 405,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 327,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "actors": [
+    {
+     "id": "m1",
+     "as": "territorial",
+     "at": [
+      6.4,
+      -10.5
+     ],
+     "face": 220,
+     "pose": "stand"
+    },
+    {
+     "id": "m2",
+     "as": "territorial",
+     "at": [
+      4.2,
+      -9.6
+     ],
+     "face": 200,
+     "pose": "crouch"
+    },
+    {
+     "id": "m3",
+     "as": "poilu",
+     "at": [
+      7,
+      -13.2
+     ],
+     "face": 250,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "stalled",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9.5,
+       2.3,
+       10
+      ],
+      "look": [
+       2.5,
+       1.2,
+       -30
+      ],
+      "fov": 34
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       9.3,
+       2.5,
+       9
+      ],
+      "look": [
+       2.5,
+       1.2,
+       -30
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3.1,
+     "who": "narrator",
+     "en": "Lorries that broke down were pushed into the ditch.",
+     "tr": "Bozulan kamyonlar hendeğe itildi."
+    }
+   ]
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "night",
+    "weather": "storm",
+    "trees": 8,
+    "wire": [],
+    "gunline": true,
+    "flares": [
+     0.2,
+     3.4
+    ],
+    "fogDensity": 0.01,
+    "clear": [
+     [
+      0,
+      0,
+      14
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "id": "lr1",
+     "at": [
+      -3.5,
+      4
+     ],
+     "face": 180,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "at": [
+      -3.9,
+      14
+     ],
+     "face": 180,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "french16"
+     ],
+     "n": 24,
+     "area": [
+      0,
+      -6,
+      8,
+      -1
+     ],
+     "face": 180,
+     "mode": "idle"
+    }
+   ],
+   "actors": [
+    {
+     "id": "p1",
+     "as": "poilu",
+     "at": [
+      -3.4,
+      1.2
+     ],
+     "face": 160,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 0.8,
+       "pose": "stand",
+       "dur": 0.7
+      },
+      {
+       "t": 1.6,
+       "walk": [
+        [
+         -0.5,
+         -1.5
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "as": "poilu",
+     "at": [
+      -2.2,
+      0.6
+     ],
+     "face": 170,
+     "pose": "shoulder_arms",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         0.8,
+         -2.2
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 400,
+     "span": 900,
+     "n": 30,
+     "glow": 2.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -40,
+      0,
+      -160
+     ],
+     "t": 1.4,
+     "size": 3,
+     "flash": 0.08,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      30,
+      0,
+      -190
+     ],
+     "t": 3.9,
+     "size": 3,
+     "flash": 0.08,
+     "shake": 0.2
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "p2",
+    "angle": 140,
+    "elev": 3,
+    "dist": 9,
+    "fov": 44,
+    "lookOff": [
+     1,
+     0.5,
+     -6
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "On 6 March the Germans attacked the heights of the left bank: the Mort-Homme and Hill 304.",
+     "tr": "6 Mart'ta Almanlar sol yakadaki tepelere saldırdı: Mort-Homme'a ve 304 Rakımlı Tepe'ye."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "night",
+    "weather": "storm",
+    "trees": 10,
+    "wire": [],
+    "gunline": true,
+    "fogDensity": 0.006,
+    "flatten": [
+     {
+      "x": 0,
+      "z": -170,
+      "r": 130,
+      "y": 8
+     },
+     {
+      "x": 0,
+      "z": -170,
+      "r": 80,
+      "y": 16
+     },
+     {
+      "x": 0,
+      "z": -170,
+      "r": 45,
+      "y": 20
+     }
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "file",
+     "styles": [
+      "french16"
+     ],
+     "n": 18,
+     "area": [
+      -1.2,
+      -14,
+      1.2,
+      0
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -6
+      ]
+     ],
+     "speed": 1.2
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 400,
+     "span": 900,
+     "n": 30,
+     "glow": 2.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -18,
+      20,
+      -165
+     ],
+     "t": 0.6,
+     "size": 3.5,
+     "flash": 0.08,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      12,
+      20,
+      -175
+     ],
+     "t": 1.9,
+     "size": 3.5,
+     "flash": 0.08,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -2,
+      20,
+      -168
+     ],
+     "t": 3.1,
+     "size": 4,
+     "flash": 0.1,
+     "shake": 0.2
+    },
+    {
+     "type": "flare",
+     "at": [
+      8,
+      0,
+      -40
+     ],
+     "t": 0,
+     "height": 45,
+     "power": 500,
+     "range": 140
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "file",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.4,
+       2.8,
+       7
+      ],
+      "look": [
+       0,
+       8,
+       -160
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       2.2,
+       2.8,
+       6.2
+      ],
+      "look": [
+       0,
+       8,
+       -160
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3,
+     "who": "narrator",
+     "en": "Pétain kept rotating whole divisions:",
+     "tr": "Pétain tümenleri bütünüyle değiştirmeyi sürdürdü:"
+    }
+   ]
+  },
+  {
+   "dur": 5,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "night",
+    "weather": "storm",
+    "trees": 10,
+    "wire": [],
+    "gunline": true,
+    "flares": [
+     0.1
+    ],
+    "fogDensity": 0.008
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "up",
+     "styles": [
+      "french16"
+     ],
+     "n": 14,
+     "area": [
+      -1.8,
+      -8,
+      -0.8,
+      8
+     ],
+     "face": 180,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -6
+      ]
+     ],
+     "speed": 1.2
+    },
+    {
+     "type": "crowd",
+     "id": "down",
+     "styles": [
+      "french16"
+     ],
+     "n": 12,
+     "area": [
+      0.8,
+      -8,
+      1.8,
+      8
+     ],
+     "face": 0,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       3.5
+      ]
+     ],
+     "speed": 0.7
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 300,
+     "span": 900,
+     "n": 30,
+     "glow": 2.4
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -60,
+      0,
+      -120
+     ],
+     "t": 2.4,
+     "size": 3,
+     "flash": 0.08,
+     "shake": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "down",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       9,
+       2.6,
+       7
+      ],
+      "look": [
+       0,
+       1.4,
+       -5
+      ],
+      "fov": 44
+     },
+     {
+      "t": 5,
+      "pos": [
+       8.6,
+       2.6,
+       6.4
+      ],
+      "look": [
+       0,
+       1.4,
+       -5
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.2,
+     "who": "narrator",
+     "en": "fresh men went up the road, worn-out men came down.",
+     "tr": "dinç askerler yoldan yukarı çıkıyor, tükenmiş olanlar aşağı iniyordu."
+    }
+   ]
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      4.85,
+      48.7,
+      5.75,
+      49.35
+     ],
+     "title": {
+      "en": "The road to Verdun, 1916",
+      "tr": "Verdun yolu, 1916"
+     },
+     "labels": [
+      {
+       "at": [
+        5.16,
+        48.77
+       ],
+       "en": "Bar-le-Duc",
+       "tr": "Bar-le-Duc"
+      },
+      {
+       "at": [
+        5.29,
+        49.03
+       ],
+       "en": "Souilly",
+       "tr": "Souilly"
+      },
+      {
+       "at": [
+        5.27,
+        49.232
+       ],
+       "en": "Mort-Homme",
+       "tr": "Mort-Homme"
+      },
+      {
+       "at": [
+        5.2,
+        49.215
+       ],
+       "en": "Hill 304",
+       "tr": "304 Rakımlı Tepe"
+      }
+     ],
+     "pins": [
+      {
+       "at": [
+        5.16,
+        48.77
+       ],
+       "t": 0.2
+      },
+      {
+       "at": [
+        5.29,
+        49.03
+       ],
+       "t": 0.4
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         5.16,
+         48.77
+        ],
+        [
+         5.2,
+         48.84
+        ],
+        [
+         5.25,
+         48.93
+        ],
+        [
+         5.29,
+         49.03
+        ],
+        [
+         5.31,
+         49.08
+        ],
+        [
+         5.35,
+         49.14
+        ],
+        [
+         5.383,
+         49.16
+        ]
+       ],
+       "style": "route",
+       "color": "red",
+       "t0": 0.4,
+       "t1": 3.2
+      },
+      {
+       "pts": [
+        [
+         5.36,
+         49.13
+        ],
+        [
+         5.3,
+         49.19
+        ],
+        [
+         5.26,
+         49.225
+        ]
+       ],
+       "style": "arrow",
+       "color": "blue",
+       "t0": 3.2,
+       "t1": 4.6
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.3,
+       1.8,
+       2.3
+      ],
+      "look": [
+       0,
+       1.7,
+       0
+      ],
+      "fov": 34
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       0.1,
+       1.75,
+       1.95
+      ],
+      "look": [
+       0,
+       1.7,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.6,
+     "who": "caption",
+     "en": "21 February – 22 March 1916: 263,000 men and 48,000 tonnes of ammunition moved up the road.",
+     "tr": "21 Şubat-22 Mart 1916: yoldan 263.000 asker ve 48.000 ton cephane taşındı.",
+     "src": "Voie Sacrée figures for 21 February–22 March 1916 (Wikipedia, ‘Voie Sacrée’)"
+    }
+   ]
+  },
+  {
+   "dur": 3.6,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night"
+   },
+   "exposure": 0.85,
+   "props": [
+    {
+     "type": "papers",
+     "at": [
+      0.5,
+      0.79,
+      -0.1
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "barres",
+     "at": [
+      0,
+      -0.55
+     ],
+     "face": 0,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "barres",
+    "angle": 35,
+    "elev": 6,
+    "fov": 34,
+    "move": "push",
+    "amount": 0.5
+   }
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night"
+   },
+   "exposure": 0.55,
+   "props": [
+    {
+     "type": "document",
+     "id": "page",
+     "at": [
+      0.05,
+      0.79,
+      0.05
+     ],
+     "face": 0,
+     "w": 0.3,
+     "doc": {
+      "title": "L'ÉCHO DE PARIS",
+      "body": "… la Voie sacrée …",
+      "signature": "Maurice Barrès"
+     }
+    }
+   ],
+   "key": {
+    "on": "page",
+    "side": "left",
+    "color": 16764816,
+    "power": 5
+   },
+   "cam": {
+    "type": "keys",
+    "on": "page",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.08,
+       1.12,
+       0.3
+      ],
+      "look": [
+       0.05,
+       0.79,
+       0.02
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       0.07,
+       1.06,
+       0.26
+      ],
+      "look": [
+       0.05,
+       0.79,
+       0.02
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.6,
+     "who": "caption",
+     "en": "L'Écho de Paris, April 1916: Maurice Barrès calls the road ‘la Voie sacrée’, the Sacred Way.",
+     "tr": "L'Écho de Paris, Nisan 1916: Maurice Barrès yola “la Voie sacrée”, yani Kutsal Yol der.",
+     "src": "Maurice Barrès, article in L'Écho de Paris, April 1916"
+    }
+   ]
+  },
+  {
+   "dur": 8.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "grass",
+    "time": "dawn",
+    "sunDir": [
+     0.6,
+     0.12,
+     0.5
+    ],
+    "weather": "overcast",
+    "craters": 0,
+    "trees": 0,
+    "wire": [],
+    "smoke": false,
+    "gunline": false,
+    "fogDensity": 0.003,
+    "clear": [
+     [
+      0,
+      30,
+      30
+     ],
+     [
+      0,
+      -20,
+      30
+     ],
+     [
+      0,
+      -70,
+      30
+     ],
+     [
+      0,
+      -120,
+      30
+     ],
+     [
+      0,
+      -170,
+      30
+     ],
+     [
+      0,
+      -220,
+      30
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 40,
+     "lit": true,
+     "color": 5922918,
+     "id": "d1",
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 54,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 68,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 82,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 96,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       1.6,
+       80
+      ],
+      [
+       1.6,
+       -400
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 110,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 260,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 290,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -1.6,
+       -400
+      ],
+      [
+       -1.6,
+       80
+      ]
+     ],
+     "speed": 4.5,
+     "offset": 320,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -40,
+      0,
+      -220
+     ],
+     "n": 70,
+     "size1": 4200,
+     "life": 20,
+     "rise": 3.5,
+     "spread": 12,
+     "opacity": 0.85,
+     "color0": 1710102,
+     "color1": 4867652
+    },
+    {
+     "type": "smoke",
+     "at": [
+      45,
+      0,
+      -250
+     ],
+     "n": 70,
+     "size1": 4200,
+     "life": 20,
+     "rise": 3.5,
+     "spread": 12,
+     "opacity": 0.8,
+     "color0": 1710102,
+     "color1": 4867652
+    },
+    {
+     "type": "smoke",
+     "at": [
+      5,
+      0,
+      -280
+     ],
+     "n": 60,
+     "size1": 3600,
+     "life": 20,
+     "rise": 3.5,
+     "spread": 12,
+     "opacity": 0.75,
+     "color0": 1710102,
+     "color1": 4867652
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "d1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       8,
+       3.2,
+       20
+      ],
+      "look": [
+       0,
+       2,
+       -60
+      ],
+      "fov": 42
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       11,
+       9,
+       28
+      ],
+      "look": [
+       0,
+       4,
+       -220
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 1.7,
+     "who": "narrator",
+     "en": "Verdun did not fall.",
+     "tr": "Verdun düşmedi."
+    },
+    {
+     "t": 2.3,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "Fed by one road, it became a battle of endurance that would grind on until December.",
+     "tr": "Tek bir yolla beslenen muharebe, aralık ayına kadar sürecek bir dayanıklılık savaşına dönüştü."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

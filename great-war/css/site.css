@@ -325,6 +325,8 @@ footer.site .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-cont
 .p-sub.on { opacity: 1; }
 .p-sub b { display: block; font: 600 clamp(0.6rem, 1.1vw, 0.78rem)/1.6 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: #d9b25c; }
 .p-sub.narr { font-style: italic; color: #e9dfc6; }
+.p-sub em { font-style: italic; }
+.p-sub.narr em { font-style: normal; }
 .p-sub.cap { font-family: "Special Elite", "Courier New", monospace; font-style: normal; font-size: clamp(0.85rem, 1.7vw, 1.15rem); color: #f1e8d2; }
 .p-controls { display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); }
 .p-controls button { border: 1px solid #3a372f; background: #141310; color: #efe7d6; border-radius: 3px; height: 36px; min-width: 40px; padding: 0 10px; font: 600 0.72rem var(--text); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }

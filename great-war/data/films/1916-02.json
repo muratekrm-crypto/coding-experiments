@@ -1,0 +1,2821 @@
+{
+ "id": "1916-02",
+ "title": {
+  "en": "Verdun",
+  "tr": "Verdun"
+ },
+ "poster": 31,
+ "cast": {
+  "officer": {
+   "name": {
+    "en": "German artillery officer",
+    "tr": "Alman topçu subayı"
+   },
+   "coat": "#5f6358",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "peaked",
+   "hatColor": "#5f6358",
+   "mustache": "full",
+   "hairColor": "#6a5a4a",
+   "left": "lamp",
+   "face": {
+    "age": 0.35
+   }
+  },
+  "gunner": {
+   "ref": "soldier-german-1914",
+   "name": {
+    "en": "German gunner",
+    "tr": "Alman topçusu"
+   },
+   "skirt": "greatcoat",
+   "right": null,
+   "pack": null
+  },
+  "chasseur": {
+   "ref": "soldier-french",
+   "name": {
+    "en": "Chasseur",
+    "tr": "Avcı eri"
+   }
+  },
+  "driant": {
+   "name": {
+    "en": "Lt-Col. Émile Driant",
+    "tr": "Yarbay Émile Driant"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "greatcoat",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#1f2536",
+   "mustache": "full",
+   "beard": "goatee",
+   "beardColor": "#a8a49c",
+   "hairColor": "#a8a49c",
+   "build": 0.9,
+   "height": 1.8,
+   "face": {
+    "long": 1.06,
+    "width": 0.94,
+    "age": 0.75
+   }
+  },
+  "kunze": {
+   "ref": "soldier-german-1914",
+   "name": {
+    "en": "Sergeant Felix Kunze",
+    "tr": "Çavuş Felix Kunze"
+   },
+   "skirt": "greatcoat",
+   "build": 1.15,
+   "mustache": "full"
+  },
+  "brandenburger": {
+   "ref": "soldier-german-1914",
+   "name": {
+    "en": "Brandenburger",
+    "tr": "Brandenburglu asker"
+   },
+   "skirt": "greatcoat"
+  },
+  "gunnerfr": {
+   "name": {
+    "en": "French gunner",
+    "tr": "Fransız topçusu"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#5a6a7a",
+   "hat": "kepi",
+   "hatColor": "#3a4050",
+   "mustache": "walrus",
+   "hairColor": "#9a9690",
+   "face": {
+    "age": 0.75
+   }
+  },
+  "petain": {
+   "ref": "petain"
+  },
+  "staff": {
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "mustache": "full",
+   "hairColor": "#4a3a2a"
+  },
+  "territorial": {
+   "name": {
+    "en": "Territorial",
+    "tr": "Yaşlı yedek asker"
+   },
+   "coat": "#5a6470",
+   "trousers": "#5a6470",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "low",
+   "hat": "kepi",
+   "hatColor": "#3a4050",
+   "mustache": "walrus",
+   "beard": "short",
+   "beardColor": "#8a8680",
+   "hairColor": "#8a8680",
+   "face": {
+    "age": 0.7
+   }
+  }
+ },
+ "sources": [
+  "German army report (Heeresbericht) of 26 February 1916"
+ ],
+ "shots": [
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "forest",
+    "place": "clearing",
+    "season": "winter",
+    "snow": true,
+    "time": "dawn",
+    "weather": "clear"
+   },
+   "grade": "night",
+   "exposure": 0.7,
+   "key": {
+    "on": "gun",
+    "side": "left",
+    "color": 10137808,
+    "power": 6
+   },
+   "props": [
+    {
+     "type": "gun",
+     "id": "gun",
+     "kind": "21cm",
+     "army": "german",
+     "at": [
+      0,
+      0
+     ],
+     "face": 270,
+     "elev": 42,
+     "camo": true
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      2.2,
+      -1.6
+     ],
+     "n": 12
+    },
+    {
+     "type": "ammo",
+     "at": [
+      -1.8,
+      -2.4
+     ],
+     "n": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "g1",
+     "as": "gunner",
+     "at": [
+      1.4,
+      1.2
+     ],
+     "face": 250,
+     "pose": "carry",
+     "look": {
+      "right": "shell"
+     }
+    },
+    {
+     "id": "g2",
+     "as": "gunner",
+     "at": [
+      1,
+      -1.3
+     ],
+     "face": 290,
+     "pose": "crouch"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "gun",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.9,
+       0.3,
+       5
+      ],
+      "look": [
+       -0.9,
+       2.4,
+       0
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       1.7,
+       0.35,
+       4.4
+      ],
+      "look": [
+       -0.9,
+       2.4,
+       0
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "title": {
+    "t": 0.5,
+    "d": 3.8,
+    "en": "VERDUN",
+    "tr": "VERDUN",
+    "sub": {
+     "en": "21 February 1916, about 7.15 a.m.",
+     "tr": "21 Şubat 1916, saat 07.15 sularında"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "forest",
+    "place": "clearing",
+    "season": "winter",
+    "snow": true,
+    "time": "dawn",
+    "weather": "clear"
+   },
+   "grade": "night",
+   "exposure": 0.75,
+   "props": [
+    {
+     "type": "gun",
+     "id": "gun",
+     "kind": "21cm",
+     "army": "german",
+     "at": [
+      0,
+      0
+     ],
+     "face": 270,
+     "elev": 42,
+     "camo": true,
+     "fire": [
+      3.25
+     ]
+    },
+    {
+     "type": "shells",
+     "kind": "heavy",
+     "at": [
+      2.2,
+      -1.6
+     ],
+     "n": 12
+    },
+    {
+     "type": "ammo",
+     "at": [
+      -1.8,
+      -2.4
+     ],
+     "n": 6
+    }
+   ],
+   "actors": [
+    {
+     "id": "officer",
+     "at": [
+      2.6,
+      4.2
+     ],
+     "face": 30,
+     "pose": "read",
+     "acts": [
+      {
+       "t": 1.7,
+       "pose": "point_up",
+       "dur": 0.5
+      },
+      {
+       "t": 3,
+       "pose": "stand",
+       "dur": 0.3
+      }
+     ]
+    },
+    {
+     "id": "g1",
+     "as": "gunner",
+     "at": [
+      1.4,
+      1.2
+     ],
+     "face": 40,
+     "pose": "stand"
+    },
+    {
+     "id": "g2",
+     "as": "gunner",
+     "at": [
+      1,
+      -1.3
+     ],
+     "face": 290,
+     "pose": "crouch"
+    }
+   ],
+   "key": {
+    "on": "officer",
+    "side": "left",
+    "color": 16757872,
+    "power": 10
+   },
+   "cam": {
+    "type": "keys",
+    "on": "officer",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.9,
+       0.95,
+       5.5
+      ],
+      "look": [
+       1.4,
+       1.65,
+       2.6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       5.6,
+       0.95,
+       5.3
+      ],
+      "look": [
+       1.4,
+       1.65,
+       2.6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 4.4,
+     "who": "narrator",
+     "en": "After nine days of snow and fog, the German guns opened fire:",
+     "tr": "Dokuz gün süren kar ve sisten sonra Alman topları ateş açtı:"
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "battlefield",
+    "ground": "snow",
+    "terrain": "flat",
+    "amp": 0.3,
+    "time": "night",
+    "moon": 0.15,
+    "weather": "clear",
+    "craters": 4,
+    "birches": 40,
+    "smoke": false,
+    "wire": [],
+    "gunline": true,
+    "barrage": {
+     "t0": 0,
+     "dur": 5,
+     "from": -70,
+     "to": -130,
+     "x0": -110,
+     "x1": 110,
+     "rate": 10,
+     "depth": 30,
+     "size": 3.5
+    }
+   },
+   "actors": [
+    {
+     "id": "w1",
+     "as": "gunner",
+     "at": [
+      0.5,
+      0
+     ],
+     "face": 180,
+     "pose": "stand"
+    },
+    {
+     "id": "w2",
+     "as": "gunner",
+     "at": [
+      -1.2,
+      0.6
+     ],
+     "face": 190,
+     "pose": "stand"
+    }
+   ],
+   "fx": [
+    {
+     "type": "gunline",
+     "dist": 500,
+     "span": 1200,
+     "n": 40,
+     "glow": 2.5
+    },
+    {
+     "type": "fire",
+     "at": [
+      -60,
+      0,
+      -110
+     ],
+     "power": 60,
+     "range": 90
+    },
+    {
+     "type": "fire",
+     "at": [
+      10,
+      0,
+      -125
+     ],
+     "power": 60,
+     "range": 90
+    },
+    {
+     "type": "fire",
+     "at": [
+      70,
+      0,
+      -100
+     ],
+     "power": 60,
+     "range": 90
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -30,
+      0,
+      -95
+     ],
+     "t": 1.2,
+     "size": 3,
+     "flash": 0.1,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      25,
+      0,
+      -110
+     ],
+     "t": 2.3,
+     "size": 3.5,
+     "flash": 0.12,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -5,
+      0,
+      -120
+     ],
+     "t": 3.1,
+     "size": 3,
+     "flash": 0.1,
+     "shake": 0.2
+    }
+   ],
+   "exposure": 0.35,
+   "cam": {
+    "type": "wide",
+    "on": "w1",
+    "angle": 165,
+    "elev": 11,
+    "dist": 6,
+    "fov": 42,
+    "lookOff": [
+     -1,
+     0,
+     -12
+    ],
+    "move": "push",
+    "amount": 0.3
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "some 1,200 of them, on a front of about 12 kilometres.",
+     "tr": "12 kilometrelik bir cephede yaklaşık 1.200 top."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "clear",
+    "trees": 60,
+    "groundSmoke": true,
+    "wire": [
+     -14
+    ],
+    "sunDir": [
+     -0.2,
+     0.08,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "stump",
+     "at": [
+      1.6,
+      3.2
+     ],
+     "v": 2
+    },
+    {
+     "type": "stump",
+     "at": [
+      -2.4,
+      1.5
+     ],
+     "v": 4
+    }
+   ],
+   "fx": [
+    {
+     "type": "barrage",
+     "area": [
+      -14,
+      -38,
+      14,
+      -14
+     ],
+     "n": 12,
+     "t0": 0.2,
+     "span": 5.6,
+     "size": 1.3,
+     "flash": 0.2,
+     "shake": 0.5
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -10,
+      0,
+      -30
+     ],
+     "n": 40,
+     "size1": 1200,
+     "life": 12,
+     "opacity": 0.6
+    },
+    {
+     "type": "smoke",
+     "at": [
+      12,
+      0,
+      -40
+     ],
+     "n": 40,
+     "size1": 1200,
+     "life": 12,
+     "opacity": 0.55
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "center",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.5,
+       0.75,
+       7
+      ],
+      "look": [
+       -1,
+       3,
+       -30
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6,
+      "pos": [
+       2.3,
+       0.75,
+       6.4
+      ],
+      "look": [
+       -1,
+       3,
+       -30
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "The bombardment lasted nine hours, one of the heaviest the war had yet seen.",
+     "tr": "Bombardıman dokuz saat sürdü; savaşın o güne dek gördüğü en ağır bombardımanlardan biriydi."
+    }
+   ]
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "pillbox",
+    "time": "night"
+   },
+   "exposure": 0.7,
+   "fill": 0.1,
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0.2,
+      0.3
+     ],
+     "y": 2,
+     "power": 3,
+     "flicker": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "c1",
+     "as": "chasseur",
+     "at": [
+      -1.2,
+      -1.3
+     ],
+     "face": 45,
+     "pose": "crouch"
+    },
+    {
+     "id": "c2",
+     "as": "chasseur",
+     "at": [
+      1.2,
+      -0.6
+     ],
+     "face": -90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "c3",
+     "as": "chasseur",
+     "at": [
+      -1,
+      0.9
+     ],
+     "face": 120,
+     "pose": "crouch",
+     "lookAt": [
+      0,
+      2.2,
+      0.5
+     ]
+    },
+    {
+     "id": "c4",
+     "as": "chasseur",
+     "at": [
+      0.9,
+      1.3
+     ],
+     "face": 200,
+     "pose": "rifle_port"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust",
+     "n": 350,
+     "box": [
+      3,
+      2,
+      4
+     ],
+     "opacity": 0.35
+    },
+    {
+     "type": "explosion",
+     "at": [
+      9,
+      0,
+      16
+     ],
+     "t": 1.2,
+     "size": 2,
+     "flash": 0.15,
+     "shake": 1.1
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -10,
+      0,
+      20
+     ],
+     "t": 5.2,
+     "size": 2,
+     "flash": 0.12,
+     "shake": 0.9
+    }
+   ],
+   "key": {
+    "on": "c3",
+    "side": "right",
+    "color": 16757872,
+    "power": 6
+   },
+   "cam": {
+    "type": "keys",
+    "on": "c3",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.35,
+       1.1,
+       -1.85
+      ],
+      "look": [
+       -0.6,
+       0.9,
+       0.8
+      ],
+      "fov": 55
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       1.3,
+       1.08,
+       -1.75
+      ],
+      "look": [
+       -0.6,
+       0.9,
+       0.8
+      ],
+      "fov": 55
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "In the Bois des Caures, Lieutenant-Colonel Émile Driant's 1,200 chasseurs had been shelled all day.",
+     "tr": "Caures Ormanı'nda Yarbay Émile Driant'ın 1.200 avcısı bütün gün bombalanmıştı."
+    },
+    {
+     "t": 6.35,
+     "d": 1.7,
+     "who": "narrator",
+     "en": "Many were still alive.",
+     "tr": "Birçoğu hâlâ hayattaydı."
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "trench",
+    "army": "french",
+    "ground": "verdun",
+    "time": "dusk",
+    "trees": 14,
+    "sunDir": [
+     0.2,
+     0.12,
+     -1
+    ],
+    "gunline": false
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "german14"
+     ],
+     "n": 14,
+     "area": [
+      -10,
+      -19,
+      10,
+      -12
+     ],
+     "face": 0,
+     "mode": "walk",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       4
+      ]
+     ],
+     "speed": 1
+    }
+   ],
+   "fx": [
+    {
+     "type": "groundsmoke",
+     "area": [
+      -30,
+      -40,
+      30,
+      -20
+     ],
+     "opacity": 0.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "driant",
+     "at": [
+      -0.7,
+      -0.95
+     ],
+     "face": 170,
+     "pose": "point"
+    },
+    {
+     "id": "c1",
+     "as": "chasseur",
+     "at": [
+      0.3,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 0.8,
+       "pose": "rifle_aim",
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "as": "chasseur",
+     "at": [
+      1.7,
+      -0.95
+     ],
+     "face": 185,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 1.3,
+       "pose": "rifle_aim",
+       "dur": 0.6
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "c1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.1,
+       1.05,
+       -0.1
+      ],
+      "look": [
+       -1.2,
+       0.8,
+       -20
+      ],
+      "fov": 46
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       1.05,
+       1.05,
+       -0.2
+      ],
+      "look": [
+       -1.2,
+       0.8,
+       -20
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.6,
+     "who": "narrator",
+     "en": "They held the wood for two days.",
+     "tr": "Ormanı iki gün tuttular."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "trees": 45,
+    "groundSmoke": true,
+    "sunDir": [
+     -0.1,
+     0.06,
+     -1
+    ]
+   },
+   "actors": [
+    {
+     "id": "driant",
+     "at": [
+      0.8,
+      -3
+     ],
+     "face": 20,
+     "pose": "wave",
+     "acts": [
+      {
+       "t": 2.6,
+       "turn": 180
+      }
+     ]
+    },
+    {
+     "id": "s1",
+     "as": "chasseur",
+     "at": [
+      -1.5,
+      -9
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "run": [
+        [
+         -0.5,
+         6
+        ]
+       ],
+       "speed": 3
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "as": "chasseur",
+     "at": [
+      2.5,
+      -10
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.6,
+       "run": [
+        [
+         3.8,
+         5
+        ]
+       ],
+       "speed": 2.8
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      -8,
+      0,
+      -22
+     ],
+     "t": 2,
+     "size": 1.2,
+     "flash": 0.15,
+     "shake": 0.4
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "driant",
+    "angle": -12,
+    "elev": -8,
+    "dist": 6.5,
+    "fov": 42,
+    "move": "push",
+    "amount": 0.4
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "On 22 February Driant was killed as the survivors fell back.",
+     "tr": "22 Şubat'ta sağ kalanlar geri çekilirken Driant öldü."
+    }
+   ],
+   "out": "flash"
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "snow",
+    "trees": 6,
+    "wire": [
+     -12
+    ],
+    "clear": [
+     [
+      0,
+      -26,
+      32
+     ]
+    ],
+    "fogDensity": 0.01,
+    "sunDir": [
+     0.5,
+     0.1,
+     -1
+    ]
+   },
+   "exposure": 0.9,
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "fort",
+     "at": [
+      4,
+      -28
+     ],
+     "w": 56,
+     "d": 22,
+     "h": 9,
+     "sink": 2,
+     "face": 28
+    },
+    {
+     "type": "wirebelt",
+     "path": [
+      [
+       -30,
+       -15
+      ],
+      [
+       30,
+       -16
+      ]
+     ],
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "kunze",
+     "at": [
+      1.2,
+      -3
+     ],
+     "face": 175,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1,
+         -10
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "as": "brandenburger",
+     "at": [
+      -2.2,
+      -1.5
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -2.5,
+         -9
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "as": "brandenburger",
+     "at": [
+      4.2,
+      -0.5
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.9,
+       "walk": [
+        [
+         4.4,
+         -8
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      8,
+      6,
+      -30
+     ],
+     "n": 40,
+     "size1": 1400,
+     "life": 14,
+     "opacity": 0.5
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -18,
+      6,
+      -32
+     ],
+     "n": 30,
+     "size1": 1200,
+     "life": 14,
+     "opacity": 0.45
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -22,
+      0,
+      -44
+     ],
+     "t": 2.2,
+     "size": 1.6,
+     "flash": 0.1,
+     "shake": 0.3
+    },
+    {
+     "type": "explosion",
+     "at": [
+      26,
+      0,
+      -50
+     ],
+     "t": 5.4,
+     "size": 1.6,
+     "flash": 0.1,
+     "shake": 0.3
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "kunze",
+    "angle": 150,
+    "elev": -8,
+    "dist": 5.5,
+    "fov": 50,
+    "lookOff": [
+     -1.5,
+     1.8,
+     0
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "25 February. Stripped of most of its guns, Fort Douaumont was held by fewer than sixty elderly French gunners.",
+     "tr": "25 Şubat. Toplarının çoğu sökülmüş Douaumont Kalesi'ni 60'tan az yaşlı Fransız topçu tutuyordu."
+    }
+   ]
+  },
+  {
+   "dur": 3.8,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "day",
+    "dress": false,
+    "override": {
+     "w": 3.4,
+     "d": 7,
+     "h": 2.3,
+     "wall": 6973022,
+     "ceiling": 6973022,
+     "wallFinish": "plaster",
+     "ceilPat": "plaster",
+     "floor": 4078132,
+     "floorKind": "flags"
+    },
+    "doors": [
+     {
+      "side": "back",
+      "u": 0,
+      "w": 1.1,
+      "h": 1.5,
+      "kind": "plank",
+      "open": 1,
+      "beyond": "lit"
+     }
+    ]
+   },
+   "exposure": 0.9,
+   "key": {
+    "on": "kunze",
+    "side": "right",
+    "color": 13162751,
+    "power": 8
+   },
+   "actors": [
+    {
+     "id": "kunze",
+     "at": [
+      0.1,
+      -2.8
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "acts": [
+      {
+       "t": 1.6,
+       "pose": "stand",
+       "dur": 1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kunze",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.6,
+       1,
+       -0.3
+      ],
+      "look": [
+       0,
+       0.85,
+       -3.5
+      ],
+      "fov": 46
+     },
+     {
+      "t": 3.8,
+      "pos": [
+       0.55,
+       1,
+       -0.6
+      ],
+      "look": [
+       0,
+       0.85,
+       -3.5
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.3,
+     "who": "narrator",
+     "en": "Sergeant Felix Kunze crawled in through an embrasure.",
+     "tr": "Çavuş Felix Kunze bir mazgaldan içeri süründü."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": false,
+    "override": {
+     "w": 3.4,
+     "d": 18,
+     "h": 2.3,
+     "wall": 6973022,
+     "ceiling": 6973022,
+     "wallFinish": "plaster",
+     "ceilPat": "plaster",
+     "floor": 4078132,
+     "floorKind": "flags",
+     "vaultRise": 0.9,
+     "ribSpacing": 3
+    }
+   },
+   "exposure": 0.85,
+   "fx": [
+    {
+     "type": "dust",
+     "n": 300,
+     "box": [
+      3,
+      2.2,
+      16
+     ],
+     "opacity": 0.25
+    }
+   ],
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      -6
+     ],
+     "y": 2.2,
+     "power": 3
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      0
+     ],
+     "y": 2.2,
+     "power": 3
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      5
+     ],
+     "y": 2.2,
+     "power": 3
+    }
+   ],
+   "actors": [
+    {
+     "id": "kunze",
+     "at": [
+      0,
+      -6
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0,
+         1.5
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "b1",
+     "as": "brandenburger",
+     "at": [
+      0.6,
+      -8
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.8,
+       "walk": [
+        [
+         0.5,
+         -1
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "b2",
+     "as": "brandenburger",
+     "at": [
+      -0.5,
+      -9.5
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 1.4,
+       "walk": [
+        [
+         -0.6,
+         -2.5
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    },
+    {
+     "id": "fr1",
+     "as": "gunnerfr",
+     "at": [
+      0.7,
+      5
+     ],
+     "face": 180,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 3,
+       "gesture": "flinch"
+      }
+     ]
+    },
+    {
+     "id": "fr2",
+     "as": "gunnerfr",
+     "at": [
+      -0.6,
+      5.6
+     ],
+     "face": 180,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kunze",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.9,
+       1.3,
+       8.2
+      ],
+      "look": [
+       0,
+       1.2,
+       -4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 6,
+      "pos": [
+       0.9,
+       1.3,
+       7.8
+      ],
+      "look": [
+       0,
+       1.2,
+       -4
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "By evening a small band of Brandenburgers held Verdun's strongest fort, without a fight.",
+     "tr": "Akşama kadar bir avuç Brandenburglu, Verdun'un en güçlü kalesini çatışmasız ele geçirmişti."
+    }
+   ]
+  },
+  {
+   "dur": 8.9,
+   "set": {
+    "type": "room",
+    "style": "office",
+    "time": "night",
+    "desk": false
+   },
+   "exposure": 0.5,
+   "key": {
+    "on": "doc",
+    "side": "left",
+    "color": 16764816,
+    "power": 5
+   },
+   "props": [
+    {
+     "type": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0
+    },
+    {
+     "type": "document",
+     "id": "doc",
+     "at": [
+      0,
+      0.79,
+      0.05
+     ],
+     "face": 0,
+     "w": 0.26,
+     "doc": {
+      "letterhead": "Großes Hauptquartier, 26. Februar 1916",
+      "title": "Heeresbericht",
+      "body": "Westlicher Kriegsschauplatz.\nDie Panzerfeste Douaumont … wurde gestern nachmittag … erstürmt und ist fest in deutscher Hand.",
+      "font": "type"
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "green",
+     "at": [
+      -0.55,
+      0.79,
+      -0.3
+     ],
+     "power": 3
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "doc",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.04,
+       1.2,
+       0.34
+      ],
+      "look": [
+       0,
+       0.79,
+       0.1
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.9,
+      "pos": [
+       0.03,
+       1.12,
+       0.3
+      ],
+      "look": [
+       0,
+       0.79,
+       0.1
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 8.4,
+     "who": "caption",
+     "en": "German army report, 26 February 1916: ‘The armoured fort of Douaumont… was stormed yesterday afternoon… and is firmly in German hands.’",
+     "tr": "Alman ordu tebliği, 26 Şubat 1916: ‘Zırhlı Douaumont Kalesi… dün öğleden sonra hücumla alınmıştır… ve sıkı biçimde Alman elindedir.’",
+     "src": "German army report (Heeresbericht) of 26 February 1916"
+    }
+   ]
+  },
+  {
+   "dur": 4,
+   "set": {
+    "type": "square",
+    "preset": "townhall",
+    "time": "night",
+    "weather": "snow",
+    "lampsLit": true,
+    "litChance": 0.7
+   },
+   "props": [
+    {
+     "type": "staffcar",
+     "id": "car1",
+     "at": [
+      -3.5,
+      -15
+     ],
+     "face": 75,
+     "lit": true
+    },
+    {
+     "type": "staffcar",
+     "id": "car2",
+     "at": [
+      4,
+      -16.5
+     ],
+     "face": 105,
+     "lit": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "sentry",
+     "as": "chasseur",
+     "at": [
+      1.2,
+      -20
+     ],
+     "face": 0,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "focal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5.5,
+       1.2,
+       -9
+      ],
+      "look": [
+       -1,
+       3.2,
+       -23
+      ],
+      "fov": 48
+     },
+     {
+      "t": 4,
+      "pos": [
+       5.3,
+       1.2,
+       -9.5
+      ],
+      "look": [
+       -1,
+       3.2,
+       -23
+      ],
+      "fov": 48
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.5,
+     "who": "narrator",
+     "en": "That night General Philippe Pétain took command at Verdun.",
+     "tr": "O gece General Philippe Pétain Verdun'da komutayı devraldı."
+    }
+   ]
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.75,
+   "props": [
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      4.46,
+      1.75,
+      -1.2
+     ],
+     "y": 1.75,
+     "w": 2.4,
+     "face": -90,
+     "map": {
+      "region": [
+       4.95,
+       48.95,
+       5.75,
+       49.45
+      ],
+      "title": {
+       "en": "Verdun, February 1916",
+       "tr": "Verdun, Şubat 1916"
+      },
+      "names": [
+       {
+        "at": [
+         5.36,
+         49.05
+        ],
+        "en": "MEUSE",
+        "tr": "MEUSE",
+        "size": 0.8,
+        "spaced": true
+       }
+      ],
+      "labels": [
+       {
+        "at": [
+         5.438,
+         49.222
+        ],
+        "en": "Douaumont",
+        "tr": "Douaumont"
+       },
+       {
+        "at": [
+         5.472,
+         49.2
+        ],
+        "en": "Vaux",
+        "tr": "Vaux"
+       },
+       {
+        "at": [
+         5.39,
+         49.268
+        ],
+        "en": "Bois des Caures",
+        "tr": "Caures Ormanı"
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "en": "Souilly",
+        "tr": "Souilly"
+       }
+      ],
+      "pins": [
+       {
+        "at": [
+         5.438,
+         49.216
+        ],
+        "t": 0.5
+       },
+       {
+        "at": [
+         5.29,
+         49.03
+        ],
+        "t": 0.8
+       }
+      ],
+      "zones": [
+       {
+        "pts": [
+         [
+          4.95,
+          49.2
+         ],
+         [
+          5.14,
+          49.22
+         ],
+         [
+          5.21,
+          49.27
+         ],
+         [
+          5.28,
+          49.29
+         ],
+         [
+          5.32,
+          49.26
+         ],
+         [
+          5.36,
+          49.235
+         ],
+         [
+          5.4,
+          49.225
+         ],
+         [
+          5.43,
+          49.21
+         ],
+         [
+          5.47,
+          49.198
+         ],
+         [
+          5.49,
+          49.17
+         ],
+         [
+          5.53,
+          49.12
+         ],
+         [
+          5.6,
+          49.06
+         ],
+         [
+          5.62,
+          48.95
+         ],
+         [
+          5.75,
+          48.95
+         ],
+         [
+          5.75,
+          49.45
+         ],
+         [
+          4.95,
+          49.45
+         ]
+        ],
+        "color": "black",
+        "alpha": 0.5,
+        "t0": 0,
+        "t1": 0.5
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          5.54,
+          48.89
+         ],
+         [
+          5.43,
+          49.07
+         ],
+         [
+          5.385,
+          49.16
+         ],
+         [
+          5.38,
+          49.21
+         ],
+         [
+          5.37,
+          49.23
+         ],
+         [
+          5.34,
+          49.25
+         ],
+         [
+          5.29,
+          49.29
+         ],
+         [
+          5.18,
+          49.39
+         ]
+        ],
+        "style": "route",
+        "color": "blue",
+        "t0": 0,
+        "t1": 0.2
+       },
+       {
+        "pts": [
+         [
+          4.95,
+          49.2
+         ],
+         [
+          5.14,
+          49.22
+         ],
+         [
+          5.21,
+          49.27
+         ],
+         [
+          5.28,
+          49.29
+         ],
+         [
+          5.32,
+          49.26
+         ],
+         [
+          5.36,
+          49.235
+         ],
+         [
+          5.4,
+          49.225
+         ],
+         [
+          5.43,
+          49.21
+         ],
+         [
+          5.47,
+          49.198
+         ],
+         [
+          5.49,
+          49.17
+         ],
+         [
+          5.53,
+          49.12
+         ],
+         [
+          5.6,
+          49.06
+         ],
+         [
+          5.62,
+          48.95
+         ]
+        ],
+        "style": "front",
+        "color": "blue",
+        "t0": 4.2,
+        "t1": 8.4
+       }
+      ]
+     }
+    },
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      3.2,
+      -2.5
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      3.3,
+      0.79,
+      -2.5
+     ],
+     "power": 5
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "at": [
+      2.9,
+      0.79,
+      -2.3
+     ]
+    },
+    {
+     "type": "clock",
+     "kind": "wall",
+     "at": [
+      4.46,
+      3.05,
+      0.5
+     ],
+     "y": 3.05,
+     "face": -90,
+     "time": "23:58",
+     "rate": 0.2
+    }
+   ],
+   "actors": [
+    {
+     "id": "petain",
+     "at": [
+      3.55,
+      -1.1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 3.9,
+       "pose": "point",
+       "dur": 0.8
+      }
+     ]
+    },
+    {
+     "id": "st1",
+     "as": "staff",
+     "at": [
+      1.1,
+      -2.9
+     ],
+     "face": 100,
+     "pose": "attention"
+    },
+    {
+     "id": "st2",
+     "as": "staff",
+     "at": [
+      0.4,
+      -2.3
+     ],
+     "face": 110,
+     "pose": "stand"
+    }
+   ],
+   "key": {
+    "on": "petain",
+    "side": "right",
+    "color": 16757872,
+    "power": 7
+   },
+   "cam": {
+    "type": "keys",
+    "on": "petain",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.62,
+       1.6
+      ],
+      "look": [
+       3.9,
+       1.6,
+       -1.3
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       2.2,
+       1.6,
+       0.2
+      ],
+      "look": [
+       4.2,
+       1.6,
+       -1.3
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.3,
+     "who": "narrator",
+     "en": "He had double pneumonia, and kept it secret.",
+     "tr": "Çift taraflı zatürreye yakalanmıştı ve bunu gizli tuttu."
+    },
+    {
+     "t": 3.8,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "His task was clear: hold the right bank, bring up the guns, and keep the supplies moving.",
+     "tr": "Görevi açıktı: Sağ yakayı tutmak, topları getirmek ve ikmali kesintisiz sürdürmek."
+    }
+   ]
+  },
+  {
+   "dur": 8.9,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 9,
+    "lampsLit": true,
+    "litChance": 0.45,
+    "ends": false,
+    "wet": 1,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 65.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops",
+     "marking": "RVF 14"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 51.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 37.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 23.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "crates"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 9.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 79.5,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "territorial",
+     "at": [
+      -12,
+      3.9
+     ],
+     "face": 180,
+     "pose": "crouch"
+    },
+    {
+     "id": "t2",
+     "as": "territorial",
+     "at": [
+      -9.5,
+      4.3
+     ],
+     "face": 200,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -19,
+       1.1,
+       3.6
+      ],
+      "look": [
+       20,
+       1.8,
+       0.4
+      ],
+      "fov": 44
+     },
+     {
+      "t": 8.9,
+      "pos": [
+       -18.4,
+       1.1,
+       3.6
+      ],
+      "look": [
+       20,
+       1.8,
+       0.4
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.9,
+     "who": "narrator",
+     "en": "One road led to Verdun.",
+     "tr": "Verdun'a tek bir yol gidiyordu."
+    },
+    {
+     "t": 2.35,
+     "d": 6.3,
+     "who": "narrator",
+     "en": "Pétain made it a lifeline: lorries day and night, by one count one every fourteen seconds.",
+     "tr": "Pétain onu bir can damarına dönüştürdü: Gece gündüz kamyonlar; bir hesaba göre her on dört saniyede bir."
+    }
+   ]
+  },
+  {
+   "dur": 5.2,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 9,
+    "lampsLit": true,
+    "litChance": 0.45,
+    "ends": false,
+    "wet": 1,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 71,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops",
+     "marking": "RVF 14"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 57,
+     "lit": true,
+     "color": 5922918,
+     "load": "shells"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 43,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 29,
+     "lit": true,
+     "color": 5922918,
+     "load": "crates"
+    }
+   ],
+   "actors": [
+    {
+     "id": "t1",
+     "as": "territorial",
+     "at": [
+      -6,
+      3.9
+     ],
+     "face": 160,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "t1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -8.5,
+       0.9,
+       3.7
+      ],
+      "look": [
+       8,
+       1.6,
+       0.4
+      ],
+      "fov": 46
+     },
+     {
+      "t": 5.2,
+      "pos": [
+       -8.2,
+       0.9,
+       3.7
+      ],
+      "look": [
+       8,
+       1.6,
+       0.4
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.8,
+     "who": "caption",
+     "en": "The writer Maurice Barrès would call it la Voie sacrée: the Sacred Way.",
+     "tr": "Yazar Maurice Barrès bu yola la Voie sacrée, yani ‘Kutsal Yol’ adını verecekti."
+    }
+   ]
+  },
+  {
+   "dur": 9.6,
+   "set": {
+    "type": "street",
+    "style": "village",
+    "time": "night",
+    "weather": "rain",
+    "roadW": 9,
+    "lampsLit": true,
+    "litChance": 0.45,
+    "ends": false,
+    "wet": 1,
+    "focusX": 0
+   },
+   "props": [
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 40,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 54,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 68,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 82,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 96,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 110,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       80,
+       1.4
+      ],
+      [
+       -160,
+       1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 124,
+     "lit": true,
+     "color": 5922918,
+     "load": "troops"
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -160,
+       -1.4
+      ],
+      [
+       80,
+       -1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 150,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -160,
+       -1.4
+      ],
+      [
+       80,
+       -1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 176,
+     "lit": true,
+     "color": 5922918
+    },
+    {
+     "type": "lorry",
+     "path": [
+      [
+       -160,
+       -1.4
+      ],
+      [
+       80,
+       -1.4
+      ]
+     ],
+     "speed": 5,
+     "offset": 202,
+     "lit": true,
+     "color": 5922918
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      420,
+      0,
+      -60
+     ],
+     "t": 2,
+     "size": 5,
+     "flash": 0.05,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      380,
+      0,
+      40
+     ],
+     "t": 4.6,
+     "size": 5,
+     "flash": 0.05,
+     "shake": 0
+    },
+    {
+     "type": "explosion",
+     "at": [
+      460,
+      0,
+      -10
+     ],
+     "t": 7,
+     "size": 5,
+     "flash": 0.05,
+     "shake": 0
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "l3",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       1.6,
+       3.5
+      ],
+      "look": [
+       0,
+       2,
+       0
+      ],
+      "fov": 44
+     },
+     {
+      "t": 9.6,
+      "pos": [
+       -52,
+       13,
+       5
+      ],
+      "look": [
+       40,
+       1,
+       0
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.2,
+     "who": "narrator",
+     "en": "Far to the east, Erzurum had fallen to the Russians.",
+     "tr": "Doğuda ise Erzurum Rusların eline geçmişti."
+    },
+    {
+     "t": 3.7,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "At Verdun, a battle of ten months and some 700,000 casualties had only begun.",
+     "tr": "Verdun'da on ay sürecek ve 700.000 kadar kayba mal olacak bir muharebe daha yeni başlıyordu."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}

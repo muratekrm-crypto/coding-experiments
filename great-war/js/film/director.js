@@ -526,6 +526,11 @@ export function buildShot(film, spec, opts = {}) {
     for (const a of ctx.actors.values()) a.update(t, ctx);
     scene.updateMatrixWorld(true);
     rig.update(t, dur, camera);
+    // on open terrain never let the camera sink into the ground (hand-made keys use absolute y)
+    if (set.groundProps && ctx.groundY) {
+      const gy = ctx.groundY(camera.position.x, camera.position.z) + 0.3;
+      if (camera.position.y < gy) camera.position.y = gy;
+    }
     camera.updateMatrixWorld(true);
     // late hooks: sets and props that depend on where the camera is this frame (level of detail,
     // clearing furniture out of the lens)

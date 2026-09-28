@@ -371,7 +371,16 @@ export function wallMapTex(kind = "generic", seed = 3) {
     }
     // towns
     g.font = "italic 18px 'IM Fell English', Georgia, serif"; g.fillStyle = "#2a2018";
-    const names = ["Verdun", "Reims", "Arras", "Ypres", "Lille", "Metz", "Nancy", "Amiens", "Sofia", "Niš", "Salonika", "Scutari", "Aleppo", "Mosul", "Erzurum", "Kars", "Gaza", "Suez"];
+    // town names from one theatre only (a staff map covers one front)
+    const THEATRE = {
+      west: ["Verdun", "Reims", "Arras", "Ypres", "Lille", "Metz", "Nancy", "Amiens", "Soissons", "Laon", "Péronne", "Bapaume", "Albert", "Cambrai", "St-Quentin", "Noyon"],
+      east: ["Warschau", "Lodz", "Lublin", "Brest", "Wilna", "Grodno", "Kowno", "Lemberg", "Przemyśl", "Tarnów", "Krakau", "Pinsk", "Riga", "Dünaburg"],
+      balkan: ["Belgrad", "Niš", "Sofia", "Skopje", "Monastir", "Salonika", "Kragujevac", "Valjevo", "Šabac", "Ohrid", "Durazzo", "Scutari"],
+      ottoman: ["Erzurum", "Kars", "Sarıkamış", "Van", "Bitlis", "Erzincan", "Trabzon", "Muş", "Ardahan", "Batum", "Tiflis", "Hasankale"],
+      south: ["Gaza", "Beersheba", "Jerusalem", "Jaffa", "El Arish", "Suez", "Ismailia", "Kantara", "Amman", "Maan", "Aqaba", "Nablus"],
+      iraq: ["Bagdad", "Kut", "Basra", "Kurna", "Amara", "Ctesiphon", "Nasiriye", "Samarra", "Tikrit", "Mosul", "Hilla", "Kerbela"],
+    };
+    const names = THEATRE[kind] || THEATRE.west;
     for (let i = 0; i < 14; i++) {
       const x = 40 + r() * (W - 140), y = 40 + r() * (H - 80);
       g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
@@ -389,7 +398,9 @@ export function wallMapTex(kind = "generic", seed = 3) {
     g.lineWidth = 2; g.strokeRect(22, 22, W - 44, H - 44);
     g.fillStyle = "#e0d6b6"; g.fillRect(W - 330, H - 120, 290, 82); g.strokeRect(W - 330, H - 120, 290, 82);
     g.fillStyle = "#2a2018"; g.font = "600 26px 'IM Fell English', Georgia, serif"; g.textAlign = "center";
-    g.fillText(kind === "sea" ? "CHART" : "GENERALSTABSKARTE", W - 185, H - 84);
+    // a plain cartouche: no language-specific title, so the map suits any army's headquarters
+    if (kind === "sea") g.fillText("CHART", W - 185, H - 84);
+    else { g.fillRect(W - 290, H - 92, 210, 3); g.fillRect(W - 250, H - 84, 130, 2); }
     g.font = "italic 16px 'IM Fell English', Georgia, serif"; g.fillText("1 : 200 000", W - 185, H - 58);
     // age
     for (let i = 0; i < 20; i++) { const x = r() * W, y = r() * H, rad = 30 + r() * 120; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, "rgba(110,80,40,0.12)"); gr.addColorStop(1, "rgba(110,80,40,0)"); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }

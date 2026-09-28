@@ -40,7 +40,7 @@ for (const t of times) {
   const cues = eng.cuesAt(t);
   if (cues.subs.length) {
     const d = document.createElement("div"); d.className = "cap";
-    d.innerHTML = cues.subs.map((s) => `${s.who && s.who !== "narrator" && s.who !== "caption" ? `<b>${(eng.film.cast?.[s.who]?.name?.[lang]) || s.who}</b>` : ""}${s[lang]}`).join("<br>");
+    d.innerHTML = cues.subs.map((s) => `${s.who && s.who !== "narrator" && s.who !== "caption" ? `<b>${(eng.film.cast?.[s.who]?.name?.[lang]) || s.who}</b>` : ""}${String(s[lang]).replace(/\*([^*]+)\*/g, "<em>$1</em>")}`).join("<br>");
     cell.appendChild(d);
   }
   if (cues.title) { const d = document.createElement("div"); d.className = "ttl"; d.innerHTML = `${cues.title[lang]}${cues.title.sub ? `<i>${cues.title.sub[lang]}</i>` : ""}`; cell.appendChild(d); }

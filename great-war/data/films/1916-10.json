@@ -1,0 +1,2256 @@
+{
+ "id": "1916-10",
+ "title": {
+  "en": "Douaumont Retaken",
+  "tr": "Douaumont'a Dönüş"
+ },
+ "poster": 39.1,
+ "cast": {
+  "german14": {
+   "ref": "soldier-german-1914",
+   "skirt": "greatcoat"
+  },
+  "german": {
+   "ref": "soldier-german",
+   "skirt": "greatcoat"
+  },
+  "ricm": {
+   "name": {
+    "en": "Moroccan Colonial Infantry",
+    "tr": "Fas Sömürge Piyadesi"
+   },
+   "coat": "#8a7a4a",
+   "trousers": "#8a7a4a",
+   "skirt": "greatcoat",
+   "belt": true,
+   "collar": "low",
+   "buttons": "double",
+   "puttees": "#6a5e3a",
+   "hat": "adrian",
+   "hatColor": "#6a6448",
+   "mustache": "full",
+   "right": "rifle",
+   "pack": "#5a4a32"
+  },
+  "tirailleur": {
+   "name": {
+    "en": "Senegalese tirailleur",
+    "tr": "Senegalli nişancı"
+   },
+   "coat": "#8a7a4a",
+   "trousers": "#8a7a4a",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "low",
+   "puttees": "#6a5e3a",
+   "hat": "adrian",
+   "hatColor": "#6a6448",
+   "mustache": "none",
+   "skin": "#4a3326",
+   "hairColor": "#141010",
+   "right": "rifle",
+   "pack": "#5a4a32"
+  },
+  "colofficer": {
+   "name": {
+    "en": "Colonial officer",
+    "tr": "Sömürge subayı"
+   },
+   "coat": "#8a7a4a",
+   "trousers": "#8a7a4a",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "adrian",
+   "hatColor": "#6a6448",
+   "mustache": "full",
+   "left": "lamp"
+  },
+  "nivelle": {
+   "ref": "nivelle"
+  },
+  "mangin": {
+   "name": {
+    "en": "General Charles Mangin",
+    "tr": "General Charles Mangin"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "mustache": "full",
+   "hairColor": "#1a1612",
+   "skin": "#b08a6a",
+   "build": 1.15,
+   "height": 1.72,
+   "face": {
+    "width": 1.08,
+    "jaw": 1.1,
+    "age": 0.4
+   }
+  },
+  "staff": {
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "coat": "#6f8194",
+   "trousers": "#6f8194",
+   "skirt": "tunic",
+   "belt": true,
+   "strap": true,
+   "collar": "high",
+   "tallBoots": true,
+   "hat": "kepi",
+   "hatColor": "#6f8194",
+   "mustache": "full"
+  }
+ },
+ "sources": [
+  "General Philippe Pétain, order of the day to the Second Army, 10 April 1916"
+ ],
+ "shots": [
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "snow",
+    "trees": 6,
+    "wire": [
+     2
+    ],
+    "clear": [
+     [
+      0,
+      -24,
+      12
+     ]
+    ],
+    "fogDensity": 0.012,
+    "flatten": [
+     {
+      "x": -2,
+      "z": -2,
+      "r": 16,
+      "y": 0
+     }
+    ],
+    "sunDir": [
+     0.5,
+     0.1,
+     -1
+    ]
+   },
+   "exposure": 0.9,
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "fort",
+     "at": [
+      4,
+      -28
+     ],
+     "w": 56,
+     "d": 22,
+     "h": 9,
+     "sink": 2,
+     "face": 28
+    },
+    {
+     "type": "wirebelt",
+     "path": [
+      [
+       -30,
+       -2
+      ],
+      [
+       30,
+       -3
+      ]
+     ],
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "g1",
+     "as": "german14",
+     "at": [
+      -2,
+      -6
+     ],
+     "face": 160,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         -1.2,
+         -11
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "as": "german14",
+     "at": [
+      -4.5,
+      -5
+     ],
+     "face": 165,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.5,
+       "walk": [
+        [
+         -3.8,
+         -10
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "as": "german14",
+     "at": [
+      0.5,
+      -4
+     ],
+     "face": 150,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      8,
+      7,
+      -28
+     ],
+     "n": 40,
+     "size1": 1400,
+     "life": 14,
+     "opacity": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "fort",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -9,
+       1.4,
+       4
+      ],
+      "look": [
+       4,
+       4,
+       -26
+      ],
+      "fov": 50
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       -8.4,
+       1.4,
+       3
+      ],
+      "look": [
+       4,
+       4,
+       -26
+      ],
+      "fov": 50
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.9,
+    "en": "FORT DOUAUMONT",
+    "tr": "DOUAUMONT KALESİ",
+    "sub": {
+     "en": "25 February 1916",
+     "tr": "25 Şubat 1916"
+    }
+   },
+   "in": "fade"
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "snow",
+    "trees": 6,
+    "wire": [
+     2
+    ],
+    "clear": [
+     [
+      0,
+      -26,
+      32
+     ]
+    ],
+    "fogDensity": 0.012,
+    "flatten": [
+     {
+      "x": -2,
+      "z": -2,
+      "r": 16,
+      "y": 0
+     }
+    ],
+    "sunDir": [
+     0.5,
+     0.1,
+     -1
+    ]
+   },
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "wall",
+     "at": [
+      0,
+      -14
+     ],
+     "w": 40,
+     "d": 16,
+     "h": 9,
+     "sink": 1.5,
+     "face": 0
+    }
+   ],
+   "exposure": 0.8,
+   "actors": [
+    {
+     "id": "g1",
+     "as": "german14",
+     "at": [
+      -3,
+      -4.6
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         3.5,
+         -4.6
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "g2",
+     "as": "german14",
+     "at": [
+      -5,
+      -4.2
+     ],
+     "face": 90,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         1.5,
+         -4.3
+        ]
+       ],
+       "speed": 0.9
+      }
+     ]
+    },
+    {
+     "id": "g3",
+     "as": "german14",
+     "at": [
+      -7,
+      -4.5
+     ],
+     "face": 90,
+     "pose": "crouch"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "g1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       1.2,
+       2.2
+      ],
+      "look": [
+       -1,
+       3.6,
+       -6
+      ],
+      "fov": 56
+     },
+     {
+      "t": 9.4,
+      "pos": [
+       2.6,
+       1.2,
+       1.6
+      ],
+      "look": [
+       -1,
+       3.9,
+       -6
+      ],
+      "fov": 56
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.8,
+     "who": "narrator",
+     "en": "Held by only a few dozen French gunners,",
+     "tr": "Yalnızca birkaç düzine Fransız topçunun tuttuğu"
+    },
+    {
+     "t": 3.4,
+     "d": 5.7,
+     "who": "narrator",
+     "en": "Verdun's strongest fort fell to a handful of German soldiers almost without a shot.",
+     "tr": "Verdun'un en güçlü kalesi, bir avuç Alman askerinin eline neredeyse tek kurşun atılmadan geçti."
+    }
+   ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "room",
+    "style": "dugout",
+    "time": "night"
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "document",
+     "id": "order",
+     "upright": true,
+     "at": [
+      0.2,
+      1.45,
+      -2.6
+     ],
+     "face": 0,
+     "w": 0.3,
+     "doc": {
+      "letterhead": "IIe Armée — 10 avril 1916",
+      "title": "Ordre du jour",
+      "body": "…\nCourage… on les aura !",
+      "signature": "Pétain",
+      "font": "type"
+     }
+    },
+    {
+     "type": "candles",
+     "at": [
+      0.7,
+      1,
+      -2.3
+     ]
+    }
+   ],
+   "key": {
+    "on": "order",
+    "side": "right",
+    "color": 16757872,
+    "power": 5
+   },
+   "cam": {
+    "type": "keys",
+    "on": "order",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.35,
+       1.45,
+       -1.75
+      ],
+      "look": [
+       0.2,
+       1.42,
+       -2.6
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       0.3,
+       1.45,
+       -1.95
+      ],
+      "look": [
+       0.2,
+       1.42,
+       -2.6
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.5,
+     "who": "caption",
+     "en": "“Courage… on les aura!” (“Courage… we'll get them!”) Pétain, order of the day, 10 April 1916",
+     "tr": "“Courage… on les aura!” (“Cesaret… onları yeneceğiz!”) Pétain, günlük emir, 10 Nisan 1916",
+     "src": "General Philippe Pétain, order of the day to the Second Army, 10 April 1916"
+    }
+   ]
+  },
+  {
+   "dur": 6.3,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "overcast",
+    "pools": 0.8,
+    "trees": 20,
+    "groundSmoke": true
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "may",
+     "styles": [
+      "french16"
+     ],
+     "n": 16,
+     "area": [
+      -10,
+      -12,
+      10,
+      -6
+     ],
+     "face": 180,
+     "mode": "run",
+     "pose": "rifle_charge",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -8
+      ]
+     ],
+     "speed": 1.6
+    }
+   ],
+   "fx": [
+    {
+     "type": "barrage",
+     "area": [
+      -24,
+      -40,
+      24,
+      -18
+     ],
+     "n": 9,
+     "t0": 0.2,
+     "span": 5.8,
+     "size": 1.5,
+     "flash": 0.15,
+     "shake": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "may",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2,
+       2.6,
+       4
+      ],
+      "look": [
+       0,
+       1.2,
+       -24
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6.3,
+      "pos": [
+       1.8,
+       2.6,
+       2.6
+      ],
+      "look": [
+       0,
+       1.2,
+       -24
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.8,
+     "who": "narrator",
+     "en": "Mangin tried to retake the fort in May and failed. For eight months it stayed in German hands.",
+     "tr": "Mangin mayısta kaleyi geri almayı denedi ve başaramadı. Kale sekiz ay boyunca Alman elinde kaldı."
+    }
+   ]
+  },
+  {
+   "dur": 6.8,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": false,
+    "override": {
+     "w": 3.4,
+     "d": 18,
+     "h": 2.3,
+     "wall": 6973022,
+     "ceiling": 6973022,
+     "wallFinish": "plaster",
+     "ceilPat": "plaster",
+     "floor": 4078132,
+     "floorKind": "flags",
+     "vaultRise": 0.9,
+     "ribSpacing": 3
+    }
+   },
+   "exposure": 0.85,
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      -6
+     ],
+     "y": 2.2,
+     "power": 3,
+     "flicker": true
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      0
+     ],
+     "y": 2.2,
+     "power": 3,
+     "flicker": true
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      5
+     ],
+     "y": 2.2,
+     "power": 3,
+     "flicker": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "s1",
+     "as": "german",
+     "at": [
+      -1.2,
+      3.5
+     ],
+     "face": 90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "s2",
+     "as": "german",
+     "at": [
+      1.2,
+      1
+     ],
+     "face": -90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "s3",
+     "as": "german",
+     "at": [
+      -1.2,
+      -2.5
+     ],
+     "face": 90,
+     "pose": "sit_lean"
+    },
+    {
+     "id": "s4",
+     "as": "german",
+     "at": [
+      1.1,
+      -5
+     ],
+     "face": -90,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust",
+     "n": 400,
+     "box": [
+      3,
+      2.2,
+      16
+     ],
+     "opacity": 0.35
+    },
+    {
+     "type": "explosion",
+     "at": [
+      14,
+      0,
+      8
+     ],
+     "t": 2.2,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0.9
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -14,
+      0,
+      -8
+     ],
+     "t": 5.4,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0.9
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "s2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.4,
+       1.35,
+       8.2
+      ],
+      "look": [
+       0,
+       1,
+       -4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 6.8,
+      "pos": [
+       0.4,
+       1.35,
+       7.6
+      ],
+      "look": [
+       0,
+       1,
+       -4
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.7,
+     "who": "caption",
+     "en": "23 October 1916.",
+     "tr": "23 Ekim 1916."
+    },
+    {
+     "t": 2.2,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "Two French 400-millimetre railway howitzers were firing on the fort.",
+     "tr": "İki Fransız 400 milimetrelik demiryolu obüsü kaleyi dövüyordu."
+    }
+   ]
+  },
+  {
+   "dur": 9.4,
+   "set": {
+    "type": "room",
+    "style": "cellar",
+    "time": "night",
+    "dress": false,
+    "override": {
+     "w": 3.4,
+     "d": 18,
+     "h": 2.3,
+     "wall": 6973022,
+     "ceiling": 6973022,
+     "wallFinish": "plaster",
+     "ceilPat": "plaster",
+     "floor": 4078132,
+     "floorKind": "flags",
+     "vaultRise": 0.9,
+     "ribSpacing": 3
+    }
+   },
+   "exposure": 0.8,
+   "props": [
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      0
+     ],
+     "y": 2.2,
+     "power": 3,
+     "flicker": true
+    },
+    {
+     "type": "oillamp",
+     "kind": "hanging",
+     "at": [
+      0,
+      5
+     ],
+     "y": 2.2,
+     "power": 3,
+     "flicker": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "s1",
+     "as": "german",
+     "at": [
+      0.3,
+      -3
+     ],
+     "face": 0,
+     "pose": "carry",
+     "acts": [
+      {
+       "t": 1.4,
+       "walk": [
+        [
+         0.4,
+         6.5
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "as": "german",
+     "at": [
+      -0.5,
+      -5
+     ],
+     "face": 0,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 2,
+       "walk": [
+        [
+         -0.4,
+         6
+        ]
+       ],
+       "speed": 1.4
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "as": "german",
+     "at": [
+      0.6,
+      -7
+     ],
+     "face": 0,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 3,
+       "walk": [
+        [
+         0.5,
+         5
+        ]
+       ],
+       "speed": 1.2
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      0,
+      0.5,
+      -8.4
+     ],
+     "t": 0.8,
+     "size": 1.3,
+     "flash": 0.5,
+     "shake": 2.2
+    },
+    {
+     "type": "fire",
+     "at": [
+      0,
+      0,
+      -8.2
+     ],
+     "power": 40,
+     "range": 14
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      0.3,
+      -8
+     ],
+     "n": 60,
+     "size1": 900,
+     "life": 7,
+     "rise": 0.4,
+     "spread": 1.5,
+     "dir": [
+      0,
+      0.3,
+      1
+     ],
+     "wind": 1.6,
+     "opacity": 0.8,
+     "t0": 1
+    },
+    {
+     "type": "dust",
+     "n": 400,
+     "box": [
+      3,
+      2.2,
+      16
+     ],
+     "opacity": 0.4
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "s1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.4,
+       1.35,
+       7.6
+      ],
+      "look": [
+       0,
+       1,
+       -6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.9,
+      "pos": [
+       0.4,
+       1.3,
+       7.9
+      ],
+      "look": [
+       0,
+       1,
+       -6
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.5,
+     "who": "narrator",
+     "en": "Their shells, each weighing close to a tonne, smashed through its concrete.",
+     "tr": "Her biri bir tona yakın ağırlıktaki mermileri kalenin betonunu delip geçti."
+    },
+    {
+     "t": 5.1,
+     "d": 4,
+     "who": "narrator",
+     "en": "Fires broke out inside. Most of the German garrison left the fort.",
+     "tr": "İçeride yangınlar çıktı. Alman garnizonunun çoğu kaleyi terk etti."
+    }
+   ]
+  },
+  {
+   "dur": 9,
+   "set": {
+    "type": "trench",
+    "time": "day",
+    "weather": "fog",
+    "army": "french",
+    "ground": "verdun",
+    "fogAmount": 1.6,
+    "dugouts": false
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "italian"
+     ],
+     "n": 6,
+     "area": [
+      -4.2,
+      -0.95,
+      -1.2,
+      -0.8
+     ],
+     "face": 180
+    }
+   ],
+   "actors": [
+    {
+     "id": "off",
+     "as": "colofficer",
+     "at": [
+      0.7,
+      -0.1
+     ],
+     "face": 200,
+     "pose": "read"
+    },
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      -0.5,
+      -0.85
+     ],
+     "face": 180,
+     "pose": "crouch"
+    },
+    {
+     "id": "r2",
+     "as": "tirailleur",
+     "at": [
+      1.9,
+      -0.85
+     ],
+     "face": 185,
+     "pose": "crouch"
+    }
+   ],
+   "fx": [
+    {
+     "type": "explosion",
+     "at": [
+      20,
+      0,
+      -70
+     ],
+     "t": 3,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      -25,
+      0,
+      -60
+     ],
+     "t": 5.2,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0.2
+    },
+    {
+     "type": "explosion",
+     "at": [
+      5,
+      0,
+      -80
+     ],
+     "t": 7.4,
+     "size": 2,
+     "flash": 0.08,
+     "shake": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "off",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.5,
+       0.1,
+       0.25
+      ],
+      "look": [
+       -1.5,
+       0.1,
+       -0.55
+      ],
+      "fov": 46
+     },
+     {
+      "t": 9,
+      "pos": [
+       2.2,
+       0.12,
+       0.22
+      ],
+      "look": [
+       -1.5,
+       0.1,
+       -0.55
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 1.7,
+     "who": "caption",
+     "en": "24 October 1916, 11:40.",
+     "tr": "24 Ekim 1916, saat 11.40."
+    },
+    {
+     "t": 2.3,
+     "d": 6.4,
+     "who": "narrator",
+     "en": "Thick fog lay over the ravines. The gunners could see nothing; they fired by the timetable.",
+     "tr": "Vadilerin üzerine koyu bir sis çökmüştü. Topçular hiçbir şey göremiyordu; çizelgeye göre ateş ediyorlardı."
+    }
+   ]
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "day",
+    "weather": "fog",
+    "trees": 10,
+    "fogDensity": 0.03,
+    "wire": [],
+    "trenches": [
+     {
+      "z": 0,
+      "face": -1,
+      "bags": true
+     }
+    ],
+    "clear": [
+     [
+      0,
+      0,
+      10
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "wave1",
+     "styles": [
+      "italian"
+     ],
+     "n": 14,
+     "area": [
+      -10,
+      -0.5,
+      10,
+      1.5
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -7
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      1.2,
+      -1.5
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1.3,
+         -8
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "as": "tirailleur",
+     "at": [
+      -1.4,
+      -1
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         -1.6,
+         -8
+        ]
+       ],
+       "speed": 1.1
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "full",
+    "on": "r1",
+    "angle": 20,
+    "elev": -8,
+    "dist": 7,
+    "fov": 46
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "Moroccan colonial infantry, Senegalese tirailleurs and a Somali battalion climbed out of their trenches.",
+     "tr": "Fas sömürge piyadesi, Senegalli nişancılar ve bir Somali taburu siperlerinden dışarı tırmandı."
+    }
+   ]
+  },
+  {
+   "dur": 6.7,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "day",
+    "weather": "fog",
+    "trees": 10,
+    "fogDensity": 0.03,
+    "wire": [
+     -24
+    ],
+    "barrage": {
+     "t0": 0,
+     "dur": 8,
+     "from": -14,
+     "to": -36,
+     "x0": -50,
+     "x1": 50,
+     "rate": 5,
+     "depth": 5,
+     "size": 1.4
+    }
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "wave2",
+     "styles": [
+      "italian"
+     ],
+     "n": 16,
+     "area": [
+      -12,
+      -2,
+      12,
+      1
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -8
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      1.5,
+      3
+     ],
+     "face": 180,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         1.6,
+         -5
+        ]
+       ],
+       "speed": 1.15
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "wide",
+    "on": "r1",
+    "angle": 170,
+    "elev": 2,
+    "dist": 5,
+    "fov": 48,
+    "lookOff": [
+     0,
+     0.6,
+     -10
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6,
+     "who": "narrator",
+     "en": "The barrage moved forward in steps, just ahead of the infantry. The men followed it through the fog.",
+     "tr": "Baraj ateşi, piyadenin hemen önünde adım adım ilerliyordu. Askerler onu sisin içinde izledi."
+    }
+   ]
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "day",
+    "weather": "fog",
+    "trees": 10,
+    "fogDensity": 0.03,
+    "wire": [
+     8
+    ]
+   },
+   "props": [
+    {
+     "type": "mg",
+     "id": "mg",
+     "kind": "maxim",
+     "at": [
+      0,
+      0
+     ],
+     "face": 0
+    },
+    {
+     "type": "crowd",
+     "id": "shapes",
+     "styles": [
+      "italian"
+     ],
+     "n": 10,
+     "area": [
+      -10,
+      14,
+      10,
+      18
+     ],
+     "face": 180,
+     "mode": "walk",
+     "pose": "rifle_port",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       -6
+      ]
+     ],
+     "speed": 1.1
+    }
+   ],
+   "actors": [
+    {
+     "id": "m1",
+     "as": "german",
+     "at": [
+      -0.5,
+      -0.7
+     ],
+     "face": 0,
+     "pose": "crouch",
+     "look": {
+      "skirt": "tunic"
+     }
+    },
+    {
+     "id": "m2",
+     "as": "german",
+     "at": [
+      0.8,
+      -0.9
+     ],
+     "face": 10,
+     "pose": "kneel",
+     "look": {
+      "skirt": "tunic"
+     },
+     "acts": [
+      {
+       "t": 3.8,
+       "gesture": "flinch"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "m1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.4,
+       1.2,
+       -3.2
+      ],
+      "look": [
+       0.5,
+       0.8,
+       12
+      ],
+      "fov": 44
+     },
+     {
+      "t": 6,
+      "pos": [
+       -1.2,
+       1.2,
+       -2.8
+      ],
+      "look": [
+       0.5,
+       0.8,
+       12
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 5.5,
+     "who": "narrator",
+     "en": "The fog hid them from the German machine-gunners, but it also made it hard to find the way.",
+     "tr": "Sis onları Alman makineli tüfekçilerinden gizledi; ama yolu bulmayı da zorlaştırdı."
+    }
+   ]
+  },
+  {
+   "dur": 7.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "day",
+    "weather": "overcast",
+    "trees": 6,
+    "fogDensity": 0.012,
+    "groundSmoke": true,
+    "wire": [
+     4
+    ],
+    "flatten": [
+     {
+      "x": -1,
+      "z": -6,
+      "r": 16,
+      "y": 0
+     }
+    ],
+    "clear": [
+     [
+      4,
+      -28,
+      34
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "fort",
+     "at": [
+      4,
+      -28
+     ],
+     "w": 56,
+     "d": 22,
+     "h": 9,
+     "sink": 2,
+     "face": 28
+    }
+   ],
+   "actors": [
+    {
+     "id": "off",
+     "as": "colofficer",
+     "at": [
+      -3,
+      -9.4
+     ],
+     "face": 200,
+     "pose": "point_up"
+    },
+    {
+     "id": "p1",
+     "as": "german",
+     "at": [
+      -4.6,
+      -10.4
+     ],
+     "face": 20,
+     "pose": "carry"
+    },
+    {
+     "id": "p2",
+     "as": "german",
+     "at": [
+      -2.4,
+      -11.2
+     ],
+     "face": 10,
+     "pose": "carry"
+    },
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      0.6,
+      -5
+     ],
+     "face": 190,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.2,
+         -11
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    },
+    {
+     "id": "r2",
+     "as": "tirailleur",
+     "at": [
+      2.8,
+      -4
+     ],
+     "face": 185,
+     "pose": "rifle_port",
+     "acts": [
+      {
+       "t": 0.6,
+       "walk": [
+        [
+         2.6,
+         -11.5
+        ]
+       ],
+       "speed": 0.8
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.35,
+     "y": 0.25,
+     "layers": 3,
+     "gap": 0.35,
+     "size": 220,
+     "color": 12105912
+    },
+    {
+     "type": "smoke",
+     "at": [
+      8,
+      7.5,
+      -26
+     ],
+     "n": 40,
+     "size1": 1200,
+     "life": 12,
+     "rise": 1.2,
+     "opacity": 0.6
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -2,
+      7.5,
+      -22
+     ],
+     "n": 30,
+     "size1": 1000,
+     "life": 12,
+     "rise": 1.2,
+     "opacity": 0.5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "off",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.2,
+       1.6,
+       0.5
+      ],
+      "look": [
+       -2.8,
+       1.5,
+       -12
+      ],
+      "fov": 46
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       2.8,
+       1.6,
+       -0.5
+      ],
+      "look": [
+       -2.8,
+       1.5,
+       -12
+      ],
+      "fov": 46
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 7,
+     "who": "narrator",
+     "en": "In the afternoon the Moroccan Colonial Infantry Regiment reached the fort. The few Germans still inside surrendered.",
+     "tr": "Öğleden sonra Fas Sömürge Piyade Alayı kaleye ulaştı. İçeride kalan birkaç Alman teslim oldu."
+    }
+   ]
+  },
+  {
+   "dur": 7.1,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "day",
+    "weather": "overcast",
+    "trees": 6,
+    "fogDensity": 0.008,
+    "groundSmoke": true,
+    "wire": [
+     4
+    ],
+    "flatten": [
+     {
+      "x": -1,
+      "z": -6,
+      "r": 16,
+      "y": 0
+     }
+    ],
+    "clear": [
+     [
+      4,
+      -28,
+      34
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "fort",
+     "at": [
+      4,
+      -28
+     ],
+     "w": 56,
+     "d": 22,
+     "h": 9,
+     "sink": 2,
+     "face": 28
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      -0.47,
+      -15.1
+     ],
+     "y": 7,
+     "face": 175,
+     "pose": "rifle_port"
+    },
+    {
+     "id": "r2",
+     "as": "tirailleur",
+     "at": [
+      4.83,
+      -17.9
+     ],
+     "y": 7,
+     "face": 190,
+     "pose": "stand"
+    },
+    {
+     "id": "r3",
+     "as": "ricm",
+     "at": [
+      11,
+      -21.2
+     ],
+     "y": 7,
+     "face": 200,
+     "pose": "point"
+    }
+   ],
+   "fx": [
+    {
+     "type": "fog",
+     "opacity": 0.35,
+     "y": 0.25,
+     "layers": 3,
+     "gap": 0.35,
+     "size": 220,
+     "color": 12105912
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "r2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       12,
+       4.2,
+       9
+      ],
+      "look": [
+       4,
+       7.2,
+       -18
+      ],
+      "fov": 32
+     },
+     {
+      "t": 7.1,
+      "pos": [
+       13,
+       4.6,
+       7.5
+      ],
+      "look": [
+       4.5,
+       7.4,
+       -18
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "In a single day the French won back ground the Germans had needed months to take, with some 6,000 prisoners.",
+     "tr": "Fransızlar tek bir günde, Almanların aylarca uğraşarak aldığı toprakları geri kazandı ve 6.000 kadar esir aldı."
+    }
+   ]
+  },
+  {
+   "dur": 4.4,
+   "set": {
+    "type": "battlefield",
+    "ground": "verdun",
+    "time": "dusk",
+    "weather": "clear",
+    "trees": 8,
+    "sunDir": [
+     -0.1,
+     0.05,
+     -1
+    ],
+    "clear": [
+     [
+      4,
+      -28,
+      34
+     ]
+    ]
+   },
+   "props": [
+    {
+     "type": "pillbox",
+     "id": "fort",
+     "at": [
+      4,
+      -28
+     ],
+     "w": 56,
+     "d": 22,
+     "h": 9,
+     "sink": 2,
+     "face": 28
+    },
+    {
+     "type": "flag",
+     "flag": "france",
+     "at": [
+      7.34,
+      7,
+      -19.6
+     ],
+     "pole": 2.4,
+     "w": 1,
+     "h": 0.66
+    }
+   ],
+   "actors": [
+    {
+     "id": "r1",
+     "as": "ricm",
+     "at": [
+      -0.47,
+      -15.1
+     ],
+     "y": 7,
+     "face": 170,
+     "pose": "rifle_port"
+    },
+    {
+     "id": "r2",
+     "as": "tirailleur",
+     "at": [
+      4.83,
+      -17.9
+     ],
+     "y": 7,
+     "face": 190,
+     "pose": "stand"
+    },
+    {
+     "id": "r3",
+     "as": "ricm",
+     "at": [
+      11,
+      -21.2
+     ],
+     "y": 7,
+     "face": 160,
+     "pose": "stand"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "r2",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       6,
+       1.6,
+       6
+      ],
+      "look": [
+       5,
+       7.6,
+       -18
+      ],
+      "fov": 44
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       5.6,
+       1.6,
+       5.2
+      ],
+      "look": [
+       5,
+       7.6,
+       -18
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "On 2 November the French also reoccupied Fort Vaux.",
+     "tr": "2 Kasım'da Fransızlar Vaux Kalesi'ni de yeniden ele geçirdi."
+    }
+   ]
+  },
+  {
+   "dur": 9.7,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "lamps": false,
+    "chandelier": false,
+    "dress": false
+   },
+   "exposure": 0.75,
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "at": [
+      0,
+      -0.6
+     ]
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      0,
+      0.8,
+      -0.6
+     ],
+     "w": 1.1,
+     "face": 0,
+     "map": {
+      "region": [
+       2.8,
+       48.8,
+       5.9,
+       49.8
+      ],
+      "title": {
+       "en": "Front, October 1916",
+       "tr": "Cephe, Ekim 1916"
+      },
+      "cities": [
+       "verdun",
+       "reims",
+       "soissons"
+      ],
+      "labels": [
+       {
+        "at": [
+         3.62,
+         49.47
+        ],
+        "en": "Chemin des Dames",
+        "tr": "Chemin des Dames"
+       }
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          2.9,
+          49.55
+         ],
+         [
+          3.3,
+          49.45
+         ],
+         [
+          3.6,
+          49.42
+         ],
+         [
+          3.85,
+          49.42
+         ],
+         [
+          4,
+          49.34
+         ],
+         [
+          4.1,
+          49.28
+         ],
+         [
+          4.3,
+          49.22
+         ],
+         [
+          4.6,
+          49.2
+         ],
+         [
+          4.95,
+          49.2
+         ],
+         [
+          5.14,
+          49.22
+         ],
+         [
+          5.3,
+          49.25
+         ],
+         [
+          5.44,
+          49.23
+         ],
+         [
+          5.5,
+          49.18
+         ],
+         [
+          5.58,
+          49.05
+         ],
+         [
+          5.62,
+          48.95
+         ]
+        ],
+        "style": "front",
+        "color": "black",
+        "t0": 0,
+        "t1": 0.2
+       }
+      ]
+     }
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.7,
+      0.79,
+      -0.9
+     ],
+     "power": 5
+    }
+   ],
+   "actors": [
+    {
+     "id": "nivelle",
+     "at": [
+      0.1,
+      -1.5
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": "chart"
+    },
+    {
+     "id": "mangin",
+     "at": [
+      0.9,
+      -1.8
+     ],
+     "face": -20,
+     "pose": "crossed",
+     "lookAt": "chart"
+    },
+    {
+     "id": "st1",
+     "as": "staff",
+     "at": [
+      -1.1,
+      -1.9
+     ],
+     "face": 30,
+     "pose": "attention"
+    }
+   ],
+   "key": {
+    "on": "nivelle",
+    "side": "right",
+    "color": 16757872,
+    "power": 6
+   },
+   "cam": {
+    "type": "keys",
+    "on": "chart",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.2,
+       1.55,
+       1.6
+      ],
+      "look": [
+       0.3,
+       1.45,
+       -1.7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 3,
+      "pos": [
+       0.2,
+       1.55,
+       1.4
+      ],
+      "look": [
+       0.3,
+       1.4,
+       -1.7
+      ],
+      "fov": 42
+     },
+     {
+      "t": 9.7,
+      "pos": [
+       -0.35,
+       1.25,
+       -0.1
+      ],
+      "look": [
+       -0.5,
+       0.8,
+       -0.65
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 2.7,
+     "who": "narrator",
+     "en": "Nivelle's 'method' made him a hero.",
+     "tr": "Nivelle'in 'yöntemi' onu bir kahraman yaptı."
+    },
+    {
+     "t": 3.2,
+     "d": 6.2,
+     "who": "narrator",
+     "en": "In December he became commander-in-chief; in April 1917 he would try it on a vast scale, and fail.",
+     "tr": "Aralıkta başkomutan oldu; Nisan 1917'de yöntemini çok büyük bir ölçekte deneyecek ve başarısız olacaktı."
+    }
+   ],
+   "out": "fade"
+  }
+ ]
+}
