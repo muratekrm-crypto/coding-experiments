@@ -1282,6 +1282,13 @@ function star(g, cx, cy, r, color, rot = -Math.PI / 2) {
 }
 
 // A sheet of paper with text on a surface; optional reveal animation (typing / writing).
+// A sheet of paper lying on a surface (or upright), with its text drawn on it.
+// Options: doc: { letterhead, title, body ("\n" for new paragraphs), signature, seal (true: wax seal),
+//   font: "type" (typewriter) | default (engraved serif), tint: [r, g, b] paper colour, ink: "#hex", seed }
+//   — plain strings, not {en, tr}: write the text in the document's original language (or English)
+//   and give the translation as a caption subtitle. at [x, z] | [x, y, z], y (default 0.79 = desk top),
+//   face (deg), w (sheet width, 0.21 m), upright (true: stands in its XY plane, e.g. held or pinned),
+//   reveal: { t, d } (the text uncovers top to bottom from t over d seconds, as if typed or written).
 PROPS.document = (p) => {
   const doc = p.doc || { title: p.title, body: p.text || "", signature: p.signature, seal: p.seal, font: p.font, letterhead: p.letterhead };
   const tex = documentTexture(doc);
