@@ -305,10 +305,13 @@ export const POSES = {
   hips_hands: P({ shL: [-5, 0, 32], shR: [-5, 0, -32], elL: [-75, 0, -40], elR: [-75, 0, 40] }),
   point: P({ shR: [-80, 8, -8], elR: [-8, 0, 0], shL: [2, 0, 6], elL: [-12, 0, 0], chest: [0, -8, 0], head: [-4, 0, 0] }),
   point_up: P({ shR: [-140, 0, -10], elR: [-10, 0, 0], shL: [2, 0, 6], elL: [-12, 0, 0], head: [-10, 0, 0] }),
-  salute: P({ shR: [-55, 0, -70], elR: [-128, -15, 0], shL: [0, 0, 3], elL: [-4, 0, 0], head: [-2, 0, 0], chest: [-3, 0, 0] }),
+  // the upper arm is twisted -90° so the elbow bends up in the arm's vertical plane (hand at the brow)
+  salute: P({ shR: [-30, -90, -80], elR: [-130, 0, 0], shL: [0, 0, 3], elL: [-4, 0, 0], head: [-2, 0, 0], chest: [-3, 0, 0] }),
   speak: P({ shR: [-38, 0, -18], elR: [-72, 0, 10], shL: [4, 0, 6], elL: [-14, 0, 0], head: [-3, 0, 0] }),
   speak2: P({ shR: [-30, 0, -12], elR: [-80, 10, 0], shL: [-26, 0, 14], elL: [-70, -10, 0], head: [-4, 0, 0] }),
-  orate: P({ shR: [-70, 0, -40], elR: [-40, 0, 0], shL: [-10, 0, 8], elL: [-40, 0, 0], chest: [-6, 0, 0], head: [-10, 0, 0] }),
+  // declaiming: right arm swept out low toward the audience, left hand on the chest (kept below
+  // the shoulder so it never reads as a salute)
+  orate: P({ shR: [-58, -20, -40], elR: [-18, 0, 0], shL: [-28, 0, 10], elL: [-105, 40, 0], chest: [-6, 0, 0], head: [-8, 0, 0] }),
   read: P({ shL: [-38, 0, 16], elL: [-78, 22, 0], shR: [-38, 0, -16], elR: [-78, -22, 0], neck: [10, 0, 0], head: [16, 0, 0] }),
   present: P({ shL: [-52, 0, 10], elL: [-35, 15, 0], shR: [-52, 0, -10], elR: [-35, -15, 0], chest: [8, 0, 0], head: [6, 0, 0] }),
   offer: P({ shR: [-55, 0, -6], elR: [-25, 0, 0], shL: [2, 0, 5], elL: [-10, 0, 0], chest: [6, 0, 0], head: [4, 0, 0] }),
