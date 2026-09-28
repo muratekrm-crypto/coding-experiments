@@ -147,7 +147,7 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* ------------------------------------------------------------ chapter */
 .chapter-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 44px; padding-block: 36px 60px; }
-.rail { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow: auto; font-size: 0.86rem; padding-right: 6px; }
+.rail { position: sticky; top: calc(76px + env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 96px); overflow: auto; font-size: 0.86rem; padding-right: 6px; }
 .rail h4 { font: 600 0.7rem/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; }
 .rail a { display: flex; gap: 8px; text-decoration: none; padding: 3px 0; color: var(--ink-2); }
 .rail a .mn { width: 3.2em; color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
@@ -308,7 +308,7 @@ footer.site .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-cont
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stamp-inline.true { color: #7cb26f; } :root:not([data-theme="light"]) .stamp-inline.disputed { color: #8fa3cc; } }
 
 /* ------------------------------------------------------------ film player */
-.player { position: fixed; inset: 0; z-index: 100; background: #050504; color: #efe7d6; display: flex; flex-direction: column; }
+.player { position: fixed; inset: 0; z-index: 100; background: #050504; color: #efe7d6; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .player[hidden] { display: none !important; }
 .player-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; color: #a89f88; }
 .player-top b { color: #efe7d6; font-weight: 600; letter-spacing: 0.08em; }
