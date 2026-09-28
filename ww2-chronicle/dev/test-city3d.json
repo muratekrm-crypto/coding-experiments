@@ -1,0 +1,8 @@
+{"id":"1940-09","title":{"en":"Cities","tr":"Şehirler"},"scenes":[
+ {"kit":"city","params":{"city":"london","state":"burning","time":"night"},"caption":{"en":"London","tr":"Londra"},"lines":[]},
+ {"kit":"city","params":{"city":"stalingrad","state":"ruins","time":"dusk"},"caption":{"en":"Stalingrad","tr":"Stalingrad"},"lines":[]},
+ {"kit":"city","params":{"city":"leningrad","state":"siege","time":"day"},"caption":{"en":"Leningrad","tr":"Leningrad"},"lines":[]},
+ {"kit":"city","params":{"city":"istanbul","state":"night-calm","time":"night"},"caption":{"en":"Istanbul","tr":"İstanbul"},"lines":[]},
+ {"kit":"city","params":{"city":"coventry","state":"bombing","time":"night"},"caption":{"en":"Coventry","tr":"Coventry"},"lines":[]},
+ {"kit":"city","params":{"city":"generic","state":"liberated","time":"dawn"},"caption":{"en":"Liberation","tr":"Kurtuluş"},"lines":[]}
+]}

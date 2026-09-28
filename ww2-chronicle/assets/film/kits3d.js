@@ -754,3 +754,405 @@
   };
   NF.KITS3D.air = air3d;
 })();
+
+/* ------------------------------------------------------------------ city (3D) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const flat = K.__flatCity || K.city;
+  K.__flatCity = flat;
+  const use3D = () => W3.available() && !NF.force2D;
+  const TAU = Math.PI * 2;
+
+  // building material with procedural windows (lit by fires inside, or dark glass)
+  function facadeMat(T, o) {
+    const m = new T.MeshStandardMaterial({ color: o.color || '#2a2826', roughness: 0.95, metalness: 0 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLit = { value: o.lit || 0 };
+      sh.uniforms.uWin = { value: new T.Color(o.win || '#ff8a3c') };
+      sh.uniforms.uTime = { value: 0 };
+      m.userData.sh = sh;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+          vec4 wpp = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            wpp = instanceMatrix * wpp;
+          #endif
+          vWp = (modelMatrix * wpp).xyz;
+          vec3 nn = objectNormal;
+          #ifdef USE_INSTANCING
+            nn = mat3(instanceMatrix) * nn;
+          #endif
+          vWn = normalize(mat3(modelMatrix) * nn);`
+        );
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn; uniform float uLit; uniform vec3 uWin; uniform float uTime;\nfloat hh(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }')
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          {
+            float vert = 1.0 - abs(vWn.y);
+            vec2 f = abs(vWn.x) > abs(vWn.z) ? vec2(vWp.z, vWp.y) : vec2(vWp.x, vWp.y);
+            vec2 cell = floor(f / vec2(3.4, 3.3));
+            vec2 fr = fract(f / vec2(3.4, 3.3));
+            float win = step(0.3, fr.x) * step(fr.x, 0.72) * step(0.28, fr.y) * step(fr.y, 0.82) * step(1.2, vWp.y) * vert;
+            float r = hh(vec3(cell, floor(vWp.x * 0.01) + floor(vWp.z * 0.013)));
+            float lit = step(1.0 - uLit, r);
+            float fl = 0.7 + 0.3 * sin(uTime * (6.0 + r * 8.0) + r * 40.0);
+            diffuseColor.rgb *= mix(1.0, 0.35, win);
+            totalEmissiveRadiance += uWin * win * lit * fl * 1.1;
+          }`
+        );
+    };
+    return m;
+  }
+  const CITYDEF = {
+    london: { lm: ['stpauls', 'bigben'], roof: 'pitch', col: '#34302c' },
+    coventry: { lm: ['spire'], roof: 'pitch', col: '#3a302a' },
+    stalingrad: { lm: ['elevator', 'chimneys'], roof: 'flat', col: '#3a3632' },
+    leningrad: { lm: ['admiralty', 'dome'], roof: 'flat', col: '#3a3834', river: true },
+    moscow: { lm: ['onion', 'spire'], roof: 'flat', col: '#3a3632' },
+    berlin: { lm: ['reichstag', 'brokentower'], roof: 'flat', col: '#34322e' },
+    hamburg: { lm: ['spire', 'spire2'], roof: 'pitch', col: '#3a2e28' },
+    dresden: { lm: ['dome'], roof: 'pitch', col: '#3a342e' },
+    rotterdam: { lm: ['tower'], roof: 'pitch', col: '#3a2e2a' },
+    warsaw: { lm: ['tower', 'dome'], roof: 'pitch', col: '#3a342e' },
+    belgrade: { lm: ['dome'], roof: 'pitch', col: '#3a342e' },
+    budapest: { lm: ['parliament'], roof: 'pitch', col: '#3a342e', river: true },
+    paris: { lm: ['eiffel'], roof: 'mansard', col: '#3a3834' },
+    tokyo: { lm: ['pagoda'], roof: 'low', col: '#2a2420' },
+    ankara: { lm: ['citadel'], roof: 'low', col: '#4a4034' },
+    istanbul: { lm: ['hagia', 'minarets'], roof: 'low', col: '#4a4036', river: true },
+    manila: { lm: ['dome'], roof: 'flat', col: '#3a3632' },
+    generic: { lm: ['spire', 'chimneys'], roof: 'pitch', col: '#34302c' },
+  };
+  function landmark(T, name, mat, gold) {
+    const g = new T.Group();
+    const add = (geo, x, y, z, m) => {
+      const me = new T.Mesh(geo, m || mat);
+      me.position.set(x, y, z);
+      me.castShadow = me.receiveShadow = true;
+      g.add(me);
+      return me;
+    };
+    if (name === 'stpauls') {
+      add(new T.BoxGeometry(70, 26, 40), 0, 13, 0);
+      add(new T.CylinderGeometry(15, 16, 16, 32), 0, 34, 0);
+      for (let i = 0; i < 16; i++) add(new T.CylinderGeometry(0.8, 0.8, 12, 6), Math.cos((i / 16) * TAU) * 17, 34, Math.sin((i / 16) * TAU) * 17);
+      add(new T.CylinderGeometry(13, 14, 6, 32), 0, 45, 0);
+      const d = add(new T.SphereGeometry(13, 32, 16, 0, TAU, 0, Math.PI / 2), 0, 48, 0);
+      d.scale.y = 1.25;
+      add(new T.CylinderGeometry(2, 2.6, 8, 12), 0, 68, 0);
+      add(new T.ConeGeometry(2.2, 5, 12), 0, 74, 0, gold);
+      add(new T.SphereGeometry(1.1, 10, 8), 0, 77.5, 0, gold);
+      for (const s of [-1, 1]) {
+        add(new T.BoxGeometry(9, 30, 9), 28, 15, s * 16);
+        add(new T.CylinderGeometry(3.5, 4.2, 12, 12), 28, 36, s * 16);
+        add(new T.ConeGeometry(3.4, 8, 12), 28, 46, s * 16);
+      }
+    } else if (name === 'bigben') {
+      add(new T.BoxGeometry(12, 70, 12), 0, 35, 0);
+      add(new T.BoxGeometry(14, 14, 14), 0, 76, 0);
+      const cf = new T.MeshStandardMaterial({ color: '#2a2622', emissive: '#ffd89a', emissiveIntensity: 0.25 });
+      for (const [x, z, ry] of [[0, 7.1, 0], [7.1, 0, Math.PI / 2]]) {
+        const c = add(new T.CircleGeometry(4.8, 24), x, 76, z, cf);
+        c.rotation.y = ry;
+      }
+      add(new T.ConeGeometry(9.5, 26, 4), 0, 96, 0).rotation.y = Math.PI / 4;
+      add(new T.BoxGeometry(140, 22, 20), -80, 11, -10);
+    } else if (name === 'spire' || name === 'spire2' || name === 'tower' || name === 'brokentower') {
+      const h = name === 'tower' ? 55 : 45;
+      add(new T.BoxGeometry(12, h, 12), 0, h / 2, 0);
+      if (name === 'brokentower') {
+        add(new T.BoxGeometry(9, 14, 9), 1, h + 6, 0).rotation.z = 0.1;
+      } else if (name === 'tower') add(new T.BoxGeometry(14, 6, 14), 0, h + 3, 0);
+      else add(new T.ConeGeometry(7, 55, 8), 0, h + 27, 0);
+      add(new T.BoxGeometry(22, 26, 50), 0, 13, 30);
+      add(new T.ConeGeometry(16, 12, 4), 0, 32, 30).rotation.y = Math.PI / 4;
+    } else if (name === 'dome') {
+      add(new T.BoxGeometry(40, 24, 40), 0, 12, 0);
+      add(new T.CylinderGeometry(12, 13, 12, 24), 0, 30, 0);
+      const d = add(new T.SphereGeometry(11, 24, 12, 0, TAU, 0, Math.PI / 2), 0, 36, 0);
+      d.scale.y = 1.3;
+      add(new T.CylinderGeometry(1.6, 2, 7, 10), 0, 53, 0);
+    } else if (name === 'admiralty') {
+      add(new T.BoxGeometry(160, 20, 24), 0, 10, 0);
+      add(new T.BoxGeometry(22, 30, 22), 0, 15, 0);
+      add(new T.CylinderGeometry(6, 7, 14, 16), 0, 37, 0);
+      add(new T.ConeGeometry(4.5, 60, 12), 0, 74, 0, gold);
+    } else if (name === 'onion') {
+      add(new T.BoxGeometry(24, 30, 24), 0, 15, 0);
+      const d = add(new T.SphereGeometry(9, 20, 12), 0, 38, 0);
+      d.scale.y = 1.3;
+      add(new T.ConeGeometry(3, 12, 12), 0, 54, 0);
+    } else if (name === 'elevator') {
+      for (let i = 0; i < 8; i++) add(new T.CylinderGeometry(5, 5, 50, 16), -28 + i * 8, 25, 0);
+      add(new T.BoxGeometry(18, 70, 14), 36, 35, 0);
+      add(new T.BoxGeometry(72, 6, 12), 0, 52, 0);
+    } else if (name === 'chimneys') {
+      for (let i = 0; i < 4; i++) add(new T.CylinderGeometry(2.2, 3.4, 60 + i * 8, 12), -40 + i * 26, 30 + i * 4, 0);
+      add(new T.BoxGeometry(110, 22, 40), -2, 11, 20);
+    } else if (name === 'reichstag') {
+      add(new T.BoxGeometry(130, 30, 90), 0, 15, 0);
+      for (const x of [-60, 60]) for (const z of [-40, 40]) add(new T.BoxGeometry(16, 40, 16), x, 20, z);
+      const d = add(new T.SphereGeometry(18, 12, 6, 0, TAU, 0, Math.PI / 2), 0, 30, 0, new T.MeshStandardMaterial({ color: '#1a1a1a', wireframe: true }));
+      d.scale.y = 1.2;
+    } else if (name === 'parliament') {
+      add(new T.BoxGeometry(220, 26, 40), 0, 13, 0);
+      const d = add(new T.SphereGeometry(16, 24, 12, 0, TAU, 0, Math.PI / 2), 0, 30, 0);
+      d.scale.y = 1.6;
+      add(new T.ConeGeometry(3, 26, 8), 0, 67, 0);
+      for (let i = -5; i <= 5; i++) if (i) add(new T.ConeGeometry(1.8, 14, 6), i * 18, 33, 18);
+    } else if (name === 'eiffel') {
+      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const leg = add(new T.CylinderGeometry(1.5, 4, 120, 4), a * 22, 55, b * 22);
+        leg.rotation.z = -a * 0.18;
+        leg.rotation.x = b * 0.18;
+      }
+      add(new T.CylinderGeometry(1, 5, 180, 4), 0, 150, 0);
+      add(new T.BoxGeometry(50, 3, 50), 0, 58, 0);
+    } else if (name === 'pagoda') {
+      for (let i = 0; i < 5; i++) {
+        add(new T.BoxGeometry(14 - i * 2, 7, 14 - i * 2), 0, 3.5 + i * 9, 0);
+        add(new T.ConeGeometry(14 - i * 1.6, 4, 4), 0, 8.5 + i * 9, 0).rotation.y = Math.PI / 4;
+      }
+      add(new T.CylinderGeometry(0.4, 0.4, 14, 6), 0, 52, 0);
+    } else if (name === 'citadel') {
+      const hill = add(new T.ConeGeometry(160, 60, 24), 0, 30, 0, new T.MeshStandardMaterial({ color: '#2a2620', roughness: 1 }));
+      hill.scale.y = 1;
+      for (let i = 0; i < 9; i++) add(new T.BoxGeometry(8, 18, 8), Math.cos((i / 9) * TAU) * 34, 66, Math.sin((i / 9) * TAU) * 34);
+      add(new T.BoxGeometry(70, 10, 6), 0, 62, 34);
+    } else if (name === 'hagia' || name === 'minarets') {
+      if (name === 'hagia') {
+        add(new T.BoxGeometry(80, 30, 70), 0, 15, 0);
+        const d = add(new T.SphereGeometry(20, 28, 14, 0, TAU, 0, Math.PI / 2), 0, 30, 0);
+        d.scale.y = 0.8;
+        for (const s of [-1, 1]) add(new T.SphereGeometry(11, 16, 8, 0, TAU, 0, Math.PI / 2), s * 26, 28, 0);
+      }
+      for (const [x, z] of [[-48, -40], [48, -40], [-48, 40], [48, 40]]) {
+        add(new T.CylinderGeometry(1.6, 2.2, 70, 10), x, 35, z);
+        add(new T.ConeGeometry(2.1, 12, 10), x, 76, z);
+        add(new T.CylinderGeometry(3, 3, 1.2, 10), x, 55, z);
+      }
+    }
+    return g;
+  }
+
+  function city3d(scene, film) {
+    const p = scene.params || {};
+    const cityK = CITYDEF[p.city] ? p.city : 'generic';
+    const C = CITYDEF[cityK];
+    const state = p.state || 'night-calm';
+    const time = p.time || (state === 'dawn' || state === 'liberated' ? 'dawn' : 'night');
+    const burning = state === 'burning' || state === 'bombing';
+    const ruins = state === 'ruins' || state === 'siege' || state === 'bombing';
+    const snow = state === 'siege' || p.weather === 'snow' || (cityK === 'leningrad' && state !== 'liberated');
+    const night = time === 'night';
+    const day = time === 'day';
+    const seed = NF.seedOf(film.id + cityK + state + time + (scene.caption ? scene.caption.en : ''));
+    const key = 'city|' + film.id + '|' + seed;
+    const build = () => {
+      const T = W3.T();
+      const R0 = W3.rng(seed);
+      const skyName = burning && !day ? 'fire' : night ? 'night' : time === 'dawn' ? 'dawn' : time === 'dusk' ? 'dusk' : snow ? 'snow' : 'overcast';
+      const S = W3.SKY[skyName];
+      const fogCol = burning && !day ? '#2a120a' : night ? '#0c1018' : snow ? '#8c949e' : time === 'dawn' ? '#5a4448' : '#5a6068';
+      const world = new W3.World({ fov: 36, fog: fogCol, fogDensity: burning ? 0.0026 : snow ? 0.003 : 0.0018, skyLight: night && !burning ? '#4a5a78' : S.mid, groundLight: '#141210', hemi: night ? (burning ? 0.4 : 0.55) : 0.8 });
+      const sunDir = night ? [-0.3, 0.3, -1] : state === 'liberated' ? [0.08, 0.1, -1] : time === 'dawn' ? [0.4, 0.08, -1] : time === 'dusk' ? [-0.5, 0.08, -1] : [0.5, 0.6, -0.6];
+      W3.skyDome(world, skyName, { sunDir, moonDir: [0.35, 0.3, -1], glowDir: [0.1, 0, -1], seed: seed % 97 });
+      world.sun(sunDir, night ? '#8aa0c8' : time === 'dawn' ? '#ffb070' : '#e0e4ea', night ? (burning ? 0.3 : 0.7) : day ? 1.6 : 1.8, { shadows: true, extent: 260, tz: -200 });
+      W3.terrain(world, { size: 2400, seg: 120, amp: cityK === 'ankara' ? 8 : 0.6, color: snow ? '#aab2ba' : '#1c1a18', color2: snow ? '#8a929c' : '#141210', bump: 0.6 });
+      const neutral = cityK === 'istanbul' || cityK === 'ankara';
+      const facade = facadeMat(T, { color: C.col, lit: burning ? 0.1 : neutral ? 0.3 : state === 'night-calm' ? 0.06 : state === 'liberated' ? 0.05 : 0.02, win: burning ? '#ff4a14' : neutral ? '#ffb45a' : '#e8903a' });
+      world.on((t) => {
+        if (facade.userData.sh) facade.userData.sh.uniforms.uTime.value = t;
+      });
+      const roofM = new T.MeshStandardMaterial({ color: snow ? '#b8c0c8' : '#1c1a1a', roughness: 0.9 });
+      // blocks of buildings along streets receding from the camera
+      const n = 520;
+      const box = new T.BoxGeometry(1, 1, 1);
+      box.translate(0, 0.5, 0);
+      const inst = new T.InstancedMesh(box, facade, n);
+      const roofGeo = new T.CylinderGeometry(0.5, 0.5, 1, 3, 1);
+      roofGeo.rotateZ(Math.PI / 2);
+      roofGeo.translate(0, 0.25, 0);
+      const roofs = new T.InstancedMesh(roofGeo, roofM, n);
+      const m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
+      let k = 0;
+      const fires = [], smokes = [];
+      const avenue = (x) => Math.abs(x) < 16;
+      for (let i = 0; i < n * 3 && k < n; i++) {
+        const x = -420 + R0() * 840, z = -30 - R0() * 900;
+        if (avenue(x) || (C.river && z < -300 && z > -380)) continue;
+        if (Math.abs(x) < 110 && z < -330 && z > -520) continue; // square for the landmark
+        const w = 14 + R0() * 18, d = 12 + R0() * 16;
+        let h = (C.roof === 'low' ? 6 : 12) + R0() * (C.roof === 'low' ? 8 : 20);
+        const ruined = ruins && state !== 'siege' && R0() < 0.55;
+        if (ruined) {
+          h *= 0.3 + R0() * 0.3;
+          if (R0() < 0.5 && z > -600) {
+            const rw = W3.ruinWall(w, h * 2.6, seed + i, facade);
+            rw.position.set(x, 0, z + d / 2);
+            world.scene.add(rw);
+            const rw2 = W3.ruinWall(d, h * 2.2, seed + i * 3, facade);
+            rw2.position.set(x - w / 2, 0, z);
+            rw2.rotation.y = Math.PI / 2;
+            world.scene.add(rw2);
+            continue;
+          }
+        }
+        q.setFromAxisAngle(new T.Vector3(0, 1, 0), R0() < 0.85 ? 0 : (R0() - 0.5) * 0.3);
+        v.set(x, 0, z);
+        sc.set(w, h, d);
+        m4.compose(v, q, sc);
+        inst.setMatrixAt(k, m4);
+        if (!ruined && (C.roof === 'pitch' || C.roof === 'low')) {
+          v.set(x, h, z);
+          sc.set(w, (C.roof === 'low' ? 5 : 8) * (0.7 + R0() * 0.6), d * 1.15);
+          m4.compose(v, q, sc);
+          roofs.setMatrixAt(k, m4);
+        } else {
+          sc.set(0, 0, 0);
+          m4.compose(v, q, sc);
+          roofs.setMatrixAt(k, m4);
+        }
+        if (burning && R0() < 0.13 && z > -700) {
+          fires.push({ x: x + (R0() - 0.5) * w * 0.6, y: h + 1, z: z + (R0() - 0.5) * d * 0.5, size: 4 + R0() * 7, inten: 1.2 });
+          if (R0() < 0.5) smokes.push({ x, y: h + 4, z, size: 18 + R0() * 16, rise: 220 + R0() * 140, lit: 1, dark: 0.025, alpha: 0.9, life: 18 });
+        }
+        k++;
+      }
+      inst.count = k;
+      roofs.count = k;
+      inst.castShadow = inst.receiveShadow = true;
+      roofs.castShadow = roofs.receiveShadow = true;
+      world.scene.add(inst);
+      world.scene.add(roofs);
+      // landmark(s) at the end of the avenue
+      const lmMat = new T.MeshStandardMaterial({ color: snow ? '#5a5e62' : '#2e2c2a', roughness: 0.85 });
+      const gold = new T.MeshStandardMaterial({ color: '#b08a3a', roughness: 0.35, metalness: 0.9 });
+      C.lm.forEach((name, i) => {
+        const L = landmark(T, name, lmMat, gold);
+        const lx = i === 0 ? 0 : 150 * (i % 2 ? 1 : -1);
+        L.position.set(lx, 0, -420 - i * 90);
+        if (name === 'citadel') L.position.set(0, -10, -520);
+        world.scene.add(L);
+      });
+      if (C.river) {
+        const water = new T.Mesh(new T.PlaneGeometry(3000, 80), new T.MeshStandardMaterial({ color: night ? '#05080c' : '#1a2228', roughness: 0.1, metalness: 0.6 }));
+        water.rotation.x = -Math.PI / 2;
+        water.position.set(0, 0.2, -340);
+        world.scene.add(water);
+      }
+      // rubble along the street for ruins
+      if (ruins && state !== 'siege') {
+        const rg = new T.DodecahedronGeometry(0.6, 0);
+        const rm = new T.InstancedMesh(rg, new T.MeshStandardMaterial({ color: snow ? '#8a9098' : '#2a2724', roughness: 1 }), 500);
+        for (let i = 0; i < 500; i++) {
+          const s2 = 0.3 + R0() * 1.2;
+          m4.compose(new T.Vector3((R0() - 0.5) * 30 + (R0() < 0.5 ? -1 : 1) * 12, s2 * 0.2, -10 - R0() * 380), new T.Quaternion().setFromEuler(new T.Euler(R0() * 3, R0() * 3, R0() * 3)), new T.Vector3(s2, s2 * 0.6, s2));
+          rm.setMatrixAt(i, m4);
+        }
+        rm.receiveShadow = rm.castShadow = true;
+        world.scene.add(rm);
+        const wm = new T.MeshStandardMaterial({ color: C.col, roughness: 1 });
+        for (let i = 0; i < (state === 'siege' ? 0 : 16); i++) {
+          const wall = W3.ruinWall(8 + R0() * 12, 12 + R0() * 16, seed + i, wm);
+          wall.position.set((i % 2 ? 1 : -1) * (17 + R0() * 5), 0, -20 - i * 22);
+          wall.rotation.y = Math.PI / 2 + (R0() - 0.5) * 0.3;
+          world.scene.add(wall);
+        }
+      }
+      if (burning) {
+        // the landmark is framed by fire behind it
+        fires.push({ x: -60, y: 2, z: -560, size: 22, inten: 1.2 }, { x: 80, y: 2, z: -600, size: 26, inten: 1.2 }, { x: 10, y: 2, z: -700, size: 30, inten: 1.2 });
+        smokes.push({ x: -60, y: 20, z: -560, size: 60, rise: 500, lit: 1, dark: 0.02, alpha: 0.9, life: 24 }, { x: 90, y: 20, z: -620, size: 70, rise: 520, lit: 1, dark: 0.02, alpha: 0.9, life: 26 });
+        W3.fires(world, fires, { per: 14, power: 60, lights: 5 });
+        W3.smoke(world, smokes, { per: 16, wind: [6, 0, -2] });
+        W3.searchlights(world, [-260, -90, 120, 300].map((x, i) => ({ x, y: 2, z: -300 - i * 60, az: (i - 1.5) * 0.18, el: 1.05, sweep: 0.3 })), { len: 1600, amt: 0.14 });
+        // embers drifting up
+        W3.particles(world, {
+          count: 260,
+          tex: 'spark',
+          additive: true,
+          order: 15,
+          fn: (i, t, out) => {
+            const life = 6 + W3.hash(i) * 6;
+            const ph = ((t + W3.hash(i * 3) * life) % life) / life;
+            out.x = (W3.hash(i * 5) - 0.5) * 300 + Math.sin(t + i) * 4;
+            out.y = 2 + ph * 120;
+            out.z = -60 - W3.hash(i * 7) * 400;
+            out.w = out.h = 0.5 + W3.hash(i * 9) * 0.6;
+            out.r = 3;
+            out.g = 1.2;
+            out.b = 0.3;
+            out.a = (1 - ph) * 0.9;
+          },
+        });
+      }
+      if (state === 'bombing') {
+        const booms = [];
+        for (let i = 0; i < 7; i++) booms.push({ t: 0.6 + i * 1.1 + R0() * 0.5, x: (R0() - 0.5) * 500, y: 4, z: -200 - R0() * 500, size: 14 + R0() * 10 });
+        W3.explosions(world, booms, { power: 60 });
+        W3.flak(world, { count: 50, box: { x0: -600, x1: 600, y0: 250, y1: 700, z0: -1200, z1: -300 } });
+      }
+      if (snow) W3.precip(world, { kind: 'snow', count: 2600, box: 70, wind: 1 });
+      if (p.weather === 'rain' || state === 'occupied') W3.precip(world, { kind: 'rain', count: 2400, box: 60 });
+      // people in the streets
+      if (W3.peopleReady()) {
+        if (state === 'siege') W3.people(world, 'civ', 'carry', Array.from({ length: 10 }, (_, i) => ({ x: -10 + (i % 5) * 4 + W3.hash(i) * 2, z: -18 - Math.floor(i / 5) * 12 - W3.hash(i * 3) * 6, heading: Math.PI + (W3.hash(i * 5) - 0.5) * 0.3, speed: 0.55, phase: W3.hash(i * 7) })), { rifle: false, pack: false });
+        else if (state === 'liberated') {
+          W3.people(world, 'civ', 'cheer', Array.from({ length: 26 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (6 + W3.hash(i) * 6), z: -8 - i * 1.6, heading: i % 2 ? -Math.PI / 2 + 0.4 : Math.PI / 2 - 0.4, phase: W3.hash(i * 3) })), { rifle: false, pack: false });
+          W3.people(world, 'civw', 'wave', Array.from({ length: 10 }, (_, i) => ({ x: (i % 2 ? 1 : -1) * (8 + W3.hash(i * 5) * 4), z: -12 - i * 3, heading: i % 2 ? -Math.PI / 2 + 0.3 : Math.PI / 2 - 0.3, phase: W3.hash(i * 9) })), { rifle: false, pack: false });
+          const fm = [new T.MeshStandardMaterial({ color: '#8a1c1c', roughness: 0.9, side: T.DoubleSide }), new T.MeshStandardMaterial({ color: '#d8d4c8', roughness: 0.9, side: T.DoubleSide }), new T.MeshStandardMaterial({ color: '#1c2a5a', roughness: 0.9, side: T.DoubleSide })];
+          for (let i = 0; i < 10; i++) {
+            const f = new T.Mesh(new T.PlaneGeometry(2.4, 5, 4, 8), fm[i % 3]);
+            f.position.set((i % 2 ? 1 : -1) * 16.5, 9 + (i % 3) * 3, -20 - i * 12);
+            f.rotation.y = Math.PI / 2;
+            world.scene.add(f);
+          }
+        }
+        else if (state === 'occupied') W3.people(world, 'de', 'march', Array.from({ length: 8 }, (_, i) => ({ x: -3 + (i % 2) * 2.4, z: -24 - Math.floor(i / 2) * 2.6, heading: Math.PI, speed: 1.3, phase: 0 })));
+        else if (burning) W3.people(world, 'worker', 'run', Array.from({ length: 5 }, (_, i) => ({ x: -8 + i * 3.5, z: -30 - W3.hash(i) * 10, heading: Math.PI + 0.2, speed: 2.6, phase: W3.hash(i * 7) })), { rifle: false, pack: false });
+      }
+      const high = !(state === 'siege' || state === 'occupied' || state === 'liberated' || state === 'ruins');
+      world.camFn = (t, c) => {
+        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+        const e = kk * kk * (3 - 2 * kk);
+        const fl = world.flashAt(t);
+        if (high) {
+          c.position.set(-40 + e * 30, 46 - e * 6 + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.6, 60 - e * 30);
+          c.lookAt(0 + e * 8, 34, -470);
+        } else {
+          const up = state === 'liberated' ? 3.4 : state === 'ruins' ? 2.6 : 2.2;
+          c.position.set(-4 + e * 3, up, 6 - e * 10);
+          c.lookAt(0, state === 'ruins' ? 14 : 9, -420);
+        }
+      };
+      return world;
+    };
+    let world = null;
+    return {
+      minDur: 7,
+      grade: { sat: snow ? 0.42 : 0.66, contrast: 1.16, bloom: burning ? 1.05 : 0.8, thresh: 0.48, htint: burning ? [0.05, 0.015, -0.02] : [0.015, 0.008, -0.008], stint: [0, 0.006, 0.02], ink: 0.15, exposure: 1.04 },
+      cam: () => ({}),
+      post: (t) => ({ flash: world ? Math.min(0.18, world.flashAt(t) * 0.18) : 0 }),
+      draw: (S, t, info) => {
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+      },
+    };
+  }
+  K.city = function (scene, film) {
+    return use3D() ? city3d(scene, film) : flat(scene, film);
+  };
+  NF.KITS3D.city = city3d;
+})();

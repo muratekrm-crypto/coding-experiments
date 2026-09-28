@@ -187,6 +187,7 @@
         uSunDir: { value: new THREE.Vector3(...(o.sunDir || [0.3, 0.12, -1])).normalize() },
         uSun: { value: new THREE.Color(S.sun || S.glow || '#000000') },
         uSunAmt: { value: S.sun ? 1 : S.glow ? 0.6 : 0 },
+        uDisc: { value: S.sun ? 1 : 0 },
         uMoon: { value: S.moon ? 1 : 0 },
         uMoonDir: { value: new THREE.Vector3(...(o.moonDir || [-0.35, 0.32, -1])).normalize() },
         uGlowDir: { value: new THREE.Vector3(...(o.glowDir || [0, 0.02, -1])).normalize() },
@@ -195,7 +196,7 @@
       vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }`,
       fragmentShader: `
         varying vec3 vD;
-        uniform vec3 uTop, uMid, uHor, uCloud, uSun, uSunDir, uMoonDir, uGlowDir; uniform float uCloudAmt, uTime, uSunAmt, uMoon, uSeed;
+        uniform vec3 uTop, uMid, uHor, uCloud, uSun, uSunDir, uMoonDir, uGlowDir; uniform float uCloudAmt, uTime, uSunAmt, uMoon, uSeed, uDisc;
         float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
         float vn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
         float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<6;i++){ s+=a*vn(p); p*=2.02; a*=0.5; } return s; }
@@ -218,7 +219,7 @@
           }
           // sun / glow
           float s = max(dot(d, uSunDir), 0.0);
-          col += uSun * (smoothstep(0.99985, 0.99992, s) * 2.0 + pow(s, 60.0) * 0.18 + pow(s, 8.0) * 0.05) * uSunAmt;
+          col += uSun * (smoothstep(0.99985, 0.99992, s) * 2.0 * uDisc + (pow(s, 60.0) * 0.18 + pow(s, 8.0) * 0.05) * uDisc) * uSunAmt;
           // horizon fire glow
           float g = max(dot(normalize(vec3(d.x, 0.0, d.z)), uGlowDir), 0.0);
           col += uSun * pow(g, 3.0) * smoothstep(0.25, -0.02, e) * (1.0 - uSunAmt) * 0.9;
