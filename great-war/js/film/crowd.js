@@ -21,6 +21,25 @@ export const CROWD_STYLES = {
     { coat: "#4a3a2a", trousers: "#3a3026", skirt: "jacket", hat: "papakha", hatColor: "#3a3430", beard: "short", hairColor: "#3a2a1a" },
     { sex: "f", coat: "#4a3a34", skirt: "dress", skirtColor: "#3a3030", hat: "none", hair: "bun", hairColor: "#2a2018" },
   ],
+  // Istanbul streets and mosques: men in fez and dark frock coats, older men in turban and robe,
+  // women in the black çarşaf
+  "ottoman-civilian": [
+    { coat: "#23232a", trousers: "#23232a", skirt: "frock", hat: "fez", mustache: "full", hairColor: "#2a2018", collar: "high", collarColor: "#d8d4c8", skin: C.skinOlive },
+    { coat: "#3a3228", trousers: "#2e2a26", skirt: "jacket", hat: "fez", mustache: "walrus", hairColor: "#1e1814", skin: C.skinOlive },
+    { coat: "#4a4438", skirt: "robe", skirtColor: "#3e3a30", hat: "turban", hatColor: "#e2dccb", beard: "full", beardColor: "#6a6258", skin: C.skinOlive },
+    { sex: "f", coat: "#16161a", skirt: "robe", skirtColor: "#16161a", hat: "keffiyeh", hatColor: "#18181c", hair: "none", skin: C.skinOlive },
+  ],
+  // Indian Army infantry (Mesopotamia, France 1914–15, Gallipoli): turbans, khaki, puttees
+  indian: [
+    { coat: C.khaki, skirt: "tunic", belt: true, hat: "turban", hatColor: "#8a7a58", beard: "full", mustache: "full", puttees: "#6a5e42", right: "rifle", skin: C.skinOlive },
+    { coat: C.khaki, skirt: "tunic", belt: true, hat: "turban", hatColor: "#6e6248", mustache: "full", puttees: "#6a5e42", right: "rifle", pack: "#6a6048", skin: C.skinOlive },
+  ],
+  // townspeople of the Arab provinces without weapons
+  "arab-civilian": [
+    { coat: "#d8d0bd", skirt: "robe", skirtColor: "#c8bca4", hat: "keffiyeh", beard: "short", mustache: "full", skin: C.skinOlive },
+    { coat: "#5a4a3a", skirt: "robe", skirtColor: "#4a3a2c", hat: "fez", beard: "full", skin: C.skinOlive },
+    { coat: "#3a3230", skirt: "robe", skirtColor: "#2e2826", hat: "turban", hatColor: "#d8d0c0", beard: "full", skin: C.skinOlive },
+  ],
   ottoman: [
     { coat: C.ottoman, trousers: C.ottoman, skirt: "tunic", belt: true, hat: "kabalak", mustache: "full", puttees: "#6a5e42", right: "rifle", pack: "#6a5e42" },
     { coat: C.ottoman, trousers: C.ottoman, skirt: "tunic", belt: true, hat: "kabalak", mustache: "chevron", puttees: "#6a5e42", right: "rifle" },
@@ -205,6 +224,8 @@ const MODES = {
 };
 
 // Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed,
+//   styles: civilian, worker, ottoman-civilian, arab-civilian, ottoman, german14, german16, french14, french16,
+//           british14, british16, anzac, indian, russian, austrian, italian, american, sailor, arab
 //               lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far" }
 PROPS.crowd = (p, ctx) => {
   const r = rng(p.seed ?? 21);

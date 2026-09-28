@@ -159,7 +159,9 @@ FX.fire = (o) => {
   light.position.set(...(o.at || [0, 0, 0])); light.position.y += 1.2;
   const g = new THREE.Group(); g.add(f.object, light);
   const base = o.power ?? 30;
-  return { object: g, update(t, ctx) { f.update(t, ctx); light.intensity = base * (0.75 + 0.25 * Math.sin(t * 17.3) * Math.sin(t * 7.1 + 1.3)); } };
+  // the light starts with the flames (t0) and swells in over half a second
+  const on = (t) => (o.t0 == null ? 1 : Math.min(1, Math.max(0, (t - o.t0) / 0.5)));
+  return { object: g, update(t, ctx) { f.update(t, ctx); light.intensity = base * on(t) * (0.75 + 0.25 * Math.sin(t * 17.3) * Math.sin(t * 7.1 + 1.3)); } };
 };
 FX.gas = (o) => puffs({ n: 160, life: 16, rise: 0.12, spread: o.spread ?? 16, size0: 500, size1: 1600, wind: o.wind ?? 0.25, color0: 0xb8b86a, color1: 0x8a9a6a, opacity: 0.35, dir: o.dir || [0, 0.05, 1], ...o });
 

@@ -80,6 +80,8 @@ export async function resolveCast(film) {
 export const shapes = new ShapeService(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 
 // ---------------------------------------------------------------- engine
+const smooth01 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
 export class FilmEngine {
   constructor(canvas, opts = {}) {
     this.canvas = canvas;
@@ -196,7 +198,21 @@ export class FilmEngine {
     if (fout === "fade") fade = Math.max(fade, 1 - clamp01((dur - local) / fd));
     if (fin === "flash") { const k = Math.max(0, 1 - local / 0.5); flash = [k * 1.2, k * 1.1, k * 1.0]; }
     if (fin === "redflash") { const k = Math.max(0, 1 - local / 0.6); flash = [k * 1.2, k * 0.3, k * 0.2]; }
-    this.post.render(shot.scene, shot.camera, shot.grade, t, { fade, flash });
+    // cross-dissolve: the outgoing shot keeps playing past its end and is mixed out over dd seconds
+    let prevMix = 0;
+    const prevSpec = i > 0 ? this.film.shots[i - 1] : null;
+    const dd = spec.dissolveDur ?? prevSpec?.dissolveDur ?? 1.0;
+    if (prevSpec && (fin === "dissolve" || prevSpec.out === "dissolve") && local < dd) {
+      try {
+        const prev = this.ensureBuilt(i - 1);
+        prev.ctx.viewH = this.h;
+        prev.update((prevSpec.dur || 6) + local);
+        this.post.capture(prev.scene, prev.camera, prev.grade, t);
+        shot.update(local);   // restore this shot's shared ink uniforms
+        prevMix = 1 - smooth01(local / dd);
+      } catch (err) { prevMix = 0; }
+    }
+    this.post.render(shot.scene, shot.camera, shot.grade, t, { fade, flash, prevMix });
     // warm up the next shot while this one plays
     if (local > dur * 0.4 && i + 1 < this.film.shots.length && !this.built.has(i + 1)) this.pendingBuild = i + 1;
   }

@@ -626,7 +626,7 @@ function handProp(kind) {
       break;
     }
     case "pen": { const p = new THREE.CylinderGeometry(0.004, 0.003, 0.14, 8); p.rotateX(Math.PI / 2.4); g.add(new THREE.Mesh(p, m("pen", { color: 0x111111, roughness: 0.3 }))); break; }
-    case "paper": case "document": { const p = new THREE.PlaneGeometry(0.21, 0.29); p.translate(0, -0.1, 0.02); const mesh = new THREE.Mesh(p, paper); mesh.material.side = THREE.DoubleSide; mesh.rotation.x = -0.3; g.add(mesh); break; }
+    case "paper": case "document": { const p = new THREE.PlaneGeometry(0.21, 0.29); p.translate(0, -0.1, 0.02); const mesh = new THREE.Mesh(p, m("paper2s", { color: 0xe6dfcc, roughness: 0.9, hatch: 0.6, side: THREE.DoubleSide })); mesh.rotation.x = -0.3; g.add(mesh); break; }
     case "cane": { const c = new THREE.CylinderGeometry(0.01, 0.01, 0.9, 8); c.translate(0, -0.45, 0); g.add(new THREE.Mesh(c, wood)); break; }
     case "sword": { const s = box(0.012, 0.8, 0.003); s.translate(0, 0.45, 0); g.add(new THREE.Mesh(s, steel)); break; }
     case "binoculars": { for (const x of [-0.03, 0.03]) { const c = new THREE.CylinderGeometry(0.02, 0.022, 0.11, 10); c.rotateX(Math.PI / 2); c.translate(x, 0, 0.04); g.add(new THREE.Mesh(c, m("bino", { color: 0x121212, roughness: 0.4 }))); } break; }

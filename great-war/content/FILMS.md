@@ -70,7 +70,7 @@ engine works. This guide is about **directing**: shots, actors, camera, timing, 
     { "t": 0.6, "d": 4.4, "who": "narrator", "en": "…", "tr": "…" },
     { "t": 1.2, "d": 5.0, "who": "giesl", "en": "…", "tr": "…", "src": "Giesl's report to Berchtold, …" }
   ],
-  "in": "fade", "out": "cut"                        // cut | fade | flash | redflash
+  "in": "fade", "out": "cut"                        // cut | fade | dissolve | flash | redflash
 }
 ```
 
@@ -151,8 +151,10 @@ with 20+ kinds incl. goeben/yavuz, nusret, agamemnon, lusitania; `boat`, `tow`, 
 `mine`), front (`gun`, `howitzer`, `mg`, `sandbags`, `wire`, `wirebelt`, `gunpit`, `pillbox`,
 `shells`, `aidpost`, …), nature (`tree`, `tent`, `grave`, `cross`, `headstone`), street dressing
 (`bridge`, `kiosk`, `fountain`, `telegraphpole`, `barricade`, `rubble`, …) and `crowd`
-(`styles`, `n`, `area`, `face`, `mode`: idle | walk | march | run | cheer | wave; distant
-figures are simplified automatically, so crowds of 100–300 are fine).
+(`styles`: civilian, worker, ottoman-civilian (fez, turban, çarşaf), arab-civilian, ottoman,
+german14, german16, french14, french16, british14, british16, anzac, indian, russian, austrian,
+italian, american, sailor, arab; `n`, `area`, `face`, `mode`: idle | walk | march | run | cheer |
+wave; distant figures are simplified automatically, so crowds of 100–300 are fine).
 Effects (`fx`): dust, snow, rain, embers, ash, flies, smoke, steam, funnel, fire, gas, explosion,
 barrage, gunline, flare, searchlight, fog, splash, lightning, groundsmoke.
 

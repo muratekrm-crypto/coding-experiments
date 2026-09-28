@@ -638,6 +638,8 @@ Crates and boxes. { kind: "crate" (default) | "ammo" (rope handles) | "shell" | 
 
 ```
 Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed,
+  styles: civilian, worker, ottoman-civilian, arab-civilian, ottoman, german14, german16, french14, french16,
+          british14, british16, anzac, indian, russian, austrian, italian, american, sailor, arab
               lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far" }
 ```
 
@@ -1343,6 +1345,8 @@ Searchlight: volumetric cone sweeping the sky (or sea)
 
 ```
 Each particle i is born at birth_i = t0 + (i / n) * period (+ jitter), cycling if loop.
+Puff sizes are pixels at 1 m (about 0.6 m across at size 520). When a film widens the spread
+without giving sizes, the puffs grow with it so a wide bank reads as smoke, not specks.
 ```
 
 ### fx `snow` — fx.js
