@@ -1,7 +1,9 @@
 # Agent P — flight physics (JSBSim → WebAssembly)
 
 Status: **working** — JSBSim 1.3.2 in WebAssembly drives all three aircraft (runway + air spawns, keyboard/gamepad/touch, assists,
-autopilot, crash/reset, wind/turbulence). Browser smoke tests `ok: true`. Known gaps at the end.
+autopilot, crash/reset, wind/turbulence). Browser smoke test `/?autostart=1&test=1&only=none&spawn=sfo-01r&aircraft=c172p`
+`ok: true` (0 engine/console errors, 70 µs/step, M's model placed on its gear, `shots/P/smoke1.png`). A320/F-16 browser runs were
+queued behind other agents' jobs and cancelled; the same code paths are covered by the Node tests. Known gaps at the end.
 
 ## What exists
 
