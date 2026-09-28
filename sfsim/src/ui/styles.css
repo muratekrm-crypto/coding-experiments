@@ -253,9 +253,9 @@
 .hx-hud-v { display: flex; align-items: baseline; gap: 4px; margin-top: 1px; white-space: nowrap; }
 .hx-hud-num { display: inline-block; text-align: right; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 .hx-hud-unit { font-size: 10px; font-weight: 600; color: var(--hx-text-3); letter-spacing: .06em; }
-.c-ias .hx-hud-num, .c-alt .hx-hud-num { min-width: 3.1ch; }
-.c-alt .hx-hud-num { min-width: 4.6ch; }
-.c-vs .hx-hud-num { min-width: 4.4ch; }
+.c-ias .hx-hud-num { min-width: 2.6ch; }
+.c-alt .hx-hud-num { min-width: 3.4ch; }
+.c-vs .hx-hud-num { min-width: 3.2ch; }
 .c-vs.warn .hx-hud-num { color: var(--hx-warn); }
 .c-thr, .c-flaps, .c-gear, .c-time { min-width: 58px; }
 .c-thr { position: relative; }
@@ -374,6 +374,9 @@
   .hx-hud-sep:not(.s-time) { display: none; }
   .hx-toast { font-size: 12.5px; min-height: 34px; }
 }
+/* cockpit view: HUD moves to the top so the instrument panel stays visible */
+.hx-view-cockpit .hx-hud { top: calc(14px + var(--hx-safe-t)); bottom: auto; }
+.hx-view-cockpit .hx-toasts { top: calc(84px + var(--hx-safe-t)); }
 /* touch devices: HUD at the top (bottom corners belong to the stick and throttle) */
 .hx-touch .hx-hud { top: calc(10px + var(--hx-safe-t)); bottom: auto; }
 .hx-touch .hx-toasts { top: calc(74px + var(--hx-safe-t)); }

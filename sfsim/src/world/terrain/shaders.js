@@ -192,7 +192,8 @@ void main() {
       float fw = max(length(fwidth(vWorld.xz)), 1e-3);
       float r = 1.6;
       float dotv = 1.0 - smoothstep(r - fw * 0.5, r + fw * 0.5, distance(vWorld.xz, lp));
-      float avg = 3.14159 * r * r / 400.0 * 0.55 * 0.75;
+      // seen from above most street light is shielded downward: keep the sub-pixel average dim and clustered
+      float avg = 3.14159 * r * r / 400.0 * 0.55 * 0.3 * (0.3 + 1.4 * vnoise(vWorld.xz / 380.0));
       float I = mix(dotv * lit, avg, smoothstep(r * 0.5, r * 2.0, fw));
       vec3 lc = mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.85, 0.65), step(0.7, h2));   // sodium / warm LED
       col += lc * msk.a * I * nightK * rf * uNightParams.z;

@@ -72,7 +72,8 @@ sandbox/T-mocktiles.js        development stand-in for engine.data.tiles (terrar
   shading. No fog (R applies aerial perspective).
 * **Night**: street-light-like dots (one potential light per 20 m cell, radius 1.6 m, radiance 3 per R's
   HDR table, sodium/warm-LED) from the built-up mask (A) × smoothstep(0.45, 0.95, `nightFactor`); dots
-  smaller than a pixel are replaced by their area average (≈ 0.03 × built-up), so no aliasing/shimmer.
+  smaller than a pixel are replaced by a dim, clustered area average (≈ 0.005–0.02 × built-up; most street
+  light is shielded downward), so no aliasing/shimmer.
   Only beyond 0.85 × `cityFarRadius` when the city module exists (else beyond 1.2 km).
 * **Far ring**: A1's `far` data is not delivered yet → `far.js` draws a coarse land ring (root-edge heights
   sloping to sea level, root-edge imagery smeared outward) on the land side of the ocean/bay line; the
@@ -137,6 +138,11 @@ converted by `/home/user/work/T/make_mock.py` into `shots/T/mock/` (git-ignored)
 * Far ring: stand-in land ring until A1's `far` data exists.
 * Planar reflections have no aerial perspective; only layer-1 objects are reflected.
 * Inland lakes above sea level get no animated water surface (imagery only).
+* Close range is limited by the v0 imagery (Sentinel 8 m/px): runways/streets are blurry until A1's
+  L6–L9 imagery lands (streamed automatically); detail textures add grain only.
+* Water colours/foam were tuned on SwiftShader screenshots only (no GPU check of FFT timing yet).
+* Screenshots: `shots/T/r1_*` (SFO, downtown, Ocean Beach surf, sunset glitter), `r2_tam8000`,
+  `r3_gg_ultra` (planar reflection on), `r3_groundtex` (groundAlbedo test plane), `r3_night`.
 
 ## Credits
 All textures are generated at runtime (no files). Algorithms: CDLOD (F. Strugar 2009), Tessendorf

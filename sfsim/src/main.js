@@ -41,7 +41,14 @@ async function boot() {
   const stages = [['data', 0.35], ['pipeline', 0.03], ['sky', 0.04], ['terrain', 0.08], ['water', 0.03], ['landmarks', 0.06], ['airport', 0.05], ['city', 0.12], ['photoreal', 0.01], ['clouds', 0.04], ['traffic', 0.02], ['aircraft', 0.10], ['camera', 0.01], ['audio', 0.01], ['warmup', 0.05]];
   const total = stages.reduce((a, s) => a + s[1], 0);
   let base = 0;
-  const stage = (name) => { const w = (stages.find((s) => s[0] === name)?.[1] || 0.01) / total, b = base; base += w; return (f, label) => loading.setProgress(Math.min(1, b + w * Math.max(0, Math.min(1, f ?? 0))), label || name); };
+  const t0 = performance.now();
+  sim.bootLog = [];
+  const stage = (name) => {
+    const w = (stages.find((s) => s[0] === name)?.[1] || 0.01) / total, b = base; base += w;
+    const entry = { stage: name, t: Math.round(performance.now() - t0) }; sim.bootLog.push(entry); sim.bootStage = name;
+    if (params.test) console.log(`[boot] ${name} +${entry.t} ms`);
+    return (f, label) => loading.setProgress(Math.min(1, b + w * Math.max(0, Math.min(1, f ?? 0))), label || name);
+  };
 
   const dataMod = await tryImport('data', () => import('./data/index.js'));
   const pData = stage('data');
@@ -77,6 +84,8 @@ async function boot() {
   if (params.paused) engine.setPaused(true);
   for (let i = 0; i < 3; i++) await nextFrame();
   sim.ready = true; sim.phase = 'flying'; engine.ready = true;
+  sim.bootLog.push({ stage: 'ready', t: Math.round(performance.now() - t0) });
+  if (params.test) console.log(`[boot] ready +${Math.round(performance.now() - t0)} ms`);
   engine.events.emit('ready', {});
 }
 

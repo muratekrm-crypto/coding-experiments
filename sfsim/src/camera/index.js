@@ -33,7 +33,7 @@ class CameraRig {
     this.fwd = new THREE.Vector3(0, 0, -1); this.hasTarget = false; this.radius = 8;
     this.centerLocal = new THREE.Vector3(); this._measured = null; this._prevTarget = new THREE.Vector3(); this._havePrev = false;
     this.fovExt = 50; this.fovCockpit = 62;
-    this.ck = { yaw: 0, pitch: 0, fov: this.fovCockpit, head: new THREE.Vector3(), headV: new THREE.Vector3(), t: 0 };
+    this.ck = { yaw: 0, pitch: -5 * DEG, fov: this.fovCockpit, head: new THREE.Vector3(), headV: new THREE.Vector3(), t: 0 };
     this.ch = { yaw: 0, yawV: 0, elev: 0.14, elevV: 0, dist: 20, distV: 0, distT: null, uYaw: 0, uPitch: 0, lag: new THREE.Vector3(), lagV: Object.assign(new THREE.Vector3(), { wx: 0, wy: 0, wz: 0 }), init: false };
     this.ob = { yaw: 2.4, pitch: 0.16, dist: null, init: false };
     this.fb = { pos: new THREE.Vector3(), valid: false, t: 0, side: 1, fov: 45 };
@@ -45,7 +45,7 @@ class CameraRig {
     this._e = new THREE.Euler(0, 0, 0, 'YXZ'); this._m = new THREE.Matrix4(); this._pos = new THREE.Vector3(); this._quat = new THREE.Quaternion();
     this._off = [
       engine.events.on('aircraftLoaded', () => { this._measured = null; this.ch.init = false; this._applyModelView(); }),
-      engine.events.on('spawn', () => { this.ch.init = false; this.fb.valid = false; this.tw.init = false; this.ck.yaw = 0; this.ck.pitch = 0; this._havePrev = false; }),
+      engine.events.on('spawn', () => { this.ch.init = false; this.fb.valid = false; this.tw.init = false; this.ck.yaw = 0; this.ck.pitch = -5 * DEG; this._havePrev = false; }),
       engine.events.on('reset', () => { this.ch.init = false; this.fb.valid = false; this._havePrev = false; }),
     ];
   }
@@ -109,7 +109,7 @@ class CameraRig {
     } else if (mode === 'cockpit') { this.ck.head.set(0, 0, 0); this.ck.headV.set(0, 0, 0); }
   }
   _recenter() {
-    if (this.mode === 'cockpit') { this.ck.yaw = 0; this.ck.pitch = 0; this.ck.fov = this.fovCockpit; }
+    if (this.mode === 'cockpit') { this.ck.yaw = 0; this.ck.pitch = -5 * DEG; this.ck.fov = this.fovCockpit; }
     else if (this.mode === 'chase') { this.ch.uYaw = 0; this.ch.uPitch = 0; this.ch.distT = null; }
     else if (this.mode === 'flyby') this.fb.valid = false;
     else if (this.mode === 'tower') this.tw.zoom = 1;
@@ -126,7 +126,7 @@ class CameraRig {
     const obj = pl.model?.object3d;
     const typeR = TYPE_RADIUS[pl.id] || TYPE_RADIUS[pl.type?.id] || 8;
     const metaR = pl.model?.meta?.boundingRadius ?? pl.model?.meta?.radius;
-    this.radius = Number.isFinite(metaR) && metaR > 1 ? metaR : typeR;
+    this.radius = Number.isFinite(metaR) && metaR > 1 ? Math.min(metaR, typeR * 1.3) : typeR;   // framing radius
     this.centerLocal.set(0, 0, 0);
     if (obj) {
       try {
@@ -138,7 +138,7 @@ class CameraRig {
           const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
           const r = size.length() / 2;
           if (r > 1 && r < 200) {
-            if (!(Number.isFinite(metaR) && metaR > 1)) this.radius = clamp(r * 0.8, typeR * 0.6, typeR * 1.8);
+            if (!(Number.isFinite(metaR) && metaR > 1)) this.radius = clamp(r * 0.8, typeR * 0.6, typeR * 1.3);
             if (c.length() < this.radius * 1.5) this.centerLocal.copy(c).multiplyScalar(0.8);
           }
         }
@@ -255,7 +255,7 @@ class CameraRig {
   _chase(dt, L) {
     const c = this.ch, R = this.radius;
     const hd = Math.atan2(this.fwd.x, -this.fwd.z), th = Math.asin(clamp(this.fwd.y, -1, 1));
-    if (c.distT === null) c.distT = R * 2.3 + 5;
+    if (c.distT === null) c.distT = R * 1.9 + 3;
     c.uYaw = wrapPi(c.uYaw - L.dx * 1.2 - (L.kx + L.gx) * 1.5 * dt);
     c.uPitch = clamp(c.uPitch + L.dy * 1.2 + (L.ky - L.gy) * 1.1 * dt, -0.5, 1.25);
     if (L.wheel) c.distT = clamp(c.distT * Math.pow(1.12, L.wheel), R * 1.2, R * 14);

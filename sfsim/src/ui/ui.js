@@ -363,6 +363,8 @@ export class UI {
     this.touch.update();
     this._pad(dt);
     const e = this.engine;
+    const ck = e.cameraRig?.mode === 'cockpit';
+    if (ck !== this._ck) { this._ck = ck; this.root.classList.toggle('hx-view-cockpit', ck); }
     const hudOn = this.state === 'flight' && e.settings.get('showHud') !== false && !this.crashed && !!e.aircraft?.player;
     this.hud.setVisible(hudOn);
     this.hud.update(dt);
