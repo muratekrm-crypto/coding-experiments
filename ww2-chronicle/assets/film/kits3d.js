@@ -510,3 +510,247 @@
   };
   NF.KITS3D.naval = naval3d;
 })();
+
+/* ------------------------------------------------------------------ air (3D) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const flat = K.__flatAir || K.air;
+  K.__flatAir = flat;
+  const use3D = () => W3.available() && !NF.force2D && W3.plane;
+  const TAU = Math.PI * 2;
+  // cumulus: big lit puffs
+  function clouds(world, o) {
+    const n = o.count || 60;
+    const sunC = new (W3.T().Color)(o.lit || '#ffffff');
+    W3.particles(world, {
+      count: n,
+      tex: 'puff',
+      order: 5,
+      fn: (i, t, out) => {
+        const cx = o.x0 + W3.hash(i * 1.3) * (o.x1 - o.x0) + t * (o.drift || 0);
+        out.x = cx;
+        out.y = o.y + (W3.hash(i * 2.1) - 0.5) * (o.dy || 60);
+        out.z = o.z0 + W3.hash(i * 3.7) * (o.z1 - o.z0);
+        out.w = out.h = (o.size || 260) * (0.6 + W3.hash(i * 4.9) * 0.9);
+        const k = 0.35 + 0.65 * W3.hash(i * 5.3);
+        out.r = (o.base || 0.25) + sunC.r * k * (o.bright || 0.5);
+        out.g = (o.base || 0.25) + sunC.g * k * (o.bright || 0.5);
+        out.b = (o.base || 0.25) * 1.05 + sunC.b * k * (o.bright || 0.5);
+        out.a = o.alpha || 0.85;
+        out.rot = W3.hash(i * 6.1) * TAU;
+      },
+    });
+  }
+  // contrails / smoke trails behind moving objects
+  function trails(world, flights, o = {}) {
+    const per = o.per || 26;
+    const tmp = new (W3.T().Vector3)();
+    W3.particles(world, {
+      count: flights.length * per,
+      tex: 'puff',
+      order: 7,
+      fn: (i, t, out) => {
+        const F = flights[Math.floor(i / per)];
+        if (!F || !(F.f.trail || o.all)) return;
+        const j = i % per;
+        const age = (j / per) * (o.len || 6);
+        const p = F.f.path(Math.max(0, t - age));
+        tmp.set(p.x, p.y, p.z);
+        out.x = tmp.x;
+        out.y = tmp.y + age * (o.rise || 0.5);
+        out.z = tmp.z;
+        out.w = out.h = (o.size || 3) * (1 + age * (o.grow || 1.4));
+        const dark = F.f.trail === 'smoke';
+        out.r = out.g = out.b = dark ? 0.04 : 0.75;
+        out.a = Math.max(0, (dark ? 0.9 : 0.55) * (1 - age / (o.len || 6)));
+        out.rot = W3.hash(i) * TAU;
+      },
+    });
+  }
+  function air3d(scene, film) {
+    const p = scene.params || {};
+    const type = p.type || 'bomber-stream';
+    const ac = p.aircraft && p.aircraft.length ? p.aircraft : ['b17'];
+    const below = p.below || 'countryside';
+    const time = p.time || (type === 'night-raid' ? 'night' : 'day');
+    const night = time === 'night' || type === 'night-raid';
+    const seed = NF.seedOf(film.id + type + ac.join() + (scene.caption ? scene.caption.en : ''));
+    const key = 'air|' + film.id + '|' + seed;
+    const bombers = ac.filter((a) => /heavy|medium|transport|torpedo|dive/.test(W3.planeClass(a)));
+    const fighters = ac.filter((a) => W3.planeClass(a) === 'fighter');
+    const build = () => {
+      const T = W3.T();
+      const R0 = W3.rng(seed);
+      const skyName = night ? (below === 'city' ? 'fire' : 'night') : time === 'dawn' ? 'dawn' : time === 'dusk' ? 'dusk' : below === 'snow' ? 'snow' : 'day';
+      const S = W3.SKY[skyName];
+      const fogCol = night ? (below === 'city' ? '#1a0e0a' : '#0a0e16') : time === 'dawn' ? '#5a4a50' : '#5e6a78';
+      const world = new W3.World({ fov: 40, fog: fogCol, fogDensity: night ? 0.00035 : 0.00012, skyLight: S.mid, groundLight: '#1a1a1a', hemi: night ? 0.3 : 0.9 });
+      const sunDir = night ? [-0.3, 0.35, -1] : [0.6, 0.45, -0.8];
+      W3.skyDome(world, skyName, { sunDir, moonDir: [-0.3, 0.35, -1], glowDir: [0, 0, -1], seed: seed % 97 });
+      world.sun(sunDir, night ? '#8aa0c0' : '#fff4e0', night ? 0.35 : 2.6, { shadows: false });
+      const ALT = type === 'dive-bombing' || type === 'kamikaze' || type === 'carrier-strike' ? 900 : type === 'paratroopers' || type === 'airlift' ? 500 : 2600;
+      // ground
+      if (below === 'sea' || type === 'carrier-strike' || type === 'kamikaze') {
+        W3.ocean(world, { amp: 0.5, size: 20000, seg: 200, z: -6000, lightDir: sunDir, lightCol: night ? '#b8c8e0' : '#ffffff', deep: night ? '#010306' : '#0c1a22', hor: fogCol, top: S.mid, foam: 0.2 });
+      } else {
+        const city = below === 'city';
+        W3.terrain(world, {
+          size: 30000,
+          seg: 160,
+          amp: 60,
+          freq: 0.0004,
+          color: below === 'snow' ? '#c8ccd2' : city ? '#141414' : '#2a3020',
+          color2: below === 'snow' ? '#9aa0a8' : city ? '#0a0a0a' : '#1c2016',
+          bump: 0,
+        });
+        if (city) {
+          // city blocks far below, burning at night
+          const bm = new T.MeshStandardMaterial({ color: '#1a1816', roughness: 1 });
+          const g = new T.BoxGeometry(1, 1, 1);
+          const n = 1400;
+          const inst = new T.InstancedMesh(g, bm, n);
+          const m4 = new T.Matrix4();
+          for (let i = 0; i < n; i++) {
+            const x = (R0() - 0.5) * 6000, z = -1500 - R0() * 7000;
+            const h = 10 + R0() * 30;
+            m4.compose(new T.Vector3(x, world.height(x, z) + h / 2, z), new T.Quaternion(), new T.Vector3(40 + R0() * 60, h, 40 + R0() * 60));
+            inst.setMatrixAt(i, m4);
+          }
+          world.scene.add(inst);
+          if (night) {
+            const fl = [];
+            for (let i = 0; i < 60; i++) {
+              const x = (R0() - 0.5) * 3600, z = -1800 - R0() * 4500;
+              fl.push({ x, y: world.height(x, z) + 10, z, size: 60 + R0() * 90, inten: 1.2 });
+            }
+            W3.fires(world, fl, { per: 6, power: 1500, lights: 4 });
+            // glow of the burning districts on the ground
+            const gm = new T.ShaderMaterial({
+              transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+              uniforms: { uT: { value: 0 } },
+              vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+              fragmentShader: 'uniform float uT; varying vec2 vU; float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);} float n(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);} void main(){ float a = n(vU*0.002)*0.6+n(vU*0.008+uT*0.05)*0.4; a = smoothstep(0.45,0.9,a); gl_FragColor = vec4(vec3(1.0,0.38,0.12)*a*0.9, a); }',
+            });
+            const carpet = new T.Mesh(new T.PlaneGeometry(9000, 9000), gm);
+            carpet.rotation.x = -Math.PI / 2;
+            carpet.position.set(0, 30, -4000);
+            world.scene.add(carpet);
+            world.on((t) => (gm.uniforms.uT.value = t));
+            W3.smoke(world, fl.filter((_, i) => i % 3 === 0).map((f) => ({ x: f.x, y: f.y, z: f.z, size: 120, rise: 1400, lit: 1, dark: 0.02, alpha: 0.8, life: 30 })), { per: 10, wind: [20, 0, 0] });
+            W3.searchlights(world, [0, 1, 2, 3, 4, 5].map((i) => ({ x: -1800 + i * 700, y: 20, z: -2600 - (i % 2) * 900, az: (i - 2.5) * 0.12, el: 0.9, sweep: 0.35 })), { len: 3500, amt: 0.22 });
+          }
+        }
+      }
+      // cloud decks: a broken layer below, a few towering cumulus around
+      if (below === 'clouds' || (!night && ALT > 2000)) W3.cloudDeck(world, { y: ALT - (type === 'dogfight' ? 420 : 900), cover: below === 'clouds' ? 0.62 : 0.45, color: time === 'dawn' ? '#b89484' : '#9aa0a8', shade: time === 'dawn' ? '#3a2e36' : '#3e464e', sun: sunDir });
+      if (night && type !== 'night-raid') W3.cloudDeck(world, { y: ALT - 700, cover: 0.4, color: '#2a3244', shade: '#0a0e16', sun: [-0.3, 0.35, -1] });
+      if (!night) clouds(world, { count: 18, x0: -3000, x1: 3000, z0: -5000, z1: -600, y: ALT + 100, dy: 300, size: 900, base: time === 'dawn' ? 0.3 : 0.42, bright: 0.7, alpha: 0.55, drift: -6 });
+      const flights = [];
+      const V = 70; // formation speed (m/s), camera travels with it
+      if (type === 'bomber-stream' || type === 'night-raid' || type === 'airlift' || type === 'paratroopers') {
+        const ids = bombers.length ? bombers : ['b17'];
+        const rows = type === 'airlift' ? 2 : 4;
+        for (let r = 0; r < rows; r++)
+          for (let c = 0; c < 4; c++) {
+            const id = ids[(r + c) % ids.length];
+            flights.push({ id, trail: !night && ALT > 2000 && /b17|b24|b29/.test(id) ? 'contrail' : null, path: W3.linePath(-120 + c * 70 - r * 30 + R0() * 12, ALT + (c % 2) * 18 - r * 12, -80 - r * 90 - c * 20, 1, 0, -0.08, V, r * 4 + c) });
+          }
+        for (const id of fighters) for (let k = 0; k < 2; k++) flights.push({ id, path: (t) => ({ x: -300 + t * (V + 25) + k * 60, y: ALT + 120 + Math.sin(t * 0.6 + k) * 40, z: -250 - k * 80 + Math.sin(t * 0.4) * 60, dx: 1, dy: 0.02 * Math.cos(t * 0.6), dz: 0.1, bank: Math.sin(t * 0.5 + k) * 0.5 }) });
+      } else if (type === 'dogfight') {
+        const ids = fighters.length ? fighters : ['spitfire', 'bf109'];
+        for (let i = 0; i < 6; i++) {
+          const id = ids[i % ids.length];
+          const r = 70 + i * 18, sp = 0.35 + i * 0.04, ph = i * 1.7;
+          flights.push({
+            id,
+            trail: i === 3 ? 'smoke' : null,
+            path: (t) => {
+              const a = ph + t * sp;
+              const x = Math.cos(a) * r + t * V + 60, z = -200 + Math.sin(a) * r, y = ALT + Math.sin(a * 1.7) * 35 - (i === 3 ? t * t * 6 : 0);
+              return { x, y, z, dx: -Math.sin(a) * r * sp + V, dy: Math.cos(a * 1.7) * 60 * sp * 1.7 - (i === 3 ? 12 * t : 0), dz: Math.cos(a) * r * sp, bank: -0.9 * Math.sign(sp) + Math.sin(t) * 0.2 };
+            },
+          });
+        }
+      } else if (type === 'dive-bombing' || type === 'kamikaze' || type === 'carrier-strike') {
+        const ids = bombers.length ? bombers : ['stuka'];
+        for (let i = 0; i < 5; i++) {
+          const id = ids[i % ids.length];
+          const t0 = i * 1.2;
+          flights.push({
+            id,
+            trail: type === 'kamikaze' && i === 0 ? 'smoke' : null,
+            path: (t) => {
+              const tt = Math.max(0, t - t0);
+              const dive = type === 'carrier-strike' ? 0 : Math.min(1, tt / 2.2);
+              const x = -200 + i * 40 + t * V, y = ALT - dive * dive * tt * 90 + (type === 'carrier-strike' ? -ALT + 40 : 0), z = -300 - i * 50 - tt * 20 * dive;
+              return { x, y, z, dx: V, dy: -dive * 150, dz: -20 * dive, bank: dive * 0.3 };
+            },
+          });
+        }
+      }
+      const F = W3.flights(world, flights);
+      trails(world, F, { per: 30, len: night ? 3 : 8, size: 2.5, grow: 1.2 });
+      // flak
+      if (type !== 'airlift') W3.flak(world, { count: night ? 50 : 60, box: { x0: -200, x1: 1400, y0: ALT - 300, y1: ALT + 250, z0: -1500, z1: -380 } });
+      // paratroopers: canopies drifting down
+      if (type === 'paratroopers') {
+        const cm = new T.MeshStandardMaterial({ color: night ? '#8a8a80' : '#d8d4c4', roughness: 1, side: T.DoubleSide });
+        const cg = new T.SphereGeometry(4, 12, 6, 0, TAU, 0, Math.PI / 2);
+        const chutes = [];
+        for (let i = 0; i < 40; i++) {
+          const m = new T.Mesh(cg, cm);
+          world.scene.add(m);
+          chutes.push({ m, x: -200 + R0() * 500, z: -150 - R0() * 400, t0: R0() * 6, y0: ALT - 40 });
+        }
+        world.on((t) => {
+          for (const c of chutes) {
+            const age = t - c.t0;
+            c.m.visible = age > 0;
+            c.m.position.set(c.x + t * V * 0.9 - age * 50, c.y0 - Math.max(0, age) * 5.5, c.z);
+            c.m.rotation.z = Math.sin(t + c.x) * 0.1;
+          }
+        });
+      }
+      // camera flies with the formation
+      const camOff = type === 'dogfight' ? [-60, ALT + 30, -40] : type === 'dive-bombing' || type === 'kamikaze' ? [-320, ALT + 160, -60] : type === 'night-raid' ? [-200, ALT + 40, 20] : [-150, ALT + 14, -10];
+      world.camFn = (t, c) => {
+        const fl = world.flashAt(t);
+        c.position.set(camOff[0] + t * V + Math.sin(t * 0.8) * 2, camOff[1] + Math.sin(t * 1.1) * 1.5 + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.4, camOff[2]);
+        const look = type === 'night-raid' ? [180 + t * V, ALT - 900, -1100] : type === 'dive-bombing' || type === 'kamikaze' ? [60 + t * V, ALT - 500, -400] : [60 + t * V, ALT - 25, -260];
+        c.lookAt(look[0], look[1], look[2]);
+        c.rotateZ(Math.sin(t * 0.4) * 0.03);
+      };
+      if (type === 'dive-bombing' || type === 'kamikaze' || type === 'carrier-strike') {
+        // ships below as targets
+        const fleet = W3.fleet(world, [{ type: 'carrier', x: 300, z: -700, heading: 0.3, speed: 8 }, { type: 'cruiser', x: -100, z: -900, heading: 0.3, speed: 8 }, { type: 'destroyer', x: 700, z: -500, heading: 0.3, speed: 8 }]);
+        W3.wakes(world, fleet);
+        const booms = [];
+        for (let i = 0; i < 5; i++) booms.push({ t: 2.5 + i * 1.1, x: 300 + (R0() - 0.5) * 200 + (2.5 + i * 1.1) * 8, y: 12, z: -700 + (R0() - 0.5) * 60, size: 20 });
+        W3.explosions(world, booms, { power: 40 });
+        W3.splashes(world, booms.map((b) => ({ t: b.t + 0.1, x: b.x + 30, z: b.z + 20, size: 10 })));
+      }
+      return world;
+    };
+    let world = null;
+    return {
+      minDur: 7,
+      grade: { sat: night ? 0.55 : 0.6, contrast: 1.14, bloom: night ? 1.0 : 0.7, thresh: 0.52, htint: [0.012, 0.006, -0.006], stint: [0, 0.008, 0.02], ink: 0.12, exposure: 1.02 },
+      cam: () => ({}),
+      post: (t) => ({ flash: world ? Math.min(0.2, world.flashAt(t) * 0.2) : 0 }),
+      draw: (S, t, info) => {
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+      },
+    };
+  }
+  K.air = function (scene, film) {
+    return use3D() ? air3d(scene, film) : flat(scene, film);
+  };
+  NF.KITS3D.air = air3d;
+})();

@@ -163,6 +163,42 @@
     return { x: x0 + ux * speed * t, y: y0 + uy * speed * t + w * 0.4, z: z0 + uz * speed * t + w, dx: ux, dy: uy, dz: uz, bank: Math.sin(t * 0.7 + seed) * 0.06 };
   };
 
+  /* a sea of cloud seen from above or below: fbm alpha plane at altitude y */
+  W3.cloudDeck = function (world, o = {}) {
+    T();
+    const mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      fog: true,
+      uniforms: Object.assign({ uTime: { value: 0 }, uCol: { value: new THREE.Color(o.color || '#c8ccd4') }, uShade: { value: new THREE.Color(o.shade || '#4a525c') }, uCov: { value: o.cover == null ? 0.55 : o.cover }, uSun: { value: new THREE.Vector3(...(o.sun || [0.5, 0.5, -0.7])).normalize() } }, THREE.UniformsLib.fog),
+      vertexShader: 'varying vec3 vW; \n#include <fog_pars_vertex>\n void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition; \n#include <fog_vertex>\n }',
+      fragmentShader: `
+        uniform float uTime, uCov; uniform vec3 uCol, uShade, uSun; varying vec3 vW;
+        #include <fog_pars_fragment>
+        float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+        float vn(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+        float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<6;i++){ s+=a*vn(p); p*=2.03; a*=0.5; } return s; }
+        void main(){
+          vec2 uv = vW.xz * 0.0012 + vec2(uTime * 0.004, 0.0);
+          float c = fbm(uv);
+          float a = smoothstep(1.0 - uCov, 1.0 - uCov + 0.25, c);
+          float lit = clamp((fbm(uv + uSun.xz * 0.02) - c) * 6.0 + 0.6, 0.0, 1.0);
+          vec3 col = mix(uShade, uCol, lit);
+          gl_FragColor = vec4(col, a * 0.95);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`,
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000, 1, 1).rotateX(-Math.PI / 2), mat);
+    m.position.y = o.y || 1500;
+    m.renderOrder = 4;
+    world.scene.add(m);
+    world.on((t) => (mat.uniforms.uTime.value = t));
+    return m;
+  };
+
   /* searchlight beams from the ground: [{x, z, az, el, sweep}] */
   W3.searchlights = function (world, list, o = {}) {
     T();
@@ -176,7 +212,7 @@
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       uniforms: { uCol: { value: new THREE.Color(o.color || '#cfe0ff') }, uAmt: { value: o.amt || 0.35 }, uLen: { value: len } },
-      vertexShader: 'varying float vD; varying vec3 vN; varying vec3 vV; void main(){ vD = -position.z; vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
+      vertexShader: 'varying float vD; varying vec3 vN; varying vec3 vV; void main(){ vD = position.z; vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }',
       fragmentShader: 'uniform vec3 uCol; uniform float uAmt; uniform float uLen; varying float vD; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(vN, vV)), 1.5); float f = (1.0 - smoothstep(0.0, uLen, vD)) * uAmt * edge; gl_FragColor = vec4(uCol * f, f); }',
     });
     const beams = list.map((s) => {
@@ -191,7 +227,6 @@
         const el = s.el + Math.sin(t * 0.17 + s.z) * 0.08;
         m.rotation.set(0, 0, 0);
         m.lookAt(m.position.x + Math.sin(az) * Math.cos(el), m.position.y + Math.sin(el), m.position.z - Math.cos(az) * Math.cos(el));
-        m.rotateY(Math.PI);
       }
     });
   };

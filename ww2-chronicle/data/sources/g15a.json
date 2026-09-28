@@ -1,0 +1,600 @@
+[
+  {
+    "id": "g15a-001",
+    "type": "book",
+    "title": "Operation Typhoon: Hitler's March on Moscow, October 1941",
+    "author": "David Stahel",
+    "publisher": "Cambridge University Press",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Planning and course of Typhoon, Vyazma–Bryansk encirclements, German logistics and the mud; Hitler's order of the day of 2 October; historian's interpretation."
+  },
+  {
+    "id": "g15a-002",
+    "type": "book",
+    "title": "Moscow 1941: A City and Its People at War",
+    "author": "Rodric Braithwaite",
+    "publisher": "Profile Books",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Evacuation decision of 15 October, the panic of 16 October, Stalin's decision to stay, state of siege, civilians digging defences."
+  },
+  {
+    "id": "g15a-003",
+    "type": "book",
+    "title": "When Titans Clashed: How the Red Army Stopped Hitler",
+    "author": "David M. Glantz and Jonathan M. House",
+    "publisher": "University Press of Kansas",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Force strengths for Typhoon, Soviet fronts and commanders, Mozhaisk line, Far Eastern reinforcements."
+  },
+  {
+    "id": "g15a-004",
+    "type": "book",
+    "title": "Thunder in the East: The Nazi-Soviet War, 1941–1945",
+    "author": "Evan Mawdsley",
+    "publisher": "Hodder Arnold",
+    "year": "2005",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Overview of the October 1941 campaign, Soviet losses and recovery, Kharkov and the south."
+  },
+  {
+    "id": "g15a-005",
+    "type": "memoir",
+    "title": "The Memoirs of Marshal Zhukov",
+    "author": "Georgy K. Zhukov",
+    "publisher": "Jonathan Cape",
+    "year": "1971",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Zhukov's recall from Leningrad, arrival in Moscow on 7 October, command of the Western Front from 10 October."
+  },
+  {
+    "id": "g15a-006",
+    "type": "memoir",
+    "title": "Panzer Leader",
+    "author": "Heinz Guderian",
+    "publisher": "Michael Joseph",
+    "year": "1952",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Panzer Group 2's attack from 30 September, Orel, Bryansk, the fighting at Mtsensk and the T-34, the mud, the advance on Tula."
+  },
+  {
+    "id": "g15a-007",
+    "type": "memoir",
+    "title": "Lost Victories",
+    "author": "Erich von Manstein",
+    "publisher": "Methuen",
+    "year": "1958",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "11th Army's battles at Perekop and Ishun and the break-in to the Crimea."
+  },
+  {
+    "id": "g15a-008",
+    "type": "book",
+    "title": "The Road to Stalingrad: Stalin's War with Germany, Volume One",
+    "author": "John Erickson",
+    "publisher": "Weidenfeld & Nicolson",
+    "year": "1975",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Soviet command decisions in October 1941, Kalinin Front, Mozhaisk line, Leningrad and the south."
+  },
+  {
+    "id": "g15a-009",
+    "type": "book",
+    "title": "The 900 Days: The Siege of Leningrad",
+    "author": "Harrison E. Salisbury",
+    "publisher": "Harper & Row",
+    "year": "1969",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Leningrad's supply across Lake Ladoga, ration levels, the Tikhvin offensive."
+  },
+  {
+    "id": "g15a-010",
+    "type": "book",
+    "title": "Leningrad: Tragedy of a City under Siege, 1941–44",
+    "author": "Anna Reid",
+    "publisher": "Bloomsbury",
+    "year": "2011",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Life and endurance in besieged Leningrad: factories, radio, Olga Berggolts, the Neva bridgehead."
+  },
+  {
+    "id": "g15a-011",
+    "type": "book",
+    "title": "Stalin: New Biography of a Dictator",
+    "author": "Oleg V. Khlevniuk",
+    "publisher": "Yale University Press",
+    "year": "2015",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Stalin's conduct during the Moscow crisis of October 1941 and his decision to remain in the capital."
+  },
+  {
+    "id": "g15a-012",
+    "type": "document",
+    "title": "State Defence Committee (GKO) decree on the evacuation of the capital of the USSR, Moscow, 15 October 1941",
+    "author": "State Defence Committee of the USSR (GKO)",
+    "publisher": "",
+    "year": "1941",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Evacuation of government bodies and embassies to Kuibyshev; Stalin to leave later 'depending on the situation'; preparations to demolish installations."
+  },
+  {
+    "id": "g15a-013",
+    "type": "document",
+    "title": "State Defence Committee (GKO) decree on the introduction of a state of siege in Moscow and adjacent districts, 19 October 1941",
+    "author": "State Defence Committee of the USSR (GKO), signed by J. V. Stalin",
+    "publisher": "",
+    "year": "1941",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Defence of the capital on lines 100–120 km west of Moscow entrusted to Zhukov; curfew; military tribunals; in force from 20 October."
+  },
+  {
+    "id": "g15a-014",
+    "type": "book",
+    "title": "Hitler: Speeches and Proclamations, 1932–1945 (4 vols.)",
+    "author": "Max Domarus",
+    "publisher": "Bolchazy-Carducci",
+    "year": "1990–2004",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Hitler's order of the day to the soldiers of the Eastern Front (2 October 1941) and Sportpalast speech (3 October 1941)."
+  },
+  {
+    "id": "g15a-015",
+    "type": "book",
+    "title": "Hitler 1936–1945: Nemesis",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Hitler's Sportpalast speech of 3 October and Otto Dietrich's premature announcement of victory on 9 October."
+  },
+  {
+    "id": "g15a-016",
+    "type": "book",
+    "title": "Japan 1941: Countdown to Infamy",
+    "author": "Eri Hotta",
+    "publisher": "Alfred A. Knopf",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Konoe's failure, the Ogikubo meeting of 12 October, Konoe's resignation and Tojo's appointment; historian's interpretation."
+  },
+  {
+    "id": "g15a-017",
+    "type": "book",
+    "title": "Hirohito and the Making of Modern Japan",
+    "author": "Herbert P. Bix",
+    "publisher": "HarperCollins",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Kido's recommendation of Tojo and the emperor's 'clean slate' instruction."
+  },
+  {
+    "id": "g15a-018",
+    "type": "book",
+    "title": "Tojo and the Coming of the War",
+    "author": "Robert J. C. Butow",
+    "publisher": "Princeton University Press",
+    "year": "1961",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Tojo's career, his position on China and his cabinet of 18 October 1941."
+  },
+  {
+    "id": "g15a-019",
+    "type": "book",
+    "title": "At Dawn We Slept: The Untold Story of Pearl Harbor",
+    "author": "Gordon W. Prange, with Donald M. Goldstein and Katherine V. Dillon",
+    "publisher": "McGraw-Hill",
+    "year": "1981",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Yamamoto's pressure on the Naval General Staff to accept the Pearl Harbor plan."
+  },
+  {
+    "id": "g15a-020",
+    "type": "book",
+    "title": "Target Tokyo: The Story of the Sorge Spy Ring",
+    "author": "Gordon W. Prange, with Donald M. Goldstein and Katherine V. Dillon",
+    "publisher": "McGraw-Hill",
+    "year": "1984",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Sorge's reports on Japanese intentions; arrests of Ozaki and Sorge in October 1941."
+  },
+  {
+    "id": "g15a-021",
+    "type": "book",
+    "title": "Threshold of War: Franklin D. Roosevelt and American Entry into World War II",
+    "author": "Waldo Heinrichs",
+    "publisher": "Oxford University Press",
+    "year": "1988",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "US escort operations, the Kearny and Reuben James incidents, US–Japanese talks and the aid programme for the USSR."
+  },
+  {
+    "id": "g15a-022",
+    "type": "book",
+    "title": "History of United States Naval Operations in World War II, Vol. I: The Battle of the Atlantic, September 1939–May 1943",
+    "author": "Samuel Eliot Morison",
+    "publisher": "Little, Brown",
+    "year": "1947",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Convoy SC-48, the torpedoing of Kearny, the sinking of Reuben James."
+  },
+  {
+    "id": "g15a-023",
+    "type": "web",
+    "title": "Dictionary of American Naval Fighting Ships: entries for USS Kearny (DD-432) and USS Reuben James (DD-245)",
+    "author": "Naval History and Heritage Command",
+    "publisher": "US Navy, Naval History and Heritage Command",
+    "year": "",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Ship histories: Kearny torpedoed 17 October 1941 with 11 killed; Reuben James sunk 31 October 1941."
+  },
+  {
+    "id": "g15a-024",
+    "type": "speech",
+    "title": "Navy and Total Defense Day Address, 27 October 1941",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "The American Presidency Project, University of California, Santa Barbara",
+    "year": "1941",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "'The shooting has started...'; the Kearny incident; the 'secret map' of Latin America."
+  },
+  {
+    "id": "g15a-025",
+    "type": "document",
+    "title": "The Public Papers and Addresses of Franklin D. Roosevelt, 1941 volume: The Call to Battle Stations",
+    "author": "Franklin D. Roosevelt; compiled by Samuel I. Rosenman",
+    "publisher": "Harper & Brothers",
+    "year": "1950",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Printed text of the Navy Day address of 27 October 1941."
+  },
+  {
+    "id": "g15a-026",
+    "type": "speech",
+    "title": "Address at Harrow School ('Never Give In'), 29 October 1941",
+    "author": "Winston S. Churchill",
+    "publisher": "International Churchill Society",
+    "year": "1941",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Text of Churchill's speech to the boys of Harrow School."
+  },
+  {
+    "id": "g15a-027",
+    "type": "book",
+    "title": "Winston S. Churchill: His Complete Speeches, 1897–1963",
+    "author": "Robert Rhodes James (ed.)",
+    "publisher": "Chelsea House",
+    "year": "1974",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Printed text of the Harrow School speech of 29 October 1941."
+  },
+  {
+    "id": "g15a-028",
+    "type": "memoir",
+    "title": "The Second World War, Vol. III: The Grand Alliance",
+    "author": "Winston S. Churchill",
+    "publisher": "Cassell",
+    "year": "1950",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Aid to Russia and the Beaverbrook–Harriman mission; Churchill's pressure on Auchinleck to attack in the desert."
+  },
+  {
+    "id": "g15a-029",
+    "type": "book",
+    "title": "The Mediterranean and Middle East, Vol. III: British Fortunes Reach Their Lowest Ebb (September 1941 to September 1942)",
+    "author": "I. S. O. Playfair et al.",
+    "publisher": "HMSO",
+    "year": "1960",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "British official history: Eighth Army build-up, relief of Tobruk by sea, Force K at Malta, Axis supply losses, planning for Crusader."
+  },
+  {
+    "id": "g15a-030",
+    "type": "book",
+    "title": "Tobruk and El Alamein (Australia in the War of 1939–1945, Series 1: Army, Vol. III)",
+    "author": "Barton Maughan",
+    "publisher": "Australian War Memorial",
+    "year": "1966",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Australian official history: relief of the 9th Australian Division from Tobruk, August–October 1941."
+  },
+  {
+    "id": "g15a-031",
+    "type": "book",
+    "title": "China's War with Japan, 1937–1945: The Struggle for Survival",
+    "author": "Rana Mitter",
+    "publisher": "Allen Lane",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "China's situation in autumn 1941, the Changsha battles, Chongqing and dependence on the Burma Road."
+  },
+  {
+    "id": "g15a-032",
+    "type": "book",
+    "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality",
+    "author": "Selim Deringil",
+    "publisher": "Cambridge University Press",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "The Clodius trade agreement of 9 October 1941, chrome diplomacy, Turkey's balancing between Britain and Germany; historian's interpretation."
+  },
+  {
+    "id": "g15a-033",
+    "type": "book",
+    "title": "The Evasive Neutral: Germany, Britain, and the Quest for a Turkish Alliance in the Second World War",
+    "author": "Frank G. Weber",
+    "publisher": "University of Missouri Press",
+    "year": "1979",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "German–Turkish economic negotiations, Papen's diplomacy, British reactions and chrome."
+  },
+  {
+    "id": "g15a-034",
+    "type": "book",
+    "title": "Türk Dış Politikası: Kurtuluş Savaşından Bugüne Olgular, Belgeler, Yorumlar, Cilt I: 1919–1980",
+    "author": "Baskın Oran (ed.)",
+    "publisher": "İletişim Yayınları",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Turkish foreign policy 1939–1945: alliance with Britain, the 1941 friendship treaty with Germany, chrome trade."
+  },
+  {
+    "id": "g15a-035",
+    "type": "book",
+    "title": "War and Revolution in Yugoslavia, 1941–1945: The Chetniks",
+    "author": "Jozo Tomasevich",
+    "publisher": "Stanford University Press",
+    "year": "1975",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "The 1941 uprising in Serbia, the Užice zone, Tito–Mihailović talks at Brajići."
+  },
+  {
+    "id": "g15a-036",
+    "type": "book",
+    "title": "France: The Dark Years, 1940–1944",
+    "author": "Julian Jackson",
+    "publisher": "Oxford University Press",
+    "year": "2001",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Communist armed attacks of autumn 1941 (Nantes, Bordeaux) and de Gaulle's broadcast of late October 1941."
+  },
+  {
+    "id": "g15a-037",
+    "type": "book",
+    "title": "The Soviet Home Front, 1941–1945: A Social and Economic History of the USSR in World War II",
+    "author": "John Barber and Mark Harrison",
+    "publisher": "Longman",
+    "year": "1991",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Evacuation of industry to the east in 1941 and civilian mobilisation."
+  },
+  {
+    "id": "g15a-038",
+    "type": "book",
+    "title": "Shostakovich: A Life",
+    "author": "Laurel E. Fay",
+    "publisher": "Oxford University Press",
+    "year": "2000",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Shostakovich's evacuation from Leningrad and arrival in Kuibyshev with the unfinished Seventh Symphony."
+  },
+  {
+    "id": "g15a-039",
+    "type": "book",
+    "title": "The Kremlin Letters: Stalin's Wartime Correspondence with Churchill and Roosevelt",
+    "author": "David Reynolds and Vladimir Pechatnov (eds.)",
+    "publisher": "Yale University Press",
+    "year": "2018",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "The First Moscow Protocol and Roosevelt's message of 30 October 1941 offering $1 billion in Lend-Lease aid."
+  },
+  {
+    "id": "g15a-040",
+    "type": "book",
+    "title": "Arctic Convoys 1941–1945",
+    "author": "Richard Woodman",
+    "publisher": "John Murray",
+    "year": "1994",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "The early Arctic convoys, including PQ-1's arrival at Archangel."
+  },
+  {
+    "id": "g15a-041",
+    "type": "book",
+    "title": "Germany and the Second World War, Vol. IV: The Attack on the Soviet Union",
+    "author": "Horst Boog et al. (Militärgeschichtliches Forschungsamt)",
+    "publisher": "Clarendon Press",
+    "year": "1998",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "German official-history account of Typhoon, the southern front, Leningrad and the Crimea."
+  },
+  {
+    "id": "g15a-042",
+    "type": "book",
+    "title": "The Viaz'ma Catastrophe, 1941: The Red Army's Disastrous Stand against Operation Typhoon",
+    "author": "Lev Lopukhovsky",
+    "publisher": "Helion",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Soviet dispositions, the Vyazma encirclement and estimates of Soviet losses."
+  },
+  {
+    "id": "g15a-043",
+    "type": "book",
+    "title": "Fateful Choices: Ten Decisions That Changed the World, 1940–1941",
+    "author": "Ian Kershaw",
+    "publisher": "Allen Lane",
+    "year": "2007",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Japan's road to war in autumn 1941 and Roosevelt's undeclared war in the Atlantic."
+  },
+  {
+    "id": "g15a-044",
+    "type": "book",
+    "title": "Türkiye'de Millî Şef Dönemi (1938–1945)",
+    "author": "Cemil Koçak",
+    "publisher": "Yurt Yayınları",
+    "year": "1986",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "İnönü-era domestic and foreign policy, the National Defence Law and the wartime economy."
+  },
+  {
+    "id": "g15a-045",
+    "type": "book",
+    "title": "Hitler vs. Roosevelt: The Undeclared Naval War",
+    "author": "Thomas A. Bailey and Paul B. Ryan",
+    "publisher": "Free Press",
+    "year": "1979",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "The US–German naval clashes of autumn 1941, Kearny and Reuben James, Hitler's orders to avoid incidents."
+  },
+  {
+    "id": "g15a-046",
+    "type": "book",
+    "title": "Hitler's U-Boat War: The Hunters, 1939–1942",
+    "author": "Clay Blair",
+    "publisher": "Random House",
+    "year": "1996",
+    "url": "",
+    "months": [
+      "1941-10"
+    ],
+    "note": "Wolf-pack attack on convoy SC-48, U-568 and Kearny, U-552 and Reuben James, U-boats sent to the Mediterranean."
+  }
+]

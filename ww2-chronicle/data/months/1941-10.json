@@ -1,0 +1,712 @@
+{
+  "id": "1941-10",
+  "year": 1941,
+  "month": 10,
+  "theaters": [
+    "europe-east",
+    "home-front",
+    "atlantic",
+    "pacific",
+    "china",
+    "africa",
+    "mediterranean",
+    "resistance",
+    "diplomacy",
+    "holocaust",
+    "turkey"
+  ],
+  "en": {
+    "title": "Typhoon: Moscow in Peril",
+    "dek": "Hitler's drive on Moscow traps whole Soviet armies and panics the capital, but Stalin stays and the mud slows the Germans; Tojo takes power in Japan and US warships are torpedoed.",
+    "summary": [
+      "October 1941 opened with the most dangerous German offensive of the war so far. On 2 October Army Group Centre launched Operation Typhoon, the drive on Moscow. Within a week German armour had closed two gigantic pockets around Vyazma and Bryansk, trapping most of three Soviet fronts. Germany claimed some 670,000 prisoners, and for a few days the road to Moscow lay almost open. On 15–16 October, as government offices and embassies began to leave for Kuibyshev on the Volga, panic swept the capital. But Stalin stayed, a state of siege restored order from 20 October, and Georgy Zhukov, now in command of the Western Front, scraped together a new line of defence. Rain and melting snow turned the roads into deep mud, and by the end of the month the German advance had slowed to a crawl, at its closest point less than 100 kilometres from the Kremlin.",
+      "Leningrad held out under siege, supplied only across Lake Ladoga, while in the south the Germans took Kharkov on 24 October and broke into the Crimea. In Tokyo, Prince Konoe resigned and General Tojo Hideki became prime minister on 18 October, bringing Japan a step closer to war with the United States. In the North Atlantic the undeclared naval war between America and Germany claimed its first US lives: the destroyer Kearny was torpedoed on 17 October and the Reuben James was sunk on 31 October. Britain built up its army in Egypt for an offensive to relieve Tobruk, China held on after beating back a Japanese thrust at Changsha, and armed resistance spread in occupied Europe. Turkey, allied to Britain but bound to Germany by a friendship treaty, signed a trade agreement with Berlin on 9 October that promised German industry Turkish chrome ore from 1943."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-10-01",
+        "text": "In Moscow, Britain's Lord Beaverbrook, the American envoy Averell Harriman and Soviet foreign minister Vyacheslav Molotov sign the First Moscow Protocol: Britain and the US promise large monthly deliveries of aircraft, tanks and raw materials to the USSR until June 1942."
+      },
+      {
+        "date": "1941-10-01",
+        "text": "Finnish troops capture Petrozavodsk, the capital of Soviet Karelia on Lake Onega. In besieged Leningrad, bread rations are cut again as all supplies must now cross Lake Ladoga."
+      },
+      {
+        "date": "1941-10-02",
+        "text": "Operation Typhoon: Army Group Centre opens its main offensive towards Moscow, two days after Guderian's Panzer Group 2 attacked further south. Hitler's order of the day calls it the last great decisive battle of the year."
+      },
+      {
+        "date": "1941-10-03",
+        "text": "Guderian's tanks roll into Orel, far behind the Soviet front. In Berlin's Sportpalast, Hitler tells a mass audience that the enemy in the East is already broken and will never rise again."
+      },
+      {
+        "date": "1941-10-06",
+        "text": "German troops take Bryansk, cutting off most of the Soviet Bryansk Front in two pockets. That night the first snow falls on the central front."
+      },
+      {
+        "date": "1941-10-07",
+        "text": "Panzer Groups 3 and 4 meet at Vyazma, closing a ring around large parts of the Western and Reserve Fronts. General Georgy Zhukov, summoned from Leningrad by Stalin, reaches Moscow."
+      },
+      {
+        "date": "1941-10-09",
+        "text": "In Ankara, Turkey and Germany sign a trade agreement negotiated by the German diplomat Carl Clodius; Turkey promises chrome ore from 1943. In Berlin, Reich press chief Otto Dietrich tells journalists that the war in the East has been decided."
+      },
+      {
+        "date": "1941-10-10",
+        "text": "Stalin appoints Zhukov commander of the Western Front, now merged with the remnants of the Reserve Front; Ivan Konev becomes his deputy."
+      },
+      {
+        "date": "1941-10-11",
+        "text": "PQ-1, the first of the numbered Allied Arctic convoys, reaches Archangel with war supplies for the Soviet Union."
+      },
+      {
+        "date": "1941-10-12",
+        "text": "At his villa in Ogikubo, Tokyo, Prime Minister Konoe Fumimaro fails to persuade War Minister Tojo Hideki to accept a troop withdrawal from China as the price of a deal with the United States."
+      },
+      {
+        "date": "1941-10-14",
+        "text": "German Panzer Group 3 captures Kalinin (today's Tver) on the upper Volga, north-west of Moscow."
+      },
+      {
+        "date": "1941-10-15",
+        "text": "The State Defence Committee orders government bodies, most people's commissariats (ministries) and the foreign embassies to evacuate to Kuibyshev (today's Samara) on the Volga."
+      },
+      {
+        "date": "1941-10-16",
+        "text": "Panic in Moscow: the metro does not open, many offices and factories shut, and crowds besiege the railway stations and the roads leading east. In Tokyo, Konoe's cabinet resigns."
+      },
+      {
+        "date": "1941-10-16",
+        "text": "The Black Sea Fleet completes the evacuation of Odessa's defenders to the Crimea, and Romanian troops enter the city. South-east of Leningrad, German forces begin a drive on Tikhvin to cut the rail link that feeds the Ladoga supply route."
+      },
+      {
+        "date": "1941-10-17",
+        "text": "A German U-boat torpedoes the US destroyer Kearny south-west of Iceland while it defends convoy SC-48; 11 American sailors die. The same day the US House of Representatives votes to allow the arming of American merchant ships."
+      },
+      {
+        "date": "1941-10-17",
+        "text": "The Soviet high command creates the Kalinin Front under Ivan Konev to hold the northern approaches to Moscow. On the Sea of Azov, German troops take Taganrog."
+      },
+      {
+        "date": "1941-10-18",
+        "text": "General Tojo Hideki becomes prime minister of Japan while keeping the War Ministry; Togo Shigenori becomes foreign minister. In Tokyo, police arrest the Soviet spy Richard Sorge."
+      },
+      {
+        "date": "1941-10-18",
+        "text": "German troops take Mozhaisk and Maloyaroslavets on the Mozhaisk defence line west of Moscow. In the Crimea, Manstein's 11th Army begins its assault on the Soviet positions at Ishun."
+      },
+      {
+        "date": "1941-10-19",
+        "text": "The State Defence Committee declares a state of siege in Moscow and its surroundings from 20 October and entrusts the defence of the capital to Zhukov."
+      },
+      {
+        "date": "1941-10-20",
+        "text": "In Nantes, French communist resisters shoot dead the local German military commander, Lieutenant-Colonel Karl Hotz; a German official is killed in Bordeaux the next day."
+      },
+      {
+        "date": "1941-10-21",
+        "text": "Force K, the British cruisers Aurora and Penelope with two destroyers, arrives at Malta to strike at Axis convoys bound for Libya."
+      },
+      {
+        "date": "1941-10-24",
+        "text": "The German 6th Army captures Kharkov, one of the largest cities of the USSR, after its main factories have been evacuated east."
+      },
+      {
+        "date": "1941-10-27",
+        "text": "In his Navy Day address, President Roosevelt tells Americans that 'the shooting has started' in the Atlantic. West of Moscow, the town of Volokolamsk falls to the Germans."
+      },
+      {
+        "date": "1941-10-28",
+        "text": "In the Crimea, Manstein's troops break through the Ishun positions after ten days of fighting and push into the open steppe of the peninsula."
+      },
+      {
+        "date": "1941-10-29",
+        "text": "Visiting his old school, Harrow, Winston Churchill urges the boys never to give in. Guderian's spearhead reaches the outskirts of Tula but cannot take the city."
+      },
+      {
+        "date": "1941-10-30",
+        "text": "The defence of Sevastopol, the Black Sea Fleet's main base, begins as German troops approach. Roosevelt offers Stalin $1 billion of Lend-Lease supplies, free of interest."
+      },
+      {
+        "date": "1941-10-31",
+        "text": "U-552 sinks the US destroyer Reuben James in the North Atlantic while it escorts convoy HX-156; about 100 of her crew are lost. She is the first US Navy warship sunk in the war."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Operation Typhoon: The Cauldrons of Vyazma and Bryansk",
+        "paragraphs": [
+          "After the capture of Kiev in September, Hitler turned his armies back towards the Soviet capital. His Directive No. 35 of 6 September had ordered Army Group Centre, under Field Marshal Fedor von Bock, to destroy the Soviet forces in front of Moscow before winter. For this last effort of the year Bock received tanks from the north and the south, so that three of the four panzer groups (large armoured formations) on the Eastern Front now stood under one command: Heinz Guderian's in the south, Erich Hoepner's in the centre and Hermann Hoth's (from 5 October Georg-Hans Reinhardt's) in the north. With the 2nd, 4th and 9th Armies, the attack force numbered about 1.9 million men and well over a thousand tanks, supported by Albert Kesselring's air fleet. The operation was code-named Typhoon.",
+          "Facing them stood three Soviet 'fronts' (army groups): the Western Front under Ivan Konev, the Reserve Front under Marshal Semyon Budyonny and the Bryansk Front under Andrei Yeremenko, with roughly 1.25 million men. On paper this was a large force. In reality many divisions were newly raised, under strength and short of tanks, anti-tank guns and radios, after the disasters of the summer. The Soviet command expected the main blow to come straight down the Smolensk–Moscow highway and had built its defensive belts accordingly. Instead, the German armour struck at the weak joints between armies and fronts, where no one commander was fully responsible.",
+          "Guderian moved first. On 30 September his Panzer Group 2 attacked from the area of Glukhov and Shostka, well to the south, and swung round the flank of the Bryansk Front. The speed of the advance stunned the defenders: on 3 October German tanks drove into Orel, a regional capital some 200 kilometres from their starting line, before it could be defended. On 6 October Bryansk fell from the rear, and the Soviet 3rd, 13th and 50th Armies found themselves cut off in two pockets. In German military slang such a pocket was a Kessel, a 'cauldron'.",
+          "The main assault began on 2 October. North and south of the Smolensk–Moscow highway, the panzer groups of Hoth and Hoepner broke through the Soviet lines and raced east in a giant pincer. On 7 October their spearheads met at Vyazma, a little over 200 kilometres west of Moscow. Inside the ring were the 19th, 20th, 24th and 32nd Armies and parts of others, under the overall command of General Mikhail Lukin. For about a week the encircled divisions tried to break out, and their stubborn resistance tied down many German divisions that were needed for the push on Moscow. Organised fighting in the Vyazma pocket ended in mid-October; in the Bryansk pockets it lasted until around 20 October, and thousands of soldiers slipped out through the forests.",
+          "The scale of the defeat was enormous. The German command announced some 670,000 prisoners from the two battles, and total Soviet losses in killed, wounded and captured are now estimated at up to a million men, though figures vary. On 9 October Reich press chief Otto Dietrich told foreign journalists that the war in the East had in effect been decided. But German supply lines were stretched to breaking point, fuel was short and the infantry were exhausted. The first snow fell on the night of 6–7 October and soon melted; then the autumn rains came. Bock had won one of the largest encirclement battles in history, but the road to Moscow was about to turn into a swamp."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Zhukov, the Mozhaisk Line and the Mud",
+        "paragraphs": [
+          "With the fronts west of Moscow shattered, Stalin turned to the general he trusted most in a crisis. Georgy Zhukov had stabilised the defence of Leningrad in September; now he was flown back to Moscow, arriving on 7 October, and sent straight out to find out what was left of the front. What he found was alarming: between the German spearheads and the capital there were only scattered units. On 10 October Zhukov took command of a new Western Front, formed from the remains of the Western and Reserve Fronts. His task was brutally simple: gather every soldier, gun and tank that could be found and put them into a line before the Germans arrived.",
+          "That line was the Mozhaisk defence line, begun in the summer about 100–120 kilometres west of Moscow. It ran from Volokolamsk in the north through Mozhaisk and Maloyaroslavets to Kaluga, with four 'fortified districts' of bunkers, anti-tank ditches and minefields. In early October it was only partly finished and very thinly held. Into the gaps went whatever the Soviet command could find: reserve divisions, tank brigades, cadets from the military schools of Podolsk, and the first divisions brought by rail from Siberia and the Far East. On the historic battlefield of Borodino, where the Russian army had fought Napoleon in 1812, a rifle division just arrived from the Far East held off German attacks for several days in mid-October.",
+          "The Germans kept coming, but they were also spreading out. In the north, Panzer Group 3 turned towards Kalinin (Tver), which it took on 14 October, hoping to link up with Army Group North. On 17 October the Soviet command set up a new Kalinin Front under Ivan Konev, whose counter-attacks held the Germans there. In the centre, Mozhaisk and Maloyaroslavets fell on 18 October, breaching the line. Further north, Konstantin Rokossovsky's 16th Army fought for Volokolamsk, which fell on 27 October. Yet each advance cost the Germans more men and machines, and the Red Army, though badly battered, did not collapse again.",
+          "In the south, Guderian's advance up the highway from Orel ran into a new kind of resistance. Near Mtsensk, from 6 October, a tank brigade under Colonel Mikhail Katukov used ambushes by its T-34 tanks to maul the leading 4th Panzer Division. Guderian himself was shaken by the superiority of the Soviet tank, with its wide tracks, sloping armour and powerful gun. When his spearhead finally reached the old arms-making city of Tula on 29–30 October, it was met by the remains of the 50th Army, NKVD troops, anti-aircraft guns firing at ground targets and a regiment of armed workers. Tula held.",
+          "Over everything lay the mud. Russians call the muddy seasons of spring and autumn the rasputitsa, the time of 'roadlessness'. From mid-October rain and melting snow turned dirt roads into knee-deep bogs. Trucks sank to their axles; tanks, tractors and horses dragged guns along at walking pace, and ammunition, fuel and food could not keep up with the front. The Soviets suffered too, but they were falling back towards their own railways and the great rail hub of Moscow. By the end of October Bock's offensive had ground to a halt along a line from Kalinin through Volokolamsk and the Nara River to Tula. The Germans settled down to wait for the frost to harden the ground; Zhukov used every day to bring up reinforcements."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Moscow's Days of Panic, and Life Behind the Lines",
+        "paragraphs": [
+          "On 15 October, with German troops at Mozhaisk and Kalinin, the State Defence Committee (GKO), the small war cabinet chaired by Stalin, ordered the evacuation of Moscow. The Supreme Soviet, the government, most people's commissariats (ministries) and the foreign embassies were to move to Kuibyshev (today's Samara) on the Volga, some 850 kilometres south-east of Moscow. The decree even said that Stalin himself would leave the next day or later, 'depending on the situation', and it told the security police to prepare key factories and installations for demolition if the enemy reached the gates of the city. That evening Foreign Minister Molotov told the ambassadors of Britain, the United States and other countries to board a special train for Kuibyshev.",
+          "The news could not be kept secret, and on 16 October Moscow panicked. For the only time in its history the metro did not open. Many factories and offices shut their doors; some managers and officials loaded their cars and fled, leaving workers unpaid. Shops were looted, crowds besieged the railway stations, and a stream of cars, carts and people on foot moved east along the Entuziastov Highway, the road to Gorky. Smoke rose from chimneys and courtyards as offices burned their files, and flakes of ash drifted over the streets. For a day or two, public order in the capital of the Soviet Union came close to breaking down.",
+          "Stalin did not leave. A special train and aircraft stood ready, but after hesitating he decided to stay in the Kremlin, and the news that he was still in Moscow spread through the city. On 19 October the GKO proclaimed a state of siege, the harshest form of martial law, from the next day. It entrusted the defence of the capital to Zhukov, imposed a curfew from midnight to 5 a.m., and ordered that anyone disturbing public order be handed over to military tribunals. Patrols appeared on the streets and the panic died down within days. Meanwhile hundreds of thousands of Muscovites, most of them women and teenagers, dug anti-tank ditches and trenches on the approaches to the city, and new volunteer battalions were formed in the factories.",
+          "Far to the east, Kuibyshev became the Soviet Union's reserve capital. Ministries, diplomats and even the Bolshoi Theatre company settled there, and the composer Dmitri Shostakovich, flown out of Leningrad at the start of the month, arrived with the unfinished score of his Seventh Symphony. The great transfer of industry continued: in the second half of 1941 more than 1,500 factories were dismantled and moved by rail to the Volga, the Urals, Siberia and Central Asia. The Kharkov tank works that built the T-34 went to Nizhny Tagil in the Urals. In Germany, by contrast, the propaganda machine celebrated victory too early. On 3 October Hitler told a crowd in Berlin's Sportpalast that the enemy in the East was broken and would never rise again; as the mud held the army fast, the mood at home became more uncertain. In Britain, sympathy for the Russians ran high, and Clementine Churchill launched a Red Cross Aid to Russia Fund that autumn.",
+          "In occupied Europe, resistance was turning into armed struggle. In Serbia, the uprising that had begun in the summer created a liberated zone around the town of Užice, held by Josip Broz Tito's communist Partisans, with its own rifle factory. The royalist Chetnik officers of Colonel Draža Mihailović fought in the same region, but when Tito and Mihailović met at Brajići in late October they could not agree; soon their movements would be fighting each other. In France, communist resisters shot dead Lieutenant-Colonel Karl Hotz, the German military commander of Nantes, on 20 October, and a German official in Bordeaux the next day. Speaking on the BBC a few days later, General de Gaulle said that it was justified for Frenchmen to kill Germans, but ordered them, for tactical reasons, not to do so in occupied France for the time being."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Leningrad Holds as the South Gives Way",
+        "paragraphs": [
+          "Leningrad had been cut off by land since 8 September, when German troops reached Lake Ladoga at Shlisselburg. Hitler had decided not to storm the city but to surround it and wait, and he sent much of Army Group North's armour south for the attack on Moscow. North of the city, the Finns had stopped close to their old frontier on the Karelian Isthmus, while further east they pushed to the Svir River and took Petrozavodsk on 1 October. Leningrad's only link with the rest of the country was now Lake Ladoga: supplies came by rail to the eastern shore and were then ferried across the lake by boats and barges, often in autumn storms and under air attack, to the small harbour of Osinovets. A few transport aircraft added what they could. On 1 October the bread ration was cut again, to 400 grams a day for workers and 200 grams for everyone else.",
+          "The city fought on. The great Kirov works, only a few kilometres from the front line, kept repairing and building tanks, while the heavy guns of the Baltic Fleet, moored in the Neva and at Kronstadt, fired on German positions. Between broadcasts, Leningrad radio transmitted the steady tick of a metronome so that listeners knew the city was still alive, and the poet Olga Berggolts became one of the voices of the besieged city. Soviet troops clung to a tiny bridgehead on the far bank of the Neva, the 'Nevsky Pyatachok' (Neva patch), hoping to break the ring from inside. Their attacks in October failed, but they tied down German troops that could not be sent elsewhere.",
+          "On 16 October Army Group North opened a new offensive, eastwards towards the railway town of Tikhvin. Its aim was to cut the railway that carried supplies to the Ladoga shore and to link up with the Finns on the Svir, which would close a second, wider ring around Leningrad. Tikhvin sat on the only railway that brought goods from the Soviet interior towards the lake; if it fell, supplies for Leningrad would have to be hauled over far longer and slower routes through the forests. Through forests and swamps, in rain and early frost, the German divisions pushed slowly forward. The fate of this drive, and with it the fate of the Ladoga lifeline, would be decided in November.",
+          "In the south, the German armies kept rolling. In the first days of October Ewald von Kleist's 1st Panzer Group broke through behind the Soviet 9th and 18th Armies near the Sea of Azov and trapped large parts of them; Germany claimed some 100,000 prisoners. Kleist's tanks then took Mariupol and, on 17 October, Taganrog, and headed for Rostov-on-Don, the gateway to the Caucasus and its oil. Further north, the German 6th Army advanced into the eastern Ukraine and captured Kharkov, the USSR's great industrial and railway centre, on 24 October after several days of fighting. As in the Donbas coal and steel region, the Soviets had moved or wrecked much of the city's industry before it fell.",
+          "Odessa, besieged by the Romanian army since August, was given up in good order: between 1 and 16 October the Black Sea Fleet shipped its defenders, the Separate Coastal Army, to the Crimea, and Romanian troops entered the city on 16 October. The Crimea was now the prize. Hitler wanted it both as a springboard to the Caucasus and to stop Soviet bombers from using its airfields against the Romanian oilfields. Erich von Manstein's 11th Army had forced the Perekop isthmus in September; on 18 October it attacked the Soviet positions at Ishun and, after ten days of hard fighting, broke through into the open steppe. Soviet troops fell back towards Kerch and the naval fortress of Sevastopol, whose defence began on 30 October. It would hold out for eight months."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "The Undeclared War in the Atlantic",
+        "paragraphs": [
+          "The United States was not at war, but its navy was fighting. American troops had landed in Iceland in July, and since mid-September US destroyers had been escorting fast convoys from Newfoundland to a meeting point south of Iceland, where British warships took over. After a U-boat fired at the destroyer Greer on 4 September, Roosevelt had ordered the navy to attack Axis submarines and raiders on sight in the waters that he defined as vital to American defence. Historians call this autumn the 'undeclared war': American sailors were now hunting German U-boats and being hunted by them, while Congress and the public still argued about whether the country should enter the war.",
+          "On the night of 16–17 October a 'wolf pack', a group of U-boats attacking together, fell on the slow convoy SC-48 south-west of Iceland and sank several merchant ships. Five American destroyers were rushed from Iceland to help. In the early hours of 17 October a torpedo from U-568 struck the destroyer USS Kearny. The ship did not sink: her crew kept her afloat and she limped back to Iceland under her own power. But 11 American sailors were killed, the first US Navy men to die at German hands in the war. That same day the House of Representatives voted to let American merchant ships carry guns, a first step towards repealing key parts of the Neutrality Act of 1939.",
+          "Roosevelt used the incident to prepare Americans for a wider war. In his Navy Day address on 27 October he declared that America had been attacked and that 'the shooting has started'. He also claimed to possess a secret German map dividing Latin America into Nazi-controlled states; historians now generally believe that this document was forged by British intelligence to sway American opinion. In early November the Senate followed the House, and American merchant ships were soon allowed to sail armed into war zones and to British ports. Isolationists protested, but the tide of opinion was slowly turning.",
+          "On 31 October the U-boat war struck again. The old four-funnelled destroyer USS Reuben James, escorting the eastbound convoy HX-156, was torpedoed by U-552 under Erich Topp. The torpedo set off her forward magazine, and the ship broke apart and sank within minutes. About 100 of her crew were lost; only 44 were rescued. She was the first US Navy warship sunk in the Second World War, and the folk singer Woody Guthrie soon turned her loss into a song. Hitler, busy in Russia, still wanted to avoid open war with the United States and had ordered his U-boats not to provoke it, but at sea, at night, such orders were hard to keep.",
+          "The Atlantic also carried the West's first large-scale help to the Soviet Union. On 1 October Lord Beaverbrook for Britain and Averell Harriman for the United States signed the First Moscow Protocol, promising Stalin hundreds of aircraft and tanks every month, together with aluminium, rubber and other materials, until June 1942. Convoys sailed from Iceland round the North Cape of Norway to Archangel; PQ-1, the first of the numbered Arctic convoys, arrived there on 11 October. On 30 October Roosevelt told Stalin that the United States would provide $1 billion of Lend-Lease supplies, with no interest to pay. The aid was still small compared with the Soviet Union's needs, but it was a political signal: Moscow would not fight alone."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Chooses a General; China Holds On",
+        "paragraphs": [
+          "Japan entered October with a deadline hanging over it. After Japanese troops occupied southern French Indochina in July, the United States had frozen Japanese assets and, together with Britain and the Dutch East Indies, cut off Japan's oil, most of which came from America. An Imperial Conference on 6 September had decided that if diplomacy had not secured Japan's demands by early October, the country would decide on war with the United States, Britain and the Netherlands. Prime Minister Prince Konoe Fumimaro hoped to break the deadlock by meeting Roosevelt in person, but on 2 October Secretary of State Cordell Hull replied that a summit could only follow agreement on basic principles, above all the withdrawal of Japanese troops from China.",
+          "China was the heart of the matter. Japan had been fighting there since 1937, and the army refused to give up what it had won at such cost. To the generals, withdrawal meant throwing away the sacrifice of the soldiers who had died there. On 12 October Konoe met the key ministers at his villa in Ogikubo, on the edge of Tokyo. War Minister General Tojo Hideki insisted that there could be no withdrawal from China, while the navy, unwilling to admit openly that it doubted it could beat the United States, left the decision to the prime minister. Unable either to make peace or to choose war, Konoe resigned with his whole cabinet on 16 October.",
+          "His successor was the very man who had blocked him. On the advice of Kido Kōichi, the Lord Keeper of the Privy Seal and the emperor's closest adviser, Emperor Hirohito appointed Tojo prime minister on 18 October. Kido's reasoning was that only a loyal, disciplined general could restrain the army if a way to peace was found, and the emperor asked the new government to re-examine the September decision 'with a clean slate'. Tojo, a former chief of staff of the Kwantung Army in Manchuria, nicknamed 'the Razor' for his sharp and efficient mind, kept the War Ministry and also took the Home Ministry. The career diplomat Togo Shigenori became foreign minister. The review began at once, but the deadline for war had only been postponed.",
+          "The same week Tokyo police arrested Richard Sorge, a German journalist who was in fact a Soviet military intelligence agent, and his Japanese partner Ozaki Hotsumi, who had moved in Konoe's circle. Sorge had reported to Moscow that Japan would not attack the Soviet Union in 1941 but would turn south. Historians still debate how much weight Stalin gave to his reports, but in the autumn the Soviet command did move a number of divisions from the Far East to the defence of Moscow. Meanwhile Admiral Yamamoto Isoroku, commander of Japan's Combined Fleet, was pressing the Naval General Staff, reportedly with a threat to resign, to accept his plan for a surprise carrier strike on the US Pacific Fleet at Pearl Harbor.",
+          "In China itself the war had settled into a long, exhausting stalemate. In September the Japanese 11th Army under General Anami Korechika had struck south towards Changsha, the capital of Hunan province. Its troops reached the outskirts of the city at the end of the month but, harried by Chinese counter-attacks and short of supplies, pulled back in early October. General Xue Yue's forces claimed a major victory, and the Nationalist government of Chiang Kai-shek in Chongqing made the most of it. China still depended on the long Burma Road for foreign supplies, and in Burma the pilots of Claire Chennault's American Volunteer Group, later famous as the 'Flying Tigers', were training to defend it. Chiang watched the talks between Tokyo and Washington anxiously, fearing a deal made at China's expense."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "North Africa: The Build-Up to Crusader",
+        "paragraphs": [
+          "In the Western Desert both sides were gathering strength for a decisive blow. Since April the port of Tobruk, deep behind the Axis front in eastern Libya, had been besieged by Erwin Rommel's German and Italian troops. Its garrison, originally built around the 9th Australian Division, was supplied by warships and small craft that ran in at night from Alexandria, a dangerous route known as the 'Tobruk ferry'. At the insistence of the Australian government, most of the Australians were taken out by sea between August and October and replaced by the British 70th Division, the Polish Carpathian Brigade and a Czechoslovak battalion. The last relief run in October was cut short after air attack sank the fast minelayer HMS Latona, so one Australian battalion had to stay on.",
+          "In Egypt, General Sir Claude Auchinleck, the Commander-in-Chief Middle East since July, resisted Winston Churchill's constant pressure to attack early. After the failure of the summer offensive, Operation Battleaxe, he insisted on waiting until his forces were ready. In September the troops in the desert had been reorganised as the Eighth Army under General Sir Alan Cunningham, fresh from his victories over the Italians in East Africa. Through October new tanks arrived, among them British Crusaders and American M3 Stuarts, which the crews nicknamed 'Honeys', along with divisions from Britain, South Africa, New Zealand and India. Their plan, Operation Crusader, was to destroy Rommel's armour and relieve Tobruk; it was set for mid-November.",
+          "Rommel, whose command had been enlarged in August into Panzer Group Africa, was planning his own final assault on Tobruk for late November. His weakness was supply. Almost everything his army needed had to cross the Mediterranean from Italy to Tripoli or Benghazi and then travel hundreds of kilometres by road. British submarines and aircraft based on Malta, often guided by intelligence from decoded Axis signals, were sinking a growing share of these cargoes. On 21 October a new naval striking force arrived at Malta: Force K, the light cruisers Aurora and Penelope with two destroyers, sent to hunt Axis convoys by night.",
+          "The German high command took this threat to its North African supply line seriously. In the autumn Hitler ordered U-boats to pass through the Strait of Gibraltar into the Mediterranean, and by the end of the year he would also send a whole air fleet, Kesselring's Luftflotte 2, to Sicily to neutralise Malta. For the Allies, the coming battle mattered beyond the desert: a victory in Libya would protect Egypt and the Suez Canal, secure the Middle East and its oil, and show the Soviet Union and the United States that Britain could still take the offensive."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "PLACEHOLDER",
+        "paragraphs": [
+          "PLACEHOLDER"
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Chrome, Trade and a Careful Balance",
+      "paragraphs": [
+        "For Ankara, October 1941 was a month of anxious calculation. Turkey was bound to Britain by the Anglo-French-Turkish Treaty of Alliance of October 1939, yet it had stayed out of the war, and on 18 June 1941, four days before Germany invaded the Soviet Union, it had also signed a Treaty of Friendship and Non-Aggression with Germany. President İsmet İnönü, Prime Minister Refik Saydam and Foreign Minister Şükrü Saracoğlu followed the news from Russia with mixed feelings. A German victory at Moscow might free the Wehrmacht to turn south, towards the Caucasus, Iran and Turkey's own eastern frontier. A Soviet recovery, on the other hand, revived old fears of Russian ambitions in the Straits. Neither prospect was comforting, and the government's overriding aim was to keep Turkey out of the war whatever happened.",
+        "On 9 October Turkey and Germany signed a new trade agreement in Ankara. It had been negotiated for the German side by Carl Clodius, a senior economic diplomat of the German Foreign Office, and is usually called the Clodius Agreement. Germany was to deliver war materials and industrial goods that the Turkish army and economy badly needed, in exchange for Turkish agricultural products and raw materials. The most sensitive part concerned chromite, or chrome ore, which is essential for the hard, heat-resistant steel used in armour, guns and aircraft engines. Turkey was one of the world's main producers, and under agreements with Britain dating from January 1940 its chrome output was reserved for the British until the start of 1943. The Clodius Agreement therefore promised Germany chrome deliveries only from 1943, once those British rights had run out.",
+        "The deal was typical of Ankara's balancing act. It gave Germany a stake in good relations with Turkey without breaking any promise to Britain, and it pushed the key deliveries into a future in which the war might look very different. The British, who were themselves buying up Turkish goods to keep them out of German hands, a practice known as 'pre-emptive purchasing', disliked the agreement but accepted it. The German ambassador, Franz von Papen, presented it as proof of Turkish friendship, while the British ambassador, Sir Hughe Knatchbull-Hugessen, was assured that the alliance with Britain still stood. Under the Montreux Convention of 1936, Turkey kept the Straits closed to the warships of the countries at war.",
+        "This armed neutrality was expensive. With a large army kept under arms and imports disrupted by the war, prices rose and many goods became scarce. The government used the National Defence Law (Millî Korunma Kanunu) of January 1940 to control prices, requisition goods and direct production. Newspapers in Istanbul and Ankara followed the battle for Moscow day by day, while German and British propaganda competed for Turkish opinion through news bulletins, films and the press."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Today begins the last great decisive battle of this year.",
+        "speaker": "Adolf Hitler",
+        "role": "German dictator and Supreme Commander of the Wehrmacht",
+        "date": "1941-10-02",
+        "context": "Order of the day to the soldiers of the Eastern Front, read out to the troops as Operation Typhoon began (translation).",
+        "sourceIds": [
+          "g15a-014",
+          "g15a-001"
+        ]
+      },
+      {
+        "quote": "…the defence of the capital on the lines 100–120 kilometres west of Moscow is entrusted to the commander of the Western Front, General of the Army Comrade Zhukov.",
+        "speaker": "Joseph Stalin",
+        "role": "Chairman of the State Defence Committee (GKO)",
+        "date": "1941-10-19",
+        "context": "Opening of the State Defence Committee decree, issued over Stalin's signature, that placed Moscow under a state of siege from 20 October (translation).",
+        "sourceIds": [
+          "g15a-013",
+          "g15a-002"
+        ]
+      },
+      {
+        "quote": "The shooting has started. And history has recorded who fired the first shot.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1941-10-27",
+        "context": "Navy Day address, broadcast nationwide ten days after the torpedoing of USS Kearny.",
+        "sourceIds": [
+          "g15a-024",
+          "g15a-025"
+        ]
+      },
+      {
+        "quote": "Never give in, never give in, never, never, never, never—in nothing, great or small, large or petty—never give in except to convictions of honour and good sense.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1941-10-29",
+        "context": "Speech to the boys of Harrow School, his old school, during a visit to hear the school songs.",
+        "sourceIds": [
+          "g15a-026",
+          "g15a-027"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Operation Typhoon: Hitler's March on Moscow, October 1941 (2013)",
+        "point": "Stahel argues that the great victories at Vyazma and Bryansk hid a deeper German failure. Army Group Centre began Typhoon already worn down by the summer's fighting and short of vehicles, fuel and replacements, and its supply system could not sustain a deep advance. In his view the October mud did not so much cause the German failure before Moscow as expose weaknesses that were already there.",
+        "sourceIds": [
+          "g15a-001"
+        ]
+      },
+      {
+        "historian": "Rodric Braithwaite",
+        "work": "Moscow 1941: A City and Its People at War (2006)",
+        "point": "Drawing on diaries, memoirs and Soviet archives opened after 1991, Braithwaite shows that the panic of mid-October was a real, if brief, breakdown of public order, fed by the silence of the authorities and the flight of officials. He argues that Stalin's decision to stay, the harsh state of siege and the stubbornness of ordinary Muscovites together restored the city's will to resist.",
+        "sourceIds": [
+          "g15a-002"
+        ]
+      },
+      {
+        "historian": "Eri Hotta",
+        "work": "Japan 1941: Countdown to Infamy (2013)",
+        "point": "Hotta argues that Japan's leaders drifted into war less from confidence than from indecision: many of them, including Konoe and senior admirals, doubted that Japan could defeat the United States but would not say so openly. Tojo's appointment, meant to allow a fresh start, instead put at the head of the government a man bound to the army's refusal to leave China.",
+        "sourceIds": [
+          "g15a-016"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil describes Turkey's wartime diplomacy as an 'active neutrality': not passive fence-sitting but constant balancing between the great powers, in which trade, above all in chrome, served as a bargaining tool. The Clodius Agreement of October 1941 fits this pattern, offering Germany a future share of Turkish chrome while keeping faith with the British alliance.",
+        "sourceIds": [
+          "g15a-032"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1.9 million",
+        "label": "German soldiers in Army Group Centre at the start of Operation Typhoon"
+      },
+      {
+        "value": "≈ 1.25 million",
+        "label": "Soviet troops of the Western, Reserve and Bryansk Fronts facing them"
+      },
+      {
+        "value": "≈ 670,000",
+        "label": "Prisoners claimed by Germany in the Vyazma and Bryansk pockets; total Soviet losses there are estimated at up to about a million (figures vary)"
+      },
+      {
+        "value": "100–120 km",
+        "label": "Distance west of Moscow of the line whose defence the state of siege decree entrusted to Zhukov"
+      },
+      {
+        "value": "> 1,500",
+        "label": "Soviet factories dismantled and moved east between July and December 1941"
+      },
+      {
+        "value": "11",
+        "label": "US sailors killed when USS Kearny was torpedoed on 17 October"
+      },
+      {
+        "value": "≈ 100",
+        "label": "Crew of USS Reuben James lost on 31 October; 44 men survived"
+      }
+    ],
+    "whyItMatters": "October 1941 was the month in which the Soviet Union came closest to collapse, and did not collapse. At Vyazma and Bryansk the Wehrmacht won perhaps its greatest encirclement victory, and for a few days Moscow itself seemed lost. Yet the Soviet state held together: Stalin stayed, order was restored, Zhukov built a new front, and reinforcements kept arriving while mud and overstretched supply lines wore down the German advance. The pause gave the Red Army time to prepare for the winter battles to come. Elsewhere, the world moved closer to a truly global war: Tojo's appointment brought Japan to the edge of conflict with the United States, and American sailors were already dying in the Atlantic. Turkey, meanwhile, showed how a neutral could survive by balancing carefully between the giants."
+  },
+  "tr": {
+    "title": "Tayfun: Tehlikedeki Moskova",
+    "dek": "Hitler'in Moskova taarruzu koca Sovyet ordularını kuşatıp başkenti paniğe sürükler; ama Stalin kentten ayrılmaz ve çamur Almanları yavaşlatır. Japonya'da Tojo iktidara gelir, ABD savaş gemileri torpillenir.",
+    "summary": [
+      "Ekim 1941, savaşın o güne dek gördüğü en tehlikeli Alman taarruzuyla başladı. 2 Ekim'de Merkez Ordular Grubu, Moskova'yı hedefleyen Tayfun Harekâtı'nı başlattı. Bir hafta içinde Alman zırhlı birlikleri Vyazma ve Bryansk çevresinde iki dev kuşatma çemberini kapatarak üç Sovyet cephesinin büyük bölümünü tuzağa düşürdü. Almanya yaklaşık 670.000 esir aldığını duyurdu ve birkaç gün boyunca Moskova yolu neredeyse açık kaldı. 15-16 Ekim'de devlet daireleri ve büyükelçilikler Volga kıyısındaki Kuybişev'e taşınmaya başlayınca başkenti panik sardı. Ama Stalin Moskova'dan ayrılmadı; 20 Ekim'den itibaren uygulanan kuşatma hâli düzeni yeniden sağladı ve Batı Cephesi'nin komutasını alan Georgi Jukov yeni bir savunma hattını apar topar kurdu. Yağmur ve eriyen kar yolları derin bir çamur deryasına çevirdi; ay sonunda Alman ilerleyişi ağır aksak bir yürüyüşe dönmüştü ve en yakın noktada Kremlin'e 100 kilometreden az bir mesafede duruyordu.",
+      "Kuşatma altındaki Leningrad, yalnızca Ladoga Gölü üzerinden beslenerek direnmeyi sürdürdü; güneyde ise Almanlar 24 Ekim'de Harkov'u aldı ve Kırım'a girdi. Tokyo'da Prens Konoe istifa etti, 18 Ekim'de General Tojo Hideki başbakan oldu ve Japonya ABD ile savaşa bir adım daha yaklaştı. Kuzey Atlantik'te Amerika ile Almanya arasındaki ilan edilmemiş deniz savaşı ilk Amerikalı kurbanlarını verdi: muhrip Kearny 17 Ekim'de torpillendi, Reuben James ise 31 Ekim'de batırıldı. İngiltere, Tobruk'u kurtaracak bir taarruz için Mısır'daki ordusunu güçlendirdi; Çin, Changsha'ya yönelen bir Japon saldırısını püskürttükten sonra direnişini sürdürdü; işgal altındaki Avrupa'da silahlı direniş yayıldı. İngiltere'nin müttefiki olan ama Almanya'ya da bir dostluk antlaşmasıyla bağlı bulunan Türkiye, 9 Ekim'de Berlin'le bir ticaret anlaşması imzaladı; anlaşma Alman sanayisine 1943'ten itibaren Türk kromu vaat ediyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-10-01",
+        "text": "Moskova'da İngiltere adına Lord Beaverbrook, ABD adına Averell Harriman ve Sovyet Dışişleri Bakanı Vyaçeslav Molotov Birinci Moskova Protokolü'nü imzalar: İngiltere ve ABD, Haziran 1942'ye kadar SSCB'ye her ay büyük miktarda uçak, tank ve hammadde göndermeyi taahhüt eder."
+      },
+      {
+        "date": "1941-10-01",
+        "text": "Fin birlikleri, Onega Gölü kıyısındaki Sovyet Karelyası'nın başkenti Petrozavodsk'u ele geçirir. Kuşatma altındaki Leningrad'da, bütün ikmalin artık Ladoga Gölü'nü aşmak zorunda olduğu bir sırada ekmek tayınları yeniden düşürülür."
+      },
+      {
+        "date": "1941-10-02",
+        "text": "Tayfun Harekâtı: Merkez Ordular Grubu, Guderian'ın 2. Panzer Grubu'nun daha güneyde saldırıya geçmesinden iki gün sonra Moskova yönündeki ana taarruzunu başlatır. Hitler'in günlük emri bunu yılın son büyük ve belirleyici muharebesi olarak niteler."
+      },
+      {
+        "date": "1941-10-03",
+        "text": "Guderian'ın tankları, Sovyet cephesinin çok gerisindeki Oryol'a girer. Berlin'deki Sportpalast'ta Hitler, kalabalık bir dinleyici kitlesine Doğu'daki düşmanın çoktan kırıldığını ve bir daha asla ayağa kalkamayacağını söyler."
+      },
+      {
+        "date": "1941-10-06",
+        "text": "Alman birlikleri Bryansk'ı alır ve Sovyet Bryansk Cephesi'nin büyük bölümünü iki cep içinde kuşatır. O gece orta cepheye ilk kar düşer."
+      },
+      {
+        "date": "1941-10-07",
+        "text": "3. ve 4. Panzer Grupları Vyazma'da birleşerek Batı ve Yedek cephelerinin büyük bölümünü çember içine alır. Stalin'in Leningrad'dan çağırdığı General Georgi Jukov Moskova'ya ulaşır."
+      },
+      {
+        "date": "1941-10-09",
+        "text": "Ankara'da Türkiye ile Almanya, Alman diplomat Carl Clodius'un yürüttüğü görüşmelerin sonunda bir ticaret anlaşması imzalar; Türkiye 1943'ten itibaren krom cevheri vermeyi taahhüt eder. Berlin'de Reich basın şefi Otto Dietrich gazetecilere Doğu'daki savaşın sonucunun artık belli olduğunu söyler."
+      },
+      {
+        "date": "1941-10-10",
+        "text": "Stalin, artık Yedek Cephe'nin kalıntılarıyla birleştirilen Batı Cephesi'nin komutanlığına Jukov'u getirir; İvan Konev onun yardımcısı olur."
+      },
+      {
+        "date": "1941-10-11",
+        "text": "Numaralı Müttefik Arktik konvoylarının ilki olan PQ-1, Sovyetler Birliği için savaş malzemesi taşıyarak Arhangelsk'e varır."
+      },
+      {
+        "date": "1941-10-12",
+        "text": "Başbakan Konoe Fumimaro, Tokyo'nun Ogikubo semtindeki villasında Savaş Bakanı Tojo Hideki'yi, ABD ile anlaşmanın bedeli olarak Çin'den asker çekilmesini kabul etmeye ikna edemez."
+      },
+      {
+        "date": "1941-10-14",
+        "text": "Alman 3. Panzer Grubu, Moskova'nın kuzeybatısında, Volga'nın yukarı kesimindeki Kalinin'i (bugünkü Tver) ele geçirir."
+      },
+      {
+        "date": "1941-10-15",
+        "text": "Devlet Savunma Komitesi; devlet organlarının, halk komiserliklerinin (bakanlıkların) çoğunun ve yabancı büyükelçiliklerin Volga kıyısındaki Kuybişev'e (bugünkü Samara) taşınmasını emreder."
+      },
+      {
+        "date": "1941-10-16",
+        "text": "Moskova'da panik: metro açılmaz, pek çok daire ve fabrika kapanır, kalabalıklar tren istasyonlarına ve doğuya giden yollara akın eder. Tokyo'da Konoe hükümeti istifa eder."
+      },
+      {
+        "date": "1941-10-16",
+        "text": "Karadeniz Filosu, Odessa savunucularının Kırım'a tahliyesini tamamlar ve Rumen birlikleri şehre girer. Leningrad'ın güneydoğusunda Alman kuvvetleri, Ladoga ikmal yolunu besleyen demiryolunu kesmek için Tihvin'e doğru taarruza geçer."
+      },
+      {
+        "date": "1941-10-17",
+        "text": "Bir U-botu (Alman denizaltısı), SC-48 konvoyunu savunan ABD muhribi Kearny'yi İzlanda'nın güneybatısında torpiller; 11 Amerikalı denizci hayatını kaybeder. Aynı gün ABD Temsilciler Meclisi, Amerikan ticaret gemilerinin silahlandırılmasına izin veren tasarıyı kabul eder."
+      },
+      {
+        "date": "1941-10-17",
+        "text": "Sovyet yüksek komutanlığı, Moskova'nın kuzey yaklaşımlarını tutmak üzere İvan Konev komutasında Kalinin Cephesi'ni kurar. Azak Denizi kıyısında Alman birlikleri Taganrog'u alır."
+      },
+      {
+        "date": "1941-10-18",
+        "text": "General Tojo Hideki, Savaş Bakanlığı'nı da elinde tutarak Japonya başbakanı olur; Togo Shigenori dışişleri bakanlığına getirilir. Tokyo'da polis, Sovyet casusu Richard Sorge'yi tutuklar."
+      },
+      {
+        "date": "1941-10-18",
+        "text": "Alman birlikleri, Moskova'nın batısındaki Mojaysk savunma hattı üzerinde bulunan Mojaysk'ı ve Maloyaroslavets'i alır. Kırım'da Manstein'ın 11. Ordusu İşun'daki Sovyet mevzilerine saldırıya başlar."
+      },
+      {
+        "date": "1941-10-19",
+        "text": "Devlet Savunma Komitesi, 20 Ekim'den itibaren Moskova ve çevresinde kuşatma hâli ilan eder ve başkentin savunmasını Jukov'a verir."
+      },
+      {
+        "date": "1941-10-20",
+        "text": "Nantes'ta Fransız komünist direnişçiler, şehrin Alman askerî komutanı Yarbay Karl Hotz'u vurarak öldürür; ertesi gün Bordeaux'da bir Alman yetkili öldürülür."
+      },
+      {
+        "date": "1941-10-21",
+        "text": "İngiliz kruvazörleri Aurora ve Penelope ile iki muhripten oluşan K Kuvveti, Libya'ya giden Mihver konvoylarını vurmak üzere Malta'ya varır."
+      },
+      {
+        "date": "1941-10-24",
+        "text": "Alman 6. Ordusu, başlıca fabrikaları doğuya taşınmış olan ve SSCB'nin en büyük şehirlerinden biri olan Harkov'u ele geçirir."
+      },
+      {
+        "date": "1941-10-27",
+        "text": "Başkan Roosevelt, Donanma Günü konuşmasında Amerikalılara Atlantik'te 'ateşin açıldığını' söyler. Moskova'nın batısında Volokolamsk kasabası Almanların eline geçer."
+      },
+      {
+        "date": "1941-10-28",
+        "text": "Kırım'da Manstein'ın birlikleri on günlük çarpışmanın ardından İşun mevzilerini yarar ve yarımadanın açık bozkırına doğru ilerler."
+      },
+      {
+        "date": "1941-10-29",
+        "text": "Eski okulu Harrow'u ziyaret eden Winston Churchill, öğrencilere asla pes etmemelerini öğütler. Guderian'ın öncü birlikleri Tula'nın eteklerine ulaşır ama şehri alamaz."
+      },
+      {
+        "date": "1941-10-30",
+        "text": "Karadeniz Filosu'nun ana üssü Sivastopol'un savunması, Alman birlikleri yaklaşırken başlar. Roosevelt, Stalin'e Lend-Lease (Ödünç Verme ve Kiralama) kapsamında faizsiz 1 milyar dolarlık yardım önerir."
+      },
+      {
+        "date": "1941-10-31",
+        "text": "U-552, HX-156 konvoyuna eşlik eden ABD muhribi Reuben James'i Kuzey Atlantik'te batırır; mürettebattan yaklaşık 100 kişi hayatını kaybeder. Reuben James, savaşta batırılan ilk ABD Donanması savaş gemisidir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Tayfun Harekâtı: Vyazma ve Bryansk Kazanları",
+        "paragraphs": [
+          "Eylül'de Kiev'in düşmesinin ardından Hitler ordularını yeniden Sovyet başkentine çevirdi. 6 Eylül tarihli 35 No'lu Direktif, Mareşal Fedor von Bock komutasındaki Merkez Ordular Grubu'na Moskova önündeki Sovyet kuvvetlerini kış gelmeden yok etme görevini vermişti. Yılın bu son büyük hamlesi için Bock'a kuzeyden ve güneyden tank takviyesi gönderildi; böylece Doğu Cephesi'ndeki dört panzer grubundan (büyük zırhlı birlikler) üçü tek bir komuta altında toplandı: güneyde Heinz Guderian'ınki, ortada Erich Hoepner'inki, kuzeyde ise Hermann Hoth'unki (5 Ekim'den itibaren Georg-Hans Reinhardt'ınki). 2., 4. ve 9. ordularla birlikte taarruz kuvveti yaklaşık 1,9 milyon asker ve binin çok üzerinde tanka ulaşıyordu; Albert Kesselring'in hava filosu da onları destekliyordu. Harekâtın kod adı Tayfun'du.",
+          "Karşılarında üç Sovyet “cephesi” (ordular grubu) vardı: İvan Konev komutasındaki Batı Cephesi, Mareşal Semyon Budyonni'nin Yedek Cephesi ve Andrey Yeryomenko'nun Bryansk Cephesi. Toplam mevcutları kabaca 1,25 milyon kişiydi. Kâğıt üzerinde bu büyük bir kuvvetti; gerçekte ise yazın yaşanan felaketlerden sonra tümenlerin çoğu yeni kurulmuş, eksik mevcutlu, tank, tanksavar topu ve telsiz bakımından yetersizdi. Sovyet komutanlığı asıl darbenin doğrudan Smolensk-Moskova karayolu boyunca geleceğini bekliyor, savunma kuşaklarını da buna göre kurmuştu. Oysa Alman zırhlıları, hiçbir komutanın tam olarak sorumluluk üstlenmediği ordu ve cephe sınırlarındaki zayıf eklem yerlerine vurdu.",
+          "İlk hamleyi Guderian yaptı. 2. Panzer Grubu 30 Eylül'de çok daha güneydeki Gluhov ve Şostka bölgesinden saldırıya geçti ve Bryansk Cephesi'nin kanadını dolandı. İlerleyişin hızı savunanları şaşkına çevirdi: 3 Ekim'de Alman tankları, başlangıç hatlarından 200 kilometre kadar uzaktaki bölge merkezi Oryol'a, şehir savunmaya hazırlanamadan girdi. 6 Ekim'de Bryansk arkadan düştü ve Sovyet 3., 13. ve 50. orduları iki ayrı cep içinde kuşatıldı. Alman askerî argosunda böyle bir cebe Kessel, yani “kazan” denirdi.",
+          "Ana taarruz 2 Ekim'de başladı. Smolensk-Moskova karayolunun kuzeyinde ve güneyinde Hoth ile Hoepner'in panzer grupları Sovyet hatlarını yardı ve dev bir kıskaç hareketiyle doğuya atıldı. 7 Ekim'de öncü birlikleri, Moskova'nın 200 kilometre kadar batısındaki Vyazma'da birleşti. Çemberin içinde 19., 20., 24. ve 32. ordular ile başka birliklerin bir kısmı kalmıştı; kuşatılan kuvvetlerin genel komutası General Mihail Lukin'deydi. Yaklaşık bir hafta boyunca kuşatılmış tümenler çemberi yarmaya çalıştı ve inatçı direnişleri, Moskova üzerine yürüyüş için gereken pek çok Alman tümenini oyaladı. Vyazma cebindeki düzenli direniş Ekim ortasında sona erdi; Bryansk ceplerinde ise çarpışmalar 20 Ekim dolaylarına kadar sürdü ve binlerce asker ormanların içinden sıyrılıp kurtuldu.",
+          "Yenilginin boyutu muazzamdı. Alman komutanlığı iki muharebede yaklaşık 670.000 esir alındığını açıkladı; bugün Sovyetlerin ölü, yaralı ve esir toplam kaybının bir milyona yaklaşabileceği tahmin ediliyor, ancak rakamlar kaynaktan kaynağa değişiyor. 9 Ekim'de Reich basın şefi Otto Dietrich yabancı gazetecilere Doğu'daki savaşın fiilen sonuçlandığını söyledi. Ne var ki Alman ikmal hatları kopma noktasına kadar gerilmişti, yakıt kıttı ve piyadeler tükenmişti. İlk kar 6'yı 7'ye bağlayan gece düştü ve kısa sürede eridi; ardından sonbahar yağmurları başladı. Bock tarihin en büyük kuşatma muharebelerinden birini kazanmıştı, ama Moskova yolu bir bataklığa dönüşmek üzereydi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Jukov, Mojaysk Hattı ve Çamur",
+        "paragraphs": [
+          "Moskova'nın batısındaki cepheler parçalanınca Stalin, kriz anlarında en çok güvendiği generale başvurdu. Georgi Jukov Eylül'de Leningrad savunmasını toparlamıştı; şimdi uçakla Moskova'ya getirildi, 7 Ekim'de başkente vardı ve cepheden geriye ne kaldığını görmek üzere hemen yola çıkarıldı. Gördükleri ürkütücüydü: Alman öncü birlikleriyle başkent arasında yalnızca dağınık birlikler vardı. 10 Ekim'de Jukov, Batı ve Yedek cephelerinin kalıntılarından oluşturulan yeni Batı Cephesi'nin komutasını aldı. Görevi acımasızca basitti: bulunabilecek her askeri, her topu ve her tankı toplayıp Almanlar gelmeden bir hatta yerleştirmek.",
+          "Bu hat, yaz aylarında Moskova'nın 100-120 kilometre batısında inşasına başlanan Mojaysk savunma hattıydı. Kuzeyde Volokolamsk'tan başlayıp Mojaysk ve Maloyaroslavets üzerinden Kaluga'ya uzanıyordu; sığınaklar, tank hendekleri ve mayın tarlalarından oluşan dört “müstahkem bölge”ye sahipti. Ekim başında hat ancak kısmen tamamlanmıştı ve son derece zayıf tutuluyordu. Boşluklara Sovyet komutanlığının bulabildiği her şey sürüldü: yedek tümenler, tank tugayları, Podolsk'taki askerî okulların öğrencileri ve Sibirya ile Uzak Doğu'dan demiryoluyla getirilen ilk tümenler. Rus ordusunun 1812'de Napolyon'la savaştığı tarihî Borodino meydanında, Uzak Doğu'dan yeni gelmiş bir piyade tümeni Ekim ortasında Alman saldırılarını birkaç gün boyunca durdurdu.",
+          "Almanlar ilerlemeye devam ediyordu, ama bir yandan da dağılıyorlardı. Kuzeyde 3. Panzer Grubu, Kuzey Ordular Grubu ile birleşmeyi umarak Kalinin'e (Tver) yöneldi ve 14 Ekim'de şehri aldı. 17 Ekim'de Sovyet komutanlığı İvan Konev komutasında yeni bir Kalinin Cephesi kurdu; Konev'in karşı saldırıları Almanları orada durdurdu. Merkezde Mojaysk ve Maloyaroslavets 18 Ekim'de düştü ve hat delindi. Daha kuzeyde Konstantin Rokossovski'nin 16. Ordusu Volokolamsk için çarpıştı; kasaba 27 Ekim'de düştü. Yine de her ilerleme Almanlara daha fazla asker ve araç kaybettiriyordu; Kızıl Ordu ağır yara almış olsa da bir daha çökmedi.",
+          "Güneyde Guderian'ın Oryol'dan kuzeye, karayolu boyunca ilerleyişi yeni türde bir direnişe çarptı. 6 Ekim'den itibaren Mtsensk yakınlarında Albay Mihail Katukov komutasındaki bir tank tugayı, T-34 tanklarıyla kurduğu pusularla öncü 4. Panzer Tümeni'ni hırpaladı. Geniş paletleri, eğimli zırhı ve güçlü topuyla Sovyet tankının üstünlüğü Guderian'ı bile sarstı. Öncü birlikleri nihayet 29-30 Ekim'de eski silah üretim merkezi Tula'ya ulaştığında onları 50. Ordu'nun kalıntıları, NKVD birlikleri, kara hedeflerine ateş eden uçaksavar topları ve silahlandırılmış işçilerden oluşan bir alay karşıladı. Tula düşmedi.",
+          "Her şeyin üzerine çamur çöktü. Ruslar ilkbahar ve sonbaharın çamur mevsimlerine rasputitsa der; kelime aşağı yukarı “yolların ortadan kalktığı mevsim” anlamına gelir. Ekim ortasından itibaren yağmur ve eriyen kar toprak yolları diz boyu bataklıklara çevirdi. Kamyonlar dingillerine kadar gömüldü; tanklar, traktörler ve atlar topları yürüme hızında sürükleyebiliyor, cephane, yakıt ve erzak cepheye yetişemiyordu. Sovyetler de sıkıntı çekiyordu, ama onlar kendi demiryollarına ve Moskova'nın büyük demiryolu kavşağına doğru çekiliyorlardı. Ekim sonunda Bock'un taarruzu Kalinin'den Volokolamsk ve Nara Nehri üzerinden Tula'ya uzanan bir hat boyunca durma noktasına geldi. Almanlar toprağı sertleştirecek ayazı beklemeye koyuldu; Jukov ise her günü takviye getirmek için kullandı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Moskova'nın Panik Günleri ve Cephe Gerisinde Hayat",
+        "paragraphs": [
+          "15 Ekim'de, Alman birlikleri Mojaysk'a ve Kalinin'e dayanmışken, Stalin'in başkanlık ettiği küçük savaş kabinesi Devlet Savunma Komitesi (GKO) Moskova'nın boşaltılmasını emretti. Yüksek Sovyet, hükümet, halk komiserliklerinin (bakanlıkların) çoğu ve yabancı büyükelçilikler, Moskova'nın 850 kilometre kadar güneydoğusunda, Volga kıyısındaki Kuybişev'e (bugünkü Samara) taşınacaktı. Kararname, Stalin'in kendisinin de ertesi gün ya da “duruma göre” daha sonra ayrılacağını belirtiyor; düşman şehrin kapılarına dayanırsa önemli fabrikaların ve tesislerin havaya uçurulması için hazırlık yapılmasını da güvenlik polisine emrediyordu. Aynı akşam Dışişleri Bakanı Molotov, İngiltere'nin, ABD'nin ve diğer ülkelerin büyükelçilerine Kuybişev'e gidecek özel trene binmelerini bildirdi.",
+          "Haber gizli tutulamadı ve 16 Ekim'de Moskova paniğe kapıldı. Tarihinde ilk ve tek kez metro açılmadı. Pek çok fabrika ve daire kapılarını kapattı; bazı yöneticiler ve memurlar arabalarına eşyalarını yükleyip kaçtı, işçiler ücretlerini alamadı. Dükkânlar yağmalandı, kalabalıklar tren istasyonlarını kuşattı; arabalar, at arabaları ve yayalardan oluşan bir insan seli Gorki'ye giden Entuziastov Karayolu boyunca doğuya aktı. Daireler arşivlerini yakarken bacalardan ve avlulardan duman yükseldi, sokakların üzerinde kül parçacıkları uçuştu. Bir iki gün boyunca Sovyetler Birliği'nin başkentinde kamu düzeni çökmenin eşiğine geldi.",
+          "Stalin gitmedi. Onu götürmek için özel bir tren ve uçaklar hazır bekliyordu, ama bir süre tereddüt ettikten sonra Kremlin'de kalmaya karar verdi ve hâlâ Moskova'da olduğu haberi şehre yayıldı. 19 Ekim'de GKO, ertesi günden itibaren geçerli olmak üzere sıkıyönetimin en ağır biçimi olan kuşatma hâlini ilan etti. Kararname başkentin savunmasını Jukov'a veriyor, gece yarısından sabah 5'e kadar sokağa çıkma yasağı koyuyor ve kamu düzenini bozanların askerî mahkemelere sevk edilmesini emrediyordu. Sokaklarda devriyeler belirdi ve panik birkaç gün içinde yatıştı. Bu arada çoğu kadın ve genç yüz binlerce Moskovalı, şehrin yaklaşımlarında tank hendekleri ve siperler kazdı; fabrikalarda yeni gönüllü taburları kuruldu.",
+          "Çok daha doğuda Kuybişev, Sovyetler Birliği'nin yedek başkenti oldu. Bakanlıklar, diplomatlar, hatta Bolşoy Tiyatrosu topluluğu buraya yerleşti; ay başında Leningrad'dan uçakla çıkarılan besteci Dmitri Şostakoviç de henüz bitmemiş Yedinci Senfonisi'nin notalarıyla buraya ulaştı. Sanayinin büyük göçü sürüyordu: 1941'in ikinci yarısında 1.500'den fazla fabrika sökülüp demiryoluyla Volga'ya, Urallar'a, Sibirya'ya ve Orta Asya'ya taşındı. T-34 tanklarını üreten Harkov tank fabrikası Urallar'daki Nijni Tagil'e gitti. Almanya'da ise propaganda makinesi zaferi erkenden kutluyordu. Hitler 3 Ekim'de Berlin'deki Sportpalast'ta toplanan kalabalığa Doğu'daki düşmanın kırıldığını ve bir daha ayağa kalkamayacağını söyledi; ordu çamura saplandıkça cephe gerisindeki hava belirsizleşti. İngiltere'de Ruslara duyulan sempati yüksekti; Clementine Churchill o sonbahar Kızılhaç bünyesinde bir Rusya'ya Yardım Fonu başlattı.",
+          "İşgal altındaki Avrupa'da direniş silahlı mücadeleye dönüşüyordu. Sırbistan'da yazın başlayan ayaklanma, Josip Broz Tito'nun komünist Partizanlarının elindeki Užice kasabası çevresinde, kendi tüfek fabrikası bulunan kurtarılmış bir bölge yarattı. Albay Draža Mihailović'in kralcı Çetnik subayları da aynı bölgede savaşıyordu; ancak Tito ile Mihailović Ekim sonunda Brajići'de görüştüklerinde anlaşamadılar ve kısa süre sonra iki hareket birbiriyle çarpışmaya başlayacaktı. Fransa'da komünist direnişçiler 20 Ekim'de Nantes'ın Alman askerî komutanı Yarbay Karl Hotz'u, ertesi gün de Bordeaux'da bir Alman yetkiliyi vurarak öldürdü. Birkaç gün sonra BBC'de konuşan General de Gaulle, Fransızların Almanları öldürmesinin haklı olduğunu söyledi, ama taktik nedenlerle şimdilik işgal altındaki Fransa'da bunu yapmamalarını emretti."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Leningrad Direnirken Güney Çöküyor",
+        "paragraphs": [
+          "Leningrad'ın kara bağlantısı, Alman birliklerinin Şlisselburg'da Ladoga Gölü'ne ulaştığı 8 Eylül'den beri kesikti. Hitler şehre saldırıp almak yerine onu kuşatıp beklemeye karar vermiş, Kuzey Ordular Grubu'nun zırhlı birliklerinin önemli bir kısmını Moskova taarruzu için güneye göndermişti. Şehrin kuzeyinde Finler, Karelya Kıstağı'nda eski sınırlarının yakınında durmuştu; daha doğuda ise Svir Nehri'ne kadar ilerlemiş ve 1 Ekim'de Petrozavodsk'u almışlardı. Leningrad'ın ülkenin geri kalanıyla tek bağlantısı artık Ladoga Gölü'ydü: ikmal maddeleri demiryoluyla gölün doğu kıyısına getiriliyor, oradan da çoğu zaman sonbahar fırtınaları ve hava saldırıları altında mavnalar ve teknelerle karşı kıyıdaki küçük Osinovets limanına taşınıyordu. Birkaç nakliye uçağı da taşıyabildiğini taşıyordu. 1 Ekim'de ekmek tayını yeniden düşürüldü: işçiler için günde 400 grama, diğer herkes için 200 grama.",
+          "Şehir savaşmayı sürdürdü. Cephe hattına yalnızca birkaç kilometre uzaklıktaki büyük Kirov fabrikası tank onarmaya ve üretmeye devam ederken, Neva'da ve Kronştad'da demirli Baltık Filosu'nun ağır topları Alman mevzilerini dövüyordu. Leningrad radyosu yayınların arasında bir metronomun düzenli tıkırtısını veriyordu; dinleyiciler böylece şehrin hâlâ yaşadığını biliyordu. Şair Olga Berggolts da kuşatılmış şehrin seslerinden biri hâline geldi. Sovyet askerleri, çemberi içeriden kırma umuduyla Neva'nın karşı kıyısında “Nevski Pyataçok” (kabaca “Neva'daki küçücük toprak parçası”) denen minicik bir köprübaşına tutundu. Ekim'deki saldırıları başarısız oldu, ama başka yere gönderilemeyecek Alman birliklerini orada bağladılar.",
+          "16 Ekim'de Kuzey Ordular Grubu, doğuda demiryolu kasabası Tihvin'e doğru yeni bir taarruz başlattı. Amaç, Ladoga kıyısına ikmal taşıyan demiryolunu kesmek ve Svir'deki Finlerle birleşerek Leningrad'ın çevresinde ikinci, daha geniş bir çember kurmaktı. Tihvin, ülkenin içlerinden göle mal taşıyan tek demiryolunun üzerindeydi; kasaba düşerse Leningrad'ın ikmal maddeleri ormanların içinden çok daha uzun ve yavaş yollarla taşınmak zorunda kalacaktı. Alman tümenleri ormanların ve bataklıkların içinden, yağmur ve ilk ayaz altında yavaş yavaş ilerledi. Bu taarruzun ve onunla birlikte Ladoga can damarının kaderi Kasım'da belli olacaktı.",
+          "Güneyde Alman orduları ilerlemeye devam ediyordu. Ekim'in ilk günlerinde Ewald von Kleist'in 1. Panzer Grubu, Azak Denizi yakınlarında Sovyet 9. ve 18. ordularının gerisine sarkarak bunların büyük bölümünü kuşattı; Almanya yaklaşık 100.000 esir aldığını açıkladı. Kleist'in tankları ardından Mariupol'ü ve 17 Ekim'de Taganrog'u aldı; hedef, Kafkasya'nın ve petrolünün kapısı Rostov'du. Daha kuzeyde Alman 6. Ordusu Doğu Ukrayna'ya girdi ve birkaç günlük çarpışmanın ardından 24 Ekim'de SSCB'nin büyük sanayi ve demiryolu merkezi Harkov'u ele geçirdi. Donbas kömür ve çelik havzasında olduğu gibi, Sovyetler şehir düşmeden önce sanayisinin büyük kısmını taşımış ya da tahrip etmişti.",
+          "Ağustos'tan beri Rumen ordusunun kuşatması altındaki Odessa ise düzenli bir şekilde terk edildi: 1-16 Ekim arasında Karadeniz Filosu, şehrin savunucularını, yani Bağımsız Sahil Ordusu'nu Kırım'a taşıdı ve 16 Ekim'de Rumen birlikleri şehre girdi. Artık asıl ödül Kırım'dı. Hitler yarımadayı hem Kafkasya'ya bir sıçrama tahtası olarak istiyor hem de Sovyet bombardıman uçaklarının oradaki havaalanlarından Romanya petrol bölgesini vurmasını önlemek istiyordu. Erich von Manstein'ın 11. Ordusu Eylül'de Perekop Kıstağı'nı zorlayarak geçmişti; 18 Ekim'de İşun'daki Sovyet mevzilerine saldırdı ve on günlük çetin çarpışmaların ardından açık bozkıra çıktı. Sovyet birlikleri Kerç'e ve deniz kalesi Sivastopol'a doğru çekildi; Sivastopol'un savunması 30 Ekim'de başladı. Şehir sekiz ay dayanacaktı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Atlantik'te İlan Edilmemiş Savaş",
+        "paragraphs": [
+          "ABD savaşta değildi, ama donanması savaşıyordu. Amerikan birlikleri Temmuz'da İzlanda'ya çıkmıştı; Eylül ortasından beri de ABD muhripleri, Newfoundland'den İzlanda'nın güneyindeki bir buluşma noktasına kadar hızlı konvoylara eşlik ediyor, orada görevi İngiliz savaş gemilerine devrediyordu. 4 Eylül'de bir U-botu Greer muhribine ateş edince Roosevelt, Amerikan savunması için hayati saydığı sularda Mihver denizaltılarına ve akıncı gemilerine görüldükleri yerde saldırılmasını emretmişti. Tarihçiler bu sonbahara “ilan edilmemiş savaş” der: Kongre ve kamuoyu ülkenin savaşa girip girmemesi gerektiğini hâlâ tartışırken, Amerikalı denizciler Alman U-botlarını avlıyor, onlar tarafından da avlanıyordu.",
+          "16'yı 17 Ekim'e bağlayan gece, birlikte saldıran bir U-botu grubu, yani bir “kurt sürüsü”, İzlanda'nın güneybatısında yavaş konvoy SC-48'in üzerine çullandı ve birkaç ticaret gemisini batırdı. Yardım için İzlanda'dan beş Amerikan muhribi yola çıkarıldı. 17 Ekim'in ilk saatlerinde U-568'in bir torpidosu USS Kearny muhribini vurdu. Gemi batmadı: mürettebatı onu yüzdürmeyi başardı ve Kearny kendi gücüyle, güçlükle İzlanda'ya döndü. Ama 11 Amerikalı denizci hayatını kaybetti; bunlar savaşta Almanların elinden ölen ilk ABD Donanması mensuplarıydı. Aynı gün Temsilciler Meclisi, Amerikan ticaret gemilerinin silah taşımasına izin verdi; bu, 1939 Tarafsızlık Yasası'nın temel hükümlerini kaldırma yolunda atılan ilk adımdı.",
+          "Roosevelt olayı, Amerikalıları daha geniş bir savaşa hazırlamak için kullandı. 27 Ekim'deki Donanma Günü konuşmasında Amerika'nın saldırıya uğradığını ve “ateşin açıldığını” ilan etti. Ayrıca Latin Amerika'yı Nazi denetimindeki devletlere bölen gizli bir Alman haritasına sahip olduğunu öne sürdü; tarihçiler bugün bu belgenin Amerikan kamuoyunu etkilemek için İngiliz istihbaratı tarafından sahte olarak hazırlandığı görüşünde büyük ölçüde birleşiyor. Kasım başında Senato da Temsilciler Meclisi'nin izinden gitti ve kısa süre sonra Amerikan ticaret gemilerinin silahlı olarak savaş bölgelerine ve İngiliz limanlarına gitmesine izin verildi. Yalnızcılar (izolasyoncular) itiraz etti, ama kamuoyunun rüzgârı yavaş yavaş dönüyordu.",
+          "31 Ekim'de U-botu savaşı yeniden vurdu. Doğuya giden HX-156 konvoyuna eşlik eden dört bacalı eski muhrip USS Reuben James, Erich Topp komutasındaki U-552 tarafından torpillendi. Torpido geminin ön cephaneliğini infilak ettirdi; gemi ikiye ayrıldı ve birkaç dakika içinde battı. Mürettebattan yaklaşık 100 kişi kayboldu, yalnızca 44 kişi kurtarılabildi. Reuben James, İkinci Dünya Savaşı'nda batırılan ilk ABD Donanması savaş gemisiydi; halk şarkıcısı Woody Guthrie de çok geçmeden onun kaybını bir şarkıya dönüştürdü. Rusya'yla uğraşan Hitler, ABD ile açık bir savaştan hâlâ kaçınmak istiyor ve U-botlarına Amerikalıları kışkırtmamalarını emrediyordu; ama denizde, gecenin karanlığında bu tür emirlere uymak zordu.",
+          "Atlantik, Batı'nın Sovyetler Birliği'ne ilk büyük çaplı yardımını da taşıyordu. 1 Ekim'de İngiltere adına Lord Beaverbrook ve ABD adına Averell Harriman, Birinci Moskova Protokolü'nü imzalayarak Stalin'e Haziran 1942'ye kadar her ay yüzlerce uçak ve tankın yanı sıra alüminyum, kauçuk ve başka malzemeler göndermeyi vaat etti. Konvoylar İzlanda'dan kalkıp Norveç'in Kuzey Burnu'nu dolanarak Arhangelsk'e gidiyordu; numaralı Arktik konvoylarının ilki olan PQ-1 11 Ekim'de oraya ulaştı. 30 Ekim'de Roosevelt, Stalin'e ABD'nin Lend-Lease (Ödünç Verme ve Kiralama) kapsamında hiç faiz ödenmeyecek 1 milyar dolarlık malzeme sağlayacağını bildirdi. Bu yardım Sovyetler Birliği'nin ihtiyaçları yanında henüz küçüktü, ama siyasi bir işaretti: Moskova yalnız savaşmayacaktı."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Bir Generali Seçiyor, Çin Direniyor",
+        "paragraphs": [
+          "Japonya Ekim ayına tepesinde asılı bir son tarihle girdi. Japon birlikleri Temmuz'da Fransız Çinhindi'nin güneyini işgal edince ABD, Japon varlıklarını dondurmuş ve İngiltere ile Hollanda Doğu Hint Adaları'yla birlikte, büyük bölümü Amerika'dan gelen Japon petrolünü kesmişti. 6 Eylül'deki İmparatorluk Konferansı, diplomasi Ekim başına kadar Japonya'nın taleplerini karşılayamazsa ülkenin ABD, İngiltere ve Hollanda ile savaşa karar vereceğini kararlaştırmıştı. Başbakan Prens Konoe Fumimaro çıkmazı Roosevelt'le yüz yüze görüşerek aşmayı umuyordu; ama 2 Ekim'de Dışişleri Bakanı Cordell Hull, bir zirvenin ancak temel ilkelerde, özellikle de Japon birliklerinin Çin'den çekilmesi konusunda uzlaşıldıktan sonra yapılabileceğini bildirdi.",
+          "Meselenin özü Çin'di. Japonya 1937'den beri orada savaşıyordu ve ordu, bunca bedel ödeyerek kazandığı yerleri bırakmayı reddediyordu. Generallere göre geri çekilmek, orada hayatını kaybeden askerlerin fedakârlığını boşa çıkarmak demekti. 12 Ekim'de Konoe kilit bakanları Tokyo'nun kenarındaki Ogikubo'da bulunan villasında topladı. Savaş Bakanı General Tojo Hideki, Çin'den çekilmenin söz konusu olamayacağında direndi; ABD'yi yenebileceğinden kuşku duyduğunu açıkça kabul etmek istemeyen donanma ise kararı başbakana bıraktı. Ne barış yapabilen ne de savaşı seçebilen Konoe, 16 Ekim'de bütün kabinesiyle birlikte istifa etti.",
+          "Yerine geçen kişi, onun önünü kesen adamın ta kendisiydi. İmparator Hirohito, en yakın danışmanı olan İmparatorluk Mührü Muhafızı Kido Kōichi'nin tavsiyesiyle 18 Ekim'de Tojo'yu başbakanlığa atadı. Kido'nun hesabı şuydu: barışa bir yol bulunursa orduyu ancak sadık ve disiplinli bir general dizginleyebilirdi. İmparator da yeni hükümetten Eylül kararını “temiz bir sayfa açarak” yeniden gözden geçirmesini istedi. Mançurya'daki Kwantung Ordusu'nun eski kurmay başkanı olan ve keskin, işbilir zekâsı yüzünden “Ustura” lakabıyla anılan Tojo, Savaş Bakanlığı'nı elinde tuttu, İçişleri Bakanlığı'nı da üstlendi. Kariyer diplomatı Togo Shigenori dışişleri bakanı oldu. Gözden geçirme hemen başladı, ama savaş için belirlenen son tarih yalnızca ertelenmişti.",
+          "Aynı hafta Tokyo polisi, aslında Sovyet askerî istihbaratının ajanı olan Alman gazeteci Richard Sorge'yi ve Konoe'nin çevresinde yer almış Japon ortağı Ozaki Hotsumi'yi tutukladı. Sorge Moskova'ya, Japonya'nın 1941'de Sovyetler Birliği'ne saldırmayacağını, güneye yöneleceğini bildirmişti. Stalin'in bu raporlara ne kadar önem verdiği tarihçiler arasında hâlâ tartışılıyor; ama sonbaharda Sovyet komutanlığı Uzak Doğu'dan bir dizi tümeni Moskova savunmasına kaydırdı. Bu arada Japon Birleşik Filosu'nun komutanı Amiral Yamamoto Isoroku, Deniz Kuvvetleri Genelkurmayı'na, söylendiğine göre istifa etmekle tehdit ederek, Pearl Harbor'daki ABD Pasifik Filosu'na uçak gemileriyle ani bir baskın yapılmasını öngören planını kabul ettirmeye çalışıyordu.",
+          "Çin'de ise savaş uzun ve yıpratıcı bir kilitlenmeye dönüşmüştü. Eylül'de General Anami Korechika komutasındaki Japon 11. Ordusu, Hunan eyaletinin merkezi Changsha'ya doğru güneye saldırmıştı. Birlikleri ay sonunda şehrin eteklerine ulaştı, ama Çin karşı saldırılarıyla hırpalanıp ikmal sıkıntısına düşünce Ekim başında geri çekildi. General Xue Yue'nin kuvvetleri büyük bir zafer kazandıklarını ilan etti; Çan Kay-şek'in Chongqing'deki Milliyetçi hükümeti de bundan olabildiğince yararlandı. Çin dış yardım için hâlâ uzun Birmanya Yolu'na bağımlıydı; Birmanya'da Claire Chennault'nun, sonradan “Uçan Kaplanlar” diye ün salacak Amerikan Gönüllü Grubu'nun pilotları bu yolu savunmak için eğitim görüyordu. Çan Kay-şek, Tokyo ile Washington arasındaki görüşmeleri Çin'in aleyhine bir pazarlık yapılacağı korkusuyla kaygıyla izliyordu."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Kuzey Afrika: Crusader'a Hazırlık",
+        "paragraphs": [
+          "Batı Çölü'nde iki taraf da kesin bir darbe için güç topluyordu. Nisan'dan beri Doğu Libya'da, Mihver cephesinin çok gerisinde kalan Tobruk limanı Erwin Rommel'in Alman ve İtalyan birliklerinin kuşatması altındaydı. Başlangıçta 9. Avustralya Tümeni'ne dayanan garnizon, geceleri İskenderiye'den gelen savaş gemileri ve küçük teknelerle besleniyordu; bu tehlikeli hatta “Tobruk feribotu” deniyordu. Avustralya hükümetinin ısrarı üzerine Avustralyalıların çoğu Ağustos-Ekim arasında deniz yoluyla çıkarıldı; yerlerini İngiliz 70. Tümeni, Polonya Karpat Tugayı ve bir Çekoslovak taburu aldı. Ekim'deki son değiştirme seferi, hızlı mayın gemisi HMS Latona'nın bir hava saldırısında batırılması üzerine yarıda kaldı; bu yüzden bir Avustralya taburu Tobruk'ta kalmak zorunda kaldı.",
+          "Mısır'da Temmuz'dan beri Orta Doğu Başkomutanı olan General Sir Claude Auchinleck, Winston Churchill'in erken saldırı için sürekli baskısına direniyordu. Yazın başarısızlıkla sonuçlanan Battleaxe Harekâtı'ndan sonra kuvvetleri hazır olana kadar beklemekte ısrar etti. Eylül'de çöldeki birlikler, Doğu Afrika'da İtalyanlara karşı kazandığı zaferlerle tanınan General Sir Alan Cunningham komutasında 8. Ordu olarak yeniden düzenlenmişti. Ekim boyunca yeni tanklar geldi; bunların arasında İngiliz Crusader'ları ve mürettebatın “Honey” (Tatlım) adını taktığı Amerikan M3 Stuart'ları vardı. İngiltere, Güney Afrika, Yeni Zelanda ve Hindistan'dan tümenler de cepheye ulaştı. Crusader Harekâtı adlı plan, Rommel'in zırhlı kuvvetlerini yok etmeyi ve Tobruk'u kurtarmayı amaçlıyordu; tarih olarak Kasım ortası belirlenmişti.",
+          "Komutası Ağustos'ta genişletilerek Afrika Panzer Grubu'na dönüştürülen Rommel ise Kasım sonu için Tobruk'a kendi son saldırısını planlıyordu. Onun zayıf noktası ikmaldi. Ordusunun ihtiyaç duyduğu hemen her şey İtalya'dan Akdeniz'i aşarak Trablusgarp'a ya da Bingazi'ye ulaşmak, oradan da yüzlerce kilometre karayoluyla taşınmak zorundaydı. Malta'daki İngiliz denizaltıları ve uçakları, çoğu zaman çözülen Mihver telsiz mesajlarından elde edilen istihbaratın yardımıyla, bu yüklerin giderek artan bir kısmını batırıyordu. 21 Ekim'de Malta'ya yeni bir deniz vurucu kuvveti ulaştı: Mihver konvoylarını geceleri avlamak için gönderilen, Aurora ve Penelope hafif kruvazörleriyle iki muhripten oluşan K Kuvveti.",
+          "Alman yüksek komutanlığı, Kuzey Afrika'daki ikmal hattına yönelen bu tehdidi ciddiye aldı. Hitler sonbaharda U-botlarının Cebelitarık Boğazı'ndan geçerek Akdeniz'e girmesini emretti; yıl sonuna kadar da Malta'yı etkisiz hâle getirmek için Sicilya'ya bütün bir hava filosunu, Kesselring'in 2. Hava Filosu'nu (Luftflotte 2) gönderecekti. Müttefikler açısından yaklaşan muharebenin önemi çölün çok ötesine uzanıyordu: Libya'da kazanılacak bir zafer Mısır'ı ve Süveyş Kanalı'nı koruyacak, Orta Doğu'yu ve petrolünü güvenceye alacak, Sovyetler Birliği'ne ve ABD'ye de İngiltere'nin hâlâ taarruza geçebildiğini gösterecekti."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "PLACEHOLDER",
+        "paragraphs": [
+          "PLACEHOLDER"
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Krom, Ticaret ve İnce Bir Denge",
+      "paragraphs": [
+        "Ankara için Ekim 1941 kaygılı hesapların ayıydı. Türkiye, Ekim 1939 tarihli Türk-İngiliz-Fransız Üçlü İttifak Antlaşması'yla İngiltere'ye bağlıydı ama savaşın dışında kalmıştı; Almanya'nın Sovyetler Birliği'ne saldırısından dört gün önce, 18 Haziran 1941'de de Almanya ile Türk-Alman Dostluk ve Saldırmazlık Antlaşması'nı imzalamıştı. Cumhurbaşkanı İsmet İnönü, Başbakan Refik Saydam ve Dışişleri Bakanı Şükrü Saracoğlu Rusya'dan gelen haberleri karışık duygularla izliyordu. Almanların Moskova'da kazanacağı bir zafer, Wehrmacht'ı güneye, Kafkasya'ya, İran'a ve Türkiye'nin doğu sınırına yöneltebilirdi. Öte yandan Sovyetlerin toparlanması da Rusya'nın Boğazlar üzerindeki eski emellerine dair korkuları canlandırıyordu. İki ihtimal de iç açıcı değildi; hükümetin en büyük hedefi, ne olursa olsun Türkiye'yi savaşın dışında tutmaktı.",
+        "9 Ekim'de Türkiye ile Almanya Ankara'da yeni bir ticaret anlaşması imzaladı. Anlaşmayı Alman tarafı adına Alman Dışişleri Bakanlığı'nın kıdemli ekonomi diplomatlarından Carl Clodius müzakere etmişti; bu yüzden genellikle Clodius Anlaşması diye anılır. Almanya, Türk ordusunun ve ekonomisinin şiddetle ihtiyaç duyduğu savaş malzemesini ve sanayi ürünlerini verecek, karşılığında Türk tarım ürünleri ve hammaddeleri alacaktı. Anlaşmanın en hassas kısmı kromit, yani krom cevheriyle ilgiliydi. Krom; zırh, top ve uçak motorlarında kullanılan sert ve ısıya dayanıklı çeliğin vazgeçilmez hammaddesidir. Türkiye dünyanın başlıca krom üreticilerinden biriydi ve Ocak 1940'tan itibaren İngiltere ile yapılan anlaşmalar uyarınca krom üretimi 1943 başına kadar İngilizlere ayrılmıştı. Clodius Anlaşması bu yüzden Almanya'ya krom teslimatını ancak 1943'ten itibaren, yani İngiltere'nin hakları sona erdikten sonra vaat ediyordu.",
+        "Anlaşma, Ankara'nın denge siyasetinin tipik bir örneğiydi. İngiltere'ye verilmiş hiçbir sözü çiğnemeden Almanya'ya Türkiye ile iyi ilişkiler sürdürmekte bir çıkar sağlıyor, kritik teslimatları da savaşın bambaşka görünebileceği bir geleceğe erteliyordu. Türk mallarını Almanların eline geçmesin diye kendileri de satın alan İngilizler (buna “önleyici satın alma” deniyordu) anlaşmadan hoşlanmadılar ama kabullendiler. Alman Büyükelçisi Franz von Papen anlaşmayı Türk dostluğunun kanıtı olarak sunarken, İngiliz Büyükelçisi Sir Hughe Knatchbull-Hugessen'e İngiltere ile ittifakın geçerliliğini koruduğu güvencesi verildi. Türkiye, 1936 tarihli Montrö Boğazlar Sözleşmesi uyarınca Boğazları savaşan devletlerin savaş gemilerine kapalı tuttu.",
+        "Bu silahlı tarafsızlığın bedeli ağırdı. Büyük bir ordunun silah altında tutulması ve savaşın dış ticareti sekteye uğratması yüzünden fiyatlar yükseldi, pek çok mal kıtlaştı. Hükümet fiyatları denetlemek, mallara el koymak ve üretimi yönlendirmek için Ocak 1940 tarihli Millî Korunma Kanunu'na başvurdu. İstanbul ve Ankara gazeteleri Moskova muharebesini gün gün izlerken, Alman ve İngiliz propagandası haber bültenleri, filmler ve basın aracılığıyla Türk kamuoyunu kazanmak için yarışıyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bugün bu yılın son büyük ve belirleyici muharebesi başlıyor.",
+        "speaker": "Adolf Hitler",
+        "role": "Alman diktatör ve Wehrmacht Başkomutanı",
+        "date": "1941-10-02",
+        "context": "Tayfun Harekâtı başlarken birliklere okunan, Doğu Cephesi askerlerine hitaben yayımlanmış günlük emir (çeviri).",
+        "sourceIds": [
+          "g15a-014",
+          "g15a-001"
+        ]
+      },
+      {
+        "quote": "…başkentin Moskova'nın 100-120 kilometre batısındaki hatlarda savunulması, Batı Cephesi Komutanı Ordu Generali Yoldaş Jukov'a verilmiştir.",
+        "speaker": "Josef Stalin",
+        "role": "Devlet Savunma Komitesi (GKO) Başkanı",
+        "date": "1941-10-19",
+        "context": "Moskova'da 20 Ekim'den itibaren kuşatma hâli ilan eden ve Stalin'in imzasıyla yayımlanan Devlet Savunma Komitesi kararnamesinin girişi (çeviri).",
+        "sourceIds": [
+          "g15a-013",
+          "g15a-002"
+        ]
+      },
+      {
+        "quote": "Artık ateş açıldı. Ve ilk kurşunu kimin sıktığını tarih kaydetti.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1941-10-27",
+        "context": "USS Kearny'nin torpillenmesinden on gün sonra ülke çapında radyodan yayınlanan Donanma Günü konuşması.",
+        "sourceIds": [
+          "g15a-024",
+          "g15a-025"
+        ]
+      },
+      {
+        "quote": "Asla boyun eğmeyin, asla boyun eğmeyin, asla, asla, asla, asla; büyük ya da küçük, önemli ya da önemsiz hiçbir konuda, onur ve sağduyudan doğan kanaatler dışında hiçbir şeye asla boyun eğmeyin.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1941-10-29",
+        "context": "Okul şarkılarını dinlemek için ziyaret ettiği eski okulu Harrow'da öğrencilere yaptığı konuşma.",
+        "sourceIds": [
+          "g15a-026",
+          "g15a-027"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Operation Typhoon: Hitler's March on Moscow, October 1941 (2013)",
+        "point": "Stahel'e göre Vyazma ve Bryansk'taki büyük zaferler daha derin bir Alman başarısızlığını gizliyordu. Merkez Ordular Grubu Tayfun'a yazın çarpışmalarıyla zaten yıpranmış, araç, yakıt ve yedek asker bakımından eksik olarak başlamıştı; ikmal sistemi de derin bir ilerleyişi taşıyamazdı. Ona göre Ekim çamuru, Moskova önündeki Alman başarısızlığının asıl nedeni olmaktan çok, zaten var olan zaafları gün yüzüne çıkardı.",
+        "sourceIds": [
+          "g15a-001"
+        ]
+      },
+      {
+        "historian": "Rodric Braithwaite",
+        "work": "Moscow 1941: A City and Its People at War (2006)",
+        "point": "Braithwaite, günlüklere, anılara ve 1991'den sonra açılan Sovyet arşivlerine dayanarak Ekim ortasındaki paniğin kısa süreli de olsa gerçek bir kamu düzeni çöküşü olduğunu, yetkililerin sessizliği ve memurların kaçışıyla beslendiğini gösterir. Ona göre Stalin'in şehirde kalma kararı, sert kuşatma hâli ve sıradan Moskovalıların inatçılığı birlikte şehrin direnme iradesini yeniden kurdu.",
+        "sourceIds": [
+          "g15a-002"
+        ]
+      },
+      {
+        "historian": "Eri Hotta",
+        "work": "Japan 1941: Countdown to Infamy (2013)",
+        "point": "Hotta'ya göre Japonya'nın liderleri savaşa özgüvenden çok kararsızlık yüzünden sürüklendi: Konoe ve kıdemli amiraller dahil birçoğu Japonya'nın ABD'yi yenebileceğinden kuşku duyuyor, ama bunu açıkça söylemiyordu. Yeni bir başlangıca imkân tanıması beklenen Tojo'nun atanması ise hükümetin başına, ordunun Çin'den çekilmeme konusundaki inadına bağlı bir adamı getirdi.",
+        "sourceIds": [
+          "g15a-016"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil, Türkiye'nin savaş dönemi diplomasisini bir “aktif tarafsızlık” olarak tanımlar: Bu, edilgen bir bekleyiş değil, büyük güçler arasında sürekli bir denge arayışıydı ve ticaret, özellikle de krom, bir pazarlık aracı olarak kullanıldı. Ekim 1941'deki Clodius Anlaşması da bu kalıba uyar: Almanya'ya Türk kromundan gelecekte pay vaat ederken İngiliz ittifakına sadık kalır.",
+        "sourceIds": [
+          "g15a-032"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 1,9 milyon",
+        "label": "Tayfun Harekâtı başladığında Merkez Ordular Grubu'ndaki Alman askeri"
+      },
+      {
+        "value": "≈ 1,25 milyon",
+        "label": "Karşılarındaki Batı, Yedek ve Bryansk cephelerinin Sovyet askeri"
+      },
+      {
+        "value": "≈ 670.000",
+        "label": "Almanya'nın Vyazma ve Bryansk ceplerinde aldığını açıkladığı esir sayısı; buradaki toplam Sovyet kaybının bir milyona yaklaşabileceği tahmin ediliyor (rakamlar değişiyor)"
+      },
+      {
+        "value": "100-120 km",
+        "label": "Kuşatma hâli kararnamesinin savunmasını Jukov'a verdiği hattın Moskova'nın batısındaki uzaklığı"
+      },
+      {
+        "value": "> 1.500",
+        "label": "Temmuz-Aralık 1941 arasında sökülüp doğuya taşınan Sovyet fabrikası"
+      },
+      {
+        "value": "11",
+        "label": "17 Ekim'de USS Kearny torpillendiğinde hayatını kaybeden ABD'li denizci"
+      },
+      {
+        "value": "≈ 100",
+        "label": "31 Ekim'de USS Reuben James'in kaybedilen mürettebatı; 44 kişi kurtuldu"
+      }
+    ],
+    "whyItMatters": "Ekim 1941, Sovyetler Birliği'nin çöküşe en çok yaklaştığı ama çökmediği aydı. Wehrmacht, Vyazma ve Bryansk'ta belki de en büyük kuşatma zaferini kazandı ve birkaç gün boyunca Moskova'nın kendisi de kaybedilmiş gibi göründü. Yine de Sovyet devleti ayakta kaldı: Stalin şehirden ayrılmadı, düzen yeniden sağlandı, Jukov yeni bir cephe kurdu ve çamur ile aşırı uzamış ikmal hatları Alman ilerleyişini yıpratırken takviyeler gelmeye devam etti. Bu duraklama, Kızıl Ordu'ya önündeki kış muharebelerine hazırlanmak için zaman kazandırdı. Başka yerlerde de dünya gerçek anlamda küresel bir savaşa yaklaştı: Tojo'nun atanması Japonya'yı ABD ile çatışmanın eşiğine getirdi, Amerikalı denizciler ise Atlantik'te çoktan ölmeye başlamıştı. Türkiye ise bu arada, tarafsız bir ülkenin devler arasında dikkatle denge kurarak nasıl ayakta kalabileceğini gösterdi."
+  },
+  "sourceIds": [
+    "g15a-001",
+    "g15a-002",
+    "g15a-003",
+    "g15a-004",
+    "g15a-005",
+    "g15a-006",
+    "g15a-007",
+    "g15a-008",
+    "g15a-009",
+    "g15a-010",
+    "g15a-011",
+    "g15a-012",
+    "g15a-013",
+    "g15a-014",
+    "g15a-015",
+    "g15a-016",
+    "g15a-017",
+    "g15a-018",
+    "g15a-019",
+    "g15a-020",
+    "g15a-021",
+    "g15a-022",
+    "g15a-023",
+    "g15a-024",
+    "g15a-025",
+    "g15a-026",
+    "g15a-027",
+    "g15a-028",
+    "g15a-029",
+    "g15a-030",
+    "g15a-031",
+    "g15a-032",
+    "g15a-033",
+    "g15a-034",
+    "g15a-035",
+    "g15a-036",
+    "g15a-037",
+    "g15a-038",
+    "g15a-039",
+    "g15a-040",
+    "g15a-041",
+    "g15a-042",
+    "g15a-043",
+    "g15a-044",
+    "g15a-045",
+    "g15a-046"
+  ]
+}

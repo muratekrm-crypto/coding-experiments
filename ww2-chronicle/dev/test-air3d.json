@@ -1,0 +1,7 @@
+{"id":"1943-10","title":{"en":"Air","tr":"Hava"},"scenes":[
+ {"kit":"air","params":{"type":"bomber-stream","aircraft":["b17","p51","bf109"],"below":"countryside"},"caption":{"en":"Schweinfurt","tr":"Schweinfurt"},"lines":[]},
+ {"kit":"air","params":{"type":"night-raid","aircraft":["lancaster"],"below":"city"},"caption":{"en":"Hamburg","tr":"Hamburg"},"lines":[]},
+ {"kit":"air","params":{"type":"dogfight","aircraft":["spitfire","bf109"],"below":"clouds"},"caption":{"en":"Battle of Britain","tr":"Britanya"},"lines":[]},
+ {"kit":"air","params":{"type":"dive-bombing","aircraft":["dauntless"],"below":"sea"},"caption":{"en":"Midway","tr":"Midway"},"lines":[]},
+ {"kit":"air","params":{"type":"paratroopers","aircraft":["c47"],"below":"countryside","time":"dawn"},"caption":{"en":"Market Garden","tr":"Market Garden"},"lines":[]}
+]}

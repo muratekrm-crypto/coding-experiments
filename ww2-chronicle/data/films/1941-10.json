@@ -1,0 +1,478 @@
+{
+  "id": "1941-10",
+  "title": {
+    "en": "Typhoon",
+    "tr": "Tayfun"
+  },
+  "logline": {
+    "en": "October 1941: Hitler's armies close in on Moscow and the capital panics, but Stalin stays; Tojo takes power in Tokyo, Turkey trades chrome for time, and the Atlantic claims its first American lives.",
+    "tr": "Ekim 1941: Hitler'in orduları Moskova'ya yaklaşır, başkent paniğe kapılır ama Stalin kalır; Tokyo'da Tojo iktidara gelir, Türkiye kromla zaman kazanır ve Atlantik ilk Amerikalı kurbanlarını alır."
+  },
+  "newCharacters": [
+    {
+      "id": "clodius",
+      "name": {
+        "en": "Carl Clodius",
+        "tr": "Carl Clodius"
+      },
+      "look": "German economic diplomat in his mid-forties; neatly parted hair, clean-shaven, composed and watchful expression; dark three-piece suit, white shirt, sober tie; a leather folder of trade schedules"
+    },
+    {
+      "id": "turkish_delegate",
+      "name": {
+        "en": "Turkish negotiator",
+        "tr": "Türk müzakereci"
+      },
+      "look": "Turkish Foreign Ministry official in his fifties; greying hair and a trimmed moustache; dark double-breasted suit, white shirt, dark tie; fountain pen held ready"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          {
+            "name": {
+              "en": "Moscow",
+              "tr": "Moskova"
+            },
+            "lon": 37.62,
+            "lat": 55.75,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Vyazma",
+              "tr": "Vyazma"
+            },
+            "lon": 34.3,
+            "lat": 55.21,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Bryansk",
+              "tr": "Bryansk"
+            },
+            "lon": 34.37,
+            "lat": 53.25,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Orel",
+              "tr": "Oryol"
+            },
+            "lon": 36.07,
+            "lat": 52.97,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Kalinin",
+              "tr": "Kalinin"
+            },
+            "lon": 35.9,
+            "lat": 56.86,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Mozhaisk",
+              "tr": "Mojaysk"
+            },
+            "lon": 36.03,
+            "lat": 55.5,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Tula",
+              "tr": "Tula"
+            },
+            "lon": 37.62,
+            "lat": 54.19,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Leningrad",
+              "tr": "Leningrad"
+            },
+            "lon": 30.32,
+            "lat": 59.94,
+            "kind": "siege"
+          },
+          {
+            "name": {
+              "en": "Kharkov",
+              "tr": "Harkov"
+            },
+            "lon": 36.23,
+            "lat": 49.99,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Sevastopol",
+              "tr": "Sivastopol"
+            },
+            "lon": 33.52,
+            "lat": 44.62,
+            "kind": "siege"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              32.4,
+              55.3
+            ],
+            "to": [
+              34.3,
+              55.21
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              32.87,
+              53.95
+            ],
+            "to": [
+              34.3,
+              55.21
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              33.9,
+              51.68
+            ],
+            "to": [
+              36.07,
+              52.97
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              36.07,
+              52.97
+            ],
+            "to": [
+              37.55,
+              54.1
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              34.55,
+              49.59
+            ],
+            "to": [
+              36.23,
+              49.99
+            ],
+            "side": "axis"
+          },
+          {
+            "from": [
+              33.75,
+              46.15
+            ],
+            "to": [
+              33.6,
+              44.75
+            ],
+            "side": "axis"
+          }
+        ]
+      },
+      "caption": {
+        "en": "OCTOBER 1941",
+        "tr": "EKİM 1941"
+      },
+      "characters": [
+        "hitler"
+      ],
+      "action": "Two pairs of German arrows close like pincers around Vyazma and Bryansk; a third arrow runs north from Orel towards Tula, while in the south arrows reach Kharkov and push down into the Crimea. Leningrad pulses, ringed.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "2 October 1941. Army Group Centre launches Operation Typhoon: the drive on Moscow.",
+          "tr": "2 Ekim 1941. Merkez Ordular Grubu Tayfun Harekâtı'nı başlatır: hedef Moskova'dır."
+        },
+        {
+          "speaker": "hitler",
+          "type": "document",
+          "sourceIds": [
+            "g15a-014",
+            "g15a-001"
+          ],
+          "en": "Today begins the last great decisive battle of this year.",
+          "tr": "Bugün bu yılın son büyük ve belirleyici muharebesi başlıyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Within a week, whole Soviet armies are trapped at Vyazma and Bryansk.",
+          "tr": "Bir hafta içinde koca Sovyet orduları Vyazma ve Bryansk'ta kuşatılır."
+        }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": {
+        "document": {
+          "en": "Turkish–German Trade Agreement",
+          "tr": "Türk-Alman Ticaret Anlaşması"
+        },
+        "signers": [
+          "clodius",
+          "turkish_delegate"
+        ]
+      },
+      "caption": {
+        "en": "ANKARA · 9 OCTOBER 1941",
+        "tr": "ANKARA · 9 EKİM 1941"
+      },
+      "characters": [
+        "clodius",
+        "turkish_delegate"
+      ],
+      "action": "Two pens move across a typed agreement on a green baize table; a hard lamp picks out a clause on chrome ore, while rain beads on a window overlooking the young capital.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Ankara, Turkey signs a trade agreement with Germany, negotiated by the diplomat Carl Clodius.",
+          "tr": "Ankara'da Türkiye, Alman diplomat Carl Clodius'un müzakere ettiği bir ticaret anlaşmasını imzalar."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Germany wants Turkish chrome for its steel. It is promised, but only from 1943.",
+          "tr": "Almanya çeliği için Türk kromunu ister. Krom vaat edilir, ama ancak 1943'ten itibaren."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Allied to Britain, friendly with Germany, Turkey keeps its balance.",
+          "tr": "İngiltere'nin müttefiki, Almanya'nın dostu Türkiye dengesini korur."
+        }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": {
+        "mood": "refugees",
+        "city": "moscow"
+      },
+      "caption": {
+        "en": "MOSCOW · 16 OCTOBER 1941",
+        "tr": "MOSKOVA · 16 EKİM 1941"
+      },
+      "characters": [
+        "crowd",
+        "civilian_woman",
+        "civilian_man"
+      ],
+      "action": "Night and wet snow; crowds with bundles and suitcases press towards a railway station, cars and carts jam the road east, and flakes of ash from burning files drift past a closed metro entrance.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The government and the embassies are ordered to leave for Kuibyshev on the Volga.",
+          "tr": "Hükümete ve büyükelçiliklere Volga kıyısındaki Kuybişev'e taşınma emri verilir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On 16 October Moscow panics. The metro does not open; crowds besiege the stations.",
+          "tr": "16 Ekim'de Moskova paniğe kapılır. Metro açılmaz; kalabalıklar istasyonlara akın eder."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Offices burn their files. Ash drifts over the streets.",
+          "tr": "Daireler arşivlerini yakar. Sokaklara kül yağar."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "convoy",
+        "time": "night",
+        "weather": "night"
+      },
+      "caption": {
+        "en": "NORTH ATLANTIC, SOUTH-WEST OF ICELAND · 17 OCTOBER 1941",
+        "tr": "KUZEY ATLANTİK, İZLANDA'NIN GÜNEYBATISI · 17 EKİM 1941"
+      },
+      "characters": [
+        "sailor"
+      ],
+      "action": "A darkened convoy zig-zags across black water while a burning freighter lights the horizon; a slim American destroyer turns towards the glow, a torpedo track streaks in, and a column of white water rises against her side.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The United States is not at war. But its destroyers now escort convoys bound for Britain.",
+          "tr": "ABD savaşta değildir. Ama muhripleri artık İngiltere'ye giden konvoylara eşlik etmektedir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "A U-boat torpedoes USS Kearny. Eleven American sailors die.",
+          "tr": "Bir U-botu USS Kearny'yi torpiller. On bir Amerikalı denizci hayatını kaybeder."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "window",
+        "background": "flag"
+      },
+      "caption": {
+        "en": "TOKYO · 18 OCTOBER 1941",
+        "tr": "TOKYO · 18 EKİM 1941"
+      },
+      "characters": [
+        "tojo"
+      ],
+      "action": "General Tojo in uniform, close-cropped head, round spectacles and small moustache, stands rigidly straight as grey autumn light falls across a Rising Sun flag behind him.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Tokyo, Prince Konoe resigns. He could neither make peace with America nor choose war.",
+          "tr": "Tokyo'da Prens Konoe istifa eder. Ne Amerika ile barış yapabilmiş ne de savaşı seçebilmiştir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The new prime minister is General Tojo, the army minister who refused to leave China.",
+          "tr": "Yeni başbakan, Çin'den çekilmeyi reddeden Savaş Bakanı General Tojo'dur."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "lamp",
+        "background": "map"
+      },
+      "caption": {
+        "en": "THE KREMLIN, MOSCOW · 19 OCTOBER 1941",
+        "tr": "KREMLİN, MOSKOVA · 19 EKİM 1941"
+      },
+      "characters": [
+        "stalin"
+      ],
+      "action": "Late at night Stalin stands by a desk lamp, pipe in hand, before a wall map of the Moscow approaches studded with red and blue flags; beyond the tall window the city lies blacked out.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "A train and aircraft wait to take Stalin east. He decides to stay.",
+          "tr": "Stalin'i doğuya götürmek için bir tren ve uçaklar bekler. O ise kalmaya karar verir."
+        },
+        {
+          "speaker": "stalin",
+          "type": "document",
+          "sourceIds": [
+            "g15a-013",
+            "g15a-002"
+          ],
+          "en": "…the defence of the capital on the lines 100–120 kilometres west of Moscow",
+          "tr": "…başkentin Moskova'nın 100-120 kilometre batısındaki hatlarda savunulması"
+        },
+        {
+          "speaker": "stalin",
+          "type": "document",
+          "sourceIds": [
+            "g15a-013",
+            "g15a-002"
+          ],
+          "en": "is entrusted to the commander of the Western Front, General of the Army Comrade Zhukov.",
+          "tr": "Batı Cephesi Komutanı Ordu Generali Yoldaş Jukov'a verilmiştir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Moscow is placed under a state of siege. Within days, order returns to the streets.",
+          "tr": "Moskova'da kuşatma hâli ilan edilir. Birkaç gün içinde sokaklara düzen geri döner."
+        }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": {
+        "place": "home",
+        "listeners": "family",
+        "nation": "us",
+        "time": "night",
+        "weather": "clear"
+      },
+      "caption": {
+        "en": "UNITED STATES · 27 OCTOBER 1941",
+        "tr": "ABD · 27 EKİM 1941"
+      },
+      "characters": [
+        "roosevelt",
+        "civilian_man",
+        "civilian_woman"
+      ],
+      "action": "An American family sits around a tall wooden radio in a lamplit living room; the father lowers a newspaper with a headline about the torpedoed Kearny.",
+      "lines": [
+        {
+          "speaker": "roosevelt",
+          "type": "quote",
+          "sourceIds": [
+            "g15a-024",
+            "g15a-025"
+          ],
+          "en": "The shooting has started.",
+          "tr": "Artık ateş açıldı."
+        },
+        {
+          "speaker": "roosevelt",
+          "type": "quote",
+          "sourceIds": [
+            "g15a-024",
+            "g15a-025"
+          ],
+          "en": "And history has recorded who fired the first shot.",
+          "tr": "Ve ilk kurşunu kimin sıktığını tarih kaydetti."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On 31 October a U-boat sinks the destroyer Reuben James. About 100 of her crew are lost.",
+          "tr": "31 Ekim'de bir U-botu Reuben James muhribini batırır. Mürettebatından yaklaşık 100 kişi hayatını kaybeder."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Before Moscow, the mud holds the Germans fast. Both sides wait for the frost.",
+          "tr": "Moskova önlerinde çamur Almanları durdurmuştur. İki taraf da ayazı beklemektedir."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g15a-001",
+    "g15a-002",
+    "g15a-013",
+    "g15a-014",
+    "g15a-024",
+    "g15a-025"
+  ]
+}
