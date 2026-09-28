@@ -2,7 +2,18 @@
   "id": "1945-03",
   "year": 1945,
   "month": 3,
-  "theaters": ["europe-west", "air-war", "pacific", "europe-east", "home-front", "diplomacy", "southeast-asia", "holocaust", "middle-east", "turkey"],
+  "theaters": [
+    "europe-west",
+    "air-war",
+    "pacific",
+    "europe-east",
+    "home-front",
+    "diplomacy",
+    "southeast-asia",
+    "holocaust",
+    "middle-east",
+    "turkey"
+  ],
   "en": {
     "title": "Across the Rhine",
     "dek": "American troops seize a bridge over the Rhine, B-29s burn Tokyo, Hitler orders the destruction of Germany itself, and Moscow turns on Turkey by tearing up the 1925 treaty.",
@@ -11,33 +22,114 @@
       "In the Pacific, American B-29s burned the heart of Tokyo on the night of 9–10 March, killing some 80,000–100,000 people in the deadliest air raid in history, and the battle of Iwo Jima ended at a terrible cost. In Burma, British and Indian troops took Meiktila and Mandalay. The alliance of the Big Three began to crack over Romania, Poland and secret surrender talks in Switzerland, while the Arab League was founded in Cairo. For Turkey, the most important event came on 19 March, when the Soviet Union announced that it was ending the Turkish-Soviet Treaty of Friendship and Neutrality of 1925 — the opening move of Soviet pressure that would shape Turkish policy for years."
     ],
     "keyDates": [
-      { "date": "1945-03-01", "text": "Roosevelt reports to Congress on the Yalta Conference, speaking seated for the first time in public." },
-      { "date": "1945-03-03", "text": "The Battle of Manila ends. In Burma, the 17th Indian Division captures Meiktila, the hub of Japanese communications. In the Rhineland, Canadian, British and American forces link up near Geldern." },
-      { "date": "1945-03-06", "text": "Under Soviet pressure, King Michael of Romania appoints a government led by the pro-communist Petru Groza. In Hungary, Operation Spring Awakening, Germany's last major offensive, begins near Lake Balaton." },
-      { "date": "1945-03-06", "text": "American troops fight their way into Cologne, taking the city on the west bank of the Rhine by the next day." },
-      { "date": "1945-03-07", "text": "A task force of the US 9th Armored Division captures the Ludendorff railway bridge at Remagen intact and crosses the Rhine." },
-      { "date": "1945-03-08", "text": "SS General Karl Wolff meets the American intelligence officer Allen Dulles in Zurich to discuss a surrender of German forces in Italy." },
-      { "date": "1945-03-09", "text": "Japanese forces overthrow the French colonial administration in Indochina. That night about 300 B-29s begin the fire raid on Tokyo (Operation Meetinghouse)." },
-      { "date": "1945-03-10", "text": "By dawn some 41 km² of Tokyo have burned and 80,000–100,000 people are dead. Field Marshal Kesselring replaces Rundstedt as German commander in the West." },
-      { "date": "1945-03-11", "text": "Under Japanese sponsorship, Emperor Bảo Đại proclaims the independence of Vietnam." },
-      { "date": "1945-03-16", "text": "Spring Awakening has failed; the Red Army opens its offensive towards Vienna. Admiral Nimitz declares Iwo Jima secured, praising the ‘uncommon valor’ of its attackers." },
-      { "date": "1945-03-17", "text": "The damaged Ludendorff Bridge at Remagen collapses into the Rhine; American pontoon bridges already carry troops into the bridgehead." },
-      { "date": "1945-03-18", "text": "Soviet and Polish troops capture the Baltic port of Kolberg." },
-      { "date": "1945-03-19", "text": "Molotov hands the Turkish ambassador Selim Sarper a note denouncing the Turkish-Soviet Treaty of Friendship and Neutrality of 1925." },
-      { "date": "1945-03-19", "text": "Hitler issues the ‘Nero Decree’, ordering the destruction of all installations in Germany that could be of use to the enemy." },
-      { "date": "1945-03-19", "text": "Off Japan, the US carrier Franklin is hit by two bombs from a single aircraft; more than 700 of her crew die, but the ship survives." },
-      { "date": "1945-03-20", "text": "The Japanese abandon Fort Dufferin in Mandalay to the 19th Indian Division. General Gotthard Heinrici replaces Himmler as commander of Army Group Vistula on the Oder." },
-      { "date": "1945-03-22", "text": "Six Arab states found the League of Arab States in Cairo. That night Patton's Third Army crosses the Rhine at Oppenheim, south of Mainz." },
-      { "date": "1945-03-23", "text": "Montgomery's 21st Army Group launches Operation Plunder, crossing the lower Rhine near Wesel and Rees after a massive bombardment." },
-      { "date": "1945-03-24", "text": "Operation Varsity: some 16,000 British and American airborne troops land east of the Rhine near Wesel, the largest airborne operation ever mounted on a single day." },
-      { "date": "1945-03-25", "text": "Churchill crosses the Rhine in a landing craft to visit the new bridgehead." },
-      { "date": "1945-03-26", "text": "The last Japanese attack on Iwo Jima is crushed and the battle ends. The US 77th Infantry Division lands in the Kerama Islands west of Okinawa." },
-      { "date": "1945-03-27", "text": "The last V-2 rocket to cause deaths in Britain hits a block of flats in Stepney, London, killing 134 people. Argentina declares war on Germany and Japan." },
-      { "date": "1945-03-27", "text": "Aung San's Burma National Army turns against the Japanese. In Poland, the NKVD arrests leaders of the Polish underground state who had been invited to talks." },
-      { "date": "1945-03-28", "text": "Eisenhower informs Stalin that his main thrust will aim at Leipzig and Dresden rather than Berlin. Hitler dismisses General Guderian. Soviet troops take Gdynia (Gotenhafen)." },
-      { "date": "1945-03-28", "text": "Churchill sends his chiefs of staff a minute questioning the bombing of German cities ‘simply for the sake of increasing the terror’." },
-      { "date": "1945-03-29", "text": "American troops take Frankfurt am Main as the US First and Ninth Armies race to encircle the Ruhr." },
-      { "date": "1945-03-30", "text": "The Red Army captures Danzig, much of its historic centre in flames." }
+      {
+        "date": "1945-03-01",
+        "text": "Roosevelt reports to Congress on the Yalta Conference, speaking seated for the first time in public."
+      },
+      {
+        "date": "1945-03-03",
+        "text": "The Battle of Manila ends. In Burma, the 17th Indian Division captures Meiktila, the hub of Japanese communications. In the Rhineland, Canadian, British and American forces link up near Geldern."
+      },
+      {
+        "date": "1945-03-06",
+        "text": "Under Soviet pressure, King Michael of Romania appoints a government led by the pro-communist Petru Groza. In Hungary, Operation Spring Awakening, Germany's last major offensive, begins near Lake Balaton."
+      },
+      {
+        "date": "1945-03-06",
+        "text": "American troops fight their way into Cologne, taking the city on the west bank of the Rhine by the next day."
+      },
+      {
+        "date": "1945-03-07",
+        "text": "A task force of the US 9th Armored Division captures the Ludendorff railway bridge at Remagen intact and crosses the Rhine."
+      },
+      {
+        "date": "1945-03-08",
+        "text": "SS General Karl Wolff meets the American intelligence officer Allen Dulles in Zurich to discuss a surrender of German forces in Italy."
+      },
+      {
+        "date": "1945-03-09",
+        "text": "Japanese forces overthrow the French colonial administration in Indochina. That night about 300 B-29s begin the fire raid on Tokyo (Operation Meetinghouse)."
+      },
+      {
+        "date": "1945-03-10",
+        "text": "By dawn some 41 km² of Tokyo have burned and 80,000–100,000 people are dead. Field Marshal Kesselring replaces Rundstedt as German commander in the West."
+      },
+      {
+        "date": "1945-03-11",
+        "text": "Under Japanese sponsorship, Emperor Bảo Đại proclaims the independence of Vietnam."
+      },
+      {
+        "date": "1945-03-16",
+        "text": "Spring Awakening has failed; the Red Army opens its offensive towards Vienna. Admiral Nimitz declares Iwo Jima secured, praising the ‘uncommon valor’ of its attackers."
+      },
+      {
+        "date": "1945-03-17",
+        "text": "The damaged Ludendorff Bridge at Remagen collapses into the Rhine; American pontoon bridges already carry troops into the bridgehead."
+      },
+      {
+        "date": "1945-03-18",
+        "text": "Soviet and Polish troops capture the Baltic port of Kolberg."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Molotov hands the Turkish ambassador Selim Sarper a note denouncing the Turkish-Soviet Treaty of Friendship and Neutrality of 1925."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Hitler issues the ‘Nero Decree’, ordering the destruction of all installations in Germany that could be of use to the enemy."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Off Japan, the US carrier Franklin is hit by two bombs from a single aircraft; more than 700 of her crew die, but the ship survives."
+      },
+      {
+        "date": "1945-03-20",
+        "text": "The Japanese abandon Fort Dufferin in Mandalay to the 19th Indian Division. General Gotthard Heinrici replaces Himmler as commander of Army Group Vistula on the Oder."
+      },
+      {
+        "date": "1945-03-22",
+        "text": "Six Arab states found the League of Arab States in Cairo. That night Patton's Third Army crosses the Rhine at Oppenheim, south of Mainz."
+      },
+      {
+        "date": "1945-03-23",
+        "text": "Montgomery's 21st Army Group launches Operation Plunder, crossing the lower Rhine near Wesel and Rees after a massive bombardment."
+      },
+      {
+        "date": "1945-03-24",
+        "text": "Operation Varsity: some 16,000 British and American airborne troops land east of the Rhine near Wesel, the largest airborne operation ever mounted on a single day."
+      },
+      {
+        "date": "1945-03-25",
+        "text": "Churchill crosses the Rhine in a landing craft to visit the new bridgehead."
+      },
+      {
+        "date": "1945-03-26",
+        "text": "The last Japanese attack on Iwo Jima is crushed and the battle ends. The US 77th Infantry Division lands in the Kerama Islands west of Okinawa."
+      },
+      {
+        "date": "1945-03-27",
+        "text": "One of the last V-2 rockets to hit Britain destroys a block of flats in Stepney, London, killing 134 people. Argentina declares war on Germany and Japan."
+      },
+      {
+        "date": "1945-03-27",
+        "text": "Aung San's Burma National Army turns against the Japanese. In Poland, the NKVD arrests leaders of the Polish underground state who had been invited to talks."
+      },
+      {
+        "date": "1945-03-28",
+        "text": "Eisenhower informs Stalin that his main thrust will aim at Leipzig and Dresden rather than Berlin. Hitler dismisses General Guderian. Soviet troops take Gdynia (Gotenhafen)."
+      },
+      {
+        "date": "1945-03-28",
+        "text": "Churchill sends his chiefs of staff a minute questioning the bombing of German cities ‘simply for the sake of increasing the terror’."
+      },
+      {
+        "date": "1945-03-29",
+        "text": "American troops take Frankfurt am Main as the US First and Ninth Armies race to encircle the Ruhr."
+      },
+      {
+        "date": "1945-03-30",
+        "text": "The Red Army captures Danzig, much of its historic centre in flames."
+      }
     ],
     "sections": [
       {
@@ -128,25 +220,113 @@
       ]
     },
     "voices": [
-      { "quote": "It ought to spell the end of the system of unilateral action, the exclusive alliances, the spheres of influence, the balances of power, and all the other expedients that have been tried for centuries — and have always failed.", "speaker": "Franklin D. Roosevelt", "role": "President of the United States", "date": "1945-03-01", "context": "Report to a joint session of Congress on the Yalta Conference, delivered seated.", "sourceIds": ["g12-095"] },
-      { "quote": "Among the Americans who served on Iwo Island, uncommon valor was a common virtue.", "speaker": "Chester W. Nimitz", "role": "Commander-in-Chief, US Pacific Fleet and Pacific Ocean Areas", "date": "1945-03-16", "context": "Communiqué issued as Iwo Jima was declared secured.", "sourceIds": ["g12-156", "g12-155"] },
-      { "quote": "All military transport, communication, industrial and food supply facilities, as well as all resources within the Reich which could in any way be used either immediately or within the foreseeable future by the enemy for the prosecution of the war, are to be destroyed.", "speaker": "Adolf Hitler", "role": "Dictator of Nazi Germany", "date": "1945-03-19", "context": "The ‘Nero Decree’ on demolitions on Reich territory (translation).", "sourceIds": ["g12-097", "g12-069"] },
-      { "quote": "It seems to me that the moment has come when the question of bombing of German cities simply for the sake of increasing the terror, though under other pretexts, should be reviewed… The destruction of Dresden remains a serious query against the conduct of Allied bombing.", "speaker": "Winston Churchill", "role": "British Prime Minister", "date": "1945-03-28", "context": "Minute to General Ismay for the Chiefs of Staff; after objections from the Air Staff it was withdrawn and replaced by a more moderate text on 1 April.", "sourceIds": ["g12-096", "g12-078"] }
+      {
+        "quote": "It ought to spell the end of the system of unilateral action, the exclusive alliances, the spheres of influence, the balances of power, and all the other expedients that have been tried for centuries — and have always failed.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1945-03-01",
+        "context": "Report to a joint session of Congress on the Yalta Conference, delivered seated.",
+        "sourceIds": [
+          "g12-095"
+        ]
+      },
+      {
+        "quote": "Among the Americans who served on Iwo Island, uncommon valor was a common virtue.",
+        "speaker": "Chester W. Nimitz",
+        "role": "Commander-in-Chief, US Pacific Fleet and Pacific Ocean Areas",
+        "date": "1945-03-16",
+        "context": "Communiqué issued as Iwo Jima was declared secured.",
+        "sourceIds": [
+          "g12-156",
+          "g12-155"
+        ]
+      },
+      {
+        "quote": "All military transport, communication, industrial and food supply facilities, as well as all resources within the Reich which could in any way be used either immediately or within the foreseeable future by the enemy for the prosecution of the war, are to be destroyed.",
+        "speaker": "Adolf Hitler",
+        "role": "Dictator of Nazi Germany",
+        "date": "1945-03-19",
+        "context": "The ‘Nero Decree’ on demolitions on Reich territory (translation).",
+        "sourceIds": [
+          "g12-097",
+          "g12-069"
+        ]
+      },
+      {
+        "quote": "It seems to me that the moment has come when the question of bombing of German cities simply for the sake of increasing the terror, though under other pretexts, should be reviewed… The destruction of Dresden remains a serious query against the conduct of Allied bombing.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1945-03-28",
+        "context": "Minute to General Ismay for the Chiefs of Staff; after objections from the Air Staff it was withdrawn and replaced by a more moderate text on 1 April.",
+        "sourceIds": [
+          "g12-096",
+          "g12-078"
+        ]
+      }
     ],
     "historians": [
-      { "historian": "Richard B. Frank", "work": "Downfall: The End of the Imperial Japanese Empire (1999)", "point": "Frank reconstructs the Tokyo raid in detail and estimates the dead at roughly 90,000 to 100,000. He explains LeMay's switch to night incendiary attacks as a response to the failure of precision bombing and to the dispersal of Japanese war production into homes and small workshops — while making clear that the new method meant the deliberate mass killing of civilians.", "sourceIds": ["g12-084"] },
-      { "historian": "Ian Kershaw", "work": "The End: Hitler's Germany, 1944–45 (2011)", "point": "Kershaw shows that the Nero Decree was widely evaded in practice, as Speer, many regional leaders, army officers and industrialists began to think about survival after defeat. Yet the same weeks saw the regime's terror against ordinary Germans reach its peak, with drumhead courts and summary executions of ‘defeatists’ and ‘deserters’ — evidence that the machinery of Nazi rule kept working almost to the end.", "sourceIds": ["g12-069"] },
-      { "historian": "Bruce R. Kuniholm", "work": "The Origins of the Cold War in the Near East (1980)", "point": "Kuniholm treats the Soviet denunciation of the 1925 treaty as the opening move of a campaign of pressure on Turkey — over the Straits, bases and the eastern provinces — which, together with Soviet policy in Iran and the civil war in Greece, made the Near East one of the first arenas of the Cold War and led the United States to commit itself to Turkey's defence.", "sourceIds": ["g12-089"] },
-      { "historian": "Robert S. Burrell", "work": "The Ghosts of Iwo Jima (2006)", "point": "Burrell questions the standard justification of the battle — that the island's airfields saved thousands of B-29 crews through emergency landings. He argues that this rationale was largely built up after the fact to explain the heavy losses, and that the island's real strategic value was smaller than post-war memory suggested.", "sourceIds": ["g12-155"] }
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Frank reconstructs the Tokyo raid in detail and estimates the dead at roughly 90,000 to 100,000. He explains LeMay's switch to night incendiary attacks as a response to the failure of precision bombing and to the dispersal of Japanese war production into homes and small workshops — while making clear that the new method meant the deliberate mass killing of civilians.",
+        "sourceIds": [
+          "g12-084"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The End: Hitler's Germany, 1944–45 (2011)",
+        "point": "Kershaw shows that the Nero Decree was widely evaded in practice, as Speer, many regional leaders, army officers and industrialists began to think about survival after defeat. Yet the same weeks saw the regime's terror against ordinary Germans reach its peak, with drumhead courts and summary executions of ‘defeatists’ and ‘deserters’ — evidence that the machinery of Nazi rule kept working almost to the end.",
+        "sourceIds": [
+          "g12-069"
+        ]
+      },
+      {
+        "historian": "Bruce R. Kuniholm",
+        "work": "The Origins of the Cold War in the Near East (1980)",
+        "point": "Kuniholm treats the Soviet denunciation of the 1925 treaty as the opening move of a campaign of pressure on Turkey — over the Straits, bases and the eastern provinces — which, together with Soviet policy in Iran and the civil war in Greece, made the Near East one of the first arenas of the Cold War and led the United States to commit itself to Turkey's defence.",
+        "sourceIds": [
+          "g12-089"
+        ]
+      },
+      {
+        "historian": "Robert S. Burrell",
+        "work": "The Ghosts of Iwo Jima (2006)",
+        "point": "Burrell questions the standard justification of the battle — that the island's airfields saved thousands of B-29 crews through emergency landings. He argues that this rationale was largely built up after the fact to explain the heavy losses, and that the island's real strategic value was smaller than post-war memory suggested.",
+        "sourceIds": [
+          "g12-155"
+        ]
+      }
     ],
     "numbers": [
-      { "value": "≈ 80,000–100,000", "label": "People killed in the Tokyo fire raid of 9–10 March (estimates vary; some are higher)" },
-      { "value": "≈ 41 km²", "label": "Area of Tokyo burned out in a single night (about 16 square miles)" },
-      { "value": "≈ 1 million", "label": "Tokyo residents left homeless by the raid" },
-      { "value": "10 days", "label": "Time the captured Ludendorff Bridge at Remagen stood before it collapsed on 17 March" },
-      { "value": "≈ 16,000", "label": "Paratroopers and glider troops landed east of the Rhine in Operation Varsity on 24 March" },
-      { "value": "6,821", "label": "Americans killed on Iwo Jima (of about 26,000 US casualties); nearly all of the ≈ 21,000 defenders died" },
-      { "value": "6", "label": "Arab states that founded the Arab League in Cairo on 22 March (Yemen joined in May)" }
+      {
+        "value": "≈ 80,000–100,000",
+        "label": "People killed in the Tokyo fire raid of 9–10 March (estimates vary; some are higher)"
+      },
+      {
+        "value": "≈ 41 km²",
+        "label": "Area of Tokyo burned out in a single night (about 16 square miles)"
+      },
+      {
+        "value": "≈ 1 million",
+        "label": "Tokyo residents left homeless by the raid"
+      },
+      {
+        "value": "10 days",
+        "label": "Time the captured Ludendorff Bridge at Remagen stood before it collapsed on 17 March"
+      },
+      {
+        "value": "≈ 16,000",
+        "label": "Paratroopers and glider troops landed east of the Rhine in Operation Varsity on 24 March"
+      },
+      {
+        "value": "6,821",
+        "label": "Americans killed on Iwo Jima (of about 26,000 US casualties); nearly all of the ≈ 21,000 defenders died"
+      },
+      {
+        "value": "6",
+        "label": "Arab states that founded the Arab League in Cairo on 22 March (Yemen joined in May)"
+      }
     ],
     "whyItMatters": "March 1945 broke the last defences of Nazi Germany in the West. Once the Allies were across the Rhine, nothing could stop their armies from overrunning the Reich, and Hitler's answer — the order to destroy his own country — showed that the regime now valued nothing, not even the survival of its people. On the other side of the world, the burning of Tokyo began a campaign that would destroy most of Japan's cities and kill hundreds of thousands of civilians before the atomic bombs. At the same time the cracks in the Grand Alliance widened, over Romania, Poland and secret talks in Switzerland. And the Soviet note to Ankara opened the confrontation over the Straits that would make Turkey one of the first fronts of the Cold War."
   },
@@ -158,33 +338,114 @@
       "Pasifik'te Amerikan B-29'ları 9-10 Mart gecesi Tokyo'nun kalbini yakarak tarihin en ölümcül hava saldırısında 80.000–100.000 kadar insanı öldürdü; Iwo Jima Muharebesi de korkunç bir bedelle sona erdi. Birmanya'da İngiliz ve Hint birlikleri Meiktila'yı ve Mandalay'ı aldı. Üç Büyükler ittifakı Romanya, Polonya ve İsviçre'deki gizli teslimiyet görüşmeleri yüzünden çatırdamaya başladı; Kahire'de Arap Birliği kuruldu. Türkiye açısından ayın en önemli olayı 19 Mart'ta yaşandı: Sovyetler Birliği, 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması'nı sona erdirdiğini bildirdi. Bu, Türk dış politikasını yıllarca belirleyecek Sovyet baskısının ilk hamlesiydi."
     ],
     "keyDates": [
-      { "date": "1945-03-01", "text": "Roosevelt, Yalta Konferansı hakkında Kongre'ye rapor verir; ilk kez kamuoyu önünde oturarak konuşur." },
-      { "date": "1945-03-03", "text": "Manila Muharebesi sona erer. Birmanya'da 17. Hint Tümeni Japon ulaşım ağının merkezi Meiktila'yı alır. Ren bölgesinde Kanadalı, İngiliz ve Amerikan kuvvetleri Geldern yakınında birleşir." },
-      { "date": "1945-03-06", "text": "Sovyet baskısı altında Romanya Kralı Mihai, Sovyet yanlısı Petru Groza'nın başında olduğu bir hükümeti atar. Macaristan'da Almanya'nın son büyük taarruzu olan Bahar Uyanışı Harekâtı Balaton Gölü yakınında başlar." },
-      { "date": "1945-03-06", "text": "Amerikan birlikleri çarpışarak Köln'e girer ve ertesi gün Ren'in batı yakasındaki şehri tamamen ele geçirir." },
-      { "date": "1945-03-07", "text": "ABD 9. Zırhlı Tümeni'ne bağlı bir kuvvet Remagen'deki Ludendorff demiryolu köprüsünü sağlam olarak ele geçirir ve Ren'i geçer." },
-      { "date": "1945-03-08", "text": "SS generali Karl Wolff, İtalya'daki Alman kuvvetlerinin teslimiyetini görüşmek üzere Zürih'te Amerikan istihbaratçı Allen Dulles ile buluşur." },
-      { "date": "1945-03-09", "text": "Japon kuvvetleri Hindiçini'deki Fransız sömürge yönetimini devirir. O gece yaklaşık 300 B-29 Tokyo'ya yangın saldırısını başlatır (Meetinghouse Harekâtı)." },
-      { "date": "1945-03-10", "text": "Şafak vakti Tokyo'nun yaklaşık 41 km²'si yanmış, 80.000–100.000 kişi ölmüştür. Mareşal Kesselring, Batı'daki Alman başkomutanı olarak Rundstedt'in yerini alır." },
-      { "date": "1945-03-11", "text": "İmparator Bảo Đại, Japon himayesinde Vietnam'ın bağımsızlığını ilan eder." },
-      { "date": "1945-03-16", "text": "Bahar Uyanışı başarısız olmuştur; Kızıl Ordu Viyana'ya doğru taarruza geçer. Amiral Nimitz, saldıranların “olağanüstü cesaretini” överek Iwo Jima'nın güvence altına alındığını ilan eder." },
-      { "date": "1945-03-17", "text": "Hasarlı Ludendorff Köprüsü Ren'e çöker; Amerikan duba köprüleri çoktan köprübaşına asker taşımaktadır." },
-      { "date": "1945-03-18", "text": "Sovyet ve Polonyalı birlikler Baltık limanı Kolberg'i ele geçirir." },
-      { "date": "1945-03-19", "text": "Molotov, Türkiye'nin Moskova Büyükelçisi Selim Sarper'e 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması'nı feshettiklerini bildiren bir nota verir." },
-      { "date": "1945-03-19", "text": "Hitler, Almanya'da düşmanın işine yarayabilecek bütün tesislerin yok edilmesini emreden “Neron Kararnamesi”ni yayımlar." },
-      { "date": "1945-03-19", "text": "Japonya açıklarında ABD uçak gemisi Franklin tek bir uçağın attığı iki bombayla vurulur; mürettebatından 700'ü aşkın kişi ölür, ama gemi batmaktan kurtulur." },
-      { "date": "1945-03-20", "text": "Japonlar Mandalay'daki Dufferin Kalesi'ni 19. Hint Tümeni'ne bırakır. General Gotthard Heinrici, Oder'deki Vistül Ordular Grubu'nun komutasını Himmler'den devralır." },
-      { "date": "1945-03-22", "text": "Altı Arap devleti Kahire'de Arap Devletleri Birliği'ni kurar. O gece Patton'ın 3. Ordusu Mainz'ın güneyinde, Oppenheim'da Ren'i geçer." },
-      { "date": "1945-03-23", "text": "Montgomery'nin 21. Ordular Grubu, yoğun bir topçu ateşinin ardından Wesel ve Rees yakınında aşağı Ren'i geçmek üzere Plunder Harekâtı'nı başlatır." },
-      { "date": "1945-03-24", "text": "Varsity Harekâtı: Yaklaşık 16.000 İngiliz ve Amerikan hava indirme askeri Wesel yakınında Ren'in doğusuna iner; bu, tek günde yapılmış en büyük hava indirme harekâtıdır." },
-      { "date": "1945-03-25", "text": "Churchill yeni köprübaşını ziyaret etmek için bir çıkarma gemisiyle Ren'i geçer." },
-      { "date": "1945-03-26", "text": "Iwo Jima'daki son Japon saldırısı püskürtülür ve muharebe sona erer. ABD 77. Piyade Tümeni Okinawa'nın batısındaki Kerama Adaları'na çıkar." },
-      { "date": "1945-03-27", "text": "İngiltere'de can alan son V-2 roketi Londra'nın Stepney semtinde bir apartmana düşer ve 134 kişiyi öldürür. Arjantin, Almanya ve Japonya'ya savaş ilan eder." },
-      { "date": "1945-03-27", "text": "Aung San'ın Birmanya Ulusal Ordusu Japonlara karşı silaha sarılır. Polonya'da NKVD, görüşme bahanesiyle çağırdığı Polonya yeraltı devletinin liderlerini tutuklar." },
-      { "date": "1945-03-28", "text": "Eisenhower, Stalin'e ana ilerleyişinin Berlin'e değil Leipzig ve Dresden'e yöneleceğini bildirir. Hitler General Guderian'ı görevden alır. Sovyet birlikleri Gdynia'yı (Gotenhafen) ele geçirir." },
-      { "date": "1945-03-28", "text": "Churchill kurmay başkanlarına, Alman şehirlerinin “salt terörü artırmak için” bombalanmasını sorgulayan bir not gönderir." },
-      { "date": "1945-03-29", "text": "ABD 1. ve 9. Orduları Ruhr'u kuşatmak için hızla ilerlerken Amerikan birlikleri Frankfurt am Main'ı alır." },
-      { "date": "1945-03-30", "text": "Kızıl Ordu, tarihî merkezinin büyük kısmı alevler içindeki Danzig'i ele geçirir." }
+      {
+        "date": "1945-03-01",
+        "text": "Roosevelt, Yalta Konferansı hakkında Kongre'ye rapor verir; ilk kez kamuoyu önünde oturarak konuşur."
+      },
+      {
+        "date": "1945-03-03",
+        "text": "Manila Muharebesi sona erer. Birmanya'da 17. Hint Tümeni Japon ulaşım ağının merkezi Meiktila'yı alır. Ren bölgesinde Kanadalı, İngiliz ve Amerikan kuvvetleri Geldern yakınında birleşir."
+      },
+      {
+        "date": "1945-03-06",
+        "text": "Sovyet baskısı altında Romanya Kralı Mihai, Sovyet yanlısı Petru Groza'nın başında olduğu bir hükümeti atar. Macaristan'da Almanya'nın son büyük taarruzu olan Bahar Uyanışı Harekâtı Balaton Gölü yakınında başlar."
+      },
+      {
+        "date": "1945-03-06",
+        "text": "Amerikan birlikleri çarpışarak Köln'e girer ve ertesi gün Ren'in batı yakasındaki şehri tamamen ele geçirir."
+      },
+      {
+        "date": "1945-03-07",
+        "text": "ABD 9. Zırhlı Tümeni'ne bağlı bir kuvvet Remagen'deki Ludendorff demiryolu köprüsünü sağlam olarak ele geçirir ve Ren'i geçer."
+      },
+      {
+        "date": "1945-03-08",
+        "text": "SS generali Karl Wolff, İtalya'daki Alman kuvvetlerinin teslimiyetini görüşmek üzere Zürih'te Amerikan istihbaratçı Allen Dulles ile buluşur."
+      },
+      {
+        "date": "1945-03-09",
+        "text": "Japon kuvvetleri Hindiçini'deki Fransız sömürge yönetimini devirir. O gece yaklaşık 300 B-29 Tokyo'ya yangın saldırısını başlatır (Meetinghouse Harekâtı)."
+      },
+      {
+        "date": "1945-03-10",
+        "text": "Şafak vakti Tokyo'nun yaklaşık 41 km²'si yanmış, 80.000–100.000 kişi ölmüştür. Mareşal Kesselring, Batı'daki Alman başkomutanı olarak Rundstedt'in yerini alır."
+      },
+      {
+        "date": "1945-03-11",
+        "text": "İmparator Bảo Đại, Japon himayesinde Vietnam'ın bağımsızlığını ilan eder."
+      },
+      {
+        "date": "1945-03-16",
+        "text": "Bahar Uyanışı başarısız olmuştur; Kızıl Ordu Viyana'ya doğru taarruza geçer. Amiral Nimitz, saldıranların “olağanüstü cesaretini” överek Iwo Jima'nın güvence altına alındığını ilan eder."
+      },
+      {
+        "date": "1945-03-17",
+        "text": "Hasarlı Ludendorff Köprüsü Ren'e çöker; Amerikan duba köprüleri çoktan köprübaşına asker taşımaktadır."
+      },
+      {
+        "date": "1945-03-18",
+        "text": "Sovyet ve Polonyalı birlikler Baltık limanı Kolberg'i ele geçirir."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Molotov, Türkiye'nin Moskova Büyükelçisi Selim Sarper'e 1925 tarihli Türk-Sovyet Dostluk ve Tarafsızlık Antlaşması'nı feshettiklerini bildiren bir nota verir."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Hitler, Almanya'da düşmanın işine yarayabilecek bütün tesislerin yok edilmesini emreden “Neron Kararnamesi”ni yayımlar."
+      },
+      {
+        "date": "1945-03-19",
+        "text": "Japonya açıklarında ABD uçak gemisi Franklin tek bir uçağın attığı iki bombayla vurulur; mürettebatından 700'ü aşkın kişi ölür, ama gemi batmaktan kurtulur."
+      },
+      {
+        "date": "1945-03-20",
+        "text": "Japonlar Mandalay'daki Dufferin Kalesi'ni 19. Hint Tümeni'ne bırakır. General Gotthard Heinrici, Oder'deki Vistül Ordular Grubu'nun komutasını Himmler'den devralır."
+      },
+      {
+        "date": "1945-03-22",
+        "text": "Altı Arap devleti Kahire'de Arap Devletleri Birliği'ni kurar. O gece Patton'ın 3. Ordusu Mainz'ın güneyinde, Oppenheim'da Ren'i geçer."
+      },
+      {
+        "date": "1945-03-23",
+        "text": "Montgomery'nin 21. Ordular Grubu, yoğun bir topçu ateşinin ardından Wesel ve Rees yakınında aşağı Ren'i geçmek üzere Plunder Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1945-03-24",
+        "text": "Varsity Harekâtı: Yaklaşık 16.000 İngiliz ve Amerikan hava indirme askeri Wesel yakınında Ren'in doğusuna iner; bu, tek günde yapılmış en büyük hava indirme harekâtıdır."
+      },
+      {
+        "date": "1945-03-25",
+        "text": "Churchill yeni köprübaşını ziyaret etmek için bir çıkarma gemisiyle Ren'i geçer."
+      },
+      {
+        "date": "1945-03-26",
+        "text": "Iwo Jima'daki son Japon saldırısı püskürtülür ve muharebe sona erer. ABD 77. Piyade Tümeni Okinawa'nın batısındaki Kerama Adaları'na çıkar."
+      },
+      {
+        "date": "1945-03-27",
+        "text": "İngiltere'ye düşen son V-2 roketlerinden biri Londra'nın Stepney semtinde bir apartmanı yıkar ve 134 kişiyi öldürür. Arjantin, Almanya ve Japonya'ya savaş ilan eder."
+      },
+      {
+        "date": "1945-03-27",
+        "text": "Aung San'ın Birmanya Ulusal Ordusu Japonlara karşı silaha sarılır. Polonya'da NKVD, görüşme bahanesiyle çağırdığı Polonya yeraltı devletinin liderlerini tutuklar."
+      },
+      {
+        "date": "1945-03-28",
+        "text": "Eisenhower, Stalin'e ana ilerleyişinin Berlin'e değil Leipzig ve Dresden'e yöneleceğini bildirir. Hitler General Guderian'ı görevden alır. Sovyet birlikleri Gdynia'yı (Gotenhafen) ele geçirir."
+      },
+      {
+        "date": "1945-03-28",
+        "text": "Churchill kurmay başkanlarına, Alman şehirlerinin “salt terörü artırmak için” bombalanmasını sorgulayan bir not gönderir."
+      },
+      {
+        "date": "1945-03-29",
+        "text": "ABD 1. ve 9. Orduları Ruhr'u kuşatmak için hızla ilerlerken Amerikan birlikleri Frankfurt am Main'ı alır."
+      },
+      {
+        "date": "1945-03-30",
+        "text": "Kızıl Ordu, tarihî merkezinin büyük kısmı alevler içindeki Danzig'i ele geçirir."
+      }
     ],
     "sections": [
       {
@@ -231,7 +492,7 @@
         "theater": "home-front",
         "heading": "Neron Kararnamesi: Hitler Almanya'ya Karşı",
         "paragraphs": [
-          "Müttefikler Ren'i geçerken Hitler kendi ülkesine döndü. 19 Mart'ta “Reich topraklarındaki yıkımlar” hakkında bir emir yayımladı; bu emir, savaştan sonra Roma'nın yanışını seyrettiği söylenen imparatora atfen “Neron Kararnamesi” diye anıldı. Emir bütün askerî, ulaşım, haberleşme, sanayi ve ikmal tesislerinin, düşmanın kullanabileceği diğer her türlü kaynakla birlikte, Müttefiklerin eline geçmeden yok edilmesini buyuruyordu. Eksiksiz uygulansaydı Alman halkını yenilgi anında elektriksiz, susuz, yiyeceksiz ve ulaşımsız bırakacaktı. Kararname, Hitler'in yenilgiyi Alman halkının kendi başarısızlığı olarak gördüğünü ve onu da kendi çöküşüne sürüklemeye hazır olduğunu gösteriyordu.",
+          "Müttefikler Ren'i geçerken Hitler bu kez kendi ülkesini hedef aldı. 19 Mart'ta “Reich topraklarındaki yıkımlar” hakkında bir emir yayımladı; bu emir, savaştan sonra Roma'nın yanışını seyrettiği söylenen imparatora atfen “Neron Kararnamesi” diye anıldı. Emir bütün askerî, ulaşım, haberleşme, sanayi ve ikmal tesislerinin, düşmanın kullanabileceği diğer her türlü kaynakla birlikte, Müttefiklerin eline geçmeden yok edilmesini buyuruyordu. Eksiksiz uygulansaydı Alman halkını yenilgi anında elektriksiz, susuz, yiyeceksiz ve ulaşımsız bırakacaktı. Kararname, Hitler'in yenilgiyi Alman halkının kendi başarısızlığı olarak gördüğünü ve onu da kendi çöküşüne sürüklemeye hazır olduğunu gösteriyordu.",
           "Silahlanma Bakanı Albert Speer birkaç gün önce kaleme aldığı bir muhtırada savaşın kaybedildiğini ve ulusun hayatta kalmasının temelinin korunması gerektiğini savunmuştu. Speer'in sonraki anlatımına göre Hitler, savaş kaybedilirse Alman halkının da kaybolacağını ve onun hayatta kalmak için neye ihtiyaç duyacağını düşünmeye gerek olmadığını söyleyerek karşılık verdi. Speer'in Nürnberg'de idamdan kurtulduktan sonra yazdığı bu anlatım pek çok bakımdan kendini aklamaya yöneliktir. Ama tarihçiler, onun pek çok Gauleiter, general, memur ve sanayiciyle birlikte emrin uygulanmasını sessizce engellemeye çalıştığı konusunda hemfikirdir.",
           "Aynı sırada rejimin kendi halkına yönelik terörü de arttı. Şubat ortasından beri özel sıkıyönetim mahkemeleri sivilleri “bozgunculuk” suçlamasıyla ölüme mahkûm edebiliyordu; Remagen'den sonra da Batı Cephesi'nin gerisinde “uçan” bir divan-ı harp dolaşmaya başladı. Birliğinden uzakta yakalanan askerler firari sayılıp yargısız biçimde idam edilebiliyor, beyaz bayrak asan kasabalar fanatik SS ve parti mensuplarının acımasız misillemeleriyle karşılaşabiliyordu. Bu son aylarda binlerce Alman kendi rejimi tarafından öldürüldü. Sivillerin çoğu için artık tek amaç, savaş üzerlerinden geçip gidene kadar mahzenlerde, yiyecek kuyruklarında ve yollarda hayatta kalmaktı."
         ]
@@ -244,7 +505,7 @@
           "Romanya'da Sovyet Dışişleri Bakan Yardımcısı Andrey Vışinski, Kral Mihai'ye komünist yanlısı Petru Groza'nın liderliğinde bir hükümet kurdurması için baskı yaptı; bu hükümet 6 Mart'ta göreve başladı. Polonya'da geçici hükümetin genişletilmesine ilişkin görüşmeler tıkandı. Mart sonunda Sovyet gizli polisi NKVD, savaş boyunca Almanlara karşı savaşmış olan Polonya yeraltı devletinin on altı liderini görüşmeye çağırdı; sonra onları tutuklayıp Moskova'ya uçurdu ve haziranda yargıladı. Batı'nın protestoları hiçbir sonuç vermedi. Bu gelişmeler, yalnızca birkaç hafta önce Yalta'da imzalanan Kurtarılmış Avrupa Bildirisi'nin Moskova'nın gözünde ne kadar az şey ifade ettiğini gösteriyordu.",
           "Güvensizlik iki yönlü büyüyordu. 8 Mart'ta SS generali Karl Wolff, İtalya'daki Alman kuvvetlerinin teslimiyetini yoklamak için Zürih'te Amerikan istihbarat örgütü OSS'ten Allen Dulles ile görüştü. Sovyet subaylarının dışında tutulduğu bu temasları öğrenen Stalin, müttefiklerini Almanya ile ayrı bir anlaşma peşinde olmakla suçladı; bu suçlama nisan başında Roosevelt ile sert bir yazışmaya yol açtı. Stalin ayrıca Dışişleri Bakanı Molotov'un San Francisco'daki Birleşmiş Milletler kuruluş konferansına katılmayacağını bildirdi; bu, hoşnutsuzluğunun açık bir işaretiydi.",
           "Batılı Müttefikler de kendi aralarında anlaşmazlık içindeydi. 28 Mart'ta Eisenhower, Stalin'e doğrudan, ana ilerleyişinin Berlin'e değil, Kızıl Ordu ile buluşup Almanya'yı ikiye bölmek üzere Leipzig ve Dresden'e yöneleceğini bildirdi. Siyasi nedenlerle Berlin'i Batılı orduların almasını isteyen Churchill şiddetle itiraz etti; ama Washington'un desteğini arkasına alan Eisenhower, Berlin'in artık askerî bir hedef olmadığını ve yalnızca 70 kilometre uzaktaki Sovyetlerin oraya önce varacağını savundu. Aynı gün Churchill kurmay başkanlarına, Alman şehirlerinin “salt terörü artırmak için” bombalanmasını sorgulayan bir not gönderdi.",
-          "Kahire'de 22 Mart'ta Mısır, Irak, Maveraünnehir (Ürdün), Suriye, Lübnan ve Suudi Arabistan temsilcileri Arap Devletleri Birliği Paktı'nı imzaladı; Yemen mayısta katıldı. Birlik, Arap devletlerinin politikalarını eşgüdümlemeyi ve bağımsızlıklarını savunmayı amaçlıyordu; pakt, özel bir ekle Filistin Araplarının davasına da yer veriyordu. Savaştan sonra Arapların iyi niyetini korumayı uman İngiltere bu fikri desteklemişti. Birliğin merkezi Kahire oldu ve Mısırlı diplomat Abdurrahman Azzam ilk genel sekreteri seçildi. Arap Birliği, savaş sonrası Orta Doğu'nun başlıca aktörlerinden biri olacaktı."
+          "Kahire'de 22 Mart'ta Mısır, Irak, Ürdün (o dönemki adıyla Maverayı Ürdün), Suriye, Lübnan ve Suudi Arabistan temsilcileri Arap Devletleri Birliği Paktı'nı imzaladı; Yemen mayısta katıldı. Birlik, Arap devletlerinin politikalarını eşgüdümlemeyi ve bağımsızlıklarını savunmayı amaçlıyordu; pakt, özel bir ekle Filistin Araplarının davasına da yer veriyordu. Savaştan sonra Arapların iyi niyetini korumayı uman İngiltere bu fikri desteklemişti. Birliğin merkezi Kahire oldu ve Mısırlı diplomat Abdurrahman Azzam ilk genel sekreteri seçildi. Arap Birliği, savaş sonrası Orta Doğu'nun başlıca aktörlerinden biri olacaktı."
         ]
       },
       {
@@ -275,27 +536,161 @@
       ]
     },
     "voices": [
-      { "quote": "Yüzyıllardır denenen ve her seferinde başarısız olan tek taraflı eylem, dışlayıcı ittifaklar, nüfuz alanları, güç dengeleri sisteminin ve diğer bütün çarelerin sonunu getirmelidir.", "speaker": "Franklin D. Roosevelt", "role": "ABD Başkanı", "date": "1945-03-01", "context": "Kongre'nin ortak oturumunda Yalta Konferansı üzerine oturarak yaptığı konuşma (çeviri).", "sourceIds": ["g12-095"] },
-      { "quote": "Iwo Adası'nda hizmet eden Amerikalılar arasında olağanüstü cesaret sıradan bir erdemdi.", "speaker": "Chester W. Nimitz", "role": "ABD Pasifik Filosu ve Pasifik Okyanusu Bölgeleri Başkomutanı", "date": "1945-03-16", "context": "Iwo Jima'nın güvence altına alındığı ilan edilirken yayımlanan bildiri (çeviri).", "sourceIds": ["g12-156", "g12-155"] },
-      { "quote": "Bütün askerî ulaşım, haberleşme, sanayi ve gıda ikmal tesisleri ile Reich içinde düşmanın savaşı sürdürmek için hemen ya da yakın gelecekte herhangi bir biçimde kullanabileceği tüm kaynaklar yok edilecektir.", "speaker": "Adolf Hitler", "role": "Nazi Almanyası'nın diktatörü", "date": "1945-03-19", "context": "Reich topraklarındaki yıkımlara ilişkin “Neron Kararnamesi” (çeviri).", "sourceIds": ["g12-097", "g12-069"] },
-      { "quote": "Bana öyle geliyor ki, Alman şehirlerinin başka bahanelerle de olsa salt terörü artırmak için bombalanması meselesinin gözden geçirilmesinin zamanı gelmiştir… Dresden'in yıkımı, Müttefik bombardımanının yürütülüşüne karşı ciddi bir soru işareti olarak durmaktadır.", "speaker": "Winston Churchill", "role": "İngiltere Başbakanı", "date": "1945-03-28", "context": "Kurmay başkanlarına iletilmek üzere General Ismay'e gönderilen not; Hava Kurmaylığının itirazı üzerine geri çekildi ve 1 Nisan'da daha ılımlı bir metinle değiştirildi (çeviri).", "sourceIds": ["g12-096", "g12-078"] }
+      {
+        "quote": "Yüzyıllardır denenen ve her seferinde başarısız olan tek taraflı eylem, dışlayıcı ittifaklar, nüfuz alanları, güç dengeleri sisteminin ve diğer bütün çarelerin sonunu getirmelidir.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1945-03-01",
+        "context": "Kongre'nin ortak oturumunda Yalta Konferansı üzerine oturarak yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "g12-095"
+        ]
+      },
+      {
+        "quote": "Iwo Adası'nda hizmet eden Amerikalılar arasında olağanüstü cesaret sıradan bir erdemdi.",
+        "speaker": "Chester W. Nimitz",
+        "role": "ABD Pasifik Filosu ve Pasifik Okyanusu Bölgeleri Başkomutanı",
+        "date": "1945-03-16",
+        "context": "Iwo Jima'nın güvence altına alındığı ilan edilirken yayımlanan bildiri (çeviri).",
+        "sourceIds": [
+          "g12-156",
+          "g12-155"
+        ]
+      },
+      {
+        "quote": "Bütün askerî ulaşım, haberleşme, sanayi ve gıda ikmal tesisleri ile Reich içinde düşmanın savaşı sürdürmek için hemen ya da yakın gelecekte herhangi bir biçimde kullanabileceği tüm kaynaklar yok edilecektir.",
+        "speaker": "Adolf Hitler",
+        "role": "Nazi Almanyası'nın diktatörü",
+        "date": "1945-03-19",
+        "context": "Reich topraklarındaki yıkımlara ilişkin “Neron Kararnamesi” (çeviri).",
+        "sourceIds": [
+          "g12-097",
+          "g12-069"
+        ]
+      },
+      {
+        "quote": "Bana öyle geliyor ki, Alman şehirlerinin başka bahanelerle de olsa salt terörü artırmak için bombalanması meselesinin gözden geçirilmesinin zamanı gelmiştir… Dresden'in yıkımı, Müttefik bombardımanının yürütülüşüne karşı ciddi bir soru işareti olarak durmaktadır.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1945-03-28",
+        "context": "Kurmay başkanlarına iletilmek üzere General Ismay'e gönderilen not; Hava Kurmaylığının itirazı üzerine geri çekildi ve 1 Nisan'da daha ılımlı bir metinle değiştirildi (çeviri).",
+        "sourceIds": [
+          "g12-096",
+          "g12-078"
+        ]
+      }
     ],
     "historians": [
-      { "historian": "Richard B. Frank", "work": "Downfall: The End of the Imperial Japanese Empire (1999)", "point": "Frank Tokyo saldırısını ayrıntılı biçimde yeniden kurar ve ölü sayısını kabaca 90.000 ile 100.000 arasında tahmin eder. LeMay'in gece yangın saldırılarına geçişini, hassas bombalamanın başarısızlığına ve Japon savaş üretiminin evlere ve küçük atölyelere dağılmasına verilmiş bir yanıt olarak açıklar; bununla birlikte yeni yöntemin sivillerin bilinçli olarak toplu hâlde öldürülmesi anlamına geldiğini açıkça ortaya koyar.", "sourceIds": ["g12-084"] },
-      { "historian": "Ian Kershaw", "work": "The End: Hitler's Germany, 1944–45 (2011)", "point": "Kershaw, Speer'in, pek çok bölge yöneticisinin, subayın ve sanayicinin yenilgiden sonra hayatta kalmayı düşünmeye başlamasıyla Neron Kararnamesi'nin uygulamada geniş ölçüde savsaklandığını gösterir. Ama aynı haftalarda rejimin sıradan Almanlara yönelik terörü, sıkıyönetim mahkemeleri ve “bozguncu” ile “firari”lerin yargısız infazlarıyla doruğa ulaştı; bu da Nazi yönetim mekanizmasının neredeyse sonuna kadar işlediğinin kanıtıdır.", "sourceIds": ["g12-069"] },
-      { "historian": "Bruce R. Kuniholm", "work": "The Origins of the Cold War in the Near East (1980)", "point": "Kuniholm, 1925 antlaşmasının Sovyetlerce feshini Türkiye'ye yönelik —Boğazlar, üsler ve doğu illeri üzerine— bir baskı kampanyasının ilk hamlesi olarak ele alır. Ona göre bu baskı, Sovyetlerin İran politikası ve Yunanistan'daki iç savaşla birlikte Yakın Doğu'yu Soğuk Savaş'ın ilk sahnelerinden biri yaptı ve ABD'yi Türkiye'nin savunmasını üstlenmeye yöneltti.", "sourceIds": ["g12-089"] },
-      { "historian": "Robert S. Burrell", "work": "The Ghosts of Iwo Jima (2006)", "point": "Burrell muharebenin yerleşik gerekçesini —adanın hava alanlarının acil inişler sayesinde binlerce B-29 mürettebatını kurtardığı iddiasını— sorgular. Bu gerekçenin ağır kayıpları açıklamak için büyük ölçüde sonradan inşa edildiğini ve adanın gerçek stratejik değerinin savaş sonrası belleğin öne sürdüğünden daha küçük olduğunu savunur.", "sourceIds": ["g12-155"] }
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Frank Tokyo saldırısını ayrıntılı biçimde yeniden kurar ve ölü sayısını kabaca 90.000 ile 100.000 arasında tahmin eder. LeMay'in gece yangın saldırılarına geçişini, hassas bombalamanın başarısızlığına ve Japon savaş üretiminin evlere ve küçük atölyelere dağılmasına verilmiş bir yanıt olarak açıklar; bununla birlikte yeni yöntemin sivillerin bilinçli olarak toplu hâlde öldürülmesi anlamına geldiğini açıkça ortaya koyar.",
+        "sourceIds": [
+          "g12-084"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The End: Hitler's Germany, 1944–45 (2011)",
+        "point": "Kershaw, Speer'in, pek çok bölge yöneticisinin, subayın ve sanayicinin yenilgiden sonra hayatta kalmayı düşünmeye başlamasıyla Neron Kararnamesi'nin uygulamada geniş ölçüde savsaklandığını gösterir. Ama aynı haftalarda rejimin sıradan Almanlara yönelik terörü, sıkıyönetim mahkemeleri ve “bozguncu” ile “firari”lerin yargısız infazlarıyla doruğa ulaştı; bu da Nazi yönetim mekanizmasının neredeyse sonuna kadar işlediğinin kanıtıdır.",
+        "sourceIds": [
+          "g12-069"
+        ]
+      },
+      {
+        "historian": "Bruce R. Kuniholm",
+        "work": "The Origins of the Cold War in the Near East (1980)",
+        "point": "Kuniholm, 1925 antlaşmasının Sovyetlerce feshini Türkiye'ye yönelik —Boğazlar, üsler ve doğu illeri üzerine— bir baskı kampanyasının ilk hamlesi olarak ele alır. Ona göre bu baskı, Sovyetlerin İran politikası ve Yunanistan'daki iç savaşla birlikte Yakın Doğu'yu Soğuk Savaş'ın ilk sahnelerinden biri yaptı ve ABD'yi Türkiye'nin savunmasını üstlenmeye yöneltti.",
+        "sourceIds": [
+          "g12-089"
+        ]
+      },
+      {
+        "historian": "Robert S. Burrell",
+        "work": "The Ghosts of Iwo Jima (2006)",
+        "point": "Burrell muharebenin yerleşik gerekçesini —adanın hava alanlarının acil inişler sayesinde binlerce B-29 mürettebatını kurtardığı iddiasını— sorgular. Bu gerekçenin ağır kayıpları açıklamak için büyük ölçüde sonradan inşa edildiğini ve adanın gerçek stratejik değerinin savaş sonrası belleğin öne sürdüğünden daha küçük olduğunu savunur.",
+        "sourceIds": [
+          "g12-155"
+        ]
+      }
     ],
     "numbers": [
-      { "value": "≈ 80.000–100.000", "label": "9-10 Mart'taki Tokyo yangın saldırısında ölenler (tahminler değişir; daha yüksek olanlar da var)" },
-      { "value": "≈ 41 km²", "label": "Tek gecede yanıp kül olan Tokyo alanı" },
-      { "value": "≈ 1 milyon", "label": "Saldırı sonucu evsiz kalan Tokyolular" },
-      { "value": "10 gün", "label": "Ele geçirilen Remagen'deki Ludendorff Köprüsü'nün 17 Mart'ta çökmeden önce ayakta kaldığı süre" },
-      { "value": "≈ 16.000", "label": "24 Mart'taki Varsity Harekâtı'nda Ren'in doğusuna indirilen paraşütçü ve planör askerleri" },
-      { "value": "6.821", "label": "Iwo Jima'da ölen Amerikalılar (yaklaşık 26.000 ABD kaybı içinde); ≈ 21.000 savunucunun neredeyse tamamı öldü" },
-      { "value": "6", "label": "22 Mart'ta Kahire'de Arap Birliği'ni kuran Arap devletleri (Yemen mayısta katıldı)" }
+      {
+        "value": "≈ 80.000–100.000",
+        "label": "9-10 Mart'taki Tokyo yangın saldırısında ölenler (tahminler değişir; daha yüksek olanlar da var)"
+      },
+      {
+        "value": "≈ 41 km²",
+        "label": "Tek gecede yanıp kül olan Tokyo alanı"
+      },
+      {
+        "value": "≈ 1 milyon",
+        "label": "Saldırı sonucu evsiz kalan Tokyolular"
+      },
+      {
+        "value": "10 gün",
+        "label": "Ele geçirilen Remagen'deki Ludendorff Köprüsü'nün 17 Mart'ta çökmeden önce ayakta kaldığı süre"
+      },
+      {
+        "value": "≈ 16.000",
+        "label": "24 Mart'taki Varsity Harekâtı'nda Ren'in doğusuna indirilen paraşütçü ve planör askerleri"
+      },
+      {
+        "value": "6.821",
+        "label": "Iwo Jima'da ölen Amerikalılar (yaklaşık 26.000 ABD kaybı içinde); ≈ 21.000 savunucunun neredeyse tamamı öldü"
+      },
+      {
+        "value": "6",
+        "label": "22 Mart'ta Kahire'de Arap Birliği'ni kuran Arap devletleri (Yemen mayısta katıldı)"
+      }
     ],
     "whyItMatters": "Mart 1945, Nazi Almanyası'nın Batı'daki son savunmalarını yıktı. Müttefikler Ren'i geçtikten sonra ordularının Reich'ı çiğnemesini hiçbir şey durduramazdı; Hitler'in buna yanıtı, yani kendi ülkesinin yok edilmesi emri, rejimin artık hiçbir şeye, kendi halkının hayatta kalmasına bile değer vermediğini gösterdi. Dünyanın öbür ucunda Tokyo'nun yakılması, atom bombalarından önce Japon şehirlerinin çoğunu yok edecek ve yüz binlerce sivili öldürecek bir kampanyayı başlattı. Aynı sırada Büyük İttifak'taki çatlaklar Romanya, Polonya ve İsviçre'deki gizli görüşmeler yüzünden derinleşti. Ankara'ya verilen Sovyet notası ise Türkiye'yi Soğuk Savaş'ın ilk cephelerinden biri yapacak Boğazlar çekişmesini başlattı."
   },
-  "sourceIds": ["g12-067", "g12-068", "g12-069", "g12-071", "g12-072", "g12-075", "g12-078", "g12-080", "g12-083", "g12-084", "g12-085", "g12-087", "g12-088", "g12-089", "g12-090", "g12-092", "g12-095", "g12-096", "g12-097", "g12-098", "g12-099", "g12-100", "g12-101", "g12-102", "g12-103", "g12-104", "g12-105", "g12-118", "g12-132", "g12-135", "g12-136", "g12-137", "g12-142", "g12-150", "g12-154", "g12-155", "g12-156", "g12-157", "g12-162", "g12-165", "g12-169", "g12-170", "g12-171", "g12-175"]
+  "sourceIds": [
+    "g12-067",
+    "g12-068",
+    "g12-069",
+    "g12-071",
+    "g12-072",
+    "g12-075",
+    "g12-078",
+    "g12-080",
+    "g12-083",
+    "g12-084",
+    "g12-085",
+    "g12-087",
+    "g12-088",
+    "g12-089",
+    "g12-090",
+    "g12-092",
+    "g12-095",
+    "g12-096",
+    "g12-097",
+    "g12-098",
+    "g12-099",
+    "g12-100",
+    "g12-101",
+    "g12-102",
+    "g12-103",
+    "g12-104",
+    "g12-105",
+    "g12-118",
+    "g12-132",
+    "g12-135",
+    "g12-136",
+    "g12-137",
+    "g12-142",
+    "g12-150",
+    "g12-154",
+    "g12-155",
+    "g12-156",
+    "g12-157",
+    "g12-162",
+    "g12-165",
+    "g12-169",
+    "g12-170",
+    "g12-171",
+    "g12-175",
+    "g12-176"
+  ]
 }

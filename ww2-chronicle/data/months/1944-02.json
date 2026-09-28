@@ -1,0 +1,683 @@
+{
+ "id": "1944-02",
+ "year": 1944,
+ "month": 2,
+ "theaters": [
+  "europe-east",
+  "mediterranean",
+  "air-war",
+  "pacific",
+  "southeast-asia",
+  "holocaust",
+  "diplomacy",
+  "europe-north",
+  "science-tech",
+  "home-front",
+  "turkey"
+ ],
+ "en": {
+  "title": "The Abbey, Big Week and the Deported Nations",
+  "dek": "Allied bombers destroyed the abbey of Monte Cassino and began to break the Luftwaffe, Americans overran the Marshalls and wrecked Truk, Germans fled the Korsun pocket—and Stalin deported the Chechens and Ingush.",
+  "summary": [
+   "February 1944 was a month of hammer blows. In the central Pacific, American forces captured Kwajalein and Eniwetok in the Marshall Islands and, in two days of carrier strikes, wrecked the great Japanese naval base at Truk. On the Eastern Front, the Germans trapped at Korsun broke out through snow and gunfire on the night of 16–17 February, but left their heavy weapons and many comrades behind. Over Germany, the Americans launched 'Big Week', a series of massive raids on aircraft factories that began to wear down the Luftwaffe's fighter force—the precondition for the coming invasion of France.",
+   "In Italy, Allied bombers destroyed the ancient abbey of Monte Cassino on 15 February, yet the Gustav Line held, and at Anzio a powerful German counter-attack came close to driving the Allies into the sea. Behind the Soviet front, Stalin's secret police deported almost the entire Chechen and Ingush nations to Central Asia on 23 February, accusing whole peoples of treason. In Turkey, a powerful earthquake struck Bolu and Gerede on 1 February—the fourth great shock along the North Anatolian Fault in just over four years—while Britain recalled its military mission and halted arms deliveries to punish Ankara's refusal to enter the war."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-02-01",
+    "text": "Main landings of Operation Flintlock: the US 7th Infantry Division lands on Kwajalein Island and the 4th Marine Division on Roi-Namur in the Marshall Islands."
+   },
+   {
+    "date": "1944-02-01",
+    "text": "An earthquake of magnitude above 7 strikes the Bolu–Gerede region of northern Turkey, killing nearly 4,000 people."
+   },
+   {
+    "date": "1944-02-04",
+    "text": "Organised resistance ends on Kwajalein Island; almost the entire Japanese garrison of about 8,000 men, including Korean labourers, has died."
+   },
+   {
+    "date": "1944-02-04",
+    "text": "The US ambassador in Ankara reports that the British military mission has been ordered out of Turkey and all shipments of war material to Turkey suspended."
+   },
+   {
+    "date": "1944-02-06",
+    "text": "In Burma's Arakan region, the Japanese Ha-Go offensive surrounds the 7th Indian Division; the 'Battle of the Admin Box' begins, with the defenders supplied by air."
+   },
+   {
+    "date": "1944-02-06",
+    "text": "Soviet bombers carry out the first of three heavy night raids on Helsinki in February, meant to force Finland out of the war."
+   },
+   {
+    "date": "1944-02-08",
+    "text": "Soviet troops liberate Nikopol, centre of the manganese-mining region on the lower Dnieper."
+   },
+   {
+    "date": "1944-02-12",
+    "text": "Soviet troops liberate Luga, south of Leningrad, as Army Group North retreats towards the Panther Line."
+   },
+   {
+    "date": "1944-02-13",
+    "text": "Supreme Headquarters Allied Expeditionary Force (SHAEF) formally replaces the COSSAC planning staff in London."
+   },
+   {
+    "date": "1944-02-15",
+    "text": "Some 230 Allied bombers destroy the Benedictine abbey on Monte Cassino; many Italian civilians sheltering inside are killed."
+   },
+   {
+    "date": "1944-02-16",
+    "text": "The German 14th Army launches Operation Fischfang against the Anzio beachhead; the attack is halted by 20 February after bitter fighting."
+   },
+   {
+    "date": "1944-02-16",
+    "text": "On the night of 16–17 February the Germans trapped at Korsun break out in a snowstorm; roughly two-thirds escape, but without their heavy weapons."
+   },
+   {
+    "date": "1944-02-17",
+    "text": "Operation Hailstone: US carrier aircraft attack the Japanese base at Truk for two days, sinking some 40 ships and destroying about 250 aircraft; Americans also land on Eniwetok Atoll."
+   },
+   {
+    "date": "1944-02-18",
+    "text": "The New Zealand Corps' attack at Cassino fails; the Māori Battalion is driven back from Cassino railway station."
+   },
+   {
+    "date": "1944-02-19",
+    "text": "RAF Bomber Command loses 78 of its 823 bombers in a night raid on Leipzig, its heaviest loss of the war so far."
+   },
+   {
+    "date": "1944-02-20",
+    "text": "'Big Week' (Operation Argument) begins: for six days US bombers, escorted by long-range fighters, attack German aircraft factories by day while the RAF strikes by night."
+   },
+   {
+    "date": "1944-02-20",
+    "text": "Norwegian resistance fighters sink the ferry Hydro on Lake Tinn, destroying a cargo of heavy water bound for German nuclear research; Norwegian passengers and crew die with it."
+   },
+   {
+    "date": "1944-02-22",
+    "text": "A deportation train leaves the Fossoli camp in northern Italy for Auschwitz with about 650 Jews, among them the chemist and future writer Primo Levi."
+   },
+   {
+    "date": "1944-02-22",
+    "text": "Soviet troops liberate Krivoi Rog, the iron-ore centre of southern Ukraine; President Roosevelt vetoes a tax bill as relief 'for the greedy'."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "At Anzio, Major General Lucian Truscott replaces Lucas as commander of VI Corps."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "Operation 'Lentil': NKVD troops begin deporting the Chechen and Ingush peoples—about half a million people—to Kazakhstan and Kyrgyzstan."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "Eniwetok Atoll is secured, giving the US Navy another forward anchorage in the Marshalls."
+   },
+   {
+    "date": "1944-02-25",
+    "text": "Big Week ends with raids on Regensburg, Augsburg and Stuttgart; the Americans have lost more than 200 heavy bombers, the Luftwaffe hundreds of fighters and many irreplaceable pilots."
+   },
+   {
+    "date": "1944-02-29",
+    "text": "US cavalry troops land on Los Negros in the Admiralty Islands; in Ukraine, General Vatutin is fatally wounded in an ambush by Ukrainian nationalist insurgents."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Korsun: Escape Through the Snow",
+    "paragraphs": [
+     "Inside the Korsun pocket, General Wilhelm Stemmermann's two corps were squeezed into an ever smaller area as Soviet attacks came from every side. The Luftwaffe flew in ammunition and fuel and flew out wounded men, losing many transport aircraft in the process. Early February brought an unusual thaw: roads turned to mud so deep that trucks sank to their axles and even tanks struggled. Field Marshal Manstein sent two panzer corps to break through to the trapped men, but the mud slowed them to a crawl, and Soviet tank armies stood in their way.",
+     "By mid-February the relief force of III Panzer Corps had reached the village of Lysianka, only a few kilometres from the pocket, but could go no further. Hitler finally agreed that the trapped troops must fight their way out. On the night of 16–17 February, in a snowstorm, tens of thousands of men formed into columns and marched south-west towards Lysianka. They ran into Soviet tanks on the high ground and had to cross the Gniloy Tikich, a small river swollen with icy water. Guns, vehicles and many of the wounded had to be abandoned; many men drowned or froze. Stemmermann himself was killed during the breakout.",
+     "Roughly two-thirds of those trapped reached German lines, but as broken, weaponless men. Soviet reports claimed 55,000 Germans killed and 18,000 captured—figures that later research by historians such as Niklas Zetterling and Anders Frankson shows to be much too high. Even so, Stalin had his victory: Konev was promoted to Marshal of the Soviet Union, and the German divisions that escaped had to be rebuilt almost from scratch. For the survivors, the frozen river, the abandoned wounded and the Soviet tanks and cavalry charging their columns in the open remained among the worst memories of the war.",
+     "Elsewhere the Red Army kept moving. In the north, Army Group North fell back past Luga, liberated on 12 February, to the Panther Line along the Narva river and Lake Peipus, where Estonian conscripts and foreign SS volunteers joined the defence. In the south, the Soviets took Nikopol on 8 February and Krivoi Rog on 22 February, depriving German industry of Ukrainian manganese and iron ore. On 29 February General Nikolai Vatutin, one of the Red Army's ablest front commanders, was ambushed by Ukrainian nationalist insurgents near Rovno; he died of his wounds in April."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "A Whole People Deported: The Chechens and Ingush",
+    "paragraphs": [
+     "Behind the front, Stalin's regime was punishing entire peoples. Since late 1943 it had deported the Karachays and the Kalmyks, accusing them collectively of helping the Germans. The Chechens and Ingush of the North Caucasus were next. German troops had reached only the edge of their republic in 1942, and tens of thousands of Chechen and Ingush men were serving in the Red Army. But a small armed insurgency in the mountains, and centuries of resistance to Russian rule, gave Moscow its pretext. Lavrenty Beria, head of the NKVD, went to Grozny himself to direct the operation.",
+     "It began at dawn on 23 February 1944, Red Army Day. Villagers were summoned to meetings, surrounded by troops and told they were being deported. Families were given very little time to gather belongings before being loaded onto trucks and freight trains. More than 100,000 NKVD and army troops took part. Within days Beria reported to Stalin that the operation was going smoothly. Soviet figures give roughly half a million deportees—about 480,000–500,000 men, women and children—sent to Kazakhstan and Kyrgyzstan.",
+     "The journey in unheated wagons lasted weeks. Many people, especially the old and the very young, died of cold, hunger and typhus on the way, and many more in the first years in the 'special settlements', where deportees were confined under NKVD supervision and had to report regularly to the police. Estimates of the death toll vary widely; many historians believe that a quarter or more of the deportees did not survive the first years. Reports that troops massacred villagers in remote mountain places such as Khaibakh, where people could not be moved in time, remain disputed but are widely remembered in Chechnya.",
+     "In March the Chechen-Ingush republic was abolished and its name erased from maps. The same fate would soon strike the Balkars, the Crimean Tatars and, later in 1944, the Meskhetian Turks of Georgia. Only after Stalin's death did Nikita Khrushchev condemn the deportations in his 'Secret Speech' of 1956, and in 1957 the Chechens and Ingush were allowed to return. In 2004 the European Parliament described the deportation as an act of genocide. The memory of 23 February remains central to Chechen identity to this day."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Monte Cassino: The Destruction of the Abbey",
+    "paragraphs": [
+     "By early February the US 34th Division had fought its way through the mountains north of Cassino to within a short distance of the abbey, but its men were utterly exhausted, and the attack stalled. They were replaced by the New Zealand Corps under Lieutenant General Bernard Freyberg, made up of the 2nd New Zealand and 4th Indian Divisions. The Indian division's commanders were convinced that the massive abbey, which dominated every approach, was being used by the Germans—or would be as soon as the battle reached it—and demanded that it be destroyed first.",
+     "The Germans had in fact kept troops out of the abbey building itself. Kesselring had assured the Vatican that it would not be occupied, and in the autumn of 1943 German soldiers had moved the monastery's archives and art treasures to Rome for safe keeping. But German positions lay close below its walls. General Clark opposed the bombing; General Alexander, his superior, approved it. On 14 February Allied artillery fired leaflets into the monastery warning the Italians inside to leave.",
+     "On the morning of 15 February, in full view of watching soldiers and war correspondents, some 230 Allied bombers—heavy B-17s followed by medium bombers—dropped hundreds of tons of bombs on the abbey, and artillery joined in. The building, founded in the sixth century and rebuilt several times, was reduced to rubble. The monks survived in the crypt, but many of the civilians who had taken refuge inside—estimates run from about a hundred to over two hundred—were killed. The elderly abbot, Gregorio Diamare, led the survivors out two days later; German propaganda made full use of his statement that no German soldiers had been inside.",
+     "The bombing did not even help the attack. The ground assault was poorly coordinated with it, and when the Indian troops attacked the slopes over the following nights they were cut down by German fire from positions that had never been in the abbey. On 17–18 February the Māori Battalion of the New Zealand Division seized Cassino railway station, only to be driven out by German tanks. German paratroopers then moved into the ruins, which made an even stronger fortress than the intact building. Clark later called the bombing a tactical mistake of the first magnitude.",
+     "At Anzio, the Germans tried to destroy the beachhead. On 16 February General von Mackensen's 14th Army launched Operation Fischfang ('Catching Fish') down the road from Albano, aiming to split the Allied position in two. For three days the outcome hung in the balance, and at one point the attackers were only a few kilometres from the sea. They were stopped by a storm of artillery, naval gunfire and bombing, and by the stubbornness of British and American infantry. On 23 February Lucas was replaced by the energetic Lucian Truscott. Both sides now dug in for a long siege."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Big Week: The Battle for the Skies over Germany",
+    "paragraphs": [
+     "The Allied commanders knew that an invasion of France would fail if the Luftwaffe still controlled the skies. Since 1943 their combined bombing directive, codenamed Pointblank, had made German fighter production the top target. What they needed was a spell of clear weather over central Germany. It came on 20 February, and General Carl Spaatz, commander of the US Strategic Air Forces in Europe, unleashed Operation Argument, soon known as 'Big Week'. For six days the Eighth Air Force from England and the Fifteenth from Italy attacked aircraft factories in Leipzig, Brunswick, Gotha, Regensburg, Augsburg, Stuttgart and other cities, while RAF Bomber Command struck many of the same cities by night.",
+     "The cost was high on both sides. The Americans lost more than 200 heavy bombers in the six days. The night before Big Week began, the RAF lost 78 of the 823 bombers it sent to Leipzig, the heaviest loss it had yet suffered. The factories were badly damaged, but German industry proved resilient: under Albert Speer and a new 'Fighter Staff' created in March, aircraft production was dispersed into small workshops, forests and caves, often using forced labourers, and fighter output actually rose later in the year.",
+     "The real victory lay elsewhere. Every raid forced the German fighters to come up and fight, and the Americans now had long-range P-51 Mustangs and P-47 Thunderbolts that could escort the bombers deep into Germany. Doolittle's order to go after the enemy fighters instead of merely shielding the bombers turned escort missions into hunts. In February and March the Luftwaffe lost a large share of its fighters and, worse, of its experienced pilots, who could not be replaced. By the spring it was no longer able to contest the daylight skies over Germany, let alone over the Normandy beaches.",
+     "A quieter revolution took place at Bletchley Park, the British codebreaking centre. In early February the first Colossus, one of the world's first electronic computers, went into service to help break the teleprinter cipher used by the German high command. Its decrypts would give the Allies invaluable insight into German plans before D-Day. In Norway, on 20 February, resistance fighters sank the ferry Hydro on Lake Tinn to stop a shipment of heavy water, a material needed for German nuclear research, from reaching Germany. The cargo was lost, but Norwegian passengers and crew died with the ship—a reminder of the hard choices of the secret war."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "The Marshalls and Truk: The Central Pacific Cracks Open",
+    "paragraphs": [
+     "On 1 February the main landings of Operation Flintlock began after a crushing naval and air bombardment. In the north of Kwajalein Atoll, the 4th Marine Division, in its first battle, stormed the twin islands of Roi and Namur and secured them the next day; a huge explosion in a Japanese bunker on Namur killed and wounded many Marines. In the south, the Army's 7th Infantry Division took Kwajalein Island by 4 February. Almost the entire Japanese garrison of about 8,000 men, including Korean labourers, died; fewer than 400 Americans were killed. The lessons of Tarawa had been learned.",
+     "Kwajalein fell so quickly that Admiral Nimitz immediately used his reserves for the next step: Eniwetok Atoll, at the western edge of the Marshalls. Between 17 and 23 February, Marines and Army troops captured its three main islands, Engebi, Eniwetok and Parry. The Japanese defenders fought from hidden foxholes and tunnels, and several hundred Americans died. The Marshalls became a forward base from which the fleet could strike deeper into Japan's inner defences.",
+     "To protect the Eniwetok landing, Admiral Raymond Spruance and Rear Admiral Marc Mitscher led the fast carrier force against Truk in the Caroline Islands, Japan's main fleet base in the central Pacific, often called the 'Gibraltar of the Pacific'. The Japanese battle fleet had left a week earlier after American reconnaissance aircraft were spotted overhead, but on 17–18 February Operation Hailstone sank some 40 warships, auxiliaries and merchant ships and destroyed about 250 aircraft. The Americans lost about 25 aircraft, and the carrier Intrepid was damaged by a torpedo. Truk was never invaded; it was simply bypassed and left useless.",
+     "The speed of these victories changed American plans. In March the Joint Chiefs of Staff set the invasion of the Mariana Islands for June. MacArthur, too, raced ahead: on 29 February his troops landed on Los Negros in the Admiralty Islands, whose great harbour would become a major base and which completed the encirclement of Rabaul. The Japanese navy pulled its main fleet back to Palau and to anchorages near Singapore, closer to the oil it needed. The loss of Truk as a fleet base meant that Japan's defensive perimeter now had to be held much closer to home."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Burma: The Battle of the Admin Box",
+    "paragraphs": [
+     "In the Arakan region of western Burma, the Japanese struck first. On 4 February, in Operation Ha-Go, columns of the Japanese 55th Division slipped through the jungle around the 7th Indian Division, as they had done so successfully in 1942 and 1943, expecting the British and Indian troops to retreat in panic. They overran the divisional headquarters, though its commander, Major General Frank Messervy, escaped. This time, however, following Slim's new orders, the troops stood firm.",
+     "Clerks, drivers, muleteers, medical staff, tank crews and infantry gathered in the division's administrative area at Sinzweya—the 'Admin Box'—and held it for almost three weeks. Transport aircraft dropped food and ammunition to the defenders, while Spitfires, newly arrived in Burma, won control of the air. On the night of 7–8 February, Japanese soldiers overran the box's main dressing station and killed wounded patients and medical staff—one of the most notorious crimes of the Burma campaign.",
+     "The Japanese had brought little food, hoping to live off captured British supplies. When the box held, they began to starve, and relieving divisions closed in from the north. By 23 February the siege was broken and the Japanese were withdrawing. The Admin Box was a small battle, but it was the first time British and Indian troops had defeated a major Japanese offensive in Burma, and it proved that surrounded troops supplied by air could hold and win. That lesson would soon be decisive at Imphal and Kohima. Meanwhile, in the north, Brigadier Bernard Fergusson's Chindit brigade set out on foot from Ledo on a long march into Burma, and an American long-range unit, soon known as 'Merrill's Marauders', entered the Hukawng Valley."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "From Fossoli to Auschwitz: The Persecution Continues",
+    "paragraphs": [
+     "Since the German occupation of northern and central Italy in September 1943, the Jews of Italy had been hunted. On 16 October 1943 more than a thousand Jews of Rome had been rounded up and deported. At the end of November, Mussolini's Salò government ordered its own police to arrest all Jews and intern them. From early 1944 the camp at Fossoli, near Carpi in Emilia, became the main transit camp from which Jews were sent to Auschwitz. Many Italian Jews survived only because non-Jewish neighbours, priests, nuns and partisans hid them.",
+     "On 22 February a train left Fossoli with about 650 Jews, among them children and old people. One of the prisoners was Primo Levi, a 24-year-old chemist from Turin who had joined a small partisan band and been captured in December. The train reached Auschwitz on 26 February. Most of the passengers were murdered on the day they arrived; Levi was among those selected for forced labour, and he was one of the very few from his convoy who returned home. His book If This Is a Man, published in 1947, became one of the most important testimonies of the Holocaust.",
+     "Across occupied Europe the deportations went on. Trains left the Drancy camp near Paris and the Westerbork camp in the Netherlands for Auschwitz; others went to Theresienstadt and Bergen-Belsen. At the same time the new War Refugee Board began its work. Its representative Ira Hirschmann arrived in Turkey in February and began pressing the Turkish, British and Romanian authorities to let Jewish refugees travel from Romania across the Black Sea to Istanbul and onwards to Palestine. In the spring, several small ships would bring hundreds of refugees to Istanbul, but many more remained trapped."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Finland, Poland and the Collapse of the Abwehr",
+    "paragraphs": [
+     "Stalin wanted Finland, Germany's co-belligerent since 1941, out of the war. In February Soviet long-range bombers carried out three heavy night raids on Helsinki, on 6–7, 16–17 and 26–27 February. Finnish anti-aircraft defences and clever decoy fires outside the city kept the loss of life far lower than Moscow expected—around 150 people were killed in the three raids. At the same time the veteran statesman Juho Kusti Paasikivi travelled to Stockholm to hear Soviet peace terms from the Soviet envoy Alexandra Kollontai. They included a return to the 1940 frontier and the internment of the German troops in Finland. The Finns hesitated, and the talks dragged on into March.",
+     "In London, the Polish question grew more painful. On 22 February Churchill told the House of Commons that he could not regard Soviet demands for security on Russia's western frontier as unreasonable, and he signalled that Britain would support the Curzon Line in principle, with Poland compensated in the west. For the Polish government in exile, whose soldiers were fighting alongside the British in Italy, this was a bitter blow. Churchill urged Mikołajczyk to accept the border to preserve at least an independent Poland.",
+     "The German intelligence service suffered a humiliating collapse. At the turn of January and February, Abwehr officers in Istanbul, among them Erich Vermehren and his wife, defected to the British, fearing arrest by the Gestapo. The defections, following earlier failures, gave Hitler the reason he needed. In February he ordered the Abwehr, the military intelligence service, to be merged into Himmler's security apparatus, and its chief, Admiral Wilhelm Canaris, was pushed aside. Canaris, who had quietly protected anti-Nazi conspirators, would be executed after the failed plot of July 1944.",
+     "In Washington, domestic politics intruded. On 22 February Roosevelt vetoed a wartime tax bill that he considered riddled with favours for the rich, calling it relief 'not for the needy but for the greedy'. Congress overrode his veto within days, and the Senate majority leader, Alben Barkley, resigned his post in protest before being promptly re-elected. The episode showed that, even in the middle of a world war and an election year, the President could not take Congress for granted."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Turkey: The Bolu–Gerede Earthquake and a Cold Shoulder from London",
+   "paragraphs": [
+    "On 1 February 1944 northern Anatolia shook again. An earthquake of magnitude above 7 struck the region between Bolu and Gerede, on the main road linking Istanbul and Ankara. Village houses of timber, stone and mud brick collapsed across a wide area; nearly 4,000 people were killed—Turkish records give 3,959—and many thousands were left homeless in the depth of winter. The government, the army and the Turkish Red Crescent (Kızılay) organised relief as best they could in a country already strained by wartime shortages.",
+    "The Bolu–Gerede earthquake was the fourth great shock along the same fault in just over four years. The series had begun with the catastrophic Erzincan earthquake of 26–27 December 1939, which killed about 33,000 people, and continued with the Niksar–Erbaa earthquake of December 1942 and the Tosya–Ladik earthquake of November 1943. Each rupture broke a new stretch of ground further west. Together these earthquakes killed around 40,000 people in wartime Turkey. The young Turkish geologist İhsan Ketin studied the broken ground and, in a paper published in 1948, argued that the ruptures belonged to one great fault along which the two sides moved horizontally past each other—the first clear description of what is now called the North Anatolian Fault. In their 2005 review 'The North Anatolian Fault: A New Look', Celal Şengör and his colleagues traced the science of the fault back to Ketin's work and described a roughly 1,200 km fault that has produced a westward-migrating sequence of destructive earthquakes since 1939—a sequence that reached İzmit and Düzce in 1999.",
+    "Politically, February was a cold month for Ankara. At the beginning of the month the British military mission left for Cairo and arms deliveries stopped; the Americans followed. Allied plans to base aircraft in Turkey were shelved, and the British ambassador kept his distance from Turkish ministers. Turkish leaders insisted publicly that the alliance with Britain remained in force, but they now faced the displeasure of both Western Allies at a time when the Red Army was advancing towards the Black Sea coast of Romania.",
+    "Turkey remained a battlefield of spies. At the turn of January and February, German intelligence officers in Istanbul defected to the British, a scandal that helped bring down the Abwehr. The Cicero affair was also ending: after British security was tightened, Elyesa Bazna's supply of stolen documents dried up in the early months of 1944. He later discovered that much of the money the Germans had paid him—reportedly about £300,000—was forged. Meanwhile the War Refugee Board's envoy Ira Hirschmann arrived in Turkey to organise escape routes for Jews from the Balkans through Istanbul."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "It is not a tax bill but a tax relief bill providing relief not for the needy but for the greedy.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "President of the United States",
+    "date": "1944-02-22",
+    "context": "Message vetoing the Revenue Act of 1943; Congress overrode the veto.",
+    "sourceIds": [
+     "g10-091"
+    ]
+   },
+   {
+    "quote": "…a tactical military mistake of the first magnitude. It only made our job more difficult, more costly in terms of men, machines and time.",
+    "speaker": "Mark W. Clark",
+    "role": "Commander, US Fifth Army",
+    "date": "1950",
+    "context": "Clark's judgement on the bombing of the Monte Cassino abbey on 15 February 1944, in his memoir Calculated Risk.",
+    "sourceIds": [
+     "g10-090"
+    ]
+   },
+   {
+    "quote": "Consider if this is a man / Who works in the mud / Who does not know peace / Who fights for a scrap of bread / Who dies because of a yes or a no.",
+    "speaker": "Primo Levi",
+    "role": "Italian Jewish chemist and writer, deported from Fossoli on 22 February 1944",
+    "date": "1947",
+    "context": "From the poem that opens If This Is a Man, written after his return from Auschwitz (translation by Stuart Woolf).",
+    "sourceIds": [
+     "g10-080"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Williamson Murray",
+    "work": "Strategy for Defeat: The Luftwaffe 1933–1945 (1983)",
+    "point": "Murray argues that the decisive result of Big Week and the air battles of early 1944 was not the damage to aircraft factories, which the Germans quickly repaired or dispersed, but the attrition of the Luftwaffe's fighter force and above all its experienced pilots, which handed the Allies air superiority before D-Day.",
+    "sourceIds": [
+     "g10-077"
+    ]
+   },
+   {
+    "historian": "Norman M. Naimark",
+    "work": "Fires of Hatred: Ethnic Cleansing in Twentieth-Century Europe (2001)",
+    "point": "Naimark treats the 1944 deportations of the Chechens, Ingush and Crimean Tatars as textbook cases of ethnic cleansing: entire nations were declared collectively guilty for the actions of a few, removed from their homelands with great loss of life, and erased from maps and official memory.",
+    "sourceIds": [
+     "g10-064"
+    ]
+   },
+   {
+    "historian": "Matthew Parker",
+    "work": "Monte Cassino: The Hardest-Fought Battle of World War II (2004)",
+    "point": "Parker shows that the Germans had not occupied the abbey and that the bombing, pressed by commanders anxious for their soldiers' lives, was badly coordinated with the ground attack; the result was a propaganda gift to Germany and ruins that the defenders turned into an even stronger fortress.",
+    "sourceIds": [
+     "g10-073"
+    ]
+   },
+   {
+    "historian": "A. M. Celâl Şengör and colleagues",
+    "work": "The North Anatolian Fault: A New Look (Annual Review of Earth and Planetary Sciences, 2005)",
+    "point": "Şengör and his co-authors describe the North Anatolian Fault as an arc-shaped, roughly 1,200 km right-lateral fault that has generated a westward-migrating series of destructive earthquakes since 1939, and trace the scientific understanding of the fault back to İhsan Ketin's study of the 1939–1944 ruptures.",
+    "sourceIds": [
+     "g10-068",
+     "g10-069"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 2/3",
+    "label": "Share of the Germans trapped at Korsun who broke out on 16–17 February, leaving their heavy weapons behind"
+   },
+   {
+    "value": "≈ 480,000–500,000",
+    "label": "Chechens and Ingush deported to Central Asia from 23 February (Soviet figures)"
+   },
+   {
+    "value": "≈ 230",
+    "label": "Allied bombers that struck the Monte Cassino abbey on 15 February"
+   },
+   {
+    "value": "200+",
+    "label": "US heavy bombers lost during Big Week, 20–25 February"
+   },
+   {
+    "value": "78 of 823",
+    "label": "RAF bombers lost in the raid on Leipzig, 19–20 February"
+   },
+   {
+    "value": "≈ 40 ships, ≈ 250 aircraft",
+    "label": "Japanese losses in the carrier strikes on Truk, 17–18 February"
+   },
+   {
+    "value": "≈ 4,000",
+    "label": "People killed by the Bolu–Gerede earthquake of 1 February (Turkish records: 3,959)"
+   },
+   {
+    "value": "≈ 40,000",
+    "label": "Deaths in the four great North Anatolian Fault earthquakes of 1939–1944"
+   }
+  ],
+  "whyItMatters": "February 1944 prepared the ground for the decisive battles of the summer. Big Week and the air battles that followed began to destroy the Luftwaffe's fighter arm, so that in June the Allies could land in Normandy under skies they controlled. In the Pacific, the quick capture of the Marshalls and the wrecking of Truk broke Japan's outer defences and moved the American timetable forward by months, putting the Mariana Islands—and bomber bases within reach of Tokyo—on the agenda for June. The destruction of the Monte Cassino abbey showed how modern war could wipe out a cultural treasure without military gain. And the deportation of the Chechens and Ingush revealed that the victorious Soviet state was committing crimes of its own against entire peoples."
+ },
+ "tr": {
+  "title": "Manastır, \"Büyük Hafta\" ve Sürgün Edilen Halklar",
+  "dek": "Müttefik bombardıman uçakları Monte Cassino manastırını yerle bir etti ve Luftwaffe'yi kırmaya başladı; Amerikalılar Marshall Adaları'nı alıp Truk'u enkaza çevirdi; Almanlar Korsun cebinden kaçtı; Stalin ise Çeçenleri ve İnguşları sürdü.",
+  "summary": [
+   "Şubat 1944, art arda inen balyoz darbelerinin ayıydı. Orta Pasifik'te Amerikan kuvvetleri Marshall Adaları'ndaki Kwajalein ve Eniwetok'u ele geçirdi, iki günlük uçak gemisi saldırılarıyla da Truk'taki büyük Japon deniz üssünü kullanılmaz hâle getirdi. Doğu Cephesi'nde Korsun'da kuşatılan Almanlar 16-17 Şubat gecesi kar ve ateş altında çemberi yardı; ancak ağır silahlarını ve pek çok silah arkadaşını geride bıraktılar. Almanya semalarında Amerikalılar, uçak fabrikalarına yönelik dev baskınlardan oluşan \"Büyük Hafta\"yı başlattı. Bu saldırılar, Fransa çıkarmasının ön şartı olan Luftwaffe avcı gücünün yıpratılması sürecini başlattı.",
+   "İtalya'da Müttefik bombardıman uçakları 15 Şubat'ta kadim Monte Cassino manastırını yıktı; yine de Gustav Hattı dayandı. Anzio'da ise güçlü bir Alman karşı taarruzu Müttefikleri neredeyse denize dökecekti. Sovyet cephesinin gerisinde Stalin'in gizli polisi 23 Şubat'ta, bütün halkları ihanetle suçlayarak Çeçen ve İnguş milletlerinin neredeyse tamamını Orta Asya'ya sürdü. Türkiye'de 1 Şubat'ta Bolu ve Gerede'yi güçlü bir deprem vurdu; bu, Kuzey Anadolu Fayı üzerinde dört yıl biraz aşkın bir sürede yaşanan dördüncü büyük depremdi. Bu sırada İngiltere, Ankara'nın savaşa girmeyi reddetmesini cezalandırmak için askerî heyetini geri çağırdı ve silah sevkiyatını durdurdu."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-02-01",
+    "text": "Flintlock Harekâtı'nın asıl çıkarmaları: ABD 7. Piyade Tümeni Kwajalein Adası'na, 4. Deniz Piyade Tümeni de Marshall Adaları'ndaki Roi-Namur'a çıkar."
+   },
+   {
+    "date": "1944-02-01",
+    "text": "Kuzey Türkiye'de Bolu-Gerede bölgesini 7'nin üzerinde büyüklükte bir deprem vurur; yaklaşık 4.000 kişi hayatını kaybeder."
+   },
+   {
+    "date": "1944-02-04",
+    "text": "Kwajalein Adası'nda düzenli direniş sona erer; Koreli işçiler de dâhil yaklaşık 8.000 kişilik Japon garnizonunun neredeyse tamamı ölmüştür."
+   },
+   {
+    "date": "1944-02-04",
+    "text": "ABD'nin Ankara Büyükelçisi, İngiliz askerî heyetine Türkiye'den ayrılma emri verildiğini ve Türkiye'ye yapılan bütün savaş malzemesi sevkiyatının askıya alındığını bildirir."
+   },
+   {
+    "date": "1944-02-06",
+    "text": "Burma'nın Arakan bölgesinde Japon Ha-Go taarruzu 7. Hint Tümeni'ni kuşatır; savunucuları havadan beslenen \"İdari Kutu Muharebesi\" başlar."
+   },
+   {
+    "date": "1944-02-06",
+    "text": "Sovyet bombardıman uçakları, Finlandiya'yı savaştan çekilmeye zorlamak için şubat ayında Helsinki'ye yapacakları üç büyük gece baskınının ilkini gerçekleştirir."
+   },
+   {
+    "date": "1944-02-08",
+    "text": "Sovyet birlikleri, aşağı Dinyeper'deki manganez madenciliği bölgesinin merkezi Nikopol'ü kurtarır."
+   },
+   {
+    "date": "1944-02-12",
+    "text": "Kuzey Ordular Grubu Panter Hattı'na çekilirken Sovyet birlikleri Leningrad'ın güneyindeki Luga'yı kurtarır."
+   },
+   {
+    "date": "1944-02-13",
+    "text": "Müttefik Seferî Kuvvetleri Yüksek Karargâhı (SHAEF), Londra'daki COSSAC planlama heyetinin yerini resmen alır."
+   },
+   {
+    "date": "1944-02-15",
+    "text": "Yaklaşık 230 Müttefik bombardıman uçağı Monte Cassino'daki Benedikten manastırını yıkar; içeride sığınan İtalyan sivillerden pek çoğu hayatını kaybeder."
+   },
+   {
+    "date": "1944-02-16",
+    "text": "Alman 14. Ordusu Anzio çıkarma bölgesine karşı Fischfang Harekâtı'nı başlatır; saldırı çetin çarpışmaların ardından 20 Şubat'a kadar durdurulur."
+   },
+   {
+    "date": "1944-02-16",
+    "text": "16-17 Şubat gecesi Korsun'da kuşatılan Almanlar tipi içinde çemberi yarar; yaklaşık üçte ikisi kurtulur ama ağır silahlarını geride bırakır."
+   },
+   {
+    "date": "1944-02-17",
+    "text": "Hailstone Harekâtı: ABD uçak gemisi uçakları iki gün boyunca Truk'taki Japon üssüne saldırır, 40 kadar gemi batırır ve yaklaşık 250 uçağı yok eder; Amerikalılar ayrıca Eniwetok Atolü'ne çıkar."
+   },
+   {
+    "date": "1944-02-18",
+    "text": "Yeni Zelanda Kolordusu'nun Cassino'daki saldırısı başarısız olur; Maori Taburu Cassino tren istasyonundan geri püskürtülür."
+   },
+   {
+    "date": "1944-02-19",
+    "text": "RAF Bombardıman Komutanlığı, Leipzig'e yaptığı gece baskınında gönderdiği 823 uçaktan 78'ini kaybeder; bu, o güne kadarki en ağır kaybıdır."
+   },
+   {
+    "date": "1944-02-20",
+    "text": "\"Büyük Hafta\" (Argument Harekâtı) başlar: altı gün boyunca uzun menzilli avcıların koruduğu ABD bombardıman uçakları gündüz, RAF ise gece Alman uçak fabrikalarını vurur."
+   },
+   {
+    "date": "1944-02-20",
+    "text": "Norveçli direnişçiler Tinn Gölü'nde Hydro feribotunu batırarak Alman nükleer araştırmaları için gönderilen ağır su yükünü yok eder; Norveçli yolcular ve mürettebat da gemiyle birlikte ölür."
+   },
+   {
+    "date": "1944-02-22",
+    "text": "Kuzey İtalya'daki Fossoli kampından Auschwitz'e, aralarında kimyager ve geleceğin yazarı Primo Levi'nin de bulunduğu yaklaşık 650 Yahudiyi taşıyan bir sürgün treni yola çıkar."
+   },
+   {
+    "date": "1944-02-22",
+    "text": "Sovyet birlikleri Güney Ukrayna'nın demir cevheri merkezi Krivoy Rog'u kurtarır; Başkan Roosevelt bir vergi yasasını \"açgözlülere\" kolaylık diyerek veto eder."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "Anzio'da Tümgeneral Lucian Truscott, 6. Kolordu komutanı olarak Lucas'ın yerine geçer."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "\"Mercimek\" Harekâtı: NKVD birlikleri yaklaşık yarım milyon kişiden oluşan Çeçen ve İnguş halklarını Kazakistan ve Kırgızistan'a sürmeye başlar."
+   },
+   {
+    "date": "1944-02-23",
+    "text": "Eniwetok Atolü tamamen ele geçirilir ve ABD Donanması Marshall Adaları'nda yeni bir ileri demirleme yeri kazanır."
+   },
+   {
+    "date": "1944-02-25",
+    "text": "Büyük Hafta, Regensburg, Augsburg ve Stuttgart'a yapılan baskınlarla sona erer; Amerikalılar 200'ü aşkın ağır bombardıman uçağı, Luftwaffe ise yüzlerce avcı uçağı ve yeri doldurulamaz pek çok pilot kaybetmiştir."
+   },
+   {
+    "date": "1944-02-29",
+    "text": "ABD süvari birlikleri Amirallik Adaları'ndaki Los Negros'a çıkar; Ukrayna'da General Vatutin, Ukraynalı milliyetçi isyancıların pususunda ölümcül biçimde yaralanır."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Korsun: Karın İçinden Kaçış",
+    "paragraphs": [
+     "Korsun cebinin içinde General Wilhelm Stemmermann'ın iki kolordusu, her yönden gelen Sovyet saldırıları karşısında giderek daralan bir alana sıkıştırılıyordu. Luftwaffe cebe cephane ve yakıt taşıyor, yaralıları dışarı çıkarıyordu; ama bu uğurda çok sayıda nakliye uçağı kaybetti. Şubat başında mevsime göre alışılmadık bir çözülme yaşandı: yollar öylesine derin bir çamura gömüldü ki kamyonlar dingillerine kadar battı, tanklar bile güçlükle ilerleyebildi. Mareşal Manstein kuşatılan askerlere ulaşmak için iki zırhlı kolordu gönderdi; ancak çamur onları neredeyse yerinde saydırdı ve Sovyet tank orduları önlerini kesti.",
+     "Şubat ortasında kurtarma kuvveti olan 3. Zırhlı Kolordu, cebe yalnızca birkaç kilometre uzaklıktaki Lısyanka köyüne ulaşmış, ama daha ileri gidememişti. Hitler sonunda kuşatılan birliklerin çemberi yararak çıkmaları gerektiğini kabul etti. 16-17 Şubat gecesi, bir kar fırtınası içinde, on binlerce asker kollar hâlinde güneybatıya, Lısyanka'ya doğru yürüyüşe geçti. Yüksek arazide Sovyet tanklarına çattılar ve buzlu sularla kabarmış küçük Gniloy Tikiç çayını geçmek zorunda kaldılar. Toplar, araçlar ve yaralıların pek çoğu geride bırakıldı; pek çok asker boğuldu ya da donarak öldü. Stemmermann da çıkış sırasında hayatını kaybetti.",
+     "Kuşatılanların kabaca üçte ikisi Alman hatlarına ulaştı; ancak silahsız, perişan hâlde. Sovyet raporları 55.000 Almanın öldürüldüğünü ve 18.000'inin esir alındığını iddia ediyordu; Niklas Zetterling ve Anders Frankson gibi tarihçilerin sonraki araştırmaları bu rakamların çok abartılı olduğunu gösterir. Yine de Stalin zaferini kazanmıştı: Konev Sovyetler Birliği Mareşalliğine yükseltildi, çemberden kurtulan Alman tümenleri ise neredeyse sıfırdan yeniden kurulmak zorunda kaldı. Hayatta kalanlar için buzlu nehir, geride bırakılan yaralılar ve açık arazide kollara saldıran Sovyet tankları ile süvarileri, savaşın en kötü hatıraları arasında kaldı.",
+     "Kızıl Ordu başka yerlerde de ilerlemeyi sürdürdü. Kuzeyde Kuzey Ordular Grubu, 12 Şubat'ta kurtarılan Luga'yı geride bırakarak Narva Nehri ve Peipus Gölü boyunca uzanan Panter Hattı'na çekildi; burada Estonyalı askerler ve yabancı SS gönüllüleri de savunmaya katıldı. Güneyde Sovyetler 8 Şubat'ta Nikopol'ü, 22 Şubat'ta Krivoy Rog'u aldı ve Alman sanayisini Ukrayna'nın manganezinden ve demir cevherinden yoksun bıraktı. 29 Şubat'ta Kızıl Ordu'nun en yetenekli cephe komutanlarından General Nikolay Vatutin, Rovno yakınlarında Ukraynalı milliyetçi isyancıların pususuna düştü; aldığı yaralar yüzünden nisanda öldü."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Bütün Bir Halk Sürgünde: Çeçenler ve İnguşlar",
+    "paragraphs": [
+     "Cephenin gerisinde Stalin rejimi bütün halkları cezalandırıyordu. 1943 sonlarından beri Karaçayları ve Kalmukları, toplu olarak Almanlara yardım etmekle suçlayıp sürgün etmişti. Sıra Kuzey Kafkasya'nın Çeçenleri ve İnguşlarına geldi. Alman birlikleri 1942'de cumhuriyetlerinin ancak kıyısına ulaşabilmişti; on binlerce Çeçen ve İnguş erkek de Kızıl Ordu'da savaşıyordu. Ama dağlardaki küçük bir silahlı isyan ve Rus yönetimine karşı yüzyıllardır süren direniş, Moskova'ya aradığı bahaneyi verdi. NKVD'nin başı Lavrenti Beriya, harekâtı bizzat yönetmek için Grozni'ye gitti.",
+     "Harekât 23 Şubat 1944'te, Kızıl Ordu Günü'nde, şafakla birlikte başladı. Köylüler toplantılara çağrıldı, askerlerce çevrildi ve sürgün edilecekleri kendilerine bildirildi. Ailelere eşyalarını toplamaları için çok kısa bir süre tanındı; ardından kamyonlara ve yük trenlerine bindirildiler. Harekâta 100.000'den fazla NKVD ve ordu askeri katıldı. Birkaç gün içinde Beriya, Stalin'e işlerin sorunsuz yürüdüğünü rapor etti. Sovyet rakamlarına göre kadın, erkek ve çocuklardan oluşan yaklaşık yarım milyon kişi, yani 480.000 ile 500.000 arasında insan, Kazakistan ve Kırgızistan'a gönderildi.",
+     "Isıtılmayan vagonlardaki yolculuk haftalarca sürdü. Başta yaşlılar ve küçük çocuklar olmak üzere pek çok kişi yolda soğuktan, açlıktan ve tifüsten öldü; daha da fazlası, sürgünlerin NKVD denetiminde tutulduğu ve düzenli olarak polise görünmek zorunda olduğu \"özel iskân yerleri\"ndeki ilk yıllarda hayatını kaybetti. Ölü sayısına ilişkin tahminler birbirinden çok farklıdır; pek çok tarihçi, sürgün edilenlerin dörtte birinin ya da daha fazlasının ilk yılları atlatamadığını düşünür. Zamanında taşınamayan insanların bulunduğu Haybah gibi ücra dağ köylerinde askerlerin katliam yaptığına dair anlatılar hâlâ tartışmalıdır; ama Çeçenya'da yaygın biçimde hatırlanır.",
+     "Mart ayında Çeçen-İnguş Cumhuriyeti lağvedildi ve adı haritalardan silindi. Aynı akıbet kısa süre sonra Balkarları, Kırım Tatarlarını ve 1944'ün sonlarında Gürcistan'daki Ahıska Türklerini de bulacaktı. Sürgünleri ancak Stalin'in ölümünden sonra Nikita Kruşçev 1956'daki \"Gizli Konuşma\"sında kınadı; Çeçenlerin ve İnguşların yurtlarına dönmesine de 1957'de izin verildi. Avrupa Parlamentosu 2004'te bu sürgünü bir soykırım eylemi olarak nitelendirdi. 23 Şubat'ın hatırası bugün de Çeçen kimliğinin merkezinde durur."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Monte Cassino: Manastırın Yıkılışı",
+    "paragraphs": [
+     "Şubat başında ABD 34. Tümeni, Cassino'nun kuzeyindeki dağlarda savaşarak manastırın hemen yakınına kadar sokulmuştu; ama askerler bitap düşmüştü ve saldırı tıkandı. Yerlerini Korgeneral Bernard Freyberg komutasındaki, 2. Yeni Zelanda ve 4. Hint Tümenlerinden oluşan Yeni Zelanda Kolordusu aldı. Hint tümeninin komutanları, bütün yaklaşma yollarına hâkim olan devasa manastırın Almanlarca kullanıldığına ya da muharebe oraya ulaşır ulaşmaz kullanılacağına inanıyor ve önce manastırın yıkılmasını talep ediyordu.",
+     "Oysa Almanlar askerlerini manastır binasının dışında tutmuştu. Kesselring, Vatikan'a binanın işgal edilmeyeceği güvencesini vermişti; 1943 sonbaharında da Alman askerleri manastırın arşivini ve sanat hazinelerini korunmaları için Roma'ya taşımıştı. Ne var ki Alman mevzileri manastır duvarlarının hemen altındaydı. General Clark bombardımana karşı çıktı; üstü General Alexander ise onay verdi. 14 Şubat'ta Müttefik topçusu, içerideki İtalyanları binayı terk etmeleri için uyaran bildirileri top mermileriyle manastıra attı.",
+     "15 Şubat sabahı, izleyen askerlerin ve savaş muhabirlerinin gözleri önünde, önce ağır B-17'ler, ardından orta menzilli bombardıman uçakları olmak üzere yaklaşık 230 Müttefik uçağı manastıra yüzlerce ton bomba yağdırdı; topçu da ateşe katıldı. Altıncı yüzyılda kurulan ve birkaç kez yeniden inşa edilen yapı bir moloz yığınına döndü. Keşişler mahzende sağ kaldı; ancak içeriye sığınmış sivillerden pek çoğu, tahminlere göre yüz ile iki yüzü aşkın arasında insan, hayatını kaybetti. Yaşlı başrahip Gregorio Diamare iki gün sonra hayatta kalanları dışarı çıkardı; Alman propagandası, içeride hiç Alman askeri bulunmadığına dair beyanını sonuna kadar kullandı.",
+     "Bombardıman saldırıya bile yardımcı olmadı. Kara taarruzu bombardımanla kötü bir şekilde eşgüdümlenmişti; sonraki gecelerde yamaçlara saldıran Hint birlikleri, hiçbir zaman manastırın içinde olmamış mevzilerden açılan Alman ateşiyle biçildi. 17-18 Şubat'ta Yeni Zelanda Tümeni'nin Maori Taburu Cassino tren istasyonunu ele geçirdi, ama Alman tanklarınca geri atıldı. Ardından Alman paraşütçüleri harabelere yerleşti; yıkıntılar, sağlam binadan bile daha güçlü bir kaleye dönüştü. Clark daha sonra bombardımanı birinci derecede bir taktik hata olarak nitelendirecekti.",
+     "Almanlar Anzio'da çıkarma bölgesini yok etmeye çalıştı. 16 Şubat'ta General von Mackensen'in 14. Ordusu, Müttefik mevzisini ikiye bölmek amacıyla Albano'dan inen yol boyunca Fischfang (\"Balık Avı\") Harekâtı'nı başlattı. Sonuç üç gün boyunca pamuk ipliğine bağlı kaldı; bir ara saldıranlar denize yalnızca birkaç kilometre uzaklığa kadar yaklaştı. Topçu, gemi topları ve bombardıman uçaklarından oluşan bir ateş fırtınası ile İngiliz ve Amerikan piyadelerinin inatçı direnişi onları durdurdu. 23 Şubat'ta Lucas'ın yerine enerjik Lucian Truscott getirildi. İki taraf da artık uzun bir kuşatmaya hazırlanarak toprağa gömüldü."
+    ]
+   },
+   {
+    "theater": "air-war",
+    "heading": "Büyük Hafta: Almanya Semaları İçin Savaş",
+    "paragraphs": [
+     "Müttefik komutanlar, Luftwaffe gökyüzüne hâkim olduğu sürece Fransa çıkarmasının başarısız olacağını biliyordu. 1943'ten beri Pointblank kod adlı ortak bombardıman direktifi, Alman avcı uçağı üretimini bir numaralı hedef ilan etmişti. İhtiyaç duyulan şey, Orta Almanya üzerinde birkaç günlük açık havaydı. Bu fırsat 20 Şubat'ta doğdu ve Avrupa'daki ABD Stratejik Hava Kuvvetleri komutanı General Carl Spaatz, kısa sürede \"Büyük Hafta\" diye anılacak Argument Harekâtı'nı başlattı. Altı gün boyunca İngiltere'deki 8. ve İtalya'daki 15. Hava Ordusu Leipzig, Braunschweig, Gotha, Regensburg, Augsburg, Stuttgart ve başka şehirlerdeki uçak fabrikalarına saldırdı; RAF Bombardıman Komutanlığı da aynı şehirlerin çoğunu geceleri vurdu.",
+     "Bedel her iki taraf için de ağırdı. Amerikalılar altı günde 200'den fazla ağır bombardıman uçağı kaybetti. Büyük Hafta'nın başladığı günün gecesinde RAF, Leipzig'e gönderdiği 823 uçaktan 78'ini yitirmişti; bu, o güne kadarki en ağır kaybıydı. Fabrikalar büyük hasar gördü; ama Alman sanayisi dayanıklı çıktı. Albert Speer ve martta kurulan yeni \"Avcı Kurmaylığı\" (Jägerstab) yönetiminde uçak üretimi küçük atölyelere, ormanlara ve mağaralara dağıtıldı; bu işlerde çoğu zaman zorla çalıştırılan işçiler kullanıldı ve avcı uçağı üretimi yılın ilerleyen aylarında aslında arttı.",
+     "Asıl zafer başka yerdeydi. Her baskın Alman avcılarını havalanıp savaşmaya zorluyordu; Amerikalıların elinde ise artık bombardıman uçaklarına Almanya'nın derinliklerine kadar eşlik edebilen uzun menzilli P-51 Mustang'ler ve P-47 Thunderbolt'lar vardı. Doolittle'ın bombardıman uçaklarını yalnızca korumak yerine düşman avcılarının peşine düşme emri, refakat görevlerini birer av seferine çevirdi. Şubat ve mart aylarında Luftwaffe avcı uçaklarının büyük bir kısmını ve daha da kötüsü, yerine konamayan deneyimli pilotlarını kaybetti. Bahara gelindiğinde gündüz saatlerinde Almanya semalarında, hele Normandiya kıyıları üzerinde, artık rekabet edemez hâle gelmişti.",
+     "Daha sessiz bir devrim, İngilizlerin şifre çözme merkezi Bletchley Park'ta yaşanıyordu. Şubat başında dünyanın ilk elektronik bilgisayarlarından biri olan ilk Colossus, Alman Yüksek Komutanlığı'nın kullandığı teleks şifresinin çözülmesine yardım etmek üzere hizmete girdi. Çözdüğü mesajlar, D-Günü'nden önce Müttefiklere Alman planları hakkında paha biçilmez bilgiler sağlayacaktı. Norveç'te ise 20 Şubat'ta direnişçiler, Alman nükleer araştırmaları için gerekli bir madde olan ağır suyun Almanya'ya ulaşmasını önlemek amacıyla Tinn Gölü'nde Hydro feribotunu batırdı. Yük yok oldu; ama Norveçli yolcular ve mürettebat da gemiyle birlikte öldü. Bu, gizli savaşın ne kadar zor seçimler içerdiğini hatırlatıyordu."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Marshall Adaları ve Truk: Orta Pasifik'te Kapılar Açılıyor",
+    "paragraphs": [
+     "1 Şubat'ta, ezici bir deniz ve hava bombardımanının ardından Flintlock Harekâtı'nın asıl çıkarmaları başladı. Kwajalein Atolü'nün kuzeyinde ilk kez muharebeye giren 4. Deniz Piyade Tümeni, ikiz adalar Roi ve Namur'a saldırdı ve ertesi gün buraları güvence altına aldı; Namur'daki bir Japon sığınağında meydana gelen büyük bir patlama çok sayıda deniz piyadesini öldürdü ve yaraladı. Güneyde ise Kara Kuvvetleri'nin 7. Piyade Tümeni 4 Şubat'a kadar Kwajalein Adası'nı aldı. Koreli işçiler de dâhil yaklaşık 8.000 kişilik Japon garnizonunun neredeyse tamamı öldü; ölen Amerikalıların sayısı 400'ün altındaydı. Tarawa'nın dersleri alınmıştı.",
+     "Kwajalein o kadar çabuk düştü ki Amiral Nimitz yedeklerini hemen bir sonraki adım için kullandı: Marshall Adaları'nın batı ucundaki Eniwetok Atolü. 17-23 Şubat arasında deniz piyadeleri ve kara birlikleri atolün üç ana adasını, yani Engebi, Eniwetok ve Parry'yi ele geçirdi. Japon savunucular gizli siperlerden ve tünellerden savaştı; birkaç yüz Amerikalı hayatını kaybetti. Marshall Adaları, donanmanın Japonya'nın iç savunma hattının daha derinlerine saldırabileceği bir ileri üsse dönüştü.",
+     "Eniwetok çıkarmasını korumak için Amiral Raymond Spruance ile Tuğamiral Marc Mitscher, hızlı uçak gemisi filosunu Karolin Adaları'ndaki Truk'a, yani Japonya'nın Orta Pasifik'teki ana donanma üssüne, sık sık \"Pasifik'in Cebelitarık'ı\" diye anılan yere sevk etti. Japon muharebe filosu, Amerikan keşif uçaklarının üs üzerinde görülmesinden sonra bir hafta önce oradan ayrılmıştı; yine de 17-18 Şubat'taki Hailstone Harekâtı 40 kadar savaş gemisi, yardımcı gemi ve ticaret gemisi batırdı, yaklaşık 250 uçağı yok etti. Amerikalılar 25 kadar uçak kaybetti; Intrepid uçak gemisi de bir torpidoyla hasar gördü. Truk'a hiç çıkarma yapılmadı; atlanıp işe yaramaz hâlde bırakıldı.",
+     "Bu zaferlerin hızı Amerikan planlarını değiştirdi. Mart ayında Birleşik Kurmay Başkanları, Mariana Adaları çıkarmasını haziran ayına yerleştirdi. MacArthur da hız kesmedi: 29 Şubat'ta birlikleri, büyük limanıyla önemli bir üsse dönüşecek ve Rabaul'un kuşatmasını tamamlayacak olan Amirallik Adaları'ndaki Los Negros'a çıktı. Japon donanması ise ana filosunu, ihtiyaç duyduğu petrole daha yakın olan Palau'ya ve Singapur civarındaki demirleme yerlerine çekti. Truk'un bir filo üssü olarak kaybı, Japonya'nın savunma çevresini artık anavatana çok daha yakın bir hatta tutmak zorunda kalması demekti."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Burma: \"İdari Kutu\" Muharebesi",
+    "paragraphs": [
+     "Batı Burma'nın Arakan bölgesinde ilk darbeyi Japonlar indirdi. 4 Şubat'ta Ha-Go Harekâtı kapsamında Japon 55. Tümeni'nin kolları, 1942 ve 1943'te pek başarılı oldukları şekilde ormanın içinden sızarak 7. Hint Tümeni'nin etrafını dolandı ve İngiliz ile Hint askerlerinin panik içinde geri çekilmesini bekledi. Tümen karargâhını ele geçirdiler; ancak komutan Tümgeneral Frank Messervy kaçmayı başardı. Bu kez ise Slim'in yeni emirleri uyarınca birlikler geri çekilmedi, yerinde direndi.",
+     "Katipler, şoförler, katır sürücüleri, sağlık personeli, tank mürettebatı ve piyadeler, tümenin Sinzweya'daki idari bölgesinde, yani \"İdari Kutu\"da toplandı ve burayı yaklaşık üç hafta savundu. Nakliye uçakları savunuculara yiyecek ve cephane attı; Burma'ya yeni gelen Spitfire'lar da hava hâkimiyetini ele geçirdi. 7-8 Şubat gecesi Japon askerleri kutunun ana sargı yerini basarak yaralı hastaları ve sağlık personelini öldürdü; bu, Burma seferinin en kötü şöhretli suçlarından biriydi.",
+     "Japonlar, ele geçirecekleri İngiliz ikmal malzemesiyle geçinmeyi umarak yanlarına çok az yiyecek almıştı. Kutu dayanınca açlık çekmeye başladılar; kuzeyden gelen kurtarma tümenleri de çemberi daraltıyordu. 23 Şubat'a kadar kuşatma kırıldı ve Japonlar geri çekilmeye başladı. İdari Kutu küçük bir muharebeydi; ama İngiliz ve Hint birliklerinin Burma'da büyük bir Japon taarruzunu ilk kez püskürtmesiydi ve kuşatılan birliklerin havadan beslenerek direnip kazanabileceğini kanıtladı. Bu ders çok geçmeden Imphal ve Kohima'da belirleyici olacaktı. Bu arada kuzeyde Tuğgeneral Bernard Fergusson'un Chindit tugayı Ledo'dan Burma içlerine doğru uzun bir yürüyüşe çıktı; kısa sürede \"Merrill'in Yağmacıları\" diye tanınacak bir Amerikan uzun menzilli birlik de Hukawng Vadisi'ne girdi."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Fossoli'den Auschwitz'e: Zulüm Sürüyor",
+    "paragraphs": [
+     "Almanların Eylül 1943'te Kuzey ve Orta İtalya'yı işgal etmesinden beri İtalya'daki Yahudiler avlanıyordu. 16 Ekim 1943'te Roma'da binden fazla Yahudi toplanıp sürgün edilmişti. Kasım sonunda Mussolini'nin Salò hükûmeti kendi polisine bütün Yahudileri tutuklayıp kamplara kapatması emrini verdi. 1944 başından itibaren Emilia bölgesinde, Carpi yakınlarındaki Fossoli kampı, Yahudilerin Auschwitz'e gönderildiği ana geçiş kampı hâline geldi. Pek çok İtalyan Yahudisi ancak Yahudi olmayan komşularının, rahiplerin, rahibelerin ve partizanların onları saklaması sayesinde hayatta kalabildi.",
+     "22 Şubat'ta Fossoli'den aralarında çocukların ve yaşlıların da bulunduğu yaklaşık 650 Yahudiyi taşıyan bir tren yola çıktı. Mahkûmlardan biri, küçük bir partizan grubuna katılmış ve aralıkta yakalanmış, Torinolu 24 yaşındaki kimyager Primo Levi'ydi. Tren 26 Şubat'ta Auschwitz'e vardı. Yolcuların çoğu vardıkları gün katledildi; Levi ise zorla çalıştırılmak üzere seçilenler arasındaydı ve konvoyundan evine dönebilen çok az kişiden biri oldu. 1947'de yayımlanan \"Bunlar da mı İnsan\" adlı kitabı, Holokost'un en önemli tanıklıklarından biri hâline geldi.",
+     "İşgal altındaki Avrupa'nın her yerinde sürgünler devam etti. Trenler Paris yakınlarındaki Drancy kampından ve Hollanda'daki Westerbork kampından Auschwitz'e hareket ediyordu; bazıları Theresienstadt'a ve Bergen-Belsen'e gidiyordu. Aynı sırada yeni kurulan Savaş Mültecileri Kurulu da çalışmaya başladı. Kurulun temsilcisi Ira Hirschmann şubatta Türkiye'ye geldi ve Yahudi mültecilerin Romanya'dan Karadeniz üzerinden İstanbul'a, oradan da Filistin'e gidebilmeleri için Türk, İngiliz ve Rumen makamları nezdinde baskı yapmaya başladı. İlkbaharda birkaç küçük gemi yüzlerce mülteciyi İstanbul'a getirecekti; ama çok daha fazlası kapana kısılmış olarak kaldı."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Finlandiya, Polonya ve Abwehr'in Çöküşü",
+    "paragraphs": [
+     "Stalin, 1941'den beri Almanya'nın yanında savaşan Finlandiya'nın savaştan çekilmesini istiyordu. Şubatta Sovyet uzun menzilli bombardıman uçakları 6-7, 16-17 ve 26-27 Şubat gecelerinde Helsinki'ye üç büyük baskın düzenledi. Fin uçaksavar savunması ve şehrin dışında yakılan ustaca tasarlanmış sahte yangınlar, can kaybını Moskova'nın beklediğinden çok daha düşük tuttu; üç baskında 150 kadar kişi öldü. Aynı günlerde deneyimli devlet adamı Juho Kusti Paasikivi, Sovyet barış şartlarını Sovyet elçisi Aleksandra Kollontay'dan dinlemek üzere Stockholm'e gitti. Şartlar arasında 1940 sınırına dönülmesi ve Finlandiya'daki Alman birliklerinin enterne edilmesi vardı. Finler tereddüt etti; görüşmeler marta kadar sürüncemede kaldı.",
+     "Londra'da Polonya meselesi daha da acı bir hâl aldı. Churchill 22 Şubat'ta Avam Kamarası'nda, Rusya'nın batı sınırında güvenlik talebini makul dışı sayamayacağını söyledi ve İngiltere'nin, Polonya'ya batıda tazminat verilmesi kaydıyla Curzon Hattı'nı ilke olarak destekleyeceğini ima etti. Askerleri İtalya'da İngilizlerle omuz omuza savaşan sürgündeki Polonya hükûmeti için bu ağır bir darbeydi. Churchill, hiç değilse bağımsız bir Polonya'yı koruyabilmek için Mikołajczyk'i bu sınırı kabul etmeye çağırdı.",
+     "Alman istihbarat servisi aşağılayıcı bir çöküş yaşadı. Ocak sonu ile şubat başında, aralarında Erich Vermehren ve eşinin de bulunduğu İstanbul'daki bazı Abwehr görevlileri, Gestapo tarafından tutuklanmaktan korkarak İngilizlere sığındı. Daha önceki başarısızlıkların ardından gelen bu kaçışlar, Hitler'e aradığı gerekçeyi verdi. Hitler şubatta askerî istihbarat servisi Abwehr'in Himmler'in güvenlik aygıtına bağlanmasını emretti; servisin başındaki Amiral Wilhelm Canaris ise kenara itildi. Nazi karşıtı darbecileri sessizce koruyan Canaris, Temmuz 1944'teki başarısız suikast girişiminden sonra tutuklanacak ve idam edilecekti.",
+     "Washington'da ise iç siyaset araya girdi. Roosevelt 22 Şubat'ta, zenginlere tanınan ayrıcalıklarla dolu olduğunu düşündüğü bir savaş dönemi vergi yasasını veto etti ve yasayı \"muhtaçlara değil, açgözlülere\" kolaylık sağlamakla suçladı. Kongre birkaç gün içinde vetoyu aştı; Senato çoğunluk lideri Alben Barkley de protesto amacıyla görevinden istifa etti ve hemen ardından yeniden seçildi. Bu olay, bir dünya savaşının ortasında ve bir seçim yılında bile Başkan'ın Kongre'yi hafife alamayacağını gösterdi."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Türkiye: Bolu-Gerede Depremi ve Londra'nın Soğuk Tavrı",
+   "paragraphs": [
+    "1 Şubat 1944'te Kuzey Anadolu bir kez daha sarsıldı. Büyüklüğü 7'nin üzerinde olan bir deprem, İstanbul ile Ankara'yı birbirine bağlayan ana yolun üzerindeki Bolu ile Gerede arasındaki bölgeyi vurdu. Geniş bir alanda ahşap, taş ve kerpiç köy evleri yıkıldı; yaklaşık 4.000 kişi (Türk kayıtlarına göre 3.959 kişi) hayatını kaybetti, kışın en sert günlerinde binlerce insan evsiz kaldı. Hükûmet, ordu ve Kızılay, savaş yıllarının kıtlığıyla zaten zorlanan bir ülkede ellerinden geldiğince yardım ulaştırmaya çalıştı.",
+    "Bolu-Gerede depremi, dört yılı biraz aşkın bir sürede aynı fay üzerinde meydana gelen dördüncü büyük depremdi. Seri, 26-27 Aralık 1939'da yaklaşık 33.000 kişinin öldüğü felaket boyutundaki Erzincan depremiyle başlamış, Aralık 1942'deki Niksar-Erbaa ve Kasım 1943'teki Tosya-Ladik depremleriyle sürmüştü. Her kırılma, bir öncekinin batısında yeni bir bölümü koparıyordu. Bu depremler savaş yıllarındaki Türkiye'de toplam 40.000 civarında insanın ölümüne yol açtı. Genç Türk jeolog İhsan Ketin kırılan araziyi inceledi ve 1948'de yayımladığı bir makalede bu kırılmaların, iki yakasının birbirine göre yatay olarak kaydığı tek bir büyük faya ait olduğunu ileri sürdü. Bu, bugün Kuzey Anadolu Fayı dediğimiz yapının ilk açık tarifiydi. Celal Şengör ve meslektaşları 2005'te yayımladıkları \"Kuzey Anadolu Fayı: Yeni Bir Bakış\" başlıklı kapsamlı derlemede fay biliminin kökenini Ketin'in çalışmalarına dayandırdılar ve yaklaşık 1.200 km uzunluğundaki bu fayın 1939'dan beri batıya doğru ilerleyen bir yıkıcı depremler dizisi ürettiğini anlattılar. Bu dizi 1999'da İzmit'e ve Düzce'ye ulaşacaktı.",
+    "Siyasi açıdan şubat, Ankara için soğuk bir aydı. Ay başında İngiliz askerî heyeti Kahire'ye gitti ve silah sevkiyatı durdu; Amerikalılar da aynı yolu izledi. Türkiye'de uçak konuşlandırmaya dair Müttefik planları rafa kaldırıldı; İngiliz büyükelçisi de Türk bakanlarla arasına mesafe koydu. Türk yöneticileri İngiltere ile ittifakın yürürlükte olduğunu kamuoyu önünde vurguluyordu; ama Kızıl Ordu'nun Romanya'nın Karadeniz kıyısına doğru ilerlediği bir dönemde her iki Batılı müttefikin de hoşnutsuzluğuyla karşı karşıyaydılar.",
+    "Türkiye bir casuslar savaş alanı olmayı sürdürdü. Ocak sonu ile şubat başında İstanbul'daki Alman istihbarat görevlileri İngilizlere sığındı; bu skandal Abwehr'in çöküşünü hızlandırdı. Çiçero olayı da sona eriyordu: İngiliz güvenlik önlemleri sıkılaştırıldıktan sonra Elyesa Bazna'nın çaldığı belgelerin akışı 1944'ün ilk aylarında kurudu. Bazna daha sonra Almanların kendisine ödediği paranın, anlatıldığına göre yaklaşık 300.000 sterlinin, büyük kısmının sahte olduğunu öğrenecekti. Bu arada Savaş Mültecileri Kurulu'nun temsilcisi Ira Hirschmann, Balkanlar'daki Yahudiler için İstanbul üzerinden kaçış yolları düzenlemek üzere Türkiye'ye geldi."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "Bu bir vergi yasası değil, bir vergi indirimi yasasıdır; hem de muhtaçlara değil, açgözlülere kolaylık sağlayan bir yasa.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "ABD Başkanı",
+    "date": "1944-02-22",
+    "context": "1943 Gelir Yasası'nı veto eden mesajı; Kongre vetoyu aştı (çeviri).",
+    "sourceIds": [
+     "g10-091"
+    ]
+   },
+   {
+    "quote": "…birinci derecede bir taktik askerî hata. İşimizi yalnızca daha zor ve insan, makine ve zaman bakımından daha pahalı hâle getirdi.",
+    "speaker": "Mark W. Clark",
+    "role": "ABD 5. Ordusu Komutanı",
+    "date": "1950",
+    "context": "Clark'ın 15 Şubat 1944'teki Monte Cassino manastırı bombardımanı hakkındaki yargısı; \"Calculated Risk\" (Hesaplı Risk) adlı anılarından (çeviri).",
+    "sourceIds": [
+     "g10-090"
+    ]
+   },
+   {
+    "quote": "Düşünün, insan mıdır bu / Çamurun içinde çalışan / Huzur nedir bilmeyen / Yarım ekmek için dövüşen / Bir evet ya da bir hayır yüzünden ölen.",
+    "speaker": "Primo Levi",
+    "role": "22 Şubat 1944'te Fossoli'den sürülen İtalyan Yahudi kimyager ve yazar",
+    "date": "1947",
+    "context": "Auschwitz'den döndükten sonra yazdığı \"Bunlar da mı İnsan\" kitabını açan şiirden (çeviri).",
+    "sourceIds": [
+     "g10-080"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Williamson Murray",
+    "work": "Strategy for Defeat: The Luftwaffe 1933–1945 (1983)",
+    "point": "Murray'e göre Büyük Hafta'nın ve 1944 başındaki hava muharebelerinin belirleyici sonucu, Almanların kısa sürede onardığı ya da dağıttığı fabrikalara verilen hasar değil, Luftwaffe'nin avcı gücünün ve özellikle deneyimli pilotlarının yıpratılmasıydı; bu da D-Günü'nden önce hava üstünlüğünü Müttefiklere teslim etti.",
+    "sourceIds": [
+     "g10-077"
+    ]
+   },
+   {
+    "historian": "Norman M. Naimark",
+    "work": "Fires of Hatred: Ethnic Cleansing in Twentieth-Century Europe (2001)",
+    "point": "Naimark, 1944'te Çeçenlerin, İnguşların ve Kırım Tatarlarının sürülmesini etnik temizliğin tipik örnekleri olarak ele alır: bütün milletler birkaç kişinin eylemleri yüzünden toplu olarak suçlu ilan edilmiş, ağır can kayıplarıyla yurtlarından koparılmış, haritalardan ve resmî hafızadan silinmiştir.",
+    "sourceIds": [
+     "g10-064"
+    ]
+   },
+   {
+    "historian": "Matthew Parker",
+    "work": "Monte Cassino: The Hardest-Fought Battle of World War II (2004)",
+    "point": "Parker, Almanların manastırı işgal etmediğini ve askerlerinin hayatı için kaygılanan komutanların ısrarıyla yapılan bombardımanın kara saldırısıyla kötü eşgüdümlendiğini gösterir; sonuç, Almanya'ya bir propaganda armağanı ve savunucuların daha da güçlü bir kaleye çevirdiği harabeler oldu.",
+    "sourceIds": [
+     "g10-073"
+    ]
+   },
+   {
+    "historian": "A. M. Celâl Şengör ve meslektaşları",
+    "work": "The North Anatolian Fault: A New Look (Annual Review of Earth and Planetary Sciences, 2005)",
+    "point": "Şengör ve ortak yazarları Kuzey Anadolu Fayı'nı, 1939'dan beri batıya doğru ilerleyen bir yıkıcı depremler dizisi üreten, yay biçimli ve yaklaşık 1.200 km uzunluğunda sağ yanal bir fay olarak tanımlar; fayın bilimsel olarak anlaşılmasının kökenini de İhsan Ketin'in 1939-1944 kırılmalarına dair çalışmalarına dayandırır.",
+    "sourceIds": [
+     "g10-068",
+     "g10-069"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "≈ 2/3",
+    "label": "Korsun'da kuşatılıp 16-17 Şubat'ta ağır silahlarını geride bırakarak çemberi yaran Almanların oranı"
+   },
+   {
+    "value": "≈ 480.000-500.000",
+    "label": "23 Şubat'tan itibaren Orta Asya'ya sürülen Çeçen ve İnguş (Sovyet rakamları)"
+   },
+   {
+    "value": "≈ 230",
+    "label": "15 Şubat'ta Monte Cassino manastırını vuran Müttefik bombardıman uçağı"
+   },
+   {
+    "value": "200+",
+    "label": "20-25 Şubat'taki Büyük Hafta'da kaybedilen ABD ağır bombardıman uçağı"
+   },
+   {
+    "value": "823'te 78",
+    "label": "19-20 Şubat'taki Leipzig baskınında kaybedilen RAF bombardıman uçağı"
+   },
+   {
+    "value": "≈ 40 gemi, ≈ 250 uçak",
+    "label": "17-18 Şubat'taki Truk saldırılarında Japon kayıpları"
+   },
+   {
+    "value": "≈ 4.000",
+    "label": "1 Şubat'taki Bolu-Gerede depreminde ölenler (Türk kayıtlarına göre 3.959)"
+   },
+   {
+    "value": "≈ 40.000",
+    "label": "1939-1944 arasındaki dört büyük Kuzey Anadolu Fayı depreminde ölenler"
+   }
+  ],
+  "whyItMatters": "Şubat 1944, yazın gelecek belirleyici muharebelerin zeminini hazırladı. Büyük Hafta ve ardından gelen hava muharebeleri Luftwaffe'nin avcı gücünü yok etmeye başladı; böylece Müttefikler haziranda Normandiya'ya kendi hâkimiyetlerindeki bir gökyüzünün altında çıkabildi. Pasifik'te Marshall Adaları'nın hızla ele geçirilmesi ve Truk'un kullanılmaz hâle getirilmesi Japonya'nın dış savunma hattını kırdı, Amerikan takvimini aylarca öne çekti ve Mariana Adaları'nı, dolayısıyla Tokyo'yu menziline alacak bombardıman üslerini haziran gündemine taşıdı. Monte Cassino manastırının yıkılması, modern savaşın hiçbir askerî kazanç sağlamadan bir kültür hazinesini nasıl silip süpürebileceğini gösterdi. Çeçenlerin ve İnguşların sürülmesi ise zafere yürüyen Sovyet devletinin bütün halklara karşı kendi suçlarını işlediğini ortaya koydu."
+ },
+ "sourceIds": [
+  "g10-003",
+  "g10-009",
+  "g10-010",
+  "g10-011",
+  "g10-017",
+  "g10-018",
+  "g10-019",
+  "g10-020",
+  "g10-021",
+  "g10-022",
+  "g10-028",
+  "g10-029",
+  "g10-030",
+  "g10-031",
+  "g10-032",
+  "g10-034",
+  "g10-035",
+  "g10-036",
+  "g10-037",
+  "g10-039",
+  "g10-040",
+  "g10-041",
+  "g10-044",
+  "g10-045",
+  "g10-046",
+  "g10-047",
+  "g10-048",
+  "g10-049",
+  "g10-050",
+  "g10-052",
+  "g10-053",
+  "g10-054",
+  "g10-055",
+  "g10-058",
+  "g10-059",
+  "g10-060",
+  "g10-061",
+  "g10-062",
+  "g10-063",
+  "g10-064",
+  "g10-065",
+  "g10-066",
+  "g10-067",
+  "g10-068",
+  "g10-069",
+  "g10-070",
+  "g10-071",
+  "g10-072",
+  "g10-073",
+  "g10-074",
+  "g10-075",
+  "g10-076",
+  "g10-077",
+  "g10-078",
+  "g10-079",
+  "g10-080",
+  "g10-081",
+  "g10-082",
+  "g10-083",
+  "g10-084",
+  "g10-085",
+  "g10-086",
+  "g10-087",
+  "g10-088",
+  "g10-089",
+  "g10-090",
+  "g10-091"
+ ]
+}

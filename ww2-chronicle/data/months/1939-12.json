@@ -1,0 +1,632 @@
+{
+  "id": "1939-12",
+  "year": 1939,
+  "month": 12,
+  "theaters": [
+    "atlantic",
+    "europe-north",
+    "diplomacy",
+    "air-war",
+    "holocaust",
+    "china",
+    "home-front",
+    "europe-west",
+    "turkey"
+  ],
+  "en": {
+    "title": "Fire, Ice and Ruin",
+    "dek": "The Graf Spee is cornered at the River Plate, Finland stuns the Red Army, the League expels the USSR, RAF bombers are shot out of the sky over Heligoland – and an earthquake destroys Erzincan.",
+    "summary": [
+      "December 1939 brought the first great naval battle of the war. On 13 December three British and New Zealand cruisers caught the German raider Admiral Graf Spee off the estuary of the River Plate. Damaged, she took refuge in neutral Montevideo, and on 17 December her captain, Hans Langsdorff, scuttled her rather than face what he believed was a superior British force. In Finland the Soviet invasion faltered: the Finns held the Mannerheim Line on the Karelian Isthmus and destroyed Soviet columns in the forests at Tolvajärvi and Suomussalmi. On 14 December the League of Nations expelled the Soviet Union – the only member ever expelled.",
+      "In the air, a raid by RAF Wellington bombers on the German fleet ended in disaster over the Heligoland Bight on 18 December, persuading the British to give up unescorted daylight bombing. In occupied Poland, mass deportations from the annexed territories began, and reprisal killings such as the massacre at Wawer on 27 December spread terror. In China, the Nationalist Winter Offensive opened, and Chinese troops retook Kunlun Pass after a bloody battle. In Turkey, on the night of 26–27 December, an earthquake of magnitude about 7.8 destroyed Erzincan and much of the surrounding region, killing some 33,000 people in the bitter winter cold – the first in a series of great earthquakes along the North Anatolian Fault."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-12-01",
+        "text": "In the occupied border town of Terijoki, Moscow sets up a puppet 'Finnish Democratic Republic' under the Communist Otto Wille Kuusinen. In Helsinki, Risto Ryti forms a new government. Mass deportations from the Wartheland to the General Government begin."
+      },
+      {
+        "date": "1939-12-02",
+        "text": "The Soviet Union signs a 'mutual assistance' treaty with the Kuusinen puppet government. President Roosevelt announces a 'moral embargo' on sales of aircraft to countries that bomb civilians."
+      },
+      {
+        "date": "1939-12-03",
+        "text": "Finland appeals to the League of Nations for help against Soviet aggression."
+      },
+      {
+        "date": "1939-12-07",
+        "text": "Soviet troops of the 163rd Division reach the village of Suomussalmi in central Finland, aiming to cut the country in two."
+      },
+      {
+        "date": "1939-12-09",
+        "text": "Corporal Thomas Priday becomes the first British soldier killed in action on the Western Front in this war."
+      },
+      {
+        "date": "1939-12-12",
+        "text": "At Tolvajärvi, north of Lake Ladoga, Finnish troops under Colonel Paavo Talvela rout a Soviet division – Finland's first major victory."
+      },
+      {
+        "date": "1939-12-13",
+        "text": "Battle of the River Plate: HMS Exeter, Ajax and Achilles engage the Admiral Graf Spee, which retreats damaged into Montevideo. In the North Sea the submarine HMS Salmon damages the German cruisers Leipzig and Nürnberg."
+      },
+      {
+        "date": "1939-12-14",
+        "text": "The League of Nations condemns the Soviet invasion of Finland and expels the USSR."
+      },
+      {
+        "date": "1939-12-17",
+        "text": "Langsdorff scuttles the Graf Spee in the River Plate estuary off Montevideo before thousands of onlookers. The first troops of the 1st Canadian Infantry Division land in Britain. A major Soviet assault on the Mannerheim Line begins at Summa."
+      },
+      {
+        "date": "1939-12-18",
+        "text": "Over the Heligoland Bight, German fighters shoot down 12 of 22 RAF Wellington bombers sent to attack warships near Wilhelmshaven."
+      },
+      {
+        "date": "1939-12-18",
+        "text": "In southern China, Du Yuming's 5th Army opens its counter-attack against the Japanese at Kunlun Pass, north-east of Nanning."
+      },
+      {
+        "date": "1939-12-20",
+        "text": "Hans Langsdorff takes his own life in Buenos Aires, leaving a letter accepting sole responsibility for the scuttling."
+      },
+      {
+        "date": "1939-12-21",
+        "text": "Stalin's 60th birthday: Hitler and Ribbentrop send congratulations, and Stalin replies with a public telegram praising German–Soviet friendship."
+      },
+      {
+        "date": "1939-12-22",
+        "text": "By now the first Soviet general assault on the Mannerheim Line, including the attacks at Summa, has failed with heavy losses."
+      },
+      {
+        "date": "1939-12-25",
+        "text": "In his Christmas broadcast, King George VI quotes the poem 'The Gate of the Year' by Minnie Louise Haskins."
+      },
+      {
+        "date": "1939-12-27",
+        "text": "At 01:57 local time an earthquake of magnitude about 7.8 strikes Erzincan in eastern Turkey; about 33,000 people die across the region."
+      },
+      {
+        "date": "1939-12-27",
+        "text": "At Wawer near Warsaw, German troops execute more than 100 Polish men in reprisal for the killing of two German soldiers."
+      },
+      {
+        "date": "1939-12-28",
+        "text": "Around Suomussalmi, the encircled Soviet 163rd Division is broken up and destroyed by Colonel Hjalmar Siilasvuo's much smaller Finnish force."
+      },
+      {
+        "date": "1939-12-31",
+        "text": "Chinese troops recapture Kunlun Pass after almost two weeks of fighting."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "atlantic",
+        "heading": "Hunting the Graf Spee: The Battle of the River Plate",
+        "paragraphs": [
+          "Since late September the pocket battleship Admiral Graf Spee, commanded by Captain Hans Langsdorff, had been raiding British shipping across the South Atlantic and the Indian Ocean. She sank nine merchant ships, of about 50,000 tons in all, without killing a single sailor: Langsdorff took the crews prisoner and transferred many of them to his supply ship, the Altmark. The Allies formed several hunting groups to find him. One of them, under Commodore Henry Harwood, guessed that sooner or later the raider would be drawn to the rich shipping lanes off the River Plate, between Uruguay and Argentina.",
+          "Harwood guessed right. At dawn on 13 December his three cruisers – the heavy cruiser Exeter and the light cruisers Ajax and Achilles, the latter largely crewed by New Zealanders – sighted the Graf Spee. The German ship carried much heavier guns, but Harwood split his force so that she had to divide her fire. Exeter was battered and set on fire and had to withdraw; Ajax was also badly hit. But the Graf Spee had been damaged too, and after about an hour and a half Langsdorff broke off the action and headed for the neutral port of Montevideo, with the British cruisers shadowing him.",
+          "In Montevideo a diplomatic duel began. Under international law a warship could stay in a neutral port only for a limited time, and Uruguay granted Langsdorff 72 hours for repairs. British diplomats and agents spread rumours that powerful reinforcements, including the aircraft carrier Ark Royal and the battlecruiser Renown, were already waiting offshore – in reality they were still far away. Langsdorff, convinced that his damaged ship could not break out, and unwilling to have her interned in a country friendly to Britain, obtained Berlin's approval to destroy her.",
+          "On the evening of 17 December the Graf Spee sailed out into the estuary, watched by huge crowds on shore, and was blown up and scuttled by her own crew. The sinking was described live on American radio. Langsdorff took his men to Buenos Aires, and on the night of 19–20 December he took his own life, after writing that he alone bore responsibility. About 70 British and New Zealand sailors and 36 Germans had died in the battle. In a winter of 'phoney war', the River Plate was a much-needed victory for Britain, and Churchill made the most of it."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Finland Holds: The Mannerheim Line and a Nation United",
+        "paragraphs": [
+          "On 1 December, in the captured border town of Terijoki, Moscow proclaimed a 'Finnish Democratic Republic' led by Otto Wille Kuusinen, a Finnish Communist who had lived in the Soviet Union for twenty years. The next day the Soviet Union signed a 'mutual assistance' treaty with this puppet government and announced that it recognised no other. The move backfired. Instead of welcoming the Red Army, Finnish workers and Social Democrats, who remembered the bitter civil war of 1918, rallied behind their government. The new cabinet of Risto Ryti, with Väinö Tanner as foreign minister, tried to reopen talks, but Moscow refused to deal with 'the Helsinki government'.",
+          "On the Karelian Isthmus, the main road to Helsinki, Finnish covering troops fell back slowly to the main defensive position, known abroad as the Mannerheim Line. It was a belt of trenches, barbed wire, tank obstacles and a limited number of concrete bunkers – far less formidable than Soviet propaganda later claimed, but well sited among lakes, forests and marshes. From mid-December the Soviet 7th Army attacked it repeatedly. At Summa, on the road to Viipuri, and at Taipale near Lake Ladoga, waves of infantry advanced across open snowfields, often without proper support from their tanks and artillery, and were cut down in their thousands.",
+          "The Finns fought with skill and improvisation. Soldiers on skis, dressed in white, struck Soviet columns and vanished into the forest. With few anti-tank guns, they fought Soviet tanks at close quarters with improvised weapons, among them the famous 'Molotov cocktails', named in mockery of the Soviet foreign minister, who had claimed on the radio that Soviet planes were dropping not bombs but bread for the hungry Finns. By the last week of December the first Soviet general assault on the Mannerheim Line had failed, though a Finnish counter-attack on 23 December also achieved little at heavy cost.",
+          "The winter itself became a weapon. Temperatures dropped far below freezing, and short days of dim light limited operations. Finnish troops rotated between the front and heated dugouts and tents; many Soviet soldiers, poorly equipped for such conditions, suffered terribly. Behind the front, Finnish towns endured Soviet air raids, and civilians were evacuated from the border regions. Across the Western world, Finland's resistance aroused admiration. Neighbouring Sweden declared itself 'non-belligerent' rather than neutral, which allowed it to send weapons and thousands of volunteers."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Victories in the Forests: Tolvajärvi and Suomussalmi",
+        "paragraphs": [
+          "North of Lake Ladoga and along Finland's long eastern border, the Soviet commanders had planned bold advances through wilderness where there were only a few narrow roads. In the centre, their aim was to reach the Gulf of Bothnia at Oulu and cut Finland in two, separating it from Sweden. Long Soviet columns of infantry, trucks, tanks and horse-drawn carts pushed forward along single roads through deep forest. They were strong in numbers and firepower but tied to the roads, while the Finns could move freely through the snow-covered woods.",
+          "The first great Finnish victory came at Tolvajärvi, north of Lake Ladoga. There a Soviet division had pushed far into Finland, threatening the rear of the Finnish forces. Colonel Paavo Talvela and Lieutenant-Colonel Aaro Pajari gathered tired and shaken troops, restored their confidence and on 12 December launched a counter-attack that routed the Soviet division. It was a small battle by the standards of the war, but its effect on Finnish morale was enormous: it showed that the Red Army could be beaten.",
+          "Further north, at Suomussalmi, the Soviet 163rd Division took the village on 7 December. Colonel Hjalmar Siilasvuo's Finnish force, much smaller at first, blocked its advance, cut the roads behind it and then attacked the stalled column from the forests. The Finns developed the tactic they called motti – a word for a measured stack of firewood left in the forest to be collected later. They cut road-bound enemy columns into isolated pockets and destroyed them one by one. By the end of December the 163rd Division had been shattered, and the 44th Division sent to relieve it would meet the same fate on the Raate road in early January.",
+          "The Soviet failures had deep roots. Stalin's purges of 1937–38 had removed thousands of experienced officers, and many of their successors were afraid to take initiative. Units were trained for a short war on open ground, not for winter forest fighting; many soldiers had no skis and no proper winter clothing, and political commissars interfered with military decisions. The Finns, for their part, knew the terrain, used their small numbers flexibly and fought for their homeland. December 1939 turned the Winter War into a humiliation for the Soviet Union before the eyes of the world."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "The League Expels the Soviet Union",
+        "paragraphs": [
+          "On 3 December Finland appealed to the League of Nations in Geneva. The League, created after the First World War to prevent aggression, had already failed to stop Japan in Manchuria, Italy in Ethiopia and Germany in Czechoslovakia; Germany, Japan and Italy had left it. The Soviet Union, which had joined in 1934, refused to take part in the proceedings, claiming that it was not at war with Finland at all but was helping the 'people's government' of Terijoki. On 14 December the Assembly condemned the Soviet action, and the Council declared that the USSR had placed itself outside the League. It was the only member ever expelled.",
+          "The expulsion was a moral judgement more than a practical one. The League called on its members to help Finland, and help did come – money, weapons and volunteers from Sweden, Norway, Denmark and other countries, and later credits from the United States for non-military supplies. On 2 December Roosevelt had already announced a 'moral embargo', asking American firms not to sell aircraft to countries that bombed civilians, a step aimed clearly at Moscow. But no great power was ready to go to war for Finland in December 1939.",
+          "Britain and France, however, began to look at Finland with more than sympathy. Their leaders saw a chance both to help the Finns and to strike at Germany's supplies of Swedish iron ore, much of which in winter was shipped from the Norwegian port of Narvik. In December the Allies started to discuss sending an expedition to Finland that would pass through northern Norway and Sweden – a plan that would lead, in spring 1940, to the Norwegian campaign.",
+          "Hitler, bound by his pact with Stalin, kept out of the Winter War and at times even hindered the transit of foreign weapons to Finland across German territory. On 21 December, Stalin's 60th birthday, Hitler and Ribbentrop sent warm congratulations. Stalin replied publicly that the friendship between the peoples of Germany and the Soviet Union, 'cemented by blood', had every reason to be lasting. The words referred to the joint destruction of Poland. For the rest of the world, the image of the two dictators toasting each other while Finland burned confirmed that the Nazi–Soviet partnership was real."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Heligoland Bight: The End of the Self-Defending Bomber",
+        "paragraphs": [
+          "Between the wars, many airmen believed that bombers flying in tight formation, bristling with gun turrets, could defend themselves against fighters in daylight. As the British politician Stanley Baldwin had famously said in 1932, 'the bomber will always get through'. In the first months of the war, both sides avoided bombing each other's cities, fearing retaliation and the deaths of civilians. The RAF was therefore allowed to attack only German warships, and only where there was no risk of bombs falling on land, and it did so with its most modern bomber, the twin-engined Vickers Wellington.",
+          "On 18 December, 24 Wellingtons set out in clear, sunny weather to attack warships near Wilhelmshaven; 22 reached the area of the Heligoland Bight. An experimental German radar station detected them long before they arrived, and Messerschmitt Bf 109 and Bf 110 fighters were waiting. Because strict rules forbade any bombing that might hit civilians on shore, the crews found almost nothing they were allowed to attack, and few if any bombs were dropped. The German fighters attacked the formation again and again, and 12 of the 22 Wellingtons were lost; several more were wrecked or damaged on returning home. Four days earlier, another Wellington raid had already suffered heavy losses.",
+          "The lesson was hard to ignore. RAF Bomber Command concluded that its bombers could not survive in daylight against modern fighters without escort, and British fighters did not have the range to accompany them over Germany. From 1940 Bomber Command switched mainly to night operations. At night bombers were far safer, but they found it very difficult to locate, let alone hit, small targets. This problem would lead, step by step, to the policy of 'area bombing' – attacking whole cities – that devastated Germany later in the war.",
+          "The Luftwaffe, for its part, drew encouragement from its easy victory, and German propaganda celebrated it loudly. Yet the battle also showed the value of radar in guiding fighters to their targets, a lesson that Britain itself was applying on a much larger scale with its chain of radar stations along the coast. In 1943 the American air forces would repeat the RAF's experiment of unescorted daylight bombing over Germany, with similarly heavy losses, until long-range escort fighters became available."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Winter Deportations and Reprisal Killings in Poland",
+        "paragraphs": [
+          "On 1 December the armband decree took effect across the General Government, and the same day the first organised mass deportations from the annexed Wartheland began. In the first half of December almost 90,000 Poles and Jews, among them many of the Poznań region's educated and propertied families, were driven from their homes, often with only minutes to pack and a few belongings. They were loaded onto unheated freight trains and taken to the General Government, where they were left in towns and villages with nothing. Some did not survive the journey. Their homes, farms and businesses were handed over to ethnic German settlers, many of them newly arrived from the Baltic states.",
+          "Terror against the Polish population continued throughout the month. In the Palmiry forest north-west of Warsaw, German police began secret mass executions in December; over the following years about 1,700 people, among them politicians, athletes, lawyers and artists, were murdered there. The occupiers applied the principle of collective responsibility: whole communities were punished for acts of resistance or crimes committed by individuals. Many of the victims were brought there from Warsaw's Pawiak prison; the killings were kept secret, and the mass graves were uncovered only after the war. Today the site is a national memorial.",
+          "The massacre at Wawer, a suburb of Warsaw, showed what this meant. On the night of 26–27 December two German soldiers were killed in a local bar by two Polish criminals. In revenge, German troops and police rounded up men from the surrounding houses, held a summary 'court' and, on 27 December, executed more than 100 of them. Announcements of the reprisal were posted across Warsaw. It was the first mass reprisal killing in the Warsaw area and a warning of the collective punishments that would follow for five more years.",
+          "In the Soviet-occupied east, the NKVD drew up lists of 'anti-Soviet elements': officials, police, retired soldiers who had been given land after 1920, forest guards and their families. In February 1940 the first of four mass deportations would send well over a hundred thousand of them to Siberia and Kazakhstan. The captured Polish officers remained in the special camps, where they were interrogated through the winter. Neither they nor their families knew that their fate would be decided in Moscow a few months later."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "China Strikes Back: The Winter Offensive and Kunlun Pass",
+        "paragraphs": [
+          "In late 1939 the Nationalist government launched its Winter Offensive, the largest Chinese attack of the war so far. Dozens of divisions struck at Japanese positions on several fronts – in the north, along the Yangtze river in central China, and in the south. Chiang Kai-shek wanted to show that China was still capable of taking the initiative, to wear down the Japanese and to strengthen his hand abroad. But Chinese armies lacked artillery, ammunition, transport and air support, and coordination between commanders was poor. The offensive, which continued into early 1940, won few lasting gains and cost heavy losses.",
+          "The fiercest fighting was in Guangxi. After taking Nanning, the Japanese had occupied Kunlunguan (Kunlun Pass), a mountain pass north-east of the city on the road to the interior. On 18 December Du Yuming's 5th Army, one of China's best-equipped formations, attacked it together with other units. For almost two weeks the Chinese stormed the hills around the pass in bitter hand-to-hand fighting. The Japanese brigade defending it lost heavily, and its commander, Major General Nakamura Masao, was killed. On 31 December Chinese troops retook the pass.",
+          "Kunlun Pass was celebrated in China as one of the great victories of the war, although Nanning itself remained in Japanese hands and later Japanese counter-attacks forced the Chinese back. The battle proved that well-trained and properly equipped Chinese troops could defeat Japanese units in open battle. It also showed the price: Chinese casualties were very high, and China had few such divisions to spare. Behind the lines, tension grew between the Nationalists and the Communists, whose forces in the north were expanding their own bases.",
+          "At the end of the year Wang Jingwei's group reached a secret agreement with Japanese negotiators on the terms for a collaborationist government. The conditions were so harsh – giving Japan wide military and economic rights in China – that two of Wang's close associates soon defected and published them in January 1940, to the embarrassment of both Wang and Tokyo. For most Chinese, Wang became the symbol of treason, while Chiang's government in Chongqing continued its lonely resistance."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "A 'Phoney War' Christmas",
+        "paragraphs": [
+          "On the Western Front, December was quiet but not peaceful. French and British troops manned their positions, patrolled no-man's-land and waited through a hard winter. On 9 December Corporal Thomas Priday of the King's Shropshire Light Infantry was killed on patrol, the first British soldier to die in action on the Western Front in this war. On 17 December the first troops of the 1st Canadian Infantry Division landed in Scotland, the beginning of a Canadian army that would grow to hundreds of thousands in Britain.",
+          "At home, the war was felt more through inconvenience than danger. The blackout made streets pitch-dark, and road deaths rose sharply. Many of the children evacuated from British cities in September had already returned home, because the expected bombing had not come. Ration books were being distributed, and the government announced that the rationing of bacon, butter and sugar would begin on 8 January 1940. In France, soldiers and civilians alike struggled with boredom and uncertainty, and in Germany the regime tried to keep up morale with propaganda about quick victories.",
+          "On Christmas Day King George VI, who had a severe stammer and found public speaking an ordeal, spoke to the Empire by radio. He ended by reading a few lines from a little-known poem by Minnie Louise Haskins about stepping into an unknown future with faith. The words, quoted in newspapers the next day, struck a chord with millions of listeners facing their first wartime Christmas. Few people in Britain yet imagined how long and how terrible the war would become."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Erzincan Earthquake",
+      "paragraphs": [
+        "At 01:57 on the night of 26–27 December, while most people were asleep, a powerful earthquake struck eastern Anatolia. Its magnitude is estimated at about 7.8 (estimates range from 7.7 to 7.9), which makes it one of the strongest earthquakes ever recorded in Turkey. The ground ruptured along roughly 350 kilometres of the North Anatolian Fault, running westward from the Erzincan basin. The city of Erzincan was almost completely destroyed: its houses, many of them built of mud brick and stone, collapsed within seconds on the families sleeping inside. Towns and villages across a wide region – from Erzincan towards Sivas, Tokat, Amasya and the hills behind the Black Sea coast – were badly damaged.",
+        "The toll was catastrophic. About 33,000 people died, according to the figures usually cited, and many thousands more were injured. The disaster came in the depth of winter: survivors searched the ruins in snow and freezing temperatures, and the cold claimed further lives among the injured and homeless in the days that followed. Roads were blocked by snow and rubble, and the railway, the region's lifeline, was damaged. The army, the Turkish Red Crescent (Kızılay) and railway workers led the rescue effort, bringing tents, blankets, food and doctors, while trains carried injured and homeless survivors to other cities.",
+        "The earthquake struck a country already anxious about war, and it became a test for the young republic. İnönü's government mobilised the resources of the state, and donations were collected throughout Turkey. Messages of sympathy and offers of help arrived from many countries, including both warring camps – each of which was keen, at that moment, to win goodwill in Ankara. The rebuilding of Erzincan and the surrounding villages took years, and the disaster added to the heavy economic burden that the war was already placing on Turkey.",
+        "The Erzincan earthquake also opened a new chapter in science. It was the first of a remarkable series of large earthquakes that moved westward along the same fault over the following decades: Niksar–Erbaa in 1942, Tosya–Ladik in 1943, Bolu–Gerede in 1944, and later Abant (1957), Mudurnu (1967), and İzmit and Düzce (1999). Studying the ruptures of 1939–1944, the Turkish geologist İhsan Ketin showed in 1948 that they all belonged to one continuous structure – the North Anatolian Fault, where two blocks of the Earth's crust slide horizontally past each other as Anatolia moves westward. Ketin's successors at Istanbul Technical University, above all Celal Şengör, made it one of the most intensively studied faults in the world."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…the Union of Soviet Socialist Republics has placed itself outside the League of Nations. It follows that the Union of Soviet Socialist Republics is no longer a Member of the League.",
+        "speaker": "Council of the League of Nations",
+        "role": "Resolution adopted in Geneva",
+        "date": "1939-12-14",
+        "context": "Resolution expelling the USSR after its invasion of Finland.",
+        "sourceIds": [
+          "g01-128"
+        ]
+      },
+      {
+        "quote": "I am happy to pay with my life for any possible reflection on the honour of the flag.",
+        "speaker": "Hans Langsdorff",
+        "role": "Captain of the Admiral Graf Spee",
+        "date": "1939-12-19",
+        "context": "From the farewell letter he wrote in Buenos Aires on the night he took his own life (translation).",
+        "sourceIds": [
+          "g01-127"
+        ]
+      },
+      {
+        "quote": "The friendship of the peoples of Germany and the Soviet Union, cemented by blood, has every reason to be lasting and firm.",
+        "speaker": "Joseph Stalin",
+        "role": "General Secretary of the Soviet Communist Party",
+        "date": "1939-12",
+        "context": "Published reply to Ribbentrop's congratulations on Stalin's 60th birthday, 21 December 1939 (translation).",
+        "sourceIds": [
+          "g01-141",
+          "g01-140"
+        ]
+      },
+      {
+        "quote": "I said to the man who stood at the gate of the year: 'Give me a light that I may tread safely into the unknown.' And he replied: 'Go out into the darkness and put your hand into the Hand of God. That shall be to you better than light and safer than a known way.'",
+        "speaker": "King George VI",
+        "role": "King of the United Kingdom",
+        "date": "1939-12-25",
+        "context": "Christmas radio broadcast to the Empire, quoting a poem by Minnie Louise Haskins.",
+        "sourceIds": [
+          "g01-129"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy shows that the losses of December 1939 destroyed the RAF's faith in the self-defending day bomber. The switch to night bombing that followed made precise attacks on specific targets almost impossible – a problem that pushed British strategy, step by step, towards attacks on whole urban areas.",
+        "sourceIds": [
+          "g01-126"
+        ]
+      },
+      {
+        "historian": "Carl Van Dyke",
+        "work": "The Soviet Invasion of Finland, 1939–40 (1997)",
+        "point": "Van Dyke argues that the Red Army's December failures came from plans that assumed a short campaign and a political collapse in Finland, and from the damage the purges had done to its command. The shock led to a thorough reorganisation under Semyon Timoshenko, which enabled the Red Army to break through the Mannerheim Line in February 1940.",
+        "sourceIds": [
+          "g01-121"
+        ]
+      },
+      {
+        "historian": "Rana Mitter",
+        "work": "China's War with Japan, 1937–1945: The Struggle for Survival (2013)",
+        "point": "Mitter emphasises that by the end of 1939 China had fought Japan largely alone for more than two years, at enormous human cost, and that its continued resistance tied down large Japanese armies – a contribution to the Allied cause that was long underrated in the West.",
+        "sourceIds": [
+          "g01-130"
+        ]
+      },
+      {
+        "historian": "A. M. Celâl Şengör and co-authors",
+        "work": "'The North Anatolian Fault: A New Look', Annual Review of Earth and Planetary Sciences (2005)",
+        "point": "In this major scientific review, Şengör and his colleagues describe the North Anatolian Fault as a roughly 1,200-kilometre-long fault that began to form in the east some 13–11 million years ago and grew westward over time. Read together with the work of Stein, Barka and Dieterich (1997), who showed how each large shock after 1939 loaded the next segment of the fault, it explains why Erzincan was the start of a sequence rather than an isolated disaster.",
+        "sourceIds": [
+          "g01-132",
+          "g01-134"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "9 ships / ≈ 50,000 tons",
+        "label": "Merchant ships sunk by the Admiral Graf Spee – without the loss of a single life"
+      },
+      {
+        "value": "≈ 70 / 36",
+        "label": "British and New Zealand / German sailors killed in the Battle of the River Plate"
+      },
+      {
+        "value": "12 of 22",
+        "label": "RAF Wellington bombers lost over the Heligoland Bight on 18 December"
+      },
+      {
+        "value": "1",
+        "label": "The Soviet Union – the only member ever expelled from the League of Nations"
+      },
+      {
+        "value": "≈ 90,000",
+        "label": "Poles and Jews deported from the Wartheland in the first half of December"
+      },
+      {
+        "value": "100+",
+        "label": "Polish men executed at Wawer on 27 December in reprisal for two German soldiers killed"
+      },
+      {
+        "value": "≈ 7.8",
+        "label": "Magnitude of the Erzincan earthquake (estimates range from 7.7 to 7.9)"
+      },
+      {
+        "value": "≈ 33,000",
+        "label": "People killed by the Erzincan earthquake of 27 December"
+      }
+    ],
+    "whyItMatters": "December 1939 closed the first four months of the war with lessons that shaped the years ahead. At sea, the River Plate showed that Britain could still hunt down German raiders, and it gave the Allies a badly needed victory. In the air, the Heligoland Bight pushed the RAF towards night bombing and, in time, towards the bombing of whole cities. In Finland, a small nation humiliated the Red Army, encouraging Hitler – and many others – to underrate Soviet strength, while Moscow began to learn from its failures. And for Turkey, the Erzincan earthquake was a national catastrophe that tested the state in the middle of a world war and opened a chain of great earthquakes along the North Anatolian Fault that still shapes Turkish life today."
+  },
+  "tr": {
+    "title": "Ateş, Buz ve Yıkım",
+    "dek": "Graf Spee, La Plata'da kıstırılır; Finlandiya Kızıl Ordu'yu şaşkına çevirir; Milletler Cemiyeti Sovyetler Birliği'ni ihraç eder; RAF bombardıman uçakları Heligoland üzerinde ağır kayıp verir – ve bir deprem Erzincan'ı yerle bir eder.",
+    "summary": [
+      "Aralık 1939, savaşın ilk büyük deniz muharebesine sahne oldu. 13 Aralık'ta üç İngiliz ve Yeni Zelanda kruvazörü, Alman korsan zırhlısı Admiral Graf Spee'yi La Plata (Río de la Plata) Halici açıklarında yakaladı. Hasar gören gemi tarafsız Montevideo limanına sığındı; 17 Aralık'ta kaptanı Hans Langsdorff, üstün bir İngiliz kuvvetiyle karşılaşacağına inandığı için gemiyi batırmayı tercih etti. Finlandiya'da Sovyet işgali tökezledi: Finler Karelya Kıstağı'ndaki Mannerheim Hattı'nı tuttu ve Tolvajärvi ile Suomussalmi ormanlarında Sovyet kollarını yok etti. 14 Aralık'ta Milletler Cemiyeti Sovyetler Birliği'ni ihraç etti; bu, Cemiyet'ten ihraç edilen tek üyeydi.",
+      "Havada, RAF'ın Wellington bombardıman uçaklarıyla Alman filosuna düzenlediği bir akın 18 Aralık'ta Heligoland Körfezi üzerinde felaketle sonuçlandı ve İngilizleri refakatsiz gündüz bombardımanından vazgeçirdi. İşgal altındaki Polonya'da ilhak edilen topraklardan toplu sürgünler başladı; 27 Aralık'taki Wawer katliamı gibi misilleme cinayetleri terör yaydı. Çin'de Milliyetçilerin Kış Taarruzu başladı ve Çin birlikleri kanlı bir muharebenin ardından Kunlun Geçidi'ni geri aldı. Türkiye'de ise 26'yı 27 Aralık'a bağlayan gece, büyüklüğü 7,8 civarında bir deprem Erzincan'ı ve çevresinin büyük bölümünü yıktı; dondurucu kış soğuğunda 33.000 kadar insan hayatını kaybetti. Bu, Kuzey Anadolu Fayı boyunca yaşanacak büyük depremler dizisinin ilkiydi."
+    ],
+    "keyDates": [
+      {
+        "date": "1939-12-01",
+        "text": "Moskova, işgal ettiği sınır kasabası Terijoki'de Komünist Otto Wille Kuusinen'in başında olduğu kukla bir \"Finlandiya Demokratik Cumhuriyeti\" kurar. Helsinki'de Risto Ryti yeni hükümeti oluşturur. Wartheland'den Genel Valilik'e toplu sürgünler başlar."
+      },
+      {
+        "date": "1939-12-02",
+        "text": "Sovyetler Birliği, kukla Kuusinen hükümetiyle bir \"karşılıklı yardım\" antlaşması imzalar. Başkan Roosevelt, sivilleri bombalayan ülkelere uçak satışına yönelik bir \"ahlaki ambargo\" ilan eder."
+      },
+      {
+        "date": "1939-12-03",
+        "text": "Finlandiya, Sovyet saldırısına karşı yardım için Milletler Cemiyeti'ne başvurur."
+      },
+      {
+        "date": "1939-12-07",
+        "text": "Sovyet 163. Tümeni'nin birlikleri, ülkeyi ikiye bölmek amacıyla orta Finlandiya'daki Suomussalmi köyüne ulaşır."
+      },
+      {
+        "date": "1939-12-09",
+        "text": "Onbaşı Thomas Priday, bu savaşta Batı Cephesi'nde çatışmada ölen ilk İngiliz askeri olur."
+      },
+      {
+        "date": "1939-12-12",
+        "text": "Ladoga Gölü'nün kuzeyindeki Tolvajärvi'de, Albay Paavo Talvela komutasındaki Fin birlikleri bir Sovyet tümenini bozguna uğratır; bu, Finlandiya'nın ilk büyük zaferidir."
+      },
+      {
+        "date": "1939-12-13",
+        "text": "La Plata Muharebesi: HMS Exeter, Ajax ve Achilles, Admiral Graf Spee ile çarpışır; hasar gören Alman gemisi Montevideo'ya çekilir. Kuzey Denizi'nde HMS Salmon denizaltısı Alman kruvazörleri Leipzig ve Nürnberg'i hasara uğratır."
+      },
+      {
+        "date": "1939-12-14",
+        "text": "Milletler Cemiyeti, Sovyetlerin Finlandiya'yı işgalini kınar ve Sovyetler Birliği'ni ihraç eder."
+      },
+      {
+        "date": "1939-12-17",
+        "text": "Langsdorff, Graf Spee'yi binlerce kişinin gözü önünde Montevideo açıklarında, La Plata Halici'nde batırır. 1. Kanada Piyade Tümeni'nin ilk birlikleri İngiltere'ye ulaşır. Summa'da Mannerheim Hattı'na büyük bir Sovyet saldırısı başlar."
+      },
+      {
+        "date": "1939-12-18",
+        "text": "Heligoland Körfezi üzerinde Alman avcı uçakları, Wilhelmshaven yakınlarındaki savaş gemilerine saldırmaya gönderilen 22 RAF Wellington bombardıman uçağından 12'sini düşürür."
+      },
+      {
+        "date": "1939-12-18",
+        "text": "Güney Çin'de Du Yuming'in 5. Ordusu, Nanning'in kuzeydoğusundaki Kunlun Geçidi'nde Japonlara karşı saldırıya geçer."
+      },
+      {
+        "date": "1939-12-20",
+        "text": "Hans Langsdorff, gemiyi batırmanın bütün sorumluluğunu üstlendiği bir mektup bırakarak Buenos Aires'te canına kıyar."
+      },
+      {
+        "date": "1939-12-21",
+        "text": "Stalin'in 60. doğum günü: Hitler ve Ribbentrop tebrik mesajları gönderir; Stalin de Alman-Sovyet dostluğunu öven bir telgrafla herkesin önünde yanıt verir."
+      },
+      {
+        "date": "1939-12-22",
+        "text": "Bu tarihe gelindiğinde, Summa'daki saldırılar da dahil olmak üzere Mannerheim Hattı'na yönelik ilk genel Sovyet taarruzu ağır kayıplarla başarısızlığa uğramıştır."
+      },
+      {
+        "date": "1939-12-25",
+        "text": "Kral VI. George, Noel radyo konuşmasında Minnie Louise Haskins'in \"Yılın Kapısı\" şiirinden bir bölüm okur."
+      },
+      {
+        "date": "1939-12-27",
+        "text": "Yerel saatle 01.57'de doğu Türkiye'de Erzincan'da büyüklüğü 7,8 civarında bir deprem olur; bölge genelinde 33.000 kadar insan hayatını kaybeder."
+      },
+      {
+        "date": "1939-12-27",
+        "text": "Varşova yakınlarındaki Wawer'de Alman birlikleri, iki Alman askerinin öldürülmesine misilleme olarak 100'ü aşkın Polonyalı erkeği idam eder."
+      },
+      {
+        "date": "1939-12-28",
+        "text": "Suomussalmi çevresinde kuşatılan Sovyet 163. Tümeni, Albay Hjalmar Siilasvuo'nun çok daha küçük Fin kuvveti tarafından parçalanıp yok edilir."
+      },
+      {
+        "date": "1939-12-31",
+        "text": "Çin birlikleri yaklaşık iki haftalık çarpışmanın ardından Kunlun Geçidi'ni geri alır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "atlantic",
+        "heading": "Graf Spee Avı: La Plata Muharebesi",
+        "paragraphs": [
+          "Eylül sonundan beri Kaptan Hans Langsdorff komutasındaki cep zırhlısı Admiral Graf Spee, Güney Atlantik'te ve Hint Okyanusu'nda İngiliz ticaret gemilerine saldırıyordu. Toplam 50.000 ton civarındaki dokuz ticaret gemisini, tek bir denizciyi bile öldürmeden batırmıştı: Langsdorff mürettebatı esir alıyor, birçoğunu ikmal gemisi Altmark'a aktarıyordu. Müttefikler onu bulmak için birkaç av grubu kurdu. Bunlardan birinin komutanı olan Komodor Henry Harwood, korsan geminin er ya da geç Uruguay ile Arjantin arasındaki La Plata Halici açıklarının kalabalık deniz yollarına çekileceğini tahmin etti.",
+          "Harwood haklı çıktı. 13 Aralık şafağında üç kruvazörü – ağır kruvazör Exeter ile mürettebatının büyük kısmı Yeni Zelandalılardan oluşan hafif kruvazörler Ajax ve Achilles – Graf Spee'yi gördü. Alman gemisinin topları çok daha ağırdı; ama Harwood kuvvetini bölerek onu ateşini dağıtmaya zorladı. Exeter ağır hasar aldı, yangınlar çıktı ve muharebeden çekilmek zorunda kaldı; Ajax da ağır darbeler yedi. Ne var ki Graf Spee de hasar görmüştü: Bir buçuk saat kadar sonra Langsdorff çarpışmayı kesip İngiliz kruvazörlerinin gölgesinde tarafsız Montevideo limanına yöneldi.",
+          "Montevideo'da diplomatik bir düello başladı. Uluslararası hukuka göre bir savaş gemisi tarafsız bir limanda ancak sınırlı bir süre kalabilirdi; Uruguay, onarım için Langsdorff'a 72 saat tanıdı. İngiliz diplomatlar ve ajanlar, aralarında Ark Royal uçak gemisi ile Renown muharebe kruvazörünün de bulunduğu güçlü takviyelerin açıkta beklediği söylentisini yaydı; gerçekte bu gemiler hâlâ çok uzaktaydı. Hasarlı gemisinin kaçamayacağına inanan ve onun İngiltere'ye dost bir ülkede enterne edilmesini istemeyen Langsdorff, gemiyi imha etmek için Berlin'den onay aldı.",
+          "17 Aralık akşamı Graf Spee, kıyıda toplanan kalabalıkların gözü önünde halice açıldı ve kendi mürettebatı tarafından havaya uçurularak batırıldı. Batış Amerikan radyosundan canlı olarak aktarıldı. Langsdorff adamlarını Buenos Aires'e götürdü; 19'u 20 Aralık'a bağlayan gece, bütün sorumluluğun yalnızca kendisine ait olduğunu yazdıktan sonra canına kıydı. Muharebede 70 kadar İngiliz ve Yeni Zelandalı denizci ile 36 Alman ölmüştü. \"Garip Savaş\"ın sürdüğü bir kışta La Plata, İngiltere'nin çok ihtiyaç duyduğu bir zaferdi; Churchill de ondan sonuna kadar yararlandı."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Finlandiya Direniyor: Mannerheim Hattı ve Birleşen Bir Ulus",
+        "paragraphs": [
+          "1 Aralık'ta Moskova, ele geçirilen sınır kasabası Terijoki'de, yirmi yıldır Sovyetler Birliği'nde yaşayan Fin Komünisti Otto Wille Kuusinen'in yönettiği bir \"Finlandiya Demokratik Cumhuriyeti\" ilan etti. Ertesi gün Sovyetler Birliği bu kukla hükümetle bir \"karşılıklı yardım\" antlaşması imzaladı ve başka hiçbir hükümeti tanımadığını açıkladı. Hamle geri tepti. 1918'deki acı iç savaşı hatırlayan Fin işçileri ve Sosyal Demokratlar, Kızıl Ordu'yu karşılamak yerine hükümetlerinin etrafında kenetlendi. Väinö Tanner'in dışişleri bakanı olduğu yeni Risto Ryti kabinesi görüşmeleri yeniden başlatmaya çalıştı; ama Moskova \"Helsinki hükümeti\" ile muhatap olmayı reddetti.",
+          "Helsinki'ye giden ana yol olan Karelya Kıstağı'nda Fin örtme birlikleri, yurtdışında Mannerheim Hattı olarak bilinen ana savunma mevziine yavaş yavaş çekildi. Bu hat; siperlerden, dikenli tellerden, tank engellerinden ve sınırlı sayıda beton sığınaktan oluşan bir kuşaktı. Sovyet propagandasının sonradan iddia ettiği kadar güçlü değildi, ama göller, ormanlar ve bataklıklar arasında iyi konumlandırılmıştı. Aralık ortasından itibaren Sovyet 7. Ordusu hatta defalarca saldırdı. Viipuri yolu üzerindeki Summa'da ve Ladoga Gölü yakınlarındaki Taipale'de piyade dalgaları, çoğu zaman tank ve topçudan gereken desteği almadan açık kar alanlarında ilerledi ve binlerce kayıp verdi.",
+          "Finler ustalıkla ve doğaçlamayla savaştı. Beyazlar giymiş kayaklı askerler Sovyet kollarına saldırıp ormanda gözden kayboluyordu. Tanksavar topları az olduğu için Sovyet tanklarıyla yakın mesafede, doğaçlama silahlarla, aralarında ünlü \"Molotof kokteylleri\"nin de bulunduğu araçlarla savaştılar. Bu ad, Sovyet uçaklarının aç Finlere bomba değil ekmek attığını radyoda iddia eden Sovyet dışişleri bakanıyla alay etmek için verilmişti. Aralığın son haftasına gelindiğinde Mannerheim Hattı'na yönelik ilk genel Sovyet taarruzu başarısız olmuştu; ancak Finlerin 23 Aralık'taki karşı saldırısı da ağır bir bedelle pek az şey kazandı.",
+          "Kışın kendisi de bir silaha dönüştü. Sıcaklıklar sıfırın çok altına indi; kısa ve loş günler harekâtı sınırladı. Fin askerleri cephe ile ısıtılan sığınaklar ve çadırlar arasında nöbetleşe dönüyordu; bu koşullar için donanımı yetersiz olan pek çok Sovyet askeri ise korkunç acılar çekti. Cephenin gerisinde Fin kasabaları Sovyet hava saldırılarına dayandı, siviller sınır bölgelerinden tahliye edildi. Batı dünyasının her yanında Finlandiya'nın direnişi hayranlık uyandırdı. Komşu İsveç kendini tarafsız değil \"savaş dışı\" ilan etti; bu da silah ve binlerce gönüllü göndermesine olanak tanıdı."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Ormanlardaki Zaferler: Tolvajärvi ve Suomussalmi",
+        "paragraphs": [
+          "Ladoga Gölü'nün kuzeyinde ve Finlandiya'nın uzun doğu sınırı boyunca Sovyet komutanlar, yalnızca birkaç dar yolun bulunduğu ıssız topraklarda cüretkâr ilerleyişler planlamıştı. Ortada amaçları, Oulu'da Botni Körfezi'ne ulaşarak Finlandiya'yı ikiye bölmek ve İsveç'le bağlantısını kesmekti. Piyade, kamyon, tank ve at arabalarından oluşan uzun Sovyet kolları, sık ormanların içinden geçen tek yollar boyunca ilerledi. Sayıca ve ateş gücüyle üstündüler, ama yollara mahkûmdular; Finler ise karla kaplı ormanlarda serbestçe hareket edebiliyordu. Bu durum, küçük Fin birliklerine büyük fırsatlar sunuyordu.",
+          "İlk büyük Fin zaferi Ladoga Gölü'nün kuzeyindeki Tolvajärvi'de geldi. Orada bir Sovyet tümeni Finlandiya'nın içlerine kadar ilerleyerek Fin kuvvetlerinin gerisini tehdit ediyordu. Albay Paavo Talvela ve Yarbay Aaro Pajari, yorgun ve sarsılmış birlikleri toparlayıp özgüvenlerini geri kazandırdı ve 12 Aralık'ta Sovyet tümenini bozguna uğratan bir karşı saldırı başlattı. Savaşın ölçüleriyle küçük bir muharebeydi; ama Fin moraline etkisi muazzam oldu: Kızıl Ordu'nun yenilebileceğini göstermişti. Zafer, Fin askerlerine düşmanın yenilmez olmadığını gösterdi ve cephenin başka kesimlerinde de umut yaydı.",
+          "Daha kuzeyde, Suomussalmi'de Sovyet 163. Tümeni 7 Aralık'ta köyü ele geçirdi. Albay Hjalmar Siilasvuo'nun başlangıçta çok daha küçük olan Fin kuvveti tümenin ilerleyişini durdurdu, arkasındaki yolları kesti ve ardından duraksayan kola ormanlardan saldırdı. Finler motti adını verdikleri taktiği geliştirdi; bu kelime, sonradan toplanmak üzere ormanda bırakılan ölçülü odun yığını anlamına gelir. Yollara bağlı düşman kollarını yalıtılmış ceplere bölüp bunları birer birer yok ettiler. Aralık sonunda 163. Tümen dağılmıştı; onu kurtarmaya gönderilen 44. Tümen de ocak başında Raate yolunda aynı akıbete uğrayacaktı.",
+          "Sovyet başarısızlıklarının kökleri derindi. Stalin'in 1937-38 tasfiyeleri binlerce deneyimli subayı ortadan kaldırmıştı; yerlerine gelenlerin çoğu inisiyatif almaktan korkuyordu. Birlikler kış koşullarında orman savaşına değil, açık arazide kısa bir savaşa göre eğitilmişti; pek çok askerin kayağı ve uygun kışlık giysisi yoktu, siyasi komiserler askerî kararlara karışıyordu. Finler ise araziyi tanıyor, az sayıdaki askerlerini esnek biçimde kullanıyor ve vatanları için savaşıyordu. Aralık 1939, Kış Savaşı'nı dünyanın gözü önünde Sovyetler Birliği için bir aşağılanmaya dönüştürdü."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Milletler Cemiyeti Sovyetler Birliği'ni İhraç Ediyor",
+        "paragraphs": [
+          "3 Aralık'ta Finlandiya Cenevre'deki Milletler Cemiyeti'ne başvurdu. Birinci Dünya Savaşı'ndan sonra saldırganlığı önlemek için kurulan Cemiyet; Japonya'yı Mançurya'da, İtalya'yı Habeşistan'da, Almanya'yı Çekoslovakya'da durdurmayı başaramamıştı; Almanya, Japonya ve İtalya Cemiyet'ten ayrılmıştı. 1934'te üye olan Sovyetler Birliği görüşmelere katılmayı reddetti; Finlandiya ile savaşta olmadığını, yalnızca Terijoki'deki \"halk hükümeti\"ne yardım ettiğini ileri sürdü. 14 Aralık'ta Genel Kurul Sovyet eylemini kınadı; Konsey de Sovyetler Birliği'nin kendisini Cemiyet'in dışına yerleştirdiğini açıkladı. Sovyetler Birliği, Cemiyet'ten ihraç edilen tek üye oldu.",
+          "İhraç, pratik olmaktan çok ahlaki bir yargıydı. Cemiyet üyelerini Finlandiya'ya yardıma çağırdı ve yardım da geldi: İsveç, Norveç, Danimarka ve başka ülkelerden para, silah ve gönüllüler; daha sonra da ABD'den askerî olmayan malzemeler için krediler. Roosevelt 2 Aralık'ta, Amerikan şirketlerinden sivilleri bombalayan ülkelere uçak satmamalarını isteyen ve açıkça Moskova'yı hedef alan bir \"ahlaki ambargo\" ilan etmişti. Ama Aralık 1939'da hiçbir büyük devlet Finlandiya için savaşa girmeye hazır değildi. Finlandiya'ya duyulan sempati büyüktü, ama somut destek sınırlı kaldı.",
+          "Bununla birlikte İngiltere ve Fransa Finlandiya'ya sempatinin ötesinde bir ilgiyle bakmaya başladı. Liderleri, hem Finlere yardım etmek hem de Almanya'nın kışın büyük kısmı Norveç'in Narvik limanından sevk edilen İsveç demir cevheri ikmalini vurmak için bir fırsat gördü. Aralıkta Müttefikler, kuzey Norveç ve İsveç üzerinden geçecek bir seferi kuvveti Finlandiya'ya göndermeyi tartışmaya başladı. Bu plan 1940 baharında Norveç seferine yol açacaktı. Böylece Finlandiya'ya yardım fikri, Almanya'ya karşı yürütülen ekonomik savaşın bir parçasına da dönüşüyordu.",
+          "Stalin'le yaptığı paktla bağlı olan Hitler Kış Savaşı'nın dışında kaldı; hatta zaman zaman yabancı silahların Alman toprakları üzerinden Finlandiya'ya geçişini engelledi. Stalin'in 60. doğum günü olan 21 Aralık'ta Hitler ve Ribbentrop sıcak tebrikler gönderdi. Stalin de Almanya ve Sovyetler Birliği halklarının \"kanla pekişmiş\" dostluğunun kalıcı olması için her türlü nedenin bulunduğunu açıkça yanıtladı. Bu sözler Polonya'nın birlikte yok edilmesine gönderme yapıyordu. Dünyanın geri kalanı için, Finlandiya yanarken birbirlerine kadeh kaldıran iki diktatörün görüntüsü, Nazi-Sovyet ortaklığının gerçek olduğunu doğruladı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Heligoland Körfezi: Kendini Savunan Bombardıman Uçağı Efsanesinin Sonu",
+        "paragraphs": [
+          "İki dünya savaşı arasında pek çok havacı, sıkı düzende uçan ve makineli tüfek taretleriyle donatılmış bombardıman uçaklarının gündüz avcı uçaklarına karşı kendilerini savunabileceğine inanıyordu. İngiliz siyasetçi Stanley Baldwin'in 1932'deki ünlü sözüyle \"bombardıman uçağı her zaman hedefine ulaşır\"dı. Savaşın ilk aylarında iki taraf da misilleme korkusuyla ve sivil ölümlerden çekindiği için birbirinin şehirlerini bombalamaktan kaçındı. Bu yüzden RAF'ın yalnızca Alman savaş gemilerine, o da ancak bombaların karaya düşme tehlikesi olmayan yerlerde saldırmasına izin veriliyordu; bunu da en modern bombardıman uçağı olan çift motorlu Vickers Wellington'la yapıyordu.",
+          "18 Aralık'ta açık ve güneşli bir havada 24 Wellington, Wilhelmshaven yakınlarındaki savaş gemilerine saldırmak için havalandı; 22'si Heligoland Körfezi bölgesine ulaştı. Deneysel bir Alman radar istasyonu onları varmalarından çok önce tespit etti ve Messerschmitt Bf 109 ile Bf 110 avcıları onları bekliyordu. Kıyıdaki sivilleri vurabilecek her türlü bombardımanı yasaklayan katı kurallar yüzünden mürettebat saldırmalarına izin verilen hemen hiçbir hedef bulamadı; ya hiç bomba atılmadı ya da çok az atıldı. Alman avcıları düzeni tekrar tekrar vurdu ve 22 Wellington'dan 12'si kaybedildi; eve dönen birkaçı da düştü ya da hasar gördü. Dört gün önceki bir başka Wellington akını da şimdiden ağır kayıplar vermişti.",
+          "Ders göz ardı edilemeyecek kadar açıktı. RAF Bombardıman Komutanlığı, bombardıman uçaklarının refakatsiz olarak gündüz modern avcılara karşı ayakta kalamayacağı sonucuna vardı; İngiliz avcı uçaklarının ise onlara Almanya üzerinde eşlik edecek menzili yoktu. 1940'tan itibaren Bombardıman Komutanlığı ağırlıklı olarak gece harekâtına geçti. Geceleri bombardıman uçakları çok daha güvendeydi, ama küçük hedefleri bulmakta, hele vurmakta büyük zorluk çektiler. Bu sorun adım adım, savaşın ilerleyen yıllarında Almanya'yı harabeye çevirecek \"alan bombardımanı\" politikasına, yani şehirlerin bütünüyle hedef alınmasına götürecekti.",
+          "Luftwaffe ise bu kolay zaferden cesaret aldı; Alman propagandası da onu gürültüyle kutladı. Yine de muharebe, avcı uçaklarını hedeflerine yönlendirmede radarın değerini de göstermişti; İngiltere bu dersi kıyıları boyunca kurduğu radar istasyonları zinciriyle çok daha büyük ölçekte uygulamaktaydı. 1943'te Amerikan hava kuvvetleri, RAF'ın Almanya üzerindeki refakatsiz gündüz bombardımanı denemesini tekrarlayacak ve uzun menzilli refakat avcıları hizmete girene kadar benzer biçimde ağır kayıplar verecekti. Kısacası Heligoland üzerindeki kısa hava muharebesi, bütün savaş boyunca sürecek bir tartışmanın başlangıcıydı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Polonya'da Kış Sürgünleri ve Misilleme Katliamları",
+        "paragraphs": [
+          "1 Aralık'ta kol bandı kararnamesi Genel Valilik'in her yanında yürürlüğe girdi; aynı gün ilhak edilen Wartheland'den ilk örgütlü toplu sürgünler başladı. Aralığın ilk yarısında, aralarında Poznań bölgesinin pek çok eğitimli ve varlıklı ailesinin de bulunduğu 90.000'e yakın Polonyalı ve Yahudi, çoğu zaman eşyalarını toplamak için yalnızca birkaç dakika verilerek evlerinden sürüldü. Isıtılmayan yük vagonlarına bindirilip Genel Valilik'e götürüldüler ve oradaki kasaba ve köylere hiçbir şeyleri olmadan bırakıldılar. Bazıları yolculuktan sağ çıkamadı. Evleri, çiftlikleri ve işyerleri, çoğu Baltık devletlerinden yeni gelmiş etnik Alman yerleşimcilere verildi.",
+          "Polonya halkına yönelik terör ay boyunca sürdü. Varşova'nın kuzeybatısındaki Palmiry ormanında Alman polisi aralıkta gizli toplu idamlara başladı; sonraki yıllarda orada aralarında siyasetçilerin, sporcuların, avukatların ve sanatçıların bulunduğu yaklaşık 1.700 kişi katledildi. İşgalciler toplu sorumluluk ilkesini uyguluyordu: Direniş eylemleri ya da bireylerin işlediği suçlar yüzünden bütün topluluklar cezalandırılıyordu. Kurbanların çoğu oraya Varşova'daki Pawiak hapishanesinden getiriliyordu; cinayetler gizli tutuldu ve toplu mezarlar ancak savaştan sonra ortaya çıkarıldı. Bugün Palmiry'de ulusal bir anıt mezarlık bulunuyor.",
+          "Varşova'nın bir banliyösü olan Wawer'deki katliam bunun ne anlama geldiğini gösterdi. 26'yı 27 Aralık'a bağlayan gece iki Alman askeri, yerel bir barda iki Polonyalı suçlu tarafından öldürüldü. Alman askerleri ve polisi intikam için çevredeki evlerden erkekleri topladı, derme çatma bir \"mahkeme\" kurdu ve 27 Aralık'ta 100'ü aşkın kişiyi idam etti. Misillemeyi duyuran ilanlar bütün Varşova'ya asıldı. Bu, Varşova bölgesindeki ilk toplu misilleme katliamıydı ve beş yıl daha sürecek toplu cezaların habercisiydi.",
+          "Sovyet işgalindeki doğuda NKVD \"Sovyet karşıtı unsurların\" listelerini hazırladı: memurlar, polisler, 1920'den sonra toprak verilmiş emekli askerler, orman muhafızları ve aileleri. Şubat 1940'ta dört büyük toplu sürgünün ilki, bunlardan yüz binden fazlasını Sibirya'ya ve Kazakistan'a gönderecekti. Esir düşen Polonyalı subaylar özel kamplarda kalmaya devam ediyor, kış boyunca sorguya çekiliyordu. Ne onlar ne de aileleri, kaderlerinin birkaç ay sonra Moskova'da belirleneceğini biliyordu. Sovyet yönetimi bu hazırlıkları büyük bir gizlilik içinde yürütüyordu; sürgünler ailelerin tamamını kapsayacaktı."
+        ]
+      },
+      {
+        "theater": "china",
+        "heading": "Çin Karşılık Veriyor: Kış Taarruzu ve Kunlun Geçidi",
+        "paragraphs": [
+          "1939 sonunda Milliyetçi hükümet, savaşın o güne kadarki en büyük Çin saldırısı olan Kış Taarruzu'nu başlattı. Onlarca tümen, kuzeyde, orta Çin'de Yangtze Nehri boyunca ve güneyde olmak üzere birçok cephede Japon mevzilerine saldırdı. Çan Kay-şek, Çin'in hâlâ inisiyatif alabildiğini göstermek, Japonları yıpratmak ve yurtdışında elini güçlendirmek istiyordu. Ama Çin ordularının topçusu, cephanesi, ulaşım araçları ve hava desteği yetersizdi; komutanlar arasındaki eşgüdüm de zayıftı. 1940 başına kadar süren taarruz pek az kalıcı kazanım sağladı ve ağır kayıplara mal oldu.",
+          "En şiddetli çarpışmalar Guangxi'de yaşandı. Nanning'i aldıktan sonra Japonlar, şehrin kuzeydoğusunda iç bölgelere giden yol üzerindeki Kunlunguan (Kunlun Geçidi) dağ geçidini ele geçirmişti. 18 Aralık'ta Çin'in en iyi donanımlı birliklerinden biri olan Du Yuming'in 5. Ordusu, başka birliklerle birlikte geçide saldırdı. Yaklaşık iki hafta boyunca Çinliler geçidin çevresindeki tepelere göğüs göğüse çarpışmalarla hücum etti. Geçidi savunan Japon tugayı ağır kayıplar verdi; komutanı Tümgeneral Nakamura Masao öldü. 31 Aralık'ta Çin birlikleri geçidi geri aldı.",
+          "Kunlun Geçidi, Çin'de savaşın büyük zaferlerinden biri olarak kutlandı; oysa Nanning Japonların elinde kaldı ve sonraki Japon karşı saldırıları Çinlileri geri çekilmeye zorladı. Muharebe, iyi eğitilmiş ve düzgün donatılmış Çin birliklerinin Japon birliklerini açık muharebede yenebileceğini kanıtladı. Bedelini de gösterdi: Çin kayıpları çok yüksekti ve Çin'in feda edebileceği bu türden pek az tümeni vardı. Cephe gerisinde ise kuzeyde kendi üslerini genişleten Komünistler ile Milliyetçiler arasındaki gerginlik artıyordu. Muharebe, Çin basınında uzun süre bir kahramanlık destanı olarak anlatıldı.",
+          "Yıl sonunda Wang Jingwei'nin grubu, işbirlikçi bir hükümetin koşulları üzerine Japon müzakerecilerle gizli bir anlaşmaya vardı. Japonya'ya Çin'de geniş askerî ve ekonomik haklar tanıyan koşullar o kadar ağırdı ki Wang'ın yakın çalışma arkadaşlarından ikisi kısa süre sonra saf değiştirdi ve Ocak 1940'ta bunları yayımlayarak hem Wang'ı hem de Tokyo'yu utandırdı. Çinlilerin çoğu için Wang ihanetin simgesi olurken Çan'ın Çungking'deki hükümeti yalnız direnişini sürdürdü. Wang'ın rejimi Mart 1940'ta Nankin'de ilan edilecek, ama Japon himayesi olmadan ayakta duramayacaktı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "\"Garip Savaş\"ta Bir Noel",
+        "paragraphs": [
+          "Batı Cephesi'nde aralık ayı sakin geçti, ama barış içinde değil. Fransız ve İngiliz birlikleri mevzilerini tuttu, iki hat arasındaki ölü bölgede devriye gezdi ve zorlu bir kışı bekleyerek geçirdi. 9 Aralık'ta King's Shropshire Hafif Piyade Alayı'ndan Onbaşı Thomas Priday bir devriye sırasında hayatını kaybetti; bu savaşta Batı Cephesi'nde çatışmada ölen ilk İngiliz askeriydi. 17 Aralık'ta 1. Kanada Piyade Tümeni'nin ilk birlikleri İskoçya'ya çıktı; bu, İngiltere'de yüz binlerce kişiye ulaşacak bir Kanada ordusunun başlangıcıydı.",
+          "Cephe gerisinde savaş, tehlikeden çok zahmet olarak hissediliyordu. Karartma sokakları zifiri karanlığa gömdü ve trafik kazalarında ölenlerin sayısı keskin biçimde arttı. Eylülde İngiliz şehirlerinden tahliye edilen çocukların birçoğu, beklenen bombardıman gelmediği için evlerine dönmüştü bile. Karne defterleri dağıtılıyordu; hükümet domuz pastırması, tereyağı ve şekerin karneye bağlanmasının 8 Ocak 1940'ta başlayacağını duyurdu. Fransa'da askerler de siviller de can sıkıntısı ve belirsizlikle boğuşuyordu; Almanya'da ise rejim hızlı zaferler üzerine propagandayla morali yüksek tutmaya çalışıyordu.",
+          "Noel günü, ağır bir kekemeliği bulunan ve halka konuşmayı bir çile olarak yaşayan Kral VI. George, radyodan imparatorluğa seslendi. Konuşmasını, Minnie Louise Haskins'in pek bilinmeyen, bilinmez bir geleceğe inançla adım atmayı anlatan şiirinden birkaç dizeyle bitirdi. Ertesi gün gazetelerde de alıntılanan bu sözler, savaş içindeki ilk Noellerini geçiren milyonlarca dinleyicinin yüreğine dokundu. İngiltere'de henüz pek az kişi savaşın ne kadar uzun ve korkunç olacağını tahmin edebiliyordu. Şiir bu konuşmayla birlikte bir anda ünlendi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Erzincan Depremi",
+      "paragraphs": [
+        "26'yı 27 Aralık'a bağlayan gece saat 01.57'de, insanların çoğu uykudayken, Doğu Anadolu'yu güçlü bir deprem vurdu. Büyüklüğü 7,8 civarında tahmin ediliyor (tahminler 7,7 ile 7,9 arasında değişiyor); bu da onu Türkiye'de kaydedilmiş en güçlü depremlerden biri yapıyor. Yer, Kuzey Anadolu Fayı boyunca Erzincan ovasından batıya doğru yaklaşık 350 kilometrelik bir hat üzerinde yırtıldı. Erzincan şehri neredeyse tamamen yıkıldı: Çoğu kerpiç ve taştan yapılmış evler, içlerinde uyuyan ailelerin üzerine saniyeler içinde çöktü. Erzincan'dan Sivas, Tokat, Amasya ve Karadeniz kıyısının gerisindeki yaylalara uzanan geniş bir bölgedeki kasaba ve köyler ağır hasar gördü.",
+        "Bilanço felaketti. Genellikle aktarılan rakamlara göre 33.000 kadar insan hayatını kaybetti, binlercesi de yaralandı. Felaket kışın en sert zamanına denk geldi: Hayatta kalanlar karda ve dondurucu soğukta enkazı eşeledi; sonraki günlerde soğuk, yaralılar ve evsiz kalanlar arasında yeni canlar aldı. Yollar kar ve molozla kapandı, bölgenin can damarı olan demiryolu hasar gördü. Kurtarma çalışmalarını ordu, Kızılay ve demiryolu işçileri yürüttü; bölgeye çadır, battaniye, yiyecek ve doktor ulaştırıldı, trenler de yaralıları ve evsiz kalanları başka şehirlere taşıdı.",
+        "Deprem, zaten savaş kaygısı içindeki bir ülkeyi vurdu ve genç Cumhuriyet için bir sınava dönüştü. İnönü hükümeti devletin bütün imkânlarını seferber etti; Türkiye'nin dört bir yanında yardım toplandı. Aralarında savaşan iki kampın da bulunduğu pek çok ülkeden taziye mesajları ve yardım önerileri geldi; o sırada her iki taraf da Ankara'nın gönlünü kazanmaya hevesliydi. Erzincan'ın ve çevresindeki köylerin yeniden inşası yıllar sürdü; felaket, savaşın Türkiye'ye zaten yüklediği ağır ekonomik yükü daha da artırdı.",
+        "Erzincan depremi bilimde de yeni bir sayfa açtı. Bu deprem, sonraki on yıllarda aynı fay boyunca batıya doğru ilerleyen olağanüstü bir büyük depremler dizisinin ilkiydi: 1942'de Niksar-Erbaa, 1943'te Tosya-Ladik, 1944'te Bolu-Gerede, daha sonra da Abant (1957), Mudurnu (1967), İzmit ve Düzce (1999). 1939-1944 kırıklarını inceleyen Türk jeolog İhsan Ketin, 1948'de bunların hepsinin tek ve kesintisiz bir yapıya ait olduğunu gösterdi: Anadolu batıya doğru hareket ederken yer kabuğunun iki bloğunun birbirine göre yatay olarak kaydığı Kuzey Anadolu Fayı. Ketin'in İstanbul Teknik Üniversitesi'ndeki izleyicileri, başta Celal Şengör olmak üzere, bu fayı dünyada en yoğun incelenen faylardan biri hâline getirdi."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…Sovyet Sosyalist Cumhuriyetler Birliği kendisini Milletler Cemiyeti'nin dışına yerleştirmiştir. Buradan, Sovyet Sosyalist Cumhuriyetler Birliği'nin artık Cemiyet'in üyesi olmadığı sonucu çıkar.",
+        "speaker": "Milletler Cemiyeti Konseyi",
+        "role": "Cenevre'de kabul edilen karar",
+        "date": "1939-12-14",
+        "context": "Finlandiya'yı işgal eden Sovyetler Birliği'ni ihraç eden karar (çeviri).",
+        "sourceIds": [
+          "g01-128"
+        ]
+      },
+      {
+        "quote": "Bayrağın onuruna gölge düşürebilecek her şeyin bedelini canımla ödemekten mutluluk duyuyorum.",
+        "speaker": "Hans Langsdorff",
+        "role": "Admiral Graf Spee'nin kaptanı",
+        "date": "1939-12-19",
+        "context": "Canına kıydığı gece Buenos Aires'te yazdığı veda mektubundan (çeviri).",
+        "sourceIds": [
+          "g01-127"
+        ]
+      },
+      {
+        "quote": "Almanya ve Sovyetler Birliği halklarının kanla pekişmiş dostluğunun kalıcı ve sağlam olması için her türlü neden vardır.",
+        "speaker": "Josef Stalin",
+        "role": "Sovyetler Birliği Komünist Partisi Genel Sekreteri",
+        "date": "1939-12",
+        "context": "Ribbentrop'un, Stalin'in 21 Aralık 1939'daki 60. doğum günü için gönderdiği tebriğe verdiği ve basında yayımlanan yanıt (çeviri).",
+        "sourceIds": [
+          "g01-141",
+          "g01-140"
+        ]
+      },
+      {
+        "quote": "Yılın kapısında duran adama dedim ki: \"Bana bir ışık ver de bilinmeze güvenle adım atayım.\" O da şöyle cevap verdi: \"Karanlığa çık ve elini Tanrı'nın eline koy. Bu senin için ışıktan daha iyi, bilinen bir yoldan daha güvenli olacaktır.\"",
+        "speaker": "Kral VI. George",
+        "role": "Birleşik Krallık Kralı",
+        "date": "1939-12-25",
+        "context": "İmparatorluğa yönelik Noel radyo konuşması; Minnie Louise Haskins'in bir şiirinden alıntı (çeviri).",
+        "sourceIds": [
+          "g01-129"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War: Europe 1939–1945 (2013)",
+        "point": "Overy, Aralık 1939 kayıplarının RAF'ın kendini savunabilen gündüz bombardıman uçağına olan inancını yıktığını gösterir. Ardından gelen gece bombardımanına geçiş, belirli hedeflere isabetli saldırıları neredeyse imkânsız kıldı; bu sorun da İngiliz stratejisini adım adım bütün şehir alanlarına yönelik saldırılara itti.",
+        "sourceIds": [
+          "g01-126"
+        ]
+      },
+      {
+        "historian": "Carl Van Dyke",
+        "work": "The Soviet Invasion of Finland, 1939–40 (1997)",
+        "point": "Van Dyke, Kızıl Ordu'nun aralıktaki başarısızlıklarının kısa bir sefer ve Finlandiya'da siyasi bir çöküş varsayan planlardan ve tasfiyelerin komuta kademesine verdiği hasardan kaynaklandığını savunur. Bu sarsıntı, Semyon Timoşenko önderliğinde köklü bir yeniden yapılanmaya yol açtı; bu da Kızıl Ordu'nun Şubat 1940'ta Mannerheim Hattı'nı yarmasını sağladı.",
+        "sourceIds": [
+          "g01-121"
+        ]
+      },
+      {
+        "historian": "Rana Mitter",
+        "work": "China's War with Japan, 1937–1945: The Struggle for Survival (2013)",
+        "point": "Mitter, 1939 sonunda Çin'in iki yılı aşkın bir süredir Japonya'ya karşı büyük ölçüde tek başına ve korkunç bir insan kaybı pahasına savaştığını, süregelen direnişinin büyük Japon ordularını bağladığını vurgular. Ona göre Çin'in Müttefik davasına bu katkısı Batı'da uzun süre küçümsendi.",
+        "sourceIds": [
+          "g01-130"
+        ]
+      },
+      {
+        "historian": "A. M. Celâl Şengör ve çalışma arkadaşları",
+        "work": "'The North Anatolian Fault: A New Look', Annual Review of Earth and Planetary Sciences (2005)",
+        "point": "Bu kapsamlı bilimsel değerlendirmede Şengör ve arkadaşları Kuzey Anadolu Fayı'nı, doğuda yaklaşık 13-11 milyon yıl önce oluşmaya başlayıp zamanla batıya doğru uzanan, 1.200 kilometre kadar uzunlukta bir fay olarak tanımlar. Her büyük depremin 1939'dan sonra fayın bir sonraki kesimine nasıl yük bindirdiğini gösteren Stein, Barka ve Dieterich'in (1997) çalışmasıyla birlikte okunduğunda, Erzincan'ın tek başına bir felaket değil, bir dizinin başlangıcı olduğunu açıklar.",
+        "sourceIds": [
+          "g01-132",
+          "g01-134"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "9 gemi / ≈ 50.000 ton",
+        "label": "Admiral Graf Spee'nin tek bir can kaybına yol açmadan batırdığı ticaret gemileri"
+      },
+      {
+        "value": "≈ 70 / 36",
+        "label": "La Plata Muharebesi'nde ölen İngiliz ve Yeni Zelandalı / Alman denizciler"
+      },
+      {
+        "value": "22'de 12",
+        "label": "18 Aralık'ta Heligoland Körfezi üzerinde kaybedilen RAF Wellington bombardıman uçakları"
+      },
+      {
+        "value": "1",
+        "label": "Sovyetler Birliği – Milletler Cemiyeti'nden ihraç edilen tek üye"
+      },
+      {
+        "value": "≈ 90.000",
+        "label": "Aralığın ilk yarısında Wartheland'den sürülen Polonyalı ve Yahudi"
+      },
+      {
+        "value": "100+",
+        "label": "Öldürülen iki Alman askerine misilleme olarak 27 Aralık'ta Wawer'de idam edilen Polonyalı erkek"
+      },
+      {
+        "value": "≈ 7,8",
+        "label": "Erzincan depreminin büyüklüğü (tahminler 7,7 ile 7,9 arasında)"
+      },
+      {
+        "value": "≈ 33.000",
+        "label": "27 Aralık Erzincan depreminde hayatını kaybedenler"
+      }
+    ],
+    "whyItMatters": "Aralık 1939, savaşın ilk dört ayını sonraki yılları biçimlendirecek derslerle kapattı. Denizde La Plata, İngiltere'nin Alman korsan gemilerini hâlâ avlayabileceğini gösterdi ve Müttefiklere çok ihtiyaç duydukları bir zafer kazandırdı. Havada Heligoland Körfezi, RAF'ı gece bombardımanına ve zamanla bütün şehirlerin bombalanmasına doğru itti. Finlandiya'da küçük bir ulus Kızıl Ordu'yu küçük düşürdü; bu, Hitler'i ve başka pek çoklarını Sovyet gücünü küçümsemeye yöneltirken Moskova başarısızlıklarından ders çıkarmaya başladı. Türkiye içinse Erzincan depremi, bir dünya savaşının ortasında devleti sınayan ulusal bir felaketti ve Kuzey Anadolu Fayı boyunca bugün hâlâ Türkiye'deki hayatı biçimlendiren büyük depremler zincirini başlattı."
+  },
+  "sourceIds": [
+    "g01-053",
+    "g01-054",
+    "g01-058",
+    "g01-064",
+    "g01-101",
+    "g01-103",
+    "g01-105",
+    "g01-109",
+    "g01-110",
+    "g01-114",
+    "g01-119",
+    "g01-120",
+    "g01-121",
+    "g01-126",
+    "g01-127",
+    "g01-128",
+    "g01-129",
+    "g01-130",
+    "g01-131",
+    "g01-132",
+    "g01-133",
+    "g01-134",
+    "g01-135",
+    "g01-136",
+    "g01-137",
+    "g01-138",
+    "g01-140",
+    "g01-141",
+    "g01-143",
+    "g01-144",
+    "g01-145",
+    "g01-147",
+    "g01-148",
+    "g01-150",
+    "g01-156",
+    "g01-159"
+  ]
+}

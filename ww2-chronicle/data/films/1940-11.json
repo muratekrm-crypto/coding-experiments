@@ -1,0 +1,132 @@
+{
+  "id": "1940-11",
+  "title": { "en": "Moonlight Sonata", "tr": "Ay Işığı Sonatı" },
+  "logline": {
+    "en": "November 1940: British biplanes strike Taranto, Molotov and Hitler fail to divide the world, Coventry burns, the Greeks advance, and the gates of the Warsaw ghetto close.",
+    "tr": "Kasım 1940: İngiliz çift kanatlıları Taranto'yu vurur, Molotov ile Hitler dünyayı paylaşamaz, Coventry yanar, Yunanlılar ilerler ve Varşova Gettosu'nun kapıları kapanır."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "europe",
+        "markers": [
+          { "name": { "en": "Taranto", "tr": "Taranto" }, "lon": 17.24, "lat": 40.47, "kind": "sinking" },
+          { "name": { "en": "Berlin", "tr": "Berlin" }, "lon": 13.40, "lat": 52.52, "kind": "conference" },
+          { "name": { "en": "Coventry", "tr": "Coventry" }, "lon": -1.51, "lat": 52.41, "kind": "bombing" },
+          { "name": { "en": "Korçë", "tr": "Korçe" }, "lon": 20.78, "lat": 40.62, "kind": "battle" },
+          { "name": { "en": "Warsaw", "tr": "Varşova" }, "lon": 21.01, "lat": 52.23, "kind": "city" },
+          { "name": { "en": "Istanbul", "tr": "İstanbul" }, "lon": 28.98, "lat": 41.01, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [19.60, 38.60], "to": [17.24, 40.47], "side": "allies" },
+          { "from": [21.40, 40.78], "to": [20.78, 40.62], "side": "allies" },
+          { "from": [1.86, 50.95], "to": [-1.51, 52.41], "side": "axis" }
+        ] },
+      "caption": { "en": "NOVEMBER 1940", "tr": "KASIM 1940" },
+      "characters": [],
+      "action": "A British arrow lances into the heel of Italy; a Greek arrow pushes into Albania; German bombers stream towards the English Midlands; a light comes on over Istanbul.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "November 1940. For the first time, the Axis begins to look beatable.",
+          "tr": "Kasım 1940. Mihver ilk kez yenilebilir görünmeye başlar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Berlin, Hitler and Stalin's envoy meet to divide the world.",
+          "tr": "Berlin'de Hitler ile Stalin'in elçisi dünyayı paylaşmak için bir araya gelir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Turkey, martial law is declared in Istanbul and Thrace as the war creeps closer.",
+          "tr": "Savaş yaklaşırken Türkiye'de İstanbul'da ve Trakya'da sıkıyönetim ilan edilir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "harbor-attack", "time": "night", "weather": "clear" },
+      "caption": { "en": "TARANTO · NIGHT OF 11–12 NOVEMBER 1940", "tr": "TARANTO · 11-12 KASIM 1940 GECESİ" },
+      "characters": ["pilot"],
+      "action": "Flares hang over a moonlit harbour; slow biplanes skim the water between barrage balloons as tracer arcs up from the shore and a great battleship lists in a column of spray.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Twenty-one Swordfish biplanes from HMS Illustrious attack the Italian fleet in its own harbour.",
+          "tr": "HMS Illustrious'tan kalkan yirmi bir Swordfish çift kanatlısı İtalyan filosuna kendi limanında saldırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Three battleships are knocked out. Only two aircraft are lost.",
+          "tr": "Üç zırhlı savaş dışı kalır. Yalnızca iki uçak kaybedilir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "chancellery", "action": "argument", "time": "day" },
+      "caption": { "en": "REICH CHANCELLERY, BERLIN · 12 NOVEMBER 1940", "tr": "REICH ŞANSÖLYELİĞİ, BERLİN · 12 KASIM 1940" },
+      "characters": ["hitler", "molotov", "ribbentrop", "schmidt_interpreter"],
+      "action": "In a vast marble study, Hitler gestures at a globe while Molotov, pince-nez glinting, sits motionless, asking question after question; the interpreter scribbles.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g03-037"],
+          "en": "Irrespective of the results of these discussions, all preparations for the East… will be continued.",
+          "tr": "Bu görüşmelerin sonuçlarından bağımsız olarak, doğu için… bütün hazırlıklar sürdürülecektir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler offers Stalin a share of the British Empire. Molotov asks about Finland, Bulgaria—and the Straits.",
+          "tr": "Hitler Stalin'e İngiliz İmparatorluğu'ndan pay önerir. Molotov ise Finlandiya'yı, Bulgaristan'ı ve Boğazları sorar." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "bunker", "action": "discussion", "time": "night" },
+      "caption": { "en": "BERLIN · 13 NOVEMBER 1940 · AIR RAID", "tr": "BERLİN · 13 KASIM 1940 · HAVA SALDIRISI" },
+      "characters": ["ribbentrop", "molotov"],
+      "action": "A bare concrete shelter shakes as bombs fall above; dust trickles from the ceiling onto Ribbentrop's papers while Molotov watches him, deadpan.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "RAF bombs fall on Berlin. In his shelter, Ribbentrop insists that Britain is finished.",
+          "tr": "RAF bombaları Berlin'e düşer. Ribbentrop sığınağında İngiltere'nin bittiğini ileri sürer." },
+        { "speaker": "molotov", "type": "reported", "sourceIds": ["g03-002"],
+          "en": "If that is so, why are we in this shelter, and whose are these bombs which fall?",
+          "tr": "Eğer öyleyse neden bu sığınaktayız ve düşen bu bombalar kimin?" }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "coventry", "state": "burning", "time": "night" },
+      "caption": { "en": "COVENTRY · 14–15 NOVEMBER 1940", "tr": "COVENTRY · 14-15 KASIM 1940" },
+      "characters": ["civilian_man", "civilian_woman"],
+      "action": "Under a full moon the medieval streets burn; the cathedral roof collapses in sparks, leaving the tower and spire black against the flames.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "For eleven hours, about 500 bombers pound Coventry. Its medieval cathedral burns.",
+          "tr": "Yaklaşık 500 bombardıman uçağı on bir saat boyunca Coventry'yi döver. Ortaçağdan kalma katedral yanar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "568 people are killed. German propaganda coins a new verb: to 'Coventrate'.",
+          "tr": "568 kişi ölür. Alman propagandası yeni bir fiil uydurur: “Coventry'ye çevirmek”." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "mountains", "units": ["infantry", "horses"], "side": "allies", "time": "dawn", "weather": "snow" },
+      "caption": { "en": "KORÇË, ALBANIA · 22 NOVEMBER 1940", "tr": "KORÇE, ARNAVUTLUK · 22 KASIM 1940" },
+      "characters": ["mussolini"],
+      "action": "Mussolini's jutting face dissolves into a snowy ridge; Greek infantry in greatcoats and mules loaded with ammunition file down towards a town where an Italian flag is coming down.",
+      "lines": [
+        { "speaker": "mussolini", "type": "quote", "sourceIds": ["g03-081", "g03-083"],
+          "en": "We will break Greece's back.",
+          "tr": "Yunanistan'ın belini kıracağız." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Four days later, Greek troops march into Korçë, Italy's main base in southern Albania.",
+          "tr": "Dört gün sonra Yunan birlikleri, İtalya'nın güney Arnavutluk'taki başlıca üssü Korçe'ye girer." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "gate" },
+      "caption": { "en": "WARSAW · 15 NOVEMBER 1940", "tr": "VARŞOVA · 15 KASIM 1940" },
+      "characters": [],
+      "action": "A heavy gate in a brick wall swings shut; beyond it, windows of crowded tenements glow faintly in the dark. Snow begins to fall.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The gates of the Warsaw ghetto are closed. More than 400,000 people are trapped inside.",
+          "tr": "Varşova Gettosu'nun kapıları kapanır. 400.000'i aşkın insan içeride hapsolur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hunger and disease will soon begin to kill.",
+          "tr": "Açlık ve hastalık çok geçmeden öldürmeye başlayacaktır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g03-002", "g03-037", "g03-081", "g03-083"]
+}

@@ -1266,9 +1266,10 @@
   "months": [
    "1945-01",
    "1945-02",
+   "1945-04",
    "1945-05"
   ],
-  "note": "Churchill's statements of 18 Jan, 27 Feb and 8 May 1945. Not re-checked online in this session (search budget exhausted)."
+  "note": "Churchill's statements of 18 Jan, 27 Feb, 17 Apr (tribute to Roosevelt) and 8 May 1945. Not re-checked online in this session (search budget exhausted)."
  },
  {
   "id": "g12-095",
@@ -2231,6 +2232,7 @@
   "year": "1966",
   "url": "",
   "months": [
+   "1945-02",
    "1945-03",
    "1945-04"
   ],
@@ -2263,19 +2265,6 @@
    "1945-05"
   ],
   "note": "Standard edition of Churchill's speeches. Not re-checked online in this session (search budget exhausted)."
- },
- {
-  "id": "g12-168",
-  "type": "document",
-  "title": "Summary Report (Pacific War)",
-  "author": "United States Strategic Bombing Survey",
-  "publisher": "U.S. Government Printing Office",
-  "year": "1946",
-  "url": "",
-  "months": [
-   "1945-03"
-  ],
-  "note": "Assessment of the 9–10 March 1945 Tokyo raid ('Probably more persons lost their lives by fire at Tokyo in a 6-hour period than at any time in the history of man'). Not re-checked online in this session (search budget exhausted)."
  },
  {
   "id": "g12-169",
@@ -2384,5 +2373,18 @@
    "1945-05"
   ],
   "note": "US diplomatic reporting on the Soviet denunciation of the 1925 treaty and the demands on Turkey. Not re-checked online in this session (search budget exhausted)."
+ },
+ {
+  "id": "g12-176",
+  "type": "video",
+  "title": "The Fog of War: Eleven Lessons from the Life of Robert S. McNamara",
+  "author": "Errol Morris (director)",
+  "publisher": "Sony Pictures Classics",
+  "year": "2003",
+  "url": "",
+  "months": [
+   "1945-03"
+  ],
+  "note": "McNamara recalls LeMay's remark that they would have been prosecuted as war criminals had the United States lost the war (cited as a reported remark). Not re-checked online in this session (search budget exhausted)."
  }
 ]

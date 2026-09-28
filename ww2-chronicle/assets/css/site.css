@@ -112,7 +112,7 @@ img { max-width: 100%; }
 .hero .wrap { position: relative; z-index: 2; padding-block: 72px 64px; }
 .hero .eyebrow { font-family: "Courier Prime", monospace; letter-spacing: 0.22em; text-transform: uppercase; font-size: 13px; color: #cfb57e; }
 .hero h1 { font-family: "Cinzel", Georgia, serif; font-weight: 600; font-size: clamp(38px, 6.2vw, 78px); line-height: 1.02; letter-spacing: 0.05em; margin: 14px 0 10px; text-wrap: balance; max-width: 13ch; }
-.hero .dates { font-family: "Courier Prime", monospace; font-size: clamp(16px, 2vw, 21px); letter-spacing: 0.3em; color: #b9b2a2; }
+.hero .hero-dates { font-family: "Courier Prime", monospace; font-size: clamp(16px, 2vw, 21px); letter-spacing: 0.3em; color: #b9b2a2; }
 .hero p.lead { max-width: 56ch; font-size: 19px; color: #d9d3c6; margin: 22px 0 28px; }
 .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .btn { display: inline-flex; align-items: center; gap: 10px; font: 700 13.5px/1 "Courier Prime", monospace; letter-spacing: 0.1em; text-transform: uppercase; padding: 13px 18px; border-radius: 3px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
@@ -246,7 +246,7 @@ details.box summary { cursor: pointer; font-family: "Courier Prime", monospace; 
 
 /* ---------------------------------------------------------------- film player */
 .player { position: fixed; inset: 0; z-index: 100; background: #030304; display: flex; flex-direction: column; color: #e6e0d3; }
-.player[hidden] { display: none; }
+.player[hidden], .player [hidden] { display: none !important; }
 .player .top { display: flex; align-items: center; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; font-family: "Courier Prime", monospace; letter-spacing: 0.08em; font-size: 13px; text-transform: uppercase; color: #b8b0a0; }
 .player .top .ttl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player .top .ttl b { color: #eee6d6; font-family: "Cinzel", Georgia, serif; letter-spacing: 0.06em; font-size: 16px; text-transform: none; }

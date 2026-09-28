@@ -2,7 +2,16 @@
   "id": "1945-04",
   "year": 1945,
   "month": 4,
-  "theaters": ["pacific", "europe-west", "holocaust", "europe-east", "home-front", "mediterranean", "diplomacy", "turkey"],
+  "theaters": [
+    "pacific",
+    "europe-west",
+    "holocaust",
+    "europe-east",
+    "home-front",
+    "mediterranean",
+    "diplomacy",
+    "turkey"
+  ],
   "en": {
     "title": "The Last Days of Hitler's Reich",
     "dek": "Americans land on Okinawa, Roosevelt dies, the liberated camps reveal their horrors to the world, the Red Army storms Berlin, and both Mussolini and Hitler meet their end.",
@@ -11,30 +20,102 @@
       "On 12 April President Franklin D. Roosevelt died suddenly in Warm Springs, Georgia, and Harry S. Truman, who knew almost nothing of Roosevelt's diplomacy or of the secret project to build an atomic bomb, became president. On 25 April delegates of 46 nations, Turkey among them, opened the conference in San Francisco that would draft the United Nations Charter. In the Pacific, American troops landed on Okinawa on 1 April; the battleship Yamato was sunk on a one-way mission, and waves of kamikaze aircraft struck the fleet. Japan also learned that the Soviet Union would not renew their neutrality pact. And in the Netherlands, Allied bombers began dropping food to a starving population."
     ],
     "keyDates": [
-      { "date": "1945-04-01", "text": "Easter Sunday: the US Tenth Army lands on Okinawa's western beaches, putting some 60,000 men ashore against almost no resistance. In Germany, American armies close the ring around the Ruhr at Lippstadt." },
-      { "date": "1945-04-04", "text": "American troops reach Ohrdruf, a subcamp of Buchenwald — the first Nazi camp liberated by US forces." },
-      { "date": "1945-04-05", "text": "Molotov tells the Japanese ambassador that the Soviet Union will not renew the Soviet-Japanese Neutrality Pact. In Tokyo, the government of Prime Minister Koiso resigns." },
-      { "date": "1945-04-06", "text": "Hundreds of Japanese aircraft launch the first mass kamikaze attack on the fleet off Okinawa. The battleship Yamato sails on a one-way mission." },
-      { "date": "1945-04-07", "text": "American carrier aircraft sink the Yamato south-west of Kyushu; some 3,000 of her crew die. Admiral Suzuki Kantarō becomes Japan's prime minister." },
-      { "date": "1945-04-09", "text": "Königsberg surrenders to the Red Army. At Flossenbürg the theologian Dietrich Bonhoeffer and Admiral Wilhelm Canaris are executed for resistance. In Italy the Allied spring offensive begins." },
-      { "date": "1945-04-11", "text": "Troops of the US Third Army reach Buchenwald, where the prisoners' underground has already taken control; some 21,000 prisoners are freed. The US Ninth Army reaches the Elbe near Magdeburg." },
-      { "date": "1945-04-12", "text": "President Roosevelt dies at Warm Springs, Georgia; Harry S. Truman is sworn in at the White House that evening. Eisenhower, Bradley and Patton visit Ohrdruf." },
-      { "date": "1945-04-13", "text": "Vienna falls to the Red Army. At Gardelegen, SS men and local auxiliaries murder more than 1,000 camp prisoners just before American troops arrive." },
-      { "date": "1945-04-15", "text": "British troops enter Bergen-Belsen, finding some 60,000 starving prisoners and thousands of unburied dead. Edward R. Murrow broadcasts his report from Buchenwald." },
-      { "date": "1945-04-16", "text": "The Soviet offensive on Berlin begins: Zhukov attacks the Seelow Heights on the Oder and Konev crosses the Neisse." },
-      { "date": "1945-04-18", "text": "German forces in the Ruhr pocket surrender; more than 300,000 soldiers are taken prisoner. The war correspondent Ernie Pyle is killed on Ie Shima near Okinawa." },
-      { "date": "1945-04-19", "text": "American troops take Leipzig. The BBC broadcasts Richard Dimbleby's report from Bergen-Belsen." },
-      { "date": "1945-04-20", "text": "On his 56th birthday Hitler makes his last appearance outside the bunker, decorating boys of the Hitler Youth. Soviet artillery begins to shell Berlin; American troops capture Nuremberg." },
-      { "date": "1945-04-21", "text": "Polish, Italian and American troops liberate Bologna. Soviet forces reach the outskirts of Berlin." },
-      { "date": "1945-04-22", "text": "At a stormy military conference Hitler admits that the war is lost and announces that he will stay in Berlin to the end." },
-      { "date": "1945-04-23", "text": "Hitler strips Göring of all his offices after Göring asks by telegram to take over the leadership. In Washington, Truman bluntly tells Molotov that the Soviets must keep their agreements on Poland." },
-      { "date": "1945-04-25", "text": "American and Soviet troops meet on the Elbe at Strehla and Torgau, cutting Germany in two. Berlin is encircled." },
-      { "date": "1945-04-25", "text": "The United Nations Conference on International Organization opens in San Francisco. In northern Italy, the partisans' general insurrection begins." },
-      { "date": "1945-04-27", "text": "Italian partisans capture Mussolini at Dongo on Lake Como. In Vienna, a provisional government under Karl Renner proclaims the restoration of Austria's independence." },
-      { "date": "1945-04-28", "text": "Mussolini and Clara Petacci are executed by partisans. Hitler learns that Himmler has secretly offered to surrender to the Western Allies." },
-      { "date": "1945-04-29", "text": "In the bunker Hitler marries Eva Braun and dictates his political testament, naming Admiral Dönitz as his successor. The bodies of Mussolini and Petacci are displayed in Milan's Piazzale Loreto." },
-      { "date": "1945-04-29", "text": "US troops liberate Dachau. At Caserta, German envoys sign the surrender of all German forces in Italy, to take effect on 2 May. Allied bombers begin dropping food to the starving western Netherlands." },
-      { "date": "1945-04-30", "text": "Hitler and Eva Braun take their own lives in the Führerbunker. Late that evening Soviet soldiers raise a red banner on the Reichstag. Soviet troops reach Ravensbrück and American troops enter Munich." }
+      {
+        "date": "1945-04-01",
+        "text": "Easter Sunday: the US Tenth Army lands on Okinawa's western beaches, putting some 60,000 men ashore against almost no resistance. In Germany, American armies close the ring around the Ruhr at Lippstadt."
+      },
+      {
+        "date": "1945-04-04",
+        "text": "American troops reach Ohrdruf, a subcamp of Buchenwald — the first Nazi camp liberated by US forces."
+      },
+      {
+        "date": "1945-04-05",
+        "text": "Molotov tells the Japanese ambassador that the Soviet Union will not renew the Soviet-Japanese Neutrality Pact. In Tokyo, the government of Prime Minister Koiso resigns."
+      },
+      {
+        "date": "1945-04-06",
+        "text": "Hundreds of Japanese aircraft launch the first mass kamikaze attack on the fleet off Okinawa. The battleship Yamato sails on a one-way mission."
+      },
+      {
+        "date": "1945-04-07",
+        "text": "American carrier aircraft sink the Yamato south-west of Kyushu; some 3,000 of her crew die. Admiral Suzuki Kantarō becomes Japan's prime minister."
+      },
+      {
+        "date": "1945-04-09",
+        "text": "Königsberg surrenders to the Red Army. At Flossenbürg the theologian Dietrich Bonhoeffer and Admiral Wilhelm Canaris are executed for resistance. In Italy the Allied spring offensive begins."
+      },
+      {
+        "date": "1945-04-11",
+        "text": "Troops of the US Third Army reach Buchenwald, where the prisoners' underground has already taken control; some 21,000 prisoners are freed. The US Ninth Army reaches the Elbe near Magdeburg."
+      },
+      {
+        "date": "1945-04-12",
+        "text": "President Roosevelt dies at Warm Springs, Georgia; Harry S. Truman is sworn in at the White House that evening. Eisenhower, Bradley and Patton visit Ohrdruf."
+      },
+      {
+        "date": "1945-04-13",
+        "text": "Vienna falls to the Red Army. At Gardelegen, SS men and local auxiliaries murder more than 1,000 camp prisoners just before American troops arrive."
+      },
+      {
+        "date": "1945-04-15",
+        "text": "British troops enter Bergen-Belsen, finding some 60,000 starving prisoners and thousands of unburied dead. Edward R. Murrow broadcasts his report from Buchenwald."
+      },
+      {
+        "date": "1945-04-16",
+        "text": "The Soviet offensive on Berlin begins: Zhukov attacks the Seelow Heights on the Oder and Konev crosses the Neisse."
+      },
+      {
+        "date": "1945-04-18",
+        "text": "German forces in the Ruhr pocket surrender; more than 300,000 soldiers are taken prisoner. The war correspondent Ernie Pyle is killed on Ie Shima near Okinawa."
+      },
+      {
+        "date": "1945-04-19",
+        "text": "American troops take Leipzig. The BBC broadcasts Richard Dimbleby's report from Bergen-Belsen."
+      },
+      {
+        "date": "1945-04-20",
+        "text": "On his 56th birthday Hitler makes his last appearance outside the bunker, decorating boys of the Hitler Youth. Soviet artillery begins to shell Berlin; American troops capture Nuremberg."
+      },
+      {
+        "date": "1945-04-21",
+        "text": "Polish, Italian and American troops liberate Bologna. Soviet forces reach the outskirts of Berlin."
+      },
+      {
+        "date": "1945-04-22",
+        "text": "At a stormy military conference Hitler admits that the war is lost and announces that he will stay in Berlin to the end."
+      },
+      {
+        "date": "1945-04-23",
+        "text": "Hitler strips Göring of all his offices after Göring asks by telegram to take over the leadership. In Washington, Truman bluntly tells Molotov that the Soviets must keep their agreements on Poland."
+      },
+      {
+        "date": "1945-04-25",
+        "text": "American and Soviet troops meet on the Elbe at Strehla and Torgau, cutting Germany in two. Berlin is encircled."
+      },
+      {
+        "date": "1945-04-25",
+        "text": "The United Nations Conference on International Organization opens in San Francisco. In northern Italy, the partisans' general insurrection begins."
+      },
+      {
+        "date": "1945-04-27",
+        "text": "Italian partisans capture Mussolini at Dongo on Lake Como. In Vienna, a provisional government under Karl Renner proclaims the restoration of Austria's independence."
+      },
+      {
+        "date": "1945-04-28",
+        "text": "Mussolini and Clara Petacci are executed by partisans. Hitler learns that Himmler has secretly offered to surrender to the Western Allies."
+      },
+      {
+        "date": "1945-04-29",
+        "text": "In the bunker Hitler marries Eva Braun and dictates his political testament, naming Admiral Dönitz as his successor. The bodies of Mussolini and Petacci are displayed in Milan's Piazzale Loreto."
+      },
+      {
+        "date": "1945-04-29",
+        "text": "US troops liberate Dachau. At Caserta, German envoys sign the surrender of all German forces in Italy, to take effect on 2 May. Allied bombers begin dropping food to the starving western Netherlands."
+      },
+      {
+        "date": "1945-04-30",
+        "text": "Hitler and Eva Braun take their own lives in the Führerbunker. Late that evening Soviet soldiers raise a red banner on the Reichstag. Soviet troops reach Ravensbrück and American troops enter Munich."
+      }
     ],
     "sections": [
       {
@@ -42,7 +123,7 @@
         "heading": "Okinawa: The Last Great Battle of the Pacific",
         "paragraphs": [
           "On 1 April — Easter Sunday — the largest amphibious operation of the Pacific war began. The US Tenth Army under Lieutenant-General Simon Bolivar Buckner Jr., an assault force of about 180,000 Army and Marine troops carried by some 1,300 ships, landed on the Hagushi beaches on Okinawa's west coast. To the Americans' astonishment, there was almost no resistance: some 60,000 men got ashore on the first day and the two nearby airfields were taken within hours. The Japanese commander, Lieutenant-General Mitsuru Ushijima, had pulled most of his roughly 100,000 men, including Okinawan conscripts and labour troops, into fortified lines in the south of the island.",
-          "The trap soon became clear. While Marines cleared the rugged north of the island by late April, Army divisions pushing south ran into the Shuri Line — a maze of caves, tunnels and bunkers dug into ridges and limestone hills around the ancient royal castle of Shuri. Battles for places such as Kakazu Ridge cost thousands of casualties for a few hundred metres of ground. Rain turned the battlefield into mud. On 18 April the beloved American war correspondent Ernie Pyle, who had written about ordinary soldiers in North Africa and Europe, was killed by a Japanese machine-gunner on the small island of Ie Shima.",
+          "The trap soon became clear. While Marines cleared the rugged north of the island by late April, Army divisions pushing south ran into the Shuri Line — a maze of caves, tunnels and bunkers dug into ridges and limestone hills around the ancient royal castle of Shuri. Battles for places such as Kakazu Ridge cost thousands of casualties for a few hundred metres of ground. Rain turned the battlefield into mud. On 18 April the beloved American war correspondent Ernie Pyle, who had written about ordinary soldiers in North Africa and Europe, was killed by Japanese fire on the small island of Ie Shima.",
           "At sea, the Japanese answered with the largest suicide air campaign of the war. From 6 April, waves of kamikaze aircraft — called kikusui, ‘floating chrysanthemums’ — attacked the ships off Okinawa, especially the destroyers on radar picket duty far from the main fleet. Several ships were sunk and many damaged in the first attack alone, and there would be ten such mass raids by June. Young pilots, many of them students who had been drafted only months earlier, were sent to die with barely enough training to reach their targets.",
           "Okinawa's civilian population, about 450,000 people, was caught in the middle. Many had been told by Japanese propaganda that the Americans would torture and kill them. In the Kerama Islands, in the last days of March, hundreds of civilians died in mass suicides urged on by Japanese soldiers; more such deaths followed on Okinawa itself. Thousands of Okinawans were conscripted as labourers, and schoolgirls and schoolboys were mobilised as nurses and messengers. The Japanese strategy was attrition: to make the conquest of Okinawa so costly that the United States would hesitate before invading Japan's main islands."
         ]
@@ -72,7 +153,7 @@
         "paragraphs": [
           "As the Allies advanced, they entered the camps. On 4 April American troops reached Ohrdruf, a subcamp of Buchenwald, where they found the bodies of prisoners killed shortly before and survivors reduced to skeletons. On 12 April Eisenhower, Bradley and Patton toured the camp. Eisenhower wrote to General George Marshall that ‘the things I saw beggar description’, and ordered as many soldiers as possible to see the camps for themselves, so that no one could ever dismiss the evidence as propaganda. He also asked for members of Congress and journalists to be flown in to witness it.",
           "On 11 April American troops reached Buchenwald, near Weimar, one of the oldest and largest concentration camps in Germany. As the SS fled, the camp's secret prisoners' organisation took control, and some 21,000 prisoners, among them hundreds of children and the 16-year-old Elie Wiesel, were freed. Days later the local American commanders ordered about a thousand citizens of Weimar, the city of Goethe and Schiller, to walk through the camp and see what had been done a few kilometres from their homes. The CBS reporter Edward R. Murrow, who visited the camp, told his American listeners on 15 April that for most of what he had seen he had no words.",
-          "On 15 April British troops entered Bergen-Belsen under a local truce. They found some 60,000 prisoners, most of them starving and many sick with typhus, and thousands of unburied dead. Despite a huge medical relief effort, about 13,000 more people died in the weeks after liberation, too weak to be saved. The BBC's Richard Dimbleby described the scene in a broadcast on 19 April that shocked British listeners. Film and photographs from Belsen, showing bulldozers pushing bodies into mass graves, became the images by which the British public understood the Nazi camps for decades.",
+          "On 15 April British troops entered Bergen-Belsen under a local truce. They found some 60,000 prisoners, most of them starving and many sick with typhus, and thousands of unburied dead. Despite a huge medical relief effort, about 13,000 more people died in the weeks after liberation, too weak to be saved. The BBC's Richard Dimbleby described the scene in a broadcast on 19 April that shocked British listeners. Film and photographs from Belsen, showing the dead being buried in mass graves, became the images by which the British public understood the Nazi camps for decades.",
           "The SS had not stopped killing. As Allied troops approached, tens of thousands of prisoners were driven out of Buchenwald, Flossenbürg, Sachsenhausen and other camps on new death marches; from Sachsenhausen alone, some 30,000 were marched north-west shortly before the Soviets arrived. Thousands more died on the roads in the last weeks of the war, often in full view of German villagers. On 13 April, at Gardelegen in Saxony-Anhalt, SS men and local auxiliaries murdered more than 1,000 prisoners on the day before the Americans arrived. Soviet troops liberated Sachsenhausen near Berlin on 22 April and the women's camp at Ravensbrück on 30 April; American troops reached Flossenbürg on 23 April.",
           "On 29 April American soldiers liberated Dachau near Munich, the first concentration camp, opened in 1933. Outside it they found a train of freight wagons filled with the bodies of prisoners brought from Buchenwald; inside were some 30,000 survivors from across Europe. Over the years its prisoners had included thousands of clergymen, most of them Polish Catholic priests. Some American soldiers, enraged by what they saw, killed SS guards who had surrendered. The discoveries of April 1945 fixed the Nazi crimes in the minds of the Western public and prepared the ground for the war crimes trials that would follow at Nuremberg."
         ]
@@ -81,10 +162,10 @@
         "theater": "europe-east",
         "heading": "The Battle for Berlin",
         "paragraphs": [
-          "Stalin was determined that the Red Army should take Berlin, and quickly. Although he assured Eisenhower that Berlin had lost its former importance, he ordered his two leading marshals, Zhukov and Konev, to prepare an offensive in less than two weeks, and let them compete to see who would get there first. For the final battle the Red Army assembled some 2.5 million men, more than 6,000 tanks and self-propelled guns and tens of thousands of guns and mortars. Before it, General Gotthard Heinrici's Army Group Vistula had perhaps a quarter of a million men, many of them untrained teenagers and old men of the Volkssturm.",
+          "Stalin was determined that the Red Army should take Berlin, and quickly. Although he assured Eisenhower that Berlin had lost its former importance, he ordered his two leading marshals, Zhukov and Konev, to prepare an offensive in less than two weeks, and let them compete to see who would get there first. For the final battle the Red Army assembled some 2.5 million men, more than 6,000 tanks and self-propelled guns and tens of thousands of guns and mortars. The German defenders under General Gotthard Heinrici's Army Group Vistula and its neighbours were outnumbered many times over, and many of them were untrained teenagers and old men of the Volkssturm.",
           "The offensive began before dawn on 16 April with a tremendous barrage. Zhukov switched on more than a hundred searchlights to dazzle the defenders, but the light reflected off the smoke and dust and helped the German gunners on the Seelow Heights, a ridge above the Oder marshes, pick out the Soviet troops. Heinrici had pulled his men back from the front line just before the barrage, and the Soviets suffered tens of thousands of casualties in three days of desperate fighting. Further south, Konev's forces crossed the Neisse behind smoke screens and broke through faster, and Stalin allowed him to turn his tank armies north towards Berlin.",
-          "By 19 April the German front had broken. On 20 April, Hitler's birthday, Soviet guns began to shell the city, and the next day Soviet troops reached its outskirts. On 25 April the two fronts met west of Berlin, encircling the capital, where some two million civilians sheltered in cellars and underground stations. South-east of the city, much of the German Ninth Army was trapped and destroyed in the forests around Halbe, together with thousands of fleeing civilians. General Walther Wenck's Twelfth Army, which Hitler imagined would rescue Berlin, could only break through far enough to help some of the survivors escape westward to the Elbe.",
-          "Inside the city, Soviet assault groups fought their way forward block by block with tanks, heavy guns and flamethrowers, while defenders — Wehrmacht units, SS men including foreign volunteers, Hitler Youth and Volkssturm — fought on in the ruins. In the districts they captured, Soviet soldiers committed mass rapes of German women and girls on a scale that would haunt the city for decades. On 30 April the 150th and 171st Rifle Divisions stormed the Reichstag, the burned-out parliament building that Stalin had chosen as the symbol of victory, and late that evening a red banner was planted on its roof while fighting continued inside.",
+          "By 19 April the German front had broken. On 20 April, Hitler's birthday, Soviet guns began to shell the city, and the next day Soviet troops reached its outskirts. On 25 April the two fronts met west of Berlin, encircling the capital, where millions of civilians sheltered in cellars and underground stations. South-east of the city, much of the German Ninth Army was trapped and destroyed in the forests around Halbe, together with thousands of fleeing civilians. General Walther Wenck's Twelfth Army, which Hitler imagined would rescue Berlin, could only break through far enough to help some of the survivors escape westward to the Elbe.",
+          "Inside the city, Soviet assault groups fought their way forward block by block with tanks and heavy guns, while defenders — Wehrmacht units, SS men including foreign volunteers, Hitler Youth and Volkssturm — fought on in the ruins. In the districts they captured, Soviet soldiers committed mass rapes of German women and girls on a scale that would haunt the city for decades. On 30 April the 150th and 171st Rifle Divisions stormed the Reichstag, the burned-out parliament building that Stalin had chosen as the symbol of victory, and late that evening a red banner was planted on its roof while fighting continued inside.",
           "Elsewhere on the Eastern Front, the Red Army was completing its conquests. Königsberg, the capital of East Prussia, surrendered on 9 April after a fierce assault. Vienna fell on 13 April after a week of street fighting, and on 27 April a provisional government under the veteran Social Democrat Karl Renner, set up with Soviet approval, proclaimed the restoration of Austria's independence from Germany. Austria's new government, headed by a Social Democrat but including Communists, would be recognised by all four occupying powers later that year. From the Baltic to the Adriatic, Soviet power now stood in the heart of Europe."
         ]
       },
@@ -93,9 +174,9 @@
         "heading": "Twilight in the Bunker",
         "paragraphs": [
           "Hitler spent his last weeks in the Führerbunker, a concrete shelter beneath the garden of the Reich Chancellery. On 20 April, his 56th birthday, the Nazi leaders came to congratulate him; afterwards most of them — including Himmler, Göring and Speer — left the city. In the Chancellery garden Hitler decorated a line of Hitler Youth boys who had fought the Soviets; it was his last appearance on film. On 22 April, at a stormy military conference, he broke down, raged against the generals who he said had betrayed him, admitted that the war was lost and announced that he would remain in Berlin to the end.",
-          "His paladins now deserted him. On 23 April Hermann Göring, in Bavaria, sent a telegram asking whether, since Hitler was cut off in Berlin, he should take over the leadership of the Reich; encouraged by Martin Bormann, Hitler stripped him of his offices and had him arrested. On 28 April news agencies reported that Heinrich Himmler had secretly offered through Count Folke Bernadotte of the Swedish Red Cross to surrender to the Western Allies. Hitler raged at the ‘most shameful betrayal’ and expelled Himmler from the party; Himmler's liaison officer in the bunker, Hermann Fegelein, was executed.",
+          "His paladins now deserted him. On 23 April Hermann Göring, in Bavaria, sent a telegram asking whether, since Hitler was cut off in Berlin, he should take over the leadership of the Reich; encouraged by Martin Bormann, Hitler stripped him of his offices and had him arrested. On 28 April news agencies reported that Heinrich Himmler had secretly offered through Count Folke Bernadotte of the Swedish Red Cross to surrender to the Western Allies. Hitler raged at the betrayal and expelled Himmler from the party; Himmler's liaison officer in the bunker, Hermann Fegelein, was executed.",
           "In the early hours of 29 April Hitler married his long-time companion Eva Braun. He then dictated his political testament to his secretary, Traudl Junge. In it he blamed the Jews for the war he had started, named Grand Admiral Karl Dönitz as Reich President and Joseph Goebbels as chancellor, and expelled Göring and Himmler from the party. To the end he showed no remorse, and he urged his successors to continue the struggle against the Jews — the obsession that had driven the Holocaust. Copies of the testament were handed to couriers who tried to slip out of the encircled city. Joseph Goebbels and his wife Magda, who had moved into the bunker with their six children, resolved to share his fate.",
-          "On the afternoon of 30 April, with Soviet troops only a few hundred metres away, Hitler and Eva Braun took their own lives in the bunker. Following his instructions, their bodies were carried into the Chancellery garden and burned. In a war he had begun, some 60 million people or more had died. The regime did not announce his death until the following evening, and even then it claimed falsely that he had fallen fighting at the head of his troops. Soviet counter-intelligence officers later found the remains and identified Hitler through his dental records, but Stalin kept the discovery secret for years, feeding rumours that Hitler had escaped."
+          "On the afternoon of 30 April, with Soviet troops only a few hundred metres away, Hitler and Eva Braun took their own lives in the bunker. Following his instructions, their bodies were carried into the Chancellery garden and burned. Tens of millions of people had died in the war he had unleashed. The regime did not announce his death until the following evening, and even then it claimed falsely that he had fallen fighting at the head of his troops. Soviet counter-intelligence officers later found the remains and identified Hitler through his dental records, but Stalin kept the discovery secret for years, feeding rumours that Hitler had escaped."
         ]
       },
       {
@@ -104,7 +185,7 @@
         "paragraphs": [
           "In Italy, the Allies launched their final offensive on 9 April. The British Eighth Army attacked across the rivers of the Romagna and forced the Argenta Gap, a narrow strip of dry land between flooded fields, while the US Fifth Army broke out of the Apennines on 14 April. The Allied armies were remarkably diverse: British, American, Polish, Indian, New Zealand, Brazilian, Jewish Brigade and Italian units all took part. On 21 April Polish and Italian troops entered Bologna, followed by the Americans, and within days Allied armour was racing across the Po Valley towards the Alps.",
           "On 25 April the Committee of National Liberation for Northern Italy called for a general insurrection. Partisans rose up in Milan, Turin and Genoa, often freeing their cities before the Allies arrived; the German garrison of Genoa surrendered to them. The day is still celebrated as Liberation Day in Italy. Many Fascists and collaborators were killed in the days that followed, in a wave of summary justice and revenge that historians estimate claimed thousands of lives. Allied troops entering the northern cities often found them already run by partisan committees, which handed power over to the Allied military government in the following weeks.",
-          "Mussolini, the head of the German-backed Italian Social Republic, left Milan and tried to escape northwards with a German convoy. On 27 April partisans stopped the convoy at Dongo on Lake Como and recognised him despite the German uniform he was wearing. The next day he was executed by partisans near the village of Giulino di Mezzegra, together with his mistress Clara Petacci. On 29 April their bodies and those of other Fascist leaders were hung upside down in Piazzale Loreto in Milan, where German-backed forces had executed fifteen partisans in August 1944. Crowds came to jeer at the man who had ruled Italy for two decades.",
+          "Mussolini, the head of the German-backed Italian Social Republic, left Milan and tried to escape northwards with a German convoy. On 27 April partisans stopped the convoy at Dongo on Lake Como and recognised him despite the German uniform he was wearing. The next day he was executed by partisans near the village of Giulino di Mezzegra, together with his mistress Clara Petacci. On 29 April their bodies and those of other Fascist leaders were put on public display in Piazzale Loreto in Milan, where German-backed forces had executed fifteen partisans in August 1944. Crowds came to jeer at the man who had ruled Italy for two decades.",
           "Meanwhile the secret contacts begun in Switzerland in March bore fruit. On 29 April, at the Allied headquarters in the royal palace of Caserta near Naples, envoys of the German commander in Italy, General Heinrich von Vietinghoff, and of SS General Karl Wolff signed the unconditional surrender of all German forces in Italy and western Austria, to take effect on 2 May. It came into force on the afternoon of 2 May, after last-minute hesitation in the German command, and hundreds of thousands of German soldiers laid down their arms. It was the first great German surrender of the war, and it came a few days before the final collapse of the Reich."
         ]
       },
@@ -112,8 +193,8 @@
         "theater": "diplomacy",
         "heading": "Roosevelt Dies; the United Nations Is Born",
         "paragraphs": [
-          "On the afternoon of 12 April, Franklin D. Roosevelt was sitting for a portrait at his cottage in Warm Springs, Georgia, when he complained of a terrible pain in the back of his head and collapsed. He died of a cerebral haemorrhage at 3:35 p.m., aged 63, in the fourth month of his fourth term. He had led the United States through the Depression and almost the whole of the war. His death was mourned around the world; in Britain Churchill told the Commons that the world had lost ‘the greatest American friend we have ever known’. His body was carried by train to Washington past silent crowds lining the tracks, and on 15 April he was buried at his family home at Hyde Park, New York.",
-          "That evening Vice-President Harry S. Truman was sworn in at the White House by Chief Justice Harlan Stone. Truman, a former senator from Missouri, had been vice-president for only 82 days and had rarely been consulted by Roosevelt. After his first cabinet meeting, War Secretary Henry Stimson told him briefly about an immense project to develop a new weapon of almost unbelievable power; on 25 April Stimson explained in full that the United States was building an atomic bomb. The next day Truman told reporters that he felt as though the moon, the stars and all the planets had fallen on him.",
+          "On the afternoon of 12 April, Franklin D. Roosevelt was sitting for a portrait at his cottage in Warm Springs, Georgia, when he complained of a terrible pain in the back of his head and collapsed. He died of a cerebral haemorrhage at 3:35 p.m., aged 63, less than three months into his fourth term. He had led the United States through the Depression and almost the whole of the war. His death was mourned around the world; in Britain Churchill told the Commons that the world had lost ‘the greatest American friend we have ever known’. His body was carried by train to Washington past silent crowds lining the tracks, and on 15 April he was buried at his family home at Hyde Park, New York.",
+          "That evening Vice-President Harry S. Truman was sworn in at the White House by Chief Justice Harlan Stone. Truman, a former senator from Missouri, had been vice-president for only 82 days and had rarely been consulted by Roosevelt. After his first cabinet meeting, War Secretary Henry Stimson told him briefly about an immense project to develop a new weapon of almost unbelievable power; on 25 April Stimson explained in full that the United States was building an atomic bomb. On 13 April, his first full day in office, Truman had told reporters that he felt as though the moon, the stars and all the planets had fallen on him.",
           "Truman quickly showed that he would take a firmer line with Moscow. On 23 April he told Molotov, who had stopped in Washington on his way to San Francisco, in blunt language that the Soviet Union must keep its Yalta commitments on Poland. The exchange became famous as an early sign of the Cold War, although Truman's policy in the following months was more cautious than his words. His advisers were divided: Ambassador Averell Harriman urged firmness, while War Secretary Stimson warned against a break with Moscow while the war against Japan was still to be won. Stalin had in fact reversed his earlier decision and sent Molotov to San Francisco as a gesture after Roosevelt's death.",
           "On 25 April, the day American and Soviet soldiers met on the Elbe, the United Nations Conference on International Organization opened in the War Memorial Opera House in San Francisco. Delegates of 46 nations — later joined by four more — set to work on a Charter based on the proposals drafted at Dumbarton Oaks in 1944 and the compromises agreed at Yalta. Arguments over Poland's representation, the veto of the great powers and the rights of smaller states filled the following weeks, but few doubted that a new world organisation would emerge."
         ]
@@ -123,31 +204,129 @@
       "heading": "Turkey: San Francisco and a Changed Neighbourhood",
       "paragraphs": [
         "Turkey's declaration of war in February now paid off. When the San Francisco conference opened on 25 April, Turkey was among the 46 nations represented. Its delegation was headed by Foreign Minister Hasan Saka and took part in the committees that drafted the United Nations Charter. For a country that had spent the war carefully outside the fighting, being a founding member of the new world organisation was a diplomatic success — and, Ankara hoped, a measure of protection for a middle-sized state facing a great power.",
-        "Early in April the Turkish government had replied to the Soviet note of 19 March, declaring itself ready to consider proposals for a new treaty. Moscow did not yet say what it wanted. But the map was changing around Turkey. Soviet troops stood in Bulgaria and Romania; Yugoslavia was ruled by Tito's communist partisans; Greece was recovering from the fighting of December and faced renewed civil strife; and in northern Iran Soviet forces remained, backing local separatist movements. For the first time since 1918, Turkey's northern and western neighbourhood was largely under Soviet influence.",
+        "Early in April the Turkish government had replied to the Soviet note of 19 March, declaring itself ready to consider proposals for a new treaty. Moscow did not yet say what it wanted. But the map was changing around Turkey. Soviet troops stood in Bulgaria and Romania; Yugoslavia was ruled by Tito's communist partisans; Greece was recovering from the fighting of December and faced renewed civil strife; and in northern Iran, occupied by Soviet troops since 1941, Moscow was building up its influence. Much of Turkey's northern and western neighbourhood was now under Soviet sway.",
         "Roosevelt's death also removed a leader who had met President İnönü at the Cairo Conference in December 1943 and had shown understanding for Turkey's caution. Truman was an unknown quantity in Ankara. In these weeks Turkish leaders watched closely for signs of how far the United States would involve itself in the eastern Mediterranean after the war. The answer would come only in 1946 and 1947; in April 1945 Turkey could rely only on its old treaty of alliance with Britain and on its own determination not to give way."
       ]
     },
     "voices": [
-      { "quote": "The things I saw beggar description… I made the visit deliberately, in order to be in position to give first-hand evidence of these things if ever, in the future, there develops a tendency to charge these allegations merely to ‘propaganda’.", "speaker": "Dwight D. Eisenhower", "role": "Supreme Commander, Allied Expeditionary Force", "date": "1945-04-15", "context": "Letter to General George C. Marshall after visiting the camp at Ohrdruf on 12 April.", "sourceIds": ["g12-119", "g12-118"] },
-      { "quote": "Boys, if you ever pray, pray for me now. I don't know whether you fellows ever had a load of hay fall on you, but when they told me yesterday what had happened, I felt like the moon, the stars, and all the planets had fallen on me.", "speaker": "Harry S. Truman", "role": "President of the United States", "date": "1945-04-13", "context": "Speaking to reporters on his first full day as president.", "sourceIds": ["g12-116", "g12-115"] },
-      { "quote": "I pray you to believe what I have said about Buchenwald. I have reported what I saw and heard, but only part of it. For most of it I have no words.", "speaker": "Edward R. Murrow", "role": "CBS radio correspondent", "date": "1945-04-15", "context": "Radio report after visiting Buchenwald.", "sourceIds": ["g12-120"] },
-      { "quote": "This day at Belsen was the most horrible of my life.", "speaker": "Richard Dimbleby", "role": "BBC war correspondent", "date": "1945-04-19", "context": "From his radio report on the liberation of Bergen-Belsen, first broadcast on 19 April.", "sourceIds": ["g12-121", "g12-122"] },
-      { "quote": "Above all I charge the leaders of the nation and those under them to scrupulous observance of the laws of race and to merciless opposition to the universal poisoner of all peoples, international Jewry.", "speaker": "Adolf Hitler", "role": "Dictator of Nazi Germany", "date": "1945-04-29", "context": "Closing words of his political testament, dictated in the bunker hours before his suicide — evidence that he died with his hatred unchanged (translation).", "sourceIds": ["g12-123", "g12-070"] }
+      {
+        "quote": "The things I saw beggar description… I made the visit deliberately, in order to be in position to give first-hand evidence of these things if ever, in the future, there develops a tendency to charge these allegations merely to ‘propaganda’.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Supreme Commander, Allied Expeditionary Force",
+        "date": "1945-04-15",
+        "context": "Letter to General George C. Marshall after visiting the camp at Ohrdruf on 12 April.",
+        "sourceIds": [
+          "g12-119",
+          "g12-118"
+        ]
+      },
+      {
+        "quote": "Boys, if you ever pray, pray for me now. I don't know whether you fellows ever had a load of hay fall on you, but when they told me yesterday what had happened, I felt like the moon, the stars, and all the planets had fallen on me.",
+        "speaker": "Harry S. Truman",
+        "role": "President of the United States",
+        "date": "1945-04-13",
+        "context": "Speaking to reporters on his first full day as president.",
+        "sourceIds": [
+          "g12-116",
+          "g12-115"
+        ]
+      },
+      {
+        "quote": "I pray you to believe what I have said about Buchenwald. I have reported what I saw and heard, but only part of it. For most of it I have no words.",
+        "speaker": "Edward R. Murrow",
+        "role": "CBS radio correspondent",
+        "date": "1945-04-15",
+        "context": "Radio report after visiting Buchenwald.",
+        "sourceIds": [
+          "g12-120"
+        ]
+      },
+      {
+        "quote": "This day at Belsen was the most horrible of my life.",
+        "speaker": "Richard Dimbleby",
+        "role": "BBC war correspondent",
+        "date": "1945-04-19",
+        "context": "From his radio report on the liberation of Bergen-Belsen, first broadcast on 19 April.",
+        "sourceIds": [
+          "g12-121",
+          "g12-122"
+        ]
+      },
+      {
+        "quote": "Above all I charge the leaders of the nation and those under them to scrupulous observance of the laws of race and to merciless opposition to the universal poisoner of all peoples, international Jewry.",
+        "speaker": "Adolf Hitler",
+        "role": "Dictator of Nazi Germany",
+        "date": "1945-04-29",
+        "context": "Closing words of his political testament, dictated in the bunker hours before his suicide — evidence that he died with his hatred unchanged (translation).",
+        "sourceIds": [
+          "g12-123",
+          "g12-070"
+        ]
+      }
     ],
     "historians": [
-      { "historian": "Antony Beevor", "work": "Berlin: The Downfall 1945 (2002)", "point": "Beevor shows how Stalin deceived Eisenhower, telling him that Berlin had lost its importance while ordering an all-out assault, and how he set Zhukov and Konev against each other to speed the capture. He suggests that Stalin's haste was driven not only by prestige but also by the wish to seize German atomic research at the Kaiser Wilhelm Institute in Dahlem — and he documents the terrible price paid by Soviet soldiers and Berlin's civilians.", "sourceIds": ["g12-067"] },
-      { "historian": "Ian Kershaw", "work": "Hitler 1936–1945: Nemesis (2000)", "point": "Kershaw stresses that Hitler remained true to his obsessions to the very end: he refused any thought of capitulation, blamed the German people and his generals for failing him, and devoted his last political testament to the same antisemitic hatred that had driven the Holocaust. Only his death released the regime's remaining leaders to seek surrender.", "sourceIds": ["g12-070"] },
-      { "historian": "Ben Shephard", "work": "After Daybreak: The Liberation of Belsen, 1945 (2005)", "point": "Shephard examines the British relief effort at Bergen-Belsen — improvised by army doctors, nurses and volunteer medical students with little experience of starvation and epidemic disease. He shows how hard it was to save people who were already dying, and how the lessons learned at Belsen shaped later humanitarian work.", "sourceIds": ["g12-122"] },
-      { "historian": "Ian W. Toll", "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)", "point": "Toll describes Okinawa as a deliberate battle of attrition: Japanese commanders knew they could not hold the island but aimed to inflict such losses, on land and through the kamikaze campaign at sea, that the Americans would accept a negotiated peace rather than invade Japan. The sortie of the Yamato, he shows, belonged to the same logic of sacrifice.", "sourceIds": ["g12-083"] }
+      {
+        "historian": "Antony Beevor",
+        "work": "Berlin: The Downfall 1945 (2002)",
+        "point": "Beevor shows how Stalin deceived Eisenhower, telling him that Berlin had lost its importance while ordering an all-out assault, and how he set Zhukov and Konev against each other to speed the capture. He suggests that Stalin's haste was driven not only by prestige but also by the wish to seize German atomic research at the Kaiser Wilhelm Institute in Dahlem — and he documents the terrible price paid by Soviet soldiers and Berlin's civilians.",
+        "sourceIds": [
+          "g12-067"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1936–1945: Nemesis (2000)",
+        "point": "Kershaw stresses that Hitler remained true to his obsessions to the very end: he refused any thought of capitulation, blamed the German people and his generals for failing him, and devoted his last political testament to the same antisemitic hatred that had driven the Holocaust. Only his death released the regime's remaining leaders to seek surrender.",
+        "sourceIds": [
+          "g12-070"
+        ]
+      },
+      {
+        "historian": "Ben Shephard",
+        "work": "After Daybreak: The Liberation of Belsen, 1945 (2005)",
+        "point": "Shephard examines the British relief effort at Bergen-Belsen — improvised by army doctors, nurses and volunteer medical students with little experience of starvation and epidemic disease. He shows how hard it was to save people who were already dying, and how the lessons learned at Belsen shaped later humanitarian work.",
+        "sourceIds": [
+          "g12-122"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)",
+        "point": "Toll describes Okinawa as a deliberate battle of attrition: Japanese commanders knew they could not hold the island but aimed to inflict such losses, on land and through the kamikaze campaign at sea, that the Americans would accept a negotiated peace rather than invade Japan. The sortie of the Yamato, he shows, belonged to the same logic of sacrifice.",
+        "sourceIds": [
+          "g12-083"
+        ]
+      }
     ],
     "numbers": [
-      { "value": "≈ 180,000", "label": "US assault troops in the Okinawa landing force, carried by some 1,300 ships" },
-      { "value": "≈ 3,000", "label": "Crew of the battleship Yamato who died on 7 April (of about 3,300)" },
-      { "value": "≈ 21,000", "label": "Prisoners freed at Buchenwald on 11 April" },
-      { "value": "≈ 60,000", "label": "Prisoners found at Bergen-Belsen on 15 April; about 13,000 of them died in the following weeks" },
-      { "value": "≈ 2.5 million", "label": "Soviet soldiers committed to the Berlin operation from 16 April" },
-      { "value": "> 300,000", "label": "German soldiers taken prisoner in the Ruhr pocket by 18 April" },
-      { "value": "46", "label": "Nations represented when the San Francisco conference opened on 25 April (50 signed the Charter in June)" }
+      {
+        "value": "≈ 180,000",
+        "label": "US assault troops in the Okinawa landing force, carried by some 1,300 ships"
+      },
+      {
+        "value": "≈ 3,000",
+        "label": "Crew of the battleship Yamato who died on 7 April (of about 3,300)"
+      },
+      {
+        "value": "≈ 21,000",
+        "label": "Prisoners freed at Buchenwald on 11 April"
+      },
+      {
+        "value": "≈ 60,000",
+        "label": "Prisoners found at Bergen-Belsen on 15 April; about 13,000 of them died in the following weeks"
+      },
+      {
+        "value": "≈ 2.5 million",
+        "label": "Soviet soldiers committed to the Berlin operation from 16 April"
+      },
+      {
+        "value": "> 300,000",
+        "label": "German soldiers taken prisoner in the Ruhr pocket by 18 April"
+      },
+      {
+        "value": "46",
+        "label": "Nations represented when the San Francisco conference opened on 25 April (50 signed the Charter in June)"
+      }
     ],
     "whyItMatters": "April 1945 destroyed Hitler's Reich and changed the leadership of the world. The meeting of American and Soviet troops on the Elbe and the Red Army's capture of Berlin decided that Soviet power would reach deep into Central Europe. The liberation of the camps showed the world the scale of Nazi crimes and laid the moral foundations for the trials at Nuremberg. Roosevelt's death brought to power a new president who would soon have to decide how to use the atomic bomb and how to deal with Stalin. The founding conference of the United Nations opened even as the war raged on. And at Okinawa, the ferocity of Japanese resistance warned what an invasion of Japan would cost."
   },
@@ -159,30 +338,102 @@
       "12 Nisan'da Başkan Franklin D. Roosevelt Georgia'daki Warm Springs'te aniden öldü; Roosevelt'in diplomasisinden de atom bombası üretmeye yönelik gizli projeden de neredeyse hiç haberi olmayan Harry S. Truman başkan oldu. 25 Nisan'da aralarında Türkiye'nin de bulunduğu 46 ulusun delegeleri, Birleşmiş Milletler Şartı'nı hazırlayacak olan San Francisco konferansını açtı. Pasifik'te Amerikan birlikleri 1 Nisan'da Okinawa'ya çıktı; Yamato zırhlısı dönüşü olmayan bir görevde batırıldı ve kamikaze dalgaları filoyu vurdu. Japonya, Sovyetler Birliği'nin iki ülke arasındaki tarafsızlık paktını yenilemeyeceğini de öğrendi. Hollanda'da ise Müttefik bombardıman uçakları açlık çeken halka yiyecek atmaya başladı."
     ],
     "keyDates": [
-      { "date": "1945-04-01", "text": "Paskalya Pazarı: ABD 10. Ordusu Okinawa'nın batı kumsallarına çıkar ve neredeyse hiç direnişle karşılaşmadan 60.000 kadar askeri karaya indirir. Almanya'da Amerikan orduları Lippstadt'ta Ruhr çevresindeki çemberi kapatır." },
-      { "date": "1945-04-04", "text": "Amerikan birlikleri Buchenwald'ın yan kampı Ohrdruf'a ulaşır; bu, ABD kuvvetlerinin kurtardığı ilk Nazi kampıdır." },
-      { "date": "1945-04-05", "text": "Molotov, Japon büyükelçiye Sovyetler Birliği'nin Sovyet-Japon Tarafsızlık Paktı'nı yenilemeyeceğini bildirir. Tokyo'da Başbakan Koiso'nun hükümeti istifa eder." },
-      { "date": "1945-04-06", "text": "Yüzlerce Japon uçağı Okinawa açıklarındaki filoya ilk toplu kamikaze saldırısını düzenler. Yamato zırhlısı dönüşü olmayan bir göreve çıkar." },
-      { "date": "1945-04-07", "text": "Amerikan uçak gemisi uçakları Yamato'yu Kyushu'nun güneybatısında batırır; mürettebatından 3.000 kadarı ölür. Amiral Suzuki Kantaro Japonya başbakanı olur." },
-      { "date": "1945-04-09", "text": "Königsberg Kızıl Ordu'ya teslim olur. Flossenbürg'de ilahiyatçı Dietrich Bonhoeffer ve Amiral Wilhelm Canaris direnişe katıldıkları için idam edilir. İtalya'da Müttefiklerin bahar taarruzu başlar." },
-      { "date": "1945-04-11", "text": "ABD 3. Ordusu'nun birlikleri, tutsakların gizli örgütünün yönetimi çoktan ele aldığı Buchenwald'a ulaşır; 21.000 kadar tutsak kurtarılır. ABD 9. Ordusu Magdeburg yakınında Elbe'ye varır." },
-      { "date": "1945-04-12", "text": "Başkan Roosevelt Georgia'daki Warm Springs'te ölür; Harry S. Truman aynı akşam Beyaz Saray'da yemin eder. Eisenhower, Bradley ve Patton Ohrdruf'u ziyaret eder." },
-      { "date": "1945-04-13", "text": "Viyana Kızıl Ordu'nun eline geçer. Gardelegen'de SS'ler ve yerel yardımcıları, Amerikan birlikleri gelmeden hemen önce 1.000'i aşkın kamp tutsağını katleder." },
-      { "date": "1945-04-15", "text": "İngiliz birlikleri Bergen-Belsen'e girer; açlıktan tükenmiş 60.000 kadar tutsak ve binlerce gömülmemiş ölüyle karşılaşır. Edward R. Murrow Buchenwald'dan yaptığı haberi yayımlar." },
-      { "date": "1945-04-16", "text": "Berlin'e yönelik Sovyet taarruzu başlar: Jukov Oder üzerindeki Seelow Tepeleri'ne saldırır, Konev Neisse'yi geçer." },
-      { "date": "1945-04-18", "text": "Ruhr cebindeki Alman kuvvetleri teslim olur; 300.000'i aşkın asker esir alınır. Savaş muhabiri Ernie Pyle, Okinawa yakınındaki Ie Şima adasında öldürülür." },
-      { "date": "1945-04-19", "text": "Amerikan birlikleri Leipzig'i alır. BBC, Richard Dimbleby'nin Bergen-Belsen'den gönderdiği haberi yayımlar." },
-      { "date": "1945-04-20", "text": "Hitler 56. doğum gününde sığınağın dışındaki son görünümünde Hitler Gençliği'nden çocuklara madalya takar. Sovyet topçusu Berlin'i dövmeye başlar; Amerikan birlikleri Nürnberg'i alır." },
-      { "date": "1945-04-21", "text": "Polonyalı, İtalyan ve Amerikan birlikleri Bologna'yı kurtarır. Sovyet kuvvetleri Berlin'in dış mahallelerine ulaşır." },
-      { "date": "1945-04-22", "text": "Fırtınalı bir askerî toplantıda Hitler savaşın kaybedildiğini kabul eder ve sonuna kadar Berlin'de kalacağını açıklar." },
-      { "date": "1945-04-23", "text": "Göring bir telgrafla yönetimi devralmayı önerince Hitler onu bütün görevlerinden alır. Washington'da Truman, Molotov'a Sovyetlerin Polonya konusundaki anlaşmalara uyması gerektiğini sert bir dille söyler." },
-      { "date": "1945-04-25", "text": "Amerikan ve Sovyet birlikleri Elbe üzerinde Strehla'da ve Torgau'da buluşarak Almanya'yı ikiye böler. Berlin kuşatılmıştır." },
-      { "date": "1945-04-25", "text": "Birleşmiş Milletler Uluslararası Örgüt Konferansı San Francisco'da açılır. Kuzey İtalya'da partizanların genel ayaklanması başlar." },
-      { "date": "1945-04-27", "text": "İtalyan partizanlar Mussolini'yi Como Gölü kıyısındaki Dongo'da yakalar. Viyana'da Karl Renner başkanlığındaki geçici hükümet Avusturya'nın bağımsızlığının yeniden kurulduğunu ilan eder." },
-      { "date": "1945-04-28", "text": "Mussolini ve Clara Petacci partizanlarca idam edilir. Hitler, Himmler'in gizlice Batılı Müttefiklere teslim olmayı önerdiğini öğrenir." },
-      { "date": "1945-04-29", "text": "Hitler sığınakta Eva Braun ile evlenir ve Amiral Dönitz'i halefi ilan eden siyasi vasiyetini yazdırır. Mussolini ile Petacci'nin cesetleri Milano'daki Piazzale Loreto'da teşhir edilir." },
-      { "date": "1945-04-29", "text": "ABD birlikleri Dachau'yu kurtarır. Caserta'da Alman temsilciler İtalya'daki bütün Alman kuvvetlerinin 2 Mayıs'ta yürürlüğe girecek teslimiyetini imzalar. Müttefik uçakları açlık çeken batı Hollanda'ya yiyecek atmaya başlar." },
-      { "date": "1945-04-30", "text": "Hitler ve Eva Braun, Führer sığınağında kendi canlarına kıyar. O akşam geç saatte Sovyet askerleri Reichstag'ın çatısına kızıl bayrak diker. Sovyet birlikleri Ravensbrück'e ulaşır, Amerikan birlikleri Münih'e girer." }
+      {
+        "date": "1945-04-01",
+        "text": "Paskalya Pazarı: ABD 10. Ordusu Okinawa'nın batı kumsallarına çıkar ve neredeyse hiç direnişle karşılaşmadan 60.000 kadar askeri karaya indirir. Almanya'da Amerikan orduları Lippstadt'ta Ruhr çevresindeki çemberi kapatır."
+      },
+      {
+        "date": "1945-04-04",
+        "text": "Amerikan birlikleri Buchenwald'ın yan kampı Ohrdruf'a ulaşır; bu, ABD kuvvetlerinin kurtardığı ilk Nazi kampıdır."
+      },
+      {
+        "date": "1945-04-05",
+        "text": "Molotov, Japon büyükelçiye Sovyetler Birliği'nin Sovyet-Japon Tarafsızlık Paktı'nı yenilemeyeceğini bildirir. Tokyo'da Başbakan Koiso'nun hükümeti istifa eder."
+      },
+      {
+        "date": "1945-04-06",
+        "text": "Yüzlerce Japon uçağı Okinawa açıklarındaki filoya ilk toplu kamikaze saldırısını düzenler. Yamato zırhlısı dönüşü olmayan bir göreve çıkar."
+      },
+      {
+        "date": "1945-04-07",
+        "text": "Amerikan uçak gemisi uçakları Yamato'yu Kyushu'nun güneybatısında batırır; mürettebatından 3.000 kadarı ölür. Amiral Suzuki Kantaro Japonya başbakanı olur."
+      },
+      {
+        "date": "1945-04-09",
+        "text": "Königsberg Kızıl Ordu'ya teslim olur. Flossenbürg'de ilahiyatçı Dietrich Bonhoeffer ve Amiral Wilhelm Canaris direnişe katıldıkları için idam edilir. İtalya'da Müttefiklerin bahar taarruzu başlar."
+      },
+      {
+        "date": "1945-04-11",
+        "text": "ABD 3. Ordusu'nun birlikleri, tutsakların gizli örgütünün yönetimi çoktan ele aldığı Buchenwald'a ulaşır; 21.000 kadar tutsak kurtarılır. ABD 9. Ordusu Magdeburg yakınında Elbe'ye varır."
+      },
+      {
+        "date": "1945-04-12",
+        "text": "Başkan Roosevelt Georgia'daki Warm Springs'te ölür; Harry S. Truman aynı akşam Beyaz Saray'da yemin eder. Eisenhower, Bradley ve Patton Ohrdruf'u ziyaret eder."
+      },
+      {
+        "date": "1945-04-13",
+        "text": "Viyana Kızıl Ordu'nun eline geçer. Gardelegen'de SS'ler ve yerel yardımcıları, Amerikan birlikleri gelmeden hemen önce 1.000'i aşkın kamp tutsağını katleder."
+      },
+      {
+        "date": "1945-04-15",
+        "text": "İngiliz birlikleri Bergen-Belsen'e girer; açlıktan tükenmiş 60.000 kadar tutsak ve binlerce gömülmemiş ölüyle karşılaşır. Edward R. Murrow Buchenwald'dan yaptığı haberi yayımlar."
+      },
+      {
+        "date": "1945-04-16",
+        "text": "Berlin'e yönelik Sovyet taarruzu başlar: Jukov Oder üzerindeki Seelow Tepeleri'ne saldırır, Konev Neisse'yi geçer."
+      },
+      {
+        "date": "1945-04-18",
+        "text": "Ruhr cebindeki Alman kuvvetleri teslim olur; 300.000'i aşkın asker esir alınır. Savaş muhabiri Ernie Pyle, Okinawa yakınındaki Ie Şima adasında öldürülür."
+      },
+      {
+        "date": "1945-04-19",
+        "text": "Amerikan birlikleri Leipzig'i alır. BBC, Richard Dimbleby'nin Bergen-Belsen'den gönderdiği haberi yayımlar."
+      },
+      {
+        "date": "1945-04-20",
+        "text": "Hitler 56. doğum gününde sığınağın dışındaki son görünümünde Hitler Gençliği'nden çocuklara madalya takar. Sovyet topçusu Berlin'i dövmeye başlar; Amerikan birlikleri Nürnberg'i alır."
+      },
+      {
+        "date": "1945-04-21",
+        "text": "Polonyalı, İtalyan ve Amerikan birlikleri Bologna'yı kurtarır. Sovyet kuvvetleri Berlin'in dış mahallelerine ulaşır."
+      },
+      {
+        "date": "1945-04-22",
+        "text": "Fırtınalı bir askerî toplantıda Hitler savaşın kaybedildiğini kabul eder ve sonuna kadar Berlin'de kalacağını açıklar."
+      },
+      {
+        "date": "1945-04-23",
+        "text": "Göring bir telgrafla yönetimi devralmayı önerince Hitler onu bütün görevlerinden alır. Washington'da Truman, Molotov'a Sovyetlerin Polonya konusundaki anlaşmalara uyması gerektiğini sert bir dille söyler."
+      },
+      {
+        "date": "1945-04-25",
+        "text": "Amerikan ve Sovyet birlikleri Elbe üzerinde Strehla'da ve Torgau'da buluşarak Almanya'yı ikiye böler. Berlin kuşatılmıştır."
+      },
+      {
+        "date": "1945-04-25",
+        "text": "Birleşmiş Milletler Uluslararası Örgüt Konferansı San Francisco'da açılır. Kuzey İtalya'da partizanların genel ayaklanması başlar."
+      },
+      {
+        "date": "1945-04-27",
+        "text": "İtalyan partizanlar Mussolini'yi Como Gölü kıyısındaki Dongo'da yakalar. Viyana'da Karl Renner başkanlığındaki geçici hükümet Avusturya'nın bağımsızlığının yeniden kurulduğunu ilan eder."
+      },
+      {
+        "date": "1945-04-28",
+        "text": "Mussolini ve Clara Petacci partizanlarca idam edilir. Hitler, Himmler'in gizlice Batılı Müttefiklere teslim olmayı önerdiğini öğrenir."
+      },
+      {
+        "date": "1945-04-29",
+        "text": "Hitler sığınakta Eva Braun ile evlenir ve Amiral Dönitz'i halefi ilan eden siyasi vasiyetini yazdırır. Mussolini ile Petacci'nin cesetleri Milano'daki Piazzale Loreto'da teşhir edilir."
+      },
+      {
+        "date": "1945-04-29",
+        "text": "ABD birlikleri Dachau'yu kurtarır. Caserta'da Alman temsilciler İtalya'daki bütün Alman kuvvetlerinin 2 Mayıs'ta yürürlüğe girecek teslimiyetini imzalar. Müttefik uçakları açlık çeken batı Hollanda'ya yiyecek atmaya başlar."
+      },
+      {
+        "date": "1945-04-30",
+        "text": "Hitler ve Eva Braun, Führer sığınağında kendi canlarına kıyar. O akşam geç saatte Sovyet askerleri Reichstag'ın çatısına kızıl bayrak diker. Sovyet birlikleri Ravensbrück'e ulaşır, Amerikan birlikleri Münih'e girer."
+      }
     ],
     "sections": [
       {
@@ -190,8 +441,8 @@
         "heading": "Okinawa: Pasifik'in Son Büyük Muharebesi",
         "paragraphs": [
           "1 Nisan'da, Paskalya Pazarı günü, Pasifik savaşının en büyük amfibi harekâtı başladı. Korgeneral Simon Bolivar Buckner Jr. komutasındaki ABD 10. Ordusu, yaklaşık 1.300 geminin taşıdığı 180.000 kadar kara askeri ve deniz piyadesinden oluşan bir çıkarma kuvvetiyle Okinawa'nın batı kıyısındaki Hagushi kumsallarına çıktı. Amerikalıları şaşkına çeviren biçimde neredeyse hiç direnişle karşılaşılmadı: İlk gün yaklaşık 60.000 asker karaya çıktı ve yakındaki iki hava alanı birkaç saat içinde ele geçirildi. Japon komutan Korgeneral Mitsuru Uşijima, Okinawalı askerler ve işçi birlikleri de dahil yaklaşık 100.000 kişilik kuvvetinin büyük kısmını adanın güneyindeki tahkimli hatlara çekmişti.",
-          "Tuzak kısa sürede ortaya çıktı. Deniz piyadeleri nisan sonuna kadar adanın engebeli kuzeyini temizlerken güneye ilerleyen kara tümenleri Şuri Hattı'na çarptı: eski Şuri kraliyet kalesinin çevresindeki sırtlara ve kireçtaşı tepelere oyulmuş bir mağara, tünel ve sığınak labirenti. Kakazu Sırtı gibi yerler için verilen muharebeler, birkaç yüz metrelik toprak parçası uğruna binlerce kayba mal oldu. Yağmurlar savaş alanını çamur deryasına çevirdi. 18 Nisan'da Kuzey Afrika'da ve Avrupa'da sıradan askerleri anlatan sevilen Amerikalı savaş muhabiri Ernie Pyle, küçük Ie Şima adasında bir Japon makineli tüfekçisi tarafından öldürüldü.",
-          "Denizde Japonlar savaşın en büyük intihar hava kampanyasıyla karşılık verdi. 6 Nisan'dan itibaren “kikusui” (“sulara düşmüş krizantemler”) adı verilen kamikaze dalgaları Okinawa açıklarındaki gemilere, özellikle ana filodan uzakta radar gözcülüğü yapan muhriplere saldırdı. Yalnızca ilk saldırıda birkaç gemi batırıldı, pek çoğu hasar gördü; hazirana kadar bu türden on toplu akın daha yapılacaktı. Çoğu birkaç ay önce askere alınmış öğrenciler olan genç pilotlar, hedeflerine ancak ulaşabilecekleri kadar kısa bir eğitimle ölüme gönderildi.",
+          "Tuzak kısa sürede ortaya çıktı. Deniz piyadeleri nisan sonuna kadar adanın engebeli kuzeyini temizlerken güneye ilerleyen kara tümenleri Şuri Hattı'na çarptı: eski Şuri kraliyet kalesinin çevresindeki sırtlara ve kireçtaşı tepelere oyulmuş bir mağara, tünel ve sığınak labirenti. Kakazu Sırtı gibi yerler için verilen muharebeler, birkaç yüz metrelik toprak parçası uğruna binlerce kayba mal oldu. Yağmurlar savaş alanını çamur deryasına çevirdi. 18 Nisan'da Kuzey Afrika'da ve Avrupa'da sıradan askerleri anlatan sevilen Amerikalı savaş muhabiri Ernie Pyle, küçük Ie Şima adasında Japon ateşiyle öldürüldü.",
+          "Denizde Japonlar savaşın en büyük intihar hava kampanyasıyla karşılık verdi. 6 Nisan'dan itibaren “kikusui” (“suda yüzen krizantemler”) adı verilen kamikaze dalgaları Okinawa açıklarındaki gemilere, özellikle ana filodan uzakta radar gözcülüğü yapan muhriplere saldırdı. Yalnızca ilk saldırıda birkaç gemi batırıldı, pek çoğu hasar gördü; hazirana kadar bu türden on toplu akın daha yapılacaktı. Çoğu birkaç ay önce askere alınmış öğrenciler olan genç pilotlar, hedeflerine ancak ulaşabilecekleri kadar kısa bir eğitimle ölüme gönderildi.",
           "Yaklaşık 450.000 kişilik Okinawa sivil halkı iki ateş arasında kaldı. Pek çoğuna Japon propagandası, Amerikalıların kendilerine işkence edip öldüreceğini söylemişti. Mart ayının son günlerinde Kerama Adaları'nda yüzlerce sivil, Japon askerlerinin kışkırttığı toplu intiharlarda hayatını kaybetti; benzer ölümler Okinawa'nın kendisinde de yaşandı. Binlerce Okinawalı işçi olarak zorla çalıştırıldı; kız ve erkek öğrenciler hemşire ve haberci olarak seferber edildi. Japon stratejisi bir yıpratma stratejisiydi: Okinawa'nın fethini öyle pahalıya mal etmek ki ABD, Japonya'nın ana adalarına çıkarma yapmadan önce duraksasın."
         ]
       },
@@ -220,7 +471,7 @@
         "paragraphs": [
           "Müttefikler ilerledikçe kamplara girdiler. 4 Nisan'da Amerikan birlikleri Buchenwald'ın yan kampı Ohrdruf'a ulaştı; orada kısa süre önce öldürülmüş tutsakların cesetlerini ve iskelete dönmüş hayatta kalanları buldular. 12 Nisan'da Eisenhower, Bradley ve Patton kampı gezdi. Eisenhower General George Marshall'a gördüklerinin “tarifi imkânsız” olduğunu yazdı; mümkün olduğunca çok askerin kampları kendi gözüyle görmesini emretti ki hiç kimse bu kanıtları propaganda diye bir kenara atamasın. Kongre üyelerinin ve gazetecilerin de tanık olmaları için uçakla getirilmesini istedi.",
           "11 Nisan'da Amerikan birlikleri Weimar yakınındaki, Almanya'nın en eski ve en büyük toplama kamplarından biri olan Buchenwald'a vardı. SS kaçarken kamptaki tutsakların gizli örgütü yönetimi ele aldı; aralarında yüzlerce çocuk ve 16 yaşındaki Elie Wiesel'in de bulunduğu yaklaşık 21.000 tutsak özgürlüğüne kavuştu. Birkaç gün sonra yerel Amerikan komutanları, Goethe'nin ve Schiller'in şehri Weimar'dan yaklaşık bin kişiyi, evlerinin birkaç kilometre ötesinde neler yapıldığını görmeleri için kampı dolaşmaya mecbur etti. Kampı ziyaret eden CBS muhabiri Edward R. Murrow, 15 Nisan'da Amerikalı dinleyicilerine gördüklerinin çoğunu anlatacak söz bulamadığını söyledi.",
-          "15 Nisan'da İngiliz birlikleri yerel bir ateşkes çerçevesinde Bergen-Belsen'e girdi. Çoğu açlıktan tükenmiş ve pek çoğu tifüse yakalanmış 60.000 kadar tutsak ile binlerce gömülmemiş ölü buldular. Büyük bir tıbbi yardım çabasına rağmen, kurtarılamayacak kadar zayıf düşmüş 13.000 kadar insan kurtuluşu izleyen haftalarda öldü. BBC'den Richard Dimbleby 19 Nisan'da yayımlanan ve İngiliz dinleyicileri sarsan bir haberle manzarayı anlattı. Belsen'den gelen, buldozerlerin cesetleri toplu mezarlara ittiğini gösteren film ve fotoğraflar, İngiliz kamuoyunun Nazi kamplarını onlarca yıl boyunca tanıdığı görüntüler oldu.",
+          "15 Nisan'da İngiliz birlikleri yerel bir ateşkes çerçevesinde Bergen-Belsen'e girdi. Çoğu açlıktan tükenmiş ve pek çoğu tifüse yakalanmış 60.000 kadar tutsak ile binlerce gömülmemiş ölü buldular. Büyük bir tıbbi yardım çabasına rağmen, kurtarılamayacak kadar zayıf düşmüş 13.000 kadar insan kurtuluşu izleyen haftalarda öldü. BBC'den Richard Dimbleby 19 Nisan'da yayımlanan ve İngiliz dinleyicileri sarsan bir haberle manzarayı anlattı. Belsen'den gelen, ölülerin toplu mezarlara gömülüşünü gösteren film ve fotoğraflar, İngiliz kamuoyunun Nazi kamplarını onlarca yıl boyunca tanıdığı görüntüler oldu.",
           "SS öldürmeyi bırakmamıştı. Müttefik birlikleri yaklaşırken on binlerce tutsak Buchenwald'dan, Flossenbürg'den, Sachsenhausen'den ve başka kamplardan yeni ölüm yürüyüşlerine sürüldü; yalnızca Sachsenhausen'den, Sovyetler gelmeden kısa süre önce 30.000 kadar tutsak kuzeybatıya yürütüldü. Savaşın son haftalarında binlerce kişi daha, çoğu zaman Alman köylülerinin gözü önünde, yollarda can verdi. 13 Nisan'da Saksonya-Anhalt'taki Gardelegen'de SS'ler ve yerel yardımcıları, Amerikalıların gelişinden bir gün önce 1.000'i aşkın tutsağı katletti. Sovyet birlikleri Berlin yakınındaki Sachsenhausen'i 22 Nisan'da, kadınlar kampı Ravensbrück'ü ise 30 Nisan'da kurtardı; Amerikan birlikleri 23 Nisan'da Flossenbürg'e ulaştı.",
           "29 Nisan'da Amerikan askerleri, 1933'te açılan ilk toplama kampı olan Münih yakınındaki Dachau'yu kurtardı. Kampın dışında Buchenwald'dan getirilmiş tutsakların cesetleriyle dolu bir yük vagonu dizisi buldular; içeride ise Avrupa'nın dört bir yanından gelmiş 30.000 kadar hayatta kalan vardı. Yıllar boyunca kampın tutsakları arasında çoğu Polonyalı Katolik rahip olan binlerce din adamı da bulunmuştu. Gördükleri karşısında öfkeden kuduran bazı Amerikan askerleri teslim olmuş SS muhafızlarını öldürdü. Nisan 1945'teki bu keşifler, Nazi suçlarını Batı kamuoyunun zihnine kazıdı ve ardından Nürnberg'de görülecek savaş suçları davalarının zeminini hazırladı."
         ]
@@ -229,10 +480,10 @@
         "theater": "europe-east",
         "heading": "Berlin Muharebesi",
         "paragraphs": [
-          "Stalin, Berlin'i Kızıl Ordu'nun ve hem de çabucak almasında kararlıydı. Eisenhower'a Berlin'in eski önemini yitirdiğini söylerken iki önde gelen mareşali Jukov ile Konev'e iki haftadan kısa sürede bir taarruz hazırlamalarını emretti ve oraya ilk kimin varacağı konusunda onları birbiriyle yarıştırdı. Son muharebe için Kızıl Ordu yaklaşık 2,5 milyon asker, 6.000'i aşkın tank ve kundağı motorlu top ile on binlerce top ve havan topladı. Karşısında General Gotthard Heinrici'nin Vistül Ordular Grubu'nun belki çeyrek milyon askeri vardı; bunların çoğu eğitimsiz gençler ile Volkssturm'un yaşlı adamlarıydı.",
+          "Stalin, Berlin'i Kızıl Ordu'nun ve hem de çabucak almasında kararlıydı. Eisenhower'a Berlin'in eski önemini yitirdiğini söylerken iki önde gelen mareşali Jukov ile Konev'e iki haftadan kısa sürede bir taarruz hazırlamalarını emretti ve oraya ilk kimin varacağı konusunda onları birbiriyle yarıştırdı. Son muharebe için Kızıl Ordu yaklaşık 2,5 milyon asker, 6.000'i aşkın tank ve kundağı motorlu top ile on binlerce top ve havan topladı. General Gotthard Heinrici'nin Vistül Ordular Grubu ile komşu birliklerdeki Alman savunucular sayıca kat kat azdı; çoğu da eğitimsiz gençler ile Volkssturm'un yaşlı adamlarıydı.",
           "Taarruz 16 Nisan'da şafaktan önce muazzam bir topçu ateşiyle başladı. Jukov savunucuların gözlerini kamaştırmak için yüzü aşkın projektör yaktırdı; ama ışık duman ve tozdan yansıyarak, Oder bataklıklarına bakan bir sırt olan Seelow Tepeleri'ndeki Alman topçularının Sovyet askerlerini seçmesine yardım etti. Heinrici adamlarını topçu ateşinden hemen önce ön hattan geri çekmişti; Sovyetler üç gün süren umutsuz çarpışmalarda on binlerce kayıp verdi. Daha güneyde Konev'in kuvvetleri sis perdeleri arkasında Neisse'yi geçip daha hızlı yarma yaptı; Stalin de ona tank ordularını kuzeye, Berlin'e çevirme izni verdi.",
-          "19 Nisan'da Alman cephesi yarılmıştı. Hitler'in doğum günü olan 20 Nisan'da Sovyet topları şehri dövmeye başladı; ertesi gün Sovyet birlikleri dış mahallelere ulaştı. 25 Nisan'da iki cephe Berlin'in batısında birleşerek başkenti kuşattı; şehirde iki milyon kadar sivil mahzenlere ve metro istasyonlarına sığınmıştı. Şehrin güneydoğusunda Alman 9. Ordusu'nun büyük kısmı, kaçmaya çalışan binlerce sivil ile birlikte Halbe çevresindeki ormanlarda kıstırılıp yok edildi. Hitler'in Berlin'i kurtaracağını hayal ettiği General Walther Wenck'in 12. Ordusu ise ancak hayatta kalanların bir kısmının batıya, Elbe'ye kaçmasına yardım edecek kadar ilerleyebildi.",
-          "Şehrin içinde Sovyet hücum grupları tanklar, ağır toplar ve alev silahlarıyla blok blok ilerlerken savunucular —Wehrmacht birlikleri, yabancı gönüllüler de dahil SS'ler, Hitler Gençliği ve Volkssturm— harabeler arasında savaşmayı sürdürdü. Ele geçirdikleri semtlerde Sovyet askerleri Alman kadınlarına ve kızlarına, şehri onlarca yıl boyunca rahatsız edecek bir ölçekte toplu tecavüzler uyguladı. 30 Nisan'da 150. ve 171. Tüfek Tümenleri, Stalin'in zaferin simgesi olarak seçtiği yanık parlamento binası Reichstag'a saldırdı; o akşam geç saatte binanın içinde çarpışmalar sürerken çatısına kızıl bir bayrak dikildi.",
+          "19 Nisan'da Alman cephesi yarılmıştı. Hitler'in doğum günü olan 20 Nisan'da Sovyet topları şehri dövmeye başladı; ertesi gün Sovyet birlikleri dış mahallelere ulaştı. 25 Nisan'da iki cephe Berlin'in batısında birleşerek başkenti kuşattı; şehirde milyonlarca sivil mahzenlere ve metro istasyonlarına sığınmıştı. Şehrin güneydoğusunda Alman 9. Ordusu'nun büyük kısmı, kaçmaya çalışan binlerce sivil ile birlikte Halbe çevresindeki ormanlarda kıstırılıp yok edildi. Hitler'in Berlin'i kurtaracağını hayal ettiği General Walther Wenck'in 12. Ordusu ise ancak hayatta kalanların bir kısmının batıya, Elbe'ye kaçmasına yardım edecek kadar ilerleyebildi.",
+          "Şehrin içinde Sovyet hücum grupları tanklar ve ağır toplarla blok blok ilerlerken savunucular —Wehrmacht birlikleri, yabancı gönüllüler de dahil SS'ler, Hitler Gençliği ve Volkssturm— harabeler arasında savaşmayı sürdürdü. Ele geçirdikleri semtlerde Sovyet askerleri Alman kadınlarına ve kızlarına, şehri onlarca yıl boyunca rahatsız edecek bir ölçekte toplu tecavüzler uyguladı. 30 Nisan'da 150. ve 171. Tüfek Tümenleri, Stalin'in zaferin simgesi olarak seçtiği yanık parlamento binası Reichstag'a saldırdı; o akşam geç saatte binanın içinde çarpışmalar sürerken çatısına kızıl bir bayrak dikildi.",
           "Doğu Cephesi'nin başka kesimlerinde Kızıl Ordu fetihlerini tamamlıyordu. Doğu Prusya'nın başkenti Königsberg şiddetli bir saldırının ardından 9 Nisan'da teslim oldu. Viyana bir haftalık sokak çarpışmalarından sonra 13 Nisan'da düştü; 27 Nisan'da da Sovyet onayıyla kurulan ve kıdemli Sosyal Demokrat Karl Renner'in başkanlık ettiği geçici hükümet, Avusturya'nın Almanya'dan bağımsızlığının yeniden kurulduğunu ilan etti. Bir Sosyal Demokratın başkanlık ettiği ama komünistleri de içeren bu yeni Avusturya hükümeti, o yılın ilerleyen aylarında dört işgalci güç tarafından tanınacaktı. Baltık'tan Adriyatik'e kadar Sovyet gücü artık Avrupa'nın kalbinde duruyordu."
         ]
       },
@@ -241,9 +492,9 @@
         "heading": "Sığınakta Alacakaranlık",
         "paragraphs": [
           "Hitler son haftalarını Reich Başbakanlığı'nın bahçesinin altındaki beton bir sığınak olan Führerbunker'de geçirdi. 56. doğum günü olan 20 Nisan'da Nazi liderleri onu kutlamaya geldi; ardından Himmler, Göring ve Speer de dahil çoğu şehirden ayrıldı. Hitler, Başbakanlık bahçesinde Sovyetlere karşı savaşmış Hitler Gençliği'nden bir sıra çocuğa madalya taktı; bu, filme alındığı son görüntüsüydü. 22 Nisan'daki fırtınalı askerî toplantıda çöktü, kendisine ihanet ettiğini söylediği generallere öfke kustu, savaşın kaybedildiğini kabul etti ve sonuna kadar Berlin'de kalacağını açıkladı.",
-          "Yakın adamları onu artık terk ediyordu. 23 Nisan'da Bavyera'daki Hermann Göring, Hitler Berlin'de mahsur kaldığına göre Reich'ın yönetimini kendisinin devralıp devralmayacağını soran bir telgraf gönderdi; Martin Bormann'ın kışkırtmasıyla Hitler onu bütün görevlerinden aldı ve tutuklattı. 28 Nisan'da haber ajansları, Heinrich Himmler'in İsveç Kızılhaçı'ndan Kont Folke Bernadotte aracılığıyla Batılı Müttefiklere gizlice teslim olmayı önerdiğini duyurdu. Hitler bu “en utanç verici ihanet”e öfkeyle karşılık verdi ve Himmler'i partiden ihraç etti; Himmler'in sığınaktaki irtibat subayı Hermann Fegelein idam edildi.",
+          "Yakın adamları onu artık terk ediyordu. 23 Nisan'da Bavyera'daki Hermann Göring, Hitler Berlin'de mahsur kaldığına göre Reich'ın yönetimini kendisinin devralıp devralmayacağını soran bir telgraf gönderdi; Martin Bormann'ın kışkırtmasıyla Hitler onu bütün görevlerinden aldı ve tutuklattı. 28 Nisan'da haber ajansları, Heinrich Himmler'in İsveç Kızılhaçı'ndan Kont Folke Bernadotte aracılığıyla Batılı Müttefiklere gizlice teslim olmayı önerdiğini duyurdu. Hitler bu ihanete öfkeyle karşılık verdi ve Himmler'i partiden ihraç etti; Himmler'in sığınaktaki irtibat subayı Hermann Fegelein idam edildi.",
           "29 Nisan'ın ilk saatlerinde Hitler uzun süredir birlikte olduğu Eva Braun ile evlendi. Ardından siyasi vasiyetini sekreteri Traudl Junge'ye yazdırdı. Vasiyette kendi başlattığı savaşın suçunu Yahudilere yükledi, Büyükamiral Karl Dönitz'i Reich Cumhurbaşkanı, Joseph Goebbels'i şansölye olarak atadı ve Göring ile Himmler'i partiden ihraç etti. Sonuna kadar hiçbir pişmanlık göstermedi; haleflerine, Holokost'u doğuran saplantısı olan Yahudilere karşı mücadeleyi sürdürmelerini buyurdu. Vasiyetin kopyaları, kuşatılmış şehirden gizlice çıkmaya çalışacak kuryelere verildi. Altı çocuklarıyla birlikte sığınağa taşınmış olan Joseph Goebbels ve eşi Magda da onun kaderini paylaşmaya karar vermişti.",
-          "30 Nisan öğleden sonra, Sovyet birlikleri yalnızca birkaç yüz metre ötedeyken Hitler ve Eva Braun sığınakta kendi canlarına kıydı. Hitler'in talimatı üzerine cesetleri Başbakanlık bahçesine taşınıp yakıldı. Başlattığı savaşta 60 milyon ya da daha fazla insan ölmüştü. Rejim ölümünü ancak ertesi akşam duyurdu ve o zaman bile, onun askerlerinin başında savaşırken düştüğünü söyleyerek yalan söyledi. Sovyet karşı istihbarat subayları sonradan kalıntıları buldu ve Hitler'i diş kayıtlarından teşhis etti; ama Stalin bu bulguyu yıllarca gizli tuttu ve Hitler'in kaçtığı yolundaki söylentileri besledi."
+          "30 Nisan öğleden sonra, Sovyet birlikleri yalnızca birkaç yüz metre ötedeyken Hitler ve Eva Braun sığınakta kendi canlarına kıydı. Hitler'in talimatı üzerine cesetleri Başbakanlık bahçesine taşınıp yakıldı. Başlattığı savaşta on milyonlarca insan ölmüştü. Rejim ölümünü ancak ertesi akşam duyurdu ve o zaman bile, onun askerlerinin başında savaşırken düştüğünü söyleyerek yalan söyledi. Sovyet karşı istihbarat subayları sonradan kalıntıları buldu ve Hitler'i diş kayıtlarından teşhis etti; ama Stalin bu bulguyu yıllarca gizli tuttu ve Hitler'in kaçtığı yolundaki söylentileri besledi."
         ]
       },
       {
@@ -252,7 +503,7 @@
         "paragraphs": [
           "İtalya'da Müttefikler son taarruzlarını 9 Nisan'da başlattı. İngiliz 8. Ordusu Romagna'nın nehirlerini aşarak sular altındaki tarlaların arasındaki dar bir kuru toprak şeridi olan Argenta Geçidi'ni zorlarken ABD 5. Ordusu 14 Nisan'da Apeninler'den dışarı taştı. Müttefik orduları olağanüstü çeşitlilikteydi: İngiliz, Amerikan, Polonyalı, Hintli, Yeni Zelandalı, Brezilyalı, Yahudi Tugayı ve İtalyan birlikleri harekâta katıldı. 21 Nisan'da Polonyalı ve İtalyan birlikler, ardından da Amerikalılar Bologna'ya girdi; birkaç gün içinde Müttefik zırhlıları Po Ovası boyunca Alpler'e doğru hızla ilerliyordu.",
           "25 Nisan'da Kuzey İtalya Ulusal Kurtuluş Komitesi genel ayaklanma çağrısı yaptı. Partizanlar Milano'da, Torino'da ve Cenova'da ayaklandı; çoğu zaman şehirlerini Müttefikler gelmeden kurtardılar. Cenova'daki Alman garnizonu onlara teslim oldu. O gün İtalya'da bugün hâlâ Kurtuluş Günü olarak kutlanır. İzleyen günlerde, tarihçilerin binlerce can aldığını tahmin ettiği bir yargısız infaz ve intikam dalgasında pek çok faşist ve işbirlikçi öldürüldü. Kuzeydeki şehirlere giren Müttefik birlikleri çoğu zaman buraları partizan komitelerinin yönettiğini gördü; bu komiteler izleyen haftalarda yönetimi Müttefik askerî hükümetine devretti.",
-          "Alman destekli İtalyan Sosyal Cumhuriyeti'nin başındaki Mussolini, Milano'dan ayrılıp bir Alman konvoyuyla kuzeye kaçmaya çalıştı. 27 Nisan'da partizanlar konvoyu Como Gölü kıyısındaki Dongo'da durdurdu ve üzerindeki Alman üniformasına rağmen onu tanıdı. Ertesi gün Mussolini, sevgilisi Clara Petacci ile birlikte Giulino di Mezzegra köyü yakınında partizanlarca idam edildi. 29 Nisan'da cesetleri, öteki faşist liderlerinkilerle birlikte, Alman destekli kuvvetlerin Ağustos 1944'te on beş partizanı idam ettiği Milano'daki Piazzale Loreto'da baş aşağı asıldı. Kalabalıklar, İtalya'yı yirmi yıl yönetmiş adamı yuhalamaya geldi.",
+          "Alman destekli İtalyan Sosyal Cumhuriyeti'nin başındaki Mussolini, Milano'dan ayrılıp bir Alman konvoyuyla kuzeye kaçmaya çalıştı. 27 Nisan'da partizanlar konvoyu Como Gölü kıyısındaki Dongo'da durdurdu ve üzerindeki Alman üniformasına rağmen onu tanıdı. Ertesi gün Mussolini, sevgilisi Clara Petacci ile birlikte Giulino di Mezzegra köyü yakınında partizanlarca idam edildi. 29 Nisan'da cesetleri, öteki faşist liderlerinkilerle birlikte, Alman destekli kuvvetlerin Ağustos 1944'te on beş partizanı idam ettiği Milano'daki Piazzale Loreto'da teşhir edildi. Kalabalıklar, İtalya'yı yirmi yıl yönetmiş adamı yuhalamaya geldi.",
           "Bu arada martta İsviçre'de başlayan gizli temaslar meyvesini verdi. 29 Nisan'da Napoli yakınındaki Caserta Kraliyet Sarayı'nda bulunan Müttefik karargâhında, İtalya'daki Alman komutanı General Heinrich von Vietinghoff'un ve SS generali Karl Wolff'un temsilcileri İtalya ve batı Avusturya'daki bütün Alman kuvvetlerinin 2 Mayıs'ta yürürlüğe girecek kayıtsız şartsız teslimiyetini imzaladı. Teslimiyet, Alman komutanlığındaki son dakika tereddütlerinin ardından 2 Mayıs öğleden sonra yürürlüğe girdi ve yüz binlerce Alman askeri silahlarını bıraktı. Bu, savaşın ilk büyük Alman teslimiyetiydi ve Reich'ın son çöküşünden birkaç gün önce geldi."
         ]
       },
@@ -260,8 +511,8 @@
         "theater": "diplomacy",
         "heading": "Roosevelt Ölüyor, Birleşmiş Milletler Doğuyor",
         "paragraphs": [
-          "12 Nisan öğleden sonra Franklin D. Roosevelt, Georgia'daki Warm Springs'te kaldığı evde portresi yapılırken başının arkasında korkunç bir ağrı olduğunu söyledi ve yığıldı. Dördüncü döneminin dördüncü ayında, 63 yaşındayken saat 15.35'te beyin kanamasından öldü. ABD'ye Büyük Buhran boyunca ve savaşın neredeyse tamamında önderlik etmişti. Ölümüne bütün dünyada yas tutuldu; İngiltere'de Churchill Avam Kamarası'nda dünyanın “tanıdığımız en büyük Amerikalı dostu” kaybettiğini söyledi. Naaşı, demiryolu boyunca sessizce dizilmiş kalabalıkların önünden trenle Washington'a taşındı ve 15 Nisan'da New York'taki Hyde Park'ta, aile evinde toprağa verildi.",
-          "O akşam Başkan Yardımcısı Harry S. Truman, Beyaz Saray'da Yüksek Mahkeme Başkanı Harlan Stone'un önünde yemin etti. Missouri'nin eski senatörü Truman yalnızca 82 gündür başkan yardımcısıydı ve Roosevelt ona nadiren danışmıştı. İlk kabine toplantısından sonra Savaş Bakanı Henry Stimson ona, neredeyse inanılmaz güçte yeni bir silah geliştirmeye yönelik devasa bir projeden kısaca söz etti; 25 Nisan'da ise ABD'nin bir atom bombası yapmakta olduğunu ayrıntılarıyla anlattı. Ertesi gün Truman gazetecilere, ayın, yıldızların ve bütün gezegenlerin üzerine düştüğünü hissettiğini söyledi.",
+          "12 Nisan öğleden sonra Franklin D. Roosevelt, Georgia'daki Warm Springs'te kaldığı evde portresi yapılırken başının arkasında korkunç bir ağrı olduğunu söyledi ve yığıldı. Dördüncü dönemine başlayalı üç ay bile olmamışken, 63 yaşında, saat 15.35'te beyin kanamasından öldü. ABD'ye Büyük Buhran boyunca ve savaşın neredeyse tamamında önderlik etmişti. Ölümüne bütün dünyada yas tutuldu; İngiltere'de Churchill Avam Kamarası'nda dünyanın “tanıdığımız en büyük Amerikalı dostu” kaybettiğini söyledi. Naaşı, demiryolu boyunca sessizce dizilmiş kalabalıkların önünden trenle Washington'a taşındı ve 15 Nisan'da New York'taki Hyde Park'ta, aile evinde toprağa verildi.",
+          "O akşam Başkan Yardımcısı Harry S. Truman, Beyaz Saray'da Yüksek Mahkeme Başkanı Harlan Stone'un önünde yemin etti. Missouri'nin eski senatörü Truman yalnızca 82 gündür başkan yardımcısıydı ve Roosevelt ona nadiren danışmıştı. İlk kabine toplantısından sonra Savaş Bakanı Henry Stimson ona, neredeyse inanılmaz güçte yeni bir silah geliştirmeye yönelik devasa bir projeden kısaca söz etti; 25 Nisan'da ise ABD'nin bir atom bombası yapmakta olduğunu ayrıntılarıyla anlattı. Truman, başkanlıktaki ilk tam günü olan 13 Nisan'da gazetecilere ayın, yıldızların ve bütün gezegenlerin üzerine düştüğünü hissettiğini söylemişti.",
           "Truman, Moskova'ya karşı daha sert bir çizgi izleyeceğini çabucak gösterdi. 23 Nisan'da San Francisco yolunda Washington'a uğrayan Molotov'a, Sovyetler Birliği'nin Yalta'da Polonya konusunda verdiği sözleri tutması gerektiğini sert bir dille söyledi. Bu görüşme Soğuk Savaş'ın erken bir işareti olarak ünlendi; ama Truman'ın sonraki aylardaki politikası sözlerinden daha temkinliydi. Danışmanları bölünmüştü: Büyükelçi Averell Harriman sertlik öğütlerken Savaş Bakanı Stimson, Japonya'ya karşı savaş henüz kazanılmamışken Moskova ile kopuşa gidilmemesi uyarısında bulunuyordu. Aslında Stalin de Roosevelt'in ölümünden sonra önceki kararından dönmüş ve bir jest olarak Molotov'u San Francisco'ya göndermişti.",
           "Amerikan ve Sovyet askerlerinin Elbe'de buluştuğu 25 Nisan günü, Birleşmiş Milletler Uluslararası Örgüt Konferansı San Francisco'daki Savaş Anıtı Opera Binası'nda açıldı. Sonradan dört ülkenin daha katılacağı 46 ulusun delegeleri, 1944'te Dumbarton Oaks'ta hazırlanan önerilere ve Yalta'da varılan uzlaşmalara dayanan bir Şart üzerinde çalışmaya başladı. Polonya'nın temsili, büyük güçlerin veto hakkı ve küçük devletlerin hakları üzerine tartışmalar izleyen haftaları doldurdu; ama yeni bir dünya örgütünün doğacağından pek az kişi kuşku duyuyordu."
         ]
@@ -271,33 +522,185 @@
       "heading": "Türkiye: San Francisco ve Değişen Komşuluk",
       "paragraphs": [
         "Türkiye'nin şubattaki savaş ilanı artık meyvesini veriyordu. San Francisco konferansı 25 Nisan'da açıldığında Türkiye temsil edilen 46 ulus arasındaydı. Dışişleri Bakanı Hasan Saka'nın başkanlık ettiği Türk heyeti, Birleşmiş Milletler Şartı'nı hazırlayan komisyonların çalışmalarına katıldı. Savaş boyunca çatışmaların özenle dışında kalmış bir ülke için yeni dünya örgütünün kurucu üyesi olmak diplomatik bir başarıydı; Ankara bunun, büyük bir güçle karşı karşıya kalan orta boy bir devlet için bir güvence de olacağını umuyordu.",
-        "Türk hükümeti nisan başında 19 Mart tarihli Sovyet notasına yanıt vermiş ve yeni bir antlaşmaya ilişkin önerileri incelemeye hazır olduğunu bildirmişti. Moskova henüz ne istediğini söylemedi. Ama Türkiye'nin çevresindeki harita değişiyordu. Sovyet birlikleri Bulgaristan'da ve Romanya'daydı; Yugoslavya'yı Tito'nun komünist partizanları yönetiyordu; Yunanistan aralık çatışmalarının yaralarını sarmaya çalışıyor ve yeni bir iç çatışmayla karşı karşıya bulunuyordu; kuzey İran'da ise Sovyet kuvvetleri yerel ayrılıkçı hareketleri destekleyerek varlığını sürdürüyordu. 1918'den beri ilk kez Türkiye'nin kuzey ve batı komşuluğu büyük ölçüde Sovyet etkisi altındaydı.",
+        "Türk hükümeti nisan başında 19 Mart tarihli Sovyet notasına yanıt vermiş ve yeni bir antlaşmaya ilişkin önerileri incelemeye hazır olduğunu bildirmişti. Moskova henüz ne istediğini söylemedi. Ama Türkiye'nin çevresindeki harita değişiyordu. Sovyet birlikleri Bulgaristan'da ve Romanya'daydı; Yugoslavya'yı Tito'nun komünist partizanları yönetiyordu; Yunanistan aralık çatışmalarının yaralarını sarmaya çalışıyor ve yeni bir iç çatışmayla karşı karşıya bulunuyordu; 1941'den beri Sovyet birliklerinin işgalindeki kuzey İran'da ise Moskova nüfuzunu artırıyordu. Türkiye'nin kuzey ve batı komşuluğunun büyük kısmı artık Sovyet etkisi altındaydı.",
         "Roosevelt'in ölümü, Aralık 1943'teki Kahire Konferansı'nda Cumhurbaşkanı İnönü ile görüşmüş ve Türkiye'nin temkinliliğine anlayış göstermiş bir lideri de sahneden çekti. Truman Ankara için bilinmeyen bir isimdi. Bu haftalarda Türk yöneticileri, ABD'nin savaştan sonra Doğu Akdeniz'le ne ölçüde ilgileneceğine dair işaretleri yakından izledi. Yanıt ancak 1946 ve 1947'de gelecekti; Nisan 1945'te Türkiye yalnızca İngiltere ile eski ittifak antlaşmasına ve boyun eğmeme kararlılığına güvenebilirdi."
       ]
     },
     "voices": [
-      { "quote": "Gördüklerim tarifi imkânsız şeylerdi… Bu ziyareti, gelecekte bir gün bu iddiaları salt “propaganda” saymaya yönelik bir eğilim doğarsa bunlara ilişkin birinci elden tanıklık edebilecek durumda olmak için bilerek yaptım.", "speaker": "Dwight D. Eisenhower", "role": "Müttefik Seferî Kuvvetler Başkomutanı", "date": "1945-04-15", "context": "12 Nisan'da Ohrdruf kampını ziyaret ettikten sonra General George C. Marshall'a yazdığı mektup (çeviri).", "sourceIds": ["g12-119", "g12-118"] },
-      { "quote": "Çocuklar, eğer dua ediyorsanız şimdi benim için dua edin. Üzerinize hiç bir yük saman devrildi mi bilmiyorum; ama dün bana olanları söylediklerinde, ay, yıldızlar ve bütün gezegenler üzerime düşmüş gibi hissettim.", "speaker": "Harry S. Truman", "role": "ABD Başkanı", "date": "1945-04-13", "context": "Başkanlıktaki ilk tam gününde gazetecilere söyledikleri (çeviri).", "sourceIds": ["g12-116", "g12-115"] },
-      { "quote": "Buchenwald hakkında söylediklerime inanmanız için size yalvarıyorum. Gördüklerimi ve duyduklarımı anlattım, ama yalnızca bir kısmını. Çoğunu anlatmaya kelimelerim yetmiyor.", "speaker": "Edward R. Murrow", "role": "CBS radyo muhabiri", "date": "1945-04-15", "context": "Buchenwald'ı ziyaret ettikten sonra yaptığı radyo yayını (çeviri).", "sourceIds": ["g12-120"] },
-      { "quote": "Belsen'deki bu gün, hayatımın en korkunç günüydü.", "speaker": "Richard Dimbleby", "role": "BBC savaş muhabiri", "date": "1945-04-19", "context": "Bergen-Belsen'in kurtuluşuna ilişkin, ilk kez 19 Nisan'da yayımlanan radyo haberinden (çeviri).", "sourceIds": ["g12-121", "g12-122"] },
-      { "quote": "Her şeyden önce ulusun önderlerini ve onların emrindekileri ırk yasalarına titizlikle uymaya ve bütün halkların evrensel zehirleyicisi olan uluslararası Yahudiliğe karşı acımasızca direnmeye çağırıyorum.", "speaker": "Adolf Hitler", "role": "Nazi Almanyası'nın diktatörü", "date": "1945-04-29", "context": "İntiharından saatler önce sığınakta yazdırdığı siyasi vasiyetin kapanış sözleri; nefretini hiç değiştirmeden öldüğünün kanıtı (çeviri).", "sourceIds": ["g12-123", "g12-070"] }
+      {
+        "quote": "Gördüklerim tarifi imkânsız şeylerdi… Bu ziyareti, gelecekte bir gün bu iddiaları salt “propaganda” saymaya yönelik bir eğilim doğarsa bunlara ilişkin birinci elden tanıklık edebilecek durumda olmak için bilerek yaptım.",
+        "speaker": "Dwight D. Eisenhower",
+        "role": "Müttefik Seferî Kuvvetler Başkomutanı",
+        "date": "1945-04-15",
+        "context": "12 Nisan'da Ohrdruf kampını ziyaret ettikten sonra General George C. Marshall'a yazdığı mektup (çeviri).",
+        "sourceIds": [
+          "g12-119",
+          "g12-118"
+        ]
+      },
+      {
+        "quote": "Çocuklar, eğer dua ediyorsanız şimdi benim için dua edin. Üzerinize hiç bir yük saman devrildi mi bilmiyorum; ama dün bana olanları söylediklerinde, ay, yıldızlar ve bütün gezegenler üzerime düşmüş gibi hissettim.",
+        "speaker": "Harry S. Truman",
+        "role": "ABD Başkanı",
+        "date": "1945-04-13",
+        "context": "Başkanlıktaki ilk tam gününde gazetecilere söyledikleri (çeviri).",
+        "sourceIds": [
+          "g12-116",
+          "g12-115"
+        ]
+      },
+      {
+        "quote": "Buchenwald hakkında söylediklerime inanmanız için size yalvarıyorum. Gördüklerimi ve duyduklarımı anlattım, ama yalnızca bir kısmını. Çoğunu anlatmaya kelimelerim yetmiyor.",
+        "speaker": "Edward R. Murrow",
+        "role": "CBS radyo muhabiri",
+        "date": "1945-04-15",
+        "context": "Buchenwald'ı ziyaret ettikten sonra yaptığı radyo yayını (çeviri).",
+        "sourceIds": [
+          "g12-120"
+        ]
+      },
+      {
+        "quote": "Belsen'deki bu gün, hayatımın en korkunç günüydü.",
+        "speaker": "Richard Dimbleby",
+        "role": "BBC savaş muhabiri",
+        "date": "1945-04-19",
+        "context": "Bergen-Belsen'in kurtuluşuna ilişkin, ilk kez 19 Nisan'da yayımlanan radyo haberinden (çeviri).",
+        "sourceIds": [
+          "g12-121",
+          "g12-122"
+        ]
+      },
+      {
+        "quote": "Her şeyden önce ulusun önderlerini ve onların emrindekileri ırk yasalarına titizlikle uymaya ve bütün halkların evrensel zehirleyicisi olan uluslararası Yahudiliğe karşı acımasızca direnmeye çağırıyorum.",
+        "speaker": "Adolf Hitler",
+        "role": "Nazi Almanyası'nın diktatörü",
+        "date": "1945-04-29",
+        "context": "İntiharından saatler önce sığınakta yazdırdığı siyasi vasiyetin kapanış sözleri; nefretini hiç değiştirmeden öldüğünün kanıtı (çeviri).",
+        "sourceIds": [
+          "g12-123",
+          "g12-070"
+        ]
+      }
     ],
     "historians": [
-      { "historian": "Antony Beevor", "work": "Berlin: The Downfall 1945 (2002)", "point": "Beevor, Stalin'in Eisenhower'a Berlin'in önemini yitirdiğini söylerken bir yandan da topyekûn bir saldırı emrederek onu nasıl aldattığını ve şehrin çabucak alınması için Jukov ile Konev'i nasıl birbirine karşı yarıştırdığını gösterir. Stalin'in aceleciliğinin yalnızca prestijden değil, Dahlem'deki Kaiser Wilhelm Enstitüsü'nde yürütülen Alman atom araştırmalarını ele geçirme isteğinden de kaynaklandığını ileri sürer; Sovyet askerlerinin ve Berlinli sivillerin ödediği korkunç bedeli de belgeler.", "sourceIds": ["g12-067"] },
-      { "historian": "Ian Kershaw", "work": "Hitler 1936–1945: Nemesis (2000)", "point": "Kershaw, Hitler'in sonuna kadar saplantılarına sadık kaldığını vurgular: Teslimiyet düşüncesini her zaman reddetti, kendisini yüzüstü bırakmakla Alman halkını ve generallerini suçladı ve son siyasi vasiyetini Holokost'u doğuran antisemitik nefrete ayırdı. Rejimin kalan liderleri ancak onun ölümüyle teslimiyet arayışına girebildi.", "sourceIds": ["g12-070"] },
-      { "historian": "Ben Shephard", "work": "After Daybreak: The Liberation of Belsen, 1945 (2005)", "point": "Shephard, Bergen-Belsen'deki İngiliz yardım çalışmasını inceler: Açlık ve salgın hastalık konusunda pek az deneyimi olan ordu doktorları, hemşireler ve gönüllü tıp öğrencilerinin doğaçlama yürüttüğü bir çaba. Zaten ölmekte olan insanları kurtarmanın ne kadar zor olduğunu ve Belsen'de alınan derslerin sonraki insani yardım çalışmalarını nasıl biçimlendirdiğini gösterir.", "sourceIds": ["g12-122"] },
-      { "historian": "Ian W. Toll", "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)", "point": "Toll, Okinawa'yı bilinçli bir yıpratma savaşı olarak anlatır: Japon komutanlar adayı tutamayacaklarını biliyor, ama karada ve denizdeki kamikaze kampanyasıyla öyle kayıplar verdirmeyi amaçlıyorlardı ki Amerikalılar Japonya'yı işgal etmek yerine pazarlıkla bir barışı kabul etsin. Toll'a göre Yamato'nun son seferi de aynı fedakârlık mantığına aitti.", "sourceIds": ["g12-083"] }
+      {
+        "historian": "Antony Beevor",
+        "work": "Berlin: The Downfall 1945 (2002)",
+        "point": "Beevor, Stalin'in Eisenhower'a Berlin'in önemini yitirdiğini söylerken bir yandan da topyekûn bir saldırı emrederek onu nasıl aldattığını ve şehrin çabucak alınması için Jukov ile Konev'i nasıl birbirine karşı yarıştırdığını gösterir. Stalin'in aceleciliğinin yalnızca prestijden değil, Dahlem'deki Kaiser Wilhelm Enstitüsü'nde yürütülen Alman atom araştırmalarını ele geçirme isteğinden de kaynaklandığını ileri sürer; Sovyet askerlerinin ve Berlinli sivillerin ödediği korkunç bedeli de belgeler.",
+        "sourceIds": [
+          "g12-067"
+        ]
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1936–1945: Nemesis (2000)",
+        "point": "Kershaw, Hitler'in sonuna kadar saplantılarına sadık kaldığını vurgular: Teslimiyet düşüncesini her zaman reddetti, kendisini yüzüstü bırakmakla Alman halkını ve generallerini suçladı ve son siyasi vasiyetini Holokost'u doğuran antisemitik nefrete ayırdı. Rejimin kalan liderleri ancak onun ölümüyle teslimiyet arayışına girebildi.",
+        "sourceIds": [
+          "g12-070"
+        ]
+      },
+      {
+        "historian": "Ben Shephard",
+        "work": "After Daybreak: The Liberation of Belsen, 1945 (2005)",
+        "point": "Shephard, Bergen-Belsen'deki İngiliz yardım çalışmasını inceler: Açlık ve salgın hastalık konusunda pek az deneyimi olan ordu doktorları, hemşireler ve gönüllü tıp öğrencilerinin doğaçlama yürüttüğü bir çaba. Zaten ölmekte olan insanları kurtarmanın ne kadar zor olduğunu ve Belsen'de alınan derslerin sonraki insani yardım çalışmalarını nasıl biçimlendirdiğini gösterir.",
+        "sourceIds": [
+          "g12-122"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Twilight of the Gods: War in the Western Pacific, 1944–1945 (2020)",
+        "point": "Toll, Okinawa'yı bilinçli bir yıpratma savaşı olarak anlatır: Japon komutanlar adayı tutamayacaklarını biliyor, ama karada ve denizdeki kamikaze kampanyasıyla öyle kayıplar verdirmeyi amaçlıyorlardı ki Amerikalılar Japonya'yı işgal etmek yerine pazarlıkla bir barışı kabul etsin. Toll'a göre Yamato'nun son seferi de aynı fedakârlık mantığına aitti.",
+        "sourceIds": [
+          "g12-083"
+        ]
+      }
     ],
     "numbers": [
-      { "value": "≈ 180.000", "label": "Yaklaşık 1.300 geminin taşıdığı Okinawa çıkarma kuvvetindeki ABD askerleri" },
-      { "value": "≈ 3.000", "label": "7 Nisan'da ölen Yamato mürettebatı (yaklaşık 3.300 kişi içinde)" },
-      { "value": "≈ 21.000", "label": "11 Nisan'da Buchenwald'da özgürlüğüne kavuşan tutsaklar" },
-      { "value": "≈ 60.000", "label": "15 Nisan'da Bergen-Belsen'de bulunan tutsaklar; bunların yaklaşık 13.000'i izleyen haftalarda öldü" },
-      { "value": "≈ 2,5 milyon", "label": "16 Nisan'dan itibaren Berlin harekâtına sürülen Sovyet askerleri" },
-      { "value": "> 300.000", "label": "18 Nisan'a kadar Ruhr cebinde esir alınan Alman askerleri" },
-      { "value": "46", "label": "25 Nisan'da San Francisco konferansı açıldığında temsil edilen uluslar (haziranda Şart'ı 50 devlet imzaladı)" }
+      {
+        "value": "≈ 180.000",
+        "label": "Yaklaşık 1.300 geminin taşıdığı Okinawa çıkarma kuvvetindeki ABD askerleri"
+      },
+      {
+        "value": "≈ 3.000",
+        "label": "7 Nisan'da ölen Yamato mürettebatı (yaklaşık 3.300 kişi içinde)"
+      },
+      {
+        "value": "≈ 21.000",
+        "label": "11 Nisan'da Buchenwald'da özgürlüğüne kavuşan tutsaklar"
+      },
+      {
+        "value": "≈ 60.000",
+        "label": "15 Nisan'da Bergen-Belsen'de bulunan tutsaklar; bunların yaklaşık 13.000'i izleyen haftalarda öldü"
+      },
+      {
+        "value": "≈ 2,5 milyon",
+        "label": "16 Nisan'dan itibaren Berlin harekâtına sürülen Sovyet askerleri"
+      },
+      {
+        "value": "> 300.000",
+        "label": "18 Nisan'a kadar Ruhr cebinde esir alınan Alman askerleri"
+      },
+      {
+        "value": "46",
+        "label": "25 Nisan'da San Francisco konferansı açıldığında temsil edilen uluslar (haziranda Şart'ı 50 devlet imzaladı)"
+      }
     ],
     "whyItMatters": "Nisan 1945 Hitler'in Reich'ını yıktı ve dünyanın liderlik kadrosunu değiştirdi. Amerikan ve Sovyet askerlerinin Elbe'de buluşması ve Kızıl Ordu'nun Berlin'i alması, Sovyet gücünün Orta Avrupa'nın derinliklerine uzanacağını kesinleştirdi. Kampların kurtarılması Nazi suçlarının boyutunu dünyaya gösterdi ve Nürnberg davalarının ahlaki temellerini attı. Roosevelt'in ölümü, atom bombasının nasıl kullanılacağına ve Stalin'le nasıl başa çıkılacağına çok geçmeden karar vermek zorunda kalacak yeni bir başkanı iş başına getirdi. Savaş bütün şiddetiyle sürerken Birleşmiş Milletler'in kuruluş konferansı açıldı. Okinawa'da ise Japon direnişinin şiddeti, Japonya'nın işgalinin neye mal olacağı konusunda bir uyarıydı."
   },
-  "sourceIds": ["g12-015", "g12-048", "g12-049", "g12-067", "g12-070", "g12-071", "g12-072", "g12-073", "g12-083", "g12-084", "g12-087", "g12-088", "g12-089", "g12-090", "g12-092", "g12-098", "g12-100", "g12-115", "g12-116", "g12-117", "g12-118", "g12-119", "g12-120", "g12-121", "g12-122", "g12-123", "g12-124", "g12-125", "g12-126", "g12-127", "g12-128", "g12-129", "g12-130", "g12-131", "g12-132", "g12-133", "g12-141", "g12-142", "g12-145", "g12-149", "g12-157", "g12-159", "g12-160", "g12-162", "g12-165", "g12-169", "g12-170", "g12-171", "g12-172", "g12-173", "g12-174", "g12-175"]
+  "sourceIds": [
+    "g12-015",
+    "g12-048",
+    "g12-049",
+    "g12-067",
+    "g12-070",
+    "g12-071",
+    "g12-072",
+    "g12-073",
+    "g12-083",
+    "g12-084",
+    "g12-087",
+    "g12-088",
+    "g12-089",
+    "g12-090",
+    "g12-092",
+    "g12-094",
+    "g12-098",
+    "g12-100",
+    "g12-115",
+    "g12-116",
+    "g12-117",
+    "g12-118",
+    "g12-119",
+    "g12-120",
+    "g12-121",
+    "g12-122",
+    "g12-123",
+    "g12-124",
+    "g12-125",
+    "g12-126",
+    "g12-127",
+    "g12-128",
+    "g12-129",
+    "g12-130",
+    "g12-131",
+    "g12-132",
+    "g12-133",
+    "g12-141",
+    "g12-142",
+    "g12-145",
+    "g12-149",
+    "g12-157",
+    "g12-159",
+    "g12-160",
+    "g12-162",
+    "g12-165",
+    "g12-169",
+    "g12-170",
+    "g12-171",
+    "g12-172",
+    "g12-173",
+    "g12-174",
+    "g12-175"
+  ]
 }

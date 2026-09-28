@@ -1,0 +1,733 @@
+{
+  "id": "1943-11",
+  "year": 1943,
+  "month": 11,
+  "theaters": [
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "mediterranean",
+    "middle-east",
+    "air-war",
+    "pacific",
+    "china",
+    "southeast-asia",
+    "turkey"
+  ],
+  "en": {
+    "title": "Kiev, Tarawa and the Road to Tehran",
+    "dek": "The Red Army freed Kiev, Marines paid a terrible price for a Pacific atoll, the RAF began its 'Battle of Berlin', and Roosevelt, Churchill and Stalin finally met face to face.",
+    "summary": [
+      "In November 1943 the war's great powers began to plan the end of the war together. After meeting Chiang Kai-shek in Cairo, Roosevelt and Churchill flew to Tehran, where on 28 November they sat down with Stalin for the first time. There the Big Three agreed that the Western Allies would invade France in May 1944 while the Red Army attacked in the East. On the battlefields the Soviets broke out of their Dnieper bridgehead and liberated Kiev on 6 November, and the Crimea was cut off. In the Aegean, Leros fell to a German assault on 16 November, ending Churchill's gamble off the Turkish coast.",
+      "In the Pacific, the Americans opened their drive across the central ocean with an assault on Tarawa atoll in the Gilbert Islands: in 76 hours more than 1,000 US Marines and almost the entire Japanese garrison of about 4,700 were killed. Over Germany, RAF Bomber Command began a winter-long offensive against Berlin. In occupied Poland the SS murdered some 42,000 Jews in two days in the so-called 'Harvest Festival' massacre. In Bengal the famine reached its terrible peak, and in Turkey a major earthquake struck the Tosya–Ladik area as Ankara came under ever stronger Allied pressure to enter the war."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-11-01",
+        "text": "The US 3rd Marine Division lands at Empress Augusta Bay on Bougainville; the Moscow Declarations are published; Soviet troops reach the Perekop isthmus, cutting off the German 17th Army in the Crimea."
+      },
+      {
+        "date": "1943-11-02",
+        "text": "In the night Battle of Empress Augusta Bay, an American cruiser force turns back a Japanese squadron, sinking a cruiser and a destroyer; in China, the Japanese open an offensive towards Changde in Hunan."
+      },
+      {
+        "date": "1943-11-03",
+        "text": "Aktion Erntefest ('Harvest Festival'): SS and police units begin murdering the Jewish prisoners of Majdanek, Trawniki and Poniatowa — about 42,000 people in two days."
+      },
+      {
+        "date": "1943-11-03",
+        "text": "Hitler's Directive No. 51 warns that the greater danger is now an Allied landing in the West; the 1st Ukrainian Front attacks out of the Lyutezh bridgehead towards Kiev; Harris tells Churchill that bombing can 'wreck Berlin from end to end'."
+      },
+      {
+        "date": "1943-11-05",
+        "text": "US carrier aircraft strike the Japanese fleet at Rabaul; in Tokyo, the Greater East Asia Conference of Japan's allies and puppet governments opens. In Cairo, Eden begins talks with Turkish Foreign Minister Numan Menemencioğlu."
+      },
+      {
+        "date": "1943-11-06",
+        "text": "Soviet troops liberate Kiev, the capital of Ukraine, on the eve of the anniversary of the October Revolution."
+      },
+      {
+        "date": "1943-11-09",
+        "text": "At the White House, 44 nations sign the agreement creating the United Nations Relief and Rehabilitation Administration (UNRRA)."
+      },
+      {
+        "date": "1943-11-11",
+        "text": "Free French authorities in Beirut arrest Lebanon's president and prime minister after parliament removes French privileges from the constitution; US carrier aircraft strike Rabaul again."
+      },
+      {
+        "date": "1943-11-12",
+        "text": "German paratroopers and seaborne troops land on Leros in the Dodecanese."
+      },
+      {
+        "date": "1943-11-13",
+        "text": "The Red Army liberates Zhitomir, west of Kiev."
+      },
+      {
+        "date": "1943-11-14",
+        "text": "At a congress in Verona, Mussolini's new Fascist party declares Jews in Italy to be 'foreigners' of 'enemy nationality'."
+      },
+      {
+        "date": "1943-11-16",
+        "text": "The British garrison of Leros surrenders; thousands of British and Italian soldiers are captured."
+      },
+      {
+        "date": "1943-11-18",
+        "text": "Night of 18–19 November: RAF Bomber Command opens the 'Battle of Berlin'; in Washington, Cordell Hull reports to Congress on the Moscow Conference."
+      },
+      {
+        "date": "1943-11-19",
+        "text": "German counter-attacks recapture Zhitomir."
+      },
+      {
+        "date": "1943-11-20",
+        "text": "Operation Galvanic: US Marines land on Betio in Tarawa atoll and US Army troops on Makin in the Gilbert Islands."
+      },
+      {
+        "date": "1943-11-21",
+        "text": "On Tarawa, Colonel David Shoup reports: 'Casualties many. Percentage dead not known. Combat efficiency: we are winning.'"
+      },
+      {
+        "date": "1943-11-22",
+        "text": "The Cairo Conference opens with Roosevelt, Churchill and Chiang Kai-shek; in Beirut, the Lebanese leaders are released — a date celebrated as Lebanon's Independence Day."
+      },
+      {
+        "date": "1943-11-22",
+        "text": "Night of 22–23 November: the heaviest raid yet on Berlin kills about 2,000 people and leaves some 175,000 homeless; the Kaiser Wilhelm Memorial Church is wrecked."
+      },
+      {
+        "date": "1943-11-23",
+        "text": "Organised Japanese resistance ends on Betio after 76 hours of fighting; Makin is also secured."
+      },
+      {
+        "date": "1943-11-24",
+        "text": "A Japanese submarine sinks the US escort carrier Liscome Bay off Makin; 644 men die."
+      },
+      {
+        "date": "1943-11-25",
+        "text": "Battle of Cape St. George: US destroyers under Captain Arleigh Burke sink three Japanese destroyers near New Ireland."
+      },
+      {
+        "date": "1943-11-26",
+        "text": "A powerful earthquake on the North Anatolian Fault devastates the Tosya–Ladik region of northern Turkey, killing thousands."
+      },
+      {
+        "date": "1943-11-26",
+        "text": "Soviet troops liberate Gomel in Belorussia; off Algeria, German aircraft sink the troopship Rohna, and more than 1,000 American soldiers die."
+      },
+      {
+        "date": "1943-11-27",
+        "text": "Roosevelt and Churchill fly from Cairo to Tehran; the Cairo Declaration on the future of Japan's conquests is to be published on 1 December."
+      },
+      {
+        "date": "1943-11-28",
+        "text": "The Tehran Conference opens: Roosevelt, Churchill and Stalin meet together for the first time."
+      },
+      {
+        "date": "1943-11-29",
+        "text": "In Tehran, Churchill presents the 'Sword of Stalingrad' to Stalin; in Jajce, Bosnia, the Yugoslav partisan assembly AVNOJ sets up a provisional government and names Tito marshal."
+      },
+      {
+        "date": "1943-11-30",
+        "text": "At Tehran the Big Three confirm Overlord for May 1944, with a supporting landing in southern France; Churchill celebrates his 69th birthday. In Italy, the Salò regime orders the arrest of all Jews."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Kiev Liberated",
+        "paragraphs": [
+          "After the failure of the attacks from the Bukrin bend in October, General Nikolai Vatutin's 1st Ukrainian Front secretly shifted its main force north to the small Lyutezh bridgehead above Kiev. Tanks, guns and whole divisions moved at night and hid by day, while dummy tanks and radio traffic kept German attention on Bukrin. On 3 November, after a massive artillery bombardment, the Soviets attacked out of Lyutezh. The surprise was nearly complete, and the German defenders north of the city were driven back.",
+          "Early on 6 November Soviet troops entered Kiev, the ancient capital of Ukraine, which had been in German hands since September 1941 — just in time for the anniversary of the October Revolution the next day. The city they found was devastated. Many public buildings and bridges had been blown up, the population had shrunk to a fraction of its pre-war size, and tens of thousands of residents had been deported for forced labour. On the city's edge lay the ravine of Babi Yar, where in September 1941 the Germans had murdered more than 33,000 of Kiev's Jews in two days, and where tens of thousands of others were killed later.",
+          "The Soviets pushed on westward, taking the rail junction of Fastov and, on 13 November, the city of Zhitomir. But Manstein still had strength for a counter-blow. Assembling several panzer divisions, he attacked the Soviet salient west of Kiev in mid-November and retook Zhitomir on 19 November. The fighting swayed back and forth in cold rain and mud until early December, when both sides paused to prepare for a winter campaign. Kiev itself, however, remained firmly in Soviet hands.",
+          "Elsewhere the Red Army kept up the pressure. In the far south, on 1 November, Soviet troops reached the Perekop isthmus, the narrow neck of land joining the Crimea to the mainland, and cut off the German 17th Army. Soviet landings near Kerch on the eastern tip of the Crimea gained small footholds. In the north, the Belorussian Front liberated Gomel on 26 November. The Germans were running out of reserves, and Hitler's Directive No. 51 of 3 November, which gave priority to strengthening the West against an Allied invasion, meant that the Eastern Front could expect little help."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The 'Harvest Festival' Massacre",
+        "paragraphs": [
+          "By late 1943 tens of thousands of Jews were still alive in the Lublin district of eastern Poland, working as forced labourers in SS camps and workshops at Majdanek, Trawniki and Poniatowa. After the uprisings in the Warsaw ghetto, Treblinka and Sobibor, Himmler decided to eliminate them all at once, apparently fearing further revolts. The operation was given the cynical codename Erntefest — 'Harvest Festival'. Many had been moved there from the Warsaw ghetto together with the German firms they worked for, believing that their labour would protect them.",
+          "On 3 November SS and police units, including men brought in from across the region, surrounded Majdanek. About 18,000 Jews were murdered there in a single day. At Trawniki and Poniatowa thousands more were killed in the following hours. In total about 42,000 people were murdered in two days. The historian Christopher Browning calls Erntefest the largest single German massacre of Jews in the entire war. Many of the killers were not SS men but ordinary German policemen.",
+          "In Italy, the new Fascist republic joined the persecution. At its founding congress in Verona on 14 November, Mussolini's Republican Fascist Party declared that Jews in Italy were foreigners and, for the duration of the war, belonged to an enemy nationality. On 30 November the Salò government ordered the arrest of all Jews and the confiscation of their property, and Italian police began to intern them in camps such as Fossoli, from where the Germans deported them to Auschwitz.",
+          "Across Europe, the Germans were now trying to hide the evidence of their crimes. Special units were sent to erase the traces of mass murder in occupied Soviet territory and Poland before the Red Army arrived. At the same time, the machinery of deportation continued to reach out to the last communities within German reach — from Italy and southern France to the Aegean islands, where the Jewish communities of Rhodes and Kos would be deported the following summer."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Cairo: Chiang Kai-shek Among the Great Powers",
+        "paragraphs": [
+          "On the way to meet Stalin, Roosevelt and Churchill stopped in Cairo, where from 22 to 26 November they conferred with Chiang Kai-shek, accompanied by his influential, American-educated wife, Soong Mei-ling (Madame Chiang). The meeting, codenamed Sextant, took place at the Mena House hotel near the pyramids. For Roosevelt it was a way to treat China as one of the 'Four Policemen' who would keep order after the war; Churchill, more interested in Europe and doubtful of China's strength, found the Chinese questions a distraction from the Anglo-American debates on Italy and Overlord.",
+          "The practical results were limited. The Chinese wanted a major Allied offensive in Burma to reopen a land route to China, including an amphibious operation in the Bay of Bengal. Roosevelt promised it; within weeks, after Tehran, it would be cancelled because landing craft were needed in Europe. Relations between Chiang and the American general Joseph Stilwell, his chief of staff, were bitter, and China itself was suffering: in early November a Japanese offensive struck towards the rice-producing city of Changde in Hunan, where the Chinese defenders fought to near-annihilation.",
+          "The lasting outcome was the Cairo Declaration, agreed by the three leaders and published on 1 December. It stated that Japan would be stripped of all the Pacific islands it had seized since 1914, that territories 'stolen from the Chinese, such as Manchuria, Formosa, and the Pescadores' would be restored to China, and that Korea would become free and independent 'in due course'. The Allies promised to continue the war until Japan's unconditional surrender.",
+          "For Chiang, Cairo was the high point of his international prestige: he had been received as an equal by the leaders of the two greatest Western powers. But the declaration also stored up future conflicts. Its promise about Taiwan (Formosa) later became part of the dispute between the Chinese Communists and Nationalists, and the phrase 'in due course' about Korea foreshadowed years of outside control over the Korean peninsula. China's war effort, meanwhile, continued at an enormous human cost."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tehran: The Big Three Meet at Last",
+        "paragraphs": [
+          "On 27 November Roosevelt and Churchill flew to Tehran, the capital of Iran, which had been occupied by British and Soviet troops since 1941. Stalin, who hated flying and rarely left the Soviet Union, had insisted on a place close to his own territory. On arrival Roosevelt was persuaded, on the grounds of reported German assassination plans, to move into a villa inside the Soviet embassy compound — where, it is widely believed, his conversations could be overheard.",
+          "The first plenary session opened on the afternoon of 28 November. It was the first time the three leaders had ever been in the same room. Stalin came quickly to the point: the most effective way to help the Red Army was an invasion of northern France, not operations in Italy or the eastern Mediterranean. Churchill argued for keeping up pressure in Italy and for bringing Turkey into the war to open the Aegean and the Balkans. Roosevelt, who wanted to win Stalin's trust, increasingly sided with the Soviet leader.",
+          "The next day, before the second session, Churchill presented Stalin with a ceremonial sword, a gift from King George VI to the defenders of Stalingrad. In the military discussions Stalin pressed the Western Allies for firm commitments and asked pointedly who would command Overlord. On 30 November the three leaders agreed that Overlord would take place in May 1944, supported by a landing in southern France, and Stalin promised that the Red Army would launch a major offensive at the same time to prevent the Germans from moving forces west.",
+          "That evening Churchill celebrated his 69th birthday with a dinner at the British Legation, full of toasts and speeches. The real business, however, had been done. As the historian Keith Sainsbury has shown, the autumn conferences marked a turning point in the alliance: American and Soviet strategy converged on the invasion of France, while Churchill's Mediterranean ambitions, including his hopes for Turkey and the Aegean, were pushed to the margins. The remaining questions — Poland, Germany and Turkey — would be taken up on the final day, 1 December."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "The Eastern Mediterranean: Leros Lost, Italy Stalled, Lebanon Free",
+        "paragraphs": [
+          "After losing Kos in October, the British tried to hold Leros, with its naval base, using a brigade of about 3,000 infantry alongside the island's Italian garrison. Without an airfield nearby, the defenders were bombed almost daily. On 12 November German troops landed from the sea at several points, and paratroopers dropped onto the narrow middle of the island, cutting it in two. After four days of confused and bitter fighting, the British commander, Brigadier Robert Tilney, surrendered on 16 November. Some 3,000 British and more than 5,000 Italian soldiers were captured.",
+          "The British then abandoned Samos and the smaller islands. Thousands of soldiers and civilians crossed to the nearby Turkish coast. The Aegean campaign had cost the Royal Navy six destroyers and many smaller vessels, as well as numerous aircraft and several thousand soldiers. Churchill blamed the Americans for refusing help; many historians blame the decision to fight without air cover. Either way, the Aegean and the Dodecanese stayed in German hands until the last months of the war.",
+          "In Italy, the Allied armies reached the Germans' Winter Line, a belt of fortified mountains across the peninsula. In early November the US Fifth Army's attacks on Monte Camino and the Mignano gap, the gateway to the Liri valley and Rome, failed in cold rain, and Clark paused to regroup. On the Adriatic side the Eighth Army fought its way across the flooded Sangro River at the end of the month. The Italian campaign had become a slow, costly war of attrition in the mountains. At sea, on 26 November, German aircraft sank the troopship Rohna off Algeria, killing more than 1,000 American soldiers — one of the worst losses of US troops at sea in the war.",
+          "In Lebanon, a political crisis showed that the war was also shaking colonial rule. On 8 November the Lebanese parliament removed from the constitution the clauses that gave France, the mandatory power, special rights. On 11 November the Free French authorities arrested President Bishara al-Khoury, Prime Minister Riad al-Solh and several ministers and held them in the fortress of Rashaya. Strikes and demonstrations broke out across the country, and Britain put strong pressure on the French Committee in Algiers. On 22 November the prisoners were released; Lebanon celebrates that day as its Independence Day."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Battle of Berlin Begins",
+        "paragraphs": [
+          "Air Chief Marshal Arthur Harris believed that Bomber Command could win the war by destroying Germany's great cities, and Berlin was the greatest prize of all. On 3 November he wrote to Churchill that if the Americans joined in, the bombers could wreck Berlin from end to end and that this would cost Germany the war. The US Eighth Air Force, still recovering from Schweinfurt, was in no position to join. Harris decided to go ahead alone.",
+          "The 'Battle of Berlin' opened on the night of 18–19 November with an attack by about 440 Lancasters. Cloud covered the city, and the damage was scattered. Four nights later, on 22–23 November, more than 700 bombers struck again. This time the western central districts were set ablaze; the Kaiser Wilhelm Memorial Church, whose ruined tower still stands as a memorial, was wrecked, and many government buildings, factories and homes were destroyed. About 2,000 people died and some 175,000 lost their homes. Further heavy raids followed on the next nights.",
+          "Berlin, however, was not Hamburg. It was a huge, spread-out city of stone apartment blocks and wide streets that did not burn as easily, and it lay at the end of a long flight over heavily defended territory, usually under cloud. German night fighters and anti-aircraft guns took a growing toll of the bombers. The campaign would continue until March 1944, with sixteen major raids on the capital, and it would cost Bomber Command more than a thousand aircraft on its winter operations. The historian Martin Middlebrook later judged it a defeat for Bomber Command: Berlin was badly damaged, but Germany did not collapse.",
+          "For Berliners, the winter of 1943–44 meant nights in cellars and flak towers, the evacuation of children and many women to the countryside, and long queues for water and food among the ruins. Joseph Goebbels, who was also the Nazi party's leader in Berlin, organised emergency relief and used the raids in propaganda about Allied 'terror'. Most people did not turn against the regime; they endured. Meanwhile a new American bomber force, the Fifteenth Air Force, was set up in Italy on 1 November to attack southern Germany, Austria and the Balkans from the airfields around Foggia."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tarawa: The Price of an Atoll",
+        "paragraphs": [
+          "In the South Pacific, the 3rd Marine Division landed on 1 November at Cape Torokina, in Empress Augusta Bay on Bougainville. The aim was not to conquer the whole island, held by tens of thousands of Japanese troops, but to seize a beachhead large enough for airfields within fighter range of Rabaul. A Japanese squadron sent to attack the landing was turned back that night in the Battle of Empress Augusta Bay. On 5 and 11 November American carrier aircraft struck the Japanese warships at Rabaul, and on 25 November destroyers under Captain Arleigh Burke sank three Japanese destroyers off Cape St. George.",
+          "In the central Pacific, the United States launched its first great thrust across the ocean. The target was Tarawa atoll in the Gilbert Islands, and above all Betio, an island only about three kilometres long, packed with bunkers, gun positions and some 4,700 Japanese soldiers, naval troops and labourers, many of them Korean. The Japanese commander boasted that a million men could not take it in a hundred years. On 20 November the 2nd Marine Division landed. The tide was lower than expected, and many landing boats stuck on the coral reef hundreds of metres from the shore; Marines had to wade in under heavy fire.",
+          "Only amphibious tractors — tracked landing vehicles able to climb over the reef — could carry troops to the beach, and there were too few of them. By the evening of the first day the Marines held only a thin strip of sand. Colonel David Shoup, commanding the assault, radioed that casualties were many but that they were winning. Over the next two days, bunker by bunker, the Marines fought across the island. Organised resistance ended on 23 November, 76 hours after the landing. About 1,000 Americans were killed and more than 2,000 wounded; of the defenders, only 17 Japanese and 129 Korean labourers were taken alive.",
+          "Nearby Makin was taken by US Army troops by 23 November, but on 24 November a Japanese submarine sank the escort carrier Liscome Bay off the island; 644 men died, among them Doris Miller, the African American sailor honoured for his courage at Pearl Harbor. Photographs and film of the dead on Tarawa's beaches shocked Americans at home. Yet the lessons — more amphibious tractors, longer and more accurate bombardments, frogmen to survey reefs, better radios — were quickly learned and saved many lives in later landings."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Asia: Japan's Summit and Bengal's Famine",
+        "paragraphs": [
+          "On 5–6 November Japan hosted the Greater East Asia Conference in Tokyo. Prime Minister Hideki Tojo welcomed the heads of the governments Japan had created or supported: Wang Jingwei of the Nanjing regime in occupied China, Zhang Jinghui of Manchukuo, Ba Maw of Burma, José P. Laurel of the Philippines and Prince Wan Waithayakon of Thailand, with Subhas Chandra Bose attending as an observer. They proclaimed a 'Greater East Asia' of co-prosperity, mutual respect and the end of racial discrimination.",
+          "The words sounded attractive to many Asians who had lived under European colonial rule, but the reality was different. Japan took the region's rice, oil and rubber for its own war, forced hundreds of thousands of people into labour, and treated the 'independent' governments as instruments of its army. Tokyo announced that the Andaman and Nicobar Islands would be handed to Bose's Provisional Government of Free India; in practice the Japanese navy kept control.",
+          "In British-ruled Bengal, the famine was at its worst in the last months of 1943. Calcutta's streets were filled with starving families from the countryside, and relief kitchens could not cope. The new Viceroy, Lord Wavell, used the army to carry grain to the worst-hit districts and to run relief centres, and the arrival of the winter rice harvest in December began to bring prices down. But disease — cholera, malaria and smallpox — continued to kill weakened people well into 1944.",
+          "The official Famine Inquiry Commission later estimated about 1.5 million deaths; many scholars today put the total at between 2 and 3 million. The economist Amartya Sen, who witnessed the famine as a child, argued that Bengal did not simply run out of food: wartime inflation and speculation destroyed the purchasing power of the rural poor. Other historians stress the decisions of the British War Cabinet on shipping and grain imports, and the failures of the provincial government. The debate continues, but the scale of the suffering is not in doubt."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Cairo Talks, Refugees from the Islands, and an Earthquake",
+      "paragraphs": [
+        "Straight after the Moscow Conference, Anthony Eden met Turkish Foreign Minister Numan Menemencioğlu in Cairo from 5 November. Eden asked Turkey to let the Allies use airfields in western Anatolia — a step that would almost certainly bring German retaliation — and to be ready to enter the war before the end of the year. Menemencioğlu answered that Turkey could not act without large quantities of modern weapons, fighter aircraft and anti-aircraft guns, and without a clear picture of Allied plans and of Soviet intentions in the Balkans. The reply sent after cabinet discussions in Ankara did not reject the idea of entering the war, but it attached conditions that made an early entry impossible.",
+        "The fall of Leros on 16 November strengthened Ankara's caution. When the British abandoned Samos soon afterwards, thousands of soldiers and civilians — British, Italian and Greek — crossed the narrow strait to the Turkish coast near Kuşadası. The Turkish authorities took them in, and many were quietly passed on towards British-held territory in the Middle East. For Turkish leaders, the collapse of the British position in the Aegean was a vivid demonstration of what German air power could do, and of how little the Allies could yet offer to protect İzmir or Istanbul.",
+        "On the night of 26 November disaster struck at home. A powerful earthquake, of magnitude around 7.5, ruptured a long stretch of the North Anatolian Fault between Tosya and Ladik, in the provinces of Kastamonu, Çorum, Amasya and Samsun. Thousands of people were killed — estimates range from about 2,800 to around 4,000 — and many villages were destroyed at the start of winter. It was part of a terrible sequence along the same fault: Erzincan in December 1939, which had killed about 33,000 people, Niksar–Erbaa in December 1942, Tosya–Ladik in 1943 and, three months later, Bolu–Gerede in February 1944. Wartime Turkey, already short of resources, had to organise relief for the survivors.",
+        "At Tehran the Big Three discussed Turkey at length. Churchill still hoped that Turkish entry would open the Aegean and the Straits; Stalin doubted that the Turks would ever come in, but said that if Turkey entered the war and Bulgaria attacked it, the Soviet Union would declare war on Bulgaria. Roosevelt was more reserved. The leaders agreed that Roosevelt and Churchill would invite President İsmet İnönü to meet them in Cairo in early December — the most direct attempt of the war to bring Turkey into the fighting."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…most assuredly the three Allied powers will pursue them to the uttermost ends of the earth…",
+        "speaker": "Moscow Statement on Atrocities",
+        "role": "Signed in the names of Roosevelt, Churchill and Stalin",
+        "date": "1943-11-01",
+        "context": "Warning to those responsible for German atrocities, agreed at the Moscow Conference and published on 1 November 1943.",
+        "sourceIds": [
+          "g09-097"
+        ]
+      },
+      {
+        "quote": "The danger in the East remains, but a greater danger now appears in the West: an Anglo-Saxon landing!",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1943-11-03",
+        "context": "Directive No. 51, giving priority to the defence of the West (translation).",
+        "sourceIds": [
+          "g09-154"
+        ]
+      },
+      {
+        "quote": "We can wreck Berlin from end to end if the USAAF will come in on it. It will cost between us 400–500 aircraft. It will cost Germany the war.",
+        "speaker": "Air Chief Marshal Sir Arthur Harris",
+        "role": "Commander-in-Chief, RAF Bomber Command",
+        "date": "1943-11-03",
+        "context": "Minute to Winston Churchill proposing a joint offensive against Berlin.",
+        "sourceIds": [
+          "g09-079",
+          "g09-054"
+        ]
+      },
+      {
+        "quote": "…there will no longer be need for spheres of influence, for alliances, for balance of power, or any other of the special arrangements through which, in the unhappy past, the nations strove to safeguard their security or to promote their interests.",
+        "speaker": "Cordell Hull",
+        "role": "US Secretary of State",
+        "date": "1943-11-18",
+        "context": "Address to a joint session of Congress on the results of the Moscow Conference.",
+        "sourceIds": [
+          "g09-098"
+        ]
+      },
+      {
+        "quote": "Casualties many. Percentage dead not known. Combat efficiency: we are winning.",
+        "speaker": "Colonel David M. Shoup",
+        "role": "Commander of the Marine assault on Betio, Tarawa",
+        "date": "1943-11-21",
+        "context": "Situation report from the beachhead on Tarawa.",
+        "sourceIds": [
+          "g09-099"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Christopher R. Browning",
+        "work": "Ordinary Men (1992)",
+        "point": "Browning, who reconstructed the role of a German police battalion in the operation, describes Aktion Erntefest — about 42,000 Jews murdered in the Lublin district on 3–4 November — as the largest single German massacre of Jews in the entire war, carried out by ordinary middle-aged policemen as well as by the SS.",
+        "sourceIds": [
+          "g09-073"
+        ]
+      },
+      {
+        "historian": "Joseph H. Alexander",
+        "work": "Utmost Savagery: The Three Days of Tarawa (1995)",
+        "point": "Alexander argues that Tarawa, although bloody and badly affected by the low tide and the shortage of amphibious tractors, validated the doctrine of assaulting a fortified beach from the sea; the lessons learned there made the later Central Pacific landings far more effective.",
+        "sourceIds": [
+          "g09-099"
+        ]
+      },
+      {
+        "historian": "Amartya Sen",
+        "work": "Poverty and Famines (1981)",
+        "point": "Sen argues that food supplies in Bengal in 1943 were not drastically lower than in earlier, non-famine years; the famine was caused mainly by a collapse in the 'entitlements' — the purchasing power — of rural labourers and artisans as wartime inflation and speculation drove rice prices beyond their reach.",
+        "sourceIds": [
+          "g09-101"
+        ]
+      },
+      {
+        "historian": "A. M. Celal Şengör and colleagues",
+        "work": "The North Anatolian Fault: A New Look (Annual Review of Earth and Planetary Sciences, 2005)",
+        "point": "In their review of the North Anatolian Fault, the geologist Celal Şengör and his co-authors describe how a series of large earthquakes beginning with Erzincan in 1939 — including the 1943 Tosya–Ladik shock — ruptured most of the fault within a few decades, with the ruptures generally progressing westward towards the Marmara region.",
+        "sourceIds": [
+          "g09-114",
+          "g09-160"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 42,000",
+        "label": "Jews murdered in Aktion Erntefest at Majdanek, Trawniki and Poniatowa, 3–4 November"
+      },
+      {
+        "value": "76 hours",
+        "label": "duration of the battle for Betio, Tarawa atoll (20–23 November)"
+      },
+      {
+        "value": "≈ 1,000 / > 2,000",
+        "label": "Americans killed / wounded at Tarawa"
+      },
+      {
+        "value": "17 / 129",
+        "label": "Japanese soldiers / Korean labourers taken alive on Betio, out of about 4,700 defenders"
+      },
+      {
+        "value": "≈ 2,000 / ≈ 175,000",
+        "label": "Berliners killed / made homeless in the raid of 22–23 November"
+      },
+      {
+        "value": "≈ 3,000 / > 5,000",
+        "label": "British / Italian soldiers captured on Leros, 16 November"
+      },
+      {
+        "value": "≈ 2,800–4,000",
+        "label": "deaths in the Tosya–Ladik earthquake of 26 November — estimates vary"
+      },
+      {
+        "value": "≈ 1.5–3 million",
+        "label": "deaths in the Bengal famine of 1943–44 (official estimate to scholarly estimates)"
+      }
+    ],
+    "whyItMatters": "November 1943 brought the leaders of the anti-Hitler coalition together for the first time and fixed the grand strategy for victory: the invasion of France in May 1944, a simultaneous Soviet offensive, and a promise that the USSR would later join the war against Japan. The liberation of Kiev showed that the Red Army could now take great cities from the Germans, while Tarawa opened the American drive across the central Pacific at a shocking price. The Harvest Festival massacre and the Bengal famine were reminders that for millions of civilians the war's deadliest phase was not over. For Turkey, the loss of the Aegean islands and the call to Cairo meant that the moment of decision had arrived."
+  },
+  "tr": {
+    "title": "Kiev, Tarawa ve Tahran Yolu",
+    "dek": "Kızıl Ordu Kiev'i kurtardı, deniz piyadeleri bir Pasifik mercan adası için korkunç bir bedel ödedi, RAF \"Berlin Muharebesi\"ni başlattı; Roosevelt, Churchill ve Stalin sonunda yüz yüze geldi.",
+    "summary": [
+      "Kasım 1943'te savaşın büyük güçleri savaşın sonunu birlikte planlamaya başladı. Kahire'de Çan Kay-şek ile görüşen Roosevelt ve Churchill oradan Tahran'a uçtu ve 28 Kasım'da ilk kez Stalin'le aynı masaya oturdu. Üç Büyükler burada Batılı Müttefiklerin Mayıs 1944'te Fransa'ya çıkması, Kızıl Ordu'nun da aynı anda Doğu'da saldırması konusunda anlaştı. Cephelerde Sovyetler Dinyeper köprübaşından çıkarak 6 Kasım'da Kiev'i kurtardı ve Kırım'ı kuşattı. Ege'de İleriye (Leros) 16 Kasım'da bir Alman saldırısıyla düştü ve Churchill'in Türk kıyısının açığındaki kumarı sona erdi. Kiev'in kurtarılması, Kızıl Ordu'nun artık büyük kentleri geri alabildiğini bütün dünyaya gösterdi.",
+      "Pasifik'te Amerikalılar okyanusun ortasından geçecek büyük ilerleyişlerini Gilbert Adaları'ndaki Tarawa mercan adasına yapılan bir çıkarmayla başlattı: 76 saat içinde 1.000'i aşkın ABD deniz piyadesi ve yaklaşık 4.700 kişilik Japon garnizonunun neredeyse tamamı öldü. Almanya semalarında RAF Bombardıman Komutanlığı, bütün kış sürecek bir Berlin taarruzuna girişti. İşgal altındaki Polonya'da SS, \"Hasat Bayramı\" adı verilen katliamda iki günde 42.000 kadar Yahudiyi öldürdü. Bengal'de kıtlık korkunç doruğuna ulaştı. Türkiye'de ise Ankara savaşa girmesi için giderek artan bir Müttefik baskısıyla karşı karşıyayken Tosya-Ladik bölgesini büyük bir deprem vurdu. Ay, hem umut verici diplomatik adımların hem de korkunç insani trajedilerin ayı oldu."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-11-01",
+        "text": "ABD 3. Deniz Piyade Tümeni Bougainville'deki İmparatoriçe Augusta Körfezi'ne çıkar; Moskova bildirileri yayımlanır; Sovyet birlikleri Or Kapı (Perekop) kıstağına ulaşarak Alman 17. Ordusu'nu Kırım'da kuşatır."
+      },
+      {
+        "date": "1943-11-02",
+        "text": "İmparatoriçe Augusta Körfezi gece muharebesinde bir Amerikan kruvazör filosu Japon filosunu geri püskürtür, bir kruvazör ile bir muhribi batırır; Çin'de Japonlar Hunan'daki Changde'ye doğru bir taarruz başlatır."
+      },
+      {
+        "date": "1943-11-03",
+        "text": "Erntefest (\"Hasat Bayramı\") Harekâtı: SS ve polis birlikleri Majdanek, Trawniki ve Poniatowa'daki Yahudi tutsakları katletmeye başlar; iki günde 42.000 kadar insan öldürülür."
+      },
+      {
+        "date": "1943-11-03",
+        "text": "Hitler'in 51 Numaralı Direktifi, artık daha büyük tehlikenin Batı'da bir Müttefik çıkarması olduğu uyarısında bulunur; 1. Ukrayna Cephesi Lyutej köprübaşından Kiev'e doğru saldırır; Harris, Churchill'e bombardımanla \"Berlin'in baştan başa yıkılabileceğini\" yazar."
+      },
+      {
+        "date": "1943-11-05",
+        "text": "ABD uçak gemisi uçakları Rabaul'daki Japon filosunu vurur; Tokyo'da Japonya'nın müttefikleri ve kukla hükümetlerinin katıldığı Büyük Doğu Asya Konferansı açılır. Kahire'de Eden, Türkiye Dışişleri Bakanı Numan Menemencioğlu ile görüşmelere başlar."
+      },
+      {
+        "date": "1943-11-06",
+        "text": "Sovyet birlikleri, Ekim Devrimi'nin yıl dönümünün arifesinde Ukrayna'nın başkenti Kiev'i kurtarır."
+      },
+      {
+        "date": "1943-11-09",
+        "text": "Beyaz Saray'da 44 ülke, Birleşmiş Milletler Yardım ve Rehabilitasyon İdaresi'ni (UNRRA) kuran anlaşmayı imzalar."
+      },
+      {
+        "date": "1943-11-11",
+        "text": "Beyrut'taki Özgür Fransız yetkilileri, parlamentonun anayasadan Fransız ayrıcalıklarını çıkarması üzerine Lübnan'ın cumhurbaşkanını ve başbakanını tutuklar; ABD uçak gemisi uçakları Rabaul'u yeniden vurur."
+      },
+      {
+        "date": "1943-11-12",
+        "text": "Alman paraşütçüleri ve denizden gelen birlikler Oniki Ada'daki İleriye'ye (Leros) çıkar."
+      },
+      {
+        "date": "1943-11-13",
+        "text": "Kızıl Ordu, Kiev'in batısındaki Jitomir'i kurtarır."
+      },
+      {
+        "date": "1943-11-14",
+        "text": "Mussolini'nin yeni Faşist partisi Verona'daki kongresinde İtalya'daki Yahudileri \"düşman uyruklu\" \"yabancılar\" ilan eder."
+      },
+      {
+        "date": "1943-11-16",
+        "text": "İleriye'deki İngiliz garnizonu teslim olur; binlerce İngiliz ve İtalyan askeri esir düşer."
+      },
+      {
+        "date": "1943-11-18",
+        "text": "18-19 Kasım gecesi: RAF Bombardıman Komutanlığı \"Berlin Muharebesi\"ni başlatır; Washington'da Cordell Hull Kongre'ye Moskova Konferansı'nın sonuçlarını anlatır."
+      },
+      {
+        "date": "1943-11-19",
+        "text": "Alman karşı saldırıları Jitomir'i geri alır."
+      },
+      {
+        "date": "1943-11-20",
+        "text": "Galvanic Harekâtı: ABD deniz piyadeleri Tarawa mercan adasındaki Betio'ya, ABD Kara Kuvvetleri birlikleri de Gilbert Adaları'ndaki Makin'e çıkar."
+      },
+      {
+        "date": "1943-11-21",
+        "text": "Tarawa'da Albay David Shoup şu raporu gönderir: \"Kayıplar çok. Ölü oranı bilinmiyor. Muharebe etkinliği: Kazanıyoruz.\""
+      },
+      {
+        "date": "1943-11-22",
+        "text": "Kahire Konferansı Roosevelt, Churchill ve Çan Kay-şek'in katılımıyla açılır; Beyrut'ta Lübnanlı liderler serbest bırakılır; bu gün Lübnan'da Bağımsızlık Günü olarak kutlanır."
+      },
+      {
+        "date": "1943-11-22",
+        "text": "22-23 Kasım gecesi: Berlin'e o güne kadarki en ağır akında 2.000 kadar kişi ölür, 175.000 kadarı evsiz kalır; Kayzer Wilhelm Anıt Kilisesi yıkılır."
+      },
+      {
+        "date": "1943-11-23",
+        "text": "76 saatlik çarpışmanın ardından Betio'da örgütlü Japon direnişi sona erer; Makin de ele geçirilir."
+      },
+      {
+        "date": "1943-11-24",
+        "text": "Bir Japon denizaltısı, Makin açıklarında ABD eskort uçak gemisi Liscome Bay'i batırır; 644 kişi ölür."
+      },
+      {
+        "date": "1943-11-25",
+        "text": "Saint George Burnu Muharebesi: Yüzbaşı Arleigh Burke komutasındaki ABD muhripleri Yeni İrlanda yakınlarında üç Japon muhribini batırır."
+      },
+      {
+        "date": "1943-11-26",
+        "text": "Kuzey Anadolu Fayı üzerinde meydana gelen güçlü bir deprem Kuzey Anadolu'daki Tosya-Ladik bölgesini yerle bir eder ve binlerce kişiyi öldürür."
+      },
+      {
+        "date": "1943-11-26",
+        "text": "Sovyet birlikleri Belarus'ta Gomel'i kurtarır; Cezayir açıklarında Alman uçakları Rohna nakliye gemisini batırır ve 1.000'i aşkın Amerikan askeri ölür."
+      },
+      {
+        "date": "1943-11-27",
+        "text": "Roosevelt ile Churchill Kahire'den Tahran'a uçar; Japonya'nın fethettiği toprakların geleceğine ilişkin Kahire Bildirisi 1 Aralık'ta yayımlanacaktır."
+      },
+      {
+        "date": "1943-11-28",
+        "text": "Tahran Konferansı açılır: Roosevelt, Churchill ve Stalin ilk kez bir araya gelir."
+      },
+      {
+        "date": "1943-11-29",
+        "text": "Tahran'da Churchill Stalin'e \"Stalingrad Kılıcı\"nı sunar; Bosna'daki Jajce'de (Yayçe) Yugoslav partizan meclisi AVNOJ geçici bir hükümet kurar ve Tito'ya mareşal unvanı verir."
+      },
+      {
+        "date": "1943-11-30",
+        "text": "Tahran'da Üç Büyükler, Güney Fransa'ya yapılacak destek çıkarmasıyla birlikte Overlord'u Mayıs 1944 için teyit eder; Churchill 69. yaş gününü kutlar. İtalya'da Salò rejimi bütün Yahudilerin tutuklanmasını emreder."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Kiev Kurtarılıyor",
+        "paragraphs": [
+          "Bukrin kıvrımından yapılan saldırıların ekimde başarısız olmasından sonra General Nikolay Vatutin'in 1. Ukrayna Cephesi, ana kuvvetini gizlice kuzeye, Kiev'in yukarısındaki küçük Lyutej köprübaşına kaydırdı. Tanklar, toplar ve koca tümenler geceleri yer değiştirip gündüzleri gizlendi; sahte tanklar ve telsiz trafiği ise Almanların dikkatini Bukrin'de tuttu. 3 Kasım'da büyük bir topçu bombardımanının ardından Sovyetler Lyutej'den saldırıya geçti. Baskın neredeyse tam bir sürpriz oldu ve kentin kuzeyindeki Alman savunucular geri püskürtüldü. Harekât, Kızıl Ordu'nun aldatma sanatında ne kadar ustalaştığını gösteriyordu.",
+          "6 Kasım sabahı erken saatlerde Sovyet birlikleri, Eylül 1941'den beri Almanların elinde bulunan kadim Ukrayna başkenti Kiev'e girdi; ertesi günkü Ekim Devrimi yıl dönümüne tam zamanında yetişmişlerdi. Buldukları kent harap olmuştu. Pek çok kamu binası ve köprü havaya uçurulmuş, nüfus savaş öncesinin küçük bir kesrine inmiş, on binlerce kişi zorla çalıştırılmak üzere sürülmüştü. Kentin kıyısında, Almanların Eylül 1941'de iki gün içinde Kiev'in 33.000'i aşkın Yahudisini katlettiği ve daha sonra on binlerce başka insanın da öldürüldüğü Babi Yar vadisi uzanıyordu.",
+          "Sovyetler batıya doğru ilerleyişini sürdürdü; Fastov demiryolu kavşağını ve 13 Kasım'da Jitomir kentini aldı. Ama Manstein'ın hâlâ bir karşı darbe indirecek gücü vardı. Birkaç panzer tümenini bir araya getirerek kasım ortasında Kiev'in batısındaki Sovyet çıkıntısına saldırdı ve 19 Kasım'da Jitomir'i geri aldı. Soğuk yağmur ve çamur altında gidip gelen çarpışmalar, iki tarafın da bir kış seferine hazırlanmak için durakladığı aralık başına kadar sürdü. Kiev ise sıkı biçimde Sovyetlerin elinde kaldı.",
+          "Kızıl Ordu başka kesimlerde de baskıyı sürdürdü. En güneyde Sovyet birlikleri 1 Kasım'da Kırım'ı anakaraya bağlayan dar kıstağa, Or Kapı'ya (Perekop) ulaştı ve Alman 17. Ordusu'nu yarımadada kuşattı. Kırım'ın doğu ucundaki Kerç yakınlarına yapılan Sovyet çıkarmaları küçük tutunma noktaları elde etti. Kuzeyde Belarus Cephesi 26 Kasım'da Gomel'i kurtardı. Almanların yedekleri tükeniyordu; Hitler'in öncelikle Batı'yı bir Müttefik çıkarmasına karşı güçlendirmeyi öngören 3 Kasım tarihli 51 Numaralı Direktifi de Doğu Cephesi'nin pek az yardım bekleyebileceği anlamına geliyordu."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "\"Hasat Bayramı\" Katliamı",
+        "paragraphs": [
+          "1943 sonunda doğu Polonya'nın Lublin bölgesinde, Majdanek, Trawniki ve Poniatowa'daki SS kamplarında ve atölyelerinde zorunlu işçi olarak çalıştırılan on binlerce Yahudi hâlâ hayattaydı. Varşova gettosunda, Treblinka'da ve Sobibor'da çıkan ayaklanmalardan sonra Himmler, anlaşılan yeni isyanlardan korkarak hepsini bir defada ortadan kaldırmaya karar verdi. Harekâta alaycı bir kod ad verildi: Erntefest, yani \"Hasat Bayramı\". Bu ad bile, katillerin kurbanlarına bakışını açıkça gösteriyordu. Pek çoğu, çalıştıkları Alman firmalarıyla birlikte Varşova gettosundan buraya getirilmişti ve emeklerinin kendilerini koruyacağına inanıyordu.",
+          "3 Kasım'da, bölgenin dört bir yanından getirilenler de dahil SS ve polis birlikleri Majdanek'i kuşattı. Orada tek bir günde 18.000 kadar Yahudi katledildi. Trawniki'de ve Poniatowa'da izleyen saatlerde binlercesi daha öldürüldü. İki günde toplam 42.000 kadar insan katledildi. Tarihçi Christopher Browning, Erntefest'i savaş boyunca Almanların Yahudilere karşı gerçekleştirdiği tek seferdeki en büyük katliam olarak niteler. Bu suç, Holokost'un son aşamasında bile ne kadar büyük ölçekli cinayetlerin işlenebildiğini gösterir. Katillerin çoğu SS mensubu değil, sıradan Alman polisleriydi.",
+          "İtalya'da yeni Faşist cumhuriyet de zulme ortak oldu. Mussolini'nin Cumhuriyetçi Faşist Partisi 14 Kasım'da Verona'daki kuruluş kongresinde, İtalya'daki Yahudilerin yabancı olduğunu ve savaş süresince düşman uyruğuna mensup sayılacaklarını ilan etti. 30 Kasım'da Salò hükümeti bütün Yahudilerin tutuklanmasını ve mallarına el konulmasını emretti; İtalyan polisi onları Fossoli gibi kamplara kapatmaya başladı ve Almanlar buradan Auschwitz'e sürdü. Böylece İtalyan Yahudileri için güvenli görünen son sığınaklar da ortadan kalkıyordu. Pek çok aile sahte kimliklerle saklanmaya ya da İsviçre'ye kaçmaya çalıştı.",
+          "Almanlar artık Avrupa'nın dört bir yanında suçlarının izlerini gizlemeye çalışıyordu. Özel birlikler, Kızıl Ordu gelmeden önce işgal altındaki Sovyet topraklarında ve Polonya'da toplu katliamların izlerini silmekle görevlendirildi. Aynı zamanda sürgün mekanizması, Almanların erişebildiği son topluluklara kadar uzanmaya devam ediyordu: İtalya'dan ve Güney Fransa'dan Ege adalarına kadar. Rodos'un ve İstanköy'ün Yahudi toplulukları da ertesi yaz sürgün edilecekti. Nazi yöneticileri yenilginin yaklaştığını sezdikçe suçlarının kanıtlarını yok etmeye daha çok önem veriyordu. Ne var ki tanıklar ve belgeler bu çabayı boşa çıkaracaktı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Kahire: Büyük Güçler Arasında Çan Kay-şek",
+        "paragraphs": [
+          "Stalin'le buluşmaya giderken Roosevelt ve Churchill, Kahire'de mola verdi ve 22-26 Kasım tarihleri arasında, Amerika'da eğitim görmüş etkili eşi Soong Mei-ling'in (Madam Çan) eşlik ettiği Çan Kay-şek ile görüştü. \"Sextant\" kod adlı toplantı, piramitlerin yakınındaki Mena House otelinde yapıldı. Roosevelt için bu, Çin'e savaştan sonra düzeni koruyacak \"Dört Polis\"ten biri olarak davranmanın bir yoluydu. Avrupa ile daha çok ilgilenen ve Çin'in gücünden kuşku duyan Churchill ise Çin meselelerini, İtalya ve Overlord üzerine yapılan İngiliz-Amerikan tartışmalarından uzaklaştıran bir oyalanma olarak gördü.",
+          "Pratik sonuçlar sınırlı kaldı. Çinliler, Çin'e giden kara yolunu yeniden açmak için Birmanya'da, Bengal Körfezi'ne yapılacak bir amfibi harekâtı da içeren büyük bir Müttefik taarruzu istiyordu. Roosevelt söz verdi; ama birkaç hafta içinde, Tahran'dan sonra, çıkarma gemileri Avrupa'da gerektiği için bu plan iptal edilecekti. Çan ile kurmay başkanı Amerikalı General Joseph Stilwell arasındaki ilişkiler çok gergindi; Çin'in kendisi de acı çekiyordu: Kasım başında bir Japon taarruzu Hunan'daki pirinç üretim merkezi Changde'ye yöneldi ve Çinli savunucular neredeyse son adama kadar savaştı.",
+          "Kalıcı sonuç, üç liderin üzerinde anlaştığı ve 1 Aralık'ta yayımlanan Kahire Bildirisi oldu. Bildiri, Japonya'nın 1914'ten beri ele geçirdiği bütün Pasifik adalarından yoksun bırakılacağını, \"Mançurya, Formoza ve Peskadorlar gibi Çinlilerden çalınan\" toprakların Çin'e iade edileceğini ve Kore'nin \"zamanı gelince\" özgür ve bağımsız olacağını ilan ediyordu. Müttefikler, Japonya kayıtsız şartsız teslim olana kadar savaşı sürdürmeye söz verdi. Bildiri, Asya'nın savaş sonrası haritasını çizmeye yönelik ilk büyük Müttefik belgesiydi. Japon kamuoyuna da savaşın ancak tam bir teslimiyetle biteceğini duyuruyordu.",
+          "Kahire, Çan'ın uluslararası saygınlığının zirvesiydi: Batı'nın en büyük iki gücünün liderleri onu eşit olarak kabul etmişti. Ama bildiri geleceğin çatışmalarının tohumlarını da taşıyordu. Tayvan (Formoza) hakkındaki vaadi sonradan Çinli komünistler ile milliyetçiler arasındaki anlaşmazlığın bir parçası oldu; Kore için kullanılan \"zamanı gelince\" ifadesi ise Kore yarımadasının yıllarca dış güçlerin denetiminde kalacağının habercisiydi. Çin'in savaş çabası ise bu arada korkunç bir insani bedelle sürüyordu. Çan'ın ülkesi, bu uluslararası onuru kazanmak için yıllardır büyük acılar çekmişti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Tahran: Üç Büyükler Sonunda Buluşuyor",
+        "paragraphs": [
+          "27 Kasım'da Roosevelt ve Churchill, 1941'den beri İngiliz ve Sovyet birliklerinin işgali altında bulunan İran'ın başkenti Tahran'a uçtu. Uçmaktan nefret eden ve Sovyetler Birliği'nden pek nadiren ayrılan Stalin, kendi topraklarına yakın bir yerde ısrar etmişti. Varışından sonra Roosevelt, Almanların suikast planları yaptığı yönündeki haberler gerekçe gösterilerek Sovyet büyükelçiliği arazisindeki bir köşke taşınmaya ikna edildi; yaygın kanıya göre orada yaptığı konuşmalar dinlenebiliyordu. Churchill ise hemen yakındaki İngiliz elçiliğinde kaldı. Güvenlik önlemleri son derece sıkıydı.",
+          "İlk genel oturum 28 Kasım öğleden sonra açıldı. Üç lider ilk kez aynı odadaydı. Stalin hemen sadede geldi: Kızıl Ordu'ya yardım etmenin en etkili yolu İtalya'da ya da Doğu Akdeniz'de yapılacak harekâtlar değil, Kuzey Fransa'ya bir çıkarmaydı. Churchill ise İtalya'daki baskının sürdürülmesini ve Ege ile Balkanlar'ı açmak için Türkiye'nin savaşa sokulmasını savundu. Stalin'in güvenini kazanmak isteyen Roosevelt giderek Sovyet liderinin yanında yer aldı. Bu, üç lider arasındaki güç dengesinin değiştiğini gösteren ilk işaretti.",
+          "Ertesi gün, ikinci oturumdan önce Churchill, Kral VI. George'un Stalingrad savunucularına armağanı olan törensel bir kılıcı Stalin'e sundu. Askerî görüşmelerde Stalin, Batılı Müttefiklerden kesin taahhütler istedi ve Overlord'a kimin komuta edeceğini iğneleyici bir biçimde sordu. 30 Kasım'da üç lider, Overlord'un Güney Fransa'ya yapılacak bir destek çıkarmasıyla birlikte Mayıs 1944'te gerçekleştirilmesi konusunda anlaştı; Stalin de Almanların batıya kuvvet kaydırmasını önlemek için Kızıl Ordu'nun aynı anda büyük bir taarruz başlatacağına söz verdi.",
+          "O akşam Churchill, 69. yaş gününü İngiliz elçiliğinde kadehlerin ve konuşmaların eksik olmadığı bir yemekle kutladı. Ama asıl iş tamamlanmıştı. Tarihçi Keith Sainsbury'nin gösterdiği gibi, sonbahar konferansları ittifakta bir dönüm noktasıydı: Amerikan ve Sovyet stratejileri Fransa çıkarmasında birleşti; Churchill'in Türkiye ve Ege'ye ilişkin umutları da dahil Akdeniz tutkuları ise kenara itildi. Geriye kalan sorunlar, yani Polonya, Almanya ve Türkiye, son gün olan 1 Aralık'ta ele alınacaktı. Konferansın havası dostane görünse de derin görüş ayrılıkları ortadan kalkmış değildi."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Doğu Akdeniz: Kaybedilen İleriye, Duraksayan İtalya, Özgür Lübnan",
+        "paragraphs": [
+          "Ekimde İstanköy'ü kaybeden İngilizler, deniz üssüne sahip İleriye'yi adadaki İtalyan garnizonuyla birlikte yaklaşık 3.000 kişilik bir piyade tugayıyla tutmaya çalıştı. Yakınlarda bir havaalanı olmadığı için savunucular neredeyse her gün bombalanıyordu. 12 Kasım'da Alman birlikleri denizden birkaç noktaya çıktı, paraşütçüler de adanın dar orta kesimine atlayarak adayı ikiye böldü. Dört gün süren karışık ve kanlı çarpışmaların ardından İngiliz komutan Tuğgeneral Robert Tilney 16 Kasım'da teslim oldu. 3.000 kadar İngiliz ve 5.000'i aşkın İtalyan askeri esir alındı.",
+          "Bunun üzerine İngilizler Sisam'ı ve daha küçük adaları boşalttı. Binlerce asker ve sivil yakındaki Türk kıyısına geçti. Ege seferi Kraliyet Donanması'na altı muhribe ve pek çok küçük gemiye, ayrıca çok sayıda uçağa ve birkaç bin askere mal olmuştu. Churchill yardım etmeyi reddettikleri için Amerikalıları suçladı; pek çok tarihçi ise hava desteği olmadan savaşma kararını sorumlu tutar. Her iki durumda da Ege ve Oniki Ada savaşın son aylarına kadar Almanların elinde kaldı.",
+          "İtalya'da Müttefik orduları, yarımadayı boydan boya kesen tahkimli dağlardan oluşan Alman Kış Hattı'na dayandı. Kasım başında ABD 5. Ordusu'nun, Liri vadisine ve Roma'ya açılan kapı durumundaki Camino Dağı'na ve Mignano geçidine yönelik saldırıları soğuk yağmur altında başarısız oldu; Clark kuvvetlerini yeniden düzenlemek için durakladı. Adriyatik tarafında 8. Ordu ay sonunda taşkın hâlindeki Sangro Nehri'ni savaşarak geçti. İtalya seferi, dağlarda yavaş ve pahalı bir yıpratma savaşına dönüşmüştü. Denizde 26 Kasım'da Alman uçakları Cezayir açıklarında Rohna nakliye gemisini batırdı ve 1.000'i aşkın Amerikan askeri öldü; bu, savaşta ABD askerlerinin denizde verdiği en ağır kayıplardan biriydi.",
+          "Lübnan'da yaşanan siyasi bir kriz, savaşın sömürge yönetimini de sarstığını gösterdi. 8 Kasım'da Lübnan parlamentosu, manda yönetimini elinde tutan Fransa'ya özel haklar tanıyan maddeleri anayasadan çıkardı. 11 Kasım'da Özgür Fransız yetkilileri Cumhurbaşkanı Beşare el-Huri'yi, Başbakan Riyad es-Sulh'u ve birkaç bakanı tutuklayarak Raşaya kalesine kapattı. Ülkenin dört bir yanında grevler ve gösteriler patlak verdi; İngiltere de Cezayir'deki Fransız Komitesi'ne güçlü bir baskı uyguladı. 22 Kasım'da tutuklular serbest bırakıldı; Lübnan bu günü Bağımsızlık Günü olarak kutlar."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Berlin Muharebesi Başlıyor",
+        "paragraphs": [
+          "Hava Mareşali Arthur Harris, Bombardıman Komutanlığı'nın Almanya'nın büyük kentlerini yok ederek savaşı kazanabileceğine inanıyordu; en büyük ödül de Berlin'di. 3 Kasım'da Churchill'e, Amerikalılar da katılırsa bombardıman uçaklarının Berlin'i baştan başa yıkabileceğini ve bunun Almanya'ya savaşı kaybettireceğini yazdı. Schweinfurt'un yaralarını sarmaya çalışan ABD 8. Hava Ordusu ise katılabilecek durumda değildi. Harris tek başına devam etmeye karar verdi. Bu karar, savaşın en uzun ve en pahalı hava seferlerinden birinin başlangıcı oldu. Harris'e göre Berlin'in yıkımı Alman halkının direncini kıracaktı.",
+          "\"Berlin Muharebesi\" 18-19 Kasım gecesi 440 kadar Lancaster uçağının saldırısıyla başladı. Kentin üzeri bulutla kaplıydı ve hasar dağınık kaldı. Dört gece sonra, 22-23 Kasım'da 700'ü aşkın bombardıman uçağı yeniden saldırdı. Bu kez kentin batı-orta semtleri alevler içinde kaldı; yıkık kulesi bugün hâlâ bir anıt olarak ayakta duran Kayzer Wilhelm Anıt Kilisesi harap oldu, pek çok hükümet binası, fabrika ve konut yok edildi. 2.000 kadar kişi öldü, 175.000 kadar kişi evsiz kaldı. Sonraki gecelerde de ağır akınlar geldi.",
+          "Ama Berlin, Hamburg değildi. Kolay tutuşmayan taş apartmanlardan ve geniş caddelerden oluşan, dev ve yayvan bir kentti; üstelik ağır biçimde savunulan topraklar üzerinden yapılan uzun bir uçuşun sonunda, çoğu zaman bulutların altında yer alıyordu. Alman gece avcıları ve uçaksavar topları bombardıman uçaklarından giderek daha ağır bir bedel aldı. Sefer, başkente yapılan on altı büyük akınla Mart 1944'e kadar sürecek ve Bombardıman Komutanlığı'na kış harekâtları boyunca bin uçaktan fazlasına mal olacaktı. Tarihçi Martin Middlebrook bunu Bombardıman Komutanlığı için bir yenilgi olarak değerlendirir: Berlin ağır hasar gördü, ama Almanya çökmedi.",
+          "Berlinliler için 1943-44 kışı; bodrumlarda ve uçaksavar kulelerinde geçen geceler, kırsala gönderilen çocuklar ve kadınlar, yıkıntılar arasında su ve yiyecek için uzun kuyruklar demekti. Aynı zamanda Nazi partisinin Berlin sorumlusu olan Joseph Goebbels acil yardım örgütledi ve akınları Müttefik \"terörü\" üzerine propagandada kullandı. Halkın çoğu rejime karşı dönmedi; katlandı. Bu arada yeni bir Amerikan bombardıman gücü olan 15. Hava Ordusu, Foggia çevresindeki havaalanlarından Güney Almanya'yı, Avusturya'yı ve Balkanlar'ı vurmak üzere 1 Kasım'da İtalya'da kuruldu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tarawa: Bir Mercan Adasının Bedeli",
+        "paragraphs": [
+          "Güney Pasifik'te 3. Deniz Piyade Tümeni 1 Kasım'da Bougainville'deki İmparatoriçe Augusta Körfezi'nde, Torokina Burnu'na çıktı. Amaç, on binlerce Japon askerinin tuttuğu adanın tamamını fethetmek değil, Rabaul'u avcı uçağı menziline alacak havaalanları kurmaya yetecek büyüklükte bir köprübaşı ele geçirmekti. Çıkarmaya saldırmak için gönderilen bir Japon filosu o gece İmparatoriçe Augusta Körfezi Muharebesi'nde geri püskürtüldü. 5 ve 11 Kasım'da Amerikan uçak gemisi uçakları Rabaul'daki Japon savaş gemilerini vurdu; 25 Kasım'da Yüzbaşı Arleigh Burke komutasındaki muhripler de Saint George Burnu açıklarında üç Japon muhribini batırdı.",
+          "Orta Pasifik'te ABD, okyanusu aşacak ilk büyük hamlesini başlattı. Hedef, Gilbert Adaları'ndaki Tarawa mercan adası ve özellikle de yalnızca üç kilometre kadar uzunluktaki, sığınaklarla, top mevzileriyle ve çoğu Koreli olan işçiler dahil 4.700 kadar Japon asker ve denizciyle doldurulmuş Betio adacığıydı. Japon komutan, bir milyon askerin bile adayı yüz yılda alamayacağıyla övünüyordu. 20 Kasım'da 2. Deniz Piyade Tümeni karaya çıktı. Gelgit beklenenden alçaktı; çıkarma teknelerinin çoğu kıyıdan yüzlerce metre açıktaki mercan resifine takıldı ve deniz piyadeleri ağır ateş altında suyun içinde yürümek zorunda kaldı.",
+          "Askerleri kumsala yalnızca resifin üzerinden aşabilen paletli çıkarma araçları taşıyabiliyordu; bunların sayısı da çok azdı. İlk günün akşamında deniz piyadeleri yalnızca ince bir kum şeridini tutuyordu. Hücumu yöneten Albay David Shoup, kayıpların çok olduğunu ama kazandıklarını telsizle bildirdi. Sonraki iki gün boyunca deniz piyadeleri adayı sığınak sığınak geçti. Örgütlü direniş, çıkarmadan 76 saat sonra, 23 Kasım'da sona erdi. 1.000 kadar Amerikalı öldü, 2.000'den fazlası yaralandı; savunuculardan ise yalnızca 17 Japon ve 129 Koreli işçi sağ ele geçirildi.",
+          "Yakındaki Makin'i ABD Kara Kuvvetleri birlikleri 23 Kasım'a kadar ele geçirdi; ama 24 Kasım'da bir Japon denizaltısı ada açıklarında Liscome Bay eskort uçak gemisini batırdı. Aralarında Pearl Harbor'daki cesaretiyle onurlandırılmış Afro-Amerikan denizci Doris Miller'ın da bulunduğu 644 kişi öldü. Tarawa sahillerindeki ölülerin fotoğrafları ve filmleri ülkedeki Amerikalıları sarstı. Ne var ki alınan dersler, yani daha fazla paletli çıkarma aracı, daha uzun ve isabetli bombardımanlar, resifleri keşfedecek su altı dalgıçları ve daha iyi telsizler, hızla öğrenildi ve sonraki çıkarmalarda pek çok hayat kurtardı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Asya: Japonya'nın Zirvesi ve Bengal'in Kıtlığı",
+        "paragraphs": [
+          "5-6 Kasım'da Japonya, Tokyo'da Büyük Doğu Asya Konferansı'na ev sahipliği yaptı. Başbakan Hideki Tojo, Japonya'nın kurduğu ya da desteklediği hükümetlerin başkanlarını ağırladı: İşgal altındaki Çin'deki Nankin rejiminden Wang Jingwei, Mançukuo'dan Zhang Jinghui, Birmanya'dan Ba Maw, Filipinler'den José P. Laurel ve Tayland'dan Prens Wan Waithayakon. Subhas Chandra Bose da gözlemci olarak katıldı. Toplantıda ortak refah, karşılıklı saygı ve ırk ayrımcılığının sona ermesi üzerine kurulu bir \"Büyük Doğu Asya\" ilan edildi. Ancak bu hükümetlerin hiçbiri gerçek anlamda bağımsız değildi.",
+          "Bu sözler, Avrupa sömürge yönetimi altında yaşamış pek çok Asyalıya çekici geliyordu; ama gerçek farklıydı. Japonya bölgenin pirincine, petrolüne ve kauçuğuna kendi savaşı için el koydu, yüz binlerce insanı zorla çalıştırdı ve \"bağımsız\" hükümetlere ordusunun araçları gibi davrandı. Tokyo, Andaman ve Nikobar Adaları'nın Bose'un Geçici Özgür Hindistan Hükümeti'ne devredileceğini duyurdu; uygulamada ise adaların denetimi Japon donanmasında kaldı. Böylece \"kurtuluş\" vaadi, çoğu yerde yeni bir boyunduruğa dönüştü. Filipinler'de Japonlara karşı savaşan gerillalar giderek güçleniyordu.",
+          "İngiliz yönetimindeki Bengal'de kıtlık 1943'ün son aylarında en kötü noktasına ulaştı. Kalküta'nın sokakları kırsaldan gelen aç ailelerle dolmuştu ve aşevleri yetişemiyordu. Yeni Genel Vali Lord Wavell, en ağır etkilenen bölgelere tahıl taşımak ve yardım merkezleri işletmek için orduyu kullandı; aralıkta kış pirinç hasadının gelmesi fiyatları düşürmeye başladı. Ama kolera, sıtma ve çiçek hastalığı, zayıf düşmüş insanları 1944'e kadar öldürmeyi sürdürdü. Yardım çabaları felaketin boyutu karşısında çok yetersiz kaldı. Pek çok aile kırsaldaki evlerine bir daha dönemedi.",
+          "Resmî Kıtlık Soruşturma Komisyonu ölü sayısını sonradan 1,5 milyon kadar olarak tahmin etti; bugün pek çok araştırmacı toplamı 2 ila 3 milyon arasında görüyor. Kıtlığa çocukken tanık olan iktisatçı Amartya Sen, Bengal'de yiyeceğin basitçe tükenmediğini, savaş enflasyonunun ve spekülasyonun kırsal yoksulların satın alma gücünü yok ettiğini savundu. Başka tarihçiler, İngiliz Savaş Kabinesi'nin gemi taşımacılığı ve tahıl ithalatı konusundaki kararlarını ve eyalet hükümetinin başarısızlıklarını vurgular. Tartışma sürüyor; ama acının boyutu tartışma götürmez."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Kahire Görüşmeleri, Adalardan Gelen Mülteciler ve Bir Deprem",
+      "paragraphs": [
+        "Moskova Konferansı'nın hemen ardından Anthony Eden, 5 Kasım'dan itibaren Kahire'de Türkiye Dışişleri Bakanı Numan Menemencioğlu ile görüştü. Eden, Türkiye'den Müttefiklerin Batı Anadolu'daki havaalanlarını kullanmasına izin vermesini (bu adım neredeyse kesin olarak bir Alman misillemesine yol açacaktı) ve yıl sonundan önce savaşa girmeye hazır olmasını istedi. Menemencioğlu, Türkiye'nin büyük miktarda modern silah, avcı uçağı ve uçaksavar topu olmadan, ayrıca Müttefik planları ve Sovyetlerin Balkanlar'daki niyetleri hakkında açık bir bilgi sahibi olmadan harekete geçemeyeceğini söyledi. Ankara'daki kabine görüşmelerinden sonra gönderilen yanıt, savaşa girme fikrini reddetmiyordu; ama erken bir katılımı imkânsız kılan koşullar ileri sürüyordu.",
+        "İleriye'nin 16 Kasım'da düşmesi Ankara'nın temkinini daha da artırdı. İngilizler kısa süre sonra Sisam'ı boşaltınca İngiliz, İtalyan ve Yunan binlerce asker ve sivil, dar boğazı geçerek Kuşadası yakınlarındaki Türk kıyısına ulaştı. Türk yetkilileri onları kabul etti; pek çoğu da sessizce Orta Doğu'daki İngiliz denetimindeki topraklara doğru yola çıkarıldı. Türk yöneticileri için İngilizlerin Ege'deki konumunun çöküşü, Alman hava gücünün neler yapabileceğinin ve Müttefiklerin İzmir'i ya da İstanbul'u korumak için henüz ne kadar az şey sunabileceğinin çarpıcı bir kanıtıydı.",
+        "26 Kasım gecesi felaket bu kez yurt içinden geldi. Büyüklüğü 7,5 civarında olan güçlü bir deprem, Kuzey Anadolu Fayı'nın Tosya ile Ladik arasındaki uzun bir bölümünü kırarak Kastamonu, Çorum, Amasya ve Samsun illerini sarstı. Binlerce kişi hayatını kaybetti (tahminler 2.800 ile 4.000 arasında değişiyor) ve kışın başında pek çok köy yerle bir oldu. Bu, aynı fay üzerindeki korkunç bir zincirin halkasıydı: Yaklaşık 33.000 kişinin öldüğü Aralık 1939 Erzincan depremi, Aralık 1942'deki Niksar-Erbaa depremi, 1943'teki Tosya-Ladik depremi ve üç ay sonra, Şubat 1944'teki Bolu-Gerede depremi. Kaynakları zaten kıt olan savaş dönemi Türkiye'si, hayatta kalanlar için yardım örgütlemek zorunda kaldı.",
+        "Tahran'da Üç Büyükler Türkiye'yi uzun uzun tartıştı. Churchill hâlâ Türkiye'nin savaşa girmesinin Ege'yi ve Boğazları açacağını umuyordu. Türklerin asla savaşa girmeyeceğinden kuşkulanan Stalin ise, Türkiye savaşa girer ve Bulgaristan ona saldırırsa Sovyetler Birliği'nin Bulgaristan'a savaş ilan edeceğini söyledi. Roosevelt daha çekingendi. Liderler, Roosevelt ile Churchill'in Cumhurbaşkanı İsmet İnönü'yü aralık başında Kahire'de görüşmeye davet etmesi konusunda anlaştı. Bu, savaş boyunca Türkiye'yi çatışmaya sokmak için yapılan en doğrudan girişim olacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…üç Müttefik devlet onları dünyanın en uzak köşelerine kadar mutlaka izleyecektir…",
+        "speaker": "Vahşet Hakkında Moskova Bildirisi",
+        "role": "Roosevelt, Churchill ve Stalin adına imzalandı",
+        "date": "1943-11-01",
+        "context": "Moskova Konferansı'nda kararlaştırılan ve 1 Kasım 1943'te yayımlanan, Alman vahşetinden sorumlu olanlara yönelik uyarı (çeviri).",
+        "sourceIds": [
+          "g09-097"
+        ]
+      },
+      {
+        "quote": "Doğu'daki tehlike sürüyor, ama Batı'da daha büyük bir tehlike beliriyor: bir Anglo-Sakson çıkarması!",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1943-11-03",
+        "context": "Batı'nın savunmasına öncelik veren 51 Numaralı Direktif (çeviri).",
+        "sourceIds": [
+          "g09-154"
+        ]
+      },
+      {
+        "quote": "ABD Hava Kuvvetleri de katılırsa Berlin'i baştan başa yıkabiliriz. Bu ikimize 400-500 uçağa mal olur. Almanya'ya ise savaşa mal olur.",
+        "speaker": "Hava Orgenerali Sir Arthur Harris",
+        "role": "RAF Bombardıman Komutanlığı Başkomutanı",
+        "date": "1943-11-03",
+        "context": "Berlin'e karşı ortak bir taarruz öneren, Winston Churchill'e yazılmış not (çeviri).",
+        "sourceIds": [
+          "g09-079",
+          "g09-054"
+        ]
+      },
+      {
+        "quote": "…artık nüfuz alanlarına, ittifaklara, güç dengesine ya da ulusların mutsuz geçmişte güvenliklerini korumak veya çıkarlarını gözetmek için başvurdukları öteki özel düzenlemelere gerek kalmayacaktır.",
+        "speaker": "Cordell Hull",
+        "role": "ABD Dışişleri Bakanı",
+        "date": "1943-11-18",
+        "context": "Moskova Konferansı'nın sonuçları üzerine Kongre'nin ortak oturumunda yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "g09-098"
+        ]
+      },
+      {
+        "quote": "Kayıplar çok. Ölü oranı bilinmiyor. Muharebe etkinliği: Kazanıyoruz.",
+        "speaker": "Albay David M. Shoup",
+        "role": "Tarawa'daki Betio çıkarmasının komutanı",
+        "date": "1943-11-21",
+        "context": "Tarawa'daki köprübaşından gönderilen durum raporu (çeviri).",
+        "sourceIds": [
+          "g09-099"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Christopher R. Browning",
+        "work": "Ordinary Men (1992)",
+        "point": "Harekâttaki bir Alman polis taburunun rolünü yeniden kurgulayan Browning, 3-4 Kasım'da Lublin bölgesinde 42.000 kadar Yahudinin katledildiği Erntefest'i, savaş boyunca Almanların Yahudilere karşı tek seferde gerçekleştirdiği en büyük katliam olarak tanımlar; bu katliamı SS'in yanı sıra orta yaşlı sıradan polisler de uygulamıştır.",
+        "sourceIds": [
+          "g09-073"
+        ]
+      },
+      {
+        "historian": "Joseph H. Alexander",
+        "work": "Utmost Savagery: The Three Days of Tarawa (1995)",
+        "point": "Alexander, alçak gelgitten ve paletli çıkarma araçlarının azlığından ağır biçimde etkilenen kanlı Tarawa çıkarmasının, tahkimli bir kıyıya denizden saldırma doktrinini yine de doğruladığını savunur; orada alınan dersler, sonraki Orta Pasifik çıkarmalarını çok daha etkili kılmıştır.",
+        "sourceIds": [
+          "g09-099"
+        ]
+      },
+      {
+        "historian": "Amartya Sen",
+        "work": "Poverty and Famines (1981)",
+        "point": "Sen, 1943'te Bengal'deki gıda arzının kıtlık yaşanmayan önceki yıllardan çok düşük olmadığını savunur; kıtlığın asıl nedeni, savaş enflasyonu ve spekülasyon pirinç fiyatlarını erişilemez hâle getirince kırsal emekçilerin ve zanaatkârların \"edinim haklarının\", yani satın alma güçlerinin çökmesiydi.",
+        "sourceIds": [
+          "g09-101"
+        ]
+      },
+      {
+        "historian": "A. M. Celal Şengör ve çalışma arkadaşları",
+        "work": "The North Anatolian Fault: A New Look (Annual Review of Earth and Planetary Sciences, 2005)",
+        "point": "Yerbilimci Celal Şengör ve ortak yazarları, Kuzey Anadolu Fayı'nı ele alan kapsamlı incelemelerinde, 1939 Erzincan depremiyle başlayan ve 1943 Tosya-Ladik depremini de içeren bir dizi büyük depremin birkaç on yıl içinde fayın büyük bölümünü kırdığını ve kırılmaların genel olarak batıya, Marmara bölgesine doğru ilerlediğini anlatır.",
+        "sourceIds": [
+          "g09-114",
+          "g09-160"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 42.000",
+        "label": "3-4 Kasım'da Erntefest'te Majdanek, Trawniki ve Poniatowa'da katledilen Yahudi"
+      },
+      {
+        "value": "76 saat",
+        "label": "Tarawa mercan adasındaki Betio muharebesinin süresi (20-23 Kasım)"
+      },
+      {
+        "value": "≈ 1.000 / > 2.000",
+        "label": "Tarawa'da ölen / yaralanan Amerikalı"
+      },
+      {
+        "value": "17 / 129",
+        "label": "Betio'da 4.700 kadar savunucudan sağ ele geçirilen Japon askeri / Koreli işçi"
+      },
+      {
+        "value": "≈ 2.000 / ≈ 175.000",
+        "label": "22-23 Kasım akınında ölen / evsiz kalan Berlinli"
+      },
+      {
+        "value": "≈ 3.000 / > 5.000",
+        "label": "16 Kasım'da İleriye'de esir alınan İngiliz / İtalyan askeri"
+      },
+      {
+        "value": "≈ 2.800–4.000",
+        "label": "26 Kasım Tosya-Ladik depreminde ölenler; tahminler farklıdır"
+      },
+      {
+        "value": "≈ 1,5–3 milyon",
+        "label": "1943-44 Bengal kıtlığında ölenler (resmî tahminden bilimsel tahminlere)"
+      }
+    ],
+    "whyItMatters": "Kasım 1943, Hitler karşıtı koalisyonun liderlerini ilk kez bir araya getirdi ve zafere giden büyük stratejiyi belirledi: Mayıs 1944'te Fransa çıkarması, eşzamanlı bir Sovyet taarruzu ve SSCB'nin ileride Japonya'ya karşı savaşa gireceği sözü. Kiev'in kurtarılması, Kızıl Ordu'nun artık büyük kentleri Almanlardan geri alabildiğini gösterirken Tarawa, Amerikalıların orta Pasifik'teki ilerleyişini sarsıcı bir bedelle başlattı. Hasat Bayramı katliamı ve Bengal kıtlığı, milyonlarca sivil için savaşın en ölümcül evresinin henüz bitmediğini hatırlattı. Türkiye için ise Ege adalarının kaybı ve Kahire'ye davet, karar anının geldiği anlamına geliyordu."
+  },
+  "sourceIds": [
+    "g09-042",
+    "g09-043",
+    "g09-051",
+    "g09-054",
+    "g09-055",
+    "g09-056",
+    "g09-057",
+    "g09-059",
+    "g09-060",
+    "g09-061",
+    "g09-062",
+    "g09-063",
+    "g09-064",
+    "g09-065",
+    "g09-073",
+    "g09-079",
+    "g09-091",
+    "g09-092",
+    "g09-097",
+    "g09-098",
+    "g09-099",
+    "g09-100",
+    "g09-101",
+    "g09-102",
+    "g09-103",
+    "g09-104",
+    "g09-105",
+    "g09-106",
+    "g09-108",
+    "g09-109",
+    "g09-114",
+    "g09-118",
+    "g09-119",
+    "g09-120",
+    "g09-122",
+    "g09-125",
+    "g09-127",
+    "g09-129",
+    "g09-130",
+    "g09-131",
+    "g09-132",
+    "g09-141",
+    "g09-150",
+    "g09-154",
+    "g09-155",
+    "g09-156",
+    "g09-157",
+    "g09-158",
+    "g09-159",
+    "g09-160"
+  ]
+}

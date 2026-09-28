@@ -1,0 +1,641 @@
+{
+  "id": "1942-04",
+  "year": 1942,
+  "month": 4,
+  "theaters": [
+    "pacific",
+    "southeast-asia",
+    "china",
+    "mediterranean",
+    "air-war",
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "europe-west",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Bataan Falls, Tokyo Is Bombed",
+    "dek": "Bataan surrendered and its defenders began a march of death, Japanese carriers raided the Indian Ocean, Doolittle's bombers struck Tokyo, and Malta, bombed day and night, received the George Cross.",
+    "summary": [
+      "April 1942 brought the last great Japanese victories of the war's first phase. On Bataan, starving and sick American and Filipino troops were overwhelmed by a final Japanese offensive and surrendered on 9 April; tens of thousands of prisoners were then driven on foot in tropical heat towards a prison camp, and thousands died on what became known as the Bataan Death March. Admiral Nagumo's carriers raided Ceylon, sinking a British aircraft carrier and two cruisers, while in Burma the Allied armies fell back towards India and the Burma Road to China was cut. But on 18 April sixteen American bombers, launched from the carrier Hornet, struck Tokyo and other Japanese cities, a small raid with huge consequences.",
+      "In Europe, Hitler's Directive No. 41 fixed the aims of the summer offensive: the destruction of Soviet forces in the south and the seizure of the Caucasus oilfields. Malta endured its worst month of bombing and was awarded the George Cross by King George VI. The air war against civilians escalated: after the RAF burned much of Lübeck and Rostock, the Luftwaffe answered with the 'Baedeker raids' on historic English cities. In France, Pierre Laval returned to power as head of the Vichy government. In Turkey, the trial of the men accused of trying to kill Ambassador von Papen opened in Ankara, while prices kept climbing."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-04-01",
+        "text": "Roosevelt approves General Marshall's plan for a build-up of US forces in Britain and a cross-Channel invasion."
+      },
+      {
+        "date": "1942-04-03",
+        "text": "On Good Friday the Japanese launch their final offensive on Bataan after a massive bombardment."
+      },
+      {
+        "date": "1942-04-05",
+        "text": "Easter Sunday: Nagumo's carrier aircraft attack Colombo in Ceylon and sink the British cruisers Dorsetshire and Cornwall. Hitler issues Directive No. 41 for the summer offensive."
+      },
+      {
+        "date": "1942-04-06",
+        "text": "Japanese aircraft bomb Vizagapatam and Cocanada on India's east coast, while Japanese warships and aircraft sink some two dozen merchant ships in the Bay of Bengal."
+      },
+      {
+        "date": "1942-04-08",
+        "text": "General George Marshall and Harry Hopkins arrive in London to press the case for an early second front."
+      },
+      {
+        "date": "1942-04-09",
+        "text": "Major-General Edward King surrenders the US-Filipino forces on Bataan. Japanese aircraft sink the carrier HMS Hermes off Ceylon."
+      },
+      {
+        "date": "1942-04-10",
+        "text": "The Bataan Death March begins: some 76,000 prisoners are forced to walk about 100 km towards Camp O'Donnell."
+      },
+      {
+        "date": "1942-04-11",
+        "text": "The Cripps Mission fails as the Indian National Congress rejects Britain's offer."
+      },
+      {
+        "date": "1942-04-14",
+        "text": "Britain accepts Marshall's plan in principle. Hitler orders retaliatory 'terror attacks' on British towns."
+      },
+      {
+        "date": "1942-04-15",
+        "text": "King George VI awards the George Cross to Malta. In Leningrad, trams run again for the first time since the winter."
+      },
+      {
+        "date": "1942-04-17",
+        "text": "Twelve Lancasters make a daring daylight raid on the MAN diesel works at Augsburg; seven are lost. General Henri Giraud escapes from the German fortress of Königstein."
+      },
+      {
+        "date": "1942-04-18",
+        "text": "The Doolittle Raid: sixteen B-25 bombers launched from USS Hornet bomb Tokyo, Yokohama, Nagoya, Kobe and Osaka. In Vichy, Pierre Laval becomes head of government."
+      },
+      {
+        "date": "1942-04-19",
+        "text": "At Yenangyaung in Burma, the Chinese 38th Division fights through to rescue a trapped British division near the burning oilfields."
+      },
+      {
+        "date": "1942-04-20",
+        "text": "The US carrier Wasp flies 47 Spitfires to Malta; most are destroyed or damaged on the ground within days. The Soviet Rzhev–Vyazma offensive officially ends."
+      },
+      {
+        "date": "1942-04-21",
+        "text": "German relief forces open a corridor to the troops encircled at Demyansk."
+      },
+      {
+        "date": "1942-04-23",
+        "text": "The Luftwaffe begins the 'Baedeker raids' with an attack on Exeter. The RAF begins four nights of raids on the Baltic port of Rostock."
+      },
+      {
+        "date": "1942-04-25",
+        "text": "Two nights of Baedeker raids on Bath begin; about 400 people are killed."
+      },
+      {
+        "date": "1942-04-26",
+        "text": "In its last session of the war, the Reichstag proclaims Hitler 'supreme judge', above any law."
+      },
+      {
+        "date": "1942-04-28",
+        "text": "Roosevelt's fireside chat calls on Americans to sacrifice on the home front; new price controls come into force."
+      },
+      {
+        "date": "1942-04-29",
+        "text": "Japanese forces capture Lashio, cutting the Burma Road to China. Hitler and Mussolini meet near Salzburg (29–30 April) and agree that Rommel will attack first, Malta later."
+      },
+      {
+        "date": "1942-04-30",
+        "text": "The retreating British blow up the Ava bridge over the Irrawaddy near Mandalay."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Bataan: Surrender and the Death March",
+        "paragraphs": [
+          "By the beginning of April the defenders of Bataan were barely able to fight. After three months on half rations and less, most were weak with hunger, and malaria, dysentery and beriberi had put tens of thousands on the sick lists; medicine had almost run out. General Homma, reinforced with a fresh division, heavy artillery and bombers, launched his final offensive on Good Friday, 3 April, with a tremendous bombardment of the American and Filipino lines around Mount Samat.",
+          "The line broke within days. Units dissolved as exhausted men streamed south towards the tip of the peninsula, and ammunition dumps were blown up to keep them out of Japanese hands. On 9 April, to avoid what he believed would be a massacre of helpless troops, Major-General Edward King, the commander on Bataan, surrendered on his own responsibility; Wainwright on Corregidor had been ordered by MacArthur not to give up. About 76,000 men, some 12,000 of them Americans and the rest Filipinos, became prisoners, the largest surrender in American military history.",
+          "The Japanese had planned for far fewer prisoners, and far healthier ones. From about 10 April the captives were forced to walk some 100 kilometres north from Mariveles and Bagac towards San Fernando in tropical heat, with little or no food or water. Many who fell behind or broke ranks to drink from a stream were beaten or killed. At San Fernando the survivors were packed into airless railway freight cars for the journey to Capas, then marched again to Camp O'Donnell, a half-built prison camp.",
+          "No precise count of the dead exists. Estimates suggest that between 500 and 650 Americans and between 5,000 and 18,000 Filipinos died on the march itself, and many thousands more died of disease and starvation at Camp O'Donnell in the following months. Filipino civilians who tried to pass food to the prisoners were threatened or punished. After the war General Homma was tried by a US military commission in Manila and executed, though historians still debate how much he knew of what happened on the road.",
+          "The surrender of Bataan did not end the fight in the Philippines. Across the narrow channel, some 11,000 to 13,000 soldiers, sailors and marines, along with nurses and civilians, held the island fortress of Corregidor under Wainwright's command. From the heights of Bataan, Japanese artillery could now pound the island day and night. Filipino guerrilla groups also began to form in the mountains of Luzon and on other islands, keeping resistance alive."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Thirty Seconds over Tokyo: The Doolittle Raid",
+        "paragraphs": [
+          "Since Pearl Harbor, Roosevelt had wanted to strike back at Japan itself, to lift American morale and shake Japanese confidence. The idea came from a naval officer, Captain Francis Low, who realised that army medium bombers might be able to take off from a carrier deck and reach Japan, although they could never land back on one. Lieutenant-Colonel James Doolittle, a famous racing and test pilot, trained volunteer crews to fly the twin-engined B-25 Mitchell off a short runway.",
+          "Sixteen B-25s were loaded onto the new carrier USS Hornet, which sailed with a task force under Vice-Admiral William Halsey. On the morning of 18 April the force was spotted by a Japanese picket boat far out to sea. Fearing the alarm had been raised, Halsey and Doolittle decided to launch at once, many hours early and hundreds of kilometres farther from Japan than planned. Every bomber got off the pitching deck safely.",
+          "Flying low, the bombers struck targets in Tokyo, Yokohama, Yokosuka, Nagoya, Kobe and Osaka around midday. Damage was small, and about 50 people were killed and some 400 injured, but the Japanese people, told their homeland was untouchable, were stunned. Short of fuel, fifteen crews crash-landed or bailed out over China at night, and one landed near Vladivostok, where the Soviets interned the crew. Three airmen died in the crash-landings, and eight were captured by the Japanese; three of the captives were later executed after a show trial, and another died in captivity.",
+          "In Washington, asked where the bombers had come from, Roosevelt joked that they had flown from 'Shangri-La', the imaginary Himalayan paradise of a popular novel. Doolittle, who had feared a court-martial for losing every aircraft, received the Medal of Honor. The raid's greatest effects were unintended. The Japanese navy's leaders, embarrassed that enemy carriers had approached Japan, now accepted Admiral Yamamoto's plan to seize Midway and destroy the American fleet. And in China, the Japanese army prepared a brutal campaign of revenge against the regions where the airmen had been sheltered."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "India's Doorstep: The Indian Ocean Raid and Burma",
+        "paragraphs": [
+          "At the end of March Admiral Nagumo's carrier force, five of the six carriers that had struck Pearl Harbor, swept into the Indian Ocean. The British had assembled a new Eastern Fleet under Admiral Sir James Somerville, but its battleships were old and slow and its carriers had few modern aircraft. On 4 April a Canadian pilot, Squadron Leader Leonard Birchall, spotted the Japanese fleet from his Catalina flying boat and radioed a warning before being shot down, giving Colombo time to prepare.",
+          "On Easter Sunday, 5 April, Japanese aircraft attacked Colombo's harbour and airfields. The same afternoon dive-bombers caught the cruisers Dorsetshire and Cornwall at sea and sank them in minutes; more than 400 sailors died. On 9 April the Japanese struck the naval base at Trincomalee and sank the small carrier HMS Hermes and an escorting destroyer off the coast. Meanwhile a second Japanese force raided shipping in the Bay of Bengal and bombed ports on India's east coast, causing panic in Madras. Somerville wisely avoided battle and withdrew his fleet to East Africa.",
+          "Japan did not follow up by invading Ceylon; Nagumo's carriers turned back towards the Pacific. But the British were shaken. They decided to seize the Vichy French island of Madagascar before Japan could use its harbour, and in India the political crisis deepened. The Cripps Mission collapsed on 11 April, when the Indian National Congress rejected an offer that promised independence only after the war. Gandhi's followers were soon preparing a campaign to force the British to 'quit India'.",
+          "In Burma, Allied forces retreated steadily. The British destroyed the oilfields at Yenangyaung before the Japanese arrived, and on 17–19 April the Chinese 38th Division under General Sun Li-jen fought its way through to rescue a British division trapped near the burning wells, one of the few Allied successes of the campaign. Further east, a Japanese division drove north through the Shan hills and captured Lashio on 29 April, cutting the Burma Road to China. On 30 April British engineers blew up the Ava bridge over the Irrawaddy, and Alexander and Slim prepared to fall back to India across the jungle-covered mountains before the monsoon broke."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Malta: The George Cross Island",
+        "paragraphs": [
+          "April 1942 was Malta's cruellest month. Field Marshal Albert Kesselring's air fleet in Sicily set out to bomb the island into impotence, sending hundreds of aircraft a day against the airfields, the dockyard and the Grand Harbour. The towns around the harbour were reduced to rubble, and on 7 April the Royal Opera House in Valletta was destroyed. Civilians spent much of their lives in shelters cut into the rock, and food rations were cut again and again.",
+          "The island's defences were running out. On 20 April the American carrier USS Wasp, lent by Roosevelt, flew in 47 Spitfires, but German bombers caught many of them on the ground before they could be refuelled and prepared, and within a few days most had been destroyed or damaged. The British submarines of the 10th Flotilla, which had sunk many Axis supply ships, could no longer stay in the battered harbour and were withdrawn to Alexandria.",
+          "On 15 April King George VI awarded the George Cross, Britain's highest civilian award for gallantry, to the whole island, 'to bear witness to a heroism and devotion that will long be famous in history'. It was the first time the award had been given to a community rather than to an individual. The Maltese, who had suffered hundreds of deaths and the destruction of thousands of homes, took great pride in the honour, although what they needed most was food, fuel and fighters.",
+          "At a meeting near Salzburg on 29–30 April, Hitler and Mussolini decided the next steps. Rommel would first attack the British in Libya and take Tobruk; then the air forces would return to Sicily to support Operation Herkules, the invasion of Malta, planned for the summer. Rommel was to halt at the Egyptian frontier. Few decisions of the Mediterranean war would prove as consequential, for the invasion of Malta never came."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Rostock and the Baedeker Raids",
+        "paragraphs": [
+          "Bomber Command followed Lübeck with more experiments. On 17 April twelve of the new four-engined Lancasters flew a daring low-level daylight raid deep into southern Germany against the MAN works at Augsburg, which built diesel engines for U-boats. Seven of the twelve were shot down. The factory was damaged, and the leader, Squadron Leader John Nettleton, received the Victoria Cross, but the losses confirmed that unescorted daylight raids were too costly.",
+          "From 23 to 27 April the RAF attacked the Baltic port of Rostock on four successive nights. The raids hit the Heinkel aircraft works on the city's edge and burned much of the medieval centre. As at Lübeck, the old, closely packed houses made the town an easy target. German propaganda denounced the attacks as 'terror raids', a term it would use for every Allied bombing from then on.",
+          "Hitler had already ordered revenge. On 14 April he instructed the Luftwaffe to give the air war against Britain a more aggressive character, choosing targets where attacks would have the greatest effect on civilian life. The result was a series of raids on historic cathedral towns: Exeter on 23–24 April, Bath on 25–27 April, Norwich on 27–30 April and York on 28–29 April. The name 'Baedeker raids' came from a German propaganda official's boast that the Luftwaffe would bomb every building in Britain marked with three stars in the famous Baedeker tourist guide.",
+          "The Baedeker raids were made by relatively small forces, because most of the Luftwaffe was tied down in Russia and the Mediterranean, but they were deadly for towns with few defences. In Bath about 400 people were killed; in York the medieval Guildhall burned. The raids continued into the summer. Both air forces had now openly made the centres of historic cities into targets, and each justified its attacks as retaliation for the other's."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Directive No. 41: Eyes on the Caucasus",
+        "paragraphs": [
+          "On 5 April Hitler signed Directive No. 41, the plan for the German summer offensive in the East, later known as Operation Blau (Case Blue). Instead of attacking all along the front as in 1941, Germany would concentrate its strength in the south. After preliminary operations to clear the Kerch peninsula, capture Sevastopol and eliminate the Soviet bulge south of Kharkov, the armies would advance to the Don, destroy the Soviet forces west of the river, reach Stalingrad or at least bring it under fire so that it ceased to be an industrial and communications centre, and then drive into the Caucasus.",
+          "The real goal was oil. Germany's war machine depended on the limited oil of Romania and on synthetic fuel made from coal, and its reserves were shrinking fast. The fields of the Caucasus, around Maikop, Grozny and Baku, produced most of the Soviet Union's oil. Taking them would fuel Germany's army and starve the Red Army of fuel at the same time. Historians such as Adam Tooze have stressed how much this economic logic drove Hitler's strategy in 1942.",
+          "Along the front the winter fighting was ending. The Soviet Rzhev–Vyazma offensive was officially closed on 20 April after enormous losses; the encircled commander of the 33rd Army, General Mikhail Yefremov, took his own life rather than be captured. On 21 April German relief forces opened a corridor to the Demyansk pocket. South of Leningrad, the 2nd Shock Army, now commanded by General Andrei Vlasov, was stranded in flooded forests as the spring thaw turned its supply routes into swamp.",
+          "In Leningrad the survivors of the hunger winter emerged into the spring sunshine. On 15 April trams ran again for the first time since the winter, and citizens dug vegetable gardens in parks and squares. Deaths from starvation were falling, though they remained high. In Germany, on 26 April, the Reichstag met for what proved to be the last time during the war and proclaimed Hitler 'supreme judge' of the nation, able to dismiss or punish any official, soldier or judge without regard to existing law. The last formal limits on his power were gone."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Deportations Spread",
+        "paragraphs": [
+          "Through April, deportation trains continued to arrive at Bełżec from the Lublin district and from eastern Galicia. At the same time Jews from Germany, Austria, the Protectorate of Bohemia and Moravia, and Slovakia were sent to small, overcrowded transit ghettos in the Lublin district such as Izbica and Piaski. For most of them these towns were only a brief stop: in the months that followed they were sent on to Bełżec and to a new camp, Sobibór, which was being completed in the forests near the Bug river and began its killing operations in May.",
+          "The victims were not wholly unaware. In the Warsaw ghetto, the historian Emanuel Ringelblum and his underground archive, code-named Oyneg Shabes, collected testimony about the killings, including the account of Szlama Winer, who had escaped from Chełmno in January. Underground newspapers spread the news, but many ghetto inhabitants could not, or would not, believe that the Germans intended to murder everyone.",
+          "Outside occupied Europe, reports reached governments and Jewish organisations in fragments. They were often met with disbelief, or treated as exaggerated atrocity stories of the kind circulated during the First World War. It would take the reports that arrived in London in May and June, and the efforts of a few determined messengers, to force the scale of the killing onto the public agenda."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Laval Returns, Marshall in London",
+        "paragraphs": [
+          "In Vichy France, German pressure brought back Pierre Laval, whom Marshal Pétain had dismissed in December 1940. On 18 April Laval became 'head of government', taking charge of foreign affairs, the interior and information, while Admiral François Darlan remained commander-in-chief of the armed forces and Pétain's designated successor. Laval, convinced that Germany would win the war, believed that France could secure a better future by proving itself a useful partner in Hitler's Europe, and he was prepared to pay for that partnership with French labour and, soon, with the Jews living in France.",
+          "A day earlier, one of France's most senior soldiers had embarrassed the Germans. General Henri Giraud, 63 years old and captured in 1940, climbed down the cliff of the fortress of Königstein in Saxony on a home-made rope on 17 April and made his way, disguised, to Switzerland and then to Vichy France. He refused German demands that he return, and the Allies soon began to see him as a possible leader for the French forces in North Africa.",
+          "In London, General Marshall and Harry Hopkins presented the American plan for defeating Germany: a massive build-up of US forces in Britain (Operation Bolero), a major invasion of France in 1943 (Roundup), and, if the Soviet Union seemed about to collapse, an emergency landing in 1942 (Sledgehammer). On 14 April the British accepted the plan in principle. Privately, General Sir Alan Brooke and other British commanders doubted that an invasion could succeed so soon, and the disagreement would shape Allied strategy for the rest of the year.",
+          "On the American home front, Roosevelt set out a seven-point programme to fight inflation, including higher taxes, price ceilings, controls on wages and farm prices, war bonds and rationing. On 28 April new regulations froze the prices of most goods at their March levels, and that evening, in a fireside chat, Roosevelt told Americans that the home front was a battle in which 'every man, woman, and child' was in action. Sugar rationing began in May, the first of many ration books to come."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Papen Trial and a Summer of Fear Ahead",
+      "paragraphs": [
+        "In early April the trial of the four men accused over the bomb attack on Franz von Papen opened before a criminal court in Ankara. Journalists and diplomats crowded the courtroom. The two Soviet defendants, Georgi Pavlov and Leonid Kornilov, denied everything, and the Soviet press presented the proceedings as an anti-Soviet provocation staged to please Germany. German newspapers, for their part, used the case to warn Turkey about Bolshevik intrigue. Ankara let the trial run its course in public, a deliberate display of its independence from both great neighbours.",
+        "The Turkish leadership watched the spring's news with growing anxiety. Britain's defeats in Asia and the Japanese raid on Ceylon showed how thinly the British Empire was stretched, while Germany was plainly preparing a new offensive in southern Russia. If the Germans reached the Caucasus, Turkey would have German armies on its eastern border as well as in the Balkans. The Turkish army kept large forces in Thrace, facing Bulgaria and German-occupied Greece, and in eastern Anatolia, but everyone knew they were poorly equipped against a modern army.",
+        "Neutrality therefore meant careful balance. Von Papen worked tirelessly to draw Turkey closer to Germany, stressing the shared fear of Soviet expansion, while British and American diplomats offered weapons and supplies, mostly delivered in small quantities. Turkish newspapers took sides within the limits of censorship, some sympathetic to Germany and others to the Allies, but the government's line remained unchanged: Turkey would fight only if attacked.",
+        "At home, 1942 was turning into one of the hardest years of the war. Prices rose much faster than wages, and hoarding and speculation were widespread. The government tightened controls under the National Protection Law and kept bread on ration cards in the cities, but the black market continued to grow, and discontent with the single-party administration of Prime Minister Refik Saydam spread quietly among civil servants, workers and peasants alike."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…all available forces will be concentrated on the main operations in the southern sector, with the aim of destroying the enemy before the Don, in order to secure the Caucasian oilfields and the passes through the Caucasus mountains themselves.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1942-04-05",
+        "context": "Directive No. 41, setting the aims of the 1942 summer offensive (translation).",
+        "sourceIds": [
+          "g06-030"
+        ]
+      },
+      {
+        "quote": "Bataan has fallen, but the spirit that made it stand—a beacon to all the liberty-loving peoples of the world—cannot fall!",
+        "speaker": "Voice of Freedom radio",
+        "role": "USAFFE broadcast from Corregidor, written by Salvador P. Lopez and read by Norman Reyes",
+        "date": "1942-04-09",
+        "context": "Broadcast announcing the surrender of Bataan.",
+        "sourceIds": [
+          "g06-130",
+          "g06-065"
+        ]
+      },
+      {
+        "quote": "To honour her brave people I award the George Cross to the Island Fortress of Malta to bear witness to a heroism and devotion that will long be famous in history.",
+        "speaker": "King George VI",
+        "role": "King of the United Kingdom",
+        "date": "1942-04-15",
+        "context": "Message to the Governor of Malta, Sir William Dobbie.",
+        "sourceIds": [
+          "g06-061",
+          "g06-059"
+        ]
+      },
+      {
+        "quote": "…there is one front and one battle where everyone in the United States—every man, woman, and child—is in action… That front is right here at home, in our daily lives, and in our daily tasks.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1942-04-28",
+        "context": "Fireside chat on the national economic policy, announcing price controls and calling for sacrifice.",
+        "sourceIds": [
+          "g06-127",
+          "g06-133"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Michael Norman and Elizabeth M. Norman",
+        "work": "Tears in the Darkness (2009)",
+        "point": "The Normans show that the Death March was not a single planned massacre but the product of Japanese miscalculation, since the planners expected far fewer and far healthier prisoners, of a military culture that despised surrender, and of countless acts of individual cruelty. Its victims were overwhelmingly Filipino.",
+        "sourceIds": [
+          "g06-082"
+        ]
+      },
+      {
+        "historian": "James M. Scott",
+        "work": "Target Tokyo (2015)",
+        "point": "Scott argues that the Doolittle Raid did little physical damage but had profound consequences: it lifted American morale, it strengthened Admiral Yamamoto's case for the attack on Midway, and it provoked a savage Japanese retaliation against Chinese civilians who had helped the airmen.",
+        "sourceIds": [
+          "g06-081"
+        ]
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "France: The Dark Years, 1940–1944 (2001)",
+        "point": "Jackson describes Laval's return as the moment Vichy committed itself more deeply to collaboration: Laval was convinced that Germany would win and that France's future lay in securing a place in a German-dominated Europe, a conviction that led him into ever greater concessions.",
+        "sourceIds": [
+          "g06-112"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 76,000",
+        "label": "US and Filipino troops who surrendered on Bataan, about 12,000 of them Americans (estimates 75,000–78,000)"
+      },
+      {
+        "value": "≈ 100 km",
+        "label": "distance of the Bataan Death March, walked in tropical heat with little food or water"
+      },
+      {
+        "value": "5,000–18,000",
+        "label": "Filipino prisoners estimated to have died on the march, plus some 500–650 Americans; many more died in Camp O'Donnell"
+      },
+      {
+        "value": "16",
+        "label": "B-25 bombers in the Doolittle Raid; all were lost, and of the 80 airmen three died in crash-landings and eight were captured by the Japanese"
+      },
+      {
+        "value": "47",
+        "label": "Spitfires flown to Malta from USS Wasp on 20 April; most were destroyed or damaged within days"
+      },
+      {
+        "value": "≈ 400",
+        "label": "people killed in the Baedeker raids on Bath on 25–27 April"
+      }
+    ],
+    "whyItMatters": "April 1942 marked the high tide of Japan's run of conquests and the first sign of the reckoning. The fall of Bataan and the Death March became enduring symbols of Japanese cruelty to prisoners, and the Indian Ocean raid showed that Britain could not defend its own sea lanes to India. Yet the Doolittle Raid pushed Japan's leaders into the Midway gamble that would cost them their carrier fleet. In Europe, Directive No. 41 set Germany on the road to the Caucasus and Stalingrad, Malta's ordeal became a test of whether the Axis could win the Mediterranean, and the Baedeker and Rostock raids showed both sides deliberately choosing civilian targets."
+  },
+  "tr": {
+    "title": "Bataan Düşüyor, Tokyo Bombalanıyor",
+    "dek": "Bataan teslim oldu ve savunucuları ölüm yürüyüşüne çıkarıldı; Japon uçak gemileri Hint Okyanusu'na akın etti, Doolittle'ın bombardıman uçakları Tokyo'yu vurdu ve gece gündüz bombalanan Malta'ya George Haçı verildi.",
+    "summary": [
+      "Nisan 1942, savaşın ilk evresindeki son büyük Japon zaferlerine sahne oldu. Bataan'da açlıktan ve hastalıktan bitkin düşmüş Amerikan ve Filipinli askerler, son bir Japon taarruzu karşısında dağıldı ve 9 Nisan'da teslim oldu. Ardından on binlerce esir tropikal sıcakta yaya olarak bir esir kampına doğru sürüldü; Bataan Ölüm Yürüyüşü adıyla anılacak bu yolculukta binlercesi hayatını kaybetti. Amiral Nagumo'nun uçak gemileri Seylan'a akın ederek bir İngiliz uçak gemisini ve iki kruvazörü batırdı; Birmanya'da ise Müttefik orduları Hindistan'a doğru çekildi ve Çin'e giden Birmanya Yolu kesildi. Ama 18 Nisan'da Hornet uçak gemisinden havalanan on altı Amerikan bombardıman uçağı Tokyo'yu ve öteki Japon şehirlerini vurdu; küçük ama sonuçları çok büyük bir akındı bu.",
+      "Avrupa'da Hitler'in 41 numaralı Direktifi yaz taarruzunun hedeflerini belirledi: güneydeki Sovyet kuvvetlerinin yok edilmesi ve Kafkasya petrol bölgelerinin ele geçirilmesi. Malta bombardımanın en ağır ayını yaşadı ve Kral VI. George tarafından George Haçı ile ödüllendirildi. Sivillere yönelik hava savaşı tırmandı: RAF, Lübeck'in ve Rostock'un büyük kısmını yakınca Luftwaffe de İngiltere'nin tarihî şehirlerine 'Baedeker akınları' ile karşılık verdi. Fransa'da Pierre Laval, Vichy hükümetinin başına geçerek yeniden iktidara geldi. Türkiye'de ise Büyükelçi von Papen'i öldürmeye kalkışmakla suçlananların davası Ankara'da başlarken fiyatlar tırmanmaya devam etti."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-04-01",
+        "text": "Roosevelt, General Marshall'ın İngiltere'de Amerikan kuvvetlerinin yığınağını ve Manş üzerinden bir çıkarmayı öngören planını onaylar."
+      },
+      {
+        "date": "1942-04-03",
+        "text": "Paskalya'dan önceki Kutsal Cuma günü Japonlar, yoğun bir bombardımanın ardından Bataan'a son taarruzlarını başlatır."
+      },
+      {
+        "date": "1942-04-05",
+        "text": "Paskalya Pazarı: Nagumo'nun uçak gemisi uçakları Seylan'da Kolombo'ya saldırır ve İngiliz kruvazörleri Dorsetshire ile Cornwall'u batırır. Hitler yaz taarruzu için 41 numaralı Direktifi yayımlar."
+      },
+      {
+        "date": "1942-04-06",
+        "text": "Japon uçakları Hindistan'ın doğu kıyısındaki Vizagapatam ve Cocanada'yı bombalarken Japon savaş gemileri ve uçakları Bengal Körfezi'nde yirmi kadar ticaret gemisini batırır."
+      },
+      {
+        "date": "1942-04-08",
+        "text": "General George Marshall ve Harry Hopkins, erken bir ikinci cephe fikrini savunmak üzere Londra'ya gelir."
+      },
+      {
+        "date": "1942-04-09",
+        "text": "Tümgeneral Edward King, Bataan'daki ABD-Filipin kuvvetlerini teslim eder. Japon uçakları Seylan açıklarında HMS Hermes uçak gemisini batırır."
+      },
+      {
+        "date": "1942-04-10",
+        "text": "Bataan Ölüm Yürüyüşü başlar: yaklaşık 76.000 esir, Camp O'Donnell'e doğru 100 kilometre kadar yürümeye zorlanır."
+      },
+      {
+        "date": "1942-04-11",
+        "text": "Hindistan Ulusal Kongresi İngiltere'nin önerisini reddeder ve Cripps Heyeti başarısızlığa uğrar."
+      },
+      {
+        "date": "1942-04-14",
+        "text": "İngiltere, Marshall'ın planını ilke olarak kabul eder. Hitler, İngiliz şehirlerine misilleme amaçlı 'terör saldırıları' düzenlenmesini emreder."
+      },
+      {
+        "date": "1942-04-15",
+        "text": "Kral VI. George, Malta'ya George Haçı verir. Leningrad'da tramvaylar kıştan beri ilk kez yeniden çalışır."
+      },
+      {
+        "date": "1942-04-17",
+        "text": "On iki Lancaster, Augsburg'daki MAN dizel motor fabrikasına gündüz cüretkâr bir akın yapar; yedisi düşürülür. General Henri Giraud, Almanların Königstein kalesinden kaçar."
+      },
+      {
+        "date": "1942-04-18",
+        "text": "Doolittle Akını: USS Hornet'ten havalanan on altı B-25 bombardıman uçağı Tokyo, Yokohama, Nagoya, Kobe ve Osaka'yı bombalar. Vichy'de Pierre Laval hükümetin başına geçer."
+      },
+      {
+        "date": "1942-04-19",
+        "text": "Birmanya'da Yenangyaung'da Çin 38. Tümeni, yanan petrol kuyularının yakınında kıstırılmış bir İngiliz tümenini kurtarmak için savaşarak yol açar."
+      },
+      {
+        "date": "1942-04-20",
+        "text": "ABD uçak gemisi Wasp, Malta'ya 47 Spitfire uçurur; çoğu birkaç gün içinde yerde imha edilir ya da hasar görür. Sovyetlerin Rjev–Vyazma taarruzu resmen sona erer."
+      },
+      {
+        "date": "1942-04-21",
+        "text": "Alman kurtarma kuvvetleri, Demyansk'ta kuşatılmış birliklere ulaşan bir koridor açar."
+      },
+      {
+        "date": "1942-04-23",
+        "text": "Luftwaffe, Exeter'e yapılan bir saldırıyla 'Baedeker akınlarını' başlatır. RAF, Baltık limanı Rostock'a dört gece sürecek akınlara başlar."
+      },
+      {
+        "date": "1942-04-25",
+        "text": "Bath'a yönelik iki gecelik Baedeker akını başlar; yaklaşık 400 kişi ölür."
+      },
+      {
+        "date": "1942-04-26",
+        "text": "Savaş boyunca yaptığı son oturumda Reichstag, Hitler'i her türlü yasanın üstünde 'en yüksek yargıç' ilan eder."
+      },
+      {
+        "date": "1942-04-28",
+        "text": "Roosevelt radyodaki 'ocak başı sohbeti'nde Amerikalıları iç cephede fedakârlığa çağırır; yeni fiyat denetimleri yürürlüğe girer."
+      },
+      {
+        "date": "1942-04-29",
+        "text": "Japon kuvvetleri Lashio'yu ele geçirerek Çin'e giden Birmanya Yolu'nu keser. Hitler ile Mussolini Salzburg yakınlarında buluşur (29–30 Nisan) ve önce Rommel'in, ardından Malta harekâtının yapılmasında anlaşır."
+      },
+      {
+        "date": "1942-04-30",
+        "text": "Geri çekilen İngilizler, Mandalay yakınlarında İravadi Nehri üzerindeki Ava köprüsünü havaya uçurur."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Bataan: Teslimiyet ve Ölüm Yürüyüşü",
+        "paragraphs": [
+          "Nisan başına gelindiğinde Bataan'ın savunucuları artık savaşacak durumda değildi. Üç ay boyunca yarım tayınla, hatta daha azıyla yaşamışlardı; çoğu açlıktan bitkindi. Sıtma, dizanteri ve beriberi on binlercesini hasta listesine sokmuş, ilaç neredeyse tükenmişti. Yeni bir tümen, ağır topçu ve bombardıman uçaklarıyla takviye edilen General Homma, son taarruzunu 3 Nisan'da, Paskalya'dan önceki Kutsal Cuma günü, Samat Dağı çevresindeki Amerikan ve Filipin hatlarına yönelik müthiş bir bombardımanla başlattı.",
+          "Hat birkaç gün içinde çöktü. Birlikler dağıldı, bitkin askerler yarımadanın ucuna doğru akın etti; cephane depoları Japonların eline geçmesin diye havaya uçuruldu. 9 Nisan'da Bataan'daki komutan Tümgeneral Edward King, çaresiz askerlerin katledileceğine inandığı bir sonu önlemek için sorumluluğu üstlenerek teslim oldu; oysa Corregidor'daki Wainwright'a MacArthur tarafından teslim olmaması emredilmişti. Yaklaşık 12.000'i Amerikalı, geri kalanı Filipinli 76.000 kadar asker esir düştü. Bu, Amerikan askerî tarihinin en büyük teslimiyetiydi.",
+          "Japonlar çok daha az sayıda ve çok daha sağlıklı esir bekliyordu. 10 Nisan dolaylarından itibaren esirler, Mariveles ve Bagac'tan kuzeydeki San Fernando'ya doğru yaklaşık 100 kilometre, tropikal sıcakta ve neredeyse hiç yiyecek ve su verilmeden yürümeye zorlandı. Geride kalan ya da bir dereden su içmek için saftan ayrılan pek çok kişi dövüldü veya öldürüldü. San Fernando'da hayatta kalanlar havasız yük vagonlarına tıkıştırılarak Capas'a götürüldü, ardından yarı inşa edilmiş bir esir kampı olan Camp O'Donnell'e kadar yeniden yürütüldü.",
+          "Ölülerin kesin sayısı bilinmiyor. Tahminlere göre yürüyüş sırasında 500 ile 650 arasında Amerikalı ve 5.000 ile 18.000 arasında Filipinli öldü; sonraki aylarda Camp O'Donnell'de binlercesi daha hastalık ve açlıktan hayatını kaybetti. Esirlere yiyecek uzatmaya çalışan Filipinli siviller tehdit edildi ya da cezalandırıldı. Savaştan sonra General Homma, Manila'da bir ABD askerî komisyonunda yargılanarak idam edildi; yine de tarihçiler, yolda olup bitenlerden onun ne kadar haberdar olduğunu hâlâ tartışıyor.",
+          "Bataan'ın teslimi Filipinler'deki mücadeleyi sona erdirmedi. Dar kanalın karşısında, Wainwright komutasındaki 11.000 ile 13.000 arasında asker, denizci ve deniz piyadesi, hemşireler ve sivillerle birlikte Corregidor ada kalesini tutuyordu. Japon topçusu artık Bataan'ın tepelerinden adayı gece gündüz dövebiliyordu. Luzon'un dağlarında ve öteki adalarda da direnişi canlı tutan Filipinli gerilla grupları oluşmaya başladı."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Üzerinde Otuz Saniye: Doolittle Akını",
+        "paragraphs": [
+          "Pearl Harbor'dan beri Roosevelt, Amerikan moralini yükseltmek ve Japonların özgüvenini sarsmak için Japonya'nın kendisini vurmak istiyordu. Fikir bir deniz subayından, Yüzbaşı Francis Low'dan geldi: Low, ordunun orta ağırlıktaki bombardıman uçaklarının bir uçak gemisinin güvertesinden kalkıp Japonya'ya ulaşabileceğini, ama asla gemiye geri inemeyeceğini fark etmişti. Ünlü bir yarış ve test pilotu olan Yarbay James Doolittle, gönüllü mürettebatı çift motorlu B-25 Mitchell uçaklarını kısa bir pistten kaldırmak üzere eğitti.",
+          "On altı B-25, Koramiral William Halsey komutasındaki bir görev kuvvetiyle yola çıkan yeni uçak gemisi USS Hornet'e yüklendi. 18 Nisan sabahı filo, denizin çok açıklarında bir Japon gözcü teknesi tarafından fark edildi. Alarmın verildiğinden korkan Halsey ve Doolittle, planlanandan saatler önce ve Japonya'ya yüzlerce kilometre daha uzak bir noktadan hemen havalanma kararı aldı. Bombardıman uçaklarının hepsi, dalgalarla inip kalkan güverteden sağ salim havalandı.",
+          "Alçaktan uçan bombardıman uçakları öğle saatlerinde Tokyo, Yokohama, Yokosuka, Nagoya, Kobe ve Osaka'daki hedefleri vurdu. Hasar küçüktü; yaklaşık 50 kişi öldü, 400 kadarı yaralandı. Ama anavatanlarına dokunulamayacağı söylenen Japon halkı şaşkına döndü. Yakıtı azalan on beş mürettebat geceleyin Çin üzerinde zorunlu iniş yaptı ya da paraşütle atladı; biri de Vladivostok yakınlarına indi ve mürettebatı Sovyetlerce gözaltına alındı. Zorunlu inişlerde üç havacı öldü, sekizi Japonlara esir düştü; esirlerden üçü göstermelik bir yargılamanın ardından idam edildi, biri de esaret altında hayatını kaybetti.",
+          "Washington'da bombardıman uçaklarının nereden geldiği sorulduğunda Roosevelt, popüler bir romandaki hayalî Himalaya cenneti 'Shangri-La'dan geldiklerini söyleyerek şaka yaptı. Bütün uçakları kaybettiği için divanıharbe çıkarılmaktan korkan Doolittle'a Onur Madalyası verildi. Akının en büyük etkileri istenmeden ortaya çıktı. Düşman uçak gemilerinin Japonya'ya bu kadar yaklaşabilmesinden utanan Japon deniz komutanları, Amiral Yamamoto'nun Midway'i ele geçirip Amerikan filosunu yok etme planını artık kabul etti. Çin'de ise Japon ordusu, havacılara sığınak sağlayan bölgelere karşı acımasız bir intikam harekâtı hazırlamaya başladı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Hindistan'ın Kapısında: Hint Okyanusu Akını ve Birmanya",
+        "paragraphs": [
+          "Mart sonunda Amiral Nagumo'nun uçak gemisi kuvveti, Pearl Harbor'ı vuran altı uçak gemisinden beşiyle Hint Okyanusu'na girdi. İngilizler Amiral Sir James Somerville komutasında yeni bir Doğu Filosu toplamıştı; ama filonun zırhlıları eski ve yavaştı, uçak gemilerinde de pek az modern uçak vardı. 4 Nisan'da Kanadalı pilot Binbaşı Leonard Birchall, Catalina deniz uçağından Japon filosunu görüp düşürülmeden önce telsizle uyarı gönderdi; bu uyarı Kolombo'ya hazırlanmak için zaman kazandırdı.",
+          "Paskalya Pazarı, 5 Nisan'da Japon uçakları Kolombo limanına ve havaalanlarına saldırdı. Aynı öğleden sonra pike bombardıman uçakları Dorsetshire ve Cornwall kruvazörlerini açık denizde yakalayıp birkaç dakika içinde batırdı; 400'ü aşkın denizci öldü. 9 Nisan'da Japonlar Trincomalee deniz üssünü vurdu, küçük uçak gemisi HMS Hermes'i ve ona eşlik eden bir muhribi kıyı açıklarında batırdı. Bu arada ikinci bir Japon kuvveti Bengal Körfezi'ndeki gemilere saldırdı ve Hindistan'ın doğu kıyısındaki limanları bombalayarak Madras'ta paniğe yol açtı. Somerville akıllıca davranıp muharebeden kaçındı ve filosunu Doğu Afrika'ya çekti.",
+          "Japonya bu akının ardından Seylan'ı işgal etmedi; Nagumo'nun uçak gemileri Pasifik'e geri döndü. Ama İngilizler sarsılmıştı. Japonya'nın limanlarını kullanmasından önce Vichy yönetimindeki Madagaskar adasını ele geçirmeye karar verdiler. Hindistan'da ise siyasi bunalım derinleşti. Cripps Heyeti, Hindistan Ulusal Kongresi'nin bağımsızlığı ancak savaştan sonraya vaat eden bir öneriyi reddetmesiyle 11 Nisan'da çöktü. Gandi'nin taraftarları kısa süre sonra İngilizleri 'Hindistan'ı terk etmeye' zorlayacak bir kampanyaya hazırlanıyordu.",
+          "Birmanya'da Müttefik kuvvetleri durmaksızın geri çekildi. İngilizler Japonlar gelmeden Yenangyaung petrol bölgesini tahrip etti; 17–19 Nisan'da General Sun Li-jen komutasındaki Çin 38. Tümeni, yanan kuyuların yakınında kıstırılmış bir İngiliz tümenini kurtarmak için savaşarak yol açtı. Bu, harekâtın ender Müttefik başarılarından biriydi. Daha doğuda bir Japon tümeni Şan tepeleri üzerinden kuzeye ilerleyerek 29 Nisan'da Lashio'yu ele geçirdi ve Çin'e giden Birmanya Yolu'nu kesti. 30 Nisan'da İngiliz istihkâmcılar İravadi üzerindeki Ava köprüsünü havaya uçurdu; Alexander ve Slim, muson yağmurları başlamadan ormanlarla kaplı dağlar üzerinden Hindistan'a çekilmeye hazırlandı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Malta: George Haçı Adası",
+        "paragraphs": [
+          "Nisan 1942, Malta'nın en acımasız ayıydı. Mareşal Albert Kesselring'in Sicilya'daki hava filosu adayı bombalarla etkisiz hâle getirmeye girişti; havaalanlarına, tersaneye ve Büyük Liman'a günde yüzlerce uçak gönderdi. Limanın çevresindeki kasabalar moloz yığınına döndü; 7 Nisan'da Valletta'daki Kraliyet Operası yıkıldı. Siviller hayatlarının büyük kısmını kayalara oyulmuş sığınaklarda geçiriyor, yiyecek tayınları defalarca kısılıyordu.",
+          "Adanın savunması tükenmek üzereydi. 20 Nisan'da Roosevelt'in ödünç verdiği Amerikan uçak gemisi USS Wasp 47 Spitfire uçurdu; ama Alman bombardıman uçakları, yakıt alıp hazırlanamadan önce birçoğunu yerde yakaladı ve birkaç gün içinde çoğu imha edildi ya da hasar gördü. Pek çok Mihver ikmal gemisini batırmış olan 10. Filotilla'nın İngiliz denizaltıları, harap olmuş limanda artık kalamaz hâle geldi ve İskenderiye'ye çekildi.",
+          "15 Nisan'da Kral VI. George, İngiltere'nin sivillere verilen en yüksek cesaret nişanı olan George Haçı'nı, 'tarihte uzun süre ün kazanacak bir kahramanlığa ve bağlılığa tanıklık etmek üzere' adanın bütününe verdi. Bu nişan ilk kez bir kişiye değil, bir topluluğa verilmişti. Yüzlerce ölü veren ve binlerce evi yıkılan Maltalılar bu onurla büyük gurur duydu; ama en çok ihtiyaç duydukları şey yiyecek, yakıt ve avcı uçaklarıydı.",
+          "Hitler ve Mussolini, 29–30 Nisan'da Salzburg yakınlarındaki bir görüşmede sonraki adımları kararlaştırdı. Rommel önce Libya'daki İngilizlere saldırıp Tobruk'u alacak; ardından hava kuvvetleri, yaz için planlanan Malta istilası Herkules Harekâtı'nı desteklemek üzere Sicilya'ya dönecekti. Rommel Mısır sınırında duracaktı. Akdeniz savaşında pek az karar bu kadar büyük sonuçlar doğuracaktı; çünkü Malta istilası hiç gerçekleşmedi."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Rostock ve Baedeker Akınları",
+        "paragraphs": [
+          "Bombardıman Komutanlığı Lübeck'in ardından yeni denemelere girişti. 17 Nisan'da yeni dört motorlu Lancaster'lardan on ikisi, U-botları için dizel motor üreten Augsburg'daki MAN fabrikasına karşı Güney Almanya'nın derinliklerine alçaktan, gündüz vakti cüretkâr bir akın yaptı. On iki uçaktan yedisi düşürüldü. Fabrika hasar gördü ve akının önderi Binbaşı John Nettleton'a Victoria Haçı verildi; ama kayıplar, eskortsuz gündüz akınlarının fazlasıyla pahalı olduğunu doğruladı.",
+          "23–27 Nisan arasında RAF, Baltık limanı Rostock'a art arda dört gece saldırdı. Akınlar şehrin kenarındaki Heinkel uçak fabrikasını vurdu ve Orta Çağ'dan kalma merkezin büyük kısmını yaktı. Lübeck'te olduğu gibi, eski ve sık dokulu evler şehri kolay bir hedef hâline getiriyordu. Alman propagandası saldırıları 'terör akınları' diye kınadı; bu deyimi bundan sonra Müttefiklerin her bombardımanı için kullanacaktı.",
+          "Hitler intikam emrini çoktan vermişti. 14 Nisan'da Luftwaffe'ye, İngiltere'ye karşı hava savaşına daha saldırgan bir nitelik kazandırmasını ve saldırıların sivil hayat üzerinde en büyük etkiyi yaratacağı hedefleri seçmesini emretti. Sonuç, tarihî katedral kentlerine yönelik bir dizi akın oldu: 23–24 Nisan'da Exeter, 25–27 Nisan'da Bath, 27–30 Nisan'da Norwich ve 28–29 Nisan'da York. 'Baedeker akınları' adı, bir Alman propaganda yetkilisinin, Luftwaffe'nin ünlü Baedeker turist rehberinde üç yıldızla işaretlenmiş her İngiliz yapısını bombalayacağı yolundaki böbürlenmesinden geliyordu.",
+          "Luftwaffe'nin büyük kısmı Rusya'da ve Akdeniz'de bağlı olduğu için Baedeker akınları görece küçük kuvvetlerle yapılıyordu; ama savunması zayıf kentler için ölümcüldü. Bath'ta 400 kadar insan öldü; York'ta Orta Çağ'dan kalma Guildhall (belediye binası) yandı. Akınlar yaz boyunca sürdü. İki hava kuvveti de artık tarihî şehirlerin merkezlerini açıkça hedef almıştı ve her biri kendi saldırısını karşı tarafınkine misilleme olarak meşrulaştırıyordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "41 Numaralı Direktif: Gözler Kafkasya'da",
+        "paragraphs": [
+          "5 Nisan'da Hitler, sonradan Mavi Harekât (Fall Blau) adıyla anılacak Doğu'daki Alman yaz taarruzunun planı olan 41 numaralı Direktifi imzaladı. Almanya bu kez 1941'deki gibi bütün cephe boyunca saldırmayacak, gücünü güneyde yoğunlaştıracaktı. Kerç Yarımadası'nı temizlemek, Sivastopol'u almak ve Harkov'un güneyindeki Sovyet çıkıntısını ortadan kaldırmak gibi ön harekâtlardan sonra ordular Don Nehri'ne ilerleyecek, nehrin batısındaki Sovyet kuvvetlerini yok edecek, Stalingrad'a ulaşacak ya da en azından şehri bir sanayi ve ulaşım merkezi olmaktan çıkaracak biçimde ateş altına alacak, ardından da Kafkasya'ya girecekti.",
+          "Asıl hedef petroldü. Almanya'nın savaş makinesi Romanya'nın sınırlı petrolüne ve kömürden üretilen sentetik yakıta bağımlıydı; yedekleri de hızla eriyordu. Maykop, Grozni ve Bakü çevresindeki Kafkasya petrol bölgeleri, Sovyetler Birliği'nin petrolünün büyük kısmını üretiyordu. Bu bölgeleri almak, hem Alman ordusuna yakıt sağlayacak hem de Kızıl Ordu'yu yakıtsız bırakacaktı. Adam Tooze gibi tarihçiler, 1942'de Hitler'in stratejisini bu ekonomik mantığın ne ölçüde belirlediğini vurgulamıştır.",
+          "Cephe boyunca kış çarpışmaları sona eriyordu. Sovyetlerin Rjev–Vyazma taarruzu muazzam kayıplardan sonra 20 Nisan'da resmen kapatıldı; kuşatılmış 33. Ordu'nun komutanı General Mihail Yefremov, esir düşmektense canına kıydı. 21 Nisan'da Alman kurtarma kuvvetleri Demyansk cebine bir koridor açtı. Leningrad'ın güneyinde, artık General Andrey Vlasov'un komutasındaki 2. Şok Ordusu, bahar çözülmesiyle ikmal yolları bataklığa dönen su basmış ormanlarda mahsur kalmıştı.",
+          "Leningrad'da açlık kışından sağ kurtulanlar bahar güneşine çıktı. 15 Nisan'da tramvaylar kıştan beri ilk kez yeniden çalıştı, şehir halkı parklarda ve meydanlarda sebze bahçeleri kazdı. Açlıktan ölümler azalıyor, ama yüksek seyrini koruyordu. Almanya'da ise 26 Nisan'da Reichstag, savaş boyunca son kez toplandı ve Hitler'i, herhangi bir memuru, askeri ya da yargıcı mevcut yasalara bakmaksızın görevden alabilen veya cezalandırabilen ulusun 'en yüksek yargıcı' ilan etti. Hitler'in gücünü sınırlayan son biçimsel engeller de ortadan kalkmıştı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Sürgünler Yayılıyor",
+        "paragraphs": [
+          "Nisan boyunca Lublin bölgesinden ve Doğu Galiçya'dan Bełżec'e sürgün trenleri gelmeye devam etti. Aynı zamanda Almanya'dan, Avusturya'dan, Bohemya-Moravya Himayesi'nden ve Slovakya'dan Yahudiler, Lublin bölgesindeki İzbica ve Piaski gibi küçük ve aşırı kalabalık geçiş gettolarına gönderildi. Çoğu için bu kasabalar yalnızca kısa bir duraktı: sonraki aylarda Bełżec'e ve Bug Nehri yakınlarındaki ormanlarda inşası tamamlanmakta olan ve mayısta katliamlara başlayan yeni bir kamp olan Sobibór'a gönderildiler.",
+          "Kurbanlar olup bitenden tamamen habersiz değildi. Varşova gettosunda tarihçi Emanuel Ringelblum ve Oyneg Şabes kod adlı gizli arşivi, katliamlara ilişkin tanıklıkları topluyordu; bunlar arasında ocakta Chełmno'dan kaçmayı başaran Szlama Winer'in anlatımı da vardı. Yeraltı gazeteleri haberi yayıyordu; ama getto sakinlerinin çoğu, Almanların herkesi öldürmeyi amaçladığına inanamıyor ya da inanmak istemiyordu.",
+          "İşgal altındaki Avrupa'nın dışında haberler hükümetlere ve Yahudi kuruluşlarına parça parça ulaşıyordu. Bu haberler çoğu zaman kuşkuyla karşılanıyor ya da Birinci Dünya Savaşı'nda dolaşan türden abartılı vahşet hikâyeleri sayılıyordu. Katliamın boyutunun kamuoyunun gündemine girmesi için mayıs ve haziranda Londra'ya ulaşan raporlar ve birkaç kararlı habercinin çabası gerekecekti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Laval Geri Dönüyor, Marshall Londra'da",
+        "paragraphs": [
+          "Vichy Fransası'nda Alman baskısı, Mareşal Pétain'in Aralık 1940'ta görevden aldığı Pierre Laval'i geri getirdi. 18 Nisan'da Laval dışişlerini, içişlerini ve enformasyonu üstlenerek 'hükümet başkanı' oldu; Amiral François Darlan ise silahlı kuvvetlerin başkomutanı ve Pétain'in belirlenmiş halefi olarak kaldı. Almanya'nın savaşı kazanacağına inanan Laval, Fransa'nın Hitler'in Avrupa'sında işe yarar bir ortak olduğunu kanıtlayarak daha iyi bir gelecek elde edebileceğini düşünüyordu; bu ortaklığın bedelini Fransız emeğiyle ve kısa süre sonra Fransa'da yaşayan Yahudilerle ödemeye hazırdı.",
+          "Bir gün önce Fransa'nın en kıdemli askerlerinden biri Almanları mahcup etmişti. 1940'ta esir düşen 63 yaşındaki General Henri Giraud, 17 Nisan'da Saksonya'daki Königstein kalesinin kayalıklarından el yapımı bir iple inerek kaçtı ve kılık değiştirip önce İsviçre'ye, ardından Vichy Fransası'na ulaştı. Almanların geri dönmesi yönündeki taleplerini reddetti; Müttefikler de onu kısa süre içinde Kuzey Afrika'daki Fransız kuvvetleri için olası bir önder olarak görmeye başladı.",
+          "Londra'da General Marshall ile Harry Hopkins, Almanya'yı yenmek için Amerikan planını sundu: İngiltere'de Amerikan kuvvetlerinin büyük bir yığınağı (Bolero Harekâtı), 1943'te Fransa'ya büyük bir çıkarma (Roundup) ve Sovyetler Birliği çökmek üzere görünürse 1942'de acil bir çıkarma (Sledgehammer). 14 Nisan'da İngilizler planı ilke olarak kabul etti. Ama General Sir Alan Brooke ve diğer İngiliz komutanlar, böylesine erken bir çıkarmanın başarılı olabileceğinden içten içe kuşkuluydu; bu görüş ayrılığı yılın geri kalanında Müttefik stratejisini biçimlendirecekti.",
+          "Amerikan iç cephesinde Roosevelt, enflasyonla mücadele için vergi artışlarını, tavan fiyatları, ücret ve tarım fiyatlarının denetimini, savaş tahvillerini ve karne uygulamasını içeren yedi maddelik bir program açıkladı. 28 Nisan'da yeni düzenlemeler çoğu malın fiyatını mart düzeyinde dondurdu; o akşam radyodaki 'ocak başı sohbeti'nde Roosevelt, Amerikalılara iç cephenin 'her erkeğin, kadının ve çocuğun' savaştığı bir muharebe olduğunu söyledi. Mayısta şeker karneye bağlandı; bunu daha pek çok karne izleyecekti."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Papen Davası ve Korku Dolu Bir Yaza Doğru",
+      "paragraphs": [
+        "Nisan başında Franz von Papen'e yönelik bombalı saldırıyla suçlanan dört kişinin davası Ankara'da bir ağır ceza mahkemesinde başladı. Gazeteciler ve diplomatlar salonu doldurdu. İki Sovyet sanık, Georgi Pavlov ve Leonid Kornilov, her şeyi inkâr etti; Sovyet basını da davayı Almanya'yı memnun etmek için sahnelenmiş Sovyet karşıtı bir provokasyon olarak sundu. Alman gazeteleri ise davayı Türkiye'yi Bolşevik entrikalarına karşı uyarmak için kullandı. Ankara'nın davanın açık biçimde ve olağan seyrinde sürmesine izin vermesi, iki büyük komşusundan da bağımsız olduğunu gösteren bilinçli bir tavırdı.",
+        "Türk yönetimi baharın haberlerini artan bir kaygıyla izledi. İngiltere'nin Asya'daki yenilgileri ve Japonların Seylan akını, Britanya İmparatorluğu'nun ne kadar ince bir çizgide durduğunu gösteriyordu; Almanya ise açıkça Güney Rusya'da yeni bir taarruza hazırlanıyordu. Almanlar Kafkasya'ya ulaşırsa Türkiye, Balkanlar'ın yanı sıra doğu sınırında da Alman ordularıyla komşu olacaktı. Türk ordusu Bulgaristan'a ve Alman işgalindeki Yunanistan'a karşı Trakya'da, bir de Doğu Anadolu'da büyük kuvvetler bulunduruyordu; ama bu kuvvetlerin modern bir orduya karşı donanımının yetersiz olduğunu herkes biliyordu.",
+        "Bu yüzden tarafsızlık dikkatli bir denge demekti. Von Papen, iki ülkenin Sovyet yayılmacılığına karşı ortak kaygısını vurgulayarak Türkiye'yi Almanya'ya yaklaştırmak için yorulmadan çalışıyordu; İngiliz ve Amerikan diplomatları ise çoğu küçük miktarlarda teslim edilen silah ve malzeme teklif ediyordu. Türk gazeteleri sansürün izin verdiği ölçüde taraf tutuyor, kimi Almanya'ya, kimi Müttefiklere yakın duruyordu; ama hükümetin çizgisi değişmedi: Türkiye ancak saldırıya uğrarsa savaşacaktı.",
+        "İç cephede 1942, savaşın en zor yıllarından birine dönüşüyordu. Fiyatlar ücretlerden çok daha hızlı yükseliyor, stokçuluk ve vurgunculuk yaygınlaşıyordu. Hükümet Millî Korunma Kanunu çerçevesinde denetimleri sıkılaştırdı ve şehirlerde ekmeği karnede tuttu; ama karaborsa büyümeye devam etti. Başbakan Refik Saydam'ın tek parti yönetimine karşı hoşnutsuzluk memurlar, işçiler ve köylüler arasında sessizce yayılıyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…mevcut bütün kuvvetler, Kafkasya petrol bölgelerini ve Kafkas dağlarındaki geçitlerin kendisini ele geçirmek amacıyla düşmanı Don'un önünde yok etmek hedefiyle güney kesimindeki ana harekâta toplanacaktır.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1942-04-05",
+        "context": "1942 yaz taarruzunun hedeflerini belirleyen 41 numaralı Direktif (çeviri).",
+        "sourceIds": [
+          "g06-030"
+        ]
+      },
+      {
+        "quote": "Bataan düştü; ama onu ayakta tutan ruh, dünyanın bütün özgürlük sever halklarına yol gösteren o fener, düşemez!",
+        "speaker": "Özgürlüğün Sesi radyosu",
+        "role": "Salvador P. Lopez'in yazdığı, Norman Reyes'in okuduğu, Corregidor'dan yapılan USAFFE yayını",
+        "date": "1942-04-09",
+        "context": "Bataan'ın teslim olduğunu duyuran radyo yayını.",
+        "sourceIds": [
+          "g06-130",
+          "g06-065"
+        ]
+      },
+      {
+        "quote": "Cesur halkını onurlandırmak için, tarihte uzun süre ün kazanacak bir kahramanlığa ve bağlılığa tanıklık etmek üzere Malta Kale Adası'na George Haçı'nı veriyorum.",
+        "speaker": "Kral VI. George",
+        "role": "Birleşik Krallık Kralı",
+        "date": "1942-04-15",
+        "context": "Malta Valisi Sir William Dobbie'ye gönderilen mesaj.",
+        "sourceIds": [
+          "g06-061",
+          "g06-059"
+        ]
+      },
+      {
+        "quote": "…Birleşik Devletler'de herkesin, her erkeğin, kadının ve çocuğun savaştığı bir cephe, bir muharebe var… O cephe tam da burada, evimizde; gündelik hayatımızda ve gündelik işlerimizde.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1942-04-28",
+        "context": "Fiyat denetimlerini duyurduğu ve fedakârlık çağrısı yaptığı ulusal ekonomi politikası konulu 'ocak başı sohbeti'.",
+        "sourceIds": [
+          "g06-127",
+          "g06-133"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Michael Norman ve Elizabeth M. Norman",
+        "work": "Tears in the Darkness (2009)",
+        "point": "Normanlar, Ölüm Yürüyüşü'nün önceden planlanmış tek bir katliam değil; çok daha az sayıda ve çok daha sağlıklı esir bekleyen Japon planlamacıların yanlış hesaplarının, teslim olmayı aşağılayan bir askerî kültürün ve sayısız bireysel zalimliğin ürünü olduğunu gösterir. Kurbanların ezici çoğunluğu Filipinliydi.",
+        "sourceIds": [
+          "g06-082"
+        ]
+      },
+      {
+        "historian": "James M. Scott",
+        "work": "Target Tokyo (2015)",
+        "point": "Scott'a göre Doolittle Akını'nın verdiği maddi hasar azdı ama sonuçları derindi: Amerikan moralini yükseltti, Amiral Yamamoto'nun Midway saldırısı konusundaki tezini güçlendirdi ve Amerikalı havacılara yardım eden Çinli sivillere karşı vahşi bir Japon misillemesine yol açtı.",
+        "sourceIds": [
+          "g06-081"
+        ]
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "France: The Dark Years, 1940–1944 (2001)",
+        "point": "Jackson, Laval'in dönüşünü Vichy'nin işbirliğine daha derinden bağlandığı an olarak betimler: Almanya'nın kazanacağına inanan Laval, Fransa'nın geleceğinin Alman egemenliğindeki bir Avrupa'da yer edinmekte olduğunu düşünüyordu; bu inanç onu giderek daha büyük tavizlere sürükledi.",
+        "sourceIds": [
+          "g06-112"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 76.000",
+        "label": "Bataan'da teslim olan ABD ve Filipin askeri; yaklaşık 12.000'i Amerikalı (tahminler 75.000–78.000)"
+      },
+      {
+        "value": "≈ 100 km",
+        "label": "tropikal sıcakta, neredeyse yiyecek ve su verilmeden yürütülen Bataan Ölüm Yürüyüşü'nün uzunluğu"
+      },
+      {
+        "value": "5.000–18.000",
+        "label": "yürüyüşte öldüğü tahmin edilen Filipinli esir (ayrıca 500–650 Amerikalı); Camp O'Donnell'de çok daha fazlası öldü"
+      },
+      {
+        "value": "16",
+        "label": "Doolittle Akını'ndaki B-25 bombardıman uçağı; hepsi kaybedildi, 80 havacıdan üçü zorunlu inişlerde öldü, sekizi Japonlara esir düştü"
+      },
+      {
+        "value": "47",
+        "label": "20 Nisan'da USS Wasp'tan Malta'ya uçurulan Spitfire; çoğu birkaç gün içinde imha edildi ya da hasar gördü"
+      },
+      {
+        "value": "≈ 400",
+        "label": "25–27 Nisan'daki Baedeker akınlarında Bath'ta ölen insan"
+      }
+    ],
+    "whyItMatters": "Nisan 1942, Japonya'nın fetihler dizisinin doruk noktasını ve hesaplaşmanın ilk işaretini birlikte getirdi. Bataan'ın düşüşü ve Ölüm Yürüyüşü, Japonların esirlere yaptığı zulmün kalıcı simgeleri oldu; Hint Okyanusu akını da İngiltere'nin Hindistan'a giden kendi deniz yollarını savunamadığını gösterdi. Yine de Doolittle Akını, Japon liderleri uçak gemisi filolarına mal olacak Midway kumarına itti. Avrupa'da 41 numaralı Direktif Almanya'yı Kafkasya'ya ve Stalingrad'a giden yola soktu; Malta'nın çilesi Mihver'in Akdeniz'i kazanıp kazanamayacağının sınavına dönüştü; Baedeker ve Rostock akınları ise iki tarafın da bilerek sivil hedefler seçtiğini gösterdi."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-010",
+    "g06-011",
+    "g06-016",
+    "g06-017",
+    "g06-029",
+    "g06-030",
+    "g06-032",
+    "g06-036",
+    "g06-039",
+    "g06-040",
+    "g06-041",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-049",
+    "g06-051",
+    "g06-056",
+    "g06-059",
+    "g06-061",
+    "g06-063",
+    "g06-064",
+    "g06-065",
+    "g06-066",
+    "g06-069",
+    "g06-074",
+    "g06-077",
+    "g06-078",
+    "g06-079",
+    "g06-080",
+    "g06-081",
+    "g06-082",
+    "g06-089",
+    "g06-090",
+    "g06-092",
+    "g06-093",
+    "g06-095",
+    "g06-102",
+    "g06-103",
+    "g06-112",
+    "g06-113",
+    "g06-119",
+    "g06-120",
+    "g06-127",
+    "g06-128",
+    "g06-130",
+    "g06-133",
+    "g06-136",
+    "g06-138"
+  ]
+}

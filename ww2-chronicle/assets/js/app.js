@@ -1,0 +1,580 @@
+/* WW2 Chronicle — site application: routing, EN/TR language, views. No framework. */
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ strings
+  const T = {
+    en: {
+      brand: 'The Second World War',
+      years: '1939–1945',
+      navChronicle: 'Chronicle',
+      navTurkey: 'Turkey in the War',
+      navSources: 'Sources & Method',
+      heroEyebrow: 'A chronicle in seventy-five chapters',
+      heroTitle: 'The Second World War',
+      heroDates: '1 September 1939 — 2 September 1945',
+      heroLead: 'Month by month, from the invasion of Poland to the surrender in Tokyo Bay: what happened on every front, why it mattered, what the people who lived it said, and how historians read it today. Every chapter has its own short film.',
+      watchPrologue: 'Watch the prologue',
+      begin: 'Begin the chronicle',
+      introTitle: 'How to read this chronicle',
+      intro: [
+        'Each month is a chapter. Open it for the full story, told front by front: Europe, the Soviet Union, the Mediterranean and Africa, the Atlantic, Asia and the Pacific, the Holocaust, diplomacy and the home fronts.',
+        'Every chapter also looks at Turkey — neutral for most of the war, but never out of it — and gathers the views of historians, including İlber Ortaylı where his statements could be traced.',
+        'Beneath each month you will find a play button. The films are dramatisations drawn in a dark graphic style; the words the characters speak come from speeches, broadcasts, documents and memoirs, and every line is sourced beneath the film.',
+      ],
+      asideTitle: 'In this edition',
+      play: 'Play the film',
+      read: 'Read the chapter',
+      prologue: 'Prologue',
+      epilogue: 'Epilogue',
+      prologueSub: 'The road to war, 1919–1939',
+      epilogueSub: 'After the war',
+      monthsInYear: (n) => `${n} chapters`,
+      keyDates: 'Key dates',
+      inNumbers: 'In numbers',
+      voices: 'Voices of the month',
+      historians: 'What historians say',
+      whyItMatters: 'Why it matters',
+      turkeyThisMonth: 'Turkey',
+      sources: 'Sources for this chapter',
+      dialogue: 'Film dialogue and its sources',
+      dialogueNote: 'Lines marked QUOTE are documented words; REPORTED lines come from a witness or memoir; DOCUMENT lines are quoted from texts; NARRATION is the chronicle’s own voice.',
+      prev: 'Previous',
+      next: 'Next',
+      film: 'Film',
+      minutes: (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`,
+      loading: 'Loading…',
+      notFound: 'This chapter is still being written.',
+      kind: { quote: 'quote', reported: 'reported', document: 'document', narration: 'narration' },
+      noUrl: 'print',
+      turkeyTitle: 'Turkey in the Second World War',
+      ortayli: 'İlber Ortaylı',
+      sengor: 'Celal Şengör',
+      otherHistorians: 'Other historians',
+      debates: 'Open questions',
+      timeline: 'Timeline',
+      sourcesTitle: 'Sources & Method',
+      search: 'Search authors, titles, notes…',
+      allTypes: 'All types',
+      allTopics: 'All topics',
+      showMore: 'Show more',
+      shown: (a, b) => `Showing ${a} of ${b}`,
+      footer: 'A bilingual chronicle of the Second World War. Films are dramatisations based on the historical record.',
+      themeNote: '',
+    },
+    tr: {
+      brand: 'İkinci Dünya Savaşı',
+      years: '1939–1945',
+      navChronicle: 'Kronik',
+      navTurkey: 'Savaşta Türkiye',
+      navSources: 'Kaynaklar ve Yöntem',
+      heroEyebrow: 'Yetmiş beş bölümlük bir kronik',
+      heroTitle: 'İkinci Dünya Savaşı',
+      heroDates: '1 Eylül 1939 — 2 Eylül 1945',
+      heroLead: 'Polonya’nın işgalinden Tokyo Körfezi’ndeki teslimiyete kadar, ay ay: her cephede ne oldu, neden önemliydi, o günleri yaşayanlar ne dedi ve tarihçiler bugün nasıl yorumluyor. Her bölümün kendi kısa filmi var.',
+      watchPrologue: 'Girişi izle',
+      begin: 'Kroniğe başla',
+      introTitle: 'Bu kronik nasıl okunur',
+      intro: [
+        'Her ay bir bölümdür. Bölümü açtığınızda olayları cephe cephe anlatan ayrıntılı metni bulursunuz: Avrupa, Sovyetler Birliği, Akdeniz ve Afrika, Atlantik, Asya ve Pasifik, Holokost, diplomasi ve iç cepheler.',
+        'Her bölüm Türkiye’ye de ayrıca bakar — savaşın büyük kısmında tarafsız kalan ama hiçbir zaman savaşın dışında olmayan Türkiye’ye — ve tarihçilerin görüşlerini, izi sürülebildiği ölçüde İlber Ortaylı’nınkiler de dahil, bir araya getirir.',
+        'Her ayın altında bir oynat düğmesi var. Filmler karanlık bir grafik üslupla çizilmiş dramatizasyonlardır; karakterlerin söylediği sözler konuşmalardan, radyo yayınlarından, belgelerden ve anılardan alınmıştır ve her cümlenin kaynağı filmin altında verilir.',
+      ],
+      asideTitle: 'Bu baskıda',
+      play: 'Filmi oynat',
+      read: 'Bölümü oku',
+      prologue: 'Giriş',
+      epilogue: 'Sonsöz',
+      prologueSub: 'Savaşa giden yol, 1919–1939',
+      epilogueSub: 'Savaştan sonra',
+      monthsInYear: (n) => `${n} bölüm`,
+      keyDates: 'Önemli tarihler',
+      inNumbers: 'Rakamlarla',
+      voices: 'Ayın sözleri',
+      historians: 'Tarihçiler ne diyor',
+      whyItMatters: 'Neden önemli',
+      turkeyThisMonth: 'Türkiye',
+      sources: 'Bu bölümün kaynakları',
+      dialogue: 'Film diyalogları ve kaynakları',
+      dialogueNote: 'ALINTI olarak işaretlenen satırlar belgelenmiş sözlerdir; AKTARILAN satırlar bir tanık ya da anı kaynağından gelir; BELGE satırları metinlerden alıntıdır; ANLATIM ise kroniğin kendi sesidir.',
+      prev: 'Önceki',
+      next: 'Sonraki',
+      film: 'Film',
+      minutes: (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`,
+      loading: 'Yükleniyor…',
+      notFound: 'Bu bölüm henüz yazılıyor.',
+      kind: { quote: 'alıntı', reported: 'aktarılan', document: 'belge', narration: 'anlatım' },
+      noUrl: 'basılı',
+      turkeyTitle: 'İkinci Dünya Savaşı’nda Türkiye',
+      ortayli: 'İlber Ortaylı',
+      sengor: 'Celal Şengör',
+      otherHistorians: 'Diğer tarihçiler',
+      debates: 'Tartışmalı sorular',
+      timeline: 'Kronoloji',
+      sourcesTitle: 'Kaynaklar ve Yöntem',
+      search: 'Yazar, başlık, not ara…',
+      allTypes: 'Tüm türler',
+      allTopics: 'Tüm konular',
+      showMore: 'Daha fazla göster',
+      shown: (a, b) => `${b} kaynaktan ${a} tanesi gösteriliyor`,
+      footer: 'İkinci Dünya Savaşı’nın iki dilli kroniği. Filmler, tarihî kayıtlara dayanan dramatizasyonlardır.',
+      themeNote: '',
+    },
+  };
+  const MONTHS = {
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  };
+  const THEATERS = {
+    'europe-west': ['Western Europe', 'Batı Avrupa'], 'europe-east': ['Eastern Front', 'Doğu Cephesi'], 'europe-north': ['Northern Europe', 'Kuzey Avrupa'],
+    balkans: ['Balkans', 'Balkanlar'], mediterranean: ['Mediterranean', 'Akdeniz'], africa: ['Africa', 'Afrika'], 'middle-east': ['Middle East', 'Orta Doğu'],
+    atlantic: ['Atlantic', 'Atlantik'], 'air-war': ['Air war', 'Hava savaşı'], pacific: ['Pacific', 'Pasifik'], china: ['China', 'Çin'],
+    'southeast-asia': ['Southeast Asia', 'Güneydoğu Asya'], diplomacy: ['Diplomacy', 'Diplomasi'], 'home-front': ['Home fronts', 'İç cepheler'],
+    holocaust: ['The Holocaust', 'Holokost'], resistance: ['Resistance', 'Direniş'], 'science-tech': ['Science & technology', 'Bilim ve teknoloji'], turkey: ['Turkey', 'Türkiye'],
+  };
+  const TYPES = { book: ['Books', 'Kitaplar'], memoir: ['Memoirs & diaries', 'Anılar ve günlükler'], document: ['Documents', 'Belgeler'], article: ['Articles', 'Makaleler'], speech: ['Speeches', 'Konuşmalar'], web: ['Web references', 'Web kaynakları'], archive: ['Archives', 'Arşivler'], video: ['Film & video', 'Film ve video'] };
+
+  // ------------------------------------------------------------------ state
+  const App = (window.App = {
+    lang: 'en',
+    data: {},
+    listeners: [],
+    base: document.documentElement.getAttribute('data-base') || '',
+  });
+  try {
+    const saved = localStorage.getItem('ww2lang');
+    if (saved === 'tr' || saved === 'en') App.lang = saved;
+    else if ((navigator.language || '').toLowerCase().startsWith('tr')) App.lang = 'tr';
+  } catch (e) {
+    /* storage unavailable */
+  }
+  const t = (k) => T[App.lang][k];
+  App.t = t;
+  App.monthName = (m, lang) => MONTHS[lang || App.lang][m - 1];
+  App.chapterLabel = function (ch, lang) {
+    lang = lang || App.lang;
+    if (!ch) return '';
+    if (ch.kind === 'prologue') return T[lang].prologue;
+    if (ch.kind === 'epilogue') return T[lang].epilogue;
+    return `${MONTHS[lang][ch.month - 1]} ${ch.year}`;
+  };
+  App.setLang = function (lang) {
+    if (lang === App.lang) return;
+    App.lang = lang;
+    try {
+      localStorage.setItem('ww2lang', lang);
+    } catch (e) {
+      /* ignore */
+    }
+    document.documentElement.lang = lang;
+    renderChrome();
+    route();
+    App.listeners.forEach((fn) => fn(lang));
+  };
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  App.esc = esc;
+  const cache = {};
+  App.json = function (path) {
+    if (!cache[path]) {
+      cache[path] = fetch(App.base + path).then((r) => {
+        if (!r.ok) throw new Error(r.status + ' ' + path);
+        return r.json();
+      });
+      cache[path].catch(() => delete cache[path]);
+    }
+    return cache[path];
+  };
+
+  // ------------------------------------------------------------------ chrome
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  function renderChrome() {
+    const L = App.lang;
+    $('#brand-mark').textContent = t('brand');
+    $('#brand-yrs').textContent = t('years');
+    const nav = $('#nav');
+    nav.innerHTML = `<a href="#home" data-r="home">${t('navChronicle')}</a><a href="#turkey" data-r="turkey">${t('navTurkey')}</a><a href="#sources" data-r="sources">${t('navSources')}</a>`;
+    document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
+    $('#foot-text').textContent = t('footer');
+    const fs = $('#foot-src');
+    if (fs) fs.textContent = t('navSources');
+    document.title = t('brand') + ' · ' + t('years');
+  }
+  function markNav(r) {
+    document.querySelectorAll('#nav a').forEach((a) => {
+      if (a.dataset.r === r) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  // ------------------------------------------------------------------ router
+  const view = () => $('#view');
+  async function route() {
+    const h = (location.hash || '#home').slice(1);
+    let r = 'home';
+    try {
+      if (h === 'home' || h === '') {
+        r = 'home';
+        await viewHome();
+      } else if (/^m\d{4}-\d{2}$/.test(h)) {
+        r = 'chapter';
+        await viewChapter(h.slice(1));
+      } else if (h === 'prologue' || h === 'epilogue') {
+        r = 'chapter';
+        await viewChapter(h);
+      } else if (h === 'turkey') {
+        r = 'turkey';
+        await viewTurkey();
+      } else if (h === 'sources') {
+        r = 'sources';
+        await viewSources();
+      } else if (/^y\d{4}$/.test(h)) {
+        r = 'home';
+        await viewHome();
+        const el = document.getElementById(h);
+        if (el) el.scrollIntoView();
+        return markNav(r);
+      } else {
+        await viewHome();
+      }
+    } catch (e) {
+      console.error(e);
+      view().innerHTML = `<div class="wrap loading">${esc(t('notFound'))}</div>`;
+    }
+    markNav(r);
+  }
+  App.route = route;
+  window.addEventListener('hashchange', () => {
+    route().then(() => window.scrollTo(0, 0));
+  });
+
+  function chapterHref(ch) {
+    return ch.kind === 'month' ? `#m${ch.id}` : `#${ch.id}`;
+  }
+  App.chapterHref = chapterHref;
+  function tagList(theaters) {
+    const L = App.lang === 'tr' ? 1 : 0;
+    return `<ul class="tags">${(theaters || []).slice(0, 7).map((x) => `<li class="t-${esc(x)}">${esc((THEATERS[x] || [x, x])[L])}</li>`).join('')}</ul>`;
+  }
+  function playButton(ch, cls) {
+    if (!ch.film) return '';
+    return `<button class="${cls || 'play-sm'}" type="button" data-play="${esc(ch.id)}" aria-label="${esc(t('play'))}: ${esc(App.chapterLabel(ch))}"><span class="tri" aria-hidden="true"></span>${esc(t('play'))} <span class="dur">${t('minutes')(ch.film.dur)}</span></button>`;
+  }
+
+  // ------------------------------------------------------------------ HOME
+  async function viewHome() {
+    const idx = await App.json('data/index.json');
+    App.index = idx;
+    const L = App.lang;
+    const st = idx.stats;
+    const chapters = idx.chapters;
+    const pro = chapters.find((c) => c.kind === 'prologue');
+    const epi = chapters.find((c) => c.kind === 'epilogue');
+    const byYear = {};
+    chapters.filter((c) => c.kind === 'month').forEach((c) => (byYear[c.year] = byYear[c.year] || []).push(c));
+    const fmt = (n) => n.toLocaleString(L === 'tr' ? 'tr-TR' : 'en-GB');
+    const entry = (c) => `
+      <article class="entry" id="e${esc(c.id)}">
+        <div class="when"><b>${esc(MONTHS[L][c.month - 1])}</b>${c.year}</div>
+        <div>
+          <h3><a href="${chapterHref(c)}">${esc(c[L].title)}</a></h3>
+          <p class="dek">${esc(c[L].dek)}</p>
+          ${tagList(c.theaters)}
+          <div class="row">${playButton(c)}<a class="read" href="${chapterHref(c)}">${esc(t('read'))} →</a></div>
+        </div>
+      </article>`;
+    const special = (c, label, sub) => (c ? `
+      <article class="entry special" id="e${esc(c.id)}">
+        <div class="when"><b>${esc(label)}</b>${esc(sub)}</div>
+        <div>
+          <h3><a href="${chapterHref(c)}">${esc(c[L].title)}</a></h3>
+          <p class="dek">${esc(c[L].dek)}</p>
+          ${tagList(c.theaters)}
+          <div class="row">${playButton(c)}<a class="read" href="${chapterHref(c)}">${esc(t('read'))} →</a></div>
+        </div>
+      </article>` : '');
+    view().innerHTML = `
+      <section class="hero" aria-labelledby="hero-h">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="wrap">
+          <div class="eyebrow">${esc(t('heroEyebrow'))}</div>
+          <h1 id="hero-h">${esc(t('heroTitle'))}</h1>
+          <div class="hero-dates">${esc(t('heroDates'))}</div>
+          <p class="lead">${esc(t('heroLead'))}</p>
+          <div class="actions">
+            ${pro && pro.film ? `<button class="btn btn-play" type="button" data-play="prologue"><span class="tri" aria-hidden="true"></span>${esc(t('watchPrologue'))}</button>` : ''}
+            <a class="btn btn-ghost" href="#y1939">${esc(t('begin'))} ↓</a>
+          </div>
+          <div class="meta">
+            <span><b>${st.chapters}</b> ${L === 'tr' ? 'bölüm' : 'chapters'}</span>
+            <span><b>${st.films}</b> ${L === 'tr' ? 'film' : 'films'}</span>
+            <span><b>${fmt(L === 'tr' ? st.words_tr : st.words_en)}</b> ${L === 'tr' ? 'kelime' : 'words'}</span>
+            <span><b>${fmt(st.sources_unique)}</b> ${L === 'tr' ? 'kaynak' : 'sources'}</span>
+          </div>
+        </div>
+      </section>
+      <div class="wrap">
+        <section class="intro">
+          <div>
+            <h2>${esc(t('introTitle'))}</h2>
+            ${t('intro').map((p) => `<p>${esc(p)}</p>`).join('')}
+          </div>
+          <aside>
+            <h3>${esc(t('asideTitle'))}</h3>
+            <p>${L === 'tr'
+              ? `${st.months} aylık bölüm, bir giriş ve bir sonsöz; toplam ${fmt(st.words_tr)} kelime Türkçe, ${fmt(st.words_en)} kelime İngilizce metin. ${st.films} film, yaklaşık ${st.film_minutes} dakika; ${st.film_lines} altyazı satırının ${st.film_quotes} tanesi belgelenmiş sözlerdir.`
+              : `${st.months} monthly chapters plus a prologue and an epilogue: ${fmt(st.words_en)} words in English and ${fmt(st.words_tr)} in Turkish. ${st.films} films, about ${st.film_minutes} minutes in all; ${st.film_quotes} of their ${st.film_lines} subtitle lines are documented words.`}</p>
+            <p><a href="#turkey">${esc(t('navTurkey'))} →</a><br><a href="#sources">${esc(t('navSources'))} →</a></p>
+          </aside>
+        </section>
+        ${special(pro, t('prologue'), t('prologueSub'))}
+        ${Object.keys(byYear).sort().map((y) => `
+          <section class="year" id="y${y}" aria-label="${y}">
+            <div class="year-label"><div class="num">${y}</div><div class="sub">${esc(t('monthsInYear')(byYear[y].length))}</div></div>
+            <div class="months">${byYear[y].map(entry).join('')}</div>
+          </section>`).join('')}
+        ${special(epi, t('epilogue'), t('epilogueSub'))}
+      </div>`;
+    if (App.renderHero) App.renderHero($('#hero-canvas'));
+  }
+
+  // ------------------------------------------------------------------ CHAPTER
+  const fmtDate = (iso, L) => {
+    const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso || '');
+    if (!m) return esc(iso);
+    const mn = MONTHS[L][+m[2] - 1];
+    return m[3] ? `${+m[3]} ${mn} ${m[1]}` : `${mn} ${m[1]}`;
+  };
+  App.fmtDate = fmtDate;
+  function srcLine(s, L) {
+    const au = s.author ? `${esc(s.author)}, ` : '';
+    const ti = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>` : `<span class="t">${esc(s.title || '')}</span>`;
+    const pub = [s.publisher, s.year].filter(Boolean).map(esc).join(', ');
+    return `<li>${au}${ti}${pub ? ' — ' + pub : ''}${s.url ? '' : ` <span class="flag">${esc(T[L].noUrl)}</span>`}</li>`;
+  }
+  async function viewChapter(id) {
+    view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
+    const idx = App.index || (App.index = await App.json('data/index.json'));
+    const ch = idx.chapters.find((c) => c.id === id);
+    if (!ch) {
+      view().innerHTML = `<div class="wrap loading">${esc(t('notFound'))}</div>`;
+      return;
+    }
+    const [mo, srcmap, film] = await Promise.all([
+      App.json(`data/months/${id}.json`),
+      App.json(`data/srcmap/${id}.json`).catch(() => ({ sources: [], aliases: {} })),
+      ch.film ? App.json(`data/films/${id}.json`).catch(() => null) : Promise.resolve(null),
+    ]);
+    const L = App.lang;
+    const c = mo[L] || mo.en;
+    const pos = idx.chapters.indexOf(ch);
+    const prev = idx.chapters[pos - 1], next = idx.chapters[pos + 1];
+    const label = App.chapterLabel(ch, L);
+    const sec = (s) => `<h2><span class="theatre">${esc((THEATERS[s.theater] || [s.theater, s.theater])[L === 'tr' ? 1 : 0])}</span>${esc(s.heading)}</h2>${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}`;
+    const lines = [];
+    if (film) film.scenes.forEach((sc) => (sc.lines || []).forEach((ln) => lines.push(ln)));
+    const srcById = {};
+    (srcmap.sources || []).forEach((s) => (srcById[s.id] = s));
+    const refs = (ids) => (ids || []).map((sid) => srcById[(srcmap.aliases || {})[sid] || sid]).filter(Boolean);
+    view().innerHTML = `
+      <div class="wrap">
+        <header class="chapter-head">
+          <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span>${ch.kind === 'month' ? `<a href="#y${ch.year}">${ch.year}</a>` : `<span>${esc(label)}</span>`}</div>
+          <div class="month">${esc(label)}</div>
+          <h1>${esc(c.title)}</h1>
+          <p class="dek">${esc(c.dek)}</p>
+        </header>
+        ${ch.film ? `
+        <div class="screen" id="poster">
+          <canvas id="poster-canvas" aria-hidden="true"></canvas>
+          <div class="poster-title">${esc((film && film.title && (film.title[L] || film.title.en)) || '')}</div>
+          <button class="big-play" type="button" data-play="${esc(id)}" aria-label="${esc(t('play'))}"><span class="tri" aria-hidden="true"></span></button>
+        </div>
+        <div class="film-bar"><span>${esc(t('film'))} · ${esc((film && film.title && (film.title[L] || film.title.en)) || '')} · ${t('minutes')(ch.film.dur)}</span>${playButton(ch)}</div>` : ''}
+        <div class="layout">
+          <article class="prose">
+            <div class="lead">${(c.summary || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+            ${(c.sections || []).map(sec).join('')}
+            ${c.turkey ? `<section class="turkey-box"><h2><span class="theatre">${esc(t('turkeyThisMonth'))}</span>${esc(c.turkey.heading)}</h2>${(c.turkey.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
+            ${(c.voices || []).length ? `<h2>${esc(t('voices'))}</h2><div class="voices">${c.voices.map((v) => `
+              <figure class="voice"><blockquote>${esc(v.quote)}</blockquote>
+              <figcaption><b>${esc(v.speaker)}</b>${v.role ? ', ' + esc(v.role) : ''} · ${fmtDate(v.date, L)}${v.context ? ' · ' + esc(v.context) : ''}${refs(v.sourceIds).length ? `<br><span>${refs(v.sourceIds).map((s) => esc((s.author ? s.author + ', ' : '') + (s.title || ''))).join('; ')}</span>` : ''}</figcaption></figure>`).join('')}</div>` : ''}
+            ${(c.historians || []).length ? `<h2>${esc(t('historians'))}</h2><div class="hist">${c.historians.map((h) => `
+              <article><h3>${esc(h.historian)}</h3><span class="work">${esc(h.work || '')}</span><p>${esc(h.point)}</p></article>`).join('')}</div>` : ''}
+            ${c.whyItMatters ? `<section class="why"><h2>${esc(t('whyItMatters'))}</h2><p>${esc(c.whyItMatters)}</p></section>` : ''}
+            ${lines.length ? `<details class="box"><summary>${esc(t('dialogue'))}</summary><p style="font-size:14px;color:var(--ink-3)">${esc(t('dialogueNote'))}</p><ol class="dialogue">${lines.map((ln) => {
+              const who = ln.speaker === 'narrator' ? '' : (window.NF && NF.charName ? NF.charName(ln.speaker, L) : ln.speaker);
+              const kind = ln.type || 'narration';
+              const rs = refs(ln.sourceIds);
+              return `<li><span class="who">${esc(who)}</span><span class="kind ${esc(kind)}">${esc(T[L].kind[kind] || kind)}</span><br>${esc(ln[L] || ln.en)}${rs.length ? `<br><small style="color:var(--ink-3)">${rs.map((s) => esc((s.author ? s.author + ', ' : '') + (s.title || ''))).join('; ')}</small>` : ''}</li>`;
+            }).join('')}</ol></details>` : ''}
+            <h2>${esc(t('sources'))}</h2>
+            <ol class="srcs">${(srcmap.sources || []).map((s) => srcLine(s, L)).join('')}</ol>
+            <nav class="pager" aria-label="${esc(L === 'tr' ? 'Bölümler' : 'Chapters')}">
+              ${prev ? `<a class="prev" href="${chapterHref(prev)}"><small>← ${esc(t('prev'))}</small>${esc(App.chapterLabel(prev, L))}: ${esc(prev[L].title)}</a>` : '<span></span>'}
+              ${next ? `<a class="next" href="${chapterHref(next)}"><small>${esc(t('next'))} →</small>${esc(App.chapterLabel(next, L))}: ${esc(next[L].title)}</a>` : '<span></span>'}
+            </nav>
+          </article>
+          <aside class="side">
+            ${(c.keyDates || []).length ? `<section><h2>${esc(t('keyDates'))}</h2><ol class="dates">${c.keyDates.map((d) => `<li><time datetime="${esc(d.date)}">${fmtDate(d.date, L)}</time>${esc(d.text)}</li>`).join('')}</ol></section>` : ''}
+            ${(c.numbers || []).length ? `<section><h2>${esc(t('inNumbers'))}</h2><div class="numbers">${c.numbers.map((n) => `<div><b>${esc(n.value)}</b><span>${esc(n.label)}</span></div>`).join('')}</div></section>` : ''}
+          </aside>
+        </div>
+      </div>`;
+    if (App.renderPoster && ch.film && film) App.renderPoster($('#poster-canvas'), film, ch);
+  }
+
+  // ------------------------------------------------------------------ TURKEY
+  async function viewTurkey() {
+    view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
+    const [tk, srcmap] = await Promise.all([App.json('data/extra/turkey.json'), App.json('data/srcmap/turkey.json').catch(() => ({ sources: [] }))]);
+    const L = App.lang;
+    const c = tk[L] || tk.en;
+    const views = (block) => (block && block.views ? block.views.map((v) => `
+      <article><h3>${esc(v.topic)}</h3>${v.quote ? `<blockquote style="margin:0 0 8px;font-style:italic">“${esc(v.quote)}”</blockquote>` : ''}<p style="margin:0 0 6px">${esc(v.summary)}</p><span class="where">${esc(v.where || '')}</span></article>`).join('') : '');
+    view().innerHTML = `
+      <div class="wrap page">
+        <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><span>${esc(t('navTurkey'))}</span></div>
+        <h1>${esc(c.title || t('turkeyTitle'))}</h1>
+        <p class="dek">${esc(c.dek || '')}</p>
+        <div class="layout">
+          <article class="prose">
+            ${(c.essay || []).map((s, i) => `<h2>${esc(s.heading)}</h2>${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}`).join('')}
+            ${c.ortayli ? `<section class="turkey-box"><h2><span class="theatre">${esc(t('historians'))}</span>${esc(t('ortayli'))}</h2><p>${esc(c.ortayli.intro || '')}</p><div class="views">${views(c.ortayli)}</div><p></p></section>` : ''}
+            ${c.sengor ? `<section class="turkey-box"><h2><span class="theatre">${esc(t('historians'))}</span>${esc(t('sengor'))}</h2><p>${esc(c.sengor.intro || '')}</p><div class="views">${views(c.sengor)}</div><p></p></section>` : ''}
+            ${(c.otherHistorians || []).length ? `<h2>${esc(t('otherHistorians'))}</h2><div class="hist">${c.otherHistorians.map((h) => `<article><h3>${esc(h.historian)}</h3><span class="work">${esc(h.work || '')}</span><p>${esc(h.point)}</p></article>`).join('')}</div>` : ''}
+            ${(c.debates || []).length ? `<h2>${esc(t('debates'))}</h2>${c.debates.map((d) => `<section class="why"><h2 style="font-size:19px">${esc(d.question)}</h2>${(d.positions || []).map((p) => `<p>${esc(p)}</p>`).join('')}</section>`).join('')}` : ''}
+            <h2>${esc(t('sources'))}</h2>
+            <ol class="srcs">${(srcmap.sources || []).map((s) => srcLine(s, L)).join('')}</ol>
+          </article>
+          <aside class="side">
+            <section><h2>${esc(t('timeline'))}</h2><ol class="dates">${(c.timeline || []).map((d) => `<li><time datetime="${esc(d.date)}">${fmtDate(d.date, L)}</time>${esc(d.text)}</li>`).join('')}</ol></section>
+          </aside>
+        </div>
+      </div>`;
+  }
+
+  // ------------------------------------------------------------------ SOURCES & METHOD
+  const METHOD = {
+    en: [
+      ['How this chronicle was made', [
+        'The chronicle was researched and written chapter by chapter, in English and Turkish, by a team of AI research agents working from the published historiography of the war, under a common brief: verify dates, numbers and names; never invent quotations; name crimes plainly whoever committed them; and give ranges where historians disagree.',
+        'Live web search was available only for the first part of the research: the session had a fixed budget of 200 searches, which was spent early. After that, the writers worked from established scholarship and cited standard works and document collections they could name with certainty. Sources with a web address come from live search results or from well-known stable pages; entries marked “print” are standard books and documents that were not re-checked online during this session.',
+        'Each writer listed statements that should be verified again when search becomes available; those lists were kept, and the most uncertain points are phrased with care in the text (“about”, “estimates vary”).',
+      ]],
+      ['The films', [
+        'Each chapter has a short animated film rendered live in your browser by the chronicle’s own engine — silhouettes, gothic lighting, rain, smoke and film grain in the manner of dark graphic-novel animation. The films are dramatisations: the scenes are reconstructions, not archival footage.',
+        'The words spoken on screen come from speeches, broadcasts, official documents, and the memoirs of witnesses such as interpreters and aides. Every quoted line is listed with its source beneath the film. Lines of narration are the chronicle’s own voice.',
+        'Out of respect for the victims, the Holocaust and other mass crimes are shown through symbols — rails, gates, candles, names — and never through violence on screen.',
+      ]],
+      ['Turkish historians', [
+        'The Turkey page collects what could be documented of İlber Ortaylı’s public views on the war; no quotation is given unless its wording was found. For Celal Şengör, the geologist and public intellectual, his research on the North Anatolian Fault is used where the chronicle discusses the 1939–1944 earthquakes; his comments on the war itself could not be documented in this edition.',
+      ]],
+    ],
+    tr: [
+      ['Bu kronik nasıl hazırlandı', [
+        'Kronik, savaşla ilgili yayımlanmış tarih yazımına dayanarak çalışan yapay zekâ araştırma ajanlarından oluşan bir ekip tarafından, İngilizce ve Türkçe olarak, bölüm bölüm araştırılıp yazıldı. Ortak ilkeler şunlardı: tarihleri, sayıları ve adları doğrulamak; hiçbir alıntıyı uydurmamak; suçları, kim işlemiş olursa olsun, açıkça adlandırmak; tarihçilerin ayrıştığı yerde aralık vermek.',
+        'Canlı web araması araştırmanın yalnızca ilk bölümünde kullanılabildi: oturumun 200 aramalık sabit bir sınırı vardı ve bu sınır erken doldu. Ardından yazarlar yerleşik akademik literatüre dayanarak çalıştı ve kesin olarak adlandırabildikleri standart eserleri ve belge derlemelerini kaynak gösterdi. Web adresi olan kaynaklar canlı arama sonuçlarından ya da iyi bilinen kalıcı sayfalardan gelir; “basılı” olarak işaretlenenler bu oturumda yeniden çevrimiçi kontrol edilmemiş standart kitap ve belgelerdir.',
+        'Her yazar, arama yeniden mümkün olduğunda tekrar doğrulanması gereken ifadeleri listeledi; bu listeler saklandı ve metindeki en belirsiz noktalar dikkatli bir dille (“yaklaşık”, “tahminler farklıdır”) yazıldı.',
+      ]],
+      ['Filmler', [
+        'Her bölümün, kroniğin kendi motoruyla tarayıcınızda canlı olarak çizilen kısa bir animasyon filmi vardır: siluetler, gotik ışık, yağmur, duman ve film greni; karanlık grafik roman animasyonlarının üslubunda. Filmler dramatizasyondur: sahneler arşiv görüntüsü değil, yeniden kurgudur.',
+        'Ekranda söylenen sözler konuşmalardan, radyo yayınlarından, resmî belgelerden ve tercümanlar, yaverler gibi tanıkların anılarından alınmıştır. Alıntılanan her satır, kaynağıyla birlikte filmin altında listelenir. Anlatım satırları kroniğin kendi sesidir.',
+        'Kurbanlara saygı gereği Holokost ve diğer toplu suçlar semboller aracılığıyla — raylar, kapılar, mumlar, isimler — gösterilir; ekranda asla şiddet gösterilmez.',
+      ]],
+      ['Türk tarihçiler', [
+        'Türkiye sayfası, İlber Ortaylı’nın savaş hakkındaki kamuya açık görüşlerinden belgelenebilenleri bir araya getirir; ifadesi bulunamayan hiçbir söz alıntı olarak verilmez. Jeolog ve kamusal aydın Celal Şengör’ün Kuzey Anadolu Fayı üzerine araştırmaları, kroniğin 1939–1944 depremlerini ele aldığı yerlerde kullanılmıştır; savaşın kendisine ilişkin yorumları bu baskıda belgelenemedi.',
+      ]],
+    ],
+  };
+  let srcState = { q: '', type: '', topic: '', n: 120 };
+  async function viewSources() {
+    view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
+    const [all, idx] = await Promise.all([App.json('data/sources/all.json'), App.index ? Promise.resolve(App.index) : App.json('data/index.json')]);
+    App.index = idx;
+    const L = App.lang;
+    const st = all.stats;
+    const fmt = (n) => n.toLocaleString(L === 'tr' ? 'tr-TR' : 'en-GB');
+    const topics = new Set();
+    all.sources.forEach((s) => (s.topics || []).forEach((x) => topics.add(x)));
+    view().innerHTML = `
+      <div class="wrap page">
+        <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><span>${esc(t('navSources'))}</span></div>
+        <h1>${esc(t('sourcesTitle'))}</h1>
+        <div class="stats">
+          <div><b>${fmt(st.sources_unique)}</b><span>${L === 'tr' ? 'benzersiz kaynak' : 'unique sources'}</span></div>
+          <div><b>${fmt(st.sources_with_url)}</b><span>${L === 'tr' ? 'web adresli kaynak' : 'with a web address'}</span></div>
+          <div><b>${fmt((st.sources_by_type.book || 0) + (st.sources_by_type.memoir || 0))}</b><span>${L === 'tr' ? 'kitap ve anı' : 'books and memoirs'}</span></div>
+          <div><b>${fmt((st.sources_by_type.document || 0) + (st.sources_by_type.speech || 0))}</b><span>${L === 'tr' ? 'belge ve konuşma' : 'documents and speeches'}</span></div>
+          <div><b>${fmt(L === 'tr' ? st.words_tr : st.words_en)}</b><span>${L === 'tr' ? 'kelime (bu dilde)' : 'words (this language)'}</span></div>
+          <div><b>${st.films}</b><span>${L === 'tr' ? `film · ${st.film_minutes} dk` : `films · ${st.film_minutes} min`}</span></div>
+        </div>
+        <div class="layout">
+          <article class="prose">
+            ${METHOD[L].map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('')}
+            <h2>${L === 'tr' ? 'Kaynakça' : 'Bibliography'}</h2>
+            <div class="filters">
+              <label class="sr-only" for="src-q">${esc(t('search'))}</label>
+              <input id="src-q" type="search" placeholder="${esc(t('search'))}" value="${esc(srcState.q)}">
+              <label class="sr-only" for="src-type">${esc(t('allTypes'))}</label>
+              <select id="src-type"><option value="">${esc(t('allTypes'))}</option>${Object.keys(TYPES).map((k) => `<option value="${k}"${srcState.type === k ? ' selected' : ''}>${esc(TYPES[k][L === 'tr' ? 1 : 0])}</option>`).join('')}</select>
+              <label class="sr-only" for="src-topic">${esc(t('allTopics'))}</label>
+              <select id="src-topic"><option value="">${esc(t('allTopics'))}</option>${[...topics].sort().map((k) => `<option value="${esc(k)}"${srcState.topic === k ? ' selected' : ''}>${esc((THEATERS[k] || [k, k])[L === 'tr' ? 1 : 0])}</option>`).join('')}</select>
+            </div>
+            <p id="src-count" class="mono" style="font-size:13px;color:var(--ink-3)"></p>
+            <ul class="biblist" id="src-list"></ul>
+            <p><button class="btn btn-ghost" id="src-more" type="button" style="color:var(--ink)">${esc(t('showMore'))}</button></p>
+          </article>
+          <aside class="side">
+            <section><h2>${L === 'tr' ? 'Türlere göre' : 'By type'}</h2><div class="numbers">${Object.entries(st.sources_by_type).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><b>${fmt(v)}</b><span>${esc((TYPES[k] || [k, k])[L === 'tr' ? 1 : 0])}</span></div>`).join('')}</div></section>
+          </aside>
+        </div>
+      </div>`;
+    const list = $('#src-list'), count = $('#src-count'), more = $('#src-more');
+    const norm = (x) => (x || '').toLocaleLowerCase(L === 'tr' ? 'tr' : 'en');
+    function apply() {
+      const q = norm(srcState.q);
+      const rows = all.sources.filter((s) => (!srcState.type || s.type === srcState.type) && (!srcState.topic || (s.topics || []).includes(srcState.topic)) && (!q || norm([s.author, s.title, s.publisher, s.note, s.year].join(' ')).includes(q)));
+      const shown = rows.slice(0, srcState.n);
+      list.innerHTML = shown.map((s) => `<li><span class="au">${esc(s.author || '')}</span>${s.author ? ', ' : ''}${s.url ? `<a class="ti" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>` : `<span class="ti">${esc(s.title || '')}</span>`}${s.publisher || s.year ? ' — ' + esc([s.publisher, s.year].filter(Boolean).join(', ')) : ''}${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}</li>`).join('');
+      count.textContent = t('shown')(shown.length.toLocaleString(), rows.length.toLocaleString());
+      more.hidden = shown.length >= rows.length;
+    }
+    $('#src-q').addEventListener('input', (e) => {
+      srcState.q = e.target.value;
+      srcState.n = 120;
+      apply();
+    });
+    $('#src-type').addEventListener('change', (e) => {
+      srcState.type = e.target.value;
+      srcState.n = 120;
+      apply();
+    });
+    $('#src-topic').addEventListener('change', (e) => {
+      srcState.topic = e.target.value;
+      srcState.n = 120;
+      apply();
+    });
+    more.addEventListener('click', () => {
+      srcState.n += 240;
+      apply();
+    });
+    apply();
+  }
+
+  // ------------------------------------------------------------------ events
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-play]');
+    if (b) {
+      e.preventDefault();
+      if (App.openFilm) App.openFilm(b.dataset.play, b);
+      return;
+    }
+    const lb = e.target.closest('.lang button');
+    if (lb) App.setLang(lb.dataset.lang);
+  });
+
+  document.documentElement.lang = App.lang;
+  renderChrome();
+  route();
+})();

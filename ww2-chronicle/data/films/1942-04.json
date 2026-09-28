@@ -1,0 +1,122 @@
+{
+  "id": "1942-04",
+  "title": { "en": "Bataan Has Fallen", "tr": "Bataan Düştü" },
+  "logline": {
+    "en": "Japanese carriers strike Ceylon, Bataan's starving defenders surrender and are marched into captivity, Malta receives the George Cross, and sixteen bombers bring the war to Tokyo.",
+    "tr": "Japon uçak gemileri Seylan'ı vuruyor, Bataan'ın aç savunucuları teslim olup esarete yürütülüyor, Malta George Haçı alıyor ve on altı bombardıman uçağı savaşı Tokyo'ya taşıyor."
+  },
+  "newCharacters": [
+    { "id": "norman_reyes", "name": { "en": "Norman Reyes", "tr": "Norman Reyes" },
+      "look": "young Filipino radio announcer of about twenty, slicked-back dark hair, rumpled khaki shirt, headphones around his neck, microphone on a table in a concrete tunnel" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "pacific",
+        "markers": [
+          { "name": { "en": "Colombo", "tr": "Kolombo" }, "lon": 79.86, "lat": 6.93, "kind": "bombing" },
+          { "name": { "en": "Trincomalee", "tr": "Trincomalee" }, "lon": 81.23, "lat": 8.57, "kind": "sinking" },
+          { "name": { "en": "Lashio", "tr": "Lashio" }, "lon": 97.75, "lat": 22.93, "kind": "city" },
+          { "name": { "en": "Bataan", "tr": "Bataan" }, "lon": 120.45, "lat": 14.6, "kind": "surrender" },
+          { "name": { "en": "Tokyo", "tr": "Tokyo" }, "lon": 139.69, "lat": 35.69, "kind": "bombing" }
+        ],
+        "arrows": [
+          { "from": [95.0, 3.0], "to": [79.86, 6.93], "side": "japan" },
+          { "from": [97.0, 20.5], "to": [97.75, 22.93], "side": "japan" },
+          { "from": [154.0, 35.0], "to": [139.69, 35.69], "side": "allies" }
+        ] },
+      "caption": { "en": "APRIL 1942", "tr": "NİSAN 1942" },
+      "characters": [],
+      "action": "A Japanese arrow sweeps west into the Indian Ocean; Bataan pulses and goes dark; then a single thin Allied arrow darts in from the open Pacific towards Tokyo.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "April 1942: Japan's carriers roam the Indian Ocean, and Bataan's starving defenders make their last stand.",
+          "tr": "Nisan 1942: Japon uçak gemileri Hint Okyanusu'nda kol geziyor, Bataan'ın aç savunucuları son direnişlerini veriyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Far out in the Pacific, an American carrier is carrying a secret cargo.",
+          "tr": "Pasifik'in açıklarında bir Amerikan uçak gemisi gizli bir yük taşıyor." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "day", "weather": "clear" },
+      "caption": { "en": "INDIAN OCEAN, OFF CEYLON · 5 APRIL 1942", "tr": "HİNT OKYANUSU, SEYLAN AÇIKLARI · 5 NİSAN 1942" },
+      "characters": ["sailor"],
+      "action": "Dive-bombers fall out of a white tropical sky; two heavy cruisers heel over under towering columns of water.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Easter Sunday: Japanese dive-bombers sink the cruisers Dorsetshire and Cornwall in minutes.",
+          "tr": "Paskalya Pazarı: Japon pike bombardıman uçakları Dorsetshire ve Cornwall kruvazörlerini dakikalar içinde batırıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Four days later the carrier Hermes goes down off Ceylon. Britain's fleet withdraws to Africa.",
+          "tr": "Dört gün sonra Hermes uçak gemisi Seylan açıklarında batıyor. İngiliz filosu Afrika'ya çekiliyor." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "barracks", "listeners": "soldiers", "nation": "us", "time": "day", "weather": "clear" },
+      "caption": { "en": "CORREGIDOR · 9 APRIL 1942", "tr": "CORREGIDOR · 9 NİSAN 1942" },
+      "characters": ["norman_reyes", "soldier_us"],
+      "action": "In the lamp-lit Malinta Tunnel a young announcer leans into the microphone; exhausted soldiers listen in silence as dust falls from the rock.",
+      "lines": [
+        { "speaker": "norman_reyes", "type": "quote", "sourceIds": ["g06-130"],
+          "en": "Bataan has fallen, but the spirit that made it stand—",
+          "tr": "Bataan düştü; ama onu ayakta tutan ruh," },
+        { "speaker": "norman_reyes", "type": "quote", "sourceIds": ["g06-130"],
+          "en": "a beacon to all the liberty-loving peoples of the world—cannot fall!",
+          "tr": "dünyanın bütün özgürlük sever halklarına yol gösteren o fener, düşemez!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 76,000 American and Filipino soldiers have surrendered.",
+          "tr": "Yaklaşık 76.000 Amerikalı ve Filipinli asker teslim oldu." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "empty-street" },
+      "caption": { "en": "BATAAN · APRIL 1942", "tr": "BATAAN · NİSAN 1942" },
+      "characters": [],
+      "action": "A dusty road stretches into shimmering heat between palm trees; discarded canteens and helmets lie at its edge.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "The prisoners are driven north on foot, about 100 kilometres, with little food or water.",
+          "tr": "Esirler neredeyse hiç yiyecek ve su verilmeden, yaklaşık 100 kilometre boyunca kuzeye yürütülüyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Thousands die on the march, most of them Filipinos. Thousands more die in the camp that awaits them.",
+          "tr": "Çoğu Filipinli binlerce kişi yolda ölüyor. Onları bekleyen kampta binlercesi daha ölecek." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "telegraph",
+        "text": { "en": "TO HONOUR HER BRAVE PEOPLE I AWARD THE GEORGE CROSS TO THE ISLAND FORTRESS OF MALTA",
+                  "tr": "CESUR HALKINI ONURLANDIRMAK İÇİN MALTA KALE ADASI'NA GEORGE HAÇI'NI VERİYORUM" } },
+      "caption": { "en": "MALTA · 15 APRIL 1942", "tr": "MALTA · 15 NİSAN 1942" },
+      "characters": ["george6"],
+      "action": "A telegraph tape runs in a shelter cut into the rock while bombs thud overhead; candlelight falls on the words.",
+      "lines": [
+        { "speaker": "george6", "type": "document", "sourceIds": ["g06-061"],
+          "en": "To honour her brave people I award the George Cross to the Island Fortress of Malta",
+          "tr": "Cesur halkını onurlandırmak için Malta Kale Adası'na George Haçı'nı veriyorum;" },
+        { "speaker": "george6", "type": "document", "sourceIds": ["g06-061"],
+          "en": "to bear witness to a heroism and devotion that will long be famous in history.",
+          "tr": "tarihte uzun süre ün kazanacak bir kahramanlığa ve bağlılığa tanıklık etsin diye." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "tokyo", "state": "bombing", "time": "day" },
+      "caption": { "en": "TOKYO · 18 APRIL 1942", "tr": "TOKYO · 18 NİSAN 1942" },
+      "characters": [],
+      "action": "Twin-engined bombers race low over tiled roofs at midday; anti-aircraft bursts blossom too late behind them.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Sixteen American bombers, launched from the carrier Hornet, sweep low over Tokyo at midday.",
+          "tr": "Hornet uçak gemisinden havalanan on altı Amerikan bombardıman uçağı öğle vakti Tokyo'nun üzerinden alçaktan geçiyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The damage is small. The shock to Japan's leaders is enormous, and it will lead them to Midway.",
+          "tr": "Hasar küçük. Ama Japon liderlerin yaşadığı şok çok büyük ve onları Midway'e götürecek." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-061", "g06-065", "g06-081", "g06-082", "g06-092", "g06-130"]
+}

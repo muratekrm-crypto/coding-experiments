@@ -1,0 +1,140 @@
+{
+  "id": "1942-06",
+  "title": { "en": "Midway and Lidice", "tr": "Midway ve Lidice" },
+  "logline": {
+    "en": "Codebreakers and dive-bombers turn the Pacific war at Midway, the Nazis erase a Czech village, Tobruk falls while Churchill sits with Roosevelt, and Germany's summer offensive rolls east.",
+    "tr": "Kod kırıcılar ve pike bombardıman uçakları Midway'de Pasifik savaşının yönünü değiştiriyor, Naziler bir Çek köyünü siliyor, Churchill Roosevelt'in yanındayken Tobruk düşüyor ve Almanya'nın yaz taarruzu doğuya yuvarlanıyor."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "Midway", "tr": "Midway" }, "lon": -177.37, "lat": 28.21, "kind": "battle" },
+          { "name": { "en": "Kiska", "tr": "Kiska" }, "lon": 177.5, "lat": 51.98, "kind": "landing" },
+          { "name": { "en": "Lidice", "tr": "Lidice" }, "lon": 14.19, "lat": 50.14, "kind": "massacre" },
+          { "name": { "en": "Tobruk", "tr": "Tobruk" }, "lon": 23.96, "lat": 32.08, "kind": "surrender" },
+          { "name": { "en": "El Alamein", "tr": "El Alamein" }, "lon": 28.95, "lat": 30.83, "kind": "battle" },
+          { "name": { "en": "Sevastopol", "tr": "Sivastopol" }, "lon": 33.52, "lat": 44.6, "kind": "siege" },
+          { "name": { "en": "Voronezh", "tr": "Voronej" }, "lon": 39.2, "lat": 51.67, "kind": "battle" },
+          { "name": { "en": "Ankara", "tr": "Ankara" }, "lon": 32.85, "lat": 39.93, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [165.0, 48.0], "to": [177.5, 51.98], "side": "japan" },
+          { "from": [23.96, 32.08], "to": [28.95, 30.83], "side": "axis" },
+          { "from": [36.19, 51.73], "to": [39.2, 51.67], "side": "axis" }
+        ] },
+      "caption": { "en": "JUNE 1942", "tr": "HAZİRAN 1942" },
+      "characters": [],
+      "action": "A lone marker pulses in the middle of the Pacific; then Axis arrows push east across Libya into Egypt and across the Russian steppe, closing like pincers on either side of Turkey.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "June 1942: the war hangs in the balance, from the middle of the Pacific to the Don.",
+          "tr": "Haziran 1942: Pasifik'in ortasından Don'a kadar savaş terazinin kefesinde." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Ankara, the government watches German armies advance towards both Egypt and the Caucasus.",
+          "tr": "Ankara'da hükümet, Alman ordularının hem Mısır'a hem de Kafkasya'ya ilerleyişini izliyor." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "map-table", "region": "pacific" },
+      "caption": { "en": "PEARL HARBOR · 28 MAY 1942", "tr": "PEARL HARBOR · 28 MAYIS 1942" },
+      "characters": ["nimitz", "spruance", "officer"],
+      "action": "Under a hanging lamp, Nimitz leans over a chart of the central Pacific; a pin marks Midway, and a slip of paper reads 'AF'.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Codebreakers have read the Japanese plan. The target they call 'AF' is Midway.",
+          "tr": "Kod kırıcılar Japon planını okudu. 'AF' dedikleri hedef Midway." },
+        { "speaker": "nimitz", "type": "document", "sourceIds": ["g06-131", "g06-070"],
+          "en": "…you will be governed by the principle of calculated risk,",
+          "tr": "…hesaplı risk ilkesine göre hareket edeceksiniz;" },
+        { "speaker": "nimitz", "type": "document", "sourceIds": ["g06-131", "g06-070"],
+          "en": "which you shall interpret to mean the avoidance of exposure of your force to attack by superior enemy forces",
+          "tr": "bunu, kuvvetinizi üstün düşman kuvvetlerinin saldırısına maruz bırakmaktan kaçınmak olarak yorumlayacaksınız;" },
+        { "speaker": "nimitz", "type": "document", "sourceIds": ["g06-131", "g06-070"],
+          "en": "without good prospect of inflicting, as a result of such exposure, greater damage to the enemy.",
+          "tr": "meğer ki bu risk, düşmana daha büyük zarar verme konusunda iyi bir umut sunsun." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dive-bombing", "aircraft": ["dauntless"], "below": "sea" },
+      "caption": { "en": "NORTH-WEST OF MIDWAY · 4 JUNE 1942", "tr": "MIDWAY'İN KUZEYBATISI · 4 HAZİRAN 1942" },
+      "characters": ["pilot"],
+      "action": "Dive-bombers tip over from high cloud and plunge towards yellow flight decks crowded with aircraft; one after another, the carriers erupt in flame.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 10.20: American dive-bombers arrive almost unseen above the Japanese carriers.",
+          "tr": "10.20 sularında Amerikan pike bombardıman uçakları Japon uçak gemilerinin üzerine fark edilmeden varıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Within minutes, three carriers are ablaze. By nightfall the fourth is lost too.",
+          "tr": "Dakikalar içinde üç uçak gemisi alevler içinde. Akşama kadar dördüncüsü de kaybediliyor." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "LIDICE · 10 JUNE 1942", "tr": "LİDİCE · 10 HAZİRAN 1942" },
+      "characters": [],
+      "action": "Names appear one by one over an empty, levelled field where a village stood; a single bare tree remains.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Lidice, a mining village near Prague. In one day, 173 men are murdered.",
+          "tr": "Prag yakınlarında bir maden köyü, Lidice. Tek bir günde 173 erkek katlediliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The women are sent to Ravensbrück; 82 of the children will be murdered. The village is erased.",
+          "tr": "Kadınlar Ravensbrück'e gönderiliyor; çocuklardan 82'si katledilecek. Köy haritadan siliniyor." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "reading", "time": "day" },
+      "caption": { "en": "WHITE HOUSE · 21 JUNE 1942", "tr": "BEYAZ SARAY · 21 HAZİRAN 1942" },
+      "characters": ["roosevelt", "churchill"],
+      "action": "In the Oval Office a slip of pink paper passes from Roosevelt's hand to Churchill's; Churchill reads it and turns away to the window.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "A message is handed to Roosevelt, who passes it to Churchill: Tobruk has surrendered.",
+          "tr": "Roosevelt'e bir mesaj veriliyor; Roosevelt onu Churchill'e uzatıyor: Tobruk teslim oldu." },
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g06-006"],
+          "en": "Defeat is one thing; disgrace is another.",
+          "tr": "Yenilgi başka şeydir, rezillik başka." },
+        { "speaker": "roosevelt", "type": "reported", "sourceIds": ["g06-006", "g06-118"],
+          "en": "What can we do to help?",
+          "tr": "Yardım etmek için ne yapabiliriz?" }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "fr", "time": "night", "weather": "clear" },
+      "caption": { "en": "VICHY · 22 JUNE 1942", "tr": "VICHY · 22 HAZİRAN 1942" },
+      "characters": ["laval"],
+      "action": "A French family sits frozen around the wireless in a shuttered room as Laval's voice crackles from the speaker.",
+      "lines": [
+        { "speaker": "laval", "type": "quote", "sourceIds": ["g06-132", "g06-112"],
+          "en": "I wish for the victory of Germany,",
+          "tr": "Almanya'nın zaferini diliyorum;" },
+        { "speaker": "laval", "type": "quote", "sourceIds": ["g06-132", "g06-112"],
+          "en": "because, without it, Bolshevism would tomorrow establish itself everywhere.",
+          "tr": "çünkü o olmazsa yarın Bolşevizm her yere yerleşir." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "steppe", "units": ["tanks", "trucks", "infantry"], "side": "axis", "time": "dawn", "weather": "dust" },
+      "caption": { "en": "KURSK–VORONEZH · 28 JUNE 1942", "tr": "KURSK–VORONEJ · 28 HAZİRAN 1942" },
+      "characters": ["soldier_de"],
+      "action": "At first light, columns of panzers and trucks raise a wall of dust as they roll east across endless wheat fields.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "28 June: Operation Blau begins. German armies roll east towards the Don.",
+          "tr": "28 Haziran: Mavi Harekât başlıyor. Alman orduları Don'a doğru ilerliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ahead lie the oil of the Caucasus, and a city on the Volga called Stalingrad.",
+          "tr": "Önlerinde Kafkasya'nın petrolü ve Volga kıyısında Stalingrad adlı bir şehir var." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-006", "g06-032", "g06-048", "g06-052", "g06-068", "g06-070", "g06-110", "g06-111", "g06-112", "g06-118", "g06-131", "g06-132"]
+}

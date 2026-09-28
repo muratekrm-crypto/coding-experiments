@@ -1,0 +1,375 @@
+{
+ "id": "1944-01",
+ "title": {
+  "en": "The Ring Is Broken",
+  "tr": "Çember Kırıldı"
+ },
+ "logline": {
+  "en": "Leningrad fires its victory salute after 872 days, the Allies land at Anzio only to stall, and Washington at last makes the rescue of Europe's Jews official policy.",
+  "tr": "Leningrad 872 günün sonunda zafer toplarını ateşlerken Müttefikler Anzio'ya çıkıp saplanır; Washington ise nihayet Avrupa Yahudilerini kurtarmayı resmî politika hâline getirir."
+ },
+ "scenes": [
+  {
+   "kit": "map",
+   "params": {
+    "region": "east-europe",
+    "markers": [
+     {
+      "name": {
+       "en": "Leningrad",
+       "tr": "Leningrad"
+      },
+      "lon": 30.32,
+      "lat": 59.94,
+      "kind": "siege"
+     },
+     {
+      "name": {
+       "en": "Novgorod",
+       "tr": "Novgorod"
+      },
+      "lon": 31.27,
+      "lat": 58.52,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Korsun pocket",
+       "tr": "Korsun cebi"
+      },
+      "lon": 31.26,
+      "lat": 49.42,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Sarny (pre-war Polish border)",
+       "tr": "Sarny (savaş öncesi Polonya sınırı)"
+      },
+      "lon": 26.6,
+      "lat": 51.34,
+      "kind": "city"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       29.77,
+       59.92
+      ],
+      "to": [
+       29.95,
+       59.62
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       30.32,
+       59.85
+      ],
+      "to": [
+       29.85,
+       58.74
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       32.3,
+       59.0
+      ],
+      "to": [
+       31.27,
+       58.52
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       32.1,
+       49.35
+      ],
+      "to": [
+       30.97,
+       49.08
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       30.2,
+       49.8
+      ],
+      "to": [
+       30.97,
+       49.08
+      ],
+      "side": "soviet"
+     },
+     {
+      "from": [
+       27.8,
+       50.9
+      ],
+      "to": [
+       26.6,
+       51.34
+      ],
+      "side": "soviet"
+     }
+    ]
+   },
+   "caption": {
+    "en": "EASTERN FRONT · JANUARY 1944",
+    "tr": "DOĞU CEPHESİ · OCAK 1944"
+   },
+   "characters": [],
+   "action": "Red arrows burst out of the frozen coast west of Leningrad and push south; far to the south two arrows curve around Korsun and meet, sealing a ring; a third arrow crosses a dotted line marked 1939.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "14 January 1944: the Red Army attacks around Leningrad, a city cut off since September 1941.",
+     "tr": "14 Ocak 1944: Kızıl Ordu, Eylül 1941'den beri dünyadan kopuk Leningrad'ın çevresinde taarruza geçer."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In Ukraine, Soviet pincers trap some 60,000 Germans at Korsun—and cross Poland's pre-war border.",
+     "tr": "Ukrayna'da Sovyet kıskaçları Korsun'da 60.000 kadar Almanı kuşatır ve savaş öncesi Polonya sınırını geçer."
+    }
+   ]
+  },
+  {
+   "kit": "city",
+   "params": {
+    "city": "leningrad",
+    "state": "liberated",
+    "time": "night"
+   },
+   "caption": {
+    "en": "LENINGRAD · 27 JANUARY 1944",
+    "tr": "LENİNGRAD · 27 OCAK 1944"
+   },
+   "characters": [
+    "crowd",
+    "civilian_woman"
+   ],
+   "action": "Snow on the Neva embankment; gaunt figures in shawls look up as salvo after salvo lights the frozen river and the dome of St Isaac's in white flashes; a woman presses her hand to her mouth.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "872 days after the ring closed, 324 guns fire 24 salvoes over the Neva. The siege is over.",
+     "tr": "Çemberin kapanmasından 872 gün sonra 324 top Neva üzerinde 24 yaylım ateşi açar. Kuşatma sona ermiştir."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Between 632,000 and more than a million civilians did not live to see this night.",
+     "tr": "632.000 ile bir milyonu aşkın sivil bu geceyi göremedi."
+    }
+   ]
+  },
+  {
+   "kit": "landing",
+   "params": {
+    "beach": "anzio",
+    "time": "dawn"
+   },
+   "caption": {
+    "en": "ANZIO, ITALY · 22 JANUARY 1944",
+    "tr": "ANZİO, İTALYA · 22 OCAK 1944"
+   },
+   "characters": [
+    "soldier_us",
+    "soldier_uk"
+   ],
+   "action": "Landing craft grind onto a quiet grey beach; soldiers wade ashore expecting fire that never comes; behind them trucks roll off ramps while, far inland, the dark Alban Hills wait.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Behind the Gustav Line, some 36,000 Allied troops land almost unopposed. The road to Rome lies open.",
+     "tr": "Gustav Hattı'nın gerisine 36.000 kadar Müttefik askeri neredeyse direnişsiz çıkar. Roma yolu açıktır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "General Lucas digs in. Within days, Kesselring's divisions ring the beachhead.",
+     "tr": "General Lucas mevzilenmeyi seçer. Birkaç gün içinde Kesselring'in tümenleri çıkarma bölgesini kuşatır."
+    }
+   ]
+  },
+  {
+   "kit": "battle",
+   "params": {
+    "terrain": "river",
+    "units": [
+     "infantry",
+     "artillery"
+    ],
+    "side": "mixed",
+    "time": "night",
+    "weather": "fog"
+   },
+   "caption": {
+    "en": "RAPIDO RIVER, BELOW MONTE CASSINO · 20–22 JANUARY 1944",
+    "tr": "RAPİDO NEHRİ, MONTE CASSİNO ETEĞİ · 20-22 OCAK 1944"
+   },
+   "characters": [
+    "soldier_us"
+   ],
+   "action": "Men drag rubber boats through freezing mud towards a black river; tracer and flares tear the fog; on the mountain above, the white abbey is a faint shape in the dark.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Below Monte Cassino, the US 36th Division tries to cross the Rapido in fog and darkness.",
+     "tr": "Monte Cassino'nun eteğinde ABD 36. Tümeni, sis ve karanlık içinde Rapido Nehri'ni geçmeye çalışır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In two days it loses more than 2,000 men killed, wounded or captured. The Gustav Line holds.",
+     "tr": "İki günde ölü, yaralı ve esir olarak 2.000'den fazla asker kaybeder. Gustav Hattı yıkılmaz."
+    }
+   ]
+  },
+  {
+   "kit": "radio",
+   "params": {
+    "place": "home",
+    "listeners": "family",
+    "nation": "us",
+    "time": "night",
+    "weather": "clear"
+   },
+   "caption": {
+    "en": "WASHINGTON · 11 JANUARY 1944",
+    "tr": "WASHINGTON · 11 OCAK 1944"
+   },
+   "characters": [
+    "roosevelt"
+   ],
+   "action": "An American family gathers round a wooden radio in a warm kitchen; the President's voice fills the room while a young soldier's photograph stands on the dresser.",
+   "lines": [
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-051"
+     ],
+     "en": "We have come to a clear realization of the fact that true individual freedom cannot exist…",
+     "tr": "Gerçek bireysel özgürlüğün ekonomik güvence ve bağımsızlık olmadan var olamayacağını…"
+    },
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-051"
+     ],
+     "en": "…without economic security and independence. \"Necessitous men are not free men.\"",
+     "tr": "…açıkça kavramış bulunuyoruz. \"Muhtaç insanlar özgür insanlar değildir.\""
+    },
+    {
+     "speaker": "roosevelt",
+     "type": "quote",
+     "sourceIds": [
+      "g10-051"
+     ],
+     "en": "People who are hungry and out of a job are the stuff of which dictatorships are made.",
+     "tr": "Aç ve işsiz insanlar, diktatörlüklerin mayasını oluşturur."
+    }
+   ]
+  },
+  {
+   "kit": "telegram",
+   "params": {
+    "medium": "typewriter",
+    "text": {
+     "en": "EXECUTIVE ORDER 9417 · ESTABLISHING A WAR REFUGEE BOARD · 22 JANUARY 1944",
+     "tr": "9417 SAYILI KARARNAME · SAVAŞ MÜLTECİLERİ KURULU'NUN KURULUŞU · 22 OCAK 1944"
+    }
+   },
+   "caption": {
+    "en": "THE WHITE HOUSE · 22 JANUARY 1944",
+    "tr": "BEYAZ SARAY · 22 OCAK 1944"
+   },
+   "characters": [],
+   "action": "Under a desk lamp, typewriter keys strike the order line by line; the page is pulled from the roller and laid beside a pen.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "document",
+     "sourceIds": [
+      "g10-024"
+     ],
+     "en": "It is the policy of this Government to take all measures within its power…",
+     "tr": "Elindeki bütün imkânları kullanmak bu Hükûmetin politikasıdır…"
+    },
+    {
+     "speaker": "narrator",
+     "type": "document",
+     "sourceIds": [
+      "g10-024"
+     ],
+     "en": "…to rescue the victims of enemy oppression who are in imminent danger of death…",
+     "tr": "…düşman zulmünün kurbanlarından yakın ölüm tehlikesi altında olanları kurtarmak için…"
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Too late for millions. But for the first time, rescue becomes official American policy.",
+     "tr": "Milyonlarca insan için çok geç. Ama kurtarma ilk kez Amerika'nın resmî politikası olur."
+    }
+   ]
+  },
+  {
+   "kit": "conference",
+   "params": {
+    "room": "office",
+    "action": "argument",
+    "time": "day"
+   },
+   "caption": {
+    "en": "ANKARA · JANUARY 1944",
+    "tr": "ANKARA · OCAK 1944"
+   },
+   "characters": [
+    "inonu",
+    "menemencioglu",
+    "officer"
+   ],
+   "action": "Winter light through tall windows; Turkish and British officers face each other across a table piled with long equipment lists; İnönü listens, silent and unmoved.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In Ankara, Turkey asks for aircraft, tanks and guns before any promise to fight.",
+     "tr": "Ankara'da Türkiye, savaşa girme sözü vermeden önce uçak, tank ve top ister."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Early in February Britain loses patience: its mission leaves and arms deliveries stop.",
+     "tr": "Şubat başında İngiltere'nin sabrı tükenir: askerî heyet ayrılır, silah sevkiyatı durdurulur."
+    }
+   ]
+  }
+ ],
+ "sourceIds": [
+  "g10-001",
+  "g10-003",
+  "g10-004",
+  "g10-009",
+  "g10-011",
+  "g10-015",
+  "g10-020",
+  "g10-023",
+  "g10-024",
+  "g10-029",
+  "g10-051"
+ ]
+}

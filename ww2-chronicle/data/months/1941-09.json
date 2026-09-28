@@ -1,0 +1,784 @@
+{
+  "id": "1941-09",
+  "year": 1941,
+  "month": 9,
+  "theaters": [
+    "europe-north",
+    "europe-east",
+    "holocaust",
+    "diplomacy",
+    "atlantic",
+    "pacific",
+    "china",
+    "middle-east",
+    "mediterranean",
+    "resistance",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "The Ring Closes: Leningrad, Kiev and Babi Yar",
+    "dek": "Leningrad is besieged, the Red Army suffers catastrophe at Kiev, the city's Jews are murdered at Babi Yar, German Jews are marked with a star, and Hitler turns towards Moscow.",
+    "summary": [
+      "September 1941 brought the Soviet Union close to collapse. On 8 September German troops captured Schlüsselburg on Lake Ladoga and cut Leningrad off by land: a siege that would last 872 days had begun. In Ukraine, the panzer groups of Guderian and Kleist met far east of Kiev in mid-September, trapping four Soviet armies whose retreat Stalin had forbidden. Kiev fell on 19 September, and Germany claimed about 665,000 prisoners — the largest encirclement in military history. On 30 September, with the southern victory won, Army Group Centre opened Operation Typhoon, the drive on Moscow.",
+      "Victory unleashed more murder. On 29–30 September SS and police units murdered 33,771 Jews at the Babi Yar ravine outside Kiev, one of the largest single massacres of the Holocaust. Soviet prisoners of war were dying in their hundreds of thousands in German camps. In the Reich, Jews aged six and over had to wear a yellow star from 19 September, and Hitler decided to deport German Jews to the East. Across the Atlantic, Roosevelt ordered the US Navy to attack Axis submarines on sight after a U-boat fired on an American destroyer, while Britain and America promised Stalin large-scale aid. Turkey, now bordered by Allied forces in Syria, Iraq and Iran and by the Axis in the Balkans, clung anxiously to its neutrality."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-09-01",
+        "text": "A police decree orders Jews in the Reich aged six and over to wear a yellow star in public from 19 September."
+      },
+      {
+        "date": "1941-09-03",
+        "text": "Stalin asks Churchill for a second front in the Balkans or France and for large monthly deliveries of aircraft and tanks, warning that without such help the USSR might be defeated."
+      },
+      {
+        "date": "1941-09-04",
+        "text": "German artillery begins shelling Leningrad."
+      },
+      {
+        "date": "1941-09-04",
+        "text": "The US destroyer Greer, trailing a U-boat south-west of Iceland, is attacked with torpedoes that miss; Roosevelt calls it an act of piracy."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "The Red Army retakes Yelnya, the first ground recaptured from the Germans in a planned Soviet offensive."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "Hitler's Directive No. 35 orders the destruction of the Soviet armies in front of Moscow before winter — the plan that becomes Operation Typhoon."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "An Imperial Conference in Tokyo decides to complete preparations for war with the United States, Britain and the Netherlands by late October if diplomacy fails."
+      },
+      {
+        "date": "1941-09-08",
+        "text": "German troops take Schlüsselburg on Lake Ladoga, severing Leningrad's last land connection; air raids set the Badayev food warehouses ablaze."
+      },
+      {
+        "date": "1941-09-09",
+        "text": "A U-boat pack begins a three-day attack on convoy SC 42 off Greenland that sinks more than a dozen merchant ships."
+      },
+      {
+        "date": "1941-09-11",
+        "text": "In a fireside chat, Roosevelt announces that US warships will attack Axis submarines and raiders on sight in waters vital to American defence."
+      },
+      {
+        "date": "1941-09-12",
+        "text": "Kleist's Panzer Group 1 breaks out northwards from its Dnieper bridgehead at Kremenchuk to meet Guderian's forces."
+      },
+      {
+        "date": "1941-09-15",
+        "text": "Around this date (accounts range from 14 to 16 September) the two German pincers meet near Lokhvytsia, some 200 km east of Kiev, closing the ring around four Soviet armies."
+      },
+      {
+        "date": "1941-09-16",
+        "text": "Reza Shah of Iran abdicates in favour of his 21-year-old son, Mohammad Reza Pahlavi."
+      },
+      {
+        "date": "1941-09-16",
+        "text": "Field Marshal Keitel orders that 50 to 100 “communists” be put to death for every German soldier killed by insurgents in the occupied territories."
+      },
+      {
+        "date": "1941-09-17",
+        "text": "British and Soviet troops enter Tehran; in Ukraine, Stalin finally allows the armies around Kiev to withdraw — far too late."
+      },
+      {
+        "date": "1941-09-18",
+        "text": "Four Soviet rifle divisions that distinguished themselves at Yelnya and elsewhere become the first “Guards” divisions of the Red Army."
+      },
+      {
+        "date": "1941-09-18",
+        "text": "Himmler writes that Hitler wants the Reich and the Protectorate emptied of Jews “from west to east” as quickly as possible, starting with deportations to the Łódź ghetto."
+      },
+      {
+        "date": "1941-09-19",
+        "text": "German troops enter Kiev; in the Reich, the yellow star becomes compulsory for Jews."
+      },
+      {
+        "date": "1941-09-20",
+        "text": "Colonel General Mikhail Kirponos, commander of the South-Western Front, is killed trying to break out of the pocket."
+      },
+      {
+        "date": "1941-09-23",
+        "text": "German dive-bombers sink the Soviet battleship Marat in Kronstadt harbour."
+      },
+      {
+        "date": "1941-09-24",
+        "text": "In London, the Allied governments-in-exile and the Soviet Union endorse the Atlantic Charter; de Gaulle forms the French National Committee."
+      },
+      {
+        "date": "1941-09-24",
+        "text": "In Kiev, explosives left behind by the retreating Soviets begin destroying buildings on the main street, the Khreshchatyk; fires rage for days."
+      },
+      {
+        "date": "1941-09-26",
+        "text": "Organised resistance in the Kiev pocket ends; Germany claims about 665,000 prisoners."
+      },
+      {
+        "date": "1941-09-27",
+        "text": "Reinhard Heydrich is appointed Deputy Reich Protector of Bohemia and Moravia; in Baltimore the first Liberty ship, SS Patrick Henry, is launched."
+      },
+      {
+        "date": "1941-09-28",
+        "text": "The British “Halberd” convoy reaches Malta: eight of its nine merchant ships arrive safely."
+      },
+      {
+        "date": "1941-09-29",
+        "text": "At the Babi Yar ravine outside Kiev, SS and police units begin a two-day massacre of the city's Jews."
+      },
+      {
+        "date": "1941-09-29",
+        "text": "The Beaverbrook–Harriman mission opens talks in Moscow on British and American aid; the first “PQ” convoy sails from Iceland."
+      },
+      {
+        "date": "1941-09-30",
+        "text": "The Babi Yar massacre ends: according to the German report, 33,771 Jews have been murdered in two days."
+      },
+      {
+        "date": "1941-09-30",
+        "text": "Guderian's Panzer Group 2 attacks towards Oryol, opening Operation Typhoon, the German offensive against Moscow."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-north",
+        "heading": "Leningrad Encircled",
+        "paragraphs": [
+          "On 8 September German troops took Schlüsselburg, the old fortress town where the Neva River flows out of Lake Ladoga. Leningrad was now cut off by land from the rest of the Soviet Union. To the north, the Finns stood on the Karelian Isthmus along their old border and, east of Lake Ladoga, had advanced to the Svir River; to the south and west were the Germans. The only link with the outside world lay across Lake Ladoga, by boat in autumn and later by a road over the ice in winter. The siege of Leningrad, which would last until January 1944 — 872 days — had begun.",
+          "In the following days German forces attacked the city's southern defences, capturing Krasnoye Selo and the heights beside it, within sight of the city, while Soviet troops clung to the Pulkovo Heights. Stalin sent General Georgy Zhukov to replace Voroshilov; he arrived in mid-September and restored order with ruthless threats and constant counterattacks. The front held — helped by a decision in Hitler's headquarters. Needing tanks for the attack on Moscow, Hitler ordered the 4th Panzer Group south and chose not to storm Leningrad but to encircle it. A German naval staff directive recorded at the end of the month that the Führer had decided “to wipe the city of Petersburg from the face of the earth”, and that no surrender would be accepted.",
+          "Inside the city lived about 2.5 million civilians, including some 400,000 children, as well as hundreds of thousands of soldiers and sailors. Food stocks were dangerously small. On the evening of 8 September German bombers set fire to the Badayev warehouses, destroying stores of flour and sugar; the loss mattered less than legend later claimed, but the burning warehouses became a symbol of the coming famine. Rations were cut again and again during September. German artillery had begun shelling the city on 4 September, and air raids came almost daily. On 23 September German dive-bombers sank the battleship Marat in the harbour of Kronstadt.",
+          "The worst was still to come. As autumn turned to winter, famine and cold would claim hundreds of thousands of lives; by the end of the siege, estimates of civilian deaths range from about 800,000 to more than a million. In September, however, the city still worked and fought. Among the volunteers on fire-watch duty on the roof of the Conservatory was the composer Dmitri Shostakovich, who was writing the symphony that would become his Seventh, the “Leningrad” — a musical emblem of the city's endurance."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kiev: The Greatest Encirclement",
+        "paragraphs": [
+          "Around Kiev stood the Soviet South-Western Front under General Mikhail Kirponos — more than half a million men holding a great bulge in the line along the Dnieper. By early September Guderian's panzers were driving deep into its rear from the north. Soviet commanders saw the danger. Marshal Semyon Budyonny, in overall command of the south-western direction, asked permission to pull back; Stalin replaced him with Marshal Timoshenko. Zhukov had already been dismissed as chief of the General Staff in July for proposing to abandon Kiev. Stalin insisted that the city — the capital of Soviet Ukraine — must be held.",
+          "On 12 September Kleist's Panzer Group 1 broke out northwards from its bridgehead over the Dnieper at Kremenchuk. Around the middle of the month its lead units met Guderian's near the town of Lokhvytsia, some 200 km east of Kiev. The Soviet 5th, 21st, 26th and 37th Armies, with parts of others, were trapped. Only on 17 September did Stalin allow a withdrawal — far too late. Soviet columns trying to break out eastwards through the thin German ring were destroyed one after another. Kirponos himself was killed on 20 September, together with much of his staff, while trying to escape the pocket.",
+          "Troops of the German 6th Army entered Kiev on 19 September, and by 26 September organised resistance in the pocket was over. Germany claimed about 665,000 prisoners, along with huge quantities of guns and tanks. Figures compiled later from Soviet archives put the Red Army's irrecoverable losses — dead, missing and captured — in the whole Kiev operation since July at more than 600,000. It was the largest encirclement in the history of warfare, and German propaganda celebrated it as the greatest battle of annihilation of all time. In Berlin, many believed that the Soviet Union was finished.",
+          "Further south, the Germans pushed towards the Donets Basin and the Crimea. After the commander of the 11th Army, General Eugen Ritter von Schobert, was killed on 12 September when his light aircraft landed in a Soviet minefield, Erich von Manstein took command, and on 24 September his troops attacked the narrow Perekop isthmus, the gateway to the Crimea. Odessa, besieged by the Romanian army since August, still held out. But the Soviet position in Ukraine was collapsing, and great industrial cities such as Kharkiv and the Donbas region lay open to the invader."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Yelnya, the Guards and the Road to Moscow",
+        "paragraphs": [
+          "Not all the news was bad for Moscow. On the central front, Zhukov, then commanding the Reserve Front, had launched a carefully prepared offensive against the German salient at Yelnya at the end of August. On 6 September Soviet troops entered the ruined town, forcing the Germans to give up ground in a planned Soviet operation for the first time in the war. On 18 September four rifle divisions that had fought well at Yelnya and elsewhere were renamed the 1st to 4th Guards Rifle Divisions — the first of the Red Army's elite Guards formations, an honour that recalled the old imperial Russian Guard.",
+          "Hitler's attention now turned to Moscow. His Directive No. 35 of 6 September ordered Army Group Centre to destroy the Soviet forces in front of the capital before winter set in. For the offensive, code-named Typhoon, the Germans assembled three panzer groups — the largest concentration of force yet seen in the East, by common estimates close to two million men — including Hoepner's 4th Panzer Group, brought down from Leningrad, and Guderian's Panzer Group 2, returning north after Kiev. Facing them stood three Soviet fronts, the Western, Reserve and Bryansk Fronts, weakened by the summer's enormous losses.",
+          "On 30 September, two days before the main assault, Guderian's panzers attacked from the south, driving towards the city of Oryol. The Soviet command had expected the main blow to fall elsewhere, and its defences soon began to crack. Yet the Germans were attacking late in the year with worn-out units at the end of long supply lines, and the autumn rains would soon turn unpaved Russian roads into seas of mud. The fate of Moscow — and perhaps of the war — would be decided in October and November."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Babi Yar and the Yellow Star",
+        "paragraphs": [
+          "Kiev had been in German hands for only five days when, on 24 September, explosives left behind by the retreating Soviets began to blow up buildings on the city's main street, the Khreshchatyk. Fires burned for days, killing German soldiers and destroying much of the centre. The German authorities blamed the Jews. With the agreement of the army commanders in the city, Einsatzgruppe C and its Sonderkommando 4a decided to murder Kiev's Jewish population. Notices posted around the city ordered all Jews to assemble on the morning of 29 September near the cemeteries, bringing documents, money, valuables and warm clothing.",
+          "Many of those who came — mostly women, children and the elderly, since most younger men were serving in the Red Army — believed that they were to be resettled. They were led to the ravine of Babi Yar on the edge of the city and murdered there over two days by men of Sonderkommando 4a under Paul Blobel, together with two battalions of German police, while Ukrainian auxiliary police guarded the approaches. The German report, dated 2 October, gave the number of victims as 33,771. Only a handful survived, among them Dina Pronicheva, whose testimony later helped to establish what had happened.",
+          "Babi Yar became a symbol of the murder of Soviet Jewry. The ravine remained a killing site throughout the occupation: Roma, Soviet prisoners of war, psychiatric patients, Ukrainian nationalists and many others were murdered there, and estimates of the total number of victims run from about 70,000 to 100,000 or more. In 1943, before the Red Army returned, the Germans tried to erase every trace of the crime. For decades afterwards, the Soviet authorities played down the fact that most of the victims had been Jews.",
+          "Soviet prisoners of war suffered a mass death of their own. By the end of 1941 the Germans had captured some 3.3 million Soviet soldiers. Many were held in open-air enclosures in appalling conditions, without adequate food, shelter or medical care, and political commissars and Jews among them were singled out for murder. By early 1942 around two million had died. In early September the SS carried out its first mass killing inside Auschwitz, murdering several hundred Soviet prisoners of war and sick inmates — a step towards the camp's later role as a death camp.",
+          "In the Reich, persecution entered a new stage. Under a police decree of 1 September, from 19 September all Jews aged six and over had to wear a yellow six-pointed star bearing the word “Jude” whenever they appeared in public; Propaganda Minister Joseph Goebbels had pressed Hitler for the measure. At about the same time Hitler decided that the Jews of Germany, Austria and the Protectorate of Bohemia and Moravia should be deported to the East. On 18 September Himmler informed Arthur Greiser, the Nazi governor of the Warthegau, that the first transports would go to the ghetto of Łódź; the deportations began in October."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "America's Undeclared War and Aid for Moscow",
+        "paragraphs": [
+          "On 4 September the US destroyer Greer, carrying mail to Iceland, was alerted by a British aircraft to a U-boat nearby and trailed it for hours. The submarine, U-652, fired torpedoes at the destroyer, which answered with depth charges; no one was hurt. Roosevelt used the incident to change American policy. In a fireside chat on 11 September he called the attack piracy, compared German submarines to rattlesnakes and announced that US warships would no longer wait to be attacked: they would strike Axis vessels entering waters vital to American defence. From mid-September US warships began escorting British convoys across the western Atlantic.",
+          "The Battle of the Atlantic flared up again. Between 9 and 11 September a wolf pack of U-boats attacked the slow convoy SC 42 off Greenland and sank more than a dozen ships, despite the efforts of its Canadian escorts, who in turn sank U-501. Meanwhile America's war economy was accelerating. On 27 September, celebrated as “Liberty Fleet Day”, fourteen new merchant ships were launched in American yards, led by the SS Patrick Henry at Baltimore — the first of the mass-produced “Liberty ships”, of which more than 2,700 would be built during the war.",
+          "Stalin's message to Churchill of 3 September was blunt. The Soviet Union, he wrote, faced mortal danger. He asked for a second front in the Balkans or France that would draw 30 to 40 German divisions away from the East, and for monthly deliveries of 400 aircraft and 500 tanks, together with 30,000 tons of aluminium. Churchill replied that a landing in 1941 was impossible, but promised supplies. Behind the scenes, some British officials even feared that Stalin might seek a separate peace with Hitler. The demand for a second front would not go away.",
+          "At the end of September a joint British–American mission led by Lord Beaverbrook, Britain's Minister of Supply, and the American envoy W. Averell Harriman arrived in Moscow. In talks with Stalin from 29 September, they agreed on a programme of deliveries for the coming nine months, signed on 1 October as the First Moscow Protocol. The first regular Arctic convoy of the “PQ” series sailed from Iceland on 29 September. The aid was still small compared with Soviet needs in 1941, but it signalled that Britain and the United States were betting on the Soviet Union's survival.",
+          "The Atlantic Charter also gained new supporters. On 24 September, at a conference in St James's Palace in London, the governments-in-exile of occupied Europe, the Free French and the Soviet Union endorsed its principles — Moscow with the reservation that their application would have to take account of each country's circumstances and needs. On 9 September Churchill had told the House of Commons that the Charter's promise of self-government applied to the nations under Nazi rule, not to the British Empire. On 24 September, too, de Gaulle formed a French National Committee in London, a government-in-exile in all but name for Free France."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Sets a Deadline, China Holds Changsha",
+        "paragraphs": [
+          "In Tokyo, the oil embargo forced a decision. At an Imperial Conference on 6 September, Japan's leaders adopted the “Essentials for Carrying Out the Empire's Policies”: Japan would complete its preparations for war with the United States, Britain and the Netherlands by the last ten days of October while continuing negotiations, and if by early October there was no prospect of an agreement meeting its demands, it would decide to go to war. Emperor Hirohito, breaking with custom, spoke at the meeting, reading a poem by his grandfather, Emperor Meiji, that expressed a wish for peace among the world's peoples.",
+          "That evening Prime Minister Konoe met the American ambassador, Joseph Grew, in secret and pleaded again for a summit with Roosevelt. Grew supported the idea, but Washington insisted on prior agreement on the key issues: Japan's withdrawal from China and Indochina and a loosening of its ties to the Axis. The Japanese army, led by War Minister Hideki Tōjō, refused to give up its gains in China. As September passed without a breakthrough, the deadline set on 6 September came steadily closer, and with it the likelihood of war in the Pacific.",
+          "In China itself, the Japanese 11th Army launched an offensive in September towards Changsha, the capital of Hunan province, trying to destroy Chinese armies and to push the Nationalist government towards surrender. After heavy fighting, Japanese troops fought their way to the city at the end of the month but soon withdrew, and the Chinese commander, General Xue Yue, claimed a victory. This second battle for Changsha showed that, four years into the war, Japan still could not force China to its knees — the very problem that lay at the root of its confrontation with the United States."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "Iran's New Shah, Malta and the Desert",
+        "paragraphs": [
+          "In Iran, the Allies moved quickly to be rid of Reza Shah, whom they distrusted for his earlier closeness to Germany. On 16 September, as Soviet and British columns approached Tehran, he abdicated in favour of his 21-year-old son, Mohammad Reza Pahlavi, and left the country; he would die in exile in South Africa in 1944. The next day British and Soviet troops entered the capital. The young Shah cooperated with the occupiers, and in January 1942 a treaty of alliance would promise that Allied troops would leave Iran within six months of the end of the war.",
+          "The occupation gave the Allies control of the Trans-Iranian Railway and the Abadan refinery, and removed any danger of a pro-German regime between Iraq and the Caucasus. Work began on expanding the ports, roads and railways of the “Persian Corridor” to carry supplies to the USSR. For the Iranian people, however, occupation brought requisitions, shortages and soaring prices, and the Soviet presence in the north encouraged local separatist movements that would turn into an international crisis after the war.",
+          "In the Mediterranean, the Royal Navy fought another convoy through to Malta: in Operation Halberd, eight of nine merchant ships reached the island on 28 September, although the battleship Nelson was damaged by an Italian torpedo bomber. Malta's survival kept British aircraft and submarines in position to strike at Rommel's supply lines to North Africa. In the desert, both sides prepared for the next round. The besieged garrison of Tobruk was gradually relieved by sea, Australian units giving way to British and Polish troops, and in September the British forces in the Western Desert were reorganised as the Eighth Army, which began preparing an offensive to relieve Tobruk."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Occupied Europe: Resistance and Terror",
+        "paragraphs": [
+          "Across occupied Europe, the German attack on the Soviet Union had drawn Communists into armed resistance, and the occupiers answered with terror. On 16 September Field Marshal Wilhelm Keitel issued an order for all occupied territories: for the life of every German soldier killed by insurgents, the death of 50 to 100 “communists” should in general be regarded as suitable atonement. In Serbia, where Tito's Partisans and Mihailović's Chetniks had freed large areas — the Partisans took the town of Užice on 24 September — the Wehrmacht prepared a merciless campaign of reprisals.",
+          "In France, after the killing of a German naval cadet in Paris in August, the occupation authorities began executing hostages, many of them Communists and Jews. In Norway, a strike by Oslo workers in early September led to martial law in the capital on 10 September and the execution of two trade-union leaders, Viggo Hansteen and Rolf Wickstrøm. In the Protectorate of Bohemia and Moravia, where resistance and sabotage had grown, Hitler appointed Reinhard Heydrich Deputy Reich Protector on 27 September. Heydrich declared martial law on arrival; within weeks hundreds of Czechs had been executed.",
+          "In the Soviet Union itself, Stalin's regime turned on groups it considered potentially disloyal. Under a decree of 28 August, the Volga Germans — descendants of settlers invited to Russia in the eighteenth century — were deported in September to Siberia and Kazakhstan, some 400,000 people in all, and other Soviet Germans soon followed. The deportations took place in brutal conditions, and many deportees were later conscripted into labour columns. Meanwhile, behind the German lines, the first Soviet partisan groups were forming in the forests and marshes, although they were still weak and poorly supplied."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: An Anxious Neutrality",
+      "paragraphs": [
+        "By September Turkey was ringed by war on every side. Allied forces now held Syria, Iraq and Iran along its southern and eastern borders; the Soviet Union lay beyond its north-eastern frontier; and the Axis controlled Bulgaria, Greece and most of the Aegean islands to the west. German armies were approaching the Sea of Azov and the Crimea, and if they took Sevastopol, the main base of the Soviet Black Sea Fleet, German power would stand on the northern shore of the Black Sea. Ankara's nightmare was to be crushed between a victorious Germany and a Soviet Union looking for compensation elsewhere.",
+        "President İnönü and Foreign Minister Saracoğlu held to a policy of strict neutrality, refusing to give either side what it most wanted: Britain's hope of an active Turkish ally, Germany's hope of closer cooperation. At the same time Turkey needed trade. In the autumn it negotiated a new commercial agreement with a German delegation led by Carl Clodius, signed on 9 October; it provided for Turkish chrome to go to Germany only after Turkey's exclusive contract with Britain expired at the start of 1943, in exchange for German arms and industrial goods.",
+        "Inside Turkey, the strain of armed neutrality kept growing. The army, mobilised since 1939, absorbed men and money; farm work suffered; and prices went on rising despite government controls. Pan-Turkist writers, excited by the German advance, dreamed aloud of uniting the Turkic peoples of the Soviet Union, while the government watched them warily. Many ordinary Turks, remembering the catastrophe of the First World War, simply hoped that the country would be spared another."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "But when you see a rattlesnake poised to strike, you do not wait until he has struck before you crush him. These Nazi submarines and raiders are the rattlesnakes of the Atlantic.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1941-09-11",
+        "context": "Fireside chat after the attack on the destroyer USS Greer, announcing that US warships would attack Axis vessels on sight.",
+        "sourceIds": [
+          "g05-044"
+        ]
+      },
+      {
+        "quote": "Jews who have completed their sixth year of age are prohibited from appearing in public without a Jewish star.",
+        "speaker": "Reich Ministry of the Interior",
+        "role": "Police Decree on the Identification of Jews, § 1",
+        "date": "1941-09-01",
+        "context": "Decree published on 1 September and in force from 19 September 1941 (translation).",
+        "sourceIds": [
+          "g05-070",
+          "g05-016"
+        ]
+      },
+      {
+        "quote": "The Führer wishes that the Old Reich and the Protectorate be emptied and freed of Jews from west to east as quickly as possible.",
+        "speaker": "Heinrich Himmler",
+        "role": "Reichsführer-SS and Chief of the German Police",
+        "date": "1941-09-18",
+        "context": "Letter to Arthur Greiser, Nazi governor of the Warthegau, announcing deportations to the Łódź ghetto (translation).",
+        "sourceIds": [
+          "g05-014",
+          "g05-096"
+        ]
+      },
+      {
+        "quote": "The Führer has decided to wipe the city of Petersburg from the face of the earth.",
+        "speaker": "German Naval War Staff",
+        "role": "Directive “The Future of the City of Petersburg”",
+        "date": "1941-09-29",
+        "context": "Directive recording Hitler's decision to besiege Leningrad rather than accept its surrender (translation).",
+        "sourceIds": [
+          "g05-071",
+          "g05-007"
+        ]
+      },
+      {
+        "quote": "Sonderkommando 4a in collaboration with Einsatzgruppe HQ and two Kommandos of Police Regiment South executed 33,771 Jews in Kiev on September 29 and 30, 1941.",
+        "speaker": "Einsatzgruppe C",
+        "role": "Operational Situation Report USSR No. 101 (Reich Security Main Office)",
+        "date": "1941-10-02",
+        "context": "The perpetrators' own report of the Babi Yar massacre, in their bureaucratic language (translation).",
+        "sourceIds": [
+          "g05-022",
+          "g05-020"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Kiev 1941: Hitler's Battle for Supremacy in the East (2012)",
+        "point": "Stahel argues that Kiev, although the largest encirclement in history, was a victory Germany could not afford. It did not end the war; it cost Army Group Centre weeks of good weather and wore down the panzer groups, which then had to turn back north for the attack on Moscow late in the season, exhausted and short of fuel and spare parts.",
+        "sourceIds": [
+          "g05-004"
+        ]
+      },
+      {
+        "historian": "Anna Reid",
+        "work": "Leningrad: Tragedy of a City Under Siege, 1941–44 (2011)",
+        "point": "Reid argues that the catastrophe of the siege had two authors. The German leadership deliberately chose to encircle the city and let its population perish rather than take it; but Soviet failures — a slow and chaotic evacuation, poor food planning, secrecy and continuing repression — made the toll far heavier than it need have been.",
+        "sourceIds": [
+          "g05-007"
+        ]
+      },
+      {
+        "historian": "Christian Streit",
+        "work": "Keine Kameraden: Die Wehrmacht und die sowjetischen Kriegsgefangenen 1941–1945 (1978)",
+        "point": "Streit showed that the mass death of Soviet prisoners of war was not an accident of chaotic victories but the result of decisions by the German leadership and the Wehrmacht, which treated Soviet captives as outside the laws of war. Of about 5.7 million Soviet soldiers captured during the war, some 3.3 million died.",
+        "sourceIds": [
+          "g05-013"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "“İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı” (Hürriyet column)",
+        "point": "Ortaylı argues that keeping Turkey out of the Second World War was a major success of İnönü's government. In his view, joining the war on either side would have been ruinous: siding with Britain could have brought German occupation of Turkey's western coasts, followed by the Red Army arriving as a so-called rescuer.",
+        "sourceIds": [
+          "g05-053"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "872 days",
+        "label": "Length of the siege of Leningrad (8 September 1941 – 27 January 1944)"
+      },
+      {
+        "value": "≈ 2.5 million",
+        "label": "Civilians trapped in Leningrad when the ring closed, including about 400,000 children"
+      },
+      {
+        "value": "≈ 665,000",
+        "label": "Prisoners Germany claimed at Kiev (Soviet figures: over 600,000 dead, missing and captured in the whole Kiev operation)"
+      },
+      {
+        "value": "33,771",
+        "label": "Jews murdered at Babi Yar on 29–30 September, according to the German report"
+      },
+      {
+        "value": "≈ 3.3 million",
+        "label": "Soviet soldiers captured by the Germans in 1941; about 2 million of them had died by early 1942"
+      },
+      {
+        "value": "50 – 100",
+        "label": "“Communists” to be put to death for each German soldier killed by insurgents, under Keitel's order of 16 September"
+      },
+      {
+        "value": "4",
+        "label": "Soviet rifle divisions renamed as the first “Guards” divisions on 18 September"
+      },
+      {
+        "value": "14",
+        "label": "Merchant ships launched in US yards on “Liberty Fleet Day”, 27 September"
+      }
+    ],
+    "whyItMatters": "September 1941 was the high-water mark of the German war in the East. The encirclement of Leningrad condemned a great city to a siege of almost 900 days, and the Kiev pocket destroyed an entire Soviet army group. Yet these victories came late in the year and at a heavy price, and the Red Army, bleeding but unbroken, was already forming new armies. At the same time, the massacre at Babi Yar and the marking and deportation of Jews in the Reich showed the Holocaust spreading from the occupied East to the whole of German-ruled Europe. Across the Atlantic, the United States slid into an undeclared naval war, while Japan set itself a deadline for war. The decisive battles of the winter — before Moscow and in the Pacific — were only weeks away."
+  },
+  "tr": {
+    "title": "Çember Kapanıyor: Leningrad, Kiev ve Babi Yar",
+    "dek": "Leningrad kuşatılır, Kızıl Ordu Kiev'de felakete uğrar, şehrin Yahudileri Babi Yar'da katledilir, Alman Yahudileri yıldızla damgalanır ve Hitler yüzünü Moskova'ya çevirir.",
+    "summary": [
+      "Eylül 1941, Sovyetler Birliği'ni çöküşün eşiğine getirdi. 8 Eylül'de Alman birlikleri Ladoga Gölü kıyısındaki Şlisselburg'u ele geçirerek Leningrad'ın kara bağlantısını kesti: 872 gün sürecek kuşatma başlamıştı. Ukrayna'da Guderian ve Kleist'in tank grupları eylül ortasında Kiev'in çok doğusunda birleşti ve Stalin'in geri çekilmesini yasakladığı dört Sovyet ordusunu kapana kıstırdı. Kiev 19 Eylül'de düştü; Almanya yaklaşık 665.000 esir aldığını açıkladı — askerlik tarihinin en büyük kuşatmasıydı bu. 30 Eylül'de, güneydeki zafer kazanılmışken, Merkez Ordular Grubu Moskova'ya yönelik Tayfun Harekâtı'nı başlattı.",
+      "Zafer yeni katliamları beraberinde getirdi. 29–30 Eylül'de SS ve polis birlikleri Kiev'in dışındaki Babi Yar vadisinde 33.771 Yahudiyi katletti; bu, Holokost'un en büyük tekil katliamlarından biriydi. Sovyet savaş esirleri Alman kamplarında yüz binlerce hayatını kaybediyordu. Reich'ta altı yaş ve üzeri Yahudiler 19 Eylül'den itibaren sarı yıldız takmak zorunda kaldı ve Hitler Alman Yahudilerinin Doğu'ya sürülmesine karar verdi. Atlantik'in öbür yakasında bir U-botunun Amerikan muhribine ateş açması üzerine Roosevelt, ABD Donanması'na Mihver denizaltılarına görüldükleri yerde saldırma emri verdi; İngiltere ve Amerika da Stalin'e büyük çaplı yardım sözü verdi. Suriye, Irak ve İran'da Müttefik kuvvetleriyle, Balkanlar'da ise Mihver'le çevrili Türkiye, tarafsızlığına kaygıyla sarıldı."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-09-01",
+        "text": "Bir polis kararnamesi, Reich'taki altı yaş ve üzeri Yahudilerin 19 Eylül'den itibaren sokakta sarı yıldız takmasını zorunlu kılar."
+      },
+      {
+        "date": "1941-09-03",
+        "text": "Stalin, Churchill'den Balkanlar'da ya da Fransa'da ikinci bir cephe ve her ay büyük miktarda uçak ve tank ister; bu yardım gelmezse SSCB'nin yenilebileceği uyarısında bulunur."
+      },
+      {
+        "date": "1941-09-04",
+        "text": "Alman topçusu Leningrad'ı bombardımana başlar."
+      },
+      {
+        "date": "1941-09-04",
+        "text": "İzlanda'nın güneybatısında bir U-botunu izleyen ABD muhribi Greer'e torpido atılır, ama isabet etmez; Roosevelt olayı korsanlık olarak niteler."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "Kızıl Ordu Yelnya'yı geri alır; bu, planlı bir Sovyet taarruzuyla Almanlardan geri alınan ilk topraktır."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "Hitler'in 35 numaralı direktifi, Moskova önündeki Sovyet ordularının kıştan önce yok edilmesini emreder — bu plan Tayfun Harekâtı'na dönüşecektir."
+      },
+      {
+        "date": "1941-09-06",
+        "text": "Tokyo'daki İmparatorluk Konferansı, diplomasi başarısız olursa ABD, İngiltere ve Hollanda'ya karşı savaş hazırlıklarının ekim sonuna kadar tamamlanmasına karar verir."
+      },
+      {
+        "date": "1941-09-08",
+        "text": "Alman birlikleri Ladoga Gölü kıyısındaki Şlisselburg'u alarak Leningrad'ın son kara bağlantısını keser; hava saldırıları Badayev gıda depolarını ateşe verir."
+      },
+      {
+        "date": "1941-09-09",
+        "text": "Bir U-botu sürüsü, Grönland açıklarında SC 42 konvoyuna üç gün sürecek ve bir düzineden fazla ticaret gemisini batıracak bir saldırı başlatır."
+      },
+      {
+        "date": "1941-09-11",
+        "text": "Roosevelt bir radyo sohbetinde, ABD savaş gemilerinin Amerika'nın savunması için hayati sulardaki Mihver denizaltılarına ve akıncı gemilerine görüldükleri yerde saldıracağını açıklar."
+      },
+      {
+        "date": "1941-09-12",
+        "text": "Kleist'in 1. Tank Grubu, Guderian'ın kuvvetleriyle birleşmek üzere Kremençuk'taki Dinyeper köprübaşından kuzeye doğru yarma harekâtına girişir."
+      },
+      {
+        "date": "1941-09-15",
+        "text": "Bu tarih civarında (kaynaklara göre 14–16 Eylül arası) iki Alman kıskacı Kiev'in yaklaşık 200 km doğusunda, Lohvitsa yakınlarında birleşerek dört Sovyet ordusunun etrafındaki çemberi kapatır."
+      },
+      {
+        "date": "1941-09-16",
+        "text": "İran Şahı Rıza Şah, 21 yaşındaki oğlu Muhammed Rıza Pehlevi lehine tahttan çekilir."
+      },
+      {
+        "date": "1941-09-16",
+        "text": "Mareşal Keitel, işgal altındaki topraklarda isyancıların öldürdüğü her Alman askeri için 50 ila 100 “komünist”in öldürülmesini emreder."
+      },
+      {
+        "date": "1941-09-17",
+        "text": "İngiliz ve Sovyet birlikleri Tahran'a girer; Ukrayna'da Stalin, Kiev çevresindeki ordulara nihayet geri çekilme izni verir — ama çok geç."
+      },
+      {
+        "date": "1941-09-18",
+        "text": "Yelnya'da ve başka cephelerde öne çıkan dört Sovyet piyade tümeni, Kızıl Ordu'nun ilk “Muhafız” tümenleri olur."
+      },
+      {
+        "date": "1941-09-18",
+        "text": "Himmler, Hitler'in Reich'ın ve Bohemya-Moravya Protektorası'nın “batıdan doğuya” olabildiğince çabuk Yahudilerden arındırılmasını istediğini ve ilk sürgünlerin Łódź gettosuna yapılacağını yazar."
+      },
+      {
+        "date": "1941-09-19",
+        "text": "Alman birlikleri Kiev'e girer; Reich'ta sarı yıldız Yahudiler için zorunlu hâle gelir."
+      },
+      {
+        "date": "1941-09-20",
+        "text": "Güneybatı Cephesi komutanı Albay General Mihail Kirponos, cepten çıkmaya çalışırken öldürülür."
+      },
+      {
+        "date": "1941-09-23",
+        "text": "Alman pike bombardıman uçakları Sovyet zırhlısı Marat'ı Kronştadt limanında batırır."
+      },
+      {
+        "date": "1941-09-24",
+        "text": "Londra'da sürgündeki Müttefik hükümetler ve Sovyetler Birliği Atlantik Bildirisi'ni onaylar; de Gaulle Fransız Ulusal Komitesi'ni kurar."
+      },
+      {
+        "date": "1941-09-24",
+        "text": "Kiev'de, geri çekilen Sovyetlerin bıraktığı patlayıcılar ana cadde Kreşçatik'teki binaları havaya uçurmaya başlar; yangınlar günlerce sürer."
+      },
+      {
+        "date": "1941-09-26",
+        "text": "Kiev cebindeki örgütlü direniş sona erer; Almanya yaklaşık 665.000 esir aldığını açıklar."
+      },
+      {
+        "date": "1941-09-27",
+        "text": "Reinhard Heydrich, Bohemya ve Moravya Reich Koruyucu Vekili olur; Baltimore'da ilk Liberty gemisi SS Patrick Henry denize indirilir."
+      },
+      {
+        "date": "1941-09-28",
+        "text": "İngilizlerin “Halberd” konvoyu Malta'ya ulaşır: dokuz ticaret gemisinden sekizi sağ salim varır."
+      },
+      {
+        "date": "1941-09-29",
+        "text": "Kiev'in dışındaki Babi Yar vadisinde SS ve polis birlikleri, şehrin Yahudilerine yönelik iki gün sürecek bir katliam başlatır."
+      },
+      {
+        "date": "1941-09-29",
+        "text": "Beaverbrook-Harriman heyeti İngiliz ve Amerikan yardımı konusunda Moskova'da görüşmelere başlar; ilk “PQ” konvoyu İzlanda'dan yola çıkar."
+      },
+      {
+        "date": "1941-09-30",
+        "text": "Babi Yar katliamı sona erer: Alman raporuna göre iki günde 33.771 Yahudi katledilmiştir."
+      },
+      {
+        "date": "1941-09-30",
+        "text": "Guderian'ın 2. Tank Grubu Oryol yönünde saldırıya geçerek Almanların Moskova taarruzu Tayfun Harekâtı'nı başlatır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-north",
+        "heading": "Leningrad Kuşatılıyor",
+        "paragraphs": [
+          "8 Eylül'de Alman birlikleri, Neva Nehri'nin Ladoga Gölü'nden çıktığı noktadaki eski kale kenti Şlisselburg'u ele geçirdi. Leningrad artık Sovyetler Birliği'nin geri kalanından karadan kopmuştu. Kuzeyde Finler Karelya Kıstağı'nda eski sınırlarına dayanmış, Ladoga Gölü'nün doğusunda ise Svir Nehri'ne ulaşmıştı; güneyde ve batıda Almanlar vardı. Dış dünyayla tek bağlantı Ladoga Gölü üzerindendi: sonbaharda teknelerle, kışın ise buz üzerinden açılacak bir yolla. Ocak 1944'e kadar — 872 gün — sürecek Leningrad Kuşatması başlamıştı.",
+          "Sonraki günlerde Alman kuvvetleri şehrin güney savunmalarına yüklendi; Krasnoye Selo'yu ve yanındaki, şehri görebilecekleri tepeleri ele geçirdiler; Sovyet birlikleri ise Pulkovo tepelerine tutundu. Stalin, Voroşilov'un yerine General Georgi Jukov'u gönderdi; eylül ortasında gelen Jukov acımasız tehditler ve aralıksız karşı saldırılarla düzeni yeniden sağladı. Cephe dayandı — Hitler'in karargâhında alınan bir karar da buna yardım etti. Moskova saldırısı için tanklara ihtiyaç duyan Hitler 4. Tank Grubu'nu güneye gönderdi ve Leningrad'a hücum etmek yerine onu kuşatmayı seçti. Ay sonunda bir Alman deniz kuvvetleri direktifi, Führer'in “Petersburg şehrini yeryüzünden silmeye” karar verdiğini ve hiçbir teslim teklifinin kabul edilmeyeceğini kaydetti.",
+          "Şehirde, aralarında yaklaşık 400.000 çocuğun bulunduğu 2,5 milyon kadar sivil ile yüz binlerce asker ve denizci yaşıyordu. Gıda stokları tehlikeli derecede azdı. 8 Eylül akşamı Alman bombardıman uçakları Badayev depolarını ateşe vererek un ve şeker stoklarını yok etti; kayıp, sonradan anlatılan efsane kadar büyük değildi, ama yanan depolar gelecek kıtlığın simgesi oldu. Eylül boyunca tayınlar defalarca azaltıldı. Alman topçusu 4 Eylül'de şehri bombalamaya başlamıştı; hava saldırıları neredeyse her gün geliyordu. 23 Eylül'de Alman pike bombardıman uçakları Marat zırhlısını Kronştadt limanında batırdı.",
+          "En kötüsü henüz gelmemişti. Sonbahar kışa dönerken kıtlık ve soğuk yüz binlerce cana mal olacaktı; kuşatmanın sonunda sivil kayıplara ilişkin tahminler 800.000 civarından bir milyonun üzerine kadar uzanır. Ama eylülde şehir hâlâ çalışıyor ve savaşıyordu. Konservatuvarın damında yangın gözcülüğü yapan gönüllüler arasında besteci Dmitri Şostakoviç de vardı; o sırada, şehrin direncinin müzikal simgesi olacak Yedinci Senfoni'sini, “Leningrad”ı yazıyordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kiev: Tarihin En Büyük Kuşatması",
+        "paragraphs": [
+          "Kiev çevresinde General Mihail Kirponos komutasındaki Sovyet Güneybatı Cephesi bulunuyordu: Dinyeper boyunca cephe hattında büyük bir çıkıntıyı tutan yarım milyonu aşkın asker. Eylül başında Guderian'ın tankları kuzeyden bu cephenin gerisine doğru derinlemesine ilerliyordu. Sovyet komutanları tehlikeyi gördü. Güneybatı istikametinin genel komutanı Mareşal Semyon Budyonnıy geri çekilme izni istedi; Stalin onun yerine Mareşal Timoşenko'yu getirdi. Jukov, Kiev'in bırakılmasını önerdiği için daha temmuzda Genelkurmay Başkanlığından alınmıştı. Stalin, Sovyet Ukraynası'nın başkenti olan şehrin mutlaka tutulmasında ısrar etti.",
+          "12 Eylül'de Kleist'in 1. Tank Grubu, Kremençuk'taki Dinyeper köprübaşından kuzeye doğru yarma yaptı. Ayın ortalarında öncü birlikleri, Kiev'in yaklaşık 200 km doğusundaki Lohvitsa kasabası yakınlarında Guderian'ın birlikleriyle birleşti. Sovyet 5., 21., 26. ve 37. Orduları ile başka orduların bazı birlikleri kapana kısıldı. Stalin geri çekilmeye ancak 17 Eylül'de izin verdi — çok geç. İnce Alman çemberini doğuya doğru yarmaya çalışan Sovyet kolları birbiri ardına yok edildi. Kirponos'un kendisi de 20 Eylül'de, karargâhının büyük bölümüyle birlikte cepten kurtulmaya çalışırken öldürüldü.",
+          "Alman 6. Ordusu'nun birlikleri 19 Eylül'de Kiev'e girdi; 26 Eylül'de cepteki örgütlü direniş sona ermişti. Almanya, çok miktarda top ve tankın yanı sıra yaklaşık 665.000 esir aldığını açıkladı. Sonradan Sovyet arşivlerinden derlenen rakamlar, Kızıl Ordu'nun temmuzdan bu yana bütün Kiev harekâtındaki telafisiz kayıplarını — ölü, kayıp ve esir — 600.000'in üzerinde gösterir. Bu, savaş tarihinin en büyük kuşatmasıydı; Alman propagandası onu tüm zamanların en büyük imha muharebesi olarak kutladı. Berlin'de pek çok kişi Sovyetler Birliği'nin işinin bittiğine inanıyordu.",
+          "Daha güneyde Almanlar Donets Havzası'na ve Kırım'a doğru ilerledi. 11. Ordu komutanı General Eugen Ritter von Schobert'in küçük uçağı 12 Eylül'de bir Sovyet mayın tarlasına inip hayatını kaybetmesinin ardından komutayı Erich von Manstein devraldı; birlikleri 24 Eylül'de Kırım'ın kapısı olan dar Or Kapı (Perekop) kıstağına saldırdı. Ağustostan beri Romen ordusunun kuşattığı Odessa hâlâ direniyordu. Ama Ukrayna'daki Sovyet mevzileri çöküyordu; Harkov gibi büyük sanayi kentleri ve Donbas bölgesi işgalcinin önünde savunmasız kalmıştı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Yelnya, Muhafızlar ve Moskova Yolu",
+        "paragraphs": [
+          "Moskova için haberlerin hepsi kötü değildi. Merkez cephede, o sırada Yedek Cephe'yi yöneten Jukov, ağustos sonunda Yelnya'daki Alman çıkıntısına karşı özenle hazırlanmış bir taarruz başlatmıştı. 6 Eylül'de Sovyet birlikleri harabeye dönmüş kasabaya girdi; böylece Almanlar savaşta ilk kez planlı bir Sovyet harekâtı karşısında toprak bırakmak zorunda kaldı. 18 Eylül'de Yelnya'da ve başka cephelerde iyi dövüşen dört piyade tümeni 1.–4. Muhafız Piyade Tümenleri adını aldı; eski Rus imparatorluk muhafızlarını hatırlatan bu onurla, Kızıl Ordu'nun seçkin Muhafız birliklerinin ilkleri doğdu.",
+          "Hitler'in dikkati artık Moskova'ya dönmüştü. 6 Eylül tarihli 35 numaralı direktifi, Merkez Ordular Grubu'na başkentin önündeki Sovyet kuvvetlerini kış bastırmadan yok etme emri veriyordu. Tayfun kod adlı taarruz için Almanlar üç tank grubunu bir araya getirdi — Doğu'da o güne dek görülmüş en büyük kuvvet yığınağıydı bu; yaygın tahminlere göre iki milyona yakın asker. Leningrad'dan getirilen Hoepner'in 4. Tank Grubu ile Kiev'den sonra yeniden kuzeye dönen Guderian'ın 2. Tank Grubu da bunların arasındaydı. Karşılarında, yazın muazzam kayıplarıyla zayıflamış üç Sovyet cephesi, yani Batı, Yedek ve Bryansk cepheleri duruyordu.",
+          "30 Eylül'de, ana saldırıdan iki gün önce, Guderian'ın tankları güneyden Oryol şehrine doğru saldırıya geçti. Sovyet komutanlığı asıl darbenin başka bir yerden geleceğini beklemişti ve savunma kısa sürede çatırdamaya başladı. Ne var ki Almanlar yılın geç bir döneminde, uzun ikmal hatlarının ucunda yıpranmış birliklerle saldırıyordu; sonbahar yağmurları da çok geçmeden Rusya'nın toprak yollarını çamur denizine çevirecekti. Moskova'nın — belki de savaşın — kaderi ekim ve kasım aylarında belirlenecekti."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Babi Yar ve Sarı Yıldız",
+        "paragraphs": [
+          "Kiev ancak beş gündür Almanların elindeydi ki 24 Eylül'de, geri çekilen Sovyetlerin bıraktığı patlayıcılar şehrin ana caddesi Kreşçatik'teki binaları havaya uçurmaya başladı. Günlerce süren yangınlar Alman askerlerini öldürdü ve şehir merkezinin büyük bölümünü yok etti. Alman makamları suçu Yahudilere yükledi. Şehirdeki ordu komutanlarının onayıyla Einsatzgruppe C ve bağlı Sonderkommando 4a, Kiev'in Yahudi nüfusunu katletmeye karar verdi. Şehrin dört bir yanına asılan ilanlar, bütün Yahudilerin 29 Eylül sabahı mezarlıkların yakınında toplanmasını, yanlarına belgelerini, paralarını, değerli eşyalarını ve kalın giysilerini almalarını emrediyordu.",
+          "Gelenlerin çoğu — genç erkeklerin büyük bölümü Kızıl Ordu'da olduğu için çoğunlukla kadınlar, çocuklar ve yaşlılar — yeni bir yere yerleştirileceklerine inanıyordu. Şehrin kenarındaki Babi Yar vadisine götürüldüler ve orada iki gün boyunca, Paul Blobel komutasındaki Sonderkommando 4a'nın adamları ile iki Alman polis taburu tarafından katledildiler; Ukraynalı yardımcı polisler ise yolları tutuyordu. 2 Ekim tarihli Alman raporu kurban sayısını 33.771 olarak verdi. Ancak bir avuç insan kurtulabildi; aralarındaki Dina Proniçeva'nın tanıklığı, yaşananların sonradan aydınlatılmasına yardım etti.",
+          "Babi Yar, Sovyet Yahudilerinin katlinin simgesi hâline geldi. Vadi işgal boyunca bir katliam yeri olarak kaldı: Romanlar, Sovyet savaş esirleri, psikiyatri hastaları, Ukraynalı milliyetçiler ve daha pek çok insan orada öldürüldü; toplam kurban sayısına ilişkin tahminler yaklaşık 70.000'den 100.000'e ve daha fazlasına uzanır. 1943'te, Kızıl Ordu geri dönmeden önce Almanlar suçun bütün izlerini silmeye çalıştı. Savaştan sonra da Sovyet yönetimi on yıllar boyunca kurbanların çoğunun Yahudi olduğu gerçeğini geri planda tuttu.",
+          "Sovyet savaş esirleri de kendi toplu ölümlerini yaşadı. 1941 sonuna kadar Almanlar 3,3 milyon kadar Sovyet askerini esir almıştı. Pek çoğu açık hava ağıllarında, yeterli yiyecek, barınak ve tıbbi bakımdan yoksun, korkunç koşullarda tutuldu; aralarındaki siyasi komiserler ve Yahudiler ayrılarak katledildi. 1942 başına gelindiğinde yaklaşık iki milyonu ölmüştü. Eylül başında SS, Auschwitz'teki ilk toplu katliamını gerçekleştirerek birkaç yüz Sovyet savaş esirini ve hasta tutukluyu öldürdü; bu, kampın sonradan bir ölüm kampına dönüşmesi yolunda atılmış bir adımdı.",
+          "Reich'ta zulüm yeni bir aşamaya girdi. 1 Eylül tarihli bir polis kararnamesi uyarınca, 19 Eylül'den itibaren altı yaş ve üzeri bütün Yahudiler sokağa çıktıklarında üzerinde “Jude” (Yahudi) yazan sarı, altı köşeli bir yıldız takmak zorundaydı; Propaganda Bakanı Joseph Goebbels bu önlem için Hitler'i sıkıştırmıştı. Hemen hemen aynı sıralarda Hitler, Almanya, Avusturya ve Bohemya-Moravya Protektorası Yahudilerinin Doğu'ya sürülmesine karar verdi. 18 Eylül'de Himmler, Warthegau'nun Nazi valisi Arthur Greiser'e ilk sevkiyatların Łódź gettosuna yapılacağını bildirdi; sürgünler ekimde başladı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Amerika'nın İlan Edilmemiş Savaşı ve Moskova'ya Yardım",
+        "paragraphs": [
+          "4 Eylül'de İzlanda'ya posta taşıyan ABD muhribi Greer, bir İngiliz uçağının uyarısıyla yakındaki bir U-botunu fark etti ve saatlerce izledi. U-652 denizaltısı muhribe torpido attı, muhrip de su bombalarıyla karşılık verdi; kimse zarar görmedi. Roosevelt olayı Amerikan politikasını değiştirmek için kullandı. 11 Eylül'deki radyo sohbetinde saldırıyı korsanlık olarak niteledi, Alman denizaltılarını çıngıraklı yılanlara benzetti ve ABD savaş gemilerinin artık saldırıya uğramayı beklemeyeceğini, Amerika'nın savunması için hayati sulara giren Mihver gemilerine saldıracağını açıkladı. Eylül ortasından itibaren ABD savaş gemileri Batı Atlantik'te İngiliz konvoylarına refakat etmeye başladı.",
+          "Atlantik Muharebesi yeniden alevlendi. 9–11 Eylül arasında bir U-botu sürüsü Grönland açıklarında yavaş konvoy SC 42'ye saldırdı ve Kanadalı refakat gemilerinin çabalarına karşın bir düzineden fazla gemiyi batırdı; Kanadalılar da karşılığında U-501'i batırdı. Bu arada Amerika'nın savaş ekonomisi hızlanıyordu. “Özgürlük Filosu Günü” olarak kutlanan 27 Eylül'de Amerikan tersanelerinde on dört yeni ticaret gemisi denize indirildi. Başı Baltimore'daki SS Patrick Henry çekiyordu: savaş boyunca 2.700'den fazlası inşa edilecek seri üretim “Liberty gemileri”nin ilki.",
+          "Stalin'in 3 Eylül'de Churchill'e gönderdiği mesaj sertti. Sovyetler Birliği'nin ölümcül bir tehlikeyle karşı karşıya olduğunu yazıyordu. Doğu'dan 30-40 Alman tümenini çekecek bir ikinci cephenin Balkanlar'da ya da Fransa'da açılmasını; ayrıca her ay 400 uçak ve 500 tankın yanı sıra 30.000 ton alüminyum gönderilmesini istedi. Churchill 1941'de bir çıkarmanın olanaksız olduğunu yanıtladı, ama malzeme sözü verdi. Perde arkasında bazı İngiliz yetkilileri Stalin'in Hitler'le ayrı bir barış arayabileceğinden bile korkuyordu. İkinci cephe talebi gündemden düşmeyecekti.",
+          "Eylül sonunda İngiltere'nin İkmal Bakanı Lord Beaverbrook ile Amerikalı özel temsilci W. Averell Harriman'ın başkanlığındaki ortak İngiliz-Amerikan heyeti Moskova'ya geldi. 29 Eylül'den itibaren Stalin'le yaptıkları görüşmelerde önümüzdeki dokuz ay için bir teslimat programı üzerinde anlaştılar; program 1 Ekim'de Birinci Moskova Protokolü olarak imzalandı. “PQ” serisinin ilk düzenli Kuzey Kutbu konvoyu 29 Eylül'de İzlanda'dan yola çıktı. Yardım 1941'de Sovyet ihtiyaçlarına oranla henüz küçüktü; ama İngiltere ile ABD'nin Sovyetler Birliği'nin ayakta kalacağına bahse girdiğini gösteriyordu.",
+          "Atlantik Bildirisi de yeni destekçiler kazandı. 24 Eylül'de Londra'daki St James's Sarayı'nda toplanan konferansta işgal altındaki Avrupa'nın sürgün hükümetleri, Özgür Fransızlar ve Sovyetler Birliği bildirinin ilkelerini onayladı; Moskova, ilkelerin uygulanmasında her ülkenin koşullarının ve ihtiyaçlarının gözetilmesi gerektiği çekincesini koydu. Churchill ise 9 Eylül'de Avam Kamarası'nda, bildirinin özyönetim vaadinin Britanya İmparatorluğu için değil, Nazi yönetimi altındaki uluslar için geçerli olduğunu söylemişti. Yine 24 Eylül'de de Gaulle Londra'da, adı dışında her şeyiyle Özgür Fransa'nın sürgün hükümeti olan Fransız Ulusal Komitesi'ni kurdu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Tokyo Bir Son Tarih Belirliyor, Çin Changsha'yı Tutuyor",
+        "paragraphs": [
+          "Tokyo'da petrol ambargosu bir karar almayı dayattı. 6 Eylül'deki İmparatorluk Konferansı'nda Japon liderler “İmparatorluk Politikalarının Uygulanmasına İlişkin Esaslar”ı kabul etti: Japonya bir yandan müzakereleri sürdürürken ABD, İngiltere ve Hollanda'ya karşı savaş hazırlıklarını ekimin son on gününe kadar tamamlayacak; ekim başına kadar taleplerini karşılayan bir anlaşma olasılığı belirmezse savaşa girme kararı alacaktı. İmparator Hirohito geleneği bozarak toplantıda söz aldı ve dedesi İmparator Meiji'nin dünya halkları arasında barış dileyen bir şiirini okudu.",
+          "O akşam Başbakan Konoe, ABD Büyükelçisi Joseph Grew ile gizlice görüştü ve Roosevelt'le bir zirve yapılması için yeniden ricada bulundu. Grew fikri destekledi; ancak Washington temel meselelerde önceden anlaşılmasında ısrar ediyordu: Japonya'nın Çin'den ve Hindiçini'den çekilmesi ve Mihver'le bağlarını gevşetmesi. Savaş Bakanı Hideki Tōjō'nun önderliğindeki Japon ordusu Çin'deki kazanımlarından vazgeçmeyi reddetti. Eylül bir sonuç alınmadan geçerken, 6 Eylül'de belirlenen son tarih ve onunla birlikte Pasifik'te savaş olasılığı giderek yaklaşıyordu.",
+          "Çin'de ise Japon 11. Ordusu eylülde, Çin ordularını yok etmek ve Milliyetçi hükümeti teslimiyete zorlamak amacıyla Hunan eyaletinin başkenti Changsha'ya doğru bir taarruz başlattı. Ağır çarpışmaların ardından Japon birlikleri ay sonunda şehre dayandı, ama kısa süre sonra geri çekildi; Çinli komutan General Xue Yue zafer kazandığını ilan etti. Changsha için yapılan bu ikinci muharebe, savaşın dördüncü yılında Japonya'nın Çin'i hâlâ dize getiremediğini gösteriyordu — Japonya'yı ABD ile karşı karşıya getiren sorunun kökü de tam olarak buydu."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "İran'ın Yeni Şahı, Malta ve Çöl",
+        "paragraphs": [
+          "İran'da Müttefikler, daha önce Almanya'ya yakınlık gösterdiği için güvenmedikleri Rıza Şah'tan kurtulmak için hızla harekete geçti. 16 Eylül'de Sovyet ve İngiliz kolları Tahran'a yaklaşırken Rıza Şah, 21 yaşındaki oğlu Muhammed Rıza Pehlevi lehine tahttan çekildi ve ülkeyi terk etti; 1944'te Güney Afrika'da sürgünde ölecekti. Ertesi gün İngiliz ve Sovyet birlikleri başkente girdi. Genç Şah işgalcilerle işbirliği yaptı; Ocak 1942'de imzalanacak bir ittifak antlaşması, Müttefik birliklerinin savaşın bitiminden sonraki altı ay içinde İran'dan çekileceğini vaat edecekti.",
+          "İşgal, Müttefiklere Trans-İran Demiryolu'nun ve Abadan rafinerisinin denetimini verdi; Irak ile Kafkasya arasında Alman yanlısı bir yönetim kurulması tehlikesini de ortadan kaldırdı. SSCB'ye malzeme taşımak üzere “İran Koridoru”nun limanlarını, yollarını ve demiryollarını genişletme çalışmaları başladı. Ne var ki İran halkı için işgal, el koymalar, kıtlık ve fırlayan fiyatlar demekti; kuzeydeki Sovyet varlığı da savaştan sonra uluslararası bir krize dönüşecek yerel ayrılıkçı hareketleri cesaretlendirdi.",
+          "Akdeniz'de Kraliyet Donanması Malta'ya bir konvoy daha ulaştırdı: Halberd Harekâtı'nda dokuz ticaret gemisinden sekizi 28 Eylül'de adaya vardı; ancak Nelson zırhlısı bir İtalyan torpido uçağının saldırısıyla hasar gördü. Malta'nın ayakta kalması, İngiliz uçaklarının ve denizaltılarının Rommel'in Kuzey Afrika'ya uzanan ikmal hatlarını vurabilecek konumda kalmasını sağlıyordu. Çölde iki taraf da bir sonraki raunda hazırlanıyordu. Kuşatma altındaki Tobruk garnizonu deniz yoluyla kademeli olarak değiştirildi, Avustralya birliklerinin yerini İngiliz ve Polonyalı birlikler aldı; eylülde Batı Çölü'ndeki İngiliz kuvvetleri, Tobruk'u kurtarmak için bir taarruz hazırlığına girişen Sekizinci Ordu olarak yeniden örgütlendi."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "İşgal Altındaki Avrupa: Direniş ve Terör",
+        "paragraphs": [
+          "Almanya'nın Sovyetler Birliği'ne saldırısı, işgal altındaki Avrupa'nın dört bir yanında komünistleri silahlı direnişe çekmişti; işgalciler buna terörle karşılık verdi. 16 Eylül'de Mareşal Wilhelm Keitel bütün işgal altındaki topraklar için bir emir yayımladı: isyancıların öldürdüğü her Alman askerinin canına karşılık, genel kural olarak 50 ila 100 “komünist”in ölümü uygun bir kefaret sayılacaktı. Tito'nun partizanlarının ve Mihailović'in Çetniklerinin geniş bölgeleri kurtardığı Sırbistan'da — partizanlar 24 Eylül'de Užice kasabasını almıştı — Wehrmacht acımasız bir misilleme harekâtı hazırlıyordu.",
+          "Fransa'da, ağustosta Paris'te bir Alman deniz harp okulu öğrencisinin öldürülmesinin ardından işgal makamları, çoğu komünist ve Yahudi olan rehineleri idam etmeye başladı. Norveç'te eylül başındaki bir Oslo işçi grevi, 10 Eylül'de başkentte sıkıyönetim ilanına ve iki sendika önderi Viggo Hansteen ile Rolf Wickstrøm'ün idamına yol açtı. Direnişin ve sabotajın arttığı Bohemya-Moravya Protektorası'nda Hitler, 27 Eylül'de Reinhard Heydrich'i Reich Koruyucu Vekili olarak atadı. Heydrich gelir gelmez sıkıyönetim ilan etti; birkaç hafta içinde yüzlerce Çek idam edilmişti.",
+          "Sovyetler Birliği'nin kendisinde ise Stalin rejimi potansiyel olarak sadakatsiz saydığı gruplara yöneldi. 28 Ağustos tarihli bir kararname uyarınca, on sekizinci yüzyılda Rusya'ya davet edilen yerleşimcilerin torunları olan Volga Almanları eylülde Sibirya'ya ve Kazakistan'a sürüldü — toplam 400.000 kadar insan; başka Sovyet Almanları da kısa süre sonra onları izledi. Sürgünler acımasız koşullarda gerçekleşti ve sürgün edilenlerin pek çoğu sonradan çalışma taburlarına alındı. Bu sırada Alman hatlarının gerisinde, ormanlarda ve bataklıklarda ilk Sovyet partizan grupları kurulmaya başlamıştı; ama henüz zayıf ve yetersiz donanımlıydılar."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Kaygılı Bir Tarafsızlık",
+      "paragraphs": [
+        "Eylül ayına gelindiğinde Türkiye'nin dört bir yanı savaşla çevriliydi. Güney ve doğu sınırları boyunca Suriye, Irak ve İran artık Müttefik kuvvetlerinin elindeydi; kuzeydoğu sınırının ötesinde Sovyetler Birliği uzanıyordu; batıda ise Bulgaristan, Yunanistan ve Ege adalarının çoğu Mihver'in denetimindeydi. Alman orduları Azak Denizi'ne ve Kırım'a yaklaşıyordu; Sovyet Karadeniz Filosu'nun ana üssü Sivastopol'ü alırlarsa, Alman gücü Karadeniz'in kuzey kıyısına yerleşmiş olacaktı. Ankara'nın kâbusu, muzaffer bir Almanya ile tazminatı başka yerde arayan bir Sovyetler Birliği arasında ezilmekti.",
+        "Cumhurbaşkanı İnönü ve Dışişleri Bakanı Saracoğlu sıkı bir tarafsızlık politikasına bağlı kaldı ve iki taraftan hiçbirine en çok istediği şeyi vermedi: ne İngiltere'nin etkin bir Türk müttefiki umudunu ne de Almanya'nın daha yakın işbirliği beklentisini karşıladılar. Öte yandan Türkiye'nin ticarete ihtiyacı vardı. Sonbaharda Carl Clodius başkanlığındaki bir Alman heyetiyle yeni bir ticaret anlaşması müzakere edildi; anlaşma 9 Ekim'de imzalandı. Buna göre Türk kromu, Türkiye'nin İngiltere ile yaptığı münhasır sözleşmenin sona ereceği 1943 başından sonra, Alman silahları ve sanayi malları karşılığında Almanya'ya gidebilecekti.",
+        "Ülke içinde silahlı tarafsızlığın yükü giderek ağırlaşıyordu. 1939'dan beri seferber olan ordu insan gücünü ve parayı yutuyor, tarım işleri aksıyor, fiyatlar hükümet denetimlerine karşın yükselmeyi sürdürüyordu. Alman ilerleyişiyle heyecanlanan Turancı yazarlar, Sovyetler Birliği'ndeki Türk halklarını birleştirme hayallerini yüksek sesle dile getiriyor, hükümet ise onları temkinle izliyordu. Birinci Dünya Savaşı'nın felaketini hatırlayan sıradan Türklerin çoğu ise yalnızca ülkenin yeni bir felaketten esirgenmesini umuyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Ama saldırmaya hazır bir çıngıraklı yılan gördüğünüzde, onu ezmek için sizi sokmasını beklemezsiniz. Bu Nazi denizaltıları ve akıncı gemileri Atlantik'in çıngıraklı yılanlarıdır.",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1941-09-11",
+        "context": "USS Greer muhribine yapılan saldırının ardından, ABD savaş gemilerinin Mihver gemilerine görüldükleri yerde saldıracağını açıklayan radyo sohbeti (çeviri).",
+        "sourceIds": [
+          "g05-044"
+        ]
+      },
+      {
+        "quote": "Altı yaşını doldurmuş Yahudilerin Yahudi yıldızı olmadan kamuya açık yerlerde görünmeleri yasaktır.",
+        "speaker": "Reich İçişleri Bakanlığı",
+        "role": "Yahudilerin İşaretlenmesine İlişkin Polis Kararnamesi, 1. madde",
+        "date": "1941-09-01",
+        "context": "1 Eylül'de yayımlanan ve 19 Eylül 1941'de yürürlüğe giren kararname (çeviri).",
+        "sourceIds": [
+          "g05-070",
+          "g05-016"
+        ]
+      },
+      {
+        "quote": "Führer, Eski Reich'ın ve Protektora'nın batıdan doğuya doğru olabildiğince çabuk Yahudilerden boşaltılmasını ve arındırılmasını istiyor.",
+        "speaker": "Heinrich Himmler",
+        "role": "Reichsführer-SS ve Alman Polisi Şefi",
+        "date": "1941-09-18",
+        "context": "Warthegau'nun Nazi valisi Arthur Greiser'e Łódź gettosuna yapılacak sürgünleri bildiren mektup (çeviri).",
+        "sourceIds": [
+          "g05-014",
+          "g05-096"
+        ]
+      },
+      {
+        "quote": "Führer, Petersburg şehrini yeryüzünden silmeye karar vermiştir.",
+        "speaker": "Alman Deniz Harp Kurmaylığı",
+        "role": "“Petersburg Şehrinin Geleceği” başlıklı direktif",
+        "date": "1941-09-29",
+        "context": "Hitler'in, Leningrad'ın teslimini kabul etmek yerine şehri kuşatma kararını kaydeden direktif (çeviri).",
+        "sourceIds": [
+          "g05-071",
+          "g05-007"
+        ]
+      },
+      {
+        "quote": "Sonderkommando 4a, Einsatzgruppe karargâhı ve Güney Polis Alayı'nın iki komandosuyla işbirliği içinde, 29 ve 30 Eylül 1941'de Kiev'de 33.771 Yahudiyi idam etmiştir.",
+        "speaker": "Einsatzgruppe C",
+        "role": "SSCB Harekât Durum Raporu No. 101 (Reich Güvenlik Ana Dairesi)",
+        "date": "1941-10-02",
+        "context": "Faillerin, kendi bürokratik diliyle Babi Yar katliamına ilişkin raporu (çeviri).",
+        "sourceIds": [
+          "g05-022",
+          "g05-020"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Kiev 1941: Hitler's Battle for Supremacy in the East (2012)",
+        "point": "Stahel'e göre Kiev, tarihin en büyük kuşatması olmasına karşın Almanya'nın kaldıramayacağı bir zaferdi. Savaşı bitirmedi; Merkez Ordular Grubu'na haftalarca iyi hava koşulunu kaybettirdi ve tank gruplarını yıprattı. Bu gruplar mevsimin geç bir döneminde, bitkin, yakıt ve yedek parça sıkıntısı içinde Moskova saldırısı için yeniden kuzeye dönmek zorunda kaldı.",
+        "sourceIds": [
+          "g05-004"
+        ]
+      },
+      {
+        "historian": "Anna Reid",
+        "work": "Leningrad: Tragedy of a City Under Siege, 1941–44 (2011)",
+        "point": "Reid'e göre kuşatma felaketinin iki faili vardı. Alman yönetimi şehri almak yerine bilerek kuşatmayı ve halkını ölüme terk etmeyi seçti; ama Sovyet başarısızlıkları — yavaş ve kaotik tahliye, kötü gıda planlaması, gizlilik ve süregiden baskı — bedeli olması gerekenden çok daha ağır hâle getirdi.",
+        "sourceIds": [
+          "g05-007"
+        ]
+      },
+      {
+        "historian": "Christian Streit",
+        "work": "Keine Kameraden: Die Wehrmacht und die sowjetischen Kriegsgefangenen 1941–1945 (1978)",
+        "point": "Streit, Sovyet savaş esirlerinin toplu ölümünün kaotik zaferlerin bir kazası değil, Sovyet esirlerini savaş hukukunun dışında sayan Alman yönetiminin ve Wehrmacht'ın kararlarının sonucu olduğunu gösterdi. Savaş boyunca esir alınan yaklaşık 5,7 milyon Sovyet askerinden 3,3 milyon kadarı hayatını kaybetti.",
+        "sourceIds": [
+          "g05-013"
+        ]
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "“İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı” (Hürriyet köşe yazısı)",
+        "point": "Ortaylı, Türkiye'nin İkinci Dünya Savaşı'nın dışında tutulmasını İnönü hükümetinin büyük bir başarısı sayar. Ona göre savaşa hangi tarafta girilirse girilsin sonuç yıkım olurdu: İngiltere'nin yanında yer almak Türkiye'nin batı kıyılarının Almanlarca işgal edilmesine, ardından da Kızıl Ordu'nun sözde “kurtarıcı” olarak gelmesine yol açabilirdi.",
+        "sourceIds": [
+          "g05-053"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "872 gün",
+        "label": "Leningrad Kuşatması'nın süresi (8 Eylül 1941 – 27 Ocak 1944)"
+      },
+      {
+        "value": "≈ 2,5 milyon",
+        "label": "Çember kapandığında Leningrad'da mahsur kalan sivil sayısı; bunların yaklaşık 400.000'i çocuktu"
+      },
+      {
+        "value": "≈ 665.000",
+        "label": "Almanya'nın Kiev'de aldığını açıkladığı esir sayısı (Sovyet rakamları: bütün Kiev harekâtında 600.000'i aşkın ölü, kayıp ve esir)"
+      },
+      {
+        "value": "33.771",
+        "label": "Alman raporuna göre 29–30 Eylül'de Babi Yar'da katledilen Yahudi sayısı"
+      },
+      {
+        "value": "≈ 3,3 milyon",
+        "label": "1941'de Almanların esir aldığı Sovyet askeri; bunların yaklaşık 2 milyonu 1942 başına kadar ölmüştü"
+      },
+      {
+        "value": "50 – 100",
+        "label": "Keitel'in 16 Eylül tarihli emrine göre isyancıların öldürdüğü her Alman askeri için öldürülecek “komünist” sayısı"
+      },
+      {
+        "value": "4",
+        "label": "18 Eylül'de ilk “Muhafız” tümenleri olarak yeniden adlandırılan Sovyet piyade tümeni sayısı"
+      },
+      {
+        "value": "14",
+        "label": "27 Eylül'deki “Özgürlük Filosu Günü”nde ABD tersanelerinde denize indirilen ticaret gemisi sayısı"
+      }
+    ],
+    "whyItMatters": "Eylül 1941, Alman savaşının Doğu'daki doruk noktasıydı. Leningrad'ın kuşatılması büyük bir şehri yaklaşık 900 gün sürecek bir kuşatmaya mahkûm etti; Kiev cebi ise koca bir Sovyet ordular grubunu yok etti. Ne var ki bu zaferler yılın geç bir döneminde ve ağır bir bedelle geldi; kan kaybeden ama kırılmayan Kızıl Ordu şimdiden yeni ordular kuruyordu. Aynı zamanda Babi Yar katliamı ve Reich'taki Yahudilerin damgalanıp sürülmesi, Holokost'un işgal altındaki Doğu'dan Alman egemenliğindeki bütün Avrupa'ya yayıldığını gösteriyordu. Atlantik'in öbür yakasında ABD ilan edilmemiş bir deniz savaşına kayarken, Japonya da savaş için kendine bir son tarih belirledi. Kışın belirleyici muharebeleri — Moskova önünde ve Pasifik'te — artık yalnızca birkaç hafta uzaktaydı."
+  },
+  "sourceIds": [
+    "g05-001",
+    "g05-002",
+    "g05-004",
+    "g05-005",
+    "g05-006",
+    "g05-007",
+    "g05-008",
+    "g05-009",
+    "g05-010",
+    "g05-012",
+    "g05-013",
+    "g05-014",
+    "g05-015",
+    "g05-016",
+    "g05-017",
+    "g05-020",
+    "g05-021",
+    "g05-022",
+    "g05-024",
+    "g05-025",
+    "g05-027",
+    "g05-028",
+    "g05-029",
+    "g05-031",
+    "g05-032",
+    "g05-034",
+    "g05-035",
+    "g05-036",
+    "g05-040",
+    "g05-041",
+    "g05-043",
+    "g05-044",
+    "g05-045",
+    "g05-047",
+    "g05-048",
+    "g05-049",
+    "g05-050",
+    "g05-051",
+    "g05-052",
+    "g05-053",
+    "g05-054",
+    "g05-055",
+    "g05-056",
+    "g05-057",
+    "g05-058",
+    "g05-059",
+    "g05-060",
+    "g05-061",
+    "g05-063",
+    "g05-064",
+    "g05-066",
+    "g05-068",
+    "g05-069",
+    "g05-070",
+    "g05-071",
+    "g05-074",
+    "g05-075",
+    "g05-076",
+    "g05-077",
+    "g05-078",
+    "g05-079",
+    "g05-080",
+    "g05-081",
+    "g05-082",
+    "g05-084",
+    "g05-085",
+    "g05-086",
+    "g05-087",
+    "g05-088",
+    "g05-089",
+    "g05-090",
+    "g05-092",
+    "g05-093",
+    "g05-094",
+    "g05-095",
+    "g05-096",
+    "g05-097",
+    "g05-098",
+    "g05-099",
+    "g05-100",
+    "g05-101",
+    "g05-103",
+    "g05-104",
+    "g05-105",
+    "g05-106"
+  ]
+}

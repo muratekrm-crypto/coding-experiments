@@ -1,0 +1,138 @@
+{
+  "id": "1943-06",
+  "title": { "en": "Before the Storm", "tr": "Fırtınadan Önce" },
+  "logline": {
+    "en": "An island surrenders to bombers, two giant armies mass around Kursk, Stalin's patience with his allies snaps, the last ghettos are destroyed — and riots and an earthquake strike far from the front.",
+    "tr": "Bir ada bombardıman uçaklarına teslim olur, iki dev ordu Kursk çevresinde toplanır, Stalin'in müttefiklerine sabrı taşar, son gettolar yok edilir — cepheden uzakta ise ayaklanmalar ve bir deprem yaşanır."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          { "name": { "en": "Pantelleria", "tr": "Pantelleria" }, "lon": 11.95, "lat": 36.83, "kind": "surrender" },
+          { "name": { "en": "Cologne", "tr": "Köln" }, "lon": 6.96, "lat": 50.94, "kind": "bombing" },
+          { "name": { "en": "Kursk", "tr": "Kursk" }, "lon": 36.19, "lat": 51.73, "kind": "battle" },
+          { "name": { "en": "Adapazarı", "tr": "Adapazarı" }, "lon": 30.4, "lat": 40.78, "kind": "city" },
+          { "name": { "en": "Detroit", "tr": "Detroit" }, "lon": -83.05, "lat": 42.33, "kind": "city" },
+          { "name": { "en": "Rendova", "tr": "Rendova" }, "lon": 157.3, "lat": -8.55, "kind": "landing" }
+        ],
+        "arrows": [
+          { "from": [10.6, 36.95], "to": [11.85, 36.84], "side": "allies" },
+          { "from": [160.0, -9.4], "to": [157.4, -8.6], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "JUNE 1943", "tr": "HAZİRAN 1943" },
+      "characters": [],
+      "action": "Markers light up across the globe — a small island off Sicily, a burning city on the Rhine, a quiet bulge in the Russian front, a Turkish valley, an American city and a Pacific shore.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "June 1943. The world holds its breath before the great battles of the summer.",
+          "tr": "Haziran 1943. Dünya, yazın büyük muharebelerinden önce nefesini tutmuş bekliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 11 June the island fortress of Pantelleria surrenders after weeks of bombing.",
+          "tr": "11 Haziran'da ada kalesi Pantelleria, haftalarca süren bombardımanın ardından teslim olur." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["lancaster", "b17"], "below": "city" },
+      "caption": { "en": "COLOGNE · 28–29 JUNE 1943", "tr": "KÖLN · 28–29 HAZİRAN 1943" },
+      "characters": ["pilot"],
+      "action": "A river of bombers crosses a night sky criss-crossed by searchlights; below, the twin spires of a cathedral stand black against a city in flames.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "10 June: the Allies order their bombers to destroy the Luftwaffe first — the key to invading France.",
+          "tr": "10 Haziran: Müttefik bombardıman uçaklarının ilk hedefi Luftwaffe olur — Fransa'nın anahtarı budur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Over the Ruhr and the Rhine the raids grow fiercer. In Cologne, more than 4,000 people die in one night.",
+          "tr": "Ruhr ve Ren üzerinde baskınlar şiddetlenir. Köln'de tek gecede 4.000'i aşkın insan ölür." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "command-tent", "region": "east-europe" },
+      "caption": { "en": "THE KURSK SALIENT · JUNE 1943", "tr": "KURSK ÇIKINTISI · HAZİRAN 1943" },
+      "characters": ["zhukov", "rokossovsky"],
+      "action": "Under a canvas roof lit by a paraffin lamp, Soviet commanders trace defensive belts on a map; outside, lines of soldiers and women with shovels dig trenches into the steppe at dusk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Around Kursk, soldiers and civilians dig belt after belt of trenches, ditches and minefields.",
+          "tr": "Kursk çevresinde askerler ve siviller kat kat siper, hendek ve mayın tarlası kazar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler postpones his attack again and again. Almost two million Soviet soldiers wait for it.",
+          "tr": "Hitler saldırısını tekrar tekrar erteler. Neredeyse iki milyon Sovyet askeri onu bekler." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "letter",
+        "text": { "en": "…THE PRESERVATION OF ITS CONFIDENCE IN ITS ALLIES, A CONFIDENCE WHICH IS BEING SUBJECTED TO SEVERE STRESS.",
+                  "tr": "…MÜTTEFİKLERİNE DUYDUĞU GÜVENİN KORUNMASI; BU GÜVEN AĞIR BİR SINAVDAN GEÇMEKTEDİR." } },
+      "caption": { "en": "MOSCOW — LONDON · 24 JUNE 1943", "tr": "MOSKOVA — LONDRA · 24 HAZİRAN 1943" },
+      "characters": ["stalin", "churchill"],
+      "action": "In the Kremlin, Stalin signs a letter under a green-shaded lamp; days later Churchill reads it at the window of Downing Street, his cigar gone cold.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Told there will be no invasion of France before 1944, Stalin writes to Churchill:",
+          "tr": "Fransa'ya 1944'ten önce çıkarma yapılmayacağını öğrenen Stalin, Churchill'e yazar:" },
+        { "speaker": "stalin", "type": "document", "sourceIds": ["g08-151", "g08-106"],
+          "en": "… it is a question here not just of the disappointment of the Soviet Government,",
+          "tr": "… burada söz konusu olan yalnızca Sovyet hükümetinin hayal kırıklığı değil," },
+        { "speaker": "stalin", "type": "document", "sourceIds": ["g08-151", "g08-106"],
+          "en": "but of the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
+          "tr": "müttefiklerine duyduğu güvenin korunmasıdır; bu güven ağır bir sınavdan geçmektedir." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "rails" },
+      "caption": { "en": "THE OCCUPIED EAST · JUNE 1943", "tr": "İŞGAL ALTINDAKİ DOĞU · HAZİRAN 1943" },
+      "characters": [],
+      "action": "Empty rails lead into a grey birch forest; abandoned suitcases stand in a silent row beside the track.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the occupied East, Himmler orders the last ghettos destroyed.",
+          "tr": "İşgal altındaki Doğu'da Himmler son gettoların yok edilmesini emreder." },
+        { "speaker": "himmler", "type": "document", "sourceIds": ["g08-076", "g08-075"],
+          "en": "I order that all Jews still remaining in ghettos in the Ostland area be collected in concentration camps.",
+          "tr": "Ostland bölgesindeki gettolarda hâlâ bulunan bütün Yahudilerin toplama kamplarında toplanmasını emrediyorum." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 30 June an SS report from Galicia counts 434,329 Jews ‘evacuated’ — deported and murdered.",
+          "tr": "30 Haziran'da Galiçya'dan gelen bir SS raporu 434.329 Yahudi'yi “tahliye edilmiş” sayar — sürülüp katledilmiş." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "riot", "city": "generic" },
+      "caption": { "en": "DETROIT · 20–22 JUNE 1943", "tr": "DETROIT · 20–22 HAZİRAN 1943" },
+      "characters": ["crowd", "civilian_man"],
+      "action": "Overturned cars and broken shop windows line a hot night street; army trucks roll in under the streetlights as a crowd scatters.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Detroit. Race riots tear through the ‘arsenal of democracy’.",
+          "tr": "Detroit. Irk ayaklanmaları “demokrasinin cephaneliği”ni kasıp kavurur." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "34 people die, 25 of them Black, before federal troops restore order.",
+          "tr": "Federal birlikler düzeni sağlayana kadar 34 kişi ölür; 25'i Siyahtır." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "generic", "state": "ruins", "time": "dawn" },
+      "caption": { "en": "ADAPAZARI–HENDEK, TURKEY · 20 JUNE 1943", "tr": "ADAPAZARI–HENDEK · 20 HAZİRAN 1943" },
+      "characters": ["civilian_woman", "soldier_tr"],
+      "action": "Dust hangs over collapsed houses in a small Anatolian town at dawn; Turkish soldiers and villagers dig through rubble while a mosque's minaret still stands.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "20 June. An earthquake strikes Adapazarı and Hendek in north-western Turkey. Several hundred people die.",
+          "tr": "20 Haziran. Türkiye'nin kuzeybatısında Adapazarı ve Hendek'i bir deprem vurur. Birkaç yüz kişi ölür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Neutral Turkey resists Allied pressure to join the war — and keeps selling chromite to Germany.",
+          "tr": "Tarafsız Türkiye, savaşa girmesi için yapılan Müttefik baskısına direnir — ve Almanya'ya krom satmayı sürdürür." }
+      ]
+    }
+  ],
+  "sourceIds": ["g08-151", "g08-106", "g08-076", "g08-075", "g08-152", "g08-183", "g08-147", "g08-063", "g08-107", "g08-108", "g08-086"]
+}

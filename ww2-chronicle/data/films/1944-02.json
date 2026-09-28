@@ -1,0 +1,380 @@
+{
+ "id": "1944-02",
+ "title": {
+  "en": "Hammer Blows",
+  "tr": "Balyoz Darbeleri"
+ },
+ "logline": {
+  "en": "Bombs fall on an ancient abbey and on German aircraft factories, trapped armies flee through the snow, whole nations are deported—and in Anatolia the earth itself breaks open.",
+  "tr": "Bombalar kadim bir manastıra ve Alman uçak fabrikalarına yağar, kuşatılan ordular karın içinden kaçar, bütün halklar sürülür; Anadolu'da ise toprağın kendisi yarılır."
+ },
+ "newCharacters": [
+  {
+   "id": "ketin",
+   "name": {
+    "en": "İhsan Ketin",
+    "tr": "İhsan Ketin"
+   },
+   "look": "Turkish geologist of about thirty; slim, dark hair combed back, intent and serious expression; 1940s tweed field jacket over an open-collared shirt, canvas rucksack, geological hammer and a field notebook in hand."
+  },
+  {
+   "id": "primo_levi",
+   "name": {
+    "en": "Primo Levi",
+    "tr": "Primo Levi"
+   },
+   "look": "Slight Italian man of 24; thin face, high forehead, dark wavy hair, dark watchful eyes; worn civilian jacket over a knitted sweater, no hat."
+  }
+ ],
+ "scenes": [
+  {
+   "kit": "map",
+   "params": {
+    "region": "world",
+    "markers": [
+     {
+      "name": {
+       "en": "Korsun",
+       "tr": "Korsun"
+      },
+      "lon": 31.26,
+      "lat": 49.42,
+      "kind": "battle"
+     },
+     {
+      "name": {
+       "en": "Monte Cassino",
+       "tr": "Monte Cassino"
+      },
+      "lon": 13.81,
+      "lat": 41.49,
+      "kind": "bombing"
+     },
+     {
+      "name": {
+       "en": "Grozny",
+       "tr": "Grozni"
+      },
+      "lon": 45.69,
+      "lat": 43.32,
+      "kind": "city"
+     },
+     {
+      "name": {
+       "en": "Bolu–Gerede",
+       "tr": "Bolu-Gerede"
+      },
+      "lon": 31.9,
+      "lat": 40.8,
+      "kind": "city"
+     },
+     {
+      "name": {
+       "en": "Kwajalein",
+       "tr": "Kwajalein"
+      },
+      "lon": 167.73,
+      "lat": 9.19,
+      "kind": "landing"
+     },
+     {
+      "name": {
+       "en": "Truk",
+       "tr": "Truk"
+      },
+      "lon": 151.85,
+      "lat": 7.42,
+      "kind": "bombing"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       172.98,
+       1.42
+      ],
+      "to": [
+       167.73,
+       9.19
+      ],
+      "side": "allies"
+     },
+     {
+      "from": [
+       167.73,
+       9.19
+      ],
+      "to": [
+       162.3,
+       11.5
+      ],
+      "side": "allies"
+     },
+     {
+      "from": [
+       160.0,
+       9.0
+      ],
+      "to": [
+       151.85,
+       7.42
+      ],
+      "side": "allies"
+     },
+     {
+      "from": [
+       31.4,
+       49.3
+      ],
+      "to": [
+       30.9,
+       49.2
+      ],
+      "side": "axis"
+     }
+    ]
+   },
+   "caption": {
+    "en": "THE WORLD AT WAR · FEBRUARY 1944",
+    "tr": "SAVAŞTAKİ DÜNYA · ŞUBAT 1944"
+   },
+   "characters": [],
+   "action": "The camera sweeps from the snowbound Ukrainian steppe, where a small German arrow wriggles out of a closing ring, across the globe to blue Pacific atolls where American arrows leap from island to island.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "At Korsun, trapped Germans break out through a snowstorm, leaving their guns and wounded behind.",
+     "tr": "Korsun'da kuşatılan Almanlar bir kar fırtınasında çemberi yarar; toplarını ve yaralılarını geride bırakırlar."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In the Pacific, Americans take Kwajalein and wreck Truk, Japan's great fleet base.",
+     "tr": "Pasifik'te Amerikalılar Kwajalein'i alır ve Japonya'nın büyük donanma üssü Truk'u enkaza çevirir."
+    }
+   ]
+  },
+  {
+   "kit": "air",
+   "params": {
+    "type": "bomber-stream",
+    "aircraft": [
+     "b17",
+     "b24",
+     "p51",
+     "bf109"
+    ],
+    "below": "clouds"
+   },
+   "caption": {
+    "en": "OVER GERMANY · 'BIG WEEK' · 20–25 FEBRUARY 1944",
+    "tr": "ALMANYA ÜZERİ · \"BÜYÜK HAFTA\" · 20-25 ŞUBAT 1944"
+   },
+   "characters": [
+    "pilot"
+   ],
+   "action": "Contrails of hundreds of bombers streak a cold blue sky; silver Mustangs peel away from the formation and dive on climbing German fighters.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "American fighters are ordered off close escort: hunt down the German fighters and destroy them.",
+     "tr": "Amerikan avcılarına yakın refakati bırakma emri verilir: Alman avcılarını bulup yok edin."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "In six days the Americans lose over 200 bombers. The Luftwaffe loses pilots it can never replace.",
+     "tr": "Altı günde Amerikalılar 200'den fazla bombardıman uçağı yitirir. Luftwaffe ise yerine konamayacak pilotlar kaybeder."
+    }
+   ]
+  },
+  {
+   "kit": "battle",
+   "params": {
+    "terrain": "mountains",
+    "units": [
+     "artillery",
+     "infantry"
+    ],
+    "side": "allies",
+    "time": "day",
+    "weather": "smoke"
+   },
+   "caption": {
+    "en": "MONTE CASSINO · 15 FEBRUARY 1944",
+    "tr": "MONTE CASSİNO · 15 ŞUBAT 1944"
+   },
+   "characters": [
+    "soldier_uk",
+    "soldier_us"
+   ],
+   "action": "Soldiers on a frozen hillside look up as the great white abbey on the summit vanishes in towers of smoke and dust; when the smoke thins, only jagged walls remain.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Some 230 Allied bombers destroy the 1,400-year-old abbey. Civilians sheltering inside die.",
+     "tr": "Yaklaşık 230 Müttefik bombardıman uçağı 1.400 yıllık manastırı yıkar. İçeriye sığınan siviller ölür."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "No German troops were inside. Now German paratroopers turn the ruins into a fortress.",
+     "tr": "İçeride Alman askeri yoktu. Şimdi Alman paraşütçüleri harabeleri bir kaleye çevirir."
+    },
+    {
+     "speaker": "clark",
+     "type": "quote",
+     "sourceIds": [
+      "g10-090"
+     ],
+     "en": "…a tactical military mistake of the first magnitude. It only made our job more difficult…",
+     "tr": "…birinci derecede bir taktik askerî hata. İşimizi yalnızca daha da zorlaştırdı…"
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "snowfield"
+   },
+   "caption": {
+    "en": "CHECHNYA AND INGUSHETIA · 23 FEBRUARY 1944",
+    "tr": "ÇEÇENYA VE İNGUŞETYA · 23 ŞUBAT 1944"
+   },
+   "characters": [],
+   "action": "Dawn over empty mountain villages under snow; doors stand open, a child's shoe lies in the snow, and a long line of footprints leads down towards a railway line.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Red Army Day. At dawn, troops surround Chechen and Ingush villages. Whole peoples are accused of treason.",
+     "tr": "Kızıl Ordu Günü. Şafakta askerler Çeçen ve İnguş köylerini çevirir. Bütün halklar ihanetle suçlanır."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "About half a million people are sent east in freight wagons. Tens of thousands will not survive.",
+     "tr": "Yarım milyon kadar insan yük vagonlarıyla doğuya gönderilir. On binlercesi hayatta kalamayacaktır."
+    }
+   ]
+  },
+  {
+   "kit": "memorial",
+   "params": {
+    "motif": "rails"
+   },
+   "caption": {
+    "en": "FOSSOLI, ITALY · 22 FEBRUARY 1944",
+    "tr": "FOSSOLİ, İTALYA · 22 ŞUBAT 1944"
+   },
+   "characters": [],
+   "action": "Empty rails run north through a misty plain; a single lamp burns beside the track, and words appear slowly in the fog.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "A train leaves Fossoli for Auschwitz with about 650 Jews. Among them is a young chemist, Primo Levi.",
+     "tr": "Fossoli'den Auschwitz'e yaklaşık 650 Yahudiyi taşıyan bir tren kalkar. İçlerinde genç bir kimyager vardır: Primo Levi."
+    },
+    {
+     "speaker": "primo_levi",
+     "type": "quote",
+     "sourceIds": [
+      "g10-080"
+     ],
+     "en": "Consider if this is a man / Who works in the mud / Who does not know peace",
+     "tr": "Düşünün, insan mıdır bu / Çamurun içinde çalışan / Huzur nedir bilmeyen"
+    },
+    {
+     "speaker": "primo_levi",
+     "type": "quote",
+     "sourceIds": [
+      "g10-080"
+     ],
+     "en": "Who fights for a scrap of bread / Who dies because of a yes or a no.",
+     "tr": "Yarım ekmek için dövüşen / Bir evet ya da bir hayır yüzünden ölen."
+    }
+   ]
+  },
+  {
+   "kit": "city",
+   "params": {
+    "city": "generic",
+    "state": "ruins",
+    "time": "dawn"
+   },
+   "caption": {
+    "en": "BOLU–GEREDE, TURKEY · 1 FEBRUARY 1944",
+    "tr": "BOLU-GEREDE, TÜRKİYE · 1 ŞUBAT 1944"
+   },
+   "characters": [
+    "civilian_man",
+    "civilian_woman",
+    "soldier_tr"
+   ],
+   "action": "Snow on collapsed timber-and-mud-brick houses in a mountain town; villagers and Turkish soldiers dig with bare hands and shovels while smoke rises from broken chimneys.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "An earthquake levels towns and villages between Bolu and Gerede. Nearly 4,000 people die.",
+     "tr": "Bir deprem Bolu ile Gerede arasındaki kasabaları ve köyleri yerle bir eder. Yaklaşık 4.000 kişi ölür."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "It is the fourth great shock on the same fault since Erzincan in 1939.",
+     "tr": "Bu, 1939'daki Erzincan depreminden bu yana aynı fay üzerindeki dördüncü büyük sarsıntıdır."
+    }
+   ]
+  },
+  {
+   "kit": "portrait",
+   "params": {
+    "light": "lamp",
+    "background": "map"
+   },
+   "caption": {
+    "en": "ISTANBUL · THE 1940s",
+    "tr": "İSTANBUL · 1940'LAR"
+   },
+   "characters": [
+    "ketin"
+   ],
+   "action": "By lamplight a young geologist traces a long red line across a map of Anatolia, marking four ruptures one after another from east to west.",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Geologist İhsan Ketin studies the broken ground left by the quakes of 1939–1944.",
+     "tr": "Jeolog İhsan Ketin, 1939-1944 depremlerinin kırdığı toprakları inceler."
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "He shows they belong to one great fault. Today we call it the North Anatolian Fault.",
+     "tr": "Bunların tek bir büyük faya ait olduğunu gösterir. Bugün ona Kuzey Anadolu Fayı diyoruz."
+    }
+   ]
+  }
+ ],
+ "sourceIds": [
+  "g10-020",
+  "g10-022",
+  "g10-048",
+  "g10-047",
+  "g10-075",
+  "g10-077",
+  "g10-073",
+  "g10-090",
+  "g10-063",
+  "g10-064",
+  "g10-080",
+  "g10-068",
+  "g10-069",
+  "g10-070"
+ ]
+}

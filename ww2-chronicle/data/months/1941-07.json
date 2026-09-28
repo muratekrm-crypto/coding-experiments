@@ -1,0 +1,738 @@
+{
+  "id": "1941-07",
+  "year": 1941,
+  "month": 7,
+  "theaters": [
+    "europe-east",
+    "europe-north",
+    "holocaust",
+    "home-front",
+    "diplomacy",
+    "southeast-asia",
+    "china",
+    "mediterranean",
+    "balkans",
+    "atlantic",
+    "turkey"
+  ],
+  "en": {
+    "title": "“Brothers and Sisters”: The Soviet Union Fights for Its Life",
+    "dek": "Stalin rallies a stunned nation as German armies drive on Smolensk and Leningrad, killing squads murder Jews behind the front, and Japan's move south provokes an American freeze.",
+    "summary": [
+      "In July 1941 the German invasion of the Soviet Union, launched on 22 June, was still racing forward. On 3 July Joseph Stalin broke his public silence with a radio speech that began “Comrades! Citizens! Brothers and sisters!” and called for a merciless people's war. German generals believed victory was near: Army Group Centre crossed the Dnieper, entered Smolensk on 16 July and trapped several Soviet armies around the city. Yet the Red Army kept counter-attacking, and the Battle of Smolensk dragged on for weeks, costing the Germans time, tanks and men. In the north, German panzers came within about 100 km of Leningrad; in the south they drove deep into Ukraine.",
+      "Behind the front, another war was under way. SS killing squads (Einsatzgruppen), police battalions and local collaborators murdered tens of thousands of Jews, at first mostly men, and in Jedwabne Polish neighbours massacred the town's Jews on 10 July. On 31 July Hermann Göring authorised Reinhard Heydrich to prepare a “complete solution of the Jewish question” across German-ruled Europe. The war also widened diplomatically. Britain and the USSR signed a mutual-assistance agreement on 12 July, and after Japan moved troops into southern French Indochina, the United States froze Japanese assets on 26 July — a step towards the oil embargo that would push Tokyo towards war. Turkey, bound by a new friendship treaty with Germany yet still allied to Britain, watched anxiously as the fighting rolled towards the Black Sea and the Caucasus."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-07-01",
+        "text": "German Army Group North captures Riga, the capital of Latvia, as its panzers push north-east towards Leningrad."
+      },
+      {
+        "date": "1941-07-02",
+        "text": "An Imperial Conference in Tokyo decides to occupy southern French Indochina even at the risk of war with Britain and the United States, while keeping open the option of attacking the USSR if it collapses."
+      },
+      {
+        "date": "1941-07-03",
+        "text": "Stalin addresses the Soviet people by radio for the first time since the invasion, calling for a “patriotic war”, partisan resistance and the destruction of everything the enemy could use."
+      },
+      {
+        "date": "1941-07-03",
+        "text": "General Franz Halder, chief of the German Army General Staff, writes in his diary that the Russian campaign has probably been won “in the space of two weeks”."
+      },
+      {
+        "date": "1941-07-07",
+        "text": "US Marines land in Iceland to take over its defence from British troops, extending America's reach into the North Atlantic."
+      },
+      {
+        "date": "1941-07-07",
+        "text": "Communist-led fighters begin an armed uprising against the German occupiers in western Serbia, at the village of Bela Crkva."
+      },
+      {
+        "date": "1941-07-08",
+        "text": "Halder records in his diary Hitler's firm intention to level Moscow and Leningrad to the ground."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "In Jedwabne, in north-eastern Poland, Polish townspeople, encouraged by the German occupiers, murder most of the town's Jewish inhabitants."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "Army Group Centre's panzer groups push across the Dnieper and Dvina rivers; Soviet historians date the start of the Battle of Smolensk to this day."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "Finland's Karelian Army opens its offensive north of Lake Ladoga, aiming to recover the lands lost to the USSR in 1940."
+      },
+      {
+        "date": "1941-07-12",
+        "text": "In the Kremlin, Britain and the Soviet Union sign an agreement for joint action: mutual help of all kinds and no separate peace with Germany."
+      },
+      {
+        "date": "1941-07-13",
+        "text": "An uprising breaks out in Montenegro against the Italian occupation; within days insurgents control much of the country."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "The armistice of Acre ends the British and Free French campaign against Vichy French forces in Syria and Lebanon."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "Near Orsha, a battery of new Soviet multiple rocket launchers — soon nicknamed “Katyusha” — fires its first salvo in combat."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "At Soltsy, south-west of Lake Ilmen, a Soviet counterattack mauls Erich von Manstein's panzer corps and holds up the drive on Leningrad for several days."
+      },
+      {
+        "date": "1941-07-16",
+        "text": "German troops enter Smolensk, about 370 km from Moscow. At his headquarters, Hitler sets out to his top officials how the conquered East is to be ruled and exploited."
+      },
+      {
+        "date": "1941-07-17",
+        "text": "Alfred Rosenberg is appointed Reich Minister for the Occupied Eastern Territories, while “police security” there is placed in the hands of Himmler's SS."
+      },
+      {
+        "date": "1941-07-18",
+        "text": "Prince Fumimaro Konoe forms a new Japanese cabinet without the pro-Axis foreign minister Yōsuke Matsuoka."
+      },
+      {
+        "date": "1941-07-18",
+        "text": "In his first personal message to Churchill, Stalin asks for a second front in northern France and in the Arctic."
+      },
+      {
+        "date": "1941-07-19",
+        "text": "Hitler's Directive No. 33 orders armour from Army Group Centre to turn north towards Leningrad and south into Ukraine once the Smolensk battle is won."
+      },
+      {
+        "date": "1941-07-21",
+        "text": "The Luftwaffe carries out its first air raid on Moscow, on the night of 21–22 July — the first of many that summer and autumn."
+      },
+      {
+        "date": "1941-07-22",
+        "text": "General Dmitry Pavlov, the former commander of the Western Front, and several of his generals are executed, blamed for the June disasters."
+      },
+      {
+        "date": "1941-07-26",
+        "text": "The United States freezes all Japanese assets and Britain follows; General Douglas MacArthur is recalled to active duty to command the new US Army Forces in the Far East."
+      },
+      {
+        "date": "1941-07-26",
+        "text": "Italian naval commandos in small assault boats attack Malta's Grand Harbour before dawn; the raid fails with heavy losses."
+      },
+      {
+        "date": "1941-07-28",
+        "text": "Japanese troops begin landing in southern French Indochina, gaining air and naval bases within striking range of Malaya, Singapore and the Dutch East Indies."
+      },
+      {
+        "date": "1941-07-29",
+        "text": "Stalin removes General Georgy Zhukov as Chief of the General Staff after Zhukov advises abandoning Kiev to save its defenders."
+      },
+      {
+        "date": "1941-07-30",
+        "text": "In London, the Polish government-in-exile and the USSR sign the Sikorski–Maisky Agreement, restoring relations and providing for a Polish army on Soviet soil."
+      },
+      {
+        "date": "1941-07-30",
+        "text": "Hitler's Directive No. 34 puts Army Group Centre on the defensive to rest and refit; in the Kremlin, Roosevelt's envoy Harry Hopkins begins two days of talks with Stalin."
+      },
+      {
+        "date": "1941-07-31",
+        "text": "Hermann Göring authorises Reinhard Heydrich to prepare a “complete solution of the Jewish question” in German-controlled Europe."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Smolensk: The Blitzkrieg Meets a Wall of Men",
+        "paragraphs": [
+          "By early July the first great encirclement battle of the campaign was over. Around Białystok and Minsk, German pincers had trapped much of the Soviet Western Front, and Germany claimed more than 300,000 prisoners. Stalin put Marshal Semyon Timoshenko in charge of the shattered front and threw fresh armies from the interior into the gap. Army Group Centre, led by Field Marshal Fedor von Bock, now aimed at the “Smolensk gate” — the corridor of land between the upper Dvina and Dnieper rivers through which invaders since Napoleon had marched on Moscow. Its two panzer groups, under Heinz Guderian and Hermann Hoth, crossed the rivers from 10 July, hoping to encircle the defenders once again.",
+          "On 16 July German motorised infantry fought their way into Smolensk, about 370 km from Moscow. The panzers raced around the city to close a ring behind the Soviet 16th, 19th and 20th Armies. But the trap stayed half-open for days, and many soldiers escaped east across the Dnieper. Soviet commanders such as Mikhail Lukin and Konstantin Rokossovsky fought stubbornly, and Timoshenko launched repeated counterattacks from the east against the German spearheads. Guderian's troops seized the town of Yelnya, a bridgehead pointing towards Moscow, around 20 July, and then had to defend it for weeks under heavy fire. The pocket was destroyed in early August, but fighting around Smolensk went on into September.",
+          "The Red Army paid a terrible price. Figures compiled later from Soviet archives put its losses in the Smolensk battle (10 July – 10 September) at about 486,000 dead, missing and captured, and some 274,000 wounded and sick. Yet the German army was also being worn down. Its panzer divisions had lost many tanks to combat and breakdowns; supplies had to travel hundreds of kilometres along dusty dirt roads and a Soviet railway system built to a wider gauge; and the infantry marched until they dropped. On 14 July, near Orsha, the Red Army fired its first salvo from a new rocket launcher, soon nicknamed “Katyusha”, which became a symbol of Soviet resistance.",
+          "The optimism in German headquarters faded quickly. On 3 July Halder had written that the campaign was probably already won; by the end of the month he and his colleagues were arguing with Hitler about what to do next. Hitler's Directive No. 33 of 19 July ordered part of Army Group Centre's armour to turn north towards Leningrad and south into Ukraine, while the infantry pressed on towards Moscow. Army commanders protested that Moscow — the heart of the Soviet state and the hub of its railways — should come first. On 30 July Directive No. 34 put Army Group Centre on the defensive so that its exhausted units could rest; the decision about the next step was postponed."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "The Road to Leningrad and the Finnish Front",
+        "paragraphs": [
+          "In the north, Field Marshal Wilhelm von Leeb's Army Group North swept through the Baltic states, which the USSR had annexed only a year earlier. Riga fell on 1 July, and the tanks of the 4th Panzer Group pushed through Ostrov and Pskov towards Leningrad, the former Russian capital and the Soviet Union's second city. By mid-July German spearheads had reached the Luga River, roughly 100 km from the city. There the advance stalled. The Soviet counterattack at Soltsy (14–18 July) caught Manstein's panzer corps strung out and exposed, and the Germans needed weeks to bring up infantry and supplies before resuming their offensive in August.",
+          "Leningrad used the pause to prepare. Hundreds of thousands of civilians, most of them women and teenagers, dug anti-tank ditches and trenches along the Luga line and around the city. Factory workers and students were enrolled in hastily formed people's militia divisions (opolchenie) and sent into battle with little training and few weapons; many of them died in their first weeks at the front. The city's leaders, Communist Party chief Andrei Zhdanov and Marshal Kliment Voroshilov, called for defence to the last man. Hitler, for his part, had no intention of accepting a surrender: on 8 July Halder noted the Führer's firm decision to level both Moscow and Leningrad to the ground.",
+          "Finland, which had lost territory to the USSR in the Winter War of 1939–40, had joined the German attack at the end of June; the Finns called it the Continuation War. On 10 July Marshal Carl Gustaf Mannerheim's Karelian Army attacked north of Lake Ladoga and within days reached the lake's shores, splitting the Soviet defenders. Further north, German and Finnish troops advancing from northern Finland and occupied Norway tried to reach the port of Murmansk and the railway linking it to central Russia, but the attack bogged down in the tundra on the Litsa River. Murmansk, and later Archangel, would remain open as gateways for Allied aid."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Murder Behind the Lines",
+        "paragraphs": [
+          "The German invasion was planned as a “war of annihilation” against “Jewish Bolshevism”. Behind the advancing armies came four Einsatzgruppen — mobile SS and police units of about 3,000 men in all, labelled A to D — together with battalions of the Order Police and, from late July, brigades of the Waffen-SS under Himmler's direct command. On 2 July Reinhard Heydrich listed in writing the categories of people to be killed, among them Communist officials and “Jews in party and state positions”. In practice the killing squads murdered Jewish men of military age in town after town, while army units often helped with transport, guards and information.",
+          "In many places the murders began with pogroms. In Lviv, in the first days of July and again in late July, nationalist militias and crowds attacked the Jewish population, killing thousands; in Kaunas, Lithuanian partisans, encouraged by the newly arrived Einsatzgruppe A, had carried out massacres at the end of June. In Romania, the Iași pogrom at the turn of June and July cost the lives of more than 13,000 Jews, and Romanian and German troops then murdered Jews across Bessarabia and northern Bukovina. Near Vilnius, the forest of Ponary (Paneriai) became a killing site in July. German units encouraged such violence, which they could present as the “spontaneous” anger of the local population.",
+          "One of the most notorious massacres took place in Jedwabne, a small town in north-eastern Poland. On 10 July, with German police present and encouraging them, a group of Polish townspeople rounded up their Jewish neighbours and murdered them — men, women and children. Days earlier, a similar massacre had taken place in nearby Radziłów. For decades the crime was blamed on the Germans alone. In 2000–01 the historian Jan T. Gross revealed the role of the Polish perpetrators and put the number of victims at about 1,600; a later investigation by Poland's Institute of National Remembrance counted at least 340. In 2001 Poland's president publicly apologised.",
+          "Hitler's own vision of the conquered East was spelled out at a meeting on 16 July with Göring, Rosenberg, Field Marshal Wilhelm Keitel and other leaders. According to notes taken by Martin Bormann, head of the Nazi Party Chancellery, Hitler said that Germany would never leave the newly won territories and must rule, administer and exploit them. He welcomed Stalin's call for partisan war because, he said, it would give Germany the chance to destroy anyone who opposed it. The next day Rosenberg became Minister for the Occupied Eastern Territories, but the SS and police under Himmler kept control of “security” — in effect, of the killing.",
+          "On 31 July Hermann Göring, Hitler's designated successor, signed a short letter to Heydrich. It charged him with making all necessary preparations, “in regard to organizational and financial matters”, for a “complete solution of the Jewish question in the German sphere of influence in Europe”, and asked him for an overall plan for the “final solution”. The letter had most likely been drafted in Heydrich's own office. Historians disagree about its meaning: some see it as a commission to plan the murder of all European Jews; others as authority for a vast deportation scheme that turned into genocide only in the following months. Either way, it widened Heydrich's mandate from the occupied East to the whole continent."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "The Soviet Union Mobilises for Total War",
+        "paragraphs": [
+          "For eleven days after the invasion Stalin said nothing in public; it was Foreign Commissar Vyacheslav Molotov who had announced the war on 22 June. On 3 July Stalin finally spoke by radio. His slow, heavily accented voice was carried by loudspeakers in city squares and factories across the country. Addressing his listeners as “brothers and sisters” — words never before heard from him — he admitted that the enemy had seized large areas, called the conflict a “patriotic war” of the whole people, and demanded that nothing useful be left to the invader: rolling stock, grain and fuel were to be evacuated or destroyed. Behind the German lines, he said, partisan units must be formed.",
+          "The state was reorganised for war. A State Defence Committee (GKO), chaired by Stalin, had been created on 30 June to direct the entire war effort. On 16 July political commissars regained equal authority with military commanders, and on 19 July Stalin made himself People's Commissar of Defence. Fear remained a tool of command: General Dmitry Pavlov, blamed for the collapse of the Western Front, was tried and executed on 22 July together with several of his officers. At the same time millions of reservists were called up, and new divisions were formed and rushed to the front — often with little training, but in numbers the Germans had never expected.",
+          "One of the war's greatest feats of organisation began in these weeks: the evacuation of industry. Under an Evacuation Council set up in June, whole factories were dismantled, loaded onto trains together with their workers and families, and moved to the Volga region, the Urals, Siberia and Central Asia. Between July and November 1941 more than 1,500 industrial enterprises were moved east. The work was chaotic and often desperate, and much equipment was lost on the way. But by 1942 many of the relocated plants were back in production, turning out tanks, aircraft and shells far beyond the reach of German armies.",
+          "The war also reached Moscow itself. On the night of 21–22 July the Luftwaffe carried out its first air raid on the Soviet capital, the first of many that summer and autumn. Muscovites took shelter in the deep stations of the metro, and volunteers stood watch on rooftops. Posters, songs and newspapers mobilised patriotism — increasingly Russian patriotism, not only Communist ideology. For Stalin, the war also struck close to home: his elder son, Yakov Dzhugashvili, an artillery officer, was captured by the Germans in mid-July near Vitebsk. He would die in a German concentration camp in 1943."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "An Unlikely Alliance: London, Moscow and Washington",
+        "paragraphs": [
+          "When Germany attacked the USSR, Winston Churchill — a lifelong anti-Communist — at once promised Britain's help, arguing that anyone who fought Hitler was Britain's ally. On 12 July the British ambassador, Sir Stafford Cripps, and the Soviet foreign commissar, Vyacheslav Molotov, signed a short agreement in the Kremlin in Stalin's presence. The two governments promised each other “assistance and support of all kinds” in the war against Hitlerite Germany, and undertook not to negotiate or conclude an armistice or peace except by mutual agreement. It was the first formal step towards the “Grand Alliance” of Britain, the Soviet Union and, later, the United States.",
+          "Stalin wanted more than words. In his first personal message to Churchill, on 18 July, he asked for a second front in northern France and in the Arctic to draw German forces away from the East. Churchill replied that a landing in France was impossible with Britain's resources, but promised supplies and naval action in the north. On 30 July British carrier aircraft struck the German-held ports of Kirkenes in Norway and Petsamo in Finland, suffering heavy losses. The question of the second front — when the Western Allies would land in force in Europe — would strain relations between Moscow and its partners for almost three years.",
+          "The new alliance forced awkward reconciliations. Poland's government-in-exile in London, led by General Władysław Sikorski, now had to deal with the state that had invaded eastern Poland in 1939 and deported hundreds of thousands of its citizens. Under British pressure, Sikorski and the Soviet ambassador Ivan Maisky signed an agreement on 30 July. Moscow declared the 1939 Soviet–German treaties on the partition of Poland invalid, promised an “amnesty” for Polish citizens held in the USSR and agreed to the creation of a Polish army on Soviet soil. But the future border was left open, and several Polish ministers resigned in protest.",
+          "The United States, though still neutral, was drawing closer to the war. Under the Lend-Lease Act of March 1941, for which Congress had first voted 7 billion dollars, American weapons, food and raw materials were now flowing to Britain. On 7 July US Marines landed in Iceland to relieve the British garrison, and the US Navy began escorting American and Icelandic shipping to the island. President Franklin D. Roosevelt's closest adviser, Harry Hopkins, flew from London to Moscow, where he met Stalin on 30 and 31 July. Stalin gave him a list of urgent needs — anti-aircraft guns, aluminium for aircraft, fuel and rifles — and Hopkins came away convinced that the USSR would hold out and deserved American aid."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japan Moves South, America Freezes",
+        "paragraphs": [
+          "Germany's attack on the USSR presented Japan with a choice. Foreign Minister Yōsuke Matsuoka, who had signed a neutrality pact with Moscow only in April, now urged an attack on the Soviet Far East. The army and navy leaders preferred to exploit the moment in the south, where the oil, rubber and tin of Southeast Asia beckoned. On 2 July an Imperial Conference held in the presence of Emperor Hirohito decided on a southward advance, beginning with the occupation of southern French Indochina, and declared that Japan would not be deterred by the possibility of war with Britain and the United States. At the same time the army began a large build-up in Manchuria, ready to strike the USSR if it collapsed.",
+          "Matsuoka's erratic diplomacy had become an embarrassment. Prime Minister Prince Fumimaro Konoe resigned with his whole cabinet on 16 July and formed a new government two days later without him; Admiral Teijirō Toyoda became foreign minister. Under heavy pressure, Vichy France, which still governed Indochina, agreed to let Japanese forces use bases in the south. From 28 July Japanese troops landed near Saigon and occupied airfields and the great natural harbour of Cam Ranh Bay. From there, Japanese bombers and warships could reach British Malaya and Singapore, the American-ruled Philippines and the oil fields of the Dutch East Indies.",
+          "Washington was not surprised. American codebreakers had broken Japan's diplomatic cipher, and their decrypts — known as “Magic” — revealed Tokyo's plans. On 24 July Roosevelt offered the Japanese ambassador a way out: if Japan pulled back, Indochina could be neutralised and Japan assured access to its resources. Tokyo did not take up the offer. On 26 July Roosevelt froze all Japanese assets in the United States, so that no trade could take place without government licences; Britain and the Dutch authorities followed. The same day, Roosevelt placed the Philippine army under American command and recalled General Douglas MacArthur to lead the new US Army Forces in the Far East.",
+          "The freeze struck at Japan's most dangerous weakness. Japan imported most of its oil, the great majority of it from the United States, and its navy could not operate for long without it. In the following weeks the freeze hardened into a near-total embargo, and Japanese leaders began to argue that the country must either give in to American demands — above all, to leave China — or seize the oil of the Dutch East Indies by force before its reserves ran out. Meanwhile in China, Japanese aircraft continued to bomb the wartime capital Chongqing, and the first pilots of the American Volunteer Group, later famous as the “Flying Tigers”, arrived in Burma to train for the defence of China."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Syria, Tobruk, Malta — and Balkan Uprisings",
+        "paragraphs": [
+          "In the Middle East, General Sir Claude Auchinleck took over as British commander-in-chief on 5 July, exchanging posts with General Sir Archibald Wavell, who went to India. Auchinleck inherited a victory in Syria: after five weeks of bitter fighting between British, Australian, Indian and Free French troops and the forces of Vichy France, an armistice was signed at Acre on 14 July. Most Vichy soldiers chose repatriation to France rather than joining General Charles de Gaulle's Free French, and de Gaulle was furious at the generous British terms. For Turkey the outcome mattered: Syria and Iraq, on its southern border, were now under British control.",
+          "In Libya, the port of Tobruk remained besieged by Erwin Rommel's German and Italian forces, as it had been since April. Its garrison, built around the Australian 9th Division, held out under air attack and artillery fire, supplied at night by British destroyers and small ships making the dangerous run from Alexandria. Both sides spent the summer building up strength for new offensives. At sea, the Royal Navy fought a large convoy through to Malta in late July (Operation Substance), and on 26 July Italian naval commandos in small assault boats failed in a daring attack on Malta's Grand Harbour, suffering heavy losses.",
+          "In the occupied Balkans, the German attack on the USSR set off armed revolt. The Communist Party of Yugoslavia, led by Josip Broz Tito, called for an uprising, and on 7 July Partisans attacked gendarmes in the village of Bela Crkva in western Serbia. On 13 July a general uprising broke out in Montenegro, and within days rebels controlled most of the country until Italian reinforcements retook it. Royalist Chetniks under Colonel Draža Mihailović were also organising in Serbia. In the Independent State of Croatia, the Ustaša regime's terror against Serbs, Jews and Roma drove many more people into the forests. The occupiers answered with mass reprisals."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: A New Treaty, an Old Fear",
+      "paragraphs": [
+        "Four days before the invasion, on 18 June 1941, Turkey had signed a Treaty of Friendship and Non-Aggression with Germany in Ankara. Foreign Minister Şükrü Saracoğlu and the German ambassador Franz von Papen put their names to it, but the treaty expressly preserved Turkey's existing commitments — above all its 1939 alliance with Britain and France. When German armies crossed the Soviet border on 22 June, Ankara declared its neutrality in the new war. President İsmet İnönü, the “National Chief”, and his government were determined above all to keep Turkey out of the fighting.",
+        "Turkish leaders watched the German advance with mixed feelings. Russia had been the Ottoman Empire's most dangerous enemy for two centuries, and in the autumn of 1939 Moscow had pressed Turkey hard over control of the Straits. A Soviet Union weakened by war seemed less threatening. But a Germany victorious in the East could be even more dangerous: if the Wehrmacht reached the Caucasus, Turkey would be surrounded by German power from the Balkans to Iran. German diplomats, led by Papen, tried to exploit pan-Turkist hopes for the “liberation” of the Turkic peoples of the Soviet Union, from Azerbaijan to Central Asia; the government in Ankara kept its distance from such dreams.",
+        "Geography gave Turkey weight. Under the Montreux Convention of 1936, which placed the Bosphorus and the Dardanelles under Turkish control, the warships of countries at war were in principle barred from the Straits while Turkey stayed neutral. Neither Germany nor the USSR could freely move warships between the Mediterranean and the Black Sea — a rule Ankara upheld, not without controversy, in the years that followed. The army remained mobilised, and the economy groaned under the cost. In July the country's surroundings also changed: with Syria as well as Iraq now under British control, Allied forces stood along Turkey's southern border, while Axis armies held the Balkans to the west."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Comrades! Citizens! Brothers and sisters! Men of our Army and Navy! I am addressing you, my friends!",
+        "speaker": "Joseph Stalin",
+        "role": "Soviet leader, Chairman of the Council of People's Commissars",
+        "date": "1941-07-03",
+        "context": "Opening words of his radio broadcast, his first public statement since the German invasion (translation).",
+        "sourceIds": [
+          "g05-037",
+          "g05-058"
+        ]
+      },
+      {
+        "quote": "In case of a forced retreat of Red Army units, all rolling stock must be evacuated; the enemy must not be left a single engine, a single railway car, not a single pound of grain or a gallon of fuel.",
+        "speaker": "Joseph Stalin",
+        "role": "Soviet leader, Chairman of the Council of People's Commissars",
+        "date": "1941-07-03",
+        "context": "The same broadcast, ordering a scorched-earth policy (standard English translation; the Russian speaks of a kilogram of grain and a litre of fuel).",
+        "sourceIds": [
+          "g05-037",
+          "g05-092"
+        ]
+      },
+      {
+        "quote": "It is thus probably no overstatement to say that the Russian campaign has been won in the space of two weeks.",
+        "speaker": "Franz Halder",
+        "role": "Chief of the German Army General Staff",
+        "date": "1941-07-03",
+        "context": "Diary entry written twelve days into the invasion (translation).",
+        "sourceIds": [
+          "g05-039"
+        ]
+      },
+      {
+        "quote": "The two Governments mutually undertake to render each other assistance and support of all kinds in the present war against Hitlerite Germany.",
+        "speaker": "Sir Stafford Cripps and Vyacheslav Molotov",
+        "role": "Signatories for Britain and the USSR",
+        "date": "1941-07-12",
+        "context": "Article 1 of the Anglo-Soviet Agreement, signed in the Kremlin in Stalin's presence; Article 2 ruled out any separate armistice or peace.",
+        "sourceIds": [
+          "g05-038",
+          "g05-029"
+        ]
+      },
+      {
+        "quote": "I hereby charge you with making all necessary preparations in regard to organizational and financial matters for bringing about a complete solution of the Jewish question in the German sphere of influence in Europe.",
+        "speaker": "Hermann Göring",
+        "role": "Reich Marshal, Hitler's designated successor",
+        "date": "1941-07-31",
+        "context": "Letter to Reinhard Heydrich, later Nuremberg document 710-PS (translation).",
+        "sourceIds": [
+          "g05-023",
+          "g05-014"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "Barbarossa Derailed: The Battle for Smolensk (2010)",
+        "point": "Glantz argues that the stubborn Soviet defence and the repeated, costly counteroffensives around Smolensk in July and August did far more damage to Army Group Centre than German accounts admitted. They forced it onto the defensive, fed Hitler's doubts about an immediate drive on Moscow and so helped to “derail” the German plan to win the war before winter.",
+        "sourceIds": [
+          "g05-002"
+        ]
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Browning links the escalation of killing in the East to the “euphoria of victory” of mid-July 1941, when Hitler believed the war was won. In that mood the killing units were reinforced, the circle of victims widened, and Göring's letter of 31 July commissioned a plan for all of Europe's Jews — a crucial step, although in his view the decision for Europe-wide murder crystallised only in the autumn.",
+        "sourceIds": [
+          "g05-014"
+        ]
+      },
+      {
+        "historian": "Jan T. Gross",
+        "work": "Neighbors: The Destruction of the Jewish Community in Jedwabne, Poland (2001)",
+        "point": "Gross argues that Jedwabne's Jews were murdered not by a German unit but by their own Polish neighbours, with the Germans as instigators and onlookers. His book shattered a comfortable national memory and set off the most intense public debate about the Holocaust in Poland's history.",
+        "sourceIds": [
+          "g05-018",
+          "g05-019"
+        ]
+      },
+      {
+        "historian": "Christian Gerlach",
+        "work": "“The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews” (1998)",
+        "point": "Gerlach reads the evidence differently: in his view Hitler's decision in principle to murder all the Jews of Europe was taken only in December 1941, so Göring's July authorisation should not be read as the decision itself.",
+        "sourceIds": [
+          "g05-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 370 km",
+        "label": "Distance from Smolensk, entered by German troops on 16 July, to Moscow"
+      },
+      {
+        "value": "> 300,000",
+        "label": "Prisoners Germany claimed in the Białystok–Minsk encirclements (late June – early July)"
+      },
+      {
+        "value": "≈ 486,000",
+        "label": "Soviet dead, missing and captured in the Smolensk battle, 10 July – 10 September (figures from Soviet archives)"
+      },
+      {
+        "value": "≈ 3,000",
+        "label": "Men in the four Einsatzgruppen, later reinforced by police battalions and SS brigades"
+      },
+      {
+        "value": "340 – 1,600",
+        "label": "Estimates of Jews murdered in Jedwabne on 10 July (Polish official investigation vs. Jan T. Gross)"
+      },
+      {
+        "value": "> 1,500",
+        "label": "Soviet industrial enterprises evacuated eastwards between July and November 1941"
+      },
+      {
+        "value": "$7 billion",
+        "label": "First Lend-Lease appropriation voted by Congress in March 1941, now supplying Britain"
+      }
+    ],
+    "whyItMatters": "July 1941 showed that the war in the East would not be the quick victory Hitler expected. At Smolensk the Red Army lost enormous numbers of men, yet it slowed the German advance and pushed Hitler into quarrels with his generals that would shape the whole campaign. At the same time the conflict became a war of annihilation: the murder of Jews in the occupied East was escalating, and Göring's authorisation of 31 July showed Nazi leaders planning a “solution” for all of Europe's Jews. Diplomatically, Britain and the USSR — ideological enemies — became allies, and America drew closer. In Asia, Japan's advance into southern Indochina and the American freeze set Tokyo and Washington on the path that led to Pearl Harbor five months later."
+  },
+  "tr": {
+    "title": "“Kardeşlerim!”: Sovyetler Birliği'nin Var Olma Savaşı",
+    "dek": "Alman orduları Smolensk'e ve Leningrad'a yüklenirken Stalin sarsılmış halkını direnişe çağırır; cephe gerisinde ölüm mangaları Yahudileri katleder, Japonya'nın güneye yürüyüşü ise ABD'nin Japon varlıklarını dondurmasına yol açar.",
+    "summary": [
+      "Temmuz 1941'de, 22 Haziran'da başlayan Alman işgali Sovyetler Birliği'nde hızla ilerlemeyi sürdürüyordu. 3 Temmuz'da Josef Stalin, “Yoldaşlar! Yurttaşlar! Kardeşlerim!” sözleriyle başlayan bir radyo konuşmasıyla sessizliğini bozdu ve acımasız bir halk savaşı çağrısında bulundu. Alman generaller zaferin yakın olduğuna inanıyordu: Merkez Ordular Grubu Dinyeper'i geçti, 16 Temmuz'da Smolensk'e girdi ve şehrin çevresinde birkaç Sovyet ordusunu kuşattı. Ne var ki Kızıl Ordu karşı saldırılarını sürdürdü; Smolensk Muharebesi haftalarca uzayarak Almanlara zaman, tank ve asker kaybettirdi. Kuzeyde Alman tankları Leningrad'a yaklaşık 100 kilometre yaklaştı; güneyde ise Ukrayna'nın içlerine doğru ilerledi.",
+      "Cephenin gerisinde ise bambaşka bir savaş yaşanıyordu. SS ölüm mangaları (Einsatzgruppen), polis taburları ve yerel işbirlikçiler, başlangıçta çoğu erkek olmak üzere on binlerce Yahudiyi katletti; 10 Temmuz'da Jedwabne kasabasında Polonyalı komşular kasabanın Yahudilerini öldürdü. 31 Temmuz'da Hermann Göring, Reinhard Heydrich'i Alman egemenliğindeki Avrupa'da “Yahudi sorununun topyekûn çözümü”nü hazırlamakla görevlendirdi. Savaş diplomatik alanda da genişliyordu. İngiltere ile SSCB 12 Temmuz'da karşılıklı yardım anlaşması imzaladı; Japonya'nın Fransız Hindiçini'sinin güneyine asker çıkarması üzerine ABD 26 Temmuz'da Japon varlıklarını dondurdu. Bu adım, Tokyo'yu savaşa itecek petrol ambargosuna giden yolda önemli bir eşikti. Almanya ile yeni bir dostluk antlaşması imzalamış ama İngiltere'nin müttefiki olmayı sürdüren Türkiye, savaşın Karadeniz'e ve Kafkasya'ya doğru yayılmasını kaygıyla izliyordu."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-07-01",
+        "text": "Alman Kuzey Ordular Grubu Letonya'nın başkenti Riga'yı ele geçirir; tankları kuzeydoğuya, Leningrad'a doğru ilerler."
+      },
+      {
+        "date": "1941-07-02",
+        "text": "Tokyo'daki İmparatorluk Konferansı, İngiltere ve ABD ile savaş riskini göze alarak Fransız Hindiçini'sinin güneyini işgal etmeye karar verir; SSCB çökerse ona saldırma seçeneğini de açık tutar."
+      },
+      {
+        "date": "1941-07-03",
+        "text": "Stalin, işgalden bu yana ilk kez radyodan Sovyet halkına seslenir; “Vatan Savaşı”, partizan direnişi ve düşmanın işine yarayabilecek her şeyin yok edilmesi çağrısında bulunur."
+      },
+      {
+        "date": "1941-07-03",
+        "text": "Alman Kara Kuvvetleri Genelkurmay Başkanı General Franz Halder, günlüğüne Rus seferinin büyük olasılıkla “iki hafta içinde” kazanıldığını yazar."
+      },
+      {
+        "date": "1941-07-07",
+        "text": "ABD deniz piyadeleri İzlanda'ya çıkarak adanın savunmasını İngiliz birliklerinden devralır; Amerika'nın etki alanı Kuzey Atlantik'e uzanır."
+      },
+      {
+        "date": "1941-07-07",
+        "text": "Komünistlerin önderliğindeki savaşçılar, Batı Sırbistan'daki Bela Crkva köyünde Alman işgalcilere karşı silahlı ayaklanmayı başlatır."
+      },
+      {
+        "date": "1941-07-08",
+        "text": "Halder, Hitler'in Moskova'yı ve Leningrad'ı yerle bir etme konusundaki kesin kararını günlüğüne kaydeder."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "Kuzeydoğu Polonya'daki Jedwabne kasabasında, Alman işgalcilerin kışkırtmasıyla Polonyalı kasabalılar kasabanın Yahudi sakinlerinin çoğunu katleder."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "Merkez Ordular Grubu'nun tank grupları Dinyeper ve Dvina nehirlerini aşar; Sovyet tarihçileri Smolensk Muharebesi'nin başlangıcını bu güne tarihler."
+      },
+      {
+        "date": "1941-07-10",
+        "text": "Finlandiya'nın Karelya Ordusu, 1940'ta SSCB'ye kaptırılan toprakları geri almak amacıyla Ladoga Gölü'nün kuzeyinde taarruza geçer."
+      },
+      {
+        "date": "1941-07-12",
+        "text": "Kremlin'de İngiltere ile Sovyetler Birliği ortak eylem anlaşması imzalar: her türlü karşılıklı yardım ve Almanya ile ayrı barış yapmama taahhüdü."
+      },
+      {
+        "date": "1941-07-13",
+        "text": "Karadağ'da İtalyan işgaline karşı ayaklanma başlar; birkaç gün içinde isyancılar ülkenin büyük bölümünü denetim altına alır."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "Akka Mütarekesi, İngiliz ve Özgür Fransız kuvvetlerinin Suriye ve Lübnan'daki Vichy Fransası birliklerine karşı yürüttüğü harekâtı sona erdirir."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "Orşa yakınlarında, kısa süre sonra “Katyuşa” diye anılacak yeni Sovyet çok namlulu roketatarlarından oluşan bir batarya muharebede ilk kez ateş açar."
+      },
+      {
+        "date": "1941-07-14",
+        "text": "İlmen Gölü'nün güneybatısındaki Soltsı'da bir Sovyet karşı saldırısı Erich von Manstein'ın tank kolordusunu hırpalar ve Leningrad'a yönelik ilerlemeyi birkaç gün durdurur."
+      },
+      {
+        "date": "1941-07-16",
+        "text": "Alman birlikleri Moskova'ya yaklaşık 370 kilometre uzaklıktaki Smolensk'e girer. Hitler karargâhında üst düzey yöneticilerine fethedilen Doğu'nun nasıl yönetilip sömürüleceğini anlatır."
+      },
+      {
+        "date": "1941-07-17",
+        "text": "Alfred Rosenberg İşgal Altındaki Doğu Toprakları Bakanı olur; bölgedeki “polis güvenliği” ise Himmler'in SS örgütüne bırakılır."
+      },
+      {
+        "date": "1941-07-18",
+        "text": "Prens Fumimaro Konoe, Mihver yanlısı Dışişleri Bakanı Yōsuke Matsuoka'yı dışarıda bırakan yeni bir Japon hükümeti kurar."
+      },
+      {
+        "date": "1941-07-18",
+        "text": "Stalin, Churchill'e gönderdiği ilk kişisel mesajında Kuzey Fransa'da ve Kuzey Kutbu bölgesinde ikinci bir cephe açılmasını ister."
+      },
+      {
+        "date": "1941-07-19",
+        "text": "Hitler'in 33 numaralı direktifi, Smolensk muharebesi kazanılır kazanılmaz Merkez Ordular Grubu'nun zırhlı birliklerinin bir kısmının kuzeyde Leningrad'a, bir kısmının da güneyde Ukrayna'ya yönelmesini emreder."
+      },
+      {
+        "date": "1941-07-21",
+        "text": "Luftwaffe, 21'i 22'ye bağlayan gece Moskova'ya ilk hava saldırısını düzenler; bunu yaz ve sonbahar boyunca pek çok saldırı izleyecektir."
+      },
+      {
+        "date": "1941-07-22",
+        "text": "Batı Cephesi'nin eski komutanı General Dmitriy Pavlov ile birkaç generali, haziran felaketinin sorumlusu ilan edilerek idam edilir."
+      },
+      {
+        "date": "1941-07-26",
+        "text": "ABD tüm Japon varlıklarını dondurur, İngiltere de aynı adımı atar; General Douglas MacArthur yeniden göreve çağrılarak yeni kurulan ABD Uzak Doğu Kara Kuvvetleri'nin başına getirilir."
+      },
+      {
+        "date": "1941-07-26",
+        "text": "Küçük hücumbotlarla saldıran İtalyan deniz komandoları şafaktan önce Malta'nın Grand Harbour limanına baskın yapar; baskın ağır kayıplarla başarısız olur."
+      },
+      {
+        "date": "1941-07-28",
+        "text": "Japon birlikleri Fransız Hindiçini'sinin güneyine çıkarma yapmaya başlar; Malaya, Singapur ve Hollanda Doğu Hint Adaları'nı menzile alan hava ve deniz üsleri elde eder."
+      },
+      {
+        "date": "1941-07-29",
+        "text": "Stalin, Kiev'deki birlikleri kurtarmak için şehrin boşaltılmasını öneren General Georgi Jukov'u Genelkurmay Başkanlığından alır."
+      },
+      {
+        "date": "1941-07-30",
+        "text": "Londra'da sürgündeki Polonya hükümeti ile SSCB, ilişkileri yeniden kuran ve Sovyet topraklarında bir Polonya ordusu kurulmasını öngören Sikorski-Maiski Anlaşması'nı imzalar."
+      },
+      {
+        "date": "1941-07-30",
+        "text": "Hitler'in 34 numaralı direktifi, dinlenip toparlanması için Merkez Ordular Grubu'nu savunmaya geçirir; Kremlin'de Roosevelt'in özel temsilcisi Harry Hopkins, Stalin'le iki gün sürecek görüşmelere başlar."
+      },
+      {
+        "date": "1941-07-31",
+        "text": "Hermann Göring, Reinhard Heydrich'i Alman denetimindeki Avrupa'da “Yahudi sorununun topyekûn çözümü”nü hazırlamakla yetkilendirir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "europe-east",
+        "heading": "Smolensk: Yıldırım Savaşı İnsan Duvarına Çarpıyor",
+        "paragraphs": [
+          "Temmuz başında seferin ilk büyük kuşatma muharebesi sona ermişti. Białystok ve Minsk çevresinde Alman kıskaçları Sovyet Batı Cephesi'nin büyük bölümünü tuzağa düşürmüş, Almanya 300.000'i aşkın esir aldığını açıklamıştı. Stalin dağılmış cephenin başına Mareşal Semyon Timoşenko'yu getirdi ve ülkenin içlerinden getirilen taze orduları boşluğa sürdü. Mareşal Fedor von Bock'un komutasındaki Merkez Ordular Grubu'nun hedefi artık “Smolensk kapısı”ydı: Napolyon'dan bu yana Moskova'ya yürüyen işgalcilerin geçtiği, Dvina ve Dinyeper nehirlerinin yukarı kesimleri arasındaki kara koridoru. Heinz Guderian ile Hermann Hoth'un yönettiği iki tank grubu, savunmacıları bir kez daha kuşatmak umuduyla 10 Temmuz'dan itibaren nehirleri geçti.",
+          "16 Temmuz'da Alman motorlu piyadesi çarpışarak Moskova'ya yaklaşık 370 kilometre uzaklıktaki Smolensk'e girdi. Tanklar, Sovyet 16., 19. ve 20. Ordularının gerisinde çemberi kapatmak için şehrin etrafından dolaştı. Ama kapan günlerce yarı açık kaldı ve pek çok asker Dinyeper'in doğusuna kaçmayı başardı. Mihail Lukin ve Konstantin Rokossovski gibi Sovyet komutanları inatla direndi; Timoşenko doğudan Alman öncü birliklerine art arda karşı saldırılar düzenledi. Guderian'ın birlikleri 20 Temmuz sıralarında Moskova yönünde bir köprübaşı olan Yelnya kasabasını ele geçirdi, ardından onu haftalarca ağır ateş altında savunmak zorunda kaldı. Cep ağustos başında yok edildi, ama Smolensk çevresindeki çarpışmalar eylüle kadar sürdü.",
+          "Kızıl Ordu korkunç bir bedel ödedi. Sonradan Sovyet arşivlerinden derlenen rakamlara göre Smolensk muharebesinde (10 Temmuz – 10 Eylül) yaklaşık 486.000 asker öldü, kayboldu ya da esir düştü; 274.000 kadarı da yaralandı ya da hastalandı. Ne var ki Alman ordusu da yıpranıyordu. Tank tümenleri çatışmalarda ve arızalar yüzünden pek çok tank yitirmişti; ikmal maddeleri toz toprak içindeki yollardan ve farklı ray açıklığına sahip Sovyet demiryollarından yüzlerce kilometre taşınmak zorundaydı; piyade ise yere yığılana dek yürüyordu. 14 Temmuz'da Orşa yakınlarında Kızıl Ordu, kısa sürede “Katyuşa” diye anılacak yeni bir roketatarla ilk kez ateş açtı; bu silah Sovyet direnişinin simgelerinden biri oldu.",
+          "Alman karargâhlarındaki iyimserlik çabuk söndü. Halder 3 Temmuz'da seferin muhtemelen çoktan kazanıldığını yazmıştı; ay sonunda ise o ve meslektaşları bir sonraki adım konusunda Hitler'le tartışıyordu. Hitler'in 19 Temmuz tarihli 33 numaralı direktifi, piyade Moskova'ya doğru ilerlerken Merkez Ordular Grubu'nun zırhlı birliklerinin bir kısmının kuzeyde Leningrad'a, bir kısmının da güneyde Ukrayna'ya dönmesini emrediyordu. Ordu komutanları ise Sovyet devletinin kalbi ve demiryollarının düğüm noktası olan Moskova'nın öncelikli olması gerektiğini savundu. 30 Temmuz'daki 34 numaralı direktif, yorgun birlikler dinlenebilsin diye Merkez Ordular Grubu'nu savunmaya geçirdi; bir sonraki adıma ilişkin karar ertelendi."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Leningrad Yolu ve Fin Cephesi",
+        "paragraphs": [
+          "Kuzeyde Mareşal Wilhelm von Leeb'in Kuzey Ordular Grubu, SSCB'nin ancak bir yıl önce ilhak ettiği Baltık ülkelerini hızla geçti. Riga 1 Temmuz'da düştü; 4. Tank Grubu'nun tankları Ostrov ve Pskov üzerinden eski Rus başkenti ve Sovyetler Birliği'nin ikinci büyük şehri Leningrad'a doğru ilerledi. Temmuz ortasında Alman öncüleri şehre yaklaşık 100 kilometre mesafedeki Luga Nehri'ne ulaştı. Ancak ilerleme orada tıkandı. Soltsı'daki Sovyet karşı saldırısı (14–18 Temmuz) Manstein'ın tank kolordusunu dağınık ve savunmasız bir hâlde yakaladı; Almanlar ağustosta taarruzu yeniden başlatabilmek için piyade ve ikmal getirmeye haftalarca uğraştı.",
+          "Leningrad bu duraklamayı hazırlık için kullandı. Çoğu kadın ve genç olmak üzere yüz binlerce sivil, Luga hattı boyunca ve şehrin çevresinde tanksavar hendekleri ve siperler kazdı. Fabrika işçileri ve öğrenciler aceleyle kurulan halk milisi tümenlerine (opolçeniye) yazıldı; pek azı eğitim almış, çoğu doğru dürüst silahı olmadan cepheye sürüldü ve birçoğu cephedeki ilk haftalarında hayatını kaybetti. Şehrin yöneticileri, Komünist Parti bölge sekreteri Andrey Jdanov ve Mareşal Kliment Voroşilov, son nefere kadar savunma çağrısı yaptı. Hitler ise bir teslimi kabul etmeye hiç niyetli değildi: Halder 8 Temmuz'da Führer'in hem Moskova'yı hem de Leningrad'ı yerle bir etme konusundaki kesin kararını not etmişti.",
+          "1939–40 Kış Savaşı'nda SSCB'ye toprak kaptıran Finlandiya, haziran sonunda Alman saldırısına katılmıştı; Finler buna Devam Savaşı diyordu. 10 Temmuz'da Mareşal Carl Gustaf Mannerheim'ın Karelya Ordusu Ladoga Gölü'nün kuzeyinde saldırıya geçti ve birkaç gün içinde göl kıyısına ulaşarak Sovyet savunmasını ikiye böldü. Daha kuzeyde, Kuzey Finlandiya'dan ve işgal altındaki Norveç'ten ilerleyen Alman ve Fin birlikleri Murmansk limanına ve burayı Orta Rusya'ya bağlayan demiryoluna ulaşmaya çalıştı; ancak saldırı tundrada, Litsa Nehri üzerinde saplanıp kaldı. Murmansk ve daha sonra Arhangelsk, Müttefik yardımının giriş kapıları olarak açık kalacaktı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Cephe Gerisinde Katliam",
+        "paragraphs": [
+          "Alman işgali, “Yahudi Bolşevizmi”ne karşı bir “imha savaşı” olarak planlanmıştı. İlerleyen orduların ardından, A'dan D'ye harflerle adlandırılan ve toplam yaklaşık 3.000 kişiden oluşan dört Einsatzgruppe (SS ölüm mangası) geliyordu; onlara Düzen Polisi taburları ve temmuz sonundan itibaren de doğrudan Himmler'e bağlı Waffen-SS tugayları eşlik etti. 2 Temmuz'da Reinhard Heydrich, öldürülecek insan kategorilerini yazılı olarak sıraladı; bunların arasında komünist yöneticiler ve “parti ve devlet görevlerindeki Yahudiler” vardı. Uygulamada ölüm mangaları kasaba kasaba askerlik çağındaki Yahudi erkekleri katletti; ordu birlikleri de çoğu zaman ulaşım, nöbet ve bilgi sağlayarak yardım etti.",
+          "Pek çok yerde cinayetler pogromlarla başladı. Lviv'de temmuzun ilk günlerinde ve yine temmuz sonunda milliyetçi milisler ve kalabalıklar Yahudi halka saldırarak binlerce kişiyi öldürdü; Kaunas'ta Litvanyalı partizanlar, şehre yeni gelen Einsatzgruppe A'nın kışkırtmasıyla haziran sonunda katliamlara girişmişti. Romanya'da haziranı temmuza bağlayan günlerdeki Yaş pogromu 13.000'i aşkın Yahudinin hayatına mal oldu; ardından Romen ve Alman birlikleri Besarabya ve Kuzey Bukovina'nın dört bir yanında Yahudileri katletti. Vilnius yakınlarındaki Ponary (Paneriai) ormanı temmuzda bir katliam yerine dönüştü. Alman birlikleri, yerel halkın “kendiliğinden” öfkesi gibi gösterebildikleri bu şiddeti körüklüyordu.",
+          "En kötü şöhretli katliamlardan biri, Kuzeydoğu Polonya'daki küçük Jedwabne kasabasında yaşandı. 10 Temmuz'da, orada bulunan Alman polisinin teşvikiyle bir grup Polonyalı kasabalı Yahudi komşularını toplayıp katletti; kadınlar ve çocuklar da öldürüldü. Birkaç gün önce yakındaki Radziłów'da da benzer bir katliam olmuştu. Bu suç on yıllar boyunca yalnızca Almanlara yüklendi. 2000–01'de tarihçi Jan T. Gross Polonyalı failleri gün ışığına çıkardı ve kurban sayısını 1.600 civarında tahmin etti; Polonya Ulusal Anma Enstitüsü'nün sonraki soruşturması en az 340 kurban saptadı. 2001'de Polonya Cumhurbaşkanı kamuoyu önünde özür diledi.",
+          "Hitler'in fethedilen Doğu'ya ilişkin tasavvuru, 16 Temmuz'da Göring, Rosenberg, Mareşal Wilhelm Keitel ve diğer yöneticilerle yaptığı toplantıda açıkça ortaya kondu. Nazi Partisi Kançılaryası'nın başı Martin Bormann'ın tuttuğu notlara göre Hitler, Almanya'nın yeni kazanılan topraklardan asla çekilmeyeceğini, buraları yönetip sömürmesi gerektiğini söyledi. Stalin'in partizan savaşı çağrısını da memnuniyetle karşıladı; çünkü ona göre bu, Almanya'ya kendisine karşı çıkan herkesi yok etme fırsatı verecekti. Ertesi gün Rosenberg İşgal Altındaki Doğu Toprakları Bakanı oldu; ama “güvenlik” — yani fiilen katliamlar — Himmler'in SS ve polis teşkilatının elinde kaldı.",
+          "31 Temmuz'da Hitler'in belirlenmiş halefi Hermann Göring, Heydrich'e kısa bir mektup imzaladı. Mektup Heydrich'i, “örgütsel ve mali konularda”, “Avrupa'daki Alman nüfuz alanında Yahudi sorununun topyekûn çözümü” için gerekli bütün hazırlıkları yapmakla görevlendiriyor ve ondan “nihai çözüm” için kapsamlı bir plan istiyordu. Mektup büyük olasılıkla Heydrich'in kendi dairesinde kaleme alınmıştı. Tarihçiler anlamı konusunda ayrışıyor: kimileri bunu bütün Avrupa Yahudilerinin katlini planlama görevi sayıyor; kimileri ise sonraki aylarda soykırıma dönüşecek devasa bir sürgün planı için verilmiş bir yetki olarak görüyor. Her hâlükârda belge, Heydrich'in yetki alanını işgal altındaki Doğu'dan bütün kıtaya genişletti."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Sovyetler Birliği Topyekûn Savaşa Hazırlanıyor",
+        "paragraphs": [
+          "İşgalden sonraki on bir gün boyunca Stalin kamuoyu önünde tek söz etmedi; savaşı 22 Haziran'da halka duyuran, Dışişleri Halk Komiseri Vyaçeslav Molotov olmuştu. 3 Temmuz'da Stalin nihayet radyoda konuştu. Yavaş ve ağır aksanlı sesi, ülkenin dört bir yanında meydanlardaki ve fabrikalardaki hoparlörlerden yayıldı. Dinleyicilerine daha önce ağzından hiç duyulmamış bir sözle “kardeşlerim” diye seslenen Stalin, düşmanın geniş toprakları ele geçirdiğini kabul etti, çatışmayı bütün halkın “Vatan Savaşı” olarak tanımladı ve işgalciye işe yarar hiçbir şey bırakılmamasını istedi: demiryolu araçları, tahıl ve yakıt ya taşınacak ya da yok edilecekti. Alman hatlarının gerisinde ise partizan birlikleri kurulmalıydı.",
+          "Devlet savaşa göre yeniden örgütlendi. Bütün savaş çabasını yönetmek üzere 30 Haziran'da Stalin'in başkanlığında bir Devlet Savunma Komitesi (GKO) kurulmuştu. 16 Temmuz'da siyasi komiserler askerî komutanlarla eşit yetkiye yeniden kavuştu; 19 Temmuz'da Stalin kendisini Savunma Halk Komiseri yaptı. Korku bir komuta aracı olmayı sürdürdü: Batı Cephesi'nin çöküşünden sorumlu tutulan General Dmitriy Pavlov, birkaç subayıyla birlikte yargılanıp 22 Temmuz'da idam edildi. Aynı zamanda milyonlarca yedek asker silah altına alındı; yeni tümenler kurulup cepheye yetiştirildi — çoğu zaman eğitimsiz, ama Almanların hiç beklemediği sayılarda.",
+          "Savaşın en büyük örgütlenme başarılarından biri bu haftalarda başladı: sanayinin tahliyesi. Haziranda kurulan Tahliye Kurulu'nun yönetiminde koca fabrikalar sökülüp işçileri ve aileleriyle birlikte trenlere yüklendi; Volga bölgesine, Urallara, Sibirya'ya ve Orta Asya'ya taşındı. Temmuz ile Kasım 1941 arasında 1.500'ü aşkın sanayi kuruluşu doğuya nakledildi. İş kaotikti, çoğu zaman çaresizce yürütüldü ve yolda pek çok makine kayboldu. Ama 1942'ye gelindiğinde taşınan fabrikaların birçoğu, Alman ordularının erişemeyeceği uzaklıklarda yeniden tank, uçak ve mermi üretmeye başlamıştı.",
+          "Savaş Moskova'nın kendisine de ulaştı. 21'i 22 Temmuz'a bağlayan gece Luftwaffe Sovyet başkentine ilk hava saldırısını düzenledi; bunu yaz ve sonbahar boyunca pek çok saldırı izleyecekti. Moskovalılar metronun derin istasyonlarına sığındı, gönüllüler damlarda nöbet tuttu. Afişler, şarkılar ve gazeteler vatanseverliği seferber etti — yalnızca komünist ideolojiyi değil, giderek artan biçimde Rus yurtseverliğini de. Savaş Stalin'in kendi ailesine de dokundu: büyük oğlu, topçu subayı Yakov Cugaşvili, temmuz ortasında Vitebsk yakınlarında Almanlara esir düştü. Yakov 1943'te bir Alman toplama kampında öldü."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Beklenmedik Bir İttifak: Londra, Moskova ve Washington",
+        "paragraphs": [
+          "Almanya SSCB'ye saldırdığında, ömrü boyunca komünizm karşıtı olan Winston Churchill, Hitler'le savaşan herkesin İngiltere'nin müttefiki olduğunu söyleyerek derhal yardım sözü verdi. 12 Temmuz'da İngiltere'nin Moskova Büyükelçisi Sir Stafford Cripps ile Sovyet Dışişleri Halk Komiseri Vyaçeslav Molotov, Kremlin'de Stalin'in huzurunda kısa bir anlaşma imzaladı. İki hükümet, Hitler Almanyası'na karşı savaşta birbirine “her türlü yardım ve desteği” vermeyi, karşılıklı rıza olmadan da ateşkes ya da barış görüşmesi yapmamayı ve böyle bir anlaşma imzalamamayı taahhüt etti. Bu, İngiltere, Sovyetler Birliği ve daha sonra ABD'den oluşacak “Büyük İttifak”a doğru atılmış ilk resmî adımdı.",
+          "Stalin sözden fazlasını istiyordu. 18 Temmuz'da Churchill'e gönderdiği ilk kişisel mesajında, Alman kuvvetlerini Doğu'dan çekmek için Kuzey Fransa'da ve Kuzey Kutbu bölgesinde ikinci bir cephe açılmasını talep etti. Churchill, İngiltere'nin imkânlarıyla Fransa'ya çıkarma yapmanın olanaksız olduğunu yanıtladı; ancak malzeme ve kuzeyde deniz harekâtı sözü verdi. 30 Temmuz'da İngiliz uçak gemilerinden kalkan uçaklar, Almanların elindeki Kirkenes (Norveç) ve Petsamo (Finlandiya) limanlarına saldırdı ve ağır kayıplar verdi. İkinci cephe meselesi — Batılı Müttefiklerin Avrupa'ya ne zaman büyük bir çıkarma yapacağı — Moskova ile ortakları arasındaki ilişkileri neredeyse üç yıl boyunca gerecekti.",
+          "Yeni ittifak zor uzlaşmaları da beraberinde getirdi. General Władysław Sikorski'nin yönettiği Londra'daki sürgün Polonya hükümeti, 1939'da Doğu Polonya'yı işgal edip yüz binlerce vatandaşını sürgüne göndermiş devletle masaya oturmak zorundaydı. İngiliz baskısı altında Sikorski ile Sovyet Büyükelçisi İvan Maiski 30 Temmuz'da bir anlaşma imzaladı. Moskova, Polonya'nın paylaşılmasına ilişkin 1939 Sovyet-Alman antlaşmalarını geçersiz saydı, SSCB'de tutulan Polonya vatandaşları için bir “af” sözü verdi ve Sovyet topraklarında bir Polonya ordusu kurulmasını kabul etti. Ancak gelecekteki sınır belirsiz bırakıldı ve birkaç Polonyalı bakan protesto için istifa etti.",
+          "Henüz tarafsız olan ABD savaşa giderek yaklaşıyordu. Kongre'nin ilk aşamada 7 milyar dolar ayırdığı Mart 1941 tarihli Ödünç Verme ve Kiralama Yasası (Lend-Lease) sayesinde Amerikan silahları, gıdası ve hammaddeleri artık İngiltere'ye akıyordu. 7 Temmuz'da ABD deniz piyadeleri İngiliz garnizonunun yerini almak üzere İzlanda'ya çıktı; ABD Donanması da adaya giden Amerikan ve İzlanda gemilerine refakat etmeye başladı. Başkan Franklin D. Roosevelt'in en yakın danışmanı Harry Hopkins Londra'dan Moskova'ya uçtu ve 30-31 Temmuz'da Stalin'le görüştü. Stalin ona acil ihtiyaçlarının listesini verdi: uçaksavar topları, uçak yapımı için alüminyum, yakıt ve tüfek. Hopkins, SSCB'nin dayanacağına ve Amerikan yardımını hak ettiğine inanarak döndü."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Japonya Güneye İniyor, Amerika Varlıkları Donduruyor",
+        "paragraphs": [
+          "Almanya'nın SSCB'ye saldırısı Japonya'yı bir seçimle karşı karşıya bıraktı. Daha nisan ayında Moskova ile tarafsızlık paktı imzalamış olan Dışişleri Bakanı Yōsuke Matsuoka, şimdi Sovyet Uzak Doğusu'na saldırılmasını savunuyordu. Kara ve deniz kuvvetlerinin liderleri ise fırsatı, Güneydoğu Asya'nın petrolü, kauçuğu ve kalayı için güneyde değerlendirmeyi yeğliyordu. 2 Temmuz'da İmparator Hirohito'nun huzurunda toplanan İmparatorluk Konferansı, Fransız Hindiçini'sinin güneyinin işgaliyle başlayacak bir güneye ilerleme kararı aldı ve Japonya'nın İngiltere ve ABD ile savaş olasılığından yılmayacağını ilan etti. Ordu aynı zamanda, SSCB çökerse saldırmaya hazır olmak için Mançurya'da büyük bir yığınak yapmaya başladı.",
+          "Matsuoka'nın öngörülemez diplomasisi bir utanç kaynağına dönüşmüştü. Başbakan Prens Fumimaro Konoe 16 Temmuz'da bütün kabinesiyle istifa etti ve iki gün sonra onu dışarıda bırakan yeni bir hükümet kurdu; Amiral Teijirō Toyoda dışişleri bakanı oldu. Hindiçini'yi hâlâ yöneten Vichy Fransası, ağır baskı altında Japon kuvvetlerinin güneydeki üsleri kullanmasına razı oldu. 28 Temmuz'dan itibaren Japon birlikleri Saygon yakınlarına çıktı; hava alanlarını ve Cam Ranh Körfezi'nin büyük doğal limanını işgal etti. Japon bombardıman uçakları ve savaş gemileri artık buradan İngiliz Malayası'na ve Singapur'a, Amerikan yönetimindeki Filipinler'e ve Hollanda Doğu Hint Adaları'nın petrol sahalarına ulaşabilecekti.",
+          "Washington şaşırmadı. Amerikan şifre çözücüleri Japonya'nın diplomatik şifresini kırmıştı ve “Magic” adı verilen çözümlemeler Tokyo'nun planlarını ortaya koyuyordu. 24 Temmuz'da Roosevelt Japon büyükelçisine bir çıkış yolu önerdi: Japonya geri adım atarsa Hindiçini tarafsızlaştırılacak ve Japonya'nın bölgenin kaynaklarına erişimi güvenceye alınacaktı. Tokyo bu öneriye yanaşmadı. 26 Temmuz'da Roosevelt ABD'deki bütün Japon varlıklarını dondurdu; böylece hükümet izni olmadan hiçbir ticaret yapılamayacaktı. İngiltere ve Hollanda yönetimi de aynı adımı attı. Roosevelt aynı gün Filipin ordusunu Amerikan komutası altına aldı ve General Douglas MacArthur'u yeni kurulan ABD Uzak Doğu Kara Kuvvetleri'nin başına getirmek üzere göreve çağırdı.",
+          "Dondurma kararı Japonya'nın en tehlikeli zaafına dokunuyordu. Japonya petrolünün çoğunu ithal ediyordu, bunun da büyük bölümü ABD'den geliyordu; donanması petrolsüz uzun süre faaliyet gösteremezdi. İzleyen haftalarda dondurma kararı fiilen neredeyse topyekûn bir ambargoya dönüştü. Japon liderler, ülkenin ya Amerikan taleplerine — her şeyden önce Çin'den çekilmeye — boyun eğmesi ya da yedekleri tükenmeden Hollanda Doğu Hint Adaları'nın petrolünü zorla ele geçirmesi gerektiğini savunmaya başladı. Bu arada Çin'de Japon uçakları savaş dönemi başkenti Çunking'i bombalamayı sürdürüyordu; sonradan “Uçan Kaplanlar” adıyla ünlenecek Amerikan Gönüllü Grubu'nun ilk pilotları da Çin'in savunması için eğitim almak üzere Birmanya'ya vardı."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Suriye, Tobruk, Malta — ve Balkan Ayaklanmaları",
+        "paragraphs": [
+          "Orta Doğu'da General Sir Claude Auchinleck 5 Temmuz'da İngiliz başkomutanlığını devraldı; görev değişimiyle General Sir Archibald Wavell Hindistan'a gitti. Auchinleck Suriye'de kazanılmış bir zafer devraldı: İngiliz, Avustralyalı, Hintli ve Özgür Fransız birlikleri ile Vichy Fransası kuvvetleri arasındaki beş haftalık çetin çarpışmaların ardından 14 Temmuz'da Akka'da mütareke imzalandı. Vichy askerlerinin çoğu General Charles de Gaulle'ün Özgür Fransızlarına katılmak yerine Fransa'ya dönmeyi seçti; de Gaulle İngilizlerin cömert koşullarına öfkelendi. Sonuç Türkiye için önemliydi: güney sınırındaki Suriye ve Irak artık İngiliz denetimindeydi.",
+          "Libya'da Tobruk limanı, nisandan beri olduğu gibi Erwin Rommel'in Alman ve İtalyan kuvvetlerinin kuşatması altındaydı. Avustralya 9. Tümeni'nin çekirdeğini oluşturduğu garnizon, hava saldırıları ve topçu ateşi altında direniyordu; ikmali, geceleri İskenderiye'den tehlikeli seferler yapan İngiliz muhripleri ve küçük gemiler sağlıyordu. İki taraf da yazı yeni taarruzlar için güç toplayarak geçirdi. Denizde Kraliyet Donanması temmuz sonunda büyük bir konvoyu Malta'ya ulaştırdı (Substance Harekâtı); 26 Temmuz'da ise küçük hücumbotlarla saldıran İtalyan deniz komandoları, Malta'nın Grand Harbour limanına yönelik cüretkâr baskında ağır kayıplar vererek başarısız oldu.",
+          "İşgal altındaki Balkanlar'da Almanya'nın SSCB'ye saldırısı silahlı isyanı ateşledi. Josip Broz Tito'nun önderliğindeki Yugoslavya Komünist Partisi ayaklanma çağrısı yaptı ve 7 Temmuz'da partizanlar Batı Sırbistan'daki Bela Crkva köyünde jandarmalara saldırdı. 13 Temmuz'da Karadağ'da genel bir ayaklanma patlak verdi; isyancılar birkaç gün içinde ülkenin büyük bölümünü denetime aldı, ta ki İtalyan takviyeleri burayı geri alana dek. Albay Draža Mihailović'in önderliğindeki kralcı Çetnikler de Sırbistan'da örgütleniyordu. Hırvatistan Bağımsız Devleti'nde Ustaşa rejiminin Sırplara, Yahudilere ve Romanlara uyguladığı terör, çok daha fazla insanı ormanlara sürdü. İşgalciler buna toplu misillemelerle karşılık verdi."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Yeni Bir Antlaşma, Eski Bir Korku",
+      "paragraphs": [
+        "İşgalden dört gün önce, 18 Haziran 1941'de Türkiye Ankara'da Almanya ile Türk-Alman Dostluk ve Saldırmazlık Antlaşması'nı imzalamıştı. Antlaşmaya Dışişleri Bakanı Şükrü Saracoğlu ile Alman Büyükelçisi Franz von Papen imza koymuştu; ancak metin, Türkiye'nin mevcut yükümlülüklerini — her şeyden önce 1939'da İngiltere ve Fransa ile kurduğu ittifakı — açıkça saklı tutuyordu. Alman orduları 22 Haziran'da Sovyet sınırını aştığında Ankara yeni savaşta tarafsız olduğunu ilan etti. “Millî Şef” Cumhurbaşkanı İsmet İnönü ve hükümeti, her şeyden önce Türkiye'yi savaşın dışında tutmaya kararlıydı.",
+        "Türk yöneticileri Alman ilerleyişini karışık duygularla izliyordu. Rusya iki yüzyıl boyunca Osmanlı İmparatorluğu'nun en tehlikeli düşmanı olmuştu; 1939 sonbaharında da Moskova, Boğazlar'ın denetimi konusunda Türkiye'yi sıkıştırmıştı. Savaşla zayıflayan bir Sovyetler Birliği daha az tehdit edici görünüyordu. Ama Doğu'da zafer kazanmış bir Almanya daha da tehlikeli olabilirdi: Wehrmacht Kafkasya'ya ulaşırsa Türkiye, Balkanlar'dan İran'a uzanan bir Alman gücüyle çevrilmiş olacaktı. Papen'in başını çektiği Alman diplomatlar, Azerbaycan'dan Orta Asya'ya Sovyetler Birliği'ndeki Türk halklarının “kurtuluşu”na dair Turancı umutları kullanmaya çalıştı; Ankara hükümeti ise bu hayallere mesafeli durdu.",
+        "Coğrafya Türkiye'ye ağırlık kazandırıyordu. İstanbul ve Çanakkale boğazlarını Türk denetimine bırakan 1936 tarihli Montrö Boğazlar Sözleşmesi uyarınca, Türkiye tarafsız kaldığı sürece savaşan devletlerin savaş gemilerinin Boğazlar'dan geçişi kural olarak yasaktı. Ne Almanya ne de SSCB savaş gemilerini Akdeniz ile Karadeniz arasında serbestçe hareket ettirebiliyordu; Ankara bu kuralı sonraki yıllarda, tartışmasız olmasa da, uygulamayı sürdürdü. Ordu seferber hâlde kaldı ve ekonomi bunun yükü altında inledi. Temmuzda ülkenin çevresi de değişti: Irak'ın yanı sıra Suriye de İngiliz denetimine geçtiği için Türkiye'nin güney sınırı boyunca Müttefik kuvvetleri duruyor, batıda ise Balkanlar Mihver ordularının elinde bulunuyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın savaşçıları! Size sesleniyorum, dostlarım!",
+        "speaker": "Josef Stalin",
+        "role": "Sovyet lideri, Halk Komiserleri Konseyi Başkanı",
+        "date": "1941-07-03",
+        "context": "Alman işgalinden bu yana ilk kamuoyu açıklaması olan radyo konuşmasının açılış sözleri (çeviri).",
+        "sourceIds": [
+          "g05-037",
+          "g05-058"
+        ]
+      },
+      {
+        "quote": "Kızıl Ordu birlikleri geri çekilmek zorunda kalırsa bütün demiryolu araçları götürülmeli; düşmana tek bir lokomotif, tek bir vagon, ne bir kilo tahıl ne de bir litre yakıt bırakılmalıdır.",
+        "speaker": "Josef Stalin",
+        "role": "Sovyet lideri, Halk Komiserleri Konseyi Başkanı",
+        "date": "1941-07-03",
+        "context": "Aynı konuşmada kavrulmuş toprak politikasını emreden bölüm (Rusça aslından çeviri).",
+        "sourceIds": [
+          "g05-037",
+          "g05-092"
+        ]
+      },
+      {
+        "quote": "Bu nedenle Rus seferinin iki hafta içinde kazanıldığını söylemek herhalde abartı olmaz.",
+        "speaker": "Franz Halder",
+        "role": "Alman Kara Kuvvetleri Genelkurmay Başkanı",
+        "date": "1941-07-03",
+        "context": "İşgalin on ikinci gününde yazılan günlük notu (çeviri).",
+        "sourceIds": [
+          "g05-039"
+        ]
+      },
+      {
+        "quote": "İki Hükümet, Hitler Almanyası'na karşı süren bu savaşta birbirlerine her türlü yardım ve desteği vermeyi karşılıklı olarak taahhüt eder.",
+        "speaker": "Sir Stafford Cripps ve Vyaçeslav Molotov",
+        "role": "İngiltere ve SSCB adına imzacılar",
+        "date": "1941-07-12",
+        "context": "Kremlin'de Stalin'in huzurunda imzalanan İngiliz-Sovyet Anlaşması'nın 1. maddesi; 2. madde ayrı bir ateşkes ya da barışı yasaklıyordu (çeviri).",
+        "sourceIds": [
+          "g05-038",
+          "g05-029"
+        ]
+      },
+      {
+        "quote": "Avrupa'daki Alman nüfuz alanında Yahudi sorununun topyekûn çözümünü sağlamak üzere örgütsel ve mali konularda gerekli bütün hazırlıkları yapmakla sizi görevlendiriyorum.",
+        "speaker": "Hermann Göring",
+        "role": "Reichsmarschall, Hitler'in belirlenmiş halefi",
+        "date": "1941-07-31",
+        "context": "Reinhard Heydrich'e yazılan mektup; Nürnberg'de 710-PS numaralı belge (çeviri).",
+        "sourceIds": [
+          "g05-023",
+          "g05-014"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "Barbarossa Derailed: The Battle for Smolensk (2010)",
+        "point": "Glantz'a göre Smolensk çevresinde temmuz ve ağustosta gösterilen inatçı Sovyet savunması ve ağır kayıplı karşı taarruzlar, Merkez Ordular Grubu'na Alman kaynaklarının kabul ettiğinden çok daha fazla zarar verdi. Bu çarpışmalar ordular grubunu savunmaya itti, Hitler'in Moskova'ya derhal yürüme konusundaki kuşkularını besledi ve böylece Almanların savaşı kıştan önce kazanma planını “raydan çıkarmaya” katkıda bulundu.",
+        "sourceIds": [
+          "g05-002"
+        ]
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Browning, Doğu'daki katliamların tırmanmasını, Hitler'in savaşı kazandığına inandığı Temmuz 1941 ortasındaki “zafer sarhoşluğu”na bağlar. Bu havada ölüm birlikleri takviye edildi, kurbanların çemberi genişledi ve Göring'in 31 Temmuz tarihli mektubu bütün Avrupa Yahudileri için bir plan hazırlanmasını istedi. Browning'e göre bu kritik bir adımdı; ancak Avrupa çapında katliam kararı ancak sonbaharda netleşti.",
+        "sourceIds": [
+          "g05-014"
+        ]
+      },
+      {
+        "historian": "Jan T. Gross",
+        "work": "Neighbors: The Destruction of the Jewish Community in Jedwabne, Poland (2001)",
+        "point": "Gross, Jedwabne Yahudilerinin bir Alman birliği tarafından değil, Almanların kışkırtıcı ve seyirci olarak bulunduğu bir ortamda kendi Polonyalı komşuları tarafından öldürüldüğünü ortaya koyar. Kitabı rahatlatıcı bir ulusal belleği paramparça etti ve Polonya tarihinde Holokost üzerine yapılmış en yoğun kamusal tartışmayı başlattı.",
+        "sourceIds": [
+          "g05-018",
+          "g05-019"
+        ]
+      },
+      {
+        "historian": "Christian Gerlach",
+        "work": "“The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews” (1998)",
+        "point": "Gerlach kanıtları farklı yorumlar: ona göre Hitler'in Avrupa'daki bütün Yahudileri katletme yönündeki ilke kararı ancak Aralık 1941'de alındı; dolayısıyla Göring'in temmuzdaki yetkilendirmesi kararın kendisi olarak okunmamalıdır.",
+        "sourceIds": [
+          "g05-095"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "≈ 370 km",
+        "label": "16 Temmuz'da Alman birliklerinin girdiği Smolensk'in Moskova'ya uzaklığı"
+      },
+      {
+        "value": "> 300.000",
+        "label": "Almanya'nın Białystok-Minsk kuşatmalarında (haziran sonu – temmuz başı) aldığını açıkladığı esir sayısı"
+      },
+      {
+        "value": "≈ 486.000",
+        "label": "Smolensk muharebesinde (10 Temmuz – 10 Eylül) ölen, kaybolan ya da esir düşen Sovyet askeri (Sovyet arşiv rakamları)"
+      },
+      {
+        "value": "≈ 3.000",
+        "label": "Dört Einsatzgruppe'nin (SS ölüm mangaları) toplam mevcudu; bunlara sonradan polis taburları ve SS tugayları eklendi"
+      },
+      {
+        "value": "340 – 1.600",
+        "label": "10 Temmuz'da Jedwabne'de katledilen Yahudilerin sayısına ilişkin tahminler (Polonya resmî soruşturması ile Jan T. Gross)"
+      },
+      {
+        "value": "> 1.500",
+        "label": "Temmuz-Kasım 1941 arasında doğuya taşınan Sovyet sanayi kuruluşu"
+      },
+      {
+        "value": "7 milyar $",
+        "label": "Kongre'nin Mart 1941'de onayladığı ve artık İngiltere'yi besleyen ilk Lend-Lease ödeneği"
+      }
+    ],
+    "whyItMatters": "Temmuz 1941, Doğu'daki savaşın Hitler'in beklediği hızlı zafer olmayacağını gösterdi. Kızıl Ordu Smolensk'te muazzam kayıplar verdi, ama Alman ilerleyişini yavaşlattı ve Hitler'i bütün seferi biçimlendirecek general tartışmalarına sürükledi. Aynı zamanda çatışma bir imha savaşına dönüştü: işgal altındaki Doğu'da Yahudilerin katli tırmanıyordu ve Göring'in 31 Temmuz tarihli yetkilendirmesi, Nazi liderlerinin Avrupa'nın bütün Yahudileri için bir “çözüm” planladığını gösteriyordu. Diplomaside ideolojik düşmanlar İngiltere ile SSCB müttefik oldu, Amerika da onlara yaklaştı. Asya'da ise Japonya'nın Hindiçini'nin güneyine ilerleyişi ve Amerika'nın dondurma kararı, Tokyo ile Washington'ı beş ay sonra Pearl Harbor Baskını'na varacak yola soktu."
+  },
+  "sourceIds": [
+    "g05-001",
+    "g05-002",
+    "g05-003",
+    "g05-006",
+    "g05-008",
+    "g05-009",
+    "g05-010",
+    "g05-011",
+    "g05-012",
+    "g05-014",
+    "g05-015",
+    "g05-016",
+    "g05-017",
+    "g05-018",
+    "g05-019",
+    "g05-021",
+    "g05-022",
+    "g05-023",
+    "g05-024",
+    "g05-025",
+    "g05-026",
+    "g05-027",
+    "g05-028",
+    "g05-029",
+    "g05-033",
+    "g05-034",
+    "g05-035",
+    "g05-036",
+    "g05-037",
+    "g05-038",
+    "g05-039",
+    "g05-041",
+    "g05-046",
+    "g05-049",
+    "g05-050",
+    "g05-051",
+    "g05-052",
+    "g05-054",
+    "g05-056",
+    "g05-057",
+    "g05-058",
+    "g05-060",
+    "g05-063",
+    "g05-073",
+    "g05-074",
+    "g05-076",
+    "g05-077",
+    "g05-079",
+    "g05-080",
+    "g05-081",
+    "g05-084",
+    "g05-085",
+    "g05-087",
+    "g05-088",
+    "g05-090",
+    "g05-091",
+    "g05-092",
+    "g05-094",
+    "g05-095",
+    "g05-096",
+    "g05-097",
+    "g05-100",
+    "g05-101",
+    "g05-106"
+  ]
+}

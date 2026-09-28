@@ -1,0 +1,108 @@
+{
+  "id": "1941-06",
+  "title": { "en": "Our Cause Is Just", "tr": "Davamız Haklıdır" },
+  "logline": {
+    "en": "Four days after Turkey and Germany sign a treaty of friendship, three million German soldiers invade the Soviet Union; Molotov promises victory, Churchill offers help, and behind the front the killing of Soviet Jews begins.",
+    "tr": "Türkiye ile Almanya'nın dostluk antlaşması imzalamasından dört gün sonra üç milyon Alman askeri Sovyetler Birliği'ni istila eder; Molotov zafer sözü verir, Churchill yardım önerir, cephe gerisinde ise Sovyet Yahudilerinin katli başlar."
+  },
+  "scenes": [
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Turkish–German Treaty of Friendship and Non-Aggression", "tr": "Türk-Alman Dostluk ve Saldırmazlık Antlaşması" }, "signers": ["saracoglu", "papen"] },
+      "caption": { "en": "ANKARA · 18 JUNE 1941", "tr": "ANKARA · 18 HAZİRAN 1941" },
+      "characters": ["saracoglu", "papen"],
+      "action": "Two pens move across a short treaty on a polished table in Ankara; the Turkish minister signs calmly, the German ambassador smiles; afternoon light slants through tall windows.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Ankara, 18 June. Turkey and Germany sign a treaty of friendship and non-aggression.", "tr": "Ankara, 18 Haziran. Türkiye ile Almanya bir dostluk ve saldırmazlık antlaşması imzalar." },
+        { "speaker": "narrator", "type": "narration", "en": "Turkey keeps its alliance with Britain. Four days later, Germany invades the Soviet Union.", "tr": "Türkiye İngiltere ile ittifakını korur. Dört gün sonra Almanya Sovyetler Birliği'ni istila eder." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": {
+        "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Brest", "tr": "Brest" }, "lon": 23.65, "lat": 52.08, "kind": "siege" },
+          { "name": { "en": "Kaunas", "tr": "Kaunas" }, "lon": 23.9, "lat": 54.9, "kind": "city" },
+          { "name": { "en": "Minsk", "tr": "Minsk" }, "lon": 27.56, "lat": 53.9, "kind": "battle" },
+          { "name": { "en": "Lviv", "tr": "Lviv" }, "lon": 24.03, "lat": 49.84, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [21.5, 54.7], "to": [26.5, 55.9], "side": "axis" },
+          { "from": [22.9, 54.1], "to": [27.56, 53.9], "side": "axis" },
+          { "from": [23.65, 52.08], "to": [27.56, 53.9], "side": "axis" },
+          { "from": [23.9, 50.4], "to": [26.25, 50.62], "side": "axis" },
+          { "from": [27.0, 47.2], "to": [28.8, 47.0], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "22 JUNE 1941 · 03:15", "tr": "22 HAZİRAN 1941 · 03.15" },
+      "characters": [],
+      "action": "The whole frontier from the Baltic to the Black Sea flashes at once; grey arrows plunge into Lithuania, Belarus and Ukraine, and two of them bend towards each other around Minsk.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Before dawn on 22 June, more than three million German soldiers attack the Soviet Union.", "tr": "22 Haziran şafağından önce üç milyonu aşkın Alman askeri Sovyetler Birliği'ne saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "Romania, Italy, Slovakia, Finland and Hungary join the war within days.", "tr": "Romanya, İtalya, Slovakya, Finlandiya ve Macaristan birkaç gün içinde savaşa katılır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "river", "units": ["infantry", "artillery"], "side": "mixed", "time": "dawn", "weather": "smoke" },
+      "caption": { "en": "BREST FORTRESS · 22 JUNE 1941", "tr": "BREST KALESİ · 22 HAZİRAN 1941" },
+      "characters": ["soldier_su", "soldier_de"],
+      "action": "Red-brick casemates shake under shellfire at first light; smoke drifts over the River Bug as Soviet soldiers fire from the ruined walls.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "At the Brest Fortress on the River Bug, the Soviet garrison is surrounded in the first hour.", "tr": "Bug Nehri üzerindeki Brest Kalesi'nde Sovyet garnizonu daha ilk saatte kuşatılır." },
+        { "speaker": "narrator", "type": "narration", "en": "Its defenders hold out for days; small groups fight on in the ruins for weeks.", "tr": "Savunucular günlerce direnir; küçük gruplar harabelerde haftalarca çarpışmayı sürdürür." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "street", "listeners": "crowd", "nation": "su", "time": "day", "weather": "clear" },
+      "caption": { "en": "MOSCOW · 22 JUNE 1941 · 12:15", "tr": "MOSKOVA · 22 HAZİRAN 1941 · 12.15" },
+      "characters": ["molotov", "crowd"],
+      "action": "A silent crowd stands in bright summer sun beneath a loudspeaker on a lamppost; faces tighten as a flat, measured voice announces the war.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Noon. Silent crowds gather under the street loudspeakers. It is Molotov, not Stalin, who speaks.", "tr": "Öğle vakti. Sessiz kalabalıklar sokak hoparlörlerinin altında toplanır. Konuşan Stalin değil, Molotov'dur." },
+        { "speaker": "molotov", "type": "quote", "sourceIds": ["g04-192", "g04-108"], "en": "Our cause is just. The enemy will be defeated.", "tr": "Davamız haklıdır. Düşman yenilecektir." },
+        { "speaker": "molotov", "type": "quote", "sourceIds": ["g04-192", "g04-108"], "en": "Victory will be ours.", "tr": "Zafer bizim olacaktır." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "studio", "crowd": false },
+      "caption": { "en": "CHEQUERS · 22 JUNE 1941 · 21:00", "tr": "CHEQUERS · 22 HAZİRAN 1941 · 21.00" },
+      "characters": ["churchill"],
+      "action": "Churchill alone at a desk microphone in a panelled room at night, reading from typed pages under a single lamp.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-081"], "en": "No one has been a more consistent opponent of Communism than I have for the last twenty-five years.", "tr": "Son yirmi beş yıldır hiç kimse Komünizme benden daha tutarlı biçimde karşı çıkmamıştır." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-081"], "en": "But all this fades away before the spectacle which is now unfolding.", "tr": "Ama bütün bunlar, şu anda gözlerimizin önünde açılan manzara karşısında silinip gidiyor." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-150"], "en": "Any man or state who fights on against Nazidom will have our aid.", "tr": "Nazizme karşı savaşmayı sürdüren her insan ve her devlet yardımımızı alacaktır." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g04-151", "g04-150"], "en": "Any man or state who marches with Hitler is our foe.", "tr": "Hitler'le birlikte yürüyen her insan ve her devlet düşmanımızdır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "plains", "units": ["tanks", "trucks", "infantry"], "side": "axis", "time": "dusk", "weather": "dust" },
+      "caption": { "en": "WEST OF MINSK · 22–28 JUNE 1941", "tr": "MİNSK'İN BATISI · 22–28 HAZİRAN 1941" },
+      "characters": ["soldier_de", "soldier_su"],
+      "action": "Endless columns of panzers and trucks raise dust across flat fields and burning villages; exhausted Red Army soldiers walk into captivity in long grey lines.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "German panzer groups close a huge ring around the Soviet armies in Belarus.", "tr": "Alman panzer grupları Beyaz Rusya'daki Sovyet ordularının çevresinde dev bir çember kapatır." },
+        { "speaker": "narrator", "type": "narration", "en": "Minsk falls on 28 June. Hundreds of thousands of Red Army soldiers are trapped.", "tr": "Minsk 28 Haziran'da düşer. Yüz binlerce Kızıl Ordu askeri kapana kısılır." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "LITHUANIA · BIAŁYSTOK · IAȘI · LVIV · 24–30 JUNE 1941", "tr": "LİTVANYA · BIAŁYSTOK · YAŞ · LVIV · 24–30 HAZİRAN 1941" },
+      "characters": [],
+      "action": "Names of towns and of people appear one by one on a dark wall, as a single candle burns below.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Behind the front come the Einsatzgruppen — SS and police killing units.", "tr": "Cephenin gerisinden Einsatzgruppen — SS ve polis ölüm mangaları — gelir." },
+        { "speaker": "narrator", "type": "narration", "en": "In the first days they, and the pogroms they encourage, murder thousands of Jews.", "tr": "İlk günlerde onlar ve kışkırttıkları pogromlar binlerce Yahudiyi katleder." },
+        { "speaker": "narrator", "type": "narration", "en": "In Iași, from 29 June, Romanian and German forces and local mobs murder over 13,000 Jews.", "tr": "Yaş'ta 29 Haziran'dan itibaren Romen ve Alman kuvvetleri ile kalabalıklar 13 binden fazla Yahudiyi öldürür." },
+        { "speaker": "narrator", "type": "narration", "en": "The Holocaust by bullets has begun.", "tr": "Kurşunlarla Holokost başlamıştır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g04-035", "g04-081", "g04-096", "g04-097", "g04-098", "g04-104", "g04-105", "g04-106", "g04-107", "g04-108", "g04-112", "g04-116", "g04-117", "g04-133", "g04-145", "g04-150", "g04-151", "g04-153", "g04-182", "g04-191", "g04-192"]
+}

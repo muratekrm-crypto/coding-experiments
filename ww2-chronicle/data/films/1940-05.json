@@ -1,0 +1,98 @@
+{
+  "id": "1940-05",
+  "title": { "en": "Blood, Toil, Tears and Sweat", "tr": "Kan, Emek, Gözyaşı ve Ter" },
+  "logline": {
+    "en": "In three weeks of May, Britain changes its leader, Germany tears through the Low Countries and France, and a trapped army waits on the beaches of Dunkirk.",
+    "tr": "Mayısın üç haftasında İngiltere liderini değiştirir, Almanya Alçak Ülkeleri ve Fransa'yı yarıp geçer, kıstırılmış bir ordu Dunkirk plajlarında bekler."
+  },
+  "newCharacters": [
+    { "id": "amery", "name": { "en": "Leo Amery", "tr": "Leo Amery" }, "look": "short, compact Englishman in his sixties; bald head; round, determined face; dark three-piece suit with a watch chain; standing among the crowded green Commons benches" }
+  ],
+  "scenes": [
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "HOUSE OF COMMONS, LONDON · 7 MAY 1940", "tr": "AVAM KAMARASI, LONDRA · 7 MAYIS 1940" },
+      "characters": ["amery", "chamberlain", "crowd"],
+      "action": "In the packed, smoky chamber a short, bald backbencher turns to face the government front bench; Chamberlain stares straight ahead, pale.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "7 May. The House of Commons turns on Chamberlain over the failure in Norway.", "tr": "7 Mayıs. Avam Kamarası, Norveç'teki başarısızlık yüzünden Chamberlain'e karşı ayaklanır." },
+        { "speaker": "amery", "type": "quote", "sourceIds": ["g02-134"], "en": "You have sat too long here for any good you have been doing.", "tr": "Yaptığınız hayra oranla burada fazlasıyla uzun oturdunuz." },
+        { "speaker": "amery", "type": "quote", "sourceIds": ["g02-134"], "en": "Depart, I say, and let us have done with you. In the name of God, go!", "tr": "Gidin diyorum, sizden kurtulalım artık. Tanrı aşkına, gidin!" }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "paratroopers", "aircraft": ["ju52", "stuka"], "below": "countryside" },
+      "caption": { "en": "EBEN-EMAEL, BELGIUM · 10 MAY 1940 · DAWN", "tr": "EBEN-EMAEL, BELÇİKA · 10 MAYIS 1940 · ŞAFAK" },
+      "characters": ["soldier_de"],
+      "action": "Silent gliders swoop out of the grey dawn and skid to a halt on the grassy roof of a vast concrete fortress; paratroopers spill across the Dutch lowlands.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "10 May. Germany attacks the Netherlands, Belgium and Luxembourg.", "tr": "10 Mayıs. Almanya Hollanda, Belçika ve Lüksemburg'a saldırır." },
+        { "speaker": "narrator", "type": "narration", "en": "Gliders land on the roof of Eben-Emael, Belgium's strongest fortress. Fewer than a hundred men take it.", "tr": "Planörler Belçika'nın en güçlü kalesi Eben-Emael'in çatısına iner. Yüzden az asker kaleyi alır." },
+        { "speaker": "narrator", "type": "narration", "en": "That evening, Winston Churchill becomes prime minister.", "tr": "O akşam Winston Churchill başbakan olur." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "HOUSE OF COMMONS · 13 MAY 1940", "tr": "AVAM KAMARASI · 13 MAYIS 1940" },
+      "characters": ["churchill", "crowd"],
+      "action": "Churchill rises at the dispatch box, gripping its edges; the chamber falls completely silent.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-131"], "en": "I have nothing to offer but blood, toil, tears and sweat.", "tr": "Sunabileceğim hiçbir şey yok; kan, emek, gözyaşı ve terden başka." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-131"], "en": "You ask, what is our aim? I can answer in one word: Victory — victory at all costs,", "tr": "Amacımız nedir diye soruyorsunuz. Tek kelimeyle cevap verebilirim: Zafer. Ne pahasına olursa olsun zafer," },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-131"], "en": "victory in spite of all terror, victory, however long and hard the road may be.", "tr": "bütün teröre rağmen zafer, yol ne kadar uzun ve zorlu olursa olsun zafer." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "rotterdam", "state": "burning", "time": "day" },
+      "caption": { "en": "ROTTERDAM · 14 MAY 1940", "tr": "ROTTERDAM · 14 MAYIS 1940" },
+      "characters": ["civilian_man", "civilian_woman"],
+      "action": "A column of black smoke rises over the old city; townspeople stumble through streets of fallen brick as fires spread from block to block.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "14 May. While surrender talks go on, bombers strike the heart of Rotterdam.", "tr": "14 Mayıs. Teslim görüşmeleri sürerken bombardıman uçakları Rotterdam'ın kalbini vurur." },
+        { "speaker": "narrator", "type": "narration", "en": "Some 800–900 people die and 80,000 lose their homes. That evening the Dutch army lays down its arms.", "tr": "800-900 kadar insan ölür, 80.000 kişi evsiz kalır. O akşam Hollanda ordusu silah bırakır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "river", "units": ["tanks", "infantry", "artillery"], "side": "axis", "time": "dusk", "weather": "smoke" },
+      "caption": { "en": "SEDAN AND PARIS · 13–20 MAY 1940", "tr": "SEDAN VE PARİS · 13-20 MAYIS 1940" },
+      "characters": ["soldier_de", "soldier_fr", "reynaud"],
+      "action": "Rubber boats cross a smoking river under dive-bombers; intercut with Reynaud in a dim Paris office, gripping a telephone receiver.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "13 May. After hours of dive-bombing, German troops cross the Meuse at Sedan.", "tr": "13 Mayıs. Saatler süren pike bombardımanının ardından Alman askerleri Sedan'da Meuse'ü geçer." },
+        { "speaker": "reynaud", "type": "reported", "sourceIds": ["g02-087"], "en": "We have been defeated.", "tr": "Yenildik." },
+        { "speaker": "reynaud", "type": "reported", "sourceIds": ["g02-087"], "en": "We are beaten; we have lost the battle.", "tr": "Yenildik; muharebeyi kaybettik." },
+        { "speaker": "narrator", "type": "narration", "en": "On 20 May the panzers reach the Channel. The Allied armies are cut in two.", "tr": "20 Mayıs'ta panzerler Manş'a ulaşır. Müttefik orduları ikiye bölünmüştür." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "LE PARADIS AND WORMHOUDT · 27–28 MAY 1940", "tr": "LE PARADIS VE WORMHOUDT · 27-28 MAYIS 1940" },
+      "characters": [],
+      "action": "A row of candles flickers beside a farm wall in the rain; the names of the dead appear softly on the dark.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Le Paradis, 27 May: SS troops murder 97 British soldiers who had surrendered. Two survive.", "tr": "Le Paradis, 27 Mayıs: SS askerleri teslim olan 97 İngiliz askerini katleder. İki kişi sağ kalır." },
+        { "speaker": "narrator", "type": "narration", "en": "Wormhoudt, 28 May: some 80 more prisoners are murdered.", "tr": "Wormhoudt, 28 Mayıs: 80 kadar esir daha katledilir." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "evacuation", "time": "day", "weather": "clear" },
+      "caption": { "en": "DUNKIRK · 26–31 MAY 1940", "tr": "DUNKIRK · 26-31 MAYIS 1940" },
+      "characters": ["soldier_uk", "sailor", "churchill"],
+      "action": "Long lines of soldiers wade out from the beach toward little boats under a sky of black oil smoke; destroyers wait offshore. In London, Churchill faces his ministers.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "26 May: Operation Dynamo begins. Destroyers and hundreds of small boats head for Dunkirk.", "tr": "26 Mayıs: Dinamo Harekâtı başlar. Muhripler ve yüzlerce küçük tekne Dunkirk'e yol alır." },
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g02-127", "g02-076"], "en": "If this long island story of ours is to end at last,", "tr": "Bu adanın uzun hikâyesi sonunda bitecekse," },
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g02-127", "g02-076"], "en": "let it end only when each one of us lies choking in his own blood upon the ground.", "tr": "ancak her birimiz toprağın üstünde kendi kanımızda boğularak yattığımızda bitsin." },
+        { "speaker": "narrator", "type": "narration", "en": "On 31 May alone, some 68,000 men are brought home.", "tr": "Yalnızca 31 Mayıs'ta yaklaşık 68.000 asker eve getirilir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-071", "g02-076", "g02-084", "g02-087", "g02-088", "g02-089", "g02-110", "g02-127", "g02-131", "g02-134", "g02-164"]
+}

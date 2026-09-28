@@ -41,8 +41,14 @@
   try { await document.fonts.ready; await Promise.all(['600 88px Cinzel','600 30px "Courier Prime"','italic 400 28px "Source Serif 4"','400 34px "Source Serif 4"','600 34px "Source Serif 4"'].map(f=>document.fonts.load(f))); } catch(e){}
   const stage = new NF.Stage(1280);
   const post = new NF.Post(document.getElementById('out'));
-  const film = new NF.Film(brief, meta);
+  let film = new NF.Film(brief, meta);
   window.film = film;
+  window.loadFilm = async function(url, label, labelTr){
+    const b = await (await fetch(url)).json();
+    film = window.film = new NF.Film(b, { label: label || '', labelTr: labelTr || '', nation: 'uk' });
+    window.sceneStarts = film.scenes.map(s => ({kit: s.sc.kit, params: s.sc.params, start: s.start, dur: s.dur}));
+    return window.sceneStarts;
+  };
   window.webgl = post.webgl;
   window.renderAt = function(T, lang){
     lang = lang || 'en';

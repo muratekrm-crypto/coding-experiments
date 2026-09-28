@@ -1,0 +1,134 @@
+{
+  "id": "1943-05",
+  "title": { "en": "Black May", "tr": "Kara Mayıs" },
+  "logline": {
+    "en": "The Axis surrenders in Africa, the U-boats are driven from the Atlantic and bombers breach the Ruhr dams — while the Warsaw ghetto is destroyed and a lonely voice in London protests in the only way left to him.",
+    "tr": "Mihver Afrika'da teslim olur, U-botları Atlantik'ten sürülür, bombardıman uçakları Ruhr barajlarını yıkar — bu sırada Varşova gettosu yok edilir ve Londra'da yalnız bir ses, elinde kalan tek yolla itiraz eder."
+  },
+  "newCharacters": [
+    { "id": "zygielbojm", "name": { "en": "Szmul Zygielbojm", "tr": "Szmul Zygielbojm" },
+      "look": "48-year-old Jewish Labour Bund leader in exile, round face, dark receding hair, wire-rimmed glasses, tired eyes, dark three-piece suit and tie, writing at a small desk in a London flat" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "mediterranean",
+        "markers": [
+          { "name": { "en": "Tunis", "tr": "Tunus" }, "lon": 10.18, "lat": 36.8, "kind": "surrender" },
+          { "name": { "en": "Bizerte", "tr": "Bizerte" }, "lon": 9.87, "lat": 37.27, "kind": "battle" },
+          { "name": { "en": "Cape Bon", "tr": "Bon Burnu" }, "lon": 11.04, "lat": 37.08, "kind": "surrender" }
+        ],
+        "arrows": [
+          { "from": [9.2, 36.5], "to": [10.05, 36.8], "side": "allies" },
+          { "from": [9.3, 37.0], "to": [9.8, 37.23], "side": "allies" },
+          { "from": [10.4, 35.9], "to": [10.6, 36.35], "side": "allies" }
+        ]
+      },
+      "caption": { "en": "MAY 1943", "tr": "MAYIS 1943" },
+      "characters": [],
+      "action": "Allied arrows converge on the last Axis corner of Tunisia; the markers at Tunis and Cape Bon turn to white surrender flags.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "May 1943. On 7 May Allied troops break into Tunis and Bizerte.",
+          "tr": "Mayıs 1943. 7 Mayıs'ta Müttefik birlikleri Tunus şehrine ve Bizerte'ye girer." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Trapped against the sea, the Axis armies in Africa lay down their arms. About 250,000 men surrender.",
+          "tr": "Denize sıkışan Mihver orduları Afrika'da silah bırakır. Yaklaşık 250.000 asker teslim olur." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "map-table", "region": "east-europe" },
+      "caption": { "en": "BERLIN · REICH CHANCELLERY · 10 MAY 1943", "tr": "BERLİN · REICH ŞANSÖLYELİĞİ · 10 MAYIS 1943" },
+      "characters": ["hitler", "guderian", "keitel"],
+      "action": "Three men stand over a map of the Kursk bulge under a hanging lamp; Guderian taps the salient, Hitler stares down at it and slowly turns away.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Berlin, General Guderian asks why Germany must attack at Kursk at all.",
+          "tr": "Berlin'de General Guderian, Almanya'nın Kursk'ta neden saldırması gerektiğini sorar." },
+        { "speaker": "hitler", "type": "reported", "sourceIds": ["g08-093"],
+          "en": "You're quite right. Whenever I think of this attack my stomach turns over.",
+          "tr": "Tamamen haklısınız. Bu saldırıyı ne zaman düşünsem midem kalkıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler postpones the offensive again. Across the salient, the Red Army digs in.",
+          "tr": "Hitler taarruzu yine erteler. Çıkıntının dört bir yanında Kızıl Ordu siper kazar." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype",
+        "text": { "en": "SIR, IT IS MY DUTY TO REPORT THAT THE TUNISIAN CAMPAIGN IS OVER. ALL ENEMY RESISTANCE HAS CEASED.",
+                  "tr": "EFENDİM, TUNUS HAREKÂTININ SONA ERDİĞİNİ BİLDİRMEK GÖREVİMDİR. BÜTÜN DÜŞMAN DİRENİŞİ SONA ERMİŞTİR." } },
+      "caption": { "en": "TUNISIA — LONDON · 13 MAY 1943", "tr": "TUNUS — LONDRA · 13 MAYIS 1943" },
+      "characters": ["alexander", "churchill"],
+      "action": "In a desert signals tent a teleprinter clatters; in London, Churchill reads the strip of paper and lifts his head.",
+      "lines": [
+        { "speaker": "alexander", "type": "document", "sourceIds": ["g08-083", "g08-068"],
+          "en": "Sir, it is my duty to report that the Tunisian campaign is over.",
+          "tr": "Efendim, Tunus harekâtının sona erdiğini bildirmek görevimdir." },
+        { "speaker": "alexander", "type": "document", "sourceIds": ["g08-083", "g08-068"],
+          "en": "All enemy resistance has ceased. We are masters of the North African shores.",
+          "tr": "Bütün düşman direnişi sona ermiştir. Kuzey Afrika kıyılarının efendisi artık biziz." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "WARSAW — LONDON · 11–16 MAY 1943", "tr": "VARŞOVA — LONDRA · 11–16 MAYIS 1943" },
+      "characters": ["zygielbojm"],
+      "action": "Candles flicker before the silhouette of a great domed synagogue that dissolves into dust; far away, a man at a desk in a dark London room sets down his pen.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "16 May. SS General Stroop blows up the Great Synagogue of Warsaw. His report to Himmler is titled:",
+          "tr": "16 Mayıs. SS Generali Stroop Varşova'nın Büyük Sinagogu'nu havaya uçurur. Himmler'e raporunun başlığı:" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g08-116"],
+          "en": "The Jewish Quarter of Warsaw Is No More!",
+          "tr": "Varşova'da Artık Yahudi Mahallesi Yok!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In London, the Polish-Jewish leader Szmul Zygielbojm takes his own life in protest.",
+          "tr": "Londra'da Polonyalı Yahudi lider Szmul Zygielbojm protesto için kendi canına kıyar." },
+        { "speaker": "zygielbojm", "type": "document", "sourceIds": ["g08-077", "g08-145"],
+          "en": "I cannot continue to live and to be silent while the remnants of Polish Jewry … are being murdered.",
+          "tr": "Polonya Yahudilerinden geriye kalanlar … katledilirken yaşamaya ve susmaya devam edemem." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "night-raid", "aircraft": ["lancaster"], "below": "countryside" },
+      "caption": { "en": "THE RUHR · 16–17 MAY 1943", "tr": "RUHR · 16–17 MAYIS 1943" },
+      "characters": ["pilot"],
+      "action": "Four-engined bombers skim a moonlit lake towards a vast dam wall; tracer climbs from its towers, and then a torrent bursts into the valley below.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "16–17 May. Nineteen Lancasters fly at treetop height across Germany to attack the dams of the Ruhr.",
+          "tr": "16–17 Mayıs. On dokuz Lancaster, Ruhr barajlarına saldırmak için Almanya üzerinde ağaç tepeleri hizasında uçar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Two dams burst. The floods kill more than 1,300 people, many of them forced labourers.",
+          "tr": "İki baraj yıkılır. Sel suları, çoğu zorunlu işçi olan 1.300'ü aşkın insanı öldürür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Eight of the nineteen bombers do not return.",
+          "tr": "On dokuz bombardıman uçağından sekizi geri dönmez." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "u-boat", "time": "day", "weather": "storm" },
+      "caption": { "en": "NORTH ATLANTIC · MAY 1943", "tr": "KUZEY ATLANTİK · MAYIS 1943" },
+      "characters": ["doenitz", "sailor"],
+      "action": "A long-range aircraft dives out of low cloud over a surfaced U-boat as escorts close in through heavy seas; in a Berlin office, Dönitz stares at a plot table emptied of markers.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At sea, escort groups, carriers and long-range aircraft turn on the U-boats. 41 are lost in May.",
+          "tr": "Denizde eskort grupları, uçak gemileri ve uzun menzilli uçaklar U-botlarına yüklenir. Mayısta 41'i kaybedilir." },
+        { "speaker": "doenitz", "type": "reported", "sourceIds": ["g08-092"],
+          "en": "We had lost the Battle of the Atlantic.",
+          "tr": "Atlantik Muharebesi'ni kaybetmiştik." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 24 May Dönitz withdraws his boats from the North Atlantic.",
+          "tr": "24 Mayıs'ta Dönitz denizaltılarını Kuzey Atlantik'ten çeker." }
+      ]
+    }
+  ],
+  "sourceIds": ["g08-093", "g08-083", "g08-068", "g08-116", "g08-077", "g08-145", "g08-092", "g08-094", "g08-121", "g08-063", "g08-078"]
+}

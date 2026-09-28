@@ -1,0 +1,143 @@
+{
+  "id": "1941-08",
+  "title": { "en": "A Charter at Sea", "tr": "Denizde Bir Bildiri" },
+  "logline": {
+    "en": "Roosevelt and Churchill meet on a grey bay off Newfoundland, while Hitler turns his tanks towards Kiev, Allied troops pour into Iran on Turkey's border and the killing in the East becomes a crime without a name.",
+    "tr": "Roosevelt ile Churchill Newfoundland açıklarında gri bir körfezde buluşurken Hitler tanklarını Kiev'e çevirir, Müttefik birlikleri Türkiye sınırındaki İran'a akar ve Doğu'daki katliam adı konmamış bir suça dönüşür."
+  },
+  "scenes": [
+    {
+      "kit": "conference",
+      "params": { "room": "ship-deck", "action": "discussion", "time": "day" },
+      "caption": { "en": "PLACENTIA BAY, NEWFOUNDLAND · 10 AUGUST 1941", "tr": "PLACENTIA KÖRFEZİ, NEWFOUNDLAND · 10 AĞUSTOS 1941" },
+      "characters": ["churchill", "roosevelt", "hopkins", "sailor"],
+      "action": "Mist over grey water. On the quarterdeck of HMS Prince of Wales, beneath the great guns, Churchill and Roosevelt sit side by side while rows of British and American sailors sing from shared hymn sheets.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Placentia Bay, Newfoundland. Churchill and Roosevelt meet for the first time as war leaders.",
+          "tr": "Newfoundland, Placentia Körfezi. Churchill ve Roosevelt savaş liderleri olarak ilk kez buluşuyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On Sunday, British and American sailors sing hymns side by side. America is still neutral.",
+          "tr": "Pazar ayininde İngiliz ve Amerikalı denizciler yan yana ilahi söylüyor. Amerika hâlâ tarafsız." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype",
+        "text": { "en": "JOINT DECLARATION BY THE PRESIDENT AND THE PRIME MINISTER — 14 AUGUST 1941",
+                  "tr": "BAŞKAN VE BAŞBAKANIN ORTAK BİLDİRİSİ — 14 AĞUSTOS 1941" } },
+      "caption": { "en": "14 AUGUST 1941 · THE ATLANTIC CHARTER", "tr": "14 AĞUSTOS 1941 · ATLANTİK BİLDİRİSİ" },
+      "characters": [],
+      "action": "A teletype hammers out the declaration in a newsroom; the paper scrolls upward past the camera and out into the world's newspapers.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-032"],
+          "en": "…they respect the right of all peoples to choose the form of government under which they will live;",
+          "tr": "…bütün halkların altında yaşayacakları yönetim biçimini seçme hakkına saygı gösterirler;" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-032"],
+          "en": "…all the men in all the lands may live out their lives in freedom from fear and want;",
+          "tr": "…bütün ülkelerdeki bütün insanlar hayatlarını korkudan ve yoksunluktan uzak sürdürebilsin;" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It is a press release, never signed. Yet it will become a founding text of the United Nations.",
+          "tr": "İmzalanmamış bir basın açıklamasıdır bu. Ama Birleşmiş Milletler'in kurucu metinlerinden biri olacaktır." }
+      ]
+    },
+    {
+      "kit": "warroom",
+      "params": { "type": "map-table", "region": "east-europe" },
+      "caption": { "en": "WOLF'S LAIR, EAST PRUSSIA · 23 AUGUST 1941", "tr": "KURT İNİ, DOĞU PRUSYA · 23 AĞUSTOS 1941" },
+      "characters": ["hitler", "guderian", "officer"],
+      "action": "In a concrete bunker lit by a hanging lamp, Hitler sweeps his hand down the map from Smolensk to Kiev and the Crimea. Guderian, dusty from the front, stands stiffly, then lowers his eyes.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hitler's generals want to take Moscow before winter. On 21 August he overrules them.",
+          "tr": "Hitler'in generalleri kıştan önce Moskova'yı almak istiyor. 21 Ağustos'ta Hitler onları geri çeviriyor." },
+        { "speaker": "hitler", "type": "document", "sourceIds": ["g05-039", "g05-025"],
+          "en": "The most important objective to be achieved before the onset of winter is not the capture of Moscow…",
+          "tr": "Kış bastırmadan önce ulaşılacak en önemli hedef Moskova'nın alınması değildir…" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "…but the Crimea, the Donets Basin and the oil of the Caucasus. Guderian's panzers turn south, towards Kiev.",
+          "tr": "…Kırım, Donets Havzası ve Kafkasya petrolüdür. Guderian'ın tankları güneye, Kiev'e dönüyor." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "night", "weather": "rain" },
+      "caption": { "en": "LONDON · 24 AUGUST 1941", "tr": "LONDRA · 24 AĞUSTOS 1941" },
+      "characters": ["churchill", "civilian_woman", "civilian_man"],
+      "action": "Blackout curtains, rain on the glass. A family sits motionless around the wireless. Cut to Churchill at a BBC microphone, jaw set, reading from typed pages.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g05-042"],
+          "en": "Scores of thousands — literally scores of thousands — of executions in cold blood are being perpetrated",
+          "tr": "On binlerce — evet, tam anlamıyla on binlerce — soğukkanlı infaz," },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g05-042"],
+          "en": "by the German police-troops upon the Russian patriots who defend their native soil.",
+          "tr": "anayurtlarını savunan Rus yurtseverlerine karşı Alman polis birliklerince gerçekleştiriliyor." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g05-042"],
+          "en": "We are in the presence of a crime without a name.",
+          "tr": "Adı konmamış bir suçla karşı karşıyayız." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "British codebreakers were reading the German police reports. Most victims were Jews — he did not say so.",
+          "tr": "İngiliz şifre çözücüleri Alman polis raporlarını okuyordu. Kurbanların çoğu Yahudiydi; bunu söylemedi." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": { "region": "middle-east",
+        "markers": [
+          { "name": { "en": "Abadan", "tr": "Abadan" }, "lon": 48.30, "lat": 30.35, "kind": "landing" },
+          { "name": { "en": "Tabriz", "tr": "Tebriz" }, "lon": 46.29, "lat": 38.08, "kind": "city" },
+          { "name": { "en": "Tehran", "tr": "Tahran" }, "lon": 51.39, "lat": 35.69, "kind": "city" },
+          { "name": { "en": "Baku", "tr": "Bakü" }, "lon": 49.87, "lat": 40.41, "kind": "city" },
+          { "name": { "en": "Ankara", "tr": "Ankara" }, "lon": 32.86, "lat": 39.93, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [47.78, 30.51], "to": [48.25, 30.35], "side": "allies" },
+          { "from": [45.38, 34.35], "to": [47.06, 34.31], "side": "allies" },
+          { "from": [45.60, 38.95], "to": [46.29, 38.08], "side": "soviet" },
+          { "from": [48.87, 38.43], "to": [49.58, 37.28], "side": "soviet" }
+        ] },
+      "caption": { "en": "IRAN · 25 AUGUST 1941", "tr": "İRAN · 25 AĞUSTOS 1941" },
+      "characters": [],
+      "action": "Blue arrows strike from the Gulf and from Iraq, red arrows pour south from the Caucasus. The red tide spreads across north-western Iran until it touches Turkey's eastern border, which glows faintly.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "25 August: British and Soviet forces invade Iran to seize its oil and open a supply road to Russia.",
+          "tr": "25 Ağustos: İngiliz ve Sovyet kuvvetleri, petrol ve Rusya'ya bir ikmal yolu için İran'ı işgal ediyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Soviet troops spread across Iranian Azerbaijan, up to Turkey's eastern border. Ankara is alarmed.",
+          "tr": "Sovyet birlikleri Türkiye'nin doğu sınırına kadar bütün İran Azerbaycanı'na yayılıyor. Ankara tedirgin." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "KAMIANETS-PODILSKYI · 26–28 AUGUST 1941", "tr": "KAMYANETS-PODİLSKİ · 26–28 AĞUSTOS 1941" },
+      "characters": [],
+      "action": "An old fortress town above a river gorge, seen in silhouette at dusk. Thousands of small candle flames appear along the road leading out of town. No figures are shown.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Kamianets-Podilskyi, 26–28 August: SS and police units murder about 23,600 Jews in three days.",
+          "tr": "Kamyanets-Podilski, 26–28 Ağustos: SS ve polis birlikleri üç günde yaklaşık 23.600 Yahudiyi katlediyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Many were refugees expelled from Hungary. Now whole communities — children too — are being destroyed.",
+          "tr": "Çoğu Macaristan'dan sürülmüş mültecilerdi. Artık bütün topluluklar, çocuklarıyla birlikte yok ediliyor." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "convoy", "time": "day", "weather": "fog" },
+      "caption": { "en": "ARCHANGEL · 31 AUGUST 1941", "tr": "ARHANGELSK · 31 AĞUSTOS 1941" },
+      "characters": ["sailor"],
+      "action": "Out of the Arctic fog, a line of rust-streaked merchant ships and grey escorts slides past wooden quays and cranes on the Northern Dvina; Soviet dockers watch the first crates swing ashore.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "31 August: convoy “Dervish”, the first Allied Arctic convoy, reaches Archangel with raw materials and fighters.",
+          "tr": "31 Ağustos: Müttefiklerin ilk Kuzey Kutbu konvoyu “Dervish”, hammadde ve avcı uçaklarıyla Arhangelsk'e varıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Hundreds of ships will follow it through the Arctic seas.",
+          "tr": "Kuzey Kutbu denizlerinden yüzlerce gemi onun izinden gidecek." }
+      ]
+    }
+  ],
+  "sourceIds": ["g05-030", "g05-032", "g05-039", "g05-025", "g05-004", "g05-040", "g05-042", "g05-043", "g05-047", "g05-049", "g05-021", "g05-083", "g05-059", "g05-060"]
+}

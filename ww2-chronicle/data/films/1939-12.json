@@ -1,0 +1,145 @@
+{
+  "id": "1939-12",
+  "title": { "en": "Fire and Ice", "tr": "Ateş ve Buz" },
+  "logline": {
+    "en": "A cornered raider burns in the River Plate, Finnish ski troops shatter a Soviet division, bombers fall over Heligoland, a king speaks of faith – and Erzincan lies buried under snow and rubble.",
+    "tr": "Kıstırılan bir korsan zırhlı La Plata'da yanar, Fin kayaklı askerleri bir Sovyet tümenini parçalar, bombardıman uçakları Heligoland üzerinde düşer, bir kral inançtan söz eder – ve Erzincan kar ile moloz altında kalır."
+  },
+  "newCharacters": [
+    { "id": "langsdorff", "name": { "en": "Hans Langsdorff", "tr": "Hans Langsdorff" },
+      "look": "German naval captain in his mid-forties, tall and lean, greying hair, clean-shaven, dark navy uniform with four gold rings on the sleeves, peaked cap held in hand" },
+    { "id": "soldier_fi", "name": { "en": "Finnish ski soldier", "tr": "Fin kayaklı askeri" },
+      "look": "white snow smock and hood over a grey uniform, fur cap, skis and poles, rifle slung across the back, frost on eyebrows and scarf" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          { "name": { "en": "River Plate", "tr": "La Plata" }, "lon": -56.2, "lat": -34.9, "kind": "sinking" },
+          { "name": { "en": "Geneva", "tr": "Cenevre" }, "lon": 6.14, "lat": 46.2, "kind": "conference" },
+          { "name": { "en": "Heligoland Bight", "tr": "Heligoland Körfezi" }, "lon": 7.9, "lat": 54.2, "kind": "battle" },
+          { "name": { "en": "Suomussalmi", "tr": "Suomussalmi" }, "lon": 28.9, "lat": 64.9, "kind": "battle" },
+          { "name": { "en": "Erzincan", "tr": "Erzincan" }, "lon": 39.49, "lat": 39.75, "kind": "city" },
+          { "name": { "en": "Kunlun Pass", "tr": "Kunlun Geçidi" }, "lon": 108.65, "lat": 23.15, "kind": "battle" }
+        ],
+        "arrows": []
+      },
+      "caption": { "en": "DECEMBER 1939", "tr": "ARALIK 1939" },
+      "characters": [],
+      "action": "The globe turns slowly in darkness; markers flare one after another from the South Atlantic to the Arctic forests, from southern China to eastern Anatolia.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "December 1939: the war burns from the South Atlantic to the Arctic forests.",
+          "tr": "Aralık 1939: Savaş Güney Atlantik'ten Kuzey'in ormanlarına kadar yanar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "And in eastern Turkey, the earth itself will strike.",
+          "tr": "Doğu Türkiye'de ise bu kez yeryüzünün kendisi vuracaktır." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "surface-battle", "time": "day", "weather": "clear" },
+      "caption": { "en": "RIVER PLATE · 13 DECEMBER 1939", "tr": "LA PLATA · 13 ARALIK 1939" },
+      "characters": ["sailor"],
+      "action": "Three cruisers race in on the raider from two directions; shell splashes tower around them; the burning Exeter turns away as the Graf Spee heads for the coast.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Three British and New Zealand cruisers attack the raider Admiral Graf Spee from two sides.",
+          "tr": "Üç İngiliz ve Yeni Zelanda kruvazörü, korsan zırhlı Admiral Graf Spee'ye iki yönden saldırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Damaged, she runs for the neutral port of Montevideo.",
+          "tr": "Hasar gören gemi, tarafsız Montevideo limanına kaçar." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "dark" },
+      "caption": { "en": "BUENOS AIRES · 19 DECEMBER 1939", "tr": "BUENOS AIRES · 19 ARALIK 1939" },
+      "characters": ["langsdorff"],
+      "action": "Langsdorff writes by lamplight in a bare hotel room; the ensign of his ship lies folded on the desk beside him.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 17 December Captain Langsdorff scuttles his ship before thousands of onlookers.",
+          "tr": "17 Aralık'ta Kaptan Langsdorff gemisini binlerce kişinin gözü önünde batırır." },
+        { "speaker": "langsdorff", "type": "document", "sourceIds": ["g01-127"],
+          "en": "'I am happy to pay with my life for any possible reflection on the honour of the flag.'",
+          "tr": "\"Bayrağın onuruna gölge düşürebilecek her şeyin bedelini canımla ödemekten mutluluk duyuyorum.\"" }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "forest", "units": ["infantry", "trucks", "horses"], "side": "mixed", "time": "dusk", "weather": "snow" },
+      "caption": { "en": "SUOMUSSALMI · DECEMBER 1939", "tr": "SUOMUSSALMİ · ARALIK 1939" },
+      "characters": ["soldier_fi", "soldier_su"],
+      "action": "White-clad skiers glide out of the pines onto a frozen road jammed with trucks and horses; campfires of the trapped column flicker in the snow.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Finnish ski troops cut the road-bound Soviet columns into isolated pockets – 'motti'.",
+          "tr": "Fin kayaklı birlikleri yollara bağlı Sovyet kollarını yalıtılmış ceplere böler: \"motti\"." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Soviet 163rd Division is destroyed. In Geneva, the League of Nations acts:",
+          "tr": "Sovyet 163. Tümeni yok edilir. Cenevre'de Milletler Cemiyeti harekete geçer:" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g01-128"],
+          "en": "'…the Union of Soviet Socialist Republics is no longer a Member of the League.'",
+          "tr": "\"…Sovyet Sosyalist Cumhuriyetler Birliği artık Cemiyet'in üyesi değildir.\"" }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "dogfight", "aircraft": ["bf109"], "below": "sea" },
+      "caption": { "en": "HELIGOLAND BIGHT · 18 DECEMBER 1939", "tr": "HELİGOLAND KÖRFEZİ · 18 ARALIK 1939" },
+      "characters": ["pilot"],
+      "action": "A tight formation of twin-engined British bombers crosses a glittering winter sea; German fighters dive out of the sun again and again.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In clear winter sunshine, 22 RAF Wellington bombers are caught by German fighters.",
+          "tr": "Berrak bir kış güneşinde 22 RAF Wellington bombardıman uçağı Alman avcılarına yakalanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Twelve are lost. The RAF will turn to bombing by night.",
+          "tr": "On ikisi kaybedilir. RAF gece bombardımanına yönelecektir." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "day", "weather": "snow" },
+      "caption": { "en": "CHRISTMAS DAY 1939", "tr": "NOEL GÜNÜ 1939" },
+      "characters": ["george6"],
+      "action": "A family gathered by a small Christmas tree falls silent as the King's slow, careful voice comes from the wireless.",
+      "lines": [
+        { "speaker": "george6", "type": "quote", "sourceIds": ["g01-129"],
+          "en": "I said to the man who stood at the gate of the year:",
+          "tr": "Yılın kapısında duran adama dedim ki:" },
+        { "speaker": "george6", "type": "quote", "sourceIds": ["g01-129"],
+          "en": "'Give me a light that I may tread safely into the unknown.'",
+          "tr": "\"Bana bir ışık ver de bilinmeze güvenle adım atayım.\"" },
+        { "speaker": "george6", "type": "quote", "sourceIds": ["g01-129"],
+          "en": "And he replied: 'Go out into the darkness and put your hand into the Hand of God.'",
+          "tr": "O da şöyle cevap verdi: \"Karanlığa çık ve elini Tanrı'nın eline koy.\"" },
+        { "speaker": "george6", "type": "quote", "sourceIds": ["g01-129"],
+          "en": "'That shall be to you better than light and safer than a known way.'",
+          "tr": "\"Bu senin için ışıktan daha iyi, bilinen bir yoldan daha güvenli olacaktır.\"" }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "generic", "state": "ruins", "time": "night" },
+      "caption": { "en": "ERZİNCAN · 27 DECEMBER 1939 · 01:57", "tr": "ERZİNCAN · 27 ARALIK 1939 · 01.57" },
+      "characters": ["soldier_tr", "civilian_man", "civilian_woman"],
+      "action": "Snow falls on a town of collapsed walls; lanterns move through the ruins as soldiers and townspeople dig with bare hands; a relief train waits in the white distance.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Two nights after Christmas, an earthquake of magnitude about 7.8 destroys Erzincan.",
+          "tr": "Noel'den iki gece sonra, büyüklüğü 7,8 civarında bir deprem Erzincan'ı yerle bir eder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "About 33,000 people die in the snow and cold of an eastern Anatolian winter.",
+          "tr": "Doğu Anadolu kışının karında ve soğuğunda 33.000 kadar insan hayatını kaybeder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "It is the first of a chain of great earthquakes along the North Anatolian Fault.",
+          "tr": "Bu, Kuzey Anadolu Fayı boyunca yaşanacak büyük depremler zincirinin ilk halkasıdır." }
+      ]
+    }
+  ],
+  "sourceIds": ["g01-119", "g01-121", "g01-126", "g01-127", "g01-128", "g01-129", "g01-132", "g01-134", "g01-135", "g01-147", "g01-150"]
+}

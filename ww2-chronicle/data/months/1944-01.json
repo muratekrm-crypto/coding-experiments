@@ -1,0 +1,634 @@
+{
+ "id": "1944-01",
+ "year": 1944,
+ "month": 1,
+ "theaters": [
+  "europe-east",
+  "mediterranean",
+  "europe-west",
+  "air-war",
+  "pacific",
+  "southeast-asia",
+  "china",
+  "holocaust",
+  "diplomacy",
+  "turkey"
+ ],
+ "en": {
+  "title": "Leningrad Set Free, a Gamble at Anzio",
+  "dek": "The Red Army ended the 872-day siege of Leningrad and trapped a German army at Korsun; the Allies landed at Anzio but stalled; Washington finally created a board to rescue Europe's Jews.",
+  "summary": [
+   "January 1944 opened the fifth winter of the war with the initiative firmly in Allied hands. On 14 January the Red Army attacked south and west of Leningrad, and on 27 January the city that had been cut off for 872 days fired a victory salute into the night sky. Further south, two Soviet fronts closed a ring around some 60,000 German soldiers near Korsun in central Ukraine, while other troops crossed the pre-war Polish frontier, reopening the bitter question of Poland's future borders.",
+   "In Italy the Allies tried to break the deadlock in front of the Gustav Line by attacking at Cassino and by landing behind the German front at Anzio, 55 km south of Rome, on 22 January. The landing surprised the Germans but the Allied commander dug in instead of racing inland, and within days Field Marshal Kesselring had ringed the beachhead with troops. In Britain, General Eisenhower took up command of the coming invasion of France, and the Luftwaffe began its last bombing offensive against London. In the Pacific, American forces prepared to strike the Marshall Islands. In Washington, after Treasury officials exposed years of official obstruction, President Roosevelt created the War Refugee Board to rescue victims of Nazi persecution. Neutral Turkey, pressed since the Cairo talks of December 1943 to join the war, bargained hard for weapons—and exhausted British patience."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-01-01",
+    "text": "At Marrakech, Churchill shows General Montgomery the draft plan for the invasion of France; Montgomery judges the landing front too narrow and the assault force too small."
+   },
+   {
+    "date": "1944-01-02",
+    "text": "US troops land at Saidor on the north coast of New Guinea, cutting the coastal escape route of Japanese forces retreating from the Huon Peninsula."
+   },
+   {
+    "date": "1944-01-04",
+    "text": "Soviet troops cross the pre-war (1939) Polish frontier near Sarny in Volhynia, on 3–4 January."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "In Verona, Mussolini's puppet republic executes his son-in-law and former foreign minister Galeazzo Ciano, together with Marshal Emilio De Bono and three others who had voted against the Duce in July 1943."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "A Soviet government statement issued by TASS proposes a Polish–Soviet frontier roughly along the 'Curzon Line' of 1920, with Poland to be compensated by German land in the west."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "President Roosevelt's State of the Union message calls for a 'second Bill of Rights' guaranteeing work, housing, health care and education to every American."
+   },
+   {
+    "date": "1944-01-14",
+    "text": "The Leningrad–Novgorod offensive begins: the 2nd Shock Army attacks out of the Oranienbaum bridgehead west of Leningrad, while the Volkhov Front strikes towards Novgorod."
+   },
+   {
+    "date": "1944-01-15",
+    "text": "General Dwight D. Eisenhower arrives in London to take up his post as Supreme Commander of the Allied Expeditionary Force for the invasion of Western Europe."
+   },
+   {
+    "date": "1944-01-17",
+    "text": "British X Corps crosses the Garigliano river in Italy, opening the first battle for Monte Cassino and the Gustav Line."
+   },
+   {
+    "date": "1944-01-20",
+    "text": "Soviet troops liberate the ancient city of Novgorod, occupied by the Germans since August 1941."
+   },
+   {
+    "date": "1944-01-20",
+    "text": "The US 36th Infantry Division tries to cross the Rapido river below Cassino; in two days of failed attacks it loses more than 2,000 men killed, wounded or captured."
+   },
+   {
+    "date": "1944-01-21",
+    "text": "On the night of 21–22 January the Luftwaffe launches Operation Steinbock, its last bombing offensive against London, sending some 440 bombers; most of their bombs miss the capital."
+   },
+   {
+    "date": "1944-01-22",
+    "text": "Operation Shingle: US and British troops of VI Corps land unopposed at Anzio and Nettuno, 55 km south of Rome; by midnight about 36,000 men are ashore."
+   },
+   {
+    "date": "1944-01-22",
+    "text": "Roosevelt signs Executive Order 9417 creating the War Refugee Board to rescue victims of Nazi persecution."
+   },
+   {
+    "date": "1944-01-24",
+    "text": "Konev's 2nd Ukrainian Front opens the Korsun–Shevchenkovsky offensive in central Ukraine; Vatutin's 1st Ukrainian Front joins in two days later."
+   },
+   {
+    "date": "1944-01-26",
+    "text": "Argentina breaks off diplomatic relations with Germany and Japan under heavy American pressure."
+   },
+   {
+    "date": "1944-01-27",
+    "text": "Leningrad celebrates the complete lifting of the siege: 324 guns fire 24 salvoes over the Neva, the only such salute of the war fired outside Moscow."
+   },
+   {
+    "date": "1944-01-28",
+    "text": "Soviet tank spearheads meet at Zvenigorodka, trapping two German army corps—some 60,000 men—in the Korsun–Cherkassy pocket."
+   },
+   {
+    "date": "1944-01-29",
+    "text": "American fast carriers begin air strikes on Japanese airfields in the Marshall Islands to prepare the invasion."
+   },
+   {
+    "date": "1944-01-30",
+    "text": "At Cisterna, near Anzio, two US Ranger battalions are surrounded and destroyed; only a handful of the roughly 760 Rangers get back to Allied lines."
+   },
+   {
+    "date": "1944-01-31",
+    "text": "Operation Flintlock: American forces seize undefended Majuro and the first small islands of Kwajalein Atoll in the Marshalls—the first time territory governed by Japan before the war is invaded."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Leningrad: The End of the 872 Days",
+    "paragraphs": [
+     "The siege of Leningrad had begun on 8 September 1941, when German troops reached Lake Ladoga and cut the last land route into the city. Hitler did not want to storm Leningrad; he wanted to starve it into oblivion. In the first terrible winter, bread rations for many inhabitants fell to 125 grams a day, and hundreds of thousands died of hunger and cold. Supplies trickled in across the frozen lake on the 'Road of Life'. In January 1943 the Red Army punched a narrow corridor along the southern shore of Ladoga and laid a railway through it, but the city remained within range of German heavy guns and was shelled almost daily.",
+     "The blow that finally freed Leningrad was carefully prepared. On 14 January 1944 General Leonid Govorov's Leningrad Front struck from two directions: the 2nd Shock Army broke out of the Oranienbaum bridgehead, a coastal pocket west of the city that the Germans had never taken, while the 42nd Army attacked from the Pulkovo Heights the next day. The same day General Kirill Meretskov's Volkhov Front attacked towards Novgorod. After a week of hard fighting in snow and fog the two Leningrad pincers met near Ropsha, and the German siege artillery that had pounded the city was captured or abandoned. On 20 January Soviet troops entered the ruins of Novgorod, one of Russia's oldest cities.",
+     "The German 18th Army of Army Group North was now retreating towards the town of Luga and the fortified 'Panther Line' along the Narva river and Lake Peipus. Hitler, as so often, forbade withdrawals until they were forced on him, and at the end of the month he replaced the army group's commander, Field Marshal Georg von Küchler, with Walter Model, his favourite 'crisis' general. The Red Army regained control of the main railway between Moscow and Leningrad. After two and a half years, the city's land link with the rest of the country was no longer at the mercy of German guns.",
+     "On the evening of 27 January Leningrad celebrated. After an order from Govorov announcing the complete liberation of the city from the blockade was read out, 324 guns fired 24 salvoes over the Neva—the only such victory salute of the war fired anywhere other than Moscow. Crowds wept and embraced in streets lit by rockets. Yet the celebration was shadowed by loss. Estimates of the number of civilians who died during the siege range from the official Soviet figure of about 632,000 to more than a million; most died of hunger. No other modern city has suffered so many deaths."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Ukraine: The Korsun Trap and the Old Polish Frontier",
+    "paragraphs": [
+     "In Ukraine the Red Army kept up the pressure it had built since the recapture of Kiev in November 1943. General Nikolai Vatutin's 1st Ukrainian Front drove west from Kiev, and on 3–4 January its northern wing crossed the pre-war border of Poland near Sarny, in the forests of Volhynia. By early February it would take Rovno and Lutsk. For Soviet propaganda this was simply 'western Ukraine' being liberated; for the Polish government in exile in London it was Polish soil, and the question of who would rule it became urgent.",
+     "Further south, Hitler's refusal to give up any part of the Dnieper river line had left a bulge of German troops around the town of Korsun, about 130 km south-east of Kiev. Field Marshal Erich von Manstein, commander of Army Group South, wanted to pull them back; Hitler insisted on holding the bulge as a springboard for a future attack on Kiev. Soviet commanders saw a chance to repeat Stalingrad on a smaller scale.",
+     "On 24 January General Ivan Konev's 2nd Ukrainian Front attacked the eastern side of the bulge; on 26 January Vatutin struck from the west. Moving through snow, slush and mud, their tank spearheads met at Zvenigorodka on 28 January. Trapped inside were two German army corps under General Wilhelm Stemmermann—some 60,000 men, according to most estimates, including the SS 'Wiking' division and a Belgian volunteer brigade. The Luftwaffe began flying in ammunition and fuel and flying out the wounded, while Manstein gathered panzer divisions for a relief attack. The outcome of this 'little Stalingrad' would be decided in February.",
+     "The winter fighting in Ukraine showed how far the balance had shifted. The Red Army now had more tanks and guns than its enemy and was learning to use them in deep, fast operations. The Germans still fought skilfully, but Hitler's orders to hold every position meant that divisions were repeatedly left in exposed places until it was too late to save them. Nor would the coming spring thaw—the rasputitsa, when unpaved roads turn into rivers of mud—stop the Red Army, because its American-built trucks and wide-tracked T-34 tanks coped with the mud better than German vehicles."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "Italy: The Rapido, Cassino and the Gamble at Anzio",
+    "paragraphs": [
+     "In Italy the Allied advance had ground to a halt in front of the Gustav Line, a belt of fortifications that Field Marshal Albert Kesselring had built across the narrowest part of the peninsula. Its key was the town of Cassino, overlooked by the mountain of Monte Cassino and the great Benedictine abbey on its summit, founded by Saint Benedict in the sixth century. Below the abbey ran Highway 6 and the Liri valley—the best road to Rome. General Harold Alexander's plan was to attack the line frontally while landing a force behind it.",
+     "The first battle of Cassino opened on 17 January, when British X Corps crossed the Garigliano river near the coast and won a bridgehead. Kesselring rushed two reserve divisions from the Rome area to stop it. On 20 January the US 36th 'Texas' Division tried to cross the Rapido river in the Liri valley. In fog and darkness, under fire from prepared German positions, the attackers lost their boats, their bridges and their way. In two days the division suffered 155 killed, over 1,000 wounded and more than 900 captured or missing. After the war its veterans demanded a congressional inquiry into General Mark Clark's orders; Clark was cleared, but the bitterness lasted. From 24 January American and French troops fought their way into the mountains north of Cassino.",
+     "The landing behind the lines, Operation Shingle, had been pushed hard by Churchill. Early on 22 January the US VI Corps under Major General John P. Lucas—the US 3rd and British 1st Infantry Divisions, with American Rangers, paratroopers and British Commandos—came ashore at Anzio and Nettuno, 55 km south of Rome. Surprise was complete: by midnight about 36,000 men and 3,200 vehicles were ashore at the cost of 13 killed. The road to the Alban Hills and to Rome itself lay almost open.",
+     "Lucas, a cautious man who believed his force was too small both to hold the beach and to push inland, chose to secure the beachhead first. Kesselring reacted with remarkable speed, ordering in units from northern Italy, France, Germany and the Balkans. Within days a new German 14th Army under General Eberhard von Mackensen was ringing the beachhead. When the Allies finally attacked on 30 January, the British were halted near Campoleone and the Americans short of Cisterna, where two Ranger battalions walked into a trap: of some 760 men only a handful returned, and most of the rest were captured.",
+     "Historians still argue whether a bolder dash inland would have won Rome or simply led to a larger disaster. What is clear is that by the end of January the 'end run' meant to unlock the Italian front had itself become a besieged enclave, overlooked by German artillery on the hills. The Cassino front and the Anzio beachhead now depended on each other, and neither could move. For the soldiers in the beachhead the result was a static war, fought from flooded trenches and dugouts, that reminded many of 1914–18."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Preparing Overlord: A New Commander and a Bigger Plan",
+    "paragraphs": [
+     "At the Tehran Conference in late 1943 the 'Big Three'—Roosevelt, Churchill and Stalin—had fixed a date for the invasion of France: May 1944. Roosevelt chose General Dwight D. Eisenhower as Supreme Commander, and in mid-January Eisenhower arrived in London. His team was Anglo-American by design: the British Air Chief Marshal Sir Arthur Tedder as deputy, General Sir Bernard Montgomery commanding the land forces for the assault, Admiral Sir Bertram Ramsay the naval forces, and Air Chief Marshal Sir Trafford Leigh-Mallory the air forces. On 13 February this staff would become SHAEF, the Supreme Headquarters Allied Expeditionary Force.",
+     "The first thing both commanders did was to enlarge the plan. The planning staff known as COSSAC had proposed landing three divisions on a narrow stretch of the Normandy coast. On 1 January, in Marrakech, where Churchill was recovering from pneumonia, Montgomery read the draft and judged the front too narrow and the assault too weak. By the end of January he and Eisenhower had agreed on five seaborne divisions on a wider front, from the Cotentin peninsula to the mouth of the Orne, with three airborne divisions dropped on the flanks. The main problem was landing craft, which were scarce everywhere, so the invasion was pushed back to early June and the planned landing in southern France was postponed.",
+     "The invasion depended on control of the air. In January Lieutenant General James Doolittle took over the US Eighth Air Force in England and freed his fighter pilots from close escort, ordering them to seek out and destroy German fighters. The long-range P-51 Mustang, able to fly with the bombers deep into Germany, was arriving in growing numbers. On 11 January American bombers attacked aircraft factories in central Germany and lost about 60 aircraft, a sign of how costly this contest still was. At night RAF Bomber Command continued its 'Battle of Berlin', a long series of heavy raids on the German capital that cost it hundreds of aircraft.",
+     "Germany struck back as best it could. On the night of 21–22 January the Luftwaffe opened Operation Steinbock, soon nicknamed the 'Baby Blitz': some 440 bombers were sent against London in two waves. Navigation was poor and most bombs fell in open country, but the raids, ordered by Hitler as revenge for the destruction of German cities, went on intermittently until May, killing civilians and costing the Luftwaffe hundreds of bombers it could not replace—aircraft and crews that were missing when the invasion came."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "The Pacific: Striking at the Heart of the Marshalls",
+    "paragraphs": [
+     "In the Pacific the United States was now fighting a two-pronged offensive. Admiral Chester Nimitz's forces advanced through the central Pacific islands, while General Douglas MacArthur's moved along the coast of New Guinea. After the bloody capture of Tarawa in November 1943, Nimitz's next objective was the Marshall Islands, part of the territory Japan had governed since the First World War. Against the advice of several of his commanders, Nimitz decided to bypass the heavily defended outer atolls and strike straight at Kwajalein in the centre, one of the largest coral atolls in the world, made up of dozens of small islands around a vast lagoon.",
+     "The operation, codenamed Flintlock, applied the hard lessons of Tarawa: longer bombardments, more amphibious tractors and better coordination between ships, aircraft and troops. From 29 January the carriers of Rear Admiral Marc Mitscher's fast carrier force destroyed Japanese aircraft across the Marshalls. On 31 January American troops took Majuro, which the Japanese had left undefended and which gave the US fleet a superb anchorage, and seized small islands around Kwajalein on which to place artillery. The main landings would follow on 1 February.",
+     "In the south-west Pacific, MacArthur's troops landed at Saidor on 2 January, trapping Japanese forces retreating along the New Guinea coast, while US Marines fought at Cape Gloucester on New Britain. The great Japanese base at Rabaul was not invaded but neutralised by constant air attack and left to wither—an early example of the 'leapfrogging' strategy. Meanwhile American submarines, now armed with reliable torpedoes, were sinking Japanese merchant ships and tankers faster than they could be replaced, slowly strangling the economy of an island empire."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Burma, India and China: Japan Plans a March on India",
+    "paragraphs": [
+     "On the Burma front, General William Slim was rebuilding his new Fourteenth Army after the failures of 1942–43: better training, jungle tactics, supply by air and a campaign against malaria, which had caused far more casualties than the enemy. Slim also insisted that units cut off by Japanese infiltration should stand and fight, supplied by air, instead of retreating—an idea that would soon be tested. In the coastal Arakan region, British and Indian troops advanced slowly southwards and took the small port of Maungdaw in early January.",
+     "The Japanese, however, were preparing a much larger blow. Lieutenant General Mutaguchi Renya, commander of the Japanese 15th Army, argued for an invasion of north-east India aimed at Imphal and Kohima, the Allied bases on the Indian side of the border. Imperial General Headquarters approved the plan, codenamed U-Go, early in January. Its goals were to wreck the Allied offensive before it started, to cut the air route over the Himalayas—'the Hump'—that supplied China, and perhaps to spark an uprising against British rule with the help of Subhas Chandra Bose and his Indian National Army, a force recruited largely from Indian prisoners of war. Bose moved his headquarters to Rangoon early in 1944.",
+     "Further north, General Joseph Stilwell's Chinese divisions, trained and equipped in India, were fighting their way into the Hukawng Valley of northern Burma to protect the building of the Ledo Road towards China. In China itself Chiang Kai-shek's Nationalist government was exhausted by seven years of war, runaway inflation and famine. The Americans were building airfields near Chengdu for their new B-29 heavy bombers, laid largely by hand by huge numbers of Chinese labourers—a project that would soon provoke Japan's biggest offensive of the war in China."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Rescue at Last? The War Refugee Board",
+    "paragraphs": [
+     "By January 1944 millions of European Jews had already been murdered, and the killing continued. Deportation trains still ran from France, the Netherlands and Italy to Auschwitz-Birkenau, and in the Łódź ghetto some 70,000–80,000 people were still forced to work for the German war economy. In Hungary, by contrast, most of the roughly 800,000 people defined as Jews were still alive, because Hungary was Germany's ally rather than an occupied country—a situation that would change in March. The Allies had publicly condemned the extermination of the Jews in December 1942, but their refugee policies remained restrictive. The Bermuda Conference on refugees in April 1943 had produced almost nothing, and in the US State Department officials led by Assistant Secretary Breckinridge Long had slowed visas and rescue schemes.",
+     "The breakthrough came from the Treasury. Investigating why a licence to send funds for rescue work had been held up for months, Treasury lawyers—Josiah DuBois, John Pehle and Randolph Paul—discovered that State Department officials had tried to stop reports of the killings from reaching Washington. DuBois wrote a searing memorandum titled 'Report to the Secretary on the Acquiescence of this Government in the Murder of the Jews'. On 16 January Secretary Henry Morgenthau Jr. took a shorter version to Roosevelt. With Congress also debating a resolution calling for a rescue agency, the President acted.",
+     "On 22 January Roosevelt signed Executive Order 9417 creating the War Refugee Board, made up of the Secretaries of State, the Treasury and War, with Pehle as executive director. Most of its money came from private Jewish organisations. It sent representatives to neutral countries: Ira Hirschmann went to Turkey, Roswell McClelland to Switzerland and Iver Olsen to Sweden. The Board could also license the sending of money into enemy territory for rescue work—exactly the kind of permission the State Department had delayed. From these listening posts its agents financed escapes, pressed neutral governments and, later in the year, helped support rescuers such as Raoul Wallenberg in Budapest.",
+     "Historians agree that the Board came very late, after most of the victims were already dead, and that it never had the resources of a real government agency. Yet it marked the first time the United States made the rescue of Jews an official aim of policy, and in 1944 its pressure and its money helped save many thousands of lives. Its representative in Turkey, Ira Hirschmann, would work from Istanbul and Ankara to open escape routes for Jews from the Balkans across the Black Sea."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Frontiers and Reckonings: Poland, Katyn, Verona and Buenos Aires",
+    "paragraphs": [
+     "The Red Army's arrival on pre-war Polish soil forced into the open a question the Allies had avoided. The Polish government in exile in London, led by Stanisław Mikołajczyk, insisted on the eastern border fixed by the Treaty of Riga in 1921. Moscow had broken off relations with it in April 1943, after it asked the Red Cross to investigate the Katyn graves. On 11 January a Soviet statement proposed a frontier roughly along the 'Curzon Line', a line drawn by the Allies in 1919–20 that left Lwów and Wilno outside Poland, and promised compensation with German land in the west. At Tehran, Churchill and Roosevelt had already privately accepted this idea. Moscow brushed aside the Polish reply.",
+     "Katyn itself returned to the headlines in late January. A Soviet commission headed by the surgeon Nikolai Burdenko announced that the Germans had murdered the Polish officers found in the forest near Smolensk. This was a lie: in spring 1940 the Soviet secret police, the NKVD, had murdered about 22,000 Polish officers, policemen and members of the elite on Stalin's orders. Moscow admitted the truth only in 1990. At the time, the British and American governments, anxious not to offend their Soviet ally, avoided challenging the Soviet version in public.",
+     "In German-occupied northern Italy, Mussolini's new 'Italian Social Republic' took revenge on the men who had voted against him at the Fascist Grand Council in July 1943. After a show trial in Verona, Only six of the nineteen members who had voted against Mussolini were in Fascist hands; one, Tullio Cianetti, who had retracted his vote, received a prison sentence, and the other five were executed on 11 January, among them Galeazzo Ciano, Mussolini's son-in-law and former foreign minister, and the elderly Marshal Emilio De Bono. Mussolini did not intervene; Ciano's wife Edda fled to Switzerland with her husband's diaries.",
+     "Across the Atlantic, Argentina's military government, in power since a coup in June 1943 and the last major Latin American state with ties to the Axis, broke off relations with Germany and Japan on 26 January. It did so under strong American pressure, after the British had arrested an Argentine envoy travelling to Germany on a secret mission to obtain arms. The step removed one of the Axis's last footholds in the Western Hemisphere, although Buenos Aires would declare war on Germany only in March 1945, in the last weeks of the war in Europe."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Turkey: Bargaining for Arms as Allied Patience Runs Out",
+   "paragraphs": [
+    "Turkey entered 1944 under intense Allied pressure. At the Cairo talks of 4–6 December 1943, Roosevelt and Churchill had asked President İsmet İnönü to enter the war by mid-February 1944, or at least to let Allied air forces use Turkish airfields. From there British bombers could reach the Romanian oil fields at Ploiești and the German-held Aegean islands. İnönü and his foreign minister, Numan Menemencioğlu, answered that the Turkish army lacked modern aircraft, tanks and anti-aircraft guns, and that joining the war unprepared would expose Istanbul and İzmir to German air raids from bases in Bulgaria and the Aegean. The disastrous British failure in the Dodecanese in the autumn of 1943 only reinforced Ankara's caution.",
+    "In January a British military mission sat in Ankara working out what equipment Turkey would need. The Turkish staff presented very large lists and asked for deliveries before any commitment; the British concluded that the Turks were buying time. At the beginning of February London lost patience: its mission was ordered to leave Ankara for Cairo, all shipments of war material to Turkey were suspended, and the British ambassador was told to keep his distance from Turkish officials. The United States followed suit. The cold shoulder was meant to show Ankara that neutrality now had a price.",
+    "Behind Turkish caution lay fear of the Soviet Union as much as of Germany. İnönü's government worried that Red Army victories would bring Soviet power into the Balkans and to the Straits, and it remembered that in 1940 Moscow had asked Berlin for bases on the Bosphorus. Meanwhile Turkey kept trading with both sides, selling chromium ore—vital for hardened steel—to Germany. Ankara was also a city of spies. Since the autumn of 1943 'Cicero', Elyesa Bazna, the Albanian-born valet of the British ambassador Sir Hughe Knatchbull-Hugessen, had been photographing secret documents from the embassy and selling them to the Germans. In January British security experts arrived to tighten precautions, and the flow of secrets was soon to dry up. At home, Turks faced shortages, high prices and bread rationing, while the discriminatory Capital Tax (Varlık Vergisi) of 1942 still weighed on non-Muslim citizens."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "We have come to a clear realization of the fact that true individual freedom cannot exist without economic security and independence. \"Necessitous men are not free men.\" People who are hungry and out of a job are the stuff of which dictatorships are made.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "President of the United States",
+    "date": "1944-01-11",
+    "context": "State of the Union message calling for a 'second Bill of Rights'; ill with influenza, Roosevelt read it to the nation as a radio broadcast from the White House.",
+    "sourceIds": [
+     "g10-051"
+    ]
+   },
+   {
+    "quote": "It is the policy of this Government to take all measures within its power to rescue the victims of enemy oppression who are in imminent danger of death and otherwise to afford such victims all possible relief and assistance consistent with the successful prosecution of the war.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "President of the United States",
+    "date": "1944-01-22",
+    "context": "Executive Order 9417, establishing the War Refugee Board.",
+    "sourceIds": [
+     "g10-024",
+     "g10-023"
+    ]
+   },
+   {
+    "quote": "I had hoped that we were hurling a wildcat onto the shore, but all we got was a stranded whale.",
+    "speaker": "Winston Churchill",
+    "role": "British Prime Minister",
+    "date": "1951",
+    "context": "Churchill's verdict on the stalled Anzio landing of 22 January 1944, as given in his war memoir Closing the Ring (wording as usually quoted).",
+    "sourceIds": [
+     "g10-019"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Anna Reid",
+    "work": "Leningrad: Tragedy of a City Under Siege, 1941–44 (2011)",
+    "point": "Reid argues that the siege's enormous death toll was the work not only of the German blockade but also of Soviet failures—late evacuation, poor stockpiling of food and a secretive, fearful leadership—and she shows how survivors were long denied an honest public account of what they had lived through.",
+    "sourceIds": [
+     "g10-008"
+    ]
+   },
+   {
+    "historian": "David M. Glantz",
+    "work": "The Battle for Leningrad, 1941–1944 (2002)",
+    "point": "Glantz presents the January 1944 offensive as a large, carefully prepared operation by several fronts rather than a sudden collapse, and stresses that Leningrad's long resistance had tied down an entire German army group for more than two years.",
+    "sourceIds": [
+     "g10-007"
+    ]
+   },
+   {
+    "historian": "Carlo D'Este",
+    "work": "Fatal Decision: Anzio and the Battle for Rome (1991)",
+    "point": "D'Este argues that Anzio was flawed from its conception: the force was too small for the ambitious aim of cutting German supply lines and taking Rome, so General Lucas—later made the scapegoat—faced an impossible choice between a risky dash inland and a secure but passive beachhead.",
+    "sourceIds": [
+     "g10-018"
+    ]
+   },
+   {
+    "historian": "David S. Wyman",
+    "work": "The Abandonment of the Jews: America and the Holocaust, 1941–1945 (1984)",
+    "point": "Wyman argues that the War Refugee Board was created only after Treasury officials exposed obstruction in the State Department, and that it came far too late; he nonetheless credits it with saving many thousands of lives and asks how many more might have been saved had it existed earlier.",
+    "sourceIds": [
+     "g10-027"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "872 days",
+    "label": "Length of the siege of Leningrad, 8 September 1941 – 27 January 1944"
+   },
+   {
+    "value": "≈ 632,000 – 1,000,000+",
+    "label": "Civilians who died in besieged Leningrad, mostly of hunger (estimates vary)"
+   },
+   {
+    "value": "324 guns, 24 salvoes",
+    "label": "Leningrad's victory salute on the evening of 27 January"
+   },
+   {
+    "value": "≈ 36,000",
+    "label": "Allied soldiers ashore at Anzio by midnight on 22 January, for 13 killed"
+   },
+   {
+    "value": "≈ 2,100",
+    "label": "US 36th Division soldiers killed, wounded or captured at the Rapido, 20–22 January"
+   },
+   {
+    "value": "≈ 60,000",
+    "label": "German soldiers trapped in the Korsun pocket on 28 January (estimates vary)"
+   }
+  ],
+  "whyItMatters": "January 1944 showed the war entering its decisive phase. The end of the Leningrad siege removed the last German threat to the Soviet north and freed large Soviet forces for new offensives, while the Korsun encirclement and the Red Army's arrival on pre-war Polish soil turned military victories into political questions about the shape of post-war Europe. In Italy, the stalled Anzio landing tied up men and scarce landing craft and showed how hard it was to outmanoeuvre the Germans—an uncomfortable lesson for the planners of the Normandy invasion, which was now enlarged and put under Eisenhower. In Washington the War Refugee Board made rescue an official aim of American policy for the first time, and in Ankara Turkey's hard bargaining cost it Allied goodwill it would soon need."
+ },
+ "tr": {
+  "title": "Leningrad Kurtuluyor, Anzio'da Büyük Kumar",
+  "dek": "Kızıl Ordu 872 gün süren Leningrad Kuşatması'na son verdi ve Korsun'da bir Alman ordusunu kıskaca aldı; Müttefikler Anzio'ya çıktı ama ilerleyemedi; Washington nihayet Avrupa Yahudilerini kurtarmak için bir kurul kurdu.",
+  "summary": [
+   "Ocak 1944, savaşın beşinci kışını inisiyatifin tamamen Müttefiklerin elinde olduğu bir ortamda açtı. Kızıl Ordu 14 Ocak'ta Leningrad'ın güneyinde ve batısında taarruza geçti; 27 Ocak akşamı 872 gün boyunca dünyadan koparılmış olan şehir, gece göğüne zafer topları attı. Daha güneyde iki Sovyet cephesi, Ukrayna'nın ortasındaki Korsun yakınlarında yaklaşık 60.000 Alman askerini çembere aldı. Başka birlikler ise savaş öncesi Polonya sınırını geçerek Polonya'nın gelecekteki sınırları gibi çetin bir soruyu yeniden gündeme getirdi.",
+   "İtalya'da Müttefikler, Gustav Hattı önündeki tıkanıklığı hem Cassino'ya saldırarak hem de 22 Ocak'ta Roma'nın 55 km güneyindeki Anzio'ya, yani Alman cephesinin gerisine asker çıkararak aşmaya çalıştı. Çıkarma Almanları gafil avladı; ancak Müttefik komutan içeriye doğru atılmak yerine sahilde mevzilendi ve birkaç gün içinde Mareşal Kesselring çıkarma bölgesini birliklerle kuşattı. Britanya'da General Eisenhower, Fransa'ya yapılacak çıkarmanın komutasını devraldı; Luftwaffe ise Londra'ya karşı son bombalama taarruzunu başlattı. Pasifik'te Amerikan kuvvetleri Marshall Adaları'na saldırmaya hazırlanıyordu. Washington'da Hazine yetkilileri yıllardır süren resmî engellemeleri gün ışığına çıkarınca Başkan Roosevelt, Nazi zulmünün kurbanlarını kurtarmak için Savaş Mültecileri Kurulu'nu kurdu. Aralık 1943'teki Kahire görüşmelerinden beri savaşa girmesi için sıkıştırılan tarafsız Türkiye ise silah için sıkı bir pazarlık yürüttü ve İngilizlerin sabrını tüketti."
+  ],
+  "keyDates": [
+   {
+    "date": "1944-01-01",
+    "text": "Churchill, Marakeş'te General Montgomery'ye Fransa çıkarmasının taslak planını gösterir; Montgomery çıkarma cephesini fazla dar, saldırı kuvvetini de fazla küçük bulur."
+   },
+   {
+    "date": "1944-01-02",
+    "text": "Amerikan birlikleri Yeni Gine'nin kuzey kıyısındaki Saidor'a çıkarak Huon Yarımadası'ndan çekilen Japon kuvvetlerinin kıyı boyunca kaçış yolunu keser."
+   },
+   {
+    "date": "1944-01-04",
+    "text": "Sovyet birlikleri 3-4 Ocak'ta Volhinya'daki Sarny yakınlarında savaş öncesi (1939) Polonya sınırını geçer."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "Mussolini'nin kukla cumhuriyeti Verona'da, damadı ve eski dışişleri bakanı Galeazzo Ciano'yu, Mareşal Emilio De Bono'yu ve Temmuz 1943'te Duçe'nin aleyhine oy veren üç kişiyi daha idam eder."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "TASS aracılığıyla yayımlanan bir Sovyet hükûmeti açıklaması, Polonya-Sovyet sınırının kabaca 1920 tarihli \"Curzon Hattı\" boyunca çizilmesini ve Polonya'ya batıda Alman topraklarıyla tazminat verilmesini önerir."
+   },
+   {
+    "date": "1944-01-11",
+    "text": "Başkan Roosevelt, Kongre'ye sunduğu yıllık mesajda her Amerikalıya iş, konut, sağlık ve eğitim güvencesi veren \"ikinci bir Haklar Bildirgesi\" çağrısı yapar."
+   },
+   {
+    "date": "1944-01-14",
+    "text": "Leningrad-Novgorod taarruzu başlar: 2. Şok Ordusu şehrin batısındaki Oranienbaum köprübaşından saldırıya geçerken Volhov Cephesi Novgorod'a yüklenir."
+   },
+   {
+    "date": "1944-01-15",
+    "text": "General Dwight D. Eisenhower, Batı Avrupa çıkarmasını yürütecek Müttefik Seferî Kuvvetleri Başkomutanı olarak görevine başlamak üzere Londra'ya gelir."
+   },
+   {
+    "date": "1944-01-17",
+    "text": "İngiliz 10. Kolordusu İtalya'da Garigliano Nehri'ni geçer; böylece Monte Cassino ve Gustav Hattı için ilk muharebe başlar."
+   },
+   {
+    "date": "1944-01-20",
+    "text": "Sovyet birlikleri, Ağustos 1941'den beri Alman işgalindeki kadim Novgorod şehrini kurtarır."
+   },
+   {
+    "date": "1944-01-20",
+    "text": "ABD 36. Piyade Tümeni Cassino'nun aşağısında Rapido Nehri'ni geçmeye çalışır; iki gün süren başarısız saldırılarda ölü, yaralı ve esir olarak 2.000'den fazla asker kaybeder."
+   },
+   {
+    "date": "1944-01-21",
+    "text": "Luftwaffe, 21-22 Ocak gecesi Londra'ya karşı son bombalama taarruzu olan Steinbock Harekâtı'nı başlatır ve yaklaşık 440 bombardıman uçağı gönderir; bombaların çoğu başkenti ıskalar."
+   },
+   {
+    "date": "1944-01-22",
+    "text": "Shingle Harekâtı: 6. Kolordu'nun Amerikan ve İngiliz birlikleri Roma'nın 55 km güneyindeki Anzio ve Nettuno'ya direnişle karşılaşmadan çıkar; gece yarısına kadar yaklaşık 36.000 asker karaya ayak basar."
+   },
+   {
+    "date": "1944-01-22",
+    "text": "Roosevelt, Nazi zulmünün kurbanlarını kurtarmak amacıyla Savaş Mültecileri Kurulu'nu (War Refugee Board) kuran 9417 sayılı Başkanlık Kararnamesi'ni imzalar."
+   },
+   {
+    "date": "1944-01-24",
+    "text": "Konev'in 2. Ukrayna Cephesi, Orta Ukrayna'da Korsun-Şevçenkovski taarruzunu başlatır; Vatutin'in 1. Ukrayna Cephesi iki gün sonra harekâta katılır."
+   },
+   {
+    "date": "1944-01-26",
+    "text": "Arjantin, ağır Amerikan baskısı altında Almanya ve Japonya ile diplomatik ilişkilerini keser."
+   },
+   {
+    "date": "1944-01-27",
+    "text": "Leningrad, kuşatmanın tamamen kaldırılışını kutlar: 324 top Neva üzerinde 24 yaylım ateşi açar; bu, savaş boyunca Moskova dışında atılan tek zafer selamıdır."
+   },
+   {
+    "date": "1944-01-28",
+    "text": "Sovyet tank öncüleri Zvenigorodka'da birleşerek iki Alman kolordusunu, yani yaklaşık 60.000 askeri Korsun-Çerkassi cebine hapseder."
+   },
+   {
+    "date": "1944-01-29",
+    "text": "Amerikan hızlı uçak gemileri, çıkarmaya hazırlık olarak Marshall Adaları'ndaki Japon hava üslerine hava saldırıları başlatır."
+   },
+   {
+    "date": "1944-01-30",
+    "text": "Anzio yakınlarındaki Cisterna'da iki ABD Ranger taburu kuşatılıp imha edilir; yaklaşık 760 askerden yalnızca bir avuç kadarı Müttefik hatlarına dönebilir."
+   },
+   {
+    "date": "1944-01-31",
+    "text": "Flintlock Harekâtı: Amerikan kuvvetleri savunmasız Majuro'yu ve Marshall Adaları'ndaki Kwajalein Atolü'nün ilk küçük adalarını ele geçirir; Japonya'nın savaştan önce yönettiği topraklardan ilk kez birine çıkarma yapılmaktadır."
+   }
+  ],
+  "sections": [
+   {
+    "theater": "europe-east",
+    "heading": "Leningrad: 872 Günün Sonu",
+    "paragraphs": [
+     "Leningrad Kuşatması 8 Eylül 1941'de, Alman birliklerinin Ladoga Gölü'ne ulaşıp şehre giden son kara yolunu kesmesiyle başlamıştı. Hitler, Leningrad'ı zapt etmek değil, açlıkla yok etmek istiyordu. Kuşatmanın ilk ve en korkunç kışında pek çok şehir sakininin günlük ekmek tayını 125 grama kadar düştü; yüz binlerce insan açlıktan ve soğuktan hayatını kaybetti. İkmal, donmuş gölün üzerinden geçen ve \"Hayat Yolu\" adı verilen buz yolundan damla damla ulaşıyordu. Ocak 1943'te Kızıl Ordu, Ladoga'nın güney kıyısı boyunca dar bir koridor açıp buradan bir demiryolu geçirdi; ama şehir hâlâ Alman ağır toplarının menzilindeydi ve neredeyse her gün bombalanıyordu.",
+     "Leningrad'ı nihayet kurtaracak darbe titizlikle hazırlanmıştı. 14 Ocak 1944'te General Leonid Govorov'un Leningrad Cephesi iki yönden saldırdı: 2. Şok Ordusu, şehrin batısında Almanların hiçbir zaman ele geçiremediği kıyı şeridi olan Oranienbaum köprübaşından yarma harekâtına girişti; 42. Ordu da ertesi gün Pulkovo Tepeleri'nden taarruza geçti. Aynı gün General Kirill Meretskov'un Volhov Cephesi Novgorod yönünde saldırıya başladı. Kar ve sis içinde geçen bir haftalık çetin çarpışmalardan sonra Leningrad'dan çıkan iki kıskaç Ropşa yakınlarında birleşti; şehri yıllardır döven Alman kuşatma topları ele geçirildi ya da terk edildi. 20 Ocak'ta Sovyet birlikleri, Rusya'nın en eski şehirlerinden biri olan Novgorod'un yıkıntılarına girdi.",
+     "Kuzey Ordular Grubu'na bağlı Alman 18. Ordusu artık Luga kasabasına ve Narva Nehri ile Peipus Gölü boyunca uzanan tahkimatlı \"Panter Hattı\"na doğru çekiliyordu. Hitler her zamanki gibi geri çekilmeyi ancak kaçınılmaz hâle geldiğinde onayladı; ay sonunda ordular grubunun komutanı Mareşal Georg von Küchler'i görevden alarak yerine, bunalım anlarının gözde generali Walter Model'i getirdi. Kızıl Ordu, Moskova ile Leningrad arasındaki ana demiryolunun denetimini yeniden ele geçirdi. İki buçuk yıl sonra şehrin ülkenin geri kalanıyla kara bağlantısı artık Alman toplarının insafına kalmamıştı.",
+     "27 Ocak akşamı Leningrad bayram yaptı. Govorov'un şehrin ablukadan tamamen kurtulduğunu duyuran emri okunduktan sonra 324 top Neva Nehri üzerinde 24 yaylım ateşi açtı. Bu, savaş boyunca Moskova dışında herhangi bir yerde atılan tek zafer selamıydı. Işıl ışıl fişeklerin aydınlattığı sokaklarda insanlar ağlayarak birbirine sarıldı. Ne var ki kutlamanın üzerine derin bir yasın gölgesi düşüyordu. Kuşatma sırasında ölen sivillerin sayısına dair tahminler, yaklaşık 632.000 olan resmî Sovyet rakamından bir milyonun üzerine kadar uzanıyor; bunların çoğu açlıktan öldü. Modern çağda hiçbir şehir bu kadar çok can kaybı yaşamadı."
+    ]
+   },
+   {
+    "theater": "europe-east",
+    "heading": "Ukrayna: Korsun Kapanı ve Eski Polonya Sınırı",
+    "paragraphs": [
+     "Kızıl Ordu, Kasım 1943'te Kiev'i geri aldığından beri Ukrayna'da biriktirdiği baskıyı sürdürüyordu. General Nikolay Vatutin'in 1. Ukrayna Cephesi Kiev'den batıya ilerledi ve 3-4 Ocak'ta kuzey kanadı, Volhinya ormanlarındaki Sarny yakınlarında savaş öncesi Polonya sınırını geçti. Şubat başında Rovno ve Lutsk da düşecekti. Sovyet propagandasına göre kurtarılan yer yalnızca \"Batı Ukrayna\"ydı; Londra'daki sürgündeki Polonya hükûmetine göre ise burası Polonya toprağıydı. Bu toprakları kimin yöneteceği sorusu birden acil bir mesele hâline geldi.",
+     "Daha güneyde Hitler'in Dinyeper Nehri hattının hiçbir parçasından vazgeçmemekte direnmesi, Kiev'in yaklaşık 130 km güneydoğusundaki Korsun kasabası çevresinde Alman birliklerinden oluşan bir çıkıntı bırakmıştı. Güney Ordular Grubu komutanı Mareşal Erich von Manstein bu birlikleri geri çekmek istiyordu; Hitler ise çıkıntıyı ileride Kiev'e yapılacak bir saldırı için sıçrama tahtası olarak elde tutmakta ısrar etti ve geri çekilme önerisini reddetti. Sovyet komutanlar, bu çıkıntıya iki yandan saldırıp tabanını keserek Stalingrad'ı daha küçük ölçekte tekrarlama fırsatı gördü.",
+     "24 Ocak'ta General İvan Konev'in 2. Ukrayna Cephesi çıkıntının doğu yakasına saldırdı; 26 Ocak'ta Vatutin batıdan yüklendi. Kar, sulu sepken ve çamur içinde ilerleyen tank öncüleri 28 Ocak'ta Zvenigorodka'da buluştu. Çemberin içinde General Wilhelm Stemmermann komutasındaki iki Alman kolordusu kalmıştı; tahminlerin çoğuna göre bu, SS \"Wiking\" tümeni ve bir Belçikalı gönüllü tugayı da dâhil olmak üzere yaklaşık 60.000 asker demekti. Luftwaffe cebe cephane ve yakıt taşımaya, yaralıları da dışarı çıkarmaya başladı; Manstein ise bir kurtarma saldırısı için zırhlı tümenleri topluyordu. Bu \"küçük Stalingrad\"ın sonucu şubatta belli olacaktı.",
+     "Ukrayna'daki kış muharebeleri, dengenin ne kadar değiştiğini gösteriyordu. Kızıl Ordu artık düşmanından daha fazla tanka ve topa sahipti ve bunları derin, hızlı harekâtlarda kullanmayı öğreniyordu. Almanlar hâlâ ustalıkla savaşıyordu; ancak Hitler'in her mevziyi elde tutma emirleri, tümenlerin kurtarılamayacak hâle gelinceye kadar açıkta bırakılmasına yol açıyordu. Yaklaşan bahar çözülmesi, yani toprak yolların çamur deryasına döndüğü \"rasputitsa\" mevsimi de Kızıl Ordu'yu durduramayacaktı; çünkü Amerikan yapımı kamyonları ve geniş paletli T-34 tankları çamurla Alman araçlarından daha iyi başa çıkıyordu."
+    ]
+   },
+   {
+    "theater": "mediterranean",
+    "heading": "İtalya: Rapido, Cassino ve Anzio'daki Kumar",
+    "paragraphs": [
+     "İtalya'da Müttefik ilerleyişi, Mareşal Albert Kesselring'in yarımadanın en dar yerinde kurdurduğu tahkimat kuşağı Gustav Hattı'nın önünde durmuştu. Hattın kilidi, Monte Cassino dağının ve zirvesinde yükselen, altıncı yüzyılda Aziz Benedictus tarafından kurulan büyük Benedikten manastırının tepeden baktığı Cassino kasabasıydı. Manastırın eteklerinden 6 numaralı karayolu ve Liri Vadisi geçiyordu; bu, Roma'ya giden en iyi yoldu. İtalya'daki Müttefik kara kuvvetlerinin komutanı General Harold Alexander'ın planı, hatta bir yandan cepheden saldırırken bir yandan da gerisine bir kuvvet çıkarmaktı.",
+     "Birinci Cassino Muharebesi 17 Ocak'ta, İngiliz 10. Kolordusu'nun kıyıya yakın bir noktada Garigliano Nehri'ni geçip bir köprübaşı kurmasıyla başladı. Kesselring bunu durdurmak için Roma bölgesindeki iki yedek tümeni cepheye yolladı. 20 Ocak'ta ABD 36. \"Teksas\" Tümeni, Liri Vadisi'nde Rapido Nehri'ni geçmeye çalıştı. Sis ve karanlık içinde, önceden hazırlanmış Alman mevzilerinden gelen ateş altında saldıranlar botlarını, köprülerini ve yönlerini kaybetti. Tümen iki günde 155 ölü, 1.000'i aşkın yaralı ve 900'den fazla esir ya da kayıp verdi. Savaştan sonra tümenin gazileri, General Mark Clark'ın emirleriyle ilgili bir Kongre soruşturması talep etti; Clark aklandı ama öfke uzun yıllar dinmedi. 24 Ocak'tan itibaren Amerikan ve Fransız birlikleri Cassino'nun kuzeyindeki dağlara doğru savaşarak ilerledi.",
+     "Cephe gerisine yapılacak çıkarma, yani Shingle Harekâtı, Churchill tarafından ısrarla savunulmuştu. 22 Ocak sabahının erken saatlerinde Tümgeneral John P. Lucas komutasındaki ABD 6. Kolordusu, yani ABD 3. ve İngiliz 1. Piyade Tümenleri ile Amerikan Ranger'ları, paraşütçüler ve İngiliz komandoları, Roma'nın 55 km güneyindeki Anzio ve Nettuno'da karaya çıktı. Baskın tam anlamıyla başarılı oldu: gece yarısına kadar yalnızca 13 kayıp pahasına yaklaşık 36.000 asker ve 3.200 araç karaya çıkmıştı. Alban Tepeleri'ne, hatta Roma'ya giden yol neredeyse açıktı.",
+     "Temkinli bir komutan olan Lucas, elindeki kuvvetin hem sahili tutmaya hem de içeriye ilerlemeye yetmeyeceğine inanıyordu; bu yüzden önce çıkarma bölgesini sağlama almayı seçti. Kesselring ise şaşırtıcı bir hızla tepki verdi ve Kuzey İtalya'dan, Fransa'dan, Almanya'dan ve Balkanlar'dan birlikler getirtti. Birkaç gün içinde General Eberhard von Mackensen komutasında yeni kurulan Alman 14. Ordusu çıkarma bölgesinin etrafını çevirdi. Müttefikler nihayet 30 Ocak'ta saldırıya geçtiğinde İngilizler Campoleone yakınlarında, Amerikalılar ise Cisterna'nın önünde durduruldu. Cisterna'da iki Ranger taburu bir tuzağa düştü: yaklaşık 760 askerden yalnızca bir avuç kadarı geri dönebildi, geri kalanların çoğu esir alındı.",
+     "Tarihçiler, içeriye doğru daha cesur bir atılımın Roma'yı mı kazandıracağını yoksa daha büyük bir felakete mi yol açacağını hâlâ tartışıyor. Kesin olan şu ki ocak ayının sonunda, İtalya cephesindeki kilidi açması beklenen bu \"kanat manevrası\" bizzat kuşatılmış bir cebe dönüşmüş ve tepelerdeki Alman toplarının hedefi olmuştu. Cassino cephesi ile Anzio çıkarma bölgesi artık birbirine bağımlıydı ve ikisi de yerinden kıpırdayamıyordu. Çıkarma bölgesindeki askerler için bunun anlamı, su basmış siperlerde ve sığınaklarda sürdürülen, pek çoğuna 1914-18'i hatırlatan durağan bir savaştı."
+    ]
+   },
+   {
+    "theater": "europe-west",
+    "heading": "Overlord'a Hazırlık: Yeni Bir Komutan, Daha Büyük Bir Plan",
+    "paragraphs": [
+     "1943 sonundaki Tahran Konferansı'nda \"Üç Büyükler\", yani Roosevelt, Churchill ve Stalin, Fransa çıkarması için bir tarih belirlemişti: Mayıs 1944. Roosevelt, Başkomutanlığa General Dwight D. Eisenhower'ı seçti ve Eisenhower ocak ortasında Londra'ya geldi. Ekibi bilinçli olarak İngiliz-Amerikan ortaklığına göre kuruldu: İngiliz Hava Mareşali Sir Arthur Tedder başkomutan yardımcısı, General Sir Bernard Montgomery çıkarmadaki kara kuvvetlerinin komutanı, Amiral Sir Bertram Ramsay deniz kuvvetlerinin, Hava Mareşali Sir Trafford Leigh-Mallory de hava kuvvetlerinin komutanı oldu. 13 Şubat'ta bu karargâh, Müttefik Seferî Kuvvetleri Yüksek Karargâhı (SHAEF) adını alacaktı.",
+     "İki komutanın ilk işi planı büyütmek oldu. COSSAC adıyla bilinen planlama heyeti, Normandiya kıyısının dar bir kesimine üç tümen çıkarmayı öngörmüştü. 1 Ocak'ta, Churchill'in zatürreden sonra dinlendiği Marakeş'te taslağı okuyan Montgomery, cepheyi fazla dar, saldırıyı fazla zayıf buldu. Ocak sonunda o ve Eisenhower, Cotentin Yarımadası'ndan Orne Nehri'nin ağzına kadar uzanan daha geniş bir cephede beş tümenin denizden çıkarılması, kanatlara da üç hava indirme tümeninin atılması konusunda anlaştı. Asıl sorun her yerde kıt olan çıkarma gemileriydi; bu nedenle çıkarma haziran başına ertelendi, Güney Fransa'ya yapılması planlanan çıkarma da ileri bir tarihe kaydırıldı.",
+     "Çıkarmanın başarısı hava hâkimiyetine bağlıydı. Ocak ayında Korgeneral James Doolittle, İngiltere'deki ABD 8. Hava Ordusu'nun komutasını devraldı ve av pilotlarını bombardıman uçaklarına yakın refakat görevinden kurtararak Alman avcılarını arayıp yok etmelerini emretti. Bombardıman uçaklarıyla birlikte Almanya'nın derinliklerine kadar uçabilen uzun menzilli P-51 Mustang'ler giderek artan sayılarda geliyordu. 11 Ocak'ta Amerikan bombardıman uçakları Orta Almanya'daki uçak fabrikalarına saldırdı ve yaklaşık 60 uçak kaybetti; bu, mücadelenin hâlâ ne kadar pahalı olduğunu gösteriyordu. Kraliyet Hava Kuvvetleri'nin (RAF) Bombardıman Komutanlığı ise geceleri \"Berlin Muharebesi\"ni, yani Alman başkentine yönelik ve kendisine yüzlerce uçağa mal olan uzun bir ağır baskın dizisini sürdürüyordu.",
+     "Almanya elinden geldiğince karşılık verdi. 21-22 Ocak gecesi Luftwaffe, kısa sürede \"Küçük Blitz\" diye anılacak Steinbock Harekâtı'nı başlattı: yaklaşık 440 bombardıman uçağı iki dalga hâlinde Londra'ya gönderildi. Alman şehirlerinin yıkılmasının intikamı olarak Hitler'in emriyle başlatılan bu baskınlarda seyrüsefer zayıftı ve bombaların çoğu açık araziye düştü; ancak baskınlar mayısa kadar aralıklarla sürdü, siviller öldü ve Luftwaffe yerine koyamayacağı yüzlerce bombardıman uçağını kaybetti. Bu uçaklar ve mürettebatları, çıkarma günü geldiğinde eksikliği hissedilecek güçlerdi."
+    ]
+   },
+   {
+    "theater": "pacific",
+    "heading": "Pasifik: Marshall Adaları'nın Kalbine Darbe",
+    "paragraphs": [
+     "Pasifik'te Birleşik Devletler artık iki kollu bir taarruz yürütüyordu. Amiral Chester Nimitz'in kuvvetleri Orta Pasifik adaları boyunca ilerlerken General Douglas MacArthur'unkiler Yeni Gine kıyısı boyunca yol alıyordu. Kasım 1943'te Tarawa'nın kanlı bir savaşla alınmasından sonra Nimitz'in sıradaki hedefi, Japonya'nın Birinci Dünya Savaşı'ndan beri yönettiği Marshall Adaları'ydı. Nimitz, komutanlarından bazılarının itirazına rağmen, sıkı savunulan dış atolleri atlayıp doğrudan merkeze, geniş bir lagünün çevresine dizilmiş düzinelerce küçük adadan oluşan ve dünyanın en büyük mercan atollerinden biri olan Kwajalein'e saldırmaya karar verdi.",
+     "Flintlock kod adlı harekât, Tarawa'nın acı derslerini uyguluyordu: daha uzun süren bombardımanlar, daha fazla amfibi paletli araç ve gemiler, uçaklar ve kara birlikleri arasında daha iyi eşgüdüm. 29 Ocak'tan itibaren Tuğamiral Marc Mitscher'in hızlı uçak gemisi filosu, Marshall Adaları'ndaki Japon uçaklarını yok etti. 31 Ocak'ta Amerikan birlikleri, Japonların savunmasız bıraktığı ve ABD donanmasına mükemmel bir demirleme yeri sağlayan Majuro'yu aldı; ayrıca topçu yerleştirmek için Kwajalein çevresindeki küçük adaları ele geçirdi. Asıl çıkarmalar 1 Şubat'ta yapılacaktı.",
+     "Güneybatı Pasifik'te MacArthur'un birlikleri 2 Ocak'ta Saidor'a çıkarak Yeni Gine kıyısı boyunca çekilen Japon kuvvetlerinin yolunu kesti; ABD deniz piyadeleri de Yeni Britanya adasındaki Cape Gloucester'da çarpışıyordu. Rabaul'daki büyük Japon üssüne çıkarma yapılmadı; bunun yerine sürekli hava saldırılarıyla etkisiz hâle getirilip kendi kaderine terk edildi. Bu, \"birdirbir\" stratejisinin ilk örneklerinden biriydi. Bu sırada artık güvenilir torpidolarla donatılan Amerikan denizaltıları, Japon ticaret gemilerini ve tankerlerini yerlerine yenisi konamayacak bir hızla batırıyor, bir ada imparatorluğunun ekonomisini yavaş yavaş boğuyordu."
+    ]
+   },
+   {
+    "theater": "southeast-asia",
+    "heading": "Burma, Hindistan ve Çin: Japonya Hindistan'a Yürümeyi Planlıyor",
+    "paragraphs": [
+     "Burma cephesinde General William Slim, 1942-43'teki başarısızlıklardan sonra yeni kurulan 14. Ordu'yu baştan inşa ediyordu: daha iyi eğitim, orman savaşı taktikleri, havadan ikmal ve düşmandan çok daha fazla kayba yol açan sıtmaya karşı sistemli bir mücadele. Slim ayrıca Japon sızmalarıyla arkası kesilen birliklerin geri çekilmek yerine yerinde kalıp havadan ikmalle savaşması gerektiğinde ısrar ediyordu; bu fikir çok geçmeden sınanacaktı. Kıyıdaki Arakan bölgesinde İngiliz ve Hint birlikleri yavaş yavaş güneye ilerledi ve ocak başında küçük liman kasabası Maungdaw'ı aldı.",
+     "Japonlar ise çok daha büyük bir darbe hazırlıyordu. Japon 15. Ordusu'nun komutanı Korgeneral Mutaguçi Renya, sınırın Hindistan tarafındaki Müttefik üsleri Imphal ile Kohima'yı hedef alan bir Kuzeydoğu Hindistan istilasını savunuyordu. İmparatorluk Genel Karargâhı, U-Go kod adlı bu planı ocak başında onayladı. Amaç, Müttefik taarruzunu başlamadan dağıtmak, Çin'i besleyen ve \"Hump\" (Kambur) denilen Himalaya üzerindeki hava yolunu kesmek ve belki de Subhas Chandra Bose ile büyük ölçüde Hintli savaş esirlerinden toplanan Hindistan Ulusal Ordusu'nun yardımıyla İngiliz yönetimine karşı bir ayaklanma kışkırtmaktı. Bose, 1944'ün başında karargâhını Rangoon'a taşıdı.",
+     "Daha kuzeyde General Joseph Stilwell'in Hindistan'da eğitilip donatılan Çinli tümenleri, Çin'e uzanacak Ledo Yolu'nun inşasını korumak için Kuzey Burma'daki Hukawng Vadisi'ne doğru savaşarak ilerliyordu. Çin'in kendisinde ise Çan Kay-şek'in Milliyetçi hükûmeti yedi yıllık savaş, dizginlenemeyen enflasyon ve kıtlık yüzünden bitkin düşmüştü. Amerikalılar yeni B-29 ağır bombardıman uçakları için Chengdu yakınlarında havaalanları inşa ediyordu; bu pistler büyük ölçüde muazzam sayıda Çinli işçinin el emeğiyle döşeniyordu. Bu proje, çok geçmeden Japonya'nın Çin'deki savaşın en büyük taarruzunu başlatmasına yol açacaktı."
+    ]
+   },
+   {
+    "theater": "holocaust",
+    "heading": "Nihayet Kurtarma mı? Savaş Mültecileri Kurulu",
+    "paragraphs": [
+     "Ocak 1944'e gelindiğinde milyonlarca Avrupalı Yahudi çoktan katledilmişti ve katliam sürüyordu. Sürgün trenleri hâlâ Fransa'dan, Hollanda'dan ve İtalya'dan Auschwitz-Birkenau'ya gidiyordu; Łódź gettosunda ise 70.000-80.000 kadar insan Alman savaş ekonomisi için zorla çalıştırılıyordu. Buna karşılık Macaristan'da Yahudi sayılan yaklaşık 800.000 kişinin çoğu hâlâ hayattaydı; çünkü Macaristan işgal edilmiş bir ülke değil, Almanya'nın müttefikiydi. Bu durum martta değişecekti. Müttefikler Aralık 1942'de Yahudilerin imhasını açıkça kınamıştı, fakat mülteci politikaları kısıtlayıcı kalmıştı. Nisan 1943'teki Bermuda Mülteci Konferansı neredeyse hiçbir sonuç vermemişti; ABD Dışişleri Bakanlığı'nda da Bakan Yardımcısı Breckinridge Long önderliğindeki yetkililer vizeleri ve kurtarma planlarını ağırdan almıştı.",
+     "Dönüm noktası Hazine Bakanlığı'ndan geldi. Kurtarma çalışmaları için para gönderilmesine yönelik bir iznin neden aylarca bekletildiğini araştıran Hazine hukukçuları Josiah DuBois, John Pehle ve Randolph Paul, Dışişleri yetkililerinin katliamlarla ilgili raporların Washington'a ulaşmasını engellemeye çalıştığını ortaya çıkardı. DuBois, \"Bu Hükûmetin Yahudilerin Katledilmesine Göz Yummasına Dair Bakana Rapor\" başlıklı çarpıcı bir muhtıra kaleme aldı. 16 Ocak'ta Hazine Bakanı Henry Morgenthau Jr. raporun kısaltılmış bir versiyonunu Roosevelt'e götürdü. Kongre'de de bir kurtarma kurumu kurulmasını isteyen bir karar tasarısı tartışılırken Başkan harekete geçti.",
+     "Roosevelt 22 Ocak'ta, Dışişleri, Hazine ve Savaş bakanlarından oluşan ve yürütme direktörlüğüne Pehle'nin getirildiği Savaş Mültecileri Kurulu'nu kuran 9417 sayılı Kararname'yi imzaladı. Kurulun parasının çoğu özel Yahudi kuruluşlarından geliyordu. Kurul tarafsız ülkelere temsilciler gönderdi: Ira Hirschmann Türkiye'ye, Roswell McClelland İsviçre'ye, Iver Olsen de İsveç'e gitti. Kurul ayrıca kurtarma çalışmaları için düşman topraklarına para gönderilmesine izin verebiliyordu; bu, tam da Dışişleri Bakanlığı'nın geciktirdiği türden bir izindi. Temsilciler bu gözlem noktalarından kaçışları finanse ettiler, tarafsız hükûmetlere baskı yaptılar ve yılın ilerleyen aylarında Budapeşte'deki Raoul Wallenberg gibi kurtarıcıları desteklediler.",
+     "Tarihçiler, kurulun kurbanların çoğu çoktan hayatını kaybettikten sonra, çok geç kurulduğu ve hiçbir zaman gerçek bir devlet kurumunun imkânlarına sahip olmadığı konusunda hemfikirdir. Yine de bu karar, Birleşik Devletler'in Yahudileri kurtarmayı ilk kez resmî politika hedefi hâline getirmesi anlamına geliyordu; 1944 boyunca kurulun baskısı ve parası binlerce insanın hayatını kurtarmaya yardım etti. Kurulun Türkiye temsilcisi Ira Hirschmann, Balkanlar'daki Yahudiler için Karadeniz üzerinden kaçış yolları açmak amacıyla İstanbul ve Ankara'da çalışacaktı."
+    ]
+   },
+   {
+    "theater": "diplomacy",
+    "heading": "Sınırlar ve Hesaplaşmalar: Polonya, Katyn, Verona ve Buenos Aires",
+    "paragraphs": [
+     "Kızıl Ordu'nun savaş öncesi Polonya topraklarına girmesi, Müttefiklerin kaçındığı bir soruyu açığa çıkardı. Londra'daki, Stanisław Mikołajczyk başkanlığındaki sürgündeki Polonya hükûmeti, 1921 Riga Antlaşması ile çizilen doğu sınırında ısrar ediyordu. Moskova, bu hükûmet Katyn'deki toplu mezarların Kızılhaç tarafından incelenmesini istediği için Nisan 1943'te onunla ilişkilerini kesmişti. 11 Ocak'ta yayımlanan Sovyet açıklaması, sınırın kabaca \"Curzon Hattı\" boyunca çizilmesini önerdi. Müttefiklerin 1919-20'de belirlediği bu hat Lwów'u ve Wilno'yu Polonya'nın dışında bırakıyordu; karşılığında Polonya'ya batıda Alman toprakları vaat ediliyordu. Churchill ve Roosevelt, Tahran'da bu fikri gizlice kabul etmişlerdi. Moskova, Polonya'nın cevabını hiç ciddiye almadı.",
+     "Katyn meselesi ocak sonunda yeniden manşetlere taşındı. Cerrah Nikolay Burdenko başkanlığındaki bir Sovyet komisyonu, Smolensk yakınlarındaki Katyn ormanında toplu mezarlarda bulunan Polonyalı subayları Almanların 1941'de katlettiğini açıkladı. Bu bir yalandı: 1940 baharında Sovyet gizli polisi NKVD, Stalin'in emriyle yaklaşık 22.000 Polonyalı subayı, polisi ve seçkin aydını katletmişti. Moskova gerçeği ancak 1990'da kabul etti. O dönemde Sovyet müttefiklerini gücendirmek istemeyen İngiliz ve Amerikan hükûmetleri, bu Sovyet anlatısına kamuoyu önünde itiraz etmekten kaçındı.",
+     "Alman işgalindeki Kuzey İtalya'da Mussolini'nin yeni kurulan \"İtalyan Sosyal Cumhuriyeti\", Temmuz 1943'te Faşist Büyük Konsey'de aleyhine oy verenlerden intikam aldı. Mussolini'nin aleyhine oy veren on dokuz üyeden yalnızca altısı faşistlerin elindeydi. Verona'da yapılan göstermelik yargılamada oyunu geri almış olan Tullio Cianetti hapis cezasıyla kurtuldu, diğer beşi ise 11 Ocak'ta idam edildi; aralarında Mussolini'nin damadı ve eski dışişleri bakanı Galeazzo Ciano ile yaşlı Mareşal Emilio De Bono da vardı. Mussolini müdahale etmedi; Ciano'nun eşi Edda, kocasının günlükleriyle birlikte İsviçre'ye kaçtı.",
+     "Atlantik'in öbür yakasında ise Mihver ile bağlarını sürdüren son büyük Latin Amerika devleti Arjantin'in Haziran 1943'teki darbeyle iktidara gelen askerî hükûmeti, 26 Ocak'ta Almanya ve Japonya ile ilişkilerini kesti. Bu karar, İngilizlerin gizli bir görevle Almanya'ya silah almaya giden bir Arjantinli temsilciyi yolda tutuklamasının ardından, yoğun Amerikan baskısı altında alındı. Arjantin'in bu adımı, Mihver'in Batı Yarımküre'deki son dayanaklarından birini de yitirdiği anlamına geliyordu; Buenos Aires ancak savaşın son haftalarında Almanya'ya savaş ilan edecekti."
+    ]
+   }
+  ],
+  "turkey": {
+   "heading": "Türkiye: Silah Pazarlığı ve Tükenen Müttefik Sabrı",
+   "paragraphs": [
+    "Türkiye 1944'e yoğun bir Müttefik baskısı altında girdi. 4-6 Aralık 1943'teki Kahire görüşmelerinde Roosevelt ve Churchill, Cumhurbaşkanı İsmet İnönü'den Şubat 1944 ortasına kadar savaşa girmesini ya da en azından Müttefik hava kuvvetlerinin Türk havaalanlarını kullanmasına izin vermesini istemişti. İngiliz bombardıman uçakları buradan Romanya'daki Ploieşti petrol sahalarına ve Almanların elindeki Ege adalarına ulaşabilecekti. İnönü ve Dışişleri Bakanı Numan Menemencioğlu, Türk ordusunun modern uçaklardan, tanklardan ve uçaksavar toplarından yoksun olduğunu, hazırlıksız bir şekilde savaşa girmenin İstanbul'u ve İzmir'i Bulgaristan'daki ve Ege'deki üslerden kalkacak Alman hava saldırılarına açık bırakacağını söylediler. İngilizlerin 1943 sonbaharında Onikiadalar'da uğradığı ağır yenilgi, Ankara'nın ihtiyatını daha da artırmıştı.",
+    "Ocak ayında Ankara'da bir İngiliz askerî heyeti, Türkiye'nin hangi teçhizata ihtiyaç duyacağını tespit etmek için çalışıyordu. Türk kurmayları çok uzun listeler sundu ve herhangi bir taahhütte bulunmadan önce teslimat yapılmasını istedi; İngilizler ise Türklerin zaman kazanmaya çalıştığı sonucuna vardı. Şubat başında Londra'nın sabrı tükendi: heyete Ankara'dan ayrılıp Kahire'ye dönmesi emredildi, Türkiye'ye yapılan bütün savaş malzemesi sevkiyatı askıya alındı ve İngiliz büyükelçisine Türk yetkilileriyle mesafeli durması talimatı verildi. Birleşik Devletler de aynı yolu izledi. Bu soğuk tavırla Ankara'ya tarafsızlığın artık bir bedeli olduğu gösterilmek isteniyordu.",
+    "Türk ihtiyatının ardında Almanya kadar Sovyetler Birliği'nden duyulan korku da yatıyordu. İnönü hükûmeti, Kızıl Ordu'nun zaferlerinin Sovyet gücünü Balkanlar'a ve Boğazlar'a kadar getireceğinden endişe ediyor, Moskova'nın 1940'ta Berlin'den Boğaz'da üsler istediğini unutmuyordu. Bu arada Türkiye her iki tarafla da ticaretini sürdürüyor, sertleştirilmiş çelik için hayati önem taşıyan krom cevherini Almanya'ya satıyordu. Ankara aynı zamanda bir casuslar şehriydi. 1943 sonbaharından beri \"Çiçero\" kod adlı Elyesa Bazna, yani İngiliz Büyükelçisi Sir Hughe Knatchbull-Hugessen'in Arnavut asıllı uşağı, büyükelçilikteki gizli belgelerin fotoğraflarını çekip Almanlara satıyordu. Ocakta İngiliz güvenlik uzmanları önlemleri sıkılaştırmak için Ankara'ya geldi ve sır akışı kısa süre sonra kuruyacaktı. Ülke içinde ise Türkler kıtlık, yüksek fiyatlar ve ekmek karnesiyle boğuşuyor, 1942'de çıkarılan ve gayrimüslim vatandaşlara ayrımcı biçimde uygulanan Varlık Vergisi hâlâ ağır bir yük olarak hissediliyordu."
+   ]
+  },
+  "voices": [
+   {
+    "quote": "Gerçek bireysel özgürlüğün ekonomik güvence ve bağımsızlık olmadan var olamayacağını açıkça kavramış bulunuyoruz. \"Muhtaç insanlar özgür insanlar değildir.\" Aç ve işsiz insanlar, diktatörlüklerin mayasını oluşturur.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "ABD Başkanı",
+    "date": "1944-01-11",
+    "context": "\"İkinci bir Haklar Bildirgesi\" çağrısı yaptığı yıllık Kongre mesajı; gripten yatakta olan Roosevelt mesajı Beyaz Saray'dan radyo yayınıyla ulusa okudu.",
+    "sourceIds": [
+     "g10-051"
+    ]
+   },
+   {
+    "quote": "Düşman zulmünün kurbanlarından yakın ölüm tehlikesi altında olanları kurtarmak için elindeki bütün imkânları kullanmak ve bu kurbanlara, savaşın başarıyla sürdürülmesiyle bağdaşan her türlü yardım ve desteği sağlamak bu Hükûmetin politikasıdır.",
+    "speaker": "Franklin D. Roosevelt",
+    "role": "ABD Başkanı",
+    "date": "1944-01-22",
+    "context": "Savaş Mültecileri Kurulu'nu kuran 9417 sayılı Başkanlık Kararnamesi (çeviri).",
+    "sourceIds": [
+     "g10-024",
+     "g10-023"
+    ]
+   },
+   {
+    "quote": "Kıyıya vahşi bir kedi fırlattığımızı umuyordum; oysa elimize geçen, karaya vurmuş bir balinaydı.",
+    "speaker": "Winston Churchill",
+    "role": "İngiltere Başbakanı",
+    "date": "1951",
+    "context": "Churchill'in 22 Ocak 1944'te yapılan ve saplanıp kalan Anzio çıkarması hakkındaki hükmü; savaş anılarının \"Closing the Ring\" (Çemberi Kapatmak) cildinden (genellikle aktarıldığı biçimiyle, çeviri).",
+    "sourceIds": [
+     "g10-019"
+    ]
+   }
+  ],
+  "historians": [
+   {
+    "historian": "Anna Reid",
+    "work": "Leningrad: Tragedy of a City Under Siege, 1941–44 (2011)",
+    "point": "Reid, kuşatmadaki muazzam can kaybının yalnızca Alman ablukasının değil, Sovyet başarısızlıklarının da eseri olduğunu savunur: geç kalan tahliye, yetersiz gıda stoku ve ketum, korku içindeki bir yönetim. Ayrıca hayatta kalanların, yaşadıklarının dürüst bir kamusal anlatımından uzun yıllar mahrum bırakıldığını gösterir.",
+    "sourceIds": [
+     "g10-008"
+    ]
+   },
+   {
+    "historian": "David M. Glantz",
+    "work": "The Battle for Leningrad, 1941–1944 (2002)",
+    "point": "Glantz, Ocak 1944 taarruzunu ani bir çöküş olarak değil, birden fazla cephenin katıldığı, büyük ve titizlikle hazırlanmış bir harekât olarak ele alır; Leningrad'ın uzun direnişinin bütün bir Alman ordular grubunu iki yılı aşkın süre bağladığını vurgular.",
+    "sourceIds": [
+     "g10-007"
+    ]
+   },
+   {
+    "historian": "Carlo D'Este",
+    "work": "Fatal Decision: Anzio and the Battle for Rome (1991)",
+    "point": "D'Este, Anzio'nun daha tasarım aşamasında kusurlu olduğunu savunur: gönderilen kuvvet, Alman ikmal hatlarını kesip Roma'yı almak gibi iddialı bir hedef için fazla küçüktü. Bu yüzden sonradan günah keçisi ilan edilen General Lucas, içeriye riskli bir atılım ile güvenli ama edilgen bir köprübaşı arasında imkânsız bir seçimle karşı karşıya kaldı.",
+    "sourceIds": [
+     "g10-018"
+    ]
+   },
+   {
+    "historian": "David S. Wyman",
+    "work": "The Abandonment of the Jews: America and the Holocaust, 1941–1945 (1984)",
+    "point": "Wyman, Savaş Mültecileri Kurulu'nun ancak Hazine yetkilileri Dışişleri Bakanlığı'ndaki engellemeleri ifşa ettikten sonra kurulduğunu ve çok geç kaldığını savunur; yine de kurulun binlerce hayat kurtardığını kabul eder ve daha önce kurulsaydı kaç kişinin daha kurtarılabileceğini sorar.",
+    "sourceIds": [
+     "g10-027"
+    ]
+   }
+  ],
+  "numbers": [
+   {
+    "value": "872 gün",
+    "label": "Leningrad Kuşatması'nın süresi, 8 Eylül 1941 – 27 Ocak 1944"
+   },
+   {
+    "value": "≈ 632.000 – 1.000.000+",
+    "label": "Kuşatma altındaki Leningrad'da çoğu açlıktan ölen siviller (tahminler farklıdır)"
+   },
+   {
+    "value": "324 top, 24 yaylım",
+    "label": "27 Ocak akşamı Leningrad'da atılan zafer selamı"
+   },
+   {
+    "value": "≈ 36.000",
+    "label": "22 Ocak gece yarısına kadar 13 kayıp pahasına Anzio'ya çıkan Müttefik askeri"
+   },
+   {
+    "value": "≈ 2.100",
+    "label": "20-22 Ocak'ta Rapido'da ölen, yaralanan ya da esir düşen ABD 36. Tümen askeri"
+   },
+   {
+    "value": "≈ 60.000",
+    "label": "28 Ocak'ta Korsun cebinde kuşatılan Alman askeri (tahminler farklıdır)"
+   }
+  ],
+  "whyItMatters": "Ocak 1944, savaşın belirleyici evresine girdiğini gösterdi. Leningrad Kuşatması'nın sona ermesi, Sovyetlerin kuzeyindeki son Alman tehdidini ortadan kaldırdı ve büyük Sovyet kuvvetlerini yeni taarruzlar için serbest bıraktı. Korsun kuşatması ve Kızıl Ordu'nun savaş öncesi Polonya topraklarına girmesi ise askerî zaferleri, savaş sonrası Avrupa'nın nasıl şekilleneceğine dair siyasi sorulara dönüştürdü. İtalya'da saplanıp kalan Anzio çıkarması asker ve kıt çıkarma gemilerini bağladı ve Almanları kanattan dolaşmanın ne kadar zor olduğunu gösterdi; bu, Eisenhower'ın komutasına verilen ve büyütülen Normandiya Çıkarması'nın planlayıcıları için rahatsız edici bir dersti. Washington'da Savaş Mültecileri Kurulu kurtarmayı ilk kez Amerikan politikasının resmî hedefi yaptı; Ankara'da ise Türkiye'nin sert pazarlığı, yakında ihtiyaç duyacağı Müttefik iyi niyetini aşındırdı."
+ },
+ "sourceIds": [
+  "g10-001",
+  "g10-002",
+  "g10-003",
+  "g10-004",
+  "g10-005",
+  "g10-006",
+  "g10-007",
+  "g10-008",
+  "g10-009",
+  "g10-010",
+  "g10-011",
+  "g10-012",
+  "g10-013",
+  "g10-014",
+  "g10-015",
+  "g10-016",
+  "g10-017",
+  "g10-018",
+  "g10-019",
+  "g10-020",
+  "g10-021",
+  "g10-022",
+  "g10-023",
+  "g10-024",
+  "g10-025",
+  "g10-026",
+  "g10-027",
+  "g10-028",
+  "g10-029",
+  "g10-030",
+  "g10-031",
+  "g10-032",
+  "g10-033",
+  "g10-034",
+  "g10-035",
+  "g10-036",
+  "g10-037",
+  "g10-038",
+  "g10-039",
+  "g10-040",
+  "g10-041",
+  "g10-042",
+  "g10-043",
+  "g10-044",
+  "g10-045",
+  "g10-046",
+  "g10-047",
+  "g10-048",
+  "g10-049",
+  "g10-050",
+  "g10-051",
+  "g10-052",
+  "g10-053",
+  "g10-054",
+  "g10-055",
+  "g10-056",
+  "g10-057",
+  "g10-058",
+  "g10-059",
+  "g10-060",
+  "g10-061"
+ ]
+}

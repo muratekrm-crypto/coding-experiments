@@ -1,0 +1,666 @@
+{
+  "id": "1942-06",
+  "year": 1942,
+  "month": 6,
+  "theaters": [
+    "pacific",
+    "africa",
+    "mediterranean",
+    "europe-east",
+    "resistance",
+    "holocaust",
+    "diplomacy",
+    "europe-west",
+    "home-front",
+    "air-war",
+    "turkey"
+  ],
+  "en": {
+    "title": "Midway, Lidice, Tobruk",
+    "dek": "American dive-bombers sank four Japanese carriers at Midway, the Nazis erased the Czech village of Lidice, Tobruk fell to Rommel, and Germany launched its great summer offensive towards the Volga and the Caucasus.",
+    "summary": [
+      "June 1942 held the war in balance. In the Pacific, American codebreakers discovered Japan's plan to seize Midway, and on 4 June dive-bombers from three US carriers sank four Japanese fleet carriers, the heart of the force that had attacked Pearl Harbor. Japan never recovered the initiative at sea. A simultaneous Japanese thrust occupied two islands in the Aleutians. In Europe, Reinhard Heydrich died of his wounds on 4 June, and the Nazis took revenge by destroying the village of Lidice, murdering its men and deporting its women and children. News of the mass murder of Polish Jews reached the British public through a report smuggled out by the Jewish Bund.",
+      "In North Africa the month went disastrously for Britain. Rommel broke the Gazala line, and on 21 June Tobruk surrendered with some 33,000 men; Churchill heard the news while visiting Roosevelt in the White House. By 30 June Rommel's army stood at El Alamein, barely 100 kilometres from Alexandria. In the Crimea, the Germans launched their final assault on Sevastopol, and on 28 June Operation Blau, the great German summer offensive, began towards Voronezh, the Don and ultimately the Caucasus. In Vichy France, Laval publicly wished for a German victory. For Turkey, the double German advance, towards Egypt and towards the Caucasus, made this the most dangerous moment of the war."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-06-02",
+        "text": "The BBC reports the Jewish Bund's account of the murder of some 700,000 Polish Jews. German artillery and aircraft begin a five-day bombardment of Sevastopol."
+      },
+      {
+        "date": "1942-06-03",
+        "text": "Japanese carrier aircraft attack Dutch Harbor in the Aleutian Islands (3–4 June)."
+      },
+      {
+        "date": "1942-06-04",
+        "text": "Battle of Midway: US dive-bombers fatally damage the carriers Akagi, Kaga and Sōryū within minutes, and Hiryū later that day; Yorktown is crippled. Heydrich dies in Prague."
+      },
+      {
+        "date": "1942-06-05",
+        "text": "Admiral Yamamoto calls off the Midway operation. The United States declares war on Bulgaria, Hungary and Romania."
+      },
+      {
+        "date": "1942-06-06",
+        "text": "US aircraft sink the Japanese heavy cruiser Mikuma. A Japanese submarine torpedoes the crippled Yorktown. Japanese troops land on Kiska (6–7 June) and Attu (7 June)."
+      },
+      {
+        "date": "1942-06-07",
+        "text": "Yorktown sinks. German infantry open the final assault on Sevastopol. Jews in occupied France must now wear the yellow star."
+      },
+      {
+        "date": "1942-06-09",
+        "text": "Hitler and the Nazi leadership hold a state funeral for Heydrich in Berlin."
+      },
+      {
+        "date": "1942-06-10",
+        "text": "The Nazis destroy the village of Lidice near Prague: 173 men are murdered, the women sent to Ravensbrück and the children taken away. That night the Free French break out of Bir Hakeim."
+      },
+      {
+        "date": "1942-06-11",
+        "text": "The United States and the USSR sign a Lend-Lease agreement; a joint statement speaks of the urgency of a second front in 1942."
+      },
+      {
+        "date": "1942-06-12",
+        "text": "In Amsterdam, Anne Frank writes the first entry in the diary she received for her 13th birthday. US B-24 bombers make the first American raid on a European target, the Ploiești oil refineries."
+      },
+      {
+        "date": "1942-06-13",
+        "text": "'Black Saturday': British armour suffers heavy losses around Knightsbridge. German saboteurs land on Long Island. Roosevelt creates the Office of Strategic Services (OSS)."
+      },
+      {
+        "date": "1942-06-14",
+        "text": "The Eighth Army begins abandoning the Gazala line. The Harpoon and Vigorous convoys come under heavy attack on their way to Malta."
+      },
+      {
+        "date": "1942-06-16",
+        "text": "Only two of the six merchant ships in the Harpoon convoy reach Malta; the Vigorous convoy from Alexandria has turned back."
+      },
+      {
+        "date": "1942-06-18",
+        "text": "Heydrich's assassins and five comrades die fighting in a Prague church after being betrayed. Churchill arrives in the United States."
+      },
+      {
+        "date": "1942-06-19",
+        "text": "A German staff officer carrying plans for the summer offensive comes down behind Soviet lines in a light aircraft; Stalin dismisses the captured papers as a deception."
+      },
+      {
+        "date": "1942-06-20",
+        "text": "Rommel launches his assault on Tobruk."
+      },
+      {
+        "date": "1942-06-21",
+        "text": "Tobruk surrenders; about 33,000 Allied troops are captured along with huge stores. Churchill hears the news in the White House."
+      },
+      {
+        "date": "1942-06-22",
+        "text": "Hitler promotes Rommel to field marshal. In a radio broadcast, Pierre Laval declares that he wishes for Germany's victory."
+      },
+      {
+        "date": "1942-06-24",
+        "text": "German forces destroy the Czech hamlet of Ležáky and murder its adult inhabitants."
+      },
+      {
+        "date": "1942-06-25",
+        "text": "Auchinleck takes personal command of the Eighth Army. General Eisenhower takes command of US forces in Europe. A London newspaper reports that 700,000 Jews have been murdered in Poland."
+      },
+      {
+        "date": "1942-06-28",
+        "text": "Operation Blau begins: German and Hungarian armies attack towards Voronezh at the start of the summer offensive."
+      },
+      {
+        "date": "1942-06-30",
+        "text": "Rommel's army reaches the El Alamein line in Egypt. At Sevastopol, Stalin authorises the evacuation of the senior commanders as the defence collapses."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Midway: The Tide Turns in the Pacific",
+        "paragraphs": [
+          "After the Doolittle Raid, Admiral Yamamoto won approval for an ambitious plan. Japan would seize Midway, a small atoll at the western end of the Hawaiian chain, and draw out the American carriers, which would then be destroyed by Admiral Nagumo's four fleet carriers, Akagi, Kaga, Sōryū and Hiryū, backed by battleships including Yamamoto's flagship, the giant Yamato. A diversionary force would strike at the Aleutian Islands off Alaska. The plan was complex, and it scattered Japan's powerful fleet across thousands of kilometres of ocean.",
+          "American codebreakers at Pearl Harbor, led by Commander Joseph Rochefort, had broken enough of the Japanese naval code to know that an attack was coming on a target called 'AF'. To confirm that AF was Midway, the base was told to send a message that its water-distilling plant had broken down; soon afterwards a Japanese signal reported that 'AF' was short of water. Admiral Nimitz gambled everything he had. Enterprise and Hornet under Rear-Admiral Raymond Spruance, and the hastily repaired Yorktown under Fletcher, waited north-east of Midway, with orders to act on the principle of 'calculated risk'.",
+          "On the morning of 4 June Japanese aircraft bombed Midway. Attacks on the Japanese fleet by Midway's own planes and then by American torpedo bombers were shot to pieces: Hornet's Torpedo Squadron 8 lost all fifteen of its aircraft, and only one of its airmen survived. But these doomed attacks kept the Japanese fighters low and the carriers busy manoeuvring. At about 10.20, dive-bombers from Enterprise and Yorktown arrived almost unseen overhead. Within a few minutes Akagi, Kaga and Sōryū were blazing wrecks, their hangars crowded with fuelled and armed aircraft.",
+          "The surviving carrier, Hiryū, struck back. Its aircraft twice hit Yorktown, which had to be abandoned, but that afternoon American dive-bombers found and wrecked Hiryū as well. Yamamoto, still hundreds of kilometres away with his battleships, called off the operation early on 5 June. US aircraft sank the heavy cruiser Mikuma on 6 June, while a Japanese submarine torpedoed the drifting Yorktown, which sank the next morning. Japan had lost four fleet carriers, a heavy cruiser, some 250 aircraft and about 3,000 men; the Americans lost one carrier, one destroyer, about 150 aircraft and some 300 men.",
+          "Midway did not end the Pacific war, but it changed its course. Japan had lost the core of its carrier striking force, and its shipyards could not replace it as fast as America's could build new carriers. The initiative passed to the United States. Far to the north, the diversionary force bombed Dutch Harbor on 3–4 June, and on 6–7 June Japanese troops occupied the bleak islands of Kiska and Attu in the Aleutians, the only part of North America occupied by an enemy during the war. The Aleut inhabitants of Attu were taken to Japan, where nearly half of them died."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Gazala Lost, Tobruk Falls",
+        "paragraphs": [
+          "In the desert, the Battle of Gazala turned in Rommel's favour at the beginning of June. After destroying the isolated box of the British 150th Brigade, he turned on Bir Hakeim, where General Koenig's Free French had held out since 27 May under constant air and ground attack. On the night of 10–11 June, with water and ammunition almost gone, most of the garrison broke out through the German lines to safety. Their fortnight of resistance won precious time for the British and restored the pride of the Free French.",
+          "Rommel then struck at the British armour. On 12–13 June, in fighting around the 'Knightsbridge' box that British soldiers remembered as 'Black Saturday', the British lost most of their remaining tanks, many of them in piecemeal attacks against well-sited German anti-tank guns. On 14 June General Ritchie ordered the abandonment of the Gazala line, and his divisions streamed east towards the Egyptian frontier. Tobruk, which had held out for eight months in 1941, was left with a garrison built around the 2nd South African Division.",
+          "This time Tobruk's defences had been neglected: minefields had been lifted and many fortifications had decayed. On the morning of 20 June, after a massive air bombardment, Rommel's troops broke through in the south-east, and German tanks reached the harbour by evening. On the morning of 21 June the garrison's commander, the South African Major-General Hendrik Klopper, surrendered. About 33,000 men were captured, along with enormous stocks of fuel, food and vehicles that Rommel's supply-starved army badly needed.",
+          "Rommel was promoted to field marshal the next day. He persuaded Hitler and Mussolini to let him pursue the beaten British into Egypt, and the invasion of Malta was postponed and, in effect, abandoned. Rommel crossed the frontier on 23 June. Auchinleck dismissed Ritchie on 25 June and took personal command of the Eighth Army, which escaped a trap at Mersa Matruh and fell back to a line near the small railway halt of El Alamein. Mussolini flew to Libya, expecting to ride in triumph into Cairo.",
+          "By 30 June Rommel's exhausted troops had reached El Alamein, about 100 kilometres from Alexandria. The British fleet prepared to leave Alexandria, and in Cairo British officials were soon burning secret files in a panic remembered as 'the Flap'. But the Alamein position, with the sea on one side and the impassable Qattara Depression on the other, could not be outflanked. The stage was set for the decisive battles of the summer and autumn."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Malta's Convoys: Harpoon and Vigorous",
+        "paragraphs": [
+          "Malta was starving. To relieve it, the British sent two convoys at once in mid-June: Harpoon from Gibraltar in the west, with six merchant ships, and Vigorous from Alexandria and Haifa in the east, with eleven. The aim was to divide the Axis forces, but both convoys had to pass through waters dominated by German and Italian aircraft, submarines and surface ships, and the Royal Navy had no battleships or large carriers to spare for the eastern convoy.",
+          "Vigorous suffered repeated attacks from aircraft, submarines and torpedo boats and, with the Italian battle fleet at sea and its own escorts running short of anti-aircraft ammunition, turned back to Alexandria without reaching Malta. Harpoon was attacked by aircraft and by an Italian cruiser squadron near the island of Pantelleria; only two of its six merchant ships reached Grand Harbour on 16 June. They brought enough to keep Malta alive for a few more weeks, but the date on which the island would have to surrender for lack of food was drawing close.",
+          "The fall of Tobruk made Malta's position even more precarious, as Axis aircraft could now operate from airfields along the whole Libyan coast. Yet the Axis decision to chase the British into Egypt rather than invade Malta gave the island a reprieve. During the summer its submarines and aircraft returned, and in August a much larger convoy, Operation Pedestal, would fight its way through at terrible cost."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Sevastopol and the Start of Operation Blau",
+        "paragraphs": [
+          "Sevastopol, the main base of the Soviet Black Sea Fleet, had been under siege since the autumn of 1941. From 2 June Manstein's 11th Army subjected it to one of the heaviest bombardments of the war, using hundreds of guns, including giant railway siege guns, and waves of bombers flying from nearby airfields. The infantry assault, Operation Störfang ('Sturgeon Catch'), began on 7 June against a ring of forts, bunkers and trenches held by the Soviet Coastal Army under General Ivan Petrov.",
+          "The defenders fought with desperate courage, and the German infantry suffered heavy losses as they fought from fort to fort. But the garrison could no longer be supplied or reinforced by sea under constant air attack. At the end of June German troops crossed Severnaya Bay in assault boats and broke into the city. On 30 June Stalin authorised the evacuation of the senior commanders; most of the defenders were left behind, and Sevastopol would fall on 4 July.",
+          "Further north, the long agony of the Soviet 2nd Shock Army came to an end. Trapped in the swamps of the Volkhov since the spring, it was destroyed in late June, and tens of thousands of its soldiers were killed or captured. Its commander, General Andrei Vlasov, would be captured in July and later agree to lead a Russian force on the German side. In Leningrad the siege continued, although the worst of the famine had passed and supplies now arrived by barge across Lake Ladoga.",
+          "On 19 June a German staff officer, Major Joachim Reichel, flew over the front in a light aircraft carrying plans for the first phase of the summer offensive; the plane came down behind Soviet lines and the papers fell into Soviet hands. Stalin, convinced that the main German blow would again fall on Moscow, dismissed them as a deception. The Red Army, which had just lost several armies at Kharkov and Kerch, was badly placed to meet the storm.",
+          "The storm broke on 28 June. Operation Blau began with an attack by the German 4th Panzer Army and 2nd Army, together with the Hungarian Second Army, from the Kursk area towards Voronezh on the Don; two days later the German 6th Army under General Friedrich Paulus joined in further south. With Romanian, Italian and Hungarian armies alongside, Germany had assembled well over a million men for the offensive. The panzers raced across the open steppe, and within days the Soviet front had been torn open."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Lidice",
+        "paragraphs": [
+          "Heydrich died on 4 June. The Nazis gave him a lavish state funeral in Berlin on 9 June, at which Hitler called him 'the man with the iron heart'. In the Protectorate, the terror that Czechs came to call the 'Heydrichiáda' was already raging. Standing courts martial condemned hundreds of people to death, often simply for approving of the attack or failing to register with the police, and thousands more were arrested and sent to concentration camps.",
+          "On 10 June, acting on a false lead that linked the village to the parachutists, German police and security forces surrounded Lidice, a mining village north-west of Prague. The 173 men and older boys found there were murdered that day. The women, nearly 200 of them, were sent to the Ravensbrück concentration camp, where many died. Of the children, a few judged 'racially suitable' were handed to German families to be brought up as Germans; 82 were later murdered at the Chełmno killing centre. The village was burned, its buildings blown up and levelled, and even its cemetery destroyed.",
+          "Unlike most Nazi crimes, this one was announced to the world by the Nazis themselves, as a warning. On 24 June a second settlement, the hamlet of Ležáky, where a radio transmitter used by another parachute team had been hidden, was also destroyed and its adult inhabitants murdered. The world responded with outrage: towns and districts in the Americas and elsewhere took the name Lidice, and later in the year miners in Stoke-on-Trent in England launched a campaign, 'Lidice Shall Live', to raise money to rebuild the village after the war.",
+          "The assassins' end came on 18 June. After Karel Čurda, a member of another parachute team, betrayed his comrades to the Gestapo for a reward, hundreds of SS troops surrounded the Orthodox Church of Saints Cyril and Methodius in Prague, where Gabčík, Kubiš and five other parachutists were hiding. After hours of fighting, all seven were dead. The Orthodox bishop and the priests who had sheltered them were later executed. Heydrich's name lived on in the title the SS gave to the murder of the Jews of occupied Poland: Operation Reinhard."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Killing Spreads, the News Breaks",
+        "paragraphs": [
+          "Operation Reinhard was now in full swing. In June trains carried thousands of Jews from the Kraków ghetto, from Tarnów and from other towns of southern Poland to Bełżec, while Sobibór received transports from the Lublin district, Slovakia and the Reich. Work was being completed on the third camp, Treblinka, north-east of Warsaw, which would begin receiving Jews from the Warsaw ghetto in late July. From Western Europe, trains now ran regularly to Auschwitz, and in June Adolf Eichmann's office drew up plans for the mass deportation of Jews from France, Belgium and the Netherlands in the months ahead.",
+          "In Amsterdam, a thirteen-year-old girl, Anne Frank, received a diary for her birthday on 12 June and began to write in it. Within weeks, when her sister Margot was summoned for 'labour service in the East', the family went into hiding in the annex behind her father's business, where Anne continued her diary for two years. In France, Jews in the occupied zone had to wear the yellow star from 7 June, and the French police, under Laval's government, were being drawn into planning the mass round-ups that would begin in July.",
+          "The outside world was now told what was happening. On 2 June the BBC reported the contents of the Bund report: the systematic murder of Jews across Poland, with an estimated 700,000 already dead. On 25 June the Daily Telegraph in London published the report under the headline 'Germans murder 700,000 Jews in Poland'. Szmul Zygielbojm, the Bund's representative on the Polish National Council in London, pleaded with Allied governments and the public to act.",
+          "The reports made little impact on Allied policy. Many readers found the numbers impossible to believe, newspapers often placed the stories on inside pages, and Allied governments feared that stressing Jewish suffering would play into Nazi propaganda or lead to demands to admit refugees. Historians such as Walter Laqueur and Martin Gilbert have shown that a great deal was known in London and Washington by the summer of 1942; what was lacking was the will, and perhaps the means, to act on it."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Washington, Hyde Park and Vichy",
+        "paragraphs": [
+          "Churchill flew to the United States on 17–18 June for his second wartime conference with Roosevelt. At Roosevelt's family home at Hyde Park, the two leaders discussed, among other things, research into an atomic bomb and agreed informally that British and American efforts should be pooled, with the work concentrated in the United States. In Washington they argued over strategy: Roosevelt wanted American troops in action against Germany in 1942, while the British had grave doubts about a landing in France that year and were promoting an invasion of French North Africa instead.",
+          "On 21 June, in the Oval Office, Roosevelt was handed a message announcing the fall of Tobruk and passed it to Churchill. Churchill later wrote that it was one of the heaviest blows he received during the war: 'Defeat is one thing; disgrace is another.' Roosevelt's response was simply: 'What can we do to help?' Within days the Americans decided to send some 300 new Sherman tanks and 100 self-propelled guns to Egypt, where they would play their part at El Alamein.",
+          "Other decisions tightened the alliance. On 5 June the United States declared war on Germany's allies Bulgaria, Hungary and Romania. On 11 June it signed a master Lend-Lease agreement with the Soviet Union. On 25 June General Dwight Eisenhower took command of American forces in the European theatre in London. Across Britain, American airmen were arriving to begin a daylight bombing campaign alongside the RAF's night offensive, which continued with a thousand-bomber raid on Bremen on 25–26 June.",
+          "The war also came to America's shores. On the nights of 12–13 and 16–17 June, U-boats landed eight German saboteurs, trained to attack American factories, railways and water supplies, on Long Island and in Florida. One of them, George Dasch, lost his nerve and betrayed the plot to the FBI, and all eight were arrested within two weeks. On 13 June Roosevelt created the Office of War Information to manage propaganda and news, and the Office of Strategic Services, under William Donovan, to gather intelligence and conduct secret operations abroad.",
+          "In Vichy France, Laval tied his government ever closer to Germany. On 22 June he announced the relève: for every three skilled French workers who volunteered to work in Germany, one French prisoner of war would be sent home. In the same broadcast he declared that he wished for a German victory, because without it Bolshevism would 'establish itself everywhere'. The words shocked many French people and became the most notorious sentence of his career."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: The Most Dangerous Summer",
+      "paragraphs": [
+        "In June the Ankara court delivered its verdict in the von Papen bomb case. It convicted all four defendants and sentenced them to long prison terms; according to contemporary reports, the two Soviet officials received twenty years each. Moscow rejected the verdict, and Soviet-Turkish relations remained frosty. For the Turkish government, the trial had served its purpose: it showed that Turkey would not allow its territory to be used by any great power, whichever side it was on.",
+        "The news from the fronts was alarming. With Tobruk fallen and Rommel at El Alamein, a German-Italian army stood within striking distance of the Suez Canal; at the same time Germany's summer offensive was beginning in southern Russia with the Caucasus as its goal. Turkish leaders feared a vast pincer: if Germany reached both Egypt and the Caucasus, Turkey would be surrounded, and Berlin could demand passage for its troops or raw materials. Von Papen pressed his case in Ankara, while the British urgently asked the Turks to hold firm.",
+        "İnönü's answer was to change nothing. Turkey reaffirmed its neutrality, kept its army mobilised and avoided any gesture that could be read in Berlin or Moscow as provocation. The historian Selim Deringil has described this as an 'active neutrality': a small, poor state balancing between giants, giving each just enough to avoid being attacked, and waiting to see who would win.",
+        "Istanbul, meanwhile, was becoming one of the busiest espionage centres of the war. German military intelligence and SS agents, British, Soviet and Balkan intelligence services, refugee politicians, arms dealers and representatives of the Jewish Agency working to rescue Jews from occupied Europe all operated in its hotels, consulates and cafés. At home, prices kept soaring, and the government, desperate for revenue, was preparing the harsh fiscal measures that would follow later in the year."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I hope I will be able to confide everything to you, as I have never been able to confide in anyone, and I hope you will be a great source of comfort and support.",
+        "speaker": "Anne Frank",
+        "role": "Thirteen-year-old Jewish girl in Amsterdam",
+        "date": "1942-06-12",
+        "context": "First entry in her diary, written on her thirteenth birthday (translation).",
+        "sourceIds": [
+          "g06-023"
+        ]
+      },
+      {
+        "quote": "Defeat is one thing; disgrace is another.",
+        "speaker": "Winston Churchill",
+        "role": "British Prime Minister",
+        "date": "1942-06-21",
+        "context": "Churchill's account in his war memoirs of his feelings on hearing, in the White House, that Tobruk had surrendered.",
+        "sourceIds": [
+          "g06-006"
+        ]
+      },
+      {
+        "quote": "What can we do to help?",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "President of the United States",
+        "date": "1942-06-21",
+        "context": "Roosevelt's response to the news of Tobruk, as recorded by Churchill; it led to the dispatch of Sherman tanks to Egypt.",
+        "sourceIds": [
+          "g06-006",
+          "g06-118"
+        ]
+      },
+      {
+        "quote": "I wish for the victory of Germany, because, without it, Bolshevism would tomorrow establish itself everywhere.",
+        "speaker": "Pierre Laval",
+        "role": "Head of the Vichy government",
+        "date": "1942-06-22",
+        "context": "Radio broadcast announcing the relève, the exchange of French workers for prisoners of war (translation).",
+        "sourceIds": [
+          "g06-132",
+          "g06-112"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Jonathan Parshall and Anthony Tully",
+        "work": "Shattered Sword (2005)",
+        "point": "Using Japanese records, Parshall and Tully overturn the legend that Nagumo's carriers were 'five minutes' from launching a counter-strike when the American dive-bombers arrived. They trace the defeat to flawed Japanese planning and doctrine, and show that the irreplaceable losses were the four carriers and their experienced crews rather than, as often claimed, most of Japan's elite pilots.",
+        "sourceIds": [
+          "g06-068"
+        ]
+      },
+      {
+        "historian": "Craig L. Symonds",
+        "work": "The Battle of Midway (2011)",
+        "point": "Symonds stresses the role of individual decisions and chance: Nimitz's willingness to trust his codebreakers and gamble his only carriers, and the courage and luck of the squadrons that found the Japanese fleet at the decisive moment.",
+        "sourceIds": [
+          "g06-070"
+        ]
+      },
+      {
+        "historian": "Chad Bryant",
+        "work": "Prague in Black (2007)",
+        "point": "Bryant shows that the destruction of Lidice was meant to terrorise Czech society into submission and was deliberately publicised by the Nazis themselves. It crushed open resistance in the Protectorate for years, but it also turned Lidice into a worldwide symbol of Nazi barbarity.",
+        "sourceIds": [
+          "g06-111"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War (1989)",
+        "point": "Deringil argues that Turkish neutrality was not passive but an 'active neutrality' aimed at survival: in 1942, when German armies approached both the Caucasus and Egypt, Ankara bent towards Berlin in trade and tone while refusing any commitment that would drag Turkey into the war.",
+        "sourceIds": [
+          "g06-032"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "4",
+        "label": "Japanese fleet carriers sunk at Midway; about 3,000 Japanese and some 300 Americans were killed"
+      },
+      {
+        "value": "≈ 33,000",
+        "label": "Allied troops captured when Tobruk surrendered on 21 June"
+      },
+      {
+        "value": "173",
+        "label": "men of Lidice murdered on 10 June; 82 of the village's children were later murdered at Chełmno"
+      },
+      {
+        "value": "≈ 700,000",
+        "label": "Polish Jews already murdered, according to the Bund report published in London in June"
+      },
+      {
+        "value": "2 of 6",
+        "label": "merchant ships of the Harpoon convoy that reached Malta in mid-June"
+      },
+      {
+        "value": "8",
+        "label": "German saboteurs landed by U-boat on the US coast in June; all were caught"
+      }
+    ],
+    "whyItMatters": "June 1942 was the hinge of the war at sea and the start of the decisive year on land. At Midway, Japan lost the carriers it could not replace, and the United States gained the initiative in the Pacific. In the desert, the fall of Tobruk opened the way to Egypt and forced the Allies to pour men and tanks into the Middle East, delaying any invasion of France. In the East, Operation Blau set the Wehrmacht marching towards Stalingrad and the Caucasus. The destruction of Lidice and the first public reports of the Holocaust showed the world the face of Nazi rule. For neutral Turkey, caught between German armies to the south and north, survival depended on careful balance."
+  },
+  "tr": {
+    "title": "Midway, Lidice, Tobruk",
+    "dek": "Amerikan pike bombardıman uçakları Midway'de dört Japon uçak gemisini batırdı, Naziler Çek köyü Lidice'yi haritadan sildi, Tobruk Rommel'e düştü ve Almanya Volga'ya ve Kafkasya'ya doğru büyük yaz taarruzunu başlattı.",
+    "summary": [
+      "Haziran 1942'de savaş bir terazinin kefesindeydi. Pasifik'te Amerikalı kod kırıcılar Japonya'nın Midway'i ele geçirme planını ortaya çıkardı; 4 Haziran'da üç ABD uçak gemisinden kalkan pike bombardıman uçakları, Pearl Harbor'a saldıran kuvvetin çekirdeğini oluşturan dört Japon filo uçak gemisini batırdı. Japonya denizde inisiyatifi bir daha geri alamadı. Eş zamanlı bir Japon hamlesi ise Aleut Adaları'ndan ikisini işgal etti. Avrupa'da Reinhard Heydrich 4 Haziran'da yaralarından öldü; Naziler intikamlarını Lidice köyünü yok ederek, erkeklerini katlederek, kadınlarını ve çocuklarını sürgün ederek aldı. Polonya Yahudilerinin toplu katli haberi, Yahudi Bundu'nun gizlice dışarı çıkardığı bir raporla İngiliz kamuoyuna ulaştı.",
+      "Kuzey Afrika'da ay İngiltere için felaketle geçti. Rommel Gazala hattını yardı; 21 Haziran'da Tobruk yaklaşık 33.000 askerle birlikte teslim oldu. Churchill haberi Beyaz Saray'da Roosevelt'i ziyaret ederken aldı. 30 Haziran'a gelindiğinde Rommel'in ordusu, İskenderiye'ye 100 kilometre kadar uzaklıktaki El Alamein'deydi. Kırım'da Almanlar Sivastopol'a son saldırılarını başlattı; 28 Haziran'da da büyük Alman yaz taarruzu Mavi Harekât, Voronej'e, Don'a ve nihayet Kafkasya'ya doğru başladı. Vichy Fransası'nda Laval açıkça Alman zaferi dilediğini söyledi. Türkiye içinse Mısır'a ve Kafkasya'ya doğru ilerleyen çifte Alman taarruzu, bu anı savaşın en tehlikeli dönemi yaptı."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-06-02",
+        "text": "BBC, Yahudi Bundu'nun yaklaşık 700.000 Polonyalı Yahudinin katledildiğine ilişkin raporunu duyurur. Alman topçusu ve uçakları Sivastopol'u beş gün sürecek bir bombardımana tutmaya başlar."
+      },
+      {
+        "date": "1942-06-03",
+        "text": "Japon uçak gemisi uçakları Aleut Adaları'ndaki Dutch Harbor'a saldırır (3–4 Haziran)."
+      },
+      {
+        "date": "1942-06-04",
+        "text": "Midway Muharebesi: ABD pike bombardıman uçakları Akagi, Kaga ve Sōryū uçak gemilerini birkaç dakika içinde ölümcül biçimde vurur, Hiryū'yu da aynı gün daha sonra; Yorktown ağır hasar görür. Heydrich Prag'da ölür."
+      },
+      {
+        "date": "1942-06-05",
+        "text": "Amiral Yamamoto Midway harekâtını iptal eder. ABD, Bulgaristan, Macaristan ve Romanya'ya savaş ilan eder."
+      },
+      {
+        "date": "1942-06-06",
+        "text": "ABD uçakları Japon ağır kruvazörü Mikuma'yı batırır. Bir Japon denizaltısı hasarlı Yorktown'ı torpiller. Japon birlikleri Kiska'ya (6–7 Haziran) ve Attu'ya (7 Haziran) çıkar."
+      },
+      {
+        "date": "1942-06-07",
+        "text": "Yorktown batar. Alman piyadesi Sivastopol'a son saldırıyı başlatır. İşgal altındaki Fransa'da Yahudiler artık sarı yıldız takmak zorundadır."
+      },
+      {
+        "date": "1942-06-09",
+        "text": "Hitler ve Nazi yönetimi Berlin'de Heydrich için devlet töreni düzenler."
+      },
+      {
+        "date": "1942-06-10",
+        "text": "Naziler Prag yakınlarındaki Lidice köyünü yok eder: 173 erkek katledilir, kadınlar Ravensbrück'e gönderilir, çocuklar alıp götürülür. O gece Özgür Fransızlar Bir Hakeim'den kuşatmayı yararak çıkar."
+      },
+      {
+        "date": "1942-06-11",
+        "text": "ABD ile SSCB bir Ödünç Verme ve Kiralama anlaşması imzalar; ortak açıklamada 1942'de ikinci bir cephenin aciliyetinden söz edilir."
+      },
+      {
+        "date": "1942-06-12",
+        "text": "Amsterdam'da Anne Frank, 13. yaş gününde hediye edilen günlüğe ilk notunu yazar. ABD'nin B-24 bombardıman uçakları, Avrupa'daki bir hedefe yapılan ilk Amerikan akınıyla Ploieşti petrol rafinerilerini bombalar."
+      },
+      {
+        "date": "1942-06-13",
+        "text": "'Kara Cumartesi': İngiliz zırhlı birlikleri Knightsbridge çevresinde ağır kayıplar verir. Alman sabotajcılar Long Island'a çıkar. Roosevelt Stratejik Hizmetler Bürosu'nu (OSS) kurar."
+      },
+      {
+        "date": "1942-06-14",
+        "text": "8. Ordu Gazala hattını terk etmeye başlar. Malta'ya giden Harpoon ve Vigorous konvoyları ağır saldırılara uğrar."
+      },
+      {
+        "date": "1942-06-16",
+        "text": "Harpoon konvoyundaki altı ticaret gemisinden yalnızca ikisi Malta'ya ulaşır; İskenderiye'den gelen Vigorous konvoyu geri dönmüştür."
+      },
+      {
+        "date": "1942-06-18",
+        "text": "Heydrich'e suikast düzenleyenler ve beş arkadaşı, ihbar edildikten sonra Prag'daki bir kilisede çarpışarak can verir. Churchill ABD'ye ulaşır."
+      },
+      {
+        "date": "1942-06-19",
+        "text": "Yaz taarruzunun planlarını taşıyan bir Alman kurmay subayının hafif uçağı Sovyet hatlarının gerisine düşer; Stalin ele geçirilen belgeleri bir aldatmaca sayarak önemsemez."
+      },
+      {
+        "date": "1942-06-20",
+        "text": "Rommel Tobruk'a saldırıyı başlatır."
+      },
+      {
+        "date": "1942-06-21",
+        "text": "Tobruk teslim olur; yaklaşık 33.000 Müttefik askeri büyük depolarla birlikte esir düşer. Churchill haberi Beyaz Saray'da alır."
+      },
+      {
+        "date": "1942-06-22",
+        "text": "Hitler, Rommel'i mareşalliğe yükseltir. Pierre Laval bir radyo konuşmasında Almanya'nın zaferini dilediğini açıklar."
+      },
+      {
+        "date": "1942-06-24",
+        "text": "Alman kuvvetleri Çek mezrası Ležáky'yi yok eder ve yetişkin sakinlerini katleder."
+      },
+      {
+        "date": "1942-06-25",
+        "text": "Auchinleck 8. Ordu'nun komutasını bizzat üstlenir. General Eisenhower Avrupa'daki ABD kuvvetlerinin komutasını devralır. Bir Londra gazetesi Polonya'da 700.000 Yahudinin katledildiğini duyurur."
+      },
+      {
+        "date": "1942-06-28",
+        "text": "Mavi Harekât başlar: Alman ve Macar orduları yaz taarruzunun ilk adımında Voronej'e doğru saldırır."
+      },
+      {
+        "date": "1942-06-30",
+        "text": "Rommel'in ordusu Mısır'da El Alamein hattına ulaşır. Sivastopol'da savunma çökerken Stalin kıdemli komutanların tahliyesine izin verir."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Midway: Pasifik'te Rüzgâr Dönüyor",
+        "paragraphs": [
+          "Doolittle Akını'ndan sonra Amiral Yamamoto iddialı bir plan için onay aldı. Japonya, Hawaii zincirinin batı ucundaki küçük bir mercan adası olan Midway'i ele geçirecek ve Amerikan uçak gemilerini dışarı çekecekti; bunlar da Amiral Nagumo'nun dört filo uçak gemisi Akagi, Kaga, Sōryū ve Hiryū tarafından, Yamamoto'nun amiral gemisi dev Yamato'nun da aralarında bulunduğu zırhlıların desteğiyle yok edilecekti. Bir oyalama kuvveti de Alaska açıklarındaki Aleut Adaları'na saldıracaktı. Plan karmaşıktı ve Japonya'nın güçlü filosunu okyanusun binlerce kilometrelik bir alanına dağıtıyordu.",
+          "Komutan Joseph Rochefort'un önderliğindeki Pearl Harbor'daki Amerikalı kod kırıcılar, 'AF' adlı bir hedefe saldırı yapılacağını anlayacak kadar Japon deniz şifresini çözmüştü. AF'nin Midway olduğunu doğrulamak için üsse, su arıtma tesisinin bozulduğunu bildiren bir mesaj göndermesi söylendi; kısa süre sonra bir Japon mesajı 'AF'de su sıkıntısı' olduğunu bildirdi. Amiral Nimitz elindeki her şeyi ortaya koydu. Tuğamiral Raymond Spruance komutasındaki Enterprise ve Hornet ile aceleyle onarılan ve Fletcher'ın komutasındaki Yorktown, 'hesaplı risk' ilkesine göre davranma emriyle Midway'in kuzeydoğusunda beklemeye başladı.",
+          "4 Haziran sabahı Japon uçakları Midway'i bombaladı. Önce Midway'deki uçakların, sonra Amerikan torpido uçaklarının Japon filosuna saldırıları paramparça edildi: Hornet'in 8. Torpido Filosu on beş uçağının hepsini kaybetti ve havacılarından yalnızca biri hayatta kaldı. Ama bu ümitsiz saldırılar Japon avcı uçaklarını alçak irtifada tuttu, uçak gemilerini de sürekli manevra yapmaya zorladı. Saat 10.20 dolaylarında Enterprise ve Yorktown'dan kalkan pike bombardıman uçakları neredeyse fark edilmeden tepelerine ulaştı. Birkaç dakika içinde Akagi, Kaga ve Sōryū, hangarları yakıt ikmali yapılmış ve silahlandırılmış uçaklarla dolu, alev alev yanan enkazlara dönüştü.",
+          "Ayakta kalan uçak gemisi Hiryū karşılık verdi. Uçakları Yorktown'ı iki kez vurdu ve gemi terk edilmek zorunda kalındı; ama o öğleden sonra Amerikan pike bombardıman uçakları Hiryū'yu da bulup harap etti. Zırhlılarıyla birlikte hâlâ yüzlerce kilometre uzakta olan Yamamoto, 5 Haziran sabahı erken saatlerde harekâtı iptal etti. ABD uçakları 6 Haziran'da ağır kruvazör Mikuma'yı batırdı; bir Japon denizaltısı ise sürüklenen Yorktown'ı torpilledi ve gemi ertesi sabah battı. Japonya dört filo uçak gemisi, bir ağır kruvazör, 250 kadar uçak ve yaklaşık 3.000 kişi kaybetmişti; Amerikalılar ise bir uçak gemisi, bir muhrip, 150 kadar uçak ve 300 kadar kişi kaybetti.",
+          "Midway Pasifik savaşını bitirmedi ama gidişatını değiştirdi. Japonya uçak gemisi vurucu gücünün çekirdeğini yitirmişti ve tersaneleri bunları Amerika'nın yeni uçak gemisi inşa ettiği hızda yerine koyamazdı. İnisiyatif ABD'ye geçti. Çok daha kuzeyde oyalama kuvveti 3–4 Haziran'da Dutch Harbor'ı bombaladı; 6–7 Haziran'da Japon birlikleri Aleut Adaları'ndaki ıssız Kiska ve Attu adalarını işgal etti. Bunlar, savaş boyunca Kuzey Amerika'da bir düşman tarafından işgal edilen tek topraklardı. Attu'daki Aleut halkı Japonya'ya götürüldü ve neredeyse yarısı orada hayatını kaybetti."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Gazala Kaybediliyor, Tobruk Düşüyor",
+        "paragraphs": [
+          "Çölde Gazala Muharebesi haziran başında Rommel'in lehine döndü. İngiliz 150. Tugayı'nın yalıtılmış kutusunu yok ettikten sonra Rommel, General Koenig'in Özgür Fransızlarının 27 Mayıs'tan beri kesintisiz hava ve kara saldırıları altında direndiği Bir Hakeim'e yöneldi. 10–11 Haziran gecesi, suyu ve cephanesi neredeyse tükenen garnizonun büyük kısmı Alman hatlarını yararak güvenli bölgeye ulaştı. İki haftalık direnişleri İngilizlere çok değerli zaman kazandırdı ve Özgür Fransızların onurunu yeniden kazandırdı.",
+          "Rommel ardından İngiliz zırhlı birliklerine yüklendi. 12–13 Haziran'da İngiliz askerlerinin 'Kara Cumartesi' diye hatırladığı, 'Knightsbridge' kutusu çevresindeki çarpışmalarda İngilizler kalan tanklarının çoğunu, büyük kısmını da iyi yerleştirilmiş Alman tanksavar toplarına karşı yapılan dağınık saldırılarda yitirdi. 14 Haziran'da General Ritchie Gazala hattının terk edilmesini emretti ve tümenleri Mısır sınırına doğru akın etti. 1941'de sekiz ay dayanan Tobruk'ta ise 2. Güney Afrika Tümeni'ni çekirdek alan bir garnizon bırakıldı.",
+          "Bu kez Tobruk'un savunması ihmal edilmişti: mayın tarlaları kaldırılmış, pek çok tahkimat bakımsız kalmıştı. 20 Haziran sabahı yoğun bir hava bombardımanının ardından Rommel'in birlikleri güneydoğudan yarma yaptı ve Alman tankları akşama kadar limana ulaştı. 21 Haziran sabahı garnizonun komutanı Güney Afrikalı Tümgeneral Hendrik Klopper teslim oldu. Yaklaşık 33.000 asker esir düştü; ikmal sıkıntısı çeken Rommel'in ordusunun çok ihtiyaç duyduğu büyük miktarda yakıt, yiyecek ve araç da ele geçirildi.",
+          "Rommel ertesi gün mareşalliğe yükseltildi. Hitler'i ve Mussolini'yi, yenilen İngilizleri Mısır'a kadar kovalamasına izin vermeye ikna etti; Malta istilası ertelendi ve fiilen rafa kaldırıldı. Rommel 23 Haziran'da sınırı geçti. Auchinleck 25 Haziran'da Ritchie'yi görevden alarak 8. Ordu'nun komutasını bizzat üstlendi; ordu Mersa Matruh'ta kurulan bir tuzaktan kurtuldu ve küçük bir demiryolu durağı olan El Alamein yakınlarındaki bir hatta çekildi. Mussolini, Kahire'ye zafer alayıyla gireceğini umarak uçakla Libya'ya gitti.",
+          "30 Haziran'a gelindiğinde Rommel'in bitkin birlikleri, İskenderiye'ye yaklaşık 100 kilometre uzaklıktaki El Alamein'e ulaşmıştı. İngiliz filosu İskenderiye'den ayrılmaya hazırlandı; Kahire'de İngiliz yetkililer kısa süre sonra 'the Flap' (Telaş) diye hatırlanacak bir panik içinde gizli belgeleri yakmaya başladı. Ama bir yanında deniz, öbür yanında geçilmez Kattara Çöküntüsü bulunan Alamein mevzii kuşatılarak aşılamazdı. Yazın ve sonbaharın belirleyici muharebelerinin sahnesi kurulmuştu."
+        ]
+      },
+      {
+        "theater": "mediterranean",
+        "heading": "Malta Konvoyları: Harpoon ve Vigorous",
+        "paragraphs": [
+          "Malta açlıktan kırılıyordu. İngilizler adayı rahatlatmak için haziran ortasında aynı anda iki konvoy gönderdi: batıda Cebelitarık'tan altı ticaret gemisiyle Harpoon, doğuda İskenderiye'den ve Hayfa'dan on bir ticaret gemisiyle Vigorous. Amaç Mihver kuvvetlerini bölmekti; ama iki konvoy da Alman ve İtalyan uçaklarının, denizaltılarının ve su üstü gemilerinin hâkim olduğu sulardan geçmek zorundaydı ve Kraliyet Donanması doğudaki konvoy için ayırabileceği zırhlıya ya da büyük uçak gemisine sahip değildi.",
+          "Vigorous uçakların, denizaltıların ve torpido botlarının art arda saldırılarına uğradı; İtalyan savaş filosu denize açılmış, kendi refakat gemilerinin uçaksavar cephanesi de azalmışken Malta'ya ulaşamadan İskenderiye'ye geri döndü. Harpoon, Pantelleria adası yakınlarında uçakların ve bir İtalyan kruvazör filosunun saldırısına uğradı; altı ticaret gemisinden yalnızca ikisi 16 Haziran'da Büyük Liman'a ulaşabildi. Getirdikleri malzeme Malta'yı birkaç hafta daha ayakta tutmaya yetti; ama adanın açlık yüzünden teslim olmak zorunda kalacağı tarih yaklaşıyordu.",
+          "Tobruk'un düşüşü Malta'nın durumunu daha da tehlikeli hâle getirdi; çünkü Mihver uçakları artık bütün Libya kıyısı boyunca havaalanlarından uçabiliyordu. Yine de Mihver'in Malta'yı istila etmek yerine İngilizleri Mısır'a kadar kovalama kararı adaya bir soluk aldırdı. Yaz boyunca denizaltıları ve uçakları geri döndü; ağustosta ise çok daha büyük bir konvoy, Pedestal Harekâtı, korkunç bir bedel ödeyerek adaya ulaşacaktı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Sivastopol ve Mavi Harekât'ın Başlangıcı",
+        "paragraphs": [
+          "Sovyet Karadeniz Filosu'nun ana üssü Sivastopol, 1941 sonbaharından beri kuşatma altındaydı. 2 Haziran'dan itibaren Manstein'ın 11. Ordusu şehri, dev demiryolu kuşatma topları da dahil olmak üzere yüzlerce topla ve yakındaki havaalanlarından kalkan bombardıman uçağı dalgalarıyla savaşın en ağır bombardımanlarından birine tuttu. Piyade saldırısı Störfang Harekâtı ('Mersin Balığı Avı'), 7 Haziran'da General İvan Petrov komutasındaki Sovyet Kıyı Ordusu'nun tuttuğu kaleler, sığınaklar ve siperlerden oluşan bir çembere karşı başladı.",
+          "Savunucular umutsuz bir cesaretle çarpıştı; kaleden kaleye ilerleyen Alman piyadesi ağır kayıplar verdi. Ama sürekli hava saldırıları altındaki garnizon artık denizden ikmal edilemiyor, takviye alamıyordu. Haziran sonunda Alman birlikleri hücum botlarıyla Severnaya Koyu'nu geçerek şehre girdi. 30 Haziran'da Stalin kıdemli komutanların tahliyesine izin verdi; savunucuların çoğu geride bırakıldı ve Sivastopol 4 Temmuz'da düşecekti.",
+          "Daha kuzeyde, Sovyet 2. Şok Ordusu'nun uzun çilesi sona erdi. İlkbahardan beri Volhov bataklıklarında kapana kısılmış olan ordu haziran sonunda yok edildi; on binlerce askeri öldü ya da esir düştü. Komutanı General Andrey Vlasov temmuzda esir düşecek ve daha sonra Almanların safında bir Rus kuvvetine önderlik etmeyi kabul edecekti. Leningrad'da kuşatma sürüyordu; ama kıtlığın en kötü dönemi geride kalmıştı ve malzeme artık Ladoga Gölü üzerinden mavnalarla geliyordu.",
+          "19 Haziran'da bir Alman kurmay subayı, Binbaşı Joachim Reichel, yaz taarruzunun ilk evresine ait planları taşıyarak hafif bir uçakla cephenin üzerinden uçtu; uçak Sovyet hatlarının gerisine düştü ve belgeler Sovyetlerin eline geçti. Asıl Alman darbesinin yine Moskova'ya ineceğine inanan Stalin, bunları bir aldatmaca sayıp önemsemedi. Harkov'da ve Kerç'te birkaç ordu kaybetmiş olan Kızıl Ordu, gelecek fırtınayı karşılamak için kötü bir durumdaydı.",
+          "Fırtına 28 Haziran'da koptu. Mavi Harekât, Alman 4. Panzer Ordusu ile 2. Ordu'nun Macar 2. Ordusu'yla birlikte Kursk bölgesinden Don üzerindeki Voronej'e doğru saldırısıyla başladı; iki gün sonra General Friedrich Paulus komutasındaki Alman 6. Ordusu da daha güneyde harekâta katıldı. Yanlarındaki Romen, İtalyan ve Macar ordularıyla birlikte Almanya taarruz için bir milyonu çok aşan asker toplamıştı. Panzerler açık bozkırda hızla ilerledi ve birkaç gün içinde Sovyet cephesi paramparça oldu."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Lidice",
+        "paragraphs": [
+          "Heydrich 4 Haziran'da öldü. Naziler 9 Haziran'da Berlin'de onun için görkemli bir devlet töreni düzenledi; Hitler törende onu 'demir yürekli adam' diye andı. Himaye topraklarında ise Çeklerin 'Heydrichiáda' adını verdiği terör çoktan kol geziyordu. Olağanüstü divanıharpler, çoğu zaman yalnızca saldırıyı onayladıkları ya da polise kayıt yaptırmadıkları için yüzlerce kişiyi ölüme mahkûm etti; binlercesi de tutuklanarak toplama kamplarına gönderildi.",
+          "10 Haziran'da, köyü paraşütçülerle ilişkilendiren asılsız bir ipucuna dayanarak Alman polisi ve güvenlik kuvvetleri, Prag'ın kuzeybatısındaki bir maden köyü olan Lidice'yi kuşattı. Köyde bulunan 173 erkek ve büyük erkek çocuk aynı gün katledildi. Sayıları 200'e yakın kadın Ravensbrück toplama kampına gönderildi ve pek çoğu orada öldü. Çocuklardan 'ırk bakımından uygun' görülen birkaçı Alman olarak yetiştirilmek üzere Alman ailelere verildi; 82'si daha sonra Chełmno ölüm merkezinde katledildi. Köy yakıldı, binaları havaya uçurularak yerle bir edildi, mezarlığı bile yok edildi.",
+          "Nazi suçlarının çoğunun aksine bu suç, bir uyarı olarak bizzat Naziler tarafından dünyaya duyuruldu. 24 Haziran'da başka bir paraşüt ekibinin kullandığı bir telsiz vericisinin saklandığı Ležáky mezrası da yok edildi ve yetişkin sakinleri katledildi. Dünya öfkeyle karşılık verdi: Amerika kıtasında ve başka yerlerde kasabalar ve semtler Lidice adını aldı; yılın ilerleyen aylarında İngiltere'de Stoke-on-Trent'li madenciler, köyün savaştan sonra yeniden inşası için para toplamak üzere 'Lidice Yaşayacak' adlı bir kampanya başlattı.",
+          "Suikastçıların sonu 18 Haziran'da geldi. Başka bir paraşüt ekibinin üyesi Karel Čurda bir ödül karşılığında arkadaşlarını Gestapo'ya ihbar edince yüzlerce SS askeri, Gabčík'in, Kubiš'in ve beş paraşütçünün daha saklandığı Prag'daki Aziz Kiril ve Metodiy Ortodoks Kilisesi'ni kuşattı. Saatler süren çarpışmanın ardından yedisi de hayatını kaybetmişti. Onları saklayan Ortodoks piskopos ve rahipler daha sonra idam edildi. Heydrich'in adı ise SS'in işgal altındaki Polonya Yahudilerinin katline verdiği addı yaşadı: Reinhard Harekâtı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Katliam Yayılıyor, Haber Duyuluyor",
+        "paragraphs": [
+          "Reinhard Harekâtı artık tüm hızıyla sürüyordu. Haziranda trenler Krakov gettosundan, Tarnów'dan ve Güney Polonya'nın öteki kasabalarından binlerce Yahudiyi Bełżec'e taşıdı; Sobibór'a ise Lublin bölgesinden, Slovakya'dan ve Reich'tan sürgün trenleri geliyordu. Varşova'nın kuzeydoğusunda, temmuz sonunda Varşova gettosundan Yahudileri almaya başlayacak üçüncü kamp Treblinka'nın inşası tamamlanmak üzereydi. Batı Avrupa'dan Auschwitz'e artık düzenli olarak trenler gidiyordu; haziranda Adolf Eichmann'ın dairesi, sonraki aylarda Fransa'dan, Belçika'dan ve Hollanda'dan Yahudilerin toplu sürgünü için planlar hazırladı.",
+          "Amsterdam'da on üç yaşındaki bir kız, Anne Frank, 12 Haziran'daki doğum gününde bir günlük hediye aldı ve ona yazmaya başladı. Birkaç hafta sonra ablası Margot'ya 'Doğu'da çalışma hizmeti' için çağrı gelince aile, babasının işyerinin arkasındaki ek binada saklanmaya başladı; Anne günlüğünü orada iki yıl boyunca sürdürdü. Fransa'da işgal bölgesindeki Yahudiler 7 Haziran'dan itibaren sarı yıldız takmak zorunda kaldı; Laval hükümetinin emrindeki Fransız polisi de temmuzda başlayacak toplu yakalamaların planlanmasına çekiliyordu.",
+          "Dış dünyaya artık olup bitenler anlatılıyordu. 2 Haziran'da BBC, Bund raporunun içeriğini duyurdu: Polonya'nın her yanında Yahudiler sistemli biçimde katlediliyordu ve o güne kadar ölenlerin sayısı 700.000 olarak tahmin ediliyordu. 25 Haziran'da Londra'daki Daily Telegraph raporu 'Almanlar Polonya'da 700.000 Yahudiyi katletti' başlığıyla yayımladı. Bund'un Londra'daki Polonya Ulusal Konseyi temsilcisi Szmul Zygielbojm, Müttefik hükümetlere ve kamuoyuna harekete geçmeleri için yalvardı.",
+          "Raporların Müttefik politikası üzerinde pek etkisi olmadı. Pek çok okur rakamları inanılmaz buldu; gazeteler haberleri çoğu zaman iç sayfalara koydu; Müttefik hükümetler de Yahudilerin acılarını öne çıkarmanın Nazi propagandasının işine yarayacağından ya da mültecilerin kabul edilmesi taleplerine yol açacağından çekindi. Walter Laqueur ve Martin Gilbert gibi tarihçiler, 1942 yazında Londra'da ve Washington'da pek çok şeyin bilindiğini göstermiştir; eksik olan, bu bilgiye göre harekete geçme iradesi ve belki de imkânıydı."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Washington, Hyde Park ve Vichy",
+        "paragraphs": [
+          "Churchill, Roosevelt'le savaş dönemindeki ikinci konferansı için 17–18 Haziran'da uçakla ABD'ye gitti. Roosevelt'in Hyde Park'taki aile evinde iki lider başka konuların yanı sıra atom bombası araştırmalarını da ele aldı ve İngiliz ile Amerikan çalışmalarının birleştirilip ABD'de yoğunlaştırılması konusunda gayriresmî olarak anlaştı. Washington'da strateji üzerine tartıştılar: Roosevelt Amerikan askerlerinin 1942'de Almanya'ya karşı savaşa girmesini istiyordu; İngilizler ise o yıl Fransa'ya yapılacak bir çıkarmadan ciddi kuşku duyuyor, bunun yerine Fransız Kuzey Afrikası'na bir çıkarmayı savunuyordu.",
+          "21 Haziran'da Oval Ofis'te Roosevelt'e Tobruk'un düştüğünü bildiren bir mesaj verildi; Roosevelt onu Churchill'e uzattı. Churchill daha sonra bunun savaş boyunca aldığı en ağır darbelerden biri olduğunu yazdı: 'Yenilgi başka şeydir, rezillik başka.' Roosevelt'in yanıtı ise yalnızca şuydu: 'Yardım etmek için ne yapabiliriz?' Birkaç gün içinde Amerikalılar Mısır'a 300 kadar yeni Sherman tankı ve 100 kundağı motorlu top gönderme kararı aldı; bunlar El Alamein'de üzerlerine düşeni yapacaktı.",
+          "Başka kararlar da ittifakı sıkılaştırdı. 5 Haziran'da ABD, Almanya'nın müttefikleri Bulgaristan, Macaristan ve Romanya'ya savaş ilan etti. 11 Haziran'da Sovyetler Birliği ile bir Ödünç Verme ve Kiralama çerçeve anlaşması imzaladı. 25 Haziran'da General Dwight Eisenhower Londra'da Avrupa cephesindeki Amerikan kuvvetlerinin komutasını devraldı. İngiltere'nin dört bir yanına RAF'ın gece taarruzunun yanında gündüz bombardımanı kampanyası başlatacak Amerikalı havacılar geliyordu; RAF ise 25–26 Haziran'da Bremen'e yaptığı bin uçaklık bir akınla taarruzunu sürdürdü.",
+          "Savaş Amerika'nın kıyılarına da geldi. 12–13 ve 16–17 Haziran gecelerinde U-botları, Amerikan fabrikalarına, demiryollarına ve su şebekelerine saldırmak üzere eğitilmiş sekiz Alman sabotajcıyı Long Island'a ve Florida'ya çıkardı. İçlerinden biri, George Dasch, cesaretini yitirip planı FBI'a ihbar etti ve sekizi de iki hafta içinde yakalandı. 13 Haziran'da Roosevelt, propagandayı ve haberleri yönetmek üzere Savaş Enformasyon Dairesi'ni, yurtdışında istihbarat toplamak ve gizli operasyonlar yürütmek üzere de William Donovan başkanlığındaki Stratejik Hizmetler Bürosu'nu kurdu.",
+          "Vichy Fransası'nda Laval hükümetini Almanya'ya giderek daha sıkı bağladı. 22 Haziran'da 'relève'i duyurdu: Almanya'da çalışmaya gönüllü olan her üç kalifiye Fransız işçiye karşılık bir Fransız savaş esiri ülkesine dönecekti. Aynı konuşmada Almanya'nın zaferini dilediğini, çünkü o olmazsa Bolşevizmin 'her yere yerleşeceğini' söyledi. Bu sözler pek çok Fransız'ı şoke etti ve onun siyasi kariyerinin en kötü şöhretli cümlesi oldu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: En Tehlikeli Yaz",
+      "paragraphs": [
+        "Haziranda Ankara'daki mahkeme von Papen suikast davasında kararını açıkladı. Dört sanığın hepsi mahkûm edildi ve uzun hapis cezalarına çarptırıldı; dönemin haberlerine göre iki Sovyet görevliye yirmişer yıl verildi. Moskova kararı tanımadı ve Sovyet-Türk ilişkileri buz gibi kalmaya devam etti. Türk hükümeti açısından dava amacına ulaşmıştı: Türkiye, hangi tarafta olursa olsun hiçbir büyük devletin topraklarını kullanmasına izin vermeyeceğini göstermişti.",
+        "Cephelerden gelen haberler kaygı vericiydi. Tobruk'un düşmesi ve Rommel'in El Alamein'e dayanmasıyla bir Alman-İtalyan ordusu Süveyş Kanalı'nı vurabilecek mesafeye gelmişti; aynı zamanda Almanya'nın yaz taarruzu Kafkasya'yı hedefleyerek Güney Rusya'da başlıyordu. Türk yöneticiler büyük bir kıskaçtan korkuyordu: Almanya hem Mısır'a hem de Kafkasya'ya ulaşırsa Türkiye çembere alınmış olacak, Berlin de askerleri ya da hammaddeleri için geçiş hakkı isteyebilecekti. Von Papen Ankara'da kendi tezlerini ısrarla savunurken İngilizler Türklerden acilen sağlam durmalarını istiyordu.",
+        "İnönü'nün yanıtı hiçbir şeyi değiştirmemek oldu. Türkiye tarafsızlığını yeniden teyit etti, ordusunu seferber hâlde tuttu ve Berlin'de ya da Moskova'da kışkırtma olarak algılanabilecek her türlü davranıştan kaçındı. Tarihçi Selim Deringil bunu 'etkin bir tarafsızlık' olarak tanımlar: devler arasında denge kuran küçük ve yoksul bir devletin, saldırıya uğramamak için her birine ancak yetecek kadarını verip kimin kazanacağını beklemesi.",
+        "Bu arada İstanbul, savaşın en hareketli casusluk merkezlerinden birine dönüşüyordu. Alman askerî istihbaratının ve SS'in ajanları; İngiliz, Sovyet ve Balkan istihbarat servisleri; mülteci politikacılar, silah tüccarları ve işgal altındaki Avrupa'dan Yahudileri kurtarmaya çalışan Yahudi Ajansı temsilcileri şehrin otellerinde, konsolosluklarında ve kahvelerinde faaliyet gösteriyordu. İç cephede fiyatlar tırmanmaya devam ediyor, gelire umutsuzca ihtiyaç duyan hükümet ise yılın ilerleyen aylarında gelecek sert mali önlemleri hazırlıyordu."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Umarım sana, hiç kimseye açamadığım kadar her şeyimi açabilirim; umarım bana büyük bir teselli ve destek olursun.",
+        "speaker": "Anne Frank",
+        "role": "Amsterdam'da yaşayan on üç yaşında bir Yahudi kız",
+        "date": "1942-06-12",
+        "context": "On üçüncü yaş gününde günlüğüne yazdığı ilk not (çeviri).",
+        "sourceIds": [
+          "g06-023"
+        ]
+      },
+      {
+        "quote": "Yenilgi başka şeydir, rezillik başka.",
+        "speaker": "Winston Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1942-06-21",
+        "context": "Churchill'in, Tobruk'un teslim olduğunu Beyaz Saray'da öğrendiği andaki duygularını savaş anılarında anlatışı.",
+        "sourceIds": [
+          "g06-006"
+        ]
+      },
+      {
+        "quote": "Yardım etmek için ne yapabiliriz?",
+        "speaker": "Franklin D. Roosevelt",
+        "role": "ABD Başkanı",
+        "date": "1942-06-21",
+        "context": "Roosevelt'in Tobruk haberine verdiği, Churchill'in aktardığı yanıt; ardından Mısır'a Sherman tankları gönderildi.",
+        "sourceIds": [
+          "g06-006",
+          "g06-118"
+        ]
+      },
+      {
+        "quote": "Almanya'nın zaferini diliyorum; çünkü o olmazsa yarın Bolşevizm her yere yerleşir.",
+        "speaker": "Pierre Laval",
+        "role": "Vichy hükümetinin başkanı",
+        "date": "1942-06-22",
+        "context": "Fransız işçilerin savaş esirleriyle değiş tokuşu anlamına gelen 'relève'i duyurduğu radyo konuşması (çeviri).",
+        "sourceIds": [
+          "g06-132",
+          "g06-112"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Jonathan Parshall ve Anthony Tully",
+        "work": "Shattered Sword (2005)",
+        "point": "Japon kayıtlarını kullanan Parshall ve Tully, Amerikan pike bombardıman uçakları geldiğinde Nagumo'nun uçak gemilerinin bir karşı saldırı başlatmaktan 'beş dakika' uzakta olduğu efsanesini çürütür. Yenilgiyi hatalı Japon planlamasına ve doktrinine bağlarlar; telafi edilemeyen kayıpların, sıkça ileri sürüldüğü gibi Japonya'nın seçkin pilotlarının çoğu değil, dört uçak gemisi ve onların deneyimli ekipleri olduğunu gösterirler.",
+        "sourceIds": [
+          "g06-068"
+        ]
+      },
+      {
+        "historian": "Craig L. Symonds",
+        "work": "The Battle of Midway (2011)",
+        "point": "Symonds, bireysel kararların ve şansın rolünü vurgular: Nimitz'in kod kırıcılarına güvenip elindeki tek uçak gemilerini riske atma cesareti ve Japon filosunu tam belirleyici anda bulan filoların yiğitliği ile şansı.",
+        "sourceIds": [
+          "g06-070"
+        ]
+      },
+      {
+        "historian": "Chad Bryant",
+        "work": "Prague in Black (2007)",
+        "point": "Bryant, Lidice'nin yok edilmesinin Çek toplumunu korkutarak boyun eğdirmeyi amaçladığını ve bizzat Nazilerce bilerek duyurulduğunu gösterir. Bu vahşet Himaye'deki açık direnişi yıllarca bastırdı; ama Lidice'yi Nazi barbarlığının dünya çapında bir simgesine de dönüştürdü.",
+        "sourceIds": [
+          "g06-111"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War (1989)",
+        "point": "Deringil'e göre Türk tarafsızlığı edilgen değil, hayatta kalmayı amaçlayan 'etkin bir tarafsızlık'tı: Alman orduları 1942'de hem Kafkasya'ya hem de Mısır'a yaklaşırken Ankara ticarette ve söylemde Berlin'e doğru eğildi, ama Türkiye'yi savaşa sürükleyecek her türlü taahhütten kaçındı.",
+        "sourceIds": [
+          "g06-032"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "4",
+        "label": "Midway'de batırılan Japon filo uçak gemisi; yaklaşık 3.000 Japon ve 300 kadar Amerikalı öldü"
+      },
+      {
+        "value": "≈ 33.000",
+        "label": "21 Haziran'da Tobruk teslim olduğunda esir düşen Müttefik askeri"
+      },
+      {
+        "value": "173",
+        "label": "10 Haziran'da katledilen Lidice erkeği; köyün 82 çocuğu daha sonra Chełmno'da öldürüldü"
+      },
+      {
+        "value": "≈ 700.000",
+        "label": "Haziranda Londra'da yayımlanan Bund raporuna göre o güne dek katledilmiş Polonyalı Yahudi"
+      },
+      {
+        "value": "6'da 2",
+        "label": "Haziran ortasında Malta'ya ulaşabilen Harpoon konvoyu ticaret gemisi"
+      },
+      {
+        "value": "8",
+        "label": "Haziranda U-botlarıyla ABD kıyılarına çıkarılan Alman sabotajcı; hepsi yakalandı"
+      }
+    ],
+    "whyItMatters": "Haziran 1942, denizdeki savaşın dönüm noktası ve karadaki belirleyici yılın başlangıcıydı. Midway'de Japonya yerine koyamayacağı uçak gemilerini kaybetti; ABD Pasifik'te inisiyatifi ele geçirdi. Çölde Tobruk'un düşüşü Mısır'ın yolunu açtı ve Müttefikleri Orta Doğu'ya asker ve tank yığmaya zorlayarak Fransa'ya yapılacak bir çıkarmayı geciktirdi. Doğu'da Mavi Harekât, Wehrmacht'ı Stalingrad'a ve Kafkasya'ya doğru yürüttü. Lidice'nin yok edilmesi ve Holokost'a ilişkin ilk kamuoyu haberleri, Nazi yönetiminin gerçek yüzünü dünyaya gösterdi. Güneyden ve kuzeyden ilerleyen Alman orduları arasında kalan tarafsız Türkiye'nin hayatta kalması ise dikkatli bir denge politikasına bağlıydı."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-008",
+    "g06-009",
+    "g06-010",
+    "g06-011",
+    "g06-015",
+    "g06-016",
+    "g06-018",
+    "g06-019",
+    "g06-020",
+    "g06-021",
+    "g06-023",
+    "g06-024",
+    "g06-027",
+    "g06-028",
+    "g06-030",
+    "g06-031",
+    "g06-032",
+    "g06-036",
+    "g06-038",
+    "g06-040",
+    "g06-041",
+    "g06-042",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-048",
+    "g06-049",
+    "g06-052",
+    "g06-053",
+    "g06-054",
+    "g06-055",
+    "g06-056",
+    "g06-057",
+    "g06-058",
+    "g06-059",
+    "g06-060",
+    "g06-062",
+    "g06-063",
+    "g06-067",
+    "g06-068",
+    "g06-069",
+    "g06-070",
+    "g06-071",
+    "g06-087",
+    "g06-088",
+    "g06-095",
+    "g06-097",
+    "g06-102",
+    "g06-103",
+    "g06-109",
+    "g06-110",
+    "g06-111",
+    "g06-112",
+    "g06-113",
+    "g06-114",
+    "g06-115",
+    "g06-118",
+    "g06-119",
+    "g06-120",
+    "g06-131",
+    "g06-132",
+    "g06-134",
+    "g06-136",
+    "g06-137",
+    "g06-138"
+  ]
+}

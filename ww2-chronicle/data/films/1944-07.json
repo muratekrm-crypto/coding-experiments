@@ -102,7 +102,7 @@
       "action": "Stauffenberg stands upright in a dark courtyard, lit only by the harsh glare of a truck’s headlights; the frame cuts to black.",
       "lines": [
         { "speaker": "narrator", "type": "narration",
-          "en": "The coup collapses within hours. Stauffenberg and three comrades are executed in the courtyard of army headquarters.",
+          "en": "The coup collapses. Stauffenberg and three comrades are executed in the courtyard of army headquarters.",
           "tr": "Darbe birkaç saat içinde çöker. Stauffenberg ve üç arkadaşı ordu karargâhının avlusunda idam edilir." },
         { "speaker": "stauffenberg", "type": "reported", "sourceIds": ["g11-022", "g11-017"],
           "en": "Long live sacred Germany!",

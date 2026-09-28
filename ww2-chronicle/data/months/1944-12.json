@@ -1,0 +1,671 @@
+{
+  "id": "1944-12",
+  "year": 1944,
+  "month": 12,
+  "theaters": [
+    "balkans",
+    "europe-west",
+    "europe-east",
+    "holocaust",
+    "pacific",
+    "southeast-asia",
+    "china",
+    "diplomacy",
+    "air-war",
+    "turkey"
+  ],
+  "en": {
+    "title": "Athens, the Ardennes and Besieged Budapest",
+    "dek": "British troops fought communist-led fighters in Athens, Hitler’s last great offensive broke into the Ardennes and was stopped at Bastogne and the Meuse, and the Red Army surrounded Budapest.",
+    "summary": [
+      "December 1944 brought the war back to places that had thought themselves safe. In Athens, freed only two months earlier, a demonstration on 3 December ended in bloodshed, and for weeks British troops and Greek government forces fought the communist-led ELAS in the streets—fighting that Churchill ended only after flying to Athens on Christmas Day. On 16 December Hitler launched his last great offensive in the West, striking through the snowy forests of the Ardennes towards Antwerp. The surprise was complete, SS troops murdered American prisoners near Malmedy, and the encircled paratroopers at Bastogne answered a German demand for surrender with a single word: ‘NUTS!’ It was Hitler’s last great gamble in the West.",
+      "Clearing skies, stubborn defence and Patton’s rapid counter-attack stopped the German thrust short of the Meuse, and on 26 December American tanks broke through to Bastogne. The same day the Red Army completed the encirclement of Budapest, trapping some 800,000 civilians, among them tens of thousands of Jews crowded into ghettos and terrorised by the Arrow Cross. In the Pacific the Americans finished the Leyte campaign, landed on Mindoro and lost three destroyers in a typhoon. De Gaulle signed a treaty with Stalin in Moscow, and the Lublin Committee declared itself Poland’s government. For Turkey the year ended with Soviet pressure looming and the hardships of a long war economy."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-12-01",
+        "text": "Edward Stettinius succeeds the ailing Cordell Hull as US Secretary of State; in Athens the EAM ministers resign from the Papandreou government (1–2 December)."
+      },
+      {
+        "date": "1944-12-02",
+        "text": "SS officer Josef Kramer takes command of the Bergen-Belsen camp, where Anne and Margot Frank are held; about this time Japanese columns reach Dushan in Guizhou, their deepest advance towards Chongqing."
+      },
+      {
+        "date": "1944-12-03",
+        "text": "Police fire on an EAM demonstration in Syntagma Square, Athens, killing more than twenty people and starting the ‘Dekemvriana’ fighting; in Britain the Home Guard is stood down."
+      },
+      {
+        "date": "1944-12-05",
+        "text": "Churchill instructs General Scobie to act in Athens ‘as if you were in a conquered city where a local rebellion is in progress’."
+      },
+      {
+        "date": "1944-12-07",
+        "text": "US troops land near Ormoc on Leyte, three years to the day after Pearl Harbor; the Tōnankai earthquake devastates central Japan; the Chicago Convention on civil aviation is signed."
+      },
+      {
+        "date": "1944-12-10",
+        "text": "De Gaulle and Stalin sign the Franco-Soviet Treaty of Alliance in Moscow; the Arrow Cross seals the central ghetto of Budapest; American troops take Ormoc."
+      },
+      {
+        "date": "1944-12-13",
+        "text": "A kamikaze hits the cruiser Nashville on the way to Mindoro, killing more than 130 men; B-29s bomb the Mitsubishi aircraft-engine works at Nagoya; the last of the Metz forts surrenders."
+      },
+      {
+        "date": "1944-12-15",
+        "text": "US forces land on Mindoro in the Philippines; Churchill tells the Commons that Poland should be compensated in the west for the lands it loses in the east; the bandleader Glenn Miller disappears on a flight over the Channel."
+      },
+      {
+        "date": "1944-12-16",
+        "text": "05:30 — German armies attack in the Ardennes along a front of about 130 kilometres; a V-2 hits the Rex cinema in Antwerp, killing 567 people."
+      },
+      {
+        "date": "1944-12-17",
+        "text": "SS troops of Kampfgruppe Peiper murder 84 captured American soldiers at the Baugnez crossroads near Malmedy."
+      },
+      {
+        "date": "1944-12-18",
+        "text": "The US 101st Airborne Division reaches Bastogne (18–19 December); Typhoon Cobra strikes Halsey’s Third Fleet, capsizing three destroyers and killing about 790 men; B-29s from China devastate Japanese-held Hankou."
+      },
+      {
+        "date": "1944-12-19",
+        "text": "At Verdun Eisenhower meets his commanders and Patton promises to attack north within 48 hours; about 7,000 men of the US 106th Infantry Division surrender in the Schnee Eifel."
+      },
+      {
+        "date": "1944-12-20",
+        "text": "Bastogne is surrounded; Eisenhower gives Montgomery command of the Allied forces on the northern side of the ‘bulge’."
+      },
+      {
+        "date": "1944-12-21",
+        "text": "The road junction of St. Vith falls after a five-day defence; in Soviet-occupied Debrecen a Hungarian provisional national assembly meets."
+      },
+      {
+        "date": "1944-12-22",
+        "text": "General McAuliffe answers the German surrender ultimatum at Bastogne with the word ‘NUTS!’; Patton’s III Corps attacks northwards; a Hungarian provisional government is formed in Debrecen."
+      },
+      {
+        "date": "1944-12-23",
+        "text": "The skies clear over the Ardennes: Allied aircraft attack German columns and drop supplies to Bastogne."
+      },
+      {
+        "date": "1944-12-24",
+        "text": "The German spearhead is stopped a few kilometres short of the Meuse near Dinant; in the Channel a U-boat sinks the troopship Léopoldville, and some 760 American soldiers die."
+      },
+      {
+        "date": "1944-12-25",
+        "text": "Churchill and Eden fly to Athens; the US 2nd Armored Division destroys the spearhead of the German 2nd Panzer Division at Celles (25–26 December)."
+      },
+      {
+        "date": "1944-12-26",
+        "text": "US 4th Armored Division tanks break through to Bastogne; Soviet forces link up at Esztergom and encircle Budapest; MacArthur declares organised resistance on Leyte at an end; Churchill chairs an all-party conference in Athens."
+      },
+      {
+        "date": "1944-12-28",
+        "text": "The Hungarian provisional government in Debrecen declares war on Germany."
+      },
+      {
+        "date": "1944-12-30",
+        "text": "King George II of Greece, under pressure from Churchill, agrees to appoint Archbishop Damaskinos regent."
+      },
+      {
+        "date": "1944-12-31",
+        "text": "The Soviet-backed Lublin Committee proclaims itself the Provisional Government of Poland; the Germans launch Operation Nordwind in Alsace."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "balkans",
+        "heading": "Dekemvriana: Battle for Athens",
+        "paragraphs": [
+          "The crisis in Greece came to a head over the disarming of the resistance armies. The British commander, General Ronald Scobie, ordered all guerrilla forces to disband by 10 December; the communist-led EAM refused unless the royalist units of the government army were disbanded too, and on 1–2 December its ministers left Prime Minister Georgios Papandreou’s cabinet. EAM called a mass demonstration in Athens for Sunday 3 December. When the crowd reached Syntagma Square, police opened fire; more than twenty demonstrators were killed and many wounded. Who fired first is still disputed. The next day ELAS fighters attacked police stations across the city, and what Greeks call the ‘Dekemvriana’—the December events—began.",
+          "Churchill was determined that Greece would not fall to the communists. On 5 December he instructed Scobie to act ‘as if you were in a conquered city where a local rebellion is in progress’. British reinforcements were rushed from Italy, and for weeks British soldiers, Greek government troops and police fought ELAS street by street in Athens and Piraeus; at times the British held only a small area in the centre of the capital. Both sides committed abuses. British aircraft attacked ELAS positions in built-up districts, and ELAS took thousands of civilians hostage, many of whom died on forced marches in the winter cold.",
+          "The fighting caused an outcry. American newspapers and the new Secretary of State, Edward Stettinius, criticised British intervention in Greek politics, and in the House of Commons Churchill had to defend his policy in a vote of confidence, which he won comfortably. Stalin, by contrast, said nothing: Moscow’s silence was the clearest sign that he regarded Greece as part of the British sphere agreed in the ‘percentages’ talks in October. Many British soldiers were bewildered to find themselves fighting Greeks who had resisted the Germans only weeks before.",
+          "On Christmas Day Churchill and Foreign Secretary Anthony Eden flew to Athens. On 26 December, in a cold, dimly lit room of the Greek Foreign Ministry, Churchill opened a conference of Greek leaders—including ELAS representatives—under the chairmanship of Archbishop Damaskinos of Athens. On 30 December King George II, in London, reluctantly agreed not to return until the people had voted and to appoint Damaskinos regent. The fighting went on into January 1945 before a truce was agreed. The December clashes left deep wounds and helped to lead Greece into a full civil war in 1946–49."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Hitler’s Last Gamble: The Ardennes Offensive",
+        "paragraphs": [
+          "Since September Hitler had been planning a decisive counter-blow in the West. His aim was to break through the thinly held Ardennes—the hilly, wooded region of eastern Belgium and Luxembourg where German armies had broken through in 1940—cross the River Meuse, retake Antwerp, split the British from the Americans and force the Western Allies into a negotiated peace. Field Marshals von Rundstedt and Model thought the plan far too ambitious, but Hitler insisted. Troops, tanks and fuel were assembled in great secrecy; orders went by courier and telephone rather than by radio, and Allied intelligence, over-confident after the victories of the summer, failed to read the signs.",
+          "At 05:30 on 16 December German artillery opened fire along a front of about 130 kilometres. Three armies attacked—the Sixth SS Panzer Army in the north, the Fifth Panzer Army in the centre and the Seventh Army in the south—with well over 200,000 men and about 1,000 tanks and assault guns. Facing them were a few American divisions, some of them green and others exhausted after the Hürtgen Forest. Fog, snow and low cloud kept Allied aircraft on the ground. On the same day a V-2 rocket struck the Rex cinema in Antwerp, the port the offensive was aiming for, killing 567 people, many of them Allied soldiers—the deadliest single V-2 strike of the war.",
+          "The Germans broke through in several places, creating the salient on Allied maps that gave the battle its American name, the Battle of the Bulge. German commandos under Otto Skorzeny, some of them in American uniforms, spread confusion behind the lines, and American military police began quizzing drivers about baseball to catch impostors. But the defenders did not collapse. In the north, US troops on the Elsenborn Ridge blocked the Sixth SS Panzer Army. At St. Vith the 7th Armored Division held a vital road junction until 21 December. In the Schnee Eifel, however, two regiments of the inexperienced 106th Infantry Division were surrounded, and on 19 December about 7,000 men surrendered—the largest American surrender in the European war.",
+          "On 19 December Eisenhower met his commanders at Verdun. When he asked how soon Patton could strike north into the German flank, Patton replied that he could attack with three divisions within 48 hours—a promise he kept by turning much of his Third Army ninety degrees in snow and ice. The next day Eisenhower gave Montgomery temporary command of the American armies north of the bulge, a sensible decision that nevertheless caused bitter resentment among American generals when Montgomery later seemed to claim too much credit for the victory."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Malmedy, Bastogne and the Turn of the Tide",
+        "paragraphs": [
+          "The spearhead of the Sixth SS Panzer Army was a battle group of the 1st SS Panzer Division under Joachim Peiper. On 17 December, at the Baugnez crossroads near Malmedy, his troops rounded up American soldiers of an artillery observation battalion who had surrendered and murdered 84 of them in a field. Peiper’s men killed other prisoners and more than a hundred Belgian civilians in the villages along their route. News of the Malmedy massacre spread quickly through the American army and hardened its resistance; in the weeks that followed, some American units also killed German prisoners. Peiper’s column eventually ran out of fuel and was trapped at La Gleize; the survivors escaped on foot.",
+          "In the south the Germans needed the road junction of Bastogne. The US 101st Airborne Division, rushed forward by truck, reached the town on 18–19 December together with armoured units, and by 20 December it was surrounded. On 22 December German officers came forward under a white flag with a written ultimatum: surrender or be annihilated. The acting commander, Brigadier General Anthony McAuliffe, replied: ‘NUTS!’ When the puzzled German envoys asked what it meant, an American colonel told them, in effect, to go to hell. The defenders, short of ammunition, medical supplies and winter clothing, held on in snow and bitter cold.",
+          "On 23 December a high-pressure system brought clear, freezing skies. Thousands of Allied aircraft attacked German columns, and transport planes dropped supplies to Bastogne. The German spearhead, the 2nd Panzer Division, reached a point a few kilometres from the Meuse near Dinant, but it had run out of fuel; on 25–26 December the US 2nd Armored Division destroyed it at Celles. On the afternoon of 26 December tanks of Patton’s 4th Armored Division, led by Lieutenant Colonel Creighton Abrams, broke through to Bastogne. The offensive had failed. For the German commanders, the failure to reach the Meuse by Christmas meant that the offensive had lost any real chance of success.",
+          "The Battle of the Bulge was the largest battle fought by the US Army in the Second World War; more than 600,000 American soldiers eventually took part, and by the time the bulge was erased in late January about 19,000 of them had been killed. German losses were similar, but Germany could not replace its tanks, aircraft and fuel. Even as the offensive faltered, Hitler launched another, Operation Nordwind, in Alsace on New Year’s Eve. The cost of the war reached far behind the front, too: on Christmas Eve a U-boat sank the troopship Léopoldville in the Channel, and some 760 American reinforcements drowned."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Budapest Encircled",
+        "paragraphs": [
+          "In December the Red Army renewed its drive on the Hungarian capital. Marshal Fyodor Tolbukhin’s 3rd Ukrainian Front crossed the Danube to the south and swung north past Lake Balaton, while Marshal Rodion Malinovsky’s 2nd Ukrainian Front attacked north of the city. On 26 December their forces met at Esztergom, on the Danube bend, and Budapest was surrounded. Hitler had declared the city a fortress to be held to the last. Inside were some 80,000 German and Hungarian troops under the SS general Karl Pfeffer-Wildenbruch—and about 800,000 civilians. As the ring closed, both halves of the city, Buda and Pest, became front lines.",
+          "The siege that followed, lasting until February 1945, became one of the longest and bloodiest city battles of the war. Ferenc Szálasi and his Arrow Cross government had already fled westward. In Soviet-occupied eastern Hungary a different Hungary was taking shape: on 21–22 December a provisional national assembly met in Debrecen and formed a provisional government under General Béla Miklós, which declared war on Germany on 28 December. Hungary now had two governments, one on each side of the front.",
+          "Elsewhere in the east the front lay deceptively quiet. In the bridgeheads across the Vistula south of Warsaw, the Red Army was massing millions of men and thousands of tanks for a winter offensive into Poland and Germany. On 24 December General Heinz Guderian, chief of the German army general staff, warned Hitler at his western headquarters that the Eastern Front could collapse and begged him to transfer forces from the West. Hitler dismissed the Soviet build-up as a bluff and kept his reserves committed to the Ardennes and Hungary."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Ghettos of Budapest and the Last Months of the Camps",
+        "paragraphs": [
+          "On 10 December the Arrow Cross authorities sealed the central ghetto of Budapest, in the old Jewish quarter of Pest around the great synagogue of Dohány Street. Some 70,000 people were crammed into a few blocks of flats with little food, fuel or medicine; as the siege began, thousands died of hunger, cold and disease. Tens of thousands of others lived in the ‘international ghetto’ of protected houses, sheltered by passes issued by neutral countries. Inside the ghetto the old, the sick and children were in the majority, since most young Jewish men had long been taken away for forced labour.",
+          "The protection was fragile. Arrow Cross gangs, many of them teenagers, raided protected houses and hospitals, dragged people away and murdered thousands of Jews, many of them on the banks of the Danube. Diplomats and humanitarians tried to stop them: the Swede Raoul Wallenberg, the Swiss Carl Lutz, the Italian Giorgio Perlasca—who posed as the Spanish chargé d’affaires—the papal nuncio Angelo Rotta and Friedrich Born of the International Committee of the Red Cross. Their efforts, together with the speed of the Soviet encirclement, helped to ensure that more than 100,000 Jews were still alive in Budapest when the city was liberated in early 1945.",
+          "Elsewhere the camp system was in its final, chaotic phase. At Auschwitz the SS continued to dismantle the installations of mass murder and to send prisoners westward. Bergen-Belsen, in northern Germany, where Anne and Margot Frank were now held, was filling far beyond its capacity; its new commandant, Josef Kramer, arrived from Auschwitz on 2 December, and in the coming months hunger and epidemics would kill tens of thousands there. In early December, however, most of the 1,600-odd Hungarian Jews of the so-called Kasztner train, held for months in Bergen-Belsen after a ransom deal with the SS, reached safety in Switzerland."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte, Mindoro and a Typhoon",
+        "paragraphs": [
+          "On 7 December, the third anniversary of Pearl Harbor, the US 77th Infantry Division landed on the west coast of Leyte near Ormoc, the port through which the Japanese had been reinforcing the island. Ormoc fell on 10 December, and the Japanese army on Leyte was cut off. On 26 December MacArthur declared that organised resistance had ended, although mopping-up would continue for months. The Japanese had lost tens of thousands of men on the island and many more at sea; about 3,500 Americans had been killed. The way to Luzon, the main island of the Philippines, lay open.",
+          "On 15 December American troops landed on Mindoro, south of Luzon, to build airfields for the coming invasion. The kamikazes were now a constant threat: two days earlier a suicide plane had hit the cruiser Nashville, flagship of the invasion force, killing more than 130 men, and landing ships were sunk off the island. The American fleet learned that it would have to fight off the suicide attacks in every future operation. Mindoro itself was lightly defended, and its first airfield was ready within days; from there American fighters could cover the landings on Luzon planned for January.",
+          "Nature struck too. On 18 December Admiral Halsey’s Third Fleet, refuelling east of the Philippines, sailed into the path of a powerful typhoon, later named ‘Cobra’. Three destroyers capsized, about 790 men were lost and more than 140 aircraft were wrecked—a heavier blow than many battles. A court of inquiry found that Halsey had made errors of judgement, but he kept his command. The disaster led the US Navy to improve its weather reporting and forecasting across the Pacific.",
+          "In Japan itself, a powerful earthquake struck the Tōnankai region on 7 December, killing more than 1,200 people and damaging aircraft factories around Nagoya; the government hid the scale of the disaster. American B-29s from the Marianas attacked Nagoya’s Mitsubishi aircraft-engine works on 13 December, and on 18 December bombers from China struck the Japanese-held city of Hankou in a devastating raid that foreshadowed the tactics soon to be used against Japan’s own cities. Japan’s aircraft industry, already short of raw materials, now had to cope with bomb and earthquake damage at the same time."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Burma and China: The Tide Begins to Turn",
+        "paragraphs": [
+          "In Burma, General William Slim’s Fourteenth Army pursued the Japanese armies that had been shattered at Imphal and Kohima. In early December its troops crossed the Chindwin river at several points, including Kalewa, and began to advance into the dry central plain of Burma towards Mandalay. Along the Arakan coast the British XV Corps opened a new offensive, and in the north Chinese and American forces pressed on towards the Burma Road. The long, costly campaign to reopen a land route to China was nearing success; the first convoys would drive through in early 1945.",
+          "In China, Japan’s Ichi-Go offensive reached its furthest point. In early December Japanese columns pushed into Guizhou province and reached the town of Dushan, raising fears for Guiyang, Kunming and even Chongqing. But the Japanese were exhausted and at the end of long supply lines, and they pulled back. To defend Kunming the Americans flew two Chinese divisions back from Burma. The crisis passed, but it had cost Nationalist China hundreds of thousands of soldiers and vast territories. For the people of the provinces overrun by the Japanese, the year had brought flight, hunger and death on a vast scale.",
+          "The Ichi-Go campaign had achieved Japan’s aim of opening a land corridor from northern China to Indochina, but it could not change the outcome of the war, which was being decided in the Pacific. Its lasting effect was political: the Nationalist government of Chiang Kai-shek emerged from 1944 weaker, poorer and more discredited, while the Communists under Mao Zedong continued to grow in the countryside behind the Japanese lines—a shift that would shape China’s future. The Americans had meanwhile begun to deal directly with the Communists too, sending a military observer group, the ‘Dixie Mission’, to Yan’an in July 1944."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "De Gaulle in Moscow, Churchill on Poland",
+        "paragraphs": [
+          "From 2 to 10 December Charles de Gaulle visited Moscow, eager to restore France’s standing as a great power. In the early hours of 10 December he and Stalin signed a Franco-Soviet Treaty of Alliance and Mutual Assistance directed against Germany. Stalin had tried to make the treaty conditional on French recognition of the Soviet-backed Lublin Committee as Poland’s government; de Gaulle refused, agreeing only to an informal exchange of representatives. De Gaulle hoped the treaty would give France a stronger voice in deciding the fate of Germany after the war.",
+          "The Polish question dominated the end of the year. On 15 December Churchill told the House of Commons that Britain supported the Curzon Line as Poland’s new eastern border, with compensation for Poland in the west at Germany’s expense, including East Prussia and much of Silesia—and that the German populations of these lands would have to be moved. On 31 December the Lublin Committee proclaimed itself the Provisional Government of the Republic of Poland, and the Soviet Union recognised it days later. Poland now had two rival governments, one in London and one under Soviet protection.",
+          "In Washington, Edward Stettinius became Secretary of State on 1 December after Cordell Hull, one of the fathers of the United Nations idea, resigned because of illness. On 7 December delegates in Chicago signed the Convention on International Civil Aviation, the charter of post-war air travel. As 1944 ended, the Allies were already preparing for the meeting of the ‘Big Three’ that would take place at Yalta in February 1945. Roosevelt, Churchill and Stalin had not met since Tehran in November 1943, and many questions—Poland, Germany, the United Nations and the war against Japan—awaited them."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey at the End of 1944: Soviet Coolness, Allied Doubts, Hard Times",
+      "paragraphs": [
+        "Four months after breaking with Germany, Turkey had gained less than it had hoped. The break had not won Soviet goodwill: Moscow still treated Turkey’s wartime neutrality as unfriendly, Soviet troops stood in Bulgaria, and Stalin had told Churchill in October that the Montreux Convention on the Straits must be revised. Ankara expected pressure as soon as Germany was beaten, and it came quickly: in March 1945 the Soviet Union would denounce its 1925 friendship treaty with Turkey, and in June 1945 Molotov would demand bases on the Straits and the return of the eastern provinces of Kars and Ardahan.",
+        "Relations with the Western Allies were correct but cool. British leaders had not forgotten Turkey’s refusal to enter the war in 1943–44, and Turkey was not invited to the councils of the great powers. Yet Ankara needed London and, increasingly, Washington as counterweights to Moscow; Turkey had been receiving American equipment under Lend-Lease, largely through Britain, since the end of 1941. Early in 1945 the Allies would decide at Yalta that only states at war with Germany by 1 March could take part in founding the United Nations—which is why Turkey would formally declare war on Germany and Japan on 23 February 1945, without sending a single soldier into battle.",
+        "At home the winter of 1944–45 was hard. Bread and fuel were scarce, prices were several times higher than before the war, and a large army still kept young men away from farms and workshops. The year had begun with disaster: on 1 February 1944 an earthquake centred on Gerede, near Bolu, killed almost 4,000 people. It was the latest in a series of great earthquakes along the North Anatolian Fault—Erzincan in 1939, Niksar–Erbaa in 1942, Tosya–Ladik in 1943—that moved westward year by year and struck a country already stretched by war. Weariness with wartime controls and with single-party rule was growing, and within two years it would bring a new era of multi-party politics."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Do not hesitate to act as if you were in a conquered city where a local rebellion is in progress.",
+        "speaker": "Winston S. Churchill",
+        "role": "British Prime Minister",
+        "date": "1944-12-05",
+        "context": "Instruction to General Ronald Scobie, the British commander in Athens, at the start of the December fighting; quoted in Churchill’s war memoirs (Triumph and Tragedy, 1954).",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "Soldiers of the West Front! Your great hour has arrived. Large attacking armies have started against the Anglo-Americans. I do not have to tell you anything more than that. You feel it yourself. WE GAMBLE EVERYTHING!",
+        "speaker": "Gerd von Rundstedt",
+        "role": "Field Marshal, German Commander-in-Chief West",
+        "date": "1944-12-16",
+        "context": "Order of the day issued to the German troops at the start of the Ardennes offensive (translation, as given in the US Army official history).",
+        "sourceIds": [
+          "g11-145",
+          "g11-144"
+        ]
+      },
+      {
+        "quote": "The fortune of war is changing. This time the U.S.A. forces in and near Bastogne have been encircled by strong German armored units.",
+        "speaker": "The German Commander",
+        "role": "Surrender ultimatum from the XLVII Panzer Corps",
+        "date": "1944-12-22",
+        "context": "Opening of the written ultimatum carried into the American lines at Bastogne under a white flag (English text as delivered).",
+        "sourceIds": [
+          "g11-145",
+          "g11-168"
+        ]
+      },
+      {
+        "quote": "To the German Commander. N U T S ! The American Commander",
+        "speaker": "Anthony C. McAuliffe",
+        "role": "Brigadier General, acting commander of the US 101st Airborne Division",
+        "date": "1944-12-22",
+        "context": "Complete written reply to the German surrender ultimatum at Bastogne.",
+        "sourceIds": [
+          "g11-168",
+          "g11-145"
+        ]
+      },
+      {
+        "quote": "Almighty and most merciful Father, we humbly beseech Thee, of Thy great goodness, to restrain these immoderate rains with which we have had to contend.",
+        "speaker": "George S. Patton (prayer by Chaplain James H. O’Neill)",
+        "role": "Commander, US Third Army",
+        "date": "1944-12",
+        "context": "Opening of the weather prayer that Patton had his chaplain compose, printed on cards and handed out to Third Army soldiers in December; the skies cleared over the Ardennes on 23 December.",
+        "sourceIds": [
+          "g11-169"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Charles B. MacDonald",
+        "work": "A Time for Trumpets: The Untold Story of the Battle of the Bulge (1985)",
+        "point": "MacDonald, himself a company commander in the battle, argues that the German offensive was defeated above all by the stubborn resistance of small, often isolated American units in the first days—on the Elsenborn Ridge, at St. Vith and at Bastogne—which wrecked the German timetable before Allied reserves arrived.",
+        "sourceIds": [
+          "g11-144"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "Ardennes 1944: Hitler’s Last Gamble (2015)",
+        "point": "Beevor shows that the offensive was doomed by shortages of fuel and by Allied air power, and that by using up Germany’s last reserves in the West it made the great Soviet offensive of January 1945 easier; he also documents atrocities committed on both sides.",
+        "sourceIds": [
+          "g11-146"
+        ]
+      },
+      {
+        "historian": "John O. Iatrides",
+        "work": "Revolt in Athens: The Greek Communist ‘Second Round’, 1944–1945 (1972)",
+        "point": "Iatrides interprets the December fighting as the communist ‘second round’ in the struggle for power in Greece, a gamble by the KKE leadership that was defeated by British intervention while Stalin, faithful to his bargain with Churchill, stood aside.",
+        "sourceIds": [
+          "g11-141"
+        ]
+      },
+      {
+        "historian": "Krisztián Ungváry",
+        "work": "The Siege of Budapest: One Hundred Days in World War II (2005)",
+        "point": "Ungváry argues that Hitler’s decision to turn Budapest into a fortress, rather than to abandon it, condemned hundreds of thousands of civilians to one of the most destructive sieges of the war, with no military purpose beyond delaying the Soviet advance on Vienna.",
+        "sourceIds": [
+          "g11-142"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "200,000+",
+        "label": "German troops who attacked in the Ardennes on 16 December, with about 1,000 tanks and assault guns (estimates vary)"
+      },
+      {
+        "value": "84",
+        "label": "American prisoners murdered by SS troops at the Baugnez crossroads near Malmedy on 17 December"
+      },
+      {
+        "value": "567",
+        "label": "People killed when a V-2 hit the Rex cinema in Antwerp on 16 December"
+      },
+      {
+        "value": "≈ 19,000",
+        "label": "American soldiers killed in the Battle of the Bulge (December 1944–January 1945)"
+      },
+      {
+        "value": "≈ 790",
+        "label": "US sailors lost when Typhoon Cobra struck the Third Fleet on 18 December"
+      },
+      {
+        "value": "≈ 800,000",
+        "label": "Civilians trapped in Budapest when the city was encircled on 26 December"
+      },
+      {
+        "value": "≈ 70,000",
+        "label": "Jews confined in the central ghetto of Budapest, sealed on 10 December"
+      }
+    ],
+    "whyItMatters": "December 1944 showed that the war was far from over. The Ardennes offensive gave the Western Allies their worst shock since 1940, but its failure used up Germany’s last reserves of tanks, aircraft and fuel in the West and cleared the way for the final Allied offensives of 1945. In Athens, British troops fighting Greek communists—while Stalin kept silent—showed the ‘percentages’ agreement at work and opened the road to the Greek civil war. The encirclement of Budapest and the proclamation of a Soviet-backed Polish government revealed the shape of post-war Eastern Europe. For Turkey, the year ended with the Soviet threat on the horizon and the decision to declare war on Germany only weeks away."
+  },
+  "tr": {
+    "title": "Atina, Ardenler ve Kuşatılmış Budapeşte",
+    "dek": "İngiliz birlikleri Atina'da komünist önderlikli savaşçılarla çarpıştı; Hitler'in Batı'daki son büyük taarruzu Ardenler'de cepheyi yardı ve Bastogne'da ve Maas kıyısında durduruldu; Kızıl Ordu da Budapeşte'yi kuşattı.",
+    "summary": [
+      "Aralık 1944, savaşı kendini güvende sanan yerlere geri getirdi. Daha iki ay önce kurtulan Atina'da 3 Aralık'taki bir gösteri kanla bitti ve haftalar boyunca İngiliz birlikleri ile Yunan hükûmet kuvvetleri sokaklarda komünist önderlikli ELAS'la çarpıştı; Churchill bu çatışmaları ancak Noel günü Atina'ya uçtuktan sonra sona erdirebildi. 16 Aralık'ta Hitler, Batı'daki son büyük taarruzunu başlatarak Ardenler'in karlı ormanlarından Anvers'e doğru saldırdı. Baskın tam anlamıyla bir sürpriz oldu; SS birlikleri Malmedy yakınlarında Amerikalı esirleri katletti; Bastogne'da kuşatılan paraşütçüler ise Almanların teslim olma talebine tek bir kelimeyle cevap verdi: 'NUTS!' (Hadi oradan!) Bu, Hitler'in Batı'daki son büyük kumarıydı.",
+      "Açılan gökyüzü, inatçı savunma ve Patton'ın hızlı karşı taarruzu Alman ilerleyişini Maas Nehri'ne varmadan durdurdu; 26 Aralık'ta Amerikan tankları Bastogne'a ulaştı. Aynı gün Kızıl Ordu Budapeşte'nin kuşatmasını tamamladı; şehirde, aralarında gettolara tıkıştırılmış ve Ok Haçlı terörüne maruz on binlerce Yahudinin de bulunduğu 800.000 kadar sivil mahsur kaldı. Pasifik'te Amerikalılar Leyte harekâtını bitirdi, Mindoro'ya çıktı ve bir tayfunda üç muhrip kaybetti. De Gaulle Moskova'da Stalin'le bir antlaşma imzaladı; Lublin Komitesi de kendini Polonya'nın hükûmeti ilan etti. Türkiye için yıl, ufukta beliren Sovyet baskısı ve uzun bir savaş ekonomisinin sıkıntılarıyla sona erdi."
+    ],
+    "keyDates": [
+      {
+        "date": "1944-12-01",
+        "text": "Edward Stettinius, hasta olan Cordell Hull'un yerine ABD Dışişleri Bakanı olur; Atina'da EAM'ın bakanları Papandreu hükûmetinden istifa eder (1-2 Aralık)."
+      },
+      {
+        "date": "1944-12-02",
+        "text": "SS subayı Josef Kramer, Anne ve Margot Frank'ın tutulduğu Bergen-Belsen kampının komutasını üstlenir; aşağı yukarı aynı günlerde Japon kolları Guizhou'daki Dushan'a ulaşır: Chongqing'e doğru en derin ilerleyişleridir bu."
+      },
+      {
+        "date": "1944-12-03",
+        "text": "Polis, Atina'daki Sintagma Meydanı'nda bir EAM gösterisine ateş açar, yirmiyi aşkın kişi ölür ve 'Dekemvriana' çatışmaları başlar; İngiltere'de Ev Muhafızları (Home Guard) görevden alınır."
+      },
+      {
+        "date": "1944-12-05",
+        "text": "Churchill, General Scobie'ye Atina'da 'bir yerel isyanın sürdüğü fethedilmiş bir şehirdeymiş gibi' davranmasını emreder."
+      },
+      {
+        "date": "1944-12-07",
+        "text": "ABD birlikleri, Pearl Harbor'ın tam üçüncü yıl dönümünde Leyte'deki Ormoc yakınlarına çıkar; Tōnankai depremi Orta Japonya'yı harap eder; sivil havacılığa ilişkin Chicago Sözleşmesi imzalanır."
+      },
+      {
+        "date": "1944-12-10",
+        "text": "De Gaulle ile Stalin Moskova'da Fransız-Sovyet İttifak Antlaşması'nı imzalar; Ok Haçlılar Budapeşte'nin merkez gettosunu kapatır; Amerikan birlikleri Ormoc'u alır."
+      },
+      {
+        "date": "1944-12-13",
+        "text": "Bir kamikaze, Mindoro yolundaki Nashville kruvazörünü vurur ve 130'u aşkın kişiyi öldürür; B-29'lar Nagoya'daki Mitsubishi uçak motoru fabrikasını bombalar; Metz kalelerinin sonuncusu teslim olur."
+      },
+      {
+        "date": "1944-12-15",
+        "text": "ABD kuvvetleri Filipinler'deki Mindoro'ya çıkar; Churchill Avam Kamarası'nda Polonya'nın doğuda kaybedeceği topraklar karşılığında batıda tazmin edilmesi gerektiğini söyler; orkestra şefi Glenn Miller Manş üzerindeki bir uçuşta kaybolur."
+      },
+      {
+        "date": "1944-12-16",
+        "text": "Saat 05.30 — Alman orduları Ardenler'de 130 kilometre kadar genişlikteki bir cephede taarruza geçer; bir V-2 Anvers'teki Rex sinemasını vurur ve 567 kişiyi öldürür."
+      },
+      {
+        "date": "1944-12-17",
+        "text": "Peiper Muharebe Grubu'nun SS askerleri, Malmedy yakınlarındaki Baugnez kavşağında esir alınmış 84 Amerikan askerini katleder."
+      },
+      {
+        "date": "1944-12-18",
+        "text": "ABD 101. Hava İndirme Tümeni Bastogne'a ulaşır (18-19 Aralık); Cobra Tayfunu Halsey'nin 3. Filosu'nu vurur, üç muhrip alabora olur ve yaklaşık 790 kişi ölür; Çin'den kalkan B-29'lar Japon işgalindeki Hankou'yu harabeye çevirir."
+      },
+      {
+        "date": "1944-12-19",
+        "text": "Eisenhower Verdun'da komutanlarıyla toplanır; Patton 48 saat içinde kuzeye saldırma sözü verir; ABD 106. Piyade Tümeni'nden yaklaşık 7.000 asker Schnee Eifel'de teslim olur."
+      },
+      {
+        "date": "1944-12-20",
+        "text": "Bastogne kuşatılır; Eisenhower 'çıkıntı'nın kuzeyindeki Müttefik kuvvetlerinin komutasını Montgomery'ye verir."
+      },
+      {
+        "date": "1944-12-21",
+        "text": "St. Vith yol kavşağı beş günlük savunmanın ardından düşer; Sovyet işgalindeki Debrecen'de geçici bir Macar ulusal meclisi toplanır."
+      },
+      {
+        "date": "1944-12-22",
+        "text": "General McAuliffe Bastogne'da Almanların teslim ol ültimatomuna 'NUTS!' (Hadi oradan!) diye cevap verir; Patton'ın 3. Kolordusu kuzeye saldırır; Debrecen'de geçici bir Macar hükûmeti kurulur."
+      },
+      {
+        "date": "1944-12-23",
+        "text": "Ardenler üzerinde gökyüzü açılır: Müttefik uçakları Alman kollarına saldırır ve Bastogne'a malzeme atar."
+      },
+      {
+        "date": "1944-12-24",
+        "text": "Alman öncü birliği Dinant yakınlarında Maas'a birkaç kilometre kala durdurulur; Manş'ta bir Alman denizaltısı asker taşıyan Léopoldville gemisini batırır ve 760 kadar Amerikan askeri hayatını kaybeder."
+      },
+      {
+        "date": "1944-12-25",
+        "text": "Churchill ve Eden Atina'ya uçar; ABD 2. Zırhlı Tümeni, Alman 2. Panzer Tümeni'nin öncüsünü Celles'de yok eder (25-26 Aralık)."
+      },
+      {
+        "date": "1944-12-26",
+        "text": "ABD 4. Zırhlı Tümeni'nin tankları Bastogne'a ulaşır; Sovyet kuvvetleri Esztergom'da birleşerek Budapeşte'yi kuşatır; MacArthur Leyte'de örgütlü direnişin sona erdiğini ilan eder; Churchill Atina'da partiler üstü bir konferansa başkanlık eder."
+      },
+      {
+        "date": "1944-12-28",
+        "text": "Debrecen'deki geçici Macar hükûmeti Almanya'ya savaş ilan eder."
+      },
+      {
+        "date": "1944-12-30",
+        "text": "Yunanistan Kralı II. Yorgos, Churchill'in baskısıyla Başpiskopos Damaskinos'u naip olarak atamayı kabul eder."
+      },
+      {
+        "date": "1944-12-31",
+        "text": "Sovyet destekli Lublin Komitesi kendini Polonya Geçici Hükûmeti ilan eder; Almanlar Alsas'ta Nordwind Harekâtı'nı başlatır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "balkans",
+        "heading": "Dekemvriana: Atina Savaşı",
+        "paragraphs": [
+          "Yunanistan'daki kriz, direniş ordularının silahsızlandırılması meselesiyle doruğa çıktı. İngiliz komutan General Ronald Scobie bütün gerilla kuvvetlerinin 10 Aralık'a kadar dağılmasını emretti; komünist önderlikli EAM ise hükûmet ordusundaki kralcı birlikler de dağıtılmadıkça bunu reddetti ve 1-2 Aralık'ta bakanları Başbakan Yorgos Papandreu'nun kabinesinden çekildi. EAM, 3 Aralık Pazar günü Atina'da büyük bir gösteri düzenledi. Kalabalık Sintagma Meydanı'na vardığında polis ateş açtı; yirmiyi aşkın gösterici öldü, pek çoğu yaralandı. İlk ateşi kimin açtığı hâlâ tartışmalıdır. Ertesi gün ELAS savaşçıları şehrin dört bir yanındaki karakollara saldırdı ve Yunanların 'Dekemvriana', yani 'Aralık Olayları' dediği dönem başladı.",
+          "Churchill Yunanistan'ın komünistlerin eline geçmemesinde kararlıydı. 5 Aralık'ta Scobie'ye 'bir yerel isyanın sürdüğü fethedilmiş bir şehirdeymiş gibi' davranmasını emretti. İtalya'dan aceleyle İngiliz takviyeleri getirildi; haftalar boyunca İngiliz askerleri, Yunan hükûmet birlikleri ve polis Atina'da ve Pire'de sokak sokak ELAS'la çarpıştı. Zaman zaman İngilizler başkentin merkezinde yalnızca küçük bir bölgeyi elde tutabildi. İki taraf da ağır ihlaller yaptı: İngiliz uçakları yerleşim bölgelerindeki ELAS mevzilerine saldırdı; ELAS ise binlerce sivili rehin aldı ve bunların pek çoğu kış soğuğunda zorla yürütülürken hayatını kaybetti.",
+          "Çatışmalar büyük bir tepki doğurdu. Amerikan gazeteleri ve yeni Dışişleri Bakanı Edward Stettinius, İngiltere'nin Yunan iç siyasetine müdahalesini eleştirdi; Avam Kamarası'nda da Churchill politikasını bir güven oylamasında savunmak zorunda kaldı ve oylamayı rahatlıkla kazandı. Stalin ise hiçbir şey söylemedi. Moskova'nın sessizliği, Stalin'in Yunanistan'ı Ekim'deki 'yüzdeler' görüşmelerinde kararlaştırılan İngiliz nüfuz alanının bir parçası saydığının en açık işaretiydi. Pek çok İngiliz askeri, daha birkaç hafta önce Almanlara karşı direnmiş Yunanlarla çarpışmak zorunda kalmanın şaşkınlığını yaşadı.",
+          "Noel günü Churchill ve Dışişleri Bakanı Anthony Eden Atina'ya uçtu. 26 Aralık'ta Churchill, Yunan Dışişleri Bakanlığı'nın soğuk ve loş bir salonunda, aralarında ELAS temsilcilerinin de bulunduğu Yunan liderlerinin katıldığı ve Atina Başpiskoposu Damaskinos'un başkanlık ettiği bir konferansı açtı. 30 Aralık'ta Londra'daki Kral II. Yorgos, halk oylaması yapılana kadar ülkeye dönmemeyi ve Damaskinos'u naip atamayı isteksizce kabul etti. Çarpışmalar Ocak 1945'e kadar sürdü, sonra bir ateşkes yapıldı. Aralık çatışmaları derin yaralar açtı ve Yunanistan'ı 1946-49'daki tam kapsamlı iç savaşa sürükleyen etkenlerden biri oldu."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Hitler'in Son Kumarı: Ardenler Taarruzu",
+        "paragraphs": [
+          "Hitler Eylül'den beri Batı'da belirleyici bir karşı darbe planlıyordu. Amacı, Alman ordularının 1940'ta da yarıp geçtiği Doğu Belçika ve Lüksemburg'daki ormanlık ve engebeli bölge olan, zayıf tutulan Ardenler'i yarmak, Maas (Meuse) Nehri'ni geçmek, Anvers'i geri almak, İngilizleri Amerikalılardan ayırmak ve Batılı Müttefikleri pazarlıkla bir barışa zorlamaktı. Mareşal von Rundstedt ile Model planı fazlasıyla iddialı buldu; ama Hitler diretti. Askerler, tanklar ve akaryakıt büyük bir gizlilik içinde toplandı; emirler telsizle değil kuryeler ve telefonla iletildi. Yaz zaferlerinin ardından kendinden fazla emin olan Müttefik istihbaratı da işaretleri okuyamadı.",
+          "16 Aralık saat 05.30'da Alman topçusu yaklaşık 130 kilometrelik bir cephe boyunca ateş açtı. Üç ordu saldırıya geçti: kuzeyde 6. SS Panzer Ordusu, merkezde 5. Panzer Ordusu, güneyde 7. Ordu. 200.000'i epeyce aşan asker ve 1.000 kadar tank ve taarruz topu taarruza katıldı. Karşılarında birkaçı deneyimsiz, bir kısmı da Hürtgen Ormanı'nda tükenmiş birkaç Amerikan tümeni vardı. Sis, kar ve alçak bulutlar Müttefik uçaklarını yere çiviledi. Aynı gün bir V-2 roketi, taarruzun hedefi olan liman şehri Anvers'teki Rex sinemasını vurdu ve çoğu Müttefik askeri 567 kişiyi öldürdü; bu, savaş boyunca tek bir V-2'nin en çok can aldığı saldırıydı.",
+          "Almanlar birkaç noktada cepheyi yardı ve Müttefik haritalarında bir çıkıntı oluşturdu; muharebenin İngilizce adı 'Bulge' (çıkıntı) buradan gelir. Otto Skorzeny komutasındaki, bir kısmı Amerikan üniforması giymiş Alman komandoları cephe gerisinde kargaşa yarattı; Amerikan askerî polisleri de sahtekârları yakalamak için sürücülere beyzbolla ilgili sorular sormaya başladı. Ama savunma çökmedi. Kuzeyde Elsenborn sırtındaki ABD birlikleri 6. SS Panzer Ordusu'nun yolunu kesti. St. Vith'te 7. Zırhlı Tümen hayati bir yol kavşağını 21 Aralık'a kadar tuttu. Schnee Eifel'de ise deneyimsiz 106. Piyade Tümeni'nin iki alayı kuşatıldı ve 19 Aralık'ta yaklaşık 7.000 asker teslim oldu; bu, Avrupa'daki savaşın en büyük Amerikan teslimiyetiydi.",
+          "19 Aralık'ta Eisenhower komutanlarıyla Verdun'da toplandı. Patton'ın Alman kanadına kuzeye doğru ne kadar sürede saldırabileceğini sorduğunda Patton, 48 saat içinde üç tümenle taarruza geçebileceğini söyledi ve 3. Ordusu'nun büyük bölümünü kar ve buz içinde doksan derece çevirerek bu sözünü tuttu. Ertesi gün Eisenhower, çıkıntının kuzeyindeki Amerikan ordularının komutasını geçici olarak Montgomery'ye verdi. Bu mantıklı bir karardı; ama Montgomery daha sonra zaferde kendine fazla pay çıkarır gibi görününce Amerikalı generaller arasında derin bir kırgınlığa yol açtı."
+        ]
+      },
+      {
+        "theater": "europe-west",
+        "heading": "Malmedy, Bastogne ve Dönüm Noktası",
+        "paragraphs": [
+          "6. SS Panzer Ordusu'nun öncüsü, 1. SS Panzer Tümeni'nden Joachim Peiper komutasındaki bir muharebe grubuydu. 17 Aralık'ta Malmedy yakınlarındaki Baugnez kavşağında Peiper'in askerleri, teslim olmuş bir topçu gözetleme taburunun Amerikan askerlerini bir tarlada topladı ve bunlardan 84'ünü katletti. Peiper'in birlikleri güzergâhları üzerindeki köylerde başka esirleri ve yüzü aşkın Belçikalı sivili de öldürdü. Malmedy katliamının haberi Amerikan ordusunda hızla yayıldı ve direnişi sertleştirdi; sonraki haftalarda bazı Amerikan birlikleri de Alman esirleri öldürdü. Peiper'in kolu sonunda akaryakıtsız kalarak La Gleize'de kapana kısıldı; sağ kalanlar yaya olarak kaçtı.",
+          "Güneyde Almanların Bastogne yol kavşağına ihtiyacı vardı. Kamyonlarla aceleyle ileri sürülen ABD 101. Hava İndirme Tümeni, zırhlı birliklerle birlikte 18-19 Aralık'ta kasabaya ulaştı ve 20 Aralık'ta kuşatıldı. 22 Aralık'ta Alman subaylar beyaz bayrakla yazılı bir ültimatom getirdi: ya teslim olun ya yok edileceksiniz. Tümenin vekil komutanı Tuğgeneral Anthony McAuliffe cevap verdi: 'NUTS!' Şaşkına dönen Alman elçiler bunun ne anlama geldiğini sorunca bir Amerikalı albay onlara, kabaca 'cehenneme kadar yolunuz var' demek olduğunu söyledi. Cephanesi, tıbbi malzemesi ve kışlık giysisi yetersiz olan savunucular kar ve dondurucu soğuk altında direndi.",
+          "23 Aralık'ta bir yüksek basınç sistemi berrak ve dondurucu bir gökyüzü getirdi. Binlerce Müttefik uçağı Alman kollarına saldırdı, nakliye uçakları da Bastogne'a malzeme attı. Alman öncüsü 2. Panzer Tümeni, Dinant yakınlarında Maas'a birkaç kilometre kalana kadar ilerledi; ama akaryakıtı bitmişti. 25-26 Aralık'ta ABD 2. Zırhlı Tümeni onu Celles'de yok etti. 26 Aralık öğleden sonra, Yarbay Creighton Abrams'ın önderliğindeki Patton'ın 4. Zırhlı Tümeni'ne bağlı tanklar Bastogne'a ulaştı. Taarruz başarısız olmuştu. Alman komutanlar için Noel'e kadar Maas'a ulaşılamaması, taarruzun gerçek bir başarı şansını yitirdiği anlamına geliyordu.",
+          "Ardenler Muharebesi, ABD Kara Kuvvetleri'nin İkinci Dünya Savaşı'nda verdiği en büyük muharebeydi; zamanla 600.000'i aşkın Amerikan askeri çarpışmalara katıldı ve çıkıntı Ocak sonunda silindiğinde bunlardan yaklaşık 19.000'i hayatını kaybetmişti. Almanların kayıpları da benzerdi; ama Almanya tanklarını, uçaklarını ve akaryakıtını yerine koyamıyordu. Taarruz duraklarken bile Hitler yılbaşı gecesi Alsas'ta bir başkasını, Nordwind Harekâtı'nı başlattı. Savaşın bedeli cephenin çok gerisine de uzanıyordu: Noel arifesinde bir Alman denizaltısı Manş'ta asker taşıyan Léopoldville gemisini batırdı ve cepheye giden 760 kadar Amerikan askeri boğuldu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Budapeşte Kuşatılıyor",
+        "paragraphs": [
+          "Aralık'ta Kızıl Ordu Macar başkentine yönelik taarruzunu yeniledi. Mareşal Fyodor Tolbuhin'in 3. Ukrayna Cephesi güneyde Tuna'yı geçip Balaton Gölü'nün yanından kuzeye kıvrılırken Mareşal Rodion Malinovski'nin 2. Ukrayna Cephesi şehrin kuzeyinden saldırdı. 26 Aralık'ta bu kuvvetler Tuna dirseğindeki Esztergom'da birleşti ve Budapeşte kuşatıldı. Hitler şehri son adamına kadar savunulacak bir kale ilan etmişti. İçeride SS generali Karl Pfeffer-Wildenbruch komutasında 80.000 kadar Alman ve Macar askeri ile yaklaşık 800.000 sivil vardı. Kuşatma halkası kapanırken şehrin iki yakası, Buda ve Peşte, cephe hattına dönüştü.",
+          "Ardından gelen ve Şubat 1945'e kadar süren kuşatma, savaşın en uzun ve en kanlı şehir muharebelerinden biri oldu. Ferenc Szálasi ve Ok Haçlı hükûmeti çoktan batıya kaçmıştı. Sovyet işgalindeki Doğu Macaristan'da ise başka bir Macaristan şekilleniyordu: 21-22 Aralık'ta Debrecen'de toplanan geçici bir ulusal meclis General Béla Miklós başkanlığında geçici bir hükûmet kurdu; bu hükûmet 28 Aralık'ta Almanya'ya savaş ilan etti. Macaristan'ın artık cephenin iki yanında birer tane olmak üzere iki hükûmeti vardı.",
+          "Doğu Cephesi'nin geri kalanı aldatıcı bir sessizlik içindeydi. Varşova'nın güneyinde Vistül'ün öte yakasındaki köprübaşlarında Kızıl Ordu, Polonya'ya ve Almanya'ya yönelik bir kış taarruzu için milyonlarca asker ve binlerce tank topluyordu. 24 Aralık'ta Alman Kara Kuvvetleri Genelkurmay Başkanı General Heinz Guderian, Hitler'i batıdaki karargâhında ziyaret ederek Doğu Cephesi'nin çökebileceği uyarısında bulundu ve Batı'dan kuvvet kaydırması için yalvardı. Hitler Sovyet yığınağını bir blöf olarak küçümsedi ve yedeklerini Ardenler'de ve Macaristan'da tutmayı sürdürdü."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Budapeşte Gettoları ve Kampların Son Ayları",
+        "paragraphs": [
+          "10 Aralık'ta Ok Haçlı yetkilileri, Peşte'nin eski Yahudi mahallesinde, Dohány Sokağı'ndaki büyük sinagogun çevresinde kurulan Budapeşte merkez gettosunu dış dünyaya kapattı. 70.000 kadar insan, çok az yiyecek, yakacak ve ilaçla birkaç apartman bloğuna tıkıştırıldı; kuşatma başladığında binlercesi açlıktan, soğuktan ve hastalıktan öldü. On binlerce kişi daha tarafsız ülkelerin verdiği koruma belgelerine sığınarak 'uluslararası getto' denen korunan evlerde yaşıyordu. Getto duvarlarının ardında yaşlılar, hastalar ve çocuklar çoğunluktaydı, çünkü genç Yahudi erkeklerin çoğu çoktan zorla çalıştırılmak üzere götürülmüştü.",
+          "Bu koruma kırılgandı. Çoğu genç yaştaki Ok Haçlı çeteleri korunan evlere ve hastanelere baskın yapıyor, insanları sürükleyip götürüyor ve pek çoğunu Tuna kıyısında olmak üzere binlerce Yahudiyi katlediyordu. Diplomatlar ve insani yardım çalışanları onları durdurmaya çalıştı: İsveçli Raoul Wallenberg, İsviçreli Carl Lutz, kendini İspanya maslahatgüzarı olarak tanıtan İtalyan Giorgio Perlasca, Papalık nunçiyosu Angelo Rotta ve Uluslararası Kızılhaç Komitesi'nden Friedrich Born. Onların çabaları, Sovyet kuşatmasının hızıyla birleşerek, şehir 1945 başında kurtarıldığında Budapeşte'de 100.000'i aşkın Yahudinin hâlâ hayatta olmasını sağladı.",
+          "Başka yerlerde kamp sistemi son ve kaotik evresini yaşıyordu. Auschwitz'de SS toplu katliam tesislerini sökmeyi ve mahkûmları batıya göndermeyi sürdürüyordu. Anne ve Margot Frank'ın tutulduğu Kuzey Almanya'daki Bergen-Belsen kapasitesinin çok üzerinde doluyordu; yeni komutanı Josef Kramer 2 Aralık'ta Auschwitz'den geldi ve önümüzdeki aylarda açlık ve salgınlar burada on binlerce insanın ölümüne yol açacaktı. Öte yandan Aralık başında, SS ile yapılan bir fidye anlaşmasının ardından aylarca Bergen-Belsen'de tutulan ve 'Kasztner treni' olarak bilinen kafiledeki 1.600'ü aşkın Macar Yahudisinin çoğu İsviçre'ye, güvenli topraklara ulaştı."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Leyte, Mindoro ve Bir Tayfun",
+        "paragraphs": [
+          "Pearl Harbor'ın üçüncü yıl dönümü olan 7 Aralık'ta ABD 77. Piyade Tümeni, Japonların adaya takviye getirdiği liman olan Ormoc yakınlarından Leyte'nin batı kıyısına çıktı. Ormoc 10 Aralık'ta düştü ve Leyte'deki Japon ordusunun bağlantısı kesildi. 26 Aralık'ta MacArthur örgütlü direnişin sona erdiğini ilan etti; ancak temizlik harekâtı aylarca sürecekti. Japonlar adada on binlerce, denizde ise çok daha fazla insan kaybetmişti; yaklaşık 3.500 Amerikalı ölmüştü. Filipinler'in ana adası Luzon'a giden yol artık açıktı.",
+          "15 Aralık'ta Amerikan birlikleri, yaklaşan çıkarma için havaalanları kurmak üzere Luzon'un güneyindeki Mindoro'ya çıktı. Kamikazeler artık sürekli bir tehditti: iki gün önce bir intihar uçağı çıkarma kuvvetinin amiral gemisi Nashville kruvazörünü vurmuş ve 130'u aşkın kişiyi öldürmüştü; adanın açıklarında çıkarma gemileri de batırıldı. Amerikan donanması, bundan sonraki her harekâtta intihar saldırılarını püskürtmek zorunda kalacağını anlamıştı. Mindoro'nun kendisi zayıf savunuluyordu ve ilk havaalanı birkaç gün içinde hazır hâle geldi; buradan kalkan Amerikan avcı uçakları Ocak'ta Luzon'a yapılması planlanan çıkarmayı koruyabilecekti.",
+          "Doğa da darbesini vurdu. 18 Aralık'ta Filipinler'in doğusunda yakıt ikmali yapan Amiral Halsey'nin 3. Filosu, sonradan 'Cobra' adı verilen güçlü bir tayfunun yoluna girdi. Üç muhrip alabora oldu, yaklaşık 790 kişi hayatını kaybetti ve 140'ı aşkın uçak parçalandı; bu, pek çok muharebeden daha ağır bir darbeydi. Bir soruşturma kurulu Halsey'nin değerlendirme hataları yaptığı sonucuna vardı; ama Halsey görevinde kaldı. Bu felaket, ABD donanmasını Pasifik genelinde hava gözlem ve tahmin sistemini iyileştirmeye yöneltti.",
+          "Japonya'nın kendisinde 7 Aralık'ta Tōnankai bölgesini vuran güçlü bir deprem 1.200'ü aşkın insanın ölümüne yol açtı ve Nagoya çevresindeki uçak fabrikalarına zarar verdi; hükûmet felaketin boyutunu gizledi. Mariana Adaları'ndan kalkan Amerikan B-29'ları 13 Aralık'ta Nagoya'daki Mitsubishi uçak motoru fabrikasına saldırdı; 18 Aralık'ta da Çin'den kalkan bombardıman uçakları Japon işgalindeki Hankou şehrini, kısa süre sonra Japonya'nın kendi şehirlerine karşı kullanılacak taktiklerin habercisi olan yıkıcı bir saldırıyla vurdu. Zaten ham madde sıkıntısı çeken Japon uçak sanayisi artık hem bomba hem de deprem hasarıyla aynı anda başa çıkmak zorundaydı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Burma ve Çin: Dalga Dönmeye Başlıyor",
+        "paragraphs": [
+          "Burma'da General William Slim'in 14. Ordusu, İmfal ve Kohima'da darmadağın olan Japon ordularını takip ediyordu. Aralık başında birlikleri, aralarında Kalewa'nın da bulunduğu birkaç noktadan Chindwin Nehri'ni geçti ve Burma'nın kurak orta ovasında Mandalay'a doğru ilerlemeye başladı. Arakan kıyısında İngiliz 15. Kolordusu yeni bir taarruz başlattı; kuzeyde ise Çin ve ABD kuvvetleri Burma Yolu'na doğru ilerliyordu. Çin'e bir kara yolunu yeniden açmayı amaçlayan uzun ve pahalı harekât başarıya yaklaşmıştı; ilk konvoylar 1945 başında bu yoldan geçecekti.",
+          "Çin'de Japonya'nın Ichi-Go taarruzu en uç noktasına ulaştı. Aralık başında Japon kolları Guizhou eyaletine girip Dushan kasabasına vardı; bu da Guiyang, Kunming, hatta Chongqing için korku yarattı. Ama Japonlar tükenmişti ve uzun ikmal hatlarının ucundaydı; geri çekildiler. Amerikalılar Kunming'i savunmak için iki Çin tümenini Burma'dan uçakla geri getirdi. Kriz atlatıldı; ama Milliyetçi Çin'e yüz binlerce askere ve geniş topraklara mal olmuştu. Japonların çiğnediği eyaletlerin halkı için bu yıl, çok büyük ölçekte kaçış, açlık ve ölüm getirmişti.",
+          "Ichi-Go harekâtı, Japonya'nın Kuzey Çin'den Çinhindi'ne uzanan bir kara koridoru açma hedefine ulaşmıştı; ama savaşın Pasifik'te belirlenen sonucunu değiştiremezdi. Kalıcı etkisi siyasi oldu: Çan Kay-şek'in Milliyetçi hükûmeti 1944'ten daha zayıf, daha yoksul ve itibarı daha da sarsılmış olarak çıktı; Mao Zedong önderliğindeki Komünistler ise Japon hatlarının gerisindeki kırsalda büyümeyi sürdürdü. Bu kayma, Çin'in geleceğini biçimlendirecekti. Bu arada Amerikalılar Komünistlerle de doğrudan temas kurmaya başlamış, Temmuz 1944'te 'Dixie Misyonu' adlı bir askerî gözlemci heyetini Yan'an'a göndermişti."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "De Gaulle Moskova'da, Churchill Polonya Üzerine",
+        "paragraphs": [
+          "Fransa'nın büyük güç konumunu yeniden kazanmaya hevesli olan Charles de Gaulle, 2-10 Aralık'ta Moskova'yı ziyaret etti. 10 Aralık'ın ilk saatlerinde Stalin'le birlikte Almanya'ya karşı yönelik bir Fransız-Sovyet İttifak ve Karşılıklı Yardım Antlaşması imzaladı. Stalin antlaşmayı, Fransa'nın Sovyet destekli Lublin Komitesi'ni Polonya hükûmeti olarak tanımasına bağlamaya çalışmıştı; de Gaulle bunu reddetti ve yalnızca gayriresmî temsilci değişimini kabul etti. De Gaulle, bu antlaşmanın savaştan sonra Almanya'nın kaderi belirlenirken Fransa'nın sesini güçlendireceğini umuyordu.",
+          "Yılın son haftalarında Polonya meselesi gündemin başındaydı. 15 Aralık'ta Churchill Avam Kamarası'nda İngiltere'nin Polonya'nın yeni doğu sınırı olarak Curzon Hattı'nı desteklediğini, Polonya'nın ise batıda Doğu Prusya ve Silezya'nın büyük bölümü dahil Almanya'dan alınacak topraklarla tazmin edileceğini ve bu toprakların Alman nüfusunun yerinden edilmesi gerekeceğini söyledi. 31 Aralık'ta Lublin Komitesi kendini Polonya Cumhuriyeti Geçici Hükûmeti ilan etti; Sovyetler Birliği onu birkaç gün sonra tanıdı. Polonya'nın artık biri Londra'da, biri Sovyet himayesinde iki rakip hükûmeti vardı.",
+          "Washington'da Birleşmiş Milletler fikrinin babalarından Cordell Hull hastalığı nedeniyle istifa edince Edward Stettinius 1 Aralık'ta Dışişleri Bakanı oldu. 7 Aralık'ta Chicago'daki delegeler, savaş sonrası hava ulaşımının anayasası sayılan Uluslararası Sivil Havacılık Sözleşmesi'ni imzaladı. 1944 biterken Müttefikler, Şubat 1945'te Yalta'da yapılacak 'Üç Büyükler' toplantısına şimdiden hazırlanıyordu. Roosevelt, Churchill ve Stalin Kasım 1943'teki Tahran Konferansı'ndan beri bir araya gelmemişti; onları Polonya, Almanya, Birleşmiş Milletler ve Japonya'ya karşı savaş gibi pek çok mesele bekliyordu."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "1944 Sonunda Türkiye: Sovyet Soğukluğu, Müttefik Kuşkuları, Zor Günler",
+      "paragraphs": [
+        "Almanya ile ilişkilerini kesmesinin üzerinden dört ay geçmişti ve Türkiye umduğundan azını kazanmıştı. Bu adım Sovyetlerin gönlünü kazanmaya yetmemişti: Moskova, Türkiye'nin savaş boyunca sürdürdüğü tarafsızlığı hâlâ düşmanca bir tutum sayıyordu, Sovyet birlikleri Bulgaristan'daydı ve Stalin Ekim'de Churchill'e Boğazlar'a ilişkin Montrö Sözleşmesi'nin değiştirilmesi gerektiğini söylemişti. Ankara Almanya yenilir yenilmez baskı bekliyordu ve baskı çabuk geldi: Mart 1945'te Sovyetler Birliği Türkiye ile 1925'te imzaladığı dostluk antlaşmasını feshedecek, Haziran 1945'te de Molotov Boğazlar'da üsler ve doğudaki Kars ile Ardahan'ın geri verilmesini isteyecekti.",
+        "Batılı Müttefiklerle ilişkiler düzgün ama serindi. İngiliz liderler Türkiye'nin 1943-44'te savaşa girmeyi reddetmesini unutmamıştı ve Türkiye büyük güçlerin danışma masalarına çağrılmıyordu. Yine de Ankara'nın Moskova'ya karşı denge unsuru olarak Londra'ya ve giderek daha fazla Washington'a ihtiyacı vardı; Türkiye 1941 sonundan beri, büyük ölçüde İngiltere üzerinden, Ödünç Verme ve Kiralama Yasası (Lend-Lease) kapsamında Amerikan malzemesi alıyordu. 1945 başında Müttefikler Yalta'da, Birleşmiş Milletler'in kuruluşuna yalnızca 1 Mart'a kadar Almanya ile savaşa girmiş devletlerin katılabileceğine karar verecekti. Türkiye'nin tek bir askerini çatışmaya sokmadan 23 Şubat 1945'te Almanya'ya ve Japonya'ya resmen savaş ilan etmesinin nedeni budur.",
+        "İçeride 1944-45 kışı zorlu geçiyordu. Ekmek ve yakacak kıttı, fiyatlar savaş öncesinin birkaç katıydı ve büyük bir ordu gençleri hâlâ tarlalardan ve atölyelerden uzak tutuyordu. Yıl bir felaketle başlamıştı: 1 Şubat 1944'te merkezi Bolu yakınlarındaki Gerede olan deprem 4.000'e yakın insanın ölümüne yol açtı. Bu, Kuzey Anadolu Fayı boyunca yıl yıl batıya doğru ilerleyen büyük depremler dizisinin (1939 Erzincan, 1942 Niksar-Erbaa, 1943 Tosya-Ladik) son halkasıydı ve savaşın zaten zorladığı bir ülkeyi vurmuştu. Savaş dönemi denetimlerinden ve tek parti yönetiminden duyulan bıkkınlık büyüyordu; iki yıl içinde bu bıkkınlık çok partili siyasetin yeni bir dönemini başlatacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Bir yerel isyanın sürdüğü, fethedilmiş bir şehirdeymişsiniz gibi davranmaktan çekinmeyin.",
+        "speaker": "Winston S. Churchill",
+        "role": "İngiltere Başbakanı",
+        "date": "1944-12-05",
+        "context": "Aralık çatışmalarının başında Atina'daki İngiliz komutan General Ronald Scobie'ye verdiği talimat; Churchill'in savaş anılarında (Triumph and Tragedy, 1954) aktarılır (çeviri).",
+        "sourceIds": [
+          "g11-131"
+        ]
+      },
+      {
+        "quote": "Batı Cephesi askerleri! Büyük saatiniz geldi. Büyük taarruz orduları Anglo-Amerikalılara karşı harekete geçti. Size bundan fazlasını söylememe gerek yok. Bunu kendiniz de hissediyorsunuz. HER ŞEYİ ORTAYA KOYUYORUZ!",
+        "speaker": "Gerd von Rundstedt",
+        "role": "Mareşal, Batı Başkomutanı",
+        "date": "1944-12-16",
+        "context": "Ardenler taarruzunun başında Alman askerlerine yayımlanan günlük emir (ABD Kara Kuvvetleri resmî tarihindeki İngilizce çevirisinden aktarım).",
+        "sourceIds": [
+          "g11-145",
+          "g11-144"
+        ]
+      },
+      {
+        "quote": "Savaşın talihi dönüyor. Bu kez Bastogne'daki ve çevresindeki ABD kuvvetleri güçlü Alman zırhlı birlikleri tarafından kuşatıldı.",
+        "speaker": "Alman Komutan",
+        "role": "47. Panzer Kolordusu'ndan gelen teslim ol ültimatomu",
+        "date": "1944-12-22",
+        "context": "Bastogne'daki Amerikan hatlarına beyaz bayrakla getirilen yazılı ültimatomun başlangıcı (teslim edilen İngilizce metinden çeviri).",
+        "sourceIds": [
+          "g11-145",
+          "g11-168"
+        ]
+      },
+      {
+        "quote": "Alman Komutana. N U T S ! (Hadi oradan!) Amerikan Komutan",
+        "speaker": "Anthony C. McAuliffe",
+        "role": "Tuğgeneral, ABD 101. Hava İndirme Tümeni vekil komutanı",
+        "date": "1944-12-22",
+        "context": "Bastogne'daki Alman teslim ol ültimatomuna verilen yazılı cevabın tamamı; 'nuts' sözcüğü burada 'saçmalık, hadi oradan' anlamındadır.",
+        "sourceIds": [
+          "g11-168",
+          "g11-145"
+        ]
+      },
+      {
+        "quote": "Her şeye kadir ve pek merhametli Baba, büyük iyiliğinle, boğuşmak zorunda kaldığımız bu aşırı yağmurları dindirmen için alçakgönüllülükle sana yalvarıyoruz.",
+        "speaker": "George S. Patton (dua metni: Papaz James H. O'Neill)",
+        "role": "ABD 3. Ordusu komutanı",
+        "date": "1944-12",
+        "context": "Patton'ın papazına yazdırdığı, Aralık'ta kartlara basılıp 3. Ordu askerlerine dağıtılan hava duasının başlangıcı; Ardenler üzerinde gökyüzü 23 Aralık'ta açıldı (çeviri).",
+        "sourceIds": [
+          "g11-169"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Charles B. MacDonald",
+        "work": "A Time for Trumpets: The Untold Story of the Battle of the Bulge (1985)",
+        "point": "Muharebede kendisi de bölük komutanı olan MacDonald'a göre Alman taarruzunu asıl yenilgiye uğratan, ilk günlerde çoğu zaman yalnız kalmış küçük Amerikan birliklerinin (Elsenborn sırtında, St. Vith'te ve Bastogne'da) inatçı direnişiydi; bu direniş Müttefik yedekleri gelmeden Alman takvimini alt üst etti.",
+        "sourceIds": [
+          "g11-144"
+        ]
+      },
+      {
+        "historian": "Antony Beevor",
+        "work": "Ardennes 1944: Hitler's Last Gamble (2015)",
+        "point": "Beevor, taarruzun akaryakıt kıtlığı ve Müttefik hava gücü yüzünden en baştan başarısızlığa mahkûm olduğunu, Almanya'nın Batı'daki son yedeklerini tüketerek Ocak 1945'teki büyük Sovyet taarruzunu kolaylaştırdığını gösterir; iki tarafın da işlediği vahşeti belgeler.",
+        "sourceIds": [
+          "g11-146"
+        ]
+      },
+      {
+        "historian": "John O. Iatrides",
+        "work": "Revolt in Athens: The Greek Communist ‘Second Round’, 1944–1945 (1972)",
+        "point": "Iatrides, Aralık çatışmalarını Yunanistan'daki iktidar mücadelesinde komünistlerin 'ikinci raundu' olarak yorumlar: KKE liderliğinin bu kumarı İngiliz müdahalesiyle boşa çıktı; Churchill'le yaptığı pazarlığa sadık kalan Stalin ise kenarda durdu.",
+        "sourceIds": [
+          "g11-141"
+        ]
+      },
+      {
+        "historian": "Krisztián Ungváry",
+        "work": "The Siege of Budapest: One Hundred Days in World War II (2005)",
+        "point": "Ungváry'ye göre Hitler'in Budapeşte'yi terk etmek yerine bir kaleye dönüştürme kararı, Sovyetlerin Viyana'ya ilerleyişini geciktirmekten başka askerî bir amacı olmadan yüz binlerce sivili savaşın en yıkıcı kuşatmalarından birine mahkûm etti.",
+        "sourceIds": [
+          "g11-142"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "200.000+",
+        "label": "16 Aralık'ta Ardenler'de saldırıya geçen, yaklaşık 1.000 tank ve taarruz topuyla desteklenen Alman askeri (tahminler farklıdır)"
+      },
+      {
+        "value": "84",
+        "label": "17 Aralık'ta Malmedy yakınlarındaki Baugnez kavşağında SS askerlerinin katlettiği Amerikalı esir"
+      },
+      {
+        "value": "567",
+        "label": "16 Aralık'ta bir V-2'nin Anvers'teki Rex sinemasını vurmasıyla ölen kişi"
+      },
+      {
+        "value": "≈ 19.000",
+        "label": "Ardenler Muharebesi'nde (Aralık 1944-Ocak 1945) ölen Amerikan askeri"
+      },
+      {
+        "value": "≈ 790",
+        "label": "18 Aralık'ta Cobra Tayfunu'nun 3. Filo'yu vurmasıyla kaybedilen ABD denizcisi"
+      },
+      {
+        "value": "≈ 800.000",
+        "label": "26 Aralık'ta şehir kuşatıldığında Budapeşte'de mahsur kalan sivil"
+      },
+      {
+        "value": "≈ 70.000",
+        "label": "10 Aralık'ta kapatılan Budapeşte merkez gettosuna hapsedilen Yahudi"
+      }
+    ],
+    "whyItMatters": "Aralık 1944, savaşın bitmekten çok uzak olduğunu gösterdi. Ardenler taarruzu Batılı Müttefiklere 1940'tan beri yaşadıkları en büyük şoku yaşattı; ama başarısızlığı Almanya'nın Batı'daki son tank, uçak ve akaryakıt yedeklerini tüketti ve 1945'in son Müttefik taarruzlarının önünü açtı. Atina'da Stalin sessiz kalırken Yunan komünistleriyle çarpışan İngiliz birlikleri, 'yüzdeler' anlaşmasının işlediğini gösterdi ve Yunan iç savaşına giden yolu açtı. Budapeşte'nin kuşatılması ve Sovyet destekli bir Polonya hükûmetinin ilanı, savaş sonrası Doğu Avrupa'nın biçimini ortaya koydu. Türkiye için yıl, ufukta beliren Sovyet tehdidiyle ve Almanya'ya savaş ilan etme kararına yalnızca haftalar kala sona erdi."
+  },
+  "sourceIds": [
+    "g11-030",
+    "g11-031",
+    "g11-065",
+    "g11-066",
+    "g11-067",
+    "g11-081",
+    "g11-084",
+    "g11-086",
+    "g11-087",
+    "g11-098",
+    "g11-100",
+    "g11-101",
+    "g11-104",
+    "g11-105",
+    "g11-106",
+    "g11-110",
+    "g11-112",
+    "g11-121",
+    "g11-129",
+    "g11-131",
+    "g11-134",
+    "g11-140",
+    "g11-141",
+    "g11-142",
+    "g11-144",
+    "g11-145",
+    "g11-146",
+    "g11-147",
+    "g11-156",
+    "g11-158",
+    "g11-159",
+    "g11-160",
+    "g11-161",
+    "g11-162",
+    "g11-163",
+    "g11-168",
+    "g11-169",
+    "g11-170",
+    "g11-179",
+    "g11-180",
+    "g11-181",
+    "g11-182",
+    "g11-184",
+    "g11-187"
+  ]
+}

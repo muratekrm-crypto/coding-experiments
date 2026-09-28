@@ -1,0 +1,649 @@
+{
+  "id": "1943-06",
+  "year": 1943,
+  "month": 6,
+  "theaters": [
+    "mediterranean",
+    "air-war",
+    "europe-east",
+    "holocaust",
+    "resistance",
+    "balkans",
+    "diplomacy",
+    "home-front",
+    "pacific",
+    "southeast-asia",
+    "turkey"
+  ],
+  "en": {
+    "title": "The Calm Before Kursk",
+    "dek": "Pantelleria surrendered to the bombers, the Allies aimed their air offensive at the Luftwaffe, two great armies massed around Kursk — and riots shook America while an earthquake struck Turkey.",
+    "summary": [
+      "June 1943 was a month of preparation for the great battles of the summer. In the Mediterranean, the Italian island fortress of Pantelleria surrendered on 11 June after weeks of bombing, clearing the way for the invasion of Sicily planned for July. On 10 June the Allied chiefs issued the Pointblank directive, making the destruction of the German fighter force and aircraft industry the first aim of the bomber offensive, while RAF Bomber Command's Battle of the Ruhr reached its peak with a devastating raid on Cologne. On the Eastern Front Hitler postponed Operation Citadel again and again, as German and Soviet armies of unprecedented size gathered around the Kursk salient. In the Pacific, the Allied Operation Cartwheel opened on 30 June with landings in New Georgia and New Guinea.",
+      "Behind the fronts, Himmler ordered the remaining ghettos in the occupied East to be destroyed, and an SS report from Galicia counted more than 434,000 Jews ‘evacuated’ from that district alone. The Gestapo arrested Jean Moulin in France and the Polish Home Army's commander in Warsaw. Stalin, told that there would be no invasion of France until 1944, sent Churchill and Roosevelt his angriest letters of the war. In the United States, racial violence erupted in Los Angeles, Beaumont and, most deadly of all, Detroit. In Turkey, an earthquake struck the Adapazarı–Hendek area on 20 June, while Ankara resisted growing Allied pressure, kept selling chromite to Germany and faced hard questions about protecting its Jewish citizens in occupied France."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-06-01",
+        "text": "German aircraft shoot down a British airliner over the Bay of Biscay on its way from Lisbon to Britain; all 17 aboard die, among them the actor Leslie Howard."
+      },
+      {
+        "date": "1943-06-03",
+        "text": "The French Committee of National Liberation is formed in Algiers under the joint leadership of Charles de Gaulle and Henri Giraud."
+      },
+      {
+        "date": "1943-06-03",
+        "text": "In Los Angeles, sailors and soldiers begin attacking young Mexican Americans wearing ‘zoot suits’; the violence lasts about a week."
+      },
+      {
+        "date": "1943-06-05",
+        "text": "Admiral Yamamoto is given a state funeral in Tokyo."
+      },
+      {
+        "date": "1943-06-09",
+        "text": "In Yugoslavia, Tito is wounded as his Partisans fight to break out of a German encirclement on the Sutjeska River."
+      },
+      {
+        "date": "1943-06-10",
+        "text": "The Combined Chiefs of Staff issue the Pointblank directive, making the German fighter force the first target of the Anglo-American bomber offensive. The Comintern is formally dissolved."
+      },
+      {
+        "date": "1943-06-11",
+        "text": "The Italian garrison of Pantelleria surrenders as British troops land after weeks of bombing. Stalin sends Roosevelt a bitter reply to the news that the invasion of France is postponed to 1944."
+      },
+      {
+        "date": "1943-06-12",
+        "text": "The island of Lampedusa surrenders to the Allies; Linosa follows the next day."
+      },
+      {
+        "date": "1943-06-15",
+        "text": "Racial violence breaks out in the shipbuilding town of Beaumont, Texas (15–16 June)."
+      },
+      {
+        "date": "1943-06-18",
+        "text": "General Sir Archibald Wavell is named Viceroy of India; General Sir Claude Auchinleck becomes commander-in-chief in India."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "An earthquake strikes the Adapazarı–Hendek area of north-western Turkey, killing several hundred people."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "A fight on Belle Isle in Detroit starts three days of race riots in the city."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "In the night of 20–21 June, RAF Lancasters bomb a radar factory at Friedrichshafen and fly on to Algeria — the first ‘shuttle’ raid."
+      },
+      {
+        "date": "1943-06-21",
+        "text": "The Gestapo arrests Jean Moulin and other resistance leaders at Caluire near Lyon. Himmler orders the remaining ghettos in the occupied Baltic and Belarusian territories to be dissolved."
+      },
+      {
+        "date": "1943-06-22",
+        "text": "Federal troops restore order in Detroit; 34 people have been killed. American heavy bombers strike the synthetic rubber plant at Hüls in the Ruhr."
+      },
+      {
+        "date": "1943-06-24",
+        "text": "Stalin writes to Churchill that Soviet confidence in its allies is ‘being subjected to severe stress’."
+      },
+      {
+        "date": "1943-06-25",
+        "text": "The US Congress passes the Smith–Connally War Labor Disputes Act over Roosevelt's veto."
+      },
+      {
+        "date": "1943-06-28",
+        "text": "In the night of 28–29 June, an RAF raid on Cologne kills more than 4,000 people."
+      },
+      {
+        "date": "1943-06-30",
+        "text": "Operation Cartwheel begins: US troops land on Rendova in the New Georgia group, on the Trobriand Islands and at Nassau Bay in New Guinea."
+      },
+      {
+        "date": "1943-06-30",
+        "text": "SS and Police Leader Fritz Katzmann reports that 434,329 Jews have been ‘evacuated’ from the District of Galicia. In Warsaw, the Gestapo arrests General Stefan Rowecki, commander of the Home Army."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "mediterranean",
+        "heading": "Pantelleria and the Road to Sicily",
+        "paragraphs": [
+          "Between Tunisia and Sicily lay the small volcanic island of Pantelleria, fortified by Mussolini and home to an airfield, coastal batteries and a garrison of some 11,000 Italian soldiers under Admiral Gino Pavesi. Before invading Sicily, the Allies wanted it. In Operation Corkscrew, Allied aircraft bombed the island for weeks from mid-May, dropping more than 6,000 tons of bombs, while warships shelled it from the sea. On 11 June, as landing craft carrying the British 1st Infantry Division approached, white flags appeared. Pavesi surrendered, and the island fell almost without Allied casualties.",
+          "The smaller islands soon followed. Lampedusa surrendered on 12 June — according to a much-repeated story, to the crew of an RAF aircraft that landed there short of fuel — and Linosa on 13 June. Some airmen argued that Pantelleria proved that air power alone could force a defended position to surrender. Later analysis was more cautious: relatively few of the island's guns had been knocked out, and it was above all the garrison's will to fight that had collapsed. Pantelleria's airfield soon became a base for Allied fighters covering the coming invasion.",
+          "The invasion of Sicily, Operation Husky, was set for 10 July, with General Montgomery's Eighth Army and General George S. Patton's new Seventh Army landing side by side. It would be the largest amphibious operation yet attempted. At the end of May and in early June, Churchill, accompanied by General Marshall and General Brooke, met Eisenhower in Algiers and argued forcefully that after Sicily the Allies should invade the Italian mainland and knock Italy out of the war. Eisenhower agreed to consider it, depending on how the fighting in Sicily went.",
+          "The Germans were uncertain where the blow would fall. Thanks in part to the forged documents of Operation Mincemeat, Hitler believed that Greece and Sardinia were as likely targets as Sicily. In June he sent the 1st Panzer Division from France to Greece and reinforced Sardinia and Corsica, while in Sicily the defence rested mainly on Italian divisions of poor quality and two German divisions. In Rome, meanwhile, members of the royal court, the army and even the Fascist leadership were quietly discussing how to be rid of Mussolini."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Pointblank: Aiming at the Luftwaffe",
+        "paragraphs": [
+          "The American daylight raids of spring 1943 had shown a hard truth: without fighter escorts, bombers flying deep into Germany suffered heavy losses to German fighters. On 10 June the Combined Chiefs of Staff issued a new directive, code-named Pointblank. It confirmed the aims of the combined bomber offensive but made the reduction of the German fighter force, its factories and its airfields the first, ‘intermediate’ objective. Without control of the air, the Allies reasoned, neither the bomber offensive nor the invasion of France could succeed. The directive set the course of the American air war for the next year.",
+          "RAF Bomber Command continued its night offensive against the Ruhr and the Rhineland. Düsseldorf, Krefeld, Mülheim and Wuppertal were heavily bombed in June. On the night of 28–29 June — the feast of Saints Peter and Paul — a raid on Cologne killed more than 4,000 people and left more than 100,000 homeless, the deadliest raid on the city in the whole war; Cologne Cathedral was damaged, though its towers still stood. On 20–21 June, in Operation Bellicose, Lancasters bombed the Zeppelin works at Friedrichshafen on Lake Constance, which made radar equipment, and then flew on to bases in Algeria instead of returning over Germany — the first ‘shuttle’ raid of the war.",
+          "The American Eighth Air Force, gradually growing in strength, struck targets in northern Germany. On 22 June its bombers attacked the synthetic rubber plant at Hüls in the Ruhr, badly damaging it, in the first large American raid on the region. But losses remained painfully high, and American commanders pinned their hopes on long-range fighters that could escort the bombers all the way to their targets — a capability they would not have until the end of the year.",
+          "The Luftwaffe tried its own form of strategic bombing in the East. In June German bombers made a series of night attacks on the great automobile and tank-building works at Gorky on the Volga, causing serious damage, while Soviet workers repaired the plant under fire. In the west, the air war also claimed civilians in unexpected places. On 1 June German fighters shot down a British airliner flying from neutral Lisbon to Britain over the Bay of Biscay; all 17 people aboard died, among them the film star Leslie Howard. Why it was attacked is still debated; some believed the Germans had thought Churchill was aboard."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kursk: The Stage Is Set",
+        "paragraphs": [
+          "Throughout June the fronts around Kursk were quiet, but behind them both sides were preparing for what would become the largest tank battle in history. Hitler postponed Operation Citadel several times, waiting for more of the new Panther and Tiger tanks and other new armoured vehicles. His commanders grew uneasy: every week gave the Red Army more time to strengthen its defences, and in the Mediterranean the Allies were clearly preparing to strike. Only on 1 July did Hitler finally fix the attack for 5 July.",
+          "The Germans assembled the strongest force they could muster. In the north, General Walter Model's Ninth Army was to attack southwards from the Orel area; in the south, General Hermann Hoth's Fourth Panzer Army and Army Detachment Kempf, under Field Marshal von Manstein, were to strike northwards from the Belgorod–Kharkov area. The two pincers were meant to meet east of Kursk, trapping the Soviet forces inside the salient. In all, about 780,000 German soldiers and some 2,500 to 2,900 tanks and assault guns were committed — around two-thirds of Germany's armoured strength on the Eastern Front.",
+          "On the Soviet side the numbers were even greater. The Central Front under General Konstantin Rokossovsky and the Voronezh Front under General Nikolai Vatutin held the salient with some 1.3 million men, and behind them stood a large strategic reserve, soon to become the Steppe Front under General Ivan Konev — close to two million men in all, with around 5,000 tanks, according to most estimates. Soldiers and civilians had built several deep belts of trenches, anti-tank ditches, bunkers and minefields, one behind another, and anti-tank guns were grouped so that they could fire together at the attacking tanks. Soviet intelligence knew roughly where and when the Germans would strike.",
+          "Behind the German lines, hundreds of thousands of Soviet partisans prepared a coordinated campaign against the railways that carried German supplies. German anti-partisan operations in Belarus and Ukraine, which destroyed villages and deported their people, only drove more men and women into the forests. In both armies, soldiers sensed that the coming battle would decide the course of the war in the East. They were right: after Kursk, Germany would never again launch a major strategic offensive on the Eastern Front."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "The Last Ghettos",
+        "paragraphs": [
+          "In June 1943 Heinrich Himmler moved to end what remained of the ghettos in the occupied East. That month he ordered the liquidation of the ghettos still existing in occupied Poland, and on 21 June he ordered that the Jews still living in the ghettos of the Reichskommissariat Ostland — the occupied Baltic states and western Belarus — be concentrated in camps. Those judged capable of work were to be exploited in camps for a time; the rest were to be murdered. In the following months the ghettos of Vilnius, Minsk, Riga and many smaller towns were destroyed.",
+          "In the District of Galicia, in what is now western Ukraine, the destruction was almost complete. In June the Germans liquidated what remained of the ghetto in Lwów (Lviv), where more than 100,000 Jews had lived before the war; resistance by a few groups was crushed. On 30 June Fritz Katzmann, the SS and Police Leader in Galicia, sent his superiors a report entitled ‘Solution of the Jewish Question in the District of Galicia’, recording that 434,329 Jews had been ‘evacuated’ — the bureaucratic word for deported and murdered. Only a small number remained, in labour camps.",
+          "Resistance flared wherever it could. In Częstochowa, Jewish fighters in the remaining ghetto took up arms at the end of June when the Germans moved to destroy it; they were overwhelmed within days. In the Netherlands, trains continued to run from Westerbork to Sobibor, and in Greece the deportations from Thessaloniki went on until August. The machinery of murder was now concentrated on a few great killing centres, above all Auschwitz-Birkenau.",
+          "The Allied governments knew much of this from the reports of the Polish underground, Jewish organisations and intercepted messages. Jewish leaders in London, Washington, Jerusalem and Istanbul pleaded for action — for negotiations to ransom victims, for havens for refugees, for warnings to Germany's allies and for bombing of the railways. Apart from warnings and statements, the Allied response in 1943 remained slow and limited. Six months after the Allies had publicly condemned the extermination of the Jews in December 1942, the killing had accelerated rather than slowed."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Resistance Under Fire: Yugoslavia, Greece, France and Poland",
+        "paragraphs": [
+          "In the mountains of Montenegro and Bosnia, Josip Broz Tito's communist Partisans faced one of their greatest crises. In May and June German, Italian and Bulgarian forces tried to encircle and destroy them in Operation Schwarz. Trapped near the Sutjeska River, the Partisans fought their way out through the German ring in desperate battles; Tito himself was wounded on 9 June. Thousands of Partisans died, together with many of the wounded they tried to carry with them, but the core of the movement survived. British officers parachuted in during these battles reported back that Tito's forces were the most effective resistance in Yugoslavia, a judgement that would soon shift British support towards him.",
+          "In Greece, resistance fighters working with British liaison officers from the Special Operations Executive (SOE) launched a wave of sabotage in June and July, part of a deliberate effort to make the Germans believe that an Allied landing in Greece was imminent. In the night of 20–21 June a small team blew up the Asopos railway viaduct on the main line linking Athens to northern Greece, cutting it for months. The deception worked: German reinforcements went to Greece rather than Sicily.",
+          "In France, the resistance suffered a grave blow. On 21 June, at a meeting in a doctor's house at Caluire, near Lyon, the Gestapo under Klaus Barbie arrested Jean Moulin, de Gaulle's representative who had only just united the movements in the National Council of the Resistance, together with several other leaders. Moulin was brutally interrogated and died in German custody in July without revealing his secrets. His arrest raised bitter suspicions of betrayal within the resistance that have never been fully resolved.",
+          "In Poland, the Gestapo struck at the leadership of the Home Army, the main underground army loyal to the government in London. On 30 June General Stefan Rowecki, its commander, known by the code name ‘Grot’, was arrested in Warsaw after being betrayed. He was taken to Germany and killed the following year. General Tadeusz Komorowski (‘Bór’) took his place. Within days Poland would lose another leader: General Sikorski, the prime minister in exile, was killed in an air crash at Gibraltar on 4 July."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Allies Under Strain",
+        "paragraphs": [
+          "On 4 June Roosevelt informed Stalin of the decisions taken at the Trident Conference: there would be no Anglo-American invasion of France until the spring of 1944. For Stalin this was a bitter blow. He had been promised a second front in 1942, then in 1943, and the Red Army had borne the main weight of the land war for two years at the cost of millions of lives. In his reply of 11 June he protested that the decision created exceptional difficulties for the Soviet Union and left the Red Army to fight almost single-handed against a still powerful enemy.",
+          "Churchill tried to explain that the Allies lacked the shipping and landing craft for an earlier invasion, and pointed to the bombing of Germany and the campaign in the Mediterranean. Stalin was not persuaded. In a letter of 24 June he wrote that the question was not just one of disappointment: the Soviet government's confidence in its allies was being subjected to severe stress, and the sacrifices of the Anglo-American armies were small compared with those of the Soviet armies. Relations between the Big Three reached their lowest point of the war, and a planned meeting between Roosevelt and Stalin was put off.",
+          "Other alliances were also being reshaped. On 10 June the Comintern formally ceased to exist, completing the step Stalin had announced in May. In Algiers, the French Committee of National Liberation was formed on 3 June under the joint presidency of de Gaulle and Giraud, uniting Free France and the French authorities in North Africa; de Gaulle, with greater political skill, would soon push his rival aside. On 18 June the British government named General Wavell Viceroy of India, while General Auchinleck became commander-in-chief there, as Britain prepared for new campaigns in Burma."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "America's Summer of Riots",
+        "paragraphs": [
+          "The war had brought millions of Americans into crowded industrial cities in search of well-paid jobs, and tensions over housing, work and race boiled over in the summer of 1943. In Los Angeles, from 3 June, groups of sailors and soldiers roamed the streets attacking young Mexican Americans who wore ‘zoot suits’ — flamboyant long jackets and high-waisted trousers seen by many servicemen as unpatriotic in a time of rationing. Black and Filipino youths were also attacked. The police often arrested the victims rather than the attackers. The violence ended only after military authorities declared parts of the city off limits to servicemen.",
+          "In Detroit, the ‘arsenal of democracy’, the population had grown rapidly as tens of thousands of Black Americans arrived from the South to work in war plants. They faced discrimination in housing and at work: in early June thousands of white workers at the Packard plant walked out in protest when Black workers were promoted. On the hot Sunday of 20 June, fights between Black and white youths on the island park of Belle Isle spread across the city as rumours inflamed both communities. White mobs attacked Black residents, and in the Black neighbourhood of Paradise Valley white-owned shops were looted.",
+          "By the time some 6,000 federal troops restored order on 22 June, after Roosevelt had declared a state of emergency, 34 people were dead — 25 of them Black, many killed by the police — and hundreds had been injured. Only days earlier, a similar outbreak had hit the shipbuilding town of Beaumont, Texas. For Black Americans, who were asked to fight fascism abroad while facing segregation at home, the riots gave urgency to the campaign known as the ‘Double V’: victory over the enemy abroad and over racism at home.",
+          "Labour conflicts also strained national unity. After repeated coal strikes, Congress passed the Smith–Connally War Labor Disputes Act on 25 June over Roosevelt's veto. It allowed the government to seize plants where strikes threatened war production, required a cooling-off period before strikes and banned trade unions from contributing to federal election campaigns. Meanwhile war production continued its enormous growth: American factories and shipyards were now turning out aircraft, tanks and ships in numbers no other country could match."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Cartwheel Begins — and Hunger in Asia",
+        "paragraphs": [
+          "On 5 June Admiral Yamamoto was given a state funeral in Tokyo — the first for a naval commander since that of Admiral Tōgō in 1934. Huge crowds lined the streets, and the ceremony was used to rally the nation, but Japan was now firmly on the defensive in the South Pacific. American and Australian commanders had agreed on a plan, Operation Cartwheel, to advance in two converging lines towards the great Japanese base at Rabaul: General MacArthur's forces along the coast of New Guinea, and Admiral Halsey's up the Solomon Islands.",
+          "On 30 June Cartwheel began. American troops landed on Rendova Island, opposite the Japanese airfield at Munda on New Georgia; other forces occupied Woodlark and Kiriwina islands in the Trobriands without opposition, to build airfields; and American troops landed at Nassau Bay on the New Guinea coast, linking up with Australian forces advancing on Salamaua. Weeks of hard jungle fighting lay ahead, but the Allies now held the initiative across the South Pacific.",
+          "In China the Japanese offensive in western Hubei ended in early June with a Japanese withdrawal, which the Chinese government celebrated as a great victory. Yet the country's economy was near collapse, inflation was out of control, and Chiang Kai-shek's armies were short of everything. American supplies still had to be flown over the Himalayas from India, and the rivalry between General Stilwell and General Chennault over how best to use them continued.",
+          "In British India a catastrophe was taking shape. In Bengal, the loss of rice imports from Japanese-occupied Burma, a cyclone and poor harvests in 1942, wartime inflation, hoarding and official failures to act had driven food prices beyond the reach of the rural poor. By the summer of 1943 people were starving in the countryside and streaming into Calcutta in search of food. The Bengal famine would kill some two to three million people, one of the worst disasters of the war in Asia, and the responsibility of the colonial authorities in India and in London is still debated."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: An Earthquake, Chromite and Citizens Abroad",
+      "paragraphs": [
+        "On 20 June 1943 a strong earthquake, of about magnitude 6.5, struck the Adapazarı–Hendek area east of Istanbul. Several hundred people were killed — Turkish earthquake catalogues usually give a figure of 336 — and many villages and buildings in the Sakarya region were destroyed or damaged. The quake occurred on the western part of the North Anatolian Fault, the great fracture that runs across northern Turkey. It was one of a remarkable series of destructive earthquakes along the fault in the war years: Erzincan in December 1939, which killed some 33,000 people, Niksar–Erbaa in December 1942, and, later in 1943 and in 1944, the Tosya–Ladik and Bolu–Gerede earthquakes. A country already strained by the war had to organise relief with scarce resources.",
+        "Turkey's most important wartime export was chromite, the ore of chromium, a metal essential for high-quality steel used in armour and other armaments. Until January 1943 Britain and France had bought up the whole Turkish output under an agreement signed in 1940. But under the trade agreement Turkey had concluded with Germany in October 1941 — known after the German negotiator Carl Clodius — Turkey was to deliver up to 90,000 tons of chromite a year to Germany in 1943 and 1944 in exchange for German war material. The deliveries began in 1943. The Allies protested and bought up as much Turkish produce as they could to deny it to Germany, but Ankara held to its contract. Germany depended heavily on this chrome; Albert Speer would later warn Hitler that without it armaments production would soon grind to a halt.",
+        "After the victory in Tunisia, and with an Allied landing in southern Europe clearly approaching, London and Washington pressed Turkey harder to prepare for entry into the war, or at least to allow the Allies to use Turkish airfields. Ankara replied that it would need far more arms, and firm guarantees, first. Turkish leaders feared German bombing of Istanbul and a German–Bulgarian attack in Thrace, and they feared the Soviet Union even more. Turkey therefore continued its ‘active neutrality’: it took Allied arms and money, sold goods to both camps, kept a large army mobilised at great cost — and waited.",
+        "The fate of Turkish Jews living in occupied France raised a harder question. In early 1943 Germany told neutral and allied governments, Turkey among them, to bring their Jewish citizens home from occupied western Europe by set deadlines, after which they would be subjected to ‘general measures’ — deportation. Thousands of Jews born in the former Ottoman lands lived in France, but many had lost Turkish citizenship under laws that stripped nationality from citizens who lived abroad without registering with a consulate. Turkish consulates issued papers to some and organised the repatriation of a limited number. Later accounts, popularised by Stanford Shaw's 1993 book and by films, credited individual diplomats such as the vice-consul in Marseille, Necdet Kent, with dramatic rescues, including boarding a deportation train; these stories rest largely on post-war testimony and are disputed. Corry Guttstadt's archival research concludes that Ankara's policy was restrictive and that many Jews of Turkish origin in France were deported to their deaths. Yad Vashem has recognised one Turkish diplomat, Selahattin Ülkümen, consul on Rhodes in 1944, as Righteous Among the Nations."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "I order that all Jews still remaining in ghettos in the Ostland area be collected in concentration camps.",
+        "speaker": "Heinrich Himmler",
+        "role": "Reichsführer-SS and Chief of the German Police",
+        "date": "1943-06-21",
+        "context": "Order on the dissolution of the ghettos in the occupied Baltic and Belarusian territories, later used as evidence at Nuremberg (translation).",
+        "sourceIds": [
+          "g08-076",
+          "g08-075"
+        ]
+      },
+      {
+        "quote": "…it is a question here not just of the disappointment of the Soviet Government, but of the preservation of its confidence in its Allies, a confidence which is being subjected to severe stress.",
+        "speaker": "Joseph Stalin",
+        "role": "Chairman of the Council of People's Commissars of the USSR",
+        "date": "1943-06-24",
+        "context": "Letter to Churchill protesting against the postponement of the invasion of France to 1944 (translation).",
+        "sourceIds": [
+          "g08-151",
+          "g08-106"
+        ]
+      },
+      {
+        "quote": "Solution of the Jewish Question in the District of Galicia",
+        "speaker": "Fritz Katzmann",
+        "role": "SS and Police Leader, District of Galicia",
+        "date": "1943-06-30",
+        "context": "Title of his report recording 434,329 Jews ‘evacuated’ from the district, later used as evidence at Nuremberg (translation of ‘Lösung der Judenfrage im Distrikt Galizien’).",
+        "sourceIds": [
+          "g08-152",
+          "g08-076"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz and Jonathan M. House",
+        "work": "The Battle of Kursk (1999)",
+        "point": "Glantz and House show that Hitler's repeated postponements handed the initiative to the Soviet side: forewarned by intelligence, the Red Army used the extra weeks to build defences of unprecedented depth and to assemble reserves for a counter-offensive, so that Citadel was largely doomed before it began.",
+        "sourceIds": [
+          "g08-063"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (1989)",
+        "point": "Deringil describes Turkish policy as an ‘active neutrality’: Ankara used its strategic position and its commodities, above all chromite, as bargaining counters with both camps, and resisted Allied pressure to enter the war mainly because it feared that Germany's collapse would leave the Soviet Union dominant on its borders.",
+        "sourceIds": [
+          "g08-086"
+        ]
+      },
+      {
+        "historian": "Corry Guttstadt",
+        "work": "Turkey, the Jews, and the Holocaust (2013)",
+        "point": "Working from Turkish, German and French archives, Guttstadt challenges the image of Turkey as a rescuer of Jews: she argues that Ankara's citizenship and consular policies were restrictive, that only a limited number of Turkish Jews in France were brought home, and that many Jews of Turkish origin were deported and murdered.",
+        "sourceIds": [
+          "g08-087"
+        ]
+      },
+      {
+        "historian": "A. M. Celal Şengör and colleagues",
+        "work": "‘The North Anatolian Fault: A New Look’ (Annual Review of Earth and Planetary Sciences, 2005)",
+        "point": "Şengör and his co-authors describe the North Anatolian Fault as a roughly 1,200-kilometre-long right-lateral fault zone along which the Anatolian block moves westward relative to the Black Sea region, and review the great series of 20th-century earthquakes that ruptured it — the setting of Turkey's wartime earthquakes, including that of June 1943.",
+        "sourceIds": [
+          "g08-108",
+          "g08-109"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "6,000+ tons",
+        "label": "Bombs dropped on Pantelleria before its surrender on 11 June (estimates vary)"
+      },
+      {
+        "value": "≈ 11,000",
+        "label": "Italian soldiers who surrendered on Pantelleria"
+      },
+      {
+        "value": "≈ 780,000 vs ≈ 1.9 million",
+        "label": "German troops and Soviet troops (including reserves) gathered around the Kursk salient by the end of June (estimates vary)"
+      },
+      {
+        "value": "434,329",
+        "label": "Jews recorded as ‘evacuated’ from the District of Galicia in the SS report of 30 June"
+      },
+      {
+        "value": "4,000+",
+        "label": "People killed in the RAF raid on Cologne on 28–29 June"
+      },
+      {
+        "value": "34",
+        "label": "People killed in the Detroit riot of 20–22 June; 25 of them were Black"
+      },
+      {
+        "value": "≈ 336",
+        "label": "Deaths in the Adapazarı–Hendek earthquake of 20 June, the figure usually given in Turkish catalogues"
+      },
+      {
+        "value": "90,000 tons",
+        "label": "Chromite Turkey agreed to deliver to Germany each year in 1943 and 1944 under the 1941 Clodius agreement (upper limit)"
+      }
+    ],
+    "whyItMatters": "June 1943 set the stage for the decisive summer. Pantelleria opened the way to Sicily; the Pointblank directive aimed the bomber offensive at the Luftwaffe, the precondition for invading France; and around Kursk the two strongest armies in the world massed for the battle that would end Germany's hopes in the East. Stalin's fury over the delayed second front revealed deep strains inside the alliance. In occupied Europe the last ghettos were being destroyed, while riots in American cities exposed the contradiction of fighting for freedom abroad amid segregation at home. For Turkey, the month brought an earthquake, continuing pressure to join the war and a lasting moral question about the protection of its citizens abroad."
+  },
+  "tr": {
+    "title": "Kursk'tan Önceki Sessizlik",
+    "dek": "Pantelleria bombardıman uçaklarına teslim oldu, Müttefikler hava taarruzlarını Luftwaffe'ye çevirdi, iki dev ordu Kursk çevresinde toplandı — Amerika ayaklanmalarla, Türkiye bir depremle sarsıldı.",
+    "summary": [
+      "Haziran 1943, yazın büyük muharebelerine hazırlık ayıydı. Akdeniz'de İtalyan ada kalesi Pantelleria haftalarca süren bombardımanın ardından 11 Haziran'da teslim oldu ve temmuz için planlanan Sicilya çıkarmasının yolu açıldı. 10 Haziran'da Müttefik kurmay başkanları, Alman avcı kuvvetlerinin ve uçak sanayisinin yok edilmesini bombardıman taarruzunun ilk hedefi yapan Pointblank direktifini yayımladı; RAF Bombardıman Komutanlığı'nın Ruhr Muharebesi de Köln'e yapılan yıkıcı bir baskınla doruğa ulaştı. Doğu Cephesi'nde Hitler, Kursk çıkıntısı çevresinde benzeri görülmemiş büyüklükte Alman ve Sovyet orduları toplanırken Kale Harekâtı'nı defalarca erteledi. Pasifik'te Müttefiklerin Cartwheel Harekâtı 30 Haziran'da Yeni Georgia'ya ve Yeni Gine'ye yapılan çıkarmalarla başladı.",
+      "Cephelerin gerisinde Himmler işgal altındaki Doğu'da kalan gettoların yok edilmesini emretti; Galiçya'dan gelen bir SS raporu, yalnızca o bölgeden 434.000'i aşkın Yahudi'nin “tahliye edildiğini” kaydetti. Gestapo Fransa'da Jean Moulin'i, Varşova'da da İç Ordu'nun komutanını tutukladı. Fransa'ya 1944'ten önce çıkarma yapılmayacağını öğrenen Stalin, Churchill'e ve Roosevelt'e savaşın en öfkeli mektuplarını gönderdi. ABD'de Los Angeles'ta, Beaumont'ta ve en kanlısı Detroit'te ırkçı şiddet patlak verdi. Türkiye'de ise 20 Haziran'da Adapazarı–Hendek bölgesini bir deprem vurdu; Ankara artan Müttefik baskısına direnirken Almanya'ya krom satmayı sürdürdü ve işgal altındaki Fransa'daki Yahudi vatandaşlarını koruma konusunda zor sorularla yüz yüze geldi."
+    ],
+    "keyDates": [
+      {
+        "date": "1943-06-01",
+        "text": "Alman uçakları, Lizbon'dan İngiltere'ye giden bir İngiliz yolcu uçağını Biskay Körfezi üzerinde düşürür; aralarında aktör Leslie Howard'ın da bulunduğu 17 kişinin tamamı ölür."
+      },
+      {
+        "date": "1943-06-03",
+        "text": "Cezayir'de Charles de Gaulle ile Henri Giraud'nun ortak başkanlığında Fransız Ulusal Kurtuluş Komitesi kurulur."
+      },
+      {
+        "date": "1943-06-03",
+        "text": "Los Angeles'ta denizciler ve askerler “zoot suit” giyen genç Meksika asıllı Amerikalılara saldırmaya başlar; şiddet yaklaşık bir hafta sürer."
+      },
+      {
+        "date": "1943-06-05",
+        "text": "Amiral Yamamoto için Tokyo'da devlet cenaze töreni düzenlenir."
+      },
+      {
+        "date": "1943-06-09",
+        "text": "Yugoslavya'da Tito, Partizanları Sutjeska Nehri'nde bir Alman kuşatmasını yarmaya çalışırken yaralanır."
+      },
+      {
+        "date": "1943-06-10",
+        "text": "Birleşik Kurmay Başkanları, Alman avcı kuvvetlerini İngiliz-Amerikan bombardıman taarruzunun ilk hedefi yapan Pointblank direktifini yayımlar. Komintern resmen dağıtılır."
+      },
+      {
+        "date": "1943-06-11",
+        "text": "Haftalarca süren bombardımanın ardından İngiliz birlikleri çıkarma yaparken Pantelleria'nın İtalyan garnizonu teslim olur. Stalin, Fransa çıkarmasının 1944'e ertelendiği haberine Roosevelt'e sert bir yanıt gönderir."
+      },
+      {
+        "date": "1943-06-12",
+        "text": "Lampedusa adası Müttefiklere teslim olur; ertesi gün Linosa da teslim olur."
+      },
+      {
+        "date": "1943-06-15",
+        "text": "Teksas'ın gemi yapım kasabası Beaumont'ta ırkçı şiddet patlak verir (15–16 Haziran)."
+      },
+      {
+        "date": "1943-06-18",
+        "text": "General Sir Archibald Wavell Hindistan Genel Valisi olarak atanır; General Sir Claude Auchinleck Hindistan başkomutanı olur."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "Türkiye'nin kuzeybatısında Adapazarı–Hendek bölgesini vuran depremde birkaç yüz kişi ölür."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "Detroit'te Belle Isle'da çıkan bir kavga, şehirde üç gün sürecek ırk ayaklanmalarını başlatır."
+      },
+      {
+        "date": "1943-06-20",
+        "text": "20–21 Haziran gecesi RAF'ın Lancaster'ları Friedrichshafen'deki bir radar fabrikasını bombalar ve Cezayir'e uçarak savaşın ilk “mekik” baskınını gerçekleştirir."
+      },
+      {
+        "date": "1943-06-21",
+        "text": "Gestapo, Lyon yakınlarındaki Caluire'de Jean Moulin'i ve başka direniş önderlerini tutuklar. Himmler, işgal altındaki Baltık ve Belarus topraklarında kalan gettoların dağıtılmasını emreder."
+      },
+      {
+        "date": "1943-06-22",
+        "text": "Federal birlikler Detroit'te düzeni sağlar; 34 kişi ölmüştür. Amerikan ağır bombardıman uçakları Ruhr'daki Hüls sentetik kauçuk fabrikasını vurur."
+      },
+      {
+        "date": "1943-06-24",
+        "text": "Stalin, Churchill'e Sovyetlerin müttefiklerine duyduğu güvenin “ağır bir sınavdan geçtiğini” yazar."
+      },
+      {
+        "date": "1943-06-25",
+        "text": "ABD Kongresi Smith–Connally Savaş Dönemi İş Uyuşmazlıkları Yasası'nı Roosevelt'in vetosuna rağmen kabul eder."
+      },
+      {
+        "date": "1943-06-28",
+        "text": "28–29 Haziran gecesi RAF'ın Köln'e yaptığı baskında 4.000'i aşkın kişi ölür."
+      },
+      {
+        "date": "1943-06-30",
+        "text": "Cartwheel Harekâtı başlar: ABD birlikleri Yeni Georgia grubundaki Rendova'ya, Trobriand Adaları'na ve Yeni Gine'deki Nassau Körfezi'ne çıkar."
+      },
+      {
+        "date": "1943-06-30",
+        "text": "SS ve Polis Komutanı Fritz Katzmann, Galiçya Bölgesi'nden 434.329 Yahudi'nin “tahliye edildiğini” bildirir. Varşova'da Gestapo, İç Ordu komutanı General Stefan Rowecki'yi tutuklar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "mediterranean",
+        "heading": "Pantelleria ve Sicilya Yolu",
+        "paragraphs": [
+          "Tunus ile Sicilya arasında, Mussolini'nin tahkim ettiği ve bir havaalanı, kıyı bataryaları ve Amiral Gino Pavesi komutasında 11.000 kadar İtalyan askerinden oluşan bir garnizon barındıran küçük volkanik Pantelleria adası uzanıyordu. Müttefikler Sicilya'ya çıkmadan önce burayı istiyordu. Tirbuşon (Corkscrew) Harekâtı'nda Müttefik uçakları mayıs ortasından itibaren haftalarca adayı bombalayarak 6.000 tonu aşkın bomba attı; savaş gemileri de denizden ateş açtı. 11 Haziran'da İngiliz 1. Piyade Tümeni'ni taşıyan çıkarma gemileri yaklaşırken beyaz bayraklar göründü. Pavesi teslim oldu ve ada, Müttefiklere neredeyse hiç kayıp verdirmeden düştü.",
+          "Daha küçük adalar da kısa sürede ardından geldi. Lampedusa 12 Haziran'da — çokça anlatılan bir hikâyeye göre yakıtı azaldığı için oraya iniş yapan bir RAF uçağının mürettebatına — teslim oldu; Linosa da 13 Haziran'da. Bazı havacılar, Pantelleria'nın hava gücünün tek başına savunulan bir mevziyi teslim olmaya zorlayabileceğini kanıtladığını ileri sürdü. Sonraki incelemeler daha temkinliydi: Adanın toplarından görece azı susturulmuştu; asıl çöken, garnizonun savaşma iradesiydi. Pantelleria'nın havaalanı kısa sürede yaklaşan çıkarmayı koruyacak Müttefik avcı uçakları için bir üs oldu.",
+          "Sicilya çıkarması, yani Husky Harekâtı, General Montgomery'nin 8. Ordusu ile General George S. Patton'ın yeni 7. Ordusu'nun yan yana karaya çıkacağı biçimde 10 Temmuz'a bağlandı. Bu, o güne kadar denenmiş en büyük amfibi harekât olacaktı. Mayıs sonunda ve haziran başında General Marshall ve General Brooke ile birlikte Cezayir'de Eisenhower'la görüşen Churchill, Sicilya'dan sonra Müttefiklerin İtalya anakarasına çıkması ve İtalya'yı savaş dışı bırakması gerektiğini güçlü biçimde savundu. Eisenhower, Sicilya'daki çarpışmaların seyrine bağlı olarak bunu değerlendirmeyi kabul etti.",
+          "Almanlar darbenin nereye ineceğinden emin değildi. Kısmen Mincemeat Harekâtı'nın sahte belgeleri sayesinde Hitler, Yunanistan'ın ve Sardunya'nın en az Sicilya kadar olası hedefler olduğuna inanıyordu. Haziranda 1. Panzer Tümeni'ni Fransa'dan Yunanistan'a gönderdi, Sardunya'yı ve Korsika'yı takviye etti; Sicilya'nın savunması ise ağırlıkla vasat İtalyan tümenlerine ve iki Alman tümenine kalmıştı. Bu arada Roma'da kraliyet sarayının, ordunun ve hatta Faşist liderliğin bazı üyeleri Mussolini'den nasıl kurtulacaklarını sessizce tartışıyordu."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Pointblank: Hedefte Luftwaffe",
+        "paragraphs": [
+          "1943 baharındaki Amerikan gündüz baskınları acı bir gerçeği göstermişti: Avcı eskortu olmadan Almanya'nın derinliklerine uçan bombardıman uçakları Alman avcılarına ağır kayıplar veriyordu. 10 Haziran'da Birleşik Kurmay Başkanları, Pointblank kod adlı yeni bir direktif yayımladı. Direktif birleşik bombardıman taarruzunun amaçlarını doğruluyor, ama Alman avcı kuvvetlerinin, fabrikalarının ve havaalanlarının zayıflatılmasını ilk, “ara” hedef yapıyordu. Müttefiklerin akıl yürütmesine göre hava üstünlüğü sağlanmadan ne bombardıman taarruzu ne de Fransa çıkarması başarılı olabilirdi. Direktif, Amerikan hava savaşının bir yıllık rotasını çizdi.",
+          "RAF Bombardıman Komutanlığı Ruhr'a ve Ren bölgesine karşı gece taarruzunu sürdürdü. Haziranda Düsseldorf, Krefeld, Mülheim ve Wuppertal ağır biçimde bombalandı. 28–29 Haziran gecesi — Aziz Petrus ve Pavlus yortusunda — Köln'e yapılan bir baskın 4.000'i aşkın kişiyi öldürdü ve 100.000'i aşkın kişiyi evsiz bıraktı; bu, savaş boyunca şehre yapılan en kanlı baskındı. Köln Katedrali hasar gördü, ama kuleleri ayakta kaldı. 20–21 Haziran'da Bellicose Harekâtı'nda Lancaster'lar, Konstanz Gölü kıyısındaki Friedrichshafen'de radar teçhizatı üreten Zeppelin fabrikalarını bombaladı, ardından Almanya üzerinden geri dönmek yerine Cezayir'deki üslere uçtu; bu, savaşın ilk “mekik” baskınıydı.",
+          "Gücü giderek artan Amerikan 8. Hava Kuvvetleri kuzey Almanya'daki hedefleri vurdu. 22 Haziran'da bombardıman uçakları, bölgeye yapılan ilk büyük Amerikan baskınında Ruhr'daki Hüls sentetik kauçuk fabrikasına saldırarak ağır hasar verdi. Ama kayıplar acı verecek kadar yüksek kalmayı sürdürdü; Amerikan komutanlar umutlarını, bombardıman uçaklarına hedeflerine kadar eşlik edebilecek uzun menzilli avcı uçaklarına bağlamıştı — bu imkâna ancak yıl sonunda kavuşacaklardı.",
+          "Luftwaffe de Doğu'da kendi stratejik bombardımanını denedi. Haziranda Alman bombardıman uçakları, Volga kıyısındaki Gorki'de bulunan büyük otomobil ve tank fabrikalarına bir dizi gece saldırısı yaparak ciddi hasar verdi; Sovyet işçileri de fabrikayı ateş altında onardı. Batıda hava savaşı beklenmedik yerlerde de sivillerin canını aldı. 1 Haziran'da Alman avcıları, tarafsız Lizbon'dan İngiltere'ye uçan bir İngiliz yolcu uçağını Biskay Körfezi üzerinde düşürdü; aralarında film yıldızı Leslie Howard'ın da bulunduğu 17 kişinin hepsi öldü. Uçağa neden saldırıldığı hâlâ tartışılıyor; bazıları Almanların Churchill'in uçakta olduğunu sandığına inandı."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kursk: Sahne Hazır",
+        "paragraphs": [
+          "Haziran boyunca Kursk çevresindeki cepheler sakindi; ama gerilerinde iki taraf da tarihin en büyük tank muharebesi olacak çarpışmaya hazırlanıyordu. Hitler, yeni Panther ve Tiger tanklarından ve başka yeni zırhlı araçlardan daha fazlasını beklemek için Kale Harekâtı'nı birkaç kez erteledi. Komutanlarının huzursuzluğu artıyordu: Her hafta Kızıl Ordu'ya savunmasını güçlendirmek için daha fazla zaman tanıyordu ve Akdeniz'de Müttefiklerin bir darbeye hazırlandığı açıktı. Hitler saldırıyı ancak 1 Temmuz'da kesin olarak 5 Temmuz'a bağladı.",
+          "Almanlar toplayabildikleri en güçlü kuvveti bir araya getirdi. Kuzeyde General Walter Model'in 9. Ordusu Oryol bölgesinden güneye; güneyde ise Mareşal von Manstein'ın emrindeki General Hermann Hoth'un 4. Panzer Ordusu ile Kempf Ordu Müfrezesi Belgorod–Harkov bölgesinden kuzeye saldıracaktı. İki kıskacın Kursk'un doğusunda birleşip çıkıntının içindeki Sovyet kuvvetlerini kapana kıstırması amaçlanıyordu. Toplam yaklaşık 780.000 Alman askeri ile 2.500–2.900 kadar tank ve taarruz topu harekâta ayrıldı; bu, Almanya'nın Doğu Cephesi'ndeki zırhlı gücünün yaklaşık üçte ikisiydi.",
+          "Sovyet tarafında sayılar daha da büyüktü. General Konstantin Rokossovski'nin Merkez Cephesi ile General Nikolay Vatutin'in Voronej Cephesi çıkıntıyı yaklaşık 1,3 milyon askerle tutuyordu; onların gerisinde yakında General İvan Konev komutasında Bozkır Cephesi olacak büyük bir stratejik yedek duruyordu. Çoğu tahmine göre toplam iki milyona yakın asker ve 5.000 kadar tank söz konusuydu. Askerler ve siviller birbiri ardına uzanan derin siper, tank hendeği, sığınak ve mayın tarlası kuşakları kurmuştu; tanksavar topları da saldıran tanklara birlikte ateş edebilecek biçimde gruplandırılmıştı. Sovyet istihbaratı Almanların aşağı yukarı nereden ve ne zaman saldıracağını biliyordu.",
+          "Alman hatlarının gerisinde yüz binlerce Sovyet partizanı, Alman ikmalini taşıyan demiryollarına karşı koordineli bir harekâta hazırlanıyordu. Belarus'ta ve Ukrayna'da köyleri yok eden ve halkını sürgün eden Alman partizan temizliği harekâtları ise ormanlara daha çok erkek ve kadın katılmasına yol açtı. İki orduda da askerler, yaklaşan muharebenin Doğu'daki savaşın gidişatını belirleyeceğini hissediyordu. Haklıydılar: Kursk'tan sonra Almanya Doğu Cephesi'nde bir daha büyük bir stratejik taarruz başlatamayacaktı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Son Gettolar",
+        "paragraphs": [
+          "Haziran 1943'te Heinrich Himmler, işgal altındaki Doğu'da gettolardan geriye kalanları ortadan kaldırmak için harekete geçti. Aynı ay işgal altındaki Polonya'da hâlâ var olan gettoların yok edilmesini emretti; 21 Haziran'da da Ostland Reich Komiserliği'nin — işgal altındaki Baltık ülkeleri ile batı Belarus'un — gettolarında yaşamaya devam eden Yahudilerin kamplarda toplanmasını buyurdu. Çalışabilecek durumda görülenler bir süre kamplarda çalıştırılacak, geri kalanlar katledilecekti. Sonraki aylarda Vilnius, Minsk ve Riga gettoları ile daha küçük pek çok kasabanınkiler yok edildi.",
+          "Bugün batı Ukrayna'da bulunan Galiçya Bölgesi'nde yıkım neredeyse tamamlanmıştı. Haziranda Almanlar, savaştan önce 100.000'i aşkın Yahudi'nin yaşadığı Lvov'daki (Lviv) gettodan geriye kalanları da ortadan kaldırdı; birkaç grubun direnişi ezildi. 30 Haziran'da Galiçya SS ve Polis Komutanı Fritz Katzmann, amirlerine “Galiçya Bölgesi'nde Yahudi Sorununun Çözümü” başlıklı bir rapor gönderdi ve 434.329 Yahudi'nin “tahliye edildiğini” kaydetti; bu bürokratik sözcük sürgün edilip katledildikleri anlamına geliyordu. Geriye yalnızca çalışma kamplarında az sayıda insan kalmıştı.",
+          "Direniş, fırsat bulduğu her yerde alevlendi. Częstochowa'da kalan gettodaki Yahudi savaşçılar, Almanlar haziran sonunda gettoyu yok etmeye geldiğinde silaha sarıldı; birkaç gün içinde ezildiler. Hollanda'da Westerbork'tan Sobibor'a trenler işlemeyi sürdürüyor, Yunanistan'da Selanik'ten sürgünler ağustosa kadar devam ediyordu. Katliam mekanizması artık başta Auschwitz-Birkenau olmak üzere birkaç büyük öldürme merkezinde yoğunlaşmıştı.",
+          "Müttefik hükümetler bunların büyük bölümünü Polonya yeraltı örgütünün ve Yahudi kuruluşlarının raporlarından ve yakalanan mesajlardan biliyordu. Londra'daki, Washington'daki, Kudüs'teki ve İstanbul'daki Yahudi önderler harekete geçilmesi için yalvarıyordu: kurbanları fidye karşılığı kurtarmak için pazarlık, mülteciler için sığınaklar, Almanya'nın müttefiklerine uyarılar ve demiryollarının bombalanması. Uyarılar ve bildiriler dışında Müttefiklerin 1943'teki tepkisi yavaş ve sınırlı kaldı. Müttefiklerin Aralık 1942'de Yahudilerin imhasını açıkça kınamasının üzerinden altı ay geçmişti; ama katliam yavaşlamak bir yana hızlanmıştı."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Ateş Altında Direniş: Yugoslavya, Yunanistan, Fransa ve Polonya",
+        "paragraphs": [
+          "Karadağ ve Bosna dağlarında Josip Broz Tito'nun komünist Partizanları en büyük krizlerinden biriyle karşılaştı. Mayıs ve haziranda Alman, İtalyan ve Bulgar kuvvetleri Kara (Schwarz) Harekâtı ile onları kuşatıp yok etmeye çalıştı. Sutjeska Nehri yakınında kapana kısılan Partizanlar, umutsuz çarpışmalarla Alman çemberini yararak çıktı; Tito da 9 Haziran'da yaralandı. Binlerce Partizan, yanlarında taşımaya çalıştıkları yaralıların pek çoğuyla birlikte öldü; ama hareketin çekirdeği ayakta kaldı. Bu muharebeler sırasında paraşütle indirilen İngiliz subaylar, Tito'nun kuvvetlerinin Yugoslavya'daki en etkili direniş olduğunu bildirdi; bu değerlendirme kısa süre sonra İngiliz desteğinin Tito'ya kaymasını sağlayacaktı.",
+          "Yunanistan'da, İngiliz Özel Harekât Yönetimi'nin (SOE) irtibat subaylarıyla birlikte çalışan direniş savaşçıları haziran ve temmuzda bir sabotaj dalgası başlattı; bu dalga, Almanları Yunanistan'a bir Müttefik çıkarmasının yakın olduğuna inandırmaya yönelik bilinçli bir çabanın parçasıydı. 20–21 Haziran gecesi küçük bir ekip, Atina'yı kuzey Yunanistan'a bağlayan ana hat üzerindeki Asopos demiryolu viyadüğünü havaya uçurarak hattı aylarca kullanılamaz hâle getirdi. Aldatmaca işe yaradı: Alman takviyeleri Sicilya yerine Yunanistan'a gitti.",
+          "Fransa'da direniş ağır bir darbe yedi. 21 Haziran'da Lyon yakınlarındaki Caluire'de bir doktorun evinde yapılan toplantıda, Klaus Barbie yönetimindeki Gestapo, direniş hareketlerini Ulusal Direniş Konseyi'nde daha yeni birleştirmiş olan de Gaulle'ün temsilcisi Jean Moulin'i ve başka birkaç önderi tutukladı. Moulin acımasızca sorgulandı ve sırlarını açığa vurmadan temmuzda Alman gözetiminde öldü. Tutuklanması, direniş içinde bugüne kadar tam olarak aydınlatılamamış acı ihanet kuşkularına yol açtı.",
+          "Polonya'da Gestapo, Londra'daki hükümete bağlı ana yeraltı ordusu olan İç Ordu'nun liderliğini hedef aldı. 30 Haziran'da “Grot” kod adıyla bilinen komutanı General Stefan Rowecki, ihbar edilerek Varşova'da tutuklandı. Almanya'ya götürüldü ve ertesi yıl öldürüldü. Yerine General Tadeusz Komorowski (“Bór”) geçti. Birkaç gün içinde Polonya bir önderini daha kaybedecekti: Sürgündeki başbakan General Sikorski, 4 Temmuz'da Cebelitarık'ta bir uçak kazasında öldü."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Zor Günlerden Geçen İttifak",
+        "paragraphs": [
+          "4 Haziran'da Roosevelt, Stalin'e Trident Konferansı'nda alınan kararları bildirdi: 1944 ilkbaharından önce Fransa'ya İngiliz-Amerikan çıkarması yapılmayacaktı. Bu, Stalin için acı bir darbeydi. Kendisine önce 1942'de, sonra 1943'te ikinci cephe sözü verilmişti; Kızıl Ordu ise milyonlarca can pahasına iki yıldır kara savaşının asıl yükünü taşıyordu. 11 Haziran'daki yanıtında bu kararın Sovyetler Birliği için olağanüstü güçlükler yarattığını ve Kızıl Ordu'yu hâlâ güçlü bir düşmana karşı neredeyse tek başına savaşmaya terk ettiğini söyleyerek itiraz etti.",
+          "Churchill, Müttefiklerin daha erken bir çıkarma için yeterli gemiye ve çıkarma aracına sahip olmadığını açıklamaya çalıştı ve Almanya'nın bombalanmasını ve Akdeniz harekâtını gösterdi. Stalin ikna olmadı. 24 Haziran tarihli mektubunda meselenin yalnızca bir hayal kırıklığı olmadığını, Sovyet hükümetinin müttefiklerine duyduğu güvenin ağır bir sınavdan geçtiğini ve İngiliz-Amerikan ordularının fedakârlıklarının Sovyet ordularınınkiyle kıyaslandığında küçük kaldığını yazdı. Üç Büyükler arasındaki ilişkiler savaşın en düşük noktasına indi; Roosevelt ile Stalin arasında önerilen bir görüşme de ertelendi.",
+          "Başka ittifaklar da yeniden biçimleniyordu. 10 Haziran'da Komintern, Stalin'in mayısta duyurduğu adımı tamamlayarak resmen sona erdi. Cezayir'de 3 Haziran'da, Özgür Fransa'yı ve Kuzey Afrika'daki Fransız makamlarını birleştiren Fransız Ulusal Kurtuluş Komitesi de Gaulle ile Giraud'nun ortak başkanlığında kuruldu; siyasi açıdan çok daha becerikli olan de Gaulle kısa süre sonra rakibini kenara itecekti. 18 Haziran'da İngiliz hükümeti, Birmanya'daki yeni harekâtlara hazırlanırken General Wavell'i Hindistan Genel Valisi, General Auchinleck'i de oradaki başkomutan olarak atadı."
+        ]
+      },
+      {
+        "theater": "home-front",
+        "heading": "Amerika'nın Ayaklanmalarla Geçen Yazı",
+        "paragraphs": [
+          "Savaş, milyonlarca Amerikalıyı iyi ücretli işler bulmak için kalabalık sanayi şehirlerine getirmişti; konut, iş ve ırk konusundaki gerilimler 1943 yazında taştı. Los Angeles'ta 3 Haziran'dan itibaren denizci ve asker grupları sokakları dolaşarak “zoot suit” — pek çok askerin karne döneminde vatanseverliğe aykırı bulduğu gösterişli uzun ceketler ve yüksek belli pantolonlar — giyen genç Meksika asıllı Amerikalılara saldırdı. Siyah ve Filipinli gençler de saldırıya uğradı. Polis çoğu zaman saldırganları değil, kurbanları tutukladı. Şiddet ancak askerî makamlar şehrin bazı bölgelerini askerlere yasakladıktan sonra sona erdi.",
+          "“Demokrasinin cephaneliği” Detroit'in nüfusu, on binlerce Siyah Amerikalının savaş fabrikalarında çalışmak için Güney'den gelmesiyle hızla artmıştı. Bu insanlar konutta ve işte ayrımcılıkla karşılaşıyordu: Haziran başında Packard fabrikasında binlerce beyaz işçi, Siyah işçilerin terfi ettirilmesini protesto etmek için iş bıraktı. 20 Haziran'ın sıcak pazar gününde Belle Isle ada parkında Siyah ve beyaz gençler arasında çıkan kavgalar, iki topluluğu da kışkırtan söylentilerle bütün şehre yayıldı. Beyaz güruhlar Siyah sakinlere saldırdı; Siyahların yaşadığı Paradise Valley mahallesinde de beyazlara ait dükkânlar yağmalandı.",
+          "Roosevelt olağanüstü hal ilan ettikten sonra yaklaşık 6.000 federal asker 22 Haziran'da düzeni sağladığında 34 kişi ölmüştü — bunların 25'i Siyahtı ve pek çoğu polis tarafından öldürülmüştü — ve yüzlerce kişi yaralanmıştı. Yalnızca birkaç gün önce benzer bir patlama Teksas'ın gemi yapım kasabası Beaumont'u da sarsmıştı. Yurt dışında faşizme karşı savaşmaları istenirken yurt içinde ayrımcılıkla karşılaşan Siyah Amerikalılar için ayaklanmalar, “Çifte Zafer” (Double V) diye bilinen kampanyaya aciliyet kazandırdı: yurt dışında düşmana, yurt içinde ırkçılığa karşı zafer.",
+          "İşçi uyuşmazlıkları da ulusal birliği zorluyordu. Tekrarlanan kömür grevlerinin ardından Kongre, 25 Haziran'da Smith–Connally Savaş Dönemi İş Uyuşmazlıkları Yasası'nı Roosevelt'in vetosuna rağmen kabul etti. Yasa, grevlerin savaş üretimini tehdit ettiği fabrikalara hükümetin el koymasına izin veriyor, grevden önce bir soğuma süresi şart koşuyor ve sendikaların federal seçim kampanyalarına bağış yapmasını yasaklıyordu. Bu arada savaş üretimi muazzam büyümesini sürdürüyordu: Amerikan fabrikaları ve tersaneleri artık hiçbir ülkenin yetişemeyeceği sayıda uçak, tank ve gemi üretiyordu."
+        ]
+      },
+      {
+        "theater": "pacific",
+        "heading": "Cartwheel Başlıyor — ve Asya'da Açlık",
+        "paragraphs": [
+          "5 Haziran'da Amiral Yamamoto için Tokyo'da devlet cenaze töreni düzenlendi; bu, 1934'te Amiral Tōgō için yapılandan bu yana bir deniz komutanı için düzenlenen ilk devlet cenazesiydi. Sokakları büyük kalabalıklar doldurdu ve tören ulusu kenetlemek için kullanıldı; ama Japonya artık Güney Pasifik'te kesin olarak savunmaya geçmişti. Amerikalı ve Avustralyalı komutanlar, büyük Japon üssü Rabaul'a birbirine yaklaşan iki kol hâlinde ilerlemeyi öngören Cartwheel Harekâtı üzerinde anlaşmıştı: General MacArthur'un kuvvetleri Yeni Gine kıyısı boyunca, Amiral Halsey'ninkiler de Solomon Adaları boyunca yukarı ilerleyecekti.",
+          "30 Haziran'da Cartwheel başladı. Amerikan birlikleri, Yeni Georgia'daki Japon havaalanı Munda'nın karşısındaki Rendova Adası'na çıktı; başka kuvvetler, havaalanı yapmak üzere Trobriand grubundaki Woodlark ve Kiriwina adalarını direnişle karşılaşmadan işgal etti; Amerikan birlikleri de Yeni Gine kıyısındaki Nassau Körfezi'ne çıkarak Salamaua'ya ilerleyen Avustralya kuvvetleriyle birleşti. Önlerinde haftalar sürecek zorlu orman çarpışmaları vardı; ama Müttefikler artık Güney Pasifik'in tamamında inisiyatifi elinde tutuyordu.",
+          "Çin'de Japonların batı Hubei'deki taarruzu haziran başında bir Japon geri çekilişiyle sona erdi; Çin hükümeti bunu büyük bir zafer olarak kutladı. Yine de ülkenin ekonomisi çöküşün eşiğindeydi, enflasyon denetimden çıkmıştı ve Çan Kay-şek'in ordularının her şeyi eksikti. Amerikan malzemesi hâlâ Hindistan'dan Himalayalar üzerinden uçakla taşınmak zorundaydı; General Stilwell ile General Chennault arasında bu malzemenin en iyi nasıl kullanılacağına dair rekabet de sürüyordu.",
+          "İngiliz Hindistanı'nda bir felaket biçimleniyordu. Bengal'de Japon işgalindeki Birmanya'dan pirinç ithalatının kesilmesi, 1942'deki bir kasırga ve kötü hasatlar, savaş dönemi enflasyonu, istifçilik ve yetkililerin harekete geçmekteki başarısızlığı, gıda fiyatlarını kırsaldaki yoksulların erişemeyeceği düzeye çıkarmıştı. 1943 yazına gelindiğinde kırsalda insanlar açlıktan ölüyor ve yiyecek bulmak için Kalküta'ya akın ediyordu. Bengal kıtlığı iki ila üç milyon kadar insanın ölümüne yol açacaktı; bu, savaşın Asya'daki en büyük felaketlerinden biriydi ve Hindistan'daki ve Londra'daki sömürge yönetiminin sorumluluğu hâlâ tartışılıyor."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Bir Deprem, Krom ve Yurt Dışındaki Vatandaşlar",
+      "paragraphs": [
+        "20 Haziran 1943'te yaklaşık 6,5 büyüklüğünde güçlü bir deprem, İstanbul'un doğusundaki Adapazarı–Hendek bölgesini vurdu. Birkaç yüz kişi hayatını kaybetti — Türk deprem katalogları genellikle 336 rakamını verir — ve Sakarya yöresinde pek çok köy ve bina yıkıldı ya da hasar gördü. Deprem, Türkiye'nin kuzeyini boydan boya kesen büyük kırık olan Kuzey Anadolu Fayı'nın batı kesiminde meydana geldi. Savaş yıllarında fay boyunca yaşanan dikkat çekici bir yıkıcı depremler dizisinin parçasıydı: Yaklaşık 33.000 kişinin öldüğü Aralık 1939 Erzincan depremi, Aralık 1942 Niksar–Erbaa depremi ve 1943'ün ilerleyen aylarında ve 1944'te Tosya–Ladik ile Bolu–Gerede depremleri. Savaşın zaten yıprattığı bir ülke, yardımı kıt kaynaklarla örgütlemek zorunda kaldı.",
+        "Türkiye'nin savaş yıllarındaki en önemli ihraç ürünü, zırhta ve başka silahlarda kullanılan yüksek kaliteli çelik için vazgeçilmez bir metal olan kromun cevheri, yani kromitti. Ocak 1943'e kadar İngiltere ve Fransa, 1940'ta imzalanan bir anlaşmayla Türkiye'nin bütün üretimini satın almıştı. Ama Türkiye'nin Ekim 1941'de Almanya ile yaptığı ve Alman müzakereci Carl Clodius'un adıyla anılan ticaret anlaşmasına göre Türkiye, 1943 ve 1944'te Almanya'ya Alman savaş malzemesi karşılığında yılda 90.000 tona kadar kromit teslim edecekti. Teslimatlar 1943'te başladı. Müttefikler itiraz etti ve Almanya'nın eline geçmesini önlemek için Türk ürünlerinden alabildikleri kadarını satın aldı; ama Ankara sözleşmesine bağlı kaldı. Almanya bu kroma büyük ölçüde bağımlıydı; Albert Speer daha sonra Hitler'i, o olmadan silah üretiminin kısa sürede duracağı konusunda uyaracaktı.",
+        "Tunus zaferinden sonra ve güney Avrupa'ya bir Müttefik çıkarmasının açıkça yaklaştığı günlerde Londra ve Washington, Türkiye'yi savaşa girmeye hazırlanması ya da en azından Müttefiklerin Türk havaalanlarını kullanmasına izin vermesi için daha çok sıkıştırdı. Ankara önce çok daha fazla silaha ve sağlam güvencelere ihtiyacı olduğunu yanıtladı. Türk yöneticiler İstanbul'un Almanlarca bombalanmasından ve Trakya'ya bir Alman-Bulgar saldırısından korkuyordu; Sovyetler Birliği'nden ise daha da fazla korkuyorlardı. Bu yüzden Türkiye “etkin tarafsızlığını” sürdürdü: Müttefik silahlarını ve parasını aldı, her iki kampa da mal sattı, büyük bir orduyu ağır bir bedelle silah altında tuttu — ve bekledi.",
+        "İşgal altındaki Fransa'da yaşayan Türk Yahudilerinin akıbeti daha zor bir soruyu gündeme getirdi. 1943'ün başında Almanya, Türkiye de dahil olmak üzere tarafsız ve müttefik hükümetlere, Yahudi vatandaşlarını işgal altındaki Batı Avrupa'dan belirli süreler içinde geri almalarını, aksi hâlde bu insanlara “genel önlemler” — yani sürgün — uygulanacağını bildirdi. Fransa'da eski Osmanlı topraklarında doğmuş binlerce Yahudi yaşıyordu; ama bunların pek çoğu, yurt dışında yaşayıp konsolosluğa kaydolmayan vatandaşları uyrukluktan çıkaran yasalar yüzünden Türk vatandaşlığını kaybetmişti. Türk konsoloslukları bazılarına belge verdi ve sınırlı sayıda kişinin ülkeye dönüşünü örgütledi. Stanford Shaw'un 1993 tarihli kitabı ve filmlerle yaygınlaşan sonraki anlatılar, Marsilya başkonsolos yardımcısı Necdet Kent gibi tek tek diplomatlara bir sürgün trenine binmek de dahil olmak üzere çarpıcı kurtarmalar atfetti; bu hikâyeler büyük ölçüde savaş sonrası tanıklıklara dayanır ve tartışmalıdır. Corry Guttstadt'ın arşiv araştırması, Ankara'nın politikasının kısıtlayıcı olduğu ve Fransa'daki Türkiye kökenli pek çok Yahudi'nin sürülüp öldürüldüğü sonucuna varır. Yad Vashem, 1944'te Rodos konsolosu olan Türk diplomat Selahattin Ülkümen'i “Uluslar Arasında Dürüst İnsan” olarak tanımıştır."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Ostland bölgesindeki gettolarda hâlâ bulunan bütün Yahudilerin toplama kamplarında toplanmasını emrediyorum.",
+        "speaker": "Heinrich Himmler",
+        "role": "Reichsführer-SS ve Alman Polis Şefi",
+        "date": "1943-06-21",
+        "context": "İşgal altındaki Baltık ve Belarus topraklarındaki gettoların dağıtılmasına ilişkin emir; sonradan Nürnberg'de delil olarak kullanıldı (çeviri).",
+        "sourceIds": [
+          "g08-076",
+          "g08-075"
+        ]
+      },
+      {
+        "quote": "…burada söz konusu olan yalnızca Sovyet hükümetinin hayal kırıklığı değil, müttefiklerine duyduğu güvenin korunmasıdır; bu güven ağır bir sınavdan geçmektedir.",
+        "speaker": "Josef Stalin",
+        "role": "SSCB Halk Komiserleri Konseyi Başkanı",
+        "date": "1943-06-24",
+        "context": "Fransa çıkarmasının 1944'e ertelenmesini protesto eden, Churchill'e yazılmış mektup (çeviri).",
+        "sourceIds": [
+          "g08-151",
+          "g08-106"
+        ]
+      },
+      {
+        "quote": "Galiçya Bölgesi'nde Yahudi Sorununun Çözümü",
+        "speaker": "Fritz Katzmann",
+        "role": "Galiçya Bölgesi SS ve Polis Komutanı",
+        "date": "1943-06-30",
+        "context": "Bölgeden 434.329 Yahudi'nin “tahliye edildiğini” kaydeden ve sonradan Nürnberg'de delil olarak kullanılan raporunun başlığı (“Lösung der Judenfrage im Distrikt Galizien”, çeviri).",
+        "sourceIds": [
+          "g08-152",
+          "g08-076"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz ve Jonathan M. House",
+        "work": "The Battle of Kursk (“Kursk Muharebesi”, 1999)",
+        "point": "Glantz ve House, Hitler'in tekrarlanan ertelemelerinin inisiyatifi Sovyet tarafına bıraktığını gösterir: İstihbarat sayesinde önceden uyarılan Kızıl Ordu, ek haftaları benzeri görülmemiş derinlikte savunmalar kurmak ve bir karşı taarruz için yedek toplamak için kullandı; böylece Kale Harekâtı daha başlamadan büyük ölçüde başarısızlığa mahkûm oldu.",
+        "sourceIds": [
+          "g08-063"
+        ]
+      },
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An ‘Active’ Neutrality (“İkinci Dünya Savaşı'nda Türk Dış Politikası: ‘Etkin’ Bir Tarafsızlık”, 1989)",
+        "point": "Deringil, Türk politikasını bir “etkin tarafsızlık” olarak tanımlar: Ankara stratejik konumunu ve başta krom olmak üzere ürünlerini iki kampa karşı da pazarlık kozu olarak kullandı; Müttefiklerin savaşa girme baskısına ise esas olarak Almanya'nın çöküşünün Sovyetler Birliği'ni sınırlarında egemen kılacağından korktuğu için direndi.",
+        "sourceIds": [
+          "g08-086"
+        ]
+      },
+      {
+        "historian": "Corry Guttstadt",
+        "work": "Turkey, the Jews, and the Holocaust (“Türkiye, Yahudiler ve Holokost”, 2013)",
+        "point": "Türk, Alman ve Fransız arşivlerinde çalışan Guttstadt, Türkiye'nin Yahudileri kurtaran ülke imajını sorgular: Ankara'nın vatandaşlık ve konsolosluk politikalarının kısıtlayıcı olduğunu, Fransa'daki Türk Yahudilerinden yalnızca sınırlı bir kısmının ülkeye getirildiğini ve Türkiye kökenli pek çok Yahudi'nin sürülüp öldürüldüğünü savunur.",
+        "sourceIds": [
+          "g08-087"
+        ]
+      },
+      {
+        "historian": "A. M. Celal Şengör ve çalışma arkadaşları",
+        "work": "“The North Anatolian Fault: A New Look” (“Kuzey Anadolu Fayı: Yeni Bir Bakış”, Annual Review of Earth and Planetary Sciences, 2005)",
+        "point": "Şengör ve ortak yazarları Kuzey Anadolu Fayı'nı, Anadolu bloğunun Karadeniz bölgesine göre batıya doğru hareket ettiği yaklaşık 1.200 kilometre uzunluğunda sağ yanal bir fay zonu olarak tanımlar ve fayı kıran 20. yüzyıl büyük depremler dizisini inceler — Haziran 1943 depremi de dahil olmak üzere Türkiye'nin savaş yıllarındaki depremlerinin arka planı budur.",
+        "sourceIds": [
+          "g08-108",
+          "g08-109"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "6.000+ ton",
+        "label": "11 Haziran'daki teslimden önce Pantelleria'ya atılan bomba (tahminler değişiyor)"
+      },
+      {
+        "value": "≈ 11.000",
+        "label": "Pantelleria'da teslim olan İtalyan askeri"
+      },
+      {
+        "value": "≈ 780.000'e karşı ≈ 1,9 milyon",
+        "label": "Haziran sonunda Kursk çıkıntısı çevresinde toplanan Alman ve (yedekler dahil) Sovyet askeri (tahminler değişiyor)"
+      },
+      {
+        "value": "434.329",
+        "label": "30 Haziran tarihli SS raporunda Galiçya Bölgesi'nden “tahliye edildiği” kaydedilen Yahudi"
+      },
+      {
+        "value": "4.000+",
+        "label": "28–29 Haziran'da RAF'ın Köln baskınında ölen insan"
+      },
+      {
+        "value": "34",
+        "label": "20–22 Haziran Detroit ayaklanmasında ölen insan; 25'i Siyahtı"
+      },
+      {
+        "value": "≈ 336",
+        "label": "20 Haziran Adapazarı–Hendek depreminde ölen insan; Türk kataloglarında genellikle verilen rakam"
+      },
+      {
+        "value": "90.000 ton",
+        "label": "1941 Clodius anlaşmasına göre Türkiye'nin 1943 ve 1944'te her yıl Almanya'ya teslim etmeyi kabul ettiği kromit (üst sınır)"
+      }
+    ],
+    "whyItMatters": "Haziran 1943, belirleyici yaz için sahneyi hazırladı. Pantelleria Sicilya'nın yolunu açtı; Pointblank direktifi bombardıman taarruzunu, Fransa çıkarmasının ön koşulu olan Luftwaffe'ye yöneltti; Kursk çevresinde ise dünyanın en güçlü iki ordusu, Almanya'nın Doğu'daki umutlarını bitirecek muharebe için toplandı. Stalin'in ertelenen ikinci cepheye duyduğu öfke, ittifakın içindeki derin gerilimleri gözler önüne serdi. İşgal altındaki Avrupa'da son gettolar yok edilirken Amerikan şehirlerindeki ayaklanmalar, yurt dışında özgürlük için savaşıp yurt içinde ayrımcılığı sürdürmenin çelişkisini açığa çıkardı. Türkiye için bu ay bir deprem, savaşa katılma yönünde süregiden baskı ve yurt dışındaki vatandaşlarının korunmasına dair kalıcı bir ahlaki soru getirdi."
+  },
+  "sourceIds": [
+    "g08-034",
+    "g08-049",
+    "g08-059",
+    "g08-062",
+    "g08-063",
+    "g08-064",
+    "g08-065",
+    "g08-067",
+    "g08-069",
+    "g08-074",
+    "g08-075",
+    "g08-076",
+    "g08-077",
+    "g08-079",
+    "g08-086",
+    "g08-087",
+    "g08-088",
+    "g08-101",
+    "g08-105",
+    "g08-106",
+    "g08-107",
+    "g08-108",
+    "g08-109",
+    "g08-112",
+    "g08-113",
+    "g08-114",
+    "g08-115",
+    "g08-118",
+    "g08-122",
+    "g08-128",
+    "g08-129",
+    "g08-130",
+    "g08-135",
+    "g08-138",
+    "g08-141",
+    "g08-147",
+    "g08-150",
+    "g08-151",
+    "g08-152",
+    "g08-155",
+    "g08-157",
+    "g08-158",
+    "g08-160",
+    "g08-161",
+    "g08-164",
+    "g08-167",
+    "g08-168",
+    "g08-169",
+    "g08-170",
+    "g08-181",
+    "g08-182",
+    "g08-183",
+    "g08-184",
+    "g08-185",
+    "g08-186",
+    "g08-188",
+    "g08-189",
+    "g08-191",
+    "g08-192"
+  ]
+}

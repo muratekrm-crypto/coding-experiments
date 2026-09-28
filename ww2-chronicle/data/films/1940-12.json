@@ -1,0 +1,130 @@
+{
+  "id": "1940-12",
+  "title": { "en": "Arsenal of Democracy", "tr": "Demokrasinin Cephaneliği" },
+  "logline": {
+    "en": "December 1940: a small British army routs the Italians in Egypt, Hitler signs the order to invade the Soviet Union, refugees drown in the Sea of Marmara, and St Paul's stands amid the flames as Roosevelt offers America's arsenal.",
+    "tr": "Aralık 1940: Küçük bir İngiliz ordusu Mısır'da İtalyanları bozguna uğratır, Hitler Sovyetler Birliği'nin işgal emrini imzalar, mülteciler Marmara'da boğulur; Roosevelt Amerika'nın cephaneliğini sunarken Aziz Pavlus alevlerin ortasında ayakta kalır."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "north-africa",
+        "markers": [
+          { "name": { "en": "Mersa Matruh", "tr": "Mersa Matruh" }, "lon": 27.24, "lat": 31.35, "kind": "city" },
+          { "name": { "en": "Sidi Barrani", "tr": "Sidi Barrani" }, "lon": 25.91, "lat": 31.61, "kind": "battle" },
+          { "name": { "en": "Sollum", "tr": "Sollum" }, "lon": 25.15, "lat": 31.58, "kind": "battle" },
+          { "name": { "en": "Bardia", "tr": "Bardiya" }, "lon": 25.09, "lat": 31.76, "kind": "siege" }
+        ],
+        "arrows": [
+          { "from": [27.24, 31.35], "to": [25.91, 31.61], "side": "allies" },
+          { "from": [25.91, 31.61], "to": [25.15, 31.58], "side": "allies" },
+          { "from": [25.15, 31.58], "to": [25.09, 31.76], "side": "allies" }
+        ] },
+      "caption": { "en": "DECEMBER 1940", "tr": "ARALIK 1940" },
+      "characters": [],
+      "action": "Along the coastal desert, British arrows sweep west from Mersa Matruh, bursting through the Italian camps at Sidi Barrani and racing on to the Libyan frontier.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "December 1940. In Egypt, a small British army prepares to strike Graziani's camps.",
+          "tr": "Aralık 1940. Mısır'da küçük bir İngiliz ordusu Graziani'nin kamplarını vurmaya hazırlanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "What is planned as a five-day raid will become a rout.",
+          "tr": "Beş günlük bir baskın olarak planlanan harekât bir bozguna dönüşecektir." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "desert", "units": ["tanks", "infantry", "trucks"], "side": "allies", "time": "dawn", "weather": "dust" },
+      "caption": { "en": "NIBEIWA, EGYPT · 9 DECEMBER 1940", "tr": "NİBEİVA, MISIR · 9 ARALIK 1940" },
+      "characters": ["soldier_uk", "soldier_it"],
+      "action": "Heavy Matilda tanks loom out of the dawn haze behind the Italian camp; Indian infantry follow through the dust, and soon long lines of prisoners trudge across the sand.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Matilda tanks and Indian infantry storm the Italian camp from the rear, where no one expects them.",
+          "tr": "Matilda tankları ve Hint piyadeleri İtalyan kampına kimsenin beklemediği arka taraftan saldırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Within days, about 38,000 Italians are prisoners and Egypt is free of the invader.",
+          "tr": "Birkaç gün içinde yaklaşık 38.000 İtalyan esir düşer ve Mısır işgalciden kurtulur." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "discussion", "time": "day" },
+      "caption": { "en": "THE WHITE HOUSE · 17 DECEMBER 1940", "tr": "BEYAZ SARAY · 17 ARALIK 1940" },
+      "characters": ["roosevelt", "journalist"],
+      "action": "Reporters crowd around the president's desk in the Oval Office; Roosevelt, cigarette holder tilted, leans back and spins a homely story.",
+      "lines": [
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g03-049", "g03-121"],
+          "en": "Suppose my neighbor's home catches fire, and I have a length of garden hose four or five hundred feet away.",
+          "tr": "Diyelim ki komşumun evi yanıyor ve benim dört beş yüz fit ötede bir bahçe hortumum var." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g03-049", "g03-121"],
+          "en": "If he can take my garden hose and connect it up with his hydrant, I may help him to put out his fire.",
+          "tr": "Eğer hortumumu alıp kendi yangın musluğuna bağlayabilirse, yangınını söndürmesine yardım edebilirim." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter", "text": { "en": "Directive No. 21 — Case Barbarossa. Most secret. Preparations to be completed by 15 May 1941.", "tr": "21 No'lu Direktif — Barbarossa Planı. Çok gizli. Hazırlıklar 15 Mayıs 1941'e kadar tamamlanacak." } },
+      "caption": { "en": "BERLIN · 18 DECEMBER 1940", "tr": "BERLİN · 18 ARALIK 1940" },
+      "characters": ["hitler"],
+      "action": "Typewriter keys strike paper under a green desk lamp; a gloved hand signs the order, and the carbon copies are locked away.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g03-051", "g03-037"],
+          "en": "The German Wehrmacht must be prepared, even before the conclusion of the war against England…",
+          "tr": "Alman Wehrmacht'ı, İngiltere'ye karşı savaş sona ermeden önce bile…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g03-051", "g03-037"],
+          "en": "…to crush Soviet Russia in a rapid campaign.",
+          "tr": "…Sovyet Rusya'yı hızlı bir seferle ezmeye hazır olmalıdır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The invasion of the Soviet Union now has a name: Barbarossa.",
+          "tr": "Sovyetler Birliği'nin işgalinin artık bir adı var: Barbarossa." }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": { "type": "sinking", "time": "night", "weather": "storm" },
+      "caption": { "en": "OFF SILIVRI, SEA OF MARMARA · 12 DECEMBER 1940", "tr": "SİLİVRİ AÇIKLARI, MARMARA DENİZİ · 12 ARALIK 1940" },
+      "characters": [],
+      "action": "A small, overloaded wooden boat pitches in black waves near a dark shoreline; a lantern swings and goes out. At dawn, fishing boats search the grey water.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In a storm off Silivri, the small refugee ship Salvador breaks apart.",
+          "tr": "Silivri açıklarındaki bir fırtınada küçük mülteci gemisi Salvador parçalanır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "More than 200 Jewish refugees bound for Palestine drown, many of them children.",
+          "tr": "Filistin'e gitmeye çalışan, çoğu çocuk 200'ü aşkın Yahudi mülteci boğulur." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "london", "state": "burning", "time": "night" },
+      "caption": { "en": "THE CITY OF LONDON · 29 DECEMBER 1940", "tr": "LONDRA CITY'Sİ · 29 ARALIK 1940" },
+      "characters": ["churchill"],
+      "action": "Walls of flame surround the dome of St Paul's; firemen with failing hoses stand silhouetted in the smoke while fire-watchers on the cathedral roof beat out incendiaries.",
+      "lines": [
+        { "speaker": "churchill", "type": "reported", "sourceIds": ["g03-003", "g03-034"],
+          "en": "St Paul's must be saved at all costs.",
+          "tr": "Aziz Pavlus ne pahasına olursa olsun kurtarılmalı." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The City burns around it. But the dome survives.",
+          "tr": "City çevresinde yanar. Ama kubbe ayakta kalır." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "night", "weather": "snow" },
+      "caption": { "en": "UNITED STATES · 29 DECEMBER 1940", "tr": "BİRLEŞİK DEVLETLER · 29 ARALIK 1940" },
+      "characters": ["roosevelt", "civilian_man", "civilian_woman"],
+      "action": "An American family gathers around a large wooden radio in a warm living room; snow falls outside the window as the president's calm voice fills the room.",
+      "lines": [
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g03-050", "g03-121"],
+          "en": "There can be no appeasement with ruthlessness.",
+          "tr": "Acımasızlıkla yatıştırma olmaz." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g03-050", "g03-121"],
+          "en": "We must be the great arsenal of democracy.",
+          "tr": "Demokrasinin büyük cephaneliği olmalıyız." }
+      ]
+    }
+  ],
+  "sourceIds": ["g03-003", "g03-034", "g03-037", "g03-049", "g03-050", "g03-051", "g03-121"]
+}

@@ -1,0 +1,172 @@
+{
+  "id": "1941-07",
+  "title": { "en": "Brothers and Sisters", "tr": "Kardeşlerim" },
+  "logline": {
+    "en": "As German armies drive on Smolensk and Leningrad, Stalin rallies his people, Britain and the USSR join hands, and behind the front the machinery of genocide takes shape.",
+    "tr": "Alman orduları Smolensk'e ve Leningrad'a yüklenirken Stalin halkını direnişe çağırır, İngiltere ile SSCB el sıkışır; cephe gerisinde ise soykırımın çarkları dönmeye başlar."
+  },
+  "newCharacters": [
+    { "id": "halder", "name": { "en": "Franz Halder", "tr": "Franz Halder" },
+      "look": "German general of about 57, stocky, close-cropped grey hair, round clean-shaven face, rimless pince-nez glasses; field-grey General Staff uniform with red collar patches and red trouser stripes, peaked cap, pen and diary in hand" },
+    { "id": "cripps", "name": { "en": "Sir Stafford Cripps", "tr": "Sir Stafford Cripps" },
+      "look": "British ambassador of about 52, tall and very thin, balding with receding grey hair, austere lean face, round spectacles; dark three-piece suit, white shirt, plain tie" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Leningrad", "tr": "Leningrad" }, "lon": 30.31, "lat": 59.94, "kind": "city" },
+          { "name": { "en": "Smolensk", "tr": "Smolensk" }, "lon": 32.05, "lat": 54.78, "kind": "battle" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "city" },
+          { "name": { "en": "Kiev", "tr": "Kiev" }, "lon": 30.52, "lat": 50.45, "kind": "city" },
+          { "name": { "en": "Jedwabne", "tr": "Jedwabne" }, "lon": 22.31, "lat": 53.29, "kind": "massacre" }
+        ],
+        "arrows": [
+          { "from": [24.11, 56.95], "to": [29.85, 58.74], "side": "axis" },
+          { "from": [27.56, 53.90], "to": [32.05, 54.78], "side": "axis" },
+          { "from": [26.25, 50.62], "to": [30.20, 50.40], "side": "axis" },
+          { "from": [35.00, 55.20], "to": [32.60, 54.85], "side": "soviet" }
+        ] },
+      "caption": { "en": "JULY 1941", "tr": "TEMMUZ 1941" },
+      "characters": [],
+      "action": "Three black arrows push from the Baltic, from Minsk and from western Ukraine towards Leningrad, Smolensk and Kiev; a thin red arrow strikes back west of Moscow. Smoke drifts across the map.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Three German army groups plunge deep into the Soviet Union, driving on Leningrad, Smolensk and Kiev.",
+          "tr": "Üç Alman ordular grubu Sovyetler Birliği'nin derinliklerine dalıyor: hedef Leningrad, Smolensk ve Kiev." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In two weeks the Red Army has lost hundreds of thousands of men. Yet it is still fighting.",
+          "tr": "Kızıl Ordu iki haftada yüz binlerce asker yitirdi. Ama hâlâ savaşıyor." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "street", "listeners": "crowd", "nation": "su", "time": "day", "weather": "clear" },
+      "caption": { "en": "MOSCOW · 3 JULY 1941", "tr": "MOSKOVA · 3 TEMMUZ 1941" },
+      "characters": ["stalin", "crowd", "worker", "civilian_woman"],
+      "action": "A silent crowd stands under a street loudspeaker; workers stop at factory gates. Cut to Stalin at a microphone in a dim Kremlin room, speaking slowly, a glass of water beside him.",
+      "lines": [
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g05-037"],
+          "en": "Comrades! Citizens! Brothers and sisters! Men of our Army and Navy!",
+          "tr": "Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın savaşçıları!" },
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g05-037"],
+          "en": "I am addressing you, my friends!",
+          "tr": "Size sesleniyorum, dostlarım!" },
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g05-037"],
+          "en": "…the enemy must not be left a single engine, a single railway car,",
+          "tr": "…düşmana tek bir lokomotif, tek bir vagon," },
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g05-037"],
+          "en": "not a single pound of grain or a gallon of fuel.",
+          "tr": "ne bir kilo tahıl ne de bir litre yakıt bırakılmalıdır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "plains", "units": ["tanks", "infantry", "artillery"], "side": "mixed", "time": "dusk", "weather": "smoke" },
+      "caption": { "en": "SMOLENSK · JULY 1941", "tr": "SMOLENSK · TEMMUZ 1941" },
+      "characters": ["halder", "soldier_de", "soldier_su"],
+      "action": "Halder writes by lamplight in a headquarters tent. Dissolve to German tanks rolling past burning wheat fields towards Smolensk's church domes, while Soviet infantry counter-attack through the smoke.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 3 July, the German Army's chief of staff, General Franz Halder, writes in his diary:",
+          "tr": "3 Temmuz'da Alman Kara Kuvvetleri Genelkurmay Başkanı General Franz Halder günlüğüne şunu yazıyor:" },
+        { "speaker": "halder", "type": "document", "sourceIds": ["g05-039"],
+          "en": "It is thus probably no overstatement to say that the Russian campaign has been won in the space of two weeks.",
+          "tr": "Bu nedenle Rus seferinin iki hafta içinde kazanıldığını söylemek herhalde abartı olmaz." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 16 July German troops enter Smolensk. But the Soviet armies around it fight on for weeks.",
+          "tr": "16 Temmuz'da Alman birlikleri Smolensk'e giriyor. Ama çevresindeki Sovyet orduları haftalarca direniyor." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "kremlin", "action": "signing", "time": "night" },
+      "caption": { "en": "THE KREMLIN · 12 JULY 1941", "tr": "KREMLİN · 12 TEMMUZ 1941" },
+      "characters": ["cripps", "molotov", "stalin"],
+      "action": "Under a chandelier, Cripps and Molotov sign at a long green table while Stalin watches, pipe in hand. Flash bulbs burst; the two signatories shake hands stiffly.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the Kremlin, Britain and the Soviet Union — old ideological enemies — sign an agreement for joint action.",
+          "tr": "Kremlin'de eski ideolojik düşmanlar İngiltere ve Sovyetler Birliği bir ortak eylem anlaşması imzalıyor." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-038"],
+          "en": "The two Governments mutually undertake to render each other assistance and support of all kinds…",
+          "tr": "İki Hükümet birbirlerine her türlü yardım ve desteği vermeyi karşılıklı olarak taahhüt eder…" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-038"],
+          "en": "…they will neither negotiate nor conclude an armistice or treaty of peace except by mutual agreement.",
+          "tr": "…karşılıklı rıza olmadıkça ne ateşkes ya da barış görüşecek ne de böyle bir antlaşma yapacaklardır." }
+      ]
+    },
+    {
+      "kit": "map",
+      "params": { "region": "southeast-asia",
+        "markers": [
+          { "name": { "en": "Saigon", "tr": "Saygon" }, "lon": 106.70, "lat": 10.78, "kind": "landing" },
+          { "name": { "en": "Cam Ranh Bay", "tr": "Cam Ranh Körfezi" }, "lon": 109.20, "lat": 11.90, "kind": "landing" },
+          { "name": { "en": "Singapore", "tr": "Singapur" }, "lon": 103.82, "lat": 1.35, "kind": "city" },
+          { "name": { "en": "Manila", "tr": "Manila" }, "lon": 120.98, "lat": 14.60, "kind": "city" },
+          { "name": { "en": "Batavia", "tr": "Batavya" }, "lon": 106.85, "lat": -6.20, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [110.30, 20.00], "to": [106.90, 10.90], "side": "japan" },
+          { "from": [110.30, 20.00], "to": [109.20, 11.90], "side": "japan" }
+        ] },
+      "caption": { "en": "INDOCHINA · LATE JULY 1941", "tr": "HİNDİÇİNİ · TEMMUZ SONU 1941" },
+      "characters": [],
+      "action": "Crimson arrows descend from Hainan onto the coast of southern Indochina; faint circles of bomber range spread out towards Malaya, Singapore and the islands of the Dutch East Indies.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "28 July: Japanese troops land in southern Indochina.",
+          "tr": "28 Temmuz: Japon birlikleri Hindiçini'nin güneyine çıkıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Their new bases bring Malaya, Singapore and the oil of the Dutch East Indies within striking range.",
+          "tr": "Yeni üsler Malaya'yı, Singapur'u ve Hollanda Doğu Hint Adaları'nın petrolünü vuruş menziline sokuyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Washington has already answered: on 26 July it froze all Japanese assets. Japan's oil is in danger.",
+          "tr": "Washington yanıtını vermişti bile: 26 Temmuz'da Japon varlıklarını dondurdu. Japonya'nın petrolü tehlikede." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "candles" },
+      "caption": { "en": "JEDWABNE · 10 JULY 1941", "tr": "JEDWABNE · 10 TEMMUZ 1941" },
+      "characters": [],
+      "action": "An empty market square at dusk. One by one, small candles are lit on the cobblestones until they fill the frame. No figures are shown.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Behind the front, SS killing squads, police and local collaborators murder tens of thousands of Jews.",
+          "tr": "Cephe gerisinde SS ölüm mangaları, polis ve yerel işbirlikçiler on binlerce Yahudiyi katlediyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On 10 July, in the Polish town of Jedwabne, Poles murder hundreds of their Jewish neighbours.",
+          "tr": "10 Temmuz'da Polonya'nın Jedwabne kasabasında Polonyalılar yüzlerce Yahudi komşusunu katlediyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Germans encouraged the crime. For sixty years it was blamed on them alone.",
+          "tr": "Almanlar suçu kışkırttı. Altmış yıl boyunca suç yalnızca onlara yüklendi." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter",
+        "text": { "en": "Berlin, 31 July 1941. To the Chief of the Security Police and the SD, SS-Gruppenführer Heydrich.",
+                  "tr": "Berlin, 31 Temmuz 1941. Güvenlik Polisi ve SD Şefi SS-Gruppenführer Heydrich'e." } },
+      "caption": { "en": "BERLIN · 31 JULY 1941", "tr": "BERLİN · 31 TEMMUZ 1941" },
+      "characters": ["goering", "heydrich"],
+      "action": "Keys strike paper in a dark office. Göring signs with a heavy pen; Heydrich, standing in shadow, takes the sheet and folds it into a black folder.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "31 July, Berlin. Hermann Göring signs a letter to Reinhard Heydrich, head of the SS security apparatus.",
+          "tr": "31 Temmuz, Berlin. Hermann Göring, SS güvenlik aygıtının başındaki Reinhard Heydrich'e bir mektup imzalıyor." },
+        { "speaker": "goering", "type": "document", "sourceIds": ["g05-023"],
+          "en": "I hereby charge you with making all necessary preparations in regard to organizational and financial matters",
+          "tr": "Örgütsel ve mali konularda gerekli bütün hazırlıkları yapmakla sizi görevlendiriyorum;" },
+        { "speaker": "goering", "type": "document", "sourceIds": ["g05-023"],
+          "en": "for bringing about a complete solution of the Jewish question in the German sphere of influence in Europe.",
+          "tr": "amaç, Avrupa'daki Alman nüfuz alanında Yahudi sorununun topyekûn çözümüdür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Historians still debate what the letter meant. But the road to genocide was being laid.",
+          "tr": "Tarihçiler mektubun anlamını hâlâ tartışıyor. Ama soykırıma giden yol döşeniyordu." }
+      ]
+    }
+  ],
+  "sourceIds": ["g05-037", "g05-039", "g05-038", "g05-023", "g05-002", "g05-009", "g05-010", "g05-033", "g05-035", "g05-090", "g05-018", "g05-019", "g05-014", "g05-022"]
+}

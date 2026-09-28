@@ -1,0 +1,691 @@
+{
+  "id": "1942-05",
+  "year": 1942,
+  "month": 5,
+  "theaters": [
+    "pacific",
+    "southeast-asia",
+    "china",
+    "europe-east",
+    "africa",
+    "mediterranean",
+    "resistance",
+    "holocaust",
+    "air-war",
+    "diplomacy",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "Coral Sea, Kharkov and Prague",
+    "dek": "Carriers fought the first battle beyond sight of each other, Corregidor fell, the Red Army met disaster at Kerch and Kharkov, Rommel struck at Gazala, Czech agents attacked Heydrich and a thousand bombers hit Cologne.",
+    "summary": [
+      "May 1942 was a month of hard blows on every front. In the Pacific, the last American stronghold in the Philippines, Corregidor, surrendered on 6 May. But days later, in the Battle of the Coral Sea, American carriers turned back a Japanese invasion force bound for Port Moresby in New Guinea. It was the first naval battle in history in which the opposing fleets never saw each other, and the first time Japan's southward advance had been stopped. In Burma, the Allied armies completed their retreat to India, while in China the Japanese took savage revenge for the Doolittle Raid. The British seized the Vichy French naval base of Diego Suarez in Madagascar. With Corregidor's fall, organised American resistance in the Philippines ended, but a guerrilla war began in the hills.",
+      "In the East, the Germans crushed the Soviet forces on the Kerch peninsula and then encircled Marshal Timoshenko's armies south of Kharkov, taking hundreds of thousands of prisoners and clearing the way for their summer offensive. In Libya, Rommel attacked the Gazala line on 26 May. The same day Britain and the Soviet Union signed a twenty-year treaty of alliance in London, and Molotov went on to Washington to press for a second front. On 27 May Czech parachutists sent from Britain attacked Reinhard Heydrich in Prague. On the night of 30–31 May more than a thousand RAF bombers attacked Cologne. In Turkey, German victories near the Caucasus and the Anglo-Soviet talks were watched with deep unease. At the end of the month, warned by their codebreakers, American carriers were already sailing towards Midway."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-05-01",
+        "text": "Japanese troops enter Mandalay, the old royal capital of Burma."
+      },
+      {
+        "date": "1942-05-03",
+        "text": "Japanese forces occupy Tulagi in the Solomon Islands. In the occupied Netherlands, Jews are forced to wear the yellow star."
+      },
+      {
+        "date": "1942-05-05",
+        "text": "Operation Ironclad: British forces land at Diego Suarez in Vichy-ruled Madagascar. That night Japanese troops land on Corregidor."
+      },
+      {
+        "date": "1942-05-06",
+        "text": "General Jonathan Wainwright surrenders Corregidor; some 11,000–13,000 defenders become prisoners."
+      },
+      {
+        "date": "1942-05-07",
+        "text": "Coral Sea: US carrier aircraft sink the light carrier Shōhō. The Vichy garrison of Diego Suarez surrenders. Lord Gort replaces Sir William Dobbie as Governor of Malta."
+      },
+      {
+        "date": "1942-05-08",
+        "text": "The carrier Lexington is lost and Yorktown damaged, but the Japanese invasion of Port Moresby is called off. In Crimea, Manstein opens Operation Trappenjagd against the Kerch peninsula."
+      },
+      {
+        "date": "1942-05-09",
+        "text": "The carriers USS Wasp and HMS Eagle fly some 60 Spitfires to Malta; this time they are quickly refuelled and sent back into the air."
+      },
+      {
+        "date": "1942-05-12",
+        "text": "Marshal Timoshenko launches the Soviet offensive to recapture Kharkov."
+      },
+      {
+        "date": "1942-05-14",
+        "text": "A U-boat sinks the Mexican tanker Potrero del Llano off Florida, pushing Mexico towards war."
+      },
+      {
+        "date": "1942-05-15",
+        "text": "The Japanese army begins its Zhejiang–Jiangxi campaign in China, in revenge for the Doolittle Raid. Petrol rationing begins in 17 eastern US states."
+      },
+      {
+        "date": "1942-05-17",
+        "text": "German forces strike the southern flank of the Soviet bulge south of Kharkov."
+      },
+      {
+        "date": "1942-05-18",
+        "text": "In Berlin, a Jewish-communist resistance group led by Herbert Baum sets fire to an anti-Soviet propaganda exhibition; some 500 Berlin Jews are arrested in reprisal and about half of them are murdered."
+      },
+      {
+        "date": "1942-05-19",
+        "text": "The battle on the Kerch peninsula ends; the Germans claim some 170,000 prisoners."
+      },
+      {
+        "date": "1942-05-20",
+        "text": "The last troops of Burma Corps reach India. Soviet Foreign Minister Vyacheslav Molotov arrives in Britain."
+      },
+      {
+        "date": "1942-05-22",
+        "text": "Mexico declares war on the Axis powers. South of Kharkov, German pincers close around the Soviet armies in the Barvenkovo bulge."
+      },
+      {
+        "date": "1942-05-25",
+        "text": "In Delhi, General Stilwell tells reporters: 'I claim we got a hell of a beating.'"
+      },
+      {
+        "date": "1942-05-26",
+        "text": "Eden and Molotov sign the Anglo-Soviet Treaty of Alliance in London. Rommel opens his offensive against the Gazala line."
+      },
+      {
+        "date": "1942-05-27",
+        "text": "Jozef Gabčík and Jan Kubiš attack Reinhard Heydrich's car in Prague. Free French troops at Bir Hakeim repulse an Italian armoured attack. The damaged Yorktown reaches Pearl Harbor for emergency repairs."
+      },
+      {
+        "date": "1942-05-28",
+        "text": "The Kharkov encirclement battle ends in catastrophe for the Red Army. Nimitz issues his 'calculated risk' instructions, and US carriers begin sailing for Midway."
+      },
+      {
+        "date": "1942-05-29",
+        "text": "The Germans order Jews in occupied France to wear the yellow star from 7 June. Molotov arrives in Washington."
+      },
+      {
+        "date": "1942-05-30",
+        "text": "Operation Millennium: 1,047 RAF bombers are sent against Cologne on the night of 30–31 May. At Diego Suarez, a Japanese midget submarine damages the battleship Ramillies."
+      },
+      {
+        "date": "1942-05-31",
+        "text": "Japanese midget submarines attack Sydney Harbour and sink the depot ship Kuttabul, killing 21 sailors. The Luftwaffe bombs Canterbury."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Corregidor Falls, the Coral Sea Holds",
+        "paragraphs": [
+          "Corregidor, a tadpole-shaped island guarding the mouth of Manila Bay, was honeycombed with tunnels; the largest, Malinta, sheltered the headquarters, a hospital and thousands of people. After Bataan fell, Japanese artillery on the peninsula pounded the island without pause, and by early May most of its guns were wrecked and water was running short. On the night of 5–6 May Japanese troops crossed the narrow channel and landed near the island's tail. They suffered heavy losses, but they got tanks ashore.",
+          "On 6 May, fearing a massacre of the wounded and the nurses in Malinta Tunnel, General Wainwright surrendered. His last message to Roosevelt spoke of surrender 'with broken heart and head bowed in sadness but not in shame'. The Japanese forced him to broadcast an order for all American and Filipino forces in the Philippines to lay down their arms; most units in the southern islands obeyed over the following weeks, but many Filipino soldiers slipped away into the hills to join the growing guerrilla movement. Some 11,000 to 13,000 defenders went into captivity.",
+          "Japan's next goal was Port Moresby on the south coast of New Guinea, from which its aircraft could dominate northern Australia and the Coral Sea. Operation MO sent an invasion convoy around the eastern tip of New Guinea, covered by the light carrier Shōhō and a striking force built around the big carriers Shōkaku and Zuikaku. American codebreakers had read enough of the Japanese naval code to warn Admiral Nimitz, who sent Rear-Admiral Frank Jack Fletcher with the carriers Lexington and Yorktown to stop them.",
+          "The battle, fought from 4 to 8 May, was the first in history in which the opposing fleets never came within sight of each other: all the fighting was done by aircraft. On 7 May American planes found and sank Shōhō, prompting Lieutenant-Commander Robert Dixon's famous radio call, 'Scratch one flattop!' Japanese aircraft, meanwhile, mistook an American oiler and its escorting destroyer for a carrier and sank both. On 8 May the two carrier forces finally found each other. Bombs badly damaged Shōkaku, while Japanese torpedoes and bombs struck Lexington, which was later wrecked by internal explosions and had to be abandoned and sunk. Yorktown was damaged too.",
+          "In ships sunk, Japan had the better of the exchange. Strategically, however, the Coral Sea was an Allied victory. The Japanese commander, Admiral Inoue Shigeyoshi, called off the invasion of Port Moresby, the first time Japan's southward advance had been stopped. Shōkaku needed months of repairs, and Zuikaku had lost so many aircraft and pilots that neither carrier could join the attack on Midway a month later. Yorktown, by contrast, limped into Pearl Harbor on 27 May and was patched up in about three days."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Burma Lost, China Punished",
+        "paragraphs": [
+          "In Burma the retreat became a race against the monsoon. Mandalay fell on 1 May. General Slim's Burma Corps fell back north-west through the jungle to the Chindwin river and on towards India, destroying or abandoning most of its tanks, guns and vehicles. The last troops reached the Indian frontier near Imphal around 20 May, just as the rains began. They had retreated about 1,500 kilometres in one of the longest fighting withdrawals in British military history, exhausted and ravaged by malaria, but still an army.",
+          "The civilian exodus was a tragedy of its own. Hundreds of thousands of Indians, along with Anglo-Burmese and Chinese refugees, trekked towards India over mountain paths; tens of thousands are thought to have died of hunger, cholera and malaria on the way. Stilwell, refusing to be flown out, led a party of about a hundred people on foot through the jungle to India, and in Delhi on 25 May told reporters bluntly: 'I claim we got a hell of a beating.' Several Chinese divisions retreated through the wild Hukawng valley and lost thousands of men to disease and starvation.",
+          "China was now almost completely cut off by land. The only remaining route for supplies was by air, over the eastern Himalayas from Assam to Kunming, the route pilots called 'the Hump', and in 1942 only a trickle of cargo got through. Meanwhile Japan punished the Chinese for sheltering Doolittle's airmen. From 15 May, Japanese armies advanced into Zhejiang and Jiangxi provinces, destroying the airfields the Americans had hoped to use and devastating the towns and villages that had helped the fliers. Chinese estimates put the number of civilians killed during the campaign at around 250,000.",
+          "Across occupied China, the Japanese army also intensified its 'mopping-up' campaigns against the Communist base areas in the north, which the Communists called the 'Three Alls' policy: 'kill all, burn all, loot all'. In May a massive sweep struck the central Hebei plain, where villagers had dug networks of tunnels to hide from raids. Chiang Kai-shek's government, meanwhile, felt increasingly let down by its allies, whose promised aid was failing to arrive and who seemed to value China mainly as a place to tie down Japanese troops."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kerch and Kharkov: Disaster in the South",
+        "paragraphs": [
+          "Before launching their summer offensive, the Germans cleared their flanks. On 8 May General Erich von Manstein's 11th Army, heavily supported by the Luftwaffe's VIII Air Corps, attacked the three Soviet armies crowded onto the Kerch peninsula. Instead of hitting the strongest part of the Soviet line, the Germans broke through near the southern coast, where the defences were weaker, and swung north. The Crimean Front, poorly led by General Dmitry Kozlov and the political commissar Lev Mekhlis, collapsed within days.",
+          "By 19 May it was over. The Germans claimed some 170,000 prisoners and huge quantities of weapons; only part of the Soviet force escaped across the narrow Kerch Strait to the Taman peninsula. Stalin blamed Mekhlis and Kozlov and demoted them. Some Soviet soldiers and civilians took refuge in the vast limestone quarries of Adzhimushkay near Kerch and held out underground for months. With the peninsula in German hands, Manstein could turn all his strength against Sevastopol.",
+          "On 12 May, Marshal Semyon Timoshenko's Southwestern Front launched its own offensive to recapture Kharkov, attacking from the Barvenkovo bulge south of the city and from the Volchansk area to the north-east. At first the attack went well, and Soviet tanks broke into the German rear areas. But Soviet intelligence had failed to detect that the Germans had massed strong forces south of the bulge for their own planned attack, Operation Fridericus.",
+          "On 17 May General Ewald von Kleist's army group struck the southern side of the bulge, while other German forces pushed from the north. Timoshenko and his political commissar, Nikita Khrushchev, asked to halt the offensive; according to Khrushchev's later account, Stalin refused. By 22–23 May the German pincers had closed behind three Soviet armies. Desperate attempts to break out continued for days, and several Soviet generals were killed in the pocket.",
+          "When the fighting ended on 28 May, the Red Army had lost more than a quarter of a million men, and the Germans claimed about 240,000 prisoners. It was one of the worst Soviet defeats of the war. The disaster tore a hole in the southern front just as Germany was about to launch its main summer offensive, and the soldiers who escaped the pocket carried with them a bitter sense that their commanders had squandered their sacrifice."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Malta Breathes, Rommel Strikes at Gazala",
+        "paragraphs": [
+          "In the Mediterranean the balance shifted slightly. On 9 May the carriers USS Wasp and HMS Eagle flew some 60 more Spitfires to Malta. This time the ground crews were ready, and the fighters were refuelled and back in the air before German bombers could catch them on the ground; the fast minelayer Welshman ran into Grand Harbour with urgent stores. Within days the Luftwaffe's losses over the island rose sharply, and Kesselring, believing Malta neutralised, began moving aircraft to other fronts. The island had survived its worst month, though its people remained close to starvation.",
+          "In Libya both sides had spent the spring building up their forces. The British Eighth Army held the Gazala line, a chain of fortified 'boxes' protected by vast minefields and running some 70 kilometres south from the coast to the desert outpost of Bir Hakeim. It had more tanks than Rommel, including the new American-built Grant, but its armour was dispersed and its commanders divided. On the afternoon of 26 May Rommel opened his offensive with a feint against the northern part of the line, then that night led his armour in a wide sweep around Bir Hakeim into the British rear.",
+          "The fighting that followed was confused and savage. The British counter-attacked piecemeal, and Rommel's panzers, short of fuel and water, were at one point in serious danger. He pulled them back into a defensive position behind the British minefields that became known as 'the Cauldron', and at the start of June opened a supply route through the minefields by destroying the isolated box held by the British 150th Brigade. At the southern end of the line, the 1st Free French Brigade under General Marie-Pierre Koenig, made up of Foreign Legionnaires, colonial troops from Africa and the Pacific and volunteers from many nations, held Bir Hakeim and on 27 May beat off an attack by the Italian Ariete armoured division with heavy losses to the attackers.",
+          "Far to the south, Britain moved to secure the sea route to India. On 5 May British forces landed near Diego Suarez, the harbour at the northern tip of Vichy-ruled Madagascar, fearing that the Japanese might use it as a submarine base. The Vichy garrison surrendered on 7 May after sharp fighting. The fear was not groundless: on 30 May a Japanese midget submarine slipped into the harbour and damaged the battleship Ramillies. The rest of the island would be occupied later in the year."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Prague: The Attack on Heydrich",
+        "paragraphs": [
+          "Reinhard Heydrich, head of the Reich Security Main Office and chief organiser of the 'Final Solution', had also governed the Protectorate of Bohemia and Moravia since September 1941 as acting Reich Protector. He combined terror, with hundreds of executions in his first weeks, with calculated rewards, such as extra rations for workers in the arms factories, to keep Czech industry working for Germany. By the spring of 1942 the Czech resistance had been badly weakened.",
+          "The Czechoslovak government-in-exile in London, led by President Edvard Beneš, wanted to show the Allies that the Czechs were still fighting. With the help of Britain's Special Operations Executive, two soldiers of the Czechoslovak army in exile, the Slovak Jozef Gabčík and the Czech Jan Kubiš, were parachuted into the Protectorate at the end of December 1941 for Operation Anthropoid: the assassination of Heydrich. Members of the local resistance hid and supported them for months, at the risk of their own lives and their families'.",
+          "On the morning of 27 May Heydrich was driven, as usual without an escort, in an open car from his country residence to Prague Castle. At a sharp bend in the suburb of Libeň, where the car had to slow down, Gabčík stepped out to fire, but his gun jammed. Kubiš threw a bomb, which exploded against the car and wounded Heydrich. Both attackers escaped in the confusion. Heydrich was taken to hospital; at first he seemed likely to recover, but his wounds became infected.",
+          "Hitler was enraged. Martial law was declared across the Protectorate, a huge reward was offered, and thousands of people were arrested; anyone found to have helped the attackers faced death along with their families. Heydrich died on 4 June. He was the most senior Nazi leader to be assassinated during the war, and his death unleashed a wave of reprisals in June that culminated in the destruction of the village of Lidice."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Sobibór, the Yellow Star and the Bund Report",
+        "paragraphs": [
+          "The machinery of deportation expanded steadily. Early in May the Sobibór death camp, in the forests of the Lublin district near the Bug river, began murdering Jews brought from the surrounding ghettos and from the transit ghettos to which Jews from Germany, Austria, the Protectorate and Slovakia had been sent. In the annexed Warthegau, deportations from the Łódź ghetto to Chełmno continued, and in May the Germans began deporting the Jews who had been sent to Łódź from Germany, Vienna, Prague and Luxembourg the previous autumn.",
+          "In Western Europe the Jews were marked out. From 3 May, Jews in the occupied Netherlands had to wear a yellow star, and on 29 May the German authorities ordered the same for Jews in occupied France from 7 June. In Berlin, on 18 May, a small group of young Jewish communists led by Herbert Baum set fire to an anti-Soviet propaganda exhibition. Most of the group were caught and later executed, and in reprisal the Nazis arrested some 500 Berlin Jews and murdered about half of them.",
+          "Word of the killing was beginning to reach the outside world. In May the Jewish Labour Bund in the Warsaw ghetto sent a report through the Polish underground to the Polish government-in-exile in London. It described the mass murder of Jews town by town across occupied Poland, including the killings at Chełmno, and estimated that some 700,000 Polish Jews had already been murdered. The report reached London at the end of the month; in June it would be broadcast by the BBC and published in the British press."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "The Thousand-Bomber Raid",
+        "paragraphs": [
+          "Arthur Harris needed a spectacular success. Bomber Command's critics in the Admiralty and elsewhere wanted its aircraft sent to hunt U-boats or to the Middle East, and his front-line force numbered only about 400 bombers. Harris decided to gamble. By pulling in every aircraft he could find, including crews and planes from the training units, he assembled more than a thousand bombers for a single night's attack, a figure chosen as much for its effect on public opinion as for military reasons.",
+          "On the night of 30–31 May, 1,047 aircraft were sent against Cologne. To overwhelm the German night fighters and anti-aircraft defences, they flew in a concentrated 'bomber stream' and passed over the target in about 90 minutes, far faster than in earlier raids. Guided by the Gee navigation system and by the fires started by the first waves, some 870 crews reported bombing the city.",
+          "The results shocked both sides. Large parts of Cologne burned; about 470 people were killed, more than 5,000 injured and some 45,000 left homeless. The RAF lost 41 aircraft, a rate of under 4 per cent, which Harris considered acceptable. The British press celebrated, and Churchill's government used the raid to show the Soviets and the Americans that Britain was taking the war to Germany.",
+          "The Thousand-Bomber Raid could not yet be repeated regularly. Raids of similar size on Essen and Bremen in June were far less effective, and the training units could not be used every week without harming the future of the force. But Cologne secured Bomber Command's future. It showed what mass bombing could do, and it foreshadowed the far greater destruction to come once the four-engined bombers and the American air forces arrived in strength."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Molotov's Journey: A Treaty and a Promise",
+        "paragraphs": [
+          "On 20 May Vyacheslav Molotov, the Soviet foreign minister, arrived in Britain after a dangerous flight over German-occupied Europe. He wanted two things: a treaty recognising the Soviet frontiers of June 1941, and a firm promise of a second front in 1942. The British would not sign away the Baltic states and eastern Poland in the face of American opposition. Anthony Eden proposed instead a straightforward twenty-year alliance with no territorial clauses, and after consulting Stalin, Molotov accepted.",
+          "The Anglo-Soviet Treaty of Alliance, signed in London on 26 May, bound the two countries to fight together against Germany and its allies, not to make a separate peace, and to cooperate for twenty years after the war. Molotov then flew on to Washington, arriving on 29 May. Roosevelt, eager to keep the Soviet Union fighting, told him that the Americans expected to form a second front that year, and a statement published in June spoke of 'full understanding' on the urgent task of creating a second front in Europe in 1942. It was a promise the Western Allies would not keep.",
+          "The war also drew in new belligerents. After U-boats sank two Mexican tankers off Florida, Mexico declared war on the Axis powers on 22 May. It became a valuable ally, supplying raw materials and, later, workers for American farms and railways, and eventually sending a fighter squadron to the Pacific. Brazil, whose merchant ships were also being sunk, would follow in August.",
+          "At home, Americans adjusted to rationing. Sugar rationing began in early May, and on 15 May petrol was rationed in 17 eastern states, where U-boat attacks on tankers had caused shortages; motorists received windscreen stickers showing their allowance. The same month Congress created the Women's Army Auxiliary Corps, opening the army to women volunteers for non-combat duties, while millions of women were entering factories and offices. The American war economy was beginning to hit its stride."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Unease over London and Kharkov",
+      "paragraphs": [
+        "Molotov's visit to London was followed closely in Ankara. Turkish leaders had long feared that Britain might pay for Soviet cooperation with concessions at Turkey's expense, above all on the Straits, which Moscow had coveted for generations. The treaty signed on 26 May contained no territorial clauses, which reassured Ankara only in part. Foreign Minister Şükrü Saracoğlu and the ministry's secretary-general, Numan Menemencioğlu, were convinced that a victorious Soviet Union would one day press its claims on Turkey.",
+        "At the same time, the German victories at Kerch and Kharkov brought the war closer to Turkey's eastern frontier. Once the Crimea was cleared, German forces would stand just across the Black Sea, and the summer offensive towards the Caucasus was an open secret. Some Turkish nationalists, dreaming of the Turkic peoples of the Caucasus and Central Asia, followed the German advance with hope; the government, wary of adventures that had ruined the Ottoman Empire in the last war, kept them at arm's length. Von Papen, sensing a favourable moment, pressed Ankara to lean further towards Berlin.",
+        "Everyday life grew harder. In the weeks before the new harvest, food was scarcest and prices highest; civil servants and workers on fixed wages found their salaries worth a fraction of their pre-war value, while merchants who hoarded goods grew rich. The strains of mobilisation, rationing and the black market were eroding public trust in the single-party government, and they would soon push it towards drastic and discriminatory measures to raise money."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "With broken heart and head bowed in sadness but not in shame I report to Your Excellency that today I must arrange terms for the surrender of the fortified islands of Manila Bay… There is a limit of human endurance and that limit has long since been passed.",
+        "speaker": "Jonathan M. Wainwright",
+        "role": "Commander of US forces in the Philippines",
+        "date": "1942-05-06",
+        "context": "Last message to President Roosevelt from Corregidor.",
+        "sourceIds": [
+          "g06-085",
+          "g06-065"
+        ]
+      },
+      {
+        "quote": "Scratch one flattop!",
+        "speaker": "Robert E. Dixon",
+        "role": "Lieutenant-Commander, US Navy dive-bomber squadron leader from USS Lexington",
+        "date": "1942-05-07",
+        "context": "Radio report after American aircraft sank the Japanese light carrier Shōhō in the Coral Sea.",
+        "sourceIds": [
+          "g06-069",
+          "g06-063"
+        ]
+      },
+      {
+        "quote": "I claim we got a hell of a beating. We got run out of Burma and it is as humiliating as hell. I think we ought to find out what caused it, go back and retake it.",
+        "speaker": "Joseph Stilwell",
+        "role": "US general commanding Chinese armies in Burma",
+        "date": "1942-05-25",
+        "context": "Press conference in Delhi after walking out of Burma through the jungle.",
+        "sourceIds": [
+          "g06-079"
+        ]
+      },
+      {
+        "quote": "You have an opportunity, therefore, to strike a blow at the enemy which will resound, not only throughout Germany, but throughout the world… Let him have it—right on the chin.",
+        "speaker": "Arthur Harris",
+        "role": "Air Marshal, Commander-in-Chief of RAF Bomber Command",
+        "date": "1942-05-30",
+        "context": "Message read to the crews before the Thousand-Bomber Raid on Cologne.",
+        "sourceIds": [
+          "g06-108",
+          "g06-105"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "Kharkov 1942: Anatomy of a Military Disaster Through Soviet Eyes (1998)",
+        "point": "Glantz shows that the Kharkov offensive failed because Soviet commanders overrated their own strength, missed the German build-up on their flank and, with Stalin's approval, refused to halt in time. The destruction of so many Soviet armies in the south left the road open for the German advance to the Volga and the Caucasus.",
+        "sourceIds": [
+          "g06-047"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Pacific Crucible (2012)",
+        "point": "Toll describes the Coral Sea as a tactical draw but a strategic American victory: the Japanese sank more tonnage, but for the first time an invasion was turned back, and two of Japan's best carriers, one damaged and the other stripped of aircraft, were unable to take part in the Battle of Midway a month later.",
+        "sourceIds": [
+          "g06-063"
+        ]
+      },
+      {
+        "historian": "Robert Gerwarth",
+        "work": "Hitler's Hangman: The Life of Heydrich (2011)",
+        "point": "Gerwarth explains that the Czechoslovak government-in-exile ordered the attack partly to prove to the Allies that the Czechs were resisting. It succeeded in killing one of the principal architects of the Holocaust, but the reprisals that followed were among the most brutal of the occupation.",
+        "sourceIds": [
+          "g06-109"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War (2013)",
+        "point": "Overy argues that the Cologne raid was above all a political and propaganda success that secured Bomber Command's future at a moment when its critics wanted aircraft diverted elsewhere; the damage to Cologne's industry was repaired surprisingly quickly.",
+        "sourceIds": [
+          "g06-102"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1,047",
+        "label": "RAF bombers sent against Cologne on 30–31 May; 41 were lost, about 470 people were killed on the ground and some 45,000 were left homeless"
+      },
+      {
+        "value": "≈ 240,000",
+        "label": "Soviet prisoners claimed by the Germans after the Kharkov encirclement; total Soviet losses exceeded a quarter of a million"
+      },
+      {
+        "value": "≈ 170,000",
+        "label": "Soviet prisoners claimed by the Germans on the Kerch peninsula (8–19 May)"
+      },
+      {
+        "value": "≈ 11,000–13,000",
+        "label": "American and Filipino defenders captured on Corregidor on 6 May"
+      },
+      {
+        "value": "2",
+        "label": "carriers sunk at Coral Sea, USS Lexington and Japan's Shōhō, in the first battle fought entirely by carrier aircraft"
+      },
+      {
+        "value": "≈ 250,000",
+        "label": "Chinese civilians killed in the Japanese reprisal campaign in Zhejiang and Jiangxi (Chinese estimate)"
+      },
+      {
+        "value": "20 years",
+        "label": "duration of the Anglo-Soviet Treaty of Alliance signed on 26 May"
+      }
+    ],
+    "whyItMatters": "May 1942 showed both the reach and the limits of Axis power. At the Coral Sea, Japan's run of easy victories ended: its invasion of Port Moresby was turned back, and two of its best carriers would be missing at Midway. In the East, Kerch and Kharkov destroyed the Red Army's strength in the south and opened the road to the Volga and the Caucasus, setting the stage for Stalingrad. The Anglo-Soviet treaty and Molotov's talks bound the alliance more tightly, but also raised Soviet hopes of a second front in 1942 that would not be met. The Cologne raid revealed Britain's growing power to devastate German cities, and the attack on Heydrich proved that occupied peoples could strike back, at a terrible price."
+  },
+  "tr": {
+    "title": "Mercan Denizi, Harkov ve Prag",
+    "dek": "Uçak gemileri birbirini hiç görmeden ilk muharebelerini yaptı, Corregidor düştü, Kızıl Ordu Kerç'te ve Harkov'da felakete uğradı, Rommel Gazala'da saldırdı, Çek ajanlar Heydrich'e suikast düzenledi ve bin bombardıman uçağı Köln'ü vurdu.",
+    "summary": [
+      "Mayıs 1942, her cephede ağır darbelerin ayı oldu. Pasifik'te Amerikalıların Filipinler'deki son kalesi Corregidor 6 Mayıs'ta teslim oldu. Ama birkaç gün sonra Mercan Denizi Muharebesi'nde Amerikan uçak gemileri, Yeni Gine'deki Port Moresby'ye yönelen bir Japon çıkarma kuvvetini geri dönmeye zorladı. Bu, karşı karşıya gelen filoların birbirini hiç görmediği, tarihteki ilk deniz muharebesiydi ve Japonya'nın güneye ilerleyişi ilk kez durdurulmuştu. Birmanya'da Müttefik orduları Hindistan'a çekilmeyi tamamladı; Çin'de ise Japonlar Doolittle Akını'nın intikamını vahşice aldı. İngilizler Madagaskar'daki Vichy deniz üssü Diego Suarez'i ele geçirdi. Corregidor'un düşmesiyle Filipinler'deki örgütlü Amerikan direnişi sona erdi; ama dağlarda bir gerilla savaşı başladı.",
+      "Doğu'da Almanlar önce Kerç Yarımadası'ndaki Sovyet kuvvetlerini ezdi, ardından Harkov'un güneyinde Mareşal Timoşenko'nun ordularını kuşatarak yüz binlerce esir aldı ve yaz taarruzunun yolunu açtı. Libya'da Rommel 26 Mayıs'ta Gazala hattına saldırdı. Aynı gün İngiltere ve Sovyetler Birliği Londra'da yirmi yıllık bir ittifak antlaşması imzaladı; Molotov ikinci cephe için baskı yapmak üzere Washington'a geçti. 27 Mayıs'ta İngiltere'den gönderilen Çek paraşütçüler Prag'da Reinhard Heydrich'e saldırdı. 30–31 Mayıs gecesi binden fazla RAF bombardıman uçağı Köln'ü vurdu. Türkiye'de ise Almanların Kafkasya'ya yaklaşan zaferleri ve İngiliz-Sovyet görüşmeleri derin bir tedirginlikle izlendi. Ay sonunda, kod kırıcılarının uyarısını alan Amerikan uçak gemileri çoktan Midway'e doğru yola çıkmıştı."
+    ],
+    "keyDates": [
+      {
+        "date": "1942-05-01",
+        "text": "Japon birlikleri Birmanya'nın eski kraliyet başkenti Mandalay'a girer."
+      },
+      {
+        "date": "1942-05-03",
+        "text": "Japon kuvvetleri Solomon Adaları'ndaki Tulagi'yi işgal eder. İşgal altındaki Hollanda'da Yahudiler sarı yıldız takmaya zorlanır."
+      },
+      {
+        "date": "1942-05-05",
+        "text": "Ironclad Harekâtı: İngiliz kuvvetleri Vichy yönetimindeki Madagaskar'da Diego Suarez'e çıkar. O gece Japon birlikleri Corregidor'a çıkarma yapar."
+      },
+      {
+        "date": "1942-05-06",
+        "text": "General Jonathan Wainwright Corregidor'u teslim eder; 11.000 ile 13.000 arasında savunucu esir düşer."
+      },
+      {
+        "date": "1942-05-07",
+        "text": "Mercan Denizi: ABD uçak gemisi uçakları hafif uçak gemisi Shōhō'yu batırır. Diego Suarez'deki Vichy garnizonu teslim olur. Lord Gort, Sir William Dobbie'nin yerine Malta valisi olur."
+      },
+      {
+        "date": "1942-05-08",
+        "text": "Lexington uçak gemisi kaybedilir, Yorktown hasar görür; ama Japonların Port Moresby çıkarması iptal edilir. Kırım'da Manstein, Kerç Yarımadası'na karşı Trappenjagd (Toy Kuşu Avı) Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1942-05-09",
+        "text": "USS Wasp ve HMS Eagle uçak gemileri Malta'ya 60 kadar Spitfire uçurur; bu kez uçaklar hızla yakıt alıp yeniden havalanır."
+      },
+      {
+        "date": "1942-05-12",
+        "text": "Mareşal Timoşenko, Harkov'u geri almak için Sovyet taarruzunu başlatır."
+      },
+      {
+        "date": "1942-05-14",
+        "text": "Bir U-botu Florida açıklarında Meksika tankeri Potrero del Llano'yu batırır; bu, Meksika'yı savaşa iter."
+      },
+      {
+        "date": "1942-05-15",
+        "text": "Japon ordusu, Doolittle Akını'nın intikamını almak için Çin'de Zhejiang–Jiangxi harekâtını başlatır. ABD'nin 17 doğu eyaletinde benzin karneye bağlanır."
+      },
+      {
+        "date": "1942-05-17",
+        "text": "Alman kuvvetleri Harkov'un güneyindeki Sovyet çıkıntısının güney kanadına saldırır."
+      },
+      {
+        "date": "1942-05-18",
+        "text": "Berlin'de Herbert Baum önderliğindeki Yahudi-komünist bir direniş grubu, Sovyet karşıtı bir propaganda sergisini ateşe verir; misilleme olarak 500 kadar Berlinli Yahudi tutuklanır ve yaklaşık yarısı katledilir."
+      },
+      {
+        "date": "1942-05-19",
+        "text": "Kerç Yarımadası'ndaki muharebe sona erer; Almanlar 170.000 kadar esir aldıklarını ileri sürer."
+      },
+      {
+        "date": "1942-05-20",
+        "text": "Birmanya Kolordusu'nun son birlikleri Hindistan'a ulaşır. Sovyet Dışişleri Bakanı Vyaçeslav Molotov İngiltere'ye gelir."
+      },
+      {
+        "date": "1942-05-22",
+        "text": "Meksika Mihver Devletleri'ne savaş ilan eder. Harkov'un güneyinde Alman kıskacı, Barvenkovo çıkıntısındaki Sovyet orduları üzerinde kapanır."
+      },
+      {
+        "date": "1942-05-25",
+        "text": "General Stilwell Delhi'de gazetecilere 'Bence feci bir dayak yedik' der."
+      },
+      {
+        "date": "1942-05-26",
+        "text": "Eden ve Molotov, Londra'da İngiliz-Sovyet İttifak Antlaşması'nı imzalar. Rommel, Gazala hattına karşı taarruzunu başlatır."
+      },
+      {
+        "date": "1942-05-27",
+        "text": "Jozef Gabčík ve Jan Kubiš, Prag'da Reinhard Heydrich'in arabasına saldırır. Bir Hakeim'deki Özgür Fransız birlikleri bir İtalyan zırhlı saldırısını püskürtür. Hasarlı Yorktown acil onarım için Pearl Harbor'a varır."
+      },
+      {
+        "date": "1942-05-28",
+        "text": "Harkov kuşatma muharebesi Kızıl Ordu için bir felaketle sona erer. Nimitz 'hesaplı risk' talimatını verir ve ABD uçak gemileri Midway'e doğru yola çıkmaya başlar."
+      },
+      {
+        "date": "1942-05-29",
+        "text": "Almanlar, işgal altındaki Fransa'da Yahudilerin 7 Haziran'dan itibaren sarı yıldız takmasını emreder. Molotov Washington'a varır."
+      },
+      {
+        "date": "1942-05-30",
+        "text": "Millennium Harekâtı: 30–31 Mayıs gecesi 1.047 RAF bombardıman uçağı Köln'e gönderilir. Diego Suarez'de bir Japon cep denizaltısı Ramillies zırhlısını hasara uğratır."
+      },
+      {
+        "date": "1942-05-31",
+        "text": "Japon cep denizaltıları Sidney Limanı'na saldırır ve Kuttabul depo gemisini batırarak 21 denizciyi öldürür. Luftwaffe Canterbury'yi bombalar."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "pacific",
+        "heading": "Corregidor Düşüyor, Mercan Denizi Direniyor",
+        "paragraphs": [
+          "Manila Körfezi'nin girişini koruyan, iribaş biçimindeki Corregidor adası tünellerle delik deşik edilmişti; bunların en büyüğü olan Malinta tüneli karargâhı, bir hastaneyi ve binlerce insanı barındırıyordu. Bataan'ın düşüşünden sonra yarımadadaki Japon topçusu adayı durmaksızın dövdü; mayıs başına gelindiğinde adanın toplarının çoğu tahrip olmuş, su azalmıştı. 5–6 Mayıs gecesi Japon birlikleri dar kanalı geçerek adanın kuyruk kısmına çıktı. Ağır kayıplar verdiler, ama karaya tank çıkarmayı başardılar.",
+          "6 Mayıs'ta Malinta tünelindeki yaralıların ve hemşirelerin katledilmesinden korkan General Wainwright teslim oldu. Roosevelt'e gönderdiği son mesajda teslimiyetten 'kırık bir kalple, üzüntüyle ama utançla değil, başı önünde' söz ediyordu. Japonlar onu, Filipinler'deki bütün Amerikan ve Filipin kuvvetlerine silah bırakma emri veren bir radyo konuşması yapmaya zorladı. Güney adalarındaki birliklerin çoğu sonraki haftalarda bu emre uydu; ama pek çok Filipinli asker, büyüyen gerilla hareketine katılmak için dağlara kaçtı. 11.000 ile 13.000 arasında savunucu esir düştü.",
+          "Japonya'nın sıradaki hedefi, uçaklarının Kuzey Avustralya'ya ve Mercan Denizi'ne hâkim olabileceği, Yeni Gine'nin güney kıyısındaki Port Moresby'ydi. MO Harekâtı kapsamında bir çıkarma konvoyu, hafif uçak gemisi Shōhō'nun ve büyük uçak gemileri Shōkaku ile Zuikaku'nun oluşturduğu bir vurucu kuvvetin koruması altında Yeni Gine'nin doğu ucunu dolanmak üzere yola çıktı. Japon deniz şifresinin yeterince büyük bir kısmını çözmüş olan Amerikalı kod kırıcılar Amiral Nimitz'i uyardı; Nimitz de onları durdurmak için Tuğamiral Frank Jack Fletcher'ı Lexington ve Yorktown uçak gemileriyle gönderdi.",
+          "4–8 Mayıs arasında yapılan muharebe, karşı karşıya gelen filoların birbirini hiç görmediği, tarihteki ilk deniz muharebesiydi: bütün çarpışma uçaklarla yapıldı. 7 Mayıs'ta Amerikan uçakları Shōhō'yu bulup batırdı; Yarbay Robert Dixon'ın ünlü telsiz çağrısı da o an geldi: 'Bir uçak gemisi eksildi!' Bu arada Japon uçakları bir Amerikan tankerini ve ona eşlik eden muhribi uçak gemisi sanarak ikisini de batırdı. 8 Mayıs'ta iki uçak gemisi kuvveti sonunda birbirini buldu. Bombalar Shōkaku'yu ağır hasara uğrattı; Japon torpidoları ve bombaları da Lexington'ı vurdu. Lexington daha sonra iç patlamalarla harap oldu, terk edilip batırılmak zorunda kalındı. Yorktown da hasar gördü.",
+          "Batırılan gemiler açısından Japonya daha kârlı çıktı. Ancak stratejik açıdan Mercan Denizi bir Müttefik zaferiydi. Japon komutanı Amiral Inoue Şigeyoşi Port Moresby çıkarmasını iptal etti; Japonya'nın güneye ilerleyişi ilk kez durdurulmuştu. Shōkaku'nun aylarca onarım görmesi gerekiyordu; Zuikaku ise o kadar çok uçak ve pilot kaybetmişti ki iki uçak gemisi de bir ay sonraki Midway saldırısına katılamadı. Yorktown ise 27 Mayıs'ta yara bere içinde Pearl Harbor'a ulaştı ve yaklaşık üç günde yamanarak yeniden denize açıldı."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Birmanya Kaybediliyor, Çin Cezalandırılıyor",
+        "paragraphs": [
+          "Birmanya'da geri çekilme muson yağmurlarına karşı bir yarışa dönüştü. Mandalay 1 Mayıs'ta düştü. General Slim'in Birmanya Kolordusu, tanklarının, toplarının ve araçlarının çoğunu tahrip ederek ya da geride bırakarak ormanların içinden kuzeybatıya, Chindwin Nehri'ne ve oradan Hindistan'a doğru çekildi. Son birlikler, yağmurlar başladığı sırada, 20 Mayıs dolaylarında İmphal yakınlarındaki Hindistan sınırına ulaştı. Yaklaşık 1.500 kilometre geri çekilmişlerdi; bu, İngiliz askerî tarihinin en uzun çarpışarak geri çekilmelerinden biriydi. Bitkin düşmüş ve sıtmayla kırılmışlardı ama hâlâ bir orduydular.",
+          "Sivillerin göçü başlı başına bir trajediydi. Yüz binlerce Hintli, Anglo-Birmanyalı ve Çinli mülteci dağ yollarından Hindistan'a doğru yürüdü; yolda on binlercesinin açlık, kolera ve sıtmadan öldüğü tahmin ediliyor. Uçakla çıkarılmayı reddeden Stilwell, yüz kişilik bir grubu yaya olarak ormanların içinden Hindistan'a götürdü ve 25 Mayıs'ta Delhi'de gazetecilere açık açık 'Bence feci bir dayak yedik' dedi. Bazı Çin tümenleri vahşi Hukawng vadisinden geri çekildi ve hastalık ile açlık yüzünden binlerce asker kaybetti.",
+          "Çin'in kara bağlantısı artık neredeyse tamamen kesilmişti. İkmal için geriye yalnızca hava yolu kalmıştı: Assam'dan Kunming'e, pilotların 'Hörgüç' (the Hump) dediği doğu Himalayalar üzerinden uçmak. 1942'de bu yoldan ancak damla damla yük ulaşabildi. Bu arada Japonya, Doolittle'ın havacılarına sığınak sağladıkları için Çinlileri cezalandırdı. 15 Mayıs'tan itibaren Japon orduları Zhejiang ve Jiangxi eyaletlerine ilerleyerek Amerikalıların kullanmayı umduğu havaalanlarını yok etti ve havacılara yardım eden kasaba ve köyleri harap etti. Çin tahminlerine göre harekât sırasında öldürülen sivillerin sayısı 250.000 civarındadır.",
+          "İşgal altındaki Çin'in her yanında Japon ordusu, kuzeydeki Komünist üs bölgelerine yönelik 'temizlik' harekâtlarını da yoğunlaştırdı; Komünistler bu politikayı 'Üç Hepsi' diye adlandırıyordu: 'hepsini öldür, hepsini yak, hepsini yağmala'. Mayısta büyük bir tarama harekâtı, köylülerin baskınlardan saklanmak için tünel ağları kazdığı Hebei ovasının ortasını vurdu. Çan Kay-şek hükümeti ise vaat edilen yardımları bir türlü göndermeyen ve Çin'i esas olarak Japon askerlerini bağlayacak bir yer olarak gören müttefiklerince giderek daha fazla yüzüstü bırakıldığını hissediyordu."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Kerç ve Harkov: Güneyde Felaket",
+        "paragraphs": [
+          "Almanlar yaz taarruzunu başlatmadan önce kanatlarını temizledi. 8 Mayıs'ta General Erich von Manstein'ın Luftwaffe'nin 8. Hava Kolordusu tarafından güçlü biçimde desteklenen 11. Ordusu, Kerç Yarımadası'na sıkışmış üç Sovyet ordusuna saldırdı. Almanlar Sovyet hattının en güçlü kesimini vurmak yerine savunmanın zayıf olduğu güney kıyısına yakın bir noktadan yarma yaptı ve kuzeye döndü. General Dmitri Kozlov ile siyasi komiser Lev Mehlis'in kötü yönettiği Kırım Cephesi birkaç gün içinde çöktü.",
+          "19 Mayıs'ta her şey bitmişti. Almanlar 170.000 kadar esir ve çok büyük miktarda silah ele geçirdiklerini açıkladı; Sovyet kuvvetlerinin ancak bir kısmı dar Kerç Boğazı'ndan Taman Yarımadası'na kaçabildi. Stalin suçu Mehlis'e ve Kozlov'a yükleyerek onları rütbe ve görevlerinden düşürdü. Bazı Sovyet askerleri ve siviller Kerç yakınlarındaki Adjimuşkay'ın dev kireçtaşı ocaklarına sığınarak aylarca yeraltında direndi. Yarımadanın Almanların eline geçmesiyle Manstein bütün gücünü Sivastopol'a yöneltebilirdi.",
+          "12 Mayıs'ta Mareşal Semyon Timoşenko'nun Güneybatı Cephesi, Harkov'u geri almak için şehrin güneyindeki Barvenkovo çıkıntısından ve kuzeydoğudaki Volçansk bölgesinden kendi taarruzunu başlattı. Saldırı başta iyi gitti; Sovyet tankları Alman gerilerine daldı. Ama Sovyet istihbaratı, Almanların kendi planladıkları Fridericus Harekâtı için çıkıntının güneyinde güçlü kuvvetler topladığını fark edememişti.",
+          "17 Mayıs'ta General Ewald von Kleist'in ordu grubu çıkıntının güney yakasına saldırdı, başka Alman kuvvetleri de kuzeyden bastırdı. Timoşenko ve siyasi komiseri Nikita Kruşçev taarruzun durdurulmasını istedi; Kruşçev'in sonraki anlatımına göre Stalin bunu reddetti. 22–23 Mayıs'ta Alman kıskacı üç Sovyet ordusunun gerisinde kapanmıştı. Çemberi yarmak için umutsuz girişimler günlerce sürdü ve cepte birkaç Sovyet generali hayatını kaybetti.",
+          "Çarpışmalar 28 Mayıs'ta sona erdiğinde Kızıl Ordu çeyrek milyonu aşkın asker kaybetmişti; Almanlar 240.000 kadar esir aldıklarını ileri sürdü. Bu, savaşın en ağır Sovyet yenilgilerinden biriydi. Felaket, Almanya ana yaz taarruzunu başlatmak üzereyken güney cephesinde büyük bir gedik açtı; cepten kurtulabilen askerler de komutanlarının fedakârlıklarını heba ettiği yolunda acı bir duygu taşıyordu."
+        ]
+      },
+      {
+        "theater": "africa",
+        "heading": "Malta Nefes Alıyor, Rommel Gazala'da Saldırıyor",
+        "paragraphs": [
+          "Akdeniz'de denge biraz değişti. 9 Mayıs'ta USS Wasp ve HMS Eagle uçak gemileri Malta'ya 60 kadar Spitfire daha uçurdu. Bu kez yer ekipleri hazırdı; avcı uçakları Alman bombardıman uçakları onları yerde yakalayamadan yakıt alıp yeniden havalandı. Hızlı mayın gemisi Welshman da acil malzemelerle Büyük Liman'a girdi. Birkaç gün içinde Luftwaffe'nin ada üzerindeki kayıpları hızla arttı ve Malta'nın etkisiz hâle getirildiğine inanan Kesselring uçaklarını başka cephelere kaydırmaya başladı. Ada en kötü ayını atlatmıştı, ama halkı hâlâ açlığın eşiğindeydi.",
+          "Libya'da iki taraf da baharı kuvvetlerini güçlendirerek geçirmişti. İngiliz 8. Ordusu, kıyıdan güneye, çöldeki Bir Hakeim karakoluna kadar yaklaşık 70 kilometre uzanan ve geniş mayın tarlalarıyla korunan bir tahkimatlı 'kutular' zinciri olan Gazala hattını tutuyordu. Rommel'den daha fazla tankı vardı; bunların arasında Amerikan yapımı yeni Grant tankları da bulunuyordu. Ama zırhlı birlikleri dağınık, komutanları da bölünmüştü. 26 Mayıs öğleden sonra Rommel hattın kuzey kesimine bir aldatma saldırısıyla taarruzunu başlattı; o gece zırhlı birliklerini Bir Hakeim'in çevresinden geniş bir kavisle dolaştırarak İngilizlerin gerisine çıkardı.",
+          "Ardından gelen çarpışmalar karmaşık ve vahşiydi. İngilizler dağınık karşı saldırılar yaptı; yakıtı ve suyu azalan Rommel'in panzerleri bir ara ciddi tehlikeye düştü. Rommel onları İngiliz mayın tarlalarının gerisinde, 'Kazan' (the Cauldron) adıyla anılacak bir savunma mevziine çekti ve haziran başında İngiliz 150. Tugayı'nın tuttuğu yalıtılmış kutuyu yok ederek mayın tarlalarının içinden bir ikmal yolu açtı. Hattın güney ucunda ise General Marie-Pierre Koenig komutasındaki, Yabancı Lejyon askerlerinden, Afrika ve Pasifik'ten gelen sömürge birliklerinden ve pek çok ulustan gönüllüden oluşan 1. Özgür Fransız Tugayı Bir Hakeim'i tuttu ve 27 Mayıs'ta İtalyan Ariete zırhlı tümeninin saldırısını saldıranlara ağır kayıplar verdirerek püskürttü.",
+          "Çok daha güneyde İngiltere, Hindistan'a giden deniz yolunu güvence altına almak için harekete geçti. Japonların limanı bir denizaltı üssü olarak kullanabileceğinden korkan İngiliz kuvvetleri 5 Mayıs'ta Vichy yönetimindeki Madagaskar'ın kuzey ucundaki Diego Suarez limanı yakınlarına çıktı. Vichy garnizonu sert çarpışmalardan sonra 7 Mayıs'ta teslim oldu. Bu korku yersiz değildi: 30 Mayıs'ta bir Japon cep denizaltısı limana sızarak Ramillies zırhlısını hasara uğrattı. Adanın geri kalanı yılın ilerleyen aylarında işgal edilecekti."
+        ]
+      },
+      {
+        "theater": "resistance",
+        "heading": "Prag: Heydrich'e Saldırı",
+        "paragraphs": [
+          "Reich Güvenlik Ana Dairesi'nin şefi ve 'Nihai Çözüm'ün başlıca örgütleyicisi Reinhard Heydrich, Eylül 1941'den beri vekil Reich Koruyucusu olarak Bohemya-Moravya Himayesi'ni de yönetiyordu. Çek sanayisini Almanya için çalıştırmak amacıyla, ilk haftalarında yüzlerce idamı içeren terörü silah fabrikalarındaki işçilere ek tayın gibi hesaplı ödüllerle birleştirdi. 1942 baharına gelindiğinde Çek direnişi ağır biçimde zayıflamıştı.",
+          "Cumhurbaşkanı Edvard Beneš'in önderliğindeki Londra'daki Çekoslovak sürgün hükümeti, Müttefiklere Çeklerin hâlâ savaştığını göstermek istiyordu. İngiltere'nin Özel Harekât Yönetimi'nin (SOE) yardımıyla, sürgündeki Çekoslovak ordusunun iki askeri, Slovak Jozef Gabčík ile Çek Jan Kubiš, Heydrich'in öldürülmesini hedefleyen Anthropoid Harekâtı için Aralık 1941'in sonunda Himaye topraklarına paraşütle indirildi. Yerel direnişçiler kendi hayatlarını ve ailelerininkini tehlikeye atarak onları aylarca sakladı ve destekledi.",
+          "27 Mayıs sabahı Heydrich, her zamanki gibi korumasız ve üstü açık bir otomobille kırdaki konutundan Prag Kalesi'ne götürülüyordu. Aracın yavaşlamak zorunda kaldığı Libeň semtindeki keskin bir virajda Gabčík ateş etmek için öne çıktı, ama silahı tutukluk yaptı. Kubiš'in fırlattığı bomba otomobilin yanında patladı ve Heydrich'i yaraladı. İki saldırgan da kargaşada kaçmayı başardı. Heydrich hastaneye kaldırıldı; başta iyileşecek gibi görünüyordu, ama yaraları iltihaplandı.",
+          "Hitler öfkeden çılgına döndü. Bütün Himaye topraklarında sıkıyönetim ilan edildi, büyük bir ödül konuldu ve binlerce kişi tutuklandı; saldırganlara yardım ettiği anlaşılan herkesi aileleriyle birlikte ölüm bekliyordu. Heydrich 4 Haziran'da öldü. Savaş boyunca suikaste kurban giden en üst düzey Nazi yöneticisiydi; ölümü haziranda Lidice köyünün yok edilmesiyle doruğa ulaşacak bir misilleme dalgasını başlattı."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Sobibór, Sarı Yıldız ve Bund Raporu",
+        "paragraphs": [
+          "Sürgün mekanizması durmadan genişledi. Mayıs başında, Lublin bölgesinde Bug Nehri yakınlarındaki ormanlarda kurulan Sobibór ölüm kampı, çevredeki gettolardan ve Almanya, Avusturya, Himaye toprakları ile Slovakya'dan Yahudilerin gönderildiği geçiş gettolarından getirilen Yahudileri katletmeye başladı. İlhak edilmiş Warthegau'da Lodz gettosundan Chełmno'ya sürgünler sürdü; mayısta Almanlar, bir önceki sonbahar Almanya'dan, Viyana'dan, Prag'dan ve Lüksemburg'dan Lodz'a gönderilmiş Yahudileri de sürmeye başladı.",
+          "Batı Avrupa'da Yahudiler damgalandı. 3 Mayıs'tan itibaren işgal altındaki Hollanda'da Yahudiler sarı yıldız takmak zorunda kaldı; 29 Mayıs'ta Alman makamları aynı zorunluluğu işgal altındaki Fransa'daki Yahudiler için 7 Haziran'dan itibaren getirdi. Berlin'de 18 Mayıs'ta Herbert Baum önderliğindeki genç Yahudi komünistlerden oluşan küçük bir grup, Sovyet karşıtı bir propaganda sergisini ateşe verdi. Grubun çoğu yakalanıp sonradan idam edildi; Naziler misilleme olarak 500 kadar Berlinli Yahudiyi tutukladı ve yaklaşık yarısını katletti.",
+          "Katliamın haberi dış dünyaya ulaşmaya başlıyordu. Mayısta Varşova gettosundaki Yahudi İşçi Bundu, Polonya yeraltı örgütü aracılığıyla Londra'daki Polonya sürgün hükümetine bir rapor gönderdi. Rapor, Chełmno'daki katliamlar da dahil olmak üzere işgal altındaki Polonya'da Yahudilerin kasaba kasaba toplu olarak öldürülmesini anlatıyor ve şimdiye kadar 700.000 kadar Polonyalı Yahudinin katledildiğini tahmin ediyordu. Rapor ay sonunda Londra'ya ulaştı; haziranda BBC'de yayımlanacak ve İngiliz basınında yer alacaktı."
+        ]
+      },
+      {
+        "theater": "air-war",
+        "heading": "Bin Bombardıman Uçağı Akını",
+        "paragraphs": [
+          "Arthur Harris'in çarpıcı bir başarıya ihtiyacı vardı. Deniz Kuvvetleri'ndeki ve başka yerlerdeki eleştirmenler, Bombardıman Komutanlığı'nın uçaklarının U-botu avına ya da Orta Doğu'ya gönderilmesini istiyordu; cephedeki kuvveti ise yalnızca 400 kadar bombardıman uçağından ibaretti. Harris kumar oynamaya karar verdi. Eğitim birliklerinin mürettebatı ve uçakları da dahil bulabildiği her uçağı toplayarak tek bir gecelik saldırı için binden fazla bombardıman uçağı bir araya getirdi; bu sayı askerî gerekçeler kadar kamuoyu üzerindeki etkisi düşünülerek de seçilmişti.",
+          "30–31 Mayıs gecesi 1.047 uçak Köln'e gönderildi. Alman gece avcılarını ve uçaksavar savunmasını bunaltmak için yoğun bir 'bombardıman akıntısı' hâlinde uçtular ve hedefin üzerinden, önceki akınlardan çok daha hızlı biçimde, yaklaşık 90 dakikada geçtiler. Gee seyrüsefer sisteminin ve ilk dalgaların başlattığı yangınların yol göstermesiyle 870 kadar mürettebat şehri bombaladığını bildirdi.",
+          "Sonuçlar iki tarafı da sarstı. Köln'ün büyük bölümleri yandı; yaklaşık 470 kişi öldü, 5.000'den fazla kişi yaralandı ve 45.000 kadar kişi evsiz kaldı. RAF 41 uçak kaybetti; yüzde 4'ün altındaki bu oranı Harris kabul edilebilir buldu. İngiliz basını zaferi kutladı; Churchill hükümeti de akını Sovyetlere ve Amerikalılara İngiltere'nin savaşı Almanya'nın içine taşıdığını göstermek için kullandı.",
+          "Bin Bombardıman Uçağı Akını henüz düzenli olarak tekrarlanamazdı. Haziranda Essen'e ve Bremen'e yapılan benzer büyüklükteki akınlar çok daha az etkili oldu; eğitim birlikleri de kuvvetin geleceğine zarar vermeden her hafta kullanılamazdı. Ama Köln, Bombardıman Komutanlığı'nın geleceğini güvenceye aldı. Kitlesel bombardımanın neler yapabileceğini gösterdi ve dört motorlu bombardıman uçakları ile Amerikan hava kuvvetleri güçlü biçimde sahneye çıktığında gelecek çok daha büyük yıkımın habercisi oldu."
+        ]
+      },
+      {
+        "theater": "diplomacy",
+        "heading": "Molotov'un Yolculuğu: Bir Antlaşma ve Bir Söz",
+        "paragraphs": [
+          "20 Mayıs'ta Sovyet Dışişleri Bakanı Vyaçeslav Molotov, Alman işgalindeki Avrupa üzerinden tehlikeli bir uçuşun ardından İngiltere'ye geldi. İki şey istiyordu: Haziran 1941 Sovyet sınırlarını tanıyan bir antlaşma ve 1942'de ikinci bir cephe açılacağına dair kesin bir söz. İngilizler, Amerikan muhalefeti karşısında Baltık ülkelerini ve Doğu Polonya'yı Sovyetlere bırakan bir imza atmayacaktı. Anthony Eden bunun yerine toprakla ilgili hiçbir madde içermeyen, yalın bir yirmi yıllık ittifak önerdi; Molotov da Stalin'e danıştıktan sonra bunu kabul etti.",
+          "26 Mayıs'ta Londra'da imzalanan İngiliz-Sovyet İttifak Antlaşması, iki ülkeyi Almanya'ya ve müttefiklerine karşı birlikte savaşmaya, ayrı barış yapmamaya ve savaştan sonra yirmi yıl boyunca işbirliği yapmaya bağladı. Molotov ardından uçakla Washington'a geçti ve 29 Mayıs'ta oraya ulaştı. Sovyetler Birliği'ni savaşta tutmaya hevesli olan Roosevelt, ona Amerikalıların o yıl ikinci bir cephe açmayı beklediğini söyledi; haziranda yayımlanan açıklamada da 1942'de Avrupa'da ikinci bir cephe kurulması gibi acil bir görev konusunda 'tam bir anlayışa' varıldığı belirtildi. Batılı Müttefikler bu sözü tutmayacaktı.",
+          "Savaş yeni ülkeleri de içine çekti. U-botları Florida açıklarında iki Meksika tankerini batırınca Meksika 22 Mayıs'ta Mihver Devletleri'ne savaş ilan etti. Meksika hammadde ve daha sonra Amerikan çiftlikleri ile demiryolları için işçi sağlayan, sonunda Pasifik'e bir avcı filosu da gönderen değerli bir müttefik oldu. Ticaret gemileri batırılan Brezilya da ağustosta onu izleyecekti.",
+          "ABD'de Amerikalılar karne düzenine uyum sağlıyordu. Mayıs başında şeker karneye bağlandı; 15 Mayıs'ta da U-botlarının tanker saldırıları yüzünden kıtlık yaşanan 17 doğu eyaletinde benzin karneye bağlandı ve sürücülere paylarını gösteren ön cam etiketleri verildi. Aynı ay Kongre, orduyu savaş dışı görevler için gönüllü kadınlara açan Kadın Ordu Yardımcı Kolordusu'nu kurdu; bu sırada milyonlarca kadın fabrikalara ve bürolara giriyordu. Amerikan savaş ekonomisi tam hızına ulaşmaya başlamıştı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Londra'dan ve Harkov'dan Gelen Tedirginlik",
+      "paragraphs": [
+        "Molotov'un Londra ziyareti Ankara'da yakından izlendi. Türk yöneticiler, İngiltere'nin Sovyet işbirliğinin bedelini Türkiye'nin aleyhine, özellikle de Moskova'nın kuşaklardır göz diktiği Boğazlar konusunda tavizlerle ödeyebileceğinden uzun süredir korkuyordu. 26 Mayıs'ta imzalanan antlaşmada toprakla ilgili hiçbir madde yoktu; bu durum Ankara'yı ancak kısmen rahatlattı. Dışişleri Bakanı Şükrü Saracoğlu ve bakanlığın genel sekreteri Numan Menemencioğlu, galip bir Sovyetler Birliği'nin bir gün Türkiye'den taleplerde bulunacağına inanıyordu.",
+        "Aynı zamanda Almanların Kerç'te ve Harkov'da kazandığı zaferler savaşı Türkiye'nin doğu sınırına yaklaştırdı. Kırım temizlendikten sonra Alman kuvvetleri Karadeniz'in hemen karşı kıyısında duracaktı; Kafkasya'ya yönelik yaz taarruzu ise herkesin bildiği bir sırdı. Kafkasya'nın ve Orta Asya'nın Türk halklarını düşleyen bazı Türk milliyetçileri Alman ilerleyişini umutla izledi; son savaşta Osmanlı İmparatorluğu'nu yıkıma sürükleyen maceralardan sakınan hükümet ise bu çevreleri kendinden uzak tuttu. Uygun bir anın geldiğini sezen von Papen, Ankara'nın Berlin'e daha fazla yaklaşması için baskıyı artırdı.",
+        "Gündelik hayat daha da zorlaştı. Yeni hasattan önceki haftalarda yiyecek en kıt, fiyatlar en yüksek düzeydeydi; memurlar ve sabit ücretle çalışanlar maaşlarının savaş öncesi değerinin küçük bir kısmına düştüğünü görürken mal stoklayan tüccarlar zenginleşiyordu. Seferberliğin, karne uygulamasının ve karaborsanın yarattığı gerilimler tek parti hükümetine duyulan güveni aşındırıyordu; bu gerilimler kısa süre sonra hükümeti para toplamak için sert ve ayrımcı önlemlere doğru itecekti."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "Kırık bir kalple, üzüntüyle ama utançla değil, başım önümde Ekselanslarına, bugün Manila Körfezi'nin tahkimatlı adalarının teslimi için koşulları düzenlemek zorunda olduğumu bildiriyorum… İnsan dayanıklılığının bir sınırı var ve o sınır çoktan aşıldı.",
+        "speaker": "Jonathan M. Wainwright",
+        "role": "Filipinler'deki ABD kuvvetlerinin komutanı",
+        "date": "1942-05-06",
+        "context": "Corregidor'dan Başkan Roosevelt'e gönderdiği son mesaj.",
+        "sourceIds": [
+          "g06-085",
+          "g06-065"
+        ]
+      },
+      {
+        "quote": "Bir uçak gemisi eksildi!",
+        "speaker": "Robert E. Dixon",
+        "role": "USS Lexington'dan kalkan bir ABD Donanması pike bombardıman filosunun komutanı, yarbay",
+        "date": "1942-05-07",
+        "context": "Amerikan uçaklarının Mercan Denizi'nde Japon hafif uçak gemisi Shōhō'yu batırmasının ardından verdiği telsiz raporu (özgün İngilizcesi: 'Scratch one flattop!').",
+        "sourceIds": [
+          "g06-069",
+          "g06-063"
+        ]
+      },
+      {
+        "quote": "Bence feci bir dayak yedik. Birmanya'dan kovulduk ve bu son derece küçük düşürücü. Bence buna neyin yol açtığını bulmalı, geri dönüp orayı yeniden almalıyız.",
+        "speaker": "Joseph Stilwell",
+        "role": "Birmanya'daki Çin ordularına komuta eden ABD generali",
+        "date": "1942-05-25",
+        "context": "Birmanya'dan ormanları yürüyerek geçtikten sonra Delhi'de düzenlediği basın toplantısı.",
+        "sourceIds": [
+          "g06-079"
+        ]
+      },
+      {
+        "quote": "Bu nedenle düşmana, yalnızca Almanya'nın her yanında değil, bütün dünyada yankılanacak bir darbe indirme fırsatına sahipsiniz… Vurun onu, tam çenesinden!",
+        "speaker": "Arthur Harris",
+        "role": "Hava Mareşali, RAF Bombardıman Komutanlığı Başkomutanı",
+        "date": "1942-05-30",
+        "context": "Köln'e yapılan Bin Bombardıman Uçağı Akını'ndan önce mürettebata okunan mesaj.",
+        "sourceIds": [
+          "g06-108",
+          "g06-105"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David M. Glantz",
+        "work": "Kharkov 1942: Anatomy of a Military Disaster Through Soviet Eyes (1998)",
+        "point": "Glantz, Harkov taarruzunun Sovyet komutanlarının kendi güçlerini abartmaları, kanatlarındaki Alman yığınağını fark edememeleri ve Stalin'in onayıyla zamanında durmayı reddetmeleri yüzünden başarısız olduğunu gösterir. Güneyde bu kadar çok Sovyet ordusunun yok edilmesi, Almanların Volga'ya ve Kafkasya'ya ilerleyişinin yolunu açtı.",
+        "sourceIds": [
+          "g06-047"
+        ]
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "Pacific Crucible (2012)",
+        "point": "Toll, Mercan Denizi'ni taktik açıdan berabere ama stratejik açıdan bir Amerikan zaferi olarak betimler: Japonlar daha fazla tonaj batırdı, ama ilk kez bir istila geri çevrildi ve Japonya'nın en iyi iki uçak gemisi (biri hasarlı, öteki uçaklarını yitirmiş hâlde) bir ay sonraki Midway Muharebesi'ne katılamadı.",
+        "sourceIds": [
+          "g06-063"
+        ]
+      },
+      {
+        "historian": "Robert Gerwarth",
+        "work": "Hitler's Hangman: The Life of Heydrich (2011)",
+        "point": "Gerwarth, Çekoslovak sürgün hükümetinin saldırıyı kısmen Müttefiklere Çeklerin direndiğini kanıtlamak için emrettiğini açıklar. Saldırı, Holokost'un başlıca mimarlarından birini öldürmeyi başardı; ama ardından gelen misillemeler işgalin en vahşi uygulamaları arasında yer aldı.",
+        "sourceIds": [
+          "g06-109"
+        ]
+      },
+      {
+        "historian": "Richard Overy",
+        "work": "The Bombing War (2013)",
+        "point": "Overy'ye göre Köln akını her şeyden önce siyasi ve propaganda açısından bir başarıydı; eleştirmenlerin uçakların başka cephelere kaydırılmasını istediği bir anda Bombardıman Komutanlığı'nın geleceğini güvence altına aldı. Köln sanayisinin gördüğü zarar ise şaşırtıcı bir hızla onarıldı.",
+        "sourceIds": [
+          "g06-102"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "1.047",
+        "label": "30–31 Mayıs'ta Köln'e gönderilen RAF bombardıman uçağı; 41'i kaybedildi, yerde yaklaşık 470 kişi öldü, 45.000 kadar kişi evsiz kaldı"
+      },
+      {
+        "value": "≈ 240.000",
+        "label": "Harkov kuşatmasından sonra Almanların aldığını ileri sürdüğü Sovyet esiri; Sovyet kayıpları toplamda çeyrek milyonu aştı"
+      },
+      {
+        "value": "≈ 170.000",
+        "label": "Almanların Kerç Yarımadası'nda (8–19 Mayıs) aldığını ileri sürdüğü Sovyet esiri"
+      },
+      {
+        "value": "≈ 11.000–13.000",
+        "label": "6 Mayıs'ta Corregidor'da esir düşen Amerikalı ve Filipinli savunucu"
+      },
+      {
+        "value": "2",
+        "label": "Mercan Denizi'nde batan uçak gemisi (USS Lexington ve Japonların Shōhō'su); tamamen uçak gemisi uçaklarıyla yapılan ilk muharebe"
+      },
+      {
+        "value": "≈ 250.000",
+        "label": "Zhejiang ve Jiangxi'deki Japon misilleme harekâtında öldürülen Çinli sivil (Çin tahmini)"
+      },
+      {
+        "value": "20 yıl",
+        "label": "26 Mayıs'ta imzalanan İngiliz-Sovyet İttifak Antlaşması'nın süresi"
+      }
+    ],
+    "whyItMatters": "Mayıs 1942, Mihver gücünün hem erişimini hem de sınırlarını gösterdi. Mercan Denizi'nde Japonya'nın kolay zaferler dizisi sona erdi: Port Moresby çıkarması geri çevrildi ve Japonya'nın en iyi iki uçak gemisi Midway'de bulunamayacaktı. Doğu'da Kerç ve Harkov, Kızıl Ordu'nun güneydeki gücünü yok ederek Volga'nın ve Kafkasya'nın yolunu açtı ve Stalingrad'ın sahnesini hazırladı. İngiliz-Sovyet antlaşması ve Molotov'un görüşmeleri ittifakı daha sıkı bağladı; ama Sovyetlerin 1942'de gerçekleşmeyecek bir ikinci cepheye dair umutlarını da artırdı. Köln akını İngiltere'nin Alman şehirlerini harap etme gücünün büyüdüğünü, Heydrich'e yapılan saldırı ise işgal altındaki halkların korkunç bir bedel pahasına da olsa karşılık verebileceğini gösterdi."
+  },
+  "sourceIds": [
+    "g06-001",
+    "g06-002",
+    "g06-003",
+    "g06-004",
+    "g06-005",
+    "g06-006",
+    "g06-007",
+    "g06-008",
+    "g06-010",
+    "g06-011",
+    "g06-015",
+    "g06-016",
+    "g06-017",
+    "g06-018",
+    "g06-019",
+    "g06-020",
+    "g06-027",
+    "g06-031",
+    "g06-032",
+    "g06-038",
+    "g06-039",
+    "g06-040",
+    "g06-041",
+    "g06-043",
+    "g06-044",
+    "g06-045",
+    "g06-046",
+    "g06-047",
+    "g06-048",
+    "g06-049",
+    "g06-053",
+    "g06-054",
+    "g06-055",
+    "g06-056",
+    "g06-057",
+    "g06-058",
+    "g06-059",
+    "g06-060",
+    "g06-063",
+    "g06-064",
+    "g06-065",
+    "g06-067",
+    "g06-069",
+    "g06-074",
+    "g06-077",
+    "g06-078",
+    "g06-079",
+    "g06-080",
+    "g06-081",
+    "g06-084",
+    "g06-085",
+    "g06-088",
+    "g06-091",
+    "g06-093",
+    "g06-095",
+    "g06-096",
+    "g06-097",
+    "g06-102",
+    "g06-103",
+    "g06-104",
+    "g06-105",
+    "g06-106",
+    "g06-108",
+    "g06-109",
+    "g06-110",
+    "g06-111",
+    "g06-117",
+    "g06-118",
+    "g06-124",
+    "g06-128",
+    "g06-129",
+    "g06-136"
+  ]
+}

@@ -1454,7 +1454,8 @@
     poly(ctx, [-300, -220, 0, -320, 300, -220]);
     poly(ctx, [140, -220, 190, -700, 240, -220]);
   };
-  LM.gables = (ctx, n = 6, seed = 3) => {
+  LM.gables = (ctx, seed = 3, n = 6) => {
+    n = Math.max(1, Math.min(12, n | 0));
     const R0 = NF.rng(seed);
     let x = -n * 60;
     for (let i = 0; i < n; i++) {

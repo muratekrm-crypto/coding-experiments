@@ -1,0 +1,776 @@
+{
+  "id": "1941-08",
+  "year": 1941,
+  "month": 8,
+  "theaters": [
+    "diplomacy",
+    "europe-east",
+    "europe-north",
+    "holocaust",
+    "middle-east",
+    "atlantic",
+    "air-war",
+    "southeast-asia",
+    "china",
+    "resistance",
+    "home-front",
+    "turkey"
+  ],
+  "en": {
+    "title": "A Charter at Sea, a Crime Without a Name",
+    "dek": "Roosevelt and Churchill proclaim the Atlantic Charter, Japan loses its oil, Iran is invaded on Turkey's doorstep, and Hitler turns south towards Kiev as the killing of Jews escalates.",
+    "summary": [
+      "In August 1941 the war became more global. In a bay off Newfoundland, President Franklin D. Roosevelt and Prime Minister Winston Churchill met as leaders for the first time, and on 14 August they issued the Atlantic Charter, a joint statement of war aims by a still-neutral America and embattled Britain. The United States, having frozen Japan's assets, now cut off its oil, leaving Tokyo with a stark choice between retreat and war. On 25 August British and Soviet forces invaded Iran to secure its oil and open a supply route to the USSR — right on Turkey's eastern border, to Ankara's alarm.",
+      "On the Eastern Front the German advance slowed. Overruling his generals, Hitler ordered on 21 August that Ukraine, the Crimea and the Caucasus oil route mattered more than Moscow, and sent Guderian's panzers south towards Kiev. In the north, German and Finnish forces closed in on Leningrad, cutting its last railway on 30 August. Behind the front, the killing of Jews grew into the destruction of entire communities: at Kamianets-Podilskyi, SS and police units murdered about 23,600 people in three days. In Germany, Hitler halted the “euthanasia” programme on 24 August after public protest, though the murder of disabled people continued in secret. And on 31 August the first Allied Arctic convoy, “Dervish”, reached Archangel."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-08-01",
+        "text": "New US export controls bar aviation fuel and other key oil products from going to Japan; combined with the asset freeze, they soon amount in practice to a total American oil embargo."
+      },
+      {
+        "date": "1941-08-01",
+        "text": "The Galicia district, including the city of Lviv, is attached to the General Government, Germany's colonial regime in occupied Poland."
+      },
+      {
+        "date": "1941-08-03",
+        "text": "In Münster, Bishop Clemens August von Galen publicly condemns the killing of disabled and mentally ill people; copies of his sermon spread across Germany."
+      },
+      {
+        "date": "1941-08-07",
+        "text": "On the night of 7–8 August, Soviet naval bombers flying from the Estonian island of Saaremaa carry out the first Soviet air raid on Berlin."
+      },
+      {
+        "date": "1941-08-08",
+        "text": "Stalin becomes Supreme Commander-in-Chief of the Soviet armed forces; German Army Group North resumes its offensive towards Leningrad."
+      },
+      {
+        "date": "1941-08-08",
+        "text": "Romanian forces begin the siege of Odessa, the great Soviet port on the Black Sea."
+      },
+      {
+        "date": "1941-08-09",
+        "text": "Churchill, aboard the battleship HMS Prince of Wales, meets Roosevelt, aboard the cruiser USS Augusta, in Placentia Bay, Newfoundland (9–12 August)."
+      },
+      {
+        "date": "1941-08-09",
+        "text": "Japan's army leadership decides not to attack the Soviet Union in 1941, turning its attention to the south."
+      },
+      {
+        "date": "1941-08-10",
+        "text": "Britain and the Soviet Union give Turkey a joint assurance that they will respect the Montreux Convention on the Straits and Turkey's territorial integrity."
+      },
+      {
+        "date": "1941-08-12",
+        "text": "The US House of Representatives extends the service of drafted soldiers by a single vote, 203 to 202."
+      },
+      {
+        "date": "1941-08-14",
+        "text": "The Atlantic Charter is published; the same day a Polish–Soviet military agreement provides for a Polish army in the USSR under General Władysław Anders."
+      },
+      {
+        "date": "1941-08-15",
+        "text": "Heinrich Himmler witnesses a mass killing of Jews near Minsk."
+      },
+      {
+        "date": "1941-08-16",
+        "text": "Stalin's Order No. 270 brands commanders who surrender as deserters and threatens their families with arrest."
+      },
+      {
+        "date": "1941-08-18",
+        "text": "The Butt Report concludes that only about one in three RAF bombers credited with attacking their target had come within 5 miles (8 km) of it."
+      },
+      {
+        "date": "1941-08-18",
+        "text": "Soviet engineers blow up the great Dnieper dam at Zaporizhzhia to keep it out of German hands."
+      },
+      {
+        "date": "1941-08-20",
+        "text": "French police and German forces round up more than 4,000 Jewish men in Paris; the Drancy internment camp opens outside the city."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "Hitler orders that capturing the Crimea and the Donets Basin and cutting off Soviet oil from the Caucasus take priority over Moscow."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "In Paris, the Communist resistance fighter Pierre Georges kills a German naval cadet at the Barbès metro station, opening a cycle of attacks and hostage executions."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "Convoy “Dervish”, the first Allied Arctic convoy, sails from Iceland for Archangel."
+      },
+      {
+        "date": "1941-08-23",
+        "text": "Heinz Guderian flies to Hitler's headquarters to argue for Moscow, but ends by accepting the turn south."
+      },
+      {
+        "date": "1941-08-24",
+        "text": "Hitler orders a halt to the T4 “euthanasia” programme, after more than 70,000 people have been murdered in its killing centres."
+      },
+      {
+        "date": "1941-08-24",
+        "text": "In a radio broadcast Churchill describes the Atlantic meeting and calls the German mass killings in the East “a crime without a name”."
+      },
+      {
+        "date": "1941-08-25",
+        "text": "British and Soviet forces invade Iran; Guderian's panzer group begins its drive south towards the rear of the Soviet armies defending Kiev."
+      },
+      {
+        "date": "1941-08-26",
+        "text": "At Kamianets-Podilskyi in western Ukraine, SS and police units begin a three-day massacre in which about 23,600 Jews are murdered, many of them expelled from Hungary."
+      },
+      {
+        "date": "1941-08-27",
+        "text": "The German submarine U-570 surrenders to an RAF aircraft south of Iceland and is captured almost intact."
+      },
+      {
+        "date": "1941-08-28",
+        "text": "Moscow decrees the deportation of the Volga Germans to Siberia and Kazakhstan; German troops take Tallinn after the Soviet Baltic Fleet's costly evacuation through mined waters."
+      },
+      {
+        "date": "1941-08-29",
+        "text": "Finnish troops retake Viipuri (Vyborg), lost to the USSR in 1940."
+      },
+      {
+        "date": "1941-08-30",
+        "text": "German troops capture Mga, cutting Leningrad's last railway link with the rest of the country; the Tighina agreement places “Transnistria” under Romanian rule."
+      },
+      {
+        "date": "1941-08-31",
+        "text": "Convoy “Dervish” arrives safely in Archangel."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "The Atlantic Charter",
+        "paragraphs": [
+          "The meeting was arranged in secret. Churchill crossed the Atlantic aboard the new battleship HMS Prince of Wales, accompanied by Harry Hopkins, who had just returned from Moscow. Roosevelt left Washington officially for a fishing holiday on the presidential yacht, then transferred to the cruiser USS Augusta. From 9 to 12 August the two ships lay at anchor in Placentia Bay, off Newfoundland, near the new American base at Argentia. It was the leaders' first meeting since a brief encounter in 1918, and the start of an extraordinary personal partnership. On Sunday 10 August they sat side by side at a religious service on the battleship's deck, as British and American sailors sang hymns together.",
+          "The main public result was a joint declaration of eight principles, released on 14 August and soon known as the Atlantic Charter. Britain and the United States declared that they sought no territorial gains; that no territorial changes should be made against the freely expressed wishes of the peoples concerned; and that all peoples had the right to choose their own form of government, with self-government restored to those forcibly deprived of it. They promised equal access to trade and raw materials, economic cooperation, freedom of the seas, a peace in which people everywhere could live “in freedom from fear and want”, and the disarmament of aggressor nations until a permanent system of general security was established.",
+          "The Charter was not a treaty and was never formally signed; it was issued as a press statement. It hid real differences. Churchill insisted on wording that protected Britain's system of imperial trade preferences, and he later told Parliament that the principle of self-government was meant for the nations of Nazi-occupied Europe, not for India or Burma. Yet for a neutral country to call publicly for “the final destruction of the Nazi tyranny” was remarkable. The meeting also had practical results: the US Navy agreed to escort convoys in the western Atlantic, the two leaders proposed a conference in Moscow on aid to the USSR, and on his return Roosevelt gave Japan's ambassador a stern warning.",
+          "The Charter's words outlived its authors' intentions. On 1 January 1942 twenty-six nations fighting the Axis would pledge themselves to its principles in the Declaration by United Nations, the first step towards the United Nations organisation. Nationalists in Asia and Africa quickly quoted its promise of self-government against the colonial powers. In the United States, meanwhile, isolationism remained strong: on 12 August, while Roosevelt was at sea, the House of Representatives extended the service of American draftees by a single vote, 203 to 202. Without that vote, the army the United States would need only a few months later could have begun to melt away."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Hitler Turns South",
+        "paragraphs": [
+          "In early August the Smolensk pocket was finally cleared, and in Ukraine Army Group South destroyed two Soviet armies in a pocket around Uman, claiming more than 100,000 prisoners. But Army Group Centre had gone over to the defensive, and its salient at Yelnya, about 300 km from Moscow, was under constant Soviet attack. Soviet losses were staggering, yet new armies kept appearing. On 11 August Halder admitted in his diary that Germany had “underestimated the Russian colossus”: at the start of the war, he wrote, the Germans had reckoned with about 200 enemy divisions, and they had now already counted 360.",
+          "The German high command now faced its crucial decision. The army's commander-in-chief, Field Marshal Walther von Brauchitsch, and Halder, backed by Bock, urged a direct offensive on Moscow — the political and transport centre of the USSR — arguing that the Red Army would have to defend it with its last reserves. Hitler disagreed. On 21 August he ordered that the most important objective before winter was not Moscow but the Crimea, the industrial and coal region of the Donets Basin and the cutting of Soviet oil supplies from the Caucasus; in the north, Leningrad was to be encircled and a link made with the Finns. Guderian, flown to Hitler's headquarters on 23 August to argue for Moscow, ended by accepting the order.",
+          "Hitler's reasons were not mere whims. Ukraine's grain, the coal and steel of the Donbas and the oil of the Caucasus were central to his economic war aims, and a large Soviet force around Kiev — the South-Western Front under General Mikhail Kirponos — threatened the flank of Army Group Centre. On 25 August Guderian's Panzer Group 2 turned south, heading deep behind the Soviet front, while further south Ewald von Kleist's Panzer Group 1 prepared to strike north from its bridgeheads over the Dnieper. The aim was to trap the Soviet armies east of Kiev in a gigantic pocket.",
+          "Stalin, now Supreme Commander, refused to abandon Kiev and the Dnieper line. His Order No. 270 of 16 August declared that commanders and political officers who surrendered would be treated as deserters and that their families could be arrested; the families of ordinary soldiers who gave themselves up could lose state benefits. As the Germans approached Zaporizhzhia, Soviet engineers blew up the great Dnieper dam, the pride of Stalin's industrialisation. In late August Mussolini toured the Eastern Front with Hitler, while Italian, Hungarian, Romanian and Slovak troops fought alongside the Germans; the Romanian army had begun a long and costly siege of Odessa on 8 August."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Leningrad Cut Off",
+        "paragraphs": [
+          "On 8 August Army Group North renewed its offensive towards Leningrad from its bridgeheads over the Luga River. The Soviet lines broke in several places. German troops took Novgorod in mid-August and, around 20 August, the town of Chudovo on the main Moscow–Leningrad railway. A Soviet counterattack near Staraya Russa briefly threatened the German flank, but Manstein's corps threw it back. By the last week of August German forces were fighting on the southern approaches to the city, and on 30 August they captured the railway junction of Mga, cutting Leningrad's last rail link with the rest of the country.",
+          "In Estonia, the Soviet Baltic Fleet was trapped in Tallinn. On 27–28 August, as German troops closed in, the fleet and a mass of transports carrying soldiers and civilians fled east across the Gulf of Finland towards Kronstadt. Their route led through dense minefields and under constant air attack. Dozens of ships were sunk and thousands of people died — one of the worst naval disasters of the war — although most of the fleet's warships reached Kronstadt, where their guns would help to defend Leningrad. Tallinn fell on 28 August.",
+          "The Finns, meanwhile, advanced on the Karelian Isthmus between the Gulf of Finland and Lake Ladoga. On 29 August they retook Viipuri (Vyborg), Finland's second city before the Winter War, and by early September they had reached the old 1939 border, about 30 km from Leningrad. There Marshal Mannerheim halted. Despite German pressure, he refused to attack the city itself, knowing that Finnish opinion supported the recovery of lost land but not the conquest of Leningrad. Even so, the Finnish advance closed the northern side of the ring.",
+          "Inside Leningrad, Zhdanov and Voroshilov set up a council for the city's defence and appealed to its citizens to fight street by street. Workers' battalions were raised in the factories, and tanks were still being built at the Kirov works close to the front line. The evacuation of civilians had begun in June, but it was slow and badly organised, and some children sent south in the first weeks had been moved straight into the path of the German advance. When the last railway was cut at the end of August, some 2.5 million civilians, among them about 400,000 children, were still in the city."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "From Mass Murder to Genocide",
+        "paragraphs": [
+          "In August 1941 the killing in the occupied Soviet territories crossed a decisive line. Until then the German units had mainly murdered Jewish men. Now, in one region after another, they began to murder women and children too, wiping out entire communities. Himmler reinforced the killers with thousands of men from the Waffen-SS and the police, and he personally pressed his commanders to act more radically. On 1 August his headquarters sent an explicit order to the SS Cavalry Brigade in the Pripet Marshes that all Jews were to be killed. On 15 August Himmler himself witnessed a mass killing near Minsk.",
+          "The largest massacre of the summer took place at Kamianets-Podilskyi in western Ukraine. In July and August the Hungarian authorities had expelled thousands of Jews whom they classed as “aliens” — many of them refugees from Poland or people unable to prove Hungarian citizenship — across the border into German-held territory. The German administration refused to absorb them. On 26–28 August units under Friedrich Jeckeln, the Higher SS and Police Leader for southern Russia, murdered about 23,600 people near the town: deportees from Hungary and local Jews alike. It was the largest single massacre of the war so far, and it served as a model for what followed at Kiev a month later.",
+          "Elsewhere the pattern repeated. In Lithuania, a German killing unit and Lithuanian auxiliaries moved from town to town murdering the Jewish population, and near Vilnius the killings at Ponary continued. In the areas taken by Romania, Jews were murdered or driven towards the Dniester. On 30 August Germany and Romania agreed at Tighina that Romania would administer the region between the Dniester and the Bug, which it called Transnistria; it would soon become a vast dumping ground for deported Jews. In occupied France, French police and the Germans rounded up more than 4,000 Jewish men in Paris on 20 August and held them in a new camp at Drancy, outside the city.",
+          "In Germany itself, the regime had been murdering people with disabilities since 1939 under a secret programme known, after the address of its Berlin headquarters at Tiergartenstraße 4, as “T4”. More than 70,000 patients from asylums and hospitals had been killed in six killing centres. Rumours spread, and relatives, doctors and churchmen protested. On 3 August Clemens August von Galen, the Catholic Bishop of Münster, denounced the killings from his pulpit, and copies of his sermon passed from hand to hand across the country. On 24 August Hitler ordered T4 to be halted.",
+          "The halt was only partial. The murder of disabled adults and children continued in a decentralised, hidden form in hospitals and asylums, and under “Action 14f13” sick and exhausted concentration-camp prisoners were selected and killed. Many T4 staff were later sent to occupied Poland to help build the death camps. In the East, meanwhile, the Allies were beginning to learn what was happening: British codebreakers were reading the radio reports of German police units, which boasted of the numbers they had killed. In a broadcast on 24 August, Churchill spoke of “a crime without a name” — without saying that most of the victims were Jews."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "Iran: Invasion for Oil and a Supply Road",
+        "paragraphs": [
+          "Iran, ruled since the 1920s by Reza Shah Pahlavi, had declared its neutrality. But Britain and the Soviet Union had strong reasons to act. The Anglo-Iranian Oil Company's refinery at Abadan was one of the largest in the world and vital to Britain's war effort. After the pro-Axis coup in neighbouring Iraq in the spring, London feared a similar coup in Tehran, and both allies pointed to the presence of German technicians and agents in the country; they put their number in the thousands, while other estimates were far lower. Above all, the Trans-Iranian Railway, running from the Persian Gulf to the Caspian Sea, offered a supply route to the embattled USSR that no U-boat could reach.",
+          "In July and August London and Moscow demanded that Tehran expel most of the Germans. The Shah's answers were evasive, and on 25 August the two powers attacked without a declaration of war. British and Indian forces advanced from Iraq towards the oil fields and landed from the sea at Abadan, Khorramshahr and Bandar Shahpur, where Iran's small navy was destroyed in its harbours and its commander, Admiral Gholamali Bayandor, was killed. Soviet armies poured across the northern border from the Caucasus and Central Asia into the provinces of Azerbaijan, Gilan and Khorasan, and Soviet aircraft bombed several towns.",
+          "The Iranian army, built up by Reza Shah as a symbol of his modernising state, collapsed within days. After about four days of fighting the government ordered its forces to stop resisting and accepted the Allies' terms. Britain and the USSR divided the country into zones: the Soviets held the north, including the whole of Iranian Azerbaijan along the Turkish border, and the British the south-west with its oil fields. The Shah's position was now untenable; in September he would be forced to abdicate. Over the next four years, millions of tons of Allied supplies would travel through this “Persian Corridor” to the Soviet Union."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Convoys, Codebreakers and Bombers",
+        "paragraphs": [
+          "The alliance with Moscow soon took material form at sea. On 21 August a small convoy code-named “Dervish” left Hvalfjörður in Iceland for Archangel, the Soviet port on the White Sea. Its merchant ships carried raw materials such as rubber and wool, together with crated Hurricane fighter aircraft; RAF pilots and ground crews followed to help defend Murmansk and to train Soviet airmen on the Hurricane. Escorted by the Royal Navy, the convoy arrived unharmed on 31 August. It was the first of the Arctic convoys, which over the next four years would carry huge quantities of aid to the USSR through some of the most dangerous waters in the world.",
+          "In the Atlantic, the summer of 1941 brought relief. Since the spring, British codebreakers at Bletchley Park had been reading the German navy's Enigma signals for much of the time, and the Admiralty used this intelligence to steer convoys away from the U-boat packs. Shipping losses fell well below the terrible levels of the spring. On 27 August a lone RAF Hudson aircraft forced the German submarine U-570 to surrender south of Iceland; it was towed to Britain and later served in the Royal Navy as HMS Graph. Meanwhile the US Navy prepared to escort convoys in the western Atlantic, as agreed at Placentia Bay.",
+          "In the air war, August brought a sobering discovery. A study of photographs taken by bombers during night raids, carried out by D. M. Butt of the War Cabinet Secretariat and circulated on 18 August, showed that only about one in three aircraft recorded as having attacked their target had come within 5 miles (8 km) of it — and over the Ruhr, only one in ten. The Butt Report shook confidence in RAF Bomber Command and pushed it towards attacking whole cities rather than individual factories. At the other end of Europe, Soviet naval bombers flying from the Estonian island of Saaremaa raided Berlin several times from the night of 7–8 August — small raids, but a blow to German prestige."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Oil: Japan's Clock Starts Ticking",
+        "paragraphs": [
+          "The American freeze of 26 July was meant to be a flexible weapon: Japan could still buy some oil if Washington issued licences and released frozen dollars to pay for it. On 1 August new export controls barred aviation fuel and other key oil products from going to Japan. In practice, the officials administering the freeze — notably Assistant Secretary of State Dean Acheson — released no funds at all, and by September no American oil was reaching Japan. Britain and the Dutch East Indies, the other possible suppliers, also stopped trade. Japan, which had depended on the United States for most of its oil imports, now had to live on its reserves.",
+          "Japanese planners estimated that the navy's oil stocks would last only a year or two, and much less in wartime. Every month of waiting weakened Japan's position, while American rearmament gathered pace. Some leaders therefore concluded that war would have to come soon, before the oil ran out. Prime Minister Konoe tried another path: in August he proposed a personal meeting with Roosevelt, hoping that a summit could break the deadlock. Roosevelt was at first interested, but Secretary of State Cordell Hull insisted that the two sides first agree on basic principles — above all a Japanese withdrawal from China, a concession the Japanese army would not make.",
+          "Japan's northern option was dropped at the same time. On 9 August the army's General Staff decided not to attack the Soviet Union in 1941, although hundreds of thousands of troops remained in Manchuria as a threat. In China the war ground on. Japanese aircraft carried out heavy raids on Chongqing through the summer, trying to break Chinese morale, while American aid to China grew: China had been declared eligible for Lend-Lease in May, and in Burma the American Volunteer Group's pilots were training with their new fighters. Returning from the Atlantic meeting, Roosevelt warned Japan's ambassador on 17 August that further aggression would force the United States to take whatever steps were necessary to protect its interests."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Turkey: Allied Armies on the Eastern Border",
+      "paragraphs": [
+        "In August the war came to Turkey's eastern doorstep. On 25 August British and Soviet troops invaded Iran, and within days the Red Army occupied the whole of Iranian Azerbaijan, including the districts along Turkey's border. For Ankara this was deeply alarming. Turkish leaders feared that Soviet troops, once installed in northern Iran, might never leave, and that Moscow might one day use them — or the Azerbaijani Turks of Iran — to put pressure on Turkey itself. The invasion also showed how quickly a neutral state could be overrun when great powers judged their vital interests to be at stake.",
+        "Britain and the Soviet Union had tried to calm such fears in advance. On 10 August their ambassadors handed the Turkish government a joint declaration: the two powers would respect the Montreux Convention and Turkey's territorial integrity, had no aggressive intentions towards the Straits, and were ready to help Turkey if it were attacked by a European power. Ankara welcomed the assurances but did not fully trust them — least of all Moscow's. Soviet pressure over the Straits in the autumn of 1939 had not been forgotten, and the Turkish government went on balancing carefully between Britain, its formal ally, and Germany, with which it had just signed a friendship treaty.",
+        "The German advance in the east was also bringing the war closer to the Black Sea. Romanian troops besieged Odessa, German forces reached the lower Dnieper, and the Crimea — whose Tatars had close historical ties to Turkey — was clearly the next target. Ambassador Franz von Papen urged Ankara to see Germany as the power that would free the Turkic peoples of the Soviet Union, while Berlin sought more Turkish raw materials, above all chrome for its steel industry. The Turkish government listened politely but avoided commitments.",
+        "At home, the long mobilisation weighed on the economy. Hundreds of thousands of men were under arms instead of working in the fields, and imports of machinery and many consumer goods had dried up. Prices rose sharply, and the government used its sweeping powers under the National Protection Law of 1940 to fix prices and requisition goods, with limited success. Shortages of wheat were already a worry; within a few months, bread would be rationed in the big cities."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…they respect the right of all peoples to choose the form of government under which they will live; and they wish to see sovereign rights and self government restored to those who have been forcibly deprived of them.",
+        "speaker": "Franklin D. Roosevelt and Winston Churchill",
+        "role": "President of the United States; Prime Minister of the United Kingdom",
+        "date": "1941-08-14",
+        "context": "Third point of the Atlantic Charter, the joint declaration issued after their meeting in Placentia Bay.",
+        "sourceIds": [
+          "g05-032"
+        ]
+      },
+      {
+        "quote": "…after the final destruction of the Nazi tyranny, they hope to see established a peace … which will afford assurance that all the men in all the lands may live out their lives in freedom from fear and want.",
+        "speaker": "Franklin D. Roosevelt and Winston Churchill",
+        "role": "President of the United States; Prime Minister of the United Kingdom",
+        "date": "1941-08-14",
+        "context": "Sixth point of the Atlantic Charter — a striking commitment for a country that was still neutral.",
+        "sourceIds": [
+          "g05-032",
+          "g05-030"
+        ]
+      },
+      {
+        "quote": "The whole situation makes it increasingly plain that we have underestimated the Russian colossus…",
+        "speaker": "Franz Halder",
+        "role": "Chief of the German Army General Staff",
+        "date": "1941-08-11",
+        "context": "Diary entry; he went on to note that Germany had expected about 200 Soviet divisions and had already identified 360 (translation).",
+        "sourceIds": [
+          "g05-039"
+        ]
+      },
+      {
+        "quote": "The most important objective to be achieved before the onset of winter is not the capture of Moscow, but the seizure of the Crimea and the industrial and coal region on the Donets, and the cutting off of the Russian oil supply from the Caucasus area.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer and Supreme Commander of the Wehrmacht",
+        "date": "1941-08-21",
+        "context": "Order to the army high command overruling the generals' plan for an offensive on Moscow (translation).",
+        "sourceIds": [
+          "g05-039",
+          "g05-025",
+          "g05-004"
+        ]
+      },
+      {
+        "quote": "Scores of thousands — literally scores of thousands — of executions in cold blood are being perpetrated by the German police-troops upon the Russian patriots who defend their native soil.",
+        "speaker": "Winston Churchill",
+        "role": "Prime Minister of the United Kingdom",
+        "date": "1941-08-24",
+        "context": "BBC broadcast on his return from the Atlantic meeting, drawing on secret decrypts of German police signals.",
+        "sourceIds": [
+          "g05-042",
+          "g05-043"
+        ]
+      },
+      {
+        "quote": "We are in the presence of a crime without a name.",
+        "speaker": "Winston Churchill",
+        "role": "Prime Minister of the United Kingdom",
+        "date": "1941-08-24",
+        "context": "The same broadcast.",
+        "sourceIds": [
+          "g05-042"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Operation Barbarossa and Germany's Defeat in the East (2009)",
+        "point": "Stahel argues that Barbarossa had in effect already failed by August 1941. Worn-out panzer groups, huge losses of vehicles, overstretched supply lines and relentless Soviet resistance meant that the German army could no longer achieve Hitler's goals before winter; the bitter argument over Moscow and Kiev was a symptom of that failure rather than its cause.",
+        "sourceIds": [
+          "g05-003"
+        ]
+      },
+      {
+        "historian": "Elizabeth Borgwardt",
+        "work": "A New Deal for the World: America's Vision for Human Rights (2005)",
+        "point": "Borgwardt shows how a hastily drafted press release became a founding text of the post-war order. The Charter projected New Deal ideas of security and welfare onto the world, and its universal language was taken up — by the United Nations and by colonised peoples — far beyond what Churchill and even Roosevelt had intended.",
+        "sourceIds": [
+          "g05-031"
+        ]
+      },
+      {
+        "historian": "Edward S. Miller",
+        "work": "Bankrupting the Enemy: The U.S. Financial Siege of Japan before Pearl Harbor (2007)",
+        "point": "Miller argues that Roosevelt meant the freeze to be a flexible instrument of pressure, but that officials such as Dean Acheson turned it into a total embargo by refusing to release any funds. Japan was left with almost no room to manoeuvre, which strengthened the hand of those in Tokyo who argued for war.",
+        "sourceIds": [
+          "g05-033"
+        ]
+      },
+      {
+        "historian": "Richard Breitman",
+        "work": "Official Secrets: What the Nazis Planned, What the British and Americans Knew (1998)",
+        "point": "Breitman shows that by the summer of 1941 British intelligence was reading German police radio reports of mass killings in the occupied USSR. Churchill's “crime without a name” speech reflected this secret knowledge, but in order to protect the source, and for political reasons, the Jewish identity of most victims was not emphasised in public.",
+        "sourceIds": [
+          "g05-043"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "8",
+        "label": "Principles set out in the Atlantic Charter (14 August)"
+      },
+      {
+        "value": "203 – 202",
+        "label": "US House of Representatives vote extending the service of draftees (12 August)"
+      },
+      {
+        "value": "360",
+        "label": "Soviet divisions identified by the Germans by 11 August, against about 200 expected at the start (Halder)"
+      },
+      {
+        "value": "> 100,000",
+        "label": "Prisoners Germany claimed in the Uman pocket in early August"
+      },
+      {
+        "value": "≈ 23,600",
+        "label": "Jews murdered at Kamianets-Podilskyi, 26–28 August"
+      },
+      {
+        "value": "> 70,000",
+        "label": "People murdered in the T4 “euthanasia” killing centres before Hitler's halt order of 24 August"
+      },
+      {
+        "value": "1 in 3",
+        "label": "RAF night bombers credited with attacking their target that actually came within 5 miles (8 km) of it (Butt Report)"
+      },
+      {
+        "value": "≈ 4 days",
+        "label": "Duration of Iranian resistance to the Anglo-Soviet invasion"
+      }
+    ],
+    "whyItMatters": "August 1941 turned a European war into a global confrontation of coalitions. The Atlantic Charter gave the anti-Hitler camp a shared language of purpose that would shape the United Nations, even though its authors disagreed about what it meant. The oil embargo left Japan facing a choice between humiliation and war, and started a clock that stopped at Pearl Harbor. The invasion of Iran opened a vital supply road to the USSR and showed neutral Turkey how fragile neutrality could be. Hitler's turn south would bring a spectacular victory at Kiev but cost precious weeks before winter. And in the killing fields of Ukraine, the murder of entire Jewish communities, women and children included, marked the passage from mass murder to genocide."
+  },
+  "tr": {
+    "title": "Denizde Bir Bildiri, Adı Konmamış Bir Suç",
+    "dek": "Roosevelt ve Churchill Atlantik Bildirisi'ni ilan eder, Japonya petrolünü yitirir, İran Türkiye'nin kapısının dibinde işgal edilir; Yahudi katliamları tırmanırken Hitler güneye, Kiev'e yönelir.",
+    "summary": [
+      "Ağustos 1941'de savaş daha da küreselleşti. Newfoundland açıklarındaki bir körfezde Başkan Franklin D. Roosevelt ile Başbakan Winston Churchill ilk kez devlet adamı sıfatıyla buluştu ve 14 Ağustos'ta, henüz tarafsız olan Amerika ile zor durumdaki İngiltere'nin ortak savaş hedeflerini ortaya koyan Atlantik Bildirisi'ni yayımladı. Japon varlıklarını donduran ABD şimdi Japonya'nın petrolünü de kesti ve Tokyo'yu geri çekilmek ile savaş arasında sert bir seçimle baş başa bıraktı. 25 Ağustos'ta İngiliz ve Sovyet kuvvetleri, petrolü güvenceye almak ve SSCB'ye bir ikmal yolu açmak için İran'ı işgal etti — hem de tam Türkiye'nin doğu sınırında; Ankara alarma geçti.",
+      "Doğu Cephesi'nde Alman ilerleyişi yavaşladı. Generallerinin itirazlarını reddeden Hitler, 21 Ağustos'ta Ukrayna'nın, Kırım'ın ve Kafkasya petrol yolunun Moskova'dan daha önemli olduğunu emretti ve Guderian'ın tanklarını güneye, Kiev'e yöneltti. Kuzeyde Alman ve Fin kuvvetleri Leningrad'ın çevresini daralttı; şehrin son demiryolu bağlantısı 30 Ağustos'ta kesildi. Cephe gerisinde Yahudilerin katli, bütün toplulukların yok edilmesine dönüştü: Kamyanets-Podilski'de SS ve polis birlikleri üç günde yaklaşık 23.600 kişiyi katletti. Almanya'da Hitler, kamuoyu tepkisi üzerine 24 Ağustos'ta “ötanazi” programını durdurdu; ama engellilerin öldürülmesi gizlice sürdü. 31 Ağustos'ta ise Müttefiklerin ilk Kuzey Kutbu konvoyu “Dervish” Arhangelsk'e ulaştı."
+    ],
+    "keyDates": [
+      {
+        "date": "1941-08-01",
+        "text": "Yeni ABD ihracat denetimleri uçak yakıtının ve diğer kritik petrol ürünlerinin Japonya'ya satışını yasaklar; varlıkların dondurulmasıyla birleşince bu kurallar kısa sürede fiilen topyekûn bir Amerikan petrol ambargosuna dönüşür."
+      },
+      {
+        "date": "1941-08-01",
+        "text": "Lviv şehrini de kapsayan Galiçya bölgesi, işgal altındaki Polonya'daki Alman sömürge yönetimi Genel Valilik'e bağlanır."
+      },
+      {
+        "date": "1941-08-03",
+        "text": "Münster'de Piskopos Clemens August von Galen, engelli ve akıl hastası insanların öldürülmesini açıkça kınar; vaazının kopyaları bütün Almanya'ya yayılır."
+      },
+      {
+        "date": "1941-08-07",
+        "text": "7'yi 8 Ağustos'a bağlayan gece, Estonya'nın Saaremaa adasından kalkan Sovyet deniz bombardıman uçakları Berlin'e ilk Sovyet hava saldırısını düzenler."
+      },
+      {
+        "date": "1941-08-08",
+        "text": "Stalin Sovyet silahlı kuvvetlerinin Başkomutanı olur; Alman Kuzey Ordular Grubu Leningrad'a yönelik taarruzunu yeniden başlatır."
+      },
+      {
+        "date": "1941-08-08",
+        "text": "Romen kuvvetleri, Karadeniz'deki büyük Sovyet limanı Odessa'yı kuşatmaya başlar."
+      },
+      {
+        "date": "1941-08-09",
+        "text": "HMS Prince of Wales zırhlısındaki Churchill, USS Augusta kruvazöründeki Roosevelt ile Newfoundland'deki Placentia Körfezi'nde buluşur (9–12 Ağustos)."
+      },
+      {
+        "date": "1941-08-09",
+        "text": "Japon ordusunun yönetimi 1941'de Sovyetler Birliği'ne saldırmamaya karar verir ve dikkatini güneye çevirir."
+      },
+      {
+        "date": "1941-08-10",
+        "text": "İngiltere ve Sovyetler Birliği, Türkiye'ye Montrö Boğazlar Sözleşmesi'ne ve Türkiye'nin toprak bütünlüğüne saygı göstereceklerine dair ortak bir güvence verir."
+      },
+      {
+        "date": "1941-08-12",
+        "text": "ABD Temsilciler Meclisi, askere alınanların hizmet süresini tek oy farkla, 202'ye karşı 203 oyla uzatır."
+      },
+      {
+        "date": "1941-08-14",
+        "text": "Atlantik Bildirisi yayımlanır; aynı gün imzalanan Polonya-Sovyet askerî anlaşması, SSCB'de General Władysław Anders komutasında bir Polonya ordusu kurulmasını öngörür."
+      },
+      {
+        "date": "1941-08-15",
+        "text": "Heinrich Himmler, Minsk yakınlarında Yahudilerin toplu katline tanık olur."
+      },
+      {
+        "date": "1941-08-16",
+        "text": "Stalin'in 270 numaralı emri, teslim olan komutanları asker kaçağı sayar ve ailelerini tutuklanmakla tehdit eder."
+      },
+      {
+        "date": "1941-08-18",
+        "text": "Butt Raporu, hedefine saldırdığı kaydedilen RAF bombardıman uçaklarından ancak üçte birinin hedefin 8 kilometre (5 mil) yakınına ulaşabildiğini ortaya koyar."
+      },
+      {
+        "date": "1941-08-18",
+        "text": "Sovyet istihkâmcıları, Almanların eline geçmemesi için Zaporijya'daki büyük Dinyeper barajını havaya uçurur."
+      },
+      {
+        "date": "1941-08-20",
+        "text": "Fransız polisi ve Alman kuvvetleri Paris'te 4.000'i aşkın Yahudi erkeği toplar; şehrin dışındaki Drancy gözaltı kampı açılır."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "Hitler, Kırım'ın ve Donets Havzası'nın ele geçirilmesinin ve Kafkasya'dan gelen Sovyet petrolünün kesilmesinin Moskova'dan önce geldiğini emreder."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "Paris'te komünist direnişçi Pierre Georges, Barbès metro istasyonunda bir Alman deniz harp okulu öğrencisini öldürür; olay, saldırılar ve rehine infazlarından oluşan bir sarmalı başlatır."
+      },
+      {
+        "date": "1941-08-21",
+        "text": "Müttefiklerin ilk Kuzey Kutbu konvoyu “Dervish”, İzlanda'dan Arhangelsk'e doğru yola çıkar."
+      },
+      {
+        "date": "1941-08-23",
+        "text": "Heinz Guderian Moskova seçeneğini savunmak için Hitler'in karargâhına uçar, ama sonunda güneye dönüşü kabullenir."
+      },
+      {
+        "date": "1941-08-24",
+        "text": "Hitler, ölüm merkezlerinde 70.000'i aşkın insanın katledildiği T4 “ötanazi” programının durdurulmasını emreder."
+      },
+      {
+        "date": "1941-08-24",
+        "text": "Churchill bir radyo konuşmasında Atlantik buluşmasını anlatır ve Doğu'daki Alman toplu katliamlarını “adı konmamış bir suç” olarak niteler."
+      },
+      {
+        "date": "1941-08-25",
+        "text": "İngiliz ve Sovyet kuvvetleri İran'ı işgal eder; Guderian'ın tank grubu, Kiev'i savunan Sovyet ordularının gerisine doğru güneye ilerlemeye başlar."
+      },
+      {
+        "date": "1941-08-26",
+        "text": "Batı Ukrayna'daki Kamyanets-Podilski'de SS ve polis birlikleri, çoğu Macaristan'dan sürülmüş yaklaşık 23.600 Yahudinin katledileceği üç günlük bir katliamı başlatır."
+      },
+      {
+        "date": "1941-08-27",
+        "text": "Alman denizaltısı U-570, İzlanda'nın güneyinde bir RAF uçağına teslim olur ve neredeyse hasarsız ele geçirilir."
+      },
+      {
+        "date": "1941-08-28",
+        "text": "Moskova, Volga Almanlarının Sibirya'ya ve Kazakistan'a sürülmesine karar verir; Sovyet Baltık Filosu'nun mayınlı sulardan geçen ağır kayıplı tahliyesinin ardından Alman birlikleri Tallinn'i alır."
+      },
+      {
+        "date": "1941-08-29",
+        "text": "Fin birlikleri, 1940'ta SSCB'ye kaptırdıkları Viipuri'yi (Vıborg) geri alır."
+      },
+      {
+        "date": "1941-08-30",
+        "text": "Alman birlikleri Mga'yı ele geçirerek Leningrad'ın ülkenin geri kalanıyla son demiryolu bağlantısını keser; Tighina anlaşması “Transnistria”yı Romen yönetimine bırakır."
+      },
+      {
+        "date": "1941-08-31",
+        "text": "“Dervish” konvoyu Arhangelsk'e sağ salim ulaşır."
+      }
+    ],
+    "sections": [
+      {
+        "theater": "diplomacy",
+        "heading": "Atlantik Bildirisi",
+        "paragraphs": [
+          "Buluşma gizlilik içinde ayarlanmıştı. Churchill Atlantik'i yeni zırhlı HMS Prince of Wales ile geçti; yanında Moskova'dan yeni dönmüş olan Harry Hopkins vardı. Roosevelt ise Washington'dan resmî olarak başkanlık yatında balık tatiline çıktı, ardından USS Augusta kruvazörüne geçti. 9–12 Ağustos tarihlerinde iki gemi, Newfoundland açıklarındaki Placentia Körfezi'nde, Argentia'daki yeni Amerikan üssünün yakınında demirli kaldı. Bu, iki liderin 1918'deki kısa bir karşılaşmadan bu yana ilk buluşması ve olağanüstü bir kişisel ortaklığın başlangıcıydı. 10 Ağustos Pazar günü zırhlının güvertesindeki ayinde yan yana oturdular; İngiliz ve Amerikalı denizciler ilahileri birlikte söyledi.",
+          "Buluşmanın kamuoyuna yansıyan başlıca sonucu, 14 Ağustos'ta yayımlanan ve kısa sürede Atlantik Bildirisi adıyla anılan sekiz ilkelik ortak bir açıklamaydı. İngiltere ve ABD toprak kazanımı peşinde olmadıklarını; ilgili halkların özgürce ifade ettiği isteklere aykırı toprak değişikliği yapılmaması gerektiğini; bütün halkların kendi yönetim biçimini seçme hakkı olduğunu ve bu haktan zorla yoksun bırakılanlara özyönetimin geri verilmesini istediklerini açıkladılar. Ticarete ve hammaddelere eşit erişim, ekonomik işbirliği, denizlerin serbestliği, her yerde insanların “korkudan ve yoksunluktan uzak” yaşayabileceği bir barış ve kalıcı bir genel güvenlik sistemi kurulana dek saldırgan devletlerin silahsızlandırılması sözü verdiler.",
+          "Bildiri bir antlaşma değildi ve hiçbir zaman resmen imzalanmadı; bir basın açıklaması olarak yayımlandı. Gerçek görüş ayrılıklarını da gizliyordu. Churchill, İngiltere'nin imparatorluk içi ticaret tercihlerini koruyan bir ifadenin metne girmesinde ısrar etti; daha sonra da Parlamento'da özyönetim ilkesinin Hindistan ya da Birmanya için değil, Nazi işgali altındaki Avrupa ülkeleri için düşünüldüğünü söyledi. Yine de tarafsız bir ülkenin “Nazi tiranlığının nihai yıkımı”nı açıkça istemesi dikkat çekiciydi. Buluşmanın pratik sonuçları da oldu: ABD Donanması Batı Atlantik'te konvoylara refakat etmeyi kabul etti, iki lider SSCB'ye yardım konusunda Moskova'da bir konferans önerdi ve Roosevelt dönüşünde Japon büyükelçisine sert bir uyarıda bulundu.",
+          "Bildirinin sözleri, yazarlarının niyetlerini aştı. 1 Ocak 1942'de Mihver'e karşı savaşan yirmi altı ülke, Birleşmiş Milletler Bildirisi'nde bu ilkelere bağlılık sözü verecekti; bu, Birleşmiş Milletler örgütüne giden yolun ilk adımıydı. Asya ve Afrika'daki milliyetçiler de bildirinin özyönetim vaadini kısa sürede sömürgeci devletlere karşı dile getirmeye başladı. Bu arada ABD'de yalnızcılık hâlâ güçlüydü: Roosevelt denizdeyken, 12 Ağustos'ta Temsilciler Meclisi askere alınanların hizmet süresini tek oy farkla, 202'ye karşı 203 oyla uzattı. Bu oy olmasaydı, ABD'nin yalnızca birkaç ay sonra ihtiyaç duyacağı ordu dağılmaya başlayabilirdi."
+        ]
+      },
+      {
+        "theater": "europe-east",
+        "heading": "Hitler Güneye Dönüyor",
+        "paragraphs": [
+          "Ağustos başında Smolensk cebi nihayet temizlendi; Ukrayna'da Güney Ordular Grubu Uman çevresindeki bir cepte iki Sovyet ordusunu yok ederek 100.000'i aşkın esir aldığını açıkladı. Ancak Merkez Ordular Grubu savunmaya geçmişti ve Moskova'ya yaklaşık 300 kilometre uzaklıktaki Yelnya çıkıntısı sürekli Sovyet saldırıları altındaydı. Sovyet kayıpları sarsıcıydı, ama yeni ordular ortaya çıkmayı sürdürüyordu. 11 Ağustos'ta Halder, Almanya'nın “Rus devini hafife aldığını” günlüğünde itiraf etti: savaşın başında yaklaşık 200 düşman tümeni hesaplamışlardı, oysa şimdiden 360 tümen saymışlardı.",
+          "Alman yüksek komutanlığı artık kritik kararıyla yüz yüzeydi. Kara Kuvvetleri Başkomutanı Mareşal Walther von Brauchitsch ve Halder, Bock'un da desteğiyle, SSCB'nin siyasi merkezi ve ulaşım düğümü olan Moskova'ya doğrudan bir taarruz istiyordu; Kızıl Ordu'nun şehri son yedekleriyle savunmak zorunda kalacağını savunuyorlardı. Hitler karşı çıktı. 21 Ağustos'ta kıştan önceki en önemli hedefin Moskova değil, Kırım, Donets Havzası'nın sanayi ve kömür bölgesi ve Kafkasya'dan gelen Sovyet petrolünün kesilmesi olduğunu emretti; kuzeyde ise Leningrad kuşatılacak ve Finlerle birleşilecekti. Moskova'yı savunmak üzere 23 Ağustos'ta Hitler'in karargâhına uçurulan Guderian, sonunda emri kabullendi.",
+          "Hitler'in gerekçeleri salt bir kapris değildi. Ukrayna'nın tahılı, Donbas'ın kömürü ve çeliği ile Kafkasya'nın petrolü, onun ekonomik savaş hedeflerinin merkezindeydi; Kiev çevresindeki büyük Sovyet kuvveti — General Mihail Kirponos komutasındaki Güneybatı Cephesi — ise Merkez Ordular Grubu'nun kanadını tehdit ediyordu. 25 Ağustos'ta Guderian'ın 2. Tank Grubu, Sovyet cephesinin derinliklerine doğru güneye döndü; daha güneyde ise Ewald von Kleist'in 1. Tank Grubu Dinyeper üzerindeki köprübaşlarından kuzeye saldırmaya hazırlanıyordu. Amaç, Kiev'in doğusundaki Sovyet ordularını dev bir cepte kıstırmaktı.",
+          "Artık Başkomutan olan Stalin, Kiev'i ve Dinyeper hattını bırakmayı reddetti. 16 Ağustos tarihli 270 numaralı emri, teslim olan komutanların ve siyasi subayların asker kaçağı sayılacağını ve ailelerinin tutuklanabileceğini ilan ediyordu; teslim olan sıradan askerlerin aileleri ise devlet yardımlarından mahrum bırakılabilecekti. Almanlar Zaporijya'ya yaklaşırken Sovyet istihkâmcıları, Stalin'in sanayileşme hamlesinin gururu olan büyük Dinyeper barajını havaya uçurdu. Ağustos sonunda Mussolini Hitler'le birlikte Doğu Cephesi'ni gezdi; İtalyan, Macar, Romen ve Slovak birlikleri Almanların yanında savaşıyordu. Romen ordusu ise 8 Ağustos'ta Odessa'yı uzun ve kanlı bir kuşatma altına almıştı."
+        ]
+      },
+      {
+        "theater": "europe-north",
+        "heading": "Leningrad'ın Bağlantısı Kesiliyor",
+        "paragraphs": [
+          "8 Ağustos'ta Kuzey Ordular Grubu, Luga Nehri üzerindeki köprübaşlarından Leningrad'a yönelik taarruzunu yeniden başlattı. Sovyet hatları birkaç noktada çöktü. Alman birlikleri ağustos ortasında Novgorod'u, 20 Ağustos sıralarında da Moskova-Leningrad ana demiryolu üzerindeki Çudovo kasabasını aldı. Staraya Russa yakınlarındaki bir Sovyet karşı saldırısı Alman kanadını kısa bir süre tehdit etti, ama Manstein'ın kolordusu onu geri püskürttü. Ağustosun son haftasında Alman kuvvetleri şehrin güney yaklaşma yollarında çarpışıyordu; 30 Ağustos'ta demiryolu kavşağı Mga'yı ele geçirerek Leningrad'ın ülkenin geri kalanıyla son demiryolu bağlantısını kestiler.",
+          "Estonya'da Sovyet Baltık Filosu Tallinn'de kapana kısılmıştı. 27–28 Ağustos'ta Alman birlikleri yaklaşırken filo ile asker ve sivil taşıyan çok sayıda nakliye gemisi, Finlandiya Körfezi boyunca doğuya, Kronştadt'a doğru kaçtı. Rotaları yoğun mayın tarlalarından geçiyor, sürekli hava saldırısı altında kalıyordu. Onlarca gemi battı ve binlerce insan öldü — savaşın en kötü deniz felaketlerinden biriydi bu — ancak filonun savaş gemilerinin çoğu Kronştadt'a ulaştı; topları Leningrad'ın savunmasına katkı sağlayacaktı. Tallinn 28 Ağustos'ta düştü.",
+          "Bu arada Finler, Finlandiya Körfezi ile Ladoga Gölü arasındaki Karelya Kıstağı'nda ilerliyordu. 29 Ağustos'ta, Kış Savaşı'ndan önce Finlandiya'nın ikinci büyük şehri olan Viipuri'yi (Vıborg) geri aldılar; eylül başında da Leningrad'a yaklaşık 30 kilometre uzaklıktaki eski 1939 sınırına ulaştılar. Mareşal Mannerheim orada durdu. Alman baskısına karşın şehrin kendisine saldırmayı reddetti; çünkü Fin kamuoyunun kaybedilen toprakların geri alınmasını desteklediğini, ama Leningrad'ın fethini desteklemediğini biliyordu. Yine de Fin ilerleyişi çemberin kuzey tarafını kapattı.",
+          "Leningrad'ın içinde Jdanov ve Voroşilov şehrin savunması için bir kurul oluşturdu ve halka sokak sokak savaşma çağrısında bulundu. Fabrikalarda işçi taburları kuruldu; cephe hattına çok yakın Kirov fabrikasında tank üretimi sürüyordu. Sivillerin tahliyesi haziranda başlamıştı, ama yavaş ve kötü örgütlenmişti; ilk haftalarda güneye gönderilen bazı çocuklar doğrudan Alman ilerleyişinin yoluna sokulmuştu. Son demiryolu ağustos sonunda kesildiğinde, aralarında yaklaşık 400.000 çocuğun bulunduğu 2,5 milyon kadar sivil hâlâ şehirdeydi."
+        ]
+      },
+      {
+        "theater": "holocaust",
+        "heading": "Toplu Katliamdan Soykırıma",
+        "paragraphs": [
+          "Ağustos 1941'de işgal altındaki Sovyet topraklarındaki katliamlar belirleyici bir eşiği aştı. O zamana dek Alman birlikleri çoğunlukla Yahudi erkekleri öldürmüştü. Şimdi ise bölgeden bölgeye kadınları ve çocukları da katletmeye, toplulukları bütünüyle yok etmeye başladılar. Himmler katillerin saflarını Waffen-SS'ten ve polisten binlerce adamla güçlendirdi, komutanlarını daha radikal davranmaları için bizzat zorladı. 1 Ağustos'ta karargâhı, Pripet bataklıklarındaki SS Süvari Tugayı'na bütün Yahudilerin öldürülmesini açıkça emreden bir mesaj gönderdi. 15 Ağustos'ta Himmler, Minsk yakınlarında bir toplu katliama bizzat tanık oldu.",
+          "Yazın en büyük katliamı Batı Ukrayna'daki Kamyanets-Podilski'de yaşandı. Temmuz ve ağustosta Macar makamları “yabancı” saydıkları binlerce Yahudiyi — çoğu Polonya'dan gelmiş mülteciler ya da Macar vatandaşlığını kanıtlayamayan insanlardı — sınırın ötesine, Alman denetimindeki topraklara sürmüştü. Alman yönetimi onları kabul etmeyi reddetti. 26–28 Ağustos'ta Güney Rusya Yüksek SS ve Polis Lideri Friedrich Jeckeln'in emrindeki birlikler kasabanın yakınında yaklaşık 23.600 kişiyi katletti: Macaristan'dan sürülenler de yerel Yahudiler de öldürüldü. Bu, savaşın o güne dek gördüğü en büyük tekil katliamdı ve bir ay sonra Kiev'de yaşanacaklar için bir model oldu.",
+          "Aynı tablo başka yerlerde de tekrarlandı. Litvanya'da bir Alman ölüm birliği ve Litvanyalı yardımcı kuvvetler kasaba kasaba dolaşarak Yahudi halkı katletti; Vilnius yakınlarında Ponary'deki cinayetler sürdü. Romanya'nın ele geçirdiği bölgelerde Yahudiler öldürüldü ya da Dinyester'e doğru sürüldü. 30 Ağustos'ta Almanya ile Romanya, Tighina'da Dinyester ile Bug arasındaki bölgeyi Romanya'nın yönetmesi konusunda anlaştı; Romanya burayı Transnistria olarak adlandırdı ve bölge kısa sürede sürgün edilen Yahudilerin yığıldığı devasa bir alana dönüştü. İşgal altındaki Fransa'da ise Fransız polisi ve Almanlar 20 Ağustos'ta Paris'te 4.000'i aşkın Yahudi erkeği toplayıp şehrin dışındaki Drancy'de açılan yeni bir kampa kapattı.",
+          "Almanya'nın kendisinde rejim, 1939'dan beri engelli insanları, Berlin'deki merkezinin adresi Tiergartenstraße 4'ten ötürü “T4” diye anılan gizli bir program çerçevesinde öldürüyordu. Bakımevlerinden ve hastanelerden alınan 70.000'i aşkın hasta altı ölüm merkezinde katledilmişti. Söylentiler yayıldı; yakınlar, doktorlar ve din adamları itiraz etti. 3 Ağustos'ta Münster Katolik Piskoposu Clemens August von Galen cinayetleri kürsüden kınadı; vaazının kopyaları elden ele bütün ülkeye yayıldı. 24 Ağustos'ta Hitler T4'ün durdurulmasını emretti.",
+          "Durdurma kararı ancak kısmiydi. Engelli yetişkinlerin ve çocukların öldürülmesi hastanelerde ve bakımevlerinde, dağınık ve gizli bir biçimde sürdü; “14f13 Eylemi” adıyla toplama kamplarındaki hasta ve bitkin tutuklular seçilip öldürüldü. T4 personelinin birçoğu daha sonra ölüm kamplarının kurulmasına yardım etmek üzere işgal altındaki Polonya'ya gönderildi. Bu arada Doğu'da olup bitenler Müttefiklerin kulağına gelmeye başlamıştı: İngiliz şifre çözücüleri, öldürdükleri insanların sayısıyla övünen Alman polis birliklerinin telsiz raporlarını okuyordu. Churchill 24 Ağustos'taki radyo konuşmasında “adı konmamış bir suç”tan söz etti — ama kurbanların çoğunun Yahudi olduğunu söylemedi."
+        ]
+      },
+      {
+        "theater": "middle-east",
+        "heading": "İran: Petrol ve İkmal Yolu İçin İşgal",
+        "paragraphs": [
+          "1920'lerden beri Rıza Şah Pehlevi'nin yönettiği İran tarafsızlığını ilan etmişti. Ne var ki İngiltere ve Sovyetler Birliği'nin harekete geçmek için güçlü nedenleri vardı. İngiliz-İran Petrol Şirketi'nin Abadan'daki rafinerisi dünyanın en büyüklerinden biriydi ve İngiltere'nin savaş çabası için hayati önem taşıyordu. İlkbaharda komşu Irak'taki Mihver yanlısı darbeden sonra Londra, Tahran'da da benzer bir darbeden korkuyordu; iki müttefik de ülkedeki Alman teknisyenleri ve ajanlarını gerekçe gösterdi. Müttefikler bunların sayısını binlerle ifade ediyordu, başka tahminler ise çok daha düşüktü. Her şeyden önemlisi, Basra Körfezi'nden Hazar Denizi'ne uzanan Trans-İran Demiryolu, zor durumdaki SSCB'ye hiçbir U-botunun erişemeyeceği bir ikmal yolu sunuyordu.",
+          "Temmuz ve ağustosta Londra ile Moskova, Tahran'dan Almanların çoğunu sınır dışı etmesini istedi. Şah'ın yanıtları kaçamaktı ve 25 Ağustos'ta iki devlet savaş ilan etmeden saldırdı. İngiliz ve Hint kuvvetleri Irak'tan petrol sahalarına doğru ilerledi ve denizden Abadan, Hürremşehr ve Bender Şahpur'a çıktı; İran'ın küçük donanması limanlarında yok edildi ve komutanı Amiral Gulamali Bayandor hayatını kaybetti. Sovyet orduları kuzey sınırını Kafkasya'dan ve Orta Asya'dan aşarak Azerbaycan, Gilan ve Horasan eyaletlerine akın etti; Sovyet uçakları birkaç kenti bombaladı.",
+          "Rıza Şah'ın modernleşen devletinin simgesi olarak kurduğu İran ordusu birkaç gün içinde dağıldı. Yaklaşık dört günlük çarpışmanın ardından hükümet kuvvetlerine direnişi bırakmalarını emretti ve Müttefiklerin koşullarını kabul etti. İngiltere ile SSCB ülkeyi bölgelere ayırdı: Türkiye sınırı boyunca uzanan İran Azerbaycanı'nın tamamı dahil kuzey Sovyetlerde, petrol sahalarının bulunduğu güneybatı İngilizlerde kaldı. Şah'ın konumu artık sürdürülemezdi; eylülde tahttan çekilmek zorunda kalacaktı. Sonraki dört yıl boyunca milyonlarca ton Müttefik malzemesi bu “İran Koridoru” üzerinden Sovyetler Birliği'ne taşınacaktı."
+        ]
+      },
+      {
+        "theater": "atlantic",
+        "heading": "Konvoylar, Şifre Çözücüler ve Bombardıman Uçakları",
+        "paragraphs": [
+          "Moskova ile ittifak kısa sürede denizde somut bir biçim aldı. 21 Ağustos'ta “Dervish” kod adlı küçük bir konvoy, İzlanda'daki Hvalfjörður'dan Beyaz Deniz'deki Sovyet limanı Arhangelsk'e doğru yola çıktı. Ticaret gemileri kauçuk ve yün gibi hammaddelerin yanı sıra sandıklara konmuş Hurricane avcı uçakları taşıyordu; Murmansk'ın savunmasına yardım etmek ve Sovyet pilotlarını Hurricane konusunda eğitmek için RAF pilotları ve yer personeli de gönderildi. Kraliyet Donanması'nın refakatindeki konvoy 31 Ağustos'ta kayıpsız ulaştı. Bu, sonraki dört yıl boyunca dünyanın en tehlikeli sularının bazılarından geçerek SSCB'ye muazzam miktarda yardım taşıyacak Kuzey Kutbu konvoylarının ilkiydi.",
+          "Atlantik'te 1941 yazı bir nefes aldırdı. İlkbahardan beri Bletchley Park'taki İngiliz şifre çözücüleri Alman donanmasının Enigma mesajlarını çoğu zaman okuyabiliyordu; Amirallik bu istihbaratı konvoyları U-botu sürülerinden uzağa yönlendirmek için kullandı. Gemi kayıpları baharın korkunç düzeyinin çok altına indi. 27 Ağustos'ta tek bir RAF Hudson uçağı, Alman denizaltısı U-570'i İzlanda'nın güneyinde teslim olmaya zorladı; denizaltı İngiltere'ye çekildi ve daha sonra Kraliyet Donanması'nda HMS Graph adıyla hizmet verdi. Bu arada ABD Donanması, Placentia Körfezi'nde kararlaştırıldığı gibi Batı Atlantik'te konvoylara refakat etmeye hazırlanıyordu.",
+          "Hava savaşında ağustos ayı ayıltıcı bir keşif getirdi. Savaş Kabinesi Sekreterliği'nden D. M. Butt'ın, gece akınlarında bombardıman uçaklarının çektiği fotoğrafları inceleyerek hazırladığı ve 18 Ağustos'ta dağıtılan rapor, hedefine saldırdığı kaydedilen uçakların ancak üçte birinin hedefin 8 kilometre (5 mil) yakınına ulaştığını — Ruhr üzerinde ise bu oranın onda bire düştüğünü — gösterdi. Butt Raporu RAF Bombardıman Komutanlığı'na duyulan güveni sarstı ve onu tek tek fabrikalar yerine bütün şehirleri hedef almaya itti. Avrupa'nın öbür ucunda ise Estonya'nın Saaremaa adasından kalkan Sovyet deniz bombardıman uçakları, 7'yi 8 Ağustos'a bağlayan geceden itibaren Berlin'e birkaç kez saldırdı; küçük akınlardı, ama Alman prestijine bir darbeydi."
+        ]
+      },
+      {
+        "theater": "southeast-asia",
+        "heading": "Petrol: Japonya İçin Saat İşlemeye Başlıyor",
+        "paragraphs": [
+          "Amerika'nın 26 Temmuz'daki dondurma kararı esnek bir silah olarak düşünülmüştü: Washington izin verir ve bedelini ödemek için dondurulmuş dolarları serbest bırakırsa Japonya bir miktar petrol almayı sürdürebilecekti. 1 Ağustos'ta yeni ihracat denetimleri uçak yakıtının ve diğer kritik petrol ürünlerinin Japonya'ya gitmesini yasakladı. Uygulamada ise dondurma kararını yürüten yetkililer — özellikle Dışişleri Bakan Yardımcısı Dean Acheson — hiç para serbest bırakmadı ve eylüle gelindiğinde Japonya'ya tek damla Amerikan petrolü ulaşmıyordu. Öteki olası tedarikçiler İngiltere ve Hollanda Doğu Hint Adaları da ticareti kesti. Petrol ithalatının çoğu için ABD'ye bağımlı olan Japonya artık yedekleriyle yaşamak zorundaydı.",
+          "Japon planlamacılar, donanmanın petrol stoklarının yalnızca bir iki yıl, savaş koşullarında ise çok daha kısa bir süre yeteceğini hesaplıyordu. Her bekleme ayı Japonya'nın konumunu zayıflatırken Amerika'nın yeniden silahlanması hız kazanıyordu. Bu yüzden bazı liderler savaşın, petrol bitmeden, yakında gelmesi gerektiği sonucuna vardı. Başbakan Konoe başka bir yol denedi: ağustosta Roosevelt'le yüz yüze görüşmeyi önerdi ve bir zirvenin çıkmazı aşabileceğini umdu. Roosevelt başta ilgilendi; ama Dışişleri Bakanı Cordell Hull önce temel ilkeler üzerinde — her şeyden önce Japonya'nın Çin'den çekilmesi konusunda — anlaşılmasında ısrar etti. Japon ordusu ise bu ödünü vermeye yanaşmıyordu.",
+          "Japonya'nın kuzey seçeneği de aynı günlerde rafa kaldırıldı. 9 Ağustos'ta Kara Kuvvetleri Genelkurmayı 1941'de Sovyetler Birliği'ne saldırmama kararı aldı; yine de yüz binlerce asker bir tehdit unsuru olarak Mançurya'da kaldı. Çin'de savaş bütün yıpratıcılığıyla sürüyordu. Japon uçakları yaz boyunca Çin halkının moralini kırmak amacıyla Çunking'e ağır hava saldırıları düzenledi; bu sırada Amerika'nın Çin'e yardımı büyüyordu: Çin mayıs ayında Lend-Lease kapsamına alınmıştı ve Birmanya'da Amerikan Gönüllü Grubu'nun pilotları yeni avcı uçaklarıyla eğitim yapıyordu. Atlantik buluşmasından dönen Roosevelt, 17 Ağustos'ta Japon büyükelçisini, yeni saldırılar olursa ABD'nin çıkarlarını korumak için gereken her adımı atacağı konusunda uyardı."
+        ]
+      }
+    ],
+    "turkey": {
+      "heading": "Türkiye: Doğu Sınırında Müttefik Orduları",
+      "paragraphs": [
+        "Ağustosta savaş Türkiye'nin doğu kapısına dayandı. 25 Ağustos'ta İngiliz ve Sovyet birlikleri İran'ı işgal etti ve birkaç gün içinde Kızıl Ordu, Türkiye sınırı boyunca uzanan bölgeler de dahil olmak üzere İran Azerbaycanı'nın tamamını ele geçirdi. Bu, Ankara için son derece kaygı vericiydi. Türk yöneticileri, Kuzey İran'a bir kez yerleşen Sovyet birliklerinin bir daha hiç çekilmeyebileceğinden ve Moskova'nın bir gün bu birlikleri — ya da İran'daki Azerbaycan Türklerini — Türkiye'nin kendisine baskı yapmak için kullanabileceğinden korkuyordu. İşgal, büyük devletler hayati çıkarlarının söz konusu olduğuna karar verdiğinde tarafsız bir devletin ne kadar çabuk çiğnenebileceğini de gösterdi.",
+        "İngiltere ve Sovyetler Birliği bu kaygıları önceden yatıştırmaya çalışmıştı. 10 Ağustos'ta iki ülkenin büyükelçileri Türk hükümetine ortak bir deklarasyon sundu: iki devlet Montrö Boğazlar Sözleşmesi'ne ve Türkiye'nin toprak bütünlüğüne saygı gösterecek, Boğazlar'a yönelik saldırgan bir niyet beslemiyordu ve Türkiye bir Avrupa devletinin saldırısına uğrarsa ona yardım etmeye hazırdı. Ankara bu güvenceleri memnuniyetle karşıladı ama onlara — hele Moskova'nınkine — tam olarak güvenmedi. Moskova'nın 1939 sonbaharında Boğazlar konusunda yaptığı baskı unutulmamıştı; Türk hükümeti, resmî müttefiki İngiltere ile daha yeni dostluk antlaşması imzaladığı Almanya arasındaki dikkatli dengesini sürdürdü.",
+        "Doğudaki Alman ilerleyişi savaşı Karadeniz'e de yaklaştırıyordu. Romen birlikleri Odessa'yı kuşatmıştı, Alman kuvvetleri Dinyeper'in aşağı kesimlerine ulaşmıştı ve Tatarları Türkiye ile tarihsel bağlara sahip olan Kırım'ın sıradaki hedef olduğu açıkça görülüyordu. Büyükelçi Franz von Papen, Ankara'yı Almanya'yı Sovyetler Birliği'ndeki Türk halklarını kurtaracak güç olarak görmeye teşvik ederken, Berlin Türkiye'den daha fazla hammadde, özellikle de çelik sanayisi için krom istiyordu. Türk hükümeti nezaketle dinledi, ama taahhütten kaçındı.",
+        "Ülke içinde uzun süren seferberlik ekonomiye ağır bir yük bindiriyordu. Yüz binlerce erkek tarlada çalışmak yerine silah altındaydı; makine ve pek çok tüketim malı ithalatı kurumuştu. Fiyatlar hızla yükseldi; hükümet 1940 tarihli Millî Korunma Kanunu'nun verdiği geniş yetkilerle fiyatları belirlemeye ve mallara el koymaya çalıştı, ama sınırlı bir başarı elde edebildi. Buğday sıkıntısı şimdiden bir kaygı kaynağıydı; birkaç ay içinde büyük şehirlerde ekmek karneye bağlanacaktı."
+      ]
+    },
+    "voices": [
+      {
+        "quote": "…bütün halkların altında yaşayacakları yönetim biçimini seçme hakkına saygı gösterirler; egemenlik haklarından ve özyönetimden zorla yoksun bırakılanlara bunların iade edilmesini dilerler.",
+        "speaker": "Franklin D. Roosevelt ve Winston Churchill",
+        "role": "ABD Başkanı; Birleşik Krallık Başbakanı",
+        "date": "1941-08-14",
+        "context": "Placentia Körfezi'ndeki buluşmanın ardından yayımlanan ortak bildiri, yani Atlantik Bildirisi'nin üçüncü maddesi (çeviri).",
+        "sourceIds": [
+          "g05-032"
+        ]
+      },
+      {
+        "quote": "…Nazi tiranlığının nihai yıkımından sonra … bütün ülkelerdeki bütün insanların hayatlarını korkudan ve yoksunluktan uzak sürdürebileceklerine dair güvence verecek bir barışın kurulduğunu görmeyi umarlar.",
+        "speaker": "Franklin D. Roosevelt ve Winston Churchill",
+        "role": "ABD Başkanı; Birleşik Krallık Başbakanı",
+        "date": "1941-08-14",
+        "context": "Atlantik Bildirisi'nin altıncı maddesi — henüz tarafsız olan bir ülke için çarpıcı bir taahhüt (çeviri).",
+        "sourceIds": [
+          "g05-032",
+          "g05-030"
+        ]
+      },
+      {
+        "quote": "Bütün durum, Rus devini hafife aldığımızı giderek daha açık biçimde ortaya koyuyor…",
+        "speaker": "Franz Halder",
+        "role": "Alman Kara Kuvvetleri Genelkurmay Başkanı",
+        "date": "1941-08-11",
+        "context": "Günlük notu; devamında Almanya'nın yaklaşık 200 Sovyet tümeni beklediğini, oysa şimdiden 360 tümen saptadığını yazar (çeviri).",
+        "sourceIds": [
+          "g05-039"
+        ]
+      },
+      {
+        "quote": "Kış bastırmadan önce ulaşılacak en önemli hedef Moskova'nın alınması değil, Kırım'ın ve Donets'teki sanayi ve kömür bölgesinin ele geçirilmesi ve Kafkasya bölgesinden gelen Rus petrolünün kesilmesidir.",
+        "speaker": "Adolf Hitler",
+        "role": "Führer ve Wehrmacht Başkomutanı",
+        "date": "1941-08-21",
+        "context": "Generallerin Moskova taarruzu planını geri çeviren, Kara Kuvvetleri Yüksek Komutanlığı'na verilmiş emir (çeviri).",
+        "sourceIds": [
+          "g05-039",
+          "g05-025",
+          "g05-004"
+        ]
+      },
+      {
+        "quote": "On binlerce — evet, tam anlamıyla on binlerce — soğukkanlı infaz, anayurtlarını savunan Rus yurtseverlerine karşı Alman polis birliklerince gerçekleştiriliyor.",
+        "speaker": "Winston Churchill",
+        "role": "Birleşik Krallık Başbakanı",
+        "date": "1941-08-24",
+        "context": "Atlantik buluşmasından dönüşünde yaptığı BBC konuşması; Alman polis telsiz mesajlarının gizli çözümlerine dayanıyordu (çeviri).",
+        "sourceIds": [
+          "g05-042",
+          "g05-043"
+        ]
+      },
+      {
+        "quote": "Adı konmamış bir suçla karşı karşıyayız.",
+        "speaker": "Winston Churchill",
+        "role": "Birleşik Krallık Başbakanı",
+        "date": "1941-08-24",
+        "context": "Aynı konuşma (çeviri).",
+        "sourceIds": [
+          "g05-042"
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David Stahel",
+        "work": "Operation Barbarossa and Germany's Defeat in the East (2009)",
+        "point": "Stahel'e göre Barbarossa, Ağustos 1941'de fiilen başarısızlığa uğramıştı. Yıpranmış tank grupları, büyük araç kayıpları, aşırı uzamış ikmal hatları ve amansız Sovyet direnişi, Alman ordusunun Hitler'in hedeflerine kıştan önce ulaşmasını olanaksız kılıyordu; Moskova mı Kiev mi tartışması bu başarısızlığın nedeni değil, belirtisiydi.",
+        "sourceIds": [
+          "g05-003"
+        ]
+      },
+      {
+        "historian": "Elizabeth Borgwardt",
+        "work": "A New Deal for the World: America's Vision for Human Rights (2005)",
+        "point": "Borgwardt, aceleyle kaleme alınmış bir basın açıklamasının savaş sonrası düzenin kurucu metinlerinden birine nasıl dönüştüğünü gösterir. Bildiri, New Deal'in güvenlik ve refah fikirlerini dünya ölçeğine taşıdı; evrensel dili ise Birleşmiş Milletler ve sömürge halkları tarafından, Churchill'in ve hatta Roosevelt'in amaçladığının çok ötesinde benimsendi.",
+        "sourceIds": [
+          "g05-031"
+        ]
+      },
+      {
+        "historian": "Edward S. Miller",
+        "work": "Bankrupting the Enemy: The U.S. Financial Siege of Japan before Pearl Harbor (2007)",
+        "point": "Miller'a göre Roosevelt dondurma kararını esnek bir baskı aracı olarak düşünmüştü; ancak Dean Acheson gibi yetkililer hiçbir fonu serbest bırakmayarak onu topyekûn bir ambargoya dönüştürdü. Japonya'nın manevra alanı neredeyse kalmadı ve bu durum Tokyo'da savaşı savunanların elini güçlendirdi.",
+        "sourceIds": [
+          "g05-033"
+        ]
+      },
+      {
+        "historian": "Richard Breitman",
+        "work": "Official Secrets: What the Nazis Planned, What the British and Americans Knew (1998)",
+        "point": "Breitman, 1941 yazında İngiliz istihbaratının işgal altındaki SSCB'deki toplu katliamlara ilişkin Alman polis telsiz raporlarını okuduğunu ortaya koyar. Churchill'in “adı konmamış suç” konuşması bu gizli bilgiyi yansıtıyordu; ancak kaynağı korumak için ve siyasi nedenlerle kurbanların çoğunun Yahudi olduğu kamuoyu önünde vurgulanmadı.",
+        "sourceIds": [
+          "g05-043"
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "value": "8",
+        "label": "Atlantik Bildirisi'nde sıralanan ilke sayısı (14 Ağustos)"
+      },
+      {
+        "value": "203 – 202",
+        "label": "Askere alınanların hizmet süresini uzatan ABD Temsilciler Meclisi oylaması (12 Ağustos)"
+      },
+      {
+        "value": "360",
+        "label": "Almanların 11 Ağustos'a kadar saptadığı Sovyet tümeni sayısı; başlangıçta yaklaşık 200 tümen bekleniyordu (Halder)"
+      },
+      {
+        "value": "> 100.000",
+        "label": "Almanya'nın ağustos başında Uman cebinde aldığını açıkladığı esir sayısı"
+      },
+      {
+        "value": "≈ 23.600",
+        "label": "26–28 Ağustos'ta Kamyanets-Podilski'de katledilen Yahudi sayısı"
+      },
+      {
+        "value": "> 70.000",
+        "label": "Hitler'in 24 Ağustos'taki durdurma emrinden önce T4 “ötanazi” ölüm merkezlerinde katledilen insan sayısı"
+      },
+      {
+        "value": "3'te 1",
+        "label": "Hedefine saldırdığı kaydedilen RAF gece bombardıman uçaklarından hedefin 8 km (5 mil) yakınına gerçekten ulaşabilenlerin oranı (Butt Raporu)"
+      },
+      {
+        "value": "≈ 4 gün",
+        "label": "İran'ın İngiliz-Sovyet işgaline karşı direnişinin süresi"
+      }
+    ],
+    "whyItMatters": "Ağustos 1941, Avrupa'daki bir savaşı koalisyonlar arasındaki küresel bir hesaplaşmaya dönüştürdü. Atlantik Bildirisi, yazarları anlamı konusunda anlaşamasa da Hitler karşıtı cepheye ortak bir amaç dili kazandırdı ve Birleşmiş Milletler'i biçimlendirdi. Petrol ambargosu Japonya'yı aşağılanma ile savaş arasında bir seçimle yüz yüze bıraktı ve Pearl Harbor'da duracak bir saati çalıştırdı. İran'ın işgali SSCB'ye hayati bir ikmal yolu açtı ve tarafsız Türkiye'ye tarafsızlığın ne denli kırılgan olabileceğini gösterdi. Hitler'in güneye dönüşü Kiev'de göz kamaştırıcı bir zafer getirecek, ama kıştan önceki değerli haftalara mal olacaktı. Ukrayna'nın ölüm tarlalarında ise kadınlar ve çocuklar dahil bütün Yahudi topluluklarının katli, toplu katliamdan soykırıma geçişin işaretiydi."
+  },
+  "sourceIds": [
+    "g05-001",
+    "g05-002",
+    "g05-003",
+    "g05-004",
+    "g05-006",
+    "g05-007",
+    "g05-008",
+    "g05-009",
+    "g05-011",
+    "g05-014",
+    "g05-015",
+    "g05-016",
+    "g05-017",
+    "g05-021",
+    "g05-022",
+    "g05-024",
+    "g05-025",
+    "g05-026",
+    "g05-028",
+    "g05-029",
+    "g05-030",
+    "g05-031",
+    "g05-032",
+    "g05-033",
+    "g05-034",
+    "g05-035",
+    "g05-039",
+    "g05-040",
+    "g05-041",
+    "g05-042",
+    "g05-043",
+    "g05-045",
+    "g05-046",
+    "g05-047",
+    "g05-048",
+    "g05-049",
+    "g05-050",
+    "g05-051",
+    "g05-054",
+    "g05-055",
+    "g05-056",
+    "g05-057",
+    "g05-058",
+    "g05-059",
+    "g05-060",
+    "g05-061",
+    "g05-062",
+    "g05-063",
+    "g05-065",
+    "g05-066",
+    "g05-067",
+    "g05-068",
+    "g05-072",
+    "g05-073",
+    "g05-075",
+    "g05-076",
+    "g05-077",
+    "g05-078",
+    "g05-080",
+    "g05-081",
+    "g05-082",
+    "g05-083",
+    "g05-084",
+    "g05-086",
+    "g05-087",
+    "g05-088",
+    "g05-090",
+    "g05-091",
+    "g05-092",
+    "g05-096",
+    "g05-099",
+    "g05-100",
+    "g05-102",
+    "g05-103",
+    "g05-104"
+  ]
+}

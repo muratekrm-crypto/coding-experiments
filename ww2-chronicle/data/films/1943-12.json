@@ -1,0 +1,341 @@
+{
+  "id": "1943-12",
+  "title": {
+    "en": "Swords, Toasts and a Neutral's No",
+    "tr": "Kılıçlar, Kadehler ve Bir Tarafsızın Hayırı"
+  },
+  "logline": {
+    "en": "In Tehran a sword is given and a toast goes sour; in Cairo İnönü refuses to be rushed into war; Eisenhower is chosen for D-Day, and the Scharnhorst goes down in the Arctic night.",
+    "tr": "Tahran'da bir kılıç sunulur ve bir kadeh tatsızlığa döner; Kahire'de İnönü savaşa aceleyle sürüklenmeyi reddeder; D-Günü için Eisenhower seçilir ve Scharnhorst kutup gecesinde batar."
+  },
+  "newCharacters": [
+    {
+      "id": "fraser",
+      "name": {
+        "en": "Admiral Sir Bruce Fraser",
+        "tr": "Amiral Sir Bruce Fraser"
+      },
+      "look": "Royal Navy admiral in his mid-fifties, broad kindly face, receding hair under a peaked cap with gold oak leaves, heavy navy duffel coat over his uniform, binoculars, standing on a spray-soaked bridge"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "conference",
+      "params": {
+        "room": "palace",
+        "action": "handshake",
+        "time": "day"
+      },
+      "caption": {
+        "en": "TEHRAN · SOVIET EMBASSY · 29 NOVEMBER 1943",
+        "tr": "TAHRAN · SOVYET BÜYÜKELÇİLİĞİ · 29 KASIM 1943"
+      },
+      "characters": [
+        "churchill",
+        "stalin",
+        "roosevelt"
+      ],
+      "action": "Honour guards stand rigid as Churchill lifts a great two-handed sword from its case; Stalin raises the scabbard to his lips.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Before the talks resume, Churchill presents Stalin with a sword from King George VI.",
+          "tr": "Görüşmeler yeniden başlamadan önce Churchill, Kral VI. George'un gönderdiği bir kılıcı Stalin'e sunar."
+        },
+        {
+          "speaker": "george6",
+          "type": "document",
+          "sourceIds": [
+            "g09-057",
+            "g09-110"
+          ],
+          "en": "To the steel-hearted citizens of Stalingrad,",
+          "tr": "Çelik yürekli Stalingrad yurttaşlarına,"
+        },
+        {
+          "speaker": "george6",
+          "type": "document",
+          "sourceIds": [
+            "g09-057",
+            "g09-110"
+          ],
+          "en": "the gift of King George VI, in token of the homage of the British people.",
+          "tr": "İngiliz halkının saygısının nişanesi olarak Kral VI. George'un armağanı."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "palace",
+        "action": "toast",
+        "time": "night"
+      },
+      "caption": {
+        "en": "TEHRAN · DINNER AT THE SOVIET EMBASSY · 29 NOVEMBER 1943",
+        "tr": "TAHRAN · SOVYET BÜYÜKELÇİLİĞİNDE YEMEK · 29 KASIM 1943"
+      },
+      "characters": [
+        "stalin",
+        "churchill",
+        "roosevelt",
+        "molotov"
+      ],
+      "action": "Glasses raised under a chandelier; Stalin smiles thinly; Churchill's face darkens and he pushes back his chair.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "At dinner, Stalin proposes that 50,000 German officers be executed after the war.",
+          "tr": "Yemekte Stalin, savaştan sonra 50.000 Alman subayının idam edilmesini önerir."
+        },
+        {
+          "speaker": "churchill",
+          "type": "reported",
+          "sourceIds": [
+            "g09-057",
+            "g09-145"
+          ],
+          "en": "The British Parliament and public will never tolerate mass executions.",
+          "tr": "İngiliz Parlamentosu ve halkı toplu idamlara asla göz yummaz."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Churchill walks out. Stalin and Molotov follow him, grinning: it was only a joke.",
+          "tr": "Churchill masayı terk eder. Stalin ile Molotov sırıtarak peşinden gelir: Yalnızca bir şakaymış."
+        }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": {
+        "document": {
+          "en": "Declaration of the Three Powers — Tehran, 1 December 1943",
+          "tr": "Üç Devletin Bildirisi — Tahran, 1 Aralık 1943"
+        },
+        "signers": [
+          "roosevelt",
+          "stalin",
+          "churchill"
+        ]
+      },
+      "caption": {
+        "en": "TEHRAN · 1 DECEMBER 1943",
+        "tr": "TAHRAN · 1 ARALIK 1943"
+      },
+      "characters": [
+        "roosevelt",
+        "stalin",
+        "churchill"
+      ],
+      "action": "Three pens move across one page in lamplight; the signatures dry side by side.",
+      "lines": [
+        {
+          "speaker": "roosevelt",
+          "type": "document",
+          "sourceIds": [
+            "g09-107"
+          ],
+          "en": "We came here with hope and determination.",
+          "tr": "Buraya umutla ve kararlılıkla geldik."
+        },
+        {
+          "speaker": "stalin",
+          "type": "document",
+          "sourceIds": [
+            "g09-107"
+          ],
+          "en": "We leave here, friends in fact, in spirit and in purpose.",
+          "tr": "Buradan gerçekte, ruhta ve amaçta dost olarak ayrılıyoruz."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "villa",
+        "action": "discussion",
+        "time": "day"
+      },
+      "caption": {
+        "en": "CAIRO · 4–6 DECEMBER 1943",
+        "tr": "KAHİRE · 4-6 ARALIK 1943"
+      },
+      "characters": [
+        "inonu",
+        "menemencioglu",
+        "churchill",
+        "roosevelt"
+      ],
+      "action": "Sunlight through tall shutters; Churchill leans in, gesturing at a map of the Aegean; İnönü listens, calm and unmoving, his hand cupped to his ear.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Cairo, Roosevelt and Churchill ask Turkey's President İnönü to enter the war early in 1944.",
+          "tr": "Kahire'de Roosevelt ve Churchill, Türkiye Cumhurbaşkanı İnönü'den 1944 başında savaşa girmesini ister."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "İnönü does not refuse. But first, he says, Turkey needs aircraft, guns and a real plan.",
+          "tr": "İnönü reddetmez. Ama önce, der, Türkiye'nin uçağa, topa ve gerçek bir plana ihtiyacı vardır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "No date is set. Turkey ends 1943 still at peace.",
+          "tr": "Hiçbir tarih belirlenmez. Türkiye 1943'ü barış içinde kapatır."
+        }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": {
+        "light": "window",
+        "background": "map"
+      },
+      "caption": {
+        "en": "TUNIS · 7 DECEMBER 1943",
+        "tr": "TUNUS · 7 ARALIK 1943"
+      },
+      "characters": [
+        "eisenhower",
+        "roosevelt"
+      ],
+      "action": "In the back of a staff car, the President turns to the general; Eisenhower's face, lit by the window, shows surprise, then resolve.",
+      "lines": [
+        {
+          "speaker": "roosevelt",
+          "type": "reported",
+          "sourceIds": [
+            "g09-111"
+          ],
+          "en": "Well, Ike, you are going to command Overlord.",
+          "tr": "Eh Ike, Overlord'a sen komuta edeceksin."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On Christmas Eve, the world learns who will lead the invasion of Europe.",
+          "tr": "Noel arifesinde dünya, Avrupa çıkarmasına kimin komuta edeceğini öğrenir."
+        }
+      ]
+    },
+    {
+      "kit": "naval",
+      "params": {
+        "type": "surface-battle",
+        "time": "night",
+        "weather": "storm"
+      },
+      "caption": {
+        "en": "OFF THE NORTH CAPE · 26 DECEMBER 1943",
+        "tr": "KUZEY BURNU AÇIKLARI · 26 ARALIK 1943"
+      },
+      "characters": [
+        "fraser",
+        "sailor"
+      ],
+      "action": "Star shells light a heaving black sea; the Scharnhorst, burning, slides beneath the waves; on the Duke of York's bridge Fraser lowers his binoculars.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The Scharnhorst sinks in the Arctic darkness. Of nearly 2,000 men, 36 survive.",
+          "tr": "Scharnhorst Arktik karanlığında batar. Yaklaşık 2.000 kişiden 36'sı kurtulur."
+        },
+        {
+          "speaker": "fraser",
+          "type": "reported",
+          "sourceIds": [
+            "g09-123",
+            "g09-122"
+          ],
+          "en": "Gentlemen, the battle against Scharnhorst has ended in victory for us.",
+          "tr": "Beyler, Scharnhorst'a karşı verilen muharebe bizim zaferimizle sona erdi."
+        },
+        {
+          "speaker": "fraser",
+          "type": "reported",
+          "sourceIds": [
+            "g09-123",
+            "g09-122"
+          ],
+          "en": "I hope that if any of you are ever called upon to lead a ship into action",
+          "tr": "Umarım içinizden birine bir gün bir gemiyi savaşa götürmek düşerse,"
+        },
+        {
+          "speaker": "fraser",
+          "type": "reported",
+          "sourceIds": [
+            "g09-123",
+            "g09-122"
+          ],
+          "en": "against an opponent many times superior,",
+          "tr": "hem de kendisinden kat kat üstün bir düşmana karşı,"
+        },
+        {
+          "speaker": "fraser",
+          "type": "reported",
+          "sourceIds": [
+            "g09-123",
+            "g09-122"
+          ],
+          "en": "you will command your ship as gallantly as Scharnhorst was commanded today.",
+          "tr": "geminizi bugün Scharnhorst'un yönetildiği kadar yiğitçe yönetirsiniz."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "city-ruins",
+        "units": [
+          "infantry",
+          "tanks"
+        ],
+        "side": "mixed",
+        "time": "dusk",
+        "weather": "rain"
+      },
+      "caption": {
+        "en": "ORTONA · 20–28 DECEMBER 1943",
+        "tr": "ORTONA · 20-28 ARALIK 1943"
+      },
+      "characters": [
+        "soldier_uk",
+        "soldier_de"
+      ],
+      "action": "Canadian soldiers move through broken walls from house to house; rain falls on the ruined church where a Christmas dinner is eaten in shifts.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Italy, Canadians fight German paratroopers house by house for the port of Ortona.",
+          "tr": "İtalya'da Kanadalılar, Ortona limanı için Alman paraşütçüleriyle ev ev çarpışır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "They take it on 28 December. Rome is still far away — and 1944 will decide the war.",
+          "tr": "Kenti 28 Aralık'ta alırlar. Roma hâlâ çok uzaktadır; savaşı 1944 belirleyecektir."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-057",
+    "g09-110",
+    "g09-145",
+    "g09-107",
+    "g09-105",
+    "g09-061",
+    "g09-111",
+    "g09-123",
+    "g09-122",
+    "g09-113"
+  ]
+}

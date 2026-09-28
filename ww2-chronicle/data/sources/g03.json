@@ -11,9 +11,23 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-12"
     ],
     "note": "Churchill's own account of Mers-el-Kébir, the Battle of Britain, the Blitz, the Mediterranean and the Anglo-American relationship in 1940."
+  },
+  {
+    "id": "g03-002",
+    "type": "memoir",
+    "title": "The Second World War (6 vols.)",
+    "author": "Winston S. Churchill",
+    "publisher": "Cassell",
+    "year": "1948–1954",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "Memoir-history; includes Stalin's account (told to Churchill in 1942) of the Ribbentrop–Molotov air-raid shelter exchange of November 1940."
   },
   {
     "id": "g03-003",
@@ -27,7 +41,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Official biography volume: Churchill's decisions, speeches and correspondence, July–December 1940."
   },
@@ -40,7 +56,8 @@
     "year": "2018",
     "url": "",
     "months": [
-      "1940-07"
+      "1940-07",
+      "1940-12"
     ],
     "note": "Biography; Mers-el-Kébir, the 1940 speeches, relations with Roosevelt."
   },
@@ -56,7 +73,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Global narrative of 1940: Tripartite Pact, Hitler's turn east, Mediterranean, Balkans, Japan's southward advance."
   },
@@ -72,7 +91,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Operational history: Battle of Britain, Italian campaigns in Africa and Greece, Operation Compass, Barbarossa planning."
   },
@@ -88,7 +109,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Concise global overview of the war in the second half of 1940."
   },
@@ -104,9 +127,25 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Narrative history with civilian and soldier experience in 1940 (Blitz, desert, Greece)."
+  },
+  {
+    "id": "g03-009",
+    "type": "book",
+    "title": "The Storm of War: A New History of the Second World War",
+    "author": "Andrew Roberts",
+    "publisher": "Allen Lane",
+    "year": "2009",
+    "url": "",
+    "months": [
+      "1940-11",
+      "1940-12"
+    ],
+    "note": "General history; Hitler's strategic decisions of 1940."
   },
   {
     "id": "g03-010",
@@ -120,7 +159,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Hitler's 1940 decisions: peace offer of 19 July, Sea Lion, the turn towards war with the USSR, Directive 21."
   },
@@ -135,7 +176,9 @@
     "months": [
       "1940-07",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Chapters on Hitler's decision to attack the USSR, Japan's decision to 'seize the golden opportunity', Mussolini's parallel war and Roosevelt's decision to aid Britain."
   },
@@ -150,7 +193,9 @@
     "months": [
       "1940-07",
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Nazi Germany in 1940: occupation policy, ghettos, Madagascar Plan, bombing of Berlin, home front."
   },
@@ -166,7 +211,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Standard study of İnönü's balancing policy; Turkey's non-belligerence after June 1940, relations with Britain, Germany and the USSR, the Balkan crisis of 1940."
   },
@@ -182,7 +229,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "German and British diplomacy towards Ankara; Papen's embassy; trade."
   },
@@ -211,7 +260,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Domestic and foreign policy of the İnönü era; mobilisation, martial law, wartime economy."
   },
@@ -227,7 +278,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Chapters on Turkish foreign policy 1939–1945: non-belligerence, the Straits, relations with the USSR."
   },
@@ -240,7 +293,8 @@
     "year": "1967",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Biography of İnönü; Ankara's reading of the war in 1940."
   },
@@ -256,7 +310,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Turkish home front: shortages, prices, National Protection Law, blackouts, daily life."
   },
@@ -270,7 +326,8 @@
     "url": "",
     "months": [
       "1940-07",
-      "1940-10"
+      "1940-10",
+      "1940-12"
     ],
     "note": "Classic study arguing that Vichy sought collaboration on its own initiative; the vote of 10 July, the National Revolution, Montoire, Laval's fall."
   },
@@ -285,7 +342,8 @@
     "months": [
       "1940-07",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-12"
     ],
     "note": "Vichy's establishment, collaboration, the statut des Juifs, Laval's dismissal of 13 December 1940."
   },
@@ -386,7 +444,9 @@
     "months": [
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "The Blitz, Coventry, the first raids on Berlin and the logic of bombing cities in 1940."
   },
@@ -474,7 +534,9 @@
     "url": "",
     "months": [
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Social history of the Blitz from 7 September 1940: shelters, casualties, provincial cities, the raid of 29 December."
   },
@@ -488,7 +550,8 @@
     "url": "",
     "months": [
       "1940-07",
-      "1940-09"
+      "1940-09",
+      "1940-12"
     ],
     "note": "British home front: Home Guard, evacuation, civil defence, morale."
   },
@@ -516,7 +579,9 @@
     "months": [
       "1940-07",
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "English texts of Führer Directives No. 16 (Sea Lion), 17, 18, 20 (Marita) and 21 (Barbarossa)."
   },
@@ -665,6 +730,45 @@
     "note": "'…j'entre aujourd'hui dans la voie de la collaboration.'"
   },
   {
+    "id": "g03-049",
+    "type": "document",
+    "title": "Press conference No. 702, 17 December 1940 ('garden hose')",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "FDR Presidential Library; Public Papers and Addresses of FDR, 1940 volume",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Roosevelt introduces the lending idea behind Lend-Lease with the garden hose analogy."
+  },
+  {
+    "id": "g03-050",
+    "type": "speech",
+    "title": "Fireside chat on national security ('The Great Arsenal of Democracy'), 29 December 1940",
+    "author": "Franklin D. Roosevelt",
+    "publisher": "FDR Presidential Library; Public Papers and Addresses of FDR, 1940 volume",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "'We must be the great arsenal of democracy'; 'There can be no appeasement with ruthlessness.'"
+  },
+  {
+    "id": "g03-051",
+    "type": "document",
+    "title": "Führer Directive No. 21: Case Barbarossa, 18 December 1940 (Nuremberg document 446-PS)",
+    "author": "Adolf Hitler / OKW",
+    "publisher": "Oberkommando der Wehrmacht; printed in Nazi Conspiracy and Aggression and Trevor-Roper (ed.)",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Orders preparations to 'crush Soviet Russia in a rapid campaign', to be complete by 15 May 1941."
+  },
+  {
     "id": "g03-052",
     "type": "document",
     "title": "Three-Power Pact between Germany, Italy and Japan, signed at Berlin, 27 September 1940",
@@ -704,6 +808,33 @@
     "note": "First peacetime draft in US history, signed 16 September 1940; registration of men aged 21–35."
   },
   {
+    "id": "g03-055",
+    "type": "speech",
+    "title": "Broadcast to the Italian people, 23 December 1940",
+    "author": "Winston S. Churchill",
+    "publisher": "BBC / Churchill, Complete Speeches",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "'One man and one man alone' blamed for Italy's war against Britain."
+  },
+  {
+    "id": "g03-056",
+    "type": "document",
+    "title": "Churchill and Roosevelt: The Complete Correspondence, Vol. I",
+    "author": "Warren F. Kimball (ed.)",
+    "publisher": "Princeton University Press",
+    "year": "1984",
+    "url": "",
+    "months": [
+      "1940-11",
+      "1940-12"
+    ],
+    "note": "Churchill's long letter of early December 1940 on Britain's dollar crisis; destroyer negotiations."
+  },
+  {
     "id": "g03-057",
     "type": "book",
     "title": "The Devils' Alliance: Hitler's Pact with Stalin, 1939–1941",
@@ -713,7 +844,8 @@
     "url": "",
     "months": [
       "1940-07",
-      "1940-08"
+      "1940-08",
+      "1940-11"
     ],
     "note": "Soviet annexation of the Baltic states and Bessarabia; Molotov's Berlin visit of November 1940."
   },
@@ -727,9 +859,25 @@
     "url": "",
     "months": [
       "1940-07",
-      "1940-08"
+      "1940-08",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Stalin's policy in 1940: Baltic annexation, Trotsky's murder, Molotov in Berlin, Soviet demands on Bulgaria and the Straits."
+  },
+  {
+    "id": "g03-059",
+    "type": "book",
+    "title": "Grand Delusion: Stalin and the German Invasion of Russia",
+    "author": "Gabriel Gorodetsky",
+    "publisher": "Yale University Press",
+    "year": "1999",
+    "url": "",
+    "months": [
+      "1940-11",
+      "1940-12"
+    ],
+    "note": "Soviet Balkan and Straits policy in late 1940; the Molotov visit as a turning point."
   },
   {
     "id": "g03-060",
@@ -793,7 +941,8 @@
     "year": "2010",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "German and Soviet occupation policies 1939–1941; the Warsaw ghetto."
   },
@@ -808,7 +957,8 @@
     "months": [
       "1940-07",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "The second Konoe cabinet, the southward advance, the Tripartite Pact and the emperor's role."
   },
@@ -824,7 +974,8 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Chongqing under bombing, the Burma Road closure, the Hundred Regiments Offensive, Wang Jingwei's regime."
   },
@@ -882,7 +1033,8 @@
     "months": [
       "1940-07",
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Chiang's China in 1940; closure and reopening of the Burma Road."
   },
@@ -898,7 +1050,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Madagascar Plan, ghettoisation in occupied Poland, deportations from Baden and the Saar-Palatinate (October 1940)."
   },
@@ -912,7 +1066,9 @@
     "url": "",
     "months": [
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Persecution of Jews across Europe in 1940, the Warsaw ghetto, Vichy's statute."
   },
@@ -925,7 +1081,8 @@
     "year": "1961",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Administrative process of ghettoisation, including Warsaw 1940."
   },
@@ -938,7 +1095,9 @@
     "year": "1958",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Contemporary notes by the ghetto's chronicler on its closure and first winter."
   },
@@ -951,9 +1110,24 @@
     "year": "2009",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Creation of the Warsaw ghetto (order of 2 October, announcement of 12 October, closure of 15–16 November 1940), area and population."
+  },
+  {
+    "id": "g03-076",
+    "type": "book",
+    "title": "Who Will Write Our History? Emanuel Ringelblum, the Warsaw Ghetto, and the Oyneg Shabes Archive",
+    "author": "Samuel D. Kassow",
+    "publisher": "Indiana University Press",
+    "year": "2007",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "The secret ghetto archive begun in 1940."
   },
   {
     "id": "g03-077",
@@ -993,7 +1167,8 @@
     "year": "2009",
     "url": "",
     "months": [
-      "1940-08"
+      "1940-08",
+      "1940-11"
     ],
     "note": "The Second Vienna Award of 30 August 1940 and its consequences for Hungary and Romania."
   },
@@ -1008,7 +1183,8 @@
     "months": [
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Carol II's abdication (6 September 1940), Antonescu and the Iron Guard, German troops in Romania, the Jilava killings."
   },
@@ -1023,7 +1199,9 @@
     "months": [
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Mussolini's 'parallel war': Somaliland, Egypt, the decision to attack Greece and its failure."
   },
@@ -1037,7 +1215,8 @@
     "url": "",
     "months": [
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Italian foreign minister's diary: Mussolini's decision to attack Greece (entry of 12 October 1940), Vienna, Berlin."
   },
@@ -1051,7 +1230,9 @@
     "url": "",
     "months": [
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "The Italian ultimatum of 28 October, Metaxas's refusal, the Pindus and Epirus battles and the Greek advance into Albania."
   },
@@ -1064,7 +1245,8 @@
     "year": "1993",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Background on Metaxas's Greece and the national mood of the 1940–41 war."
   },
@@ -1077,7 +1259,8 @@
     "year": "1951",
     "url": "",
     "months": [
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "Eyewitness account of Hendaye, Montoire, Florence (28 October) and Molotov's talks in Berlin."
   },
@@ -1106,7 +1289,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Official history: Calabria, Cape Spada, British Somaliland, the Italian advance to Sidi Barrani, Taranto, Operation Compass."
   },
@@ -1119,9 +1304,23 @@
     "year": "1951",
     "url": "",
     "months": [
-      "1940-07"
+      "1940-07",
+      "1940-11"
     ],
     "note": "The Mediterranean Fleet commander on Alexandria (July 1940), Calabria and Taranto."
+  },
+  {
+    "id": "g03-089",
+    "type": "book",
+    "title": "The Attack on Taranto: Blueprint for Pearl Harbor",
+    "author": "Thomas P. Lowry and John W. G. Wellham",
+    "publisher": "Stackpole Books",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "Operation Judgement, 11–12 November 1940."
   },
   {
     "id": "g03-090",
@@ -1146,9 +1345,23 @@
     "year": "1960",
     "url": "",
     "months": [
-      "1940-09"
+      "1940-09",
+      "1940-12"
     ],
     "note": "O'Connor, Wavell and Operation Compass."
+  },
+  {
+    "id": "g03-092",
+    "type": "book",
+    "title": "The Forgotten Victor: General Sir Richard O'Connor",
+    "author": "John Baynes",
+    "publisher": "Brassey's",
+    "year": "1989",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Biography of the commander of Operation Compass."
   },
   {
     "id": "g03-093",
@@ -1162,9 +1375,25 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "US policy in 1940: destroyers deal, the draft, the third-term election, the origins of Lend-Lease."
+  },
+  {
+    "id": "g03-094",
+    "type": "book",
+    "title": "The Most Unsordid Act: Lend-Lease, 1939–1941",
+    "author": "Warren F. Kimball",
+    "publisher": "Johns Hopkins Press",
+    "year": "1969",
+    "url": "",
+    "months": [
+      "1940-11",
+      "1940-12"
+    ],
+    "note": "Britain's dollar crisis of late 1940 and the invention of Lend-Lease."
   },
   {
     "id": "g03-095",
@@ -1176,7 +1405,9 @@
     "url": "",
     "months": [
       "1940-08",
-      "1940-09"
+      "1940-09",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Destroyers-for-bases, Tizard mission, the dollar crisis and Lend-Lease."
   },
@@ -1207,6 +1438,45 @@
     "note": "British scientific mission to the USA (August–September 1940), including the cavity magnetron."
   },
   {
+    "id": "g03-098",
+    "type": "book",
+    "title": "British Intelligence in the Second World War, Vol. 1",
+    "author": "F. H. Hinsley et al.",
+    "publisher": "HMSO",
+    "year": "1979",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "Official history of intelligence; shows the Coventry target was not identified in time (rejecting the 'sacrificed Coventry' legend)."
+  },
+  {
+    "id": "g03-099",
+    "type": "book",
+    "title": "Coventry: Thursday, 14 November 1940",
+    "author": "Frederick Taylor",
+    "publisher": "Bloomsbury",
+    "year": "2015",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "The Coventry raid (Operation Moonlight Sonata), its casualties and legends."
+  },
+  {
+    "id": "g03-100",
+    "type": "book",
+    "title": "The Wages of Destruction: The Making and Breaking of the Nazi Economy",
+    "author": "Adam Tooze",
+    "publisher": "Allen Lane",
+    "year": "2006",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Economic logic behind Hitler's turn to war with the USSR in 1940; American industrial power."
+  },
+  {
     "id": "g03-101",
     "type": "book",
     "title": "Operation Barbarossa and Germany's Defeat in the East",
@@ -1215,7 +1485,8 @@
     "year": "2009",
     "url": "",
     "months": [
-      "1940-08"
+      "1940-08",
+      "1940-12"
     ],
     "note": "German planning for Barbarossa from July to December 1940 and its flawed assumptions."
   },
@@ -1228,9 +1499,114 @@
     "year": "1995",
     "url": "",
     "months": [
-      "1940-08"
+      "1940-08",
+      "1940-12"
     ],
     "note": "German plans for the attack on the USSR (Marcks plan, Directive 21)."
+  },
+  {
+    "id": "g03-103",
+    "type": "book",
+    "title": "Turkey, the Jews, and the Holocaust",
+    "author": "Corry Guttstadt",
+    "publisher": "Cambridge University Press",
+    "year": "2013",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Turkish policy towards Jewish refugees and transit, 1938–1945."
+  },
+  {
+    "id": "g03-104",
+    "type": "book",
+    "title": "Turkey and the Holocaust",
+    "author": "Stanford J. Shaw",
+    "publisher": "Macmillan",
+    "year": "1993",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Refugee movements through Turkey; the Salvador disaster in the Sea of Marmara (December 1940)."
+  },
+  {
+    "id": "g03-105",
+    "type": "book",
+    "title": "Escaping the Holocaust: Illegal Immigration to the Land of Israel, 1939–1944",
+    "author": "Dalia Ofer",
+    "publisher": "Oxford University Press",
+    "year": "1990",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Refugee ships from the Black Sea through the Turkish Straits, including the Salvador (1940)."
+  },
+  {
+    "id": "g03-106",
+    "type": "book",
+    "title": "Cumhuriyet Yıllarında Türkiye Yahudileri: Bir Türkleştirme Serüveni (1923–1945)",
+    "author": "Rıfat N. Bali",
+    "publisher": "İletişim Yayınları",
+    "year": "1999",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Turkish Jewish community and refugee policy in the war years."
+  },
+  {
+    "id": "g03-107",
+    "type": "document",
+    "title": "TBMM Zabıt Ceridesi: İsmet İnönü's speech opening the new legislative year, 1 November 1940",
+    "author": "İsmet İnönü",
+    "publisher": "Türkiye Büyük Millet Meclisi",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "İnönü reaffirms the alliance with Britain and Turkey's non-belligerence while warning it will defend itself."
+  },
+  {
+    "id": "g03-108",
+    "type": "memoir",
+    "title": "At Stalin's Side: His Interpreter's Memoirs",
+    "author": "Valentin M. Berezhkov",
+    "publisher": "Birch Lane Press",
+    "year": "1994",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "Interpreter's account of Molotov's Berlin talks, 12–13 November 1940."
+  },
+  {
+    "id": "g03-109",
+    "type": "archive",
+    "title": "'St Paul's Survives' (photograph by Herbert Mason), Daily Mail, 31 December 1940",
+    "author": "Herbert Mason",
+    "publisher": "Daily Mail",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Iconic image of St Paul's Cathedral amid the fires of 29 December 1940."
+  },
+  {
+    "id": "g03-110",
+    "type": "book",
+    "title": "Why the Allies Won",
+    "author": "Richard Overy",
+    "publisher": "Jonathan Cape",
+    "year": "1995",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Production and the long-term balance of resources; the significance of American industrial power."
   },
   {
     "id": "g03-111",
@@ -1268,7 +1644,8 @@
     "url": "",
     "months": [
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11"
     ],
     "note": "The U-boat 'happy time' of 1940; convoy battles SC 7 and HX 79 (October 1940)."
   },
@@ -1283,9 +1660,24 @@
     "months": [
       "1940-07",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Official naval history: Mers-el-Kébir, the Atlantic in 1940, Jervis Bay and convoy HX 84, Taranto."
+  },
+  {
+    "id": "g03-115",
+    "type": "speech",
+    "title": "Tribute to Neville Chamberlain, House of Commons, 12 November 1940",
+    "author": "Winston S. Churchill",
+    "publisher": "Hansard, House of Commons Debates",
+    "year": "1940",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "'History with its flickering lamp stumbles along the trail of the past…'"
   },
   {
     "id": "g03-116",
@@ -1314,6 +1706,19 @@
     "note": "The bombing of Buckingham Palace (13 September 1940) and the Queen's reaction."
   },
   {
+    "id": "g03-118",
+    "type": "document",
+    "title": "Nazi-Soviet Relations, 1939–1941: Documents from the Archives of the German Foreign Office",
+    "author": "Raymond J. Sontag and James S. Beddie (eds.)",
+    "publisher": "US Department of State",
+    "year": "1948",
+    "url": "",
+    "months": [
+      "1940-11"
+    ],
+    "note": "German records of Molotov's talks with Hitler and Ribbentrop (12–13 November 1940) and the Soviet conditions of 25 November 1940."
+  },
+  {
     "id": "g03-119",
     "type": "document",
     "title": "Documents on German Foreign Policy 1918–1945, Series D, Vols. X–XI",
@@ -1325,7 +1730,9 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "German diplomatic records June 1940 – January 1941: Vienna Award, Tripartite Pact, Hendaye, Montoire, Balkans, Turkey."
   },
@@ -1340,7 +1747,9 @@
     "months": [
       "1940-07",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "US diplomatic correspondence of 1940 on Europe, the Near East (including Turkey) and the Far East."
   },
@@ -1354,7 +1763,8 @@
     "url": "",
     "months": [
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-12"
     ],
     "note": "Texts of Roosevelt's 1940 speeches, messages and press conferences."
   },
@@ -1370,9 +1780,24 @@
       "1940-07",
       "1940-08",
       "1940-09",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Texts of Churchill's 1940 speeches and broadcasts."
+  },
+  {
+    "id": "g03-123",
+    "type": "document",
+    "title": "Nazi Conspiracy and Aggression (the 'Red Series')",
+    "author": "Office of the US Chief of Counsel for Prosecution of Axis Criminality",
+    "publisher": "US Government Printing Office",
+    "year": "1946",
+    "url": "",
+    "months": [
+      "1940-12"
+    ],
+    "note": "Translated Nuremberg documents including Directive No. 21 (446-PS)."
   },
   {
     "id": "g03-124",
@@ -1399,7 +1824,9 @@
     "url": "",
     "months": [
       "1940-08",
-      "1940-10"
+      "1940-10",
+      "1940-11",
+      "1940-12"
     ],
     "note": "Chronology of persecution in 1940: ghettos, deportations, pogroms."
   },

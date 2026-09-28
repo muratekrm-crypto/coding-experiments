@@ -1,0 +1,101 @@
+{
+  "id": "1942-12",
+  "title": { "en": "Winter Storm", "tr": "Kış Fırtınası" },
+  "logline": {
+    "en": "As the year that turned the war ends, a reactor comes alive in Chicago, the Allies name the murder of the Jews, a relief army fails to reach Stalingrad — and in Istanbul the tax lists go up.",
+    "tr": "Savaşın yönünü değiştiren yıl biterken Chicago'da bir reaktör canlanır, Müttefikler Yahudilerin katledilişini adıyla anar, bir kurtarma ordusu Stalingrad'a ulaşamaz ve İstanbul'da vergi listeleri asılır."
+  },
+  "newCharacters": [
+    { "id": "beveridge", "name": { "en": "Sir William Beveridge", "tr": "Sir William Beveridge" }, "look": "British economist of 63 with grey hair, a lean face and a high forehead, rimless spectacles, dark three-piece suit with a watch chain, holding a thick printed report" },
+    { "id": "fermi", "name": { "en": "Enrico Fermi", "tr": "Enrico Fermi" }, "look": "Italian-born physicist of 41; short, balding, with dark hair at the sides and a strong nose, grey work coat over shirt and tie, slide rule in hand" },
+    { "id": "compton", "name": { "en": "Arthur H. Compton", "tr": "Arthur H. Compton" }, "look": "American physicist of 50; tall and athletic, neatly parted dark hair and a trim moustache, dark suit, holding a telephone receiver to his ear" },
+    { "id": "reuber", "name": { "en": "Kurt Reuber", "tr": "Kurt Reuber" }, "look": "German army doctor and Protestant pastor in his mid-thirties; thin, unshaven face, army greatcoat and fur cap, drawing with a stub of charcoal by candlelight in a dugout" }
+  ],
+  "scenes": [
+    {
+      "kit": "street",
+      "params": { "mood": "queue", "city": "london", "time": "day" },
+      "caption": { "en": "LONDON · 1 DECEMBER 1942", "tr": "LONDRA · 1 ARALIK 1942" },
+      "characters": ["beveridge", "crowd"],
+      "action": "A long queue in the drizzle outside a government bookshop; people emerge clutching a plain grey report and open it on the pavement.",
+      "lines": [
+        { "speaker": "beveridge", "type": "document", "sourceIds": ["g07-110"], "en": "A revolutionary moment in the world's history is a time for revolutions, not for patching.", "tr": "Dünya tarihinde devrimci bir an, yama yapmanın değil, devrim yapmanın zamanıdır." },
+        { "speaker": "beveridge", "type": "document", "sourceIds": ["g07-110"], "en": "Want is one only of five giants on the road of reconstruction…", "tr": "Yoksunluk, yeniden yapılanma yolundaki beş devden yalnızca biridir…" },
+        { "speaker": "narrator", "type": "narration", "en": "Londoners queue to buy the Beveridge Report. It sells hundreds of thousands of copies.", "tr": "Londralılar Beveridge Raporu'nu almak için kuyruğa girer. Rapor yüz binlerce satar." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "discussion", "time": "day" },
+      "caption": { "en": "CHICAGO · STAGG FIELD · 2 DECEMBER 1942 · 15:25", "tr": "CHICAGO · STAGG FIELD · 2 ARALIK 1942 · 15.25" },
+      "characters": ["fermi", "compton"],
+      "action": "In a dim squash court beneath the stadium stands, scientists crowd a balcony above a great black block-built pile; Fermi studies his slide rule, then nods.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Chicago, 2 December: under the stands of a football stadium, Enrico Fermi's team makes history.", "tr": "Chicago, 2 Aralık: Bir futbol stadyumunun tribünleri altında Enrico Fermi'nin ekibi tarih yazar." },
+        { "speaker": "narrator", "type": "narration", "en": "The world's first nuclear reactor sustains a controlled chain reaction.", "tr": "Dünyanın ilk nükleer reaktörü denetimli bir zincirleme tepkimeyi sürdürür." },
+        { "speaker": "compton", "type": "reported", "sourceIds": ["g07-109", "g07-108"], "en": "…the Italian navigator has just landed in the new world.", "tr": "…İtalyan denizci az önce yeni dünyaya ayak bastı." },
+        { "speaker": "narrator", "type": "narration", "en": "Compton passes on the news in code: it works. The atomic age has begun.", "tr": "Compton haberi şifreyle iletir: Başardılar. Atom çağı başlamıştır." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "snow", "units": ["tanks", "infantry", "artillery"], "side": "mixed", "time": "dusk", "weather": "snow" },
+      "caption": { "en": "SOUTH OF STALINGRAD · 12–23 DECEMBER 1942", "tr": "STALİNGRAD'IN GÜNEYİ · 12–23 ARALIK 1942" },
+      "characters": ["soldier_de", "soldier_su"],
+      "action": "White-washed panzers push through a blizzard across the frozen steppe; Soviet anti-tank guns flash from a river bank as the column slows and stops.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "12 December: Manstein's relief attack, Operation Winter Storm, drives toward the Stalingrad pocket.", "tr": "12 Aralık: Manstein'ın kurtarma saldırısı Kış Fırtınası Harekâtı, Stalingrad çemberine doğru ilerler." },
+        { "speaker": "narrator", "type": "narration", "en": "It comes within about 50 kilometres. Paulus does not break out, and the relief force is thrown back.", "tr": "Çembere 50 kilometre kadar yaklaşır. Paulus çıkış yapmaz ve kurtarma kuvveti geri püskürtülür." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "LONDON · HOUSE OF COMMONS · 17 DECEMBER 1942", "tr": "LONDRA · AVAM KAMARASI · 17 ARALIK 1942" },
+      "characters": ["eden"],
+      "action": "Anthony Eden reads from a typed sheet at the dispatch box; the packed benches are utterly still.",
+      "lines": [
+        { "speaker": "eden", "type": "quote", "sourceIds": ["g07-113"], "en": "From all the occupied countries Jews are being transported,", "tr": "İşgal altındaki bütün ülkelerden Yahudiler," },
+        { "speaker": "eden", "type": "quote", "sourceIds": ["g07-113"], "en": "in conditions of appalling horror and brutality, to Eastern Europe.", "tr": "dehşet verici ve vahşi koşullar altında Doğu Avrupa'ya taşınmaktadır." },
+        { "speaker": "eden", "type": "quote", "sourceIds": ["g07-113"], "en": "None of those taken away are ever heard of again.", "tr": "Götürülenlerin hiçbirinden bir daha haber alınamamaktadır." },
+        { "speaker": "narrator", "type": "narration", "en": "The House rises and stands in silence. No rescue follows.", "tr": "Meclis ayağa kalkar ve sessizce durur. Ardından hiçbir kurtarma girişimi gelmez." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "queue", "city": "istanbul", "time": "day" },
+      "caption": { "en": "ISTANBUL · DECEMBER 1942", "tr": "İSTANBUL · ARALIK 1942" },
+      "characters": ["civilian_man", "civilian_woman"],
+      "action": "Men in overcoats crowd around lists pinned to the wall of a tax office in a cold, grey street; a shopkeeper stares at a figure beside his name.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Istanbul: the Capital Tax lists are posted. Some owners find they owe more than all they own.", "tr": "İstanbul: Varlık Vergisi listeleri askıya çıkar. Bazı mal sahiplerinden sahip olduklarının tümünden fazlası istenir." },
+        { "speaker": "narrator", "type": "narration", "en": "Those who cannot pay in time will lose their property — or be sent to labour camps at Aşkale.", "tr": "Zamanında ödeyemeyenler mallarını kaybedecek ya da Aşkale'deki çalışma kamplarına gönderilecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "On 20 December an earthquake devastates Niksar and Erbaa, killing thousands.", "tr": "20 Aralık'ta bir deprem Niksar ile Erbaa'yı yerle bir eder; binlerce kişi ölür." }
+      ]
+    },
+    {
+      "kit": "portrait",
+      "params": { "light": "lamp", "background": "office" },
+      "caption": { "en": "ALGIERS · 24 DECEMBER 1942", "tr": "CEZAYİR · 24 ARALIK 1942" },
+      "characters": ["darlan"],
+      "action": "Admiral Darlan at his desk in the Summer Palace, lamplight on gold braid; the door behind him slowly opens.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Algiers, Christmas Eve: Admiral Darlan is assassinated by a 20-year-old Frenchman.", "tr": "Cezayir, Noel arifesi: Amiral Darlan 20 yaşındaki bir Fransız tarafından öldürülür." },
+        { "speaker": "narrator", "type": "narration", "en": "His killer is executed two days later. General Giraud takes Darlan's place.", "tr": "Katili iki gün sonra idam edilir. Darlan'ın yerine General Giraud geçer." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "stalingrad", "state": "ruins", "time": "night" },
+      "caption": { "en": "STALINGRAD POCKET · CHRISTMAS 1942", "tr": "STALİNGRAD ÇEMBERİ · NOEL 1942" },
+      "characters": ["reuber", "soldier_de"],
+      "action": "Snow falls on silent ruins; in a candlelit dugout, a charcoal Madonna drawn on the back of a map is pinned to a timber wall.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "Christmas in the Stalingrad pocket: hunger, frost and silence.", "tr": "Stalingrad çemberinde Noel: Açlık, ayaz ve sessizlik." },
+        { "speaker": "reuber", "type": "document", "sourceIds": ["g07-147"], "en": "Christmas in the cauldron 1942 · Fortress Stalingrad · Light, Life, Love.", "tr": "Kazanda Noel 1942 · Stalingrad Kalesi · Işık, Hayat, Sevgi." },
+        { "speaker": "narrator", "type": "narration", "en": "On 31 December Tokyo decides to abandon Guadalcanal. The year that turned the war is over.", "tr": "31 Aralık'ta Tokyo Guadalcanal'dan vazgeçmeye karar verir. Savaşın yönünü değiştiren yıl sona ermiştir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g07-110", "g07-109", "g07-108", "g07-113", "g07-147", "g07-027", "g07-140", "g07-102", "g07-104", "g07-117", "g07-100", "g07-060"]
+}

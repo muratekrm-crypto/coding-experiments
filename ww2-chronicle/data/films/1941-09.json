@@ -1,0 +1,146 @@
+{
+  "id": "1941-09",
+  "title": { "en": "The Ring Closes", "tr": "Çember Kapanıyor" },
+  "logline": {
+    "en": "Leningrad is cut off, a Soviet army group dies in the Kiev pocket, Roosevelt warns the rattlesnakes of the Atlantic, the Jews of Kiev are murdered at Babi Yar — and Hitler turns his armies towards Moscow.",
+    "tr": "Leningrad'ın bağlantısı kesilir, bir Sovyet ordular grubu Kiev cebinde yok olur, Roosevelt Atlantik'in çıngıraklı yılanlarını uyarır, Kiev Yahudileri Babi Yar'da katledilir — ve Hitler ordularını Moskova'ya çevirir."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "east-europe",
+        "markers": [
+          { "name": { "en": "Leningrad", "tr": "Leningrad" }, "lon": 30.31, "lat": 59.94, "kind": "siege" },
+          { "name": { "en": "Kiev", "tr": "Kiev" }, "lon": 30.52, "lat": 50.45, "kind": "battle" },
+          { "name": { "en": "Lokhvytsia", "tr": "Lohvitsa" }, "lon": 33.27, "lat": 50.36, "kind": "battle" },
+          { "name": { "en": "Moscow", "tr": "Moskova" }, "lon": 37.62, "lat": 55.75, "kind": "city" },
+          { "name": { "en": "Oryol", "tr": "Oryol" }, "lon": 36.07, "lat": 52.97, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [30.99, 59.60], "to": [31.03, 59.94], "side": "axis" },
+          { "from": [33.20, 51.60], "to": [33.27, 50.45], "side": "axis" },
+          { "from": [33.42, 49.07], "to": [33.27, 50.27], "side": "axis" },
+          { "from": [33.90, 51.70], "to": [36.00, 52.90], "side": "axis" }
+        ] },
+      "caption": { "en": "SEPTEMBER 1941", "tr": "EYLÜL 1941" },
+      "characters": [],
+      "action": "A black ring tightens around Leningrad against Lake Ladoga; far to the south two black arrows race towards each other east of Kiev and snap shut. A last arrow turns north-east towards Moscow.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "September 1941: German pincers close around Leningrad in the north and around Kiev in the south.",
+          "tr": "Eylül 1941: Alman kıskaçları kuzeyde Leningrad'ın, güneyde Kiev'in etrafında kapanıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At Kiev, Stalin has forbidden retreat. Four Soviet armies are caught in the trap.",
+          "tr": "Stalin Kiev'de geri çekilmeyi yasakladı. Dört Sovyet ordusu kapana kısıldı." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "leningrad", "state": "siege", "time": "night" },
+      "caption": { "en": "LENINGRAD · 8 SEPTEMBER 1941", "tr": "LENİNGRAD · 8 EYLÜL 1941" },
+      "characters": ["civilian_woman", "worker"],
+      "action": "Searchlights sweep over the Neva and the golden spire of the Admiralty. On the city's edge, the long wooden Badayev warehouses burn, lighting the clouds orange; a woman and a worker watch from a rooftop fire-post.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Schlüsselburg falls. Leningrad's last land link is cut. That evening the Badayev food warehouses burn.",
+          "tr": "Şlisselburg düşüyor. Leningrad'ın son kara bağlantısı kesildi. O akşam Badayev gıda depoları yanıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Some 2.5 million civilians are trapped. The siege will last 872 days.",
+          "tr": "Yaklaşık 2,5 milyon sivil mahsur kaldı. Kuşatma 872 gün sürecek." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "At the end of the month, a German naval staff directive records Hitler's decision:",
+          "tr": "Ay sonunda bir Alman deniz kurmaylığı direktifi Hitler'in kararını kaydediyor:" },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-071"],
+          "en": "The Führer has decided to wipe the city of Petersburg from the face of the earth.",
+          "tr": "Führer, Petersburg şehrini yeryüzünden silmeye karar vermiştir." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "steppe", "units": ["tanks", "trucks", "infantry"], "side": "axis", "time": "day", "weather": "dust" },
+      "caption": { "en": "EAST OF KIEV · MID-SEPTEMBER 1941", "tr": "KİEV'İN DOĞUSU · EYLÜL ORTASI 1941" },
+      "characters": ["guderian", "soldier_de", "soldier_su"],
+      "action": "Two columns of panzers, trailing dust across the sunflower steppe, meet at a village crossroads. Behind them, endless lines of Soviet prisoners trudge west under a white sky.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Guderian's and Kleist's tanks meet 200 kilometres east of Kiev. Kiev falls on 19 September.",
+          "tr": "Guderian'ın ve Kleist'in tankları Kiev'in 200 kilometre doğusunda buluşuyor. Kiev 19 Eylül'de düşüyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Germany claims 665,000 prisoners. Hundreds of thousands of Soviet captives will die in German camps.",
+          "tr": "Almanya 665.000 esir aldığını açıklıyor. Yüz binlerce Sovyet esiri Alman kamplarında ölecek." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "us", "time": "night", "weather": "clear" },
+      "caption": { "en": "WASHINGTON · 11 SEPTEMBER 1941", "tr": "WASHINGTON · 11 EYLÜL 1941" },
+      "characters": ["roosevelt", "civilian_man", "civilian_woman"],
+      "action": "An American living room lit by a single lamp; a family leans towards a tall wooden radio. Cut to Roosevelt at a desk crowded with microphones, reading calmly, cigarette holder set aside.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "A U-boat has fired on the American destroyer Greer. Roosevelt speaks to the nation.",
+          "tr": "Bir U-botu Amerikan muhribi Greer'e ateş açtı. Roosevelt ulusa sesleniyor." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g05-044"],
+          "en": "But when you see a rattlesnake poised to strike, you do not wait until he has struck before you crush him.",
+          "tr": "Ama saldırmaya hazır bir çıngıraklı yılan gördüğünüzde, onu ezmek için sizi sokmasını beklemezsiniz." },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g05-044"],
+          "en": "These Nazi submarines and raiders are the rattlesnakes of the Atlantic.",
+          "tr": "Bu Nazi denizaltıları ve akıncı gemileri Atlantik'in çıngıraklı yılanlarıdır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter",
+        "text": { "en": "Police Decree on the Identification of Jews — 1 September 1941",
+                  "tr": "Yahudilerin İşaretlenmesine İlişkin Polis Kararnamesi — 1 Eylül 1941" } },
+      "caption": { "en": "BERLIN · 19 SEPTEMBER 1941", "tr": "BERLİN · 19 EYLÜL 1941" },
+      "characters": [],
+      "action": "Typewriter keys strike an official form stamped with an eagle. Dissolve to a yellow cloth star lying on a dark coat, lit by a single cold beam.",
+      "lines": [
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-070"],
+          "en": "Jews who have completed their sixth year of age are prohibited from appearing in public without a Jewish star.",
+          "tr": "Altı yaşını doldurmuş Yahudilerin Yahudi yıldızı olmadan kamuya açık yerlerde görünmeleri yasaktır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "From 19 September, German Jews must wear the yellow star. In October, the deportations to the East begin.",
+          "tr": "19 Eylül'den itibaren Alman Yahudileri sarı yıldız takmak zorunda. Ekimde Doğu'ya sürgünler başlıyor." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "names" },
+      "caption": { "en": "BABI YAR, KIEV · 29–30 SEPTEMBER 1941", "tr": "BABİ YAR, KİEV · 29–30 EYLÜL 1941" },
+      "characters": [],
+      "action": "A deep, empty ravine under a grey autumn sky. Slowly, names appear in pale light along its slopes, one after another, until they cover the ground. No figures are shown.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Ordered to assemble with documents and warm clothes, Kiev's Jews believe they are being resettled.",
+          "tr": "Belgeleri ve kalın giysileriyle toplanmaları emredilen Kiev Yahudileri, göç ettirileceklerini sanıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "They are led to the ravine of Babi Yar and murdered there by SS and police units.",
+          "tr": "Babi Yar vadisine götürülüyor ve orada SS ve polis birliklerince katlediliyorlar." },
+        { "speaker": "narrator", "type": "document", "sourceIds": ["g05-022"],
+          "en": "…executed 33,771 Jews in Kiev on September 29 and 30, 1941.",
+          "tr": "…29 ve 30 Eylül 1941'de Kiev'de 33.771 Yahudiyi idam etmiştir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Men, women and children. One of the largest single massacres of the Holocaust.",
+          "tr": "Erkekler, kadınlar ve çocuklar. Holokost'un en büyük tekil katliamlarından biri." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "plains", "units": ["tanks", "infantry"], "side": "axis", "time": "dawn", "weather": "fog" },
+      "caption": { "en": "BRYANSK FRONT · 30 SEPTEMBER 1941", "tr": "BRYANSK CEPHESİ · 30 EYLÜL 1941" },
+      "characters": ["guderian", "soldier_de"],
+      "action": "Engines cough into life in a misty field at first light. Guderian, binoculars raised, watches his tanks roll forward into the fog towards a birch forest on the horizon.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "At dawn on 30 September, Guderian's panzers open Operation Typhoon.",
+          "tr": "30 Eylül şafağında Guderian'ın tankları Tayfun Harekâtı'nı başlatıyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Its target: Moscow.",
+          "tr": "Hedef: Moskova." }
+      ]
+    }
+  ],
+  "sourceIds": ["g05-071", "g05-007", "g05-006", "g05-004", "g05-012", "g05-013", "g05-044", "g05-061", "g05-070", "g05-016", "g05-022", "g05-020", "g05-021", "g05-005", "g05-040"]
+}

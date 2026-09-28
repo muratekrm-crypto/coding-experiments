@@ -1,0 +1,112 @@
+{
+  "id": "1940-06",
+  "title": { "en": "Their Finest Hour", "tr": "En Şanlı Saatleri" },
+  "logline": {
+    "en": "As France collapses in six weeks and signs its surrender in Hitler's chosen railway carriage, two voices from London — Churchill and de Gaulle — refuse to give up, while Ankara decides to stay out of the war.",
+    "tr": "Fransa altı haftada çöküp teslimini Hitler'in seçtiği demiryolu vagonunda imzalarken Londra'dan iki ses, Churchill ve de Gaulle, pes etmeyi reddeder; Ankara ise savaşın dışında kalmaya karar verir."
+  },
+  "newCharacters": [
+    { "id": "saydam", "name": { "en": "Refik Saydam", "tr": "Refik Saydam" }, "look": "Turkish prime minister in his late fifties, a physician by training; round, serious face; receding grey hair; dark double-breasted suit with a white shirt and dark tie" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "west-europe",
+        "markers": [
+          { "name": { "en": "Dunkirk", "tr": "Dunkirk" }, "lon": 2.37, "lat": 51.03, "kind": "battle" },
+          { "name": { "en": "Paris", "tr": "Paris" }, "lon": 2.35, "lat": 48.86, "kind": "city" },
+          { "name": { "en": "Compiègne", "tr": "Compiègne" }, "lon": 2.83, "lat": 49.42, "kind": "surrender" },
+          { "name": { "en": "Bordeaux", "tr": "Bordeaux" }, "lon": -0.58, "lat": 44.84, "kind": "city" },
+          { "name": { "en": "London", "tr": "Londra" }, "lon": -0.13, "lat": 51.51, "kind": "city" }
+        ],
+        "arrows": [
+          { "from": [2.3, 49.95], "to": [2.35, 48.95], "side": "axis" },
+          { "from": [3.9, 49.4], "to": [4.9, 46.3], "side": "axis" },
+          { "from": [2.35, 48.8], "to": [-0.4, 46.6], "side": "axis" },
+          { "from": [7.6, 43.85], "to": [7.45, 43.78], "side": "axis" }
+        ]
+      },
+      "caption": { "en": "JUNE 1940", "tr": "HAZİRAN 1940" },
+      "characters": [],
+      "action": "The last boats pull away from a burning Dunkirk; grey arrows pour south across the Somme and the Aisne toward Paris, while a small arrow pushes from Italy across the Alpine border.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "June 1940. The Dunkirk evacuation ends. The Germans turn south toward Paris.", "tr": "Haziran 1940. Dunkirk tahliyesi sona erer. Almanlar güneye, Paris'e döner." },
+        { "speaker": "narrator", "type": "narration", "en": "In six weeks, the strongest army in Western Europe will be broken.", "tr": "Altı hafta içinde Batı Avrupa'nın en güçlü ordusu çökecektir." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "commons", "crowd": true },
+      "caption": { "en": "HOUSE OF COMMONS, LONDON · 4 JUNE 1940", "tr": "AVAM KAMARASI, LONDRA · 4 HAZİRAN 1940" },
+      "characters": ["churchill", "crowd"],
+      "action": "Churchill leans on the dispatch box, his voice rising; members on the crowded benches sit utterly still.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-132"], "en": "We shall fight on the beaches, we shall fight on the landing grounds,", "tr": "Sahillerde savaşacağız, iniş alanlarında savaşacağız," },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-132"], "en": "we shall fight in the fields and in the streets, we shall fight in the hills;", "tr": "tarlalarda ve sokaklarda savaşacağız, tepelerde savaşacağız;" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-132"], "en": "we shall never surrender.", "tr": "asla teslim olmayacağız." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "balcony", "crowd": true },
+      "caption": { "en": "PALAZZO VENEZIA, ROME · 10 JUNE 1940", "tr": "VENEDİK SARAYI, ROMA · 10 HAZİRAN 1940" },
+      "characters": ["mussolini", "crowd", "roosevelt"],
+      "action": "Mussolini thrusts out his jaw on a floodlit balcony above a roaring square; far away, Roosevelt reads a speech in a university hall in Virginia.",
+      "lines": [
+        { "speaker": "mussolini", "type": "quote", "sourceIds": ["g02-137"], "en": "An hour appointed by destiny is striking in the sky of our fatherland.", "tr": "Kaderin belirlediği bir saat vatanımızın göklerinde çalıyor." },
+        { "speaker": "narrator", "type": "narration", "en": "Italy declares war on France and Britain. In Virginia, President Roosevelt answers:", "tr": "İtalya Fransa ve İngiltere'ye savaş ilan eder. Virginia'da Başkan Roosevelt cevap verir:" },
+        { "speaker": "roosevelt", "type": "quote", "sourceIds": ["g02-138"], "en": "…the hand that held the dagger has struck it into the back of its neighbor.", "tr": "…hançeri tutan el, onu komşusunun sırtına sapladı." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "home", "listeners": "family", "nation": "fr", "time": "day", "weather": "rain" },
+      "caption": { "en": "FRANCE · 17 JUNE 1940", "tr": "FRANSA · 17 HAZİRAN 1940" },
+      "characters": ["petain", "civilian_woman", "civilian_man"],
+      "action": "In a farmhouse kitchen crowded with refugees, a family gathers around the wireless; an old woman crosses herself as the marshal's thin voice begins.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "14 June: German troops march into an empty Paris. On 17 June Marshal Pétain speaks:", "tr": "14 Haziran: Alman askerleri bomboş Paris'e girer. 17 Haziran'da Mareşal Pétain konuşur:" },
+        { "speaker": "petain", "type": "quote", "sourceIds": ["g02-136"], "en": "It is with a heavy heart that I tell you today that we must stop fighting.", "tr": "Bugün size yüreğim burkularak savaşı bırakmamız gerektiğini söylüyorum." }
+      ]
+    },
+    {
+      "kit": "speech",
+      "params": { "venue": "studio", "crowd": false },
+      "caption": { "en": "BBC, LONDON · 18 JUNE 1940", "tr": "BBC, LONDRA · 18 HAZİRAN 1940" },
+      "characters": ["de_gaulle", "churchill"],
+      "action": "A tall French general reads from a single sheet into a studio microphone under a red light; the same evening Churchill's voice fills British homes.",
+      "lines": [
+        { "speaker": "de_gaulle", "type": "quote", "sourceIds": ["g02-135"], "en": "Whatever happens, the flame of French resistance must not and shall not die.", "tr": "Ne olursa olsun, Fransız direnişinin alevi sönmemeli ve sönmeyecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "The same day Churchill tells Parliament that the Battle of Britain is about to begin.", "tr": "Aynı gün Churchill Parlamento'ya Britanya Muharebesi'nin başlamak üzere olduğunu söyler." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-133"], "en": "…if the British Empire and its Commonwealth last for a thousand years,", "tr": "…Britanya İmparatorluğu ve Milletler Topluluğu bin yıl yaşasa bile," },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g02-133"], "en": "men will still say, 'This was their finest hour.'", "tr": "insanlar yine “Bu, onların en şanlı saatiydi” diyecek." }
+      ]
+    },
+    {
+      "kit": "train",
+      "params": { "type": "armistice-carriage", "time": "day", "weather": "clear" },
+      "caption": { "en": "FOREST OF COMPIÈGNE · 21–23 JUNE 1940", "tr": "COMPIÈGNE ORMANI · 21-23 HAZİRAN 1940" },
+      "characters": ["hitler", "keitel", "goering", "officer"],
+      "action": "Sunlight falls through tall trees onto an old dining carriage; Hitler steps inside and sits in Marshal Foch's chair while French officers stand rigid across the table.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "21 June. In the forest of Compiègne, Hitler sits in Foch's chair, in the carriage of 1918.", "tr": "21 Haziran. Compiègne Ormanı'nda Hitler, 1918'in vagonunda Foch'un sandalyesine oturur." },
+        { "speaker": "narrator", "type": "narration", "en": "22 June. France signs. Paris, the north and the Atlantic coast will be occupied.", "tr": "22 Haziran. Fransa imzalar. Paris, kuzey ve Atlantik kıyısı işgal edilecektir." },
+        { "speaker": "narrator", "type": "narration", "en": "Nearly two million French soldiers remain prisoners. At dawn on 23 June, Hitler tours an empty Paris.", "tr": "İki milyona yakın Fransız askeri esir kalır. 23 Haziran şafağında Hitler bomboş Paris'i gezer." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "office", "action": "discussion", "time": "night" },
+      "caption": { "en": "ANKARA · JUNE 1940", "tr": "ANKARA · HAZİRAN 1940" },
+      "characters": ["inonu", "saydam", "saracoglu"],
+      "action": "Under a desk lamp in Ankara, İnönü studies a map of the Eastern Mediterranean and the Black Sea while his prime minister and foreign minister wait in silence.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration", "en": "In Ankara, İnönü weighs the alliance with Britain against the risk of war with Italy — and with Stalin.", "tr": "Ankara'da İnönü, İngiltere ile ittifakı İtalya ile, hatta Stalin ile savaş riskine karşı tartar." },
+        { "speaker": "narrator", "type": "narration", "en": "The Red Army has just seized the Baltic states and is marching into Bessarabia.", "tr": "Kızıl Ordu Baltık ülkelerini yeni ele geçirmiş, Besarabya'ya yürümektedir." },
+        { "speaker": "narrator", "type": "narration", "en": "Turkey chooses 'non-belligerence': Britain's ally, but outside the war.", "tr": "Türkiye “savaş dışı” kalmayı seçer: İngiltere'nin müttefiki, ama savaşın dışında." }
+      ]
+    }
+  ],
+  "sourceIds": ["g02-053", "g02-073", "g02-096", "g02-126", "g02-132", "g02-133", "g02-135", "g02-136", "g02-137", "g02-138", "g02-144", "g02-153", "g02-154", "g02-161"]
+}

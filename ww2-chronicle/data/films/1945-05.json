@@ -1,0 +1,127 @@
+{
+  "id": "1945-05",
+  "title": { "en": "Victory and Its Shadows", "tr": "Zafer ve Gölgeleri" },
+  "logline": {
+    "en": "Berlin falls silent, Germany signs its surrender twice and London and Moscow rejoice — while in Sétif a victory parade ends in bloodshed and Churchill warns of an iron curtain.",
+    "tr": "Berlin susar, Almanya teslimiyeti iki kez imzalar, Londra ve Moskova sevinçten coşar; ama Setif'te bir zafer geçidi kanla biter ve Churchill bir demir perde konusunda uyarır."
+  },
+  "scenes": [
+    {
+      "kit": "flag",
+      "params": { "type": "raising", "flag": "su", "place": "rooftop" },
+      "caption": { "en": "REICHSTAG, BERLIN · 2 MAY 1945", "tr": "REICHSTAG, BERLİN · 2 MAYIS 1945" },
+      "characters": ["soldier_su"],
+      "action": "Above a smoking sea of ruins, a Soviet soldier fixes a red flag to the Reichstag's parapet while a comrade steadies him; a photographer crouches at the edge of the roof.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "2 May 1945. The Berlin garrison surrenders. The guns fall silent over a city of ruins.",
+          "tr": "2 Mayıs 1945. Berlin garnizonu teslim olur. Harabeye dönmüş şehrin üzerinde toplar susar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "On the Reichstag roof, Yevgeny Khaldei restages the photograph that will symbolise Soviet victory.",
+          "tr": "Reichstag'ın çatısında Yevgeni Haldey, Sovyet zaferini simgeleyecek fotoğrafı yeniden sahneler." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Act of Military Surrender", "tr": "Askerî Teslim Senedi" }, "signers": ["jodl"] },
+      "caption": { "en": "REIMS · 7 MAY 1945 · 02:41", "tr": "REIMS · 7 MAYIS 1945 · 02.41" },
+      "characters": ["jodl", "officer"],
+      "action": "In a schoolroom lined with maps, under glaring lights, Jodl bends stiffly over the table and signs; Allied officers watch in silence.",
+      "lines": [
+        { "speaker": "stenographer", "type": "document", "sourceIds": ["g12-109"],
+          "en": "We the undersigned, acting by authority of the German High Command, hereby surrender unconditionally…",
+          "tr": "Biz aşağıda imzası bulunanlar, Alman Yüksek Komutanlığı'nın yetkisiyle kayıtsız şartsız teslim oluyoruz…" },
+        { "speaker": "jodl", "type": "reported", "sourceIds": ["g12-162"],
+          "en": "With this signature the German people and the German armed forces…",
+          "tr": "Bu imzayla Alman halkı ve Alman silahlı kuvvetleri…" },
+        { "speaker": "jodl", "type": "reported", "sourceIds": ["g12-162"],
+          "en": "…are, for better or worse, delivered into the victors' hands.",
+          "tr": "…iyi ya da kötü, galiplerin ellerine teslim edilmiştir." }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": { "room": "hall", "action": "signing", "time": "night" },
+      "caption": { "en": "BERLIN-KARLSHORST · 8 MAY 1945", "tr": "BERLİN-KARLSHORST · 8 MAYIS 1945" },
+      "characters": ["keitel", "zhukov"],
+      "action": "In a requisitioned hall hung with the flags of the victors, Keitel, monocle glinting, raises his marshal's baton before sitting down to sign; Zhukov watches, unsmiling.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "8 May, near midnight: Field Marshal Keitel signs the final surrender before Marshal Zhukov.",
+          "tr": "8 Mayıs, gece yarısına doğru: Mareşal Keitel, Mareşal Jukov'un önünde kesin teslimiyeti imzalar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Moscow it is already 9 May. For the Soviet Union, this is Victory Day.",
+          "tr": "Moskova'da tarih çoktan 9 Mayıs'tır. Sovyetler Birliği için bu, Zafer Günü'dür." }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "street", "listeners": "crowd", "nation": "uk", "time": "day", "weather": "clear" },
+      "caption": { "en": "LONDON · 8 MAY 1945 · 15:00", "tr": "LONDRA · 8 MAYIS 1945 · 15.00" },
+      "characters": ["churchill", "crowd"],
+      "action": "Loudspeakers crackle above a packed Whitehall; thousands fall silent, faces turned upwards; flags and hats wave as the last words ring out.",
+      "lines": [
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-112", "g12-093"],
+          "en": "We may allow ourselves a brief period of rejoicing;",
+          "tr": "Kendimize kısa bir sevinç süresi tanıyabiliriz;" },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-112", "g12-093"],
+          "en": "but let us not forget for a moment the toil and efforts that lie ahead.",
+          "tr": "ama önümüzdeki zahmeti ve çabaları bir an bile unutmayalım." },
+        { "speaker": "churchill", "type": "quote", "sourceIds": ["g12-112", "g12-093"],
+          "en": "Advance, Britannia! Long live the cause of freedom! God save the King!",
+          "tr": "İleri, Britanya! Yaşasın özgürlük davası! Tanrı Kralı korusun!" }
+      ]
+    },
+    {
+      "kit": "radio",
+      "params": { "place": "street", "listeners": "crowd", "nation": "su", "time": "night", "weather": "clear" },
+      "caption": { "en": "MOSCOW · 9 MAY 1945", "tr": "MOSKOVA · 9 MAYIS 1945" },
+      "characters": ["stalin", "crowd"],
+      "action": "Red Square is packed; loudspeakers carry a slow, accented voice; then searchlights and the flashes of a thousand guns light the sky above the Kremlin towers.",
+      "lines": [
+        { "speaker": "stalin", "type": "quote", "sourceIds": ["g12-113"],
+          "en": "The great day of victory over Germany has come.",
+          "tr": "Almanya'ya karşı zaferin büyük günü geldi." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "A thousand guns salute Moscow. Some 27 million Soviet citizens have died in the war.",
+          "tr": "Bin top Moskova'yı selamlar. Savaşta 27 milyon kadar Sovyet vatandaşı hayatını kaybetmiştir." }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "empty-street" },
+      "caption": { "en": "SÉTIF, ALGERIA · 8 MAY 1945", "tr": "SETİF, CEZAYİR · 8 MAYIS 1945" },
+      "characters": [],
+      "action": "A dusty street after the parade: a trampled green-and-white flag, a fallen scout's cap, shuttered windows; candles appear one by one along the empty pavement.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "8 May. In Sétif, Algerians marching for independence clash with police; a young flag-bearer is killed.",
+          "tr": "8 Mayıs. Setif'te bağımsızlık için yürüyen Cezayirliler polisle çatışır; genç bir bayraktar öldürülür." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Riots kill about a hundred Europeans. The French repression that follows kills thousands of Algerians.",
+          "tr": "Olaylarda yüz kadar Avrupalı ölür. Ardından gelen Fransız baskısı binlerce Cezayirlinin canını alır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "telegraph",
+        "text": { "en": "An iron curtain is drawn down upon their front. We do not know what is going on behind.",
+                  "tr": "Onların cephesinin üzerine bir demir perde indirilmiş. Arkasında neler olup bittiğini bilmiyoruz." } },
+      "caption": { "en": "LONDON TO WASHINGTON · 12 MAY 1945", "tr": "LONDRA'DAN WASHINGTON'A · 12 MAYIS 1945" },
+      "characters": ["churchill"],
+      "action": "Under a green-shaded lamp a cipher clerk taps out the Prime Minister's message; the paper tape spools away into darkness.",
+      "lines": [
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g12-166", "g12-092"],
+          "en": "An iron curtain is drawn down upon their front.",
+          "tr": "Onların cephesinin üzerine bir demir perde indirilmiş." },
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g12-166", "g12-092"],
+          "en": "We do not know what is going on behind.",
+          "tr": "Arkasında neler olup bittiğini bilmiyoruz." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In Ankara, too, eyes turn north. In June, Moscow will demand bases on the Straits.",
+          "tr": "Ankara'da da gözler kuzeye çevrilir. Haziranda Moskova Boğazlar'da üs isteyecektir." }
+      ]
+    }
+  ],
+  "sourceIds": ["g12-067", "g12-069", "g12-089", "g12-092", "g12-093", "g12-106", "g12-107", "g12-108", "g12-109", "g12-110", "g12-112", "g12-113", "g12-118", "g12-124", "g12-140", "g12-141", "g12-162", "g12-166"]
+}

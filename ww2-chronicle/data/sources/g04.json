@@ -478,7 +478,8 @@
   "year": "2004",
   "url": "https://www.ushmm.org/m/pdfs/20080226-romania-commission-holocaust-history.pdf",
   "months": [
-   "1941-01"
+   "1941-01",
+   "1941-06"
   ],
   "note": "Bucharest pogrom (January 1941), Iași pogrom (June–July 1941), Antonescu regime's responsibility."
  },
@@ -642,7 +643,8 @@
   "url": "https://link.springer.com/chapter/10.1057/9780230244504_4",
   "months": [
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Anglo-Turkish relations from the Iraq crisis onward."
  },
@@ -689,7 +691,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Turkish overview of Turkey's wartime diplomacy and home front."
  },
@@ -841,7 +844,8 @@
   "url": "https://en.wikipedia.org/wiki/Siege_of_Tobruk",
   "months": [
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Siege from April 1941; Easter battles; garrison."
  },
@@ -871,9 +875,23 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Overview of the desert war 1940–1941."
+ },
+ {
+  "id": "g04-064",
+  "type": "web",
+  "title": "June 1941",
+  "author": "Wikipedia contributors",
+  "publisher": "Wikipedia",
+  "year": "",
+  "url": "https://en.wikipedia.org/wiki/June_1941",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Day-by-day chronology for June 1941."
  },
  {
   "id": "g04-065",
@@ -927,7 +945,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Wavell as Commander-in-Chief Middle East, 1939–1941."
  },
@@ -1028,7 +1047,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Churchill's memoir-history of 1941: desert, Greece, Yugoslavia, Crete, Iraq, Syria, Bismarck, Turkey, the German attack on Russia."
  },
@@ -1071,7 +1091,8 @@
   "months": [
    "1941-01",
    "1941-03",
-   "1941-04"
+   "1941-04",
+   "1941-06"
   ],
   "note": "Chapters on Hitler's decision to attack the USSR, Roosevelt and Lend-Lease, Stalin's refusal to heed warnings, Japan."
  },
@@ -1085,7 +1106,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Hitler's decisions in 1941: Balkans, Hess's flight, Barbarossa and the war of annihilation."
  },
@@ -1102,7 +1124,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Global narrative of 1941 diplomacy and strategy."
  },
@@ -1119,7 +1142,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Narrative of the 1941 campaigns in Africa, the Balkans and the East."
  },
@@ -1133,7 +1157,8 @@
   "url": "",
   "months": [
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Greek campaign, Battle of Crete, Ultra intelligence, Cretan resistance and reprisals."
  },
@@ -1146,7 +1171,8 @@
   "year": "2011",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "General history; experience of soldiers and civilians in 1941."
  },
@@ -1160,7 +1186,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Nazi Germany at war; Barbarossa and the escalation of mass murder."
  },
@@ -1174,7 +1201,8 @@
   "url": "",
   "months": [
    "1941-01",
-   "1941-02"
+   "1941-02",
+   "1941-06"
   ],
   "note": "O'Connor's Compass campaign, the halt at El Agheila, Wavell and Battleaxe."
  },
@@ -1205,7 +1233,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "British official history: Rommel's arrival, Greece, Crete, Iraq, Syria, Battleaxe."
  },
@@ -1234,7 +1263,8 @@
   "months": [
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Australian official history of the Greek, Cretan and Syrian campaigns of 1941."
  },
@@ -1251,7 +1281,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Standard study of İnönü's wartime diplomacy between Britain, Germany and the USSR, including 1941."
  },
@@ -1266,7 +1297,8 @@
   "months": [
    "1941-02",
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "German–Turkish relations, Papen's diplomacy and the treaty of June 1941."
  },
@@ -1283,7 +1315,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Turkish foreign policy 1939–1945: non-belligerency, declarations with Bulgaria and the USSR, treaty with Germany."
  },
@@ -1300,7 +1333,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Domestic politics and foreign policy of the İnönü era."
  },
@@ -1315,7 +1349,8 @@
   "months": [
    "1941-02",
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "German ambassador's account of his Ankara mission, 1939–1944."
  },
@@ -1373,9 +1408,75 @@
   "months": [
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Soviet diplomacy January–June 1941 and Stalin's reading of the warnings."
+ },
+ {
+  "id": "g04-105",
+  "type": "book",
+  "title": "When Titans Clashed: How the Red Army Stopped Hitler",
+  "author": "David M. Glantz and Jonathan M. House",
+  "publisher": "University Press of Kansas",
+  "year": "1995",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Red Army before and during the opening of Barbarossa."
+ },
+ {
+  "id": "g04-106",
+  "type": "book",
+  "title": "Thunder in the East: The Nazi-Soviet War, 1941–1945",
+  "author": "Evan Mawdsley",
+  "publisher": "Hodder Arnold",
+  "year": "2005",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Planning, forces and first weeks of Barbarossa."
+ },
+ {
+  "id": "g04-107",
+  "type": "book",
+  "title": "Russia's War",
+  "author": "Richard Overy",
+  "publisher": "Allen Lane",
+  "year": "1998",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet experience of 1941, including 22 June and Molotov's broadcast."
+ },
+ {
+  "id": "g04-108",
+  "type": "book",
+  "title": "Moscow 1941: A City and Its People at War",
+  "author": "Rodric Braithwaite",
+  "publisher": "Profile Books",
+  "year": "2006",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "How Muscovites heard the news of 22 June 1941."
+ },
+ {
+  "id": "g04-109",
+  "type": "book",
+  "title": "Ivan's War: Life and Death in the Red Army, 1939–1945",
+  "author": "Catherine Merridale",
+  "publisher": "Faber and Faber",
+  "year": "2005",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet soldiers in the catastrophe of summer 1941."
  },
  {
   "id": "g04-110",
@@ -1386,7 +1487,8 @@
   "year": "2010",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Hunger Plan, NKVD prison killings and the start of mass shootings in 1941."
  },
@@ -1400,7 +1502,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Economic logic of Barbarossa; the Hunger Plan (Backe)."
  },
@@ -1416,7 +1519,8 @@
    "1941-01",
    "1941-02",
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Ghettos, the plans of early 1941 and the escalation of killing by Einsatzgruppen and police in summer 1941."
  },
@@ -1431,7 +1535,8 @@
   "months": [
    "1941-02",
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Persecution in occupied Western Europe and the killings in the East in 1941."
  },
@@ -1458,7 +1563,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Vichy anti-Jewish laws, the Commissariat-General for Jewish Questions and the roundup of May 1941."
  },
@@ -1471,9 +1577,23 @@
   "year": "2000",
   "url": "",
   "months": [
-   "1941-01"
+   "1941-01",
+   "1941-06"
   ],
   "note": "Bucharest pogrom (January 1941) and Iași pogrom (June 1941)."
+ },
+ {
+  "id": "g04-117",
+  "type": "article",
+  "title": "The Lviv Pogrom of 1941: The Germans, Ukrainian Nationalists, and the Carnival Crowd",
+  "author": "John-Paul Himka",
+  "publisher": "Canadian Slavonic Papers 53, nos. 2–4",
+  "year": "2011",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "The pogrom that began in Lviv on 30 June 1941."
  },
  {
   "id": "g04-118",
@@ -1484,7 +1604,8 @@
   "year": "2012",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "The Farhud of 1–2 June 1941 in Baghdad."
  },
@@ -1511,7 +1632,8 @@
   "year": "2009",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "German use of Syrian airfields and the Syria–Lebanon campaign."
  },
@@ -1620,7 +1742,8 @@
   "url": "",
   "months": [
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Stalin's policy and decisions before 22 June 1941."
  },
@@ -1635,7 +1758,8 @@
   "months": [
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "General history of the war in 1941."
  },
@@ -1649,9 +1773,49 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-04"
+   "1941-04",
+   "1941-06"
   ],
   "note": "Day-by-day narrative of 1941 events."
+ },
+ {
+  "id": "g04-132",
+  "type": "book",
+  "title": "Absolute War: Soviet Russia in the Second World War",
+  "author": "Chris Bellamy",
+  "publisher": "Macmillan",
+  "year": "2007",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet preparations and the first weeks of the war."
+ },
+ {
+  "id": "g04-133",
+  "type": "book",
+  "title": "Operation Barbarossa and Germany's Defeat in the East",
+  "author": "David Stahel",
+  "publisher": "Cambridge University Press",
+  "year": "2009",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "German planning and the first weeks of Barbarossa."
+ },
+ {
+  "id": "g04-134",
+  "type": "book",
+  "title": "Finland's War of Choice: The Troubled German-Finnish Coalition in World War II",
+  "author": "Henrik O. Lunde",
+  "publisher": "Casemate",
+  "year": "2011",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Finland's entry into the Continuation War, June 1941."
  },
  {
   "id": "g04-135",
@@ -1690,7 +1854,8 @@
   "year": "2013",
   "url": "",
   "months": [
-   "1941-01"
+   "1941-01",
+   "1941-06"
   ],
   "note": "The New Fourth Army Incident and the breakdown of the United Front."
  },
@@ -1775,6 +1940,19 @@
   "note": "The Illustrious Blitz and Malta in 1941."
  },
  {
+  "id": "g04-145",
+  "type": "book",
+  "title": "Barbarossa: Hitler's Invasion of Russia 1941",
+  "author": "David M. Glantz",
+  "publisher": "Tempus",
+  "year": "2001",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Operational history of Barbarossa's opening."
+ },
+ {
   "id": "g04-146",
   "type": "book",
   "title": "Operation Barbarossa: Nazi Germany's War in the East, 1941–1945",
@@ -1783,7 +1961,8 @@
   "year": "2013",
   "url": "",
   "months": [
-   "1941-03"
+   "1941-03",
+   "1941-06"
   ],
   "note": "Concise history of Barbarossa as a war of annihilation."
  },
@@ -1799,9 +1978,23 @@
    "1941-01",
    "1941-02",
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Nazi Jewish policy 1941: ghettos, plans and the shootings in the East."
+ },
+ {
+  "id": "g04-148",
+  "type": "book",
+  "title": "The Destruction of the European Jews (3rd ed.)",
+  "author": "Raul Hilberg",
+  "publisher": "Yale University Press",
+  "year": "2003",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Structure of the destruction process; Einsatzgruppen."
  },
  {
   "id": "g04-149",
@@ -1827,7 +2020,8 @@
   "url": "",
   "months": [
    "1941-01",
-   "1941-02"
+   "1941-02",
+   "1941-06"
   ],
   "note": "Official biography of Churchill for 1939–1941."
  },
@@ -1842,7 +2036,8 @@
   "months": [
    "1941-02",
    "1941-03",
-   "1941-04"
+   "1941-04",
+   "1941-06"
   ],
   "note": "Texts of Churchill's 1941 broadcasts and speeches (9 February, 27 March, 27 April, 22 June)."
  },
@@ -1875,7 +2070,8 @@
    "1941-02",
    "1941-03",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "German diplomatic documents on Bulgaria, Yugoslavia, Turkey (Hitler's letter to İnönü; treaty of 18 June 1941), Iraq and the USSR."
  },
@@ -1893,6 +2089,19 @@
   "note": "German diplomacy up to January 1941, including Romania, Bulgaria and Turkey."
  },
  {
+  "id": "g04-155",
+  "type": "document",
+  "title": "Documents on German Foreign Policy 1918–1945, Series D, Vol. XIII: The War Years, June 23 – December 11, 1941",
+  "author": "US Department of State / British Foreign Office (eds.)",
+  "publisher": "HMSO",
+  "year": "1964",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "German diplomacy after 22 June 1941."
+ },
+ {
   "id": "g04-157",
   "type": "book",
   "title": "Turkey, the Jews, and the Holocaust",
@@ -1906,6 +2115,32 @@
   "note": "Turkish policy towards Jews and non-Muslims during the war."
  },
  {
+  "id": "g04-160",
+  "type": "book",
+  "title": "The Making of Modern Turkey",
+  "author": "Feroz Ahmad",
+  "publisher": "Routledge",
+  "year": "1993",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Turkey under İnönü during the Second World War."
+ },
+ {
+  "id": "g04-161",
+  "type": "book",
+  "title": "War of the Century: When Hitler Fought Stalin",
+  "author": "Laurence Rees",
+  "publisher": "BBC Books",
+  "year": "1999",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Eyewitness-based history of the German–Soviet war."
+ },
+ {
   "id": "g04-162",
   "type": "book",
   "title": "Turkey: A Modern History",
@@ -1914,7 +2149,8 @@
   "year": "1993",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Turkish neutrality and the home front in the Second World War."
  },
@@ -1928,7 +2164,8 @@
   "url": "",
   "months": [
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Soviet intelligence warnings before 22 June 1941."
  },
@@ -2057,7 +2294,8 @@
   "months": [
    "1941-02",
    "1941-04",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Imperial campaigns in East Africa, Iraq and Syria."
  },
@@ -2135,6 +2373,19 @@
   "note": "German invasion of Greece, April 1941."
  },
  {
+  "id": "g04-180",
+  "type": "book",
+  "title": "Finland in the Second World War: Between Germany and Russia",
+  "author": "Olli Vehviläinen",
+  "publisher": "Palgrave",
+  "year": "2002",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Finland's road to the Continuation War."
+ },
+ {
   "id": "g04-181",
   "type": "book",
   "title": "Hitler's Hangman: The Life of Heydrich",
@@ -2144,7 +2395,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "Heydrich and the Einsatzgruppen in 1941."
  },
@@ -2157,7 +2409,8 @@
   "year": "2002",
   "url": "",
   "months": [
-   "1941-05"
+   "1941-05",
+   "1941-06"
   ],
   "note": "The Einsatzgruppen from June 1941."
  },
@@ -2170,9 +2423,114 @@
   "year": "2011",
   "url": "",
   "months": [
-   "1941-04"
+   "1941-04",
+   "1941-06"
   ],
   "note": "Hungary's part in the invasion of Yugoslavia and entry into the war against the USSR."
+ },
+ {
+  "id": "g04-184",
+  "type": "book",
+  "title": "Hitler's Forgotten Ally: Ion Antonescu and His Regime, Romania 1940–1944",
+  "author": "Dennis Deletant",
+  "publisher": "Palgrave Macmillan",
+  "year": "2006",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Antonescu, the Legionary revolt and Romania's entry into the war."
+ },
+ {
+  "id": "g04-185",
+  "type": "book",
+  "title": "Deutsche Herrschaft, ukrainischer Nationalismus, antijüdische Gewalt: Der Sommer 1941 in der Westukraine",
+  "author": "Kai Struve",
+  "publisher": "De Gruyter Oldenbourg",
+  "year": "2015",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Pogroms in western Ukraine in summer 1941."
+ },
+ {
+  "id": "g04-186",
+  "type": "book",
+  "title": "June 1941: Hitler and Stalin",
+  "author": "John Lukacs",
+  "publisher": "Yale University Press",
+  "year": "2006",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "The two dictators in the weeks before and after 22 June 1941."
+ },
+ {
+  "id": "g04-187",
+  "type": "book",
+  "title": "Stalin's Folly: The Tragic First Ten Days of World War II on the Eastern Front",
+  "author": "Constantine Pleshakov",
+  "publisher": "Houghton Mifflin",
+  "year": "2005",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet leadership in the first days after 22 June 1941."
+ },
+ {
+  "id": "g04-189",
+  "type": "book",
+  "title": "Stalin: A Biography",
+  "author": "Robert Service",
+  "publisher": "Macmillan",
+  "year": "2004",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Stalin in 1941."
+ },
+ {
+  "id": "g04-190",
+  "type": "book",
+  "title": "The Road to Stalingrad: Stalin's War with Germany, Vol. 1",
+  "author": "John Erickson",
+  "publisher": "Weidenfeld & Nicolson",
+  "year": "1975",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet high command and the opening of the war."
+ },
+ {
+  "id": "g04-191",
+  "type": "book",
+  "title": "Ordinary Men: Reserve Police Battalion 101 and the Final Solution in Poland",
+  "author": "Christopher R. Browning",
+  "publisher": "HarperCollins",
+  "year": "1992",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Order Police in the East, including Police Battalion 309 in Białystok, 27 June 1941."
+ },
+ {
+  "id": "g04-192",
+  "type": "book",
+  "title": "Russia at War, 1941–1945",
+  "author": "Alexander Werth",
+  "publisher": "Barrie and Rockliff",
+  "year": "1964",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Soviet home front and Molotov's broadcast of 22 June 1941."
  },
  {
   "id": "g04-194",
@@ -2318,7 +2676,8 @@
   "url": "",
   "months": [
    "1941-02",
-   "1941-03"
+   "1941-03",
+   "1941-06"
   ],
   "note": "Vichy France and Free France in 1941."
  },
@@ -2346,7 +2705,8 @@
   "url": "",
   "months": [
    "1941-03",
-   "1941-04"
+   "1941-04",
+   "1941-06"
   ],
   "note": "Japanese decision-making in 1941."
  },
@@ -2366,6 +2726,19 @@
   "note": "US–Japanese diplomacy in 1941."
  },
  {
+  "id": "g04-207",
+  "type": "book",
+  "title": "The Origins of the Second World War in Asia and the Pacific",
+  "author": "Akira Iriye",
+  "publisher": "Longman",
+  "year": "1987",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Japanese foreign policy and the southern advance."
+ },
+ {
   "id": "g04-209",
   "type": "memoir",
   "title": "The Story of the Arab Legion",
@@ -2377,5 +2750,18 @@
    "1941-05"
   ],
   "note": "The Arab Legion in the Iraq and Syria campaigns of 1941."
+ },
+ {
+  "id": "g04-211",
+  "type": "memoir",
+  "title": "Story of My Life",
+  "author": "Moshe Dayan",
+  "publisher": "Weidenfeld & Nicolson",
+  "year": "1976",
+  "url": "",
+  "months": [
+   "1941-06"
+  ],
+  "note": "Dayan's wounding in the Syrian campaign, June 1941."
  }
 ]

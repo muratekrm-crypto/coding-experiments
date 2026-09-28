@@ -1,0 +1,152 @@
+{
+  "id": "1942-05",
+  "title": { "en": "Scratch One Flattop", "tr": "Bir Uçak Gemisi Eksildi" },
+  "logline": {
+    "en": "Corregidor falls and the Coral Sea holds; the Red Army is trapped at Kharkov, Heydrich is ambushed in Prague and a thousand bombers set Cologne ablaze.",
+    "tr": "Corregidor düşüyor, Mercan Denizi direniyor; Kızıl Ordu Harkov'da kapana kısılıyor, Heydrich Prag'da pusuya düşürülüyor ve bin bombardıman uçağı Köln'ü ateşe veriyor."
+  },
+  "newCharacters": [
+    { "id": "robert_dixon", "name": { "en": "Robert E. Dixon", "tr": "Robert E. Dixon" },
+      "look": "US Navy lieutenant-commander in his thirties, lean face, leather flying helmet with goggles pushed up, khaki flight suit, life vest, throat microphone" },
+    { "id": "jozef_gabcik", "name": { "en": "Jozef Gabčík", "tr": "Jozef Gabčík" },
+      "look": "Slovak soldier-parachutist aged 30, short and stocky, dark cropped hair, civilian raincoat over a dark suit, flat cap" },
+    { "id": "jan_kubis", "name": { "en": "Jan Kubiš", "tr": "Jan Kubiš" },
+      "look": "Czech soldier-parachutist aged 28, tall and slim, light-brown hair, civilian jacket and trousers, pushing a bicycle" }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": { "region": "world",
+        "markers": [
+          { "name": { "en": "Corregidor", "tr": "Corregidor" }, "lon": 120.57, "lat": 14.38, "kind": "surrender" },
+          { "name": { "en": "Coral Sea", "tr": "Mercan Denizi" }, "lon": 155.0, "lat": -15.0, "kind": "sinking" },
+          { "name": { "en": "Kerch", "tr": "Kerç" }, "lon": 36.47, "lat": 45.35, "kind": "battle" },
+          { "name": { "en": "Kharkov", "tr": "Harkov" }, "lon": 36.23, "lat": 49.99, "kind": "battle" },
+          { "name": { "en": "Gazala", "tr": "Gazala" }, "lon": 23.1, "lat": 32.15, "kind": "battle" },
+          { "name": { "en": "Prague", "tr": "Prag" }, "lon": 14.42, "lat": 50.08, "kind": "city" },
+          { "name": { "en": "Cologne", "tr": "Köln" }, "lon": 6.96, "lat": 50.94, "kind": "bombing" }
+        ],
+        "arrows": [
+          { "from": [35.4, 45.1], "to": [36.47, 45.35], "side": "axis" },
+          { "from": [37.0, 48.8], "to": [36.3, 49.7], "side": "soviet" },
+          { "from": [37.8, 48.5], "to": [36.9, 49.2], "side": "axis" },
+          { "from": [23.4, 31.4], "to": [23.8, 31.95], "side": "axis" },
+          { "from": [152.0, -10.5], "to": [147.2, -9.45], "side": "japan" }
+        ] },
+      "caption": { "en": "MAY 1942", "tr": "MAYIS 1942" },
+      "characters": [],
+      "action": "Markers flare in turn across the globe: an island fortress in Manila Bay, an empty stretch of ocean, the Crimea, the steppe south of Kharkov, the Libyan desert, Prague and Cologne.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "May 1942: the blows fall on every front, from the Philippines to the Rhine.",
+          "tr": "Mayıs 1942: Filipinler'den Ren'e kadar her cephede darbeler iniyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "For the first time, a Japanese invasion fleet will be forced to turn back.",
+          "tr": "İlk kez bir Japon çıkarma filosu geri dönmek zorunda kalacak." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "teletype",
+        "text": { "en": "WITH BROKEN HEART AND HEAD BOWED IN SADNESS BUT NOT IN SHAME …",
+                  "tr": "KIRIK BİR KALPLE, ÜZÜNTÜYLE AMA UTANÇLA DEĞİL, BAŞIM ÖNÜMDE …" } },
+      "caption": { "en": "CORREGIDOR · 6 MAY 1942", "tr": "CORREGIDOR · 6 MAYIS 1942" },
+      "characters": ["wainwright"],
+      "action": "In the dim Malinta Tunnel a gaunt Wainwright stands over a radio operator as the last message goes out; wounded men lie along the walls.",
+      "lines": [
+        { "speaker": "wainwright", "type": "document", "sourceIds": ["g06-085", "g06-065"],
+          "en": "With broken heart and head bowed in sadness but not in shame I report to Your Excellency",
+          "tr": "Kırık bir kalple, üzüntüyle ama utançla değil, başım önümde Ekselanslarına bildiriyorum:" },
+        { "speaker": "wainwright", "type": "document", "sourceIds": ["g06-085", "g06-065"],
+          "en": "that today I must arrange terms for the surrender of the fortified islands of Manila Bay…",
+          "tr": "bugün Manila Körfezi'nin tahkimatlı adalarının teslimi için koşulları düzenlemek zorundayım…" },
+        { "speaker": "wainwright", "type": "document", "sourceIds": ["g06-085", "g06-065"],
+          "en": "There is a limit of human endurance and that limit has long since been passed.",
+          "tr": "İnsan dayanıklılığının bir sınırı var ve o sınır çoktan aşıldı." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "carrier-strike", "aircraft": ["dauntless", "wildcat"], "below": "sea" },
+      "caption": { "en": "CORAL SEA · 7 MAY 1942", "tr": "MERCAN DENİZİ · 7 MAYIS 1942" },
+      "characters": ["robert_dixon", "pilot"],
+      "action": "Dive-bombers peel off one after another above a small Japanese carrier twisting through the sea; columns of water and smoke close over her.",
+      "lines": [
+        { "speaker": "robert_dixon", "type": "quote", "sourceIds": ["g06-069", "g06-063"],
+          "en": "Scratch one flattop!",
+          "tr": "Bir uçak gemisi eksildi!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The first battle in which the fleets never see each other. The invasion of Port Moresby is called off.",
+          "tr": "Filoların birbirini hiç görmediği ilk muharebe. Port Moresby çıkarması iptal ediliyor." }
+      ]
+    },
+    {
+      "kit": "signing",
+      "params": { "document": { "en": "Anglo-Soviet Treaty of Alliance", "tr": "İngiliz-Sovyet İttifak Antlaşması" },
+        "signers": ["eden", "molotov"] },
+      "caption": { "en": "LONDON · 26 MAY 1942", "tr": "LONDRA · 26 MAYIS 1942" },
+      "characters": ["eden", "molotov"],
+      "action": "Under chandeliers in the Foreign Office, Eden and Molotov sign side by side; Churchill watches from behind, cigar in hand.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Eden and Molotov sign a twenty-year alliance. There are no frontier clauses.",
+          "tr": "Eden ile Molotov yirmi yıllık bir ittifak imzalıyor. Antlaşmada sınırlarla ilgili madde yok." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Molotov flies on to Washington. Stalin wants a second front in 1942.",
+          "tr": "Molotov uçakla Washington'a geçiyor. Stalin 1942'de ikinci bir cephe istiyor." }
+      ]
+    },
+    {
+      "kit": "street",
+      "params": { "mood": "resistance", "city": "prague" },
+      "caption": { "en": "PRAGUE-LIBEŇ · 27 MAY 1942", "tr": "PRAG-LİBEŇ · 27 MAYIS 1942" },
+      "characters": ["jozef_gabcik", "jan_kubis", "heydrich"],
+      "action": "A tram rattles past a hairpin bend on a bright morning; an open car slows; a man in a raincoat steps into the road.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Two parachutists sent from London wait at a bend in the road for Heydrich's open car.",
+          "tr": "Londra'dan gönderilen iki paraşütçü, bir yol virajında Heydrich'in üstü açık otomobilini bekliyor." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The gun jams; a bomb wounds Heydrich. He dies on 4 June, and the reprisals begin.",
+          "tr": "Silah tutukluk yapıyor; bir bomba Heydrich'i yaralıyor. 4 Haziran'da ölüyor ve misillemeler başlıyor." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "steppe", "units": ["tanks", "infantry", "artillery"], "side": "mixed", "time": "day", "weather": "dust" },
+      "caption": { "en": "SOUTH OF KHARKOV · 17–28 MAY 1942", "tr": "HARKOV'UN GÜNEYİ · 17–28 MAYIS 1942" },
+      "characters": ["soldier_su", "soldier_de"],
+      "action": "German panzers cut across the dusty steppe behind columns of Soviet troops; burning tanks dot the horizon.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "Timoshenko's offensive runs into a German trap. By 28 May the pincers have closed.",
+          "tr": "Timoşenko'nun taarruzu bir Alman tuzağına düşüyor. 28 Mayıs'ta kıskaç kapanmış durumda." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "The Red Army loses more than a quarter of a million men. The road to the Volga lies open.",
+          "tr": "Kızıl Ordu çeyrek milyonu aşkın asker kaybediyor. Volga'nın yolu açık." }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "bomber-stream", "aircraft": ["lancaster"], "below": "city" },
+      "caption": { "en": "COLOGNE · 30–31 MAY 1942", "tr": "KÖLN · 30–31 MAYIS 1942" },
+      "characters": ["harris"],
+      "action": "A river of bombers crosses the moonlit Rhine; beneath them the cathedral's twin spires stand out against spreading fires.",
+      "lines": [
+        { "speaker": "harris", "type": "document", "sourceIds": ["g06-108", "g06-105"],
+          "en": "You have an opportunity, therefore, to strike a blow at the enemy",
+          "tr": "Bu nedenle düşmana bir darbe indirme fırsatına sahipsiniz;" },
+        { "speaker": "harris", "type": "document", "sourceIds": ["g06-108", "g06-105"],
+          "en": "which will resound, not only throughout Germany, but throughout the world…",
+          "tr": "yalnızca Almanya'nın her yanında değil, bütün dünyada yankılanacak bir darbe…" },
+        { "speaker": "harris", "type": "document", "sourceIds": ["g06-108", "g06-105"],
+          "en": "Let him have it—right on the chin.",
+          "tr": "Vurun onu, tam çenesinden!" },
+        { "speaker": "narrator", "type": "narration",
+          "en": "1,047 bombers are sent. About 470 people die below, and some 45,000 lose their homes.",
+          "tr": "1.047 bombardıman uçağı gönderiliyor. Aşağıda 470 kadar kişi ölüyor, 45.000 kadarı evsiz kalıyor." }
+      ]
+    }
+  ],
+  "sourceIds": ["g06-047", "g06-063", "g06-065", "g06-069", "g06-085", "g06-103", "g06-105", "g06-108", "g06-110", "g06-117"]
+}

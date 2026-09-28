@@ -1,0 +1,145 @@
+{
+  "id": "1944-12",
+  "title": { "en": "Nuts! — The Last Winter Gamble", "tr": "Hadi Oradan! — Son Kış Kumarı" },
+  "logline": {
+    "en": "British troops fight Greek communists in Athens, Hitler throws his last reserves into the Ardennes, SS men murder prisoners at Malmedy, surrounded paratroopers answer ‘NUTS!’ at Bastogne—and the Red Army closes its ring around Budapest.",
+    "tr": "İngiliz birlikleri Atina'da Yunan komünistleriyle çarpışır, Hitler son yedeklerini Ardenler'e sürer, SS askerleri Malmedy'de esirleri katleder, Bastogne'da kuşatılan paraşütçüler 'NUTS!' diye cevap verir ve Kızıl Ordu Budapeşte'nin çevresindeki çemberi kapatır."
+  },
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "europe",
+        "markers": [
+          { "name": { "en": "Athens", "tr": "Atina" }, "lon": 23.73, "lat": 37.98, "kind": "battle" },
+          { "name": { "en": "Bastogne", "tr": "Bastogne" }, "lon": 5.72, "lat": 50.00, "kind": "siege" },
+          { "name": { "en": "Malmedy", "tr": "Malmedy" }, "lon": 6.03, "lat": 50.43, "kind": "massacre" },
+          { "name": { "en": "Antwerp", "tr": "Anvers" }, "lon": 4.40, "lat": 51.22, "kind": "bombing" },
+          { "name": { "en": "Budapest", "tr": "Budapeşte" }, "lon": 19.04, "lat": 47.50, "kind": "siege" }
+        ],
+        "arrows": [
+          { "from": [6.45, 50.30], "to": [4.95, 50.25], "side": "axis" },
+          { "from": [6.30, 49.95], "to": [5.75, 50.00], "side": "axis" },
+          { "from": [6.10, 49.60], "to": [5.72, 49.97], "side": "allies" },
+          { "from": [18.60, 46.90], "to": [18.74, 47.79], "side": "soviet" },
+          { "from": [19.70, 47.95], "to": [18.80, 47.80], "side": "soviet" }
+        ]
+      },
+      "caption": { "en": "EUROPE · DECEMBER 1944", "tr": "AVRUPA · ARALIK 1944" },
+      "characters": [],
+      "action": "A German arrow bulges westward through the Ardennes towards the Meuse and is blunted; Athens flickers with street fighting; two Soviet arrows meet on the Danube bend above Budapest.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "December 1944: in Athens, British troops fight Greek communists; in the Ardennes, Hitler strikes one last time.",
+          "tr": "Aralık 1944: Atina'da İngilizler Yunan komünistleriyle çarpışır; Ardenler'de Hitler son kez saldırır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "In the east, the Red Army closes its ring around Budapest.",
+          "tr": "Doğuda Kızıl Ordu, Budapeşte'nin çevresindeki çemberi kapatır." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "telegraph",
+        "text": { "en": "Do not hesitate to act as if you were in a conquered city where a local rebellion is in progress.",
+                  "tr": "Bir yerel isyanın sürdüğü, fethedilmiş bir şehirdeymişsiniz gibi davranmaktan çekinmeyin." } },
+      "caption": { "en": "LONDON TO ATHENS · 5 DECEMBER 1944", "tr": "LONDRA'DAN ATİNA'YA · 5 ARALIK 1944" },
+      "characters": ["churchill"],
+      "action": "Churchill dictates at night in a cigar-smoke haze; the telegraph key clatters; in Athens, barricades and smoke rise between neoclassical buildings.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "3 December: police fire on a demonstration in Athens. Fighting breaks out between ELAS and British troops.",
+          "tr": "3 Aralık: Atina'da polis bir gösteriye ateş açar. ELAS ile İngiliz birlikleri arasında çarpışmalar başlar." },
+        { "speaker": "churchill", "type": "document", "sourceIds": ["g11-131"],
+          "en": "Do not hesitate to act as if you were in a conquered city where a local rebellion is in progress.",
+          "tr": "Bir yerel isyanın sürdüğü, fethedilmiş bir şehirdeymişsiniz gibi davranmaktan çekinmeyin." }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": { "terrain": "snow", "units": ["tanks", "infantry"], "side": "axis", "time": "dawn", "weather": "fog" },
+      "caption": { "en": "THE ARDENNES · 16 DECEMBER 1944 · 05:30", "tr": "ARDENLER · 16 ARALIK 1944 · 05.30" },
+      "characters": ["soldier_de"],
+      "action": "Muzzle flashes light up the fog before dawn; German tanks and white-clad infantry emerge from snow-laden fir forests onto narrow roads.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "16 December, 05:30: out of the fog, three German armies attack in the Ardennes. Their goal is Antwerp.",
+          "tr": "16 Aralık, saat 05.30: üç Alman ordusu sisin içinden Ardenler'de saldırıya geçer. Hedefleri Anvers'tir." },
+        { "speaker": "rundstedt", "type": "document", "sourceIds": ["g11-145", "g11-144"],
+          "en": "Soldiers of the West Front! Your great hour has arrived.",
+          "tr": "Batı Cephesi askerleri! Büyük saatiniz geldi." },
+        { "speaker": "rundstedt", "type": "document", "sourceIds": ["g11-145", "g11-144"],
+          "en": "Large attacking armies have started against the Anglo-Americans… WE GAMBLE EVERYTHING!",
+          "tr": "Büyük taarruz orduları Anglo-Amerikalılara karşı harekete geçti… HER ŞEYİ ORTAYA KOYUYORUZ!" }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": { "motif": "snowfield" },
+      "caption": { "en": "BAUGNEZ CROSSROADS, NEAR MALMEDY · 17 DECEMBER 1944", "tr": "BAUGNEZ KAVŞAĞI, MALMEDY YAKINLARI · 17 ARALIK 1944" },
+      "characters": [],
+      "action": "An empty, snow-covered field beside a crossroads at dusk; falling snow slowly covers everything.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "17 December: near Malmedy, SS troops murder 84 American prisoners in a snowy field.",
+          "tr": "17 Aralık: Malmedy yakınlarında SS askerleri karlı bir tarlada 84 Amerikalı esiri katleder." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Belgian civilians in the villages along the SS column’s route are killed too.",
+          "tr": "SS kolunun güzergâhındaki köylerde Belçikalı siviller de öldürülür." }
+      ]
+    },
+    {
+      "kit": "telegram",
+      "params": { "medium": "typewriter",
+        "text": { "en": "To the German Commander. N U T S ! The American Commander",
+                  "tr": "Alman Komutana. N U T S ! (Hadi oradan!) Amerikan Komutan" } },
+      "caption": { "en": "BASTOGNE · 22 DECEMBER 1944", "tr": "BASTOGNE · 22 ARALIK 1944" },
+      "characters": ["mcauliffe"],
+      "action": "In a cold cellar command post lit by a single bulb, McAuliffe reads the German ultimatum, shrugs, and a clerk types a four-letter reply.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "22 December: surrounded at Bastogne, the Americans receive a written German demand to surrender.",
+          "tr": "22 Aralık: Bastogne'da kuşatılan Amerikalılara Almanlardan yazılı bir teslim ol çağrısı gelir." },
+        { "speaker": "officer", "type": "document", "sourceIds": ["g11-145", "g11-168"],
+          "en": "The fortune of war is changing. This time the U.S.A. forces in and near Bastogne have been encircled…",
+          "tr": "Savaşın talihi dönüyor. Bu kez Bastogne'daki ve çevresindeki ABD kuvvetleri kuşatıldı…" },
+        { "speaker": "mcauliffe", "type": "document", "sourceIds": ["g11-168", "g11-145"],
+          "en": "To the German Commander. N U T S ! The American Commander",
+          "tr": "Alman Komutana. N U T S ! (Hadi oradan!) Amerikan Komutan" }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": { "type": "airlift", "aircraft": ["p47"], "below": "snow" },
+      "caption": { "en": "THE ARDENNES · 23–26 DECEMBER 1944", "tr": "ARDENLER · 23-26 ARALIK 1944" },
+      "characters": ["patton"],
+      "action": "Under a suddenly clear, icy sky, coloured parachutes drift down over snowbound Bastogne while fighter-bombers dive on German columns; Patton watches the sky from his jeep.",
+      "lines": [
+        { "speaker": "patton", "type": "document", "sourceIds": ["g11-169"],
+          "en": "Almighty and most merciful Father… restrain these immoderate rains with which we have had to contend.",
+          "tr": "Her şeye kadir ve pek merhametli Baba… boğuşmak zorunda kaldığımız bu aşırı yağmurları dindir." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "23 December: the skies clear. Allied aircraft strike the German columns and drop supplies to Bastogne.",
+          "tr": "23 Aralık: gökyüzü açılır. Müttefik uçakları Alman kollarını vurur ve Bastogne'a malzeme atar." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "26 December: Patton’s tanks break through to Bastogne. Hitler’s last offensive in the West has failed.",
+          "tr": "26 Aralık: Patton'ın tankları Bastogne'a ulaşır. Hitler'in Batı'daki son taarruzu başarısız olmuştur." }
+      ]
+    },
+    {
+      "kit": "city",
+      "params": { "city": "budapest", "state": "siege", "time": "night" },
+      "caption": { "en": "BUDAPEST · 26 DECEMBER 1944", "tr": "BUDAPEŞTE · 26 ARALIK 1944" },
+      "characters": [],
+      "action": "Flares hang over the Danube and its broken bridges; in a dark street, candles glow behind the windows of a crowded ghetto house.",
+      "lines": [
+        { "speaker": "narrator", "type": "narration",
+          "en": "26 December: Soviet forces meet at Esztergom. Budapest is encircled with some 800,000 civilians inside.",
+          "tr": "26 Aralık: Sovyet kuvvetleri Esztergom'da birleşir. Budapeşte, içinde 800.000 kadar siville kuşatılır." },
+        { "speaker": "narrator", "type": "narration",
+          "en": "Tens of thousands of Jews in the ghettos await liberation, still at the mercy of the Arrow Cross.",
+          "tr": "Gettolardaki on binlerce Yahudi, hâlâ Ok Haçlıların insafına kalmış hâlde kurtuluşu bekler." }
+      ]
+    }
+  ],
+  "sourceIds": ["g11-030", "g11-131", "g11-141", "g11-142", "g11-144", "g11-145", "g11-146", "g11-168", "g11-169"]
+}

@@ -1,0 +1,387 @@
+{
+  "id": "1943-11",
+  "title": {
+    "en": "Three Men in Tehran",
+    "tr": "Tahran'da Üç Adam"
+  },
+  "logline": {
+    "en": "Kiev is freed, Marines storm Tarawa, bombers turn on Berlin — and on the road through Cairo, Roosevelt and Churchill finally sit down with Stalin.",
+    "tr": "Kiev kurtarılır, deniz piyadeleri Tarawa'ya saldırır, bombardıman uçakları Berlin'e yönelir; Kahire'den geçen yolun sonunda Roosevelt ve Churchill sonunda Stalin'le aynı masaya oturur."
+  },
+  "newCharacters": [
+    {
+      "id": "shoup",
+      "name": {
+        "en": "Colonel David M. Shoup",
+        "tr": "Albay David M. Shoup"
+      },
+      "look": "Stocky US Marine colonel in his late thirties, square jaw, heavy brows, sweat-stained green utility uniform, helmet with camouflage cover, field telephone handset pressed to his ear, map case at his side"
+    }
+  ],
+  "scenes": [
+    {
+      "kit": "map",
+      "params": {
+        "region": "world",
+        "markers": [
+          {
+            "name": {
+              "en": "Kiev",
+              "tr": "Kiev"
+            },
+            "lon": 30.52,
+            "lat": 50.45,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Majdanek",
+              "tr": "Majdanek"
+            },
+            "lon": 22.6,
+            "lat": 51.22,
+            "kind": "massacre"
+          },
+          {
+            "name": {
+              "en": "Berlin",
+              "tr": "Berlin"
+            },
+            "lon": 13.4,
+            "lat": 52.52,
+            "kind": "bombing"
+          },
+          {
+            "name": {
+              "en": "Leros",
+              "tr": "İleriye (Leros)"
+            },
+            "lon": 26.85,
+            "lat": 37.15,
+            "kind": "battle"
+          },
+          {
+            "name": {
+              "en": "Tosya–Ladik",
+              "tr": "Tosya-Ladik"
+            },
+            "lon": 34.03,
+            "lat": 41.02,
+            "kind": "city"
+          },
+          {
+            "name": {
+              "en": "Cairo",
+              "tr": "Kahire"
+            },
+            "lon": 31.24,
+            "lat": 30.04,
+            "kind": "conference"
+          },
+          {
+            "name": {
+              "en": "Tehran",
+              "tr": "Tahran"
+            },
+            "lon": 51.39,
+            "lat": 35.69,
+            "kind": "conference"
+          },
+          {
+            "name": {
+              "en": "Tarawa",
+              "tr": "Tarawa"
+            },
+            "lon": 172.98,
+            "lat": 1.42,
+            "kind": "landing"
+          }
+        ],
+        "arrows": [
+          {
+            "from": [
+              31.8,
+              50.9
+            ],
+            "to": [
+              30.6,
+              50.5
+            ],
+            "side": "soviet"
+          },
+          {
+            "from": [
+              179.2,
+              -8.5
+            ],
+            "to": [
+              173.1,
+              1.3
+            ],
+            "side": "allies"
+          },
+          {
+            "from": [
+              0.0,
+              52.5
+            ],
+            "to": [
+              13.3,
+              52.5
+            ],
+            "side": "allies"
+          }
+        ]
+      },
+      "caption": {
+        "en": "NOVEMBER 1943",
+        "tr": "KASIM 1943"
+      },
+      "characters": [],
+      "action": "The globe turns from the Dnieper to the Pacific; markers pulse at Kiev, Berlin and Tarawa; two conference stars glow at Cairo and Tehran.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "November 1943. The war is fought from the Dnieper to the coral atolls of the Pacific.",
+          "tr": "Kasım 1943. Savaş Dinyeper'den Pasifik'in mercan adalarına kadar sürüyor."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Turkey an earthquake devastates Tosya and Ladik, as the Allies press Ankara to join the war.",
+          "tr": "Türkiye'de bir deprem Tosya'yı ve Ladik'i yıkarken Müttefikler Ankara'yı savaşa girmeye zorluyor."
+        }
+      ]
+    },
+    {
+      "kit": "battle",
+      "params": {
+        "terrain": "city-ruins",
+        "units": [
+          "tanks",
+          "infantry"
+        ],
+        "side": "soviet",
+        "time": "dawn",
+        "weather": "smoke"
+      },
+      "caption": {
+        "en": "KIEV · 6 NOVEMBER 1943",
+        "tr": "KİEV · 6 KASIM 1943"
+      },
+      "characters": [
+        "soldier_su"
+      ],
+      "action": "Soviet tanks roll past gutted buildings above the Dnieper; smoke drifts over the golden domes as civilians emerge from cellars.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "Striking from a hidden bridgehead, the Red Army frees Kiev on the eve of the Revolution's anniversary.",
+          "tr": "Gizli bir köprübaşından saldıran Kızıl Ordu, Devrim'in yıl dönümü arifesinde Kiev'i kurtarır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The city is in ruins. At its edge lies the ravine of Babi Yar.",
+          "tr": "Kent harabe hâlindedir. Kıyısında Babi Yar vadisi uzanır."
+        }
+      ]
+    },
+    {
+      "kit": "memorial",
+      "params": {
+        "motif": "snowfield"
+      },
+      "caption": {
+        "en": "LUBLIN DISTRICT · 3–4 NOVEMBER 1943",
+        "tr": "LUBLİN BÖLGESİ · 3-4 KASIM 1943"
+      },
+      "characters": [],
+      "action": "A grey, empty field under the first snow; three small candles mark Majdanek, Trawniki and Poniatowa.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The SS calls it 'Harvest Festival'. In two days, about 42,000 Jewish prisoners are murdered.",
+          "tr": "SS buna \"Hasat Bayramı\" adını verir. İki günde 42.000 kadar Yahudi tutsak katledilir."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "It is the largest single German massacre of Jews in the war.",
+          "tr": "Bu, savaş boyunca Almanların Yahudilere karşı tek seferde işlediği en büyük katliamdır."
+        }
+      ]
+    },
+    {
+      "kit": "landing",
+      "params": {
+        "beach": "atoll",
+        "time": "day"
+      },
+      "caption": {
+        "en": "TARAWA · 20–23 NOVEMBER 1943",
+        "tr": "TARAWA · 20-23 KASIM 1943"
+      },
+      "characters": [
+        "soldier_us",
+        "shoup"
+      ],
+      "action": "Landing boats stranded on a coral reef; Marines wade chest-deep toward a smoking sliver of palm trees and bunkers.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "The tide is too low. Marines wade hundreds of metres to the beach under fire.",
+          "tr": "Gelgit çok alçaktır. Deniz piyadeleri kumsala ulaşmak için ateş altında yüzlerce metre suda yürür."
+        },
+        {
+          "speaker": "shoup",
+          "type": "document",
+          "sourceIds": [
+            "g09-099"
+          ],
+          "en": "Casualties many. Percentage dead not known. Combat efficiency: we are winning.",
+          "tr": "Kayıplar çok. Ölü oranı bilinmiyor. Muharebe etkinliği: Kazanıyoruz."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In 76 hours, about 1,000 Americans and nearly all 4,700 defenders die.",
+          "tr": "76 saatte 1.000 kadar Amerikalı ve 4.700 savunucunun neredeyse tamamı ölür."
+        }
+      ]
+    },
+    {
+      "kit": "air",
+      "params": {
+        "type": "night-raid",
+        "aircraft": [
+          "lancaster"
+        ],
+        "below": "city"
+      },
+      "caption": {
+        "en": "BERLIN · 22–23 NOVEMBER 1943",
+        "tr": "BERLİN · 22-23 KASIM 1943"
+      },
+      "characters": [
+        "harris"
+      ],
+      "action": "Searchlights sweep a sky full of bombers; below, the broken spire of a church stands against a sea of fire.",
+      "lines": [
+        {
+          "speaker": "harris",
+          "type": "document",
+          "sourceIds": [
+            "g09-079",
+            "g09-054"
+          ],
+          "en": "We can wreck Berlin from end to end if the USAAF will come in on it.",
+          "tr": "ABD Hava Kuvvetleri de katılırsa Berlin'i baştan başa yıkabiliriz."
+        },
+        {
+          "speaker": "harris",
+          "type": "document",
+          "sourceIds": [
+            "g09-079",
+            "g09-054"
+          ],
+          "en": "It will cost between us 400–500 aircraft. It will cost Germany the war.",
+          "tr": "Bu ikimize 400-500 uçağa mal olur. Almanya'ya ise savaşa mal olur."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "On 22 November some 2,000 Berliners die and 175,000 lose their homes. Germany does not collapse.",
+          "tr": "22 Kasım'da 2.000 kadar Berlinli ölür, 175.000 kişi evsiz kalır. Almanya çökmez."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "villa",
+        "action": "photograph",
+        "time": "day"
+      },
+      "caption": {
+        "en": "CAIRO · MENA HOUSE · 22–26 NOVEMBER 1943",
+        "tr": "KAHİRE · MENA HOUSE · 22-26 KASIM 1943"
+      },
+      "characters": [
+        "roosevelt",
+        "churchill",
+        "chiang"
+      ],
+      "action": "Three leaders sit in wicker chairs on a sunlit lawn, the pyramids faint in the haze behind them; cameras click.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "In Cairo, Roosevelt and Churchill receive Chiang Kai-shek as a leader of a great power.",
+          "tr": "Kahire'de Roosevelt ve Churchill, Çan Kay-şek'i büyük bir gücün lideri olarak ağırlar."
+        },
+        {
+          "speaker": "chiang",
+          "type": "document",
+          "sourceIds": [
+            "g09-106"
+          ],
+          "en": "…such as Manchuria, Formosa, and the Pescadores, shall be restored to the Republic of China.",
+          "tr": "…Mançurya, Formoza ve Peskadorlar gibi topraklar Çin Cumhuriyeti'ne iade edilecektir."
+        }
+      ]
+    },
+    {
+      "kit": "conference",
+      "params": {
+        "room": "palace",
+        "action": "discussion",
+        "time": "night"
+      },
+      "caption": {
+        "en": "TEHRAN · 28–30 NOVEMBER 1943",
+        "tr": "TAHRAN · 28-30 KASIM 1943"
+      },
+      "characters": [
+        "stalin",
+        "roosevelt",
+        "churchill"
+      ],
+      "action": "A round table under a heavy chandelier; Stalin doodles on his notepad while Churchill leans forward and Roosevelt watches both.",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "28 November. For the first time, Roosevelt, Churchill and Stalin sit at the same table.",
+          "tr": "28 Kasım. Roosevelt, Churchill ve Stalin ilk kez aynı masaya oturur."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "They agree: the Western Allies will land in France in May 1944, and the Red Army will attack at the same time.",
+          "tr": "Anlaşırlar: Batılı Müttefikler Mayıs 1944'te Fransa'ya çıkacak, Kızıl Ordu da aynı anda saldıracaktır."
+        },
+        {
+          "speaker": "narrator",
+          "type": "narration",
+          "en": "And they decide to summon Turkey's President İnönü to Cairo.",
+          "tr": "Ve Türkiye Cumhurbaşkanı İnönü'yü Kahire'ye davet etmeye karar verirler."
+        }
+      ]
+    }
+  ],
+  "sourceIds": [
+    "g09-051",
+    "g09-073",
+    "g09-099",
+    "g09-079",
+    "g09-054",
+    "g09-106",
+    "g09-105",
+    "g09-114"
+  ]
+}

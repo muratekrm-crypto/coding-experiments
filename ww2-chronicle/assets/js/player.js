@@ -1,0 +1,373 @@
+/* WW2 Chronicle — film player, lazy engine loader, hero and poster frames. */
+(function () {
+  'use strict';
+  const App = window.App;
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'shots', 'kits', 'kits2', 'kits3', 'map', 'film'];
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let enginePromise = null;
+
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = res;
+      s.onerror = () => rej(new Error('failed ' + src));
+      document.head.appendChild(s);
+    });
+  }
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const faces = ['600 88px Cinzel', '500 34px Cinzel', '700 30px "Courier Prime"', '400 22px "Courier Prime"', 'italic 400 28px "Source Serif 4"', '400 34px "Source Serif 4"', '600 34px "Source Serif 4"', '700 34px "Source Sans 3"'];
+    return Promise.all(faces.map((f) => document.fonts.load(f).catch(() => null)));
+  }
+  App.loadEngine = function () {
+    if (!enginePromise) {
+      const have = window.NF && window.NF.Film && window.NF.KITS && window.NF.KITS.naval;
+      const scripts = have ? Promise.resolve() : ENGINE.reduce((p, name) => p.then(() => loadScript(App.base + 'assets/film/' + name + '.js')), Promise.resolve());
+      enginePromise = scripts.then(() => Promise.all([window.NF.loadGeo(App.base + 'data/geo.json'), fontsReady()]));
+      enginePromise.catch(() => (enginePromise = null));
+    }
+    return enginePromise;
+  };
+
+  // shared offscreen renderer for stills (hero, posters): one WebGL context for all of them
+  let still = null;
+  function stillRenderer() {
+    if (!still) {
+      const cv = document.createElement('canvas');
+      still = { cv, post: new NF.Post(cv), stage: new NF.Stage(1280) };
+    }
+    return still;
+  }
+  function drawStill(target, film, T, lang) {
+    const S = stillRenderer();
+    film.render(S.stage, S.post, T, { lang, reduced: true });
+    const w = target.clientWidth || 800, h = target.clientHeight || 335;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    target.width = Math.round(w * dpr);
+    target.height = Math.round(h * dpr);
+    const g = target.getContext('2d');
+    const src = S.cv;
+    // cover-fit
+    const sr = src.width / src.height, tr = target.width / target.height;
+    let sw = src.width, sh = src.height, sx = 0, sy = 0;
+    if (tr > sr) {
+      sh = src.width / tr;
+      sy = (src.height - sh) / 2;
+    } else {
+      sw = src.height * tr;
+      sx = (src.width - sw) / 2;
+    }
+    g.drawImage(src, sx, sy, sw, sh, 0, 0, target.width, target.height);
+  }
+
+  const HERO = {
+    id: '1940-09',
+    title: { en: 'The Blitz', tr: 'Blitz' },
+    scenes: [{ kit: 'city', params: { city: 'london', state: 'burning' }, lines: [] }],
+  };
+  App.renderHero = function (canvas) {
+    if (!canvas) return;
+    const go = () =>
+      App.loadEngine()
+        .then(() => {
+          if (!document.body.contains(canvas)) return;
+          const film = new NF.Film(HERO, { label: '', labelTr: '' });
+          drawStill(canvas, film, NF.TITLE_DUR + 3.6, App.lang);
+        })
+        .catch((e) => console.warn('hero render skipped', e));
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 });
+    else setTimeout(go, 300);
+  };
+  App.renderPoster = function (canvas, brief, ch) {
+    if (!canvas || !brief || !brief.scenes || !brief.scenes.length) return;
+    App.loadEngine()
+      .then(() => {
+        if (!document.body.contains(canvas)) return;
+        const film = new NF.Film(brief, metaFor(ch));
+        // poster: the first dramatic scene (not the map or a document insert)
+        const flat = { map: 1, telegram: 1 };
+        const s0 = film.scenes.find((s) => !flat[s.sc.kit]) || film.scenes[0];
+        drawStill(canvas, film, s0.start + s0.dur * 0.45, App.lang);
+      })
+      .catch((e) => console.warn('poster skipped', e));
+  };
+  function metaFor(ch) {
+    return { label: App.chapterLabel(ch, 'en'), labelTr: App.chapterLabel(ch, 'tr'), nation: 'uk' };
+  }
+
+  // ------------------------------------------------------------------ player
+  let P = null;
+  function build() {
+    const el = document.createElement('div');
+    el.className = 'player';
+    el.id = 'player';
+    el.hidden = true;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="top">
+        <div class="ttl"><span id="pl-when"></span> · <b id="pl-title"></b></div>
+        <div class="lang" role="group" aria-label="Language / Dil"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="tr" aria-pressed="false">TR</button></div>
+        <button class="x" id="pl-close" type="button"></button>
+      </div>
+      <div class="stagebox"><div class="frame" id="pl-frame">
+        <canvas id="pl-canvas"></canvas>
+        <div class="cap" id="pl-cap" aria-hidden="true"></div>
+        <div class="subs" id="pl-subs" aria-live="polite"></div>
+        <div class="spinner" id="pl-spin"></div>
+      </div></div>
+      <div class="bottom">
+        <div class="scrub" id="pl-scrub" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="pl-fill"></div><div class="knob" id="pl-knob"></div></div>
+        <div class="row">
+          <button class="ctl" id="pl-pp" type="button"></button>
+          <span class="time" id="pl-time"></span>
+          <span class="scene-name" id="pl-scene"></span>
+          <span class="spacer"></span>
+          <button class="ctl" id="pl-fs" type="button"></button>
+        </div>
+        <div class="note" id="pl-note"></div>
+      </div>`;
+    document.body.appendChild(el);
+    const q = (s) => el.querySelector(s);
+    P = {
+      el,
+      canvas: q('#pl-canvas'),
+      frame: q('#pl-frame'),
+      cap: q('#pl-cap'),
+      subs: q('#pl-subs'),
+      spin: q('#pl-spin'),
+      scrub: q('#pl-scrub'),
+      fill: q('#pl-fill'),
+      knob: q('#pl-knob'),
+      pp: q('#pl-pp'),
+      time: q('#pl-time'),
+      scene: q('#pl-scene'),
+      fs: q('#pl-fs'),
+      close: q('#pl-close'),
+      when: q('#pl-when'),
+      title: q('#pl-title'),
+      note: q('#pl-note'),
+      stage: null,
+      post: null,
+      film: null,
+      T: 0,
+      playing: false,
+      raf: 0,
+      last: 0,
+      lastDraw: 0,
+      opener: null,
+      ch: null,
+      marks: [],
+    };
+    P.close.addEventListener('click', close);
+    P.pp.addEventListener('click', () => (P.playing ? pause() : play()));
+    P.fs.addEventListener('click', toggleFs);
+    const seekAt = (clientX) => {
+      if (!P.film) return;
+      const r = P.scrub.getBoundingClientRect();
+      P.T = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * P.film.duration;
+      draw(true);
+    };
+    let drag = false;
+    P.scrub.addEventListener('pointerdown', (e) => {
+      drag = true;
+      P.scrub.setPointerCapture(e.pointerId);
+      seekAt(e.clientX);
+    });
+    P.scrub.addEventListener('pointermove', (e) => drag && seekAt(e.clientX));
+    P.scrub.addEventListener('pointerup', () => (drag = false));
+    P.scrub.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') seek(5);
+      if (e.key === 'ArrowLeft') seek(-5);
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      else if (e.key === ' ' || e.key === 'k') {
+        if (e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          P.playing ? pause() : play();
+        }
+      } else if (e.key === 'ArrowRight' && e.target !== P.scrub) seek(5);
+      else if (e.key === 'ArrowLeft' && e.target !== P.scrub) seek(-5);
+      else if (e.key === 'f') toggleFs();
+    });
+    window.addEventListener('resize', () => P && !P.el.hidden && sizeStage());
+    App.listeners.push(() => {
+      if (P && !P.el.hidden) {
+        labels();
+        draw(true);
+      }
+    });
+  }
+  function labels() {
+    const L = App.lang;
+    P.close.textContent = L === 'tr' ? 'Kapat ✕' : 'Close ✕';
+    P.pp.textContent = P.playing ? (L === 'tr' ? 'Duraklat' : 'Pause') : L === 'tr' ? 'Oynat' : 'Play';
+    P.fs.textContent = L === 'tr' ? 'Tam ekran' : 'Fullscreen';
+    P.note.textContent = L === 'tr' ? 'Tarihî kayıtlara dayanan dramatizasyon · her sözün kaynağı filmin altında listelenir' : 'A dramatisation based on the historical record · every line is sourced beneath the film';
+    P.el.setAttribute('aria-label', L === 'tr' ? 'Film oynatıcı' : 'Film player');
+    P.el.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
+    if (P.ch) {
+      P.when.textContent = App.chapterLabel(P.ch);
+      const brief = P.film && P.film.brief;
+      P.title.textContent = (brief && brief.title && (brief.title[L] || brief.title.en)) || '';
+    }
+  }
+  function sizeStage() {
+    const w = P.frame.clientWidth || 960;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const target = Math.max(640, Math.min(window.innerWidth < 700 ? 960 : 1600, Math.round(w * dpr)));
+    if (!P.stage) P.stage = new NF.Stage(target);
+    else if (Math.abs(P.stage.pw - target) > 60) P.stage.resize(target);
+    draw(true);
+  }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  function draw(force) {
+    if (!P.film || !P.stage) return;
+    const now = performance.now();
+    if (!force && now - P.lastDraw < 1000 / 30) return;
+    P.lastDraw = now;
+    const L = App.lang;
+    P.film.render(P.stage, P.post, P.T, { lang: L, reduced });
+    const tx = P.film.textAt(P.T, L);
+    // place/date caption with a typewriter reveal
+    if (tx.caption && tx.captionT > 0.35 && tx.captionT < 6.2) {
+      const n = Math.floor((tx.captionT - 0.35) * 30);
+      P.cap.textContent = tx.caption.slice(0, n);
+      P.cap.classList.add('on');
+    } else P.cap.classList.remove('on');
+    // subtitles
+    const line = tx.line;
+    const key = line ? line.start + '|' + L : '';
+    if (key !== P.subKey) {
+      P.subKey = key;
+      if (line) {
+        const who = line.speaker && line.speaker !== 'narrator' ? NF.charName(line.speaker, L) : '';
+        const narr = line.type === 'narration';
+        P.subs.innerHTML = (who ? `<div class="who">${App.esc(who)}</div>` : '') + `<span class="txt${narr ? ' narr' : ''}">${App.esc(line[L] || line.en)}</span>`;
+      } else P.subs.innerHTML = '';
+    }
+    const pct = (P.T / P.film.duration) * 100;
+    P.fill.style.width = pct + '%';
+    P.knob.style.left = pct + '%';
+    P.scrub.setAttribute('aria-valuenow', String(Math.round(pct)));
+    P.time.textContent = `${fmt(P.T)} / ${fmt(P.film.duration)}`;
+    const a = P.film.at(P.T);
+    P.scene.textContent = a.kind === 'scene' && a.s.sc.caption ? a.s.sc.caption[L] || a.s.sc.caption.en : '';
+  }
+  function loop(ts) {
+    P.raf = requestAnimationFrame(loop);
+    if (!P.playing) return;
+    const dt = Math.min(0.1, (ts - (P.last || ts)) / 1000);
+    P.last = ts;
+    P.T += dt;
+    if (P.T >= P.film.duration) {
+      P.T = P.film.duration;
+      pause();
+      ended();
+    }
+    draw(false);
+  }
+  function play() {
+    if (!P.film) return;
+    if (P.T >= P.film.duration - 0.05) P.T = 0;
+    P.playing = true;
+    P.last = 0;
+    labels();
+  }
+  function pause() {
+    P.playing = false;
+    labels();
+  }
+  function seek(d) {
+    if (!P.film) return;
+    P.T = Math.max(0, Math.min(P.film.duration, P.T + d));
+    draw(true);
+  }
+  function ended() {
+    const L = App.lang;
+    const idx = App.index;
+    const pos = idx ? idx.chapters.findIndex((c) => c.id === P.ch.id) : -1;
+    const next = pos >= 0 ? idx.chapters[pos + 1] : null;
+    P.subs.innerHTML = `<div style="pointer-events:auto;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="ctl" type="button" id="pl-replay">${L === 'tr' ? '↺ Yeniden oynat' : '↺ Play again'}</button>
+      ${next && next.film ? `<button class="ctl" type="button" data-play="${App.esc(next.id)}">${L === 'tr' ? 'Sonraki: ' : 'Next: '}${App.esc(App.chapterLabel(next))} ▶</button>` : ''}</div>`;
+    P.subKey = 'ended';
+    const r = P.subs.querySelector('#pl-replay');
+    if (r) r.addEventListener('click', () => {
+      P.T = 0;
+      P.subKey = '';
+      play();
+    });
+  }
+  function toggleFs() {
+    const el = P.el;
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    } catch (e) {
+      /* fullscreen not available */
+    }
+  }
+  async function open(id, opener) {
+    if (!P) build();
+    const idx = App.index || (App.index = await App.json('data/index.json'));
+    const ch = idx.chapters.find((c) => c.id === id);
+    if (!ch) return;
+    P.opener = opener || document.activeElement;
+    P.ch = ch;
+    P.film = null;
+    P.T = 0;
+    P.subKey = '';
+    P.subs.innerHTML = '';
+    P.cap.classList.remove('on');
+    P.el.hidden = false;
+    document.body.style.overflow = 'hidden';
+    P.spin.textContent = App.lang === 'tr' ? 'Film hazırlanıyor…' : 'Preparing the film…';
+    P.spin.hidden = false;
+    labels();
+    P.close.focus();
+    try {
+      const [brief] = await Promise.all([App.json(`data/films/${id}.json`), App.loadEngine()]);
+      if (P.ch !== ch) return;
+      if (!P.post) P.post = new NF.Post(P.canvas);
+      P.film = new NF.Film(brief, metaFor(ch));
+      sizeStage();
+      labels();
+      P.spin.hidden = true;
+      if (!P.raf) P.raf = requestAnimationFrame(loop);
+      play();
+    } catch (e) {
+      console.error(e);
+      P.spin.textContent = App.lang === 'tr' ? 'Film yüklenemedi.' : 'The film could not be loaded.';
+    }
+  }
+  function close() {
+    if (!P) return;
+    pause();
+    if (P.raf) cancelAnimationFrame(P.raf);
+    P.raf = 0;
+    P.el.hidden = true;
+    document.body.style.overflow = '';
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+    } catch (e) {
+      /* ignore */
+    }
+    if (P.opener && P.opener.focus) P.opener.focus();
+  }
+  App.openFilm = open;
+  App.closeFilm = close;
+  // used by the automated QA script: jump to a moment and hold the frame
+  App.__seek = function (T) {
+    if (!P || !P.film) return;
+    pause();
+    P.T = Math.max(0, Math.min(P.film.duration, T));
+    P.subKey = '';
+    draw(true);
+  };
+})();
