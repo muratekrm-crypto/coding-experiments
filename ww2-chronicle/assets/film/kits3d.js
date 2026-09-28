@@ -1914,3 +1914,200 @@
   };
   NF.KITS3D.conference = true;
 })();
+
+/* ------------------------------------------------------------------ speech wide shots (3D halls and squares) */
+(function () {
+  'use strict';
+  const NF = window.NF;
+  const K = NF.KITS;
+  const W3 = NF.W3;
+  const W = NF.W, H = NF.H;
+  const base = K.__flatSpeech || K.speech;
+  K.__flatSpeech = base;
+  const use3D = () => W3.available() && !NF.force2D && W3.peopleReady && W3.peopleReady() && W3.crowd;
+  function speechWorld(info, scene, film) {
+    const T = W3.T();
+    const v = info.venue;
+    const outdoor = info.outdoor;
+    const night = info.night;
+    const R0 = W3.rng(info.seed);
+    const world = new W3.World({ fov: 40, fog: outdoor ? (night ? '#0a0c12' : '#6a7078') : '#0a0806', fogDensity: outdoor ? 0.006 : 0.02, skyLight: outdoor ? '#6a7688' : '#5a5048', groundLight: '#1a1410', hemi: outdoor ? (night ? 0.35 : 0.8) : 0.35 });
+    const add = (m) => (world.scene.add(m), m);
+    const suitVariants = [0, 1, 2, 3, 4].map((k) => ({ army: 'civ', pal: W3.randomPalette(info.seed + k, 'men'), pose: 'sit', t: 0.2 + k * 0.1 }));
+    const standVariants = [0, 1, 2, 3, 4, 5].map((k) => ({ army: 'civ', pal: W3.randomPalette(info.seed + 10 + k), pose: k % 3 === 0 ? 'cheer' : 'stand', t: 0.3 + k * 0.17 }));
+    let speakerPos = [0, 0, -6], speakerHead = 0, camFn;
+    if (!outdoor) {
+      world.scene.background = new T.Color('#050403');
+      const wallM = new T.MeshStandardMaterial({ color: v === 'reichstag' ? '#3a3632' : '#3a2c20', roughness: 0.85 });
+      const floorM = new T.MeshStandardMaterial({ color: v === 'commons' ? '#1e2a1e' : '#3a2a1c', roughness: 0.6 });
+      const Lr = 26, Wr = v === 'commons' ? 14 : 22, Hr = 10;
+      const fl = add(new T.Mesh(new T.PlaneGeometry(60, 60), floorM));
+      fl.rotation.x = -Math.PI / 2;
+      fl.receiveShadow = true;
+      const back = add(new T.Mesh(new T.PlaneGeometry(Wr * 2, Hr * 2), wallM));
+      back.position.set(0, Hr / 2, -Lr / 2);
+      for (const s of [-1, 1]) {
+        const sw = add(new T.Mesh(new T.PlaneGeometry(Lr * 2, Hr * 2), wallM));
+        sw.position.set((s * Wr) / 2, Hr / 2, 0);
+        sw.rotation.y = -s * Math.PI / 2;
+      }
+      const seats = [];
+      if (v === 'commons') {
+        // green benches in tiers facing the central aisle
+        const bm = new T.MeshStandardMaterial({ color: '#1e3a24', roughness: 0.7 });
+        for (const s of [-1, 1])
+          for (let tier = 0; tier < 5; tier++) {
+            const x = s * (2.2 + tier * 1.1), y = tier * 0.45;
+            add(W3.box(0.7, 0.45, Lr * 0.8, bm, x, y + 0.22, -1));
+            add(W3.box(0.12, 0.6, Lr * 0.8, bm, x + s * 0.35, y + 0.55, -1));
+            for (let k = 0; k < 16; k++) if (R0() < 0.8) seats.push({ x: x, y, z: -1 - Lr * 0.38 + k * (Lr * 0.76) / 16 + R0() * 0.3, heading: -s * Math.PI / 2, v: Math.floor(R0() * 5) });
+          }
+        add(W3.box(1.4, 0.8, 5, new T.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.6 }), 0, 0.4, -2));
+        speakerPos = [-1.2, 0, -1.2];
+        speakerHead = Math.PI / 2;
+        camFn = (t, c, e) => {
+          c.position.set(0.4 - e * 0.5, 3.2, 11 - e * 2);
+          c.lookAt(-0.6, 1.4, -4);
+        };
+      } else {
+        // tiers of seats in an arc facing the rostrum
+        const bm = new T.MeshStandardMaterial({ color: '#2a1c14', roughness: 0.8 });
+        for (let row = 0; row < 7; row++) {
+          const rad = 7 + row * 1.3, y = row * 0.4;
+          for (let k = 0; k < 18 + row * 3; k++) {
+            const a = -1.0 + (2.0 * k) / (17 + row * 3);
+            const x = Math.sin(a) * rad, z = Math.cos(a) * rad - 4;
+            if (R0() < 0.85) seats.push({ x, y, z, heading: Math.PI + a, v: Math.floor(R0() * 5) });
+          }
+          const arc = add(new T.Mesh(new T.TorusGeometry(rad, 0.25, 4, 40, 2.2), bm));
+          arc.rotation.set(Math.PI / 2, 0, Math.PI / 2 - 1.1 + Math.PI);
+          arc.position.set(0, y + 0.3, -4);
+        }
+        // rostrum and backdrop
+        add(W3.box(3.2, 1.2, 1.4, new T.MeshStandardMaterial({ color: '#2a1a10', roughness: 0.5 }), 0, 0.6, -9.5));
+        add(W3.box(8, 1.6, 3, new T.MeshStandardMaterial({ color: '#1e140c', roughness: 0.7 }), 0, 0.8, -11.5));
+        if (v === 'congress') {
+          const ft = (nat) => {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 84;
+            try {
+              NF.props.flagField(c.getContext('2d'), nat, 128, 84);
+            } catch (e) {}
+            const tx = new T.CanvasTexture(c);
+            tx.colorSpace = T.SRGBColorSpace;
+            return tx;
+          };
+          const f = add(new T.Mesh(new T.PlaneGeometry(6, 3.8), new T.MeshStandardMaterial({ map: ft('us'), roughness: 0.9 })));
+          f.position.set(0, 5.2, -12.9);
+        } else {
+          for (const x of [-4.5, 0, 4.5]) {
+            const b = add(new T.Mesh(new T.PlaneGeometry(2.4, 8), new T.MeshStandardMaterial({ color: v === 'reichstag' ? '#5a1414' : '#3a2a1a', roughness: 0.9 })));
+            b.position.set(x, 5, -12.9);
+          }
+        }
+        speakerPos = [0, 1.6, -10.3];
+        speakerHead = 0;
+        camFn = (t, c, e) => {
+          c.position.set(-1.5 + e * 1.4, 3.8 - e * 0.4, 12 - e * 2.5);
+          c.lookAt(0, 3, -10);
+        };
+      }
+      W3.crowd(world, suitVariants, seats);
+      // hall lights
+      for (const [x, z] of [[-4, -6], [4, -6], [0, 2], [0, -10]]) {
+        const L = new T.PointLight('#ffd8a0', 60, 0, 2);
+        L.position.set(x, Hr - 1.5, z);
+        add(L);
+      }
+      const spot = new T.SpotLight('#ffe8c8', 400, 40, 0.35, 0.6, 2);
+      spot.position.set(speakerPos[0] + 3, 9, speakerPos[2] + 6);
+      spot.target.position.set(speakerPos[0], speakerPos[1] + 1.5, speakerPos[2]);
+      spot.castShadow = true;
+      add(spot);
+      add(spot.target);
+    } else {
+      W3.skyDome(world, night ? 'night' : 'overcast', { sunDir: [0.3, 0.4, -1], seed: info.seed % 97 });
+      world.sun([0.3, 0.5, 0.6], night ? '#8aa0c8' : '#e8ecf0', night ? 0.25 : 1.6, { shadows: true, extent: 60, tz: -20 });
+      const g = add(new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: '#2a2824', roughness: 0.95 })));
+      g.rotation.x = -Math.PI / 2;
+      g.receiveShadow = true;
+      const people = [];
+      for (let i = 0; i < 1400; i++) {
+        const x = (R0() - 0.5) * 90, z = -18 + R0() * 60;
+        if (Math.abs(x) < 3 && z < 30) continue; // an aisle
+        people.push({ x, z, heading: Math.PI + (R0() - 0.5) * 0.5, v: Math.floor(R0() * 6), s: 0.95 + R0() * 0.1 });
+      }
+      W3.crowd(world, standVariants, people);
+      // tribune / balcony with banners
+      const stone = new T.MeshStandardMaterial({ color: '#4a4640', roughness: 0.95 });
+      if (v === 'balcony') {
+        add(W3.box(40, 16, 6, stone, 0, 8, -26));
+        add(W3.box(5, 0.4, 2.4, stone, 0, 8, -22.6));
+        speakerPos = [0, 8.2, -22.8];
+      } else {
+        add(W3.box(12, 3, 5, stone, 0, 1.5, -24));
+        add(W3.box(30, 9, 2, stone, 0, 4.5, -28));
+        speakerPos = [0, 3, -23];
+      }
+      const bm = new T.MeshStandardMaterial({ color: '#5a1414', roughness: 0.9, side: T.DoubleSide });
+      for (let i = -3; i <= 3; i++) {
+        const b = add(new T.Mesh(new T.PlaneGeometry(2.2, 12), bm));
+        b.position.set(i * 5, 7, -27.8);
+      }
+      if (v === 'balcony') {
+        const wm = new T.MeshStandardMaterial({ color: '#0e0c0a', roughness: 0.4, emissive: '#3a2a18', emissiveIntensity: 0.3 });
+        for (let r = 0; r < 3; r++)
+          for (let k = -6; k <= 6; k++) if (!(r === 1 && k === 0)) add(W3.box(1.3, 2.4, 0.2, wm, k * 3, 3.2 + r * 4.6, -22.95));
+        const col = new T.MeshStandardMaterial({ color: '#5a564e', roughness: 0.9 });
+        for (let k = -7; k <= 7; k += 2) add(W3.box(0.7, 16, 0.7, col, k * 3 + 1.5, 8, -22.7));
+      }
+      if (night) {
+        world.hemi.intensity = 0.55;
+        const flood = new T.SpotLight('#ffe0b0', 2600, 90, 0.45, 0.5, 2);
+        flood.position.set(0, 14, 10);
+        flood.target.position.set(0, 3, -24);
+        add(flood);
+        add(flood.target);
+        for (const x of [-25, 0, 25]) {
+          const L = new T.PointLight('#ffb070', 900, 0, 2);
+          L.position.set(x, 9, 6);
+          add(L);
+        }
+        W3.searchlights(world, [-36, -24, -12, 12, 24, 36].map((x) => ({ x, y: 0, z: -40, az: 0, el: 1.45, sweep: 0.02 })), { len: 1400, amt: 0.2 });
+        W3.fires(world, [-14, -7, 7, 14].map((x) => ({ x, y: 3.2, z: -22, size: 0.8, inten: 1 })), { per: 10, power: 40, lights: 2 });
+      }
+      camFn = (t, c, e) => {
+        c.position.set(-6 + e * 5, 4.5 + e * 0.5, 34 - e * 6);
+        c.lookAt(0, 4, -24);
+      };
+    }
+    // the speaker in 3D
+    W3.cast(world, [{ id: info.speaker, x: speakerPos[0], y: speakerPos[1], z: speakerPos[2], heading: speakerHead, pose: 'gesture' }]);
+    world.camFn = (t, c) => {
+      const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
+      const e = kk * kk * (3 - 2 * kk);
+      camFn(t, c, e);
+    };
+    return world;
+  }
+  K.speech = function (scene, film) {
+    const shot = base(scene, film);
+    if (!use3D() || !shot.segAt || !shot.info3d || shot.info3d.venue === 'studio') return shot;
+    const draw2d = shot.draw;
+    const key = 'speech|' + film.id + '|' + shot.info3d.seed;
+    let world = null;
+    shot.draw = (S, t, info) => {
+      const seg = shot.segAt(info, t);
+      if (seg.type === 'wide') {
+        world = W3.cached(key, () => speechWorld(shot.info3d, scene, film));
+        world.dur = info && info.dur;
+        const cv = world.render(t, S.pw, S.ph);
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+        return;
+      }
+      return draw2d(S, t, info);
+    };
+    return shot;
+  };
+})();

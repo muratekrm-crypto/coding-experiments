@@ -43,6 +43,8 @@
     const segOf = segger([speaker], crowd ? ['react'] : [], 2.8);
     const light = outdoor ? (night ? '#ffc98a' : '#dfe6ee') : '#ffd8a0';
     const shot = {
+      segAt: segOf,
+      info3d: { venue, speaker, outdoor, night, crowd, seed, light },
       minDur: 7,
       grade: { sat: 0.7, contrast: 1.18, bloom: 0.9, thresh: 0.5, htint: [0.03, 0.012, -0.012] },
       cam: coverCam(segOf, seed),

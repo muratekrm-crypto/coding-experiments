@@ -384,6 +384,75 @@
     return P;
   };
   W3.peopleReady = () => !!(NF.B3 && NF.B3.body);
+  /* Crowds: bodies baked into a pose once (CPU skinning) and drawn with instancing.
+     variants: [{army|pal, pose, t}] ; positions: [{x, y, z, heading, v (variant index), s (scale)}] */
+  const BAKED = new Map();
+  function baked(world, army, pal, pose, t) {
+    const key = army + '|' + JSON.stringify(pal || '') + '|' + pose + '|' + t;
+    if (BAKED.has(key)) return BAKED.get(key);
+    const tmp = { scene: new THREE.Scene(), on() {} };
+    const p = person(tmp, army, { pose, phase: 0, pal, rifle: false, pack: false, helmet: false });
+    p.pose = pose;
+    animate(p, t);
+    p.holder.updateMatrixWorld(true);
+    p.mesh.skeleton.update();
+    const src = p.mesh.geometry;
+    const n = src.attributes.position.count;
+    const out = new Float32Array(n * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(src.attributes.position, i);
+      p.mesh.applyBoneTransform(i, v);
+      v.applyMatrix4(p.mesh.matrix);
+      out[i * 3] = v.x;
+      out[i * 3 + 1] = v.y;
+      out[i * 3 + 2] = v.z;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(out, 3));
+    g.setAttribute('color', src.attributes.color);
+    g.setIndex(src.index);
+    g.computeVertexNormals();
+    BAKED.set(key, g);
+    return g;
+  }
+  W3.crowd = function (world, variants, positions, o = {}) {
+    if (!boot()) return null;
+    const mat = world.crowdMat || (world.crowdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+    const groups = variants.map(() => []);
+    positions.forEach((q) => groups[(q.v || 0) % variants.length].push(q));
+    const m4 = new THREE.Matrix4(), qu = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    const meshes = [];
+    variants.forEach((vr, k) => {
+      const list = groups[k];
+      if (!list.length) return;
+      const geo = baked(world, vr.army || 'civ', vr.pal || null, vr.pose || 'stand', vr.t || 0.3);
+      const inst = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((q, i) => {
+        qu.setFromAxisAngle(up, q.heading || 0);
+        const s = q.s || 1;
+        sc.set(s, s, s);
+        ps.set(q.x, q.y || 0, q.z);
+        m4.compose(ps, qu, sc);
+        inst.setMatrixAt(i, m4);
+      });
+      inst.castShadow = !!o.shadows;
+      inst.receiveShadow = true;
+      world.scene.add(inst);
+      meshes.push(inst);
+    });
+    return meshes;
+  };
+  W3.randomPalette = function (seed, kind) {
+    const R = (k) => W3.hash(seed * 13.1 + k);
+    const suits = ['#1c1c20', '#2a2622', '#26282e', '#34302a', '#1e2228', '#3a3632'];
+    const dresses = ['#3a2a2e', '#2a3040', '#4a3a30', '#302a36', '#44403a'];
+    const hair = ['#15110d', '#231a13', '#3a2a1e', '#6e6a64', '#8a7048'];
+    const skin = ['#c49a80', '#b88a6c', '#d2ac96', '#a8795a'];
+    const w = kind === 'women' || (kind !== 'men' && R(1) < 0.4);
+    const top = w ? dresses[Math.floor(R(2) * dresses.length)] : suits[Math.floor(R(3) * suits.length)];
+    return { tunic: top, trousers: w ? top : suits[Math.floor(R(4) * suits.length)], boots: '#101010', skin: skin[Math.floor(R(5) * skin.length)], hair: hair[Math.floor(R(6) * hair.length)], dress: w };
+  };
   const OUTFIT = { suit: '#222226', morning: '#1c1c20', overcoat: '#26272a', tunic: '#4a4a3c', tunic_high: '#6b6552', naval: '#15182a', naval_white: '#cfccc2', greatcoat: '#3c3c34', cape: '#1e2026', dress: '#2a2228', ike: '#4a4632', raf: '#4a5468', sweater: '#3a3632', flightjacket: '#4a3222', overalls: '#3a3a40', sailor: '#1a1f36' };
   /* palette for a named character, from its 2D spec and 3D look */
   W3.paletteFor = function (id) {

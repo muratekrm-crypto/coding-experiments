@@ -1,0 +1,6 @@
+{"id":"1940-06","title":{"en":"Speeches","tr":"Konuşmalar"},"scenes":[
+ {"kit":"speech","params":{"venue":"commons"},"caption":{"en":"Commons","tr":"Avam"},"characters":["churchill"],"lines":[{"speaker":"narrator","type":"narration","en":"The House is full.","tr":"Meclis dolu."}]},
+ {"kit":"speech","params":{"venue":"congress"},"caption":{"en":"Congress","tr":"Kongre"},"characters":["roosevelt"],"lines":[{"speaker":"narrator","type":"narration","en":"A joint session.","tr":"Ortak oturum."}]},
+ {"kit":"speech","params":{"venue":"rally","time":"night"},"caption":{"en":"Rally","tr":"Miting"},"characters":["mussolini"],"lines":[{"speaker":"narrator","type":"narration","en":"A crowd at night.","tr":"Gece bir kalabalık."}]},
+ {"kit":"speech","params":{"venue":"balcony","time":"day"},"caption":{"en":"Balcony","tr":"Balkon"},"characters":["mussolini"],"lines":[{"speaker":"narrator","type":"narration","en":"From the balcony.","tr":"Balkondan."}]}
+]}
