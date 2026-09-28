@@ -31,266 +31,1081 @@
       },
     };
   }
+  NF.KITS3D.shotFrom = shotFrom;
 
   // ------------------------------------------------------------------ battle
+  /* A battle wide shot is composed like a still from a war film: a foreground (wire, a crater lip,
+     sandbags, a soldier in cover), the action in the middle distance (tanks and infantry in loose
+     order, shell bursts throwing up the ground), and a background that says where we are (a snowy
+     forest, a mountain range, a burning skyline, the desert horizon), under motivated light — a low
+     sun behind the smoke at dawn and dusk, moonlight, flares and fires at night. */
   const TROOP = { axis: 'soldier_de', soviet: 'soldier_su', allies: 'soldier_uk', japan: 'soldier_jp', mixed: 'soldier_de', finland: 'soldier_fi' };
+  const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+  const sstep = (a, b, x) => {
+    const k = clamp((x - a) / (b - a));
+    return k * k * (3 - 2 * k);
+  };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  // attacker and defender of the battles the chronicle stages
+  const SIDES = {
+    '1939-11': ['su', 'fi'], '1939-12': ['fi', 'su'], '1940-01': ['fi', 'su'], '1940-02': ['su', 'fi'], '1940-05': ['de', 'fr'],
+    '1940-10': ['it', 'gr'], '1940-11': ['gr', 'it'], '1940-12': ['uk', 'it'], '1941-04': ['de', 'uk'], '1941-06': ['de', 'su'],
+    '1941-07': ['de', 'su'], '1941-09': ['de', 'su'], '1941-11': ['uk', 'de'], '1941-12': ['su', 'de'], '1942-05': ['su', 'de'],
+    '1942-06': ['de', 'su'], '1942-07': ['de', 'uk'], '1942-09': ['de', 'su'], '1942-10': ['de', 'su'], '1942-11': ['uk', 'de'],
+    '1942-12': ['de', 'su'], '1943-01': ['su', 'de'], '1943-02': ['de', 'us'], '1943-03': ['de', 'su'], '1943-07': ['de', 'su'],
+    '1943-08': ['su', 'de'], '1943-11': ['su', 'de'], '1943-12': ['uk', 'de'], '1944-01': ['us', 'de'], '1944-02': ['uk', 'de'],
+    '1944-03': ['jp', 'uk'], '1944-04': ['jp', 'uk'], '1944-08': ['us', 'de'], '1944-09': ['uk', 'de'], '1944-11': ['us', 'de'],
+    '1944-12': ['de', 'us'], '1945-03': ['us', 'de'], '1945-04': ['su', 'de'],
+  };
+  const SIDE_ARMY = { axis: 'de', soviet: 'su', allies: 'uk', japan: 'jp', finland: 'fi' };
+  const PAL = {
+    gr: { tunic: '#6a6248', trousers: '#5e5840', boots: '#16130e', helmet: 'fr', helmetCol: '#4a4c3e', skin: '#b08a70' },
+    fi: { tunic: '#b8bcc0', trousers: '#aeb2b6', boots: '#1a1612', helmet: 'fi_cap', helmetCol: '#c0c4c8', skin: '#b89078' },
+  };
+  const tankFor = (army, year) => ({ de: year <= 1940 ? 'light' : year <= 1942 ? 'panzer' : 'tiger', su: 't34', uk: year <= 1941 ? 'matilda' : 'sherman', us: 'sherman', jp: 'chiha', it: 'light', fr: 'matilda', gr: 'light', fi: 'light' }[army] || 'panzer');
+  const tankCol = (army, env, year) =>
+    env === 'snow' ? (army === 'su' ? '#9ea298' : '#a2a49e') : env === 'desert' ? (army === 'de' ? '#8a7a58' : '#8a7e62') : { de: year >= 1943 ? '#5e5840' : '#3c3e3a', su: '#3e4a30', uk: '#4a4a36', us: '#4a4a34', jp: '#5a5236', it: '#6a6044' }[army] || '#3e4038';
+
+  /* the light, sky and air of a scene */
+  function lookFor(env, time, weather, month) {
+    const L = {};
+    const night = time === 'night';
+    if (night) {
+      Object.assign(L, { sky: env === 'city' ? 'fire' : 'moon', skyO: { cloudAmt: 0.55, top: '#060a12', mid: '#141e30', hor: '#2c3648', cloud: '#222c3c' }, key: '#9ab0d8', keyI: 1.25, sunDir: [-0.45, 0.42, -1], hemiS: '#40506e', hemiG: '#0c0c10', hemi: 0.6, fog: '#161c28', fogD: 0.005 });
+      if (env === 'city') Object.assign(L, { fog: '#1e1410', key: '#9a8a90', keyI: 0.45, hemiS: '#4a3430', hemi: 0.45 });
+      if (env === 'desert') Object.assign(L, { fog: '#141820', hemiS: '#3c4660', keyI: 0.85, hemi: 0.45 });
+      if (env === 'snow') Object.assign(L, { fog: '#1a2230', hemi: 0.6, keyI: 1.0 });
+    } else if (time === 'dawn') {
+      Object.assign(L, { sky: 'dawn', skyO: { top: '#141a28', mid: '#4a4250', hor: '#b86a48', cloud: '#3c3038', cloudAmt: 0.6 }, key: '#ffb27a', keyI: 2.6, sunDir: [0.42, 0.1, -1], hemiS: '#6a6878', hemiG: '#2a2018', hemi: 1.0, fog: '#5a4a48', fogD: 0.0042 });
+      if (env === 'snow') Object.assign(L, { skyO: { top: '#1a2030', mid: '#56566a', hor: '#c88a6a', cloud: '#4a4450', cloudAmt: 0.6 }, fog: '#6a6070', hemiS: '#7a7c90', hemi: 1.0, keyI: 2.2 });
+      if (env === 'desert') Object.assign(L, { fog: '#7a6450', skyO: { top: '#1a2030', mid: '#5a4c4c', hor: '#c8845a', cloud: '#5a4a44', cloudAmt: 0.3 } });
+    } else if (time === 'dusk') {
+      Object.assign(L, { sky: 'dusk', skyO: { top: '#10121c', mid: '#3a2a34', hor: '#a85232', cloud: '#34242a', cloudAmt: 0.62 }, key: '#ff9a60', keyI: 2.4, sunDir: [-0.5, 0.08, -1], hemiS: '#5a5068', hemiG: '#201810', hemi: 0.9, fog: '#4a3634', fogD: 0.0045 });
+      if (env === 'snow') Object.assign(L, { skyO: { top: '#10141e', mid: '#3a3a4c', hor: '#9a5a4a', cloud: '#2a2a36', cloudAmt: 0.7 }, fog: '#4a4656', hemiS: '#5a6078', key: '#ff9a70', keyI: 1.8 });
+    } else {
+      // day: overcast in Europe and Russia, hard sun in the desert and the tropics
+      const sunny = env === 'desert' || (env === 'steppe' && month >= 5 && month <= 9) || env === 'jungle';
+      if (sunny) Object.assign(L, { sky: env === 'jungle' ? 'tropic' : 'desert', skyO: env === 'jungle' ? { cloudAmt: 0.55 } : { top: '#34404e', mid: '#7a7466', hor: '#b09a78', cloud: '#8a8070', cloudAmt: 0.3 }, key: '#fff0d8', keyI: 3.2, sunDir: [0.6, 0.62, -0.35], hemiS: '#8a8e96', hemiG: '#3a3024', hemi: 1.0, fog: env === 'jungle' ? '#5a6058' : '#9a8a70', fogD: 0.0035 });
+      else Object.assign(L, { sky: 'overcast', skyO: { top: '#262c34', mid: '#48505a', hor: '#6a7078', cloud: '#363e46', cloudAmt: 0.85 }, key: '#d8dce2', keyI: 1.7, sunDir: [0.55, 0.5, -0.5], hemiS: '#8a929c', hemiG: '#2a2622', hemi: 1.5, fog: '#5c6268', fogD: 0.005 });
+      if (env === 'snow') Object.assign(L, { fog: '#7a828c', skyO: { top: '#3a4450', mid: '#646e7a', hor: '#8a929a', cloud: '#56606a', cloudAmt: 0.9 }, hemi: 1.4, keyI: 1.4 });
+      if (env === 'city') Object.assign(L, { fog: '#5a544c', skyO: { top: '#2a2a2c', mid: '#4a4642', hor: '#6a625a', cloud: '#3a3632', cloudAmt: 0.9 } });
+    }
+    // rain in the mountains at dawn: a grey, even light under low cloud
+    if (env === 'mountains' && weather === 'rain' && !night) Object.assign(L, { sky: 'overcast', skyO: { top: '#262c34', mid: '#48505a', hor: '#6e747a', cloud: '#363c44', cloudAmt: 0.92 }, key: '#c8ccd4', keyI: 2.2, sunDir: [0.5, 0.55, -0.3], hemiS: '#8a929c', hemiG: '#2e2a26', hemi: 1.7, fog: '#5e646a' });
+    // weather
+    const skyO = (L.skyO = Object.assign({}, L.skyO || {}));
+    if ((weather === 'dust' || weather === 'smoke') && !night) skyO.sun = time === 'day' ? '#b8a88a' : '#8a5a3c';
+    if (weather === 'fog' && !night) skyO.sun = '';
+    if (weather === 'fog') {
+      L.fogD *= 2.2;
+      L.fog = night ? '#1a1e26' : time === 'dawn' ? '#7a6c6a' : '#7a8088';
+      L.keyI *= 0.7;
+    } else if (weather === 'smoke') {
+      L.fogD *= 1.35;
+      if (!night) L.fog = time === 'day' ? '#56504a' : L.fog;
+    } else if (weather === 'dust') {
+      L.fogD *= 1.3;
+      if (!night) L.fog = time === 'dawn' ? '#8a6a52' : time === 'dusk' ? '#6a4a3a' : '#9a8668';
+    } else if (weather === 'rain') {
+      L.fogD *= 1.4;
+      L.keyI *= 0.6;
+      L.fog = night ? '#10141a' : '#4a5058';
+    } else if (weather === 'snow') {
+      L.fogD *= 1.25;
+    }
+    if (env === 'mountains') L.fogD *= 0.5;
+    if (env === 'forest' || env === 'jungle') L.fogD *= 1.25;
+    // exposure into the tone curve (the scenes are lit physically; the film is graded dark afterwards)
+    L.exposure = night ? (env === 'desert' ? 1.75 : 2.3) : time === 'day' ? 1.75 : 1.85;
+    if (env === 'mountains') L.exposure *= 0.78;
+    if (env === 'city') L.exposure *= 1.2;
+    if (env === 'snow') L.exposure *= night ? 0.62 : 0.85;
+    L.fillI = night ? (env === 'city' ? 0.35 : 0.25) : env === 'city' ? 1.0 : 0.4;
+    if (env === 'city') L.hemi *= 1.35;
+    L.fillC = night ? '#6a7a9a' : time === 'day' ? '#aeb4bc' : '#8a8494';
+    if (env === 'jungle' || env === 'forest') L.exposure *= 1.1;
+    return L;
+  }
+
+  /* compositions: which way we look and what moves where (by film, then by caption) */
+  const PLAN = {
+    '1939-11': 'behind', '1939-12': 'column', '1940-01': 'column', '1940-02': 'behind', '1940-05': 'crossing', '1940-10': 'lateral', '1940-11': 'column',
+    '1940-12': 'behind', '1941-04': 'defense', '1941-06': 'column', '1941-07': 'lateral', '1941-09': 'column', '1941-11': 'lateral', '1941-12': 'behind',
+    '1942-05': 'lateral', '1942-06': 'behind', '1942-07': 'defense', '1942-11': 'column', '1942-12': 'lateral', '1943-01': 'behind', '1943-02': 'lateral',
+    '1943-07': 'defense', '1943-08': 'behind', '1944-01': 'crossing', '1944-02': 'lateral', '1944-03': 'crossing', '1944-04': 'defense', '1944-08': 'column',
+    '1944-11': 'behind', '1944-12': 'behind', '1945-03': 'bridge',
+  };
+  const PLAN_CAP = [
+    [/guadalcanal/, 'defense'], [/ladoga/, 'column'], [/remagen/, 'bridge'], [/rapido|sedan|chindwin|brest/, 'crossing'], [/23 october|21:40/, 'barrage'],
+    [/bryansk/, 'behind'], [/sidi rezegh/, 'lateral'], [/minsk|east of kiev/, 'column'],
+  ];
+
   function battle3d(scene, film) {
     const p = scene.params || {};
     const terrainK = p.terrain || 'plains';
     const time = p.time || 'dawn';
+    const weather = p.weather || '';
     const side = p.side || 'axis';
     const units = p.units || ['tanks', 'infantry'];
     const year = yearOf(film);
+    const month = +((film.id || '').slice(5, 7)) || 6;
+    const cap = JSON.stringify(scene.caption || '').toLowerCase();
     const seed = NF.seedOf(film.id + terrainK + (scene.caption ? scene.caption.en : '') + time);
     const night = time === 'night';
-    const snowy = terrainK === 'snow' || p.weather === 'snow';
-    const desert = terrainK === 'desert';
-    const city = terrainK === 'city-ruins';
-    const jungle = terrainK === 'jungle';
-    const forest = terrainK === 'forest' || terrainK === 'bocage';
-    const river = terrainK === 'river';
-    const mountains = terrainK === 'mountains';
-    const skyName = night ? (city ? 'fire' : 'night') : time === 'dawn' ? 'dawn' : time === 'dusk' ? 'dusk' : snowy ? 'snow' : desert ? 'desert' : jungle ? 'tropic' : 'overcast';
-    let troop = TROOP[side] || 'soldier_de';
-    if (side === 'allies' && year >= 1942 && (jungle || /pacific|guadal|ital|sicil|normand|ardenn|rhine|hürtgen|hurtgen/i.test(JSON.stringify(scene.caption || '')))) troop = 'soldier_us';
-    if (snowy && /finn|winter war|mannerheim/i.test(JSON.stringify(scene.caption || '') + film.id) && year <= 1940) troop = 'soldier_fi';
-    const tankType = { axis: year <= 1940 ? 'light' : year <= 1942 ? 'panzer' : 'tiger', soviet: 't34', allies: year <= 1941 ? 'matilda' : 'sherman', japan: 'chiha', mixed: 'panzer' }[side] || 'panzer';
-    const dir = side === 'soviet' || side === 'allies' ? -1 : 1;
+    const snowy = terrainK === 'snow' || weather === 'snow';
+    const env = terrainK === 'city-ruins' ? 'city' : terrainK === 'mountains' ? 'mountains' : terrainK === 'jungle' ? 'jungle' : terrainK === 'desert' ? 'desert' : terrainK === 'forest' || terrainK === 'bocage' ? 'forest' : terrainK === 'river' ? 'river' : snowy ? 'snow' : terrainK === 'steppe' ? 'steppe' : 'plains';
+    const snowGround = snowy && env !== 'city' ? true : false;
+    let plan = PLAN[film.id] || null;
+    for (const [re, pl] of PLAN_CAP) if (re.test(cap)) plan = pl;
+    if (!plan) plan = night ? 'defense' : units.includes('trucks') && !units.includes('artillery') ? 'column' : seed % 3 === 0 ? 'lateral' : 'behind';
+    if (env === 'city') plan = 'street';
+    const pair = /guadalcanal/.test(cap) ? ['jp', 'us'] : SIDES[film.id] || [SIDE_ARMY[side] || 'de', side === 'axis' ? 'su' : 'de'];
+    let [att, def] = pair;
+    if (side !== 'mixed' && SIDE_ARMY[side] && SIDE_ARMY[side] !== att && SIDE_ARMY[side] !== def) att = SIDE_ARMY[side];
+    if (att === 'uk' && year >= 1942 && /normand|ardenn|rhine|hürtgen|hurtgen|remagen|falaise|rapido/i.test(cap)) att = 'us';
     const key = 'battle|' + film.id + '|' + seed;
-    const build = () => {
-      const T = W3.T();
-      const R0 = W3.rng(seed);
-      const S = W3.SKY[skyName];
-      const fogCol = snowy ? '#8c96a2' : desert ? '#a08c6c' : night ? (city ? '#2a1610' : '#0e131c') : time === 'dawn' ? '#6a4a44' : time === 'dusk' ? '#4a3032' : jungle ? '#4a5048' : '#4a525c';
-      const world = new W3.World({ fov: 34, fog: fogCol, fogDensity: forest || jungle ? 0.0095 : snowy ? 0.0075 : desert ? 0.0045 : city ? 0.006 : 0.0055, skyLight: S.mid, groundLight: '#1a140e', hemi: night ? 0.35 : snowy ? 1.1 : 0.6 });
-      const backlight = time === 'dawn' || time === 'dusk';
-      const sunDir = backlight ? [dir * -0.25, 0.07, -1] : night ? [-0.3, 0.35, -1] : [0.5, 0.6, -0.4];
-      W3.skyDome(world, skyName, { sunDir, moonDir: [-0.4, 0.28, -1], glowDir: [dir * 0.2, 0, -1], seed: seed % 97 });
-      const keyCol = night ? '#8aa0c8' : time === 'dawn' ? '#ffb27a' : time === 'dusk' ? '#ff9a60' : desert ? '#fff0d8' : snowy ? '#dfe6f0' : '#c8ccd2';
-      world.sun(sunDir, keyCol, night ? 0.35 : backlight ? 2.2 : desert ? 2.6 : 1.4, { shadows: true, extent: 90, tz: -40 });
-      // terrain
-      const groundCol = snowy ? ['#c8ced6', '#9aa2ac'] : desert ? ['#8a7456', '#6a5a44'] : city ? ['#2c2824', '#1a1714'] : jungle ? ['#1e2418', '#12160e'] : mountains ? ['#3a3a36', '#24241e'] : ['#2e2a20', '#1c1a14'];
-      W3.terrain(world, {
-        seed: seed % 50,
-        amp: mountains ? 5 : desert ? 1.5 : 2.2,
-        freq: 0.02,
-        dunes: desert ? 2.2 : 0,
-        color: groundCol[0],
-        color2: groundCol[1],
-        snow: snowy,
-        height: mountains
-          ? (x, z) => (W3.fbm(x * 0.02 + 3, z * 0.02, 5) - 0.5) * 4 + Math.max(0, -z - 150) * 0.45 * W3.fbm(x * 0.006, z * 0.006 + 9, 4)
-          : null,
-      });
-      if (mountains) {
-        // far mountain range
-        const g = new T.PlaneGeometry(3000, 800, 160, 40);
-        const pp = g.attributes.position;
-        for (let i = 0; i < pp.count; i++) {
-          const x = pp.getX(i), y = pp.getY(i);
-          pp.setZ(i, 0);
-          pp.setY(i, Math.max(0, (W3.fbm(x * 0.004 + 7, 3, 6) - 0.35) * 520 * (1 - Math.abs(y + 400) / 400) ) + (y + 400) * 0);
-        }
-        g.computeVertexNormals();
-        const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: snowy ? '#b8c0c8' : '#2a2c30', roughness: 1 }));
-        m.position.set(0, -20, -900);
-        world.scene.add(m);
-      }
-      // road / clearing where the column moves
-      const onRoad = (x, z) => Math.abs(z + 36) < 14;
-      if (forest || snowy || jungle) {
-        const kind = jungle ? 'palm' : terrainK === 'bocage' ? 'broadleaf' : 'conifer';
-        W3.trees(world, { kind, snow: snowy, count: jungle ? 500 : forest ? 1400 : 700, seed, x0: -400, x1: 400, z0: -420, z1: -54, scale: jungle ? 1.3 : 1.6, density: forest ? 0.8 : 0.45 });
-        // near trees framing the edges of the clearing
-        W3.trees(world, { kind, snow: snowy, count: forest ? 160 : 60, seed: seed + 3, x0: -70, x1: 70, z0: -24, z1: -3, avoid: (x, z) => Math.abs(x) < (forest ? 22 : 34), scale: 1.7 });
-      }
-      if (jungle) W3.trees(world, { kind: 'broadleaf', count: 300, seed: seed + 5, x0: -400, x1: 400, z0: -400, z1: -10, avoid: onRoad, scale: 1.4 });
-      if (!forest && !snowy && !jungle && !desert && !city) W3.trees(world, { kind: 'broadleaf', count: 120, seed, x0: -900, x1: 900, z0: -900, z1: -160, scale: 1.4, density: 0.5 });
-      if (river) {
-        const wm = new T.MeshStandardMaterial({ color: night ? '#05080c' : '#1a2228', roughness: 0.12, metalness: 0.6 });
-        const water = new T.Mesh(new T.PlaneGeometry(2000, 70), wm);
-        water.rotation.x = -Math.PI / 2;
-        water.position.set(0, -0.6, -95);
-        world.scene.add(water);
-        W3.trees(world, { kind: 'broadleaf', count: 200, seed: seed + 9, x0: -700, x1: 700, z0: -260, z1: -135, scale: 1.4 });
-      }
-      // ruins for city fighting
-      const firesList = [], smokeList = [];
-      if (city) {
-        const mat = new T.MeshStandardMaterial({ color: '#2c2a28', roughness: 1 });
-        for (let i = 0; i < 26; i++) {
-          const side2 = i % 2 ? 1 : -1;
-          const x = -160 + i * 14 + R0() * 6;
-          const z = -60 + side2 * (22 + R0() * 18) - 10;
-          const w = W3.ruinWall(8 + R0() * 10, 10 + R0() * 16, seed + i, mat);
-          w.position.set(x, 0, z);
-          w.rotation.y = (R0() - 0.5) * 0.5;
-          world.scene.add(w);
-          if (R0() < 0.35) firesList.push({ x: x + (R0() - 0.5) * 6, y: 2 + R0() * 8, z: z + 0.5, size: 2 + R0() * 3, inten: 0.9 });
-        }
-        // rubble
-        const rg = new T.DodecahedronGeometry(1, 0);
-        const rm = new T.InstancedMesh(rg, mat, 400);
-        const m4 = new T.Matrix4();
-        for (let i = 0; i < 400; i++) {
-          const s = 0.4 + R0() * 1.6;
-          m4.compose(new T.Vector3(-200 + R0() * 400, s * 0.3, -130 + R0() * 110), new T.Quaternion().setFromEuler(new T.Euler(R0() * 3, R0() * 3, R0() * 3)), new T.Vector3(s, s * 0.6, s));
-          rm.setMatrixAt(i, m4);
-        }
-        rm.receiveShadow = rm.castShadow = true;
-        world.scene.add(rm);
-        // far skyline of broken buildings in the haze
-        for (let i = 0; i < 40; i++) {
-          const w = W3.ruinWall(14 + R0() * 20, 20 + R0() * 40, seed + 100 + i, mat);
-          w.position.set(-500 + i * 26, 0, -260 - R0() * 120);
-          world.scene.add(w);
-        }
-      }
-      // units
-      const troopsList = [];
-      if (units.includes('infantry') || units.length === 0 || units.includes('cavalry')) {
-        const n = 26;
-        for (let i = 0; i < n; i++) {
-          const lane = i % 3;
-          troopsList.push({ x: -60 + R0() * 120 - dir * 30, z: -22 - lane * 9 - R0() * 5, dir, speed: 1.3 + R0() * 0.5, phase: R0(), scale: 0.95 + R0() * 0.12 });
-        }
-        const gait = units.includes('assault') || p.action === 'charge' ? 'run' : 'advance';
-        if (W3.peopleReady()) {
-          const army = W3.armyOf(troop);
-          W3.people(world, army, gait, troopsList.map((s) => ({ x: s.x, z: s.z, heading: dir > 0 ? Math.PI / 2 : -Math.PI / 2, speed: gait === 'run' ? 3.2 : 1.4, phase: s.phase, scale: s.scale })));
-          // riflemen covering the advance in the foreground
-          const fg = [];
-          for (let i = 0; i < 3; i++) fg.push({ x: -16 + i * 13 + R0() * 4, z: -10 - R0() * 3, heading: (dir > 0 ? Math.PI / 2 : -Math.PI / 2) - 0.5 * dir, pose: i === 1 ? 'aim' : 'kneel', phase: R0() });
-          W3.people(world, army, 'kneel', fg);
-        } else {
-          W3.soldiers(world, troop, gait === 'run' ? 'run' : 'march', troopsList, { rim: night ? '#ffa060' : keyCol, rimAmt: night ? 1.4 : 1.0, rimDir: [-dir * (backlight ? 0.2 : 1), 1] });
-        }
-      }
-      const vehicles = [];
-      if (units.includes('tanks')) {
-        for (let i = 0; i < 4; i++) {
-          const tk = W3.tank(tankType, desert ? '#6a5e44' : snowy ? '#8a8e8a' : '#34362e');
-          const x0 = -80 + i * 38 + R0() * 10;
-          const z = -38 - (i % 2) * 14;
-          tk.rotation.y = dir > 0 ? 0 : Math.PI;
-          world.scene.add(tk);
-          vehicles.push({ obj: tk, x0, z, speed: 2.2 + R0() * 0.6 });
-        }
-      }
-      if (units.includes('trucks')) {
-        for (let i = 0; i < 3; i++) {
-          const tr = W3.truck();
-          tr.rotation.y = dir > 0 ? 0 : Math.PI;
-          world.scene.add(tr);
-          vehicles.push({ obj: tr, x0: -120 + i * 30, z: -50, speed: 4 });
-        }
-      }
-      if (units.includes('artillery') || units.includes('rockets')) {
-        for (let i = 0; i < 3; i++) {
-          const gn = W3.fieldGun();
-          gn.position.set(30 + i * 12, world.height(30 + i * 12, -16), -16 - i * 3);
-          gn.rotation.y = dir > 0 ? 0.3 : Math.PI - 0.3;
-          world.scene.add(gn);
-        }
-      }
-      world.on((t) => {
-        for (const v of vehicles) {
-          const x = v.x0 + dir * v.speed * t;
-          v.obj.position.set(x, world.height(x, v.z) + 0.05, v.z);
-          const hA = world.height(x + 3, v.z), hB = world.height(x - 3, v.z);
-          v.obj.rotation.z = Math.atan2(hA - hB, 6) * (dir > 0 ? 1 : -1);
-          if (v.obj.userData.turret) v.obj.userData.turret.rotation.y = Math.sin(t * 0.2 + v.x0) * 0.15;
-        }
-      });
-      // burning wrecks, distant fires and smoke columns
-      for (let i = 0; i < 4; i++) {
-        const x = -260 + i * 170 + R0() * 60, z = -140 - R0() * 200;
-        firesList.push({ x, y: world.height(x, z), z, size: 4 + R0() * 5, inten: night ? 1.2 : 0.8 });
-        smokeList.push({ x, y: world.height(x, z) + 3, z, size: 16 + R0() * 10, rise: 120 + R0() * 80, lit: night ? 0.9 : 0.4, dark: 0.03, alpha: 0.85 });
-      }
-      if (units.includes('tanks') || desert) {
-        const wreck = W3.tank(tankType === 't34' ? 'panzer' : 't34', '#1c1c1a');
-        const wx = 26 * dir, wz = -26;
-        wreck.position.set(wx, world.height(wx, wz), wz);
-        wreck.rotation.set(0.05, 0.9, 0.08);
-        world.scene.add(wreck);
-        firesList.push({ x: wx, y: world.height(wx, wz) + 2.2, z: wz, size: 2.6, inten: 1 });
-        smokeList.push({ x: wx, y: world.height(wx, wz) + 3, z: wz, size: 5, rise: 70, lit: 0.9, dark: 0.03, alpha: 0.9, life: 10 });
-      }
-      W3.fires(world, firesList, { power: night ? 40 : 14, lights: 3 });
-      W3.smoke(world, smokeList, { per: 22, wind: [dir * 3, 0, -1] });
-      // explosions through the shot
-      const booms = [];
-      for (let i = 0; i < 9; i++) {
-        const x = -100 + R0() * 200, z = -40 - R0() * 160;
-        booms.push({ t: 0.7 + i * 1.05 + R0() * 0.7, x, y: world.height(x, z), z, size: 5 + R0() * 7 });
-      }
-      W3.explosions(world, booms, { power: night ? 30 : 12 });
-      if (night) {
-        W3.flares(world, [{ t0: 0.3, x: -20 + R0() * 40, z: -90, y0: 70, fall: 2.3 }, { t0: 4.2, x: 60 + R0() * 40, z: -140, y0: 80, fall: 2 }], { power: 7000, shadows: false });
-        W3.tracers(world, [
-          { from: [80 * dir, 1.5, -120], dir: [-dir * 0.95, 0.03, 0.3], rate: 8, color: '#ff9a50' },
-          { from: [-90 * dir, 1.2, -60], dir: [dir * 0.97, 0.05, -0.2], rate: 7, color: '#a0ff90' },
-        ]);
-      }
-      if (snowy) W3.precip(world, { kind: 'snow', count: 2500, box: 70, wind: 1.5 });
-      if (p.weather === 'rain' || jungle) W3.precip(world, { kind: 'rain', count: 2200, box: 60 });
-      // foreground framing: a barbed-wire fence and sandbags
-      {
-        const fm = new T.MeshStandardMaterial({ color: '#0c0b0a', roughness: 0.8, metalness: 0.4 });
-        const posts = [];
-        for (let i = 0; i < 9; i++) {
-          const x = -22 + i * 5.5 + R0() * 1.2, z = -7 - R0() * 1.2;
-          const post = W3.cyl(0.035, 0.045, 1.1, fm, 5);
-          post.position.set(x, world.height(x, z) + 0.5, z);
-          post.rotation.z = (R0() - 0.5) * 0.3;
-          world.scene.add(post);
-          posts.push(post.position.clone());
-        }
-        for (let i = 0; i < posts.length - 1; i++)
-          for (const hgt of [0.35, 0.7, 1.0]) {
-            const a = posts[i].clone(), b = posts[i + 1].clone();
-            a.y += hgt - 0.5;
-            b.y += hgt - 0.5 - 0.06;
-            const len = a.distanceTo(b);
-            const w = W3.cyl(0.006, 0.006, len, fm, 3);
-            w.position.copy(a).add(b).multiplyScalar(0.5);
-            w.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-            world.scene.add(w);
-          }
-        if (!city) {
-          const sb = new T.CapsuleGeometry(0.35, 0.7, 4, 8);
-          sb.rotateZ(Math.PI / 2);
-          const sm = new T.MeshStandardMaterial({ color: desert ? '#6a5a40' : '#2a2620', roughness: 1 });
-          for (let i = 0; i < 12; i++) {
-            const b = new T.Mesh(sb, sm);
-            b.position.set(16 + (i % 6) * 1.35 - dir * 4, 0.35 + Math.floor(i / 6) * 0.6, -7.5 + (i % 2) * 0.1);
-            b.castShadow = b.receiveShadow = true;
-            world.scene.add(b);
-          }
-        }
-      }
-      // camera: low, slow lateral dolly with a hand-held drift and blast shake
-      const cx0 = -8 * dir;
-      world.camFn = (t, cam) => {
-        const k = world.dur ? Math.min(1, t / world.dur) : t / 8;
-        const e = k * k * (3 - 2 * k);
-        const fl = world.flashAt(t);
-        const sx = Math.sin(t * 1.3) * 0.08 + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.6;
-        const sy = Math.sin(t * 0.9) * 0.05 + (W3.hash(Math.floor(t * 24) + 7) - 0.5) * fl * 0.4;
-        cam.position.set(cx0 + dir * 9 * e + sx, 2.1 + sy + (city ? 1.2 : 0), 2 - e * 3);
-        cam.lookAt(cx0 + dir * 12 * e + dir * 4, 3.2 + (mountains ? 6 : 0), -70);
-      };
-      return world;
+    let durHint = 12;
+    const build = () => buildBattle({ p, env, plan, time, weather, night, snowy: snowGround, snowFall: weather === 'snow', units, year, month, cap, seed, att, def, dur: durHint, filmId: film.id });
+    const L0 = lookFor(env, time, weather, month);
+    let world = null;
+    return {
+      minDur: 7,
+      grade: gradeFor(env, time, weather, L0),
+      cam: () => ({}),
+      post: (t) => ({ flash: world ? Math.min(0.22, world.flashAt(t) * 0.25) : 0 }),
+      draw: (S, t, info) => {
+        if (info && info.dur) durHint = info.dur;
+        world = W3.cached(key, build);
+        world.dur = info && info.dur;
+        const r = W3.renderer();
+        const e0 = r.toneMappingExposure;
+        r.toneMappingExposure = L0.exposure;
+        const cv = world.render(t, S.pw, S.ph);
+        r.toneMappingExposure = e0;
+        S.screen((g) => g.drawImage(cv, 0, 0, W, H));
+      },
     };
-    return shotFrom(key, build, {
-      grade: { sat: desert ? 0.62 : snowy ? 0.5 : 0.66, contrast: 1.16, bloom: night ? 1.0 : 0.7, thresh: 0.52, htint: time === 'dawn' ? [0.04, 0.012, -0.02] : [0.015, 0.008, -0.008], stint: [0, 0.006, 0.02], ink: 0.18, exposure: 1.05 },
-    });
   }
+  function gradeFor(env, time, weather, L) {
+    const night = time === 'night';
+    const g = { sat: 0.52, contrast: 1.2, bloom: night ? 1.05 : 0.7, thresh: night ? 0.45 : 0.55, ink: 0.12, exposure: night ? 1.12 : 1.02, grain: 0.075, vign: 0.9, htint: [0.03, 0.012, -0.018], stint: [0, 0.006, 0.02] };
+    if (time === 'dawn') g.htint = [0.045, 0.016, -0.02];
+    if (time === 'dusk') g.htint = [0.05, 0.012, -0.022];
+    if (env === 'snow') {
+      g.sat = 0.42;
+      g.stint = [0, 0.01, 0.028];
+    }
+    if (env === 'desert') {
+      g.sat = 0.55;
+      g.htint = [0.04, 0.022, -0.01];
+    }
+    if (night) {
+      g.stint = [0, 0.008, 0.03];
+      g.sat = 0.55;
+    }
+    if (weather === 'fog') g.contrast = 1.12;
+    return g;
+  }
+
+  /* ---------------------------------------------------------------- building a battle */
+  function buildBattle(C) {
+    const T = W3.T();
+    const R0 = W3.rng(C.seed);
+    const { env, plan, night } = C;
+    const L = lookFor(env, C.time, C.weather, C.month);
+    const world = new W3.World({ fov: plan === 'street' ? 38 : 34, fog: L.fog, fogDensity: L.fogD, skyLight: L.hemiS, groundLight: L.hemiG, hemi: L.hemi });
+    world.camera.far = 6000;
+    const dir = plan === 'lateral' || plan === 'column' ? (C.seed % 2 ? 1 : -1) : 1;
+    // sun: at dawn and dusk low behind the action, a little to one side; by day from the side
+    const sunDir = L.sunDir.slice();
+    if (C.time === 'dawn' || C.time === 'dusk') sunDir[0] = (C.seed % 3 === 0 ? -1 : 1) * Math.abs(sunDir[0]);
+    if (env === 'mountains' && C.time === 'day') sunDir.splice(0, 3, 0.75, 0.42, 0.35);
+    if (env === 'mountains' && C.time === 'dawn' && C.weather !== 'rain') sunDir.splice(0, 3, 0.85, 0.12, -0.45);
+    if (env === 'city' && C.time === 'day') sunDir.splice(0, 3, 0.8, 0.55, -0.25);
+    if (env === 'city' && (C.time === 'dawn' || C.time === 'dusk')) sunDir.splice(0, 3, sunDir[0] > 0 ? 0.42 : -0.42, 0.2, -1);
+    const skyOpts = Object.assign({ sunDir, moonDir: [-0.45, 0.3, -1], glowDir: [sunDir[0] * 0.5, 0, -1], seed: C.seed % 97, horizonFog: L.fog, horizonFogAmt: env === 'mountains' ? 0.35 : 0.8, horizonFogH: env === 'mountains' ? 0.04 : 0.09 }, L.skyO || {});
+    const skyMat = W3.skyDome(world, L.sky, skyOpts);
+    // the sky is graded as painted, not pushed through the scene's exposure
+    skyMat.toneMapped = false;
+    skyMat.needsUpdate = true;
+    world.skyPreset = Object.assign({}, W3.SKY[L.sky], L.skyO || {});
+    const key = world.sun(sunDir, L.key, L.keyI, { shadows: true, extent: plan === 'street' ? 120 : 100, tz: -45, map: 2048 });
+    // a soft fill from the camera side, so what faces us is never a flat black cut-out
+    const fill = new T.DirectionalLight(L.fillC || L.hemiS, L.fillI == null ? 0.35 : L.fillI);
+    fill.position.set(-sunDir[0] * 120, 80, 260);
+    world.scene.add(fill);
+    if (night) {
+      key.shadow.bias = -0.001;
+    }
+    // ------------------------------------------------------------ the ground
+    const S = {}; // everything the composition places, for effects to use
+    S.world = world;
+    S.R0 = R0;
+    S.dir = dir;
+    let groundKind = C.snowy ? 'snow' : env === 'city' ? 'rubble' : env === 'desert' ? 'sand' : env === 'jungle' ? 'jungle' : env === 'mountains' ? 'rock' : env === 'steppe' ? (C.month >= 6 && C.month <= 9 ? 'steppe' : 'grass') : env === 'forest' ? (C.month >= 10 || C.month <= 4 ? 'mud' : 'grass') : env === 'river' ? (C.month >= 10 || C.month <= 3 ? 'mud' : 'grass') : C.month >= 10 || C.month <= 4 || C.weather === 'rain' ? 'mud' : 'grass';
+    if (env === 'mountains' && C.snowy) groundKind = 'snow';
+    S.groundKind = groundKind;
+    const wet = C.weather === 'rain' ? 0.55 : groundKind === 'mud' ? 0.3 : 0;
+    const layout = PLANS[plan] ? PLANS[plan] : PLANS.lateral;
+    const lay = layout.layout(C, S);
+    if (env === 'mountains') {
+      const cam0 = lay.cam;
+      const up = /cassino/.test(C.cap) ? 95 : 55;
+      lay.cam = (t, c) => {
+        cam0(t, c);
+        const d = new T.Vector3();
+        c.getWorldDirection(d);
+        c.lookAt(c.position.x + d.x * 100, c.position.y + d.y * 100 + up * 0.1, c.position.z + d.z * 100);
+      };
+    }
+    // crater field over the action area (fewer in the city streets)
+    const craters = lay.craters || W3.craterField(C.seed + 5, Object.assign({ count: env === 'city' ? 10 : 34, water: groundKind === 'mud' ? 0.5 : 0, avoid: lay.avoid }, lay.craterArea || {}));
+    if (lay.fgCrater) craters.push(lay.fgCrater);
+    S.craters = craters;
+    const fieldO = Object.assign({ kind: groundKind, craters, wet, amp: env === 'mountains' ? 3.5 : env === 'desert' ? 1.2 : 1.6, trenches: lay.trenches || [], roads: lay.roads || [], ruts: lay.ruts || [], mounds: lay.mounds || [] }, lay.field || {});
+    if (env === 'desert') fieldO.base = (x, z) => (W3.fbm(x * 0.008 + 2, z * 0.008, 4) - 0.5) * 5 + Math.sin(x * 0.018 + z * 0.01 + W3.fbm(x * 0.003, z * 0.003) * 6) * 1.1;
+    if (lay.base) fieldO.base = lay.base;
+    W3.field(world, fieldO);
+    if (lay.after) lay.after(C, S);
+    // standing water in shell holes and ruts
+    const pools = craters.filter((c) => c.water).map((c) => ({ x: c.x, z: c.z, r: c.r * 0.62, y: world.height(c.x, c.z) + c.d * 0.28 }));
+    if (pools.length) W3.water(world, pools, { rain: C.weather === 'rain', deep: '#0c0d0c', sunDir });
+    // ------------------------------------------------------------ the camera (before culling)
+    world.camFn = lay.cam;
+    world.dur = C.dur;
+    world.treeCull = W3.viewCull(world, C.dur, { margin: 1.3 });
+    world.treeClear = W3.camClear(world, C.dur, 6);
+    // ------------------------------------------------------------ background: where are we
+    backdrop(C, S, lay, L);
+    // ------------------------------------------------------------ ground dressing
+    const nearArea = lay.nearArea || { x0: -60, x1: 60, z0: -90, z1: 2 };
+    if (groundKind === 'grass' || groundKind === 'steppe' || groundKind === 'jungle') W3.tufts(world, Object.assign({ seed: C.seed + 1, straw: groundKind === 'steppe', count: env === 'jungle' ? 2600 : groundKind === 'steppe' ? 4000 : 3000, density: 0.75, size: groundKind === 'steppe' ? 0.6 : 0.65, avoid: lay.avoid }, nearArea));
+    else if (groundKind === 'snow') W3.tufts(world, Object.assign({ seed: C.seed + 1, dry: true, count: 700, density: 0.35, size: 0.55, color: '#b8b4a8', avoid: lay.avoid }, nearArea));
+    else if (groundKind === 'mud') W3.tufts(world, Object.assign({ seed: C.seed + 1, dry: true, count: 900, density: 0.4, size: 0.5, color: '#8a8470', avoid: lay.avoid }, nearArea));
+    else if (groundKind === 'sand') W3.tufts(world, Object.assign({ seed: C.seed + 1, dry: true, count: 260, density: 0.3, size: 0.45, color: '#7a6a50', avoid: lay.avoid }, nearArea));
+    W3.debris(world, Object.assign({ seed: C.seed + 2, near: craters.slice(0, 14), stone: groundKind === 'snow' ? '#3a342c' : groundKind === 'sand' ? '#7a6a52' : '#4e463c', helmetCol: C.def === 'su' ? '#3e4830' : '#3e4238', kinds: env === 'city' ? { stones: 500, planks: 30, crates: 4, cans: 4, drums: 4, helmets: 4, shells: 30 } : groundKind === 'snow' ? { stones: 200, planks: 4, crates: 0, cans: 2, drums: 1, helmets: 5, shells: 20 } : { stones: 320, planks: 10, crates: 6, cans: 8, drums: env === 'desert' ? 14 : 5, helmets: 6, shells: 40 } }, nearArea));
+    if (lay.wire) W3.wire(world, lay.wire, { color: night ? '#050505' : '#0e0c0a' });
+    // ------------------------------------------------------------ units
+    placeUnits(C, S, lay);
+    // ------------------------------------------------------------ fire, smoke and weather
+    effects(C, S, lay, L, sunDir);
+    return world;
+  }
+
+  /* ---------------------------------------------------------------- backdrops */
+  function backdrop(C, S, lay, L) {
+    const world = S.world, R0 = S.R0, T = W3.T();
+    const env = C.env;
+    const far = lay.farZ || -150;
+    if (env === 'forest' || (env === 'snow' && !/ladoga/.test(C.cap)) || (env === 'mountains' && C.snowy && false)) {
+      const kind = 'conifer';
+      const snags = /hürtgen|hurtgen/.test(C.cap) ? 0.22 : 0.04;
+      // the forest edge and the forest beyond it
+      W3.trees(world, { kind, snow: C.snowy, count: env === 'forest' ? 1600 : 900, seed: C.seed, x0: -450, x1: 450, z0: -480, z1: lay.forestEdge || -70, scale: 1.55, density: env === 'forest' ? 0.85 : 0.5, pine: C.snowy ? 0.05 : 0.1, snags, avoid: lay.treeAvoid });
+      // trees framing the shot close to the camera
+      if (lay.nearTrees !== false) W3.trees(world, { kind, snow: C.snowy, count: env === 'forest' ? 90 : 40, seed: C.seed + 3, x0: -90, x1: 90, z0: -60, z1: 8, avoid: lay.treeAvoid || ((x, z) => Math.abs(x) < 26), scale: 1.6, pine: 0.05, snags });
+      if (C.month >= 10 || C.month <= 4) W3.trees(world, { kind: 'broadleaf', bare: true, count: 120, seed: C.seed + 7, x0: -450, x1: 450, z0: -420, z1: lay.forestEdge || -80, scale: 1.3, density: 0.5, avoid: lay.treeAvoid });
+    } else if (env === 'plains' || env === 'river' || (env === 'steppe' && !/kursk|orel|belgorod/.test(C.cap))) {
+      // a tree line, copses and a village on fire
+      const bare = C.month >= 11 || C.month <= 3;
+      W3.trees(world, { kind: 'broadleaf', bare, count: 260, seed: C.seed, x0: -700, x1: 700, z0: -520, z1: far - 40, scale: 1.4, density: 0.55, avoid: lay.treeAvoid });
+      W3.trees(world, { kind: 'conifer', count: 90, seed: C.seed + 4, x0: -700, x1: 700, z0: -600, z1: far - 120, scale: 1.4, density: 0.5, pine: 0.4 });
+      village(C, S, far - 90, 5);
+    } else if (env === 'steppe') {
+      W3.trees(world, { kind: 'broadleaf', count: 60, seed: C.seed, x0: -900, x1: 900, z0: -700, z1: -260, scale: 1.3, density: 0.45 });
+      village(C, S, -320, 4);
+    } else if (env === 'snow') {
+      // the frozen lake: a far shore of dark forest
+      W3.trees(world, { kind: 'conifer', snow: true, count: 500, seed: C.seed, x0: -1200, x1: 1200, z0: -900, z1: -700, scale: 1.6, density: 0.8 });
+    } else if (env === 'jungle') {
+      W3.trees(world, { kind: 'broadleaf', jungle: true, count: 700, seed: C.seed, x0: -450, x1: 450, z0: -420, z1: lay.forestEdge || -60, scale: 1.25, density: 0.8, avoid: lay.treeAvoid });
+      W3.trees(world, { kind: 'palm', count: 260, seed: C.seed + 2, x0: -450, x1: 450, z0: -380, z1: lay.forestEdge || -50, scale: 1.1, density: 0.6, damaged: /kohima/.test(C.cap) ? 0.5 : 0.15, avoid: lay.treeAvoid });
+      if (lay.nearTrees !== false) W3.trees(world, { kind: /kohima/.test(C.cap) ? 'conifer' : 'palm', snags: /kohima/.test(C.cap) ? 0.8 : 0, pine: 0, count: 40, seed: C.seed + 5, x0: -80, x1: 80, z0: -50, z1: 6, avoid: lay.treeAvoid || ((x, z) => Math.abs(x) < 24), scale: 1.1, damaged: 0.3 });
+    } else if (env === 'mountains') {
+      mountainsFor(C, S, L);
+    } else if (env === 'desert') {
+      // nothing on the horizon but heat haze, telegraph poles and burning wrecks
+      const poles = [];
+      for (let i = 0; i < 16; i++) poles.push([-300 + i * 45, -140 - i * 2]);
+      telegraph(world, poles);
+    }
+    if (env === 'snow' && /stalingrad/.test(C.cap)) {
+      // the ruined city on the horizon
+      W3.ruinSkyline(world, { seed: C.seed, z0: -420, z1: -700, n: 40, chimneys: 3, color: '#2e2c2a' });
+    }
+  }
+  function village(C, S, z, n) {
+    const world = S.world, R0 = S.R0;
+    const burning = !C.snowy || C.night;
+    for (let i = 0; i < n; i++) {
+      const x = -260 + R0() * 520, zz = z - R0() * 90;
+      const sh = W3.ruinShell({ w: 8 + R0() * 6, d: 7 + R0() * 4, floors: 1, fh: 3.2, gh: 3.2, dmg: 0.5 + R0() * 0.5, mat: 'plaster', tint: C.env === 'steppe' ? '#b0a48c' : '#9a948a', parapet: 0.2 }, C.seed + i);
+      const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+      const mtx = new (W3.T().Matrix4)().makeRotationY(R0() * 3).setPosition(x, world.height(x, zz) - 0.2, zz);
+      addShell(world, sh, mtx, M);
+      if (burning && R0() < 0.7) {
+        S.fires = S.fires || [];
+        S.smokes = S.smokes || [];
+        S.fires.push({ x, y: world.height(x, zz) + 1, z: zz, size: 4 + R0() * 4, inten: 1 });
+        S.smokes.push({ x, y: world.height(x, zz) + 5, z: zz, size: 14, rise: 140, lit: C.night ? 1 : 0.5, dark: 0.03, alpha: 0.85, life: 16 });
+      }
+    }
+  }
+  function addShell(world, sh, mtx, M) {
+    const T = W3.T();
+    for (const k of ['brick', 'plaster', 'concrete', 'stone', 'wood', 'steel']) {
+      if (!sh[k].length) continue;
+      const g = W3.mergeGeos(sh[k].map((q) => q.applyMatrix4(mtx)));
+      const m = new T.Mesh(g, M[k]);
+      m.castShadow = m.receiveShadow = true;
+      world.scene.add(m);
+    }
+  }
+  function telegraph(world, pts) {
+    const T = W3.T();
+    const parts = [];
+    let prev = null;
+    const P = [];
+    for (const [x, z] of pts) {
+      const y = world.height(x, z);
+      const pole = new T.CylinderGeometry(0.1, 0.13, 7, 5);
+      pole.translate(x, y + 3.3, z);
+      pole.rotateZ(0);
+      parts.push(pole);
+      const bar = new T.BoxGeometry(1.4, 0.1, 0.1);
+      bar.translate(x, y + 6.5, z);
+      parts.push(bar);
+      if (prev) for (const o of [-0.6, 0.6]) {
+        for (let k = 0; k < 6; k++) {
+          const t0 = k / 6, t1 = (k + 1) / 6;
+          const s0 = Math.sin(Math.PI * t0) * 0.5, s1 = Math.sin(Math.PI * t1) * 0.5;
+          P.push(lerp(prev[0], x, t0) + o, lerp(prev[1], y + 6.55, t0) - s0, lerp(prev[2], z, t0), lerp(prev[0], x, t1) + o, lerp(prev[1], y + 6.55, t1) - s1, lerp(prev[2], z, t1));
+        }
+      }
+      prev = [x, y + 6.55, z];
+    }
+    const m = new T.Mesh(W3.mergeColor(parts, () => '#2a241e'), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+    m.castShadow = true;
+    world.scene.add(m);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+    world.scene.add(new T.LineSegments(g, new T.LineBasicMaterial({ color: '#141210', transparent: true, opacity: 0.7 })));
+  }
+  function mountainsFor(C, S, L) {
+    const world = S.world;
+    const cassino = /cassino/.test(C.cap);
+    const tunisia = /kasserine|tunisia/.test(C.cap);
+    const albania = /korç|korc|albania/.test(C.cap);
+    const epirus = /epirus/.test(C.cap);
+    const o = { seed: (C.seed % 13) + 1, z0: -420, rise: 500, height: 520, haze: L.fog, hazeDensity: 0.00038, hazeMax: 0.8 };
+    if (tunisia) Object.assign(o, { rock: '#a8987a', rock2: '#6e6048', veg: '#6a6246', vegAmt: 0.35, vegLine: 200, height: 380, haze: '#9a8466', z0: -300, rise: 380 });
+    if (cassino) Object.assign(o, { rock: '#8a847a', rock2: '#56524c', veg: '#44463a', vegAmt: 0.6, vegLine: 300, height: 210, peaks: [{ x: 60, z: -2000, h: 400, r: 520, pow: 1.5 }], z0: -380, rise: 900, hazeDensity: 0.00026, hazeMax: 0.7 });
+    if (albania) Object.assign(o, { snowLine: 260, snow: '#a8b0ba', height: 640, vegAmt: 0.3 });
+    if (epirus) Object.assign(o, { snowLine: 560, height: 560, vegAmt: 0.6, veg: '#3e4232' });
+    const mt = W3.mountains(world, o);
+    // a nearer, lower ridge for depth on one side
+    const o2 = Object.assign({}, o, { seed: o.seed + 7, z0: -230, z1: -900, x0: C.seed % 2 ? 60 : -1400, x1: C.seed % 2 ? 1400 : -60, height: o.height * 0.45, rise: 220, hazeDensity: o.hazeDensity * 0.7, peaks: [], segX: 160, segZ: 60 });
+    W3.mountains(world, o2);
+    if (cassino) {
+      const mon = W3.monastery({ color: '#dcd4c4', len: 230, depth: 110, h: 28, ruined: true, seed: C.seed });
+      const y = mt.userData.height(60, -2000);
+      mon.position.set(60, y - 6, -2000);
+      mon.rotation.y = 0.15;
+      world.scene.add(mon);
+      // smoke over the bombed abbey
+      S.smokes = S.smokes || [];
+      for (let i = 0; i < 3; i++) S.smokes.push({ x: 20 + i * 50, y: y + 22, z: -2000 + (i - 1) * 15, size: 30, rise: 300, lit: 0, dark: 0.2, alpha: 0.45, life: 24 });
+    }
+    // scattered boulders on the valley floor
+    const T = W3.T();
+    const R0 = S.R0;
+    const bg = new T.DodecahedronGeometry(1, 1);
+    const im = new T.InstancedMesh(bg, new T.MeshStandardMaterial({ color: tunisia ? '#8a7a60' : '#6a655e', roughness: 1, flatShading: true }), 90);
+    const m4 = new T.Matrix4();
+    for (let i = 0; i < 90; i++) {
+      const x = -160 + R0() * 320, z = -30 - R0() * 260;
+      const s = 0.5 + Math.pow(R0(), 3) * 4;
+      m4.compose(new T.Vector3(x, world.height(x, z) + s * 0.2, z), new T.Quaternion().setFromEuler(new T.Euler(R0() * 3, R0() * 3, R0() * 3)), new T.Vector3(s * (1 + R0()), s * 0.7, s));
+      im.setMatrixAt(i, m4);
+    }
+    im.castShadow = im.receiveShadow = true;
+    world.scene.add(im);
+    if (!tunisia) W3.trees(world, { kind: epirus || cassino ? 'broadleaf' : 'conifer', snow: C.snowy, bare: C.month >= 11 || C.month <= 3, count: 160, seed: C.seed + 9, x0: -500, x1: 500, z0: -420, z1: -120, scale: 1.2, density: 0.45 });
+  }
+
+  /* ---------------------------------------------------------------- the compositions */
+  const camKeys = (world, keys, o = {}) => (t, c) => {
+    const d = world.dur || 12;
+    const u = clamp(t / d);
+    let i = 0;
+    while (i < keys.length - 2 && u > keys[i + 1].t) i++;
+    const a = keys[i], b = keys[Math.min(keys.length - 1, i + 1)];
+    const k = b.t > a.t ? sstep(a.t, b.t, u) : 0;
+    const fl = world.flashAt ? world.flashAt(t) : 0;
+    const hand = o.hand == null ? 1 : o.hand;
+    const sx = (Math.sin(t * 1.3) * 0.05 + Math.sin(t * 2.9 + 1) * 0.02) * hand + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.5;
+    const sy = (Math.sin(t * 0.9 + 2) * 0.035 + Math.sin(t * 3.7) * 0.012) * hand + (W3.hash(Math.floor(t * 24) + 7) - 0.5) * fl * 0.35;
+    c.position.set(lerp(a.p[0], b.p[0], k) + sx, lerp(a.p[1], b.p[1], k) + sy, lerp(a.p[2], b.p[2], k));
+    c.lookAt(lerp(a.l[0], b.l[0], k), lerp(a.l[1], b.l[1], k), lerp(a.l[2], b.l[2], k));
+    if (a.fov || b.fov) {
+      c.fov = lerp(a.fov || 34, b.fov || a.fov || 34, k);
+      c.updateProjectionMatrix();
+    }
+  };
+  const PLANS = {
+    /* across the field: the enemy line far off, units crossing the frame */
+    lateral: {
+      layout(C, S) {
+        const dir = S.dir, R0 = S.R0;
+        const lay = { farZ: -170, forestEdge: -95 };
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [-10 * dir, 1.55, 3], l: [4 * dir, 2.6, -70] },
+          { t: 1, p: [2 * dir, 1.7, 1], l: [14 * dir, 2.8, -70] },
+        ]);
+        lay.fgCrater = { x: 3 * dir, z: -7, r: 3.2, d: 1.3 };
+        lay.wire = [{ pts: Array.from({ length: 9 }, (_, i) => [-26 + i * 6 + R0() * 1.5, -13 - R0() * 1.2]), coil: C.env !== 'desert' || R0() < 0.5 }];
+        lay.ruts = C.units.includes('tanks') ? [{ pts: [[-160, -46], [0, -44], [160, -47]] }, { pts: [[-160, -64], [0, -62], [160, -66]] }] : [];
+        lay.infantry = { n: 36, x0: -70, x1: 50, z0: -26, z1: -70, heading: dir > 0 ? Math.PI / 2 + 0.2 : -Math.PI / 2 - 0.2, dirX: dir, gait: C.p.action === 'charge' ? 'run' : 'advance' };
+        lay.tanks = C.units.includes('tanks') ? [0, 1, 2, 3].map((i) => ({ x: -80 * dir + i * 36 * dir + (R0() - 0.5) * 8, z: -45 - (i % 2) * 18, hd: dir > 0 ? Math.PI / 2 : -Math.PI / 2, speed: 2.2 + R0() * 0.6 })) : [];
+        lay.near = [
+          { x: -5 * dir, z: -8.5, pose: 'kneel', hd: dir * (Math.PI / 2 + 0.45) },
+          { x: 7 * dir, z: -9.5, pose: 'prone', hd: Math.PI },
+        ];
+        lay.enemyZ = -170;
+        lay.blastArea = { x0: -120, x1: 120, z0: -40, z1: -170 };
+        lay.nearArea = { x0: -60, x1: 60, z0: -95, z1: 2 };
+        return lay;
+      },
+    },
+    /* behind the advancing wave, looking where they are going */
+    behind: {
+      layout(C, S) {
+        const R0 = S.R0;
+        const side = C.seed % 2 ? 1 : -1;
+        const lay = { farZ: -190, forestEdge: C.env === 'forest' ? -120 : -150 };
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [side * 4, 1.9, 6], l: [side * -2, 3.2, -80] },
+          { t: 1, p: [side * 2.5, 1.8, -3], l: [side * -3, 3.4, -90] },
+        ]);
+        lay.treeAvoid = C.env === 'forest' || C.env === 'snow' ? (x, z) => Math.abs(x + z * 0.05) < 22 + Math.max(0, -z - 60) * 0.3 : null;
+        lay.roads = C.env === 'forest' ? [{ pts: [[0, 20], [-4, -120], [-14, -400]], w: 8 }] : [];
+        lay.ruts = C.units.includes('tanks') ? [{ pts: [[-12, 20], [-14, -80], [-20, -300]] }, { pts: [[14, 20], [16, -80], [26, -300]] }] : [];
+        lay.infantry = { n: 44, x0: -34, x1: 34, z0: -6, z1: -60, heading: Math.PI, gait: C.p.action === 'charge' || R0() < 0.4 ? 'run' : 'advance', away: true };
+        lay.tanks = C.units.includes('tanks') ? [{ x: -12, z: -22, hd: Math.PI + 0.03, speed: 2.4 }, { x: 15, z: -44, hd: Math.PI - 0.05, speed: 2.1 }, { x: -24, z: -70, hd: Math.PI + 0.06, speed: 2.2 }] : [];
+        lay.near = [
+          { x: side * -5, z: 1.5, pose: 'run', hd: Math.PI + 0.1, speed: 2.6 },
+          { x: side * 6.5, z: -2, pose: 'advance', hd: Math.PI - 0.1, speed: 1.4 },
+        ];
+        lay.enemyZ = -150;
+        lay.incoming = true;
+        lay.blastArea = { x0: -90, x1: 90, z0: -30, z1: -180 };
+        lay.nearArea = { x0: -55, x1: 55, z0: -90, z1: 10 };
+        lay.craterArea = { x0: -90, x1: 90, z0: -140, z1: 2 };
+        return lay;
+      },
+    },
+    /* in the defenders' trench: the enemy comes toward us */
+    defense: {
+      layout(C, S) {
+        const R0 = S.R0;
+        const lay = { farZ: -200, forestEdge: C.env === 'jungle' ? -120 : -160 };
+        const zt = -3.2;
+        // crouched behind the men on the fire step, looking over their shoulders and the parapet
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [-1.4, 1.5, 0.7], l: [3, -2.6, -80] },
+          { t: 1, p: [0.6, 1.55, 0.4], l: [5, -2.4, -80] },
+        ], { hand: 0.7 });
+        lay.trenches = [{ pts: [[-60, zt + 1], [-30, zt - 1], [-14, zt + 0.6], [-4, zt], [8, zt + 0.8], [22, zt - 0.5], [60, zt + 1]], w: 1.4, d: 1.7 }];
+        lay.sandbags = { z: zt - 1.2, x0: -7, x1: 11 };
+        lay.wire = [{ pts: Array.from({ length: 12 }, (_, i) => [-40 + i * 7 + R0() * 2, -22 - R0() * 2]), coil: true }, { pts: Array.from({ length: 10 }, (_, i) => [-50 + i * 10 + R0() * 2, -40 - R0() * 3]), coil: false, strands: 3 }];
+        lay.infantry = { n: 40, x0: -90, x1: 90, z0: -70, z1: -160, heading: 0, gait: 'advance', toward: true };
+        lay.tanks = C.units.includes('tanks') || /kursk|tobruk|alamein/.test(C.cap) ? [0, 1, 2].map((i) => ({ x: -50 + i * 45 + (R0() - 0.5) * 10, z: -95 - (i % 2) * 30, hd: (R0() - 0.5) * 0.4, speed: 1.8 })) : [];
+        // on the fire step, firing obliquely along the front (seen in profile, not from behind)
+        lay.near = [
+          { x: -3.2, z: zt + 0.1, pose: 'aim', hd: Math.PI + 1.15, y: 1.3 },
+          { x: 3.6, z: zt + 0.5, pose: 'aim', hd: Math.PI - 1.2, y: 1.3 },
+          { x: 9.5, z: zt + 0.6, pose: 'aim', hd: Math.PI - 1.0, y: 1.3 },
+          { x: -9.5, z: zt + 0.3, pose: 'aim', hd: Math.PI + 1.0, y: 1.3 },
+        ];
+        lay.defenders = true;
+        lay.enemyZ = -120;
+        lay.outgoing = true;
+        lay.blastArea = { x0: -110, x1: 110, z0: -40, z1: -200 };
+        lay.nearArea = { x0: -55, x1: 55, z0: -95, z1: 4 };
+        lay.craterArea = { x0: -110, x1: 110, z0: -180, z1: -14 };
+        lay.avoid = (x, z) => Math.abs(z - zt) < 3;
+        // a finer ground mesh around the trench
+        lay.field = { cz: -12 };
+        return lay;
+      },
+    },
+    /* a road: a column moving along it, or what is left of one */
+    column: {
+      layout(C, S) {
+        const R0 = S.R0, dir = S.dir;
+        const lay = { farZ: -200, forestEdge: -40 };
+        const road = [[-230 * dir, -170], [-40 * dir, -46], [30 * dir, -13], [140 * dir, 12]];
+        lay.roads = [{ pts: road, w: 7.5 }];
+        lay.treeAvoid = (x, z) => {
+          let d = 1e9;
+          for (let i = 0; i < road.length - 1; i++) {
+            const [ax, az] = road[i], [bx, bz] = road[i + 1];
+            const dx = bx - ax, dz = bz - az;
+            const tt = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+            d = Math.min(d, Math.hypot(ax + dx * tt - x, az + dz * tt - z));
+          }
+          return d < 16;
+        };
+        lay.road = road;
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [26 * dir, 1.8, 8], l: [-24 * dir, 2.8, -52] },
+          { t: 1, p: [21 * dir, 1.9, 6], l: [-30 * dir, 3.0, -56] },
+        ]);
+        lay.ruts = [{ pts: road, gauge: 1.2 }];
+        lay.column = true;
+        lay.wrecked = /destroy|motti|pocket|falaise|collapse|retreat|raate|suomussalmi/.test(C.cap);
+        lay.near = [{ x: 30 * dir, z: -3, pose: 'stand', hd: Math.PI + 0.5 * dir }];
+        lay.enemyZ = -200;
+        lay.blastArea = { x0: -160, x1: 160, z0: -60, z1: -220 };
+        lay.nearArea = { x0: -60, x1: 60, z0: -95, z1: 4 };
+        lay.craterArea = { x0: -120, x1: 120, z0: -160, z1: 0 };
+        return lay;
+      },
+    },
+    /* a river under fire: boats pushing off, the far bank burning */
+    crossing: {
+      layout(C, S) {
+        const R0 = S.R0;
+        const lay = { farZ: -170, forestEdge: -150 };
+        const rz = -62;
+        lay.river = { z: rz, w: 46 };
+        lay.base = (x, z) => {
+          const d = Math.abs(z - rz);
+          const bank = d < 23 ? -2.6 : -2.6 + Math.min(1, (d - 23) / 9) * 3.2;
+          return bank + (W3.fbm(x * 0.02 + 3, z * 0.02, 4) - 0.5) * 1.6 * Math.min(1, Math.max(0, (d - 26) / 20)) + (z < rz ? Math.max(0, -z + rz - 40) * 0.05 : 0);
+        };
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [-3, 2.4, -22], l: [4, 1.2, -100] },
+          { t: 1, p: [0, 2.3, -25], l: [6, 1.4, -100] },
+        ]);
+        lay.boats = true;
+        lay.near = [
+          { x: -4.5, z: -28.5, pose: 'prone', hd: Math.PI + 0.1 },
+          { x: 6, z: -29.5, pose: 'kneel', hd: Math.PI - 1.2 },
+        ];
+        lay.infantry = { n: 22, x0: -45, x1: 45, z0: -26, z1: -36, heading: Math.PI, gait: 'advance', away: true, slow: true };
+        lay.tanks = C.units.includes('tanks') ? [{ x: -30, z: -18, hd: Math.PI, speed: 0.4 }, { x: 34, z: -14, hd: Math.PI + 0.2, speed: 0.3 }] : [];
+        lay.enemyZ = -130;
+        lay.incoming = true;
+        lay.blastArea = { x0: -120, x1: 120, z0: -100, z1: -180 };
+        lay.nearArea = { x0: -60, x1: 60, z0: -40, z1: 4 };
+        lay.craterArea = { x0: -120, x1: 120, z0: -38, z1: -2 };
+        lay.farTown = /sedan|brest/.test(C.cap);
+        lay.fortress = /brest/.test(C.cap);
+        lay.avoid = (x, z) => Math.abs(z - rz) < 26;
+        lay.treeAvoid = (x, z) => z > -95;
+        return lay;
+      },
+    },
+    /* the bridge at Remagen: a steel arch over the river, men and tanks crossing */
+    bridge: {
+      layout(C, S) {
+        const lay = PLANS.crossing.layout(C, S);
+        lay.boats = false;
+        lay.bridgeAt = { x: 20, z: -62 };
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [-28, 3.2, 12], l: [12, 6, -70] },
+          { t: 1, p: [-24, 3.0, 8], l: [16, 6.5, -70] },
+        ]);
+        lay.infantry = { n: 26, x0: 14, x1: 26, z0: -26, z1: -110, heading: Math.PI, gait: 'advance', away: true, onBridge: true };
+        lay.tanks = [{ x: 20, z: -20, hd: Math.PI, speed: 1.4 }];
+        lay.near = [{ x: -18, z: 2, pose: 'stand', hd: Math.PI - 0.6 }];
+        lay.farTown = true;
+        return lay;
+      },
+    },
+    /* night barrage: a thousand guns behind us, the infantry walks into the smoke */
+    barrage: {
+      layout(C, S) {
+        const lay = PLANS.behind.layout(C, S);
+        lay.barrage = true;
+        lay.tanks = [];
+        lay.infantry.gait = 'advance';
+        lay.infantry.n = 40;
+        return lay;
+      },
+    },
+    /* a street of ruins */
+    street: {
+      layout(C, S) {
+        const R0 = S.R0;
+        const style = /ortona/.test(C.cap) ? 'italian' : /arnhem/.test(C.cap) ? 'dutch' : /berlin/.test(C.cap) ? 'german' : /tractor|factory|plant/.test(C.cap) ? 'factory' : 'soviet';
+        const width = style === 'italian' ? 13 : style === 'dutch' ? 17 : style === 'german' ? 26 : 22;
+        const lay = { farZ: -300, style, width };
+        const res = W3.ruinedStreet(S.world, { seed: C.seed, style: style === 'factory' ? 'factory' : style, width, z0: 14, z1: -230, dmg: style === 'dutch' ? 0.55 : 0.75, cross: -80 - (C.seed % 3) * 12, skylineChimneys: style === 'factory' ? 6 : style === 'soviet' ? 2 : 0 });
+        S.street = res;
+        lay.mounds = res.mounds.map((m) => ({ x: m.x, z: m.z, r: m.r, h: m.h * 0.6 }));
+        lay.roads = [{ pts: [[0, 30], [0, -400]], w: width * 0.42 }];
+        lay.craters = [];
+        for (let i = 0; i < 8; i++) lay.craters.push({ x: (R0() - 0.5) * width * 0.6, z: -12 - R0() * 150, r: 1.5 + R0() * 2.2, d: 0.8, water: C.weather === 'rain' && R0() < 0.6 });
+        const sx = (C.seed % 2 ? 1 : -1) * width * 0.18;
+        lay.cam = camKeys(S.world, [
+          { t: 0, p: [sx, 2.1, 6], l: [-sx * 0.4, 5.5, -80] },
+          { t: 1, p: [sx * 0.8, 2.0, 1], l: [-sx * 0.6, 5.8, -85] },
+        ]);
+        lay.infantry = { n: 20, x0: -width * 0.35, x1: width * 0.35, z0: -18, z1: -70, heading: Math.PI, gait: 'advance', away: true, street: true };
+        lay.tanks = C.units.includes('tanks') ? [{ x: -width * 0.12, z: -34, hd: Math.PI, speed: 0.9 }] : [];
+        // covering the windows across the street: kneeling and aiming, seen in profile
+        lay.near = [
+          { x: sx * 1.6, z: -6, pose: 'kneel', hd: sx > 0 ? -Math.PI / 2 - 0.35 : Math.PI / 2 + 0.35, y: 0 },
+          { x: -sx * 1.3, z: -9, pose: 'aim', hd: sx > 0 ? Math.PI / 2 + 0.5 : -Math.PI / 2 - 0.5 },
+        ];
+        lay.enemyZ = -140;
+        lay.incoming = true;
+        lay.blastArea = { x0: -width, x1: width, z0: -60, z1: -200 };
+        lay.nearArea = { x0: -width * 0.5, x1: width * 0.5, z0: -120, z1: 4 };
+        lay.after = (C2, S2) => W3.rubbleHeaps(S2.world, res.mounds.filter((m) => m.z > -170).map((m) => ({ x: m.x, z: m.z, r: m.r * 0.9, h: m.h * 0.45, n: m.n })));
+        lay.nearTrees = false;
+        return lay;
+      },
+    },
+  };
+
+  /* ---------------------------------------------------------------- soldiers, vehicles, guns */
+  function palOf(army) {
+    return PAL[army] || W3.ARMY[army] || W3.ARMY.de;
+  }
+  function bodyOf(army) {
+    return army === 'gr' ? 'fr' : army;
+  }
+  function placeUnits(C, S, lay) {
+    const world = S.world, R0 = S.R0, T = W3.T();
+    S.shooters = [];
+    S.tanks = [];
+    const hgt = (x, z) => world.height(x, z);
+    const inf = lay.infantry;
+    const army = C.att;
+    const pal = palOf(army);
+    if (inf && W3.peopleReady() && (C.units.includes('infantry') || C.units.includes('horses') || C.units.includes('cavalry') || C.units.length <= 2)) {
+      const hat = pal.helmet, hatCol = pal.helmetCol;
+      const V = [
+        { army: bodyOf(army), pal, pose: inf.gait, hat, hatCol, rifle: true },
+        { army: bodyOf(army), pal, pose: 'run', hat, hatCol, rifle: true },
+      ];
+      const list = [];
+      const n = Math.round(inf.n * 0.7);
+      for (let i = 0; i < n; i++) {
+        // loose groups rather than a line
+        const g = Math.floor(i / 5);
+        const gx = inf.x0 + ((g * 0.37 + W3.hash(C.seed + g * 3.3)) % 1) * (inf.x1 - inf.x0);
+        const gz = inf.z0 + W3.hash(C.seed + g * 5.1) * (inf.z1 - inf.z0);
+        let x = gx + (R0() - 0.5) * 9, z = gz + (R0() - 0.5) * 7;
+        if (lay.river && Math.abs(z - lay.river.z) < 25) z = lay.river.z + 26 + R0() * 6;
+        if (inf.onBridge) {
+          x = 16 + R0() * 8;
+          z = -20 - i * 3.2;
+        }
+        const heading = inf.heading + (R0() - 0.5) * 0.35;
+        const run = R0() < (inf.gait === 'run' ? 1 : 0.2);
+        const speed = inf.slow ? 0.5 : run ? 3.0 + R0() * 0.6 : 1.3 + R0() * 0.3;
+        const x0 = x, z0 = z;
+        list.push({
+          x, z, heading, speed, phase: R0(), v: run ? 1 : 0, s: 0.95 + R0() * 0.1,
+          fn: (t, out) => {
+            const d = speed * t;
+            out.x = x0 + Math.sin(heading) * d;
+            out.z = z0 + Math.cos(heading) * d;
+            out.y = inf.onBridge ? S.bridgeY || 0 : hgt(out.x, out.z) - 0.02;
+            out.heading = heading;
+          },
+        });
+        if (R0() < 0.22) S.shooters.push({ at: (t) => [x0 + Math.sin(heading) * speed * t + Math.sin(heading) * 0.9, hgt(x0 + Math.sin(heading) * speed * t, z0 + Math.cos(heading) * speed * t) + 1.35, z0 + Math.cos(heading) * speed * t + Math.cos(heading) * 0.9], rate: 1.2 + R0(), duty: 0.35, size: 0.8, phase: R0() * 5, seed: i, lightW: 0.5 });
+      }
+      const camZ = 0;
+      W3.walkers(world, V, list.filter((q) => Math.abs(q.z - camZ) < 30), { shadows: true, frames: 6 });
+      W3.walkers(world, V, list.filter((q) => Math.abs(q.z - camZ) >= 30), { shadows: false, frames: 6 });
+      // the fallen
+      const fallen = [];
+      for (let i = 0; i < (lay.column ? 7 : 4); i++) {
+        const x = inf.x0 + R0() * (inf.x1 - inf.x0), z = inf.z0 + R0() * (inf.z1 - inf.z0) * 1.4;
+        if (lay.river && Math.abs(z - lay.river.z) < 25) continue;
+        fallen.push({ x, y: hgt(x, z) + 0.02, z, heading: R0() * 6.28, v: 0 });
+      }
+      if (fallen.length) W3.crowd(world, [{ army: bodyOf(C.def), pal: palOf(C.def), pose: 'prone', t: 0.3, hat: palOf(C.def).helmet, hatCol: palOf(C.def).helmetCol }], fallen, { shadows: true });
+    } else if (inf && !W3.peopleReady()) {
+      const list = [];
+      for (let i = 0; i < 26; i++) list.push({ x: inf.x0 + R0() * (inf.x1 - inf.x0), z: inf.z0 + R0() * (inf.z1 - inf.z0), dir: Math.sin(inf.heading) >= 0 ? 1 : -1, speed: 1.4, phase: R0(), scale: 1 });
+      W3.soldiers(world, TROOP[C.p.side] || 'soldier_de', 'march', list, { rim: '#ffa060' });
+    }
+    // soldiers near the camera: full figures with rifles
+    if (lay.near && W3.peopleReady()) {
+      const nearArmy = lay.defenders ? C.def : army;
+      const npal = palOf(nearArmy);
+      const list = lay.near.map((q, i) => ({ x: q.x, z: q.z, heading: q.hd, speed: q.speed || 0, phase: R0(), pose: q.pose, y: q.y || 0, scale: 1 }));
+      W3.people(world, bodyOf(nearArmy), 'stand', list, { pal: npal });
+      for (const q of lay.near)
+        if (q.pose === 'aim' || q.pose === 'kneel' || q.pose === 'prone') {
+          const up = q.pose === 'aim' ? 1.45 : q.pose === 'kneel' ? 1.0 : 0.35;
+          const x = q.x + Math.sin(q.hd) * 1.1, z = q.z + Math.cos(q.hd) * 1.1;
+          S.shooters.push({ x, y: hgt(q.x, q.z) + up + (q.y || 0), z, rate: 0.9 + R0() * 0.6, duty: 0.5, size: 1.1, phase: R0() * 3, seed: 90 + x, fwd: [Math.sin(q.hd) * 3, 0.8, Math.cos(q.hd) * 3], lightW: 0.12 });
+        }
+    }
+    // sandbags along the trench
+    if (lay.sandbags) {
+      const sb = new T.CapsuleGeometry(0.28, 0.55, 3, 8);
+      sb.rotateZ(Math.PI / 2);
+      sb.scale(1, 0.62, 1);
+      const n = Math.floor((lay.sandbags.x1 - lay.sandbags.x0) / 0.8) * 2 + 4;
+      const im = new T.InstancedMesh(sb, new T.MeshStandardMaterial({ color: C.env === 'desert' ? '#8a7a5a' : C.snowy ? '#8a8a84' : '#5a5040', roughness: 1 }), n);
+      const m4 = new T.Matrix4();
+      const cc = new T.Color();
+      let k = 0;
+      // bags of uneven fill, laid by hand: a little crooked, some darker with wet or dirt
+      for (let row = 0; row < 2; row++)
+        for (let x = lay.sandbags.x0 + (row % 2) * 0.4; x < lay.sandbags.x1 && k < n; x += 0.8 + W3.hash(x * 7.3 + row) * 0.08) {
+          const h1 = W3.hash(x * 3.1 + row * 1.7), h2 = W3.hash(x * 5.3 + row * 2.9);
+          const z = lay.sandbags.z + (h1 - 0.5) * 0.14 - row * 0.05;
+          const sc = 0.9 + h2 * 0.2;
+          m4.compose(new T.Vector3(x, hgt(x, z) + 0.1 + row * 0.28, z), new T.Quaternion().setFromEuler(new T.Euler((h2 - 0.5) * 0.12, (h1 - 0.5) * 0.3, (W3.hash(x * 9.1) - 0.5) * 0.14)), new T.Vector3(sc, 0.85 + h1 * 0.3, 0.9 + h2 * 0.25));
+          im.setMatrixAt(k, m4);
+          const v = 0.7 + W3.hash(x * 11.7 + row) * 0.45;
+          im.setColorAt(k++, cc.setRGB(v, v * 0.97, v * 0.92));
+        }
+      im.count = k;
+      im.castShadow = im.receiveShadow = true;
+      world.scene.add(im);
+    }
+    // tanks
+    const ttype = tankFor(army, C.year);
+    const tcol = tankCol(army, C.env === 'snow' || C.snowy ? 'snow' : C.env, C.year);
+    for (const q of lay.tanks || []) {
+      const tk = W3.tank(ttype, tcol);
+      tk.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+      world.scene.add(tk);
+      const v = { obj: tk, x0: q.x, z0: q.z, hd: q.hd, speed: q.speed, fireT: 1.5 + R0() * 3, fireEvery: 3.5 + R0() * 2 };
+      S.tanks.push(v);
+    }
+    // a column on the road: trucks, tanks, wrecks
+    if (lay.column && lay.road) {
+      const road = lay.road;
+      const along = (s) => {
+        // point at arc length s along the road polyline
+        let acc = 0;
+        for (let i = 0; i < road.length - 1; i++) {
+          const [ax, az] = road[i], [bx, bz] = road[i + 1];
+          const l = Math.hypot(bx - ax, bz - az);
+          if (s <= acc + l || i === road.length - 2) {
+            const k = clamp((s - acc) / l, 0, 1.4);
+            return { x: ax + (bx - ax) * k, z: az + (bz - az) * k, hd: Math.atan2(bx - ax, bz - az) };
+          }
+          acc += l;
+        }
+        return { x: road[0][0], z: road[0][1], hd: 0 };
+      };
+      S.along = along;
+      const colArmy = lay.wrecked ? C.def : army;
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const s0 = 118 + i * 21 + R0() * 6;
+        const wreck = lay.wrecked && R0() < 0.75;
+        const isTank = C.units.includes('tanks') && (i % 3 === 1);
+        const obj = isTank ? W3.tank(tankFor(colArmy, C.year), wreck ? '#1e1c1a' : tankCol(colArmy, C.snowy ? 'snow' : C.env, C.year)) : W3.truck();
+        obj.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+        if (wreck) obj.traverse((m) => m.isMesh && m.material && m.material.color && (m.material = m.material.clone(), m.material.color.multiplyScalar(0.35), m.material.roughness = 1));
+        world.scene.add(obj);
+        const speed = wreck ? 0 : C.night ? 1.2 : 2.6;
+        S.tanks.push({ obj, along: true, s0, speed, wreck, jitter: (R0() - 0.5) * 0.4, fireT: 1e9 });
+        if (wreck && R0() < 0.6) {
+          const pt = along(s0);
+          S.fires = S.fires || [];
+          S.smokes = S.smokes || [];
+          S.fires.push({ x: pt.x, y: hgt(pt.x, pt.z) + 1.4, z: pt.z, size: 2.2 + R0() * 1.6, inten: 1 });
+          S.smokes.push({ x: pt.x, y: hgt(pt.x, pt.z) + 3, z: pt.z, size: 6, rise: 80, lit: 0.9, dark: 0.03, alpha: 0.9, life: 11 });
+        }
+      }
+      // men walking beside the column
+      if (W3.peopleReady() && !lay.wrecked) {
+        const V = [{ army: bodyOf(colArmy), pal: palOf(colArmy), pose: 'march', hat: palOf(colArmy).helmet, hatCol: palOf(colArmy).helmetCol, rifle: true }];
+        const list = [];
+        for (let i = 0; i < 18; i++) {
+          const s0 = 110 + i * 7 + R0() * 3, side = i % 2 ? 1 : -1;
+          list.push({ x: 0, z: 0, v: 0, phase: R0(), speed: 1, fn: (t, out) => { const q = along(s0 + t * (C.night ? 1.2 : 1.35)); out.x = q.x + Math.cos(q.hd) * side * 4.2; out.z = q.z - Math.sin(q.hd) * side * 4.2; out.y = hgt(out.x, out.z); out.heading = q.hd; } });
+        }
+        W3.walkers(world, V, list, { shadows: true });
+      }
+    }
+    world.on((t) => {
+      for (const v of S.tanks) {
+        let x, z, hd;
+        if (v.along) {
+          const q = S.along(v.s0 + v.speed * t);
+          x = q.x;
+          z = q.z;
+          hd = q.hd + (v.jitter || 0);
+        } else {
+          hd = v.hd;
+          x = v.x0 + Math.sin(hd) * v.speed * t;
+          z = v.z0 + Math.cos(hd) * v.speed * t;
+        }
+        const y = v.onBridge ? S.bridgeY : hgt(x, z);
+        v.obj.position.set(x, y + 0.02, z);
+        // tank forward is +x: yaw so +x points along the heading
+        const yaw = hd - Math.PI / 2;
+        const fx = Math.sin(hd), fz = Math.cos(hd);
+        const hA = hgt(x + fx * 3, z + fz * 3), hB = hgt(x - fx * 3, z - fz * 3);
+        const hL = hgt(x - fz * 1.5, z + fx * 1.5), hR = hgt(x + fz * 1.5, z - fx * 1.5);
+        v.obj.rotation.set(0, 0, 0);
+        v.obj.rotateY(yaw);
+        v.obj.rotateZ(Math.atan2(hA - hB, 6));
+        v.obj.rotateX(Math.atan2(hL - hR, 3) * 0.8);
+        const tur = v.obj.userData.turret;
+        if (tur) {
+          const since = ((t - v.fireT) % v.fireEvery + v.fireEvery) % v.fireEvery;
+          tur.rotation.y = Math.sin(t * 0.25 + v.x0) * 0.12;
+          tur.position.x = (tur.userData.x0 == null ? (tur.userData.x0 = tur.position.x) : tur.userData.x0) - (t > v.fireT && since < 0.25 ? 0.18 * (1 - since / 0.25) : 0);
+        }
+        v.obj.updateMatrixWorld(true);
+      }
+    });
+    // tank guns: flash and a puff at the muzzle when they fire
+    const gunners = S.tanks.filter((v) => !v.wreck && v.fireT < 1e8);
+    if (gunners.length) {
+      const P = new T.Vector3();
+      S.shooters.push(...gunners.map((v, i) => ({
+        at: () => {
+          const tur = v.obj.userData.turret;
+          const mz = v.obj.userData.muzzle || [4.5, 0.5, 0];
+          P.set(mz[0], mz[1], mz[2]);
+          tur.localToWorld(P);
+          return [P.x, P.y, P.z];
+        },
+        rate: 1 / v.fireEvery,
+        phase: (-v.fireT / v.fireEvery) % 1 + 1,
+        duty: 1,
+        len: 0.06,
+        size: 3.5,
+        lightW: 0.6,
+        seed: i,
+      })));
+    }
+  }
+
+  /* ---------------------------------------------------------------- fire, smoke, bursts, weather */
+  function effects(C, S, lay, L, sunDir) {
+    const world = S.world, R0 = S.R0, T = W3.T();
+    const hgt = (x, z) => world.height(x, z);
+    const fires = S.fires || [], smokes = S.smokes || [];
+    const kind = S.groundKind === 'snow' ? 'snow' : S.groundKind === 'sand' ? 'sand' : S.groundKind === 'mud' ? 'mud' : S.groundKind === 'rubble' ? 'rubble' : 'earth';
+    const A = lay.blastArea;
+    // burning wrecks in the middle distance
+    const nW = C.env === 'city' ? 1 : 2;
+    for (let i = 0; i < nW; i++) {
+      const x = (R0() - 0.5) * 160, z = -70 - R0() * 90;
+      if (lay.river && Math.abs(z - lay.river.z) < 28) continue;
+      if (lay.avoid && lay.avoid(x, z)) continue;
+      const wr = W3.tank(tankFor(C.def, C.year), '#1a1a18');
+      wr.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+      wr.position.set(x, hgt(x, z) - 0.25, z);
+      wr.rotation.set((R0() - 0.5) * 0.12, R0() * 6.28, (R0() - 0.5) * 0.12);
+      if (wr.userData.turret) wr.userData.turret.rotation.y = (R0() - 0.5) * 2;
+      world.scene.add(wr);
+      fires.push({ x, y: hgt(x, z) + 1.6, z, size: 2.2 + R0() * 1.2, inten: C.night ? 0.4 : 0.35, wide: 1.4 });
+      smokes.push({ x, y: hgt(x, z) + 3, z, size: 6, rise: 90, lit: 0.9, dark: 0.025, alpha: 0.9, life: 11 });
+    }
+    // columns of smoke on the horizon
+    for (let i = 0; i < 4; i++) {
+      const x = -300 + i * 190 + R0() * 80, z = (lay.farZ || -180) - 60 - R0() * 180;
+      smokes.push({ x, y: hgt(x, z) + 2, z, size: 30 + R0() * 16, rise: 150 + R0() * 80, lit: C.night ? 1.2 : C.time === 'day' ? 0.15 : 0.45, dark: C.env === 'desert' ? 0.06 : 0.035, alpha: 0.9, life: 22 });
+      if (C.night || R0() < 0.5) fires.push({ x, y: hgt(x, z) - 0.6, z, size: 3.5 + R0() * 2, inten: C.night ? 0.24 : 0.12, wide: 3.2 });
+    }
+    if (C.env === 'city' && S.street) {
+      for (const f of S.street.fires.slice(0, 6)) fires.push({ x: f.x, y: hgt(f.x, f.z) + f.y, z: f.z, size: f.size, inten: 1 });
+      for (const s of S.street.smokes.slice(0, 5)) smokes.push({ x: s.x, y: s.y, z: s.z, size: 10, rise: 120, lit: C.night ? 1 : 0.4, dark: 0.03, alpha: 0.85, life: 16 });
+      // fire in a few windows
+      const wins = S.street.windows.filter((w) => w.z < -15 && w.z > -140 && w.y > 4);
+      for (let i = 0; i < Math.min(wins.length, C.night ? 7 : 3); i++) {
+        const w = wins[Math.floor(R0() * wins.length)];
+        fires.push({ x: w.x + w.side * 0.8, y: w.y - w.h * 0.4, z: w.z, size: 1.2 + R0() * 0.8, inten: 1.1 });
+      }
+    }
+    while (fires.length < 2) fires.push({ x: -250 + fires.length * 500, y: -2, z: -420, size: 5, inten: 0.6 });
+    // in the streets the fires are the light: burning ground floors along the way
+    if (C.env === 'city' && S.street) {
+      const w = S.street.width || 20;
+      for (const [zz, sd] of [[-24, -1], [-52, 1], [-88, -1]]) fires.push({ x: sd * (w * 0.5 - 1.2), y: hgt(sd * (w * 0.5 - 1.2), zz) + 0.4, z: zz, size: 2.6, inten: 1.1, near: true });
+    }
+    W3.fires(world, fires.sort((a, b) => (b.near ? 1 : 0) - (a.near ? 1 : 0)), { power: C.night ? 55 : 22, lights: 2, glow: 0.3, inOrder: C.env === 'city', fogFade: 0.75 });
+    if (smokes.length) W3.smoke(world, smokes, { per: 28, wind: [2.5 * S.dir, 0, -1.2] });
+    // drifting smoke and dust over the ground
+    if (C.weather === 'smoke' || C.weather === 'dust' || C.env === 'city' || C.night) W3.haze(world, { count: 30, x0: -160, x1: 160, z0: A.z1, z1: A.z0 + 10, color: C.weather === 'dust' ? '#8a7a62' : C.night ? '#2a2a30' : '#5a5650', alpha: C.weather === 'dust' ? 0.3 : 0.22, size: 30, wind: 1.6 * S.dir });
+    if (C.weather === 'fog') W3.haze(world, { count: 26, x0: -140, x1: 140, z0: -140, z1: -20, color: C.night ? '#20242a' : '#8a9096', alpha: 0.22, size: 34, wind: 0.6 });
+    // shell bursts through the shot
+    const booms = [];
+    const nB = lay.barrage ? 16 : C.env === 'city' ? 6 : 8;
+    const dur = C.dur || 10;
+    for (let i = 0; i < nB; i++) {
+      const x = A.x0 + R0() * (A.x1 - A.x0), z = A.z0 + R0() * (A.z1 - A.z0);
+      if (lay.river && Math.abs(z - lay.river.z) < 22) continue;
+      booms.push({ t: 0.4 + (i / nB) * (dur - 1) + R0() * 0.6, x, y: hgt(x, z), z, size: 5 + R0() * 6, kind });
+    }
+    if (lay.river) for (let i = 0; i < 4; i++) booms.push({ t: 1 + i * (dur / 4.5) + R0(), x: -60 + R0() * 120, y: 0, z: lay.river.z + (R0() - 0.5) * 30, size: 5, kind: 'water' });
+    W3.blasts(world, booms, { power: C.night ? 45 : 16, wind: [2 * S.dir, 0, -0.5] });
+    // small arms, tank guns and the barrage share one flash light
+    // tracers: outgoing from the defenders, incoming at the attackers
+    const tr = [];
+    const nT = C.night ? 6 : C.env === 'city' ? 3 : 2;
+    for (let i = 0; i < nT; i++) {
+      const from = lay.outgoing ? [-12 + R0() * 24, 1.2, -3] : [(R0() - 0.5) * 200, 1.2 + R0() * 2, (lay.enemyZ || -150) - R0() * 40];
+      const to = lay.outgoing ? [(R0() - 0.5) * 160, 0.5, -90 - R0() * 80] : [(R0() - 0.5) * 60, 1 + R0() * 2, -10 - R0() * 30];
+      const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+      const l = Math.hypot(d[0], d[1], d[2]);
+      tr.push({ from, dir: [d[0] / l, d[1] / l, d[2] / l], speed: 260, rate: 7 + R0() * 5, burst: [0.8 + R0(), 1 + R0() * 2], phase: R0() * 4, color: C.att === 'de' || C.def === 'de' ? (i % 2 ? '#ffd070' : '#ff9a50') : i % 2 ? '#ff6a4a' : '#a0ff90', life: l / 260, len: 11 });
+    }
+    if (tr.length) W3.streaks(world, tr);
+    // night: flares hanging over the field, searchlights for the great barrage
+    if (!C.night) world.scene.add(new T.PointLight('#ffffff', 0, 0, 2));
+    if (C.night) {
+      const fl = [];
+      for (let i = 0; i < 3; i++) fl.push({ t0: -3 + i * (dur / 2.6), x: -50 + R0() * 100, z: -45 - R0() * 55, y0: 62 + R0() * 18, fall: 2.2 });
+      W3.flares(world, fl, { power: S.groundKind === 'snow' ? 3500 : S.groundKind === 'sand' ? 4500 : 7000, lights: 1, halo: 15, haloA: 0.26, core: 2.6, trail: true, fogFade: 0.4, wind: [1.4 * S.dir, 0, -0.4] });
+    }
+    if (lay.barrage) {
+      W3.beams(world, [0, 1, 2, 3, 4].map((i) => ({ x: -160 + i * 80, y: 0, z: 60, az: 0.12 * (i - 2), el: 0.42 + 0.06 * (i % 2), sweep: 0.05, speed: 0.08, len: 1600, r: 30, phase: i })), { amount: 0.16, glow: false });
+      // the gun line behind us lights the sky and the backs of the men
+      for (let i = 0; i < 24; i++) S.shooters.push({ x: -300 + i * 26, y: 2, z: 60 + R0() * 40, rate: 0.8 + R0() * 0.5, duty: 0.8, size: 5, phase: R0() * 3, len: 0.12, seed: i, lightW: 4, fwd: [0, 14, 0] });
+    }
+    W3.muzzle(world, S.shooters.length ? S.shooters : [{ x: 0, y: -50, z: 0, duty: 0 }], { power: lay.barrage ? 260 : C.night ? 40 : 18 });
+    // river, boats, far bank
+    if (lay.river) river(C, S, lay, L, sunDir);
+    // weather
+    if (C.snowFall) W3.precip(world, { kind: 'snow', count: 2600, box: 70, wind: 1.5 });
+    if (C.weather === 'rain' || (C.env === 'jungle' && C.weather !== 'dust')) W3.precip(world, { kind: 'rain', count: 2400, box: 60 });
+  }
+
+  function river(C, S, lay, L, sunDir) {
+    const world = S.world, R0 = S.R0, T = W3.T();
+    const rz = lay.river.z;
+    W3.water(world, null, { rect: [0, rz, 3000, lay.river.w + 20], y: -1.4, flow: [0.3, 0], rain: C.weather === 'rain', deep: '#0a0c0c', sunDir, bright: C.night ? 0.8 : 1 });
+    // reeds along the near bank
+    W3.tufts(world, { seed: C.seed + 11, dry: C.month >= 10 || C.month <= 3, count: 700, x0: -140, x1: 140, z0: rz - 40, z1: rz - 22, density: 0.7, size: 1.2 });
+    W3.tufts(world, { seed: C.seed + 12, dry: C.month >= 10 || C.month <= 3, count: 300, x0: -140, x1: 140, z0: rz + 20, z1: rz + 30, density: 0.7, size: 1.1, avoid: (x) => Math.abs(x) < 30 });
+    if (lay.boats) {
+      // assault boats pushing across, men crouched in them
+      const boats = [];
+      for (let i = 0; i < 5; i++) boats.push({ x: -50 + i * 24 + R0() * 8, z: rz + 14 - R0() * 6, speed: 0.9 + R0() * 0.5 });
+      const bm = new T.MeshStandardMaterial({ color: '#34362c', roughness: 0.8 });
+      // a flat-bottomed assault boat: the bow narrows and rakes up out of the water
+      const bgeo = new T.BoxGeometry(5.2, 0.7, 1.7, 8, 1, 2);
+      const bp = bgeo.attributes.position;
+      for (let i = 0; i < bp.count; i++) {
+        let x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i);
+        if (x > 1.1) {
+          const k = (x - 1.1) / 1.5;
+          z *= 1 - 0.6 * k;
+          if (y < 0) y += 0.34 * k;
+          else y += 0.06 * k;
+        }
+        if (x < -2.4) z *= 0.94;
+        bp.setXYZ(i, x, y, z);
+      }
+      bgeo.computeVertexNormals();
+      const crew = [];
+      for (const b of boats) {
+        const m = new T.Mesh(bgeo, bm);
+        m.castShadow = true;
+        world.scene.add(m);
+        world.on((t) => {
+          const z = b.z - b.speed * t;
+          m.position.set(b.x, -1.2 + Math.sin(t * 1.3 + b.x) * 0.05, z);
+          m.rotation.set(0, Math.PI / 2 + Math.sin(t * 0.6 + b.x) * 0.05, Math.sin(t * 1.1 + b.x) * 0.02);
+        });
+        for (let k = 0; k < 4; k++) crew.push({ b, dx: (k % 2 - 0.5) * 0.7, dz: -1.6 + k * 1.05 });
+      }
+      if (W3.peopleReady()) {
+        const pal = palOf(C.att);
+        W3.walkers(world, [{ army: bodyOf(C.att), pal, pose: 'kneel', hat: pal.helmet, hatCol: pal.helmetCol, rifle: true, still: true, t: 0.3 }], crew.map((c) => ({ x: 0, z: 0, v: 0, fn: (t, out) => { out.x = c.b.x + c.dx; out.z = c.b.z - c.b.speed * t + c.dz; out.y = -1.25; out.heading = Math.PI; out.moving = 0; } })), { shadows: true });
+      }
+    }
+    // the far bank: a tree line, a town or a fortress
+    if (lay.farTown || lay.fortress) {
+      const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+      for (let i = 0; i < (lay.fortress ? 5 : 9); i++) {
+        const x = -220 + i * (lay.fortress ? 90 : 50) + R0() * 20, z = rz - 36 - R0() * 30;
+        const sh = W3.ruinShell(lay.fortress ? { w: 70, d: 16, floors: 2, fh: 4, gh: 4.5, dmg: 0.55, mat: 'brick', brickTint: '#7a5040', arch: true, bay: 3.6, parapet: 1.5 } : { w: 10 + R0() * 10, d: 10, floors: 2 + Math.floor(R0() * 3), fh: 3.2, gh: 3.6, dmg: 0.4 + R0() * 0.4, mat: R0() < 0.5 ? 'plaster' : 'brick', tint: '#a8a092' }, C.seed + i * 7);
+        const mtx = new T.Matrix4().makeRotationY((R0() - 0.5) * 0.2).setPosition(x, world.height(x, z) - 0.3, z);
+        addShell(world, sh, mtx, M);
+        if (R0() < 0.5) {
+          S.extraFires = true;
+        }
+      }
+    }
+    if (lay.bridgeAt) bridge(C, S, lay);
+  }
+  /* a steel arch railway bridge with stone towers (Remagen) */
+  function bridge(C, S, lay) {
+    const world = S.world, T = W3.T();
+    const bx = lay.bridgeAt.x, rz = lay.river.z;
+    const steel = new T.MeshStandardMaterial({ color: '#2e302e', roughness: 0.7, metalness: 0.5 });
+    const stone = world.ruinM ? world.ruinM.stone : new T.MeshStandardMaterial({ color: '#8a8478', roughness: 0.9 });
+    const g = [];
+    const zN = rz + 34, zF = rz - 60;
+    const deckY = 5.2;
+    S.bridgeY = deckY + 0.3;
+    // deck and girders
+    const deck = new T.BoxGeometry(9, 0.6, zN - zF);
+    deck.translate(bx, deckY, (zN + zF) / 2);
+    g.push(deck);
+    for (const s of [-1, 1]) {
+      const rail = new T.BoxGeometry(0.4, 1.4, zN - zF);
+      rail.translate(bx + s * 4.3, deckY + 0.9, (zN + zF) / 2);
+      g.push(rail);
+      // the arch
+      const n = 24;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI, a1 = ((i + 1) / n) * Math.PI;
+        const zc = (zN + zF) / 2, R = (zN - zF) / 2;
+        const p0 = new T.Vector3(bx + s * 4.3, deckY + Math.sin(a0) * 18, zc + Math.cos(a0) * R);
+        const p1 = new T.Vector3(bx + s * 4.3, deckY + Math.sin(a1) * 18, zc + Math.cos(a1) * R);
+        const len = p0.distanceTo(p1);
+        const b = new T.BoxGeometry(0.7, 0.9, len);
+        b.lookAt(p1.clone().sub(p0));
+        b.translate((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2);
+        g.push(b);
+        if (i % 2 === 0) {
+          const hgt = Math.sin(a0) * 18;
+          const v = new T.BoxGeometry(0.25, hgt, 0.25);
+          v.translate(bx + s * 4.3, deckY + hgt / 2, zc + Math.cos(a0) * R);
+          g.push(v);
+        }
+      }
+    }
+    const bm = new T.Mesh(W3.mergeColor(g, () => '#ffffff'), steel);
+    bm.castShadow = bm.receiveShadow = true;
+    world.scene.add(bm);
+    // towers at the near bank
+    for (const s of [-1, 1]) {
+      const tw = new T.Mesh(new T.BoxGeometry(5, 16, 6), stone);
+      tw.position.set(bx + s * 7.5, 8, zN + 2);
+      tw.castShadow = tw.receiveShadow = true;
+      world.scene.add(tw);
+      const roof = new T.Mesh(new T.ConeGeometry(4.2, 5, 4), new T.MeshStandardMaterial({ color: '#2a2a2c', roughness: 0.8 }));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.set(bx + s * 7.5, 18.5, zN + 2);
+      world.scene.add(roof);
+    }
+    // an approach embankment
+    const emb = new T.Mesh(new T.BoxGeometry(12, deckY, 60), new T.MeshStandardMaterial({ color: '#4a463e', roughness: 1 }));
+    emb.position.set(bx, deckY / 2 - 0.3, zN + 30);
+    emb.receiveShadow = true;
+    world.scene.add(emb);
+    for (const v of S.tanks) v.onBridge = true;
+  }
+
   K.battle = function (scene, film) {
     return use3D() ? battle3d(scene, film) : flat.battle(scene, film);
   };
   NF.KITS3D.battle = battle3d;
+  NF.KITS3D.lib = { lookFor, gradeFor, camKeys, palOf, bodyOf, tankFor, tankCol, addShell, telegraph };
 })();
 
 /* ------------------------------------------------------------------ naval (3D) */
@@ -1167,148 +1982,435 @@
   const flat = K.__flatLanding || K.landing;
   K.__flatLanding = flat;
   const use3D = () => W3.available() && !NF.force2D && W3.ocean;
+  /* From the surf, or along the sand: the beach as the men saw it — landing craft grounding with
+     their ramps down, men wading waist-deep toward obstacles, the bluff, the cliffs or the palms
+     where the fire comes from, smoke rolling along the waterline. Quiet landings are shot along the
+     beach with the fleet on the horizon. */
   const BEACH = {
-    normandy: { sand: ['#6e6658', '#4e483e'], bluff: 22, army: 'us', obstacles: 'hedgehog', palms: 0, sky: 'overcast' },
-    dieppe: { sand: ['#5a5650', '#3e3a36'], bluff: 30, army: 'uk', obstacles: 'wire', palms: 0, sky: 'dawn', cliffs: true },
-    sicily: { sand: ['#8a7658', '#6a5a44'], bluff: 14, army: 'us', obstacles: 'none', palms: 0, sky: 'dawn', houses: true },
-    salerno: { sand: ['#7e6c54', '#5e5040'], bluff: 16, army: 'us', obstacles: 'wire', palms: 0, sky: 'dawn', houses: true, hills: true },
-    anzio: { sand: ['#7a6a54', '#5a4e40'], bluff: 8, army: 'uk', obstacles: 'none', palms: 0, sky: 'overcast', hills: true },
-    'north-africa': { sand: ['#9a8462', '#7a6a4e'], bluff: 6, army: 'us', obstacles: 'none', palms: 0.2, sky: 'dawn', houses: true },
-    atoll: { sand: ['#b8ae98', '#9a9080'], bluff: 2, army: 'us', obstacles: 'logs', palms: 1, sky: 'tropic' },
-    volcanic: { sand: ['#24221f', '#161412'], bluff: 6, army: 'us', obstacles: 'none', palms: 0, sky: 'overcast', volcano: true },
-    'jungle-coast': { sand: ['#6a6048', '#4a4436'], bluff: 4, army: 'us', obstacles: 'none', palms: 1, sky: 'tropic', jungle: true },
+    normandy: { kind: 'beach', sand: ['#7e7462', '#6a6052', '#3e362c'], profile: 'bluff', bluff: 28, army: 'us', obstacles: 'hedgehog', sky: 'overcast', bunkers: 4, shingle: true },
+    dieppe: { kind: 'rock', sand: ['#76726a', '#625e58', '#3a3632'], profile: 'shingle', bluff: 6, army: 'uk', obstacles: 'wire', sky: 'dawn', town: true, cliffs: true, tanks: true, bunkers: 3 },
+    'north-africa': { kind: 'beach', sand: ['#a48e6a', '#8e7a5c', '#5e5040'], profile: 'dunes', bluff: 6, army: 'us', obstacles: 'none', palms: 0.3, houses: 'white', sky: 'dawn' },
+    sicily: { kind: 'beach', sand: ['#9e8866', '#887456', '#5a4c3c'], profile: 'dunes', bluff: 9, army: 'us', obstacles: 'none', houses: 'med', sky: 'dawn', hills: true, bunkers: 1 },
+    salerno: { kind: 'beach', sand: ['#927e60', '#7a6a52', '#4e4436'], profile: 'dunes', bluff: 7, army: 'us', obstacles: 'wire', houses: 'med', sky: 'dawn', mountains: true, bunkers: 2 },
+    anzio: { kind: 'beach', sand: ['#8e7e64', '#766852', '#4a4034'], profile: 'dunes', bluff: 5, army: 'uk', obstacles: 'none', sky: 'overcast', pines: true },
+    atoll: { kind: 'beach', sand: ['#aaa08a', '#948a76', '#5e5646'], profile: 'flat', bluff: 2.5, army: 'us', obstacles: 'logs', palms: 1, sky: 'tropic', reef: true, seawall: true, lvt: true, bunkers: 2 },
+    volcanic: { kind: 'sand', sand: ['#343230', '#262422', '#141210'], profile: 'terraces', bluff: 10, army: 'us', obstacles: 'none', sky: 'overcast', volcano: true, lvt: true, bunkers: 2 },
+    'jungle-coast': { kind: 'beach', sand: ['#7a705a', '#665e4c', '#403a30'], profile: 'flat', bluff: 3, army: 'us', obstacles: 'none', palms: 1, jungle: true, sky: 'tropic' },
   };
   function landing3d(scene, film) {
+    const lib = NF.KITS3D.lib;
     const p = scene.params || {};
     const beachK = BEACH[p.beach] ? p.beach : 'normandy';
     const B = BEACH[beachK];
     const time = p.time || 'dawn';
-    const txt = JSON.stringify(scene.caption || '').toLowerCase();
-    const army = /british|canad|commonwealth|gold|juno|sword|dieppe/.test(txt) ? 'uk' : /japan/.test(txt) ? 'jp' : /soviet|red army/.test(txt) ? 'su' : B.army;
+    const txt = JSON.stringify([scene.caption || '', (scene.lines || []).map((l) => l.en)]).toLowerCase();
+    const army = beachK === 'normandy' ? 'us' : /british|canad|commonwealth|dieppe/.test(txt) ? 'uk' : B.army;
+    const quiet = /unopposed|silent|surprised|flee/.test(txt);
+    const heavy = !quiet && /cut down|dead|wade hundreds|tunnels|waiting|storm|counter-attack|casualties/.test(txt);
+    const macarthur = /macarthur wades/.test(txt);
+    const month = +((film.id || '').slice(5, 7)) || 6;
     const seed = NF.seedOf(film.id + beachK + time + txt);
     const key = 'landing|' + film.id + '|' + seed;
-    const build = () => {
-      const T = W3.T();
-      const R0 = W3.rng(seed);
-      const skyName = time === 'dawn' ? (B.sky === 'tropic' ? 'dawn' : 'dawn') : B.sky === 'tropic' ? 'tropic' : 'overcast';
-      const S = W3.SKY[skyName];
-      const fogCol = time === 'dawn' ? '#5a4a4a' : B.sky === 'tropic' ? '#6a7470' : '#5a6068';
-      const world = new W3.World({ fov: 38, fog: fogCol, fogDensity: 0.0035, skyLight: S.mid, groundLight: '#1a1612', hemi: 0.7 });
-      const sunDir = time === 'dawn' ? [-0.4, 0.1, -1] : [0.4, 0.55, -0.7];
-      W3.skyDome(world, skyName, { sunDir, seed: seed % 97 });
-      world.sun(sunDir, time === 'dawn' ? '#ffb27a' : '#f0f0ea', time === 'dawn' ? 1.8 : 2.2, { shadows: true, extent: 140, tz: -140 });
-      W3.ocean(world, { amp: 0.45, size: 1400, seg: 380, lightDir: sunDir, lightCol: time === 'dawn' ? '#ffb070' : '#ffffff', deep: '#0c1a1c', hor: fogCol, top: S.mid, foam: 0.6 });
-      // beach rises from the waterline at z = -150
-      const shore = -150;
-      const hgt = (x, z) => {
-        const d = shore - z; // metres inland
-        if (d < 0) return -3 + d * 0.02;
-        let h = d * 0.04 + W3.fbm(x * 0.02, z * 0.02, 4) * 0.8 - 0.3;
-        if (d > 70) h += Math.min(B.bluff, (d - 70) * (B.cliffs ? 0.9 : 0.35)) * (0.8 + 0.4 * W3.fbm(x * 0.01 + 7, z * 0.01, 3));
-        if (B.hills && d > 150) h += (d - 150) * 0.25 * W3.fbm(x * 0.004, 3, 4);
-        if (B.volcano) {
-          const r = Math.hypot(x + 240, z + 520);
-          h += 150 * Math.exp(-Math.pow(r / 150, 2)) * (0.85 + 0.3 * W3.fbm(x * 0.03, z * 0.03, 3)) - (r < 30 ? (30 - r) * 0.8 : 0);
-        }
-        return h;
-      };
-      W3.terrain(world, { size: 2000, seg: 220, height: hgt, color: B.sand[0], color2: B.sand[1], bump: 0.8 });
-      world.height = (x, z) => Math.max(hgt(x, z), W3.seaHeight(x, z, 0, 0.45) * 0.2 - 0.2);
-      if (B.palms) W3.trees(world, { kind: 'palm', count: 260 * B.palms, seed, x0: -500, x1: 500, z0: -420, z1: -210, scale: 1.2 });
-      if (B.jungle) W3.trees(world, { kind: 'broadleaf', count: 400, seed: seed + 3, x0: -600, x1: 600, z0: -600, z1: -240, scale: 1.8 });
-      if (B.houses) {
-        const hm = new T.MeshStandardMaterial({ color: '#8a8070', roughness: 1 });
-        for (let i = 0; i < 40; i++) {
-          const x = -400 + R0() * 800, z = shore - 110 - R0() * 200;
-          const w = 8 + R0() * 8, hh = 6 + R0() * 8;
-          const b = W3.box(w, hh, 8 + R0() * 6, hm, x, hgt(x, z) + hh / 2, z);
-          world.scene.add(b);
-        }
-      }
-      // beach obstacles
-      if (B.obstacles === 'hedgehog') {
-        const om = new T.MeshStandardMaterial({ color: '#2a2622', roughness: 0.7, metalness: 0.5 });
-        for (let i = 0; i < 70; i++) {
-          const g = new T.Group();
-          for (let a = 0; a < 3; a++) {
-            const bar = W3.box(2.2, 0.18, 0.18, om);
-            bar.rotation.set(a === 0 ? 0 : 0.8, a * 1.05, a === 2 ? 0.8 : 0.3);
-            g.add(bar);
-          }
-          const x = -300 + R0() * 600, z = shore + 10 - R0() * 60;
-          g.position.set(x, Math.max(hgt(x, z), -0.8) + 0.7, z);
-          world.scene.add(g);
-        }
-      } else if (B.obstacles === 'logs' || B.obstacles === 'wire') {
-        const om = new T.MeshStandardMaterial({ color: '#2a2016', roughness: 1 });
-        for (let i = 0; i < 40; i++) {
-          const x = -300 + R0() * 600, z = shore - 20 - R0() * 40;
-          const post = W3.cyl(0.15, 0.2, 2.2, om, 6);
-          post.position.set(x, hgt(x, z) + 1, z);
-          post.rotation.z = (R0() - 0.5) * 0.4;
-          world.scene.add(post);
-        }
-      }
-      // landing craft coming in, troops wading and advancing
-      const boats = [];
-      for (let i = 0; i < 9; i++) boats.push({ type: 'lcvp', x: -130 + i * 34 + R0() * 10, z: -80 - R0() * 30 - (i % 3) * 18, heading: Math.PI / 2 - 0.02 + (R0() - 0.5) * 0.1, speed: 3.2 });
-      for (let i = 0; i < 4; i++) boats.push({ type: i % 2 ? 'destroyer' : 'lst', x: -400 + i * 260, z: 260 + R0() * 120, heading: 0, speed: 1 });
-      // lcvp heading: towards -z (shore)
-      for (const b of boats) if (b.type === 'lcvp') b.heading = Math.PI / 2;
-      const F = W3.fleet(world, boats.map((b) => Object.assign({}, b, { heading: b.type === 'lcvp' ? -Math.PI / 2 + Math.PI : b.heading })));
-      // simpler: rotate craft so bow points to the shore (-z): heading = PI/2 with our fleet convention (x forward)
-      F.forEach(({ s }) => {
-        if (s.type === 'lcvp') s.heading = Math.PI / 2;
-      });
-      W3.wakes(world, F);
-      if (W3.peopleReady()) {
-        const wading = [];
-        for (let i = 0; i < 36; i++) wading.push({ x: -150 + R0() * 300, z: shore + 30 - R0() * 40, heading: Math.PI, speed: 1.6, phase: R0(), pose: R0() < 0.15 ? 'run' : 'advance' });
-        W3.people(world, army, 'advance', wading);
-        const cover = [];
-        for (let i = 0; i < 10; i++) cover.push({ x: -120 + R0() * 240, z: shore - 20 - R0() * 30, heading: Math.PI, pose: i % 3 ? 'prone' : 'kneel', phase: R0() });
-        W3.people(world, army, 'kneel', cover);
-      }
-      // bombardment
-      const booms = [];
-      for (let i = 0; i < 10; i++) {
-        const x = -250 + R0() * 500, z = shore - 30 - R0() * 180;
-        booms.push({ t: 0.5 + i * 0.8 + R0() * 0.5, x, y: hgt(x, z), z, size: 6 + R0() * 8 });
-      }
-      W3.explosions(world, booms, { power: 20 });
-      const spl = [];
-      for (let i = 0; i < 8; i++) spl.push({ t: 0.8 + i * 0.9, x: -200 + R0() * 400, z: -20 - R0() * 110, size: 4 + R0() * 3 });
-      W3.splashes(world, spl);
-      W3.smoke(world, [0, 1, 2, 3].map((i) => ({ x: -220 + i * 150, y: hgt(-220 + i * 150, shore - 120), z: shore - 120 - R0() * 60, size: 26, rise: 160, lit: 0.3, dark: 0.05, alpha: 0.8, life: 18 })), { per: 20, wind: [6, 0, 1] });
-      W3.tracers(world, [
-        { from: [-80, B.bluff + 4, shore - 90], dir: [0.1, -0.15, 0.98], rate: 7, color: '#ffb060', speed: 180 },
-        { from: [120, B.bluff + 3, shore - 100], dir: [-0.15, -0.12, 0.98], rate: 6, color: '#ffb060', speed: 180 },
-      ]);
-      // camera: in the water behind a landing craft, low
-      world.camFn = (t, c) => {
-        const kk = world.dur ? Math.min(1, t / world.dur) : t / 8;
-        const e = kk * kk * (3 - 2 * kk);
-        const fl = world.flashAt(t);
-        const bob = W3.seaHeight(-10, 20, t, 0.45) * 0.5;
-        c.position.set(-12 + e * 6, 2.6 + bob + (W3.hash(Math.floor(t * 24)) - 0.5) * fl * 0.5, -62 - e * 18);
-        c.lookAt(10, 3 + B.bluff * 0.3, shore - 70);
-      };
-      return world;
-    };
+    const env = beachK === 'atoll' || beachK === 'jungle-coast' ? 'jungle' : beachK === 'north-africa' ? 'desert' : 'plains';
+    const weather = heavy ? 'smoke' : '';
+    const L0 = lib.lookFor(env, time, weather, month);
+    if (B.sky === 'overcast' && time !== 'night') {
+      Object.assign(L0, { sky: 'overcast', key: time === 'dawn' ? '#e8c8a8' : '#d8dce2', keyI: time === 'dawn' ? 1.9 : 1.8, hemiS: '#8a929c', hemi: 1.4, fog: time === 'dawn' ? '#6a6460' : '#6a7078' });
+      L0.skyO = time === 'dawn' ? { top: '#262a32', mid: '#4a4a52', hor: '#8a7466', cloud: '#3a3c42', cloudAmt: 0.85, sun: '' } : { top: '#2a3038', mid: '#4a525c', hor: '#747a82', cloud: '#3a4048', cloudAmt: 0.85, sun: '' };
+    }
+    L0.exposure = time === 'day' ? (B.sky === 'overcast' ? 1.5 : 1.12) : B.sky === 'overcast' ? 1.5 : 1.45;
+    if (time === 'day' && B.sky !== 'overcast') L0.keyI = 2.3;
+    L0.fogD = heavy ? 0.0042 : 0.0032;
+    let dur = 12;
+    const build = () => buildLanding({ B, beachK, time, army, quiet, heavy, macarthur, seed, L: L0, dur, month, txt, lib });
     let world = null;
+    const grade = lib.gradeFor(env, time, weather, L0);
+    grade.sat = beachK === 'atoll' || beachK === 'jungle-coast' ? 0.55 : 0.5;
     return {
       minDur: 7,
-      grade: { sat: 0.58, contrast: 1.15, bloom: 0.75, thresh: 0.52, htint: time === 'dawn' ? [0.04, 0.012, -0.02] : [0.012, 0.008, -0.006], stint: [0, 0.01, 0.024], ink: 0.14, exposure: 1.03 },
+      grade,
       cam: () => ({}),
-      post: (t) => ({ flash: world ? Math.min(0.18, world.flashAt(t) * 0.18) : 0 }),
+      post: (t) => ({ flash: world ? Math.min(0.18, world.flashAt(t) * 0.2) : 0 }),
       draw: (S, t, info) => {
+        if (info && info.dur) dur = info.dur;
         world = W3.cached(key, build);
         world.dur = info && info.dur;
+        const r = W3.renderer();
+        const e0 = r.toneMappingExposure;
+        r.toneMappingExposure = L0.exposure;
         const cv = world.render(t, S.pw, S.ph);
+        r.toneMappingExposure = e0;
         S.screen((g) => g.drawImage(cv, 0, 0, W, H));
       },
     };
   }
+
+  function buildLanding(C) {
+    const T = W3.T();
+    const { B, L, lib } = C;
+    const R0 = W3.rng(C.seed);
+    const hash = W3.hash;
+    const world = new W3.World({ fov: 36, fog: L.fog, fogDensity: L.fogD, skyLight: L.hemiS, groundLight: L.hemiG || '#2a2018', hemi: L.hemi });
+    world.camera.far = 6000;
+    const alongView = C.quiet || C.macarthur;
+    const cside0 = C.seed % 2 ? 1 : -1;
+    const sunDir = C.time === 'dawn' ? [0.85, 0.13, -0.55] : C.time === 'dusk' ? [-0.85, 0.12, -0.5] : alongView ? [-0.55 * cside0, 0.62, 0.4] : [0.55, 0.6, -0.35];
+    const skyMat = W3.skyDome(world, L.sky, Object.assign({ sunDir, seed: C.seed % 97, horizonFog: L.fog, horizonFogAmt: 0.55, horizonFogH: 0.06 }, L.skyO || {}));
+    skyMat.toneMapped = false;
+    world.skyPreset = Object.assign({}, W3.SKY[L.sky], L.skyO || {});
+    world.sun(sunDir, L.key, L.keyI, { shadows: true, extent: 110, tz: -40, map: 2048 });
+    const fill = new T.DirectionalLight(L.fillC || '#8a8e98', C.time === 'day' ? 0.8 : 0.45);
+    fill.position.set(-sunDir[0] * 120, 80, 260);
+    world.scene.add(fill);
+    // ------------------------------------------------ the sea and the beach
+    const shore = -24; // mean waterline
+    const pro = B.profile;
+    const base = (x, z) => {
+      const d = shore - z; // metres inland
+      const nx = W3.fbm(x * 0.02 + 3, z * 0.02, 3);
+      if (d < 0) {
+        // seabed shelving away; a coral reef flat far out for the atolls
+        let h = d * 0.028 - 0.15 + (nx - 0.5) * 0.25;
+        if (B.reef) h = Math.max(h, -0.55 + (nx - 0.5) * 0.3) * (d > -160 ? 1 : 1 + (-160 - d) * 0.02);
+        return h;
+      }
+      let h = d * 0.035 + (nx - 0.5) * 0.4;
+      if (pro === 'bluff') {
+        if (d > 52) h += Math.min(1, (d - 52) / 10) * 1.6; // shingle bank
+        if (d > 90) h += Math.min(B.bluff, (d - 90) * 0.42) * (0.75 + 0.5 * W3.fbm(x * 0.01 + 7, 3, 3));
+      } else if (pro === 'shingle') {
+        h += d > 18 ? Math.min(3.2, (d - 18) * 0.12) : 0;
+        if (d > 62) h += 2.5; // the promenade
+      } else if (pro === 'dunes') {
+        if (d > 45) h += Math.min(B.bluff, (d - 45) * 0.16) * (0.7 + 0.6 * W3.fbm(x * 0.03, z * 0.03 + 5, 3));
+      } else if (pro === 'terraces') {
+        // black sand steps rising inland
+        const st = Math.min(4.2, Math.max(0, d - 30) / 18);
+        h += Math.floor(st) * 2.2 + Math.min(1, (st % 1) * 4) * 0.8 + (W3.fbm(x * 0.05, z * 0.05, 3) - 0.5) * 0.8;
+      } else {
+        if (d > 38) h += Math.min(B.bluff, (d - 38) * 0.1);
+      }
+      return h;
+    };
+    const craters = [];
+    const nC = C.heavy ? 30 : C.quiet ? 4 : 14;
+    for (let i = 0; i < nC; i++) {
+      const x = -110 + R0() * 220, z = shore - 8 - R0() * 110;
+      craters.push({ x, z, r: 1.6 + R0() * 3, d: 0.8 + R0() * 0.8, water: shore - z < 25 && R0() < 0.6 });
+    }
+    const ground = B.kind === 'rock' ? 'rock' : B.kind === 'sand' ? 'sand' : 'beach';
+    W3.field(world, { kind: ground, base, craters, look: { c: B.sand }, wet: 0.15, cz: shore - 20, sf: 1000, sn: 400, seg: 190 });
+    const hgt0 = world.height;
+    const seaAt = (x, z, t) => W3.seaHeight(x, z, t, 0.4) * 0.5;
+    world.height = (x, z) => hgt0(x, z);
+    W3.ocean(world, { amp: 0.4, size: 1400, seg: 210, z: 400, lightDir: sunDir, lightCol: C.time === 'dawn' ? '#ffb070' : '#ffffff', deep: B.reef ? '#1e3a38' : '#0c1a1c', hor: L.fog, top: world.skyPreset.mid, foam: 0.7 });
+    // wet sand: the darker band the waves reach
+    W3.surf(world, { z: shore + 9, width: 16, len: 1400, amount: C.heavy ? 0.5 : 0.65, color: B.kind === 'sand' ? '#7a7e80' : '#b8bcb8' });
+    if (B.reef) W3.surf(world, { z: shore + 150, width: 30, len: 1400, amount: 0.8 });
+    // camera path: from the surf toward the beach, or along it
+    const along = C.quiet || C.macarthur;
+    const cside = C.seed % 2 ? 1 : -1;
+    const camK = along
+      ? [
+          { t: 0, p: [-34 * cside, 1.8, shore - 11], l: [30 * cside, 2.3, shore - 30] },
+          { t: 1, p: [-28 * cside, 1.85, shore - 12], l: [36 * cside, 2.5, shore - 33] },
+        ]
+      : [
+          { t: 0, p: [-5, 1.05, 8], l: [3, 4.6 + B.bluff * 0.14, shore - 75] },
+          { t: 1, p: [-3, 1.1, 2], l: [5, 4.8 + B.bluff * 0.14, shore - 80] },
+        ];
+    const cam0 = lib.camKeys(world, camK, { hand: 1.4 });
+    world.camFn = (t, c) => {
+      cam0(t, c);
+      if (!along) c.position.y += seaAt(c.position.x, c.position.z, t) * 0.7;
+    };
+    world.dur = C.dur;
+    world.treeCull = W3.viewCull(world, C.dur, { margin: 1.3 });
+    world.treeClear = W3.camClear(world, C.dur, 5);
+    // ------------------------------------------------ what lies behind the beach
+    const S = { world, R0, dir: 1, fires: [], smokes: [], shooters: [], groundKind: ground, tanks: [] };
+    if (B.palms) W3.trees(world, { kind: 'palm', count: Math.round(300 * B.palms), seed: C.seed, x0: -360, x1: 360, z0: shore - 260, z1: shore - 52, scale: 1.2, density: 0.7, damaged: C.heavy ? 0.55 : 0.12 });
+    if (B.jungle) W3.trees(world, { kind: 'broadleaf', jungle: true, count: 520, seed: C.seed + 3, x0: -500, x1: 500, z0: shore - 420, z1: shore - 110, scale: 1.3, density: 0.8 });
+    if (B.pines) {
+      W3.trees(world, { kind: 'broadleaf', count: 220, seed: C.seed + 4, x0: -500, x1: 500, z0: shore - 360, z1: shore - 90, scale: 1.1, density: 0.6 });
+      W3.trees(world, { kind: 'conifer', pine: 0.5, count: 60, seed: C.seed + 6, x0: -500, x1: 500, z0: shore - 420, z1: shore - 160, scale: 1.2, density: 0.5 });
+    }
+    if (B.houses) {
+      const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+      for (let i = 0; i < 14; i++) {
+        const x = -260 + i * 38 + R0() * 16, z = shore - 95 - R0() * 120;
+        const white = B.houses === 'white';
+        const sh = W3.ruinShell({ w: 8 + R0() * 7, d: 8 + R0() * 4, floors: 1 + Math.floor(R0() * 2), fh: 3.2, gh: 3.4, dmg: 0.12 + R0() * (C.heavy ? 0.5 : 0.25), mat: R0() < 0.8 ? 'plaster' : 'stone', tint: white ? ['#d8d2c4', '#cfc8b8', '#e0dacc'][i % 3] : ['#c8b08a', '#b89c78', '#d0bc98', '#a89478'][i % 4], parapet: 0.6, ground: 'door', arch: R0() < 0.4 }, C.seed + i * 13);
+        const mtx = new T.Matrix4().makeRotationY((R0() - 0.5) * 0.3).setPosition(x, world.height(x, z) - 0.3, z);
+        lib.addShell(world, sh, mtx, M);
+      }
+    }
+    if (B.town) {
+      // Dieppe's seafront: tall houses behind the promenade, the casino at the end
+      const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+      let x = -150;
+      while (x < 150) {
+        const w = 12 + R0() * 10;
+        const z = shore - 78;
+        const sh = W3.ruinShell({ w, d: 12, floors: 4 + Math.floor(R0() * 2), fh: 3.3, gh: 4, dmg: 0.1 + R0() * 0.2, mat: R0() < 0.6 ? 'plaster' : 'brick', tint: ['#c8c0b0', '#b8b0a2', '#d0c8b8'][Math.floor(R0() * 3)], parapet: 0.9, ground: 'shop' }, C.seed + Math.round(x));
+        const mtx = new T.Matrix4().setPosition(x, world.height(x + w / 2, z) - 0.3, z);
+        lib.addShell(world, sh, mtx, M);
+        x += w + 0.4;
+      }
+    }
+    if (B.cliffs) {
+      for (const s of [-1, 1]) W3.mountains(world, { seed: C.seed % 7 + (s > 0 ? 3 : 1), x0: s < 0 ? -1400 : 170, x1: s < 0 ? -170 : 1400, z0: shore - 20, z1: shore - 900, height: 48, rise: 26, freq: 0.004, rock: '#c8c2b6', rock2: '#9e988c', veg: '#5a5e48', vegAmt: 0.5, vegLine: 60, haze: L.fog, hazeDensity: 0.0006, segX: 120, segZ: 50 });
+    }
+    if (B.mountains || B.hills) W3.mountains(world, { seed: C.seed % 11 + 2, z0: shore - 420, rise: 500, height: B.mountains ? 520 : 260, haze: L.fog, hazeDensity: 0.00045, vegAmt: 0.7, veg: '#4a4a36', vegLine: 400, segX: 220, segZ: 70 });
+    if (B.volcano) {
+      const mt = W3.mountains(world, { seed: 5, x0: -1600, x1: 200, z0: shore - 120, z1: shore - 1400, height: 30, rise: 200, rock: '#3e3a36', rock2: '#24221e', veg: '#3a3a2c', vegAmt: 0.25, vegLine: 60, haze: L.fog, hazeDensity: 0.0005, peaks: [{ x: -280, z: shore - 640, h: 170, r: 250, pow: 1.7 }], segX: 200, segZ: 80 });
+      void mt;
+    }
+    if (B.reef) {
+      // the reef edge: a line of surf far out where the amphtracs grounded
+    }
+    // ------------------------------------------------ defences
+    const hedgehog = () => {
+      const parts = [];
+      for (let a = 0; a < 3; a++) {
+        const bar = new T.BoxGeometry(2.1, 0.16, 0.16);
+        bar.rotateX((Math.PI / 4) * (a === 1 ? 1 : 0));
+        bar.rotateZ(a === 0 ? 0.62 : a === 1 ? 0 : -0.62);
+        bar.rotateY((a * Math.PI) / 3);
+        parts.push(bar);
+      }
+      return W3.mergeGeos(parts);
+    };
+    const iron = new T.MeshStandardMaterial({ color: '#2e2a26', roughness: 0.75, metalness: 0.5 });
+    const inst = (geo, mat, list, shadow = true) => {
+      const im = new T.InstancedMesh(geo, mat, list.length);
+      list.forEach((m, i) => im.setMatrixAt(i, m));
+      im.castShadow = shadow;
+      im.receiveShadow = true;
+      world.scene.add(im);
+      return im;
+    };
+    const mtx = (x, y, z, rx, ry, rz, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(s, s, s));
+    const obstacles = [];
+    if (B.obstacles === 'hedgehog') {
+      const L1 = [], L2 = [];
+      for (let i = 0; i < 90; i++) {
+        const x = -130 + R0() * 260, z = i < 24 ? shore + 4 + R0() * 22 : shore + 22 - R0() * 55;
+        L1.push(mtx(x, world.height(x, z) + 0.75, z, 0, R0() * 3, 0, 0.9 + R0() * 0.3));
+        obstacles.push([x, z]);
+      }
+      for (let i = 0; i < 40; i++) {
+        const x = -130 + R0() * 260, z = shore + 30 - R0() * 40;
+        L2.push(mtx(x, world.height(x, z) + 1.0, z, 0.45, R0() * 0.4 - 0.2, 0));
+      }
+      inst(hedgehog(), iron, L1);
+      const stake = new T.CylinderGeometry(0.1, 0.13, 2.6, 6);
+      inst(stake, new T.MeshStandardMaterial({ color: '#2e241a', roughness: 1 }), L2);
+    } else if (B.obstacles === 'logs') {
+      const L2 = [];
+      for (let i = 0; i < 50; i++) {
+        const x = -130 + R0() * 260, z = shore + 10 - R0() * 30;
+        L2.push(mtx(x, world.height(x, z) + 0.9, z, 0.35 + R0() * 0.3, R0() * 0.5, (R0() - 0.5) * 0.4));
+        obstacles.push([x, z]);
+      }
+      inst(new T.CylinderGeometry(0.14, 0.18, 2.4, 6), new T.MeshStandardMaterial({ color: '#3a3024', roughness: 1 }), L2);
+    }
+    if (B.obstacles === 'wire' || B.obstacles === 'hedgehog' || B.shingle) {
+      const lines = [];
+      for (let k = 0; k < 2; k++) {
+        const z0 = shore - (B.profile === 'shingle' ? 58 : 50) - k * 7;
+        const pts = [];
+        for (let x = -140; x <= 140; x += 6 + R0() * 2) pts.push([x, z0 + (R0() - 0.5) * 2]);
+        lines.push({ pts, coil: true });
+      }
+      W3.wire(world, lines);
+    }
+    if (B.seawall) {
+      // a wall of coconut logs at the top of the beach
+      const logs = [];
+      for (let x = -200; x < 200; x += 5.8)
+        for (let r = 0; r < 3; r++) {
+          const z = shore - 44 - r * 0.05;
+          logs.push(mtx(x + (r % 2) * 2.9, world.height(x, z) + 0.2 + r * 0.38, z, 0, 0, Math.PI / 2));
+        }
+      inst(new T.CylinderGeometry(0.2, 0.22, 6, 7), new T.MeshStandardMaterial({ color: '#4a4034', roughness: 1 }), logs);
+    }
+    // bunkers with firing slits
+    const bunkers = [];
+    for (let i = 0; i < (B.bunkers || 0); i++) {
+      const x = -90 + i * (180 / Math.max(1, (B.bunkers || 1) - 1)) + (R0() - 0.5) * 20;
+      const z = B.profile === 'bluff' ? shore - 104 - R0() * 20 : B.profile === 'shingle' ? shore - 70 : shore - 58 - R0() * 20;
+      const y = world.height(x, z);
+      const bg = new T.Group();
+      const conc = new T.MeshStandardMaterial({ color: '#8a867c', roughness: 0.95, map: W3.groundDetail('rock').map });
+      bg.add(W3.box(7, 2.8, 6, conc, 0, 1.2, 0));
+      bg.add(W3.box(7.6, 0.6, 6.6, conc, 0, 2.8, 0));
+      bg.add(W3.box(3.2, 0.5, 0.3, new T.MeshStandardMaterial({ color: '#0a0908', roughness: 1 }), 0, 1.7, 3.02));
+      bg.position.set(x, y - 0.4, z);
+      bg.rotation.y = (R0() - 0.5) * 0.4;
+      bg.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+      world.scene.add(bg);
+      bunkers.push([x, y + 1.3, z + 3.1]);
+    }
+    // ------------------------------------------------ craft and men
+    const pal = lib.palOf(C.army);
+    const hat = pal.helmet, hatCol = pal.helmetCol;
+    const craft = [];
+    const lvt = B.lvt;
+    const beached = along ? [[-10, 1], [18, 1], [46, 0.9], [74, 1], [-38, 0.8]] : [[-16, 1], [14, 1], [34, 0.7]];
+    for (const [x, rampK] of beached) {
+      const z = shore + (lvt ? -4 : 7) + R0() * 4;
+      const obj = lvt ? W3.lvt({ color: '#5e6250' }) : W3.lcvp({ ramp: rampK, color: '#626a62' });
+      obj.rotation.y = Math.PI / 2 + (R0() - 0.5) * 0.25;
+      world.scene.add(obj);
+      craft.push({ obj, x, z, speed: 0, beached: true });
+    }
+    if (!along) {
+      // craft still coming in at the edges of the frame
+      for (const [x, z, sp] of [[-15, 24, 1.3], [16, 38, 1.5]]) {
+        const obj = lvt ? W3.lvt({ color: '#5e6250' }) : W3.lcvp({ ramp: 0, color: '#626a62' });
+        obj.rotation.y = Math.PI / 2;
+        world.scene.add(obj);
+        craft.push({ obj, x, z, speed: sp });
+      }
+    }
+    world.on((t) => {
+      for (const c of craft) {
+        const z = c.z - c.speed * t;
+        const y = c.beached && lvt ? world.height(c.x, z) : Math.max(seaAt(c.x, z, t) - 0.35, c.beached ? world.height(c.x, z) + 0.45 : -9);
+        c.obj.position.set(c.x, y, z);
+        c.obj.rotation.x = c.beached ? 0 : Math.sin(t * 0.9 + c.x) * 0.03;
+        c.obj.rotation.z = c.beached ? 0.03 : Math.sin(t * 0.7 + c.x) * 0.04;
+      }
+    });
+    if (W3.peopleReady()) {
+      const V = [
+        { army: lib.bodyOf(C.army), pal, pose: 'advance', hat, hatCol, rifle: true },
+        { army: lib.bodyOf(C.army), pal, pose: 'run', hat, hatCol, rifle: true },
+        { army: lib.bodyOf(C.army), pal, pose: C.quiet ? 'march' : 'advance', hat, hatCol, rifle: true },
+      ];
+      const list = [];
+      const n = along ? 26 : 30;
+      for (let i = 0; i < n; i++) {
+        // men streaming from the ramps of the grounded craft, and out of the surf
+        const c = craft[i % Math.min(craft.length, 3)];
+        const fromRamp = R0() < 0.55 && !along;
+        const x0 = fromRamp ? c.x + (R0() - 0.5) * 4 : -60 + R0() * 120;
+        const z0 = fromRamp ? c.z - 6 - R0() * 12 : shore + 14 - R0() * (C.quiet ? 50 : 30);
+        const run = !C.quiet && R0() < 0.4;
+        const speed = C.quiet ? 1.0 + R0() * 0.3 : run ? 2.2 + R0() * 0.6 : 1.0 + R0() * 0.4;
+        const hd = Math.PI + (R0() - 0.5) * 0.35;
+        let blocked = false;
+        for (let k = 0; k <= 8 && !blocked; k++) {
+          const dd = (speed * (C.dur || 12) * k) / 8;
+          if (world.treeClear(x0 + Math.sin(hd) * dd, z0 + Math.cos(hd) * dd * (z0 > shore ? 0.6 : 1), 2.5)) blocked = true;
+        }
+        if (blocked) continue;
+        list.push({ x: x0, z: z0, v: run ? 1 : C.quiet ? 2 : 0, phase: R0(), fn: (t, out) => {
+          // slowed by the water, then running once on the sand
+          let d = speed * t;
+          const zz = z0 - Math.cos(hd) * -d;
+          out.x = x0 + Math.sin(hd) * d;
+          out.z = z0 + Math.cos(hd) * d;
+          const wet = out.z > shore;
+          if (wet) out.z = z0 + Math.cos(hd) * d * 0.6;
+          void zz;
+          out.y = world.height(out.x, out.z);
+          out.heading = hd;
+        } });
+        if (!C.quiet && R0() < 0.18) S.shooters.push({ at: (t) => { const d = speed * t; return [x0 + Math.sin(hd) * d, world.height(x0, z0 + Math.cos(hd) * d) + 1.35, z0 + Math.cos(hd) * d - 0.9]; }, rate: 1.1, duty: 0.35, size: 0.8, phase: R0() * 4, seed: i, lightW: 0.3 });
+      }
+      W3.walkers(world, V, list, { shadows: true, frames: 6 });
+      // men pinned behind obstacles and the fallen at the waterline
+      if (!C.quiet) {
+        const pinned = [], fallen = [];
+        for (let i = 0; i < 10; i++) {
+          const ob = obstacles.length ? obstacles[Math.floor(R0() * obstacles.length)] : [-50 + R0() * 100, shore - 10 - R0() * 20];
+          const x = ob[0] + (R0() - 0.5) * 1.2, z = ob[1] + 1.2 + R0();
+          pinned.push({ x, y: world.height(x, z), z, heading: Math.PI + (R0() - 0.5) * 0.6, v: i % 2 });
+        }
+        for (let i = 0; i < (C.heavy ? 12 : 5); i++) {
+          const x = -70 + R0() * 140, z = shore + 6 - R0() * 26;
+          fallen.push({ x, y: world.height(x, z) + 0.02, z, heading: R0() * 6.28, v: 0 });
+        }
+        W3.crowd(world, [{ army: lib.bodyOf(C.army), pal, pose: 'kneel', t: 0.3, hat, hatCol, rifle: true }, { army: lib.bodyOf(C.army), pal, pose: 'prone', t: 0.3, hat, hatCol, rifle: true }], pinned, { shadows: true });
+        W3.crowd(world, [{ army: lib.bodyOf(C.army), pal, pose: 'prone', t: 0.6, hat, hatCol }], fallen, { shadows: false });
+      }
+      if (C.macarthur) {
+        // the general and his staff wading in from a landing craft
+        const staff = [];
+        for (let i = 0; i < 6; i++) staff.push({ x: 4 + i * 1.3 - (i % 2) * 0.6, z: shore + 9 + (i % 3) * 1.2, heading: Math.PI + 0.4, speed: 0.9, phase: i * 0.21, pose: 'walk' });
+        W3.people(world, 'us', 'walk', staff, { rifle: false, pack: false, pal: { tunic: '#8a826a', trousers: '#7a7258', boots: '#2a2016', helmet: 'kepi', helmetCol: '#6a6250', skin: '#c49a80' } });
+      }
+    }
+    if (C.heavy && !lvt) {
+      for (const x of [-48, 58]) {
+        const obj = W3.lcvp({ ramp: 0.6, color: '#2a2c2a' });
+        const z = shore + 3;
+        obj.position.set(x, world.height(x, z) + 0.2, z);
+        obj.rotation.set(0.02, Math.PI / 2 + 0.5, 0.12);
+        world.scene.add(obj);
+        S.fires.push({ x, y: world.height(x, z) + 1.4, z, size: 2.2, inten: 0.5 });
+        S.smokes.push({ x, y: world.height(x, z) + 2.5, z, size: 7, rise: 90, lit: 0.8, dark: 0.03, alpha: 0.9, life: 12 });
+      }
+    }
+    if (B.tanks) {
+      for (let i = 0; i < 3; i++) {
+        const tk = W3.tank('matilda', '#4a4a3a');
+        const x = -60 + i * 50 + R0() * 10, z = shore - 20 - R0() * 20;
+        tk.position.set(x, world.height(x, z) - 0.3, z);
+        tk.rotation.set((R0() - 0.5) * 0.1, Math.PI / 2 + (R0() - 0.5) * 0.8, (R0() - 0.5) * 0.12);
+        world.scene.add(tk);
+        if (R0() < 0.6) {
+          S.fires.push({ x, y: world.height(x, z) + 1.6, z, size: 2.2, inten: 0.5 });
+          S.smokes.push({ x, y: world.height(x, z) + 3, z, size: 6, rise: 80, lit: 0.8, dark: 0.03, alpha: 0.9, life: 11 });
+        }
+      }
+    }
+    // ------------------------------------------------ fire and smoke
+    const dur = C.dur || 12;
+    const booms = [], splashes = [];
+    if (!C.quiet) {
+      const nb = C.heavy ? 9 : 5;
+      for (let i = 0; i < nb; i++) {
+        const x = -110 + R0() * 220, z = shore - 12 - R0() * 70;
+        booms.push({ t: 0.5 + (i / nb) * (dur - 1) + R0() * 0.5, x, y: world.height(x, z), z, size: 5 + R0() * 5, kind: B.kind === 'sand' ? 'rubble' : 'sand' });
+      }
+      for (let i = 0; i < (C.heavy ? 7 : 3); i++) splashes.push({ t: 0.8 + i * (dur / 7), x: -90 + R0() * 180, z: shore + 12 + R0() * 60, size: 4 + R0() * 3 });
+      for (const b of bunkers) {
+        S.shooters.push({ x: b[0], y: b[1], z: b[2] + 0.4, rate: 6, duty: 0.7, size: 1.6, len: 0.12, seed: b[0], lightW: 1 });
+        for (let k = 0; k < 2; k++) {
+          const tx = -40 + R0() * 80, tz = shore + 10 - R0() * 30;
+          const d = [tx - b[0], 0.8 - b[1], tz - b[2]];
+          const l = Math.hypot(d[0], d[1], d[2]);
+          S.tracers = S.tracers || [];
+          S.tracers.push({ from: [b[0], b[1], b[2] + 0.5], dir: [d[0] / l, d[1] / l, d[2] / l], speed: 240, rate: 9, burst: [1.1, 1.4], phase: R0() * 3, color: C.army === 'us' && /jungle|atoll|volcanic/.test(C.beachK) ? '#ffe08a' : '#ffd070', life: l / 240, len: 10 });
+        }
+      }
+    }
+    if (booms.length) W3.blasts(world, booms, { power: 18, wind: [1.5, 0, 0] });
+    if (splashes.length && W3.splashes) W3.splashes(world, splashes);
+    if (S.tracers) W3.streaks(world, S.tracers);
+    for (let i = 0; i < (C.heavy ? 5 : 3); i++) {
+      const x = -260 + i * 130 + R0() * 50, z = shore - 90 - R0() * 160;
+      S.smokes.push({ x, y: world.height(x, z) + 2, z, size: 26 + R0() * 12, rise: 150, lit: 0.3, dark: B.kind === 'sand' ? 0.05 : 0.07, alpha: 0.8, life: 20 });
+      if (i % 2 === 0) S.fires.push({ x, y: world.height(x, z), z, size: 3, inten: 0.12 });
+    }
+    while (S.fires.length < 2) S.fires.push({ x: -300 + S.fires.length * 600, y: -3, z: shore - 400, size: 3, inten: 0.1 });
+    W3.fires(world, S.fires, { power: 20, lights: 2, glow: 0.3 });
+    W3.smoke(world, S.smokes, { per: 26, wind: [3, 0, -0.5] });
+    W3.haze(world, { count: C.heavy ? 26 : 14, x0: -180, x1: 180, z0: shore - 110, z1: shore + 10, color: B.kind === 'sand' ? '#4a4846' : '#7a746a', alpha: C.heavy ? 0.28 : 0.16, size: 30, wind: 1.8, lift: 0.12 });
+    W3.muzzle(world, S.shooters.length ? S.shooters : [{ x: 0, y: -50, z: 0, duty: 0 }], { power: 20 });
+    world.scene.add(new T.PointLight('#ffffff', 0, 0, 2));
+    // the fleet on the horizon when we look along the beach
+    if (along && W3.fleet) {
+      const ships = [];
+      for (let i = 0; i < 6; i++) ships.push({ type: ['destroyer', 'lst', 'cruiser', 'lst', 'liberty', 'destroyer'][i], x: -900 + i * 360 + R0() * 100, z: 450 + R0() * 350, heading: R0() < 0.5 ? 0 : Math.PI, speed: 0.6 });
+      W3.fleet(world, ships);
+    }
+    return world;
+  }
+
   K.landing = function (scene, film) {
     return use3D() ? landing3d(scene, film) : flat(scene, film);
   };
