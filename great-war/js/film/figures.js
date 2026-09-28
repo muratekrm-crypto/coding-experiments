@@ -167,7 +167,7 @@ function hatGeometry(type) {
         return g;
       }
       case "brodie": {
-        return lathe([[0, 0.1], [0.05, 0.095], [0.085, 0.06], [0.095, 0.02], [0.16, 0.0], [0.17, -0.008], [0.165, -0.012], [0.0, -0.012]], 30, 1, 1.05);
+        return lathe([[0, 0.094], [0.05, 0.09], [0.08, 0.07], [0.097, 0.036], [0.104, 0.012], [0.148, -0.006], [0.16, -0.014], [0.156, -0.018], [0.0, -0.018]], 30, 1, 1.12);
       }
       case "adrian": {
         const dome = lathe([[0, 0.115], [0.05, 0.11], [0.085, 0.08], [0.1, 0.035], [0.105, 0.005], [0.145, -0.02], [0.14, -0.026], [0.0, -0.026]], 30, 1, 1.15);
@@ -190,7 +190,7 @@ function hatGeometry(type) {
         visor.rotateX(18 * DEG); visor.translate(0, -0.002, 0.03);
         return merge([band, crown, visor]);
       }
-      case "kalpak": return lathe([[0, 0.162], [0.05, 0.16], [0.085, 0.15], [0.1, 0.13], [0.104, 0.07], [0.108, 0.0], [0, 0.0]], 26, 1, 1.1);
+      case "kalpak": return lathe([[0, 0.142], [0.06, 0.14], [0.092, 0.135], [0.104, 0.118], [0.108, 0.06], [0.112, 0.0], [0, 0.0]], 30, 1, 1.1);
       case "papakha": return lathe([[0, 0.2], [0.09, 0.2], [0.115, 0.18], [0.12, 0.08], [0.118, 0.0], [0, 0.0]], 26, 1, 1.1);
       case "fez": {
         const g = lathe([[0, 0.13], [0.07, 0.13], [0.075, 0.125], [0.092, 0.0], [0, 0.0]], 24, 1, 1.08);
@@ -539,8 +539,8 @@ export class Figure {
     }
     if (s.glasses) {
       const gm = metal(0x2b2a28);
-      for (const sg of [1, -1]) this.add("head", cached("lens", () => new THREE.TorusGeometry(0.0165, 0.0018, 6, 20)), gm, [HO[0] + 0.031 * sg * W, HO[1] + 0.01, HO[2] + 0.1]);
-      this.add("head", box(0.024, 0.0025, 0.0025), gm, [HO[0], HO[1] + 0.014, HO[2] + 0.101]);
+      for (const sg of [1, -1]) this.add("head", cached("lens2", () => { const t = new THREE.TorusGeometry(0.0135, 0.0009, 5, 24); t.scale(1, 0.85, 1); return t; }), gm, [HO[0] + 0.031 * sg * W, HO[1] + 0.0095, HO[2] + 0.1005]);
+      this.add("head", box(0.02, 0.0014, 0.0014), gm, [HO[0], HO[1] + 0.012, HO[2] + 0.1015]);
     }
     // headgear, seated relative to the head-space origin
     if (s.hat && s.hat !== "none") {
@@ -549,10 +549,10 @@ export class Figure {
         const hatDefaults = { pickelhaube: 0x121214, stahlhelm: 0x53574f, brodie: 0x575a4a, adrian: 0x6f7d8c, kepi: 0x7a1e22, peaked: coatC, kalpak: 0x3a3632, papakha: 0x3a3430, fez: 0x8a1f22, kabalak: 0x7d704f, top: 0x121214, bowler: 0x17161a, homburg: 0x24252a, boater: 0xc8b98e, flatcap: 0x3a3730, slouch: 0x6b5d45, sailor: 0xdddad2, turban: 0xd9d2c0, keffiyeh: 0xd8d0bd, nurse: 0xe4e0d8, womanhat: 0xe0dccf, pilot: 0x3b2a1e };
         const hc = s.hatColor ?? hatDefaults[s.hat] ?? 0x333333;
         const hm = ["pickelhaube", "stahlhelm", "brodie", "adrian"].includes(s.hat) ? m("helm" + hc, { color: hc, roughness: 0.42, metalness: 0.45 })
-          : ["kalpak", "papakha"].includes(s.hat) ? m("hatfur" + hc, { color: hc, roughness: 0.75, hatch: 3.2, pattern: "hair", lineW: 0.6 })
+          : ["kalpak", "papakha"].includes(s.hat) ? m("hatfur2" + hc, { color: hc, roughness: 0.85, hatch: 2.0, pattern: "curl", patScale: 1, lineW: 0.6, poster: 1.6 })
           : s.hat === "top" ? m("silk" + hc, { color: hc, roughness: 0.35 }) : cloth(hc);
         // y of the hat's base plane in head space
-        const seat = { pickelhaube: 0.046, stahlhelm: 0.058, brodie: 0.066, adrian: 0.056, kepi: 0.052, peaked: 0.052, kalpak: 0.05, papakha: 0.05, fez: 0.058, kabalak: 0.052, top: 0.064, bowler: 0.06, homburg: 0.06, boater: 0.07, flatcap: 0.06, slouch: 0.062, sailor: 0.075, turban: 0.05, keffiyeh: 0.056, nurse: 0.06, womanhat: 0.085, pilot: 0.025 }[s.hat] ?? 0.06;
+        const seat = { pickelhaube: 0.046, stahlhelm: 0.058, brodie: 0.048, adrian: 0.056, kepi: 0.052, peaked: 0.052, kalpak: 0.05, papakha: 0.05, fez: 0.058, kabalak: 0.052, top: 0.064, bowler: 0.06, homburg: 0.06, boater: 0.07, flatcap: 0.06, slouch: 0.062, sailor: 0.075, turban: 0.05, keffiyeh: 0.056, nurse: 0.06, womanhat: 0.085, pilot: 0.025 }[s.hat] ?? 0.06;
         const sc = { pickelhaube: 0.9, stahlhelm: 0.93, brodie: 0.95, adrian: 0.92, kepi: 0.88, peaked: 0.9, kalpak: 0.9, papakha: 0.86, fez: 0.82, kabalak: 0.86, top: 0.86, bowler: 0.86, homburg: 0.86, boater: 0.86, flatcap: 0.86, slouch: 0.9, sailor: 0.82, turban: 0.86, keffiyeh: 0.84, nurse: 0.84, womanhat: 0.86, pilot: 0.88 }[s.hat] ?? 0.86;
         this.hat = this.add("head", hg2, hm, [HO[0], HO[1] + seat, HO[2] - 0.014], [s.hatTilt ?? -4, 0, 0], [sc, sc, sc]);
         if (s.hat === "pickelhaube" && s.hatColor == null) this.add("head", ellipsoid(0.026, 0.03, 0.007, 10, 8), metal(C.gold), [0, HO[1] + seat + 0.06, HO[2] + 0.078], [-24, 0, 0]);

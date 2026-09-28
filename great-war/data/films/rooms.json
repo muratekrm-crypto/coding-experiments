@@ -1,0 +1,29 @@
+{
+  "id": "rooms",
+  "grade": "lamp",
+  "cast": {
+    "berchtold": {"name": {"en": "Count Berchtold", "tr": "Kont Berchtold"}, "coat": "#1c1c20", "trousers": "#26262a", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "buttons": "none", "mustache": "thin", "hair": "parted", "hairColor": "#6a6a66", "face": {"age": 0.4, "long": 1.05, "width": 0.95}},
+    "hoyos": {"name": {"en": "Count Hoyos", "tr": "Kont Hoyos"}, "coat": "#2a2a30", "trousers": "#2a2a30", "skirt": "jacket", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#301818", "mustache": "full", "hair": "short", "hairColor": "#3a2a1c"},
+    "enver": {"name": {"en": "Enver Pasha", "tr": "Enver Paşa"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kalpak", "mustache": "upturned", "breeches": true, "tallBoots": true, "collar": "high", "epaulettes": true},
+    "wangenheim": {"name": {"en": "Wangenheim", "tr": "Wangenheim"}, "coat": "#1a1a1e", "skirt": "frock", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012", "mustache": "full", "hair": "bald", "hairColor": "#8a7a6a", "build": 1.15, "face": {"age": 0.3}}
+  },
+  "shots": [
+    {"dur": 4, "set": {"type": "room", "style": "ministry", "time": "night", "furniture": [
+        {"type": "desk", "at": [0, -0.6], "face": 0}, {"type": "chair", "at": [0, -1.35], "face": 0},
+        {"type": "lamp", "at": [0.62, 0.78, -0.45], "shadow": true, "power": 3.4}, {"type": "inkwell", "at": [-0.45, 0.8, -0.35]},
+        {"type": "bookcase", "at": [-3.2, -3.75], "face": 0}, {"type": "globe", "at": [3.1, -2.9]}]},
+     "actors": [{"id": "berchtold", "at": [0, -1.15], "face": 0, "pose": "sit_write"}],
+     "props": [{"type": "document", "id": "note", "at": [0.0, 0.8, -0.3], "face": 0, "doc": {"title": "Note", "body": "The Royal Serbian Government..."}}],
+     "cam": {"type": "medium", "on": "berchtold", "angle": 25, "elev": -6}},
+    {"dur": 4, "set": {"type": "room", "style": "office", "time": "day", "furniture": [{"type": "desk", "at": [0, -1.5], "face": 0}, {"type": "armchair", "at": [1.8, -0.5], "face": -60}]},
+     "actors": [{"id": "enver", "at": [-0.6, 0.2], "face": 60, "pose": "behind", "lookAt": "wangenheim"}, {"id": "wangenheim", "at": [0.8, 0.6], "face": -110, "pose": "speak", "lookAt": "enver"}],
+     "subs": [{"t": 0.5, "d": 3, "who": "wangenheim", "en": "Test line of dialogue.", "tr": "Deneme repliği."}],
+     "cam": {"type": "two", "on": "enver", "with": "wangenheim", "angle": 20, "elev": 2}},
+    {"dur": 4, "set": {"type": "room", "style": "cabin", "time": "night", "furniture": [{"type": "table", "at": [0, 0], "face": 0}, {"type": "oillamp", "at": [0, 0.82, 0]}]},
+     "actors": [{"id": "hoyos", "at": [-0.7, 0], "face": 90, "pose": "sit_lean"}, {"id": "berchtold", "at": [0.7, 0], "face": -90, "pose": "sit"}],
+     "cam": {"type": "ots", "on": "hoyos", "with": "berchtold", "angle": 25, "elev": 4}},
+    {"dur": 4, "set": {"type": "room", "style": "palace", "time": "day"},
+     "actors": [{"id": "enver", "at": [-1, 0], "pose": "attention"}, {"id": "wangenheim", "at": [0.5, -0.5], "pose": "stand"}, {"id": "hoyos", "at": [1.6, 0.4], "pose": "crossed"}],
+     "cam": {"type": "wide", "on": "wangenheim", "angle": 10, "elev": 8}}
+  ]
+}

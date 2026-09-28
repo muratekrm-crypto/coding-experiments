@@ -9,6 +9,8 @@ import { clamp, lerp, ease, smoothstep, shake3, noise1, DEG, catmull, hashStr } 
 import { SETS } from "./sets.js";
 import "./exteriors.js";
 import "./nature.js";
+import "./rooms.js";
+import "./animals.js";
 import "./maps.js";
 import { PROPS } from "./props.js";
 import { FX } from "./fx.js";
@@ -377,6 +379,60 @@ export function buildShot(film, spec, opts = {}) {
       keys.push({ light: bl, spec: keySpec, back: true });
     }
   }
+  // exposure: meter the light on the subject once (at mid-shot), scale the ink light levels so the
+  // key side reads at a fixed level, and top up the fill so shadows keep a set ratio to the key
+  let metered = false;
+  const meter = (updateAt) => {
+    metered = true;
+    updateAt(dur * 0.5);
+    const on = camSpec.on || (spec.actors && spec.actors[0] && spec.actors[0].id);
+    const P = (on && ctx.pointOf(on, new THREE.Vector3(), "head")) || new THREE.Vector3(0, 1.5, 0);
+    const lum = (c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    const occluders = [];
+    const skip = on ? ctx.actors.get(on)?.root : null;
+    scene.traverse((o) => { if (o.isMesh && o.castShadow && o.visible && o.layers.test(camera.layers)) { let p = o, own = false; while (p) { if (p === skip) { own = true; break; } p = p.parent; } if (!own) occluders.push(o); } });
+    const ray = new THREE.Raycaster();
+    const blocked = (dir, far) => { ray.set(P, dir); ray.far = far; ray.near = 0.05; return ray.intersectObjects(occluders, false).length > 0; };
+    let eKey = 0, eFill = 0, eOther = 0;
+    const lp = new THREE.Vector3(), tp = new THREE.Vector3(), d = new THREE.Vector3();
+    scene.traverse((o) => {
+      if (!o.isLight || !o.visible) return;
+      const I = o.intensity * lum(o.color);
+      if (o.isHemisphereLight) { eFill += o.intensity * (lum(o.color) + lum(o.groundColor)) * 0.5; return; }
+      if (o.isAmbientLight) { eFill += I; return; }
+      o.getWorldPosition(lp);
+      let e = 0;
+      if (o.isDirectionalLight) {
+        o.target.getWorldPosition(tp);
+        d.subVectors(lp, tp).normalize();
+        e = blocked(d, 60) ? 0 : I;
+      } else {
+        d.subVectors(lp, P);
+        const dist = d.length();
+        d.normalize();
+        let att = 1 / Math.max(dist * dist, 0.01);
+        if (o.distance > 0) att *= Math.pow(clamp(1 - Math.pow(dist / o.distance, 4)), 2);
+        if (o.isSpotLight) { o.target.getWorldPosition(tp); const ax = tp.sub(lp).normalize(); if (-d.dot(ax) < Math.cos(o.angle)) att = 0; }
+        e = att > 0 && !blocked(d, dist - 0.1) ? I * att : 0;
+      }
+      if (e > eKey) { eOther += eKey; eKey = e; } else eOther += e;
+    });
+    eFill += eOther * 0.35;
+    const time = setSpec.time || (set.night ? "night" : "day");
+    const interior = setSpec.type === "room";
+    const want = spec.fill ?? setSpec.fill ?? (time === "night" ? (interior ? 0.09 : 0.12) : time === "dusk" || time === "dawn" ? 0.17 : interior ? 0.2 : 0.28);
+    const ref = Math.max(eKey, eFill * 1.6, 1e-3);
+    if (eFill < want * ref && spec.fill !== 0) {
+      const night = time === "night";
+      const h = new THREE.HemisphereLight(night ? 0x6a7aa8 : time === "dusk" ? 0x9a8aa0 : 0xc8c8c4, night ? 0x1a1816 : 0x5a4e40, 1);
+      h.intensity = (want * ref - eFill) / ((lum(h.color) + lum(h.groundColor)) * 0.5);
+      scene.add(h);
+      eFill = want * ref;
+    }
+    autoScale = clamp((1.1 * Math.PI) / Math.max(eKey, eFill * 1.6, 1e-3), 0.15, 8);
+  };
+  let autoScale = 1;
+
   // effects
   const fx = [];
   for (const f of [...(set.fx || []), ...(spec.fx || [])]) {
@@ -422,6 +478,7 @@ export function buildShot(film, spec, opts = {}) {
   const dur = spec.dur || 6;
 
   function update(t) {
+    if (!metered && spec.meter !== false) meter(update);
     set.update && set.update(t, ctx);
     for (const p of ctx.props.values()) p.update && p.update(t, ctx);
     for (const a of ctx.actors.values()) a.update(t, ctx);
@@ -455,7 +512,7 @@ export function buildShot(film, spec, opts = {}) {
     inkUniforms.uRimAmt.value = spec.rimAmt ?? set.rimAmt ?? 0.8;
     inkUniforms.uShadowCut.value = spec.shadowCut ?? set.shadowCut ?? 0.16;
     inkUniforms.uHatchAmt.value = set.hatchAmt ?? 0.75;
-    inkUniforms.uLightScale.value = spec.lightScale ?? set.lightScale ?? 1;
+    inkUniforms.uLightScale.value = (spec.lightScale ?? set.lightScale ?? 1) * (spec.meter === false ? 1 : autoScale) * (spec.exposure ?? 1);
     inkUniforms.uDebugL.value = (typeof location !== 'undefined' && location.search.includes('debugL')) ? 1 : 0;
     // depth of field follows the focus subject
     Object.assign(grade, gradeBase);

@@ -3,13 +3,14 @@
 import * as THREE from "../vendor/three.module.min.js";
 
 // ---- primitives (p = [x,y,z]) ------------------------------------------
-export const sphere = (c, r) => (x, y, z) => Math.hypot(x - c[0], y - c[1], z - c[2]) - r;
+const len3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+export const sphere = (c, r) => (x, y, z) => len3(x - c[0], y - c[1], z - c[2]) - r;
 
 // Ellipsoid (IQ's bound approximation, good enough for blending).
 export const ellipsoid = (c, r) => (x, y, z) => {
   const px = (x - c[0]) / r[0], py = (y - c[1]) / r[1], pz = (z - c[2]) / r[2];
-  const k0 = Math.hypot(px, py, pz);
-  const k1 = Math.hypot(px / r[0], py / r[1], pz / r[2]);
+  const k0 = len3(px, py, pz);
+  const k1 = len3(px / r[0], py / r[1], pz / r[2]);
   return k1 < 1e-9 ? -Math.min(r[0], r[1], r[2]) : (k0 * (k0 - 1)) / k1;
 };
 
@@ -17,7 +18,7 @@ export const capsule = (a, b, ra, rb = ra) => (x, y, z) => {
   const pax = x - a[0], pay = y - a[1], paz = z - a[2];
   const bax = b[0] - a[0], bay = b[1] - a[1], baz = b[2] - a[2];
   const h = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz)));
-  return Math.hypot(pax - bax * h, pay - bay * h, paz - baz * h) - (ra + (rb - ra) * h);
+  return len3(pax - bax * h, pay - bay * h, paz - baz * h) - (ra + (rb - ra) * h);
 };
 
 // Chain of capsules through points with per-point radius.
@@ -29,7 +30,7 @@ export const chain = (pts, radii) => {
 
 export const roundBox = (c, half, r) => (x, y, z) => {
   const qx = Math.abs(x - c[0]) - half[0] + r, qy = Math.abs(y - c[1]) - half[1] + r, qz = Math.abs(z - c[2]) - half[2] + r;
-  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
+  return len3(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
 };
 
 export const plane = (n, d) => (x, y, z) => x * n[0] + y * n[1] + z * n[2] - d;

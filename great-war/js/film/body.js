@@ -19,11 +19,12 @@ function frustum(cx, cz, y0, y1, rx0, rz0, rx1, rz1, round = 0.01) {
   return (x, y, z) => {
     const t = clamp((y0 - y) / (y0 - y1), 0, 1);
     const rx = rx0 + (rx1 - rx0) * t, rz = rz0 + (rz1 - rz0) * t;
-    const q = Math.hypot((x - cx) / rx, (z - cz) / rz);
+    const ux = (x - cx) / rx, uz = (z - cz) / rz;
+    const q = Math.sqrt(ux * ux + uz * uz);
     const ds = (q - 1) * Math.min(rx, rz);
     const dy = Math.max(y - y0, y1 - y);
     const a = ds + round, b = dy + round;
-    return (a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b)) - round;
+    return (a > 0 && b > 0 ? Math.sqrt(a * a + b * b) : Math.max(a, b)) - round;
   };
 }
 
@@ -43,7 +44,8 @@ function segDist(x, y, z, a, b) {
   const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2];
   const px = x - a[0], py = y - a[1], pz = z - a[2];
   const h = clamp((px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz), 0, 1);
-  return Math.hypot(px - bx * h, py - by * h, pz - bz * h);
+  const dx = px - bx * h, dy = py - by * h, dz = pz - bz * h;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 // Normalised look → the body parameters that change the sculpt (used as the cache key).
@@ -128,8 +130,11 @@ function sculpt(p) {
     const foot = roundBox([0, -0.042, 0.05], [0.043, 0.03, 0.118], 0.028);
     const toe = ellipsoid([0, -0.047, 0.13], [0.044, 0.032, 0.052]);
     const heel = roundBox([0, -0.062, -0.042], [0.039, 0.01, 0.032], 0.006);
+    const jp = (n) => J[n + X];
+    const toeW = new THREE.Vector3(0, -0.04, 0.17).applyMatrix4(M["an" + X]).toArray();
     return {
       X,
+      bArm: [jp("sh"), jp("wr"), 0.1], bLeg: [jp("hip"), jp("kn"), 0.15], bCalf: [jp("kn"), toeW, 0.13],
       arm: (x, y, z) => {
         const q = loc["sh" + X](x, y, z, L);
         let d = smin(upper(q[0], q[1], q[2]), delt(q[0], q[1], q[2]), 0.03);
@@ -202,8 +207,8 @@ function sculpt(p) {
       const cx = 0.072 * s * sw, cy = chestY + 0.125;
       const cz = surf(cx, cy + 0.04);
       pockets.push({
-        box: (tor, x, y, z) => smax(tor - tc - 0.0055, Math.max(Math.abs(x - cx) - 0.045, Math.abs(y - cy) - 0.056, 0.02 - z), 0.004),
-        flap: (tor, x, y, z) => smax(tor - tc - 0.009, Math.max(Math.abs(x - cx) - 0.049, Math.abs(y - (cy + 0.043)) - 0.016, 0.02 - z), 0.003),
+        box: (tor, x, y, z) => smax(tor - tc - 0.008, Math.max(Math.abs(x - cx) - 0.045, Math.abs(y - cy) - 0.056, 0.02 - z), 0.0025),
+        flap: (tor, x, y, z) => smax(tor - tc - 0.012, Math.max(Math.abs(x - cx) - 0.049, Math.abs(y - (cy + 0.043)) - 0.016, 0.02 - z), 0.002),
         btn: sphere([cx, cy + 0.036, cz + 0.011], 0.0058),
       });
     }
@@ -256,24 +261,28 @@ function sculpt(p) {
     if (d > 0.6) return d;
     d = smin(d, neck(x, y, z), 0.035);
     for (const S of limbs) {
-      const a = S.arm(x, y, z) - tc, f = S.fore(x, y, z) - tc;
-      d = smin(d, smin(a, f, 0.03), 0.045);
-      const th = S.thigh(x, y, z) - tc, ca = S.calf(x, y, z) - tc * 0.8, ft = S.foot(x, y, z) - 0.004;
-      d = smin(d, smin(smin(th, ca, 0.035), ft, 0.03), 0.05);
-      {
+      if (segDist(x, y, z, S.bArm[0], S.bArm[1]) - S.bArm[2] < d + 0.05) {
+        const a = S.arm(x, y, z) - tc, f = S.fore(x, y, z) - tc;
+        d = smin(d, smin(a, f, 0.03), 0.045);
         const q = loc["el" + S.X](x, y, z, L);
         d = Math.min(d, smax(f - 0.005, Math.abs(q[1] + 0.225) - 0.022, 0.003));
+        if (p.epaulettes) {
+          const q2 = loc["sh" + S.X](x, y, z, L);
+          d = Math.min(d, epau(q2[0], q2[1], q2[2]));
+        }
       }
+      const nearThigh = segDist(x, y, z, S.bLeg[0], S.bLeg[1]) - S.bLeg[2] < d + 0.06;
+      const nearCalf = segDist(x, y, z, S.bCalf[0], S.bCalf[1]) - S.bCalf[2] < d + 0.06;
+      if (!nearThigh && !nearCalf) continue;
+      const th = nearThigh ? S.thigh(x, y, z) - tc : 1, ca = S.calf(x, y, z) - tc * 0.8, ft = nearCalf ? S.foot(x, y, z) - 0.004 : 1;
+      d = smin(d, smin(smin(th, ca, 0.035), ft, 0.03), 0.05);
+      if (!nearCalf) continue;
       if (p.tallBoots) {
         const q = loc["kn" + S.X](x, y, z, L);
         d = smin(d, smax(ca - 0.011, Math.max(q[1] + 0.1 - 0.0, -0.4 - q[1]), 0.006), 0.004);
       } else if (p.puttees) {
         const q = loc["kn" + S.X](x, y, z, L);
         d = smin(d, smax(ca - 0.006, Math.max(q[1] + 0.13, -0.37 - q[1]), 0.006), 0.004);
-      }
-      if (p.epaulettes) {
-        const q = loc["sh" + S.X](x, y, z, L);
-        d = Math.min(d, epau(q[0], q[1], q[2]));
       }
     }
     if (skirt) {
@@ -286,7 +295,7 @@ function sculpt(p) {
       d = smin(d, c, 0.006);
     }
     if (p.belt) { d = smin(d, beltBand(tor, y), 0.003); if (buckle) d = Math.min(d, buckle(x, y, z)); }
-    for (const pk of pockets) { d = smin(d, pk.box(tor, x, y, z), 0.003); d = smin(d, pk.flap(tor, x, y, z), 0.002); d = Math.min(d, pk.btn(x, y, z)); }
+    for (const pk of pockets) { d = Math.min(d, pk.box(tor, x, y, z)); d = Math.min(d, pk.flap(tor, x, y, z)); d = Math.min(d, pk.btn(x, y, z)); }
     for (const bt of buttons) d = Math.min(d, bt(x, y, z));
     if (strap) d = smin(d, strap(x, y, z), 0.004);
     if (bando) d = smin(d, bando(x, y, z), 0.004);
@@ -385,7 +394,7 @@ function meshField(f, bounds, step) {
   for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++)
     coarse[i + cx * (j + cy * k)] = f(b0[0] + i * C * step, b0[1] + j * C * step, b0[2] + k * C * step);
   const field = new Float32Array(nx * ny * nz);
-  const band = C * step * 1.75;
+  const band = C * step * 1.3;
   for (let k = 0; k < nz; k++) {
     const kc = Math.min(cz - 2, Math.floor(k / C)), tk = k / C - kc;
     for (let j = 0; j < ny; j++) {
@@ -447,23 +456,39 @@ function surfaceNets(f, bounds, step) {
     const inside = field[id(i, j, k)] < 0;
     if ((field[id(i, j, k + 1)] < 0) !== inside) quad(cellVert[cid(i - 1, j - 1, k)], cellVert[cid(i, j - 1, k)], cellVert[cid(i, j, k)], cellVert[cid(i - 1, j, k)], !inside);
   }
-  return { pos: new Float32Array(pos), idx: new Uint32Array(idx) };
+  return { pos: new Float32Array(pos), idx: new Uint32Array(idx), field, nx, ny, nz };
 }
 
 // Build a sculpted, tagged, skin-weighted body. lod 1 = hero (7 mm), 2 = crowd (14 mm).
 export function buildBody(key, lod = 1) {
+  const P = globalThis.PROF || {};
+  let tm = Date.now();
+  const lap = (k) => { const t = Date.now(); P[k] = t - tm; tm = t; };
   const S = sculpt(key);
+  lap("sculpt");
   const step = lod >= 2 ? 0.014 : 0.0072;
-  const { pos, idx } = surfaceNets(S.sdf, S.bounds, step);
+  const { pos, idx, field, nx, ny, nz } = surfaceNets(S.sdf, S.bounds, step);
+  lap("nets");
   const n = pos.length / 3;
-  // normals from the field gradient; winding to match
+  // normals: central differences of the sampled field, trilinearly interpolated
   const nor = new Float32Array(pos.length);
-  const e = step * 0.5;
-  for (let i = 0; i < n; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-    const gx = S.sdf(x + e, y, z) - S.sdf(x - e, y, z), gy = S.sdf(x, y + e, z) - S.sdf(x, y - e, z), gz = S.sdf(x, y, z + e) - S.sdf(x, y, z - e);
+  const b0 = S.bounds[0];
+  const F = (i, j, k) => field[Math.min(nx - 1, Math.max(0, i)) + nx * (Math.min(ny - 1, Math.max(0, j)) + ny * Math.min(nz - 1, Math.max(0, k)))];
+  const grad = (i, j, k, out) => { out[0] = F(i + 1, j, k) - F(i - 1, j, k); out[1] = F(i, j + 1, k) - F(i, j - 1, k); out[2] = F(i, j, k + 1) - F(i, j, k - 1); };
+  const gA = [0, 0, 0];
+  for (let v = 0; v < n; v++) {
+    const fx = (pos[v * 3] - b0[0]) / step, fy = (pos[v * 3 + 1] - b0[1]) / step, fz = (pos[v * 3 + 2] - b0[2]) / step;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy), k0 = Math.floor(fz);
+    const tx = fx - i0, ty = fy - j0, tz = fz - k0;
+    let gx = 0, gy = 0, gz = 0;
+    for (let c = 0; c < 8; c++) {
+      const di = c & 1, dj = (c >> 1) & 1, dk = (c >> 2) & 1;
+      const w = (di ? tx : 1 - tx) * (dj ? ty : 1 - ty) * (dk ? tz : 1 - tz);
+      grad(i0 + di, j0 + dj, k0 + dk, gA);
+      gx += gA[0] * w; gy += gA[1] * w; gz += gA[2] * w;
+    }
     const l = Math.hypot(gx, gy, gz) || 1;
-    nor[i * 3] = gx / l; nor[i * 3 + 1] = gy / l; nor[i * 3 + 2] = gz / l;
+    nor[v * 3] = gx / l; nor[v * 3 + 1] = gy / l; nor[v * 3 + 2] = gz / l;
   }
   for (let t = 0; t < idx.length; t += 3) {
     const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
@@ -472,6 +497,7 @@ export function buildBody(key, lod = 1) {
     const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
     if (cx * nor[a] + cy * nor[a + 1] + cz * nor[a + 2] < 0) { const tmp = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = tmp; }
   }
+  lap("normals");
   // tags and raw skin weights
   const NB = BONES.length;
   const W = new Float32Array(n * NB);
@@ -490,6 +516,7 @@ export function buildBody(key, lod = 1) {
     }
     for (let j = 0; j < NB; j++) W[i * NB + j] /= sum || 1;
   }
+  lap("classify");
   // smooth the weights over the surface
   const start = new Int32Array(n + 1);
   for (let t = 0; t < idx.length; t++) start[idx[t] + 1] += 2;
@@ -528,6 +555,7 @@ export function buildBody(key, lod = 1) {
     const s = bw[0] + bw[1] + bw[2] + bw[3] || 1;
     for (let q = 0; q < 4; q++) { skinIndex[i * 4 + q] = bi[q]; skinWeight[i * 4 + q] = bw[q] / s; }
   }
+  lap("weights");
   // group triangles by tag (majority of their three vertices)
   const triTag = new Uint8Array(idx.length / 3);
   for (let t = 0; t < idx.length; t += 3) {

@@ -1,0 +1,22 @@
+{
+  "id": "look",
+  "cast": {
+    "sol": {"name": {"en": "Soldier", "tr": "Asker"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "brodie", "puttees": "#6a5e42", "right": "rifle", "pack": "#6a6048"},
+    "ger": {"name": {"en": "German", "tr": "Alman"}, "coat": "#5f6358", "skirt": "greatcoat", "belt": true, "hat": "stahlhelm", "tallBoots": true, "right": "rifle"},
+    "ott": {"name": {"en": "Ottoman", "tr": "Osmanlı"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "mustache": "full", "right": "rifle"},
+    "rus": {"name": {"en": "Russian", "tr": "Rus"}, "coat": "#6d6a4c", "skirt": "greatcoat", "belt": true, "hat": "papakha", "tallBoots": true, "beard": "short", "mustache": "full"},
+    "civ": {"name": {"en": "Civilian", "tr": "Sivil"}, "coat": "#2a2a30", "skirt": "frock", "hat": "top", "mustache": "full", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012"}
+  },
+  "shots": [
+    {"dur": 3, "set": {"type": "street", "style": "belgrade", "time": "day"}, "actors": [{"id": "civ", "at": [2, 3], "face": -90, "pose": "stand"}], "props": [{"type": "carriage", "at": [-2, 1.5], "face": 90}], "cam": {"type": "full", "on": "civ", "angle": 35, "elev": 4}},
+    {"dur": 3, "set": {"type": "trench", "time": "dawn", "army": "british"}, "actors": [{"id": "sol", "at": [0, 0], "pose": "rifle_port", "face": 180}, {"id": "sol", "as": "sol", "at": [1.5, 0.4], "pose": "stand", "face": 180}], "cam": {"type": "cowboy", "on": "sol", "angle": 30, "elev": 5}},
+    {"dur": 3, "set": {"type": "battlefield", "time": "dusk"}, "actors": [{"id": "ger", "at": [0, 0], "pose": "rifle_charge", "face": 0}], "cam": {"type": "full", "on": "ger", "angle": 20, "elev": 2}},
+    {"dur": 3, "set": {"type": "sea", "time": "dusk"}, "props": [{"type": "ship", "at": [0, -80], "face": 70, "kind": "dreadnought"}], "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 6, 60], "look": [0, 8, -80], "fov": 34}, {"t": 3, "pos": [5, 6, 58], "look": [0, 8, -80], "fov": 34}]}},
+    {"dur": 3, "set": {"type": "desert", "time": "day"}, "actors": [{"id": "ott", "at": [0, 0], "pose": "stand"}], "props": [{"type": "camel", "at": [2, -1], "face": 90}], "cam": {"type": "full", "on": "ott", "angle": 25, "elev": 3}},
+    {"dur": 3, "set": {"type": "snow", "time": "night", "weather": "snow"}, "actors": [{"id": "ott", "at": [0, 0], "pose": "slump"}], "cam": {"type": "full", "on": "ott", "angle": 30, "elev": 6}},
+    {"dur": 3, "set": {"type": "coast", "time": "dawn"}, "actors": [{"id": "sol", "at": [0, 2], "pose": "rifle_charge", "face": 180}], "props": [{"type": "boat", "at": [1, 6], "face": 180}], "cam": {"type": "wide", "on": "sol", "angle": 20, "elev": 6}},
+    {"dur": 3, "set": {"type": "city", "city": "istanbul", "time": "dusk"}, "cam": {"type": "keys", "keys": [{"t": 0, "pos": [0, 12, 120], "look": [0, 30, -300], "fov": 36}, {"t": 3, "pos": [0, 12, 118], "look": [0, 30, -300], "fov": 36}]}},
+    {"dur": 3, "set": {"type": "station", "time": "day"}, "actors": [{"id": "civ", "at": [0, 0], "pose": "stand"}], "props": [{"type": "locomotive", "at": [-6, -3], "face": 90}], "cam": {"type": "wide", "on": "civ", "angle": 30, "elev": 5}},
+    {"dur": 3, "set": {"type": "square", "style": "vienna", "time": "day"}, "actors": [{"id": "civ", "at": [0, 0], "pose": "orate"}], "props": [{"type": "crowd", "styles": ["civilian"], "n": 80, "area": [-15, 4, 15, 18], "face": 180, "mode": "cheer"}], "cam": {"type": "wide", "on": "civ", "angle": 180, "elev": 10}}
+  ]
+}

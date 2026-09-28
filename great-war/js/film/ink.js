@@ -138,9 +138,22 @@ vec2 inkPattern(vec2 uv) {
   r.y = 0.85 + 0.3 * inkNoise(vec3(uv * 3.0, 1.0));
 #elif INK_PATTERN == 8
   // hair / fur strands: fine wavy lines
-  float v = vInkObj.x * 330.0 + sin(vInkObj.z * 35.0) * 1.2 + inkNoise(vInkObj * 30.0) * 2.0;
-  r.x = lineAA(fract(v) - 0.5, 0.1) * 0.3;
-  r.y = 0.9 + 0.2 * inkNoise(vec3(uv * 60.0, 3.0));
+  float v = vInkObj.x * 260.0 + sin(vInkObj.z * 35.0 + vInkObj.y * 20.0) * 1.6 + inkNoise(vInkObj * 30.0) * 2.4;
+  r.x = lineAA(fract(v) - 0.5, 0.09) * (0.35 + 0.35 * inkNoise(vInkObj * 60.0));
+  r.y = 0.8 + 0.4 * inkNoise(vec3(uv * 45.0, 3.0));
+#elif INK_PATTERN == 9
+  // astrakhan fur: tight curls
+  vec2 cp = uv * 70.0;
+  vec2 ci = floor(cp);
+  float best = 1e3;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 o = vec2(float(i), float(j));
+    vec2 c = o + vec2(pHash(ci + o), pHash(ci + o + 7.3)) * 0.8 + 0.1;
+    float d = abs(length(cp - ci - c) - 0.32 - 0.08 * pHash(ci + o + 3.1));
+    best = min(best, d);
+  }
+  r.x = (1.0 - smoothstep(0.06, 0.16, best)) * 0.85;
+  r.y = 0.85 + 0.3 * inkNoise(vec3(uv * 40.0, 2.0));
 #endif
   return r;
 }
@@ -236,7 +249,7 @@ export function inkMaterial(opts = {}) {
     opacity: opts.opacity ?? 1,
     vertexColors: opts.vertexColors ?? false,
   });
-  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8 }[opts.pattern] ?? 0;
+  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8, curl: 9 }[opts.pattern] ?? 0;
   m.defines = { INK_PATTERN: pat, INK_FACE: opts.faceMap ? 1 : 0 };
   const matU = {
     uPatScale: { value: opts.patScale ?? 1 },
