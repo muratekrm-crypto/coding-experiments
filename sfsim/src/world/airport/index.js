@@ -78,7 +78,9 @@ export async function create(engine, { onProgress } = {}) {
       const cam = engine.camera;
       const pa = (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / Math.max(1, engine.height || 540) / (cam.zoom || 1);
       const vis = env.weather?.visibility ?? 50000;
-      for (const m of lightMats) { const u = m.uniforms; u.uNight.value = env.nightFactor; u.uPixelAngle.value = pa; u.uVis.value = 1; }
+      const nf = env.nightFactor;
+      // day: physical inverse-square falloff (no glare pile-up at the vanishing point); night: softened so lights carry across the Bay
+      for (const m of lightMats) { const u = m.uniforms; u.uNight.value = nf; u.uPixelAngle.value = pa; u.uVis.value = 1; u.uFalloff.value = 2.0 - 0.75 * nf; }
       if (pave.lineMaterial) pave.lineMaterial.uniforms.uPixelAngle.value = pa;
       objects.update?.(dt, t, vis);
       for (const e of extra) e.update?.(dt, t);

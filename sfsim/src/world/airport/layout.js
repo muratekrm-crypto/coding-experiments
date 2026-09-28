@@ -21,7 +21,7 @@ export function layoutRunwayLights(set, rw, ground, { koak = false, piers = null
   const dirA = [-fr.fx, 0, -fr.fz];   // faces observers landing from A (they are on the A side)
   const DA = fr.A.displaced || 0, DB = fr.B.displaced || 0;
   const inst = !koak || true;
-  const day = koak ? 0.0 : 0.15;
+  const day = koak ? 0.0 : 0.08;
   // edge lights (HIRL), both sides, ~60 m
   const n = Math.max(2, Math.round(L / 60));
   for (let i = 0; i <= n; i++) {

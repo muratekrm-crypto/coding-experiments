@@ -50,9 +50,9 @@ float cloudShape(vec3 p, vec2 cv, bool hi, out float hf) {
   float base2 = texture(tBase, (pq + uEvo3) * (uScales.x * 3.1) + vec3(0.37, 0.11, 0.73)).r;
   float cells = remap01(base - (1.0 - base2) * 0.22 * (1.0 - 0.6 * uLayer.w), 1.0 - cv.x, 1.0);
   if (cells <= 0.0) return 0.0;
-  // cumulus: flat base, dome top (a cell of strength c reaches hf ~ c/0.85); stratocumulus: flatter, fuller deck
-  float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf * 0.8) * 1.6, 0.0, 1.0);
-  float sc = smoothstep(0.0, 0.14, hf) * clamp((cells + 0.35 - hf) * 2.2, 0.0, 1.0);
+  // cumulus: flat base, dome top (a cell of strength c reaches hf ~ c); stratocumulus: flatter, fuller, lumpy top
+  float cu = smoothstep(0.0, 0.05, hf) * clamp((cells - hf) * 1.6, 0.0, 1.0);
+  float sc = smoothstep(0.0, 0.14, hf) * clamp((cells + 0.3 - hf * 1.3) * 2.2, 0.0, 1.0);   // no flat plates at the ceiling
   float s = mix(cu, sc, uLayer.w);
   if (s <= 0.0) return 0.0;
   if (hi) {

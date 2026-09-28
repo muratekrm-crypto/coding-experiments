@@ -37,9 +37,14 @@ STATUS: v1 — SFO pavement + FAA markings, apt.dat linear features, full lighti
 * Runway base colour = A1's orthophoto with painted marks suppressed (luminance clamp to the local mip-5
   median) × procedural asphalt (paving lanes, patches, aggregate, grooves) + tyre rubber in the TDZs; the
   outer 2 m fade into the terrain (alpha) → no seams with the surroundings.
-* Lights: one instanced field for SFO (~ lights), one for KOAK, one for object lights. Size = max(physical,
-  2.2 px); intensity × (physical/size)^1.3 (softened inverse-square so lights stay visible across the Bay).
-  Night factor `mix(dayFactor, 1, env.nightFactor)` per light (runway 0.22, ALS 0.45, PAPI 1.0, taxi 0).
+* Lights: one instanced field for SFO (6.5 k lights), one for KOAK (664), one for object lights (masts, ILS,
+  obstruction). Sprite size = max(physical, 2.2 px); intensity × (physical/size)^p with p = 2 by day (physical
+  inverse-square: no glare pile-up at the runway vanishing point) → 1.25 at night (lights carry across the Bay).
+  Per-light day factor `mix(day, 1, env.nightFactor)`: runway edge 0.08, centreline/TDZ 0.15, threshold 0.2,
+  ALS 0.2, flashers/PAPI/REIL/guard 0.4, taxiway 0 (off by day). Directional lights use `dot(view, dir)^beam`
+  lobes (floor 4 %) and a second colour for the back side (threshold green/end red, caution-zone yellow,
+  centreline red/white by remaining distance). PAPI: white above its switch angle (2.5/2.83/3.17/3.5°), red below,
+  evaluated per frame from the camera elevation angle; ALSF-2 / SSALF / MALSR flashers run the 2 Hz "rabbit".
 
 ## Performance (SwiftShader 960×540, `only=terrain,water,airport`)
 * Airport group: **31 meshes** (4 runways, 1 taxiway/apron, 1 line ribbons, 1 signs, tower 4, windsocks, pools,

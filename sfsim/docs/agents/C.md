@@ -40,7 +40,7 @@ clouds.enabled, clouds.visible, clouds.stats { marchW, marchH, cpuMs, noiseMs, m
    noise + golden-ratio frame offset. Early out at T < 0.01.
 2. **Density** (`shaders.js` DENSITY): coverage = 2 octaves of 2D fBm in the wind-advected air-mass frame (slowly
    evolving offsets) → `cells = remap(PerlinWorley − carve(3.1× octave), 1 − coverage, 1)` → cumulus "dome"
-   `clamp((cells − 0.8·h)·1.6)` (flat base; a strong cell reaches the layer top, weak ones stay low) blended into a
+   `clamp((cells − h)·1.6)` (flat base; a strong cell reaches the layer top, weak ones stay low; no flat plates at the ceiling) blended into a
    stratocumulus profile as cover → 0.9 → Worley-fBm erosion (wispy base, billowy top) + smoothstep sharpening.
    Local cloud-top variation from the weather noise. Marine layer: footprint map × wind-scrolled breakup noise,
    top = 240 m · (0.35…1) ± 60 m rolling (3D noise, 2.5× vertically compressed), eroded wispy top.
@@ -108,7 +108,14 @@ then decode `shots[0].evalResult` (base64 → 320×320×4 uint8, row 0 = north) 
   downtown skyline clear, cumulus shadows on the fog top.
 * `04b_karl_overview.png` 7,900 ft over the Pacific looking east: fog deck over the ocean + western SF, Bay/East
   Bay mostly clear.
-* `05a–c` (final shapes, `high`): scattered from below / above, overcast from above — see §9 status.
+* `05a_scattered_below.png` (`high`, noon, 2,000 ft): cumulus field with flat bases and lobed tops (carving
+  octave), cirrus, cloud shadows over SF; near clouds still soft at close range.
+* `05b_scattered_above.png` (`high`, 8,900 ft): cumulus field from above out to a hazy horizon, shadows on the
+  city and the ocean.
+* `05c_overcast_above.png` (`high`, 8,500 ft): lumpy stratocumulus sea with a hole onto the city (a few flat
+  "plates" at the layer ceiling → profiles fixed afterwards, re-checked in `06b`).
+* `06a_fullapp_chase.png` / `06b_overcast_above.png`: full app (all modules) smoke test.
+* Also passed: `only=clouds` (no terrain; ground maps from tile data), `only=terrain,clouds`.
 
 ## 8. Requests to other modules
 * **R (lighting)**: the cloud-shadow lookup is 2D, so an aircraft flying *above* a deck would be darkened by
