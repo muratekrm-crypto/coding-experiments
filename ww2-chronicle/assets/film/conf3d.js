@@ -3701,10 +3701,31 @@
         cc.position.copy(cam);
         cc.lookAt(look);
       };
-      const vis = p.holder.visible;
-      p.holder.visible = false;
-      const cv = w.render(t, S.pw, S.ph);
-      p.holder.visible = vis;
+      // the speaker's own figure is hidden, and so is anyone standing at the camera's place
+      // (a figure across the table can be right where the lens is)
+      const hidden = [];
+      const hide = (q) => {
+        hidden.push([q, q.holder.visible]);
+        q.holder.visible = false;
+      };
+      hide(p);
+      (w.cast || []).forEach((q) => {
+        if (q === p) return;
+        const hp = q.holder.position;
+        for (const h of [0.5, 1.0, 1.35, 1.6]) {
+          const dx = hp.x - cam.x, dy = hp.y + h - cam.y, dz = hp.z - cam.z;
+          if (dx * dx + dy * dy + dz * dz < 0.8 * 0.8) {
+            hide(q);
+            break;
+          }
+        }
+      });
+      let cv;
+      try {
+        cv = w.render(t, S.pw, S.ph);
+      } finally {
+        for (const [q, v] of hidden) q.holder.visible = v;
+      }
       S.layer({ d: 0.2, blur: 0.85 }, (g) => {
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.drawImage(cv, 0, 0, g.canvas.width, g.canvas.height);
