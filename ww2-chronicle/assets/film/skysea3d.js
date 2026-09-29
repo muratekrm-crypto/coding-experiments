@@ -224,8 +224,10 @@
       const q = o.at ? o.at(t) : [o.x, o.y, o.z];
       L.position.set(q[0], q[1], q[2]);
       const k = typeof o.k === 'function' ? o.k(t) : o.k == null ? 1 : o.k;
+      // the light stays in the scene when dark (intensity 0): a changing light count would make
+      // every material recompile in the middle of the shot
       L.intensity = (o.power || 1000) * Math.max(0, k);
-      L.visible = k > 0.001;
+      L.visible = true;
     });
     if (o.water !== false) waterLight(world, { at: o.at, x: o.x, y: o.y, z: o.z, col: o.col || '#ff9a50', k: o.k == null ? 1 : o.k, w: o.water || 1 });
     return L;
@@ -1725,39 +1727,59 @@
   /* parachutes drifting down: list [{x, y, z, t0, fall, drift [x,z], col, cargo}] */
   function parachutes(world, list, o = {}) {
     const n = list.length;
-    const cg = new T.SphereGeometry(1, 14, 5, 0, TAU, 0, Math.PI * 0.42);
-    cg.scale(1, 0.55, 1);
-    // scalloped rim
+    // canopy: a deep dome in 28 gores, seams and the apex vent darker, the skirt scalloped
+    const NG = 28;
+    const cg = new T.SphereGeometry(1, NG, 9, 0, TAU, 0, Math.PI * 0.47);
+    cg.scale(1, 0.66, 1);
     const p = cg.attributes.position;
+    const vc = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), y = p.getY(i);
       const a = Math.atan2(z, x);
-      if (y < 0.25) p.setY(i, y + Math.cos(a * 14) * 0.03);
+      if (y < 0.2) p.setY(i, y + Math.cos(a * NG) * 0.035);
+      const g = (a / TAU + 1) * NG;
+      const f = g - Math.floor(g);
+      const seam = Math.min(f, 1 - f) < 0.08 ? 0.82 : 1;
+      const panel = Math.floor(g) % 2 ? 0.93 : 1;
+      const vent = y > 0.62 ? 0.7 : 1;
+      const v = seam * panel * vent;
+      vc[i * 3] = vc[i * 3 + 1] = vc[i * 3 + 2] = v;
     }
+    cg.setAttribute('color', new T.BufferAttribute(vc, 3));
     cg.computeVertexNormals();
-    const cm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.85, side: T.DoubleSide, vertexColors: false });
+    const cm = new T.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.9, side: T.DoubleSide, emissive: new T.Color(o.glow || '#4a443a') });
     const canopy = new T.InstancedMesh(cg, cm, n);
-    const lg = new T.BufferGeometry();
-    const lp = [];
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * TAU;
-      lp.push(Math.cos(a) * 0.93, 0.18, Math.sin(a) * 0.93, 0, -1.7, 0);
-    }
-    lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3));
-    const lines = new T.InstancedMesh(new T.CylinderGeometry(0.012, 0.012, 1, 3).translate(0, -0.5, 0), new T.MeshBasicMaterial({ color: o.lineCol || '#3a3a36' }), n * 4);
-    const body = new T.InstancedMesh(new T.CapsuleGeometry(0.09, 0.55, 3, 6), new T.MeshStandardMaterial({ color: o.bodyCol || '#3a3c32', roughness: 1 }), n);
-    const crate = new T.InstancedMesh(new T.BoxGeometry(0.3, 0.3, 0.3), new T.MeshStandardMaterial({ color: '#4a4436', roughness: 1 }), n);
+    const NL = 8;
+    const lines = new T.InstancedMesh(new T.CylinderGeometry(0.018, 0.018, 1, 3).translate(0, -0.5, 0), new T.MeshBasicMaterial({ color: o.lineCol || '#3a3a36' }), n * NL);
+    // the jumper: smock, helmet, legs together, arms up to the risers (1.8 m, hands at the origin)
+    const fig = [
+      new T.CapsuleGeometry(0.2, 0.52, 3, 8).translate(0, -0.95, 0),
+      new T.SphereGeometry(0.15, 10, 8).translate(0, -0.5, 0.02),
+      new T.SphereGeometry(0.17, 10, 6, 0, TAU, 0, Math.PI * 0.55).translate(0, -0.47, 0.01),
+      new T.CapsuleGeometry(0.085, 0.72, 3, 6).translate(-0.1, -1.62, 0.04),
+      new T.CapsuleGeometry(0.085, 0.72, 3, 6).translate(0.1, -1.62, 0.04),
+      new T.CapsuleGeometry(0.06, 0.5, 3, 6).rotateZ(0.35).translate(-0.2, -0.38, 0),
+      new T.CapsuleGeometry(0.06, 0.5, 3, 6).rotateZ(-0.35).translate(0.2, -0.38, 0),
+      new T.CapsuleGeometry(0.1, 0.14, 3, 6).translate(-0.1, -2.02, 0.07),
+      new T.CapsuleGeometry(0.1, 0.14, 3, 6).translate(0.1, -2.02, 0.07),
+    ];
+    const figG = W3.mergeColor(fig, (i) => ['#5e604e', '#b08a6c', '#43453c', '#555848', '#555848', '#5e604e', '#5e604e', '#1e1c18', '#1e1c18'][i]);
+    const body = new T.InstancedMesh(figG, new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), n);
+    const crate = new T.InstancedMesh(W3.mergeColor([new T.CylinderGeometry(0.24, 0.24, 1.6, 10).translate(0, -1.0, 0), new T.CylinderGeometry(0.26, 0.26, 0.12, 10).translate(0, -0.3, 0), new T.CylinderGeometry(0.26, 0.26, 0.12, 10).translate(0, -1.7, 0)], (i) => (i ? '#2a2c26' : '#4a4c3c')), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), n);
     for (const im of [canopy, lines, body, crate]) {
       im.frustumCulled = false;
       world.scene.add(im);
     }
     const c = new T.Color();
+    const cargoCols = ['#a8483a', '#c8a44a', '#5a7a4a'];
     list.forEach((q, i) => {
-      c.set(q.col || o.col || '#d8d4c4');
+      c.set(q.col || (q.cargo ? cargoCols[i % 3] : o.col || '#e2dccb'));
+      if (!q.col && !q.cargo) c.multiplyScalar(0.94 + hh(i * 3.7) * 0.1);
       canopy.setColorAt(i, c);
     });
     if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true;
     const m4 = new T.Matrix4(), qu = new T.Quaternion(), e = new T.Euler(), sc = new T.Vector3(), ps = new T.Vector3(), zero = new T.Matrix4().makeScale(0, 0, 0);
+    const top = new T.Vector3(), bot = new T.Vector3(), dv = new T.Vector3(), lq = new T.Quaternion(), dn = new T.Vector3(0, -1, 0), ls = new T.Vector3();
     world.on((t) => {
       for (let i = 0; i < n; i++) {
         const q = list[i];
@@ -1767,7 +1789,7 @@
           canopy.setMatrixAt(i, zero);
           body.setMatrixAt(i, zero);
           crate.setMatrixAt(i, zero);
-          for (let k = 0; k < 4; k++) lines.setMatrixAt(i * 4 + k, zero);
+          for (let k = 0; k < NL; k++) lines.setMatrixAt(i * NL + k, zero);
           continue;
         }
         const open = clamp(age / 1.2);
@@ -1775,28 +1797,30 @@
         const x = q.x + dr[0] * age + Math.sin(age * 0.8 + i) * 0.6;
         const y = q.y - age * (q.fall || o.fall || 5) - (1 - open) * 8;
         const z = q.z + dr[1] * age;
-        const sw = Math.sin(age * 1.1 + i * 1.7) * 0.12;
-        e.set(sw, i, Math.cos(age * 0.9 + i) * 0.1);
+        // the man swings under his canopy like a pendulum; the canopy breathes as it fills
+        const sw = Math.sin(age * 1.25 + i * 1.7) * 0.16 * (0.4 + 0.6 * open), sw2 = Math.cos(age * 0.95 + i) * 0.11;
+        e.set(sw, hh(i * 5.1) * TAU + age * 0.05, sw2);
         qu.setFromEuler(e);
+        const breathe = 1 + Math.sin(age * 2.3 + i) * 0.03 * open;
         const s = size * (0.15 + 0.85 * open);
-        sc.set(s, s * (0.6 + 0.4 * open), s);
+        sc.set(s * breathe, s * (0.55 + 0.45 * open) / breathe, s * breathe);
         ps.set(x, y, z);
         m4.compose(ps, qu, sc);
         canopy.setMatrixAt(i, m4);
-        for (let k = 0; k < 4; k++) {
-          const a = (k / 4) * TAU + i;
-          const top = new T.Vector3(Math.cos(a) * s * 0.9, 0.1 * s, Math.sin(a) * s * 0.9).applyQuaternion(qu).add(ps);
-          const bot = new T.Vector3(0, -size * 1.7, 0).applyQuaternion(qu).add(ps);
-          const d = bot.clone().sub(top);
-          const len = d.length();
-          const lq = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.normalize());
-          m4.compose(top, lq, new T.Vector3(size / 3.6, len, size / 3.6));
-          lines.setMatrixAt(i * 4 + k, m4);
+        const drop = size * 1.75;
+        bot.set(0, -drop, 0).applyQuaternion(qu).add(ps);
+        for (let k = 0; k < NL; k++) {
+          const a = (k / NL) * TAU + 0.2;
+          top.set(Math.cos(a) * s * 0.96, 0.03 * s, Math.sin(a) * s * 0.96).applyQuaternion(qu).add(ps);
+          dv.subVectors(bot, top);
+          const len = dv.length();
+          lq.setFromUnitVectors(dn, dv.normalize());
+          m4.compose(top, lq, ls.set(1, len, 1));
+          lines.setMatrixAt(i * NL + k, m4);
         }
-        const hang = new T.Vector3(0, -size * 1.95, 0).applyQuaternion(qu).add(ps);
-        m4.compose(hang, qu, new T.Vector3(size / 3.6, size / 3.6, size / 3.6));
+        m4.compose(bot, qu, ls.set(1, 1, 1));
         if (q.cargo) {
-          crate.setMatrixAt(i, m4.clone().scale(new T.Vector3(3, 3, 3)));
+          crate.setMatrixAt(i, m4);
           body.setMatrixAt(i, zero);
         } else {
           body.setMatrixAt(i, m4);
@@ -2679,7 +2703,7 @@
       });
       // blizzard: close snow driving across, and a deeper curtain of it
       const vd = [18 - 40, -470 - 60], vl = Math.hypot(vd[0], vd[1]);
-      blizzard(w, { count: 6500, near: 1.5, far: 60, wind: 12, fall: 2.4, size: 0.035, streak: 5, bright: 0.8, dir: [vd[0] / vl, vd[1] / vl] });
+      blizzard(w, { count: 6500, near: 3.5, far: 60, wind: 12, fall: 2.4, size: 0.03, streak: 6, bright: 0.75, dir: [vd[0] / vl, vd[1] / vl] });
       blizzard(w, { count: 4000, near: 40, far: 420, wind: 12, fall: 2.4, size: 0.26, streak: 3, bright: 0.2, dir: [vd[0] / vl, vd[1] / vl] });
       camKeys(w, [{ t: 0, p: [40, 2.4, 60], l: [18, 14, -470], fov: 22 }, { t: 1, p: [36, 2.3, 52], l: [14, 12, -470], fov: 20.5 }], { bob: 0.5 });
       return finish(ctx, { flarePower: 1.4e5, flareWater: 0.2 });
@@ -5681,11 +5705,28 @@
       land(w, { h: hf, size: 9000, seg: 180, center: [0, -2500], veg: '#6a6a48', veg2: '#7a7050', rock: '#8a7a64', sand: '#8a7a60', beach: 2 });
       w.height = (x, z) => hf(x, z);
       const cy = hf(0, 30) + 1.7;
-      W3.trees(w, { kind: 'broadleaf', count: 600, seed: 21, x0: -700, x1: 700, z0: -1000, z1: 60, scale: 0.7, density: 0.7, cam: [0, cy, 30], avoid: (x, z) => Math.hypot(x, z - 30) < 12 });
-      // two old olives framing the shot
-      W3.trees(w, { kind: 'broadleaf', count: 2, seed: 4, x0: -34, x1: -26, z0: 8, z1: 14, scale: 0.9, cam: [0, cy, 30] });
-      W3.trees(w, { kind: 'broadleaf', count: 1, seed: 9, x0: 30, x1: 36, z0: -6, z1: -2, scale: 0.85, cam: [0, cy, 30] });
-      range(w, { z0: -3400, z1: -9000, x0: -9000, x1: -1000, height: 900, rise: 1600, snowLine: 700, seed: 13, rock: '#8a8074', rock2: '#5a544a', veg: '#4a4a36', vegAmt: 0.5, hazeDensity: 0.00016, haze: '#9a8e82' });
+      W3.trees(w, { kind: 'broadleaf', count: 640, seed: 21, x0: -700, x1: 700, z0: -1000, z1: -66, scale: 0.7, density: 0.7, cam: [0, cy, 30] });
+      // the grove about us: old olives in rows along the terraces, two framing the shot
+      const ol = [[13, 12, 1.45, 0.4], [-14, 14, 1.35, 2.2]];
+      for (let r = 0; r < 2; r++)
+        for (let k = 0; k < 9; k++) {
+          const x = -120 + k * 30 + (hh(r * 13 + k) - 0.5) * 10 + (r % 2) * 15, z = -12 - r * 26 + (hh(r * 7 + k * 3) - 0.5) * 6;
+          if (Math.abs(x) < 8 && z > -30) continue;
+          ol.push([x, z, 1.05 + hh(r * 3 + k) * 0.35]);
+        }
+      oliveTrees(w, ol.map(([x, z, s, ry]) => [x, hf(x, z) - 0.15, z, s, ry]), { seed: 7 });
+      // dry-stone terrace walls across the slope below us
+      {
+        const KW = Arch(w);
+        for (const [z0, x0, x1] of [[4, -60, 50], [-22, -90, 80], [-50, -120, 110]])
+          for (let x = x0; x < x1; x += 1.1) {
+            const z = z0 + Math.sin(x * 0.05) * 2 + (hh(x * 3.1) - 0.5) * 0.3;
+            const hgt = 0.8 + hh(x * 1.7) * 0.35;
+            KW.box('stone', 1.1 + hh(x) * 0.2, hgt, 0.7, x, hf(x, z) - hgt * 0.4, z, (hh(x * 5.3) - 0.5) * 0.15, ['#8a8272', '#7a7466', '#968c7a', '#6e6a5e'][Math.floor(hh(x * 9.1) * 4)]);
+          }
+        KW.flush({ mat: { stone: rockMat({ rep: 0.8, bump: 3, tone: 'warm' }) } });
+      }
+      range(w, { z0: -3400, z1: -9000, x0: -9000, x1: -600, height: 900, rise: 1800, snowLine: 700, seed: 13, rock: '#8a8074', rock2: '#5a544a', veg: '#4a4a36', vegAmt: 0.5, hazeDensity: 0.00016, haze: '#9a8e82', segX: 420, segZ: 150, peaks: [{ x: -300, z: -6000, h: -1100, r: 2600, pow: 2 }] });
       // waves of Ju 52s crossing low, dropping their sticks
       const W = [
         { z: -240, y: 150, x0: -420, v: 50 },
@@ -5705,7 +5746,17 @@
         sticks(waves[2], { n: 7, t0: -6, stagger: 0.6, dt: 0.45, fall: 5.5, drift: [3, 1.2], size: 3.4 }),
         sticks(waves[3], { n: 6, t0: 2, stagger: 0.7, dt: 0.5, fall: 5.5, drift: [3, 1.2], size: 3.4 })
       );
-      parachutes(w, chutes, { col: '#d4ccb6' });
+      // two sticks drifting down close by: canopies filled, the men swinging beneath, a weapons container
+      const t1 = d * 0.3, t2 = d * 0.8;
+      const hero = [
+        { t0: t1 - 14, x: -92, y: cy + 117, z: -86.8, size: 4.2 },
+        { t0: t1 - 13.4, x: -70, y: cy + 128, z: -118, size: 4.2 },
+        { t0: t1 - 12.8, x: -48, y: cy + 136, z: -140, size: 4.2, cargo: true },
+        { t0: t2 - 12, x: 4, y: cy + 86, z: -44.4, size: 4.2 },
+        { t0: t2 - 11.5, x: 28, y: cy + 104, z: -70, size: 4.2 },
+        { t0: t2 - 11, x: 52, y: cy + 118, z: -96, size: 4.2, cargo: true },
+      ].map((q) => Object.assign({ fall: 5.5, drift: [3, 1.2] }, q));
+      parachutes(w, chutes.concat(hero), { col: '#e4ddcb' });
       // the defenders fire up from the olive groves
       for (let k = 0; k < 6; k++) {
         const gx = -260 + k * 95, gz = -160 - k * 45;
@@ -7626,7 +7677,7 @@
       if (S3 && S3.street && S3.materials) {
         const M = S3.materials({});
         // a Wilhelmine street of five-storey blocks: cornices, mansards, shops shuttered, blacked-out
-        S3.street(w, M, { city: 'berlin', width: 17, walk: 4.5, z0: 30, z1: -420, seed: 23, lit: 0.015, night: true, lamps: true, lampsOn: false, tram: 'double', shopRate: 0.35 });
+        streetAt(w, M, { city: 'berlin', width: 17, walk: 4.5, z0: 30, z1: -420, seed: 23, lit: 0.015, night: true, lamps: true, lampsOn: false, tram: 'double', shopRate: 0.35 }, 0, 0, 0);
         // the far end of the street closed by a big stone block
         const far = S3.building(M, { w: 34, floors: 5, style: 'baroque', seed: 5, tint: '#a8a294', roofTint: '#3a3a3c', depth: 14 });
         far.position.set(-17, 0, -452);
@@ -7968,7 +8019,7 @@
       for (const [x, z, bw, bh] of [[-260, -620, 40, 22], [-180, -700, 26, 30], [120, -820, 44, 26], [330, -560, 34, 20], [-420, -520, 30, 18]]) {
         const y = hf(x, z);
         K.box('plaster', bw, bh, 22, x, y, z, 0.12, '#b8b4a8');
-        for (let f = 0; f < Math.floor(bh / 3.6) - 1; f++) K.box('plaster', bw * 0.92, 1.3, 0.2, x - Math.sin(0.12) * 0, y + 3 + f * 3.6, z + 11.05, 0.12, '#3a3a3c');
+        for (let f = 0; f < Math.floor(bh / 3.6) - 1; f++) K.box('plaster', bw * 0.92, 1.3, 0.2, x, y + 3 + f * 3.6, z + 11.05, 0.12, '#3a3a3c');
       }
       roofUV(K.flush({ mat: { kawara: kawaraMat() } }));
       W3.trees(w, { kind: 'broadleaf', count: 40, seed: 17, x0: TX - 60, x1: TX + 60, z0: TZ - 50, z1: TZ + 40, scale: 0.8, density: 1, cam: [0, CY, 0], avoid: (x, z) => Math.hypot(x - TX, z - TZ) < 16 });
@@ -7994,7 +8045,7 @@
             for (let k = 0; k < 10; k++) {
               for (const kk of [k, k + 1]) {
                 const u = kk / 10;
-                pts.push(lerp(a[0], b[0], u) - Math.sin(0.12) * 0 , hf(a[0], a[1]) + 8.5 - Math.sin(Math.PI * u) * 0.55, lerp(a[1], b[1], u) + off);
+                pts.push(lerp(a[0], b[0], u), hf(a[0], a[1]) + 8.5 - Math.sin(Math.PI * u) * 0.55, lerp(a[1], b[1], u) + off);
               }
             }
           }
@@ -8351,7 +8402,7 @@
       if (S3 && S3.street && S3.materials) {
         const M = S3.materials({});
         // a Chiswick street of brick terraces: stucco ground floors, sash windows, chimney stacks
-        S3.street(w, M, { city: 'london', width, walk, z0: 70, z1: -150, seed: 31, lit: 0.05, dawn: true, lamps: true, lampsOn: false, lampGap: 26, shops: false });
+        streetAt(w, M, { city: 'london', width, walk, z0: 70, z1: -150, seed: 31, lit: 0.05, dawn: true, lamps: true, lampsOn: false, lampGap: 26, shops: false }, 0, 0, 0);
         // front gardens: a strip of earth and privet behind a low brick wall with piers on each side
         const K = Arch(w);
         for (const sd of [-1, 1]) {
@@ -8577,11 +8628,24 @@
     const cb = mkCanvas(S, S), gb = cb.getContext('2d', { willReadFrequently: true });
     const img = g.createImageData(S, S), bim = gb.createImageData(S, S);
     const D = img.data, B = bim.data;
+    // periodic value noise from lattice tables (one per period and seed), cheap to sample
+    const TB = new Map();
+    const tab = (P, sd) => {
+      const k = P * 1000 + sd;
+      let t = TB.get(k);
+      if (!t) {
+        t = new Float32Array(P * P);
+        for (let j = 0; j < P; j++) for (let i = 0; i < P; i++) t[j * P + i] = hh(i * 127.1 + j * 311.7 + sd);
+        TB.set(k, t);
+      }
+      return t;
+    };
     const pn = (x, y, P, sd) => {
+      const t = tab(P, sd);
       const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
       const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-      const h = (i, j) => hh((((i % P) + P) % P) * 127.1 + (((j % P) + P) % P) * 311.7 + sd);
-      const a = h(ix, iy), b = h(ix + 1, iy), cc = h(ix, iy + 1), d = h(ix + 1, iy + 1);
+      const i0 = ((ix % P) + P) % P, j0 = ((iy % P) + P) % P, i1 = (i0 + 1) % P, j1 = (j0 + 1) % P;
+      const a = t[j0 * P + i0], b = t[j0 * P + i1], cc = t[j1 * P + i0], d = t[j1 * P + i1];
       return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v;
     };
     const pf = (u, v, f, oct, sd) => {
@@ -9120,8 +9184,6 @@
       soft: 0,
       fn: (i, t, out) => {
         const cam = world.camera.position;
-        const f = world.camera.getWorldDirection ? null : null;
-        void f;
         // depth in front of the camera (biased near), lateral spread grows with depth
         const dz = near + Math.pow(hh(i * 2.2), 1.7) * (far - near);
         const span = dz * 1.2 + 6;
@@ -9308,6 +9370,137 @@
     m.castShadow = m.receiveShadow = true;
     world.scene.add(m);
     return m;
+  }
+
+  /* olive foliage: sprays of narrow leaves, dark grey-green above, silver beneath */
+  let OLIVET = null;
+  function oliveLeafTex() {
+    if (OLIVET && OLIVET.__T === T) return OLIVET;
+    const S = 256, c = mkCanvas(S, S), g = c.getContext('2d');
+    const R = W3.rng(33);
+    for (let s = 0; s < 15; s++) {
+      // a twig with leaves in opposite pairs
+      const x0 = 30 + R() * 196, y0 = 30 + R() * 196, a = R() * TAU, len = 60 + R() * 60;
+      g.strokeStyle = 'rgba(70,60,44,1)';
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + Math.cos(a) * len, y0 + Math.sin(a) * len);
+      g.stroke();
+      for (let k = 0; k < 9; k++) {
+        const u = 0.12 + (k / 9) * 0.88;
+        const px = x0 + Math.cos(a) * len * u, py = y0 + Math.sin(a) * len * u;
+        for (const sd of [-1, 1]) {
+          const la = a + sd * (0.55 + R() * 0.35);
+          const ll = 13 + R() * 9;
+          const silver = R() < 0.45;
+          const v = silver ? 150 + R() * 40 : 70 + R() * 30;
+          g.fillStyle = silver ? `rgb(${v * 0.9 | 0},${v | 0},${v * 0.82 | 0})` : `rgb(${v * 0.78 | 0},${v | 0},${v * 0.62 | 0})`;
+          g.save();
+          g.translate(px + Math.cos(la) * ll * 0.5, py + Math.sin(la) * ll * 0.5);
+          g.rotate(la);
+          g.beginPath();
+          g.ellipse(0, 0, ll * 0.5, 2.1 + R() * 0.8, 0, 0, TAU);
+          g.fill();
+          g.restore();
+        }
+      }
+    }
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 4;
+    t.__T = T;
+    OLIVET = t;
+    return t;
+  }
+  /* an old olive: a squat, twisted, split trunk, limbs spreading low, a broken open crown of sprays */
+  function oliveGeo(seed) {
+    const R = W3.rng(seed || 3);
+    const wood = [], leaves = [];
+    const seg = (a, b, r0, r1) => {
+      const d = new T.Vector3().subVectors(b, a);
+      const len = d.length();
+      const cg = new T.CylinderGeometry(r1, r0, len * 1.04, 9, 3);
+      const p = cg.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const ang = Math.atan2(z, x);
+        // fluted, gnarled bark: lobes round the stem that wander up it
+        const k = 1 + 0.16 * Math.sin(ang * 3 + y * 2.1 + seed) + 0.08 * Math.sin(ang * 7 - y * 3.3);
+        p.setXYZ(i, x * k, y, z * k);
+      }
+      cg.computeVertexNormals();
+      cg.translate(0, len / 2, 0);
+      cg.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()));
+      cg.translate(a.x, a.y, a.z);
+      wood.push(cg);
+    };
+    const limb = (a, dir, len, r, depth) => {
+      let p = a.clone(), dv = dir.clone();
+      const n = 3;
+      for (let i = 0; i < n; i++) {
+        dv.add(new T.Vector3((R() - 0.5) * 0.7, (R() - 0.3) * 0.4, (R() - 0.5) * 0.7)).normalize();
+        const q = p.clone().addScaledVector(dv, len / n);
+        const r1 = r * (1 - (0.35 * (i + 1)) / n);
+        seg(p, q, r * (1 - (0.35 * i) / n), r1);
+        p = q;
+      }
+      if (depth > 0) {
+        const nb = 3;
+        for (let k = 0; k < nb; k++) {
+          const d2 = dv.clone().add(new T.Vector3((R() - 0.5) * 1.5, 0.1 + R() * 0.45, (R() - 0.5) * 1.5)).normalize();
+          limb(p, d2, len * (0.55 + R() * 0.2), r * 0.6, depth - 1);
+        }
+      }
+      if (depth <= 1) {
+        // foliage: a dense spray of cards round the twig, hanging a little, massing into clumps
+        const nc = depth === 0 ? 16 : 7;
+        for (let k = 0; k < nc; k++) {
+          const q = new T.PlaneGeometry(1.2 + R() * 0.7, 1.0 + R() * 0.6);
+          q.rotateX(R() * TAU);
+          q.rotateY(R() * TAU);
+          q.rotateZ(R() * TAU);
+          q.translate(p.x + (R() - 0.5) * 2.0, p.y + (R() - 0.6) * 1.2, p.z + (R() - 0.5) * 2.0);
+          leaves.push(q);
+        }
+      }
+    };
+    // the bole: short, thick, leaning, split into two or three stems
+    const base = new T.Vector3(0, 0, 0);
+    const lean = new T.Vector3((R() - 0.5) * 0.5, 1, (R() - 0.5) * 0.5).normalize();
+    const top = base.clone().addScaledVector(lean, 1.1 + R() * 0.5);
+    seg(base.clone().add(new T.Vector3(0, -0.3, 0)), top, 0.55, 0.42);
+    const ns = 2 + Math.floor(R() * 2);
+    for (let k = 0; k < ns; k++) {
+      const a = (k / ns) * TAU + R();
+      const d = new T.Vector3(Math.cos(a) * 0.9, 0.9 + R() * 0.4, Math.sin(a) * 0.9).normalize();
+      limb(top.clone().add(new T.Vector3(Math.cos(a) * 0.15, 0, Math.sin(a) * 0.15)), d, 1.7 + R() * 0.6, 0.3, 2);
+    }
+    const wg = W3.mergeColor(wood, () => '#6a5e50');
+    const lg = W3.mergeGeos(leaves);
+    return { wg, lg };
+  }
+  /* olives at [x, y, z, scale, rot] */
+  function oliveTrees(world, list, o = {}) {
+    const vars = [0, 1, 2].map((k) => oliveGeo((o.seed || 5) + k * 17));
+    const lt = oliveLeafTex();
+    const wm = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+    const lm = new T.MeshStandardMaterial({ map: lt, alphaTest: 0.42, side: T.DoubleSide, roughness: 0.85, color: o.leafTint || '#c8ccb8', emissive: new T.Color(o.glow || '#1c1e18') });
+    const dm = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: lt, alphaTest: 0.42 });
+    vars.forEach((v, k) => {
+      const L = list.filter((_, i) => i % 3 === k);
+      if (!L.length) return;
+      const wi = new T.InstancedMesh(v.wg, wm, L.length), li = new T.InstancedMesh(v.lg, lm, L.length);
+      li.customDepthMaterial = dm;
+      L.forEach((p, i) => {
+        const m = new T.Matrix4().compose(new T.Vector3(p[0], p[1], p[2]), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), p[4] == null ? hh(i * 3.3 + k) * TAU : p[4]), new T.Vector3(p[3] || 1, (p[3] || 1) * 0.92, p[3] || 1));
+        wi.setMatrixAt(i, m);
+        li.setMatrixAt(i, m);
+      });
+      wi.castShadow = li.castShadow = true;
+      wi.receiveShadow = li.receiveShadow = true;
+      world.scene.add(wi, li);
+    });
   }
 
   /* @@END@@ */

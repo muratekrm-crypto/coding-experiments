@@ -544,10 +544,13 @@
     const HM = new THREE.MeshStandardMaterial({ map: ht.map, color: '#ffffff', roughness: 0.78, metalness: 0.2, emissiveMap: ht.emap, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.8 * lit : 0 });
     const wt = winTex('win|' + (civil ? 'civ' : 'war') + '|' + supC, { col: supC, civil, n: civil ? (lin ? 3 : 2) : 1, ww: civil ? 12 : 10, wh: civil ? 20 : 10, round: !civil, litK: civil ? 0.45 : 0.25 });
     // the enclosed promenade deck of a liner: one long run of big windows
-    const pt = winTex('prom|' + supC, { col: supC, civil: true, n: 1, ww: 50, wh: 64, litK: 0.3, seed: 9 });
-    const pmap = pt.map.clone(), pem = pt.emap.clone();
-    pmap.needsUpdate = pem.needsUpdate = true;
-    const PM = new THREE.MeshStandardMaterial({ map: pmap, color: '#ffffff', vertexColors: true, roughness: 0.6, metalness: 0.25, emissiveMap: pem, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.55 * lit : 0 });
+    let PM = null;
+    if (P.plan === 'gustloff') {
+      const pt = winTex('prom|' + supC, { col: supC, civil: true, n: 1, ww: 50, wh: 64, litK: 0.3, seed: 9 });
+      const pmap = pt.map.clone(), pem = pt.emap.clone();
+      pmap.needsUpdate = pem.needsUpdate = true;
+      PM = new THREE.MeshStandardMaterial({ map: pmap, color: '#ffffff', vertexColors: true, roughness: 0.6, metalness: 0.25, emissiveMap: pem, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.55 * lit : 0 });
+    }
     const BM = new THREE.MeshStandardMaterial({ color: o.boatC || '#a4a6a2', roughness: 0.6, metalness: 0.1 });
     const wmap = wt.map.clone(), wem = wt.emap.clone();
     wmap.needsUpdate = wem.needsUpdate = true;
@@ -1017,7 +1020,7 @@
       return m;
     };
     put(acc.s, SM);
-    put(acc.p, PM);
+    if (PM) put(acc.p, PM);
     put(acc.b, BM);
     put(acc.g, GM);
     put(acc.k, BK);
@@ -1037,6 +1040,7 @@
     g.userData.mats = { HM, SM, GM, DM, BK, PM };
     g.userData.setLit = (k) => {
       for (const M of [HM, SM, PM]) {
+        if (!M) continue;
         M.emissive.set(k > 0 ? '#ffb070' : '#000000');
         M.emissiveIntensity = (M === HM ? 0.8 : 0.55) * k;
       }
