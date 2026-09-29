@@ -2462,6 +2462,8 @@
     const fwd = new T.Vector3(0, 0, 0.35).applyQuaternion(grp.getWorldQuaternion(new T.Quaternion()));
     L.position.copy(d).add(fwd);
     world.scene.add(L);
+    // remembered for the radio insert: a close-up of this set, its dial lit
+    if (!world.radio3) world.radio3 = { at: d.clone(), fwd: fwd.clone().setY(0).normalize() };
     world.on((t) => (L.intensity = base * (0.94 + 0.06 * Math.sin(t * 13.7) * Math.sin(t * 5.1))));
     glows(world, [{ x: d.x + fwd.x * 0.06, y: d.y, z: d.z + fwd.z * 0.06, s: o.glow || 0.12, c: [1.0, 0.62, 0.28], a: 0.4 }]);
     return L;
@@ -9074,7 +9076,16 @@
         // a radio's listener insert is a tighter shot of the room itself, the people listening in it
         // (not a generic bust pasted over the set)
         const lis = kit === 'radio' && !F && seg.type === 'insert' && seg.ins === 'listener';
-        if (seg.type !== 'wide' && !react && !lis) {
+        // the radio insert: the set in this room, if the room has one (loudspeaker squares do not)
+        let rad = false;
+        if (kit === 'radio' && !F && seg.type === 'insert' && seg.ins === 'radio') {
+          try {
+            rad = !!getWorld().radio3;
+          } catch (e) {
+            rad = false;
+          }
+        }
+        if (seg.type !== 'wide' && !react && !lis && !rad) {
           shot.grade = g0;
           const listener = kit === 'radio' && seg.type === 'insert' && seg.ins === 'listener';
           if (seg.type === 'close' || listener) {
@@ -9106,7 +9117,7 @@
         const segs = segsFor(info);
         let idx = 0;
         if (F) idx = (F.cam || 0) + (F.alt && SA ? (S.altFrom == null ? 1 : S.altFrom) : 0);
-        else if (lis) idx = 0;
+        else if (lis || rad) idx = 0;
         else {
           const same = segs.filter((s) => (react ? s.type === 'insert' && s.ins === 'react' : s.type === 'wide'));
           idx = Math.max(0, same.findIndex((s) => s.a === seg.a));
@@ -9128,6 +9139,25 @@
         // the speaker has gone (a later wide of the hall he left)
         wv.hideP = sh.hideSpeaker && wv.speaker3 ? wv.speaker3.p : null;
         let framed = false;
+        if (rad && wv.radio3) {
+          // close on the set: a little above and to one side of the dial, easing in
+          const R3 = wv.radio3, side = new T.Vector3(-R3.fwd.z, 0, R3.fwd.x);
+          const e = k * k * (3 - 2 * k);
+          const cam = R3.at.clone().addScaledVector(R3.fwd, 1.05 - 0.2 * e).addScaledVector(side, 0.34 - 0.08 * e);
+          cam.y += 0.07;
+          const look = R3.at.clone();
+          look.y += 0.03;
+          wv.camFn = (tt, c) => {
+            c.position.set(cam.x + Math.sin(tt * 0.37 + 1.3) * 0.002, cam.y + Math.sin(tt * 0.29) * 0.0015, cam.z);
+            if (c.fov !== 34) {
+              c.fov = 34;
+              c.updateProjectionMatrix();
+            }
+            c.lookAt(look);
+            nearHide(wv, c);
+          };
+          framed = true;
+        }
         if (lis) {
           // a medium shot of one of the people listening: three-quarter front, easing in
           const ppl = wv.people3 || [];

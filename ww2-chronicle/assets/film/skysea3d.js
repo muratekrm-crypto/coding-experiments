@@ -3412,13 +3412,14 @@
       const on = (t) => sstep(d * 0.12, d * 0.14, t);
       ctx.beams.push({ from: onShip(dd, 12, 14, 0), target: (t) => { const q = z1.path(t); return [q.x, 10, q.z]; }, on, spot: 3e6, len: 1600, r: 20, jitter: 0.002 });
       ctx.beams.push({ from: onShip(ws, 20, 30, 6), target: (t) => { const q = z2.path(t); return [q.x, 10, q.z]; }, on: (t) => sstep(d * 0.15, d * 0.17, t), spot: 3e6, len: 2000, r: 22, jitter: 0.002 });
-      salvos(ctx, ws, { target: z2, t0: d * 0.26, every: d * 0.22, size: 60, flight: 2, spread: 60, nSplash: 2, splashSize: 18, splashH: 80, ripple: 0.05 });
+      // (the camera is on Warspite's own deck: her flashes are scaled so they do not fill the frame)
+      salvos(ctx, ws, { target: z2, t0: d * 0.26, every: d * 0.22, size: 24, flight: 2, spread: 60, nSplash: 2, splashSize: 18, splashH: 80, ripple: 0.05 });
       salvos(ctx, dd, { target: z1, t0: d * 0.3, every: 2.6, size: 14, flight: 1.5, spread: 60, splashSize: 8, splashH: 30 });
       for (const [rec, t0] of [[z2, 0.34], [z2, 0.56], [z1, 0.45], [z1, 0.7]]) ctx.booms.push({ t: d * t0, at: onShip(rec, (hh(t0 * 7) - 0.5) * 80, 10, 0), size: 26 });
       fireOn(ctx, z2, 0.1, 12, 0, 10, d * 0.35, { rise: 300 });
       fireOn(ctx, z1, -0.1, 10, 0, 9, d * 0.46, { rise: 280 });
       camKeys(w, [{ t: 0, p: [-12, 27, 10], l: [-60, 8, -1500], fov: 38 }, { t: 1, p: [-10, 27, 8], l: [0, 8, -1500], fov: 36 }], { hand: 0.4, shake: 1.5, follow: (t) => { const q = ws.path(t); return [q.x, 0, q.z]; } });
-      return finish(ctx, { gunFlash: 0.9, beamO: { amt: 0.14 } });
+      return finish(ctx, { gunFlash: 0.5, beamO: { amt: 0.14 } });
     },
   });
   NAV('1941-04#4', {
