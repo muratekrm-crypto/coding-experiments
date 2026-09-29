@@ -4,17 +4,7 @@
 // Needs the local server on 127.0.0.1:8765 (python3 -m http.server 8765 --bind 127.0.0.1).
 const { chromium } = require('playwright');
 const fs = require('fs');
-const SCORE = { atomic: 10, city: 9.5, battle: 9, naval: 9, air: 9, landing: 9, street: 8.5, flag: 8, train: 7.5, conference: 7, enigma: 6.5, speech: 6, warroom: 5.5, radio: 5, memorial: 4.5, signing: 3, portrait: 3, telegram: 2, map: 1 };
-const COVER = { conference: 1, speech: 1, radio: 1, warroom: 1, train: 0 };
-// hand-picked poster frames: film id -> [scene index, fraction of the scene]
-const POSTER = {
-  '1944-05': [1, 0.62], // the Polish flag over Monte Cassino
-  '1945-02': [4, 0.62], // the flag on Suribachi
-  '1945-05': [0, 0.6], // the red flag over the Reichstag
-  '1945-07': [1, 0.62], // Trinity at dawn
-  '1945-08': [1, 0.6], // the cloud over Hiroshima
-  '1944-06': [4, 0.3], // Omaha from the surf
-};
+const { pick } = require('./poster-pick.js');
 (async () => {
   const [mode, ...args] = process.argv.slice(2);
   const hero = mode === 'hero';
@@ -42,21 +32,7 @@ const POSTER = {
     // posters: the strongest wide scene of the film (a hand-picked override where one is set);
     // coverage kits (conference, speech, radio, war room) are caught in their establishing wide
     let i = j.sc, fr = j.fr;
-    if (i == null) {
-      const o = POSTER[j.id];
-      if (o) [i, fr] = o;
-      else {
-        let best = -1;
-        starts.forEach((s, k) => {
-          const sc = (SCORE[s.kit] || 0) - k * 0.01;
-          if (sc > best) {
-            best = sc;
-            i = k;
-          }
-        });
-        fr = COVER[starts[i].kit] ? 0.05 : 0.5;
-      }
-    }
+    if (i == null) [i, fr] = pick(j.id, starts);
     const T = starts[i].start + starts[i].dur * fr;
     const url = await page.evaluate(
       ([T, W, H]) => {
