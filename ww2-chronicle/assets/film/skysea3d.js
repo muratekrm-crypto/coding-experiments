@@ -1345,11 +1345,12 @@
         out.x = f.x;
         out.y = f.y;
         out.z = f.z;
-        out.w = out.h = (f.speed || 40) * 3.5 * (0.6 + age);
+        out.w = out.h = (f.speed || 40) * (o.glowSize || 3.5) * (0.6 + age);
         const c = cols[i];
-        out.r = c.r * k * 0.8;
-        out.g = c.g * k * 0.8;
-        out.b = c.b * k * 0.8;
+        const gk = o.glowK == null ? 0.8 : o.glowK;
+        out.r = c.r * k * gk;
+        out.g = c.g * k * gk;
+        out.b = c.b * k * gk;
         out.a = 1;
       },
     });
@@ -1532,6 +1533,7 @@
   /* flights: [{id, path(t)->[x,y,z], scale, scheme, roll, bankK, k(t) (visible), trail:{...}, fire}] */
   function fly(world, list, o = {}) {
     const out = [];
+    if (NF.__ssdbg && NF.__ssdbg.planes) return out;
     const m4 = new T.Matrix4(), q = new T.Quaternion(), vx = new T.Vector3(), vy = new T.Vector3(), vz = new T.Vector3(), ax = new T.Vector3(1, 0, 0);
     for (const f of list) {
       const m = W3.plane(f.id, { scheme: f.scheme, shadows: f.shadows });
@@ -1816,9 +1818,9 @@
   }
   function aerialTex(o) {
     const S = o.res || 2048;
-    const c = mkCanvas(S, S), g = c.getContext('2d');
+    const c = mkCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true });
     const R = W3.rng(o.seed || 7);
-    const E = o.fire ? mkCanvas(S / 2, S / 2) : null, ge = E ? E.getContext('2d') : null;
+    const E = o.fire ? mkCanvas(S / 2, S / 2) : null, ge = E ? E.getContext('2d', { willReadFrequently: true }) : null;
     if (ge) {
       ge.fillStyle = '#000';
       ge.fillRect(0, 0, S / 2, S / 2);
@@ -1951,7 +1953,11 @@
     }
     const tex = new T.CanvasTexture(c);
     tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 8;
+    tex.anisotropy = NF.__ssdbg && NF.__ssdbg.aniso != null ? NF.__ssdbg.aniso : 8;
+    if (NF.__ssdbg && NF.__ssdbg.nomip) {
+      tex.generateMipmaps = false;
+      tex.minFilter = T.LinearFilter;
+    }
     let etex = null;
     if (E) {
       etex = new T.CanvasTexture(E);
@@ -1960,7 +1966,7 @@
     // water is smooth: a roughness map so the moon or sun glints off rivers
     let rtex = null;
     if (o.rough && (o.rivers || []).length) {
-      const RC = mkCanvas(S / 2, S / 2), rg = RC.getContext('2d');
+      const RC = mkCanvas(S / 2, S / 2), rg = RC.getContext('2d', { willReadFrequently: true });
       rg.fillStyle = '#ffffff';
       rg.fillRect(0, 0, S / 2, S / 2);
       for (const rv of o.rivers) {
@@ -1978,6 +1984,7 @@
   }
   /* o: size, y, center [x,z], relief fn, kind, fire, seed, ... (see aerialTex) */
   function aerialGround(world, o) {
+    if (NF.__ssdbg && NF.__ssdbg.aerial) return new T.Group();
     const { tex, etex, rtex } = aerialTex(o);
     const size = o.size || 30000;
     const seg = o.seg || 120;
@@ -2321,6 +2328,7 @@
   }
   /* blocks of buildings with window grids (lit at night): [{x, z, w, d, h, r}] */
   function blocks(world, list, o = {}) {
+    if (NF.__ssdbg && NF.__ssdbg.blocks) list = [];
     const m = new T.MeshStandardMaterial({ color: o.col || '#4a4640', roughness: 0.95 });
     const U = { uLit: { value: o.lit || 0 }, uWin: { value: new T.Color(o.win || '#ffb060') }, uFire: { value: o.fireWin || 0 }, uFireK: { value: o.fireK == null ? 1 : o.fireK }, uTime: { value: 0 } };
     m.onBeforeCompile = (sh) => {
@@ -3676,7 +3684,7 @@
     gradeO: { exposure: 1.32, lift: [0.02, 0.026, 0.04] },
     make(C) {
       const d = C.dur;
-      const ctx = seaCtx(C, 'nightstorm', { hemi: 1.25, hemiS: '#3e4c60', foam: '#7a8a9c', sky: { hor: '#34404e' }, fog: '#222c36', fogD: 0.0004 }, { fov: 40, ocean: { amp: 1.05, len: 0.9, caps: 0.3, foam: 0.75 } });
+      const ctx = seaCtx(C, 'nightstorm', { hemi: 1.3, hemiS: '#44526a', key: 0.7, foam: '#7a8a9c', sky: { hor: '#4a5666', mid: '#222a36', cloudLit: '#3a4656' }, fog: '#2a3440', fogD: 0.00032 }, { fov: 40, ocean: { amp: 1.05, len: 0.9, caps: 0.3, foam: 0.75 } });
       const w = ctx.world;
       const v = 13, hd = Math.PI / 2;
       const F = ships(ctx, [
@@ -3698,7 +3706,7 @@
       }
       rain(w, { count: 2400, box: 40 });
       lightning(w, { dur: d + 2, seed: 3, power: 2.4 });
-      camKeys(w, [{ t: 0, p: [-9, 3.4, 3.2], l: [30, 2, -400], fov: 42 }, { t: 1, p: [-9, 3.4, 3.2], l: [30, 3, -420], fov: 40 }], { hand: 0.8, shake: 0.4, follow: (t) => { const q = shipPose(w, F[0], t); return [q.x, q.y + Math.sin(q.pitch) * 9, q.z]; }, roll: (t) => shipPose(w, F[0], t).roll * 0.8 });
+      camKeys(w, [{ t: 0, p: [-7, 5.2, 16], l: [-14, 0, -400], fov: 44 }, { t: 1, p: [-7, 5.0, 15], l: [-10, 1, -420], fov: 42 }], { hand: 0.8, shake: 0.4, follow: (t) => { const q = shipPose(w, F[0], t); return [q.x, q.y + Math.sin(q.pitch) * 9, q.z]; }, roll: (t) => shipPose(w, F[0], t).roll * 0.8 });
       return finish(ctx);
     },
   });
@@ -4751,7 +4759,7 @@
       const w = ctx.world;
       const V = 75, H0 = 7200;
       cloudDeck(w, { y: H0 - 3000, cover: 0.38, scale: 0.0005, lit: '#b8c0ca', dark: '#5a6676', sun: [0.5, 0.4, -0.75], soft: 0.3 });
-      aerialGround(w, { size: 60000, seg: 30, center: [0, -20000], res: 2048, kind: 'fields', pal: 'fields', seed: 23, fieldsN: 6000, fieldScale: 0.3, woods: 200, towns: [{ u: 0.5, v: 0.4, r: 0.02, n: 1500 }, { u: 0.3, v: 0.6, r: 0.015, n: 900 }] });
+      aerialGround(w, { size: 60000, seg: 30, center: [0, -20000], res: 1024, kind: 'fields', pal: 'fields', seed: 23, fieldsN: 6000, fieldScale: 0.3, woods: 200, towns: [{ u: 0.5, v: 0.4, r: 0.02, n: 1500 }, { u: 0.3, v: 0.6, r: 0.015, n: 900 }] });
       const farG = new T.Mesh(new T.PlaneGeometry(600000, 600000).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#3e4636', roughness: 1 }));
       farG.position.set(0, -400, 0);
       w.scene.add(farG);
@@ -4782,7 +4790,7 @@
       const w = ctx.world;
       const V = 75, H0 = 7800;
       cloudDeck(w, { y: H0 - 4600, cover: 0.4, scale: 0.0004, lit: '#b8c2ce', dark: '#5a6a7c', sun: [-0.5, 0.35, -0.8] });
-      aerialGround(w, { size: 60000, seg: 30, center: [0, -24000], res: 2048, kind: 'fields', pal: 'fields', seed: 31, fieldsN: 6000, fieldScale: 0.3, woods: 200, towns: [{ u: 0.45, v: 0.45, r: 0.02, n: 1500 }] });
+      aerialGround(w, { size: 60000, seg: 30, center: [0, -24000], res: 1024, kind: 'fields', pal: 'fields', seed: 31, fieldsN: 6000, fieldScale: 0.3, woods: 200, towns: [{ u: 0.45, v: 0.45, r: 0.02, n: 1500 }] });
       const farG = new T.Mesh(new T.PlaneGeometry(600000, 600000).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#3e4636', roughness: 1 }));
       farG.position.set(0, -400, 0);
       w.scene.add(farG);
@@ -5241,7 +5249,7 @@
         ctx.fires.push({ x: b.x, y: b.y + b.h, z: b.z, size: 9 + R() * 6, water: 0.8 });
         if (R() < 0.18) ctx.plumes.push({ x: b.x, y: b.y + b.h + 3, z: b.z, h: 420 + R() * 300, w0: 30, w1: 200, bend: [200, -60], fire: true, alpha: 0.92 });
       }
-      [...wh].sort(() => R() - 0.5).slice(0, 3).forEach((b) => (ctx.fires.push({ x: b.x, y: b.y + 6, z: b.z + 18, size: 14, light: 250000, water: 1 })));
+      [...wh].sort(() => R() - 0.5).slice(0, 3).forEach((b) => (ctx.fires.push({ x: b.x, y: b.y + 6, z: b.z + 18, size: 12, light: 90000, water: 1 })));
       const tn = gridCity({ x0: -1400, x1: 1400, z0: -1600, z1: -260, c: [0, 0], block: 60, street: 14, depth: 13, hMin: 10, hMax: 20, seed: 3, ruin: 0.2 });
       blocks(w, tn, { col: '#2a2420', fireWin: 0.1, fireK: 0.5, lit: 0, roofs: true, roofCol: '#161210' });
       tn.forEach((b, i) => { if (hh(i * 1.3) < 0.08) ctx.fires.push({ x: b.x, y: b.h, z: b.z, size: 7 + hh(i) * 6 }); });
@@ -5559,7 +5567,7 @@
       // London from above: the Thames looping round the Isle of Dogs, docks, streets
       const pts = [[0.05, 0.4], [0.2, 0.44], [0.33, 0.4], [0.42, 0.45], [0.47, 0.55], [0.52, 0.62], [0.58, 0.6], [0.6, 0.5], [0.57, 0.42], [0.62, 0.36], [0.72, 0.38], [0.82, 0.46], [0.95, 0.44]];
       aerialGround(w, {
-        size: 24000, seg: 60, center: [0, -5000], res: 2048, kind: 'fields', pal: 'fields', seed: 4, fieldsN: 300, woods: 20,
+        size: 24000, seg: 60, center: [0, -5000], res: 1536, kind: 'fields', pal: 'fields', seed: 4, fieldsN: 300, woods: 20,
         towns: [{ u: 0.5, v: 0.5, r: 0.48, n: 9000, col: null }],
         rivers: [{ pts, w: 26, col: '#2e3a40' }],
         paint: (g, S, R) => {
@@ -5987,7 +5995,7 @@
   function airCity(ctx, o) {
     const w = ctx.world, S = o.size || 16000, cx = o.center[0], cz = o.center[1];
     const uv = (x, z) => [(x - cx) / S + 0.5, (z - cz) / S + 0.5];
-    const res = o.res || 2048;
+    const res = o.res || 1536;
     const m = aerialGround(w, {
       size: S, seg: 40, center: [cx, cz], res, kind: 'fields', pal: o.pal || 'night', seed: o.seed || 3, fire: true, fieldsN: o.fieldsN || 500, woods: o.woods == null ? 40 : o.woods, roads: 30, rough: !!o.river,
       towns: (o.towns || []).map((t) => { const [u, v] = uv(t.x, t.z); return { u, v, r: t.r / S, n: t.n || 4000, sq: t.sq || 1, burn: t.burn || 0, col: t.col }; }),
@@ -6113,7 +6121,7 @@
         ctx.fires.push(f);
         fires.push({ x: b.x, z: b.z, s: 9, t0: -30 });
       });
-      airCity(ctx, { center: [0, -6500], size: 16000, pal: 'moon', river, riverW: 420, roughWater: '#505050', towns: [{ x: domX - 300, z: domZ - 1600, r: 3000, n: 12000 }, { x: 1500, z: rz(1500) + 1300, r: 1500, n: 3000 }, { x: -2600, z: rz(-2600) - 900, r: 1200, n: 2500 }], fires: fires.filter((f) => f.t0 < 0), glows: [{ x: domX - 300, z: domZ - 1200, r: 2600, a: 0.3 }, { x: domX + 800, z: domZ - 2200, r: 1500, a: 0.25 }], fireR: 4 });
+      airCity(ctx, { center: [0, -6500], size: 16000, pal: 'moon', river, riverW: 420, roughWater: '#b4b4b4', towns: [{ x: domX - 300, z: domZ - 1600, r: 3000, n: 12000 }, { x: 1500, z: rz(1500) + 1300, r: 1500, n: 3000 }, { x: -2600, z: rz(-2600) - 900, r: 1200, n: 2500 }], fires: fires.filter((f) => f.t0 < 0), glows: [{ x: domX - 300, z: domZ - 1200, r: 2600, a: 0.3 }, { x: domX + 800, z: domZ - 2200, r: 1500, a: 0.25 }], fireR: 4 });
       for (const f of fires) ctx.fires.push({ x: f.x, y: 3, z: f.z, size: f.s * 0.7, k: (t) => sstep(f.t0, f.t0 + 3, t) });
       fires.slice(0, 10).forEach((f, i) => ctx.plumes.push({ x: f.x, y: 0, z: f.z, h: 1200 + i * 90, w0: 60, w1: 420, bend: [260, 160], fire: true, alpha: 0.8, pow: 0.5, k: (t) => sstep(f.t0, f.t0 + 5, t) }));
       const K = Arch(w);
@@ -6393,7 +6401,7 @@
       const cx = 1500, cz = -21000;
       const G = 40000, gz = -16000;
       aerialGround(w, {
-        size: G, seg: 40, center: [0, gz], res: 2048, kind: 'fields', pal: 'summer', seed: 17, fieldsN: 5000, fieldScale: 0.35, woods: 140,
+        size: G, seg: 40, center: [0, gz], res: 1024, kind: 'fields', pal: 'summer', seed: 17, fieldsN: 5000, fieldScale: 0.35, woods: 140,
         towns: [{ u: 0.5 + (cx - 3000) / G, v: 0.5 + (cz - gz + 2500) / G, r: 0.02, n: 1500 }, { u: 0.5 + (cx + 6000) / G, v: 0.5 + (cz - gz - 5000) / G, r: 0.03, n: 2500 }],
         rivers: [{ pts: [[0.3, 0.05], [0.4, 0.2], [0.47, 0.3], [0.5, 0.45], [0.55, 0.7], [0.6, 0.95]], w: 5, col: '#2e3a40' }],
         paint: (g, S) => {
@@ -7349,7 +7357,7 @@
         const dep = (k) => ({ army: 'civ', pose: 'walk', t: 0.3, pal: { tunic: ['#1e1e22', '#2a2826', '#26282e', '#34302c'][k % 4], trousers: '#1e1e22', boots: '#0e0e0e', skin: '#b08a6c', hair: '#1a1410' }, hat: 'fedora', hatCol: ['#1a1a1c', '#2e2a26', '#3a3632'][k % 3], period: 1.0 });
         const L = [];
         for (let i = 0; i < 14; i++) {
-          const x0 = 16 + (hh(i) - 0.5) * 30, z0 = -56 + hh(i * 3) * 10, hd = (hh(i * 5) - 0.5) * 2.4 + (i % 2 ? 0.8 : -0.8);
+          const x0 = 16 + (hh(i) - 0.5) * 30, z0 = -58 + hh(i * 3) * 8, hd = (i % 2 ? 1 : -1) * Math.PI / 2 + (hh(i * 5) - 0.5) * 0.5;
           L.push({ x: x0, z: z0, heading: hd, speed: 0.9 + hh(i * 7) * 0.4, v: i % 4 });
         }
         walkers(ctx, [dep(0), dep(1), dep(2), dep(3)], L);
@@ -7730,7 +7738,7 @@
 
   /* a charcoal Madonna drawn on the back of a map: canvas texture */
   function madonnaTex() {
-    const c = mkCanvas(512, 640), g = c.getContext('2d');
+    const c = mkCanvas(512, 640), g = c.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#d8ccb0';
     g.fillRect(0, 0, 512, 640);
     // the map showing through: faint grid, contours
@@ -7821,14 +7829,13 @@
       pic.rotation.z = 0.02;
       w.scene.add(pic);
       const candle = [DX + 0.55, 1.08, DZ - 1.0];
-      K.cyl && null;
       const cm = new T.Mesh(new T.CylinderGeometry(0.03, 0.035, 0.14, 10).translate(0, 0.07, 0), new T.MeshStandardMaterial({ color: '#d8ccb0', roughness: 0.8 }));
       cm.position.set(candle[0], 0.94, candle[2]);
       w.scene.add(cm);
       ctx.fires.push({ x: candle[0], y: candle[1], z: candle[2], size: 0.05, inten: 0.8 });
       W3.particles(w, { count: 2, tex: 'glow', additive: true, order: 14, fn: (i, t, out) => { out.x = candle[0]; out.y = candle[1] + 0.03; out.z = candle[2]; out.w = out.h = i ? 0.9 : 0.12; const fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.7); out.r = (i ? 0.25 : 3) * fl; out.g = (i ? 0.16 : 2) * fl; out.b = (i ? 0.06 : 0.8) * fl; out.a = 1; } });
       pointLight(w, { x: candle[0], y: candle[1] + 0.1, z: candle[2] + 0.1, col: '#ffb060', power: 1.4, k: (t) => (t > tc ? 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.7) : 0), water: false });
-      const snowV = snow(w, { count: 2400, box: 50, size: 0.08, bright: 0.5, wind: 1.1 });
+      snow(w, { count: 2400, box: 50, size: 0.08, bright: 0.5, wind: 1.1 });
       w.camFn = (t, c) => {
         const sx2 = (Math.sin(t * 1.3) * 0.05 + Math.sin(t * 2.9 + 1) * 0.02) * 0.3, sy2 = (Math.sin(t * 0.9 + 2) * 0.035 + Math.sin(t * 3.7) * 0.012) * 0.3;
         if (t < tc) {
@@ -7911,8 +7918,8 @@
       // the salute: salvo after salvo of rockets bursting over the river
       const FW = [];
       for (let s = 0; s < 12; s++)
-        for (let k = 0; k < 7; k++) FW.push({ t: 0.6 + s * (d / 12.5) + hh(s * 7 + k) * 0.4, x: -700 + k * 230 + (hh(s + k * 3) - 0.5) * 80, z: -300 - hh(s * 3 + k) * 500, y: 220 + hh(s * 5 + k) * 120, col: ['#fff4e0', '#ff5a4a', '#7aff8a', '#ffe070', '#fff4e0', '#9ac0ff'][(s + k) % 6], n: 36 });
-      fireworks(w, FW, { stars: 36, power: 1.4e5, lights: 2, flash: 0.35 });
+        for (let k = 0; k < 7; k++) FW.push({ t: 0.6 + s * (d / 12.5) + hh(s * 7 + k) * 0.4, x: -700 + k * 230 + (hh(s + k * 3) - 0.5) * 80, z: -300 - hh(s * 3 + k) * 500, y: 220 + hh(s * 5 + k) * 120, col: ['#fff0dc', '#ff6a5a', '#8aff9a', '#ffe070', '#fff0dc', '#a8c8ff'][(s + k) % 6], n: 36, star: 5.5, speed: 55, life: 3.6 });
+      fireworks(w, FW, { stars: 44, power: 1.4e5, lights: 2, flash: 0.3, glowK: 0.22, glowSize: 2.2 });
       if (W3.peopleReady && W3.peopleReady()) {
         const V = [
           { army: 'civw', pose: 'lookup', t: 0.3, hat: 'headscarf', hatCol: '#4a3e3a', pal: { tunic: '#3a3230', trousers: '#2a2624', dress: true } },
@@ -7946,7 +7953,7 @@
     gradeO: { exposure: 1.06, contrast: 1.12, sat: 0.5 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'dusk', { sun: [-0.55, 0.1, 0.8], key: 1.5, hemi: 1.2, sky: { hor: '#c08a6a', mid: '#5a5462', zen: '#20283a', cloud: 0.45, sunAmt: 0.6, disc: 0 }, fog: '#6a5e5a', fogD: 0.0015 }, { fov: 40 });
+      const ctx = cityCtx(C, 'dusk', { sun: [-0.45, 0.16, 0.85], key: 2.3, keyCol: '#ffb88a', hemi: 1.5, hemiS: '#6a6478', hemiG: '#3a3432', sky: { hor: '#c08a6a', mid: '#5a5462', zen: '#20283a', cloud: 0.45, sunAmt: 0.6, disc: 0 }, fog: '#6a5e5a', fogD: 0.0012 }, { fov: 40 });
       const w = ctx.world;
       land(w, { h: () => 0, size: 3000, seg: 30, center: [0, -600], veg: '#4a4a46', veg2: '#52524c', sand: '#4e4e48', rock: '#4a4a46', beach: -10 });
       const K = Arch(w);

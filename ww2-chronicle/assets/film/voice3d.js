@@ -5,8 +5,12 @@
    loudspeakers, Red Square on Victory night, the Imperial Palace plaza; the Kroll Opera House,
    the Commons and the Lords, the Capitol, beer hall and Sportpalast, Guildhall, balconies and
    squares. Wide segments (and the speech kit's crowd-reaction inserts) are rendered here with two
-   or three camera set-ups per scene; close-ups and the other inserts still come from the kits
-   underneath. Every frame is a pure function of scene time. Party symbols are never drawn. */
+   or three camera set-ups per scene; close-ups and the listener inserts keep the flat kit's bust
+   but stand it in front of the real set, rendered from in front of the speaker (whose figure is
+   hidden) and thrown out of focus. Some scenes change place half-way (an 'alt' set: the same
+   evening elsewhere). Exposure is measured once per camera set-up when a set is built (tone-
+   mapping exposure before the curve, a small trim after it). Every frame is a pure function of
+   scene time. Party symbols are never drawn. Table of scenes: RADIO / SPEECH near the end. */
 (function () {
   'use strict';
   const NF = window.NF;
@@ -3900,7 +3904,7 @@
     } else {
       standardLamp(world, lx, lz, { lux: 0.0001, glow: 0, shadow: false }).key.visible = false;
       const win = room.windows[0];
-      windowLight(world, win, { lux: S.weather === 'snow' ? 3.2 : 2.6, color: S.weather === 'snow' ? '#d8e0ec' : '#c0cad8', shadow: true, up: 1.1, to: [0.2 * mx, 0.7, 0.3] });
+      windowLight(world, win, { lux: S.weather === 'snow' ? 2.4 : 2.0, color: S.weather === 'snow' ? '#d8e0ec' : '#c0cad8', shadow: true, up: 1.1, to: [0.2 * mx, 0.7, 0.3] });
       windowShaft(world, win, new T.Vector3(-0.35 * mx, -0.4, 1), { amt: 0.03, color: '#b8c4d4' });
       pointAt(world, '#a8b2c0', [0.3, 2.2, 1.9], 0.35, 2.2);
     }
@@ -4611,8 +4615,8 @@
     place(world, rock, -1.2 - Math.sin(headTo(-1.2, 0.9, rx, rz)) * 0.08, 0.9 - Math.cos(headTo(-1.2, 0.9, rx, rz)) * 0.08, headTo(-1.2, 0.9, rx, rz));
     seatFamily(world, S, F, slots, rx, rz, '#5a3a1e');
     // light: the snow-bright windows
-    windowLight(world, room.windows[0], { lux: 3.4, shadow: true, up: 0.7, to: [0, 0.6, 0.4], color: '#dce4ee' });
-    windowLight(world, room.windows[1], { lux: 2.4, shadow: false, up: 0.6, color: '#d0d8e4' });
+    windowLight(world, room.windows[0], { lux: 2.5, shadow: true, up: 0.7, to: [0, 0.6, 0.4], color: '#dce4ee' });
+    windowLight(world, room.windows[1], { lux: 1.7, shadow: false, up: 0.6, color: '#d0d8e4' });
     windowShaft(world, room.windows[0], new T.Vector3(0.1, -0.4, 1), { amt: 0.03, color: '#d0dae8' });
     pointAt(world, '#c0c8d4', [0, 2.2, 1.8], 0.4, 2);
     motes(world, [-1.6, 0.6, -1.6, 1.6, 2.2, 1.6], { count: 60, gain: 0.3 });
@@ -4703,7 +4707,7 @@
     } else {
       pendant(world, 0.0, Hc, 0.45, { drop: 0.55, on: false });
       const win = room.windows[0];
-      const sun = windowLight(world, win, { lux: 5.5, shadow: true, up: 1.4, to: [-0.3, 0.3, 1.0], color: '#fff0d8', angle: 0.5 });
+      const sun = windowLight(world, win, { lux: 3.3, shadow: true, up: 1.4, to: [-0.3, 0.3, 1.0], color: '#fff0d8', angle: 0.5 });
       void sun;
       windowShaft(world, win, new T.Vector3(-0.2, -0.55, 1), { amt: 0.06, color: '#ffe8c8' });
       pointAt(world, '#d8d0c0', [0, 2.2, 1.6], 0.5, 2);
@@ -5905,8 +5909,17 @@
       const troops = [];
       for (let b = 0; b < 4; b++)
         for (let r = 0; r < 10; r++)
-          for (let c = 0; c < 12; c++) troops.push({ x: -150 + b * 24 + r * 1.25, z: -18 + c * 1.1, heading: Math.PI / 2, speed: 1.55, phase: (r % 2) * 0.5, v: b % 2 });
+          for (let c = 0; c < 12; c++) troops.push({ x: -48 + b * 22 + r * 1.25, z: -18 + c * 1.1, heading: Math.PI / 2, speed: 1.55, phase: (r % 2) * 0.5, v: b % 2 });
       W3.walkers(world, SV, troops, { shadows: true, frames: 8 });
+      // whitewashed tanks following the infantry, straight on to the front
+      const tanks = [];
+      for (let i = 0; i < 6; i++) {
+        const tk = W3.tank('t34', '#a8aaa2');
+        tk.traverse((m) => m.isMesh && (m.castShadow = m.receiveShadow = true));
+        world.scene.add(tk);
+        tanks.push({ tk, x0: -64 - Math.floor(i / 2) * 11, z: i % 2 ? -9.5 : -15 });
+      }
+      world.on((t) => tanks.forEach((q) => q.tk.position.set(q.x0 + 2.2 * t, 0, q.z)));
       // Stalin and the leaders on the tribune
       const trib = maus.position.clone();
       const castL = [{ id: 'stalin', x: trib.x + 0.5, y: 13.3, z: trib.z + 1.6, heading: 0.05, pose: 'stand', speakPose: 'gesture', hat: 'sucap', hatCol: '#4a4a3a' }];
@@ -6197,6 +6210,7 @@
       [[9.5, 1.7, -1.5], [9.3, 1.7, -2.4], [-11, 4.5, -7], [-11, 4.6, -8.2], 38],
     ]);
     world.grade = { exposure: 1.05, sat: 0.52 };
+    world.tmxMax = 1.5;
     return world;
   };
 
@@ -6358,6 +6372,7 @@
     ]);
     world.react = world.shots;
     world.grade = { exposure: 1.02, sat: 0.55 };
+    world.tmxMax = 1.5;
     return world;
   };
 
@@ -6888,8 +6903,13 @@
         add(f);
       }
     } else if (st === 'chaillot') {
-      drape(world, 16, 9, mat({ color: '#2a4a4a', roughness: 0.9, side: T.DoubleSide }), 0, stageH, backZ, 0, { folds: 14, amp: 0.08 });
-      const em = new T.Mesh(new T.CircleGeometry(1.6, 48), new T.MeshStandardMaterial({ map: flagTex('un').map, roughness: 0.6 }));
+      drape(world, 16, 9, mat({ color: '#3a4c56', roughness: 0.9, side: T.DoubleSide }), 0, stageH, backZ, 0, { folds: 14, amp: 0.08 });
+      const em = new T.Mesh(new T.CircleGeometry(1.6, 48), new T.MeshStandardMaterial({ map: flagTex('un').map, color: '#7a8a96', roughness: 0.7 }));
+      // the high lights of the modern hall: rows of ceiling lamps over the delegations
+      const cl = [];
+      for (let z = -10; z <= 14; z += 4) for (let x = -12; x <= 12; x += 4) cl.push({ x, y: Hc - 0.3, z, s: 0.9, c: [1, 0.92, 0.78], a: 0.45 });
+      glows(world, cl);
+      for (const z of [-6, 3, 12]) spotAt(world, '#fff2e0', [0, Hc - 0.5, z], [0, 0, z + 0.5], 1.5, { angle: 1.1, pen: 1 });
       em.position.set(0, stageH + 6, backZ + 0.3);
       em.scale.set(1.6, 1, 1);
       add(em);
@@ -7540,6 +7560,7 @@
       [[0.9, 1.3, -D / 2 + 0.5], [0.8, 1.3, -D / 2 + 0.6], [-0.3, 1.0, 0.8], [-0.3, 1.0, 1.0], 44],
     ]);
     world.grade = { sat: 0.55 };
+    if (study) world.tmxMax = 2.2;
     return world;
   };
 
