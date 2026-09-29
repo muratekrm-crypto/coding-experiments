@@ -570,7 +570,7 @@
           if (seg.ins === 'sign') return NF.shots.insertSign(S, t, { seg, doc: (p.document && (p.document[info.lang] || p.document.en)) || (info.lang === 'tr' ? 'ANTLAŞMA' : 'AGREEMENT'), signer: layout[0].id, lamp: lightC, seed });
           if (seg.ins === 'toast') return NF.shots.insertToast(S, lt, { lamp: lightC, seed, n: Math.min(3, Math.max(2, n)) });
           if (seg.ins === 'hands') return NF.shots.insertHands(S, lt, { seed });
-          if (seg.ins === 'paper') return NF.shots.insertPaper(S, lt, { lamp: lightC, seed });
+          if (seg.ins === 'paper') return NF.shots.insertPaper(S, lt, { lamp: lightC, seed, seg, head: scene.caption });
         }
         if (room.outdoor) return drawDeck(S, t, info);
         // background room

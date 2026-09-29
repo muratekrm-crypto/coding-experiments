@@ -3676,7 +3676,7 @@
     let world = null;
     const g0 = shot.grade || {};
     const EXP = { montoire: 1.5, court: 1.35, pile: 1.35, placentia: 1.1, missouri: 1.1, casablanca: 1.05, cairo: 1.05, assembly: 1.15, theatre: 1.3, mirrors: 1.05 };
-    shot.grade = Object.assign({}, g0, { sat: 0.62, contrast: 1.14, bloom: 0.6, thresh: 0.64, htint: [0.04, 0.016, -0.02], stint: [-0.01, 0.006, 0.024], exposure: EXP[V0.special] || (V0.night ? 1.45 : 1.15), lift: [0.016, 0.017, 0.024] });
+    const g3 = (shot.grade = Object.assign({}, g0, { sat: 0.62, contrast: 1.14, bloom: 0.6, thresh: 0.64, htint: [0.04, 0.016, -0.02], stint: [-0.01, 0.006, 0.024], exposure: EXP[V0.special] || (V0.night ? 1.45 : 1.15), lift: [0.016, 0.017, 0.024] }));
     const getWorld = () => W3.cached(key, () => (V0.special ? specialWorld(shot.info3d, scene, film) : confWorld(shot.info3d, scene, film)));
     /* close-ups: the room itself, out of focus, behind the bust (instead of the painted
        backdrop), seen from across the table with the speaker's own figure hidden */
@@ -3720,6 +3720,9 @@
     }
     shot.draw = (S, t, info) => {
       const seg = shot.segAt(info, t);
+      // the flat inserts (a page, a handshake, a toast) are lit for the flat kit's own grade;
+      // the room's exposure would burn them out
+      shot.grade = seg.type === 'insert' ? g0 : g3;
       if (seg.type === 'insert') return draw2d(S, t, info);
       if (seg.type === 'close') {
         let plate = false;

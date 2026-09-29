@@ -2291,6 +2291,25 @@
       return ins.draw(S, t - seg.a, seg.b - seg.a, NF.lang || 'en');
     };
   }
+  /* a conference scene's 'reading' insert: the paper on the desk under the lamp, headed with the
+     place and date of the meeting (no title is invented for it), the camera moving down the type */
+  if (SH && SH.insertPaper) {
+    const flatInsertPaper = SH.__flatInsertPaper || SH.insertPaper;
+    SH.__flatInsertPaper = flatInsertPaper;
+    const PAPERS = new Map();
+    SH.insertPaper = function (S, t, o) {
+      if (!use3D() || !o || !o.head) return flatInsertPaper(S, t, o);
+      const seg = o.seg || { a: 0, b: 6 };
+      const k = JSON.stringify(o.head) + '|' + (o.seed || 0);
+      let ins = PAPERS.get(k);
+      if (!ins) {
+        const head = { en: loc(o.head, 'en').replace(/ · /g, ' — '), tr: loc(o.head, 'tr').replace(/ · /g, ' — ') };
+        ins = treatyInsert({}, { id: 'paper' + (o.seed || 0) }, { document: head }, []);
+        PAPERS.set(k, ins);
+      }
+      return ins.draw(S, t, seg.b - seg.a, NF.lang || 'en');
+    };
+  }
   function docs3d(scene, film) {
     const p = scene.params || {};
     const medium = p.medium || 'teletype';
