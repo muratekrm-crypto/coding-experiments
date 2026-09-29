@@ -2076,7 +2076,8 @@
     world.sun(sunDir, '#fff4e0', 2.0, { shadows: false });
     // the canopy: a rolling field of dark green, trees standing out of it, the volcano in the haze
     W3.field(world, { kind: 'jungle', cx: 0, cz: -600, sx: 3000, sf: 4000, sn: 1200, seg: 180, amp: 18, look: { c: ['#2e4424', '#26381e', '#1a2614'] } });
-    W3.trees(world, { kind: 'broadleaf', jungle: true, count: 1400, seed, x0: -900, x1: 900, z0: -1600, z1: 200, scale: 2.2, density: 0.85 });
+    W3.trees(world, { kind: 'broadleaf', jungle: true, count: 4200, seed, x0: -900, x1: 500, z0: -1300, z1: -150, scale: 2.4, density: 1 });
+    W3.trees(world, { kind: 'palm', count: 500, seed: seed + 3, x0: -900, x1: 500, z0: -1300, z1: -150, scale: 1.6, density: 0.7 });
     const mt = W3.mountains(world, { seed: (seed % 7) + 2, x0: -12000, x1: 12000, z0: -3500, z1: -14000, height: 1800, rise: 3000, freq: 0.0003, peaks: [{ x: 1500, z: -7000, h: 1400, r: 1800, pow: 1.6 }], rock: '#4a5044', rock2: '#34382e', veg: '#2e3e26', vegAmt: 0.9, vegLine: 1500, haze: '#b0bec4', hazeDensity: 0.00012, hazeMax: 0.85, segX: 160, segZ: 60 });
     void mt;
     // the bomber, going down in a long shallow dive, fire at the right wing root
@@ -2104,18 +2105,18 @@
     });
     // the smoke trail it leaves behind, black near the fire and greying as it spreads
     W3.particles(world, {
-      count: 160,
+      count: 300,
       tex: 'puff',
       order: 9,
       fn: (i, t, out) => {
-        const age = (i / 160) * 9;
+        const age = (i / 300) * 9;
         const tt = t - age;
         if (tt < -2) return;
         const p = path(tt);
         out.x = p.x + (hh(i * 1.3) - 0.5) * age * 2.2 + age * 3;
         out.y = p.y + age * 1.8 + (hh(i * 2.1) - 0.5) * age * 1.5;
         out.z = p.z + (hh(i * 3.7) - 0.5) * age * 2.2;
-        out.w = out.h = 3 + age * 4.5;
+        out.w = out.h = 6 + age * 6;
         const v = 0.04 + age * 0.03;
         out.r = v;
         out.g = v;
@@ -2146,9 +2147,10 @@
       },
     });
     world.camFn = (t, c) => {
+      // alongside and a little above, so the smoke streams back across the frame
       const p = path(t);
-      c.position.set(p.x - 38, p.y + 16, p.z + 70);
-      c.lookAt(p.x + 6, p.y - 10, p.z - 8);
+      c.position.set(p.x + 8, p.y + 14, p.z + 92);
+      c.lookAt(p.x - 22, p.y - 6, p.z);
       c.fov = 40;
       c.updateProjectionMatrix();
     };
