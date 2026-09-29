@@ -225,7 +225,10 @@ FX.gunline = (o, ctx) => {
     g.add(m);
     flashes.push({ m, period: 0.6 + r() * 2.2, ph: r() * 5 });
   }
-  const light = new THREE.DirectionalLight(0xffa860, 0);
+  // the guns are kilometres away: their light on the foreground is a faint flicker, and it must not
+  // set the exposure (it used to outshine the moon and turn khaki skin-pink)
+  const light = new THREE.DirectionalLight(0xffc49a, 0);
+  light.userData.noMeter = true;
   light.position.set(0, 20, -(o.dist ?? 300));
   g.add(light);
   return {
@@ -233,7 +236,7 @@ FX.gunline = (o, ctx) => {
     update(t) {
       let tot = 0;
       for (const f of flashes) { const u = ((t + f.ph) % f.period) / f.period; const k = u < 0.08 ? 1 - u / 0.08 : 0; f.m.visible = k > 0.05; f.m.scale.setScalar(1 + k * 2); tot += k; }
-      light.intensity = Math.min(3, tot * (o.glow ?? 0.8));
+      light.intensity = Math.min(o.maxLight ?? 0.22, tot * (o.glow ?? 0.8) * 0.12);
     },
   };
 };
