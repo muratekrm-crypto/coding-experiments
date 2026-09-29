@@ -224,6 +224,7 @@
     sm79: { L: 16.2, fus: 'bomber', r: 0.9, span: 21.2, root: 4.8, tip: 1.8, wx: 0.3, wy: -0.4, dih: 0.1, eng: [[0.16, 1.8, 0.95]], noseEngine: 1, tail: [7.0, 2.2, 1.2], fin: [2.4, 2.2, 1.1], scheme: 'ita', mk: 'ita', cls: 'medium' },
     lancaster: { L: 21.1, fus: 'bomber', r: 1.15, span: 31.1, root: 6.2, tip: 2.3, wx: 0.3, wy: 0.05, dih: 0.12, eng: [[0.148, 2.25, 1.0], [0.306, 2.25, 1.0]], tail: [10.0, 3.0, 1.6], fin: [3.2, 2.6, 1.6], twin: 1, ovalFin: 1, turretN: 1, turretT: 1, turretD: 1, bombBay: 1, scheme: 'rafnight', mk: 'raf', cls: 'heavy' },
     halifax: { L: 21.4, fus: 'bomber', r: 1.2, span: 31.6, root: 6.0, tip: 2.3, wx: 0.3, wy: 0.1, dih: 0.1, eng: [[0.148, 2.3, 1.0], [0.306, 2.3, 1.0]], tail: [9.6, 3.0, 1.6], fin: [3.3, 3.0, 2.2], twin: 1, turretN: 1, turretT: 1, turretD: 1, scheme: 'rafnight', mk: 'raf', cls: 'heavy' },
+    stirling: { L: 26.6, fus: 'bomber', r: 1.25, span: 30.2, root: 6.0, tip: 2.6, wx: 0.3, wy: 0.3, dih: 0.08, eng: [[0.145, 2.2, 1.0], [0.3, 2.2, 1.0]], tail: [9.4, 3.0, 1.6], fin: [3.8, 3.6, 1.8], turretN: 1, turretT: 1, turretD: 1, scheme: 'rafnight', mk: 'raf', cls: 'heavy' },
     b17: { L: 22.7, fus: 'bomber', r: 1.2, span: 31.6, root: 6.3, tip: 2.2, wx: 0.3, wy: -0.4, dih: 0.08, eng: [[0.15, 2.4, 1.0], [0.31, 2.4, 1.0]], tail: [13.2, 3.2, 1.6], fin: [5.4, 5.6, 1.2], dorsal: 1, gnose: [1.0, 1.4], turretD: 1, ball: 1, chin: 1, scheme: 'usaaf', mk: 'usaaf', cls: 'heavy' },
     b24: { L: 20.6, fus: 'slab', r: 1.3, span: 33.5, root: 4.6, tip: 1.6, wx: 0.32, wy: 0.75, dih: 0.07, eng: [[0.134, 2.6, 0.9], [0.27, 2.6, 0.9]], tail: [9.0, 2.6, 1.4], fin: [3.4, 2.6, 2.0], twin: 1, ovalFin: 1, turretN: 1, turretD: 1, scheme: 'usaaf', mk: 'usaaf', cls: 'heavy' },
     b29: { L: 30.2, fus: 'tube', r: 1.45, span: 43.1, root: 5.9, tip: 2.0, wx: 0.34, wy: -0.1, dih: 0.07, eng: [[0.15, 3.2, 1.15], [0.31, 3.2, 1.15]], tail: [15.0, 4.0, 2.0], fin: [6.5, 6.0, 2.3], dorsal: 1, roundNose: 1, scheme: 'metal', mk: 'usaaf', cls: 'heavy' },
@@ -275,7 +276,7 @@
     return m;
   }
   const GLASS = () => MATS.get('glass') || (MATS.set('glass', new THREE.MeshStandardMaterial({ color: '#1c2630', roughness: 0.08, metalness: 0.7, transparent: true, opacity: 0.88 })), MATS.get('glass'));
-  const DISC = () => MATS.get('disc') || (MATS.set('disc', new THREE.MeshBasicMaterial({ color: '#0a0a0a', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })), MATS.get('disc'));
+  const DISC = () => MATS.get('disc') || (MATS.set('disc', new THREE.MeshBasicMaterial({ color: '#1a1a1a', transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })), MATS.get('disc'));
   function markMat(c) {
     const k = 'mk' + c;
     if (!MATS.has(k)) MATS.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
