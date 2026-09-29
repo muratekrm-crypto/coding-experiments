@@ -9036,7 +9036,10 @@
           }
           return w;
         };
-        if (seg.type !== 'wide' && !react) {
+        // a radio's listener insert is a tighter shot of the room itself, the people listening in it
+        // (not a generic bust pasted over the set)
+        const lis = kit === 'radio' && !F && seg.type === 'insert' && seg.ins === 'listener';
+        if (seg.type !== 'wide' && !react && !lis) {
           shot.grade = g0;
           const listener = kit === 'radio' && seg.type === 'insert' && seg.ins === 'listener';
           if (seg.type === 'close' || listener) {
@@ -9068,6 +9071,7 @@
         const segs = segsFor(info);
         let idx = 0;
         if (F) idx = (F.cam || 0) + (F.alt && SA ? (S.altFrom == null ? 1 : S.altFrom) : 0);
+        else if (lis) idx = 0;
         else {
           const same = segs.filter((s) => (react ? s.type === 'insert' && s.ins === 'react' : s.type === 'wide'));
           idx = Math.max(0, same.findIndex((s) => s.a === seg.a));
@@ -9088,7 +9092,41 @@
         const k = F && F.k != null ? F.k : clamp((t - seg.a) / Math.max(0.5, seg.b - seg.a));
         // the speaker has gone (a later wide of the hall he left)
         wv.hideP = sh.hideSpeaker && wv.speaker3 ? wv.speaker3.p : null;
-        camSet(wv, sh, k * k * (3 - 2 * k), t);
+        let framed = false;
+        if (lis) {
+          // a medium shot of one of the people listening: three-quarter front, easing in
+          const ppl = wv.people3 || [];
+          const subj = wv.listener3 || ppl.find((r) => !r.q.id || /^__p/.test(r.q.id)) || ppl[0];
+          if (subj && subj.q) {
+            const q = subj.q;
+            const sit = /sit|lean|hands|back|huddle|phones|seiza/.test((q.custom || '') + (q.pose || ''));
+            const sc = q.scale || q.s || 1;
+            const head = new T.Vector3(q.x, (q.y || 0) + (sit ? 1.18 : 1.6) * sc, q.z);
+            const hd = q.heading || 0, fwd = new T.Vector3(Math.sin(hd), 0, Math.cos(hd));
+            const r = new T.Vector3().crossVectors(fwd.clone().negate(), new T.Vector3(0, 1, 0)).normalize();
+            const side = hh((q.x || 0) * 3.1 + (q.z || 0)) < 0.5 ? 1 : -1;
+            const cam = head.clone().addScaledVector(fwd, 2.05 - 0.3 * k).addScaledVector(r, side * 0.75);
+            cam.y += 0.1;
+            if (wv.bounds) {
+              const b = wv.bounds, m = 0.25;
+              cam.x = clamp(cam.x, b[0] + m, b[1] - m);
+              cam.z = clamp(cam.z, b[2] + m, b[3] - m);
+            }
+            const look = head.clone();
+            look.y -= 0.16;
+            wv.camFn = (tt, c) => {
+              c.position.set(cam.x + Math.sin(tt * 0.37 + 1.3) * 0.004, cam.y + Math.sin(tt * 0.29) * 0.003, cam.z);
+              if (c.fov !== 36) {
+                c.fov = 36;
+                c.updateProjectionMatrix();
+              }
+              c.lookAt(look);
+              nearHide(wv, c);
+            };
+            framed = true;
+          }
+        }
+        if (!framed) camSet(wv, sh, k * k * (3 - 2 * k), t);
         shot.grade = Object.assign({}, g0, GRADE3D, wv.grade || {}, sh.grade || {});
         if (sh.expo) shot.grade.exposure = sh.expo;
         const R0 = W3.renderer(), x0 = R0.toneMappingExposure;
