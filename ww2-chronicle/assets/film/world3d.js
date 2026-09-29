@@ -4177,8 +4177,9 @@
       }
     });
     // floors: stumps of slabs hanging from the walls, some collapsed onto the one below
+    // (noSlabs for vaulted masonry buildings, whose floors fell with the vaults)
     const gh = o.gh || o.fh;
-    for (let f = 1; f < o.floors; f++) {
+    for (let f = 1; f < (o.noSlabs ? 0 : o.floors); f++) {
       const y = gh + (f - 1) * o.fh;
       if (R0() < (o.dmg || 0.5) * 0.45) continue;
       const depth = o.d * (0.25 + R0() * 0.6);

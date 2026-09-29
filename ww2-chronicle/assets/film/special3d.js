@@ -56,59 +56,177 @@
     return { g, flag, pole };
   }
 
+  function addShell(world, sh, mtx, M) {
+    for (const k of ['brick', 'plaster', 'concrete', 'stone', 'wood', 'steel']) {
+      if (!sh[k] || !sh[k].length) continue;
+      const m = new T.Mesh(W3.mergeGeos(sh[k].map((q) => q.applyMatrix4(mtx))), M[k]);
+      m.castShadow = m.receiveShadow = true;
+      world.scene.add(m);
+    }
+  }
+  /* hands along a flagpole: points at the given distances up the pole, in world space, this frame */
+  function poleGrip(fp, a, b, side = 0.06) {
+    const v = new T.Vector3();
+    return (t) => {
+      fp.g.updateMatrixWorld(true);
+      const at = (d, s) => fp.g.localToWorld(v.set(s, d, 0)).toArray();
+      return { L: at(a, side), R: at(b, -side) };
+    };
+  }
+  /* Monte Cassino, 18 May 1944: dawn over the shattered abbey. A Polish patrol has fixed a flag to
+     a broken beam on the rubble; a bugler sounds the Kraków hejnał; the rest sit where they stopped. */
+  function cassinoWorld(seed) {
+    const world = baseWorld({ fov: 38, far: 20000 });
+    // the sun comes up behind the camera, over the shoulder of the mountain, and lights the stone warm
+    const sunDir = [0.55, 0.24, 0.8];
+    S3.sky(world, { time: 'dawn', seed, fog: 0.0035, fogColor: '#a08678', sunDir, tx: 0, tz: -6, extent: 36, hemi: 1.0, skyCols: { top: '#26324a', mid: '#6e6474', hor: '#e6ac7c', cloud: '#7c6a6c', sun: '#ffc890', cloudAmt: 0.45 } });
+    world.hemi.groundColor.set('#6a5a4c');
+    // the hilltop of rubble; beyond its edge the Liri valley 500 m below, the Apennines across it
+    const base = (x, z) => (W3.fbm(x * 0.06 + 2, z * 0.06, 3) - 0.5) * 2.4 - Math.max(0, Math.hypot(x * 0.8, z + 20) - 62) * 0.9;
+    W3.field(world, { kind: 'rubble', base, cx: 0, cz: -10, sx: 160, sf: 160, sn: 40, seg: 160, look: { c: ['#a49a88', '#8a8272', '#5e584e'] } });
+    const valley = add(world, new T.Mesh(new T.PlaneGeometry(40000, 40000), new T.MeshStandardMaterial({ color: '#5a6248', roughness: 1 })));
+    valley.rotation.x = -Math.PI / 2;
+    valley.position.y = -480;
+    const mt = W3.mountains(world, { seed: (seed % 9) + 3, x0: -9000, x1: 9000, z0: -1800, z1: -9000, height: 1300, rise: 2400, freq: 0.00035, rock: '#7a7468', rock2: '#4e4a44', veg: '#48503a', vegAmt: 0.7, vegLine: 900, haze: '#b09080', hazeDensity: 0.00016, hazeMax: 0.85, segX: 160, segZ: 60 });
+    mt.position.y = -480;
+    // the abbey in ruins: thick limestone walls with arched windows, broken off at every height
+    const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+    const R = (i) => hh(seed * 0.37 + i * 3.1);
+    const shells = [
+      { x: -16, z: -9, ry: 0.1, w: 22, d: 12, floors: 3, dmg: 0.62, missing: [1, 3] },
+      { x: 8, z: -22, ry: -0.08, w: 28, d: 14, floors: 3, dmg: 0.72, missing: [0, 2] },
+      { x: 12, z: -1, ry: Math.PI / 2 + 0.06, w: 16, d: 10, floors: 2, dmg: 0.8, missing: [1, 2] },
+      { x: -30, z: -36, ry: 0.2, w: 30, d: 16, floors: 4, dmg: 0.55, missing: [3] },
+      { x: 26, z: -44, ry: -0.15, w: 34, d: 18, floors: 3, dmg: 0.66, missing: [1] },
+    ];
+    shells.forEach((b, i) => {
+      const sh = W3.ruinShell({ w: b.w, d: b.d, floors: b.floors, fh: 5, gh: 6, dmg: b.dmg, frontDmg: 1.2, mat: 'stone', stoneTint: ['#cfc6b2', '#c4baa6', '#d6ccb8'][i % 3], parapet: 0.4, arch: true, ground: 'door', missing: b.missing, noSlabs: true, T: 1.1, seed: seed + i * 17 }, seed + i * 17);
+      const mtx = new T.Matrix4().makeRotationY(b.ry).setPosition(b.x, W3.fbm(b.x * 0.06 + 2, b.z * 0.06, 3) - 1.6, b.z);
+      addShell(world, sh, mtx, M);
+    });
+    S3.rubble(world, [
+      { x: 0, z: -2, r: 5.5, h: 1.8, n: 300 },
+      { x: -9, z: -13, r: 7, h: 2.6, n: 380 },
+      { x: 9, z: -8, r: 5, h: 1.6, n: 220 },
+      { x: -4, z: 6, r: 4, h: 1.1, n: 160 },
+      { x: 18, z: -30, r: 9, h: 3, n: 360 },
+    ], { color: '#b4aa96' });
+    // poppies in the broken ground at the edge
+    const pop = new T.InstancedMesh(new T.CircleGeometry(0.06, 6), new T.MeshStandardMaterial({ color: '#b01c14', roughness: 0.6, side: T.DoubleSide, emissive: '#3a0604' }), 700);
+    for (let i = 0; i < 700; i++) {
+      const x = -26 + hh(i) * 52, z = 3 + hh(i * 5) * 16;
+      pop.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(x, world.height(x, z) + 0.25 + hh(i * 3) * 0.25, z), new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2 + (hh(i * 7) - 0.5), 0, 0)), new T.Vector3(1, 1, 1)));
+    }
+    add(world, pop);
+    W3.tufts(world, { seed: seed + 5, count: 900, x0: -30, x1: 30, z0: 0, z1: 20, density: 0.6, size: 0.7, color: '#8a9070' });
+    // the flag on its beam, pushed upright on the highest heap
+    const fy = world.height(0.4, -2.4) + 1.4;
+    const fp = flagPole(world, 'pl', { x: 0.4, y: fy, z: -2.4, len: 4.6, fw: 1.5, fh: 0.95, a0: 0.55, a1: 0.06, t0: 0.05, t1: 0.5, poleCol: '#3a2a1c', r: 0.06, ry: 0.35, wind: 1.2 });
+    W3.people(world, 'pl', 'advance', [
+      { x: -0.5, z: -1.5, heading: 2.4, speed: 0, y: 0.9, grip: poleGrip(fp, 1.4, 1.0) },
+      { x: 1.3, z: -1.6, heading: -2.5, speed: 0, y: 0.8, grip: poleGrip(fp, 1.9, 1.6) },
+    ], { rifle: false, pack: true });
+    W3.people(world, 'pl', 'stand', [
+      { x: -3.4, z: 1.2, heading: 0.5, speed: 0 },
+      { x: 3.6, z: 0.8, heading: -0.7, speed: 0 },
+    ], { rifle: true, pack: true });
+    // the bugler, and men sitting in the rubble where the climb ended
+    W3.people(world, 'pl', 'toast', [{ x: -1.8, z: 2.4, heading: -0.25, speed: 0 }], { rifle: false, pack: false });
+    W3.people(world, 'pl', 'sit_lap', [
+      { x: -5.6, z: 3.4, heading: 0.8, speed: 0, y: 0.45 },
+      { x: 5.2, z: 3.9, heading: -1.0, speed: 0, y: 0.5 },
+      { x: 2.4, z: 5.2, heading: -0.3, speed: 0, y: 0.4 },
+    ], { rifle: false, pack: false });
+    S3.camPath(world, [
+      { t: 0, p: [-4.2, 2.1, 12.5], l: [0.2, 2.6, -4], fov: 42 },
+      { t: 1, p: [-3.0, 1.9, 10.6], l: [0.3, 3.1, -4], fov: 36 },
+    ]);
+    return world;
+  }
+  /* the Reichstag, 2 May 1945: on the roof above the burning city a Soviet soldier fixes the red flag
+     to the parapet by the corner sculpture; a comrade holds his legs; the photographer crouches. */
+  function reichstagWorld(seed) {
+    const world = baseWorld({ fov: 38, far: 6000 });
+    S3.sky(world, { time: 'dusk', seed, fog: 0.0017, fogColor: '#5a4032', sunDir: [-0.55, 0.22, -0.7], tz: -10, extent: 40, hemi: 0.85, skyCols: { top: '#1e1a20', mid: '#4a3028', hor: '#b86a34', cloud: '#3a2824', glow: '#ff7a2a', cloudAmt: 0.7 } });
+    const stone = stoneMat('#8a8070', 0.4);
+    const M = world.ruinM || (world.ruinM = W3.ruinMaterials());
+    // the roof: a broad terrace, the balustraded parapet, the corner tower with its sculpture group
+    add(world, W3.box(46, 1, 26, stone, 0, -0.5, -2)).receiveShadow = true;
+    const par = add(world, W3.box(46, 0.5, 0.9, stone, 0, 1.25, -14.6));
+    par.castShadow = par.receiveShadow = true;
+    add(world, W3.box(46, 0.25, 1.1, stone, 0, 0.12, -14.6));
+    for (let x = -22; x <= 22; x += 0.55) add(world, new T.Mesh(new T.CylinderGeometry(0.11, 0.14, 0.9, 8), stone)).position.set(x, 0.55, -14.6);
+    // the corner tower block and its bronze group, blackened
+    const tower = add(world, W3.box(9, 6, 9, stone, 12.5, 3, -10));
+    tower.castShadow = tower.receiveShadow = true;
+    const bronze = new T.MeshStandardMaterial({ color: '#2a2e2a', roughness: 0.5, metalness: 0.6 });
+    const fig = (x, z, h, r) => {
+      const c = add(world, new T.Mesh(new T.CapsuleGeometry(0.55, h, 4, 10), bronze));
+      c.position.set(x, 6 + h / 2 + 0.6, z);
+      c.rotation.z = r;
+      c.castShadow = true;
+    };
+    fig(11, -12, 2.4, 0.2);
+    fig(12.9, -12.6, 2.0, -0.15);
+    fig(14.1, -11, 2.6, 0.05);
+    add(world, W3.box(4.2, 1.2, 1.4, bronze, 12.5, 7.2, -8.4)).rotation.y = 0.3;
+    // the burnt steel ribs of the great dome behind
+    const steel = new T.MeshStandardMaterial({ color: '#1a1818', roughness: 0.6, metalness: 0.7 });
+    const dome = new T.Group();
+    for (let i = 0; i < 16; i++) {
+      const rib = new T.Mesh(new T.TorusGeometry(15, 0.18, 4, 24, Math.PI / 2), steel);
+      rib.rotation.y = (i / 16) * TAU;
+      dome.add(rib);
+    }
+    for (const [y, r] of [[4, 14.5], [8, 12.6], [11.5, 9.4], [13.8, 5.4]]) {
+      const ring = new T.Mesh(new T.TorusGeometry(r, 0.14, 4, 48), steel);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y;
+      dome.add(ring);
+    }
+    dome.add(W3.box(34, 8, 34, stone, 0, -4, 0));
+    dome.position.set(-6, 8, 34);
+    dome.traverse((m) => m.isMesh && (m.castShadow = true));
+    world.scene.add(dome);
+    // Berlin below: gutted blocks along the Spree and the Tiergarten, burning, under smoke
+    const ground = add(world, new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.MeshStandardMaterial({ color: '#2e2a26', roughness: 1 })));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -32;
+    for (let i = 0; i < 90; i++) {
+      const x = (hh(i * 7) - 0.5) * 700, z = -50 - hh(i * 9) * 560;
+      const sh = W3.ruinShell({ w: 18 + hh(i) * 22, d: 14 + hh(i * 3) * 12, floors: 3 + Math.floor(hh(i * 5) * 3), fh: 3.6, gh: 4.2, dmg: 0.45 + hh(i * 11) * 0.45, mat: hh(i * 13) < 0.6 ? 'plaster' : 'brick', tint: ['#8a847a', '#7a746a', '#948e84'][i % 3], parapet: 0.8, seed: seed + i }, seed + i);
+      addShell(world, sh, new T.Matrix4().makeRotationY((hh(i * 17) - 0.5) * 0.3).setPosition(x, -32, z), M);
+    }
+    const fires = [], smokes = [];
+    for (let i = 0; i < 14; i++) {
+      const x = (hh(i * 3.3) - 0.5) * 600, z = -70 - hh(i * 4.4) * 460;
+      fires.push({ x, y: -28, z, size: 8 + hh(i) * 8, inten: 1.1, wide: 2 });
+      smokes.push({ x, y: -18, z, size: 30 + hh(i * 2) * 20, rise: 260, lit: 0.8, dark: 0.03, alpha: 0.8, life: 20 });
+    }
+    W3.fires(world, fires, { per: 12, power: 40, lights: 2 });
+    W3.smoke(world, smokes, { per: 14, wind: [5, 0, -1] });
+    // the flag bearer on the parapet, his comrade bracing him, the photographer at the edge
+    const fp = flagPole(world, 'su', { x: -1.3, y: 1.5, z: -14.7, len: 3.4, fw: 1.6, fh: 1.05, a0: -0.42, a1: -0.2, t0: 0.05, t1: 0.6, poleCol: '#2a2016', wind: 1.5 });
+    W3.people(world, 'su', 'stand', [
+      { x: -1.1, z: -14.5, y: 1.5, heading: Math.PI + 0.2, speed: 0, grip: poleGrip(fp, 1.6, 1.1) },
+      // the comrade on the roof bracing the bearer's legs
+      { x: -0.85, z: -14.05, heading: Math.PI, speed: 0, grip: () => ({ L: [-1.3, 1.75, -14.5], R: [-0.95, 1.7, -14.5] }) },
+    ], { rifle: false, pack: false });
+    W3.people(world, 'su', 'kneel', [{ x: 2.2, z: -9.8, heading: -2.5, speed: 0 }], { rifle: false, pack: false });
+    // over the photographer's shoulder: the flag, and the city falling away beneath the parapet
+    S3.camPath(world, [
+      { t: 0, p: [2.6, 2.7, -8.4], l: [-2.6, 0.2, -40], fov: 46 },
+      { t: 1, p: [2.0, 2.5, -9.6], l: [-2.2, 0.8, -40], fov: 40 },
+    ]);
+    return world;
+  }
   /* ------------------------------------------------------------------ flag raisings */
   function flagWorld(p, seed) {
     const world = baseWorld({ fov: 36 });
     const place = p.place || 'summit';
     const nation = p.flag || 'us';
     const M = S3.materials({});
-    if (nation === 'pl') {
-      // Monte Cassino, 18 May 1944: the Polish flag over the abbey ruins at dawn
-      S3.sky(world, { time: 'dawn', seed, fog: 0.012, fogColor: '#8a7466', sunDir: [0.8, 0.14, -0.6], tx: 0, tz: -6, extent: 30, hemi: 1.0 });
-      const ground = add(world, new T.Mesh(new T.PlaneGeometry(400, 400), S3.grassMat(60)));
-      ground.rotation.x = -Math.PI / 2;
-      ground.material.color.set('#9a9480');
-      ground.receiveShadow = true;
-      const st = stoneMat('#b8ae9a', 0.35);
-      const walls = [
-        [-7, -9, 14, 7, 0.1],
-        [9, -12, 11, 8.5, -0.2],
-        [-13, 1, 9, 5, Math.PI / 2 + 0.2],
-        [2, -24, 24, 10, 0.05],
-      ];
-      walls.forEach(([x, z, w, h, r], i) => {
-        const wl = W3.ruinWall(w, h, seed + i * 11, st);
-        wl.position.set(x, 0, z);
-        wl.rotation.y = r;
-        world.scene.add(wl);
-      });
-      S3.rubble(world, [
-        { x: 0, z: -3, r: 5, h: 1.6, n: 260 },
-        { x: -8, z: -12, r: 6, h: 2.2, n: 300 },
-        { x: 9, z: -4, r: 4, h: 1.4, n: 180 },
-      ], { color: '#a89c88' });
-      // poppies on the slope
-      const pop = new T.InstancedMesh(new T.CircleGeometry(0.05, 6), new T.MeshBasicMaterial({ color: '#9a1a14', side: T.DoubleSide }), 900);
-      for (let i = 0; i < 900; i++) pop.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(-30 + hh(i) * 60, 0.12 + hh(i * 3) * 0.3, 4 + hh(i * 5) * 30), new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2 + (hh(i * 7) - 0.5), 0, 0)), new T.Vector3(1, 1, 1)));
-      add(world, pop);
-      const fp = flagPole(world, 'pl', { x: 0.4, y: 1.1, z: -2.6, len: 4.6, fw: 1.5, fh: 0.95, a0: 0.5, a1: 0.08, t0: 0.08, t1: 0.55, poleCol: '#3a2a1c', ry: 0.3 });
-      void fp;
-      W3.people(world, 'pl', 'advance', [
-        { x: -0.4, z: -2.0, heading: 0.9, speed: 0 },
-        { x: 1.3, z: -1.7, heading: -0.9, speed: 0 },
-      ], { rifle: false, pack: false });
-      W3.people(world, 'pl', 'stand', [
-        { x: -2.6, z: 0.4, heading: 0.4, speed: 0 },
-        { x: 3.2, z: 0.6, heading: -0.5, speed: 0 },
-      ], { rifle: true, pack: true });
-      // the bugler
-      W3.people(world, 'pl', 'toast', [{ x: -1.6, z: 1.8, heading: 0.1, speed: 0 }], { rifle: false, pack: false });
-      S3.camPath(world, [
-        { t: 0, p: [-3.8, 1.5, 7.2], l: [0.2, 2.4, -2.4], fov: 40 },
-        { t: 1, p: [-2.6, 1.3, 5.6], l: [0.3, 3.0, -2.4], fov: 36 },
-      ]);
-      return world;
-    }
+    if (nation === 'pl') return cassinoWorld(seed);
     if (nation === 'fr') {
       // Strasbourg, 23 November 1944: the tricolour on the cathedral spire; Leclerc below
       S3.sky(world, { time: 'overcast', seed, fog: 0.004, sunDir: [0.4, 0.6, 0.3], tz: -40, extent: 60, hemi: 1.2 });
@@ -208,51 +326,7 @@
       ]);
       return world;
     }
-    if (nation === 'su') {
-      // the Reichstag, 2 May 1945: a red flag over the burning city
-      S3.sky(world, { time: 'dusk', seed, fog: 0.004, fogColor: '#5a3a2a', sunDir: [-0.5, 0.25, -0.7], tz: -20, extent: 40, hemi: 0.8, skyCols: { top: '#1a1418', mid: '#4a2a22', hor: '#b0582a', cloud: '#3a2420', glow: '#ff6a20' } });
-      const roofM = stoneMat('#7a7064', 0.4);
-      add(world, W3.box(40, 1, 20, roofM, 0, -0.5, -4));
-      const par = add(world, W3.box(40, 1.1, 0.8, roofM, 0, 0.55, -13.6));
-      par.castShadow = true;
-      // the corner sculpture group as a massive dark plinth
-      const plinth = add(world, W3.box(3.2, 2.2, 3.2, roofM, 6, 1.1, -12.5));
-      plinth.castShadow = true;
-      const statue = add(world, new T.Mesh(new T.CapsuleGeometry(0.9, 2.6, 4, 10), new T.MeshStandardMaterial({ color: '#2a2e2a', roughness: 0.6, metalness: 0.3 })));
-      statue.position.set(6, 3.9, -12.5);
-      statue.rotation.z = 0.2;
-      // the ruined city below, burning
-      const ruinM = new T.MeshStandardMaterial({ color: '#4a4640', roughness: 1 });
-      for (let i = 0; i < 46; i++) {
-        const w = W3.ruinWall(8 + hh(i) * 14, 10 + hh(i * 3) * 22, seed + i * 5, ruinM);
-        w.position.set((hh(i * 7) - 0.5) * 360, -34, -60 - hh(i * 9) * 260);
-        w.rotation.y = hh(i * 11) * 3;
-        world.scene.add(w);
-      }
-      const ground = add(world, new T.Mesh(new T.PlaneGeometry(1200, 1200), new T.MeshStandardMaterial({ color: '#2a2622', roughness: 1 })));
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -34;
-      W3.fires(world, [
-        { x: -60, y: -32, z: -140, size: 10, inten: 1.2 },
-        { x: 40, y: -32, z: -200, size: 14, inten: 1.2 },
-        { x: 120, y: -32, z: -120, size: 9, inten: 1.2 },
-      ], { per: 14, power: 60, lights: 2 });
-      W3.smoke(world, [
-        { x: -60, y: -20, z: -140, size: 30, rise: 180, lit: 1, dark: 0.03, alpha: 0.85, life: 18 },
-        { x: 40, y: -20, z: -200, size: 40, rise: 220, lit: 1, dark: 0.025, alpha: 0.85, life: 20 },
-        { x: 120, y: -20, z: -120, size: 28, rise: 170, lit: 1, dark: 0.03, alpha: 0.8, life: 17 },
-      ], { per: 16, wind: [4, 0, -1] });
-      // the flag bearer at the parapet, his comrade holding him, the photographer
-      flagPole(world, 'su', { x: -1.2, y: 1.1, z: -13.4, len: 3.4, fw: 1.6, fh: 1.05, a0: -0.35, a1: -0.18, t0: 0.05, t1: 0.6, poleCol: '#2a2016', wind: 1.5 });
-      W3.people(world, 'su', 'point', [{ x: -1.5, z: -12.6, heading: Math.PI, speed: 0, y: 0 }], { rifle: false, pack: false });
-      W3.people(world, 'su', 'kneel', [{ x: -2.3, z: -11.6, heading: Math.PI - 0.5, speed: 0 }], { rifle: false, pack: false });
-      W3.people(world, 'su', 'kneel', [{ x: 1.6, z: -9.5, heading: -2.4, speed: 0 }], { rifle: false, pack: false });
-      S3.camPath(world, [
-        { t: 0, p: [2.5, 1.9, -5], l: [-1.5, 2.2, -16], fov: 40 },
-        { t: 1, p: [1.8, 1.7, -7], l: [-1.6, 2.6, -16], fov: 36 },
-      ]);
-      return world;
-    }
+    if (nation === 'su') return reichstagWorld(seed);
     if (place === 'square') {
       // Seoul, 9 September 1945: the Japanese flag comes down in front of the Government-General building
       S3.sky(world, { time: 'overcast', seed, fog: 0.006, sunDir: [0.4, 0.6, 0.5], tz: -30, extent: 60, hemi: 1.2 });
@@ -310,7 +384,7 @@
     for (let i = 0; i < 120; i++) rocks.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3((hh(i) - 0.5) * 24, 0, (hh(i * 3) - 0.5) * 24), new T.Quaternion().setFromEuler(new T.Euler(hh(i) * 3, hh(i * 2) * 3, 0)), new T.Vector3(0.5 + hh(i * 5) * 1.4, 0.4 + hh(i * 7), 0.6 + hh(i * 9))));
     rocks.castShadow = rocks.receiveShadow = true;
     add(world, rocks);
-    flagPole(world, 'us', { x: 0.6, y: 0, z: -1.2, len: 6.4, r: 0.045, fw: 1.5, fh: 0.95, a0: 0.95, a1: 0.28, t0: 0.08, t1: 0.9, poleCol: '#2a2a28', metal: true, wind: 1.8, windSpeed: 1.6, ry: -0.2 });
+    const fp = flagPole(world, 'us', { x: 0.6, y: 0, z: -1.2, len: 6.4, r: 0.045, fw: 1.5, fh: 0.95, a0: 0.95, a1: 0.28, t0: 0.08, t1: 0.9, poleCol: '#2a2a28', metal: true, wind: 1.8, windSpeed: 1.6, ry: -0.2 });
     const mar = [
       [-0.3, -0.4, 0.95],
       [0.5, -0.8, 0.8],
@@ -318,8 +392,8 @@
       [-1.0, 0.2, 1.1],
       [0.0, 0.6, 1.2],
       [1.8, -0.2, 0.5],
-    ].map(([x, z, h2]) => ({ x, z, heading: -Math.PI / 2 + 0.4 + (h2 - 0.8) * 0.3, speed: 0 }));
-    W3.people(world, 'us', 'advance', mar, { rifle: false, pack: false });
+    ].map(([x, z, h2], i) => ({ x, z, heading: -Math.PI / 2 + 0.4 + (h2 - 0.8) * 0.3, speed: 0, grip: poleGrip(fp, 0.7 + i * 0.36, 0.45 + i * 0.36) }));
+    W3.people(world, 'us', 'advance', mar, { rifle: false, pack: true });
     S3.camPath(world, [
       { t: 0, p: [3.2, 1.2, 9.5], l: [-0.6, 2.4, -1.2], fov: 40 },
       { t: 1, p: [2.8, 1.05, 8.2], l: [-0.4, 3.0, -1.2], fov: 36 },
@@ -1649,201 +1723,434 @@
     };
   };
 
-  /* ------------------------------------------------------------------ the Enigma in U-110, and a codebreakers' office */
+  /* ------------------------------------------------------------------ the Enigma in U-110, and Station HYPO */
+  /* the three-rotor service machine in its oak case: 34 x 28 cm; keyboard, lampboard with round
+     glass windows, the rotor thumbwheels standing out of the lid plate, the plugboard in front */
   function enigmaMachine() {
     const g = new T.Group();
-    const wood = new T.MeshPhysicalMaterial({ color: '#4a2e18', roughness: 0.4, clearcoat: 0.4 });
-    const black = new T.MeshStandardMaterial({ color: '#141414', roughness: 0.55, metalness: 0.2 });
+    const oak = S3.surfMat('wood', 0.12, { bump: 0.6, mat: { color: '#6a4424', roughness: 0.55 } });
+    const black = new T.MeshStandardMaterial({ color: '#16161a', roughness: 0.45, metalness: 0.35 });
+    const plate = new T.MeshStandardMaterial({ color: '#202024', roughness: 0.6, metalness: 0.5 });
     const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
-    // the box and its open lid
-    addm(W3.box(0.34, 0.1, 0.28, wood, 0, 0.05, 0));
-    for (const s of [-1, 1]) addm(W3.box(0.012, 0.16, 0.28, wood, s * 0.164, 0.13, 0));
-    addm(W3.box(0.34, 0.16, 0.012, wood, 0, 0.13, -0.134));
-    const lid = addm(W3.box(0.34, 0.012, 0.28, wood, 0, 0.21, -0.28));
-    lid.rotation.x = 0.35;
-    // the machine top: rotor housing, lampboard, keyboard, plugboard
-    addm(W3.box(0.31, 0.012, 0.25, black, 0, 0.14, 0));
-    addm(W3.box(0.11, 0.05, 0.06, black, 0, 0.17, -0.09));
+    // the case: base, sides, the hinged lid thrown back, the front flap down over the plugboard
+    addm(W3.box(0.34, 0.012, 0.3, oak, 0, 0.006, 0));
+    for (const s of [-1, 1]) addm(W3.box(0.012, 0.15, 0.3, oak, s * 0.164, 0.075, 0));
+    addm(W3.box(0.34, 0.15, 0.012, oak, 0, 0.075, -0.144));
+    const lid = new T.Group();
+    lid.add(W3.box(0.34, 0.012, 0.3, oak, 0, 0, -0.15));
+    for (const s of [-1, 1]) lid.add(W3.box(0.012, 0.06, 0.3, oak, s * 0.164, 0.03, -0.15));
+    lid.position.set(0, 0.15, -0.15);
+    lid.rotation.x = -1.95;
+    lid.traverse((m) => m.isMesh && (m.castShadow = true));
+    g.add(lid);
+    const flap = addm(W3.box(0.34, 0.012, 0.09, oak, 0, 0.004, 0.2));
+    void flap;
+    // the machine's top plate, the rotor cover with three windows, the thumbwheels
+    addm(W3.box(0.316, 0.01, 0.27, plate, 0, 0.13, 0));
+    addm(W3.box(0.13, 0.03, 0.07, plate, 0, 0.148, -0.095));
+    const knurl = new T.MeshStandardMaterial({ color: '#a8a296', roughness: 0.35, metalness: 0.75 });
     for (let i = 0; i < 3; i++) {
-      const rot = addm(new T.Mesh(new T.CylinderGeometry(0.024, 0.024, 0.012, 20), new T.MeshStandardMaterial({ color: '#8a8478', roughness: 0.4, metalness: 0.6 })));
-      rot.rotation.z = Math.PI / 2;
-      rot.position.set(-0.03 + i * 0.03, 0.2, -0.09);
+      const w = addm(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.012, 24), knurl));
+      w.rotation.z = Math.PI / 2;
+      w.position.set(-0.03 + i * 0.03, 0.165, -0.095);
+      const win = addm(W3.box(0.012, 0.012, 0.004, new T.MeshStandardMaterial({ color: '#e0d8c4', roughness: 0.4 }), -0.03 + i * 0.03, 0.16, -0.058));
+      void win;
     }
-    const letters = 'QWERTZUIOASDFGHJKPYXCVBNML';
-    const kc = S3.mk(512, 512), kg = kc.getContext('2d');
+    // lampboard and keyboard, lettered QWERTZUIO / ASDFGHJK / PYXCVBNML
+    const letters = ['QWERTZUIO', 'ASDFGHJK', 'PYXCVBNML'];
+    const kc = S3.mk(512, 128), kg = kc.getContext('2d');
+    kg.fillStyle = '#0c0c0e';
+    kg.fillRect(0, 0, 512, 128);
+    kg.font = '700 26px "Courier Prime", monospace';
+    kg.textAlign = 'center';
+    kg.textBaseline = 'middle';
+    const all = letters.join('');
     for (let i = 0; i < 26; i++) {
-      const x = (i % 6) * 85, y = Math.floor(i / 6) * 85;
-      kg.fillStyle = '#141414';
-      kg.fillRect(x, y, 85, 85);
-      kg.fillStyle = '#e8e0cc';
+      const x = (i % 13) * 39 + 20, y = Math.floor(i / 13) * 64 + 32;
+      kg.fillStyle = '#e8e2d2';
       kg.beginPath();
-      kg.arc(x + 42, y + 42, 36, 0, TAU);
+      kg.arc(x, y, 17, 0, TAU);
       kg.fill();
       kg.fillStyle = '#141414';
-      kg.font = '700 40px "Source Sans 3", Arial, sans-serif';
-      kg.textAlign = 'center';
-      kg.textBaseline = 'middle';
-      kg.fillText(letters[i], x + 42, y + 45);
+      kg.fillText(all[i], x, y + 1);
     }
     const kt = new T.CanvasTexture(kc);
     kt.colorSpace = T.SRGBColorSpace;
-    const rows = [9, 8, 9];
     const lamps = [];
     let idx = 0;
-    rows.forEach((n, r) => {
-      for (let k = 0; k < n; k++, idx++) {
-        const u = (idx % 6) / 6, v = 1 - Math.floor(idx / 6) / 6;
-        // key
-        const kgeo = new T.CylinderGeometry(0.0085, 0.0085, 0.006, 16);
-        const uv = kgeo.attributes.uv, nor = kgeo.attributes.normal, pos = kgeo.attributes.position;
+    letters.forEach((row, r) => {
+      for (let k = 0; k < row.length; k++, idx++) {
+        const x = -0.12 + k * 0.03 + (r === 1 ? 0.015 : 0);
+        const u0 = ((idx % 13) * 39 + 3) / 512, u1 = ((idx % 13) * 39 + 37) / 512;
+        const v1 = 1 - (Math.floor(idx / 13) * 64 + 15) / 128, v0 = 1 - (Math.floor(idx / 13) * 64 + 49) / 128;
+        const key = new T.CylinderGeometry(0.0082, 0.0082, 0.008, 16);
+        const uv = key.attributes.uv, nor = key.attributes.normal, pos = key.attributes.position;
         for (let q = 0; q < uv.count; q++)
-          if (nor.getY(q) > 0.5) uv.setXY(q, u + (0.5 + (pos.getX(q) / 0.0085) * 0.42) / 6, v - (0.5 + (pos.getZ(q) / 0.0085) * 0.42) / 6);
-          else uv.setXY(q, u + 0.01, v - 0.01);
-        const key = addm(new T.Mesh(kgeo, new T.MeshStandardMaterial({ map: kt, roughness: 0.3 })));
-        key.position.set(-0.12 + k * 0.03 + (r === 1 ? 0.015 : 0), 0.153, 0.05 + r * 0.028);
-        // lamp window above
-        const lamp = addm(new T.Mesh(new T.CircleGeometry(0.0085, 16), new T.MeshStandardMaterial({ map: kt, color: '#6a6458', roughness: 0.2, emissive: '#000000', emissiveMap: kt })));
-        lamp.geometry.attributes.uv.array.forEach((_, q, arr) => void q);
-        const luv = lamp.geometry.attributes.uv;
-        for (let q = 0; q < luv.count; q++) luv.setXY(q, u + (0.08 + luv.getX(q) * 0.84) / 6, v - (0.92 - luv.getY(q) * 0.84) / 6);
+          if (nor.getY(q) > 0.5) uv.setXY(q, u0 + (0.5 + (pos.getX(q) / 0.0082) * 0.5) * (u1 - u0), v0 + (0.5 - (pos.getZ(q) / 0.0082) * 0.5) * (v1 - v0));
+          else uv.setXY(q, 0.001, 0.001);
+        const km = addm(new T.Mesh(key, new T.MeshStandardMaterial({ map: kt, roughness: 0.3 })));
+        km.position.set(x, 0.14, 0.035 + r * 0.03);
+        const stem = addm(new T.Mesh(new T.CylinderGeometry(0.002, 0.002, 0.01, 6), black));
+        stem.position.set(x, 0.132, 0.035 + r * 0.03);
+        const lamp = addm(new T.Mesh(new T.CircleGeometry(0.0078, 16), new T.MeshStandardMaterial({ color: '#6a6458', roughness: 0.2, emissive: '#000000' })));
         lamp.rotation.x = -Math.PI / 2;
-        lamp.position.set(-0.12 + k * 0.03 + (r === 1 ? 0.015 : 0), 0.1475, -0.035 + r * 0.026);
+        lamp.position.set(x, 0.1365, -0.045 + r * 0.024);
         lamps.push(lamp);
       }
     });
-    // the plugboard with cables
-    addm(W3.box(0.3, 0.07, 0.01, black, 0, 0.1, 0.142));
-    for (let i = 0; i < 8; i++) {
-      const c = new T.Mesh(new T.TorusGeometry(0.02 + hh(i) * 0.02, 0.0025, 6, 16, Math.PI), new T.MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.5 }));
-      c.position.set(-0.12 + i * 0.034, 0.1, 0.15);
+    // the plugboard across the front, with a few cables looped between its sockets
+    addm(W3.box(0.3, 0.07, 0.008, black, 0, 0.06, 0.148));
+    for (let i = 0; i < 26; i++) {
+      const sk = addm(new T.Mesh(new T.CircleGeometry(0.0035, 8), new T.MeshStandardMaterial({ color: '#8a8478', roughness: 0.3, metalness: 0.7 })));
+      sk.position.set(-0.13 + (i % 13) * 0.0215, 0.078 - Math.floor(i / 13) * 0.03, 0.153);
+    }
+    for (let i = 0; i < 6; i++) {
+      const c = new T.Mesh(new T.TorusGeometry(0.025 + hh(i) * 0.03, 0.0022, 6, 18, Math.PI), new T.MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.5 }));
+      c.position.set(-0.1 + i * 0.04, 0.05, 0.158);
       c.rotation.z = Math.PI;
-      c.rotation.y = hh(i * 3) * 0.6;
+      c.rotation.y = (hh(i * 3) - 0.5) * 0.5;
       g.add(c);
     }
     g.userData.lamps = lamps;
     return g;
   }
-  function enigmaWorld(info) {
-    const world = baseWorld({ fov: 34, near: 0.02, far: 80 });
-    const tilt = 0.14;
-    if (info.type === 'cipher-office') {
-      world.scene.background = new T.Color('#050505');
-      world.scene.fog = new T.FogExp2(new T.Color('#0a0908'), 0.03);
-      world.hemi.intensity = 0.7;
-      world.hemi.color.set('#8a8a90');
-      for (const x of [-4, 0, 4]) {
-        const ov = new T.SpotLight('#ffe6c0', 28, 0, 0.9, 0.7, 2);
-        ov.position.set(x, 3.6, 0);
-        ov.target.position.set(x, 0, 0);
-        world.scene.add(ov, ov.target);
-      }
-      const chartLight = new T.SpotLight('#ffe8c8', 40, 0, 0.6, 0.6, 2);
-      chartLight.position.set(0, 3.8, -3.5);
-      chartLight.target.position.set(0, 2, -6);
-      world.scene.add(chartLight, chartLight.target);
-      const floor = add(world, new T.Mesh(new T.PlaneGeometry(20, 12), S3.surfMat('wood', 0.6, { mat: { color: '#5a4430', roughness: 0.6 } })));
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      const wm = new T.MeshStandardMaterial({ color: '#4a4a44', roughness: 0.9 });
-      const back = add(world, new T.Mesh(new T.PlaneGeometry(20, 4), wm));
-      back.position.set(0, 2, -6);
-      const chartC = NF.mapTexture ? NF.mapTexture('pacific', 2048, 1100, { lang: NF.lang || 'en', year: 1943 }) : null;
-      let pin = null;
-      if (chartC) {
-        const ct = new T.CanvasTexture(chartC);
-        ct.colorSpace = T.SRGBColorSpace;
-        const chart = add(world, new T.Mesh(new T.PlaneGeometry(6.4, 3.44), new T.MeshStandardMaterial({ map: ct, roughness: 0.85 })));
-        chart.position.set(0, 2.05, -5.97);
-        const q = chartC.proj(155.5, -6.2);
-        pin = add(world, new T.Mesh(new T.SphereGeometry(0.035, 12, 8), new T.MeshStandardMaterial({ color: '#b01c1c', roughness: 0.3 })));
-        pin.position.set(-3.2 + (q[0] / 2048) * 6.4, 2.05 + 1.72 - (q[1] / 1100) * 3.44, -5.9);
-      }
-      const desks = [];
-      for (let r = 0; r < 3; r++)
-        for (let c = 0; c < 3; c++) {
-          const x = -4 + c * 4, z = -3 + r * 2.8;
-          add(world, W3.box(1.8, 0.06, 0.9, new T.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.5 }), x, 0.76, z));
-          for (const dx of [-0.8, 0.8]) for (const dz of [-0.4, 0.4]) add(world, W3.box(0.05, 0.74, 0.05, new T.MeshStandardMaterial({ color: '#1a120c' }), x + dx, 0.37, z + dz));
-          const papers = add(world, new T.Mesh(new T.PlaneGeometry(0.6, 0.4), new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.9 })));
-          papers.rotation.x = -Math.PI / 2;
-          papers.position.set(x - 0.2, 0.795, z);
-          const L = new T.SpotLight('#ffd6a0', 6, 0, 0.9, 0.8, 2);
-          L.position.set(x + 0.4, 1.35, z - 0.2);
-          L.target.position.set(x - 0.1, 0.78, z);
-          world.scene.add(L, L.target);
-          const shade = add(world, new T.Mesh(new T.CylinderGeometry(0.08, 0.14, 0.1, 16, 1, true), new T.MeshStandardMaterial({ color: '#1e4a2c', roughness: 0.2, side: T.DoubleSide })));
-          shade.position.set(x + 0.4, 1.36, z - 0.2);
-          desks.push({ x, z });
-        }
-      W3.people(world, 'civ', 'sit_write', desks.map((d, i) => ({ x: d.x, z: d.z + 0.75, heading: Math.PI, speed: 0, y: 0.05 })), { rifle: false, pack: false, pal: { tunic: '#c8c0a8', trousers: '#3a3a3a', boots: '#111', skin: '#c49a80', hair: '#2a1f16' } });
-      world.on((t) => {
-        if (pin) pin.visible = t > (world.dur || 12) * 0.55;
-      });
-      S3.camPath(world, [
-        { t: 0, p: [0.4, 2.2, 6], l: [0, 1.2, -4], fov: 40 },
-        { t: 1, p: [0.8, 2.1, -1.5], l: pin ? [pin.position.x * 0.8, 2.1, -6] : [0, 2, -6], fov: 34 },
-      ]);
-      return world;
-    }
-    // U-110, 9 May 1941: the abandoned control room, the Enigma on its shelf, a torch beam
-    world.scene.background = new T.Color('#020202');
-    world.hemi.intensity = 0.05;
-    const hullM = new T.MeshStandardMaterial({ color: '#4a4c48', roughness: 0.6, metalness: 0.5, side: T.BackSide });
-    const hull = add(world, new T.Mesh(new T.CylinderGeometry(2.3, 2.3, 16, 32, 1, true), hullM));
+  /* U-110, 9 May 1941: the abandoned control room, listing, water over the deck plates. Daylight falls
+     down the conning-tower ladder; a torch picks out the machine as the boarding officer lifts it. */
+  function uboatWorld(seed) {
+    const world = baseWorld({ fov: 44, near: 0.03, far: 60 });
+    world.scene.background = new T.Color('#020203');
+    world.scene.fog = new T.FogExp2(new T.Color('#0a0c0c'), 0.09);
+    world.hemi.intensity = 0.3;
+    world.hemi.color.set('#8a9aa0');
+    world.hemi.groundColor.set('#1a1a18');
+    const hullM = new T.MeshStandardMaterial({ color: '#4e524c', roughness: 0.55, metalness: 0.45, side: T.BackSide });
+    const hull = add(world, new T.Mesh(new T.CylinderGeometry(2.2, 2.2, 14, 40, 1, true), hullM));
     hull.rotation.z = Math.PI / 2;
-    hull.position.y = 1.3;
-    const ribM = new T.MeshStandardMaterial({ color: '#3a3c3a', roughness: 0.5, metalness: 0.6 });
-    for (let x = -7; x <= 7; x += 0.7) {
-      const rib = add(world, new T.Mesh(new T.TorusGeometry(2.24, 0.05, 6, 32), ribM));
+    hull.position.y = 1.35;
+    const ribM = new T.MeshStandardMaterial({ color: '#3a3e3a', roughness: 0.5, metalness: 0.6 });
+    for (let x = -6.5; x <= 6.5; x += 0.62) {
+      const rib = add(world, new T.Mesh(new T.TorusGeometry(2.14, 0.05, 6, 40), ribM));
       rib.rotation.y = Math.PI / 2;
-      rib.position.set(x, 1.3, 0);
+      rib.position.set(x, 1.35, 0);
     }
-    for (let i = 0; i < 9; i++) {
-      const a = 0.6 + i * 0.22;
-      const pipe = add(world, new T.Mesh(new T.CylinderGeometry(0.03 + hh(i) * 0.03, 0.03 + hh(i) * 0.03, 16, 8), new T.MeshStandardMaterial({ color: i % 3 ? '#5a5a52' : '#6a4a2a', roughness: 0.4, metalness: 0.7 })));
+    // pipe runs along both sides and overhead, a few painted red and yellow for their services
+    for (let i = 0; i < 16; i++) {
+      const a = (i < 8 ? 0.35 + i * 0.16 : Math.PI - 0.35 - (i - 8) * 0.16);
+      const r = 0.025 + hh(i) * 0.035;
+      const col = i % 5 === 0 ? '#7a2a1c' : i % 7 === 0 ? '#8a7a2a' : hh(i * 3) < 0.5 ? '#5e625a' : '#6a5a44';
+      const pipe = add(world, new T.Mesh(new T.CylinderGeometry(r, r, 14, 8), new T.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.6 })));
       pipe.rotation.z = Math.PI / 2;
-      pipe.position.set(0, 1.3 + Math.sin(a) * 2.05, Math.cos(a) * 2.05);
+      pipe.position.set(0, 1.35 + Math.sin(a) * 2.02, Math.cos(a) * 2.02);
     }
-    for (let i = 0; i < 6; i++) {
-      const gauge = add(world, new T.Mesh(new T.CircleGeometry(0.08, 24), new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.4 })));
-      gauge.position.set(-1.6 + i * 0.3, 1.9 + (i % 2) * 0.22, -1.62);
-      const wheelV = add(world, new T.Mesh(new T.TorusGeometry(0.1, 0.012, 6, 20), new T.MeshStandardMaterial({ color: '#7a1a14', roughness: 0.5 })));
-      wheelV.position.set(-1.4 + i * 0.35, 1.45, -1.55);
+    // gauges, valve wheels, the depth-gauge panel, a chart table on the far side
+    const dial = new T.MeshStandardMaterial({ color: '#d8d0bc', roughness: 0.4, emissive: '#1a1810' });
+    for (let i = 0; i < 10; i++) {
+      const gge = add(world, new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.04, 20), new T.MeshStandardMaterial({ color: '#2a2a28', roughness: 0.4, metalness: 0.6 })));
+      gge.rotation.x = Math.PI / 2;
+      gge.position.set(-2.6 + i * 0.36, 1.85 + (i % 2) * 0.24, -1.72);
+      const face = add(world, new T.Mesh(new T.CircleGeometry(0.068, 20), dial));
+      face.position.set(-2.6 + i * 0.36, 1.85 + (i % 2) * 0.24, -1.69);
+      const wv = add(world, new T.Mesh(new T.TorusGeometry(0.11, 0.013, 6, 22), new T.MeshStandardMaterial({ color: '#8a2018', roughness: 0.5 })));
+      wv.position.set(-2.4 + i * 0.4, 1.3, -1.66);
+      for (let k = 0; k < 3; k++) {
+        const sp = add(world, W3.box(0.2, 0.012, 0.012, wv.material, -2.4 + i * 0.4, 1.3, -1.66));
+        sp.rotation.z = (k / 3) * Math.PI;
+      }
     }
-    const peri = add(world, W3.cyl(0.14, 0.14, 3.5, new T.MeshStandardMaterial({ color: '#2a2c2a', roughness: 0.4, metalness: 0.7 }), 16));
-    peri.position.set(1.2, 1.2, 0.4);
-    const floorW = add(world, new T.Mesh(new T.PlaneGeometry(16, 3.2), new T.MeshStandardMaterial({ color: '#0a0e10', roughness: 0.05, metalness: 0.3 })));
-    floorW.rotation.x = -Math.PI / 2;
-    floorW.position.y = -0.55;
-    // the shelf and the machine
-    const shelf = add(world, W3.box(0.7, 0.04, 0.45, new T.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.6 }), -0.4, 0.9, -1.1));
-    void shelf;
+    const table = add(world, W3.box(1.1, 0.05, 0.6, new T.MeshStandardMaterial({ color: '#4a3a2a', roughness: 0.6 }), 1.8, 0.95, 1.2));
+    void table;
+    // the periscope well and the ladder up through the conning-tower hatch
+    add(world, W3.cyl(0.13, 0.13, 3.6, new T.MeshStandardMaterial({ color: '#2a2c2a', roughness: 0.35, metalness: 0.8 }), 16)).position.set(-2.2, 1.3, 0.35);
+    const ladM = new T.MeshStandardMaterial({ color: '#5a5a54', roughness: 0.4, metalness: 0.7 });
+    for (const s of [-1, 1]) add(world, W3.box(0.04, 3.4, 0.04, ladM, 2.4 + s * 0.22, 1.9, -0.3));
+    for (let k = 0; k < 10; k++) add(world, W3.box(0.44, 0.03, 0.03, ladM, 2.4, 0.4 + k * 0.33, -0.3));
+    // daylight down the hatch: a cold shaft onto the wet plates
+    const shaft = new T.SpotLight('#cfe0ea', 40, 9, 0.28, 0.6, 1.6);
+    shaft.position.set(2.4, 4.4, -0.3);
+    shaft.target.position.set(2.2, 0, -0.1);
+    shaft.castShadow = true;
+    world.scene.add(shaft, shaft.target);
+    W3.particles(world, {
+      count: 40,
+      tex: 'puff',
+      additive: true,
+      order: 12,
+      fn: (i, t, out) => {
+        const k = hh(i * 3.1);
+        out.x = 2.4 + (hh(i * 1.7) - 0.5) * 0.5 * (1 - k);
+        out.y = 0.2 + k * 3.8;
+        out.z = -0.3 + (hh(i * 2.3) - 0.5) * 0.5 * (1 - k);
+        out.w = out.h = 0.5 + (1 - k) * 0.6;
+        const b = 0.035 * (0.6 + 0.4 * Math.sin(t * 0.7 + i));
+        out.r = b;
+        out.g = b * 1.05;
+        out.b = b * 1.12;
+        out.a = 1;
+      },
+    });
+    // the deck plates under a few centimetres of sea, sloshing with the list of the boat
+    const water = add(world, new T.Mesh(new T.PlaneGeometry(14, 3.2, 60, 16), new T.MeshStandardMaterial({ color: '#06090a', roughness: 0.04, metalness: 0.5, transparent: true, opacity: 0.85 })));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = -0.52;
+    const wp = water.geometry.attributes.position, w0 = Float32Array.from(wp.array);
+    add(world, new T.Mesh(new T.PlaneGeometry(14, 3.2), new T.MeshStandardMaterial({ color: '#2a2c28', roughness: 0.7, metalness: 0.5 }))).rotation.x = -Math.PI / 2;
+    world.scene.children[world.scene.children.length - 1].position.y = -0.6;
+    // the machine on its shelf; the officer lifts it and turns for the ladder
+    const shelfM = new T.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.6 });
+    add(world, W3.box(0.7, 0.04, 0.45, shelfM, -0.6, 0.9, -1.25)).castShadow = true;
     const em = enigmaMachine();
-    em.position.set(-0.4, 0.92, -1.08);
-    em.rotation.y = 0.15;
     world.scene.add(em);
-    // dim red emergency light and the boarding party's torch
-    const red = new T.PointLight('#ff3a2a', 1.6, 8, 2);
-    red.position.set(2.5, 2.8, 0.5);
-    world.scene.add(red);
-    const torch = new T.SpotLight('#fff0d8', 30, 12, 0.3, 0.55, 2);
+    const box = new T.Vector3();
+    // off the shelf and turned to the lens, held against his chest
+    const lift = (t) => {
+      const d = world.dur || 12;
+      const k = sstep(d * 0.0, d * 0.4, t + d * 0.12);
+      box.set(lerp(-0.6, -0.3, k), lerp(0.93, 0.98, sstep(0, 0.4, k)), lerp(-1.25, -0.42, k));
+      return box;
+    };
+    world.on((t) => {
+      const p = lift(t);
+      em.position.copy(p);
+      em.rotation.y = 0.12 + 0.5 * sstep(0.3, 1, (t - (world.dur || 12) * 0.3) / ((world.dur || 12) * 0.32));
+      const lamps = em.userData.lamps;
+      const on = Math.floor(t * 1.3) % lamps.length;
+      lamps.forEach((l, i) => l.material.emissive.set(i === (on * 7) % lamps.length && (t * 1.3) % 1 < 0.55 ? '#ffcf80' : '#000000'));
+      for (let i = 0; i < wp.count; i++) wp.setZ(i, w0[i * 3 + 2] + Math.sin(w0[i * 3] * 0.8 + t * 1.3) * 0.02 + Math.sin(w0[i * 3 + 1] * 2.1 - t * 0.9) * 0.012);
+      wp.needsUpdate = true;
+    });
+    const officer = { tunic: '#141a2a', trousers: '#141a2a', boots: '#0c0c0c', skin: '#c49a80', helmet: 'cap', helmetCol: '#12151c', belt: '#101010' };
+    W3.people(world, 'uk', 'stand', [{ x: -0.35, z: -0.8, y: -0.55, heading: 0.35, speed: 0, grip: (t) => {
+      const p = lift(t);
+      return { L: [p.x + 0.18, p.y + 0.06, p.z + 0.02], R: [p.x - 0.18, p.y + 0.06, p.z + 0.02] };
+    } }], { rifle: false, pack: false, pal: officer });
+    // a rating with the torch, another on the ladder taking the books up
+    const torch = new T.SpotLight('#fff0d4', 26, 10, 0.32, 0.5, 1.8);
     torch.castShadow = true;
     torch.shadow.mapSize.set(1024, 1024);
     world.scene.add(torch, torch.target);
+    W3.people(world, 'sailor', 'reach', [{ x: 2.4, z: 0.05, y: 0.45, heading: 0, speed: 0 }], { rifle: false, pack: false });
     world.on((t) => {
-      torch.position.set(0.9 + Math.sin(t * 0.7) * 0.25, 1.75 + Math.sin(t * 1.3) * 0.06, 0.9);
-      torch.target.position.set(-0.4 + Math.sin(t * 0.5) * 0.18, 0.95, -1.1 + Math.cos(t * 0.6) * 0.1);
-      floorW.position.y = -0.55 + Math.sin(t * 0.9) * 0.03;
-      // one lamp lights at a time, as if a key were pressed
-      const lamps = em.userData.lamps;
-      const on = Math.floor(t * 1.4) % lamps.length;
-      lamps.forEach((l, i) => l.material.emissive.set(i === (on * 7) % lamps.length && (t * 1.4) % 1 < 0.6 ? '#ffd890' : '#000000'));
+      torch.position.set(1.2 + Math.sin(t * 0.8) * 0.06, 1.35 + Math.sin(t * 1.6) * 0.03, 0.95);
+      const p = lift(t);
+      torch.target.position.set(p.x + Math.sin(t * 0.5) * 0.08, p.y + 0.1, p.z);
     });
+    const red = new T.PointLight('#ff3a24', 1.4, 7, 2);
+    red.position.set(-3, 2.6, 0.6);
+    world.scene.add(red);
+    // the camera: low in the water at the far end, rolled with the list of the boat
     world.camFn = (t, c) => {
       const k = world.dur ? clamp(t / world.dur) : 0;
-      c.position.set(lerp(0.2, 0.02, sstep(0, 1, k)), lerp(1.32, 1.22, sstep(0, 1, k)), lerp(-0.35, -0.6, sstep(0, 1, k)));
+      const e = k * k * (3 - 2 * k);
+      c.position.set(lerp(1.5, 1.1, e), lerp(1.05, 1.0, e), lerp(1.15, 0.85, e));
+      const tilt = 0.14 + Math.sin(t * 0.6) * 0.012;
       c.up.set(Math.sin(tilt), Math.cos(tilt), 0);
-      c.lookAt(-0.4, 1.02, -1.1);
+      c.lookAt(lerp(-0.7, -0.4, e), lerp(0.95, 0.98, e), lerp(-1.0, -0.6, e));
+    };
+    return world;
+  }
+  /* a Lockheed P-38 as a silhouette: the twin booms, the pod, the long straight wing */
+  function p38() {
+    const g = new T.Group();
+    const m = new T.MeshStandardMaterial({ color: '#5a5e52', roughness: 0.6, metalness: 0.3 });
+    g.add(W3.box(2.2, 0.35, 15.8, m, 0, 0, 0));
+    for (const s of [-1, 1]) {
+      const b = new T.Mesh(new T.CylinderGeometry(0.42, 0.3, 11.5, 10), m);
+      b.rotation.x = Math.PI / 2;
+      b.position.set(0.4, 0, s * 2.4);
+      b.rotation.z = Math.PI / 2;
+      g.add(b);
+      g.add(W3.box(1.4, 1.9, 0.12, m, -5.2, 0.6, s * 2.4));
+    }
+    const pod = new T.Mesh(new T.CapsuleGeometry(0.55, 3.4, 4, 10), m);
+    pod.rotation.z = Math.PI / 2;
+    pod.position.set(1.4, 0.1, 0);
+    g.add(pod);
+    g.add(W3.box(0.9, 0.12, 5.2, m, -5.6, 0.25, 0));
+    return g;
+  }
+  /* Station HYPO: the windowless basement at Pearl Harbor where the Navy's codebreakers worked */
+  function hypoWorld(seed) {
+    const world = baseWorld({ fov: 38, near: 0.05, far: 80 });
+    world.scene.background = new T.Color('#050505');
+    world.scene.fog = new T.FogExp2(new T.Color('#141210'), 0.045);
+    world.hemi.intensity = 0.35;
+    world.hemi.color.set('#8a8a80');
+    const floor = add(world, new T.Mesh(new T.PlaneGeometry(24, 16), S3.surfMat('wood', 0.5, { mat: { color: '#4a3a2c', roughness: 0.65 } })));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    const wallM = new T.MeshStandardMaterial({ color: '#6a665a', roughness: 0.9 });
+    add(world, W3.box(24, 3.2, 0.2, wallM, 0, 1.6, -6.1));
+    for (const s of [-1, 1]) add(world, W3.box(0.2, 3.2, 14, wallM, s * 9, 1.6, -0.5));
+    add(world, W3.box(24, 0.1, 16, new T.MeshStandardMaterial({ color: '#3a3830', roughness: 1 }), 0, 3.2, 0));
+    // the wall chart of the Pacific, the Solomons ringed, a pin going in at Bougainville
+    const chartC = NF.mapTexture ? NF.mapTexture('pacific', 2048, 1100, { lang: NF.lang || 'en', year: 1943 }) : null;
+    let pin = null;
+    if (chartC) {
+      const ct = new T.CanvasTexture(chartC);
+      ct.colorSpace = T.SRGBColorSpace;
+      const chart = add(world, new T.Mesh(new T.PlaneGeometry(5.6, 3.0), new T.MeshStandardMaterial({ map: ct, roughness: 0.85 })));
+      chart.position.set(0, 1.75, -5.98);
+      const q = chartC.proj(155.5, -6.2);
+      pin = add(world, new T.Mesh(new T.SphereGeometry(0.03, 12, 8), new T.MeshStandardMaterial({ color: '#c01c1c', roughness: 0.3, emissive: '#300404' })));
+      pin.position.set(-2.8 + (q[0] / 2048) * 5.6, 1.75 + 1.5 - (q[1] / 1100) * 3.0, -5.92);
+    }
+    const cl = new T.SpotLight('#ffe8c8', 22, 0, 0.75, 0.7, 2);
+    cl.position.set(0, 3.0, -3.2);
+    cl.target.position.set(0, 1.7, -6);
+    world.scene.add(cl, cl.target);
+    // IBM tabulators and card sorters along the side wall
+    const grey = new T.MeshStandardMaterial({ color: '#6a6e6a', roughness: 0.5, metalness: 0.3 });
+    for (let i = 0; i < 5; i++) {
+      const x = -7.9, z = -4.4 + i * 1.9;
+      add(world, W3.box(1.2, 1.15, 1.5, grey, x, 0.58, z)).castShadow = true;
+      add(world, W3.box(0.5, 0.2, 0.9, new T.MeshStandardMaterial({ color: '#c8c0a8', roughness: 0.8 }), x + 0.2, 1.24, z));
+      for (let k = 0; k < 4; k++) add(world, new T.Mesh(new T.CircleGeometry(0.05, 12), new T.MeshStandardMaterial({ color: '#d8d0bc', emissive: '#2a2618' }))).position.set(x + 0.61, 0.95, z - 0.45 + k * 0.3);
+    }
+    // desks in rows under green-shaded lamps, heaped with intercept sheets
+    const deskM = new T.MeshStandardMaterial({ color: '#3a2a1c', roughness: 0.5 });
+    const paper = new T.MeshStandardMaterial({ color: '#dcd4bc', roughness: 0.9 });
+    const desks = [];
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++) {
+        const x = -4 + c * 3.4, z = -3.4 + r * 2.7;
+        add(world, W3.box(1.8, 0.06, 0.9, deskM, x, 0.76, z)).receiveShadow = true;
+        for (const dx of [-0.8, 0.8]) for (const dz of [-0.4, 0.4]) add(world, W3.box(0.05, 0.74, 0.05, deskM, x + dx, 0.37, z + dz));
+        for (let k = 0; k < 5; k++) {
+          const p = add(world, new T.Mesh(new T.PlaneGeometry(0.22, 0.3), paper));
+          p.rotation.x = -Math.PI / 2;
+          p.rotation.z = (hh(r * 9 + c * 3 + k) - 0.5) * 0.6;
+          p.position.set(x - 0.5 + hh(k * 3 + c) * 1.0, 0.792 + k * 0.001, z - 0.2 + hh(k * 5 + r) * 0.4);
+        }
+        const L = new T.SpotLight('#ffd8a0', 7, 0, 0.85, 0.8, 2);
+        L.position.set(x + 0.45, 1.3, z - 0.25);
+        L.target.position.set(x - 0.1, 0.78, z);
+        world.scene.add(L, L.target);
+        const shade = add(world, new T.Mesh(new T.CylinderGeometry(0.08, 0.15, 0.1, 16, 1, true), new T.MeshStandardMaterial({ color: '#1e4a2c', roughness: 0.25, side: T.DoubleSide, emissive: '#0a2012' })));
+        shade.position.set(x + 0.45, 1.33, z - 0.25);
+        add(world, W3.box(0.02, 0.5, 0.02, deskM, x + 0.45, 1.05, z - 0.25));
+        desks.push({ x, z });
+      }
+    // cigarette smoke hanging in the lamplight
+    W3.particles(world, {
+      count: 30,
+      tex: 'puff',
+      order: 10,
+      fn: (i, t, out) => {
+        const d = desks[i % desks.length];
+        const ph = ((t * 0.05 + hh(i * 3.3)) % 1);
+        out.x = d.x + 0.3 + Math.sin(t * 0.2 + i) * 0.3;
+        out.y = 1.2 + ph * 1.6;
+        out.z = d.z + (hh(i * 5) - 0.5) * 0.6;
+        out.w = out.h = 0.4 + ph * 1.4;
+        out.r = out.g = 0.5;
+        out.b = 0.48;
+        out.a = 0.1 * Math.sin(ph * Math.PI);
+        out.rot = i + ph;
+      },
+    });
+    W3.people(world, 'civ', 'sit_write', desks.map((d) => ({ x: d.x, z: d.z + 0.75, heading: Math.PI, speed: 0, y: 0.05 })), { rifle: false, pack: false, pal: { tunic: '#7a6e50', trousers: '#4a4234', boots: '#111', skin: '#c49a80', hair: '#2a1f16' } });
+    // an officer at the chart with the pin
+    W3.people(world, 'civ', 'point', [{ x: 0.9, z: -5.1, heading: Math.PI + 0.3, speed: 0 }], { rifle: false, pack: false, pal: { tunic: '#7a6e50', trousers: '#4a4234', boots: '#111', skin: '#c49a80', hair: '#3a2e20' } });
+    world.on((t) => {
+      if (pin) pin.visible = t > (world.dur || 12) * 0.3;
+    });
+    world.camFn = (t, c) => {
+      const d = world.dur || 12;
+      const k = clamp(t / d);
+      const e = k * k * (3 - 2 * k);
+      c.position.set(lerp(2.2, 0.9, e), lerp(1.95, 1.75, e), lerp(5.6, -1.2, e));
+      c.lookAt(pin ? lerp(0, pin.position.x * 0.9, e) : 0, lerp(1.3, 1.75, e), -6);
+    };
+    return world;
+  }
+  /* over Bougainville, 18 April 1943: the Betty trailing fire and smoke low over the jungle, a P-38
+     pulling away above it, the volcano beyond */
+  function bougainvilleWorld(seed) {
+    const world = baseWorld({ fov: 40, near: 1, far: 30000 });
+    const sunDir = [0.5, 0.55, 0.65];
+    W3.skyDome(world, 'day', { top: '#3e5a82', mid: '#7a96b0', hor: '#c0ccd0', cloud: '#e4e6e4', cloudAmt: 0.45, sunDir, seed: seed % 97, horizonFog: '#b8c4c8', horizonFogAmt: 0.6, horizonFogH: 0.08 });
+    world.scene.fog = new T.FogExp2(new T.Color('#aebcc0'), 0.00018);
+    world.hemi.color.set('#b8c8d8');
+    world.hemi.groundColor.set('#2a3420');
+    world.hemi.intensity = 0.9;
+    world.sun(sunDir, '#fff4e0', 2.0, { shadows: false });
+    // the canopy: a rolling field of dark green, trees standing out of it, the volcano in the haze
+    W3.field(world, { kind: 'jungle', cx: 0, cz: -600, sx: 3000, sf: 4000, sn: 1200, seg: 180, amp: 18, look: { c: ['#2e4424', '#26381e', '#1a2614'] } });
+    W3.trees(world, { kind: 'broadleaf', jungle: true, count: 1400, seed, x0: -900, x1: 900, z0: -1600, z1: 200, scale: 2.2, density: 0.85 });
+    const mt = W3.mountains(world, { seed: (seed % 7) + 2, x0: -12000, x1: 12000, z0: -3500, z1: -14000, height: 1800, rise: 3000, freq: 0.0003, peaks: [{ x: 1500, z: -7000, h: 1400, r: 1800, pow: 1.6 }], rock: '#4a5044', rock2: '#34382e', veg: '#2e3e26', vegAmt: 0.9, vegLine: 1500, haze: '#b0bec4', hazeDensity: 0.00012, hazeMax: 0.85, segX: 160, segZ: 60 });
+    void mt;
+    // the bomber, going down in a long shallow dive, fire at the right wing root
+    const betty = W3.plane('betty', { shadows: false });
+    world.scene.add(betty);
+    const fighter = p38();
+    world.scene.add(fighter);
+    const path = (t) => {
+      const u = t;
+      return new T.Vector3(-420 + u * 70, 260 - u * 17 - u * u * 0.6, -620 + u * 16);
+    };
+    const smoke = [];
+    world.on((t) => {
+      const p = path(t), p2 = path(t + 0.1);
+      betty.position.copy(p);
+      betty.lookAt(p2);
+      betty.rotateY(-Math.PI / 2);
+      betty.rotateX(0.35);
+      const f = path(t - 2.4).add(new T.Vector3(10, 55 + t * 6, 30));
+      fighter.position.copy(f);
+      fighter.lookAt(path(t + 2).add(new T.Vector3(40, 140, 0)));
+      fighter.rotateY(-Math.PI / 2);
+      fighter.rotateX(-0.5);
+      void smoke;
+    });
+    // the smoke trail it leaves behind, black near the fire and greying as it spreads
+    W3.particles(world, {
+      count: 160,
+      tex: 'puff',
+      order: 9,
+      fn: (i, t, out) => {
+        const age = (i / 160) * 9;
+        const tt = t - age;
+        if (tt < -2) return;
+        const p = path(tt);
+        out.x = p.x + (hh(i * 1.3) - 0.5) * age * 2.2 + age * 3;
+        out.y = p.y + age * 1.8 + (hh(i * 2.1) - 0.5) * age * 1.5;
+        out.z = p.z + (hh(i * 3.7) - 0.5) * age * 2.2;
+        out.w = out.h = 3 + age * 4.5;
+        const v = 0.04 + age * 0.03;
+        out.r = v;
+        out.g = v;
+        out.b = v * 1.05;
+        out.a = Math.min(1, 0.85 - age * 0.08);
+        out.rot = hh(i) * TAU + age * 0.3;
+      },
+    });
+    W3.particles(world, {
+      count: 14,
+      tex: 'flame',
+      additive: true,
+      order: 12,
+      fn: (i, t, out) => {
+        const p = path(t);
+        const ph = ((t * 3 + hh(i * 5.3)) % 1);
+        out.x = p.x - 2 - ph * 4;
+        out.y = p.y + 0.3 + ph * 1;
+        out.z = p.z + 3 + (hh(i * 2.3) - 0.5) * 1.2;
+        out.w = 2.2 * (1 - ph) + 0.6;
+        out.h = out.w * 1.6;
+        const g = 1 - ph;
+        out.r = 2.6 * g;
+        out.g = 1.2 * g;
+        out.b = 0.3 * g;
+        out.a = 1;
+        out.rot = Math.PI / 2;
+      },
+    });
+    world.camFn = (t, c) => {
+      const p = path(t);
+      c.position.set(p.x - 38, p.y + 16, p.z + 70);
+      c.lookAt(p.x + 6, p.y - 10, p.z - 8);
+      c.fov = 40;
+      c.updateProjectionMatrix();
     };
     return world;
   }
@@ -1855,15 +2162,30 @@
     if (!use3D() || (type !== 'enigma' && type !== 'cipher-office')) return flatEnigma(scene, film);
     const seed = NF.seedOf(film.id + 'enigma' + type);
     const key = 'enigma|' + film.id + '|' + seed;
+    const office = type === 'cipher-office';
     return {
       minDur: 7,
-      grade: { sat: 0.6, contrast: 1.12, bloom: 0.6, thresh: 0.7, exposure: 1.0 },
+      grade: office ? { sat: 0.62, contrast: 1.12, bloom: 0.55, thresh: 0.7, exposure: 1.0 } : { sat: 0.5, contrast: 1.15, bloom: 0.6, thresh: 0.62, exposure: 1.05 },
       cam: () => ({}),
       post: () => ({ flash: 0 }),
       draw: (S, t, info) => {
-        const world = W3.cached(key, () => enigmaWorld({ type, seed }));
-        world.dur = info.dur;
-        const cv = world.render(t, S.pw, S.ph);
+        let world, tt = t;
+        if (office) {
+          // the codebreakers' basement, then the jungle where their work ended
+          const cut = info.dur * 0.52;
+          if (t < cut) {
+            world = W3.cached(key + '|hypo', () => hypoWorld(seed));
+            world.dur = cut;
+          } else {
+            world = W3.cached(key + '|air', () => bougainvilleWorld(seed));
+            world.dur = info.dur - cut;
+            tt = t - cut;
+          }
+        } else {
+          world = W3.cached(key, () => uboatWorld(seed));
+          world.dur = info.dur;
+        }
+        const cv = world.render(tt, S.pw, S.ph);
         S.screen((g) => g.drawImage(cv, 0, 0, W, H));
       },
     };

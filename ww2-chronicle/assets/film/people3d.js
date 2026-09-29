@@ -822,6 +822,20 @@
         p.holder.position.set(x, y + (s.y || 0), z);
         p.holder.rotation.y = hd;
         animate(p, t);
+        if (s.grip) {
+          // hands on something in the world (a flagpole): targets in world space, elbows out and down
+          const G = s.grip(t, p);
+          if (G) {
+            p.holder.updateMatrixWorld(true);
+            p.mesh.updateMatrixWorld(true);
+            for (const side of ['L', 'R']) {
+              if (!G[side]) continue;
+              const v = p.holder.worldToLocal(new THREE.Vector3(...G[side]));
+              reachArm(p, side, [v.x, v.y, v.z], side === 'L' ? [0.7, -0.7, -0.2] : [-0.7, -0.7, -0.2]);
+              p.mesh.updateMatrixWorld(true);
+            }
+          }
+        }
       }
     });
     return P;
