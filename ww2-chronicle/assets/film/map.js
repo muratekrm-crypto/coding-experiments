@@ -399,6 +399,7 @@
     const proj = makeProj(bounds);
     const seed = NF.seedOf(film.id + 'map' + JSON.stringify(bounds));
     const markers = (p.markers || []).slice(0, 12);
+    const layouts = {};
     const arrows = (p.arrows || []).slice(0, 10);
     // staggered timings
     const tArrow = arrows.map((a, i) => 1.0 + i * 0.9);
@@ -427,8 +428,9 @@
         S.world(1, (g) => {
           // arrows
           arrows.forEach((a, i) => drawArrow(g, t - tArrow[i], a, proj, i + seed));
-          // markers
-          markers.forEach((m, i) => drawMarker(g, t - tMark[i], m, proj, lang, i));
+          // markers, their labels placed so that none covers another
+          const lay = layouts[lang] || (layouts[lang] = layoutLabels(g, markers, proj, lang));
+          markers.forEach((m, i) => drawMarker(g, t - tMark[i], m, proj, lang, i, lay[i]));
         });
         // legend
         S.screen((g) => {
@@ -522,7 +524,41 @@
     g.restore();
   }
 
-  function drawMarker(g, e, m, proj, lang, i) {
+  /* where each marker's name goes: beside its dot, on the side and at the height where it covers
+     no other name and no other dot (tried in order of preference), with a leader line to it */
+  function layoutLabels(g, markers, proj, lang) {
+    g.save();
+    g.font = `600 22px ${NF.fonts.mono}`;
+    const dots = markers.map((m) => proj(m.lon, m.lat));
+    const boxes = [];
+    const hit = (b, pad) => boxes.some((o) => b.x0 < o.x1 + pad && b.x1 > o.x0 - pad && b.y0 < o.y1 + pad && b.y1 > o.y0 - pad) || dots.some((d) => d[0] > b.x0 - 12 && d[0] < b.x1 + 12 && d[1] > b.y0 - 12 && d[1] < b.y1 + 12);
+    const out = markers.map((m, i) => {
+      const name = m.name ? (m.name[lang] || m.name.en || '') : '';
+      const q = dots[i];
+      const w = g.measureText(name.toUpperCase()).width + 8, h = 28;
+      const pref = NF.hash(i * 17 + 3) < 0.5 ? -1 : 1;
+      let best = null, bestScore = Infinity;
+      for (const dy of [-26, -52, 30, -78, 56, -104, 82, -130]) {
+        for (const side of [pref, -pref]) {
+          const lx = q[0] + 26 * side, ly = q[1] + dy;
+          const b = side > 0 ? { x0: lx, x1: lx + w, y0: ly - h / 2, y1: ly + h / 2 } : { x0: lx - w, x1: lx, y0: ly - h / 2, y1: ly + h / 2 };
+          const off = b.x0 < 12 || b.x1 > W - 12 || b.y0 < 12 || b.y1 > H - 12;
+          const score = (hit(b, 4) ? 10 : 0) + (off ? 5 : 0) + Math.abs(dy) * 0.01;
+          if (score < bestScore) {
+            bestScore = score;
+            best = { side, lx, ly, b };
+          }
+          if (score < 1) break;
+        }
+        if (bestScore < 1) break;
+      }
+      if (name) boxes.push(best.b);
+      return { side: best.side, lx: best.lx, ly: best.ly };
+    });
+    g.restore();
+    return out;
+  }
+  function drawMarker(g, e, m, proj, lang, i, lay) {
     if (e <= 0) return;
     const q = proj(m.lon, m.lat);
     const a = NF.smooth(0, 0.5, e);
@@ -563,12 +599,12 @@
     // label with leader line
     const name = m.name ? (m.name[lang] || m.name.en || '') : '';
     if (name) {
-      const side = NF.hash(i * 17 + 3) < 0.5 ? -1 : 1;
-      const lx = q[0] + 26 * side, ly = q[1] - 26 - (i % 3) * 12;
+      const side = lay ? lay.side : NF.hash(i * 17 + 3) < 0.5 ? -1 : 1;
+      const lx = lay ? lay.lx : q[0] + 26 * side, ly = lay ? lay.ly : q[1] - 26 - (i % 3) * 12;
       g.strokeStyle = NF.rgba('#d6c496', 0.5 * a);
       g.lineWidth = 1;
       g.beginPath();
-      g.moveTo(q[0] + 6 * side, q[1] - 6);
+      g.moveTo(q[0] + 6 * side, q[1] + (ly < q[1] ? -6 : 6));
       g.lineTo(lx, ly);
       g.stroke();
       g.font = `600 22px ${NF.fonts.mono}`;
