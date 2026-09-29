@@ -5470,8 +5470,13 @@
     const near = [], far = [];
     for (const { d, q } of all) {
       if (o.near && d < o.near[2] && near.length < (o.maxNear || 360)) near.push(q);
-      else far.push({ x: q.x, y: q.y, z: q.z, heading: q.heading, s: q.s, col: q.pal.tunic, hat: q.hat ? 1 : 0, hatCol: q.hatCol, sy: q.pose === 'seiza' ? 0.55 : q.pose === 'sitfloor' ? 0.5 : 1 });
+      else far.push({ x: q.x, y: q.y, z: q.z, heading: q.heading, s: q.s, col: q.pal.tunic, skin: q.pal.skin, hair: q.pal.hair, hat: q.hat ? 1 : 0, hatCol: q.hatCol, low: q.pose === 'seiza' || q.pose === 'sitfloor' || q.pose === 'bow', sy: q.pose === 'seiza' ? 1.05 : q.pose === 'bow' ? 1.35 : 1 });
     }
+    // kneeling and seated people far off get the low (cross-legged) silhouette
+    const farLow = far.filter((q) => q.low), farUp = far.filter((q) => !q.low);
+    if (farLow.length) farCrowd(world, farLow, { hats: 0, sit: true });
+    far.length = 0;
+    far.push(...farUp);
     const nFull = o.full || Math.round((o.maxNear || 360) * 0.45);
     near.forEach((q, i) => i >= nFull && (q.lo = true));
     if (near.length) crowd(world, near, { shadows: o.shadows !== false });
@@ -6195,7 +6200,7 @@
 
   /* ---------------------------------------------------------------- Moscow, 22 June 1941, noon: a street under the loudspeaker */
   VENUES.moscowNoon = (S) => {
-    const world = extWorld({ sky: 'day', skyO: { top: '#4a5a72', mid: '#76869a', hor: '#98a2ac', cloud: '#9a9ea6', cloudAmt: 0.55 }, sunDir: [0.3, 0.8, -0.5], sunL: [0.35, 0.85, 0.3], sunCol: '#fff0d8', sunI: 2.8, fog: '#a8b0b8', fogD: 0.0045, hemi: 1.0, skyC: '#b0bccb', groundC: '#5a5448', extent: 45, tz: -6, fov: 40 });
+    const world = extWorld({ sky: 'day', skyO: { top: '#44546a', mid: '#6a7a8e', hor: '#848e98', cloud: '#8a8e96', cloudAmt: 0.6 }, sunDir: [0.3, 0.8, -0.5], sunL: [0.35, 0.85, 0.3], sunCol: '#fff0d8', sunI: 2.8, fog: '#8a929a', fogD: 0.0045, hemi: 1.0, skyC: '#b0bccb', groundC: '#5a5448', extent: 45, tz: -6, fov: 40 });
     const M = S3().materials({});
     const st = S3().street(world, M, { city: 'moscow', seed: (S.seed % 97) + 3, width: 18, walk: 4.5, tram: 'double', lit: 0, z0: 30, z1: -150, lampGap: 26 });
     void st;
@@ -7196,8 +7201,8 @@
     spotAt(world, '#fff4e0', [10, 14, 10], [0, 3, -D / 2 + 11], 2.8, { angle: 0.13, pen: 0.6, shadow: true, near: 5, far: 60 });
     spotAt(world, '#fff4e0', [-12, 14, 8], [0, 3, -D / 2 + 10], 1.4, { angle: 0.16, pen: 0.7 });
     // house lights over the floor and the banks
-    for (const [x, z] of [[-9, -6], [9, -6], [0, 10]]) spotAt(world, '#ffe0b8', [x, Hc - 3, z], [x * 1.1, 0, z + 1], 1.4, { angle: 1.05, pen: 1 });
-    for (const [x, z, tx] of [[-18, 20, -22], [18, 20, 22]]) spotAt(world, '#ffd8a8', [x * 0.5, Hc - 4, z - 12], [tx, 4, z + 6], 1.1, { angle: 0.9, pen: 1 });
+    for (const [x, z] of [[-9, -6], [9, -6], [0, 10]]) spotAt(world, '#ffe0b8', [x, Hc - 3, z], [x * 1.1, 0, z + 1], 2.2, { angle: 1.05, pen: 1 });
+    for (const [x, z, tx] of [[-18, 20, -22], [18, 20, 22]]) spotAt(world, '#ffd8a8', [x * 0.5, Hc - 4, z - 12], [tx, 4, z + 6], 1.8, { angle: 0.9, pen: 1 });
     spotAt(world, '#ffe8c8', [0, Hc - 2, -D / 2 + 6], [0, 6, -D / 2 + 2], 1.5, { angle: 0.8, pen: 0.8 });
     beamCone(world, [10, 14, 10], [0, 3, -D / 2 + 11], 0.3, 2.6, '#fff0d8', 0.028);
     beamCone(world, [-12, 14, 8], [0, 3, -D / 2 + 10], 0.3, 2.6, '#fff0d8', 0.02);
@@ -7531,11 +7536,11 @@
       bookcase(world, -L / 2 + 0.17, 1.0, Math.PI / 2, { w: 1.4, h: 2.1, seed: 4 });
       const fp = fireplace('marble', { col: '#8a8070' });
       place(world, fp, L / 2 - 0.02, 0.5, -Math.PI / 2);
-      hearthFire(world, L / 2 - 0.25, 0.1, 0.5, { w: 0.4, size: 0.2, lux: 2.4, lx: -0.4, lz: 0 });
+      hearthFire(world, L / 2 - 0.25, 0.1, 0.5, { w: 0.4, size: 0.2, lux: 3.4, lx: -0.4, lz: 0 });
       // wall lights either side of the portrait, turned low
       for (const sx of [-1.9, -0.5]) {
         glows(world, [{ x: sx, y: 2.1, z: -D / 2 + 0.12, s: 0.35, c: [1, 0.75, 0.45], a: 0.5 }]);
-        pointAt(world, '#ffc890', [sx, 2.1, -D / 2 + 0.3], 0.35, 1.2);
+        pointAt(world, '#ffc890', [sx, 2.1, -D / 2 + 0.3], 0.7, 1.2);
       }
       framed(world, paintingTex('portrait', 9), 0.7, 0.9, -1.2, 1.8, -D / 2 + 0.03, 0, { gilt: true });
       const smk = [0.35, top + 0.02, -0.1];
@@ -7550,7 +7555,7 @@
     world.plate = { dist: 2.2, fov: 40, side: 0.7 };
     const lampT = study ? tableLamp(world, -0.82, top, -0.2, { lux: 0.9, shadow: true, shade: '#2a4a2a', glow: 0.08 }) : tableLamp(world, -0.55, top, -0.5, { lux: 1.1, shadow: true, shade: '#b8a888', glow: 0.35 });
     void lampT;
-    bounce(world, [0, 2.4, 0.4], '#ffd8a8', study ? 0.7 : 0.45);
+    bounce(world, [0, 2.4, 0.4], '#ffd8a8', study ? 1.1 : 0.45);
     void room;
     world.hemi.intensity = study ? 0.32 : 0.26;
     roomEnv(world, [0, 1.4, 0.4], 0.4);
@@ -7560,7 +7565,7 @@
       [[0.9, 1.3, -D / 2 + 0.5], [0.8, 1.3, -D / 2 + 0.6], [-0.3, 1.0, 0.8], [-0.3, 1.0, 1.0], 44],
     ]);
     world.grade = { sat: 0.55 };
-    if (study) world.tmxMax = 2.2;
+    if (study) world.tmxMax = 3.2;
     return world;
   };
 
@@ -8460,6 +8465,7 @@
     ]);
     world.react = cams([[[1.6, 4.8, 0.2], [1.4, 4.75, 0.4], [-5, 1.3, 38], [-7, 1.4, 40], 44]]);
     world.grade = { sat: 0.62, htint: [0.03, 0.015, -0.01] };
+    world.tmxMax = 1.4;
     return world;
   };
 
@@ -8567,6 +8573,7 @@
     ]);
     world.react = cams([[[2, 1.6, 6.8], [1.9, 1.62, 7.3], [-4, 1.5, 30], [-5, 1.5, 32], 38]]);
     world.grade = { sat: 0.6, contrast: 1.12 };
+    world.tmxMax = 1.3;
     return world;
   };
 
@@ -8771,10 +8778,10 @@
   }
   // mean luminance each venue is exposed to: [night, day]
   const TARGETS = {
-    parlour: [58, 72], backkitchen: [60, 70], chequers: [52, 52], kitchenFR: [58, 70], salonFR: [54, 54], livingUS: [58, 72], farmUS: [74, 74], kitchenUS: [62, 76], apartmentUS: [56, 56], flatDE: [52, 52],
+    parlour: [58, 72], backkitchen: [60, 70], chequers: [58, 58], kitchenFR: [58, 70], salonFR: [54, 54], livingUS: [58, 72], farmUS: [74, 74], kitchenUS: [62, 76], apartmentUS: [56, 56], flatDE: [52, 52],
     tunnel: [50, 50], cellar: [44, 44], barracksIT: [56, 56], redsquare: [52, 84], moscowNoon: [68, 68], moscowDawn: [66, 66], whitehall: [66, 66], romeNight: [52, 52], bucharest: [50, 50], tokyo: [76, 76],
-    chamber: [50, 54], hall: [50, 54], beerhall: [60, 60], sportpalast: [48, 48], guildhall: [58, 62], posen: [46, 46], studio: [48, 48],
-    venezia: [52, 52], heston: [72, 72], downing: [46, 46], hdv: [62, 62], terowie: [58, 58], badinh: [82, 82], ankara: [90, 90], bombay: [48, 48],
+    chamber: [52, 54], hall: [50, 54], beerhall: [60, 60], sportpalast: [56, 56], guildhall: [58, 62], posen: [52, 52], studio: [52, 52],
+    venezia: [52, 52], heston: [72, 72], downing: [46, 46], hdv: [62, 62], terowie: [58, 58], badinh: [72, 72], ankara: [74, 74], bombay: [48, 48],
   };
   const GRADE3D = { sat: 0.6, contrast: 1.12, bloom: 0.55, thresh: 0.62, exposure: 1.2, ink: 0.1, lift: [0.014, 0.015, 0.02], htint: [0.035, 0.014, -0.016], stint: [-0.008, 0.004, 0.02] };
   // people standing too close to the lens are left out of the shot (and the plate's own subject)
@@ -9019,8 +9026,16 @@
           react = !!F.react;
           seg = { type: react ? 'insert' : 'wide', a: 0, b: info.dur };
         }
-        const getWorld = () => build(S, wkey);
         const getAlt = () => build(SA, wkey + '|alt');
+        // the second set is built together with the first, at the cut (hidden in the dip to black)
+        const getWorld = () => {
+          const w = build(S, wkey);
+          if (SA) {
+            getAlt();
+            build(S, wkey);
+          }
+          return w;
+        };
         if (seg.type !== 'wide' && !react) {
           shot.grade = g0;
           const listener = kit === 'radio' && seg.type === 'insert' && seg.ins === 'listener';
