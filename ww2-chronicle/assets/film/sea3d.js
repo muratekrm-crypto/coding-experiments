@@ -473,6 +473,7 @@
     liberty: { L: 135, B: 17.3, F: 7.5, D: 8.5, hull: { fine: 0.5, sheer: 0.08, fcsl: 0.9, fcslH: 2.4 }, hullC: '#5a6064', supC: '#666c70', plan: 'mer', rust: 0.5 },
     tanker: { L: 150, B: 20, F: 5.5, D: 8.5, hull: { fine: 0.5, sheer: 0.08, fcsl: 0.9, fcslH: 2.6, poop: 0.14, poopH: 2.8 }, hullC: '#2a2a2c', supC: '#8a8474', plan: 'tank', rust: 0.7 },
     liner: { L: 208, B: 23.6, F: 11, D: 7, hull: { fine: 0.62, sheer: 0.06, flare: 0.06 }, hullC: '#5a5c5e', supC: '#7a7c7a', plan: 'liner', rust: 0.35 },
+    gustloff: { L: 208, B: 23.6, F: 11.5, D: 7, hull: { fine: 0.64, sheer: 0.05, flare: 0.06 }, hullC: '#4a4e52', supC: '#72767a', plan: 'gustloff', rust: 0.3 },
     rawalpindi: { L: 167, B: 21.9, F: 10, D: 8.5, hull: { fine: 0.6, sheer: 0.08 }, hullC: '#1c1c1e', supC: '#b0a488', plan: 'liner', funnels2: 1, rust: 0.4 },
     kormoran: { L: 164, B: 20.2, F: 8, D: 8.5, hull: { fine: 0.5, sheer: 0.12, fcsl: 0.9, fcslH: 2.4, poop: 0.1, poopH: 2.2 }, hullC: '#2c2a28', supC: '#7a7060', plan: 'mer', rust: 0.8 },
     transport: { L: 120, B: 16, F: 7, D: 6.5, hull: { fine: 0.5, sheer: 0.16, fcsl: 0.9, fcslH: 2.4, poop: 0.1, poopH: 2.2 }, hullC: '#3a3a36', supC: '#5a5a50', plan: 'mer', rust: 0.6 },
@@ -533,13 +534,21 @@
     const lit = o.lit || 0;
     // ---- materials
     const ports = [];
-    const civil = /mer|tank|liner|coast|schooner|fish|paddle/.test(P.plan);
-    if (civil) ports.push({ v: (D + F * 0.72) / (F + D + 4), gap: P.plan === 'liner' ? 2.6 : 4, lit: 0.35, r: 1.6, u0: 0.12, u1: 0.9 });
-    if (P.plan === 'liner') ports.push({ v: (D + F * 0.45) / (F + D + 4), gap: 3, lit: 0.25, r: 1.5, u0: 0.1, u1: 0.92 });
+    const civil = /mer|tank|liner|coast|schooner|fish|paddle|gustloff/.test(P.plan);
+    const lin = P.plan === 'liner' || P.plan === 'gustloff';
+    if (civil) ports.push({ v: (D + F * 0.72) / (F + D + 4), gap: lin ? 2.6 : 4, lit: 0.35, r: 1.6, u0: 0.12, u1: 0.9 });
+    if (lin) ports.push({ v: (D + F * 0.45) / (F + D + 4), gap: 3, lit: 0.25, r: 1.5, u0: 0.1, u1: 0.92 });
+    if (P.plan === 'gustloff') ports.push({ v: (D + F * 0.2) / (F + D + 4), gap: 3.4, lit: 0.12, r: 1.4, u0: 0.14, u1: 0.88 });
     if (/bb|ca/.test(P.plan)) ports.push({ v: (D + F * 0.7) / (F + D + 4), gap: 4.5, lit: 0.2, r: 1.2, u0: 0.1, u1: 0.8, skip: 0.3 });
     const ht = hullTex('hull|' + key + '|' + hullC, { hull: hullC, anti: P.anti || '#4a2620', boot: P.boot || '#161616', bootH: 0.035, wl: D / (F + D + 4), L, ports, rust: P.rust || 0.3, seed: L | 0 });
     const HM = new THREE.MeshStandardMaterial({ map: ht.map, color: '#ffffff', roughness: 0.78, metalness: 0.2, emissiveMap: ht.emap, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.8 * lit : 0 });
-    const wt = winTex('win|' + (civil ? 'civ' : 'war') + '|' + supC, { col: supC, civil, n: civil ? (P.plan === 'liner' ? 3 : 2) : 1, ww: civil ? 12 : 10, wh: civil ? 20 : 10, round: !civil, litK: civil ? 0.45 : 0.25 });
+    const wt = winTex('win|' + (civil ? 'civ' : 'war') + '|' + supC, { col: supC, civil, n: civil ? (lin ? 3 : 2) : 1, ww: civil ? 12 : 10, wh: civil ? 20 : 10, round: !civil, litK: civil ? 0.45 : 0.25 });
+    // the enclosed promenade deck of a liner: one long run of big windows
+    const pt = winTex('prom|' + supC, { col: supC, civil: true, n: 1, ww: 50, wh: 64, litK: 0.3, seed: 9 });
+    const pmap = pt.map.clone(), pem = pt.emap.clone();
+    pmap.needsUpdate = pem.needsUpdate = true;
+    const PM = new THREE.MeshStandardMaterial({ map: pmap, color: '#ffffff', vertexColors: true, roughness: 0.6, metalness: 0.25, emissiveMap: pem, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.55 * lit : 0 });
+    const BM = new THREE.MeshStandardMaterial({ color: o.boatC || '#a4a6a2', roughness: 0.6, metalness: 0.1 });
     const wmap = wt.map.clone(), wem = wt.emap.clone();
     wmap.needsUpdate = wem.needsUpdate = true;
     const SM = new THREE.MeshStandardMaterial({ map: wmap, color: '#ffffff', vertexColors: true, roughness: 0.72, metalness: 0.2, emissiveMap: wem, emissive: new THREE.Color(lit ? '#ffb070' : '#000000'), emissiveIntensity: lit ? 0.55 * lit : 0 });
@@ -549,7 +558,7 @@
     dt.needsUpdate = true;
     const DM = new THREE.MeshStandardMaterial({ map: dt, color: DKc, roughness: 0.92 });
     const BK = new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.6, metalness: 0.2 });
-    const acc = { s: [], g: [], k: [], d: [] }; // superstructure (windows), gear (plain), black, deck
+    const acc = { s: [], g: [], k: [], d: [], p: [], b: [] }; // superstructure (windows), gear (plain), black, deck, promenade, boats
     // ---- hull
     const H0 = hullGeo2(L, B, F, D, Object.assign({}, P.hull || {}));
     const hullM = new THREE.Mesh(H0.hull, HM);
@@ -830,6 +839,65 @@
           acc.g.push(beamG([X(u) - 2.5, y0 + (decks - 1) * 2.7, sd * B * 0.45], [X(u) - 2.5, y0 + decks * 2.7 + 2.6, sd * B * 0.5], 0.15));
         }
       lights.push([X(0.84), top(0.84) + 22, 0], [X(0.16), top(0.16) + 18, 0]);
+    } else if (plan === 'gustloff') {
+      // Wilhelm Gustloff (1937): a long flush superstructure, the promenade deck glazed end to end,
+      // the boat deck above with twenty-two boats in davits, one raked oval funnel, two masts
+      const y0 = top(0.5);
+      const a0 = 0.2, a1 = 0.77, len = L * (a1 - a0), xc = X((a0 + a1) / 2);
+      acc.p.push(boxM(len, 2.9, B * 0.97, xc, y0, 0));
+      acc.s.push(boxM(len * 0.97, 2.7, B * 0.8, xc + len * 0.01, y0 + 2.9, 0));
+      acc.g.push(new THREE.BoxGeometry(len * 0.98, 0.25, B * 0.99).translate(xc, y0 + 2.9 + 0.12, 0));
+      acc.s.push(boxM(len * 0.5, 2.5, B * 0.52, X(0.53), y0 + 5.6, 0));
+      // the bridge: stepped front, wheelhouse and wings
+      const bx = X(a1) - 5;
+      acc.s.push(boxM(9, 2.6, B * 0.74, bx, y0 + 5.6, 0));
+      acc.s.push(boxM(6.5, 2.5, B * 0.5, bx - 0.8, y0 + 8.2, 0));
+      acc.g.push(new THREE.BoxGeometry(2.4, 0.3, B * 1.0).translate(bx + 2.8, y0 + 8.25, 0));
+      acc.g.push(new THREE.BoxGeometry(0.4, 1.1, B * 0.74).translate(bx + 4.6, y0 + 8.2 + 0.55, 0));
+      // the funnel
+      const fx = X(0.5), fb = y0 + 8.1, fh = 11.5, rk = 0.14;
+      const shear = new THREE.Matrix4().set(1, -rk, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+      const fg = new THREE.CylinderGeometry(3.1, 3.5, fh, 24).scale(1.6, 1, 1).translate(0, fh / 2, 0);
+      fg.applyMatrix4(shear);
+      fg.translate(fx, fb, 0);
+      acc.g.push(fg);
+      const cp = new THREE.CylinderGeometry(3.14, 3.18, 1.8, 24).scale(1.6, 1, 1).translate(0, fh - 0.9, 0);
+      cp.applyMatrix4(shear);
+      cp.translate(fx, fb, 0);
+      acc.k.push(cp);
+      const lip = new THREE.CylinderGeometry(3.35, 3.2, 0.3, 24).scale(1.6, 1, 1).translate(0, fh + 0.1, 0);
+      lip.applyMatrix4(shear);
+      lip.translate(fx, fb, 0);
+      acc.k.push(lip);
+      acc.g.push(new THREE.CylinderGeometry(4.2, 4.4, 1.2, 24).scale(1.5, 1, 1).translate(fx, fb, 0));
+      // ventilator cowls and a few deck houses
+      for (const [u, sd] of [[0.44, 1], [0.44, -1], [0.58, 1], [0.58, -1], [0.3, 1], [0.3, -1]]) {
+        acc.g.push(cylG(0.5, 0.55, 2.2, X(u), y0 + 5.6, sd * B * 0.2, 8));
+        acc.k.push(new THREE.SphereGeometry(0.75, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateZ(-Math.PI / 2).translate(X(u) + 0.2, y0 + 8.1, sd * B * 0.2));
+      }
+      acc.s.push(boxM(10, 2.6, B * 0.4, X(0.86), top(0.86), 0));
+      acc.s.push(boxM(12, 2.6, B * 0.45, X(0.13), top(0.13), 0));
+      for (const u of [0.83, 0.91, 0.16, 0.08]) acc.d.push(boxM(6, 0.9, B * 0.35, X(u), top(u), 0));
+      mastPole(X(0.87), top(0.87) + 2.6, 22, 0.45);
+      mastPole(X(0.12), top(0.12) + 2.6, 19, 0.4);
+      // lifeboats hanging in davits along the edge of the boat deck
+      const by = y0 + 5.6;
+      for (let i = 0; i < 11; i++) {
+        const u = a0 + 0.035 + i * ((a1 - a0 - 0.13) / 10);
+        for (const sd of [1, -1]) {
+          const bg = new THREE.CapsuleGeometry(1.05, 6.6, 4, 12);
+          bg.rotateZ(Math.PI / 2);
+          bg.scale(1, 0.62, 0.95);
+          bg.translate(X(u), by + 1.2, sd * B * 0.455);
+          acc.b.push(bg);
+          acc.b.push(new THREE.BoxGeometry(7.6, 0.18, 2.1).translate(X(u), by + 1.62, sd * B * 0.455));
+          for (const dx of [-3.4, 3.4]) {
+            acc.g.push(beamG([X(u) + dx, by, sd * B * 0.39], [X(u) + dx, by + 3.1, sd * B * 0.43], 0.13));
+            acc.g.push(beamG([X(u) + dx, by + 3.1, sd * B * 0.43], [X(u) + dx, by + 2.8, sd * B * 0.48], 0.11));
+          }
+        }
+      }
+      lights.push([X(0.87), top(0.87) + 24.6, 0], [X(0.12), top(0.12) + 21.6, 0]);
     } else if (plan === 'corv') {
       const y0 = top(0.5), fc = top(0.75);
       acc.s.push(boxM(9, 3, 6, X(0.62), fc, 0));
@@ -949,6 +1017,8 @@
       return m;
     };
     put(acc.s, SM);
+    put(acc.p, PM);
+    put(acc.b, BM);
     put(acc.g, GM);
     put(acc.k, BK);
     put(acc.d, DM);
@@ -964,9 +1034,9 @@
     g.userData.D = D;
     g.userData.turrets = turrets;
     g.userData.lights = lights;
-    g.userData.mats = { HM, SM, GM, DM, BK };
+    g.userData.mats = { HM, SM, GM, DM, BK, PM };
     g.userData.setLit = (k) => {
-      for (const M of [HM, SM]) {
+      for (const M of [HM, SM, PM]) {
         M.emissive.set(k > 0 ? '#ffb070' : '#000000');
         M.emissiveIntensity = (M === HM ? 0.8 : 0.55) * k;
       }

@@ -2294,6 +2294,7 @@
         tmp.lerp(sand, clamp(1 - (y - (o.beach || 2.5)) / 4) * 0.7);
         tmp.lerp(rock, clamp((slope - 0.25) * 2.5 + (y > (o.vegLine || 1e5) ? 1 : 0)));
       }
+      if (o.colFn) o.colFn(x, z, y, tmp, nz, nz2);
       if (o.snowLine != null) {
         const sl = o.snowLine + (nz - 0.5) * 60;
         const s = clamp((y - sl) / 25) * clamp(1.2 - slope * 1.6);
@@ -2653,20 +2654,35 @@
     gradeO: { exposure: 1.3, lift: [0.022, 0.028, 0.045] },
     make(C) {
       const d = C.dur;
-      const ctx = seaCtx(C, 'nightstorm', { sky: { hor: '#3a4656', mid: '#1e2836', cloudLit: '#3e4a5e' }, fog: '#26303c', fogD: 0.0004, key: 0.55 }, { fov: 30, ocean: { amp: 1.0, len: 1.3, caps: 0.25, foam: 0.55 } });
+      const ctx = seaCtx(C, 'nightstorm', { sky: { hor: '#3a4656', mid: '#1e2836', cloudLit: '#3e4a5e' }, fog: '#36404c', fogD: 0.0013, key: 0.5 }, { fov: 22, ocean: { amp: 0.8, len: 1.3, caps: 0.4, foam: 0.7, glitter: 0.2, sheen: 0.35 } });
       const w = ctx.world;
-      const [lin] = ships(ctx, [{ type: 'liner', x: -30, z: -260, hd: 0.32, speed: 0.3, list: 0.2, lit: 1, wake: false, sink: { t0: 0, dur: d * 1.6, roll: 0.28, bow: -0.05, depth: 5, ease: 'lin' }, o: { sup: '#4e504e', color: '#2e3032' } }]);
-      w.on((t) => lin.m.userData.setLit((0.4 + 0.15 * Math.sin(t * 13) * Math.sin(t * 3.1)) * (1 - 0.7 * sstep(d * 0.45, d * 0.8, t))));
-      // deck lights and a searchlight from the bridge
-      ctx.fires.push({ at: onShip(lin, 50, 26, 0), size: 1.4, k: 1, light: 30000, col: '#fff0d0', water: 0.6 });
-      // distress rockets and flares hanging over her
-      for (let k = 0; k < 4; k++) ctx.flares.push({ t0: -8 + k * (d / 3), x: -60 + (k % 2 ? 120 : -90), y0: 300 + (k % 3) * 40, z: -380 + (k % 2) * 40, fall: 3.5, life: 30, size: 0.9 });
-      // people crowding the listing boat deck
-      deckCrowd(ctx, lin, Array.from({ length: 60 }, (_, i) => [-40 + (i % 20) * 4.2, 21.8, (i < 20 ? 1 : i < 40 ? -1 : 0.3) * 10 + (hh(i) - 0.5) * 2]), { s: 1 });
-      periscopeProp(ctx, (t) => ({ x: 44 + t * 1.2, y: 1.2 - 3.5 * sstep(d * 0.45, d * 0.9, t), z: -60, hd: 0.2 }));
-      snow(w, { count: 3400, box: 80, wind: 3.5 });
-      camKeys(w, [{ t: 0, p: [70, 3.2, 40], l: [-40, 16, -260], fov: 34 }, { t: 1, p: [58, 3.0, 26], l: [-45, 14, -260], fov: 31 }], { bob: 0.5 });
-      return finish(ctx, { flarePower: 1.6e5, flareWater: 0.5 });
+      // the liner broadside on, far off in the blizzard, listing, her lights failing
+      const [lin] = ships(ctx, [{ type: 'gustloff', x: 20, z: -470, hd: 0.95, speed: 0.2, list: -0.38, lit: 1, wake: false, sit: 0.5, sink: { t0: 0, dur: d * 2.2, roll: -0.16, bow: -0.05, depth: 3.5, ease: 'lin' }, o: { sup: '#6a6e72', color: '#3e4246' } }]);
+      w.on((t) => lin.m.userData.setLit((0.6 + 0.15 * Math.sin(t * 13) * Math.sin(t * 3.1)) * (1 - 0.85 * sstep(d * 0.45, d * 0.75, t))));
+      ctx.fires.push({ at: onShip(lin, 72, 24.5, 0), size: 0.5, k: 1, light: false, col: '#fff0d0' });
+      // distress flares hanging over her, drifting down
+      for (let k = 0; k < 4; k++) ctx.flares.push({ t0: -10 + k * (d / 3.2), x: -110 + k * 80, y0: 190 + (k % 3) * 35, z: -330 - (k % 2) * 60, fall: 3.2, life: 30, size: 0.8 });
+      // a boat pulling away from her, rafts and wreckage near us
+      const KB = Arch(w);
+      KB.box('wood', 7.5, 1.0, 2.2, 0, -0.4, 0, 0, '#4a4640');
+      KB.box('wood', 2.2, 0.8, 1.2, 1, 0.4, 0, 0, '#2a2826');
+      const boat = new T.Group();
+      w.scene.add(boat);
+      for (const m of KB.flush()) {
+        w.scene.remove(m);
+        boat.add(m);
+      }
+      w.on((t) => {
+        const x = -90 + t * 0.8, z = -300;
+        boat.position.set(x, seaH(w.sea, x, z, t) - 0.1, z);
+        boat.rotation.set(Math.sin(t * 0.9) * 0.12, 0.5, Math.sin(t * 1.3) * 0.08);
+      });
+      // blizzard: close snow driving across, and a deeper curtain of it
+      const vd = [18 - 40, -470 - 60], vl = Math.hypot(vd[0], vd[1]);
+      blizzard(w, { count: 6500, near: 1.5, far: 60, wind: 12, fall: 2.4, size: 0.035, streak: 5, bright: 0.8, dir: [vd[0] / vl, vd[1] / vl] });
+      blizzard(w, { count: 4000, near: 40, far: 420, wind: 12, fall: 2.4, size: 0.26, streak: 3, bright: 0.2, dir: [vd[0] / vl, vd[1] / vl] });
+      camKeys(w, [{ t: 0, p: [40, 2.4, 60], l: [18, 14, -470], fov: 22 }, { t: 1, p: [36, 2.3, 52], l: [14, 12, -470], fov: 20.5 }], { bob: 0.5 });
+      return finish(ctx, { flarePower: 1.4e5, flareWater: 0.2 });
     },
   });
   NAV('1942-08#2', {
@@ -5502,54 +5518,90 @@
   }
   AIR('1940-08#2', {
     grade: 'day',
-    gradeO: { exposure: 1.0, sat: 0.55, contrast: 1.2 },
+    gradeO: { exposure: 1.02, sat: 0.58, contrast: 1.18 },
     make(C) {
       const d = C.dur;
-      const ctx = groundCtx(C, 'day', { sun: [0.35, 0.75, -0.3], key: 2.8, sky: { zen: '#2e4a6c', mid: '#6a88a6', hor: '#a8b8c0', cloud: 0.42, cloudLit: '#e8e8e4', cloudDark: '#7a8490', cirrus: 0.2 }, fog: '#a0aab0', fogD: 0.0006 }, { fov: 42 });
+      const ctx = groundCtx(C, 'day', { sun: [0.75, 0.55, 0.2], key: 2.8, sky: { zen: '#2e4a6c', mid: '#6a88a6', hor: '#a8b8c0', cloud: 0.42, cloudLit: '#e8e8e4', cloudDark: '#7a8490', cirrus: 0.2 }, fog: '#a4acb0', fogD: 0.0007 }, { fov: 42, shadows: true, extent: 80, tz: -20, map: 1024 });
       const w = ctx.world;
-      const hf = (x, z) => (W3.fbm(x * 0.004, z * 0.004, 4) - 0.5) * 30 * clamp(-z / 200) + (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 0.6;
-      land(w, { h: hf, size: 6000, seg: 170, veg: '#5a6a3a', veg2: '#6a7440', rock: '#6a6446', beach: -20 });
+      const hf = (x, z) => (W3.fbm(x * 0.003, z * 0.003, 4) - 0.5) * 40 * clamp((-z - 60) / 500) + (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 0.5;
+      // the Weald in August: a patchwork of stubble, standing wheat, pasture and plough between hedgerows
+      const fieldAt = (x, z) => {
+        const u = x * 0.9 + z * 0.25, v = z * 0.95 - x * 0.2;
+        const fx = Math.floor((u + 40) / 190), fz = Math.floor((v + 75) / 160);
+        return hh(fx * 17.3 + fz * 31.7);
+      };
+      const crop = ['#b8a468', '#c4aa5c', '#6e7c46', '#7a8a4c', '#8a7050', '#b0a060', '#5e6c3e'];
+      land(w, { h: hf, size: 6000, seg: 260, veg: '#6a7440', veg2: '#5e6a3a', rock: '#6a6446', beach: -20, colFn: (x, z, y, c, nz) => {
+        if (z > -75 && z < 70 && Math.abs(x) < 160) return c.set('#a8965e');
+        c.set(crop[Math.floor(fieldAt(x, z) * crop.length)]).multiplyScalar(0.9 + nz * 0.2);
+      } });
       w.height = hf;
-      // the hop garden: poles, wires and bines
-      const poles = [], bines = [];
-      for (let r = 0; r < 9; r++)
-        for (let c = 0; c < 10; c++) {
-          const x = -30 + c * 6.5, z = 4 - r * 6;
-          if (Math.abs(x + 3) < 3 && z > -8) continue;
-          poles.push([x, hf(x, z), z]);
-          for (let k = 0; k < 2; k++) bines.push([x + (k ? 1.6 : -1.6), hf(x, z), z]);
-        }
-      const pm = new T.InstancedMesh(new T.CylinderGeometry(0.08, 0.1, 5.6, 5).translate(0, 2.8, 0), new T.MeshStandardMaterial({ color: '#5a4a38', roughness: 0.9 }), poles.length);
-      poles.forEach((p, i) => pm.setMatrixAt(i, new T.Matrix4().makeTranslation(p[0], p[1], p[2])));
-      w.scene.add(pm);
-      const bg = new T.CylinderGeometry(0.16, 0.34, 5.0, 6).translate(0, 2.5, 0);
-      const bm = new T.InstancedMesh(bg, new T.MeshStandardMaterial({ color: '#3a5a28', roughness: 0.95 }), bines.length);
-      bines.forEach((p, i) => bm.setMatrixAt(i, new T.Matrix4().compose(new T.Vector3(p[0], p[1], p[2]), new T.Quaternion().setFromEuler(new T.Euler((hh(i) - 0.5) * 0.15, 0, (hh(i * 3) - 0.5) * 0.25)), new T.Vector3(1 + hh(i * 5) * 0.4, 1, 1 + hh(i * 7) * 0.4))));
-      w.scene.add(bm);
-      const wl = [];
-      for (let r = 0; r < 9; r++) wl.push(-30, 5.5 + hf(0, 4 - r * 6), 4 - r * 6, 30, 5.5 + hf(0, 4 - r * 6), 4 - r * 6);
-      const lg = new T.BufferGeometry();
-      lg.setAttribute('position', new T.Float32BufferAttribute(wl, 3));
-      w.scene.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#2a2a26', transparent: true, opacity: 0.6 })));
+      // the stubble underfoot, in detail, and the stooks standing in rows
+      {
+        const pg = new T.PlaneGeometry(320, 150, 160, 75);
+        pg.rotateX(-Math.PI / 2);
+        const p = pg.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, hf(p.getX(i), p.getZ(i) - 5) + 0.04);
+        pg.computeVertexNormals();
+        const uv = pg.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 160, uv.getY(i) * 75);
+        const pm = new T.Mesh(pg, stubbleMat());
+        pm.position.set(0, 0, -5);
+        pm.receiveShadow = true;
+        w.scene.add(pm);
+        const st = [];
+        for (let r = 0; r < 7; r++)
+          for (let c = 0; c < 22; c++) {
+            const x = -80 + c * 7.4 + (hh(r * 31 + c) - 0.5) * 1.6 + (r % 2) * 3.7, z = 6 - r * 9.5 + (hh(r * 7 + c * 3) - 0.5) * 1.4;
+            if (Math.hypot(x - 2, z - 16) < 7 || Math.hypot(x + 6, z + 6) < 6 || Math.hypot(x + 60, z + 55) < 26) continue;
+            st.push([x, z]);
+          }
+        stookCards(w, st);
+      }
+      // the hedgerow closing the field: thorn and hazel, oaks standing out of it, a gate
+      W3.trees(w, { kind: 'broadleaf', count: 230, seed: 31, x0: -180, x1: 180, z0: -79, z1: -73, scale: 0.36, density: 1, cam: [0, 2, 20], avoid: (x) => Math.abs(x - 34) < 3 });
+      if (NF.STREET3D && NF.STREET3D.leafyTrees) NF.STREET3D.leafyTrees(w, [-150, -96, -30, 70, 128].map((x, i) => [x, hf(x, -77) - 0.2, -77 - i % 2, 1.7 + hh(x) * 0.4]), 37, { leafTint: '#7e8e58' });
+      {
+        const KG = Arch(w);
+        for (let k = 0; k < 5; k++) KG.box('wood', 3.6, 0.1, 0.08, 34, hf(34, -76) + 0.25 + k * 0.28, -76, 0, '#8a8272');
+        for (const dx of [-1.9, 1.9]) KG.box('wood', 0.2, 1.5, 0.2, 34 + dx, hf(34, -76), -76, 0, '#5a4e40');
+        KG.flush();
+      }
+      // further hedgerows as dark bands, oaks in the fields
+      treeWall(w, [
+        { x0: -1400, x1: 1400, zf: (x) => -235 + x * 0.21, h: 7, col: '#2a3620', sp: 8 },
+        { x0: -1600, x1: 1600, zf: (x) => -420 + x * 0.21, h: 8, col: '#34402a', sp: 9, gap: 0.3 },
+        { x0: -2000, x1: 2000, zf: (x) => -640 + x * 0.2, h: 9, col: '#46503a', sp: 10 },
+        { x0: -2600, x1: 2600, zf: (x) => -950 + x * 0.2, h: 12, col: '#5a6452', sp: 12, gap: 0.25 },
+      ], { kind: 'broadleaf' });
+      W3.trees(w, { kind: 'broadleaf', count: 90, seed: 12, x0: -900, x1: 900, z0: -900, z1: -110, scale: 1.3, density: 0.5, cam: [0, 2, 20], avoid: (x, z) => Math.hypot(x - 70, z + 170) < 30 || Math.hypot(x + 120, z + 270) < 30 });
+      // the farm: oast houses with their white cowls, the barn
       const K = Arch(w);
-      oastHouse(K, 40, hf(40, -110), -110, -0.3);
-      oastHouse(K, -90, hf(-90, -180), -180, 0.4);
+      oastHouse(K, -52, hf(-52, -58), -58, Math.PI + 0.75);
+      oastHouse(K, 120, hf(120, -260), -260, Math.PI - 0.3);
+      K.box('wood', 16, 4.5, 8, -92, hf(-92, -78), -78, 0.35, '#3a3028');
+      K.gable('tile', 16, 8, 3.6, -92, hf(-92, -78) + 4.5, -78, 0.35, '#5a3a2e');
       K.flush();
-      W3.trees(w, { kind: 'broadleaf', count: 260, seed: 12, x0: -700, x1: 700, z0: -700, z1: -140, scale: 1.3, density: 0.6, avoid: (x, z) => Math.hypot(x - 40, z + 110) < 25 || Math.hypot(x + 90, z + 180) < 25 });
+      // harvesters stopped in the stubble, watching the sky
+      if (W3.peopleReady && W3.peopleReady()) {
+        const pal = (k) => ({ tunic: ['#d8d2c0', '#8a7a5a', '#5a5a4a', '#c8c0a8'][k % 4], trousers: ['#3a3630', '#4a4232', '#2e2c28', '#5a4e3a'][k % 4], boots: '#2a2018', skin: '#c49a78', hair: '#3a2a1e', dress: k === 3 });
+        const V = [0, 1, 2, 3].map((k) => ({ army: 'civ', pal: pal(k), pose: k === 1 ? 'point' : 'lookup', t: 0.3 + k * 0.1, hat: k === 3 ? 'headscarf' : k === 0 ? 'flatcap' : undefined, hatCol: '#4a4034' }));
+        crowdOnLand(ctx, V, [[-6, hf(-6, 6), 6, 2.7], [-3.6, hf(-3.6, 4.4), 4.4, 2.3], [-8.2, hf(-8.2, 3), 3, 3.0], [9, hf(9, -8), -8, 2.5]], { shadows: true });
+      }
       // contrails scrawled across the sky by fighters wheeling high up
       const hi = [];
       for (let k = 0; k < 7; k++) {
         const cx = -1500 + k * 520, cz = -3000 - (k % 3) * 900, r = 500 + k * 70, sp = (k % 2 ? 1 : -1) * (0.16 + k * 0.02), y0 = 5600 + (k % 3) * 400;
         hi.push({ id: k % 2 ? 'spitfire' : 'bf109', scheme: k % 2 ? 'raf' : 'lw', path: (t) => [cx + Math.cos(t * sp + k) * r + t * 20, y0 + Math.sin(t * sp * 1.7 + k) * 250, cz + Math.sin(t * sp + k) * r * 0.7], trail: { kind: 'contrail', engines: 'center', len: 70, w0: 3, w1: 40, gap: 0.2, alpha: 0.8 }, scale: 1.4 });
       }
-      // the Stuka going down smoking into the trees
+      // the Stuka going down smoking beyond the hedges
       const tC = d * 0.75;
       const stuka = { id: 'stuka', scheme: 'lw', path: keyPath([[-3, 900, 1400, -1600], [tC - 6, 350, 700, -1000], [tC, -260, 10, -560], [tC + 1, -300, -40, -520]]), roll: (t) => t * 0.6, trail: [{ kind: 'smoke', engines: 'center', len: 8, w0: 4, w1: 40 }, { kind: 'fire', engines: 'center', len: 1.5, w0: 2, w1: 8, fireSize: 3 }], k: (t) => (t < tC ? 1 : 0) };
       const hur = [0, 1].map((k) => ({ id: 'hurricane', scheme: 'raf', path: keyPath([[-2 + k * 0.6, 1400, 520 - k * 20, -900 + k * 40], [d * 0.5 + k * 0.6, 100, 360, -300], [d + 3, -1500, 560, 200]]) }));
       fly(w, [...hi, stuka, ...hur]);
       ctx.booms.push({ t: tC, x: -260, y: hf(-260, -560), z: -560, size: 30, smoke: 1 });
       ctx.plumes.push({ x: -260, y: hf(-260, -560), z: -560, h: 500, w0: 20, w1: 140, bend: [120, -40], k: (t) => sstep(tC, tC + 1, t), grow: (t) => sstep(tC, tC + 6, t), fire: true, alpha: 0.9 });
-      camKeys(w, [{ t: 0, p: [44, 1.7, 22], l: [-60, 70, -200], fov: 44 }, { t: 1, p: [42, 1.7, 18], l: [-70, 80, -200], fov: 42 }], { hand: 0.6 });
+      camKeys(w, [{ t: 0, p: [2, hf(2, 20) + 1.6, 20], l: [-40, 38, -200], fov: 44 }, { t: 1, p: [1, hf(1, 17) + 1.6, 17], l: [-55, 42, -200], fov: 42 }], { hand: 0.6 });
       return finish(ctx);
     },
   });
@@ -6862,9 +6914,23 @@
         return (300 + 1400 * Math.pow(r, 1.6) + (W3.fbm(x * 0.0015, z * 0.0015, 3) - 0.5) * 200) * sstep(1400, 3200, ax + (z < -15000 ? 8000 : 0)) - 60;
       };
       const ML = land(w, { h: mh, size: 60000, seg: 260, center: [0, 8000], snowLine: 40, snow: '#dde2ea', rock: '#4a4c54', veg: '#2c3230', veg2: '#34383a', sand: '#5a5c62', beach: -100 });
+      // seen from the shore through a long lens, the far wall of the fjord in fine detail: ridges,
+      // gullies and strata, birch scrub dark along the foot, snow on the heights, the haze of distance
+      const HR = W3.mountains(w, { seed: 8, height: 150, rise: 900, freq: 0.0019, snowLine: 70, rock: '#62646a', rock2: '#34363c', snow: '#e4e8ee', veg: '#262a28', vegAmt: 0.6, vegLine: 85, haze: '#8a90a8', hazeDensity: 0.00015, hazeMax: 0.72, z0: -850, z1: -3400, x0: -6200, x1: -800, segX: 480, segZ: 150 });
+      HR.rotation.y = -Math.PI / 2;
+      const HF = W3.mountains(w, { seed: 12, height: 760, rise: 2600, freq: 0.00085, snowLine: 240, rock: '#6a6c74', rock2: '#3a3c44', snow: '#e8eaf0', veg: '#2a2e2e', vegAmt: 0.4, vegLine: 190, haze: '#8a90a8', hazeDensity: 0.00016, hazeMax: 0.78, z0: -3300, z1: -11000, x0: -7600, x1: -300, segX: 520, segZ: 200, peaks: [{ x: -4600, z: -7600, h: 380, r: 1600, pow: 1.4 }, { x: -1500, z: -8800, h: 260, r: 1400, pow: 1.5 }] });
+      HF.rotation.y = -Math.PI / 2;
+      const kp = w.keyL ? w.keyL.position.clone() : null;
       w.on((t) => {
         if (ML) ML.visible = t < tc;
-        for (const m of FW) m.visible = t >= tc;
+        FW[0].visible = false;
+        FW[1].visible = t >= tc;
+        HR.visible = HF.visible = t >= tc;
+        // on the shore the low sun comes over our shoulder and lays its pink light along the far wall
+        if (kp) {
+          if (t >= tc) w.keyL.position.set(-820, 70, 260);
+          else w.keyL.position.copy(kp);
+        }
       });
       const zS = -3500, xS = 250;
       const tHit = tc + 1.5;
@@ -6890,7 +6956,7 @@
         } else {
           const u = (t - tc) / (d - tc);
           c.position.set(CB[0] + u * 30 + sx2, CB[1] + sy2, CB[2] - u * 20);
-          c.lookAt(xS + 20, 55, zS);
+          c.lookAt(xS + 20, 115, zS);
           c.fov = 12;
         }
         c.updateProjectionMatrix();
@@ -7310,24 +7376,44 @@
   }
   CITY('1940-04#6', {
     grade: 'dawn',
-    gradeO: { exposure: 1.02, contrast: 1.12, sat: 0.6 },
+    gradeO: { exposure: 1.08, contrast: 1.14, sat: 0.62 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'day', { sun: [0.55, 0.32, 0.65], key: 2.6, keyCol: '#ffe2c4', hemi: 1.15, sky: { zen: '#3a5a80', mid: '#7a92aa', hor: '#c8c4b8', cloud: 0.25, cloudLit: '#f0e4d4', cirrus: 0.3, sunAmt: 0.5 }, fog: '#b4b0a8', fogD: 0.0006 }, { fov: 40 });
+      const ctx = cityCtx(C, 'day', { sun: [0.72, 0.4, 0.42], key: 2.9, keyCol: '#ffe2c4', hemi: 1.15, sky: { zen: '#35557a', mid: '#6e88a2', hor: '#b8b8b0', cloud: 0.3, cloudLit: '#f0e4d4', cirrus: 0.3, sunAmt: 0.5 }, fog: '#b4b0a8', fogD: 0.0006 }, { fov: 30, shadows: true, extent: 75, tx: 22, tz: -52, map: 2048 });
       const w = ctx.world;
-      // the citadel hill behind, the steppe rolling away
+      // the citadel hill behind, the steppe rolling away; the town flat about the Assembly
       const hf = (x, z) => {
         const hill = 95 * Math.exp(-(Math.pow((x + 120) / 260, 2) + Math.pow((z + 700) / 200, 2)));
         const steppe = (W3.fbm(x * 0.0012, z * 0.0012, 4) - 0.4) * 90 * clamp((-z - 400) / 900);
-        return hill + Math.max(0, steppe) + (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 0.5;
+        return (hill + Math.max(0, steppe)) * clamp((Math.hypot(x - 18, z + 60) - 120) / 200) + (W3.fbm(x * 0.03, z * 0.03, 2) - 0.5) * 0.3;
       };
       land(w, { h: hf, size: 9000, seg: 220, center: [0, -2500], veg: '#8a8058', veg2: '#9a8a62', rock: '#8a7a68', sand: '#a09070', beach: -30 });
       w.height = hf;
+      const S3 = NF.STREET3D;
+      const M = S3 && S3.materials ? S3.materials({}) : null;
+      if (M && S3.envFor) M.glass.envMap = S3.envFor(W3.renderer(), 'day');
+      // the Assembly, seen three-quarters from across Çankırı Street
+      const ry = 0.1;
+      const E = [26, -45];
+      const BX = E[0] - Math.sin(ry) * 15, BZ = E[1] - Math.cos(ry) * 15, BY = hf(BX, BZ) + 0.05;
+      const grp = new T.Group();
+      const A = assembly24({ scene: grp }, M, 0, 0, 0);
+      grp.position.set(BX, BY, BZ);
+      grp.rotation.y = ry;
+      w.scene.add(grp);
+      const L2W = (lx, lz) => [BX + lx * Math.cos(ry) + lz * Math.sin(ry), BZ - lx * Math.sin(ry) + lz * Math.cos(ry)];
       const K = Arch(w);
-      assembly(K, 30, hf(30, -70), -70, 0);
-      K.box('stone', 160, 0.25, 26, 20, hf(20, -45) - 0.1, -45, 0, '#6a665e');
-      K.box('stone', 60, 0.28, 12, 30, hf(30, -58) - 0.1, -58, 0, '#8a8478');
-      for (let k = 0; k < 12; k++) K.box('stone', 1.2, 0.5, 0.5, -30 + k * 10, hf(-30 + k * 10, -32), -32, 0, '#8a8478');
+      // forecourt paving, the street, kerbs
+      {
+        const [fx, fzz] = L2W(0, 27);
+        K.box('stone', 84, 0.14, 26, fx, BY - 0.1, fzz, ry, '#a8a296');
+        const [rx, rz] = L2W(0, 47);
+        K.box('plaster', 400, 0.1, 14, rx, BY - 0.12, rz, ry, '#7a766e');
+        for (const s of [-1, 1]) {
+          const [kx, kz] = L2W(0, 47 + s * 7.1);
+          K.box('stone', 400, 0.2, 0.3, kx, BY - 0.1, kz, ry, '#8a867c');
+        }
+      }
       // the citadel: rock, walls and towers on the crest, old houses climbing its slopes
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * TAU, x = -120 + Math.cos(a) * 120, z = -700 + Math.sin(a) * 80;
@@ -7335,36 +7421,100 @@
         K.box('stone', 34, 14, 4, x, y - 2, z, -a + Math.PI / 2, '#a08e7c');
         if (i % 2 === 0) K.box('stone', 9, 19, 9, x, y - 2, z, -a, '#94826e');
       }
-      for (let i = 0; i < 70; i++) {
-        const a = hh(i * 3.3) * TAU, r = 60 + hh(i * 5.1) * 190;
+      for (let i = 0; i < 230; i++) {
+        const a = hh(i * 3.3) * TAU, r = 50 + hh(i * 5.1) * 210;
         const x = -120 + Math.cos(a) * r * 1.3, z = -700 + Math.sin(a) * r * 0.9;
-        if (z > -520) continue;
+        if (z > -470) continue;
         anaHouse(K, x, hf(x, z), z, hh(i) * 3, { style: 'timber', w: 6 + hh(i * 7) * 4, d: 6 + hh(i * 9) * 3, floors: hh(i * 11) < 0.5 ? 1 : 2 });
       }
-      // a village school out on the steppe
-      const sx = 420, sz = -1400;
-      K.box('plaster', 18, 4, 9, sx, hf(sx, sz), sz, 0.2, '#d8d0c0');
-      K.gable('tile', 18.6, 9.6, 2.6, sx, hf(sx, sz) + 4, sz, 0.2, '#8a4a36', 0.4);
-      // the street in front of the Assembly: trees, lamp posts
-      for (let k = 0; k < 8; k++) {
-        const x = -60 + k * 22;
-        K.cyl('lead', 0.1, 0.12, 5, x, hf(x, -40), -40, 6, '#2a2a28');
-      }
       K.flush();
-      W3.trees(w, { kind: 'broadleaf', count: 14, seed: 4, x0: -70, x1: 110, z0: -46, z1: -42, scale: 0.6, density: 1, cam: [0, 2, 40] });
-      W3.trees(w, { kind: 'broadleaf', count: 40, seed: 7, x0: -400, x1: 400, z0: -350, z1: -150, scale: 0.9, density: 0.5, cam: [0, 2, 40] });
-      if (W3.peopleReady && W3.peopleReady()) {
-        const dep = (k) => ({ army: 'civ', pose: 'walk', t: 0.3, pal: { tunic: ['#1e1e22', '#2a2826', '#26282e', '#34302c'][k % 4], trousers: '#1e1e22', boots: '#0e0e0e', skin: '#b08a6c', hair: '#1a1410' }, hat: 'fedora', hatCol: ['#1a1a1c', '#2e2a26', '#3a3632'][k % 3], period: 1.0 });
-        const L = [];
-        for (let i = 0; i < 14; i++) {
-          const x0 = 16 + (hh(i) - 0.5) * 30, z0 = -58 + hh(i * 3) * 8, hd = (i % 2 ? 1 : -1) * Math.PI / 2 + (hh(i * 5) - 0.5) * 0.5;
-          L.push({ x: x0, z: z0, heading: hd, speed: 0.9 + hh(i * 7) * 0.4, v: i % 4 });
-        }
-        walkers(ctx, [dep(0), dep(1), dep(2), dep(3)], L);
-        const kid = (k) => ({ army: 'civ', pose: 'walk', t: 0.3, pal: { tunic: ['#6a4a3a', '#4a5a6a', '#7a6a4a'][k % 3], trousers: '#3a3430', boots: '#1a1612', skin: '#b08a6c', hair: '#1a1410', dress: k % 2 === 1 }, hat: k % 2 ? 'headscarf' : undefined, hatCol: '#8a6a5a', period: 0.8 });
-        walkers(ctx, [kid(0), kid(1), kid(2)], [0, 1, 2, 3, 4].map((i) => ({ x: 300 + i * 6, z: -1100 - i * 4, heading: -2.2, speed: 0.8, s: 0.75, v: i % 3 })));
+      // young street trees, still bare in April, and the lamp posts
+      W3.trees(w, { kind: 'broadleaf', bare: true, count: 9, seed: 12, x0: -70, x1: -12, z0: -80, z1: -40, scale: 0.75, density: 1, cam: [0, 2, 0] });
+      W3.trees(w, { kind: 'broadleaf', bare: true, count: 5, seed: 13, x0: 62, x1: 90, z0: -70, z1: -45, scale: 0.75, density: 1, cam: [0, 2, 0] });
+      const KL = Arch(w);
+      for (let i = 0; i < 6; i++) {
+        const [lx, lz] = L2W(-64 + i * 22, 39.4);
+        KL.cyl('lead', 0.08, 0.12, 5.2, lx, hf(lx, lz), lz, 8, '#262624');
+        KL.box('lead', 0.36, 0.55, 0.36, lx, hf(lx, lz) + 5.2, lz, ry, '#2e2e2a');
       }
-      camKeys(w, [{ t: 0, p: [-8, 1.7 + hf(-8, -28), -28], l: [14, 11, -120], fov: 44 }, { t: 1, p: [-7, 1.7 + hf(-7, -32), -32], l: [16, 12, -120], fov: 42 }], { hand: 0.4 });
+      KL.flush();
+      // Ulus beyond: rendered blocks of the new capital between us and the citadel
+      if (M && S3.building) {
+        const ub = [];
+        let ux = -200;
+        for (let i = 0; i < 9; i++) {
+          const bw = 14 + hh(i * 5) * 10;
+          const b = S3.building(M, { w: bw, floors: 2 + Math.floor(hh(i * 7) * 3), style: ['plaster', 'mansard', 'plaster', 'ottoman'][i % 4], seed: 60 + i * 3, tint: ['#d8ccb4', '#c8bca4', '#e0d4bc', '#d0c0a8'][i % 4], roofTint: '#8a4a3a', depth: 12 });
+          b.position.set(ux, hf(ux, -330), -330 - hh(i * 3) * 30);
+          b.rotation.y = 0.05;
+          ub.push(b);
+          ux += bw + 2 + hh(i * 11) * 6;
+        }
+        const ug = new T.Group();
+        for (const b of ub) ug.add(b);
+        bakeGroup(w, ug);
+        glassOf(w, M, ub);
+      }
+      // the flag over the entrance
+      if (S3 && S3.flagMesh) {
+        const fl = S3.flagMesh('tr', 3.2, 2.1);
+        const [fx, fzz] = L2W(A.flag[0], A.flag[2]);
+        fl.position.set(fx, BY + A.flag[1] - 1.1, fzz);
+        fl.rotation.y = ry + 1.2;
+        w.scene.add(fl);
+        w.on((t) => fl.userData.wave(t, 1.2));
+      }
+      // cars drawn up at the kerb
+      if (S3 && S3.car)
+        for (const [lx, col] of [[16, '#1c1e20']]) {
+          const c = S3.car({ color: col });
+          const [cx, cz] = L2W(lx, 24);
+          c.position.set(cx, BY, cz);
+          c.rotation.y = ry + (lx < 0 ? 0 : Math.PI);
+          w.scene.add(c);
+        }
+      // deputies: some going up the steps, a knot talking at the foot, two crossing towards us
+      if (W3.peopleReady && W3.peopleReady()) {
+        const dep = (k, pose) => ({ army: 'civ', pose: pose || 'walk', t: 0.3 + k * 0.1, pal: { tunic: ['#1e1e22', '#2a2826', '#26282e', '#34302c', '#3a3a3c'][k % 5], trousers: ['#1e1e22', '#2a2826', '#26282e'][k % 3], boots: '#0e0e0e', skin: ['#b08a6c', '#a07a5c', '#c09a7c'][k % 3], hair: '#1a1410' }, hat: k % 4 === 3 ? undefined : 'fedora', hatCol: ['#1a1a1c', '#2e2a26', '#3a3632', '#4a4640'][k % 4], period: 1.05 });
+        const V = [0, 1, 2, 3, 4].map((k) => dep(k));
+        const PZ = A.pz, NSD = A.steps[3], P = A.steps[4];
+        const up = [];
+        for (let i = 0; i < 5; i++) {
+          const lx0 = -4.5 + i * 2.2 + hh(i) * 0.8, lz0 = PZ + NSD + 5 + hh(i * 3) * 4 + i * 1.3;
+          const sp = 0.85 + hh(i * 7) * 0.2;
+          up.push({ x: 0, z: 0, v: i, phase: hh(i * 9), fn: (t, out) => {
+            const lz = lz0 - sp * t;
+            const [x, z] = L2W(lx0, lz);
+            out.x = x;
+            out.z = z;
+            out.y = BY + P * clamp((PZ + NSD - lz) / NSD);
+            out.heading = ry + Math.PI;
+            out.hide = lz < PZ - 1.2;
+          } });
+        }
+        for (let i = 0; i < 2; i++) {
+          const lx0 = -30 + i * 1.3, lz0 = 33 + i * 0.9;
+          up.push({ x: 0, z: 0, v: 3 + i, phase: hh(i * 13), fn: (t, out) => {
+            const [x, z] = L2W(lx0 + 1.05 * t, lz0 - 0.25 * t);
+            out.x = x;
+            out.z = z;
+            out.y = BY;
+            out.heading = ry + Math.PI / 2 + 0.24;
+          } });
+        }
+        walkers(ctx, V, up);
+        const S = [0, 1, 2, 3].map((k) => dep(k + 1, k % 2 ? 'stand' : 'gesture'));
+        const knot = [];
+        const [gx, gz] = L2W(8.5, PZ + NSD + 3.2);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * TAU + 0.4;
+          knot.push([gx + Math.cos(a) * 0.9, BY, gz + Math.sin(a) * 0.9, Math.atan2(-Math.cos(a), -Math.sin(a))]);
+        }
+        const [hx, hz] = L2W(-9, PZ + NSD + 2.4);
+        knot.push([hx, BY, hz, ry + 0.6], [hx + 0.9, BY, hz - 0.4, ry - 2.4]);
+        crowdOnLand(ctx, S, knot);
+      }
+      camKeys(w, [{ t: 0, p: [0, hf(0, 0) + 1.65, 0], l: [15, hf(15, -60) + 7.5, -60], fov: 30 }, { t: 1, p: [1.2, hf(1.2, -1.5) + 1.65, -1.5], l: [16, hf(16, -60) + 7.3, -60], fov: 29 }], { hand: 0.35 });
       return finish(ctx);
     },
   });
@@ -7466,32 +7616,43 @@
   });
   CITY('1940-08#4', {
     grade: 'night',
-    gradeO: { exposure: 1.3, contrast: 1.12 },
+    gradeO: { exposure: 1.25, contrast: 1.14, sat: 0.5 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'night', { sun: [0.5, 0.4, 0.6], key: 0.9, hemiS: '#5a6a8a', hemiG: '#1a1c22', hemi: 2.0, sky: { moon: 0, cloud: 0.85, cloudLit: '#4a566c', cloudDark: '#161a24', stars: 0 }, fog: '#222a38', fogD: 0.0009 }, { fov: 44 });
+      const ctx = cityCtx(C, 'night', { sun: [0.3, 0.75, 0.3], key: 0.35, keyCol: '#8a9ab8', hemiS: '#56688a', hemiG: '#24262c', hemi: 1.7, sky: { moon: 0, cloud: 0.88, cloudLit: '#56627a', cloudDark: '#1a1e28', stars: 0, zen: '#0e121c', mid: '#1c2432', hor: '#2c3444' }, fog: '#1e2430', fogD: 0.0017 }, { fov: 44 });
       const w = ctx.world;
-      const hf = (x, z) => 0;
-      land(w, { h: hf, size: 3000, seg: 60, center: [0, -600], veg: '#4a4a4e', veg2: '#525256', sand: '#4c4c50', rock: '#4a4a4e', beach: -10 });
-      const K = Arch(w);
-      facadeRow(K, -30, 320, -14, { ry: -Math.PI / 2, floors: 5, fh: 4, cols: ['#6e685e', '#7a7266', '#625c54'], seed: 3, roofH: 5 });
-      facadeRow(K, -320, 30, -14, { ry: Math.PI / 2, floors: 5, fh: 4, cols: ['#6a645a', '#76706a', '#5e5850'], seed: 8, roofH: 5 });
-      K.flush();
-      // the sky over the city: beams on the clouds, flak bursting soundlessly
-      cloudDeck(w, { y: 1500, cover: 0.75, scale: 0.0012, lit: '#4a5468', dark: '#141820', sun: [0.5, 0.4, 0.6], soft: 0.35, glow: '#8a9ab8', glowK: 0.08 });
-      for (let i = 0; i < 9; i++) ctx.beams.push({ x: -800 + i * 200, y: 0, z: -400 - (i % 3) * 300, az: (hh(i) - 0.5) * 1.2, el: 1.0 + hh(i * 3) * 0.35, sweep: 0.3, speed: 0.12 + hh(i * 5) * 0.1, phase: i * 1.9, len: 1600 });
-      flak(w, { count: 26, night: true, lit: 0.06, box: { x0: -900, x1: 900, y0: 800, y1: 1450, z0: -1400, z1: -300 }, size: 22, period: 3.2 });
-      if (W3.peopleReady && W3.peopleReady()) {
-        const V = [];
-        for (let k = 0; k < 6; k++) V.push({ army: 'civ', pose: k === 4 ? 'point' : 'lookup', t: 0.35, pal: { tunic: ['#4a4a52', '#5a5448', '#46484e', '#544a42', '#4e5058', '#5e5850'][k], trousers: '#222226', boots: '#101010', skin: '#b08a6c', hair: '#1a1410', dress: k % 3 === 1 }, hat: k % 3 === 1 ? 'headscarf' : k % 2 ? 'fedora' : 'flatcap', hatCol: '#1e1e20' });
-        const pts = [];
-        for (let i = 0; i < 34; i++) pts.push([(hh(i) - 0.5) * 16, 0, -4 - hh(i * 3) * 30, Math.PI + (hh(i * 5) - 0.5) * 1.2]);
-        crowdOnLand(ctx, V, pts);
+      land(w, { h: () => -0.05, size: 3000, seg: 20, center: [0, -600], veg: '#2a2a2c', veg2: '#2c2c2e', sand: '#2a2a2c', rock: '#2a2a2c', beach: -10 });
+      const S3 = NF.STREET3D;
+      if (S3 && S3.street && S3.materials) {
+        const M = S3.materials({});
+        // a Wilhelmine street of five-storey blocks: cornices, mansards, shops shuttered, blacked-out
+        S3.street(w, M, { city: 'berlin', width: 17, walk: 4.5, z0: 30, z1: -420, seed: 23, lit: 0.015, night: true, lamps: true, lampsOn: false, tram: 'double', shopRate: 0.35 });
+        // the far end of the street closed by a big stone block
+        const far = S3.building(M, { w: 34, floors: 5, style: 'baroque', seed: 5, tint: '#a8a294', roofTint: '#3a3a3c', depth: 14 });
+        far.position.set(-17, 0, -452);
+        w.scene.add(far);
       }
-      pointLight(w, { x: -4, y: 70, z: -40, col: '#8a9ac0', power: 3500, water: false });
-      pointLight(w, { x: 6, y: 40, z: 10, col: '#8a9ac0', power: 900, water: false });
-      camKeys(w, [{ t: 0, p: [3, 1.5, 12], l: [-2, 16, -60], fov: 46 }, { t: 1, p: [2.5, 1.5, 8], l: [-3, 20, -60], fov: 44 }], { hand: 0.5 });
-      return finish(ctx, { beamO: { amt: 0.07, len: 1600, r: 22, lamp: false } });
+      // the sky over the city: searchlights on the low cloud, flak bursting soundlessly
+      cloudDeck(w, { y: 1200, cover: 0.72, scale: 0.0011, lit: '#56627a', dark: '#161a22', sun: [0.3, 0.75, 0.3], soft: 0.35, glow: '#9aaac8', glowK: 0.1 });
+      for (let i = 0; i < 9; i++) ctx.beams.push({ x: -700 + i * 170, y: 0, z: -420 - (i % 3) * 260, az: (hh(i) - 0.5) * 1.1, el: 1.0 + hh(i * 3) * 0.35, sweep: 0.3, speed: 0.12 + hh(i * 5) * 0.1, phase: i * 1.9, len: 1400 });
+      flak(w, { count: 26, night: true, lit: 0.07, box: { x0: -700, x1: 700, y0: 700, y1: 1150, z0: -1300, z1: -300 }, size: 20, period: 3.2 });
+      // Berliners out in the street, staring up
+      if (W3.peopleReady && W3.peopleReady()) {
+        const V = (S3 && S3.civVariants ? S3.civVariants(7, 8, { pose: 'lookup', still: true, women: 0.45, t: 0.3 }) : []).concat(S3 && S3.civVariants ? S3.civVariants(9, 2, { pose: 'point', still: true, women: 0.2, t: 0.4 }) : []);
+        const pts = [];
+        for (let i = 0; i < 60; i++) {
+          const near = i < 14;
+          const x = near ? (i % 2 ? 1 : -1) * (2.2 + hh(i) * 5.5) : (hh(i) - 0.5) * 22;
+          const z = near ? 6 - hh(i * 3) * 10 : -4 - Math.pow(hh(i * 3), 0.9) * 40;
+          pts.push([x, Math.abs(x) > 8.5 ? 0.16 : 0, z, Math.PI + (hh(i * 5) - 0.5) * 1.4]);
+        }
+        if (V.length) crowdOnLand(ctx, V, pts);
+      }
+      // the searchlights' glow off the cloud: a cold wash on the upper facades
+      pointLight(w, { x: 0, y: 160, z: -120, col: '#8a9ac0', power: 2.4e4, water: false });
+      pointLight(w, { x: 0, y: 30, z: 20, col: '#6a7a9a', power: 500, water: false });
+      camKeys(w, [{ t: 0, p: [0.8, 1.55, 14], l: [-1, 16, -120], fov: 46 }, { t: 1, p: [0.5, 1.55, 10], l: [-2, 20, -120], fov: 44 }], { hand: 0.5 });
+      return finish(ctx, { beamO: { amt: 0.07, len: 1400, r: 20, lamp: false } });
     },
   });
 
@@ -7526,67 +7687,190 @@
   }
   CITY('1941-04#0', {
     grade: 'dawn',
-    gradeO: { exposure: 1.02, contrast: 1.14, sat: 0.55 },
+    gradeO: { exposure: 1.0, contrast: 1.16, sat: 0.55 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'dawn', { sun: [0.75, 0.1, -0.55], key: 2.1, hemi: 1.1, sky: { hor: '#d49a70', mid: '#6a5a66', zen: '#28324a', cloud: 0.3, cloudLit: '#e0a888' }, fog: '#8a7470', fogD: 0.0008 }, { water: true, fov: 42, ocean: { amp: 0.05, len: 0.3, rip: 0.5, center: [0, -600], R: 5000 } });
+      const ctx = cityCtx(C, 'dawn', { sun: [-0.8, 0.16, -0.45], key: 2.2, keyCol: '#ffc49a', hemi: 1.1, hemiS: '#8a8494', sky: { hor: '#c89274', mid: '#6a5a66', zen: '#28324a', cloud: 0.35, cloudLit: '#e0a888', sunAmt: 0.6, disc: 0 }, fog: '#8a7470', fogD: 0.0016 }, { fov: 42 });
       const w = ctx.world;
-      // the fortress ridge, the rivers either side, the city spreading south-east
-      const hf = (x, z) => {
-        const ridge = 40 * Math.exp(-Math.pow((z - 30) / 150, 2) - Math.pow((x + 20) / 220, 2));
-        const rivers = Math.min(clamp((x + 300) / 60), clamp((650 - x) / 60));
-        return rivers > 0.01 ? Math.max(ridge, 10 * rivers + (W3.fbm(x * 0.004, z * 0.004, 3) - 0.3) * 30 * rivers * clamp(-z / 500)) : Math.max(ridge - 6, -3);
-      };
-      land(w, { h: hf, size: 7000, seg: 200, center: [0, -1200], veg: '#5a5a44', veg2: '#6a6448', sand: '#7a6e58', rock: '#6a6252', wet: '#2a2622', beach: 1.2 });
-      w.height = hf;
-      const K = Arch(w);
-      for (let i = 0; i < 5; i++) K.box('stone', 22, 1.1, 1.6, -40 + i * 21, hf(-40 + i * 21, 26), 26, 0.05, '#8a7e6c');
-      for (let i = 0; i < 9; i++) K.box('stone', 1.4, 0.7, 1.6, -44 + i * 10.5, hf(-44 + i * 10.5, 26) + 1.1, 26, 0.05, '#8a7e6c');
-      K.box('stone', 10, 9, 10, -58, hf(-58, 24) - 1, 24, 0.1, '#7e7260');
-      const town = gridCity({ x0: -600, x1: 900, z0: -1700, z1: -150, c: [0, 0], ang: 0.2, block: 55, street: 12, depth: 12, hMin: 10, hMax: 20, seed: 11, h: hf, avoid: (x, z, r) => hf(x, z) < 2 || z > -190 + r || Math.hypot(x - 110, z + 330) < 50 + r });
-      blocks(w, town, { col: '#8a7a68', lit: 0, fireWin: 0.03, fireK: 0.6, roofs: true, roofCol: '#7a4a38' });
-      domeChurch(K, 360, hf(360, -900), -900, { s: 0.7, col: '#9a8a74', domeCol: '#4a6a5e', domeMat: 'copper', towers: [[-22, 30, 40], [22, 30, 40]], bw: 36, bd: 50, colonnade: false });
+      land(w, { h: () => 0, size: 5000, seg: 16, center: [0, -900], veg: '#4a463c', veg2: '#4e483e', sand: '#57503f', rock: '#4a463c', beach: -10 });
+      w.height = () => 0;
+      const RH = 13, CX = 2, CZ = 34;
+      // ---- the Kalemegdan rampart under our feet: the wall walk and its parapet of worn blocks; the
+      // curtain wall running off to the left to a square tower with merlons
+      const K = Arch(w), KP = Arch(w);
+      const SC = '#948a76', SC2 = '#80786a';
+      K.box('stone', 70, RH, 24, CX - 10, 0, CZ + 10.7, 0, SC2);
+      const tones = ['#a8aaa8', '#9c9e9c', '#b0aea6', '#94989a', '#a4a29a', '#8c8e8c'];
+      for (let i = 0; i < 30; i++) {
+        const x = CX - 22 + i * 1.46 + (hh(i * 2.1) - 0.5) * 0.04;
+        const hgt = 1.0 + (hh(i * 3.1) - 0.5) * 0.07;
+        KP.box('stone', 1.42, hgt, 1.05, x, RH, CZ - 1.85, (hh(i * 7) - 0.5) * 0.015, tones[(i * 5) % 6]);
+        const cg = new T.BoxGeometry(1.4, 0.18, 1.3);
+        cg.rotateZ((hh(i * 17) - 0.5) * 0.03);
+        cg.rotateX((hh(i * 19) - 0.5) * 0.03);
+        cg.rotateY((hh(i * 5) - 0.5) * 0.03);
+        cg.translate(x + 0.01, RH + hgt + 0.09 + (hh(i * 23) - 0.5) * 0.03, CZ - 1.88);
+        KP.put('stone', cg, tones[(i * 7 + 2) % 6]);
+      }
+      KP.flush({ mat: { stone: rockMat({ rep: 0.7, bump: 3.5 }) } });
+      const tx = CX - 58, tz = CZ - 96;
+      const ax = CX - 14, az = CZ - 1.5;
+      const cl = Math.hypot(tx - ax, tz - az), cr = Math.atan2(-(tz - az), tx - ax);
+      K.box('stone', cl, RH, 7, (ax + tx) / 2, 0, (az + tz) / 2, cr, SC2);
+      const cux = (tx - ax) / cl, cuz = (tz - az) / cl, cnx = -cuz, cnz = cux;
+      for (let s = 2; s < cl - 5; s += 3.2) {
+        const x = ax + cux * s - cnx * 3.1, z = az + cuz * s - cnz * 3.1;
+        K.box('stone', 3.2, 1.0, 0.9, x, RH, z, cr, SC);
+        K.box('stone', 1.7, 1.0, 0.9, x + cux * 0.8, RH + 1.0, z + cuz * 0.8, cr, s % 2 < 1 ? SC : SC2);
+      }
+      const tr0 = 0.35, cs = Math.cos(tr0), sn = Math.sin(tr0);
+      K.box('stone', 12, RH + 14, 12, tx, 0, tz, tr0, '#8a7e6a');
+      K.box('stone', 12.8, 0.5, 12.8, tx, RH + 14, tz, tr0, '#948a78');
+      for (let k = 0; k < 4; k++)
+        for (let j = 0; j < 4; j++) {
+          const e = -5 + j * 3.33;
+          const pts = [[e, -5.9], [e, 5.9], [-5.9, e], [5.9, e]][k];
+          K.box('stone', 1.7, 1.7, 1.0, tx + pts[0] * cs + pts[1] * sn, RH + 14.5, tz - pts[0] * sn + pts[1] * cs, tr0 + (k > 1 ? Math.PI / 2 : 0), SC);
+        }
+      for (const y of [RH + 4, RH + 9]) K.box('win', 0.5, 1.8, 0.1, tx + 6.02 * sn, y, tz + 6.02 * cs, tr0, '#0a0908');
       K.flush();
-      // the library: its dome is hit and falls in
-      const lx = 110, lz = -330, ly = hf(lx, lz);
-      const K2 = Arch(w);
-      K2.box('stone', 40, 16, 34, lx, ly, lz, 0.2, '#a09080');
-      K2.cyl('stone', 9, 9.5, 5, lx, ly + 16, lz, 20, '#a09080');
-      K2.flush();
-      const dome = new T.Mesh(new T.SphereGeometry(9, 24, 12, 0, TAU, 0, Math.PI / 2), archMat('copper'));
-      const dc = new Float32Array(dome.geometry.attributes.position.count * 3).fill(0);
-      for (let i = 0; i < dc.length; i += 3) { dc[i] = 0.26; dc[i + 1] = 0.36; dc[i + 2] = 0.32; }
-      dome.geometry.setAttribute('color', new T.BufferAttribute(dc, 3));
-      w.scene.add(dome);
-      const tHit = d * 0.42;
-      w.on((t) => {
-        const u = clamp((t - tHit - 0.6) / 2.2);
-        dome.position.set(lx, ly + 21 - u * u * 14, lz);
-        dome.rotation.set(u * 0.5, 0, u * 0.35);
-        dome.scale.set(1, 1 - u * 0.5, 1);
-      });
-      ctx.booms.push({ t: tHit, x: lx, y: ly + 22, z: lz, size: 30, smoke: 1 });
-      ctx.fires.push({ x: lx, y: ly + 14, z: lz, size: 14, k: (t) => sstep(tHit, tHit + 1.5, t), light: 2e4 });
-      ctx.plumes.push({ x: lx, y: ly + 10, z: lz, h: 700, w0: 30, w1: 260, bend: [260, 80], fire: true, alpha: 0.9, pow: 0.5, k: (t) => sstep(tHit, tHit + 1.5, t), grow: (t) => sstep(tHit, tHit + 8, t) });
-      burningPages(w, { x: -30, y: hf(-20, 0) - 2, z: -10, r: 70, h: 45, wind: 10, count: 260, size: 0.45 });
-      // other hits across the city: fires and smoke already rising
-      for (let i = 0; i < 7; i++) {
-        const x = -300 + hh(i * 3.7) * 1000, z = -300 - hh(i * 5.3) * 1100;
-        if (hf(x, z) < 3) continue;
-        ctx.plumes.push({ x, y: hf(x, z), z, h: 500 + hh(i) * 400, w0: 30, w1: 240, bend: [240, 60], fire: true, alpha: 0.88, pow: 0.5 });
-        ctx.fires.push({ x, y: hf(x, z) + 8, z, size: 10 });
+      // the park below the walls: trees not yet in leaf
+      W3.trees(w, { kind: 'broadleaf', bare: true, count: 22, seed: 41, x0: -70, x1: 30, z0: -20, z1: 22, scale: 0.85, density: 1, cam: [CX, RH, CZ] });
+      const S3 = NF.STREET3D;
+      let libZ = null;
+      const SX = 6;
+      if (S3 && S3.street && S3.materials) {
+        const M = S3.materials({});
+        const ruins = [];
+        // Knez Mihailova running away from the fortress; the National Library on the right, its dome
+        const res = streetAt(w, M, {
+          city: 'belgrade', width: 15, walk: 4, z0: -14, z1: -420, seed: 41, lit: 0, dawn: true, lamps: true, lampsOn: false, shopRate: 0.5, tram: 'double',
+          ruinAt: (side, z, R) => (z < -110 && hh(z * 0.37 + side * 3) < 0.14 ? (ruins.push([side, z]), 0.5 + R() * 0.3) : 0),
+          gapAt: (side, z) => (side > 0 && libZ === null ? ((libZ = z), 40) : 0),
+        }, SX, 0, 0);
+        const bs = res.buildings;
+        // a row of houses fronting the park on the right, beyond the corner
+        const extra = [];
+        let xr = SX + 7.5 + 4 + 19;
+        for (let i = 0; i < 8; i++) {
+          const bw = 13 + hh(i * 3.3) * 6;
+          const b = S3.building(M, { w: bw, floors: i < 2 ? 3 : 3 + Math.floor(hh(i * 5.1) * 3), style: ['mansard', 'baroque', 'plaster'][i % 3], seed: 9 + i * 7, tint: ['#c8b8a0', '#b8b0a0', '#d0c4a8', '#c0a888'][i % 4], roofTint: '#4a4a4c', depth: 12 });
+          b.position.set(xr, 0, -13.6 - (i % 2) * 0.3);
+          extra.push(b);
+          xr += bw + 0.1;
+        }
+        // the corner house closing the near end of the left-hand row, its front to the park
+        const cA = S3.building(M, { w: 16, floors: 3, style: 'plaster', seed: 5, tint: '#c8b8a0', roofTint: '#4a4a4c', depth: 12, frameTint: '#d6d0c2' });
+        cA.position.set(SX - 7.5 - 4 - 16.4, 0, -13.6);
+        extra.push(cA);
+        // the library: a long stone front with a rotunda on the corner under a copper dome
+        const lz0 = libZ == null ? -14 : libZ;
+        const lib = S3.building(M, { w: 40, floors: 2, style: 'baroque', seed: 21, tint: '#b8aa90', roofTint: '#3e4642', depth: 18 });
+        lib.rotation.y = -Math.PI / 2;
+        lib.position.set(SX + 7.5 + 4 + 0.45, 0, lz0 - 40);
+        const lib2 = S3.building(M, { w: 14, floors: 2, style: 'baroque', seed: 22, tint: '#b8aa90', roofTint: '#3e4642', depth: 16 });
+        lib2.position.set(SX + 7.5 + 4 + 5, 0, lz0 + 0.4);
+        extra.push(lib, lib2);
+        const g = new T.Group();
+        for (const b of extra) g.add(b);
+        bakeGroup(w, g);
+        glassOf(w, M, extra);
+        const lx = SX + 7.5 + 4 + 4.8, lzc = lz0 - 4.5;
+        const K2 = Arch(w);
+        K2.cyl('stone', 6.2, 6.4, 13.2, lx, 0, lzc, 32, '#b4a68c');
+        K2.cyl('stone', 6.9, 6.9, 0.8, lx, 13.2, lzc, 32, '#c4b69c');
+        K2.cyl('stone', 5.4, 5.6, 4.4, lx, 14, lzc, 32, '#b0a288');
+        K2.cyl('stone', 5.9, 5.9, 0.5, lx, 18.1, lzc, 32, '#c4b69c');
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * TAU;
+          K2.box('win', 0.9, 2.4, 0.2, lx + Math.cos(a) * 5.5, 14.9, lzc + Math.sin(a) * 5.5, -a + Math.PI / 2, '#16120e');
+          K2.box('win', 1.3, 4.4, 0.2, lx + Math.cos(a) * 6.32, 5.6, lzc + Math.sin(a) * 6.32, -a + Math.PI / 2, '#16120e');
+          K2.box('stone', 0.5, 12.4, 0.5, lx + Math.cos(a + 0.22) * 6.45, 0.4, lzc + Math.sin(a + 0.22) * 6.45, -a, '#c0b298');
+        }
+        K2.flush();
+        const dome = new T.Mesh(new T.SphereGeometry(5.8, 32, 14, 0, TAU, 0, Math.PI / 2), archMat('copper'));
+        const dc = new Float32Array(dome.geometry.attributes.position.count * 3);
+        for (let i = 0; i < dc.length; i += 3) { dc[i] = 0.34; dc[i + 1] = 0.5; dc[i + 2] = 0.42; }
+        dome.geometry.setAttribute('color', new T.BufferAttribute(dc, 3));
+        dome.castShadow = true;
+        const lant = new T.Mesh(new T.CylinderGeometry(0.9, 1.1, 2.4, 12).translate(0, 6.6, 0), archMat('copper'));
+        lant.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(lant.geometry.attributes.position.count * 3).fill(0.4), 3));
+        dome.add(lant);
+        // ribs down the dome
+        const ribs = [];
+        for (let i = 0; i < 12; i++) {
+          const rb = new T.TorusGeometry(5.84, 0.11, 5, 18, Math.PI / 2);
+          rb.rotateY((i / 12) * TAU);
+          ribs.push(rb);
+        }
+        const rg = W3.mergeGeos(ribs);
+        rg.setAttribute('color', new T.BufferAttribute(new Float32Array(rg.attributes.position.count * 3).fill(0.46), 3));
+        dome.add(new T.Mesh(rg, archMat('copper')));
+        w.scene.add(dome);
+        const tHit = d * 0.42;
+        w.on((t) => {
+          const u = clamp((t - tHit - 0.5) / 2.0);
+          dome.position.set(lx + u * 1.2, 18.6 - u * u * 4.6, lzc);
+          dome.rotation.set(u * 0.5, 0, -u * 0.38);
+          dome.scale.set(1, 1 - u * 0.3, 1);
+        });
+        const litK = (t) => sstep(tHit + 0.3, tHit + 3, t);
+        ctx.booms.push({ t: tHit, x: lx, y: 20, z: lzc, size: 22, smoke: 1 });
+        ctx.fires.push({ x: lx + 1, y: 15, z: lzc - 1, size: 5, k: litK, light: 3500, inten: 0.6 });
+        ctx.plumes.push({ x: lx, y: 18, z: lzc, h: 520, w0: 16, w1: 110, bend: [150, -60], fire: true, alpha: 0.9, pow: 0.55, k: litK, grow: (t) => sstep(tHit, tHit + 9, t) });
+        windowFires(ctx, winsOf(lib).concat(winsOf(lib2)).filter((q) => q.floor >= 1), { k: litK, seed: 3, flameK: 0.18, size: 1.4 });
+        embers(w, { x: lx, y: 18, z: lzc - 10, r: 14, h: 80, count: 90, wind: 18, size: 0.3 });
+        // houses burning along the street, smoking ruins with their rubble in the road
+        const pick = bs.filter((b) => b.position.z < -90 && b.position.z > -280 && b.userData.windows.length > 6);
+        const burning = [];
+        for (let k = 0; k < 4 && pick.length; k++) {
+          const b = pick[Math.floor(hh(k * 7.3 + 1) * pick.length)];
+          if (burning.includes(b)) continue;
+          burning.push(b);
+          windowFires(ctx, winsOf(b).filter((q) => q.floor >= 2 && !q.shop), { seed: 10 + k, flameK: 0.3, size: 1.4 });
+          const c = new T.Vector3(3, b.userData.height + 2, -5).applyMatrix4(b.matrixWorld);
+          ctx.fires.push({ x: c.x, y: c.y, z: c.z, size: 4, inten: 0.8, light: k === 0 ? 5000 : false });
+          if (k < 2) ctx.plumes.push({ x: c.x, y: c.y + 2, z: c.z, h: 420, w0: 9, w1: 100, bend: [140, -50], fire: true, alpha: 0.88, pow: 0.55 });
+        }
+        for (const [side, z] of ruins) {
+          S3.rubble(w, [{ x: SX + side * (7.5 + 1.5), z: z - 6, r: 4.5, h: 1.8, n: 70 }]);
+          ctx.smokes.push({ x: SX + side * 14, y: 6, z: z - 6, size: 6, rise: 40, life: 12, dark: 0.14, lit: 0.3, alpha: 0.6, wind: [3, -1] });
+        }
+        // a burnt-out tram slewed across the rails
+        if (S3.tram) {
+          const tr = S3.tram({ colors: ['#6a1c18', '#d8ccb0'], burnt: true });
+          tr.position.set(SX - 1.6, 0, -128);
+          tr.rotation.y = Math.PI / 2 + 0.3;
+          w.scene.add(tr);
+        }
+        // people running out of the centre towards the fortress
+        if (W3.peopleReady && W3.peopleReady() && S3.civVariants) {
+          const V = S3.civVariants(17, 6, { pose: 'run', women: 0.4 });
+          const L = [];
+          for (let i = 0; i < 16; i++) L.push({ x: SX + (hh(i * 3.3) - 0.5) * 16, z: -40 - hh(i * 5.1) * 90, heading: (hh(i * 7) - 0.5) * 0.5, speed: 3.2 + hh(i * 9) * 1.6, v: i, phase: hh(i * 11) });
+          walkers(ctx, V, L);
+        }
       }
-      for (let i = 0; i < 5; i++) ctx.booms.push({ t: 1 + i * (d / 5.5), x: -200 + hh(i * 9.1) * 900, y: 10, z: -400 - hh(i * 7.3) * 900, size: 24, smoke: 0.8 });
-      // Stukas peeling off and screaming down on the centre
-      const S = [];
-      for (let k = 0; k < 4; k++) {
-        const t1 = d * (0.2 + k * 0.17);
-        const tx = lx + (k - 1.5) * 140, tz = lz - k * 80;
-        S.push({ id: 'stuka', scheme: 'lw', path: keyPath([[t1 - 7, tx - 900, 1500, tz + 800], [t1 - 3.5, tx - 300, 1300, tz + 250], [t1 - 2.5, tx - 180, 1150, tz + 150], [t1 + 2.5, tx - 10, 220, tz + 10], [t1 + 5, tx + 200, 300, tz - 300]]) });
+      // the rest of the city: a skyline in the smoke, fires in the quarters behind the rows, bombs bursting
+      const town = gridCity({ x0: -200, x1: 700, z0: -1400, z1: -60, c: [0, 0], ang: 0.05, block: 50, street: 12, depth: 12, hMin: 12, hMax: 20, seed: 11, cam: [CX, CZ], near: 60, pitch: 0.9, avoid: (x, z, r) => (x > SX - 26 - r && x < SX + 30 + r && z > -440) || (x < 40 + r && z > -440) || (z > -40 - r) });
+      blocks(w, town, { col: '#9a8a76', lit: 0, fireWin: 0.02, fireK: 0.6, roofs: true, roofCol: '#5a4a44' });
+      for (const [x, z, s] of [[-70, -300, 6], [110, -340, 6], [-150, -560, 8], [70, -640, 8], [260, -500, 8]]) {
+        ctx.fires.push({ x, y: 18, z, size: s, inten: 0.55 });
+        ctx.plumes.push({ x, y: 20, z, h: 420 + s * 20, w0: s * 2.2, w1: 100, bend: [170, -60], fire: true, alpha: 0.86, pow: 0.55 });
       }
-      fly(w, S);
-      flak(w, { count: 16, box: { x0: -400, x1: 800, y0: 600, y1: 1400, z0: -1200, z1: -200 }, size: 14, period: 3.5 });
-      camKeys(w, [{ t: 0, p: [-20, hf(-20, 14) + 1.7, 14], l: [110, 18, -330], fov: 42 }, { t: 1, p: [-16, hf(-16, 10) + 1.7, 10], l: [110, 16, -330], fov: 40 }], { hand: 0.45 });
+      for (let i = 0; i < 5; i++) ctx.booms.push({ t: 0.8 + i * (d / 5.2), x: -160 + hh(i * 9.1) * 380, y: 16, z: -300 - hh(i * 7.3) * 380, size: 18, smoke: 0.8 });
+      // Stukas: one going down over the centre at each moment, the others pulling out and climbing
+      const Sk = [];
+      const dives = [[0.3, -20, -150, 70], [0.55, 60, -520, 90], [0.8, -60, -230, 90], [1.0, 40, -600, 80]];
+      for (const [f, x, z, y] of dives) {
+        const t1 = d * f;
+        Sk.push({ id: 'stuka', scheme: 'lw', path: keyPath([[t1 - 6, x - 260, y + 1000, z - 240], [t1 - 2.2, x - 70, y + 330, z - 60], [t1, x, y, z], [t1 + 1.5, x + 50, y - 30, z + 60], [t1 + 3.5, x + 200, y + 10, z + 120], [t1 + 7, x + 480, y + 300, z + 160]]) });
+      }
+      fly(w, Sk);
+      flak(w, { count: 12, box: { x0: -500, x1: 600, y0: 450, y1: 1100, z0: -1100, z1: -300 }, size: 12, period: 3.5 });
+      haze(w, { x0: -400, x1: 600, z0: -700, z1: -200, y: 0, size: 70, count: 14, col: '#7a6660', alpha: 0.2, wind: 2 });
+      const cy = RH + 1.72;
+      camKeys(w, [{ t: 0, p: [CX, cy, CZ], l: [9, 13, -260], fov: 42 }, { t: 1, p: [CX + 0.3, cy, CZ - 0.2], l: [13, 14, -260], fov: 40 }], { hand: 0.4 });
       return finish(ctx, { plumeCol: { dark: '#141210', lit: '#6a5a50', amb: '#3a3234' } });
     },
   });
@@ -7647,32 +7931,103 @@
     gradeO: { exposure: 1.0, contrast: 1.16, sat: 0.55 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'day', { sun: [0.3, 0.8, 0.45], key: 2.7, hemi: 1.15, sky: { zen: '#3e5a7a', mid: '#7a8ea2', hor: '#b4b8b4', cloud: 0.3, cirrus: 0.25 }, fog: '#a8aca8', fogD: 0.0009 }, { fov: 44 });
+      const ctx = cityCtx(C, 'day', { sun: [0.3, 0.8, 0.45], key: 2.7, hemi: 1.15, sky: { zen: '#3e5a7a', mid: '#7a8ea2', hor: '#b4b8b4', cloud: 0.3, cirrus: 0.25 }, fog: '#a8aca8', fogD: 0.0011 }, { fov: 46, shadows: true, extent: 110, map: 2048, tz: -70 });
       const w = ctx.world;
-      const hf = (x, z) => 12 * Math.exp(-Math.pow(x / 80, 2) - Math.pow((z - 10) / 60, 2)) + (W3.fbm(x * 0.004, z * 0.004, 3) - 0.5) * 6 * clamp(-z / 300);
-      land(w, { h: hf, size: 6000, seg: 180, center: [0, -1500], veg: '#5a5a48', veg2: '#4e5440', sand: '#6a6450', rock: '#5a5a48', beach: -10 });
+      const hf = (x, z) => (W3.fbm(x * 0.003 + 3, z * 0.003, 3) - 0.5) * 5 * clamp((Math.hypot(x, z) - 80) / 500);
+      land(w, { h: hf, size: 6000, seg: 120, center: [0, -1500], veg: '#6a6454', veg2: '#5e5a4c', sand: '#6e6858', rock: '#5a5a48', beach: -10 });
       w.height = hf;
+      const CY = 9.6;
+      const TX = 150, TZ = -330;
+      tokyoTown(w, { seed: 7, ang: 0.12, cam: [0, 0], nearR: 150, farR: 950, wedge: 1.35, h: hf, avoid: (x, z, r) => Math.hypot(x, z) < 5 + r * 0.4 || Math.hypot(x - TX, z - TZ) < 38 + r || Math.hypot(x - 40, z + 210) < 10 + r || Math.hypot(x + 60, z + 140) < 5 + r });
       const K = Arch(w);
-      // a sea of tiled roofs falling away from the temple hill
-      for (let i = 0; i < 70; i++) {
-        const x = -120 + (i % 10) * 25 + hh(i) * 6, z = -30 - Math.floor(i / 10) * 18 - hh(i * 3) * 5;
-        machiya(K, x, hf(x, z), z, hh(i * 5) < 0.5 ? 0 : Math.PI, 7 + hh(i * 7) * 4, 9, { one: hh(i * 9) < 0.35 });
+      // the roof we stand on: the drying platform (monohoshi) on its posts, its rail before us
+      K.box('wood', 3.2, 0.12, 2.6, 0, CY - 1.72, -0.6, 0.12, '#5a4a3a');
+      for (const [px, pz] of [[-1.5, -1.8], [1.5, -1.8], [-1.5, 0.6], [1.5, 0.6]]) K.box('wood', 0.1, 1.0, 0.1, px, CY - 1.6, pz, 0.12, '#4a3c30');
+      K.box('wood', 3.3, 0.07, 0.07, 0, CY - 0.72, -1.85, 0.12, '#4a3c30');
+      K.box('wood', 3.3, 0.05, 0.05, 0, CY - 1.15, -1.85, 0.12, '#4a3c30');
+      const K2 = Arch(w);
+      jHouse(K2, 0.3, 0, 1.2, 0.12, 8, 9, { two: true, tile: '#7a7c82', roof: 'hip' });
+      // the temple across the roofs: the great hall and its pagoda among trees
+      jHouse(K2, TX, hf(TX, TZ) + 1.2, TZ, 0.12, 26, 19, { tile: '#5e6268', wood: '#4a2c22', roof: 'irimoya' });
+      K.box('stone', 30, 1.2, 23, TX, hf(TX, TZ), TZ, 0.12, '#8a867c');
+      pagoda(K, TX + 34, hf(TX + 34, TZ - 20), TZ - 20, { s: 1.1 });
+      // the bath-house chimney and the fire-watch tower
+      K.cyl('brick', 1.0, 0.62, 25, 40, hf(40, -210), -210, 14, '#6a5448');
+      K.cyl('brick', 0.72, 0.72, 0.5, 40, hf(40, -210) + 25, -210, 14, '#4a3a32');
+      jHouse(K2, 40, hf(40, -222), -222, 0.12, 16, 12, { tile: '#6e7076', roof: 'irimoya' });
+      {
+        const fx = -60, fz = -140, fy = hf(fx, fz);
+        for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.box('lead', 0.2, 16, 0.2, fx + a * 1.2, fy, fz + b * 1.2, 0, '#2a2a2a');
+        for (let k = 1; k < 5; k++) for (const s of [-1, 1]) { K.box('lead', 2.5, 0.08, 0.08, fx, fy + k * 3.4, fz + s * 1.2, 0, '#2a2a2a'); K.box('lead', 0.08, 0.08, 2.5, fx + s * 1.2, fy + k * 3.4, fz, 0, '#2a2a2a'); }
+        K.box('wood', 3.2, 0.2, 3.2, fx, fy + 16, fz, 0, '#3a3028');
+        K.pyramid('kawara', 3.6, 3.6, 1.6, fx, fy + 18.2, fz, 0, '#5a5c60');
+        for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) K.box('lead', 0.12, 2.2, 0.12, fx + a * 1.4, fy + 16, fz + b * 1.4, 0, '#2a2a2a');
+        K.cyl('copper', 0.35, 0.45, 0.7, fx, fy + 17.2, fz, 12, '#5a4a2a');
       }
-      pagoda(K, 170, hf(170, -120), -120, { s: 1.1 });
-      K.flush();
-      const town = gridCity({ x0: -2000, x1: 2000, z0: -2600, z1: -150, c: [0, 0], block: 32, street: 6, depth: 9, hMin: 5, hMax: 8, seed: 3, pitch: 0.45, h: hf, avoid: (x, z, r) => z > -170 && Math.abs(x) < 140 });
-      blocks(w, town, { col: '#6a6054', lit: 0, roofs: true, roofCol: '#2c2e32' });
-      W3.trees(w, { kind: 'broadleaf', count: 8, seed: 5, x0: -60, x1: -30, z0: -10, z1: 20, scale: 0.9, density: 1, cam: [0, 14, 40] });
-      // B-25s racing in low over the roofs, the flak bursting too late behind them
-      const tP = d * 0.3, tP2 = d * 0.78;
-      const B = [0, 1].map((k) => ({ id: 'b25', scheme: 'usaaf', path: (t) => [60 - 95 * (t - tP) - k * 70, 62 + k * 12 + Math.sin(t * 0.7) * 2, -80 - k * 50 - (t - tP) * 6] }));
-      B.push({ id: 'b25', scheme: 'usaaf', path: (t) => [-40 + 95 * (t - tP2), 75 + Math.sin(t * 0.6) * 2, -140 + (t - tP2) * 10] });
+      // office blocks of the modern city far off in the haze
+      for (const [x, z, bw, bh] of [[-260, -620, 40, 22], [-180, -700, 26, 30], [120, -820, 44, 26], [330, -560, 34, 20], [-420, -520, 30, 18]]) {
+        const y = hf(x, z);
+        K.box('plaster', bw, bh, 22, x, y, z, 0.12, '#b8b4a8');
+        for (let f = 0; f < Math.floor(bh / 3.6) - 1; f++) K.box('plaster', bw * 0.92, 1.3, 0.2, x - Math.sin(0.12) * 0, y + 3 + f * 3.6, z + 11.05, 0.12, '#3a3a3c');
+      }
+      roofUV(K.flush({ mat: { kawara: kawaraMat() } }));
+      W3.trees(w, { kind: 'broadleaf', count: 40, seed: 17, x0: TX - 60, x1: TX + 60, z0: TZ - 50, z1: TZ + 40, scale: 0.8, density: 1, cam: [0, CY, 0], avoid: (x, z) => Math.hypot(x - TX, z - TZ) < 16 });
+      W3.trees(w, { kind: 'broadleaf', count: 70, seed: 19, x0: -500, x1: 500, z0: -700, z1: -40, scale: 0.7, density: 0.35, cam: [0, CY, 0] });
+      farPeak(w, { x: -10800, y: 0, z: -14400, r: 4140, h: 782, haze: '#a4b0c0', rock: '#5a6474', snow: '#f2f4f6', hazeK: 0.5, fade: 0.3 });
+      // telegraph poles and sagging wires along the lane below
+      {
+        const poles = [];
+        for (let i = 0; i < 7; i++) {
+          const lx = -70 + i * 19, lz = -27;
+          poles.push([lx * Math.cos(0.12) + lz * Math.sin(0.12), -lx * Math.sin(0.12) + lz * Math.cos(0.12)]);
+        }
+        const KP = Arch(w);
+        for (const [x, z] of poles) {
+          KP.cyl('wood', 0.11, 0.15, 9.2, x, hf(x, z), z, 8, '#3a3026');
+          KP.box('wood', 1.8, 0.1, 0.1, x, hf(x, z) + 8.4, z, 0.12 + Math.PI / 2, '#3a3026');
+        }
+        KP.flush();
+        const pts = [];
+        for (let i = 0; i < poles.length - 1; i++)
+          for (const off of [-0.8, -0.3, 0.3, 0.8]) {
+            const a = poles[i], b = poles[i + 1];
+            for (let k = 0; k < 10; k++) {
+              for (const kk of [k, k + 1]) {
+                const u = kk / 10;
+                pts.push(lerp(a[0], b[0], u) - Math.sin(0.12) * 0 , hf(a[0], a[1]) + 8.5 - Math.sin(Math.PI * u) * 0.55, lerp(a[1], b[1], u) + off);
+              }
+            }
+          }
+        const lg = new T.BufferGeometry();
+        lg.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+        w.scene.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: '#1a1a1a' })));
+      }
+      // people on the next drying platform, staring up
+      if (W3.peopleReady && W3.peopleReady()) {
+        const pal = (k) => ({ tunic: ['#5a5440', '#3a3a3c', '#4a4038'][k % 3], trousers: ['#4a4636', '#2a2a2c', '#3a3a3a'][k % 3], boots: '#1a1612', skin: '#c8a080', hair: '#141210', dress: k === 1 });
+        const V = [0, 1, 2].map((k) => ({ army: 'civ', pal: pal(k), pose: k === 2 ? 'point' : 'lookup', t: 0.3 + k * 0.1, hat: undefined }));
+        crowdOnLand(ctx, V, [[10.2, 7.22, -14.6, 3.0], [11.4, 7.22, -15.4, 2.8], [12.3, 7.22, -14.5, 3.4]]);
+        const KD = Arch(w);
+        KD.box('wood', 3.6, 0.12, 2.8, 11.3, 7.1, -15, 0.12, '#5a4a3a');
+        for (const [px, pz] of [[-1.7, -1.3], [1.7, -1.3], [-1.7, 1.3], [1.7, 1.3]]) KD.box('wood', 0.1, 1.0, 0.1, 11.3 + px, 6.1, -15 + pz, 0.12, '#4a3c30');
+        KD.box('wood', 3.7, 0.06, 0.06, 11.3, 8.1, -16.3, 0.12, '#4a3c30');
+        KD.flush();
+        jHouse(K2, 11.3, 0, -15.5, 0.12, 8, 8.5, { two: true, tile: '#8a8c90', roof: 'hip' });
+      }
+      roofUV(K2.flush({ mat: { kawara: kawaraMat() } }));
+      // B-25s racing in over the roofs, the flak bursting too late behind them
+      const tA = d * 0.3, tC = d * 0.8;
+      const B = [
+        { id: 'b25', scheme: 'usaaf', path: (t) => [50 - 95 * (t - tA), 58 + Math.sin(t * 0.7) * 1.5, -140 - 8 * (t - tA)] },
+        { id: 'b25', scheme: 'usaaf', path: (t) => [115 - 95 * (t - tA), 70 + Math.sin(t * 0.6 + 1) * 1.5, -195 - 8 * (t - tA)] },
+        { id: 'b25', scheme: 'usaaf', path: (t) => [-40 + 96 * (t - tC), 50 + Math.sin(t * 0.6) * 1.2, -105 + 6 * (t - tC)] },
+      ];
       fly(w, B);
       const puffs = [];
-      for (let i = 0; i < 20; i++) {
-        const ti = tP - 2 + i * 0.55;
-        const p = B[i % 2].path(ti - 1.2);
-        puffs.push({ t: ti, x: p[0] + 120 + (hh(i) - 0.5) * 60, y: p[1] + 30 + hh(i * 3) * 60, z: p[2] + (hh(i * 5) - 0.5) * 50 });
+      for (let i = 0; i < 22; i++) {
+        const k = i % 3, ti = (k === 2 ? tC - 1.5 : tA - 2.5) + Math.floor(i / 3) * 0.6;
+        const p = B[k].path(ti - 1.4);
+        puffs.push({ t: ti, x: p[0] + (k === 2 ? -110 : 110) + (hh(i) - 0.5) * 60, y: p[1] + 25 + hh(i * 3) * 70, z: p[2] - 30 + (hh(i * 5) - 0.5) * 60 });
       }
       W3.particles(w, {
         count: puffs.length * 3,
@@ -7691,8 +8046,16 @@
           out.rot = hh(i) * TAU;
         },
       });
-      ctx.booms.push(...puffs.map((q) => ({ t: q.t, x: q.x, y: q.y, z: q.z, size: 5, smoke: 0, flash: 0.2 })));
-      camKeys(w, [{ t: 0, p: [4, hf(4, 22) + 2.2, 22], l: [120, 50, -200], fov: 46 }, { t: 0.3, p: [4, hf(4, 22) + 2.2, 22], l: [30, 55, -200], fov: 46 }, { t: 0.55, p: [3, hf(3, 20) + 2.2, 20], l: [-110, 50, -200], fov: 46 }, { t: 0.8, p: [2, hf(2, 18) + 2.2, 18], l: [0, 55, -200], fov: 46 }, { t: 1, p: [2, hf(2, 18) + 2.2, 18], l: [60, 50, -200], fov: 46 }], { hand: 0.6, shake: 1.2 });
+      ctx.booms.push(...puffs.map((q) => ({ t: q.t, x: q.x, y: q.y, z: q.z, size: 3, smoke: 0, flash: 0.05 })));
+      // smoke from a hit on the far side of the city
+      ctx.smokes.push({ x: 260, y: 4, z: -760, size: 26, rise: 260, life: 22, dark: 0.1, alpha: 0.7, wind: [5, -1] });
+      camKeys(w, [
+        { t: 0, p: [0, CY, 0], l: [130, 36, -230], fov: 46 },
+        { t: 0.3, p: [0, CY, 0], l: [45, 30, -200], fov: 46 },
+        { t: 0.55, p: [0, CY, 0], l: [-60, 29, -200], fov: 46 },
+        { t: 0.8, p: [0, CY, 0], l: [-45, 29, -200], fov: 46 },
+        { t: 1, p: [0, CY, 0], l: [30, 30, -200], fov: 46 },
+      ], { hand: 0.6, shake: 1.2 });
       return finish(ctx);
     },
   });
@@ -7856,41 +8219,68 @@
   });
   CITY('1942-09#6', {
     grade: 'night',
-    gradeO: { exposure: 1.3, contrast: 1.12 },
+    gradeO: { exposure: 1.18, contrast: 1.16, sat: 0.5 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'night', { sun: [0.5, 0.35, 0.7], key: 0.6, hemi: 1.0, sky: { moon: 0, cloud: 0.7, stars: 0.2, glow: 0.35, glowCol: '#ff6a24', glowDir: [-0.5, 0, -1], glowUp: 0.2 }, fog: '#262a34', fogD: 0.0011 }, { fov: 40 });
+      const ctx = cityCtx(C, 'night', { sun: [-0.45, 0.42, 0.65], key: 0.5, keyCol: '#9aa8c4', hemiS: '#343c4e', hemiG: '#141210', hemi: 0.8, sky: { moon: 0, cloud: 0.8, cloudLit: '#3a3a46', cloudDark: '#101014', stars: 0.1, glow: 0.3, glowCol: '#ff5a1e', glowDir: [0.2, 0, -1], glowUp: 0.12, zen: '#08090e', mid: '#15161e', hor: '#2a2228' }, fog: '#1e1e24', fogD: 0.0018 }, { fov: 38 });
       const w = ctx.world;
-      const craters = [];
-      for (let i = 0; i < 26; i++) craters.push([-60 + hh(i * 3.1) * 120, -30 - hh(i * 5.7) * 90, 2 + hh(i) * 3.5]);
-      const hf = (x, z) => {
-        let h = (W3.fbm(x * 0.05, z * 0.05, 2) - 0.5) * 0.6;
-        for (const [cx, cz, r] of craters) { const dd = Math.hypot(x - cx, z - cz) / r; if (dd < 1.4) h += dd < 1 ? -r * 0.4 * (1 - dd * dd) : r * 0.12 * (1.4 - dd); }
-        return h;
-      };
-      land(w, { h: hf, size: 420, seg: 210, center: [0, -80], veg: '#2e2a26', veg2: '#36322c', sand: '#322e28', rock: '#2a2622', beach: -10 });
-      land(w, { h: (x, z) => -0.3, size: 4000, seg: 20, center: [0, -600], veg: '#2a2622', veg2: '#2e2a26', sand: '#2a2622', rock: '#2a2622', beach: -10 });
-      w.height = hf;
-      const K = Arch(w);
-      // Pavlov's House: four storeys, scarred, windows blown out, one faint light in the cellar
-      const px = 10, pz = -150;
-      K.box('brick', 60, 17, 14, px, 0, pz, 0, '#6a5e54');
-      K.box('brick', 14, 17, 26, px + 23, 0, pz + 20, 0, '#6a5e54');
-      for (let f = 0; f < 4; f++)
-        for (let k = 0; k < 14; k++) K.box('stone', 1.4, 1.8, 0.2, px - 27 + k * 4.2, 1.2 + f * 4, pz + 7.05, 0, '#0c0c0e');
-      for (let k = 0; k < 12; k++) K.box('stone', 1.2 + hh(k) * 2.5, 1 + hh(k * 3) * 2.5, 0.3, px - 26 + hh(k * 5) * 52, 2 + hh(k * 7) * 13, pz + 7.1, 0, '#1a1614');
-      K.box('win', 1.3, 0.5, 0.1, px - 8, 0.15, pz + 7.12, 0, '#ffa850');
-      // the ruins round the square
-      for (let i = 0; i < 10; i++) ruinHeap(K, (i % 2 ? 1 : -1) * (70 + hh(i) * 40), 0, -60 - i * 14, 5, { mat: 'brick', col: '#4e4440', wallH: 8, n: 22 });
-      const town = gridCity({ x0: -700, x1: 700, z0: -900, z1: 200, c: [0, -150], block: 60, street: 16, depth: 12, hMin: 12, hMax: 20, seed: 27, ruin: 0.9, avoid: (x, z, r) => (Math.abs(x) < 110 + r && z > -230 - r) });
-      blocks(w, town, { col: '#3e3834', lit: 0, fireWin: 0.03, fireK: 0.5, roofs: false });
-      K.flush();
-      pointLight(w, { x: px - 8, y: 0.3, z: pz + 7.8, col: '#ffa850', power: 25, water: false });
-      // flares drifting down, the square in their cold light
-      ctx.flares.push({ t0: -4, x: -40, y0: 170, z: -110, fall: 3, life: 40, size: 1 }, { t0: d * 0.45, x: 70, y0: 170, z: -200, fall: 3, life: 40, size: 1 });
-      for (let k = 0; k < 4; k++) ctx.trs.push({ from: [-300 + k * 150, 6, -500], to: [-100 + k * 60, 20, -200], speed: 500, rate: 9, color: k % 2 ? '#ffd070' : '#ff8050', burst: [0.8, 2.2], phase: k * 0.9, len: 16, width: 1.2 });
-      camKeys(w, [{ t: 0, p: [-24, 1.2, -40], l: [6, 9, -150], fov: 42 }, { t: 1, p: [-20, 1.2, -46], l: [6, 9, -150], fov: 40 }], { hand: 0.4 });
-      return finish(ctx, { flarePower: 7e4, flareLights: 2 });
+      const R = W3.rng(42);
+      // 9 January Square: a churned field of rubble and shell holes
+      const craters = W3.craterField(911, { count: 34, x0: -60, x1: 55, z0: -118, z1: -8, big: 0.25, avoid: (x, z) => Math.hypot(x + 24, z + 36) < 7 });
+      craters.push({ x: -8, z: -80, r: 5.2, d: 1.6 }, { x: -14, z: -24, r: 3.4, d: 1.3 });
+      const mounds = [];
+      W3.field(w, { kind: 'rubble', cx: 0, cz: -70, sx: 700, sf: 900, sn: 120, seg: 200, kw: 0.09, craters, mounds, amp: 0.6, roads: [{ pts: [[-120, -10], [120, -18]], w: 9 }], scorch: '#1e1a18' });
+      const M = w.ruinM || (w.ruinM = W3.ruinMaterials());
+      // Pavlov's House: four storeys, gutted, the top broken, floors hanging, holed by shells
+      const pavlov = ruinAt(w, M, { w: 52, d: 13, floors: 4, fh: 3.25, gh: 3.7, dmg: 0.5, frontDmg: 0.75, mat: 'plaster', tint: '#a89e8c', parapet: 0.9, ground: 'door', steelBeams: false }, -24, -122, -0.32, 1942);
+      ruinAt(w, M, { w: 14, d: 36, floors: 4, fh: 3.25, gh: 3.7, dmg: 0.6, mat: 'plaster', tint: '#9e9484', parapet: 0.9, missing: [1] }, 26, -104, -0.32 - Math.PI / 2, 1943);
+      // the Gerhardt mill: red brick, gutted by fire, arched windows, no floors left
+      ruinAt(w, M, { w: 40, d: 18, floors: 4, fh: 3.9, gh: 4.4, dmg: 0.72, mat: 'brick', brickTint: '#7a4a3a', arch: true, bay: 3.6, parapet: 1.4, noSlabs: true, missing: [1], blindAll: false }, -84, -62, Math.PI / 2 - 0.45, 1944);
+      ruinAt(w, M, { w: 16, d: 12, floors: 3, fh: 3.9, gh: 4.4, dmg: 0.8, mat: 'brick', brickTint: '#6e4436', arch: true, parapet: 1, noSlabs: true }, -100, -106, Math.PI / 2 - 0.3, 1945);
+      // the rest of the square: gutted flats, gaps, stumps of walls
+      const others = [
+        [60, -20, -Math.PI / 2 + 0.1, { w: 30, d: 12, floors: 4, dmg: 0.85, mat: 'mixed' }],
+        [70, -62, -Math.PI / 2 + 0.05, { w: 24, d: 12, floors: 3, dmg: 0.9, mat: 'plaster' }],
+        [-70, -110, 0.35, { w: 22, d: 12, floors: 3, dmg: 0.85, mat: 'plaster' }],
+        [40, -150, -0.25, { w: 36, d: 12, floors: 5, dmg: 0.7, mat: 'brick' }],
+        [-110, -150, 0.2, { w: 40, d: 12, floors: 4, dmg: 0.8, mat: 'mixed' }],
+        [95, -120, -0.6, { w: 30, d: 12, floors: 4, dmg: 0.9, mat: 'plaster' }],
+      ];
+      others.forEach(([x, z, f, o], i) => ruinAt(w, M, Object.assign({ fh: 3.3, gh: 3.8, tint: ['#9a9282', '#a8a090', '#8c867a'][i % 3], brickTint: ['#8a5e4c', '#7a5444'][i % 2], parapet: 0.9, ground: 'shop', missing: i % 2 ? [1, 2] : [1] }, o), x, z, f, 2000 + i * 17));
+      W3.ruinSkyline(w, { seed: 77, z0: -230, z1: -520, n: 36, chimneys: 2, color: '#2a2826' });
+      // rubble spilling from the walls, heaps across the square
+      const heaps = [{ x: -10, z: -112, r: 7, h: 2.2, n: 90 }, { x: 14, z: -100, r: 6, h: 1.8, n: 70 }, { x: -58, z: -52, r: 8, h: 2.6, n: 90 }, { x: 52, z: -36, r: 7, h: 2.4, n: 80 }, { x: 34, z: -80, r: 5, h: 1.4, n: 50 }, { x: -44, z: -88, r: 6, h: 1.6, n: 60 }];
+      W3.rubbleHeaps(w, heaps);
+      W3.debris(w, { seed: 9, x0: -45, x1: 45, z0: -112, z1: -62, near: craters.filter((c) => c.z < -62).slice(0, 14), stone: '#3e3832', kinds: { stones: 360, planks: 18, crates: 1, cans: 3, drums: 2, helmets: 4, shells: 24 } });
+      // a knocked-out Panzer in a crater in the middle of the square
+      const tk = W3.tank('panzer', '#23211e');
+      const ty = w.height(-8, -80);
+      tk.position.set(-8, ty + 0.1, -80);
+      tk.rotation.set(0.1, 2.3, -0.07);
+      w.scene.add(tk);
+      ctx.smokes.push({ x: -8, y: ty + 2, z: -80, size: 4, rise: 40, life: 12, dark: 0.12, lit: 0.3, alpha: 0.5, spread: 0.8, wind: [2, -1] });
+      ctx.fires.push({ x: -8.3, y: ty + 1.7, z: -79.5, size: 1.1, inten: 0.6, light: 600 });
+      // fires smouldering inside the gutted shells
+      for (const [x, z, s] of [[-64, -44, 2.5], [-80, -60, 3], [66, -40, 2.2], [48, -150, 3.5], [-100, -150, 4]]) {
+        ctx.fires.push({ x, y: w.height(x, z) + 1, z, size: s, inten: 0.6 });
+        ctx.smokes.push({ x, y: w.height(x, z) + 6, z, size: 10, rise: 70, life: 16, dark: 0.08, lit: 0.6, alpha: 0.45, spread: 1.5, wind: [3, -1] });
+      }
+      // one faint glow in a cellar window: the defenders
+      const cw = pavlov.mtx;
+      const cp = new T.Vector3(16, 0.55, 0.12).applyMatrix4(cw);
+      const glowM = new T.Mesh(new T.PlaneGeometry(1.2, 0.5), new T.MeshBasicMaterial({ color: '#ff9a48' }));
+      glowM.position.copy(cp);
+      glowM.rotation.y = -0.32;
+      w.scene.add(glowM);
+      pointLight(w, { x: cp.x + 0.6, y: 0.9, z: cp.z + 1.4, col: '#ff9a50', power: 30, water: false });
+      W3.particles(w, { count: 1, tex: 'glow', additive: true, order: 14, fn: (i, t, out) => { out.x = cp.x; out.y = cp.y; out.z = cp.z + 0.2; out.w = out.h = 2.4; const f = 0.85 + 0.15 * Math.sin(t * 7.3) * Math.sin(t * 3.1); out.r = 0.55 * f; out.g = 0.28 * f; out.b = 0.08 * f; out.a = 1; } });
+      // flares hanging over the square; tracer across it both ways
+      ctx.flares.push({ t0: -6, x: -20, y0: 125, z: -70, fall: 1.8, life: 45, size: 0.8 }, { t0: d * 0.45, x: 40, y0: 140, z: -150, fall: 1.8, life: 45, size: 0.8 });
+      for (let k = 0; k < 5; k++) ctx.trs.push({ from: [-120 - k * 10, 4 + k * 2, -60 - k * 20], to: [-10 + k * 8, 6 + k * 2.5, -118 + k * 3], speed: 520, rate: 9, color: k % 2 ? '#ffd070' : '#ff8050', burst: [0.7, 2.4], phase: k * 1.1, len: 14, width: 0.9 });
+      for (let k = 0; k < 3; k++) ctx.trs.push({ from: [-6 + k * 10, 9 + k * 3, -118], to: [-120, 6, -40 - k * 20], speed: 520, rate: 10, color: '#b0ff8a', burst: [0.6, 3], phase: 1.5 + k, len: 14, width: 0.9 });
+      haze(w, { count: 18, x0: -120, x1: 120, z0: -130, z1: -60, y: 0, size: 26, lift: 0.25, alpha: 0.16, col: '#4a4448', wind: 1.2 });
+      camKeys(w, [{ t: 0, p: [-30, 3.4, -40], l: [-6, 7, -120], fov: 44 }, { t: 1, p: [-27, 3.2, -46], l: [-4, 7.5, -120], fov: 42 }], { hand: 0.4 });
+      return finish(ctx, { flarePower: 3e4, flareLights: 2 });
     },
   });
   CITY('1944-01#1', {
@@ -7950,30 +8340,46 @@
   }
   CITY('1944-09#1', {
     grade: 'dusk',
-    gradeO: { exposure: 1.06, contrast: 1.12, sat: 0.5 },
+    gradeO: { exposure: 1.08, contrast: 1.12, sat: 0.52 },
     make(C) {
       const d = C.dur;
-      const ctx = cityCtx(C, 'dusk', { sun: [-0.45, 0.16, 0.85], key: 2.3, keyCol: '#ffb88a', hemi: 1.5, hemiS: '#6a6478', hemiG: '#3a3432', sky: { hor: '#c08a6a', mid: '#5a5462', zen: '#20283a', cloud: 0.45, sunAmt: 0.6, disc: 0 }, fog: '#6a5e5a', fogD: 0.0012 }, { fov: 40 });
+      const ctx = cityCtx(C, 'dusk', { sun: [-0.85, 0.12, 0.35], key: 2.2, keyCol: '#ffb88a', hemi: 1.35, hemiS: '#6a6478', hemiG: '#3a3432', sky: { hor: '#c08a6a', mid: '#5a5462', zen: '#20283a', cloud: 0.45, sunAmt: 0.6, disc: 0 }, fog: '#6a5e5a', fogD: 0.0014 }, { fov: 40 });
       const w = ctx.world;
-      land(w, { h: () => 0, size: 3000, seg: 30, center: [0, -600], veg: '#4a4a46', veg2: '#52524c', sand: '#4e4e48', rock: '#4a4a46', beach: -10 });
-      const K = Arch(w);
-      terrace(K, -90, 90, -30, {});
-      terrace(K, -90, 90, -75, { col: '#6e5040' });
-      for (let x = -90; x < 90; x += 5.6) K.box('brick', 0.3, 1, 5.6, x, 0, -24, 0, '#5a4034');
-      for (let k = 0; k < 6; k++) K.cyl('lead', 0.08, 0.1, 5, -60 + k * 24, 0, -21, 6, '#2a2a28');
-      K.flush();
-      W3.trees(w, { kind: 'broadleaf', count: 6, seed: 3, x0: -70, x1: 70, z0: -22, z1: -20, scale: 0.8, density: 1, cam: [0, 2, 10] });
-      // no siren, no warning: the flash behind the terrace, the dust climbing
-      const tV = d * 0.55, vx = 20, vz = -110;
+      land(w, { h: () => -0.02, size: 3000, seg: 30, center: [0, -600], veg: '#3a3c34', veg2: '#40423a', sand: '#3e3e38', rock: '#3a3c34', beach: -10 });
+      const S3 = NF.STREET3D;
+      const width = 10, walk = 6.2;
+      if (S3 && S3.street && S3.materials) {
+        const M = S3.materials({});
+        // a Chiswick street of brick terraces: stucco ground floors, sash windows, chimney stacks
+        S3.street(w, M, { city: 'london', width, walk, z0: 70, z1: -150, seed: 31, lit: 0.05, dawn: true, lamps: true, lampsOn: false, lampGap: 26, shops: false });
+        // front gardens: a strip of earth and privet behind a low brick wall with piers on each side
+        const K = Arch(w);
+        for (const sd of [-1, 1]) {
+          const xw = sd * (width / 2 + 2.9);
+          K.box('brick', 0.32, 0.85, 220, xw, 0.16, -40, 0, '#6a4838');
+          K.box('stone', 0.44, 0.1, 220, xw, 1.01, -40, 0, '#a8a296');
+          for (let z = 68; z > -150; z -= 5.8) {
+            K.box('brick', 0.5, 1.15, 0.5, xw, 0.16, z, 0, '#5e4032');
+            K.box('stone', 0.6, 0.1, 0.6, xw, 1.31, z, 0, '#a8a296');
+          }
+          K.box('mud', 3, 0.2, 220, sd * (width / 2 + 4.7), 0.12, -40, 0, '#2e2a22');
+        }
+        K.flush();
+        W3.trees(w, { kind: 'broadleaf', count: 70, seed: 5, x0: width / 2 + 3.4, x1: width / 2 + 5.8, z0: -150, z1: 70, scale: 0.16, density: 1, cam: [-6, 1.7, 8] });
+        W3.trees(w, { kind: 'broadleaf', count: 70, seed: 6, x0: -width / 2 - 5.8, x1: -width / 2 - 3.4, z0: -150, z1: 70, scale: 0.16, density: 1, cam: [-6, 1.7, 8] });
+        W3.trees(w, { kind: 'broadleaf', count: 5, seed: 9, x0: width / 2 + 0.4, x1: width / 2 + 1.2, z0: -110, z1: 40, scale: 0.8, density: 1, cam: [-6, 1.7, 8] });
+      }
+      // no siren, no warning: the flash behind the roofs, the dust climbing
+      const tV = d * 0.55, vx = 55, vz = -150;
       ctx.booms.push({ t: tV, x: vx, y: 6, z: vz, size: 45, smoke: 1, flash: 1.2, rise: 12, life: 22 });
-      ctx.plumes.push({ x: vx, y: 0, z: vz, h: 260, w0: 30, w1: 180, bend: [60, -20], alpha: 0.95, pow: 0.55, k: (t) => sstep(tV, tV + 0.5, t), grow: (t) => sstep(tV, tV + 5, t) });
-      ctx.smokes.push({ x: vx, y: 4, z: vz, size: 30, rise: 60, life: 12, dark: 0.35, lit: 0.1, alpha: 0.75, spread: 3, t0: tV, k: (t) => (t > tV ? 1 : 0), wind: [2, 1], grow: 3 });
+      ctx.plumes.push({ x: vx, y: 0, z: vz, h: 260, w0: 30, w1: 180, bend: [40, -30], alpha: 0.95, pow: 0.55, k: (t) => sstep(tV, tV + 0.5, t), grow: (t) => sstep(tV, tV + 5, t) });
+      ctx.smokes.push({ x: vx, y: 4, z: vz, size: 30, rise: 60, life: 12, dark: 0.35, lit: 0.1, alpha: 0.75, spread: 3, t0: tV, k: (t) => (t > tV ? 1 : 0), wind: [1, -1], grow: 3 });
       for (let i = 0; i < 40; i++) {
         const a = hh(i) * TAU, sp = 12 + hh(i * 3) * 25;
         ctx.trs.push({ from: [vx, 8, vz], dir: [Math.cos(a) * 0.6, 0.8, Math.sin(a) * 0.6], speed: sp * 3, rate: 0.12, color: '#3a3430', len: 1.2, width: 0.8, life: 3, burst: [0.1, 99], phase: -tV + 99, spread: 0.5, bright: 0.4, drop: true });
       }
-      if (W3.peopleReady && W3.peopleReady()) walkers(ctx, [TRC('walk', 1, 0), TRC('walk', 0, 1)], [{ x: -20, z: -14, heading: Math.PI / 2, speed: 1.1, v: 0 }, { x: 30, z: -12, heading: -Math.PI / 2, speed: 1.2, v: 1 }]);
-      camKeys(w, [{ t: 0, p: [-8, 1.7, 10], l: [10, 10, -60], fov: 40 }, { t: 1, p: [-8, 1.7, 8], l: [12, 16, -60], fov: 40 }], { hand: 0.4 });
+      if (W3.peopleReady && W3.peopleReady()) walkers(ctx, [TRC('walk', 1, 0), TRC('walk', 0, 1)], [{ x: -width / 2 - 1.2, z: -30, heading: Math.PI, speed: 1.1, v: 0 }, { x: width / 2 + 1.4, z: -46, heading: 0, speed: 1.2, v: 1 }]);
+      camKeys(w, [{ t: 0, p: [-3.6, 1.6, 26], l: [12, 11, -90], fov: 44 }, { t: 1, p: [-3.6, 1.6, 22], l: [14, 15, -90], fov: 44 }], { hand: 0.4 });
       return finish(ctx, { plumeCol: { dark: '#3a3430', lit: '#8a7a6a', amb: '#4a4442' } });
     },
   });
@@ -8043,6 +8449,866 @@
       return finish(ctx, { flarePower: 8e4, flareLights: 2 });
     },
   });
+
+  /* ---------------------------------------------------------------- ruined cities (battle-kit shells) */
+  /* place a W3.ruinShell (facade on local z = 0 facing +z, footprint x 0..w, z -d..0) with a matrix */
+  function addRuin(world, sh, mtx, M) {
+    for (const k of ['brick', 'plaster', 'concrete', 'stone', 'wood', 'steel']) {
+      if (!sh[k] || !sh[k].length) continue;
+      const g = W3.mergeGeos(sh[k].map((q) => q.applyMatrix4(mtx)));
+      const m = new T.Mesh(g, M[k]);
+      m.castShadow = m.receiveShadow = true;
+      world.scene.add(m);
+    }
+  }
+  /* a shell standing at (x, z), facade facing angle `face` (radians, 0 = +z); returns the facade's
+     world-space frame {mtx, along [dx,dz], normal [nx,nz], sh} */
+  function ruinAt(world, M, o, x, z, face, seed) {
+    const sh = W3.ruinShell(o, seed);
+    const y = world.height ? world.height(x, z) - 0.3 : 0;
+    const mtx = new T.Matrix4().makeRotationY(face).setPosition(x, y, z);
+    // windows first (the geometry is transformed in place by addRuin)
+    const wins = sh.windows.map((q) => new T.Vector3(q.x, q.y, 0.05).applyMatrix4(mtx));
+    addRuin(world, sh, mtx, M);
+    return { mtx, sh, wins, along: [Math.cos(face), -Math.sin(face)], normal: [Math.sin(face), Math.cos(face)], h: sh.height };
+  }
+
+  /* bake a group of STREET3D buildings into one mesh per material (instanced glass kept as is) */
+  function bakeGroup(world, group) {
+    group.updateMatrixWorld(true);
+    const byMat = new Map(), keep = [];
+    group.traverse((m) => {
+      if (!m.isMesh) return;
+      if (m.isInstancedMesh || (m.material && m.material.map && m.material.map.isCanvasTexture && !m.material.vertexColors)) {
+        keep.push(m);
+        return;
+      }
+      const geo = m.geometry.clone().applyMatrix4(m.matrixWorld);
+      if (!byMat.has(m.material)) byMat.set(m.material, []);
+      byMat.get(m.material).push(geo);
+    });
+    for (const [mat, list] of byMat) {
+      const mesh = new T.Mesh(W3.mergeGeos(list), mat);
+      mesh.castShadow = mesh.receiveShadow = true;
+      world.scene.add(mesh);
+    }
+    for (const m of keep) {
+      const mw = m.matrixWorld.clone();
+      m.removeFromParent();
+      mw.decompose(m.position, m.quaternion, m.scale);
+      world.scene.add(m);
+    }
+  }
+  /* a STREET3D street (along -z) placed at x0 and rotated by ry about its origin, baked */
+  function streetAt(world, M, o, x0, z0, ry) {
+    const S3 = NF.STREET3D;
+    const g = new T.Group();
+    const res = S3.street({ scene: g }, M, o);
+    g.position.set(x0 || 0, o.y || 0, z0 || 0);
+    g.rotation.y = ry || 0;
+    bakeGroup(world, g);
+    return res;
+  }
+
+  /* dark glass for STREET3D buildings made outside street() */
+  function glassOf(world, M, bs) {
+    const list = [];
+    for (const b of bs) {
+      b.updateMatrixWorld(true);
+      for (const wn of b.userData.windows) {
+        if (wn.broken) continue;
+        list.push(new T.Matrix4().makeTranslation(wn.x, wn.y, wn.z).premultiply(b.matrixWorld).multiply(new T.Matrix4().makeScale(wn.w, wn.h, 1)));
+      }
+    }
+    if (!list.length) return null;
+    const im = new T.InstancedMesh(new T.PlaneGeometry(1, 1), M.glass, list.length);
+    list.forEach((m, i) => im.setMatrixAt(i, m));
+    im.receiveShadow = true;
+    world.scene.add(im);
+    return im;
+  }
+  /* the windows of a STREET3D building in world space: [{p, n, w, h, floor, shop}] */
+  function winsOf(b) {
+    b.updateMatrixWorld(true);
+    const nm = new T.Matrix3().getNormalMatrix(b.matrixWorld);
+    return b.userData.windows.map((wn) => ({ p: new T.Vector3(wn.x, wn.y, wn.z).applyMatrix4(b.matrixWorld), n: new T.Vector3(0, 0, 1).applyMatrix3(nm).normalize(), w: wn.w, h: wn.h, floor: wn.floor || 0, shop: !!wn.shop }));
+  }
+  /* fire inside a building: glowing panes that flicker (some rooms dark), flames licking out of a
+     few windows, smoke rolling up the facade. wins from winsOf; o.k(t) 0..1 */
+  function windowFires(ctx, wins, o = {}) {
+    const w = ctx.world;
+    if (!wins.length) return;
+    const mat = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, blending: T.AdditiveBlending, depthWrite: false });
+    const im = new T.InstancedMesh(new T.PlaneGeometry(1, 1), mat, wins.length);
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), z = new T.Vector3(0, 0, 1);
+    const seed = o.seed || 0;
+    wins.forEach((wn, i) => {
+      q.setFromUnitVectors(z, wn.n);
+      m4.compose(wn.p.clone().addScaledVector(wn.n, 0.04), q, new T.Vector3(wn.w, wn.h, 1));
+      im.setMatrixAt(i, m4);
+      const r = hh(i * 3.7 + seed);
+      const v = r < (o.dark == null ? 0.3 : o.dark) ? 0.06 : 0.45 + hh(i * 5.1 + seed) * 0.55;
+      c.setRGB(1.0 * v, 0.38 * v, 0.1 * v);
+      im.setColorAt(i, c);
+    });
+    im.renderOrder = 8;
+    w.scene.add(im);
+    const k = o.k || (() => 1);
+    w.on((t) => {
+      const fl = 0.82 + 0.18 * Math.sin(t * 7.3 + seed) * Math.sin(t * 4.1 + 1 + seed);
+      mat.opacity = clamp(k(t)) * fl * (o.glow || 1.2);
+    });
+    const flameK = o.flameK == null ? 0.25 : o.flameK;
+    wins.forEach((wn, i) => {
+      if (hh(i * 5.3 + seed * 1.7) > flameK) return;
+      const p = wn.p.clone().addScaledVector(wn.n, 0.5);
+      ctx.fires.push({ x: p.x, y: p.y + wn.h * 0.25, z: p.z, size: (o.size || 1.5) * (0.7 + hh(i * 9.1) * 0.6), k: o.k, inten: 0.85, light: false });
+      if (o.smoke !== false && hh(i * 7.7 + seed) < 0.5) ctx.smokes.push({ x: p.x, y: p.y + wn.h * 0.5, z: p.z, size: 3, rise: 5, life: 7, dark: 0.1, lit: 0.5, alpha: 0.5, k: o.k, wind: [2.5, 0], spread: 1.5 });
+    });
+  }
+
+  /* weathered stone for near foreground masonry: periodic value-noise grain, pits, lichen and moss */
+  const ROCKC = {};
+  function rockMat(o = {}) {
+    const key = (o.tone || 'grey') + (o.res || 512);
+    if (ROCKC[key] && ROCKC[key].__T === T) return ROCKC[key];
+    const S = o.res || 512;
+    const c = mkCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true });
+    const cb = mkCanvas(S, S), gb = cb.getContext('2d', { willReadFrequently: true });
+    const img = g.createImageData(S, S), bim = gb.createImageData(S, S);
+    const D = img.data, B = bim.data;
+    const pn = (x, y, P, sd) => {
+      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+      const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+      const h = (i, j) => hh((((i % P) + P) % P) * 127.1 + (((j % P) + P) % P) * 311.7 + sd);
+      const a = h(ix, iy), b = h(ix + 1, iy), cc = h(ix, iy + 1), d = h(ix + 1, iy + 1);
+      return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v;
+    };
+    const pf = (u, v, f, oct, sd) => {
+      let s = 0, a = 0.5;
+      for (let i = 0; i < oct; i++) {
+        s += a * pn(u * f, v * f, f, sd + i * 17.3);
+        f *= 2;
+        a *= 0.5;
+      }
+      return s;
+    };
+    const base = o.tone === 'warm' ? [0.64, 0.58, 0.5] : [0.6, 0.6, 0.58];
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const u = x / S, v = y / S;
+        const n1 = pf(u, v, 3, 5, 3.1);
+        const n2 = pf(u, v, 12, 3, 9.7);
+        const li = pf(u, v, 6, 5, 51.3), mo = pf(u, v, 8, 4, 88.1);
+        const cr = 1 - Math.abs(2 * pf(u, v, 4, 4, 23.9) - 1);
+        const gr = hh(x * 1.37 + y * 911.3);
+        let k = 0.78 + (n1 - 0.5) * 0.55 + (n2 - 0.5) * 0.2 + (gr - 0.5) * 0.07;
+        let r = base[0] * k, gg = base[1] * k, b = base[2] * k;
+        const crack = sstep(0.955, 0.985, cr) * sstep(0.45, 0.6, pf(u, v, 3, 2, 71.7));
+        const lk = sstep(0.62, 0.66, li) * (0.55 + 0.45 * gr);
+        r = lerp(r, 0.8, lk);
+        gg = lerp(gg, 0.8, lk);
+        b = lerp(b, 0.72, lk);
+        const mk2 = sstep(0.66, 0.7, mo) * (0.6 + 0.4 * hh(x * 3.1 + y * 7.7)) * 0.85;
+        r = lerp(r, 0.2, mk2);
+        gg = lerp(gg, 0.22, mk2);
+        b = lerp(b, 0.18, mk2);
+        const pit = (gr < 0.004 ? 0.4 : 1) * (1 - crack * 0.6);
+        const i4 = (y * S + x) * 4;
+        D[i4] = clamp(r * pit) * 255;
+        D[i4 + 1] = clamp(gg * pit) * 255;
+        D[i4 + 2] = clamp(b * pit) * 255;
+        D[i4 + 3] = 255;
+        const hgt = clamp(0.55 + (n1 - 0.5) * 0.5 + (n2 - 0.5) * 0.35 + (gr - 0.5) * 0.06 - (gr < 0.004 ? 0.3 : 0) - crack * 0.45 + lk * 0.08);
+        B[i4] = B[i4 + 1] = B[i4 + 2] = hgt * 255;
+        B[i4 + 3] = 255;
+      }
+    g.putImageData(img, 0, 0);
+    gb.putImageData(bim, 0, 0);
+    const map = new T.CanvasTexture(c), bump = new T.CanvasTexture(cb);
+    map.colorSpace = T.SRGBColorSpace;
+    for (const t of [map, bump]) {
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(o.rep || 0.75, o.rep || 0.75);
+      t.anisotropy = 4;
+    }
+    const m = new T.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: o.bump || 3, roughness: 0.94, vertexColors: true });
+    m.__T = T;
+    ROCKC[key] = m;
+    return m;
+  }
+
+  /* Iznik-style glazed tiles for Ottoman-revival façades */
+  let TILEM = null;
+  function tileMat() {
+    if (TILEM && TILEM.__T === T) return TILEM;
+    const S = 256, c = mkCanvas(S, S), g = c.getContext('2d');
+    g.fillStyle = '#1d3f7a';
+    g.fillRect(0, 0, S, S);
+    const cell = 128;
+    for (let cy = 0; cy < 2; cy++)
+      for (let cx = 0; cx < 2; cx++) {
+        const ox = cx * cell + cell / 2, oy = cy * cell + cell / 2;
+        for (const [col, r] of [['#e8e4d8', 36], ['#2a8a9a', 28]])
+          for (const a0 of [0, Math.PI / 4]) {
+            g.save();
+            g.translate(ox, oy);
+            g.rotate(a0);
+            g.fillStyle = col;
+            g.fillRect(-r, -r, 2 * r, 2 * r);
+            g.restore();
+          }
+        g.fillStyle = '#e8e4d8';
+        g.beginPath();
+        g.arc(ox, oy, 15, 0, TAU);
+        g.fill();
+        g.fillStyle = '#a8342a';
+        g.beginPath();
+        g.arc(ox, oy, 8, 0, TAU);
+        g.fill();
+        g.fillStyle = '#3aa0a8';
+        for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          g.beginPath();
+          g.ellipse(ox + dx * 54, oy + dy * 54, 15, 6, Math.atan2(dy, dx), 0, TAU);
+          g.fill();
+        }
+      }
+    g.strokeStyle = 'rgba(230,226,214,0.85)';
+    g.lineWidth = 3;
+    for (let i = 0; i <= 2; i++) {
+      g.beginPath();
+      g.moveTo(i * cell, 0);
+      g.lineTo(i * cell, S);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(0, i * cell);
+      g.lineTo(S, i * cell);
+      g.stroke();
+    }
+    const tex = new T.CanvasTexture(c);
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(1.7, 1.7);
+    tex.anisotropy = 4;
+    const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.32, metalness: 0.05, vertexColors: true });
+    m.__T = T;
+    TILEM = m;
+    return m;
+  }
+  /* a two-centred pointed arch from the left springing point through the apex to the right one */
+  function ptArchPts(s, hs, k, n = 10) {
+    const r = k * s, cL = -s / 2 + r, ta = Math.acos((s / 2 - r) / r);
+    const L = [];
+    for (let i = 0; i <= n; i++) {
+      const th = Math.PI + (ta - Math.PI) * (i / n);
+      L.push([cL + r * Math.cos(th), hs + r * Math.sin(th)]);
+    }
+    return L.concat(L.slice(0, -1).reverse().map(([x, y]) => [-x, y]));
+  }
+  function ptShape(s, hs, k, pad = 0, y0 = 0) {
+    const sh = new T.Shape();
+    sh.moveTo(-s / 2 - pad, y0 - pad);
+    for (const [x, y] of ptArchPts(s + pad * 2, hs, k)) sh.lineTo(x, y);
+    sh.lineTo(s / 2 + pad, y0 - pad);
+    sh.closePath();
+    return sh;
+  }
+  function ptPath(s, hs, k, y0 = 0) {
+    const p = new T.Path();
+    p.moveTo(-s / 2, y0);
+    for (const [x, y] of ptArchPts(s, hs, k)) p.lineTo(x, y);
+    p.lineTo(s / 2, y0);
+    p.closePath();
+    return p;
+  }
+  /* the second Grand National Assembly, Ankara (Vedat Tek, 1924): two storeys of dressed andesite,
+     pointed-arch windows with tile lunettes, a raised entrance loggia of three pointed arches up a
+     flight of steps, a hipped tiled roof on wide bracketed eaves. Centred on (X, Z), front facing +z */
+  function assembly24(w, M, X, Y, Z) {
+    const K = Arch(w);
+    const W = 52, D = 20, P = 1.3, GH = 5.4, UH = 4.6, PR = 5, CW = 16;
+    const yT = Y + P + GH + UH;
+    const ST = '#c9b29a', ST2 = '#b49c84', DK = '#8e7c6a', WD = '#4a3628', FR = '#2c2620';
+    const fz = Z + D / 2, pz = fz + PR;
+    // plinth, walls, string course, cornice, pilasters
+    K.box('stone', W + 0.3, P, D + 0.3, X, Y, Z, 0, DK);
+    K.box('stone', W, GH + UH, D, X, Y + P, Z, 0, ST);
+    K.box('stone', W + 0.24, 0.34, D + 0.24, X, Y + P + GH - 0.12, Z, 0, ST2);
+    K.box('stone', W + 0.5, 0.42, D + 0.5, X, yT - 0.42, Z, 0, ST2);
+    for (const sx of [-1, 1]) {
+      K.box('stone', 1.3, GH + UH - 0.4, 0.22, X + sx * (W / 2 - 0.65), Y + P, fz + 0.1, 0, ST2);
+      K.box('stone', 0.22, GH + UH - 0.4, 1.3, X + sx * (W / 2 + 0.1), Y + P, fz - 0.65, 0, ST2);
+      K.box('stone', 0.22, GH + UH - 0.4, 1.3, X + sx * (W / 2 + 0.1), Y + P, Z - D / 2 + 0.65, 0, ST2);
+    }
+    // windows: [x, z, face ry] ; ground floor rectangular under a tiled relieving arch, upper floor pointed
+    const faces = [];
+    for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) faces.push([X + sx * (CW / 2 + 2.3 + i * 3.9), fz, 0]);
+    for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) faces.push([X + sx * W / 2, Z - 6.6 + i * 4.4, sx * Math.PI / 2]);
+    const surround = [], glass = [], tiles = [], frames = [], lintels = [];
+    const place = (geo, x, y, z, ry, out) => {
+      geo.rotateY(ry);
+      geo.translate(x, y, z);
+      out.push(geo);
+    };
+    const offs = (x, z, ry, d) => [x + Math.sin(ry) * d, z + Math.cos(ry) * d];
+    for (const [x, z, ry] of faces) {
+      // ground floor
+      let [a, b] = offs(x, z, ry, 0.02);
+      const wy = Y + P + 0.7;
+      place(new T.PlaneGeometry(1.5, 2.5).translate(0, 1.25, 0), a, wy, b, ry, glass);
+      place(new T.BoxGeometry(0.08, 2.5, 0.06).translate(0, 1.25, 0.03), a, wy, b, ry, frames);
+      place(new T.BoxGeometry(1.5, 0.08, 0.06).translate(0, 1.7, 0.03), a, wy, b, ry, frames);
+      const ts = new T.Shape();
+      const ap = ptArchPts(1.9, 2.85, 0.8);
+      ts.moveTo(-0.95, 2.85);
+      for (const [px, py] of ap) ts.lineTo(px, py);
+      ts.closePath();
+      place(new T.ShapeGeometry(ts, 6), a, wy, b, ry, tiles);
+      [a, b] = offs(x, z, ry, 0.0);
+      const ring = ptShape(1.9, 2.85, 0.8, 0.24, 2.6);
+      ring.holes.push(ptPath(1.9, 2.85, 0.8, 2.6));
+      place(new T.ExtrudeGeometry(ring, { depth: 0.14, bevelEnabled: false, curveSegments: 6 }), a, wy, b, ry, surround);
+      place(new T.BoxGeometry(2.1, 0.3, 0.2).translate(0, 2.65, 0.1), a, wy, b, ry, lintels);
+      place(new T.BoxGeometry(1.9, 0.14, 0.3).translate(0, -0.07, 0.15), a, wy, b, ry, lintels);
+      for (const sx of [-1, 1]) place(new T.BoxGeometry(0.2, 2.6, 0.14).translate(sx * 0.85, 1.25, 0.07), a, wy, b, ry, lintels);
+      // upper floor: pointed window, tile lunette
+      const uy = Y + P + GH + 0.75;
+      [a, b] = offs(x, z, ry, 0.02);
+      place(new T.PlaneGeometry(1.5, 2.2).translate(0, 1.1, 0), a, uy, b, ry, glass);
+      place(new T.BoxGeometry(0.08, 2.2, 0.06).translate(0, 1.1, 0.03), a, uy, b, ry, frames);
+      place(new T.BoxGeometry(1.5, 0.08, 0.06).translate(0, 2.2, 0.03), a, uy, b, ry, frames);
+      const ls = new T.Shape();
+      const lp = ptArchPts(1.5, 2.2, 0.8);
+      ls.moveTo(-0.75, 2.2);
+      for (const [px, py] of lp) ls.lineTo(px, py);
+      ls.closePath();
+      place(new T.ShapeGeometry(ls, 6), a, uy, b, ry, tiles);
+      [a, b] = offs(x, z, ry, 0.0);
+      const r2 = ptShape(1.5, 2.2, 0.8, 0.22, 0);
+      r2.holes.push(ptPath(1.5, 2.2, 0.8, 0));
+      place(new T.ExtrudeGeometry(r2, { depth: 0.14, bevelEnabled: false, curveSegments: 6 }), a, uy, b, ry, surround);
+      place(new T.BoxGeometry(1.95, 0.14, 0.3).translate(0, -0.07, 0.15), a, uy, b, ry, lintels);
+    }
+    // the entrance: a projecting bay, open below in three pointed arches on columns
+    const la = new T.Shape();
+    la.moveTo(-CW / 2, 0);
+    la.lineTo(CW / 2, 0);
+    la.lineTo(CW / 2, GH);
+    la.lineTo(-CW / 2, GH);
+    la.closePath();
+    for (const ax of [-5, 0, 5]) {
+      const h = new T.Path();
+      h.moveTo(ax - 1.7, 0);
+      for (const [px, py] of ptArchPts(3.4, 2.7, 0.75)) h.lineTo(ax + px, py);
+      h.lineTo(ax + 1.7, 0);
+      h.closePath();
+      la.holes.push(h);
+    }
+    const lg = new T.ExtrudeGeometry(la, { depth: 0.9, bevelEnabled: false, curveSegments: 8 });
+    lg.translate(X, Y + P, pz - 0.9);
+    K.put('stone', lg, ST);
+    for (const ax of [-5, 0, 5]) {
+      const ring = ptShape(3.4, 2.7, 0.75, 0.3, 0.0);
+      ring.holes.push(ptPath(3.4, 2.7, 0.75, 0.0));
+      const rg = new T.ExtrudeGeometry(ring, { depth: 0.14, bevelEnabled: false, curveSegments: 8 });
+      rg.translate(X + ax, Y + P, pz);
+      K.put('stone', rg, ST2);
+    }
+    for (const cx of [-7.35, -2.5, 2.5, 7.35]) {
+      K.cyl('stone', 0.3, 0.34, 2.5, X + cx, Y + P + 0.3, pz + 0.3, 14, '#d4c0a8');
+      K.box('stone', 0.9, 0.3, 0.9, X + cx, Y + P, pz + 0.3, 0, ST2);
+      K.box('stone', 0.95, 0.4, 0.95, X + cx, Y + P + 2.8, pz + 0.3, 0, ST2);
+    }
+    for (const sx of [-1, 1]) K.box('stone', 0.9, GH, PR, X + sx * (CW / 2 - 0.45), Y + P, fz + PR / 2, 0, ST);
+    K.box('stone', CW, P, PR, X, Y, fz + PR / 2, 0, DK);
+    K.box('stone', CW, UH, PR, X, Y + P + GH, fz + PR / 2, 0, ST);
+    K.box('stone', CW + 0.24, 0.34, PR + 0.24, X, Y + P + GH - 0.12, fz + PR / 2, 0, ST2);
+    K.box('stone', CW + 0.5, 0.42, PR + 0.5, X, yT - 0.42, fz + PR / 2 + 0.12, 0, ST2);
+    // doors in the loggia's back wall, tile panels above them, a tile frieze across the bay
+    for (const ax of [-5, 0, 5]) {
+      K.box('wood', 1.9, 3.3, 0.12, X + ax, Y + P, fz + 0.06, 0, '#3a2618');
+      K.box('stone', 2.4, 0.3, 0.2, X + ax, Y + P + 3.3, fz + 0.1, 0, ST2);
+      tiles.push(new T.PlaneGeometry(2.2, 1.0).translate(X + ax, Y + P + 4.1, fz + 0.03));
+    }
+    tiles.push(new T.PlaneGeometry(CW - 1.2, 0.62).translate(X, Y + P + GH - 0.55, pz + 0.02));
+    tiles.push(new T.PlaneGeometry(CW - 1.2, 0.5).translate(X, yT - 0.8, pz + 0.02));
+    for (const ax of [-5, 0, 5]) {
+      const uy = Y + P + GH + 0.6;
+      glass.push(new T.PlaneGeometry(2.0, 2.3).translate(X + ax, uy + 1.15, pz + 0.02));
+      frames.push(new T.BoxGeometry(0.09, 2.3, 0.06).translate(X + ax, uy + 1.15, pz + 0.05), new T.BoxGeometry(2.0, 0.09, 0.06).translate(X + ax, uy + 2.3, pz + 0.05));
+      const ls = new T.Shape();
+      const lp = ptArchPts(2.0, 2.3, 0.8);
+      ls.moveTo(-1.0, 2.3);
+      for (const [px, py] of lp) ls.lineTo(px, py);
+      ls.closePath();
+      tiles.push(new T.ShapeGeometry(ls, 6).translate(X + ax, uy, pz + 0.02));
+      const r2 = ptShape(2.0, 2.3, 0.8, 0.26, 0);
+      r2.holes.push(ptPath(2.0, 2.3, 0.8, 0));
+      surround.push(new T.ExtrudeGeometry(r2, { depth: 0.14, bevelEnabled: false, curveSegments: 6 }).translate(X + ax, uy, pz));
+      lintels.push(new T.BoxGeometry(2.5, 0.14, 0.34).translate(X + ax, uy - 0.07, pz + 0.17));
+    }
+    // steps and cheek walls, lamps
+    const NS = 8;
+    for (let i = 0; i < NS; i++) K.box('stone', 13, (P * (NS - i)) / NS, 0.42, X, Y, pz + 0.21 + i * 0.42, 0, i % 2 ? '#a8a092' : '#b0a898');
+    for (const sx of [-1, 1]) {
+      K.box('stone', 0.9, P + 0.55, NS * 0.42, X + sx * 6.95, Y, pz + (NS * 0.42) / 2, 0, DK);
+      K.cyl('lead', 0.07, 0.09, 2.6, X + sx * 6.95, Y + P + 0.55, pz + NS * 0.42 - 0.4, 8, '#1a1a1a');
+      K.box('lead', 0.42, 0.62, 0.42, X + sx * 6.95, Y + P + 3.1, pz + NS * 0.42 - 0.4, 0, '#22221e');
+    }
+    // eaves: a deep soffit on carved brackets, the hipped tile roof; the entrance bay under its own hip
+    K.box('wood', W + 3.6, 0.28, D + 3.6, X, yT + 0.3, Z, 0, WD);
+    K.box('wood', CW + 3.6, 0.28, PR + 1.8, X, yT + 0.3, fz + (PR + 1.8) / 2, 0, WD);
+    for (let x = -W / 2 - 1.2; x <= W / 2 + 1.2; x += 1.45) {
+      const inBay = Math.abs(x) < CW / 2 + 1.2;
+      K.box('wood', 0.2, 0.5, 1.7, X + x, yT - 0.2, (inBay ? pz : fz) + 0.85, 0, WD);
+      K.box('wood', 0.2, 0.5, 1.7, X + x, yT - 0.2, Z - D / 2 - 0.85, 0, WD);
+    }
+    for (let z = -D / 2 - 1.2; z <= D / 2 + 1.2; z += 1.45)
+      for (const sx of [-1, 1]) K.box('wood', 1.7, 0.5, 0.2, X + sx * (W / 2 + 0.85), yT - 0.2, Z + z, 0, WD);
+    K.gable('tile', W + 3.0, D + 3.0, 5.4, X, yT + 0.58, Z, 0, '#b8644a', 0.42);
+    K.gable('tile', 12.2, CW + 3.0, 4.6, X, yT + 0.58, fz + 0.4, Math.PI / 2, '#b8644a', 0.5);
+    // flagpole on the roof of the entrance bay
+    K.cyl('lead', 0.06, 0.09, 5.4, X, yT + 3.5, fz + 3.2, 8, '#d8d4cc');
+    const put = (mat, list, col) => {
+      for (const g of list) K.put(mat, g, col);
+    };
+    put('stone', surround, '#d8c6ae');
+    put('stone', lintels, ST2);
+    put('glass', glass, '#ffffff');
+    put('frame', frames, FR);
+    put('izn', tiles, '#ffffff');
+    const glassM = M && M.glass ? M.glass : new T.MeshStandardMaterial({ color: '#1a1e22', roughness: 0.08, metalness: 0.6 });
+    K.flush({ mat: { glass: glassM, izn: tileMat(), frame: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }) } });
+    return { yT, fz, pz, flag: [X, yT + 8.7, fz + 3.2], steps: [X, Y, pz, NS * 0.42, P] };
+  }
+
+  /* kawara: grey fired-clay roof tiles laid in rounded rows (2.4 m per repeat) */
+  let KAWARA = null;
+  function kawaraMat() {
+    if (KAWARA && KAWARA.__T === T) return KAWARA;
+    const S = 512, c = mkCanvas(S, S), g = c.getContext('2d', { willReadFrequently: true });
+    const cb = mkCanvas(S, S), gb = cb.getContext('2d', { willReadFrequently: true });
+    const img = g.createImageData(S, S), bim = gb.createImageData(S, S);
+    const D = img.data, B = bim.data;
+    const cw = 64, rh = 64;
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const col = Math.floor(x / cw), row = Math.floor(y / rh);
+        const u = (x % cw) / cw, v = (y % rh) / rh;
+        // rounded pan: bright crown, dark gutters; the lower lip of each tile throws a shadow
+        const crown = Math.sin(Math.PI * u);
+        const lip = sstep(0.86, 0.98, v);
+        const tone = 0.9 + hh(col * 13.1 + row * 7.7) * 0.16;
+        const gr = hh(x * 3.1 + y * 17.3);
+        let k = (0.62 + 0.38 * Math.pow(crown, 0.7)) * tone * (1 - lip * 0.28) + (gr - 0.5) * 0.05;
+        const i4 = (y * S + x) * 4;
+        D[i4] = clamp(k * 0.78) * 255;
+        D[i4 + 1] = clamp(k * 0.79) * 255;
+        D[i4 + 2] = clamp(k * 0.82) * 255;
+        D[i4 + 3] = 255;
+        const hgt = clamp(0.25 + 0.6 * crown - lip * 0.18 + v * 0.1);
+        B[i4] = B[i4 + 1] = B[i4 + 2] = hgt * 255;
+        B[i4 + 3] = 255;
+      }
+    g.putImageData(img, 0, 0);
+    gb.putImageData(bim, 0, 0);
+    const map = new T.CanvasTexture(c), bump = new T.CanvasTexture(cb);
+    map.colorSpace = T.SRGBColorSpace;
+    for (const t of [map, bump]) {
+      t.wrapS = t.wrapT = T.RepeatWrapping;
+      t.repeat.set(1 / 2.4, 1 / 2.4);
+      t.anisotropy = 4;
+    }
+    const m = new T.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2.5, roughness: 0.78, vertexColors: true });
+    m.__T = T;
+    KAWARA = m;
+    return m;
+  }
+  /* tile courses run down each roof slope: u along the eaves, v down the fall of the roof */
+  function roofUV(meshes) {
+    for (const m of meshes || []) {
+      if (!KAWARA || m.material !== KAWARA) continue;
+      const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+      if (!uv || !n) continue;
+      for (let i = 0; i < p.count; i++) {
+        const ny = n.getY(i);
+        let dx = n.getX(i), dz = n.getZ(i);
+        const l = Math.hypot(dx, dz);
+        if (l < 0.05 || ny < 0.2) continue;
+        dx /= l;
+        dz /= l;
+        const x = p.getX(i), z = p.getZ(i);
+        uv.setXY(i, -x * dz + z * dx, (x * dx + z * dz) / ny);
+      }
+      uv.needsUpdate = true;
+    }
+  }
+  /* a Tokyo house: dark cedar walls, plaster above, a tile skirt round a two-storey house, a hipped,
+     hip-and-gable or gabled kawara roof with deep eaves and a ridge; shoji windows when near */
+  function jHouse(K, x, y, z, ry, w, d, o = {}) {
+    const P = (lx, lz) => [x + Math.cos(ry) * lx + Math.sin(ry) * lz, z - Math.sin(ry) * lx + Math.cos(ry) * lz];
+    const wood = o.wood || '#3e342a', plas = o.plaster || '#aaa292', tile = o.tile || '#8a8c90';
+    const h1 = 2.9;
+    let top = y + h1, tw = w, td = d;
+    K.box('wood', w, h1, d, x, y, z, ry, wood);
+    if (o.two) {
+      // the skirt roof (hisashi) round the ground floor, then the set-back upper storey
+      for (const s of [-1, 1]) {
+        let a, b;
+        [a, b] = P(0, s * (d / 2 + 0.45));
+        const g1 = new T.BoxGeometry(w + 1.1, 0.09, 1.15);
+        g1.rotateX(s * 0.36);
+        g1.rotateY(ry);
+        g1.translate(a, top - 0.05, b);
+        K.put('kawara', g1, tile);
+        [a, b] = P(s * (w / 2 + 0.45), 0);
+        const g2 = new T.BoxGeometry(1.15, 0.09, d + 1.1);
+        g2.rotateZ(-s * 0.36);
+        g2.rotateY(ry);
+        g2.translate(a, top - 0.05, b);
+        K.put('kawara', g2, tile);
+      }
+      tw = w * 0.92;
+      td = d * 0.82;
+      K.box(o.upWood ? 'wood' : 'plaster', tw, 2.6, td, x, top, z, ry, o.upWood ? wood : plas);
+      top += 2.6;
+    }
+    // roof: long side along local x
+    let rw = tw + 1.3, rd = td + 1.5, rr = ry;
+    if (rd > rw) {
+      [rw, rd] = [rd, rw];
+      rr = ry + Math.PI / 2;
+    }
+    const kind = o.roof || 'hip';
+    const hip = kind === 'gable' ? 0 : kind === 'irimoya' ? ((rd + 0.6) / (rw + 0.6)) * 0.55 : (rd + 0.6) / (rw + 0.6);
+    const rh = rd * 0.27;
+    K.gable('kawara', rw, rd, rh, x, top - 0.25, z, rr, tile, Math.min(0.98, hip));
+    // ridge
+    const rl = (rw + 0.6) * (1 - Math.min(0.98, hip)) + 0.3;
+    if (rl > 0.6) {
+      const rg = new T.BoxGeometry(rl, 0.3, 0.34);
+      rg.rotateY(rr);
+      rg.translate(x, top - 0.25 + rh + 0.05, z);
+      K.put('kawara', rg, '#5a5c62');
+      if (kind === 'irimoya')
+        for (const s of [-1, 1]) {
+          // the little gable at each end of a hip-and-gable roof
+          const tri = new T.Shape();
+          const gw = rd * 0.34;
+          tri.moveTo(-gw, 0);
+          tri.lineTo(gw, 0);
+          tri.lineTo(0, rh * 0.36);
+          tri.closePath();
+          const tg = new T.ShapeGeometry(tri);
+          tg.rotateY(Math.PI / 2);
+          tg.translate(s * (rl / 2 - 0.1), top - 0.25 + rh * 0.66, 0);
+          tg.rotateY(rr);
+          tg.translate(x, 0, z);
+          K.put('wood', tg, '#2e2822');
+        }
+    }
+    if (o.near) {
+      // shoji and glass: pale panels with dark frames on the long walls
+      for (const s of [-1, 1])
+        for (let k = 0; k < Math.max(1, Math.floor(w / 2.6)); k++) {
+          const lx = -w / 2 + (k + 0.5) * (w / Math.max(1, Math.floor(w / 2.6)));
+          let a, b;
+          [a, b] = P(lx, s * (d / 2 + 0.02));
+          K.box('plaster', 1.5, 1.1, 0.06, a, y + 1.0, b, ry, hh(x * 0.3 + k + s) < 0.4 ? '#2a2a2c' : '#cfc6b0');
+          K.box('wood', 1.6, 0.07, 0.1, a, y + 2.1, b, ry, '#1e1a16');
+          if (o.two) {
+            [a, b] = P(lx * 0.92, s * (td / 2 + 0.02));
+            K.box('plaster', 1.3, 1.0, 0.06, a, y + h1 + 0.9, b, ry, hh(z * 0.3 + k + s) < 0.5 ? '#26282a' : '#d4ccb6');
+            K.box('wood', 1.5, 0.5, 0.06, a, y + h1 + 0.9, b + 0.0, ry, '#2a221a');
+          }
+        }
+    }
+  }
+  /* shitamachi: lanes of tile-roofed houses, dense near the camera in full detail, instanced far off */
+  function tokyoTown(w, o) {
+    const R = W3.rng(o.seed || 5);
+    const ang = o.ang || 0, ca = Math.cos(ang), sa = Math.sin(ang);
+    const toW = (lx, lz) => [ca * lx + sa * lz, -sa * lx + ca * lz];
+    const cam = o.cam, nearR = o.nearR || 150, farR = o.farR || 900;
+    const K = Arch(w);
+    const far = [];
+    const woods = ['#3e342a', '#4a3e32', '#2e2822', '#443a30', '#36302a'];
+    const plas = ['#aaa292', '#9a9486', '#b4ac9a', '#8e887a'];
+    const tiles = ['#9a9ca0', '#8a8c92', '#7e8086', '#a2a4a8', '#8e9298', '#6e7478', '#7a6a5c', '#94969a'];
+    const lane = 3.4, depth = 10.5;
+    let nNear = 0;
+    for (let gz = -farR; gz < (o.z1 || 40); gz += 2 * depth + lane) {
+      const main = Math.abs(((gz / (2 * depth + lane)) | 0) % 5) === 0;
+      for (const row of [0, 1]) {
+        const lzc = gz + lane / 2 + depth / 2 + row * depth;
+        let lx = -farR - R() * 8;
+        while (lx < farR) {
+          if (Math.abs(((lx + farR) % 120)) < (main ? 9 : 6)) {
+            lx += main ? 9 : 6;
+            continue;
+          }
+          const lw = 5.5 + R() * 5.5;
+          const cx = lx + lw / 2;
+          lx += lw + 0.4 + R() * 0.9;
+          const [x, z] = toW(cx, lzc);
+          const dx = x - cam[0], dz = z - cam[1];
+          const dist = Math.hypot(dx, dz);
+          if (dist > farR) continue;
+          if (o.avoid && o.avoid(x, z, lw / 2 + 5)) continue;
+          if (dist > 12 && Math.abs(Math.atan2(dx, -dz)) > (o.wedge || 1.6)) continue;
+          if (R() < 0.06) continue;
+          const d = depth - 1.2 - R() * 2.5;
+          const zz = z + (row ? -1 : 1) * (depth - d) * 0.5 * ca;
+          const two = R() < (dist < 300 ? 0.45 : 0.4);
+          const tile = tiles[Math.floor(R() * tiles.length)];
+          const wd = woods[Math.floor(R() * woods.length)];
+          const pl = plas[Math.floor(R() * plas.length)];
+          const rk = R();
+          if (dist < nearR) {
+            jHouse(K, x, (o.h ? o.h(x, zz) : 0) - 0.05, zz, ang, lw, d, { two, tile, wood: wd, plaster: pl, roof: rk < 0.5 ? 'hip' : rk < 0.85 ? 'irimoya' : 'gable', near: dist < 55, upWood: R() < 0.4 });
+            nNear++;
+          } else far.push({ x, z: zz, w: lw, d, h: two ? 5.6 : 3.0, tile, wood: two ? pl : wd, rot: ang });
+        }
+      }
+    }
+    roofUV(K.flush({ mat: { kawara: kawaraMat() } }));
+    // far houses: an instanced wall box and an instanced hipped roof
+    if (far.length) {
+      const box = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+      const wm = new T.InstancedMesh(box, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }), far.length);
+      const s = new T.Shape();
+      s.moveTo(-0.5, 0);
+      s.lineTo(0.5, 0);
+      s.lineTo(0, 1);
+      s.closePath();
+      const rg = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false });
+      rg.translate(0, 0, -0.5);
+      rg.rotateY(Math.PI / 2);
+      const p = rg.attributes.position;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.99) p.setX(i, p.getX(i) * 0.45);
+      rg.computeVertexNormals();
+      const rm = new T.InstancedMesh(rg, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 }), far.length);
+      const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), c = new T.Color();
+      far.forEach((b, i) => {
+        const y0 = o.h ? o.h(b.x, b.z) - 0.1 : 0;
+        q.setFromAxisAngle(up, b.rot);
+        m4.compose(new T.Vector3(b.x, y0, b.z), q, new T.Vector3(b.w, b.h, b.d));
+        wm.setMatrixAt(i, m4);
+        wm.setColorAt(i, c.set(b.wood).multiplyScalar(0.7));
+        m4.compose(new T.Vector3(b.x, y0 + b.h - 0.2, b.z), q, new T.Vector3(b.w + 1.3, b.d * 0.3, b.d + 1.5));
+        rm.setMatrixAt(i, m4);
+        rm.setColorAt(i, c.set(b.tile).multiplyScalar(0.5 + hh(i * 3.7) * 0.22));
+      });
+      wm.castShadow = wm.receiveShadow = rm.castShadow = rm.receiveShadow = true;
+      w.scene.add(wm, rm);
+    }
+    return { nNear, nFar: far.length };
+  }
+
+  /* a blizzard: flakes driven almost level by the wind, streaked by their speed, thick near the lens
+     and thinning into a white veil further off */
+  function blizzard(world, o = {}) {
+    const n = o.count || 6000;
+    const c = new T.Color(o.col || '#d8dde6');
+    const wind = o.wind || 11, fall = o.fall || 2.2;
+    const ang = Math.atan2(fall, wind);
+    const near = o.near || 2, far = o.far || 70;
+    W3.particles(world, {
+      count: n,
+      tex: 'spark',
+      order: 20,
+      soft: 0,
+      fn: (i, t, out) => {
+        const cam = world.camera.position;
+        const f = world.camera.getWorldDirection ? null : null;
+        void f;
+        // depth in front of the camera (biased near), lateral spread grows with depth
+        const dz = near + Math.pow(hh(i * 2.2), 1.7) * (far - near);
+        const span = dz * 1.2 + 6;
+        const ox = ((hh(i * 1.1) * 2 - 1) * span + wind * t * (1 + hh(i * 7) * 0.4)) % (span * 2);
+        const px = ((ox + span * 3) % (span * 2)) - span;
+        const h = dz * 0.5 + 4;
+        const oy = ((hh(i * 3.3) * 2 * h - fall * t * (1 + hh(i * 5) * 0.5)) % (2 * h) + 2 * h) % (2 * h) - h;
+        const dir = o.dir || [0, -1];
+        out.x = cam.x + dir[0] * dz - dir[1] * px;
+        out.z = cam.z + dir[1] * dz + dir[0] * px;
+        out.y = cam.y + oy;
+        const sz = (o.size || 0.045) * (0.6 + hh(i * 9) * 0.8);
+        const streak = o.streak || 4;
+        out.w = sz * streak;
+        out.h = sz;
+        const v = (o.bright || 0.7) * (0.55 + 0.45 * hh(i * 13)) * clamp(1.25 - dz / far);
+        out.r = c.r * v;
+        out.g = c.g * v;
+        out.b = c.b * v;
+        out.a = 0.75;
+        out.rot = -ang;
+      },
+    });
+  }
+
+  /* a harvested field seen close: straw stubble in drill rows over dry soil, litter (2 m per repeat) */
+  let STUBBLE = null;
+  function stubbleMat() {
+    if (STUBBLE && STUBBLE.__T === T) return STUBBLE;
+    const S = 512, c = mkCanvas(S, S), g = c.getContext('2d');
+    g.fillStyle = '#8a7a58';
+    g.fillRect(0, 0, S, S);
+    const R = W3.rng(21);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = `rgba(${100 + R() * 40 | 0},${84 + R() * 30 | 0},${56 + R() * 20 | 0},0.5)`;
+      g.fillRect(R() * S, R() * S, 2 + R() * 6, 2 + R() * 6);
+    }
+    for (let row = 0; row < 11; row++) {
+      const y0 = (row + 0.5) * (S / 11);
+      for (let i = 0; i < 260; i++) {
+        const x = R() * S, y = y0 + (R() - 0.5) * 10;
+        const v = 170 + R() * 60;
+        g.fillStyle = `rgba(${v | 0},${v * 0.86 | 0},${v * 0.55 | 0},0.95)`;
+        g.fillRect(x, y, 2 + R() * 2, 2 + R() * 3);
+      }
+    }
+    g.lineWidth = 1.5;
+    for (let i = 0; i < 700; i++) {
+      const x = R() * S, y = R() * S, a = R() * Math.PI, l = 8 + R() * 22;
+      const v = 190 + R() * 50;
+      g.strokeStyle = `rgba(${v | 0},${v * 0.88 | 0},${v * 0.6 | 0},0.8)`;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+      g.stroke();
+    }
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = `rgba(${60 + R() * 30 | 0},${90 + R() * 40 | 0},${40 + R() * 20 | 0},0.7)`;
+      g.beginPath();
+      g.arc(R() * S, R() * S, 2 + R() * 5, 0, TAU);
+      g.fill();
+    }
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.anisotropy = 8;
+    const m = new T.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 1.5, roughness: 1 });
+    m.__T = T;
+    STUBBLE = m;
+    return m;
+  }
+  /* a stook: eight sheaves of wheat stood up in two leaning rows, ears at the top */
+  function stookGeo() {
+    // a sheaf: cut butts splayed at the foot, the band, the ears spread in a loose brush at the top
+    const prof = [[0.001, 0], [0.16, 0.01], [0.13, 0.3], [0.09, 0.5], [0.1, 0.6], [0.2, 0.84], [0.17, 1.0], [0.001, 1.08]].map(([r, y]) => new T.Vector2(r, y));
+    const parts = [];
+    for (let k = 0; k < 10; k++) {
+      const sh = new T.LatheGeometry(prof, 6);
+      const side = k % 2 ? 1 : -1, along = (Math.floor(k / 2) - 2) * 0.22;
+      sh.scale(1, 1.0 + hh(k * 3.1) * 0.15, 0.85);
+      sh.rotateX(-side * (0.3 + hh(k * 7.3) * 0.08));
+      sh.rotateZ((hh(k * 5.3) - 0.5) * 0.18);
+      sh.translate(along + (hh(k * 9.1) - 0.5) * 0.06, 0, side * 0.26);
+      parts.push(sh);
+    }
+    return W3.mergeColor(parts, (i) => ['#a8894e', '#9c804a', '#b39456', '#a48a50', '#94784a'][i % 5]);
+  }
+  /* a field of stooks in rows: [x, z] list; ground from world.height */
+  function stooks(world, list) {
+    const geo = stookGeo();
+    const m = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), list.length);
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    list.forEach(([x, z], i) => {
+      const y = world.height ? world.height(x, z) - 0.05 : 0;
+      q.setFromAxisAngle(up, 0.1 + (hh(i * 7.7) - 0.5) * 0.4);
+      const s = 0.95 + hh(i * 3.9) * 0.15;
+      m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(s, s, s));
+      m.setMatrixAt(i, m4);
+    });
+    m.castShadow = m.receiveShadow = true;
+    world.scene.add(m);
+    return m;
+  }
+
+  /* stooks as crossed cards painted stalk by stalk: straw splayed at the foot, the ears in a brush */
+  let STOOKT = null;
+  function stookTex() {
+    if (STOOKT && STOOKT.__T === T) return STOOKT;
+    const S = 256, c = mkCanvas(S, S), g = c.getContext('2d');
+    const R = W3.rng(17);
+    g.lineCap = 'round';
+    const straw = (x0, y0, x1, y1, w, v) => {
+      g.strokeStyle = `rgb(${v * 0.86 | 0},${v * 0.7 | 0},${v * 0.4 | 0})`;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo((x0 + x1) / 2 + (R() - 0.5) * 8, (y0 + y1) / 2, x1, y1);
+      g.stroke();
+    };
+    // stalks: from a splayed foot up to the waist, then fanning into the heads
+    for (let i = 0; i < 520; i++) {
+      const s = R() * 2 - 1;
+      const xb = 128 + s * 96 + (R() - 0.5) * 10, yb = 250 - R() * 6;
+      const xw = 128 + s * 26 + (R() - 0.5) * 6, yw = 150 + R() * 10;
+      const xt = 128 + s * 48 + (R() - 0.5) * 20, yt = 64 + R() * 30;
+      const shade = 0.55 + 0.45 * (0.5 + 0.5 * s) * 0.8 + R() * 0.2;
+      const v = (150 + R() * 70) * shade;
+      straw(xb, yb, xw, yw, 1.4 + R(), v);
+      straw(xw, yw, xt, yt, 1.2 + R() * 0.8, v * 1.05);
+    }
+    // the band round each sheaf, and the ears: short plump strokes massed at the top
+    g.fillStyle = 'rgba(60,44,24,0.8)';
+    g.fillRect(100, 150, 56, 5);
+    for (let i = 0; i < 420; i++) {
+      const a = R() * Math.PI, r = R();
+      const x = 128 + Math.cos(a) * r * 62, y = 78 - Math.sin(a) * r * 44 + R() * 22;
+      const v = 170 + R() * 70;
+      g.fillStyle = `rgb(${v * 0.88 | 0},${v * 0.74 | 0},${v * 0.42 | 0})`;
+      g.save();
+      g.translate(x, y);
+      g.rotate(-Math.PI / 2 + (x - 128) / 90 + (R() - 0.5) * 0.6);
+      g.beginPath();
+      g.ellipse(0, 0, 6 + R() * 4, 1.8 + R(), 0, 0, TAU);
+      g.fill();
+      g.restore();
+    }
+    // the dark tunnel down the middle
+    const gr = g.createLinearGradient(0, 150, 0, 250);
+    gr.addColorStop(0, 'rgba(40,30,16,0)');
+    gr.addColorStop(1, 'rgba(40,30,16,0.75)');
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(116, 150);
+    g.lineTo(140, 150);
+    g.lineTo(150, 252);
+    g.lineTo(106, 252);
+    g.closePath();
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    t.anisotropy = 4;
+    t.__T = T;
+    STOOKT = t;
+    return t;
+  }
+  function stookCards(world, list) {
+    const tex = stookTex();
+    const a = new T.PlaneGeometry(1.5, 1.5).translate(0, 0.72, 0);
+    const b = a.clone().rotateY(Math.PI / 2).scale(0.8, 1, 1);
+    const geo = W3.mergeGeos([a, b]);
+    const mat = new T.MeshStandardMaterial({ map: tex, alphaTest: 0.45, side: T.DoubleSide, roughness: 1 });
+    const m = new T.InstancedMesh(geo, mat, list.length);
+    m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    list.forEach(([x, z], i) => {
+      const y = world.height ? world.height(x, z) - 0.04 : 0;
+      q.setFromAxisAngle(up, (hh(i * 7.7) - 0.5) * 0.9);
+      const s = 0.9 + hh(i * 3.9) * 0.2;
+      m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(s, s * (0.92 + hh(i * 5.3) * 0.16), s));
+      m.setMatrixAt(i, m4);
+    });
+    m.castShadow = m.receiveShadow = true;
+    world.scene.add(m);
+    return m;
+  }
 
   /* @@END@@ */
 })();
