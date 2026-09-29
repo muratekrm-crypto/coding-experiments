@@ -1584,7 +1584,8 @@
   const SUITS = ['#1c1c20', '#2a2622', '#26282e', '#34302a', '#1e2228', '#3a3632', '#2e2a26', '#44403a'];
   const KNITS = ['#5a4a3a', '#4a4a3c', '#6a5a44', '#3e4448', '#5a3e34', '#4a4034', '#6a6456'];
   const DRESSES = ['#3a2a2e', '#2a3040', '#4a3a30', '#302a36', '#44403a', '#4a2e2a', '#3a4448', '#5a4a52', '#2e3a34'];
-  const LIGHTDRESS = ['#8a8a92', '#9a8a7a', '#7a8a9a', '#a09488', '#8a7a86', '#98a0a4', '#b0aa9c'];
+  // (no pale warm greys: a plain dress in a skin-like tone reads as a bare body)
+  const LIGHTDRESS = ['#6e7e9e', '#7a8c6c', '#9a6c6c', '#5e6e8e', '#8c7c4e', '#6a8a8a', '#8a6a80'];
   const COATS = ['#2e2e34', '#3c362e', '#34383e', '#4a4238', '#2a3038', '#4e463c', '#3a383e', '#56504a', '#3a2e28'];
   /* a person's clothes: kind = suit | shirt | cardigan | coat | work | dress | knit | lightdress |
      wcoat (woman's coat) | whiteshirt | kokumin | monpe | nurse | sailor | army:<nat> */
@@ -1602,7 +1603,8 @@
       case 'suit':
         return Object.assign(P, { tunic: dark, trousers: dark, suit: true, shirt: o.shirtCol || '#d6d0c2', tieCol: pick(['#3a1414', '#1a1a2a', '#2a2a1a', '#4a3a2a', '#141414'], R(5)) });
       case 'shirt':
-        return Object.assign(P, { tunic: pick(['#a8b0b8', '#98a2ac', '#b4b2a8', '#8a929c', '#b8bcc0', '#9a9488'], R(6)), trousers: dark, collarShirt: true, shirt: '#d8d2c4', tie: R(7) < 0.7, tieCol: pick(['#3a1a14', '#2a2a3a', '#4a3a24'], R(8)), belt: R(9) < 0.4 ? '#1a1410' : null });
+        // cool blues and greys: a warm grey shirt under a table lamp reads as bare skin
+        return Object.assign(P, { tunic: pick(['#8e9cb0', '#7e8ca2', '#96a2b2', '#72809a', '#a2acba', '#8894a4'], R(6)), trousers: dark, collarShirt: true, shirt: '#d8d8d4', tie: R(7) < 0.8, tieCol: pick(['#3a1a14', '#2a2a3a', '#4a3a24'], R(8)), belt: R(9) < 0.4 ? '#1a1410' : null });
       case 'whiteshirt':
         return Object.assign(P, { tunic: pick(['#d0d4d6', '#c8ccd0', '#dcdcd6', '#bcc4c8'], R(6)), trousers: pick(['#3a3a3c', '#4a4640', '#2a2a2e', '#5a5448'], R(10)), belt: '#1a1410', collarShirt: true, shirt: '#e0e0dc' });
       case 'cardigan':
@@ -4773,7 +4775,9 @@
     const slots = [
       { x: -0.2, z: -0.7, chair: ['club', fab] },
       { x: -1.45, z: 0.75 },
-      { x: 1.3, z: 1.1 },
+      // (out of the standard lamp's beam: standing in it at arm's length, a dark suit lit from
+      // behind by a bare bulb reads as bare skin)
+      { x: 1.2, z: 0.35 },
       { x: -1.0, z: -1.2 },
       { x: 0.9, z: -1.3 },
       { x: -2.0, z: 0.1 },
@@ -8796,7 +8800,7 @@
     for (const r of world.people3 || []) {
       const hp = r.p.holder.position;
       const dx = hp.x - c.position.x, dz = hp.z - c.position.z;
-      let near = dx * dx + dz * dz < 1.15 * 1.15;
+      let near = dx * dx + dz * dz < 1.4 * 1.4;
       if (!near) {
         const sc = r.q.scale || r.q.s || 1;
         for (const h of _nh) {

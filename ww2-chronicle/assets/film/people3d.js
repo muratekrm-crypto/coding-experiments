@@ -234,10 +234,17 @@
       let d = infl[r];
       const y = B.pos[i * 3 + 1];
       // skirt / coat hem flare for dresses
-      if (A.dress && r === 2 && y > -3.2) d += 0.8 * Math.max(0, Math.min(1, (0.8 - y) / 4));
+      // (with ease at the hips and seat too: region 1, the torso, runs down to the crotch, so the
+      // skirt's top is there; an A-line skirt hangs from the waist, it does not cling to the seat)
+      if (A.dress && r === 2 && y > -3.2) d += 0.8 * Math.max(0, Math.min(1, (0.8 - y) / 4)) + 0.3 * Math.max(0, Math.min(1, (0.9 - y) / 1.3));
+      if (A.dress && r === 1 && y < 1.4) d += 0.34 * Math.max(0, Math.min(1, (1.4 - y) / 1.6));
       if (A.coat && r === 2 && y > -3.9) d += 0.34 * Math.max(0, Math.min(1, (0.8 - y) / 4.7));
+      // a suit jacket's skirts hang over the hips and the seat (the trousers alone cling like skin)
+      const jacket = A.suit && !A.coat && r === 2 && y > -2.05;
+      if (jacket) d += 0.2 * Math.max(0, Math.min(1, (0.5 - y) / 2.4));
+      if (A.suit && !A.coat && r === 1 && y < 1.2) d += 0.14 * Math.max(0, Math.min(1, (1.2 - y) / 1.6));
       for (let k = 0; k < 3; k++) P[i * 3 + k] = (pr.sPos[i * 3 + k] + pr.sNrm[i * 3 + k] * d) * 0.105; // dm -> m, ~1.75 m tall
-      const c = A.coat && r === 2 && y > -3.9 ? cols[1] : cols[r];
+      const c = (A.coat && r === 2 && y > -3.9) || jacket ? cols[1] : cols[r];
       const v = (0.9 + 0.2 * W3.hash(i * 1.7)) * pr.ao[i];
       _fc.r = c.r * v;
       _fc.g = c.g * v;
