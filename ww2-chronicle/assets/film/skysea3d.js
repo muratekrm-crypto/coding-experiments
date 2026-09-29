@@ -3186,14 +3186,15 @@
       w.scene.add(shield);
       if (W3.peopleReady()) W3.people(w, 'civ', 'stand', [{ x: 3.2, z: -4.2, heading: Math.PI + 0.2, speed: 0 }], { pal: { tunic: '#23252a', trousers: '#23252a', boots: '#0e0e0e', skin: '#c49a80', helmet: 'kepi', helmetCol: '#1e2024' }, rifle: false, pack: false });
       const [blu] = ships(ctx, [{ type: 'hipper', x: -520, z: -320, hd: 0.02, speed: 4.2, sink: { t0: d * 0.4, dur: d * 1.4, roll: 0.55, depth: 4, ease: 'lin' } }]);
-      const flashes = [0.2, 0.26, 0.5].map((f) => f * d);
-      for (const tf of flashes) ctx.guns.push({ t: tf, at: () => [-7 - Math.sin(0.25) * 11, 23.3, -4 - Math.cos(0.25) * 11], dir: [-0.25, 0.05, -1], size: 14, flash: 0.9 });
+      // the old gun fires beside the camera: a hard flash that must not white out the whole frame
+      const flashes = [0.2, 0.26, 0.47].map((f) => f * d);
+      for (const tf of flashes) ctx.guns.push({ t: tf, at: () => [-7 - Math.sin(0.25) * 11, 23.3, -4 - Math.cos(0.25) * 11], dir: [-0.25, 0.05, -1], size: 8, flash: 0.5 });
       ctx.booms.push({ t: d * 0.22, at: onShip(blu, 30, 16, 0), size: 26 }, { t: d * 0.28, at: onShip(blu, -20, 12, 0), size: 22 }, { t: d * 0.52, at: onShip(blu, 5, 6, 10), size: 30 });
       ctx.cols.push({ t: d * 0.62, at: onShip(blu, -40, 0, 12), size: 20, h: 70 });
       fireOn(ctx, blu, 0.15, 14, 0, 9, d * 0.23, { rise: 280, light: true });
       fireOn(ctx, blu, -0.1, 10, 2, 7, d * 0.3, { rise: 200 });
       camKeys(w, [{ t: 0, p: [6, 24.4, 1], l: [-260, 12, -330], fov: 38 }, { t: 1, p: [8, 24.2, 0], l: [-120, 12, -330], fov: 36 }], { hand: 0.6, shake: 1.2 });
-      return finish(ctx, { gunFlash: 0.8 });
+      return finish(ctx, { gunFlash: 0.5 });
     },
   });
   NAV('1940-04#4', {

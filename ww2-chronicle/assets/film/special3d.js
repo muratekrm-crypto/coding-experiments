@@ -522,6 +522,42 @@
     g.userData.chimney = [5.3, 4.1, 0];
     return g;
   }
+  /* what hangs under a carriage body: the underframe and its solebars, queen-post truss rods,
+     battery and brake boxes, the steps at the doors and the buffers at each end */
+  function underframe(g, L, y0, dark) {
+    const addm = (m) => (g.add(m), (m.castShadow = m.receiveShadow = true), m);
+    addm(W3.box(L - 0.2, 0.32, 2.5, dark, 0, y0 - 0.16, 0));
+    for (const s of [-1, 1]) {
+      addm(W3.box(L, 0.22, 0.12, dark, 0, y0 - 0.12, s * 1.3));
+      // truss rods sagging between the bogies
+      const span = L - 6.2;
+      for (const z of [s * 0.9]) {
+        const a = W3.box(span / 2 + 0.2, 0.05, 0.05, dark, -span / 4, y0 - 0.55, z);
+        a.rotation.z = -0.1;
+        addm(a);
+        const b = W3.box(span / 2 + 0.2, 0.05, 0.05, dark, span / 4, y0 - 0.55, z);
+        b.rotation.z = 0.1;
+        addm(b);
+      }
+      // steps under the end doors
+      for (const x of [-L / 2 + 0.6, L / 2 - 0.6]) {
+        addm(W3.box(0.7, 0.05, 0.3, dark, x, y0 - 0.55, s * 1.42));
+        addm(W3.box(0.05, 0.5, 0.3, dark, x - 0.33, y0 - 0.3, s * 1.42));
+        addm(W3.box(0.05, 0.5, 0.3, dark, x + 0.33, y0 - 0.3, s * 1.42));
+      }
+    }
+    // battery and brake-gear boxes between the bogies
+    for (const [x, w] of [[-2.2, 1.6], [0.4, 1.1], [2.6, 1.4]]) addm(W3.box(w, 0.5, 1.4, dark, x, y0 - 0.55, 0));
+    // buffers and headstocks
+    for (const e of [-1, 1]) {
+      addm(W3.box(0.2, 0.4, 2.7, dark, e * (L / 2 + 0.05), y0 - 0.25, 0));
+      for (const z of [-0.85, 0.85]) {
+        const bf = addm(new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.45, 12), dark));
+        bf.rotation.z = Math.PI / 2;
+        bf.position.set(e * (L / 2 + 0.3), y0 - 0.3, z);
+      }
+    }
+  }
   function wagonLits(o = {}) {
     // the Compagnie Internationale des Wagons-Lits dining car: varnished teak, gold letters
     const g = new T.Group();
@@ -563,6 +599,7 @@
         g.add(wh);
       }
     }
+    underframe(g, L, 1.2, dark);
     g.userData.length = L;
     return g;
   }
@@ -590,6 +627,7 @@
         g.add(wh);
       }
     }
+    underframe(g, L, 1.2, dark);
     g.userData.length = L;
     return g;
   }
