@@ -8787,11 +8787,23 @@
   };
   const GRADE3D = { sat: 0.6, contrast: 1.12, bloom: 0.55, thresh: 0.62, exposure: 1.2, ink: 0.1, lift: [0.014, 0.015, 0.02], htint: [0.035, 0.014, -0.016], stint: [-0.008, 0.004, 0.02] };
   // people standing too close to the lens are left out of the shot (and the plate's own subject)
+  // people too close to the lens are hidden: by their feet (a body standing over the camera) and by
+  // their chest and head (a figure leaning or reaching into the frame from a little further off)
+  const _nh = [0.9, 1.3, 1.6];
   function nearHide(world, c) {
     for (const r of world.people3 || []) {
       const hp = r.p.holder.position;
       const dx = hp.x - c.position.x, dz = hp.z - c.position.z;
-      r.p.holder.visible = r.p !== world.hideP && (dx * dx + dz * dz > 1.15 * 1.15 || r.q.keep);
+      let near = dx * dx + dz * dz < 1.15 * 1.15;
+      if (!near) {
+        const sc = r.q.scale || r.q.s || 1;
+        for (const h of _nh) {
+          const dy = hp.y + h * sc - c.position.y;
+          if (dx * dx + dy * dy + dz * dz < 0.75 * 0.75) near = true;
+        }
+      }
+      // (a strict boolean: three.js only skips objects whose visible is exactly false)
+      r.p.holder.visible = r.p !== world.hideP && (!near || !!r.q.keep);
     }
   }
   function camSet(world, sh, e, t) {
