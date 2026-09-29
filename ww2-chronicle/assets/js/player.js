@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'memorial3d', 'conf3d', 'voice3d', 'skysea3d', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'memorial3d', 'conf3d', 'voice3d', 'voice3d_expo', 'skysea3d', 'map', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 
@@ -411,7 +411,20 @@
       const [brief] = await Promise.all([App.json(`data/films/${id}.json`), App.loadEngine()]);
       if (P.ch !== ch) return;
       if (!P.post) P.post = new NF.Post(P.canvas);
-      P.film = new NF.Film(brief, metaFor(ch));
+      const film = new NF.Film(brief, metaFor(ch));
+      // build the sets of the first two scenes while the spinner shows, so the film starts
+      // without a stall (the rest are built at their cuts, in the dip to black)
+      for (const sc of film.scenes.slice(0, 2)) {
+        await new Promise((r) => setTimeout(r, 30));
+        if (P.ch !== ch) return;
+        try {
+          film.render(P.stage || (P.stage = new NF.Stage(960)), P.post, sc.start + sc.dur * 0.3, { lang: App.lang, reduced });
+        } catch (e) {
+          /* the scene draws itself (or its flat fallback) when it plays */
+        }
+      }
+      if (P.ch !== ch) return;
+      P.film = film;
       sizeStage();
       labels();
       P.spin.hidden = true;

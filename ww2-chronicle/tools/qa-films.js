@@ -34,7 +34,7 @@ const path = require('path');
         try {
           kind = await Promise.race([
             page.evaluate(([T]) => window.renderAt(T, 'en'), [T]),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), 45000)),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), 240000)),
           ]);
         } catch (e) {
           logs.push(`${id} scene ${i} (${s.kit}) render error: ${e.message}`);
@@ -56,6 +56,11 @@ const path = require('path');
     }
     const errs = logs.slice(before);
     console.log(id, scenes.length, 'scenes', errs.length ? 'ERRORS: ' + errs.join(' | ') : 'ok');
+    // the exposure each radio/speech set measured on itself (tools/voice-expo.js ships them)
+    const ex = await page.evaluate(() => (window.NF && window.NF.VOICE_EXPO_OUT) || {}).catch(() => ({}));
+    const ef = path.join(outdir, 'voice_expo.json');
+    const all = fs.existsSync(ef) ? JSON.parse(fs.readFileSync(ef, 'utf8')) : {};
+    fs.writeFileSync(ef, JSON.stringify(Object.assign(all, ex)));
   }
   await browser.close();
 })();

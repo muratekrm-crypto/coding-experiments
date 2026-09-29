@@ -41,6 +41,10 @@ const fs = require('fs');
     await page.waitForSelector('[data-play]');
     await page.click('.big-play, [data-play]');
     await page.waitForSelector('#player', { state: 'visible', timeout: 20000 });
+    // the first scenes' sets are built behind the spinner before the film starts
+    const t0 = Date.now();
+    await page.waitForSelector('#pl-spin', { state: 'hidden', timeout: 300000 });
+    console.log('film ready after', Date.now() - t0, 'ms');
     for (const t of [3, 9, 20, 40]) {
       await page.waitForTimeout(t === 3 ? 3000 : 1000);
       // seek directly through the scrub bar state for deterministic frames

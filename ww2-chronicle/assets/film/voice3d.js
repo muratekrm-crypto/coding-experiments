@@ -8902,6 +8902,25 @@
     const R = W3.renderer(), gl = R.getContext();
     const pw = 128, ph = 54, px = new Uint8Array(pw * ph * 4);
     const pools = [world.shots || [], world.react || []];
+    // measured once offline and shipped (voice3d_expo.js): the same numbers, without the renders
+    const C = world.pkey && NF.VOICE_EXPO && NF.VOICE_EXPO[world.pkey];
+    if (C && C.s.length === pools[0].length && C.r.length === pools[1].length) {
+      if (!C.e) world.scene.environment = null;
+      [C.s, C.r].forEach((list, pi) =>
+        list.forEach((v, i) => {
+          if (v && !pools[pi][i].expo) {
+            pools[pi][i].tmx = v[0];
+            pools[pi][i].expo = v[1];
+          }
+        })
+      );
+      const all = pools[0].concat(pools[1]).filter((q) => q.tmx);
+      world.expoMean = all.length ? all.reduce((a, q) => a + q.expo, 0) / all.length : 1.1;
+      world.tmxMean = all.length ? all.reduce((a, q) => a + q.tmx, 0) / all.length : 1;
+      return;
+    }
+    const preset = pools.map((pool) => pool.map((sh) => !!sh.expo));
+    let envKept = 1;
     const meanOf = () => {
       gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, px);
       let s = 0;
@@ -8910,6 +8929,12 @@
     };
     const e0 = R.toneMappingExposure;
     const tmxMax = world.tmxMax || (world.expoMax ? world.expoMax * 1.4 : 4.5);
+    // the lights stand still and every probe is taken at the same moment, so the shadow maps
+    // drawn for the first probe serve all the others (on a software renderer the shadow pass is
+    // most of the cost of these small renders)
+    const sm = R.shadowMap, au = sm.autoUpdate;
+    sm.autoUpdate = false;
+    sm.needsUpdate = true;
     try {
       R.toneMappingExposure = 1;
       // a broken environment map blackens every surface: test it once, drop it if so
@@ -8922,6 +8947,7 @@
         world.render(1.2, pw, ph);
         const without = meanOf();
         if (withEnv >= without * 0.6) world.scene.environment = env;
+        else envKept = 0;
       }
       for (const pool of pools)
         for (const sh of pool) {
@@ -8941,10 +8967,18 @@
         }
     } finally {
       R.toneMappingExposure = e0;
+      sm.autoUpdate = au;
+      sm.needsUpdate = true;
     }
     const all = pools[0].concat(pools[1]).filter((q) => q.tmx);
     world.expoMean = all.length ? all.reduce((a, q) => a + q.expo, 0) / all.length : 1.1;
     world.tmxMean = all.length ? all.reduce((a, q) => a + q.tmx, 0) / all.length : 1;
+    // kept for tools/voice-expo.js, which writes them out for shipping
+    if (world.pkey) {
+      const out = (NF.VOICE_EXPO_OUT = NF.VOICE_EXPO_OUT || {});
+      const r4 = (x) => Math.round(x * 1e4) / 1e4;
+      out[world.pkey] = { e: envKept, s: pools[0].map((q, i) => (preset[0][i] || !q.tmx ? null : [r4(q.tmx), r4(q.expo)])), r: pools[1].map((q, i) => (preset[1][i] || !q.tmx ? null : [r4(q.tmx), r4(q.expo)])) };
+    }
   }
   function wrap(kit, base, TABLE, fallback) {
     return function (scene, film) {
@@ -8980,6 +9014,7 @@
         W3.cached(k2, () => {
           T = W3.T();
           const w = VENUES[spec.v](spec, { scene, film, info3d });
+          w.pkey = k2.replace(/\|\d+(\|alt)?$/, '$1');
           // the same set used for several scenes: its camera set-ups in another order
           if (spec.shotsOrder && w.shots) w.shots = spec.shotsOrder.map((i) => w.shots[i]).filter(Boolean);
           WAVE_T.value = 0;
