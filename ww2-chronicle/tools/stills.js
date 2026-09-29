@@ -27,9 +27,10 @@ const POSTER = {
   await page.goto('http://127.0.0.1:8765/dev/film-test.html?film=test-doc3d.json', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.ready === true, null, { timeout: 90000 });
   const jobs = [];
+  // hero frames: id:scene:fraction[:slot] (slot = the file number, default the argument's place)
   if (hero) args.forEach((a, n) => {
-    const [id, sc, fr] = a.split(':');
-    jobs.push({ id, sc: +sc, fr: +fr, out: `${outDir}/${n + 1}.jpg` });
+    const [id, sc, fr, slot] = a.split(':');
+    jobs.push({ id, sc: +sc, fr: +fr, out: `${outDir}/${slot || n + 1}.jpg` });
   });
   else {
     const ids = args.length ? args : fs.readdirSync('data/films').map((f) => f.replace('.json', '')).sort();
