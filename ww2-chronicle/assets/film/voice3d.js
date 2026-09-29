@@ -5068,13 +5068,14 @@
     const c0 = new T.Mesh(chairGeo('ladder', '#4a3a2a'), mat({ vertexColors: true, roughness: 0.6 }));
     place(world, c0, -2.0, 0.53, Math.PI - 0.5);
     household(world, castL, S);
-    const us = W3.ARMY.us, uniform = (r, o = {}) => Object.assign({ tunic: pick(['#5a4e36', '#62563a', '#544a34'], hh(r * 7)), trousers: '#4e4430', boots: '#1e160e', skin: pick(['#c49a80', '#a8795a', '#9a6a4a', '#b88a6c'], r), hair: '#15110d', belt: '#2e2618', collarShirt: true, shirt: '#5e5238', tie: false }, o);
+    // olive drab, not tan: under the warm bulbs a light khaki reads as bare skin
+    const us = W3.ARMY.us, uniform = (r, o = {}) => Object.assign({ tunic: pick(['#46462e', '#4c4a30', '#42422c'], hh(r * 7)), trousers: '#3a3826', boots: '#1e160e', skin: pick(['#c49a80', '#a8795a', '#9a6a4a', '#b88a6c'], r), hair: '#15110d', belt: '#2a2618', collarShirt: true, shirt: '#50503a', tie: false }, o);
     void us;
     const people = [];
     const spots = [
       [-1.2, 0.9, 'fold'], [-0.5, 0.4, 'pockets'], [-1.4, -0.6, 'chin'], [-0.3, -0.9, 'rest'], [-0.9, 1.6, 'clasp'], [0.1, 1.2, 'fold'],
     ];
-    spots.forEach(([x, z, pose], i) => people.push({ x, z, heading: headTo(x, z, -2.2, -0.1), pal: uniform(hh(i * 3.1), i % 3 ? {} : { tunic: '#6a5c40' }), pose, hat: i % 2 ? 'helmet_uk' : null, hatCol: '#5a5a3e' }));
+    spots.forEach(([x, z, pose], i) => people.push({ x, z, heading: headTo(x, z, -2.2, -0.1), pal: uniform(hh(i * 3.1), i % 3 ? {} : { tunic: '#524e34' }), pose, hat: i % 2 ? 'helmet_uk' : 'sidecap', hatCol: i % 2 ? '#4e4e36' : '#44442e' }));
     for (let k = 0; k < 7; k++) people.push({ x: (k % 2 ? 1 : -1) * (hw - 0.6), z: -16 + k * 3.8, y: 0.45, heading: (k % 2 ? -1 : 1) * Math.PI / 2 + (hh(k) - 0.5) * 0.6, pal: uniform(hh(k * 7.7)), pose: 'huddle', hat: k % 3 ? 'helmet_uk' : null, hatCol: '#5a5a3e' });
     for (let k = 0; k < 4; k++) people.push({ x: 2.6, z: 6 + k * 2.2 - 0.1, y: -0.33, heading: Math.PI, pal: uniform(hh(k * 5.3), { tunic: '#6e6a5a' }), pose: 'lie' });
     for (let k = 0; k < 6; k++) people.push({ x: -0.6 + hh(k) * 2.2, z: -12 - k * 2.5, heading: Math.PI * (hh(k * 3) < 0.5 ? 0 : 1) + (hh(k * 2) - 0.5), pal: uniform(hh(k * 9.1)), pose: pick(['stand', 'fold', 'pockets'], hh(k * 4)), hat: 'helmet_uk', hatCol: '#5a5a3e' });
@@ -5100,7 +5101,8 @@
     world.shakeFn = shake;
     world.shots = cams([
       [[1.6, 1.7, 7.0], [1.4, 1.65, 6.2], [-1.6, 1.1, -1.0], [-1.7, 1.1, -1.4], 42],
-      [[0.6, 1.3, 2.2], [0.45, 1.28, 1.95], [-2.3, 1.0, -0.2], [-2.3, 1.0, -0.25], 38],
+      // from the side: the men round the table in profile, Reyes at the microphone
+      [[0.3, 1.42, -2.1], [0.12, 1.4, -1.8], [-1.6, 1.12, 0.45], [-1.7, 1.1, 0.4], 40],
       [[-2.9, 0.75, -5.5], [-2.8, 0.78, -5.0], [0.2, 1.8, 6], [0.2, 1.8, 7], 44],
     ]);
     world.shots.forEach((q) => (q.shake = 0.03));
@@ -9171,24 +9173,61 @@
           framed = true;
         }
         if (lis) {
-          // a medium shot of one of the people listening: three-quarter front, easing in
+          // a medium shot of one of the people listening: three-quarter front, easing in. The
+          // listener is the one the camera can see clearly (no one else standing in the way).
           const ppl = wv.people3 || [];
-          const subj = wv.listener3 || ppl.find((r) => !r.q.id || /^__p/.test(r.q.id)) || ppl[0];
-          if (subj && subj.q) {
+          const first = wv.listener3 || ppl.find((r) => !r.q.id || /^__p/.test(r.q.id)) || ppl[0];
+          const setup = (subj, kk, sideSel) => {
             const q = subj.q;
             const sit = /sit|lean|hands|back|huddle|phones|seiza/.test((q.custom || '') + (q.pose || ''));
             const sc = q.scale || q.s || 1;
             const head = new T.Vector3(q.x, (q.y || 0) + (sit ? 1.18 : 1.6) * sc, q.z);
             const hd = q.heading || 0, fwd = new T.Vector3(Math.sin(hd), 0, Math.cos(hd));
             const r = new T.Vector3().crossVectors(fwd.clone().negate(), new T.Vector3(0, 1, 0)).normalize();
-            const side = hh((q.x || 0) * 3.1 + (q.z || 0)) < 0.5 ? 1 : -1;
-            const cam = head.clone().addScaledVector(fwd, 2.05 - 0.3 * k).addScaledVector(r, side * 0.75);
+            const side = sideSel || (hh((q.x || 0) * 3.1 + (q.z || 0)) < 0.5 ? 1 : -1);
+            const cam = head.clone().addScaledVector(fwd, 2.05 - 0.3 * kk).addScaledVector(r, side * 0.75);
             cam.y += 0.1;
+            let out = 0;
             if (wv.bounds) {
               const b = wv.bounds, m = 0.25;
-              cam.x = clamp(cam.x, b[0] + m, b[1] - m);
-              cam.z = clamp(cam.z, b[2] + m, b[3] - m);
+              const cx = clamp(cam.x, b[0] + m, b[1] - m), cz = clamp(cam.z, b[2] + m, b[3] - m);
+              out = Math.hypot(cx - cam.x, cz - cam.z);
+              cam.x = cx;
+              cam.z = cz;
             }
+            // anyone nearer than the listener who stands inside the frame blocks the shot, the more
+            // so the more of the frame they cover (a body beside the lens covers a third of it)
+            let occ = 0;
+            const view = head.clone().sub(cam), vd = view.length();
+            view.normalize();
+            const d = new T.Vector3();
+            for (const o of ppl) {
+              if (o === subj || o.p === wv.hideP) continue;
+              const P = o.p.holder.position, osc = o.q.scale || o.q.s || 1;
+              d.set(P.x - cam.x, P.y + 1.15 * osc - cam.y, P.z - cam.z);
+              const dist = d.length();
+              if (dist > vd + 0.2 || dist < 0.05) continue;
+              const ang = Math.acos(clamp(d.dot(view) / dist, -1, 1));
+              const half = Math.atan(0.32 / dist);
+              if (ang < 0.3 + half) occ += dist < 1.6 ? 3 : 1;
+              else if (ang < 0.62 + half && dist < 1.4) occ += 1;
+            }
+            return { head, cam, score: occ * 10 + out * 4 + (subj === first ? 0 : 0.5) + (/lie/.test(q.pose || '') ? 20 : 0) };
+          };
+          let subj = null, S0 = null, side0 = 0;
+          for (const cand of ppl) {
+            if (!cand.q || cand.p === wv.hideP || (wv.speaker3 && cand === wv.speaker3)) continue;
+            for (const sd of [1, -1]) {
+              const su = setup(cand, 0.5, sd);
+              if (!S0 || su.score < S0.score) {
+                S0 = su;
+                subj = cand;
+                side0 = sd;
+              }
+            }
+          }
+          if (subj && subj.q) {
+            const { head, cam } = setup(subj, k, side0);
             const look = head.clone();
             look.y -= 0.16;
             wv.camFn = (tt, c) => {
