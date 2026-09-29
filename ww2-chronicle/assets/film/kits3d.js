@@ -989,8 +989,12 @@
     if (!C.night) world.scene.add(new T.PointLight('#ffffff', 0, 0, 2));
     if (C.night) {
       const fl = [];
-      for (let i = 0; i < 3; i++) fl.push({ t0: -3 + i * (dur / 2.6), x: -50 + R0() * 100, z: -45 - R0() * 55, y0: 62 + R0() * 18, fall: 2.2 });
-      W3.flares(world, fl, { power: S.groundKind === 'snow' ? 3500 : S.groundKind === 'sand' ? 4500 : 7000, lights: 1, halo: 11, haloA: 0.22, core: 2.4, trail: true, fogFade: 0.55, wind: [1.4 * S.dir, 0, -0.4] });
+      // in rain or under a jungle canopy the haze swallows a distant flare: one hangs close over the
+      // near ground and all burn brighter, so the foreground is lit as well as the far field
+      const murk = C.weather === 'rain' || C.env === 'jungle';
+      for (let i = 0; i < 3; i++) fl.push({ t0: -3 + i * (dur / 2.6), x: -50 + R0() * 100, z: murk && i === 1 ? -18 - R0() * 10 : -45 - R0() * 55, y0: murk && i === 1 ? 38 : 62 + R0() * 18, fall: 2.2 });
+      if (murk) fl.push({ t0: -12, x: -20 + R0() * 40, z: -22 - R0() * 12, y0: 58, fall: 1.6 });
+      W3.flares(world, fl, { power: (S.groundKind === 'snow' ? 3500 : S.groundKind === 'sand' ? 4500 : 7000) * (murk ? 1.9 : 1), lights: 1, halo: 11, haloA: 0.22, core: 2.4, trail: true, fogFade: 0.55, wind: [1.4 * S.dir, 0, -0.4] });
     }
     if (lay.barrage) {
       W3.beams(world, [0, 1, 2, 3, 4].map((i) => ({ x: -160 + i * 80, y: 0, z: 60, az: 0.12 * (i - 2), el: 0.42 + 0.06 * (i % 2), sweep: 0.05, speed: 0.08, len: 1600, r: 30, phase: i })), { amount: 0.16, glow: false });
