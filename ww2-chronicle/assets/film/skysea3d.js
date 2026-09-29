@@ -6326,7 +6326,7 @@
       const ctx = airCtx(C, 'day', { sun: [0.45, 0.5, 0.6], key: 2.6, keyCol: '#fff4e6', sky: { zen: '#0e2240', mid: '#2a4668', hor: '#8a9aaa', cloud: 0, cirrus: 0.2, sunAmt: 0.5 }, fog: '#8e9cac', fogD: 0.000028 }, { fov: 40, near: 6 });
       const w = ctx.world;
       const V = 90, H0 = 9000;
-      aerialGround(w, { size: 50000, seg: 40, center: [0, -24000], res: 2048, kind: 'fields', pal: 'japan', seed: 9, fieldsN: 7000, fieldScale: 0.28, woods: 160, towns: [{ u: 0.45, v: 0.55, r: 0.16, n: 30000 }] });
+      aerialGround(w, { size: 50000, seg: 40, center: [0, -24000], res: 1024, kind: 'fields', pal: 'japan', seed: 9, fieldsN: 7000, fieldScale: 0.28, woods: 160, towns: [{ u: 0.45, v: 0.55, r: 0.16, n: 30000 }] });
       const far = new T.Mesh(new T.PlaneGeometry(600000, 600000).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#3e4a44', roughness: 1 }));
       far.position.set(0, -400, 0);
       w.scene.add(far);
