@@ -17,10 +17,31 @@
     if (B3._p) return B3._p;
     base = base == null ? NF.assetBase || '' : base;
     const abs = (p) => new URL(base + p, document.baseURI).href;
+    // a binary file, or (where a host serves no .bin files) the same bytes as base64 text next to it
+    const bin = (p) =>
+      fetch(abs(p))
+        .then((r) => {
+          // a host may answer a missing file with its page instead of a 404
+          if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(String(r.status));
+          return r.arrayBuffer();
+        })
+        .catch(() =>
+          fetch(abs(p + '.b64.txt'))
+            .then((r) => {
+              if (!r.ok) throw new Error(String(r.status));
+              return r.text();
+            })
+            .then((t) => {
+              const s = atob(t.trim());
+              const u = new Uint8Array(s.length);
+              for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+              return u.buffer;
+            })
+        );
     B3._p = Promise.all([
       import(abs('assets/vendor/three.min.mjs')),
       fetch(abs('assets/film/heads/mh.json')).then((r) => r.json()),
-      fetch(abs('assets/film/heads/mh.bin')).then((r) => r.arrayBuffer()),
+      bin('assets/film/heads/mh.bin'),
       new Promise((res) => {
         const im = new Image();
         im.onload = () => res(im);
@@ -28,9 +49,9 @@
         im.src = abs('assets/film/heads/eye.jpg');
       }),
       fetch(abs('assets/film/heads/body.json')).then((r) => r.json()).catch(() => null),
-      fetch(abs('assets/film/heads/body.bin')).then((r) => r.arrayBuffer()).catch(() => null),
+      bin('assets/film/heads/body.bin').catch(() => null),
       fetch(abs('assets/film/heads/body_hi.json')).then((r) => r.json()).catch(() => null),
-      fetch(abs('assets/film/heads/body_hi.bin')).then((r) => r.arrayBuffer()).catch(() => null),
+      bin('assets/film/heads/body_hi.bin').catch(() => null),
     ])
       .then(([mod, meta, buf, eyeImg, bodyMeta, bodyBuf, hiMeta, hiBuf]) => {
         THREE = mod;

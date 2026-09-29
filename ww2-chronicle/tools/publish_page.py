@@ -27,7 +27,7 @@ keep = [re.sub(r'<title>.*?</title>', '<title>Second World War Chronicle</title>
 page = '\n'.join(keep) + '\n' + body.strip() + '\n'
 open(os.path.join(out, 'page.html'), 'w', encoding='utf-8').write(page)
 
-TYPES = {'.bin': 'application/octet-stream', '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png'}
+TYPES = {'.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png'}
 files = []
 for top in ('assets', 'data'):
     for d, _, fs in os.walk(os.path.join(ROOT, top)):
@@ -38,6 +38,13 @@ for top in ('assets', 'data'):
                 continue
             dst = os.path.join(out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if rel.endswith('.bin'):
+                # the host serves no .bin files: the same bytes as base64 text (bust3d.js falls back to it)
+                rel += '.b64.txt'
+                dst += '.b64.txt'
+                open(dst, 'w').write(base64.b64encode(open(p, 'rb').read()).decode())
+                files.append({'path': rel, 'contentType': 'text/plain'})
+                continue
             if rel == os.path.join('assets', 'css', 'fonts.css'):
                 css = open(p, encoding='utf-8').read()
 
