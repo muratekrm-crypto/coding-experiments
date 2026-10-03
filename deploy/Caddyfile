@@ -1,0 +1,29 @@
+# Single public origin for the browser: the API, GraphQL and WebSockets are path-routed to the
+# API service, everything else to the Next.js server. Same-origin keeps cookies first-party.
+{
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	@api path /api/* /graphql /ws /health /ready
+	handle @api {
+		reverse_proxy api:4000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+	log {
+		output stdout
+		format json
+	}
+}

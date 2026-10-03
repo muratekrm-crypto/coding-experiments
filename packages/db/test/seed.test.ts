@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createDb } from '../src/client';
-import { resetDatabase } from '../src/cli/reset';
+import { resetDatabase } from '../src/reset';
 import { Rng } from '../src/seed/random';
 import { seed } from '../src/seed';
 

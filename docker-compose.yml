@@ -1,0 +1,129 @@
+# NEXUS — production-like local stack.
+#   docker compose up --build        → http://localhost:8080
+#   docker compose run --rm seed     → load demo data (owner@nexus.test / nexus-demo-password)
+# Secrets below are development placeholders; override them (e.g. via a .env file next to this
+# compose file or your orchestrator's secret store) for any shared deployment.
+name: nexus
+
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD:-nexus}@postgres:5432/nexus
+  REDIS_URL: redis://redis:6379
+  APP_URL: ${PUBLIC_URL:-http://localhost:8080}
+  API_PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+  JWT_SECRET: ${JWT_SECRET:-compose-dev-jwt-secret-change-me-0123456789abcdef}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+  TRUST_PROXY_HOPS: 1
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+  STORAGE_LOCAL_DIR: /app/storage
+  DEV_ROUTES: 'false'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexus}
+      POSTGRES_DB: nexus
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexus -d nexus']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build: { context: ., dockerfile: deploy/docker/server.Dockerfile }
+    image: nexus-server:local
+    command: ['node', 'dist/migrate.js']
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+
+  seed:
+    image: nexus-server:local
+    profiles: ['tools']
+    command: ['node', 'dist/seed.js', '--size', '${SEED_SIZE:-small}']
+    environment:
+      <<: *app-env
+      NODE_ENV: development
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    image: nexus-server:local
+    command: ['node', '--enable-source-maps', 'dist/main.js']
+    environment: *app-env
+    volumes:
+      - uploads:/app/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4000/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  worker:
+    image: nexus-server:local
+    command: ['node', '--enable-source-maps', 'dist/worker.js']
+    environment: *app-env
+    volumes:
+      - uploads:/app/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4001/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    build: { context: ., dockerfile: deploy/docker/web.Dockerfile }
+    image: nexus-web:local
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:4000
+      API_PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - '${HTTP_PORT:-8080}:80'
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - web
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:

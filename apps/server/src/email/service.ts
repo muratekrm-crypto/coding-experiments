@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import nodemailer, { type Transporter } from 'nodemailer';
 import type { EmailTemplate, Locale } from '@nexus/shared';
 import { schema, type Database, type Executor } from '@nexus/db';
 import type { AfterCommit } from '../context';
@@ -36,6 +37,25 @@ export class ConsoleEmailProvider implements EmailProvider {
   async send(message: { to: string; subject: string }): Promise<{ messageId?: string }> {
     this.logger.info({ to: message.to, subject: message.subject }, 'email (console provider)');
     return {};
+  }
+}
+
+/** SMTP provider (any SMTP relay: SES, Postmark, Mailgun, Mailpit…), configured by SMTP_URL. */
+export class SmtpEmailProvider implements EmailProvider {
+  readonly name = 'smtp';
+  private readonly transport: Transporter;
+  constructor(url: string) {
+    this.transport = nodemailer.createTransport(url);
+  }
+  async send(message: {
+    from: string;
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+  }): Promise<{ messageId?: string }> {
+    const info = await this.transport.sendMail(message);
+    return { messageId: info.messageId };
   }
 }
 

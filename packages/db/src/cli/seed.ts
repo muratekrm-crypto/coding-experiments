@@ -1,6 +1,6 @@
 import { createDb } from '../client';
 import { seed, SEED_SIZES, type SeedSize } from '../seed';
-import { resetDatabase } from './reset';
+import { resetDatabase } from '../reset';
 
 /**
  * Usage: pnpm db:seed [--size small|medium|large] [--reset] [--seed <n>]

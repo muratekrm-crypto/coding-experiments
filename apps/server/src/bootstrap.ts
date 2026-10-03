@@ -6,6 +6,7 @@ import {
   ConsoleEmailProvider,
   DevEmailProvider,
   EmailService,
+  SmtpEmailProvider,
   type EmailProvider,
 } from './email/service';
 import { BullQueueClient, type QueueClient } from './jobs/queues';
@@ -77,7 +78,11 @@ export function createAppContext(
 
   const emailProvider =
     overrides.emailProvider ??
-    (env.EMAIL_PROVIDER === 'console' ? new ConsoleEmailProvider(logger) : new DevEmailProvider());
+    (env.EMAIL_PROVIDER === 'smtp' && env.SMTP_URL
+      ? new SmtpEmailProvider(env.SMTP_URL)
+      : env.EMAIL_PROVIDER === 'console'
+        ? new ConsoleEmailProvider(logger)
+        : new DevEmailProvider());
   const rateLimiter =
     overrides.rateLimiter ??
     (env.RATE_LIMIT_ENABLED
