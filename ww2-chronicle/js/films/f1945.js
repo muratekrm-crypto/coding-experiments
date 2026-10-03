@@ -102,7 +102,7 @@ F["1945-02"] = { shots: [
     sub: [[.05, { en: "Türkiye declares war on Germany and Japan.",
                   tr: "Türkiye, Almanya ve Japonya’ya savaş ilan ediyor." }],
           [.5, { en: "At Yalta, this was made the price of a seat at the founding of the United Nations.",
-                 tr: "Yalta’da bu, Birleşmiş Milletler’in kuruluşunda yer almanın şartı yapılmıştı." }]] }
+                 tr: "Yalta’da bu, Birleşmiş Milletlerin kuruluşunda yer almanın şartı yapılmıştı." }]] }
 ] };
 
 /* ---- MARCH 1945 · Remagen, Tokyo, the Nero Decree, the Rhine crossings ---- */
@@ -193,7 +193,7 @@ F["1945-04"] = { shots: [
     p: { n: 8, room: "palace", mood: "formal", flags: ["us", "uk", "su", "cn", "fr", "tr"] },
     cap: { en: "SAN FRANCISCO · 25 APRIL 1945", tr: "SAN FRANCISCO · 25 NİSAN 1945" },
     sub: [[.05, { en: "Delegates of fifty nations open a conference to found the United Nations.",
-                  tr: "Elli ülkenin delegeleri, Birleşmiş Milletler’i kurmak için toplanıyor." }],
+                  tr: "Elli ülkenin delegeleri, Birleşmiş Milletleri kurmak için toplanıyor." }],
           [.5, { en: "Türkiye is among them. Roosevelt, who planned it, did not live to see it.",
                  tr: "Türkiye de aralarında. Konferansı tasarlayan Roosevelt bu günü göremedi." }]] }
 ] };
@@ -268,8 +268,8 @@ F["1945-06"] = { shots: [
                  tr: "Yaklaşık 12.500 Amerikalı ve 77.000–110.000 Japon askeri öldü." }]] },
   { s: "memorial", d: 10, trans: "dissolve",
     p: { candles: true, stone: true, inscription: { en: "THE CORNERSTONE OF PEACE", tr: "BARIŞIN TEMEL TAŞI" } },
-    sub: [[.04, { en: "Okinawa’s civilians suffer most — 40,000 to 150,000 die, by differing estimates.",
-                  tr: "Okinavalı siviller en ağır bedeli ödüyor; farklı tahminlere göre 40.000 ila 150.000 ölü." }],
+    sub: [[.04, { en: "Okinawa’s civilians suffer most — 100,000 to 150,000 die, by differing estimates.",
+                  tr: "Okinavalı siviller en ağır bedeli ödüyor; farklı tahminlere göre 100.000 ila 150.000 ölü." }],
           [.5, { en: "Today the Cornerstone of Peace bears the names of all who died, of every nation.",
                  tr: "Bugün Barışın Temel Taşı, hangi milletten olursa olsun, bütün ölenlerin adını taşıyor." }]] },
   { s: "march", d: 9, trans: "wipe",

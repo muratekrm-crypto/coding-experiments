@@ -415,7 +415,7 @@
             h: { en: "Rudolf Hess flies to Scotland", tr: "Rudolf Hess İskoçya’ya uçuyor" },
             x: {
               en: "On the evening of 10 May Rudolf Hess, Hitler’s deputy in the Nazi Party, flew a twin-engined fighter alone from Germany to Scotland and parachuted to earth south of Glasgow. He hoped to meet the Duke of Hamilton and, through him, to arrange peace between Britain and Germany. The British held him prisoner for the rest of the war, Berlin announced that he was mentally ill, and at Nuremberg in 1946 he was sentenced to life imprisonment.",
-              tr: "10 Mayıs akşamı Hitler’in Nazi Partisi’ndeki yardımcısı Rudolf Hess, çift motorlu bir avcı uçağıyla tek başına Almanya’dan İskoçya’ya uçtu ve Glasgow’un güneyinde paraşütle yere indi. Hamilton Dükü’yle görüşmeyi ve onun aracılığıyla İngiltere ile Almanya arasında barış sağlamayı umuyordu. İngilizler onu savaş boyunca tutsak tuttu, Berlin akıl hastası olduğunu açıkladı; 1946’da Nürnberg’de ömür boyu hapis cezasına çarptırıldı."
+              tr: "10 Mayıs akşamı Hitler’in Nazi Partisindeki yardımcısı Rudolf Hess, çift motorlu bir avcı uçağıyla tek başına Almanya’dan İskoçya’ya uçtu ve Glasgow’un güneyinde paraşütle yere indi. Hamilton Dükü’yle görüşmeyi ve onun aracılığıyla İngiltere ile Almanya arasında barış sağlamayı umuyordu. İngilizler onu savaş boyunca tutsak tuttu, Berlin akıl hastası olduğunu açıkladı; 1946’da Nürnberg’de ömür boyu hapis cezasına çarptırıldı."
             },
             tags: ["dip"]
           },
@@ -566,7 +566,7 @@
             h: { en: "Factories on the move", tr: "Yola çıkan fabrikalar" },
             x: {
               en: "Through July and the months that followed, the Soviet Union carried out one of the great feats of the war — moving its industry out of the invader’s path. Under an Evacuation Council set up on 24 June, some 1,500 large enterprises were dismantled and loaded onto trains, and millions of workers and their families travelled with them to the Volga, the Urals, Siberia and Central Asia. Machines were often running again within weeks, sometimes in the open air before walls had been built around them.",
-              tr: "Bu ay ve onu izleyen aylar boyunca Sovyetler Birliği savaşın en büyük başarılarından birine imza attı — sanayisini işgalcinin yolundan çekti. 24 Haziran’da kurulan bir Tahliye Kurulu’nun yönetiminde 1.500 kadar büyük işletme sökülüp trenlere yüklendi; milyonlarca işçi ve ailesi de onlarla birlikte Volga’ya, Urallar’a, Sibirya’ya ve Orta Asya’ya taşındı. Makineler çoğu zaman birkaç hafta içinde yeniden çalışmaya başladı; kimi zaman daha fabrikanın duvarları örülmeden, açık havada."
+              tr: "Bu ay ve onu izleyen aylar boyunca Sovyetler Birliği savaşın en büyük başarılarından birine imza attı — sanayisini işgalcinin yolundan çekti. 24 Haziran’da kurulan bir Tahliye Kurulunun yönetiminde 1.500 kadar büyük işletme sökülüp trenlere yüklendi; milyonlarca işçi ve ailesi de onlarla birlikte Volga’ya, Urallar’a, Sibirya’ya ve Orta Asya’ya taşındı. Makineler çoğu zaman birkaç hafta içinde yeniden çalışmaya başladı; kimi zaman daha fabrikanın duvarları örülmeden, açık havada."
             },
             tags: ["sci", "home"]
           },
@@ -593,7 +593,7 @@
             h: { en: "The massacre at Jedwabne", tr: "Jedwabne katliamı" },
             x: {
               en: "On 10 July, in the small town of Jedwabne in north-eastern Poland, a few days after the Germans arrived, Polish neighbours rounded up the Jewish inhabitants, and most of them were locked in a barn that was set on fire. At least 340 people were murdered, according to an investigation by Poland’s Institute of National Remembrance, which found that local Poles did the killing in the presence of German police. For decades the crime was blamed on the Germans alone; the historian Jan T. Gross brought it to light in 2000, and it shook Polish society.",
-              tr: "10 Temmuz’da, kuzeydoğu Polonya’daki küçük Jedwabne kasabasında, Almanların gelişinden birkaç gün sonra Polonyalı komşular Yahudi sakinleri topladı; çoğu bir ahıra kilitlenip ateşe verildi. Polonya Ulusal Anma Enstitüsü’nün soruşturmasına göre en az 340 kişi öldürüldü; soruşturma, katliamı Alman polisinin gözü önünde yerel Polonyalıların gerçekleştirdiğini ortaya koydu. Onlarca yıl boyunca suç yalnızca Almanlara yüklendi; 2000’de tarihçi Jan T. Gross olayı gün ışığına çıkardı ve Polonya toplumu derinden sarsıldı."
+              tr: "10 Temmuz’da, kuzeydoğu Polonya’daki küçük Jedwabne kasabasında, Almanların gelişinden birkaç gün sonra Polonyalı komşular Yahudi sakinleri topladı; çoğu bir ahıra kilitlenip ateşe verildi. Polonya Ulusal Anma Enstitüsünün soruşturmasına göre en az 340 kişi öldürüldü; soruşturma, katliamı Alman polisinin gözü önünde yerel Polonyalıların gerçekleştirdiğini ortaya koydu. Onlarca yıl boyunca suç yalnızca Almanlara yüklendi; 2000’de tarihçi Jan T. Gross olayı gün ışığına çıkardı ve Polonya toplumu derinden sarsıldı."
             },
             tags: ["hol"]
           },
@@ -647,7 +647,7 @@
         },
         why: {
           en: "The Atlantic Charter became the founding text of the Allied cause and, later, of the United Nations. In the east, the massacres of late summer show the Holocaust escalating step by step, from the shooting of men to the destruction of entire Jewish communities.",
-          tr: "Atlantik Bildirisi Müttefik davasının, daha sonra da Birleşmiş Milletler’in kurucu metni oldu. Doğuda ise yaz sonunun katliamları Holokost’un adım adım nasıl tırmandığını gösterir — erkeklerin kurşuna dizilmesinden bütün Yahudi topluluklarının yok edilmesine."
+          tr: "Atlantik Bildirisi Müttefik davasının, daha sonra da Birleşmiş Milletlerin kurucu metni oldu. Doğuda ise yaz sonunun katliamları Holokost’un adım adım nasıl tırmandığını gösterir — erkeklerin kurşuna dizilmesinden bütün Yahudi topluluklarının yok edilmesine."
         },
         events: [
           {

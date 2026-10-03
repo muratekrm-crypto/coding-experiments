@@ -3824,9 +3824,9 @@
     for (k = 0; k < lanes.length; k++) {
       var L = lanes[k];
       if (L.hide) continue;
-      var nv = L.vic ? Math.ceil((dur + 40) / L.gap) + 1 : 1;
-      for (i = 0; i < nv; i++) {
-        var tc = L.vic ? L.t0 + dur + 4 - i * L.gap : L.t0, slots = L.vic ? 3 : 1, q;
+      var i0 = L.vic ? -Math.ceil(45 / L.gap) : 0, i1 = L.vic ? Math.ceil((dur + 25) / L.gap) : 0;
+      for (i = i0; i <= i1; i++) {
+        var tc = L.vic ? L.t0 + i * L.gap : L.t0, slots = L.vic ? 3 : 1, q;
         for (q = 0; q < slots; q++) {
           var Z = L.Z + (q === 1 ? -26 : (q === 2 ? 26 : 0)) * (L.Z / 330), s = AB_F / Z;
           pl.planes.push({ s: s, A: L.A + (q ? -5 : 0) + (R() - 0.5) * 6, tc: tc + (q ? 0.55 + R() * 0.2 : 0), back: q ? 30 : 0,
@@ -3883,29 +3883,31 @@
     var P = pl.P;
     if (pl.snow) return { f: ['#dfe7ee', '#d2dce6', '#e8eef2', '#c9d4de'], hedge: '#26302c', hedgeLit: '#5a6a68', ditch: '#9fb4c6', road: '#b8c2cc' };
     if (pl.ground === 'mountain') return { f: ['#9a8a5a', '#8a8450', '#a8956a', '#7f8a52', '#b09a6a'], hedge: '#4a5636', hedgeLit: '#93a06a', ditch: '#c9b88a', road: '#d6c49a' };
-    if (pl.night) return { f: ['#1e2b20', '#223122', '#1a271d', '#26301f', '#1d2a26'], hedge: '#070b09', hedgeLit: mix(P.rim, '#2a3a2a', 0.55), ditch: mix(P.wTop, P.moon, 0.3), road: '#4a5248' };
+    if (pl.night) return { f: ['#26362a', '#2c3d2c', '#223226', '#30402c', '#28382f'], hedge: '#070b09', hedgeLit: mix(P.rim, '#2a3a2a', 0.55), ditch: mix(P.wTop, P.moon, 0.3), road: '#4a5248' };
     if (pl.dawn) return { f: ['#4a4a3a', '#53503c', '#463f38', '#5a5440', '#4e4a44'], hedge: '#1e1a1e', hedgeLit: mix(P.glow, '#6a5a4a', 0.4), ditch: mix(P.hor, P.glow, 0.4), road: '#7a6a5a' };
     return { f: ['#5f7a3e', '#6d8646', '#7f8d4c', '#a39656', '#6b5c42', '#58743c'], hedge: '#26331f', hedgeLit: '#8a9a5a', ditch: mix(P.low, '#ffffff', 0.25), road: '#b6aa86' };
   }
   function abHedgeRow(c, pl, xs, y, s, hgt, cols, R, lit) {
     /* a hedgerow: overlapping crowns; a band with a lit crest when tiny */
-    var r = 3.0 * s * hgt, hh = 6.5 * s * hgt, i, x;
+    var r = 2.5 * s * hgt, hh = 5.6 * s * hgt, i, x, la = pl.night ? 0.3 : (pl.dawn ? 0.4 : 0.5);
     if (r < 1.4) {
       c.fillStyle = cols.hedge;
       c.beginPath(); c.moveTo(xs[0], y + 0.5);
       for (x = xs[0]; x <= xs[1]; x += Math.max(1.5, r * 2.2)) c.lineTo(x, y - hh * (0.75 + 0.5 * R()));
       c.lineTo(xs[1], y + 0.5); c.closePath(); c.fill();
-      if (hh > 1.2) { c.fillStyle = rgba(lit, 0.5); c.fillRect(xs[0], y - hh * 0.9, xs[1] - xs[0], Math.max(0.5, hh * 0.18)); }
+      if (hh > 1.2) { c.fillStyle = rgba(lit, la); c.fillRect(xs[0], y - hh * 0.9, xs[1] - xs[0], Math.max(0.5, hh * 0.16)); }
       return;
     }
     var lx = pl.lx;
-    for (x = xs[0]; x <= xs[1]; x += r * (1.1 + R() * 0.7)) {
-      var big = R() < 0.12 ? 1.7 : 1, rr = r * (0.85 + R() * 0.45) * big, cy = y - hh * 0.55 * big - R() * r * 0.3;
+    for (x = xs[0]; x <= xs[1]; x += r * (1.0 + R() * 0.9)) {
+      if (R() < 0.08) { x += r * 2; continue; }
+      var big = R() < 0.08 ? 1.8 : 1, rr = r * (0.8 + R() * 0.5) * big, cy = y - hh * 0.5 * big - R() * r * 0.3;
+      var ey = rr * (0.75 + R() * 0.2);
+      c.fillStyle = rgba(lit, Math.min(1, la * 1.6));
+      c.beginPath(); c.ellipse(x + lx * rr * 0.12, cy - ey * 0.14, rr * 0.96, ey, 0, PI * 1.05, PI * 1.95); c.fill();
       c.fillStyle = cols.hedge;
-      c.beginPath(); c.ellipse(x, cy, rr, rr * 0.9, 0, 0, TAU); c.fill();
-      c.fillStyle = rgba(lit, 0.55 + 0.25 * R());
-      c.beginPath(); c.ellipse(x + lx * rr * 0.35, cy - rr * 0.35, rr * 0.6, rr * 0.42, 0, 0, TAU); c.fill();
-      if (big > 1 && rr > 5) { c.fillStyle = cols.hedge; c.fillRect(x - rr * 0.08, cy, rr * 0.16, y - cy); }
+      c.beginPath(); c.ellipse(x, cy, rr, ey, 0, 0, TAU); c.fill();
+      if (big > 1 && rr > 4) c.fillRect(x - rr * 0.07, cy, rr * 0.14, y - cy);
     }
     i = 0;
   }
@@ -3974,8 +3976,8 @@
   /* paint the land between depths z0 (near) and z1 (far) */
   function abLand(c, pl, env, z0, z1, part) {
     var P = pl.P, R = rng(pl.sd * 11 + (part === 'far' ? 3 : (part === 'mid' ? 5 : 7))), cols = abFieldCols(pl), i, j;
-    var rows = [], z = z0;
-    while (z < z1) { var zn = Math.min(z1, z * (1.14 + R() * 0.2) + 6); rows.push([z, zn]); z = zn; }
+    var rows = [], z = z0, boc = pl.ground === 'bocage';
+    while (z < z1) { var zn = Math.min(z1, z * (boc ? 1.32 + R() * 0.4 : 1.15 + R() * 0.25) + (boc ? 40 : 10)); rows.push([z, zn]); z = zn; }
     var lit = cols.hedgeLit, mtn = pl.ground === 'mountain';
     for (j = rows.length - 1; j >= 0; j--) {
       var za = rows[j][0], zb = rows[j][1], sa = AB_F / za, sb = AB_F / zb, ya = abGY(pl, sa), yb = abGY(pl, sb);
@@ -4005,34 +4007,35 @@
         }
         /* receding hedges or ditches along the field sides */
         if (i > 0 && (pl.ground === 'bocage' ? R() < 0.75 : R() < 0.4)) {
-          if (pl.ground === 'bocage' || mtn) {
+          if ((pl.ground === 'bocage' || mtn) && part !== 'near') {
             var nst = Math.max(2, Math.ceil((ya - yb) / Math.max(1.5, 3 * sa))), q2;
             for (q2 = nst; q2 >= 0; q2--) {
               var fz = za + (zb - za) * q2 / nst, sz = AB_F / fz, px = 640 + bounds[i] * sz, py = abGY(pl, sz);
               abHedgeRow(c, pl, [px - 2.5 * sz, px + 2.5 * sz], py, sz, mtn ? 0.6 : 1, { hedge: mix(cols.hedge, P.haze, hz) }, R, mix(lit, P.haze, hz));
             }
-          } else {
-            c.strokeStyle = rgba(mix(cols.ditch, P.haze, hz * 0.6), 0.75); c.lineWidth = Math.max(0.6, 1.4 * sa);
+          } else if (part !== 'near') {
+            c.strokeStyle = rgba(mix(cols.ditch, P.haze, hz * 0.6), 0.75); c.lineWidth = Math.max(0.6, Math.min(3, 1.4 * sa));
             c.beginPath(); c.moveTo(xa0, ya); c.lineTo(xb0, yb); c.stroke();
           }
         }
       }
       /* the near boundary of the row: hedgerow, tree row, ditch or terrace wall */
       var hr = R(), xs = [XL - 20, XR + 20];
-      if (pl.ground === 'bocage' || (pl.ground === 'fields' && hr < 0.32) || (mtn && hr < 0.45) || (pl.ground === 'river' && hr < 0.4)) {
+      if (part === 'near' && j < rows.length - 1) { /* our own field: no hedge across it */ }
+      else if (pl.ground === 'bocage' || (pl.ground === 'fields' && hr < 0.32) || (mtn && hr < 0.45) || (pl.ground === 'river' && hr < 0.4)) {
         abHedgeRow(c, pl, xs, ya, sa, pl.ground === 'bocage' ? 1.15 : (mtn ? 0.5 : 0.9), { hedge: mix(cols.hedge, P.haze, hz) }, R, mix(lit, P.haze, hz));
       } else if (!mtn) {
-        c.strokeStyle = rgba(mix(cols.ditch, P.haze, hz * 0.5), 0.8); c.lineWidth = Math.max(0.6, 1.2 * sa);
+        c.strokeStyle = rgba(mix(cols.ditch, P.haze, hz * 0.5), 0.8); c.lineWidth = Math.max(0.6, Math.min(3, 1.2 * sa));
         c.beginPath(); c.moveTo(XL, ya); c.lineTo(XR, ya); c.stroke();
-        if (pl.ground === 'fields' && !pl.snow && R() < 0.45 && sa > 0.8) {
-          for (var xp = XL + R() * 40; xp < XR; xp += 7 * sa * (1 + R())) abTree(c, xp, ya, 22 * sa, 'poplar', mix(cols.hedge, P.haze, hz), mix(lit, P.haze, hz), pl.lx, R);
+        if (pl.ground === 'fields' && !pl.snow && R() < 0.4 && sa > 0.5 && sa < 2.6) {
+          for (var xp = XL + R() * 40; xp < XR; xp += 9 * sa * (1 + R() * 0.6)) abTree(c, xp, ya, 20 * sa, 'poplar', mix(cols.hedge, P.haze, hz), mix(lit, P.haze, hz), pl.lx, R);
         }
       } else {
         c.strokeStyle = rgba(mix('#d8c8a0', P.haze, hz), 0.6); c.lineWidth = Math.max(0.6, 1.0 * sa);
         c.beginPath(); c.moveTo(XL, ya); c.lineTo(XR, ya); c.stroke();
       }
       /* farms, a village now and then */
-      if (sa > 0.5 && R() < (pl.ground === 'bocage' ? 0.35 : 0.25)) {
+      if (sa > 0.5 && sa < 3 && R() < (pl.ground === 'bocage' ? 0.35 : 0.25)) {
         var hx0 = 640 + (R() - 0.5) * 1300, nh = 1 + Math.floor(R() * 3), q3;
         var roof = pl.snow ? '#e6eef4' : (pl.ground === 'fields' ? '#7a3a2a' : (mtn ? '#e2dccb' : '#3a3c42')), wall = mtn ? '#d8d0bc' : (pl.night ? '#2a2e30' : '#8a7a62');
         for (q3 = 0; q3 < nh; q3++) abHouse(c, pl, hx0 + q3 * 14 * sa, ya - 1, sa, R, cols, mix(roof, P.haze, hz), mix(wall, P.haze, hz));
@@ -4092,6 +4095,13 @@
       }
     }
   }
+  /* a ridged mountain profile: peaks and saddles, tapering at the ends */
+  function abRidge(x, x0, x1, amp, j, sd) {
+    var e = Math.min(1, (x - x0) / 260, (x1 - x) / 260), u = x / (230 - j * 45), f = (x - x0) / Math.max(1, x1 - x0);
+    e *= 0.45 + 0.55 * Math.pow(Math.sin(PI * clamp(f * 0.9 + 0.05 + (hash(sd + j) - 0.5) * 0.3, 0, 1)), 0.8);
+    var r = 1 - Math.abs(2 * fbm(u, sd + j * 9, 4) - 1), r2 = 1 - Math.abs(2 * fbm(u * 2.3, sd + j * 13, 3) - 1);
+    return amp * Math.sqrt(Math.max(0, e)) * (0.25 + 0.6 * r * r + 0.2 * r2);
+  }
   /* mountains and sea behind the horizon (Crete, the Aegean) */
   function abMountains(c, pl, R) {
     var P = pl.P, j, x, hor = pl.hor, side = pl.dir, snowCap = pl.crete;
@@ -4105,21 +4115,24 @@
       c.fillStyle = col;
       c.beginPath(); c.moveTo(x0, base + 30);
       for (x = x0; x <= x1; x += 8) {
-        var e = Math.min(1, (x - x0) / 220, (x1 - x) / 220), hgt = amp * e * (0.45 + 0.75 * fbm(x / (260 - j * 50), pl.sd + j * 9, 4));
-        c.lineTo(x, base - hgt);
+        c.lineTo(x, base - abRidge(x, x0, x1, amp, j, pl.sd));
       }
       c.lineTo(x1, base + 30); c.closePath(); c.fill();
       if (j === 0 && snowCap) {
-        c.fillStyle = rgba(mix('#f4f2ec', P.haze, 0.35), 0.85);
-        for (x = x0 + 120; x <= x1 - 120; x += 8) {
-          var e2 = Math.min(1, (x - x0) / 220, (x1 - x) / 220), h0 = amp * e2 * (0.45 + 0.75 * fbm(x / 260, pl.sd, 4));
-          if (h0 > amp * 0.78) c.fillRect(x, base - h0, 8.5, (h0 - amp * 0.78) * 0.45);
-        }
+        c.save();
+        c.beginPath(); c.moveTo(x0, base + 30);
+        for (x = x0; x <= x1; x += 8) c.lineTo(x, base - abRidge(x, x0, x1, amp, j, pl.sd));
+        c.lineTo(x1, base + 30); c.closePath(); c.clip();
+        c.fillStyle = rgba(mix('#f4f2ec', P.haze, 0.3), 0.9);
+        c.beginPath(); c.moveTo(x0, base - amp * 2);
+        for (x = x0; x <= x1; x += 8) c.lineTo(x, base - amp * (0.66 + 0.08 * fbm(x / 30, pl.sd + 4, 2)));
+        c.lineTo(x1, base - amp * 2); c.closePath(); c.fill();
+        c.restore();
       }
       /* sunlit faces */
       c.fillStyle = rgba(pl.key, 0.12 + j * 0.04);
       c.beginPath(); c.moveTo(x0, base + 30);
-      for (x = x0; x <= x1; x += 8) { var e3 = Math.min(1, (x - x0) / 220, (x1 - x) / 220), h3 = amp * e3 * (0.45 + 0.75 * fbm(x / (260 - j * 50), pl.sd + j * 9, 4)); c.lineTo(x + pl.lx * 6, base - h3 + 4); }
+      for (x = x0; x <= x1; x += 8) { var h3 = abRidge(x, x0, x1, amp, j, pl.sd); c.lineTo(x + pl.lx * 7, base - h3 + 5); }
       c.lineTo(x1, base + 30); c.closePath(); c.fill();
     }
   }
@@ -4141,7 +4154,7 @@
         var hz = abHz(pl, 5000), x, yb = pl.hor;
         c.fillStyle = mix(abFieldCols(pl).hedge, P.haze, Math.min(0.9, hz + 0.05));
         c.beginPath(); c.moveTo(XL, yb + 3);
-        for (x = XL; x <= XR; x += 5) c.lineTo(x, yb - 2 - 4 * fbm(x / 60, pl.sd + 2, 3) - (fbm(x / 300, pl.sd, 2) > 0.55 ? 6 : 0));
+        for (x = XL; x <= XR; x += 5) c.lineTo(x, yb - 1.5 - 3.5 * fbm(x / 40, pl.sd + 2, 3) - 4 * sstep(0.45, 0.75, fbm(x / 260, pl.sd, 2)) * fbm(x / 18, pl.sd + 5, 2));
         c.lineTo(XR, yb + 3); c.closePath(); c.fill();
         for (var k = 0; k < 4; k++) {
           var sx = XL + 200 + R() * (FW - 400), sc = 0.5 + R() * 0.3;
@@ -4198,15 +4211,19 @@
       c.translate(-XL, -(pl.hor - 200));
       var R = rng(pl.sd * 5 + 9), P = pl.P, cols = abFieldCols(pl), k;
       abLand(c, pl, env, 92, 240, 'near');
-      /* framing trees at one side, a fence */
-      var tk = pl.ground === 'mountain' ? 'round' : (pl.snow ? 'pine' : 'round'), dark = mix(cols.hedge, '#000000', 0.25), lit = mix(cols.hedgeLit, pl.key, 0.25);
-      var sx = 640 + pl.dir * 640;
-      for (k = 0; k < 5; k++) abTree(c, sx + pl.dir * (R() * 160 - 60), YB - 40 - R() * 30, 150 + R() * 120, tk, dark, lit, pl.lx, R);
-      c.strokeStyle = mix(dark, '#000000', 0.2); c.lineWidth = 2.2;
-      c.beginPath();
-      for (k = 0; k < 7; k++) { var fx = 640 - pl.dir * (300 + k * 70), fy = YB - 70 + k * 3; c.moveTo(fx, fy); c.lineTo(fx, fy - 26); }
-      c.moveTo(640 - pl.dir * 300, YB - 90); c.lineTo(640 - pl.dir * 790, YB - 72);
+      /* the crest we stand on: dark turf, grass tufts catching the light */
+      var dark = pl.snow ? '#9fb0c0' : mix(cols.hedge, '#000000', pl.night ? 0.35 : 0.1), lit = mix(cols.hedgeLit, pl.key, 0.3), x;
+      c.fillStyle = dark;
+      c.beginPath(); c.moveTo(XL, YB);
+      for (x = XL; x <= XR; x += 12) c.lineTo(x, YB - 46 - 22 * fbm(x / 320, pl.sd + 31, 3) - (pl.dir > 0 ? (x - XL) : (XR - x)) * 0.025);
+      c.lineTo(XR, YB); c.closePath(); c.fill();
+      c.strokeStyle = rgba(lit, pl.night ? 0.45 : 0.6); c.lineWidth = 1.2; c.beginPath();
+      for (k = 0; k < 220; k++) {
+        var gx = XL + R() * FW, gy = YB - 46 - 22 * fbm(gx / 320, pl.sd + 31, 3) - (pl.dir > 0 ? (gx - XL) : (XR - gx)) * 0.025 + 2 + R() * 4, gh = 4 + R() * 9;
+        c.moveTo(gx, gy); c.quadraticCurveTo(gx + pl.lx * 2, gy - gh * 0.6, gx + pl.lx * 3 + (R() - 0.5) * 4, gy - gh);
+      }
       c.stroke();
+
     }, 0.7);
   }
 
@@ -4216,7 +4233,7 @@
     var P = pl.P, base = cargo ? pl.cargo[ci % pl.cargo.length] : pl.cols[ci % pl.cols.length];
     if (pl.supply) base = pl.cols[ci % pl.cols.length];
     var key = pl.key, lit, shd, inn, rim = pl.rimC;
-    if (pl.night) { lit = mix(mix(base, P.moon, 0.38), '#000000', 0.12); shd = mix(base, P.near, 0.68); inn = mix(base, P.near, 0.55); if (pl.fire) inn = mix(inn, '#ff7a32', 0.28); }
+    if (pl.night) { lit = mix(mix(base, P.moon, 0.38), '#000000', 0.12); shd = mix(base, P.near, 0.68); inn = mix(base, P.near, 0.55); if (pl.fire) inn = mix(inn, '#ff7a32', 0.1); }
     else if (pl.dawn) { lit = mix(base, key, 0.5); shd = mix(base, P.mid, 0.55); inn = mix(base, key, 0.2); }
     else { lit = mix(base, '#fffbec', 0.32); shd = mix(base, mix(P.mid, P.low, 0.5), 0.42); inn = mix(base, P.low, 0.22); }
     return { lit: lit, shd: shd, inn: inn, rim: rim, line: pl.night ? mix(P.near, P.rim, 0.25) : mix(P.near, base, 0.3), man: mix(P.near, '#22261c', 0.3), manLit: mix(rim, key, 0.3) };
@@ -4388,16 +4405,18 @@
     g.save(); plx(g, cam, 0.5);
     if (pl.fire) {
       var fs = AB_F / 400, fx = pl.fireX, fy = abGY(pl, fs);
-      fireGlow(g, env, fx, fy - 10, 150, '#ff7a32', 0.55, 1);
-      fire(g, fx, fy, 22 * fs, 26 * fs, { t: tq, seed: 3, light: null });
+      fireGlow(g, env, fx, fy - 10, 160, '#ff7a32', 0.5, 1);
+      g.fillStyle = '#0c0a0a'; g.fillRect(fx - 7 * fs, fy - 6 * fs, 14 * fs, 6 * fs);
+      g.beginPath(); g.moveTo(fx - 8 * fs, fy - 6 * fs); g.lineTo(fx - 3 * fs, fy - 10 * fs); g.lineTo(fx + 1 * fs, fy - 7 * fs); g.lineTo(fx + 8 * fs, fy - 6 * fs); g.closePath(); g.fill();
+      fire(g, fx, fy - 5 * fs, 13 * fs, 13 * fs, { t: tq, seed: 3 });
       var SL = smokeLayerBegin(g, env, 'ab', 0.34);
-      smokeColumn(SL.g, env, fx, fy - 24 * fs, 260, { w0: 26, w1: 150, wind: pl.wind > 0 ? 0.7 : -0.7, time: tm, rate: 0.035, seed: pl.sd + 3, n: 12, dark: mix(P.cloud, '#120c0a', 0.5), lit: '#ff8a3d', top: mix(P.cloudLit, P.cloud, 0.5), litH: 0.5, topA: 0.3 });
-      smokeLayerEnd(g, SL, 0.9);
+      smokeColumn(SL.g, env, fx, fy - 8 * fs, 280, { w0: 30, w1: 190, wind: pl.wind > 0 ? 0.7 : -0.7, time: tm, rate: 0.03, seed: pl.sd + 3, n: 16, dark: mix(P.cloud, '#120c0a', 0.5), lit: '#ff8a3d', top: mix(P.cloudLit, P.cloud, 0.5), litH: 0.5, topA: 0.3 });
+      smokeLayerEnd(g, SL, 0.7);
     }
     if (pl.haze) {
       var SH = smokeLayerBegin(g, env, 'abh', 0.3);
-      for (i = 0; i < 4; i++) smokeColumn(SH.g, env, 120 + i * 330 + h2(pl.sd, i) * 80, pl.hor + 10, 200, { w0: 70, w1: 320, wind: 1.2 * pl.dir, time: tm + i * 4, rate: 0.025, seed: pl.sd + 9 + i, n: 9, dark: '#5a4e44', lit: '#9a7a5a', top: '#b0a08a', litH: 0.2, topA: 0.4 });
-      smokeLayerEnd(g, SH, 0.75);
+      for (i = 0; i < 3; i++) smokeColumn(SH.g, env, 200 + i * 420 + h2(pl.sd, i) * 80, pl.hor + 8, 150, { w0: 60, w1: 260, wind: 1.2 * pl.dir, time: tm + i * 4, rate: 0.025, seed: pl.sd + 9 + i, n: 9, dark: '#5a4e44', lit: '#9a7a5a', top: '#b0a08a', litH: 0.2, topA: 0.4 });
+      smokeLayerEnd(g, SH, 0.5);
     }
     if (pl.snow && pl.flak) {
       var SS = smokeLayerBegin(g, env, 'abs', 0.3);
@@ -4442,8 +4461,8 @@
       if (q.x < XL - q.span || q.x > XR + q.span) continue;
       var hz = clamp(0.5 - P0.s * 0.18, 0, 0.45), L = pl.aL;
       if (hz > 0.05) { L = copyObj(pl.aL); L.dark = mix(L.dark, pl.P.haze, hz); L.amb = mix(L.amb, pl.P.haze, hz); L.key = mix(L.key, pl.P.haze, hz * 0.6); L.id = pl.aL.id + 'h' + Math.round(hz * 10); }
-      var el = Math.atan2(pl.hor - q.y, 700) * 0.9;
-      aero(g, env, q.x, q.y, q.span, { kind: pl.tKind, yaw: pl.dir > 0 ? 0.32 : PI - 0.32, pitch: 0.02, roll: -pl.dir * (0.12 + el), light: L, t: tq + P0.ph, cache: 1 });
+      var el = clamp(Math.atan2(pl.hor - q.y, 700), 0, 0.4);
+      aero(g, env, q.x, q.y, q.span, { kind: pl.tKind, yaw: pl.dir > 0 ? 0.32 : PI - 0.32, pitch: 0.02, roll: -pl.dir * Math.round((0.05 + el * 0.3) * 40) / 40, light: L, t: tq + P0.ph, cache: 1 });
       if (pl.night && q.span > 30) {
         /* exhaust glow under the nacelles */
         g.save(); g.globalCompositeOperation = 'lighter';
@@ -4456,7 +4475,7 @@
         g.beginPath(); g.moveTo(q.x - pl.dir * q.span * 0.33, q.y); g.quadraticCurveTo((q.x + gx) / 2, Math.max(q.y, gy) + gs * 5, gx + pl.dir * gs * 12, gy); g.stroke();
         var gk = 'horsa';
         for (var k = 0; k < pl.gliders.length; k++) if (pl.gliders[k].tug === P0) gk = pl.gliders[k].kind;
-        aero(g, env, gx, gy, gs * (AB_SPAN[gk] || 27) * 1.2, { kind: gk, yaw: pl.dir > 0 ? 0.32 : PI - 0.32, pitch: 0.02, roll: -pl.dir * (0.12 + el), light: L, t: 0, cache: 1 });
+        aero(g, env, gx, gy, gs * (AB_SPAN[gk] || 27) * 1.2, { kind: gk, yaw: pl.dir > 0 ? 0.32 : PI - 0.32, pitch: 0.02, roll: -pl.dir * Math.round((0.05 + el * 0.3) * 40) / 40, light: L, t: 0, cache: 1 });
       }
     }
   }
@@ -4497,7 +4516,7 @@
       if (G.st === 'landed') {
         x = G.x; y = abGY(pl, G.s) - span * 0.06;
         g.fillStyle = rgba('#000000', 0.3); g.beginPath(); g.ellipse(x, y + span * 0.05, span * 0.45, span * 0.05, 0, 0, TAU); g.fill();
-        aero(g, env, x, y, span, { kind: G.kind, yaw: G.yaw, pitch: 0, roll: -0.25, light: pl.aL, t: 0, cache: 1 });
+        aero(g, env, x, y, span, { kind: G.kind, yaw: G.yaw, pitch: 0, roll: 0.12, light: pl.aL, t: 0, cache: 1 });
         continue;
       }
       var dtl = G.tl - tm, alt;
@@ -4506,8 +4525,8 @@
       y = abY(pl, alt + 1.5, G.s);
       if (x < XL - span || x > XR + span || y < YT - span) continue;
       yaw = G.dir > 0 ? (G.near ? 0.45 : 0.3) : PI - (G.near ? 0.45 : 0.3);
-      var el = Math.atan2(pl.hor - y, 700) * 0.9;
-      aero(g, env, x, y, span, { kind: G.kind, yaw: yaw, pitch: pitch, roll: -G.dir * (0.1 + Math.round(el * 10) / 10), light: pl.aL, t: 0, cache: 1 });
+      var el = clamp(Math.atan2(pl.hor - y, 700), -0.3, 0.4);
+      aero(g, env, x, y, span, { kind: G.kind, yaw: yaw, pitch: pitch, roll: -G.dir * Math.round((0.04 + el * 0.3) * 20) / 20, light: pl.aL, t: 0, cache: 1 });
       if (dtl < 0 && dtl > -2.6) {
         var dsp = puffSet(g, env, pl.snow ? '#c8d0d8' : mix(pl.P.ground, '#8a7a5a', 0.4), pl.key, pl.key), a = 1 + dtl / 2.6;
         g.globalAlpha = 0.5 * a; g.drawImage(dsp[i % dsp.length].d, x - G.dir * span * 0.3 - span * 0.25, y - span * 0.08, span * 0.5, span * 0.18); g.globalAlpha = 1;
@@ -4530,6 +4549,7 @@
     });
     g.restore();
     /* tracer streams: bursts of glowing rounds, arcing as the gun traverses */
+    if (pl.day) return;
     g.save(); plx(g, cam, 0.55);
     g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     var guns = 2 + pl.flak * 2, cols = night ? ['#ffb050', '#ff6a3a'] : ['#fff0c8', '#ffd8a0'];
@@ -4538,11 +4558,11 @@
       for (i = c2; i < guns; i += 2) {
         var gx = 640 + (h2(pl.sd + i, 9) - 0.5) * 1300, gs = AB_F / (300 + h2(pl.sd + i, 4) * 900), gy = abGY(pl, gs) - 5 * gs;
         var per = 3.2 + h2(i, 5) * 2, ph = h2(i, 6), base = (h2(i, 7) - 0.5) * 0.9, k;
-        for (k = 0; k < 10; k++) {
-          var age = (k + fract(tm * 9)) / 9, tf = tm - age;
+        for (k = 0; k < 15; k++) {
+          var age = (k + fract(tm * 14)) / 14, tf = tm - age;
           if (fract(tf / per + ph) > 0.5) continue;
           var fa = base + 0.25 * Math.sin(tf * 0.7 + i);
-          var d = age * 620, px = gx + Math.sin(fa) * d, py = gy - Math.cos(fa) * d + age * age * 60, ln = 12 + gs * 2;
+          var d = age * 760, px = gx + Math.sin(fa) * d, py = gy - Math.cos(fa) * d + age * age * 70, ln = 34 + gs * 4;
           if (py < -40) continue;
           core.moveTo(px, py); core.lineTo(px - Math.sin(fa) * ln, py + Math.cos(fa) * ln);
           any = true;

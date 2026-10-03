@@ -405,7 +405,7 @@
     ["lashio",97.75,22.94,"t","Lashio","Lashio"],
     ["mandalay",96.08,21.97,"c","Mandalay","Mandalay"],
     ["rangoon",96.16,16.8,"C","Rangoon","Rangun"],
-    ["imphal",93.94,24.81,"t","Imphal","İmphal"],
+    ["imphal",93.94,24.81,"t","Imphal","İmfal"],
     ["kohima",94.11,25.67,"t","Kohima","Kohima"],
     ["myitkyina",97.39,25.38,"t","Myitkyina","Myitkyina"],
     ["calcutta",88.36,22.57,"c","Calcutta","Kalküta"],

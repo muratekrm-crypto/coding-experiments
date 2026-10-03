@@ -52,7 +52,7 @@
 
     { k: { en: "Kristallnacht", tr: "Kristal Gecesi (Kristallnacht)" },
       x: { en: "The “Night of Broken Glass”, 9–10 November 1938, a pogrom (an organised attack on Jews) staged by the Nazi Party across Germany, Austria and the Sudetenland. Hundreds of synagogues were burned and thousands of Jewish shops wrecked; at least 91 Jews were killed and about 30,000 Jewish men were sent to concentration camps.",
-           tr: "“Kırık Camlar Gecesi”; Nazi Partisi’nin 9–10 Kasım 1938’de Almanya, Avusturya ve Südet bölgesinde düzenlediği pogrom, yani Yahudilere yönelik örgütlü saldırı. Yüzlerce sinagog yakıldı, binlerce Yahudi dükkânı talan edildi; en az 91 Yahudi öldürüldü, yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderildi." } },
+           tr: "“Kırık Camlar Gecesi”; Nazi Partisinin 9–10 Kasım 1938’de Almanya, Avusturya ve Südet bölgesinde düzenlediği pogrom, yani Yahudilere yönelik örgütlü saldırı. Yüzlerce sinagog yakıldı, binlerce Yahudi dükkânı talan edildi; en az 91 Yahudi öldürüldü, yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderildi." } },
 
     { k: { en: "Molotov–Ribbentrop Pact", tr: "Molotov–Ribbentrop Paktı" },
       x: { en: "The non-aggression pact signed by Nazi Germany and the Soviet Union on 23 August 1939. A secret protocol divided Eastern Europe into German and Soviet spheres, and Germany invaded Poland nine days later.",
@@ -240,7 +240,7 @@
 
     { k: { en: "National Chief", tr: "Millî Şef" },
       x: { en: "The title given to İsmet İnönü when he succeeded Atatürk as President and party leader at the end of 1938, while Atatürk was remembered as the “Eternal Chief”. It belonged to the one-party rule of the Republican People’s Party and fell out of use as Türkiye moved to multi-party politics after 1945.",
-           tr: "İsmet İnönü’ye, 1938 sonunda Atatürk’ün ardından cumhurbaşkanı ve parti genel başkanı olunca verilen unvan; Atatürk ise “Ebedî Şef” olarak anılıyordu. Cumhuriyet Halk Partisi’nin tek parti yönetimine özgüydü ve Türkiye 1945’ten sonra çok partili hayata geçerken kullanımdan düştü." } },
+           tr: "İsmet İnönü’ye, 1938 sonunda Atatürk’ün ardından cumhurbaşkanı ve parti genel başkanı olunca verilen unvan; Atatürk ise “Ebedî Şef” olarak anılıyordu. Cumhuriyet Halk Partisinin tek parti yönetimine özgüydü ve Türkiye 1945’ten sonra çok partili hayata geçerken kullanımdan düştü." } },
 
     { k: { en: "Capital Tax", tr: "Varlık Vergisi" },
       x: { en: "A one-off wealth tax passed in November 1942, officially to curb inflation and war profiteering. Local commissions set the sums arbitrarily, and non-Muslim citizens (Greeks, Armenians and Jews) were usually charged several times more than Muslims of similar wealth. More than a thousand people who could not pay were sent to forced labour, most notoriously at Aşkale near Erzurum; the tax was abolished in March 1944.",
@@ -301,7 +301,7 @@
     { n: "Mao Zedong", life: "1893–1976", side: "allied",
       role: { en: "Leader of the Chinese Communists", tr: "Çin komünistlerinin lideri" },
       x: { en: "He led the Chinese Communist Party, which fought Japan mainly through guerrilla warfare from its base in the north-west while building up its own strength. Victorious in the civil war that followed, he proclaimed the People’s Republic of China on 1 October 1949.",
-           tr: "Çin Komünist Partisi’nin lideriydi; parti, kuzeybatıdaki üssünden Japonya’ya karşı daha çok gerilla savaşı verirken bir yandan da gücünü büyüttü. Ardından gelen iç savaşı kazanınca 1 Ekim 1949’da Çin Halk Cumhuriyeti’ni ilan etti." } },
+           tr: "Çin Komünist Partisinin lideriydi; parti, kuzeybatıdaki üssünden Japonya’ya karşı daha çok gerilla savaşı verirken bir yandan da gücünü büyüttü. Ardından gelen iç savaşı kazanınca 1 Ekim 1949’da Çin Halk Cumhuriyeti’ni ilan etti." } },
 
     { n: "Harry S. Truman", life: "1884–1972", side: "allied",
       role: { en: "President of the United States (1945–1953)", tr: "ABD Başkanı (1945–1953)" },
@@ -383,7 +383,7 @@
     { n: "Mordechai Anielewicz", life: "1919–1943", side: "allied",
       role: { en: "Commander of the Warsaw Ghetto Uprising", tr: "Varşova Gettosu Ayaklanması’nın komutanı" },
       x: { en: "A young leader of a Zionist youth movement, he commanded the Jewish Combat Organisation (ŻOB) when the Warsaw Ghetto rose against the Germans on 19 April 1943. He died with his comrades in the command bunker at 18 Miła Street on 8 May 1943.",
-           tr: "Siyonist bir gençlik hareketinin önderlerindendi; Varşova Gettosu 19 Nisan 1943’te Almanlara karşı ayaklandığında Yahudi Savaş Örgütü’ne (ŻOB) komuta etti. 8 Mayıs 1943’te Miła Sokağı 18 numaradaki komuta sığınağında yoldaşlarıyla birlikte öldü." } },
+           tr: "Siyonist bir gençlik hareketinin önderlerindendi; Varşova Gettosu 19 Nisan 1943’te Almanlara karşı ayaklandığında Yahudi Savaş Örgütüne (ŻOB) komuta etti. 8 Mayıs 1943’te Miła Sokağı 18 numaradaki komuta sığınağında yoldaşlarıyla birlikte öldü." } },
 
     { n: "Irena Sendler", life: "1910–2008", side: "allied",
       role: { en: "Polish social worker; rescuer of Jewish children", tr: "Polonyalı sosyal hizmet görevlisi; Yahudi çocukların kurtarıcısı" },
@@ -426,7 +426,7 @@
     { n: "Adolf Hitler", life: "1889–1945", side: "axis",
       role: { en: "Dictator of Nazi Germany (1933–1945)", tr: "Nazi Almanyası’nın diktatörü (1933–1945)" },
       x: { en: "Leader of the Nazi Party, he was appointed Chancellor on 30 January 1933, turned Germany into a dictatorship, started the war in Europe by invading Poland and drove the genocide of Europe’s Jews. He killed himself in Berlin on 30 April 1945.",
-           tr: "Nazi Partisi’nin lideriydi; 30 Ocak 1933’te şansölye oldu, Almanya’yı bir diktatörlüğe dönüştürdü, Polonya’yı işgal ederek Avrupa’da savaşı başlattı ve Avrupa Yahudilerinin soykırımını yönlendirdi. 30 Nisan 1945’te Berlin’de intihar etti." } },
+           tr: "Nazi Partisinin lideriydi; 30 Ocak 1933’te şansölye oldu, Almanya’yı bir diktatörlüğe dönüştürdü, Polonya’yı işgal ederek Avrupa’da savaşı başlattı ve Avrupa Yahudilerinin soykırımını yönlendirdi. 30 Nisan 1945’te Berlin’de intihar etti." } },
 
     { n: "Benito Mussolini", life: "1883–1945", side: "axis",
       role: { en: "Fascist dictator of Italy (1922–1943)", tr: "İtalya’nın faşist diktatörü (1922–1943)" },
@@ -519,7 +519,7 @@
     { n: "İsmet İnönü", life: "1884–1973", side: "tr",
       role: { en: "President of Türkiye (1938–1950), the “National Chief”", tr: "Türkiye Cumhurbaşkanı (1938–1950), “Millî Şef”" },
       x: { en: "Atatürk’s successor, he kept Türkiye out of the war through years of pressure from both sides, meeting Churchill near Adana in January 1943 and Roosevelt and Churchill in Cairo in December 1943. Türkiye broke off relations with Germany in August 1944 and declared war on Germany and Japan in February 1945, in time to become a founding member of the United Nations.",
-           tr: "Atatürk’ün ardılıydı; iki taraftan yıllarca gelen baskılara karşın Türkiye’yi savaşın dışında tuttu, Ocak 1943’te Adana yakınlarında Churchill’le, Aralık 1943’te Kahire’de Roosevelt ve Churchill’le görüştü. Türkiye Ağustos 1944’te Almanya’yla ilişkilerini kesti, Şubat 1945’te Almanya ve Japonya’ya savaş ilan ederek Birleşmiş Milletler’in kurucu üyeleri arasına katıldı." } },
+           tr: "Atatürk’ün ardılıydı; iki taraftan yıllarca gelen baskılara karşın Türkiye’yi savaşın dışında tuttu, Ocak 1943’te Adana yakınlarında Churchill’le, Aralık 1943’te Kahire’de Roosevelt ve Churchill’le görüştü. Türkiye Ağustos 1944’te Almanya’yla ilişkilerini kesti, Şubat 1945’te Almanya ve Japonya’ya savaş ilan ederek Birleşmiş Milletlerin kurucu üyeleri arasına katıldı." } },
 
     { n: "Refik Saydam", life: "1881–1942", side: "tr",
       role: { en: "Prime Minister of Türkiye (1939–1942)", tr: "Türkiye Başbakanı (1939–1942)" },

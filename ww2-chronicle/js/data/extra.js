@@ -72,7 +72,7 @@
       h: { en: "The Marshall Plan", tr: "Marshall Planı" },
       x: {
         en: "At Harvard University, Secretary of State George Marshall offered American help for Europe’s recovery if the Europeans drew up a joint programme. From 1948 to 1952 the European Recovery Program provided about $13 billion in grants and loans to the countries of western and southern Europe, Türkiye among them. The Soviet Union refused to take part and made Poland and Czechoslovakia withdraw, deepening the division of Europe.",
-        tr: "Dışişleri Bakanı George Marshall, Harvard Üniversitesi’nde yaptığı konuşmada, Avrupalılar ortak bir program hazırlarsa ABD’nin Avrupa’nın toparlanmasına yardım edeceğini açıkladı. 1948–1952 arasında Avrupa İmar Programı, aralarında Türkiye’nin de bulunduğu Batı ve Güney Avrupa ülkelerine hibe ve kredi olarak yaklaşık 13 milyar dolar sağladı. Sovyetler Birliği katılmayı reddetti, Polonya ile Çekoslovakya’yı da geri çekilmeye zorladı; Avrupa’nın bölünmesi derinleşti."
+        tr: "Dışişleri Bakanı George Marshall, Harvard Üniversitesinde yaptığı konuşmada, Avrupalılar ortak bir program hazırlarsa ABD’nin Avrupa’nın toparlanmasına yardım edeceğini açıkladı. 1948–1952 arasında Avrupa İmar Programı, aralarında Türkiye’nin de bulunduğu Batı ve Güney Avrupa ülkelerine hibe ve kredi olarak yaklaşık 13 milyar dolar sağladı. Sovyetler Birliği katılmayı reddetti, Polonya ile Çekoslovakya’yı da geri çekilmeye zorladı; Avrupa’nın bölünmesi derinleşti."
       },
       tags: ["dip"]
     },
@@ -221,7 +221,7 @@
       v: { en: "about 6 million", tr: "yaklaşık 6 milyon" },
       note: {
         en: "Major studies range from about 5.1 million (Hilberg) to about 6 million; the figure of about six million, used by Yad Vashem and the US Holocaust Memorial Museum, reflects the consensus. About two in three of Europe’s Jews were killed.",
-        tr: "Başlıca çalışmalar yaklaşık 5,1 milyon (Hilberg) ile 6 milyon arasında değişir; Yad Vashem’in ve ABD Holokost Anıt Müzesi’nin kullandığı yaklaşık altı milyon rakamı genel kabulü yansıtır. Avrupa Yahudilerinin kabaca üçte ikisi öldürüldü."
+        tr: "Başlıca çalışmalar yaklaşık 5,1 milyon (Hilberg) ile 6 milyon arasında değişir; Yad Vaşem’in ve ABD Holokost Anıt Müzesinin kullandığı yaklaşık altı milyon rakamı genel kabulü yansıtır. Avrupa Yahudilerinin kabaca üçte ikisi öldürüldü."
       }
     },
     {
