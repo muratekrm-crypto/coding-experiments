@@ -239,6 +239,17 @@ describe('authorization invariants', () => {
     );
   });
 
+  it('regression: collection-level create with an item reference fails closed', () => {
+    // Found by the "cannot modify what you cannot read" property: a MEMBER asking
+    // create on a private team they cannot see was allowed.
+    const p = makePrincipal({ userId: ACTOR, orgId: ORG, role: 'MEMBER' });
+    expect(authorize(p, 'create', { kind: 'team', team: PRIVATE_TEAM }).allow).toBe(false);
+    expect(authorize(p, 'create', { kind: 'team' }).allow).toBe(true);
+    expect(authorize(p, 'create', { kind: 'project', project: { teams: [PRIVATE_TEAM], leadId: null, memberIds: [], createdById: null } }).allow).toBe(false);
+    expect(authorize(p, 'create', { kind: 'space', space: { ...publicSpace, visibility: 'PRIVATE' } }).allow).toBe(false);
+    expect(authorize(p, 'create', { kind: 'channel', channel: privateChannel }).allow).toBe(false);
+  });
+
   it('API keys cannot manage API keys', () => {
     const p = makePrincipal({ userId: ACTOR, orgId: ORG, role: 'OWNER', scopes: [...API_KEY_SCOPES] });
     expect(authorize(p, 'create', { kind: 'apiKey' }).allow).toBe(false);

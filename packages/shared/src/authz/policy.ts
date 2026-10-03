@@ -200,7 +200,11 @@ function invitationPolicy(
 }
 
 function teamPolicy(p: Principal, action: Action, team: TeamAttrs | undefined): Decision {
-  if (action === 'create') return isFullMember(p) ? allow('team.create') : deny('team.requires_member');
+  if (action === 'create') {
+    // `create` is a collection-level question; an item here is a caller bug — fail closed.
+    if (team) return deny('team.create_with_item');
+    return isFullMember(p) ? allow('team.create') : deny('team.requires_member');
+  }
   if (!team) return deny('team.missing_resource');
   if (!canReadTeam(p, team)) return deny('team.hidden');
   const teamRole = teamRoleOf(p, team.id);
@@ -226,6 +230,7 @@ function teamPolicy(p: Principal, action: Action, team: TeamAttrs | undefined): 
 
 function projectPolicy(p: Principal, action: Action, project: ProjectAttrs | undefined): Decision {
   if (action === 'create') {
+    if (project) return deny('project.create_with_item');
     return isFullMember(p) ? allow('project.create') : deny('project.requires_member');
   }
   if (!project) return deny('project.missing_resource');
@@ -312,7 +317,10 @@ function commentPolicy(
 }
 
 function spacePolicy(p: Principal, action: Action, space: SpaceAttrs | undefined): Decision {
-  if (action === 'create') return isFullMember(p) ? allow('space.create') : deny('space.requires_member');
+  if (action === 'create') {
+    if (space) return deny('space.create_with_item');
+    return isFullMember(p) ? allow('space.create') : deny('space.requires_member');
+  }
   if (!space) return deny('space.missing_resource');
   if (!canReadSpace(p, space)) return deny('space.hidden');
   switch (action) {
@@ -364,6 +372,7 @@ function channelPolicy(
   ref: Extract<ResourceRef, { kind: 'channel' }>,
 ): Decision {
   if (action === 'create') {
+    if (ref.channel) return deny('channel.create_with_item');
     const type = ref.channelType ?? 'PUBLIC';
     if (type === 'DM' || type === 'GROUP_DM') {
       return canWriteAnything(p) ? allow('channel.create_dm') : deny('channel.read_only');
@@ -504,6 +513,7 @@ function sharedArtifactPolicy(
   sharedOnCreate: boolean,
 ): Decision {
   if (action === 'create') {
+    if (item) return deny(`${prefix}.create_with_item`);
     if (!sharedOnCreate) return allow(`${prefix}.create_personal`);
     return isFullMember(p) ? allow(`${prefix}.create_shared`) : deny(`${prefix}.requires_member`);
   }
