@@ -250,6 +250,9 @@ importers:
       '@nexus/shared':
         specifier: workspace:*
         version: link:../shared
+      '@node-rs/argon2':
+        specifier: ^2.2.1
+        version: 2.2.1
       '@opentelemetry/api':
         specifier: ^1.9.1
         version: 1.9.1
