@@ -1,0 +1,60 @@
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import pg from 'pg';
+import { TEST_ADMIN_URL, TEST_TEMPLATE_DB, databaseUrl } from './env.js';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+const MIGRATIONS = join(ROOT, 'packages/db/prisma/migrations');
+
+/** Hash of all migration SQL: the template is rebuilt only when migrations change. */
+function migrationsChecksum(): string {
+  const h = createHash('sha256');
+  for (const dir of readdirSync(MIGRATIONS).sort()) {
+    try {
+      h.update(dir).update(readFileSync(join(MIGRATIONS, dir, 'migration.sql')));
+    } catch {
+      /* migration_lock.toml etc. */
+    }
+  }
+  return h.digest('hex').slice(0, 16);
+}
+
+/**
+ * Builds (or reuses) a migrated template database. Workers clone it with
+ * CREATE DATABASE ... TEMPLATE, which takes milliseconds, so every worker gets an
+ * isolated, fully migrated database without re-running migrations.
+ */
+export default async function setup(): Promise<() => Promise<void>> {
+  const admin = new pg.Client({ connectionString: TEST_ADMIN_URL });
+  await admin.connect();
+  const checksum = migrationsChecksum();
+  const existing = await admin.query<{ comment: string | null }>(
+    `SELECT shobj_description(oid, 'pg_database') AS comment FROM pg_database WHERE datname = $1`,
+    [TEST_TEMPLATE_DB],
+  );
+  const upToDate = existing.rows[0]?.comment === `migrations:${checksum}`;
+  if (!upToDate) {
+    // Drop stale worker databases cloned from an old template.
+    const workers = await admin.query<{ datname: string }>(`SELECT datname FROM pg_database WHERE datname LIKE 'nexus_test_w%'`);
+    for (const w of workers.rows) await admin.query(`DROP DATABASE IF EXISTS "${w.datname}" WITH (FORCE)`);
+    await admin.query(`DROP DATABASE IF EXISTS "${TEST_TEMPLATE_DB}" WITH (FORCE)`);
+    await admin.query(`CREATE DATABASE "${TEST_TEMPLATE_DB}"`);
+    const result = spawnSync('pnpm', ['--filter', '@nexus/db', 'exec', 'prisma', 'migrate', 'deploy'], {
+      cwd: ROOT,
+      env: { ...process.env, DATABASE_URL: databaseUrl(TEST_TEMPLATE_DB) },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    if (result.status !== 0) {
+      throw new Error(`Template migration failed:\n${result.stdout}\n${result.stderr}`);
+    }
+    await admin.query(`COMMENT ON DATABASE "${TEST_TEMPLATE_DB}" IS 'migrations:${checksum}'`);
+  }
+  await admin.end();
+  return async () => {
+    /* Worker databases are kept between runs and recreated when migrations change. */
+  };
+}

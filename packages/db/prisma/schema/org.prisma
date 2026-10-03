@@ -1,0 +1,138 @@
+// Tenancy: organizations, memberships, invitations.
+
+model Organization {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  name        String    @db.VarChar(120)
+  slug        String    @unique @db.VarChar(48)
+  icon        String?   @db.VarChar(64)
+  /// Validated by orgSettingsSchema (packages/shared/src/schemas/org.ts).
+  settings    Json      @default("{}")
+  /// Soft deletion: the org becomes inaccessible immediately and is purged by the
+  /// retention job after the grace period.
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
+  deletedById String?   @map("deleted_by_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships           Membership[]
+  invitations           Invitation[]
+  teams                 Team[]
+  teamMemberships       TeamMembership[]
+  workflows             Workflow[]
+  workflowStates        WorkflowState[]
+  labels                Label[]
+  projects              Project[]
+  projectTeams          ProjectTeam[]
+  projectMembers        ProjectMember[]
+  milestones            Milestone[]
+  projectDependencies   ProjectDependency[]
+  projectUpdates        ProjectUpdate[]
+  issues                Issue[]
+  issueLabels           IssueLabel[]
+  issueRelations        IssueRelation[]
+  issueSubscribers      IssueSubscriber[]
+  issueAliases          IssueIdentifierAlias[]
+  customFields          CustomFieldDefinition[]
+  issueTemplates        IssueTemplate[]
+  savedViews            SavedView[]
+  comments              Comment[]
+  commentReactions      CommentReaction[]
+  attachments           Attachment[]
+  spaces                Space[]
+  spaceMembers          SpaceMember[]
+  documents             Document[]
+  documentVersions      DocumentVersion[]
+  favorites             Favorite[]
+  databases             Database[]
+  databaseProperties    DatabaseProperty[]
+  databaseRows          DatabaseRow[]
+  databaseViews         DatabaseView[]
+  channels              Channel[]
+  channelMembers        ChannelMember[]
+  messages              Message[]
+  messageReactions      MessageReaction[]
+  threadSubscriptions   ThreadSubscription[]
+  notifications         Notification[]
+  notificationSettings  NotificationSetting[]
+  apiKeys               ApiKey[]
+  webhookEndpoints      WebhookEndpoint[]
+  webhookDeliveries     WebhookDelivery[]
+  webhookAttempts       WebhookAttempt[]
+  automationRules       AutomationRule[]
+  automationRuns        AutomationRun[]
+  integrations          Integration[]
+  integrationEvents     IntegrationEvent[]
+  dashboards            Dashboard[]
+  activities            Activity[]
+  auditLogs             AuditLog[]
+  domainEvents          DomainEvent[]
+  searchDocuments       SearchDocument[]
+
+  @@index([deletedAt], map: "organizations_deleted_idx", where: raw("deleted_at IS NOT NULL"))
+  @@map("organizations")
+}
+
+/// A user's membership (and role) in an organization. Exactly one OWNER per
+/// organization is enforced by a partial unique index.
+model Membership {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           OrgRole
+  invitedById    String?      @map("invited_by_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  teamMemberships      TeamMembership[]
+  ledProjects          Project[]             @relation("ProjectLead")
+  projectMemberships   ProjectMember[]
+  assignedIssues       Issue[]               @relation("IssueAssignee")
+  issueSubscriptions   IssueSubscriber[]
+  savedViews           SavedView[]
+  spaceMemberships     SpaceMember[]
+  favorites            Favorite[]
+  channelMemberships   ChannelMember[]
+  notifications        Notification[]
+  notificationSettings NotificationSetting[]
+  apiKeys              ApiKey[]
+  dashboards           Dashboard[]
+  threadSubscriptions  ThreadSubscription[]
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId], map: "memberships_one_owner_per_org", where: raw("role = 'OWNER'"))
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Invitation {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email          String           @db.VarChar(254)
+  role           OrgRole
+  tokenHash      String           @unique @map("token_hash") @db.Char(64)
+  status         InvitationStatus @default(PENDING)
+  teamIds        String[]         @default([]) @map("team_ids") @db.Uuid
+  message        String?          @db.VarChar(500)
+  invitedById    String?          @map("invited_by_id") @db.Uuid
+  invitedBy      User?            @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+  acceptedById   String?          @map("accepted_by_id") @db.Uuid
+  acceptedBy     User?            @relation("InvitationAcceptor", fields: [acceptedById], references: [id], onDelete: SetNull)
+  expiresAt      DateTime         @map("expires_at") @db.Timestamptz(3)
+  acceptedAt     DateTime?        @map("accepted_at") @db.Timestamptz(3)
+  revokedAt      DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  lastSentAt     DateTime         @default(now()) @map("last_sent_at") @db.Timestamptz(3)
+  sendCount      Int              @default(1) @map("send_count")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  /// At most one pending invitation per email per org — makes concurrent duplicate
+  /// invites fail at the database instead of creating two valid tokens.
+  @@unique([organizationId, email], map: "invitations_one_pending_per_email", where: raw("status = 'PENDING'"))
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@index([email], map: "invitations_pending_email_idx", where: raw("status = 'PENDING'"))
+  @@index([expiresAt], map: "invitations_pending_expiry_idx", where: raw("status = 'PENDING'"))
+  @@map("invitations")
+}

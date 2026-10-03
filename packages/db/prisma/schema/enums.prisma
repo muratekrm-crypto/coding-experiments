@@ -1,0 +1,229 @@
+// Enumerations mirror packages/shared/src/constants.ts (parity is unit-tested).
+
+enum OrgRole {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+  VIEWER
+
+  @@map("org_role")
+}
+
+enum TeamRole {
+  LEAD
+  MEMBER
+
+  @@map("team_role")
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+
+  @@map("visibility")
+}
+
+enum WorkflowStateType {
+  BACKLOG
+  UNSTARTED
+  STARTED
+  COMPLETED
+  CANCELED
+
+  @@map("workflow_state_type")
+}
+
+enum IssueRelationType {
+  BLOCKS
+  RELATES
+  DUPLICATE
+
+  @@map("issue_relation_type")
+}
+
+enum ProjectStatus {
+  BACKLOG
+  PLANNED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  CANCELED
+
+  @@map("project_status")
+}
+
+enum ProjectHealth {
+  ON_TRACK
+  AT_RISK
+  OFF_TRACK
+
+  @@map("project_health")
+}
+
+enum ChannelType {
+  PUBLIC
+  PRIVATE
+  DM
+  GROUP_DM
+
+  @@map("channel_type")
+}
+
+enum ChannelMemberRole {
+  OWNER
+  MEMBER
+
+  @@map("channel_member_role")
+}
+
+enum ChannelNotificationLevel {
+  ALL
+  MENTIONS
+  NONE
+
+  @@map("channel_notification_level")
+}
+
+enum DocumentKind {
+  PAGE
+  DATABASE
+
+  @@map("document_kind")
+}
+
+enum SpaceRole {
+  ADMIN
+  EDITOR
+  VIEWER
+
+  @@map("space_role")
+}
+
+enum DatabasePropertyType {
+  TEXT
+  NUMBER
+  SELECT
+  MULTI_SELECT
+  DATE
+  CHECKBOX
+  PERSON
+  URL
+
+  @@map("database_property_type")
+}
+
+enum DatabaseViewType {
+  TABLE
+  BOARD
+
+  @@map("database_view_type")
+}
+
+enum NotificationType {
+  ISSUE_ASSIGNED
+  MENTIONED
+  ISSUE_COMMENT
+  PROJECT_UPDATE
+  INVITED
+  ISSUE_STATUS_CHANGED
+  ISSUE_DEPENDENCY_CHANGED
+  THREAD_REPLY
+  AUTOMATION
+
+  @@map("notification_type")
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  DIGESTED
+  SKIPPED
+  FAILED
+
+  @@map("email_status")
+}
+
+enum ActorType {
+  USER
+  API_KEY
+  AUTOMATION
+  SYSTEM
+  INTEGRATION
+
+  @@map("actor_type")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+
+  @@map("invitation_status")
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  MAGIC_LINK
+  EMAIL_CHANGE
+
+  @@map("auth_token_type")
+}
+
+enum WebhookDeliveryStatus {
+  PENDING
+  SUCCEEDED
+  RETRYING
+  DEAD
+
+  @@map("webhook_delivery_status")
+}
+
+enum IntegrationProvider {
+  GITHUB
+  SLACK
+  EMAIL
+  GENERIC_WEBHOOK
+
+  @@map("integration_provider")
+}
+
+enum AutomationRunStatus {
+  SUCCEEDED
+  FAILED
+  SKIPPED
+
+  @@map("automation_run_status")
+}
+
+enum DocumentVersionReason {
+  AUTOSAVE
+  MANUAL
+  RESTORE
+
+  @@map("document_version_reason")
+}
+
+enum SearchEntityType {
+  MEMBER
+  TEAM
+  PROJECT
+  ISSUE
+  DOCUMENT
+  CHANNEL
+  MESSAGE
+
+  @@map("search_entity_type")
+}
+
+enum AttachmentTarget {
+  ISSUE
+  COMMENT
+  DOCUMENT
+  MESSAGE
+  PROJECT_UPDATE
+
+  @@map("attachment_target")
+}

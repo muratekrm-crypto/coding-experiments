@@ -1,0 +1,298 @@
+// Collaboration: comments, reactions, attachments, spaces, documents, databases, favorites.
+
+/// A comment on exactly one parent (issue, document or project update) — enforced
+/// by a CHECK constraint. Replies reference a root comment via parent_id.
+model Comment {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  organizationId   String         @map("organization_id") @db.Uuid
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  issueId          String?        @map("issue_id") @db.Uuid
+  issue            Issue?         @relation(fields: [organizationId, issueId], references: [organizationId, id], onDelete: Cascade)
+  documentId       String?        @map("document_id") @db.Uuid
+  document         Document?      @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  projectUpdateId  String?        @map("project_update_id") @db.Uuid
+  projectUpdate    ProjectUpdate? @relation(fields: [organizationId, projectUpdateId], references: [organizationId, id], onDelete: Cascade)
+  parentId         String?        @map("parent_id") @db.Uuid
+  parent           Comment?       @relation("CommentThread", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Cascade)
+  replies          Comment[]      @relation("CommentThread")
+  authorId         String?        @map("author_id") @db.Uuid
+  author           User?          @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body             Json?
+  bodyText         String         @default("") @map("body_text")
+  editedAt         DateTime?      @map("edited_at") @db.Timestamptz(3)
+  /// Soft delete keeps thread structure; body is cleared.
+  deletedAt        DateTime?      @map("deleted_at") @db.Timestamptz(3)
+  resolvedAt       DateTime?      @map("resolved_at") @db.Timestamptz(3)
+  clientMutationId String?        @map("client_mutation_id") @db.VarChar(64)
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  reactions   CommentReaction[]
+  attachments Attachment[]
+
+  @@unique([organizationId, id])
+  @@unique([authorId, clientMutationId], map: "comments_client_mutation_key", where: raw("client_mutation_id IS NOT NULL"))
+  @@index([issueId, createdAt], map: "comments_issue_idx", where: raw("issue_id IS NOT NULL"))
+  @@index([documentId, createdAt], map: "comments_document_idx", where: raw("document_id IS NOT NULL"))
+  @@index([projectUpdateId, createdAt], map: "comments_project_update_idx", where: raw("project_update_id IS NOT NULL"))
+  @@index([parentId], map: "comments_parent_idx", where: raw("parent_id IS NOT NULL"))
+  @@map("comments")
+}
+
+model CommentReaction {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  commentId      String       @map("comment_id") @db.Uuid
+  comment        Comment      @relation(fields: [organizationId, commentId], references: [organizationId, id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji          String       @db.VarChar(32)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([commentId, userId, emoji])
+  @@map("comment_reactions")
+}
+
+/// Uploaded file metadata. Bytes live in the storage backend under storage_key.
+model Attachment {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  organizationId  String            @map("organization_id") @db.Uuid
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  uploaderId      String?           @map("uploader_id") @db.Uuid
+  uploader        User?             @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  storageKey      String            @unique @map("storage_key") @db.VarChar(512)
+  filename        String            @db.VarChar(255)
+  contentType     String            @map("content_type") @db.VarChar(127)
+  size            Int
+  checksum        String            @db.Char(64)
+  targetType      AttachmentTarget? @map("target_type")
+  issueId         String?           @map("issue_id") @db.Uuid
+  issue           Issue?            @relation(fields: [organizationId, issueId], references: [organizationId, id], onDelete: Cascade)
+  commentId       String?           @map("comment_id") @db.Uuid
+  comment         Comment?          @relation(fields: [organizationId, commentId], references: [organizationId, id], onDelete: Cascade)
+  documentId      String?           @map("document_id") @db.Uuid
+  document        Document?         @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  messageId       String?           @map("message_id") @db.Uuid
+  message         Message?          @relation(fields: [organizationId, messageId], references: [organizationId, id], onDelete: Cascade)
+  projectUpdateId String?           @map("project_update_id") @db.Uuid
+  projectUpdate   ProjectUpdate?    @relation(fields: [organizationId, projectUpdateId], references: [organizationId, id], onDelete: Cascade)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(3)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@index([issueId], map: "attachments_issue_idx", where: raw("issue_id IS NOT NULL"))
+  @@index([commentId], map: "attachments_comment_idx", where: raw("comment_id IS NOT NULL"))
+  @@index([documentId], map: "attachments_document_idx", where: raw("document_id IS NOT NULL"))
+  @@index([messageId], map: "attachments_message_idx", where: raw("message_id IS NOT NULL"))
+  @@index([projectUpdateId], map: "attachments_project_update_idx", where: raw("project_update_id IS NOT NULL"))
+  @@index([createdAt], map: "attachments_orphan_idx", where: raw("target_type IS NULL"))
+  @@map("attachments")
+}
+
+model Space {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String       @db.VarChar(120)
+  description    String?      @db.VarChar(1000)
+  icon           String?      @db.VarChar(64)
+  visibility     Visibility   @default(PUBLIC)
+  createdById    String?      @map("created_by_id") @db.Uuid
+  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members   SpaceMember[]
+  documents Document[]
+
+  @@unique([organizationId, id])
+  @@map("spaces")
+}
+
+model SpaceMember {
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  spaceId        String       @map("space_id") @db.Uuid
+  space          Space        @relation(fields: [organizationId, spaceId], references: [organizationId, id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  membership     Membership   @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
+  role           SpaceRole    @default(EDITOR)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([spaceId, userId])
+  @@index([organizationId, userId])
+  @@map("space_members")
+}
+
+/// A page in the document tree. kind = DATABASE pages own a `databases` row.
+model Document {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  spaceId        String       @map("space_id") @db.Uuid
+  space          Space        @relation(fields: [organizationId, spaceId], references: [organizationId, id], onDelete: Cascade)
+  parentId       String?      @map("parent_id") @db.Uuid
+  parent         Document?    @relation("DocumentTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: Cascade)
+  children       Document[]   @relation("DocumentTree")
+  kind           DocumentKind @default(PAGE)
+  title          String       @default("") @db.VarChar(500)
+  icon           String?      @db.VarChar(64)
+  cover          Json?
+  /// ProseMirror JSON snapshot derived from the CRDT state (for search, API reads, emails).
+  content        Json?
+  contentText    String       @default("") @map("content_text")
+  /// Yjs document state (Y.encodeStateAsUpdate) — the source of truth for live editing.
+  ydocState      Bytes?       @map("ydoc_state")
+  sortOrder      String       @map("sort_order") @db.VarChar(256)
+  projectId      String?      @map("project_id") @db.Uuid
+  project        Project?     @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: SetNull)
+  createdById    String?      @map("created_by_id") @db.Uuid
+  createdBy      User?        @relation("DocumentCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  lastEditedById String?      @map("last_edited_by_id") @db.Uuid
+  lastEditedBy   User?        @relation("DocumentLastEditor", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  version        Int          @default(0)
+  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(3)
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  versions    DocumentVersion[]
+  comments    Comment[]
+  attachments Attachment[]
+  favorites   Favorite[]
+  database    Database?
+
+  @@unique([organizationId, id])
+  @@index([spaceId, parentId, sortOrder], map: "documents_tree_idx", where: raw("deleted_at IS NULL"))
+  @@index([projectId], map: "documents_project_idx", where: raw("project_id IS NOT NULL AND deleted_at IS NULL"))
+  @@index([organizationId, updatedAt(sort: Desc)], map: "documents_recent_idx", where: raw("deleted_at IS NULL"))
+  @@index([deletedAt], map: "documents_trash_idx", where: raw("deleted_at IS NOT NULL"))
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documentId     String                @map("document_id") @db.Uuid
+  document       Document              @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  version        Int
+  title          String                @db.VarChar(500)
+  content        Json
+  ydocState      Bytes?                @map("ydoc_state")
+  label          String?               @db.VarChar(120)
+  reason         DocumentVersionReason
+  createdById    String?               @map("created_by_id") @db.Uuid
+  createdBy      User?                 @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([documentId, version])
+  @@map("document_versions")
+}
+
+/// Sidebar favorites. Exactly one target column is set (CHECK constraint).
+model Favorite {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  membership     Membership   @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
+  documentId     String?      @map("document_id") @db.Uuid
+  document       Document?    @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  projectId      String?      @map("project_id") @db.Uuid
+  project        Project?     @relation(fields: [organizationId, projectId], references: [organizationId, id], onDelete: Cascade)
+  issueId        String?      @map("issue_id") @db.Uuid
+  issue          Issue?       @relation(fields: [organizationId, issueId], references: [organizationId, id], onDelete: Cascade)
+  viewId         String?      @map("view_id") @db.Uuid
+  view           SavedView?   @relation(fields: [organizationId, viewId], references: [organizationId, id], onDelete: Cascade)
+  channelId      String?      @map("channel_id") @db.Uuid
+  channel        Channel?     @relation(fields: [organizationId, channelId], references: [organizationId, id], onDelete: Cascade)
+  sortOrder      String       @default("a0") @map("sort_order") @db.VarChar(256)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([userId, documentId])
+  @@unique([userId, projectId])
+  @@unique([userId, issueId])
+  @@unique([userId, viewId])
+  @@unique([userId, channelId])
+  @@index([organizationId, userId, sortOrder])
+  @@map("favorites")
+}
+
+model Database {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  documentId     String       @map("document_id") @db.Uuid
+  document       Document     @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  properties DatabaseProperty[]
+  rows       DatabaseRow[]
+  views      DatabaseView[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, documentId])
+  @@map("databases")
+}
+
+model DatabaseProperty {
+  id             String               @id @default(uuid(7)) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  databaseId     String               @map("database_id") @db.Uuid
+  database       Database             @relation(fields: [organizationId, databaseId], references: [organizationId, id], onDelete: Cascade)
+  name           String               @db.VarChar(100)
+  type           DatabasePropertyType
+  config         Json                 @default("{}")
+  position       String               @db.VarChar(256)
+  isPrimary      Boolean              @default(false) @map("is_primary")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@unique([databaseId], map: "database_properties_one_primary", where: raw("is_primary"))
+  @@index([databaseId, position])
+  @@map("database_properties")
+}
+
+model DatabaseRow {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  databaseId     String       @map("database_id") @db.Uuid
+  database       Database     @relation(fields: [organizationId, databaseId], references: [organizationId, id], onDelete: Cascade)
+  /// { propertyId: value } validated per property type.
+  values         Json         @default("{}")
+  position       String       @db.VarChar(256)
+  createdById    String?      @map("created_by_id") @db.Uuid
+  updatedById    String?      @map("updated_by_id") @db.Uuid
+  version        Int          @default(0)
+  archivedAt     DateTime?    @map("archived_at") @db.Timestamptz(3)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@index([databaseId, position], map: "database_rows_order_idx", where: raw("archived_at IS NULL"))
+  @@index([values(ops: JsonbPathOps)], type: Gin)
+  @@map("database_rows")
+}
+
+model DatabaseView {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  databaseId     String           @map("database_id") @db.Uuid
+  database       Database         @relation(fields: [organizationId, databaseId], references: [organizationId, id], onDelete: Cascade)
+  name           String           @db.VarChar(80)
+  type           DatabaseViewType @default(TABLE)
+  config         Json             @default("{}")
+  position       String           @db.VarChar(256)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([organizationId, id])
+  @@index([databaseId, position])
+  @@map("database_views")
+}

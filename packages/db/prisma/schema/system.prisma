@@ -1,0 +1,139 @@
+// System: activity history, audit log, transactional outbox, search index, email log,
+// dead-letter records.
+
+/// Append-only resource history (UPDATE is rejected by trigger). Actor ids are not
+/// foreign keys: history must outlive users and may reference non-user actors.
+model Activity {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entityType     String       @map("entity_type") @db.VarChar(32)
+  entityId       String       @map("entity_id") @db.Uuid
+  actorId        String?      @map("actor_id") @db.Uuid
+  actorType      ActorType    @map("actor_type")
+  action         String       @db.VarChar(64)
+  /// { field: { from, to } } — sensitive fields are never recorded.
+  changes        Json         @default("{}")
+  metadata       Json         @default("{}")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([entityId, createdAt(sort: Desc)])
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@map("activities")
+}
+
+/// Security audit log (append-only). organization_id is null for account-level events.
+model AuditLog {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  organizationId String?       @map("organization_id") @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?       @map("actor_id") @db.Uuid
+  actorType      ActorType     @map("actor_type")
+  action         String        @db.VarChar(100)
+  targetType     String?       @map("target_type") @db.VarChar(50)
+  targetId       String?       @map("target_id") @db.Uuid
+  ipAddress      String?       @map("ip_address") @db.VarChar(64)
+  userAgent      String?       @map("user_agent") @db.VarChar(512)
+  metadata       Json          @default("{}")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId, action, createdAt(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+/// Transactional outbox. Written in the same transaction as the change it describes;
+/// relayed by the worker (FOR UPDATE SKIP LOCKED) to notifications, webhooks,
+/// automations and search indexing.
+model DomainEvent {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String       @db.VarChar(64)
+  actorId        String?      @map("actor_id") @db.Uuid
+  actorType      ActorType    @map("actor_type")
+  entityType     String       @map("entity_type") @db.VarChar(32)
+  entityId       String       @map("entity_id") @db.Uuid
+  payload        Json         @default("{}")
+  /// Causation (automation depth/chain), request id, etc.
+  metadata       Json         @default("{}")
+  processedAt    DateTime?    @map("processed_at") @db.Timestamptz(3)
+  attempts       Int          @default(0)
+  lastError      String?      @map("last_error") @db.VarChar(1000)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt], map: "domain_events_pending_idx", where: raw("processed_at IS NULL"))
+  @@index([processedAt], map: "domain_events_processed_idx", where: raw("processed_at IS NOT NULL"))
+  @@map("domain_events")
+}
+
+/// Denormalized search index maintained asynchronously by the worker. Behind the
+/// SearchProvider interface so a dedicated engine can replace it.
+model SearchDocument {
+  id              String                   @id @default(uuid(7)) @db.Uuid
+  organizationId  String                   @map("organization_id") @db.Uuid
+  organization    Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entityType      SearchEntityType         @map("entity_type")
+  entityId        String                   @map("entity_id") @db.Uuid
+  title           String                   @db.VarChar(500)
+  /// lower(unaccent(title)), maintained by trigger; backs the trigram index.
+  searchTitle     String                   @default("") @map("search_title") @db.VarChar(500)
+  body            String                   @default("")
+  /// Access-control scope copied from the source row; filtered at query time.
+  teamId          String?                  @map("team_id") @db.Uuid
+  spaceId         String?                  @map("space_id") @db.Uuid
+  channelId       String?                  @map("channel_id") @db.Uuid
+  projectId       String?                  @map("project_id") @db.Uuid
+  meta            Json                     @default("{}")
+  tsv             Unsupported("tsvector")?
+  entityUpdatedAt DateTime                 @map("entity_updated_at") @db.Timestamptz(3)
+  indexedAt       DateTime                 @default(now()) @map("indexed_at") @db.Timestamptz(3)
+
+  @@unique([entityType, entityId])
+  @@index([tsv], type: Gin)
+  @@index([searchTitle(ops: raw("gin_trgm_ops"))], type: Gin, map: "search_documents_title_trgm_idx")
+  @@index([organizationId, entityType])
+  @@map("search_documents")
+}
+
+/// Email log. Development keeps full bodies for the preview UI; production providers
+/// clear html/text after sending so tokens are never stored at rest.
+model EmailMessage {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  to                String    @db.VarChar(254)
+  subject           String    @db.VarChar(500)
+  template          String    @db.VarChar(64)
+  locale            String    @db.VarChar(8)
+  html              String?
+  text              String?
+  userId            String?   @map("user_id") @db.Uuid
+  organizationId    String?   @map("organization_id") @db.Uuid
+  provider          String    @db.VarChar(32)
+  status            String    @default("PENDING") @db.VarChar(16)
+  providerMessageId String?   @map("provider_message_id") @db.VarChar(255)
+  error             String?   @db.VarChar(1000)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sentAt            DateTime? @map("sent_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([to, createdAt(sort: Desc)])
+  @@map("email_messages")
+}
+
+/// Durable dead-letter record for jobs that exhausted their retries.
+model JobFailure {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  queue      String    @db.VarChar(64)
+  jobId      String    @map("job_id") @db.VarChar(255)
+  name       String    @db.VarChar(128)
+  data       Json      @default("{}")
+  error      String    @db.VarChar(2000)
+  attempts   Int
+  failedAt   DateTime  @default(now()) @map("failed_at") @db.Timestamptz(3)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+
+  @@unique([queue, jobId])
+  @@index([failedAt(sort: Desc)])
+  @@map("job_failures")
+}
