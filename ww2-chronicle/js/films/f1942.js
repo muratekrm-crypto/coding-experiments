@@ -12,10 +12,10 @@ F["1942-01"] = { shots: [
 
   { s: "conf", d: 12, trans: "dissolve",
     p: { n: 4, room: "office", mood: "formal", sign: true, flags: ["us", "uk", "su", "cn"] },
-    cap: { en: "WASHINGTON · 1 JANUARY 1942", tr: "WASHİNGTON · 1 OCAK 1942" },
+    cap: { en: "WASHINGTON · 1 JANUARY 1942", tr: "WASHINGTON · 1 OCAK 1942" },
     sub: [
-      [0.03, { en: "1 January. Roosevelt and Churchill sign with the Soviet and Chinese representatives; 22 nations follow.",
-               tr: "1 Ocak. Roosevelt ve Churchill, Sovyet ve Çin temsilcileriyle imzalıyor; ertesi gün 22 ülke katılıyor." }],
+      [0.03, { en: "1 January. Roosevelt and Churchill sign with Soviet and Chinese envoys; 22 more nations sign next day.",
+               tr: "1 Ocak. Roosevelt ve Churchill, Sovyet ve Çin temsilcileriyle imzalıyor; ertesi gün 22 ülke daha katılıyor." }],
       [0.5, { en: "THE DECLARATION BY UNITED NATIONS: “…to defend life, liberty, independence and religious freedom, and to preserve human rights and justice…”",
               tr: "BİRLEŞMİŞ MİLLETLER BEYANNAMESİ: “…yaşamı, özgürlüğü, bağımsızlığı ve din özgürlüğünü savunmak, insan haklarını ve adaleti korumak için…”" }]
     ] },
@@ -50,15 +50,15 @@ F["1942-01"] = { shots: [
     cap: { en: "WANNSEE, BERLIN · 20 JANUARY 1942", tr: "WANNSEE, BERLİN · 20 OCAK 1942" },
     sub: [
       [0.03, { en: "20 January. Fifteen senior officials meet at a lakeside villa for about ninety minutes.",
-               tr: "20 Ocak. On beş üst düzey yönetici, göl kıyısındaki bir villada doksan dakika kadar toplanıyor." }],
+               tr: "20 Ocak. On beş üst düzey yetkili, göl kıyısındaki bir villada doksan dakika kadar toplanıyor." }],
       [0.5, { en: "Reinhard Heydrich coordinates the murder of Europe’s Jews. Adolf Eichmann’s minutes count 11 million.",
-              tr: "Reinhard Heydrich, Avrupa Yahudilerinin katlini eşgüdümlüyor; Eichmann’ın tutanağı 11 milyon kişi sayıyor." }]
+              tr: "Reinhard Heydrich, Avrupa Yahudilerinin katlini koordine ediyor; Eichmann’ın tutanağı 11 milyon kişi sayıyor." }]
     ] },
 
   { s: "memorial", d: 10, trans: "dissolve",
     p: { candles: 5, stone: true, star: true, inscription: { en: "20 · I · 1942", tr: "20 · I · 1942" } },
     sub: [
-      [0.05, { en: "The list reaches into neutral countries too, down to the Jews of Türkiye’s European part.",
+      [0.05, { en: "The list reaches into neutral countries too, even counting the Jews of European Türkiye.",
                tr: "Liste tarafsız ülkelere de uzanıyor; Türkiye’nin Avrupa kısmındaki Yahudiler bile sayılmış." }],
       [0.52, { en: "By 1945 about six million Jewish men, women and children will have been murdered.",
                tr: "1945’e dek yaklaşık altı milyon Yahudi kadın, erkek ve çocuk öldürülmüş olacak." }]
@@ -99,7 +99,7 @@ F["1942-02"] = { shots: [
     cap: { en: "LONDON · 15 FEBRUARY 1942", tr: "LONDRA · 15 ŞUBAT 1942" },
     sub: [
       [0.04, { en: "CHURCHILL, on the BBC: “I speak to you all under the shadow of a heavy and far-reaching military defeat.”",
-               tr: "CHURCHILL, BBC’de: “Hepinize, ağır ve sonuçları geniş bir askerî yenilginin gölgesinde sesleniyorum.”" }],
+               tr: "CHURCHILL, BBC’de: “Hepinize, ağır ve uzun erimli bir askerî yenilginin gölgesinde sesleniyorum.”" }],
       [0.55, { en: "CHURCHILL: “It is a British and Imperial defeat. Singapore has fallen.”",
                tr: "CHURCHILL: “Bu bir İngiliz ve İmparatorluk yenilgisidir. Singapur düşmüştür.”" }]
     ] },
@@ -130,12 +130,12 @@ F["1942-03"] = { shots: [
 
   { s: "radio", d: 11, trans: "dissolve",
     p: { mic: true, square: true },
-    cap: { en: "TEROWIE, SOUTH AUSTRALIA · 20 MARCH 1942", tr: "TEROWİE, GÜNEY AVUSTRALYA · 20 MART 1942" },
+    cap: { en: "TEROWIE, SOUTH AUSTRALIA · 20 MARCH 1942", tr: "TEROWIE, GÜNEY AVUSTRALYA · 20 MART 1942" },
     sub: [
       [0.04, { en: "Ordered out of the Philippines, MacArthur escapes Corregidor by PT boat on 11 March.",
                tr: "Filipinler’i bırakması emredilen MacArthur, 11 Mart’ta Corregidor’dan hücumbotla çıkıyor." }],
       [0.48, { en: "MacARTHUR, at a railway halt in Australia: “…I came through and I shall return.”",
-               tr: "MacARTHUR, Avustralya’da bir istasyonda: “…Geçip geldim ve geri döneceğim.”" }],
+               tr: "MacARTHUR, Avustralya’da bir istasyonda: “…Aşıp geldim ve geri döneceğim.”" }],
       [0.76, { en: "Bataan and Corregidor fight on without him.",
                tr: "Bataan ve Corregidor onsuz direnmeyi sürdürüyor." }]
     ] },
@@ -156,7 +156,7 @@ F["1942-03"] = { shots: [
 
   { s: "naval", d: 11, trans: "cut",
     p: { ships: 3, types: ["warship", "small", "small"], skyMode: "night", flash: true, burnIdx: 1 },
-    cap: { en: "ST-NAZAIRE · 28 MARCH 1942 · 1.34 A.M.", tr: "SAİNT-NAZAİRE · 28 MART 1942 · 01.34" },
+    cap: { en: "ST-NAZAIRE · 28 MARCH 1942 · 1.34 A.M.", tr: "SAINT-NAZAIRE · 28 MART 1942 · 01.34" },
     sub: [
       [0.04, { en: "The old destroyer Campbeltown, packed with explosives, rams the dock gate.",
                tr: "Patlayıcıyla dolu eski muhrip Campbeltown, havuz kapısına bindiriyor." }],
@@ -232,13 +232,13 @@ F["1942-04"] = { shots: [
 
   { s: "map", d: 10, trans: "wipe",
     p: { region: "japan",
-         title: { en: "THE DOOLITTLE RAID · 18 APRIL 1942", tr: "DOOLİTTLE AKINI · 18 NİSAN 1942" },
+         title: { en: "THE DOOLITTLE RAID · 18 APRIL 1942", tr: "DOOLITTLE AKINI · 18 NİSAN 1942" },
          labels: ["tokyo", "yokohama", "osaka", "shanghai"],
          arrows: [{ from: [153.5, 35.6], to: [119.7, 29.2], via: [[139.7, 35.7], [131.0, 32.0]], side: "allied" }],
          seas: true },
     sub: [
       [0.04, { en: "Out of fuel, most crews bail out or crash-land in China; one lands in the Soviet Union.",
-               tr: "Yakıtı biten ekipler Çin’de atlıyor ya da zorla iniyor; bir uçak Sovyetler’e iniyor." }],
+               tr: "Yakıtı biten ekiplerin çoğu Çin’de atlıyor ya da zorla iniyor; bir uçak SSCB’ye iniyor." }],
       [0.5, { en: "Japan’s reprisals in eastern China cost perhaps 250,000 civilian lives.",
               tr: "Japonya’nın doğu Çin’deki misillemeleri belki 250.000 sivilin canına mal oluyor." }]
     ] }
@@ -262,7 +262,7 @@ F["1942-05"] = { shots: [
 
   { s: "noir", d: 12, trans: "cut",
     p: { desk: true, lamp: true, papers: true, figure: true, phone: true },
-    cap: { en: "MALINTA TUNNEL, CORREGIDOR · 6 MAY 1942", tr: "MALİNTA TÜNELİ, CORREGİDOR · 6 MAYIS 1942" },
+    cap: { en: "MALINTA TUNNEL, CORREGIDOR · 6 MAY 1942", tr: "MALINTA TÜNELİ, CORREGIDOR · 6 MAYIS 1942" },
     sub: [
       [0.04, { en: "6 May. After weeks of shelling, Corregidor surrenders. General Wainwright signals Roosevelt.",
                tr: "6 Mayıs. Haftalarca dövülen Corregidor teslim oluyor; Wainwright Roosevelt’e telgraf çekiyor." }],
@@ -301,7 +301,7 @@ F["1942-05"] = { shots: [
     p: { skyMode: "night", kind: "bomber", bombers: 7, flak: true, cityBelow: true },
     cap: { en: "COLOGNE · 30–31 MAY 1942", tr: "KÖLN · 30–31 MAYIS 1942" },
     sub: [
-      [0.04, { en: "Night of 30–31 May. Arthur Harris sends 1,047 bombers against Cologne, the first “thousand raid”.",
+      [0.04, { en: "Night of 30–31 May. Arthur Harris sends 1,047 bombers to Cologne, the first “thousand-bomber raid”.",
                tr: "30–31 Mayıs gecesi. Arthur Harris, Köln’e 1.047 bombardıman uçağı gönderiyor; ilk “bin uçak” akını." }],
       [0.5, { en: "Some 470–490 people are killed and about 45,000 lose their homes.",
               tr: "Yaklaşık 470–490 kişi ölüyor, 45.000 kadar kişi evsiz kalıyor." }]
@@ -314,7 +314,7 @@ F["1942-06"] = { shots: [
 
   { s: "naval", d: 12, trans: "dissolve",
     p: { ships: 3, types: ["carrier", "carrier", "carrier"], skyMode: "day", planes: 5, flash: true, burnIdx: 1 },
-    cap: { en: "MIDWAY · 4 JUNE 1942 · 10.20 A.M.", tr: "MİDWAY · 4 HAZİRAN 1942 · 10.20" },
+    cap: { en: "MIDWAY · 4 JUNE 1942 · 10.20 A.M.", tr: "MIDWAY · 4 HAZİRAN 1942 · 10.20" },
     sub: [
       [0.03, { en: "American codebreakers have read Japan’s plan. On 4 June, Nimitz’s carriers are waiting off Midway.",
                tr: "ABD’li şifre çözücüler Japon planını okumuş. 4 Haziran’da Nimitz’in uçak gemileri Midway açığında pusuda." }],
@@ -392,7 +392,7 @@ F["1942-07"] = { shots: [
     cap: { en: "EL ALAMEIN · JULY 1942", tr: "EL ALAMEYN · TEMMUZ 1942" },
     sub: [
       [0.04, { en: "1–27 July. At El Alamein, some 100 km from Alexandria, Auchinleck stops Rommel.",
-               tr: "1–27 Temmuz. İskenderiye’nin 100 km batısında, El Alameyn’de Auchinleck Rommel’i durduruyor." }],
+               tr: "1–27 Temmuz. İskenderiye’nin 100 km kadar batısında, El Alameyn’de Auchinleck Rommel’i durduruyor." }],
       [0.5, { en: "Both armies are exhausted. The front freezes between the sea and the Qattara Depression.",
               tr: "İki ordu da tükenmiş. Cephe, deniz ile Kattara Çöküntüsü arasında donup kalıyor." }]
     ] },
@@ -438,7 +438,7 @@ F["1942-08"] = { shots: [
     cap: { en: "GUADALCANAL · 7 AUGUST 1942", tr: "GUADALCANAL · 7 AĞUSTOS 1942" },
     sub: [
       [0.04, { en: "7 August. US Marines land on Guadalcanal and Tulagi, America’s first offensive of the Pacific war.",
-               tr: "7 Ağustos. Deniz piyadeleri Guadalcanal ve Tulagi’ye çıkıyor; Amerika ilk kez taarruzda." }],
+               tr: "7 Ağustos. ABD deniz piyadeleri Guadalcanal ve Tulagi’ye çıkıyor; Pasifik’te ilk Amerikan taarruzu." }],
       [0.5, { en: "They seize the unfinished Japanese airfield and name it Henderson Field.",
               tr: "Yapımı süren Japon havaalanını ele geçirip adını Henderson Sahası koyuyorlar." }]
     ] },
@@ -460,14 +460,14 @@ F["1942-08"] = { shots: [
       [0.03, { en: "Churchill flies to Moscow with bad news. There will be no second front in Europe in 1942.",
                tr: "Churchill kötü haberle Moskova’ya uçuyor. 1942’de Avrupa’da ikinci cephe olmayacak." }],
       [0.41, { en: "He sketches a crocodile. Strike its soft belly, he explains, in North Africa.",
-               tr: "Bir timsah çiziyor; yumuşak karnına, Kuzey Afrika’dan vurulacaktır." }],
+               tr: "Bir timsah çiziyor; yumuşak karnından, Kuzey Afrika’dan vurulmalı, diyor." }],
       [0.74, { en: "STALIN, as Churchill recorded it: “May God prosper this undertaking.”",
                tr: "STALİN, Churchill’in aktardığına göre: “Tanrı bu girişimi başarılı kılsın.”" }]
     ] },
 
   { s: "landing", d: 10, trans: "wipe", look: "dawn",
     p: { craft: 4, beach: "shingle", cliff: true, smoke: true, tracers: true },
-    cap: { en: "DIEPPE · 19 AUGUST 1942", tr: "DİEPPE · 19 AĞUSTOS 1942" },
+    cap: { en: "DIEPPE · 19 AUGUST 1942", tr: "DIEPPE · 19 AĞUSTOS 1942" },
     sub: [
       [0.04, { en: "19 August. Nearly 5,000 Canadians and 1,000 British commandos storm Dieppe.",
                tr: "19 Ağustos. Yaklaşık 5.000 Kanadalı ve 1.000 İngiliz komando Dieppe’e saldırıyor." }],
@@ -617,12 +617,12 @@ F["1942-11"] = { shots: [
 
   { s: "radio", d: 11, trans: "wipe",
     p: { mic: true, family: true },
-    cap: { en: "MANSION HOUSE, LONDON · 10 NOVEMBER 1942", tr: "MANSİON HOUSE, LONDRA · 10 KASIM 1942" },
+    cap: { en: "MANSION HOUSE, LONDON · 10 NOVEMBER 1942", tr: "MANSION HOUSE, LONDRA · 10 KASIM 1942" },
     sub: [
       [0.04, { en: "Alamein is won; Rommel is in full retreat. Churchill speaks at the Lord Mayor’s luncheon.",
-               tr: "El Alameyn kazanıldı, Rommel çekiliyor. Churchill, Lord Mayor’un öğle yemeğinde konuşuyor." }],
-      [0.46, { en: "CHURCHILL: “Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.”",
-               tr: "CHURCHILL: “Şimdi, bu son değildir. Sonun başlangıcı bile değildir. Ama belki de başlangıcın sonudur.”" }]
+               tr: "El Alameyn kazanıldı, Rommel çekiliyor. Churchill, Mansion House’taki yemekte konuşuyor." }],
+      [0.46, { en: "CHURCHILL: “…this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.”",
+               tr: "CHURCHILL: “…bu son değildir. Sonun başlangıcı bile değildir. Ama belki de başlangıcın sonudur.”" }]
     ] },
 
   { s: "noir", d: 11, trans: "dissolve",
@@ -631,8 +631,8 @@ F["1942-11"] = { shots: [
     sub: [
       [0.04, { en: "11 November. Türkiye passes the Capital Tax, a one-off levy, officially against war profiteering.",
                tr: "11 Kasım. Türkiye, resmî gerekçesi savaş vurgunculuğu olan bir defalık Varlık Vergisi’ni çıkarıyor." }],
-      [0.5, { en: "Non-Muslims are assessed at many times Muslim rates; defaulters will be sent to labour at Aşkale.",
-              tr: "Gayrimüslimlere Müslümanların kat kat üstünde vergi biçiliyor; ödeyemeyenler Aşkale’de çalıştırılacak." }]
+      [0.5, { en: "Non-Muslims are assessed at several times Muslim rates; defaulters will be sent to labour at Aşkale.",
+              tr: "Gayrimüslimlere Müslümanların birkaç katı vergi biçiliyor; ödeyemeyenler Aşkale’de çalıştırılacak." }]
     ] },
 
   { s: "map", d: 11, trans: "wipe",
@@ -647,8 +647,8 @@ F["1942-11"] = { shots: [
     sub: [
       [0.04, { en: "19 November. The Red Army strikes the Romanian armies guarding the German flanks at Stalingrad.",
                tr: "19 Kasım. Kızıl Ordu, Stalingrad’daki Alman kanatlarını koruyan Romen ordularına yükleniyor." }],
-      [0.5, { en: "On 23 November the pincers meet at Kalach. Between 250,000 and 330,000 Axis soldiers are trapped.",
-              tr: "23 Kasım’da kıskaç Kalaç’ta kapanıyor. 250.000 ile 330.000 arası Mihver askeri kuşatma çemberinde." }]
+      [0.5, { en: "On 23 November the pincers meet at Kalach. Some 250,000–300,000 Axis soldiers are trapped.",
+              tr: "23 Kasım’da kıskaç Kalaç’ta kapanıyor. 250.000–300.000 kadar Mihver askeri kuşatma çemberinde." }]
     ] },
 
   { s: "naval", d: 12, trans: "cut",
@@ -668,7 +668,7 @@ F["1942-12"] = { shots: [
 
   { s: "noir", d: 12, trans: "dissolve",
     p: { desk: true, lamp: true, phone: true, figure: true },
-    cap: { en: "CHICAGO · 2 DECEMBER 1942", tr: "CHİCAGO · 2 ARALIK 1942" },
+    cap: { en: "CHICAGO · 2 DECEMBER 1942", tr: "CHICAGO · 2 ARALIK 1942" },
     sub: [
       [0.03, { en: "Under a Chicago stadium, Enrico Fermi’s team achieves the first controlled nuclear chain reaction.",
                tr: "Chicago’da bir stadyumun altında, Fermi’nin ekibi ilk denetimli nükleer zincir tepkimesini başarıyor." }],

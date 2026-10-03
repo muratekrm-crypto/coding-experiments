@@ -164,8 +164,15 @@
   }
   /* the camera as seen through the context transform: logical point at
      the screen centre and the zoom beyond the device ratio */
+  var CUR_CAM = null;   /* the engine's camera for the scene being drawn (env.cam) */
   function camOf(g) {
     var r = { x: W / 2, y: H / 2, z: 1 }, m, inv, cw, ch, d, sc;
+    if (CUR_CAM) {
+      r.x = clamp(W / 2 + num(CUR_CAM.x, 0), W / 2 - 110, W / 2 + 110);
+      r.y = clamp(H / 2 + num(CUR_CAM.y, 0), H / 2 - 70, H / 2 + 70);
+      r.z = clamp(num(CUR_CAM.z, 1), 0.7, 1.6);
+      return r;
+    }
     try {
       m = g.getTransform(); cw = g.canvas && g.canvas.width; ch = g.canvas && g.canvas.height;
       if (!cw || !ch) return r;
@@ -2062,6 +2069,10 @@
   }
   /* scheduled events: n events over the shot, each lasting `life` s;
      cb(i, age 0..1, rnd) for those alive at time `tm` */
+  /* a speaker line voiced by a person on screen (not an inscription, a
+     letter, a crowd or a group): only then does a figure gesture */
+  var UNVOICED = /INSCRIPTION|YAZIT|DIARY|G\u00dcNL\u00dcK|LETTER|MEKTUP|TELEGRAM|TELGRAF|LEAFLET|B\u0130LD\u0130R\u0130|POSTER|AF\u0130\u015e|NEWSPAPER|GAZETE|HEADLINE|MAN\u015eET|\bSIGN\b|LEVHA|TABELA|CROWD|KALABALIK|PRISONER|TUTSAK|ES\u0130R|GRAFFIT|\bNOTE\b|WRITTEN|YAZILI|PARTY|EK\u0130B\u0130/i;
+  function voiced(env) { return !!(env && env.speaking) && !UNVOICED.test(String((env && env.speaker) || '')); }
   function events(n, dur, life, seed, tm, cb) {
     var i, t0, age;
     for (i = 0; i < n; i++) {
@@ -2854,8 +2865,8 @@
       put(g, rf, XL - 120, YB - 300);
       /* a fire-watcher on the roof: the St Paul's Watch */
       var nat = LM_NATION[pl.lm] || 'uk', wx = pl.lmX > 640 ? 250 : 1010;
-      fig(g, wx, 492, 104, { nation: burn || pl.sl ? 'civ' : 'civ', dress: 'coat', hat: nat === 'uk' ? 'brodie' : 'none', pose: env.speaking ? 'speak' : 'stand',
-        face: pl.lmX > wx ? 1 : -1, t: tq, talk: !!env.speaking, light: LLib, seed: pl.sd });
+      fig(g, wx, 492, 104, { nation: burn || pl.sl ? 'civ' : 'civ', dress: 'coat', hat: nat === 'uk' ? 'brodie' : 'none', pose: voiced(env) ? 'speak' : 'stand',
+        face: pl.lmX > wx ? 1 : -1, t: tq, talk: voiced(env), light: LLib, seed: pl.sd });
       g.restore();
     } else if (pl.fg === 'street') {
       cityStreet(g, env, pl, p, cam, LLib, tm, tq);
@@ -2880,10 +2891,10 @@
     var ox = pl.lmX > 640 ? 330 : 960, oy = pl.baseMid - 6;
     libShape(g, function (c) { c.rect(ox - 84, oy - 70, 168, 90); c.rect(ox - 92, oy - 78, 184, 9); }, { col: mix(P.mid2, '#3a2a22', 0.3), light: LLib, depth: 6, rim: 1.6 });
     if (flags.length && LB('banner')) { for (i = 0; i < 3; i++) { try { window.CINEMA_LIB.banner(g, ox - 76 + i * 52, oy - 68, 44, 58, flags[i % flags.length], { t: tm, light: LLib }); } catch (e) { LAST_ERR = e; } } }
-    var who = leaderFor(env.speaker || '');
+    var who = voiced(env) ? leaderFor(env.speaker || '') : null;
     var oh = 150;
-    if (who) leaderFig(g, ox, oy - 78, oh, who, { pose: 'speak', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib });
-    else fig(g, ox, oy - 78, oh, { nation: 'civ', dress: 'suit', hat: 'homburg', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, t: tq, face: ox > 640 ? -1 : 1, light: LLib, seed: pl.sd + 1 });
+    if (who) leaderFig(g, ox, oy - 78, oh, who, { pose: 'speak', talk: voiced(env), t: tq, face: ox > 640 ? -1 : 1, light: LLib });
+    else fig(g, ox, oy - 78, oh, { nation: 'civ', dress: 'suit', hat: 'homburg', pose: voiced(env) ? 'speak' : 'stand', talk: voiced(env), t: tq, face: ox > 640 ? -1 : 1, light: LLib, seed: pl.sd + 1 });
     g.restore();
     /* the crowd: rows receding, cheering, hand flags */
     g.save(); plx(g, cam, 1.22);
@@ -2896,10 +2907,17 @@
     else if (nat === 'su') base.push({ nation: 'su', dress: 'field' });
     else if (nat === 'us') base.push({ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'field' });
     else base.push({ nation: nat === 'de' ? 'civ' : nat, dress: nat === 'de' ? 'coat' : 'field' });
-    var mixes = [], mi, poses = celebrate ? ['cheer', 'cheer', 'stand'] : ['stand', 'stand', 'grieve'];
-    for (mi = 0; mi < base.length * 3; mi++) { var q = copyObj(base[mi % base.length]); q.pose = poses[Math.floor(mi / base.length)]; mixes.push(q); }
+    /* no raised arms at all (side-on they can read as a salute): the
+       celebration is carried by hand flags held up on their sticks */
+    var fl2 = flags.length ? flags : [nat === 'de' ? 'su' : (nat || 'gen')];
+    var mixes = [], mi, poses = celebrate ? ['stand', 'flag', 'stand', 'flag'] : ['stand', 'stand', 'stand', 'stand'];
+    for (mi = 0; mi < base.length * 4; mi++) {
+      var q = copyObj(base[mi % base.length]), ps = poses[Math.floor(mi / base.length)];
+      if (ps === 'flag') { q.pose = 'hold'; q.flag = fl2[mi % fl2.length]; } else q.pose = ps;
+      mixes.push(q);
+    }
     crowd(g, XL + 20, XR - 20, YB - 6, pl.crowd === 2 ? 190 : 170, { rows: pl.crowd === 2 ? 5 : 3, depth: 0.42, mix: mixes, pose: 'stand',
-      t: tq, face: 0, light: LLib, seed: pl.sd, flags: celebrate ? flags : [], hats: true, n: pl.crowd === 2 ? 64 : 34 });
+      t: tq, face: 0, light: LLib, seed: pl.sd, flags: [], hats: true, n: pl.crowd === 2 ? 64 : 34 });
     g.restore();
   }
 
@@ -3062,6 +3080,16 @@
         g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(a2[0], a2[1]); g.stroke();
         disc(g, a2[0], a2[1], span * 0.014, mix(L.dark || '#0a0d14', '#222', 0.3));
       }
+    }
+    if (A.spats) {
+      /* the fixed undercarriage legs: spat to wing */
+      var wy = A.wing.y + 0.15 * Math.tan(A.wing.gull[1] * PI / 180);
+      g.strokeStyle = mix(L.dark || '#0a0d14', A.und || A.col, 0.45); g.lineWidth = Math.max(1, span * 0.011); g.lineCap = 'round';
+      for (var s3 = -1; s3 <= 1; s3 += 2) {
+        var l1 = prj(mv(M, 0.155, wy - 0.052, s3 * 0.15)), l2 = prj(mv(M, 0.175, wy - 0.004, s3 * 0.15));
+        g.beginPath(); g.moveTo(l1[0], l1[1]); g.lineTo(l2[0], l2[1]); g.stroke();
+      }
+      g.lineCap = 'butt';
     }
     if (A.wing.bi !== undefined) {
       g.strokeStyle = mix(L.dark || '#0a0d14', A.col, 0.4); g.lineWidth = Math.max(0.8, span * 0.004);
@@ -3327,6 +3355,7 @@
         cityBelow, fall
      ------------------------------------------------------------------ */
   var AIR_KIND = { bomber: 'he111', lancaster: 'lancaster', b17: 'b17', b29: 'b29', stuka: 'ju87', fighter: 'spitfire', zero: 'zero', biplane: 'swordfish' };
+  var AIR_FRIEND = { b29: 'p51', b17: 'p51', lancaster: 'spitfire', he111: 'bf109', ju87: 'bf109', c47: 'p51', ju52: 'bf109' };
   var AIR_FOE = { he111: 'hurricane', lancaster: 'bf109', b17: 'bf109', b29: 'zero', ju87: 'hurricane', spitfire: 'bf109', hurricane: 'bf109', zero: 'p51', swordfish: 'bf109', bf109: 'spitfire', p51: 'bf109' };
   function airPlan(p, env) {
     var C = store(env);
@@ -3342,12 +3371,14 @@
       kind: kind, mode: mode, P: P, sd: sd, night: night, city: city,
       nB: inum(p.bombers, mode === 'formation' ? 6 : (mode === 'dive' ? 4 : (mode === 'torpedo' ? 3 : 0)), 0, 14),
       nF: inum(p.fighters, mode === 'dogfight' ? 2 : 0, 0, 10),
-      tracers: flag01(p.tracers, mode === 'dogfight' || mode === 'torpedo'), flak: inum(p.flak, mode === 'formation' ? 2 : (mode === 'torpedo' ? 1 : 0), 0, 3),
+      tracers: flag01(p.tracers, mode === 'dogfight' || mode === 'torpedo'), flak: inum(p.flak, 0, 0, 3),
       contrails: flag01(p.contrails, mode === 'formation' && !night && !city), fall: flag01(p.fall, false), dir: R() < 0.5 ? 1 : -1
     };
     if (p.flak === true) pl.flak = 2;
     if (p.bombers === true) pl.nB = 6;
     if (p.fighters === true) pl.nF = 3;
+    /* bombers with fighters but no fire of any kind: an escort, not a fight (a flypast) */
+    pl.escort = mode === 'formation' && pl.nF > 0 && !pl.tracers && !pl.fall && !pl.flak && p.tracers === undefined;
     pl.sea = !city && (kind === 'zero' || kind === 'swordfish');
     pl.below = city || pl.sea || mode === 'dive';
     pl.hor = !pl.below ? 520 : (mode === 'torpedo' ? 330 : 230);
@@ -3616,8 +3647,13 @@
   function airFighterPasses(g, env, pl, tm, tq, dur) {
     var i, n = pl.nF;
     for (i = 0; i < n; i++) {
-      var per = 3.2 + h2(i, 9) * 1.4, ph = fract(tm / per + i / n);
-      var dir = (i % 2 ? -1 : 1) * pl.dir;
+      var per = pl.escort ? 10 + h2(i, 9) * 5 : 3.2 + h2(i, 9) * 1.4, ph = fract(tm / per + i / n);
+      var dir = pl.escort ? (pl.below ? pl.dir : -pl.dir) : (i % 2 ? -1 : 1) * pl.dir;
+      if (pl.escort) {
+        var ex = 640 - dir * 820 + dir * ph * 1640, ey = 90 + h2(i, 3) * 200 + Math.sin(tm * 0.7 + i) * 6, es = 80 + h2(i, 5) * 60;
+        aero(g, env, ex, ey, es, { kind: AIR_FRIEND[pl.kind] || 'p51', yaw: dir > 0 ? 0.3 : PI - 0.3, pitch: 0.02, roll: dir * (h2(i, 6) - 0.5) * 0.3, light: pl.aL, t: tq });
+        continue;
+      }
       var x = 640 - dir * 820 + dir * ph * 1640, y = 120 + h2(i, 3) * 280 + ph * (h2(i, 4) - 0.5) * 160;
       var span = 110 + h2(i, 5) * 70;
       aero(g, env, x, y, span, { kind: pl.foe === 'p51' ? 'p51' : (i % 3 === 2 ? AIR_FOE[pl.foe] || 'spitfire' : pl.foe), yaw: dir > 0 ? 0.35 : PI - 0.35, pitch: (h2(i, 4) - 0.5) * 0.5, roll: dir * 0.6, light: pl.aL, t: tq });
@@ -3631,12 +3667,22 @@
     g.save(); plx(g, cam, 0.25);
     if (pl.contrails || (!pl.night && !pl.below)) {
       for (i = 0; i < 3; i++) {
-        var k, a0 = h2(pl.sd, i) * TAU, cx = 250 + i * 380, cy = 120 + (i % 2) * 60, r = 90 + i * 40, px0 = 0, py0 = 0;
+        var k, a0 = h2(pl.sd, i) * TAU, cx = 250 + i * 380, cy = 120 + (i % 2) * 60, r = 90 + i * 40, px0 = 0, py0 = 0, pts = [], q;
         for (k = 0; k <= 30; k++) {
           var a = a0 + k / 30 * (3 + i * 0.4), rr = r * (1 + k / 50);
           var x = cx + Math.cos(a) * rr + k * 6, y = cy + Math.sin(a) * rr * 0.5;
-          if (k) trail(g, px0, py0, x, y, 3 + k * 0.25, 4 + k * 0.28, 0.1 + 0.2 * (k / 30), '#ffffff');
+          pts.push([x, y]);
           px0 = x; py0 = y;
+        }
+        /* one smooth ribbon, widening and fading with age: three passes */
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        for (q = 0; q < 3; q++) {
+          var a0q = Math.floor(q * 10), seg = pts.slice(a0q);
+          if (seg.length < 2) continue;
+          g.strokeStyle = rgba('#ffffff', 0.1 + 0.07 * q); g.lineWidth = 9 - q * 2.5;
+          g.beginPath(); g.moveTo(seg[0][0], seg[0][1]);
+          for (k = 1; k < seg.length; k++) g.lineTo(seg[k][0], seg[k][1]);
+          g.stroke();
         }
       }
     }
@@ -3695,12 +3741,12 @@
     for (i = n - 1; i >= 1; i--) {
       var pf = clamp(f * 1.2 - (i - 1) * 0.22, 0, 1), s = 0.42 - i * 0.05;
       g.save(); plx(g, cam, 0.6);
-      aero(g, env, 640 - dir * (330 - i * 110) + dir * pf * 160, 70 + i * 26 + pf * 120, 330 * s, { kind: 'ju87', yaw: dir > 0 ? 0.25 : PI - 0.25, pitch: -0.1 - pf * 0.95, roll: dir * pf * 0.5, light: pl.aL, t: tq, dynamic: 1 });
+      aero(g, env, 640 - dir * (330 - i * 110) + dir * pf * 160, 70 + i * 26 + pf * 120, 330 * s, { kind: 'ju87', yaw: dir > 0 ? 0.6 + 0.2 * pf : PI - 0.6 - 0.2 * pf, pitch: -0.15 - pf * 0.65, roll: -dir * pf * 0.25, light: pl.aL, t: tq, dynamic: 1 });
       g.restore();
     }
     g.save(); plx(g, cam, 1.1);
     var lx = 640 - dir * 330 + dir * f * 640, ly = 60 + f * 300;
-    aero(g, env, lx, ly, 420, { kind: 'ju87', yaw: dir > 0 ? 0.42 : PI - 0.42, pitch: -1.08, roll: dir * 0.18, light: pl.aL, t: tq });
+    aero(g, env, lx, ly, 420, { kind: 'ju87', yaw: dir > 0 ? 0.72 : PI - 0.72, pitch: -0.88, roll: -dir * 0.3, light: pl.aL, t: tq });
     if (pl.tracers) tracers(g, 640 + dir * 260, YB, lx, ly + 40, { t: tm, n: 6, col: '#ffc860', speed: 1.4, w: 1.6 });
     g.restore();
   }
@@ -4785,7 +4831,8 @@
       var ph = fract(f * 0.8 + i / n), s = 0.5 + 0.5 * h2(i, 3);
       var x = 640 + dir * (-560 + ph * 1120) + (h2(i, 1) - 0.5) * 200, y = 60 + ph * 200 + h2(i, 2) * 60;
       g.save(); plx(g, cam, 0.7 + s * 0.4);
-      aero(g, env, x, y, 150 * s + 60, { kind: pl.planeKind, yaw: dir > 0 ? 0.35 : PI - 0.35, pitch: pl.planeKind === 'swordfish' ? -0.05 : -0.55 - ph * 0.3, roll: dir * 0.2, light: pl.aL, t: tq, dynamic: 1 });
+      var yw = pl.planeKind === 'swordfish' ? 0.35 : 0.55 + 0.45 * h2(i, 6);
+      aero(g, env, x, y, 150 * s + 60, { kind: pl.planeKind, yaw: dir > 0 ? yw : PI - yw, pitch: pl.planeKind === 'swordfish' ? -0.05 : -0.4 - ph * 0.25, roll: pl.planeKind === 'swordfish' ? dir * 0.2 : dir * (h2(i, 5) - 0.6) * 0.6, light: pl.aL, t: tq, dynamic: 1 });
       g.restore();
     }
     /* anti-aircraft fire rising from the ships */
@@ -5229,7 +5276,7 @@
     if (pl.dust) shelterDust(g, env, pl, cam, tm, tq, dur, shake);
     /* foreground: a warden (speaks) and a mother with her child, near and large */
     g.save(); plx(g, cam, 1.25);
-    fig(g, 1040, 590, 330, { nation: 'uk', dress: 'coat', hat: 'brodie', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: -1, t: tq, light: LLib, seed: pl.sd + 3 });
+    fig(g, 1040, 590, 330, { nation: 'uk', dress: 'coat', hat: 'brodie', pose: voiced(env) ? 'speak' : 'stand', talk: voiced(env), face: -1, t: tq, light: LLib, seed: pl.sd + 3 });
     if (pl.family) {
       g.fillStyle = mix('#4a3424', P.near, 0.35); g.fillRect(110, 520, 220, 18); g.fillRect(122, 538, 10, 70); g.fillRect(308, 538, 10, 70);
       fig(g, 170, 600, 300, { nation: 'civ', dress: 'woman', pose: 'sit', face: 1, t: tq, light: LLib, seed: pl.sd + 5 });
@@ -5349,12 +5396,12 @@
     g.save(); plx(g, cam, 1.25);
     if (pl.family) {
       g.fillStyle = mix('#2a1e16', P.near, 0.3); g.fillRect(240, 500, 700, 16); g.fillRect(260, 516, 12, 90); g.fillRect(910, 516, 12, 90);
-      fig(g, 330, 590, 330, { nation: 'civ', dress: 'coat', pose: env.speaking ? 'speak' : 'sit', talk: !!env.speaking, face: 1, t: tq, light: LLib, seed: pl.sd + 11 });
+      fig(g, 330, 590, 330, { nation: 'civ', dress: 'coat', pose: voiced(env) ? 'speak' : 'sit', talk: voiced(env), face: 1, t: tq, light: LLib, seed: pl.sd + 11 });
       fig(g, 520, 590, 310, { nation: 'civ', dress: 'woman', pose: 'hold', face: 1, t: tq, light: LLib, seed: pl.sd + 12 });
       fig(g, 600, 590, 170, { nation: 'civ', dress: 'child', pose: 'sit', face: -1, t: tq, light: LLib, seed: pl.sd + 13 });
       fig(g, 800, 590, 300, { nation: 'civ', dress: 'woman', pose: 'grieve', face: -1, t: tq, light: LLib, seed: pl.sd + 14, props: ['grey'] });
     } else {
-      fig(g, 900, 600, 340, { nation: 'civ', dress: 'coat', pose: env.speaking ? 'speak' : 'sit', talk: !!env.speaking, face: -1, t: tq, light: LLib, seed: pl.sd + 15 });
+      fig(g, 900, 600, 340, { nation: 'civ', dress: 'coat', pose: voiced(env) ? 'speak' : 'sit', talk: voiced(env), face: -1, t: tq, light: LLib, seed: pl.sd + 15 });
     }
     g.restore();
     pf(g, 'people');
@@ -5497,7 +5544,7 @@
       var pose = poses[k % poses.length], walk = pose === 'walk';
       if (walk) fx += Math.sin(k) * 0 + (tq / dur) * 60 * (k % 2 ? -1 : 1);
       fig(g, fx, fy, fh, { nation: pl.style === 'stalingrad' && !pl.genbaku ? (k % 2 ? 'su' : 'civ') : 'civ', dress: ['coat', 'woman', 'worker', 'coat', 'woman'][k % 5],
-        pose: (env.speaking && k === 0) ? 'speak' : pose, talk: !!env.speaking && k === 0, face: k % 2 ? -1 : 1, t: tq, phase: h2(k, 3), light: LLib, seed: pl.sd + k });
+        pose: (voiced(env) && k === 0) ? 'speak' : pose, talk: voiced(env) && k === 0, face: k % 2 ? -1 : 1, t: tq, phase: h2(k, 3), light: LLib, seed: pl.sd + k });
     }
     g.restore();
     /* foreground rubble heaps, broken beams */
@@ -5673,7 +5720,7 @@
     if (pl.sparks && sparks.length) factorySparks(g, env, pl, cam, sparks, tq);
     /* the foreman (speaks) and workers near the camera */
     g.save(); plx(g, cam, 1.25);
-    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
+    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: voiced(env) ? 'speak' : 'stand', talk: voiced(env), face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
     fig(g, pl.dir > 0 ? 250 : 1030, 610, 320, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: pl.dir > 0 ? 1 : -1, t: tq, light: LLib, seed: pl.sd + 41 });
     g.restore();
     pf(g, 'fg');
@@ -5734,7 +5781,7 @@
     for (i = 0; i < 7; i++) sparks.push([140 + i * 170, 430 - (i % 3) * 36, 0.55]);
     if (pl.sparks) factorySparks(g, env, pl, cam, sparks, tq);
     g.save(); plx(g, cam, 1.25);
-    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: env.speaking ? 'speak' : 'stand', talk: !!env.speaking, face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
+    fig(g, pl.dir > 0 ? 1080 : 200, 600, 340, { nation: 'civ', dress: 'suit', hat: 'fedora', pose: voiced(env) ? 'speak' : 'stand', talk: voiced(env), face: pl.dir > 0 ? -1 : 1, t: tq, light: LLib, seed: pl.sd + 40 });
     fig(g, pl.dir > 0 ? 260 : 1020, 610, 320, { nation: 'civ', dress: pl.women ? 'woman' : 'worker', hat: pl.women ? 'scarf' : 'cap', pose: 'stand', face: pl.dir > 0 ? 1 : -1, t: tq, light: LLib, seed: pl.sd + 41 });
     g.restore();
   }
@@ -5779,6 +5826,10 @@
     tQuad(g, [pr(x0, y1, z0), pr(x1, y1, z0), pr(x1, y1, z1), pr(x0, y1, z1)], T.top);
     if (endFront) tQuad(g, [pr(x1, y0, z0), pr(x1, y0, z1), pr(x1, y1, z1), pr(x1, y1, z0)], T.end);
     tQuad(g, [pr(x0, y0, z1), pr(x1, y0, z1), pr(x1, y1, z1), pr(x0, y1, z1)], T.side);
+    /* two-tone: the lower band in shadow, a rim of light along the top edge */
+    var yb = y0 + (y1 - y0) * 0.3, r0 = pr(x0, y1, z1), r1 = pr(x1, y1, z1);
+    tQuad(g, [pr(x0, y0, z1), pr(x1, y0, z1), pr(x1, yb, z1), pr(x0, yb, z1)], 'rgba(0,0,0,0.2)');
+    g.strokeStyle = rgba(T.rimC, 0.7); g.lineWidth = Math.max(1, r0[3] * 1.6); g.beginPath(); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]); g.stroke();
   }
   function tWheel(g, pr, x, r, z, ang, T) {
     var k, c = pr(x, r, z), e = [];
@@ -5799,6 +5850,9 @@
   function trainDraw(g, env, pl, pr, tq, tm) {
     var S0 = 33, P = pl.P, i, T = trainTones(P, pl, pl.kind === 'armoured' ? '#4a5244' : '#3a3c3e'), ang = -tq * 7;
     var carT = trainTones(P, pl, pl.kind === 'passenger' ? '#4a3a32' : (pl.kind === 'armoured' ? '#4a5244' : '#5a3e30'));
+    /* the train's shadow on the ground */
+    var xm = -23 - (pl.cars.length - 1) * 15 - 14;
+    tQuad(g, [pr(xm, 0.03, -1.2), pr(0.6, 0.03, -1.2), pr(0.6, 0.03, 2.3), pr(xm, 0.03, 2.3)], pl.snowy ? 'rgba(40,60,90,0.28)' : 'rgba(0,0,0,0.3)');
     /* cars, last first */
     for (i = pl.cars.length - 1; i >= 0; i--) {
       var x1 = -23 - i * 15, x0 = x1 - 14, c = pl.cars[i];
@@ -6050,5 +6104,25 @@
     if (p.snow !== false) snow(g, { t: tm * 0.6, n: lowQ(env) ? 60 : 110, size: 1.8, wind: 0.1, col: '#d8d8d4', a: 0.55, seed: pl.sd });
     g.restore();
   }
+
+  /* ------------------------------------------------------------------
+     Every scene reads the engine's camera (env.cam: the logical point
+     at the screen centre and the zoom) for its parallax; without it
+     (a bare harness) the camera is read back from the transform.
+     ------------------------------------------------------------------ */
+  (function () {
+    var names = ['city', 'air', 'airborne', 'naval', 'landing', 'shelter', 'ruins', 'factory', 'train'], i;
+    function wrap(n) {
+      var f = SC[n], k;
+      if (typeof f !== 'function') return;
+      var w = function (g, t, p, env) {
+        CUR_CAM = (env && env.cam && typeof env.cam.z === 'number' && isFinite(env.cam.z)) ? env.cam : null;
+        try { return f(g, t, p, env); } finally { CUR_CAM = null; }
+      };
+      for (k in f) if (f.hasOwnProperty(k)) w[k] = f[k];
+      SC[n] = w;
+    }
+    for (i = 0; i < names.length; i++) wrap(names[i]);
+  })();
 
 })();

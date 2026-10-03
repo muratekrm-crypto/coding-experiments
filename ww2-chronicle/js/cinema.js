@@ -1213,7 +1213,7 @@
       for (var n = 0; n < names.length; n++) {
         var col = Math.floor(n / per), row = n % per, nx = cols === 1 ? sx : sx + (col ? 130 : -130), yy = ny + row * lh + 12;
         var ap = smooth01(0.08 + n * 0.05, 0.25 + n * 0.05, t);
-        if (ap > 0) { LIB.text(g, upper(String(names[n]), env.lang), nx, yy, { font: LIB.font('serif', Math.min(21, lh * 0.8)), col: 'rgba(225,212,186,0.9)', align: 'center', track: 3, shadow: 'rgba(0,0,0,0.7)', a: ap }); }
+        if (ap > 0) { LIB.text(g, upperName(String(names[n]), env.lang), nx, yy, { font: LIB.font('serif', Math.min(21, lh * 0.8)), col: 'rgba(225,212,186,0.9)', align: 'center', track: 3, shadow: 'rgba(0,0,0,0.7)', a: ap }); }
       }
     }
     for (var c = 0; c < nC; c++) {
@@ -1603,9 +1603,29 @@
   }
   /* Turkish casing (i → İ) for Turkish text; names spelled in a foreign alphabet
      (è é ł ó ż …) keep their own capitals: SAINTE-MÈRE-ÉGLISE, BIAŁYSTOK */
+  /* Names in their own (non-Turkish) spelling keep plain I in Turkish capitals
+     too, as the film's speaker labels do: WASHINGTON, MIDWAY, SAIPAN. */
+  var TR_FOREIGN = ['WASHİNGTON', 'MİDWAY', 'DİEPPE', 'SAİNT', 'SAİNTE', 'NAZAİRE', 'VİTH', 'FALAİSE', 'CALAİS', 'VİCHY', 'REİMS',
+    'EİNDHOVEN', 'NİJMEGEN', 'KİEL', 'WİLHELMSHAVEN', 'LEİPZİG', 'LİVERPOOL', 'HALİFAX', 'SAİPAN', 'TİNİAN', 'İWO', 'JİMA',
+    'BOUGAİNVİLLE', 'KWAJALEİN', 'ENİWETOK', 'DARWİN', 'TAİPEİ', 'CHONGQİNG', 'LASHİO', 'CHİTTAGONG', 'TRONDHEİM', 'LORİENT',
+    'ABBEVİLLE', 'REYKJAVİK', 'KRİSTİANSAND', 'BATAVİA', 'CASSİNO', 'ANZİO', 'CORREGİDOR', 'CHİCAGO', 'PELELİU', 'MAKİN',
+    'KİSKA', 'MİLNE', 'MEİKTİLA', 'MYİTKYİNA', 'CHİNDWİN', 'İRRAWADDY', 'AUSCHWİTZ', 'BİRKENAU', 'THERESİENSTADT', 'SCHWEİNFURT',
+    'DOOLİTTLE', 'GEORGİA', 'MANSİON', 'TEROWİE', 'TRAWNİKİ', 'PONİATOWA', 'CASSİBİLE', 'HİTOKAPPU', 'MALİNTA', 'SURİBACHİ', 'BETİO',
+    'CİTADEL', 'BAGRATİON', 'EBEN-EMAEL'];
+  var TR_FOREIGN_RE = new RegExp('(^|[^A-ZÇĞİÖŞÜÂÎÛ])(' + TR_FOREIGN.join('|') + ')(?=$|[^A-ZÇĞİÖŞÜÂÎÛ])', 'g');
   function upper(s, lang) {
     s = String(s || '');
-    try { return lang === 'tr' && !/[àáäåãèéêëìíïòóõöøùúūüýÿąćęłńśźżčřšžđñœæß]/i.test(s.replace(/[öüÖÜ]/g, '')) ? s.toLocaleUpperCase('tr') : s.toUpperCase(); } catch (e) { return s.toUpperCase(); }
+    try {
+      if (lang === 'tr' && !/[àáäåãèéêëìíïòóõöøùúūüýÿąćęłńśźżčřšžđñœæß]/i.test(s.replace(/[öüÖÜ]/g, ''))) {
+        return s.toLocaleUpperCase('tr').replace(TR_FOREIGN_RE, function (m, pre, w) { return pre + w.replace(/İ/g, 'I'); });
+      }
+      return s.toUpperCase();
+    } catch (e) { return s.toUpperCase(); }
+  }
+  /* personal names on memorials: Turkish capitals only for Turkish-spelled names */
+  function upperName(s, lang) {
+    s = String(s || '');
+    return lang === 'tr' && /[ğışĞŞİ]/.test(s) ? upper(s, lang) : s.toUpperCase();
   }
   function ringPath(g, ring, sx, sy) {
     if (!ring || ring.length < 6) { return; }

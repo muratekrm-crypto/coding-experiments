@@ -47,12 +47,12 @@ F["1943-01"] = { shots: [
 
   { s: "conf", d: 11, trans: "dissolve",
     p: { n: 4, room: "train", mood: "formal", flags: ["tr", "uk"] },
-    cap: { en: "YENICE STATION, NEAR ADANA · 30 JANUARY 1943", tr: "YENİCE İSTASYONU, ADANA · 30 OCAK 1943" },
+    cap: { en: "YENICE STATION, NEAR ADANA · 30 JANUARY 1943", tr: "YENİCE İSTASYONU, ADANA YAKINI · 30 OCAK 1943" },
     sub: [
       [0.04, { en: "In a railway car at Yenice, Churchill urges İnönü to bring Türkiye into the war.",
-               tr: "Yenice’de bir tren vagonunda Churchill, İnönü’yü Türkiye’yi savaşa sokmaya çağırıyor." }],
-      [0.5, { en: "İnönü, wary of Soviet aims and his army’s weakness, asks for arms first. Nothing is signed.",
-              tr: "Sovyet emellerinden ve ordusunun eksiklerinden kaygılı İnönü önce silah istiyor. Hiçbir şey imzalanmıyor." }]
+               tr: "Yenice’de bir tren vagonunda Churchill, İnönü’den Türkiye’yi savaşa sokmasını ısrarla istiyor." }],
+      [0.5, { en: "İnönü, wary of Soviet aims and his army’s weakness, asks for arms first and makes no commitment.",
+              tr: "Sovyet emellerinden ve ordusunun eksiklerinden kaygılı İnönü önce silah istiyor, hiçbir taahhütte bulunmuyor." }]
     ] },
 
   { s: "ruins", d: 11, trans: "wipe",
@@ -107,7 +107,7 @@ F["1943-02"] = { shots: [
     cap: { en: "MUNICH · 22 FEBRUARY 1943", tr: "MÜNİH · 22 ŞUBAT 1943" },
     sub: [
       [0.03, { en: "18 February. Hans and Sophie Scholl scatter White Rose leaflets at Munich University and are arrested.",
-               tr: "18 Şubat. Hans ve Sophie Scholl, Münih Üniversitesi’nde Beyaz Gül bildirilerini saçıyor ve tutuklanıyor." }],
+               tr: "18 Şubat. Hans ve Sophie Scholl, Münih Üniversitesinde Beyaz Gül bildirilerini saçıyor ve tutuklanıyor." }],
       [0.5, { en: "SOPHIE SCHOLL, as her cellmate recalled: “Such a fine, sunny day, and I have to go…”",
               tr: "SOPHIE SCHOLL, hücre arkadaşının anlatımıyla: “Böyle güzel, güneşli bir gün ve ben gitmek zorundayım…”" }]
     ] },
@@ -118,7 +118,7 @@ F["1943-02"] = { shots: [
       [0.05, { en: "Condemned by the People’s Court on 22 February, the three are executed that afternoon.",
                tr: "22 Şubat’ta Halk Mahkemesi’nce ölüme mahkûm edilen üçü, aynı öğleden sonra idam ediliyor." }],
       [0.52, { en: "Sophie was 21. Their last leaflet reaches Britain; the RAF will drop it over Germany.",
-               tr: "Sophie 21 yaşındaydı. Son bildirileri İngiltere’ye ulaşıyor; RAF onu Almanya’ya atacak." }]
+               tr: "Sophie 21 yaşındaydı. Son bildirileri İngiltere’ye ulaşıyor; RAF onu Almanya üzerine atacak." }]
     ] }
 ] };
 
@@ -139,7 +139,7 @@ F["1943-03"] = { shots: [
          rivers: ["donets", "dnieper"] },
     sub: [
       [0.04, { en: "Manstein counter-attacks. The SS Panzer Corps retakes Kharkiv on 14–15 March and Belgorod on the 18th.",
-               tr: "Manstein karşı taarruzda. SS Zırhlı Kolordusu 14–15 Mart’ta Harkov’u, 18 Mart’ta Belgorod’u alıyor." }],
+               tr: "Manstein karşı taarruzda. SS Zırhlı Kolordusu 14–15 Mart’ta Harkov’u, 18 Mart’ta Belgorod’u geri alıyor." }],
       [0.5, { en: "Then the spring thaw halts both armies. A great bulge is left in the line around Kursk.",
               tr: "Sonra bahar çamuru iki orduyu da durduruyor. Cephede Kursk çevresinde büyük bir çıkıntı kalıyor." }]
     ] },
@@ -161,7 +161,7 @@ F["1943-03"] = { shots: [
       [0.04, { en: "CHURCHILL, writing in 1949: “The only thing that ever really frightened me during the war was the U-boat peril.”",
                tr: "CHURCHILL, 1949’da yazdığı anılarında: “Savaş boyunca beni gerçekten korkutan tek şey denizaltı tehlikesiydi.”" }],
       [0.55, { en: "By May, new escorts, long-range aircraft and broken codes will turn the tide.",
-               tr: "Mayısta yeni refakatçiler, uzun menzilli uçaklar ve çözülen şifreler dengeyi bozacak." }]
+               tr: "Mayısta yeni refakatçiler, uzun menzilli uçaklar ve çözülen şifreler dengeyi değiştirecek." }]
     ] },
 
   { s: "train", d: 10, trans: "dissolve",
@@ -208,13 +208,13 @@ F["1943-04"] = { shots: [
     sub: [
       [0.03, { en: "13 April. Berlin radio announces mass graves of Polish officers in the Katyn forest.",
                tr: "13 Nisan. Berlin radyosu Katyn ormanında Polonyalı subayların toplu mezarlarını duyuruyor." }],
-      [0.45, { en: "The NKVD had shot some 22,000 Poles in 1940. Moscow blames Berlin and breaks with the Polish exiles.",
-               tr: "NKVD 1940’ta 22.000’e yakın Polonyalıyı öldürmüştü. Moskova, Almanları suçlayıp Polonya hükümetiyle bağı koparıyor." }]
+      [0.45, { en: "The NKVD had shot some 22,000 Poles in 1940. Moscow blames Berlin and breaks with Poland’s exiled government.",
+               tr: "NKVD 1940’ta 22.000 kadar Polonyalıyı vurmuştu. Moskova Almanları suçlayıp sürgün hükümetiyle bağı koparıyor." }]
     ] },
 
   { s: "air", d: 11, trans: "wipe",
     p: { skyMode: "day", kind: "fighter", fighters: 5, bombers: 1, tracers: true, fall: true },
-    cap: { en: "BOUGAINVILLE · 18 APRIL 1943", tr: "BOUGAİNVİLLE · 18 NİSAN 1943" },
+    cap: { en: "BOUGAINVILLE · 18 APRIL 1943", tr: "BOUGAINVILLE · 18 NİSAN 1943" },
     sub: [
       [0.04, { en: "Codebreakers read Admiral Yamamoto’s travel plans. On 18 April, US fighters wait over Bougainville.",
                tr: "Şifreler çözülmüş; Amiral Yamamoto’nun güzergâhı biliniyor. 18 Nisan’da ABD avcıları pusuda." }],
@@ -289,12 +289,12 @@ F["1943-05"] = { shots: [
       [0.04, { en: "Escort groups, long-range aircraft and decoded signals turn the hunters into the hunted.",
                tr: "Refakat grupları, uzun menzilli uçaklar ve çözülen telsiz mesajları avcıları av yapıyor." }],
       [0.5, { en: "In May alone 41 U-boats are lost. On the 24th Dönitz withdraws from the North Atlantic.",
-              tr: "Yalnızca mayısta 41 denizaltı kayboluyor. 24 Mayıs’ta Dönitz Kuzey Atlantik’ten çekiliyor." }]
+              tr: "Yalnızca mayısta 41 denizaltı kaybediliyor. 24 Mayıs’ta Dönitz Kuzey Atlantik’ten çekiliyor." }]
     ] },
 
   { s: "conf", d: 10, trans: "dissolve",
     p: { n: 4, room: "office", mood: "formal", flags: ["us", "uk"] },
-    cap: { en: "WASHINGTON · 12–25 MAY 1943", tr: "WASHİNGTON · 12–25 MAYIS 1943" },
+    cap: { en: "WASHINGTON · 12–25 MAY 1943", tr: "WASHINGTON · 12–25 MAYIS 1943" },
     sub: [
       [0.05, { en: "12–25 May. At the Trident conference in Washington, Roosevelt and Churchill set a date.",
                tr: "12–25 Mayıs. Washington’da Trident Konferansı’nda Roosevelt ve Churchill tarih belirliyor." }],
@@ -353,7 +353,7 @@ F["1943-06"] = { shots: [
 
   { s: "landing", d: 10, trans: "wipe",
     p: { craft: 4, beach: "sand", jungle: true, smoke: true },
-    cap: { en: "RENDOVA, NEW GEORGIA · 30 JUNE 1943", tr: "RENDOVA, YENİ GEORGİA · 30 HAZİRAN 1943" },
+    cap: { en: "RENDOVA, NEW GEORGIA · 30 JUNE 1943", tr: "RENDOVA, YENİ GEORGIA · 30 HAZİRAN 1943" },
     sub: [
       [0.05, { en: "30 June. American troops land on Rendova in the New Georgia islands.",
                tr: "30 Haziran. Amerikan birlikleri Yeni Georgia adalarında Rendova’ya çıkıyor." }],
@@ -379,7 +379,7 @@ F["1943-07"] = { shots: [
       [0.04, { en: "5 July. Germany attacks both flanks of the Kursk salient. The Soviet defences are waiting.",
                tr: "5 Temmuz. Almanya, Kursk çıkıntısının iki yanına saldırıyor. Sovyet savunması hazır bekliyor." }],
       [0.5, { en: "In the north the attack stalls within days. In the south the SS panzers push on toward Prokhorovka.",
-              tr: "Kuzeyde saldırı birkaç günde tıkanıyor. Güneyde SS zırhlıları Prohorovka’ya doğru ilerliyor." }]
+              tr: "Kuzeyde saldırı birkaç günde tıkanıyor. Güneyde SS tankları Prohorovka’ya doğru ilerliyor." }]
     ] },
 
   { s: "tanks", d: 12, trans: "cut",
@@ -407,7 +407,7 @@ F["1943-07"] = { shots: [
     cap: { en: "ROME · 25 JULY 1943", tr: "ROMA · 25 TEMMUZ 1943" },
     sub: [
       [0.04, { en: "25 July. The Fascist Grand Council turns on Mussolini. The King dismisses him and has him arrested.",
-               tr: "25 Temmuz. Faşist Büyük Konsey Mussolini’ye sırt çeviriyor; Kral onu görevden alıp tutuklatıyor." }],
+               tr: "25 Temmuz. Faşist Büyük Konsey Mussolini’ye sırt çeviriyor; kral onu görevden alıp tutuklatıyor." }],
       [0.48, { en: "BADOGLIO, on the radio that night: “The war goes on.”",
                tr: "BADOGLIO, o gece radyoda: “Savaş devam ediyor.”" }],
       [0.72, { en: "Crowds tear down Fascist emblems in the streets.",
@@ -420,8 +420,8 @@ F["1943-07"] = { shots: [
     sub: [
       [0.04, { en: "Night of 27–28 July. RAF bombs raise a firestorm over the working-class districts of Hamburg.",
                tr: "27–28 Temmuz gecesi. RAF bombaları Hamburg’un işçi mahallelerinde bir ateş fırtınası başlatıyor." }],
-      [0.5, { en: "In ten days of raids some 34,000–40,000 people die, many of them in shelters and cellars.",
-              tr: "On günlük akınlarda 34.000–40.000 kadar insan ölüyor; birçoğu sığınaklarda ve bodrumlarda." }]
+      [0.5, { en: "In ten days of raids some 34,000–42,000 people die, many of them in shelters and cellars.",
+              tr: "On günlük akınlarda 34.000–42.000 kadar insan ölüyor; birçoğu sığınaklarda ve bodrumlarda." }]
     ] }
 ] };
 
@@ -464,7 +464,7 @@ F["1943-08"] = { shots: [
 
   { s: "conf", d: 12, trans: "dissolve",
     p: { n: 4, room: "palace", mood: "formal", flags: ["us", "uk", "ca"], sign: true },
-    cap: { en: "THE CITADEL, QUEBEC · 17–24 AUGUST 1943", tr: "CİTADEL, QUEBEC · 17–24 AĞUSTOS 1943" },
+    cap: { en: "THE CITADEL, QUEBEC · 17–24 AUGUST 1943", tr: "CITADEL, QUEBEC · 17–24 AĞUSTOS 1943" },
     sub: [
       [0.03, { en: "17–24 August. At Quebec, Roosevelt and Churchill confirm Overlord for May 1944.",
                tr: "17–24 Ağustos. Quebec’te Roosevelt ve Churchill, Overlord’u Mayıs 1944 için onaylıyor." }],
@@ -498,26 +498,26 @@ F["1943-09"] = { shots: [
 
   { s: "conf", d: 12, trans: "dissolve",
     p: { n: 3, room: "tent", sign: true, mood: "tense", flags: ["us", "uk", "it"] },
-    cap: { en: "CASSIBILE, SICILY · 3 SEPTEMBER 1943", tr: "CASSİBİLE, SİCİLYA · 3 EYLÜL 1943" },
+    cap: { en: "CASSIBILE, SICILY · 3 SEPTEMBER 1943", tr: "CASSIBILE, SİCİLYA · 3 EYLÜL 1943" },
     sub: [
       [0.03, { en: "3 September. As British troops cross to Calabria, Italy secretly signs an armistice at Cassibile.",
                tr: "3 Eylül. İngilizler Calabria’ya geçerken İtalya, Cassibile’de gizlice mütareke imzalıyor." }],
       [0.46, { en: "EISENHOWER, on Radio Algiers, 8 September: “The Italian government has surrendered its armed forces unconditionally.”",
-               tr: "EISENHOWER, 8 Eylül’de Cezayir Radyosu’nda: “İtalyan hükümeti silahlı kuvvetlerini kayıtsız şartsız teslim etmiştir.”" }]
+               tr: "EISENHOWER, 8 Eylül’de Cezayir Radyosunda: “İtalyan hükümeti silahlı kuvvetlerini kayıtsız şartsız teslim etmiştir.”" }]
     ] },
 
   { s: "landing", d: 11, trans: "wipe",
     p: { craft: 5, beach: "sand", night: true, smoke: true, tracers: true },
     cap: { en: "SALERNO · 9 SEPTEMBER 1943", tr: "SALERNO · 9 EYLÜL 1943" },
     sub: [
-      [0.04, { en: "9 September. The US Fifth Army lands at Salerno. The Germans are ready for them.",
-               tr: "9 Eylül. ABD 5. Ordusu Salerno’ya çıkıyor. Almanlar onları hazır bekliyor." }],
+      [0.04, { en: "9 September. The Fifth Army, American and British, lands at Salerno. The Germans are ready for them.",
+               tr: "9 Eylül. Amerikalı ve İngiliz askerlerle 5. Ordu Salerno’ya çıkıyor; Almanlar hazır bekliyor." }],
       [0.5, { en: "German counter-attacks nearly drive them back into the sea before the beachhead holds.",
               tr: "Alman karşı saldırıları onları neredeyse denize döküyor; sonunda köprübaşı tutunuyor." }]
     ] },
 
   { s: "deck", d: 11, trans: "cut",
-    p: { kind: "battleship", guns: true, crowd: 1 },
+    p: { kind: "battleship", guns: true, crowd: 1, crew: "rn" },
     cap: { en: "MALTA · 11 SEPTEMBER 1943", tr: "MALTA · 11 EYLÜL 1943" },
     sub: [
       [0.04, { en: "The Italian fleet sails to surrender. On the way, German bombers sink the battleship Roma.",
@@ -577,18 +577,18 @@ F["1943-10"] = { shots: [
     ] },
 
   { s: "memorial", d: 11, trans: "dissolve",
-    p: { candles: 7, stone: true, star: true, fence: true, inscription: { en: "SOBIBOR", tr: "SOBİBOR" } },
-    cap: { en: "SOBIBOR · 14 OCTOBER 1943", tr: "SOBİBOR · 14 EKİM 1943" },
+    p: { candles: 7, stone: true, star: true, fence: true, inscription: { en: "SOBIBÓR", tr: "SOBIBÓR" } },
+    cap: { en: "SOBIBÓR · 14 OCTOBER 1943", tr: "SOBIBÓR · 14 EKİM 1943" },
     sub: [
-      [0.05, { en: "14 October. Led by Alexander Pechersky and Leon Feldhendler, prisoners revolt at Sobibor.",
-               tr: "14 Ekim. Alexander Peçerski ve Leon Feldhendler önderliğinde Sobibor’daki tutsaklar ayaklanıyor." }],
+      [0.05, { en: "14 October. Led by Alexander Pechersky and Leon Feldhendler, prisoners revolt at Sobibór.",
+               tr: "14 Ekim. Alexander Peçerski ve Leon Feldhendler önderliğinde Sobibór’daki tutsaklar ayaklanıyor." }],
       [0.52, { en: "About 300 break out; some 50–60 survive the war. Some 170,000–250,000 people were murdered there.",
-               tr: "Yaklaşık 300 kişi kaçıyor; savaşı 50–60 kadarı görüyor. Burada 170.000–250.000 kişi öldürülmüştü." }]
+               tr: "Yaklaşık 300 kişi kaçıyor; savaşın sonunu 50–60 kadarı görüyor. Burada 170.000–250.000 kişi öldürülmüştü." }]
     ] },
 
   { s: "air", d: 11, trans: "wipe",
     p: { skyMode: "day", kind: "b17", bombers: 6, fighters: 4, flak: true, contrails: true, fall: true, tracers: true },
-    cap: { en: "SCHWEINFURT · 14 OCTOBER 1943", tr: "SCHWEİNFURT · 14 EKİM 1943" },
+    cap: { en: "SCHWEINFURT · 14 OCTOBER 1943", tr: "SCHWEINFURT · 14 EKİM 1943" },
     sub: [
       [0.04, { en: "The same day, 291 B-17s strike Schweinfurt’s ball-bearing plants, far beyond fighter escort.",
                tr: "Aynı gün 291 B-17, refakat avcılarının menzili dışındaki Schweinfurt’un bilye fabrikalarını vuruyor." }],
@@ -612,7 +612,7 @@ F["1943-11"] = { shots: [
     subT: { en: "The Road to Tehran", tr: "Tahran Yolu" } } },
 
   { s: "memorial", d: 11, trans: "dissolve",
-    p: { candles: 7, stone: true, star: true, inscription: { en: "MAJDANEK · TRAWNIKI · PONIATOWA", tr: "MAJDANEK · TRAWNİKİ · PONİATOWA" } },
+    p: { candles: 7, stone: true, star: true, inscription: { en: "MAJDANEK · TRAWNIKI · PONIATOWA", tr: "MAJDANEK · TRAWNIKI · PONIATOWA" } },
     cap: { en: "LUBLIN DISTRICT · 3–4 NOVEMBER 1943", tr: "LUBLİN BÖLGESİ · 3–4 KASIM 1943" },
     sub: [
       [0.05, { en: "3–4 November. At Majdanek, Trawniki and Poniatowa, the SS shoots some 42,000 Jews in two days.",
@@ -643,17 +643,17 @@ F["1943-11"] = { shots: [
       [0.05, { en: "12–16 November. German paratroopers and seaborne troops retake Leros from the British.",
                tr: "12–16 Kasım. Alman paraşütçüleri ve çıkarma birlikleri İleriye’yi İngilizlerden geri alıyor." }],
       [0.52, { en: "The Aegean gamble has failed, a short sail from the Turkish coast.",
-               tr: "Türk kıyısının hemen açığındaki Ege kumarı kaybedilmiş oluyor." }]
+               tr: "Türk kıyılarına yakın sularda oynanan Ege kumarı kaybedilmiş oluyor." }]
     ] },
 
   { s: "landing", d: 11, trans: "wipe",
     p: { craft: 5, beach: "sand", obstacles: true, smoke: true, tracers: true },
-    cap: { en: "BETIO, TARAWA ATOLL · 20 NOVEMBER 1943", tr: "BETİO, TARAWA ATOLÜ · 20 KASIM 1943" },
+    cap: { en: "BETIO, TARAWA ATOLL · 20 NOVEMBER 1943", tr: "BETIO, TARAWA ATOLÜ · 20 KASIM 1943" },
     sub: [
       [0.04, { en: "20 November. Marines assault Betio, on Tarawa. A low tide strands their landing craft on the reef.",
                tr: "20 Kasım. Deniz piyadeleri Tarawa’da Betio’ya çıkıyor; sığ suda çıkarma araçları resife takılıyor." }],
-      [0.5, { en: "In 76 hours about 1,000 Americans die. Of 4,700 Japanese troops and Korean labourers, 146 survive.",
-              tr: "76 saatte 1.000 kadar Amerikalı ölüyor. 4.700 kadar Japon askeri ve Koreli işçiden 146’sı sağ kalıyor." }]
+      [0.5, { en: "In 76 hours about 1,000 Americans die. Of some 4,800 Japanese troops and Korean labourers, 146 survive.",
+              tr: "76 saatte 1.000 kadar Amerikalı ölüyor. 4.800 kadar Japon askeri ve Koreli işçiden 146’sı sağ kalıyor." }]
     ] },
 
   { s: "conf", d: 12, trans: "dissolve",
@@ -709,14 +709,14 @@ F["1943-12"] = { shots: [
     p: { ships: 3, types: ["warship", "warship", "warship"], skyMode: "night", flash: true, sink: true, sinkIdx: 0 },
     cap: { en: "NORTH CAPE · 26 DECEMBER 1943", tr: "KUZEY BURNU · 26 ARALIK 1943" },
     sub: [
-      [0.04, { en: "26 December. In the Arctic night, the Scharnhorst sails to attack convoy JW 55B.",
-               tr: "26 Aralık. Kutup gecesinde Scharnhorst, JW 55B konvoyuna saldırmaya çıkıyor." }],
+      [0.04, { en: "26 December. In the Arctic night, the Scharnhorst hunts for convoy JW 55B.",
+               tr: "26 Aralık. Kutup gecesinde Scharnhorst, JW 55B konvoyunu arıyor." }],
       [0.45, { en: "Admiral Fraser’s Duke of York catches her. Of 1,968 men aboard the Scharnhorst, 36 survive.",
                tr: "Amiral Fraser’in Duke of York zırhlısı onu yakalıyor. Scharnhorst’taki 1.968 kişiden 36’sı kurtuluyor." }]
     ] },
 
   { s: "deck", d: 10, trans: "cut",
-    p: { kind: "battleship", guns: true, crowd: 1 },
+    p: { kind: "battleship", guns: true, crowd: 1, crew: "rn" },
     cap: { en: "HMS DUKE OF YORK · 26 DECEMBER 1943", tr: "HMS DUKE OF YORK · 26 ARALIK 1943" },
     sub: [
       [0.04, { en: "FRASER, to his officers: “Gentlemen, the battle against Scharnhorst has ended in victory for us.”",

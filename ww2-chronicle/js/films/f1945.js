@@ -89,7 +89,7 @@ F["1945-02"] = { shots: [
                  tr: "Yaklaşık 21.000 Japon savunucu tünellerden, neredeyse son adamına kadar savaşıyor." }]] },
   { s: "flagraise", d: 11, trans: "dissolve",
     p: { hill: true, n: 6, flag: "us" },
-    cap: { en: "MOUNT SURIBACHI · 23 FEBRUARY 1945", tr: "SURİBACHİ DAĞI · 23 ŞUBAT 1945" },
+    cap: { en: "MOUNT SURIBACHI · 23 FEBRUARY 1945", tr: "SURIBACHI DAĞI · 23 ŞUBAT 1945" },
     sub: [[.03, { en: "On day five, Marines raise the flag on Mount Suribachi.",
                   tr: "Beşinci gün Suribachi Dağı’na bayrak dikiliyor." }],
           [.3, { en: "The fighting goes on for another month.",

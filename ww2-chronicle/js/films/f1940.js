@@ -33,7 +33,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.03, { en: "On 8 January, Britain rations bacon, butter and sugar.",
                 tr: "8 Ocak’ta İngiltere’de domuz pastırması, tereyağı ve şeker karneye bağlanır." }],
-        [.48, { en: "Each person may buy four ounces of bacon and butter, and twelve of sugar, a week.",
+        [.48, { en: "Each person may buy four ounces each of bacon and butter, and twelve of sugar, a week.",
                 tr: "Kişi başına haftada 113’er gram pastırma ve tereyağı, 340 gram şeker düşer." }]
       ] },
 
@@ -101,7 +101,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.58, { en: "THE PRISONERS: “Yes! We are all British!”",
                 tr: "ESİRLER: “Evet! Hepimiz İngiliziz!”" }],
         [.78, { en: "BOARDING PARTY: “Well, the Navy’s here!”",
-                tr: "RAMPA EKİBİ: “O halde, donanma geldi!”" }]
+                tr: "RAMPA EKİBİ: “O hâlde, donanma geldi!”" }]
       ] },
 
     { s: "noir", d: 12, trans: "cut",
@@ -154,8 +154,8 @@ window.WW2FILMS = window.WW2FILMS || {};
                     { at: [28.66, 66.83], t: { en: "Salla", tr: "Salla" } }],
            countries: ["finland", "ussr", "sweden"] },
       sub: [
-        [.02, { en: "Finland gives up about a tenth of its land, with Viipuri and Karelia.",
-                tr: "Finlandiya, Viipuri ve Karelya dâhil topraklarının onda birini bırakır." }],
+        [.02, { en: "Finland gives up about a tenth of its land — Viipuri and most of its Karelia.",
+                tr: "Finlandiya topraklarının onda birini, Viipuri ve Karelya’sının çoğunu bırakır." }],
         [.36, { en: "It must also lease the Hanko peninsula to the Soviets for 30 years.",
                 tr: "Hanko Yarımadası’nı da 30 yıllığına Sovyetlere kiralamak zorundadır." }],
         [.68, { en: "More than 400,000 Karelians leave their homes rather than stay.",
@@ -230,12 +230,12 @@ window.WW2FILMS = window.WW2FILMS || {};
       p: { n: 5, flags: ["no"], mood: "tense", room: "office" },
       cap: { en: "NYBERGSUND · 10 APRIL 1940", tr: "NYBERGSUND · 10 NİSAN 1940" },
       sub: [
-        [.02, { en: "That night, Vidkun Quisling proclaims himself premier on the radio.",
-                tr: "O gece Vidkun Quisling, radyodan kendini başbakan ilan eder." }],
+        [.02, { en: "On 9 April, Vidkun Quisling proclaims himself premier on the radio.",
+                tr: "9 Nisan’da Vidkun Quisling, radyodan kendini başbakan ilan eder." }],
         [.34, { en: "King Haakon VII refuses to appoint him; he would sooner abdicate.",
                 tr: "Kral VII. Haakon onu atamayı reddeder; tahttan çekilmeyi yeğler." }],
         [.67, { en: "The king, the government and the gold reserves escape north.",
-                tr: "Kral, hükümet ve altın rezervleri kuzeye kaçırılır." }]
+                tr: "Kral ve hükümet, altın rezervleriyle birlikte kuzeye kaçar." }]
       ] },
 
     { s: "naval", d: 12, trans: "wipe",
@@ -247,8 +247,8 @@ window.WW2FILMS = window.WW2FILMS || {};
                 tr: "10 Nisan’da İngiliz muhripleri kar fırtınasında Narvik’e baskın yapar." }],
         [.35, { en: "On 13 April, the battleship Warspite leads a second attack.",
                 tr: "13 Nisan’da zırhlı Warspite ikinci saldırıya öncülük eder." }],
-        [.68, { en: "All ten German destroyers at Narvik are lost, half the navy’s total.",
-                tr: "Narvik’teki on Alman muhribinin hepsi, yani donanmanın yarısı, yok olur." }]
+        [.68, { en: "All ten German destroyers at Narvik are lost — half the navy’s destroyers.",
+                tr: "Narvik’teki on Alman muhribi, donanmanın muhriplerinin yarısı, yok olur." }]
       ] },
 
     { s: "mountain", d: 11, trans: "dissolve",
@@ -258,7 +258,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "From 14 April, British and French troops land at Namsos, Åndalsnes and near Narvik.",
                 tr: "14 Nisan’dan itibaren İngiliz ve Fransız askerleri Namsos, Åndalsnes ve Narvik yakınına çıkar." }],
         [.50, { en: "Without air cover or skis, they are driven back; by 3 May they have left central Norway.",
-                tr: "Hava desteği ve kayak olmadan geri püskürtülürler; 3 Mayıs’ta orta Norveç’ten çekilirler." }]
+                tr: "Hava desteği ve kayak olmadan geri püskürtülürler; 3 Mayıs’a dek orta Norveç’ten çekilirler." }]
       ] }
   ] };
 
@@ -301,7 +301,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       p: { desk: true, lamp: true, phone: true, figure: true, blinds: true },
       cap: { en: "LONDON · 15 MAY 1940", tr: "LONDRA · 15 MAYIS 1940" },
       sub: [
-        [.02, { en: "On the morning of 15 May, Paul Reynaud telephones Churchill.",
+        [.02, { en: "On the morning of 15 May, French premier Paul Reynaud telephones Churchill.",
                 tr: "15 Mayıs sabahı Fransa Başbakanı Paul Reynaud, Churchill’i arar." }],
         [.34, { en: "REYNAUD, as Churchill recalled: “We have been defeated. We are beaten; we have lost the battle.”",
                 tr: "REYNAUD, Churchill’in anlatımıyla: “Yenilgiye uğradık. Yenildik; muharebeyi kaybettik.”" }],
@@ -329,8 +329,8 @@ window.WW2FILMS = window.WW2FILMS || {};
                 tr: "Müttefik orduları kuzeye, Belçika’ya koşar." }],
         [.24, { en: "The real blow comes through the Ardennes.",
                 tr: "Asıl darbe Ardenler’den gelir." }],
-        [.46, { en: "On 13 May, panzers cross the Meuse at Sedan.",
-                tr: "13 Mayıs’ta panzerler Sedan’da Meuse’ü geçer." }],
+        [.46, { en: "On 13 May, the Germans cross the Meuse at Sedan.",
+                tr: "13 Mayıs’ta Almanlar Sedan’da Meuse’ü geçer." }],
         [.70, { en: "On 20 May they reach the Channel, trapping the northern armies.",
                 tr: "20 Mayıs’ta Manş’a ulaşırlar; kuzeydeki ordular kapana kısılır." }]
       ] }
@@ -414,7 +414,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On 3 July, a British squadron arrives off Mers-el-Kébir.",
                 tr: "3 Temmuz’da bir İngiliz filosu Mers-el-Kebir önlerine gelir." }],
         [.33, { en: "The French fleet must join Britain, sail far away or scuttle itself.",
-                tr: "Fransız filosu ya katılacak, ya uzaklara gidecek ya da kendini batıracak." }],
+                tr: "Fransız filosu İngilizlere katılmalı, uzaklaşmalı ya da kendini batırmalı." }],
         [.66, { en: "Admiral Gensoul refuses; British shells kill 1,297 French sailors.",
                 tr: "Amiral Gensoul reddeder; İngiliz mermileri 1.297 Fransız denizciyi öldürür." }]
       ] },
@@ -466,7 +466,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "Britain rejects Hitler’s ‘peace offer’ of 19 July.",
                 tr: "İngiltere, Hitler’in 19 Temmuz’daki ‘barış teklifini’ reddeder." }],
         [.32, { en: "On 31 July, Hitler tells his generals he will strike Russia in spring 1941.",
-                tr: "31 Temmuz’da Hitler, 1941 baharında Rusya’ya saldıracağını açıklar." }],
+                tr: "31 Temmuz’da Hitler, generallerine 1941 baharında Rusya’ya saldıracağını söyler." }],
         [.66, { en: "Crush Russia, he argues, and Britain’s last hope is gone.",
                 tr: "Rusya ezilirse, der, İngiltere’nin son umudu da yok olur." }]
       ] }
@@ -504,7 +504,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "Spitfires and Hurricanes climb to meet them, day after day.",
                 tr: "Spitfire ve Hurricane’ler gün be gün onları karşılamaya yükselir." }],
         [.33, { en: "Many pilots are barely twenty and fly several times a day.",
-                tr: "Pilotların çoğu ancak yirmi yaşındadır; günde birkaç kez uçarlar." }],
+                tr: "Pilotların birçoğu ancak yirmi yaşındadır; günde birkaç kez uçarlar." }],
         [.64, { en: "Poles, Czechs, Canadians and New Zealanders fly with them.",
                 tr: "Polonyalı, Çek, Kanadalı ve Yeni Zelandalı pilotlar da onlarla uçar." }]
       ] },
@@ -619,8 +619,8 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.02, { en: "On 23 October, at Hendaye on the Spanish border, Hitler meets Franco.",
                 tr: "23 Ekim’de İspanya sınırındaki Hendaye’de Hitler, Franco ile görüşür." }],
-        [.36, { en: "Franco’s price for entering the war is too high; nothing is agreed.",
-                tr: "Franco’nun savaşa girme bedeli çok yüksektir; anlaşma çıkmaz." }],
+        [.36, { en: "Franco’s price for entering the war is too high; Spain sets no date.",
+                tr: "Franco’nun savaşa girme bedeli çok yüksektir; İspanya tarih vermez." }],
         [.68, { en: "Next day at Montoire, Marshal Pétain shakes Hitler’s hand.",
                 tr: "Ertesi gün Montoire’da Mareşal Pétain, Hitler’in elini sıkar." }]
       ] },
@@ -711,11 +711,11 @@ window.WW2FILMS = window.WW2FILMS || {};
            countries: ["greece", "albania", "italy"] },
       sub: [
         [.02, { en: "On 14 November, the Greeks counter-attack into Albania.",
-                tr: "14 Kasım’da Yunanlar Arnavutluk’a karşı taarruza geçer." }],
+                tr: "14 Kasım’da Yunanlar karşı taarruza geçip Arnavutluk’a girer." }],
         [.36, { en: "On 22 November they take Korçë; the Italians are driven back.",
                 tr: "22 Kasım’da Görice’yi alırlar; İtalyanlar geri püskürtülür." }],
         [.68, { en: "Hitler begins planning to rescue his ally in the Balkans.",
-                tr: "Hitler, müttefikini Balkanlarda kurtarmayı planlamaya başlar." }]
+                tr: "Hitler, müttefikini Balkanlar’da kurtarmayı planlamaya başlar." }]
       ] },
 
     { s: "conf", d: 12, trans: "wipe",
@@ -737,7 +737,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On the moonlit night of 14 November, some 500 bombers hit Coventry.",
                 tr: "14 Kasım’ın mehtaplı gecesinde 500 kadar uçak Coventry’yi vurur." }],
         [.36, { en: "The raid lasts eleven hours; the medieval cathedral burns.",
-                tr: "Saldırı on bir saat sürer; ortaçağdan kalma katedral yanar." }],
+                tr: "Saldırı on bir saat sürer; Orta Çağ’dan kalma katedral yanar." }],
         [.68, { en: "In all, 568 people are killed.",
                 tr: "Toplam 568 kişi hayatını kaybeder." }]
       ] },
@@ -767,7 +767,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On 9 December, O’Connor’s small force strikes the Italian camps.",
                 tr: "9 Aralık’ta O’Connor’ın küçük kuvveti İtalyan kamplarına saldırır." }],
         [.36, { en: "Planned as a five-day raid, Operation Compass becomes a rout.",
-                tr: "Beş günlük baskın diye planlanan harekât bir bozguna dönüşür." }],
+                tr: "Beş günlük baskın diye planlanan Pusula Harekâtı bir bozguna dönüşür." }],
         [.68, { en: "In three days, some 38,000 Italians are taken prisoner.",
                 tr: "Üç günde 38.000 kadar İtalyan esir alınır." }]
       ] },
@@ -787,11 +787,11 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "BERLIN · 18 DECEMBER 1940", tr: "BERLİN · 18 ARALIK 1940" },
       sub: [
         [.02, { en: "On 18 December, Hitler signs Directive No. 21, ‘Barbarossa’.",
-                tr: "18 Aralık’ta Hitler ‘Barbarossa’ direktifini imzalar." }],
+                tr: "18 Aralık’ta Hitler, 21 sayılı ‘Barbarossa’ direktifini imzalar." }],
         [.29, { en: "DIRECTIVE No. 21: “The German Wehrmacht must be prepared to crush Soviet Russia in a quick campaign…”",
-                tr: "21 NUMARALI DİREKTİF: “Alman Wehrmacht’ı, Sovyet Rusya’yı hızlı bir seferle ezmeye hazır olmalıdır…”" }],
+                tr: "21 SAYILI DİREKTİF: “Alman Wehrmacht’ı, Sovyet Rusya’yı hızlı bir seferle ezmeye hazır olmalıdır…”" }],
         [.66, { en: "DIRECTIVE No. 21: “…even before the conclusion of the war against England.”",
-                tr: "21 NUMARALI DİREKTİF: “…İngiltere’ye karşı savaş sona ermeden önce bile.”" }]
+                tr: "21 SAYILI DİREKTİF: “…İngiltere’ye karşı savaş sona ermeden önce bile.”" }]
       ] },
 
     { s: "city", d: 12, trans: "cut",

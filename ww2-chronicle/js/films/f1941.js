@@ -52,7 +52,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "OFF MALTA · 10 JANUARY 1941", tr: "MALTA AÇIKLARI · 10 OCAK 1941" },
       sub: [
         [.03, { en: "German dive-bombers, newly arrived in Sicily, hit the carrier Illustrious.",
-                tr: "Sicilya’ya yeni gelen Alman pike bombardıman uçakları, Illustrious’ı vurur." }],
+                tr: "Sicilya’ya yeni gelen Alman Stukaları, Illustrious uçak gemisini vurur." }],
         [.50, { en: "Burning, she limps into Malta. The Luftwaffe has come to the Mediterranean.",
                 tr: "Yanan gemi Malta’ya sığınır. Luftwaffe Akdeniz’e gelmiştir." }]
       ] },
@@ -122,7 +122,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "On 12 February, General Erwin Rommel lands at Tripoli.",
                 tr: "12 Şubat’ta General Erwin Rommel Trablusgarp’a iner." }],
         [.50, { en: "German tanks follow — the Afrika Korps, sent to save Hitler’s ally.",
-                tr: "Ardından Alman tankları gelir; müttefiki kurtarmaya gönderilen Afrika Kolordusu." }]
+                tr: "Ardından Alman tankları gelir; Hitler’in müttefikini kurtarmaya gönderilen Afrika Kolordusu." }]
       ] },
 
     { s: "conf", d: 9, trans: "wipe",
@@ -169,7 +169,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.28, { en: "German troops cross the Danube and head south.",
                 tr: "Alman birlikleri Tuna’yı geçip güneye iner." }],
         [.54, { en: "On 4 March, a letter from Hitler assures İnönü his troops will keep clear of the Turkish border.",
-                tr: "4 Mart’ta Hitler, İnönü’ye yazdığı mektupta askerlerinin Türk sınırından uzak duracağını bildirir." }]
+                tr: "4 Mart’ta İnönü’ye ulaşan mektubunda Hitler, askerlerinin Türk sınırından uzak duracağını bildirir." }]
       ] },
 
     { s: "factory", d: 10, trans: "wipe",
@@ -222,7 +222,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "On 31 March, Rommel attacks at Mersa Brega — against orders to wait.",
                 tr: "31 Mart’ta Rommel, bekleme emrine rağmen Mersa Brega’da saldırır." }],
         [.50, { en: "The British, weakened to help Greece, fall back.",
-                tr: "Yunanistan’a asker gönderen İngilizler geri çekilir." }]
+                tr: "Yunanistan’a asker gönderdiği için zayıflayan İngilizler geri çekilir." }]
       ] }
   ] };
 
@@ -254,8 +254,8 @@ window.WW2FILMS = window.WW2FILMS || {};
            ],
            countries: ["greece", "turkiye", "bulgaria"] },
       sub: [
-        [.02, { en: "German armies strike from four directions at once.",
-                tr: "Alman orduları dört yönden birden saldırır." }],
+        [.02, { en: "German armies strike from several directions at once.",
+                tr: "Alman orduları birçok yönden birden saldırır." }],
         [.33, { en: "Bypassing the Metaxas Line, they reach Salonika on 9 April.",
                 tr: "Metaksas Hattı’nı dolanıp 9 Nisan’da Selanik’e ulaşırlar." }],
         [.63, { en: "Yugoslavia surrenders on 17 April. German troops reach the Turkish border.",
@@ -290,7 +290,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "GREECE · 24–30 APRIL 1941", tr: "YUNANİSTAN · 24–30 NİSAN 1941" },
       sub: [
         [.02, { en: "By night, the Royal Navy evacuates some 50,000 troops from Greece.",
-                tr: "Donanma geceleri 50.000 kadar askeri Yunanistan’dan tahliye eder." }],
+                tr: "İngiliz gemileri geceleri 50.000 kadar askeri Yunanistan’dan tahliye eder." }],
         [.36, { en: "Many of them are carried to Crete.",
                 tr: "Birçoğu Girit’e götürülür." }],
         [.68, { en: "On 27 April, German troops enter Athens.",
@@ -310,7 +310,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On 10 May, Rudolf Hess, Hitler’s deputy, flies alone to Scotland.",
                 tr: "10 Mayıs’ta Hitler’in yardımcısı Rudolf Hess, tek başına İskoçya’ya uçar." }],
         [.36, { en: "He hopes to make peace; he will never be free again.",
-                tr: "Barış yapmayı umar; bir daha asla özgür kalmayacaktır." }],
+                tr: "Barış yapmayı umar; bir daha asla özgürlüğüne kavuşmayacaktır." }],
         [.66, { en: "That night, London’s worst raid of the Blitz kills 1,436 people.",
                 tr: "Aynı gece Blitz’in en ağır saldırısı Londra’da 1.436 kişiyi öldürür." }]
       ] },
@@ -324,7 +324,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.30, { en: "Many are shot as they land, but they take Maleme airfield.",
                 tr: "Birçoğu inerken vurulur, ama Maleme havaalanını alırlar." }],
         [.62, { en: "By 1 June Crete falls; its cost deters Hitler from big airborne attacks again.",
-                tr: "1 Haziran’da Girit düşer; ağır bedel Hitler’i yeni hava indirmelerinden caydırır." }]
+                tr: "1 Haziran’da Girit düşer; ağır bedel Hitler’i yeni büyük hava indirmelerinden caydırır." }]
       ] },
 
     { s: "naval", d: 10, trans: "wipe",
@@ -361,8 +361,8 @@ window.WW2FILMS = window.WW2FILMS || {};
            burnIdx: 0, sink: true, sinkIdx: 0 },
       cap: { en: "NORTH ATLANTIC · 27 MAY 1941", tr: "KUZEY ATLANTİK · 27 MAYIS 1941" },
       sub: [
-        [.03, { en: "On the morning of 27 May, British battleships sink the Bismarck.",
-                tr: "27 Mayıs sabahı İngiliz zırhlıları Bismarck’ı batırır." }],
+        [.03, { en: "On the morning of 27 May, British battleships and cruisers sink the Bismarck.",
+                tr: "27 Mayıs sabahı İngiliz zırhlıları ve kruvazörleri Bismarck’ı batırır." }],
         [.50, { en: "More than 2,000 of her crew die; just over a hundred are rescued.",
                 tr: "Mürettebatından 2.000’i aşkın kişi ölür; yalnızca yüz küsur kişi kurtarılır." }]
       ] }
@@ -455,7 +455,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.26, { en: "STALIN, by radio: “Comrades! Citizens! Brothers and sisters! Men of our army and navy!”",
                 tr: "STALİN, radyoda: “Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın askerleri!”" }],
         [.60, { en: "He calls for scorched earth and a partisan war behind German lines.",
-                tr: "Düşmana hiçbir şey bırakmamayı ve cephe gerisinde partizan savaşını ister." }]
+                tr: "Düşmana hiçbir şey bırakmamayı ve Alman hatlarının gerisinde partizan savaşını ister." }]
       ] },
 
     { s: "map", d: 11, trans: "wipe",
@@ -471,7 +471,7 @@ window.WW2FILMS = window.WW2FILMS || {};
            stains: [{ at: "smolensk", km: 70 }] },
       sub: [
         [.02, { en: "German armour races east and enters Smolensk on 16 July.",
-                tr: "Alman zırhlıları doğuya koşar ve 16 Temmuz’da Smolensk’e girer." }],
+                tr: "Alman tankları doğuya koşar ve 16 Temmuz’da Smolensk’e girer." }],
         [.34, { en: "Encircled Soviet armies fight on; the battle lasts for weeks.",
                 tr: "Kuşatılan Sovyet orduları direnir; muharebe haftalarca sürer." }],
         [.66, { en: "Hundreds of thousands are captured, but the German advance slows.",
@@ -503,7 +503,7 @@ window.WW2FILMS = window.WW2FILMS || {};
            inscription: { en: "SUMMER 1941", tr: "1941 YAZI" } },
       sub: [
         [.02, { en: "Behind the front, SS Einsatzgruppen and police shoot Jews.",
-                tr: "Cephe gerisinde Einsatzgruppen ve polis taburları Yahudileri öldürür." }],
+                tr: "Cephe gerisinde Einsatzgruppen ve polis, Yahudileri kurşuna dizer." }],
         [.36, { en: "At first mostly men; soon whole communities.",
                 tr: "Önce çoğunlukla erkekleri; kısa sürede bütün toplulukları." }],
         [.68, { en: "On 31 July, Göring orders Heydrich to plan a ‘final solution’.",
@@ -527,7 +527,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "A Charter at Sea", tr: "Denizde Bir Bildiri" } } },
 
     { s: "deck", d: 12, trans: "dissolve",
-      p: { kind: "battleship", crowd: true, guns: true },
+      p: { kind: "battleship", crowd: true, guns: true, crew: "mixed" },
       cap: { en: "PLACENTIA BAY · NEWFOUNDLAND · 10 AUGUST 1941", tr: "PLACENTIA KÖRFEZİ · NEWFOUNDLAND · 10 AĞUSTOS 1941" },
       sub: [
         [.02, { en: "Churchill and Roosevelt meet off Newfoundland, 9–12 August.",
@@ -580,10 +580,10 @@ window.WW2FILMS = window.WW2FILMS || {};
     { s: "memorial", d: 11, trans: "dissolve",
       p: { candles: 7, stone: true, star: true,
            inscription: { en: "KAMIANETS-PODILSKYI · 1941", tr: "KAMYANETS-PODİLSKİ · 1941" } },
-      cap: { en: "KAMIANETS-PODILSKYI · 27–28 AUGUST 1941", tr: "KAMYANETS-PODİLSKİ · 27–28 AĞUSTOS 1941" },
+      cap: { en: "KAMIANETS-PODILSKYI · 26–28 AUGUST 1941", tr: "KAMYANETS-PODİLSKİ · 26–28 AĞUSTOS 1941" },
       sub: [
-        [.03, { en: "SS and police units murder 23,600 Jews in two days.",
-                tr: "SS ve polis birlikleri iki günde 23.600 Yahudiyi öldürür." }],
+        [.03, { en: "SS and police units murder some 23,600 Jews in three days.",
+                tr: "SS ve polis birlikleri üç günde 23.600 kadar Yahudiyi öldürür." }],
         [.40, { en: "More than half had been expelled from Hungary.",
                 tr: "Yarıdan fazlası Macaristan’dan sürülmüştü." }],
         [.70, { en: "It is the largest massacre of Jews so far.",
@@ -619,8 +619,8 @@ window.WW2FILMS = window.WW2FILMS || {};
            ],
            stains: [{ at: [32.2, 50.3], km: 150 }] },
       sub: [
-        [.02, { en: "On 14 September, German pincers meet far east of Kyiv.",
-                tr: "14 Eylül’de Alman kıskaçları Kiev’in çok doğusunda birleşir." }],
+        [.02, { en: "In mid-September, German pincers meet far east of Kyiv.",
+                tr: "Eylül ortasında Alman kıskaçları Kiev’in çok doğusunda birleşir." }],
         [.34, { en: "Stalin has refused to let his armies retreat; they are trapped.",
                 tr: "Stalin geri çekilmeye izin vermemiştir; ordular kapana kısılır." }],
         [.66, { en: "Kyiv falls on 19 September. Germany claims 665,000 prisoners.",
@@ -640,20 +640,20 @@ window.WW2FILMS = window.WW2FILMS || {};
       p: { n: 6, sign: true, flags: ["uk", "us", "su"], mood: "formal", room: "palace" },
       cap: { en: "MOSCOW · 29 SEPTEMBER 1941", tr: "MOSKOVA · 29 EYLÜL 1941" },
       sub: [
-        [.03, { en: "On 29 September, Beaverbrook and Harriman arrive in Moscow.",
-                tr: "29 Eylül’de Beaverbrook ve Harriman Moskova’ya gelir." }],
+        [.03, { en: "On 29 September, Beaverbrook and Harriman open talks in Moscow.",
+                tr: "29 Eylül’de Beaverbrook ve Harriman Moskova’da görüşmelere başlar." }],
         [.50, { en: "Britain and America promise tanks, aircraft and raw materials.",
                 tr: "İngiltere ve Amerika tank, uçak ve hammadde sözü verir." }]
       ] },
 
     { s: "memorial", d: 12, trans: "dissolve",
       p: { candles: 9, stone: true, star: true,
-           inscription: { en: "BABI YAR · 29–30 SEPTEMBER 1941", tr: "BABİ YAR · 29–30 EYLÜL 1941" } },
+           inscription: { en: "BABYN YAR · 29–30 SEPTEMBER 1941", tr: "BABİ YAR · 29–30 EYLÜL 1941" } },
       cap: { en: "KYIV · 29–30 SEPTEMBER 1941", tr: "KİEV · 29–30 EYLÜL 1941" },
       sub: [
         [.03, { en: "The Jews of Kyiv are ordered to assemble on 29 September.",
                 tr: "Kiev Yahudilerine 29 Eylül’de toplanmaları emredilir." }],
-        [.36, { en: "At the Babi Yar ravine, SS and police murder 33,771 in two days.",
+        [.36, { en: "At the Babyn Yar ravine, SS and police murder 33,771 in two days.",
                 tr: "Babi Yar vadisinde SS ve polis iki günde 33.771 kişiyi öldürür." }],
         [.68, { en: "Men, women and children. Killings there go on until 1943.",
                 tr: "Kadın, erkek, çocuk. Vadide cinayetler 1943’e dek sürecektir." }]
@@ -692,8 +692,8 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.03, { en: "Then the autumn rains come. The Russians call the season rasputitsa.",
                 tr: "Ardından sonbahar yağmurları gelir; Ruslar bu mevsime rasputitsa der." }],
-        [.50, { en: "Roads become rivers of mud; trucks, guns and horses sink to the axles.",
-                tr: "Yollar çamur deresine döner; kamyonlar, toplar, atlar dingiline kadar batar." }]
+        [.50, { en: "Roads become rivers of mud; trucks and guns sink to their axles, horses to their bellies.",
+                tr: "Yollar çamur deresine döner; kamyonlar ve toplar dingillerine, atlar karınlarına kadar batar." }]
       ] },
 
     { s: "barricade", d: 9, trans: "wipe",
@@ -703,7 +703,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "Georgy Zhukov takes command of the front before Moscow on 10 October.",
                 tr: "10 Ekim’de Georgi Jukov, Moskova önlerindeki cephenin komutasını alır." }],
         [.50, { en: "Muscovites, most of them women, dig anti-tank ditches round the city.",
-                tr: "Çoğu kadın olan Moskovalılar kentin çevresine tank hendekleri kazar." }]
+                tr: "Çoğu kadın olan Moskovalılar kentin çevresine tanksavar hendekleri kazar." }]
       ] },
 
     { s: "city", d: 12, trans: "cut",
@@ -715,15 +715,15 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.34, { en: "Next day panic grips Moscow; crowds jam the roads and stations.",
                 tr: "Ertesi gün Moskova’yı panik sarar; yollar ve istasyonlar dolar taşar." }],
         [.66, { en: "Stalin stays. On 19 October, a state of siege is declared.",
-                tr: "Stalin kalır. 19 Ekim’de kentte kuşatma hali ilan edilir." }]
+                tr: "Stalin kalır. 19 Ekim’de kentte kuşatma hâli ilan edilir." }]
       ] },
 
     { s: "train", d: 10, trans: "dissolve",
       p: { grim: true, night: true, kind: "passenger", dir: 1 },
       cap: { en: "VIENNA · 15 OCTOBER 1941", tr: "VİYANA · 15 EKİM 1941" },
       sub: [
-        [.03, { en: "On 15 October, the first train deporting Jews from the Reich leaves Vienna for Łódź.",
-                tr: "15 Ekim’de Reich’tan Yahudileri sürgün eden ilk tren Viyana’dan Łódź’a yola çıkar." }],
+        [.03, { en: "On 15 October, a train from Vienna to Łódź opens the mass deportation of the Reich’s Jews.",
+                tr: "15 Ekim’de Reich Yahudilerinin toplu sürgünü, Viyana’dan Łódź’a giden bir trenle başlar." }],
         [.50, { en: "Prague, Luxembourg, Berlin and other cities follow within days.",
                 tr: "Prag, Lüksemburg, Berlin ve başka kentler günler içinde onu izler." }]
       ] }
@@ -741,9 +741,9 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "On 7 November, in falling snow, troops parade through Red Square.",
                 tr: "7 Kasım’da, yağan karın altında birlikler Kızıl Meydan’dan geçer." }],
         [.36, { en: "Stalin invokes heroes of the past, from Nevsky to Kutuzov.",
-                tr: "Stalin, Nevski’den Kutuzov’a Rus kahramanlarını anar." }],
-        [.68, { en: "From the square, the soldiers march straight to the front.",
-                tr: "Askerler meydandan doğruca cepheye yürür." }]
+                tr: "Stalin, Nevski’den Kutuzov’a geçmişin kahramanlarını anar." }],
+        [.68, { en: "From the square, many units march straight to the front.",
+                tr: "Pek çok birlik meydandan doğruca cepheye yürür." }]
       ] },
 
     { s: "conf", d: 9, trans: "wipe",
@@ -771,7 +771,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "LAKE LADOGA · 22 NOVEMBER 1941", tr: "LADOGA GÖLÜ · 22 KASIM 1941" },
       sub: [
         [.02, { en: "From 20 November, many Leningraders get 125 grams of bread a day.",
-                tr: "20 Kasım’dan sonra çoğu Leningradlıya günde 125 gram ekmek düşer." }],
+                tr: "20 Kasım’dan itibaren birçok Leningradlıya günde 125 gram ekmek düşer." }],
         [.36, { en: "On 22 November, the first trucks cross the frozen Lake Ladoga.",
                 tr: "22 Kasım’da ilk kamyonlar donmuş Ladoga Gölü’nü geçer." }],
         [.68, { en: "Leningraders call it the ‘Road of Life’.",
@@ -800,7 +800,7 @@ window.WW2FILMS = window.WW2FILMS || {};
 
     { s: "naval", d: 9, trans: "dissolve",
       p: { ships: 6, types: ["carrier", "carrier", "warship", "carrier", "warship", "carrier"], skyMode: "dawn" },
-      cap: { en: "HITOKAPPU BAY · KURIL ISLANDS · 26 NOVEMBER 1941", tr: "HİTOKAPPU KÖRFEZİ · KURİL ADALARI · 26 KASIM 1941" },
+      cap: { en: "HITOKAPPU BAY · KURIL ISLANDS · 26 NOVEMBER 1941", tr: "HITOKAPPU KÖRFEZİ · KURİL ADALARI · 26 KASIM 1941" },
       sub: [
         [.03, { en: "On 26 November, six Japanese carriers slip out to sea under radio silence.",
                 tr: "26 Kasım’da altı Japon uçak gemisi telsiz sessizliği içinde denize açılır." }],
@@ -819,7 +819,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "BEFORE MOSCOW · 5–6 DECEMBER 1941", tr: "MOSKOVA ÖNLERİ · 5–6 ARALIK 1941" },
       sub: [
         [.02, { en: "On 5–6 December, in deep frost, the Red Army strikes back.",
-                tr: "5–6 Aralık’ta, sert ayazda Kızıl Ordu karşı saldırır." }],
+                tr: "5–6 Aralık’ta, sert ayazda Kızıl Ordu karşı taarruza geçer." }],
         [.36, { en: "Fresh divisions, many from the Far East, lead the way.",
                 tr: "Çoğu Uzak Doğu’dan gelen taze tümenler başı çeker." }],
         [.68, { en: "The Germans, without winter clothing, are thrown back.",
@@ -832,8 +832,8 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.03, { en: "Sunday morning. Sailors muster on deck to raise the flag at 8 a.m.",
                 tr: "Pazar sabahı. Denizciler saat 08.00’de bayrak törenine dizilir." }],
-        [.50, { en: "At 7.55 a.m., the first Japanese planes appear over the harbour.",
-                tr: "Saat 07.55’te ilk Japon uçakları limanın üzerinde belirir." }]
+        [.50, { en: "Just before 8 a.m., the first Japanese planes appear over the harbour.",
+                tr: "Saat 08.00’e doğru ilk Japon uçakları limanın üzerinde belirir." }]
       ] },
 
     { s: "naval", d: 10, trans: "cut",
@@ -843,9 +843,9 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "In two hours, 2,403 Americans are killed.",
                 tr: "İki saatte 2.403 Amerikalı hayatını kaybeder." }],
         [.33, { en: "On the Arizona alone, 1,177 men die.",
-                tr: "Yalnızca Arizona’da 1.177 denizci ölür." }],
-        [.60, { en: "Mess attendant Doris Miller, untrained, mans a machine gun.",
-                tr: "Eğitimsiz kamarot Doris Miller bir makineli tüfeğin başına geçer." }]
+                tr: "Yalnızca Arizona’da 1.177 kişi ölür." }],
+        [.60, { en: "Mess attendant Doris Miller mans a machine gun he was never trained to use.",
+                tr: "Kamarot Doris Miller, eğitimini hiç almadığı bir makineli tüfeğin başına geçer." }]
       ] },
 
     { s: "conf", d: 11, trans: "wipe",
@@ -889,9 +889,9 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.02, { en: "On 8 December, at Chełmno in Poland, the SS begin murdering Jews.",
                 tr: "8 Aralık’ta Polonya’daki Chełmno’da SS, Yahudileri öldürmeye başlar." }],
-        [.40, { en: "It is the first camp built only for killing.",
+        [.40, { en: "It is the first camp set up only for killing.",
                 tr: "Burası yalnızca öldürmek için kurulan ilk kamptır." }],
-        [.70, { en: "At least 150,000 people will die there.",
+        [.70, { en: "At least 150,000 people will be murdered there.",
                 tr: "Orada en az 150.000 kişi öldürülecektir." }]
       ] }
   ] };

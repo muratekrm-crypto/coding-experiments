@@ -34,7 +34,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.31, { en: "CHAMBERLAIN, by radio: “…I have to tell you now that no such undertaking has been received…”",
                 tr: "CHAMBERLAIN, radyoda: “…şimdi size bildirmeliyim ki böyle bir taahhüt alınmamıştır…”" }],
         [.64, { en: "CHAMBERLAIN: “…and that consequently this country is at war with Germany.”",
-                tr: "CHAMBERLAIN: “…ve dolayısıyla bu ülke Almanya ile savaş halindedir.”" }]
+                tr: "CHAMBERLAIN: “…ve dolayısıyla bu ülke Almanya ile savaş hâlindedir.”" }]
       ] },
 
     { s: "map", d: 12, trans: "wipe",
@@ -56,10 +56,10 @@ window.WW2FILMS = window.WW2FILMS || {};
            rivers: ["vistula", "bug"],
            countries: ["poland", "germany"] },
       sub: [
-        [.02, { en: "German armies strike from three sides. Britain and France do not attack.",
-                tr: "Alman orduları üç yönden saldırır. İngiltere ile Fransa saldırmaz." }],
+        [.02, { en: "German armies strike from three sides. In the west, the Allies barely move.",
+                tr: "Alman orduları üç yönden saldırır. Batıda Müttefikler neredeyse kıpırdamaz." }],
         [.35, { en: "On the Bzura river, Poland’s largest counter-attack is surrounded.",
-                tr: "Bzura Irmağı’nda Polonya’nın en büyük karşı taarruzu kuşatılır." }],
+                tr: "Bzura Irmağı’nda en büyük karşı taarruzu yapan Polonya orduları kuşatılır." }],
         [.67, { en: "On 17 September, the Red Army invades from the east.",
                 tr: "17 Eylül’de Kızıl Ordu da doğudan saldırır." }]
       ] },
@@ -79,8 +79,8 @@ window.WW2FILMS = window.WW2FILMS || {};
     { s: "march", d: 9, trans: "dissolve",
       p: { n: 14, mood: "prisoners", dir: -1 },
       sub: [
-        [.04, { en: "About 66,000 Polish soldiers have died in the campaign.",
-                tr: "Seferde yaklaşık 66.000 Polonyalı asker hayatını kaybetmiştir." }],
+        [.04, { en: "Some 66,000–70,000 Polish soldiers have died in the campaign.",
+                tr: "Seferde 66.000–70.000 kadar Polonyalı asker hayatını kaybetmiştir." }],
         [.52, { en: "Hundreds of thousands march into German and Soviet captivity.",
                 tr: "Yüz binlercesi Alman ve Sovyet esaretine doğru yürür." }]
       ] }
@@ -151,7 +151,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                 tr: "SS ve polis birlikleri öğretmen, rahip ve memurları kurşuna dizer." }],
         [.38, { en: "Jews are robbed, beaten and driven from their homes.",
                 tr: "Yahudiler soyulur, dövülür, evlerinden sürülür." }],
-        [.69, { en: "In October, the first ghetto opens at Piotrków Trybunalski.",
+        [.69, { en: "In October, the first ghetto is set up at Piotrków Trybunalski.",
                 tr: "Ekimde ilk getto Piotrków Trybunalski’de kurulur." }]
       ] }
   ] };
@@ -168,7 +168,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.02, { en: "Night after night, carpenter Georg Elser hides a bomb in a beer hall.",
                 tr: "Marangoz Georg Elser geceler boyu bir birahane sütununa bomba yerleştirir." }],
         [.36, { en: "At 9.20 p.m. it explodes — 13 minutes after Hitler left. Eight die.",
-                tr: "21.20’de patlar; Hitler 13 dakika önce ayrılmıştır. Sekiz kişi ölür." }],
+                tr: "Saat 21.20’de patlar; Hitler 13 dakika önce ayrılmıştır. Sekiz kişi ölür." }],
         [.68, { en: "ELSER, under Gestapo questioning: “I wanted, through my deed, to prevent even greater bloodshed.”",
                 tr: "ELSER, Gestapo sorgusunda: “Eylemimle daha da büyük bir kan dökülmesini önlemek istedim.”" }]
       ] },
@@ -211,7 +211,7 @@ window.WW2FILMS = window.WW2FILMS || {};
         [.03, { en: "Soviet bombers strike Helsinki on the very first day.",
                 tr: "Sovyet bombardıman uçakları daha ilk gün Helsinki’yi vurur." }],
         [.48, { en: "Molotov claims they drop food; Finns name their petrol bombs ‘Molotov cocktails’.",
-                tr: "Molotov uçakların yiyecek attığını söyler; Finler benzin şişelerine ‘Molotof kokteyli’ der." }]
+                tr: "Molotov uçakların yiyecek attığını iddia eder; Finler benzin şişelerine ‘Molotof kokteyli’ der." }]
       ] },
 
     { s: "winter", d: 11, trans: "dissolve",
@@ -248,7 +248,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       cap: { en: "MONTEVIDEO · 17 DECEMBER 1939", tr: "MONTEVIDEO · 17 ARALIK 1939" },
       sub: [
         [.03, { en: "His time in port up, Captain Langsdorff scuttles his ship on 17 December.",
-                tr: "Süre dolunca Kaptan Langsdorff, 17 Aralık’ta gemisini kendi batırır." }],
+                tr: "Süre dolunca Kaptan Langsdorff, 17 Aralık’ta gemisini kendi eliyle batırır." }],
         [.50, { en: "Three days later, in Buenos Aires, he takes his own life.",
                 tr: "Üç gün sonra Buenos Aires’te canına kıyar." }]
       ] },
@@ -271,8 +271,8 @@ window.WW2FILMS = window.WW2FILMS || {};
       sub: [
         [.02, { en: "Shortly before 2 a.m. on 27 December, an earthquake strikes Erzincan.",
                 tr: "27 Aralık’ta saat 02.00’ye doğru Erzincan’ı büyük bir deprem vurur." }],
-        [.35, { en: "In the dark and the deep snow, 32,962 people die.",
-                tr: "Karanlıkta ve derin karda 32.962 kişi hayatını kaybeder." }],
+        [.35, { en: "In the dark and the deep snow, nearly 33,000 people die.",
+                tr: "Karanlıkta ve derin karda 33.000’e yakın kişi hayatını kaybeder." }],
         [.68, { en: "It opens a chain of great quakes along the North Anatolian Fault.",
                 tr: "Kuzey Anadolu Fayı boyunca sürecek büyük depremler zincirinin ilkidir." }]
       ] },
