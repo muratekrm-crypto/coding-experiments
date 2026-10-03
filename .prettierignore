@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/reports
+**/.stryker-tmp
+**/test-results
+**/playwright-report
+packages/db/src/generated
+packages/db/prisma/migrations/**/*.sql
