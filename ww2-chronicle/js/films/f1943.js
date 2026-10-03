@@ -637,7 +637,7 @@ F["1943-11"] = { shots: [
     ] },
 
   { s: "airborne", d: 10, trans: "wipe",
-    p: { skyMode: "day", planes: 3, chutes: true, flak: true, ground: "mountain" },
+    p: { skyMode: "day", planes: 3, chutes: true, flak: true, ground: "mountain", side: "axis" },
     cap: { en: "LEROS · 12–16 NOVEMBER 1943", tr: "İLERİYE (LEROS) · 12–16 KASIM 1943" },
     sub: [
       [0.05, { en: "12–16 November. German paratroopers and seaborne troops retake Leros from the British.",

@@ -268,7 +268,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "The Sickle Cut", tr: "Orak Darbesi" } } },
 
     { s: "airborne", d: 10, trans: "dissolve",
-      p: { skyMode: "dawn", planes: 3, gliders: 6, chutes: 0, ground: "river" },
+      p: { skyMode: "dawn", planes: 3, gliders: 6, chutes: 0, ground: "river", side: "axis" },
       cap: { en: "EBEN-EMAEL · BELGIUM · 10 MAY 1940", tr: "EBEN-EMAEL · BELÇİKA · 10 MAYIS 1940" },
       sub: [
         [.03, { en: "Before dawn on 10 May, gliders land silently on the roof of Eben-Emael.",

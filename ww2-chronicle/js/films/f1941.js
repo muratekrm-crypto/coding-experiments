@@ -316,7 +316,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "airborne", d: 12, trans: "wipe",
-      p: { skyMode: "day", planes: 5, chutes: 30, gliders: 3, flak: true, ground: "mountain" },
+      p: { skyMode: "day", planes: 5, chutes: 30, gliders: 3, flak: true, ground: "mountain", side: "axis" },
       cap: { en: "MALEME · CRETE · 20 MAY 1941", tr: "MALEME · GİRİT · 20 MAYIS 1941" },
       sub: [
         [.02, { en: "On 20 May, German paratroops and gliders descend on Crete.",
