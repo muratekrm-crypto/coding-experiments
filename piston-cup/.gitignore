@@ -2,3 +2,4 @@ node_modules/
 qa/screens/
 qa/tmp/
 *.log
+dist/sandbox-*.html
