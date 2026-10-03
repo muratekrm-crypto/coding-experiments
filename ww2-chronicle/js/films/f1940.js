@@ -142,8 +142,8 @@ window.WW2FILMS = window.WW2FILMS || {};
                 tr: "Ordusu tükenen Finlandiya, Moskova’da ağır bir barış imzalar." }],
         [.34, { en: "The guns fall silent at 11 a.m. on 13 March.",
                 tr: "Silahlar 13 Mart’ta saat 11.00’de susar." }],
-        [.62, { en: "Finland has lost about 25,900 dead; the Red Army, at least 126,000.",
-                tr: "Finlandiya 25.900 kadar, Kızıl Ordu en az 126.000 ölü vermiştir." }]
+        [.62, { en: "Finland has lost about 26,000 dead; the Red Army, at least 126,000.",
+                tr: "Finlandiya 26.000 kadar, Kızıl Ordu en az 126.000 ölü vermiştir." }]
       ] },
 
     { s: "map", d: 12, trans: "wipe",
