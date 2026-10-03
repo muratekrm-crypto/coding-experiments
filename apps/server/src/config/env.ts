@@ -1,0 +1,129 @@
+import { z } from 'zod';
+
+/**
+ * Environment validation. The process refuses to start with an invalid configuration and
+ * reports every problem at once (never echoing secret values).
+ */
+const bool = z
+  .enum(['true', 'false', '1', '0'])
+  .transform((v) => v === 'true' || v === '1');
+
+const secret = (name: string, min = 32) =>
+  z.string().min(min, `${name} must be at least ${min} characters`);
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_PRETTY: bool.default(false),
+
+    HOST: z.string().default('0.0.0.0'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    WORKER_HEALTH_PORT: z.coerce.number().int().min(1).max(65535).default(4001),
+    /** Public URL of the web app (links in emails, CORS, cookie scoping). */
+    APP_URL: z.url().default('http://localhost:3000'),
+    /** Public URL of the API/WebSocket server as seen by browsers. */
+    API_PUBLIC_URL: z.url().default('http://localhost:4000'),
+    /** Comma-separated extra origins allowed by CORS (the APP_URL origin is always allowed). */
+    CORS_ORIGINS: z.string().default(''),
+    /** Number of trusted reverse-proxy hops in front of the API (for client IP resolution). */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+
+    DATABASE_URL: z.string().min(1),
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(10),
+    DATABASE_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(100).default(15_000),
+    DATABASE_LOG_QUERIES: bool.default(false),
+    REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+    REDIS_KEY_PREFIX: z.string().default('nexus:'),
+
+    JWT_SECRET: secret('JWT_SECRET'),
+    /** 32-byte key (base64 or hex) for AES-256-GCM encryption of stored secrets. */
+    ENCRYPTION_KEY: z.string().min(32),
+    ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+    COOKIE_SECURE: bool.optional(),
+    COOKIE_DOMAIN: z.string().optional(),
+
+    EMAIL_PROVIDER: z.enum(['dev', 'smtp', 'console']).default('dev'),
+    EMAIL_FROM: z.string().default('NEXUS <no-reply@nexus.local>'),
+    SMTP_URL: z.string().optional(),
+
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().default('./storage'),
+    S3_BUCKET: z.string().optional(),
+    S3_REGION: z.string().optional(),
+    S3_ENDPOINT: z.string().optional(),
+
+    GITHUB_CLIENT_ID: z.string().optional(),
+    GITHUB_CLIENT_SECRET: z.string().optional(),
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+    /** Enables the local "dev" OAuth provider (never in production). */
+    OAUTH_DEV_PROVIDER: bool.default(false),
+
+    GRAPHQL_INTROSPECTION: bool.optional(),
+    GRAPHQL_MAX_DEPTH: z.coerce.number().int().min(2).max(30).default(10),
+    GRAPHQL_MAX_COST: z.coerce.number().int().min(100).default(5000),
+
+    RATE_LIMIT_ENABLED: bool.default(true),
+    METRICS_TOKEN: z.string().optional(),
+    /** Allow webhooks to private/loopback addresses (local development and tests only). */
+    WEBHOOKS_ALLOW_PRIVATE_URLS: bool.default(false),
+    /** Expose /api/v1/dev/* (email previews). Forced off in production. */
+    DEV_ROUTES: bool.optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production') {
+      for (const key of ['JWT_SECRET', 'ENCRYPTION_KEY'] as const) {
+        if (/change-me|example|insecure/i.test(env[key])) {
+          ctx.addIssue({ code: 'custom', path: [key], message: `${key} uses a placeholder value` });
+        }
+      }
+      if (env.OAUTH_DEV_PROVIDER) {
+        ctx.addIssue({ code: 'custom', path: ['OAUTH_DEV_PROVIDER'], message: 'Dev OAuth provider cannot be enabled in production' });
+      }
+      if (env.WEBHOOKS_ALLOW_PRIVATE_URLS) {
+        ctx.addIssue({ code: 'custom', path: ['WEBHOOKS_ALLOW_PRIVATE_URLS'], message: 'Private webhook URLs cannot be allowed in production' });
+      }
+      if (env.EMAIL_PROVIDER === 'smtp' && !env.SMTP_URL) {
+        ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'SMTP_URL is required for the smtp provider' });
+      }
+    }
+    if (env.STORAGE_DRIVER === 's3' && !env.S3_BUCKET) {
+      ctx.addIssue({ code: 'custom', path: ['S3_BUCKET'], message: 'S3_BUCKET is required for the s3 driver' });
+    }
+  })
+  .transform((env) => {
+    const isProd = env.NODE_ENV === 'production';
+    return {
+      ...env,
+      isProd,
+      isTest: env.NODE_ENV === 'test',
+      cookieSecure: env.COOKIE_SECURE ?? env.APP_URL.startsWith('https://'),
+      graphqlIntrospection: env.GRAPHQL_INTROSPECTION ?? !isProd,
+      devRoutes: isProd ? false : (env.DEV_ROUTES ?? true),
+      corsOrigins: [
+        new URL(env.APP_URL).origin,
+        ...env.CORS_ORIGINS.split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ],
+    };
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+export class EnvValidationError extends Error {
+  constructor(readonly problems: string[]) {
+    super(`Invalid environment configuration:\n  - ${problems.join('\n  - ')}`);
+    this.name = 'EnvValidationError';
+  }
+}
+
+export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    // Only paths and messages — never the offending (possibly secret) values.
+    throw new EnvValidationError(result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`));
+  }
+  return result.data;
+}
