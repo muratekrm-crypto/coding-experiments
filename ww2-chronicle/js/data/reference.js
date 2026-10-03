@@ -36,7 +36,7 @@
 
     { k: { en: "Lebensraum", tr: "Lebensraum (hayat sahası)" },
       x: { en: "German for “living space”, the Nazi aim of seizing land in Eastern Europe for German settlers. It meant expelling, starving or killing the people who lived there, and it was a driving motive of the invasion of the Soviet Union in 1941.",
-           tr: "Almanca “yaşam alanı”; Doğu Avrupa’da Alman yerleşimciler için toprak ele geçirmeyi öngören Nazi hedefi. Bu, oradaki halkları sürmek, aç bırakmak ya da öldürmek anlamına geliyordu ve 1941’de Sovyetler Birliği’nin işgal edilmesinin başlıca güdülerinden biriydi." } },
+           tr: "Almanca “yaşam alanı” ya da “hayat sahası”; Doğu Avrupa’da Alman yerleşimciler için toprak ele geçirmeyi öngören Nazi hedefi. Bu, oradaki halkları sürmek, aç bırakmak ya da öldürmek anlamına geliyordu ve 1941’de Sovyetler Birliği’nin işgal edilmesinin başlıca güdülerinden biriydi." } },
 
     { k: { en: "Anschluss", tr: "Anschluss (Avusturya’nın ilhakı)" },
       x: { en: "German for “connection”, the annexation of Austria by Nazi Germany in March 1938. German troops crossed the border on 12 March to cheering crowds, and Austria’s Jews at once faced public humiliation, robbery and violence.",
@@ -64,7 +64,7 @@
 
     { k: { en: "Phoney War", tr: "Garip Savaş" },
       x: { en: "The quiet months in the West between the fall of Poland in 1939 and the German offensives of spring 1940. Britain and France were at war with Germany but fought almost no battles on land; the French called it the *drôle de guerre*, the “strange war”.",
-           tr: "Polonya’nın 1939’daki yenilgisiyle Almanya’nın 1940 baharındaki taarruzları arasında Batı’da geçen sessiz aylar. İngiltere ve Fransa Almanya’yla savaş halindeydi, ama karada neredeyse hiç çarpışmadılar; Fransızlar buna “tuhaf savaş” anlamında *drôle de guerre* dedi." } },
+           tr: "Polonya’nın 1939’daki yenilgisiyle Almanya’nın 1940 baharındaki taarruzları arasında Batı’da geçen sessiz aylar. İngiltere ve Fransa Almanya’yla savaş hâlindeydi, ama karada neredeyse hiç çarpışmadılar; Fransızlar buna “tuhaf savaş” anlamında *drôle de guerre* dedi." } },
 
     { k: { en: "Wehrmacht", tr: "Wehrmacht" },
       x: { en: "The German armed forces of 1935–1945, made up of the army, the navy (Kriegsmarine) and the air force (Luftwaffe). After the war its veterans spread the myth of a “clean” Wehrmacht, but historians have shown that it took part in mass crimes, above all in the East.",
@@ -91,8 +91,8 @@
            tr: "1940 yenilgisinden sonra Mareşal Pétain’in yönettiği Fransız Devleti; adını hükümetin yerleştiği kaplıca kasabasından alır. İşgal edilmemiş güneyi ve sömürgeleri yönetti, Almanya’yla işbirliği yaptı, Yahudi karşıtı yasalar çıkardı ve Yahudilerin sürgün edilmesine yardım etti; Almanlar Kasım 1942’de onun bölgesini de işgal etti." } },
 
     { k: { en: "Armistice", tr: "Mütareke" },
-      x: { en: "An agreement to stop fighting, usually ahead of a final peace treaty. France signed one with Germany at Compiègne on 22 June 1940, in the same railway carriage in which Germany had signed the armistice of 1918; Italy signed one with the Allies in September 1943.",
-           tr: "Çatışmayı durduran ve genellikle kesin barış antlaşmasından önce gelen anlaşma; Türk okurlar kavramı 1918’deki Mondros Mütarekesi’nden tanır. Fransa 22 Haziran 1940’ta Almanya’yla mütarekeyi Compiègne’de, Almanların 1918’de imza attığı aynı vagonda imzaladı; İtalya da Eylül 1943’te Müttefiklerle mütareke yaptı." } },
+      x: { en: "An agreement to stop fighting, usually ahead of a final peace treaty; the Ottoman Empire signed one at Mudros in October 1918. France signed one with Germany at Compiègne on 22 June 1940, in the same railway carriage in which Germany had signed the armistice of 1918; Italy signed one with the Allies in September 1943.",
+           tr: "Çatışmayı durduran ve genellikle kesin barış antlaşmasından önce gelen anlaşma; Osmanlı Devleti de Ekim 1918’de Mondros Mütarekesi’ni imzalamıştı. Fransa 22 Haziran 1940’ta Almanya’yla mütarekeyi Compiègne’de, Almanların 1918’de imza attığı aynı vagonda imzaladı; İtalya da Eylül 1943’te Müttefiklerle mütareke yaptı." } },
 
     { k: { en: "Resistance", tr: "Direniş" },
       x: { en: "Underground movements that fought the occupiers through sabotage, intelligence, secret newspapers, hiding the hunted and, at times, open revolt. Some of the strongest were in Poland, France, Yugoslavia, Greece and the occupied Soviet Union, and the price was often savage reprisals against civilians.",
@@ -208,7 +208,7 @@
 
     { k: { en: "Mulberry harbour", tr: "Mulberry limanı" },
       x: { en: "One of two prefabricated harbours towed across the Channel in sections after D-Day, so that the Allies could land supplies before they captured a major port. A storm wrecked the American one off Omaha in June 1944; the British one at Arromanches served for months.",
-           tr: "Müttefikler büyük bir limanı ele geçirene kadar malzeme indirebilsin diye D-Day’den sonra parçalar halinde Manş’ın öbür yakasına çekilen iki hazır limandan biri. Omaha açığındaki Amerikan limanını Haziran 1944’te bir fırtına yıktı; Arromanches’taki İngiliz limanı aylarca kullanıldı." } },
+           tr: "Müttefikler büyük bir limanı ele geçirene kadar malzeme indirebilsin diye D-Day’den sonra parçalar hâlinde Manş’ın öbür yakasına çekilen iki hazır limandan biri. Omaha açığındaki Amerikan limanını Haziran 1944’te bir fırtına yıktı; Arromanches’taki İngiliz limanı aylarca kullanıldı." } },
 
     { k: { en: "Big Three", tr: "Üç Büyükler" },
       x: { en: "Churchill, Roosevelt and Stalin, the leaders of the main Allied powers. The three met at Tehran in 1943 and at Yalta in February 1945; at Potsdam in July 1945 Truman took Roosevelt’s place, and Attlee replaced Churchill partway through the conference.",
@@ -224,7 +224,7 @@
 
     { k: { en: "Island hopping", tr: "Adadan adaya sıçrama" },
       x: { en: "The American strategy in the Pacific of capturing selected islands for airfields and bases while bypassing others, leaving their Japanese garrisons stranded. It carried US forces from the Solomons and the Gilberts in 1943 to Iwo Jima and Okinawa in 1945.",
-           tr: "ABD’nin Pasifik’te bazı adaları havaalanı ve üs için ele geçirip ötekilerini atlayarak oradaki Japon garnizonlarını kendi haline bırakma stratejisi. Amerikan kuvvetlerini 1943’te Solomon ve Gilbert adalarından 1945’te Iwo Jima ve Okinava’ya taşıdı." } },
+           tr: "ABD’nin Pasifik’te bazı adaları havaalanı ve üs için ele geçirip ötekilerini atlayarak oradaki Japon garnizonlarını kendi hâline bırakma stratejisi. Amerikan kuvvetlerini 1943’te Solomon ve Gilbert adalarından 1945’te Iwo Jima ve Okinava’ya taşıdı." } },
 
     { k: { en: "Manhattan Project", tr: "Manhattan Projesi" },
       x: { en: "The secret American programme, with British and Canadian participation, that built the first atomic bombs between 1942 and 1945. Led by General Leslie Groves, with J. Robert Oppenheimer as scientific director at Los Alamos, it employed more than 100,000 people, most of whom never knew what they were working on.",
@@ -372,7 +372,7 @@
     { n: "Arthur Harris", life: "1892–1984", side: "allied",
       role: { en: "Head of RAF Bomber Command (1942–1945)", tr: "RAF Bombardıman Komutanlığı’nın başı (1942–1945)" },
       x: { en: "Taking over Bomber Command in February 1942, he pressed the night-time “area bombing” of German cities, including Hamburg in 1943 and Dresden in 1945, in the belief that it could break Germany. Allied bombing killed hundreds of thousands of German civilians, Bomber Command lost more than 55,000 aircrew, and his campaign remains one of the most debated of the war.",
-           tr: "Şubat 1942’de Bombardıman Komutanlığı’nın başına geçti ve Almanya’yı çökerteceğine inandığı gece “alan bombardımanı”nı, 1943’te Hamburg’a ve 1945’te Dresden’e yönelik akınlar da dahil olmak üzere ısrarla sürdürdü. Müttefik bombardımanı yüz binlerce Alman sivilin ölümüne yol açtı, Bombardıman Komutanlığı 55.000’i aşkın uçucu kaybetti; yürüttüğü kampanya savaşın en çok tartışılan konularından biri olmayı sürdürüyor." } },
+           tr: "Şubat 1942’de Bombardıman Komutanlığı’nın başına geçti ve Almanya’yı çökerteceğine inandığı gece “alan bombardımanı”nı, 1943’te Hamburg’a ve 1945’te Dresden’e yönelik akınlar da dâhil olmak üzere ısrarla sürdürdü. Müttefik bombardımanı yüz binlerce Alman sivilin ölümüne yol açtı, Bombardıman Komutanlığı 55.000’i aşkın uçucu kaybetti; yürüttüğü kampanya savaşın en çok tartışılan konularından biri olmayı sürdürüyor." } },
 
     /* ---- Allied witnesses and rescuers ---- */
     { n: "Anne Frank", life: "1929–1945", side: "allied",
@@ -394,7 +394,7 @@
     { n: "J. Robert Oppenheimer", life: "1904–1967", side: "allied",
       role: { en: "Physicist; director of the Los Alamos laboratory", tr: "Fizikçi; Los Alamos laboratuvarının direktörü" },
       x: { en: "A theoretical physicist, he directed the Los Alamos laboratory in New Mexico, where the Manhattan Project built the first atomic bombs; the first was tested at Trinity on 16 July 1945. Recalling that morning in 1965, he quoted Hindu scripture, “Now I am become Death, the destroyer of worlds”; he later opposed the hydrogen bomb and lost his security clearance in 1954.",
-           tr: "Kuramsal fizikçiydi; Manhattan Projesi’nin ilk atom bombalarını ürettiği New Mexico’daki Los Alamos laboratuvarını yönetti; ilk bomba 16 Temmuz 1945’te Trinity’de denendi. 1965’te o sabahı anarken bir Hindu kutsal metninden “Şimdi Ölüm oldum, dünyaların yok edicisi” dizesini aktardı; sonraları hidrojen bombasına karşı çıktı ve 1954’te güvenlik yetkisi elinden alındı." } },
+           tr: "Kuramsal fizikçiydi; Manhattan Projesi’nin ilk atom bombalarını ürettiği New Mexico’daki Los Alamos laboratuvarını yönetti; ilk bomba 16 Temmuz 1945’te Trinity’de denendi. 1965’te o sabahı anarken bir Hindu kutsal metninden “Şimdi ben Ölüm oldum, dünyaların yok edicisi” dizesini aktardı; sonraları hidrojen bombasına karşı çıktı ve 1954’te güvenlik yetkisi elinden alındı." } },
 
     { n: "Albert Einstein", life: "1879–1955", side: "allied",
       role: { en: "Physicist; signer of the 1939 letter to Roosevelt", tr: "Fizikçi; 1939’da Roosevelt’e yazılan mektubun imzacısı" },
@@ -409,7 +409,7 @@
     { n: "Alan Turing", life: "1912–1954", side: "allied",
       role: { en: "Mathematician; code-breaker at Bletchley Park", tr: "Matematikçi; Bletchley Park’ta şifre çözücü" },
       x: { en: "At Bletchley Park he played a leading part in breaking the German Enigma ciphers, above all those of the U-boat fleet, and helped design the machines that sped up the work. A founder of computer science, he was prosecuted for homosexuality in 1952 and died in 1954; Britain apologised in 2009 and he received a posthumous royal pardon in 2013.",
-           tr: "Bletchley Park’ta Alman Enigma şifrelerinin, özellikle de denizaltı filosunun şifrelerinin kırılmasında öncü rol oynadı ve çalışmayı hızlandıran makinelerin tasarımına katkıda bulundu. Bilgisayar biliminin kurucularındandı; 1952’de eşcinselliği nedeniyle yargılandı ve 1954’te öldü; İngiltere 2009’da resmen özür diledi, 2013’te de ölümünden sonra kraliyet affı verildi." } },
+           tr: "Bletchley Park’ta Alman Enigma şifrelerinin, özellikle de denizaltı filosunun şifrelerinin kırılmasında öncü rol oynadı ve çalışmayı hızlandıran makinelerin tasarımına katkıda bulundu. Bilgisayar biliminin kurucularındandı; 1952’de eşcinselliği nedeniyle yargılandı ve 1954’te öldü; İngiltere 2009’da resmen özür diledi, 2013’te de kendisine ölümünden sonra kraliyet affı verildi." } },
 
     /* ---- Neutrals ---- */
     { n: "Francisco Franco", life: "1892–1975", side: "neutral",
@@ -487,7 +487,7 @@
     { n: "Heinz Guderian", life: "1888–1954", side: "axis",
       role: { en: "German general; pioneer of tank warfare", tr: "Alman generali; tank savaşının öncüsü" },
       x: { en: "A leading advocate of massed tank forces, he led the armoured drive through the Ardennes to the Channel in 1940 and a panzer group in the invasion of the Soviet Union. Dismissed after the failure before Moscow in December 1941, he returned as inspector of armoured troops in 1943 and was Army Chief of Staff from July 1944 to March 1945.",
-           tr: "Tankların kitle halinde kullanılmasının öncü savunucularındandı; 1940’ta Ardenler’den Manş’a uzanan zırhlı atılımı, 1941’de de Sovyetler Birliği’nin işgalinde bir panzer grubunu yönetti. Aralık 1941’de Moskova önündeki başarısızlığın ardından görevden alındı; 1943’te zırhlı birlikler müfettişi olarak geri döndü ve Temmuz 1944’ten Mart 1945’e kadar Kara Kuvvetleri Genelkurmay Başkanlığı yaptı." } },
+           tr: "Tankların kitle hâlinde kullanılmasının öncü savunucularındandı; 1940’ta Ardenler’den Manş’a uzanan zırhlı atılımı, 1941’de de Sovyetler Birliği’nin işgalinde bir panzer grubunu yönetti. Aralık 1941’de Moskova önündeki başarısızlığın ardından görevden alındı; 1943’te zırhlı birlikler müfettişi olarak geri döndü ve Temmuz 1944’ten Mart 1945’e kadar Kara Kuvvetleri Genelkurmay Başkanlığı yaptı." } },
 
     { n: "Karl Dönitz", life: "1891–1980", side: "axis",
       role: { en: "German grand admiral; Hitler’s successor", tr: "Alman büyükamirali; Hitler’in halefi" },
@@ -508,12 +508,12 @@
     { n: "Sophie Scholl", life: "1921–1943", side: "axis",
       role: { en: "Student; member of the White Rose resistance group", tr: "Üniversite öğrencisi; Beyaz Gül direniş grubunun üyesi" },
       x: { en: "A student in Munich, she joined her brother Hans in the White Rose group, which spread leaflets condemning the Nazi regime and its crimes, including the murder of Jews. Caught at the university on 18 February 1943, she was sentenced to death by the People’s Court and executed on 22 February 1943, aged 21.",
-           tr: "Münih’te üniversite öğrencisiydi; ağabeyi Hans’la birlikte, Nazi rejimini ve Yahudilerin katledilmesi dahil suçlarını kınayan bildiriler dağıtan Beyaz Gül grubunda yer aldı. 18 Şubat 1943’te üniversitede yakalandı, Halk Mahkemesi’nce ölüm cezasına çarptırıldı ve 22 Şubat 1943’te, 21 yaşında idam edildi." } },
+           tr: "Münih’te üniversite öğrencisiydi; ağabeyi Hans’la birlikte, Nazi rejimini ve Yahudilerin katledilmesi dâhil suçlarını kınayan bildiriler dağıtan Beyaz Gül grubunda yer aldı. 18 Şubat 1943’te üniversitede yakalandı, Halk Mahkemesi’nce ölüm cezasına çarptırıldı ve 22 Şubat 1943’te, 21 yaşında idam edildi." } },
 
     { n: "Chiune Sugihara", life: "1900–1986", side: "axis",
       role: { en: "Japanese vice-consul in Kaunas; rescuer", tr: "Japonya’nın Kaunas konsolos yardımcısı; kurtarıcı" },
-      x: { en: "In the summer of 1940, in Soviet-occupied Lithuania, he issued more than 2,000 transit visas through Japan to refugees, most of them Polish Jews, going beyond what his instructions allowed. Many visas covered whole families and helped several thousand people escape; Yad Vashem recognised him as Righteous Among the Nations in 1985.",
-           tr: "1940 yazında Sovyet işgalindeki Litvanya’da, çoğu Polonyalı Yahudi olan mültecilere, aldığı talimatların izin verdiğinin ötesine geçerek Japonya üzerinden 2.000’i aşkın transit vize verdi. Birçoğu bütün bir aileyi kapsayan bu vizeler binlerce kişinin kaçmasını sağladı; Yad Vaşem 1985’te ona “Uluslar Arasında Dürüst İnsan” unvanını verdi." } },
+      x: { en: "In the summer of 1940, in Soviet-occupied Lithuania, he issued more than 2,000 transit visas through Japan to refugees, most of them Polish Jews, going beyond what his instructions allowed. Many visas covered whole families and helped several thousand people escape; Yad Vashem recognised him as Righteous Among the Nations in 1984.",
+           tr: "1940 yazında Sovyet işgalindeki Litvanya’da, çoğu Polonyalı Yahudi olan mültecilere, aldığı talimatların izin verdiğinin ötesine geçerek Japonya üzerinden 2.000’i aşkın transit vize verdi. Birçoğu bütün bir aileyi kapsayan bu vizeler binlerce kişinin kaçmasını sağladı; Yad Vaşem 1984’te ona “Uluslar Arasında Dürüst İnsan” unvanını verdi." } },
 
     /* ---- Türkiye ---- */
     { n: "İsmet İnönü", life: "1884–1973", side: "tr",
@@ -533,13 +533,13 @@
 
     { n: "Numan Menemencioğlu", life: "1893–1958", side: "tr",
       role: { en: "Foreign Minister of Türkiye (1942–1944)", tr: "Dışişleri Bakanı (1942–1944)" },
-      x: { en: "A career diplomat, he was the chief architect of Türkiye’s wartime neutrality, first as secretary-general of the Foreign Ministry and from July 1942 as Foreign Minister. He resigned in June 1944 after Britain protested that German naval vessels disguised as merchant ships had been let through the Straits.",
-           tr: "Kariyer diplomatıydı; önce Dışişleri Bakanlığı genel sekreteri, Temmuz 1942’den itibaren de dışişleri bakanı olarak Türkiye’nin savaş dönemi tarafsızlığının baş mimarı oldu. Ticaret gemisi kılığındaki Alman savaş gemilerinin Boğazlar’dan geçirildiği gerekçesiyle İngiltere’nin tepki göstermesi üzerine Haziran 1944’te istifa etti." } },
+      x: { en: "A career diplomat, he was the chief architect of Türkiye’s wartime neutrality, first as secretary-general of the Foreign Ministry and from August 1942 as Foreign Minister. He resigned in June 1944 after Britain protested that German naval vessels disguised as merchant ships had been let through the Straits.",
+           tr: "Kariyer diplomatıydı; önce Dışişleri Bakanlığı genel sekreteri, Ağustos 1942’den itibaren de dışişleri bakanı olarak Türkiye’nin savaş dönemi tarafsızlığının baş mimarı oldu. Ticaret gemisi kılığındaki Alman savaş gemilerinin Boğazlar’dan geçirildiği gerekçesiyle İngiltere’nin tepki göstermesi üzerine Haziran 1944’te istifa etti." } },
 
     { n: "Fevzi Çakmak", life: "1876–1950", side: "tr",
       role: { en: "Marshal; Chief of the General Staff (1921–1944)", tr: "Mareşal; Genelkurmay Başkanı (1921–1944)" },
       x: { en: "A leading commander of the War of Independence, he headed the armed forces for more than two decades and kept a large army mobilised for a war that Türkiye hoped to avoid. He retired in January 1944 and later entered politics in opposition.",
-           tr: "Kurtuluş Savaşı’nın önde gelen komutanlarındandı; yirmi yılı aşkın süre silahlı kuvvetlerin başında kaldı ve Türkiye’nin girmemeyi umduğu bir savaş için büyük bir orduyu seferber halde tuttu. Ocak 1944’te emekliye ayrıldı, daha sonra muhalefet saflarında siyasete atıldı." } },
+           tr: "Kurtuluş Savaşı’nın önde gelen komutanlarındandı; yirmi yılı aşkın süre silahlı kuvvetlerin başında kaldı ve Türkiye’nin girmemeyi umduğu bir savaş için büyük bir orduyu seferber hâlde tuttu. Ocak 1944’te emekliye ayrıldı, daha sonra muhalefet saflarında siyasete atıldı." } },
 
     { n: "Selahattin Ülkümen", life: "1914–2003", side: "tr",
       role: { en: "Turkish consul-general on Rhodes; rescuer", tr: "Türkiye’nin Rodos başkonsolosu; kurtarıcı" },

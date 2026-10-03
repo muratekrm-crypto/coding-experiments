@@ -727,16 +727,16 @@
       {
         m: 9,
         title: {
-          en: "Leningrad, Kyiv, Babi Yar",
+          en: "Leningrad, Kyiv, Babyn Yar",
           tr: "Leningrad, Kiev, Babi Yar"
         },
         intro: {
-          en: "In September Leningrad was cut off and Kyiv fell in a vast encirclement, but the Red Army was not destroyed. Behind the front, the murder of Jews reached a new scale at Babi Yar, and at Auschwitz the SS used poison gas on prisoners for the first time.",
+          en: "In September Leningrad was cut off and Kyiv fell in a vast encirclement, but the Red Army was not destroyed. Behind the front, the murder of Jews reached a new scale at Babyn Yar, and at Auschwitz the SS used poison gas on prisoners for the first time.",
           tr: "Bu ay Leningrad’ın bağlantısı kesildi ve Kiev devasa bir kuşatma çemberinde düştü, ama Kızıl Ordu yok edilemedi. Cephenin gerisinde Babi Yar’da Yahudi katliamı yeni bir boyuta ulaştı; Auschwitz’te ise SS tutsaklara karşı ilk kez zehirli gaz kullandı."
         },
         why: {
-          en: "The victory at Kyiv encouraged Hitler to launch his attack on Moscow late in the season, while Leningrad entered the longest and deadliest siege of modern times. Babi Yar and the first gassing at Auschwitz mark two roads of the Holocaust — mass shooting in the east and, soon, killing centres using gas.",
-          tr: "Kiev zaferi Hitler’i Moskova’ya saldırıyı mevsimin geç bir döneminde başlatmaya yüreklendirdi; Leningrad ise modern zamanların en uzun ve en ölümcül kuşatmasına girdi. Babi Yar ve Auschwitz’teki ilk gazla öldürme Holokost’un iki yolunu simgeler — doğuda toplu kurşunlamalar ve kısa süre sonra gazla çalışan öldürme merkezleri."
+          en: "The victory at Kyiv encouraged Hitler to launch his attack on Moscow late in the season, while Leningrad entered one of the longest and deadliest sieges in history. Babyn Yar and the first gassing at Auschwitz mark two roads of the Holocaust — mass shooting in the east and, soon, killing centres using gas.",
+          tr: "Kiev zaferi Hitler’i Moskova’ya saldırıyı mevsimin geç bir döneminde başlatmaya yüreklendirdi; Leningrad ise tarihin en uzun ve en ölümcül kuşatmalarından birine girdi. Babi Yar ve Auschwitz’teki ilk gazla öldürme Holokost’un iki yolunu simgeler — doğuda toplu kurşunlamalar ve kısa süre sonra gazla çalışan öldürme merkezleri."
         },
         events: [
           {
@@ -804,9 +804,9 @@
           },
           {
             d: "29–30",
-            h: { en: "Babi Yar", tr: "Babi Yar" },
+            h: { en: "Babyn Yar", tr: "Babi Yar" },
             x: {
-              en: "Days after the Germans entered Kyiv, explosives left behind by the Soviet secret police wrecked the city centre, and the Germans blamed the Jews. Notices ordered all Jews to assemble on 29 September, and they were marched to the ravine of Babi Yar on the edge of the city. There, on 29 and 30 September, Sonderkommando 4a of Einsatzgruppe C, with German police battalions and Ukrainian auxiliary police, shot 33,771 men, women and children. It was one of the largest massacres of the Holocaust, and the killing at the ravine went on for two more years, claiming tens of thousands more Jews, Roma, Soviet prisoners of war and others.",
+              en: "Days after the Germans entered Kyiv, explosives left behind by the Soviet secret police wrecked the city centre, and the Germans blamed the Jews. Notices ordered all Jews to assemble on 29 September, and they were marched to the ravine of Babyn Yar on the edge of the city. There, on 29 and 30 September, Sonderkommando 4a of Einsatzgruppe C, with German police battalions and Ukrainian auxiliary police, shot 33,771 men, women and children. It was one of the largest massacres of the Holocaust, and the killing at the ravine went on for two more years, claiming tens of thousands more Jews, Roma, Soviet prisoners of war and others.",
               tr: "Almanların Kiev’e girmesinden birkaç gün sonra Sovyet gizli polisinin geride bıraktığı patlayıcılar şehir merkezini yerle bir etti; Almanlar suçu Yahudilere yükledi. Duyurular bütün Yahudilerin 29 Eylül’de toplanmasını emretti ve toplananlar şehrin kenarındaki Babi Yar vadisine götürüldü. 29 ve 30 Eylül’de Einsatzgruppe C’ye bağlı Sonderkommando 4a, Alman polis taburları ve Ukraynalı yardımcı polislerle birlikte orada 33.771 erkek, kadın ve çocuğu kurşuna dizdi. Bu, Holokost’un en büyük katliamlarından biriydi; vadideki öldürmeler iki yıl daha sürdü ve Yahudiler, Romanlar, Sovyet savaş esirleri ve başkalarından on binlerce kişi daha orada can verdi."
             },
             tags: ["hol", "east"]
