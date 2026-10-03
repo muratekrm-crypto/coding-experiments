@@ -239,8 +239,8 @@ F["1945-05"] = { shots: [
   { s: "city", d: 8, trans: "dissolve",
     p: { skyMode: "night", landmark: "stpauls", lights: 2, searchlights: 2, crowd: 1, flags: ["uk"] },
     cap: { en: "LONDON · NIGHT OF 8 MAY 1945", tr: "LONDRA · 8 MAYIS 1945 GECESİ" },
-    sub: [[.05, { en: "After more than five years of blackout, London’s lights come on.",
-                  tr: "Beş yılı aşan karartmadan sonra Londra’nın ışıkları yanıyor." }],
+    sub: [[.05, { en: "After more than five years of blackout, floodlights light up London.",
+                  tr: "Beş yılı aşan karartmanın ardından Londra projektörlerle aydınlanıyor." }],
           [.5, { en: "In Europe the war is over. In Asia and the Pacific, it goes on.",
                  tr: "Avrupa’da savaş bitti. Asya’da ve Pasifik’te ise sürüyor." }]] }
 ] };

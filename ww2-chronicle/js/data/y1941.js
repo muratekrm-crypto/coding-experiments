@@ -94,8 +94,8 @@
             d: "22",
             h: { en: "Tobruk is taken", tr: "Tobruk ele geçiriliyor" },
             x: {
-              en: "On 22 January Australian and British troops captured Tobruk, the best harbour in eastern Libya, and with it about 25,000 more Italian prisoners. In six weeks General Richard O’Connor’s small Western Desert Force had advanced some 250 kilometres along the coast road. Tobruk’s port would soon matter enormously — first as a supply base, and within months as a fortress under siege.",
-              tr: "22 Ocak’ta Avustralyalı ve İngiliz birlikleri doğu Libya’nın en iyi limanı Tobruk’u ele geçirdi ve 25.000 kadar İtalyan askerini daha esir aldı. General Richard O’Connor’ın küçük Batı Çölü Kuvveti altı haftada kıyı yolu boyunca 250 kilometre kadar ilerlemişti. Tobruk limanı çok geçmeden büyük önem kazanacaktı — önce bir ikmal üssü olarak, birkaç ay sonra da kuşatma altındaki bir kale olarak."
+              en: "On 22 January Australian and British troops captured Tobruk, the best harbour in eastern Libya, and with it about 25,000 more Italian prisoners. In six weeks General Richard O’Connor’s small force had advanced some 250 kilometres along the coast road. Tobruk’s port would soon matter enormously — first as a supply base, and within months as a fortress under siege.",
+              tr: "22 Ocak’ta Avustralyalı ve İngiliz birlikleri doğu Libya’nın en iyi limanı Tobruk’u ele geçirdi ve 25.000 kadar İtalyan askerini daha esir aldı. General Richard O’Connor’ın küçük kuvveti altı haftada kıyı yolu boyunca 250 kilometre kadar ilerlemişti. Tobruk limanı çok geçmeden büyük önem kazanacaktı — önce bir ikmal üssü olarak, birkaç ay sonra da kuşatma altındaki bir kale olarak."
             },
             tags: ["med"]
           }
@@ -246,7 +246,7 @@
             h: { en: "Lend-Lease becomes law", tr: "Ödünç Verme ve Kiralama yasalaşıyor" },
             x: {
               en: "On 11 March Roosevelt signed the Lend-Lease Act, which let the President sell, lend or lease war supplies to any country whose defence he judged vital to the United States. Britain, which had nearly run out of dollars, could now receive ships, aircraft, food and fuel without paying cash. Congress voted a first $7 billion within weeks, and by 1945 about $50 billion of aid had gone to dozens of countries — above all Britain and, from late 1941, the Soviet Union.",
-              tr: "11 Mart’ta Roosevelt, Başkan’a, savunmasını Amerika Birleşik Devletleri için hayati saydığı her ülkeye savaş malzemesi satma, ödünç verme ya da kiralama yetkisi tanıyan Ödünç Verme ve Kiralama Yasası’nı (Lend-Lease) imzaladı. Dolar rezervleri neredeyse tükenmiş olan İngiltere artık gemi, uçak, gıda ve yakıtı peşin para ödemeden alabilecekti. Kongre birkaç hafta içinde ilk 7 milyar doları onayladı; 1945’e kadar düzinelerce ülkeye, başta İngiltere ve 1941 sonundan itibaren Sovyetler Birliği olmak üzere, yaklaşık 50 milyar dolarlık yardım gönderildi."
+              tr: "11 Mart’ta Roosevelt, ABD başkanına, savunmasını ülke için hayati saydığı her devlete savaş malzemesi satma, ödünç verme ya da kiralama yetkisi veren Ödünç Verme ve Kiralama Yasası’nı (Lend-Lease) imzaladı. Dolar rezervleri neredeyse tükenmiş olan İngiltere artık gemi, uçak, gıda ve yakıtı peşin para ödemeden alabilecekti. Kongre birkaç hafta içinde ilk 7 milyar doları onayladı; 1945’e kadar düzinelerce ülkeye, başta İngiltere ve 1941 sonundan itibaren Sovyetler Birliği olmak üzere, yaklaşık 50 milyar dolarlık yardım gönderildi."
             },
             tags: ["dip", "sci"]
           },
@@ -913,8 +913,8 @@
           tr: "Bu ay Alman ordularının Moskova’ya yüklenişi don ve çamur içinde sürdü; Stalin ise Kızıl Meydan’da bir geçit töreniyle meydan okudu. Güneyde Kızıl Ordu Rostov’u geri aldı, çölde İngilizler Tobruk’u kurtarmak için saldırıya geçti, Pasifik’te ise bir Japon filosu gizlice Hawaii’ye doğru yola çıktı."
         },
         why: {
-          en: "Rostov was the first time the German army had been thrown back in the east, and the killings at Kaunas and Rumbula showed that German Jews deported to the east were now being murdered like the Jews of the occupied lands. By the end of the month the decisions that would make the war truly global had already been taken.",
-          tr: "Rostov, Alman ordusunun doğuda ilk kez geri püskürtülmesiydi; Kaunas ve Rumbula’daki katliamlar da doğuya sürülen Alman Yahudilerinin artık işgal altındaki toprakların Yahudileri gibi öldürüldüğünü gösterdi. Ay sonunda savaşı gerçekten küresel hale getirecek kararlar çoktan alınmıştı."
+          en: "Rostov was the first major city the Germans were forced to give up in the east, and the killings at Kaunas and Rumbula showed that German Jews deported to the east were now being murdered like the Jews of the occupied lands. By the end of the month the decisions that would make the war truly global had already been taken.",
+          tr: "Rostov, Almanların doğuda bırakmak zorunda kaldığı ilk büyük şehirdi; Kaunas ve Rumbula’daki katliamlar da doğuya sürülen Alman Yahudilerinin artık işgal altındaki toprakların Yahudileri gibi öldürüldüğünü gösterdi. Ay sonunda savaşı gerçekten küresel hale getirecek kararlar çoktan alınmıştı."
         },
         events: [
           {
@@ -1019,8 +1019,8 @@
             d: "7",
             h: { en: "Pearl Harbor", tr: "Pearl Harbor" },
             x: {
-              en: "Just before 8 a.m. on Sunday 7 December, the first of two waves of Japanese aircraft from Nagumo’s six carriers struck the US Pacific Fleet at Pearl Harbor in Hawaii, and their leader, Commander Mitsuo Fuchida, signalled “Tora! Tora! Tora!” — surprise had been achieved. In less than two hours nearly 20 ships, among them eight battleships, were sunk or damaged and more than 300 aircraft destroyed or damaged; 2,403 Americans were killed, 1,177 of them aboard the battleship Arizona. The American aircraft carriers were at sea and escaped — and about an hour before the first bombs fell on Hawaii, Japanese troops had begun landing at Kota Bharu in British Malaya.",
-              tr: "7 Aralık Pazar sabahı saat 08.00’den hemen önce, Nagumo’nun altı uçak gemisinden kalkan iki Japon uçak dalgasının ilki Hawaii’deki Pearl Harbor’da ABD Pasifik Filosu’na saldırdı; saldırıyı yöneten Komutan Mitsuo Fuchida “Tora! Tora! Tora!” işaretini verdi — baskın başarılmıştı. İki saatten kısa sürede sekizi zırhlı olmak üzere 20’ye yakın gemi batırıldı ya da hasar gördü, 300’ü aşkın uçak yok edildi ya da hasara uğradı; 2.403 Amerikalı öldü, bunların 1.177’si Arizona zırhlısındaydı. Amerikan uçak gemileri denizde olduğu için kurtuldu — ve Hawaii’ye ilk bombalar düşmeden yaklaşık bir saat önce Japon birlikleri İngiliz Malayası’nda Kota Bharu’ya çıkmaya başlamıştı."
+              en: "At 7.48 a.m. Hawaii time on Sunday 7 December, the first of two waves of Japanese aircraft from Nagumo’s six carriers struck the US Pacific Fleet at Pearl Harbor in Hawaii, and their leader, Commander Mitsuo Fuchida, signalled “Tora! Tora! Tora!” — surprise had been achieved. In less than two hours nearly 20 ships, among them eight battleships, were sunk or damaged and more than 300 aircraft destroyed or damaged; 2,403 Americans were killed, 1,177 of them aboard the battleship Arizona. The American aircraft carriers were at sea and escaped — and about an hour before the first bombs fell on Hawaii, Japanese troops had begun landing at Kota Bharu in British Malaya.",
+              tr: "7 Aralık Pazar sabahı Hawaii saatiyle 07.48’de, Nagumo’nun altı uçak gemisinden kalkan iki Japon uçak dalgasının ilki Hawaii’deki Pearl Harbor’da ABD Pasifik Filosu’na saldırdı; saldırıyı yöneten Komutan Mitsuo Fuchida “Tora! Tora! Tora!” işaretini verdi — baskın başarılmıştı. İki saatten kısa sürede sekizi zırhlı olmak üzere 20’ye yakın gemi batırıldı ya da hasar gördü, 300’ü aşkın uçak yok edildi ya da hasara uğradı; 2.403 Amerikalı öldü, bunların 1.177’si Arizona zırhlısındaydı. Amerikan uçak gemileri denizde olduğu için kurtuldu — ve Hawaii’ye ilk bombalar düşmeden yaklaşık bir saat önce Japon birlikleri İngiliz Malayası’nda Kota Bharu’ya çıkmaya başlamıştı."
             },
             tags: ["pac", "sea", "air"]
           },
