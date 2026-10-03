@@ -7,7 +7,11 @@ import { SpanStatusCode, trace, type Attributes } from '@opentelemetry/api';
  */
 const tracer = trace.getTracer('nexus');
 
-export async function withSpan<T>(name: string, attributes: Attributes, fn: () => Promise<T>): Promise<T> {
+export async function withSpan<T>(
+  name: string,
+  attributes: Attributes,
+  fn: () => Promise<T>,
+): Promise<T> {
   return tracer.startActiveSpan(name, { attributes }, async (span) => {
     try {
       const result = await fn();

@@ -32,7 +32,10 @@ export class ValidationError extends AppError {
 }
 
 export class AuthenticationError extends AppError {
-  constructor(message = 'Authentication required', code: 'unauthenticated' | 'invalid_credentials' | 'session_expired' = 'unauthenticated') {
+  constructor(
+    message = 'Authentication required',
+    code: 'unauthenticated' | 'invalid_credentials' | 'session_expired' = 'unauthenticated',
+  ) {
     super(code, message);
   }
 }
@@ -50,7 +53,11 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = 'The resource was modified concurrently', code: 'conflict' | 'version_conflict' | 'already_exists' = 'conflict', details?: unknown) {
+  constructor(
+    message = 'The resource was modified concurrently',
+    code: 'conflict' | 'version_conflict' | 'already_exists' = 'conflict',
+    details?: unknown,
+  ) {
     super(code, message, details);
   }
 }

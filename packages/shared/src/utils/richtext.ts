@@ -57,6 +57,7 @@ export function safeUrl(value: unknown): string | undefined {
   // Protocol-relative URLs ("//evil.com") are treated as external and must be absolute instead.
   if (trimmed.startsWith('//')) return undefined;
   if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    // eslint-disable-next-line no-control-regex -- rejecting control characters is the point
     return /[\u0000-\u001f\\]/.test(trimmed) ? undefined : trimmed;
   }
   try {
@@ -85,7 +86,9 @@ const NODE_ATTRS: Record<string, Record<string, AttrSanitizer> | null> = {
   listItem: null,
   taskList: null,
   taskItem: { checked: bool },
-  codeBlock: { language: (v) => (typeof v === 'string' && /^[a-zA-Z0-9+#._-]{0,32}$/.test(v) ? v : null) },
+  codeBlock: {
+    language: (v) => (typeof v === 'string' && /^[a-zA-Z0-9+#._-]{0,32}$/.test(v) ? v : null),
+  },
   blockquote: null,
   horizontalRule: null,
   hardBreak: null,
@@ -141,7 +144,9 @@ function sanitizeAttrs(
   const out: Record<string, unknown> = {};
   const source = isPlainObject(raw) ? raw : {};
   for (const key of Object.keys(spec)) {
-    const value = spec[key]!(Object.prototype.hasOwnProperty.call(source, key) ? source[key] : undefined);
+    const value = spec[key]!(
+      Object.prototype.hasOwnProperty.call(source, key) ? source[key] : undefined,
+    );
     if (value !== undefined) out[key] = value;
   }
   return Object.keys(out).length > 0 ? out : undefined;
@@ -157,7 +162,8 @@ export function sanitizeRichText(input: unknown): RichTextDoc {
 
   const visit = (node: unknown, depth: number, path: string): RichTextNode | null => {
     if (++count > MAX_NODES) throw new RichTextError('Document has too many nodes', path);
-    if (depth > LIMITS.richTextDepthMax) throw new RichTextError('Document is nested too deeply', path);
+    if (depth > LIMITS.richTextDepthMax)
+      throw new RichTextError('Document is nested too deeply', path);
     if (!isPlainObject(node)) throw new RichTextError('Node must be an object', path);
     const type = node.type;
     if (typeof type !== 'string' || !Object.prototype.hasOwnProperty.call(NODE_ATTRS, type)) {
@@ -176,7 +182,8 @@ export function sanitizeRichText(input: unknown): RichTextDoc {
         const seen = new Set<string>();
         for (const m of node.marks.slice(0, 16)) {
           if (!isPlainObject(m) || typeof m.type !== 'string') continue;
-          if (!Object.prototype.hasOwnProperty.call(MARK_ATTRS, m.type) || seen.has(m.type)) continue;
+          if (!Object.prototype.hasOwnProperty.call(MARK_ATTRS, m.type) || seen.has(m.type))
+            continue;
           const attrs = sanitizeAttrs(m.attrs, MARK_ATTRS[m.type]!);
           if (m.type === 'link' && !attrs?.href) continue;
           seen.add(m.type);
@@ -222,7 +229,10 @@ const BLOCK_TYPES = new Set([
 ]);
 
 /** Plain text projection used for search indexing, previews, notifications and emails. */
-export function extractPlainText(doc: RichTextNode | null | undefined, maxLength = 1_000_000): string {
+export function extractPlainText(
+  doc: RichTextNode | null | undefined,
+  maxLength = 1_000_000,
+): string {
   if (!doc) return '';
   const parts: string[] = [];
   let length = 0;

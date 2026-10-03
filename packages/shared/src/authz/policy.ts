@@ -20,14 +20,7 @@ import type {
   Visibility,
 } from '../domain/constants';
 
-export type Action =
-  | 'read'
-  | 'create'
-  | 'update'
-  | 'delete'
-  | 'administer'
-  | 'join'
-  | 'comment';
+export type Action = 'read' | 'create' | 'update' | 'delete' | 'administer' | 'join' | 'comment';
 
 export interface Subject {
   userId: string;
@@ -315,7 +308,9 @@ function spacePolicy(
       return ALLOW;
     case 'join':
       if (s.space.spaceRole !== null) return deny('invalid_target');
-      return s.space.visibility === 'public' && role !== 'guest' ? ALLOW : deny('insufficient_role');
+      return s.space.visibility === 'public' && role !== 'guest'
+        ? ALLOW
+        : deny('insufficient_role');
     case 'update':
     case 'administer':
     case 'delete':
@@ -437,19 +432,19 @@ function memberPolicy(
     case 'read':
       return ALLOW;
     case 'update': {
-      if (m.isSelf) return deny('invalid_target');
-      if (m.targetRole === 'owner') return deny('invalid_target');
-      if (m.newRole === 'owner') return deny('invalid_target');
+      // Privilege first, so callers without rights always see 403 regardless of the target.
+      if (!isOwnerOrAdmin(role)) return deny('insufficient_role');
+      if (m.newRole === 'owner' || m.isSelf) return deny('invalid_target');
+      if (m.targetRole === 'owner') return deny('insufficient_role'); // ownership changes only via transfer
       if (role === 'owner') return ALLOW;
-      if (role === 'admin') return m.targetRole === 'admin' ? deny('insufficient_role') : ALLOW;
-      return deny('insufficient_role');
+      return m.targetRole === 'admin' ? deny('insufficient_role') : ALLOW;
     }
     case 'delete': {
       if (m.isSelf) return role === 'owner' ? deny('invalid_target') : ALLOW; // leaving
-      if (m.targetRole === 'owner') return deny('invalid_target');
+      if (!isOwnerOrAdmin(role)) return deny('insufficient_role');
+      if (m.targetRole === 'owner') return deny('insufficient_role');
       if (role === 'owner') return ALLOW;
-      if (role === 'admin') return ROLE_RANK[m.targetRole] < ROLE_RANK.admin ? ALLOW : deny('insufficient_role');
-      return deny('insufficient_role');
+      return ROLE_RANK[m.targetRole] < ROLE_RANK.admin ? ALLOW : deny('insufficient_role');
     }
     case 'administer': // receive ownership transfer
       if (role !== 'owner') return deny('insufficient_role');
@@ -551,7 +546,11 @@ function ownedSharablePolicy(
 }
 
 /** Pure role/relationship decision, ignoring API key scopes. */
-export function decideRole(subjectRole: OrgRole | null, action: Action, resource: Resource): Decision {
+export function decideRole(
+  subjectRole: OrgRole | null,
+  action: Action,
+  resource: Resource,
+): Decision {
   const role = subjectRole;
   switch (resource.kind) {
     case 'organization':

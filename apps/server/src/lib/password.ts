@@ -57,11 +57,15 @@ const COMMON_PASSWORDS = new Set([
 ]);
 
 /** Minimal strength policy (length is enforced by the contract): reject well-known passwords and trivial repeats. */
-export function weakPasswordReason(password: string, context: { email?: string; name?: string } = {}): string | null {
+export function weakPasswordReason(
+  password: string,
+  context: { email?: string; name?: string } = {},
+): string | null {
   const lower = password.toLowerCase();
   if (COMMON_PASSWORDS.has(lower)) return 'This password is too common';
   if (/^(.)\1+$/.test(password)) return 'Password must not be a single repeated character';
   const local = context.email?.split('@')[0]?.toLowerCase();
-  if (local && local.length >= 4 && lower.includes(local)) return 'Password must not contain your email address';
+  if (local && local.length >= 4 && lower.includes(local))
+    return 'Password must not contain your email address';
   return null;
 }

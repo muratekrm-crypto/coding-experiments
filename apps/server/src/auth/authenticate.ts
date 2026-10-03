@@ -77,7 +77,8 @@ export async function authenticateApiKey(
   rawKey: string,
   ip: string | null,
 ): Promise<AuthResult> {
-  if (!rawKey.startsWith(API_KEY_PREFIX) || rawKey.length > 200) return { ok: false, reason: 'invalid' };
+  if (!rawKey.startsWith(API_KEY_PREFIX) || rawKey.length > 200)
+    return { ok: false, reason: 'invalid' };
   const now = ctx.clock.now();
   const [row] = await ctx.db
     .select({
@@ -96,7 +97,10 @@ export async function authenticateApiKey(
     .innerJoin(schema.users, eq(schema.users.id, schema.apiKeys.createdById))
     .innerJoin(
       schema.memberships,
-      and(eq(schema.memberships.userId, schema.apiKeys.createdById), eq(schema.memberships.organizationId, schema.apiKeys.organizationId)),
+      and(
+        eq(schema.memberships.userId, schema.apiKeys.createdById),
+        eq(schema.memberships.organizationId, schema.apiKeys.organizationId),
+      ),
     )
     .innerJoin(schema.organizations, eq(schema.organizations.id, schema.apiKeys.organizationId))
     .where(
@@ -115,7 +119,15 @@ export async function authenticateApiKey(
     ctx.db
       .update(schema.apiKeys)
       .set({ lastUsedAt: now, lastUsedIp: ip })
-      .where(and(eq(schema.apiKeys.id, row.id), or(isNull(schema.apiKeys.lastUsedAt), sql`${schema.apiKeys.lastUsedAt} < ${new Date(now.getTime() - API_KEY_TOUCH_INTERVAL_MS)}`)))
+      .where(
+        and(
+          eq(schema.apiKeys.id, row.id),
+          or(
+            isNull(schema.apiKeys.lastUsedAt),
+            sql`${schema.apiKeys.lastUsedAt} < ${new Date(now.getTime() - API_KEY_TOUCH_INTERVAL_MS)}`,
+          ),
+        ),
+      )
       .catch((err: unknown) => ctx.logger.debug({ err }, 'api key touch failed'));
   }
   return {
@@ -128,7 +140,11 @@ export async function authenticateApiKey(
       locale: row.locale as Locale,
       timezone: row.timezone,
       sessionId: null,
-      apiKey: { id: row.id, organizationId: row.organizationId, scopes: row.scopes as ApiKeyScope[] },
+      apiKey: {
+        id: row.id,
+        organizationId: row.organizationId,
+        scopes: row.scopes as ApiKeyScope[],
+      },
       via: 'api_key',
     },
   };

@@ -25,7 +25,13 @@ export const orgSettingsSchema = z
     invitationTtlDays: z.number().int().min(1).max(30).default(7),
     /** Restrict sign-in to these email domains for new invitations (empty = any). */
     allowedEmailDomains: z
-      .array(z.string().trim().toLowerCase().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/))
+      .array(
+        z
+          .string()
+          .trim()
+          .toLowerCase()
+          .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),
+      )
       .max(20)
       .default([]),
   })
@@ -115,7 +121,12 @@ export const invitationSchema = z.object({
 export type Invitation = z.infer<typeof invitationSchema>;
 
 export const invitationPreviewSchema = z.object({
-  organization: z.object({ id: z.uuid(), name: z.string(), slug: z.string(), icon: z.string().nullable() }),
+  organization: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    slug: z.string(),
+    icon: z.string().nullable(),
+  }),
   email: z.string(),
   role: z.enum(ASSIGNABLE_ORG_ROLES),
   invitedByName: z.string().nullable(),

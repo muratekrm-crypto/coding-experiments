@@ -4,9 +4,7 @@ import { z } from 'zod';
  * Environment validation. The process refuses to start with an invalid configuration and
  * reports every problem at once (never echoing secret values).
  */
-const bool = z
-  .enum(['true', 'false', '1', '0'])
-  .transform((v) => v === 'true' || v === '1');
+const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
 const secret = (name: string, min = 32) =>
   z.string().min(min, `${name} must be at least ${min} characters`);
@@ -14,7 +12,9 @@ const secret = (name: string, min = 32) =>
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
     LOG_PRETTY: bool.default(false),
 
     HOST: z.string().default('0.0.0.0'),
@@ -79,17 +79,33 @@ const envSchema = z
         }
       }
       if (env.OAUTH_DEV_PROVIDER) {
-        ctx.addIssue({ code: 'custom', path: ['OAUTH_DEV_PROVIDER'], message: 'Dev OAuth provider cannot be enabled in production' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['OAUTH_DEV_PROVIDER'],
+          message: 'Dev OAuth provider cannot be enabled in production',
+        });
       }
       if (env.WEBHOOKS_ALLOW_PRIVATE_URLS) {
-        ctx.addIssue({ code: 'custom', path: ['WEBHOOKS_ALLOW_PRIVATE_URLS'], message: 'Private webhook URLs cannot be allowed in production' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['WEBHOOKS_ALLOW_PRIVATE_URLS'],
+          message: 'Private webhook URLs cannot be allowed in production',
+        });
       }
       if (env.EMAIL_PROVIDER === 'smtp' && !env.SMTP_URL) {
-        ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'SMTP_URL is required for the smtp provider' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['SMTP_URL'],
+          message: 'SMTP_URL is required for the smtp provider',
+        });
       }
     }
     if (env.STORAGE_DRIVER === 's3' && !env.S3_BUCKET) {
-      ctx.addIssue({ code: 'custom', path: ['S3_BUCKET'], message: 'S3_BUCKET is required for the s3 driver' });
+      ctx.addIssue({
+        code: 'custom',
+        path: ['S3_BUCKET'],
+        message: 'S3_BUCKET is required for the s3 driver',
+      });
     }
   })
   .transform((env) => {
@@ -123,7 +139,9 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
   const result = envSchema.safeParse(source);
   if (!result.success) {
     // Only paths and messages — never the offending (possibly secret) values.
-    throw new EnvValidationError(result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`));
+    throw new EnvValidationError(
+      result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`),
+    );
   }
   return result.data;
 }

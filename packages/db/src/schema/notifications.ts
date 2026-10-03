@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, jsonb, pgTable, text, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import type { EmailTemplate, Locale, NotificationType } from '@nexus/shared';
 import { createdAt, pk, tsz, updatedAt } from './_helpers';
 import { emailStatusEnum, notificationTypeEnum } from './enums';
@@ -39,9 +48,13 @@ export const notifications = pgTable(
     // Inbox listing (newest first) per user and org.
     index('notifications_user_org_created_idx').on(t.userId, t.organizationId, t.createdAt),
     // Unread badge count.
-    index('notifications_unread_idx').on(t.userId, t.organizationId).where(sql`${t.readAt} IS NULL AND ${t.archivedAt} IS NULL`),
+    index('notifications_unread_idx')
+      .on(t.userId, t.organizationId)
+      .where(sql`${t.readAt} IS NULL AND ${t.archivedAt} IS NULL`),
     // Digest job: unread, not yet emailed.
-    index('notifications_digest_idx').on(t.createdAt).where(sql`${t.readAt} IS NULL AND ${t.emailedAt} IS NULL`),
+    index('notifications_digest_idx')
+      .on(t.createdAt)
+      .where(sql`${t.readAt} IS NULL AND ${t.emailedAt} IS NULL`),
   ],
 );
 
@@ -90,7 +103,9 @@ export const emailOutbox = pgTable(
     providerMessageId: varchar('provider_message_id', { length: 255 }),
     attempts: integer('attempts').notNull().default(0),
     lastError: varchar('last_error', { length: 1000 }),
-    organizationId: uuid('organization_id').references(() => organizations.id, { onDelete: 'cascade' }),
+    organizationId: uuid('organization_id').references(() => organizations.id, {
+      onDelete: 'cascade',
+    }),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
     sentAt: tsz('sent_at'),
@@ -98,6 +113,8 @@ export const emailOutbox = pgTable(
   (t) => [
     index('email_outbox_created_idx').on(t.createdAt),
     index('email_outbox_to_idx').on(t.toAddress, t.createdAt),
-    index('email_outbox_pending_idx').on(t.createdAt).where(sql`${t.status} = 'pending'`),
+    index('email_outbox_pending_idx')
+      .on(t.createdAt)
+      .where(sql`${t.status} = 'pending'`),
   ],
 );

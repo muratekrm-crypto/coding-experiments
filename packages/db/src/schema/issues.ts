@@ -79,29 +79,55 @@ export const issues = pgTable(
     ),
   },
   (t) => [
-    foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: 'issues_parent_fk' }).onDelete('set null'),
+    foreignKey({
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+      name: 'issues_parent_fk',
+    }).onDelete('set null'),
     uniqueIndex('issues_team_number_key').on(t.teamId, t.number),
     // Team list views (default sort: recently updated) and board columns.
-    index('issues_team_updated_idx').on(t.teamId, t.updatedAt).where(sql`${t.archivedAt} IS NULL`),
-    index('issues_team_state_order_idx').on(t.teamId, t.stateId, t.sortOrder).where(sql`${t.archivedAt} IS NULL`),
+    index('issues_team_updated_idx')
+      .on(t.teamId, t.updatedAt)
+      .where(sql`${t.archivedAt} IS NULL`),
+    index('issues_team_state_order_idx')
+      .on(t.teamId, t.stateId, t.sortOrder)
+      .where(sql`${t.archivedAt} IS NULL`),
     // "My issues" across teams.
-    index('issues_assignee_idx').on(t.assigneeId, t.organizationId, t.updatedAt).where(sql`${t.archivedAt} IS NULL AND ${t.assigneeId} IS NOT NULL`),
-    index('issues_project_idx').on(t.projectId).where(sql`${t.projectId} IS NOT NULL`),
-    index('issues_milestone_idx').on(t.milestoneId).where(sql`${t.milestoneId} IS NOT NULL`),
-    index('issues_parent_idx').on(t.parentId).where(sql`${t.parentId} IS NOT NULL`),
+    index('issues_assignee_idx')
+      .on(t.assigneeId, t.organizationId, t.updatedAt)
+      .where(sql`${t.archivedAt} IS NULL AND ${t.assigneeId} IS NOT NULL`),
+    index('issues_project_idx')
+      .on(t.projectId)
+      .where(sql`${t.projectId} IS NOT NULL`),
+    index('issues_milestone_idx')
+      .on(t.milestoneId)
+      .where(sql`${t.milestoneId} IS NOT NULL`),
+    index('issues_parent_idx')
+      .on(t.parentId)
+      .where(sql`${t.parentId} IS NOT NULL`),
     index('issues_creator_idx').on(t.creatorId),
     index('issues_state_idx').on(t.stateId),
     // Calendar views.
-    index('issues_org_due_idx').on(t.organizationId, t.dueDate).where(sql`${t.dueDate} IS NOT NULL AND ${t.archivedAt} IS NULL`),
+    index('issues_org_due_idx')
+      .on(t.organizationId, t.dueDate)
+      .where(sql`${t.dueDate} IS NOT NULL AND ${t.archivedAt} IS NULL`),
     // Recurring issue scheduler.
-    index('issues_recurrence_idx').on(t.nextRecurrenceDate).where(sql`${t.nextRecurrenceDate} IS NOT NULL`),
+    index('issues_recurrence_idx')
+      .on(t.nextRecurrenceDate)
+      .where(sql`${t.nextRecurrenceDate} IS NOT NULL`),
     index('issues_search_idx').using('gin', t.searchVector),
     index('issues_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),
     check('issues_priority_range', sql`${t.priority} BETWEEN 0 AND 4`),
     check('issues_number_positive', sql`${t.number} > 0`),
     check('issues_not_own_parent', sql`${t.parentId} IS NULL OR ${t.parentId} <> ${t.id}`),
-    check('issues_estimate_range', sql`${t.estimate} IS NULL OR (${t.estimate} >= 0 AND ${t.estimate} <= 1000)`),
-    check('issues_dates_order', sql`${t.startDate} IS NULL OR ${t.dueDate} IS NULL OR ${t.startDate} <= ${t.dueDate}`),
+    check(
+      'issues_estimate_range',
+      sql`${t.estimate} IS NULL OR (${t.estimate} >= 0 AND ${t.estimate} <= 1000)`,
+    ),
+    check(
+      'issues_dates_order',
+      sql`${t.startDate} IS NULL OR ${t.dueDate} IS NULL OR ${t.startDate} <= ${t.dueDate}`,
+    ),
   ],
 );
 
@@ -180,7 +206,10 @@ export const customFieldDefinitions = pgTable(
     name: varchar('name', { length: 60 }).notNull(),
     type: customFieldTypeEnum('type').notNull(),
     /** For select fields: [{ id, name, color }]. */
-    options: jsonb('options').$type<Array<{ id: string; name: string; color?: string }>>().notNull().default([]),
+    options: jsonb('options')
+      .$type<Array<{ id: string; name: string; color?: string }>>()
+      .notNull()
+      .default([]),
     position: doublePrecision('position').notNull().default(0),
     createdAt: createdAt(),
     archivedAt: tsz('archived_at'),
@@ -221,7 +250,9 @@ export const comments = pgTable(
       .references(() => organizations.id, { onDelete: 'cascade' }),
     issueId: uuid('issue_id').references(() => issues.id, { onDelete: 'cascade' }),
     documentId: uuid('document_id'),
-    projectUpdateId: uuid('project_update_id').references(() => projectUpdates.id, { onDelete: 'cascade' }),
+    projectUpdateId: uuid('project_update_id').references(() => projectUpdates.id, {
+      onDelete: 'cascade',
+    }),
     /** Thread root; replies are one level deep. */
     parentId: uuid('parent_id'),
     authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
@@ -233,14 +264,33 @@ export const comments = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    foreignKey({ columns: [t.documentId], foreignColumns: [documents.id], name: 'comments_document_fk' }).onDelete('cascade'),
-    foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: 'comments_parent_fk' }).onDelete('cascade'),
-    index('comments_issue_idx').on(t.issueId, t.createdAt).where(sql`${t.issueId} IS NOT NULL`),
-    index('comments_document_idx').on(t.documentId, t.createdAt).where(sql`${t.documentId} IS NOT NULL`),
-    index('comments_project_update_idx').on(t.projectUpdateId).where(sql`${t.projectUpdateId} IS NOT NULL`),
-    index('comments_parent_idx').on(t.parentId).where(sql`${t.parentId} IS NOT NULL`),
+    foreignKey({
+      columns: [t.documentId],
+      foreignColumns: [documents.id],
+      name: 'comments_document_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+      name: 'comments_parent_fk',
+    }).onDelete('cascade'),
+    index('comments_issue_idx')
+      .on(t.issueId, t.createdAt)
+      .where(sql`${t.issueId} IS NOT NULL`),
+    index('comments_document_idx')
+      .on(t.documentId, t.createdAt)
+      .where(sql`${t.documentId} IS NOT NULL`),
+    index('comments_project_update_idx')
+      .on(t.projectUpdateId)
+      .where(sql`${t.projectUpdateId} IS NOT NULL`),
+    index('comments_parent_idx')
+      .on(t.parentId)
+      .where(sql`${t.parentId} IS NOT NULL`),
     index('comments_author_idx').on(t.authorId),
-    check('comments_single_parent', sql`num_nonnulls(${t.issueId}, ${t.documentId}, ${t.projectUpdateId}) = 1`),
+    check(
+      'comments_single_parent',
+      sql`num_nonnulls(${t.issueId}, ${t.documentId}, ${t.projectUpdateId}) = 1`,
+    ),
   ],
 );
 
@@ -289,15 +339,36 @@ export const attachments = pgTable(
     deletedAt: tsz('deleted_at'),
   },
   (t) => [
-    foreignKey({ columns: [t.messageId], foreignColumns: [messages.id], name: 'attachments_message_fk' }).onDelete('cascade'),
-    foreignKey({ columns: [t.documentId], foreignColumns: [documents.id], name: 'attachments_document_fk' }).onDelete('cascade'),
+    foreignKey({
+      columns: [t.messageId],
+      foreignColumns: [messages.id],
+      name: 'attachments_message_fk',
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [t.documentId],
+      foreignColumns: [documents.id],
+      name: 'attachments_document_fk',
+    }).onDelete('cascade'),
     uniqueIndex('attachments_storage_key_key').on(t.storageKey),
-    index('attachments_issue_idx').on(t.issueId).where(sql`${t.issueId} IS NOT NULL`),
-    index('attachments_comment_idx').on(t.commentId).where(sql`${t.commentId} IS NOT NULL`),
-    index('attachments_message_idx').on(t.messageId).where(sql`${t.messageId} IS NOT NULL`),
-    index('attachments_document_idx').on(t.documentId).where(sql`${t.documentId} IS NOT NULL`),
-    index('attachments_pending_idx').on(t.createdAt).where(sql`${t.status} = 'pending'`),
+    index('attachments_issue_idx')
+      .on(t.issueId)
+      .where(sql`${t.issueId} IS NOT NULL`),
+    index('attachments_comment_idx')
+      .on(t.commentId)
+      .where(sql`${t.commentId} IS NOT NULL`),
+    index('attachments_message_idx')
+      .on(t.messageId)
+      .where(sql`${t.messageId} IS NOT NULL`),
+    index('attachments_document_idx')
+      .on(t.documentId)
+      .where(sql`${t.documentId} IS NOT NULL`),
+    index('attachments_pending_idx')
+      .on(t.createdAt)
+      .where(sql`${t.status} = 'pending'`),
     check('attachments_size_positive', sql`${t.sizeBytes} > 0`),
-    check('attachments_single_target', sql`num_nonnulls(${t.issueId}, ${t.commentId}, ${t.messageId}, ${t.documentId}) <= 1`),
+    check(
+      'attachments_single_target',
+      sql`num_nonnulls(${t.issueId}, ${t.commentId}, ${t.messageId}, ${t.documentId}) <= 1`,
+    ),
   ],
 );

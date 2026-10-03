@@ -15,11 +15,24 @@ describe('authorization matrix (roles × resources × actions)', () => {
   }
 
   it('covers every required resource × action pair', () => {
-    const required = ['Organization', 'Team', 'Project', 'Issue', 'Document', 'Channel', 'API Key', 'Webhook', 'Member management'];
+    const required = [
+      'Organization',
+      'Team',
+      'Project',
+      'Issue',
+      'Document',
+      'Channel',
+      'API Key',
+      'Webhook',
+      'Member management',
+    ];
     const actions = ['read', 'create', 'update', 'delete', 'administer'];
     for (const r of required) {
       for (const a of actions) {
-        const covered = AUTHZ_MATRIX.some((s) => s.resourceName === r && (s.action === a || (a === 'create' && s.action === 'comment')));
+        const covered = AUTHZ_MATRIX.some(
+          (s) =>
+            s.resourceName === r && (s.action === a || (a === 'create' && s.action === 'comment')),
+        );
         if (r === 'Organization' && a === 'create') continue; // creating an org is a user-level action
         expect(covered, `${r}/${a}`).toBe(true);
       }

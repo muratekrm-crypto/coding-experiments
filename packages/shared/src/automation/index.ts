@@ -46,7 +46,12 @@ export const CONDITION_OPS = [
 ] as const;
 export type ConditionOp = (typeof CONDITION_OPS)[number];
 
-const scalar = z.union([z.string().max(LIMITS.titleMax), z.number().finite(), z.boolean(), z.null()]);
+const scalar = z.union([
+  z.string().max(LIMITS.titleMax),
+  z.number().finite(),
+  z.boolean(),
+  z.null(),
+]);
 
 export const conditionSchema = z
   .object({
@@ -58,15 +63,31 @@ export const conditionSchema = z
   .superRefine((c, ctx) => {
     const needsValue = !['changed', 'is_empty', 'is_not_empty'].includes(c.op);
     if (needsValue && c.value === undefined) {
-      ctx.addIssue({ code: 'custom', message: `Operator ${c.op} requires a value`, path: ['value'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: `Operator ${c.op} requires a value`,
+        path: ['value'],
+      });
     }
     if ((c.op === 'in' || c.op === 'not_in') && !Array.isArray(c.value)) {
-      ctx.addIssue({ code: 'custom', message: `Operator ${c.op} requires an array value`, path: ['value'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: `Operator ${c.op} requires an array value`,
+        path: ['value'],
+      });
     }
-    if (c.field === 'stateType' && typeof c.value === 'string' && !(WORKFLOW_STATE_TYPES as readonly string[]).includes(c.value)) {
+    if (
+      c.field === 'stateType' &&
+      typeof c.value === 'string' &&
+      !(WORKFLOW_STATE_TYPES as readonly string[]).includes(c.value)
+    ) {
       ctx.addIssue({ code: 'custom', message: 'Unknown workflow state type', path: ['value'] });
     }
-    if (c.field === 'priority' && typeof c.value === 'number' && !(ISSUE_PRIORITIES as readonly number[]).includes(c.value)) {
+    if (
+      c.field === 'priority' &&
+      typeof c.value === 'number' &&
+      !(ISSUE_PRIORITIES as readonly number[]).includes(c.value)
+    ) {
       ctx.addIssue({ code: 'custom', message: 'Unknown priority', path: ['value'] });
     }
   });
@@ -75,10 +96,28 @@ export type Condition = z.infer<typeof conditionSchema>;
 const uuid = z.uuid();
 
 export const automationActionSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('notify_watchers'), message: z.string().max(500).optional() }).strict(),
-  z.object({ type: z.literal('notify_users'), userIds: z.array(uuid).min(1).max(50), message: z.string().max(500).optional() }).strict(),
-  z.object({ type: z.literal('assign'), assignee: z.union([uuid, z.literal('team_lead'), z.literal('creator'), z.null()]) }).strict(),
-  z.object({ type: z.literal('set_priority'), priority: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]) }).strict(),
+  z
+    .object({ type: z.literal('notify_watchers'), message: z.string().max(500).optional() })
+    .strict(),
+  z
+    .object({
+      type: z.literal('notify_users'),
+      userIds: z.array(uuid).min(1).max(50),
+      message: z.string().max(500).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('assign'),
+      assignee: z.union([uuid, z.literal('team_lead'), z.literal('creator'), z.null()]),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('set_priority'),
+      priority: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    })
+    .strict(),
   z.object({ type: z.literal('set_state'), stateId: uuid }).strict(),
   z.object({ type: z.literal('add_label'), labelId: uuid }).strict(),
   z.object({ type: z.literal('remove_label'), labelId: uuid }).strict(),
@@ -170,7 +209,10 @@ export function evaluateCondition(condition: Condition, event: AutomationEvent):
         const wasPresent = event.before != null && includesValue(before as Value, v);
         return includesValue(after, v) && !wasPresent;
       }
-      return valueEquals(after, v) && (event.before == null ? event.type === 'issue.created' : !valueEquals(before as Value, v));
+      return (
+        valueEquals(after, v) &&
+        (event.before == null ? event.type === 'issue.created' : !valueEquals(before as Value, v))
+      );
     case 'changed_from':
       if (event.before == null) return false;
       if (Array.isArray(before)) return includesValue(before, v) && !includesValue(after, v);
@@ -179,7 +221,10 @@ export function evaluateCondition(condition: Condition, event: AutomationEvent):
 }
 
 /** Does the rule fire for this event? */
-export function ruleMatches(rule: Pick<AutomationRule, 'trigger' | 'match' | 'conditions'>, event: AutomationEvent): boolean {
+export function ruleMatches(
+  rule: Pick<AutomationRule, 'trigger' | 'match' | 'conditions'>,
+  event: AutomationEvent,
+): boolean {
   if (rule.trigger !== event.type) return false;
   if (rule.conditions.length === 0) return true;
   return rule.match === 'any'
@@ -202,14 +247,20 @@ export type RecursionVerdict = { run: true } | { run: false; reason: 'max_depth'
  * Recursion guard: refuse to run when the causal chain is too deep or when this automation
  * already ran earlier in the same chain (A → B → A cycles).
  */
-export function checkRecursion(automationId: string, causation: Causation | null | undefined): RecursionVerdict {
+export function checkRecursion(
+  automationId: string,
+  causation: Causation | null | undefined,
+): RecursionVerdict {
   if (!causation) return { run: true };
   if (causation.depth >= MAX_AUTOMATION_DEPTH) return { run: false, reason: 'max_depth' };
   if (causation.automationIds.includes(automationId)) return { run: false, reason: 'cycle' };
   return { run: true };
 }
 
-export function childCausation(automationId: string, parent: Causation | null | undefined): Causation {
+export function childCausation(
+  automationId: string,
+  parent: Causation | null | undefined,
+): Causation {
   return {
     depth: (parent?.depth ?? 0) + 1,
     automationIds: [...(parent?.automationIds ?? []), automationId],

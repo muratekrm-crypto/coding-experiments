@@ -53,7 +53,11 @@ export const resetPasswordBody = z
   .strict();
 
 export const magicLinkVerifyBody = z
-  .object({ token: z.string().min(16).max(512), rememberMe: z.boolean().default(false), tokenTransport: tokenTransport })
+  .object({
+    token: z.string().min(16).max(512),
+    rememberMe: z.boolean().default(false),
+    tokenTransport: tokenTransport,
+  })
   .strict();
 
 export const changePasswordBody = z
@@ -132,7 +136,11 @@ export const sessionSchema = z.object({
 });
 export type Session = z.infer<typeof sessionSchema>;
 
-export const wsTicketResponse = z.object({ ticket: z.string(), expiresAt: isoDateTime, url: z.string() });
+export const wsTicketResponse = z.object({
+  ticket: z.string(),
+  expiresAt: isoDateTime,
+  url: z.string(),
+});
 
 export const oauthProvidersResponse = z.object({
   providers: z.array(z.object({ id: z.string(), name: z.string() })),

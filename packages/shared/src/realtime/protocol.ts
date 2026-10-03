@@ -7,7 +7,7 @@ import { UUID_RE } from '../utils/identifiers';
  * never trusted — the gateway authorizes each subscription against the database.
  */
 
-export const ROOM_KINDS = ['org', 'team', 'project', 'issue', 'channel', 'doc', 'user'] as const;
+export const ROOM_KINDS = ['org', 'team', 'project', 'issue', 'channel', 'doc', 'space', 'user'] as const;
 export type RoomKind = (typeof ROOM_KINDS)[number];
 
 export interface Room {
@@ -30,9 +30,16 @@ export function parseRoom(room: string): Room | null {
   return { kind: kind as RoomKind, id: id.toLowerCase() };
 }
 
-const roomString = z.string().max(64).refine((r) => parseRoom(r) !== null, 'Invalid room');
+const roomString = z
+  .string()
+  .max(64)
+  .refine((r) => parseRoom(r) !== null, 'Invalid room');
 const correlationId = z.string().min(1).max(64);
-const base64 = (max: number) => z.string().max(max).regex(/^[A-Za-z0-9+/]*={0,2}$/, 'Invalid base64');
+const base64 = (max: number) =>
+  z
+    .string()
+    .max(max)
+    .regex(/^[A-Za-z0-9+/]*={0,2}$/, 'Invalid base64');
 
 export const MAX_WS_MESSAGE_BYTES = 2 * 1024 * 1024;
 
@@ -40,7 +47,9 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('subscribe'), id: correlationId, room: roomString }).strict(),
   z.object({ type: z.literal('unsubscribe'), id: correlationId, room: roomString }).strict(),
   z.object({ type: z.literal('typing'), room: roomString }).strict(),
-  z.object({ type: z.literal('presence'), orgId: z.uuid(), status: z.enum(['active', 'idle']) }).strict(),
+  z
+    .object({ type: z.literal('presence'), orgId: z.uuid(), status: z.enum(['active', 'idle']) })
+    .strict(),
   z.object({ type: z.literal('ping'), t: z.number().optional() }).strict(),
   z.object({ type: z.literal('doc.sync'), docId: z.uuid(), data: base64(1_500_000) }).strict(),
   z.object({ type: z.literal('doc.awareness'), docId: z.uuid(), data: base64(64_000) }).strict(),

@@ -1,8 +1,19 @@
 import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { isConcealedDenial, can, canReadChannel, canReadSpace, canReadTeam, type Action, type ChannelCtx, type Resource, type SpaceCtx, type TeamCtx } from '@nexus/shared/authz';
+import {
+  isConcealedDenial,
+  can,
+  canReadChannel,
+  canReadSpace,
+  canReadTeam,
+  type Action,
+  type ChannelCtx,
+  type Resource,
+  type SpaceCtx,
+  type TeamCtx,
+} from '@nexus/shared/authz';
 import { isUuid, parseIssueIdentifier, type OrgRole } from '@nexus/shared';
 import { schema, type Executor } from '@nexus/db';
-import { ForbiddenError, NotFoundError } from '../lib/errors';
+import { AppError, ForbiddenError, NotFoundError } from '../lib/errors';
 import type { OrgContext } from '../http/route';
 
 /**
@@ -16,11 +27,25 @@ import type { OrgContext } from '../http/route';
 export type Decision = ReturnType<typeof can>;
 
 /** Throw 404 for concealed denials (no membership / not visible), 403 otherwise. */
-export function authorize(org: OrgContext, action: Action, resource: Resource, label = 'Resource'): void {
+export function authorize(
+  org: OrgContext,
+  action: Action,
+  resource: Resource,
+  label = 'Resource',
+): void {
   const decision = can(org.subject, action, resource);
   if (decision.allowed) return;
   if (isConcealedDenial(decision.reason)) throw new NotFoundError(label);
-  if (decision.reason === 'scope') throw new ForbiddenError('The API key does not have the required scope');
+  if (decision.reason === 'scope')
+    throw new ForbiddenError('The API key does not have the required scope');
+  // Not a permission problem: the action cannot apply to this target (e.g. the owner leaving
+  // without transferring ownership, editing an archived team).
+  if (decision.reason === 'invalid_target')
+    throw new AppError('unprocessable', 'This action cannot be applied to this target', {
+      reason: decision.reason,
+    });
+  if (decision.reason === 'archived')
+    throw new AppError('unprocessable', `${label} is archived`, { reason: decision.reason });
   throw new ForbiddenError(undefined, { reason: decision.reason });
 }
 
@@ -32,14 +57,21 @@ export function allowed(org: OrgContext, action: Action, resource: Resource): bo
 
 export type TeamRow = typeof schema.teams.$inferSelect;
 
-export async function loadTeam(db: Executor, org: OrgContext, teamId: string): Promise<{ team: TeamRow; ctx: TeamCtx }> {
+export async function loadTeam(
+  db: Executor,
+  org: OrgContext,
+  teamId: string,
+): Promise<{ team: TeamRow; ctx: TeamCtx }> {
   if (!isUuid(teamId)) throw new NotFoundError('Team');
   const [row] = await db
     .select({ team: schema.teams, teamRole: schema.teamMembers.role })
     .from(schema.teams)
     .leftJoin(
       schema.teamMembers,
-      and(eq(schema.teamMembers.teamId, schema.teams.id), eq(schema.teamMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.teamMembers.teamId, schema.teams.id),
+        eq(schema.teamMembers.userId, org.subject.userId),
+      ),
     )
     .where(and(eq(schema.teams.id, teamId), eq(schema.teams.organizationId, org.id)))
     .limit(1);
@@ -47,18 +79,29 @@ export async function loadTeam(db: Executor, org: OrgContext, teamId: string): P
   return { team: row.team, ctx: teamCtxOf(row.team, row.teamRole) };
 }
 
-export function teamCtxOf(team: Pick<TeamRow, 'visibility' | 'archivedAt'>, teamRole: 'lead' | 'member' | null): TeamCtx {
+export function teamCtxOf(
+  team: Pick<TeamRow, 'visibility' | 'archivedAt'>,
+  teamRole: 'lead' | 'member' | null,
+): TeamCtx {
   return { visibility: team.visibility, teamRole, archived: team.archivedAt !== null };
 }
 
 /** Team ids the caller may read in this org (drives every list/search filter). */
 export async function readableTeamIds(db: Executor, org: OrgContext): Promise<string[]> {
   const rows = await db
-    .select({ id: schema.teams.id, visibility: schema.teams.visibility, archivedAt: schema.teams.archivedAt, teamRole: schema.teamMembers.role })
+    .select({
+      id: schema.teams.id,
+      visibility: schema.teams.visibility,
+      archivedAt: schema.teams.archivedAt,
+      teamRole: schema.teamMembers.role,
+    })
     .from(schema.teams)
     .leftJoin(
       schema.teamMembers,
-      and(eq(schema.teamMembers.teamId, schema.teams.id), eq(schema.teamMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.teamMembers.teamId, schema.teams.id),
+        eq(schema.teamMembers.userId, org.subject.userId),
+      ),
     )
     .where(eq(schema.teams.organizationId, org.id));
   return rows.filter((r) => canReadTeam(org.role, teamCtxOf(r, r.teamRole))).map((r) => r.id);
@@ -76,7 +119,11 @@ export interface IssueAccess {
 }
 
 /** Load an issue by uuid or human identifier (e.g. "ENG-42"), tenant-scoped. */
-export async function loadIssue(db: Executor, org: OrgContext, idOrIdentifier: string): Promise<IssueAccess> {
+export async function loadIssue(
+  db: Executor,
+  org: OrgContext,
+  idOrIdentifier: string,
+): Promise<IssueAccess> {
   let condition;
   if (isUuid(idOrIdentifier)) {
     condition = eq(schema.issues.id, idOrIdentifier);
@@ -91,7 +138,10 @@ export async function loadIssue(db: Executor, org: OrgContext, idOrIdentifier: s
     .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
     .leftJoin(
       schema.teamMembers,
-      and(eq(schema.teamMembers.teamId, schema.teams.id), eq(schema.teamMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.teamMembers.teamId, schema.teams.id),
+        eq(schema.teamMembers.userId, org.subject.userId),
+      ),
     )
     .where(and(condition, eq(schema.issues.organizationId, org.id)))
     .limit(1);
@@ -120,7 +170,11 @@ export interface ProjectAccess {
   resource: Extract<Resource, { kind: 'project' }>;
 }
 
-export async function loadProject(db: Executor, org: OrgContext, projectId: string): Promise<ProjectAccess> {
+export async function loadProject(
+  db: Executor,
+  org: OrgContext,
+  projectId: string,
+): Promise<ProjectAccess> {
   if (!isUuid(projectId)) throw new NotFoundError('Project');
   const [project] = await db
     .select()
@@ -130,18 +184,31 @@ export async function loadProject(db: Executor, org: OrgContext, projectId: stri
   if (!project) throw new NotFoundError('Project');
   const [teams, membership] = await Promise.all([
     db
-      .select({ id: schema.teams.id, visibility: schema.teams.visibility, archivedAt: schema.teams.archivedAt, teamRole: schema.teamMembers.role })
+      .select({
+        id: schema.teams.id,
+        visibility: schema.teams.visibility,
+        archivedAt: schema.teams.archivedAt,
+        teamRole: schema.teamMembers.role,
+      })
       .from(schema.projectTeams)
       .innerJoin(schema.teams, eq(schema.teams.id, schema.projectTeams.teamId))
       .leftJoin(
         schema.teamMembers,
-        and(eq(schema.teamMembers.teamId, schema.teams.id), eq(schema.teamMembers.userId, org.subject.userId)),
+        and(
+          eq(schema.teamMembers.teamId, schema.teams.id),
+          eq(schema.teamMembers.userId, org.subject.userId),
+        ),
       )
       .where(eq(schema.projectTeams.projectId, projectId)),
     db
       .select({ userId: schema.projectMembers.userId })
       .from(schema.projectMembers)
-      .where(and(eq(schema.projectMembers.projectId, projectId), eq(schema.projectMembers.userId, org.subject.userId)))
+      .where(
+        and(
+          eq(schema.projectMembers.projectId, projectId),
+          eq(schema.projectMembers.userId, org.subject.userId),
+        ),
+      )
       .limit(1),
   ]);
   return {
@@ -184,33 +251,59 @@ export function readableProjectCondition(org: OrgContext, readableTeams: readonl
 export type SpaceRow = typeof schema.spaces.$inferSelect;
 export type DocumentRow = typeof schema.documents.$inferSelect;
 
-export function spaceCtxOf(space: Pick<SpaceRow, 'visibility' | 'archivedAt'>, spaceRole: 'admin' | 'member' | null): SpaceCtx {
+export function spaceCtxOf(
+  space: Pick<SpaceRow, 'visibility' | 'archivedAt'>,
+  spaceRole: 'admin' | 'member' | null,
+): SpaceCtx {
   return { visibility: space.visibility, spaceRole, archived: space.archivedAt !== null };
 }
 
-export async function loadSpace(db: Executor, org: OrgContext, spaceId: string): Promise<{ space: SpaceRow; ctx: SpaceCtx; resource: Extract<Resource, { kind: 'space' }> }> {
+export async function loadSpace(
+  db: Executor,
+  org: OrgContext,
+  spaceId: string,
+): Promise<{ space: SpaceRow; ctx: SpaceCtx; resource: Extract<Resource, { kind: 'space' }> }> {
   if (!isUuid(spaceId)) throw new NotFoundError('Space');
   const [row] = await db
     .select({ space: schema.spaces, spaceRole: schema.spaceMembers.role })
     .from(schema.spaces)
     .leftJoin(
       schema.spaceMembers,
-      and(eq(schema.spaceMembers.spaceId, schema.spaces.id), eq(schema.spaceMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.spaceMembers.spaceId, schema.spaces.id),
+        eq(schema.spaceMembers.userId, org.subject.userId),
+      ),
     )
     .where(and(eq(schema.spaces.id, spaceId), eq(schema.spaces.organizationId, org.id)))
     .limit(1);
   if (!row) throw new NotFoundError('Space');
   const ctx = spaceCtxOf(row.space, row.spaceRole);
-  return { space: row.space, ctx, resource: { kind: 'space', space: ctx, isCreator: row.space.createdById === org.subject.userId } };
+  return {
+    space: row.space,
+    ctx,
+    resource: {
+      kind: 'space',
+      space: ctx,
+      isCreator: row.space.createdById === org.subject.userId,
+    },
+  };
 }
 
 export async function readableSpaceIds(db: Executor, org: OrgContext): Promise<string[]> {
   const rows = await db
-    .select({ id: schema.spaces.id, visibility: schema.spaces.visibility, archivedAt: schema.spaces.archivedAt, spaceRole: schema.spaceMembers.role })
+    .select({
+      id: schema.spaces.id,
+      visibility: schema.spaces.visibility,
+      archivedAt: schema.spaces.archivedAt,
+      spaceRole: schema.spaceMembers.role,
+    })
     .from(schema.spaces)
     .leftJoin(
       schema.spaceMembers,
-      and(eq(schema.spaceMembers.spaceId, schema.spaces.id), eq(schema.spaceMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.spaceMembers.spaceId, schema.spaces.id),
+        eq(schema.spaceMembers.userId, org.subject.userId),
+      ),
     )
     .where(eq(schema.spaces.organizationId, org.id));
   return rows.filter((r) => canReadSpace(org.role, spaceCtxOf(r, r.spaceRole))).map((r) => r.id);
@@ -223,15 +316,26 @@ export interface DocumentAccess {
   resource: Extract<Resource, { kind: 'document' }>;
 }
 
-export async function loadDocument(db: Executor, org: OrgContext, documentId: string): Promise<DocumentAccess> {
+export async function loadDocument(
+  db: Executor,
+  org: OrgContext,
+  documentId: string,
+): Promise<DocumentAccess> {
   if (!isUuid(documentId)) throw new NotFoundError('Document');
   const [row] = await db
-    .select({ document: schema.documents, space: schema.spaces, spaceRole: schema.spaceMembers.role })
+    .select({
+      document: schema.documents,
+      space: schema.spaces,
+      spaceRole: schema.spaceMembers.role,
+    })
     .from(schema.documents)
     .innerJoin(schema.spaces, eq(schema.spaces.id, schema.documents.spaceId))
     .leftJoin(
       schema.spaceMembers,
-      and(eq(schema.spaceMembers.spaceId, schema.spaces.id), eq(schema.spaceMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.spaceMembers.spaceId, schema.spaces.id),
+        eq(schema.spaceMembers.userId, org.subject.userId),
+      ),
     )
     .where(and(eq(schema.documents.id, documentId), eq(schema.documents.organizationId, org.id)))
     .limit(1);
@@ -241,7 +345,11 @@ export async function loadDocument(db: Executor, org: OrgContext, documentId: st
     document: row.document,
     space: row.space,
     spaceCtx,
-    resource: { kind: 'document', space: spaceCtx, isCreator: row.document.createdById === org.subject.userId },
+    resource: {
+      kind: 'document',
+      space: spaceCtx,
+      isCreator: row.document.createdById === org.subject.userId,
+    },
   };
 }
 
@@ -263,28 +371,52 @@ export function channelCtxOf(
   };
 }
 
-export async function loadChannel(db: Executor, org: OrgContext, channelId: string): Promise<{ channel: ChannelRow; ctx: ChannelCtx; lastReadSeq: number | null }> {
+export async function loadChannel(
+  db: Executor,
+  org: OrgContext,
+  channelId: string,
+): Promise<{ channel: ChannelRow; ctx: ChannelCtx; lastReadSeq: number | null }> {
   if (!isUuid(channelId)) throw new NotFoundError('Channel');
   const [row] = await db
-    .select({ channel: schema.channels, role: schema.channelMembers.role, lastReadSeq: schema.channelMembers.lastReadSeq })
+    .select({
+      channel: schema.channels,
+      role: schema.channelMembers.role,
+      lastReadSeq: schema.channelMembers.lastReadSeq,
+    })
     .from(schema.channels)
     .leftJoin(
       schema.channelMembers,
-      and(eq(schema.channelMembers.channelId, schema.channels.id), eq(schema.channelMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.channelMembers.channelId, schema.channels.id),
+        eq(schema.channelMembers.userId, org.subject.userId),
+      ),
     )
     .where(and(eq(schema.channels.id, channelId), eq(schema.channels.organizationId, org.id)))
     .limit(1);
   if (!row) throw new NotFoundError('Channel');
-  return { channel: row.channel, ctx: channelCtxOf(row.channel, row.role, org.subject.userId), lastReadSeq: row.lastReadSeq };
+  return {
+    channel: row.channel,
+    ctx: channelCtxOf(row.channel, row.role, org.subject.userId),
+    lastReadSeq: row.lastReadSeq,
+  };
 }
 
 export async function readableChannelIds(db: Executor, org: OrgContext): Promise<string[]> {
   const rows = await db
-    .select({ id: schema.channels.id, type: schema.channels.type, archivedAt: schema.channels.archivedAt, createdById: schema.channels.createdById, role: schema.channelMembers.role })
+    .select({
+      id: schema.channels.id,
+      type: schema.channels.type,
+      archivedAt: schema.channels.archivedAt,
+      createdById: schema.channels.createdById,
+      role: schema.channelMembers.role,
+    })
     .from(schema.channels)
     .leftJoin(
       schema.channelMembers,
-      and(eq(schema.channelMembers.channelId, schema.channels.id), eq(schema.channelMembers.userId, org.subject.userId)),
+      and(
+        eq(schema.channelMembers.channelId, schema.channels.id),
+        eq(schema.channelMembers.userId, org.subject.userId),
+      ),
     )
     .where(
       and(
@@ -293,7 +425,9 @@ export async function readableChannelIds(db: Executor, org: OrgContext): Promise
         or(eq(schema.channels.type, 'public'), sql`${schema.channelMembers.userId} IS NOT NULL`),
       ),
     );
-  return rows.filter((r) => canReadChannel(org.role, channelCtxOf(r, r.role, org.subject.userId))).map((r) => r.id);
+  return rows
+    .filter((r) => canReadChannel(org.role, channelCtxOf(r, r.role, org.subject.userId)))
+    .map((r) => r.id);
 }
 
 // ------------------------------------------------------------------------------------ Members
@@ -309,25 +443,41 @@ export async function roleOf(db: Executor, orgId: string, userId: string): Promi
 }
 
 /** Assert every user id is a member of the org (assignees, mentions, invitees to channels). */
-export async function assertMembers(db: Executor, orgId: string, userIds: readonly string[]): Promise<void> {
+export async function assertMembers(
+  db: Executor,
+  orgId: string,
+  userIds: readonly string[],
+): Promise<void> {
   const unique = [...new Set(userIds)];
   if (unique.length === 0) return;
   if (!unique.every(isUuid)) throw new NotFoundError('User');
   const rows = await db
     .select({ userId: schema.memberships.userId })
     .from(schema.memberships)
-    .where(and(eq(schema.memberships.organizationId, orgId), inArray(schema.memberships.userId, unique)));
+    .where(
+      and(eq(schema.memberships.organizationId, orgId), inArray(schema.memberships.userId, unique)),
+    );
   if (rows.length !== unique.length) throw new NotFoundError('User');
 }
 
 /** Org-scoped existence check for teams referenced in a payload. */
-export async function assertTeamsInOrg(db: Executor, orgId: string, teamIds: readonly string[]): Promise<void> {
+export async function assertTeamsInOrg(
+  db: Executor,
+  orgId: string,
+  teamIds: readonly string[],
+): Promise<void> {
   const unique = [...new Set(teamIds)];
   if (unique.length === 0) return;
   if (!unique.every(isUuid)) throw new NotFoundError('Team');
   const rows = await db
     .select({ id: schema.teams.id })
     .from(schema.teams)
-    .where(and(eq(schema.teams.organizationId, orgId), inArray(schema.teams.id, unique), isNull(schema.teams.archivedAt)));
+    .where(
+      and(
+        eq(schema.teams.organizationId, orgId),
+        inArray(schema.teams.id, unique),
+        isNull(schema.teams.archivedAt),
+      ),
+    );
   if (rows.length !== unique.length) throw new NotFoundError('Team');
 }

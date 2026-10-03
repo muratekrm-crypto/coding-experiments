@@ -38,7 +38,12 @@ export function setAuthCookies(reply: FastifyReply, env: Env, tokens: IssuedToke
   ensureCsrfCookie(reply, env, true);
 }
 
-export function ensureCsrfCookie(reply: FastifyReply, env: Env, rotate = false, existing?: string): string {
+export function ensureCsrfCookie(
+  reply: FastifyReply,
+  env: Env,
+  rotate = false,
+  existing?: string,
+): string {
   if (existing && !rotate) return existing;
   const token = randomToken(24);
   reply.setCookie(COOKIE_CSRF, token, { ...base(env), httpOnly: false, path: '/' });

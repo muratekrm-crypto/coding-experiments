@@ -41,7 +41,9 @@ export const spaces = pgTable(
   },
   (t) => [
     index('spaces_org_idx').on(t.organizationId),
-    uniqueIndex('spaces_org_name_key').on(t.organizationId, sql`lower(${t.name})`).where(sql`${t.archivedAt} IS NULL`),
+    uniqueIndex('spaces_org_name_key')
+      .on(t.organizationId, sql`lower(${t.name})`)
+      .where(sql`${t.archivedAt} IS NULL`),
   ],
 );
 
@@ -111,11 +113,21 @@ export const documents = pgTable(
     ),
   },
   (t) => [
-    foreignKey({ columns: [t.parentId], foreignColumns: [t.id], name: 'documents_parent_fk' }).onDelete('cascade'),
+    foreignKey({
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+      name: 'documents_parent_fk',
+    }).onDelete('cascade'),
     // Sidebar tree: children of a parent (or root pages of a space) in order.
-    index('documents_space_parent_idx').on(t.spaceId, t.parentId, t.position).where(sql`${t.archivedAt} IS NULL`),
-    index('documents_parent_idx').on(t.parentId).where(sql`${t.parentId} IS NOT NULL`),
-    index('documents_project_idx').on(t.projectId).where(sql`${t.projectId} IS NOT NULL`),
+    index('documents_space_parent_idx')
+      .on(t.spaceId, t.parentId, t.position)
+      .where(sql`${t.archivedAt} IS NULL`),
+    index('documents_parent_idx')
+      .on(t.parentId)
+      .where(sql`${t.parentId} IS NOT NULL`),
+    index('documents_project_idx')
+      .on(t.projectId)
+      .where(sql`${t.projectId} IS NOT NULL`),
     index('documents_org_updated_idx').on(t.organizationId, t.updatedAt),
     index('documents_search_idx').using('gin', t.searchVector),
     index('documents_title_trgm_idx').using('gin', t.title.op('gin_trgm_ops')),

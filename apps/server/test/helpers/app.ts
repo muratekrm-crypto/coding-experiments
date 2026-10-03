@@ -18,7 +18,9 @@ export interface TestApp {
  * Defaults: jobs are recorded instead of enqueued; rate limiting disabled unless requested.
  * Registers an afterAll hook that closes everything.
  */
-export async function createTestApp(options: { rateLimit?: boolean; overrides?: ContextOverrides; env?: Record<string, string> } = {}): Promise<TestApp> {
+export async function createTestApp(
+  options: { rateLimit?: boolean; overrides?: ContextOverrides; env?: Record<string, string> } = {},
+): Promise<TestApp> {
   const env = loadEnv({ ...process.env, ...(options.env ?? {}) });
   const queues = new RecordingQueueClient();
   const ctx = createAppContext(env, 'api', {
@@ -59,7 +61,12 @@ export type Api = ReturnType<typeof apiClient>;
  * (CSRF does not apply); cookie-based flows are exercised explicitly in auth tests.
  */
 export function apiClient(app: FastifyInstance, auth?: { token: string } | null) {
-  const request = async (method: InjectOptions['method'], url: string, body?: unknown, headers: Record<string, string> = {}): Promise<LightMyRequestResponse & { json: <T = any>() => T }> => {
+  const request = async (
+    method: InjectOptions['method'],
+    url: string,
+    body?: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<LightMyRequestResponse & { json: <T = any>() => T }> => {
     const res = await app.inject({
       method,
       url,
@@ -74,20 +81,40 @@ export function apiClient(app: FastifyInstance, auth?: { token: string } | null)
   };
   return {
     get: (url: string, headers?: Record<string, string>) => request('GET', url, undefined, headers),
-    post: (url: string, body?: unknown, headers?: Record<string, string>) => request('POST', url, body ?? {}, headers),
-    patch: (url: string, body?: unknown, headers?: Record<string, string>) => request('PATCH', url, body ?? {}, headers),
-    put: (url: string, body?: unknown, headers?: Record<string, string>) => request('PUT', url, body ?? {}, headers),
-    delete: (url: string, body?: unknown, headers?: Record<string, string>) => request('DELETE', url, body, headers),
-    as: (user: { accessToken: string } | null) => apiClient(app, user ? { token: user.accessToken } : null),
+    post: (url: string, body?: unknown, headers?: Record<string, string>) =>
+      request('POST', url, body ?? {}, headers),
+    patch: (url: string, body?: unknown, headers?: Record<string, string>) =>
+      request('PATCH', url, body ?? {}, headers),
+    put: (url: string, body?: unknown, headers?: Record<string, string>) =>
+      request('PUT', url, body ?? {}, headers),
+    delete: (url: string, body?: unknown, headers?: Record<string, string>) =>
+      request('DELETE', url, body, headers),
+    as: (user: { accessToken: string } | null) =>
+      apiClient(app, user ? { token: user.accessToken } : null),
   };
 }
 
-export async function registerUser(app: FastifyInstance, input: { email?: string; name?: string; password?: string } = {}): Promise<TestUser> {
+export async function registerUser(
+  app: FastifyInstance,
+  input: { email?: string; name?: string; password?: string } = {},
+): Promise<TestUser> {
   const email = input.email ?? uniqueEmail();
   const password = input.password ?? 'correct horse battery staple';
   const name = input.name ?? 'Test User';
-  const res = await apiClient(app).post('/api/v1/auth/register', { email, password, name, tokenTransport: 'body' });
+  const res = await apiClient(app).post('/api/v1/auth/register', {
+    email,
+    password,
+    name,
+    tokenTransport: 'body',
+  });
   if (res.statusCode !== 201) throw new Error(`register failed: ${res.statusCode} ${res.body}`);
   const body = res.json();
-  return { id: body.user.id, email, name, password, accessToken: body.accessToken, refreshToken: body.refreshToken };
+  return {
+    id: body.user.id,
+    email,
+    name,
+    password,
+    accessToken: body.accessToken,
+    refreshToken: body.refreshToken,
+  };
 }

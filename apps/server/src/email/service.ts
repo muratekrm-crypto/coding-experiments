@@ -12,7 +12,13 @@ import { renderEmail, type TemplateData } from './templates';
  */
 export interface EmailProvider {
   readonly name: string;
-  send(message: { from: string; to: string; subject: string; html: string; text: string }): Promise<{ messageId?: string }>;
+  send(message: {
+    from: string;
+    to: string;
+    subject: string;
+    html: string;
+    text: string;
+  }): Promise<{ messageId?: string }>;
 }
 
 /** Development provider: the email is already persisted in email_outbox, viewable at /dev/emails. */
@@ -60,7 +66,11 @@ export class EmailService {
    * commit. If the enqueue fails (Redis down), the maintenance "sweep-emails" task re-enqueues
    * pending rows, so the email is never lost.
    */
-  async queue<K extends EmailTemplate>(tx: Executor, hooks: AfterCommit | null, input: QueueEmailInput<K>): Promise<string> {
+  async queue<K extends EmailTemplate>(
+    tx: Executor,
+    hooks: AfterCommit | null,
+    input: QueueEmailInput<K>,
+  ): Promise<string> {
     const rendered = renderEmail(input.template, input.locale, input.data);
     const [row] = await tx
       .insert(schema.emailOutbox)
@@ -77,27 +87,49 @@ export class EmailService {
       })
       .returning({ id: schema.emailOutbox.id });
     const id = row!.id;
-    const enqueue = () => this.queues.enqueue('email:send', { emailId: id }, { jobId: `email-${id}` });
+    const enqueue = () =>
+      this.queues.enqueue('email:send', { emailId: id }, { jobId: `email-${id}` });
     if (hooks) hooks.afterCommit(enqueue);
-    else await enqueue().catch((err) => this.logger.warn({ err }, 'email enqueue failed; sweeper will retry'));
+    else
+      await enqueue().catch((err) =>
+        this.logger.warn({ err }, 'email enqueue failed; sweeper will retry'),
+      );
     return id;
   }
 
   /** Deliver one persisted email (called by the worker). Idempotent: sent rows are skipped. */
   async deliver(emailId: string): Promise<'sent' | 'skipped'> {
-    const [email] = await this.db.select().from(schema.emailOutbox).where(eq(schema.emailOutbox.id, emailId)).limit(1);
+    const [email] = await this.db
+      .select()
+      .from(schema.emailOutbox)
+      .where(eq(schema.emailOutbox.id, emailId))
+      .limit(1);
     if (!email || email.status === 'sent') return 'skipped';
     try {
-      const result = await this.provider.send({ from: this.from, to: email.toAddress, subject: email.subject, html: email.html, text: email.text });
+      const result = await this.provider.send({
+        from: this.from,
+        to: email.toAddress,
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
+      });
       await this.db
         .update(schema.emailOutbox)
-        .set({ status: 'sent', sentAt: new Date(), providerMessageId: result.messageId ?? null, attempts: email.attempts + 1 })
+        .set({
+          status: 'sent',
+          sentAt: new Date(),
+          providerMessageId: result.messageId ?? null,
+          attempts: email.attempts + 1,
+        })
         .where(eq(schema.emailOutbox.id, emailId));
       return 'sent';
     } catch (err) {
       await this.db
         .update(schema.emailOutbox)
-        .set({ attempts: email.attempts + 1, lastError: String((err as Error).message).slice(0, 1000) })
+        .set({
+          attempts: email.attempts + 1,
+          lastError: String((err as Error).message).slice(0, 1000),
+        })
         .where(eq(schema.emailOutbox.id, emailId));
       throw err;
     }

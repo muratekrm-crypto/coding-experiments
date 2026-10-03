@@ -94,6 +94,10 @@ export function todayInTimeZone(timeZone: string, now: Date = new Date()): strin
 
 /** Hour of day (0–23) at instant `now` in `timeZone` — used to schedule digests at local time. */
 export function hourInTimeZone(timeZone: string, now: Date = new Date()): number {
-  const h = new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(now);
+  const h = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: 'numeric',
+    hourCycle: 'h23',
+  }).format(now);
   return Number(h) % 24;
 }

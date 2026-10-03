@@ -36,8 +36,12 @@ export const organizations = pgTable(
   },
   (t) => [
     // Slugs are unique among live orgs; a deleted org's slug can be reused.
-    uniqueIndex('organizations_slug_live_key').on(t.slug).where(sql`${t.deletedAt} IS NULL`),
-    index('organizations_deleted_idx').on(t.deletedAt).where(sql`${t.deletedAt} IS NOT NULL`),
+    uniqueIndex('organizations_slug_live_key')
+      .on(t.slug)
+      .where(sql`${t.deletedAt} IS NULL`),
+    index('organizations_deleted_idx')
+      .on(t.deletedAt)
+      .where(sql`${t.deletedAt} IS NOT NULL`),
     check('organizations_slug_format', sql`${t.slug} ~ '^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$'`),
   ],
 );
@@ -77,7 +81,10 @@ export const invitations = pgTable(
       .references(() => organizations.id, { onDelete: 'cascade' }),
     email: varchar('email', { length: 254 }).notNull(),
     role: orgRoleEnum('role').notNull(),
-    teamIds: uuid('team_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    teamIds: uuid('team_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     invitedById: uuid('invited_by_id').references(() => users.id, { onDelete: 'set null' }),
     tokenHash: varchar('token_hash', { length: 64 }).notNull(),
     expiresAt: tsz('expires_at').notNull(),
@@ -94,7 +101,9 @@ export const invitations = pgTable(
     uniqueIndex('invitations_open_key')
       .on(t.organizationId, t.email)
       .where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
-    index('invitations_expires_idx').on(t.expiresAt).where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
+    index('invitations_expires_idx')
+      .on(t.expiresAt)
+      .where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
     check('invitations_not_owner', sql`${t.role} <> 'owner'`),
     check('invitations_email_lowercase', sql`${t.email} = lower(${t.email})`),
   ],

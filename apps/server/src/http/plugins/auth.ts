@@ -1,7 +1,13 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { AppContext } from '../../context';
 import { authenticateAccessToken, authenticateApiKey } from '../../auth/authenticate';
-import { API_KEY_PREFIX, COOKIE_ACCESS, COOKIE_CSRF, CSRF_HEADER, type Principal } from '../../auth/principal';
+import {
+  API_KEY_PREFIX,
+  COOKIE_ACCESS,
+  COOKIE_CSRF,
+  CSRF_HEADER,
+  type Principal,
+} from '../../auth/principal';
 import { AppError, AuthenticationError } from '../../lib/errors';
 import { safeEqual } from '../../lib/crypto';
 import { RATE_LIMITS } from '../../lib/rate-limit';
@@ -24,7 +30,12 @@ export function isSafeMethod(method: string): boolean {
 export function csrfValid(req: FastifyRequest): boolean {
   const cookie = req.cookies[COOKIE_CSRF];
   const header = req.headers[CSRF_HEADER];
-  return typeof cookie === 'string' && cookie.length >= 16 && typeof header === 'string' && safeEqual(cookie, header);
+  return (
+    typeof cookie === 'string' &&
+    cookie.length >= 16 &&
+    typeof header === 'string' &&
+    safeEqual(cookie, header)
+  );
 }
 
 /**
@@ -67,7 +78,9 @@ export async function registerAuth(app: FastifyInstance, ctx: AppContext): Promi
       req.authError =
         result.reason === 'expired'
           ? new AuthenticationError('Access token expired', 'session_expired')
-          : new AuthenticationError(result.reason === 'revoked' ? 'Session has been revoked' : 'Invalid credentials');
+          : new AuthenticationError(
+              result.reason === 'revoked' ? 'Session has been revoked' : 'Invalid credentials',
+            );
     }
 
     // Global per-principal (or per-IP for anonymous callers) request budget.
@@ -75,13 +88,17 @@ export async function registerAuth(app: FastifyInstance, ctx: AppContext): Promi
     if (routeUrl.startsWith('/api/') && ctx.env.RATE_LIMIT_ENABLED) {
       const principal = req.principal;
       const rule = principal ? RATE_LIMITS.api : RATE_LIMITS.apiAnonymousIp;
-      const subject = principal ? (principal.apiKey?.id ?? principal.userId) : (req.ip ?? 'unknown');
+      const subject = principal
+        ? (principal.apiKey?.id ?? principal.userId)
+        : (req.ip ?? 'unknown');
       const r = await ctx.rateLimiter.consume(rule, subject);
       if (!r.allowed) {
         ctx.metrics.rateLimitedTotal.inc({ rule: rule.name });
         const retry = Math.max(1, Math.ceil(r.resetMs / 1000));
         reply.header('Retry-After', String(retry));
-        throw new AppError('rate_limited', 'Too many requests, please slow down', { retryAfterSeconds: retry });
+        throw new AppError('rate_limited', 'Too many requests, please slow down', {
+          retryAfterSeconds: retry,
+        });
       }
     }
   });

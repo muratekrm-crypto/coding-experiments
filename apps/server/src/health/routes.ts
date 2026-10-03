@@ -8,13 +8,23 @@ import { safeEqual } from '../lib/crypto';
 export const WORKER_HEARTBEAT_KEY = 'worker:heartbeat';
 export const WORKER_HEARTBEAT_TTL_SECONDS = 30;
 
-async function timed<T>(fn: () => Promise<T>, timeoutMs: number): Promise<{ ok: boolean; latencyMs: number; error?: string }> {
+async function timed<T>(
+  fn: () => Promise<T>,
+  timeoutMs: number,
+): Promise<{ ok: boolean; latencyMs: number; error?: string }> {
   const started = performance.now();
   try {
-    await Promise.race([fn(), new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))]);
+    await Promise.race([
+      fn(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs)),
+    ]);
     return { ok: true, latencyMs: Math.round(performance.now() - started) };
   } catch (err) {
-    return { ok: false, latencyMs: Math.round(performance.now() - started), error: (err as Error).message.slice(0, 200) };
+    return {
+      ok: false,
+      latencyMs: Math.round(performance.now() - started),
+      error: (err as Error).message.slice(0, 200),
+    };
   }
 }
 
@@ -36,7 +46,11 @@ export async function dependencyStatus(ctx: AppContext) {
   };
 }
 
-const depSchema = z.object({ ok: z.boolean(), latencyMs: z.number(), error: z.string().optional() });
+const depSchema = z.object({
+  ok: z.boolean(),
+  latencyMs: z.number(),
+  error: z.string().optional(),
+});
 
 export const healthRoutes: AnyRoute[] = [
   defineRoute({
@@ -53,7 +67,8 @@ export const healthRoutes: AnyRoute[] = [
     url: '/ready',
     tags: ['Health'],
     summary: 'Readiness probe (database and Redis reachable)',
-    description: 'Returns 503 when the database or Redis is unavailable. Worker liveness is reported but does not affect API readiness.',
+    description:
+      'Returns 503 when the database or Redis is unavailable. Worker liveness is reported but does not affect API readiness.',
     auth: 'none',
     response: {
       200: z.object({
@@ -88,7 +103,8 @@ export const healthRoutes: AnyRoute[] = [
       const token = ctx.env.METRICS_TOKEN;
       if (token) {
         const header = req.headers.authorization ?? '';
-        if (!safeEqual(header, `Bearer ${token}`)) throw new AppError('unauthenticated', 'Metrics token required');
+        if (!safeEqual(header, `Bearer ${token}`))
+          throw new AppError('unauthenticated', 'Metrics token required');
       } else if (ctx.env.isProd) {
         throw new AppError('forbidden', 'Configure METRICS_TOKEN to expose metrics in production');
       }

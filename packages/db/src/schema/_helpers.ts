@@ -2,7 +2,10 @@ import { customType, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { uuidv7 } from '../ids';
 
 /** Primary key: app-generated UUIDv7. */
-export const pk = () => uuid('id').primaryKey().$defaultFn(() => uuidv7());
+export const pk = () =>
+  uuid('id')
+    .primaryKey()
+    .$defaultFn(() => uuidv7());
 
 export const createdAt = () =>
   timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow();

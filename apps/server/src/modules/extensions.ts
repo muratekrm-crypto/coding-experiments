@@ -1,10 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import type { AppContext } from '../context';
+import { registerGraphql } from '../graphql';
+import { registerRealtimeGateway } from '../realtime/gateway';
 
-/**
- * Non-REST transports mounted on the API process: the WebSocket gateway (/ws) and GraphQL
- * (/graphql). Each registers itself here.
- */
-export async function registerExtensions(_app: FastifyInstance, _ctx: AppContext): Promise<void> {
-  // registerRealtimeGateway(app, ctx) and registerGraphql(app, ctx) are wired in by their modules.
+/** Non-REST transports mounted on the API process: WebSocket gateway (/ws) and GraphQL (/graphql). */
+export async function registerExtensions(app: FastifyInstance, ctx: AppContext): Promise<void> {
+  await registerRealtimeGateway(app, ctx);
+  await registerGraphql(app, ctx);
 }

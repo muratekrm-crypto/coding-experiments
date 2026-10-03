@@ -12,17 +12,23 @@ import { MIGRATIONS_DIR, runMigrations } from '@nexus/db';
  *    never collide.
  *  - Tests isolate further by creating their own users/orgs (tenancy makes that natural).
  */
-export const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? 'postgres://nexus:nexus@localhost:5432/postgres';
+export const ADMIN_URL =
+  process.env.TEST_DATABASE_ADMIN_URL ?? 'postgres://nexus:nexus@localhost:5432/postgres';
 
 function migrationsHash(): string {
   const h = createHash('sha256');
-  for (const f of readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort()) {
+  for (const f of readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
     h.update(f).update(readFileSync(path.join(MIGRATIONS_DIR, f)));
   }
   return h.digest('hex').slice(0, 10);
 }
 
-export const checkoutHash = createHash('sha256').update(path.resolve(import.meta.dirname, '../..')).digest('hex').slice(0, 8);
+export const checkoutHash = createHash('sha256')
+  .update(path.resolve(import.meta.dirname, '../..'))
+  .digest('hex')
+  .slice(0, 8);
 export const templateName = () => `nexus_tpl_${checkoutHash}_${migrationsHash()}`;
 export const workerDbName = (poolId: string) => `nexus_test_${checkoutHash}_${poolId}`;
 
@@ -44,7 +50,10 @@ async function withAdmin<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
 
 export async function ensureTemplate(): Promise<string> {
   const name = templateName();
-  const exists = await withAdmin(async (c) => (await c.query('SELECT 1 FROM pg_database WHERE datname = $1', [name])).rowCount! > 0);
+  const exists = await withAdmin(
+    async (c) =>
+      (await c.query('SELECT 1 FROM pg_database WHERE datname = $1', [name])).rowCount! > 0,
+  );
   if (exists) return name;
   // Build under a temporary name, then rename: concurrent setups never see a half-migrated template.
   const building = `${name}_b${process.pid}`;
@@ -58,8 +67,12 @@ export async function ensureTemplate(): Promise<string> {
       await c.query(`DROP DATABASE IF EXISTS "${building}"`); // another process won the race
     }
     // Drop stale templates of this checkout (older migration sets).
-    const stale = await c.query(`SELECT datname FROM pg_database WHERE datname LIKE $1 AND datname <> $2`, [`nexus_tpl_${checkoutHash}_%`, name]);
-    for (const r of stale.rows as Array<{ datname: string }>) await c.query(`DROP DATABASE IF EXISTS "${r.datname}" WITH (FORCE)`);
+    const stale = await c.query(
+      `SELECT datname FROM pg_database WHERE datname LIKE $1 AND datname <> $2`,
+      [`nexus_tpl_${checkoutHash}_%`, name],
+    );
+    for (const r of stale.rows as Array<{ datname: string }>)
+      await c.query(`DROP DATABASE IF EXISTS "${r.datname}" WITH (FORCE)`);
   });
   return name;
 }

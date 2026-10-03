@@ -9,8 +9,13 @@ import type { Principal } from '../auth/principal';
  * Resolve the caller's membership in `orgId`. Non-members (and API keys bound to another org)
  * get a 404 — the existence of other tenants is never revealed.
  */
-export async function loadOrgContext(ctx: Pick<AppContext, 'db'>, principal: Principal, orgId: string): Promise<OrgContext> {
-  if (principal.apiKey && principal.apiKey.organizationId !== orgId) throw new NotFoundError('Organization');
+export async function loadOrgContext(
+  ctx: Pick<AppContext, 'db'>,
+  principal: Principal,
+  orgId: string,
+): Promise<OrgContext> {
+  if (principal.apiKey && principal.apiKey.organizationId !== orgId)
+    throw new NotFoundError('Organization');
   const [row] = await ctx.db
     .select({
       id: schema.organizations.id,
@@ -34,6 +39,10 @@ export async function loadOrgContext(ctx: Pick<AppContext, 'db'>, principal: Pri
     slug: row.slug,
     name: row.name,
     role: row.role,
-    subject: { userId: principal.userId, role: row.role, ...(principal.apiKey ? { scopes: principal.apiKey.scopes } : {}) },
+    subject: {
+      userId: principal.userId,
+      role: row.role,
+      ...(principal.apiKey ? { scopes: principal.apiKey.scopes } : {}),
+    },
   };
 }

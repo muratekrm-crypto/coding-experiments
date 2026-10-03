@@ -34,7 +34,10 @@ export const notificationTypeEnum = pgEnum('notification_type', NOTIFICATION_TYP
 export const actorTypeEnum = pgEnum('actor_type', ACTOR_TYPES);
 export const customFieldTypeEnum = pgEnum('custom_field_type', CUSTOM_FIELD_TYPES);
 export const integrationProviderEnum = pgEnum('integration_provider', INTEGRATION_PROVIDERS);
-export const webhookDeliveryStatusEnum = pgEnum('webhook_delivery_status', WEBHOOK_DELIVERY_STATUSES);
+export const webhookDeliveryStatusEnum = pgEnum(
+  'webhook_delivery_status',
+  WEBHOOK_DELIVERY_STATUSES,
+);
 export const memberRoleEnum = pgEnum('member_role', ['admin', 'member']);
 export const verificationPurposeEnum = pgEnum('verification_purpose', [
   'email_verify',
@@ -43,5 +46,9 @@ export const verificationPurposeEnum = pgEnum('verification_purpose', [
   'email_change',
 ]);
 export const emailStatusEnum = pgEnum('email_status', ['pending', 'sent', 'failed']);
-export const automationRunStatusEnum = pgEnum('automation_run_status', ['succeeded', 'failed', 'skipped']);
+export const automationRunStatusEnum = pgEnum('automation_run_status', [
+  'succeeded',
+  'failed',
+  'skipped',
+]);
 export const attachmentStatusEnum = pgEnum('attachment_status', ['pending', 'linked']);

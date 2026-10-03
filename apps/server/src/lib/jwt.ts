@@ -39,7 +39,11 @@ export class JwtService {
    * Verify signature, algorithm (HS256 only — "alg: none" and algorithm confusion are rejected),
    * issuer, audience and expiry. Returns `expired` separately so clients can refresh.
    */
-  async verifyAccessToken(token: string): Promise<{ ok: true; claims: AccessTokenClaims } | { ok: false; reason: 'expired' | 'invalid' }> {
+  async verifyAccessToken(
+    token: string,
+  ): Promise<
+    { ok: true; claims: AccessTokenClaims } | { ok: false; reason: 'expired' | 'invalid' }
+  > {
     try {
       const { payload } = await jwtVerify(token, this.key, {
         algorithms: ['HS256'],
@@ -47,7 +51,8 @@ export class JwtService {
         audience: AUDIENCE,
         currentDate: this.now(),
       });
-      if (typeof payload.sub !== 'string' || typeof payload.sid !== 'string') return { ok: false, reason: 'invalid' };
+      if (typeof payload.sub !== 'string' || typeof payload.sid !== 'string')
+        return { ok: false, reason: 'invalid' };
       return { ok: true, claims: { sub: payload.sub, sid: payload.sid } };
     } catch (err) {
       if (err instanceof errors.JWTExpired) return { ok: false, reason: 'expired' };

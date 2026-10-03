@@ -17,7 +17,13 @@ export const TOKEN_TTL_MS: Record<VerificationPurpose, number> = {
  */
 export async function issueVerificationToken(
   tx: Executor,
-  input: { userId: string | null; email: string; purpose: VerificationPurpose; payload?: Record<string, unknown>; now: Date },
+  input: {
+    userId: string | null;
+    email: string;
+    purpose: VerificationPurpose;
+    payload?: Record<string, unknown>;
+    now: Date;
+  },
 ): Promise<string> {
   if (input.userId) {
     await tx

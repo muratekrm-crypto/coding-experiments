@@ -18,7 +18,9 @@ export type ControlMessage =
   /** Close all sockets bound to this session (logout, revocation). */
   | { type: 'session_revoked'; sessionId: string }
   /** Close all sockets of this user (password reset, account deletion). */
-  | { type: 'user_revoked'; userId: string };
+  | { type: 'user_revoked'; userId: string }
+  /** Drop every subscription in this org (organization deleted). */
+  | { type: 'org_revoked'; orgId: string };
 
 export interface PublishInput {
   type: string;

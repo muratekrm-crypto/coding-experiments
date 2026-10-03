@@ -47,8 +47,12 @@ export const outboxEvents = pgTable(
   },
   (t) => [
     // Dispatcher scans undispatched events in creation order.
-    index('outbox_events_pending_idx').on(t.createdAt).where(sql`${t.dispatchedAt} IS NULL`),
-    index('outbox_events_dispatched_idx').on(t.dispatchedAt).where(sql`${t.dispatchedAt} IS NOT NULL`),
+    index('outbox_events_pending_idx')
+      .on(t.createdAt)
+      .where(sql`${t.dispatchedAt} IS NULL`),
+    index('outbox_events_dispatched_idx')
+      .on(t.dispatchedAt)
+      .where(sql`${t.dispatchedAt} IS NOT NULL`),
   ],
 );
 
@@ -72,12 +76,17 @@ export const activities = pgTable(
     teamId: uuid('team_id').references(() => teams.id, { onDelete: 'set null' }),
     action: varchar('action', { length: 64 }).notNull(),
     /** { field: { from, to } } with display-safe values only. */
-    changes: jsonb('changes').$type<Record<string, { from: unknown; to: unknown }>>().notNull().default({}),
+    changes: jsonb('changes')
+      .$type<Record<string, { from: unknown; to: unknown }>>()
+      .notNull()
+      .default({}),
     createdAt: createdAt(),
   },
   (t) => [
     index('activities_entity_idx').on(t.entityType, t.entityId, t.createdAt),
-    index('activities_project_idx').on(t.projectId, t.createdAt).where(sql`${t.projectId} IS NOT NULL`),
+    index('activities_project_idx')
+      .on(t.projectId, t.createdAt)
+      .where(sql`${t.projectId} IS NOT NULL`),
     index('activities_org_created_idx').on(t.organizationId, t.createdAt),
   ],
 );
@@ -90,7 +99,9 @@ export const auditLogs = pgTable(
   'audit_logs',
   {
     id: pk(),
-    organizationId: uuid('organization_id').references(() => organizations.id, { onDelete: 'cascade' }),
+    organizationId: uuid('organization_id').references(() => organizations.id, {
+      onDelete: 'cascade',
+    }),
     actorType: actorTypeEnum('actor_type').notNull(),
     actorUserId: uuid('actor_user_id').references(() => users.id, { onDelete: 'set null' }),
     action: varchar('action', { length: 64 }).notNull(),
@@ -124,7 +135,11 @@ export const jobFailures = pgTable(
     failedAt: tsz('failed_at').notNull().defaultNow(),
     resolvedAt: tsz('resolved_at'),
   },
-  (t) => [index('job_failures_unresolved_idx').on(t.failedAt).where(sql`${t.resolvedAt} IS NULL`)],
+  (t) => [
+    index('job_failures_unresolved_idx')
+      .on(t.failedAt)
+      .where(sql`${t.resolvedAt} IS NULL`),
+  ],
 );
 
 /** Idempotency-Key support for non-idempotent POSTs (24h window). */

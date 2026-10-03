@@ -90,7 +90,9 @@ export const workflowStates = pgTable(
   (t) => [
     uniqueIndex('workflow_states_team_name_key').on(t.teamId, sql`lower(${t.name})`),
     // One default state per team, enforced by the database.
-    uniqueIndex('workflow_states_team_default_key').on(t.teamId).where(sql`${t.isDefault}`),
+    uniqueIndex('workflow_states_team_default_key')
+      .on(t.teamId)
+      .where(sql`${t.isDefault}`),
     index('workflow_states_team_idx').on(t.teamId),
   ],
 );

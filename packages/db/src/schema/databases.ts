@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { doublePrecision, index, jsonb, pgTable, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  doublePrecision,
+  index,
+  jsonb,
+  pgTable,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import { createdAt, pk, tsz, updatedAt } from './_helpers';
 import { databasePropertyTypeEnum, databaseViewTypeEnum } from './enums';
 import { users } from './identity';
@@ -82,7 +90,9 @@ export const databaseRows = pgTable(
     archivedAt: tsz('archived_at'),
   },
   (t) => [
-    index('database_rows_db_idx').on(t.databaseId, t.position).where(sql`${t.archivedAt} IS NULL`),
+    index('database_rows_db_idx')
+      .on(t.databaseId, t.position)
+      .where(sql`${t.archivedAt} IS NULL`),
     index('database_rows_values_idx').using('gin', sql`${t.values} jsonb_path_ops`),
   ],
 );

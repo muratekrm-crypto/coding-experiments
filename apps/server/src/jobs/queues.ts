@@ -75,7 +75,11 @@ export class BullQueueClient implements QueueClient {
   private queue(name: QueueName): Queue {
     let q = this.queues.get(name);
     if (!q) {
-      q = new Queue(name, { connection: this.connection, prefix: `${this.prefix}bull`, defaultJobOptions: DEFAULT_JOB_OPTIONS });
+      q = new Queue(name, {
+        connection: this.connection,
+        prefix: `${this.prefix}bull`,
+        defaultJobOptions: DEFAULT_JOB_OPTIONS,
+      });
       q.on('error', (err) => this.logger.warn({ err, queue: name }, 'queue error'));
       this.queues.set(name, q);
     }

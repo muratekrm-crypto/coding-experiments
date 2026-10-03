@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { addDays, addMonths, compareDateOnly, isValidDateOnly, parseDateOnly, weekdayOf } from './dates';
+import {
+  addDays,
+  addMonths,
+  compareDateOnly,
+  isValidDateOnly,
+  parseDateOnly,
+  weekdayOf,
+} from './dates';
 
 /** Caps keep every rule's period inside the scan window below. */
 const MAX_INTERVAL = { daily: 365, weekly: 52, monthly: 24, yearly: 5 } as const;
@@ -30,7 +37,6 @@ export const recurrenceRuleSchema = z
     path: ['interval'],
   });
 
-
 export type RecurrenceRule = z.infer<typeof recurrenceRuleSchema>;
 
 const MAX_SCAN_DAYS = 366 * 8;
@@ -51,7 +57,8 @@ function matches(rule: RecurrenceRule, date: string): boolean {
   switch (rule.frequency) {
     case 'daily': {
       const days = Math.round(
-        (Date.UTC(d.year, d.month - 1, d.day) - Date.UTC(anchor.year, anchor.month - 1, anchor.day)) /
+        (Date.UTC(d.year, d.month - 1, d.day) -
+          Date.UTC(anchor.year, anchor.month - 1, anchor.day)) /
           86_400_000,
       );
       return days % rule.interval === 0;

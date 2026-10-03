@@ -36,7 +36,11 @@ export function createMetrics(service: string, collectDefaults = true): Metrics 
       labelNames: ['method', 'route', 'status'],
       registers: [registry],
     }),
-    wsConnections: new Gauge({ name: 'nexus_ws_connections', help: 'Open WebSocket connections', registers: [registry] }),
+    wsConnections: new Gauge({
+      name: 'nexus_ws_connections',
+      help: 'Open WebSocket connections',
+      registers: [registry],
+    }),
     wsMessagesTotal: new Counter({
       name: 'nexus_ws_messages_total',
       help: 'WebSocket messages',
@@ -56,8 +60,17 @@ export function createMetrics(service: string, collectDefaults = true): Metrics 
       buckets: [0.01, 0.05, 0.1, 0.5, 1, 5, 15, 60],
       registers: [registry],
     }),
-    outboxLag: new Gauge({ name: 'nexus_outbox_pending', help: 'Undispatched outbox events', registers: [registry] }),
-    dbPool: new Gauge({ name: 'nexus_db_pool_clients', help: 'Postgres pool clients', labelNames: ['state'], registers: [registry] }),
+    outboxLag: new Gauge({
+      name: 'nexus_outbox_pending',
+      help: 'Undispatched outbox events',
+      registers: [registry],
+    }),
+    dbPool: new Gauge({
+      name: 'nexus_db_pool_clients',
+      help: 'Postgres pool clients',
+      labelNames: ['state'],
+      registers: [registry],
+    }),
     rateLimitedTotal: new Counter({
       name: 'nexus_rate_limited_total',
       help: 'Requests rejected by rate limiting',

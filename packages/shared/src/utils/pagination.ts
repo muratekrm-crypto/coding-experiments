@@ -59,6 +59,9 @@ export function toPage<T>(rows: T[], limit: number, cursorOf: (row: T) => Cursor
   const last = data[data.length - 1];
   return {
     data,
-    pageInfo: { hasMore, nextCursor: hasMore && last !== undefined ? encodeCursor(cursorOf(last)) : null },
+    pageInfo: {
+      hasMore,
+      nextCursor: hasMore && last !== undefined ? encodeCursor(cursorOf(last)) : null,
+    },
   };
 }

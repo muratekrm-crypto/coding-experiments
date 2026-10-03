@@ -1,11 +1,17 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { z, type ZodType } from 'zod';
+import { type z, type ZodType } from 'zod';
 import type { OrgRole } from '@nexus/shared';
 import type { Subject } from '@nexus/shared/authz';
 import type { AppContext } from '../context';
 import type { RequestMeta } from '../events/audit';
 import type { EventActor } from '../events/outbox';
-import { AuthenticationError, ForbiddenError, RateLimitError, ValidationError, type FieldIssue } from '../lib/errors';
+import {
+  AuthenticationError,
+  ForbiddenError,
+  RateLimitError,
+  ValidationError,
+  type FieldIssue,
+} from '../lib/errors';
 import type { RateLimitRule } from '../lib/rate-limit';
 import { loadOrgContext } from '../authz/org-context';
 import type { Principal } from '../auth/principal';
@@ -86,7 +92,12 @@ interface BaseSpec<P, Q, B, R extends ResponseMap> {
   consumes?: string;
 }
 
-export type RouteSpec<P = ZodType | undefined, Q = ZodType | undefined, B = ZodType | undefined, R extends ResponseMap = ResponseMap> =
+export type RouteSpec<
+  P = ZodType | undefined,
+  Q = ZodType | undefined,
+  B = ZodType | undefined,
+  R extends ResponseMap = ResponseMap,
+> =
   | (BaseSpec<P, Q, B, R> & {
       auth: 'none' | 'optional';
       org?: false;
@@ -127,20 +138,31 @@ function issuesOf(error: z.ZodError, location: string): FieldIssue[] {
   }));
 }
 
-function parsePart<T extends ZodType | undefined>(schema: T, value: unknown, location: string): Infer<T> {
+function parsePart<T extends ZodType | undefined>(
+  schema: T,
+  value: unknown,
+  location: string,
+): Infer<T> {
   if (!schema) return undefined as Infer<T>;
   const result = schema.safeParse(value ?? (location === 'body' ? undefined : {}));
-  if (!result.success) throw new ValidationError(`Invalid request ${location}`, issuesOf(result.error, location));
+  if (!result.success)
+    throw new ValidationError(`Invalid request ${location}`, issuesOf(result.error, location));
   return result.data as Infer<T>;
 }
 
 export function requestMeta(req: FastifyRequest): RequestMeta {
   const ua = req.headers['user-agent'];
-  return { ip: req.ip ?? null, userAgent: typeof ua === 'string' ? ua.slice(0, 512) : null, requestId: String(req.id) };
+  return {
+    ip: req.ip ?? null,
+    userAgent: typeof ua === 'string' ? ua.slice(0, 512) : null,
+    requestId: String(req.id),
+  };
 }
 
 export function actorOf(principal: Principal): EventActor {
-  return principal.apiKey ? { type: 'api_key', id: principal.userId } : { type: 'user', id: principal.userId };
+  return principal.apiKey
+    ? { type: 'api_key', id: principal.userId }
+    : { type: 'user', id: principal.userId };
 }
 
 function successStatus(response: ResponseMap): number {
@@ -148,7 +170,12 @@ function successStatus(response: ResponseMap): number {
   return 204;
 }
 
-async function applyRateLimit(ctx: AppContext, spec: RateLimitSpec, args: HandlerArgs<unknown, unknown, unknown>, orgId?: string) {
+async function applyRateLimit(
+  ctx: AppContext,
+  spec: RateLimitSpec,
+  args: HandlerArgs<unknown, unknown, unknown>,
+  orgId?: string,
+) {
   let subject: string;
   if ('key' in spec) subject = spec.key(args);
   else if (spec.by === 'ip') subject = args.meta.ip ?? 'unknown';
@@ -186,16 +213,31 @@ export function registerRoute(app: FastifyInstance, ctx: AppContext, spec: AnyRo
       const query = parsePart(spec.query, req.query, 'query');
       const body = parsePart(spec.body, req.body, 'body');
 
-      const args: HandlerArgs<unknown, unknown, unknown> = { ctx, req, reply, params, query, body, principal, meta };
+      const args: HandlerArgs<unknown, unknown, unknown> = {
+        ctx,
+        req,
+        reply,
+        params,
+        query,
+        body,
+        principal,
+        meta,
+      };
 
       let orgId: string | undefined;
       if (spec.auth === 'required' && spec.org) {
         orgId = (params as { orgId?: string } | undefined)?.orgId;
         if (!orgId) throw new Error(`Route ${spec.url} is org-scoped but has no orgId param`);
-        if (principal!.apiKey && spec.allowApiKey === false) throw new ForbiddenError('This endpoint does not accept API keys');
-        (args as OrgArgs<unknown, unknown, unknown>).org = await loadOrgContext(ctx, principal!, orgId);
+        if (principal!.apiKey && spec.allowApiKey === false)
+          throw new ForbiddenError('This endpoint does not accept API keys');
+        (args as OrgArgs<unknown, unknown, unknown>).org = await loadOrgContext(
+          ctx,
+          principal!,
+          orgId,
+        );
       }
-      if (spec.auth === 'required') (args as AuthedArgs<unknown, unknown, unknown>).actor = actorOf(principal!);
+      if (spec.auth === 'required')
+        (args as AuthedArgs<unknown, unknown, unknown>).actor = actorOf(principal!);
 
       for (const rl of spec.rateLimit ?? []) await applyRateLimit(ctx, rl, args, orgId);
 
@@ -212,8 +254,14 @@ export function registerRoute(app: FastifyInstance, ctx: AppContext, spec: AnyRo
       if (!ctx.env.isProd) {
         const check = schema.safeParse(result);
         if (!check.success) {
-          req.log.error({ issues: check.error.issues.slice(0, 10), url: spec.url }, 'response failed contract validation');
-          if (ctx.env.isTest) throw new Error(`Response contract violation on ${spec.method} ${spec.url}: ${check.error.message}`);
+          req.log.error(
+            { issues: check.error.issues.slice(0, 10), url: spec.url },
+            'response failed contract validation',
+          );
+          if (ctx.env.isTest)
+            throw new Error(
+              `Response contract violation on ${spec.method} ${spec.url}: ${check.error.message}`,
+            );
         }
       }
       reply.code(status);

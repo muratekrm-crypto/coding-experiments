@@ -2,7 +2,10 @@ import type { DomainEventType } from '@nexus/shared';
 import type { Causation } from '@nexus/shared/automation';
 import { schema, uuidv7, type Executor } from '@nexus/db';
 
-export type EventActor = { type: 'user' | 'system' | 'automation' | 'api_key' | 'integration'; id: string | null };
+export type EventActor = {
+  type: 'user' | 'system' | 'automation' | 'api_key' | 'integration';
+  id: string | null;
+};
 
 export interface DomainEventInput {
   organizationId: string;
@@ -29,7 +32,9 @@ export async function emitDomainEvent(tx: Executor, input: DomainEventInput): Pr
     aggregateId: input.aggregateId,
     actor: input.actor,
     payload: input.payload,
-    causation: input.causation ? { depth: input.causation.depth, automationIds: [...input.causation.automationIds] } : null,
+    causation: input.causation
+      ? { depth: input.causation.depth, automationIds: [...input.causation.automationIds] }
+      : null,
   });
   return id;
 }

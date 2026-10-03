@@ -73,7 +73,8 @@ export function isPrivateAddress(ip: string): boolean {
   return true; // not an IP at all: treat as unsafe
 }
 
-const BLOCKED_HOSTNAMES = /^(localhost|localhost\.localdomain|.*\.localhost|.*\.local|.*\.internal|metadata\.google\.internal)$/i;
+const BLOCKED_HOSTNAMES =
+  /^(localhost|localhost\.localdomain|.*\.localhost|.*\.local|.*\.internal|metadata\.google\.internal)$/i;
 
 export interface OutboundUrlPolicy {
   allowPrivate: boolean;
@@ -88,18 +89,24 @@ export function validateOutboundUrl(raw: string, policy: OutboundUrlPolicy): URL
     throw new UnsafeUrlError('Invalid URL');
   }
   if (url.protocol !== 'https:' && !(policy.allowHttp && url.protocol === 'http:')) {
-    throw new UnsafeUrlError(policy.allowHttp ? 'URL must use http or https' : 'URL must use https');
+    throw new UnsafeUrlError(
+      policy.allowHttp ? 'URL must use http or https' : 'URL must use https',
+    );
   }
-  if (url.username || url.password) throw new UnsafeUrlError('URLs with embedded credentials are not allowed');
+  if (url.username || url.password)
+    throw new UnsafeUrlError('URLs with embedded credentials are not allowed');
   if (url.port && !['80', '443', '8080', '8443'].includes(url.port) && !policy.allowPrivate) {
     throw new UnsafeUrlError('Only ports 80, 443, 8080 and 8443 are allowed');
   }
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (!policy.allowPrivate) {
-    if (BLOCKED_HOSTNAMES.test(host)) throw new UnsafeUrlError('Internal hostnames are not allowed');
-    if (isIP(host) && isPrivateAddress(host)) throw new UnsafeUrlError('Private network addresses are not allowed');
+    if (BLOCKED_HOSTNAMES.test(host))
+      throw new UnsafeUrlError('Internal hostnames are not allowed');
+    if (isIP(host) && isPrivateAddress(host))
+      throw new UnsafeUrlError('Private network addresses are not allowed');
     // Decimal / octal / hex encoded IPv4 literals ("http://2130706433/")
-    if (/^(0x[0-9a-f]+|\d+)$/i.test(host)) throw new UnsafeUrlError('Numeric host encodings are not allowed');
+    if (/^(0x[0-9a-f]+|\d+)$/i.test(host))
+      throw new UnsafeUrlError('Numeric host encodings are not allowed');
   }
   return url;
 }
@@ -112,9 +119,15 @@ export function createSafeDispatcher(policy: OutboundUrlPolicy, timeoutMs = 10_0
       lookup: (hostname, options, callback) => {
         lookup(hostname, { all: true })
           .then((addresses) => {
-            const allowed = policy.allowPrivate ? addresses : addresses.filter((a) => !isPrivateAddress(a.address));
+            const allowed = policy.allowPrivate
+              ? addresses
+              : addresses.filter((a) => !isPrivateAddress(a.address));
             if (allowed.length === 0) {
-              callback(new UnsafeUrlError(`Refusing to connect to private address for ${hostname}`), '', 4);
+              callback(
+                new UnsafeUrlError(`Refusing to connect to private address for ${hostname}`),
+                '',
+                4,
+              );
               return;
             }
             if ((options as { all?: boolean }).all) {

@@ -46,8 +46,13 @@ export const projects = pgTable(
   (t) => [
     index('projects_org_updated_idx').on(t.organizationId, t.updatedAt),
     index('projects_lead_idx').on(t.leadId),
-    index('projects_org_target_idx').on(t.organizationId, t.targetDate).where(sql`${t.targetDate} IS NOT NULL`),
-    check('projects_dates_order', sql`${t.startDate} IS NULL OR ${t.targetDate} IS NULL OR ${t.startDate} <= ${t.targetDate}`),
+    index('projects_org_target_idx')
+      .on(t.organizationId, t.targetDate)
+      .where(sql`${t.targetDate} IS NOT NULL`),
+    check(
+      'projects_dates_order',
+      sql`${t.startDate} IS NULL OR ${t.targetDate} IS NULL OR ${t.startDate} <= ${t.targetDate}`,
+    ),
   ],
 );
 

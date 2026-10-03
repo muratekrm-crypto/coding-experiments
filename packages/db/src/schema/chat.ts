@@ -46,7 +46,9 @@ export const channels = pgTable(
     uniqueIndex('channels_org_name_key')
       .on(t.organizationId, sql`lower(${t.name})`)
       .where(sql`${t.type} IN ('public', 'private') AND ${t.archivedAt} IS NULL`),
-    uniqueIndex('channels_org_dm_key').on(t.organizationId, t.dmKey).where(sql`${t.dmKey} IS NOT NULL`),
+    uniqueIndex('channels_org_dm_key')
+      .on(t.organizationId, t.dmKey)
+      .where(sql`${t.dmKey} IS NOT NULL`),
     index('channels_org_type_idx').on(t.organizationId, t.type),
     check('channels_named', sql`${t.type} NOT IN ('public', 'private') OR ${t.name} IS NOT NULL`),
     check('channels_dm_key', sql`${t.type} NOT IN ('dm', 'group_dm') OR ${t.dmKey} IS NOT NULL`),
@@ -91,7 +93,10 @@ export const messages = pgTable(
     seq: bigint('seq', { mode: 'number' }).notNull(),
     authorId: uuid('author_id').references(() => users.id, { onDelete: 'set null' }),
     body: text('body').notNull(),
-    mentionedUserIds: uuid('mentioned_user_ids').array().notNull().default(sql`'{}'::uuid[]`),
+    mentionedUserIds: uuid('mentioned_user_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     threadRootId: uuid('thread_root_id'),
     replyCount: integer('reply_count').notNull().default(0),
     lastReplyAt: tsz('last_reply_at'),
@@ -107,11 +112,19 @@ export const messages = pgTable(
     ),
   },
   (t) => [
-    foreignKey({ columns: [t.threadRootId], foreignColumns: [t.id], name: 'messages_thread_root_fk' }).onDelete('cascade'),
+    foreignKey({
+      columns: [t.threadRootId],
+      foreignColumns: [t.id],
+      name: 'messages_thread_root_fk',
+    }).onDelete('cascade'),
     // History pagination (keyset on seq) — also guarantees seq uniqueness per channel.
     uniqueIndex('messages_channel_seq_key').on(t.channelId, t.seq),
-    index('messages_thread_idx').on(t.threadRootId, t.createdAt).where(sql`${t.threadRootId} IS NOT NULL`),
-    index('messages_pinned_idx').on(t.channelId).where(sql`${t.pinnedAt} IS NOT NULL`),
+    index('messages_thread_idx')
+      .on(t.threadRootId, t.createdAt)
+      .where(sql`${t.threadRootId} IS NOT NULL`),
+    index('messages_pinned_idx')
+      .on(t.channelId)
+      .where(sql`${t.pinnedAt} IS NOT NULL`),
     index('messages_author_idx').on(t.authorId),
     index('messages_search_idx').using('gin', t.searchVector),
   ],

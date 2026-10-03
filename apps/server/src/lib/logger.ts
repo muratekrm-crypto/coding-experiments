@@ -3,7 +3,11 @@ import { PINO_REDACT_PATHS, redactString } from './redact';
 
 export type { Logger };
 
-export function loggerOptions(opts: { level: string; pretty: boolean; service: string }): LoggerOptions {
+export function loggerOptions(opts: {
+  level: string;
+  pretty: boolean;
+  service: string;
+}): LoggerOptions {
   return {
     level: opts.level,
     base: { service: opts.service, pid: process.pid },
@@ -13,14 +17,24 @@ export function loggerOptions(opts: { level: string; pretty: boolean; service: s
       err: pino.stdSerializers.err,
       req(req: { method?: string; url?: string; id?: string; ip?: string }) {
         // Query strings may carry one-time tokens (e.g. WebSocket tickets): scrub them.
-        return { method: req.method, url: req.url ? scrubUrl(req.url) : undefined, id: req.id, ip: req.ip };
+        return {
+          method: req.method,
+          url: req.url ? scrubUrl(req.url) : undefined,
+          id: req.id,
+          ip: req.ip,
+        };
       },
       res(res: { statusCode?: number }) {
         return { statusCode: res.statusCode };
       },
     },
     ...(opts.pretty
-      ? { transport: { target: 'pino-pretty', options: { colorize: true, translateTime: 'HH:MM:ss.l', ignore: 'pid,hostname' } } }
+      ? {
+          transport: {
+            target: 'pino-pretty',
+            options: { colorize: true, translateTime: 'HH:MM:ss.l', ignore: 'pid,hostname' },
+          },
+        }
       : {}),
   };
 }

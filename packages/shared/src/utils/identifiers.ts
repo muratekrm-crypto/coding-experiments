@@ -1,6 +1,8 @@
 import { LIMITS } from '../domain/constants';
 
-export const TEAM_KEY_RE = new RegExp(`^[A-Z][A-Z0-9]{${LIMITS.teamKeyMin - 1},${LIMITS.teamKeyMax - 1}}$`);
+export const TEAM_KEY_RE = new RegExp(
+  `^[A-Z][A-Z0-9]{${LIMITS.teamKeyMin - 1},${LIMITS.teamKeyMax - 1}}$`,
+);
 const ISSUE_IDENTIFIER_RE = new RegExp(
   `^([A-Za-z][A-Za-z0-9]{${LIMITS.teamKeyMin - 1},${LIMITS.teamKeyMax - 1}})-(\\d{1,9})$`,
 );

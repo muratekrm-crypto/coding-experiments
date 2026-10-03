@@ -1,4 +1,13 @@
-import { boolean, index, integer, jsonb, pgTable, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import type { AutomationRule } from '@nexus/shared/automation';
 import { createdAt, pk, tsz, updatedAt } from './_helpers';
 import { automationRunStatusEnum } from './enums';

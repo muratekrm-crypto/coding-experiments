@@ -85,7 +85,14 @@ export async function createSession(
     })
     .returning({ id: schema.sessions.id });
   const refreshToken = randomToken(32);
-  await tx.insert(schema.refreshTokens).values({ sessionId: session!.id, tokenHash: sha256Hex(refreshToken), expiresAt, createdAt: now });
+  await tx
+    .insert(schema.refreshTokens)
+    .values({
+      sessionId: session!.id,
+      tokenHash: sha256Hex(refreshToken),
+      expiresAt,
+      createdAt: now,
+    });
   const access = await ctx.jwt.signAccessToken({ sub: userId, sid: session!.id });
   return {
     sessionId: session!.id,
@@ -107,67 +114,75 @@ export async function rotateRefreshToken(
   meta: RequestMeta,
 ): Promise<RefreshOutcome> {
   const now = ctx.clock.now();
-  const outcome = await ctx.db.transaction(async (tx): Promise<RefreshOutcome & { revokeSessionId?: string }> => {
-    // Row lock serializes concurrent refreshes of the same token.
-    const [row] = await tx
-      .select({ token: schema.refreshTokens, session: schema.sessions })
-      .from(schema.refreshTokens)
-      .innerJoin(schema.sessions, eq(schema.sessions.id, schema.refreshTokens.sessionId))
-      .where(eq(schema.refreshTokens.tokenHash, sha256Hex(rawToken)))
-      .for('update', { of: schema.refreshTokens })
-      .limit(1);
-    if (!row) return { ok: false, reason: 'invalid' };
-    const { token, session } = row;
-    if (session.revokedAt) return { ok: false, reason: 'revoked' };
-    if (session.expiresAt <= now || token.expiresAt <= now) return { ok: false, reason: 'expired' };
+  const outcome = await ctx.db.transaction(
+    async (tx): Promise<RefreshOutcome & { revokeSessionId?: string }> => {
+      // Row lock serializes concurrent refreshes of the same token.
+      const [row] = await tx
+        .select({ token: schema.refreshTokens, session: schema.sessions })
+        .from(schema.refreshTokens)
+        .innerJoin(schema.sessions, eq(schema.sessions.id, schema.refreshTokens.sessionId))
+        .where(eq(schema.refreshTokens.tokenHash, sha256Hex(rawToken)))
+        .for('update', { of: schema.refreshTokens })
+        .limit(1);
+      if (!row) return { ok: false, reason: 'invalid' };
+      const { token, session } = row;
+      if (session.revokedAt) return { ok: false, reason: 'revoked' };
+      if (session.expiresAt <= now || token.expiresAt <= now)
+        return { ok: false, reason: 'expired' };
 
-    if (token.usedAt && now.getTime() - token.usedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
+      if (token.usedAt && now.getTime() - token.usedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
+        await tx
+          .update(schema.sessions)
+          .set({ revokedAt: now, revokedReason: 'refresh_token_reuse' })
+          .where(eq(schema.sessions.id, session.id));
+        await recordAudit(tx, {
+          organizationId: null,
+          actor: { type: 'system', id: null },
+          action: 'auth.refresh_reuse_detected',
+          targetType: 'session',
+          targetId: session.id,
+          metadata: { userId: session.userId },
+          request: meta,
+        });
+        return { ok: false, reason: 'reuse_detected', revokeSessionId: session.id };
+      }
+
+      const newExpiry = sessionExpiry(session.createdAt, now, session.rememberMe);
+      const newRaw = randomToken(32);
+      const [replacement] = await tx
+        .insert(schema.refreshTokens)
+        .values({
+          sessionId: session.id,
+          tokenHash: sha256Hex(newRaw),
+          expiresAt: newExpiry,
+          createdAt: now,
+        })
+        .returning({ id: schema.refreshTokens.id });
+      if (!token.usedAt) {
+        await tx
+          .update(schema.refreshTokens)
+          .set({ usedAt: now, replacedById: replacement!.id })
+          .where(eq(schema.refreshTokens.id, token.id));
+      }
       await tx
         .update(schema.sessions)
-        .set({ revokedAt: now, revokedReason: 'refresh_token_reuse' })
+        .set({ expiresAt: newExpiry, lastUsedAt: now, ipAddress: meta.ip ?? session.ipAddress })
         .where(eq(schema.sessions.id, session.id));
-      await recordAudit(tx, {
-        organizationId: null,
-        actor: { type: 'system', id: null },
-        action: 'auth.refresh_reuse_detected',
-        targetType: 'session',
-        targetId: session.id,
-        metadata: { userId: session.userId },
-        request: meta,
-      });
-      return { ok: false, reason: 'reuse_detected', revokeSessionId: session.id };
-    }
-
-    const newExpiry = sessionExpiry(session.createdAt, now, session.rememberMe);
-    const newRaw = randomToken(32);
-    const [replacement] = await tx
-      .insert(schema.refreshTokens)
-      .values({ sessionId: session.id, tokenHash: sha256Hex(newRaw), expiresAt: newExpiry, createdAt: now })
-      .returning({ id: schema.refreshTokens.id });
-    if (!token.usedAt) {
-      await tx
-        .update(schema.refreshTokens)
-        .set({ usedAt: now, replacedById: replacement!.id })
-        .where(eq(schema.refreshTokens.id, token.id));
-    }
-    await tx
-      .update(schema.sessions)
-      .set({ expiresAt: newExpiry, lastUsedAt: now, ipAddress: meta.ip ?? session.ipAddress })
-      .where(eq(schema.sessions.id, session.id));
-    const access = await ctx.jwt.signAccessToken({ sub: session.userId, sid: session.id });
-    return {
-      ok: true,
-      userId: session.userId,
-      tokens: {
-        sessionId: session.id,
-        accessToken: access.token,
-        accessTokenExpiresAt: access.expiresAt,
-        refreshToken: newRaw,
-        sessionExpiresAt: newExpiry,
-        rememberMe: session.rememberMe,
-      },
-    };
-  });
+      const access = await ctx.jwt.signAccessToken({ sub: session.userId, sid: session.id });
+      return {
+        ok: true,
+        userId: session.userId,
+        tokens: {
+          sessionId: session.id,
+          accessToken: access.token,
+          accessTokenExpiresAt: access.expiresAt,
+          refreshToken: newRaw,
+          sessionExpiresAt: newExpiry,
+          rememberMe: session.rememberMe,
+        },
+      };
+    },
+  );
   if (!outcome.ok && outcome.revokeSessionId) {
     await ctx.realtime.control({ type: 'session_revoked', sessionId: outcome.revokeSessionId });
   }
@@ -183,7 +198,13 @@ export async function revokeSession(
   const rows = await ctx.db
     .update(schema.sessions)
     .set({ revokedAt: ctx.clock.now(), revokedReason: reason })
-    .where(and(eq(schema.sessions.id, sessionId), eq(schema.sessions.userId, userId), isNull(schema.sessions.revokedAt)))
+    .where(
+      and(
+        eq(schema.sessions.id, sessionId),
+        eq(schema.sessions.userId, userId),
+        isNull(schema.sessions.revokedAt),
+      ),
+    )
     .returning({ id: schema.sessions.id });
   if (rows.length > 0) await ctx.realtime.control({ type: 'session_revoked', sessionId });
   return rows.length > 0;

@@ -32,22 +32,26 @@ export const INITIAL_STATE_TYPES: readonly WorkflowStateType[] = ['backlog', 'un
 export function validateWorkflow(states: readonly WorkflowStateInput[]): WorkflowViolation[] {
   const violations: WorkflowViolation[] = [];
   if (states.length === 0) return [{ code: 'empty' }];
-  if (states.length > MAX_WORKFLOW_STATES) violations.push({ code: 'too_many_states', max: MAX_WORKFLOW_STATES });
+  if (states.length > MAX_WORKFLOW_STATES)
+    violations.push({ code: 'too_many_states', max: MAX_WORKFLOW_STATES });
 
   const types = new Set(states.map((s) => s.type));
-  if (!types.has('backlog') && !types.has('unstarted')) violations.push({ code: 'missing_group', group: 'initial' });
+  if (!types.has('backlog') && !types.has('unstarted'))
+    violations.push({ code: 'missing_group', group: 'initial' });
   if (!types.has('started')) violations.push({ code: 'missing_group', group: 'started' });
   if (!types.has('completed')) violations.push({ code: 'missing_group', group: 'completed' });
   if (!types.has('canceled')) violations.push({ code: 'missing_group', group: 'canceled' });
 
   const defaults = states.filter((s) => s.isDefault);
   if (defaults.length !== 1) violations.push({ code: 'default_count', count: defaults.length });
-  else if (!INITIAL_STATE_TYPES.includes(defaults[0]!.type)) violations.push({ code: 'default_not_initial' });
+  else if (!INITIAL_STATE_TYPES.includes(defaults[0]!.type))
+    violations.push({ code: 'default_not_initial' });
 
   const seen = new Set<string>();
   for (const s of states) {
     const name = s.name.trim();
-    if (name.length === 0 || name.length > 40) violations.push({ code: 'invalid_name', name: s.name });
+    if (name.length === 0 || name.length > 40)
+      violations.push({ code: 'invalid_name', name: s.name });
     const key = name.toLocaleLowerCase();
     if (seen.has(key)) violations.push({ code: 'duplicate_name', name });
     seen.add(key);
@@ -65,11 +69,14 @@ const GROUP_ORDER: Record<WorkflowStateType, number> = {
   canceled: 4,
 };
 
-export function sortWorkflowStates<T extends Pick<WorkflowStateInput, 'type' | 'position' | 'name'>>(
-  states: readonly T[],
-): T[] {
+export function sortWorkflowStates<
+  T extends Pick<WorkflowStateInput, 'type' | 'position' | 'name'>,
+>(states: readonly T[]): T[] {
   return [...states].sort(
-    (a, b) => GROUP_ORDER[a.type] - GROUP_ORDER[b.type] || a.position - b.position || a.name.localeCompare(b.name),
+    (a, b) =>
+      GROUP_ORDER[a.type] - GROUP_ORDER[b.type] ||
+      a.position - b.position ||
+      a.name.localeCompare(b.name),
   );
 }
 

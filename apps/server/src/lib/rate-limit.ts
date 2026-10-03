@@ -89,7 +89,12 @@ export class RedisRateLimiter implements RateLimiter {
         String(cost),
         String(rule.windowMs),
       )) as [number, number];
-      return { allowed: count <= rule.limit, remaining: Math.max(0, rule.limit - count), resetMs: ttl, limit: rule.limit };
+      return {
+        allowed: count <= rule.limit,
+        remaining: Math.max(0, rule.limit - count),
+        resetMs: ttl,
+        limit: rule.limit,
+      };
     } catch (err) {
       this.onError(err);
       return this.fallback.consume(rule, subject, cost);

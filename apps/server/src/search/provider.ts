@@ -7,7 +7,15 @@
  * Authorization is NOT delegated to the engine: callers pass the set of team / space / channel
  * ids the viewer may read, and providers must filter on them.
  */
-export const SEARCH_ENTITY_TYPES = ['issue', 'project', 'document', 'team', 'user', 'channel', 'message'] as const;
+export const SEARCH_ENTITY_TYPES = [
+  'issue',
+  'project',
+  'document',
+  'team',
+  'user',
+  'channel',
+  'message',
+] as const;
 export type SearchEntityType = (typeof SEARCH_ENTITY_TYPES)[number];
 
 export interface SearchScope {

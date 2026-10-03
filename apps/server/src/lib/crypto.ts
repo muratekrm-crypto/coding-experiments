@@ -1,4 +1,11 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from 'node:crypto';
 
 /** URL-safe random token with `bytes` bytes of entropy (default 32 bytes = 256 bits). */
 export function randomToken(bytes = 32): string {
@@ -31,8 +38,11 @@ export function safeEqual(a: string, b: string): boolean {
  */
 export function parseEncryptionKey(raw: string): Buffer {
   const trimmed = raw.trim();
-  const key = /^[0-9a-fA-F]{64}$/.test(trimmed) ? Buffer.from(trimmed, 'hex') : Buffer.from(trimmed, 'base64');
-  if (key.length !== 32) throw new Error('ENCRYPTION_KEY must decode to exactly 32 bytes (hex or base64)');
+  const key = /^[0-9a-fA-F]{64}$/.test(trimmed)
+    ? Buffer.from(trimmed, 'hex')
+    : Buffer.from(trimmed, 'base64');
+  if (key.length !== 32)
+    throw new Error('ENCRYPTION_KEY must decode to exactly 32 bytes (hex or base64)');
   return key;
 }
 
@@ -51,7 +61,12 @@ export class SecretBox {
     if (associatedData) cipher.setAAD(Buffer.from(associatedData));
     const ct = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
     const tag = cipher.getAuthTag();
-    return ['v1', iv.toString('base64url'), tag.toString('base64url'), ct.toString('base64url')].join(':');
+    return [
+      'v1',
+      iv.toString('base64url'),
+      tag.toString('base64url'),
+      ct.toString('base64url'),
+    ].join(':');
   }
 
   decrypt(payload: string, associatedData?: string): string {
@@ -61,6 +76,9 @@ export class SecretBox {
     const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(ivB64, 'base64url'));
     if (associatedData) decipher.setAAD(Buffer.from(associatedData));
     decipher.setAuthTag(Buffer.from(tagB64, 'base64url'));
-    return Buffer.concat([decipher.update(Buffer.from(ctB64, 'base64url')), decipher.final()]).toString('utf8');
+    return Buffer.concat([
+      decipher.update(Buffer.from(ctB64, 'base64url')),
+      decipher.final(),
+    ]).toString('utf8');
   }
 }

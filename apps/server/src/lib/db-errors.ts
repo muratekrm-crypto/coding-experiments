@@ -10,7 +10,12 @@ function pgErrorOf(err: unknown): PgError | null {
   let cur: unknown = err;
   // Drizzle wraps driver errors; walk the cause chain.
   for (let i = 0; i < 4 && cur; i++) {
-    if (typeof cur === 'object' && cur !== null && typeof (cur as PgError).code === 'string' && /^[0-9A-Z]{5}$/.test((cur as PgError).code!)) {
+    if (
+      typeof cur === 'object' &&
+      cur !== null &&
+      typeof (cur as PgError).code === 'string' &&
+      /^[0-9A-Z]{5}$/.test((cur as PgError).code!)
+    ) {
       return cur as PgError;
     }
     cur = (cur as { cause?: unknown }).cause;
@@ -46,7 +51,10 @@ export function mapDbError(err: unknown, messages: Record<string, string> = {}):
   const friendly = pg.constraint ? messages[pg.constraint] : undefined;
   switch (pg.code) {
     case '23505':
-      return new ConflictError(friendly ?? 'A resource with these values already exists', 'already_exists');
+      return new ConflictError(
+        friendly ?? 'A resource with these values already exists',
+        'already_exists',
+      );
     case '23503':
       return new ValidationError(friendly ?? 'A referenced resource does not exist');
     case '23514':

@@ -75,7 +75,8 @@ export async function recordAudit(executor: Executor, input: AuditInput): Promis
   await executor.insert(schema.auditLogs).values({
     organizationId: input.organizationId,
     actorType: input.actor.type,
-    actorUserId: input.actor.type === 'user' || input.actor.type === 'api_key' ? input.actor.id : null,
+    actorUserId:
+      input.actor.type === 'user' || input.actor.type === 'api_key' ? input.actor.id : null,
     action: input.action,
     targetType: input.targetType ?? null,
     targetId: input.targetId ?? null,

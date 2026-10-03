@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, index, jsonb, pgTable, text, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 import type { Locale, ThemePreference } from '@nexus/shared';
 import { createdAt, pk, tsz, updatedAt } from './_helpers';
 import { verificationPurposeEnum } from './enums';
@@ -76,7 +86,9 @@ export const sessions = pgTable(
   },
   (t) => [
     // Active-session listing per user (device management) and "log out all devices".
-    index('sessions_user_active_idx').on(t.userId).where(sql`${t.revokedAt} IS NULL`),
+    index('sessions_user_active_idx')
+      .on(t.userId)
+      .where(sql`${t.revokedAt} IS NULL`),
     // Cleanup job scans by expiry.
     index('sessions_expires_idx').on(t.expiresAt),
   ],
