@@ -3884,7 +3884,7 @@
     if (pl.snow) return { f: ['#dfe7ee', '#d2dce6', '#e8eef2', '#c9d4de'], hedge: '#26302c', hedgeLit: '#5a6a68', ditch: '#9fb4c6', road: '#b8c2cc' };
     if (pl.ground === 'mountain') return { f: ['#9a8a5a', '#8a8450', '#a8956a', '#7f8a52', '#b09a6a'], hedge: '#4a5636', hedgeLit: '#93a06a', ditch: '#c9b88a', road: '#d6c49a' };
     if (pl.night) return { f: ['#26362a', '#2c3d2c', '#223226', '#30402c', '#28382f'], hedge: '#070b09', hedgeLit: mix(P.rim, '#2a3a2a', 0.55), ditch: mix(P.wTop, P.moon, 0.3), road: '#4a5248' };
-    if (pl.dawn) return { f: ['#4a4a3a', '#53503c', '#463f38', '#5a5440', '#4e4a44'], hedge: '#1e1a1e', hedgeLit: mix(P.glow, '#6a5a4a', 0.4), ditch: mix(P.hor, P.glow, 0.4), road: '#7a6a5a' };
+    if (pl.dawn) return { f: ['#4a4a3a', '#53503c', '#463f38', '#5a5440', '#4e4a44'], hedge: '#1e1a1e', hedgeLit: mix(P.glow, '#6a5a4a', 0.4), ditch: mix(mix(P.hor, P.glow, 0.3), '#4a4a3a', 0.45), road: '#7a6a5a' };
     return { f: ['#5f7a3e', '#6d8646', '#7f8d4c', '#a39656', '#6b5c42', '#58743c'], hedge: '#26331f', hedgeLit: '#8a9a5a', ditch: mix(P.low, '#ffffff', 0.25), road: '#b6aa86' };
   }
   function abHedgeRow(c, pl, xs, y, s, hgt, cols, R, lit) {
@@ -3913,7 +3913,7 @@
   }
   /* a farm building (gable to camera) at ground point */
   function abHouse(c, pl, x, y, s, R, cols, roof, wall) {
-    var w = (9 + R() * 8) * s, h = (5 + R() * 2) * s, rh = (4 + R() * 2) * s, lxs = pl.lx > 0 ? 1 : -1;
+    var w = (7 + R() * 6) * s, h = (4 + R() * 1.5) * s, rh = (3.5 + R() * 2) * s, lxs = pl.lx > 0 ? 1 : -1;
     c.fillStyle = wall; c.fillRect(x - w / 2, y - h, w, h);
     c.fillStyle = mix(wall, '#000000', 0.35); c.fillRect(lxs > 0 ? x - w / 2 : x + w * 0.1, y - h, w * 0.4, h);
     c.fillStyle = roof; c.beginPath(); c.moveTo(x - w / 2 - s * 0.6, y - h); c.lineTo(x - w * 0.3, y - h - rh); c.lineTo(x + w * 0.3, y - h - rh); c.lineTo(x + w / 2 + s * 0.6, y - h); c.closePath(); c.fill();
@@ -3955,8 +3955,8 @@
   function abTree(c, x, y, h, kind, dark, lit, lx, R) {
     var i;
     if (kind === 'poplar') {
-      c.fillStyle = dark; c.beginPath(); c.ellipse(x, y - h * 0.55, h * 0.13, h * 0.5, 0, 0, TAU); c.fill();
-      c.fillStyle = lit; c.beginPath(); c.ellipse(x + lx * h * 0.04, y - h * 0.62, h * 0.06, h * 0.36, 0, 0, TAU); c.fill();
+      c.fillStyle = dark; c.beginPath(); c.ellipse(x, y - h * 0.52, h * 0.085, h * 0.48, 0, 0, TAU); c.fill();
+      c.fillStyle = lit; c.beginPath(); c.ellipse(x + lx * h * 0.03, y - h * 0.6, h * 0.035, h * 0.32, 0, 0, TAU); c.fill();
       return;
     }
     if (kind === 'pine') {
@@ -4027,8 +4027,9 @@
       } else if (!mtn) {
         c.strokeStyle = rgba(mix(cols.ditch, P.haze, hz * 0.5), 0.8); c.lineWidth = Math.max(0.6, Math.min(3, 1.2 * sa));
         c.beginPath(); c.moveTo(XL, ya); c.lineTo(XR, ya); c.stroke();
-        if (pl.ground === 'fields' && !pl.snow && R() < 0.4 && sa > 0.5 && sa < 2.6) {
-          for (var xp = XL + R() * 40; xp < XR; xp += 9 * sa * (1 + R() * 0.6)) abTree(c, xp, ya, 20 * sa, 'poplar', mix(cols.hedge, P.haze, hz), mix(lit, P.haze, hz), pl.lx, R);
+        if (pl.ground === 'fields' && !pl.snow && R() < 0.3 && sa > 0.4 && sa < 1.5) {
+          var px0 = 640 + (R() - 0.5) * 1400, plen = (200 + R() * 500) * sa;
+          for (var xp = px0; xp < px0 + plen; xp += 11 * sa * (1 + R() * 0.8)) abTree(c, xp, ya, 19 * sa, 'poplar', mix(cols.hedge, P.haze, hz), mix(lit, P.haze, hz), pl.lx, R);
         }
       } else {
         c.strokeStyle = rgba(mix('#d8c8a0', P.haze, hz), 0.6); c.lineWidth = Math.max(0.6, 1.0 * sa);
@@ -4125,7 +4126,7 @@
         c.lineTo(x1, base + 30); c.closePath(); c.clip();
         c.fillStyle = rgba(mix('#f4f2ec', P.haze, 0.3), 0.9);
         c.beginPath(); c.moveTo(x0, base - amp * 2);
-        for (x = x0; x <= x1; x += 8) c.lineTo(x, base - amp * (0.66 + 0.08 * fbm(x / 30, pl.sd + 4, 2)));
+        for (x = x0; x <= x1; x += 6) c.lineTo(x, base - amp * (0.74 + 0.1 * fbm(x / 22, pl.sd + 4, 3)));
         c.lineTo(x1, base - amp * 2); c.closePath(); c.fill();
         c.restore();
       }
@@ -4217,9 +4218,9 @@
       c.beginPath(); c.moveTo(XL, YB);
       for (x = XL; x <= XR; x += 12) c.lineTo(x, YB - 46 - 22 * fbm(x / 320, pl.sd + 31, 3) - (pl.dir > 0 ? (x - XL) : (XR - x)) * 0.025);
       c.lineTo(XR, YB); c.closePath(); c.fill();
-      c.strokeStyle = rgba(lit, pl.night ? 0.45 : 0.6); c.lineWidth = 1.2; c.beginPath();
-      for (k = 0; k < 220; k++) {
-        var gx = XL + R() * FW, gy = YB - 46 - 22 * fbm(gx / 320, pl.sd + 31, 3) - (pl.dir > 0 ? (gx - XL) : (XR - gx)) * 0.025 + 2 + R() * 4, gh = 4 + R() * 9;
+      c.strokeStyle = rgba(lit, pl.night ? 0.3 : 0.45); c.lineWidth = 1; c.beginPath();
+      for (k = 0; k < 160; k++) {
+        var gx = XL + R() * FW, gy = YB - 46 - 22 * fbm(gx / 320, pl.sd + 31, 3) - (pl.dir > 0 ? (gx - XL) : (XR - gx)) * 0.025 + 2 + R() * 4, gh = 3 + R() * 6;
         c.moveTo(gx, gy); c.quadraticCurveTo(gx + pl.lx * 2, gy - gh * 0.6, gx + pl.lx * 3 + (R() - 0.5) * 4, gy - gh);
       }
       c.stroke();
@@ -4574,15 +4575,6 @@
     }
     g.restore();
   }
-  SC.zz_pose = function (g, t, p, env) {
-    g.fillStyle = '#4a6a8a'; g.fillRect(XL, YT, FW, FH);
-    var L = { lx: 0.5, ly: -0.8, key: '#f0e2c2', dark: '#1c2229', amb: '#3a5872', rim: '#dfe4de', id: 'zz' };
-    var yaws = [0, 0.2, 0.35, 0.5], rolls = [0, -0.15, -0.3, 0.15], i, j;
-    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
-      aero(g, env, 140 + i * 320, 70 + j * 130, 200, { kind: p.kind || 'c47', yaw: yaws[i], pitch: num(p.pitch, 0), roll: rolls[j], light: L, t: 0, cache: 1 });
-      g.fillStyle = '#fff'; g.font = '12px sans-serif'; g.fillText('yaw ' + yaws[i] + ' roll ' + rolls[j], 60 + i * 320, 130 + j * 130);
-    }
-  };
 
   /* ------------------------------------------------------------------
      12. NAVAL — war at sea
