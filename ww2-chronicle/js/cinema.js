@@ -1956,7 +1956,7 @@
       if (!got && explicit) { got = leastOverlap(r, big); }
       if (!got) { plan.dropped.push(r.txt); continue; }
       placed.push(got.box);
-      var lead = !big && boxDist(got.box, r.pt) > 16;
+      var lead = !big && boxDist(got.box, r.pt) > 19;
       plan.labels.push({ box: got.box, txt: got.st.txt, font: got.st.font, track: got.st.track, col: got.st.col, shadow: got.st.shadow, kind: r.kind, order: plan.labels.length, spr: null, pt: big ? null : r.pt, lead: lead, explicit: explicit });
     }
     /* river labels slide along their river or are dropped */
