@@ -1001,7 +1001,10 @@
     if (dress === 'winter') { F.col = o.col || '#d9dee2'; F.col2 = o.col2 || '#cfd5da'; F.hat = o.hat || 'hood'; F.hatCol = F.hatCol || '#e2e6e9'; F.coat = 1; }
     if (dress === 'officer') { F.gun = o.gun || 'none'; F.hat = o.hat || 'cap'; F.pack = false; F.legs = (nat === 'us' || nat === 'uk' || nat === 'au' || nat === 'in') ? 'shoe' : 'jackboot'; F.officer = 1; }
     if (dress === 'tanker') { F.col = o.col || '#2b2b2c'; F.col2 = F.col; F.hat = o.hat || (nat === 'uk' ? 'beret' : (nat === 'su' ? 'pilot' : 'side')); F.gun = o.gun || 'none'; F.pack = false; F.legs = 'shoe'; }
-    if (dress === 'sailor') { F.col = o.col || '#1d2740'; F.col2 = F.col; F.hat = o.hat || 'sailor'; F.hatCol = F.hatCol || '#e8e6e0'; F.gun = o.gun || 'none'; F.pack = false; F.legs = 'shoe'; F.sailor = 1; }
+    if (dress === 'sailor') {
+      F.col = o.col || (nat === 'us' ? '#1d2740' : '#171d30'); F.col2 = F.col; F.hat = o.hat || (nat === 'us' ? 'sailor' : 'rncap');
+      F.hatCol = F.hatCol || (F.hat === 'sailor' ? '#e8e6e0' : (nat === 'jp' ? '#1a1a22' : '#1a2034')); F.gun = o.gun || 'none'; F.pack = false; F.legs = 'shoe'; F.sailor = nat === 'us' ? 1 : 2;
+    }
     if (dress === 'pilot') { F.col = o.col || '#4a3526'; F.col2 = o.col2 || '#3b3a35'; F.hat = o.hat || 'pilot'; F.gun = o.gun || 'none'; F.pack = false; F.legs = 'jackboot'; F.vest = nat === 'uk' || nat === 'us'; }
     if (dress === 'partisan') { F.col = o.col || '#3e3830'; F.col2 = o.col2 || '#35322c'; F.hat = o.hat || (nat === 'yu' ? 'side' : 'flatcap'); F.gun = o.gun || 'rifle'; F.pack = false; F.coat = 1; F.legs = 'jackboot'; }
     if (civ && dress === 'suit' && !o.hat && rnd(num(o.seed, 3), 5) < 0.25) { F.hat = 'none'; }
@@ -1100,6 +1103,9 @@
         smooth(p, T([-0.56, 0.3, -0.6, -0.2, -0.36, -0.64, 0.12, -0.7, 0.46, -0.5, 0.52, -0.2, 0.36, -0.26, 0.24, 0.22, 0.2, 0.46, -0.3, 0.5])); break;
       case 'sailor':
         poly(p, T([-0.44, -0.3, -0.5, -0.66, 0.46, -0.68, 0.44, -0.3])); break;
+      case 'rncap':
+        smooth(p, T([-0.44, -0.28, -0.62, -0.5, -0.5, -0.66, 0.0, -0.72, 0.54, -0.66, 0.66, -0.5, 0.46, -0.28]));
+        p2 = NP(); poly(p2, T([-0.47, -0.27, 0.48, -0.27, 0.5, -0.38, -0.49, -0.38])); break;
       case 'pilot':
         smooth(p, T([-0.52, 0.36, -0.56, -0.2, -0.36, -0.62, 0.1, -0.7, 0.46, -0.5, 0.5, -0.28, 0.36, -0.2, 0.1, 0.1, -0.1, 0.4]));
         p2 = NP(); E(p2, 0.3, -0.5, 0.18, 0.12); break;
@@ -1294,7 +1300,11 @@
       poly(bp, [b1p[0], b1p[1], b2p[0], b2p[1], b3p[0], b3p[1], b4p[0], b4p[1]]); parts.push({ p: bp, c: F.belt, s: 0.05 * u });
     }
     if (!small && F.vest) { var vp = NP(); var v1 = PT(1.1, 0.3), v2 = PT(1.9, 0.5), v3 = PT(2.1, 0.1), v4 = PT(1.2, -0.1); smooth(vp, [v1[0], v1[1], v2[0], v2[1], v3[0], v3[1], v4[0], v4[1]]); parts.push({ p: vp, c: '#b39a3a', s: 0.15 * u }); }
-    if (!small && F.sailor) { var cp = NP(); var c1 = PT(2.2, -0.34), c2 = PT(1.6, -0.62), c3 = PT(1.7, -0.2); poly(cp, [c1[0], c1[1], c2[0], c2[1], c3[0], c3[1]]); parts.push({ p: cp, c: '#2a3a5c', s: 0.08 * u }); }
+    if (!small && F.sailor) {
+      var cp = NP(); var c1 = PT(2.25, -0.3), c2 = PT(1.55, -0.66), c3 = PT(1.7, -0.18); poly(cp, [c1[0], c1[1], c2[0], c2[1], c3[0], c3[1]]); parts.push({ p: cp, c: F.sailor === 2 ? '#2f4470' : '#2a3a5c', s: 0.08 * u });
+      if (tier >= 1) { var cs = NP(); cs.moveTo(c2[0] + 0.08 * u, c2[1] - 0.02 * u); cs.lineTo(c3[0] + 0.05 * u, c3[1] - 0.05 * u); parts.push({ p: cs, fill: null, glow: null, c: '#e8e6e0', stroke: Math.max(0.6, 0.045 * u), norim: true }); }
+      if (F.sailor === 2) { var vn = NP(); var v1 = PT(2.3, 0.18), v2 = PT(1.75, 0.5), v3 = PT(2.3, 0.42); poly(vn, [v1[0], v1[1], v2[0], v2[1], v3[0], v3[1]]); parts.push({ p: vn, c: '#e8e6e0', s: 0.02 * u }); }
+    }
     /* neck + head */
     var nk = NP(); limb(nk, neck[0], neck[1], 0.17 * u, hc[0] - hdir[0] * 0.25 * u, hc[1] - hdir[1] * 0.25 * u, 0.16 * u);
     parts.push({ p: nk, c: skin, s: 0.1 * u });
@@ -1309,7 +1319,7 @@
       var HP = hatPaths(u, hc[0], hc[1], hr, hat, F);
       if (HP) {
         parts.push({ p: HP.p, c: F.hatCol, s: 0.3 * u });
-        if (HP.p2 && !small) { parts.push({ p: HP.p2, c: '#8a7a5a', s: 0.06 * u }); }
+        if (HP.p2 && !small) { parts.push({ p: HP.p2, c: hat === 'rncap' ? '#0c0c10' : '#8a7a5a', s: 0.06 * u }); }
       }
     }
     /* face suggestion */
@@ -1396,6 +1406,15 @@
     return null;
   };
   LIB.leaders = LEADERS;
+  /* crews for decks and harbours: 'us' | 'rn' | 'mixed' | 'jp' → figure-option mixes */
+  LIB.crew = function (kind, officers) {
+    var us = { nation: 'us', dress: 'sailor' }, rn = { nation: 'uk', dress: 'sailor' }, jp = { nation: 'jp', dress: 'sailor' };
+    var uo = { nation: 'us', dress: 'officer', col: '#8a7d5a' }, ro = { nation: 'uk', dress: 'officer', col: '#1d2236', col2: '#1d2236', hatCol: '#1d2236' }, jo = { nation: 'jp', dress: 'officer', col: '#1f2334', col2: '#1f2334' };
+    if (kind === 'rn') { return officers ? [rn, rn, ro] : [rn]; }
+    if (kind === 'mixed') { return officers ? [rn, us, ro, uo] : [rn, us]; }
+    if (kind === 'jp') { return officers ? [jp, jp, jo] : [jp]; }
+    return officers ? [us, us, uo] : [us];
+  };
 
   function sizeTier(px) { return px < 40 ? 0 : (px < 120 ? 1 : 2); }
 

@@ -314,12 +314,15 @@
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
   var ERRSEEN = {};
-  function report(scene, e) {
-    var msg = String((e && e.message) || e), k = scene + '|' + msg;
+  /* every caught exception is recorded once per film/shot/scene/message in
+     CINEMA._errors ({ film, shot, scene, msg, stack, n }) and logged once with
+     console.error, so test sweeps see it while playback carries on */
+  function report(scene, e, film, shot) {
+    var msg = String((e && e.message) || e), k = (film || '') + '|' + (shot === undefined ? '' : shot) + '|' + scene + '|' + msg;
     if (ERRSEEN[k]) { ERRSEEN[k].n++; return; }
-    var rec = { scene: scene, msg: msg, n: 1, stack: String((e && e.stack) || '').split('\n').slice(0, 4).join(' | ') };
+    var rec = { film: film || null, shot: shot === undefined ? null : shot, scene: scene, msg: msg, stack: String((e && e.stack) || '').split('\n').slice(0, 5).join(' | '), n: 1 };
     ERRSEEN[k] = rec; CINEMA._errors.push(rec);
-    try { if (window.console && console.warn) { console.warn('[cinema] ' + scene + ': ' + msg); } } catch (x) { /* ignore */ }
+    try { if (window.console && console.error) { console.error('[cinema] ' + (film ? film + ' shot ' + shot + ' ' : '') + 'scene "' + scene + '" threw: ' + msg); } } catch (x) { /* ignore */ }
   }
   var DRAIN = { memorial: 0.55, ash: 0.93 };
   function moodFor(sh, fn) {
@@ -354,7 +357,7 @@
     if (sh.end) { p = { end: true }; }
     try { fn(g, lt, p, env); }
     catch (e) {
-      report(sh.s, e);
+      report(sh.s, e, film.key, idx);
       resetCtx(g); arm();
       try { CORE.noir(g, lt, {}, env); } catch (e2) { resetCtx(g); g.fillStyle = '#0b0c10'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
     }
@@ -712,7 +715,7 @@
       var lg = c.getContext('2d');
       lg.setTransform(s, 0, 0, s, 170 * s, 100 * s);
       LIB.setScale(s);
-      try { draw(lg); } catch (e) { report('layer', e); }
+      try { draw(lg); } catch (e) { report('layer:' + key, e, env.key, env.shot); }
       LIB.setScale(sc);
       c._s = s;
       env.cache['L$' + key] = c;
@@ -1351,6 +1354,7 @@
   CORE.deck = function (g, t, p, env) {
     var pal = env.pal, time = env.time, tq = env.tq, i;
     var carrier = p.kind === 'carrier';
+    var crew = ['us', 'rn', 'mixed', 'jp'].indexOf(p.crew) >= 0 ? p.crew : 'us', CREW = LIB.crew(crew), CREWO = LIB.crew(crew, true);
     var L = cached(env, 'L', function () { return LIB.light(pal, { x: -0.7, y: -0.6, k: 0.5, bk: 0.5 }); });
     var Lf = cached(env, 'Lf', function () { return LIB.hazed(L, 0.55); });
     var hy = 250, dy0 = 330, vx = 640, vy = 150;
@@ -1380,23 +1384,23 @@
       g.save(); g.strokeStyle = LIB.tones('#3a3a3a', L).s; g.lineWidth = 2; g.beginPath(); g.moveTo(-200, dy0 - 22); g.lineTo(W + 200, dy0 - 22); g.moveTo(-200, dy0 - 11); g.lineTo(W + 200, dy0 - 11); g.stroke();
       for (var r = 0; r < 40; r++) { g.beginPath(); g.moveTo(-200 + r * 42, dy0 - 24); g.lineTo(-200 + r * 42, dy0); g.stroke(); }
       g.restore();
-      if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: [{ nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'sailor' }, { nation: 'us', dress: 'officer', col: '#8a7d5a' }], pose: 'stand', light: Lf, seed: env.seed, t: 0, face: 0, depth: 0.4 }); }
+      if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: CREWO, pose: 'stand', light: Lf, seed: env.seed, t: 0, face: 0, depth: 0.4 }); }
       if (carrier) {
         LIB.shape(g, function (pp) { pp.rect(960, 150, 190, 190); pp.rect(975, 95, 150, 60); pp.rect(995, 50, 100, 48); pp.rect(1038, -40, 10, 92); pp.rect(1005, 0, 76, 6); pp.moveTo(1100, 95); pp.lineTo(1150, 95); pp.lineTo(1140, 40); pp.lineTo(1105, 40); pp.closePath(); }, { col: '#50565c', light: L, depth: 16 });
         g.fillStyle = 'rgba(10,14,18,0.75)'; for (var w1 = 0; w1 < 6; w1++) { g.fillRect(982 + w1 * 23, 110, 15, 10); g.fillRect(1002 + w1 * 15, 62, 10, 8); }
         if (p.planes) {
           for (var pl = 0; pl < 6; pl++) { LIB.plane(g, 170 + pl * 120, 380 + (pl % 2) * 14, 130, { kind: pl < 2 ? 'b25' : 'p51', view: 'side', face: 1, light: L, t: 0 }); }
-          for (var cr = 0; cr < 4; cr++) { LIB.figure(g, 220 + cr * 190, 450, 110, { nation: 'us', dress: 'sailor', pose: cr % 2 ? 'point' : 'stand', t: 0, face: -1, light: L }); }
+          for (var cr = 0; cr < 4; cr++) { var cq = CREW[cr % CREW.length]; LIB.figure(g, 220 + cr * 190, 450, 110, { nation: cq.nation, dress: 'sailor', pose: cr % 2 ? 'point' : 'stand', t: 0, face: -1, light: L }); }
         }
       } else {
         LIB.shape(g, function (pp) { pp.moveTo(880, 330); pp.lineTo(900, 170); pp.lineTo(1000, 150); pp.lineTo(1020, 60); pp.lineTo(1110, 60); pp.lineTo(1130, 150); pp.lineTo(1260, 170); pp.lineTo(1300, 330); pp.closePath(); pp.rect(1050, -40, 14, 110); pp.rect(1020, -10, 80, 6); }, { col: '#5f676d', light: L, depth: 20 });
         g.fillStyle = 'rgba(0,0,0,0.45)'; for (var w2 = 0; w2 < 6; w2++) { g.fillRect(930 + w2 * 50, 200, 26, 12); }
-        if (p.crowd) { LIB.crowd(g, 900, 1260, 170, 46, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 3, t: 0, face: 0 }); LIB.crowd(g, 1010, 1130, 60, 40, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 5, t: 0, face: 0 }); }
+        if (p.crowd) { LIB.crowd(g, 900, 1260, 170, 46, { rows: 1, mix: CREW, light: L, seed: env.seed + 3, t: 0, face: 0 }); LIB.crowd(g, 1010, 1130, 60, 40, { rows: 1, mix: CREW, light: L, seed: env.seed + 5, t: 0, face: 0 }); }
       }
       if (p.guns && !carrier) {
         LIB.shape(g, function (pp) { pp.moveTo(20, 470); pp.lineTo(60, 340); pp.lineTo(380, 330); pp.lineTo(440, 470); pp.closePath(); }, { col: '#5f676d', light: L, depth: 22 });
         for (var gu = 0; gu < 3; gu++) { LIB.shape(g, function (pp) { var bx0 = 110 + gu * 70, by0 = 350; pp.moveTo(bx0 - 9, by0); pp.lineTo(bx0 - 150, by0 - 250); pp.lineTo(bx0 - 136, by0 - 256); pp.lineTo(bx0 + 9, by0 - 6); pp.closePath(); }, { col: '#565e64', light: L, depth: 5 }); }
-        if (p.crowd) { LIB.crowd(g, 70, 380, 334, 70, { rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], light: L, seed: env.seed + 9, t: 0, face: 0 }); }
+        if (p.crowd) { LIB.crowd(g, 70, 380, 334, 70, { rows: 1, mix: CREW, light: L, seed: env.seed + 9, t: 0, face: 0 }); }
       }
       if (p.table) {
         LIB.figure(g, 470, 468, 190, { nation: 'civ', dress: 'morning', hat: 'top', props: ['cane', 'glasses'], pose: 'stand', face: 1, light: L, t: 0, seed: 2 });
@@ -1405,7 +1409,10 @@
         for (var o2 = 0; o2 < 4; o2++) { LIB.figure(g, 900 + o2 * 55, 462, 180, { nation: o2 % 2 ? 'uk' : 'us', dress: 'officer', col: '#8a7d5a', pose: 'stand', face: -1, light: LIB.hazed(L, 0.1 + o2 * 0.05), t: 0, seed: 20 + o2 }); }
       }
     });
-    if (!carrier) { LIB.flag(g, 1064, -30, 70, 'us', { t: time, wind: 0.8, pole: 0, light: L }); }
+    if (!carrier) {
+      var ens = crew === 'rn' ? ['uk'] : (crew === 'mixed' ? ['uk', 'us'] : (crew === 'jp' ? ['jp'] : ['us']));
+      for (var en = 0; en < ens.length; en++) { LIB.flag(g, 1064 + en * 4, -30 + en * 62, 70, ens[en], { t: time + en, wind: 0.8, pole: 0, light: L }); }
+    }
     if (p.table) {
       drawPerson(g, 760, 470, 200, lead, { pose: env.speaking ? 'mic' : 'stand', talk: env.speaking, t: tq, face: -1, light: L });
       layer(g, env, 'front', function (g) {
@@ -1419,8 +1426,8 @@
     if (p.crowd) {
       layer(g, env, 'fg', function (g) {
         var Ld = LIB.light(pal, { x: -0.7, y: -0.6, k: 0.1, bk: 0.35, flat: true });
-        LIB.crowd(g, -160, 250, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 11, t: 0, face: 1 });
-        LIB.crowd(g, 1060, 1450, 720, 280, { n: 3, rows: 1, mix: [{ nation: 'us', dress: 'sailor' }], pose: 'stand', light: Ld, seed: env.seed + 13, t: 0, face: -1 });
+        LIB.crowd(g, -160, 250, 720, 280, { n: 3, rows: 1, mix: CREW, pose: 'stand', light: Ld, seed: env.seed + 11, t: 0, face: 1 });
+        LIB.crowd(g, 1060, 1450, 720, 280, { n: 3, rows: 1, mix: CREW, pose: 'stand', light: Ld, seed: env.seed + 13, t: 0, face: -1 });
       });
     }
   };
