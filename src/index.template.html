@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>{{TITLE}}</title>
+<style>
+  :root{
+    --bg:#07090d; --ink:#f4f6fa; --dim:#9aa6b8; --accent:#ffc61a; --hot:#e4202c; --blue:#2f8bd8;
+    --panel:rgba(10,14,22,.72); --line:rgba(255,255,255,.14);
+    --font: "Barlow Condensed","Arial Narrow","Roboto Condensed","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono: ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#0a0d12;outline:none;touch-action:none}
+  #ui{position:fixed;inset:0;pointer-events:none}
+  #ui .interactive,#ui button,#ui input,#ui select,#ui label{pointer-events:auto}
+  #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 40%,#1a2433 0%,#07090d 70%);z-index:50;transition:opacity .6s}
+  #boot h1{margin:0;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(22px,4vw,44px)}
+  #boot .bar{width:min(420px,70vw);height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+  #boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--accent));transition:width .15s}
+  #boot .msg{font-size:14px;color:var(--dim);letter-spacing:.06em;min-height:1.2em}
+  #boot.done{opacity:0;pointer-events:none}
+  noscript{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="ui"></div>
+<div id="boot"><h1>Piston Cup — Los Angeles International Speedway</h1><div class="bar"><i id="bootbar"></i></div><div class="msg" id="bootmsg">Starting engines…</div></div>
+<noscript>This game needs JavaScript and WebGL2.</noscript>
+<script>{{SCRIPT}}</script>
+</body>
+</html>
