@@ -56,6 +56,10 @@
   function dirOf(v, d) { v = num(v, d); return v < 0 ? -1 : 1; }
   function str(v) { return typeof v === 'string' ? v.toLowerCase() : ''; }
   function tri(v) { v = fract(v); return v < 0.5 ? v * 2 : 2 - v * 2; }
+  /* positive modulo: never a negative index, whatever the sign of a */
+  function pmod(a, m) { var r = a % m; return r < 0 ? r + m : r; }
+  /* a per-shot variation seed from the engine's unsigned seed (>>> 0, never |0) */
+  function vsOf(env) { return pmod((num(env && env.seed, 0) >>> 0), 997); }
 
   /* ------------------------------------------------------------------ *
    *  colour                                                             *
@@ -1012,7 +1016,7 @@
    *  params: night, tanks, trucks, dust, wire, guns (+ kind)            *
    * ================================================================== */
   function desertPlanes(g, env, L, o) {
-    var night = L.night, sand = L.ground || C('#b8864b'), hor = o.hor, sunX = o.sunX, sunY = o.sunY;
+    var night = L.night, sand = L.ground || C('#b8864b'), hor = o.hor, sunX = o.sunX, sunY = o.sunY, V = vsOf(env);
     var rockM = mix(sand, '#b86f52', 0.45);
     var hazeWarm = night ? L.haze : mix(L.haze, '#f6dcb0', 0.3);
     var lav = night ? mix(L.amb, L.shade, 0.3) : mix(L.haze, '#9d8cc4', 0.55);
@@ -1029,18 +1033,18 @@
       } else {
         glow(x, sunX, hor - 20, 820, mix(L.key, '#ffb070', 0.35), 0.42);
         sunDisc(x, sunX, sunY, 19, L, { halo: 18, haloA: 0.6 });
-        streaks(x, 5, 70, 220, 18, mix(L.key, '#ffffff', 0.35), 0.32, sunX);
-        streaks(x, 9, 120, 250, 8, mix(L.key, '#d98a5a', 0.4), 0.28, sunX);
+        streaks(x, 5 + V, 70, 220, 18, mix(L.key, '#ffffff', 0.35), 0.32, sunX);
+        streaks(x, 9 + V, 120, 250, 8, mix(L.key, '#d98a5a', 0.4), 0.28, sunX);
       }
       escarpmentPart(x, L, {
-        seed: 3, xa: 600, ramp: 110, top: hor - 44, foot: hor + 2, jag: 9, sunX: sunX,
+        seed: 3 + V, xa: 520 + (V % 9) * 22, ramp: 110, top: hor - 44 + (V % 4) * 3, foot: hor + 2, jag: 9, sunX: sunX,
         dark: mix(darkC(L, rockM), lav, night ? 0.35 : 0.62),
         lit: hazeC(L, litC(L, rockM, night ? 0.8 : 1), night ? 0.25 : 0.4),
         rim: rimC
       });
       hazeBand(x, hor - 60, hor + 4, hazeWarm, 0, night ? 0.25 : 0.5);
       duneRow(x, L, {
-        seed: 21, y: hor + 8, amp: 11, wMin: 90, wMax: 220, sunX: sunX, bottom: hor + 60, fade: 24,
+        seed: 21 + V, y: hor + 8, amp: 11, wMin: 90, wMax: 220, sunX: sunX, bottom: hor + 60, fade: 24,
         dark: mix(darkC(L, sand), lav, night ? 0.3 : 0.62), lit: hazeC(L, litC(L, sand), night ? 0.2 : 0.42),
         base: plainFar, rim: rimC, rimW: 1
       });
@@ -1056,11 +1060,11 @@
         rim: true, bumps: 54
       });
       duneRow(x, L, {
-        seed: 41, y: hor + 30, amp: 24, wMin: 170, wMax: 380, sunX: sunX, fade: 44,
+        seed: 41 + V, y: hor + 30, amp: 24, wMin: 170, wMax: 380, sunX: sunX, fade: 44,
         dark: mix(darkC(L, sand), lav, night ? 0.2 : 0.42), lit: hazeC(L, litC(L, sand), night ? 0.08 : 0.16),
         base: midC, ripple: darkC(L, sand), rim: rimC, rimW: 1.2
       });
-      var r = rng(51), i, sx, sy, ss, shc = night ? L.shade : mix(darkC(L, sand), lav, 0.5);
+      var r = rng(51 + V), i, sx, sy, ss, shc = night ? L.shade : mix(darkC(L, sand), lav, 0.5);
       for (i = 0; i < 64; i++) {
         sy = hor + 60 + Math.pow(r(), 1.2) * 200; ss = (sy - hor) / 180;
         sx = X0 + r() * FW;
@@ -1308,7 +1312,7 @@
    *  params: n, rifles, blizzard, dir, tanks, fires, ski, forest        *
    * ================================================================== */
   function winterPlanes(g, env, L, o) {
-    var hor = o.hor, sunX = o.sunX, sunY = o.sunY, sunLeft = sunX < W / 2, night = L.night, bl = o.blizzard;
+    var hor = o.hor, sunX = o.sunX, sunY = o.sunY, sunLeft = sunX < W / 2, night = L.night, bl = o.blizzard, V = vsOf(env);
     var snowM = L.ground || C('#d7e1ea');
     var snowLit = night ? mix(litC(L, snowM), L.moon, 0.3) : mix(litC(L, snowM, 1.0), '#ffffff', 0.15);
     var snowSh = night ? darkC(L, snowM, 1.5) : mix(darkC(L, snowM, 1.3), '#5f78a8', 0.4);
@@ -1326,7 +1330,7 @@
         moonDisc(x, sunX, sunY, 13, L);
       }
       if (!bl) {
-        wisps(x, L, { seed: 3, n: 12, y0: 40, y1: 200, w: 560, h: 7, sunX: sunX,
+        wisps(x, L, { seed: 3 + V, n: 12, y0: 40, y1: 200, w: 560, h: 7, sunX: sunX,
           body: mix(L.zen, L.sky[1] || L.zen, 0.6), lit: night ? L.moon : '#f5c9a8', a: 0.7 });
       } else if (false) cloudDeck(x, L, {
         seed: 4, y: 190, wave: 50, lobeMin: 70, lobeMax: 190, sunX: sunX, reach: 1000,
@@ -1334,7 +1338,7 @@
         lit: night ? mix(L.moon, L.zen, 0.35) : mix(warm, '#ffd2b0', 0.3), glow: night ? L.moon : warm, glowA: night ? 0.2 : 0.55,
         rim: night ? L.moon : '#ffe6c8', rimW: 1.6
       });
-      wisps(x, L, { seed: 6, n: 8, y0: hor - 100, y1: hor - 26, w: 360, h: 5, sunX: sunX,
+      wisps(x, L, { seed: 6 + V, n: 8, y0: hor - 100, y1: hor - 26, w: 360, h: 5, sunX: sunX,
         body: mix(L.sky[1] || L.zen, L.hor, 0.4), lit: night ? L.moon : '#ffd9b8', a: 0.8 });
       if (bl) { hazeBand(x, Y0, hor, mix(L.hor, '#dfe6ec', 0.3), 0.55, 0.2); }
       /* far land */
@@ -1342,12 +1346,12 @@
       x.fillStyle = css(hazeC(L, mix(snowLit, snowSh, 0.3), 0.5));
       silhouette(x, rp, hor + 80); x.fill();
       if (o.forest) {
-        treeLine(x, L, { seed: 5, y: hor + 8, h: 44, sunLeft: sunLeft, dark: hazeC(L, treeD, 0.6), top: hazeC(L, treeL, 0.62),
+        treeLine(x, L, { seed: 5 + V, y: hor + 8, h: 44, sunLeft: sunLeft, dark: hazeC(L, treeD, 0.6), top: hazeC(L, treeL, 0.62),
           snow: hazeC(L, snowLit, 0.45), snowA: 0.5, rim: hazeC(L, rimC, 0.3), rimA: 0.6 });
       } else {
         treeLine(x, L, { seed: 5, y: hor + 5, h: 14, sunLeft: sunLeft, dark: hazeC(L, treeD, 0.7), top: hazeC(L, treeL, 0.7),
           snow: null, rim: null });
-        village(x, 250, hor + 3, 1, hazeC(L, treeD, 0.55), night ? L.key : mix(L.key, '#ffb060', 0.5), hazeC(L, snowLit, 0.3), 12, true);
+        village(x, 190 + (V % 5) * 40, hor + 3, 1, hazeC(L, treeD, 0.55), night ? L.key : mix(L.key, '#ffb060', 0.5), hazeC(L, snowLit, 0.3), 12, true);
       }
       hazeBand(x, hor - 40, hor + 14, L.haze, 0, bl ? 0.7 : 0.4);
     });
@@ -1363,7 +1367,7 @@
         glow(x, 0, 0, 1000, warm, 0.45);
         x.restore();
       }
-      snowMounds(x, L, { seed: 12, n: 26, y0: hor + 20, y1: H + 20, sunX: sunX, lit: '#ffffff', shade: snowSh, rim: rimC });
+      snowMounds(x, L, { seed: 12 + V, n: 26, y0: hor + 20, y1: H + 20, sunX: sunX, lit: '#ffffff', shade: snowSh, rim: rimC });
       /* the trodden track */
       trackRibbon(x, [X0, o.trackY0, 300, o.trackY0 - 30, 760, hor + 64, W + MX, hor + 36], 44, 4, snowSh, 0.3, 6);
       trackRibbon(x, [X0, o.trackY0 + 2, 300, o.trackY0 - 28, 760, hor + 65, W + MX, hor + 37], 14, 1.5, snowSh, 0.3, 2);
@@ -1946,12 +1950,12 @@
     if (l) {
       try {
         /* six costume variants are plenty; they keep the sprite cache warm */
-        if (typeof o.seed === 'number' && !o.keepSeed) { o.seed = o.seed % 6; }
+        if (typeof o.seed === 'number' && !o.keepSeed) { o.seed = pmod(Math.floor(o.seed), 6); }
         /* cheering, waving and digging cycle four drawings (animation on
            fours, as background crowds were drawn): the sprites stay cached */
         var cyc = CYCLE[o.pose];
         if (cyc && !o.talk) {
-          o.t = (Math.floor(num(o.t, 0) * cyc[1] + num(o.phase, 0) * 4) % 4) * cyc[0] / 4;
+          o.t = pmod(Math.floor(num(o.t, 0) * cyc[1] + num(o.phase, 0) * 4), 4) * cyc[0] / 4;
           o.phase = 0;
         }
         hb = qb(h); k = h / hb;
@@ -2326,6 +2330,67 @@
     x.bezierCurveTo(cx + s * w * 0.9, by - h * 0.72, cx + s * w * 1.1, by - h * 0.32, cx + s * w * 0.35, by - h * 0.12);
     x.stroke();
   }
+  /* a palm (library) at depth, with haze; fallback: a simple fan of fronds */
+  function palmTree(x, env, L, px, py, h, hz, seed, rim) {
+    var LP = libLight(env, L, 'palm', { x: 0.8, y: -0.4, key: L.key, rim: rim, back: L.rim, bk: 0.3, k: 0.3, amb: L.amb, dark: L.shade });
+    var lp = hazedL(env, LP, 'palm', clamp(hz, 0, 0.8)), l = LB('tree');
+    if (l && lp) { try { l.tree(x, px, py, h, { kind: 'palm', light: lp, seed: seed }); return; } catch (e) { /* fall through */ } }
+    var i, c = hazeC(L, L.shade, hz);
+    x.strokeStyle = css(c); x.lineWidth = Math.max(1, h * 0.03); x.lineCap = 'round';
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + h * 0.12, py - h * 0.5, px + h * 0.05, py - h); x.stroke();
+    for (i = 0; i < 7; i++) {
+      var a = Math.PI * (1.05 + i * 0.15);
+      x.beginPath(); x.moveTo(px + h * 0.05, py - h);
+      x.quadraticCurveTo(px + h * 0.05 + Math.cos(a) * h * 0.3, py - h + Math.sin(a) * h * 0.3, px + h * 0.05 + Math.cos(a) * h * 0.45, py - h + Math.sin(a) * h * 0.1 + h * 0.15);
+      x.stroke();
+    }
+  }
+  /* a tiny walking silhouette for the far tail of a column (two-tone, on twos) */
+  function tinyMan(g, x, y, h, ph, col, rim, face) {
+    var u = h / 7.5, st = Math.sin(Math.floor(fract(ph) * 4) / 4 * Math.PI * 2) * 0.9 * u;
+    g.fillStyle = css(col);
+    g.beginPath();
+    g.moveTo(x - 0.35 * u - st, y); g.lineTo(x - 0.05 * u, y - 3.6 * u); g.lineTo(x + 0.3 * u, y - 3.6 * u); g.lineTo(x + 0.25 * u + st, y); g.closePath();
+    g.rect(x - 0.62 * u, y - 6.3 * u, 1.24 * u, 2.9 * u);
+    g.moveTo(x + 0.45 * u, y - 6.9 * u); g.arc(x, y - 6.9 * u, 0.45 * u, 0, Math.PI * 2);
+    g.fill();
+    if (h > 5) {
+      g.fillStyle = css(rim, 0.7);
+      g.fillRect(face > 0 ? x + 0.42 * u : x - 0.62 * u, y - 6.3 * u, Math.max(0.6, 0.2 * u), 2.6 * u);
+    }
+  }
+  /* the Kremlin wall along Red Square: swallow-tail merlons, tented towers */
+  function kremlinWall(x, rd, s0, s1, off, o) {
+    var s, wallH = 11, k, tw;
+    x.fillStyle = css(o.wall);
+    x.beginPath();
+    x.moveTo(rd.sx(s0, off), rd.sy(s0, off, 0));
+    for (s = s0; s <= s1; s += 0.6) {
+      var m = pmod(s, 1.6) < 0.9;
+      x.lineTo(rd.sx(s, off), rd.sy(s, off, wallH + (m ? 1.5 : 0)));
+    }
+    x.lineTo(rd.sx(s1, off), rd.sy(s1, off, 0));
+    x.closePath();
+    x.fill();
+    x.strokeStyle = css(o.rim, 0.6); x.lineWidth = 1;
+    x.beginPath(); x.moveTo(rd.sx(s0, off), rd.sy(s0, off, wallH)); x.lineTo(rd.sx(s1, off), rd.sy(s1, off, wallH)); x.stroke();
+    /* towers, far to near */
+    for (k = 3; k >= 0; k--) {
+      tw = s0 + 8 + k * 34;
+      if (tw > s1) { continue; }
+      var a = rd.sx(tw - 3.5, off), b = rd.sx(tw + 3.5, off), yb = rd.sy(tw, off, 0), yt = rd.sy(tw, off, 20), ytop = rd.sy(tw, off, 31);
+      x.fillStyle = css(o.wall);
+      x.fillRect(Math.min(a, b), yt, Math.abs(b - a), yb - yt);
+      x.fillStyle = css(o.lit, 0.85);
+      x.fillRect(Math.min(a, b), yt, Math.abs(b - a) * 0.4, yb - yt);
+      x.fillStyle = css(o.roof);
+      x.beginPath(); x.moveTo(a - (b - a) * 0.08, yt); x.lineTo((a + b) / 2, ytop); x.lineTo(b + (b - a) * 0.08, yt); x.closePath(); x.fill();
+      x.strokeStyle = css(o.rim, 0.8); x.lineWidth = 1;
+      x.beginPath(); x.moveTo(a - (b - a) * 0.08, yt); x.lineTo((a + b) / 2, ytop); x.stroke();
+      x.fillRect((a + b) / 2 - 0.6, ytop - (yt - ytop) * 0.25, 1.2, (yt - ytop) * 0.25);
+    }
+  }
+
   /* A curved road: heading theta0 until s1, easing to theta1 by s2. */
   function curvedRoad(cm, x0, z0, th0, th1, s1, s2, sMin, sMax) {
     var st = 0.5, N = Math.ceil((sMax - sMin) / st) + 1, X = [], Z = [], NX = [], NZ = [], i, th, x = x0, z = z0, s;
@@ -2393,7 +2458,8 @@
       if (!guards) { guards = nation === 'de' ? 'su' : (nation === 'us' ? 'jp' : 'uk'); }
     }
     if (!nation || nation === 'civ') { nation = civ ? (mixed ? 'uk' : 'civ') : (snow ? 'su' : 'uk'); }
-    return { mood: mood, snow: snow, city: city, nation: nation, guards: guards, civ: civ, refugees: refugees, mixed: mixed, sledges: !!c.sledges };
+    return { mood: mood, snow: snow, city: city, nation: nation, guards: guards, civ: civ, refugees: refugees, mixed: mixed, sledges: !!c.sledges,
+      tropical: !!c.tropical && !snow, ruins: ymOf(env) ? !!c.ruins : true, redSquare: !!c.redSquare || /red ?square|kizil ?meydan/i.test(String(p.place || '')) };
   }
   SC.march = function (g, t, p, env) {
     p = p || {};
@@ -2432,7 +2498,7 @@
         }
         hazeBand(x, hor - 40, hor + 8, L.haze, 0, 0.5);
         var lm = SC.city && typeof SC.city.landmark === 'function' ? SC.city.landmark : null, ymm = ymOf(env);
-        if (lm && (ymm === YM(1945, 6) || ymm === YM(1941, 11) || (mood === 'victory' && M.nation === 'su'))) {
+        if (lm && !M.redSquare && mood === 'victory' && M.nation === 'su') {
           /* Red Square: the Kremlin at the end of the street */
           try {
             lm(x, 'kremlin', rd.sx(118, 0), rd.sy(118, 0, 0) + 2, 170, { body: hazeC(L, darkC(L, '#6a2a24', 1.2), 0.35), lit: hazeC(L, litC(L, '#a0503a', 0.7), 0.3),
@@ -2494,9 +2560,10 @@
         var hole = mix(L.hor, L.key, 0.3);
         facades(x, rd, { s0: -2, s1: 150, off: 7.5, seed: 5, wall: sLit, wallSh: sSh, trim: mix(sLit, '#ffffff', 0.25),
           glass: mix(L.shade, L.zen, 0.35), door: L.shade, winCol: mix(L.key, '#ffb060', 0.3), winLit: night ? 0.35 : 0,
-          hole: hole, ruin: mood === 'grim' && !snow, rim: rimC, roof: darkC(L, '#4a4a58', 1.1),
+          hole: hole, ruin: mood === 'grim' && !snow && M.ruins, rim: rimC, roof: darkC(L, '#4a4a58', 1.1),
           shadowV: night ? null : 6, shadowK: 0.12, balcony: true });
-        facades(x, rd, { s0: 34, s1: 150, off: -8.5, seed: 8, wall: mix(sSh, L.shade, 0.3), wallSh: L.shade, trim: mix(sSh, sLit, 0.4),
+        if (M.redSquare) { kremlinWall(x, rd, 30, 150, -8.5, { wall: mix(darkC(L, '#8a3a2a', 1.1), litC(L, '#b4523a', 0.8), 0.45), lit: litC(L, '#c45a40', 0.9), roof: darkC(L, '#3a5a48', 1.1), rim: rimC }); }
+        else facades(x, rd, { s0: 34, s1: 150, off: -8.5, seed: 8, wall: mix(sSh, L.shade, 0.3), wallSh: L.shade, trim: mix(sSh, sLit, 0.4),
           glass: mix(L.shade, L.zen, 0.2), door: L.shade, winCol: mix(L.key, '#ffb060', 0.3), winLit: night ? 0.3 : 0,
           hole: hole, ruin: false, rim: rimC, roof: darkC(L, '#3a3a48', 1.1) });
       } else {
@@ -2507,6 +2574,14 @@
         x.beginPath(); x.rect(X0, hor + 2, FW, H + MY - hor); x.clip();
         var fz;
         for (fz = 18; fz < 160; fz *= 1.35) {
+          if (M.tropical) {
+            /* flooded paddies mirror the sky between dark bunds */
+            x.fillStyle = css(mix(L.hor, L.key, 0.2), 0.55);
+            x.fillRect(X0, cm.y(fz * 1.35), FW, (cm.y(fz) - cm.y(fz * 1.35)) * 0.8);
+            x.fillStyle = css(darkC(L, '#3a4a2a', 1.2), 0.8);
+            x.fillRect(X0, cm.y(fz) - (cm.y(fz) - cm.y(fz * 1.35)) * 0.2, FW, Math.max(1, (cm.y(fz) - cm.y(fz * 1.35)) * 0.2));
+            continue;
+          }
           x.fillStyle = css(hash(fz) < 0.5 ? litC(L, '#6f6a3a', 0.6) : darkC(L, '#4a5a2a', 1.1), 0.25);
           x.fillRect(X0, cm.y(fz * 1.35), FW, cm.y(fz) - cm.y(fz * 1.35));
         }
@@ -2526,6 +2601,8 @@
           var k3 = rd.k(i, 9), hz = clamp((i - 10) / 110, 0.1, 0.72);
           if (snow) {
             birch(x, rd.sx(i, 9), rd.sy(i, 9, 0), 13 * k3, hazeC(L, L.shade, hz), hazeC(L, litC(L, '#d8dde0', 0.9), hz), rimC, sunX < rd.sx(i, 9), 70 + i);
+          } else if (M.tropical) {
+            palmTree(x, env, L, rd.sx(i, 9), rd.sy(i, 9, 0), 13 * k3 * (0.85 + hash(i) * 0.3), hz, 70 + i, rimC);
           } else {
             poplar(x, rd.sx(i, 9), rd.sy(i, 9, 0), 14 * k3, hazeC(L, trD, hz), hazeC(L, trL, hz), rimC, sunX < rd.sx(i, 9), 70 + i);
           }
@@ -2534,6 +2611,8 @@
           var k4 = rd.k(i, -6.5), hz4 = clamp((i - 20) / 110, 0.1, 0.75);
           if (snow) {
             birch(x, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 12 * k4, hazeC(L, L.shade, hz4), hazeC(L, litC(L, '#d8dde0', 0.9), hz4), rimC, sunX < rd.sx(i, -6.5), 170 + i);
+          } else if (M.tropical) {
+            palmTree(x, env, L, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 12 * k4 * (0.85 + hash(i * 3) * 0.3), hz4, 170 + i, rimC);
           } else {
             poplar(x, rd.sx(i, -6.5), rd.sy(i, -6.5, 0), 22 * k4, hazeC(L, trD, hz4), hazeC(L, trL, hz4), rimC, sunX < rd.sx(i, -6.5), 170 + i);
           }
@@ -2574,6 +2653,14 @@
       }
     }
     var flags = flagList(p.flags, M.nation);
+    /* the column goes on beyond counting: a receding tail of tiny figures */
+    var tailN = mood === 'weary' ? 18 : 42, tailCol = mix(L.shade, L.haze, 0.35), tailRim = mix(rimC, L.haze, 0.3), tk2;
+    for (tk2 = tailN - 1; tk2 >= 0; tk2--) {
+      var ts = sB + 3 + pmod(tk2 * 1.45 + dir * v * tq, 64), toff = ((tk2 % files) - (files - 1) / 2) * 1.5;
+      var tx2 = rd.sx(ts, toff), ty2 = rd.sy(ts, toff, 0), th = 1.75 * rd.k(ts, toff);
+      if (th < 2 || tx2 < X0 || tx2 > X0 + FW) { continue; }
+      tinyMan(g, tx2, ty2, th, tq * 1.9 + hash(tk2 * 1.7), hazeC(L, tailCol, clamp((rd.Z(ts, toff) - 30) / 140, 0, 0.6)), tailRim, dir);
+    }
     if (city && (mood === 'victory' || mood === 'prisoners')) {
       for (i = 0; i < 46; i++) {
         s = 17.5 + i * 1.25 + hash(i * 2.3) * 0.8;
@@ -2830,9 +2917,9 @@
       var cBody = night ? mix(L.zen, L.shade, 0.2) : mix(L.sky[1] || L.zen, L.zen, 0.35);
       var clx = sunX < W / 2 ? -0.75 : 0.75;
       wisps(x, L, { seed: 12, n: 8, y0: 20, y1: hor - 230, w: 520, h: 9, sunX: sunX, body: mix(L.zen, L.hor, 0.3), lit: night ? L.moon : L.key, a: 0.45 });
-      cloudsSoft(x, { seed: 7, n: 3, x0: X0, x1: X0 + FW, y: hor - 215, w: 620, h: 130, lx: clx, ly: 0.35, spread: 0.8,
+      cloudsSoft(x, { seed: 7 + vsOf(env), n: 3, x0: X0, x1: X0 + FW, y: hor - 215, w: 620, h: 130, lx: clx, ly: 0.35, spread: 0.8,
         body: cBody, shadow: mix(L.zen, L.shade, 0.4), lit: night ? mix(L.moon, cBody, 0.45) : mix(L.key, L.hor, 0.3), a: 0.95 });
-      cloudsSoft(x, { seed: 8, n: 5, x0: X0, x1: X0 + FW, y: hor - 120, w: 340, h: 70, lx: clx, ly: 0.3,
+      cloudsSoft(x, { seed: 8 + vsOf(env), n: 5, x0: X0, x1: X0 + FW, y: hor - 120, w: 340, h: 70, lx: clx, ly: 0.3,
         body: mix(cBody, L.hor, 0.3), shadow: mix(cBody, L.shade, 0.3), lit: night ? mix(L.moon, L.hor, 0.4) : mix(L.key, L.hor, 0.2), a: 0.92 });
       cloudsSoft(x, { seed: 9, n: 9, x0: X0, x1: X0 + FW, y: hor - 48, w: 170, h: 30, lx: clx, ly: 0.2,
         body: mix(cBody, L.hor, 0.55), shadow: mix(cBody, L.hor, 0.3), lit: night ? mix(L.moon, L.hor, 0.5) : mix(L.key, L.hor, 0.1), a: 0.85 });
@@ -3545,8 +3632,13 @@
           x.fillStyle = css(C2.hull);
           bpoly(x, cm, G, [u - 0.014 + du, -S - 0.4, 0.25 + tilt, u + 0.014 + du, -S - 0.4, 0.25, u + 0.012 + du, -S, -0.3, u - 0.012 + du, -S, -0.3], mirror);
           x.fill();
-          x.strokeStyle = css(C2.rim, 0.55); x.lineWidth = 1;
+          x.strokeStyle = css(C2.rim, 0.75); x.lineWidth = 1.2;
           x.beginPath(); bline(x, cm, G, u - 0.014 + du, -S - 0.4, 0.25 + tilt, u + 0.014 + du, -S - 0.4, 0.25, mirror); x.stroke();
+          if (!mirror) {
+            /* the bow wave of the current against each boat */
+            x.strokeStyle = css(C2.rim, 0.4); x.lineWidth = 1;
+            x.beginPath(); bline(x, cm, G, u - 0.02, -S - 1.4, 0, u + 0.012, -S - 1.4, 0, false); bline(x, cm, G, u - 0.01, -S - 2.6, 0, u + 0.006, -S - 2.6, 0, false); x.stroke();
+          }
         }
         /* the deck (treadway), broken where blown */
         x.fillStyle = css(C2.deck);
@@ -3725,7 +3817,8 @@
       }
       drawBridge(x, cm, G, kind, 'back', blown, C2, false);
     });
-    var front = plane(g, env, 'r.front', function (x) { drawBridge(x, cm, G, kind, 'front', blown, C2, false); }, Y0, kind === 'pontoon' ? 560 : hor + 90);
+    /* the near side: cached for steel and stone; the pontoon's thin rope rails are cheaper as vectors */
+    var front = kind === 'pontoon' ? null : plane(g, env, 'r.front', function (x) { drawBridge(x, cm, G, kind, 'front', blown, C2, false); }, Y0, hor + 90);
     var fg = plane(g, env, 'r.fg', function (x) {
       /* the near bank: a lip of earth, reeds and sandbags */
       var fc = mix(L.shade, darkC(L, '#3a3a2a', 1.2), 0.5);
@@ -3799,7 +3892,8 @@
       fig(g, fp[0], fp[1], 1.78 * cm.f / fz2, { nation: bn, pose: 'run', carry: 'port', face: 1, light: LL, t: tq, phase: hash(i * 1.7), seed: 30 + i });
     }
     g.restore();
-    blit(g, front, lay(env, pan, 0.4), 0);
+    if (front) { blit(g, front, lay(env, pan, 0.4), 0); }
+    else { g.save(); g.translate(lay(env, pan, 0.4), 0); drawBridge(g, cm, G, kind, 'front', blown, C2, false); g.restore(); }
     /* smoke from the demolition */
     if (blown) {
       var smk = billowSprite(g, env, 'r.smk', mix(L.shade, '#2a2a2e', 0.4), rimC, sunX < W / 2 ? -0.7 : 0.7, 0.3, 0.85);
@@ -4225,7 +4319,7 @@
       wisps(x, L, { seed: 11, n: 12, y0: 40, y1: 230, w: 620, h: 8, sunX: sunX, body: mix(L.sky[1] || L.zen, L.zen, 0.4),
         lit: night ? L.moon : mix(L.key, '#ffffff', 0.2), a: 0.7 });
       /* the high range behind (Monte Cairo), snow-capped in winter */
-      massif(x, L, { seed: 7, base: hor - 40, amp: 170, freq: 0.0026, oct: 5, sharp: 0.55, sunX: sunX, step: 4,
+      massif(x, L, { seed: 7 + vsOf(env) % 50, base: hor - 40, amp: 170, freq: 0.0026, oct: 5, sharp: 0.55, sunX: sunX, step: 4,
         dark: hazeC(L, darkC(L, rockM, 1.1), 0.55), lit: hazeC(L, litC(L, rockM, 0.95), 0.5), rim: hazeC(L, rimC, 0.3),
         snowY: snow ? hor - 110 : hor - 185, snowDark: hazeC(L, mix(darkC(L, '#d7e1ea', 1.3), L.amb, 0.3), 0.45), snowLit: hazeC(L, litC(L, '#eef3f7'), 0.35),
         mist: 0.55, mistDepth: 30, gullies: 40 });
@@ -4640,7 +4734,11 @@
     } else if (mood === 'victory') {
       if (inR(v, YM(1944, 8), YM(1944, 9))) { c.nation = 'fr'; }
       else if (inR(v, YM(1945, 5), YM(1945, 6))) { c.nation = snow ? 'su' : ''; }
+      if (v === YM(1945, 6) && city) { c.redSquare = true; c.nation = 'su'; }
     }
+    c.tropical = c.guards === 'jp';
+    /* bombed-out streets only where and when cities lay in ruins */
+    c.ruins = v >= YM(1944, 6) || (inR(v, YM(1942, 8), YM(1943, 2)) && snow);
     return c;
   }
   /* desert: which armour, which gun crews */

@@ -21,8 +21,8 @@
       dTr: "20 Kasım 1945",
       h: { en: "The Nuremberg trial", tr: "Nürnberg davası" },
       x: {
-        en: "In the Palace of Justice at Nuremberg, judges from the United States, Britain, France and the Soviet Union opened the trial of 22 surviving leaders of the Third Reich — among them Göring, Ribbentrop, Keitel and Speer — with Martin Bormann tried in his absence. For the first time, crimes against peace and crimes against humanity were tried before an international court, and the prosecution’s films and documents laid out the Holocaust in detail. On 1 October 1946 twelve defendants were sentenced to death, seven to prison and three acquitted; Göring poisoned himself on the eve of his scheduled execution.",
-        tr: "Nürnberg’deki Adalet Sarayı’nda ABD’li, İngiliz, Fransız ve Sovyet yargıçlar, aralarında Göring, Ribbentrop, Keitel ve Speer’in bulunduğu, Üçüncü Reich’ın hayatta kalan 22 liderini yargılamaya başladı; Martin Bormann gıyabında yargılandı. Barışa karşı suçlar ve insanlığa karşı suçlar ilk kez uluslararası bir mahkemede yargılandı; iddia makamının filmleri ve belgeleri Holokost’u bütün ayrıntılarıyla ortaya koydu. 1 Ekim 1946’da on iki sanık idama, yedisi hapse mahkûm edildi, üçü beraat etti; Göring, asılacağı günün arifesinde zehir içerek canına kıydı."
+        en: "In the Palace of Justice at Nuremberg, judges from the United States, Britain, France and the Soviet Union opened the trial of 22 leaders of the Third Reich — among them Göring, Ribbentrop, Keitel and Speer; one of them, Martin Bormann, was tried in his absence. For the first time, crimes against peace and crimes against humanity were tried before an international court, and the prosecution’s films and documents laid out the Holocaust in detail. On 1 October 1946 twelve defendants were sentenced to death, seven to prison and three acquitted; Göring poisoned himself on the eve of his scheduled execution.",
+        tr: "Nürnberg’deki Adalet Sarayı’nda ABD’li, İngiliz, Fransız ve Sovyet yargıçlar, aralarında Göring, Ribbentrop, Keitel ve Speer’in bulunduğu 22 Üçüncü Reich liderini yargılamaya başladı; bunlardan Martin Bormann gıyabında yargılandı. Barışa karşı suçlar ve insanlığa karşı suçlar ilk kez uluslararası bir mahkemede yargılandı; iddia makamının filmleri ve belgeleri Holokost’u bütün ayrıntılarıyla ortaya koydu. 1 Ekim 1946’da on iki sanık idama, yedisi hapse mahkûm edildi, üçü beraat etti; Göring, asılacağı günün arifesinde zehir içerek canına kıydı."
       },
       tags: ["dip", "hol"]
     },
@@ -32,7 +32,7 @@
       h: { en: "The Iron Curtain speech", tr: "Demir Perde konuşması" },
       x: {
         en: "Speaking at Westminster College in Fulton, Missouri, with President Truman on the platform, Churchill warned that “from Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent.” Behind it, he said, lay the capitals of the ancient states of central and eastern Europe, now in the Soviet sphere. Stalin compared him to Hitler, and the speech became one of the founding texts of the Cold War.",
-        tr: "Fulton, Missouri’deki Westminster Koleji’nde, Başkan Truman’ın da kürsüde bulunduğu bir konuşmada Churchill, “Baltık’taki Stettin’den Adriyatik’teki Trieste’ye kadar kıtanın üzerine bir demir perde indi” uyarısında bulundu. Perdenin ardında, dedi, Orta ve Doğu Avrupa’nın kadim devletlerinin başkentleri artık Sovyet nüfuz alanındaydı. Stalin onu Hitler’e benzetti; konuşma Soğuk Savaş’ın kurucu metinlerinden biri oldu."
+        tr: "Fulton, Missouri’deki Westminster Koleji’nde, Başkan Truman’ın da kürsüde bulunduğu bir konuşmada Churchill, “Baltık’taki Stettin’den Adriyatik’teki Trieste’ye kadar kıtanın üzerine bir demir perde indi” uyarısında bulundu. Churchill’e göre perdenin ardında kalan Orta ve Doğu Avrupa’nın kadim devletlerinin başkentleri artık Sovyet nüfuz alanındaydı. Stalin onu Hitler’e benzetti; konuşma Soğuk Savaş’ın kurucu metinlerinden biri oldu."
       },
       tags: ["dip"]
     },
@@ -141,8 +141,8 @@
       dTr: "18 Şubat 1952",
       h: { en: "Türkiye joins NATO", tr: "Türkiye NATO’ya katılıyor" },
       x: {
-        en: "When the Korean War broke out in June 1950, the Menderes government decided to send a brigade of about 4,500 men to fight under the United Nations command. At Kunu-ri in November 1950 and in later battles the Turkish Brigade won a reputation for tenacity, and more than 700 Turkish soldiers died in Korea. That sacrifice helped overcome the doubts of some allies, and on 18 February 1952 Türkiye and Greece joined NATO — the lasting answer to the pressure from Moscow that had begun in 1945.",
-        tr: "Haziran 1950’de Kore Savaşı patlak verince Menderes hükümeti, Birleşmiş Milletler komutasında savaşmak üzere 4.500 kişilik bir tugay gönderme kararı aldı. Kasım 1950’de Kunuri’de ve sonraki muharebelerde Türk Tugayı direngenliğiyle ün kazandı; Kore’de 700’ü aşkın Türk askeri hayatını kaybetti. Bu fedakârlık bazı müttefiklerin kuşkularını gidermeye yardım etti ve 18 Şubat 1952’de Türkiye ile Yunanistan NATO’ya katıldı; bu, 1945’te Moskova’dan gelen baskıya verilen kalıcı yanıttı."
+        en: "When the Korean War broke out in June 1950, the Menderes government decided to send a brigade of about 5,000 men to fight under the United Nations command. At Kunu-ri in November 1950 and in later battles the Turkish Brigade won a reputation for tenacity, and more than 700 Turkish soldiers died in Korea. That sacrifice helped overcome the doubts of some allies, and on 18 February 1952 Türkiye and Greece joined NATO — the lasting answer to the pressure from Moscow that had begun in 1945.",
+        tr: "Haziran 1950’de Kore Savaşı patlak verince Menderes hükümeti, Birleşmiş Milletler komutasında savaşmak üzere yaklaşık 5.000 kişilik bir tugay gönderme kararı aldı. Kasım 1950’de Kunuri’de ve sonraki muharebelerde Türk Tugayı direngenliğiyle ün kazandı; Kore’de 700’ü aşkın Türk askeri hayatını kaybetti. Bu fedakârlık bazı müttefiklerin kuşkularını gidermeye yardım etti ve 18 Şubat 1952’de Türkiye ile Yunanistan NATO’ya katıldı; bu, 1945’te Moskova’dan gelen baskıya verilen kalıcı yanıttı."
       },
       tags: ["tr", "dip"]
     },
@@ -180,7 +180,7 @@
       }
     },
     {
-      k: { en: "Military dead", tr: "Asker ölüler" },
+      k: { en: "Military dead", tr: "Ölen askerler" },
       lo: 21000000, hi: 25000000,
       v: { en: "21–25 million", tr: "21–25 milyon" },
       note: {
@@ -189,7 +189,7 @@
       }
     },
     {
-      k: { en: "Civilian dead, including famine and disease", tr: "Sivil ölüler (kıtlık ve salgınlar dâhil)" },
+      k: { en: "Civilian dead, including famine and disease", tr: "Ölen siviller (kıtlık ve salgınlar dâhil)" },
       lo: 50000000, hi: 55000000,
       v: { en: "50–55 million", tr: "50–55 milyon" },
       note: {
@@ -238,8 +238,8 @@
       lo: 6900000, hi: 7500000,
       v: { en: "6.9–7.5 million", tr: "6,9–7,5 milyon" },
       note: {
-        en: "About 5.3 million soldiers of the German armed forces died, some four in five of them on the Eastern Front (Overmans). Civilians died in the bombing, in the flight and expulsions from the east, and as victims of Nazi persecution.",
-        tr: "Alman silahlı kuvvetlerinden yaklaşık 5,3 milyon asker öldü; her beş kişiden dördü Doğu Cephesi’nde (Overmans). Siviller bombardımanlarda, doğudan kaçış ve sürgünlerde ve Nazi zulmünün kurbanı olarak can verdi."
+        en: "About 5.3 million soldiers of the German armed forces died (Overmans), the great majority of them in the war against the Soviet Union. Civilians died in the bombing, in the flight and expulsions from the east, and as victims of Nazi persecution.",
+        tr: "Alman silahlı kuvvetlerinden yaklaşık 5,3 milyon asker öldü (Overmans); bunların büyük çoğunluğu Sovyetler Birliği’ne karşı savaşta can verdi. Siviller bombardımanlarda, doğudan kaçış ve sürgünlerde ve Nazi zulmünün kurbanı olarak can verdi."
       }
     },
     {
@@ -265,8 +265,8 @@
       lo: 200000, hi: 500000,
       v: { en: "200,000–500,000", tr: "200.000–500.000" },
       note: {
-        en: "The US Holocaust Memorial Museum documents about 196,000–220,000 victims; other estimates run as high as 500,000. Romani communities remember the genocide as the Porajmos or Samudaripen.",
-        tr: "ABD Holokost Anıt Müzesi yaklaşık 196.000–220.000 kurbanı belgeliyor; başka tahminler 500.000’e kadar çıkıyor. Roman toplulukları bu soykırımı Porajmos ya da Samudaripen adıyla anıyor."
+        en: "Estimates range from about 200,000 to 500,000, because many killings went unrecorded and prewar numbers are uncertain. Romani communities remember the genocide as the Porajmos or Samudaripen.",
+        tr: "Tahminler yaklaşık 200.000 ile 500.000 arasında değişiyor; çünkü pek çok cinayet kayda geçmedi ve savaş öncesi nüfus belirsiz. Roman toplulukları bu soykırımı Porajmos ya da Samudaripen adıyla anıyor."
       }
     },
     {
@@ -292,26 +292,26 @@
       lo: 405000, hi: 420000,
       v: { en: "about 405,000–420,000", tr: "yaklaşık 405.000–420.000" },
       note: {
-        en: "About 405,000 service members died, some 292,000 of them in battle; merchant seamen and civilians add several thousand more.",
-        tr: "Yaklaşık 405.000 asker öldü, bunların 292.000 kadarı çarpışmalarda; ticaret gemisi denizcileri ve siviller bu sayıya birkaç bin kişi daha ekliyor."
+        en: "About 405,000 service members died, some 292,000 of them in battle; merchant seamen and civilians add over 10,000 more deaths.",
+        tr: "Yaklaşık 405.000 asker öldü, bunların 292.000 kadarı çarpışmalarda; ticaret gemisi denizcileri ve siviller bu sayıya 10.000’i aşkın ölü daha ekliyor."
       }
     },
     {
-      k: { en: "Türkiye — soldiers who died under arms (no combat)", tr: "Türkiye — silah altında ölen askerler (çatışmasız)" },
+      k: { en: "Türkiye — soldiers who died under arms, none in combat", tr: "Türkiye — silah altındayken ölen askerler (hiçbiri çarpışmada değil)" },
       lo: 22000, hi: 29000,
       v: { en: "about 22,000–29,000", tr: "yaklaşık 22.000–29.000" },
       note: {
-        en: "Türkiye fought no battles, but it kept about a million men mobilised through the war, and tens of thousands died in barracks and camps of disease, cold and poor supply. Turkish estimates differ, and one critic, the retired general Ali İhsan Sâbis, claimed close to 100,000. At home the war years also brought bread rationing, inflation and the Capital Tax of 1942.",
-        tr: "Türkiye hiçbir muharebeye girmedi, ama savaş boyunca yaklaşık bir milyon kişiyi silah altında tuttu; on binlerce asker kışlalarda ve ordugâhlarda hastalıktan, soğuktan ve yetersiz ikmalden öldü. Türk kaynaklarındaki tahminler farklıdır; bir eleştirmen, emekli general Ali İhsan Sâbis, sayının 100.000’e yaklaştığını ileri sürmüştü. Savaş yılları cephe gerisinde ekmek karnesini, enflasyonu ve 1942’deki Varlık Vergisi’ni de getirdi."
+        en: "Türkiye fought no battles, but it kept about a million men mobilised through the war, and more than 20,000 died in barracks and camps, nearly all of disease bred by poor shelter, food and hygiene. In parliament in 1951 the retired general Ali İhsan Sâbis claimed close to 100,000; the defence minister replied that 22,663 soldiers had died in hospital from late 1939 to 1944, not counting men sent home on sick leave who died there. Later research puts the total at about 28,700. At home the war years also brought bread rationing, inflation and the Capital Tax of 1942.",
+        tr: "Türkiye hiçbir muharebeye girmedi, ama savaş boyunca yaklaşık bir milyon kişiyi silah altında tuttu; kışlalarda ve ordugâhlarda 20.000’i aşkın asker, neredeyse tamamı yetersiz barınma, beslenme ve temizlik koşullarında yayılan hastalıklardan öldü. Emekli general Ali İhsan Sâbis 1951’de TBMM’de sayının 100.000’e yaklaştığını ileri sürdü; Millî Savunma Bakanı ise 1939 sonundan 1944’e kadar hastanelerde 22.663 askerin öldüğünü, hava değişimiyle memleketine gönderilip orada ölenlerin bu sayıya dâhil olmadığını açıkladı. Sonraki araştırmalar toplamı 28.700 kadar olarak verir. Savaş yılları cephe gerisinde ekmek karnesini, enflasyonu ve 1942’deki Varlık Vergisi’ni de getirdi."
       }
     },
     {
-      k: { en: "People uprooted in Europe", tr: "Avrupa’da yurdundan kopan insanlar" },
+      k: { en: "People uprooted in Europe (not a death toll)", tr: "Avrupa’da yurdundan kopan insanlar (ölü sayısı değil)" },
       lo: 55000000, hi: 65000000,
       v: { en: "55–65 million", tr: "55–65 milyon" },
       note: {
-        en: "Everyone the war forced from home — forced labourers, prisoners of war, evacuees, refugees and the bombed-out — and afterwards 12–14 million Germans expelled from the east. In May 1945 some 11 million displaced persons were in Europe, 8 million of them in Germany; in China alone, tens of millions more had fled the fighting.",
-        tr: "Savaşın yurdundan ettiği herkes, yani zorla çalıştırılanlar, savaş esirleri, tahliye edilenler, mülteciler ve evleri bombalananlar, ardından da doğudan sürülen 12–14 milyon Alman. Mayıs 1945’te Avrupa’da yaklaşık 11 milyon yerinden edilmiş kişi vardı, bunların 8 milyonu Almanya’daydı; yalnızca Çin’de on milyonlarca insan daha çatışmalardan kaçmıştı."
+        en: "This row counts the displaced, not the dead: everyone the war forced from home — forced labourers, prisoners of war, evacuees, refugees and the bombed-out — and afterwards 12–14 million Germans expelled from the east. In May 1945 some 11 million displaced persons were in Europe, 8 million of them in Germany; in China alone, tens of millions more had fled the fighting.",
+        tr: "Bu satır ölüleri değil, yerinden edilenleri sayar: savaşın yurdundan ettiği herkes, yani zorla çalıştırılanlar, savaş esirleri, tahliye edilenler, mülteciler ve evleri bombalananlar, ardından da doğudan sürülen 12–14 milyon Alman. Mayıs 1945’te Avrupa’da yaklaşık 11 milyon yerinden edilmiş kişi vardı, bunların 8 milyonu Almanya’daydı; yalnızca Çin’de on milyonlarca insan daha çatışmalardan kaçmıştı."
       }
     }
   ];

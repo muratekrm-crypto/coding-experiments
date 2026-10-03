@@ -42,7 +42,7 @@
   var S_E = "Hürriyet, Çıkarmanın 75. yılı, 2019";
   var S_F = "Hürriyet, 2. Dünya Savaşı sonrası dünya";
   var S_G = "Hürriyet, Uğursuz şafak; Hürriyet, Hitler’in iktidara yürüyüşü";
-  var S_H = "Zaman Kaybolmaz";
+  var S_H = "Zaman Kaybolmaz, Nilgün Uysal";
   var S_I = "T24, Kırım Türkleri Osmanlı’dır, 2014";
   var S_J = "Şengör et al., The North Anatolian Fault — A New Look, Annual Review of Earth and Planetary Sciences 33, 2005";
   var S_K = "Şalom, Atatürk akılcılığına sıkı sıkı sarılalım, 2019";
@@ -276,8 +276,8 @@
     "1945-09": [{
       who: "s",
       x: {
-        en: "This month Wernher von Braun, the engineer behind the V-2, was flown to the United States. Şengör has noted that von Braun went on to build the Saturn V that carried Americans to the Moon, and joked that it was really the Germans who went to the Moon, with the Americans doing the driving.",
-        tr: "V-2’nin arkasındaki mühendis Wernher von Braun bu ay uçakla Amerika Birleşik Devletleri’ne getirildi. Şengör, von Braun’un daha sonra Amerikalıları Ay’a taşıyan Saturn V roketini yaptığını belirtti ve esprili bir dille Ay’a aslında Almanların gittiğini, Amerikalıların ise şoförlük yaptığını söyledi."
+        en: "This month Wernher von Braun, the engineer behind the V-2 — a rocket built by concentration-camp prisoners, thousands of whom died — was flown to the United States. Şengör has noted that von Braun went on to build the Saturn V that carried Americans to the Moon, and joked that it was really the Germans who went to the Moon, with the Americans doing the driving.",
+        tr: "Binlercesi hayatını kaybeden toplama kampı mahkûmlarına ürettirilen V-2’nin arkasındaki mühendis Wernher von Braun, bu ay uçakla Amerika Birleşik Devletleri’ne getirildi. Şengör, von Braun’un daha sonra Amerikalıları Ay’a taşıyan Saturn V roketini yaptığını belirtti ve esprili bir dille Ay’a aslında Almanların gittiğini, Amerikalıların ise şoförlük yaptığını söyledi."
       },
       src: S_L
     }]

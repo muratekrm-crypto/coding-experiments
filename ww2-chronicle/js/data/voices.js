@@ -63,7 +63,7 @@
  *       https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/hitlerin-iktidara-yuruyusu-41728865
  *       -> WWI's economic devastation bred and strengthened regimes such as Nazism; Hitler and the Nazis
  *          came to power in 1933 not by force but with popular support.
- *   [H] Zaman Kaybolmaz (book-length interview with Ortaylı)
+ *   [H] Zaman Kaybolmaz (book-length interview with Ortaylı by Nilgün Uysal; İş Bankası Kültür Yayınları, later Kronik)
  *       surfaced with https://www.salom.com.tr/arsiv/haber/85474/varlik-vergisini-aklama-cabalari-
  *       and https://eksisozluk.com/varlik-vergisi--97725?p=3
  *       -> the Varlık Vergisi was not applied to Christians alone; it was a disgrace, not a
@@ -112,7 +112,7 @@
  *          without harm; İsmet Paşa tried in February 1945 but too late. Critics cited peace at home,
  *          peace in the world. The remark is widely reported; search summaries place it in this series
  *          (most likely the premiere) — exact episode and date not independently confirmed.
- *   [N] Dahi Diktatör (İnkılâp Kitabevi)
+ *   [N] Dahi Diktatör (first edition Ka Kitap, November 2014; later reissued by İnkılâp Kitabevi)
  *       https://www.kitapyurdu.com/kitap/dahi-diktator/459400.html
  *       https://www.idefix.com/dahi-diktator-p-398204
  *       https://1000kitap.com/kitap/dahi-diktator--23453
@@ -143,7 +143,7 @@
 
     disclaimer: {
       en: "This section listens to two Turkish scholars who wrote and spoke about the Second World War and the world it made. One is the historian İlber Ortaylı (1947–2026), the other the geologist and historian of science Celâl Şengör. Everything attributed to them here is our own paraphrase, never a quotation, and every view and margin note names the book, article, column, interview or broadcast it draws on, so that readers can go back to the original. The opinions are theirs, and some are contested. They stand beside the chronicle to deepen it, not to replace the scholarly consensus on which it rests.",
-      tr: "Bu bölümde, İkinci Dünya Savaşı ve onun biçimlendirdiği dünya üzerine yazıp konuşmuş iki Türk bilim insanına kulak veriyoruz. Biri tarihçi İlber Ortaylı (1947–2026), diğeri jeolog ve bilim tarihçisi Celâl Şengör. Onlara atfedilen her şey kendi sözcüklerimizle yaptığımız serbest bir aktarımdır, hiçbiri doğrudan alıntı değildir; her görüş ve kenar notu dayandığı kitabı, makaleyi, köşe yazısını, söyleşiyi ya da yayını belirtir, böylece okur özgün kaynağa dönebilir. Görüşler kendilerine aittir ve bazıları tartışmalıdır. Kronolojinin dayandığı akademik uzlaşmanın yerine geçmek için değil, onu derinleştirmek için buradadırlar."
+      tr: "Bu bölümde, İkinci Dünya Savaşı ve onun biçimlendirdiği dünya üzerine yazıp konuşmuş iki Türk bilim insanına kulak veriyoruz. Biri tarihçi İlber Ortaylı (1947–2026), diğeri jeolog ve bilim tarihçisi Celâl Şengör. Onlara atfedilen her şey kendi sözcüklerimizle yaptığımız serbest bir aktarımdır, hiçbiri doğrudan alıntı değildir; her görüş ve kenar notu dayandığı kitabı, makaleyi, köşe yazısını, söyleşiyi ya da yayını belirtir, böylece okur özgün kaynağa dönebilir. Görüşler kendilerine aittir ve bazıları tartışmalıdır. Kroniğin dayandığı akademik uzlaşmanın yerine geçmek için değil, onu derinleştirmek için buradadırlar."
     },
 
     people: [
@@ -153,8 +153,8 @@
         name: "İlber Ortaylı",
         life: { en: "1947–2026", tr: "1947–2026" },
         bio: {
-          en: "İlber Ortaylı was one of Türkiye’s best-known historians of the Ottoman Empire and the modern Republic, and a tireless public teacher in lecture halls, on television and in his newspaper columns. He was born on 21 May 1947 in a refugee camp near Bregenz, Austria, to Crimean Tatar parents who had fled their homeland during the Second World War; the family settled in Ankara when he was two, and his mother taught Russian at Ankara University for many years. He studied in Ankara, Vienna and Chicago, where he worked with the Ottoman historian Halil İnalcık, and taught for decades at Ankara University’s Faculty of Political Science before moving on to Galatasaray and Bilkent universities. From 2005 to 2012 he directed the Topkapı Palace Museum, and his many books, beginning with İmparatorluğun En Uzun Yüzyılı (The Empire’s Longest Century, 1983), made history one of the most widely read subjects in Türkiye. He died on 13 March 2026.",
-          tr: "İlber Ortaylı, Osmanlı İmparatorluğu ve Cumhuriyet tarihinin Türkiye’de en çok tanınan isimlerinden biriydi; konferans salonlarında, televizyonda ve gazete köşelerinde yorulmak bilmez bir halk öğretmeniydi. 21 Mayıs 1947’de Avusturya’da, Bregenz yakınlarındaki bir mülteci kampında, İkinci Dünya Savaşı sırasında yurtlarını terk etmek zorunda kalmış Kırım Tatarı bir anne ile babanın çocuğu olarak doğdu; aile o iki yaşındayken Ankara’ya yerleşti, annesi de uzun yıllar Ankara Üniversitesinde Rusça okuttu. Ankara, Viyana ve Chicago’da okudu, Chicago’da Osmanlı tarihçisi Halil İnalcık’la çalıştı; uzun yıllar Ankara Üniversitesi Siyasal Bilgiler Fakültesinde ders verdikten sonra Galatasaray ve Bilkent üniversitelerinde öğretim üyeliğini sürdürdü. 2005–2012 yıllarında Topkapı Sarayı Müzesinin müdürlüğünü yaptı; İmparatorluğun En Uzun Yüzyılı (1983) ile başlayan çok sayıda kitabı, tarihi Türkiye’de en çok okunan konulardan biri hâline getirdi. 13 Mart 2026’da hayatını kaybetti."
+          en: "İlber Ortaylı was one of Türkiye’s best-known historians of the Ottoman Empire and the modern Republic, and a tireless public teacher in lecture halls, on television and in his newspaper columns. He was born on 21 May 1947 in a refugee camp near Bregenz, Austria, to Crimean Tatar parents who had fled their homeland during the Second World War; the family settled in Ankara when he was two, and his mother taught Russian at Ankara University for many years. He studied in Ankara, Vienna and Chicago, where he worked with the Ottoman historian Halil İnalcık, and taught for decades at Ankara University’s Faculty of Political Science before moving on to Galatasaray and Bilkent universities. From 2005 to 2012 he directed the Topkapı Palace Museum, and his many books, among them the classic İmparatorluğun En Uzun Yüzyılı (The Empire’s Longest Century, 1983), made history one of the most widely read subjects in Türkiye. He died on 13 March 2026.",
+          tr: "İlber Ortaylı, Osmanlı İmparatorluğu ve Cumhuriyet tarihinin Türkiye’de en çok tanınan isimlerinden biriydi; konferans salonlarında, televizyonda ve gazete köşelerinde yorulmak bilmez bir halk öğretmeniydi. 21 Mayıs 1947’de Avusturya’da, Bregenz yakınlarındaki bir mülteci kampında, İkinci Dünya Savaşı sırasında yurtlarını terk etmek zorunda kalmış Kırım Tatarı bir anne ile babanın çocuğu olarak doğdu; aile o iki yaşındayken Ankara’ya yerleşti, annesi de uzun yıllar Ankara Üniversitesinde Rusça okuttu. Ankara, Viyana ve Chicago’da okudu, Chicago’da Osmanlı tarihçisi Halil İnalcık’la çalıştı; uzun yıllar Ankara Üniversitesi Siyasal Bilgiler Fakültesinde ders verdikten sonra Galatasaray ve Bilkent üniversitelerinde öğretim üyeliğini sürdürdü. 2005–2012 yıllarında Topkapı Sarayı Müzesinin müdürlüğünü yaptı; aralarında klasikleşmiş İmparatorluğun En Uzun Yüzyılı’nın (1983) da bulunduğu çok sayıda kitabı, tarihi Türkiye’de en çok okunan konulardan biri hâline getirdi. 13 Mart 2026’da hayatını kaybetti."
         },
         views: [
           {
@@ -208,10 +208,10 @@
           {
             t: { en: "The Capital Tax", tr: "Varlık Vergisi" },
             x: {
-              en: "Ortaylı called the Capital Tax of 1942, a one-off wartime levy on wealth whose assessments fell hardest on non-Muslim citizens, a disgrace. He refused to reduce it to a question of minority against majority, pointing out that it had not been imposed on Christians alone. He made the point in Zaman Kaybolmaz, a book-length interview.",
-              tr: "Ortaylı, varlıklı kesimlerden bir kereliğine alınan ve yükü en ağır biçimde gayrimüslim yurttaşlara bindirilen 1942 tarihli Varlık Vergisi’ni utanç verici bir uygulama olarak niteledi. Konuyu bir azınlık-çoğunluk meselesine indirgemeyi reddetti ve verginin yalnızca Hristiyanlara uygulanmadığını hatırlattı. Bu görüşünü, uzun bir söyleşi kitabı olan Zaman Kaybolmaz’da dile getirdi."
+              en: "Ortaylı called the Capital Tax of 1942, a one-off wartime levy on wealth whose assessments fell hardest on non-Muslim citizens, a disgrace. He refused to reduce it to a question of minority against majority, pointing out that it had not been imposed on Christians alone. He made the point in Zaman Kaybolmaz, a book-length interview with Nilgün Uysal.",
+              tr: "Ortaylı, varlıklı kesimlerden bir kereliğine alınan ve yükü en ağır biçimde gayrimüslim yurttaşlara bindirilen 1942 tarihli Varlık Vergisi’ni utanç verici bir uygulama olarak niteledi. Konuyu bir azınlık-çoğunluk meselesine indirgemeyi reddetti ve verginin yalnızca Hristiyanlara uygulanmadığını hatırlattı. Bu görüşünü, Nilgün Uysal’ın kendisiyle yaptığı uzun söyleşiden oluşan Zaman Kaybolmaz’da dile getirdi."
             },
-            src: "Zaman Kaybolmaz"
+            src: "Zaman Kaybolmaz, Nilgün Uysal"
           },
           {
             t: { en: "Decided at the conference table", tr: "Masada verilen kararlar" },
@@ -236,8 +236,8 @@
           {
             t: { en: "The fault the war years revealed", tr: "Savaş yıllarının ortaya çıkardığı fay" },
             x: {
-              en: "Şengör, who studied under İhsan Ketin, has done much to tell how the North Anatolian Fault was discovered. In the review of the fault that he led in 2005, the great shocks that followed the Erzincan earthquake of 26–27 December 1939 march remarkably from east to west along the same line, a pattern first stressed by Egeran and Lahn in 1944. Ketin, who had mapped the ground ruptures in the field, concluded in 1948 that they belonged to one great strike-slip fault, along which Anatolia slides westward past the mountains of the Black Sea coast. On a strike-slip fault the two sides move past each other horizontally.",
-              tr: "İhsan Ketin’in öğrencisi olan Şengör, Kuzey Anadolu Fayı’nın nasıl keşfedildiğinin anlatılmasına büyük katkı yaptı. İlk yazarı olduğu 2005 tarihli derleme makalesinde, 26–27 Aralık 1939 Erzincan depremini izleyen büyük sarsıntılar aynı hat boyunca dikkat çekici biçimde doğudan batıya ilerler; bu örüntüyü ilk vurgulayanlar 1944’te Egeran ile Lahn olmuştu. Yüzey kırıklarını arazide haritalayan Ketin ise 1948’de bunların tek bir büyük doğrultu atımlı faya ait olduğu, Anadolu’nun bu fay boyunca Karadeniz kıyısındaki dağlara göre batıya kaydığı sonucuna vardı. Doğrultu atımlı bir fayda iki blok birbirinin yanından yatay olarak kayar."
+              en: "Şengör, who studied under İhsan Ketin, has done much to tell how the North Anatolian Fault was discovered. The review of the fault that he led in 2005 shows how the great shocks that followed the Erzincan earthquake of 26–27 December 1939 marched remarkably from east to west along the same line, a pattern first stressed by Egeran and Lahn in 1944. Ketin, who had mapped the ground ruptures in the field, concluded in 1948 that they belonged to one great strike-slip fault, along which Anatolia slides westward past the mountains of the Black Sea coast. On a strike-slip fault the two sides move past each other horizontally.",
+              tr: "İhsan Ketin’in öğrencisi olan Şengör, Kuzey Anadolu Fayı’nın nasıl keşfedildiğinin anlatılmasına büyük katkı yaptı. İlk yazarı olduğu 2005 tarihli derleme makalesi, 26–27 Aralık 1939 Erzincan depremini izleyen büyük sarsıntıların aynı hat boyunca dikkat çekici biçimde doğudan batıya ilerlediğini gösterir; bu örüntüyü ilk vurgulayanlar 1944’te Egeran ile Lahn olmuştu. Yüzey kırıklarını arazide haritalayan Ketin ise 1948’de bunların tek bir büyük doğrultu atımlı faya ait olduğu, Anadolu’nun bu fay boyunca Karadeniz kıyısındaki dağlara göre batıya kaydığı sonucuna vardı. Doğrultu atımlı bir fayda iki blok birbirinin yanından yatay olarak kayar."
             },
             src: "Şengör et al., The North Anatolian Fault — A New Look, Annual Review of Earth and Planetary Sciences 33, 2005"
           },
@@ -252,8 +252,8 @@
           {
             t: { en: "From the V-2 to the Moon", tr: "V-2’den Ay’a" },
             x: {
-              en: "Şengör has argued that wars, and above all the Second World War, drove some of the most important advances in technology. Without that war, he said, he could not be sure humanity would ever have reached the Moon, because the first steps were Germany’s V-1 and above all V-2 rockets. The engineer behind the V-2, Wernher von Braun, later built the Saturn V that carried Americans to the Moon, and Şengör joked that it was really the Germans who went to the Moon, with the Americans doing the driving.",
-              tr: "Şengör’e göre savaşlar, en başta da İkinci Dünya Savaşı, teknolojideki en önemli ilerlemelerin bazılarını tetikledi. O savaş olmasaydı insanlığın Ay’a gidip gidemeyeceğinden emin olamayacağını söyledi; çünkü ilk adımlar Almanların V-1 ve özellikle V-2 roketleriydi. V-2’yi yapan mühendis Wernher von Braun, Amerikalıları Ay’a götüren Saturn V roketini de yaptı; Şengör’ün esprili ifadesiyle Ay’a aslında Almanlar gitti, Amerikalılar da şoförlük yaptı."
+              en: "Şengör has argued that wars, and above all the Second World War, drove some of the most important advances in technology. Without that war, he said, he could not be sure humanity would ever have reached the Moon, because the first steps were Germany’s V-1 and above all V-2 rockets — weapons built largely by forced labourers and concentration-camp prisoners, thousands of whom died. The engineer behind the V-2, Wernher von Braun, later built the Saturn V that carried Americans to the Moon, and Şengör joked that it was really the Germans who went to the Moon, with the Americans doing the driving.",
+              tr: "Şengör’e göre savaşlar, en başta da İkinci Dünya Savaşı, teknolojideki en önemli ilerlemelerin bazılarını tetikledi. O savaş olmasaydı insanlığın Ay’a gidip gidemeyeceğinden emin olamayacağını söyledi; çünkü ilk adımlar Almanların V-1 ve özellikle V-2 roketleriydi; bu silahları büyük ölçüde zorla çalıştırılan işçiler ve binlercesi hayatını kaybeden toplama kampı mahkûmları üretmişti. V-2’yi yapan mühendis Wernher von Braun, Amerikalıları Ay’a götüren Saturn V roketini de yaptı; Şengör’ün esprili ifadesiyle Ay’a aslında Almanlar gitti, Amerikalılar da şoförlük yaptı."
             },
             src: "Webtekno, Deniz Şen, 2025"
           },
@@ -271,7 +271,7 @@
               en: "In Dahi Diktatör (Genius Dictator), Şengör reads Atatürk above all as a rationalist. The founder of the Republic, in his account, showed what reason can achieve, and the aim of all his reforms was to turn the people of Türkiye, under the guidance of reason, into a fully modern and civilised society. The provocative title confronts head-on the question of whether Atatürk was a dictator.",
               tr: "Şengör, Dahi Diktatör’de Atatürk’ü her şeyden önce bir akılcı olarak okur. Ona göre Cumhuriyet’in kurucusu aklın neler başarabileceğini göstermiştir; bütün devrimlerinin amacı, Türkiye halkını aklın rehberliğinde tümüyle çağdaş ve uygar bir topluma dönüştürmekti. Kitabın kışkırtıcı adı, Atatürk’ün bir diktatör olup olmadığı sorusuyla doğrudan yüzleşir."
             },
-            src: "Dahi Diktatör, İnkılâp Kitabevi"
+            src: "Dahi Diktatör, 2014"
           },
           {
             t: { en: "Two ways of reading history", tr: "Tarihi okumanın iki yolu" },

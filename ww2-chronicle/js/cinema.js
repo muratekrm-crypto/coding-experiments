@@ -27,6 +27,22 @@
  * Shot params understood by the engine for every scene: p.cam = 'push' | 'pull'
  * | 'drift' | 'tilt' | 'crane' | 'still' (overrides the seeded camera move).
  * A scene function may carry .mood(p) → mood name and .cam = default camera.
+ * env.seed is a small positive integer (safe under `| 0`); env.cap is the
+ * shot's typewritten caption text ('' if none).
+ *
+ * CORE SCENE EXTRAS (beyond §9.5): map labels may carry side: 'n' 's' 'e' 'w'
+ * 'ne' 'nw' 'se' 'sw' ({ at: 'gold', side: 's' }) — explicit labels are never
+ * dropped (far placements get a thin leader line); deck p.crew = 'us' (default)
+ * | 'rn' (Royal Navy ratings) | 'mixed' (alternating RN and US) | 'jp'; radio
+ * shows up to three of mic / dial / family / square in equal parts of the shot;
+ * flash draws the Genbaku Dome only with landmark 'genbaku' (else a harbour town
+ * with a torii); conf / noir / radio / deck cast leaders from the shot's speakers.
+ *
+ * ERRORS: every exception caught by the frame loop is recorded once per
+ * film / shot / scene / message in CINEMA._errors as { film, shot, scene, msg,
+ * stack, n } and logged once with console.error; playback carries on (the shot
+ * falls back to `noir`). CINEMA._mapLabels(key, shot, lang) → the label plan of
+ * a map shot ({ placed: [text, '*' = leader line], dropped: [auto labels] }).
  * =========================================================================== */
 (function () {
   'use strict';
@@ -457,7 +473,7 @@
     try {
       var pat = g.createPattern(tile, 'repeat');
       g.save();
-      g.globalAlpha = q < 0.6 ? 0.55 : 0.8;
+      g.globalAlpha = q < 0.6 ? 0.45 : 0.62;
       g.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc);
       g.fillStyle = pat; g.fillRect(ox, oy, cw / sc + 2, ch / sc + 2);
       g.restore();
@@ -1384,7 +1400,7 @@
       g.save(); g.strokeStyle = LIB.tones('#3a3a3a', L).s; g.lineWidth = 2; g.beginPath(); g.moveTo(-200, dy0 - 22); g.lineTo(W + 200, dy0 - 22); g.moveTo(-200, dy0 - 11); g.lineTo(W + 200, dy0 - 11); g.stroke();
       for (var r = 0; r < 40; r++) { g.beginPath(); g.moveTo(-200 + r * 42, dy0 - 24); g.lineTo(-200 + r * 42, dy0); g.stroke(); }
       g.restore();
-      if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: CREWO, pose: 'stand', light: Lf, seed: env.seed, t: 0, face: 0, depth: 0.4 }); }
+      if (p.crowd) { LIB.crowd(g, -100, 1380, dy0 - 2, 62, { rows: 2, mix: CREWO, pose: 'stand', light: LIB.hazed(L, 0.28), seed: env.seed, t: 0, face: 0, depth: 0.4 }); }
       if (carrier) {
         LIB.shape(g, function (pp) { pp.rect(960, 150, 190, 190); pp.rect(975, 95, 150, 60); pp.rect(995, 50, 100, 48); pp.rect(1038, -40, 10, 92); pp.rect(1005, 0, 76, 6); pp.moveTo(1100, 95); pp.lineTo(1150, 95); pp.lineTo(1140, 40); pp.lineTo(1105, 40); pp.closePath(); }, { col: '#50565c', light: L, depth: 16 });
         g.fillStyle = 'rgba(10,14,18,0.75)'; for (var w1 = 0; w1 < 6; w1++) { g.fillRect(982 + w1 * 23, 110, 15, 10); g.fillRect(1002 + w1 * 15, 62, 10, 8); }
@@ -1411,7 +1427,7 @@
     });
     if (!carrier) {
       var ens = crew === 'rn' ? ['uk'] : (crew === 'mixed' ? ['uk', 'us'] : (crew === 'jp' ? ['jp'] : ['us']));
-      for (var en = 0; en < ens.length; en++) { LIB.flag(g, 1064 + en * 4, -30 + en * 62, 70, ens[en], { t: time + en, wind: 0.8, pole: 0, light: L }); }
+      for (var en = 0; en < ens.length; en++) { LIB.flag(g, 1064, -4 + en * 50, 64, ens[en], { t: time + en, wind: 0.8, pole: 0, light: L }); }
     }
     if (p.table) {
       drawPerson(g, 760, 470, 200, lead, { pose: env.speaking ? 'mic' : 'stand', talk: env.speaking, t: tq, face: -1, light: L });
@@ -1455,6 +1471,14 @@
     }
     g.restore();
   }
+  function torii(g, x, y, s, L, ruin) {
+    LIB.shape(g, function (pp) {
+      pp.moveTo(x - s * 1.25, y - s * 1.9); pp.quadraticCurveTo(x, y - s * 1.75, x + s * 1.25, y - s * 1.9); pp.lineTo(x + s * 1.15, y - s * 1.72); pp.quadraticCurveTo(x, y - s * 1.6, x - s * 1.15, y - s * 1.72); pp.closePath();
+      pp.rect(x - s * 0.95, y - s * 1.45, s * 1.9, s * 0.12);
+      if (!ruin) { pp.rect(x - s * 0.8, y - s * 1.7, s * 0.14, s * 1.7); }
+      pp.rect(x + s * 0.66, y - s * 1.7, s * 0.14, s * 1.7);
+    }, { col: '#6a6a64', light: L, depth: s * 0.06 });
+  }
   function flashCity(g, env, after, L, pal, t, part) {
     var time = env.time, tq = env.tq, i;
     if (part === 'live') {
@@ -1467,14 +1491,16 @@
     }
     LIB.sky(g, pal, { hy: 320, stops: after ? ['#6e6e6a', '#8a8a86', '#a4a49e'] : ['#7a8288', '#a2a8aa', '#c8cac4'] });
     if (!after) { LIB.clouds(g, { y: 120, h: 60, n: 5, t: time, light: L, col: '#b8bcbc', lit: '#e8e8e2', a: 0.35 }); }
+    var lm = env.cache.lmk === 'genbaku';
+    if (!lm) { LIB.ridge(g, 300, 120, { light: LIB.hazed(L, 0.5), col: after ? '#646460' : '#7a7e7a', rough: 0.25, seed: 13 }); }
     LIB.ridge(g, 330, 70, { light: LIB.hazed(L, 0.6), col: '#6a6e6e', rough: 0.2, seed: 7 });
-    var lm = env.cache.lm !== undefined ? env.cache.lm : (env.cache.lm = true);
     for (i = 0; i < 14; i++) {
       var hx = -120 + i * 110, hw = 90 + LIB.hash(i * 3) * 40, hh2 = 36 + LIB.hash(i * 5) * 30;
       if (after) { LIB.rubble(g, hx, 372, hw, hh2 * 0.35, { light: LIB.hazed(L, 0.3), seed: i, col: '#5a5a56' }); }
       else { LIB.shape(g, function (pp) { pp.rect(hx - hw / 2, 372 - hh2, hw, hh2); pp.moveTo(hx - hw / 2 - 8, 372 - hh2); pp.lineTo(hx, 372 - hh2 - 26); pp.lineTo(hx + hw / 2 + 8, 372 - hh2); pp.closePath(); }, { col: '#6a6a64', light: LIB.hazed(L, 0.35), depth: 6 }); }
     }
     if (lm) { genbaku(g, 760, 380, 92, L, after); }
+    else { torii(g, 820, 386, 52, L, after); }
     LIB.shape(g, function (pp) { pp.rect(-200, 380, W + 400, 26); }, { col: '#7a7a74', light: L, depth: 4 });
     vgrad(g, 406, 470, after ? ['#5a5a58', '#4a4a48'] : ['#8a9294', '#6a7274']);
     if (!after) { g.save(); g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; for (i = 0; i < 10; i++) { var yy = 414 + i * 6; g.beginPath(); g.moveTo(-200, yy); g.lineTo(W + 200, yy); g.stroke(); } g.restore(); }
@@ -1487,7 +1513,7 @@
       g.save(); g.fillStyle = '#d8d8d0'; g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.fill();
       g.strokeStyle = '#2a2a28'; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, cr, 0, TAU); g.stroke();
       g.lineWidth = 1.2; for (i = 0; i < 12; i++) { var a = i * TAU / 12; g.beginPath(); g.moveTo(cx + Math.cos(a) * cr * 0.82, cy + Math.sin(a) * cr * 0.82); g.lineTo(cx + Math.cos(a) * cr * 0.95, cy + Math.sin(a) * cr * 0.95); g.stroke(); }
-      var hA = (8 + 15 / 60) / 12 * TAU - PI / 2, mA = 15 / 60 * TAU - PI / 2;
+      var hh0 = lm ? 8 : 11, mm0 = lm ? 15 : 2, hA = (hh0 + mm0 / 60) / 12 * TAU - PI / 2, mA = mm0 / 60 * TAU - PI / 2;
       g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(hA) * cr * 0.5, cy + Math.sin(hA) * cr * 0.5); g.stroke();
       g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(mA) * cr * 0.78, cy + Math.sin(mA) * cr * 0.78); g.stroke();
       g.restore();
@@ -1511,6 +1537,7 @@
   }
   CORE.flash = function (g, t, p, env) {
     var desert = !!p.desert, pal = env.pal;
+    env.cache.lmk = typeof p.landmark === 'string' ? p.landmark : null;
     var La = cached(env, 'La', function () { return LIB.light(LIB.pal('ash'), { x: -0.4, y: -0.8, k: 0.35, key: '#e8e8e2', back: '#c8c8c0', bk: 0.3 }); });
     var Lb = cached(env, 'Lb', function () { return LIB.light(LIB.pal('ash'), { x: 0.2, y: -1, k: 0.18, key: '#b8b8b0', back: '#8a8a84', bk: 0.2, amb: '#6a6a66', dark: '#1a1a18' }); });
     function scene(after) {
@@ -1574,7 +1601,12 @@
     if (typeof v === 'object' && v.at !== undefined) { return ptOf(region, v.at); }
     return null;
   }
-  function upper(s, lang) { s = String(s || ''); try { return lang === 'tr' ? s.toLocaleUpperCase('tr') : s.toUpperCase(); } catch (e) { return s.toUpperCase(); } }
+  /* Turkish casing (i → İ) for Turkish text; names spelled in a foreign alphabet
+     (è é ł ó ż …) keep their own capitals: SAINTE-MÈRE-ÉGLISE, BIAŁYSTOK */
+  function upper(s, lang) {
+    s = String(s || '');
+    try { return lang === 'tr' && !/[àáäåãèéêëìíïòóõöøùúūüýÿąćęłńśźżčřšžđñœæß]/i.test(s.replace(/[öüÖÜ]/g, '')) ? s.toLocaleUpperCase('tr') : s.toUpperCase(); } catch (e) { return s.toUpperCase(); }
+  }
   function ringPath(g, ring, sx, sy) {
     if (!ring || ring.length < 6) { return; }
     g.moveTo(ring[0] * sx, ring[1] * sy);
@@ -1956,7 +1988,7 @@
       if (!got && explicit) { got = leastOverlap(r, big); }
       if (!got) { plan.dropped.push(r.txt); continue; }
       placed.push(got.box);
-      var lead = !big && boxDist(got.box, r.pt) > 19;
+      var gb = [got.box[0] + 5, got.box[1] + 2, got.box[2] - 5, got.box[3] - 2], lead = !big && boxDist(gb, r.pt) > 16;
       plan.labels.push({ box: got.box, txt: got.st.txt, font: got.st.font, track: got.st.track, col: got.st.col, shadow: got.st.shadow, kind: r.kind, order: plan.labels.length, spr: null, pt: big ? null : r.pt, lead: lead, explicit: explicit });
     }
     /* river labels slide along their river or are dropped */

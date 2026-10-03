@@ -77,7 +77,7 @@
  *   o.hat    'brodie' 'm1' 'stahl' 'ssh40' 'pilotka' 'ushanka' 'jpcap' 'jphelmet'
  *            'adrian' 'rogatywka' 'kalpak' 'tcap' 'm33' 'cap' 'side' 'kepi'
  *            'beret' 'fedora' 'homburg' 'bowler' 'top' 'flatcap' 'scarf' 'sailor'
- *            'pilot' 'turban' 'slouch' 'hood' 'none' (hair) — default by nation/dress
+ *            'pilot' 'turban' 'slouch' 'hood' 'rncap' 'none' (hair) — default by nation/dress
  *   o.col    main garment colour; o.col2 trousers/skirt; o.skin; o.hatCol
  *   o.props  array of 'cigar' 'pipe' 'glasses' 'sunglasses' 'cane' 'umbrella'
  *            'moustache' 'cape' 'papers' 'briefcase' 'pack' 'holder' (cigarette
@@ -111,6 +111,13 @@
  *   o.face (1, -1, or 0 = mixed), o.light, o.seed, o.flags [codes: hand flags],
  *   o.hats (true: civilian hats mixed in), o.talk (index of a figure that talks)
  *  LIB.shadow(g, x, y, w, a)       soft contact shadow under a subject
+ *  LIB.crew(kind, officers) → figure-option mix for LIB.crowd: kind 'us' (white
+ *          caps) | 'rn' (Royal Navy: flat round cap with tally, square collar)
+ *          | 'mixed' | 'jp'; officers true adds officers to the mix.
+ *          (dress 'sailor' with a non-US nation draws the RN-style rating.)
+ *  LIB.chair(g, x, y, h, o)  a simple chair for a seated figure of height h
+ *  LIB.candle(g, x, y, h, o) a candle h px tall with a flame on twos (o.t)
+ *  LIB.leaders, LIB.aircraft  the costume and airframe tables (read-only)
  *
  * ------------------------------------------------------------------- VEHICLES
  *  LIB.vehicle(g, x, y, len, o)    side view; len = hull length px
