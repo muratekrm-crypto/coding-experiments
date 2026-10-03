@@ -83,7 +83,13 @@ export type Resource =
   | { kind: 'automation'; teamRole: TeamRole | null; teamScoped: boolean }
   | { kind: 'auditLog' }
   | { kind: 'dashboard'; isOwner: boolean; shared: boolean }
-  | { kind: 'savedView'; isOwner: boolean; shared: boolean };
+  | { kind: 'savedView'; isOwner: boolean; shared: boolean }
+  /** Issue label: org-wide (team null) or team-scoped. */
+  | { kind: 'label'; team: TeamCtx | null }
+  /** Issue template of a team. */
+  | { kind: 'issueTemplate'; team: TeamCtx; isCreator: boolean }
+  /** Custom issue field definition: org-wide (team null) or team-scoped. */
+  | { kind: 'customField'; team: TeamCtx | null };
 
 export type ResourceKind = Resource['kind'];
 
@@ -129,6 +135,11 @@ function canContributeToTeam(role: OrgRole | null, team: TeamCtx): boolean {
 function canManageTeam(role: OrgRole | null, team: TeamCtx): boolean {
   if (isOwnerOrAdmin(role)) return true;
   return role === 'member' && team.teamRole === 'lead';
+}
+
+/** Org roles eligible for the team `lead` role (guests and viewers can only be plain members). */
+export function canLeadTeam(role: OrgRole | null): boolean {
+  return isContributorRole(role);
 }
 
 export function canReadSpace(role: OrgRole | null, space: SpaceCtx): boolean {
@@ -211,7 +222,10 @@ function teamPolicy(role: OrgRole | null, action: Action, team: TeamCtx): Decisi
         : deny('insufficient_role');
     case 'update':
     case 'administer':
-    case 'delete':
+      // Archived teams are read-only: settings, members and workflow are frozen until unarchived.
+      if (!canManageTeam(role, team)) return deny('insufficient_role');
+      return team.archived ? deny('archived') : ALLOW;
+    case 'delete': // archive / unarchive
       return canManageTeam(role, team) ? ALLOW : deny('insufficient_role');
     default:
       return deny('unsupported_action');
@@ -545,6 +559,59 @@ function ownedSharablePolicy(
   }
 }
 
+/**
+ * Team configuration objects (labels, custom fields): org-wide ones are readable by every
+ * member and managed by owners/admins; team-scoped ones follow the team's visibility and are
+ * managed by the team's managers. Archived teams are read-only.
+ */
+function teamConfigPolicy(
+  role: OrgRole | null,
+  action: Action,
+  team: TeamCtx | null,
+  contributorsMayCreate: boolean,
+): Decision {
+  if (role === null) return deny('not_member');
+  if (team && !canReadTeam(role, team)) return deny('not_visible');
+  const manager = team ? canManageTeam(role, team) : isOwnerOrAdmin(role);
+  switch (action) {
+    case 'read':
+      return ALLOW;
+    case 'create':
+      if (!(contributorsMayCreate ? isContributorRole(role) : manager))
+        return deny('insufficient_role');
+      return team?.archived ? deny('archived') : ALLOW;
+    case 'update':
+    case 'delete':
+      if (!manager) return deny('insufficient_role');
+      return team?.archived ? deny('archived') : ALLOW;
+    default:
+      return deny('unsupported_action');
+  }
+}
+
+function issueTemplatePolicy(
+  role: OrgRole | null,
+  action: Action,
+  t: Extract<Resource, { kind: 'issueTemplate' }>,
+): Decision {
+  if (role === null) return deny('not_member');
+  if (!canReadTeam(role, t.team)) return deny('not_visible');
+  switch (action) {
+    case 'read':
+      return ALLOW;
+    case 'create':
+      if (!isContributorRole(role)) return deny('insufficient_role');
+      return t.team.archived ? deny('archived') : ALLOW;
+    case 'update':
+    case 'delete':
+      if (!canManageTeam(role, t.team) && !(t.isCreator && isContributorRole(role)))
+        return deny('insufficient_role');
+      return t.team.archived ? deny('archived') : ALLOW;
+    default:
+      return deny('unsupported_action');
+  }
+}
+
 /** Pure role/relationship decision, ignoring API key scopes. */
 export function decideRole(
   subjectRole: OrgRole | null,
@@ -593,6 +660,12 @@ export function decideRole(
     case 'dashboard':
     case 'savedView':
       return ownedSharablePolicy(role, action, resource);
+    case 'label':
+      return teamConfigPolicy(role, action, resource.team, true);
+    case 'customField':
+      return teamConfigPolicy(role, action, resource.team, false);
+    case 'issueTemplate':
+      return issueTemplatePolicy(role, action, resource);
   }
 }
 
@@ -623,6 +696,9 @@ const WRITE_SCOPE_BY_KIND: Record<ResourceKind, ApiKeyScope> = {
   auditLog: 'admin',
   dashboard: 'projects:write',
   savedView: 'issues:write',
+  label: 'teams:write',
+  issueTemplate: 'teams:write',
+  customField: 'teams:write',
 };
 
 /** Resource kinds whose *read* access is itself privileged and needs the admin scope. */

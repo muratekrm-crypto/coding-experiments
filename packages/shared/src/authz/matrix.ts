@@ -36,6 +36,7 @@ const N = false;
 const publicTeamNonMember = { visibility: 'public', teamRole: null } as const;
 const privateTeamNonMember = { visibility: 'private', teamRole: null } as const;
 const privateTeamMember = { visibility: 'private', teamRole: 'member' } as const;
+const archivedPublicTeamLead = { visibility: 'public', teamRole: 'lead', archived: true } as const;
 const publicSpaceNonMember = { visibility: 'public', spaceRole: null } as const;
 const privateSpaceMember = { visibility: 'private', spaceRole: 'member' } as const;
 const publicChannelNonMember = {
@@ -152,6 +153,188 @@ export const AUTHZ_MATRIX: readonly MatrixScenario[] = [
     'administer',
     { kind: 'team', team: publicTeamNonMember },
     [Y, Y, N, N, N, N],
+  ),
+  s(
+    'team.update.archived',
+    'Team',
+    'archived team is read-only, even for its lead',
+    'update',
+    { kind: 'team', team: archivedPublicTeamLead },
+    [N, N, N, N, N, N],
+  ),
+  s(
+    'team.administer.archived',
+    'Team',
+    'archived team: members / workflow frozen',
+    'administer',
+    { kind: 'team', team: archivedPublicTeamLead },
+    [N, N, N, N, N, N],
+  ),
+  s(
+    'team.delete.archived',
+    'Team',
+    'unarchive team, not lead',
+    'delete',
+    { kind: 'team', team: { ...publicTeamNonMember, archived: true } },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'team.join.public',
+    'Team',
+    'join a public team',
+    'join',
+    { kind: 'team', team: publicTeamNonMember },
+    [Y, Y, Y, N, Y, N],
+  ),
+  s(
+    'team.join.private',
+    'Team',
+    'join a private team',
+    'join',
+    { kind: 'team', team: privateTeamNonMember },
+    [Y, Y, N, N, N, N],
+  ),
+
+  // ------------------------------------------------------------------ Label
+  s('label.read.org', 'Label', 'org-wide label', 'read', { kind: 'label', team: null }, [
+    Y,
+    Y,
+    Y,
+    Y,
+    Y,
+    N,
+  ]),
+  s('label.create.org', 'Label', 'create org-wide label', 'create', { kind: 'label', team: null }, [
+    Y,
+    Y,
+    Y,
+    N,
+    N,
+    N,
+  ]),
+  s('label.update.org', 'Label', 'edit org-wide label', 'update', { kind: 'label', team: null }, [
+    Y,
+    Y,
+    N,
+    N,
+    N,
+    N,
+  ]),
+  s(
+    'label.read.private',
+    'Label',
+    'label of a private team, not a team member',
+    'read',
+    { kind: 'label', team: privateTeamNonMember },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'label.create.team',
+    'Label',
+    'create label in a private team, team member',
+    'create',
+    { kind: 'label', team: privateTeamMember },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'label.delete.team-member',
+    'Label',
+    'delete team label, plain team member',
+    'delete',
+    { kind: 'label', team: privateTeamMember },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'label.delete.team-lead',
+    'Label',
+    'delete team label, team lead',
+    'delete',
+    { kind: 'label', team: { visibility: 'public', teamRole: 'lead' } },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'label.create.archived',
+    'Label',
+    'create label in an archived team',
+    'create',
+    { kind: 'label', team: archivedPublicTeamLead },
+    [N, N, N, N, N, N],
+  ),
+
+  // ------------------------------------------------------------------ Custom field
+  s(
+    'customField.read.org',
+    'Custom field',
+    'org-wide field definition',
+    'read',
+    { kind: 'customField', team: null },
+    [Y, Y, Y, Y, Y, N],
+  ),
+  s(
+    'customField.create.org',
+    'Custom field',
+    'define org-wide field',
+    'create',
+    { kind: 'customField', team: null },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'customField.create.team-lead',
+    'Custom field',
+    'define team field, team lead',
+    'create',
+    { kind: 'customField', team: { visibility: 'public', teamRole: 'lead' } },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'customField.update.team-member',
+    'Custom field',
+    'edit team field, plain team member',
+    'update',
+    { kind: 'customField', team: privateTeamMember },
+    [Y, Y, N, N, N, N],
+  ),
+
+  // ------------------------------------------------------------------ Issue template
+  s(
+    'issueTemplate.read',
+    'Issue template',
+    'template of a private team, team member',
+    'read',
+    { kind: 'issueTemplate', team: privateTeamMember, isCreator: false },
+    [Y, Y, Y, Y, Y, N],
+  ),
+  s(
+    'issueTemplate.create',
+    'Issue template',
+    'create template, team member',
+    'create',
+    { kind: 'issueTemplate', team: privateTeamMember, isCreator: false },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'issueTemplate.update.creator',
+    'Issue template',
+    'edit own template, plain team member',
+    'update',
+    { kind: 'issueTemplate', team: privateTeamMember, isCreator: true },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'issueTemplate.delete.other',
+    'Issue template',
+    "delete someone else's template, plain team member",
+    'delete',
+    { kind: 'issueTemplate', team: privateTeamMember, isCreator: false },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'issueTemplate.update.archived',
+    'Issue template',
+    'edit own template in an archived team',
+    'update',
+    { kind: 'issueTemplate', team: archivedPublicTeamLead, isCreator: true },
+    [N, N, N, N, N, N],
   ),
 
   // ------------------------------------------------------------------ Project
