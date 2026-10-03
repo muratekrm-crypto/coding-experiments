@@ -1,0 +1,10 @@
+import * as THREE from 'three';
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(innerWidth, innerHeight);
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x335577);
+const c = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100); c.position.z = 3;
+const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshNormalMaterial()); s.add(m); m.rotation.set(0.5,0.7,0);
+r.render(s, c);
+console.log('WebGL2:', r.capabilities.isWebGL2, 'renderer:', r.getContext().getParameter(r.getContext().VERSION));
+window.__ready = true;
