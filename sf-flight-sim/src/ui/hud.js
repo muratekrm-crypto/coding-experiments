@@ -1,0 +1,937 @@
+// Canvas HUD: glass PFD (attitude, pitch ladder, bank scale, FPV, IAS tape with V-speed bugs and trend,
+// altitude tape with ground band, radio altitude, VSI, heading tape, ILS/RNAV deviation), engine &
+// systems panel, and the compact data strip used in the cockpit view on narrow screens.
+// Everything is drawn in "design px" (see hud-layout.js) and scaled for the device pixel ratio.
+import { PFD_W, PFD_H, ENG_W, ENG_H, STRIP_W, STRIP_H } from './hud-layout.js';
+import { toSpeed, toAlt, toVs, ktToSpeed, speedUnit, altUnit, vsUnit, isMetric, fmtHeading, group, clamp } from './format.js';
+
+const DEG = Math.PI / 180;
+export const HUD_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif';
+const C = {
+  panel: 'rgba(8, 12, 18, 0.62)',
+  panelTop: 'rgba(28, 36, 48, 0.62)',
+  edge: 'rgba(255, 255, 255, 0.11)',
+  tape: 'rgba(0, 0, 0, 0.32)',
+  white: '#f3f6f9',
+  dim: 'rgba(226, 234, 242, 0.58)',
+  faint: 'rgba(226, 234, 242, 0.28)',
+  green: '#43e08b',
+  cyan: '#53d6ff',
+  magenta: '#ff63e0',
+  amber: '#ffb42e',
+  red: '#ff4636',
+  accent: '#ff6a4d', // International Orange, lifted for contrast on dark glass
+  accentDeep: '#C0362C',
+  box: 'rgba(4, 6, 9, 0.92)',
+};
+
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+}
+
+function font(g, size, weight = 600) {
+  g.font = `${weight} ${size}px ${HUD_FONT}`;
+}
+
+function text(g, s, x, y, align = 'left', color = C.white) {
+  g.textAlign = align;
+  g.fillStyle = color;
+  g.fillText(s, x, y);
+}
+
+/** Red/black (or amber/black) barber-pole band. */
+function barber(g, x, y0, y1, w, color) {
+  const top = Math.min(y0, y1);
+  const h = Math.abs(y1 - y0);
+  if (h < 0.5) return;
+  g.save();
+  g.beginPath();
+  g.rect(x, top, w, h);
+  g.clip();
+  g.fillStyle = 'rgba(0,0,0,0.85)';
+  g.fillRect(x, top, w, h);
+  g.fillStyle = color;
+  for (let yy = top - w * 2; yy < top + h + w; yy += w * 2) {
+    g.beginPath();
+    g.moveTo(x, yy);
+    g.lineTo(x + w, yy - w);
+    g.lineTo(x + w, yy);
+    g.lineTo(x, yy + w);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
+export class HudRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d');
+    this.dpr = 1;
+    this.w = 0;
+    this.h = 0;
+    this.dirty = [];
+  }
+
+  resize(w, h, dpr) {
+    this.w = w;
+    this.h = h;
+    this.dpr = dpr;
+    this.canvas.width = Math.max(1, Math.round(w * dpr));
+    this.canvas.height = Math.max(1, Math.round(h * dpr));
+    this.dirty = [];
+  }
+
+  /** Clears what the previous frame drew. */
+  clear() {
+    const g = this.g;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (const r of this.dirty) {
+      g.clearRect(Math.floor(r.x * this.dpr) - 2, Math.floor(r.y * this.dpr) - 2, Math.ceil(r.w * this.dpr) + 4, Math.ceil(r.h * this.dpr) + 4);
+    }
+    this.dirty.length = 0;
+  }
+
+  /** Sets a design-px transform for a panel rect and records it as dirty. */
+  begin(r, extra = 0) {
+    const s = r.scale;
+    this.dirty.push({ x: r.x - extra, y: r.y - extra, w: r.w + 2 * extra, h: r.h + 2 * extra });
+    this.g.setTransform(this.dpr * s, 0, 0, this.dpr * s, this.dpr * r.x, this.dpr * r.y);
+  }
+
+  /**
+   * @param {object} d HUD data (see index.js buildHudData)
+   * @param {object} L layout from computeHudLayout
+   */
+  draw(d, L) {
+    this.clear();
+    if (!d) return;
+    if (L.pfd) this.drawPfd(d, L.pfd, L.mode);
+    if (L.engine) this.drawEngine(d, L.engine);
+    if (L.strip) this.drawStrip(d, L.strip);
+  }
+
+  // ---------------------------------------------------------------- PFD
+  drawPfd(d, r, mode) {
+    const g = this.g;
+    this.begin(r);
+    // glass panel
+    const grad = g.createLinearGradient(0, 0, 0, PFD_H);
+    grad.addColorStop(0, C.panelTop);
+    grad.addColorStop(1, C.panel);
+    rr(g, 0.5, 0.5, PFD_W - 1, PFD_H - 1, 12);
+    g.fillStyle = grad;
+    g.fill();
+    g.strokeStyle = C.edge;
+    g.lineWidth = 1;
+    g.stroke();
+
+    const AX = 74;
+    const AY = 6;
+    const AW = 196;
+    const AH = 166;
+    this.attitude(d, AX, AY, AW, AH);
+    this.speedTape(d, 8, AY, 62, AH);
+    this.altTape(d, AX + AW + 4, AY, 68, AH);
+    this.vsi(d, AX + AW + 4 + 68 + 3, AY, PFD_W - (AX + AW + 4 + 68 + 3) - 6, AH);
+    this.headingTape(d, AX, AY + AH + 5, AW, 24);
+    // footer readouts
+    font(g, 9.5, 600);
+    g.textBaseline = 'middle';
+    const fy = AY + AH + 17;
+    text(g, 'GS', 10, fy, 'left', C.dim);
+    font(g, 12.5, 700);
+    text(g, String(Math.round(toSpeed(d.gs, d.units))), 68, fy, 'right', C.white);
+    const rx = AX + AW + 6;
+    font(g, 9.5, 600);
+    text(g, 'G', rx, fy, 'left', C.dim);
+    font(g, 12.5, 700);
+    const gl = d.gForce ?? 1;
+    text(g, gl.toFixed(1), rx + 11, fy, 'left', gl > 4 || gl < -1 ? C.amber : C.white);
+    if (d.engineKind === 'jet' && d.mach > 0.3) {
+      font(g, 9.5, 600);
+      text(g, 'M', rx + 46, fy, 'left', C.dim);
+      font(g, 12.5, 700);
+      text(g, d.mach.toFixed(2).replace(/^0/, ''), rx + 57, fy, 'left', C.white);
+    } else {
+      font(g, 9.5, 600);
+      text(g, 'AOA', rx + 46, fy, 'left', C.dim);
+      font(g, 12.5, 700);
+      text(g, `${Math.round(d.aoa ?? 0)}°`, PFD_W - 8, fy, 'right', C.white);
+    }
+    // approach annunciator pill (only when guidance is active)
+    if (d.approach) this.approachPill(d, r, mode);
+  }
+
+  approachPill(d, r, mode) {
+    const g = this.g;
+    const a = d.approach;
+    const pw = 300;
+    const ph = 22;
+    const below = mode !== 'full';
+    const py = below ? PFD_H + 6 : -ph - 6;
+    const px = (PFD_W - pw) / 2;
+    this.dirty.push({ x: r.x + px * r.scale, y: r.y + py * r.scale, w: pw * r.scale, h: ph * r.scale });
+    rr(g, px, py, pw, ph, ph / 2);
+    g.fillStyle = 'rgba(8, 12, 18, 0.78)';
+    g.fill();
+    g.strokeStyle = 'rgba(255, 99, 224, 0.45)';
+    g.stroke();
+    g.textBaseline = 'middle';
+    const cy = py + ph / 2 + 0.5;
+    font(g, 11.5, 800);
+    const title = `${a.kind} ${a.runway?.id ?? ''}`;
+    text(g, title, px + 12, cy, 'left', C.magenta);
+    font(g, 11, 600);
+    const mid = a.freq ? `${a.ident}  ${Number(a.freq).toFixed(2)}` : a.kind === 'RNAV' ? `${a.ident}  LPV` : a.ident;
+    text(g, mid, px + pw / 2 + 4, cy, 'center', C.white);
+    font(g, 9.5, 600);
+    const dme = a.geo.dmeNM;
+    const dist = isMetric(d.units) ? (dme * 1.852).toFixed(1) : dme.toFixed(1);
+    g.textAlign = 'right';
+    font(g, 11.5, 700);
+    text(g, dist, px + pw - 12, cy, 'right', C.white);
+    const dw = g.measureText(dist).width;
+    font(g, 9.5, 600);
+    text(g, isMetric(d.units) ? 'DME km' : 'DME', px + pw - 16 - dw, cy, 'right', C.dim);
+  }
+
+  attitude(d, x, y, w, h) {
+    const g = this.g;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const ppd = 4.2;
+    g.save();
+    rr(g, x, y, w, h, 9);
+    g.clip();
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(-(d.roll ?? 0) * DEG);
+    const yo = clamp(d.pitch ?? 0, -90, 90) * ppd;
+    const R = 280;
+    let gr = g.createLinearGradient(0, yo - 220, 0, yo);
+    gr.addColorStop(0, 'rgba(18, 70, 146, 0.80)');
+    gr.addColorStop(1, 'rgba(62, 138, 220, 0.80)');
+    g.fillStyle = gr;
+    g.fillRect(-R, yo - 900, 2 * R, 900);
+    gr = g.createLinearGradient(0, yo, 0, yo + 220);
+    gr.addColorStop(0, 'rgba(138, 90, 46, 0.84)');
+    gr.addColorStop(1, 'rgba(78, 48, 22, 0.84)');
+    g.fillStyle = gr;
+    g.fillRect(-R, yo, 2 * R, 900);
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(-R, yo);
+    g.lineTo(R, yo);
+    g.stroke();
+    // pitch ladder
+    g.lineWidth = 1.2;
+    font(g, 9.5, 700);
+    g.textBaseline = 'middle';
+    const pitch = d.pitch ?? 0;
+    const p0 = Math.ceil((pitch - 24) / 2.5) * 2.5;
+    for (let p = p0; p <= pitch + 24; p += 2.5) {
+      if (Math.abs(p) < 0.01 || Math.abs(p) > 90) continue;
+      const ly = yo - p * ppd;
+      const major = Math.abs(p % 10) < 0.01;
+      const mid = Math.abs(p % 5) < 0.01;
+      const half = major ? 25 : mid ? 13 : 6;
+      g.strokeStyle = C.white;
+      g.beginPath();
+      g.moveTo(-half, ly);
+      g.lineTo(half, ly);
+      g.stroke();
+      if (major) {
+        const lab = String(Math.abs(Math.round(p)));
+        text(g, lab, -half - 4, ly + 0.5, 'right', C.white);
+        text(g, lab, half + 4, ly + 0.5, 'left', C.white);
+      }
+    }
+    g.restore();
+
+    // bank scale (fixed) + roll pointer
+    const BR = 68;
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.arc(cx, cy, BR, (-90 - 60) * DEG, (-90 + 60) * DEG);
+    g.stroke();
+    for (const a of [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60]) {
+      const len = Math.abs(a) === 30 || Math.abs(a) === 60 ? 8 : 5;
+      const s = Math.sin(a * DEG);
+      const c = -Math.cos(a * DEG);
+      g.beginPath();
+      g.moveTo(cx + s * BR, cy + c * BR);
+      g.lineTo(cx + s * (BR + len), cy + c * (BR + len));
+      g.stroke();
+    }
+    // zero index
+    g.fillStyle = C.white;
+    g.beginPath();
+    g.moveTo(cx, cy - BR - 1);
+    g.lineTo(cx - 5, cy - BR - 8);
+    g.lineTo(cx + 5, cy - BR - 8);
+    g.closePath();
+    g.fill();
+    // roll pointer + slip/skid bar
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(-(d.roll ?? 0) * DEG);
+    const bank = Math.abs(d.roll ?? 0);
+    g.fillStyle = bank > (d.bankLimit ?? 60) ? C.amber : C.white;
+    g.beginPath();
+    g.moveTo(0, -BR + 1);
+    g.lineTo(-6, -BR + 9);
+    g.lineTo(6, -BR + 9);
+    g.closePath();
+    g.fill();
+    const slip = clamp((d.slip ?? 0) * 1.2, -10, 10);
+    g.fillRect(-6 + slip, -BR + 11, 12, 3);
+    g.restore();
+
+    // flight path vector
+    if (d.fpvValid) {
+      const fx = clamp(cx + d.fpvX * ppd, x + 12, x + w - 12);
+      const fy = clamp(cy - d.fpvY * ppd, y + 12, y + h - 12);
+      g.strokeStyle = C.green;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.arc(fx, fy, 5, 0, Math.PI * 2);
+      g.moveTo(fx - 5, fy);
+      g.lineTo(fx - 13, fy);
+      g.moveTo(fx + 5, fy);
+      g.lineTo(fx + 13, fy);
+      g.moveTo(fx, fy - 5);
+      g.lineTo(fx, fy - 10);
+      g.stroke();
+    }
+
+    // aircraft reference symbol (fixed)
+    g.lineWidth = 1.4;
+    g.strokeStyle = C.accent;
+    g.fillStyle = C.box;
+    for (const sgn of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(cx + sgn * 62, cy - 2);
+      g.lineTo(cx + sgn * 24, cy - 2);
+      g.lineTo(cx + sgn * 24, cy + 9);
+      g.lineTo(cx + sgn * 30, cy + 9);
+      g.lineTo(cx + sgn * 30, cy + 3);
+      g.lineTo(cx + sgn * 62, cy + 3);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    g.beginPath();
+    g.rect(cx - 3, cy - 3, 6, 6);
+    g.fill();
+    g.stroke();
+
+    // radio altitude
+    const raFt = d.agl / 0.3048;
+    if (!d.onGround && raFt < 2500 && raFt > -10) {
+      const ra = isMetric(d.units) ? Math.round(d.agl) : raFt < 100 ? Math.round(raFt) : Math.round(raFt / 10) * 10;
+      const s = `${ra}`;
+      font(g, 13, 800);
+      g.textBaseline = 'middle';
+      const tw = g.measureText(s).width;
+      const by = cy + 44;
+      rr(g, cx - tw / 2 - 14, by - 9, tw + 28, 18, 4);
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.fill();
+      font(g, 8, 700);
+      text(g, 'RA', cx - tw / 2 - 11, by + 0.5, 'left', C.dim);
+      font(g, 13, 800);
+      text(g, s, cx + tw / 2 + 10, by + 0.5, 'right', raFt < 200 ? C.amber : C.white);
+    }
+
+    // ILS / RNAV deviation scales
+    if (d.approach) this.deviation(d, x, y, w, h);
+    g.restore();
+  }
+
+  deviation(d, x, y, w, h) {
+    const g = this.g;
+    const a = d.approach;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+    const sp = 17;
+    // LOC (horizontal, bottom)
+    const ly = y + h - 12;
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    rr(g, cx - 2.6 * sp, ly - 7, 5.2 * sp, 14, 7);
+    g.fill();
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.2;
+    for (const k of [-2, -1, 1, 2]) {
+      g.beginPath();
+      g.arc(cx + k * sp, ly, 2.6, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(cx, ly - 6);
+    g.lineTo(cx, ly + 6);
+    g.stroke();
+    const lx = cx - clamp(a.locDots, -2.4, 2.4) * sp;
+    this.diamond(lx, ly, 6, 4.5, Math.abs(a.locDots) > 2.4);
+    // GS (vertical, right)
+    const gx = x + w - 13;
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    rr(g, gx - 7, cy - 2.6 * sp, 14, 5.2 * sp, 7);
+    g.fill();
+    g.strokeStyle = C.white;
+    for (const k of [-2, -1, 1, 2]) {
+      g.beginPath();
+      g.arc(gx, cy + k * sp, 2.6, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(gx - 6, cy);
+    g.lineTo(gx + 6, cy);
+    g.stroke();
+    if (a.geo.along > -50) {
+      const gy = cy + clamp(a.gsDots, -2.4, 2.4) * sp;
+      this.diamond(gx, gy, 4.5, 6, Math.abs(a.gsDots) > 2.4);
+    }
+  }
+
+  diamond(x, y, rx, ry, pinned) {
+    const g = this.g;
+    g.beginPath();
+    g.moveTo(x, y - ry);
+    g.lineTo(x + rx, y);
+    g.lineTo(x, y + ry);
+    g.lineTo(x - rx, y);
+    g.closePath();
+    if (pinned) {
+      g.strokeStyle = C.magenta;
+      g.lineWidth = 1.5;
+      g.stroke();
+    } else {
+      g.fillStyle = C.magenta;
+      g.fill();
+    }
+  }
+
+  speedTape(d, x, y, w, h) {
+    const g = this.g;
+    const metric = isMetric(d.units);
+    const v = toSpeed(d.ias, d.units);
+    const ppu = metric ? 1.8 : 3.3;
+    const minor = metric ? 10 : 5;
+    const major = metric ? 20 : 10;
+    const cy = y + h / 2;
+    const Y = (val) => cy - (val - v) * ppu;
+    g.save();
+    rr(g, x, y, w, h, 7);
+    g.fillStyle = C.tape;
+    g.fill();
+    g.clip();
+    const vs = d.vSpeeds ?? {};
+    const ex = x + w - 7;
+    // overspeed barber pole
+    if (vs.vne) {
+      const yv = Y(ktToSpeed(vs.vne, d.units));
+      if (yv > y) barber(g, ex, y, yv, 6, C.red);
+    }
+    // low-speed band: red below stall, amber up to 1.15 × stall (stall speed interpolated by flaps)
+    if (vs.stall || vs.stallClean) {
+      const sc = vs.stallClean ?? vs.stall;
+      const sf = vs.stall ?? sc;
+      const vst = sc + (sf - sc) * clamp(d.flapsFrac ?? 0, 0, 1);
+      if (!d.onGround || v > 5) {
+        const ys = Y(ktToSpeed(vst, d.units));
+        if (ys < y + h) barber(g, ex, ys, y + h, 6, C.red);
+        const ya = Y(ktToSpeed(vst * 1.15, d.units));
+        g.fillStyle = C.amber;
+        g.fillRect(ex + 1.5, Math.min(ya, ys), 3, Math.abs(ys - ya));
+      }
+    }
+    // ticks + labels
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.2;
+    font(g, 11.5, 700);
+    g.textBaseline = 'middle';
+    const range = h / 2 / ppu + minor;
+    for (let n = Math.ceil((v - range) / minor) * minor; n <= v + range; n += minor) {
+      if (n < 0) continue;
+      const ty = Y(n);
+      const isMaj = n % major === 0;
+      g.beginPath();
+      g.moveTo(ex - (isMaj ? 8 : 5), ty);
+      g.lineTo(ex, ty);
+      g.stroke();
+      if (isMaj && n >= (metric ? 40 : 20)) text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
+    }
+    // V-speed bugs
+    font(g, 8.5, 800);
+    const bug = (kt, label, color) => {
+      const by = Y(ktToSpeed(kt, d.units));
+      if (by < y + 6 || by > y + h - 6 || Math.abs(by - cy) < 12) return;
+      g.strokeStyle = color;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(ex - 2, by);
+      g.lineTo(x + w, by);
+      g.stroke();
+      text(g, label, ex - 3, by - 5.5, 'right', color);
+    };
+    if (vs.vr && (d.onGround || (d.agl < 120 && v < ktToSpeed(vs.vr, d.units) * 1.5))) bug(vs.vr, 'R', C.cyan);
+    if (vs.vref && !d.onGround && (d.gearDown || (d.flapsFrac ?? 0) > 0.3)) bug(vs.vref, 'REF', C.green);
+    // trend vector (10 s)
+    const tr = toSpeed(d.iasTrend ?? 0, d.units);
+    if (Math.abs(tr) * ppu > 4) {
+      const ty = clamp(cy - tr * ppu, y + 4, y + h - 4);
+      g.strokeStyle = C.green;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(ex - 13, cy + (tr > 0 ? -13 : 13));
+      g.lineTo(ex - 13, ty);
+      g.stroke();
+      g.beginPath();
+      const dir = tr > 0 ? 1 : -1;
+      g.moveTo(ex - 17, ty + dir * 5);
+      g.lineTo(ex - 13, ty);
+      g.lineTo(ex - 9, ty + dir * 5);
+      g.stroke();
+    }
+    g.restore();
+    // unit label
+    font(g, 8.5, 700);
+    text(g, metric ? 'KM/H' : 'KT', x + 6, y + 9, 'left', C.cyan);
+    // current value box (pointer to the right)
+    const bh = 26;
+    g.beginPath();
+    g.moveTo(x + 2, cy - bh / 2);
+    g.lineTo(x + w - 9, cy - bh / 2);
+    g.lineTo(x + w - 9, cy - 5);
+    g.lineTo(x + w - 2, cy);
+    g.lineTo(x + w - 9, cy + 5);
+    g.lineTo(x + w - 9, cy + bh / 2);
+    g.lineTo(x + 2, cy + bh / 2);
+    g.closePath();
+    g.fillStyle = C.box;
+    g.fill();
+    const low = vs.stall && !d.onGround && d.ias / 0.514444 < (vs.stallClean ?? vs.stall) * 1.05;
+    g.strokeStyle = low || d.overspeed ? C.red : C.white;
+    g.lineWidth = 1.3;
+    g.stroke();
+    font(g, 17, 800);
+    text(g, String(Math.max(0, Math.round(v))), x + w - 13, cy + 1, 'right', low || d.overspeed ? C.red : C.white);
+  }
+
+  altTape(d, x, y, w, h) {
+    const g = this.g;
+    const metric = isMetric(d.units);
+    const v = toAlt(d.alt, d.units);
+    const ppu = metric ? 0.8 : 0.24;
+    const minor = metric ? 10 : 100;
+    const major = metric ? 50 : 200;
+    const cy = y + h / 2;
+    const Y = (val) => cy - (val - v) * ppu;
+    g.save();
+    rr(g, x, y, w, h, 7);
+    g.fillStyle = C.tape;
+    g.fill();
+    g.clip();
+    // ground band
+    const groundAlt = toAlt(d.groundElev ?? -1e9, d.units);
+    const gy = Y(groundAlt);
+    if (gy < y + h) {
+      g.fillStyle = 'rgba(150, 96, 36, 0.55)';
+      g.fillRect(x, gy, w, y + h - gy);
+      g.strokeStyle = C.amber;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(x, gy);
+      g.lineTo(x + w, gy);
+      g.stroke();
+      g.strokeStyle = 'rgba(255, 180, 46, 0.45)';
+      g.lineWidth = 1;
+      for (let k = -h; k < w + h; k += 7) {
+        g.beginPath();
+        g.moveTo(x + k, gy);
+        g.lineTo(x + k + 10, gy + 10);
+        g.stroke();
+      }
+    }
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.2;
+    font(g, 11, 700);
+    g.textBaseline = 'middle';
+    const range = h / 2 / ppu + minor;
+    for (let n = Math.ceil((v - range) / minor) * minor; n <= v + range; n += minor) {
+      const ty = Y(n);
+      const isMaj = n % major === 0;
+      g.beginPath();
+      g.moveTo(x, ty);
+      g.lineTo(x + (isMaj ? 8 : 5), ty);
+      g.stroke();
+      if (isMaj) text(g, group(n), x + 11, ty + 0.5, 'left', C.white);
+    }
+    g.restore();
+    font(g, 8.5, 700);
+    text(g, metric ? 'M' : 'FT', x + w - 6, y + 9, 'right', C.cyan);
+    // current value box (pointer to the left)
+    const bh = 26;
+    g.beginPath();
+    g.moveTo(x + w - 2, cy - bh / 2);
+    g.lineTo(x + 9, cy - bh / 2);
+    g.lineTo(x + 9, cy - 5);
+    g.lineTo(x + 2, cy);
+    g.lineTo(x + 9, cy + 5);
+    g.lineTo(x + 9, cy + bh / 2);
+    g.lineTo(x + w - 2, cy + bh / 2);
+    g.closePath();
+    g.fillStyle = C.box;
+    g.fill();
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.3;
+    g.stroke();
+    const shown = metric ? Math.round(v) : Math.round(v / 10) * 10;
+    font(g, shown >= 10000 || shown <= -1000 ? 14 : 16, 800);
+    text(g, group(shown), x + w - 6, cy + 1, 'right', C.white);
+  }
+
+  vsi(d, x, y, w, h) {
+    const g = this.g;
+    const metric = isMetric(d.units);
+    const cy = y + h / 2;
+    const v = toVs(d.vs, d.units);
+    const full = h / 2 - 12;
+    const a = metric ? 5 : 1000;
+    const b = metric ? 10 : 2000;
+    const f = (val) => {
+      const s = Math.sign(val);
+      const m = Math.abs(val);
+      const k = m <= a ? (m / a) * full * 0.6 : full * 0.6 + ((Math.min(m, b) - a) / (b - a)) * full * 0.4;
+      return s * k;
+    };
+    rr(g, x, y, w, h, 7);
+    g.fillStyle = C.tape;
+    g.fill();
+    g.strokeStyle = C.dim;
+    g.lineWidth = 1;
+    font(g, 9, 700);
+    g.textBaseline = 'middle';
+    const marks = metric ? [2.5, 5, 10] : [500, 1000, 2000];
+    for (const m of marks) {
+      for (const sgn of [-1, 1]) {
+        const ty = cy - f(sgn * m);
+        const lab = m === (metric ? 2.5 : 500) ? null : metric ? String(m) : String(m / 1000);
+        g.beginPath();
+        g.moveTo(x + 4, ty);
+        g.lineTo(x + (lab ? 11 : 8), ty);
+        g.stroke();
+        if (lab) text(g, lab, x + 13, ty + 0.5, 'left', C.dim);
+      }
+    }
+    g.strokeStyle = C.white;
+    g.beginPath();
+    g.moveTo(x + 3, cy);
+    g.lineTo(x + 13, cy);
+    g.stroke();
+    // needle
+    const ny = cy - f(v);
+    g.strokeStyle = C.green;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x + w + 6, cy);
+    g.lineTo(x + 4, ny);
+    g.stroke();
+    // numeric readout when meaningful
+    const show = metric ? Math.abs(v) >= 2 : Math.abs(v) >= 400;
+    if (show) {
+      const s = metric ? Math.abs(v).toFixed(1) : String(Math.round(Math.abs(v) / 50) * 50);
+      font(g, 10, 800);
+      text(g, s, x + w / 2, v > 0 ? y + 9 : y + h - 8, 'center', C.green);
+    }
+  }
+
+  headingTape(d, x, y, w, h) {
+    const g = this.g;
+    const hdg = d.heading ?? 0;
+    const ppd = 2.6;
+    const cx = x + w / 2;
+    g.save();
+    rr(g, x, y, w, h, 7);
+    g.fillStyle = C.tape;
+    g.fill();
+    g.clip();
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.1;
+    font(g, 10, 700);
+    g.textBaseline = 'middle';
+    const range = w / 2 / ppd + 5;
+    for (let a = Math.ceil((hdg - range) / 5) * 5; a <= hdg + range; a += 5) {
+      const tx = cx + (a - hdg) * ppd;
+      const n = ((a % 360) + 360) % 360;
+      const big = n % 10 === 0;
+      g.beginPath();
+      g.moveTo(tx, y + h);
+      g.lineTo(tx, y + h - (big ? 7 : 4));
+      g.stroke();
+      if (big) {
+        const lab = n === 0 ? 'N' : n === 90 ? 'E' : n === 180 ? 'S' : n === 270 ? 'W' : String(n / 10);
+        text(g, lab, tx, y + h - 14, 'center', n % 90 === 0 ? C.white : C.dim);
+      }
+    }
+    // approach course bug
+    if (d.approach) {
+      const bx = cx + ((((d.approach.geo.course - hdg) % 360) + 540) % 360 - 180) * ppd;
+      g.strokeStyle = C.magenta;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(bx, y);
+      g.lineTo(bx, y + 7);
+      g.stroke();
+    }
+    // ground track diamond
+    if (d.fpvValid) {
+      const tx = cx + ((((d.track - hdg) % 360) + 540) % 360 - 180) * ppd;
+      g.fillStyle = C.green;
+      g.beginPath();
+      g.moveTo(tx, y + h - 1);
+      g.lineTo(tx - 3.5, y + h - 5);
+      g.lineTo(tx, y + h - 9);
+      g.lineTo(tx + 3.5, y + h - 5);
+      g.closePath();
+      g.fill();
+    }
+    g.restore();
+    // heading box
+    const s = fmtHeading(hdg);
+    font(g, 13, 800);
+    const bw = 40;
+    rr(g, cx - bw / 2, y - 1, bw, 17, 4);
+    g.fillStyle = C.box;
+    g.fill();
+    g.strokeStyle = C.white;
+    g.lineWidth = 1.2;
+    g.stroke();
+    g.textBaseline = 'middle';
+    text(g, s, cx, y + 8, 'center', C.white);
+  }
+
+  // ---------------------------------------------------------------- engine & systems
+  drawEngine(d, r) {
+    const g = this.g;
+    this.begin(r);
+    const grad = g.createLinearGradient(0, 0, 0, ENG_H);
+    grad.addColorStop(0, C.panelTop);
+    grad.addColorStop(1, C.panel);
+    rr(g, 0.5, 0.5, ENG_W - 1, ENG_H - 1, 12);
+    g.fillStyle = grad;
+    g.fill();
+    g.strokeStyle = C.edge;
+    g.lineWidth = 1;
+    g.stroke();
+    g.textBaseline = 'middle';
+    const L = 12;
+    const R = ENG_W - 12;
+    // throttle
+    let yy = 16;
+    font(g, 9, 700);
+    text(g, 'THR', L, yy, 'left', C.dim);
+    const bx = L + 30;
+    const bw = R - 36 - bx;
+    rr(g, bx, yy - 4, bw, 8, 4);
+    g.fillStyle = 'rgba(255,255,255,0.1)';
+    g.fill();
+    const thr = clamp(d.throttle ?? 0, 0, 1);
+    if (thr > 0.005) {
+      rr(g, bx, yy - 4, Math.max(8, bw * thr), 8, 4);
+      g.fillStyle = (d.afterburner ?? 0) > 0.05 ? C.accent : C.green;
+      g.fill();
+    }
+    font(g, 12, 800);
+    text(g, `${Math.round(thr * 100)}%`, R, yy + 0.5, 'right', C.white);
+    // RPM / N1
+    yy = 40;
+    font(g, 9, 700);
+    const jet = d.engineKind === 'jet';
+    text(g, jet ? 'N1' : 'RPM', L, yy, 'left', C.dim);
+    font(g, 15, 800);
+    const rpm = clamp(d.rpm ?? 0, 0, 1.1);
+    const rpmText = jet ? `${(rpm * 100).toFixed(1)}%` : group(Math.round((rpm * (d.maxRpm ?? 2700)) / 10) * 10);
+    text(g, rpmText, L + 30, yy + 1, 'left', C.white);
+    if ((d.afterburner ?? 0) > 0.05) {
+      font(g, 9.5, 800);
+      this.chip(R, yy, 'A/B', C.accent, 'right');
+    } else if (d.engineCount > 1) {
+      font(g, 9, 700);
+      text(g, `${d.engineCount}×`, R, yy, 'right', C.dim);
+    }
+    // flaps + gear
+    yy = 64;
+    font(g, 9, 700);
+    text(g, 'FLAPS', L, yy, 'left', C.dim);
+    const det = d.flapDetents ?? [];
+    const angle = d.flapsAngle ?? det[d.flapsDetent ?? 0] ?? 0;
+    font(g, 12.5, 800);
+    text(g, angle > 0.5 ? `${Math.round(angle)}°` : 'UP', L + 40, yy + 0.5, 'left', angle > 0.5 ? C.cyan : C.white);
+    if (d.retractable) {
+      font(g, 9, 700);
+      text(g, 'GEAR', R - 46, yy, 'right', C.dim);
+      const gp = d.gearPos ?? (d.gearDown ? 1 : 0);
+      for (let k = 0; k < 3; k++) {
+        const gx = R - 38 + k * 13;
+        const gyy = k === 1 ? yy - 3 : yy + 2;
+        g.beginPath();
+        g.rect(gx - 4, gyy - 4, 8, 8);
+        if (gp > 0.99) {
+          g.fillStyle = C.green;
+          g.fill();
+        } else if (gp > 0.01) {
+          g.fillStyle = C.amber;
+          g.fill();
+        } else {
+          g.strokeStyle = C.faint;
+          g.lineWidth = 1.2;
+          g.stroke();
+        }
+      }
+    } else {
+      font(g, 9, 700);
+      text(g, 'GEAR', R - 34, yy, 'right', C.dim);
+      font(g, 10.5, 800);
+      text(g, 'FIXED', R, yy + 0.5, 'right', C.faint);
+    }
+    // trim + brakes / speedbrake chips
+    yy = 90;
+    font(g, 9, 700);
+    text(g, 'TRIM', L, yy, 'left', C.dim);
+    const tx = L + 34;
+    const tw = 40;
+    g.strokeStyle = C.faint;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(tx, yy);
+    g.lineTo(tx + tw, yy);
+    g.stroke();
+    g.fillStyle = C.white;
+    g.fillRect(tx + tw / 2 - 0.5, yy - 4, 1, 8);
+    const tpos = tx + tw / 2 + clamp(d.trim ?? 0, -1, 1) * (tw / 2);
+    g.fillStyle = C.cyan;
+    g.beginPath();
+    g.arc(tpos, yy, 3.5, 0, Math.PI * 2);
+    g.fill();
+    font(g, 9, 800);
+    let cx = R;
+    if (d.parkingBrake) cx = this.chip(cx, yy, 'PARK BRK', C.red, 'right') - 5;
+    else if ((d.brake ?? 0) > 0.1) cx = this.chip(cx, yy, 'BRAKES', C.amber, 'right') - 5;
+    if ((d.speedbrake ?? 0) > 0.05) cx = this.chip(cx, yy, 'SPD BRK', C.cyan, 'right') - 5;
+  }
+
+  /** Small outlined status chip; returns its left x (for right-aligned stacking). */
+  chip(x, y, label, color, align = 'left') {
+    const g = this.g;
+    const w = g.measureText(label).width + 10;
+    const x0 = align === 'right' ? x - w : x;
+    rr(g, x0, y - 7.5, w, 15, 4);
+    g.strokeStyle = color;
+    g.lineWidth = 1.2;
+    g.stroke();
+    text(g, label, x0 + w / 2, y + 0.5, 'center', color);
+    return x0;
+  }
+
+  // ---------------------------------------------------------------- cockpit data strip
+  drawStrip(d, r) {
+    const g = this.g;
+    this.begin(r);
+    const W = STRIP_W;
+    const H = STRIP_H;
+    rr(g, 0.5, 0.5, W - 1, H - 1, 12);
+    g.fillStyle = 'rgba(8, 12, 18, 0.72)';
+    g.fill();
+    g.strokeStyle = C.edge;
+    g.lineWidth = 1;
+    g.stroke();
+    g.textBaseline = 'middle';
+    const segs = [];
+    const metric = isMetric(d.units);
+    segs.push({ label: `IAS ${speedUnit(d.units).toUpperCase()}`, value: String(Math.round(toSpeed(d.ias, d.units))), w: 82, color: d.overspeed ? C.red : C.white });
+    segs.push({ label: `ALT ${altUnit(d.units).toUpperCase()}`, value: group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), w: 96 });
+    const vsv = toVs(d.vs, d.units);
+    segs.push({ label: `VS ${vsUnit(d.units).toUpperCase()}`, value: `${vsv >= 0 ? '+' : '−'}${metric ? Math.abs(vsv).toFixed(1) : Math.round(Math.abs(vsv) / 10) * 10}`, w: 84, color: C.green });
+    segs.push({ label: 'HDG', value: fmtHeading(d.heading), w: 62 });
+    const raFt = d.agl / 0.3048;
+    if (!d.onGround && raFt < 2500) segs.push({ label: 'RA', value: String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), w: 66, color: raFt < 200 ? C.amber : C.white });
+    else segs.push({ label: 'GS', value: String(Math.round(toSpeed(d.gs, d.units))), w: 66 });
+    const gearTxt = !d.retractable ? null : (d.gearPos ?? 0) > 0.99 ? 'DN' : (d.gearPos ?? 0) > 0.01 ? '···' : 'UP';
+    const angle = d.flapsAngle ?? 0;
+    segs.push({ label: 'FLAPS', value: angle > 0.5 ? `${Math.round(angle)}°` : 'UP', w: 62, color: angle > 0.5 ? C.cyan : C.white });
+    if (gearTxt) segs.push({ label: 'GEAR', value: gearTxt, w: 52, color: gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber });
+    const used = segs.reduce((s, x) => s + x.w, 0);
+    const apW = d.approach ? 146 : 0;
+    let x = Math.max(10, (W - used - apW) / 2);
+    for (const s of segs) {
+      font(g, 8.5, 700);
+      text(g, s.label, x + s.w / 2, 13, 'center', C.dim);
+      font(g, 17, 800);
+      text(g, s.value, x + s.w / 2, 30, 'center', s.color ?? C.white);
+      x += s.w;
+    }
+    if (d.approach) {
+      const a = d.approach;
+      const x0 = x + 8;
+      font(g, 9.5, 800);
+      text(g, `${a.kind} ${a.runway?.id ?? ''}`, x0, 12, 'left', C.magenta);
+      font(g, 9, 700);
+      const dme = metric ? `${(a.geo.dmeNM * 1.852).toFixed(1)} km` : `${a.geo.dmeNM.toFixed(1)} NM`;
+      text(g, dme, x0 + 112, 12, 'right', C.white);
+      // LOC: horizontal scale, diamond = where the centreline is
+      const sx = x0;
+      const sw = 112;
+      const by = 30;
+      g.strokeStyle = C.faint;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(sx, by);
+      g.lineTo(sx + sw, by);
+      g.moveTo(sx + sw / 2, by - 5);
+      g.lineTo(sx + sw / 2, by + 5);
+      g.stroke();
+      g.fillStyle = C.faint;
+      for (const k of [-2, -1, 1, 2]) {
+        g.beginPath();
+        g.arc(sx + sw / 2 + (k * sw) / 5, by, 1.8, 0, Math.PI * 2);
+        g.fill();
+      }
+      const lx = sx + sw / 2 - (clamp(a.locDots, -2.4, 2.4) * sw) / 5;
+      g.fillStyle = C.magenta;
+      g.beginPath();
+      g.moveTo(lx, by - 5);
+      g.lineTo(lx + 4, by);
+      g.lineTo(lx, by + 5);
+      g.lineTo(lx - 4, by);
+      g.closePath();
+      g.fill();
+      // GS: vertical scale at the right
+      const gx = x0 + 128;
+      const gcy = 23;
+      const gh = 34;
+      g.strokeStyle = C.faint;
+      g.beginPath();
+      g.moveTo(gx, gcy - gh / 2);
+      g.lineTo(gx, gcy + gh / 2);
+      g.moveTo(gx - 5, gcy);
+      g.lineTo(gx + 5, gcy);
+      g.stroke();
+      if (a.geo.along > -50) {
+        const gy = gcy + (clamp(a.gsDots, -2.4, 2.4) * gh) / 5;
+        g.fillStyle = C.magenta;
+        g.beginPath();
+        g.moveTo(gx, gy - 4);
+        g.lineTo(gx + 4, gy);
+        g.lineTo(gx, gy + 4);
+        g.lineTo(gx - 4, gy);
+        g.closePath();
+        g.fill();
+      }
+    }
+  }
+}

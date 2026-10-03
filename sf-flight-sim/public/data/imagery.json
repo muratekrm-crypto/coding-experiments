@@ -1,0 +1,59 @@
+{
+ "version": 3,
+ "attribution": "Contains modified Copernicus Sentinel data 2025",
+ "source": "Sentinel-2 L2A (ESA Copernicus) via s3://sentinel-cogs (Element 84), MGRS 10SEG+10SEH, bands B04/B03/B02",
+ "dates": [
+  "2025-08-18",
+  "2025-10-17",
+  "2025-08-21",
+  "2025-08-31",
+  "2025-09-20",
+  "2025-10-10",
+  "2025-10-20",
+  "2025-08-06",
+  "2025-08-26",
+  "2025-09-15",
+  "2025-10-05"
+ ],
+ "method": "per-pixel cloud/fog/glint-rejecting robust composite of the dates, cubic reprojection onto the local grid, open-water clean-up, colour graded for a plane-window look",
+ "convention": "row 0 = north edge (minZ), column 0 = west edge (minX), pixel centres at +0.5; u = (x-minX)/(maxX-minX), v = (z-minZ)/(maxZ-minZ)",
+ "colorSpace": "srgb",
+ "base": {
+  "file": "imagery-base.jpg",
+  "latlon": {
+   "south": 37.45,
+   "north": 37.96,
+   "west": -122.65,
+   "east": -122.1
+  },
+  "width": 2428,
+  "height": 2830,
+  "bounds": {
+   "minX": -23924.46915148202,
+   "maxX": 24630.72654340855,
+   "minZ": -37592.085999916206,
+   "maxZ": 19012.47219304815
+  },
+  "pixelSizeX": 19.998021291141093,
+  "pixelSizeZ": 20.001610668892
+ },
+ "hi": {
+  "file": "imagery-hi.jpg",
+  "latlon": {
+   "south": 37.585,
+   "north": 37.845,
+   "west": -122.535,
+   "east": -122.345
+  },
+  "width": 1677,
+  "height": 2886,
+  "bounds": {
+   "minX": -13772.019142549761,
+   "maxX": 3001.593915684614,
+   "minZ": -24828.313074051424,
+   "maxZ": 4028.9126713812757
+  },
+  "pixelSizeX": 10.002154477182096,
+  "pixelSizeZ": 9.99903871983115
+ }
+}

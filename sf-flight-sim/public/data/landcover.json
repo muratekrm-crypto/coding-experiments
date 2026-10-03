@@ -1,0 +1,37 @@
+{
+ "version": 3,
+ "file": "landcover.png",
+ "latlon": {
+  "south": 37.45,
+  "north": 37.96,
+  "west": -122.65,
+  "east": -122.1
+ },
+ "width": 2428,
+ "height": 2830,
+ "bounds": {
+  "minX": -23924.46915148202,
+  "maxX": 24630.72654340855,
+  "minZ": -37592.085999916206,
+  "maxZ": 19012.47219304815
+ },
+ "pixelSizeX": 19.998021291141093,
+ "pixelSizeZ": 20.001610668892,
+ "channels": {
+  "r": "open water fraction",
+  "g": "tree cover fraction",
+  "b": "built-up fraction",
+  "a": "grass / shrub / park / golf fraction"
+ },
+ "convention": "row 0 = north edge (minZ), column 0 = west edge (minX), pixel centres at +0.5. Straight (non-premultiplied) alpha carries data: decode the PNG yourself.",
+ "sources": [
+  "Overture Maps Foundation base theme (ODbL, incl. OpenStreetMap)",
+  "ESA WorldCover 10 m 2021 v200 (CC-BY 4.0)"
+ ],
+ "meanFractions": {
+  "water": 0.484,
+  "tree": 0.233,
+  "built": 0.1855,
+  "grass": 0.0882
+ }
+}

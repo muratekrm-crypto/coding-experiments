@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "format": "SFTR1: int16 decimetres, MED predictor residuals, zig-zag uint16, byte planes (lo, hi), zlib",
+ "source": "AWS Terrain Tiles (terrarium; USGS 3DEP, NOAA/GEBCO bathymetry via Mapzen) resampled to the local frame",
+ "frame": "x east, z south (north = -z), metres from SFO ARP 37.6213,-122.3790 (src/core/geo.js)",
+ "raster": "sample (i, j) at x = minX + (i + 0.5) * spacing, z = minZ + (j + 0.5) * spacing; row 0 = north",
+ "byteLength": 4808465,
+ "grids": [
+  {
+   "name": "far",
+   "minX": -122880.0,
+   "minZ": -122880.0,
+   "spacing": 240.0,
+   "width": 1024,
+   "height": 1024,
+   "offset": 16,
+   "byteLength": 922651,
+   "scale": 0.1,
+   "min": -3000.0,
+   "max": 1287.5
+  },
+  {
+   "name": "base",
+   "minX": -24000.0,
+   "minZ": -37680.0,
+   "spacing": 30.0,
+   "width": 1624,
+   "height": 1892,
+   "offset": 922667,
+   "byteLength": 1704476,
+   "scale": 0.1,
+   "min": -114.1,
+   "max": 785.3
+  },
+  {
+   "name": "hi",
+   "minX": -13800.0,
+   "minZ": -24850.0,
+   "spacing": 10.0,
+   "width": 1683,
+   "height": 2890,
+   "offset": 2627143,
+   "byteLength": 2181322,
+   "scale": 0.1,
+   "min": -114.8,
+   "max": 410.8
+  }
+ ],
+ "worldBounds": {
+  "minX": -23924.46915148202,
+  "maxX": 24630.72654340855,
+  "minZ": -37592.085999916206,
+  "maxZ": 19012.47219304815
+ },
+ "hiBounds": {
+  "minX": -13772.019142549761,
+  "maxX": 3001.593915684614,
+  "minZ": -24828.313074051424,
+  "maxZ": 4028.9126713812757
+ },
+ "built": "2026-10-03"
+}

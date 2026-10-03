@@ -1,0 +1,255 @@
+// Speech output via the Web Speech API (speechSynthesis), feature-detected and optional.
+// Our own priority queue sits in front of it (we only ever hand one utterance to the browser at a
+// time) so GPWS can interrupt ATC, stale messages are dropped, and an ATC exchange (controller
+// line + pilot readback) is spoken in order with natural radio gaps. Radio roles trigger the
+// squelch/hiss callbacks (the browser's voice cannot be routed through WebAudio, so the radio
+// "sound" is built around it).
+
+/** Voice roles: radio = squelch + hiss; rate/pitch/volume are relative (× master volume). */
+export const ROLES = Object.freeze({
+  gpws: { radio: false, rate: 1.0, pitch: 0.55, volume: 0.95, prefer: /(male|daniel|david|alex|fred|george|guy|mark|ryan)/i },
+  tower: { radio: true, rate: 1.12, pitch: 1.0, volume: 0.42, prefer: /(us english|samantha|zira|aria|jenny|female|karen)/i },
+  ground: { radio: true, rate: 1.12, pitch: 1.05, volume: 0.4, prefer: /(uk english female|serena|moira|libby|sonia|tessa)/i },
+  approach: { radio: true, rate: 1.14, pitch: 0.95, volume: 0.42, prefer: /(uk english male|daniel|arthur|ryan|guy)/i },
+  departure: { radio: true, rate: 1.14, pitch: 0.92, volume: 0.42, prefer: /(us english|alex|david|guy|male)/i },
+  pilot: { radio: true, rate: 1.16, pitch: 1.0, volume: 0.36, prefer: null },
+  system: { radio: false, rate: 1.0, pitch: 1.0, volume: 0.8, prefer: null },
+});
+const ROLE_ALIASES = { atc: 'tower', norcal: 'approach', center: 'approach' };
+
+/** Rough spoken duration (s) of a text at a speech rate. */
+export function estimateDuration(text, rate = 1) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean).length;
+  const commas = (String(text).match(/[,.]/g) ?? []).length;
+  return (0.35 + words * 0.36 + commas * 0.12) / Math.max(0.5, rate);
+}
+
+/** Small stable hash → 0..1 (per-callsign pilot voice pitch). */
+export function hash01(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10007) / 10007;
+}
+
+/**
+ * @param {{synth?: SpeechSynthesis|null, Utterance?: Function|null, now?: () => number,
+ *          onRadio?: (on:boolean, role:string) => void, onSpeak?: (item) => void}} opts
+ */
+export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utterance = globalThis.SpeechSynthesisUtterance ?? null, now = () => performance.now() / 1000, onRadio = () => {}, onSpeak = () => {} } = {}) {
+  const available = !!(synth && Utterance);
+  const queue = [];
+  let current = null; // { item, line, started, token, est, keyed }
+  let gapUntil = 0;
+  let token = 0;
+  let voices = [];
+  let volume = 0.7;
+  let enabled = true;
+  const voiceCache = new Map();
+  let spoken = 0;
+  let dropped = 0;
+
+  function loadVoices() {
+    try {
+      voices = (synth?.getVoices?.() ?? []).filter((v) => /^en([-_]|$)/i.test(v.lang));
+      voiceCache.clear();
+    } catch {
+      voices = [];
+    }
+  }
+  if (available) {
+    loadVoices();
+    try {
+      synth.addEventListener?.('voiceschanged', loadVoices);
+    } catch {
+      /* old browsers: onvoiceschanged only */
+    }
+  }
+
+  function voiceFor(roleName, key) {
+    const ck = `${roleName}:${roleName === 'pilot' ? key : ''}`;
+    if (voiceCache.has(ck)) return voiceCache.get(ck);
+    let v = null;
+    if (voices.length) {
+      const role = ROLES[roleName];
+      const local = voices.filter((x) => x.localService !== false);
+      const pool = local.length ? local : voices;
+      if (role?.prefer) v = pool.find((x) => role.prefer.test(x.name)) ?? null;
+      if (!v) {
+        const idx = roleName === 'pilot' ? Math.floor(hash01(key ?? '') * pool.length) : Object.keys(ROLES).indexOf(roleName);
+        v = pool[Math.abs(idx) % pool.length];
+      }
+    }
+    voiceCache.set(ck, v);
+    return v;
+  }
+
+  /**
+   * Queues an exchange or a single line.
+   * @param {{lines: {role:string, text:string, voiceKey?:string}[], priority?:number, kind?:string,
+   *          interrupt?:boolean, maxAge?:number, whoop?:boolean}} item
+   */
+  function enqueue(item) {
+    if (!enabled || !item?.lines?.length) return false;
+    const t = now();
+    item.priority ??= 10;
+    item.maxAge ??= item.priority >= 30 ? 2.5 : 25;
+    item.at = t;
+    item.index = 0;
+    // same-kind GPWS messages replace each other (only the latest callout matters)
+    if (item.priority >= 30) {
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].priority >= 30) queue.splice(i, 1);
+    }
+    queue.push(item);
+    if (current && item.interrupt && item.priority > current.item.priority) stopCurrent(true);
+    pump();
+    return true;
+  }
+
+  function stopCurrent(dropRest) {
+    if (!current) return;
+    const c = current;
+    current = null;
+    token++;
+    try {
+      synth?.cancel();
+    } catch {
+      /* ignore */
+    }
+    if (c.keyed) onRadio(false, c.line.role);
+    if (!dropRest && c.item.index < c.item.lines.length) queue.unshift(c.item);
+  }
+
+  function pickNext(t) {
+    // drop stale items
+    for (let i = queue.length - 1; i >= 0; i--) {
+      if (t - queue[i].at > queue[i].maxAge) {
+        queue.splice(i, 1);
+        dropped++;
+      }
+    }
+    if (!queue.length) return null;
+    let bi = 0;
+    for (let i = 1; i < queue.length; i++) if (queue[i].priority > queue[bi].priority) bi = i;
+    return queue.splice(bi, 1)[0];
+  }
+
+  let pending = null; // exchange in progress between lines
+
+  function pump() {
+    if (!available || !enabled || current) return;
+    const t = now();
+    if (t < gapUntil) return;
+    // a higher-priority item may pre-empt the rest of an exchange
+    let item = pending;
+    if (item) {
+      const top = queue.reduce((m, q) => Math.max(m, q.priority), -1);
+      if (top > item.priority) {
+        queue.push(item);
+        item = null;
+      } else pending = null;
+    }
+    if (!item) item = pickNext(t);
+    if (!item) return;
+    const line = item.lines[item.index++];
+    const roleName = ROLES[line.role] ? line.role : ROLE_ALIASES[line.role] ?? 'tower';
+    const role = ROLES[roleName];
+    const u = new Utterance(line.text);
+    u.lang = 'en-US';
+    const v = voiceFor(roleName, line.voiceKey);
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang;
+    }
+    u.rate = role.rate;
+    u.pitch = roleName === 'pilot' ? 0.82 + 0.4 * hash01(line.voiceKey ?? '') : role.pitch;
+    u.volume = Math.max(0, Math.min(1, role.volume * volume * 1.25));
+    const my = ++token;
+    const est = estimateDuration(line.text, role.rate);
+    current = { item, line, started: t, token: my, est, keyed: false };
+    if (role.radio) {
+      onRadio(true, roleName);
+      current.keyed = true;
+    }
+    const done = () => {
+      if (!current || current.token !== my) return;
+      const c = current;
+      current = null;
+      if (c.keyed) onRadio(false, roleName);
+      spoken++;
+      const more = c.item.index < c.item.lines.length;
+      // radio gap: readbacks follow quickly, a new exchange waits a little longer
+      gapUntil = now() + (more ? 0.45 + Math.random() * 0.4 : c.item.priority >= 30 ? 0.05 : 1.2);
+      if (more) pending = c.item;
+    };
+    u.onend = done;
+    u.onerror = done;
+    onSpeak({ text: line.text, role: roleName, kind: item.kind });
+    try {
+      synth.speak(u);
+      // Chrome occasionally leaves the engine paused after a tab switch
+      if (synth.paused) synth.resume();
+    } catch {
+      done();
+    }
+  }
+
+  /** Call every frame: watchdog (lost onend events), gaps, queue. */
+  function update() {
+    if (!available) return;
+    const t = now();
+    if (current && t - current.started > current.est * 1.8 + 4) {
+      // the browser never reported the end: recover
+      const c = current;
+      current = null;
+      token++;
+      try {
+        synth.cancel();
+      } catch {
+        /* ignore */
+      }
+      if (c.keyed) onRadio(false, c.line.role);
+      gapUntil = t + 0.3;
+    }
+    pump();
+  }
+
+  return {
+    available,
+    enqueue,
+    update,
+    /** Single line convenience. */
+    say(text, { role = 'tower', priority = 10, interrupt = false, maxAge, voiceKey } = {}) {
+      return enqueue({ lines: [{ role, text, voiceKey: voiceKey ?? role }], priority, interrupt, maxAge, kind: role });
+    },
+    /** Cancels everything (pause, crash, aircraft change, callouts disabled). */
+    cancelAll() {
+      queue.length = 0;
+      pending = null;
+      stopCurrent(true);
+    },
+    /** Drops queued (not current) items below a priority. */
+    dropBelow(priority) {
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].priority < priority) queue.splice(i, 1);
+      if (pending && pending.priority < priority) pending = null;
+    },
+    setVolume(v) {
+      volume = Number.isFinite(v) ? v : volume;
+    },
+    setEnabled(on) {
+      enabled = !!on;
+      if (!enabled) this.cancelAll();
+    },
+    get speaking() {
+      return !!current;
+    },
+    get busy() {
+      return !!current || !!pending || queue.length > 0;
+    },
+    stats() {
+      return { available, voices: voices.length, queue: queue.length, speaking: !!current, spoken, dropped, current: current?.line.text ?? null };
+    },
+  };
+}

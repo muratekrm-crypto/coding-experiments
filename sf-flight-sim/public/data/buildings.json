@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "file": "buildings.bin",
+ "bytes": 7732380,
+ "count": 255000,
+ "vertices": 2090909,
+ "quantum": 0.25,
+ "simplify": 0.8,
+ "minArea": 15.0,
+ "inSanFrancisco": 160950,
+ "atAirports": {
+  "SFO": 158,
+  "OAK": 164
+ },
+ "kinds": {
+  "generic": 93981,
+  "residential": 134134,
+  "commercial": 13711,
+  "industrial": 6036,
+  "civic": 5461,
+  "transport": 780,
+  "other": 897
+ },
+ "heightPercentiles": {
+  "5": 4.2,
+  "25": 6.1,
+  "50": 9.1,
+  "75": 10.9,
+  "95": 12.3,
+  "99": 19.0
+ },
+ "heightSources": {
+  "overture": 234645,
+  "floors": 1412,
+  "heuristic": 18943,
+  "sfMinimumRaised": 115196
+ },
+ "named": 9059,
+ "landmarks": {
+  "Salesforce Tower": 326.0,
+  "Transamerica Pyramid": 260.0,
+  "181 Fremont": 244.4
+ },
+ "excluded": {
+  "Sutro Tower": 9,
+  "Hunters Point gantry crane": 4,
+  "underground": 57,
+  "bridge/crane/tower class": 6
+ },
+ "bounds": {
+  "minX": -23879.0,
+  "maxX": 24665.75,
+  "minZ": -37622.5,
+  "maxZ": 19037.25
+ },
+ "winding": "outer rings counter-clockwise in a north-up map view: signed area sum(x[i]*z[i+1]-x[i+1]*z[i])/2 < 0; outward normal of edge i->i+1 = (-dz, dx)/len",
+ "source": "Overture Maps Foundation, buildings theme, release 2026-09-23.1 (ODbL)",
+ "format": "see src/data/buildings.js"
+}

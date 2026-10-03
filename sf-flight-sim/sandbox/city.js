@@ -1,0 +1,165 @@
+// City sandbox: real env/terrain/airports systems when available (fallbacks otherwise) + the city.
+//   /sandbox/city.html?preset=downtown&manual=1          presets: downtown, downtown-night, ggpark,
+//   street, overview-night, sfo, mission, golden-gate      extra: &mock=1 (synthetic data), &time=21,
+//   &quality=low|medium|high, &landmarks=1, &env=0, &terrain=0, &airports=0, &trees=0
+import * as THREE from 'three';
+import { createContext, startLoop } from '../src/core/context.js';
+import { latLonToLocal } from '../src/core/geo.js';
+
+const params = new URLSearchParams(location.search);
+const hud = document.getElementById('hud');
+const log = (s) => (hud.textContent = s);
+
+const PRESETS = {
+  downtown: { cam: [37.7795, -122.3835, 330], look: [37.7925, -122.4005, 90], time: 11 },
+  'downtown-night': { cam: [37.7795, -122.3835, 330], look: [37.7925, -122.4005, 90], time: 21 },
+  ggpark: { cam: [37.7665, -122.4440, 480], look: [37.7700, -122.4880, 0], time: 11 },
+  street: { cam: [37.7545, -122.4209, 22], look: [37.7640, -122.4213, 12], time: 16, agl: true },
+  'overview-night': { cam: [37.705, -122.428, 1500], look: [37.785, -122.425, 0], time: 21.5 },
+  sfo: { cam: [37.6050, -122.3560, 380], look: [37.6165, -122.3880, 0], time: 14 },
+  mission: { cam: [37.7552, -122.4196, 240], look: [37.7605, -122.4268, 25], time: 17 },
+  'golden-gate': { cam: [37.8105, -122.535, 305], look: [37.8000, -122.4500, 0], time: 15 },
+};
+const presetName = params.get('preset') ?? 'downtown';
+const preset = PRESETS[presetName] ?? PRESETS.downtown;
+const time = params.has('time') ? Number(params.get('time')) : preset.time;
+
+const ctx = createContext();
+window.__ctx = ctx;
+window.__sim = undefined;
+ctx.manual = params.has('manual');
+if (params.has('quality')) ctx.settings.quality = params.get('quality');
+ctx.settings.timeOfDay = time;
+ctx.settings.fog = Number(params.get('fog') ?? 0.2);
+
+const systems = [];
+async function tryInit(name, path) {
+  if (params.get(name) === '0') return null;
+  try {
+    const mod = await import(/* @vite-ignore */ path);
+    const t = performance.now();
+    const sys = await mod.init(ctx);
+    console.log(`[sandbox] ${name} init ${Math.round(performance.now() - t)} ms`);
+    if (sys) systems.push(sys);
+    return sys;
+  } catch (err) {
+    console.warn(`[sandbox] ${name} unavailable`, err);
+    return null;
+  }
+}
+
+function fallbackEnv() {
+  // crude sun/hemisphere + gradient sky env map (env system not ready yet)
+  const night = time < 6.6 || time > 19.7 ? 1 : time < 7.3 ? (7.3 - time) / 0.7 : time > 19 ? (time - 19) / 0.7 : 0;
+  const sun = new THREE.DirectionalLight(0xfff1dd, 3.2 * (1 - night) + 0.08);
+  const elev = THREE.MathUtils.degToRad(night > 0.5 ? 25 : 20 + 40 * Math.sin(((time - 6.8) / 12.6) * Math.PI));
+  const az = THREE.MathUtils.degToRad(90 + ((time - 6.8) / 12.6) * 180);
+  sun.position.set(Math.sin(az) * Math.cos(elev), Math.sin(elev), -Math.cos(az) * Math.cos(elev)).multiplyScalar(1000);
+  const hemi = new THREE.HemisphereLight(night > 0.5 ? 0x223355 : 0xbcd4ee, 0x4a4436, night > 0.5 ? 0.25 : 1.1);
+  ctx.scene.add(sun, sun.target, hemi);
+  const top = new THREE.Color(night > 0.5 ? 0x050a18 : 0x5d8fd0);
+  const hor = new THREE.Color(night > 0.5 ? 0x1a2235 : 0xc8dcef);
+  ctx.scene.background = hor.clone().lerp(top, 0.35);
+  const skyScene = new THREE.Scene();
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { top: { value: top }, hor: { value: hor }, gnd: { value: new THREE.Color(night > 0.5 ? 0x080a0c : 0x5a5850) } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; varying vec3 vP; void main(){ float y = normalize(vP).y; vec3 c = y > 0.0 ? mix(hor, top, pow(y, 0.6)) : mix(hor, gnd, pow(-y, 0.4)); gl_FragColor = vec4(c, 1.0); }',
+  });
+  skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
+  const pm = new THREE.PMREMGenerator(ctx.renderer);
+  ctx.scene.environment = pm.fromScene(skyScene, 0.02).texture;
+  ctx.scene.fog = new THREE.Fog(ctx.scene.background, 6000, 45000);
+  ctx.env = { nightFactor: night, sun, hemi, fallback: true };
+}
+
+async function main() {
+  log('env / terrain / airports…');
+  await tryInit('env', '../src/env/index.js');
+  ctx.env?.setTimeOfDay?.(time, { immediate: true });
+  if (!ctx.env) fallbackEnv();
+  await tryInit('terrain', '../src/world/terrain/index.js');
+  const mock = params.has('mock');
+  if (!ctx.world.terrain) {
+    const { mockHeight } = await import('../src/world/city/mock.js');
+    const h = mock ? mockHeight : () => 0;
+    ctx.world.terrain = { getHeight: h, isWater: () => false, bounds: null, mock: true };
+    if (params.get('terrain') !== '0') {
+      // visible stand-in ground
+      const g = new THREE.PlaneGeometry(60000, 60000, 300, 300);
+      g.rotateX(-Math.PI / 2);
+      const p = g.attributes.position;
+      const c = latLonToLocal(37.77, -122.43);
+      g.translate(c.x, 0, c.z);
+      for (let i = 0; i < p.count; i++) p.setY(i, h(p.getX(i), p.getZ(i)) - 0.3);
+      g.computeVertexNormals();
+      ctx.scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x6d7a5a, roughness: 1 })));
+    }
+  }
+  await tryInit('airports', '../src/world/airports/index.js');
+  let sources;
+  if (mock) {
+    const m = await import('../src/world/city/mock.js');
+    const { prepareBuildings } = await import('../src/world/city/data.js');
+    const b = prepareBuildings(m.mockBuildings());
+    const r = m.mockRoads();
+    sources = { buildings: b, roads: r, roadsRaw: r, landcover: m.mockLandcover(), landcoverHi: null };
+  }
+  log('city…');
+  const city = await import('../src/world/city/index.js');
+  const t0 = performance.now();
+  const cs = await city.init(ctx, sources ? { sources } : {});
+  const initMs = Math.round(performance.now() - t0);
+  if (params.get('landmarks') === '1') await tryInit('landmarks', '../src/world/landmarks/index.js');
+  if (params.get('trees') === '0') ctx.scene.getObjectByName('city-trees')?.removeFromParent();
+  systems.push(cs);
+
+  // camera
+  const terr = ctx.world.terrain;
+  const P = (ll, agl) => {
+    const q = latLonToLocal(ll[0], ll[1]);
+    const y = ll[2] + (agl ? terr.getHeight(q.x, q.z) : 0);
+    return new THREE.Vector3(q.x, y, q.z);
+  };
+  const cam = ctx.camera;
+  cam.position.copy(P(preset.cam, preset.agl));
+  if (params.has('cam')) cam.position.fromArray(params.get('cam').split(',').map(Number));
+  const look = params.has('look') ? new THREE.Vector3(...params.get('look').split(',').map(Number)) : P(preset.look, preset.agl);
+  cam.lookAt(look);
+  cam.fov = Number(params.get('fov') ?? 60);
+  cam.near = 0.5;
+  cam.far = 150000;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+
+  log('streaming…');
+  const ts = performance.now();
+  const frames = await ctx.city.settle(4000);
+  const settleMs = Math.round(performance.now() - ts);
+  console.log(`[sandbox] city init ${initMs} ms (${JSON.stringify(ctx.city.timings)}), settled in ${settleMs} ms / ${frames} iterations`);
+  window.__cityInfo = { initMs, settleMs, timings: ctx.city.timings };
+
+  let n = 0;
+  startLoop(ctx, systems, {
+    after: () => {
+      if (++n % 30 === 1 || ctx.manual) {
+        const s = ctx.city.stats();
+        const r = ctx.renderer.info.render;
+        log(
+          `${presetName} t=${time}h  q=${ctx.settings.quality}\n` +
+            `city: ${s.calls} calls  ${(s.triangles / 1e3).toFixed(0)}k tris  ${(s.points / 1e3).toFixed(0)}k pts\n` +
+            Object.entries(s.byGroup)
+              .map(([k, v]) => `  ${k}: ${v.calls} calls ${(v.triangles / 1e3).toFixed(0)}k tris`)
+              .join('\n') +
+            `\nrenderer: ${r.calls} calls ${(r.triangles / 1e3).toFixed(0)}k tris\ninit ${initMs} ms  settle ${settleMs} ms`,
+        );
+      }
+    },
+  });
+}
+
+main().catch((err) => {
+  console.error(err);
+  log(`error: ${err.message}`);
+});

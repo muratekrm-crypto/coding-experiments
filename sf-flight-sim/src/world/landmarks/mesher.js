@@ -1,0 +1,434 @@
+// Mesher: a tiny immediate-mode geometry writer for procedural landmarks.
+//
+// Every landmark is written into ONE non-indexed BufferGeometry per material (usually just one:
+// the shared landmark material reads colour, PBR and night-emissive values per vertex), so a
+// whole bridge costs a single draw call. Primitives are written in a local frame set with
+// `setFrame()` (origin + basis), which lets builders think in "along the bridge / across / up"
+// coordinates while the output lands in the mesh's local space (world minus the mesh origin,
+// which keeps float32 vertex precision at ~1 mm even 25 km from the world origin).
+//
+// Per-vertex attributes:
+//   position, normal (flat for prisms/boxes, smooth for tubes)
+//   color  (linear RGB)                       -> diffuse
+//   aPbr   (roughness, metalness, weathering, thin) -> PBR + procedural grime amount; thin > 0 marks a
+//          slender member (cable, suspender, truss bar) of that half-thickness (m): the vertex shader
+//          inflates it to stay ≥ ~1 px wide at any distance, so cables don't vanish into aliasing
+//   aEmit  (r, g, b, windows)                 -> night emissive radiance (× env nightFactor);
+//                                                windows > 0 adds a procedural lit-window grid
+
+const GROW = 1.6;
+
+class FloatBuf {
+  constructor(itemSize, cap = 4096) {
+    this.itemSize = itemSize;
+    this.a = new Float32Array(cap * itemSize);
+    this.n = 0; // floats written
+  }
+  ensure(extra) {
+    if (this.n + extra <= this.a.length) return;
+    const b = new Float32Array(Math.max(this.a.length * GROW, this.n + extra) | 0);
+    b.set(this.a.subarray(0, this.n));
+    this.a = b;
+  }
+  push3(x, y, z) {
+    this.ensure(3);
+    const a = this.a;
+    a[this.n++] = x;
+    a[this.n++] = y;
+    a[this.n++] = z;
+  }
+  push4(x, y, z, w) {
+    this.ensure(4);
+    const a = this.a;
+    a[this.n++] = x;
+    a[this.n++] = y;
+    a[this.n++] = z;
+    a[this.n++] = w;
+  }
+  view() {
+    return this.a.slice(0, this.n);
+  }
+}
+
+/** sRGB hex -> linear RGB triple. */
+export function hexToLinear(hex) {
+  const c = (v) => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return [c((hex >> 16) & 255), c((hex >> 8) & 255), c(hex & 255)];
+}
+
+export class Mesher {
+  constructor() {
+    this.P = new FloatBuf(3);
+    this.N = new FloatBuf(3);
+    this.C = new FloatBuf(3);
+    this.R = new FloatBuf(4);
+    this.E = new FloatBuf(4);
+    this.col = [0.5, 0.5, 0.5];
+    this.pbr = [0.7, 0.0, 0.0];
+    this.thinR = 0;
+    this.emit = [0, 0, 0, 0];
+    // frame: world = o + x*ex + y*ey + z*ez   (local x = along, y = up, z = across by convention)
+    this.o = [0, 0, 0];
+    this.ex = [1, 0, 0];
+    this.ey = [0, 1, 0];
+    this.ez = [0, 0, 1];
+  }
+
+  get vertexCount() {
+    return this.P.n / 3;
+  }
+
+  /** Surface: colour (sRGB hex), roughness, metalness, weathering 0..1. */
+  paint(hex, roughness = 0.7, metalness = 0.0, weathering = 0.0) {
+    this.col = hexToLinear(hex);
+    this.pbr = [roughness, metalness, weathering];
+    return this;
+  }
+
+  /** Marks following geometry as a slender member of half-thickness r (0 = normal geometry). */
+  thin(r = 0) {
+    this.thinR = r;
+    return this;
+  }
+
+  /** Night emissive (linear rgb radiance, × nightFactor) and procedural windows amount. */
+  glow(r = 0, g = 0, b = 0, windows = 0) {
+    this.emit = [r, g, b, windows];
+    return this;
+  }
+
+  /** Sets the local frame. ex/ey/ez need not be unit (scale allowed) but should be orthogonal. */
+  setFrame(o, ex = [1, 0, 0], ey = [0, 1, 0], ez = [0, 0, 1]) {
+    this.o = o;
+    this.ex = ex;
+    this.ey = ey;
+    this.ez = ez;
+    return this;
+  }
+
+  /** Frame with origin (x,y,z), heading of local +x in degrees (0 = north, 90 = east). Local +z is to the right of +x. */
+  setFrameHeading(x, y, z, headingDeg) {
+    const h = (headingDeg * Math.PI) / 180;
+    const ax = Math.sin(h);
+    const az = -Math.cos(h);
+    // right of the heading: rotate +90° clockwise seen from above -> (cos, sin)
+    return this.setFrame([x, y, z], [ax, 0, az], [0, 1, 0], [-az, 0, ax]);
+  }
+
+  // local -> frame space
+  tp(x, y, z, out) {
+    const { o, ex, ey, ez } = this;
+    out[0] = o[0] + x * ex[0] + y * ey[0] + z * ez[0];
+    out[1] = o[1] + x * ex[1] + y * ey[1] + z * ez[1];
+    out[2] = o[2] + x * ex[2] + y * ey[2] + z * ez[2];
+    return out;
+  }
+  tn(x, y, z, out) {
+    const { ex, ey, ez } = this;
+    let nx = x * ex[0] + y * ey[0] + z * ez[0];
+    let ny = x * ex[1] + y * ey[1] + z * ez[1];
+    let nz = x * ex[2] + y * ey[2] + z * ez[2];
+    const l = Math.hypot(nx, ny, nz) || 1;
+    out[0] = nx / l;
+    out[1] = ny / l;
+    out[2] = nz / l;
+    return out;
+  }
+
+  _vert(p, n) {
+    this.P.push3(p[0], p[1], p[2]);
+    this.N.push3(n[0], n[1], n[2]);
+    const c = this.col;
+    this.C.push3(c[0], c[1], c[2]);
+    const r = this.pbr;
+    this.R.push4(r[0], r[1], r[2], this.thinR);
+    const e = this.emit;
+    this.E.push4(e[0], e[1], e[2], e[3]);
+  }
+
+  /** Triangle in FRAME-LOCAL coordinates (arrays [x,y,z]); flat normal. CCW = front. */
+  tri(a, b, c) {
+    const A = this.tp(a[0], a[1], a[2], _a);
+    const B = this.tp(b[0], b[1], b[2], _b);
+    const C = this.tp(c[0], c[1], c[2], _c);
+    const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+    const vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
+    _n[0] = uy * vz - uz * vy;
+    _n[1] = uz * vx - ux * vz;
+    _n[2] = ux * vy - uy * vx;
+    const l = Math.hypot(_n[0], _n[1], _n[2]);
+    if (l < 1e-12) return;
+    _n[0] /= l;
+    _n[1] /= l;
+    _n[2] /= l;
+    this._vert(A, _n);
+    this._vert(B, _n);
+    this._vert(C, _n);
+  }
+
+  /** Quad a-b-c-d (CCW seen from the front). */
+  quad(a, b, c, d) {
+    this.tri(a, b, c);
+    this.tri(a, c, d);
+  }
+
+  /** Triangle with explicit (local) normals per vertex — for smooth surfaces. */
+  triN(a, b, c, na, nb, nc) {
+    this._vert(this.tp(a[0], a[1], a[2], _a), this.tn(na[0], na[1], na[2], _n));
+    this._vert(this.tp(b[0], b[1], b[2], _a), this.tn(nb[0], nb[1], nb[2], _n));
+    this._vert(this.tp(c[0], c[1], c[2], _a), this.tn(nc[0], nc[1], nc[2], _n));
+  }
+
+  /**
+   * Axis-aligned (in frame) box from min to max corner. faces: bitmask to skip faces
+   * (1 -x, 2 +x, 4 -y, 8 +y, 16 -z, 32 +z).
+   */
+  box(x0, y0, z0, x1, y1, z1, skip = 0) {
+    const p = [
+      [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+      [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+    ];
+    if (!(skip & 16)) this.quad(p[1], p[0], p[3], p[2]); // -z
+    if (!(skip & 32)) this.quad(p[4], p[5], p[6], p[7]); // +z
+    if (!(skip & 1)) this.quad(p[0], p[4], p[7], p[3]); // -x
+    if (!(skip & 2)) this.quad(p[5], p[1], p[2], p[6]); // +x
+    if (!(skip & 4)) this.quad(p[0], p[1], p[5], p[4]); // -y
+    if (!(skip & 8)) this.quad(p[3], p[7], p[6], p[2]); // +y
+  }
+
+  /** Box centred at (cx,cy,cz) with full sizes (sx,sy,sz). */
+  boxC(cx, cy, cz, sx, sy, sz, skip = 0) {
+    this.box(cx - sx / 2, cy - sy / 2, cz - sz / 2, cx + sx / 2, cy + sy / 2, cz + sz / 2, skip);
+  }
+
+  /**
+   * Beam: a box of cross-section w (side) × h (up-ish) from point a to b (frame-local).
+   * `up` hint is the frame +y unless the beam is vertical.
+   */
+  beam(a, b, w, h, skipEnds = false) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    const L = Math.hypot(dx, dy, dz);
+    if (L < 1e-6) return;
+    const d = [dx / L, dy / L, dz / L];
+    let up = Math.abs(d[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0];
+    // s = d × up (side), u = s × d
+    let s = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]];
+    const sl = Math.hypot(s[0], s[1], s[2]);
+    s = [s[0] / sl, s[1] / sl, s[2] / sl];
+    const u = [s[1] * d[2] - s[2] * d[1], s[2] * d[0] - s[0] * d[2], s[0] * d[1] - s[1] * d[0]];
+    const hw = w / 2, hh = h / 2;
+    const corner = (p, ss, uu) => [p[0] + s[0] * ss + u[0] * uu, p[1] + s[1] * ss + u[1] * uu, p[2] + s[2] * ss + u[2] * uu];
+    const A = [corner(a, -hw, -hh), corner(a, hw, -hh), corner(a, hw, hh), corner(a, -hw, hh)];
+    const B = [corner(b, -hw, -hh), corner(b, hw, -hh), corner(b, hw, hh), corner(b, -hw, hh)];
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      this.quad(A[i], B[i], B[j], A[j]);
+    }
+    if (!skipEnds) {
+      this.quad(A[0], A[1], A[2], A[3]);
+      this.quad(B[3], B[2], B[1], B[0]);
+    }
+  }
+
+  /**
+   * Vertical prism: polygon (CCW seen from above, frame-local [x, z] pairs) extruded from y0 to y1.
+   * caps: 1 bottom, 2 top. Optional scaleTop shrinks the top ring towards (cx, cz) (taper).
+   */
+  prism(poly, y0, y1, caps = 3, scaleTop = 1, cx = 0, cz = 0) {
+    poly = ccw(poly);
+    const n = poly.length;
+    const top = poly.map(([x, z]) => [cx + (x - cx) * scaleTop, cz + (z - cz) * scaleTop]);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const [ax, az] = poly[i];
+      const [bx, bz] = poly[j];
+      const [tax, taz] = top[i];
+      const [tbx, tbz] = top[j];
+      this.quad([ax, y0, az], [tax, y1, taz], [tbx, y1, tbz], [bx, y0, bz]);
+    }
+    if (caps & 2) this.capEar(top, y1, true);
+    if (caps & 1) this.capEar(poly, y0, false);
+  }
+
+  _cap(poly, y, up) {
+    // fan triangulation (convex polygons only — callers pass convex rings or use capEar)
+    poly = ccw(poly);
+    const n = poly.length;
+    for (let i = 1; i < n - 1; i++) {
+      const a = [poly[0][0], y, poly[0][1]];
+      const b = [poly[i][0], y, poly[i][1]];
+      const c = [poly[i + 1][0], y, poly[i + 1][1]];
+      if (up) this.tri(a, c, b);
+      else this.tri(a, b, c);
+    }
+  }
+
+  /** Ear-clipped horizontal cap for concave polygons (frame-local [x,z], winding as prism()). */
+  capEar(poly, y, up = true) {
+    poly = ccw(poly);
+    const idx = earcut2(poly);
+    for (let i = 0; i < idx.length; i += 3) {
+      const a = poly[idx[i]], b = poly[idx[i + 1]], c = poly[idx[i + 2]];
+      const A = [a[0], y, a[1]], B = [b[0], y, b[1]], C = [c[0], y, c[1]];
+      if (up) this.tri(A, C, B);
+      else this.tri(A, B, C);
+    }
+  }
+
+  /**
+   * Surface of revolution around the local y axis: profile [[r, y], …] bottom to top.
+   * Smooth normals around, flat between profile rings unless smoothProfile.
+   */
+  lathe(profile, segments = 16, cx = 0, cz = 0, phase = 0) {
+    const n = profile.length;
+    const ring = (i, k) => {
+      const t = phase + (k / segments) * Math.PI * 2;
+      const [r, y] = profile[i];
+      return [cx + Math.cos(t) * r, y, cz + Math.sin(t) * r];
+    };
+    for (let i = 0; i < n - 1; i++) {
+      const [r0, y0] = profile[i];
+      const [r1, y1] = profile[i + 1];
+      const dr = r1 - r0, dy = y1 - y0;
+      const L = Math.hypot(dr, dy) || 1;
+      const nr = dy / L, ny = -dr / L; // outward normal in (r, y)
+      for (let k = 0; k < segments; k++) {
+        const t0 = phase + (k / segments) * Math.PI * 2;
+        const t1 = phase + ((k + 1) / segments) * Math.PI * 2;
+        const a = ring(i, k), b = ring(i, k + 1), c = ring(i + 1, k + 1), d = ring(i + 1, k);
+        const na = [Math.cos(t0) * nr, ny, Math.sin(t0) * nr];
+        const nb = [Math.cos(t1) * nr, ny, Math.sin(t1) * nr];
+        this.triN(a, c, b, na, nb, nb);
+        this.triN(a, d, c, na, na, nb);
+      }
+    }
+  }
+
+  /**
+   * Tube along a polyline of frame-local points with a constant radius. Smooth normals.
+   * Parallel-transport frames, so long cables do not twist.
+   */
+  tube(points, radius, radial = 8) {
+    const n = points.length;
+    if (n < 2) return;
+    const T = [];
+    for (let i = 0; i < n; i++) {
+      const a = points[Math.max(0, i - 1)], b = points[Math.min(n - 1, i + 1)];
+      const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const l = Math.hypot(t[0], t[1], t[2]) || 1;
+      T.push([t[0] / l, t[1] / l, t[2] / l]);
+    }
+    // initial normal
+    let nrm = Math.abs(T[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const rings = [];
+    for (let i = 0; i < n; i++) {
+      const t = T[i];
+      // remove the tangent component (parallel transport approximation)
+      const d = nrm[0] * t[0] + nrm[1] * t[1] + nrm[2] * t[2];
+      nrm = [nrm[0] - d * t[0], nrm[1] - d * t[1], nrm[2] - d * t[2]];
+      const l = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
+      nrm = [nrm[0] / l, nrm[1] / l, nrm[2] / l];
+      const bin = [t[1] * nrm[2] - t[2] * nrm[1], t[2] * nrm[0] - t[0] * nrm[2], t[0] * nrm[1] - t[1] * nrm[0]];
+      const ring = [];
+      for (let k = 0; k <= radial; k++) {
+        const ang = (k / radial) * Math.PI * 2;
+        const c = Math.cos(ang), s = Math.sin(ang);
+        const nn = [nrm[0] * c + bin[0] * s, nrm[1] * c + bin[1] * s, nrm[2] * c + bin[2] * s];
+        const p = points[i];
+        ring.push([[p[0] + nn[0] * radius, p[1] + nn[1] * radius, p[2] + nn[2] * radius], nn]);
+      }
+      rings.push(ring);
+    }
+    for (let i = 0; i < n - 1; i++) {
+      for (let k = 0; k < radial; k++) {
+        const [a, na] = rings[i][k];
+        const [b, nb] = rings[i][k + 1];
+        const [c, nc] = rings[i + 1][k + 1];
+        const [d, nd] = rings[i + 1][k];
+        this.triN(a, b, c, na, nb, nc);
+        this.triN(a, c, d, na, nc, nd);
+      }
+    }
+  }
+
+  /** Builds a THREE.BufferGeometry (bounding sphere computed). */
+  toGeometry(THREE) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.P.view(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.N.view(), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.C.view(), 3));
+    g.setAttribute('aPbr', new THREE.BufferAttribute(this.R.view(), 4));
+    g.setAttribute('aEmit', new THREE.BufferAttribute(this.E.view(), 4));
+    g.computeBoundingSphere();
+    g.computeBoundingBox();
+    return g;
+  }
+}
+
+const _a = [0, 0, 0];
+const _b = [0, 0, 0];
+const _c = [0, 0, 0];
+const _n = [0, 0, 0];
+
+/** Signed area (x·z' − x'·z) of a ring [[x,z],…]. */
+export function ringArea(poly) {
+  let a = 0;
+  for (let i = 0, n = poly.length; i < n; i++) {
+    const p = poly[i], q = poly[(i + 1) % n];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a / 2;
+}
+
+/** Ring with positive signed area (the orientation prism()/caps expect). */
+export function ccw(poly) {
+  return ringArea(poly) >= 0 ? poly : poly.slice().reverse();
+}
+
+/** Minimal ear clipping for simple polygons [[x,z],…] (either winding). Returns index triples. */
+export function earcut2(poly) {
+  const n = poly.length;
+  if (n < 3) return [];
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = poly[i];
+    const [x1, z1] = poly[(i + 1) % n];
+    area += x0 * z1 - x1 * z0;
+  }
+  const sign = area > 0 ? 1 : -1;
+  const V = [...Array(n).keys()];
+  const out = [];
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inside = (p, a, b, c) => {
+    const d1 = cross(a, b, p) * sign, d2 = cross(b, c, p) * sign, d3 = cross(c, a, p) * sign;
+    return d1 >= 0 && d2 >= 0 && d3 >= 0;
+  };
+  let guard = 0;
+  while (V.length > 3 && guard++ < n * n) {
+    let clipped = false;
+    for (let i = 0; i < V.length; i++) {
+      const ia = V[(i + V.length - 1) % V.length], ib = V[i], ic = V[(i + 1) % V.length];
+      const a = poly[ia], b = poly[ib], c = poly[ic];
+      if (cross(a, b, c) * sign <= 0) continue;
+      let ok = true;
+      for (const j of V) {
+        if (j === ia || j === ib || j === ic) continue;
+        if (inside(poly[j], a, b, c)) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      out.push(ia, ib, ic);
+      V.splice(i, 1);
+      clipped = true;
+      break;
+    }
+    if (!clipped) break;
+  }
+  if (V.length === 3) out.push(V[0], V[1], V[2]);
+  return out;
+}

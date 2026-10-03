@@ -1,4 +1,504 @@
-// Placeholder system — replaced by the owning agent. Contract: CONTRACTS.md.
-export async function init(ctx) {
-  return { update(dt, ctx) {} };
+// Audio system (CONTRACTS.md #10): fully synthesized WebAudio — no sound files.
+//
+//   ctx.audio = { unlocked, unlock(), say(text, {role}), play(name), stats(), debug }
+//
+// The AudioContext is created on the first user gesture (pointer/key/touch) — before that the
+// system only does cheap bookkeeping, so headless tests and the start menu cost nothing.
+// Per frame it turns the player aircraft's flight state into an "audio frame" (frame.js), works
+// out where the listener (ctx.camera) is relative to the aircraft, and drives the AudioEngine
+// (mixer.js). GPWS callouts (callouts.js) and ATC (atc.js) speak through speechSynthesis
+// (speech.js) when settings.callouts is on. An instant replay plays along: the system records a
+// short history of audio frames and, while a replay runs, plays the recorded moment that matches
+// the replayed aircraft position.
+import * as THREE from 'three';
+import { AudioEngine } from './mixer.js';
+import { createFrame, fillFrame, createTouchdownDetector, createHistory, engineType } from './frame.js';
+import { createGpws, gpwsProfileFor, PRIORITY } from './callouts.js';
+import { createAtc, fallbackRunways } from './atc.js';
+import { createSpeech } from './speech.js';
+import { referenceDistance, dopplerFactor, clamp } from './curves.js';
+import { trafficKind } from './voices/traffic.js';
+import { FT, FPM, KT, NM, headingFromDir } from '../core/geo.js';
+import { getSpawn } from '../world/airports/spawns.js';
+
+const GESTURES = ['pointerdown', 'mousedown', 'keydown', 'touchstart', 'touchend', 'click'];
+const TRAFFIC_RANGE = 3500; // m: AI aircraft closer than this to the camera get a fly-by voice
+
+class AudioSystem {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.ac = null;
+    this.engine = null;
+    this.speech = null;
+    this.frame = createFrame();
+    this.track = {};
+    this.view = { interior: 0, distance: 15, pan: 0, front: 0, jump: true, dRef: 15 };
+    this.detector = createTouchdownDetector();
+    this.history = createHistory(40, 20);
+    this.gpws = createGpws('none');
+    this.atc = createAtc({ seed: (Date.now() & 0xffff) + 1 });
+    this.lastAircraft = null;
+    this.replayActive = false;
+    this.replayIdx = -1;
+    this.lastMode = null;
+    this.prevRel = new THREE.Vector3();
+    this.lastWall = performance.now();
+    this.delayed = [];
+    this.lookAheadT = 0;
+    this.terrainAhead = null;
+    this.pendingGear = null;
+    this.trafficSlots = [null, null, null];
+    this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6 }));
+    this.trafficPrev = new Map();
+    this.trafficTimer = 0;
+    this.perf = { updateMs: 0, frames: 0 };
+    this.lastSay = null;
+    this.crashedHandled = false;
+    // scratch objects (no per-frame allocation)
+    this._cam = new THREE.Vector3();
+    this._camQ = new THREE.Quaternion();
+    this._camQi = new THREE.Quaternion();
+    this._ac = new THREE.Vector3();
+    this._fwd = new THREE.Vector3();
+    this._rel = new THREE.Vector3();
+    this._tmp = new THREE.Vector3();
+    this._rpos = { x: 0, y: 0, z: 0 };
+    this._rfwd = { x: 0, y: 0, z: -1 };
+    this._ground = { height: 0, type: 'ground', friction: 0.8 };
+
+    const self = this;
+    this.api = {
+      unlocked: false,
+      /** Creates/resumes the AudioContext — call from a user gesture. Resolves to true when running. */
+      unlock: () => self.unlock(),
+      /** Speaks a line (respects settings.callouts). role: 'tower'|'ground'|'approach'|'departure'|'pilot'|'gpws'|'system'. */
+      say: (text, opts = {}) => self.say(text, opts),
+      /** Plays a named one-shot: 'ring', 'missionComplete', 'missionFail', 'chime', 'click', 'select', 'warning', 'whoop'. */
+      play: (name) => self.play(name),
+      stats: () => self.stats(),
+      debug: self,
+    };
+
+    this._onGesture = () => this.unlock();
+    for (const g of GESTURES) window.addEventListener(g, this._onGesture, { capture: true, passive: true });
+    this._onVisibility = () => {
+      if (!this.ac) return;
+      if (document.hidden) this.ac.suspend?.().catch(() => {});
+      else this.ac.resume?.().catch(() => {});
+      if (document.hidden) this.speech?.cancelAll();
+    };
+    document.addEventListener('visibilitychange', this._onVisibility);
+    this._wireBus();
+  }
+
+  _wireBus() {
+    const { bus } = this.ctx;
+    bus.on('settings:changed', ({ key, value }) => {
+      if (key === 'volume') {
+        this.engine?.setVolume(value);
+        this.speech?.setVolume(value);
+      } else if (key === 'callouts') {
+        this.speech?.setEnabled(!!value);
+      } else if (key === 'wind') {
+        this.atc.state.wind = value;
+      }
+    });
+    bus.on('sim:pause', () => this.speech?.cancelAll());
+    bus.on('aircraft:touchdown', (e) => {
+      this.detector.noteBusEvent();
+      if (this.detector.usesWheels || !this.engine || this.replayActive) return;
+      const td = { sink: -(e?.verticalSpeed ?? -1), groundSpeed: e?.groundSpeed ?? this.frame.groundSpeed, scale: 1 };
+      this.engine.event('touchdown', td);
+      this.history.event('touchdown', td);
+    });
+    bus.on('aircraft:crash', (e) => this._crash(e?.reason, e?.state));
+    bus.on('aircraft:gear', (e) => {
+      this.pendingGear = { down: !!e?.down, at: this.ctx.time.elapsed + 0.3 };
+    });
+    bus.on('camera:mode', () => (this.view.jump = true));
+    bus.on('replay:state', (e) => {
+      this.replayActive = !!e?.active;
+      this.replayIdx = -1;
+      this.view.jump = true;
+    });
+  }
+
+  // --- public API -------------------------------------------------------------------------------
+
+  async unlock() {
+    try {
+      if (!this.ac) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        this.ac = new AC({ latencyHint: 'interactive' });
+        this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7 });
+        this.speech = createSpeech({
+          onRadio: (on) => this.engine.radioKey(on, 0.8),
+          onSpeak: (x) => {
+            this.lastSay = x;
+            this.ctx.bus.emit('audio:say', x);
+          },
+        });
+        this.speech.setVolume(this.ctx.settings?.volume ?? 0.7);
+        this.speech.setEnabled(this.ctx.settings?.callouts !== false);
+        this.view.jump = true;
+        this.lastAircraft = null; // re-run the aircraft setup with the engine present
+        for (const g of GESTURES) window.removeEventListener(g, this._onGesture, { capture: true });
+      }
+      if (this.ac.state !== 'running' && !document.hidden) await this.ac.resume();
+      this.api.unlocked = this.ac.state === 'running';
+      return this.api.unlocked;
+    } catch (err) {
+      console.warn('[audio] unlock failed', err);
+      return false;
+    }
+  }
+
+  say(text, { role = 'tower', priority, interrupt, voiceKey } = {}) {
+    if (!this.speech || this.ctx.settings?.callouts === false || !text) return false;
+    const gp = role === 'gpws';
+    return this.speech.say(String(text), { role, priority: priority ?? (gp ? PRIORITY.altitude : 12), interrupt: interrupt ?? gp, voiceKey });
+  }
+
+  play(name) {
+    if (!this.engine) return false;
+    return this.engine.play(name);
+  }
+
+  stats() {
+    return {
+      unlocked: this.api.unlocked,
+      context: this.ac ? { state: this.ac.state, sampleRate: this.ac.sampleRate, baseLatency: this.ac.baseLatency ?? null } : null,
+      engine: this.engine?.stats() ?? null,
+      speech: this.speech?.stats() ?? null,
+      type: this.frame.type,
+      gpws: this.gpws.profile,
+      replay: this.replayActive,
+      view: { interior: this.view.interior, distance: Math.round(this.view.distance * 10) / 10 },
+      traffic: this.trafficTargets.filter((t) => t.active).length,
+      updateMs: Math.round(this.perf.updateMs * 1000) / 1000,
+      lastSay: this.lastSay?.text ?? null,
+    };
+  }
+
+  // --- helpers ----------------------------------------------------------------------------------
+
+  _runways() {
+    const r = this.ctx.airports?.RUNWAYS;
+    if (Array.isArray(r) && r.length && Number.isFinite(r[0]?.threshold?.x)) return r;
+    return fallbackRunways();
+  }
+
+  _spawn() {
+    const id = this.ctx.settings?.spawnId;
+    return this.ctx.airports?.SPAWNS?.find?.((s) => s.id === id) ?? getSpawn(id);
+  }
+
+  _onAircraftChanged(a) {
+    this.track = {};
+    const type = engineType(a.config);
+    this.gpws = createGpws(gpwsProfileFor(type));
+    this.detector.reset(!!a.state?.onGround);
+    this.history.clear();
+    this.crashedHandled = false;
+    this.terrainAhead = null;
+    this.delayed.length = 0;
+    this.view.jump = true;
+    this.speech?.cancelAll();
+    this.engine?.event('reset');
+    this.atc.reset({ aircraftId: a.id, type, spawn: this._spawn(), runways: this._runways(), wind: this.ctx.settings?.wind });
+  }
+
+  _crash(reason, state) {
+    if (!this.engine || this.crashedHandled) return;
+    this.crashedHandled = true;
+    const s = state ?? this.ctx.aircraft?.state;
+    let water = /water|bay|ocean|sea|ditch|pacific|splash/i.test(String(reason ?? ''));
+    if (!water && s?.position && this.ctx.world?.groundAt) {
+      try {
+        const g = this.ctx.world.groundAt(s.position.x, s.position.z, this._ground);
+        water = g.type === 'water' && s.position.y < g.height + 15;
+      } catch {
+        /* no world */
+      }
+    }
+    const speed = s?.airspeed ?? 50;
+    const data = { water, size: clamp(0.45 + speed / 120, 0.45, 1.2) };
+    this.engine.event('crash', data);
+    this.history.event('crash', data);
+    this.speech?.cancelAll();
+  }
+
+  /** Camera ↔ aircraft geometry → view {interior, distance, pan, front, jump}. */
+  _computeView(pos, fwd, mode, dt) {
+    const ctx = this.ctx;
+    const cam = ctx.camera;
+    if (cam.parent && cam.parent !== ctx.scene) {
+      cam.getWorldPosition(this._cam);
+      cam.getWorldQuaternion(this._camQ);
+    } else {
+      this._cam.copy(cam.position);
+      this._camQ.copy(cam.quaternion);
+    }
+    const rel = this._rel.set(pos.x - this._cam.x, pos.y - this._cam.y, pos.z - this._cam.z);
+    const d = Math.max(0.01, rel.length());
+    const v = this.view;
+    const cockpit = mode === 'cockpit';
+    v.interior = cockpit || d < 2.5 ? 1 : 0;
+    v.distance = cockpit ? 0 : d;
+    this._camQi.copy(this._camQ).invert();
+    this._tmp.copy(rel).applyQuaternion(this._camQi);
+    v.pan = clamp(this._tmp.x / d, -1, 1);
+    v.front = clamp(-(fwd.x * rel.x + fwd.y * rel.y + fwd.z * rel.z) / d, -1, 1);
+    const speed = this.ctx.aircraft?.state?.velocity?.length?.() ?? 0;
+    const jumpDist = this._tmp.copy(rel).sub(this.prevRel).length();
+    if (mode !== this.lastMode || jumpDist > 30 + 2.5 * speed * Math.max(dt, 1 / 60)) v.jump = true;
+    this.prevRel.copy(rel);
+    this.lastMode = mode;
+    v.dRef = referenceDistance(this.ctx.aircraft?.config?.length ?? this.ctx.aircraftVisual?.info?.length ?? 10);
+  }
+
+  /** Nearest AI aircraft around the camera → up to 3 fly-by voices with doppler. */
+  _updateTraffic(dt) {
+    const list = this.ctx.ambient?.aircraft;
+    const targets = this.trafficTargets;
+    const slots = this.trafficSlots;
+    if (!Array.isArray(list) || !list.length || this.ctx.settings?.traffic === false) {
+      for (const t of targets) t.active = false;
+      this.engine.updateTraffic(targets, dt);
+      return;
+    }
+    const cam = this._cam;
+    // re-pick the nearest every 0.25 s (stable slot assignment)
+    this.trafficTimer -= dt;
+    if (this.trafficTimer <= 0) {
+      this.trafficTimer = 0.25;
+      const near = [];
+      for (const a of list) {
+        if (!a || !Number.isFinite(a.x)) continue;
+        const d = Math.hypot(a.x - cam.x, (a.y ?? 0) - cam.y, a.z - cam.z);
+        if (d < TRAFFIC_RANGE) near.push({ a, d });
+      }
+      near.sort((p, q) => p.d - q.d);
+      const chosen = near.slice(0, slots.length).map((n) => n.a);
+      for (let i = 0; i < slots.length; i++) if (slots[i] && !chosen.includes(slots[i])) slots[i] = null;
+      for (const a of chosen) {
+        if (slots.includes(a)) continue;
+        const free = slots.indexOf(null);
+        if (free >= 0) slots[free] = a;
+      }
+    }
+    for (let i = 0; i < slots.length; i++) {
+      const a = slots[i];
+      const t = targets[i];
+      if (!a) {
+        t.active = false;
+        continue;
+      }
+      const dx = a.x - cam.x;
+      const dy = (a.y ?? 0) - cam.y;
+      const dz = a.z - cam.z;
+      const d = Math.max(1, Math.hypot(dx, dy, dz));
+      const prev = this.trafficPrev.get(a);
+      let vr = 0;
+      let climb = 0;
+      if (prev && dt > 0) {
+        vr = prev.vr + ((d - prev.d) / dt - prev.vr) * Math.min(1, dt / 0.3);
+        climb = prev.climb + (((a.y ?? 0) - prev.y) / dt - prev.climb) * Math.min(1, dt / 1);
+      }
+      this.trafficPrev.set(a, { d, vr, y: a.y ?? 0, climb });
+      this._tmp.set(dx, dy, dz).applyQuaternion(this._camQi);
+      t.active = true;
+      t.kind = trafficKind(a.type);
+      t.distance = d;
+      t.pan = clamp(this._tmp.x / d, -1, 1);
+      t.doppler = dopplerFactor(vr);
+      t.power = climb > 2 ? 1 : (a.y ?? 0) < 20 ? 0.75 : 0.5;
+    }
+    if (this.trafficPrev.size > 24) for (const k of this.trafficPrev.keys()) if (!slots.includes(k)) this.trafficPrev.delete(k);
+    this.engine.updateTraffic(targets, dt);
+  }
+
+  /** EGPWS look-ahead along the velocity vector (terrain only, sea excluded). */
+  _lookAhead(state, dt) {
+    this.lookAheadT -= dt;
+    if (this.lookAheadT > 0) return this.terrainAhead;
+    this.lookAheadT = 0.5;
+    this.terrainAhead = null;
+    const w = this.ctx.world;
+    const v = state.velocity;
+    const p = state.position;
+    if (!w?.heightAt || !v || !p || state.onGround || (state.airspeed ?? 0) < 40) return null;
+    // landing: gear down near a runway threshold → no look-ahead nuisance warnings
+    if (this.frame.gearPos > 0.9 && state.altitudeAGL < 2500 * FT) {
+      for (const rw of this._runways()) if (Math.hypot(p.x - rw.threshold.x, p.z - rw.threshold.z) < 6 * NM) return null;
+    }
+    for (let t = 4; t <= 60; t += 4) {
+      const x = p.x + v.x * t;
+      const y = p.y + v.y * t;
+      const z = p.z + v.z * t;
+      const h = w.heightAt(x, z);
+      if (h > 10 && y < h + 30) {
+        this.terrainAhead = { seconds: t };
+        break;
+      }
+    }
+    return this.terrainAhead;
+  }
+
+  _voice(state, dt) {
+    const sp = this.speech;
+    if (!sp?.available || this.ctx.settings?.callouts === false) return;
+    const f = this.frame;
+    // GPWS
+    const msgs = this.gpws.update(
+      {
+        aglFt: (state.altitudeAGL ?? 0) / FT,
+        vsFpm: (state.verticalSpeed ?? 0) / FPM,
+        gearDown: f.gearPos > 0.9,
+        onGround: f.onGround,
+        rollDeg: state.roll ?? 0,
+        iasKt: f.ias / KT,
+        crashed: f.crashed,
+        terrainAhead: f.type === 'piston' ? null : this._lookAhead(state, dt),
+      },
+      dt,
+    );
+    for (const m of msgs) {
+      const item = { lines: [{ role: 'gpws', text: m.text, voiceKey: 'gpws' }], priority: m.priority, interrupt: true, kind: m.kind };
+      if (m.whoop) {
+        this.engine.play('whoop');
+        this.delayed.push({ at: this.ctx.time.elapsed + 0.85, item });
+      } else sp.enqueue(item);
+    }
+    for (let i = this.delayed.length - 1; i >= 0; i--) {
+      if (this.ctx.time.elapsed >= this.delayed[i].at) {
+        sp.enqueue(this.delayed[i].item);
+        this.delayed.splice(i, 1);
+      }
+    }
+    // ATC
+    const v = state.velocity;
+    const track = v && Math.hypot(v.x, v.z) > 3 ? headingFromDir(v.x, v.z) : state.heading ?? 0;
+    const p = state.position;
+    const exchanges = this.atc.update(
+      {
+        x: p?.x ?? 0,
+        z: p?.z ?? 0,
+        altFt: (state.altitudeMSL ?? p?.y ?? 0) / FT,
+        aglFt: (state.altitudeAGL ?? 0) / FT,
+        vsFpm: (state.verticalSpeed ?? 0) / FPM,
+        iasKt: f.ias / KT,
+        gsKt: f.groundSpeed / KT,
+        heading: state.heading ?? 0,
+        track,
+        onGround: f.onGround,
+        crashed: f.crashed,
+        gearDown: f.gearPos > 0.9,
+        groundType: f.groundType,
+      },
+      this.ctx.settings?.traffic === false ? [] : this.ctx.ambient?.aircraft ?? [],
+      dt,
+      { busy: sp.busy, visible: (a) => this._visible(a) },
+    );
+    for (const e of exchanges) sp.enqueue(e);
+  }
+
+  /** AI aircraft the player could plausibly see: within 18 km and in front of the camera (or close). */
+  _visible(a) {
+    const dx = a.x - this._cam.x;
+    const dy = (a.y ?? 0) - this._cam.y;
+    const dz = a.z - this._cam.z;
+    const d = Math.hypot(dx, dy, dz);
+    if (d > 18000) return false;
+    if (d < 6000) return true;
+    this._tmp.set(dx, dy, dz).applyQuaternion(this._camQi);
+    return -this._tmp.z / d > 0.35; // within ~70° of the view direction
+  }
+
+  // --- frame ------------------------------------------------------------------------------------
+
+  update(dt) {
+    const ctx = this.ctx;
+    const now = performance.now();
+    const wall = Math.min(0.25, Math.max(0, (now - this.lastWall) / 1000));
+    this.lastWall = now;
+    const a = ctx.aircraft;
+    if (!a?.state) return;
+    if (a !== this.lastAircraft) {
+      this.lastAircraft = a;
+      this._onAircraftChanged(a);
+    }
+    if (!this.engine) return;
+    const t0 = performance.now();
+    const state = a.state;
+    const replay = this.replayActive || ctx.cameraMode === 'replay';
+    const paused = (ctx.paused && !replay) || document.hidden;
+    this.engine.setPaused(paused);
+    const realDt = dt > 0 ? dt : ctx.manual ? 0 : wall;
+    const f = fillFrame(this.frame, state, a.config, this.track);
+
+    // aircraft position/orientation: live, or the recorded moment matching the replayed visual
+    let pos = state.position;
+    const fwd = this._fwd.set(0, 0, -1);
+    if (state.quaternion) fwd.applyQuaternion(state.quaternion);
+    let stepDt = dt;
+    if (replay && this.history.count > 10) {
+      const holder = ctx.aircraftVisual?.holder;
+      if (holder) {
+        holder.getWorldPosition(this._ac);
+        if (this._ac.distanceToSquared(state.position) > 0.25) {
+          const idx = this.history.nearest(this._ac, this.replayIdx);
+          if (idx >= 0) {
+            const ev = this.replayIdx >= 0 && idx > this.replayIdx ? this.history.eventsBetween(this.replayIdx, idx) : [];
+            this.replayIdx = idx;
+            this.history.sample(idx, f, this._rpos, this._rfwd);
+            pos = this._ac;
+            fwd.set(this._rfwd.x, this._rfwd.y, this._rfwd.z);
+            for (const e of ev) this.engine.event(e.name, e.data);
+          }
+        }
+      }
+      stepDt = dt > 0 ? dt : realDt;
+    } else if (!paused) {
+      this.history.record(ctx.time.elapsed, f, state.position, fwd, dt);
+      this.replayIdx = -1;
+    }
+
+    this._computeView(pos, fwd, ctx.cameraMode ?? 'chase', stepDt);
+
+    if (!paused && !replay) {
+      for (const td of this.detector.update(f, dt, a.config?.gear?.wheels)) {
+        this.engine.event('touchdown', td);
+        this.history.event('touchdown', td);
+      }
+      if (f.crashed && !this.crashedHandled) this._crash(state.crashReason, state);
+      if (this.pendingGear && ctx.time.elapsed >= this.pendingGear.at) {
+        // no modelled transit (gearPosition snapped or missing) → simulate the motor run
+        const g = this.pendingGear;
+        this.pendingGear = null;
+        if (f.retractable && (!f.hasGearTransit || f.gearPos === (g.down ? 1 : 0))) this.engine.event('gear', { down: g.down, type: f.type });
+      }
+    }
+
+    this.engine.update(f, this.view, paused ? 0 : stepDt, realDt || 1 / 60);
+    this.view.jump = false;
+    if (!paused) this._updateTraffic(stepDt);
+    if (!paused && !replay && dt > 0) this._voice(state, dt);
+    this.speech?.update();
+
+    const ms = performance.now() - t0;
+    this.perf.updateMs += (ms - this.perf.updateMs) * 0.05;
+    this.perf.frames++;
+  }
 }
+
+/** @param {object} ctx engine context */
+export async function init(ctx) {
+  const sys = new AudioSystem(ctx);
+  ctx.audio = sys.api;
+  ctx.bus.emit('loading:progress', { label: 'Audio', fraction: 1 });
+  return { update: (dt) => sys.update(dt) };
+}
+
+export { AudioSystem };

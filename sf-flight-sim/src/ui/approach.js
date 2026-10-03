@@ -1,0 +1,167 @@
+// Approach guidance (ILS / RNAV) for the HUD: runway geometry, LOC/GS deviations, DME and the
+// selection rules from CONTRACTS.md ("Requirements learned from earlier QA rounds"):
+//   guidance only when within ~12 NM of a threshold, within ±35° of the final course (ground track),
+//   inside ~±15° of the extended centreline and below ~6000 ft above the threshold — or when a
+//   landing mission targets that runway. Wider EXIT limits give hysteresis so the box doesn't flicker.
+import { FT, NM, dirFromHeading, headingFromDir } from '../core/geo.js';
+import { angleDiff } from './format.js';
+
+export const APPROACH_RULES = Object.freeze({
+  enter: Object.freeze({ distNM: 12, trackDeg: 35, offAxisDeg: 15, heightFt: 6000 }),
+  exit: Object.freeze({ distNM: 13.5, trackDeg: 45, offAxisDeg: 20, heightFt: 6500 }),
+  /** a landing mission's runway is shown inside this distance regardless of the angular gates */
+  missionDistNM: 25,
+  /** on the ground the selection survives only while rolling out faster than this (m/s) */
+  rolloutSpeed: 20,
+});
+
+/** Full-scale (2-dot) deflections in degrees. */
+export const LOC_FULL_SCALE_DEG = 2.5;
+export const GS_FULL_SCALE_DEG = 0.7;
+/** Localizer antenna beyond the stop end, metres. */
+const LOC_BEYOND_END = 300;
+
+/** Stable key for a runway entry. */
+export const runwayKey = (r) => `${r.airport ?? ''}:${r.id}`;
+
+/**
+ * Unit vector of the landing direction (threshold -> far end), runway length and final course (deg true).
+ * Works with `end` coordinates when present, else `headingTrue`.
+ */
+export function runwayFrame(rwy) {
+  const t = rwy.threshold;
+  let dx;
+  let dz;
+  if (rwy.end && Number.isFinite(rwy.end.x) && Number.isFinite(rwy.end.z)) {
+    dx = rwy.end.x - t.x;
+    dz = rwy.end.z - t.z;
+  } else {
+    const d = dirFromHeading(rwy.headingTrue ?? 0);
+    dx = d.x;
+    dz = d.z;
+  }
+  const n = Math.hypot(dx, dz) || 1;
+  const ux = dx / n;
+  const uz = dz / n;
+  const len = rwy.lengthM ?? (rwy.end ? n : 3000);
+  return { ux, uz, len, course: rwy.headingTrue ?? headingFromDir(ux, uz) };
+}
+
+/**
+ * Geometry of the aircraft relative to a runway. Positions are world metres (x east, y up, z south).
+ * @returns {{along:number, cross:number, distM:number, offAxisDeg:number, heightM:number,
+ *   locDevDeg:number, gsDevDeg:number, gsAngleDeg:number, dmeNM:number, course:number, glideslopeDeg:number}}
+ *   along  > 0 before the threshold (on final), < 0 past it;
+ *   cross  > 0 when the aircraft is RIGHT of the extended centreline (looking along the landing direction);
+ *   locDevDeg > 0 right of course; gsDevDeg > 0 above the glide path.
+ */
+export function approachGeometry(rwy, x, y, z) {
+  const f = runwayFrame(rwy);
+  const t = rwy.threshold;
+  const rx = x - t.x;
+  const rz = z - t.z;
+  const along = -(rx * f.ux + rz * f.uz);
+  // right of the landing direction (ux, uz) in the x-east/z-south frame is (-uz, ux)
+  const cross = rx * -f.uz + rz * f.ux;
+  const distM = Math.hypot(rx, rz);
+  const offAxisDeg = (Math.atan2(Math.abs(cross), along) * 180) / Math.PI;
+  const elev = rwy.elevation ?? t.y ?? 0;
+  const heightM = y - elev;
+  // localizer: angle seen from the antenna beyond the far end
+  const locAlong = along + f.len + LOC_BEYOND_END;
+  const locDevDeg = (Math.atan2(cross, Math.max(locAlong, 1)) * 180) / Math.PI;
+  // glide slope: antenna abeam the touchdown zone so the path crosses the threshold at TCH
+  const gsDeg = rwy.ils?.glideslopeDeg ?? rwy.glideslopeDeg ?? 3;
+  const tch = rwy.ils?.tchM ?? 15;
+  const gsOffset = tch / Math.tan((gsDeg * Math.PI) / 180);
+  const gsDist = along + gsOffset;
+  const gsAngleDeg = (Math.atan2(heightM, Math.max(gsDist, 1)) * 180) / Math.PI;
+  return {
+    along,
+    cross,
+    distM,
+    offAxisDeg,
+    heightM,
+    locDevDeg,
+    gsDevDeg: gsAngleDeg - gsDeg,
+    gsAngleDeg,
+    dmeNM: Math.hypot(distM, heightM) / NM,
+    course: f.course,
+    glideslopeDeg: gsDeg,
+    lengthM: f.len,
+  };
+}
+
+/**
+ * Does `geo` satisfy the given limits? ac: { trackDeg, onGround, groundSpeed }.
+ * Entry limits require being airborne and before the threshold; exit limits keep the guidance through
+ * the flare and the roll-out.
+ */
+export function withinLimits(rwy, geo, ac, limits, isExit = false) {
+  if (ac.onGround && !(isExit && (ac.groundSpeed ?? 0) > APPROACH_RULES.rolloutSpeed)) return false;
+  if (geo.distM > limits.distNM * NM) return false;
+  if (geo.heightM > limits.heightFt * FT) return false;
+  if (geo.along > 0) {
+    if (geo.offAxisDeg > limits.offAxisDeg) return false;
+  } else {
+    // over the runway: only while still on it (exit) — never on entry
+    if (!isExit || geo.along < -geo.lengthM || Math.abs(geo.cross) > 150) return false;
+  }
+  if (Math.abs(angleDiff(ac.trackDeg, geo.course)) > limits.trackDeg) return false;
+  return true;
+}
+
+function missionEligible(geo, ac) {
+  if (ac.onGround && (ac.groundSpeed ?? 0) <= APPROACH_RULES.rolloutSpeed) return false;
+  return geo.distM <= APPROACH_RULES.missionDistNM * NM && geo.along > -geo.lengthM;
+}
+
+/**
+ * Picks the approach to display (or null).
+ * @param {object[]} runways RUNWAYS entries ({airport, id, threshold{x,z}, end, headingTrue, lengthM, elevation, ils})
+ * @param {{x:number,y:number,z:number,trackDeg:number,onGround:boolean,groundSpeed:number}} ac
+ * @param {null|{key:string}} prev previous selection (hysteresis)
+ * @param {{missionRunway?:string}} [opts] runway key a landing mission targets ("SFO:28L") or bare id ("28L")
+ * @returns {null | {key, runway, kind:'ILS'|'RNAV', ident, freq, geo}}
+ */
+export function selectApproach(runways, ac, prev, opts = {}) {
+  if (!runways?.length || !ac) return null;
+  const mission = opts.missionRunway;
+  const isMission = (r) => !!mission && (runwayKey(r) === mission || r.id === mission);
+  let best = null;
+  let bestScore = Infinity;
+  for (const r of runways) {
+    if (!r?.threshold) continue;
+    const geo = approachGeometry(r, ac.x, ac.y, ac.z);
+    const key = runwayKey(r);
+    if (isMission(r) && missionEligible(geo, ac)) return makeSel(r, key, geo);
+    if (prev && prev.key === key && withinLimits(r, geo, ac, APPROACH_RULES.exit, true)) {
+      // the current selection wins while it stays inside the exit limits
+      best = { r, key, geo };
+      bestScore = -Infinity;
+      continue;
+    }
+    if (bestScore === -Infinity) continue;
+    if (!withinLimits(r, geo, ac, APPROACH_RULES.enter, false)) continue;
+    const score = geo.offAxisDeg + 0.5 * Math.abs(angleDiff(ac.trackDeg, geo.course)) + 0.5 * (geo.distM / NM);
+    if (score < bestScore) {
+      bestScore = score;
+      best = { r, key, geo };
+    }
+  }
+  return best ? makeSel(best.r, best.key, best.geo) : null;
+}
+
+function makeSel(r, key, geo) {
+  const ils = r.ils ?? null;
+  return {
+    key,
+    runway: r,
+    kind: ils ? 'ILS' : 'RNAV',
+    ident: ils?.ident ?? `RW${r.id}`,
+    freq: ils?.freqMHz ?? null,
+    geo,
+    locDots: (geo.locDevDeg / LOC_FULL_SCALE_DEG) * 2,
+    gsDots: (geo.gsDevDeg / GS_FULL_SCALE_DEG) * 2,
+  };
+}
