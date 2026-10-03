@@ -1,10 +1,8 @@
-import * as THREE from 'three';
-const r = new THREE.WebGLRenderer({ antialias: true });
-r.setSize(innerWidth, innerHeight);
-document.body.appendChild(r.domElement);
-const s = new THREE.Scene(); s.background = new THREE.Color(0x335577);
-const c = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100); c.position.z = 3;
-const m = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshNormalMaterial()); s.add(m); m.rotation.set(0.5,0.7,0);
-r.render(s, c);
-console.log('WebGL2:', r.capabilities.isWebGL2, 'renderer:', r.getContext().getParameter(r.getContext().VERSION));
-window.__ready = true;
+import { Game } from './game/Game.js';
+
+const root = document.getElementById('app') || (() => { const d = document.createElement('div'); d.id = 'app'; d.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#000'; document.body.appendChild(d); return d; })();
+const game = new Game(root);
+game.boot().catch((e) => {
+  console.error(e);
+  root.insertAdjacentHTML('beforeend', `<pre style="position:absolute;left:12px;top:12px;color:#ff8080;font:13px monospace;white-space:pre-wrap;z-index:99">Failed to start: ${String(e && e.stack || e)}</pre>`);
+});

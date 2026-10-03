@@ -4,6 +4,7 @@ const KEY = 'pistoncup.ui.v1';
 
 export const DEFAULTS = {
   // --- race rules
+  preset: 'custom',      // tiebreaker | field | custom   (see PRESETS)
   laps: 10,
   opponents: 20,
   difficulty: 'pro',     // rookie | pro | champion | legend
@@ -24,13 +25,24 @@ export const DEFAULTS = {
 };
 
 const opt = (v, label, hint) => ({ v, label: label ?? String(v), hint });
+
+/** Race presets. 'tiebreaker' = the film's three-car race, 'field' = every racer on the grid. */
+export const PRESETS = [
+  { v: 'tiebreaker', label: 'Tie-Breaker', desc: 'As in the film: The King, Chick Hicks and Lightning McQueen, 3 cars, 200 laps (compress it with Laps below).' },
+  { v: 'field', label: 'Full Field', desc: 'Every Piston Cup racer on the grid at once (36 cars including you).' },
+  { v: 'custom', label: 'Custom', desc: 'Pick the number of opponents yourself.' },
+];
 const onOff = [opt(true, 'ON'), opt(false, 'OFF')];
 
 /** Tabs -> rows. type: 'choice' | 'toggle' | 'slider'. `when(settings, ctx)` hides a row. */
 export const SCHEMA = [
   { id: 'race', label: 'Race', rows: [
-    { key: 'laps', label: 'Laps', type: 'choice', opts: [5, 10, 20, 50, 100, 200].map((n) => opt(n)), info: 'Each lap is 2.5 miles / 4.02 km.' },
-    { key: 'opponents', label: 'Opponents', type: 'slider', min: 0, max: 36, step: 1, fmt: (v) => (v === 0 ? 'SOLO' : String(v)), when: (s, c) => c.mode !== 'timetrial', info: 'Cars on track besides you (0-36).' },
+    { key: 'preset', label: 'Race preset', type: 'choice', opts: PRESETS.map((p) => opt(p.v, p.label)), when: (s, c) => c.mode !== 'timetrial',
+      info: (s) => PRESETS.find((p) => p.v === s.preset).desc },
+    { key: 'laps', label: 'Laps', type: 'choice', opts: [5, 10, 20, 50, 100, 200].map((n) => opt(n)),
+      info: (s, c) => (s.preset === 'tiebreaker' && c.mode !== 'timetrial' ? (s.laps >= 200 ? 'Full film distance: 200 laps.' : `Compressed: ${s.laps} laps instead of the film's 200.`) : `Each lap is ${c.lapMi} miles / ${c.lapKm} km.`) },
+    { key: 'opponents', label: 'Opponents', type: 'slider', min: 0, max: (c) => c.maxOpp, step: 1, fmt: (v) => (v === 0 ? 'SOLO' : String(v)), when: (s, c) => c.mode !== 'timetrial',
+      locked: (s) => s.preset !== 'custom', info: (s, c) => (s.preset === 'custom' ? `Cars on track besides you (0-${c.maxOpp}).` : 'Set by the preset. Change it to switch to Custom.') },
     { key: 'difficulty', label: 'Difficulty', type: 'choice', opts: [opt('rookie', 'Rookie'), opt('pro', 'Pro'), opt('champion', 'Champion'), opt('legend', 'Legend')], when: (s, c) => c.mode !== 'timetrial', info: 'AI pace and aggression.' },
     { key: 'start', label: 'Start', type: 'choice', opts: [opt('grid', 'Standing grid'), opt('rolling', 'Rolling')], when: (s, c) => c.mode !== 'timetrial' },
     { key: 'pitStops', label: 'Pit stops', type: 'toggle', info: 'Pit road, speed limiter and crew service.' },
@@ -78,6 +90,7 @@ export function sanitize(input) {
   for (const k of Object.keys(DEFAULTS)) {
     if (!(k in input)) continue;
     const v = input[k], d = DEFAULTS[k];
+    if (k === 'preset') { if (v === 'tiebreaker' || v === 'field' || v === 'custom') out[k] = v; continue; }
     if (typeof d === 'boolean') out[k] = !!v;
     else if (typeof d === 'number') { const n = Number(v); if (isFinite(n)) out[k] = n; }
     else if (typeof v === 'string') out[k] = v;
@@ -85,13 +98,37 @@ export function sanitize(input) {
   return out;
 }
 
-/** Structured options object handed to the game (`start-race` payload / `ui.getOptions()`). */
-export function toOptions(s) {
-  return {
-    laps: s.laps, opponents: s.opponents, difficulty: s.difficulty, start: s.start, pitStops: s.pitStops,
+/** Apply preset / dependent-field rules after `key` changed. */
+export function normalize(s, key, ctx) {
+  if (key === 'preset') {
+    if (s.preset === 'field') s.opponents = ctx.maxOpp;
+    else if (s.preset === 'tiebreaker') s.opponents = 2;
+  } else if (key === 'opponents') {
+    if (s.preset !== 'custom') s.preset = 'custom';
+  }
+  s.opponents = Math.max(0, Math.min(ctx.maxOpp, Math.round(s.opponents)));
+  return s;
+}
+
+/** Structured options object handed to the game (`start-race` payload / `ui.getOptions()`).
+ *  ctx = { mode, carId, maxOpp, tieIds } */
+export function toOptions(s, ctx = {}) {
+  let opponents = s.opponents, opponentIds;
+  if (ctx.mode === 'timetrial') opponents = 0;
+  else if (s.preset === 'tiebreaker') {
+    const ids = ctx.tieIds || [];
+    opponentIds = ids.filter((id) => id !== ctx.carId);
+    opponents = opponentIds.length;
+  } else if (s.preset === 'field') opponents = ctx.maxOpp ?? opponents;
+  const o = {
+    preset: ctx.mode === 'timetrial' ? 'custom' : s.preset,
+    laps: s.laps, opponents, difficulty: s.difficulty, start: s.start, pitStops: s.pitStops,
     tyreFuel: s.tyreFuel, tyreWear: s.tyreFuel, fuel: s.tyreFuel, damage: s.damage,
     assists: { abs: s.abs, tcs: s.tcs, stability: s.stability, steerAssist: s.steerAssist, autoShift: s.autoShift },
     camera: s.camera, units: s.units, quality: s.quality, resolutionScale: s.resScale, fov: s.fov,
     volumes: { master: s.master, engine: s.engine, ambience: s.ambience, sfx: s.sfx },
   };
+  if (opponentIds) o.opponentIds = opponentIds;
+  if (s.preset === 'tiebreaker' && ctx.mode !== 'timetrial') o.filmLaps = 200;
+  return o;
 }

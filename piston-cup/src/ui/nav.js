@@ -117,6 +117,7 @@ export class Nav {
   // ------------------------------------------------------------------ keyboard
   _onKey(e) {
     if (!this.ui.menuOpen || !this.scope) return;
+    this.ui._inputMode('kb');
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
     const k = e.code;
@@ -171,6 +172,7 @@ export class Nav {
     };
     const prev = this._gp; this._gp = st;
     if (!prev) return; // first frame: swallow held buttons
+    if (st.l || st.r || st.u || st.d || st.a || st.b || st.x || st.y || st.lb || st.rb || st.start) this.ui._inputMode('pad');
     // directional repeat
     const dir = st.l ? L : st.r ? R : st.u ? U : st.d ? D : -1;
     const rep = this._rep;
