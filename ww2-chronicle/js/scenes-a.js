@@ -3729,6 +3729,189 @@
   }
 
   /* ------------------------------------------------------------------
+     12a. AIRBORNE — parachute and glider drops
+     p: skyMode, planes (count or 'c47' | 'ju52'), chutes, gliders, flak,
+        ground fields·bocage·river·mountain
+     ------------------------------------------------------------------ */
+  function abPlan(p, env) {
+    var C = store(env);
+    if (C.abPlan) return C.abPlan;
+    var sd = seedOf(env), R = rng(sd * 37 + 5), ground = str(p.ground, 'fields');
+    if (ground !== 'bocage' && ground !== 'river' && ground !== 'mountain') ground = 'fields';
+    var P = scheme(p, env, 'night');
+    var pk = typeof p.planes === 'string' ? p.planes : '';
+    var pl = { P: P, sd: sd, ground: ground, night: P.night || P.mode === 'red', dir: R() < 0.5 ? 1 : -1,
+      nPlanes: pk ? 7 : inum(p.planes, 7, 0, 14), nChutes: inum(p.chutes, 24, 0, 60), nGliders: inum(p.gliders, 0, 0, 8),
+      flak: inum(p.flak, 1, 0, 3), hor: 250 };
+    if (p.planes === true) pl.nPlanes = 7;
+    if (p.chutes === true) pl.nChutes = 24;
+    if (p.gliders === true) pl.nGliders = 3;
+    if (p.flak === true) pl.flak = 2;
+    pl.kind = pk === 'ju52' || (!pk && ground === 'mountain') ? 'ju52' : 'c47';
+    pl.lx = pl.night ? 0.35 : -0.5; pl.ly = pl.night ? -0.9 : -0.85;
+    pl.moonX = 640 + pl.dir * 360;
+    pl.aL = { lx: pl.lx, ly: pl.ly, key: pl.night ? mix(P.moon, P.rim, 0.4) : P.key, dark: P.near, amb: P.mid, rim: pl.night ? lt(P.rim, 0.35) : lt(P.cloudLit, 0.2), id: 'ab' + P.mode };
+    C.abPlan = pl;
+    return pl;
+  }
+  /* the landscape far below, in perspective */
+  function abGround(g, env, pl) {
+    var P = pl.P, hor = pl.hor;
+    return sprite(g, env, 'abgr', FW, YB - hor + 8, function (c) {
+      c.translate(-XL, -hor);
+      var R = rng(pl.sd + 13), i, j, u, v, cx = 640, fz2 = 330, H0 = 190;
+      function prj(uu, vv) { return [cx + uu * fz2 / vv, hor + H0 / vv]; }
+      var night = pl.night, base = night ? mix(P.ground, '#1a2418', 0.35) : mix('#5a6a44', P.haze, 0.3);
+      c.fillStyle = vgrad(c, hor, YB, [0, mix(base, P.haze, 0.6), 1, dk(base, 0.25)]);
+      c.fillRect(XL, hor, FW, YB - hor);
+      if (pl.ground === 'mountain') {
+        /* Crete: the sea beyond, rocky ridges, olive groves */
+        c.fillStyle = mix(P.wTop, P.haze, 0.4); c.fillRect(XL, hor, FW, 26);
+        for (j = 0; j < 4; j++) {
+          var ry = hor + 30 + j * 60, amp = 70 - j * 12;
+          c.fillStyle = mix(mix(night ? P.ground : '#8a7a5a', P.haze, 0.55 - j * 0.14), '#000', 0.08 * j);
+          c.beginPath(); c.moveTo(XL, YB);
+          for (var x = XL; x <= XR; x += 12) c.lineTo(x, ry - amp * fbm(x / (220 - j * 30), pl.sd + j, 3));
+          c.lineTo(XR, YB); c.closePath(); c.fill();
+          c.fillStyle = rgba(night ? '#0e1410' : '#4a5a34', 0.5);
+          for (i = 0; i < 40; i++) { var ox = XL + R() * FW, oy = ry - amp * 0.3 + R() * 40; c.beginPath(); c.ellipse(ox, oy, 3 + j * 2, 2 + j, 0, 0, TAU); c.fill(); }
+        }
+        return;
+      }
+      /* patchwork fields; bocage adds thick hedgerows round small fields */
+      var cell = pl.ground === 'bocage' ? 0.55 : 0.9;
+      for (j = 0; j < 40; j++) {
+        var v0 = 0.62 + Math.pow(j / 40, 1.5) * 13, v1 = 0.62 + Math.pow((j + 1) / 40, 1.5) * 13;
+        for (i = -30; i < 30; i++) {
+          u = i * cell + (j % 2) * cell * 0.3;
+          var a = prj(u, v0), b = prj(u + cell, v0), d = prj(u, v1), e = prj(u + cell, v1);
+          if (a[1] > YB + 10 || b[0] < XL - 40 || a[0] > XR + 40) continue;
+          var fog = clamp(v0 / 13, 0, 0.9), fc = night ? ['#1c2a1c', '#223020', '#1a2418', '#26301e'][Math.floor(R() * 4)] : ['#5d6b4a', '#6d7554', '#7a7d5c', '#4f5c44', '#8a8458'][Math.floor(R() * 5)];
+          c.fillStyle = mix(fc, P.haze, fog * 0.8);
+          c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(e[0], e[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill();
+          if (pl.ground === 'bocage' || R() < 0.35) {
+            c.strokeStyle = rgba(night ? '#070a07' : '#2a3420', (pl.ground === 'bocage' ? 0.75 : 0.4) * (1 - fog));
+            c.lineWidth = (pl.ground === 'bocage' ? 3.2 : 1.5) / Math.sqrt(v0);
+            c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.moveTo(a[0], a[1]); c.lineTo(d[0], d[1]); c.stroke();
+          }
+        }
+      }
+      /* the river and its bridge, catching the moon */
+      if (pl.ground === 'river' || pl.ground === 'fields') {
+        c.beginPath();
+        for (j = 0; j <= 40; j++) { v = 0.66 + j * 0.33; u = Math.sin(v * 0.6 + 2) * 2.4 + 0.8; var q1 = prj(u - 0.18, v); if (j) c.lineTo(q1[0], q1[1]); else c.moveTo(q1[0], q1[1]); }
+        for (j = 40; j >= 0; j--) { v = 0.66 + j * 0.33; u = Math.sin(v * 0.6 + 2) * 2.4 + 0.8; var q2 = prj(u + 0.18, v); c.lineTo(q2[0], q2[1]); }
+        c.closePath(); c.fillStyle = night ? mix(P.wTop, P.rim, 0.25) : mix('#8fa6b0', P.haze, 0.3); c.fill();
+        if (pl.ground === 'river') {
+          var bv = 2.2, bu = Math.sin(bv * 0.6 + 2) * 2.4 + 0.8, b1 = prj(bu - 0.5, bv), b2 = prj(bu + 0.5, bv);
+          c.strokeStyle = night ? mix(P.near, '#2a2a2a', 0.3) : '#3a3a36'; c.lineWidth = 5;
+          c.beginPath(); c.moveTo(b1[0], b1[1]); c.lineTo(b2[0], b2[1]); c.stroke();
+          c.lineWidth = 2; c.beginPath(); c.moveTo(b1[0], b1[1] - 4); c.quadraticCurveTo((b1[0] + b2[0]) / 2, b1[1] - 22, b2[0], b2[1] - 4); c.stroke();
+        }
+      }
+      /* lanes and farms */
+      c.strokeStyle = rgba(night ? '#3a4232' : '#a89c78', 0.5); c.lineWidth = 1.2;
+      for (i = 0; i < 4; i++) { var l1 = prj(-6 + i * 4, 0.7), l2 = prj(-3 + i * 2, 12); c.beginPath(); c.moveTo(l1[0], l1[1]); c.lineTo(l2[0], l2[1]); c.stroke(); }
+      for (i = 0; i < 16; i++) { var fp = prj((R() - 0.5) * 16, 1 + R() * 8); c.fillStyle = night ? '#0a0c0a' : '#6a5a48'; c.fillRect(fp[0], fp[1] - 3, 6, 4); }
+      c.fillStyle = vgrad(c, hor, hor + 70, [0, rgba(P.haze, 0.95), 1, rgba(P.haze, 0)]); c.fillRect(XL, hor, FW, 70);
+    }, 0.7);
+  }
+  /* a paratrooper under a canopy, swaying on twos */
+  function para(g, x, y, s, P, L, tq, k, night) {
+    var r = 22 * s, sw = Math.sin(tq * 1.8 + k) * 0.1;
+    g.save(); g.translate(x, y); g.rotate(sw);
+    var can = night ? mix('#8a8a78', P.moon, 0.25) : '#c8c0a4', lit = mix(can, L.key, 0.4);
+    g.fillStyle = mix(can, P.near, 0.35);
+    g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(-r * 1.02, -r * 1.05, 0, -r * 1.12); g.quadraticCurveTo(r * 1.02, -r * 1.05, r, 0);
+    g.quadraticCurveTo(r * 0.5, -r * 0.2, 0, -r * 0.12); g.quadraticCurveTo(-r * 0.5, -r * 0.2, -r, 0); g.closePath(); g.fill();
+    g.fillStyle = lit;
+    g.beginPath(); g.moveTo(-r * 0.9, -r * 0.3); g.quadraticCurveTo(-r * 0.95, -r * 1.0, 0, -r * 1.1); g.quadraticCurveTo(-r * 0.3, -r * 0.7, -r * 0.9, -r * 0.3); g.closePath(); g.fill();
+    g.strokeStyle = rgba(L.rim, 0.8); g.lineWidth = Math.max(0.6, s);
+    g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(-r * 1.02, -r * 1.05, 0, -r * 1.12); g.stroke();
+    g.strokeStyle = rgba(P.near, 0.6); g.lineWidth = Math.max(0.5, 0.6 * s);
+    g.beginPath(); g.moveTo(-r, 0); g.lineTo(0, r * 1.45); g.lineTo(r, 0); g.moveTo(-r * 0.4, -r * 0.1); g.lineTo(0, r * 1.45); g.lineTo(r * 0.4, -r * 0.1); g.stroke();
+    /* the man: helmet, pack, legs together */
+    g.fillStyle = mix(P.near, '#2a2c20', 0.3);
+    g.beginPath(); g.ellipse(0, r * 1.52, r * 0.13, r * 0.12, 0, 0, TAU); g.fill();
+    g.fillRect(-r * 0.12, r * 1.6, r * 0.24, r * 0.42);
+    g.fillRect(-r * 0.09, r * 2.0, r * 0.18, r * 0.36);
+    g.fillStyle = rgba(L.rim, 0.7); g.fillRect(-r * 0.12, r * 1.6, r * 0.05, r * 0.4);
+    g.restore();
+  }
+  SC.airborne = function (g, t, p, env) {
+    p = p || {};
+    var pl = abPlan(p, env), P = pl.P, cam = camOf(g), tm = timeOf(env), tq = stepT(env), dur = durOf(env), C = store(env), i, k;
+    if (!C.abSky) {
+      var gl = [];
+      if (pl.night) gl.push({ x: pl.moonX, y: 100, rx: 520, ry: 320, c: P.rim, a: 0.16 });
+      if (P.mode === 'dawn' || P.mode === 'dusk') gl.push({ x: 640 - pl.dir * 400, y: pl.hor, rx: 800, ry: 220, c: P.glow, a: 0.6 });
+      if (!pl.night && P.mode === 'day') gl.push({ x: 300, y: 60, rx: 700, ry: 300, c: P.glow, a: 0.3 });
+      C.abSky = skyLayer(g, env, P, { hor: pl.hor + 20, seed: pl.sd, stars: pl.night ? 0.9 : 0, glows: gl, key: 'ab', moon: pl.night ? { x: pl.moonX, y: 96, r: 22 } : null });
+      C.abDeck = cloudDeck(g, env, 'ab', P, { mode: P.mode, lx: pl.lx, ly: pl.ly, y0: 10, y1: 200, seed: pl.sd, dense: 0.6, glowX: pl.night ? pl.moonX : 300 });
+    }
+    pf(g, null);
+    g.save(); plx(g, cam, 0.02); drawSkyLayer(g, C.abSky); g.restore();
+    drawDeck(g, cam, C.abDeck, tm);
+    g.save(); plx(g, cam, 0.22); put(g, abGround(g, env, pl), XL, pl.hor); g.restore();
+    pf(g, 'sky');
+    /* flak and tracers rising from the ground; searchlights by night */
+    g.save(); plx(g, cam, 0.35);
+    if (pl.flak) {
+      for (i = 0; i < 2 + pl.flak * 2; i++) {
+        if (fract(tm * 0.6 + i * 0.37) > 0.6) continue;
+        var gx = 150 + i * 1000 / (2 + pl.flak * 2) + h2(i, 1) * 80;
+        tracers(g, gx, pl.hor + 120 + h2(i, 2) * 120, gx + (h2(i, 3) - 0.5) * 500, 60 + h2(i, 4) * 120, { t: tm + i * 0.5, n: 6, col: i % 2 ? '#ff9a50' : '#ffd070', speed: 1.1, w: 1.4 });
+      }
+      events(6 * pl.flak, dur, 1.5, pl.sd + 5, tm, function (j, age) { flak(g, 100 + h2(j, 1) * 1080, 70 + h2(j, 2) * 180, 12 + h2(j, 3) * 12, { age: age, seed: j }); });
+      if (pl.night) for (i = 0; i < 3; i++) searchlight(g, 250 + i * 390, pl.hor + 90 + i * 30, (i - 1) * 16 + Math.sin(tm * 0.3 + i) * 10, 520, { w: 30, a: 0.22, col: '#dfe9f4' });
+    }
+    g.restore();
+    /* the stream of transports, receding */
+    var dir = pl.dir, f = tq / dur;
+    for (i = pl.nPlanes - 1; i >= 0; i--) {
+      var d = 1 + i * 0.55, s = 1 / d;
+      g.save(); plx(g, cam, 0.5 + s * 0.5);
+      var px = 640 + dir * (360 - i * 160 * s - 80) + dir * (f - 0.5) * 120 * s, py = 120 + i * 18 + Math.sin(tq * 1.2 + i) * 2 * s;
+      aero(g, env, px, py, 340 * s, { kind: pl.kind, yaw: dir > 0 ? -0.25 : PI + 0.25, pitch: 0.02, roll: dir * 0.06, light: s < 0.6 ? copyObj(pl.aL) : pl.aL, t: tq });
+      g.restore();
+    }
+    pf(g, 'planes');
+    /* gliders descending, slack tow ropes cast off */
+    for (i = 0; i < pl.nGliders; i++) {
+      var gf = clamp(f * 1.1 - i * 0.12, 0, 1), gs = 0.55 + 0.25 * (i % 2);
+      g.save(); plx(g, cam, 0.7);
+      var gx2 = 640 - dir * (380 - i * 220) + dir * gf * 260, gy2 = 150 + i * 30 + gf * 190;
+      aero(g, env, gx2, gy2, 300 * gs, { kind: 'glider', yaw: dir > 0 ? -0.35 : PI + 0.35, pitch: -0.18, roll: dir * 0.05, light: pl.aL, t: tq, dynamic: 1 });
+      g.strokeStyle = rgba(P.near, 0.5); g.lineWidth = 1; g.beginPath(); g.moveTo(gx2 + dir * 110 * gs, gy2 - 6); g.quadraticCurveTo(gx2 + dir * 170 * gs, gy2 + 20, gx2 + dir * 220 * gs, gy2 + 4); g.stroke();
+      g.restore();
+    }
+    /* the sticks of paratroopers, drifting down beneath the stream */
+    var nC = lowQ(env) ? Math.ceil(pl.nChutes * 0.6) : pl.nChutes, list = [];
+    for (k = 0; k < nC; k++) {
+      var pi = k % Math.max(1, pl.nPlanes), dd = 1 + pi * 0.55, ss = 1 / dd;
+      var ph = fract(h2(k, 1) + tm / (dur * 1.6)), fallY = 150 + pi * 18 + ph * 380 * ss + 40;
+      var cxk = 640 + dir * (360 - pi * 160 * ss - 80) - dir * (60 + h2(k, 2) * 220) * ss + Math.sin(tm * 0.4 + k) * 10 * ss;
+      if (fallY > pl.hor + 260) continue;
+      list.push([cxk, fallY, ss, k, sstep(0, 0.05, ph)]);
+    }
+    list.sort(function (a, b) { return a[2] - b[2]; });
+    g.save(); plx(g, cam, 0.8);
+    var PL = { key: pl.aL.key, rim: pl.aL.rim };
+    for (k = 0; k < list.length; k++) { g.globalAlpha = list[k][4]; para(g, list[k][0], list[k][1], list[k][2] * 0.9, P, PL, tq, list[k][3], pl.night); }
+    g.globalAlpha = 1;
+    g.restore();
+    /* one man close to the camera, large, for depth */
+    if (pl.nChutes > 0) {
+      g.save(); plx(g, cam, 1.35);
+      var nf = fract(tm / (dur * 1.3) + 0.2);
+      para(g, 640 - dir * 420, 40 + nf * 260, 3.4, P, PL, tq, 99, pl.night);
+      g.restore();
+    }
+    pf(g, 'chutes');
+  };
+  SC.airborne.mood = function (p) { return skyMood(p || {}, 'night'); };
+
+  /* ------------------------------------------------------------------
      12. NAVAL — war at sea
      p: ships, types [warship·carrier·uboat·liner·cargo·small], skyMode,
         moon, flash, sink, sinkIdx, burnIdx, ice, little, convoy, planes
@@ -4919,7 +5102,7 @@
   /* projector for the train: model metres, x along the track (front +),
      y up, z toward the near side */
   function trainProj(pl, S) {
-    var yaw = pl.dir > 0 ? -0.55 : PI + 0.55, M = aeroM(yaw, -0.12, 0), X0 = pl.dir > 0 ? 930 : 350, Y0 = 452, persp = 0.018;
+    var yaw = pl.dir > 0 ? -0.62 : PI + 0.62, M = aeroM(yaw, -0.1, 0), X0 = pl.dir > 0 ? 1010 : 270, Y0 = 470, persp = 0.02;
     return function (x, y, z) {
       var v = mv(M, x, y, z), k = 1 / (1 - v[2] * persp);
       return [X0 + v[0] * S * k, Y0 - v[1] * S * k, v[2], k];
@@ -4949,7 +5132,7 @@
   }
 
   function trainDraw(g, env, pl, pr, tq, tm) {
-    var P = pl.P, i, T = trainTones(P, pl, pl.kind === 'armoured' ? '#4a5244' : '#3a3c3e'), ang = -tq * 7;
+    var S0 = 33, P = pl.P, i, T = trainTones(P, pl, pl.kind === 'armoured' ? '#4a5244' : '#3a3c3e'), ang = -tq * 7;
     var carT = trainTones(P, pl, pl.kind === 'passenger' ? '#4a3a32' : (pl.kind === 'armoured' ? '#4a5244' : '#5a3e30'));
     /* cars, last first */
     for (i = pl.cars.length - 1; i >= 0; i--) {
@@ -4982,7 +5165,7 @@
             var w0 = pr(x0 + 1 + k * 1.55, 3.3, 1.46), w1 = pr(x0 + 2.1 + k * 1.55, 2.4, 1.46);
             g.fillStyle = pl.night ? rgba(P.win, 0.75 + 0.2 * h2(k, i)) : rgba(mix(P.hor, '#9fb4bd', 0.5), 0.55);
             tQuad(g, [w0, pr(x0 + 2.1 + k * 1.55, 3.3, 1.46), w1, pr(x0 + 1 + k * 1.55, 2.4, 1.46)], g.fillStyle);
-            if (h2(k + i * 8, 3) < 0.45) { var hc = pr(x0 + 1.55 + k * 1.55, 2.75, 1.46); disc(g, hc[0], hc[1], 3.6 * hc[3] * 5, rgba(P.near, 0.8)); }
+            if (h2(k + i * 8, 3) < 0.45) { var hc = pr(x0 + 1.55 + k * 1.55, 2.85, 1.46), hs2 = pr(x0 + 1.55 + k * 1.55, 2.45, 1.46), hr2 = 0.22 * hc[3] * S0; disc(g, hc[0], hc[1], hr2, mix(P.near, '#000', 0.2)); g.fillStyle = mix(P.near, '#000', 0.2); g.beginPath(); g.ellipse(hs2[0], hs2[1], hr2 * 1.6, hr2 * 0.9, 0, PI, TAU); g.fill(); }
           }
         } else {
           g.strokeStyle = rgba('#000000', 0.25); g.lineWidth = 1; g.beginPath();
@@ -5073,14 +5256,15 @@
       if (!pl.night) gl.push({ x: pl.dir > 0 ? 220 : 1060, y: pl.hor, rx: 800, ry: 220, c: P.glow, a: 0.6 });
       C.trSky = skyLayer(g, env, P, { hor: pl.hor + 30, seed: pl.sd, stars: pl.night ? 0.8 : 0.1, glows: gl, key: 'tr', moon: pl.night ? { x: pl.dir > 0 ? 300 : 980, y: 90, r: 18 } : null });
       C.trDeck = cloudDeck(g, env, 'tr', P, { mode: P.mode, lx: pl.dir > 0 ? -0.8 : 0.8, ly: -0.3, y0: 20, y1: 220, seed: pl.sd, dense: 0.6, glowX: pl.dir > 0 ? 220 : 1060 });
-      C.trLand = sprite(g, env, 'trland', FW, YB - pl.hor + 10, function (c) {
-        c.translate(-XL, -pl.hor);
+      C.trLand = sprite(g, env, 'trland', FW, YB - pl.hor + 60, function (c) {
+        c.translate(-XL, -(pl.hor - 50));
         var R = rng(pl.sd + 5), x, k;
         var land = pl.snowy ? '#c9d6e2' : (pl.night ? mix(P.ground, P.haze, 0.3) : mix('#5a5a44', P.haze, 0.35));
         c.fillStyle = vgrad(c, pl.hor, YB, [0, mix(land, P.haze, 0.5), 1, pl.snowy ? mix(land, P.near, 0.25) : dk(land, 0.4)]);
         c.fillRect(XL, pl.hor, FW, YB - pl.hor);
+        for (k = 0; k < 160; k++) { var gy = pl.hor + 20 + Math.pow(R(), 1.5) * 220, gx = XL + R() * FW; c.fillStyle = rgba(pl.snowy ? '#ffffff' : '#1a1a14', 0.12 + R() * 0.12); c.fillRect(gx, gy, 6 + (gy - pl.hor) * 0.2, 1 + (gy - pl.hor) * 0.012); }
         /* a far treeline */
-        c.fillStyle = mix(P.far, P.haze, 0.4);
+        c.fillStyle = mix(mix(P.mid2, P.far, 0.5), P.haze, 0.25);
         c.beginPath(); c.moveTo(XL, pl.hor + 4);
         for (x = XL; x <= XR; x += 8) c.lineTo(x, pl.hor - 6 - fbm(x / 60, pl.sd, 3) * 22 - (fbm(x / 400, pl.sd + 3, 2) > 0.55 ? 14 : 0));
         c.lineTo(XR, pl.hor + 4); c.closePath(); c.fill();
@@ -5090,9 +5274,9 @@
     pf(g, null);
     g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.trSky); g.restore();
     drawDeck(g, cam, C.trDeck, tm);
-    g.save(); plx(g, cam, 0.2); put(g, C.trLand, XL, pl.hor); g.restore();
+    g.save(); plx(g, cam, 0.2); put(g, C.trLand, XL, pl.hor - 50); g.restore();
     pf(g, 'sky');
-    var S = 21, pr = trainProj(pl, S), speed = 16;
+    var S = 33, pr = trainProj(pl, S), speed = 16;
     /* the track: ballast, sleepers racing back, rails */
     g.save(); plx(g, cam, 0.8);
     var b0 = pr(-110, 0, -2.4), b1 = pr(40, 0, -2.4), b2 = pr(40, 0, 2.4), b3 = pr(-110, 0, 2.4);
@@ -5101,8 +5285,10 @@
     g.fillStyle = mix('#2a2420', P.near, 0.3);
     for (sx = 40; sx > -110; sx -= 0.9) {
       var xx = sx - off;
-      tQuad(g, [pr(xx, 0.02, -1.3), pr(xx + 0.26, 0.02, -1.3), pr(xx + 0.26, 0.02, 1.3), pr(xx, 0.02, 1.3)], g.fillStyle);
+      tQuad(g, [pr(xx, 0.04, -1.35), pr(xx + 0.32, 0.04, -1.35), pr(xx + 0.32, 0.04, 1.35), pr(xx, 0.04, 1.35)], g.fillStyle);
     }
+    var sh0 = pr(-110, 0, 2.4), sh1 = pr(40, 0, 2.4), sh2 = pr(40, -0.6, 3.6), sh3 = pr(-110, -0.6, 3.6);
+    tQuad(g, [sh0, sh1, sh2, sh3], pl.snowy ? mix('#9fb0c0', P.near, 0.3) : mix('#3a3632', P.near, 0.5));
     for (i = -1; i <= 1; i += 2) {
       var ra = pr(-110, 0.15, i * 0.75), rb = pr(40, 0.15, i * 0.75);
       g.strokeStyle = rgba(mix(P.key, '#c8c8c0', 0.4), 0.8); g.lineWidth = 2; g.beginPath(); g.moveTo(ra[0], ra[1]); g.lineTo(rb[0], rb[1]); g.stroke();
@@ -5121,13 +5307,13 @@
     var SL = smokeLayerBegin(g, env, 'trsteam', 0.3), ch = pr(-1.9, 4.2, 0), back = pr(-60, 9, -2);
     var sdx = back[0] - ch[0], sdy = back[1] - ch[1];
     var k3, q = SL.g, set = puffSet(g, env, mix(P.cloud, '#9a9a98', pl.night ? 0.2 : 0.5), pl.night ? '#ff9a4a' : mix(P.key, '#ffffff', 0.4), mix('#e8eef2', P.haze, 0.3));
-    for (k3 = 18; k3 >= 0; k3--) {
-      var f = fract(tm * 0.9 + k3 / 19), fp = Math.pow(f, 1.2), r = (12 + fp * 120) * (0.8 + 0.4 * h2(k3, 5));
-      var qx = ch[0] + sdx * fp + Math.sin(tm * 2 + k3) * 6, qy = ch[1] + sdy * fp - Math.sin(fp * PI) * 40 - r * 0.2;
-      var sp2 = set[k3 % set.length], aa = (1 - fp) * sstep(0, 0.05, f);
-      q.globalAlpha = aa * 0.9; q.drawImage(sp2.d, qx - r, qy - r, r * 2, r * 2);
-      q.globalAlpha = aa * 0.6; q.drawImage(sp2.t, qx - r, qy - r, r * 2, r * 2);
-      if (fp < 0.4) { q.globalAlpha = aa * (pl.night ? 0.6 : 0.3); q.drawImage(sp2.l, qx - r, qy - r, r * 2, r * 2); }
+    for (k3 = 34; k3 >= 0; k3--) {
+      var f = fract(tm * 0.7 + k3 / 35), fp = Math.pow(f, 1.25), r = (16 + fp * 150) * (0.85 + 0.35 * h2(k3, 5));
+      var qx = ch[0] + sdx * fp + Math.sin(tm * 1.7 + k3) * 5 * (1 + fp * 3), qy = ch[1] + sdy * fp - Math.sin(fp * PI) * 50 - r * 0.25;
+      var sp2 = set[k3 % set.length], aa = (1 - fp * fp) * sstep(0, 0.04, f);
+      q.globalAlpha = aa * 0.85; q.drawImage(sp2.d, qx - r * 1.1, qy - r, r * 2.2, r * 2);
+      q.globalAlpha = aa * 0.55; q.drawImage(sp2.t, qx - r * 1.1, qy - r, r * 2.2, r * 2);
+      if (fp < 0.4) { q.globalAlpha = aa * (pl.night ? 0.6 : 0.3); q.drawImage(sp2.l, qx - r * 1.1, qy - r, r * 2.2, r * 2); }
     }
     q.globalAlpha = 1;
     smokeLayerEnd(g, SL);
@@ -5171,10 +5357,12 @@
       c.fillStyle = vgrad(c, VPy, YB, [0, rgba(ground, 0.2), 0.3, ground, 1, mix(ground, '#000', 0.45)]);
       c.fillRect(XL, VPy, FW, YB - VPy);
       /* sleepers and the two rails converging */
-      for (z = 1; z < 60; z *= 1.07) {
-        var y = VPy + 300 / z, hw = 560 / z, th = Math.max(0.6, 26 / z);
-        c.fillStyle = rgba('#141414', clamp(1.2 - z / 40, 0, 0.85));
-        c.fillRect(VPx - hw * 0.7, y, hw * 1.4, th);
+      c.fillStyle = vgrad(c, VPy, YB, [0, rgba('#1c1c1c', 0.3), 1, '#161616']);
+      c.beginPath(); c.moveTo(VPx - 3, VPy + 2); c.lineTo(VPx + 3, VPy + 2); c.lineTo(VPx + 620, YB + 60); c.lineTo(VPx - 620, YB + 60); c.closePath(); c.fill();
+      for (z = 0.8; z < 80; z *= 1.05) {
+        var y = VPy + 300 / z, y2 = VPy + 300 / (z * 1.05), hw = 560 / z, th = (y - y2) * 0.42;
+        c.fillStyle = rgba(pl.snowy ? '#2a2a2a' : '#0e0e0e', clamp(1.1 - z / 50, 0, 0.9));
+        c.beginPath(); c.moveTo(VPx - hw * 0.72, y); c.lineTo(VPx + hw * 0.72, y); c.lineTo(VPx + hw * 0.72 * (1 - th / Math.max(1, y - VPy)), y - th); c.lineTo(VPx - hw * 0.72 * (1 - th / Math.max(1, y - VPy)), y - th); c.closePath(); c.fill();
       }
       c.strokeStyle = rgba('#9a9a96', 0.6); c.lineWidth = 3;
       for (k = -1; k <= 1; k += 2) {
@@ -5197,123 +5385,5 @@
     if (p.snow !== false) snow(g, { t: tm * 0.6, n: lowQ(env) ? 60 : 110, size: 1.8, wind: 0.1, col: '#d8d8d4', a: 0.55, seed: pl.sd });
     g.restore();
   }
-  /* TEMP test scene */
-  SC.zz_sky = function (g, t, p, env) {
-    var P = scheme(p, env, 'night'), cam = camOf(g), hor = 380;
-    var sk = skyLayer(g, env, P, { hor: hor, seed: 3, moon: p.moon ? { x: 300, y: 110, r: 20 } : null,
-      glows: [{ x: 700, y: hor, rx: 700, ry: 160, c: P.glow, a: 0.55 }] });
-    g.save(); plx(g, cam, 0.05); drawSkyLayer(g, sk); g.restore();
-    var cl = cloudSprite(g, env, 'a', { w: 900, h: 200, n: 34, seed: 9, body: P.cloud, lit: P.cloudLit, rim: P.rim, haze: P.haze, lx: -0.4, ly: 0.9, flat: 0.6 });
-    g.save(); plx(g, cam, 0.15); put(g, cl, 200 + t * 30, 120); g.restore();
-    var far = sprite(g, env, 'far', FW, 300, function (c) {
-      c.translate(-XL, -(hor - 250));
-      var bl = genSkyline(p.style || 'london', XL, XR, hor + 8, 30, 90, 5, 4);
-      paintPlane(c, bl, { body: P.far, lit: mix(P.far, P.lit, 0.5), rim: mix(P.far, P.rim, 0.5), rimW: 1, lx: -0.3, ly: -1, key: P.key, win: P.win, lights: 1, glint: 0, side: 1, sideA: 0.25, topC: P.rim, topA: 0.1, upC: P.glow, upA: 0.3 });
-    });
-    g.save(); plx(g, cam, 0.3); put(g, far, XL, hor - 250); g.restore();
-    var mid = sprite(g, env, 'mid', FW, 360, function (c) {
-      c.translate(-XL, -(hor + 60 - 300));
-      var bl = genSkyline(p.style || 'london', XL, XR, hor + 60, 60, 190, 8, 10);
-      paintPlane(c, bl, { body: P.mid2, lit: P.lit, rim: P.rim, rimW: 1.6, lx: -0.4, ly: -0.9, key: P.key, win: P.win, lights: 1, glint: 0.1, side: 1, sideA: 0.5, topC: P.rim, topA: 0.12, upC: P.key, upA: 0.35 });
-    });
-    g.save(); plx(g, cam, 0.6); put(g, mid, XL, hor + 60 - 300); g.restore();
-    rect(g, XL, hor + 58, FW, YB - hor, P.near);
-  };
-  SC.zz_sky.mood = function (p) { return skyMood(p, 'night'); };
-  SC.zz_lm = function (g, t, p, env) {
-    var P = scheme(p, env, 'night'), names = p.names || [], i, n = names.length;
-    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.6, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
-    for (i = 0; i < n; i++) {
-      var D = LMK[names[i]], bw = D.bb[1] - D.bb[0], cw = W / n, h = Math.min(420, (cw - 30) / (bw / 100));
-      var L = { body: P.mid2, lit: P.lit, rim: P.rim, rimW: 1.6, lx: -0.5, ly: -0.8, key: P.key, win: P.win, lights: p.lights || 0, glint: 0.1, sideA: 0.6, upC: P.key, upA: 0.3, topC: P.rim, topA: 0.1 };
-      g.save(); g.translate(cw * i + cw / 2 - (D.bb[0] + bw / 2) * h / 100, 500);
-      paintLandmark(g, names[i], h, L, p.d || 0, 0);
-      g.restore();
-    }
-  };
-  SC.zz_lm.mood = function (p) { return skyMood(p, 'night'); };
-  SC.zz_cloud = function (g, t, p, env) {
-    var P = scheme(p, env, 'night'), hor = 420;
-    var sk = skyLayer(g, env, P, { hor: hor, seed: 3, moon: p.moon ? { x: 640, y: 120, r: 22 } : null, glows: p.fire ? [{ x: 640, y: hor, rx: 900, ry: 260, c: P.glow, a: 0.6 }] : [] });
-    drawSkyLayer(g, sk);
-    var o = { type: p.type, w: 1300, h: p.h || 220, n: p.n || 26, seed: p.seed || 9, body: P.cloud, lit: P.cloudLit, rim: p.fire ? P.key : P.rim, haze: P.haze, lx: p.lx || 0, ly: p.ly === undefined ? -1 : p.ly, dark: P.top, res: 0.6 };
-    if (p.fire) { o.body = mix(P.cloud, '#120606', 0.3); o.lit = mix(P.cloudLit, P.key, 0.4); }
-    var cl = cloudSprite(g, env, 'x' + p.type, o);
-    put(g, cl, -10, p.y || 60);
-    if (p.two) { var c2 = cloudSprite(g, env, 'y' + p.type, (function () { var q = copyObj(o); q.seed = 31; q.w = 900; q.h = 150; q.n = 18; return q; })()); put(g, c2, 300, (p.y || 60) + 170); }
-    rect(g, XL, hor, FW, YB - hor, P.near);
-  };
-  SC.zz_cloud.mood = function (p) { return skyMood(p, 'night'); };
-  SC.zz_lib = function (g, t, p, env) {
-    var P = scheme(p, env, 'night'), Lb = window.CINEMA_LIB, tq = stepT(env), tm = timeOf(env);
-    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
-    var L = Lb.light(Lb.pal(env.mood), { x: -0.6, y: -0.5 });
-    if (p.sheet === 1) {
-      var poses = ['stand', 'walk', 'march', 'run', 'kneel', 'aim', 'salute', 'sit', 'speak', 'grieve', 'cheer', 'wave'];
-      var nats = ['uk', 'us', 'de', 'su', 'jp', 'fr', 'pl', 'tr', 'civ', 'civ', 'civ', 'civ'];
-      for (var i = 0; i < 12; i++) Lb.figure(g, 60 + i * 100, 250, 150, { nation: nats[i], pose: poses[i], t: tq, light: L, seed: i, dress: i >= 8 ? ['suit', 'woman', 'worker', 'coat'][i - 8] : undefined });
-      Lb.crowd(g, 0, 1280, 530, 150, { rows: 4, pose: 'mixed', t: tq, light: L, seed: 3, flags: ['uk', 'us'], hats: true, n: 40 });
-      Lb.leader(g, 1150, 520, 160, 'churchill', { pose: 'speak', talk: true, t: tq, light: L });
-    } else if (p.sheet === 2) {
-      var kinds = ['he111', 'lancaster', 'b17', 'b29', 'ju87', 'spitfire', 'zero', 'c47', 'ju52', 'swordfish', 'bf109', 'hurricane'];
-      for (var k = 0; k < 12; k++) {
-        Lb.plane(g, 110 + (k % 6) * 210, 90 + Math.floor(k / 6) * 150, 150, { kind: kinds[k], view: 'side', t: tq, light: L });
-        Lb.plane(g, 110 + (k % 6) * 210, 400 + Math.floor(k / 6) * 110, 110, { kind: kinds[k], view: 'plan', t: tq, light: L, lit: k % 3 === 0 ? 1 : 0 });
-      }
-    } else if (p.sheet === 3) {
-      var sk = ['battleship', 'carrier', 'cruiser', 'destroyer', 'uboat', 'liberty', 'liner', 'small', 'lcvp', 'mtb', 'tanker'];
-      Lb.sea(g, 300, { pal: Lb.pal(env.mood), light: L, t: tm, glint: { x: 640 }, swell: 0.5 });
-      for (var s = 0; s < sk.length; s++) Lb.ship(g, 120 + (s % 4) * 330, 150 + Math.floor(s / 4) * 150, s === 8 ? 90 : 260, { kind: sk[s], t: tq, light: L, wake: 0.5, smoke: 0.5, burn: s === 2 ? 0.7 : 0, men: 'us', flag: 'us' });
-    } else {
-      Lb.fire(g, 150, 500, 120, 110, { t: tq, seed: 3, i: 1 });
-      Lb.smoke(g, 400, 500, 120, 420, { t: tm, seed: 4, col: '#2a1a16', lit: '#ff9a4a', wind: 0.3, a: 0.9 });
-      Lb.searchlight(g, 700, 540, -15, 700, { w: 70 });
-      Lb.flak(g, 900, 120, 30, { age: 0.1, seed: 1 }); Lb.flak(g, 980, 170, 30, { age: 0.5, seed: 2 }); Lb.flak(g, 1060, 110, 30, { age: 0.8, seed: 3 });
-      Lb.explosion(g, 1000, 480, 90, { age: 0.25, seed: 5 });
-      Lb.tracers(g, 600, 540, 1200, 100, { t: tm, n: 6 });
-      Lb.flag(g, 1180, 300, 70, 'fr', { t: tm, wind: 0.8, pole: 200, light: L });
-      Lb.rubble(g, 640, 540, 400, 60, { seed: 2, light: L });
-      Lb.clouds(g, { y: 60, h: 120, n: 6, t: tm, light: L, seed: 3 });
-    }
-  };
-  SC.zz_lib.mood = function (p) { return skyMood(p, 'night'); };
-  SC.zz_plane = function (g, t, p, env) {
-    var P = scheme(p, env, 'day'), Lb = window.CINEMA_LIB, tq = stepT(env);
-    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
-    var L = Lb.light(Lb.pal(env.mood), { x: -0.6, y: -0.6 });
-    Lb.plane(g, 330, 170, 520, { kind: p.k1, view: 'side', t: tq, light: L, pitch: p.pitch || 0 });
-    Lb.plane(g, 960, 170, 520, { kind: p.k2, view: 'side', t: tq, light: L, bank: 0 });
-    Lb.plane(g, 330, 420, 360, { kind: p.k1, view: 'plan', t: tq, light: L, bank: 20 });
-    Lb.plane(g, 960, 420, 300, { kind: p.k2, view: 'front', t: tq, light: L });
-  };
-  SC.zz_plane.mood = function (p) { return skyMood(p, 'day'); };
-  SC.zz_obl = function (g, t, p, env) {
-    var P = scheme(p, env, 'day'), Lb = window.CINEMA_LIB, tq = stepT(env);
-    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
-    var L = Lb.light(Lb.pal(env.mood), { x: -0.4, y: -0.8 }), i;
-    var sq = [0.3, 0.45, 0.6], rots = [-0.18, -0.1, 0];
-    for (i = 0; i < 3; i++) {
-      g.save(); g.translate(250 + i * 400, 200); g.rotate(rots[i]); g.scale(1, sq[i]);
-      Lb.plane(g, 0, 0, 340, { kind: p.k || 'b17', view: 'plan', t: tq, light: L, face: 1 });
-      g.restore();
-    }
-    for (i = 0; i < 4; i++) {
-      g.save(); g.translate(300 + i * 230, 440 - i * 30); g.rotate(-0.12); g.scale(1, 0.42);
-      Lb.plane(g, 0, 0, 200 * Math.pow(0.75, i), { kind: p.k || 'b17', view: 'plan', t: tq, light: L, face: 1 });
-      g.restore();
-    }
-  };
-  SC.zz_obl.mood = function (p) { return skyMood(p, 'day'); };
-  SC.zz_aero = function (g, t, p, env) {
-    var P = scheme(p, env, 'day'), tq = stepT(env), i;
-    g.fillStyle = vgrad(g, YT, YB, [0, P.top, 0.7, P.low, 1, P.hor]); g.fillRect(XL, YT, FW, FH);
-    var L = { lx: -0.5, ly: -0.8, key: P.key, dark: P.near, amb: P.mid, rim: lt(P.rim, 0.2), id: 'x' };
-    var ks = p.kinds || ['b17', 'lancaster', 'he111', 'b29'], poses = p.poses || [[0.5, 0.1, -0.5], [0.35, 0.05, -0.9], [-0.4, 0.1, 0.3], [0.9, -0.2, -0.4]];
-    for (i = 0; i < ks.length; i++) {
-      var q = poses[i % poses.length];
-      aero(g, env, 170 + (i % 4) * 315, 150 + Math.floor(i / 4) * 250, p.span || 280, { kind: ks[i], yaw: q[0], pitch: q[1], roll: q[2], light: L, t: tq });
-    }
-  };
-  SC.zz_aero.mood = function (p) { return skyMood(p, 'day'); };
 
 })();

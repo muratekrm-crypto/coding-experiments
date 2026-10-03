@@ -246,7 +246,7 @@
             h: { en: "Lend-Lease becomes law", tr: "Ödünç Verme ve Kiralama yasalaşıyor" },
             x: {
               en: "On 11 March Roosevelt signed the Lend-Lease Act, which let the President sell, lend or lease war supplies to any country whose defence he judged vital to the United States. Britain, which had nearly run out of dollars, could now receive ships, aircraft, food and fuel without paying cash. Congress voted a first $7 billion within weeks, and by 1945 about $50 billion of aid had gone to dozens of countries — above all Britain and, from late 1941, the Soviet Union.",
-              tr: "11 Mart’ta Roosevelt, Başkan’a savunmasını Amerika Birleşik Devletleri için hayati saydığı her ülkeye savaş malzemesi satma, ödünç verme ya da kiralama yetkisi tanıyan Ödünç Verme ve Kiralama Yasası’nı (Lend-Lease) imzaladı. Dolar rezervleri neredeyse tükenmiş olan İngiltere artık gemi, uçak, gıda ve yakıtı peşin para ödemeden alabilecekti. Kongre birkaç hafta içinde ilk 7 milyar doları onayladı; 1945’e kadar düzinelerce ülkeye, başta İngiltere ve 1941 sonundan itibaren Sovyetler Birliği olmak üzere, yaklaşık 50 milyar dolarlık yardım gönderildi."
+              tr: "11 Mart’ta Roosevelt, Başkan’a, savunmasını Amerika Birleşik Devletleri için hayati saydığı her ülkeye savaş malzemesi satma, ödünç verme ya da kiralama yetkisi tanıyan Ödünç Verme ve Kiralama Yasası’nı (Lend-Lease) imzaladı. Dolar rezervleri neredeyse tükenmiş olan İngiltere artık gemi, uçak, gıda ve yakıtı peşin para ödemeden alabilecekti. Kongre birkaç hafta içinde ilk 7 milyar doları onayladı; 1945’e kadar düzinelerce ülkeye, başta İngiltere ve 1941 sonundan itibaren Sovyetler Birliği olmak üzere, yaklaşık 50 milyar dolarlık yardım gönderildi."
             },
             tags: ["dip", "sci"]
           },
@@ -273,7 +273,7 @@
             h: { en: "Hitler announces a war of annihilation", tr: "Hitler bir imha savaşı ilan ediyor" },
             x: {
               en: "On 30 March Hitler addressed some 250 senior officers in Berlin about the coming war against the Soviet Union. It would not be an ordinary war, he told them, but a war of annihilation between two world views, in which Soviet political commissars were to be killed rather than taken prisoner. Few objected. In the weeks that followed, the army’s own legal staff drafted orders that freed soldiers from punishment for crimes against Soviet civilians — the legal groundwork for mass murder.",
-              tr: "30 Mart’ta Hitler, Berlin’de 250 kadar üst düzey subaya Sovyetler Birliği’ne karşı açılacak savaşı anlattı. Bunun sıradan bir savaş değil, iki dünya görüşü arasında bir imha savaşı olacağını, Sovyet siyasi komiserlerinin esir alınmayıp öldürüleceğini söyledi. İtiraz eden pek olmadı. İzleyen haftalarda ordunun kendi hukukçuları, Sovyet sivillere karşı işlenen suçlar için askerleri cezadan muaf tutan emirleri kaleme aldı — toplu katliamın hukuki zemini böyle hazırlandı."
+              tr: "30 Mart’ta Hitler, Berlin’de 250 kadar üst düzey subaya Sovyetler Birliği’ne karşı açılacak savaşı anlattı. Bunun sıradan bir savaş değil, iki dünya görüşü arasında bir imha savaşı olacağını, Sovyet siyasi komiserlerinin esir alınmayıp öldürüleceğini söyledi. İtiraz eden pek olmadı. İzleyen haftalarda ordunun kendi hukukçuları, Sovyet sivillerine karşı işlenen suçlar için askerleri cezadan muaf tutan emirleri kaleme aldı — toplu katliamın hukuki zemini böyle hazırlandı."
             },
             tags: ["east", "hol"]
           }
@@ -376,7 +376,7 @@
         },
         intro: {
           en: "May was a month of drama in the Mediterranean and the Atlantic. German paratroops seized Crete, the Royal Navy lost the Hood and then hunted down the Bismarck, and a small British force broke the pro-Axis regime in Iraq. In Scotland, Hitler’s deputy dropped from the sky with a peace plan no one wanted.",
-          tr: "Akdeniz’de ve Atlas Okyanusu’nda dram dolu bir aydı. Alman paraşütçüleri Girit’i ele geçirdi, Kraliyet Donanması Hood’u kaybettikten sonra Bismarck’ı avladı, küçük bir İngiliz kuvveti de Irak’taki Mihver yanlısı rejimi devirdi. İskoçya’da ise Hitler’in yardımcısı, kimsenin istemediği bir barış planıyla gökten indi."
+          tr: "Akdeniz’de ve Atlas Okyanusu’nda dram dolu bir ay yaşandı. Alman paraşütçüleri Girit’i ele geçirdi, Kraliyet Donanması Hood’u kaybettikten sonra Bismarck’ı avladı, küçük bir İngiliz kuvveti de Irak’taki Mihver yanlısı rejimi devirdi. İskoçya’da ise Hitler’in yardımcısı, kimsenin istemediği bir barış planıyla gökten indi."
         },
         why: {
           en: "Crete showed that airborne troops could take an island, but at a price that made Hitler give up such operations; the island then became a base for German aircraft in the eastern Mediterranean. Victory in Iraq, and the capture of German cipher secrets at sea, quietly strengthened Britain’s position in the Middle East and the Atlantic.",
@@ -469,7 +469,7 @@
         },
         why: {
           en: "The Eastern Front became the largest and deadliest theatre of the war, and most German soldiers killed in the war died there. The invasion also turned Nazi anti-Jewish policy into outright genocide — the mass shootings of summer 1941 are where the Holocaust as systematic murder began.",
-          tr: "Doğu Cephesi savaşın en büyük ve en kanlı cephesi oldu; savaşta ölen Alman askerlerinin çoğu burada can verdi. İşgal, Nazilerin Yahudi düşmanı politikasını açık bir soykırıma dönüştürdü — 1941 yazının toplu kurşunlamaları, Holokost’un sistemli bir katliam olarak başladığı yerdir."
+          tr: "Doğu Cephesi savaşın en büyük ve en kanlı cephesi oldu; savaşta ölen Alman askerlerinin çoğu burada can verdi. İşgal, Nazilerin Yahudi düşmanı politikasını açık bir soykırıma dönüştürdü — 1941 yazının toplu kurşunlamaları, Holokost’un sistemli bir katliama dönüştüğü noktadır."
         },
         events: [
           {
@@ -513,7 +513,7 @@
             h: { en: "Operation Barbarossa", tr: "Barbarossa Harekâtı" },
             x: {
               en: "At about 3.15 a.m. on Sunday 22 June some 3 million German soldiers, with Romanian troops beside them and Finnish, Hungarian and Italian forces soon to follow, attacked the Soviet Union along a front from the Baltic to the Black Sea, with about 3,300 tanks and more than 2,500 aircraft. Stalin had brushed aside many warnings, and on the first day alone some 1,200 Soviet aircraft were destroyed, most of them on the ground. Shortly after noon Foreign Minister Vyacheslav Molotov spoke to the Soviet people by radio — “Our cause is just. The enemy will be defeated. Victory will be ours.”",
-              tr: "22 Haziran Pazar günü saat 03.15 sularında yaklaşık 3 milyon Alman askeri, yanlarındaki Romen birlikleriyle ve kısa süre sonra katılacak Fin, Macar ve İtalyan kuvvetleriyle birlikte, 3.300 kadar tank ve 2.500’ü aşkın uçakla Baltık’tan Karadeniz’e uzanan bir cephe boyunca Sovyetler Birliği’ne saldırdı. Stalin sayısız uyarıyı hiçe saymıştı; yalnızca ilk gün, çoğu yerde vurulan 1.200 kadar Sovyet uçağı yok edildi. Öğleden hemen sonra Dışişleri Bakanı Vyaçeslav Molotov radyodan Sovyet halkına seslendi — “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.”"
+              tr: "22 Haziran Pazar günü saat 03.15 sularında yaklaşık 3 milyon Alman askeri, yanlarındaki Romen birlikleriyle ve kısa süre sonra katılacak Fin, Macar ve İtalyan kuvvetleriyle birlikte, 3.300 kadar tank ve 2.500’ü aşkın uçakla Baltık’tan Karadeniz’e uzanan bir cephe boyunca Sovyetler Birliği’ne saldırdı. Stalin sayısız uyarıyı hiçe saymıştı; yalnızca ilk gün, çoğu henüz yerdeyken vurulan 1.200 kadar Sovyet uçağı yok edildi. Öğleden hemen sonra Dışişleri Bakanı Vyaçeslav Molotov radyodan Sovyet halkına seslendi — “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.”"
             },
             tags: ["east"]
           },
@@ -550,7 +550,7 @@
         m: 7,
         title: {
           en: "Scorched Earth",
-          tr: "Yakılmış Toprak"
+          tr: "Kavrulmuş Toprak"
         },
         intro: {
           en: "German armies pushed deep into the Soviet Union, but at Smolensk they met the first serious resistance, and Stalin called his people to a war of survival. On the far side of the world, Japan moved into southern Indochina, and the United States answered by freezing Japanese assets and cutting off Japan’s oil.",
@@ -611,7 +611,7 @@
             h: { en: "America freezes Japan’s assets", tr: "Amerika Japon varlıklarını donduruyor" },
             x: {
               en: "Learning that Japan was about to send troops into southern French Indochina, Roosevelt froze all Japanese assets in the United States on 26 July, and Britain and the Dutch government-in-exile followed. On 1 August the United States stopped oil exports to Japan, which bought most of its oil from America. Japan’s leaders now faced a stark choice — give up their conquests in China or seize the oil of the Dutch East Indies by force.",
-              tr: "Japonya’nın Fransız Çinhindi’nin güneyine asker göndermek üzere olduğunu öğrenen Roosevelt, 26 Temmuz’da Amerika Birleşik Devletleri’ndeki bütün Japon varlıklarını dondurdu; İngiltere ve sürgündeki Hollanda hükümeti de aynı adımı attı. 1 Ağustos’ta Amerika, petrolünün büyük kısmını kendisinden alan Japonya’ya petrol ihracatını durdurdu. Japon liderler artık katı bir seçimle karşı karşıyaydı — ya Çin’deki fetihlerinden vazgeçecek ya da Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçireceklerdi."
+              tr: "Japonya’nın Fransız Çinhindi’nin güneyine asker göndermek üzere olduğunu öğrenen Roosevelt, 26 Temmuz’da Amerika Birleşik Devletleri’ndeki bütün Japon varlıklarını dondurdu; İngiltere ve sürgündeki Hollanda hükümeti de aynı adımı attı. 1 Ağustos’ta Amerika, petrolünün büyük kısmını kendisinden alan Japonya’ya petrol ihracatını durdurdu. Japon liderler artık çetin bir seçimle karşı karşıyaydı — ya Çin’deki fetihlerinden vazgeçecek ya da Hollanda Doğu Hint Adaları’nın petrolünü zorla ele geçireceklerdi."
             },
             tags: ["dip", "pac"]
           },
@@ -682,7 +682,7 @@
             h: { en: "Hitler turns south to Kyiv", tr: "Hitler güneye, Kiev’e dönüyor" },
             x: {
               en: "Overruling generals who wanted to drive straight on Moscow, Hitler ordered on 21 August that the priority before winter was to seize Ukraine’s grain and industry, the Crimea and the approaches to Caucasian oil. Guderian’s panzer group swung south from the central front towards the rear of the Soviet armies defending Kyiv. The decision produced the largest encirclement of the war, but it cost weeks that the attack on Moscow would badly miss.",
-              tr: "Doğrudan Moskova’ya yüklenmek isteyen generallerini geçersiz kılan Hitler 21 Ağustos’ta, kıştan önceki önceliğin Ukrayna’nın tahılını ve sanayisini, Kırım’ı ve Kafkas petrolüne giden yolları ele geçirmek olduğunu emretti. Guderian’ın zırhlı grubu merkez cepheden güneye, Kiev’i savunan Sovyet ordularının gerisine doğru döndü. Bu karar savaşın en büyük kuşatma çemberini doğurdu, ama Moskova taarruzunun çok arayacağı haftalara mal oldu."
+              tr: "Doğrudan Moskova’ya yüklenmek isteyen generallerinin itirazlarını bir kenara iten Hitler 21 Ağustos’ta, kıştan önceki önceliğin Ukrayna’nın tahılını ve sanayisini, Kırım’ı ve Kafkas petrolüne giden yolları ele geçirmek olduğunu emretti. Guderian’ın zırhlı grubu merkez cepheden güneye, Kiev’i savunan Sovyet ordularının gerisine doğru döndü. Bu karar savaşın en büyük kuşatma çemberini doğurdu, ama Moskova taarruzunun çok arayacağı haftalara mal oldu."
             },
             tags: ["east"]
           },
@@ -1011,7 +1011,7 @@
             h: { en: "The Red Army strikes back at Moscow", tr: "Kızıl Ordu Moskova önlerinde karşı saldırıda" },
             x: {
               en: "German spearheads had reached the outskirts of Moscow, in places some 30 kilometres from the Kremlin, when the temperature fell below minus 30 degrees and the offensive froze. On 5–6 December the Red Army, strengthened by fresh divisions from Siberia and the Far East, counter-attacked along a wide front. Within weeks the Germans had been driven back 100–250 kilometres; Hitler forbade further retreat, dismissed the army’s commander-in-chief, Walther von Brauchitsch, and on 19 December took command of the army himself.",
-              tr: "Alman öncü birlikleri Moskova’nın eteklerine, bazı yerlerde Kremlin’e 30 kilometre kadar yaklaşmıştı ki sıcaklık eksi 30 derecenin altına düştü ve taarruz dondu. 5–6 Aralık’ta Sibirya’dan ve Uzak Doğu’dan gelen taze tümenlerle güçlenen Kızıl Ordu geniş bir cephe boyunca karşı taarruza geçti. Birkaç hafta içinde Almanlar 100–250 kilometre geri sürüldü; Hitler daha fazla geri çekilmeyi yasakladı, Kara Kuvvetleri Başkomutanı Walther von Brauchitsch’i görevden aldı ve 19 Aralık’ta orduların komutasını bizzat üstlendi."
+              tr: "Alman öncü birlikleri Moskova’nın eteklerine, bazı yerlerde Kremlin’e 30 kilometre kadar yaklaşmıştı ki sıcaklık eksi 30 derecenin altına düştü ve taarruz dondu. 5–6 Aralık’ta Sibirya’dan ve Uzak Doğu’dan gelen taze tümenlerle güçlenen Kızıl Ordu geniş bir cephe boyunca karşı taarruza geçti. Birkaç hafta içinde Almanlar 100–250 kilometre geri sürüldü; Hitler daha fazla geri çekilmeyi yasakladı, Kara Kuvvetleri Başkomutanı Walther von Brauchitsch’i görevden aldı ve 19 Aralık’ta Kara Kuvvetleri’nin komutasını bizzat üstlendi."
             },
             tags: ["east"]
           },

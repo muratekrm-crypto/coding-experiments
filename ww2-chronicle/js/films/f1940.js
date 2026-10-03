@@ -50,7 +50,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 12, trans: "cut",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true, family: true },
       cap: { en: "LONDON · 20 JANUARY 1940", tr: "LONDRA · 20 OCAK 1940" },
       sub: [
         [.02, { en: "Churchill addresses the neutral nations by radio.",
@@ -268,7 +268,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "The Sickle Cut", tr: "Orak Darbesi" } } },
 
     { s: "airborne", d: 10, trans: "dissolve",
-      p: { skyMode: "dawn", planes: 3, gliders: 6, ground: "river" },
+      p: { skyMode: "dawn", planes: 3, gliders: 6, chutes: 0, ground: "river" },
       cap: { en: "EBEN-EMAEL · BELGIUM · 10 MAY 1940", tr: "EBEN-EMAEL · BELÇİKA · 10 MAYIS 1940" },
       sub: [
         [.03, { en: "Before dawn on 10 May, gliders land silently on the roof of Eben-Emael.",
@@ -377,7 +377,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 12, trans: "dissolve",
-      p: { mic: true, dial: true },
+      p: { mic: true },
       cap: { en: "BBC · LONDON · 18 JUNE 1940", tr: "BBC · LONDRA · 18 HAZİRAN 1940" },
       sub: [
         [.02, { en: "On 17 June, Marshal Pétain tells the French they must stop fighting.",
@@ -626,7 +626,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 8, trans: "cut",
-      p: { mic: true, family: true, dial: true },
+      p: { family: true },
       cap: { en: "VICHY · 30 OCTOBER 1940", tr: "VICHY · 30 EKİM 1940" },
       sub: [
         [.03, { en: "By radio on 30 October, Pétain announces a policy of ‘collaboration’.",
@@ -807,7 +807,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 10, trans: "dissolve",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true },
       cap: { en: "WASHINGTON · 29 DECEMBER 1940", tr: "WASHINGTON · 29 ARALIK 1940" },
       sub: [
         [.03, { en: "That same night, Roosevelt gives a fireside chat to the nation.",

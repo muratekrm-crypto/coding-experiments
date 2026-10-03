@@ -317,7 +317,7 @@
   function report(scene, e) {
     var msg = String((e && e.message) || e), k = scene + '|' + msg;
     if (ERRSEEN[k]) { ERRSEEN[k].n++; return; }
-    var rec = { scene: scene, msg: msg, n: 1 };
+    var rec = { scene: scene, msg: msg, n: 1, stack: String((e && e.stack) || '').split('\n').slice(0, 4).join(' | ') };
     ERRSEEN[k] = rec; CINEMA._errors.push(rec);
     try { if (window.console && console.warn) { console.warn('[cinema] ' + scene + ': ' + msg); } } catch (x) { /* ignore */ }
   }

@@ -105,7 +105,7 @@ F["1942-02"] = { shots: [
     ] },
 
   { s: "naval", d: 11, trans: "dissolve", look: "night",
-    p: { ships: 1, types: ["small"], skyMode: "night", sink: true, sinkIdx: 0 },
+    p: { ships: 1, types: ["small"], skyMode: "night" },
     cap: { en: "OFF ŞİLE, BLACK SEA · 24 FEBRUARY 1942", tr: "ŞİLE AÇIKLARI, KARADENİZ · 24 ŞUBAT 1942" },
     sub: [
       [0.04, { en: "The Struma, packed with Jewish refugees from Romania, has lain crippled at Istanbul for ten weeks.",

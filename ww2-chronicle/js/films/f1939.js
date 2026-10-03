@@ -26,7 +26,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 12, trans: "wipe",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true, family: true },
       cap: { en: "LONDON · 3 SEPTEMBER 1939 · 11.15 A.M.", tr: "LONDRA · 3 EYLÜL 1939 · 11.15" },
       sub: [
         [.02, { en: "The ultimatum has expired. Chamberlain speaks to the nation.",
@@ -92,7 +92,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "The Divided Land", tr: "Bölünen Topraklar" } } },
 
     { s: "radio", d: 11, trans: "dissolve",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true, family: true },
       cap: { en: "LONDON · 1 OCTOBER 1939", tr: "LONDRA · 1 EKİM 1939" },
       sub: [
         [.02, { en: "Churchill, now at the Admiralty, speaks on the BBC.",

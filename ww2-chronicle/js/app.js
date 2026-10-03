@@ -1330,6 +1330,16 @@
     if (list) {
       if (list.scrollWidth > list.clientWidth + 2) addClass(list, 'is-scroll'); else removeClass(list, 'is-scroll');
     }
+    // On wide screens a month's side column (why it mattered, margin notes) travels with
+    // the reader beside the timeline, but only when it fits in the window.
+    var wide = false;
+    try { wide = !!(window.matchMedia && window.matchMedia(WIDE_QUERY).matches); } catch (e) { wide = false; }
+    var room = (window.innerHeight || root.clientHeight || 0) - navBottomStatic() - 48;
+    var sides = appEl.querySelectorAll('.ex-side');
+    for (var k = 0; k < sides.length; k++) {
+      if (wide && sides[k].offsetHeight && sides[k].offsetHeight < room) addClass(sides[k], 'is-sticky');
+      else removeClass(sides[k], 'is-sticky');
+    }
     var vals = appEl.querySelectorAll('.cost-v');
     for (var i = 0; i < vals.length; i++) {
       var v = vals[i];
@@ -1381,6 +1391,11 @@
 
   function saveLang(l) {
     try { window.localStorage.setItem(STORE_KEY, l); } catch (e) { /* ignore */ }
+  }
+
+  function navBottomStatic() {
+    var n = appEl ? appEl.querySelector('.topnav') : null;
+    return n ? n.offsetHeight : 0;
   }
 
   function navBottom() {

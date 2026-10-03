@@ -20,6 +20,7 @@
 
   var W = 1280, H = 544;
   var MX = 150, MY = 72;                         // overdraw margins
+  var QUAL = 1;                                  // env.quality of the frame being drawn
   var X0 = -MX, Y0 = -MY, FW = W + MX * 2, FH = H + MY * 2;
 
   /* ------------------------------------------------------------------ *
@@ -214,20 +215,24 @@
     ca.__res = s;
     return s;
   }
-  /* A full-frame plane (logical X0..X0+FW × Y0..Y0+FH). */
-  function plane(g, env, key, draw) {
+  /* A plane: logical X0..X0+FW across, y0..y1 down (default: the whole
+     overdrawn frame). Crop transparent planes to their content — every
+     blitted pixel costs on machines that rasterise in software.         */
+  function plane(g, env, key, draw, y0, y1) {
     var ca = cacheOf(env), p = ca[key], s, cv, x;
     if (p) { return p; }
+    y0 = (y0 == null) ? Y0 : Math.max(Y0, y0);
+    y1 = (y1 == null) ? Y0 + FH : Math.min(Y0 + FH, y1);
     s = resOf(g, env);
-    cv = newCanvas(FW * s, FH * s);
+    cv = newCanvas(FW * s, (y1 - y0) * s);
     x = cv.getContext('2d');
-    x.setTransform(s, 0, 0, s, MX * s, MY * s);
+    x.setTransform(s, 0, 0, s, MX * s, -y0 * s);
     draw(x);
-    p = ca[key] = { cv: cv, s: s };
+    p = ca[key] = { cv: cv, s: s, y0: y0, h: y1 - y0 };
     return p;
   }
   function blit(g, p, dx, dy) {
-    if (p) { g.drawImage(p.cv, X0 + (dx || 0), Y0 + (dy || 0), FW, FH); }
+    if (p) { g.drawImage(p.cv, X0 + (dx || 0), p.y0 + (dy || 0), FW, p.h); }
   }
   /* A sprite with its own box: draw(x) in local coords where (ox, oy) is the anchor. */
   function sprite(g, env, key, w, h, ox, oy, draw) {
@@ -856,7 +861,7 @@
     for (y = y0; y < y1; y += sh) {
       k = (y - y0) / (y1 - y0);
       off = Math.sin(y * 0.41 + time * 6.3) * amp * k + Math.sin(y * 1.7 - time * 9.1) * amp * 0.35 * k;
-      g.drawImage(pl.cv, 0, (y - dy - Y0) * s, pl.cv.width, sh * s, X0 + dx + off, y, FW, sh + 0.5);
+      g.drawImage(pl.cv, 0, (y - dy - pl.y0) * s, pl.cv.width, sh * s, X0 + dx + off, y, FW, sh + 0.5);
     }
   }
   /* soft puff sprite: body with a lit crescent toward the light */
@@ -879,6 +884,7 @@
   /* A trail of dust or smoke puffs behind a moving source (on twos). */
   function trail(g, spr, sx, sy, s, dirx, tq, n, spread, rise, alpha, seed) {
     var i, a, px, py, ps, age;
+    n = Math.max(4, Math.round(n * (0.5 + 0.5 * QUAL)));
     for (i = n - 1; i >= 0; i--) {
       age = (i + fract(tq * 2.2 + hash(seed) * 3)) / n;
       px = sx - dirx * age * spread * s + (hash(seed + i * 3.1) - 0.5) * 18 * s;
@@ -893,7 +899,7 @@
   }
   /* wind-driven particles: sand, snow, ash; one path per layer */
   function drift(g, env, o) {
-    var n = Math.round(o.n * (env.quality < 0.6 ? 0.5 : 1)), i, x, y, sp, s, tq = env.tq;
+    var n = Math.round(o.n * (0.35 + 0.65 * QUAL)), i, x, y, sp, s, tq = env.tq;
     var wx = o.wx || 0, wy = o.wy || 0;
     g.fillStyle = o.col;
     g.beginPath();
@@ -909,7 +915,7 @@
   }
   /* streaks: rain or blizzard lines along (dx, dy) */
   function streakFx(g, env, o) {
-    var n = Math.round(o.n * (env.quality < 0.6 ? 0.5 : 1)), i, x, y, sp, tq = env.tq, len;
+    var n = Math.round(o.n * (0.35 + 0.65 * QUAL)), i, x, y, sp, tq = env.tq, len;
     g.strokeStyle = o.col;
     g.lineWidth = o.w || 1;
     g.beginPath();
@@ -1076,7 +1082,7 @@
       x.moveTo(X0, 512); x.bezierCurveTo(300, 462, 700, 378, W + MX, 336);
       x.moveTo(X0, 530); x.bezierCurveTo(310, 478, 710, 388, W + MX, 342);
       x.stroke();
-    });
+    }, hor - 40, null);
     var fore = plane(g, env, 'd.fore', function (x) {
       var fc = night ? L.shade : mix(darkC(L, sand, 0.7), mix(L.shade, '#4a2a4a', 0.4), 0.45), rim = rimC;
       var fl = night ? mix(L.shade, L.moon, 0.12) : mix(fc, litC(L, sand, 0.7), 0.25);
@@ -1119,7 +1125,7 @@
         x.strokeStyle = css(rim, 0.8); x.lineWidth = 1;
         x.beginPath(); x.moveTo(318, 448); x.lineTo(342, 448); x.stroke();
       }
-    });
+    }, 420, null);
     return { far: far, mid: mid, fore: fore };
   }
 
@@ -1399,7 +1405,7 @@
           birch(x, bx2, by2, 90 + (by2 - hor) * 1.3, treeD, night ? mix(snowSh, L.moon, 0.3) : mix(snowLit, '#b9c4cc', 0.35), rimC, sunLeft, 300 + i);
         }
       }
-    });
+    }, hor - 200, null);
     var fore = plane(g, env, 'w.fore', function (x) {
       var fc = night ? mix(L.shade, snowSh, 0.3) : mix(snowSh, L.shade, 0.25);
       var gr = x.createLinearGradient(0, 470, 0, H + MY);
@@ -1431,7 +1437,7 @@
         x.strokeStyle = css(L.shade, 0.9); x.lineWidth = 1;
         x.beginPath(); x.moveTo(60, 452); x.quadraticCurveTo(130, 470, 195, 458); x.quadraticCurveTo(260, 474, 330, 462); x.stroke();
       }
-    });
+    }, o.forest ? null : 430, null);
     return { far: far, mid: mid, fore: fore, snowLit: snowLit, snowSh: snowSh, rim: rimC, warm: warm, treeD: treeD };
   }
 
@@ -1856,6 +1862,9 @@
   function hx(c) { c = C(c); return '#' + h2x(c[0]) + h2x(c[1]) + h2x(c[2]); }
   /* heights snap to ~3 % steps so the library's sprite cache is reused */
   function qh(h) { return h < 26 ? Math.max(2, Math.round(h)) : Math.exp(Math.round(Math.log(h) / 0.03) * 0.03); }
+  /* coarse size buckets (~9 %) for subjects that move in depth: the library
+     renders the bucket once, the residual is a canvas scale (±4.5 %)      */
+  function qb(h) { return h < 14 ? Math.max(2, Math.round(h)) : Math.exp(Math.round(Math.log(h) / 0.09) * 0.09); }
 
   /* A library light for this shot (cached). lx/ly: direction TOWARD the key. */
   function libLight(env, L, key, o) {
@@ -1875,7 +1884,8 @@
     return v;
   }
   function hazedL(env, base, key, h) {
-    var ca = cacheOf(env), k = 'LH:' + key + ':' + Math.round(h * 20), l = LB('hazed');
+    h = Math.round(h * 10) / 10;
+    var ca = cacheOf(env), k = 'LH:' + key + ':' + h, l = LB('hazed');
     if (ca[k] !== undefined) { return ca[k]; }
     ca[k] = (l && base) ? l.hazed(base, h) : base;
     return ca[k];
@@ -1930,9 +1940,26 @@
     }
     g.restore();
   }
+  var CYCLE = { cheer: [2 * Math.PI / 8.4, 5.3], wave: [2 * Math.PI / 9, 5.7], dig: [2 * Math.PI / 5, 3.2] };
   function fig(g, x, y, h, o) {
-    var l = LB('figure');
-    if (l) { try { l.figure(g, x, y, qh(h), o); return; } catch (e) { /* fall through */ } }
+    var l = LB('figure'), hb, k;
+    if (l) {
+      try {
+        /* six costume variants are plenty; they keep the sprite cache warm */
+        if (typeof o.seed === 'number' && !o.keepSeed) { o.seed = o.seed % 6; }
+        /* cheering, waving and digging cycle four drawings (animation on
+           fours, as background crowds were drawn): the sprites stay cached */
+        var cyc = CYCLE[o.pose];
+        if (cyc && !o.talk) {
+          o.t = (Math.floor(num(o.t, 0) * cyc[1] + num(o.phase, 0) * 4) % 4) * cyc[0] / 4;
+          o.phase = 0;
+        }
+        hb = qb(h); k = h / hb;
+        if (Math.abs(k - 1) < 0.004) { l.figure(g, x, y, hb, o); }
+        else { g.save(); g.translate(x, y); g.scale(k, k); l.figure(g, 0, 0, hb, o); g.restore(); }
+        return;
+      } catch (e) { /* fall through */ }
+    }
     fbFigure(g, x, y, h, o);
   }
   function fbVehicle(g, x, y, len, o) {
@@ -1959,8 +1986,15 @@
     g.restore();
   }
   function veh(g, x, y, len, o) {
-    var l = LB('vehicle');
-    if (l) { try { l.vehicle(g, x, y, qh(len), o); return; } catch (e) { /* fall through */ } }
+    var l = LB('vehicle'), lb, k;
+    if (l) {
+      try {
+        lb = qb(len); k = len / lb;
+        if (Math.abs(k - 1) < 0.004) { l.vehicle(g, x, y, lb, o); }
+        else { g.save(); g.translate(x, y); g.scale(k, k); l.vehicle(g, 0, 0, lb, o); g.restore(); }
+        return;
+      } catch (e) { /* fall through */ }
+    }
     fbVehicle(g, x, y, len, o);
   }
   var FB_FLAGS = {
@@ -2057,7 +2091,7 @@
       try { spk = LB('leaderFor').leaderFor(String(env.speaker || '')); } catch (e) { spk = null; }
       q.talk = !!env.speaking && spk === who;
       q.pose = q.talk ? 'speak' : (o.idle || 'stand');
-      try { l.leader(g, x, y, qh(h), who, q); return; } catch (e2) { /* fall through */ }
+      try { l.leader(g, x, y, qb(h), who, q); return; } catch (e2) { /* fall through */ }
     }
     fig(g, x, y, h, q);
   }
@@ -2700,7 +2734,8 @@
      the base is lit by the fire beneath when o.fireSpr is given.        */
   function smokeColumn(g, spr, bx, by, h, w, tq, o) {
     /* clumps of billows rise, swell and drift downwind; the column widens and thins */
-    var nc = o.n || 12, c, j, k, cx, cy, R, a, wind = o.wind || 0.3, seed = o.seed || 0, rise = o.rise || 0.08, rr;
+    var nc = Math.max(5, Math.round((o.n || 12) * (0.55 + 0.45 * QUAL))), nb = QUAL >= 0.8 ? 4 : 3;
+    var c, j, k, cx, cy, R, a, wind = o.wind || 0.3, seed = o.seed || 0, rise = o.rise || 0.08, rr;
     for (c = 0; c < nc; c++) {
       k = fract(c / nc + tq * rise + hash(seed) * 0.5);
       cy = by - k * h;
@@ -2709,8 +2744,8 @@
       a = (o.a || 1) * (k < 0.06 ? k / 0.06 : 1) * (1 - Math.pow(k, 1.8));
       if (a <= 0.02) { continue; }
       g.globalAlpha = a;
-      for (j = 0; j < 5; j++) {
-        rr = R * (0.42 + hash(seed + c * 7 + j * 3.3) * 0.4);
+      for (j = 0; j < nb; j++) {
+        rr = R * (0.46 + hash(seed + c * 7 + j * 3.3) * 0.42);
         g.drawImage(spr.cv, cx + (hash(seed + c * 5 + j * 1.7) - 0.5) * R * 1.3 - rr, cy + (hash(seed + c * 3 + j * 2.9) - 0.5) * R * 0.7 - rr, rr * 2, rr * 2);
       }
     }
@@ -2880,7 +2915,7 @@
           }
         }
       }
-    });
+    }, 460, null);
     var pan = (t - 0.5) * 34 * dir;
     blit(g, bg, lay(env, pan, 0.25), 0);
     var LL = libLight(env, L, 'k', { x: sunX < W / 2 ? -0.9 : 0.9, y: -0.3, key: keyC, rim: rimC, back: night ? L.moon : mix(L.amb, L.rim, 0.5),
@@ -3236,7 +3271,10 @@
         }
       }
     });
-    cacheOf(env)['b.wins'] = cacheOf(env)['b.wins'] || wins;
+    if (!cacheOf(env)['b.wins']) {
+      wins.sort(function (a, b) { return b[2] - a[2]; });
+      cacheOf(env)['b.wins'] = wins.slice(0, 4 + fires * 3);
+    }
     wins = cacheOf(env)['b.wins'];
     var pan = (t - 0.5) * 22;
     blit(g, bg, lay(env, pan, 0.35), 0);
@@ -3309,7 +3347,7 @@
       x.beginPath(); x.moveTo(1015, H + MY); x.lineTo(1255, 330); x.stroke();
       x.fillStyle = css(fc);
       x.beginPath(); x.moveTo(1225, 336); x.lineTo(1290, 318); x.lineTo(1300, 340); x.lineTo(1250, 352); x.closePath(); x.fill();
-    });
+    }, 300, null);
     blit(g, fgp, lay(env, pan, 1.2), 0);
   };
   SC.barricade.mood = function (p) { return (p && p.fires === 0) ? 'night' : 'fire'; };
@@ -3671,7 +3709,7 @@
       }
       drawBridge(x, cm, G, kind, 'back', blown, C2, false);
     });
-    var front = plane(g, env, 'r.front', function (x) { drawBridge(x, cm, G, kind, 'front', blown, C2, false); });
+    var front = plane(g, env, 'r.front', function (x) { drawBridge(x, cm, G, kind, 'front', blown, C2, false); }, Y0, kind === 'pontoon' ? 560 : hor + 90);
     var fg = plane(g, env, 'r.fg', function (x) {
       /* the near bank: a lip of earth, reeds and sandbags */
       var fc = mix(L.shade, darkC(L, '#3a3a2a', 1.2), 0.5);
@@ -3690,7 +3728,7 @@
         x.strokeStyle = css(rimC, 0.6); x.lineWidth = 1;
         x.beginPath(); x.ellipse(sx, sy, 24, 10, 0, Math.PI * 1.1, Math.PI * 1.9); x.stroke();
       }
-    });
+    }, 430, null);
     var pan = (t - 0.5) * 24;
     blit(g, bg, lay(env, pan, 0.4), 0);
     g.save();
@@ -3925,7 +3963,7 @@
         for (k = 0; k < 26; k++) { fern(x, X0 + hash(k * 7.7) * FW, gy + 10 + hash(k * 2.2) * 120, 26 + hash(k) * 30, leafD, leafL, 400 + k); }
       }
     });
-    var fg = plane(g, env, 'j.fg', function (x) {
+    function jungleFg(x) {
       var fd = night ? L.shade : mix(leafD, L.shade, 0.45), fl = night ? mix(L.shade, L.moon, 0.2) : mix(leafL, leafD, 0.35);
       bigLeaf(x, X0 + 20, H + 50, 330, -1.2, 80, fd, fl, rimC, 1);
       bigLeaf(x, X0 + 60, H + 90, 300, -0.75, 70, fd, fl, rimC, 2);
@@ -3937,7 +3975,7 @@
       x.strokeStyle = css(fd); x.lineWidth = 3;
       x.beginPath(); x.moveTo(300, Y0); x.quadraticCurveTo(330, 60, 290, 170); x.stroke();
       x.beginPath(); x.moveTo(1050, Y0); x.quadraticCurveTo(1010, 90, 1060, 210); x.stroke();
-    });
+    }
     var pan = (t - 0.5) * 26;
     blit(g, bg, lay(env, pan, 0.3), 0);
     /* light shafts through the canopy, dust hanging in them */
@@ -3994,9 +4032,10 @@
         if (salvo(tq, 1.1, i * 0.5) > 0) { fxGlow(g, 1140 - i * 90, 330 + i * 20, 60, '#ffb060', 0.5); }
       }
     }
-    blit(g, fg, lay(env, pan, 1.3), 0);
+    /* the foreground leaves are drawn as vectors: only their own pixels cost */
+    g.save(); g.translate(lay(env, pan, 1.3), 0); jungleFg(g); g.restore();
     if (rain) {
-      fx('rain', [g, { t: tq, n: env.quality < 0.6 ? 220 : 440, ang: 6, len: 30, col: hx(mix(keyC, '#ffffff', 0.4)), a: 0.4, seed: 8 }], function () {
+      fx('rain', [g, { t: tq, n: Math.round(440 * (0.35 + 0.65 * QUAL)), ang: 6, len: 30, col: hx(mix(keyC, '#ffffff', 0.4)), a: 0.4, seed: 8 }], function () {
         streakFx(g, env, { n: 440, vx: 120, vy: 1500, dx: 0.1, dy: 1, len: 30, seed: 8, w: 1, col: css(mix(keyC, '#ffffff', 0.4), 0.35) });
       });
       fx('fog', [g, hor + 40, 120, { t: time, col: hx(mix(L.haze, '#ffffff', 0.2)), a: 0.35, seed: 3 }]);
@@ -4059,7 +4098,7 @@
     p.moveTo(0.1 * L2, -0.76 * u); p.ellipse(-0.04 * L2, -0.76 * u, 0.14 * L2, 0.045 * u, 0, 0, Math.PI * 2);
   }
   function mule(g, env, x, y, h, face, tq, light, phase) {
-    var fr = Math.floor(fract(tq * 0.9 + (phase || 0)) * 8), hq = Math.round(qh(h)), key = 'mule:' + fr + ':' + hq + ':' + face;
+    var fr = Math.floor(fract(tq * 0.9 + (phase || 0)) * 8), hq = Math.round(qb(h)), key = 'mule:' + fr + ':' + hq + ':' + face;
     var l = LB('shape');
     var spr = sprite(g, env, key, hq * 1.8, hq * 1.3, hq * 0.9, hq * 1.2, function (x) {
       if (face < 0) { x.scale(-1, 1); }
@@ -4238,7 +4277,7 @@
       } else {
         for (k = 0; k < 5; k++) { rock(x, 200 + k * 230, 470 + (k % 2) * 30, 90, 20, mix(fc, '#ffffff', 0.55), '#f2f6f8', rimC, sunLeft, 120 + k); }
       }
-    });
+    }, 320, null);
     var pan = (t - 0.5) * 24;
     blit(g, bg, lay(env, pan, 0.2), 0);
     g.save(); g.translate(lay(env, pan, 0.2), 0);
@@ -4486,7 +4525,7 @@
           for (k = 0; k < 10; k++) { rock(x, 520 + r3() * 700, groundY + 20 + r3() * 50, 40 + r3() * 80, 20 + r3() * 26, fc, fl, rimC, false, 300 + k); }
         }
       }
-    });
+    }, place === 'hill' ? 420 : groundY - 300, null);
     var pan = (t - 0.5) * 18;
     blit(g, bg, lay(env, pan, 0.25), 0);
     /* drifting smoke of the battle */
@@ -4682,7 +4721,7 @@
     }
   }
   function matilda(g, env, x, y, len, o) {
-    var face = o.face === -1 ? -1 : 1, ph = o.move ? Math.floor(num(o.t, 0) * 12) % 4 : 0, lq = Math.round(qh(len));
+    var face = o.face === -1 ? -1 : 1, ph = o.move ? Math.floor(num(o.t, 0) * 12) % 4 : 0, lq = Math.round(qb(len));
     var key = 'mat:' + lq + ':' + face + ':' + ph + ':' + (o.col || '');
     var l = LB('shape');
     var spr = sprite(g, env, key, lq * 1.3, lq * 0.7, lq * 0.65, lq * 0.6, function (cx) {
@@ -4697,7 +4736,7 @@
     stamp(g, spr, x, y, len / lq);
   }
   function sledge(g, env, x, y, s, face, light, seed) {
-    var sq = Math.round(qh(s * 100)), key = 'sled:' + sq + ':' + face + ':' + seed % 2, l = LB('shape');
+    var sq = Math.round(qb(s * 100)), key = 'sled:' + sq + ':' + face + ':' + seed % 2, l = LB('shape');
     var spr = sprite(g, env, key, sq * 2.6, sq * 1.0, sq * 1.3, sq * 0.8, function (cx) {
       var u = sq / 100;
       if (face < 0) { cx.scale(-1, 1); }
@@ -4736,7 +4775,7 @@
     }
   }
   function handcart(g, env, x, y, s, face, light, seed) {
-    var sq = Math.round(qh(s * 100)), key = 'cart:' + sq + ':' + face + ':' + seed % 3, l = LB('shape'), r = rng(seed);
+    var sq = Math.round(qb(s * 100)), key = 'cart:' + sq + ':' + face + ':' + seed % 3, l = LB('shape'), r = rng(seed);
     var spr = sprite(g, env, key, sq * 2.2, sq * 1.6, sq * 1.1, sq * 1.3, function (cx) {
       var u = sq / 100;
       if (face < 0) { cx.scale(-1, 1); }
@@ -4766,4 +4805,29 @@
     });
     stamp(g, spr, x, y, s * 100 / sq);
   }
+
+  /* ------------------------------------------------------------------ *
+   *  registration guard: every scene gets a defensively completed env    *
+   *  and never leaks canvas state                                        *
+   * ------------------------------------------------------------------ */
+  function guard(name) {
+    var f = SC[name], m = f && f.mood;
+    if (typeof f !== 'function' || f.__guarded) { return; }
+    var w = function (g, t, p, env) {
+      env = env || {};
+      if (typeof env.time !== 'number') { env.time = num(t, 0) * num(env.dur, 8); }
+      if (typeof env.tq !== 'number') { env.tq = Math.floor(env.time * 12) / 12; }
+      if (!env.cache || typeof env.cache !== 'object') { env.cache = {}; }
+      if (typeof env.rand !== 'function') { env.rand = function (i) { return hash(i * 7.31 + num(env.seed, 1)); }; }
+      QUAL = clamp(num(env.quality, 1), 0.3, 1);
+      g.save();
+      try { f(g, clamp(num(t, 0), 0, 1), (p && typeof p === 'object') ? p : {}, env); }
+      finally { g.restore(); QUAL = 1; }
+    };
+    w.mood = function (p) { try { return m ? m(p || {}) : 'night'; } catch (e) { return 'night'; } };
+    w.__guarded = true;
+    SC[name] = w;
+  }
+  guard('desert'); guard('winter'); guard('march'); guard('tanks'); guard('barricade');
+  guard('bridge'); guard('jungle'); guard('mountain'); guard('flagraise');
 })();

@@ -106,7 +106,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 10, trans: "wipe",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true },
       cap: { en: "LONDON · 9 FEBRUARY 1941", tr: "LONDRA · 9 ŞUBAT 1941" },
       sub: [
         [.03, { en: "On 9 February, Churchill speaks by radio — to Britain, and to America.",
@@ -410,10 +410,12 @@ window.WW2FILMS = window.WW2FILMS || {};
       p: { mic: true, square: true },
       cap: { en: "MOSCOW · 22 JUNE 1941 · 12.15 P.M.", tr: "MOSKOVA · 22 HAZİRAN 1941 · 12.15" },
       sub: [
-        [.02, { en: "Crowds gather under the loudspeakers. It is Molotov who speaks.",
-                tr: "Halk sokak hoparlörlerinin altında toplanır. Konuşan Molotov’dur." }],
-        [.36, { en: "MOLOTOV, by radio: “Our cause is just. The enemy will be defeated. Victory will be ours.”",
-                tr: "MOLOTOV, radyoda: “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.”" }]
+        [.02, { en: "It is Molotov who speaks.",
+                tr: "Konuşan Molotov’dur." }],
+        [.17, { en: "MOLOTOV, by radio: “Our cause is just. The enemy will be defeated. Victory will be ours.”",
+                tr: "MOLOTOV, radyoda: “Davamız haklıdır. Düşman yenilecek. Zafer bizim olacak.”" }],
+        [.56, { en: "Across the country, crowds listen under the street loudspeakers.",
+                tr: "Ülkenin dört bir yanında halk, sokak hoparlörlerinin altında dinler." }]
       ] },
 
     { s: "barricade", d: 11, trans: "wipe",
@@ -429,7 +431,7 @@ window.WW2FILMS = window.WW2FILMS || {};
       ] },
 
     { s: "radio", d: 9, trans: "dissolve",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true },
       cap: { en: "LONDON · 22 JUNE 1941", tr: "LONDRA · 22 HAZİRAN 1941" },
       sub: [
         [.03, { en: "That evening, Churchill, a lifelong anti-communist, speaks.",
@@ -445,14 +447,14 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "Brothers and Sisters", tr: "Kardeşlerim" } } },
 
     { s: "radio", d: 12, trans: "dissolve",
-      p: { mic: true, family: true, dial: true },
+      p: { mic: true, family: true },
       cap: { en: "MOSCOW · 3 JULY 1941", tr: "MOSKOVA · 3 TEMMUZ 1941" },
       sub: [
         [.02, { en: "For eleven days, Stalin has been silent.",
                 tr: "On bir gündür Stalin sessizdir." }],
-        [.30, { en: "STALIN, by radio: “Comrades! Citizens! Brothers and sisters! Men of our army and navy!”",
+        [.26, { en: "STALIN, by radio: “Comrades! Citizens! Brothers and sisters! Men of our army and navy!”",
                 tr: "STALİN, radyoda: “Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın askerleri!”" }],
-        [.64, { en: "He calls for scorched earth and a partisan war behind German lines.",
+        [.60, { en: "He calls for scorched earth and a partisan war behind German lines.",
                 tr: "Düşmana hiçbir şey bırakmamayı ve cephe gerisinde partizan savaşını ister." }]
       ] },
 
@@ -868,7 +870,7 @@ window.WW2FILMS = window.WW2FILMS || {};
              { from: [109.0, 18.0], to: "kota_bharu" },
              { from: [114.0, 23.6], to: "hong_kong" },
              { from: [121.5, 22.5], to: "manila" },
-             { from: [145.7, 15.2], to: "guam" },
+             { from: [147.6, 18.6], to: "guam" },
              { from: [167.7, 9.0], to: "wake" }
            ],
            seas: true },
