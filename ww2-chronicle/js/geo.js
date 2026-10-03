@@ -526,7 +526,7 @@
     ["caucasus",44,42.9,"R","Caucasus","Kafkasya"],
     ["crimea",34.2,45.3,"R","Crimea","Kırım"],
     ["kuban",39.8,45.4,"R","Kuban","Kuban"],
-    ["pripyat_marshes",27,51.9,"R","Pripyat Marshes","Pripyat Bataklıkları"],
+    ["pripet_marshes",27,51.9,"R","Pripet Marshes","Pripyat Bataklıkları"],
     ["cyrenaica",22,31.6,"R","Cyrenaica","Sirenayka"],
     ["manchuria",127.5,46.2,"R","Manchuria","Mançurya"],
     ["borneo",114.5,0.5,"R","Borneo","Borneo"],

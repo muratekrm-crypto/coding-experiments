@@ -1546,7 +1546,7 @@
         if (o.flags && o.flags.length && rnd(seed, id + 17) < 0.35 && q.pose !== 'grieve') { q.flag = o.flags[Math.floor(rnd(seed, id + 19) * o.flags.length)]; q.pose = 'wave'; }
         if (o.talk === id) { q.talk = true; }
         if (q.nation !== 'civ' && !q.gun) { q.gun = o.gun || undefined; }
-        var hv = hh * (0.92 + rnd(seed, id + 23) * 0.14) * (q.dress === 'child' ? 0.62 : 1);
+        var hv = Math.round(hh * [0.94, 1, 1.05][Math.floor(rnd(seed, id + 23) * 3)] * (q.dress === 'child' ? 0.62 : 1));
         LIB.figure(g, xx, yy, hv, q);
       }
     }

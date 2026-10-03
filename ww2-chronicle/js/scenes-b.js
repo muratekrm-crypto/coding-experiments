@@ -1491,7 +1491,7 @@
         g.save(); g.translate(fxp, fyp); g.scale(1, 0.3);
         glow(g, 0, 0, 200 * fk2, '#e0782a', 0.4);
         g.restore();
-        g.strokeStyle = css(mix(L.shade, L.hor, 0.4), 0.45); g.lineWidth = 7 * fk2; g.lineCap = 'round';
+        g.strokeStyle = css(mix(L.shade, L.hor, 0.5), 0.28); g.lineWidth = 5 * fk2; g.lineCap = 'round';
         g.beginPath(); g.moveTo(fxp, fyp - 40 * fk2);
         g.bezierCurveTo(fxp + 10 * fk2, fyp - 110 * fk2, fxp - 16 * fk2 + Math.sin(tq * 1.3) * 6 * fk2, fyp - 180 * fk2, fxp + 30 * fk2, fyp - 260 * fk2);
         g.stroke();
@@ -2087,6 +2087,16 @@
   function speaker(g, env, scene, x, y, h, o) {
     var who = fieldLeader(env, scene), l = LB('leader'), q = {}, key, spk = null;
     for (key in o) { if (o.hasOwnProperty(key)) { q[key] = o[key]; } }
+    if (env.reading) {
+      /* an order read aloud to the men: papers held up, a slow sway */
+      q.pose = 'hold'; q.props = ['papers']; q.talk = true;
+      g.save();
+      g.translate(x, y);
+      g.rotate(Math.sin(Math.floor(num(env.tq, 0) * 6) * 1.3) * 0.018);
+      fig(g, 0, 0, h, q);
+      g.restore();
+      return;
+    }
     if (who && l) {
       try { spk = LB('leaderFor').leaderFor(String(env.speaker || '')); } catch (e) { spk = null; }
       q.talk = !!env.speaking && spk === who;
@@ -2603,8 +2613,9 @@
         if (o.dress === 'child') { h *= 0.62; }
         o.phase = hash(m.i * 1.3);
       } else if (mood === 'prisoners') {
-        o.nation = M.nation; o.pose = 'walk'; o.gun = 'none'; o.dress = hash(m.i * 2.2) < 0.7 ? 'coat' : 'field';
-        o.hat = hash(m.i * 4.4) < 0.5 ? 'none' : 'side';
+        o.nation = M.nation; o.pose = 'walk'; o.gun = 'none';
+        o.dress = (snow || M.nation === 'de') ? (hash(m.i * 2.2) < 0.7 ? 'coat' : 'field') : 'field';
+        o.hat = hash(m.i * 4.4) < 0.5 ? 'none' : (M.nation === 'us' || M.nation === 'uk' ? 'none' : 'side');
         o.pack = false;
       } else {
         o.nation = M.nation; o.pose = pose;
@@ -2795,6 +2806,11 @@
     var kind = KIND[str(p.kind)] || 'panzer4';
     var snow = bool(p.snow) || L.mood === 'snow', mud = bool(p.mud) && !snow, dust = bool(p.dust) && !snow && !mud;
     var nW = countOf(p.wrecks, 2, 5), nI = countOf(p.infantry, 6, 14);
+    function tankNation(kd) {
+      if (str(p.nation)) { return str(p.nation); }
+      if (kd === 'sherman' && northAfrica(env)) { return desertCtx(env, false).crew === 'us' ? 'us' : (ymOf(env) === YM(1942, 11) ? 'us' : 'uk'); }
+      return KIND_NAT[kd] || 'de';
+    }
     var hor = 392, f = 900, hc = 1.3, cm = cam(hor, f, hc), i, x, y, len, k;
     var sunX = dir > 0 ? 250 : 1030, sunY = night ? 90 : hor - 64;
     var keyC = night ? (nW ? L.key : L.moon) : L.key, rimC = mix(keyC, '#ffffff', 0.35);
@@ -2972,7 +2988,7 @@
         g.restore();
       }
       if (tk.i === 0) {
-        commander(g, x, y, len, tk.kind, tk.face, Lt, { nation: KIND_NAT[tk.kind] || 'de', t: tq,
+        commander(g, x, y, len, tk.kind, tk.face, Lt, { nation: tankNation(tk.kind), t: tq,
           pose: env.speaking ? 'point' : 'binoc', talk: !!env.speaking });
       }
     }
@@ -2989,7 +3005,7 @@
       }
     }
     /* infantry: running with the tanks, rifles at the port */
-    var nat = mixed ? 'su' : (KIND_NAT[kind] || 'de');
+    var nat = mixed ? 'su' : tankNation(kind);
     for (i = 0; i < (mixed ? Math.min(nI, 5) : nI); i++) {
       var zi = 11 + (i % 4) * 2.2 + hash(i * 2.7) * 2, xi = dir * (-3.5 - i * 2.4) + (hash(i * 5.9) - 0.5) * 2;
       var fx0 = cm.x(xi, zi) + dir * tq * 3.2 * f / zi * 0.9;
@@ -3312,7 +3328,7 @@
         continue;
       }
       fig(g, fx2, fy2, fh, { nation: nation, dress: partisan ? 'partisan' : 'field', pose: ps, face: 1, light: LL, t: tq, seed: 20 + i,
-        hat: partisan && nation === 'pl' && hash(i * 5.5) < 0.35 ? 'stahl' : (!partisan && nation === 'su' ? (hash(i * 5.5) < 0.6 ? 'ssh40' : 'pilotka') : undefined),
+        hat: partisan && nation === 'pl' && !bc.ghetto && hash(i * 5.5) < 0.35 ? 'stahl' : (!partisan && nation === 'su' ? (hash(i * 5.5) < 0.6 ? 'ssh40' : 'pilotka') : undefined),
         phase: hash(i * 1.1) });
       if (ps === 'aim' && salvo(tq, 1.9, hash(i * 7.3)) > 0) {
         fx('muzzle', [g, fx2 + fh * 0.62, fy2 - fh * 0.8, fh * 0.12, { ang: 0, t: tq }]);
@@ -4807,6 +4823,27 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  who is "speaking"? A speaker head may name live speech (animate the *
+   *  speaking figure), an order read aloud to the men (a reading figure),*
+   *  or a citation — a letter, a memorial, a leaflet, a later memoir —   *
+   *  which no one in the picture is saying (no gesture). EN and TR.      *
+   * ------------------------------------------------------------------ */
+  var TRMAP = { 'İ': 'I', 'ı': 'I', 'i': 'I', 'Ş': 'S', 'ş': 'S', 'Ğ': 'G', 'ğ': 'G', 'Ü': 'U', 'ü': 'U', 'Ö': 'O', 'ö': 'O', 'Ç': 'C', 'ç': 'C', 'Â': 'A', 'â': 'A', 'Î': 'I', 'î': 'I', 'Û': 'U', 'û': 'U' };
+  var CITE = /\b(LETTERS?|DIARY|MEMORIALS?|INSCRIPTIONS?|WRITING|WROTE|WRITTEN|LEAFLETS?|TELEGRAMS?|CABLE|SIGNAL|REPORTS?|CHARTER|DECLARATION|COMMUNIQU\w*|WALL|MEMOIRS?|RECALL\w*|BOOK|NOTEBOOK|MEKTUB\w*|GUNLUG\w*|GUNLUK\w*|ANIT\w*|YAZIT\w*|ILAN\w*|TELGRAF\w*|RAPOR\w*|BILDIRGE\w*|DUVAR\w*|HATIRA\w*|ANILAR\w*|YAZD\w*|KITAB\w*|NOTLAR\w*)\b/;
+  var MONTHS = /\b(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|OCAK|SUBAT|MART|NISAN|MAYIS|HAZIRAN|TEMMUZ|AGUSTOS|EYLUL|EKIM|KASIM|ARALIK)\b/;
+  var READ = /\b(ORDERS?|PROCLAMATION|APPEAL|EMRI|EMIR|EMRINDEN|BUYRUK\w*)\b/;
+  function speechKind(head) {
+    var h = String(head || ''), i, a = '';
+    if (!h) { return ''; }
+    for (i = 0; i < h.length; i++) { a += TRMAP[h.charAt(i)] || h.charAt(i); }
+    a = a.toUpperCase();
+    if (READ.test(a)) { return 'read'; }
+    if (CITE.test(a) || MONTHS.test(a) || /\b(1[89]|20)\d\d\b/.test(a)) { return 'none'; }
+    return 'speech';
+  }
+  SC.__speechKind = speechKind;
+
+  /* ------------------------------------------------------------------ *
    *  registration guard: every scene gets a defensively completed env    *
    *  and never leaks canvas state                                        *
    * ------------------------------------------------------------------ */
@@ -4820,8 +4857,15 @@
       if (!env.cache || typeof env.cache !== 'object') { env.cache = {}; }
       if (typeof env.rand !== 'function') { env.rand = function (i) { return hash(i * 7.31 + num(env.seed, 1)); }; }
       QUAL = clamp(num(env.quality, 1), 0.3, 1);
+      var e2 = env, kind = env.speaking ? speechKind(env.speaker) : '';
+      if (kind === 'none' || kind === 'read') {
+        e2 = Object.create(env);
+        e2.speaking = kind === 'read';
+        e2.reading = kind === 'read';
+        e2.citing = kind === 'none';
+      }
       g.save();
-      try { f(g, clamp(num(t, 0), 0, 1), (p && typeof p === 'object') ? p : {}, env); }
+      try { f(g, clamp(num(t, 0), 0, 1), (p && typeof p === 'object') ? p : {}, e2); }
       finally { g.restore(); QUAL = 1; }
     };
     w.mood = function (p) { try { return m ? m(p || {}) : 'night'; } catch (e) { return 'night'; } };

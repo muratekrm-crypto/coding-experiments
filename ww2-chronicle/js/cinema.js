@@ -156,7 +156,7 @@
         trans: TRANS.hasOwnProperty(raw.trans) ? raw.trans : 'cut',
         cap: raw.cap ? String(res(raw.cap, lang) || '') : '',
         look: (typeof raw.look === 'string' && LIB && LIB.moods[raw.look]) ? raw.look : null,
-        subs: [], speakers: [], seed: (base + shots.length * 7919) >>> 0
+        subs: [], speakers: [], seed: 1 + (base % 999983) + shots.length * 7919
       };
       var subs = Object.prototype.toString.call(raw.sub) === '[object Array]' ? raw.sub : [];
       var list = [];
@@ -181,7 +181,7 @@
       at += d;
     }
     if (!shots.length) { return null; }
-    shots.push({ i: shots.length, s: 'title', d: 3, at: at, p: { end: true }, trans: 'iris', cap: '', look: null, subs: [], speakers: [], seed: (base + 99991) >>> 0, end: true });
+    shots.push({ i: shots.length, s: 'title', d: 3, at: at, p: { end: true }, trans: 'iris', cap: '', look: null, subs: [], speakers: [], seed: 1 + (base % 999983) + 99991, end: true });
     var film = { key: key, lang: lang, title: title || '', shots: shots, dur: at + 3, reel: reelOf(key), caches: {}, cams: [] };
     for (i = 0; i < shots.length; i++) { film.cams.push(camFor(shots[i], sceneFn(shots[i].s), shots[i].seed)); }
     return film;
@@ -1021,10 +1021,15 @@
     g.fillStyle = face; g.beginPath(); g.arc(cx, cy, R, PI, TAU); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(80,40,10,0.7)'; g.lineWidth = 1.2;
     for (var i = 0; i <= 60; i++) { var a = PI + PI * i / 60, r0 = R * (i % 5 ? 0.9 : 0.84); g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * R * 0.97, cy + Math.sin(a) * R * 0.97); g.stroke(); }
+    /* radial labels: each one is measured; its innermost end must leave room
+       (arc spacing ≥ 1.25 × text height) for its neighbours, else it shrinks */
+    var step = PI / STATIONS.length, rr = R * 0.8;
     for (var n = 0; n < STATIONS.length; n++) {
-      var an = PI + PI * (n + 0.5) / STATIONS.length, rr = R * 0.8, left = an < PI * 1.5;
+      var an = PI + step * (n + 0.5), left = an < PI * 1.5, fpx = R * 0.056, f = LIB.font(n === target ? 'capsB' : 'caps', fpx);
+      var tw = LIB.measure(g, STATIONS[n], f, 1.5);
+      while (fpx > 6 && ((rr - tw) * step < fpx * 1.25 || tw > rr * 0.62)) { fpx *= 0.9; f = LIB.font(n === target ? 'capsB' : 'caps', fpx); tw = LIB.measure(g, STATIONS[n], f, 1.5); }
       g.save(); g.translate(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); g.rotate(left ? an + PI : an);
-      LIB.text(g, STATIONS[n], 0, R * 0.02, { font: LIB.font(n === target ? 'capsB' : 'caps', R * 0.056), col: n === target ? '#3a1204' : 'rgba(70,34,10,0.8)', align: left ? 'left' : 'right', track: 1.5 });
+      LIB.text(g, STATIONS[n], 0, fpx * 0.36, { font: f, col: n === target ? '#3a1204' : 'rgba(70,34,10,0.8)', align: left ? 'left' : 'right', track: 1.5 });
       g.restore();
     }
     LIB.glow(g, cx, cy - R * 0.4, R * 1.6, '#ffb060', 0.28);
@@ -1050,7 +1055,7 @@
     var modes = [];
     if (p.mic) { modes.push('mic'); } if (p.dial) { modes.push('dial'); } if (p.family) { modes.push('family'); } if (p.square) { modes.push('square'); }
     if (!modes.length) { modes.push(castFromSpeakers(env).length ? 'mic' : 'family'); }
-    var mode = modes.length > 1 && t >= 0.5 ? modes[1] : modes[0];
+    var nm = Math.min(3, modes.length), mode = modes[Math.min(nm - 1, Math.floor(t * nm))];
     var talking = env.speaking;
     var lead = leaderOf(env) || castFromSpeakers(env)[0] || null;
     if (mode === 'dial') {
@@ -1836,15 +1841,17 @@
     /* markers + label requests */
     var reqs = [], seen = {};
     function addPlace(v, prio) {
-      var key = typeof v === 'string' ? v : null, pl = key ? placeOf(key) : null, pt = ptOf(region, v), txt = null, kind = 'site';
+      var isObj = !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]';
+      var key = typeof v === 'string' ? v : (isObj && typeof v.at === 'string' ? v.at : null);
+      var pl = key ? placeOf(key) : null, pt = ptOf(region, v), txt = null, kind = 'site';
       if (!pt) { return; }
       if (pl) { txt = pl[lang] || pl.en; kind = pl.kind || 'city'; }
-      if (v && typeof v === 'object' && !(Object.prototype.toString.call(v) === '[object Array]')) { txt = typeof v.t === 'string' ? v.t : txt; kind = pl ? kind : 'site'; }
+      if (isObj && typeof v.t === 'string' && v.t) { txt = v.t; if (!pl) { kind = 'site'; } }
       if (!txt) { return; }
       var id = (key || '') + '|' + Math.round(pt[0]) + ',' + Math.round(pt[1]);
       if (seen[id]) { return; }
       seen[id] = 1;
-      reqs.push({ pt: pt, txt: txt, kind: kind, prio: prio });
+      reqs.push({ pt: pt, txt: txt, kind: kind, prio: prio, side: isObj && typeof v.side === 'string' ? v.side.toLowerCase() : null });
     }
     var labs = Object.prototype.toString.call(p.labels) === '[object Array]' ? p.labels : [];
     for (i = 0; i < labs.length; i++) { addPlace(labs[i], 10); }
@@ -1861,39 +1868,89 @@
     }
     var cs = Object.prototype.toString.call(p.countries) === '[object Array]' ? p.countries : [];
     for (i = 0; i < cs.length; i++) { var cp = ptOf(region, cs[i]), cpl = placeOf(cs[i]); if (cp && cpl) { kinds.push({ pt: cp, txt: cpl[lang] || cpl.en, kind: 'country', prio: 2 }); } }
-    /* reserved: title plate, compass, scale bar, arrowheads, markers */
-    plan.reserved.push([W / 2 - 400, 0, W / 2 + 400, 90]);
-    plan.reserved.push([W - 190, H - 190, W, H]);
-    plan.reserved.push([0, H - 100, 340, H]);
-    for (i = 0; i < plan.arrows.length; i++) { var A = plan.arrows[i], tp = A.pts[A.pts.length - 1], tq2 = A.pts[Math.max(0, A.pts.length - 4)], hx = (tp[0] + tq2[0]) / 2, hy = (tp[1] + tq2[1]) / 2, hr = A.wB * 1.35; plan.reserved.push([Math.min(tp[0], hx) - hr, Math.min(tp[1], hy) - hr, Math.max(tp[0], hx) + hr, Math.max(tp[1], hy) + hr]); }
-    for (i = 0; i < reqs.length; i++) { var mp = reqs[i].pt; if (reqs[i].kind !== 'sea' && reqs[i].kind !== 'region' && reqs[i].kind !== 'country') { plan.markers.push(reqs[i]); plan.reserved.push([mp[0] - 7, mp[1] - 7, mp[0] + 7, mp[1] + 7]); } }
-    /* place labels with collision avoidance */
-    var placed = [];
+    /* reservations: furniture (title plate, compass, scale bar), arrowheads, markers */
+    var FURN = [[W / 2 - 400, 0, W / 2 + 400, 90], [W - 190, H - 190, W, H], [0, H - 100, 340, H]], HEADS = [], MARKS = [];
+    for (i = 0; i < plan.arrows.length; i++) { var A = plan.arrows[i], tp = A.pts[A.pts.length - 1], tq2 = A.pts[Math.max(0, A.pts.length - 4)], hx = (tp[0] + tq2[0]) / 2, hy = (tp[1] + tq2[1]) / 2, hr = A.wB * 1.35; HEADS.push([Math.min(tp[0], hx) - hr, Math.min(tp[1], hy) - hr, Math.max(tp[0], hx) + hr, Math.max(tp[1], hy) + hr]); }
+    for (i = 0; i < reqs.length; i++) { var mp = reqs[i].pt; if (reqs[i].kind !== 'sea' && reqs[i].kind !== 'region' && reqs[i].kind !== 'country') { plan.markers.push(reqs[i]); MARKS.push({ box: [mp[0] - 7, mp[1] - 7, mp[0] + 7, mp[1] + 7], r: reqs[i] }); } }
+    plan.reserved = FURN.concat(HEADS); for (i = 0; i < MARKS.length; i++) { plan.reserved.push(MARKS[i].box); }
+    plan.dropped = [];
+    /* labels: explicit ones (prio 10) are never dropped; auto-labels may be */
+    var placed = [], tmp = document.createElement('canvas').getContext('2d');
     reqs.sort(function (x, y) { return y.prio - x.prio; });
     var all = reqs.concat(kinds);
-    var tmp = document.createElement('canvas').getContext('2d');
-    for (i = 0; i < all.length; i++) {
-      var r = all[i], k2 = r.kind, cap = k2 === 'capital', font, track, col, shadow = 'rgba(0,0,0,0.75)', txt2;
-      if (k2 === 'sea') { font = LIB.font('serifI', 17); track = 1; col = 'rgba(170,215,225,0.8)'; txt2 = r.txt; shadow = null; }
-      else if (k2 === 'country') { font = LIB.font('capsL', 26); track = 12; col = 'rgba(240,226,190,0.3)'; txt2 = upper(r.txt, lang); shadow = null; }
-      else if (k2 === 'region') { font = LIB.font('caps', 15); track = 6; col = 'rgba(240,226,190,0.55)'; txt2 = upper(r.txt, lang); }
-      else { font = LIB.font(cap ? 'capsB' : 'capsS', cap ? 16 : 14); track = cap ? 3 : 2.2; col = cap ? '#f6ecd2' : '#ece0c2'; txt2 = upper(r.txt, lang); }
-      tmp.font = font;
-      var w = LIB.measure(tmp, txt2, font, track) + 10, hpx = /(\d+(\.\d+)?)px/.exec(font), hh = (hpx ? +hpx[1] : 14) * 1.25;
-      var cand, big = k2 === 'sea' || k2 === 'country' || k2 === 'region';
-      if (big) { cand = [[0, 0], [0, -hh], [0, hh], [-w * 0.3, 0], [w * 0.3, 0], [0, -hh * 2], [0, hh * 2]]; }
-      else { cand = []; var rings = [9, 20, 34]; for (var rg = 0; rg < rings.length; rg++) { var o = rings[rg]; cand.push([o + w / 2, -hh * 0.1], [-o - w / 2, -hh * 0.1], [0, hh * 0.6 + o], [0, -hh * 0.6 - o], [o + w / 2 - 4, -hh * 0.8 - o * 0.4], [-o - w / 2 + 4, -hh * 0.8 - o * 0.4], [o + w / 2 - 4, hh * 0.7 + o * 0.4], [-o - w / 2 + 4, hh * 0.7 + o * 0.4]); } }
-      var ok = null;
-      for (j = 0; j < cand.length; j++) {
-        var cx = r.pt[0] + cand[j][0], cy = r.pt[1] + cand[j][1], box = [cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2];
-        if (box[0] < SAFE[0] || box[2] > SAFE[2] || box[1] < SAFE[1] || box[3] > SAFE[3]) { continue; }
-        if (hitAny(box, placed) || hitAny(box, big ? plan.reserved.slice(0, 3) : plan.reserved)) { continue; }
-        if (!big) { var mine = [r.pt[0] - 7, r.pt[1] - 7, r.pt[0] + 7, r.pt[1] + 7], clash = false; for (var q2 = 0; q2 < plan.reserved.length; q2++) { if (hit(box, plan.reserved[q2]) && !(Math.abs(plan.reserved[q2][0] - mine[0]) < 0.5 && Math.abs(plan.reserved[q2][1] - mine[1]) < 0.5)) { clash = true; break; } } if (clash) { continue; } }
-        ok = box; break;
+    var DIRS = { e: [1, 0], w: [-1, 0], s: [0, 1], n: [0, -1], ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1] };
+    var ORDER = ['e', 'w', 's', 'n', 'ne', 'nw', 'se', 'sw'], RINGS = [8, 18, 30, 50, 70, 95];
+    function boxDist(bx, pt) { var ddx = Math.max(bx[0] - pt[0], 0, pt[0] - bx[2]), ddy = Math.max(bx[1] - pt[1], 0, pt[1] - bx[3]); return Math.sqrt(ddx * ddx + ddy * ddy); }
+    function styleOf(r, small) {
+      var k2 = r.kind, cap = k2 === 'capital';
+      if (k2 === 'sea') { return { font: LIB.font('serifI', small ? 14 : 17), track: 1, col: 'rgba(170,215,225,0.8)', shadow: null, txt: r.txt }; }
+      if (k2 === 'country') { return { font: LIB.font('capsL', small ? 18 : 26), track: small ? 7 : 12, col: 'rgba(240,226,190,0.3)', shadow: null, txt: upper(r.txt, lang) }; }
+      if (k2 === 'region') { return { font: LIB.font('caps', small ? 12 : 15), track: small ? 4 : 6, col: 'rgba(240,226,190,0.55)', shadow: 'rgba(0,0,0,0.75)', txt: upper(r.txt, lang) }; }
+      return { font: LIB.font(cap ? 'capsB' : 'capsS', small ? 12 : (cap ? 16 : 14)), track: small ? 1.6 : (cap ? 3 : 2.2), col: cap ? '#f6ecd2' : '#ece0c2', shadow: 'rgba(0,0,0,0.75)', txt: upper(r.txt, lang) };
+    }
+    function candsFor(r, w, hh, big) {
+      var out = [], order = ORDER.slice(), rg, d, o;
+      if (big) { out.push([0, 0], [0, -hh], [0, hh], [-w * 0.3, 0], [w * 0.3, 0], [0, -hh * 2], [0, hh * 2]); }
+      if (r.side && DIRS[r.side]) { order.splice(order.indexOf(r.side), 1); order.unshift(r.side); for (rg = 0; rg < RINGS.length; rg++) { out.push(candAt(r.side, RINGS[rg], w, hh)); } }
+      for (rg = 0; rg < RINGS.length; rg++) { for (d = 0; d < order.length; d++) { o = candAt(order[d], RINGS[rg], w, hh); out.push(o); } }
+      return out;
+    }
+    function candAt(dn, o, w, hh) {
+      var D2 = DIRS[dn];
+      if (!D2[1]) { return [D2[0] * (o + w / 2), -hh * 0.1]; }
+      if (!D2[0]) { return [0, D2[1] * (o + hh * 0.55)]; }
+      return [D2[0] * (o * 0.75 + w / 2 - 4), D2[1] * (o * 0.75 + hh * 0.6)];
+    }
+    function fits(box, r, mode, big) {
+      if (box[0] < SAFE[0] || box[2] > SAFE[2] || box[1] < SAFE[1] || box[3] > SAFE[3]) { return false; }
+      if (hitAny(box, placed) || hitAny(box, FURN)) { return false; }
+      if (big) { return mode >= 1 || !hitAny(box, HEADS); }
+      if (mode < 1 && hitAny(box, HEADS)) { return false; }
+      if (mode < 2) {
+        var own = boxDist(box, r.pt);
+        for (var m = 0; m < MARKS.length; m++) {
+          if (MARKS[m].r === r) { continue; }
+          if (hit(box, MARKS[m].box)) { return false; }
+          if (own > 4 && boxDist(box, MARKS[m].r.pt) < own) { return false; }
+        }
       }
-      if (!ok) { continue; }
-      placed.push(ok);
-      plan.labels.push({ box: ok, txt: txt2, font: font, track: track, col: col, shadow: shadow, kind: k2, order: plan.labels.length, spr: null });
+      return true;
+    }
+    function tryPlace(r, small, maxMode, big) {
+      var st = styleOf(r, small); tmp.font = st.font;
+      var w = LIB.measure(tmp, st.txt, st.font, st.track) + 10, hpx = /(\d+(\.\d+)?)px/.exec(st.font), hh = (hpx ? +hpx[1] : 14) * 1.25;
+      var cand = candsFor(r, w, hh, big);
+      for (var mode = 0; mode <= maxMode; mode++) {
+        for (var c = 0; c < cand.length; c++) {
+          var cx = r.pt[0] + cand[c][0], cy = r.pt[1] + cand[c][1], box = [cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2];
+          if (fits(box, r, mode, big)) { return { box: box, st: st }; }
+        }
+      }
+      return null;
+    }
+    function overlapArea(a, b) { return Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])); }
+    function leastOverlap(r, big) {
+      var st = styleOf(r, true); tmp.font = st.font;
+      var w = LIB.measure(tmp, st.txt, st.font, st.track) + 10, hpx = /(\d+(\.\d+)?)px/.exec(st.font), hh = (hpx ? +hpx[1] : 12) * 1.25;
+      var cand = candsFor(r, w, hh, big), best = null, bestS = 1e18;
+      for (var c = 0; c < cand.length; c++) {
+        var cx = clamp(r.pt[0] + cand[c][0], SAFE[0] + w / 2, SAFE[2] - w / 2), cy = clamp(r.pt[1] + cand[c][1], SAFE[1] + hh / 2, SAFE[3] - hh / 2);
+        var box = [cx - w / 2, cy - hh / 2, cx + w / 2, cy + hh / 2], sc = c * 0.01, q;
+        for (q = 0; q < placed.length; q++) { sc += overlapArea(box, placed[q]) * 10; }
+        for (q = 0; q < FURN.length; q++) { sc += overlapArea(box, FURN[q]) * 100; }
+        if (sc < bestS) { bestS = sc; best = { box: box, st: st }; }
+      }
+      return best;
+    }
+    for (i = 0; i < all.length; i++) {
+      var r = all[i], big = r.kind === 'sea' || r.kind === 'country' || r.kind === 'region', explicit = r.prio >= 10;
+      var got = tryPlace(r, false, explicit ? 2 : 0, big);
+      if (!got && explicit) { got = tryPlace(r, true, 2, big); }
+      if (!got && explicit) { got = leastOverlap(r, big); }
+      if (!got) { plan.dropped.push(r.txt); continue; }
+      placed.push(got.box);
+      var lead = !big && boxDist(got.box, r.pt) > 16;
+      plan.labels.push({ box: got.box, txt: got.st.txt, font: got.st.font, track: got.st.track, col: got.st.col, shadow: got.st.shadow, kind: r.kind, order: plan.labels.length, spr: null, pt: big ? null : r.pt, lead: lead, explicit: explicit });
     }
     /* river labels slide along their river or are dropped */
     var rv = Object.prototype.toString.call(p.rivers) === '[object Array]' ? p.rivers : [];
@@ -2027,6 +2084,14 @@
       if (!Lb.spr || Lb.sprS !== ls) { Lb.spr = labelSprite(Lb.txt, Lb.font, Lb.track, Lb.col, ls, Lb.shadow); Lb.sprS = ls; }
       var sp = Lb.spr;
       g.save(); g.globalAlpha *= lA;
+      if (Lb.lead && Lb.pt) {
+        var lbx = clamp(Lb.pt[0], Lb.box[0] + 4, Lb.box[2] - 4), lby = clamp(Lb.pt[1], Lb.box[1] + 3, Lb.box[3] - 3);
+        var ldx = lbx - Lb.pt[0], ldy = lby - Lb.pt[1], ldl = Math.sqrt(ldx * ldx + ldy * ldy) || 1;
+        g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(Lb.pt[0] + ldx / ldl * 8, Lb.pt[1] + ldy / ldl * 8); g.lineTo(lbx - ldx / ldl * 3, lby - ldy / ldl * 3); g.stroke();
+        g.strokeStyle = 'rgba(236,222,186,0.62)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(Lb.pt[0] + ldx / ldl * 8, Lb.pt[1] + ldy / ldl * 8); g.lineTo(lbx - ldx / ldl * 3, lby - ldy / ldl * 3); g.stroke();
+      }
       if (Lb.kind === 'river') { g.translate(Lb.cx, Lb.cy); g.rotate(Lb.ang); g.drawImage(sp, -sp.lw / 2, -sp.base + sp.px * 0.35, sp.lw, sp.lh); }
       else { var bx = (Lb.box[0] + Lb.box[2]) / 2, by = (Lb.box[1] + Lb.box[3]) / 2; g.drawImage(sp, bx - sp.lw / 2, by - sp.base + sp.px * 0.36, sp.lw, sp.lh); }
       g.restore();
@@ -2060,6 +2125,16 @@
     LIB.dust(g, 300, 0, 700, H, { t: time, n: 18, col: '#ffe2a8', a: 0.14 });
   };
   CORE.map.mood = function () { return 'warroom'; };
+  /* diagnostics: the label plan of one map shot → { placed: [txt (* = leader line)], dropped: [txt] } */
+  CINEMA._mapLabels = function (key, idx, lang) {
+    try {
+      var film = buildFilm(key, lang, ''), sh = film && film.shots[idx];
+      if (!sh || sh.s !== 'map') { return null; }
+      var plan = planMap(sh.p || {}, { lang: film.lang }, 1), out = { placed: [], dropped: plan.dropped || [] };
+      for (var i = 0; i < plan.labels.length; i++) { out.placed.push(plan.labels[i].txt + (plan.labels[i].lead ? '*' : '')); }
+      return out;
+    } catch (e) { return { error: String(e && e.message) }; }
+  };
   CORE.map.cam = 'push';
 
   /* ---------------------------------------------------------- start-up --- */
