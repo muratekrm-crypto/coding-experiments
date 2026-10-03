@@ -194,6 +194,23 @@
       this.weather = wx;
     }
     this.cam = camFn(sh.cam, set, byId, seg.dur);
+    /* Coverage: while a character on screen speaks, cut to a close shot of them (shot and reverse shot); narration
+       stays on the wide shot. A screenplay can turn it off with cover: false on the film, the shot or the beat. */
+    var cover = (this.cover = []);
+    if (sh.cover !== false && film.cover !== false && !/^(map|sky)$/.test(sh.set)) {
+      seg.beats.forEach(function (bt) {
+        var b = bt.b;
+        if (b.cover === false || typeof b.who !== "string" || b.who === "nar") return;
+        var a = byId[b.who];
+        if (!a) cast.forEach(function (c) { if (!a && c.d.who === b.who) a = c; });
+        if (!a || a.isVeh || (a.fallT != null && a.fallT <= bt.t1)) return;
+        if (a.d.t0 != null && bt.t0 < a.d.t0 * S.dur) return;
+        if (a.d.t1 != null && bt.t1 > a.d.t1 * S.dur) return;
+        var last = cover[cover.length - 1];
+        if (last && last.a === a && bt.t0 - last.t1 < 600) last.t1 = bt.t1;
+        else cover.push({ t0: bt.t0, t1: bt.t1, a: a });
+      });
+    }
     this.layers = [];
     this.lastT = null;
   }
@@ -228,7 +245,10 @@
     var t0 = performance.now(), L = this.set.layers;
     while (this.step < L.length) {
       var lay = L[this.step];
-      this.layers.push({ z: lay.z, blend: lay.blend, img: paintLayer(lay, this.scale), kind: 0, ord: this.step });
+      var img = paintLayer(lay, this.scale), rec = { z: lay.z, blend: lay.blend, img: img, kind: 0, ord: this.step };
+      /* close shots throw the scenery out of focus: a softened copy of every layer behind the actors */
+      if (this.cover.length && lay.z < 0.97 && !lay.blend) rec.dof = GW.softBlur(img, lay.z < 0.5 ? 2.2 : 3.2);
+      this.layers.push(rec);
       this.step++;
       if (budget && performance.now() - t0 > budget) return false;
     }
@@ -241,6 +261,24 @@
     this.cast.forEach(function (a, i) { list.push({ z: a.z, kind: 2, ord: i, a: a }); });
     list.sort(function (p, q) { return p.z - q.z || p.kind - q.kind || p.ord - q.ord; });
     this.list = list; this.ready = true;
+  };
+  Shot.prototype.coverAt = function (t) {
+    var c = this.cover;
+    for (var i = 0; i < c.length; i++) if (t >= c[i].t0 && t < c[i].t1) return c[i];
+    return null;
+  };
+  /* A close shot of the speaker, from about the knees up ("plan américain"), with look room ahead of the face. */
+  Shot.prototype.coverCam = function (cv, t, base) {
+    var a = cv.a, S = this.S, z = a.z || 1, s = a.s * (a.C.small ? 0.8 : 1);
+    var P = ACT.pose(a, t, S), x = a.xAt(t) + 6 * s * a.face, headY = a.y + (-158 + (P.hy || 0)) * s;
+    var kz = GW.clamp(4.2 / s, 2.2, 3.6);
+    var Xs = W * (a.face > 0 ? 0.42 : 0.58), Ys = BAR + (H - 2 * BAR) * 0.37;
+    var cxz = x - (Xs - W / 2) / kz, cyz = headY - (Ys - H / 2) / kz;
+    var k = 1 + (kz - 1) / z, cx = W / 2 + (cxz - W / 2) / z, cy = H / 2 + (cyz - H / 2) / z;
+    var hw = W / (2 * k), hh = H / (2 * k);
+    cx = GW.clamp(cx, hw - M * 0.8, W - hw + M * 0.8); cy = GW.clamp(cy, hh - M * 0.8, H - hh + M * 0.8);
+    var u = (t - cv.t0) / 1000;
+    return { k: k * (1 + 0.004 * u), x: cx + Math.sin(t * 0.0004) * 3, y: cy + Math.sin(t * 0.0003 + 1) * 2, r: base.r || 0, close: true };
   };
   Shot.prototype.release = function () { this.layers = []; this.list = null; this.ready = false; this.step = 0; };
 
@@ -259,7 +297,8 @@
     if (this.lastT == null || t < this.lastT || t - this.lastT > 400) fx.warm(t);
     else if (t > this.lastT) fx.update(t - this.lastT, t);
     this.lastT = t;
-    var cam = this.cam(t);
+    var cam = this.cam(t), cv = this.cover.length ? this.coverAt(t) : null;
+    if (cv) cam = this.coverCam(cv, t, cam);
     if (this.set.sway) cam.r = Math.sin(t * 0.0006) * this.set.sway + Math.sin(t * 0.00037) * this.set.sway * 0.4;
     var off = [0, 0], sh = opts && opts.calm ? fx.shake * 0.3 : fx.shake;
     if (sh > 0.3) { var q = Math.floor(t / 41.7); off = [(hr(q) - 0.5) * 2 * sh, (hr(q + 77) - 0.5) * 2 * sh]; }
@@ -274,7 +313,7 @@
       xform(g, cam, e.z, scale, off);
       if (e.kind === 0) {
         g.globalCompositeOperation = e.l.blend || "source-over";
-        g.drawImage(e.l.img, -M, -M, W + 2 * M, H + 2 * M);
+        g.drawImage(cam.close && e.l.dof ? e.l.dof : e.l.img, -M, -M, W + 2 * M, H + 2 * M);
         g.globalCompositeOperation = "source-over";
       } else if (e.kind === 1) {
         g.save(); if (e.d.blend) g.globalCompositeOperation = e.d.blend;

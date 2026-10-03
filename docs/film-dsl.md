@@ -313,6 +313,12 @@ Put action on the beat that talks about it: the signing on the line that says "s
   - **Numbers:** give casualty figures as ranges when the sources disagree.
 - **Line length:** about 110–190 characters per line in each language. Split longer thoughts into two beats.
 
+### Close-ups and dialogue scenes
+
+- **The camera covers dialogue by itself.** When a beat's `who` is an actor on screen (the cast `id`, or the cast's `who`), the player cuts to a close shot of that actor, from about the knees up, with look room ahead of the face and the scenery thrown out of focus. When the line ends it cuts back to the shot's own camera. Narration stays wide. Two actors speaking in turn give shot and reverse shot. Turn it off with `cover: false` on a beat, a shot or the whole film (for example when the speaker is tiny in a vast landscape and the wide view matters).
+- **Stage dialogue for the close-up.** Give the speakers room (at least 220 px apart), face them towards each other, keep them clear of the frame edges and of foreground props, and give them a gesture cue (`point`, `raise`, `salute`, `shake`, `read`) on their line.
+- **Dialogue makes a film, not narration alone.** Aim for at least three or four spoken lines per part where the story has people in it: real people with documented words (`q: "doc"`, `"para"`, `"att"` with `src`), and unnamed people (a sentry, a nurse, a stretcher-bearer, a villager) with plain dramatised lines grounded in letters, diaries and oral histories of the time. Never give a real, named person invented words.
+
 ## 10. Language and tone
 
 - **The register is clear, vivid and easy to understand.** The user asked for "good language, easy to understand". Use short sentences, concrete nouns, no jargon, no purple prose, and one idea per beat.

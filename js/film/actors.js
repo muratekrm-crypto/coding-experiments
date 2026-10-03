@@ -489,6 +489,9 @@
   ACT.isVehicle = function (k) { return !!VEH[k]; };
 
   /* ---------- draw a figure with rim light ---------- */
+  /* Internals shared with figure-style modules (js/film/*.js loaded after this file may replace
+     ACT.drawFigure and reuse these). */
+  ACT._ = { LEN: LEN, limb: limb, legPts: legPts, armPts: armPts, hat: hat, beard: beard, drawFig: drawFig, drawSeat: drawSeat };
   ACT.drawFigure = function (g, a, t, S) {
     var P = ACT.pose(a, t, S), x = a.xAt(t), y = a.y, s = a.s * (a.C.small ? 0.8 : 1), f = a.face;
     var rot = 0;
