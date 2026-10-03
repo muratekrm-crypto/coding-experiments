@@ -45,6 +45,8 @@ export type AuditAction =
   | 'team.member_added'
   | 'team.member_removed'
   | 'team.archived'
+  | 'team.unarchived'
+  | 'team.lead_changed'
   | 'api_key.created'
   | 'api_key.revoked'
   | 'webhook.created'
