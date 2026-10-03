@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --clear-screen=false src/main.ts",
-    "dev:worker": "tsx watch --clear-screen=false src/worker.ts",
+    "dev": "tsx watch --clear-screen=false --env-file-if-exists=../../.env src/main.ts",
+    "dev:worker": "tsx watch --clear-screen=false --env-file-if-exists=../../.env src/worker.ts",
     "build": "tsup",
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",

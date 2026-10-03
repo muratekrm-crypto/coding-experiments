@@ -41,6 +41,18 @@ e2e/            Playwright end-to-end tests
 - **Secrets**: never log tokens/keys/passwords; store only hashes (sha256 for high-entropy tokens, argon2id for passwords) or `ctx.secretBox` ciphertext when plaintext is needed later (webhook signing secrets).
 - **DB access**: Drizzle core query builder (`db.select/insert/update/delete`, explicit joins). No relational query API. Import `schema` from `@nexus/db`. Import operators from `drizzle-orm`.
 
+## Web rules (apps/web)
+
+- Next.js 16 App Router — APIs differ from older versions: read `apps/web/node_modules/next/dist/docs/` before using unfamiliar APIs (`proxy.ts` replaces middleware; `params`/`searchParams` are Promises in server components).
+- Pages under `src/app/[orgSlug]/…` are client-heavy: data via TanStack Query hooks that call `http`/`orgPath` from `src/lib/api/client.ts` (handles CSRF, refresh, errors as `ApiError`). Put a feature's query keys + hooks in `src/lib/api/<feature>.ts`; keys start with `['org', orgId, '<feature>', …]` so realtime events can invalidate by prefix.
+- Current org: `useOrg()` / `useOrgId()`; UI permission hints with `useOrg().can(action, resource)` (shared policy; the API stays authoritative).
+- Realtime: `useRealtimeRoom(formatRoom('team', id), handler)` / `useInvalidateOn(room, types, keys)` from `src/lib/realtime/provider.tsx`.
+- Extension points (append, do not restructure): sidebar sections `src/components/shell/sections/registry.tsx`, global overlays/quick-create `src/components/shell/overlays.tsx`, command palette commands `useRegisterCommands()` and search providers `PALETTE_PROVIDERS` (`src/components/shell/command-palette.tsx`), settings sections `SETTINGS_NAV` (`src/components/settings/settings-nav.tsx`).
+- UI primitives in `src/components/ui/*` (Button/IconButton, Input, Field (labels + errors wired for a11y), Dialog, ConfirmDialog (destructive, type-to-confirm), Menu, Select, Popover, Tabs, Tooltip, Badge, Avatar, EmptyState, Skeleton, toast). Use them; do not add another component library.
+- Every page: exactly one `<h1>` (use `PageHeader`), landmarks come from the shell, all interactive elements keyboard reachable with visible focus, icon-only buttons need labels (`IconButton label=`), color is never the only state indicator, `prefers-reduced-motion` respected, works at 320px width.
+- i18n: all user-facing strings via `useT()`; add a namespace file per feature in `src/lib/i18n/messages/en/<ns>.ts` and the Turkish twin in `tr/<ns>.ts`, then register both in the `index.ts` files (types enforce identical keys). Dates: `useI18n().formatDate/formatRelative` for instants, `formatCalendarDate` for YYYY-MM-DD.
+- Never render user content with `dangerouslySetInnerHTML` (rich text renders through Tiptap/React).
+
 ## Database (packages/db)
 
 - Schema files per domain in `src/schema/*.ts`. Explicit names for constraints/indexes; justify each index in a comment.

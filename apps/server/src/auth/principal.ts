@@ -18,5 +18,7 @@ export interface Principal {
 export const COOKIE_ACCESS = 'nx_at';
 export const COOKIE_REFRESH = 'nx_rt';
 export const COOKIE_CSRF = 'nx_csrf';
+/** Non-authoritative "a session probably exists" hint for page routing. */
+export const COOKIE_SESSION_HINT = 'nx_sess';
 export const CSRF_HEADER = 'x-csrf-token';
 export const API_KEY_PREFIX = 'nxk_';
