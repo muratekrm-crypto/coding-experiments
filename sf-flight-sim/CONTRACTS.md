@@ -1,4 +1,4 @@
-# SF Flight Sim v2 — module contracts
+# SF Flight Sim v3 — module contracts
 
 A polished browser flight simulator over the REAL San Francisco Bay Area: take off from SFO,
 fly under the Golden Gate, over downtown, through Karl the Fog. Quality bar: it should look and
@@ -21,7 +21,8 @@ When unsure about a three r186 API, read `node_modules/three/src/…` — don't 
 - `WORLD_LATLON`/`WORLD_BOUNDS`: lat 37.45–37.96, lon −122.65 – −122.10 (≈ 48.6 km × 56.6 km;
   minZ is the north edge). `HI_LATLON`/`HI_BOUNDS`: high-detail core (SF, Golden Gate, Marin
   Headlands, Alcatraz, Treasure Island, SFO) for 15 m terrain and 10 m imagery.
-- Handy local positions: Golden Gate mid-span ≈ (−8766, −22042); Salesforce Tower ≈ (−1607, −18691);
+- Handy local positions (measured on real data): Golden Gate deck centreline at z = −22042 is x ≈ −8791
+  (deck runs (−8610, −20732) → (−8986, −23421), axis ≈ 352°); Salesforce Tower ≈ (−1583, −18699);
   SFO 28R threshold ≈ (1930, 862).
 - **Aircraft body frame (physics AND 3D models): nose → −Z, up → +Y, right wing → +X.**
   `state.quaternion` rotates body → world; `state.position` is the CG.
@@ -242,7 +243,7 @@ input/select/textarea. Clear held keys on window blur.
 - Screenshots: `node tools/shot.mjs "<url with manual=1>" shots/<name>.png [--eval js] [--advance s] [--frames n]`,
   then LOOK at the PNG with the Read tool. Headless WebGL is software-rendered (SwiftShader, ~0.2–2 fps
   for the full scene) — never judge FPS by it; judge `renderer.info` calls/triangles.
-- CPU etiquette (11 agents share 4 cores): 960×540 captures, manual mode, one browser at a time,
+- CPU etiquette (~12 agents share 4 cores): 960×540 captures, manual mode, one browser at a time,
   kill your dev server / browsers when done. `shots/` is gitignored.
 - Unit tests: Vitest, `*.test.js` next to the code; `npx vitest run <path>`.
 
@@ -252,6 +253,31 @@ input/select/textarea. Clear held keys on window blur.
   `vite.config.js`, `tools/*.mjs`, this file) belongs to the integrator — ask in your report.
 - Never run `git commit/push/checkout/stash/reset`; the integrator commits.
 - Don't look at earlier versions of this project in git history: this is a from-scratch build.
+  Raw downloaded SOURCE data cached in `sf-flight-sim/.cache/` (terrain tiles, Overture row groups,
+  Sentinel-2 / WorldCover windows) may be reused to save bandwidth — but write your own pipeline code.
+- You run inside an orchestrated workflow: you cannot message other agents. Coordinate through the
+  contract and the filesystem (poll for files other agents produce; code defensively against missing ones).
+- Node-side tools (pipelines, planners, tests) may only use other subsystems' PUBLIC exports.
 - Code style: clear modules, JSDoc on public APIs, comments where the "why" isn't obvious.
 - Final report (≤ 400 words): files, public API, verification done (tests + screenshots you looked at),
   perf numbers, known issues, requests for other agents/integrator.
+
+## Requirements learned from earlier QA rounds (must hold in v3)
+
+- **Karl the Fog calibration (settings.fog):** default 0.35 ("Sis kıyıda") = fog only on the Pacific side
+  (offshore bank, Ocean Beach, Lands End, western edge of the Sunset/Richmond, a tongue into the Golden Gate
+  strait west of the bridge); the Bay, downtown, SFO and the East Bay stay clear (visibility > 30 km).
+  0.6 = pours through the Gate under the deck (towers out), covers Sunset/Richmond/Presidio, reaches Alcatraz.
+  0.85–1 = blanket over SF and the central Bay with towers (GG, Sutro, downtown) poking through; SFO clear.
+  Inside fog = luminous neutral grey (soft peach tint only on the tops at sunset), never brown/pink murk.
+- **Night look:** deep blue sky, dark water, city/airport/bridge lights glowing — not an over-exposed golden wash.
+- **HUD:** approach (ILS/RNAV) guidance only when within ~12 NM of a threshold, within ±35° of the final course
+  (ground track), inside ~±15° of the extended centreline and below ~6000 ft (or a landing mission targets it).
+  Desktop HUD covers ≤ ~18 % of the screen; in cockpit view the 3D instrument panel must stay uncovered.
+- **Realism:** no "retard" callout on the 737 (Airbus-only); fictional airline names/liveries only; the Hornet is
+  named "F/A-18 Hornet" (a Blue-Angels-STYLE scheme may be described, never branded as the Blue Angels).
+- **Light sprites** (runway, street, aircraft) never become big blobs up close and are subtle in daylight.
+- **Ground handling:** with flight assist on, a throttle+pitch-only take-off stays within ±15 m of the centreline
+  in an 8 kt crosswind; a rotation tail scrape is not a crash.
+- **Stability:** no console errors; no growth of GPU resources/JS heap across repeated aircraft/spawn changes;
+  `init` resolves fast; everything works in the artifact build (`npm run build:artifact`).
