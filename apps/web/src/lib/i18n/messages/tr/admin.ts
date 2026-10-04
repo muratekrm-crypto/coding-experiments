@@ -614,15 +614,17 @@ export default {
       automation: 'Otomasyonlar',
     },
     typeDescriptions: {
-      assignment: 'Size bir iş kaydı atandığında.',
-      mention: 'Biri sizden @bahsettiğinde.',
-      comment: 'Takip ettiğiniz iş kayıtlarına yeni yorumlar.',
-      projectUpdate: 'Dahil olduğunuz projelerde paylaşılan güncellemeler.',
-      invite: 'Bir takıma, projeye veya kanala eklendiğinizde.',
-      statusChange: 'Takip ettiğiniz iş kayıtlarının durumu değiştiğinde.',
-      dependencyChange: 'İş kayıtlarınızı engelleyen kayıtlar değiştiğinde.',
-      threadReply: 'Katıldığınız sohbet konularındaki yanıtlar.',
-      automation: 'Otomasyon kurallarının gönderdiği bildirimler.',
+      assignment: 'Başka biri size bir iş kaydı atadığında (oluşturulurken veya sonradan).',
+      mention: 'Biri bir yorumda, sohbet mesajında veya belgede sizden @bahsettiğinde.',
+      comment: 'Biri izlediğiniz bir iş kaydına yorum yaptığında (yorum sizden bahsetmiyorsa).',
+      projectUpdate: 'Biri lideri veya üyesi olduğunuz bir projede güncelleme paylaştığında.',
+      invite: 'Davet ettiğiniz biri organizasyona katıldığında.',
+      statusChange: 'İzlediğiniz bir iş kaydı başka bir duruma geçtiğinde.',
+      dependencyChange:
+        'İzlediğiniz bir iş kaydına bir ilişki (engelliyor, engelleniyor, ilişkili, kopyası) eklendiğinde veya kaldırıldığında.',
+      threadReply:
+        'Başlattığınız veya yanıtladığınız bir sohbet konusuna biri yanıt verdiğinde (yanıt sizden bahsetmiyorsa).',
+      automation: 'Bir otomasyon kuralı size bildirim gönderdiğinde.',
     },
   },
 } satisfies Messages<typeof en>;
