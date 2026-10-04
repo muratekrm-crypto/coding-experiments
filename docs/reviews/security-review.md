@@ -164,14 +164,23 @@ and revisit when drizzle-kit drops `@esbuild-kit` and tsup moves to esbuild ≥ 
   object storage driver which does not exist yet).
 - Mutation testing of the policy and a live run against production-like `docker compose`.
 
-## 7. Validation (this branch, after merging `claude/sharp-dijkstra-z1bt5r`)
+## 7. Validation (this branch, after merging `claude/sharp-dijkstra-z1bt5r` @ e70ebd9)
 
-See the final report of this review for the exact commands and counts; summary:
-security scanners and regression suite pass; `values.test.ts` / `env.test.ts` unit suites pass;
-web `navigation.test.ts` passes. Regression tests were confirmed to fail before the fix for
-SR-01 (Node repro of the normalization), SR-05 (old regex timed at ~185 ms per 10 000-digit
-cell vs. the 50 ms budget), SR-07 (the concealed scanner reported
-`DELETE /views/{viewId} → 403 reveals the resource exists`) and SR-11 (the read-only key scan
-listed 11 successful writes); for the other findings the failing pre-fix behaviour follows
-directly from the code paths quoted in §3 (re-running the new tests on c2c326e is a cheap
-independent confirmation).
+- `pnpm --filter @nexus/server|@nexus/shared|@nexus/web typecheck`: clean.
+- ESLint (`--max-warnings=0`) and Prettier on every touched file: clean.
+- `cd packages/shared && npx vitest run`: 7 files, 1032 tests passed.
+- `cd apps/server && npx vitest run` (unit + integration): 1461 tests, 1460 passed; the one
+  failure was `test/graphql/schema.test.ts` because the committed SDL lacked the new
+  `Issue.milestone` description — regenerated with `graphql:schema`, then that file plus the
+  whole `test/security` folder re-run: 7 files, 48 tests passed.
+- `cd apps/web && npx vitest run`: 838 tests, 837 passed; the failure was a 5 s timeout of
+  `issue-detail/__tests__/issue-page.test.tsx` while the server suite ran in parallel — it
+  passes when re-run (unrelated to this review).
+- Regression tests were confirmed to fail before the fix for SR-01 (Node repro of the
+  normalization), SR-05 (old regex timed at ~185 ms per 10 000-digit cell vs. the 50 ms
+  budget), SR-07 (the concealed scanner reported `DELETE /views/{viewId} → 403 reveals the
+resource exists`) and SR-11 (the read-only key scan listed 11 successful writes). For the
+  other findings the failing pre-fix behaviour follows from the code paths quoted in §3;
+  re-running `test/security/review-regressions.test.ts` on c2c326e is a cheap independent
+  confirmation (not done here: temporarily reverting the fixes in this worktree was refused by
+  the session's permission policy).
