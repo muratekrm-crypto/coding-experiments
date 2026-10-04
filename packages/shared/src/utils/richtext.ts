@@ -119,6 +119,10 @@ const MARK_ATTRS: Record<string, Record<string, AttrSanitizer> | null> = {
   link: { href: safeUrl },
 };
 
+/** Allow-listed node / mark type names (editor schemas must use exactly these names). */
+export const RICH_TEXT_NODE_TYPES: readonly string[] = Object.freeze(Object.keys(NODE_ATTRS));
+export const RICH_TEXT_MARK_TYPES: readonly string[] = Object.freeze(Object.keys(MARK_ATTRS));
+
 /** Nodes whose required attributes make them meaningless when the attribute is invalid. */
 const REQUIRED_ATTRS: Record<string, string> = { mention: 'id', image: 'src' };
 

@@ -59,7 +59,11 @@ export type AuditAction =
   | 'automation.deleted'
   | 'project.deleted'
   | 'channel.archived'
-  | 'document.deleted';
+  | 'document.deleted'
+  | 'space.visibility_changed'
+  | 'space.member_added'
+  | 'space.member_removed'
+  | 'space.archived';
 
 export interface AuditInput {
   organizationId: string | null;
