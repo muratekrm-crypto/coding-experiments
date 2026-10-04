@@ -358,7 +358,6 @@ function MilestoneRow({
           <RenameInput name={m.name} onDone={onRenamed} />
         ) : (
           <span className={cn('truncate text-sm', done && 'text-fg-muted line-through')}>
-            <span className="sr-only">{`${index + 1}/${count} `}</span>
             {m.name}
             {done ? (
               <span className="sr-only">, {t('projects.milestones.completedBadge')}</span>

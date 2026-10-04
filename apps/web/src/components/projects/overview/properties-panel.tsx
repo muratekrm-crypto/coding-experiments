@@ -57,7 +57,7 @@ export function PropertiesPanel() {
   const NONE = '__none__';
 
   return (
-    <section aria-labelledby="project-properties" className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <h2 id="project-properties" className="text-sm font-semibold">
         {t('projects.overview.properties')}
       </h2>
@@ -236,6 +236,6 @@ export function PropertiesPanel() {
           />
         ) : null}
       </Property>
-    </section>
+    </div>
   );
 }

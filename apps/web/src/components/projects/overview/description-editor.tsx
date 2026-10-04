@@ -11,6 +11,11 @@ export const DESCRIPTION_SAVE_DELAY = 800;
 
 type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 
+/** Structural equality of two rich text documents (null = no description). */
+export function sameDoc(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+}
+
 /**
  * Project description: rich text saved automatically (debounced) while typing, and flushed
  * immediately on blur or when leaving the page. Remote changes apply while the editor is not
@@ -23,6 +28,7 @@ export function DescriptionEditor() {
   const [state, setState] = useState<SaveState>('idle');
   const pending = useRef<RichTextDoc | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touched = useRef(false);
   const updateRef = useRef(update);
 
   const flush = () => {
@@ -55,13 +61,21 @@ export function DescriptionEditor() {
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    // Edits count only once the user focused the editor: extensions may normalize the stored
+    // document on mount (an update event nobody typed), which must not trigger a save.
+    <div
+      className="flex flex-col gap-1"
+      onFocusCapture={() => {
+        touched.current = true;
+      }}
+    >
       <RichTextEditor
         value={project.description as RichTextDoc | null}
         orgId={org.organizationId}
         ariaLabel={t('projects.overview.descriptionLabel')}
         placeholder={t('projects.overview.descriptionPlaceholder')}
         onChange={(doc) => {
+          if (!touched.current || sameDoc(doc, project.description)) return;
           pending.current = doc;
           setState('pending');
           if (timer.current) clearTimeout(timer.current);

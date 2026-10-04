@@ -207,7 +207,13 @@ export function ProjectsTimeline({
               className="flex-1"
             />
           ) : null}
-          <div id={tableId} className={showTable ? 'min-h-0 flex-1 overflow-auto' : 'sr-only'}>
+          <div
+            id={tableId}
+            tabIndex={showTable ? 0 : undefined}
+            role={showTable ? 'region' : undefined}
+            aria-label={showTable ? t('projects.timeline.label') : undefined}
+            className={showTable ? 'min-h-0 flex-1 overflow-auto' : 'sr-only'}
+          >
             <table className="w-full text-left text-sm">
               <caption className="sr-only">
                 {t('projects.timeline.table.caption', {

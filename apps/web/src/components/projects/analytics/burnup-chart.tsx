@@ -222,7 +222,14 @@ export function BurnupChart({ points }: { points: readonly BurnupPoint[] }) {
           </div>
         ) : null}
       </div>
-      <div id={tableId} className={showTable ? 'min-h-0 flex-1 overflow-auto' : 'sr-only'}>
+      <div
+        id={tableId}
+        // A scrollable region must be reachable by keyboard.
+        tabIndex={showTable ? 0 : undefined}
+        role={showTable ? 'region' : undefined}
+        aria-label={showTable ? t('projects.analytics.burnup') : undefined}
+        className={showTable ? 'min-h-0 flex-1 overflow-auto' : 'sr-only'}
+      >
         <table className="w-full text-left text-xs">
           <caption className="sr-only">{t('projects.analytics.burnup')}</caption>
           <thead>

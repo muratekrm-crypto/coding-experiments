@@ -34,7 +34,7 @@ export function ProjectOverview() {
           <DependenciesPanel />
         </div>
         <aside
-          aria-label={t('projects.overview.properties')}
+          aria-labelledby="project-properties"
           className="flex min-w-0 flex-col gap-4 lg:border-l lg:border-border lg:pl-6"
         >
           <PropertiesPanel />

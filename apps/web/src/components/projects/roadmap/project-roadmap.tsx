@@ -206,7 +206,13 @@ export function ProjectRoadmap() {
           />
         ) : null}
         {scheduled.length ? (
-          <div id={tableId} className={showTable ? 'overflow-x-auto' : 'sr-only'}>
+          <div
+            id={tableId}
+            tabIndex={showTable ? 0 : undefined}
+            role={showTable ? 'region' : undefined}
+            aria-label={showTable ? t('projects.roadmap.tableCaption') : undefined}
+            className={showTable ? 'overflow-x-auto' : 'sr-only'}
+          >
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{t('projects.roadmap.tableCaption')}</caption>
               <thead>

@@ -39,6 +39,8 @@ export interface ProjectContextValue {
   canEdit: boolean;
   /** Owner/admin, project lead or creator (delete, moderate updates). */
   canAdminister: boolean;
+  /** May archive / unarchive (update rights, also while archived). */
+  canArchive: boolean;
   update: (patch: ProjectPatch) => Promise<unknown>;
 }
 
@@ -125,7 +127,7 @@ function ProjectNotFound() {
 
 function LoadedShell({ project, children }: { project: ProjectDetail; children: ReactNode }) {
   const t = useT();
-  const { org } = useOrg();
+  const { org, can } = useOrg();
   const pathname = usePathname();
   const members = useMembers();
   const mutation = useUpdateProject(project.id, members.data);
@@ -138,6 +140,18 @@ function LoadedShell({ project, children }: { project: ProjectDetail; children: 
     project,
     canEdit: project.permissions.canUpdate && !archived,
     canAdminister: project.permissions.canDelete,
+    // `permissions.canUpdate` is false for archived projects (read-only), but restoring them
+    // needs update rights: the viewer can read this project, so their role decides.
+    canArchive:
+      project.permissions.canUpdate ||
+      (archived &&
+        can('update', {
+          kind: 'project',
+          teams: [],
+          isMember: true,
+          isLead: false,
+          isCreator: false,
+        })),
     update: (patch) => mutation.mutateAsync(patch).catch(() => undefined),
   };
 
@@ -178,7 +192,7 @@ function LoadedShell({ project, children }: { project: ProjectDetail; children: 
 
 function ArchivedBanner() {
   const t = useT();
-  const { project } = useCurrentProject();
+  const { project, canArchive } = useCurrentProject();
   const archive = useArchiveProject(project.id);
   return (
     <div
@@ -187,7 +201,7 @@ function ArchivedBanner() {
     >
       <Archive className="h-4 w-4" aria-hidden="true" />
       <span className="flex-1">{t('projects.header.archivedBanner')}</span>
-      {project.permissions.canUpdate ? (
+      {canArchive ? (
         <Button
           size="sm"
           variant="outline"
@@ -354,7 +368,7 @@ function ProjectActions() {
   const t = useT();
   const router = useRouter();
   const { org } = useOrg();
-  const { project, canAdminister } = useCurrentProject();
+  const { project, canAdminister, canArchive } = useCurrentProject();
   const archive = useArchiveProject(project.id);
   const remove = useDeleteProject(project.id);
   const [confirming, setConfirming] = useState(false);
@@ -389,7 +403,7 @@ function ProjectActions() {
           <MenuItem icon={<Link2 className="h-4 w-4" />} onSelect={() => void copyLink()}>
             {t('projects.header.copyLink')}
           </MenuItem>
-          {project.permissions.canUpdate ? (
+          {canArchive ? (
             <MenuItem
               icon={
                 archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />
