@@ -268,7 +268,15 @@ API keys are additionally limited by their scopes.
 
 - **Owner/Admin** can see private teams and private document spaces (organization administration) but
   **not** private channels or direct messages they are not part of.
-- **Guests** only see teams, spaces and channels they were explicitly added to, and cannot browse the
-  member directory or org-wide (team-less) projects.
-- **Viewers** are read-only: no create/update/delete, no comments, no chat posts.
+- **Guests** only see teams, spaces and channels they were explicitly added to (and projects of
+  those teams or that they are a member of); they cannot see org-wide (team-less) projects or join
+  public teams, spaces and channels. Where they belong they contribute like members (issues,
+  comments, documents, messages) and they can start direct messages, but they cannot create teams,
+  projects, spaces, channels, dashboards, saved views or API keys. They can list the member
+  directory, with other members’ email addresses hidden.
+- **Viewers** are read-only for shared work: they cannot create, edit or delete issues, comments,
+  documents, projects, teams, spaces or channels, and cannot post, react or start direct messages in
+  chat. They read what members can read (public teams, spaces and channels, org-wide projects), may
+  join public teams, spaces and channels, and may create, share and manage their **own** dashboards
+  and saved views. Other members’ email addresses are hidden from them in the member directory.
 - Archived teams/spaces/channels are read-only for everyone; managers can unarchive.

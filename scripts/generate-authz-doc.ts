@@ -4,7 +4,13 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { AUTHZ_MATRIX, MATRIX_ROLES, can, roleLabel } from '../packages/shared/src/authz';
+import {
+  AUTHZ_MATRIX,
+  AUTHZ_NOTES,
+  MATRIX_ROLES,
+  can,
+  roleLabel,
+} from '../packages/shared/src/authz';
 
 const out: string[] = [
   '# Authorization matrix',
@@ -36,16 +42,16 @@ for (const resource of resources) {
   }
   out.push('');
 }
-out.push(
-  '## Notes',
-  '',
-  '- **Owner/Admin** can see private teams and private document spaces (organization administration) but',
-  '  **not** private channels or direct messages they are not part of.',
-  '- **Guests** only see teams, spaces and channels they were explicitly added to, and cannot browse the',
-  '  member directory or org-wide (team-less) projects.',
-  '- **Viewers** are read-only: no create/update/delete, no comments, no chat posts.',
-  '- Archived teams/spaces/channels are read-only for everyone; managers can unarchive.',
-  '',
-);
+out.push('## Notes', '');
+for (const note of AUTHZ_NOTES) {
+  for (const [role, action, resource, expected] of note.claims) {
+    if (can({ userId: 'u', role }, action, resource).allowed !== expected)
+      throw new Error(
+        `Note contradicts the policy (${role} ${action} ${resource.kind}): ${note.text[0]}`,
+      );
+  }
+  out.push(...note.text);
+}
+out.push('');
 writeFileSync(path.resolve(import.meta.dirname, '../docs/authorization-matrix.md'), out.join('\n'));
 console.log(`wrote ${AUTHZ_MATRIX.length} scenarios`);
