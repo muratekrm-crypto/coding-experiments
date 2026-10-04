@@ -287,6 +287,7 @@ function SpaceDanger({ space }: { space: Space }) {
         body={t('docs.space.archiveHelp')}
         confirmLabel={t('docs.space.archive')}
         confirmText={space.name}
+        destructive={false}
         pending={action.isPending}
         onConfirm={() =>
           action.mutate('archive', {
