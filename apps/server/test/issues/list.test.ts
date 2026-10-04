@@ -258,6 +258,29 @@ describe('calendar', () => {
     expect(teamOnly.data.map((i) => keyOf(i.id))).toEqual(['i', 'g']);
   });
 
+  it('filters by project (project calendar tab)', async () => {
+    const inProject = await createIssue(t, f.orgId, f.member, {
+      teamId: team.id,
+      title: 'Project due',
+      dueDate: '2027-07-07',
+      projectId: project.id,
+    });
+    const outside = await createIssue(t, f.orgId, f.member, {
+      teamId: team.id,
+      title: 'Not in project',
+      dueDate: '2027-07-08',
+    });
+    const all = issuesContract.calendarResponse.parse(
+      (await cal('from=2027-07-01&to=2027-07-31')).json(),
+    );
+    expect(all.data.map((i) => i.id)).toEqual([inProject.id, outside.id]);
+    const scoped = issuesContract.calendarResponse.parse(
+      (await cal(`from=2027-07-01&to=2027-07-31&projectId=${project.id}`)).json(),
+    );
+    expect(scoped.data.map((i) => i.id)).toEqual([inProject.id]);
+    expectError(await cal('from=2027-07-01&to=2027-07-31&projectId=nope'), 400);
+  });
+
   it('validates the range', async () => {
     expectError(await cal('from=2026-03-31&to=2026-03-01'), 400);
     expectError(await cal('from=2026-01-01&to=2027-06-01'), 400);

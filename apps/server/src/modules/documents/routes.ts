@@ -271,7 +271,7 @@ export const documentsRoutes: AnyRoute[] = [
     method: 'PATCH',
     url: '/api/v1/orgs/:orgId/documents/:documentId',
     tags: DOCS,
-    summary: 'Update page metadata (title, icon, cover)',
+    summary: 'Update page metadata (title, icon, cover, linked project)',
     auth: 'required',
     org: true,
     params: c.documentParams,
@@ -280,6 +280,20 @@ export const documentsRoutes: AnyRoute[] = [
     handler: async ({ ctx, org, actor, params, body }) => ({
       data: await docs.updateDocument(ctx, org, actor, params.documentId, body),
     }),
+  }),
+
+  defineRoute({
+    method: 'GET',
+    url: '/api/v1/orgs/:orgId/projects/:projectId/documents',
+    tags: DOCS,
+    summary: 'Pages linked to a project (in spaces you can read), most recently updated first',
+    auth: 'required',
+    org: true,
+    params: c.projectDocumentsParams,
+    query: c.listProjectDocumentsQuery,
+    response: { 200: pageOf(c.documentSummarySchema) },
+    handler: async ({ ctx, org, params, query }) =>
+      docs.listProjectDocuments(ctx, org, params.projectId, query),
   }),
 
   defineRoute({

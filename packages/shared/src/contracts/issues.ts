@@ -251,6 +251,7 @@ export const calendarQuery = z
     to: dateOnlySchema,
     teamId: uuidSchema.optional(),
     assigneeId: meOrUuid.optional(),
+    projectId: uuidSchema.optional(),
   })
   .refine((v) => compareDateOnly(v.from, v.to) <= 0, {
     message: 'from must not be after to',

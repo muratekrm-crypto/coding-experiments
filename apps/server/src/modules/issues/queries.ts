@@ -371,7 +371,12 @@ export async function calendarIssues(
   if (teamIds.length === 0) return { data: [], truncated: false };
   const conds = filterConditions(
     org,
-    { dueFrom: query.from, dueTo: query.to, assigneeId: query.assigneeId },
+    {
+      dueFrom: query.from,
+      dueTo: query.to,
+      assigneeId: query.assigneeId,
+      projectId: query.projectId,
+    },
     teamIds,
   );
   const rows = await ctx.db
