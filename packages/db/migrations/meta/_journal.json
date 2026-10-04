@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1791099804145,
-      "tag": "0008_organizations_invitations_email_idx",
+      "when": 1791100384070,
+      "tag": "0008_issues_identifier_aliases",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1791102273579,
+      "tag": "0009_organizations_invitations_email_idx",
       "breakpoints": true
     }
   ]

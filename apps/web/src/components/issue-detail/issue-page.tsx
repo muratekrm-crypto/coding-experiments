@@ -127,6 +127,12 @@ function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => vo
   const router = useRouter();
   const { org } = useOrg();
   const orgId = org.organizationId;
+  // Opened through a former identifier (renamed team, moved issue) or the uuid: show the
+  // current identifier in the address bar.
+  useEffect(() => {
+    if (issue.identifier.toLowerCase() !== routeIdentifier.toLowerCase())
+      router.replace(orgUrl(org.slug, orgRoutes.issue(issue.identifier)) + window.location.hash);
+  }, [issue.identifier, routeIdentifier, org.slug, router]);
   useRealtimeRoom(formatRoom('issue', issue.id), (event: RealtimeEvent) => {
     const data = (event.data ?? {}) as IssueRoomData;
     switch (event.type) {

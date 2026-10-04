@@ -179,6 +179,13 @@ describe('IssuePage', { timeout: 30_000 }, () => {
     );
   });
 
+  it('opened through a former identifier, the address bar shows the current one', async () => {
+    routeGet(detail({ identifier: 'CORE-7' }));
+    renderPage(); // route: ENG-1 (the team was renamed / the issue moved)
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    await waitFor(() => expect(m.replace).toHaveBeenCalledWith('/acme/issue/CORE-7'));
+  });
+
   it('renders the issue: one h1, breadcrumbs, labelled properties, sections', async () => {
     routeGet(detail());
     renderPage();
