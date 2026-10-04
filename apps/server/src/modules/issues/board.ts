@@ -5,7 +5,7 @@ import { inTransaction, type AppContext } from '../../context';
 import { recordActivity } from '../../events/activity';
 import { emit } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
-import { authorize, loadIssue } from '../../authz/resources';
+import { authorize, loadIssue, issueColumns } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 import { loadSnapshot, snapshotOf, toIssueDto } from './dto';
@@ -103,7 +103,7 @@ export async function moveIssue(
       ),
     ];
     const locked = await tx
-      .select()
+      .select(issueColumns)
       .from(schema.issues)
       .where(and(eq(schema.issues.organizationId, org.id), inArray(schema.issues.id, ids)))
       .orderBy(asc(schema.issues.id))
