@@ -1,7 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apiClient, createTestApp, type TestApp } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
-import { createIssue, createLabel, createProject, defaultTeam, issuesUrl, type TeamFixture } from '../issues/helpers';
+import {
+  createIssue,
+  createLabel,
+  createProject,
+  defaultTeam,
+  issuesUrl,
+  type TeamFixture,
+} from '../issues/helpers';
 import { expectError, gql, ok } from './helpers';
 
 /**
@@ -22,11 +29,17 @@ const doc = (text: string) => ({
 
 beforeAll(async () => {
   t = await createTestApp();
-  [a, b] = await Promise.all([createOrgFixture(t, 'GQL Tenant A'), createOrgFixture(t, 'GQL Tenant B')]);
+  [a, b] = await Promise.all([
+    createOrgFixture(t, 'GQL Tenant A'),
+    createOrgFixture(t, 'GQL Tenant B'),
+  ]);
   teamA = await defaultTeam(t, a);
   const teamB = await defaultTeam(t, b);
   const api = apiClient(t.app);
-  const issue = await createIssue(t, b.orgId, b.owner, { teamId: teamB.id, title: 'B secret issue' });
+  const issue = await createIssue(t, b.orgId, b.owner, {
+    teamId: teamB.id,
+    title: 'B secret issue',
+  });
   foreign.issue = issue.id;
   foreign.identifier = issue.identifier;
   foreign.project = (await createProject(t, b.orgId, { teamIds: [teamB.id] })).id;
@@ -57,9 +70,10 @@ describe('cross-tenant ids', () => {
       const res = await gql(t, a.owner, inA(field), { org: a.orgId, id });
       const err = expectError(res, 'NOT_FOUND');
       // Nullable fields become null; non-null connections null their parent (GraphQL rules).
-      expect([{ organization: null }, { organization: { [field.split('(')[0]!]: null } }]).toContainEqual(
-        res.data,
-      );
+      expect([
+        { organization: null },
+        { organization: { [field.split('(')[0]!]: null } },
+      ]).toContainEqual(res.data);
       expect(err.extensions.status).toBe(404);
     }
     // Identifiers are resolved inside the org only (B's team key does not exist in A).
@@ -102,7 +116,10 @@ describe('cross-tenant ids', () => {
         'mutation($org: ID!, $id: ID!) { updateIssue(orgId: $org, id: $id, input: { title: "pwned" }) { id } }',
         { id: foreign.issue },
       ],
-      ['mutation($org: ID!, $id: ID!) { archiveIssue(orgId: $org, id: $id) { id } }', { id: foreign.issue }],
+      [
+        'mutation($org: ID!, $id: ID!) { archiveIssue(orgId: $org, id: $id) { id } }',
+        { id: foreign.issue },
+      ],
       [
         'mutation($org: ID!, $id: ID!) { createComment(orgId: $org, issueId: $id, input: { body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x" }] }] } }) { id } }',
         { id: foreign.issue },
@@ -111,16 +128,25 @@ describe('cross-tenant ids', () => {
         'mutation($org: ID!, $id: ID!) { updateComment(orgId: $org, id: $id, input: { body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "x" }] }] } }) { id } }',
         { id: foreign.comment },
       ],
-      ['mutation($org: ID!, $id: ID!) { deleteComment(orgId: $org, id: $id) { id } }', { id: foreign.comment }],
+      [
+        'mutation($org: ID!, $id: ID!) { deleteComment(orgId: $org, id: $id) { id } }',
+        { id: foreign.comment },
+      ],
     ];
     for (const [query, vars] of mutations) {
       const res = await gql(t, a.owner, query, { org: a.orgId, ...vars });
       expectError(res, 'NOT_FOUND');
     }
-    const issue = await apiClient(t.app).as(b.owner).get(`${issuesUrl(b.orgId)}/${foreign.issue}`);
+    const issue = await apiClient(t.app)
+      .as(b.owner)
+      .get(`${issuesUrl(b.orgId)}/${foreign.issue}`);
     expect(issue.json().data).toMatchObject({ title: 'B secret issue', archivedAt: null });
-    const comments = await apiClient(t.app).as(b.owner).get(`${issuesUrl(b.orgId)}/${foreign.issue}/comments`);
-    expect(comments.json().data.map((c: { bodyText: string }) => c.bodyText)).toEqual(['B comment']);
+    const comments = await apiClient(t.app)
+      .as(b.owner)
+      .get(`${issuesUrl(b.orgId)}/${foreign.issue}/comments`);
+    expect(comments.json().data.map((c: { bodyText: string }) => c.bodyText)).toEqual([
+      'B comment',
+    ]);
   });
 
   it('B references in A inputs are rejected like REST (no cross-tenant links)', async () => {
@@ -142,7 +168,10 @@ describe('cross-tenant ids', () => {
   });
 
   it('members of A cannot address organization B at all', async () => {
-    const res = await gql(t, a.member, inA('issue(id: $id) { id }'), { org: b.orgId, id: foreign.issue });
+    const res = await gql(t, a.member, inA('issue(id: $id) { id }'), {
+      org: b.orgId,
+      id: foreign.issue,
+    });
     expectError(res, 'NOT_FOUND');
     const mutation = await gql(
       t,

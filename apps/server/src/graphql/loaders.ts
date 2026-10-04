@@ -159,18 +159,28 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
   );
 
   /** The caller's role in each team (null when not a member). */
-  const teamRole = byKey<TeamRole | null>(async (ids) => {
-    const tm = schema.teamMembers;
-    const rows = await db
-      .select({ teamId: tm.teamId, role: tm.role })
-      .from(tm)
-      .where(
-        and(eq(tm.organizationId, orgId), eq(tm.userId, org.subject.userId), inArray(tm.teamId, ids)),
-      );
-    return new Map(rows.map((r) => [r.teamId, r.role]));
-  }, () => null);
+  const teamRole = byKey<TeamRole | null>(
+    async (ids) => {
+      const tm = schema.teamMembers;
+      const rows = await db
+        .select({ teamId: tm.teamId, role: tm.role })
+        .from(tm)
+        .where(
+          and(
+            eq(tm.organizationId, orgId),
+            eq(tm.userId, org.subject.userId),
+            inArray(tm.teamId, ids),
+          ),
+        );
+      return new Map(rows.map((r) => [r.teamId, r.role]));
+    },
+    () => null,
+  );
 
-  const teamMemberCount = byKey((ids) => memberCounts(db, orgId, ids), () => 0);
+  const teamMemberCount = byKey(
+    (ids) => memberCounts(db, orgId, ids),
+    () => 0,
+  );
   const teamIssueCounts = byKey((ids) => issueCounts(db, orgId, ids), emptyIssueCounts);
 
   const ws = schema.workflowStates;
@@ -180,14 +190,17 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
       .from(ws)
       .where(and(eq(ws.organizationId, orgId), inArray(ws.id, ids))),
   );
-  const teamStates = byKey<WorkflowStateRow[]>(async (ids) => {
-    const rows = await db
-      .select()
-      .from(ws)
-      .where(and(eq(ws.organizationId, orgId), inArray(ws.teamId, ids)));
-    // Same order as the REST workflow listing (state type group, position, name).
-    return groupBy(sortWorkflowStates(rows), (r) => r.teamId);
-  }, () => []);
+  const teamStates = byKey<WorkflowStateRow[]>(
+    async (ids) => {
+      const rows = await db
+        .select()
+        .from(ws)
+        .where(and(eq(ws.organizationId, orgId), inArray(ws.teamId, ids)));
+      // Same order as the REST workflow listing (state type group, position, name).
+      return groupBy(sortWorkflowStates(rows), (r) => r.teamId);
+    },
+    () => [],
+  );
 
   const l = schema.labels;
   const labelSource = (row: typeof l.$inferSelect): LabelSource => ({
@@ -195,32 +208,38 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
     organizationId: row.organizationId,
   });
   /** Labels usable in each team (org-wide + the team's own), archived included; name order. */
-  const teamLabels = byKey<LabelSource[]>(async (ids) => {
-    const rows = await db
-      .select()
-      .from(l)
-      .where(and(eq(l.organizationId, orgId), or(isNull(l.teamId), inArray(l.teamId, ids))))
-      .orderBy(sql`lower(${l.name})`, asc(l.id));
-    return new Map(
-      ids.map((teamId) => [
-        teamId,
-        rows.filter((r) => r.teamId === null || r.teamId === teamId).map(labelSource),
-      ]),
-    );
-  }, () => []);
+  const teamLabels = byKey<LabelSource[]>(
+    async (ids) => {
+      const rows = await db
+        .select()
+        .from(l)
+        .where(and(eq(l.organizationId, orgId), or(isNull(l.teamId), inArray(l.teamId, ids))))
+        .orderBy(sql`lower(${l.name})`, asc(l.id));
+      return new Map(
+        ids.map((teamId) => [
+          teamId,
+          rows.filter((r) => r.teamId === null || r.teamId === teamId).map(labelSource),
+        ]),
+      );
+    },
+    () => [],
+  );
 
   /** Labels of each issue, name order (same ordering as the REST issue DTO). */
-  const issueLabels = byKey<LabelSource[]>(async (ids) => {
-    const il = schema.issueLabels;
-    const rows = await db
-      .select({ issueId: il.issueId, label: l })
-      .from(il)
-      .innerJoin(l, eq(l.id, il.labelId))
-      .where(and(eq(il.organizationId, orgId), inArray(il.issueId, ids)))
-      .orderBy(sql`lower(${l.name})`, asc(l.id));
-    const grouped = groupBy(rows, (r) => r.issueId);
-    return new Map([...grouped].map(([id, list]) => [id, list.map((r) => labelSource(r.label))]));
-  }, () => []);
+  const issueLabels = byKey<LabelSource[]>(
+    async (ids) => {
+      const il = schema.issueLabels;
+      const rows = await db
+        .select({ issueId: il.issueId, label: l })
+        .from(il)
+        .innerJoin(l, eq(l.id, il.labelId))
+        .where(and(eq(il.organizationId, orgId), inArray(il.issueId, ids)))
+        .orderBy(sql`lower(${l.name})`, asc(l.id));
+      const grouped = groupBy(rows, (r) => r.issueId);
+      return new Map([...grouped].map(([id, list]) => [id, list.map((r) => labelSource(r.label))]));
+    },
+    () => [],
+  );
 
   /** Projects the caller can read (others resolve to null, like a missing row). */
   const project = byId<ProjectRow>(async (ids) => {
@@ -257,14 +276,17 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
       .from(m)
       .where(and(eq(m.organizationId, orgId), inArray(m.id, ids))),
   );
-  const projectMilestones = byKey<MilestoneRow[]>(async (ids) => {
-    const rows = await db
-      .select()
-      .from(m)
-      .where(and(eq(m.organizationId, orgId), inArray(m.projectId, ids)))
-      .orderBy(asc(m.position), asc(m.createdAt), asc(m.id));
-    return groupBy(rows, (r) => r.projectId);
-  }, () => []);
+  const projectMilestones = byKey<MilestoneRow[]>(
+    async (ids) => {
+      const rows = await db
+        .select()
+        .from(m)
+        .where(and(eq(m.organizationId, orgId), inArray(m.projectId, ids)))
+        .orderBy(asc(m.position), asc(m.createdAt), asc(m.id));
+      return groupBy(rows, (r) => r.projectId);
+    },
+    () => [],
+  );
 
   const subIssueCounts = byKey<SubIssueCounts>(
     async (ids) => loadSubIssueCounts(db, orgId, ids, await scope.viewer()),
@@ -272,41 +294,47 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
   );
 
   /** Live (not deleted) comments per issue, replies included. */
-  const commentCount = byKey<number>(async (ids) => {
-    const c = schema.comments;
-    const rows = await db
-      .select({ issueId: c.issueId, n: count() })
-      .from(c)
-      .where(and(eq(c.organizationId, orgId), inArray(c.issueId, ids), isNull(c.deletedAt)))
-      .groupBy(c.issueId);
-    return new Map(rows.flatMap((r) => (r.issueId ? [[r.issueId, Number(r.n)] as const] : [])));
-  }, () => 0);
+  const commentCount = byKey<number>(
+    async (ids) => {
+      const c = schema.comments;
+      const rows = await db
+        .select({ issueId: c.issueId, n: count() })
+        .from(c)
+        .where(and(eq(c.organizationId, orgId), inArray(c.issueId, ids), isNull(c.deletedAt)))
+        .groupBy(c.issueId);
+      return new Map(rows.flatMap((r) => (r.issueId ? [[r.issueId, Number(r.n)] as const] : [])));
+    },
+    () => 0,
+  );
 
   /** Relations of each issue as seen from it (counterpart visibility is checked by resolvers). */
-  const relations = byKey<IssueRelationRef[]>(async (ids) => {
-    const r = schema.issueRelations;
-    const rows = await db
-      .select({ id: r.id, issueId: r.issueId, relatedIssueId: r.relatedIssueId, type: r.type })
-      .from(r)
-      .where(
-        and(
-          eq(r.organizationId, orgId),
-          or(inArray(r.issueId, ids), inArray(r.relatedIssueId, ids)),
-        ),
-      )
-      .orderBy(asc(r.createdAt), asc(r.id));
-    return new Map(
-      ids.map((id) => [
-        id,
-        rows
-          .filter((row) => row.issueId === id || row.relatedIssueId === id)
-          .map((row) => {
-            const view = relationDirection(row, id);
-            return { id: row.id, type: view.direction, otherId: view.otherId };
-          }),
-      ]),
-    );
-  }, () => []);
+  const relations = byKey<IssueRelationRef[]>(
+    async (ids) => {
+      const r = schema.issueRelations;
+      const rows = await db
+        .select({ id: r.id, issueId: r.issueId, relatedIssueId: r.relatedIssueId, type: r.type })
+        .from(r)
+        .where(
+          and(
+            eq(r.organizationId, orgId),
+            or(inArray(r.issueId, ids), inArray(r.relatedIssueId, ids)),
+          ),
+        )
+        .orderBy(asc(r.createdAt), asc(r.id));
+      return new Map(
+        ids.map((id) => [
+          id,
+          rows
+            .filter((row) => row.issueId === id || row.relatedIssueId === id)
+            .map((row) => {
+              const view = relationDirection(row, id);
+              return { id: row.id, type: view.direction, otherId: view.otherId };
+            }),
+        ]),
+      );
+    },
+    () => [],
+  );
 
   /** Nested issue connections (a team's / project's / parent's issues), one query per batch. */
   const issueConnection = new DataLoader<IssueConnectionKey, IssueRowPage, string>(

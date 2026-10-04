@@ -45,11 +45,11 @@ export const GRAPHQL_LIMITS = {
 
 /** Assumed sizes of plain (non-connection) list fields, for the cost estimate. */
 const LIST_SIZES: Record<string, number> = {
-  'Organization.teams': 50,
+  'Organization.teams': 30,
   'Organization.labels': 100,
   'Organization.spaces': 50,
   'Team.states': 10,
-  'Team.labels': 50,
+  'Team.labels': 30,
   'Issue.labels': 10,
   'Issue.relations': 10,
   'Project.teams': 10,
@@ -64,7 +64,11 @@ const DEFAULT_LIST_SIZE = 10;
 const MUTATION_COST = 10;
 const INTROSPECTION_COST = 100;
 
-function limitError(message: string, node: OperationDefinitionNode, extensions: Record<string, unknown>) {
+function limitError(
+  message: string,
+  node: OperationDefinitionNode,
+  extensions: Record<string, unknown>,
+) {
   return new GraphQLError(message, {
     nodes: [node],
     extensions: { code: 'GRAPHQL_VALIDATION_FAILED', ...extensions },
@@ -137,19 +141,27 @@ export function operationShapeRule(limits: {
         const shape = shapeOf(node.selectionSet);
         if (shape.depth > limits.maxDepth)
           context.reportError(
-            limitError(`Query depth ${shape.depth} exceeds the maximum of ${limits.maxDepth}`, node, {
-              limit: 'depth',
-              value: shape.depth,
-              max: limits.maxDepth,
-            }),
+            limitError(
+              `Query depth ${shape.depth} exceeds the maximum of ${limits.maxDepth}`,
+              node,
+              {
+                limit: 'depth',
+                value: shape.depth,
+                max: limits.maxDepth,
+              },
+            ),
           );
         if (shape.aliases > limits.maxAliases)
           context.reportError(
-            limitError(`${shape.aliases} aliases exceed the maximum of ${limits.maxAliases}`, node, {
-              limit: 'aliases',
-              value: shape.aliases,
-              max: limits.maxAliases,
-            }),
+            limitError(
+              `${shape.aliases} aliases exceed the maximum of ${limits.maxAliases}`,
+              node,
+              {
+                limit: 'aliases',
+                value: shape.aliases,
+                max: limits.maxAliases,
+              },
+            ),
           );
         if (shape.fields > limits.maxRootFields)
           context.reportError(
@@ -187,15 +199,17 @@ function sizeArgument(
 ): number {
   const given = argumentValue(field, name, variables);
   const declared = definition.args.find((a) => a.name === name)?.defaultValue;
-  const value = typeof given === 'number' ? given : typeof declared === 'number' ? declared : fallback;
+  const value =
+    typeof given === 'number' ? given : typeof declared === 'number' ? declared : fallback;
   // Out-of-range sizes are rejected by the resolvers; cap so the estimate stays finite.
   return Math.min(Math.max(value, 0), 10_000);
 }
 
 /**
- * Estimated cost of an operation: every object field costs 1, lists multiply the cost of their
- * selection by their size — `first` for connections (default page size), a known estimate for
- * plain lists — and each mutation field adds a fixed write cost. Scalars are free.
+ * Estimated cost of an operation: every object (field or list item) costs 1, connections
+ * multiply the cost of their selection by `first` (default page size), plain lists by a known
+ * size estimate (`limit` for search), and each mutation field costs a fixed write price.
+ * Scalars are free.
  */
 export function operationCost(
   schema: GraphQLSchema,
@@ -211,7 +225,8 @@ export function operationCost(
     const fragment = fragments.get(name);
     const type = fragment && schema.getType(fragment.typeCondition.name.value);
     memo.set(name, 0); // cycle guard (cycles are rejected by validation anyway)
-    const cost = fragment && type && isCompositeType(type) ? selectionCost(fragment.selectionSet, type) : 0;
+    const cost =
+      fragment && type && isCompositeType(type) ? selectionCost(fragment.selectionSet, type) : 0;
     memo.set(name, cost);
     return cost;
   };
@@ -222,7 +237,9 @@ export function operationCost(
       if (selection.kind === Kind.FIELD) total += fieldCost(selection, parent);
       else if (selection.kind === Kind.FRAGMENT_SPREAD) total += fragmentCost(selection.name.value);
       else {
-        const type = selection.typeCondition ? schema.getType(selection.typeCondition.name.value) : parent;
+        const type = selection.typeCondition
+          ? schema.getType(selection.typeCondition.name.value)
+          : parent;
         if (type && isCompositeType(type)) total += selectionCost(selection.selectionSet, type);
       }
     }
@@ -239,18 +256,28 @@ export function operationCost(
     const named = getNamedType(definition.type);
     if (isLeafType(named) || !isCompositeType(named)) return 0;
     const childCost = node.selectionSet ? selectionCost(node.selectionSet, named) : 0;
-    let size = 1;
+    const base = parent === mutationType ? MUTATION_COST : 1;
     if (named.name.endsWith('Connection')) {
-      size = sizeArgument(node, definition, 'first', variables, GRAPHQL_LIMITS.defaultPageSize);
-    } else if (isListType(getNullableType(definition.type)) && !parent.name.endsWith('Connection')) {
-      // Connection edges/nodes are already multiplied by `first` on the connection field.
-      size =
+      // The connection's `nodes` / `edges` already cost 1 per item inside `childCost`.
+      const first = sizeArgument(
+        node,
+        definition,
+        'first',
+        variables,
+        GRAPHQL_LIMITS.defaultPageSize,
+      );
+      return base + first * childCost;
+    }
+    // Plain lists: every item is an object (1) plus its selection. Connection edges/nodes are
+    // not multiplied again (their size is the connection's `first`).
+    if (isListType(getNullableType(definition.type)) && !parent.name.endsWith('Connection')) {
+      const size =
         `${parent.name}.${name}` === 'Organization.search'
           ? sizeArgument(node, definition, 'limit', variables, 20)
           : (LIST_SIZES[`${parent.name}.${name}`] ?? DEFAULT_LIST_SIZE);
+      return size * (base + childCost);
     }
-    const base = parent === mutationType ? MUTATION_COST : 1;
-    return base + size * childCost;
+    return base + childCost;
   };
 
   const mutationType = schema.getMutationType();

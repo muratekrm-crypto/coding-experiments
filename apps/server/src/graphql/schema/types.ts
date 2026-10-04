@@ -1,4 +1,11 @@
-import { GraphQLBoolean, GraphQLID, GraphQLInt, GraphQLList, GraphQLObjectType, GraphQLString } from 'graphql';
+import {
+  GraphQLBoolean,
+  GraphQLID,
+  GraphQLInt,
+  GraphQLList,
+  GraphQLObjectType,
+  GraphQLString,
+} from 'graphql';
 import { and, eq } from 'drizzle-orm';
 import { encodeCursor, formatIssueIdentifier, orgRoutes, orgUrl } from '@nexus/shared';
 import {
@@ -15,7 +22,14 @@ import {
   type User,
 } from '@nexus/shared/contracts';
 import { schema } from '@nexus/db';
-import { authorize, loadIssue, loadTeam, type IssueRow, type ProjectRow, type TeamRow } from '../../authz/resources';
+import {
+  authorize,
+  loadIssue,
+  loadTeam,
+  type IssueRow,
+  type ProjectRow,
+  type TeamRow,
+} from '../../authz/resources';
 import { NotFoundError } from '../../lib/errors';
 import { RATE_LIMITS } from '../../lib/rate-limit';
 import { getDocument, listChildren } from '../../modules/documents/service';
@@ -252,16 +266,18 @@ export const MembershipType: ObjectType<MembershipSummary> = new GraphQLObjectTy
   },
 });
 
-export const ViewerType: ObjectType<ViewerSource> = new GraphQLObjectType<ViewerSource, GqlContext>({
-  name: 'Viewer',
-  fields: () => {
-    const f = fieldsOf<ViewerSource>();
-    return {
-      user: f.object(CurrentUserType, (v) => v.user),
-      memberships: f.list(MembershipType, (v) => v.memberships),
-    };
+export const ViewerType: ObjectType<ViewerSource> = new GraphQLObjectType<ViewerSource, GqlContext>(
+  {
+    name: 'Viewer',
+    fields: () => {
+      const f = fieldsOf<ViewerSource>();
+      return {
+        user: f.object(CurrentUserType, (v) => v.user),
+        memberships: f.list(MembershipType, (v) => v.memberships),
+      };
+    },
   },
-});
+);
 
 export const MemberType: ObjectType<Member> = new GraphQLObjectType<Member, GqlContext>({
   name: 'Member',
@@ -357,7 +373,9 @@ export const TeamType: ObjectType<TeamRow> = new GraphQLObjectType<TeamRow, GqlC
         description: "The viewer's role in the team (null when not a member).",
       }),
       memberCount: f.int((t, _a, c) => loadersOf(c, t).teamMemberCount.load(t.id)),
-      issueCounts: f.object(IssueCountsType, (t, _a, c) => loadersOf(c, t).teamIssueCounts.load(t.id)),
+      issueCounts: f.object(IssueCountsType, (t, _a, c) =>
+        loadersOf(c, t).teamIssueCounts.load(t.id),
+      ),
       states: f.list(WorkflowStateObject, (t, _a, c) => loadersOf(c, t).teamStates.load(t.id)),
       labels: f.list(
         LabelType,
@@ -395,7 +413,10 @@ export const ProgressType: ObjectType<Progress> = new GraphQLObjectType<Progress
   },
 });
 
-export const MilestoneType: ObjectType<MilestoneRow> = new GraphQLObjectType<MilestoneRow, GqlContext>({
+export const MilestoneType: ObjectType<MilestoneRow> = new GraphQLObjectType<
+  MilestoneRow,
+  GqlContext
+>({
   name: 'Milestone',
   fields: () => {
     const f = fieldsOf<MilestoneRow>();
@@ -406,9 +427,13 @@ export const MilestoneType: ObjectType<MilestoneRow> = new GraphQLObjectType<Mil
       targetDate: f.nullableDate((m) => m.targetDate),
       completedAt: f.nullableDateTime((m) => m.completedAt),
       progress: f.object(ProgressType, (m, _a, c) => loadersOf(c, m).milestoneProgress.load(m.id)),
-      project: f.nullableObject(ProjectType, (m, _a, c) => loadersOf(c, m).project.load(m.projectId), {
-        description: 'Null when the viewer cannot read the project.',
-      }),
+      project: f.nullableObject(
+        ProjectType,
+        (m, _a, c) => loadersOf(c, m).project.load(m.projectId),
+        {
+          description: 'Null when the viewer cannot read the project.',
+        },
+      ),
     };
   },
 });
@@ -420,7 +445,9 @@ export const ProjectType: ObjectType<ProjectRow> = new GraphQLObjectType<Project
     return {
       id: f.id((p) => p.id),
       name: f.string((p) => p.name),
-      description: f.nullableJson((p) => p.description, { description: 'Rich text (ProseMirror JSON).' }),
+      description: f.nullableJson((p) => p.description, {
+        description: 'Rich text (ProseMirror JSON).',
+      }),
       icon: f.nullableString((p) => p.icon),
       color: f.nullableString((p) => p.color),
       status: f.enum(ProjectStatusEnum, (p) => p.status),
@@ -447,7 +474,10 @@ export const ProjectType: ObjectType<ProjectRow> = new GraphQLObjectType<Project
       issues: f.object(
         IssueConnectionType,
         (p, args: IssueConnectionArgs, c) => nestedIssues(c, p, 'projectId', p.id, args),
-        { args: issueConnectionArgs, description: 'Issues of the project in teams the viewer can read.' },
+        {
+          args: issueConnectionArgs,
+          description: 'Issues of the project in teams the viewer can read.',
+        },
       ),
       url: f.string((p, _a, c) => orgUrl(scopeOf(c, p).org.slug, orgRoutes.project(p.id))),
     };
@@ -495,7 +525,9 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
       description: f.nullableJson((i) => i.description ?? null, {
         description: 'Rich text (ProseMirror JSON).',
       }),
-      priority: f.int((i) => i.priority, { description: '0 none, 1 urgent, 2 high, 3 medium, 4 low.' }),
+      priority: f.int((i) => i.priority, {
+        description: '0 none, 1 urgent, 2 high, 3 medium, 4 low.',
+      }),
       estimate: f.nullableFloat((i) => i.estimate),
       dueDate: f.nullableDate((i) => i.dueDate),
       startDate: f.nullableDate((i) => i.startDate),
@@ -504,8 +536,12 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
         required(loadersOf(c, i).state.load(i.stateId), 'workflow state'),
       ),
       team: f.object(TeamType, (i, _a, c) => required(loadersOf(c, i).team.load(i.teamId), 'team')),
-      assignee: f.nullableObject(UserType, (i, _a, c) => (i.assigneeId ? c.users.load(i.assigneeId) : null)),
-      creator: f.nullableObject(UserType, (i, _a, c) => (i.creatorId ? c.users.load(i.creatorId) : null)),
+      assignee: f.nullableObject(UserType, (i, _a, c) =>
+        i.assigneeId ? c.users.load(i.assigneeId) : null,
+      ),
+      creator: f.nullableObject(UserType, (i, _a, c) =>
+        i.creatorId ? c.users.load(i.creatorId) : null,
+      ),
       labels: f.list(LabelType, (i, _a, c) => loadersOf(c, i).issueLabels.load(i.id)),
       project: f.nullableObject(
         ProjectType,
@@ -518,7 +554,9 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
       parent: f.nullableObject(
         IssueType,
         async (i, _a, c) =>
-          i.parentId ? ifReadable(scopeOf(c, i), await loadersOf(c, i).issue.load(i.parentId)) : null,
+          i.parentId
+            ? ifReadable(scopeOf(c, i), await loadersOf(c, i).issue.load(i.parentId))
+            : null,
         { description: 'Null when top-level or when the viewer cannot read the parent’s team.' },
       ),
       children: f.object(
@@ -526,7 +564,9 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
         (i, args: IssueConnectionArgs, c) => nestedIssues(c, i, 'parentId', i.id, args),
         { args: issueConnectionArgs, description: 'Sub-issues in teams the viewer can read.' },
       ),
-      subIssueCounts: f.object(SubIssueCountsType, (i, _a, c) => loadersOf(c, i).subIssueCounts.load(i.id)),
+      subIssueCounts: f.object(SubIssueCountsType, (i, _a, c) =>
+        loadersOf(c, i).subIssueCounts.load(i.id),
+      ),
       relations: f.list(
         IssueRelationObject,
         async (i, _a, c) => {
@@ -554,7 +594,10 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
           return loadersOf(c, i)
             .commentConnection.load({ issueId: i.id, query })
             .then((page) =>
-              connectionOf({ nodes: page.data, cursors: page.cursors, hasMore: page.pageInfo.hasMore }, args.after),
+              connectionOf(
+                { nodes: page.data, cursors: page.cursors, hasMore: page.pageInfo.hasMore },
+                args.after,
+              ),
             );
         },
         {
@@ -566,11 +609,15 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
       commentCount: f.int((i, _a, c) => loadersOf(c, i).commentCount.load(i.id), {
         description: 'Live comments, replies included.',
       }),
-      customFields: f.json((i) => i.customFields ?? {}, { description: 'Values keyed by custom field id.' }),
+      customFields: f.json((i) => i.customFields ?? {}, {
+        description: 'Values keyed by custom field id.',
+      }),
       recurrence: f.nullableJson((i) =>
         i.recurrence ? { rule: i.recurrence.rule, nextDate: i.recurrence.nextDate } : null,
       ),
-      version: f.int((i) => i.version, { description: 'Optimistic concurrency token for updateIssue.' }),
+      version: f.int((i) => i.version, {
+        description: 'Optimistic concurrency token for updateIssue.',
+      }),
       startedAt: f.nullableDateTime((i) => i.startedAt),
       completedAt: f.nullableDateTime((i) => i.completedAt),
       canceledAt: f.nullableDateTime((i) => i.canceledAt),
@@ -618,7 +665,10 @@ export const CommentAttachmentType: ObjectType<CommentAttachment> = new GraphQLO
   },
 });
 
-export const CommentType: ObjectType<CommentSource> = new GraphQLObjectType<CommentSource, GqlContext>({
+export const CommentType: ObjectType<CommentSource> = new GraphQLObjectType<
+  CommentSource,
+  GqlContext
+>({
   name: 'Comment',
   fields: () => {
     const f = fieldsOf<CommentSource>();
@@ -677,15 +727,24 @@ export const DocumentSummaryType: ObjectType<DocumentSummarySource> = new GraphQ
 
 type Breadcrumb = documentsContract.Breadcrumb;
 
-export const BreadcrumbType: ObjectType<Breadcrumb> = new GraphQLObjectType<Breadcrumb, GqlContext>({
-  name: 'DocumentBreadcrumb',
-  fields: () => {
-    const f = fieldsOf<Breadcrumb>();
-    return { id: f.id((b) => b.id), title: f.string((b) => b.title), icon: f.nullableString((b) => b.icon) };
+export const BreadcrumbType: ObjectType<Breadcrumb> = new GraphQLObjectType<Breadcrumb, GqlContext>(
+  {
+    name: 'DocumentBreadcrumb',
+    fields: () => {
+      const f = fieldsOf<Breadcrumb>();
+      return {
+        id: f.id((b) => b.id),
+        title: f.string((b) => b.title),
+        icon: f.nullableString((b) => b.icon),
+      };
+    },
   },
-});
+);
 
-export const DocumentType: ObjectType<DocumentSource> = new GraphQLObjectType<DocumentSource, GqlContext>({
+export const DocumentType: ObjectType<DocumentSource> = new GraphQLObjectType<
+  DocumentSource,
+  GqlContext
+>({
   name: 'Document',
   description: 'A page with its content.',
   fields: () => {
@@ -741,12 +800,16 @@ export const NotificationObject: ObjectType<NotificationSource> = new GraphQLObj
       entityId: f.id((n) => n.entityId),
       groupKey: f.string((n) => n.groupKey),
       title: f.string((n) => n.data.title),
-      url: f.string((n) => orgUrl(n.orgSlug, n.data.url), { description: 'App path including the org slug.' }),
+      url: f.string((n) => orgUrl(n.orgSlug, n.data.url), {
+        description: 'App path including the org slug.',
+      }),
       data: f.json((n) => n.data, { description: 'Type-specific render snapshot.' }),
       readAt: f.nullableDateTime((n) => n.readAt),
       archivedAt: f.nullableDateTime((n) => n.archivedAt),
       createdAt: f.dateTime((n) => n.createdAt),
-      groupCount: f.nullableInt((n) => n.group?.count ?? null, { description: 'With grouped: true.' }),
+      groupCount: f.nullableInt((n) => n.group?.count ?? null, {
+        description: 'With grouped: true.',
+      }),
       groupUnreadCount: f.nullableInt((n) => n.group?.unreadCount ?? null, {
         description: 'With grouped: true.',
       }),
@@ -802,7 +865,9 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
       id: f.id(({ scope }) => scope.org.id),
       name: f.string(({ scope }) => scope.org.name),
       slug: f.string(({ scope }) => scope.org.slug),
-      role: f.enum(OrgRoleEnum, ({ scope }) => scope.org.role, { description: "The viewer's role." }),
+      role: f.enum(OrgRoleEnum, ({ scope }) => scope.org.role, {
+        description: "The viewer's role.",
+      }),
       icon: f.nullableString(async ({ scope }) => (await scope.details()).icon),
       memberCount: f.int(async ({ scope }) => (await scope.details()).memberCount),
       createdAt: f.dateTime(async ({ scope }) => (await scope.details()).createdAt),
@@ -832,7 +897,9 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
           const [row] = await c.app.db
             .select({ id: t.id })
             .from(t)
-            .where(and(eq(t.organizationId, scope.org.id), eq(t.key, args.key.trim().toUpperCase())))
+            .where(
+              and(eq(t.organizationId, scope.org.id), eq(t.key, args.key.trim().toUpperCase())),
+            )
             .limit(1);
           if (!row) throw new NotFoundError('Team');
           const { team, ctx: teamCtx } = await loadTeam(c.app.db, scope.org, row.id);
@@ -843,7 +910,11 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
       ),
       members: f.object(
         MemberConnectionType,
-        async ({ scope }, args: ConnectionArgs & { q?: string | null; role?: Member['role'] | null }, c) => {
+        async (
+          { scope },
+          args: ConnectionArgs & { q?: string | null; role?: Member['role'] | null },
+          c,
+        ) => {
           const query = parseArgs(
             listMembersQuery,
             definedEntries({ q: args.q, role: args.role, limit: args.first, cursor: args.after }),
@@ -954,14 +1025,21 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
       spaces: f.list(
         SpaceType,
         async ({ scope }, args: { includeArchived: boolean }, c) =>
-          (await listSpaces(c.app, scope.org, args)).map((s) => ({ ...s, orgSlug: scope.org.slug })),
+          (await listSpaces(c.app, scope.org, args)).map((s) => ({
+            ...s,
+            orgSlug: scope.org.slug,
+          })),
         { args: includeArchivedArg, description: 'Document spaces the viewer can read.' },
       ),
       documents: f.object(
         DocumentSummaryConnectionType,
         async (
           { scope },
-          args: ConnectionArgs & { spaceId: string; parentId?: string | null; includeArchived: boolean },
+          args: ConnectionArgs & {
+            spaceId: string;
+            parentId?: string | null;
+            includeArchived: boolean;
+          },
           c,
         ) => {
           const query = parseArgs(
@@ -988,7 +1066,10 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
           args: {
             ...connectionArgs,
             spaceId: { type: nn(GraphQLID) },
-            parentId: { type: GraphQLID, description: 'Children of this page (root pages when omitted).' },
+            parentId: {
+              type: GraphQLID,
+              description: 'Children of this page (root pages when omitted).',
+            },
             ...includeArchivedArg,
           },
           description:
@@ -1085,7 +1166,8 @@ export const OrganizationType: ObjectType<OrganizationSource> = new GraphQLObjec
             projectId: { type: GraphQLID },
             limit: { type: GraphQLInt, description: '1–50 (default 20).' },
           },
-          description: 'Full-text search restricted to what the viewer can read (rate limited like REST).',
+          description:
+            'Full-text search restricted to what the viewer can read (rate limited like REST).',
         },
       ),
     };

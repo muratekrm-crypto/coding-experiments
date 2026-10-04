@@ -65,7 +65,8 @@ function appErrorExtensions(error: AppError): Record<string, unknown> {
   };
   if (Array.isArray(details.issues)) out.issues = details.issues;
   if (typeof details.reason === 'string') out.reason = details.reason;
-  if (typeof details.retryAfterSeconds === 'number') out.retryAfterSeconds = details.retryAfterSeconds;
+  if (typeof details.retryAfterSeconds === 'number')
+    out.retryAfterSeconds = details.retryAfterSeconds;
   if (error.code === 'version_conflict') {
     const current = details.current as { version?: unknown } | undefined;
     if (typeof current?.version === 'number') out.currentVersion = current.version;
@@ -98,7 +99,8 @@ export function formatExecutionError(error: GraphQLError, sink: ErrorSink): Grap
     ...(error.path ? { path: error.path } : {}),
   };
   if (original instanceof AppError) {
-    if (original.status >= 500) sink.log.error({ err: error.originalError, path: error.path }, original.message);
+    if (original.status >= 500)
+      sink.log.error({ err: error.originalError, path: error.path }, original.message);
     return {
       message: publicMessage(original),
       ...location,
@@ -107,9 +109,16 @@ export function formatExecutionError(error: GraphQLError, sink: ErrorSink): Grap
   }
   if (original instanceof GraphQLError && typeof original.extensions.code === 'string') {
     // Input coercion errors raised by our scalars (BAD_USER_INPUT).
-    return { message: original.message, ...location, extensions: { code: original.extensions.code } };
+    return {
+      message: original.message,
+      ...location,
+      extensions: { code: original.extensions.code },
+    };
   }
-  sink.log.error({ err: error.originalError ?? error, path: error.path }, 'graphql resolver failed');
+  sink.log.error(
+    { err: error.originalError ?? error, path: error.path },
+    'graphql resolver failed',
+  );
   return {
     message: INTERNAL_MESSAGE,
     ...location,
@@ -144,7 +153,10 @@ export function transportError(
 }
 
 /** Map an AppError thrown outside resolvers (auth, rate limit) to a transport error + status. */
-export function appErrorResponse(error: AppError): { status: number; error: GraphQLFormattedError } {
+export function appErrorResponse(error: AppError): {
+  status: number;
+  error: GraphQLFormattedError;
+} {
   return {
     status: error.status,
     error: {

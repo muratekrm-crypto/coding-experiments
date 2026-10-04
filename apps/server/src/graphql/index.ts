@@ -150,17 +150,24 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
 
       if (Array.isArray(req.body))
         return fail(reply, 400, [
-          transportError('BAD_REQUEST', 'Batched operations are not supported: send one operation per request'),
+          transportError(
+            'BAD_REQUEST',
+            'Batched operations are not supported: send one operation per request',
+          ),
         ]);
       const body = requestBody.safeParse(req.body);
       if (!body.success)
         return fail(reply, 400, [
-          transportError('BAD_REQUEST', 'Expected a JSON body { query, variables?, operationName? }', {
-            issues: body.error.issues.slice(0, 10).map((i) => ({
-              path: i.path.map(String).join('.'),
-              message: i.message,
-            })),
-          }),
+          transportError(
+            'BAD_REQUEST',
+            'Expected a JSON body { query, variables?, operationName? }',
+            {
+              issues: body.error.issues.slice(0, 10).map((i) => ({
+                path: i.path.map(String).join('.'),
+                message: i.message,
+              })),
+            },
+          ),
         ]);
       const { query, operationName } = body.data;
       const variables = body.data.variables ?? {};
@@ -189,7 +196,9 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
         return fail(
           reply,
           400,
-          validationErrors.map((e) => formatRequestError(e, 'GRAPHQL_VALIDATION_FAILED', hideSuggestions)),
+          validationErrors.map((e) =>
+            formatRequestError(e, 'GRAPHQL_VALIDATION_FAILED', hideSuggestions),
+          ),
         );
 
       const operation = getOperationAST(document, operationName ?? undefined);
@@ -223,10 +232,14 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
       const cost = operationCost(schema, fragments, operation, coerced.coerced);
       if (cost > maxCost)
         return fail(reply, 400, [
-          transportError('QUERY_TOO_COMPLEX', `Query cost ${cost} exceeds the maximum of ${maxCost}`, {
-            cost,
-            maxCost,
-          }),
+          transportError(
+            'QUERY_TOO_COMPLEX',
+            `Query cost ${cost} exceeds the maximum of ${maxCost}`,
+            {
+              cost,
+              maxCost,
+            },
+          ),
         ]);
       await consumeRate(ctx, RATE_LIMITS.graphqlCost, subject, Math.max(1, Math.ceil(cost)));
 

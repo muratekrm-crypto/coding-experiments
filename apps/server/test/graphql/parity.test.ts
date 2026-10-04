@@ -2,7 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { OrgRole } from '@nexus/shared';
 import { apiClient, createTestApp, type TestApp, type TestUser } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
-import { createIssue, createTeam, defaultTeam, issuesUrl, type TeamFixture } from '../issues/helpers';
+import {
+  createIssue,
+  createTeam,
+  defaultTeam,
+  issuesUrl,
+  type TeamFixture,
+} from '../issues/helpers';
 import { gql, type GqlResponse } from './helpers';
 
 /**
@@ -58,15 +64,26 @@ describe.each(WHO)('%s', (who) => {
 
   it('reads issues in public and private teams like REST', async () => {
     for (const team of [publicTeam, privateTeam]) {
-      const issue = await createIssue(t, f.orgId, f.member, { teamId: team.id, title: `read ${who}` });
+      const issue = await createIssue(t, f.orgId, f.member, {
+        teamId: team.id,
+        title: `read ${who}`,
+      });
       const result = await compare(
         user(),
-        () => api().as(user()).get(`${issuesUrl(f.orgId)}/${issue.id}`),
         () =>
-          gql(t, user(), `query($org: ID!, $id: ID!) { organization(id: $org) { issue(id: $id) { id } } }`, {
-            org: f.orgId,
-            id: issue.id,
-          }),
+          api()
+            .as(user())
+            .get(`${issuesUrl(f.orgId)}/${issue.id}`),
+        () =>
+          gql(
+            t,
+            user(),
+            `query($org: ID!, $id: ID!) { organization(id: $org) { issue(id: $id) { id } } }`,
+            {
+              org: f.orgId,
+              id: issue.id,
+            },
+          ),
       );
       expect(result.graphql, `${who} ${team.id === privateTeam.id ? 'private' : 'public'}`).toBe(
         result.rest,
@@ -75,7 +92,9 @@ describe.each(WHO)('%s', (who) => {
   });
 
   it('lists the same issues as REST', async () => {
-    const rest = await api().as(user()).get(`${issuesUrl(f.orgId)}?limit=100`);
+    const rest = await api()
+      .as(user())
+      .get(`${issuesUrl(f.orgId)}?limit=100`);
     const res = await gql(
       t,
       user(),
@@ -97,7 +116,10 @@ describe.each(WHO)('%s', (who) => {
       const gqlIssue = await createIssue(t, f.orgId, f.member, { teamId: team.id, title: 'u' });
       const result = await compare(
         user(),
-        () => api().as(user()).patch(`${issuesUrl(f.orgId)}/${restIssue.id}`, { title: 'edited', version: 1 }),
+        () =>
+          api()
+            .as(user())
+            .patch(`${issuesUrl(f.orgId)}/${restIssue.id}`, { title: 'edited', version: 1 }),
         () =>
           gql(
             t,
@@ -111,16 +133,27 @@ describe.each(WHO)('%s', (who) => {
   });
 
   it('archives issues like REST', async () => {
-    const restIssue = await createIssue(t, f.orgId, f.member, { teamId: publicTeam.id, title: 'a' });
+    const restIssue = await createIssue(t, f.orgId, f.member, {
+      teamId: publicTeam.id,
+      title: 'a',
+    });
     const gqlIssue = await createIssue(t, f.orgId, f.member, { teamId: publicTeam.id, title: 'a' });
     const result = await compare(
       user(),
-      () => api().as(user()).post(`${issuesUrl(f.orgId)}/${restIssue.id}/archive`),
       () =>
-        gql(t, user(), `mutation($org: ID!, $id: ID!) { archiveIssue(orgId: $org, id: $id) { id } }`, {
-          org: f.orgId,
-          id: gqlIssue.id,
-        }),
+        api()
+          .as(user())
+          .post(`${issuesUrl(f.orgId)}/${restIssue.id}/archive`),
+      () =>
+        gql(
+          t,
+          user(),
+          `mutation($org: ID!, $id: ID!) { archiveIssue(orgId: $org, id: $id) { id } }`,
+          {
+            org: f.orgId,
+            id: gqlIssue.id,
+          },
+        ),
     );
     expect(result.graphql).toBe(result.rest);
   });
@@ -130,7 +163,10 @@ describe.each(WHO)('%s', (who) => {
       const issue = await createIssue(t, f.orgId, f.member, { teamId: team.id, title: 'c' });
       const created = await compare(
         user(),
-        () => api().as(user()).post(`${issuesUrl(f.orgId)}/${issue.id}/comments`, { body: doc('rest') }),
+        () =>
+          api()
+            .as(user())
+            .post(`${issuesUrl(f.orgId)}/${issue.id}/comments`, { body: doc('rest') }),
         () =>
           gql(
             t,
@@ -142,15 +178,21 @@ describe.each(WHO)('%s', (who) => {
       expect(created.graphql, `${who} comment`).toBe(created.rest);
 
       const others = await Promise.all(
-        [1, 2].map(async () =>
-          (
-            await api().as(f.member).post(`${issuesUrl(f.orgId)}/${issue.id}/comments`, { body: doc('mine') })
-          ).json().data.id as string,
+        [1, 2].map(
+          async () =>
+            (
+              await api()
+                .as(f.member)
+                .post(`${issuesUrl(f.orgId)}/${issue.id}/comments`, { body: doc('mine') })
+            ).json().data.id as string,
         ),
       );
       const edit = await compare(
         user(),
-        () => api().as(user()).patch(`/api/v1/orgs/${f.orgId}/comments/${others[0]}`, { body: doc('x') }),
+        () =>
+          api()
+            .as(user())
+            .patch(`/api/v1/orgs/${f.orgId}/comments/${others[0]}`, { body: doc('x') }),
         () =>
           gql(
             t,
@@ -164,10 +206,15 @@ describe.each(WHO)('%s', (who) => {
         user(),
         () => api().as(user()).delete(`/api/v1/orgs/${f.orgId}/comments/${others[0]}`),
         () =>
-          gql(t, user(), `mutation($org: ID!, $id: ID!) { deleteComment(orgId: $org, id: $id) { id } }`, {
-            org: f.orgId,
-            id: others[1],
-          }),
+          gql(
+            t,
+            user(),
+            `mutation($org: ID!, $id: ID!) { deleteComment(orgId: $org, id: $id) { id } }`,
+            {
+              org: f.orgId,
+              id: others[1],
+            },
+          ),
       );
       // REST answers 204 on success; GraphQL returns the payload.
       expect(del.graphql === 200 ? 204 : del.graphql, `${who} delete`).toBe(del.rest);

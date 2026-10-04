@@ -274,7 +274,11 @@ export async function listThreadsForTargets(
   targetIds: readonly string[],
   query: ListCommentsQuery,
 ): Promise<Map<string, ThreadPage>> {
-  const empty: ThreadPage = { data: [], cursors: [], pageInfo: { nextCursor: null, hasMore: false } };
+  const empty: ThreadPage = {
+    data: [],
+    cursors: [],
+    pageInfo: { nextCursor: null, hasMore: false },
+  };
   const out = new Map<string, ThreadPage>(targetIds.map((id) => [id, empty]));
   const ids = [...new Set(targetIds)].filter(isUuid);
   if (ids.length === 0) return out;
@@ -327,7 +331,10 @@ export async function listThreadsForTargets(
     const page = timePage(
       list.map((r) => ({ id: r.comment.id, cursorAt: r.cursorAt })),
       query.limit,
-      (r) => ({ thread: threads.get(r.id)!, cursor: encodeTimeCursor({ at: r.cursorAt, id: r.id }) }),
+      (r) => ({
+        thread: threads.get(r.id)!,
+        cursor: encodeTimeCursor({ at: r.cursorAt, id: r.id }),
+      }),
     );
     out.set(id, {
       data: page.data.map((p) => p.thread),

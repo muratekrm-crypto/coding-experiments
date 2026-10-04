@@ -21,7 +21,10 @@ let labelA: string;
 let labelB: string;
 let project: { id: string; milestoneId: string };
 const api = () => apiClient(t.app);
-const issues: Record<string, { id: string; identifier: string }> = {};
+const issues = {} as Record<
+  'parent' | 'child' | 'other' | 'hidden',
+  { id: string; identifier: string }
+>;
 const doc = (text: string) => ({
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
@@ -80,7 +83,11 @@ beforeAll(async () => {
 describe('viewer', () => {
   it('returns the user and memberships', async () => {
     const data = ok(
-      await gql(t, f.member, `{ viewer { user { id email name } memberships { organizationId slug role } } }`),
+      await gql(
+        t,
+        f.member,
+        `{ viewer { user { id email name } memberships { organizationId slug role } } }`,
+      ),
     );
     expect(data.viewer.user).toMatchObject({ id: f.member.id, email: f.member.email });
     expect(data.viewer.memberships).toContainEqual({
@@ -101,7 +108,11 @@ describe('organization', () => {
   });
 
   it('is NOT_FOUND for non-members and unknown ids', async () => {
-    for (const vars of [{ id: f.orgId }, { id: '00000000-0000-4000-8000-000000000000' }, { id: 'nope' }]) {
+    for (const vars of [
+      { id: f.orgId },
+      { id: '00000000-0000-4000-8000-000000000000' },
+      { id: 'nope' },
+    ]) {
       const res = await gql(t, f.outsider, `query($id: ID) { organization(id: $id) { id } }`, vars);
       expectError(res, 'NOT_FOUND');
       expect(res.data).toEqual({ organization: null });
@@ -140,7 +151,9 @@ describe('teams, states and labels', () => {
     expect(mine.myRole).toBe('MEMBER');
 
     const asViewer = ok(await gql(t, f.viewer, q, { org: f.orgId }));
-    expect(asViewer.organization.teams.map((x: { key: string }) => x.key)).not.toContain(secret.key);
+    expect(asViewer.organization.teams.map((x: { key: string }) => x.key)).not.toContain(
+      secret.key,
+    );
   });
 
   it('team(key) is case-insensitive and conceals private teams', async () => {
@@ -180,7 +193,9 @@ describe('issues', () => {
     const rest = (
       await api()
         .as(f.member)
-        .get(`${issuesUrl(f.orgId)}?teamId=${team.id}&priorities=1,3&labelIds=${labelA}&sort=number&order=asc`)
+        .get(
+          `${issuesUrl(f.orgId)}?teamId=${team.id}&priorities=1,3&labelIds=${labelA}&sort=number&order=asc`,
+        )
     ).json();
     expect(data.organization.issues.nodes.map((n: { id: string }) => n.id)).toEqual(
       rest.data.map((i: { id: string }) => i.id),
@@ -198,7 +213,11 @@ describe('issues', () => {
   });
 
   it('paginates with keyset cursors (edge cursors resume after their node)', async () => {
-    const vars = { org: f.orgId, filter: { teamId: team.id }, orderBy: { field: 'NUMBER', direction: 'ASC' } };
+    const vars = {
+      org: f.orgId,
+      filter: { teamId: team.id },
+      orderBy: { field: 'NUMBER', direction: 'ASC' },
+    };
     const page1 = ok(await gql(t, f.member, list, { ...vars, first: 2 })).organization.issues;
     expect(page1.edges).toHaveLength(2);
     expect(page1.pageInfo).toMatchObject({
@@ -207,15 +226,22 @@ describe('issues', () => {
       startCursor: page1.edges[0].cursor,
       endCursor: page1.edges[1].cursor,
     });
-    const page2 = ok(await gql(t, f.member, list, { ...vars, first: 2, after: page1.pageInfo.endCursor }))
-      .organization.issues;
+    const page2 = ok(
+      await gql(t, f.member, list, { ...vars, first: 2, after: page1.pageInfo.endCursor }),
+    ).organization.issues;
     expect(page2.pageInfo).toMatchObject({ hasNextPage: false, hasPreviousPage: true });
     const fromFirstEdge = ok(
       await gql(t, f.member, list, { ...vars, first: 1, after: page1.edges[0].cursor }),
     ).organization.issues;
     expect(fromFirstEdge.nodes).toEqual([{ id: page1.edges[1].node.id }]);
-    const all = [...page1.edges, ...page2.edges].map((e: { node: { identifier: string } }) => e.node.identifier);
-    expect(all).toEqual([issues.parent.identifier, issues.child.identifier, issues.other.identifier]);
+    const all = [...page1.edges, ...page2.edges].map(
+      (e: { node: { identifier: string } }) => e.node.identifier,
+    );
+    expect(all).toEqual([
+      issues.parent.identifier,
+      issues.child.identifier,
+      issues.other.identifier,
+    ]);
   });
 
   it('validates arguments with the REST contract and reports GraphQL paths', async () => {
@@ -246,9 +272,13 @@ describe('issues', () => {
         commentCount comments(first: 2) { edges { cursor node { bodyText author { id } } } pageInfo { hasNextPage endCursor } }
       } } }`;
     const byIdentifier = ok(
-      await gql(t, f.owner, q, { org: f.orgId, identifier: issues.parent.identifier.toLowerCase() }),
+      await gql(t, f.owner, q, {
+        org: f.orgId,
+        identifier: issues.parent.identifier.toLowerCase(),
+      }),
     ).organization.issue;
-    const byId = ok(await gql(t, f.owner, q, { org: f.orgId, id: issues.parent.id })).organization.issue;
+    const byId = ok(await gql(t, f.owner, q, { org: f.orgId, id: issues.parent.id })).organization
+      .issue;
     expect(byId).toEqual(byIdentifier);
     expect(byId).toMatchObject({
       identifier: issues.parent.identifier,
@@ -269,10 +299,9 @@ describe('issues', () => {
     // The owner (admin-level) sees the private team's sub-issue as well.
     expect(byId.children.nodes).toHaveLength(2);
     expect(byId.subIssueCounts).toEqual({ total: 2, completed: 0 });
-    expect(byId.comments.edges.map((e: { node: { bodyText: string } }) => e.node.bodyText)).toEqual([
-      'first',
-      'second',
-    ]);
+    expect(byId.comments.edges.map((e: { node: { bodyText: string } }) => e.node.bodyText)).toEqual(
+      ['first', 'second'],
+    );
     const next = ok(
       await gql(
         t,
@@ -328,7 +357,9 @@ describe('projects', () => {
     const q = `query($org: ID!, $filter: ProjectFilter) { organization(id: $org) {
       projects(first: 10, filter: $filter, orderBy: NAME) { nodes { id name status url issues(first: 5) { nodes { id } } } }
       project(id: "${project.id}") { name lead { id } progress { total completed percent } } } }`;
-    const data = ok(await gql(t, f.member, q, { org: f.orgId, filter: { status: ['PLANNED'], q: 'apol' } }));
+    const data = ok(
+      await gql(t, f.member, q, { org: f.orgId, filter: { status: ['PLANNED'], q: 'apol' } }),
+    );
     expect(data.organization.projects.nodes).toEqual([
       {
         id: project.id,
@@ -338,7 +369,11 @@ describe('projects', () => {
         issues: { nodes: [{ id: issues.parent.id }] },
       },
     ]);
-    expect(data.organization.project).toMatchObject({ name: 'Apollo', lead: null, progress: { total: 1 } });
+    expect(data.organization.project).toMatchObject({
+      name: 'Apollo',
+      lead: null,
+      progress: { total: 1 },
+    });
     const none = ok(await gql(t, f.member, q, { org: f.orgId, filter: { status: ['COMPLETED'] } }));
     expect(none.organization.projects.nodes).toEqual([]);
   });
@@ -353,14 +388,18 @@ describe('members', () => {
     expect(page1.pageInfo.hasNextPage).toBe(true);
     const page2 = ok(await gql(t, f.viewer, q, { org: f.orgId, after: page1.pageInfo.endCursor }))
       .organization.members;
-    const all = [...page1.edges, ...page2.edges].map((e: { node: { user: { id: string } } }) => e.node);
+    const all = [...page1.edges, ...page2.edges].map(
+      (e: { node: { user: { id: string } } }) => e.node,
+    );
     expect(all).toHaveLength(5);
     for (const m of all as Array<{ user: { id: string }; email: string | null }>) {
       if (m.user.id === f.viewer.id) expect(m.email).toBe(f.viewer.email);
       else expect(m.email).toBeNull();
     }
     const asAdmin = ok(await gql(t, f.admin, q, { org: f.orgId })).organization.members;
-    expect(asAdmin.edges.every((e: { node: { email: string | null } }) => e.node.email !== null)).toBe(true);
+    expect(
+      asAdmin.edges.every((e: { node: { email: string | null } }) => e.node.email !== null),
+    ).toBe(true);
   });
 });
 
@@ -373,7 +412,10 @@ describe('documents', () => {
     const docId = created.json().data.id;
     const child = await api()
       .as(f.member)
-      .post(`/api/v1/orgs/${f.orgId}/spaces/${f.spaceId}/documents`, { title: 'Chapter', parentId: docId });
+      .post(`/api/v1/orgs/${f.orgId}/spaces/${f.spaceId}/documents`, {
+        title: 'Chapter',
+        parentId: docId,
+      });
     expect(child.statusCode, child.body).toBe(201);
 
     const q = `query($org: ID!, $space: ID!, $parent: ID, $doc: ID!) { organization(id: $org) {
@@ -395,8 +437,12 @@ describe('documents', () => {
       viewerCanEdit: true,
     });
     expect(root.organization.document.content).toMatchObject({ type: 'doc' });
-    const level2 = ok(await gql(t, f.member, q, { org: f.orgId, space: f.spaceId, parent: docId, doc: docId }));
-    expect(level2.organization.documents.nodes.map((n: { title: string }) => n.title)).toEqual(['Chapter']);
+    const level2 = ok(
+      await gql(t, f.member, q, { org: f.orgId, space: f.spaceId, parent: docId, doc: docId }),
+    );
+    expect(level2.organization.documents.nodes.map((n: { title: string }) => n.title)).toEqual([
+      'Chapter',
+    ]);
   });
 });
 
@@ -438,10 +484,19 @@ describe('notifications and search', () => {
     const q = `query($org: ID!, $q: String!) { organization(id: $org) { search(query: $q, types: [ISSUE]) { type id title url } } }`;
     const hit = ok(await gql(t, f.viewer, q, { org: f.orgId, q: 'zebra' })).organization.search;
     expect(hit).toEqual([
-      { type: 'ISSUE', id: issues.parent.id, title: 'Parent zebra issue', url: `/${f.slug}/issue/${issues.parent.identifier}` },
+      {
+        type: 'ISSUE',
+        id: issues.parent.id,
+        title: 'Parent zebra issue',
+        url: `/${f.slug}/issue/${issues.parent.identifier}`,
+      },
     ]);
-    expect(ok(await gql(t, f.viewer, q, { org: f.orgId, q: 'secret plan' })).organization.search).toEqual([]);
-    expect(ok(await gql(t, f.member, q, { org: f.orgId, q: 'secret plan' })).organization.search).toHaveLength(1);
+    expect(
+      ok(await gql(t, f.viewer, q, { org: f.orgId, q: 'secret plan' })).organization.search,
+    ).toEqual([]);
+    expect(
+      ok(await gql(t, f.member, q, { org: f.orgId, q: 'secret plan' })).organization.search,
+    ).toHaveLength(1);
     expectError(await gql(t, f.viewer, q, { org: f.orgId, q: '   ' }), 'BAD_USER_INPUT');
   });
 });

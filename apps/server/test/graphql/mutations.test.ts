@@ -74,8 +74,13 @@ describe('createIssue', () => {
       },
     });
     const id = data.issue.id;
-    const rest = await api().as(f.member).get(`${issuesUrl(f.orgId)}/${id}`);
-    expect(rest.json().data).toMatchObject({ identifier: data.issue.identifier, title: 'Created via GraphQL' });
+    const rest = await api()
+      .as(f.member)
+      .get(`${issuesUrl(f.orgId)}/${id}`);
+    expect(rest.json().data).toMatchObject({
+      identifier: data.issue.identifier,
+      title: 'Created via GraphQL',
+    });
     expect((await outboxEvents(t, id)).map((e) => e.type)).toEqual(['issue.created']);
     expect((await activitiesOf(t, id)).map((a) => a.action)).toEqual(['created']);
     expect(realtime.published.map((p) => p.event.type)).toContain('issue.created');
@@ -88,8 +93,14 @@ describe('createIssue', () => {
     const cases: Array<[Record<string, unknown>, string]> = [
       [{ teamId: team.id, title: '' }, 'input.title'],
       [{ teamId: team.id, title: 'x', priority: 7 }, 'input.priority'],
-      [{ teamId: team.id, title: 'x', description: { type: 'doc', content: 'nope' } }, 'input.description'],
-      [{ teamId: team.id, title: 'x', startDate: '2026-02-02', dueDate: '2026-01-01' }, 'input.startDate'],
+      [
+        { teamId: team.id, title: 'x', description: { type: 'doc', content: 'nope' } },
+        'input.description',
+      ],
+      [
+        { teamId: team.id, title: 'x', startDate: '2026-02-02', dueDate: '2026-01-01' },
+        'input.startDate',
+      ],
       [{ teamId: 'not-a-uuid', title: 'x' }, 'input.teamId'],
     ];
     for (const [input, path] of cases) {
@@ -128,7 +139,10 @@ describe('createIssue', () => {
     const first = ok(await gql(t, f.member, CREATE, vars)).createIssue;
     const second = ok(await gql(t, f.member, CREATE, vars)).createIssue;
     expect(second).toMatchObject({ replayed: true, issue: { id: first.issue.id } });
-    const changed = await gql(t, f.member, CREATE, { ...vars, input: { teamId: team.id, title: 'Twice' } });
+    const changed = await gql(t, f.member, CREATE, {
+      ...vars,
+      input: { teamId: team.id, title: 'Twice' },
+    });
     expect(errorCodes(changed)).toEqual(['BAD_USER_INPUT']);
     const badKey = await gql(t, f.member, CREATE, { ...vars, key: 'bad key with spaces' });
     expect(JSON.stringify(expectError(badKey, 'BAD_USER_INPUT').extensions.issues)).toContain(
@@ -137,7 +151,10 @@ describe('createIssue', () => {
   });
 
   it('applies the issue policy (viewer 403, archived team 422)', async () => {
-    const viewer = await gql(t, f.viewer, CREATE, { org: f.orgId, input: { teamId: team.id, title: 'x' } });
+    const viewer = await gql(t, f.viewer, CREATE, {
+      org: f.orgId,
+      input: { teamId: team.id, title: 'x' },
+    });
     expect(expectError(viewer, 'FORBIDDEN').extensions.status).toBe(403);
     const archived = await gql(t, f.member, CREATE, {
       org: f.orgId,
@@ -159,7 +176,10 @@ describe('updateIssue / archiveIssue', () => {
       }),
     ).updateIssue;
     expect(updated).toMatchObject({ id: issue.id, title: 'After', priority: 4, version: 2 });
-    expect((await outboxEvents(t, issue.id)).map((e) => e.type)).toEqual(['issue.created', 'issue.updated']);
+    expect((await outboxEvents(t, issue.id)).map((e) => e.type)).toEqual([
+      'issue.created',
+      'issue.updated',
+    ]);
 
     const stale = await gql(t, f.member, UPDATE, {
       org: f.orgId,
@@ -169,7 +189,11 @@ describe('updateIssue / archiveIssue', () => {
     const err = expectError(stale, 'VERSION_CONFLICT');
     expect(err.extensions).toMatchObject({ status: 409, currentVersion: 2 });
     expect(stale.data).toBeNull();
-    const rest = (await api().as(f.member).get(`${issuesUrl(f.orgId)}/${issue.id}`)).json().data;
+    const rest = (
+      await api()
+        .as(f.member)
+        .get(`${issuesUrl(f.orgId)}/${issue.id}`)
+    ).json().data;
     expect(rest.title).toBe('After');
   });
 
@@ -186,7 +210,11 @@ describe('updateIssue / archiveIssue', () => {
 
   it('validates the update body like REST', async () => {
     const issue = await createIssue(t, f.orgId, f.member, { teamId: team.id, title: 'Validate' });
-    const nothing = await gql(t, f.member, UPDATE, { org: f.orgId, id: issue.id, input: { version: 1 } });
+    const nothing = await gql(t, f.member, UPDATE, {
+      org: f.orgId,
+      id: issue.id,
+      input: { version: 1 },
+    });
     expectError(nothing, 'BAD_USER_INPUT');
     const both = await gql(t, f.member, UPDATE, {
       org: f.orgId,
@@ -209,7 +237,10 @@ describe('updateIssue / archiveIssue', () => {
     expect(first.archivedAt).not.toBeNull();
     const again = ok(await gql(t, f.member, q, { org: f.orgId, id: issue.id })).archiveIssue;
     expect(again).toEqual(first);
-    expect((await outboxEvents(t, issue.id)).map((e) => e.type)).toEqual(['issue.created', 'issue.archived']);
+    expect((await outboxEvents(t, issue.id)).map((e) => e.type)).toEqual([
+      'issue.created',
+      'issue.archived',
+    ]);
     expectError(await gql(t, f.viewer, q, { org: f.orgId, id: issue.id }), 'FORBIDDEN');
   });
 
@@ -243,7 +274,11 @@ describe('comments', () => {
         input: { body: doc('root comment'), clientId: 'c-1' },
       }),
     ).createComment;
-    expect(root).toMatchObject({ parentId: null, bodyText: 'root comment', author: { id: f.member.id } });
+    expect(root).toMatchObject({
+      parentId: null,
+      bodyText: 'root comment',
+      author: { id: f.member.id },
+    });
     const reply = ok(
       await gql(t, f.owner, CREATE_COMMENT, {
         org: f.orgId,
@@ -255,19 +290,32 @@ describe('comments', () => {
     expect(realtime.published.filter((p) => p.event.type === 'comment.created')).toHaveLength(2);
 
     const edit = `mutation($org: ID!, $id: ID!, $input: UpdateCommentInput!) { updateComment(orgId: $org, id: $id, input: $input) { id bodyText editedAt } }`;
-    const edited = ok(await gql(t, f.member, edit, { org: f.orgId, id: root.id, input: { body: doc('edited') } }))
-      .updateComment;
+    const edited = ok(
+      await gql(t, f.member, edit, { org: f.orgId, id: root.id, input: { body: doc('edited') } }),
+    ).updateComment;
     expect(edited).toMatchObject({ id: root.id, bodyText: 'edited' });
     expect(edited.editedAt).not.toBeNull();
     // Only the author edits.
-    const notMine = await gql(t, f.owner, edit, { org: f.orgId, id: root.id, input: { body: doc('x') } });
+    const notMine = await gql(t, f.owner, edit, {
+      org: f.orgId,
+      id: root.id,
+      input: { body: doc('x') },
+    });
     expectError(notMine, 'FORBIDDEN');
-    const empty = await gql(t, f.member, edit, { org: f.orgId, id: root.id, input: { body: doc('   ') } });
-    expect(JSON.stringify(expectError(empty, 'BAD_USER_INPUT').extensions.issues)).toContain('input.body');
+    const empty = await gql(t, f.member, edit, {
+      org: f.orgId,
+      id: root.id,
+      input: { body: doc('   ') },
+    });
+    expect(JSON.stringify(expectError(empty, 'BAD_USER_INPUT').extensions.issues)).toContain(
+      'input.body',
+    );
 
     const del = `mutation($org: ID!, $id: ID!) { deleteComment(orgId: $org, id: $id) { id } }`;
     expectError(await gql(t, f.viewer, del, { org: f.orgId, id: root.id }), 'FORBIDDEN');
-    expect(ok(await gql(t, f.member, del, { org: f.orgId, id: root.id })).deleteComment).toEqual({ id: root.id });
+    expect(ok(await gql(t, f.member, del, { org: f.orgId, id: root.id })).deleteComment).toEqual({
+      id: root.id,
+    });
     expectError(await gql(t, f.member, del, { org: f.orgId, id: root.id }), 'NOT_FOUND');
 
     // The deleted root stays as a tombstone because it has a live reply (same as REST).
@@ -282,9 +330,19 @@ describe('comments', () => {
     ).organization.issue;
     expect(thread.commentCount).toBe(1);
     expect(thread.comments.nodes).toEqual([
-      { id: root.id, body: null, deletedAt: expect.any(String), author: null, replies: [{ bodyText: 'a reply' }] },
+      {
+        id: root.id,
+        body: null,
+        deletedAt: expect.any(String),
+        author: null,
+        replies: [{ bodyText: 'a reply' }],
+      },
     ]);
-    const rest = (await api().as(f.member).get(`${issuesUrl(f.orgId)}/${issue.id}/comments`)).json();
+    const rest = (
+      await api()
+        .as(f.member)
+        .get(`${issuesUrl(f.orgId)}/${issue.id}/comments`)
+    ).json();
     expect(rest.data.map((c: { id: string }) => c.id)).toEqual([root.id]);
   });
 
@@ -296,13 +354,18 @@ describe('comments', () => {
       input: { body: doc('x') },
     });
     expectError(viewer, 'FORBIDDEN');
-    await api().as(f.owner).post(`${issuesUrl(f.orgId)}/${issue.id}/archive`);
+    await api()
+      .as(f.owner)
+      .post(`${issuesUrl(f.orgId)}/${issue.id}/archive`);
     const archived = await gql(t, f.member, CREATE_COMMENT, {
       org: f.orgId,
       issue: issue.id,
       input: { body: doc('x') },
     });
-    expect(expectError(archived, 'BAD_USER_INPUT').extensions).toMatchObject({ status: 422, reason: 'archived' });
+    expect(expectError(archived, 'BAD_USER_INPUT').extensions).toMatchObject({
+      status: 422,
+      reason: 'archived',
+    });
   });
 });
 
@@ -340,20 +403,30 @@ describe('markNotificationsRead', () => {
 
     await notify(f.guest.id, 'mention');
     await notify(f.guest.id, 'assignment');
-    const typed = ok(await gql(t, f.guest, MARK, { org: f.orgId, all: true, types: ['ASSIGNMENT'] }));
+    const typed = ok(
+      await gql(t, f.guest, MARK, { org: f.orgId, all: true, types: ['ASSIGNMENT'] }),
+    );
     expect(typed.markNotificationsRead.updated).toBe(1);
     const all = ok(await gql(t, f.guest, MARK, { org: f.orgId, all: true }));
     expect(all.markNotificationsRead.updated).toBe(1);
     const unread = await t.ctx.db
       .select()
       .from(schema.notifications)
-      .where(and(eq(schema.notifications.userId, f.guest.id), eq(schema.notifications.organizationId, f.orgId)));
+      .where(
+        and(
+          eq(schema.notifications.userId, f.guest.id),
+          eq(schema.notifications.organizationId, f.orgId),
+        ),
+      );
     expect(unread.every((n) => n.readAt !== null)).toBe(true);
   });
 
   it('requires exactly one mode and valid ids', async () => {
     expectError(await gql(t, f.guest, MARK, { org: f.orgId }), 'BAD_USER_INPUT');
-    expectError(await gql(t, f.guest, MARK, { org: f.orgId, ids: [], all: true }), 'BAD_USER_INPUT');
+    expectError(
+      await gql(t, f.guest, MARK, { org: f.orgId, ids: [], all: true }),
+      'BAD_USER_INPUT',
+    );
     const bad = await gql(t, f.guest, MARK, { org: f.orgId, ids: ['nope'] });
     expect(JSON.stringify(expectError(bad, 'BAD_USER_INPUT').extensions.issues)).toContain('ids.0');
   });

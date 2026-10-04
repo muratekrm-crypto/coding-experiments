@@ -19,13 +19,21 @@ const post = (body: string, headers: Record<string, string> = {}) =>
   t.app.inject({
     method: 'POST',
     url: '/graphql',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${f.member.accessToken}`, ...headers },
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${f.member.accessToken}`,
+      ...headers,
+    },
     payload: body,
   });
 
 describe('authentication', () => {
   it('rejects unauthenticated requests with 401 UNAUTHENTICATED (whole request)', async () => {
-    for (const auth of [null, { accessToken: 'not-a-jwt' }, { accessToken: 'nxk_aaaaaaaa_bbbbbbbb' }]) {
+    for (const auth of [
+      null,
+      { accessToken: 'not-a-jwt' },
+      { accessToken: 'nxk_aaaaaaaa_bbbbbbbb' },
+    ]) {
       const res = await gql(t, auth, '{ viewer { user { id } } }');
       expectError(res, 'UNAUTHENTICATED', 401);
       expect(res.data).toBeUndefined();
@@ -44,12 +52,19 @@ describe('authentication', () => {
       t.app.inject({
         method: 'POST',
         url: '/graphql',
-        headers: { 'content-type': 'application/json', cookie: `nx_at=${at}; nx_csrf=${csrf}`, ...headers },
+        headers: {
+          'content-type': 'application/json',
+          cookie: `nx_at=${at}; nx_csrf=${csrf}`,
+          ...headers,
+        },
         payload: JSON.stringify({ query: '{ viewer { user { name } } }' }),
       });
     const missing = await send({});
     expect(missing.statusCode).toBe(403);
-    expect(missing.json().errors[0].extensions).toMatchObject({ code: 'FORBIDDEN', restCode: 'csrf_failed' });
+    expect(missing.json().errors[0].extensions).toMatchObject({
+      code: 'FORBIDDEN',
+      restCode: 'csrf_failed',
+    });
     const wrong = await send({ 'x-csrf-token': 'x'.repeat(32) });
     expect(wrong.statusCode).toBe(403);
     const good = await send({ 'x-csrf-token': csrf });
@@ -82,7 +97,9 @@ describe('transport', () => {
   });
 
   it('rejects batched operations', async () => {
-    const res = await post(JSON.stringify([{ query: '{ __typename }' }, { query: '{ __typename }' }]));
+    const res = await post(
+      JSON.stringify([{ query: '{ __typename }' }, { query: '{ __typename }' }]),
+    );
     expect(res.statusCode).toBe(400);
     expect(res.json().errors[0]).toMatchObject({
       extensions: { code: 'BAD_REQUEST' },
@@ -91,13 +108,18 @@ describe('transport', () => {
   });
 
   it('limits the body size and the document size (bytes) and tokens', async () => {
-    const huge = await post(JSON.stringify({ query: '{ __typename }', variables: { x: 'y'.repeat(1_100_000) } }));
+    const huge = await post(
+      JSON.stringify({ query: '{ __typename }', variables: { x: 'y'.repeat(1_100_000) } }),
+    );
     expect(huge.statusCode).toBe(413);
     expect(huge.json().errors[0].extensions.code).toBe('PAYLOAD_TOO_LARGE');
 
     const longDoc = await post(JSON.stringify({ query: `{ __typename }\n#${'x'.repeat(17_000)}` }));
     expect(longDoc.statusCode).toBe(413);
-    expect(longDoc.json().errors[0].extensions).toMatchObject({ code: 'PAYLOAD_TOO_LARGE', limit: 'documentBytes' });
+    expect(longDoc.json().errors[0].extensions).toMatchObject({
+      code: 'PAYLOAD_TOO_LARGE',
+      limit: 'documentBytes',
+    });
 
     const manyTokens = await gql(t, f.member, `{ viewer { user { ${'id '.repeat(3_100)} } } }`);
     const err = expectError(manyTokens, 'GRAPHQL_PARSE_FAILED', 400);
@@ -140,8 +162,10 @@ describe('query limits', () => {
     const q = `query($org: ID!) { organization(id: $org) { ...O } }
       fragment O on Organization { issues(first: 1) { nodes { ...P } } }
       fragment P on Issue { parent { parent { parent { parent { parent { parent { parent { id } } } } } } } }`;
-    expect(expectError(await gql(t, f.member, q, { org: f.orgId }), 'GRAPHQL_VALIDATION_FAILED', 400).extensions)
-      .toMatchObject({ limit: 'depth' });
+    expect(
+      expectError(await gql(t, f.member, q, { org: f.orgId }), 'GRAPHQL_VALIDATION_FAILED', 400)
+        .extensions,
+    ).toMatchObject({ limit: 'depth' });
   });
 
   it('limits aliases and root fields', async () => {
@@ -159,8 +183,10 @@ describe('query limits', () => {
       value: 24,
     });
     const roots = Array.from({ length: 11 }, (_, i) => `v${i}: viewer { user { id } }`).join(' ');
-    expect(expectError(await gql(t, f.member, `{ ${roots} }`), 'GRAPHQL_VALIDATION_FAILED', 400).extensions)
-      .toMatchObject({ limit: 'rootFields', value: 11, max: 10 });
+    expect(
+      expectError(await gql(t, f.member, `{ ${roots} }`), 'GRAPHQL_VALIDATION_FAILED', 400)
+        .extensions,
+    ).toMatchObject({ limit: 'rootFields', value: 11, max: 10 });
   });
 
   it('limits the estimated cost (connections weighted by first, variables included)', async () => {
@@ -184,7 +210,9 @@ describe('query limits', () => {
     const res = ok(await gql(t, f.member, '{ __schema { queryType { name } } }'));
     expect(res.__schema.queryType.name).toBe('Query');
     const typo = await gql(t, f.member, '{ viewr { user { id } } }');
-    expect(expectError(typo, 'GRAPHQL_VALIDATION_FAILED', 400).message).toContain('Did you mean "viewer"?');
+    expect(expectError(typo, 'GRAPHQL_VALIDATION_FAILED', 400).message).toContain(
+      'Did you mean "viewer"?',
+    );
   });
 });
 
@@ -212,7 +240,13 @@ describe('error masking', () => {
       Object.assign(new Error('relation "issues_secret" does not exist'), { code: '42P01' }),
     );
     try {
-      const res = await gql(t, f.member, q, { org: f.orgId }, { 'x-request-id': 'gql-masking-test-01' });
+      const res = await gql(
+        t,
+        f.member,
+        q,
+        { org: f.orgId },
+        { 'x-request-id': 'gql-masking-test-01' },
+      );
       const err = expectError(res, 'INTERNAL_SERVER_ERROR', 200);
       expect(err.message).toBe('Internal server error');
       expect(err.extensions.requestId).toBe('gql-masking-test-01');
@@ -245,7 +279,10 @@ describe('error masking', () => {
       `query($org: ID!) { organization(id: $org) { issue(identifier: "NOPE-1") { id } } }`,
       { org: f.orgId },
     );
-    expect(expectError(res, 'NOT_FOUND').extensions).toMatchObject({ status: 404, restCode: 'not_found' });
+    expect(expectError(res, 'NOT_FOUND').extensions).toMatchObject({
+      status: 404,
+      restCode: 'not_found',
+    });
   });
 });
 
@@ -258,21 +295,33 @@ describe('rate limiting', () => {
     expect(first.status).toBe(200);
     expect(first.headers['ratelimit-limit']).toBe(String(RATE_LIMITS.graphql.limit));
 
-    await limited.ctx.rateLimiter.consume(RATE_LIMITS.graphql, g.member.id, RATE_LIMITS.graphql.limit);
+    await limited.ctx.rateLimiter.consume(
+      RATE_LIMITS.graphql,
+      g.member.id,
+      RATE_LIMITS.graphql.limit,
+    );
     const res = await gql(limited, g.member, q);
     expect(expectError(res, 'RATE_LIMITED', 429).extensions.retryAfterSeconds).toBeGreaterThan(0);
     expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
     // Another principal is unaffected.
     expect((await gql(limited, g.admin, q)).status).toBe(200);
 
-    await limited.ctx.rateLimiter.consume(RATE_LIMITS.graphqlCost, g.admin.id, RATE_LIMITS.graphqlCost.limit);
+    await limited.ctx.rateLimiter.consume(
+      RATE_LIMITS.graphqlCost,
+      g.admin.id,
+      RATE_LIMITS.graphqlCost.limit,
+    );
     expectError(await gql(limited, g.admin, q), 'RATE_LIMITED', 429);
   });
 
   it('applies the REST search rate limit to the search field', async () => {
     const limited = await createTestApp({ rateLimit: true });
     const g = await createOrgFixture(limited, 'GQL Search Rate');
-    await limited.ctx.rateLimiter.consume(RATE_LIMITS.search, g.member.id, RATE_LIMITS.search.limit);
+    await limited.ctx.rateLimiter.consume(
+      RATE_LIMITS.search,
+      g.member.id,
+      RATE_LIMITS.search.limit,
+    );
     const res = await gql(
       limited,
       g.member,
@@ -299,15 +348,27 @@ describe('API keys', () => {
     const writeKey = await createKey(f.member, f.orgId, ['issues:write']);
     const create = `mutation($org: ID!, $team: ID!) { createIssue(orgId: $org, input: { teamId: $team, title: "via key" }) { issue { id creator { id } } } }`;
 
-    ok(await gql(t, readKey, `query($org: ID!) { organization(id: $org) { issues { nodes { id } } } }`, { org: f.orgId }));
+    ok(
+      await gql(
+        t,
+        readKey,
+        `query($org: ID!) { organization(id: $org) { issues { nodes { id } } } }`,
+        { org: f.orgId },
+      ),
+    );
     const denied = await gql(t, readKey, create, { org: f.orgId, team: team.id });
     expect(expectError(denied, 'FORBIDDEN').message).toContain('scope');
     const created = ok(await gql(t, writeKey, create, { org: f.orgId, team: team.id }));
     expect(created.createIssue.issue.creator).toEqual({ id: f.member.id });
 
-    const mark = await gql(t, writeKey, `mutation($org: ID!) { markNotificationsRead(orgId: $org, all: true) { updated } }`, {
-      org: f.orgId,
-    });
+    const mark = await gql(
+      t,
+      writeKey,
+      `mutation($org: ID!) { markNotificationsRead(orgId: $org, all: true) { updated } }`,
+      {
+        org: f.orgId,
+      },
+    );
     expectError(mark, 'FORBIDDEN');
   });
 
@@ -321,11 +382,18 @@ describe('API keys', () => {
 
     const viewer = ok(await gql(t, key, '{ viewer { memberships { organizationId } } }'));
     expect(viewer.viewer.memberships).toEqual([{ organizationId: f.orgId }]);
-    const res = await gql(t, key, `query($org: ID!) { organization(id: $org) { issues { nodes { id } } } }`, {
-      org: g.orgId,
-    });
+    const res = await gql(
+      t,
+      key,
+      `query($org: ID!) { organization(id: $org) { issues { nodes { id } } } }`,
+      {
+        org: g.orgId,
+      },
+    );
     expectError(res, 'NOT_FOUND');
-    const bySlug = await gql(t, key, `query($slug: String!) { organization(slug: $slug) { id } }`, { slug: g.slug });
+    const bySlug = await gql(t, key, `query($slug: String!) { organization(slug: $slug) { id } }`, {
+      slug: g.slug,
+    });
     expectError(bySlug, 'NOT_FOUND');
     const mutation = await gql(
       t,
@@ -335,7 +403,11 @@ describe('API keys', () => {
     );
     expectError(mutation, 'NOT_FOUND');
     // The same user's session can read org B.
-    ok(await gql(t, f.member, `query($org: ID!) { organization(id: $org) { id } }`, { org: g.orgId }));
+    ok(
+      await gql(t, f.member, `query($org: ID!) { organization(id: $org) { id } }`, {
+        org: g.orgId,
+      }),
+    );
     expect(errorCodes(res)).toEqual(['NOT_FOUND']);
   });
 });
@@ -369,6 +441,8 @@ describe('production mode', () => {
     );
     expect(badEnum.errors[0]!.message).not.toContain('Did you mean');
     // __typename stays available; regular queries work.
-    expect(ok(await gql(prod, g.member, '{ __typename viewer { user { id } } }')).__typename).toBe('Query');
+    expect(ok(await gql(prod, g.member, '{ __typename viewer { user { id } } }')).__typename).toBe(
+      'Query',
+    );
   });
 });

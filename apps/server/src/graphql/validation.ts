@@ -44,9 +44,14 @@ function issuesOf(error: z.ZodError, paths: PathMapper): FieldIssue[] {
 }
 
 /** Parse an argument value with a REST contract schema (BAD_USER_INPUT with GraphQL paths). */
-export function parseArgs<S extends z.ZodType>(schema: S, value: unknown, paths: PathMapper): z.output<S> {
+export function parseArgs<S extends z.ZodType>(
+  schema: S,
+  value: unknown,
+  paths: PathMapper,
+): z.output<S> {
   const result = schema.safeParse(value);
-  if (!result.success) throw new ValidationError('Invalid arguments', issuesOf(result.error, paths));
+  if (!result.success)
+    throw new ValidationError('Invalid arguments', issuesOf(result.error, paths));
   return result.data;
 }
 

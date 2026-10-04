@@ -8,11 +8,7 @@ import {
 } from 'graphql';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { NotificationType } from '@nexus/shared';
-import {
-  commentsContract,
-  issuesContract,
-  notificationsContract,
-} from '@nexus/shared/contracts';
+import { commentsContract, issuesContract, notificationsContract } from '@nexus/shared/contracts';
 import { schema as db } from '@nexus/db';
 import type { IssueRow } from '../../authz/resources';
 import { getUser, listMemberships, toUserDto } from '../../auth/service';
@@ -62,14 +58,20 @@ const QueryType = new GraphQLObjectType<Root, GqlContext>({
           const key = c.principal.apiKey;
           return {
             user: toUserDto(user),
-            memberships: key ? memberships.filter((m) => m.organizationId === key.organizationId) : memberships,
+            memberships: key
+              ? memberships.filter((m) => m.organizationId === key.organizationId)
+              : memberships,
           };
         },
         { description: 'The authenticated user and their organizations.' },
       ),
       organization: f.nullableObject(
         OrganizationType,
-        async (_r, args: { id?: string | null; slug?: string | null }, c): Promise<OrganizationSource> => {
+        async (
+          _r,
+          args: { id?: string | null; slug?: string | null },
+          c,
+        ): Promise<OrganizationSource> => {
           const ref = exactlyOne(args, ['id', 'slug']);
           if (ref.key === 'id') return { scope: await c.orgScope(ref.value) };
           const [row] = await c.app.db
@@ -122,7 +124,10 @@ interface DeletePayload {
   id: string;
 }
 
-const DeleteCommentPayloadType: ObjectType<DeletePayload> = new GraphQLObjectType<DeletePayload, GqlContext>({
+const DeleteCommentPayloadType: ObjectType<DeletePayload> = new GraphQLObjectType<
+  DeletePayload,
+  GqlContext
+>({
   name: 'DeleteCommentPayload',
   fields: () => ({ id: fieldsOf<DeletePayload>().id((p) => p.id) }),
 });
@@ -167,7 +172,8 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
           const body = parseArgs(issuesContract.createIssueBody, args.input, under('input'));
           const key = await withArgPaths(
             () => 'idempotencyKey',
-            async () => (args.idempotencyKey == null ? null : parseIdempotencyKey(args.idempotencyKey)),
+            async () =>
+              args.idempotencyKey == null ? null : parseIdempotencyKey(args.idempotencyKey),
           );
           const result = await withArgPaths(under('input'), () =>
             issues.createIssue(c.app, scope.org, c.principal, c.actor, body, key),
@@ -180,7 +186,8 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
             input: { type: nn(CreateIssueInputType) },
             idempotencyKey: {
               type: GraphQLString,
-              description: 'Like the REST Idempotency-Key header: retries return the original issue.',
+              description:
+                'Like the REST Idempotency-Key header: retries return the original issue.',
             },
           },
         },
@@ -197,8 +204,13 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
           return reloadIssue(scope, issue.id);
         },
         {
-          args: { ...orgIdArg, id: { type: nn(GraphQLID), description: 'Issue id or identifier.' }, input: { type: nn(UpdateIssueInputType) } },
-          description: 'Partial update. With input.version, a stale write fails with VERSION_CONFLICT.',
+          args: {
+            ...orgIdArg,
+            id: { type: nn(GraphQLID), description: 'Issue id or identifier.' },
+            input: { type: nn(UpdateIssueInputType) },
+          },
+          description:
+            'Partial update. With input.version, a stale write fails with VERSION_CONFLICT.',
         },
       ),
       archiveIssue: f.object(
@@ -209,7 +221,12 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
           const issue = await issues.setArchived(c.app, scope.org, c.actor, ref, true);
           return reloadIssue(scope, issue.id);
         },
-        { args: { ...orgIdArg, id: { type: nn(GraphQLID), description: 'Issue id or identifier.' } } },
+        {
+          args: {
+            ...orgIdArg,
+            id: { type: nn(GraphQLID), description: 'Issue id or identifier.' },
+          },
+        },
       ),
       createComment: f.object(
         CommentType,
@@ -218,7 +235,13 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
           const ref = parseArgs(issuesContract.issueRefSchema, args.issueId, () => 'issueId');
           const body = parseArgs(commentsContract.createCommentBody, args.input, under('input'));
           const comment = await withArgPaths(under('input'), () =>
-            comments.createComment(c.app, scope.org, c.actor, (tx) => loadIssueTarget(tx, scope.org, ref), body),
+            comments.createComment(
+              c.app,
+              scope.org,
+              c.actor,
+              (tx) => loadIssueTarget(tx, scope.org, ref),
+              body,
+            ),
           );
           scope.reset();
           return comment;
@@ -242,7 +265,13 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
           scope.reset();
           return comment;
         },
-        { args: { ...orgIdArg, id: { type: nn(GraphQLID) }, input: { type: nn(UpdateCommentInputType) } } },
+        {
+          args: {
+            ...orgIdArg,
+            id: { type: nn(GraphQLID) },
+            input: { type: nn(UpdateCommentInputType) },
+          },
+        },
       ),
       deleteComment: f.object(
         DeleteCommentPayloadType,
@@ -254,18 +283,25 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
         },
         {
           args: { ...orgIdArg, id: { type: nn(GraphQLID) } },
-          description: 'Soft delete (author, or org owner/admin): the body is cleared, replies stay.',
+          description:
+            'Soft delete (author, or org owner/admin): the body is cleared, replies stay.',
         },
       ),
       markNotificationsRead: f.object(
         MarkNotificationsReadPayloadType,
         async (
           _r,
-          args: { orgId: string; ids?: string[] | null; all?: boolean | null; types?: NotificationType[] | null },
+          args: {
+            orgId: string;
+            ids?: string[] | null;
+            all?: boolean | null;
+            types?: NotificationType[] | null;
+          },
           c,
         ) => {
           // Same rule as the REST inbox write routes (allowApiKey: false).
-          if (c.principal.apiKey) throw new ForbiddenError('This operation does not accept API keys');
+          if (c.principal.apiKey)
+            throw new ForbiddenError('This operation does not accept API keys');
           const scope = await c.orgScope(args.orgId);
           const byIds = args.ids !== undefined && args.ids !== null;
           if (byIds === (args.all === true))
@@ -273,7 +309,11 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
               { path: 'ids', message: 'Provide either ids or all: true' },
             ]);
           if (byIds) {
-            const body = parseArgs(notificationsContract.notificationIdsBody, { ids: args.ids }, (p) => p.join('.'));
+            const body = parseArgs(
+              notificationsContract.notificationIdsBody,
+              { ids: args.ids },
+              (p) => p.join('.'),
+            );
             return { updated: await applyChange(c.app, scope.org, body.ids, { read: true }) };
           }
           const body = parseArgs(
@@ -286,11 +326,18 @@ const MutationType = new GraphQLObjectType<Root, GqlContext>({
         {
           args: {
             ...orgIdArg,
-            ids: { type: new GraphQLList(nn(GraphQLID)), description: 'Mark these notifications read.' },
+            ids: {
+              type: new GraphQLList(nn(GraphQLID)),
+              description: 'Mark these notifications read.',
+            },
             all: { type: GraphQLBoolean, description: 'Mark every inbox notification read.' },
-            types: { type: new GraphQLList(nn(NotificationTypeEnum)), description: 'With all: only these types.' },
+            types: {
+              type: new GraphQLList(nn(NotificationTypeEnum)),
+              description: 'With all: only these types.',
+            },
           },
-          description: 'Mark your notifications read (by ids, or all of them). Not available to API keys.',
+          description:
+            'Mark your notifications read (by ids, or all of them). Not available to API keys.',
         },
       ),
     };

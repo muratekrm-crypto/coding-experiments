@@ -60,7 +60,10 @@ export const IssueFilterInputType = new GraphQLInputObjectType({
       type: new GraphQLList(nn(GraphQLInt)),
       description: '0 none, 1 urgent, 2 high, 3 medium, 4 low.',
     },
-    parentId: { type: GraphQLString, description: 'A parent issue id, or "none" for top-level issues.' },
+    parentId: {
+      type: GraphQLString,
+      description: 'A parent issue id, or "none" for top-level issues.',
+    },
     dueFrom: { type: DateScalar },
     dueTo: { type: DateScalar },
     q: { type: GraphQLString, description: 'Title substring or identifier ("ENG-42", "42").' },

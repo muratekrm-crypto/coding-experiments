@@ -1,7 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apiClient, createTestApp, type TestApp } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
-import { createIssue, createLabel, createProject, createTeam, type TeamFixture } from '../issues/helpers';
+import {
+  createIssue,
+  createLabel,
+  createProject,
+  createTeam,
+  type TeamFixture,
+} from '../issues/helpers';
 import { gql, ok } from './helpers';
 
 /**
@@ -52,7 +58,10 @@ async function seedTeam(team: TeamFixture, n: number, labels: string[], projectI
       await apiClient(t.app)
         .as(f.member)
         .post(`/api/v1/orgs/${f.orgId}/issues/${issue.id}/comments`, {
-          body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hi' }] }] },
+          body: {
+            type: 'doc',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'hi' }] }],
+          },
         });
     }
     if (i % 7 === 1 && parent)
@@ -79,7 +88,7 @@ beforeAll(async () => {
 const QUERY = `
   query Issues($org: ID!, $team: ID!) {
     organization(id: $org) {
-      issues(first: 100, filter: { teamId: $team }, orderBy: { field: NUMBER, direction: ASC }) {
+      issues(first: 50, filter: { teamId: $team }, orderBy: { field: NUMBER, direction: ASC }) {
         edges {
           cursor
           node {

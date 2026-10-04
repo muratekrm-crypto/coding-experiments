@@ -38,7 +38,9 @@ export function nn<T extends GraphQLNullableType>(type: T): GraphQLNonNull<T> {
 }
 
 /** `[T!]!` */
-export function listOf<T extends GraphQLNullableType>(type: T): GraphQLNonNull<GraphQLList<GraphQLNonNull<T>>> {
+export function listOf<T extends GraphQLNullableType>(
+  type: T,
+): GraphQLNonNull<GraphQLList<GraphQLNonNull<T>>> {
   return nn(new GraphQLList(nn(type)));
 }
 
@@ -52,7 +54,8 @@ function invalidScalar(name: string, message: string): GraphQLError {
 
 export const DateTimeScalar = new GraphQLScalarType<string, string>({
   name: 'DateTime',
-  description: 'An instant in time, serialized as an ISO-8601 UTC string (e.g. 2026-01-31T09:30:00.000Z).',
+  description:
+    'An instant in time, serialized as an ISO-8601 UTC string (e.g. 2026-01-31T09:30:00.000Z).',
   serialize(value) {
     if (value instanceof Date) return value.toISOString();
     if (typeof value === 'string' && ISO_INSTANT.test(value)) return value;
@@ -64,7 +67,11 @@ export const DateTimeScalar = new GraphQLScalarType<string, string>({
     throw invalidScalar('DateTime', 'expected an ISO-8601 UTC timestamp');
   },
   parseLiteral(ast) {
-    if (ast.kind === Kind.STRING && ISO_INSTANT.test(ast.value) && !Number.isNaN(Date.parse(ast.value)))
+    if (
+      ast.kind === Kind.STRING &&
+      ISO_INSTANT.test(ast.value) &&
+      !Number.isNaN(Date.parse(ast.value))
+    )
       return ast.value;
     throw invalidScalar('DateTime', 'expected an ISO-8601 UTC timestamp');
   },
@@ -189,8 +196,7 @@ export function fieldsOf<P>() {
       type: ObjectType<C>,
       resolve: Resolve<P, A, NoInfer<C>>,
       options?: FieldOptions,
-    ) =>
-      build<P, A, C>(nn(type), resolve, options),
+    ) => build<P, A, C>(nn(type), resolve, options),
     nullableObject: <C, A = NoArgs>(
       type: ObjectType<C>,
       resolve: Resolve<P, A, NoInfer<C> | null>,
@@ -205,7 +211,11 @@ export function fieldsOf<P>() {
 }
 
 /** Non-null argument helper for argument maps. */
-export function arg(type: GraphQLType & GraphQLNullableType, description?: string, defaultValue?: unknown) {
+export function arg(
+  type: GraphQLType & GraphQLNullableType,
+  description?: string,
+  defaultValue?: unknown,
+) {
   return { type, description, defaultValue };
 }
 
@@ -218,7 +228,10 @@ export interface PageInfoSource {
   endCursor: string | null;
 }
 
-export const PageInfoType: ObjectType<PageInfoSource> = new GraphQLObjectType<PageInfoSource, GqlContext>({
+export const PageInfoType: ObjectType<PageInfoSource> = new GraphQLObjectType<
+  PageInfoSource,
+  GqlContext
+>({
   name: 'PageInfo',
   description: 'Relay page info. Pagination is forward-only (keyset): pass `endCursor` as `after`.',
   fields: () => {
@@ -247,7 +260,12 @@ export function connectionOf<T>(
   page: { cursors: readonly string[]; nodes: readonly T[]; hasMore: boolean },
   after: string | null | undefined,
 ): ConnectionSource<T> {
-  return { nodes: page.nodes, cursors: page.cursors, hasNextPage: page.hasMore, after: after ?? null };
+  return {
+    nodes: page.nodes,
+    cursors: page.cursors,
+    hasNextPage: page.hasMore,
+    after: after ?? null,
+  };
 }
 
 interface EdgeSource<T> {
@@ -256,7 +274,10 @@ interface EdgeSource<T> {
 }
 
 /** `<Name>Connection { edges { cursor node } nodes pageInfo }` + `<Name>Edge`. */
-export function connectionType<T>(name: string, node: ObjectType<T>): ObjectType<ConnectionSource<T>> {
+export function connectionType<T>(
+  name: string,
+  node: ObjectType<T>,
+): ObjectType<ConnectionSource<T>> {
   const edge = new GraphQLObjectType<EdgeSource<T>, GqlContext>({
     name: `${name}Edge`,
     fields: () => {
@@ -291,7 +312,10 @@ export const connectionArgs: GraphQLFieldConfigArgumentMap = {
     type: GraphQLInt,
     description: 'Page size, 1–100 (default 50).',
   },
-  after: { type: GraphQLString, description: 'Return items after this cursor (`pageInfo.endCursor`).' },
+  after: {
+    type: GraphQLString,
+    description: 'Return items after this cursor (`pageInfo.endCursor`).',
+  },
 };
 
 export interface ConnectionArgs {
