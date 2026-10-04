@@ -61,4 +61,14 @@ _Pending._
 
 ## Round 5 — realtime and multi-user
 
-_Pending._
+**Technique.** Enumerated every operation that changes _who may read a room's content_ — by room
+kind (`org`, `team`, `project`, `issue`, `channel`, `doc`, `space`, `user`) — and checked that each
+triggers an immediate re-authorization of live subscriptions instead of waiting for the periodic
+revalidation (5 minutes). Membership changes (org, team, space, channel, project), visibility
+changes (team, space, channel), document moves between spaces and project team links were
+already covered (`test/realtime/revocation.test.ts`, the security realtime scanner). Content
+**moves** were not.
+
+| Bug                                                                                                                                                           | Fix                                                                                                                      | Regression test                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| An issue moved into a private team stayed subscribed for readers of the old team: they kept receiving its events (title edits, comments…) for up to 5 minutes | New control message `revalidate_room` (re-checks every subscriber of one room on every instance); sent after a team move | `test/realtime/revocation-moves.test.ts`; parser unit tests |
