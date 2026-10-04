@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
-import type { ActorType } from '@nexus/shared';
+import { orgRoutes, type ActorType } from '@nexus/shared';
 import type { activityContract } from '@nexus/shared/contracts';
 import { schema } from '@nexus/db';
 import type { AppContext } from '../../context';
@@ -83,7 +83,7 @@ async function selectPage(
     )
     .orderBy(desc(a.createdAt), desc(a.id))
     .limit(query.limit + 1);
-  return timePage(
+  const page = timePage(
     rows.map((r) => ({ ...r, id: r.activity.id })),
     query.limit,
     (r): Activity => ({
@@ -97,11 +97,111 @@ async function selectPage(
         r.activity.actorId && r.actorName !== null
           ? { id: r.activity.actorId, name: r.actorName, avatarUrl: r.actorAvatarUrl }
           : null,
+      entity: null,
       projectId: r.activity.projectId,
       teamId: r.activity.teamId,
       createdAt: r.activity.createdAt.toISOString(),
     }),
   );
+  return attachEntities(ctx, org, page);
+}
+
+type EntityInfo = NonNullable<Activity['entity']>;
+
+/**
+ * Batch-load display data (title, issue identifier, app path) for the entities of a page: one
+ * org-scoped query per entity type present. Rows were already filtered for visibility.
+ */
+async function attachEntities(ctx: AppContext, org: OrgContext, page: Page): Promise<Page> {
+  const idsOf = (...types: string[]) => [
+    ...new Set(page.data.filter((x) => types.includes(x.entityType)).map((x) => x.entityId)),
+  ];
+  const info = new Map<string, EntityInfo>();
+  const issueIds = idsOf('issue');
+  const projectIds = idsOf('project');
+  const documentIds = idsOf('document', 'database');
+  const teamIds = idsOf('team');
+  const milestoneIds = idsOf('milestone');
+  await Promise.all([
+    issueIds.length &&
+      ctx.db
+        .select({
+          id: schema.issues.id,
+          title: schema.issues.title,
+          number: schema.issues.number,
+          key: schema.teams.key,
+        })
+        .from(schema.issues)
+        .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
+        .where(and(eq(schema.issues.organizationId, org.id), inArray(schema.issues.id, issueIds)))
+        .then((rows) => {
+          for (const r of rows) {
+            const identifier = `${r.key}-${r.number}`;
+            info.set(r.id, { title: r.title, identifier, path: orgRoutes.issue(identifier) });
+          }
+        }),
+    projectIds.length &&
+      ctx.db
+        .select({ id: schema.projects.id, name: schema.projects.name })
+        .from(schema.projects)
+        .where(
+          and(eq(schema.projects.organizationId, org.id), inArray(schema.projects.id, projectIds)),
+        )
+        .then((rows) => {
+          for (const r of rows)
+            info.set(r.id, { title: r.name, identifier: null, path: orgRoutes.project(r.id) });
+        }),
+    documentIds.length &&
+      ctx.db
+        .select({ id: schema.documents.id, title: schema.documents.title })
+        .from(schema.documents)
+        .where(
+          and(
+            eq(schema.documents.organizationId, org.id),
+            inArray(schema.documents.id, documentIds),
+          ),
+        )
+        .then((rows) => {
+          for (const r of rows)
+            info.set(r.id, {
+              title: r.title || 'Untitled',
+              identifier: null,
+              path: orgRoutes.doc(r.id),
+            });
+        }),
+    teamIds.length &&
+      ctx.db
+        .select({ id: schema.teams.id, name: schema.teams.name, key: schema.teams.key })
+        .from(schema.teams)
+        .where(and(eq(schema.teams.organizationId, org.id), inArray(schema.teams.id, teamIds)))
+        .then((rows) => {
+          for (const r of rows)
+            info.set(r.id, { title: r.name, identifier: null, path: orgRoutes.team(r.key) });
+        }),
+    milestoneIds.length &&
+      ctx.db
+        .select({
+          id: schema.milestones.id,
+          name: schema.milestones.name,
+          projectId: schema.milestones.projectId,
+        })
+        .from(schema.milestones)
+        .where(
+          and(
+            eq(schema.milestones.organizationId, org.id),
+            inArray(schema.milestones.id, milestoneIds),
+          ),
+        )
+        .then((rows) => {
+          for (const r of rows)
+            info.set(r.id, {
+              title: r.name,
+              identifier: null,
+              path: orgRoutes.project(r.projectId, 'roadmap'),
+            });
+        }),
+  ]);
+  return { ...page, data: page.data.map((x) => ({ ...x, entity: info.get(x.entityId) ?? null })) };
 }
 
 /** History of one issue / document / project (newest first). */
