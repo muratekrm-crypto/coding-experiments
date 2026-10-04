@@ -5,7 +5,7 @@ import type { ReadableStream as WebReadableStream } from 'node:stream/web';
 import type { FastifyRequest } from 'fastify';
 import type { Multipart, MultipartFile } from '@fastify/multipart';
 import { fileTypeFromBuffer, fileTypeFromStream } from 'file-type';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { LIMITS } from '@nexus/shared';
 import { attachmentsContract } from '@nexus/shared/contracts';
 import { formatRoom } from '@nexus/shared/realtime';
@@ -26,10 +26,12 @@ import {
   withExtension,
   type AttachmentKind,
 } from './filetypes';
-import { loadAttachment, toAttachmentDto, type AttachmentAccess } from './queries';
+import { afterTimeCursor, cursorKeyOf, decodeTimeCursor, timePage } from '../activity/keyset';
+import { attachmentDtoOf, loadAttachment, toAttachmentDto, type AttachmentAccess } from './queries';
 
 type Attachment = attachmentsContract.Attachment;
 type UploadTarget = attachmentsContract.UploadTarget;
+type Page<T> = { data: T[]; pageInfo: { nextCursor: string | null; hasMore: boolean } };
 const { uploadTargetSchema } = attachmentsContract;
 
 /** Bytes kept in memory for sniffing; files up to this size are sniffed without a re-read. */
@@ -314,6 +316,52 @@ export async function getAttachment(
   const access = await loadAttachment(ctx.db, org, attachmentId);
   authorize(org, 'read', access.resource, 'Attachment');
   return { access, dto: await toAttachmentDto(ctx.db, access.row) };
+}
+
+/**
+ * Files uploaded directly to an issue (targetType=issue), oldest first (keyset on created_at,
+ * id). Readers of the issue may list them; comment attachments are listed on their comments.
+ */
+export async function listIssueAttachments(
+  ctx: AppContext,
+  org: OrgContext,
+  issueRef: string,
+  query: { cursor?: string; limit: number },
+): Promise<Page<Attachment>> {
+  const { issue, resource } = await loadIssue(ctx.db, org, issueRef);
+  authorize(org, 'read', resource, 'Issue');
+  const a = schema.attachments;
+  const cursor = decodeTimeCursor(query.cursor);
+  const rows = await ctx.db
+    .select({
+      row: a,
+      cursorAt: cursorKeyOf(a.createdAt),
+      uploaderName: schema.users.name,
+      uploaderAvatarUrl: schema.users.avatarUrl,
+    })
+    .from(a)
+    .leftJoin(schema.users, eq(schema.users.id, a.uploaderId))
+    .where(
+      and(
+        eq(a.organizationId, org.id),
+        eq(a.issueId, issue.id),
+        isNull(a.deletedAt),
+        afterTimeCursor(a.createdAt, a.id, cursor, 'asc'),
+      ),
+    )
+    .orderBy(asc(a.createdAt), asc(a.id))
+    .limit(query.limit + 1);
+  return timePage(
+    rows.map((r) => ({ ...r, id: r.row.id })),
+    query.limit,
+    (r) =>
+      attachmentDtoOf(
+        r.row,
+        r.row.uploaderId && r.uploaderName !== null
+          ? { id: r.row.uploaderId, name: r.uploaderName, avatarUrl: r.uploaderAvatarUrl }
+          : null,
+      ),
+  );
 }
 
 /** Open the stored bytes, failing before any header is sent when they are gone. */
