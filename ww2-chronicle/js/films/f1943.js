@@ -213,7 +213,7 @@ F["1943-04"] = { shots: [
     ] },
 
   { s: "air", d: 11, trans: "wipe",
-    p: { skyMode: "day", kind: "fighter", fighters: 5, bombers: 1, tracers: true, fall: true },
+    p: { skyMode: "day", kind: "g4m", fighters: 5, bombers: 1, tracers: true, fall: true, chutes: false },
     cap: { en: "BOUGAINVILLE · 18 APRIL 1943", tr: "BOUGAINVILLE · 18 NİSAN 1943" },
     sub: [
       [0.04, { en: "Codebreakers read Admiral Yamamoto’s travel plans. On 18 April, US fighters wait over Bougainville.",

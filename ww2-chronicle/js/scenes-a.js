@@ -3355,8 +3355,8 @@
         cityBelow, fall
      ------------------------------------------------------------------ */
   var AIR_KIND = { bomber: 'he111', lancaster: 'lancaster', b17: 'b17', b29: 'b29', stuka: 'ju87', fighter: 'spitfire', zero: 'zero', biplane: 'swordfish' };
-  var AIR_FRIEND = { b29: 'p51', b17: 'p51', lancaster: 'spitfire', he111: 'bf109', ju87: 'bf109', c47: 'p51', ju52: 'bf109' };
-  var AIR_FOE = { he111: 'hurricane', lancaster: 'bf109', b17: 'bf109', b29: 'zero', ju87: 'hurricane', spitfire: 'bf109', hurricane: 'bf109', zero: 'p51', swordfish: 'bf109', bf109: 'spitfire', p51: 'bf109' };
+  var AIR_FRIEND = { b29: 'p51', b17: 'p51', lancaster: 'spitfire', he111: 'bf109', ju87: 'bf109', c47: 'p51', ju52: 'bf109', g4m: 'zero' };
+  var AIR_FOE = { he111: 'hurricane', lancaster: 'bf109', b17: 'bf109', b29: 'zero', ju87: 'hurricane', spitfire: 'bf109', hurricane: 'bf109', zero: 'p51', swordfish: 'bf109', bf109: 'spitfire', p51: 'bf109', g4m: 'p51' };
   function airPlan(p, env) {
     var C = store(env);
     if (C.airPlan) return C.airPlan;
@@ -3364,7 +3364,7 @@
     var city = flag01(p.cityBelow, false);
     var night0 = kind === 'lancaster' || kind === 'he111' || (kind === 'b29' && city);
     var P = scheme(p, env, night0 ? (kind === 'b29' ? 'red' : 'night') : 'day'), sd = seedOf(env), R = rng(sd * 7 + 11);
-    var bomberKinds = { he111: 1, lancaster: 1, b17: 1, b29: 1, c47: 1, ju52: 1 };
+    var bomberKinds = { he111: 1, lancaster: 1, b17: 1, b29: 1, c47: 1, ju52: 1, g4m: 1 };
     var mode = kind === 'ju87' ? 'dive' : (kind === 'swordfish' ? 'torpedo' : (bomberKinds[kind] ? 'formation' : 'dogfight'));
     var night = P.night || P.mode === 'red';
     var pl = {
@@ -3372,7 +3372,8 @@
       nB: inum(p.bombers, mode === 'formation' ? 6 : (mode === 'dive' ? 4 : (mode === 'torpedo' ? 3 : 0)), 0, 14),
       nF: inum(p.fighters, mode === 'dogfight' ? 2 : 0, 0, 10),
       tracers: flag01(p.tracers, mode === 'dogfight' || mode === 'torpedo'), flak: inum(p.flak, 0, 0, 3),
-      contrails: flag01(p.contrails, mode === 'formation' && !night && !city), fall: flag01(p.fall, false), dir: R() < 0.5 ? 1 : -1
+      contrails: flag01(p.contrails, mode === 'formation' && !night && !city), fall: flag01(p.fall, false), dir: R() < 0.5 ? 1 : -1,
+      bail: !(p.chutes === false || p.chutes === 0)
     };
     if (p.flak === true) pl.flak = 2;
     if (p.bombers === true) pl.nB = 6;
@@ -3624,7 +3625,7 @@
     aero(g, env, x, y, span, { kind: pl.kind, yaw: yaw, pitch: -0.2 - f * 0.5, roll: 0.3 + f * 0.9, light: pl.aL, t: tq, dynamic: 1 });
     fire(g, x - dir * span * 0.1, y, span * 0.1, span * 0.09, { t: tq, seed: 3, i: 0.9, glow: true });
     var k;
-    for (k = 0; k < 2; k++) {
+    for (k = 0; k < (pl.bail ? 2 : 0); k++) {
       var pf = clamp((f - 0.3 - k * 0.15) / 0.55, 0, 1);
       if (pf <= 0) continue;
       chute(g, x0 - dir * (30 + k * 60), y0 + 40 + pf * 150 + k * 18, 11 + span * 0.02, P, tq, k);
@@ -3799,6 +3800,8 @@
     AERO.horsa = cp('glider', { stripes: 0 });
     AERO.horsaS = cp('glider', { stripes: 1 });
     AERO.horsaN = cp('glider', { stripes: 0, marks: 'none', col: '#5e6352', und: '#8b9088' });
+    /* a Japanese twin-engine naval bomber (the 'Betty' of Yamamoto's last flight), from the He 111 frame */
+    AERO.g4m = cp('he111', { marks: 'jp', col: '#4f5a3d', und: '#a5a694' });
     AERO.waco = { fus: [[0.25, 0.03, 0.026, 0], [0.22, 0.05, 0.04, 0.004], [0.12, 0.056, 0.043, 0.006], [0.0, 0.05, 0.04, 0.008], [-0.1, 0.028, 0.02, 0.014], [-0.25, 0.014, 0.01, 0.018], [-0.33, 0.006, 0.005, 0.02]],
       wing: { x: 0.12, c0: 0.12, c1: 0.07, xt: 0.08, b: 0.5, dih: 1.5, y: 0.062 }, ht: { x: -0.25, c0: 0.07, c1: 0.05, b: 0.12, y: 0.02, xt: -0.27 },
       vt: [{ x: -0.22, c0: 0.1, c1: 0.06, h: 0.1, xt: -0.3, z: 0 }], eng: [], can: [0.2, 0.06, 0.016], col: '#5c5d40', und: '#7a7c6c', marks: 'us' };
