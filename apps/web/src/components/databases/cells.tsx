@@ -201,7 +201,7 @@ export function TextCellEditor({
       {error ? (
         <p
           role="alert"
-          className="absolute left-0 top-full z-20 mt-1 rounded bg-danger px-2 py-1 text-xs text-white shadow"
+          className="absolute left-0 top-full z-20 mt-1 rounded bg-danger px-2 py-1 text-xs text-danger-fg shadow"
         >
           {error}
         </p>

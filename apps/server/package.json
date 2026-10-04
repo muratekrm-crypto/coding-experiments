@@ -14,6 +14,7 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "api:snapshot": "tsx scripts/openapi-snapshot.ts",
+    "perf:queries": "tsx scripts/query-profile.ts",
     "graphql:schema": "tsx src/graphql/print-schema.ts --write"
   },
   "dependencies": {

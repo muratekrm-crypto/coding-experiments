@@ -8,6 +8,7 @@ import { loadEnv } from '../../src/config/env';
 import type { AppContext } from '../../src/context';
 import { WORKER_HEARTBEAT_KEY } from '../../src/health/routes';
 import { startHealthServer } from '../../src/jobs/health';
+import { RecordingQueueClient } from '../../src/jobs/queues';
 import { startWorkerRuntime, type WorkerRuntime } from '../../src/jobs/runtime';
 import { NoopRateLimiter } from '../../src/lib/rate-limit';
 import { RecordingRealtimePublisher } from '../../src/realtime/publisher';
@@ -153,6 +154,33 @@ describe('worker runtime', () => {
     ]);
     expect((await fetch(`${healthUrl}/nope`)).status).toBe(404);
     expect((await fetch(`${healthUrl}/ready`, { method: 'POST' })).status).toBe(405);
+  });
+
+  it('exposes Prometheus metrics (job outcomes, outbox backlog); bearer token enforced when configured', async () => {
+    const res = await fetch(`${healthUrl}/metrics`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/plain');
+    const text = await res.text();
+    expect(text).toContain('nexus_jobs_total');
+    expect(text).toContain('nexus_outbox_pending');
+
+    const token = 'm'.repeat(40);
+    const guarded = createAppContext(loadEnv({ ...process.env, METRICS_TOKEN: token }), 'worker', {
+      queues: new RecordingQueueClient(),
+      collectDefaultMetrics: false,
+    });
+    const server = await startHealthServer(guarded, runtime, 0, '127.0.0.1');
+    try {
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/metrics`;
+      expect((await fetch(url)).status).toBe(401);
+      expect((await fetch(url, { headers: { authorization: 'Bearer wrong' } })).status).toBe(401);
+      expect((await fetch(url, { headers: { authorization: `Bearer ${token}` } })).status).toBe(
+        200,
+      );
+    } finally {
+      await new Promise((r) => server.close(r));
+      await closeAppContext(guarded);
+    }
   });
 
   it('reports degraded once the workers are stopped (graceful shutdown)', async () => {

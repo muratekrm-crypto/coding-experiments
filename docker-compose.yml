@@ -73,6 +73,8 @@ services:
     image: nexus-server:local
     command: ['node', '--enable-source-maps', 'dist/main.js']
     environment: *app-env
+    # 5 s readiness drain + up to 15 s for in-flight requests and WebSocket close.
+    stop_grace_period: 30s
     volumes:
       - uploads:/app/storage
     depends_on:
@@ -90,6 +92,8 @@ services:
     image: nexus-server:local
     command: ['node', '--enable-source-maps', 'dist/worker.js']
     environment: *app-env
+    # The worker waits up to 25 s for active jobs before force-closing.
+    stop_grace_period: 40s
     volumes:
       - uploads:/app/storage
     depends_on:

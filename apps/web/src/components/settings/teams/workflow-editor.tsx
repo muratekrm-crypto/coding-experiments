@@ -514,6 +514,8 @@ function StateDialog({
         if (name.trim() !== state.name) patch.name = name.trim();
         if (color !== state.color) patch.color = color;
         if (type !== state.type) patch.type = type;
+        // Nothing changed: the API rejects empty updates, and there is nothing to save.
+        if (Object.keys(patch).length === 0) return Promise.resolve({ data: state });
         return http.patch<{ data: WorkflowState }>(
           orgPath(orgId, 'teams', team.id, 'states', state.id),
           patch,

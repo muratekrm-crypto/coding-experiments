@@ -50,6 +50,9 @@ export const orgRoutes = {
   search: (q?: string) => (q ? `/search?q=${seg(q)}` : '/search'),
   automations: () => '/automations',
   automation: (id: string) => `/automations/${seg(id)}`,
+  /** Rule builder for a new automation, optionally prefilled from an example template. */
+  newAutomation: (template?: string) =>
+    `/automations/new${template ? `?template=${seg(template)}` : ''}`,
   settings: (section?: string) => (section ? `/settings/${section}` : '/settings'),
 } as const;
 

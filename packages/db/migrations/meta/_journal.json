@@ -43,6 +43,20 @@
       "when": 1791075851928,
       "tag": "0005_automations_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1791090952233,
+      "tag": "0006_db_review_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791093725168,
+      "tag": "0007_retention_notifications_versions",
+      "breakpoints": true
     }
   ]
 }

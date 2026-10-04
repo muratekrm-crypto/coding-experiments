@@ -1,4 +1,5 @@
-import { and, eq, isNull, ne } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, ne } from 'drizzle-orm';
+import { QUOTAS } from '@nexus/shared';
 import { schema, type Executor } from '@nexus/db';
 import type { AppContext } from '../context';
 import type { RequestMeta } from '../events/audit';
@@ -63,7 +64,7 @@ function deviceLabel(userAgent: string | null): string | null {
 }
 
 export async function createSession(
-  ctx: Pick<AppContext, 'jwt' | 'clock'>,
+  ctx: Pick<AppContext, 'jwt' | 'clock' | 'realtime'>,
   tx: Executor,
   userId: string,
   rememberMe: boolean,
@@ -84,6 +85,7 @@ export async function createSession(
       expiresAt,
     })
     .returning({ id: schema.sessions.id });
+  await evictSessionsBeyondQuota(ctx, tx, userId, session!.id, now);
   const refreshToken = randomToken(32);
   await tx.insert(schema.refreshTokens).values({
     sessionId: session!.id,
@@ -100,6 +102,44 @@ export async function createSession(
     sessionExpiresAt: expiresAt,
     rememberMe,
   };
+}
+
+/**
+ * Active sessions are listed whole (device management), so they are bounded: signing in beyond
+ * `QUOTAS.sessionsPerUser` revokes the least recently used ones instead of refusing the sign-in.
+ */
+async function evictSessionsBeyondQuota(
+  ctx: Pick<AppContext, 'realtime'>,
+  tx: Executor,
+  userId: string,
+  keepSessionId: string,
+  now: Date,
+): Promise<void> {
+  const s = schema.sessions;
+  // The new session is always kept; the others are ranked by recency of use.
+  const surplus = await tx
+    .select({ id: s.id })
+    .from(s)
+    .where(
+      and(eq(s.userId, userId), ne(s.id, keepSessionId), isNull(s.revokedAt), gt(s.expiresAt, now)),
+    )
+    .orderBy(desc(s.lastUsedAt), desc(s.createdAt), desc(s.id))
+    .offset(QUOTAS.sessionsPerUser - 1);
+  if (surplus.length === 0) return;
+  const revoked = await tx
+    .update(s)
+    .set({ revokedAt: now, revokedReason: 'session_limit' })
+    .where(
+      and(
+        inArray(
+          s.id,
+          surplus.map((r) => r.id),
+        ),
+        isNull(s.revokedAt),
+      ),
+    )
+    .returning({ id: s.id });
+  for (const r of revoked) await ctx.realtime.control({ type: 'session_revoked', sessionId: r.id });
 }
 
 export type RefreshOutcome =

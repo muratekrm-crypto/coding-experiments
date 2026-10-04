@@ -1,11 +1,12 @@
 import { and, asc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
-import { isUuid, type CustomFieldType } from '@nexus/shared';
+import { isUuid, QUOTAS, type CustomFieldType } from '@nexus/shared';
 import type { TeamCtx } from '@nexus/shared/authz';
 import type { teamsContract } from '@nexus/shared/contracts';
 import { schema, uuidv7, type Executor } from '@nexus/db';
 import { inTransaction, type AppContext } from '../../context';
 import { authorize, loadTeam, readableTeamIds } from '../../authz/resources';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors';
+import { assertQuota } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import { mergeOptions, type OptionInput } from './field-options';
 import { lockAndLoadTeam, lockNamespace, publishScoped } from './shared';
@@ -139,8 +140,15 @@ export async function createCustomField(
     if ((input.options ?? []).some((o) => o.id !== undefined))
       throw new AppError('unprocessable', 'New options cannot carry ids');
     await lockNamespace(tx, 'custom-fields', org.id);
-    await assertNameFree(tx, org.id, teamId, input.name);
     const f = schema.customFieldDefinitions;
+    await assertQuota(
+      tx,
+      f,
+      eq(f.organizationId, org.id),
+      QUOTAS.customFieldsPerOrg,
+      'custom fields per organization',
+    );
+    await assertNameFree(tx, org.id, teamId, input.name);
     let position = input.position;
     if (position === undefined) {
       const [max] = await tx

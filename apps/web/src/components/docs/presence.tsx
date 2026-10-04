@@ -5,6 +5,7 @@ import { Tooltip } from '@/components/ui/misc';
 import { initials } from '@/components/ui/avatar';
 import { useT } from '@/lib/i18n/provider';
 import type { YjsDocProvider } from '@/lib/realtime/yjs-provider';
+import { readableTextColor } from '@/lib/utils/color';
 
 export interface Collaborator {
   clientId: number;
@@ -89,8 +90,8 @@ export function PresenceAvatars({ provider }: { provider: YjsDocProvider | null 
               role="img"
               aria-label={t('docs.presence.viewing', { name: p.name })}
               tabIndex={0}
-              style={{ backgroundColor: p.color }}
-              className="inline-flex h-7 w-7 select-none items-center justify-center rounded-full border-2 border-bg text-[11px] font-semibold text-white"
+              style={{ backgroundColor: p.color, color: readableTextColor(p.color) }}
+              className="inline-flex h-7 w-7 select-none items-center justify-center rounded-full border-2 border-bg text-[11px] font-semibold"
             >
               {initials(p.name)}
             </span>

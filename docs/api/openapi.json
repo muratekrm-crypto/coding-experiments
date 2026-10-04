@@ -169,7 +169,8 @@
                       "type": "string",
                       "enum": [
                         "ready",
-                        "degraded"
+                        "degraded",
+                        "draining"
                       ]
                     },
                     "checks": {

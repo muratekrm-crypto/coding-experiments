@@ -25,6 +25,8 @@ import {
   nameSchema,
   queryBoolean,
   uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
 
 // ------------------------------------------------------------------------------------ params
@@ -83,7 +85,8 @@ export const updateTeamBody = z
     color: colorSchema.nullable().optional(),
     visibility: z.enum(VISIBILITIES).optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 /** Non-archived issues per workflow state type. */
 export const issueCountsSchema = z.object(
@@ -160,7 +163,8 @@ export const updateIssueTemplateBody = z
     description: richTextSchema.nullable().optional(),
     defaults: issueTemplateDefaultsSchema.optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 /** Stored rich text (already sanitized on write by `richTextSchema`). */
 const richTextDocResponse = z.custom<RichTextDoc>(
@@ -257,7 +261,8 @@ export const updateCustomFieldBody = z
     options: optionsInput.optional(),
     position: z.number().finite().optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 export const customFieldSchema = z.object({
   id: z.uuid(),

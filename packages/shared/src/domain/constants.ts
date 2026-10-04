@@ -183,3 +183,23 @@ export const LIMITS = {
   databasePropertiesMax: 64,
   databaseSelectOptionsMax: 200,
 } as const;
+
+/**
+ * Creation quotas for reference data. These sets are returned whole (pickers, sidebars, settings
+ * pages) instead of paginated, so their size is bounded at creation time. The values are generous
+ * enough never to bind normal use; reaching one is a 422 with `details.reason = 'quota_exceeded'`.
+ */
+export const QUOTAS = {
+  teamsPerOrg: 500,
+  /** Org-wide and team labels together, archived included (archived labels are still listed). */
+  labelsPerOrg: 2_000,
+  spacesPerOrg: 1_000,
+  customFieldsPerOrg: 200,
+  issueTemplatesPerTeam: 100,
+  milestonesPerProject: 200,
+  pendingInvitationsPerOrg: 500,
+  /** Organizations a user belongs to (creating or joining one beyond this is refused). */
+  membershipsPerUser: 100,
+  /** Active sessions per user; signing in beyond this revokes the least recently used one. */
+  sessionsPerUser: 50,
+} as const;
