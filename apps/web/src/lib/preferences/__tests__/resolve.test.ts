@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { oauthStartUrl } from '@/lib/auth/oauth';
 import {
   isValidTimeZone,
   parseTimeZoneCookie,
@@ -84,5 +85,17 @@ describe('time zone helpers', () => {
     expect(parseTimeZoneCookie('%E0%A4%A')).toBeUndefined();
     expect(parseTimeZoneCookie('Mars%2FOlympus')).toBeUndefined();
     expect(parseTimeZoneCookie(undefined)).toBeUndefined();
+  });
+});
+
+describe('OAuth sign-up defaults', () => {
+  it('passes the browser language and time zone to the OAuth start route', () => {
+    const url = new URL(oauthStartUrl('dev', '/acme/inbox', 'tr', 'Asia/Tokyo'), 'http://x');
+    expect(url.pathname).toBe('/api/v1/auth/oauth/dev/start');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      redirectTo: '/acme/inbox',
+      locale: 'tr',
+      timezone: 'Asia/Tokyo',
+    });
   });
 });

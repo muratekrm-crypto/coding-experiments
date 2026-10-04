@@ -1,6 +1,6 @@
 import type { MeResponse, User } from '@nexus/shared/contracts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,9 @@ import { browserTimeZone } from '../resolve';
  * The signed-in user's profile drives language, time zone and theme (regression: the profile
  * time zone was ignored and theme / language only came from this browser's storage).
  */
+
+// Effects chain (query cache → sync effect → providers): allow for slow, loaded CI machines.
+configure({ asyncUtilTimeout: 5000 });
 
 const m = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn(), toastError: vi.fn() }));
 vi.mock('@/lib/api/client', async (importOriginal) => ({

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { and, eq, isNull, sql } from 'drizzle-orm';
+import { isValidTimeZone, LOCALES, type Locale } from '@nexus/shared';
 import { schema } from '@nexus/db';
 import { inTransaction, type AppContext } from '../context';
 import { recordAudit, type RequestMeta } from '../events/audit';
@@ -256,10 +257,28 @@ export function safeRedirectPath(value: string | undefined | null): string {
   }
 }
 
+/**
+ * The browser's language and time zone, offered when starting a sign-in: they become the
+ * profile defaults if the sign-in creates the account (like registration does). Unusable
+ * values are ignored rather than failing the sign-in.
+ */
+export function signupDefaults(input: { locale?: string; timezone?: string }): {
+  locale?: Locale;
+  timezone?: string;
+} {
+  return {
+    ...(input.locale && (LOCALES as readonly string[]).includes(input.locale)
+      ? { locale: input.locale as Locale }
+      : {}),
+    ...(input.timezone && isValidTimeZone(input.timezone) ? { timezone: input.timezone } : {}),
+  };
+}
+
 export async function beginOAuth(
   ctx: AppContext,
   provider: OAuthProvider,
   redirectTo: string | undefined,
+  defaults: { locale?: Locale; timezone?: string } = {},
 ): Promise<{ url: string; browserBinding: string }> {
   const state = randomToken(24);
   const codeVerifier = randomToken(48);
@@ -273,6 +292,7 @@ export async function beginOAuth(
       redirectTo: safeRedirectPath(redirectTo),
       browserBinding,
       provider: provider.id,
+      defaults,
     }),
     'EX',
     STATE_TTL_SECONDS,
@@ -293,6 +313,7 @@ export async function completeOAuth(
     redirectTo: string;
     browserBinding: string;
     provider: string;
+    defaults?: { locale?: string; timezone?: string };
   };
   // The state must have been started by this browser (login CSRF defense).
   if (
@@ -347,6 +368,8 @@ export async function completeOAuth(
             name: profile.name.slice(0, 120) || profile.email,
             avatarUrl: profile.avatarUrl,
             emailVerifiedAt: now,
+            // The browser's language / time zone (re-validated), as registration stores them.
+            ...signupDefaults(stored.defaults ?? {}),
           })
           .returning();
       }
