@@ -175,13 +175,15 @@ describe('TestPanel', { timeout: 30_000 }, () => {
       }),
     });
     renderWithProviders(<TestPanel automation={automation()} dirty />);
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'You have unsaved changes. The dry run uses the saved version of the rule.',
-    );
+    expect(
+      screen.getByText('You have unsaved changes. The dry run uses the saved version of the rule.'),
+    ).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: 'Issue' }), 'DES-3');
     await user.click(screen.getByRole('button', { name: 'Run dry run' }));
     const section = await screen.findByRole('region', { name: 'Result' });
     expect(section).toHaveTextContent('Would not run');
+    // Only the verdict is announced.
+    expect(screen.getAllByRole('status').map((el) => el.textContent)).toContain('Would not run');
     expect(section).toHaveTextContent(
       'The issue is not in this rule’s team. The conditions do not match.',
     );

@@ -315,9 +315,15 @@ export function TestPanel({ automation, dirty }: { automation: Automation; dirty
         </Button>
       </form>
 
-      <div aria-live="polite">
-        {result ? <TestResult automation={automation} result={result} /> : null}
-      </div>
+      {/* Announce the verdict only; the details are read on demand. */}
+      <p role="status" className="sr-only">
+        {result
+          ? result.wouldRun
+            ? t('automations.test.wouldRun')
+            : t('automations.test.wouldNotRun')
+          : ''}
+      </p>
+      {result ? <TestResult automation={automation} result={result} /> : null}
     </div>
   );
 }
