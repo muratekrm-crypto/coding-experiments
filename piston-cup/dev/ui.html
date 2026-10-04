@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Piston Cup UI dev</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000}
+  /* fake bright 3D backdrop: sky, clouds, grandstand, asphalt, wall -> checks HUD/menu legibility */
+  #stage{position:absolute;inset:0;background:
+    radial-gradient(ellipse 18% 8% at 22% 22%,#fff,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 22% 9% at 70% 14%,#fff,rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 14% 6% at 48% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),
+    linear-gradient(#5aa9ff 0,#9fd0ff 34%,#e6f2ff 48%,#c9ccd0 49%,#a9adb2 52%,#8d9196 70%,#76797e 100%);}
+  #stage::before{content:'';position:absolute;left:0;right:0;top:44%;height:6%;background:repeating-linear-gradient(90deg,#d9d3c4 0 1.2%,#b9b2a2 1.2% 2.4%,#e6e0d0 2.4% 3.2%);opacity:.95}
+  #stage::after{content:'';position:absolute;left:-10%;right:-10%;top:62%;height:1.4%;background:repeating-linear-gradient(90deg,#fff 0 6%,transparent 6% 12%);transform:perspective(300px) rotateX(60deg);opacity:.9}
+  #ui-root{position:absolute;inset:0}
+  #fakecar{position:absolute;pointer-events:none;display:none}
+  #fakecar svg{width:100%;height:100%}
+</style></head>
+<body><div id="stage"></div><div id="fakecar"></div><div id="ui-root"></div>
+<script src="../dist/dev-ui.js"></script></body></html>

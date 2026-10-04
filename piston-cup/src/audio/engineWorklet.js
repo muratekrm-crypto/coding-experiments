@@ -78,7 +78,7 @@ export function engineWorkletMain() {
       this.lastReset = -1; this.lastShift = 0;
       this.fadeTime = 0.22;
       this.rpmLast = 1000;
-      this.init({ seed: [1], cyl: [8], idleRpm: [1000], maxRpm: [9000], rpm: [1000], delay: [0] });
+      this.init({ seed: [1], cyl: [8], idleRpm: [1000], maxRpm: [9000], rpm: [1000], delay: [0], drate: [0] });
     }
 
     init(P) {
@@ -117,7 +117,7 @@ export function engineWorkletMain() {
       this.sq1 = [0, 0]; this.sq2 = [0, 0]; this.fsw = 0; this.sqAM = 0;
       this.sc1 = 0; this.sc2 = 0; this.tr1 = 0; this.ro1 = 0; this.ro2 = 0; this.gr1 = 0; this.gr2 = 0;
       // spatial
-      this.wp = 0; this.tau = clamp(fin(P.delay[0], 0), 0, 1.3);
+      this.wp = 0; this.tau = clamp(fin(P.delay[0], 0), 0, 1.3); this.drateS = fin(P.drate[0], 0);
       this.l1 = 0; this.l2 = 0; this.r1l = 0; this.r2l = 0;
       this.fade = 0;
       // previous-block control values (for per-sample interpolation)
@@ -260,7 +260,9 @@ export function engineWorkletMain() {
       const tyreOn = (sqL1 > 0.002) || (scr1 > 0.002) || (roar1 > 0.002) || this.c_sq > 0.002 || this.c_scr > 0.002 || this.c_roar > 0.002;
 
       // ---------------------------------------------------------------- spatial constants
-      const delayT = clamp(fin(P.delay[0], 0), 0, 1.3), drate = clamp(fin(P.drate[0], 0), -2, 2);
+      const delayT = clamp(fin(P.delay[0], 0), 0, 1.3), drateT = clamp(fin(P.drate[0], 0), -2, 2);
+      this.drateS += (drateT - this.drateS) * (1 - Math.exp(-bd / 0.012));
+      const drate = this.drateS;
       let err = delayT - this.tau;
       if ((Math.abs(err) > 0.03 && fade0 < 0.6) || this.firstBlock) { this.tau = delayT; err = 0; }
       const kc = Math.abs(err) > 0.04 ? 0.25 : 0.025;

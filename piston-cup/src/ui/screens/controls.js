@@ -48,7 +48,7 @@ const C = { drive: '#e3112d', gear: '#ffc20e', view: '#4d9bff', sys: '#aab4c8' }
 
 function gamepad() {
   // local controller coordinates inside <g transform="translate(130,0)">
-  const out = svg('svg', { viewBox: '0 0 640 330', class: 'gp', 'aria-hidden': 'true' });
+  const out = svg('svg', { viewBox: '0 0 640 330', class: 'gpad', 'aria-hidden': 'true' });
   const defs = svg('defs', null,
     svg('linearGradient', { id: 'gpb', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('stop', { offset: 0, 'stop-color': '#2a3550' }), svg('stop', { offset: 1, 'stop-color': '#0f1626' })));
   out.append(defs);
@@ -105,12 +105,12 @@ function gamepad() {
 export function createControls(ui) {
   const kbList = h('div', { class: 'cl-grid' });
   for (const b of BINDINGS) {
-    kbList.append(h('div', { class: 'cl ' + b.cat },
+    kbList.append(h('div', { class: 'bd ' + b.cat },
       h('span', { class: 'cl-k' }, ...b.keys.map((k, i) => [i ? h('span', { class: 'or' }, '/') : null, h('span', { class: 'key' }, k)])),
       h('span', { class: 'cl-a' }, b.action)));
   }
   const legend = h('div', { class: 'cl-leg' },
-    ...[['drive', 'Driving'], ['gear', 'Gears'], ['view', 'View'], ['sys', 'Systems']].map(([c, t]) => h('span', { class: 'lg ' + c }, h('i'), t)));
+    ...[['drive', 'Driving'], ['gear', 'Gears'], ['view', 'View'], ['sys', 'Systems']].map(([c, t]) => h('span', { class: 'lgd ' + c }, h('i'), t)));
   const root = h('section', { class: 'pc-screen s-controls', 'aria-label': 'Controls' },
     h('div', { class: 'scrim scrim-all' }),
     h('header', { class: 'page-h' }, h('div', null, h('div', { class: 'kick' }, 'Driver aids'), h('h2', null, 'Controls')), h('div', { class: 'stripes' })),

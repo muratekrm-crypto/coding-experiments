@@ -8,6 +8,7 @@ import { LAIS } from '../data/trackdef.js';
 import { createWorld } from '../world/World.js';
 
 const params = new URLSearchParams(location.search);
+window.addEventListener('error', (e) => { window.__ready = 'error: ' + e.message; });
 const quality = params.get('q') || 'high';
 const W = Number(params.get('w')) || innerWidth, H = Number(params.get('h')) || innerHeight;
 

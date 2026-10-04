@@ -202,8 +202,9 @@ export function section(a, z, pts, opts = {}) {
 
   const S = (i, x, y) => { pts[i][0] = x; pts[i][1] = y; };
   S(P.F0, 0, yF);
-  S(P.F1, a.xIn, yF);
-  S(P.R0, Math.max(a.xIn + 0.03, hw - 0.1), yF);
+  const xIn = Math.min(a.xIn, hw - 0.16);
+  S(P.F1, xIn, yF);
+  S(P.R0, Math.max(xIn + 0.03, hw - 0.1), yF);
   S(P.R1, hw - 0.035, yF + 0.03);
   S(P.R2, hw - 0.012, yRk);
   S(P.S0, hw, yMid);

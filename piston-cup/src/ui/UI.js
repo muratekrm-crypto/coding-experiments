@@ -290,7 +290,7 @@ export class UI {
   _mkConfirm() {
     this._cf = { t: h('h3'), p: h('p'), yes: h('button', { class: 'btn primary nv', type: 'button', dataset: { snd: 'confirm' } }), no: h('button', { class: 'btn nv', type: 'button' }) };
     this._cfEl = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
-      h('div', { class: 'box panel' }, h('div', { class: 'ph' }, this._cf.t), this._cf.p, h('div', { class: 'row' }, this._cf.no, this._cf.yes)));
+      h('div', { class: 'box panel' }, h('div', { class: 'ph' }, this._cf.t), this._cf.p, h('div', { class: 'cf-btns' }, this._cf.no, this._cf.yes)));
     this.modalLayer.append(this._cfEl);
     this._cfScope = { root: this._cfEl, focus: () => this._cf.no, onBack: () => this._closeConfirm(false) };
     this._cf.yes.addEventListener('click', () => this._closeConfirm(true));

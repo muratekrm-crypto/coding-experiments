@@ -125,7 +125,7 @@ export const cssBase = /* css */ `
 .pc-ui .modal.is-active { display:flex; animation:pc-fade .18s ease-out both; }
 .pc-ui .modal .box { width:28em; padding:0 0 1.6em; text-align:center; }
 .pc-ui .modal .box p { margin:1.4em 2em 1.4em; font-size:1.05em; color:var(--dim); font-weight:600; letter-spacing:.02em; }
-.pc-ui .modal .row { display:flex; gap:1em; justify-content:center; }
+.pc-ui .modal .cf-btns { display:flex; gap:1em; justify-content:center; }
 @keyframes pc-fade { from { opacity:0; } to { opacity:1; } }
 
 @media (prefers-reduced-motion: reduce) {

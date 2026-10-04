@@ -1,21 +1,26 @@
 import { h, html, numberBadge, Txt } from '../util.js';
 import { ICON, EMBLEM } from '../icons.js';
 
-const ITEMS = [
+const ITEMS_FN = (ui) => [
   { id: 'race', label: 'Race', icon: 'flag', hint: 'Quick race: your car, the full field, rolling green flag.' },
   { id: 'timetrial', label: 'Time Trial', icon: 'stopwatch', hint: 'Solo hot laps against the clock. Chase your best.' },
-  { id: 'car', label: 'Choose Car', icon: 'car', hint: 'Pick from all 37 Piston Cup racers.' },
+  { id: 'car', label: 'Choose Car', icon: 'car', hint: `Pick from all ${ui.roster.length} Piston Cup racers.` },
   { id: 'settings', label: 'Settings', icon: 'cog', hint: 'Race rules, assists, graphics and audio.' },
   { id: 'controls', label: 'Controls', icon: 'pad', hint: 'Keyboard and gamepad layouts.' },
   { id: 'about', label: 'About', icon: 'info', hint: 'What this is, and what it is not.' },
 ];
 
-const TICKER = [
-  'PISTON CUP SERIES', 'LOS ANGELES INTERNATIONAL SPEEDWAY', '2.5 MILE SUPERSPEEDWAY', '18° BANKED TURNS', '37 RACERS ON THE GRID',
-  'THE TIE-BREAKER', 'PIT ROAD SPEED LIMIT 55 MPH', 'GREEN FLAG · GREEN FLAG · GREEN FLAG',
-];
+const TICKER_FN = (ui) => {
+  const tr = ui.track, def = (tr && tr.def) || {};
+  const mi = tr ? (tr.length / 1609.344).toFixed(1) : '2.0';
+  return [
+    'PISTON CUP SERIES', 'LOS ANGELES INTERNATIONAL SPEEDWAY', `${mi} MILE D-SHAPED OVAL`, `${def.bankTurns ?? 14}° BANKED TURNS`, `${ui.roster.length} RACERS ON THE GRID`,
+    'THE TIE-BREAKER', 'PIT ROAD SPEED LIMIT 55 MPH', 'LIGHTYEAR TYRES', 'GREEN FLAG · GREEN FLAG · GREEN FLAG',
+  ];
+};
 
 export function createMain(ui) {
+  const ITEMS = ITEMS_FN(ui), TICKER = TICKER_FN(ui);
   const buttons = {};
   const menu = h('nav', { class: 'm-menu', 'aria-label': 'Main menu' });
   for (const it of ITEMS) {
@@ -52,8 +57,8 @@ export function createMain(ui) {
         h('span', { class: 'm-dash' }, ' – '),
         h('span', { class: 'm-t2' }, 'LOS ANGELES'),
         h('span', { class: 'm-t3' }, ' INTERNATIONAL SPEEDWAY')),
-      h('div', { class: 'm-sub' }, 'The tie-breaker · 2.5 mile superspeedway')),
-    menu, hint, garage,
+      h('div', { class: 'm-sub' }, `The tie-breaker · ${ui.setupCtx.lapMi} mile D-shaped oval`)),
+    h('div', { class: 'm-col' }, menu, hint), garage,
     h('div', { class: 'hints' },
       h('span', { class: 'hg hint-kb' }, h('span', { class: 'key' }, '↑ ↓'), 'Navigate', h('span', { class: 'key' }, 'Enter'), 'Select'),
       h('span', { class: 'hg hint-pad' }, h('span', { class: 'pad' }, '✥'), 'Navigate', h('span', { class: 'pad a' }, 'A'), 'Select'),

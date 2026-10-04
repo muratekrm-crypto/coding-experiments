@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Piston Cup - audio lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#0b0d10;color:#d8dde3;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:14px}
+  h1{font-size:15px;margin:0 0 8px;color:#fff} h2{font-size:13px;margin:16px 0 6px;color:#9fb4c8}
+  #log{white-space:pre-wrap;background:#11151a;border:1px solid #232a33;border-radius:6px;padding:8px;max-height:340px;overflow:auto}
+  .pass{color:#6fd18b}.fail{color:#ff6b6b;font-weight:bold}
+  canvas{display:block;border:1px solid #232a33;margin:4px 0;background:#000;max-width:100%}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  button{background:#1d2630;color:#d8dde3;border:1px solid #33414f;border-radius:5px;padding:5px 9px;cursor:pointer;font:inherit}
+  button:hover{background:#26323f} label{display:inline-flex;gap:6px;align-items:center;margin-right:12px}
+</style></head>
+<body>
+<h1>Piston Cup - audio lab (offline verification + live sandbox)</h1>
+<div id="log"></div>
+<h2>Spectrograms</h2><div id="specs"></div>
+<h2>Live sandbox (needs a click: AudioContext)</h2>
+<div class="row"><button id="b-start">start audio</button><button id="b-mute">mute</button>
+ <label>rpm <input id="s-rpm" type="range" min="1000" max="9000" value="5000"><span id="v-rpm">5000</span></label>
+ <label>throttle <input id="s-thr" type="range" min="0" max="100" value="100"></label>
+ <label>skid <input id="s-skid" type="range" min="0" max="100" value="0"></label></div>
+<div class="row" id="modes"></div>
+<div class="row" id="sfx"></div>
+<div class="row"><button id="b-fly">fly-by (85 m/s)</button><button id="b-pack">pack of 12 cars</button></div>
+<script src="../dist/dev-audio.js"></script>
+</body></html>

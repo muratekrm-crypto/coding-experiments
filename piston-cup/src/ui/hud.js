@@ -104,7 +104,7 @@ export class Hud {
 </div>
 
 <div class="hud-bc">
-  <div class="pit" hidden>
+  <div class="pitb" hidden>
     <div class="pit-h"><span class="pit-k">Pit road</span><span class="pit-l">Limiter</span><span class="pit-v"><b>55</b><i>MPH</i></span></div>
     <div class="pit-bar"><i class="pit-fill"></i><u class="pit-mark"></u></div>
   </div>
@@ -122,7 +122,7 @@ export class Hud {
         <div class="leds">${'<i></i>'.repeat(NLED)}</div>
         <div class="gear">N</div>
         <div class="spd"><b>0</b><span>MPH</span></div>
-        <div class="steer"><i class="sk"></i><b class="lg">0.0G</b></div>
+        <div class="steer"><i class="sk"></i><b class="latg">0.0G</b></div>
       </div>
     </div>
     <div class="pedal thr"><i></i><span>THR</span></div>
@@ -145,11 +145,11 @@ export class Hud {
     R.dm = q('.dm'); R.dz = { front: q('.zf'), rear: q('.zr'), left: q('.zl'), right: q('.zd') };
     R.fuel = q('.fuel'); R.fuelFill = q('.fb i'); R.fuelP = new Txt(q('.fp'), '100');
     R.draft = q('.draft');
-    R.pit = q('.pit'); R.pitV = new Txt(q('.pit-v b'), '55'); R.pitU = new Txt(q('.pit-v i'), 'MPH'); R.pitFill = q('.pit-fill'); R.pitMark = q('.pit-mark'); R.pitLim = q('.pit-l');
+    R.pit = q('.pitb'); R.pitV = new Txt(q('.pit-v b'), '55'); R.pitU = new Txt(q('.pit-v i'), 'MPH'); R.pitFill = q('.pit-fill'); R.pitMark = q('.pit-mark'); R.pitLim = q('.pit-l');
     R.dialSvg = q('.dial svg'); R.arcFg = q('.d-fg'); R.arcRed = q('.d-red'); R.ticks = q('.d-ticks'); R.leds = [...el.querySelectorAll('.leds i')];
     R.gear = new Txt(q('.gear'), 'N'); R.gearEl = q('.gear'); R.spd = new Txt(q('.spd b'), '0'); R.unit = new Txt(q('.spd span'), 'MPH');
     R.brk = q('.pedal.brk i'); R.thr = q('.pedal.thr i');
-    R.sk = q('.sk'); R.lg = new Txt(q('.lg'), '0.0G'); R.dial = q('.dial');
+    R.sk = q('.sk'); R.lg = new Txt(q('.latg'), '0.0G'); R.dial = q('.dial');
     R.pos = new Txt(q('.pos-n'), '1'); R.posOf = new Txt(q('.pos-of'), '/ 1'); R.posBox = q('.pos'); R.posP = q('.pos-p');
 
     // tower rows

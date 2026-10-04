@@ -89,11 +89,11 @@ export function createWorld({ renderer, track, quality = 'high', time = 'afterno
   const _ls = new THREE.Vector3();
   const lightRot = new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, 0), sunDir.clone().negate(), new THREE.Vector3(0, 1, 0));
   const lightRotInv = lightRot.clone().invert();
-  let time = 0;
+  let clock = 0;
 
   function update(dt, camera, focusPosition) {
-    time += dt;
-    skyU.uTime.value = time;
+    clock += dt;
+    skyU.uTime.value = clock;
     if (focusPosition) _focus.copy(focusPosition); else if (camera) _focus.copy(camera.position);
     // texel-snapped shadow frustum centred on the focus (stable while moving)
     const texel = (2 * shadowHalf) / sh.mapSize.x;
@@ -105,7 +105,7 @@ export function createWorld({ renderer, track, quality = 'high', time = 'afterno
     sun.position.copy(_ls).addScaledVector(sunDir, sunDist);
     sun.target.updateMatrixWorld();
     sun.updateMatrixWorld();
-    for (const u of ctx.updaters) u(dt, time, camera, _focus);
+    for (const u of ctx.updaters) u(dt, clock, camera, _focus);
   }
 
   function setQuality(q) {
