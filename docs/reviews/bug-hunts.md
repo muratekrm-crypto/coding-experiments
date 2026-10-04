@@ -80,8 +80,32 @@ The integrity audit gained "issue created after its team was archived". No 5xx i
 
 ## Round 4 — frontend state synchronization
 
-_In progress (multiple browser contexts: stale caches, optimistic updates, deleted resources,
-role changes during use)._
+**Technique.** `e2e/tests/80-sync.spec.ts` runs two people (owner A, member B) in separate browser
+contexts. B sometimes has a second tab or a second device. In each scenario something changes
+"elsewhere" (A's API calls, B's other tab or device) while B has a page open, and the spec asserts
+that the page catches up without a reload.
+
+The spec was first run **without** the fixes below, to record what the user saw. It was then
+re-run after each fix. Unit and component tests pin every fix down at the layer where it lives.
+
+| #   | Bug (observed in the browser)                                                                                                                                                | Root cause                                                                                                                                                                             | Fix                                                                                                                                                              | Tests                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 1   | A member demoted to viewer kept the edit controls (every edit then failed with 403). The same stale state follows a promotion or an ownership transfer                       | The server re-checked the person's socket subscriptions but told the page nothing. The session's memberships (`me`, which drives `useOrg().can`) were only re-read on window focus     | `membership.updated` / `membership.removed` on the personal room. `MembershipSync` re-reads the memberships, then refetches the organization's data, or drops it | `test/organizations/membership-events.test.ts`, `membership-sync.test.tsx`, E2E "role change"          |
+| 2   | A member removed from the organization (or whose organization was deleted) kept browsing its shell, and every request answered 404                                           | Same                                                                                                                                                                                   | Same. The organization gate then shows "Not found"                                                                                                               | Same, E2E "removal from the organization"                                                              |
+| 3   | Someone viewing an issue that another person deleted saw the generic "does not exist, was deleted, or you do not have access" page                                           | The team room's `issue.deleted` arrived first and removed the issue from every cache. That unmounted the component whose issue-room handler would have shown "This issue was deleted." | A per-client store of deleted issues, filled by both rooms and checked before the not-found states                                                               | `issue-page.test.tsx` (team room first, issue room, unrelated deletion), E2E "deleted by someone else" |
+| 4   | A member removed from a private space kept reading the page that was open (title, content, comments), with the editor stuck on "Connecting…"                                 | The server revoked the room subscription, but nothing on the page listened for that                                                                                                    | `useRoomRevoked`: the document and issue pages reset their query, the refetch answers 404, and "not found" shows                                                 | `docs-realtime.test.tsx`, `issue-page.test.tsx` ("losing access"), E2E "private space"                 |
+| 5   | (Found as an intermittent failure of #4's scenario) When access was lost between loading the page and subscribing to its room, the page kept the content and waited for ever | A **refused** subscription is answered with an `error`, not with `unsubscribed`. The client ignored it, and resubscribed after every reconnect                                         | The client tracks pending subscriptions and reports a refusal exactly like a revocation (and does not retry it)                                                  | `lib/realtime/__tests__/client.test.ts` (fails on the old client)                                      |
+
+**Verified, no change needed:**
+
+- Archiving in one tab removes the issue from the list in another tab.
+- A label renamed elsewhere is renamed on open pages.
+- A rejected optimistic change (a forced 422) rolls back and explains why in a toast.
+- "Sign out other devices" sends the other device to the sign-in page, and the asking device keeps working.
+- Live title, description and property edits between two people (`15-issue-detail`) and board moves across tabs (`10-issues`) were already covered.
+
+**Stability.** The final spec passed 8/8. Its one intermittent failure was not resolved by
+waiting longer: it was traced to bug 5 and fixed.
 
 ## Round 5 — destructive actions
 
