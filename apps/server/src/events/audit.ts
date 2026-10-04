@@ -68,7 +68,11 @@ export type AuditAction =
   | 'channel.member_role_changed'
   | 'message.moderated'
   | 'document.deleted'
-  | 'comment.deleted';
+  | 'comment.deleted'
+  | 'space.visibility_changed'
+  | 'space.member_added'
+  | 'space.member_removed'
+  | 'space.archived';
 
 export interface AuditInput {
   organizationId: string | null;
