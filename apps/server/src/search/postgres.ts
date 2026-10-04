@@ -1,5 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm';
 import type { Database } from '@nexus/db';
+import { orgRoutes } from '@nexus/shared';
 import {
   SEARCH_ENTITY_TYPES,
   type SearchEntityType,
@@ -252,7 +253,7 @@ export class PostgresSearchProvider implements SearchProvider {
           title: str(r.title),
           score: num(r.score),
           exact: r.exact === true,
-          url: `/issue/${identifier}`,
+          url: orgRoutes.issue(identifier),
           meta: {
             identifier,
             teamId: str(r.team_id),
@@ -310,7 +311,7 @@ export class PostgresSearchProvider implements SearchProvider {
         title: str(r.name),
         score: num(r.score),
         exact: false,
-        url: `/projects/${str(r.id)}`,
+        url: orgRoutes.project(str(r.id)),
         meta: {
           status: str(r.status),
           health: strOrNull(r.health),
@@ -370,7 +371,7 @@ export class PostgresSearchProvider implements SearchProvider {
         title: str(r.title) || 'Untitled',
         score: num(r.score),
         exact: false,
-        url: `/docs/${str(r.id)}`,
+        url: orgRoutes.doc(str(r.id)),
         meta: {
           spaceId: str(r.space_id),
           spaceName: str(r.space_name),
@@ -423,7 +424,7 @@ export class PostgresSearchProvider implements SearchProvider {
         title: str(r.name),
         score: num(r.score),
         exact: false,
-        url: `/team/${str(r.key)}`,
+        url: orgRoutes.team(str(r.key)),
         meta: {
           key: str(r.key),
           icon: strOrNull(r.icon),
@@ -472,7 +473,7 @@ export class PostgresSearchProvider implements SearchProvider {
         title: str(r.name),
         score: num(r.score),
         exact: false,
-        url: `/people/${str(r.id)}`,
+        url: orgRoutes.person(str(r.id)),
         meta: {
           avatarUrl: strOrNull(r.avatar_url),
           role: str(r.role),
@@ -519,7 +520,7 @@ export class PostgresSearchProvider implements SearchProvider {
         title: str(r.name),
         score: num(r.score),
         exact: false,
-        url: `/chat/${str(r.id)}`,
+        url: orgRoutes.channel(str(r.id)),
         meta: { type: str(r.type), topic: strOrNull(r.topic) },
       }),
     };
@@ -569,7 +570,10 @@ export class PostgresSearchProvider implements SearchProvider {
           title: excerpt(str(r.body)),
           score: num(r.score),
           exact: false,
-          url: `/chat/${channelId}?message=${str(r.id)}${threadRootId ? `&thread=${threadRootId}` : ''}`,
+          url: orgRoutes.channel(channelId, {
+            messageId: str(r.id),
+            ...(threadRootId ? { threadId: threadRootId } : {}),
+          }),
           meta: {
             channelId,
             channelName: strOrNull(r.channel_name),

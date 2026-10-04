@@ -8,4 +8,5 @@ export * from './utils/dates';
 export * from './utils/recurrence';
 export * from './utils/fuzzy';
 export * from './utils/richtext';
+export * from './utils/routes';
 export * from './workflow/validate';

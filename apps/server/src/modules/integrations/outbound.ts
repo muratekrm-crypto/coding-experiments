@@ -1,5 +1,5 @@
 import { and, eq, inArray } from 'drizzle-orm';
-import type { DomainEventType } from '@nexus/shared';
+import { orgRoutes, orgUrl, type DomainEventType } from '@nexus/shared';
 import { integrationsContract } from '@nexus/shared/contracts';
 import { schema } from '@nexus/db';
 import type { AppContext } from '../../context';
@@ -43,18 +43,17 @@ export interface LinkContext {
 }
 
 /**
- * Deep links into the web app. Paths are owned by the frontend; they are built in one place so
- * a route change only needs updating here.
+ * Deep links into the web app, built from the shared route map (`orgRoutes`).
  */
 export function appLinks(ctx: LinkContext) {
-  const base = `${ctx.appUrl.replace(/\/+$/, '')}/${encodeURIComponent(ctx.orgSlug)}`;
+  const to = (path: string) => orgUrl(ctx.orgSlug, path, ctx.appUrl);
   return {
-    issue: (identifier: string) => `${base}/issue/${encodeURIComponent(identifier)}`,
-    project: (id: string) => `${base}/projects/${id}`,
-    document: (id: string) => `${base}/docs/${id}`,
-    channel: (id: string) => `${base}/chat/${id}`,
-    team: (id: string) => `${base}/teams/${id}`,
-    members: () => `${base}/settings/members`,
+    issue: (identifier: string) => to(orgRoutes.issue(identifier)),
+    project: (id: string) => to(orgRoutes.project(id)),
+    document: (id: string) => to(orgRoutes.doc(id)),
+    channel: (id: string) => to(orgRoutes.channel(id)),
+    team: (key: string) => to(orgRoutes.team(key)),
+    members: () => to(orgRoutes.settings('members')),
   };
 }
 
@@ -134,9 +133,9 @@ export function formatSlackMessage(event: OutboxEvent, links: LinkContext): stri
     // The invitee's email is deliberately omitted (personal data).
     return `An invitation was sent (role: ${slackEscape(event.payload.role)})`;
   if (isEvent(event, 'team.created'))
-    return `New team ${slackLink(to.team(event.payload.team.id), `${event.payload.team.name} (${event.payload.team.key})`)}`;
+    return `New team ${slackLink(to.team(event.payload.team.key), `${event.payload.team.name} (${event.payload.team.key})`)}`;
   if (isEvent(event, 'team.updated'))
-    return `Team ${slackLink(to.team(event.payload.team.id), `${event.payload.team.name} (${event.payload.team.key})`)} was updated`;
+    return `Team ${slackLink(to.team(event.payload.team.key), `${event.payload.team.name} (${event.payload.team.key})`)} was updated`;
   return `Event ${slackEscape(event.type)}`;
 }
 

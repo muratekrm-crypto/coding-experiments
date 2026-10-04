@@ -65,7 +65,7 @@ describe('daily notification digests', () => {
     expect(mail!.subject).toContain('Your daily summary for');
     expect(mail!.text).toContain('For Owner User');
     expect(mail!.text).toContain('Viewer User mentioned you');
-    expect(mail!.text).toContain(`http://localhost:3000/${f.slug}/issues/`);
+    expect(mail!.text).toContain(`http://localhost:3000/${f.slug}/issue/`);
     // Included notifications are marked emailed; last_digest_at recorded.
     for (const u of [f.owner, f.admin, f.member])
       expect((await notificationsOf(t.ctx, u.id, f.orgId)).every((n) => n.emailedAt !== null)).toBe(

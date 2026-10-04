@@ -61,7 +61,7 @@ describe('planNotifications', () => {
       entityId: ISSUE,
       groupKey: `issue:${ISSUE}`,
       access: { kind: 'issue', id: ISSUE },
-      data: { title: 'Fix login', identifier: 'ENG-7', url: '/issues/ENG-7' },
+      data: { title: 'Fix login', identifier: 'ENG-7', url: '/issue/ENG-7' },
     });
   });
 
@@ -119,7 +119,7 @@ describe('planNotifications', () => {
         [C, 'comment'],
       ].sort(),
     );
-    expect(plan[0]!.data.url).toBe('/issues/ENG-7#comment-c1');
+    expect(plan[0]!.data.url).toBe('/issue/ENG-7#comment-c1');
   });
 
   it('comment.updated only notifies newly mentioned users', () => {

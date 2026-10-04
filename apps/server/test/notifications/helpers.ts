@@ -189,7 +189,7 @@ export async function insertNotification(
       entityType: 'issue',
       entityId,
       groupKey: input.groupKey ?? `issue:${entityId}`,
-      data: { title: input.title ?? 'Something happened', url: `/issues/${entityId}` },
+      data: { title: input.title ?? 'Something happened', url: `/issue/${entityId}` },
       readAt: input.readAt ?? null,
       archivedAt: input.archivedAt ?? null,
       emailedAt: input.emailedAt ?? null,

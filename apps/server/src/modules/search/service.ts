@@ -1,5 +1,6 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { searchContract } from '@nexus/shared/contracts';
+import { orgUrl } from '@nexus/shared';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AppContext } from '../../context';
 import {
@@ -82,7 +83,7 @@ export async function globalSearch(
     ...(query.projectId ? { projectId: query.projectId } : {}),
   });
   // Providers return org-relative paths; clients get full app paths.
-  return hits.map((h) => ({ ...h, url: `/${org.slug}${h.url}` }));
+  return hits.map((h) => ({ ...h, url: orgUrl(org.slug, h.url) }));
 }
 
 // --------------------------------------------------------------------------- recent searches

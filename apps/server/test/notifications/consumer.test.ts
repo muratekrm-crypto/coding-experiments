@@ -78,7 +78,7 @@ describe('notifications consumer', () => {
       data: {
         title: issue.title,
         identifier: issue.identifier,
-        url: `/issues/${issue.identifier}`,
+        url: `/issue/${issue.identifier}`,
       },
     });
     expect(rows[0]!.emailedAt).not.toBeNull();
@@ -94,7 +94,7 @@ describe('notifications consumer', () => {
       `Owner User assigned you to ${issue.identifier}: ${issue.title}`,
     );
     expect(mail.at(-1)!.text).toContain(
-      `http://localhost:3000/${f.slug}/issues/${issue.identifier}`,
+      `http://localhost:3000/${f.slug}/issue/${issue.identifier}`,
     );
     // Email delivery is enqueued after commit with the email's own job id.
     expect(t.queues.jobs.some((j) => j.key === 'email:send')).toBe(true);

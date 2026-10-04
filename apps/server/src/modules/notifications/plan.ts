@@ -1,4 +1,4 @@
-import type { DomainEventType, NotificationType } from '@nexus/shared';
+import { orgRoutes, type DomainEventType, type NotificationType } from '@nexus/shared';
 import { isEvent, type OutboxEvent } from '../../events/catalog';
 
 /**
@@ -80,7 +80,6 @@ export const ACCEPTED_EVENT_TYPES: ReadonlySet<DomainEventType> = new Set<Domain
   'member.joined',
 ]);
 
-const issuePath = (identifier: string) => `/issues/${encodeURIComponent(identifier)}`;
 const channelTitle = (channel: { type: string; name: string | null }) =>
   channel.type === 'public' || channel.type === 'private'
     ? `#${channel.name ?? 'channel'}`
@@ -95,7 +94,7 @@ function commentTargetInfo(target: CommentTarget, commentId: string) {
         entityType: 'issue',
         entityId: target.id,
         groupKey: `issue:${target.id}`,
-        url: `${issuePath(target.identifier ?? target.id)}#comment-${commentId}`,
+        url: orgRoutes.issue(target.identifier ?? target.id, { commentId }),
         access: { kind: 'issue', id: target.id } as AccessCheck,
       };
     case 'document':
@@ -103,7 +102,7 @@ function commentTargetInfo(target: CommentTarget, commentId: string) {
         entityType: 'document',
         entityId: target.id,
         groupKey: `document:${target.id}`,
-        url: `/docs/${target.id}#comment-${commentId}`,
+        url: orgRoutes.doc(target.id, { commentId }),
         access: { kind: 'document', id: target.id } as AccessCheck,
       };
     case 'project_update':
@@ -112,8 +111,8 @@ function commentTargetInfo(target: CommentTarget, commentId: string) {
         entityId: target.projectId ?? target.id,
         groupKey: target.projectId ? `project:${target.projectId}` : `project_update:${target.id}`,
         url: target.projectId
-          ? `/projects/${target.projectId}/updates#comment-${commentId}`
-          : `/projects#comment-${commentId}`,
+          ? orgRoutes.project(target.projectId, 'updates', `comment-${commentId}`)
+          : orgRoutes.projects(),
         // Without a project id the target cannot be authorized: fail closed (no recipients).
         access: target.projectId
           ? ({ kind: 'project', id: target.projectId } as AccessCheck)
@@ -162,7 +161,7 @@ export function planNotifications(
     const snapshot = {
       title: issue.title,
       identifier: issue.identifier,
-      url: issuePath(issue.identifier),
+      url: orgRoutes.issue(issue.identifier),
     };
     if (issue.assigneeId && issue.assigneeId !== (previous?.assigneeId ?? null)) {
       planner.add([issue.assigneeId], {
@@ -239,9 +238,10 @@ export function planNotifications(
     };
     const data = {
       title: channelTitle(channel),
-      url: threadRootId
-        ? `/chat/${message.channelId}?thread=${threadRootId}&message=${message.id}`
-        : `/chat/${message.channelId}?message=${message.id}`,
+      url: orgRoutes.channel(message.channelId, {
+        messageId: message.id,
+        ...(threadRootId ? { threadId: threadRootId } : {}),
+      }),
       excerpt: excerptOf(message.excerpt),
       channelId: message.channelId,
       messageId: message.id,
@@ -270,7 +270,7 @@ export function planNotifications(
       groupKey: `document:${document.id}`,
       access: { kind: 'document', id: document.id },
       type: 'mention',
-      data: { title: document.title || 'Untitled', url: `/docs/${document.id}` },
+      data: { title: document.title || 'Untitled', url: orgRoutes.doc(document.id) },
     });
     return planner.result();
   }
@@ -287,7 +287,7 @@ export function planNotifications(
         type: 'project_update',
         data: {
           title: project.name,
-          url: `/projects/${project.id}/updates#update-${update.id}`,
+          url: orgRoutes.project(project.id, 'updates', `update-${update.id}`),
           excerpt: excerptOf(update.excerpt),
           health: update.health,
           updateId: update.id,
@@ -306,7 +306,12 @@ export function planNotifications(
         groupKey: `member:${userId}`,
         access: { kind: 'org' },
         type: 'invite',
-        data: { title: inputs.actorName ?? 'New member', url: '/settings/members', role, userId },
+        data: {
+          title: inputs.actorName ?? 'New member',
+          url: orgRoutes.settings('members'),
+          role,
+          userId,
+        },
       });
     }
     return planner.result();
