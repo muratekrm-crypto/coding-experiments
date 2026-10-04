@@ -1,10 +1,9 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Bookmark, ChevronDown, Lock, Plus, Users } from 'lucide-react';
+import { Lock, Plus, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { DropdownMenu as DM } from 'radix-ui';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { orgRoutes, orgUrl, TEAM_ROUTE_TABS } from '@nexus/shared';
 import type { teamsContract } from '@nexus/shared/contracts';
@@ -15,11 +14,11 @@ import { PageSpinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
 import { ApiError, http, orgPath } from '@/lib/api/client';
 import { dataKeys, useTeamByKey } from '@/lib/api/org-data';
-import { useSavedViews, useViewsRealtime } from '@/lib/api/views';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
 import { openQuickCreate } from '../quick-create-bus';
+import { SavedViewsMenu } from '../views/saved-views-menu';
 import { readableTextColor } from '@/lib/utils/color';
 
 type Team = teamsContract.Team;
@@ -98,7 +97,7 @@ export function TeamShell({ teamKey, children }: { teamKey: string; children: Re
           actions={
             <>
               <TeamJoin team={team} />
-              <TeamViewsMenu teamId={team.id} />
+              <SavedViewsMenu scope={{ teamId: team.id }} />
               {canCreate ? (
                 <Button
                   size="sm"
@@ -173,54 +172,5 @@ function TeamJoin({ team }: { team: Team }) {
     <Button size="sm" variant="outline" loading={join.isPending} onClick={() => join.mutate()}>
       {t('issues.team.join')}
     </Button>
-  );
-}
-
-function TeamViewsMenu({ teamId }: { teamId: string }) {
-  const t = useT();
-  const { org } = useOrg();
-  useViewsRealtime(teamId);
-  const views = useSavedViews({ teamId });
-  return (
-    <DM.Root>
-      <DM.Trigger asChild>
-        <Button
-          size="sm"
-          variant="ghost"
-          leftIcon={<Bookmark className="h-3.5 w-3.5" aria-hidden="true" />}
-        >
-          <span className="hidden sm:inline">{t('issues.views.views')}</span>
-          <span className="sr-only sm:hidden">{t('issues.team.viewsMenu')}</span>
-          <ChevronDown className="h-3 w-3" aria-hidden="true" />
-        </Button>
-      </DM.Trigger>
-      <DM.Portal>
-        <DM.Content
-          align="end"
-          sideOffset={4}
-          collisionPadding={8}
-          className="z-50 max-h-80 min-w-56 overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-card"
-        >
-          {(views.data ?? []).length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-fg-muted">{t('issues.views.noViews')}</p>
-          ) : (
-            views.data!.map((v) => (
-              <DM.Item key={v.id} asChild>
-                <Link
-                  href={orgUrl(org.slug, orgRoutes.view(v.id))}
-                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-surface-hover"
-                >
-                  <Bookmark className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" />
-                  <span className="flex-1 truncate">{v.name}</span>
-                  {v.shared ? (
-                    <span className="text-xs text-fg-subtle">{t('issues.views.sharedBadge')}</span>
-                  ) : null}
-                </Link>
-              </DM.Item>
-            ))
-          )}
-        </DM.Content>
-      </DM.Portal>
-    </DM.Root>
   );
 }

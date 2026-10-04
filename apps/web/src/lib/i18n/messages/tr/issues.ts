@@ -242,6 +242,9 @@ export default {
     readOnly: 'Bu görünümü yalnızca sahibi değiştirebilir.',
     share: 'Paylaşılan',
     openView: '{name} görünümünü aç',
+    sidebarTitle: 'Kayıtlı görünümler',
+    showAll: '{count} görünümün tümünü göster',
+    showFewer: 'Daha az göster',
   },
   board: {
     label: 'Pano',

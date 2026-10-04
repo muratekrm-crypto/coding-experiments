@@ -240,6 +240,9 @@ export default {
     readOnly: 'Only the owner can change this view.',
     share: 'Shared',
     openView: 'Open {name}',
+    sidebarTitle: 'Saved views',
+    showAll: 'Show all {count} views',
+    showFewer: 'Show fewer',
   },
   board: {
     label: 'Board',

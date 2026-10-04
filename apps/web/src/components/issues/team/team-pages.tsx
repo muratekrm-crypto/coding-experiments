@@ -41,6 +41,7 @@ export function TeamIssues({ tab }: { tab: TeamIssuesTab }) {
       layout={tab === 'board' ? 'board' : undefined}
       label={`${team.name}: ${t(`issues.team.tabs.${tab}`)}`}
       saveView={{ teamId: team.id }}
+      viewsMenu={false}
     />
   );
 }
