@@ -18,6 +18,7 @@ import { PageSpinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
 import { useMembers } from '@/lib/api/org-data';
+import { useAuth } from '@/lib/auth/auth-provider';
 import {
   useArchiveProject,
   useDeleteProject,
@@ -41,6 +42,8 @@ export interface ProjectContextValue {
   canAdminister: boolean;
   /** May archive / unarchive (update rights, also while archived). */
   canArchive: boolean;
+  /** May comment on the project's updates (shared policy; false while archived). */
+  canComment: boolean;
   update: (patch: ProjectPatch) => Promise<unknown>;
 }
 
@@ -128,6 +131,7 @@ function ProjectNotFound() {
 function LoadedShell({ project, children }: { project: ProjectDetail; children: ReactNode }) {
   const t = useT();
   const { org, can } = useOrg();
+  const { user } = useAuth();
   const pathname = usePathname();
   const members = useMembers();
   const mutation = useUpdateProject(project.id, members.data);
@@ -152,6 +156,16 @@ function LoadedShell({ project, children }: { project: ProjectDetail; children: 
           isLead: false,
           isCreator: false,
         })),
+    // The viewer can read the project (it loaded), so its teams do not change the outcome.
+    canComment:
+      !archived &&
+      can('comment', {
+        kind: 'project',
+        teams: [],
+        isMember: project.members.some((m) => m.id === user?.id),
+        isLead: !!user && project.leadId === user.id,
+        isCreator: !!user && project.createdById === user.id,
+      }),
     update: (patch) => mutation.mutateAsync(patch).catch(() => undefined),
   };
 

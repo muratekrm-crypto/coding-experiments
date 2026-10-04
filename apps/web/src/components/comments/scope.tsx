@@ -108,6 +108,7 @@ export function CommentsScope({
   canComment,
   readOnly,
   commentLink,
+  reportMissingDeepLink = true,
   announce,
   children,
 }: {
@@ -117,6 +118,8 @@ export function CommentsScope({
   canComment: boolean;
   readOnly: boolean;
   commentLink?: (commentId: string) => string;
+  /** Toast when a `#comment-<id>` link is not in this target (off when threads share a page). */
+  reportMissingDeepLink?: boolean;
   /** Screen reader announcements (the caller renders the live region, see useAnnouncer). */
   announce: (message: string) => void;
   children: ReactNode;
@@ -178,7 +181,7 @@ export function CommentsScope({
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tryReveal = () => {
       if (!found) {
-        toast.message(t('comments.errors.notFound'));
+        if (reportMissingDeepLink) toast.message(t('comments.errors.notFound'));
         setHandled(deepLink);
         return;
       }
@@ -203,7 +206,7 @@ export function CommentsScope({
     return () => {
       if (timer) clearTimeout(timer);
     };
-  }, [deepLink, isLoading, state, loadMore, loadingMore, setExpanded, t]);
+  }, [deepLink, isLoading, state, loadMore, loadingMore, setExpanded, t, reportMissingDeepLink]);
   useEffect(() => {
     if (!highlighted) return;
     const timer = setTimeout(() => setHighlighted(null), HIGHLIGHT_MS);

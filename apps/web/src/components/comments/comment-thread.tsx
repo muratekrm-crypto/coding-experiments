@@ -27,6 +27,13 @@ export interface CommentThreadProps {
   readOnlyReason?: ReactNode;
   /** Section heading / accessible name (default "Comments"). */
   label?: string;
+  /** Level of the section heading (default 2; nested threads, e.g. under a project update, use 3–4). */
+  headingLevel?: 2 | 3 | 4;
+  /**
+   * Several threads share the page (project updates): a `#comment-<id>` link that is not in
+   * this thread belongs to another one and is not reported as missing.
+   */
+  sharedPage?: boolean;
   /** Realtime room of the target (project updates: the project room). */
   room?: string | null;
   /** App URL of a comment (copy link); defaults to the current page with `#comment-<id>`. */
@@ -47,6 +54,8 @@ export function CommentThread({
   readOnly = false,
   readOnlyReason,
   label,
+  headingLevel = 2,
+  sharedPage = false,
   room,
   commentLink,
   className,
@@ -62,6 +71,7 @@ export function CommentThread({
   const controller = useComments({ orgId, target, room, onAnnounce: announce });
   const allowed = canComment ?? org.role !== 'viewer';
   const headingId = useId();
+  const Heading = `h${headingLevel}` as const;
   return (
     <CommentsScope
       orgId={orgId}
@@ -70,17 +80,24 @@ export function CommentThread({
       canComment={allowed}
       readOnly={readOnly}
       commentLink={commentLink}
+      reportMissingDeepLink={!sharedPage}
       announce={announce}
     >
       <section aria-labelledby={headingId} className={cn('flex flex-col gap-3', className)}>
-        <h2 id={headingId} className="flex items-baseline gap-2 text-base font-semibold">
+        <Heading
+          id={headingId}
+          className={cn(
+            'flex items-baseline gap-2 font-semibold',
+            headingLevel === 2 ? 'text-base' : 'text-sm',
+          )}
+        >
           {label ?? t('comments.title')}
           {controller.state.threads.length > 0 ? (
             <span className="text-sm font-normal text-fg-muted">
               {t('comments.count', { count: countComments(controller.state) })}
             </span>
           ) : null}
-        </h2>
+        </Heading>
         <ReadOnlyNotice
           readOnly={readOnly}
           canComment={allowed}

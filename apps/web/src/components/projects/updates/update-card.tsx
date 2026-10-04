@@ -45,7 +45,7 @@ export function UpdateCard({
   const { t, formatDate, formatRelative } = useI18n();
   const { org } = useOrg();
   const { user } = useAuth();
-  const { project, canEdit, canAdminister } = useCurrentProject();
+  const { project, canEdit, canAdminister, canComment } = useCurrentProject();
   const mutations = useUpdateMutations(project.id);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -138,7 +138,16 @@ export function UpdateCard({
       ) : (
         <RichTextView doc={update.body as RichTextDoc} className={compact ? 'line-clamp-6' : ''} />
       )}
-      {!compact ? <UpdateCommentsSlot orgId={org.organizationId} updateId={update.id} /> : null}
+      {!compact ? (
+        <UpdateCommentsSlot
+          orgId={org.organizationId}
+          projectId={project.id}
+          updateId={update.id}
+          archived={!!project.archivedAt}
+          canComment={canComment}
+          headingLevel={headingLevel === 2 ? 3 : 4}
+        />
+      ) : null}
       <ConfirmDialog
         open={deleting}
         onOpenChange={setDeleting}
