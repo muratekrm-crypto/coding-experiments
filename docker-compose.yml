@@ -1,19 +1,21 @@
-# NEXUS — production-like local stack.
-#   docker compose up --build        → http://localhost:8080
-#   docker compose run --rm seed     → load demo data (owner@nexus.test / nexus-demo-password)
-# Secrets below are development placeholders; override them (e.g. via a .env file next to this
-# compose file or your orchestrator's secret store) for any shared deployment.
+# NEXUS — production-like local stack (NODE_ENV=production).
+#   scripts/compose-init.sh                                   → generates deploy/compose.env (random secrets)
+#   docker compose --env-file deploy/compose.env up --build   → http://localhost:8080
+#   docker compose --env-file deploy/compose.env run --rm seed → demo data (owner@nexus.test / nexus-demo-password)
+# No secret has a default: the API refuses to start in production with placeholder or low-entropy
+# secrets, and compose refuses to interpolate missing ones.
 name: nexus
 
 x-app-env: &app-env
   NODE_ENV: production
   LOG_LEVEL: ${LOG_LEVEL:-info}
-  DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD:-nexus}@postgres:5432/nexus
+  DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD:?run scripts/compose-init.sh}@postgres:5432/nexus
   REDIS_URL: redis://redis:6379
   APP_URL: ${PUBLIC_URL:-http://localhost:8080}
   API_PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
-  JWT_SECRET: ${JWT_SECRET:-compose-dev-jwt-secret-change-me-0123456789abcdef}
-  ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+  JWT_SECRET: ${JWT_SECRET:?run scripts/compose-init.sh}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?run scripts/compose-init.sh}
+  METRICS_TOKEN: ${METRICS_TOKEN:?run scripts/compose-init.sh}
   TRUST_PROXY_HOPS: 1
   COOKIE_SECURE: ${COOKIE_SECURE:-false}
   EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
@@ -25,7 +27,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: nexus
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/compose-init.sh}
       POSTGRES_DB: nexus
     volumes:
       - pgdata:/var/lib/postgresql/data

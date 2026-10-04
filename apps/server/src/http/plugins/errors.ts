@@ -1,6 +1,7 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
 import type { ApiErrorBody, ErrorCode } from '@nexus/shared';
 import { mapDbError } from '../../lib/db-errors';
+import { mapDependencyError } from '../../lib/dependency-errors';
 import { AppError } from '../../lib/errors';
 
 function envelope(
@@ -21,12 +22,13 @@ function envelope(
  */
 export function registerErrorHandling(app: FastifyInstance): void {
   app.setErrorHandler((rawError: FastifyError | Error, req, reply) => {
-    const error = mapDbError(rawError) as Error;
+    const error = mapDependencyError(mapDbError(rawError)) as Error;
     const requestId = String(req.id);
 
     if (error instanceof AppError) {
       if (error.status >= 500) req.log.error({ err: rawError }, error.message);
       else req.log.info({ code: error.code, status: error.status }, error.message);
+      if (error.status === 503) reply.header('retry-after', '5');
       return reply
         .code(error.status)
         .send(envelope(error.code, error.status, error.message, requestId, error.details));

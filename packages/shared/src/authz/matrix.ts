@@ -1,16 +1,20 @@
 /**
  * The NEXUS authorization matrix: roles × resources × actions.
  *
- * This table is the human-reviewed specification. It is consumed by:
- *   - packages/shared policy unit tests (pure decision checks),
- *   - apps/server HTTP matrix tests (real routes, real database, one user per role),
+ * This table is the human-reviewed specification (continued in matrix-collaboration.ts). It is
+ * consumed by:
+ *   - packages/shared policy unit tests (pure decision checks for every cell),
  *   - scripts/generate-authz-doc.ts (docs/authorization-matrix.md).
+ * The server's per-module integration tests exercise the same rules end to end through real
+ * routes with one user per role, an outsider and cross-tenant ids.
  *
  * Each scenario fixes a canonical relationship (e.g. "public team, subject is not a team
  * member") so that a cell has exactly one expected answer. Columns are, in order:
  *   owner, admin, member, guest, viewer, non-member
  */
 import type { OrgRole } from '../domain/constants';
+import { AUTHZ_MATRIX_COLLABORATION } from './matrix-collaboration';
+import type { MatrixScenario } from './matrix-types';
 import type { Action, Resource } from './policy';
 
 export const MATRIX_ROLES = ['owner', 'admin', 'member', 'guest', 'viewer', null] as const;
@@ -18,17 +22,8 @@ export type MatrixRole = (typeof MATRIX_ROLES)[number];
 
 export const roleLabel = (role: OrgRole | null): string => role ?? 'non-member';
 
-type Row = readonly [boolean, boolean, boolean, boolean, boolean, boolean];
-
-export interface MatrixScenario {
-  id: string;
-  /** Requirement-level resource name (Organization, Team, …). */
-  resourceName: string;
-  description: string;
-  action: Action;
-  resource: Resource;
-  expected: Row;
-}
+type Row = MatrixScenario['expected'];
+export type { MatrixScenario };
 
 const Y = true;
 const N = false;
@@ -61,7 +56,7 @@ const s = (
   expected: Row,
 ): MatrixScenario => ({ id, resourceName, description, action, resource, expected });
 
-export const AUTHZ_MATRIX: readonly MatrixScenario[] = [
+const CORE_MATRIX: readonly MatrixScenario[] = [
   // ------------------------------------------------------------------ Organization
   s('org.read', 'Organization', 'view organization', 'read', { kind: 'organization' }, [
     Y,
@@ -784,4 +779,9 @@ export const AUTHZ_MATRIX: readonly MatrixScenario[] = [
     { kind: 'member', targetRole: 'admin', isSelf: false },
     [Y, N, N, N, N, N],
   ),
+];
+
+export const AUTHZ_MATRIX: readonly MatrixScenario[] = [
+  ...CORE_MATRIX,
+  ...AUTHZ_MATRIX_COLLABORATION,
 ];

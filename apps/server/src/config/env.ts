@@ -6,6 +6,26 @@ import { z } from 'zod';
  */
 const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
+/**
+ * Rejects secrets that are obviously not random: placeholder words, the sample values shipped in
+ * .env.example / docker-compose.yml / CI, long runs of a repeating pattern, or too few distinct
+ * characters. Not an entropy proof — a tripwire against deploying sample configuration.
+ */
+export function isWeakSecret(value: string): boolean {
+  if (
+    /change-?me|example|insecure|placeholder|dev-only|test-only|ci-only|secret-secret/i.test(value)
+  )
+    return true;
+  const hex = value.toLowerCase();
+  // Repeating short pattern ("0123456789abcdef" × 4, "00112233…", "aaaa…").
+  for (let period = 1; period <= 16; period++) {
+    if (hex.length >= period * 3 && hex === hex.slice(0, period).repeat(hex.length / period))
+      return true;
+  }
+  if (/^(0123456789abcdef)+$|^(00112233445566778899aabbccddeeff)+$/.test(hex)) return true;
+  return new Set(value).size < 10;
+}
+
 const secret = (name: string, min = 32) =>
   z.string().min(min, `${name} must be at least ${min} characters`);
 
@@ -78,8 +98,12 @@ const envSchema = z
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {
       for (const key of ['JWT_SECRET', 'ENCRYPTION_KEY'] as const) {
-        if (/change-me|example|insecure/i.test(env[key])) {
-          ctx.addIssue({ code: 'custom', path: [key], message: `${key} uses a placeholder value` });
+        if (isWeakSecret(env[key])) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: `${key} looks like a placeholder or low-entropy value; generate one with: openssl rand -hex 32`,
+          });
         }
       }
       if (env.OAUTH_DEV_PROVIDER) {
@@ -94,13 +118,6 @@ const envSchema = z
           code: 'custom',
           path: ['WEBHOOKS_ALLOW_PRIVATE_URLS'],
           message: 'Private webhook URLs cannot be allowed in production',
-        });
-      }
-      if (env.EMAIL_PROVIDER === 'smtp' && !env.SMTP_URL) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['SMTP_URL'],
-          message: 'SMTP_URL is required for the smtp provider',
         });
       }
     }
