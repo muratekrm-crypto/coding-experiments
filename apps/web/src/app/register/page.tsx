@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { RegisterForm } from './register-form';
 
-export const metadata = { title: 'Create account' };
+// Title: set (localized) by the page's client component, see useDocumentTitle.
 
 export default function RegisterPage() {
   return (

@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { InboxBadge } from '@/components/inbox/inbox-badge';
 import { Kbd } from '@/components/ui/misc';
 import { useCommandRegistry } from '@/lib/hooks/use-commands';
+import { formatHotkey, useIsApplePlatform } from '@/lib/hooks/use-hotkeys';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
@@ -25,6 +26,7 @@ export function Sidebar({
   const pathname = usePathname();
   const { org } = useOrg();
   const { setOpen } = useCommandRegistry();
+  const apple = useIsApplePlatform();
   return (
     <div className="flex h-full flex-col gap-2 bg-bg-subtle p-2">
       <OrgSwitcher />
@@ -35,7 +37,7 @@ export function Sidebar({
       >
         <Search className="h-4 w-4" aria-hidden="true" />
         <span className="flex-1 text-left">{t('nav.search')}…</span>
-        <Kbd>⌘K</Kbd>
+        {apple === null ? null : <Kbd>{formatHotkey('mod+k', apple).join(' ')}</Kbd>}
       </button>
       <nav
         aria-label={t('nav.primary')}

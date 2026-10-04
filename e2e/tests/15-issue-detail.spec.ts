@@ -325,6 +325,36 @@ test.describe.serial('issue detail', () => {
     assertClean();
   });
 
+  test('recurrence: set a weekly repeat, see it after reload, stop it', async () => {
+    const { assertClean } = trackProblems(a, ALLOWED_CONSOLE);
+    // 2030-01-07 is a Monday: the editor starts weekly on that weekday.
+    const issue = await createIssue('Send the weekly report', { dueDate: '2030-01-07' });
+    await openIssue(a, issue.identifier, issue.title);
+    await a.getByRole('button', { name: 'Repeat: Does not repeat' }).click();
+    const dialog = a.getByRole('dialog', { name: 'Repeat issue' });
+    await expect(dialog.getByLabel('Repeats')).toHaveValue('weekly');
+    await expect(dialog.getByRole('checkbox', { name: 'Monday' })).toBeChecked();
+    await dialog.getByText('Thu', { exact: true }).click();
+    await expect(dialog.getByRole('checkbox', { name: 'Thursday' })).toBeChecked();
+    await dialog.getByLabel('Every').fill('2');
+    await expect(dialog).toContainText('Every 2 weeks on Mon, Thu');
+    await expect(dialog).toContainText('Next dates: Jan 7, 2030, Jan 10, 2030, Jan 21, 2030');
+    await expectAccessible(a);
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+    const repeat = a.getByRole('button', { name: 'Repeat: Every 2 weeks on Mon, Thu' });
+    await expect(repeat).toBeVisible();
+
+    await a.reload();
+    await expect(repeat).toBeVisible({ timeout: 30_000 });
+    await expect(a.getByText('Next issue on Jan 7, 2030')).toBeVisible();
+
+    await repeat.click();
+    await a.getByRole('button', { name: 'Stop repeating' }).click();
+    await expect(a.getByRole('button', { name: 'Repeat: Does not repeat' })).toBeVisible();
+    assertClean();
+  });
+
   test('unknown and foreign identifiers show "Issue not found"', async () => {
     const { assertClean } = trackProblems(a, ALLOWED_CONSOLE);
     await a.goto(issueUrl('ZZZ-99999'));

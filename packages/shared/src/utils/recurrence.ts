@@ -8,8 +8,11 @@ import {
   weekdayOf,
 } from './dates';
 
-/** Caps keep every rule's period inside the scan window below. */
-const MAX_INTERVAL = { daily: 365, weekly: 52, monthly: 24, yearly: 5 } as const;
+/** Caps keep every rule's period inside the scan window below (also shown by editors). */
+export const RECURRENCE_MAX_INTERVAL = { daily: 365, weekly: 52, monthly: 24, yearly: 5 } as const;
+const MAX_INTERVAL = RECURRENCE_MAX_INTERVAL;
+export const RECURRENCE_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
 
 /**
  * Recurring issue rule. Occurrences are calendar dates (no time component), so recurrence
@@ -17,7 +20,7 @@ const MAX_INTERVAL = { daily: 365, weekly: 52, monthly: 24, yearly: 5 } as const
  */
 export const recurrenceRuleSchema = z
   .object({
-    frequency: z.enum(['daily', 'weekly', 'monthly', 'yearly']),
+    frequency: z.enum(RECURRENCE_FREQUENCIES),
     interval: z.number().int().min(1).max(365),
     /** For weekly rules: weekdays (0 = Sunday … 6 = Saturday). Defaults to the anchor's weekday. */
     weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),

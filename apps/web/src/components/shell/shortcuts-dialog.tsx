@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { Kbd } from '@/components/ui/misc';
 import { formatHotkey } from '@/lib/hooks/use-hotkeys';
@@ -23,30 +24,33 @@ export function ShortcutsDialog({
   extra?: ShortcutDoc[];
 }) {
   const t = useT();
+  const idPrefix = useId();
+  const general = t('nav.shortcutGroups.general');
+  const lists = t('nav.shortcutGroups.lists');
   const docs: ShortcutDoc[] = [
-    { keys: 'mod+k', description: t('nav.commandPalette'), group: 'General' },
-    { keys: '/', description: t('nav.search'), group: 'General' },
-    { keys: '?', description: t('nav.shortcuts'), group: 'General' },
-    { keys: 'c', description: t('nav.newIssue'), group: 'General' },
+    { keys: 'mod+k', description: t('nav.commandPalette'), group: general },
+    { keys: '/', description: t('nav.search'), group: general },
+    { keys: '?', description: t('nav.shortcuts'), group: general },
+    { keys: 'c', description: t('nav.newIssue'), group: general },
     ...PRIMARY_NAV.filter((n) => n.shortcut).map((n) => ({
       keys: n.shortcut!,
       description: t(n.labelKey),
-      group: 'Navigation',
+      group: t('nav.shortcutGroups.navigation'),
     })),
-    { keys: 'j', description: 'Next item in a list', group: 'Lists' },
-    { keys: 'k', description: 'Previous item in a list', group: 'Lists' },
-    { keys: 'Enter', description: 'Open the focused item', group: 'Lists' },
-    { keys: 'x', description: 'Select the focused item', group: 'Lists' },
+    { keys: 'j', description: t('nav.listShortcuts.next'), group: lists },
+    { keys: 'k', description: t('nav.listShortcuts.previous'), group: lists },
+    { keys: 'Enter', description: t('nav.listShortcuts.open'), group: lists },
+    { keys: 'x', description: t('nav.listShortcuts.select'), group: lists },
     ...extra,
   ];
   const groups = [...new Set(docs.map((d) => d.group))];
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={t('nav.shortcuts')}>
       <div className="grid gap-6 sm:grid-cols-2">
-        {groups.map((g) => (
-          <section key={g} aria-labelledby={`sc-${g}`}>
+        {groups.map((g, gi) => (
+          <section key={g} aria-labelledby={`${idPrefix}-${gi}`}>
             <h2
-              id={`sc-${g}`}
+              id={`${idPrefix}-${gi}`}
               className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle"
             >
               {g}

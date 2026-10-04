@@ -12,6 +12,12 @@ import { safeUrl, type RichTextDoc, type RichTextMark, type RichTextNode } from 
  * message body can never inject markup.
  */
 
+/**
+ * Marks the body format can store. The chat composer offers exactly these (RichTextEditor
+ * `markSet="markdown"`): underline / highlight have no plain-text form and would be lost.
+ */
+export const BODY_MARKS = ['bold', 'italic', 'strike', 'code', 'link'] as const;
+
 const UUID_SRC = '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
 const MENTION_SRC = `<@(${UUID_SRC})>`;
 const UUID_ONLY = new RegExp(`^${UUID_SRC}$`);

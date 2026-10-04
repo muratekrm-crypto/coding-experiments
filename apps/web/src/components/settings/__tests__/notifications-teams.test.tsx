@@ -87,6 +87,24 @@ describe('notification settings matrix', { timeout: 30_000 }, () => {
     expect(screen.getByText(/Email is off/)).toBeInTheDocument();
   });
 
+  it('describes each type the way the server plans it (notifications/plan.ts)', () => {
+    renderWithProviders(<NotificationSettingsForm initial={settings()} />);
+    const row = (label: string) =>
+      screen
+        .getAllByRole('rowheader')
+        .find((h) => h.querySelector('.font-medium')?.textContent === label)!;
+    // member.joined → the inviter (not "you are added to a team").
+    expect(row('Invitations')).toHaveTextContent('Someone you invited joins the organization.');
+    // issue.updated with changedFields "relations" → watchers of either issue.
+    expect(row('Dependency changes')).toHaveTextContent(
+      /relation .* is added to or removed from an issue you watch/,
+    );
+    expect(row('Dependency changes')).not.toHaveTextContent(/Blocking issues of yours/);
+    expect(row('Project updates')).toHaveTextContent(/lead or are a member of/);
+    expect(row('Thread replies')).toHaveTextContent(/started or replied in/);
+    expect(row('Comments')).toHaveTextContent(/issue you watch/);
+  });
+
   it('column header toggles every type', async () => {
     const user = userEvent.setup();
     renderWithProviders(<NotificationSettingsForm initial={settings()} />);

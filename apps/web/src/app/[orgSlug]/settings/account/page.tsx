@@ -15,14 +15,12 @@ import { toast } from '@/components/ui/toast';
 import { ApiError, http } from '@/lib/api/client';
 import { meQueryKey, useAuth } from '@/lib/auth/auth-provider';
 import { useI18n } from '@/lib/i18n/provider';
-import { useTheme } from '@/lib/theme/theme';
 
 const nativeSelect =
   'h-9 w-full rounded-md border border-border bg-surface px-2 text-sm text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
 
 function ProfileForm({ user }: { user: User }) {
-  const { t, setLocale } = useI18n();
-  const { setPreference } = useTheme();
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const [name, setName] = useState(user.name);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? '');
@@ -46,11 +44,10 @@ function ProfileForm({ user }: { user: User }) {
         theme,
       }),
     onSuccess: (res) => {
+      // The cached profile drives the app: PreferencesSync applies language, theme and time zone.
       queryClient.setQueryData(meQueryKey, (prev: unknown) =>
         prev ? { ...(prev as object), user: res.user } : prev,
       );
-      setLocale(res.user.locale);
-      setPreference(res.user.theme);
       toast.success(t('settings.saved'));
     },
   });
@@ -297,7 +294,7 @@ function Sessions() {
             <Laptop className="h-4 w-4 text-fg-muted" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
-                {s.deviceLabel ?? s.userAgent ?? 'Unknown device'}{' '}
+                {s.deviceLabel ?? s.userAgent ?? t('settings.unknownDevice')}{' '}
                 {s.current ? <Badge tone="accent">{t('settings.currentSession')}</Badge> : null}
               </p>
               <p className="text-xs text-fg-muted">

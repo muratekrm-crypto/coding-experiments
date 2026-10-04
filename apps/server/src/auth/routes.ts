@@ -29,7 +29,13 @@ import { csrfValid } from '../http/plugins/auth';
 import { recordAudit } from '../events/audit';
 import { clearAuthCookies, ensureCsrfCookie, setAuthCookies } from './cookies';
 import { COOKIE_CSRF, COOKIE_REFRESH } from './principal';
-import { beginOAuth, completeOAuth, configuredProviders, safeRedirectPath } from './oauth';
+import {
+  beginOAuth,
+  completeOAuth,
+  configuredProviders,
+  safeRedirectPath,
+  signupDefaults,
+} from './oauth';
 import * as auth from './service';
 import {
   revokeAllSessions,
@@ -364,12 +370,22 @@ export const authRoutes: AnyRoute[] = [
     summary: 'Begin an OAuth sign-in (redirects to the provider)',
     auth: 'none',
     params: z.object({ provider: z.string().max(32) }),
-    query: z.object({ redirectTo: z.string().max(512).optional() }),
+    query: z.object({
+      redirectTo: z.string().max(512).optional(),
+      /** Browser language / IANA time zone: profile defaults if the sign-in creates the account. */
+      locale: z.string().max(8).optional(),
+      timezone: z.string().max(64).optional(),
+    }),
     response: { 200: z.object({}) },
     handler: async ({ ctx, params, query, reply }) => {
       const provider = configuredProviders(ctx).get(params.provider);
       if (!provider) throw new NotFoundError('OAuth provider');
-      const { url, browserBinding } = await beginOAuth(ctx, provider, query.redirectTo);
+      const { url, browserBinding } = await beginOAuth(
+        ctx,
+        provider,
+        query.redirectTo,
+        signupDefaults(query),
+      );
       reply.setCookie(OAUTH_BINDING_COOKIE, browserBinding, {
         httpOnly: true,
         secure: ctx.env.cookieSecure,

@@ -154,6 +154,44 @@ test.describe('issues core', () => {
     assertClean();
   });
 
+  test('views saved on My issues are listed there and in the sidebar', async ({ page }) => {
+    const { assertClean } = trackProblems(page, [/WebSocket/, /status of 40[134]/]);
+    const ctx = await setup(page, 'views');
+    const me = await page.evaluate(async () => {
+      const res = await fetch('/api/v1/auth/me', { credentials: 'include' });
+      return ((await res.json()) as { user: { id: string } }).user.id;
+    });
+    await createIssue(page, ctx, { title: 'Mine and urgent', priority: 1, assigneeId: me });
+    await page.goto(`/${ctx.slug}/my-issues`);
+    await expect(page.getByRole('link', { name: /Mine and urgent/ })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Save as view' }).click();
+    await page.getByRole('dialog').getByLabel('Name').fill('My urgent work');
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await page.waitForURL(/\/views\//);
+    const viewUrl = new URL(page.url()).pathname;
+
+    // Back on My issues, the "Views" menu lists it…
+    await page.goto(`/${ctx.slug}/my-issues`);
+    await page.getByRole('button', { name: /^Views|Saved views$/ }).click();
+    const menuItem = page.getByRole('menuitem', { name: 'My urgent work' });
+    await expect(menuItem).toHaveAttribute('href', viewUrl);
+    await page.keyboard.press('Escape');
+
+    // …and so does the sidebar, from any page.
+    await page.goto(`/${ctx.slug}/team/${ctx.teamKey}`);
+    const sidebar = page.getByRole('region', { name: 'Saved views' });
+    await sidebar.getByRole('link', { name: 'My urgent work' }).click();
+    await page.waitForURL(`**${viewUrl}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'My urgent work' })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'My urgent work' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expectAccessible(page);
+    assertClean();
+  });
+
   test('board: keyboard and pointer moves are optimistic and persisted', async ({ page }) => {
     const { assertClean } = trackProblems(page, [/WebSocket/, /status of 40[134]/]);
     const ctx = await setup(page, 'board');

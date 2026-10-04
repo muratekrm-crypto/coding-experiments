@@ -391,7 +391,9 @@ export default {
     enabledBadge: 'Enabled',
     disabledBadge: 'Disabled',
     autoDisabled: 'Disabled after failures',
-    failing: { one: '{count} failed delivery', other: '{count} failed deliveries' },
+    failing: { one: '{count} failed attempt in a row', other: '{count} failed attempts in a row' },
+    autoDisableHint:
+      'An endpoint is disabled automatically after {count} failed delivery attempts in a row. Every attempt counts — automatic retries, redeliveries and test events — and any successful attempt resets the count, as does enabling the endpoint again.',
     enabledToast: 'Endpoint enabled',
     disabledToast: 'Endpoint disabled',
     disabledReason: 'Disabled automatically: {reason}',
@@ -616,15 +618,17 @@ export default {
       automation: 'Automations',
     },
     typeDescriptions: {
-      assignment: 'An issue is assigned to you.',
-      mention: 'Someone @mentions you.',
-      comment: 'New comments on issues you follow.',
-      projectUpdate: 'Updates posted on projects you are part of.',
-      invite: 'You are added to a team, project or channel.',
-      statusChange: 'Issues you follow change status.',
-      dependencyChange: 'Blocking issues of yours change.',
-      threadReply: 'Replies in chat threads you take part in.',
-      automation: 'Notifications sent by automation rules.',
+      assignment: 'Someone else assigns an issue to you (when it is created or later).',
+      mention: 'Someone @mentions you in a comment, a chat message or a document.',
+      comment: 'Someone comments on an issue you watch (unless the comment mentions you).',
+      projectUpdate: 'Someone posts an update on a project you lead or are a member of.',
+      invite: 'Someone you invited joins the organization.',
+      statusChange: 'An issue you watch moves to another status.',
+      dependencyChange:
+        'A relation (blocks, blocked by, related to, duplicate of) is added to or removed from an issue you watch.',
+      threadReply:
+        'Someone replies in a chat thread you started or replied in (unless the reply mentions you).',
+      automation: 'An automation rule sends you a notification.',
     },
   },
 };

@@ -11,11 +11,13 @@ import { FormError } from '@/components/ui/field';
 import { PageSpinner } from '@/components/ui/spinner';
 import { ApiError, http } from '@/lib/api/client';
 import { meQueryKey, useAuth } from '@/lib/auth/auth-provider';
+import { useDocumentTitle } from '@/lib/hooks/use-document-title';
 import { useI18n } from '@/lib/i18n/provider';
 import { rememberOrg } from '@/lib/utils/navigation';
 
 export function InviteView() {
   const { t, formatDate } = useI18n();
+  useDocumentTitle(t('settings.invitations'));
   const token = useSearchParams().get('token') ?? '';
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
@@ -100,7 +102,7 @@ export function InviteView() {
         ) : inv.emailMatches === false ? (
           <div className="flex flex-col gap-2">
             <FormError
-              message={`This invitation was sent to ${inv.email}. You are signed in as ${user.email}.`}
+              message={t('settings.inviteWrongAccount', { email: inv.email, current: user.email })}
             />
             <Button variant="secondary" onClick={() => void logout()}>
               {t('auth.signOut')}

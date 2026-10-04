@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { LoginForm } from './login-form';
 
-export const metadata = { title: 'Sign in' };
+// Title: set (localized) by the page's client component, see useDocumentTitle.
 
 export default function LoginPage() {
   return (

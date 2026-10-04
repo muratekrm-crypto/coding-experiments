@@ -8,6 +8,7 @@ import {
   expectAccessible,
   latestEmail,
   linkFrom,
+  login,
   PASSWORD,
   register,
   trackProblems,
@@ -295,5 +296,49 @@ test.describe('settings & administration', () => {
     await expectAccessible(member);
     await memberContext.close();
     assertClean();
+  });
+});
+
+test.describe('profile preferences', () => {
+  test('language, time zone and theme follow the profile to a new browser', async ({ browser }) => {
+    const email = uniqueEmail('prefs');
+    const device = {
+      locale: 'en-US',
+      timezoneId: 'America/New_York',
+      colorScheme: 'light',
+    } as const;
+    const first = await browser.newContext(device);
+    const a = await first.newPage();
+    await register(a, { name: 'Pref User', email });
+    const slug = await createOrg(a, `Prefs Org ${Date.now()}`);
+    await a.goto(`/${slug}/settings/account`);
+    await expect(a.getByRole('heading', { level: 1, name: 'My account' })).toBeVisible();
+    await a.getByLabel('Language').selectOption('tr');
+    await a.getByLabel('Theme').selectOption('dark');
+    await a.getByLabel('Time zone').selectOption('Asia/Tokyo');
+    await a.getByRole('button', { name: 'Save', exact: true }).first().click();
+    // Applied right away, without a reload.
+    await expect(a.getByRole('heading', { level: 1, name: 'Hesabım' })).toBeVisible();
+    await expect(a.locator('html')).toHaveAttribute('lang', 'tr');
+    await expect(a.locator('html')).toHaveClass(/dark/);
+    await first.close();
+
+    // A brand-new browser (English, light, New York) adopts the profile after signing in.
+    const second = await browser.newContext(device);
+    const b = await second.newPage();
+    const { assertClean } = trackProblems(b, [/WebSocket/, /status of 40[134]/]);
+    await login(b, email);
+    await b.waitForURL(new RegExp(`/${slug}/`));
+    await expect(b.locator('html')).toHaveAttribute('lang', 'tr');
+    await expect(b.locator('html')).toHaveClass(/dark/);
+    await expect(b.getByRole('link', { name: 'Gelen kutusu' }).first()).toBeVisible();
+    // Times are shown in the profile time zone, not the browser's.
+    await b.goto(`/${slug}/settings/audit-log`);
+    await expect(b.getByText(/Asia\/Tokyo/).first()).toBeVisible();
+    // The next server render already uses the profile language (no English flash).
+    const html = await (await b.request.get(`/${slug}/inbox`)).text();
+    expect(html).toMatch(/<html[^>]*lang="tr"/);
+    assertClean();
+    await second.close();
   });
 });

@@ -9,10 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ApiError, http } from '@/lib/api/client';
+import { useDocumentTitle } from '@/lib/hooks/use-document-title';
 import { useT } from '@/lib/i18n/provider';
 
 export function ResetForm() {
   const t = useT();
+  useDocumentTitle(t('auth.resetPassword'));
   const token = useSearchParams().get('token') ?? '';
   const [password, setPassword] = useState('');
   const reset = useMutation({
