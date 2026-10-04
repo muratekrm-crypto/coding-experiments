@@ -440,8 +440,11 @@ Issues can also be created by email (see [Integrations](#integrations)).
 
 **Recurring issues.** An issue can repeat daily, weekly, monthly or yearly; NEXUS then creates a new
 copy on each occurrence date, and the history shows "created the issue from a recurring schedule".
-The web app does not have a control for setting this up yet: recurrence is configured through the
-API (`recurrence` on an issue).
+Set it up with **Repeat** in the issue's properties: choose how often (every _n_ days, weeks, months
+or years), the weekdays of a weekly rule or the day of the month of a monthly one (months without
+that day use their last day), the start date and an optional end date. The dialog previews the
+next dates; the property shows a summary such as "Every 2 weeks on Mon, Thu" and the date of the
+next copy. **Stop repeating** removes the rule. The API field is `recurrence` on an issue.
 
 ### The issue page
 

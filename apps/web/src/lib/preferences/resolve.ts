@@ -1,4 +1,8 @@
-import type { Locale, ThemePreference } from '@nexus/shared';
+import {
+  isValidTimeZone as isValidIanaZone,
+  type Locale,
+  type ThemePreference,
+} from '@nexus/shared';
 
 /**
  * Display preferences (language, time zone, theme). For a signed-in user the profile is
@@ -35,17 +39,12 @@ const zoneCache = new Map<string, boolean>();
 
 /** True for time zones this runtime's Intl understands (IANA names such as "Europe/Istanbul"). */
 export function isValidTimeZone(zone: string | null | undefined): zone is string {
-  if (!zone || zone.length > 64) return false;
-  const cached = zoneCache.get(zone);
-  if (cached !== undefined) return cached;
-  let ok: boolean;
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: zone });
-    ok = true;
-  } catch {
-    ok = false;
+  if (!zone) return false;
+  let ok = zoneCache.get(zone);
+  if (ok === undefined) {
+    ok = isValidIanaZone(zone);
+    zoneCache.set(zone, ok);
   }
-  zoneCache.set(zone, ok);
   return ok;
 }
 

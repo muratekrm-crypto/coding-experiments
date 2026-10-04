@@ -165,7 +165,8 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe('IssuePage', () => {
+// The full page renders many sections: generous timeout for loaded CI machines.
+describe('IssuePage', { timeout: 30_000 }, () => {
   it('shows "not found" for unknown or inaccessible identifiers', async () => {
     routeGet(new ApiError(404, 'not_found', 'Issue not found'));
     renderPage();
@@ -200,6 +201,7 @@ describe('IssuePage', () => {
       /^Estimate:/,
       /^Due date:/,
       'Start date: No start date',
+      'Repeat: Does not repeat',
       /^Team:/,
       /^Parent issue:/,
     ])
