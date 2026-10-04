@@ -11,6 +11,7 @@
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "documents_space_parent_position_idx" ON "documents" ("space_id","parent_id","position");
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "database_rows_db_position_idx" ON "database_rows" ("database_id","position");
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "document_favorites_document_idx" ON "document_favorites" ("document_id");
+--   CREATE INDEX CONCURRENTLY IF NOT EXISTS "attachments_org_idx" ON "attachments" ("organization_id");
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "webhook_deliveries_endpoint_id_idx" ON "webhook_deliveries" ("endpoint_id","id");
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "webhook_deliveries_created_idx" ON "webhook_deliveries" ("created_at");
 --   CREATE INDEX CONCURRENTLY IF NOT EXISTS "integration_events_integration_id_idx" ON "integration_events" ("integration_id","id");
@@ -23,6 +24,7 @@ ALTER TABLE "webhook_deliveries" ADD COLUMN "locked_until" timestamp with time z
 CREATE INDEX IF NOT EXISTS "issues_team_sort_order_idx" ON "issues" USING btree ("team_id","sort_order","id") WHERE "issues"."archived_at" IS NULL;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "activities_team_idx" ON "activities" USING btree ("team_id") WHERE "activities"."team_id" IS NOT NULL;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "document_favorites_document_idx" ON "document_favorites" USING btree ("document_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "attachments_org_idx" ON "attachments" USING btree ("organization_id");--> statement-breakpoint
 -- Replacements are created before the index they supersede is dropped.
 CREATE INDEX IF NOT EXISTS "documents_space_parent_position_idx" ON "documents" USING btree ("space_id","parent_id","position");--> statement-breakpoint
 DROP INDEX IF EXISTS "documents_space_parent_idx";--> statement-breakpoint

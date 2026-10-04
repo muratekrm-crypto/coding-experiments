@@ -1,5 +1,5 @@
 {
-  "id": "2109124c-a892-4a14-bb3c-88e29670baa2",
+  "id": "dfec643c-9540-473e-8904-dd59ed50e927",
   "prevId": "9e52be98-9830-40f5-821e-5ac63606ee35",
   "version": "7",
   "dialect": "postgresql",
@@ -5011,6 +5011,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attachments_org_idx": {
+          "name": "attachments_org_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}

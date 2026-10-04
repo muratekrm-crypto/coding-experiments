@@ -187,4 +187,42 @@ describe('tenant dependency statistics', () => {
     // 300 actual; independent selectivities would give ~2.
     expect(estimate).toBeGreaterThan(150);
   });
+
+  it('a board page reads (team_id, sort_order, id) instead of sorting the team', async () => {
+    const {
+      rows: [state],
+    } = await client.query<{ org: string; team: string; id: string }>(
+      `SELECT organization_id AS org, team_id AS team, id FROM workflow_states ORDER BY team_id LIMIT 1`,
+    );
+    // Grow one team to 3300 issues.
+    await client.query(
+      `INSERT INTO issues (id, organization_id, team_id, number, title, state_id, sort_order)
+         SELECT gen_random_uuid(), $1, $2, 300 + g, 'Board ' || g, $3, g * 1024.0
+           FROM generate_series(1, 3000) g`,
+      [state!.org, state!.team, state!.id],
+    );
+    await client.query('ANALYZE issues');
+    const plan = async () =>
+      (
+        await client.query<{ 'QUERY PLAN': string }>(
+          `EXPLAIN SELECT * FROM issues
+            WHERE organization_id = $1 AND team_id IN ($2) AND archived_at IS NULL
+            ORDER BY sort_order ASC, id ASC LIMIT 101`,
+          [state!.org, state!.team],
+        )
+      ).rows
+        .map((r) => r['QUERY PLAN'])
+        .join('\n');
+    const withIndex = await plan();
+    expect(withIndex).toMatch(/Index Scan using issues_team_sort_order_idx/);
+    expect(withIndex).not.toMatch(/Sort/);
+
+    await client.query('BEGIN');
+    try {
+      await client.query('DROP INDEX issues_team_sort_order_idx');
+      expect(await plan()).toMatch(/Sort/);
+    } finally {
+      await client.query('ROLLBACK');
+    }
+  });
 });

@@ -356,6 +356,10 @@ export const attachments = pgTable(
       name: 'attachments_document_fk',
     }).onDelete('cascade'),
     uniqueIndex('attachments_storage_key_key').on(t.storageKey),
+    // Organization purge: files are removed per organization in batches before the cascade
+    // (each batch was a full scan of every tenant's attachments without it). Uploads are rare
+    // writes, so the index is cheap.
+    index('attachments_org_idx').on(t.organizationId),
     index('attachments_issue_idx')
       .on(t.issueId)
       .where(sql`${t.issueId} IS NOT NULL`),

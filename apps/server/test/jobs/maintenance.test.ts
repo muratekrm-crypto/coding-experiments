@@ -629,5 +629,10 @@ describe('batched deletes read through indexes (regression: database review)', (
       expect(await batchPlan(scope), scope.name).not.toMatch(
         new RegExp(`Seq Scan on ${getTableName(scope.table)}\\b`),
       );
+    // purgeAttachments: storage objects are removed per organization, 200 rows at a time.
+    const a = schema.attachments;
+    expect(
+      await batchPlan({ name: 'attachments', table: a, where: eq(a.organizationId, f.orgId) }),
+    ).not.toMatch(/Seq Scan on attachments\b/);
   });
 });
