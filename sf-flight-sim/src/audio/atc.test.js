@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { clockPosition } from './phrases.js';
-import { createAtc, runwayForSpawn, runwayForWind, runwayById, runwayGeometry, classifyTraffic, typeWords, fallbackRunways, PLAYER_CALLSIGNS, PHASE_FREQ } from './atc.js';
+import { createAtc, runwayForSpawn, runwayForWind, runwayById, runwayGeometry, classifyTraffic, typeWords, fallbackRunways, PLAYER_CALLSIGNS, PHASE_FREQ, positionWords, altitudeInstruction, frequenciesFor } from './atc.js';
 import { RUNWAYS } from '../world/airports/runways.js';
 import { getSpawn } from '../world/airports/spawns.js';
-import { FT, KT } from '../core/geo.js';
+import { FT, KT, latLonToLocal } from '../core/geo.js';
 
 const REAL_AIRLINES = /\b(united|delta|american|southwest|alaska|jetblue|lufthansa|british airways|air france|klm|emirates|qantas|virgin|frontier|spirit|hawaiian|air canada|westjet|blue angels)\b/i;
 const text = (out) => out.flatMap((e) => e.lines.map((l) => l.text)).join(' | ');
@@ -87,7 +87,46 @@ describe('player clearances', () => {
   });
   it('airborne away from the airports: NorCal radar contact with a position', () => {
     const t = text(firstExchange('fa18', 'fighter', 'golden-gate').out);
-    expect(t).toMatch(/Talon one one, NorCal Approach, radar contact, .* miles? (north|northwest|west)[a-z]* of San Francisco International/);
+    expect(t).toMatch(/Talon one one, NorCal Approach, radar contact, (three|four|five) miles west of the Golden Gate Bridge/);
+  });
+  it('radar contact for the 737 below the assigned altitude is a climb clearance (both spawns)', () => {
+    for (const id of ['golden-gate', 'downtown']) {
+      const { out } = firstExchange('b737', 'turbofan', id);
+      const [ctlLine, readback] = out[0].lines;
+      expect(ctlLine.text).toMatch(/radar contact, .*, climb and maintain three thousand/);
+      expect(ctlLine.text).not.toMatch(/, maintain three thousand/);
+      expect(readback.text).toMatch(/^Climb and maintain three thousand/);
+    }
+  });
+  it('position references: landmarks / areas, airports when close', () => {
+    expect(positionWords(getSpawn('downtown').x, getSpawn('downtown').z)).not.toMatch(/Oakland/);
+    expect(positionWords(getSpawn('downtown').x, getSpawn('downtown').z)).toMatch(/of (Hunters Point|downtown San Francisco)$/);
+    expect(positionWords(getSpawn('bay-tour').x, getSpawn('bay-tour').z)).toMatch(/miles (east|southeast) of downtown San Francisco$/);
+    expect(positionWords(getSpawn('final-28r').x, getSpawn('final-28r').z)).toMatch(/miles (east|southeast) of San Francisco International$/);
+    const alcatraz = latLonToLocal(37.8267, -122.423);
+    expect(positionWords(alcatraz.x + 300, alcatraz.z)).toBe('over Alcatraz');
+  });
+  it('altitude instructions say climb / descend / maintain', () => {
+    expect(altitudeInstruction(3000, 1000).text).toBe('climb and maintain three thousand');
+    expect(altitudeInstruction(3000, 5200).text).toBe('descend and maintain three thousand');
+    expect(altitudeInstruction(3000, 2900).readback).toBe('Maintain three thousand');
+  });
+  it('frequencies: SFO, Oakland North Field, Oakland South Field (runway 30)', () => {
+    const oak30 = runwayById('OAK-30', RUNWAYS);
+    const oak28r = runwayById('OAK-28R', RUNWAYS);
+    expect(frequenciesFor(oak30)).toEqual({ tower: 127.2, ground: 121.9 });
+    expect(frequenciesFor(oak28r)).toEqual({ tower: 118.3, ground: 121.75 });
+    expect(frequenciesFor(runwayById('SFO-28R', RUNWAYS))).toEqual({ tower: 120.5, ground: 121.8 });
+    expect(frequenciesFor(null, 'OAK').tower).toBe(118.3);
+    // after landing on Oakland 30: "contact ground one two one point niner"
+    const spawn = getSpawn('oak-30');
+    const atc = createAtc({ seed: 3 });
+    atc.reset({ aircraftId: 'c172', type: 'piston', spawn: { ...spawn, onGround: false, alt: 300 }, runways: RUNWAYS });
+    const said = [];
+    const p = playerAt(spawn, { onGround: false, aglFt: 900, altFt: 900 });
+    for (let t = 0; t < 5; t += 0.1) said.push(...atc.update(p, [], 0.1));
+    for (let t = 0; t < 8; t += 0.1) said.push(...atc.update({ ...p, onGround: true, aglFt: 0, altFt: 10, gsKt: 40, groundType: 'runway' }, [], 0.1));
+    expect(text(said)).toMatch(/contact ground, one two one point niner/);
   });
   it('take-off → tower hand-off to NorCal Departure → radar contact', () => {
     const { atc, p } = firstExchange('c172', 'piston', 'sfo-28r');

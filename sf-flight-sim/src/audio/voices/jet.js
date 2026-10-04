@@ -122,6 +122,7 @@ export class JetVoice extends Voice {
     }
     const kill = f.crashed ? 0 : 1;
     // source loudness: a 737 pair at take-off power, a Hornet pair in afterburner (limiter-catching)
-    this.set(this.out.gain, (p.afterburner ? 1.1 : 0.7) * this.mix * kill, f.crashed ? 0.04 : 0.08);
+    // (the cockpit/exterior balance is applied after the delay line by the mixer; on = current type)
+    this.set(this.out.gain, (p.afterburner ? 1.1 : 0.7) * (this.on ?? 1) * kill, f.crashed ? 0.04 : 0.08);
   }
 }

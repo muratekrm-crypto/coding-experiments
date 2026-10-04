@@ -2,9 +2,14 @@
 // the continuous voices, and is driven once per frame with a plain "audio frame" (see frame.js)
 // plus a view description — no ctx access, so the exact same code renders offline for tests.
 //
-//  player aircraft:  extBus (engines, wind, rolling) → interior muffling LP ─┐
-//                    bodyBus (gear, flaps, touchdown, crash, thumps) ────────┤→ delay (d/c: real
-//                    doppler) → cut fade → distance gain → air absorption LP → stereo pan → simBus
+//  player aircraft — what the aircraft EMITS goes through the delay lines (d/c: real doppler); what
+//  depends on where the LISTENER is (cockpit balance, hull muffling, distance, pan) comes after them,
+//  so a camera cut never replays the previous view's mix out of the delay line:
+//    engineBus (engines, AB light-off) → delay → × engine balance ─┐
+//    airBus (wind, buffet, drag rumble) → delay → × wind balance ───┼→ interior muffling LP ─┐
+//    groundBus (tyres, spray, scrape)   → delay → × ground balance ─┘                        │
+//    bodyBus (gear, flaps, touchdown, crash, thumps) → delay (structure-borne, never muffled) ┴→
+//    cut fade → distance gain → air absorption LP → stereo pan → simBus
 //  alertBus (horn, shaker, clacker) ── simBus     trafficBus (AI fly-bys) ── simBus
 //  radioBus (squelch, hiss bed) ────── simBus     simBus (muted while paused) ──┐
 //  uiBus (chimes; plays while paused) ──────────────────────────────────────────┴→ master (volume)
@@ -62,10 +67,12 @@ export function safetyCurve(n = 2048) {
 export class AudioEngine {
   /**
    * @param {BaseAudioContext} ac
-   * @param {{volume?: number}} [opts]
+   * @param {{volume?: number, random?: () => number}} [opts] random: RNG for every random
+   *   variation (loop offsets, bumps, debris…) — seeded in the offline checks so renders repeat
    */
-  constructor(ac, { volume = 0.7 } = {}) {
+  constructor(ac, { volume = 0.7, random = Math.random } = {}) {
     this.ac = ac;
+    this.random = random;
     this.bank = createBank(ac);
     this.counters = { wakes: 0, events: 0 };
     this.time = 0;
@@ -96,26 +103,39 @@ export class AudioEngine {
     this.radioBus = gain(ac, 1, this.simBus);
     this.trafficBus = gain(ac, 0.8, this.simBus);
 
-    // player aircraft chain
+    // player aircraft chain (see the diagram above)
     this.panner = ac.createStereoPanner();
     this.panner.connect(this.simBus);
     this.absorb = filter(ac, 'lowpass', 20000, 0.5, this.panner);
     this.distGain = gain(ac, 1, this.absorb);
-    // the cut fade sits AFTER the delay line: it must silence what is heard while the delay jumps
+    // the cut fade sits AFTER the delay lines: it must silence what is heard while they jump
     this.fade = gain(ac, 1, this.distGain);
-    this.delay = ac.createDelay(MAX_DELAY + 0.1);
-    this.delay.delayTime.value = 0;
-    this.delay.connect(this.fade);
-    this.acSum = gain(ac, 1, this.delay);
+    this.acSum = gain(ac, 1, this.fade);
     this.interiorLP = filter(ac, 'lowpass', 20000, 0.5, this.acSum);
-    this.extBus = gain(ac, 1, this.interiorLP);
-    this.bodyBus = gain(ac, 1, this.acSum);
+    this.delays = [];
+    const stem = (to) => {
+      const bus = gain(ac, 1);
+      const d = ac.createDelay(MAX_DELAY + 0.1);
+      d.delayTime.value = 0;
+      const post = gain(ac, 1, to);
+      bus.connect(d).connect(post);
+      this.delays.push(d);
+      return { bus, post };
+    };
+    this.stems = { engine: stem(this.interiorLP), air: stem(this.interiorLP), ground: stem(this.interiorLP), body: stem(this.acSum) };
+    this.engineBus = this.stems.engine.bus;
+    this.extBus = this.engineBus; // exterior one-shots (afterburner light-off)
+    this.airBus = this.stems.air.bus;
+    this.groundBus = this.stems.ground.bus;
+    this.bodyBus = this.stems.body.bus;
+    /** Current target of the delay lines (s): what an event emitted now takes to be heard. */
+    this.delayTarget = 0;
 
     this.oneShots = new OneShots(this);
     this.engines = {}; // created lazily per type: piston | turbofan | fighter
     this.engineList = [];
-    this.airframe = new AirframeVoice(this, this.extBus);
-    this.ground = new GroundVoice(this, this.extBus, this.bodyBus);
+    this.airframe = new AirframeVoice(this, this.airBus);
+    this.ground = new GroundVoice(this, this.groundBus, this.bodyBus);
     this.mechanics = new MechanicsVoice(this, this.bodyBus);
     this.alerts = new AlertVoice(this, this.alertBus);
     this.radio = new RadioVoice(this, this.radioBus);
@@ -141,7 +161,7 @@ export class AudioEngine {
 
   _engineVoice(type) {
     if (!this.engines[type]) {
-      this.engines[type] = type === 'piston' ? new PistonVoice(this, this.extBus) : new JetVoice(this, this.extBus, JET_PROFILES[type] ?? JET_PROFILES.turbofan, type);
+      this.engines[type] = type === 'piston' ? new PistonVoice(this, this.engineBus) : new JetVoice(this, this.engineBus, JET_PROFILES[type] ?? JET_PROFILES.turbofan, type);
       this.engineList.push(this.engines[type]);
     }
     return this.engines[type];
@@ -186,33 +206,44 @@ export class AudioEngine {
     f.toneW = lerp(lerp(0.55, 1.35, fwd), mix.tone ?? 1, interior);
     f.rearW = lerp(lerp(1.3, 0.75, fwd), 1, interior);
 
-    // listener model
+    // listener model. A camera cut / mode switch fades out (−78 dB within 72 ms), moves every
+    // listener parameter and the delay lines while silent, and fades back in — no doppler swoop,
+    // no click, no stale balance; otherwise everything glides.
     const ext = 1 - interior;
-    setSmooth(this.interiorLP.frequency, Math.exp(lerp(Math.log(20000), Math.log(mix.lp), interior)), ac, 0.08);
-    const g = lerp(distanceGain(view.distance, view.dRef || 15), 1, interior);
-    setSmooth(this.distGain.gain, g, ac, 0.06);
-    setSmooth(this.absorb.frequency, ext > 0.5 ? airAbsorptionHz(view.distance) : 20000, ac, 0.1);
-    setSmooth(this.panner.pan, clamp(view.pan * 0.85 * ext, -0.9, 0.9), ac, 0.06);
-    setSmooth(this.alertBus.gain, lerp(0.45, 1, interior), ac, 0.1);
-    const delay = interior > 0.5 ? 0 : Math.min(MAX_DELAY, travelDelay(view.distance));
+    const t = ac.currentTime;
+    const jumpAt = view.jump ? t + 0.072 : 0;
     if (view.jump) {
-      // camera cut / mode switch: fade out (−78 dB within 72 ms), jump the delay line while silent,
-      // fade back in — no doppler swoop, no click
-      const t = ac.currentTime;
       this.fade.gain.cancelScheduledValues(t);
       this.fade.gain.setTargetAtTime(0, t, 0.008);
-      this.delay.delayTime.cancelScheduledValues(t);
-      this.delay.delayTime.setValueAtTime(delay, t + 0.072);
-      this.delay.delayTime.__last = delay;
       this.fade.gain.setTargetAtTime(1, t + 0.075, 0.04);
-    } else {
-      setSmooth(this.delay.delayTime, delay, ac, 0.08);
     }
+    const L = (param, value, tau) => {
+      if (jumpAt) {
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(param.value, t);
+        param.setValueAtTime(value, jumpAt);
+        param.__last = value;
+      } else setSmooth(param, value, ac, tau);
+    };
+    L(this.interiorLP.frequency, Math.exp(lerp(Math.log(20000), Math.log(mix.lp), interior)), 0.08);
+    L(this.distGain.gain, lerp(distanceGain(view.distance, view.dRef || 15), 1, interior), 0.06);
+    L(this.absorb.frequency, ext > 0.5 ? airAbsorptionHz(view.distance) : 20000, 0.1);
+    L(this.panner.pan, clamp(view.pan * 0.85 * ext, -0.9, 0.9), 0.06);
+    L(this.stems.engine.post.gain, lerp(1, mix.engine, interior), 0.08);
+    L(this.stems.air.post.gain, lerp(0.6, mix.wind, interior), 0.08);
+    L(this.stems.ground.post.gain, lerp(1, mix.ground, interior), 0.08);
+    setSmooth(this.alertBus.gain, lerp(0.45, 1, interior), ac, 0.1);
+    const delay = interior > 0.5 ? 0 : Math.min(MAX_DELAY, travelDelay(view.distance));
+    this.delayTarget = delay;
+    for (const d of this.delays) L(d.delayTime, delay, 0.08);
 
     // continuous voices
     const ev = this._engineVoice(f.type);
     for (const v of this.engineList) {
-      v.mix = v === ev ? lerp(1, mix.engine, interior) : 0;
+      // mix: the balance (only used for level/sleep estimates — the gain itself is applied after
+      // the delay line); on: 0 fades a previous aircraft's engine out
+      v.on = v === ev ? 1 : 0;
+      v.mix = v.on * lerp(1, mix.engine, interior);
       if (v.awake || v === ev) v.tick(f, dt);
     }
     this.airframe.mix = lerp(0.6, mix.wind, interior);
@@ -229,7 +260,13 @@ export class AudioEngine {
     this.type = f.type;
   }
 
-  /** AI traffic voices: targets = [{active, kind, distance, pan, doppler, power}] (≤ pool size). */
+  /** true when fly-by voice i is silent enough to be handed to another aircraft. */
+  trafficIdle(i) {
+    const v = this.traffic[i];
+    return !v || !v.awake || v.fade < 0.02;
+  }
+
+  /** AI traffic voices: targets = [{active, kind, distance, pan, doppler, power, alpha}] (≤ pool size). */
   updateTraffic(targets, dt) {
     for (let i = 0; i < this.traffic.length; i++) {
       const v = this.traffic[i];
@@ -240,13 +277,13 @@ export class AudioEngine {
     }
   }
 
-  /** Aircraft events: 'touchdown' {sink, groundSpeed, scale}, 'crash' {water, size}, 'gear' {down, type}. */
+  /** Aircraft events: 'touchdown' {sink, groundSpeed, scale, groundType}, 'crash' {water, size}, 'gear' {down, type}. */
   event(name, data = {}) {
     this.counters.events++;
     switch (name) {
       case 'touchdown': {
         const I = touchdownIntensity(data.sink ?? 1, data.groundSpeed ?? 40);
-        this.oneShots.touchdown(this.bodyBus, I, data.scale ?? 1, this.ac.currentTime, data.weight ?? TOUCHDOWN_WEIGHT[this.type] ?? 1);
+        this.oneShots.touchdown(this.bodyBus, I, data.scale ?? 1, this.ac.currentTime, data.weight ?? TOUCHDOWN_WEIGHT[this.type] ?? 1, data.groundType ?? 'runway');
         this.lastTouchdownAt = this.time;
         return I;
       }

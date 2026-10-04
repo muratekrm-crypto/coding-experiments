@@ -45,9 +45,11 @@ export class CameraDirector {
    * @param {object} [o.world] World ({ groundAt, heightAt })
    * @param {() => object|null} [o.getAirports] ctx.airports getter (towerCab)
    * @param {() => object|null} [o.getReplay] ReplayController getter (replay mode)
+   * @param {() => object|null} [o.getEnv] ctx.env getter (fixed cameras avoid standing in fog)
    */
-  constructor({ camera, world = null, getAirports = () => null, getReplay = () => null } = {}) {
+  constructor({ camera, world = null, getAirports = () => null, getReplay = () => null, getEnv = () => null } = {}) {
     this.camera = camera;
+    this.getEnv = getEnv;
     this.world = world;
     this.getAirports = getAirports;
     this.getReplay = getReplay;
@@ -87,6 +89,8 @@ export class CameraDirector {
     this.shot = null;
     this.lastCut = 0;
     this.clamped = false; // last frame's camera was raised by the ground clamp
+    this.wreck = 0; // 0..1 eased "aircraft destroyed" framing of the chase camera
+    this.cut = false; // a mode function cut to a new shot this frame (snap the lens too)
   }
 
   /** Next update jumps straight to the target framing (no smoothing). */
@@ -239,7 +243,9 @@ export class CameraDirector {
       default:
         fov = this.chase(dt, T, info, snap, 1, 0);
     }
-    this.fov = snap ? fov : lerp(this.fov, fov, approach(this.mode === 'tower' || this.mode === 'flyby' ? 4 : 10, dt));
+    // a cut (snap, flyby re-placement, tower anchor change, replay shot) also cuts the lens
+    this.fov = snap || this.cut ? fov : lerp(this.fov, fov, approach(this.mode === 'tower' || this.mode === 'flyby' ? 4 : 10, dt));
+    this.cut = false;
     if (Math.abs(cam.fov - this.fov) > 1e-4 || Math.abs(cam.near - near) > 1e-6) {
       cam.fov = this.fov;
       cam.near = near;
@@ -252,6 +258,11 @@ export class CameraDirector {
   // ---------------------------------------------------------------------------------- chase
   chase(dt, T, info, snap, zoomMul = 1, extraYaw = 0, heightMul = 1) {
     const cam = this.camera;
+    // after a crash, back off and up to watch the wreck (and stay out of its smoke column)
+    const wreck = T.vs?.crashed ? 1 : 0;
+    this.wreck = lerp(this.wreck, wreck, snap ? 1 : approach(0.8, dt));
+    zoomMul *= 1 + this.wreck * 1.6;
+    heightMul *= 1 + this.wreck * 2.2;
     const z = this.zoom * zoomMul;
     const d = info.chase.distance * z;
     const h = info.chase.height * (0.55 + 0.45 * z) * heightMul;
@@ -407,6 +418,7 @@ export class CameraDirector {
       if (!this.fixed || a.name !== this.fixed.name || a.x !== this.fixed.x) {
         this.fixed = a;
         snap = true;
+        this.cut = true;
       }
     }
     cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
@@ -419,8 +431,19 @@ export class CameraDirector {
     return clamp((2 * Math.atan((info.radius * 2.3) / Math.max(dist, 1))) / DEG, 1.5, 50) * this.zoom;
   }
 
+  /** true when the env's marine layer is thick at p (no env: never). */
+  inFog(p) {
+    const env = this.getEnv?.();
+    if (!env?.marineDensityAt) return false;
+    try {
+      return env.marineDensityAt(p.x, p.y, p.z) > 0.25;
+    } catch {
+      return false;
+    }
+  }
+
   // ---------------------------------------------------------------------------------- flyby
-  placeFlyby(T, info, leadT = 3.2) {
+  placeFlyby(T, info, leadT = 2.4) {
     const p = T.position;
     const v = T.velocity ?? _c.set(0, 0, 0);
     const speed = v.length();
@@ -444,6 +467,11 @@ export class CameraDirector {
     const pos = new THREE.Vector3().copy(p).addScaledVector(_b, lead).addScaledVector(_right, side * lateral);
     pos.y += climb * lead * 0.5 - r * 0.15 + (speed > 3 ? -0.5 : 1.5);
     this.clampAboveGround(pos, 1.6);
+    // a spectator standing in Karl the Fog sees grey: watch the pass from above the layer instead
+    if (this.inFog(pos)) {
+      pos.y = Math.max(pos.y, p.y + r * 0.8 + 6);
+      if (this.inFog(pos)) pos.y += 40;
+    }
     return { name: 'flyby', x: pos.x, y: pos.y, z: pos.z };
   }
 
@@ -465,6 +493,7 @@ export class CameraDirector {
       this.fixed = this.placeFlyby(T, info);
       this.fixedAge = 0;
       snap = true;
+      this.cut = true;
     }
     cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
     this.clamped = this.clampAboveGround(cam.position, 1.2);
@@ -473,7 +502,7 @@ export class CameraDirector {
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
     const dist = cam.position.distanceTo(T.position);
-    return clamp((2 * Math.atan((info.radius * 2.4) / Math.max(dist, 1))) / DEG, 10, 62) * this.zoom;
+    return clamp((2 * Math.atan((info.radius * 2.4) / Math.max(dist, 1))) / DEG, 5, 62) * this.zoom;
   }
 
   // ---------------------------------------------------------------------------------- replay
@@ -492,6 +521,7 @@ export class CameraDirector {
       this.shotEnd = e + len;
       this.planShot(rp, T, info, e, len);
       snap = true;
+      this.cut = true;
     }
     const s = this.shot;
     const prog = clamp((e - this.shotStart) / Math.max(this.shotEnd - this.shotStart, 0.1), 0, 1);

@@ -1,82 +1,304 @@
-// HUD layout: where the PFD, engine panel, data strip, map and annunciators go for a viewport.
-// Pure (unit-tested): desktop HUD ≤ ~18 % of the screen; in cockpit view the 3D panel (lower part
-// of the screen) stays uncovered — compact corner PFD on wide screens, a top data strip ≤ 960 px.
+// HUD layout: where every HUD element goes for a viewport — PFD / engine panel / cockpit data strip,
+// the approach pill, the annunciator band, the mission + toast stack, the small map, the FPS counter,
+// the touch pause/map buttons and the touch flight controls.
+// Pure (unit-tested): desktop HUD ≤ ~18 % of the screen; in cockpit view the 3D panel (lower part of
+// the screen) stays uncovered — compact corner PFD on wide screens, a top data strip ≤ 960 px; on
+// phones (portrait and landscape) none of these elements overlap.
 
 /** Design sizes (CSS px at scale 1). */
 export const PFD_W = 396;
 export const PFD_H = 206;
 export const ENG_W = 176;
 export const ENG_H = 112;
+/** Cockpit data strip: one row (tablets / landscape) or two rows (portrait phones). */
 export const STRIP_W = 660;
 export const STRIP_H = 44;
+export const STRIP2_W = 340;
+export const STRIP2_H = 86;
+/** Smallest strip scale: keeps the 9.5 design-px labels at ≥ 8 CSS px. */
+export const STRIP_MIN_SCALE = 0.84;
 export const MAP_SMALL = 200;
+/** Approach annunciator pill (design px, scaled with the PFD). */
+export const PILL_W = 300;
+export const PILL_H = 22;
+export const PILL_GAP = 6;
+/** Touch pause / map buttons (CSS px). */
+export const TOUCH_BTN = 44;
+const TOUCH_GAP = 8;
+const TOUCH_M = 14;
+/** FPS counter box (CSS px, conservative). */
+export const FPS_W = 64;
+export const FPS_H = 22;
+/** One annunciator (CSS px, the widest label "BANK ANGLE" at phone size) and the band height. */
+export const ANN_W = 124;
+export const ANN_GAP = 6;
+export const ANN_H = 30;
+/** Vertical budget of the mission pill + one toast used for collision checks of the stack. */
+export const STACK_H = 80;
+const STACK_MAX_W = 520;
 
+const ZERO = Object.freeze({ t: 0, r: 0, b: 0, l: 0 });
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const rect = (x, y, w, h, scale) => {
+  const r = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+  if (scale != null) r.scale = scale;
+  return r;
+};
+const bottomOf = (r) => r.y + r.h;
 
 /**
- * @param {{width:number, height:number, cockpit?:boolean, touch?:boolean, safeTop?:number}} v
- * @returns {{mode:'full'|'top'|'corner'|'strip', scale:number,
- *   pfd:null|{x,y,w,h,scale}, engine:null|{x,y,w,h,scale}, strip:null|{x,y,w,h,scale},
- *   map:{x,y,w,h}, warn:{x,y,dir:'up'|'down'}, topY:number}}
+ * Touch flight controls (CSS px): virtual stick bottom-left, throttle slider bottom-right with its
+ * percentage label above, a 2-column button grid left of the throttle and the brake bar under it.
+ * @param {number} W viewport width
+ * @param {number} H viewport height
+ * @param {{t,r,b,l}} [safe] safe-area insets
+ * @param {number} [n] buttons in the grid (flaps up, flaps down, [gear], camera)
  */
-export function computeHudLayout({ width, height, cockpit = false, touch = false, safeTop = 0 }) {
+export function touchControlsLayout(W, H, safe = ZERO, n = 4) {
+  const bottom = H - TOUCH_M - (safe.b ?? 0);
+  const stick = rect(TOUCH_M + (safe.l ?? 0) + 4, bottom - 136 - 6, 136, 136);
+  const thrX = W - TOUCH_M - (safe.r ?? 0) - 58;
+  const throttle = rect(thrX, bottom - 168 - 6, 58, 168);
+  const label = rect(thrX, throttle.y - 20, 58, 16);
+  const bw = 54;
+  const gap = 8;
+  const gx = thrX - 12 - (2 * bw + gap);
+  const rows = Math.ceil(n / 2);
+  const gy = bottom - ((rows + 1) * bw + rows * gap);
+  const buttons = [];
+  for (let i = 0; i < n; i++) {
+    const odd = n % 2 === 1 && i === n - 1;
+    buttons.push(rect(gx + (i % 2) * (bw + gap) + (odd ? (bw + gap) / 2 : 0), gy + Math.floor(i / 2) * (bw + gap), bw, bw));
+  }
+  const brake = rect(gx, gy + rows * (bw + gap), 2 * bw + gap, bw);
+  // bounding boxes of the two clusters
+  const right = rect(gx, Math.min(label.y, gy), thrX + 58 - gx, bottom - Math.min(label.y, gy));
+  return { stick, throttle, label, buttons, brake, right, left: stick, top: Math.min(right.y, stick.y) };
+}
+
+/** Pause (rightmost) + map buttons in a row ending at xRight. */
+function buttonRow(xRight, y) {
+  return {
+    pause: rect(xRight - TOUCH_BTN, y, TOUCH_BTN, TOUCH_BTN),
+    map: rect(xRight - 2 * TOUCH_BTN - TOUCH_GAP, y, TOUCH_BTN, TOUCH_BTN),
+  };
+}
+
+/**
+ * Free horizontal span for a centred band between y0 and y1 that avoids `obstacles`.
+ * Prefers staying centred on cx (symmetric width); when that leaves less than `need` px it centres
+ * the band in the free gap instead.
+ */
+export function freeSpan(y0, y1, cx, obstacles, W, m, need = 0, gap = 8) {
+  let lo = m;
+  let hi = W - m;
+  for (const r of obstacles) {
+    if (!r || r.y >= y1 || r.y + r.h <= y0) continue;
+    if (r.x + r.w / 2 < cx) lo = Math.max(lo, r.x + r.w + gap);
+    else hi = Math.min(hi, r.x - gap);
+  }
+  if (hi < lo) hi = lo;
+  const sym = 2 * Math.min(cx - lo, hi - cx);
+  if (sym >= need && sym > 0) return { x: Math.round(cx), maxW: Math.floor(sym) };
+  return { x: Math.round((lo + hi) / 2), maxW: Math.floor(hi - lo) };
+}
+
+/** How many annunciators fit side by side in maxW (1..3). */
+export const annunciatorsFor = (maxW) => clamp(Math.floor((maxW + ANN_GAP) / (ANN_W + ANN_GAP)), 1, 3);
+const ANN2 = 2 * ANN_W + ANN_GAP;
+
+/**
+ * @param {{width:number, height:number, cockpit?:boolean, touch?:boolean, safeTop?:number,
+ *   safe?:{t:number,r:number,b:number,l:number}}} v
+ * @returns {{mode:'full'|'top'|'corner'|'strip', scale:number,
+ *   pfd:null|{x,y,w,h,scale}, engine:null|{x,y,w,h,scale}, strip:null|{x,y,w,h,scale,rows},
+ *   pill:null|{x,y,w,h}, pillReserved:boolean, map:{x,y,w,h},
+ *   warn:{x,y,dir:'up'|'down',maxW:number,max:number}, stack:{x,y,maxW}, topY:number,
+ *   fps:{x,y,w,h}, buttons:null|{pause,map}, controls:null|object}}
+ */
+export function computeHudLayout({ width, height, cockpit = false, touch = false, safeTop, safe }) {
   const W = Math.max(1, width);
   const H = Math.max(1, height);
+  const S = { t: safe?.t ?? safeTop ?? 0, r: safe?.r ?? 0, b: safe?.b ?? 0, l: safe?.l ?? 0 };
   const m = W < 600 ? 8 : 14;
   const narrow = W <= 960;
   const portrait = H > W;
-  const L = { mode: 'full', scale: 1, pfd: null, engine: null, strip: null, map: null, warn: null, topY: m + safeTop };
-  const rect = (x, y, w, h, scale) => ({ x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), scale });
+  const L = {
+    mode: 'full',
+    scale: 1,
+    pfd: null,
+    engine: null,
+    strip: null,
+    pill: null,
+    pillReserved: false,
+    map: null,
+    warn: null,
+    stack: null,
+    topY: m + S.t,
+    fps: rect(12 + S.l, 10 + S.t, FPS_W, FPS_H),
+    buttons: null,
+    controls: touch ? touchControlsLayout(W, H, S) : null,
+  };
+  const ctl = L.controls;
+  const ctlRects = ctl ? [ctl.stick, ctl.label, ctl.throttle, ctl.brake, ...ctl.buttons] : [];
+  const btnRight = W - TOUCH_M - S.r;
+  const btnRowW = 2 * TOUCH_BTN + TOUCH_GAP;
+  const top0 = m + S.t;
+
+  /** Annunciator band, then the mission/toast stack under it, avoiding `obstacles`. */
+  const bands = (warnY, obstacles, cx = W / 2) => {
+    const ws = freeSpan(warnY, warnY + ANN_H, cx, obstacles, W, m, ANN2);
+    L.warn = { x: ws.x, y: Math.round(warnY), dir: 'down', maxW: ws.maxW, max: annunciatorsFor(ws.maxW) };
+    const sy = warnY + ANN_H + 6;
+    const ss = freeSpan(sy, sy + STACK_H, cx, obstacles, W, m, 240);
+    L.stack = { x: ss.x, y: Math.round(sy), maxW: Math.min(STACK_MAX_W, ss.maxW) };
+    L.topY = L.stack.y;
+  };
 
   if (cockpit && narrow) {
     // compact data strip across the top; the 3D instrument panel keeps the lower screen
     L.mode = 'strip';
-    const s = clamp((W - 2 * m) / STRIP_W, 0.55, 1.05);
-    const w = Math.min(W - 2 * m, STRIP_W * s);
+    const full = W - 2 * m - S.l - S.r;
+    const besideW = full - btnRowW - 10;
+    // first fit wins: one row beside the touch buttons, one row with the buttons in a bar above it
+    // (portrait) or under it on the right (landscape), then the same with the two-row strip
+    const alt = portrait ? 'bar' : 'under';
+    const options = touch
+      ? [
+          [1, 'beside'],
+          [1, alt],
+          [2, 'beside'],
+          [2, alt],
+        ]
+      : [
+          [1, 'none'],
+          [2, 'none'],
+        ];
+    let pick = null;
+    for (const [rows, place] of options) {
+      const avail = place === 'beside' ? besideW : full;
+      const s = avail / (rows === 1 ? STRIP_W : STRIP2_W);
+      if (s >= STRIP_MIN_SCALE) {
+        pick = { rows, place, avail, s: Math.min(s, rows === 1 ? 1.05 : 1.15) };
+        break;
+      }
+    }
+    if (!pick) pick = { rows: 2, place: touch ? alt : 'none', avail: full, s: Math.max(0.6, full / STRIP2_W) };
+    const { rows, place, s } = pick;
+    const sw = (rows === 1 ? STRIP_W : STRIP2_W) * s;
+    const sh = (rows === 1 ? STRIP_H : STRIP2_H) * s;
+    let y = top0;
+    let x = (W - sw) / 2;
+    if (place === 'beside') {
+      L.buttons = buttonRow(btnRight, top0);
+      x = m + S.l + (pick.avail - sw) / 2;
+    } else if (place === 'bar') {
+      L.buttons = buttonRow(btnRight, top0);
+      y = top0 + TOUCH_BTN + TOUCH_GAP;
+      L.fps = rect(m + S.l + 4, top0 + (TOUCH_BTN - FPS_H) / 2, FPS_W, FPS_H);
+    }
     L.scale = s;
-    L.strip = rect((W - w) / 2, m + safeTop, w, STRIP_H * s, s);
-    const ms = Math.round(clamp(Math.min(W, H) * 0.26, 96, 150));
-    L.map = rect(m, L.strip.y + L.strip.h + 8, ms, ms);
-    L.warn = { x: W / 2, y: L.strip.y + L.strip.h + 8, dir: 'down' };
-    L.topY = L.strip.y + L.strip.h + 8;
+    L.strip = rect(x, y, sw, sh, s);
+    L.strip.rows = rows;
+    if (place === 'under') L.buttons = buttonRow(btnRight, bottomOf(L.strip) + 8);
+    const mapY = bottomOf(L.strip) + 8;
+    let ms = Math.round(clamp(Math.min(W, H) * 0.26, 96, 150));
+    // the map (and the FPS counter under it) stays clear of the touch stick
+    if (ctl) ms = Math.max(72, Math.min(ms, ctl.stick.y - 8 - (place === 'bar' ? 0 : FPS_H + 6) - mapY));
+    L.map = rect(m + S.l, mapY, ms, ms);
+    if (place !== 'bar') L.fps = rect(m + S.l, bottomOf(L.map) + 6, FPS_W, FPS_H);
+    bands(bottomOf(L.strip) + 8, [L.map, L.fps, L.buttons?.map, L.buttons?.pause, ...ctlRects]);
     return L;
   }
+
   if (cockpit) {
     // compact PFD in the top-right corner
     const s = clamp(Math.min(W / 1280, H / 720) * 0.82, 0.62, 1.05);
     L.mode = 'corner';
     L.scale = s;
-    L.pfd = rect(W - PFD_W * s - m, m + safeTop, PFD_W * s, PFD_H * s, s);
+    L.pfd = rect(W - PFD_W * s - m - S.r, top0, PFD_W * s, PFD_H * s, s);
     const ms = Math.round(clamp(MAP_SMALL * s, 130, 190));
-    L.map = rect(m, m + safeTop + 34, ms, ms);
-    L.warn = { x: L.pfd.x + L.pfd.w / 2, y: L.pfd.y + L.pfd.h + 8, dir: 'down' };
-    L.topY = m + safeTop;
+    if (touch) {
+      // pause + map buttons top-left, FPS beside them, the map underneath
+      L.buttons = buttonRow(TOUCH_M + S.l + btnRowW, top0);
+      L.fps = rect(TOUCH_M + S.l + btnRowW + 10, top0 + (TOUCH_BTN - FPS_H) / 2, FPS_W, FPS_H);
+      L.map = rect(m + S.l, top0 + TOUCH_BTN + TOUCH_GAP, ms, ms);
+    } else {
+      L.map = rect(m + S.l, top0 + 34, ms, ms);
+    }
+    // annunciators under the PFD (kept on screen); the approach pill pushes them down when shown
+    const wmax = 3 * ANN_W + 2 * ANN_GAP;
+    const wx = Math.min(L.pfd.x + L.pfd.w / 2, W - m - S.r - wmax / 2);
+    L.warn = { x: Math.round(wx), y: bottomOf(L.pfd) + 8, dir: 'down', maxW: wmax, max: 3 };
+    const warnBand = rect(wx - wmax / 2, L.warn.y, wmax, ANN_H + PILL_H * s + 8);
+    const ss = freeSpan(top0, top0 + STACK_H, W / 2, [L.pfd, L.map, L.fps, L.buttons?.map, L.buttons?.pause, warnBand], W, m, 240);
+    L.stack = { x: ss.x, y: top0, maxW: Math.min(STACK_MAX_W, ss.maxW) };
+    L.topY = top0;
     return L;
   }
+
   if (touch || W < 600) {
     // phones / tablets / small windows: PFD at the top (touch controls own the bottom of the screen)
     L.mode = 'top';
     const maxH = H * (portrait ? 0.27 : 0.38);
-    const s = clamp(Math.min((W - 2 * m) / PFD_W, maxH / PFD_H), 0.5, 1.1);
+    const s = clamp(Math.min((W - 2 * m - S.l - S.r) / PFD_W, maxH / PFD_H), 0.5, 1.1);
     L.scale = s;
-    L.pfd = rect((W - PFD_W * s) / 2, m + safeTop, PFD_W * s, PFD_H * s, s);
+    let pw = PFD_W * s;
+    let px = (W - pw) / 2;
+    let y = top0;
+    let bar = false;
+    if (touch) {
+      // pause + map top-right beside the PFD, or in a button bar above it (portrait phones)
+      bar = px + pw + 10 > btnRight - btnRowW;
+      L.buttons = buttonRow(btnRight, top0);
+      if (bar) {
+        y = top0 + TOUCH_BTN + TOUCH_GAP;
+        L.fps = rect(m + S.l + 4, top0 + (TOUCH_BTN - FPS_H) / 2, FPS_W, FPS_H);
+      } else if (ctl) {
+        // short landscape screens: keep the PFD + approach pill clear of the throttle / button cluster
+        const r = ctl.right;
+        const needY = y + (PFD_H + PILL_GAP + PILL_H) * s + 6;
+        if (needY > r.y && px + pw > r.x - 8) {
+          const lo = 12 + S.l + FPS_W + 8;
+          const room = r.x - 8 - lo;
+          if (room < pw) {
+            L.scale = s * (room / pw);
+            pw = room;
+          }
+          px = Math.max(lo, Math.min(px, r.x - 8 - pw));
+        }
+      }
+    }
+    const ps = L.scale;
+    L.pfd = rect(px, y, pw, PFD_H * ps, ps);
+    // the approach pill always has its row under the PFD: nothing jumps when it appears
+    L.pill = rect(L.pfd.x + ((PFD_W - PILL_W) / 2) * ps, bottomOf(L.pfd) + PILL_GAP * ps, PILL_W * ps, PILL_H * ps);
+    L.pillReserved = true;
     if (!touch) {
       const es = clamp(s * 0.9, 0.55, 1);
-      L.engine = rect(m, H - ENG_H * es - m, ENG_W * es, ENG_H * es, es);
+      L.engine = rect(m + S.l, H - ENG_H * es - m - S.b, ENG_W * es, ENG_H * es, es);
     }
-    const below = L.pfd.y + L.pfd.h + 8;
-    if (portrait) {
-      const ms = Math.round(clamp(W * 0.32, 100, 150));
-      L.map = rect(W - ms - m, below + 34, ms, ms);
+    const fpsLeft = !bar && L.pfd.x >= 12 + S.l + FPS_W + 8;
+    if (!bar && fpsLeft) L.fps = rect(12 + S.l, 10 + S.t, FPS_W, FPS_H);
+    let ms = Math.round(portrait ? clamp(W * 0.3, 96, 150) : clamp(H * 0.3, 96, 150));
+    const mapY = top0 + 30;
+    // landscape: under the FPS counter, left of the PFD and clear of the touch stick
+    if (!portrait && ctl) ms = Math.max(72, Math.min(ms, ctl.stick.y - 8 - mapY));
+    const leftFits = !portrait && fpsLeft && m + S.l + ms + 8 <= L.pfd.x && mapY + ms <= (ctl ? ctl.stick.y - 8 : (L.engine?.y ?? H) - 8);
+    if (leftFits) {
+      L.map = rect(m + S.l, mapY, ms, ms);
+    } else if (ctl) {
+      // above the throttle / button cluster, right-aligned with the throttle
+      const r = ctl.right;
+      L.map = rect(r.x + r.w - ms, r.y - 16 - ms, ms, ms);
     } else {
-      const ms = Math.round(clamp(H * 0.3, 96, 150));
-      L.map = rect(m, m + safeTop + 30, ms, ms);
-      if (L.map.x + ms > L.pfd.x - 4) L.map = rect(W - ms - m, H - ms - m - (touch ? 150 : 0), ms, ms);
+      L.map = rect(W - ms - m - S.r, H - ms - m - S.b, ms, ms);
     }
-    L.warn = { x: W / 2, y: below, dir: 'down' };
-    L.topY = below + 30;
+    if (!bar && !fpsLeft) L.fps = rect(L.map.x + L.map.w - FPS_W, L.map.y - FPS_H - 6, FPS_W, FPS_H);
+    bands(bottomOf(L.pill) + 6, [L.map, L.fps, L.buttons?.map, L.buttons?.pause, ...ctlRects]);
     return L;
   }
+
   // desktop chase/external views: PFD bottom-centre, engine/systems bottom-left, map bottom-right
   const s = clamp(Math.min(W / 1280, H / 720), 0.62, 1.4);
   L.scale = s;
@@ -84,8 +306,9 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   L.engine = rect(m, H - ENG_H * s - m, ENG_W * s, ENG_H * s, s);
   const ms = Math.round(MAP_SMALL * s);
   L.map = rect(W - ms - m, H - ms - m, ms, ms);
-  L.warn = { x: W / 2, y: L.pfd.y - 8, dir: 'up' };
-  L.topY = m + safeTop;
+  L.warn = { x: Math.round(W / 2), y: L.pfd.y - 8, dir: 'up', maxW: Math.round(W * 0.92), max: 3 };
+  L.stack = { x: Math.round(W / 2), y: top0, maxW: Math.min(STACK_MAX_W, Math.round(W * 0.92)) };
+  L.topY = top0;
   return L;
 }
 
@@ -94,4 +317,40 @@ export function hudCoverage(L, width, height) {
   let a = 0;
   for (const r of [L.pfd, L.engine, L.strip]) if (r) a += r.w * r.h;
   return a / (width * height);
+}
+
+/**
+ * Screen rectangles of every HUD element for overlap checks (tests, sandbox): panels, pill, map,
+ * FPS, touch buttons, the annunciator band (as wide as the annunciators that can show), the mission
+ * pill at the top of the stack and the touch controls.
+ * @returns {{name:string, x:number, y:number, w:number, h:number}[]}
+ */
+export function layoutRects(L, { missionPillW = 240 } = {}) {
+  const out = [];
+  const add = (name, r) => r && out.push({ name, x: r.x, y: r.y, w: r.w, h: r.h });
+  add('pfd', L.pfd);
+  add('engine', L.engine);
+  add('strip', L.strip);
+  if (L.pillReserved) add('pill', L.pill);
+  add('map', L.map);
+  add('fps', L.fps);
+  add('btnPause', L.buttons?.pause);
+  add('btnMap', L.buttons?.map);
+  if (L.warn && L.warn.dir === 'down') {
+    const w = Math.min(L.warn.maxW, L.warn.max * (ANN_W + ANN_GAP) - ANN_GAP);
+    add('warn', { x: L.warn.x - w / 2, y: L.warn.y, w, h: ANN_H });
+  }
+  if (L.stack) {
+    const w = Math.min(L.stack.maxW, missionPillW);
+    add('mission', { x: L.stack.x - w / 2, y: L.stack.y, w, h: 40 });
+  }
+  const c = L.controls;
+  if (c) {
+    add('stick', c.stick);
+    add('thrLabel', c.label);
+    add('throttle', c.throttle);
+    c.buttons.forEach((b, i) => add(`grid${i}`, b));
+    add('brake', c.brake);
+  }
+  return out;
 }

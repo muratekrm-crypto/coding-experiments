@@ -133,7 +133,8 @@ export class PistonVoice extends Voice {
     this.set(this.propGain.gain, L.prop * f.toneW, 0.06);
     this.set(this.chopGain.gain, L.chop * f.toneW, 0.06);
     const kill = f.crashed ? 0 : 1;
-    this.set(this.out.gain, 0.5 * this.mix * kill, f.crashed ? 0.04 : 0.08);
+    // (the cockpit/exterior balance is applied after the delay line by the mixer; on = current type)
+    this.set(this.out.gain, 0.5 * (this.on ?? 1) * kill, f.crashed ? 0.04 : 0.08);
   }
 }
 

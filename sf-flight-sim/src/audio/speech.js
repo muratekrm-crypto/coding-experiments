@@ -35,10 +35,21 @@ export function hash01(str) {
 }
 
 /**
- * @param {{synth?: SpeechSynthesis|null, Utterance?: Function|null, now?: () => number,
- *          onRadio?: (on:boolean, role:string) => void, onSpeak?: (item) => void}} opts
+ * Utterance volume for a role at master volume v (0..1). The WebAudio master uses a perceptual
+ * v² curve (mixer.js); speech follows the same curve so the radio keeps its place in the mix at
+ * any volume. Normalised so the default volume 0.7 gives role.volume × 0.875 (as tuned).
  */
-export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utterance = globalThis.SpeechSynthesisUtterance ?? null, now = () => performance.now() / 1000, onRadio = () => {}, onSpeak = () => {} } = {}) {
+export function speechVolume(roleVolume, v) {
+  const x = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.7));
+  return Math.max(0, Math.min(1, roleVolume * x * x * SPEECH_K));
+}
+const SPEECH_K = 0.875 / (0.7 * 0.7);
+
+/**
+ * @param {{synth?: SpeechSynthesis|null, Utterance?: Function|null, now?: () => number,
+ *          onRadio?: (on:boolean, role:string) => void, onSpeak?: (item) => void, random?: () => number}} opts
+ */
+export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utterance = globalThis.SpeechSynthesisUtterance ?? null, now = () => performance.now() / 1000, onRadio = () => {}, onSpeak = () => {}, random = Math.random } = {}) {
   const available = !!(synth && Utterance);
   const queue = [];
   let current = null; // { item, line, started, token, est, keyed }
@@ -167,7 +178,7 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
     }
     u.rate = role.rate;
     u.pitch = roleName === 'pilot' ? 0.82 + 0.4 * hash01(line.voiceKey ?? '') : role.pitch;
-    u.volume = Math.max(0, Math.min(1, role.volume * volume * 1.25));
+    u.volume = speechVolume(role.volume, volume);
     const my = ++token;
     const est = estimateDuration(line.text, role.rate);
     current = { item, line, started: t, token: my, est, keyed: false };
@@ -183,7 +194,7 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
       spoken++;
       const more = c.item.index < c.item.lines.length;
       // radio gap: readbacks follow quickly, a new exchange waits a little longer
-      gapUntil = now() + (more ? 0.45 + Math.random() * 0.4 : c.item.priority >= 30 ? 0.05 : 1.2);
+      gapUntil = now() + (more ? 0.45 + random() * 0.4 : c.item.priority >= 30 ? 0.05 : 1.2);
       if (more) pending = c.item;
     };
     u.onend = done;

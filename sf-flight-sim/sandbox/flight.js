@@ -4,7 +4,9 @@
 // strip chart of the last 60 s.
 //
 // URL params (all optional):
-//   aircraft=c172|b737|fa18      scenario=free|takeoff|landing|crosswind|stall|cruise|rto|taxi
+//   aircraft=c172|b737|fa18      scenario=free|takeoff|landing|flare|crosswind|stall|cruise|rto|taxi
+//   flare=<s> (scenario=flare: the approach is flown to the flare height, then S is held this long
+//   on the keyboard and released, throttle idle — the assist's attitude hold / flare law does the rest)
 //   wind=<kt> windFrom=<deg>     assist=0|1     view=chase|side|front|top|wheel
 //   t=<seconds to pre-simulate>  debug=0 (hide hard points/spheres)   manual=1 (tests drive frames)
 // Test hooks: window.__flight = { sim, state, input, controls, advance(seconds), reset(), events }
@@ -54,6 +56,7 @@ const spawnAlong = (d, extra = {}) => ({ id: 'sandbox', x: rw.dir.x * d, z: rw.d
 
 function spawnFor(name) {
   switch (name) {
+    case 'flare':
     case 'landing': {
       const d = 3500; // m before the runway start, on a 3° path aiming 300 m in
       const alt = rw.elevation + (d + 300) * Math.tan(3 * DEG) + cfg.gearHeight;
@@ -123,6 +126,21 @@ function autopilot() {
       c.roll = clamp(-st.roll * 0.04, -1, 1);
       break;
     }
+    case 'flare':
+      if (pilot.phase === 'flare' || pilot.phase === 'rollout' || (!st.onGround && agl < (aircraftId === 'c172' ? 4 : 8))) {
+        // keyboard flare: S held for `flare` seconds, then released; idle; brakes on the ground
+        pilot.tFlare ??= st.time;
+        pilot.phase = st.onGround ? 'rollout' : 'flare';
+        c.throttle = 0;
+        if (st.time - pilot.tFlare < num('flare', 1)) input.keyDown('KeyS');
+        else input.keyUp('KeyS');
+        if (st.onGround) {
+          c.brake = st.groundSpeed > 3 ? 0.6 : 1;
+          c.speedbrake = 1;
+        }
+        break;
+      }
+    // falls through: the approach is flown like 'landing'
     case 'landing': {
       const aimAlong = 300;
       const a = along(st.position.x, st.position.z);
@@ -163,6 +181,7 @@ function reset() {
   pilot.thr = 0;
   pilot.t = 0;
   pilot.thetaDes = state.pitch;
+  pilot.tFlare = undefined;
   history.length = 0;
   events.length = 0;
 }

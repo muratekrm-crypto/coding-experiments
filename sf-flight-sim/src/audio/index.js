@@ -53,6 +53,40 @@ export function trafficPower(a, climbRate = 0) {
 const TRAFFIC_RANGE = 3500; // m: AI aircraft closer than this to the camera get a fly-by voice
 const NO_TRAFFIC = Object.freeze([]);
 
+/** Stable identity of an ambient aircraft (its list entries are pooled objects that get reused). */
+export function trafficKey(a) {
+  return a.callsign || a.id || a;
+}
+function findTraffic(list, key) {
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i];
+    if (a && trafficKey(a) === key) return a;
+  }
+  return null;
+}
+
+/**
+ * Whether a crash is a ditching (splash) or an impact (boom). Only the flight model's ditch reasons
+ * ("Ditched in the Bay/Pacific") say water by name; a collision ("Collided with Bay Bridge",
+ * "… Bay Ferry") is always an impact, whatever is under it. Anything else (terrain, hard landing,
+ * unknown) is decided geometrically: water under the wreck and the wreck at the surface.
+ * @param {string} reason state.crashReason
+ * @param {{x:number,y:number,z:number}} [pos] wreck position
+ * @param {{groundAt?: Function}} [world] ctx.world
+ */
+export function crashIsWater(reason, pos, world, scratch = { height: 0, type: 'ground', friction: 0.8 }) {
+  const r = String(reason ?? '');
+  if (/^\s*ditch/i.test(r)) return true;
+  if (/^\s*collided\b/i.test(r)) return false;
+  if (!pos || typeof world?.groundAt !== 'function') return /\b(water|ocean|sea|splash)\b/i.test(r);
+  try {
+    const g = world.groundAt(pos.x, pos.z, scratch);
+    return g?.type === 'water' && pos.y < (g.height ?? 0) + 12;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The audio system. Normally created by init(ctx); the sandbox and the offline checks construct it
  * directly with an injected (Offline)AudioContext.
@@ -61,14 +95,15 @@ class AudioSystem {
   /**
    * @param {object} ctx engine context (bus, settings, camera, aircraft, …)
    * @param {{audioContext?: BaseAudioContext, speech?: boolean, listen?: boolean, synth?: object,
-   *          Utterance?: Function, now?: () => number}} [opts]
+   *          Utterance?: Function, now?: () => number, random?: () => number, seed?: number}} [opts]
    *   audioContext: use this context instead of creating one on the first gesture;
    *   speech: false disables speechSynthesis; synth/Utterance/now: inject a speech engine and clock
-   *   (offline checks record what would be spoken); listen: false skips DOM listeners.
+   *   (offline checks record what would be spoken); listen: false skips DOM listeners;
+   *   random/seed: RNG for the sound variations / ATC seed (offline checks render deterministically).
    */
-  constructor(ctx, { audioContext = null, speech = true, listen = true, synth = null, Utterance = null, now = null } = {}) {
+  constructor(ctx, { audioContext = null, speech = true, listen = true, synth = null, Utterance = null, now = null, random = null, seed = null } = {}) {
     this.ctx = ctx;
-    this.opts = { audioContext, speech, listen, synth, Utterance, now };
+    this.opts = { audioContext, speech, listen, synth, Utterance, now, random };
     this.ac = null;
     this.engine = null;
     this.speech = null;
@@ -78,7 +113,7 @@ class AudioSystem {
     this.detector = createTouchdownDetector();
     this.history = createHistory(40, 20);
     this.gpws = createGpws('none');
-    this.atc = createAtc({ seed: (Date.now() & 0xffff) + 1 });
+    this.atc = createAtc({ seed: seed ?? (Date.now() & 0xffff) + 1 });
     this.lastAircraft = null;
     this.replayActive = false;
     this.replayIdx = -1;
@@ -89,10 +124,12 @@ class AudioSystem {
     this.lookAheadT = 0;
     this.terrainAhead = null;
     this.pendingGear = null;
-    this.trafficSlots = [null, null, null];
-    this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6 }));
+    this.trafficSlots = [null, null, null]; // keys (callsigns) of the AI aircraft each fly-by voice follows
+    this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6, alpha: 1 }));
     this.trafficPrev = new Map();
     this.trafficTimer = 0;
+    this._near = []; // reused by the 4 Hz nearest-aircraft pick
+    this._chosen = [];
     this.perf = { updateMs: 0, frames: 0, maxMs: 0, maxWindow: 0, maxPrev: 0 };
     this.lastSay = null;
     this.crashedHandled = false;
@@ -190,7 +227,7 @@ class AudioSystem {
       // per-wheel detection (gearCompression) handles touchdowns whenever the flight model has it
       const comp = this.ctx.aircraft?.state?.gearCompression;
       if ((Array.isArray(comp) && comp.length) || this.detector.usesWheels || !this.engine || this.replayActive) return;
-      const td = { sink: -(e?.verticalSpeed ?? -1), groundSpeed: e?.groundSpeed ?? this.frame.groundSpeed, scale: 1 };
+      const td = { sink: -(e?.verticalSpeed ?? -1), groundSpeed: e?.groundSpeed ?? this.frame.groundSpeed, scale: 1, groundType: e?.groundType ?? this.frame.groundType };
       this.engine.event('touchdown', td);
       this.history.event('touchdown', td);
     });
@@ -215,11 +252,12 @@ class AudioSystem {
         const AC = this.opts.audioContext ? null : globalThis.AudioContext || globalThis.webkitAudioContext;
         if (!this.opts.audioContext && !AC) return false;
         this.ac = this.opts.audioContext ?? new AC({ latencyHint: 'interactive' });
-        this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7 });
+        this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7, random: this.opts.random ?? Math.random });
         this.speech = createSpeech({
           synth: this.opts.speech ? this.opts.synth ?? globalThis.speechSynthesis ?? null : null,
           Utterance: this.opts.Utterance ?? globalThis.SpeechSynthesisUtterance ?? null,
           now: this.opts.now ?? (() => performance.now() / 1000),
+          random: this.opts.random ?? Math.random,
           onRadio: (on) => this.engine.radioKey(on, 0.8),
           onSpeak: (x) => {
             this.lastSay = x;
@@ -305,15 +343,7 @@ class AudioSystem {
     if (!this.engine || this.crashedHandled) return;
     this.crashedHandled = true;
     const s = state ?? this.ctx.aircraft?.state;
-    let water = /water|bay|ocean|sea|ditch|pacific|splash/i.test(String(reason ?? ''));
-    if (!water && s?.position && this.ctx.world?.groundAt) {
-      try {
-        const g = this.ctx.world.groundAt(s.position.x, s.position.z, this._ground);
-        water = g.type === 'water' && s.position.y < g.height + 15;
-      } catch {
-        /* no world */
-      }
-    }
+    const water = crashIsWater(reason, s?.position, this.ctx.world, this._ground);
     const speed = s?.airspeed ?? 50;
     const data = { water, size: clamp(0.45 + speed / 120, 0.45, 1.2) };
     this.engine.event('crash', data);
@@ -361,13 +391,21 @@ class AudioSystem {
     v.dRef = referenceDistance(this.ctx.aircraft?.config?.length ?? this.ctx.aircraftVisual?.info?.length ?? 10) * (this.frame.type === 'fighter' ? 2 : 1);
   }
 
-  /** Nearest AI aircraft around the camera → up to 3 fly-by voices with doppler. */
+  /**
+   * Nearest AI aircraft around the camera → up to 3 fly-by voices with doppler. Slots follow an
+   * aircraft by callsign (the ambient list is a pool of reused objects); a voice whose aircraft left
+   * fades out, and a newcomer only takes a slot once that voice is quiet (release → attack, never a
+   * jump between two aircraft). The ambient visual fade (alpha) drives the voice's fade too.
+   */
   _updateTraffic(dt) {
     const list = this.ctx.ambient?.aircraft;
     const targets = this.trafficTargets;
     const slots = this.trafficSlots;
     if (!Array.isArray(list) || !list.length || this.ctx.settings?.traffic === false) {
-      for (const t of targets) t.active = false;
+      for (let i = 0; i < slots.length; i++) {
+        slots[i] = null;
+        targets[i].active = false;
+      }
       this.engine.updateTraffic(targets, dt);
       return;
     }
@@ -376,51 +414,63 @@ class AudioSystem {
     this.trafficTimer -= dt;
     if (this.trafficTimer <= 0) {
       this.trafficTimer = 0.25;
-      const near = [];
+      const near = this._near;
+      let n = 0;
       for (const a of list) {
         if (!a || !Number.isFinite(a.x)) continue;
         const d = Math.hypot(a.x - cam.x, (a.y ?? 0) - cam.y, a.z - cam.z);
-        if (d < TRAFFIC_RANGE) near.push({ a, d });
+        if (d >= TRAFFIC_RANGE || !((a.alpha ?? 1) > 0.01)) continue;
+        const e = near[n] ?? (near[n] = { key: null, d: 0 });
+        e.key = trafficKey(a);
+        e.d = d;
+        n++;
       }
+      near.length = n;
       near.sort((p, q) => p.d - q.d);
-      const chosen = near.slice(0, slots.length).map((n) => n.a);
-      for (let i = 0; i < slots.length; i++) if (slots[i] && !chosen.includes(slots[i])) slots[i] = null;
-      for (const a of chosen) {
-        if (slots.includes(a)) continue;
-        const free = slots.indexOf(null);
-        if (free >= 0) slots[free] = a;
+      const chosen = this._chosen;
+      chosen.length = 0;
+      for (let i = 0; i < Math.min(n, slots.length); i++) chosen.push(near[i].key);
+      for (let i = 0; i < slots.length; i++) if (slots[i] !== null && !chosen.includes(slots[i])) slots[i] = null;
+      for (const key of chosen) {
+        if (slots.includes(key)) continue;
+        for (let i = 0; i < slots.length; i++) {
+          if (slots[i] === null && this.engine.trafficIdle(i)) {
+            slots[i] = key;
+            break;
+          }
+        }
       }
     }
     for (let i = 0; i < slots.length; i++) {
-      const a = slots[i];
       const t = targets[i];
+      const a = slots[i] === null ? null : findTraffic(list, slots[i]);
       if (!a) {
-        t.active = false;
+        slots[i] = null;
+        t.active = false; // the voice releases (fades out) on its own
         continue;
       }
       const dx = a.x - cam.x;
       const dy = (a.y ?? 0) - cam.y;
       const dz = a.z - cam.z;
       const d = Math.max(1, Math.hypot(dx, dy, dz));
-      let prev = this.trafficPrev.get(a);
+      let prev = this.trafficPrev.get(slots[i]);
       if (!prev) {
         prev = { d, vr: 0, y: a.y ?? 0, climb: 0 };
-        this.trafficPrev.set(a, prev);
+        this.trafficPrev.set(slots[i], prev);
       } else if (dt > 0) {
         prev.vr += ((d - prev.d) / dt - prev.vr) * Math.min(1, dt / 0.3);
         prev.climb += (((a.y ?? 0) - prev.y) / dt - prev.climb) * Math.min(1, dt / 1);
         prev.d = d;
         prev.y = a.y ?? 0;
       }
-      const vr = prev.vr;
-      const climb = prev.climb;
       this._tmp.set(dx, dy, dz).applyQuaternion(this._camQi);
       t.active = true;
       t.kind = trafficKind(a.type);
       t.distance = d;
       t.pan = clamp(this._tmp.x / d, -1, 1);
-      t.doppler = dopplerFactor(vr);
-      t.power = trafficPower(a, climb);
+      t.doppler = dopplerFactor(prev.vr);
+      t.power = trafficPower(a, prev.climb);
+      t.alpha = clamp(Number.isFinite(a.alpha) ? a.alpha : 1);
     }
     if (this.trafficPrev.size > 24) for (const k of this.trafficPrev.keys()) if (!slots.includes(k)) this.trafficPrev.delete(k);
     this.engine.updateTraffic(targets, dt);
@@ -453,9 +503,13 @@ class AudioSystem {
     return this.terrainAhead;
   }
 
+  /**
+   * GPWS + ATC. Their state machines run even while callouts are off (output dropped), so turning
+   * callouts back on mid-flight never plays a stale spawn clearance or a missed callout.
+   */
   _voice(state, dt) {
     const sp = this.speech;
-    if (!sp?.available || this.ctx.settings?.callouts === false) return;
+    const speak = !!sp?.available && this.ctx.settings?.callouts !== false;
     const f = this.frame;
     // GPWS (input object reused every frame)
     const g = this._gpwsIn;
@@ -468,7 +522,7 @@ class AudioSystem {
     g.crashed = f.crashed;
     g.terrainAhead = f.type === 'piston' ? null : this._lookAhead(state, dt);
     const msgs = this.gpws.update(g, dt);
-    for (let i = 0; i < msgs.length; i++) {
+    for (let i = 0; speak && i < msgs.length; i++) {
       const m = msgs[i];
       const item = { lines: [{ role: 'gpws', text: m.text, voiceKey: 'gpws' }], priority: m.priority, interrupt: true, kind: m.kind };
       if (m.whoop) {
@@ -476,6 +530,7 @@ class AudioSystem {
         this.delayed.push({ at: this.ctx.time.elapsed + 0.85, item });
       } else sp.enqueue(item);
     }
+    if (!speak) this.delayed.length = 0;
     for (let i = this.delayed.length - 1; i >= 0; i--) {
       if (this.ctx.time.elapsed >= this.delayed[i].at) {
         sp.enqueue(this.delayed[i].item);
@@ -499,10 +554,10 @@ class AudioSystem {
     a.crashed = f.crashed;
     a.gearDown = g.gearDown;
     a.groundType = f.groundType;
-    this._atcOpts.busy = sp.busy;
+    this._atcOpts.busy = speak ? sp.busy : false;
     const traffic = this.ctx.settings?.traffic === false ? NO_TRAFFIC : this.ctx.ambient?.aircraft ?? NO_TRAFFIC;
     const exchanges = this.atc.update(a, traffic, dt, this._atcOpts);
-    for (let i = 0; i < exchanges.length; i++) sp.enqueue(exchanges[i]);
+    for (let i = 0; speak && i < exchanges.length; i++) sp.enqueue(exchanges[i]);
   }
 
   /** AI aircraft the player could plausibly see: within 18 km and in front of the camera (or close). */

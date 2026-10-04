@@ -1,11 +1,14 @@
 // Take-off rotation with the real keyboard input (createInput → S held at Vr) on the mock runway:
 // rotation rate, tail-strike protection, lift-off timing. Run: npx vitest run src/flight
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { AIRCRAFT } from './index.js';
 import { createInput } from './input.js';
 import { makeSim, runwaySpawn, neutralControls, run, KT, DEG } from './testing/harness.js';
 
 vi.setConfig({ testTimeout: 90000 });
+// these scenarios are long synchronous loops: hand the event loop back to Vitest between tests
+// (on a loaded CPU its worker RPC times out when a whole file runs without a macrotask break)
+afterEach(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 const IDS = ['c172', 'b737', 'fa18'];
 

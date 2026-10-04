@@ -9,7 +9,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildRoadNetworkJob } from './roadNetwork.js';
 import { createTrafficAllocator, CLASS_RADIUS } from './trafficAlloc.js';
 import { MeshBuilder, toLinear } from './meshBuilder.js';
-import { ADDITIVE_FOG_GLSL, lightScale } from './materials.js';
+import { ADDITIVE_FOG_GLSL, applyLightScale } from './materials.js';
 
 const CAPACITY = { low: 1200, medium: 2000, high: 3000 };
 const INST = ['iChain', 'iCar', 'iLook'];
@@ -437,7 +437,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
       uniforms.uNight.value = night;
       mesh.visible = s.count > 0;
       points.visible = s.count > 0 && night > 0.04;
-      lightMat.uniforms.uScale.value = lightScale(ctx);
+      applyLightScale(lightMat.uniforms.uScale, ctx);
     },
     dispose() {
       disposeGpu();

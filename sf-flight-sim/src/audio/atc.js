@@ -16,8 +16,77 @@ import {
 
 export const FACILITIES = Object.freeze({
   SFO: Object.freeze({ id: 'SFO', tower: 'San Francisco Tower', ground: 'San Francisco Ground', towerFreq: 120.5, groundFreq: 121.8, name: 'San Francisco International' }),
+  // North Field (10L/R-28L/R, 15/33) — runway 12/30 (South Field) has its own tower/ground (below)
   OAK: Object.freeze({ id: 'OAK', tower: 'Oakland Tower', ground: 'Oakland Ground', towerFreq: 118.3, groundFreq: 121.75, name: 'Oakland' }),
 });
+
+/** Per-runway frequency overrides: Oakland's South Field (runway 12/30) tower and ground. */
+const RUNWAY_FREQS = Object.freeze({ 'OAK-12': { tower: 127.2, ground: 121.9 }, 'OAK-30': { tower: 127.2, ground: 121.9 } });
+
+/** {tower, ground} frequencies (MHz) for a runway end (or an airport id when the runway is unknown). */
+export function frequenciesFor(rw, airport = 'SFO') {
+  const ap = rw?.airport ?? airport;
+  const f = FACILITIES[ap] ?? FACILITIES.SFO;
+  const o = rw ? RUNWAY_FREQS[`${ap}-${rw.id}`] : null;
+  return { tower: o?.tower ?? f.towerFreq, ground: o?.ground ?? f.groundFreq };
+}
+
+/**
+ * ATC altitude instruction from the assigned and the current altitude (ft): "climb and maintain
+ * three thousand" / "descend and maintain …" / "maintain …" (within ±250 ft). readback = the
+ * pilot's sentence-case version.
+ */
+export function altitudeInstruction(assignedFt, currentFt) {
+  const words = altitudeWords(assignedFt);
+  const verb = assignedFt > currentFt + 250 ? 'climb and maintain' : assignedFt < currentFt - 250 ? 'descend and maintain' : 'maintain';
+  const text = `${verb} ${words}`;
+  return { text, readback: text.charAt(0).toUpperCase() + text.slice(1) };
+}
+
+/**
+ * Position references for "radar contact, three miles east of downtown San Francisco" (local
+ * metres). w < 1 prefers the well-known ones when distances are similar.
+ */
+const POSITION_REFS = Object.freeze(
+  [
+    ['San Francisco International', 37.6213, -122.379, 0.8, true],
+    ['Oakland International', 37.7213, -122.2208, 0.8, true],
+    ['downtown San Francisco', 37.7897, -122.3972, 0.85],
+    ['the Golden Gate Bridge', 37.8199, -122.4783, 0.8],
+    ['Alcatraz', 37.8267, -122.423, 0.9],
+    ['Treasure Island', 37.8235, -122.3708, 0.95],
+    ['Hunters Point', 37.7258, -122.3647, 1],
+    ['Ocean Beach', 37.7594, -122.5107, 1],
+    ['Sausalito', 37.8591, -122.4853, 1],
+    ['Tiburon', 37.8735, -122.4566, 1],
+    ['Berkeley', 37.8716, -122.2727, 1],
+    ['Pacifica', 37.6138, -122.4869, 1],
+    ['the San Mateo Bridge', 37.5937, -122.225, 1.1],
+  ].map(([name, lat, lon, w, airport]) => Object.freeze({ name, ...latLonToLocal(lat, lon), w, airport: !!airport })),
+);
+
+/**
+ * "four miles west of the Golden Gate Bridge", "over Alcatraz", "two miles southeast of San
+ * Francisco International". Nearby airports are preferred (that is how approach controllers say
+ * it), otherwise the nearest well-known landmark or area.
+ */
+export function positionWords(x, z) {
+  let best = null;
+  let bestScore = Infinity;
+  let bestD = 0;
+  for (const r of POSITION_REFS) {
+    const d = Math.hypot(x - r.x, z - r.z);
+    const score = d * (r.airport ? (d < 5 * NM ? 0.3 : d < 8 * NM ? 0.6 : r.w) : r.w);
+    if (score < bestScore) {
+      bestScore = score;
+      best = r;
+      bestD = d;
+    }
+  }
+  const nm = bestD / NM;
+  if (nm < 0.8) return `over ${best.name}`;
+  return `${milesWords(nm)} ${bearingWords(headingFromDir(x - best.x, z - best.z))} of ${best.name}`;
+}
 export const NORCAL = Object.freeze({ departure: 'NorCal Departure', approach: 'NorCal Approach', depFreq: 135.1, appFreq: 134.5 });
 
 /**
@@ -304,30 +373,13 @@ export function createAtc({ seed = 4242 } = {}) {
     st.phase = 'airborne';
     st.handedOff = true;
     const pos = positionWords(p.x, p.z);
-    const alt = Math.max(3000, Math.round(p.altFt / 1000) * 1000 + 1000);
-    const instr =
-      st.type === 'fighter' ? 'low level transition approved, maintain VFR' : st.type === 'turbofan' ? `maintain ${altitudeWords(alt)}` : 'cleared through the Bravo airspace, maintain VFR';
+    // airliner: the next thousand at least 500 ft above (3000 minimum) → always a climb clearance
+    const alt = altitudeInstruction(Math.max(3000, Math.ceil((p.altFt + 500) / 1000) * 1000), p.altFt);
+    const instr = st.type === 'fighter' ? 'low level transition approved, maintain VFR' : st.type === 'turbofan' ? alt.text : 'cleared through the Bravo airspace, maintain VFR';
     return ex([
       ctl('approach', sentence(csFull(), NORCAL.approach, `radar contact, ${pos}`, instr)),
-      me(st.type === 'turbofan' ? `Maintain ${altitudeWords(alt)}` : st.type === 'fighter' ? 'Low level approved' : 'Through the Bravo, VFR'),
+      me(st.type === 'turbofan' ? alt.readback : st.type === 'fighter' ? 'Low level approved' : 'Through the Bravo, VFR'),
     ]);
-  }
-
-  /** "four miles northwest of San Francisco International". */
-  function positionWords(x, z) {
-    let best = 'SFO';
-    let bd = Infinity;
-    for (const [ap, r] of Object.entries(AIRPORT_REF)) {
-      const d = Math.hypot(x - r.x, z - r.z);
-      if (d < bd) {
-        bd = d;
-        best = ap;
-      }
-    }
-    const ref = AIRPORT_REF[best];
-    const d = bd / NM;
-    if (d < 1) return `over ${fac(best).name}`;
-    return `${milesWords(d)} ${bearingWords(headingFromDir(x - ref.x, z - ref.z))} of ${fac(best).name}`;
   }
 
   function nearestFinal(p) {
@@ -411,21 +463,24 @@ export function createAtc({ seed = 4242 } = {}) {
     if ((onApproachFreq ? 'norcal' : heard) !== freq) return null;
     switch (cls.phase) {
       case 'approach': {
-        const alt = Math.max(3000, Math.floor(((a.y ?? 0) / FT - 1500) / 1000) * 1000);
-        if (rwy && rand() < 0.5) {
+        const ft = (a.y ?? 0) / FT;
+        const alt = Math.floor((ft - 1500) / 1000) * 1000; // a descent of at least 1500 ft
+        if (rwy && (rand() < 0.5 || alt < 2000)) {
           return ex([ctl('approach', sentence(cs, `cleared I L S runway ${rwy} approach`, `maintain one seven zero knots to the marker`)), pl(`Cleared I L S ${rwy}, one seventy to the marker`)], 5);
         }
+        if (alt < 2000) return ex([ctl('approach', sentence(cs, 'reduce speed to one eight zero knots')), pl('One eighty knots')], 5);
         return ex([ctl('approach', sentence(cs, `descend and maintain ${altitudeWords(alt)}`)), pl(`Down to ${altitudeWords(alt)}`)], 5);
       }
       case 'final':
         if (onApproachFreq) {
-          return ex([ctl('approach', sentence(cs, `contact ${f.tower}`, frequencyWords(f.towerFreq))), pl(`Over to tower, ${frequencyWords(f.towerFreq)}`)], 5);
+          const tf = frequenciesFor(rw, ap).tower;
+          return ex([ctl('approach', sentence(cs, `contact ${f.tower}`, frequencyWords(tf))), pl(`Over to tower, ${frequencyWords(tf)}`)], 5);
         }
         if (!rwy) return null;
         return ex([ctl('tower', sentence(cs, `runway ${rwy}`, 'cleared to land')), pl(`Cleared to land ${rwy}`)], 5);
       case 'rollout': {
         const side = pick(['left', 'right']);
-        return ex([ctl('tower', sentence(cs, `turn ${side} next taxiway`, `contact ground, ${frequencyWords(f.groundFreq)}`)), pl(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)], 5);
+        return ex([ctl('tower', sentence(cs, `turn ${side} next taxiway`, `contact ground, ${frequencyWords(frequenciesFor(rw, ap).ground)}`)), pl(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)], 5);
       }
       case 'taxi': {
         if (!rwy) return ex([ctl('ground', sentence(cs, 'taxi to the ramp via Alpha')), pl('To the ramp via Alpha')], 5);
@@ -569,7 +624,7 @@ export function createAtc({ seed = 4242 } = {}) {
     if (p.onGround && st.landedAt != null && !st.taxiGiven && st.t - st.landedAt > 2 && p.gsKt < 70 && /runway/.test(p.groundType ?? 'runway')) {
       st.taxiGiven = true;
       const side = pick(['left', 'right']);
-      say(ex([ctl('tower', sentence(csShort(), `turn ${side} next taxiway`, `contact ground, ${frequencyWords(airportOf(st.runway).groundFreq)}`)), me(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)]));
+      say(ex([ctl('tower', sentence(csShort(), `turn ${side} next taxiway`, `contact ground, ${frequencyWords(frequenciesFor(st.runway, st.airport).ground)}`)), me(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)]));
       return out;
     }
     if (opts.busy) return out;

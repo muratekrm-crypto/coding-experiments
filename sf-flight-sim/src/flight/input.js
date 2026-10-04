@@ -103,6 +103,18 @@ function isFormField(t) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable === true;
 }
 
+/** A visible control (button, radio, switch, slider, tab, link) inside an open dialog / modal panel. */
+function isDialogControl(t) {
+  if (!t || typeof t !== 'object' || typeof t.closest !== 'function') return false;
+  if (!t.closest('dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"]')) return false;
+  // a control left focused in a hidden panel does not count (Space must still brake)
+  if (typeof t.getClientRects === 'function' && t.getClientRects().length === 0) return false;
+  const tag = t.tagName;
+  if (tag === 'BUTTON' || tag === 'A') return true;
+  const role = typeof t.getAttribute === 'function' ? t.getAttribute('role') : null;
+  return role === 'button' || role === 'radio' || role === 'switch' || role === 'slider' || role === 'tab' || role === 'menuitem' || role === 'option';
+}
+
 function deadzone(v) {
   if (!Number.isFinite(v)) return 0;
   const a = Math.abs(v);
@@ -200,8 +212,11 @@ export function createInput(ctx = {}, { target } = {}) {
   const onKeyDown = (e) => {
     if (isFormField(e.target)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return; // browser shortcuts
+    // menus open (paused) or focus in a dialog control: the keys belong to the UI — Space
+    // activates the focused button, arrows/PageUp/PageDown scroll and move between options
+    if (ctx.paused || isDialogControl(e.target)) return;
     if (keyDown(e.code, e.shiftKey, e.repeat)) {
-      // keep arrows / space / page keys from scrolling the page or pressing focused buttons
+      // flying: keep arrows / space / page keys from scrolling the page or pressing focused buttons
       if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code.startsWith('Page')) e.preventDefault?.();
     }
   };
@@ -337,9 +352,10 @@ export function createInput(ctx = {}, { target } = {}) {
 
     const inv = settings().invertPitch ? -1 : 1;
     const h = held;
-    // per-aircraft keyboard authority (the Hornet's 220°/s roll is too much for an on/off key)
+    // per-aircraft keyboard authority in the air (the Hornet's 220°/s roll is too much for an
+    // on/off key; on the runway the rotation keeps its full rate)
     const kbScale = aircraft()?.config?.keyboard;
-    const kPitch = Number.isFinite(kbScale?.pitch) ? kbScale.pitch : 1;
+    const kPitch = Number.isFinite(kbScale?.pitch) && !st?.onGround ? kbScale.pitch : 1;
     const kRoll = Number.isFinite(kbScale?.roll) ? kbScale.roll : 1;
     const tPitch = ((h.has('pitchUp') ? 1 : 0) - (h.has('pitchDown') ? 1 : 0)) * inv * kPitch;
     const tRoll = ((h.has('rollRight') ? 1 : 0) - (h.has('rollLeft') ? 1 : 0)) * kRoll;

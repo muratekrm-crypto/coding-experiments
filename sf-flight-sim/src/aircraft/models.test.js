@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.setConfig({ testTimeout: 60000 });
 import * as THREE from 'three';
 import { buildModel, MODEL_IDS } from './models/index.js';
 import { createVisualState } from './replay.js';

@@ -54,7 +54,7 @@ export class AirframeVoice extends Voice {
   }
 
   level(f) {
-    if (f.crashed && f.airspeed < 2) return 0;
+    if (f.crashed) return 0; // the wreck is at rest (frame.js zeroes the frozen airspeed/AoA too)
     const L = this.levels(f);
     return Math.max(L.wind, L.buffet, L.drag) * this.mix;
   }
@@ -62,12 +62,16 @@ export class AirframeVoice extends Voice {
   apply(f) {
     const L = this.levels(f);
     const slip = clamp(Math.abs(f.sideslip) / 15);
+    // after an impact everything ramps out over ~0.3 s (no hard cut, no airflow on the wreck)
+    const k = f.crashed ? 0 : 1;
+    const tau = f.crashed ? 0.1 : 0;
     this.set(this.windBP.frequency, windCenterHz(f.airspeed) * (1 + 0.25 * slip), 0.15);
-    this.set(this.windGain.gain, L.wind * (0.55 + 0.35 * slip), 0.12);
-    this.set(this.hissGain.gain, L.wind * 0.11 * clamp(f.airspeed / 120, 0.2, 1.6), 0.15);
+    this.set(this.windGain.gain, k * L.wind * (0.55 + 0.35 * slip), tau || 0.12);
+    this.set(this.hissGain.gain, k * L.wind * 0.11 * clamp(f.airspeed / 120, 0.2, 1.6), tau || 0.15);
     // buffet is structure-borne: keep it strong inside, where the wind mix is turned down
-    this.set(this.buffGain.gain, (L.buffet * 1.6) / Math.max(0.35, this.mix), 0.08);
-    this.set(this.rumbleGain.gain, L.drag * 0.24, 0.15);
-    this.set(this.out.gain, 0.5 * this.mix, 0.1);
+    // (the mixer applies this.mix after the delay line — see AudioEngine stems)
+    this.set(this.buffGain.gain, (k * L.buffet * 1.6) / Math.max(0.35, this.mix), tau || 0.08);
+    this.set(this.rumbleGain.gain, k * L.drag * 0.24, tau || 0.15);
+    this.set(this.out.gain, 0.5, 0.1);
   }
 }

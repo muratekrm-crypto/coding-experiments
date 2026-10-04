@@ -148,8 +148,8 @@ export function buffetAmount(aoa, onsetDeg, stallWarning, stall, qStall) {
 
 const GROUND_PROFILES = {
   runway: { hum: 1, rough: 0.12, water: 0, joint: 15.24 },
-  taxiway: { hum: 0.9, rough: 0.2, water: 0, joint: 12 },
-  apron: { hum: 0.85, rough: 0.22, water: 0, joint: 6 },
+  taxiway: { hum: 0.9, rough: 0.14, water: 0, joint: 12 },
+  apron: { hum: 0.85, rough: 0.16, water: 0, joint: 6 },
   ground: { hum: 0.35, rough: 1, water: 0, joint: 0 },
   grass: { hum: 0.3, rough: 1, water: 0, joint: 0 },
   dirt: { hum: 0.3, rough: 1, water: 0, joint: 0 },
@@ -167,7 +167,9 @@ export function rollingLevels(groundSpeed, groundType, out = {}) {
   const s = smoothstep(0.3, 4, v) * clamp(Math.pow(v / 45, 0.9), 0, 1.3);
   out.hum = s * g.hum;
   out.humHz = 90 + 4.2 * Math.min(v, 90);
-  out.rough = s * g.rough * (0.6 + 0.4 * clamp(v / 30));
+  // unpaved: the surface itself is rough, so the rumble is strong already at taxi speeds
+  const sr = g.rough >= 0.5 ? smoothstep(0.3, 4, v) * clamp(Math.pow(v / 45, 0.6), 0, 1.3) : s;
+  out.rough = sr * g.rough * (0.6 + 0.4 * clamp(v / 30));
   out.water = s * g.water;
   out.joint = g.joint;
   out.bumpy = g.rough >= 0.5;

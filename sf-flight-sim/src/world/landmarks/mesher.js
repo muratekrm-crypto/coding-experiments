@@ -14,7 +14,9 @@
 //          slender member (cable, suspender, truss bar) of that half-thickness (m): the vertex shader
 //          inflates it to stay ≥ ~1 px wide at any distance, so cables don't vanish into aliasing
 //   aEmit  (r, g, b, windows)                 -> night emissive radiance (× env nightFactor);
-//                                                windows > 0 adds a procedural lit-window grid
+//                                                windows > 0 adds a procedural lit-window grid.
+//          rgb is stored sqrt-encoded (fine steps for the dim floodlight gradients), alpha linearly.
+//          `emitFn` (optional) computes the rgb per vertex from position + normal (floodlighting).
 
 const GROW = 1.6;
 
@@ -70,6 +72,12 @@ export class Mesher {
     this.pbr = [0.7, 0.0, 0.0];
     this.thinR = 0;
     this.emit = [0, 0, 0, 0];
+    /**
+     * Optional per-vertex emissive: (p [x,y,z] mesh-local, n [x,y,z] unit, mesher, out) -> out [r,g,b].
+     * Overrides glow() rgb while set (the windows channel still comes from glow()).
+     * @type {null | ((p:number[], n:number[], m:Mesher, out:number[]) => number[])}
+     */
+    this.emitFn = null;
     // frame: world = o + x*ex + y*ey + z*ez   (local x = along, y = up, z = across by convention)
     this.o = [0, 0, 0];
     this.ex = [1, 0, 0];
@@ -146,7 +154,16 @@ export class Mesher {
     const r = this.pbr;
     this.R.push4(r[0], r[1], r[2], this.thinR);
     const e = this.emit;
-    this.E.push4(e[0], e[1], e[2], e[3]);
+    if (this.emitFn) {
+      const o = this.emitFn(p, n, this, _e);
+      this.E.push4(o[0], o[1], o[2], e[3]);
+    } else this.E.push4(e[0], e[1], e[2], e[3]);
+  }
+
+  /** Sets (or clears with null) the per-vertex emissive function. */
+  emitBy(fn) {
+    this.emitFn = fn;
+    return this;
   }
 
   /** Triangle in FRAME-LOCAL coordinates (arrays [x,y,z]); flat normal. CCW = front. */
@@ -187,10 +204,17 @@ export class Mesher {
    * (1 -x, 2 +x, 4 -y, 8 +y, 16 -z, 32 +z).
    */
   box(x0, y0, z0, x1, y1, z1, skip = 0) {
-    const p = [
+    this.hexa([
       [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
       [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
-    ];
+    ], skip);
+  }
+
+  /**
+   * Deformed box from 8 corners in box() order: [x0y0z0, x1y0z0, x1y1z0, x0y1z0, x0y0z1, x1y0z1,
+   * x1y1z1, x0y1z1] (e.g. a slab whose top follows a sloping road). skip as for box().
+   */
+  hexa(p, skip = 0) {
     if (!(skip & 16)) this.quad(p[1], p[0], p[3], p[2]); // -z
     if (!(skip & 32)) this.quad(p[4], p[5], p[6], p[7]); // +z
     if (!(skip & 1)) this.quad(p[0], p[4], p[7], p[3]); // -x
@@ -390,33 +414,71 @@ export class Mesher {
     if (capBottom) this.capEar(rings[0], ys[0], false);
   }
 
-  /** Builds a THREE.BufferGeometry (bounding sphere computed). */
+  /** Builds a THREE.BufferGeometry (bounds computed) in one go. */
   toGeometry(THREE) {
-    // Compact vertex format (29 bytes instead of 68): float32 position, int8 normal, uint16 linear
-    // colour, uint8 PBR (+ thin radius in metres, ≤ 1 m) and uint8 emissive (× EMIT_SCALE, decoded in
-    // the shader). All integer attributes are normalized.
+    const job = this.geometryJob(THREE, Infinity);
+    let r;
+    while (!(r = job.next()).done);
+    return r.value;
+  }
+
+  /**
+   * Time-sliceable conversion to a THREE.BufferGeometry: yields after every `slice` vertices so
+   * a large landmark's packing can be spread over frames. Compact vertex format (29 bytes instead
+   * of 68): float32 position, int8 normal, uint16 linear colour, uint8 PBR (+ thin radius in
+   * metres, ≤ 1 m) and uint8 emissive (rgb sqrt-encoded × EMIT_SCALE, windows/mode linear; decoded
+   * in the shader). All integer attributes are normalized. Bounds are computed on the way.
+   * @returns {Generator<undefined, import('three').BufferGeometry>}
+   */
+  *geometryJob(THREE, slice = 60000) {
     const n = this.P.n / 3;
+    const P = this.P.view();
     const N = new Int8Array(n * 3);
     const C = new Uint16Array(n * 3);
-    const R = new Uint8Array(n * 4);
-    const E = new Uint8Array(n * 4);
+    const R = new Uint8ClampedArray(n * 4);
+    const E = new Uint8ClampedArray(n * 4);
     const nn = this.N.a, cc = this.C.a, rr = this.R.a, ee = this.E.a;
-    for (let i = 0; i < n * 3; i++) {
-      N[i] = Math.max(-127, Math.min(127, Math.round(nn[i] * 127)));
-      C[i] = Math.max(0, Math.min(65535, Math.round(cc[i] * 65535)));
-    }
-    for (let i = 0; i < n * 4; i++) {
-      R[i] = Math.max(0, Math.min(255, Math.round(rr[i] * 255)));
-      E[i] = Math.max(0, Math.min(255, Math.round((ee[i] / EMIT_SCALE) * 255)));
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    const eK = 1 / EMIT_SCALE;
+    for (let v0 = 0; v0 < n; v0 += slice) {
+      const v1 = Math.min(n, v0 + slice);
+      for (let i = v0 * 3; i < v1 * 3; i += 3) {
+        for (let k = 0; k < 3; k++) {
+          const q = nn[i + k] * 127;
+          N[i + k] = q >= 0 ? (q + 0.5) | 0 : (q - 0.5) | 0;
+          C[i + k] = (cc[i + k] * 65535 + 0.5) | 0;
+        }
+        const x = P[i], y = P[i + 1], z = P[i + 2];
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+        if (z < z0) z0 = z;
+        if (z > z1) z1 = z;
+      }
+      for (let i = v0 * 4; i < v1 * 4; i += 4) {
+        R[i] = rr[i] * 255;
+        R[i + 1] = rr[i + 1] * 255;
+        R[i + 2] = rr[i + 2] * 255;
+        R[i + 3] = rr[i + 3] * 255;
+        E[i] = Math.sqrt(Math.max(0, ee[i] * eK)) * 255;
+        E[i + 1] = Math.sqrt(Math.max(0, ee[i + 1] * eK)) * 255;
+        E[i + 2] = Math.sqrt(Math.max(0, ee[i + 2] * eK)) * 255;
+        E[i + 3] = ee[i + 3] * eK * 255;
+      }
+      if (v1 < n) yield;
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(this.P.view(), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
     g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
-    g.setAttribute('aPbr', new THREE.BufferAttribute(R, 4, true));
-    g.setAttribute('aEmit', new THREE.BufferAttribute(E, 4, true));
-    g.computeBoundingSphere();
-    g.computeBoundingBox();
+    g.setAttribute('aPbr', new THREE.BufferAttribute(new Uint8Array(R.buffer), 4, true));
+    g.setAttribute('aEmit', new THREE.BufferAttribute(new Uint8Array(E.buffer), 4, true));
+    if (n === 0) x0 = y0 = z0 = x1 = y1 = z1 = 0;
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
+    // sphere around the box (a little conservative, but no second pass over the vertices)
+    const c = new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    g.boundingSphere = new THREE.Sphere(c, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2);
     return g;
   }
 }
@@ -428,6 +490,7 @@ const _a = [0, 0, 0];
 const _b = [0, 0, 0];
 const _c = [0, 0, 0];
 const _n = [0, 0, 0];
+const _e = [0, 0, 0];
 
 /** Returns ring in the same orientation as ref (by signed area). */
 function ccwSame(ring, ref) {

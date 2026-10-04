@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createSpeech, estimateDuration, hash01, ROLES } from './speech.js';
+import { createSpeech, estimateDuration, hash01, ROLES, speechVolume } from './speech.js';
 
 /** Fake speechSynthesis: utterances end when the test calls finish(). */
 function fakeSynth() {
@@ -79,7 +79,8 @@ describe('speech queue', () => {
     const [tower, gpws] = synth.spoken;
     expect(tower.voice.lang).toMatch(/^en/);
     expect(gpws.voice.lang).toMatch(/^en/);
-    expect(tower.volume).toBeCloseTo(ROLES.tower.volume * 0.5 * 1.25, 6);
+    // same perceptual curve as the WebAudio master (v²), normalised to the default volume 0.7
+    expect(tower.volume).toBeCloseTo(ROLES.tower.volume * 0.875 * (0.5 * 0.5) / (0.7 * 0.7), 6);
     expect(gpws.pitch).not.toBe(tower.pitch);
     expect(tower.volume).toBeLessThan(gpws.volume); // ATC is tasteful and low-key
   });
@@ -152,5 +153,19 @@ describe('speech queue', () => {
     expect(hash01('GGA417')).toBe(hash01('GGA417'));
     expect(hash01('GGA417')).not.toBe(hash01('PCR12'));
     expect(hash01('x')).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('speech volume curve', () => {
+  it('drops by exactly as many dB as the WebAudio master (v²) when the volume is lowered', () => {
+    const db = (x) => 20 * Math.log10(x);
+    for (const v of [0.2, 0.4, 0.5, 1]) {
+      const masterDrop = db((v * v) / (0.7 * 0.7));
+      const speechDrop = db(speechVolume(ROLES.tower.volume, v) / speechVolume(ROLES.tower.volume, 0.7));
+      expect(speechDrop).toBeCloseTo(masterDrop, 6);
+    }
+    expect(speechVolume(ROLES.tower.volume, 0.7)).toBeCloseTo(ROLES.tower.volume * 0.875, 6);
+    expect(speechVolume(ROLES.gpws.volume, 1)).toBe(1); // clamped
+    expect(speechVolume(ROLES.tower.volume, 0)).toBe(0);
   });
 });

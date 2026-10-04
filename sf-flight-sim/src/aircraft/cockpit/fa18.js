@@ -197,6 +197,8 @@ export function buildFA18Cockpit(model, { renderer } = {}) {
       instrumentData(data, vs, av.holder, av.replay?.active ? null : ctx.aircraft?.state, dt);
       D.update(dt);
       setInteriorAmbient(built.material, ctx?.env);
+      // screens are dimmed for night flying
+      displays.material.color.setScalar(1 - 0.3 * (ctx?.env?.nightFactor ?? 0));
       H.update(dt);
       stick.rotation.set(-(vs.surfaces?.elevator ?? 0) * 12 * DEG, 0, -(vs.surfaces?.aileron ?? 0) * 12 * DEG);
       const thr = (vs.throttle ?? 0) + 0.15 * (vs.afterburner ?? 0);

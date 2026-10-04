@@ -937,8 +937,19 @@ function paint(atlas, R, { FA, FB, W, ST, FIN }) {
     [R.fuseA, FA],
     [R.fuseB, FB],
   ];
+  // only the fuselage half (texture rect) a shape actually overlaps is painted (paint time)
+  const overlaps = (pts, M) => {
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (const p of pts) {
+      if (p[0] < z0) z0 = p[0];
+      if (p[0] > z1) z1 = p[0];
+    }
+    return z1 >= M.z0 - 0.05 && z0 <= M.z1 + 0.05;
+  };
   const sidePoly = (pts, side, style, sub = 4) => {
     for (const [r, M] of halves) {
+      if (!overlaps(pts, M)) continue;
       atlas.poly(r, pts, ([z, y]) => [M.a(z), M.b(M.thetaAtY(Math.min(Math.max(z, M.z0), M.z1), y, side))], style, sub);
     }
   };
@@ -946,7 +957,10 @@ function paint(atlas, R, { FA, FB, W, ST, FIN }) {
     for (const [r, M] of halves) atlas.poly(r, pts, ([z, t]) => [M.a(z), M.b(t)], style, sub);
   };
   const sideLine = (pts, side, style, sub = 8) => {
-    for (const [r, M] of halves) atlas.line(r, pts, ([z, y]) => [M.a(z), M.b(M.thetaAtY(Math.min(Math.max(z, M.z0), M.z1), y, side))], style, sub);
+    for (const [r, M] of halves) {
+      if (!overlaps(pts, M)) continue;
+      atlas.line(r, pts, ([z, y]) => [M.a(z), M.b(M.thetaAtY(Math.min(Math.max(z, M.z0), M.z1), y, side))], style, sub);
+    }
   };
   const Mz = (z) => (z <= ZSPLIT ? FA : FB);
   const sec = (z) => Mz(z).section(z);

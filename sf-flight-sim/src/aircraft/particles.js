@@ -61,21 +61,29 @@ const VERT = /* glsl */ `
 attribute vec3 iPos;
 attribute vec4 iColor;
 attribute vec3 iSize; // size, rotation, heat
+uniform float uViewH; // drawing-buffer height (px)
 varying vec2 vUv;
 varying vec4 vColor;
 varying float vHeat;
+varying float vNear;
 void main() {
   vec4 mvPosition = viewMatrix * vec4(iPos, 1.0);
+  // puffs fade out as the camera gets inside them (no opaque wall filling the screen)
+  vNear = smoothstep(iSize.x * 0.35, iSize.x * 1.6, length(mvPosition.xyz));
   float c = cos(iSize.y);
   float s = sin(iSize.y);
   vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y);
   // pull the billboard toward the eye along the view ray by half its size (same apparent size and
   // position): puffs no longer slice into the ground / fuselage with hard edges
+  float sz = iSize.x;
+  // hot specks (sparks, embers) keep a minimum on-screen size so they don't vanish sub-pixel
+  float px = sz * projectionMatrix[1][1] * uViewH * 0.5 / max(-mvPosition.z, 0.1);
+  if (iSize.z > 0.25 && px < 1.8) sz *= 1.8 / max(px, 1e-3);
   float z0 = min(mvPosition.z, -0.05);
-  float z1 = min(z0 + iSize.x * 0.55, -0.25);
+  float z1 = min(z0 + sz * 0.55, -0.25);
   float k = z1 / z0;
   mvPosition.xyz *= k;
-  mvPosition.xy += q * iSize.x * k;
+  mvPosition.xy += q * sz * k;
   gl_Position = projectionMatrix * mvPosition;
   #include <logdepthbuf_vertex>
   #include <fog_vertex>
@@ -95,10 +103,11 @@ uniform float uAdditive;
 varying vec2 vUv;
 varying vec4 vColor;
 varying float vHeat;
+varying float vNear;
 void main() {
   #include <logdepthbuf_fragment>
   vec4 t = texture2D(uMap, vUv);
-  float a = t.a * vColor.a;
+  float a = t.a * vColor.a * vNear;
   if (a < 0.003) discard;
   // lit smoke: scene light tint; hot particles (fire) are emissive
   vec3 col = vColor.rgb * mix(uLight * (0.55 + 0.45 * t.r), vec3(1.0), vHeat);
@@ -137,6 +146,7 @@ export class ParticlePool {
       uMap: { value: getPuffTexture() },
       uLight: { value: new THREE.Color(1, 1, 1) },
       uAdditive: { value: additive ? 1 : 0 },
+      uViewH: { value: 1080 },
     };
     this.material = new THREE.ShaderMaterial({
       name,

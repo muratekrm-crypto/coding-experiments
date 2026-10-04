@@ -2,7 +2,9 @@
 // rails, height 4.7 m) in a blue-and-gold display-team-STYLE scheme ("Bay Demo Team", fictional:
 // no real insignia or branding). Hornet cues: long LEXes from the windscreen to the wing root,
 // D-shaped intakes under the LEXes, twin canted fins, all-moving stabilators, bubble canopy,
-// tip launch rails, twin afterburning nozzles with flames + shock diamonds.
+// tip launch rails, twin afterburning nozzles with flames + shock diamonds. The body is one loft
+// whose cross-section morphs from a superellipse (radome, cockpit) into the Hornet's boxy centre
+// body (flat belly, intake / nacelle walls, flat shoulder deck under the LEX, narrow dorsal spine).
 //
 // Design frame: x right, y up with the ground at y = 0 (static), z aft from the nose tip.
 // Draw calls: skinned body (1) + canopy glass (1) + afterburner flames (1, only when lit).
@@ -292,8 +294,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
   for (const side of [1, -1]) {
     const M = (g) => (side < 0 ? mirrorX(g) : g);
     pb.add(M(wingGeometry({ stations: LEX.stations(0.4, 1.95, 10), m: 0, nChord: 12, uv: R.lex, capRoot: false, capTip: false })));
-    // LEX fence (slot) on top, ahead of the wing root
-    pb.add(M(box([1.45, 2.6, 8.1], [0.02, 0.1, 0.55], { sw: S.blue, rot: [0, 0.12, 0] })));
   }
 
   // ---------------------------------------------------------------- intakes (under the LEX)
@@ -547,7 +547,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
       const sfx = side > 0 ? 'R' : 'L';
       const r = DESIGN.wheelR.main;
       const axle = [w.x, r, w.z];
-      const pivot = [side * 1.08, 1.45, w.z - 0.35];
+      const pivot = [side * 1.2, 1.5, w.z - 0.35];
       const g = 'main' + sfx;
       pb.bone(g, 'root', pivot);
       pb.bone('mpiston' + sfx, g, [w.x - side * 0.12, 0.95, w.z - 0.1]);
@@ -654,7 +654,8 @@ export function build({ config, quality = 'high', renderer } = {}) {
       rot(B.noseGear, X, (1 - leg) * 98 * DEG); // folds forward
       rot(B.noseDoorR, Z, door * 80 * DEG);
       rot(B.noseDoorL, Z, -door * 80 * DEG);
-      for (const m of gear.main) rot2(B[m.gName], X, -(1 - leg) * 88 * DEG, Y, m.side * (1 - leg) * 80 * DEG); // mains fold aft
+      // mains swing aft and twist inboard so the wheels lie inside the nacelle body
+      for (const m of gear.main) rot2(B[m.gName], X, -(1 - leg) * 80 * DEG, Y, -m.side * (1 - leg) * 70 * DEG);
       for (const gw of gear.wheels) {
         const comp = p > 0.99 ? vs.gearCompression?.[gw.i] ?? gw.rest : 0;
         const d = Math.max(-0.45, Math.min(0.45, comp - gw.rest));
@@ -865,6 +866,12 @@ function paint(atlas, R, { FM, W, FINR, FINL }) {
     // panel lines
     const thin = { color: 'rgba(5,10,25,0.35)', bumpMul: 0.6, stroke: 1.2 };
     for (const z of [2.5, 6.6, 8.9, 11.0, 13.2, 15.2]) atlas.line(R.fuse, [[z, yOf(z, 0.05)], [z, yOf(z, 0.95)]], m, thin, 8);
+  }
+  // shoulder deck under the LEX planform: gold like the LEX tops, so where the deck shows between
+  // the LEX root and the spine the two read as one surface
+  for (const sx of [1, -1]) {
+    const pts = [[7.4, sx * 0.62], [10.15, sx * 0.62], [10.15, sx * 1.45], [7.4, sx * 1.45]];
+    atlas.poly(R.fuse, pts, topMap, goldS, 8);
   }
   // spine: gold stripe along the top behind the canopy, gold nose ring
   atlas.poly(R.fuse, [[6.6, -0.08], [15.6, -0.05], [15.6, 0.05], [6.6, 0.08]], topMap, goldS, 6);

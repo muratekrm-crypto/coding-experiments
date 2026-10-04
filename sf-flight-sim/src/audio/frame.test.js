@@ -31,6 +31,18 @@ describe('audio frame', () => {
     expect(f.thrust).toBeLessThanOrEqual(1.6);
     expect(Number.isFinite(f.thrust)).toBe(true);
   });
+  it('a crashed state is at rest: no airflow, buffet, roll or scrape from the frozen pre-crash values', () => {
+    // the flight model stops integrating on a crash: airspeed/AoA/ground speed/scraping stay frozen
+    const frozen = { engineRpm: 0.9, airspeed: 155.8, ias: 150, aoa: 22, sideslip: 8, groundSpeed: 40, verticalSpeed: -30, stall: true, stallWarning: true, scraping: true, onGround: true, crashed: true };
+    const f = fillFrame(createFrame(), frozen, B737, {});
+    for (const k of ['airspeed', 'ias', 'qNorm', 'qStall', 'aoa', 'sideslip', 'groundSpeed', 'verticalSpeed']) expect(f[k]).toBe(0);
+    for (const k of ['stall', 'stallWarning', 'scraping', 'overspeed']) expect(f[k]).toBe(false);
+    expect(f.crashed).toBe(true);
+    // not crashed: the values pass through
+    const g = fillFrame(createFrame(), { ...frozen, crashed: false }, B737, {});
+    expect(g.airspeed).toBeCloseTo(155.8, 6);
+    expect(g.scraping).toBe(true);
+  });
   it('tolerates a sparse/placeholder state', () => {
     const f = fillFrame(createFrame(), { throttle: 0.5 }, C172, {});
     expect(f.rpm).toBe(0.5);
@@ -72,6 +84,14 @@ describe('touchdown detection', () => {
     expect(events[0].sink).toBeCloseTo(1.2, 6); // sink rate from just before contact
     expect(events[1].i).toBe(120);
     expect(events[1].scale).toBeLessThan(events[0].scale);
+  });
+  it('touchdowns carry the surface (no tyre squeal on grass)', () => {
+    const d = createTouchdownDetector();
+    d.reset(false);
+    for (let i = 0; i < 60; i++) d.update(frame({ groundType: 'grass' }), 1 / 60, C172.gear.wheels);
+    const ev = d.update(frame({ onGround: true, groundType: 'grass', wheelCompression: [0, 0.1, 0.1] }), 1 / 60, C172.gear.wheels);
+    expect(ev.length).toBe(1);
+    expect(ev[0].groundType).toBe('grass');
   });
   it('no touchdown on a bounce shorter than 0.3 s, none when crashed, none at spawn', () => {
     const d = createTouchdownDetector();

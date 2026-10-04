@@ -136,6 +136,24 @@ export function fillFrame(f, state, config, track) {
   f.wheelCompression = Array.isArray(s.gearCompression) && s.gearCompression.length ? s.gearCompression : null;
   if (track.noseIndex === undefined) track.noseIndex = noseWheelIndex(config);
   f.noseIndex = track.noseIndex;
+  if (f.crashed) {
+    // The flight model stops integrating once crashed and leaves airspeed / AoA / ground speed /
+    // scraping frozen at their pre-impact values: the wreck is at rest, so nothing may keep
+    // blowing, buffeting, rolling or scraping (the crash one-shot carries the impact itself).
+    f.airspeed = 0;
+    f.ias = 0;
+    f.qNorm = 0;
+    f.qStall = 0;
+    f.aoa = 0;
+    f.sideslip = 0;
+    f.groundSpeed = 0;
+    f.verticalSpeed = 0;
+    f.stallWarning = false;
+    f.stall = false;
+    f.overspeed = false;
+    f.scraping = false;
+    f.speedbrake = 0;
+  }
   return f;
 }
 
@@ -164,7 +182,7 @@ export function createTouchdownDetector() {
     },
     /**
      * @param {object} f audio frame; wheels = config.gear.wheels (body frame) to tell the nose wheel
-     * @returns {{sink:number, groundSpeed:number, scale:number}[]} touchdowns this frame
+     * @returns {{sink:number, groundSpeed:number, scale:number, groundType:string}[]} touchdowns this frame
      */
     update(f, dt, wheels) {
       s.t += dt;
@@ -191,13 +209,13 @@ export function createTouchdownDetector() {
           s.wheelAir[i] = c ? 0 : air + dt;
         }
         if (s.usesWheels) {
-          if (mains) out.push({ sink, groundSpeed: f.groundSpeed, scale: mains > 1 ? 1 : 0.8 });
-          if (nose) out.push({ sink: sink * 0.7, groundSpeed: f.groundSpeed, scale: 0.55 });
+          if (mains) out.push({ sink, groundSpeed: f.groundSpeed, scale: mains > 1 ? 1 : 0.8, groundType: f.groundType });
+          if (nose) out.push({ sink: sink * 0.7, groundSpeed: f.groundSpeed, scale: 0.55, groundType: f.groundType });
         }
       }
       if (!s.usesWheels) {
         if (f.onGround && !s.wasOnGround && s.airTime > 0.5 && s.t - s.busAt > 0.3 && !f.crashed) {
-          out.push({ sink, groundSpeed: f.groundSpeed, scale: 1 });
+          out.push({ sink, groundSpeed: f.groundSpeed, scale: 1, groundType: f.groundType });
         }
       }
       s.airTime = f.onGround ? 0 : s.airTime + dt;

@@ -7,14 +7,15 @@
 //   build(kit)               generator yielding between parts; returns { base, farOnly?, mid?, near?,
 //                            lights?, leds?, origin [x, y, z] }  (Mesher tiers + LightSet)
 //   obstacles(set, kit)      registers collision primitives (world coordinates)
-//   bridgePath?              { key, get() -> { lanes, speedKmh, lanesPerDirection } }
+//   bridgePath?              { key, get() -> { lanes, speedKmh, lanesPerDirection, laneWidth } }
+//   decks?()                 drivable deck surfaces [{ path, halfW, median?, dy }] (lane checks/tests)
 //   flyUnder?                { x, z, heading, maxY, … } gate under a bridge span
 //   hidden?                  true -> not listed in ctx.landmarks.list (e.g. a sub-part)
 // }
 //
 // Dimensions are published figures; positions come from refData.js (baked from Overture).
 
-import { buildGoldenGate, goldenGateObstacles, goldenGateLanes, goldenGateSpec, goldenGateFlyUnder } from './goldenGate.js';
+import { buildGoldenGate, goldenGateObstacles, goldenGateLanes, goldenGateSpec, goldenGateFlyUnder, goldenGateDecks } from './goldenGate.js';
 import { BAY_BRIDGE_DEFS } from './bayBridge.js';
 import { BRIDGE_DEFS } from './bridges.js';
 import { TOWER_DEFS } from './towers.js';
@@ -38,8 +39,9 @@ export const LANDMARKS = [
     radius: 1500,
     lod: { near: 2200, mid: 9000, max: 90000 },
     build: (kit) => buildGoldenGate(kit, ggSpec),
-    obstacles: (set) => goldenGateObstacles(set, ggSpec),
+    obstacles: (set, kit) => goldenGateObstacles(set, ggSpec, kit),
     bridgePath: { key: 'goldenGate', get: () => goldenGateLanes(ggSpec) },
+    decks: () => goldenGateDecks(ggSpec),
     flyUnder: goldenGateFlyUnder(ggSpec),
   },
   ...BAY_BRIDGE_DEFS,

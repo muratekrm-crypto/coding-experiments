@@ -262,10 +262,11 @@ export async function init(ctx, opts = {}) {
     );
   }
   city.timings.trees = Math.round(performance.now() - t2);
-  // main-thread CPU spent in init after the fetches (decode + prepare + system setup; the awaited
-  // exclusion imports are network waits and not counted)
+  // main-thread CPU spent in init after the fetches (every main-thread decode — roads, plus the
+  // buildings / landcover fallbacks when workers are unavailable — prepare + system setup; worker
+  // decodes and the awaited module imports / network waits are not counted)
   city.timings.mainThreadCpu =
-    (city.timings.decodeBuildings ?? 0) + (city.timings.decodeRoads ?? 0) + (city.timings.prepareBuildings ?? 0) + (city.timings.prepareRoads ?? 0) +
+    (city.timings.decodeMain ?? 0) + (city.timings.prepareBuildings ?? 0) + (city.timings.prepareRoads ?? 0) +
     city.timings.buildings + city.timings.roads + city.timings.trees;
   city.timings.init = Math.round(performance.now() - t0);
   city.timings.mainThread = Math.round(performance.now() - tm);

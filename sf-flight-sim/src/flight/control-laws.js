@@ -141,6 +141,7 @@ export function createControlLaws(cfg) {
     steerAngle: 0, // nosewheel angle (rad)
     steerMax: 0, // speed-scheduled nosewheel limit (rad)
     // diagnostics
+    qCmd: 0, // commanded pitch rate (rad/s)
     mode: 'direct',
     thetaRef: 0,
     phiRef: 0,
@@ -225,7 +226,9 @@ export function createControlLaws(cfg) {
         // landing roll / rejected take-off: lower the nose gently
         s.thetaRef = Math.max(s.thetaRef - 3 * DEG * h, Math.min(io.theta, 0));
       }
-      const thetaTarget = io.noseOnGround ? io.theta : io.theta + (io.q * cosPhi - io.r * sinPhi) * tauLead;
+      // (arithmetic outside the branches: a first-time branch in the hot loop costs a deopt)
+      const thetaLead = (io.q * cosPhi - io.r * sinPhi) * tauLead;
+      const thetaTarget = io.theta + (io.noseOnGround ? 0 : thetaLead);
       // (with the assist the reference follows only while the STICK is deflected: beyond 70° of
       // bank the hold pauses, and resumes the same attitude once the bank is back)
       const wTrack = assist ? Math.min(Math.max(1 - Math.abs(stick) / 0.06, 0), 1) : wHold;
@@ -234,15 +237,25 @@ export function createControlLaws(cfg) {
       // speed protection in hold mode: never let attitude hold bleed the speed into a stall.
       // Flare law: close to the ground with the gear down it fades to a gentle 0.3°/s (the AoA
       // protection still prevents the stall) — lowering the nose there slams the aircraft down
-      if (airborne && wHold > 0) {
+      if (airborne) {
         const vmin = 1.2 * io.vs1g;
-        if (io.ias < vmin) {
-          let rate = Math.min(Math.max((vmin - io.ias) / vmin, 0), 0.3) * 25 * DEG;
-          if (io.gearDown && io.agl < 30 && rate > 0.3 * DEG) {
-            rate = 0.3 * DEG + (rate - 0.3 * DEG) * Math.min(Math.max((io.agl - 10) / 20, 0), 1);
-          }
-          s.thetaRef -= rate * h * wHold;
-        }
+        let rate = Math.min(Math.max((vmin - io.ias) / vmin, 0), 0.3) * 25 * DEG; // 0 above vmin
+        const flareK = Math.min(Math.max((io.agl - 10) / 20, 0), 1);
+        const gentle = Math.min(rate, 0.3 * DEG);
+        rate = gentle + (rate - gentle) * (io.gearDown ? flareK : 1);
+        // and it trades height for speed on a moderate path, never in a dive: no steeper than
+        // −8°, −3.5° with the gear down below 60 m (the AoA protection covers the rest)
+        const gammaMax = (io.gearDown && io.agl < 60 ? 3.5 : 8) * DEG;
+        rate *= Math.min(Math.max((io.gamma + gammaMax) / (2 * DEG), 0), 1);
+        s.thetaRef -= rate * h * wHold;
+        // flare protection (assist, gear down, below 30 m, stick released): the hold does not let
+        // the sink rate exceed 1 m/s + 0.2 m/s per metre of height — it raises the attitude (up
+        // to 4°/s, AoA- and tail-strike-protected) instead of mushing onto the runway after a
+        // ballooned keyboard flare. Pilots who fly the stick, or fly without the assist, flare
+        // for themselves.
+        const sinkExcess = -io.vy - (1 + 0.2 * io.agl);
+        const flareProt = assist && io.gearDown && io.agl < 30 ? 1 : 0;
+        s.thetaRef += Math.min(Math.max(sinkExcess, 0), 2) * 2 * DEG * flareProt * h * wHold;
       }
       s.thetaRef = Math.min(Math.max(s.thetaRef, -60 * DEG), 60 * DEG);
       // full stick = qMax (gentler with flaps out), but never more than the load-factor limit
@@ -278,7 +291,7 @@ export function createControlLaws(cfg) {
         // low speed. A pull-up's positive path rate is fed forward at 85 % (a little margin for
         // the pitch lag).
         let pathRate = (G * (io.nLoad - Math.cos(io.gamma) * cosPhi)) / Vc;
-        if (pathRate > 0) pathRate *= 0.85;
+        pathRate -= 0.15 * Math.max(pathRate, 0);
         qCmd = Math.min(qCmd, pathRate + 2.0 * (alphaProt - io.alpha));
         // load-factor protection
         if (io.nLoad > A_nMax) qCmd = Math.min(qCmd, -(io.nLoad - A_nMax) * 0.15);
@@ -308,13 +321,20 @@ export function createControlLaws(cfg) {
         ? -(((a_Cmq + a_Cmad) * c) / (2 * Vc)) / a_Cmde
         : -((a_Cmq * c) / (2 * Vc) + (a_Cma * m * Vc) / (qbarEff * S * a_CLa)) / a_Cmde;
       const e = qCmd - io.q;
+      io.qCmd = qCmd;
       const elev = Kff * qCmd + Kp * e;
       if (airborne || !io.noseOnGround || pulling) {
         let dT = ((pivot ? pivotKi : 1) * Kp * e * h) / A_tauI;
-        // in the air the integrator is the TRIM of the attitude hold: it rests while the pilot
-        // manoeuvres with the stick (no wind-up that keeps pitching after the release). The
-        // Hornet's FBW without the assist has no attitude hold: there it trims the rate loop.
-        if (airborne && holdOK) dT *= wHold;
+        // in the air the integrator is the trim: while the stick is deflected it integrates only
+        // a steady tracking error, not the transient of the pull (conditional integration: no
+        // wind-up that keeps the nose pitching after the release); holding an attitude it keeps
+        // at least half its rate, so a persistent error (low speed, flaps) is always trimmed out
+        if (airborne) {
+          const ae = e < 0 ? -e : e;
+          const wE = Math.min(Math.max(2 - ae / (2 * DEG), 0), 1);
+          const wMin = 0.5 * wHold;
+          dT *= wE > wMin ? wE : wMin;
+        }
         if (dT > 0 && io.alpha > alphaProt - 1 * DEG) dT = 0; // never trim into a stall
         if ((dT > 0 && elev > 1) || (dT < 0 && elev < -1)) dT *= 0.2; // anti-windup
         io.trim = Math.min(Math.max(io.trim + dT, -1), 1);
@@ -340,10 +360,10 @@ export function createControlLaws(cfg) {
       const pMax = Math.min(pMaxCfg, 0.85 * pAch);
       const stick = io.rollIn;
       let wHold = assist ? Math.min(Math.max(1 - Math.abs(stick) / 0.06, 0), 1) : 0;
+      const phiStop = io.phi + io.p * tauRollLead;
       if (wHold >= 1 && s.rollHoldPrev < 1) {
         // released: hold the bank the roll will stop at (bank + roll rate × roll-mode lag; wings
         // level if nearly level), within the bank limit
-        const phiStop = io.phi + io.p * tauRollLead;
         s.phiRef = Math.abs(phiStop) < 7 * DEG ? 0 : Math.min(Math.max(phiStop, -A_maxBank * DEG), A_maxBank * DEG);
       }
       s.rollHoldPrev = wHold;

@@ -283,3 +283,10 @@ export function lightScale(ctx) {
   const h = ctx.renderer.domElement.height || 540;
   return h / (2 * Math.tan((cam.fov * Math.PI) / 360));
 }
+
+/** Writes lightScale(ctx) into `uniform.value` (no boxed return value on the per-frame path). */
+export function applyLightScale(uniform, ctx) {
+  const cam = ctx.camera;
+  const h = ctx.renderer.domElement.height || 540;
+  uniform.value = h / (2 * Math.tan((cam.fov * Math.PI) / 360));
+}

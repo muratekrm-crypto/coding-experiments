@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { AudioSystem, trafficPower } from './index.js';
+import { AudioSystem, trafficPower, crashIsWater, trafficKey } from './index.js';
 import { EventBus } from '../core/bus.js';
 
 function fakeCtx() {
@@ -48,5 +48,68 @@ describe('AI fly-by power from the ambient phase', () => {
     expect(trafficPower({ phase: 'final' })).toBeGreaterThan(trafficPower({ phase: 'taxi' }));
     expect(trafficPower({ phase: 'rollout', speed: 60 })).toBeGreaterThan(trafficPower({ phase: 'rollout', speed: 10 }));
     expect(trafficPower({ y: 500 }, 5)).toBe(1); // unknown phase, climbing
+  });
+});
+
+describe('crash sound: splash only for a ditching', () => {
+  const waterWorld = { groundAt: (x, z, out) => Object.assign(out, { height: 0, type: 'water' }) };
+  const landWorld = { groundAt: (x, z, out) => Object.assign(out, { height: 40, type: 'ground' }) };
+  it('collisions are impacts even over the Bay (Bay Bridge deck, Bay ferries)', () => {
+    const deck = { x: 2500, y: 60, z: -21000 };
+    expect(crashIsWater('Collided with Bay Bridge', deck, waterWorld)).toBe(false);
+    expect(crashIsWater('Collided with Bay Ferry — Tiburon', { x: 0, y: 4, z: -25000 }, waterWorld)).toBe(false);
+    expect(crashIsWater('Collided with Golden Gate Bridge', deck, waterWorld)).toBe(false);
+    expect(crashIsWater('Collided with Salesforce Tower', deck, landWorld)).toBe(false);
+  });
+  it('the flight model\'s ditch reasons are water', () => {
+    expect(crashIsWater('Ditched in the Bay', { x: 0, y: 1, z: 0 }, landWorld)).toBe(true);
+    expect(crashIsWater('Ditched in the Pacific', null, null)).toBe(true);
+  });
+  it('other reasons are decided by what is under the wreck', () => {
+    expect(crashIsWater('Crashed into terrain', { x: 0, y: 41, z: 0 }, landWorld)).toBe(false);
+    expect(crashIsWater('Hard landing', { x: 0, y: 2, z: 0 }, waterWorld)).toBe(true);
+    expect(crashIsWater('Crashed into terrain', { x: 0, y: 200, z: 0 }, waterWorld)).toBe(false); // e.g. a pier/hill edge high above
+    expect(crashIsWater('Prop strike', null, null)).toBe(false);
+  });
+  it('AudioSystem plays a boom for the Bay Bridge (crash event data)', async () => {
+    const ctx = fakeCtx();
+    ctx.world = waterWorld;
+    const sys = new AudioSystem(ctx, { listen: false });
+    const events = [];
+    sys.engine = { event: (n, d) => events.push([n, d]) }; // stand-in engine: record the event
+    sys._crash('Collided with Bay Bridge', { position: { x: 2500, y: 60, z: -21000 }, airspeed: 90 });
+    expect(events).toEqual([['crash', expect.objectContaining({ water: false })]]);
+  });
+});
+
+describe('AI fly-by slots', () => {
+  it('follow aircraft by callsign (ambient list entries are pooled objects)', () => {
+    expect(trafficKey({ callsign: 'GGA417' })).toBe('GGA417');
+    const anon = {};
+    expect(trafficKey(anon)).toBe(anon);
+  });
+});
+
+describe('callouts off: ATC keeps its state silently', () => {
+  it('turning callouts back on later never speaks the stale spawn clearance', () => {
+    const ctx = fakeCtx();
+    ctx.settings.callouts = false;
+    const sys = new AudioSystem(ctx, { listen: false });
+    const said = [];
+    sys.speech = { available: true, busy: false, enqueue: (x) => said.push(x), update() {}, cancelAll() {}, setEnabled() {}, setVolume() {}, stats: () => ({}) };
+    sys.engine = { play() {}, event() {}, setPaused() {}, update() {}, updateTraffic() {}, trafficIdle: () => true, stats: () => ({}) };
+    // spawn on 28R; 10 s with callouts off: the take-off clearance is due (and dropped)
+    for (let i = 0; i < 600; i++) {
+      ctx.time.elapsed += 1 / 60;
+      sys.update(1 / 60);
+    }
+    expect(said.length).toBe(0);
+    expect(sys.atc.state.initDue).toBe(null); // the state machine ran
+    ctx.settings.callouts = true;
+    for (let i = 0; i < 60; i++) {
+      ctx.time.elapsed += 1 / 60;
+      sys.update(1 / 60);
+    }
+    expect(said.flatMap((e) => e.lines.map((l) => l.text)).join(' ')).not.toMatch(/cleared for takeoff/i);
   });
 });

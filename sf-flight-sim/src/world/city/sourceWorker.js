@@ -1,16 +1,34 @@
-// Decodes buildings.bin off the main thread: data-agent loader → normalised + prepared city arrays.
-// in: { buffer (ArrayBuffer, transferred) }   out: { B } (typed arrays transferred) | { error }
+// Decodes city sources off the main thread (one job per worker instance):
+//   { kind: 'buildings', buffer }            → { B }  data-agent loader → normalised + prepared arrays
+//   { kind: 'landcover', pngs: [{name, buffer}] } → { rasters: [{name, width, height, data, bounds, meta}] }
+// Typed arrays are transferred back. Errors reply { error }.
 import { loadBuildings } from '../../data/buildings.js';
+import { loadLandcover } from '../../data/landcover.js';
 import { normalizeBuildings } from './normalize.js';
 import { prepareBuildings } from './data.js';
 
-self.onmessage = (e) => {
+function transferables(obj) {
+  const out = [];
+  for (const v of Object.values(obj)) if (ArrayBuffer.isView(v) && !out.includes(v.buffer)) out.push(v.buffer);
+  return out;
+}
+
+self.onmessage = async (e) => {
   try {
+    const msg = e.data;
     const t0 = performance.now();
-    const B = prepareBuildings(normalizeBuildings(loadBuildings(e.data.buffer)));
-    const transfer = [];
-    for (const v of Object.values(B)) if (ArrayBuffer.isView(v) && !transfer.includes(v.buffer)) transfer.push(v.buffer);
-    self.postMessage({ B, ms: performance.now() - t0 }, transfer);
+    if (msg.kind === 'landcover') {
+      const rasters = [];
+      for (const p of msg.pngs) {
+        const L = await loadLandcover(p.buffer);
+        rasters.push({ name: p.name, width: L.width, height: L.height, data: L.data, bounds: { ...L.bounds }, meta: L.meta });
+      }
+      self.postMessage({ rasters, ms: performance.now() - t0 }, rasters.map((r) => r.data.buffer));
+      return;
+    }
+    // 'buildings' (also the default: older callers posted { buffer } only)
+    const B = prepareBuildings(normalizeBuildings(loadBuildings(msg.buffer)));
+    self.postMessage({ B, ms: performance.now() - t0 }, transferables(B));
   } catch (err) {
     self.postMessage({ error: String(err?.stack || err) });
   }

@@ -7,6 +7,7 @@ import { FLAG, PHASES } from './flightpaths.js';
 import { AIRLINES } from './airTraffic.js';
 import { applyDepthBias } from '../core/depth.js';
 import { toLinear } from './meshBuilder.js';
+import { markRange } from './attrs.js';
 
 const D2R = Math.PI / 180;
 const INST_ATTRS = ['iLivA', 'iLivB', 'iState'];
@@ -29,9 +30,29 @@ const HELI_LIVERY = { p: toLinear(0xd6372e), s: toLinear(0x1d2a3a), style: 3 };
 
 /** Writes a TRS (heading/pitch/roll in degrees, body nose −Z) into a column-major 4×4 at `o`. */
 export function writePose(e, o, x, y, z, hdg, pitch, roll, s, R) {
-  const a = -hdg * D2R;
-  const b = pitch * D2R;
-  const c = -roll * D2R;
+  const P = POSE_TMP;
+  P.x = x;
+  P.y = y;
+  P.z = z;
+  P.hdg = hdg;
+  P.pitch = pitch;
+  P.roll = roll;
+  P.s = s;
+  writePoseP(e, o, P, R ?? R_TMP);
+}
+const POSE_TMP = { x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
+const R_TMP = new Float32Array(9);
+
+/**
+ * Hot-path pose writer: reads x, y, z, hdg, pitch, roll (deg) and s (uniform scale) from `P`,
+ * writes the instance matrix at e[o..o+16) (skipped when e is null) and the 3×3 rotation into R
+ * (row-major). Only objects and small integers cross the call boundary, so nothing is boxed.
+ */
+export function writePoseP(e, o, P, R) {
+  const a = -P.hdg * D2R;
+  const b = P.pitch * D2R;
+  const c = -P.roll * D2R;
+  const s = P.s;
   const ca = Math.cos(a);
   const sa = Math.sin(a);
   const cb = Math.cos(b);
@@ -47,7 +68,7 @@ export function writePose(e, o, x, y, z, hdg, pitch, roll, s, R) {
   const m20 = -sa * cc + ca * sb * sc;
   const m21 = sa * sc + ca * sb * cc;
   const m22 = ca * cb;
-  if (e) {
+  if (e !== null) {
     e[o] = m00 * s;
     e[o + 1] = m10 * s;
     e[o + 2] = m20 * s;
@@ -60,22 +81,20 @@ export function writePose(e, o, x, y, z, hdg, pitch, roll, s, R) {
     e[o + 9] = m12 * s;
     e[o + 10] = m22 * s;
     e[o + 11] = 0;
-    e[o + 12] = x;
-    e[o + 13] = y;
-    e[o + 14] = z;
+    e[o + 12] = P.x;
+    e[o + 13] = P.y;
+    e[o + 14] = P.z;
     e[o + 15] = 1;
   }
-  if (R) {
-    R[0] = m00;
-    R[1] = m01;
-    R[2] = m02;
-    R[3] = m10;
-    R[4] = m11;
-    R[5] = m12;
-    R[6] = m20;
-    R[7] = m21;
-    R[8] = m22;
-  }
+  R[0] = m00;
+  R[1] = m01;
+  R[2] = m02;
+  R[3] = m10;
+  R[4] = m11;
+  R[5] = m12;
+  R[6] = m20;
+  R[7] = m21;
+  R[8] = m22;
 }
 
 function makeInstanced(geometry, material, max, name) {
@@ -129,34 +148,47 @@ diffuseColor.a *= sa;
   shadows.name = 'ambient-aircraft-shadows';
   group.add(shadows);
 
+  const KEYS = Object.keys(meshes);
   const counts = { airliner: 0, regional: 0, ga: 0, heli: 0 };
   const R = new Float32Array(9);
-  const sample = {};
   const ground = { height: 0, type: 'ground', friction: 0.8 };
+  const P = { x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
+  /** Per-frame inputs (ambient clock T, night 0..1), set by begin(). */
+  let frame = { T: 0, night: 0 };
 
-  function begin() {
-    for (const k in counts) counts[k] = 0;
+  /** @param {{T:number, night:number}} f frame state (read during add()/end()) */
+  function begin(f) {
+    frame = f;
+    for (let k = 0; k < KEYS.length; k++) counts[KEYS[k]] = 0;
     shadows.count = 0;
   }
 
   /**
    * Adds one aircraft for this frame.
    * @param {string} type airliner|heavy|regional|ga|heli
-   * @param {object} p pose sample (x,y,z,hdg,pitch,roll,gear,flags,speed)
+   * @param {object} p pose sample (x,y,z,hdg,pitch,roll,gear,flags,speed) + alpha (0..1 fade) +
+   *                   seed (per-aircraft phase 0..1)
    * @param {number} liveryIdx
-   * @param {number} alpha 0..1 fade
-   * @param {number} T ambient clock (s) – drives strobes/beacons/rotors
-   * @param {number} seed per-aircraft phase 0..1
-   * @param {number} night 0..1
    */
-  function add(type, p, liveryIdx, alpha, T, seed, night) {
+  function add(type, p, liveryIdx) {
     const key = TYPE_MESH[type];
     const mesh = meshes[key];
     const i = counts[key];
     if (!mesh || i >= mesh.instanceMatrix.count) return;
     counts[key] = i + 1;
+    const T = frame.T;
+    const night = frame.night;
+    const alpha = p.alpha;
+    const seed = p.seed;
     const s = TYPE_SCALE[type];
-    writePose(mesh.instanceMatrix.array, i * 16, p.x, p.y, p.z, p.hdg, p.pitch, p.roll, s, R);
+    P.x = p.x;
+    P.y = p.y;
+    P.z = p.z;
+    P.hdg = p.hdg;
+    P.pitch = p.pitch;
+    P.roll = p.roll;
+    P.s = s;
+    writePoseP(mesh.instanceMatrix.array, i * 16, P, R);
     const liv = type === 'ga' ? GA_LIVERIES[liveryIdx % 2] : type === 'heli' ? HELI_LIVERY : LIVERIES[liveryIdx] ?? LIVERIES[0];
     const A = mesh.geometry.attributes.iLivA.array;
     const B = mesh.geometry.attributes.iLivB.array;
@@ -177,7 +209,11 @@ diffuseColor.a *= sa;
     S[i * 4 + 3] = 0;
 
     // ground shadow (only when low: <= 120 m above ground)
-    const gy = groundHeight(p.x, p.z);
+    let gy = 0;
+    if (world !== null) {
+      world.groundAt(p.x, p.z, ground);
+      gy = ground.height;
+    }
     const agl = p.y - gy;
     if (agl < 120 && shadows.count < shadows.instanceMatrix.count) {
       const j = shadows.count++;
@@ -190,30 +226,32 @@ diffuseColor.a *= sa;
       const sh = Math.sin(h);
       const sx = span * 0.62 * (0.6 + 0.4 * k);
       const sz = len * 0.62 * (0.6 + 0.4 * k);
-      e[j * 16] = ch * sx;
-      e[j * 16 + 1] = 0;
-      e[j * 16 + 2] = -sh * sx;
-      e[j * 16 + 3] = 0;
-      e[j * 16 + 4] = 0;
-      e[j * 16 + 5] = 1;
-      e[j * 16 + 6] = 0;
-      e[j * 16 + 7] = 0;
-      e[j * 16 + 8] = sh * sz;
-      e[j * 16 + 9] = 0;
-      e[j * 16 + 10] = ch * sz;
-      e[j * 16 + 11] = 0;
-      e[j * 16 + 12] = p.x;
-      e[j * 16 + 13] = gy + 0.08;
-      e[j * 16 + 14] = p.z;
-      e[j * 16 + 15] = 1;
+      const o = j * 16;
+      e[o] = ch * sx;
+      e[o + 1] = 0;
+      e[o + 2] = -sh * sx;
+      e[o + 3] = 0;
+      e[o + 4] = 0;
+      e[o + 5] = 1;
+      e[o + 6] = 0;
+      e[o + 7] = 0;
+      e[o + 8] = sh * sz;
+      e[o + 9] = 0;
+      e[o + 10] = ch * sz;
+      e[o + 11] = 0;
+      e[o + 12] = p.x;
+      e[o + 13] = gy + 0.08;
+      e[o + 14] = p.z;
+      e[o + 15] = 1;
     }
 
-    // lights
+    // lights (written through the batch's scratch light: no float arguments)
     const L = models[key].lights;
     const day = 1 - night;
-    const fx = -R[2];
-    const fy = -R[5];
-    const fz = -R[8];
+    const lt = lights.tmp;
+    lt.dx = -R[2];
+    lt.dy = -R[5];
+    lt.dz = -R[8];
     const strobeOn = p.flags & FLAG.STROBE;
     const ph = (T + seed * 1.7) % 1.2;
     const strobe = ph < 0.06 || (ph > 0.16 && ph < 0.21) ? 1 : 0;
@@ -221,12 +259,6 @@ diffuseColor.a *= sa;
     const beacon = Math.max(0, Math.sin(bph * Math.PI * 2)) ** 6;
     for (let k = 0; k < L.length; k++) {
       const l = L[k];
-      const lx = l.p[0] * s;
-      const ly = l.p[1] * s;
-      const lz = l.p[2] * s;
-      const wx = p.x + R[0] * lx + R[1] * ly + R[2] * lz;
-      const wy = p.y + R[3] * lx + R[4] * ly + R[5] * lz;
-      const wz = p.z + R[6] * lx + R[7] * ly + R[8] * lz;
       let c;
       let I = 0;
       let size = 0.45 * s;
@@ -273,40 +305,40 @@ diffuseColor.a *= sa;
         default:
           continue;
       }
-      if (I > 0) lights.add(wx, wy, wz, c[0], c[1], c[2], I * alpha, size, fx, fy, fz, pow);
+      if (I <= 0) continue;
+      const lx = l.p[0] * s;
+      const ly = l.p[1] * s;
+      const lz = l.p[2] * s;
+      lt.x = p.x + R[0] * lx + R[1] * ly + R[2] * lz;
+      lt.y = p.y + R[3] * lx + R[4] * ly + R[5] * lz;
+      lt.z = p.z + R[6] * lx + R[7] * ly + R[8] * lz;
+      lt.r = c[0];
+      lt.g = c[1];
+      lt.b = c[2];
+      lt.I = I * alpha;
+      lt.size = size;
+      lt.pow = pow;
+      lights.push();
     }
   }
 
   let world = null;
-  function groundHeight(x, z) {
-    if (!world) return 0;
-    world.groundAt(x, z, ground);
-    return ground.height;
-  }
 
-  function end(night) {
-    for (const k in meshes) {
+  function end() {
+    const night = frame.night;
+    for (let ki = 0; ki < KEYS.length; ki++) {
+      const k = KEYS[ki];
       const m = meshes[k];
-      m.count = counts[k];
-      m.visible = counts[k] > 0;
-      if (counts[k] > 0) {
-        m.instanceMatrix.clearUpdateRanges();
-        m.instanceMatrix.addUpdateRange(0, counts[k] * 16);
-        m.instanceMatrix.needsUpdate = true;
-        for (let ai = 0; ai < INST_ATTRS.length; ai++) {
-          const attr = m.geometry.attributes[INST_ATTRS[ai]];
-          attr.clearUpdateRanges();
-          attr.addUpdateRange(0, counts[k] * 4);
-          attr.needsUpdate = true;
-        }
+      const c = counts[k];
+      m.count = c;
+      m.visible = c > 0;
+      if (c > 0) {
+        markRange(m.instanceMatrix, c * 16);
+        for (let ai = 0; ai < INST_ATTRS.length; ai++) markRange(m.geometry.attributes[INST_ATTRS[ai]], c * 4);
       }
     }
     shadows.visible = shadows.count > 0;
-    if (shadows.count) {
-      shadows.instanceMatrix.clearUpdateRanges();
-      shadows.instanceMatrix.addUpdateRange(0, shadows.count * 16);
-      shadows.instanceMatrix.needsUpdate = true;
-    }
+    if (shadows.count) markRange(shadows.instanceMatrix, shadows.count * 16);
     shadowMat.opacity = 0.32 * (1 - 0.7 * night);
   }
 

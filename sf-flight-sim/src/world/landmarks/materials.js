@@ -83,7 +83,7 @@ if (aPbr.w > 0.0) {
         '#include <project_vertex>',
         `#include <project_vertex>
 vLmPbr = aPbr.xyz;
-vLmEmit = aEmit * 4.0; // EMIT_SCALE (mesher.js)
+vLmEmit = vec4(aEmit.rgb * aEmit.rgb, aEmit.a) * 4.0; // rgb sqrt-encoded, × EMIT_SCALE (mesher.js)
 {
   vec4 lp = vec4(transformed, 1.0);
   vec3 ln = objectNormal;
@@ -161,7 +161,7 @@ totalEmissiveRadiance += vLmEmit.rgb * uLmNight * lmFlood;
 totalEmissiveRadiance += lmWinCol * uLmNight * 1.25 + lmLed * uLmNight;`,
       );
   };
-  mat.customProgramCacheKey = () => `lm-material-v4-${name}`;
+  mat.customProgramCacheKey = () => `lm-material-v5-${name}`;
   return mat;
 }
 

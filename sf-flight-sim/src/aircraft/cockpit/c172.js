@@ -149,6 +149,8 @@ export function buildC172Cockpit(model, { renderer } = {}) {
       instrumentData(data, vs, pose, liveState, dt);
       D.update(dt);
       setInteriorAmbient(built.material, ctx?.env);
+      // the painted panel face is only lit by the post lights at night (gauges stay readable)
+      displays.material.color.setScalar(1 - 0.55 * (ctx?.env?.nightFactor ?? 0));
       const el = vs.surfaces?.elevator ?? 0;
       const ai = vs.surfaces?.aileron ?? 0;
       for (const y of yokes) {

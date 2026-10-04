@@ -152,6 +152,14 @@ export function createRig(config) {
       return { x: this.x + Math.sin(h) * d + Math.cos(h) * right, z: this.z - Math.cos(h) * d + Math.sin(h) * right };
     },
     step(dt) {
+      if (st.crashed) {
+        // like src/flight/sim.js: once crashed nothing is integrated any more — airspeed, AoA, ground
+        // speed, rpm, scraping… stay frozen at their pre-impact values (only the thrust is cut)
+        st.thrust = 0;
+        st.afterburner = 0;
+        st.time += dt;
+        return;
+      }
       const h = this.heading * DEG;
       this.x += Math.sin(h) * this.speed * dt;
       this.z -= Math.cos(h) * this.speed * dt;
@@ -445,13 +453,14 @@ export const SCRIPTS = [
     id: 'fa18-flyby',
     label: 'Hornet afterburner fly-by (doppler) and pull-up',
     aircraft: 'fa18',
-    seconds: 16,
+    seconds: 20,
     spawn: 'bay-tour',
     camera: { mode: 'flyby', point: { x: 0, y: 3, z: -9000 } },
     setup(run) {
       const r = run.rig;
-      // eastbound, passes 70 m north of the camera, 60 m up, at t ≈ 8 s
-      r.place(-190 * 8, -9070, 90, { y: 63, groundY: 0 });
+      // eastbound, passes 70 m north of the camera, 60 m up, at t ≈ 12 s. It starts 2.3 km out: its
+      // sound needs ~3.7 s to arrive, so measurements start after that (no silent pre-roll in them)
+      r.place(-190 * 12, -9070, 90, { y: 63, groundY: 0 });
       r.onGround = false;
       r.speed = 190;
       r.throttle = 1;
@@ -463,9 +472,9 @@ export const SCRIPTS = [
     },
     step(run, t) {
       const r = run.rig;
-      r.vs = keys(t, [[0, 0], [9, 0], [11, 60]]);
-      r.pitch = keys(t, [[0, 2], [9, 2], [11, 20]]);
-      r.st.aoa = keys(t, [[0, 3], [9, 3], [10, 12], [12, 8]]);
+      r.vs = keys(t, [[0, 0], [13, 0], [15, 60]]);
+      r.pitch = keys(t, [[0, 2], [13, 2], [15, 20]]);
+      r.st.aoa = keys(t, [[0, 3], [13, 3], [14, 12], [16, 8]]);
     },
   },
   {
@@ -569,7 +578,7 @@ export const SCRIPTS = [
   },
   {
     id: 'c172-crash',
-    label: 'C172 crash into terrain',
+    label: 'C172 stalled dive into terrain (state frozen at impact, like the flight model)',
     aircraft: 'c172',
     seconds: 8,
     spawn: 'bay-tour',
@@ -585,22 +594,26 @@ export const SCRIPTS = [
       r.eng.s.power = 0.8;
       r.st.groundType = 'ground';
       r.st.gearCompression.fill(0);
+      // stalled / spinning: high AoA, stall warning + buffet right up to the impact
+      r.st.aoa = 19;
+      r.st.stallWarning = true;
+      r.st.stall = true;
     },
     step(run) {
       const r = run.rig;
       if (!r.st.crashed && r.y <= r.groundY + 1.5) {
+        // the real flight model leaves airspeed/AoA/ground speed/scraping at their last values
         r.st.crashed = true;
         r.st.crashReason = 'Crashed into terrain';
-        r.speed = 0;
-        r.vs = 0;
-        r.eng.s.running = false;
+        r.st.scraping = true;
+        r.st.onGround = true;
         run.emit('aircraft:crash', { reason: r.st.crashReason, state: r.st });
       }
     },
   },
   {
     id: 'c172-ditch',
-    label: 'C172 ditching in the Bay (splash)',
+    label: 'C172 ditching in the Bay (splash; state frozen at impact)',
     aircraft: 'c172',
     seconds: 7,
     spawn: 'bay-tour',
@@ -620,9 +633,35 @@ export const SCRIPTS = [
       if (!r.st.crashed && r.y <= 1.2) {
         r.st.crashed = true;
         r.st.crashReason = 'Ditched in the Bay';
-        r.speed = 0;
-        r.vs = 0;
-        r.eng.s.running = false;
+        run.emit('aircraft:crash', { reason: r.st.crashReason, state: r.st });
+      }
+    },
+  },
+  {
+    id: 'bridge-crash',
+    label: '737 flies into the Bay Bridge deck over the water (boom, not splash)',
+    aircraft: 'b737',
+    seconds: 5,
+    spawn: 'bay-tour',
+    camera: { mode: 'chase', dist: 58, height: 11 },
+    setup(run) {
+      const r = run.rig;
+      r.place(2600, -20000, 340, { y: 62, groundY: -2.6 });
+      r.onGround = false;
+      r.speed = 85;
+      r.vs = 0;
+      r.throttle = 0.6;
+      r.eng.s.rpm = 0.8;
+      r.st.gearDown = false;
+      r.st.gearPosition = 0;
+      r.st.gearCompression.fill(0);
+      r.st.groundType = 'water';
+    },
+    step(run, t) {
+      const r = run.rig;
+      if (!r.st.crashed && t >= 1.5) {
+        r.st.crashed = true;
+        r.st.crashReason = 'Collided with Bay Bridge';
         run.emit('aircraft:crash', { reason: r.st.crashReason, state: r.st });
       }
     },
@@ -660,6 +699,82 @@ export const SCRIPTS = [
       h.z = b.z + b.dir.z * 300 + b.dir.x * (t - 12) * 45;
       h.y = 120;
       h.heading = (run.rig.heading + 90) % 360;
+    },
+  },
+  {
+    id: 'traffic-release',
+    label: 'AI fly-bys: despawn release, pooled-entry swap, departure fade-in (no pops)',
+    aircraft: 'c172',
+    seconds: 13,
+    spawn: 'sfo-28r',
+    camera: { mode: 'flyby', point: { x: 0, y: 20, z: -6000 } },
+    setup(run) {
+      // the ownship idles 3 km from the camera (quiet); the camera listens to the AI traffic
+      run.rig.place(0, -3000, 0, { groundY: 4 });
+      run.rig.st.groundType = 'taxiway';
+      // ctx.ambient.aircraft is a list of POOLED entry objects (src/ambient/index.js): when one
+      // aircraft despawns, the next one's data moves into its entry
+      run.pool = [0, 1].map(() => ({ x: 0, y: 0, z: 0, heading: 90, type: '', callsign: '', airline: '', phase: '', runway: '', speed: 0, alpha: 1 }));
+      run.cam.point = { x: 0, y: 20, z: -6000 };
+    },
+    step(run, t) {
+      const fill = (e, o) => Object.assign(e, o);
+      const jet = { type: 'airliner', callsign: 'GGA417', airline: 'Golden Gate Airways', phase: 'climb', runway: 'SFO-28R', speed: 80, heading: 90 };
+      const heli = { type: 'heli', callsign: 'N91HT', airline: 'Bay Heli Tours', phase: 'tour', runway: '', speed: 40, heading: 0 };
+      const dep = { type: 'airliner', callsign: 'PCR88', airline: 'Pacific Crest', phase: 'takeoff', runway: 'SFO-28R', speed: 30, heading: 270 };
+      const list = run.traffic;
+      list.length = 0;
+      // 0–4 s: the airliner holds 120 m from the camera (slowly crossing), the helicopter 900 m away
+      // 4 s: the airliner despawns; the helicopter's data moves into entry 0 (pool compaction)
+      // 7 s: a departure appears 200 m away and fades in over 3 s (visual alpha 0 → 1)
+      if (t < 4) {
+        list.push(fill(run.pool[0], { ...jet, x: -30 + 4 * t, y: 20, z: -6000 - 116, alpha: 1 }));
+        list.push(fill(run.pool[1], { ...heli, x: 900, y: 150, z: -6000 + 20 * t, alpha: 1 }));
+      } else {
+        list.push(fill(run.pool[0], { ...heli, x: 900, y: 150, z: -6000 + 20 * t, alpha: 1 }));
+        if (t >= 7) list.push(fill(run.pool[1], { ...dep, x: 150 - 3 * (t - 7), y: 20, z: -6000 + 130, alpha: Math.min(1, (t - 7) / 3) }));
+      }
+    },
+  },
+  {
+    id: 'c172-grass-landing',
+    label: 'C172 lands on grass: thud + swish, no tyre squeal (vs the same landing on pavement)',
+    aircraft: 'c172',
+    seconds: 6,
+    spawn: 'sfo-28r',
+    camera: { mode: 'chase', dist: 13, height: 3 },
+    surface: 'grass',
+    twin: { surface: 'runway' }, // the checks also render this variant and compare
+    setup(run) {
+      const r = run.rig;
+      run.td = null;
+      r.place(-3000, 3000, 298, { y: 4 + 1.15 + 6, groundY: 4 });
+      r.onGround = false;
+      r.speed = 28;
+      r.vs = -2.2;
+      r.throttle = 0.1;
+      r.eng.s.rpm = 0.45;
+      r.st.flaps = 1;
+      r.st.groundType = run.script.surface ?? 'grass';
+      r.st.gearCompression.fill(0);
+    },
+    step(run, t, dt) {
+      const r = run.rig;
+      if (!run.td) {
+        r.vs = Math.min(-1.5, r.vs + dt * 0.4);
+        r.pitch = 5;
+        if (r.st.altitudeAGL <= 0.02) {
+          run.td = t;
+          r.onGround = true;
+          r.wheelsOn = [false, true, true];
+          run.emit('aircraft:touchdown', { verticalSpeed: r.vs, groundSpeed: r.speed, groundType: r.st.groundType });
+          r.vs = 0;
+        }
+      } else {
+        if (t - run.td > 0.8) r.wheelsOn = null;
+        r.pitch = Math.max(0, 5 - (t - run.td) * 5);
+        r.speed = Math.max(0, r.speed - dt * 3.5);
+      }
     },
   },
   {

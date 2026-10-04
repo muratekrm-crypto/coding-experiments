@@ -26,6 +26,11 @@ export function noiseMakeup(kind, type, freq, q, sampleRate = 44100) {
   return 1;
 }
 
+/** Unpaved surfaces (and water): no tyre squeal on touchdown. */
+export function isSoftSurface(type) {
+  return type === 'ground' || type === 'grass' || type === 'dirt' || type === 'water';
+}
+
 /** Tracks live one-shots so a burst of events can never pile up hundreds of nodes. */
 export class OneShots {
   constructor(engine) {
@@ -33,6 +38,11 @@ export class OneShots {
     this.ac = engine.ac;
     this.active = 0;
     this.max = 28;
+  }
+
+  /** Engine RNG (seedable: the offline checks render deterministically). */
+  rand() {
+    return this.engine.random();
   }
 
   /** Registers a set of nodes that all end at `end`; disconnects them afterwards. */
@@ -93,7 +103,7 @@ export class OneShots {
     g.gain.setTargetAtTime(0, when + attack, decay);
     s.connect(f).connect(g).connect(dest);
     const end = when + attack + decay * 8 + 0.02; // e^-8: inaudible when the source stops
-    s.start(when, Math.random() * 2);
+    s.start(when, this.rand() * 2);
     s.stop(end);
     this._track([s, f, g], s);
     return end;
@@ -123,26 +133,41 @@ export class OneShots {
   // --- aircraft events ----------------------------------------------------------------------
 
   /**
-   * Tyre spin-up squeal + smoke puff + gear thump. I = touchdownIntensity(); scale for nose/one
-   * wheel; weight = aircraft class (C172 0.8, Hornet 1, 737 1.4: more tyres, more mass).
+   * Touchdown. Paved (runway/taxiway/apron, the default): tyre spin-up squeal + smoke puff + gear
+   * thump. Soft ground (grass/dirt/ground) or water: no squeal — the tyres spin up silently in the
+   * soil — but a duller, longer thud, a grass/soil swish and a couple of clods rattling the gear.
+   * I = touchdownIntensity(); scale for nose/one wheel; weight = aircraft class (C172 0.8, Hornet 1,
+   * 737 1.6: more tyres, more mass); surface = the frame's groundType at contact.
    */
-  touchdown(dest, I, scale = 1, when = this.ac.currentTime, weight = 1) {
-    const c = I.chirp * scale;
+  touchdown(dest, I, scale = 1, when = this.ac.currentTime, weight = 1, surface = 'runway') {
     const w = Math.max(0.5, weight);
+    const soft = isSoftSurface(surface);
+    const c = soft ? 0 : I.chirp * scale;
     if (c > 0.01) {
       const len = 0.06 + 0.07 * c * w; // heavier → longer squeal (more tyres spinning up)
-      this.burst(dest, 0.42 * c * w, { freq: 2100 + 500 * Math.random(), q: 2.6, decay: len, when, attack: 0.004 });
-      this.burst(dest, 0.2 * c * w, { freq: 3400 + 400 * Math.random(), q: 4, decay: len * 0.6, when: when + 0.006, attack: 0.003 });
+      this.burst(dest, 0.42 * c * w, { freq: 2100 + 500 * this.rand(), q: 2.6, decay: len, when, attack: 0.004 });
+      this.burst(dest, 0.2 * c * w, { freq: 3400 + 400 * this.rand(), q: 4, decay: len * 0.6, when: when + 0.006, attack: 0.003 });
       // rubber stick-slip screech: a falling partial
-      this.ping(dest, 0.07 * c * w, { freq: 1250 + 300 * Math.random(), to: 700, type: 'triangle', attack: 0.004, decay: len * 0.7, when });
+      this.ping(dest, 0.07 * c * w, { freq: 1250 + 300 * this.rand(), to: 700, type: 'triangle', attack: 0.004, decay: len * 0.7, when });
       // smoke puff
       this.burst(dest, 0.18 * c * w, { freq: 650, q: 0.6, type: 'lowpass', attack: 0.01, decay: 0.12 + 0.08 * w, when: when + 0.01, kind: 'pink' });
     }
-    this.thump(dest, Math.min(1, 0.7 * I.thump * scale * w), { freq: 50 + 10 / w, drop: 0.55, decay: 0.1 + 0.06 * w + 0.08 * I.thump, when });
-    this.burst(dest, 0.25 * I.thump * scale * w, { freq: 180, type: 'lowpass', q: 0.7, attack: 0.003, decay: 0.05, when, kind: 'brown' });
+    if (soft) {
+      // the speed part of the chirp intensity says how fast the wheels meet the ground
+      const sw = (0.35 + 0.65 * I.chirp) * scale * w;
+      const water = surface === 'water';
+      this.burst(dest, 0.3 * sw, { freq: water ? 1600 : 950, sweepTo: water ? 700 : 450, q: 0.7, attack: 0.012, decay: water ? 0.2 : 0.12, when, kind: 'pink' });
+      for (let i = 0; i < 2; i++) {
+        this.thump(dest, 0.18 * I.thump * scale * w, { freq: 70 + 40 * this.rand(), drop: 0.6, decay: 0.04, when: when + 0.04 + 0.08 * this.rand() });
+      }
+    }
+    // soil absorbs the impact: a lower, longer, softer thud than on concrete
+    const thud = soft ? 0.8 : 1;
+    this.thump(dest, Math.min(1, 0.7 * thud * I.thump * scale * w), { freq: (50 + 10 / w) * (soft ? 0.85 : 1), drop: 0.55, decay: (0.1 + 0.06 * w + 0.08 * I.thump) * (soft ? 1.3 : 1), when });
+    this.burst(dest, 0.25 * thud * I.thump * scale * w, { freq: soft ? 140 : 180, type: 'lowpass', q: 0.7, attack: 0.003, decay: soft ? 0.08 : 0.05, when, kind: 'brown' });
     if (I.rattle > 0.02) {
       this.clunk(dest, 0.5 * I.rattle * scale, true, when + 0.02);
-      for (let i = 0; i < 4; i++) this.burst(dest, 0.12 * I.rattle * scale, { freq: 1200 + 1800 * Math.random(), q: 9, decay: 0.05, when: when + 0.05 + i * 0.045 * Math.random() });
+      for (let i = 0; i < 4; i++) this.burst(dest, 0.12 * I.rattle * scale, { freq: 1200 + 1800 * this.rand(), q: 9, decay: 0.05, when: when + 0.05 + i * 0.045 * this.rand() });
     }
   }
 
@@ -178,18 +203,18 @@ export class OneShots {
     // tumbling: secondary impacts
     let t = when;
     for (let i = 0; i < 3; i++) {
-      t += 0.25 + Math.random() * 0.35;
+      t += 0.25 + this.rand() * 0.35;
       const f = Math.exp(-(t - when) / 1.2);
-      this.thump(dest, 0.55 * f * a, { freq: 55 + Math.random() * 30, drop: 0.5, decay: 0.2, when: t });
+      this.thump(dest, 0.55 * f * a, { freq: 55 + this.rand() * 30, drop: 0.5, decay: 0.2, when: t });
       this.burst(dest, 0.5 * f * a, { freq: 900, sweepTo: 150, type: 'lowpass', q: 0.7, attack: 0.003, decay: 0.15, when: t, kind: 'brown' });
     }
     t = when + 0.08;
     for (let i = 0; i < 18; i++) {
-      t += 0.04 + Math.random() * 0.2;
+      t += 0.04 + this.rand() * 0.2;
       const fall = Math.exp(-(t - when) / 1.4);
-      const f = 500 + Math.random() * 3200;
-      this.burst(dest, (0.1 + 0.2 * Math.random()) * fall * a, { freq: f, q: 7 + Math.random() * 10, decay: 0.03 + Math.random() * 0.1, when: t });
-      if (Math.random() < 0.4) this.thump(dest, 0.3 * fall * a, { freq: 80 + Math.random() * 60, decay: 0.05, when: t });
+      const f = 500 + this.rand() * 3200;
+      this.burst(dest, (0.1 + 0.2 * this.rand()) * fall * a, { freq: f, q: 7 + this.rand() * 10, decay: 0.03 + this.rand() * 0.1, when: t });
+      if (this.rand() < 0.4) this.thump(dest, 0.3 * fall * a, { freq: 80 + this.rand() * 60, decay: 0.05, when: t });
     }
     return t;
   }
@@ -203,9 +228,9 @@ export class OneShots {
     this.burst(dest, 0.45 * a, { freq: 900, sweepTo: 250, type: 'bandpass', q: 0.5, attack: 0.03, decay: 0.55, when: when + 0.04, kind: 'pink' });
     let t = when + 0.35;
     for (let i = 0; i < 26; i++) {
-      t += 0.03 + Math.random() * 0.09;
+      t += 0.03 + this.rand() * 0.09;
       const fall = Math.exp(-(t - when) / 1.1);
-      this.ping(dest, (0.03 + 0.05 * Math.random()) * fall * a, { freq: 900 + Math.random() * 2600, to: 1800 + Math.random() * 2600, decay: 0.015 + Math.random() * 0.02, when: t });
+      this.ping(dest, (0.03 + 0.05 * this.rand()) * fall * a, { freq: 900 + this.rand() * 2600, to: 1800 + this.rand() * 2600, decay: 0.015 + this.rand() * 0.02, when: t });
     }
     return t;
   }

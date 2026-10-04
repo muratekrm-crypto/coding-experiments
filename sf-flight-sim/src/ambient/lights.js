@@ -1,6 +1,7 @@
 // Batched additive light sprites (one draw call for every ambient nav/strobe/beacon/landing light).
 import * as THREE from 'three';
-import { createLightMaterial, lightScale } from './materials.js';
+import { createLightMaterial, applyLightScale } from './materials.js';
+import { markRange } from './attrs.js';
 
 const ATTRS = ['position', 'aColor', 'aDir', 'aSize'];
 
@@ -30,6 +31,32 @@ export class LightBatch {
     this.points.frustumCulled = false;
     this.points.renderOrder = 20;
     this.points.name = 'ambient-lights';
+    /**
+     * Scratch light for the allocation-free path: fill the fields, then call push(). (Passing a
+     * dozen floats as arguments boxes each one into a heap number when the call is not inlined.)
+     */
+    this.tmp = { x: 0.5, y: 0.5, z: 0.5, r: 0.5, g: 0.5, b: 0.5, I: 0.5, size: 0.5, dx: 0.5, dy: 0.5, dz: 0.5, pow: 0.5 };
+  }
+
+  /** Adds the light described by `this.tmp` (zero allocations). */
+  push() {
+    const t = this.tmp;
+    if (this.n >= this.max || t.I <= 0.001) return;
+    const i = this.n++;
+    const i3 = i * 3;
+    const i4 = i * 4;
+    this.pos[i3] = t.x;
+    this.pos[i3 + 1] = t.y;
+    this.pos[i3 + 2] = t.z;
+    this.col[i4] = t.r;
+    this.col[i4 + 1] = t.g;
+    this.col[i4 + 2] = t.b;
+    this.col[i4 + 3] = t.I;
+    this.dir[i4] = t.dx;
+    this.dir[i4 + 1] = t.dy;
+    this.dir[i4 + 2] = t.dz;
+    this.dir[i4 + 3] = t.pow;
+    this.size[i] = t.size;
   }
 
   begin() {
@@ -63,11 +90,9 @@ export class LightBatch {
     this.points.visible = this.n > 0;
     for (let k = 0; k < ATTRS.length; k++) {
       const a = g.attributes[ATTRS[k]];
-      a.clearUpdateRanges();
-      a.addUpdateRange(0, Math.max(1, this.n) * a.itemSize);
-      a.needsUpdate = true;
+      markRange(a, Math.max(1, this.n) * a.itemSize);
     }
-    this.material.uniforms.uScale.value = lightScale(this.ctx);
+    applyLightScale(this.material.uniforms.uScale, this.ctx);
   }
 
   dispose() {

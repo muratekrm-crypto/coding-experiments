@@ -183,3 +183,30 @@ describe('springs', () => {
     expect(v.value.x).toBeLessThanOrEqual(100);
   });
 });
+
+describe('camera cuts', () => {
+  it('a flyby re-placement cuts the lens too (no zoom-in after the cut)', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const flat = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'ground' }), heightAt: () => 0 };
+    const d = new CameraDirector({ camera, world: flat });
+    d.setMode('flyby');
+    const T = makeTarget();
+    T.position.set(0, 50, 0);
+    T.velocity.set(0, 0, -140);
+    let cuts = 0;
+    let last = null;
+    for (let i = 0; i < 600; i++) {
+      T.position.z -= 140 / 60;
+      d.update(1 / 60, T);
+      if (last && d.fixed !== last) {
+        cuts++;
+        // right after the cut the lens already frames the aircraft (it is not still wide)
+        const dist = camera.position.distanceTo(T.position);
+        const want = (2 * Math.atan((info.radius * 2.4) / dist) * 180) / Math.PI;
+        expect(Math.abs(camera.fov - Math.min(Math.max(want, 5), 62))).toBeLessThan(1.5);
+      }
+      last = d.fixed;
+    }
+    expect(cuts).toBeGreaterThan(1);
+  });
+});

@@ -198,6 +198,54 @@ describe('flight input', () => {
     expect(c.gearDown).toBe(true);
   });
 
+  it('menus get their keys: no preventDefault while paused or on a control in an open dialog', () => {
+    const { input, key, c, ctx } = setup();
+    const prevented = [];
+    const fire = (code, target = null) => key(code, { target, preventDefault: () => prevented.push(code) });
+    // paused: Space (activates the focused button) and the scroll keys pass through untouched
+    ctx.paused = true;
+    for (const k of ['Space', 'ArrowDown', 'PageDown', 'KeyS']) fire(k);
+    ctx.paused = false;
+    input.update(0.2);
+    expect(prevented).toEqual([]);
+    expect(c.brake).toBe(0);
+    expect(c.pitch).toBe(0);
+    // flying, focus on a radio button in an open (visible) dialog: the UI keeps the key
+    const dialog = { tagName: 'DIV' };
+    const radio = {
+      tagName: 'BUTTON',
+      getAttribute: (a) => (a === 'role' ? 'radio' : null),
+      closest: (sel) => (sel.includes('role="dialog"') ? dialog : null),
+      getClientRects: () => [{}],
+    };
+    fire('Space', radio);
+    expect(prevented).toEqual([]);
+    // the same control left focused in a hidden panel: Space brakes again
+    const hidden = { ...radio, getClientRects: () => [] };
+    fire('Space', hidden);
+    expect(prevented).toEqual(['Space']);
+    // flying with focus on the page: arrows are swallowed (no scrolling) and fly the aircraft
+    fire('ArrowDown');
+    expect(prevented).toEqual(['Space', 'ArrowDown']);
+    input.update(0.1);
+    expect(c.pitch).toBeGreaterThan(0);
+  });
+
+  it('per-aircraft keyboard authority: the Hornet rolls at 40 % on the keys (full on a gamepad)', () => {
+    const { input, key, c, ctx } = setup();
+    ctx.aircraft = { config: AIRCRAFT.fa18, state: { gearDown: true, onGround: false } };
+    key('KeyD');
+    for (let i = 0; i < 60; i++) input.update(1 / 60);
+    expect(c.roll).toBeCloseTo(AIRCRAFT.fa18.keyboard.roll, 5);
+    key('KeyS');
+    for (let i = 0; i < 60; i++) input.update(1 / 60);
+    expect(c.pitch).toBeCloseTo(AIRCRAFT.fa18.keyboard.pitch, 5);
+    // on the runway the rotation keeps its full authority
+    ctx.aircraft.state.onGround = true;
+    for (let i = 0; i < 60; i++) input.update(1 / 60);
+    expect(c.pitch).toBe(1);
+  });
+
   it('touch overrides and triggers', () => {
     const { input, c, key } = setup();
     input.setAxisOverride('roll', 0.4);

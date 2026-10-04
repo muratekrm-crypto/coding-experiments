@@ -1,6 +1,9 @@
 // System-level tests of the aircraft visuals (#7) + camera (#8) systems on a fake engine context:
 // model swaps, cockpit interiors, effects pools, replay through the bus, camera requests.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// model builds are CPU-heavy: allow for a busy machine
+vi.setConfig({ testTimeout: 60000 });
 import * as THREE from 'three';
 import { EventBus } from '../core/bus.js';
 import { AIRCRAFT } from '../flight/aircraft-configs.js';
@@ -257,5 +260,32 @@ describe('ParticlePool', () => {
     expect(p.count).toBe(0);
     expect(p.mesh.visible).toBe(false);
     p.dispose();
+  });
+});
+
+describe('exterior lights', () => {
+  it('one shared, always-present landing SpotLight driven by the lights switch, gear and night', async () => {
+    const { ctx, step } = await makeSystems('b737');
+    const spots = [];
+    ctx.scene.traverse((o) => o.isSpotLight && spots.push(o));
+    expect(spots).toHaveLength(1);
+    const spot = spots[0];
+    const s = ctx.aircraft.state;
+    ctx.env = { nightFactor: 1 };
+    s.lightsOn = true;
+    step(2);
+    expect(spot.intensity).toBeGreaterThan(1000);
+    s.lightsOn = false;
+    step(2);
+    expect(spot.intensity).toBe(0);
+    s.lightsOn = true;
+    s.gearPosition = 0; // landing lights off with the gear up
+    step(2);
+    expect(spot.intensity).toBe(0);
+    // aircraft swaps keep the very same light object (no material recompiles)
+    ctx.bus.emit('aircraft:changed', { ...ctx.aircraft, id: 'c172', config: AIRCRAFT.c172 });
+    const after = [];
+    ctx.scene.traverse((o) => o.isSpotLight && after.push(o));
+    expect(after).toEqual([spot]);
   });
 });

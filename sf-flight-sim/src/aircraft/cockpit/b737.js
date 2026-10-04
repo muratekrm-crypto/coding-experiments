@@ -193,9 +193,9 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
     du(0.55, DUY, D.uv(768, 0, 256, 256)), // F/O ND
     du(0.8, DUY, D.uv(0, 256, 256, 256)), // F/O PFD
     du(0, DUY - 0.235, D.uv(256, 256, 256, 256)), // lower DU
-    facePlane([0, GS_Y - 0.075, 2.347], 1.05, 0.088, D.uv(0, 512, 1024, 88), { tilt: 0.12 }), // MCP
-    facePlane([-0.72, GS_Y - 0.075, 2.347], 0.32, 0.088, D.uv(0, 600, 256, 72), { tilt: 0.12 }), // EFIS
-    facePlane([0.72, GS_Y - 0.075, 2.347], 0.32, 0.088, D.uv(256, 600, 256, 72), { tilt: 0.12 }),
+    facePlane([0, GS_Y - 0.075, 2.347], 0.94, 0.08, D.uv(0, 512, 1024, 88), { tilt: 0.12 }), // MCP
+    facePlane([-0.67, GS_Y - 0.075, 2.347], 0.3, 0.08, D.uv(0, 600, 256, 72), { tilt: 0.12 }), // EFIS
+    facePlane([0.67, GS_Y - 0.075, 2.347], 0.3, 0.08, D.uv(256, 600, 256, 72), { tilt: 0.12 }),
   ];
   for (const sx of [-1, 1]) {
     const q = facePlane([0, 0, 0], 0.19, 0.22, D.uv(sx < 0 ? 512 : 768, 256, 256, 256), {});
@@ -265,6 +265,8 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
       instrumentData(data, vs, av.holder, liveState, dt);
       D.update(dt);
       setInteriorAmbient(built.material, ctx?.env);
+      // screens are dimmed for night flying
+      displays.material.color.setScalar(1 - 0.3 * (ctx?.env?.nightFactor ?? 0));
       const el = vs.surfaces?.elevator ?? 0;
       const ai = vs.surfaces?.aileron ?? 0;
       for (const y of yokes) {

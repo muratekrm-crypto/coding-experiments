@@ -17,6 +17,7 @@ export async function init(ctx) {
     world: ctx.world,
     getAirports: () => ctx.airports,
     getReplay: () => ctx.aircraftVisual?.replay ?? null,
+    getEnv: () => ctx.env,
   });
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
   let mode = CAMERA_MODES.includes(params.get('camera')) ? params.get('camera') : CAMERA_MODES.includes(ctx.cameraMode) ? ctx.cameraMode : 'chase';

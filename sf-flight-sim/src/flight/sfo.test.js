@@ -2,10 +2,13 @@
 // createAirportSurface + the SFO/OAK pavement data) on the shared World. The terrain is a flat stub
 // just below the pavement, so this checks runway alignment, surfaces, spawns and the scripted
 // approach without needing the browser. Skips cleanly if the airport modules are not there.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 // physics-heavy scenarios: generous timeouts (the CPU is shared with other jobs)
 vi.setConfig({ testTimeout: 60000 });
+// these scenarios are long synchronous loops: hand the event loop back to Vitest between tests
+// (on a loaded CPU its worker RPC times out when a whole file runs without a macrotask break)
+afterEach(() => new Promise((resolve) => setTimeout(resolve, 0)));
 import { World } from '../core/world.js';
 import { AIRCRAFT, createFlightSim } from './index.js';
 import { createRecordingBus } from './testing/mock-world.js';

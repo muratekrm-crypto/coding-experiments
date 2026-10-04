@@ -9,6 +9,7 @@ import {
 } from '../src/audio/analysis.js';
 import { pistonFiringHz, fanBladePassHz, fanShaftHz, JET_PROFILES, travelDelay } from '../src/audio/curves.js';
 import { SCRIPTS, createRun, createAudioTestContext, loadConfigs, loadRunways } from './audio.scripts.js';
+import { rng } from '../src/audio/buffers.js';
 
 const SR = 44100;
 
@@ -49,7 +50,8 @@ export async function renderScript(script, { configs, runways, fps = 60 } = {}) 
     fps,
     setup(ac) {
       run = createRun(script, ctx, configs, runways);
-      sys = new AudioSystem(ctx, { audioContext: ac, listen: false, synth, Utterance: FakeUtterance, now: () => ctx.time.elapsed });
+      // seeded: every random variation (loop offsets, bumps, debris, radio gaps, ATC) repeats exactly
+      sys = new AudioSystem(ctx, { audioContext: ac, listen: false, synth, Utterance: FakeUtterance, now: () => ctx.time.elapsed, random: rng(script.seed ?? 1234), seed: 77 });
       return null;
     },
     tick(_, t, dt) {
@@ -57,7 +59,7 @@ export async function renderScript(script, { configs, runways, fps = 60 } = {}) 
       sys.update(ctx.paused ? 0 : dt);
       const st = ctx.aircraft.state;
       const v = sys.view;
-      log.push({ t, rpm: st.engineRpm, thrust: st.thrust, ab: st.afterburner, gs: st.groundSpeed, agl: st.altitudeAGL, onGround: st.onGround, crashed: st.crashed, paused: ctx.paused, delay: v.interior > 0.5 ? 0 : travelDelay(v.distance) });
+      log.push({ t, rpm: st.engineRpm, thrust: st.thrust, ab: st.afterburner, gs: st.groundSpeed, agl: st.altitudeAGL, onGround: st.onGround, crashed: st.crashed, paused: ctx.paused, delay: sys.engine?.delayTarget ?? (v.interior > 0.5 ? 0 : travelDelay(v.distance)), events: sys.engine?.counters.events ?? 0 });
     },
   });
   const stats = sys.stats();
@@ -255,17 +257,21 @@ export const EXPECT = {
     A.clicks('spool-up', 4.5, 8.5, 10);
   },
   'fa18-flyby'(A) {
-    // the fan tone radiates forward: while the jet approaches it must arrive doppler-shifted UP
     // the inlet tones (buzzsaw comb at shaft orders) radiate forward: while the jet approaches
     // they must arrive doppler-shifted UP. Expected factor from the geometry ≈ 1.3–1.6 here.
-    const shaft = fanShaftHz(A.heard(5).rpm, JET_PROFILES.fighter);
-    const c = A.combScale(4.6, 5.6, shaft, 0.9, 2.2);
-    const h1 = A.combScale(4.6, 5.6, shaft, 1, 1).h; // the same comb without doppler
+    const shaft = fanShaftHz(A.heard(9).rpm, JET_PROFILES.fighter);
+    const c = A.combScale(8.6, 9.6, shaft, 0.9, 2.2);
+    const h1 = A.combScale(8.6, 9.6, shaft, 1, 1).h; // the same comb without doppler
     A.expect('doppler up while approaching (comb scale)', c.k > 1.25 && c.h > 2 * h1, c.k, `> 1.25, comb ${c.h.toFixed(2)} vs unshifted ${h1.toFixed(2)}`);
     // behind it, exhaust roar dominates and shifts down: darker sound
-    A.expect('receding sound darker (centroid ratio)', A.centroid(11.5, 13) < 0.75 * A.centroid(4.2, 5.8), A.centroid(11.5, 13) / A.centroid(4.2, 5.8), '< 0.75');
-    A.expect('pass louder than far approach (dB)', A.levelDb(8, 9.5) - A.levelDb(1, 2.5) >= 12, A.levelDb(8, 9.5) - A.levelDb(1, 2.5), '≥ 12');
-    A.clicks('approach', 4, 7, 10);
+    A.expect('receding sound darker (centroid ratio)', A.centroid(15.5, 17) < 0.75 * A.centroid(8.2, 9.8), A.centroid(15.5, 17) / A.centroid(8.2, 9.8), '< 0.75');
+    // far window: after the first sound has arrived (the delay line starts empty at render start)
+    const first = A.at(0).delay;
+    A.expect('far-approach window is after the first arrival (s)', first < 4.4, first, '< 4.4 (window starts 4.5 s)');
+    A.level('far approach (≈2 km, audible)', 4.5, 6, -60, -20);
+    const gain = A.levelDb(12, 13.5) - A.levelDb(4.5, 6);
+    A.expect('pass louder than far approach (dB)', gain >= 12 && gain <= 40, gain, '12..40');
+    A.clicks('approach', 8, 11, 10);
   },
   'fa18-cockpit'(A) {
     A.rise('afterburner rumble', 1, 3, 5.5, 8, 20, 160, 3);
@@ -280,7 +286,7 @@ export const EXPECT = {
 
   },
   'c172-taxi-grass'(A) {
-    A.rise('grass rumble/rattle vs taxiway (cockpit)', 1, 4, 5.5, 9, 20, 1000, 3);
+    A.rise('grass rumble/rattle vs taxiway (cockpit)', 1, 4, 5.5, 9, 20, 1000, 6);
     A.level('taxi', 1, 4, -45, -12);
   },
   'b737-belly'(A) {
@@ -293,7 +299,11 @@ export const EXPECT = {
     if (t0 == null) return;
     const tc = A.arrive(t0 - 0.02);
     A.rise('crash boom', tc - 1, tc - 0.1, tc, tc + 0.6, 25, 300, 8);
+    // the state stays frozen at ~50 m/s, AoA 19°, stalled, scraping (like the flight model):
+    // nothing may keep blowing / buffeting / scraping once the debris has settled
     A.expect('engine dead after crash (dB drop)', A.levelDb(tc + 4, 7.9) < A.levelDb(tc - 1, tc - 0.1) - 15, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 4, 7.9), '≥ 15');
+    A.level('silence after the debris settles (frozen state)', tc + 4.5, 7.9, -200, -60);
+    A.clicks('airflow/buffet ramp-out under the boom', tc + 2.5, 7.9, 16);
   },
   'c172-ditch'(A) {
     const t0 = A.when((e) => e.crashed);
@@ -302,11 +312,51 @@ export const EXPECT = {
     const tc = A.arrive(t0 - 0.02);
     A.rise('splash spray', tc - 1, tc - 0.1, tc, tc + 0.6, 1500, 6000, 6);
     A.expect('engine dead after ditching (dB drop)', A.levelDb(tc + 3.5, 6.9) < A.levelDb(tc - 1, tc - 0.1) - 15, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 3.5, 6.9), '≥ 15');
+    A.level('silence after the splash (frozen state)', tc + 4, 6.9, -200, -55);
+  },
+  'bridge-crash'(A) {
+    const t0 = A.when((e) => e.crashed);
+    A.expect('collision happened', t0 != null, t0, 'not null');
+    if (t0 == null) return;
+    const tc = A.arrive(t0 - 0.02);
+    // a boom (sub-bass impact), not a splash: low band rises far more than the spray band
+    const low = A.bandDb(tc, tc + 0.5, 25, 200) - A.bandDb(tc - 0.8, tc - 0.1, 25, 200);
+    const spray = A.bandDb(tc + 0.35, tc + 1.4, 2500, 6000) - A.bandDb(tc - 0.8, tc - 0.1, 2500, 6000);
+    A.expect('impact boom (25-200 Hz rise, dB)', low >= 8, low, '≥ 8');
+    A.expect('boom, not splash: low rise exceeds spray/droplet rise (dB)', low > spray + 4, `${low.toFixed(1)} vs ${spray.toFixed(1)}`, 'low > spray + 4');
   },
   'traffic-flyover'(A) {
     A.rise('airliner overhead vs far', 0.5, 1.5, 6.5, 8, 60, 3000, 6);
     A.level('airliner overhead', 6.5, 8, -24, -8);
 
+  },
+  'traffic-release'(A) {
+    // 0–4 s airliner 120 m away; 4 s: it despawns (its pooled entry now holds the helicopter 900 m
+    // away); 7 s: a departure 200 m away fades in with its visual alpha over 3 s
+    const before = A.levelDb(3, 3.9);
+    A.level('airliner 120 m away', 3, 3.9, -30, -8);
+    A.noClick('despawn release', 3.95, 4.6, [[3, 3.9]]);
+    A.clicks('despawn release', 3.9, 6, 12);
+    A.expect('release is a fade, not a cut (first 0.15 s, dB)', A.levelDb(4.0, 4.15) > before - 6, A.levelDb(4.0, 4.15) - before, '> -6');
+    A.expect('released within ~1 s (dB)', A.levelDb(5.2, 6.8) < before - 15, A.levelDb(5.2, 6.8) - before, '< -15');
+    A.expect('no jump to the pooled entry\'s next aircraft (4.0–4.5 s ≤ before)', A.levelDb(4.0, 4.5) <= before + 0.5, A.levelDb(4.0, 4.5) - before, '≤ +0.5');
+    A.clicks('departure fade-in', 6.9, 9, 12);
+    const early = A.levelDb(7.05, 7.5);
+    const late = A.levelDb(10.5, 12.5);
+    A.expect('departure fades in with the visuals (dB, early vs full)', early < late - 8, early - late, '< -8');
+  },
+  'c172-grass-landing'(A, r, P) {
+    const td = r.run.td;
+    A.expect('touchdown happened', td != null, td, 'not null');
+    if (td == null || !P) return;
+    const ta = A.arrive(td);
+    A.rise('touchdown thud', ta - 1, ta - 0.2, ta, ta + 0.25, 30, 160, 4);
+    // P = the identical landing on pavement: the upper squeal band (2.8–4 kHz, above the turf
+    // swish/rattle that starts rolling on grass) jumps on pavement only
+    const sq = (X) => X.bandDb(ta, ta + 0.2, 2800, 4000) - X.bandDb(ta - 1, ta - 0.2, 2800, 4000);
+    A.expect('pavement twin: tyre squeal (2.8–4 kHz rise, dB)', sq(P) >= 3, sq(P), '≥ 3');
+    A.expect('grass: no tyre squeal (rise vs pavement twin, dB)', sq(A) < sq(P) - 5, `${sq(A).toFixed(1)} vs ${sq(P).toFixed(1)}`, 'grass < pavement − 5');
+    A.expect('grass: thud as strong as on pavement (30–160 Hz, dB)', A.bandDb(ta, ta + 0.25, 30, 160) > P.bandDb(ta, ta + 0.25, 30, 160) - 3, A.bandDb(ta, ta + 0.25, 30, 160) - P.bandDb(ta, ta + 0.25, 30, 160), '> −3');
   },
   replay(A) {
     // recorded: 0–4 s near idle (ATC keys the radio at 2.5 s), 4–8.5 s full power. The replay starts
@@ -327,6 +377,12 @@ export const EXPECT = {
     A.noClick('cut cockpit→flyby', 7.95, 8.4, [[6.5, 7.9], [8.5, 9.5]]);
     A.noClick('cut flyby→chase', 9.95, 10.4, [[8.5, 9.9], [10.5, 11.5]]);
     A.expect('cockpit darker than chase (centroid)', A.centroid(6.3, 7.8) < A.centroid(4.6, 5.8), Math.round(A.centroid(6.3, 7.8)) + ' vs ' + Math.round(A.centroid(4.6, 5.8)), 'cockpit < chase');
+    // cockpit → flyby (≈ 400 m: the delay line jumps to ~1.2 s): what plays out of the delay line
+    // right after the cut was emitted while the camera was inside, but the hull muffling is a
+    // listener effect (after the delay line) — it must not replay muffled
+    const stale = A.centroid(8.1, 8.9);
+    const fresh = A.centroid(9.3, 9.9);
+    A.expect('cut to a distant view: no muffled cockpit replay (centroid stale/fresh)', stale > 0.7 * fresh, (stale / fresh).toFixed(2), '> 0.7');
   },
 };
 
@@ -418,8 +474,10 @@ export async function runChecks(ids, { spectrograms = true, onProgress } = {}) {
     onProgress?.(script);
     const r = await renderScript(script, { configs, runways });
     const A = analyzer(r);
+    // comparison variant (same script with a few fields overridden), e.g. pavement vs grass
+    const twin = script.twin ? analyzer(await renderScript({ ...script, ...script.twin }, { configs, runways })) : null;
     try {
-      EXPECT[script.id]?.(A, r);
+      EXPECT[script.id]?.(A, r, twin);
     } catch (err) {
       A.checks.push({ name: 'check code', pass: false, value: String(err), expect: 'no exception' });
     }

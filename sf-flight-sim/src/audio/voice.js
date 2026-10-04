@@ -114,7 +114,7 @@ export class Voice {
   }
 
   /** Looping buffer source started at a random offset (decorrelates voices sharing a buffer). */
-  loop(buffer, dest, rate = 1, offset = Math.random() * buffer.duration) {
+  loop(buffer, dest, rate = 1, offset = this.engine.random() * buffer.duration) {
     const s = this.ac.createBufferSource();
     s.buffer = buffer;
     s.loop = true;

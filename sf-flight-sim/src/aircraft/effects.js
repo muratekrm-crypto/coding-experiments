@@ -170,7 +170,7 @@ export class Effects {
     this.group = new THREE.Group();
     this.group.name = 'aircraft-effects';
     this.smoke = new ParticlePool({ max: 4000, additive: false, ctx, name: 'fx-smoke' });
-    this.glow = new ParticlePool({ max: 800, additive: true, ctx, name: 'fx-glow' });
+    this.glow = new ParticlePool({ max: 1200, additive: true, ctx, name: 'fx-glow' });
     this.debris = new Debris(ctx);
     this.group.add(this.smoke.mesh, this.glow.mesh, this.debris.mesh);
     this.model = null;
@@ -265,8 +265,9 @@ export class Effects {
       }
       if (speed > 45) this.debris.spawn(p, velocity, 2 * sc, this.model?.debrisColors ?? ['#dddddd']);
       for (let i = 0; i < 25; i++) {
+        // big mist puffs start high enough that the water plane doesn't slice them flat
         this.smoke.emit(
-          p.x + rand(-4, 4) * sc, Math.max(p.y, 0) + rand(0.5, 3), p.z + rand(-4, 4) * sc,
+          p.x + rand(-4, 4) * sc, Math.max(p.y, 0) + rand(0.5, 3) + 3.5 * sc, p.z + rand(-4, 4) * sc,
           rand(-2, 2) + velocity.x * 0.1, rand(0.5, 2.5), rand(-2, 2) + velocity.z * 0.1,
           rand(3, 6), 3 * sc, 12 * sc, 0.93, 0.95, 0.98, 0.45, 0.9, 0.2, rand(-0.2, 0.2), 0.08, 0,
         );
@@ -285,23 +286,27 @@ export class Effects {
         0.35, -9.8, 0, 0, 1,
       );
     }
-    // fireball
-    for (let i = 0; i < 46; i++) {
-      _v.set(rand(-1, 1), rand(-0.1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(4, 16) * Math.sqrt(sc));
+    // fireball: many smaller, varied flame puffs (a few big ones overlapping saturate to a white
+    // ball), smeared along the wreck's path
+    const vl = Math.max(velocity.length(), 1);
+    for (let i = 0; i < 64; i++) {
+      _v.set(rand(-1, 1), rand(-0.1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(6, 20) * Math.sqrt(sc));
+      const along = rand(0, 3) * sc;
       this.glow.emit(
-        p.x + rand(-1, 1) * sc, p.y + rand(0.3, 1.8) * sc, p.z + rand(-1, 1) * sc,
+        p.x + rand(-1, 1) * sc + (velocity.x / vl) * along, p.y + rand(0.2, 1.6) * sc, p.z + rand(-1, 1) * sc + (velocity.z / vl) * along,
         _v.x + velocity.x * 0.25, _v.y + 3, _v.z + velocity.z * 0.25,
-        rand(0.7, 2.0), rand(1.2, 2.2) * sc, rand(5, 9) * sc,
-        1.0, 0.62, 0.26, 0.42,
-        1.5, 5, rand(-1, 1), 0.04, 1,
+        rand(0.6, 1.8), rand(0.8, 1.6) * sc, rand(3.5, 6.5) * sc,
+        1.0, rand(0.4, 0.68), rand(0.1, 0.28), 0.27,
+        1.6, 6, rand(-1.5, 1.5), 0.04, 1,
       );
     }
     for (let i = 0; i < 50; i++) {
+      const k = rand(0.14, 0.24); // sooty grey-brown, lit by the scene light in the shader
       this.smoke.emit(
         p.x + rand(-2, 2) * sc, p.y + rand(0.5, 2.5) * sc, p.z + rand(-2, 2) * sc,
-        rand(-5, 5) + velocity.x * 0.15, rand(3, 8), rand(-5, 5) + velocity.z * 0.15,
-        rand(4, 9), rand(2.5, 4) * sc, rand(12, 20) * sc,
-        0.08, 0.072, 0.066, 0.85,
+        rand(-5, 5) + velocity.x * 0.15, rand(4, 9), rand(-5, 5) + velocity.z * 0.15,
+        rand(4, 8), rand(2, 3.5) * sc, rand(9, 15) * sc,
+        k, k * 0.93, k * 0.86, 0.6,
         0.9, 2.5, rand(-0.3, 0.3), 0.12, 0,
       );
     }
@@ -331,6 +336,9 @@ export class Effects {
     // smoke tint: sunlit by day, dim blue-grey by night
     const L = 1 - 0.86 * night;
     this.smoke.uniforms.uLight.value.setRGB(L * 1.0, L * 0.99, L * 0.97 + 0.03 * night);
+    const vh = this.ctx.renderer?.domElement?.height || 1080;
+    this.smoke.uniforms.uViewH.value = vh;
+    this.glow.uniforms.uViewH.value = vh;
     if (dt > 0 && vs && pose) {
       this.time += dt;
       this.emitContinuous(dt, vs, pose, velocity);
@@ -362,16 +370,18 @@ export class Effects {
           this.smoke.emit(c.pos.x + rand(-3, 3) * sc, 0.5, c.pos.z + rand(-3, 3) * sc, rand(-1, 1), rand(0.3, 1.5), rand(-1, 1), rand(3, 5), 2 * sc, 7 * sc, 0.92, 0.94, 0.97, 0.35, 0.8, 0.3, 0, 0.1, 0);
         }
       } else {
-        const smokeRate = 7 * Math.max(0.15, 1 - c.t / 120);
+        // a rising, drifting column (narrow at the base, spreading with height)
+        const smokeRate = 9 * Math.max(0.15, 1 - c.t / 120);
         let n = smokeRate * dt + Math.random();
         while (n >= 1) {
           n--;
+          const k = rand(0.12, 0.22);
           this.smoke.emit(
-            c.pos.x + rand(-1.5, 1.5) * sc, c.pos.y + rand(0, 1) * sc, c.pos.z + rand(-1.5, 1.5) * sc,
-            rand(-0.8, 0.8) + 2.5, rand(3, 6), rand(-0.8, 0.8) + 1.0,
-            rand(9, 15), rand(2, 3.5) * sc, rand(18, 32) * sc,
-            0.06, 0.058, 0.055, 0.72,
-            0.25, 1.2, rand(-0.2, 0.2), 0.06, 0,
+            c.pos.x + rand(-1.2, 1.2) * sc, c.pos.y + rand(0, 1) * sc, c.pos.z + rand(-1.2, 1.2) * sc,
+            rand(-0.6, 0.6) + 2.5, rand(5, 8), rand(-0.6, 0.6) + 1.0,
+            rand(10, 16), rand(1.5, 2.5) * sc, rand(12, 22) * sc,
+            k, k * 0.95, k * 0.9, 0.5,
+            0.12, 1.0, rand(-0.2, 0.2), 0.06, 0,
           );
         }
         if (c.t < 50) {
@@ -396,7 +406,7 @@ export class Effects {
       this.lowestPoint(pose, this.lowest);
       const water = vs.groundType === 'water';
       const gs = velocity.length();
-      const n = Math.min(14, Math.round(gs / 4) + 3);
+      const n = Math.min(22, Math.round(gs / 3) + 4);
       for (let i = 0; i < n; i++) {
         if (water) {
           this.smoke.emit(this.lowest.x, Math.max(this.lowest.y, 0) + 0.1, this.lowest.z, velocity.x * 0.5 + rand(-3, 3), rand(2, 7), velocity.z * 0.5 + rand(-3, 3), rand(0.6, 1.3), 0.3 * sc, 2.2 * sc, 0.95, 0.97, 1, 0.55, 0.8, -9.8, 0, 0.05, 0);
@@ -404,8 +414,8 @@ export class Effects {
           this.glow.emit(
             this.lowest.x + rand(-0.3, 0.3), this.lowest.y + 0.05, this.lowest.z + rand(-0.3, 0.3),
             velocity.x * rand(0.4, 0.8) + rand(-4, 4), rand(1, 6), velocity.z * rand(0.4, 0.8) + rand(-4, 4),
-            rand(0.25, 0.6), rand(0.14, 0.26), 0.04,
-            1.0, 0.75, 0.38, 1.0,
+            rand(0.25, 0.7), rand(0.22, 0.42) * Math.sqrt(this.scale), 0.06,
+            1.0, rand(0.65, 0.85), rand(0.3, 0.45), 1.0,
             0.6, -9.8, 0, 0, 1,
           );
         }
@@ -473,10 +483,11 @@ export class Effects {
         continue;
       }
       this.toWorld(ex[i], pose, _w);
-      // thin behind the engines, spreading slowly; fades in ~50 m behind the aircraft
-      tr.step(_w, 3, (x, y, z) => {
-        this.smoke.emit(x, y, z, rand(-0.15, 0.15), rand(-0.05, 0.05), rand(-0.15, 0.15), rand(7, 10), 0.5, rand(5, 8), 0.98, 0.99, 1.0, 0.5 * kc, 0.05, 0, 0, 0.03, 0);
-      }, 120);
+      // thin behind the engines, spreading slowly; the long fade-in leaves the real gap of clear
+      // air (~100 m) between the engines and where the trail condenses
+      tr.step(_w, 2.2, (x, y, z) => {
+        this.smoke.emit(x, y, z, rand(-0.12, 0.12), rand(-0.04, 0.04), rand(-0.12, 0.12), rand(8, 11), 0.6, rand(4, 6), 0.98, 0.99, 1.0, 0.42 * kc, 0.04, 0, 0, 0.09, 0);
+      }, 160);
     }
   }
 

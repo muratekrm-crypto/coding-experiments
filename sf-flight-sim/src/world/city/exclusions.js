@@ -1,12 +1,17 @@
 // Footprint exclusions: Overture buildings under hero models (landmarks, airport terminals) are
-// skipped. The exclusion modules are owned by other agents and may appear late, so loading is
-// defensive: import.meta.glob (works in builds) + a runtime dynamic import fallback (dev server,
-// files created after it started), re-checked by the city system until something is found.
+// skipped. The exclusion modules are owned by other agents, so loading is defensive: LITERAL
+// dynamic imports (bundled by Vite in dev, in builds and in Vitest; resolved natively by Node),
+// each isolated so a broken module only disables its own entries, plus a dev-only cache-busting
+// runtime import for modules that failed when the dev server first served them.
+// (An optional-chained `import.meta.glob?.()` is never transformed by Vite: builds had no exclusions.)
 import { pointInPolygon } from './spatial.js';
 import { latLonToLocal } from '../../core/geo.js';
 
-// Resolved at build time; empty when the files don't exist yet (stale in a long-running dev server).
-const GLOBBED = import.meta.glob?.(['../landmarks/exclusions.js', '../airports/exclusions.js', '../airports/flatten.js']) ?? {};
+const IMPORTERS = {
+  '../landmarks/exclusions.js': () => import('../landmarks/exclusions.js'),
+  '../airports/exclusions.js': () => import('../airports/exclusions.js'),
+  '../airports/flatten.js': () => import('../airports/flatten.js'),
+};
 
 const SOURCES = [
   { path: '../landmarks/exclusions.js', names: ['LANDMARK_EXCLUSIONS', 'EXCLUSIONS', 'default'] },
@@ -14,16 +19,11 @@ const SOURCES = [
 ];
 
 async function importOne(path) {
-  const g = GLOBBED[path];
-  if (g) {
-    try {
-      return await g();
-    } catch {
-      /* fall through to the runtime import */
-    }
+  try {
+    return await IMPORTERS[path]();
+  } catch {
+    /* fall through to the dev runtime import */
   }
-  // Dev fallback: ask the dev server directly (a 404 rejects quickly). In builds the file is either
-  // bundled through the glob above or genuinely absent.
   if (import.meta.env?.DEV) {
     try {
       const url = new URL(path, import.meta.url).href;
