@@ -567,7 +567,7 @@ F["1943-10"] = { shots: [
     ] },
 
   { s: "naval", d: 11, trans: "dissolve",
-    p: { ships: 3, types: ["small", "small", "small"], little: true, skyMode: "night", moon: true },
+    p: { ships: 3, types: ["small", "small", "small"], little: true, shore: false, skyMode: "night", moon: true },
     cap: { en: "THE ØRESUND · OCTOBER 1943", tr: "ÖRESUND BOĞAZI · EKİM 1943" },
     sub: [
       [0.04, { en: "Warned by a German diplomat, Denmark’s Jews go into hiding before the round-up of 1–2 October.",

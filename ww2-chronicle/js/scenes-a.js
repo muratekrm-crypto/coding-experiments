@@ -4650,7 +4650,7 @@
     var n = inum(p.ships, convoy ? 12 : (little ? 11 : Math.max(types.length, 3)), 1, 24);
     var P = scheme(p, env, ice ? 'day' : 'day');
     var night = P.night || P.mode === 'red';
-    var pl = { P: P, sd: sd, convoy: convoy, little: little, ice: ice, night: night, moon: flag01(p.moon, night && P.mode === 'night'),
+    var pl = { P: P, sd: sd, convoy: convoy, little: little, shore: p.shore !== false, ice: ice, night: night, moon: flag01(p.moon, night && P.mode === 'night'),
       flash: flag01(p.flash, false), hor: 292, dir: R() < 0.5 ? 1 : -1, ships: [], types: types };
     var sink = p.sink;
     pl.sinkIdx = inum(p.sinkIdx, 0, 0, n - 1);
@@ -4715,7 +4715,7 @@
     g.save(); plx(g, cam, 0.03); drawSkyLayer(g, C.navSky); g.restore();
     drawDeck(g, cam, C.navDeck, tm);
     /* Dunkirk: the burning shore on the horizon under its pall of smoke */
-    if (pl.little) navalShore(g, env, pl, cam, tm, tq);
+    if (pl.little && pl.shore) navalShore(g, env, pl, cam, tm, tq);
     /* star shells hang over a night action */
     if (pl.flash && pl.night) {
       g.save(); plx(g, cam, 0.15);
