@@ -81,31 +81,33 @@ API keys are additionally limited by their scopes.
 
 ## Issue
 
-| Scenario                                 | Action     | owner | admin | member | guest | viewer | non-member |
-| ---------------------------------------- | ---------- | :---: | :---: | :----: | :---: | :----: | :--------: |
-| issue in public team                     | read       |  ✅   |  ✅   |   ✅   |  ❌   |   ✅   |     ❌     |
-| issue in private team, not a team member | read       |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
-| create issue in public team              | create     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
-| create issue as a team member            | create     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
-| edit issue in public team                | update     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
-| delete issue, not creator                | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
-| delete own issue (team member)           | delete     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
-| no administer action on issues           | administer |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
+| Scenario                                                                           | Action     | owner | admin | member | guest | viewer | non-member |
+| ---------------------------------------------------------------------------------- | ---------- | :---: | :---: | :----: | :---: | :----: | :--------: |
+| issue in public team                                                               | read       |  ✅   |  ✅   |   ✅   |  ❌   |   ✅   |     ❌     |
+| issue in private team, not a team member                                           | read       |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| create issue in public team                                                        | create     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| create issue as a team member                                                      | create     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
+| edit issue in public team                                                          | update     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| delete issue, not creator                                                          | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| delete own issue (team member)                                                     | delete     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
+| delete own issue in an archived team, as its lead (read-only: administrators only) | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| no administer action on issues                                                     | administer |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
 
 ## Document
 
-| Scenario                                             | Action     | owner | admin | member | guest | viewer | non-member |
-| ---------------------------------------------------- | ---------- | :---: | :---: | :----: | :---: | :----: | :--------: |
-| document in public space                             | read       |  ✅   |  ✅   |   ✅   |  ❌   |   ✅   |     ❌     |
-| document in private space, space member              | read       |  ✅   |  ✅   |   ✅   |  ✅   |   ✅   |     ❌     |
-| create in public space                               | create     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
-| edit in public space                                 | update     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
-| delete, not creator                                  | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
-| administer space                                     | administer |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
-| create a page in a private space the user belongs to | create     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
-| edit a page in an archived space                     | update     |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
-| delete own page                                      | delete     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
-| delete someone else's page                           | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| Scenario                                                                              | Action     | owner | admin | member | guest | viewer | non-member |
+| ------------------------------------------------------------------------------------- | ---------- | :---: | :---: | :----: | :---: | :----: | :--------: |
+| document in public space                                                              | read       |  ✅   |  ✅   |   ✅   |  ❌   |   ✅   |     ❌     |
+| document in private space, space member                                               | read       |  ✅   |  ✅   |   ✅   |  ✅   |   ✅   |     ❌     |
+| create in public space                                                                | create     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| edit in public space                                                                  | update     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| delete, not creator                                                                   | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| administer space                                                                      | administer |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| create a page in a private space the user belongs to                                  | create     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
+| edit a page in an archived space                                                      | update     |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
+| delete own page                                                                       | delete     |  ✅   |  ✅   |   ✅   |  ✅   |   ❌   |     ❌     |
+| delete someone else's page                                                            | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| delete own page in an archived space, as space admin (read-only: administrators only) | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
 
 ## Channel
 
@@ -279,4 +281,5 @@ API keys are additionally limited by their scopes.
   chat. They read what members can read (public teams, spaces and channels, org-wide projects), may
   join public teams, spaces and channels, and may create, share and manage their **own** dashboards
   and saved views. Other members’ email addresses are hidden from them in the member directory.
-- Archived teams/spaces/channels are read-only for everyone; managers can unarchive.
+- Archived teams/spaces/channels are read-only for everyone; managers can unarchive. Owners and
+  admins can still delete issues and pages in them (moderation).

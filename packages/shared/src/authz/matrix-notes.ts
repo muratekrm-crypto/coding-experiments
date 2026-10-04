@@ -117,7 +117,10 @@ export const AUTHZ_NOTES: readonly AuthzNote[] = [
     ],
   },
   {
-    text: ['- Archived teams/spaces/channels are read-only for everyone; managers can unarchive.'],
+    text: [
+      '- Archived teams/spaces/channels are read-only for everyone; managers can unarchive. Owners and',
+      '  admins can still delete issues and pages in them (moderation).',
+    ],
     claims: [
       [
         'owner',
@@ -142,6 +145,24 @@ export const AUTHZ_NOTES: readonly AuthzNote[] = [
         'comment',
         { kind: 'channel', channel: { ...channel('public', true), archived: true } },
         false,
+      ],
+      [
+        'admin',
+        'delete',
+        { ...publicTeamIssue, team: { ...publicTeamIssue.team, archived: true } },
+        true,
+      ],
+      [
+        'member',
+        'delete',
+        { ...publicTeamIssue, team: { visibility: 'public', teamRole: 'lead', archived: true } },
+        false,
+      ],
+      [
+        'admin',
+        'delete',
+        { kind: 'document', space: { ...space('public'), archived: true }, isCreator: false },
+        true,
       ],
     ],
   },
