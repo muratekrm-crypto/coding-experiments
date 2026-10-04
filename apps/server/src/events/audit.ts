@@ -61,6 +61,11 @@ export type AuditAction =
   | 'automation.deleted'
   | 'project.deleted'
   | 'channel.archived'
+  | 'channel.unarchived'
+  | 'channel.member_added'
+  | 'channel.member_removed'
+  | 'channel.member_role_changed'
+  | 'message.moderated'
   | 'document.deleted';
 
 export interface AuditInput {
