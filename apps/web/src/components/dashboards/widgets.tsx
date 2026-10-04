@@ -86,7 +86,7 @@ function IssueCountWidget({ config }: { config: ConfigOf<'issue_count'> }) {
     <p className="flex items-baseline gap-2">
       <span className="text-4xl font-semibold text-fg">{total.toLocaleString()}</span>
       <span className="text-sm text-fg-muted">
-        {t('dashboards.widget.total', { count: total })}
+        {t('dashboards.widget.issuesUnit', { count: total })}
       </span>
     </p>
   );

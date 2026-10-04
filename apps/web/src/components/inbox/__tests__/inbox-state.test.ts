@@ -27,7 +27,10 @@ describe('inbox keyboard focus (j/k)', () => {
       s,
     );
     expect(s.focusedId).toBe('c');
-    s = run(Array.from({ length: 5 }, () => ({ type: 'move', delta: -1 }) as const), s);
+    s = run(
+      Array.from({ length: 5 }, () => ({ type: 'move', delta: -1 }) as const),
+      s,
+    );
     expect(s.focusedId).toBe('a');
   });
 
@@ -51,19 +54,28 @@ describe('inbox keyboard focus (j/k)', () => {
 
 describe('inbox list changes (sync)', () => {
   it('moves focus to the row that took the removed row’s place', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b', 'c'] }, { type: 'focus', id: 'b' }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b', 'c'] },
+      { type: 'focus', id: 'b' },
+    ]);
     s = run([{ type: 'sync', ids: ['a', 'c'] }], s);
     expect(s.focusedId).toBe('c');
   });
 
   it('falls back to the new last row when the last row is removed', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b', 'c'] }, { type: 'focus', id: 'c' }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b', 'c'] },
+      { type: 'focus', id: 'c' },
+    ]);
     s = run([{ type: 'sync', ids: ['a', 'b'] }], s);
     expect(s.focusedId).toBe('b');
   });
 
   it('keeps focus on the same row when new items arrive on top', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b'] }, { type: 'focus', id: 'b' }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b'] },
+      { type: 'focus', id: 'b' },
+    ]);
     s = run([{ type: 'sync', ids: ['new', 'a', 'b'] }], s);
     expect(s.focusedId).toBe('b');
   });
@@ -87,7 +99,10 @@ describe('inbox list changes (sync)', () => {
   });
 
   it('empties focus when everything is gone', () => {
-    let s = run([{ type: 'sync', ids: ['a'] }, { type: 'focus', id: 'a' }]);
+    let s = run([
+      { type: 'sync', ids: ['a'] },
+      { type: 'focus', id: 'a' },
+    ]);
     s = run([{ type: 'sync', ids: [] }], s);
     expect(s.focusedId).toBeNull();
   });
@@ -95,7 +110,10 @@ describe('inbox list changes (sync)', () => {
 
 describe('inbox selection (x, shift-click, select all)', () => {
   it('x toggles the focused row', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b'] }, { type: 'move', delta: 1 }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b'] },
+      { type: 'move', delta: 1 },
+    ]);
     s = run([{ type: 'toggle' }], s);
     expect(s.selected).toEqual(['a']);
     s = run([{ type: 'toggle' }], s);
@@ -120,7 +138,10 @@ describe('inbox selection (x, shift-click, select all)', () => {
   });
 
   it('range without an anchor selects just that row', () => {
-    const s = run([{ type: 'sync', ids: ['a', 'b'] }, { type: 'selectRange', id: 'b' }]);
+    const s = run([
+      { type: 'sync', ids: ['a', 'b'] },
+      { type: 'selectRange', id: 'b' },
+    ]);
     expect(s.selected).toEqual(['b']);
   });
 
@@ -137,15 +158,27 @@ describe('inbox selection (x, shift-click, select all)', () => {
   });
 
   it('e/u act on the selection (list order) or else the focused row', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b', 'c'] }, { type: 'focus', id: 'b' }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b', 'c'] },
+      { type: 'focus', id: 'b' },
+    ]);
     expect(actionTargets(s)).toEqual(['b']);
-    s = run([{ type: 'toggle', id: 'c' }, { type: 'toggle', id: 'a' }], s);
+    s = run(
+      [
+        { type: 'toggle', id: 'c' },
+        { type: 'toggle', id: 'a' },
+      ],
+      s,
+    );
     expect(actionTargets(s)).toEqual(['a', 'c']);
     expect(actionTargets(synced(['a']))).toEqual([]);
   });
 
   it('open focuses and opens; close keeps focus', () => {
-    let s = run([{ type: 'sync', ids: ['a', 'b'] }, { type: 'open', id: 'b' }]);
+    let s = run([
+      { type: 'sync', ids: ['a', 'b'] },
+      { type: 'open', id: 'b' },
+    ]);
     expect(s).toMatchObject({ focusedId: 'b', openId: 'b' });
     s = run([{ type: 'close' }], s);
     expect(s).toMatchObject({ focusedId: 'b', openId: null });
@@ -154,7 +187,9 @@ describe('inbox selection (x, shift-click, select all)', () => {
 
 describe('inbox URL filters', () => {
   it('parses filter, types and grouping with safe defaults', () => {
-    expect(parseInboxParams(new URLSearchParams('filter=unread&type=mention,assignment&grouped=1'))).toEqual({
+    expect(
+      parseInboxParams(new URLSearchParams('filter=unread&type=mention,assignment&grouped=1')),
+    ).toEqual({
       filter: 'unread',
       types: ['assignment', 'mention'],
       grouped: true,

@@ -80,8 +80,17 @@ export function InboxView() {
     document.title = `${count ? t('inbox.documentTitle', { count }) : t('inbox.title')} · ${t('common.appName')}`;
   }, [count, t]);
 
-  const setParams = (next: Partial<NotificationListParams>) =>
-    router.replace(`${pathname}${inboxQueryString({ ...params, ...next })}`, { scroll: false });
+  // Filters requested but maybe not yet reflected in the URL (router.replace is async), so
+  // quick successive changes build on each other instead of on a stale URL.
+  const requested = useRef(params);
+  useEffect(() => {
+    requested.current = params;
+  }, [params]);
+  const setParams = (next: Partial<NotificationListParams>) => {
+    const merged = { ...requested.current, ...next };
+    requested.current = merged;
+    router.replace(`${pathname}${inboxQueryString(merged)}`, { scroll: false });
+  };
 
   const markAllRead = () =>
     mutation.mutate(

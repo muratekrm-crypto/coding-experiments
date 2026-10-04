@@ -142,7 +142,7 @@ export function NotificationRow({
           </span>
         ) : null}
       </Link>
-      <div className="flex shrink-0 items-center">
+      <div className="flex shrink-0 flex-col items-center sm:flex-row">
         <IconButton
           size="icon-sm"
           tabIndex={tab}

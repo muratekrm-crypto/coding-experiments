@@ -27,9 +27,8 @@ vi.mock('@/lib/api/client', () => ({
 }));
 vi.mock('@/lib/org/org-provider', () => ({ useOrgId: () => ORG_ID }));
 
-const { groupHits, normalizeQuery, queryProblem, safeAppPath, useSearchResults } = await import(
-  '@/lib/api/search'
-);
+const { groupHits, normalizeQuery, queryProblem, safeAppPath, useSearchResults } =
+  await import('@/lib/api/search');
 const { parseSearchUrl, searchQueryString } = await import('../search-url');
 const { useDebouncedValue } = await import('../use-debounced-value');
 

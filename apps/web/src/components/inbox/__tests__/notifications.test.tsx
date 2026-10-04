@@ -78,9 +78,9 @@ describe('insertNotification (realtime arrivals)', () => {
   it('skips lists the notification does not belong to', () => {
     const data = pages([notif()]);
     expect(insertNotification(data, notif(), { ...ALL, filter: 'archived' })).toBe(data);
-    expect(insertNotification(data, notif({ type: 'comment' }), { ...ALL, types: ['mention'] })).toBe(
-      data,
-    );
+    expect(
+      insertNotification(data, notif({ type: 'comment' }), { ...ALL, types: ['mention'] }),
+    ).toBe(data);
   });
 
   it('replaces the group representative and bumps group counts in grouped lists', () => {
@@ -155,9 +155,9 @@ describe('applyRealtimeEvent', () => {
     const fresh = notif();
     applyRealtimeEvent(qc, ORG, event('notification.created', fresh));
     expect(ids(qc.getQueryData(notificationKeys.list(ORG, ALL))!)).toEqual([fresh.id, a.id]);
-    expect(ids(qc.getQueryData(notificationKeys.list(ORG, { ...ALL, filter: 'archived' }))!)).toEqual(
-      [],
-    );
+    expect(
+      ids(qc.getQueryData(notificationKeys.list(ORG, { ...ALL, filter: 'archived' }))!),
+    ).toEqual([]);
   });
 
   it('ignores events of other organizations', () => {

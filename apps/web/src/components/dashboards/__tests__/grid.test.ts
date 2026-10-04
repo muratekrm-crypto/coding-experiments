@@ -150,21 +150,29 @@ describe('resizing', () => {
     const items = [item('a', 6, 0, 4, 2)];
     expect(resizeBy(items, 'a', -5, -5)).toEqual(items.map((i) => ({ ...i, w: 2, h: 2 })));
     expect(pos(resizeBy(items, 'a', 5, 0), 'a')).toEqual([6, 0, 6, 2]);
-    expect(resizeBy(resizeTo(items, 'a', 6, 2), 'a', 1, 0)).toEqual(
-      resizeTo(items, 'a', 6, 2),
-    );
+    expect(resizeBy(resizeTo(items, 'a', 6, 2), 'a', 1, 0)).toEqual(resizeTo(items, 'a', 6, 2));
     expect(pos(resizeTo(items, 'a', 4, 99), 'a')).toEqual([6, 0, 4, GRID_MAX_H]);
   });
 });
 
 describe('adding', () => {
-  it('appends at the bottom-left and lifts into free space', () => {
-    const items = [item('a', 0, 0, 6, 3)];
-    const out = appendItem(items, item('n', 0, 0, 6, 2));
-    expect(pos(out, 'n')).toEqual([0, 3, 6, 2]);
-    const wide = appendItem([item('a', 0, 0, 4, 3), item('b', 8, 0, 4, 1)], item('n', 0, 0, 4, 2));
-    expect(pos(wide, 'n')).toEqual([0, 3, 4, 2]);
-    expect(bottom(wide)).toBe(5);
+  it('places new widgets at the first free spot that fits', () => {
+    const out = appendItem([item('a', 0, 0, 6, 3)], item('n', 0, 0, 6, 2));
+    expect(pos(out, 'n')).toEqual([6, 0, 6, 2]);
+    const gap = appendItem([item('a', 0, 0, 4, 3), item('b', 8, 0, 4, 1)], item('n', 0, 0, 4, 2));
+    expect(pos(gap, 'n')).toEqual([4, 0, 4, 2]);
+    const tooNarrow = appendItem(
+      [item('a', 0, 0, 4, 3), item('b', 8, 0, 4, 1)],
+      item('n', 0, 0, 6, 2),
+    );
+    expect(pos(tooNarrow, 'n')).toEqual([4, 1, 6, 2]);
+  });
+
+  it('goes below everything when the grid is full width', () => {
+    const out = appendItem([item('a', 0, 0, 12, 2)], item('n', 5, 9, 4, 2));
+    expect(pos(out, 'n')).toEqual([0, 2, 4, 2]);
+    expect(bottom(out)).toBe(4);
+    expect(isValidLayout(out)).toBe(true);
   });
 });
 
@@ -200,7 +208,11 @@ describe('invariants (randomized, seeded)', () => {
   });
 
   it('reading order sorts by row, then column', () => {
-    const ordered = readingOrder([item('c', 6, 2, 2, 2), item('b', 4, 0, 2, 2), item('a', 0, 0, 2, 2)]);
+    const ordered = readingOrder([
+      item('c', 6, 2, 2, 2),
+      item('b', 4, 0, 2, 2),
+      item('a', 0, 0, 2, 2),
+    ]);
     expect(ordered.map((i) => i.id)).toEqual(['a', 'b', 'c']);
   });
 });

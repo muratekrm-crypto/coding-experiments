@@ -230,7 +230,7 @@ export function DashboardGrid({
                   </>
                 ) : null}
               </header>
-              <div className="min-h-0 flex-1 overflow-auto p-3">
+              <div className={cn('min-h-0 flex-1 overflow-auto p-3', editing && 'pb-8')}>
                 <WidgetBody widget={w} />
               </div>
               {editing ? (

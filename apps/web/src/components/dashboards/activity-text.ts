@@ -39,3 +39,35 @@ export function activityHref(slug: string, a: Activity): string | null {
   if (a.entityType === 'document') return orgUrl(slug, orgRoutes.doc(a.entityId));
   return null;
 }
+
+const FIELD_NAMES = [
+  'title',
+  'description',
+  'stateId',
+  'assigneeId',
+  'priority',
+  'labelIds',
+  'projectId',
+  'milestoneId',
+  'parentId',
+  'dueDate',
+  'startDate',
+  'estimate',
+  'teamId',
+  'name',
+  'status',
+  'health',
+  'leadId',
+  'targetDate',
+] as const;
+
+/** Changed field names in words ("status, assignee"); unknown fields are shown as-is. */
+export function fieldList(t: T, fields: readonly string[]): string {
+  return fields
+    .map((f) =>
+      (FIELD_NAMES as readonly string[]).includes(f)
+        ? t(`dashboards.activity.fieldNames.${f as (typeof FIELD_NAMES)[number]}`)
+        : f,
+    )
+    .join(', ');
+}

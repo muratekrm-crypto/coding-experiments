@@ -85,16 +85,22 @@ export function SearchView() {
     if (url.q !== debounced) setText(url.q);
   }
 
+  // Latest requested URL state (router.replace is async): quick successive filter changes
+  // build on each other instead of on a stale URL.
+  const requested = useRef(url);
+  useEffect(() => {
+    requested.current = url;
+  }, [url]);
   const replaceUrl = (next: Partial<SearchUrlState>) => {
-    const qs = searchQueryString({ ...url, ...next });
-    router.replace(`${pathname}${qs}`, { scroll: false });
+    const merged = { ...requested.current, ...next };
+    requested.current = merged;
+    router.replace(`${pathname}${searchQueryString(merged)}`, { scroll: false });
   };
 
   // Debounced text → URL (replace: typing does not flood the history).
   useEffect(() => {
     if (debounced === url.q) return;
-    const qs = searchQueryString({ ...url, q: debounced });
-    router.replace(`${pathname}${qs}`, { scroll: false });
+    replaceUrl({ q: debounced });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the debounced text settles
   }, [debounced]);
 

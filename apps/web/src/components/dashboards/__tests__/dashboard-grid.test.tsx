@@ -106,11 +106,19 @@ describe('widget configuration form model', () => {
       },
     } as unknown as Widget;
     const draft = draftFromWidget(existing);
-    expect(draft).toMatchObject({ teamId: '00000000-0000-4000-8000-0000000000aa', groupBy: 'priority', display: 'bar' });
+    expect(draft).toMatchObject({
+      teamId: '00000000-0000-4000-8000-0000000000aa',
+      groupBy: 'priority',
+      display: 'bar',
+    });
     const out = widgetFromDraft({ ...draft, assignee: 'me', teamId: '__any' }, existing);
     expect(out).toEqual({
       type: 'issue_count',
-      config: { filters: { labelIds: ['l1'], assigneeId: 'me' }, groupBy: 'priority', display: 'bar' },
+      config: {
+        filters: { labelIds: ['l1'], assigneeId: 'me' },
+        groupBy: 'priority',
+        display: 'bar',
+      },
     });
   });
 
@@ -121,7 +129,9 @@ describe('widget configuration form model', () => {
       title: 'Flow',
       config: { weeks: 26 },
     });
-    expect(widgetFromDraft({ ...base, type: 'project_progress', projectIds: ['p1', 'p2'] })).toEqual({
+    expect(
+      widgetFromDraft({ ...base, type: 'project_progress', projectIds: ['p1', 'p2'] }),
+    ).toEqual({
       type: 'project_progress',
       config: { projectIds: ['p1', 'p2'] },
     });

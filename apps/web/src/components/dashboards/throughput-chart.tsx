@@ -30,7 +30,12 @@ export function ThroughputChart({ weeks }: { weeks: readonly ThroughputWeek[] })
     [weeks, size.width, size.height],
   );
   const label = (i: number) =>
-    formatCalendarDate(weeks[i]!.weekStart, { month: 'short', day: 'numeric' });
+    formatCalendarDate(weeks[i]!.weekStart, {
+      // dateStyle cannot be combined with month/day; unset the provider default.
+      dateStyle: undefined,
+      month: 'short',
+      day: 'numeric',
+    });
   const last = weeks.length - 1;
 
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {

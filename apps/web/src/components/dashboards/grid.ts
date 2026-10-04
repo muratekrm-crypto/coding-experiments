@@ -160,10 +160,20 @@ export function resizeBy<T extends GridItem>(
   return item ? resizeTo(items, id, item.w + dw, item.h + dh) : [...items];
 }
 
-/** Add an item at the bottom-left; compaction lifts it into free space above if it fits. */
+/**
+ * Add an item at the first free spot (top to bottom, left to right) where it fits; at the
+ * bottom-left when the grid has no gap wide enough.
+ */
 export function appendItem<T extends GridItem>(items: readonly T[], item: T): T[] {
-  const placed = clampItem({ ...item, x: 0, y: bottom(items) }) as T;
-  return compact([...items, placed]);
+  const sized = clampItem({ ...item, x: 0, y: 0 }) as T;
+  const end = bottom(items);
+  for (let y = 0; y <= end; y++) {
+    for (let x = 0; x + sized.w <= GRID_COLUMNS; x++) {
+      const candidate = { ...sized, x, y };
+      if (!items.some((o) => collides(candidate, o))) return compact([...items, candidate]);
+    }
+  }
+  return compact([...items, { ...sized, y: end }]);
 }
 
 /** True when no two items overlap and all are inside the grid. */

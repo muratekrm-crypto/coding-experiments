@@ -6,7 +6,7 @@ import { Avatar } from '@/components/ui/avatar';
 import type { Activity } from '@/lib/api/dashboards';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
-import { activityHref, activitySentence } from './activity-text';
+import { activityHref, activitySentence, fieldList } from './activity-text';
 
 /** Activity feed entries: actor (links to their profile), sentence, changed fields, time. */
 export function ActivityList({ items }: { items: readonly Activity[] }) {
@@ -50,7 +50,7 @@ export function ActivityList({ items }: { items: readonly Activity[] }) {
               )}
               {a.action === 'updated' && fields.length ? (
                 <span className="truncate text-xs text-fg-muted">
-                  {t('dashboards.activity.fields', { fields: fields.join(', ') })}
+                  {t('dashboards.activity.fields', { fields: fieldList(t, fields) })}
                 </span>
               ) : null}
             </span>

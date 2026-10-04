@@ -59,7 +59,14 @@ describe('throughput geometry', () => {
   const size = { width: 400, height: 200 };
 
   it('maps weeks to x across the plot and counts to y from the baseline', () => {
-    const g = throughputGeometry(weeks([[0, 0], [5, 2], [10, 8]]), size);
+    const g = throughputGeometry(
+      weeks([
+        [0, 0],
+        [5, 2],
+        [10, 8],
+      ]),
+      size,
+    );
     expect(g.max).toBe(10);
     expect(g.plot).toEqual({
       left: CHART_PADDING.left,
@@ -67,7 +74,11 @@ describe('throughput geometry', () => {
       top: CHART_PADDING.top,
       bottom: 200 - CHART_PADDING.bottom,
     });
-    expect(g.created.map((p) => p.x)).toEqual([g.plot.left, (g.plot.left + g.plot.right) / 2, g.plot.right]);
+    expect(g.created.map((p) => p.x)).toEqual([
+      g.plot.left,
+      (g.plot.left + g.plot.right) / 2,
+      g.plot.right,
+    ]);
     expect(g.created[0]!.y).toBe(g.plot.bottom);
     expect(g.created[2]!.y).toBe(g.plot.top);
     expect(g.completed[2]!.y).toBeCloseTo(g.plot.bottom - 0.8 * (g.plot.bottom - g.plot.top));
@@ -76,7 +87,15 @@ describe('throughput geometry', () => {
   });
 
   it('finds the nearest week for a pointer x (clamped)', () => {
-    const g = throughputGeometry(weeks([[1, 1], [2, 2], [3, 3], [4, 4]]), size);
+    const g = throughputGeometry(
+      weeks([
+        [1, 1],
+        [2, 2],
+        [3, 3],
+        [4, 4],
+      ]),
+      size,
+    );
     expect(g.indexAt(-100)).toBe(0);
     expect(g.indexAt(g.xAt(1) + 3)).toBe(1);
     expect(g.indexAt(g.xAt(2) - 3)).toBe(2);
@@ -102,7 +121,13 @@ describe('throughput geometry', () => {
   });
 
   it('never produces NaN for tiny sizes', () => {
-    const g = throughputGeometry(weeks([[1, 2], [3, 4]]), { width: 0, height: 0 });
+    const g = throughputGeometry(
+      weeks([
+        [1, 2],
+        [3, 4],
+      ]),
+      { width: 0, height: 0 },
+    );
     for (const p of [...g.created, ...g.completed]) {
       expect(Number.isFinite(p.x)).toBe(true);
       expect(Number.isFinite(p.y)).toBe(true);
@@ -110,7 +135,12 @@ describe('throughput geometry', () => {
   });
 
   it('builds an SVG path through the points', () => {
-    expect(linePath([{ x: 0, y: 10 }, { x: 5.25, y: 2 }])).toBe('M0.0 10.0 L5.3 2.0');
+    expect(
+      linePath([
+        { x: 0, y: 10 },
+        { x: 5.25, y: 2 },
+      ]),
+    ).toBe('M0.0 10.0 L5.3 2.0');
     expect(linePath([])).toBe('');
   });
 });
