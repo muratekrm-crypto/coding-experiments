@@ -94,48 +94,50 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
       <FormError message={save.error ? errorMessage(save.error, t) : null} />
-      <fieldset className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4 sm:p-6">
-        <legend className="px-1 text-base font-semibold">
-          {t('admin.notifications.emailDelivery')}
-        </legend>
-        {EMAIL_MODES.map((mode) => (
-          <label key={mode} className="flex items-start gap-3 text-sm">
-            <input
-              type="radio"
-              name={modeName}
-              value={mode}
-              checked={state.emailMode === mode}
-              onChange={() => dispatch({ type: 'emailMode', value: mode })}
-              className="mt-1 accent-[var(--accent)]"
-            />
-            <span>
-              <span className="font-medium">{t(`admin.notifications.modes.${mode}`)}</span>
-              <span className="block text-xs text-fg-muted">
-                {t(`admin.notifications.modeDescriptions.${mode}`)}
+      <div className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-base font-semibold">
+            {t('admin.notifications.emailDelivery')}
+          </legend>
+          {EMAIL_MODES.map((mode) => (
+            <label key={mode} className="flex items-start gap-3 text-sm">
+              <input
+                type="radio"
+                name={modeName}
+                value={mode}
+                checked={state.emailMode === mode}
+                onChange={() => dispatch({ type: 'emailMode', value: mode })}
+                className="mt-1 accent-[var(--accent)]"
+              />
+              <span>
+                <span className="font-medium">{t(`admin.notifications.modes.${mode}`)}</span>
+                <span className="block text-xs text-fg-muted">
+                  {t(`admin.notifications.modeDescriptions.${mode}`)}
+                </span>
               </span>
-            </span>
-          </label>
-        ))}
-        {state.emailMode === 'daily' ? (
-          <Field
-            label={t('admin.notifications.digestHour')}
-            description={t('admin.notifications.digestHourHint', { timeZone })}
-            className="mt-2 max-w-xs"
-          >
-            <select
-              className={nativeSelectClass}
-              value={state.digestHour}
-              onChange={(e) => dispatch({ type: 'digestHour', value: Number(e.target.value) })}
+            </label>
+          ))}
+          {state.emailMode === 'daily' ? (
+            <Field
+              label={t('admin.notifications.digestHour')}
+              description={t('admin.notifications.digestHourHint', { timeZone })}
+              className="mt-2 max-w-xs"
             >
-              {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>
-                  {hourLabel(h)}
-                </option>
-              ))}
-            </select>
-          </Field>
-        ) : null}
-      </fieldset>
+              <select
+                className={nativeSelectClass}
+                value={state.digestHour}
+                onChange={(e) => dispatch({ type: 'digestHour', value: Number(e.target.value) })}
+              >
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {hourLabel(h)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : null}
+        </fieldset>
+      </div>
 
       <section className="flex flex-col gap-2" aria-labelledby="notif-matrix-title">
         <h2 id="notif-matrix-title" className="text-base font-semibold">

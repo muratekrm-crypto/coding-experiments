@@ -276,7 +276,7 @@ function TemplateDialog({
           </Field>
         </div>
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium" id="tpl-description-label">
+          <span className="text-sm font-medium" aria-hidden="true">
             {t('admin.templates.issueDescription')}
           </span>
           <div className="rounded-md border border-border px-3 py-2">
