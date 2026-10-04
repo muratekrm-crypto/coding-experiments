@@ -47,7 +47,6 @@
     "fastify-plugin": "^6.0.0",
     "file-type": "^22.1.1",
     "graphql": "^16.14.2",
-    "graphql-yoga": "^5.24.1",
     "ioredis": "^5.11.1",
     "jose": "^6.2.12",
     "lib0": "^0.2.119",

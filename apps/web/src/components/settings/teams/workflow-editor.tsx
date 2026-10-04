@@ -51,7 +51,7 @@ import {
   violationsFromDetails,
   type WorkflowState,
 } from '../lib/workflow';
-import { teamContext } from './team-detail';
+import { teamContext } from './team-context';
 
 type Team = teamsContract.Team;
 type T = (key: MessageKey, vars?: TranslateVars) => string;

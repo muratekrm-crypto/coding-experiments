@@ -18,7 +18,7 @@ import { useOrg } from '@/lib/org/org-provider';
 import { adminKeys } from '../queries';
 import { errorMessage, formErrors } from '../shared';
 import { normalizeTeamKey, validateTeamKey } from '../lib/team-key';
-import { teamContext } from './team-detail';
+import { teamContext } from './team-context';
 import {
   TeamColorField,
   TeamKeyField,

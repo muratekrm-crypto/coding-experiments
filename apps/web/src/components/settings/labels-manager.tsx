@@ -17,7 +17,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { useSettingsLabels } from './queries';
 import { ColorDot, ColorPicker, errorMessage, formErrors } from './shared';
-import { teamContext } from './teams/team-detail';
+import { teamContext } from './teams/team-context';
 
 type Label = labelsContract.Label;
 

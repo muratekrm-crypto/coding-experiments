@@ -19,7 +19,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { adminKeys, useTeamMembers } from '../queries';
 import { errorMessage, formErrors, nativeSelectClass } from '../shared';
-import { teamContext } from './team-detail';
+import { teamContext } from './team-context';
 
 type Team = teamsContract.Team;
 type TeamMember = teamsContract.TeamMember;

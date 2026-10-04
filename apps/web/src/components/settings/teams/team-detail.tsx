@@ -1,8 +1,6 @@
 'use client';
 
 import { orgRoutes, orgUrl } from '@nexus/shared';
-import type { teamsContract } from '@nexus/shared/contracts';
-import type { TeamCtx } from '@nexus/shared/authz';
 import { Archive, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -35,10 +33,6 @@ export const TEAM_TABS = [
   'fields',
 ] as const;
 export type TeamTabId = (typeof TEAM_TABS)[number];
-
-export function teamContext(team: teamsContract.Team): TeamCtx {
-  return { visibility: team.visibility, teamRole: team.myRole, archived: !!team.archivedAt };
-}
 
 export function TeamDetail({ teamId }: { teamId: string }) {
   const t = useT();

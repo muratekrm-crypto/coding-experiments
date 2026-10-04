@@ -18,7 +18,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { useCustomFields } from './queries';
 import { ColorDot, errorMessage, formErrors, nativeSelectClass, PRESET_COLORS } from './shared';
-import { teamContext } from './teams/team-detail';
+import { teamContext } from './teams/team-context';
 
 type CustomField = teamsContract.CustomField;
 interface OptionDraft {

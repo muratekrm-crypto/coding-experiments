@@ -30,7 +30,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { adminKeys, useTeamMembers, useTemplates } from '../queries';
 import { ColorDot, errorMessage, formErrors, nativeSelectClass } from '../shared';
-import { teamContext } from './team-detail';
+import { teamContext } from './team-context';
 
 type Team = teamsContract.Team;
 type Template = teamsContract.IssueTemplate;
