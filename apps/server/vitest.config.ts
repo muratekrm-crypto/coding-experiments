@@ -8,6 +8,7 @@ export default defineConfig({
           name: 'unit',
           include: ['src/**/*.test.ts'],
           environment: 'node',
+          sequence: { groupOrder: 0 },
         },
       },
       {
@@ -21,6 +22,8 @@ export default defineConfig({
           hookTimeout: 30_000,
           pool: 'forks',
           maxWorkers: 4,
+          // Different worker limits than the unit project require a separate group.
+          sequence: { groupOrder: 1 },
           env: {
             NODE_ENV: 'test',
             LOG_LEVEL: 'silent',
