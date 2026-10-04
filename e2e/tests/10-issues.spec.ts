@@ -180,7 +180,7 @@ test.describe('issues core', () => {
 
     // …and so does the sidebar, from any page.
     await page.goto(`/${ctx.slug}/team/${ctx.teamKey}`);
-    const sidebar = page.getByRole('region', { name: 'Saved views' });
+    const sidebar = page.getByRole('group', { name: 'Saved views' });
     await sidebar.getByRole('link', { name: 'My urgent work' }).click();
     await page.waitForURL(`**${viewUrl}`);
     await expect(page.getByRole('heading', { level: 1, name: 'My urgent work' })).toBeVisible();

@@ -59,7 +59,7 @@ export function TeamsSection() {
 
   if (teams.isLoading) return null;
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-0.5">
+    <div role="group" aria-labelledby={headingId} className="flex flex-col gap-0.5">
       <h2
         id={headingId}
         className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-fg-subtle"
@@ -143,7 +143,7 @@ export function TeamsSection() {
         </button>
       ) : null}
       <BrowseTeamsDialog open={browsing} onOpenChange={setBrowsing} teams={joinable} />
-    </section>
+    </div>
   );
 }
 

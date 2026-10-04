@@ -78,7 +78,7 @@ export function SpacesSection({ onNavigate }: { onNavigate?: () => void } = {}) 
   return (
     <>
       {favList.length > 0 ? (
-        <section aria-labelledby="sidebar-favorites" className="flex flex-col gap-0.5">
+        <div role="group" aria-labelledby="sidebar-favorites" className="flex flex-col gap-0.5">
           <h2
             id="sidebar-favorites"
             className="px-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle"
@@ -105,9 +105,9 @@ export function SpacesSection({ onNavigate }: { onNavigate?: () => void } = {}) 
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       ) : null}
-      <section aria-labelledby="sidebar-spaces" className="flex flex-col gap-0.5">
+      <div role="group" aria-labelledby="sidebar-spaces" className="flex flex-col gap-0.5">
         <div className="flex items-center justify-between px-2">
           <h2
             id="sidebar-spaces"
@@ -146,7 +146,7 @@ export function SpacesSection({ onNavigate }: { onNavigate?: () => void } = {}) 
             />
           ))}
         </ul>
-      </section>
+      </div>
     </>
   );
 }

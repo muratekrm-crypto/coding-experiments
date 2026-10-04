@@ -167,7 +167,7 @@ describe('sidebar "Saved views"', () => {
   it('lists every view the user can open, wherever it was saved', async () => {
     m.pathname = `/acme/views/${PROJECT_VIEW.id}`;
     wrap(<ViewsSection />);
-    const section = await screen.findByRole('region', { name: 'Saved views' });
+    const section = await screen.findByRole('group', { name: 'Saved views' });
     const links = within(section).getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual([
       'My open bugs',
@@ -185,7 +185,7 @@ describe('sidebar "Saved views"', () => {
     m.get.mockResolvedValueOnce({ data: [], pageInfo: { nextCursor: null, hasMore: false } });
     const { unmount } = wrap(<ViewsSection />);
     await waitFor(() => expect(m.get).toHaveBeenCalled());
-    expect(screen.queryByRole('region', { name: 'Saved views' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Saved views' })).toBeNull();
     unmount();
 
     const many = Array.from({ length: SIDEBAR_VIEWS_LIMIT + 2 }, (_, i) =>
@@ -194,7 +194,7 @@ describe('sidebar "Saved views"', () => {
     m.get.mockResolvedValue({ data: many, pageInfo: { nextCursor: null, hasMore: false } });
     wrap(<ViewsSection />);
     const user = userEvent.setup();
-    const section = await screen.findByRole('region', { name: 'Saved views' });
+    const section = await screen.findByRole('group', { name: 'Saved views' });
     expect(within(section).getAllByRole('link')).toHaveLength(SIDEBAR_VIEWS_LIMIT);
     await user.click(
       within(section).getByRole('button', { name: `Show all ${many.length} views` }),

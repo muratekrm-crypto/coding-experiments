@@ -209,7 +209,7 @@ export function ChannelsSection() {
   return (
     <>
       {user ? <ChatRealtime myUserId={user.id} /> : null}
-      <section aria-labelledby={chanHeading} className="flex flex-col gap-0.5">
+      <div role="group" aria-labelledby={chanHeading} className="flex flex-col gap-0.5">
         <SectionHeading id={chanHeading} title={t('chat.channels')}>
           <Menu>
             <MenuTrigger asChild>
@@ -252,8 +252,8 @@ export function ChannelsSection() {
             ))}
           </ul>
         )}
-      </section>
-      <section aria-labelledby={dmHeading} className="flex flex-col gap-0.5">
+      </div>
+      <div role="group" aria-labelledby={dmHeading} className="flex flex-col gap-0.5">
         <SectionHeading id={dmHeading} title={t('chat.directMessages')}>
           {canDm ? (
             <IconButton
@@ -270,7 +270,7 @@ export function ChannelsSection() {
             <ChannelLink key={c.id} channel={c} myUserId={myUserId} active={c.id === activeId} />
           ))}
         </ul>
-      </section>
+      </div>
       <ChannelBrowserDialog
         open={dialog === 'browse'}
         onOpenChange={(o) => setDialog(o ? 'browse' : null)}

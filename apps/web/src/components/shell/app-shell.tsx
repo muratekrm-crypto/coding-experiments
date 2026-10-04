@@ -75,7 +75,7 @@ function ShellInner({ children }: { children: ReactNode }) {
           <Sidebar onShowShortcuts={() => setShortcuts(true)} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-border px-2 py-1.5 md:hidden">
+          <header className="flex items-center gap-2 border-b border-border px-2 py-1.5 md:hidden">
             <D.Root open={drawer} onOpenChange={setDrawer}>
               <D.Trigger asChild>
                 <IconButton label={t('nav.openMenu')} icon={<MenuIcon className="h-5 w-5" />} />
@@ -94,7 +94,7 @@ function ShellInner({ children }: { children: ReactNode }) {
             </D.Root>
             <LogoMark className="h-5 w-5" />
             <span className="truncate text-sm font-semibold">{org.name}</span>
-          </div>
+          </header>
           <main id="main" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
             {children}
           </main>

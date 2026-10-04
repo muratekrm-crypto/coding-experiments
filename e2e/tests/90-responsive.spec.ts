@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { api, createOrg, expectAccessible, register, trackProblems, uniqueEmail } from '../helpers';
+import {
+  api,
+  createOrg,
+  expectAccessible,
+  expectLandmarks,
+  register,
+  trackProblems,
+  uniqueEmail,
+} from '../helpers';
 
 /**
  * Responsive sweep: every main page at 320, 375, 768, 1024, 1440 and 1920 px wide. On each:
@@ -159,17 +167,16 @@ test.describe('responsive layout', () => {
   });
 
   for (const width of [320, 1440] as const) {
-    test(`${width}px: key pages pass axe`, async () => {
+    test(`${width}px: every page passes axe, including landmark rules`, async () => {
       await page.setViewportSize({ width, height: 900 });
-      for (const [, url] of pages(s).filter(([n]) =>
-        ['team issues', 'issue', 'page', 'chat', 'project'].includes(n),
-      )) {
+      for (const [, url] of pages(s)) {
         await page.goto(url);
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
           timeout: 30_000,
         });
         await page.waitForLoadState('networkidle').catch(() => undefined);
         await expectAccessible(page);
+        await expectLandmarks(page);
       }
     });
   }

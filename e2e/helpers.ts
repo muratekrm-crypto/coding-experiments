@@ -106,6 +106,25 @@ export async function expectAccessible(page: Page, options: { exclude?: string[]
   ).toEqual([]);
 }
 
+/**
+ * Landmark structure (axe rules of any impact): every piece of content inside a landmark, one
+ * main, landmarks of one role told apart by their names, exactly one h1.
+ */
+export async function expectLandmarks(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withRules(['region', 'landmark-unique', 'landmark-one-main', 'page-has-heading-one'])
+    .analyze();
+  expect(
+    results.violations.map(
+      (v) =>
+        `${v.id}: ${v.nodes
+          .map((n) => n.target.join(' '))
+          .slice(0, 3)
+          .join(', ')}`,
+    ),
+  ).toEqual([]);
+}
+
 /** Collect console errors and failed requests for a page; assert none at the end of a test. */
 export function trackProblems(page: Page, allow: RegExp[] = []) {
   const problems: string[] = [];
