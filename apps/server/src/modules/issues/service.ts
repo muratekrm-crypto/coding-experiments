@@ -483,6 +483,11 @@ export async function applyIssueUpdate(
 
   // Team move: new number in the target team, top of its column.
   if (moving) {
+    // The old identifier keeps resolving (links, notifications, commits mentioning it).
+    await tx
+      .insert(schema.issueNumberAliases)
+      .values({ organizationId: org.id, teamId: cur.teamId, number: cur.number, issueId: cur.id })
+      .onConflictDoNothing();
     const number = await allocateIssueNumber(tx, org.id, team.id);
     set.teamId = team.id;
     set.number = number;

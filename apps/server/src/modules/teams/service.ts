@@ -324,6 +324,16 @@ export async function updateTeam(
         .set(patch)
         .where(and(eq(schema.teams.id, current.id), eq(schema.teams.organizationId, org.id)))
         .returning();
+      if (changes.key) {
+        // Old identifiers ("OLD-42") in links, notifications and commits keep resolving.
+        await tx
+          .insert(schema.teamKeyAliases)
+          .values({ organizationId: org.id, key: current.key, teamId: current.id })
+          .onConflictDoUpdate({
+            target: [schema.teamKeyAliases.organizationId, schema.teamKeyAliases.key],
+            set: { teamId: current.id, createdAt: sql`now()` },
+          });
+      }
       await recordActivity(tx, {
         organizationId: org.id,
         actor,
