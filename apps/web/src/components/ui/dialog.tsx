@@ -3,6 +3,7 @@
 import { Dialog as D } from 'radix-ui';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useOptionalI18n } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -28,6 +29,7 @@ export function Dialog({
   className?: string;
   hideTitle?: boolean;
 }) {
+  const closeLabel = useOptionalI18n()?.t('common.close') ?? 'Close';
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
@@ -55,7 +57,7 @@ export function Dialog({
             </div>
             <D.Close
               className="rounded-md p-1 text-fg-muted hover:bg-surface-hover"
-              aria-label="Close"
+              aria-label={closeLabel}
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </D.Close>

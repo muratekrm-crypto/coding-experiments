@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /**
  * Keyboard shortcuts. Keys: "mod+k" (⌘ on macOS, Ctrl elsewhere), single keys ("c", "?"),
@@ -16,7 +16,25 @@ export interface Hotkey {
   enabled?: boolean;
 }
 
-const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+/** Apple platforms use ⌘ (meta) where others use Ctrl. */
+export function isApplePlatform(
+  nav: Pick<Navigator, 'platform' | 'userAgent'> | undefined,
+): boolean {
+  if (!nav) return false;
+  return /Mac|iPhone|iPad|iPod/.test(nav.platform || nav.userAgent);
+}
+
+const isMac = () => isApplePlatform(typeof navigator === 'undefined' ? undefined : navigator);
+
+const noSubscription = () => () => {};
+/**
+ * SSR-safe platform check for rendering shortcut hints: null while server rendering and
+ * hydrating (the platform is unknown there, so render no hint rather than a wrong one), then
+ * whether the browser runs on an Apple platform.
+ */
+export function useIsApplePlatform(): boolean | null {
+  return useSyncExternalStore(noSubscription, isMac, () => null);
+}
 
 export function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -47,19 +65,19 @@ function matchesCombo(combo: string, e: KeyboardEvent): boolean {
   return e.key.toLowerCase() === key;
 }
 
-export function formatHotkey(keys: string): string[] {
+export function formatHotkey(keys: string, apple: boolean = isMac()): string[] {
   return keys.split(' ').map((combo) =>
     combo
       .split('+')
       .map((k) =>
         k === 'mod'
-          ? isMac()
+          ? apple
             ? '⌘'
             : 'Ctrl'
           : k === 'shift'
             ? '⇧'
             : k === 'alt'
-              ? isMac()
+              ? apple
                 ? '⌥'
                 : 'Alt'
               : k.length === 1

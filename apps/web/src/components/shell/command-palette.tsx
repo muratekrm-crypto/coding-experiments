@@ -13,7 +13,7 @@ import { useCommandRegistry, type Command } from '@/lib/hooks/use-commands';
 import { formatHotkey } from '@/lib/hooks/use-hotkeys';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
-import { useTheme } from '@/lib/theme/theme';
+import { useSavePreferences } from '@/lib/preferences/preferences';
 import { rememberOrg } from '@/lib/utils/navigation';
 import { PRIMARY_NAV } from './nav-config';
 
@@ -35,7 +35,8 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
   const router = useRouter();
   const { org } = useOrg();
   const { memberships } = useAuth();
-  const { setPreference } = useTheme();
+  const savePreferences = useSavePreferences();
+  const setTheme = savePreferences.mutate;
   const { open, setOpen, commands, initialQuery } = useCommandRegistry();
   // Keyed remount resets the query each time the palette opens (no state syncing effect).
   const [query, setQuery] = useState(initialQuery);
@@ -51,7 +52,7 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
       ...PRIMARY_NAV.map((n) => ({
         id: `nav:${n.key}`,
         title: t(n.labelKey),
-        group: 'Navigate',
+        group: t('nav.palette.groups.navigate'),
         shortcut: n.shortcut,
         icon: n.icon,
         run: () => go(n.href(org.slug)),
@@ -61,7 +62,7 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
         .map((m) => ({
           id: `org:${m.slug}`,
           title: `${t('nav.switchOrg')}: ${m.name}`,
-          group: 'Organizations',
+          group: t('nav.palette.groups.organizations'),
           icon: <Building2 className="h-4 w-4" />,
           run: () => {
             rememberOrg(m.slug);
@@ -71,42 +72,42 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
       {
         id: 'org:new',
         title: t('nav.createOrg'),
-        group: 'Organizations',
+        group: t('nav.palette.groups.organizations'),
         icon: <Plus className="h-4 w-4" />,
         run: () => go('/onboarding'),
       },
       {
         id: 'theme:light',
         title: `${t('nav.theme')}: ${t('nav.themeLight')}`,
-        group: 'Preferences',
+        group: t('nav.palette.groups.preferences'),
         icon: <Sun className="h-4 w-4" />,
-        run: () => (setPreference('light'), close()),
+        run: () => (setTheme({ theme: 'light' }), close()),
       },
       {
         id: 'theme:dark',
         title: `${t('nav.theme')}: ${t('nav.themeDark')}`,
-        group: 'Preferences',
+        group: t('nav.palette.groups.preferences'),
         icon: <Moon className="h-4 w-4" />,
-        run: () => (setPreference('dark'), close()),
+        run: () => (setTheme({ theme: 'dark' }), close()),
       },
       {
         id: 'theme:system',
         title: `${t('nav.theme')}: ${t('nav.themeSystem')}`,
-        group: 'Preferences',
+        group: t('nav.palette.groups.preferences'),
         icon: <Monitor className="h-4 w-4" />,
-        run: () => (setPreference('system'), close()),
+        run: () => (setTheme({ theme: 'system' }), close()),
       },
       {
         id: 'help:shortcuts',
         title: t('nav.shortcuts'),
-        group: 'Help',
+        group: t('nav.palette.groups.help'),
         shortcut: '?',
         icon: <Keyboard className="h-4 w-4" />,
         run: () => (close(), onShowShortcuts()),
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `go`/`close` are stable enough per render
-    [t, org, memberships, setPreference, onShowShortcuts],
+    [t, org, memberships, setTheme, onShowShortcuts],
   );
 
   const all = useMemo(() => [...commands, ...builtIn], [commands, builtIn]);
@@ -129,9 +130,7 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
         <D.Overlay className="fixed inset-0 z-50 bg-black/40" />
         <D.Content className="fixed left-1/2 top-[10vh] z-50 w-[min(640px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-border bg-surface shadow-card">
           <D.Title className="sr-only">{t('nav.commandPalette')}</D.Title>
-          <D.Description className="sr-only">
-            Type a command or search. Use arrow keys to navigate and Enter to run.
-          </D.Description>
+          <D.Description className="sr-only">{t('nav.palette.description')}</D.Description>
           <Cmdk shouldFilter={false} loop label={t('nav.commandPalette')}>
             <Cmdk.Input
               value={query}
@@ -141,7 +140,7 @@ function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void 
             />
             <Cmdk.List className="max-h-[60vh] overflow-y-auto p-2">
               <Cmdk.Empty className="px-3 py-6 text-center text-sm text-fg-muted">
-                No results
+                {t('nav.palette.noResults')}
               </Cmdk.Empty>
               {PALETTE_PROVIDERS.map(({ key, Component }) => (
                 <Component key={key} query={query} close={close} />

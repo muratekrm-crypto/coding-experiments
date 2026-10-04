@@ -44,6 +44,8 @@ export default {
   changeEmail: 'E-postayı değiştir',
   newEmail: 'Yeni e-posta adresi',
   emailChangeSent: 'Onay bağlantısı için yeni adresi kontrol edin.',
+  unknownDevice: 'Bilinmeyen cihaz',
+  preferencesFailed: 'Tercihiniz kaydedilemedi: {message}',
   currentSession: 'Bu cihaz',
   lastActive: 'Son etkinlik {when}',
   signOutDevice: 'Çıkış yap',
@@ -81,5 +83,6 @@ export default {
   revoke: 'İptal et',
   invitedBy: '{name} tarafından davet edildi',
   expires: '{when} sona erer',
+  inviteWrongAccount: 'Bu davet {email} adresine gönderildi. {current} olarak oturum açtınız.',
   joined: '{when} katıldı',
 } satisfies Messages<typeof en>;

@@ -100,7 +100,7 @@ export function InviteView() {
         ) : inv.emailMatches === false ? (
           <div className="flex flex-col gap-2">
             <FormError
-              message={`This invitation was sent to ${inv.email}. You are signed in as ${user.email}.`}
+              message={t('settings.inviteWrongAccount', { email: inv.email, current: user.email })}
             />
             <Button variant="secondary" onClick={() => void logout()}>
               {t('auth.signOut')}

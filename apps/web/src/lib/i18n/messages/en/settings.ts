@@ -33,6 +33,8 @@ export default {
   changeEmail: 'Change email',
   newEmail: 'New email address',
   emailChangeSent: 'Check the new address for a confirmation link.',
+  unknownDevice: 'Unknown device',
+  preferencesFailed: 'Could not save your preference: {message}',
   currentSession: 'This device',
   lastActive: 'Last active {when}',
   signOutDevice: 'Sign out',
@@ -70,5 +72,6 @@ export default {
   revoke: 'Revoke',
   invitedBy: 'Invited by {name}',
   expires: 'Expires {when}',
+  inviteWrongAccount: 'This invitation was sent to {email}. You are signed in as {current}.',
   joined: 'Joined {when}',
 };
