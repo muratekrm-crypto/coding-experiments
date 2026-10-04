@@ -59,11 +59,15 @@ export function DashboardGrid({
     start: GridItem[];
     item: GridItem;
   } | null>(null);
-  const [dragging, setDragging] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<{ id: string; order: string[] } | null>(null);
 
-  const ordered = readingOrder(widgets.map((w) => ({ ...w, ...w.layout }))).map(({ id }) =>
-    widgets.find((w) => w.id === id)!,
-  );
+  // DOM order follows reading order, except during a pointer drag: moving the dragged node in
+  // the DOM would drop its pointer capture, so the order from the drag start is kept until drop.
+  const ordered = (
+    dragging?.order ?? readingOrder(widgets.map((w) => ({ ...w, ...w.layout }))).map((w) => w.id)
+  )
+    .map((id) => widgets.find((w) => w.id === id))
+    .filter((w): w is Widget => !!w);
 
   const refocus = (id: string, mode: Mode) =>
     requestAnimationFrame(() =>
@@ -116,7 +120,7 @@ export function DashboardGrid({
       start,
       item: start.find((i) => i.id === id)!,
     };
-    setDragging(id);
+    setDragging({ id, order: readingOrder(start).map((i) => i.id) });
   };
 
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
@@ -191,7 +195,7 @@ export function DashboardGrid({
                 'relative flex h-[var(--wh)] min-h-0 min-w-0 flex-col rounded-xl border border-border bg-surface',
                 'md:h-auto md:[grid-column:var(--gx)/span_var(--gw)] md:[grid-row:var(--gy)/span_var(--gh)]',
                 editing && 'border-dashed border-border-strong',
-                dragging === w.id && 'z-10 shadow-card ring-2 ring-accent',
+                dragging?.id === w.id && 'z-10 shadow-card ring-2 ring-accent',
               )}
             >
               <header className="flex min-h-10 items-center gap-1 border-b border-border px-2 py-1.5">
@@ -208,6 +212,7 @@ export function DashboardGrid({
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
                     onPointerCancel={onPointerUp}
+                    onLostPointerCapture={onPointerUp}
                   />
                 ) : null}
                 <h2 id={headingId} className="min-w-0 flex-1 truncate px-1 text-sm font-semibold">
@@ -246,6 +251,7 @@ export function DashboardGrid({
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
                   onPointerCancel={onPointerUp}
+                  onLostPointerCapture={onPointerUp}
                 />
               ) : null}
             </section>
