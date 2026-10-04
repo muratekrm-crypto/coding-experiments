@@ -146,6 +146,27 @@ export function projectRoutes(deps: CoreDeps): AnyRoute[] {
       auth: 'org',
       params: projectParams,
       query: z.object({ days: z.coerce.number().int().min(7).max(365).default(30) }),
+      response: z.object({
+        projectId: z.string(),
+        burnup: z.array(z.object({ date: z.string(), scope: z.number(), completed: z.number() })),
+        byAssignee: z.array(
+          z.object({
+            userId: z.string().nullable(),
+            name: z.string(),
+            total: z.number(),
+            completed: z.number(),
+          }),
+        ),
+        progress: z
+          .object({
+            total: z.number(),
+            completed: z.number(),
+            started: z.number(),
+            canceled: z.number(),
+            percent: z.number(),
+          })
+          .optional(),
+      }),
       handler: async ({ org, params, query }) =>
         services.projects.projectAnalytics(deps, org, params.projectId, query.days),
     }),

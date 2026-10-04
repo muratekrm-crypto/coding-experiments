@@ -958,7 +958,9 @@ export async function projectAnalytics(
   const [series, byAssignee, byState] = await Promise.all([
     deps.db.$queryRaw<{ day: Date; scope: bigint; completed: bigint }[]>(Prisma.sql`
       SELECT d.day::date AS day,
-             count(i.id) FILTER (WHERE i.created_at < d.day + interval '1 day') AS scope,
+             -- Canceled work leaves the scope (matching progress, which excludes it).
+             count(i.id) FILTER (WHERE i.created_at < d.day + interval '1 day'
+                                   AND (i.canceled_at IS NULL OR i.canceled_at >= d.day + interval '1 day')) AS scope,
              count(i.id) FILTER (WHERE i.completed_at < d.day + interval '1 day') AS completed
         FROM generate_series(${since}::date, ${deps.now()}::date, interval '1 day') AS d(day)
         LEFT JOIN issues i ON i.project_id = ${projectId}::uuid AND i.deleted_at IS NULL

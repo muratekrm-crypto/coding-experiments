@@ -24,6 +24,7 @@ import { useConfirm } from '../ui/confirm';
 import { EmptyState, Skeleton } from '../ui/misc';
 import { Picker } from '../ui/picker';
 import { PRIORITY_KEYS, PriorityIcon, StatusIcon } from './atoms';
+import { SaveViewButton } from '../views/save-view-dialog';
 import { FilterBar } from './filter-bar';
 import { IssueBoard } from './issue-board';
 import { calendarRange, IssueCalendar } from './issue-calendar';
@@ -195,6 +196,7 @@ export function IssuesView({
   hideFilters,
   defaultLayout,
   actions,
+  allowSaveView = true,
 }: {
   /** Scope that the user cannot change from this view (team, assignee=me, project). */
   fixed: IssueListParams;
@@ -206,6 +208,7 @@ export function IssuesView({
   hideFilters?: ('assignee' | 'project')[];
   defaultLayout?: Layout;
   actions?: React.ReactNode;
+  allowSaveView?: boolean;
 }) {
   const { t } = useI18n();
   const { me } = useOrgContext();
@@ -259,7 +262,18 @@ export function IssuesView({
         update={update}
         layouts={available}
         hide={hideFilters ?? []}
-        actions={actions}
+        actions={
+          <>
+            {actions}
+            {allowSaveView ? (
+              <SaveViewButton
+                params={params}
+                state={{ ...state, layout }}
+                {...(team ? { teamId: team.id } : {})}
+              />
+            ) : null}
+          </>
+        }
       />
       <div className="min-h-0 flex-1">
         {list.isPending ? (
