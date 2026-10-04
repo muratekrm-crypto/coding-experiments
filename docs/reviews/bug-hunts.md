@@ -85,8 +85,66 @@ role changes during use)._
 
 ## Round 5 — destructive actions
 
-_In progress (delete, archive, restore, member removal, organization and project deletion:
-confirmations and authorization)._
+**Technique.** The 60 destructive operations of the OpenAPI document (every `DELETE`, plus
+archive / restore / leave / revoke / transfer) were enumerated. For each one the round checked
+three things:
+
+- **Who may do it.** The privilege-escalation scanner already proves that viewers and guests
+  change nothing. The authorization matrix fixes the decision per role. Exploratory probes covered
+  the boundaries between owner, admin, member and creator.
+- **What confirms it.** On the server: `confirmSlug`, `confirmName`, and the password for an
+  ownership transfer. In the UI: an audit of all 47 destructive controls, recording the guard,
+  whether the text says what is lost, role gating, and where you land after a delete.
+- **What is left behind.** After each action: other modules, background jobs, storage,
+  invariants, and restore paths.
+
+Two regression files hold the server findings: `test/destructive/archive-and-visibility.test.ts`
+and `test/organizations/deletion-side-effects.test.ts`. The attachment-file finding has its own
+test, `test/attachments/orphans.test.ts`.
+
+| #   | Bug                                                                                                                                                                                                                                                                                                    | Fix                                                                                                                                                                   | Regression test                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | A deleted organization kept acting during its 30-day grace period. Events queued before the deletion still produced webhook and Slack traffic and automation runs. A webhook was actually delivered after the deletion. Pending deliveries kept retrying, and recurring issues kept creating instances | Consumer jobs skip events of deleted organizations. The delivery claim and the sweep leave their deliveries pending. The recurrence job ignores deleted organizations | `organizations/deletion-side-effects.test.ts` (all 4 consumers, delivery, sweep, recurrence)                  |
+| 2   | Permanently deleting an issue, a page tree or a project left the attachment **files** in storage forever: the rows were cascade-deleted and the cleanup job only knows soft-deleted rows                                                                                                               | Attachment targets are `ON DELETE SET NULL` (migration 0009). The hourly cleanup removes the bytes of linked attachments that lost their target                       | `attachments/orphans.test.ts`, which fails on the old schema                                                  |
+| 3   | Creators and team leads could permanently delete issues of an **archived** (read-only) team                                                                                                                                                                                                            | Only administrators may now (moderation). Pages already behaved this way; their 403 "insufficient role" is now a 422 "Space is archived"                              | `destructive/archive-and-visibility.test.ts`; matrix rows `issue.delete.archived`, `document.delete.archived` |
+| 4   | Unlinking a private project's only team made the project visible to the **whole workspace**, because a project without teams is workspace-wide                                                                                                                                                         | 422 `visibility_widening`: link another team first                                                                                                                    | Same file                                                                                                     |
+| 5   | A removed member stayed **project lead**. That broke the invariant that the lead is a project member, and the lead shown was someone with no access                                                                                                                                                    | The lead is cleared and the change is recorded in the project history and as `project.updated`                                                                        | Integrity audit invariant + workload test                                                                     |
+| 6   | 422 messages named the wrong thing: "Issue is archived" when restoring an issue whose **team** is archived                                                                                                                                                                                             | Messages name the archived container                                                                                                                                  | `destructive/archive-and-visibility.test.ts`                                                                  |
+| 7   | (Audit tool) The integrity audit would report the direct-message memberships that are deliberately kept for departed members                                                                                                                                                                           | Direct messages exempted. New invariant: the project lead is a project member                                                                                         | Verified by reverting fix 5: the workload test fails                                                          |
+
+**Verified, no change needed (probes):**
+
+- **Organization deletion:**
+  - owner only; a wrong slug returns 400; API keys cannot do it;
+  - keys and invitations are revoked and sockets are told;
+  - the slug is released.
+- **Ownership transfer:**
+  - needs the password and the owner;
+  - transferring to yourself or to a guest or viewer returns 422; to a non-member, 404.
+- **Member removal and role changes:**
+  - an admin cannot remove or demote the owner (403); the owner cannot leave or demote themself (422); a member cannot remove anyone (403);
+  - afterwards the person's API keys are revoked, scoped memberships are removed and DMs are kept;
+  - notifications and email stop, because they are filtered by membership;
+  - they can no longer be assigned (404) but can be re-invited.
+- **Project deletion:**
+  - the name is checked case-sensitively (surrounding spaces ignored);
+  - viewers and guests get 404, members who are not the lead get 403, a second delete gets 404;
+  - issues are detached, pages unlinked, milestones and updates removed.
+- **Restore paths:**
+  - restoring an issue in an archived team returns 422, and so does restoring a page in an archived space;
+  - a page whose parent is still in the trash returns to the space root;
+  - only the pages archived together come back.
+- **Workflow states:** deleting a state that is in use requires a replacement state from the same team; templates are cleaned; an invalid workflow is rejected.
+- **Comments and messages:** they leave tombstones. Authors may delete their own even on read-only items (privacy, recorded in the matrix). Moderator deletions are audited.
+- **Credentials and invitations:**
+  - an API key revoked by its owner or an admin fails immediately (401); another member gets 403;
+  - cancelling an invitation as a member returns 403; cancelling it twice returns 404.
+- **Leaving:**
+  - the last member of a private channel and the last admin of a space are refused;
+  - a private team may be emptied, because org admins keep access to it.
+- **Defaults and cascades:**
+  - the default channel, space and team can be archived and unarchived, and nothing depends on them existing;
+  - the parent of a deleted issue is detached from its sub-issues, which become top-level.
 
 ## Realtime revocation (found while preparing round 2)
 

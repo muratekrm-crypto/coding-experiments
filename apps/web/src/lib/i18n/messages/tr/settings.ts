@@ -50,6 +50,16 @@ export default {
   lastActive: 'Son etkinlik {when}',
   signOutDevice: 'Çıkış yap',
   signOutAll: 'Tüm cihazlardan çıkış yap',
+  signOutOtherDevicesTitle: 'Diğer tüm cihazlardan çıkış yapılsın mı?',
+  signOutOtherDevicesBody:
+    'Hesabınızda oturum açmış diğer tüm tarayıcı ve cihazlardan çıkış yapılır. Bu cihazda oturumunuz açık kalır.',
+  deviceSignedOut: 'Cihazdan çıkış yapıldı',
+  otherDevicesSignedOut: {
+    zero: 'Oturum açık başka cihaz yoktu',
+    one: '{count} diğer cihazdan çıkış yapıldı',
+    other: '{count} diğer cihazdan çıkış yapıldı',
+  },
+  signOutFailed: 'Çıkış yapılamadı: {message}',
   signOutOtherDevices: 'Diğer tüm cihazlardan çıkış yap',
   orgName: 'Organizasyon adı',
   orgSlug: 'URL kısa adı',
@@ -85,10 +95,20 @@ export default {
   changeRole: 'Rolü değiştir',
   removeMember: 'Organizasyondan çıkar',
   leaveOrg: 'Organizasyondan ayrıl',
+  removeMemberBody:
+    '{name} organizasyondaki her şeye erişimini kaybeder: takımlar, projeler, belgeler ve sohbetler. Konuları, yorumları, sayfaları ve mesajları kalır.',
+  leaveOrgBody:
+    'Organizasyondaki her şeye erişiminizi kaybedersiniz. Konularınız, yorumlarınız, sayfalarınız ve mesajlarınız kalır. Geri dönmek için yeni bir davet gerekir.',
   pending: 'Beklemede',
   expired: 'Süresi doldu',
   resend: 'Tekrar gönder',
   revoke: 'İptal et',
+  revokeNamed: '{email} davetini iptal et',
+  revokeTitle: '{email} daveti iptal edilsin mi?',
+  revokeBody:
+    'Davet bağlantısı hemen çalışmaz hale gelir. Kişiyi yeniden davet etmek için yeni bir davet gönderin (yeni bir e-posta alır).',
+  revokeConfirm: 'Daveti iptal et',
+  invitationRevoked: 'Davet iptal edildi',
   invitedBy: '{name} tarafından davet edildi',
   expires: '{when} sona erer',
   inviteWrongAccount: 'Bu davet {email} adresine gönderildi. {current} olarak oturum açtınız.',

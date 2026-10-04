@@ -29,7 +29,11 @@ export const newIssueResource = (team: TeamCtx) =>
   ({ kind: 'issue', team, isCreator: true, isAssignee: false }) as const;
 
 export async function viewerOf(db: Executor, org: OrgContext): Promise<Viewer> {
-  return { userId: org.subject.userId, readableTeamIds: new Set(await readableTeamIds(db, org)) };
+  return {
+    userId: org.subject.userId,
+    role: org.role,
+    readableTeamIds: new Set(await readableTeamIds(db, org)),
+  };
 }
 
 /**
@@ -162,26 +166,31 @@ export function publishIssueEvent(
     actor: EventActor;
     issue: IssueSnapshotPayload;
     changedFields?: string[];
-    /** Extra team rooms (e.g. the previous team after a move). */
-    extraTeamIds?: readonly string[];
+    /**
+     * Team rooms the issue just left (a team move). They are told only that it changed (its id):
+     * their readers may not be allowed to see the issue in its new team.
+     */
+    previousTeamIds?: readonly string[];
   },
 ): void {
-  const rooms = [
-    formatRoom('team', input.issue.teamId),
-    ...(input.extraTeamIds ?? []).map((id) => formatRoom('team', id)),
-    formatRoom('issue', input.issue.id),
-  ];
-  hooks.afterCommit(() =>
-    ctx.realtime.publish(rooms, {
-      type: input.type,
-      orgId: input.orgId,
-      actorId: input.actor.id,
-      data: {
-        issue: input.issue,
-        ...(input.changedFields ? { changedFields: input.changedFields } : {}),
-      },
-    }),
-  );
+  const event = {
+    type: input.type,
+    orgId: input.orgId,
+    actorId: input.actor.id,
+  };
+  const changed = input.changedFields ? { changedFields: input.changedFields } : {};
+  const previous = (input.previousTeamIds ?? []).map((id) => formatRoom('team', id));
+  hooks.afterCommit(async () => {
+    await ctx.realtime.publish(
+      [formatRoom('team', input.issue.teamId), formatRoom('issue', input.issue.id)],
+      { ...event, data: { issue: input.issue, ...changed } },
+    );
+    if (previous.length > 0)
+      await ctx.realtime.publish(previous, {
+        ...event,
+        data: { issue: { id: input.issue.id }, ...changed },
+      });
+  });
 }
 
 export interface NewIssueValues {

@@ -102,7 +102,8 @@ export default {
     copyLink: 'Copy link',
     copyId: 'Copy ID',
     deleteTitle: 'Delete {identifier}?',
-    deleteBody: 'The issue, its comments and its history are deleted permanently.',
+    deleteBody:
+      'The issue, its comments and its history are deleted permanently. Sub-issues are kept and become top-level issues.',
     deleteConfirm: 'Delete issue',
     linkCopied: 'Link copied',
     idCopied: 'Copied {identifier}',
@@ -135,6 +136,13 @@ export default {
     labels: 'Labels',
     project: 'Project',
     archive: 'Archive',
+    archiveTitle: { one: 'Archive {count} issue?', other: 'Archive {count} issues?' },
+    archiveBody:
+      'Archived issues are hidden from lists, boards and searches. You can restore them at any time.',
+    archiveConfirm: { one: 'Archive {count} issue', other: 'Archive {count} issues' },
+    archived: { one: '{count} issue archived', other: '{count} issues archived' },
+    restored: { one: '{count} issue restored', other: '{count} issues restored' },
+    undo: 'Undo',
     applying: 'Updating issues…',
     done: { one: 'Updated {count} issue', other: 'Updated {count} issues' },
     partial: '{updated} updated, {failed} could not be updated',
@@ -274,6 +282,7 @@ export default {
     delete: 'Delete view',
     deleteTitle: 'Delete “{name}”?',
     deleteBody: 'The view is removed for everyone it is shared with. Issues are not affected.',
+    deleteBodyPersonal: 'Only you can see this view. Issues are not affected.',
     deleted: 'View deleted',
     notFound: 'View not found',
     notFoundBody: 'This view does not exist or is not shared with you.',
@@ -409,6 +418,7 @@ export default {
   },
   detail: {
     loading: 'Loading issue…',
+    deleting: 'Deleting the issue…',
     notFound: 'Issue not found',
     notFoundBody: 'This issue does not exist, was deleted, or you do not have access to it.',
     deleted: 'This issue was deleted.',
@@ -461,6 +471,7 @@ export default {
     },
     moveTeam: {
       title: 'Move {identifier} to {team}?',
+      titleMany: { one: 'Move {count} issue to {team}?', other: 'Move {count} issues to {team}?' },
       body: 'The issue gets a new identifier in {team}. Its status is mapped to a matching status there and labels that only exist in the current team are removed.',
       confirm: 'Move issue',
       moved: 'Moved to {identifier}',

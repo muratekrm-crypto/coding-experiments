@@ -246,21 +246,43 @@ function Sessions() {
   const { logout } = useAuth();
   const queryClient = useQueryClient();
   const [confirmAll, setConfirmAll] = useState(false);
+  const [confirmOthers, setConfirmOthers] = useState(false);
   const sessions = useQuery({
     queryKey: ['account', 'sessions'],
     queryFn: () => http.get<{ data: Session[] }>('/api/v1/account/sessions'),
   });
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ['account', 'sessions'] });
+  /** A failed sign-out must be visible: the device would otherwise stay signed in unnoticed. */
+  const failed = (err: unknown) =>
+    toast.error(
+      t('settings.signOutFailed', {
+        message: err instanceof ApiError ? err.message : t('common.unknownError'),
+      }),
+    );
   const revoke = useMutation({
     mutationFn: (id: string) => http.delete(`/api/v1/account/sessions/${id}`),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['account', 'sessions'] }),
+    onSuccess: () => {
+      toast.success(t('settings.deviceSignedOut'));
+      refresh();
+    },
+    onError: (err) => {
+      failed(err);
+      refresh();
+    },
   });
   const revokeOthers = useMutation({
     mutationFn: () => http.post<{ revoked: number }>('/api/v1/account/sessions/revoke-others'),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['account', 'sessions'] }),
+    onSuccess: (res) => {
+      setConfirmOthers(false);
+      toast.success(t('settings.otherDevicesSignedOut', { count: res.revoked }));
+      refresh();
+    },
+    onError: failed,
   });
   const logoutAll = useMutation({
     mutationFn: () => http.post('/api/v1/auth/logout-all'),
     onSuccess: () => void logout(),
+    onError: failed,
   });
   if (sessions.isLoading) return <Skeleton className="h-24 w-full" />;
   const list = sessions.data?.data ?? [];
@@ -298,7 +320,7 @@ function Sessions() {
           variant="secondary"
           loading={revokeOthers.isPending}
           disabled={list.length <= 1}
-          onClick={() => revokeOthers.mutate()}
+          onClick={() => setConfirmOthers(true)}
         >
           {t('settings.signOutOtherDevices')}
         </Button>
@@ -306,6 +328,16 @@ function Sessions() {
           {t('settings.signOutAll')}
         </Button>
       </div>
+      <ConfirmDialog
+        open={confirmOthers}
+        onOpenChange={setConfirmOthers}
+        title={t('settings.signOutOtherDevicesTitle')}
+        body={t('settings.signOutOtherDevicesBody')}
+        confirmLabel={t('settings.signOutOtherDevices')}
+        destructive={false}
+        pending={revokeOthers.isPending}
+        onConfirm={() => revokeOthers.mutate()}
+      />
       <ConfirmDialog
         open={confirmAll}
         onOpenChange={setConfirmAll}

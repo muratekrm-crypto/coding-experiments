@@ -94,6 +94,11 @@ export default {
     leave: 'Leave team',
     left: 'You left the team',
     leaveTitle: 'Leave {team}?',
+    leaveBody: 'You can still see its issues and rejoin it later.',
+    leaveBodyPrivate:
+      'This team is private: you lose access to its issues until a team lead or an admin adds you again.',
+    leaveBodyLoseAccess:
+      'You lose access to its issues until a team lead or an admin adds you again.',
     add: 'Add member',
     added: '{name} added to the team',
     person: 'Person',
@@ -103,6 +108,8 @@ export default {
     remove: 'Remove',
     removeNamed: 'Remove {name}',
     removeTitle: 'Remove {name} from {team}?',
+    removeBody:
+      'They are no longer a member of the team. If the team is private, they lose access to its issues.',
     removed: 'Member removed',
     empty: 'This team has no members.',
   },
@@ -256,6 +263,7 @@ export default {
     deleteNamed: 'Delete {name}',
     editTitle: 'Edit template “{name}”',
     deleteTitle: 'Delete template “{name}”?',
+    deleteBody: 'Issues created from it are not affected.',
     deleted: 'Template “{name}” deleted',
     name: 'Template name',
     issueTitle: 'Issue title',

@@ -51,6 +51,12 @@ const VIEWER_ALLOWED = new Set([
   'POST /api/v1/orgs/{orgId}/attachments',
 ]);
 
+/**
+ * Operations a read-only API key may perform successfully: none. (Personal inbox / favorite /
+ * recent-search writes refuse API keys altogether.)
+ */
+const READ_ONLY_KEY_ALLOWED = new Set<string>([]);
+
 function fill(path: string, orgId: string): string {
   return path.replace(/\{(\w+)\}/g, (_, name: string) => {
     if (name === 'orgId') return orgId;
@@ -117,6 +123,17 @@ describe('privilege escalation scanner', () => {
       ),
     );
     const { unexpected } = await scan(f.guest, guestAllowed);
+    expect(unexpected.join('\n')).toBe('');
+  }, 300_000);
+
+  it("an owner's read-only API key cannot change anything (scopes are enforced on every write)", async () => {
+    const created = await apiClient(t.app)
+      .as(f.owner)
+      .post(`/api/v1/orgs/${f.orgId}/api-keys`, { name: 'read only', scopes: ['read'] });
+    expect(created.statusCode).toBe(201);
+    const key = { ...f.owner, accessToken: created.json().data.key as string };
+    const { unexpected, total } = await scan(key, READ_ONLY_KEY_ALLOWED);
+    expect(total).toBeGreaterThan(100);
     expect(unexpected.join('\n')).toBe('');
   }, 300_000);
 

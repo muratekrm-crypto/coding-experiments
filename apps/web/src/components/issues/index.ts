@@ -31,8 +31,10 @@ export {
   IssueContextMenu,
   useIssueActionsController,
   useIssuePermissions,
+  type IssueDeleteHooks,
   type PickerKind,
 } from './actions/issue-actions';
+export { MoveTeamConfirm } from './actions/move-team-confirm';
 export { IssueList, type IssueListProps } from './list/issue-list';
 export { Board, type BoardProps } from './board/board';
 export { IssuesView, type IssuesViewProps } from './issues-view';

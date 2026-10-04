@@ -119,6 +119,17 @@ describe('database realtime events', () => {
     expect(t.rows()).toEqual([]);
   });
 
+  it('an archived row marks the archived-rows list stale (it refetches when shown)', () => {
+    const t = setup();
+    const archivedKey = databaseKeys.archived(ORG, DB);
+    t.qc.setQueryData<InfiniteData<RowsPage, string | null>>(archivedKey, {
+      pages: [{ data: [], pageInfo: { nextCursor: null, hasMore: false } }],
+      pageParams: [null],
+    });
+    t.send('database.row.archived', { row: row('r2') });
+    expect(t.qc.getQueryState(archivedKey)!.isInvalidated).toBe(true);
+  });
+
   it('refetches row queries for others’ creations but not for our own echoes', () => {
     const t = setup();
     t.send('database.row.created', { row: row('r3') }, ME);

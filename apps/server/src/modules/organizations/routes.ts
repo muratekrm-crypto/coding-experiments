@@ -157,6 +157,8 @@ export const organizationsRoutes: AnyRoute[] = [
     allowApiKey: false,
     params: orgParams,
     body: transferOwnershipBody,
+    // The password check must not become an unthrottled guessing oracle for a stolen session.
+    rateLimit: [{ rule: RATE_LIMITS.passwordConfirmUser, by: 'principal' }],
     response: { 200: okResponse },
     handler: async ({ ctx, org, principal, body, meta }) => {
       await orgs.transferOwnership(ctx, org, principal, body, meta);

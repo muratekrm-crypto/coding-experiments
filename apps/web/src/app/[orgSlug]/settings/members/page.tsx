@@ -174,6 +174,11 @@ export default function MembersPage() {
             ? t('settings.leaveOrg')
             : `${t('settings.removeMember')}: ${removing?.name ?? ''}`
         }
+        body={
+          removing?.userId === user?.id
+            ? t('settings.leaveOrgBody')
+            : t('settings.removeMemberBody', { name: removing?.name ?? '' })
+        }
         confirmLabel={
           removing?.userId === user?.id ? t('settings.leaveOrg') : t('settings.removeMember')
         }

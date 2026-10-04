@@ -152,6 +152,7 @@ export function ViewTabs({
           if (!o) setDeleting(null);
         }}
         title={t('docs.db.deleteViewTitle', { name: deleting?.name ?? '' })}
+        body={t('docs.db.deleteViewBody')}
         confirmLabel={t('docs.db.deleteView')}
         onConfirm={() => {
           if (deleting) onDelete(deleting.id);

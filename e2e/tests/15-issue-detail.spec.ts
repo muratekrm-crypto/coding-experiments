@@ -1,11 +1,11 @@
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import {
+  acceptInvite,
+  api,
   createOrg,
   expectAccessible,
-  latestEmail,
-  linkFrom,
-  PASSWORD,
+  invite,
   register,
   trackProblems,
   uniqueEmail,
@@ -19,66 +19,6 @@ import {
  */
 
 const ALLOWED_CONSOLE = [/WebSocket/, /status of 40[134]/];
-
-/** Same-origin API call from the page (session cookie + CSRF header, like the app). */
-async function api<T>(page: Page, method: string, path: string, body?: unknown): Promise<T> {
-  return page.evaluate(
-    async ({ method, path, body }) => {
-      const read = () =>
-        document.cookie
-          .split('; ')
-          .find((c) => c.startsWith('nx_csrf='))
-          ?.slice('nx_csrf='.length);
-      let csrf = read();
-      if (!csrf) {
-        const r = await fetch('/api/v1/auth/csrf', { credentials: 'include' });
-        csrf = ((await r.json()) as { csrfToken: string }).csrfToken;
-      }
-      const res = await fetch(path, {
-        method,
-        credentials: 'include',
-        headers: {
-          'content-type': 'application/json',
-          'x-csrf-token': decodeURIComponent(csrf ?? ''),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${await res.text()}`);
-      return (res.status === 204 ? null : await res.json()) as T;
-    },
-    { method, path, body },
-  );
-}
-
-async function invite(owner: Page, slug: string, email: string) {
-  await owner.goto(`/${slug}/settings/members`);
-  await owner.getByRole('button', { name: 'Invite people' }).click();
-  const dialog = owner.getByRole('dialog', { name: 'Invite people' });
-  await dialog.getByLabel('Email').fill(email);
-  await dialog.getByRole('button', { name: 'Invite' }).click();
-  await expect(owner.getByText(`Invitation sent to ${email}`)).toBeVisible();
-}
-
-async function acceptInvite(
-  browser: Browser,
-  request: APIRequestContext,
-  slug: string,
-  email: string,
-  name: string,
-): Promise<Page> {
-  const mail = await latestEmail(request, email, 'invitation');
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto(linkFrom(mail.text, '/invite'));
-  await page.getByRole('link', { name: 'Create account' }).click();
-  await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await page.waitForURL(/\/invite\?token=/);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForURL(new RegExp(`/${slug}/`));
-  return page;
-}
 
 interface Ctx {
   slug: string;

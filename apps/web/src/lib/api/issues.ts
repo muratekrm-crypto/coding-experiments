@@ -254,6 +254,54 @@ export function usePendingOps(): readonly PendingOp[] {
   return useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
 }
 
+/**
+ * Issues known to have been deleted (from `issue.deleted` events), by id and identifier
+ * (lower-cased). Lets the issue page say "This issue was deleted." even when a team-room event
+ * already removed the issue from every cache before the page could notice. One per QueryClient.
+ */
+export class DeletedIssuesStore {
+  private readonly refs = new Set<string>();
+  private version = 0;
+  private readonly listeners = new Set<() => void>();
+
+  add(issue: { id?: string | null; identifier?: string | null }): void {
+    const before = this.refs.size;
+    if (issue.id) this.refs.add(issue.id.toLowerCase());
+    if (issue.identifier) this.refs.add(issue.identifier.toLowerCase());
+    if (this.refs.size === before) return;
+    this.version += 1;
+    this.listeners.forEach((l) => l());
+  }
+
+  has(ref: string | null | undefined): boolean {
+    return !!ref && this.refs.has(ref.toLowerCase());
+  }
+
+  readonly snapshot = (): number => this.version;
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+}
+
+const deletedStores = new WeakMap<QueryClient, DeletedIssuesStore>();
+export function deletedIssuesFor(qc: QueryClient): DeletedIssuesStore {
+  let store = deletedStores.get(qc);
+  if (!store) {
+    store = new DeletedIssuesStore();
+    deletedStores.set(qc, store);
+  }
+  return store;
+}
+
+/** Whether the issue with this id or identifier is known to have been deleted. */
+export function useIsIssueDeleted(ref: string | null | undefined): boolean {
+  const store = deletedIssuesFor(useQueryClient());
+  const read = () => store.has(ref);
+  return useSyncExternalStore(store.subscribe, read, read);
+}
+
 // ---------------------------------------------------------------- optimistic field patches
 
 export interface PatchRefs {
@@ -662,6 +710,10 @@ export function useIssueRealtime(teamIds: readonly string[]): void {
       if (!ISSUE_EVENTS.has(event.type)) return;
       const issueId = (event.data as { issue?: { id?: string } } | null)?.issue?.id;
       if (event.type === 'issue.deleted' && issueId) {
+        // Remember it first: a page showing this issue then says "deleted", not "not found".
+        deletedIssuesFor(qc).add(
+          (event.data as { issue: { id: string; identifier?: string } }).issue,
+        );
         updateIssueCaches(qc, orgId, (i) => (i.id === issueId ? null : undefined));
         return;
       }

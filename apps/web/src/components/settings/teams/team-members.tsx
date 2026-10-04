@@ -33,6 +33,8 @@ export function TeamMembers({ team }: { team: Team }) {
   const ctx = teamContext(team);
   const canManage = can('administer', { kind: 'team', team: ctx });
   const canJoin = can('join', { kind: 'team', team: ctx });
+  // Would the user still see the team's issues after leaving (public team, org admin)?
+  const keepsAccess = can('read', { kind: 'team', team: { ...ctx, teamRole: null } });
   const members = useTeamMembers(team.id);
   const [removing, setRemoving] = useState<TeamMember | null>(null);
   const rows = members.data?.pages.flatMap((p) => p.data) ?? [];
@@ -184,6 +186,15 @@ export function TeamMembers({ team }: { team: Team }) {
           removing?.userId === user?.id
             ? t('admin.members.leaveTitle', { team: team.name })
             : t('admin.members.removeTitle', { name: removing?.name ?? '', team: team.name })
+        }
+        body={
+          removing?.userId !== user?.id
+            ? t('admin.members.removeBody')
+            : keepsAccess
+              ? t('admin.members.leaveBody')
+              : team.visibility === 'private'
+                ? t('admin.members.leaveBodyPrivate')
+                : t('admin.members.leaveBodyLoseAccess')
         }
         confirmLabel={
           removing?.userId === user?.id ? t('admin.members.leave') : t('admin.members.remove')

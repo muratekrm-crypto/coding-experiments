@@ -108,6 +108,18 @@ describe('after an organization is deleted', () => {
     ).toHaveLength(0);
   });
 
+  it('its slug is free again, and its members no longer see it', async () => {
+    const f = await createOrgFixture(t, 'Deleted Slug');
+    await deleteOrg(f);
+    const mine = await api().as(f.owner).get('/api/v1/orgs');
+    expect(mine.statusCode).toBe(200);
+    expect(mine.json().data.map((o: { id: string }) => o.id)).not.toContain(f.orgId);
+    const again = await api().as(f.admin).post('/api/v1/orgs', { name: 'Reborn', slug: f.slug });
+    expect(again.statusCode, again.body).toBe(201);
+    expect(again.json().data.slug).toBe(f.slug);
+    expect((await api().as(f.member).get(`/api/v1/orgs/${f.orgId}/teams`)).statusCode).toBe(404);
+  });
+
   it('recurring issues stop producing instances', async () => {
     const f = await createOrgFixture(t, 'Deleted Recurring');
     const source = await createIssue(t, f.orgId, f.member, {

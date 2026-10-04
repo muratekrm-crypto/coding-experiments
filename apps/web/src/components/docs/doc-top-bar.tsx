@@ -324,7 +324,9 @@ export function DocTopBar({
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title={t('docs.page.deleteTitle', { title: doc.title || t('docs.untitled') })}
-        body={t('docs.page.deleteBody')}
+        body={
+          doc.kind === 'database' ? t('docs.page.deleteDatabaseBody') : t('docs.page.deleteBody')
+        }
         confirmLabel={t('docs.page.deleteConfirm')}
         pending={action.isPending}
         onConfirm={() =>

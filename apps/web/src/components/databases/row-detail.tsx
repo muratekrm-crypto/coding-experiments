@@ -52,11 +52,34 @@ export function RowDetail({
 }) {
   const { t, formatDate } = useI18n();
   const row = useRow(db.id, rowId);
-  const { update, remove } = useRowMutations(db.id);
+  const { update, remove, restore } = useRowMutations(db.id);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const fail = (err: unknown) =>
     toast.error(err instanceof ApiError ? err.message : t('docs.db.saveFailed'));
   const data = row.data;
+
+  /** Archive and close the panel; the toast can undo it (also possible from Archived rows). */
+  const archive = (r: DatabaseRow) =>
+    remove.mutate(
+      { rowId: r.id, action: 'archive' },
+      {
+        onSuccess: () => {
+          toast.success(t('docs.db.rowArchived'), {
+            action: {
+              label: t('docs.db.restoreRow'),
+              // mutateAsync: the panel is closed (unmounted) by the time the user clicks.
+              onClick: () =>
+                void restore
+                  .mutateAsync(r.id)
+                  .then(() => toast.success(t('docs.db.rowRestored')))
+                  .catch(fail),
+            },
+          });
+          onClose();
+        },
+        onError: fail,
+      },
+    );
 
   const commit = (r: DatabaseRow, prop: DatabaseProperty, value: CellInput) =>
     update.mutate(
@@ -78,18 +101,7 @@ export function RowDetail({
             <Button
               variant="ghost"
               leftIcon={<Archive aria-hidden="true" className="h-4 w-4" />}
-              onClick={() =>
-                remove.mutate(
-                  { rowId: data.id, action: 'archive' },
-                  {
-                    onSuccess: () => {
-                      toast.success(t('docs.db.rowArchived'));
-                      onClose();
-                    },
-                    onError: fail,
-                  },
-                )
-              }
+              onClick={() => archive(data)}
             >
               {t('docs.db.archiveRow')}
             </Button>
@@ -158,6 +170,7 @@ export function RowDetail({
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
         title={t('docs.db.deleteRowTitle', { title: data?.title || t('docs.untitled') })}
+        body={t('docs.db.deleteRowBody')}
         confirmLabel={t('docs.db.deleteRow')}
         pending={remove.isPending}
         onConfirm={() => {
