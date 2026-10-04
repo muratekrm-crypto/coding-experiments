@@ -6,15 +6,12 @@ import type { AppContext } from '../../context';
 import { authorize } from '../../authz/resources';
 import { redact } from '../../lib/redact';
 import type { OrgContext } from '../../http/route';
+import { escapeLike } from '../../lib/sql';
 
 type AuditLogEntry = auditContract.AuditLogEntry;
 
 const a = schema.auditLogs;
 const u = schema.users;
-
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
-}
 
 /**
  * Audit log listing (owners / admins; API keys need the admin scope). Keyset pagination,

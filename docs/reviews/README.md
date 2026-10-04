@@ -17,4 +17,5 @@ regression tests.
 | [Frontend](frontend-review.md)                        | Component architecture, state/data fetching, UX consistency, i18n                   |
 | [CTO](cto-review.md)                                  | Product completeness against the brief, risk, readiness                             |
 | [Meta review](meta-review.md)                         | Second-order review of the reviews: blind spots, consistency, unverified claims     |
+| [Code quality](code-quality-review.md)                | Dependencies, module size, constants, escape hatches, duplication, CI gates         |
 | [Bug hunts](bug-hunts.md)                             | Five technique-driven bug-hunting rounds                                            |

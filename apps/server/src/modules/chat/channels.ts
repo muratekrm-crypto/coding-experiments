@@ -17,7 +17,7 @@ import {
 import { isUniqueViolation } from '../../lib/db-errors';
 import { ConflictError, NotFoundError, ValidationError } from '../../lib/errors';
 import type { OrgContext } from '../../http/route';
-import { escapeLike } from '../organizations/service';
+import { escapeLike } from '../../lib/sql';
 import {
   assertNotArchived,
   isDirect,
