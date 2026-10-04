@@ -28,6 +28,8 @@ export interface SearchScope {
   readableProjectIds: readonly string[];
   /** Guests cannot browse the member directory or org-wide (team-less) projects. */
   isGuest: boolean;
+  /** Member emails are searchable/visible only to owners, admins and members (not guests/viewers). */
+  canSeeMemberEmails: boolean;
 }
 
 export interface SearchQuery {
