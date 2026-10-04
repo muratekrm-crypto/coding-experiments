@@ -109,7 +109,20 @@ describe('integrity audit', () => {
       'project member',
     );
     ok(await owner.patch(`${base}/issues/${ids.issueId}`, { assigneeId: c.member.id }), 'assign');
+    // …also leads a project and has a direct conversation (kept for the other participant).
+    const ledRes = await owner.post(`${base}/projects`, {
+      name: 'Led by the leaver',
+      teamIds: [team.id],
+      leadId: c.member.id,
+    });
+    ok(ledRes, 'project led by the member');
+    const led = ledRes.json().data as { id: string };
+    ok(await owner.post(`${base}/channels/direct`, { userIds: [c.member.id] }), 'direct message');
     ok(await owner.delete(`${base}/members/${c.member.id}`), 'remove member');
+    const ledAfter = (await owner.get(`${base}/projects/${led.id}`)).json().data as {
+      leadId: string | null;
+    };
+    expect(ledAfter.leadId).toBeNull();
 
     // Move an issue to another team, then delete a label and a project.
     ok(await owner.patch(`${base}/issues/${ids.issueId}`, { teamId: team.id }), 'move team');

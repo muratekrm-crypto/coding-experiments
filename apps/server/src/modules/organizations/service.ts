@@ -34,6 +34,12 @@ import { verifyPassword } from '../../lib/password';
 import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import type { Principal } from '../../auth/principal';
+import {
+  emitProjectUpdated,
+  publishProject,
+  realtimeSnapshot,
+  recordProjectActivity,
+} from '../projects/common';
 import { provisionOrganization } from './provision';
 
 export type OrgRow = typeof schema.organizations.$inferSelect;
@@ -592,6 +598,23 @@ export async function removeMember(
     authorize(org, 'delete', { kind: 'member', targetRole: target.role, isSelf }, 'Member');
     await tx.delete(schema.memberships).where(eq(schema.memberships.id, target.id));
     await removeMemberData(tx, org.id, userId, ctx.clock.now());
+    // A project's lead is always one of its members: projects led by the departed member lose
+    // their lead (recorded in the project history like any lead change).
+    const unled = await tx
+      .update(schema.projects)
+      .set({ leadId: null })
+      .where(and(eq(schema.projects.organizationId, org.id), eq(schema.projects.leadId, userId)))
+      .returning();
+    for (const project of unled) {
+      await recordProjectActivity(tx, org, actor, project.id, 'updated', {
+        leadId: { from: userId, to: null },
+      });
+      await emitProjectUpdated(tx, org, actor, project, ['leadId']);
+      publishProject(ctx, hooks, org, actor, project.id, 'project.updated', {
+        project: realtimeSnapshot(project),
+        changedFields: ['leadId'],
+      });
+    }
     await recordAudit(tx, {
       organizationId: org.id,
       actor,

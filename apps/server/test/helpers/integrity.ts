@@ -116,15 +116,28 @@ export async function findIntegrityViolations(
          WHERE r.channel_id <> m.channel_id${scoped('m')}`,
   );
 
-  // Memberships: scoped memberships imply organization membership.
-  for (const table of ['team_members', 'space_members', 'channel_members', 'project_members']) {
+  // Memberships: scoped memberships imply organization membership. Direct-message rows of a
+  // departed member are kept on purpose (the other participants' history stays intact).
+  const notOrgMember = sql`NOT EXISTS (SELECT 1 FROM memberships m
+                              WHERE m.user_id = x.user_id AND m.organization_id = x.organization_id)`;
+  for (const table of ['team_members', 'space_members', 'project_members']) {
     await count(
       `${table} row for someone who is not a member of the organization`,
-      sql`SELECT count(*) AS n FROM ${sql.identifier(table)} x
-           WHERE NOT EXISTS (SELECT 1 FROM memberships m
-                              WHERE m.user_id = x.user_id AND m.organization_id = x.organization_id)${scoped('x')}`,
+      sql`SELECT count(*) AS n FROM ${sql.identifier(table)} x WHERE ${notOrgMember}${scoped('x')}`,
     );
   }
+  await count(
+    'channel_members row (outside direct messages) for someone who is not a member of the organization',
+    sql`SELECT count(*) AS n FROM channel_members x JOIN channels c ON c.id = x.channel_id
+         WHERE c.type NOT IN ('dm', 'group_dm') AND ${notOrgMember}${scoped('x')}`,
+  );
+  await count(
+    'project lead who is not a member of the project',
+    sql`SELECT count(*) AS n FROM projects x
+         WHERE x.lead_id IS NOT NULL${scoped('x')}
+           AND NOT EXISTS (SELECT 1 FROM project_members pm
+                            WHERE pm.project_id = x.id AND pm.user_id = x.lead_id)`,
+  );
   await count(
     'organization without an owner',
     sql`SELECT count(*) AS n FROM organizations o
