@@ -325,7 +325,7 @@ function MyIssuesWidget({ config }: { config: ConfigOf<'my_issues'> }) {
             />
             <span className="shrink-0 font-mono text-xs text-fg-muted">{issue.identifier}</span>
             <span className="min-w-0 flex-1 truncate">{issue.title}</span>
-            <span className="shrink-0 text-xs text-fg-subtle">{issue.state.name}</span>
+            <span className="shrink-0 text-xs text-fg-muted">{issue.state.name}</span>
           </Link>
         </li>
       ))}

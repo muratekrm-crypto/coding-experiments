@@ -122,7 +122,7 @@ export function NotificationRow({
             <time
               dateTime={n.createdAt}
               title={formatDate(n.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}
-              className="shrink-0 text-xs text-fg-subtle"
+              className="shrink-0 text-xs text-fg-muted"
             >
               {formatRelative(n.createdAt)}
             </time>
@@ -133,7 +133,7 @@ export function NotificationRow({
           {n.data.excerpt ? (
             <span className="truncate text-xs text-fg-muted">{n.data.excerpt}</span>
           ) : null}
-          {group ? <span className="mt-0.5 text-xs text-fg-subtle">{group}</span> : null}
+          {group ? <span className="mt-0.5 text-xs text-fg-muted">{group}</span> : null}
         </span>
         {unread ? (
           <span className="mt-2 inline-flex shrink-0 items-center">

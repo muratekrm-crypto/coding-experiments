@@ -78,7 +78,7 @@ export function SearchPaletteResults({ query, close }: { query: string; close: (
           <span className="flex-1 truncate">{t('search.everywhere', { query: typed })}</span>
         </Cmdk.Item>
         {results.isFetching ? (
-          <Cmdk.Loading className="px-2 py-1 text-xs text-fg-subtle" label={t('search.searching')}>
+          <Cmdk.Loading className="px-2 py-1 text-xs text-fg-muted" label={t('search.searching')}>
             {t('search.searching')}
           </Cmdk.Loading>
         ) : null}

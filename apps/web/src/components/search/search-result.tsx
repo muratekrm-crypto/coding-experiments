@@ -109,14 +109,14 @@ export function SearchResultBody({ hit, compact = false }: { hit: SearchHit; com
           className="truncate text-sm font-medium text-fg"
         />
         {compact && meta.length ? (
-          <span className="ml-auto shrink-0 truncate text-xs text-fg-subtle">{meta[0]}</span>
+          <span className="ml-auto shrink-0 truncate text-xs text-fg-muted">{meta[0]}</span>
         ) : null}
       </span>
       {!compact && hit.snippet && hit.snippet !== titleHtml ? (
         <Highlight html={hit.snippet} className="line-clamp-2 text-sm text-fg-muted" />
       ) : null}
       {!compact && meta.length ? (
-        <span className="truncate text-xs text-fg-subtle">{meta.join(' · ')}</span>
+        <span className="truncate text-xs text-fg-muted">{meta.join(' · ')}</span>
       ) : null}
     </span>
   );
