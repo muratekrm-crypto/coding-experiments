@@ -549,7 +549,7 @@ export async function applyIssueUpdate(
       actor,
       issue: snapshot,
       changedFields: changed,
-      extraTeamIds: moving ? [cur.teamId] : [],
+      previousTeamIds: moving ? [cur.teamId] : [],
     });
   }
   return { row, changedFields: changed };

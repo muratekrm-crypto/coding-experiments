@@ -133,7 +133,6 @@ export async function createApiKey(
   input: CreateApiKeyInput,
   meta: RequestMeta,
 ): Promise<CreatedApiKey> {
-  // API keys can only mint keys with the 'admin' scope (policy: apiKey writes need 'admin').
   authorize(org, 'create', { kind: 'apiKey', isOwner: true }, 'API key');
   const now = ctx.clock.now();
   const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
