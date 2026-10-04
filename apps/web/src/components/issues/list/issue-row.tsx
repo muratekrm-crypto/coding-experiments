@@ -37,8 +37,10 @@ const has = (cols: readonly ViewColumn[], c: ViewColumn) => cols.includes(c);
 
 /**
  * One issue row. Memoized: selection or focus changes re-render only the rows whose
- * `selected`/`active` flags changed. Only the active row's controls are in the tab order
- * (roving focus); J/K move between rows.
+ * `selected`/`active` flags changed. Each row has one tab stop, its title link (roving: only
+ * the active row's link is tabbable); J/K move between rows. The row's controls are pointer
+ * shortcuts — keyboard users reach the same actions with X/S/A/P/L and the context menu
+ * (Shift+F10 / Menu key), as announced by the list's description.
  */
 export const IssueRow = memo(function IssueRow({
   issue,
@@ -95,7 +97,7 @@ export const IssueRow = memo(function IssueRow({
         <span className="flex w-5 shrink-0 items-center justify-center">
           <C.Root
             checked={selected}
-            tabIndex={tab}
+            tabIndex={-1}
             aria-label={t('issues.list.select', { identifier: issue.identifier })}
             onClick={(e) => {
               // Shift-click selects a range (from the last toggled row).
@@ -114,7 +116,7 @@ export const IssueRow = memo(function IssueRow({
             compact
             value={issue.priority}
             disabled={!canUpdate}
-            triggerTabIndex={tab}
+            triggerTabIndex={-1}
             onChange={(p) =>
               p !== issue.priority &&
               void mutations.update(issue, { priority: p }).catch(() => undefined)
@@ -130,7 +132,7 @@ export const IssueRow = memo(function IssueRow({
             teamId={issue.team.id}
             value={issue.state.id}
             disabled={!canUpdate}
-            triggerTabIndex={tab}
+            triggerTabIndex={-1}
             onChange={(s) =>
               s.id !== issue.state.id &&
               void mutations.update(issue, { stateId: s.id }).catch(() => undefined)
@@ -231,7 +233,7 @@ export const IssueRow = memo(function IssueRow({
             compact
             value={issue.assignee?.id ?? null}
             disabled={!canUpdate}
-            triggerTabIndex={tab}
+            triggerTabIndex={-1}
             align="end"
             onChange={(m) =>
               (m?.userId ?? null) !== (issue.assignee?.id ?? null) &&

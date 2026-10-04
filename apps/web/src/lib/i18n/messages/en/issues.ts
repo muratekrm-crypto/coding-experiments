@@ -154,7 +154,7 @@ export default {
   },
   list: {
     label: 'Issues',
-    hint: 'J and K move between issues, Enter opens, X selects, S, A, P and L change status, assignee, priority and labels.',
+    hint: 'J and K move between issues, Enter opens, X selects, Shift+J and Shift+K extend the selection, S, A, P and L change status, assignee, priority and labels, Shift+F10 opens all actions.',
     select: 'Select {identifier}',
     collapse: 'Collapse {group}',
     expand: 'Expand {group}',

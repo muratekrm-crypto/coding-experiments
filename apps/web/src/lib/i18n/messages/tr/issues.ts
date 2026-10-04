@@ -156,7 +156,7 @@ export default {
   },
   list: {
     label: 'Konular',
-    hint: 'J ve K konular arasında gezinir, Enter açar, X seçer; S, A, P ve L durumu, atananı, önceliği ve etiketleri değiştirir.',
+    hint: 'J ve K konular arasında gezinir, Enter açar, X seçer, Shift+J ve Shift+K seçimi genişletir; S, A, P ve L durumu, atananı, önceliği ve etiketleri değiştirir; Shift+F10 tüm işlemleri açar.',
     select: '{identifier} seç',
     collapse: '{group} grubunu daralt',
     expand: '{group} grubunu genişlet',

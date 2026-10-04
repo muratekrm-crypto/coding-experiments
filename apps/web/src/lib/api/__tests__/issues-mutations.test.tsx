@@ -3,6 +3,8 @@ import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '@/lib/i18n/provider';
+import type * as ClientModule from '../client';
+import type { IssueListData } from '../issues';
 import {
   makeIssue,
   STATES,
@@ -27,7 +29,7 @@ vi.mock('@/lib/org/org-provider', () => ({
   },
 }));
 vi.mock('../client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../client')>()),
+  ...(await importOriginal<typeof ClientModule>()),
   http: { post: mocks.post, patch: mocks.patch, get: vi.fn(), delete: vi.fn() },
 }));
 vi.mock('@/components/ui/toast', () => ({ toast: mocks.toast }));
@@ -37,7 +39,6 @@ vi.mock('@/lib/realtime/provider', () => ({
 
 const { ApiError } = await import('../client');
 const { issueKeys, pendingOpsFor, useIssueMutations } = await import('../issues');
-type IssueListData = import('../issues').IssueListData;
 
 function setup() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
