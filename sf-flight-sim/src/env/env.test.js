@@ -76,8 +76,10 @@ describe('cloud puffs', () => {
       expect(y).toBeGreaterThan(CLOUD_BASE);
       expect(y + r * 0.6).toBeLessThan(CLOUD_TOP + 200);
       expect(a.data[4 * i + 3]).toBeLessThanOrEqual(0.35);
-      const n = Math.hypot(a.norm[4 * i], a.norm[4 * i + 1], a.norm[4 * i + 2]);
-      expect(n).toBeCloseTo(1, 5);
+      // the cloud's shading centre is near the puff and its base below the puff centre
+      expect(Math.hypot(a.cloud[4 * i] - a.pos[3 * i], a.cloud[4 * i + 2] - a.pos[3 * i + 2])).toBeLessThan(a.shape[2 * i] * 1.3 + 1);
+      expect(a.cloud[4 * i + 3]).toBeLessThan(y);
+      expect(a.shape[2 * i + 1]).toBeGreaterThanOrEqual(150);
     }
     const few = generatePuffs(0, 0, 20000, 0.1).count;
     const many = generatePuffs(0, 0, 20000, 0.8).count;
@@ -121,5 +123,57 @@ describe('fog chunk plumbing', () => {
   it('GLSL library declares every struct member the JS struct carries', () => {
     const struct = createFogStruct(THREE);
     for (const key of Object.keys(struct)) expect(FOG_LIB_GLSL, key).toMatch(new RegExp(`\\b${key};`));
+  });
+});
+
+describe('key light + shadow frustum', async () => {
+  const { createLights, SHADOW_HALF, SHADOW_SIZE } = await import('./lights.js');
+  const { computePalette } = await import('./palette.js');
+
+  it('follows the aircraft holder in whole shadow-map texels (no shimmering) and keeps it inside', () => {
+    const scene = new THREE.Scene();
+    const holder = new THREE.Object3D();
+    scene.add(holder);
+    const ctx = {
+      scene,
+      renderer: { shadowMap: { enabled: false } },
+      settings: { quality: 'high' },
+      camera: new THREE.PerspectiveCamera(),
+      aircraftVisual: { holder },
+    };
+    const lights = createLights(ctx);
+    lights.setPalette(computePalette(15));
+    expect(lights.sun.castShadow).toBe(true);
+    expect(ctx.renderer.shadowMap.enabled).toBe(true);
+    const texel = (2 * SHADOW_HALF) / SHADOW_SIZE.high;
+    lights.update();
+    const dir = lights.sun.position.clone().sub(lights.sun.target.position).normalize();
+    expect(dir.dot(new THREE.Vector3(...Object.values(computePalette(15).sunDir)))).toBeGreaterThan(0.999);
+    const basis = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
+    const inv = basis.clone().invert();
+    for (const [x, y, z] of [[1930, 30, 862], [1931.37, 30.2, 860.9], [-8791.5, 300, -22042.2]]) {
+      holder.position.set(x, y, z);
+      holder.updateMatrixWorld();
+      lights.update();
+      const t = lights.sun.target.position.clone().applyMatrix4(inv);
+      expect(Math.abs(t.x / texel - Math.round(t.x / texel))).toBeLessThan(1e-3);
+      expect(Math.abs(t.y / texel - Math.round(t.y / texel))).toBeLessThan(1e-3);
+      // the aircraft stays well inside the ~600 m frustum
+      const a = holder.position.clone().applyMatrix4(inv);
+      expect(Math.abs(a.x - t.x)).toBeLessThan(texel);
+      expect(Math.abs(a.y - t.y)).toBeLessThan(texel);
+    }
+    lights.dispose();
+  });
+
+  it('low quality: no shadows; moonlight at night', () => {
+    const ctx = { scene: new THREE.Scene(), renderer: { shadowMap: { enabled: false } }, settings: { quality: 'low' }, camera: new THREE.PerspectiveCamera() };
+    const lights = createLights(ctx);
+    expect(lights.sun.castShadow).toBe(false);
+    lights.setPalette(computePalette(23));
+    expect(lights.sun.intensity).toBeGreaterThan(0.05);
+    expect(lights.sun.intensity).toBeLessThan(1);
+    lights.update(); // camera fallback for the centre
+    lights.dispose();
   });
 });

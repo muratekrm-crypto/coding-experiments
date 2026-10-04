@@ -321,4 +321,20 @@ startLoop(ctx, [{ update: (dt) => step(dt) }], {
     hud.textContent = `${id} build ${buildMs.toFixed(0)} ms  body tris ${st.triangles}  calls ${info.calls} tris ${info.triangles}  cam ${ctx.cameraMode}`;
   },
 });
+/** CPU cost of the aircraft (+ camera) system update per frame, in ms (no rendering). */
+window.__perf = (n = 300) => {
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) {
+    ctx.time.dt = 1 / 60;
+    step(1 / 60);
+  }
+  return { msPerFrame: +((performance.now() - t0) / n).toFixed(3), stats: ctx.aircraftVisual.stats() };
+};
+window.__buildModel = (mid) => {
+  const t0 = performance.now();
+  const m = buildModel(mid, { config: AIRCRAFT[mid], renderer });
+  const r = { total: Math.round(performance.now() - t0), timings: m.timings };
+  m.dispose();
+  return r;
+};
 window.__ready = true;

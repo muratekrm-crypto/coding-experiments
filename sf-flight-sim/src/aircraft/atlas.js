@@ -279,7 +279,9 @@ export class Atlas {
   /** Creates the three.js textures (null in Node). */
   textures(renderer) {
     if (!this.enabled) return { map: null, orm: null };
-    const aniso = Math.min(8, renderer?.capabilities?.getMaxAnisotropy?.() ?? 4);
+    // three clamps anisotropy to the GPU limit itself; querying it here would force a GL sync
+    const aniso = 8;
+    void renderer;
     const map = new THREE.CanvasTexture(this.canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = aniso;

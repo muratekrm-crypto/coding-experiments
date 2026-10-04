@@ -146,7 +146,8 @@ describe('towers and sites', () => {
     expect(hit(t.x, t.ground + 100, t.z)?.label).toBe('Transamerica Pyramid');
     const su = SITES_REF.sutro;
     // a leg near the top
-    expect(hit(su.x, su.ground + 280, su.z, 25)?.label).toBe('Sutro Tower');
+    expect(hit(su.x, su.ground + 280, su.z, 28)?.label).toBe('Sutro Tower');
+    expect(hit(su.x, su.ground + 150, su.z, 4)).toBeNull(); // inside the tripod, between the legs
     const c = SITES_REF.coit;
     expect(hit(c.x, c.ground + 40, c.z)?.label).toBe('Coit Tower');
   });

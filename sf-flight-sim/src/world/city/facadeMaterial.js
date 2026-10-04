@@ -141,13 +141,13 @@ ${GLSL_COMMON}`,
       shop = step(0.82, fVar);
     } else if (fStyle < 1.5) {     // office: stone/concrete, regular windows
       floorH = 3.9; bayW = 2.2 + fVar * 1.3; winS = vec2(0.62, 0.6); litFrac = 0.26;
-      litCol = vec3(1.0, 0.88, 0.7); glassMetal = 0.9; glassRough = 0.08;
+      litCol = vec3(1.0, 0.82, 0.6); glassMetal = 0.9; glassRough = 0.08;
       glassCol = vec3(0.13, 0.15, 0.17); shop = 1.0;
     } else if (fStyle < 2.5) {     // glass curtain wall
       floorH = 3.9; bayW = 1.55; winS = vec2(0.94, 0.8); litFrac = 0.24;
-      litCol = vec3(0.95, 0.96, 0.92);
+      litCol = vec3(1.0, 0.86, 0.66);
       glassCol = fBase * 0.5; glassMetal = 0.94; glassRough = 0.05;
-      wall = fBase * 0.55 + 0.05; wallRough = 0.35; shop = 1.0; lit0 = 0.75;
+      wall = fBase * 0.55 + 0.05; wallRough = 0.35; shop = 1.0; lit0 = 0.65;
     } else if (fStyle < 3.5) {     // industrial: tall bays, high strip windows
       floorH = 6.0; bayW = 6.5; winS = vec2(0.6, 0.2); litFrac = 0.1;
       litCol = vec3(0.85, 0.92, 1.0); glassCol = vec3(0.2, 0.21, 0.22); glassMetal = 0.6; glassRough = 0.35;
@@ -188,7 +188,12 @@ ${GLSL_COMMON}`,
     float rw = cityHash12(cell + vec2(fSeed * 7.13, fVar * 41.0));
     float blind = step(0.7, rw) * (1.0 - lodA.x);
     float rw2 = cityHash12(cell.yx * 1.31 + fSeed);
-    vec3 gcol = glassCol * (0.6 + 0.7 * rw) * (1.0 - blind) + blind * vec3(0.16, 0.145, 0.12);
+    // curtain walls read as coherent glass (small panel-to-panel variation, no blinds)
+    float isCurtain = (fStyle > 1.5 && fStyle < 2.5) ? 1.0 : 0.0;
+    blind *= 1.0 - isCurtain;
+    float varAmp = mix(0.7, 0.16, isCurtain);
+    rw2 = mix(rw2, 0.45, isCurtain * 0.85);
+    vec3 gcol = glassCol * (1.0 - 0.5 * varAmp + varAmp * rw) * (1.0 - blind) + blind * vec3(0.16, 0.145, 0.12);
     // spandrel bands on glass towers
     float band = 0.0;
     if (fStyle > 1.5 && fStyle < 2.5) band = (1.0 - smoothstep(0.0, 0.07 + fw.y, abs(f.y - 0.02))) * (1.0 - lodA.y) * 0.5;
@@ -208,7 +213,7 @@ ${GLSL_COMMON}`,
     if (uNight > 0.004) {
       float occ = cityHash12(vec2(fSeed * 0.731, fVar * 97.0 + fHeight));      // per building
       // occupancy per building (some nearly dark); towers keep more floors lit in the evening
-      float lf = litFrac * mix(0.15, 1.55, occ * occ * (3.0 - 2.0 * occ)) * (1.0 + 0.5 * step(80.0, fHeight));
+      float lf = litFrac * mix(0.15, 1.55, occ * occ * (3.0 - 2.0 * occ)) * (1.0 + 0.25 * step(80.0, fHeight));
       vec2 lv = clamp(ceil(log2(fw * 1.6)), 0.0, 7.0);
       vec2 sc = exp2(lv);
       vec2 cl = floor(g / sc);

@@ -66,6 +66,16 @@ export function createGpws(profile = 'airliner') {
 
   const ready = (kind, every) => s.t - (s.last[kind] ?? -1e9) >= every;
   const mark = (kind) => (s.last[kind] = s.t);
+  // reused per call (no per-frame allocation): the caller consumes the messages immediately
+  const out = [];
+  let warned = false;
+  /** Issues at most one warning per frame (the first, i.e. most important, that is due). */
+  const warn = (kind, text, every, priority, whoop) => {
+    if (warned || !ready(kind, every)) return;
+    warned = true;
+    mark(kind);
+    out.push(whoop ? { text, kind, priority, whoop: true } : { text, kind, priority });
+  };
 
   /**
    * @param {{aglFt:number, vsFpm:number, gearDown:boolean, onGround:boolean, rollDeg:number,
@@ -75,7 +85,8 @@ export function createGpws(profile = 'airliner') {
    * @returns {{text:string, kind:string, priority:number, whoop?:boolean}[]}
    */
   function update(inp, dt) {
-    const out = [];
+    out.length = 0;
+    warned = false;
     s.t += dt;
     const agl = Math.max(0, inp.aglFt);
     if (!s.init) {
@@ -103,26 +114,19 @@ export function createGpws(profile = 'airliner') {
     const fighter = profile === 'fighter';
 
     // --- warnings (highest priority first; only the most important one per frame) ---
-    let warned = false;
-    const warn = (kind, text, every, priority, extra = {}) => {
-      if (warned || !ready(kind, every)) return;
-      warned = true;
-      mark(kind);
-      out.push({ text, kind, priority, ...extra });
-    };
     if (s.airborneFor > 2) {
       // look-ahead terrain (EGPWS) / fighter GCAS
       const ahead = inp.terrainAhead;
-      if (ahead && ahead.seconds <= (fighter ? 10 : 30)) warn('pullUp', fighter ? 'Pull up. Pull up.' : 'Terrain ahead. Pull up.', 3.5, PRIORITY.pullUp, { whoop: !fighter });
+      if (ahead && ahead.seconds <= (fighter ? 10 : 30)) warn('pullUp', fighter ? 'Pull up. Pull up.' : 'Terrain ahead. Pull up.', 3.5, PRIORITY.pullUp, !fighter);
       // Mode 1: excessive descent rate
       if (agl > 10 && agl < 2450) {
-        if (sink > pullUpLimit(agl)) warn('pullUp', 'Pull up', fighter ? 2.5 : 2.2, PRIORITY.pullUp, { whoop: !fighter });
+        if (sink > pullUpLimit(agl)) warn('pullUp', 'Pull up', fighter ? 2.5 : 2.2, PRIORITY.pullUp, !fighter);
         else if (!fighter && sink > sinkRateLimit(agl)) warn('sinkRate', 'Sink rate. Sink rate.', 3.5, PRIORITY.sinkRate);
       }
       // Mode 2A: terrain closure (gear up, not landing)
       if (!fighter && !inp.gearDown && agl > 30 && agl < 1650 && s.closure > closureLimit(agl)) {
         if (ready('terrain', 6)) warn('terrain', 'Terrain. Terrain.', 6, PRIORITY.terrain);
-        else warn('pullUp', 'Pull up', 2.2, PRIORITY.pullUp, { whoop: true });
+        else warn('pullUp', 'Pull up', 2.2, PRIORITY.pullUp, true);
       }
       if (!fighter && ahead && ahead.seconds <= 60 && ahead.seconds > 30) warn('cautionTerrain', 'Caution, terrain. Caution, terrain.', 8, PRIORITY.terrain);
       // Mode 3: don't sink (altitude loss after take-off)

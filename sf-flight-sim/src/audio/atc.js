@@ -32,6 +32,7 @@ export const PLAYER_CALLSIGNS = Object.freeze({
 
 /** Airport reference points (local metres) for "near the airport" tests. */
 const AIRPORT_REF = Object.freeze({ SFO: Object.freeze({ x: 0, z: 0 }), OAK: Object.freeze(latLonToLocal(37.7213, -122.2208)) });
+const AIRPORT_IDS = Object.freeze(Object.keys(AIRPORT_REF));
 
 /** Minimal fallback runway table (used only if ctx.airports is missing). */
 export function fallbackRunways() {
@@ -352,17 +353,20 @@ export function createAtc({ seed = 4242 } = {}) {
     return null;
   }
 
+  let gen = 0; // tracking generation: entries not refreshed this frame are dropped (no Set per frame)
   function trackTraffic(list, dt) {
-    const seen = new Set();
+    gen++;
     for (const a of list) {
       const id = a.callsign ?? a.id;
       if (id == null) continue;
-      seen.add(id);
       let tr = st.tracks.get(id);
       if (!tr) {
-        tr = { x: a.x, y: a.y, z: a.z, vy: 0, airborneSeen: a.y > 30 ? st.t : -1e9 };
+        tr = { x: a.x, y: a.y, z: a.z, vy: 0, airborneSeen: a.y > 30 ? st.t : -1e9, gen };
         st.tracks.set(id, tr);
-      } else if (dt > 0) {
+        continue;
+      }
+      tr.gen = gen;
+      if (dt > 0) {
         const k = Math.min(1, dt / 1.5);
         tr.vy += ((a.y - tr.y) / dt - tr.vy) * k;
         tr.x = a.x;
@@ -371,7 +375,11 @@ export function createAtc({ seed = 4242 } = {}) {
         if (a.y > 30) tr.airborneSeen = st.t;
       }
     }
-    for (const id of st.tracks.keys()) if (!seen.has(id)) st.tracks.delete(id);
+    for (const [id, tr] of st.tracks) if (tr.gen !== gen) st.tracks.delete(id);
+    // ambient traffic keeps spawning new flight numbers: forget old "already mentioned" entries
+    for (const m of [st.trafficSaid, st.chatterSaid]) {
+      if (m.size > 200) for (const [id, t] of m) if (st.t - t > 600) m.delete(id);
+    }
   }
 
   /** Phase + runway of an AI aircraft: the ambient system's phase when present, else classified. */
@@ -452,20 +460,24 @@ export function createAtc({ seed = 4242 } = {}) {
     }
   }
 
+  const freqOut = { freq: 'tower', airport: 'SFO' }; // reused
   /** The frequency the player is tuned to: 'ground' | 'tower' | 'norcal' (+ airport). */
   function playerFreq(p) {
     let ap = 'SFO';
     let d = Infinity;
-    for (const [k, r] of Object.entries(AIRPORT_REF)) {
+    for (const k of AIRPORT_IDS) {
+      const r = AIRPORT_REF[k];
       const dk = Math.hypot(p.x - r.x, p.z - r.z);
       if (dk < d) {
         d = dk;
         ap = k;
       }
     }
-    if (p.onGround && st.phase === 'taxi') return { freq: 'ground', airport: ap };
-    if ((p.onGround && d < 5 * NM) || (!st.handedOff && d < 8 * NM && p.aglFt < 3000) || (st.clearedToLand && p.aglFt < 3000)) return { freq: 'tower', airport: ap };
-    return { freq: 'norcal', airport: ap };
+    freqOut.airport = ap;
+    if (p.onGround && st.phase === 'taxi') freqOut.freq = 'ground';
+    else if ((p.onGround && d < 5 * NM) || (!st.handedOff && d < 8 * NM && p.aglFt < 3000) || (st.clearedToLand && p.aglFt < 3000)) freqOut.freq = 'tower';
+    else freqOut.freq = 'norcal';
+    return freqOut;
   }
 
   /**
@@ -476,19 +488,23 @@ export function createAtc({ seed = 4242 } = {}) {
    * @param {{visible?: (a) => boolean, busy?: boolean}} [opts]
    * @returns {{kind:string, priority:number, lines:{role:string, text:string, voiceKey:string}[]}[]}
    */
-  function update(p, traffic, dt, opts = {}) {
+  // reused per call (no per-frame allocation): the caller consumes the exchanges immediately
+  const out = [];
+  const say = (e) => {
+    out.push(e);
+    st.lastPlayerMsg = st.t;
+    st.contacted = true;
+  };
+  const NO_TRAFFIC = Object.freeze([]);
+  const NO_OPTS = Object.freeze({});
+  function update(p, traffic, dt, opts = NO_OPTS) {
     st.t += dt;
-    const out = [];
-    trackTraffic(traffic ?? [], dt);
+    out.length = 0;
+    trackTraffic(traffic ?? NO_TRAFFIC, dt);
     if (p.crashed) {
       st.silent = true;
       return out;
     }
-    const say = (e) => {
-      out.push(e);
-      st.lastPlayerMsg = st.t;
-      st.contacted = true;
-    };
     // initial contact after a spawn
     if (st.initDue != null && st.t >= st.initDue) {
       st.initDue = null;

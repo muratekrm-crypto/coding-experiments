@@ -8,6 +8,7 @@ export class AirframeVoice extends Voice {
   constructor(engine, dest) {
     super(engine, dest, 'airframe');
     this.mix = 1;
+    this.L = { wind: 0, buffet: 0, drag: 0 }; // reused (no per-frame allocation)
   }
 
   build() {
@@ -46,7 +47,10 @@ export class AirframeVoice extends Voice {
     const wind = windLevel(f.airspeed);
     const buffet = buffetAmount(f.aoa, f.aoaOnset, f.stallWarning, f.stall, f.qStall);
     const drag = clamp(f.qNorm, 0, 2.5) * (f.retractable ? f.gearPos * 0.5 : 0.08) + clamp(f.qNorm, 0, 2.5) * (f.flaps * 0.25 + f.speedbrake * 0.6);
-    return { wind, buffet, drag };
+    this.L.wind = wind;
+    this.L.buffet = buffet;
+    this.L.drag = drag;
+    return this.L;
   }
 
   level(f) {

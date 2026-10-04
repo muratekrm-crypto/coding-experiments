@@ -190,8 +190,8 @@ function buildTower(m, lights, spec, sT, groundY) {
   m.prism(pier, pierBottom, pierTop, 2);
   // stepped plinth under each leg
   for (const side of [-1, 1]) m.box(sT - 9.6, pierTop - 0.01, side * legV - 6.2, sT + 9.6, pierTop + 1.2, side * legV + 6.2);
-  if (groundY < -3) {
-    // fender ring (south tower stands in open water): oval 94 × 50 m, 3 m thick wall
+  if (sT < 1) {
+    // the south tower stands in open water inside its fender: oval 94 × 50 m concrete wall
     m.paint(COL.concreteDark, 0.92, 0, 1.0).glow(0.03, 0.025, 0.02);
     const seg = 28;
     for (let k = 0; k < seg; k++) {
@@ -566,7 +566,7 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
 
   // deck along the whole path (straight + curved approaches)
   const len = spec.path.length;
-  const chunk = 380;
+  const chunk = 190;
   for (let a = 0; a < len - 1; a += chunk) {
     buildDeck(spec, base, mid, near, lightSpots, a, Math.min(len, a + chunk), { farOnly });
     yield;
@@ -637,6 +637,16 @@ export function goldenGateObstacles(set, spec = goldenGateSpec()) {
     const [x, z] = toXZ(sT, 0);
     set.obb(x, (GG.deckStrutY[0] + GG.deckStrutY[1]) / 2, z, 7.2, (GG.deckStrutY[1] - GG.deckStrutY[0]) / 2, GG.legV, ax, az);
     set.obb(x, -10, z, 12.5, 20.5, 23, ax, az); // pier
+  }
+  // south tower fender ring (7.5 m high oval wall around the pier)
+  {
+    const seg = 14;
+    for (let k = 0; k < seg; k++) {
+      const a0 = (k / seg) * Math.PI * 2, a1 = ((k + 1) / seg) * Math.PI * 2;
+      const p0 = toXZ(Math.sin(a0) * 23.5, Math.cos(a0) * 45.5);
+      const p1 = toXZ(Math.sin(a1) * 23.5, Math.cos(a1) * 45.5);
+      set.obbAlong(p0[0], p0[1], p1[0], p1[1], 1.8, -6, 7.5);
+    }
   }
   // deck: OBB chain along the path from truss bottom to railing top (±railV)
   const { path } = spec;

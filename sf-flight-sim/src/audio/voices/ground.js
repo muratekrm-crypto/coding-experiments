@@ -15,6 +15,7 @@ export class GroundVoice extends Voice {
     this.dist = 0;
     this.prevComp = [];
     this.knockCooldown = 0;
+    this.L = {}; // reused level object
   }
 
   build() {
@@ -68,13 +69,13 @@ export class GroundVoice extends Voice {
   level(f) {
     if (f.scraping) return 1;
     if (!f.onGround) return 0;
-    const L = rollingLevels(f.groundSpeed, f.groundType);
+    const L = rollingLevels(f.groundSpeed, f.groundType, this.L);
     return Math.max(L.hum, L.rough, L.water) * this.mix;
   }
 
   apply(f, dt) {
     const on = f.onGround ? 1 : 0;
-    const L = rollingLevels(f.groundSpeed, f.groundType);
+    const L = rollingLevels(f.groundSpeed, f.groundType, this.L);
     const heavy = f.type === 'turbofan' ? 1.25 : f.type === 'fighter' ? 1 : 0.8;
     this.set(this.humBP.frequency, L.humHz * (f.type === 'piston' ? 1.25 : 1), 0.1);
     this.set(this.humGain.gain, on * L.hum * 0.38 * heavy, 0.08);

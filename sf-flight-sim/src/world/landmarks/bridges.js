@@ -196,8 +196,8 @@ function* buildRichmond(kit, spec = richmondSpec()) {
   const lights = new LightSet();
   const ground = (x, z) => kit.ground(x, z);
   const [t0, t1] = spec.truss;
-  for (let s = t0; s < t1; s += 1250) {
-    buildDoubleTruss(base, mid, spec, s, Math.min(t1, s + 1250), lights);
+  for (let s = t0; s < t1; s += 420) {
+    buildDoubleTruss(base, mid, spec, s, Math.min(t1, s + 420), lights);
     yield;
   }
   // approaches: separate decks for each direction

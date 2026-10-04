@@ -6,10 +6,11 @@ Source: Overture Maps buildings/building (release in overture.py; ODbL — OpenS
 Microsoft/Google/Esri ML footprints as conflated by Overture).
 
 Selection: EVERY building whose centroid is inside the City & County of San Francisco (land) or
-inside the SFO / OAK airport boxes; elsewhere in the world box the largest footprints (and every
-building >= 15 m tall) up to the count budget, so suburbs still read from the air.
+inside the SFO / OAK airport boxes; elsewhere in the world box every building >= 15 m tall or
+>= 800 m2, plus a distance-graded, hash-stratified sample of the ordinary houses up to the count
+budget (dense next to SF / SFO / OAK, sparser far out), so suburbs read as suburbs from the air.
 Excluded: underground (is_underground / negative level), bridge structures, Sutro Tower, the
-Hunters Point gantry crane, slivers < 15 m2.
+Hunters Point gantry crane, museum ships, slabs < 1 m, slivers < 15 m2, duplicate footprints.
 
 Geometry: outer ring only (holes dropped; multipolygons split), simplified with ~0.6 m tolerance,
 quantised on a global 0.25 m grid, wound COUNTER-CLOCKWISE in a north-up map view (see
@@ -17,7 +18,9 @@ src/data/buildings.js for the exact convention), sorted along a Morton curve.
 Heights: Overture `height`, else num_floors x 3.3 + 1, else a kind/area heuristic; SF houses get
 an 8-12 m minimum (OSM-imported SF residential heights are eave heights, too low) with a
 deterministic per-building jitter.
-Roof colour: robust (60th-percentile-by-luminance) sample of the graded imagery inside the footprint.
+Kinds: Overture class/subtype, else the containing land use; unclassified low SF buildings are homes.
+Roof colour: robust (60th-percentile-by-luminance; brightest when shadowed) sample of the graded
+imagery inside the footprint.
 """
 from __future__ import annotations
 
@@ -37,9 +40,13 @@ from binio import Writer, pack_header, strings_section, varint, zigzag
 QUANTUM = 0.25           # m, coordinate grid
 SIMPLIFY = 0.8           # m, Douglas-Peucker tolerance
 MIN_AREA = 15.0          # m2
-MAX_COUNT = 255_000
+MAX_COUNT = 259_000
 MAX_BYTES = 8_900_000
 TALL = 15.0              # m: always kept outside SF
+BIG_AREA = 800.0         # m2: always kept outside SF (warehouses, malls, schools, apartment blocks)
+DUP_IOU = 0.9            # footprints overlapping an already kept one this much are duplicates
+# FiDi / Transbay: unclassified low buildings here are offices and shops, elsewhere in SF homes
+SF_DOWNTOWN = (37.7855, 37.7985, -122.4045, -122.3925)
 
 # airport aerodrome polygons (Overture base/infrastructure), lat/lon boxes as a fallback
 AIRPORT_NAMES = {'SFO': 'San Francisco International Airport', 'OAK': 'Oakland International Airport'}
@@ -187,6 +194,91 @@ def morton(xq, zq):
     return spread(xq) | (spread(zq) << np.uint64(1))
 
 
+def duplicates(loc, area, height, cand):
+    """Bool mask of footprints that duplicate another candidate (IoU > DUP_IOU): the same building
+    mapped twice (OSM + an ML footprint, or two heights). Keeps the one with an explicit Overture
+    height, then the taller one, then the lower index -> no coplanar walls / z-fighting."""
+    idx = np.flatnonzero(cand)
+    polys = loc[idx]
+    tree = shapely.STRtree(polys)
+    pts = shapely.point_on_surface(polys)
+    pi, gi = tree.query(pts, predicate='within')
+    m = pi != gi
+    pi, gi = pi[m], gi[m]
+    a, b = area[idx[pi]], area[idx[gi]]
+    m = np.minimum(a, b) > DUP_IOU * np.maximum(a, b)
+    pi, gi = pi[m], gi[m]
+    inter = shapely.area(shapely.intersection(polys[pi], polys[gi], grid_size=0.01))
+    iou = inter / np.maximum(area[idx[pi]] + area[idx[gi]] - inter, 1e-6)
+    m = iou > DUP_IOU
+    pi, gi = idx[pi[m]], idx[gi[m]]
+    out = np.zeros(len(loc), bool)
+    known = np.isfinite(height)
+    hh = np.nan_to_num(height)
+    for i, j in sorted(zip(pi.tolist(), gi.tolist())):
+        if out[i] or out[j]:
+            continue
+        # rank: explicit height, taller, lower index
+        ki = (known[i], hh[i], -i)
+        kj = (known[j], hh[j], -j)
+        out[j if ki >= kj else i] = True
+    return out
+
+
+def _smoothstep(e0, e1, v):
+    t = np.clip((np.asarray(v, np.float64) - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def suburb_weights(x, z, area, sf_poly_ll):
+    """Relative keep weight of an ordinary (small, low) building outside San Francisco: full weight
+    within ~2 km of the county line, ~3.5 km of SFO and ~2.5 km of OAK (the SFO -> SF corridor:
+    San Bruno, South SF, Daly City, Brisbane; the Golden Gate's Sausalito side), easing to 8 % of
+    that ~12 km out; bigger footprints weigh more (sqrt of area), so the density of 3D houses
+    fades out gradually instead of stepping at the county line."""
+    from scipy.ndimage import distance_transform_edt
+    from landcover import rasterize_frac, to_local_geom
+    g = Grid.over(WORLD, 50)
+    m = rasterize_frac([to_local_geom(sf_poly_ll)], g, 1) > 0
+    dist = distance_transform_edt(~m) * 50
+    c, r = g.to_pixel(x, z)
+    dsf = dist[np.clip(r.astype(np.int64), 0, g.height - 1), np.clip(c.astype(np.int64), 0, g.width - 1)]
+    lo = 0.08
+    fall = lambda d, d0, d1: 1 - (1 - lo) * _smoothstep(d0, d1, d)
+    sfo, oak = to_local(37.6213, -122.3790), to_local(37.7126, -122.2197)
+    w = np.maximum.reduce([fall(dsf, 2000, 12000),
+                           fall(np.hypot(x - sfo[0], z - sfo[1]), 3500, 9000),
+                           fall(np.hypot(x - oak[0], z - oak[1]), 2500, 6000)])
+    return w * np.sqrt(np.clip(area, 30, 600) / 150)
+
+
+def sample_by_weight(weights, u, budget):
+    """Indices i with u[i] < min(1, s * weights[i]), s solved so that about `budget` are kept
+    (u: deterministic per-building hash in 0..1, so a 250 m block keeps a share proportional to
+    its building count and re-runs pick the same buildings)."""
+    if budget <= 0:
+        return np.zeros(0, np.int64)
+    if budget >= len(weights):
+        return np.arange(len(weights))
+    lo, hi = 0.0, 1e3
+    for _ in range(60):
+        s = (lo + hi) / 2
+        if np.minimum(1, s * weights).sum() < budget:
+            lo = s
+        else:
+            hi = s
+    p = np.minimum(1, hi * weights)
+    keep = np.flatnonzero(u < p)
+    if len(keep) > budget:  # hash noise: drop the ones closest to their threshold
+        keep = keep[np.argsort(u[keep] / p[keep], kind='stable')[:budget]]
+    return np.sort(keep)
+
+
+def crc01(ids, salt):
+    import zlib
+    return np.array([zlib.crc32((salt + s).encode()) for s in ids], np.float64) / 4294967296.0
+
+
 # --- imagery sampling ---------------------------------------------------------------------------
 def load_imagery():
     meta = json.load(open(os.path.join(PUBLIC, 'imagery.json')))
@@ -211,8 +303,11 @@ def sample_bilinear(img, grid: Grid, x, z):
             img[z0 + 1, x0] * (1 - tx) * tz + img[z0 + 1, x0 + 1] * tx * tz)
 
 
-def roof_colours(polys, imagery):
-    """Robust roof RGB (uint8) per local-coordinate polygon."""
+def roof_colours(polys, imagery, heights):
+    """Robust roof RGB (uint8) per local-coordinate polygon: the 60th luminance percentile of up to
+    16 imagery samples inside the footprint; when most samples are in shadow (a neighbouring
+    tower's shadow, or the building's own facade/shadow seen slightly off-nadir) the brightest one.
+    Tall roofs get a higher luminance floor: they stand in the sun above the street shadows."""
     (hi_img, hi_grid), (base_img, base_grid) = imagery
     n = len(polys)
     b = shapely.bounds(polys)
@@ -240,7 +335,9 @@ def roof_colours(polys, imagery):
     order = np.lexsort((lum, idx))
     cnt = np.bincount(idx, minlength=n)
     start = np.cumsum(cnt) - cnt
-    pick = order[start + np.floor(0.6 * (cnt - 1)).astype(np.int64)]
+    shadow = np.bincount(idx, weights=(lum < 70).astype(np.float64), minlength=n) / np.maximum(cnt, 1)
+    q = np.where(shadow >= 0.5, 1.0, 0.6)
+    pick = order[start + np.floor(q * (cnt - 1)).astype(np.int64)]
     col = rgb[pick]
     # plausibility: limit saturation (tree canopy / lawns bleed into small roofs) and luminance range
     l = (col @ np.array([0.2126, 0.7152, 0.0722], np.float32))[:, None]
@@ -251,7 +348,8 @@ def roof_colours(polys, imagery):
     greenish = (col[:, 1] > col[:, 0] * 1.04) & (col[:, 1] > col[:, 2])
     scale[greenish] *= 0.5
     col = l + d * scale
-    l2 = np.clip(l, 55, 225)
+    floor = (55 + 40 * _smoothstep(12, 40, heights))[:, None]
+    l2 = np.clip(l, floor, 225)
     col = col * (l2 / np.maximum(l, 1))
     return np.clip(col + 0.5, 0, 255).astype(np.uint8)
 
@@ -322,18 +420,24 @@ def main():
     reasons['explicit height < 1 m'] = int(flat.sum())
     excl |= flat
     ok = ~excl & (area >= MIN_AREA) & in_world & (min_h[src] < np.nan_to_num(h_p, nan=1e9))
+    dup = duplicates(loc, area, h_p, ok)
+    reasons['duplicate footprints'] = int(dup.sum())
+    ok &= ~dup
     log('excluded:', dict(reasons))
 
-    # selection
+    # selection: everything in SF and at the airports, tall or big buildings elsewhere, then a
+    # distance-graded, hash-stratified sample of the ordinary suburban buildings up to the budget
     core = ok & (in_sf | in_air)
-    tall = ok & ~core & (np.nan_to_num(h_p) >= TALL)
+    tall = ok & ~core & ((np.nan_to_num(h_p) >= TALL) | (area >= BIG_AREA))
     rest = np.where(ok & ~core & ~tall)[0]
     budget = MAX_COUNT - int(core.sum()) - int(tall.sum())
-    rest = rest[np.argsort(-area[rest], kind='stable')][:max(budget, 0)]
+    wts = suburb_weights(xs_c[rest], zs_c[rest], area[rest], sf)
+    u = crc01([ids[i] for i in src[rest]], 'sample:')
+    rest = rest[sample_by_weight(wts, u, budget)]
     sel = np.where(core | tall)[0]
     sel = np.sort(np.concatenate([sel, rest]))
     log(f'selected: core {core.sum()} (SF {int((core & in_sf).sum())}, airports {int((core & in_air).sum())}), '
-        f'tall {tall.sum()}, others {len(rest)} (area >= {area[rest].min() if len(rest) else 0:.0f} m2)')
+        f'tall/big {tall.sum()}, sampled suburban {len(rest)} of {int((ok & ~core & ~tall).sum())}')
 
     # attributes
     si = src[sel]
@@ -356,6 +460,13 @@ def main():
     h = np.where(in_sf[sel] & ~sf_house & (kind != KIND_OTHER), np.maximum(h, 4.5 + j), h)
     h = np.maximum(h, 2.5)
     mh = np.minimum(min_h[si], h - 1)
+    # Overture has no land use over most of SF's residential neighbourhoods (Noe Valley, Pacific
+    # Heights, the Marina, ...), so most of their houses come out 'generic': low, house-sized
+    # unclassified SF buildings are homes, except in the FiDi / Transbay core (offices, shops)
+    gen = in_sf[sel] & (kind == KIND_GENERIC) & (a < 600) & (h < 20)
+    dt = gen & (lat[sel] >= SF_DOWNTOWN[0]) & (lat[sel] <= SF_DOWNTOWN[1]) & (lon[sel] >= SF_DOWNTOWN[2]) & (lon[sel] <= SF_DOWNTOWN[3])
+    kind = np.where(gen, np.where(dt, KIND_COM, KIND_RES), kind).astype(np.uint8)
+    log(f'SF generic -> residential {int((gen & ~dt).sum())}, -> commercial (downtown) {int(dt.sum())}')
     log(f'heights: overture {np.mean(src_h == "overture"):.2%}, floors {np.mean(src_h == "floors"):.2%}, '
         f'heuristic {np.mean(src_h == "heuristic"):.2%}; SF minimum raised {raised.sum()}')
 
@@ -367,7 +478,7 @@ def main():
         np.array([shapely.geometry.polygon.orient(p, sign=-1.0) for p in geo])
     imagery = load_imagery()
     log('sampling roof colours')
-    roof = roof_colours(geo, imagery)
+    roof = roof_colours(geo, imagery, h)
 
     rings = [np.asarray(p.exterior.coords)[:-1] for p in geo]
     lens = np.array([len(r) for r in rings], np.int64)

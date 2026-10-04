@@ -18,6 +18,7 @@ export class JetVoice extends Voice {
     this.p = profile;
     this.mix = 1;
     this.t = 0;
+    this.L = {}; // reused level object (no per-frame allocation)
   }
 
   build() {
@@ -82,14 +83,14 @@ export class JetVoice extends Voice {
 
   level(f) {
     if (f.crashed) return 0;
-    return jetLevels(f.rpm, f.thrust, f.ab, this.p).running * this.mix;
+    return jetLevels(f.rpm, f.thrust, f.ab, this.p, this.L).running * this.mix;
   }
 
   apply(f, dt) {
     this.t += dt;
     const p = this.p;
     const n1 = Math.max(0.02, f.rpm);
-    const L = jetLevels(n1, f.thrust, f.ab, p);
+    const L = jetLevels(n1, f.thrust, f.ab, p, this.L);
     const bpf = fanBladePassHz(n1, p);
     const tone = f.toneW;
     const rear = f.rearW;
@@ -120,6 +121,7 @@ export class JetVoice extends Voice {
       this.set(this.crack.playbackRate, 1 + 0.12 * Math.sin(this.t * 0.37) + 0.06 * Math.sin(this.t * 1.13), 0.3);
     }
     const kill = f.crashed ? 0 : 1;
-    this.set(this.out.gain, 0.42 * this.mix * kill, f.crashed ? 0.04 : 0.08);
+    // source loudness: a 737 pair at take-off power, a Hornet pair in afterburner (limiter-catching)
+    this.set(this.out.gain, (p.afterburner ? 1.1 : 0.7) * this.mix * kill, f.crashed ? 0.04 : 0.08);
   }
 }

@@ -196,7 +196,8 @@ export function computePalette(h, { altitude = 0 } = {}) {
   const neutral = [0.975, 0.99, 1.03];
   const insideL = lum(add3(scale3(sunIrr, Math.max(sunMu, 0.2) * 0.55), daySky)) * fogAlbedo * 0.62;
   const colBottom = add3(scale3(neutral, insideL + lum(moonOnFog) * fogAlbedo * 0.4), cityUnderglow);
-  const sunGlow = scale3(sunIrr, 0.07 * (1 - night));
+  // forward-scattering glow toward the sun: half desaturated (no orange murk inside the fog)
+  const sunGlow = scale3(mix3([lum(sunIrr), lum(sunIrr), lum(sunIrr)], sunIrr, 0.5), 0.07 * (1 - night));
 
   // fog colour for others (mid-depth fog), sky colour (horizon)
   const fogColor = mix3(colBottom, colTop, 0.45);

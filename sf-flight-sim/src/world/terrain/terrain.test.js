@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { inflate } from './codec.js';
+import { inflate, decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { rasterizePolygon } from './zones.js';
 import { buildWaterMasks } from './heightfield.js';
 import { jobDetailTexture } from './jobs.js';
@@ -144,6 +144,15 @@ describe.runIf(hasData)('terrain data', () => {
     for (let dz = -r; dz <= r; dz += 10) for (let dx = -r; dx <= r; dx += 10) best = Math.min(best, t.getHeight(c.x + dx, c.z + dz));
     return best;
   };
+
+  it('native-inflate decode == JS decode', async () => {
+    const a = decodeTerrain(buf, meta);
+    const b = await decodeTerrainAsync(buf, meta);
+    for (let k = 0; k < a.length; k++) {
+      expect(b[k].name).toBe(a[k].name);
+      expect(Buffer.from(b[k].data.buffer).equals(Buffer.from(a[k].data.buffer))).toBe(true);
+    }
+  }, 60000);
 
   it('is within the 9 MB .bin budget', () => {
     expect(buf.length).toBeLessThanOrEqual(9 * 1024 * 1024);

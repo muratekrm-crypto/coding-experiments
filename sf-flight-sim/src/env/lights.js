@@ -36,6 +36,7 @@ export function createLights(ctx) {
   const lightRot = new THREE.Matrix4();
   const lightRotInv = new THREE.Matrix4();
   const up = new THREE.Vector3(0, 1, 0);
+  const origin = new THREE.Vector3(0, 0, 0);
 
   function applyQuality(quality) {
     const size = SHADOW_SIZE[quality] ?? 1024;
@@ -85,8 +86,8 @@ export function createLights(ctx) {
       // edges do not crawl while the aircraft moves
       const size = sun.shadow.mapSize.x || 1024;
       const texel = (2 * SHADOW_HALF) / size;
-      lightRot.lookAt(tmp.set(0, 0, 0), tmp.copy(dir).negate(), up.set(0, 1, 0));
-      if (Math.abs(dir.y) > 0.999) lightRot.lookAt(tmp.set(0, 0, 0), dir.clone().negate(), up.set(0, 0, 1));
+      // light-space basis exactly as DirectionalLightShadow builds it (camera at +dir looking at 0)
+      lightRot.lookAt(dir, origin, up.set(0, 1, 0));
       lightRotInv.copy(lightRot).invert();
       tmp.copy(centre).applyMatrix4(lightRotInv);
       tmp.x = Math.round(tmp.x / texel) * texel;

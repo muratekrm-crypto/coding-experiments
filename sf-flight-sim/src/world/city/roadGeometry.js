@@ -293,8 +293,8 @@ export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out,
         let kind;
         const r = rand();
         if (cls <= ROAD.TRUNK) kind = r < 0.55 ? 3 : 0;
-        else if (cls <= ROAD.SECONDARY) kind = r < 0.62 ? 0 : r < 0.92 ? 1 : 2;
-        else kind = r < 0.7 ? 0 : r < 0.93 ? 1 : 2;
+        else if (cls <= ROAD.SECONDARY) kind = r < 0.7 ? 0 : r < 0.94 ? 1 : 2;
+        else kind = r < 0.76 ? 0 : r < 0.95 ? 1 : 2;
         out.push(x, heightAt(x, z) + pole, z, kind);
       }
       side = -side;

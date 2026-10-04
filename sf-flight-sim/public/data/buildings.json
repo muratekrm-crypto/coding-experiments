@@ -1,9 +1,9 @@
 {
  "version": 1,
  "file": "buildings.bin",
- "bytes": 7731968,
- "count": 255000,
- "vertices": 2090858,
+ "bytes": 7349948,
+ "count": 258940,
+ "vertices": 1925594,
  "quantum": 0.25,
  "simplify": 0.8,
  "minArea": 15.0,
@@ -13,29 +13,29 @@
   "OAK": 164
  },
  "kinds": {
-  "generic": 93955,
-  "residential": 134205,
-  "commercial": 13695,
-  "industrial": 6026,
-  "civic": 5443,
-  "transport": 779,
-  "other": 897
+  "generic": 34305,
+  "residential": 200977,
+  "commercial": 12174,
+  "industrial": 5256,
+  "civic": 4423,
+  "transport": 773,
+  "other": 1032
  },
  "heightPercentiles": {
-  "5": 4.2,
-  "25": 6.1,
-  "50": 9.1,
-  "75": 10.9,
-  "95": 12.3,
+  "5": 3.9,
+  "25": 5.9,
+  "50": 9.0,
+  "75": 10.8,
+  "95": 12.0,
   "99": 19.0
  },
  "heightSources": {
-  "overture": 234641,
-  "floors": 1411,
-  "heuristic": 18948,
+  "overture": 231112,
+  "floors": 1132,
+  "heuristic": 26696,
   "sfMinimumRaised": 115154
  },
- "named": 9046,
+ "named": 7528,
  "landmarks": {
   "Salesforce Tower": 326.0,
   "Transamerica Pyramid": 260.0,
@@ -47,10 +47,11 @@
   "underground": 57,
   "bridge/crane/tower class": 6,
   "moored ships": 9,
-  "explicit height < 1 m": 263
+  "explicit height < 1 m": 263,
+  "duplicate footprints": 37
  },
  "bounds": {
-  "minX": -23879.0,
+  "minX": -23645.75,
   "maxX": 24665.75,
   "minZ": -37622.5,
   "maxZ": 19037.25

@@ -60,6 +60,12 @@ struct EnvFog {
   vec2 drift;
   float cloudSigma;
   vec3 cloudColor;
+  sampler2D cloudMap;
+  vec4 cloudRect;
+  vec2 cloudWind;
+  float cloudCoverage;
+  float cloudShadow;
+  vec3 shadowDir;
 };
 uniform EnvFog envFog;
 
@@ -161,10 +167,12 @@ float envMarine(vec3 ro, vec3 rd, float dist, int steps, inout vec3 L, bool scat
           float k = exp(-depth / 110.0);
           // relief of the billowy top lit by the sun (exaggerated a little so it reads from altitude)
           vec3 nTop = normalize(vec3(-bl.y * 2.2, 1.0, -bl.z * 2.2));
-          float relief = clamp(1.0 + (dot(nTop, envFog.sunDir) - envFog.sunDir.y) * 2.4 + bl.x * 0.25, 0.4, 1.5);
+          float relief = clamp(1.0 + (dot(nTop, envFog.sunDir) - envFog.sunDir.y) * 2.4 + bl.x * 0.4, 0.4, 1.5);
           // troughs turn toward the neutral interior grey (no darker peach = no brown murk)
           float w = clamp(k * min(relief, 1.0), 0.0, 1.0);
           vec3 c = mix(cBot, cTop, w) * (1.0 + max(relief - 1.0, 0.0) * 0.5);
+          // seen from inside, the fog is a neutral luminous grey (the warm tint belongs to the tops)
+          c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), envFog.camFog * 0.8);
           L += T * a * c;
         }
         T *= 1.0 - a;
@@ -192,6 +200,19 @@ float envFogTransmittance(vec3 worldPos) {
   return Tm * Th * Tc;
 }
 
+// Shadows of the cumulus layer on everything below it (sun up only). Approximation applied to the
+// final colour: in a cloud shadow only the sky light is left (~half the light on a sunny day).
+float envCloudShadow(vec3 p) {
+  if (envFog.cloudShadow <= 0.0 || p.y > 2300.0) return 1.0;
+  vec3 L = envFog.shadowDir;
+  vec2 q = p.xz + L.xz * ((1650.0 - p.y) / L.y) - envFog.cloudWind;
+  vec2 uv = (q - envFog.cloudRect.xy) * envFog.cloudRect.zw;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
+  vec2 c = texture(envFog.cloudMap, uv).rg;
+  float cov = c.r * clamp((envFog.cloudCoverage - c.g) / 0.06, 0.0, 1.0);
+  return 1.0 - envFog.cloudShadow * cov;
+}
+
 // full fog: colour = ((colour * Tm + Lm) * Th + sky * (1 - Th)), then in-cloud fog near the camera
 void envFogApply(inout vec3 color, vec3 rel, bool sky) {
   float d = length(rel);
@@ -201,6 +222,7 @@ void envFogApply(inout vec3 color, vec3 rel, bool sky) {
   if (sky) {
     color = color * Tm + L;
   } else {
+    color *= envCloudShadow(cameraPosition + rel);
     vec3 Th = exp(-envHazeTau(cameraPosition.y, cameraPosition.y + rel.y, d));
     vec3 hz = envSkyLUT(rd) * (1.0 - Th);
     // order of the two media along the ray: haze in front of the fog when the camera is above it,
@@ -320,6 +342,12 @@ export function createFogStruct(THREE) {
     drift: new THREE.Vector2(0, 0),
     cloudSigma: 0,
     cloudColor: new THREE.Vector3(0.7, 0.7, 0.7),
+    cloudMap: null,
+    cloudRect: new THREE.Vector4(0, 0, 0, 0),
+    cloudWind: new THREE.Vector2(0, 0),
+    cloudCoverage: 0,
+    cloudShadow: 0,
+    shadowDir: new THREE.Vector3(0, 1, 0),
   };
 }
 

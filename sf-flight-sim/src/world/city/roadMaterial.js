@@ -132,7 +132,7 @@ float roadLine(float u, float c, float hw, float fu) {
   float spacing = rCls < 1.5 ? 42.0 : 40.0;
   float pool = 0.55 + 0.45 * pow(0.5 + 0.5 * cos(6.2832 * v / spacing), 2.0);
   vec3 glowCol = rCls < 1.5 ? vec3(1.0, 0.62, 0.3) : vec3(1.0, 0.5, 0.17);
-  vec3 rEmis = glowCol * lit * pool * uNight * 0.11 * (rSide > 0.5 ? 0.7 : 1.0);
+  vec3 rEmis = glowCol * lit * pool * uNight * (rCls < 1.5 ? 0.16 : 0.11) * (rSide > 0.5 ? 0.7 : 1.0);
 `,
       )
       .replace(

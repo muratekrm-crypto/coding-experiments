@@ -24,6 +24,10 @@ const PRESETS = {
   mission: { cam: [37.7552, -122.4196, 240], look: [37.7605, -122.4268, 25], time: 17 },
   'golden-gate': { cam: [37.8105, -122.535, 305], look: [37.8000, -122.4500, 0], time: 15 },
   presidio: { cam: [37.7880, -122.4400, 650], look: [37.7990, -122.4660, 0], time: 10 },
+  embarcadero: { cam: [37.7990, -122.3950, 55], look: [37.7930, -122.3920, 5], time: 15 },
+  'sunset-low': { cam: [37.7600, -122.5000, 120], look: [37.7560, -122.4700, 40], time: 13 },
+  fidi: { cam: [37.7905, -122.4050, 140], look: [37.7915, -122.3985, 90], time: 12 },
+  'bay-high-night': { cam: [37.700, -122.320, 3000], look: [37.775, -122.430, 0], time: 22, fov: 70 },
   suburb: { cam: [37.7000, -122.4650, 260], look: [37.6890, -122.4790, 40], time: 15 },
   'mission-night': { cam: [37.7552, -122.4196, 240], look: [37.7605, -122.4268, 25], time: 22 },
 };
@@ -205,7 +209,7 @@ async function main() {
   if (params.has('cam')) cam.position.fromArray(params.get('cam').split(',').map(Number));
   const look = params.has('look') ? new THREE.Vector3(...params.get('look').split(',').map(Number)) : P(preset.look, preset.agl);
   cam.lookAt(look);
-  cam.fov = Number(params.get('fov') ?? 60);
+  cam.fov = Number(params.get('fov') ?? preset.fov ?? 60);
   cam.near = 0.5;
   cam.far = 150000;
   cam.updateProjectionMatrix();

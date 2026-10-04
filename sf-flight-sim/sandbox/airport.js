@@ -2,8 +2,8 @@
 // otherwise) + the airports system.
 //   /sandbox/airport.html?preset=28r-threshold&time=14&manual=1
 //   presets: 28r-threshold, overhead, approach-3nm, papi, gates, tower, oak, cockpit-28l, itb, als
-//   extra: &time=h  &env=0  &terrain=0 (Sentinel-2 stand-in ground; &ground=0 none)  &cam=x,y,z&look=x,y,z
-//          &fov=deg  &glide=deg (papi preset)  &wind=kt,fromDeg
+//   extra: &tod=day|dusk|night or &time=h  &env=0  &terrain=0 (Sentinel-2 stand-in ground; &ground=0 none)  &cam=x,y,z&look=x,y,z
+//          &fov=deg  &glide=deg (papi preset)  &wind=kt,fromDeg  &city=1 (also run the city system)
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 import { HI_BOUNDS, WORLD_BOUNDS, NM } from '../src/core/geo.js';
@@ -49,6 +49,7 @@ const PRESETS = {
   markings: { cam: () => rw(r28R, -160, 0, 16), look: () => rw(r28R, 120, 0, 0), time: 14, fov: 55 },
   designator: { cam: () => rw(r28R, 15, 0, 28), look: () => rw(r28R, 100, 0, 0), time: 14, fov: 55 },
   tdz: { cam: () => rw(r28R, 120, -40, 30), look: () => rw(r28R, 420, 0, 0), time: 14, fov: 55 },
+  'oak-overview': { cam: () => new THREE.Vector3(16600, 1500, -7200), look: () => new THREE.Vector3(14000, 0, -10800), time: 14, fov: 55 },
   oak: {
     cam: () => {
       const r = getRunway('30', 'OAK');
@@ -64,7 +65,8 @@ const PRESETS = {
 };
 const presetName = params.get('preset') ?? '28r-threshold';
 const preset = PRESETS[presetName] ?? PRESETS['28r-threshold'];
-const time = params.has('time') ? Number(params.get('time')) : preset.time;
+const TOD = { day: 14, dusk: 19.4, night: 21.5 };
+const time = params.has('time') ? Number(params.get('time')) : (TOD[params.get('tod')] ?? preset.time);
 
 const ctx = createContext();
 window.__ctx = ctx;
@@ -206,6 +208,10 @@ async function main() {
   const t0 = performance.now();
   const airports = await tryInit('airports', '../src/world/airports/index.js');
   const initMs = Math.round(performance.now() - t0);
+  if (params.get('city') === '1') {
+    await tryInit('city', '../src/world/city/index.js');
+    await ctx.city?.settle?.(6000);
+  }
   window.__airportInit = { initMs, stats: ctx.airports?.stats?.() };
 
   const cam = ctx.camera;

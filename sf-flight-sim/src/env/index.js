@@ -17,6 +17,10 @@ import { formatClock, sunTimes } from './astro.js';
 import { transmittance, ATMOSPHERE } from './atmosphere.js';
 
 const STEPS_BY_QUALITY = { low: 4, medium: 6, high: 8 };
+const smooth = (e0, e1, x) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
 const FINE_SPACING = 50; // m, own seabed texture when the terrain has no heightTexture
 
 /**
@@ -84,6 +88,8 @@ export async function init(ctx) {
   water.setWind(settings.wind);
   water.setQuality(settings.quality);
   const clouds = createClouds(ctx, { fogUniforms, noiseTexture });
+  struct.cloudMap = clouds.shadowTexture;
+  struct.cloudRect = clouds.shadowRect; // shared Vector4, updated when the clouds regenerate
   const fog = createFog(ctx, struct, { sync: manual });
   fog.onSeabed = (tex, rect) => water.setCoarse(tex, rect);
   env.marineDensityAt = fog.marineDensityAt;
@@ -125,7 +131,6 @@ export async function init(ctx) {
   const cloudSun = new THREE.Vector3();
   const cloudAmbTop = new THREE.Vector3();
   const cloudAmbBottom = new THREE.Vector3();
-  const tmpC = new THREE.Color();
 
   function refreshPalette(force = false) {
     const alt = Math.round(Math.max(0, cameraAltitude()) / 200) * 200;
@@ -156,7 +161,8 @@ export async function init(ctx) {
     // fog struct lighting
     struct.colTop.set(...p.fog.colTop);
     struct.colBottom.set(...p.fog.colBottom);
-    struct.sunDir.set(p.sunDir.x, Math.max(p.sunDir.y, -0.2), p.sunDir.z).normalize();
+    // fog relief / forward glow follow the KEY light (the moon at night)
+    struct.sunDir.set(p.key.dir.x, Math.max(p.key.dir.y, 0.02), p.key.dir.z).normalize();
     struct.sunGlow.set(...p.fog.sunGlow);
     fog.setTopScale(p.fogTimeScale);
 
@@ -275,9 +281,7 @@ export async function init(ctx) {
     }
   });
 
-  refreshPalette(true);
-  sky.renderLUT();
-  lutDirty = false;
+  refreshPalette(true); // the LUT + environment map render on the first update (before the first frame)
 
   // ---------------------------------------------------------------- frame
   const windVel = new THREE.Vector3();
@@ -339,6 +343,12 @@ export async function init(ctx) {
     const inside = clouds.inside;
     env.inCloud = inside;
     struct.cloudSigma = inside > 0.001 ? 0.018 * inside : 0;
+    // cloud shadows on the ground (sun well up only)
+    const sunUp = smooth(4, 15, palette.sunElevation);
+    struct.cloudShadow = clouds.mesh.visible ? 0.5 * sunUp : 0;
+    struct.cloudCoverage = clouds.coverage;
+    struct.cloudWind.set(clouds.wind.x, clouds.wind.z);
+    struct.shadowDir.set(sunDirection.x, Math.max(sunDirection.y, 0.1), sunDirection.z).normalize();
   }
 
   env.stats = () => ({

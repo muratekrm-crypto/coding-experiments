@@ -2,8 +2,8 @@
 // AMPCD + UFC (animated), side consoles with the throttles, centre stick following the controls,
 // inner canopy bow. The exterior canopy glass is hidden while inside (model.setView).
 import * as THREE from 'three';
-import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh } from './common.js';
-import { strut, box, loftGeometry, ellipsoid } from '../geom.js';
+import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh, setInteriorAmbient } from './common.js';
+import { strut, loftGeometry, ellipsoid } from '../geom.js';
 import { instrumentData, hud, ddi, txt } from './instruments.js';
 
 const DEG = Math.PI / 180;
@@ -115,6 +115,7 @@ export function buildFA18Cockpit(model, { renderer } = {}) {
       if (!av?.holder) return;
       instrumentData(data, vs, av.holder, av.replay?.active ? null : ctx.aircraft?.state, dt);
       D.update(dt);
+      setInteriorAmbient(built.material, ctx?.env);
       H.update(dt);
       stick.rotation.set(-(vs.surfaces?.elevator ?? 0) * 14 * DEG, 0, -(vs.surfaces?.aileron ?? 0) * 14 * DEG);
       throttle.rotation.x = -((vs.throttle ?? 0) - 0.5) * 40 * DEG;
@@ -135,4 +136,3 @@ export function buildFA18Cockpit(model, { renderer } = {}) {
   };
 }
 
-void box;

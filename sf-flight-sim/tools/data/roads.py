@@ -10,7 +10,8 @@ so connected segments share bit-identical end points.
 
 One-way: from Overture access_restrictions — 'denied' when heading 'backward' (for all modes or
 motor vehicles) -> 1 (travel only along the polyline); 'denied' heading 'forward' -> 2 (only against).
-Lanes: Overture has no lane counts; width_rules / 3.5 m when present, else a class/one-way heuristic.
+Lanes: Overture has no lane counts -> per-carriageway counts for the big bridges / freeways
+(LANE_OVERRIDES), else width_rules / 3.5 m, else a class/one-way heuristic; two-way totals are even.
 """
 from __future__ import annotations
 
@@ -53,11 +54,48 @@ def _car_mode(when):
 
 
 def default_lanes(cls, oneway, link):
+    """Lane count when Overture gives no width: per carriageway for one-way roads, the TOTAL of both
+    directions (always even) for two-way roads (narrow two-way service alleys: 1)."""
     if link:
-        return 1
-    two = {0: 6, 1: 4, 2: 4, 3: 3, 4: 2, 5: 2, 6: 1}[cls]
+        return 1 if oneway else 2
+    two = {0: 6, 1: 4, 2: 4, 3: 4, 4: 2, 5: 2, 6: 1}[cls]
     one = {0: 3, 1: 2, 2: 3, 3: 2, 4: 2, 5: 1, 6: 1}[cls]
     return one if oneway else two
+
+
+def lanes_from_width(width, oneway):
+    """Lanes from an Overture width (m): 3.5 m per lane, an even total on two-way roads."""
+    if oneway:
+        return int(np.clip(round(width / 3.5), 1, 6))
+    return int(np.clip(2 * round(width / 7.0), 2, 8))
+
+
+# Per-carriageway lane counts of the big bridges and freeways (each direction is mapped as its own
+# one-way carriageway): (name substring, lat/lon box or None, lanes per direction, bridges only?)
+LANE_OVERRIDES = [
+    ('Eisenhower', (37.783, 37.830, -122.392, -122.292), 5, False),   # Bay Bridge decks + YBI tunnel
+    ('Golden Gate Bridge', None, 3, True),
+    ('San Mateo - Hayward Bridge', None, 3, True),
+    ('Richmond-San Rafael Bridge', None, 2, True),
+    ('Dumbarton Bridge', None, 3, True),
+    ('Eastshore Freeway', None, 5, False),    # I-80 Emeryville / Berkeley
+    ('Bayshore Freeway', None, 4, False),     # US 101 SF -> peninsula
+    ('James Lick Freeway', None, 4, False),   # US 101 in SF
+    ('Nimitz Freeway', None, 4, False),       # I-880 Oakland
+]
+
+
+def lane_override(name, cls, oneway, bridge, lat, lon):
+    """Lanes per carriageway from LANE_OVERRIDES (one-way motorway pieces only), else None."""
+    if not name or cls != 0 or not oneway:
+        return None
+    for key, box, lanes, bridges_only in LANE_OVERRIDES:
+        if key not in name or (bridges_only and not bridge):
+            continue
+        if box and not (box[0] <= lat <= box[1] and box[2] <= lon <= box[3]):
+            continue
+        return lanes
+    return None
 
 
 def main():
@@ -158,8 +196,13 @@ def main():
                     (F_LINK if (link or 'is_link' in fset) else 0)
                 level = _active(level_rules, fm) or 0
                 one = _active(one_rules, fm) or 0
-                lanes = int(np.clip(round(width / 3.5), 1, 8)) if width else default_lanes(c, one, bool(f & F_LINK))
                 xy = np.asarray(part.coords)
+                link_ = bool(f & F_LINK)
+                lanes = None if link_ else lane_override(names[i], c, one, bool(f & F_BRIDGE), *xy.mean(0)[::-1])
+                if lanes is None:
+                    lanes = lanes_from_width(width, one) if width else default_lanes(c, one, link_)
+                    if link_:
+                        lanes = min(lanes, 2)
                 x, z = to_local(xy[:, 1], xy[:, 0])
                 pieces.append((np.stack([x, z], 1), c, f, int(level), lanes, one, names[i]))
                 stats[CLASS_NAMES[c]] += 1
@@ -228,7 +271,8 @@ def main():
         bridges=int((fl & F_BRIDGE).astype(bool).sum()), tunnels=int((fl & F_TUNNEL).astype(bool).sum()),
         links=int((fl & F_LINK).astype(bool).sum()), oneway={'forward': int((one == 1).sum()), 'backward': int((one == 2).sum())},
         names=len(table),
-        lanes='heuristic from class/one-way (Overture has no lane counts) unless width_rules give a width',
+        lanes='lanes of the carriageway (one-way) or of both directions (two-way, even): overrides for the big '
+              'bridges/freeways, else width_rules / 3.5 m, else a class heuristic (Overture has no lane counts)',
         source='Overture Maps Foundation, transportation theme, release ' + overture.RELEASE + ' (ODbL, OpenStreetMap)',
         format='see src/data/roads.js',
     ))

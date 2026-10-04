@@ -7,7 +7,8 @@ RGBA, each channel a 0..255 coverage FRACTION of the pixel (anti-aliased by 4x4 
   R = open water : sea = complement of Overture base/land (OSM coastline landmass + islands, so
                    SFO and all Bay fill are land; pier / breakwater AREAS also count as land) +
                    inland water (lakes, ponds, reservoirs, rivers, salt ponds, lagoons, docks, golf
-                   water hazards; covered reservoirs are skipped).
+                   water hazards; covered reservoirs are skipped). Unnamed land specks < 2000 m2
+                   (bridge-pier caps, pilings, levee crumbs) are open water; named islets stay land.
   G = tree cover : ESA WorldCover 10 m 2021 v200 class 10.
   B = built-up   : WorldCover class 50, max'd with Overture developed land use (residential,
                    commercial, retail, industrial, institutional, education, medical, transport).
@@ -124,7 +125,7 @@ def wc_fracs(wc, west, north, grid: Grid, ss=4):
 
 def load_vectors():
     log('loading Overture land / water / land_use')
-    land = overture.load('base', 'land', ['id', 'geometry', 'subtype', 'class'])
+    land = overture.load('base', 'land', ['id', 'geometry', 'subtype', 'class', 'names'])
     g = overture.geoms(land)
     cls = np.array(land['class'].to_pylist(), dtype=object)
     poly = np.isin(shapely.get_type_id(g), (3, 6))
@@ -160,11 +161,45 @@ def load_vectors():
     salt = np.array([c == 'salt_pond' for c in cl]) & pl
     inland = np.concatenate([inland, gl[hazard | salt]])
 
+    # named islands / islets (Seal Rocks, Mile Rock, Little Alcatraz, ...) are real land however small
+    names = np.array([bool(n) for n in overture.primary_name(land['names'])])
+    islets = g[poly & names & np.isin(cls, ['island', 'islet'])]
+
     clip = shapely.box(WORLD.west - 0.02, WORLD.south - 0.02, WORLD.east + 0.02, WORLD.north + 0.02)
     prep = lambda arr: [to_local_geom(x) for x in shapely.intersection(arr, clip) if not x.is_empty]
-    v = dict(landmass=prep(landmass), solid=prep(solid), inland=prep(inland), developed=prep(gl[dev]), park=prep(gl[park]))
+    v = dict(landmass=prep(landmass), solid=prep(solid), inland=prep(inland), developed=prep(gl[dev]),
+             park=prep(gl[park]), islets=prep(islets))
     log({k: len(x) for k, x in v.items()})
     return v
+
+
+MIN_ISLET_M2 = 2000.0  # unnamed land specks smaller than this become open water
+
+
+def remove_islets(R, grid: Grid, named):
+    """Open water over tiny UNNAMED land components (< MIN_ISLET_M2): bridge-pier caps, pier
+    pilings, levee fragments and rasterisation crumbs of thin piers would otherwise make isWater()
+    false over open water. Named islands / islets (Seal Rocks, Mile Rock, ...) and components
+    touching the raster edge are kept. Returns (R, removed component count)."""
+    from scipy.ndimage import binary_dilation, label
+    from rasterio.features import rasterize
+    from affine import Affine
+    land = R < 0.5
+    lab, n = label(land, structure=np.ones((3, 3), bool))
+    sizes = np.bincount(lab.ravel(), minlength=n + 1)
+    cand = np.zeros(n + 1, bool)
+    cand[1:] = sizes[1:] * grid.px * grid.pz < MIN_ISLET_M2
+    cand[np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))] = False
+    if named:
+        T = Affine(grid.px, 0, grid.minX, 0, grid.pz, grid.minZ)
+        nm = rasterize(((g, 1) for g in named), out_shape=R.shape, transform=T, fill=0, all_touched=True, dtype='uint8')
+        cand[np.unique(lab[binary_dilation(nm > 0)])] = False
+    cand[0] = False
+    rm = cand[lab]
+    # also clear the anti-aliased rim of the removed specks (unless it borders other land)
+    rim = binary_dilation(rm) & ~land & ~binary_dilation(land & ~rm)
+    R = np.where(rm | rim, 1.0, R).astype(np.float32)
+    return R, int(cand.sum())
 
 
 def build(grid: Grid, vec, wc, ss=4):
@@ -172,6 +207,8 @@ def build(grid: Grid, vec, wc, ss=4):
     inland = rasterize_frac(vec['inland'], grid, ss)
     solid = rasterize_frac(vec['solid'], grid, ss)
     R = np.clip(np.minimum(np.maximum(1 - land, inland), 1 - solid), 0, 1)
+    R, removed = remove_islets(R, grid, vec.get('islets', []))
+    log(f'{grid.width}x{grid.height}: {removed} unnamed land specks < {MIN_ISLET_M2:.0f} m2 -> water')
     f = wc_fracs(*wc, grid, ss)
     dev = rasterize_frac(vec['developed'], grid, ss)
     park = rasterize_frac(vec['park'], grid, ss)

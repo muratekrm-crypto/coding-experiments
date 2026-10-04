@@ -354,7 +354,7 @@ export function miniGauge(g, cx, cy, r, label, f) {
 }
 
 /** Avionics stack (COM/NAV + transponder): dark faces with glowing digits. */
-export function radioStack(g, x, y, w, h, d) {
+export function radioStack(g, x, y, w, h) {
   g.fillStyle = '#16171a';
   g.fillRect(x, y, w, h);
   const rows = [
@@ -371,7 +371,6 @@ export function radioStack(g, x, y, w, h, d) {
     txt(g, b, x + w * 0.44, yy + rh * 0.5, Math.min(rh * 0.3, w * 0.085), '#38ff8a', 'center', 'middle', 'Courier New, monospace');
     txt(g, c, x + w * 0.79, yy + rh * 0.5, Math.min(rh * 0.26, w * 0.072), '#2bd16f', 'center', 'middle', 'Courier New, monospace');
   });
-  void d;
 }
 
 // ------------------------------------------------------------------------------- 737 displays
@@ -606,8 +605,7 @@ export function eicas(g, x, y, w, h, d) {
     txt(g, label, cx, cy + r * 0.45, r * 0.25, '#5ad5ff');
   };
   const n1 = 20 + d.rpm * 80;
-  for (const [i, sx] of [[0, 0.27], [1, 0.73]]) {
-    void i;
+  for (const sx of [0.27, 0.73]) {
     dial(x + w * sx, y + h * 0.27, w * 0.15, n1 / 110, 'N1', n1.toFixed(1));
     const egt = 400 + d.rpm * 450;
     dial(x + w * sx, y + h * 0.6, w * 0.12, egt / 1000, 'EGT', String(Math.round(egt)));
@@ -622,8 +620,7 @@ export function eicas(g, x, y, w, h, d) {
   // gear indications
   const gearOn = d.gear > 0.99;
   const transit = d.gear > 0.01 && !gearOn;
-  for (const [k, sx] of [[0, 0.5], [1, 0.42], [2, 0.58]]) {
-    void k;
+  for (const sx of [0.5, 0.42, 0.58]) {
     const gx = x + w * sx;
     const gy = y + h * (sx === 0.5 ? 0.78 : 0.86);
     if (gearOn || transit) {
@@ -672,7 +669,7 @@ export function hud(g, W, H, d, pxPerDeg, boreY) {
   const col = '#5dff7a';
   g.strokeStyle = col;
   g.fillStyle = col;
-  g.lineWidth = 2.5;
+  g.lineWidth = 3.5;
   const cx = W / 2;
   const cy = boreY ?? H * 0.42;
   // pitch ladder (rotates with roll)
@@ -703,8 +700,8 @@ export function hud(g, W, H, d, pxPerDeg, boreY) {
     g.stroke();
     g.setLineDash([]);
     if (p !== 0) {
-      txt(g, String(Math.abs(p)), -half - 18, yy, 16, col);
-      txt(g, String(Math.abs(p)), half + 18, yy, 16, col);
+      txt(g, String(Math.abs(p)), -half - 18, yy, 24, col);
+      txt(g, String(Math.abs(p)), half + 18, yy, 24, col);
     }
   }
   g.restore();
@@ -729,14 +726,14 @@ export function hud(g, W, H, d, pxPerDeg, boreY) {
   g.lineTo(cx, fy - 18);
   g.stroke();
   // airspeed / altitude boxes
-  g.strokeRect(W * 0.06, cy - 16, W * 0.16, 32);
-  txt(g, String(Math.round(d.ias)), W * 0.2, cy, 22, col, 'right');
-  g.strokeRect(W * 0.76, cy - 16, W * 0.2, 32);
-  txt(g, String(Math.round(d.alt / 10) * 10), W * 0.94, cy, 22, col, 'right');
-  txt(g, `M ${d.mach.toFixed(2)}`, W * 0.07, cy + 36, 16, col, 'left');
-  txt(g, `G ${d.g.toFixed(1)}`, W * 0.07, cy + 58, 16, col, 'left');
-  txt(g, `α ${d.aoa.toFixed(1)}`, W * 0.07, cy - 36, 16, col, 'left');
-  txt(g, `${d.vs >= 0 ? '' : '-'}${Math.abs(Math.round(d.vs / 10) * 10)}`, W * 0.94, cy + 36, 15, col, 'right');
+  g.strokeRect(W * 0.05, cy - 21, W * 0.18, 42);
+  txt(g, String(Math.round(d.ias)), W * 0.2, cy, 33, col, 'right');
+  g.strokeRect(W * 0.74, cy - 21, W * 0.22, 42);
+  txt(g, String(Math.round(d.alt / 10) * 10), W * 0.94, cy, 33, col, 'right');
+  txt(g, `M ${d.mach.toFixed(2)}`, W * 0.07, cy + 46, 24, col, 'left');
+  txt(g, `G ${d.g.toFixed(1)}`, W * 0.07, cy + 76, 24, col, 'left');
+  txt(g, `α ${d.aoa.toFixed(1)}`, W * 0.07, cy - 46, 24, col, 'left');
+  txt(g, `${d.vs >= 0 ? '' : '-'}${Math.abs(Math.round(d.vs / 10) * 10)}`, W * 0.94, cy + 46, 22, col, 'right');
   // heading tape at the top
   const hy = H * 0.07;
   for (let k = -25; k <= 25; k += 5) {
@@ -747,7 +744,7 @@ export function hud(g, W, H, d, pxPerDeg, boreY) {
     g.moveTo(xx, hy);
     g.lineTo(xx, hy + (hd % 10 === 0 ? 12 : 6));
     g.stroke();
-    if (hd % 10 === 0) txt(g, String(((hd % 360) + 360) % 360 / 10 | 0).padStart(2, '0'), xx, hy + 24, 15, col);
+    if (hd % 10 === 0) txt(g, String(((hd % 360) + 360) % 360 / 10 | 0).padStart(2, '0'), xx, hy + 24, 22, col);
   }
   g.beginPath();
   g.moveTo(cx, hy - 2);
@@ -755,8 +752,8 @@ export function hud(g, W, H, d, pxPerDeg, boreY) {
   g.lineTo(cx + 6, hy - 10);
   g.closePath();
   g.stroke();
-  if (d.ab > 0.05) txt(g, 'AB', W * 0.5, H * 0.9, 16, col);
-  if (d.gear > 0.5) txt(g, 'GEAR', W * 0.3, H * 0.9, 14, col);
+  if (d.ab > 0.05) txt(g, 'AB', W * 0.5, H * 0.9, 24, col);
+  if (d.gear > 0.5) txt(g, 'GEAR', W * 0.3, H * 0.9, 21, col);
 }
 
 /** Hornet DDI page: 'adi' (attitude + engine), 'sa' (situation map). */

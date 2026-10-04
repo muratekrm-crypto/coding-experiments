@@ -225,6 +225,17 @@ void terrainSurface() {
 
   // ---- land cover fractions (water, tree, built, grass)
   vec4 lc = tEstimateCover(P, n, sM, cavC);
+  // beyond the land-cover rasters the far imagery tells woods (dark, green) from grass/fields
+  if (uHaveFar > 0.5) {
+    vec2 uv = tUV(uImgFarB, p);
+    if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) {
+      vec3 fc = texture(tImgFar, uv).rgb;
+      float L = tLuma(fc);
+      float wood = smoothstep(0.075, 0.035, L) * smoothstep(-0.004, 0.012, fc.g - fc.r) * (1.0 - lc.r);
+      float urb = smoothstep(0.02, 0.0, abs(fc.r - fc.b) - 0.02) * smoothstep(0.12, 0.2, L) * (1.0 - lc.r);
+      lc = vec4(lc.r, wood, urb * (1.0 - wood), max(1.0 - lc.r - wood - urb * (1.0 - wood), 0.0));
+    }
+  }
   float shoreBlur = lc.r;
   if (uHave.w > 0.5) {
     vec2 uv = tUV(uLcBaseB, p);
@@ -297,7 +308,7 @@ void terrainSurface() {
   // ---- trees: crowns with dark gaps (mean-preserving across mip levels) + bumpy normals below
   float crown = sT.g;
   float treeK = tree * land * uDetail;
-  col *= mix(1.0, 0.56 + 0.7 * crown, treeK);
+  col *= mix(1.0, 0.58 + 0.72 * crown, treeK);
   col = mix(col, col * vec3(0.9, 1.0, 0.84), treeK * 0.5); // deeper, cooler green
 
   // ---- grass / scrub: grain + patchiness + scattered shrubs, so 10 m pixels do not look smeared

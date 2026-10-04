@@ -258,6 +258,18 @@ export class CameraDirector {
     if (snap) this.qSmooth.snap(T.quaternion);
     else this.qSmooth.step(T.quaternion, 5, dt);
     this.frame(this.qSmooth.value, 0.15, _fwd, _up, _right);
+    // follow the flight path rather than the nose (AoA / climb attitude would put the camera
+    // below the aircraft), with the climb angle partly flattened; keep the horizon-stabilised up
+    const vlen = T.velocity ? T.velocity.length() : 0;
+    if (vlen > 20 && Math.abs(_fwd.y) < 0.8) {
+      _c.copy(T.velocity).divideScalar(vlen);
+      const w = smoothstep(20, 50, vlen) * 0.65;
+      _fwd.lerp(_c, w);
+      _fwd.y *= 0.6;
+      _fwd.normalize();
+      _right.crossVectors(_fwd, _up).normalize();
+      _up.crossVectors(_right, _fwd).normalize();
+    }
     // ease the mouse orbit back behind the aircraft after a while
     if (!this.dragging && this.idle > 1.6) {
       const k = approach(2.2, dt);
@@ -277,7 +289,9 @@ export class CameraDirector {
     const speed = v ? v.length() : 0;
     if (speed > 8) _b.copy(v).divideScalar(speed).lerp(_fwd, 0.35).normalize();
     else _b.copy(_fwd);
-    _c.copy(_b).multiplyScalar(Math.min(d * 0.2, 8 + info.radius)).addScaledVector(_up, h * 0.35);
+    // aim a little ahead and only slightly above the aircraft: it sits near the screen centre,
+    // clear of the bottom-centre flight instruments of the HUD
+    _c.copy(_b).multiplyScalar(Math.min(d * 0.15, 6 + info.radius * 0.5)).addScaledVector(_up, h * 0.06);
     if (snap) this.lookOff.snap(_c);
     else this.lookOff.step(_c, 7, dt);
     _a.copy(T.position).add(this.lookOff.value);
@@ -415,8 +429,15 @@ export class CameraDirector {
     const r = info.radius;
     const lead = speed > 3 ? clamp(speed * leadT, r * 4, 1200) : r * 2.5;
     const lateral = r * 1.4 + 5 + speed * 0.06;
+    // lead along the horizontal track; climb/descent only half followed so the pass is seen
+    // from slightly below the flight path (dramatic) rather than from far above it
+    const climb = _b.y;
+    _b.y = 0;
+    if (_b.lengthSq() < 1e-6) _b.copy(_fwd).setY(0);
+    _b.normalize();
+    _right.crossVectors(_b, UP).normalize();
     const pos = new THREE.Vector3().copy(p).addScaledVector(_b, lead).addScaledVector(_right, side * lateral);
-    pos.y += r * 0.25 + (speed > 3 ? -0.5 : 1.5);
+    pos.y += climb * lead * 0.5 - r * 0.15 + (speed > 3 ? -0.5 : 1.5);
     this.clampAboveGround(pos, 1.6);
     return { name: 'flyby', x: pos.x, y: pos.y, z: pos.z };
   }

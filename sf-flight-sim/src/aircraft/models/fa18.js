@@ -54,6 +54,7 @@ function fuseSection(z, o) {
 
 /** Builds the Hornet. */
 export function build({ config, quality = 'high', renderer } = {}) {
+  const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, 2048);
   const R = {
@@ -150,16 +151,19 @@ export function build({ config, quality = 'high', renderer } = {}) {
   // dorsal spine behind the canopy (the fuselage top already rises there)
 
   // ---------------------------------------------------------------- LEX
+  // the Hornet's big leading-edge extensions: from the windscreen sides sweeping out (ogee) into
+  // the wing root; flat, thin, sharp-edged
   const LEX = planform([
-    { s: 0.35, le: [0.35, 2.66, 3.75], chord: 6.3, t: 0.035 },
-    { s: 0.7, le: [0.7, 2.62, 5.15], chord: 4.9, t: 0.035 },
-    { s: 1.05, le: [1.05, 2.57, 6.55], chord: 3.5, t: 0.04 },
-    { s: 1.4, le: [1.4, 2.52, 7.95], chord: 2.15, t: 0.05 },
-    { s: 1.68, le: [1.68, 2.47, 9.1], chord: 0.9, t: 0.06 },
+    { s: 0.4, le: [0.4, 2.66, 3.95], chord: 6.25, t: 0.03 },
+    { s: 0.8, le: [0.8, 2.64, 4.85], chord: 5.35, t: 0.03 },
+    { s: 1.2, le: [1.2, 2.6, 5.95], chord: 4.25, t: 0.032 },
+    { s: 1.55, le: [1.55, 2.55, 7.25], chord: 2.95, t: 0.036 },
+    { s: 1.8, le: [1.8, 2.5, 8.55], chord: 1.65, t: 0.045 },
+    { s: 1.92, le: [1.92, 2.46, 9.35], chord: 0.85, t: 0.05 },
   ]);
   for (const side of [1, -1]) {
     const M = (g) => (side < 0 ? mirrorX(g) : g);
-    pb.add(M(wingGeometry({ stations: LEX.stations(0.35, 1.68, 6), m: 0, nChord: 12, uv: R.lex, capRoot: false, capTip: false })));
+    pb.add(M(wingGeometry({ stations: LEX.stations(0.4, 1.92, 8), m: 0, nChord: 12, uv: R.lex, capRoot: false, capTip: false })));
   }
 
   // ---------------------------------------------------------------- intakes (under the LEX)
@@ -264,7 +268,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   }
   anchors.wingtipL = [-(Sx.tip + 0.1), 2.2, 12.9];
   anchors.wingtipR = [Sx.tip + 0.1, 2.2, 12.9];
-  anchors.lex = [[1.05, 2.66, 6.2], [-1.05, 2.66, 6.2]];
+  anchors.lex = [[1.2, 2.66, 6.0], [-1.2, 2.66, 6.0]];
 
   // ---------------------------------------------------------------- vertical tails (canted 20° out)
   const cant = 20 * DEG;
@@ -421,10 +425,14 @@ export function build({ config, quality = 'high', renderer } = {}) {
   }
 
   // ---------------------------------------------------------------- paint + build
-  paint(atlas, R, { FM, W, LEX, FINR: bones.FINR, FINL: bones.FINL });
+  const tPaint = performance.now();
+  paint(atlas, R, { FM, W, FINR: bones.FINR, FINL: bones.FINL });
+  const tPainted = performance.now();
   const tex = atlas.textures(renderer);
+  const tTex = performance.now();
   const material = bodyMaterial(tex, { bumpScale: 0.4 });
   const { mesh, bones: B } = pb.build(material, { name: 'fa18-body' });
+  const tSkin = performance.now();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   const group = new THREE.Group();
@@ -432,7 +440,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   group.add(mesh);
   group.position.set(0, -fit.gearHeight, -fit.cgZ);
   // canopy glass
-  const glassMat = glassMaterial({ color: 0xa9b8c8, opacity: 0.26 });
+  const glassMat = glassMaterial({ color: 0x8fa3b8, opacity: 0.42, envMapIntensity: 2.2 });
   const canopy = new THREE.Mesh(canopyGeo, glassMat);
   canopy.name = 'fa18-canopy';
   canopy.renderOrder = 2;
@@ -454,6 +462,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   const body = toBodyFrame(fit, { lights: lightsDef, anchors });
 
   const model = {
+    timings: { geometry: Math.round(tPaint - tBuild), paint: Math.round(tPainted - tPaint), textures: Math.round(tTex - tPainted), skin: Math.round(tSkin - tTex) },
     id: 'fa18',
     group,
     body: mesh,
@@ -590,8 +599,10 @@ function createFlames(exits) {
       varying vec2 vUv;
       varying vec3 vN;
       varying vec3 vV;
+      varying vec3 vAxis;
       void main() {
         vec3 p = position;
+        vAxis = normalize(normalMatrix * vec3(0.0, 0.0, 1.0));
         float along = clamp(p.z - uZ0, 0.0, 1.0);
         p.z = uZ0 + along * uLen;
         vUv = vec2(uv.x, uv.y < -0.5 ? -1.0 : along);
@@ -608,6 +619,7 @@ function createFlames(exits) {
       varying vec2 vUv;
       varying vec3 vN;
       varying vec3 vV;
+      varying vec3 vAxis;
       void main() {
         #include <logdepthbuf_fragment>
         if (vUv.y < -0.5) {
@@ -618,7 +630,9 @@ function createFlames(exits) {
         float t = vUv.y;
         // fresnel-ish edge softening: glow is strongest looking through the plume
         float facing = abs(dot(normalize(vN), normalize(vV)));
-        float body = pow(facing, 1.6);
+        // seen along the jet axis (from behind) every normal is side-on: fall back to a soft glow
+        float axial = abs(dot(normalize(vAxis), normalize(vV)));
+        float body = max(pow(facing, 1.6), axial * axial * 0.55);
         // shock diamonds: bright bands every ~0.55 m, fading downstream
         float dist = t * uLen;
         float diamonds = pow(0.5 + 0.5 * cos(dist * 11.4 - 0.6), 6.0) * exp(-dist * 0.45);
@@ -641,7 +655,6 @@ function createFlames(exits) {
       uniforms.uLen.value = 1.6 + 4.2 * ab;
       uniforms.uT.value = t;
       mesh.visible = ab > 0.02;
-      void rpm;
     },
     dispose() {
       geo.dispose();
@@ -651,7 +664,7 @@ function createFlames(exits) {
 }
 
 // ------------------------------------------------------------------------------------------ livery
-function paint(atlas, R, { FM, W, LEX, FINR, FINL }) {
+function paint(atlas, R, { FM, W, FINR, FINL }) {
   if (!atlas.enabled) return;
   atlas.fill(R.fuse, BLUE, 0.3, 0.05);
   atlas.fill(R.wing, BLUE, 0.3, 0.05);
@@ -740,7 +753,6 @@ function paint(atlas, R, { FM, W, LEX, FINR, FINL }) {
   }
   // intakes: gold lips
   atlas.paint((c) => c.rect(R.intake.px, R.intake.py, R.intake.pw * 0.06, R.intake.ph), goldS);
-  void LEX;
 }
 
 /** Text drawn rotated 90° inside region-local box (a0..a1 along u = up the fin, b0..b1 along v). */

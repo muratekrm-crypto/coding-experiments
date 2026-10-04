@@ -17,7 +17,7 @@ import { ObstacleSet } from './collision.js';
 import { LANDMARK_EXCLUSIONS } from './exclusions.js';
 import { LANDMARKS } from './registry.js';
 
-const BUILD_BUDGET_INIT_MS = 600; // synchronous building inside init (nearest landmarks first)
+const BUILD_BUDGET_INIT_MS = 250; // synchronous building inside init (nearest landmarks first)
 const BUILD_BUDGET_FRAME_MS = 4; // per-frame slice afterwards
 const SHADOW_DIST = 3500; // meshes nearer than this cast sun shadows
 const LOD_SCALE = { low: 0.6, medium: 0.85, high: 1 };
@@ -115,6 +115,7 @@ export function makeKit(ctx) {
 }
 
 export async function init(ctx) {
+  const tInit = performance.now();
   const { THREE } = ctx;
   const root = new THREE.Group();
   root.name = 'landmarks';
@@ -128,18 +129,23 @@ export async function init(ctx) {
   ctx.bus?.emit('loading:progress', { label: 'Landmarks…', fraction: 0.05 });
 
   // ---- collision for every landmark, right away --------------------------------------------
+  const tObs = performance.now();
   const entries = registerObstacles(ctx.world, kit).map((e) => ({
     ...e, meshes: [], lights: null, leds: null, built: false, failed: false, job: null, lastD: Infinity,
   }));
 
   // ---- public API ------------------------------------------------------------------------------
+  const tDesc = performance.now();
   const { list, bridgePaths } = describeLandmarks(LANDMARKS, kit);
   const stats = { built: 0, total: entries.length, buildMs: 0, triangles: 0, meshes: 0, lights: 0, leds: 0 };
+  const initTimings = { materials: Math.round(tObs - tInit), obstacles: Math.round(tDesc - tObs), describe: 0, build: 0, total: 0 };
+  initTimings.describe = Math.round(performance.now() - tDesc);
   const api = {
     list,
     bridgePaths,
     exclusions: LANDMARK_EXCLUSIONS,
     root,
+    initTimings,
     /** Build/visibility statistics (visible meshes and their triangles this frame). */
     stats: () => {
       let visibleMeshes = 0, visibleTriangles = 0;
@@ -314,7 +320,10 @@ export async function init(ctx) {
     if (lightsDirty) rebuildLights();
   };
 
+  const tBuild = performance.now();
   runQueue(BUILD_BUDGET_INIT_MS);
+  initTimings.build = Math.round(performance.now() - tBuild);
+  initTimings.total = Math.round(performance.now() - tInit);
   ctx.bus?.emit('loading:progress', { label: 'Landmarks', fraction: 1 });
 
   let resortIn = 0;

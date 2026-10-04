@@ -17,6 +17,11 @@ const DEG = Math.PI / 180;
 
 /** @typedef {{x:number,y:number,z:number}} V3 */
 
+/** Left/right pairs of collision spheres from the right-hand (+x) ones. */
+function mirror(right) {
+  return right.flatMap((s) => [{ ...s, x: -s.x }, s]);
+}
+
 const C172 = {
   id: 'c172',
   name: 'Cessna 172S Skyhawk',
@@ -81,6 +86,8 @@ const C172 = {
     CDgear: 0,
     CDspeedbrake: 0,
     mcrit: 0.6,
+    waveK: 20,
+    waveMax: 0.05,
     CYb: -0.39,
     CYdr: -0.10,
     Clb: -0.09,
@@ -89,9 +96,10 @@ const C172 = {
     Clda: 0.065,
     Cldr: -0.004,
     Cm0: 0.02,
-    Cma: -0.9,
+    Cma: -1.2, // static margin ≈ 0.24 MAC (mid CG)
     Cmq: -12.4,
-    Cmde: 0.55,
+    Cmad: -5.2, // alpha-dot (downwash lag) damping (JSBSim c172p)
+    Cmde: 0.5,
     Cnb: 0.065,
     Cnp: -0.03,
     Cnr: -0.095,
@@ -118,6 +126,9 @@ const C172 = {
     maxBank: 60,
     maxPitch: 25, // deg nose-up attitude limit with the assist on
     maxPitchDown: 30,
+    rotRate: 5, // deg/s take-off rotation at full stick (assist): lift-off ≈ 1–2 s after Vr
+    pivotKp: 3, // light, nose-heavy on the ground: the rotation needs firmer back pressure quickly
+    pivotKi: 8,
     alphaMargin: 2.5, // deg below the stall AoA where the assist stops pulling
     nMax: 3.8,
     nMin: -1.5,
@@ -153,17 +164,24 @@ const C172 = {
     { name: 'right wingtip', x: 5.5, y: 0.9, z: 0.2, slam: 3, maxPen: 0.3, wingtip: true },
     { name: 'belly', x: 0, y: -0.75, z: 0.3, slam: 6, maxPen: 0.5, belly: true },
   ],
+  // obstacle-collision spheres (body frame): fuselage, fin, and overlapping chains along the
+  // wing and the horizontal tail, so a thin mast or cable finds no gap
   spheres: [
-    { x: 0, y: 0, z: -1.6, r: 1.0 },
-    { x: 0, y: 0.2, z: 0.2, r: 1.2 },
-    { x: 0, y: 0.3, z: 3.0, r: 0.8 },
-    { x: 0, y: 0.9, z: 5.5, r: 0.9 },
-    { x: -2.9, y: 0.9, z: 0.2, r: 1.3 },
-    { x: 2.9, y: 0.9, z: 0.2, r: 1.3 },
-    { x: -5.0, y: 0.9, z: 0.2, r: 0.6 },
-    { x: 5.0, y: 0.9, z: 0.2, r: 0.6 },
+    { x: 0, y: 0, z: -1.6, r: 1.0 }, // engine, prop
+    { x: 0, y: 0.2, z: 0.2, r: 1.2 }, // cabin
+    { x: 0, y: 0.25, z: 2.6, r: 0.8 }, // aft fuselage
+    { x: 0, y: 0.2, z: 4.2, r: 0.6 }, // tail cone
+    { x: 0, y: 0.9, z: 5.5, r: 0.9 }, // fin
+    ...mirror([
+      { x: 1.3, y: 0.9, z: 0.2, r: 0.8 }, // wing (span ±5.5 m, chord 1.5 m)
+      { x: 2.8, y: 0.9, z: 0.2, r: 0.85 },
+      { x: 4.3, y: 0.9, z: 0.2, r: 0.8 },
+      { x: 5.3, y: 0.9, z: 0.2, r: 0.5 },
+      { x: 0.8, y: 0.05, z: 4.75, r: 0.6 }, // horizontal tail (span ±1.7 m)
+      { x: 1.55, y: 0.05, z: 4.8, r: 0.5 },
+    ]),
   ],
-  takeoffTrim: 0.12,
+  takeoffTrim: 0.08, // hands-off (assist off) climb ≈ 65–70 KIAS at full power, flaps 10
   spawnSpeeds: { cruise: 100 }, // kt IAS for generic 'cruise' air spawns
 };
 
@@ -229,7 +247,11 @@ const B737 = {
     CDgear: 0.022,
     CDspeedbrake: 0.040,
     groundSpoilerCL: -0.55,
-    mcrit: 0.74,
+    // transonic drag rise: critical Mach 0.70, divergence ≈ 0.79, ΔCD ≈ 0.02 by M 0.85 — full
+    // thrust tops out near M 0.83 (above VMO/MMO, as in the real aircraft) instead of M 0.88
+    mcrit: 0.7,
+    waveK: 40,
+    waveMax: 0.1,
     CYb: -0.9,
     CYdr: -0.15,
     Clb: -0.14,
@@ -240,7 +262,8 @@ const B737 = {
     Cm0: 0.03,
     Cma: -1.2,
     Cmq: -22,
-    Cmde: 0.7,
+    Cmad: -7,
+    Cmde: 0.5, // full elevator ≈ 22° nose up
     Cnb: 0.13,
     Cnp: -0.04,
     Cnr: -0.20,
@@ -267,6 +290,7 @@ const B737 = {
     maxBank: 45,
     maxPitch: 25,
     maxPitchDown: 20,
+    rotRate: 2.5, // deg/s take-off rotation at full stick (assist): Boeing's 2–3°/s, lift-off ≈ 3–4 s after Vr
     alphaMargin: 2.0,
     nMax: 2.5,
     nMin: -1.0,
@@ -304,21 +328,30 @@ const B737 = {
     { name: 'nose', x: 0, y: -1.1, z: -18.5, slam: 4, maxPen: 0.5 },
     { name: 'belly', x: 0, y: -1.7, z: 0, slam: 6, maxPen: 0.5, belly: true },
   ],
+  // obstacle-collision spheres (body frame): fuselage, fin, and overlapping chains along the
+  // swept wing (span ±17.9 m) and the horizontal stabiliser (span ±7.2 m)
   spheres: [
     { x: 0, y: 0.2, z: -16.5, r: 2.2 },
     { x: 0, y: 0.2, z: -10, r: 2.2 },
     { x: 0, y: 0.2, z: -3, r: 2.4 },
     { x: 0, y: 0.4, z: 5, r: 2.2 },
     { x: 0, y: 1.0, z: 12, r: 2.0 },
-    { x: 0, y: 4.5, z: 17, r: 2.5 },
-    { x: -6, y: -0.4, z: 1.5, r: 2.3 },
-    { x: 6, y: -0.4, z: 1.5, r: 2.3 },
-    { x: -11.5, y: 0.1, z: 3.2, r: 1.7 },
-    { x: 11.5, y: 0.1, z: 3.2, r: 1.7 },
-    { x: -16.5, y: 0.6, z: 4.5, r: 1.2 },
-    { x: 16.5, y: 0.6, z: 4.5, r: 1.2 },
+    { x: 0, y: 1.3, z: 16.2, r: 1.5 }, // tail cone
+    { x: 0, y: 4.5, z: 17, r: 2.5 }, // fin
+    { x: 0, y: 7.8, z: 19.3, r: 1.6 }, // fin tip
+    ...mirror([
+      { x: 3.4, y: -0.7, z: 0.6, r: 1.7 }, // wing root
+      { x: 6, y: -0.4, z: 1.5, r: 2.3 },
+      { x: 9, y: -0.1, z: 2.4, r: 1.4 },
+      { x: 11.5, y: 0.1, z: 3.2, r: 1.7 },
+      { x: 14.3, y: 0.4, z: 3.9, r: 1.2 },
+      { x: 16.5, y: 0.6, z: 4.5, r: 1.2 },
+      { x: 2.4, y: 1.1, z: 16.9, r: 1.4 }, // stabiliser
+      { x: 4.5, y: 1.0, z: 17.3, r: 1.5 },
+      { x: 6.6, y: 1.0, z: 18.3, r: 0.9 },
+    ]),
   ],
-  takeoffTrim: 0.22,
+  takeoffTrim: 0.05, // hands-off (assist off) ≈ V2 + 15 kt at take-off thrust, flaps 5 (the engines pitch up)
   spawnSpeeds: { cruise: 220 },
 };
 
@@ -385,7 +418,11 @@ const FA18 = {
     CDgear: 0.025,
     CDspeedbrake: 0.06,
     groundSpoilerCL: 0,
-    mcrit: 0.86,
+    // transonic drag rise (clean): divergence ≈ M 0.9, supersonic plateau ≈ +0.045 — dry
+    // thrust tops out ≈ M 0.95 at sea level (no supercruise), the afterburner ≈ M 1.1
+    mcrit: 0.8,
+    waveK: 80,
+    waveMax: 0.045,
     CYb: -0.7,
     CYdr: -0.10,
     Clb: -0.08,
@@ -396,6 +433,7 @@ const FA18 = {
     Cm0: 0.0,
     Cma: -0.35,
     Cmq: -6,
+    Cmad: -1.5,
     Cmde: 0.6,
     Cnb: 0.12,
     Cnp: -0.02,
@@ -421,6 +459,7 @@ const FA18 = {
     kTheta: 1.6,
     kPhi: 2.0,
     maxBank: 80,
+    rotRate: 8, // deg/s take-off rotation at full stick (FBW take-off/PA mode)
     alphaMargin: 4, // FBW AoA limiter ≈ 30°
     nMax: 7.5,
     nMin: -3.0,
@@ -456,15 +495,20 @@ const FA18 = {
     { name: 'nose', x: 0, y: -0.5, z: -8.8, slam: 4, maxPen: 0.4 },
     { name: 'belly', x: 0, y: -1.0, z: 0.5, slam: 6, maxPen: 0.5, belly: true },
   ],
+  // obstacle-collision spheres (body frame): fuselage, wings (span ±6.15 m), stabilators
+  // (span ±3.3 m) and the twin fins
   spheres: [
     { x: 0, y: 0.2, z: -7, r: 1.3 },
     { x: 0, y: 0.3, z: -3, r: 1.6 },
     { x: 0, y: 0.2, z: 1.5, r: 1.8 },
     { x: 0, y: 0.6, z: 5.8, r: 1.6 },
-    { x: -3.5, y: 0, z: 1.8, r: 1.3 },
-    { x: 3.5, y: 0, z: 1.8, r: 1.3 },
-    { x: -5.6, y: 0, z: 2.2, r: 0.8 },
-    { x: 5.6, y: 0, z: 2.2, r: 0.8 },
+    ...mirror([
+      { x: 3.3, y: 0, z: 1.6, r: 1.5 }, // wing
+      { x: 5.5, y: 0, z: 2.2, r: 0.9 },
+      { x: 1.6, y: 0, z: 6.6, r: 0.8 }, // stabilator
+      { x: 2.7, y: 0, z: 6.7, r: 0.8 },
+      { x: 1.5, y: 1.9, z: 6.0, r: 0.9 }, // fin
+    ]),
   ],
   takeoffTrim: 0.1,
   spawnSpeeds: { cruise: 300 },
@@ -502,6 +546,17 @@ function finalize(c) {
   let reach = 0;
   for (const p of [...g.wheels, ...c.hardPoints]) reach = Math.max(reach, Math.hypot(p.x, p.y, p.z));
   c.reach = reach;
+  // tail-strike geometry: pitch attitude at which the tail hard point touches the ground with the
+  // main struts fully extended (pivoting about the main tyres), and the tail's arm behind them
+  const tail = c.hardPoints.find((p) => p.name === 'tail');
+  const mainY = mains.reduce((s, w) => s + w.y, 0) / Math.max(mains.length, 1);
+  if (tail && mains.length) {
+    c.tailArm = tail.z - zM; // m behind the main wheels
+    c.tailStrikeDeg = (Math.atan2(tail.y - mainY, tail.z - zM) * 180) / Math.PI;
+  } else {
+    c.tailArm = 0;
+    c.tailStrikeDeg = 90;
+  }
   // minimum dynamic pressure used for gain scheduling (≈ 0.7 × clean stall speed)
   const vsClean = stallKt(a.CLmax) * KT;
   c.assist.qbarMin = 0.5 * RHO0 * (0.7 * vsClean) ** 2;

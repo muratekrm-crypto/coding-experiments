@@ -15,13 +15,15 @@ export const CLOUD_TOP = 2500;
 /**
  * Generates the puffs of every cloud cell within `radius` of (ax, az) (air-mass coordinates).
  * Pure function (exported for tests).
- * @returns {{count:number, pos:Float32Array, data:Float32Array, norm:Float32Array}} pos xyz, data = radius, seed,
- *   heightFrac, rank; norm = unit direction from the cloud's centre to the puff (cloud-scale shading normal)
+ * @returns {{count:number, pos:Float32Array, data:Float32Array, cloud:Float32Array, shape:Float32Array}}
+ *   pos xyz, data = radius, seed, heightFrac, rank; cloud = the puff's cloud centre xyz (shading centre,
+ *   a bit below mid-height) + cloud base y; shape = cloud half-width, height (for per-pixel cloud normals)
  */
 export function generatePuffs(ax, az, radius, maxRank, out = null) {
   const pos = out?.pos ?? new Float32Array(MAX_PUFFS * 3);
   const data = out?.data ?? new Float32Array(MAX_PUFFS * 4);
-  const norm = out?.norm ?? new Float32Array(MAX_PUFFS * 4);
+  const cloud = out?.cloud ?? new Float32Array(MAX_PUFFS * 4);
+  const shape = out?.shape ?? new Float32Array(MAX_PUFFS * 2);
   let n = 0;
   const i0 = Math.floor((ax - radius) / CELL);
   const i1 = Math.floor((ax + radius) / CELL);
@@ -54,15 +56,13 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
         pos[3 * n] = px;
         pos[3 * n + 1] = py;
         pos[3 * n + 2] = pz;
-        // cloud-scale normal: from a centre a bit below mid-height, flattened for wide clouds
-        const nx = (px - cx) / W;
-        const ny = (py - (base + H * 0.35)) / Math.max(H, 150) + 0.15;
-        const nz = (pz - cz) / W;
-        const nl = Math.hypot(nx, ny, nz) || 1;
-        norm[4 * n] = nx / nl;
-        norm[4 * n + 1] = ny / nl;
-        norm[4 * n + 2] = nz / nl;
-        norm[4 * n + 3] = base;
+        // cloud-scale shading: per-pixel normal from this centre (a bit below mid-height)
+        cloud[4 * n] = cx;
+        cloud[4 * n + 1] = base + H * 0.35;
+        cloud[4 * n + 2] = cz;
+        cloud[4 * n + 3] = base;
+        shape[2 * n] = W * (strato ? 1.0 : 0.85 + 0.3 * hash2(i, j, 110));
+        shape[2 * n + 1] = Math.max(H, 150);
         data[4 * n] = rad;
         data[4 * n + 1] = hash2(k, i, j + 205);
         data[4 * n + 2] = hf;
@@ -71,7 +71,7 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
       }
     }
   }
-  return { count: n, pos, data, norm };
+  return { count: n, pos, data, cloud, shape };
 }
 
 export function createClouds(ctx, shared) {
@@ -82,11 +82,13 @@ export function createClouds(ctx, shared) {
   geo.setAttribute('position', quad.getAttribute('position'));
   const iPos = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 3), 3);
   const iData = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 4), 4);
-  const iNorm = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 4), 4);
-  for (const a of [iPos, iData, iNorm]) a.setUsage(THREE.DynamicDrawUsage);
+  const iCloud = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 4), 4);
+  const iShape = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 2), 2);
+  for (const a of [iPos, iData, iCloud, iShape]) a.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('iPos', iPos);
   geo.setAttribute('iData', iData);
-  geo.setAttribute('iNorm', iNorm);
+  geo.setAttribute('iCloud', iCloud);
+  geo.setAttribute('iShape', iShape);
   geo.instanceCount = 0;
 
   const uniforms = {
@@ -115,7 +117,8 @@ export function createClouds(ctx, shared) {
       #include <logdepthbuf_pars_vertex>
       attribute vec3 iPos;
       attribute vec4 iData;
-      attribute vec4 iNorm;
+      attribute vec4 iCloud;
+      attribute vec2 iShape;
       uniform vec3 uWind;
       uniform float uCoverage;
       uniform float uFar;
@@ -123,20 +126,22 @@ export function createClouds(ctx, shared) {
       varying vec4 vData;
       varying float vAlpha;
       varying vec3 vWorld;
-      varying vec3 vCloudN;
+      varying vec3 vCloudC;
+      varying vec2 vShape;
       varying vec4 vCentre;
       varying float vBase;
       void main() {
         vec3 c = iPos + uWind;
-        vCloudN = iNorm.xyz;
-        vBase = iNorm.w;
+        vCloudC = iCloud.xyz + uWind;
+        vShape = iShape;
+        vBase = iCloud.w;
         float vis = clamp((uCoverage - iData.w) / 0.06, 0.0, 1.0);
         float rad = iData.x * mix(0.55, 1.0, vis);
         float dist = distance(cameraPosition, c);
         float far = 1.0 - smoothstep(uFar * 0.72, uFar, dist);
         float near = smoothstep(rad * 0.45, rad * 1.25, dist);
         // growing clouds: the size follows vis, the opacity ramps quickly (no ghostly half-clouds)
-        vAlpha = smoothstep(0.0, 0.3, vis) * far * near;
+        vAlpha = smoothstep(0.0, 0.08, vis) * far * near;
         vUv = position.xy;
         vData = iData;
         vec4 mvPosition = viewMatrix * vec4(c, 1.0);
@@ -163,7 +168,8 @@ export function createClouds(ctx, shared) {
       varying vec4 vData;
       varying float vAlpha;
       varying vec3 vWorld;
-      varying vec3 vCloudN;
+      varying vec3 vCloudC;
+      varying vec2 vShape;
       varying vec4 vCentre;
       varying float vBase;
       void main() {
@@ -194,23 +200,26 @@ export function createClouds(ctx, shared) {
         alpha *= mix(1.0, 1.0 - smoothstep(-0.06, 0.1, below), side);
         if (alpha < 0.004) discard;
         float baseShade = smoothstep(-0.3, 0.05, below);
-        // puffs on the far side of a cloud are seen THROUGH the cloud: shade them like the cloud's
-        // front surface at that spot (mirror the cloud normal toward the camera) -> one coherent body
-        vec3 cn = vCloudN - V * (1.6 * max(dot(vCloudN, V), 0.0));
+        // per-pixel cloud-scale normal (smooth across puffs: no polka dots). Puffs on the far side are
+        // seen THROUGH the cloud: shade them like its front surface there (mirror toward the camera)
+        vec3 dc = sp - vCloudC;
+        vec3 cloudN = normalize(vec3(dc.x / vShape.x, dc.y / vShape.y + 0.15, dc.z / vShape.x));
+        vec3 cn = cloudN - V * (1.6 * max(dot(cloudN, V), 0.0));
         vec3 n = normalize(normalize(cn) + nP * 0.1);
         float ndl = dot(n, uSunDir);
         float wrap = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
         wrap *= wrap;
         // self shadowing: low in the cloud is darker (beer-powder-ish), never black
-        float hf = vData.z;
-        float shade = mix(0.45, 1.0, clamp(hf * 0.7 + (vCloudN.y * 0.5 + 0.5) * 0.35, 0.0, 1.0));
+        // per-pixel height in the cloud (continuous across puffs)
+        float hf = clamp((sp.y - vBase) / (vShape.y * 1.25 + 120.0), 0.0, 1.0);
+        float shade = mix(0.45, 1.0, clamp(hf * 0.7 + (cloudN.y * 0.5 + 0.5) * 0.35, 0.0, 1.0));
         // cauliflower detail: crevices (low noise) a little darker
         shade *= 0.82 + 0.3 * nz;
         float cosA = dot(V, uSunDir);
         float g = 0.65;
         float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosA, 1.5) * 0.08;
         // silver lining only where the CLOUD is thin: its silhouette (cloud normal across the view)
-        float sil = 1.0 - abs(dot(vCloudN, V));
+        float sil = 1.0 - abs(dot(cloudN, V));
         float silver = hg * (1.0 - dens) * sil * sil * 2.2 * uSilver;
         // multiple scattering: light diffuses through the whole cloud (keeps backlit clouds grey, not black)
         float direct = (wrap * shade + uMs * shade) * mix(1.0, 0.45, baseShade) + silver;
@@ -224,6 +233,77 @@ export function createClouds(ctx, shared) {
         #endif
       }`,
   });
+  // cloud-shadow coverage map (air-mass coordinates): R = coverage of the visible puffs, G unused (0)
+  const SH = 512;
+  const shadowData = new Uint8Array(SH * SH * 2);
+  const shadowAcc = new Float32Array(SH * SH);
+  const shadowBlur = new Float32Array(SH * SH);
+  const shadowTexture = new THREE.DataTexture(shadowData, SH, SH, THREE.RGFormat, THREE.UnsignedByteType);
+  shadowTexture.minFilter = shadowTexture.magFilter = THREE.LinearFilter;
+  shadowTexture.wrapS = shadowTexture.wrapT = THREE.ClampToEdgeWrapping;
+  shadowTexture.generateMipmaps = false;
+  shadowTexture.colorSpace = THREE.NoColorSpace;
+  shadowTexture.name = 'env-cloud-shadows';
+  const shadowRect = new THREE.Vector4(0, 0, 0, 0);
+  let shadowCoverage = -1;
+
+  function rasterizeShadows(ax, az, radius) {
+    shadowAcc.fill(0);
+    const size = radius * 2;
+    const x0 = ax - radius;
+    const z0 = az - radius;
+    const px = size / SH;
+    const P = src.pos;
+    const D = src.data;
+    shadowCoverage = coverage;
+    for (let i = 0; i < count; i++) {
+      // weight by the puff's visibility at the current coverage (re-rasterized as coverage changes)
+      const vis = Math.min(1, Math.max(0, (coverage - D[4 * i + 3]) / 0.06));
+      if (vis <= 0) continue;
+      const r = D[4 * i] * 0.85 * (0.55 + 0.45 * vis);
+      const cx = (P[3 * i] - x0) / px;
+      const cz = (P[3 * i + 2] - z0) / px;
+      const rp = r / px;
+      const i0 = Math.max(0, Math.floor(cx - rp));
+      const i1 = Math.min(SH - 1, Math.ceil(cx + rp));
+      const j0 = Math.max(0, Math.floor(cz - rp));
+      const j1 = Math.min(SH - 1, Math.ceil(cz + rp));
+      for (let j = j0; j <= j1; j++) {
+        for (let k = i0; k <= i1; k++) {
+          const dx = (k + 0.5 - cx) / rp;
+          const dz = (j + 0.5 - cz) / rp;
+          const q = 1 - (dx * dx + dz * dz);
+          if (q <= 0) continue;
+          const idx = j * SH + k;
+          shadowAcc[idx] += q * q * 0.9 * vis;
+        }
+      }
+    }
+    // soften: separable 5-tap blur (~250 m) of the optical-depth-like accumulation
+    const tmp = shadowBlur;
+    for (let pass = 0; pass < 2; pass++) {
+      const from = pass === 0 ? shadowAcc : tmp;
+      const to = pass === 0 ? tmp : shadowAcc;
+      const step = pass === 0 ? 1 : SH;
+      for (let j = 0; j < SH; j++) {
+        for (let i = 0; i < SH; i++) {
+          const k = j * SH + i;
+          const c = pass === 0 ? i : j;
+          let acc = from[k] * 0.36;
+          acc += (c > 0 ? from[k - step] : from[k]) * 0.24 + (c < SH - 1 ? from[k + step] : from[k]) * 0.24;
+          acc += (c > 1 ? from[k - 2 * step] : from[k]) * 0.08 + (c < SH - 2 ? from[k + 2 * step] : from[k]) * 0.08;
+          to[k] = acc;
+        }
+      }
+    }
+    for (let k = 0; k < SH * SH; k++) {
+      shadowData[2 * k] = Math.round((1 - Math.exp(-shadowAcc[k] * 1.6)) * 255);
+      shadowData[2 * k + 1] = 0;
+    }
+    shadowTexture.needsUpdate = true;
+    shadowRect.set(x0, z0, 1 / size, 1 / size);
+  }
+
   const mesh = new THREE.Mesh(geo, material);
   mesh.name = 'env-clouds';
   mesh.frustumCulled = false;
@@ -231,7 +311,12 @@ export function createClouds(ctx, shared) {
   scene.add(mesh);
 
   // CPU copies (unsorted) + scratch for sorting
-  const src = { pos: new Float32Array(MAX_PUFFS * 3), data: new Float32Array(MAX_PUFFS * 4), norm: new Float32Array(MAX_PUFFS * 4) };
+  const src = {
+    pos: new Float32Array(MAX_PUFFS * 3),
+    data: new Float32Array(MAX_PUFFS * 4),
+    cloud: new Float32Array(MAX_PUFFS * 4),
+    shape: new Float32Array(MAX_PUFFS * 2),
+  };
   let count = 0;
   const order = new Uint32Array(MAX_PUFFS);
   const dist = new Float32Array(MAX_PUFFS);
@@ -255,6 +340,7 @@ export function createClouds(ctx, shared) {
     genRadius = radius;
     uniforms.uFar.value = radius;
     lastSort.set(1e12, 0, 0);
+    rasterizeShadows(ax, az, radius);
   }
 
   function sortAndUpload() {
@@ -273,9 +359,11 @@ export function createClouds(ctx, shared) {
     ord.sort((a, b) => dist[b] - dist[a]);
     const dp = iPos.array;
     const dd = iData.array;
-    const dn = iNorm.array;
+    const dc = iCloud.array;
+    const ds = iShape.array;
     const D = src.data;
-    const Nn = src.norm;
+    const C = src.cloud;
+    const S = src.shape;
     for (let k = 0; k < count; k++) {
       const i = ord[k];
       dp[3 * k] = P[3 * i];
@@ -285,12 +373,14 @@ export function createClouds(ctx, shared) {
       dd[4 * k + 1] = D[4 * i + 1];
       dd[4 * k + 2] = D[4 * i + 2];
       dd[4 * k + 3] = D[4 * i + 3];
-      dn[4 * k] = Nn[4 * i];
-      dn[4 * k + 1] = Nn[4 * i + 1];
-      dn[4 * k + 2] = Nn[4 * i + 2];
-      dn[4 * k + 3] = Nn[4 * i + 3];
+      dc[4 * k] = C[4 * i];
+      dc[4 * k + 1] = C[4 * i + 1];
+      dc[4 * k + 2] = C[4 * i + 2];
+      dc[4 * k + 3] = C[4 * i + 3];
+      ds[2 * k] = S[2 * i];
+      ds[2 * k + 1] = S[2 * i + 1];
     }
-    for (const [a, w] of [[iPos, 3], [iData, 4], [iNorm, 4]]) {
+    for (const [a, w] of [[iPos, 3], [iData, 4], [iCloud, 4], [iShape, 2]]) {
       a.clearUpdateRanges();
       a.addUpdateRange(0, count * w);
       a.needsUpdate = true;
@@ -325,6 +415,11 @@ export function createClouds(ctx, shared) {
 
   return {
     mesh,
+    /** Cloud-shadow map (R8 in an RG texture: coverage of the visible puffs) over `shadowRect` (minX, minZ, 1/size, 1/size) in air-mass coords. */
+    shadowTexture,
+    shadowRect,
+    /** Air-mass offset (m): world = air + wind. */
+    wind,
     get coverage() {
       return coverage;
     },
@@ -363,6 +458,8 @@ export function createClouds(ctx, shared) {
       if (Math.hypot(ax - genAt.x, az - genAt.y) > CELL * 0.75 || needRank > genRank + 1e-6 || (needRank < genRank - 0.15) || radius !== genRadius) {
         regenerate(ax, az);
       }
+      // coverage animating: refresh the shadow map every ~2 % of coverage
+      if (Math.abs(coverage - shadowCoverage) > 0.02 || (coverage === target && coverage !== shadowCoverage)) rasterizeShadows(genAt.x, genAt.y, genRadius);
       mesh.visible = coverage > 0.001 && count > 0;
       if (mesh.visible && cam.distanceToSquared(lastSort) > 40 * 40) sortAndUpload();
       insideFactor = mesh.visible ? insideCloud() : 0;
@@ -372,6 +469,7 @@ export function createClouds(ctx, shared) {
       geo.dispose();
       quad.dispose();
       material.dispose();
+      shadowTexture.dispose();
     },
   };
 }

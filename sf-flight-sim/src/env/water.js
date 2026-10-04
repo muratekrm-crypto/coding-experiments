@@ -51,7 +51,7 @@ export function createWater(ctx, shared) {
     uMoonIrr: { value: new THREE.Vector3() },
     uSkyIrr: { value: new THREE.Vector3(0.5, 0.6, 0.8) },
     uDeep: { value: new THREE.Vector3(0.0035, 0.0105, 0.024) },
-    uBay: { value: new THREE.Vector3(0.0105, 0.021, 0.0205) },
+    uBay: { value: new THREE.Vector3(0.016, 0.03, 0.026) },
     uShallow: { value: new THREE.Vector3(0.028, 0.045, 0.036) },
     uDetail: { value: 1 },
   };
@@ -60,7 +60,6 @@ export function createWater(ctx, shared) {
     name: 'env-water',
     uniforms,
     fog: true,
-    extensions: {},
     vertexShader: /* glsl */ `
       #include <common>
       #include <fog_pars_vertex>
@@ -158,8 +157,11 @@ export function createWater(ctx, shared) {
         s4 = mat2(0.96, -0.28, 0.28, 0.96) * s4;
         float fade3 = 1.0 - smoothstep(600.0, 3500.0, dist);
         float fade4 = 1.0 - smoothstep(150.0, 900.0, dist);
-        float amp = mix(0.12, 0.42, rough01) + 0.05;
-        vec2 slope = (s1 * 0.55 + s2 * 0.5 + s3 * 0.38 * fade3 + s4 * 0.3 * fade4 * uDetail) * amp;
+        // gusts / calmer patches ("cat's paws") break up any visible repetition
+        vec4 gust = texture(uNoise, xz / 5200.0 + vec2(t * 0.0011, t * 0.0007));
+        float patchy = 0.55 + 0.9 * gust.a;
+        float amp = (mix(0.1, 0.36, rough01) + 0.05) * patchy;
+        vec2 slope = (s1 * 0.32 + s2 * 0.42 + s3 * 0.4 * fade3 + s4 * 0.3 * fade4 * uDetail) * amp;
         // wind frame -> world
         vec2 sw = slope.x * wd + slope.y * vec2(-wd.y, wd.x);
         vec3 N = normalize(vec3(-sw.x, 1.0, -sw.y));
@@ -195,9 +197,12 @@ export function createWater(ctx, shared) {
 
         // foam: Pacific surf zone + a little at Bay shores, plus whitecaps in strong wind
         float n = texture(uNoise, xz / 140.0 + vec2(t * 0.004, 0.0)).b;
-        float surf = smoothstep(5.0, 0.4, depth) * mix(0.25, 1.0, sb.y) * step(0.5, uFineOn + uCoarseOn);
-        float bands = smoothstep(0.5, 0.95, sin(depth * 1.7 - t * 0.8 + n * 7.0) * 0.5 + 0.5);
-        float foam = surf * (0.3 + 0.7 * bands) * smoothstep(0.3, 0.65, n + 0.2 * shallow);
+        float exposed = mix(0.15, 1.0, smoothstep(0.1, 0.5, sb.y)); // Pacific surf >> Bay chop
+        float surf = smoothstep(7.0, 0.5, depth) * exposed * step(0.5, uFineOn + uCoarseOn);
+        // breaker lines rolling shoreward + a thin swash line right at the shore
+        float bands = smoothstep(0.45, 0.95, sin(depth * 1.5 - t * 0.9 + n * 6.0) * 0.5 + 0.5);
+        float swash = smoothstep(1.4, 0.3, depth) * step(0.5, uFineOn);
+        float foam = surf * (0.45 + 0.75 * bands) * smoothstep(0.25, 0.55, n + 0.25 * shallow) + swash * 0.6;
         float crest = texture(uNormals, mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71)).a;
         foam += smoothstep(0.55, 0.95, crest * n * 1.6) * smoothstep(7.0, 13.0, wind) * fade3 * 0.6;
         foam = clamp(foam, 0.0, 0.85) * (1.0 - smoothstep(3000.0, 9000.0, dist));

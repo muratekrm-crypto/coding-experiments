@@ -6,6 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.setConfig({ testTimeout: 60000 });
 import { AIRCRAFT, createFlightSim, ditchReason } from './index.js';
 import { createMockWorld } from './testing/mock-world.js';
+import { isa } from './atmosphere.js';
 import { makeSim, runwaySpawn, neutralControls, run, takeoff, crossTrack, alongTrack, KT, FPM, DEG, clamp } from './testing/harness.js';
 
 const IDS = ['c172', 'b737', 'fa18'];
@@ -161,7 +162,8 @@ describe('take-off (throttle + pitch only, flight assist on)', () => {
       expect(r.liftoff.dist).toBeLessThan(hi);
       const vr = h.cfg.vSpeeds.vr;
       expect(r.liftoff.ias).toBeGreaterThan(vr - 4);
-      expect(r.liftoff.ias).toBeLessThan(vr + 20);
+      // (the Hornet accelerates ≈ 10 kt/s on afterburner: its 1–2 s rotation adds ≈ 20 kt)
+      expect(r.liftoff.ias).toBeLessThan(vr + (id === 'fa18' ? 30 : 20));
       if (id === 'fa18') expect(h.state.afterburner).toBeGreaterThan(0.5);
       expect(h.state.altitudeAGL).toBeGreaterThan(100);
     });
@@ -203,7 +205,9 @@ describe('ground handling', () => {
         h.sim.reset(runwaySpawn(h.world, 45, { parkingBrake: pb }));
         const p0 = h.state.position.clone();
         run(h, 60, neutralControls({ parkingBrake: pb, flapsDetent: h.state.flapsDetent }));
-        expect(h.state.position.distanceTo(p0)).toBeLessThan(0.05);
+        // parking brake: only the tyres' elastic deflection; brakes off at idle, a gusting 12 kt
+        // crosswind may nudge a light aircraft a few centimetres, but it never rolls away
+        expect(h.state.position.distanceTo(p0)).toBeLessThan(pb ? 0.03 : 0.12);
         expect(h.state.groundSpeed).toBeLessThan(0.01);
       }
     }
@@ -611,20 +615,7 @@ describe('landing, crashes and events', () => {
     expect(h.state.crashReason).toBe('Gear-up landing');
   });
 
-  it('rotation tail scrape is not a crash', () => {
-    const h = makeSim('b737');
-    h.sim.reset(runwaySpawn(h.world));
-    const st = h.state;
-    const c = neutralControls({ throttle: 1, flapsDetent: st.flapsDetent });
-    let scraped = false;
-    run(h, 60, c, () => {
-      // early, over-rotated: full aft stick 15 kt before Vr
-      if (st.ias > (h.cfg.vSpeeds.vr - 15) * KT) c.pitch = 1;
-      if (st.scraping) scraped = true;
-    });
-    expect(scraped).toBe(true);
-    expect(st.crashed).toBe(false);
-  });
+  // (rotation tail scrapes: see rotation.test.js)
 
   it('slamming the tail down (> 6 m/s) is a crash', () => {
     const h = makeSim('b737');
@@ -772,5 +763,150 @@ describe('robustness and performance', () => {
     sim.update(1 / 60, neutralControls());
     expect(sim.state.onGround).toBe(true);
     expect(Number.isFinite(sim.state.position.y)).toBe(true);
+  });
+});
+
+describe('high-speed limits (transonic drag rise, thrust lapse)', () => {
+  /** Fastest steady level speed: thrust = drag at 1 g (searching down from 700 m/s). */
+  function maxLevel(id, alt, throttle) {
+    const cfg = AIRCRAFT[id];
+    const sim = createFlightSim({ config: cfg });
+    const { aero, engine } = sim.debug;
+    const atm = isa(alt, {});
+    for (let V = 700; V > 40; V -= 0.5) {
+      const q = 0.5 * atm.rho * V * V;
+      const M = V / atm.a;
+      const CLreq = (cfg.mass * 9.80665) / (q * cfg.wingArea);
+      let lo = -0.2;
+      let hi = 0.4;
+      for (let k = 0; k < 40; k++) {
+        const mid = (lo + hi) / 2;
+        if (aero.compute(mid, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, M, 1e3, 0).CL < CLreq) lo = mid;
+        else hi = mid;
+      }
+      const D = aero.compute((lo + hi) / 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, M, 1e3, 0).CD * q * cfg.wingArea;
+      if (engine.steadyThrust(throttle, V, atm.sigma, M, 1) >= D) return { mach: M, kias: (V * Math.sqrt(atm.sigma)) / KT };
+    }
+    return { mach: 0, kias: 0 };
+  }
+
+  it('737 at full thrust tops out near MMO (M 0.78–0.86 at FL100 and FL350), not at M 0.88+', () => {
+    const fl100 = maxLevel('b737', 3048, 1);
+    expect(fl100.mach).toBeGreaterThan(0.78);
+    expect(fl100.mach).toBeLessThan(0.86);
+    const fl350 = maxLevel('b737', 10668, 1);
+    expect(fl350.mach).toBeGreaterThan(0.78);
+    expect(fl350.mach).toBeLessThan(0.87);
+  });
+
+  it('Hornet: subsonic on dry thrust at sea level, ≈ M 1.0–1.2 only with the afterburner', () => {
+    const mil = maxLevel('fa18', 300, 0.94);
+    expect(mil.mach).toBeLessThan(0.97);
+    expect(mil.mach).toBeGreaterThan(0.85);
+    const ab = maxLevel('fa18', 300, 1);
+    expect(ab.mach).toBeGreaterThan(1.0);
+    expect(ab.mach).toBeLessThan(1.2);
+  });
+
+  it('C172 full-throttle level speed ≈ 120–130 KTAS', () => {
+    const r = maxLevel('c172', 300, 1);
+    expect(r.kias).toBeGreaterThan(115);
+    expect(r.kias).toBeLessThan(135);
+  });
+
+  it('Hornet flown level at 300 m on dry thrust for 2 minutes stays subsonic (full sim)', () => {
+    const h = makeSim('fa18', { tower: null });
+    h.sim.reset({ x: 0, z: 0, alt: 300, heading: 90, onGround: false, speed: 250, flaps: 0, gearDown: false });
+    const c = neutralControls({ throttle: 0.94, gearDown: false });
+    run(h, 120, c, () => {
+      c.pitch = clamp((300 - h.state.position.y) * 0.02 - h.state.verticalSpeed * 0.05, -0.5, 0.5);
+    });
+    expect(h.state.crashed).toBe(false);
+    expect(h.state.mach).toBeLessThan(0.98);
+    expect(h.state.mach).toBeGreaterThan(0.85);
+  });
+});
+
+describe('obstacle collision spheres', () => {
+  // airframe reference lines (body frame, right side; mirrored): wing mid-chord, horizontal tail, fin
+  const OUTLINES = {
+    c172: [
+      { from: [1.0, 0.9, 0.2], to: [5.5, 0.9, 0.2] }, // wing
+      { from: [0.3, 0.05, 4.75], to: [1.7, 0.05, 4.8] }, // horizontal tail
+      { from: [0, 0.3, 5.0], to: [0, 1.6, 5.5] }, // fin
+    ],
+    b737: [
+      { from: [2.5, -0.73, 0.42], to: [17.3, 0.67, 5.0] }, // swept wing with dihedral
+      { from: [0.5, 1.0, 16.82], to: [7.0, 1.0, 18.38] }, // stabiliser
+      { from: [0, 2, 15.5], to: [0, 9, 19.35] }, // fin
+    ],
+    fa18: [
+      { from: [1.9, 0, 1.6], to: [6.1, 0, 2.23] }, // wing
+      { from: [0.6, 0, 6.54], to: [3.3, 0, 6.7] }, // stabilator
+      { from: [1.5, 1.0, 5.5], to: [1.5, 2.6, 6.14] }, // fin
+    ],
+  };
+
+  it('cover the wings, horizontal tails and fins without gaps', () => {
+    for (const id of IDS) {
+      const spheres = AIRCRAFT[id].spheres;
+      for (const { from, to } of OUTLINES[id]) {
+        const len = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+        const n = Math.ceil(len / 0.25);
+        for (const side of [1, -1]) {
+          for (let i = 0; i <= n; i++) {
+            const t = i / n;
+            const p = from.map((v, k) => (v + (to[k] - v) * t) * (k === 0 ? side : 1));
+            const inside = spheres.some((s) => Math.hypot(p[0] - s.x, p[1] - s.y, p[2] - s.z) < s.r);
+            expect(inside, `${id}: no collision sphere at (${p.map((v) => v.toFixed(2)).join(', ')})`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('a thin mast in a former gap of the 737 wing is hit; one beyond the wingtip is not', () => {
+    const mast = (lateral) => {
+      const w = createMockWorld({ tower: null });
+      // 10 cm vertical mast, 400 m tall, `lateral` m right of the flight path (heading north)
+      w.obstacles.push({
+        name: 'mast',
+        test: (x, y, z, r) => ((x - lateral) ** 2 + (z + 6000) ** 2 < (0.1 + r) ** 2 && y - r < 400 ? { name: 'mast', label: 'Radio mast' } : null),
+      });
+      const h = makeSim('b737', { world: w });
+      h.sim.reset({ x: 0, z: -5000, alt: 200, heading: 0, onGround: false, speed: 180 * KT, flaps: 1, gearDown: false });
+      const c = neutralControls({ throttle: h.state.throttle, gearDown: false, flapsDetent: h.state.flapsDetent });
+      run(h, 15, c, () => {
+        // hold the line: the mast must pass exactly `lateral` m right of the CG
+        c.roll = clamp(-h.state.position.x * 0.2 - h.state.roll * 0.05, -0.3, 0.3);
+      });
+      return h.state;
+    };
+    for (const lateral of [9.0, 14.3]) {
+      const st = mast(lateral);
+      expect(st.crashed, `mast at ${lateral} m`).toBe(true);
+      expect(st.crashReason).toBe('Collided with Radio mast');
+    }
+    expect(mast(19).crashed).toBe(false);
+  });
+});
+
+describe('hot loop allocations', () => {
+  it('steady state: < 100 B of JS heap per 60 Hz frame in cruise and on the runway', async () => {
+    const { spawnSync } = await import('node:child_process');
+    const { fileURLToPath } = await import('node:url');
+    const script = fileURLToPath(new URL('./testing/alloc-probe.mjs', import.meta.url));
+    for (const [id, kind] of [
+      ['b737', 'cruise'],
+      ['b737', 'taxi'],
+      ['c172', 'taxi'],
+      ['fa18', 'cruise'],
+    ]) {
+      const r = spawnSync(process.execPath, ['--expose-gc', '--min-semi-space-size=64', '--max-semi-space-size=64', script, id, kind, '4000', '5'], { encoding: 'utf8', timeout: 120000 });
+      expect(r.status, r.stderr).toBe(0);
+      const res = JSON.parse(r.stdout.trim().split('\n').at(-1));
+      expect(res.crashed).toBe(false);
+      expect(res.median, `${id} ${kind}: ${res.perFrame.join(' / ')} B/frame`).toBeLessThan(100);
+    }
   });
 });

@@ -156,18 +156,20 @@ export function sampleTile(tile, u, v, channel = 0) {
  * RG = normal xz * 0.5 + 0.5 (slope scaled by `slope`), B = height 0..1, A = crest/foam hint.
  * @returns {{size:number, data:Uint8Array}}
  */
-export function createWaterNormals(size = 256, { waves = 48, seed = 7, slope = 2.2 } = {}) {
+export function createWaterNormals(size = 256, { waves = 72, seed = 7, slope = 2.2 } = {}) {
   const rand = rng(seed);
   const list = [];
   for (let n = 0; n < waves; n++) {
-    // wavelength spread across 1/2 .. 1/40 of the tile
-    const k = 2 + Math.floor(Math.pow(rand(), 1.6) * 38);
-    const ang = (rand() - 0.5) * Math.PI * 1.1 + (rand() < 0.15 ? Math.PI : 0);
+    // wavelengths from 1/2 to 1/48 of the tile; directions spread around +X (wind) with a
+    // cross-sea component, random amplitudes so no single train dominates
+    const k = 2 + Math.floor(Math.pow(rand(), 1.4) * 46);
+    const spread = rand() < 0.2 ? Math.PI * 1.6 : Math.PI * 0.75;
+    const ang = (rand() - 0.5) * spread;
     const kx = Math.round(Math.cos(ang) * k);
     const ky = Math.round(Math.sin(ang) * k);
     if (kx === 0 && ky === 0) continue;
     const kk = Math.hypot(kx, ky);
-    list.push({ kx, ky, amp: Math.pow(kk, -1.6), phase: rand() * Math.PI * 2 });
+    list.push({ kx, ky, amp: Math.pow(kk, -1.5) * (0.35 + 0.9 * rand()), phase: rand() * Math.PI * 2 });
   }
   const h = new Float32Array(size * size);
   const dx = new Float32Array(size * size);
@@ -193,6 +195,24 @@ export function createWaterNormals(size = 256, { waves = 48, seed = 7, slope = 2
         h[k] += w.amp * sn;
         dx[k] += cs * w.kx;
         dy[k] += cs * w.ky;
+      }
+    }
+  }
+  // irregular (non-periodic-looking) component: an fBm height field, mixed in with its gradient
+  {
+    const f = fbmTile(size, { base: 8, octaves: 4, gain: 0.55, seed: seed + 100 });
+    let wmax = 0;
+    for (let k = 0; k < h.length; k++) wmax = Math.max(wmax, Math.abs(h[k]));
+    const w = wmax * 0.9;
+    const m = (i) => ((i % size) + size) % size;
+    for (let j = 0; j < size; j++) {
+      for (let i = 0; i < size; i++) {
+        const k = j * size + i;
+        const gx = (f[j * size + m(i + 1)] - f[j * size + m(i - 1)]) * (size / (4 * Math.PI));
+        const gy = (f[m(j + 1) * size + i] - f[m(j - 1) * size + i]) * (size / (4 * Math.PI));
+        h[k] += (f[k] - 0.5) * w;
+        dx[k] += gx * w;
+        dy[k] += gy * w;
       }
     }
   }

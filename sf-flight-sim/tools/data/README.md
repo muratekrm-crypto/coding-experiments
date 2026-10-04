@@ -9,7 +9,7 @@ loaders in `src/data/` (always via `ctx.data.*`, never a bare fetch).
 | `landcover-hi.png` / `.json` | `landcover.py` | same over HI_BOUNDS @ 10 m (1677 x 2886) |
 | `roads.bin` / `.json` | `roads.py` | ~44 k road polylines with class / bridge / tunnel / link / level / lanes / one-way / name |
 | `imagery-base.jpg`, `imagery-hi.jpg`, `imagery.json` | `imagery.py` (+ `sentinel.py`) | Sentinel-2 true colour, WORLD @ 20 m and HI @ 10 m |
-| `buildings.bin` / `.json` | `buildings.py` | 255 k footprints with height, kind, roof colour, name |
+| `buildings.bin` / `.json` | `buildings.py` | 259 k footprints with height, kind, roof colour, name |
 | `shots/data-*.png`, `shots/imagery-*.png` | `quicklook.py`, `imagery.py --preview` | alignment overlays + crops (not shipped) |
 
 Run everything (re-runnable; raw downloads are cached in `.cache/data/`):
@@ -55,13 +55,17 @@ Network: HTTPS goes through the agent proxy; `common.ensure_ca_env()` points cur
    -> UTM (pyproj) -> cubic spline sample. Base = 10 m grid box-filtered to 20 m.
 4. Open-water clean-up: bridge decks/towers/shadows of the bridges the landmarks system models in
    3D (Golden Gate, Bay Bridge, San Mateo-Hayward, Richmond-San Rafael, Dumbarton; listed in
-   `imagery.json.bridgesRemoved`) and
-   per-pixel anomalies > 150 m offshore (boats, wakes) are in-painted from the surrounding water;
-   multi-scale damping with distance from shore removes composite blotches while keeping surf,
-   shoals and plumes.
+   `imagery.json.bridgesRemoved`), per-pixel anomalies > 150 m offshore (wakes, glint) and small
+   bright specks > 120 m offshore (boats, buoys: white top-hat over ~50 m) are in-painted from the
+   surrounding water. Bright structures near shore (marina docks, moored boats, surf) stay but are
+   excluded from every blur (robust two-pass local background), so they never smear halos over
+   the water. Multi-scale damping with distance from shore removes composite blotches while
+   keeping shoals and plumes.
 5. Grade for a plane-window look: soft dehaze (toe, so dark water keeps its hue), exposure, warm
-   white balance, soft highlight shoulder (no TCI clipping), mild contrast/saturation; dry grass
-   (land-cover grass) gets a gentle golden shift, water a slightly bluer tint. JPEG q90.
+   white balance, soft highlight shoulder in linear light plus a hue-preserving display-space
+   roll-off of the brightest channel (knee 0.92 -> ceiling ~251/255: no flat clipped patches
+   downtown or at SFO), mild contrast/saturation; dry grass (land-cover grass) gets a gentle golden
+   shift, water a slightly bluer tint. JPEG q90.
 
 Alignment: `quicklook.py` measures the best pixel shift between the raw composite's dark water and
 the land-cover coastline in several windows: all 0 px (Alcatraz +-1 px).
@@ -73,6 +77,9 @@ Each channel is a 0..255 coverage FRACTION (4 x 4 supersampled rasterisation), w
 - **R water** - sea = complement of Overture `base/land` (OSM coastline landmass + islands: SFO and
   all Bay fill are land) + inland water (`base/water` lakes, ponds, reservoirs, rivers, salt ponds,
   docks; covered reservoirs skipped); pier / breakwater AREAS (`base/infrastructure`) are land.
+  Unnamed land specks < 2000 m2 (8-connected; bridge-pier caps, pilings, channel markers, levee
+  crumbs) become open water so `isWater()` holds over open water; named islands / islets (Seal
+  Rocks, Mile Rock, ...) and components touching the raster edge are kept.
 - **G tree** - ESA WorldCover 10 m 2021 v200 class 10.
 - **B built-up** - WorldCover class 50, max'd with Overture developed land use.
 - **A grass / shrub / park / golf** - WorldCover 20/30/40/90 + Overture parks, golf, pitches, cemeteries.
@@ -83,15 +90,24 @@ with `src/data/png.js` (a 2D canvas would premultiply it away).
 ## Buildings (`buildings.py`) - `buildings.bin`
 
 Selection: every building in the City & County of San Francisco (Overture `divisions` county land
-polygon) and at SFO / OAK (aerodrome polygons); elsewhere all buildings >= 15 m tall plus the
-largest footprints up to 255 k buildings. Excluded: underground / negative level, bridge / crane /
-tower classes, Sutro Tower, the Hunters Point gantry crane, moored museum ships, explicit heights
-< 1 m (bridge-pier caps), slivers < 15 m2. Outer rings only (holes dropped, multipolygons split),
+polygon) and at SFO / OAK (aerodrome polygons); elsewhere every building >= 15 m tall or >= 800 m2,
+plus a distance-graded sample of the ordinary houses up to 259 k buildings: keep probability
+proportional to a weight that is 1 within ~2 km of the county line / 3.5 km of SFO / 2.5 km of OAK
+and eases to 0.08 ~12 km out, times sqrt(area), scaled to the budget; the pick is a deterministic
+CRC32 hash of the GERS id, so every 250 m block keeps a share proportional to its house count
+(about half of the houses in Daly City / San Bruno / Sausalito, ~10 % in the far suburbs).
+Excluded: underground / negative level, bridge / crane / tower classes, Sutro Tower, the Hunters
+Point gantry crane, moored museum ships, explicit heights < 1 m (bridge-pier caps), slivers
+< 15 m2, duplicate footprints (IoU > 0.9 with another: the one with an explicit height, then the
+taller one, is kept). Outer rings only (holes dropped, multipolygons split),
 Douglas-Peucker 0.8 m, quantised to 0.25 m, sorted along a Morton curve.
 Heights: Overture `height` (92 %), else `num_floors` x 3.3 + 1, else a kind/area heuristic; SF
 houses get an 8-12 m minimum (OSM eave heights) with deterministic per-building jitter. Kinds from
-Overture class/subtype, else the containing land use. Roof colour: 60th-percentile-by-luminance of
-16 imagery samples inside the footprint, saturation-capped.
+Overture class/subtype, else the containing land use; SF buildings still unclassified that are
+< 600 m2 and < 20 m tall are residential (commercial inside the FiDi / Transbay box), because
+Overture has no land use over most SF neighbourhoods. Roof colour: 60th-percentile-by-luminance of
+16 imagery samples inside the footprint (the brightest sample when most are in shadow), saturation-
+capped, luminance floor 55 rising to 95 for roofs >= 40 m (they stand above the street shadows).
 
 Layout (little endian; all sections 4-byte aligned; varints = unsigned LEB128, signed = zigzag):
 
@@ -124,7 +140,11 @@ everywhere in the world box; residential / living_street / unclassified and main
 (no driveways / parking aisles) inside San Francisco. Segments are split where Overture's linearly
 referenced bridge / tunnel / level / one-way rules change. One-way from `access_restrictions`
 (`denied` for motor vehicles heading `backward` -> 1 = travel along the polyline; `forward` -> 2).
-Lanes: Overture has no lane counts -> `width_rules` / 3.5 m when present, else a class heuristic.
+Lanes (per carriageway on one-way pieces, both directions on two-way pieces, always even there
+except single-lane service alleys): Overture has no lane counts -> a small override table for the
+big bridges / freeways (Bay Bridge decks 5, Golden Gate 3, San Mateo-Hayward 3, Richmond-San
+Rafael 2, Dumbarton 3, I-80 Eastshore 5, US-101 / I-880 4), else `width_rules` / 3.5 m, else a
+class heuristic (two-way secondary 4, tertiary / residential 2; one-way primary 3, secondary 2).
 Simplified 0.5 m, quantised to 0.25 m on a global grid (connected pieces share exact end points).
 
 Header: `SFRD`, u32 version (1), u32 count, u32 vertex count, f32 quantum, then u32 x 8 offsets:

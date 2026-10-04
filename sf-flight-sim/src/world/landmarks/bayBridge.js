@@ -349,11 +349,12 @@ function buildPortal(m, spec, s, dir, lightSpots) {
   for (const v of [-halfW + 1.5, -oHalf - 2.2, oHalf + 2.2, halfW - 1.5]) {
     m.box(sF - dir * 0.01 - 0.6, y0, v - 0.9, sF + 0.6, y1 + 0.8, v + 0.9);
   }
-  // upper deck slab spanning the opening + dark tunnel lining
+  // upper deck slab spanning the opening + a short tunnel lining (the island's terrain covers
+  // the rest of the bore; keep it shallow so it never pokes through the hillside)
   m.paint(COL.concreteDark, 0.95, 0, 0.6).glow(0.01, 0.01, 0.01);
-  const sIn = s + dir * 60;
+  const sIn = s + dir * 14;
   m.box(Math.min(s, sIn), upr - 1.4, -oHalf, Math.max(s, sIn), upr, oHalf);
-  m.paint(0x2b2a28, 0.95, 0, 0.3).glow(0.02, 0.018, 0.012);
+  m.paint(0x55524c, 0.95, 0, 0.5).glow(0.04, 0.036, 0.025);
   m.box(Math.min(s, sIn), lo - 0.5, -oHalf - 1, Math.max(s, sIn), lo, oHalf + 1);
   for (const sd of [-1, 1]) m.box(Math.min(s, sIn), lo, sd * oHalf - (sd > 0 ? 0 : 1), Math.max(s, sIn), spring + rise, sd * oHalf + (sd > 0 ? 1 : 0));
   m.box(Math.min(s, sIn), spring + rise - 0.5, -oHalf, Math.max(s, sIn), spring + rise + 0.5, oHalf);
@@ -425,11 +426,13 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   yield;
   // double-deck truss W1 → tunnel portal, in chunks
   const a0 = st.W1 + 2, a1 = spec.sEnd - 2;
-  for (let a = a0; a < a1; a += 420) {
-    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 420), spots);
+  for (let a = a0; a < a1; a += 210) {
+    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 210), spots);
     yield;
   }
   buildPortal(base, spec, spec.sEnd, 1, spots);
+  // east portal of the Yerba Buena Island tunnel (the east span decks start here)
+  buildPortal(base, spec, spec.toSV(...spec.ref.tunnelEB[spec.ref.tunnelEB.length - 1])[0] - 3, -1, spots);
   yield;
   // approaches (world-frame meshers share the same mesh via a frame switch)
   const app = bayApproachSpec(spec);

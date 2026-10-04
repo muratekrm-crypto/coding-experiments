@@ -10,8 +10,8 @@
 import * as THREE from 'three';
 import { Atlas } from '../atlas.js';
 import { buildB737Cockpit } from '../cockpit/b737.js';
-import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, wheel, swatchUV, mirrorX, wingGeometry, lerp, nacaThickness, nacaCamber, remapUV } from '../geom.js';
-import { planform, bodyMaterial, fitToConfig, toBodyFrame, rot, rot2, offset, DEG, V3 } from './common.js';
+import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, wheel, swatchUV, mirrorX, wingGeometry, lerp, nacaThickness, nacaCamber } from '../geom.js';
+import { planform, bodyMaterial, fitToConfig, toBodyFrame, rot, offset, DEG, V3 } from './common.js';
 
 const TAU = Math.PI * 2;
 
@@ -55,6 +55,7 @@ function fuseSection(z, o) {
   return o;
 }
 const ZSPLIT = 19.75;
+const DOOR_TH = 0.16; // nose gear doors: theta extent from the keel line
 
 // nacelle (CFM56-7B with the flattened "hamster pouch" bottom)
 const NAC = stationTable({
@@ -65,6 +66,7 @@ const NAC = stationTable({
 
 /** Builds the 737. */
 export function build({ config, quality = 'high', renderer } = {}) {
+  const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, quality === 'low' ? 2048 : 2048);
   const R = {
@@ -154,7 +156,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
     fair.computeVertexNormals();
   }
   pb.add(fair);
-  const BF = loftMapper(zsF, fairSection, [-TH, TH]);
 
   // ---------------------------------------------------------------- wing
   const dih = Math.tan(6 * DEG);
@@ -194,7 +195,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
   for (const side of [1, -1]) {
     const M = (g) => (side < 0 ? mirrorX(g) : g);
     const sfx = side > 0 ? 'R' : 'L';
-    const fixedTE = (st) => 0.999;
     // inboard wing (root .. inboard flap), TE part inboard of the flap
     pb.add(M(piece(S_.root, S_.inFlap0, { n: 2 })));
     pb.add(M(piece(S_.inFlap0, S_.inFlap1, { c1f: () => hingeC.inFlap - 0.004, n: 3 })));
@@ -207,7 +207,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
     pb.add(M(piece(S_.ail0, S_.ail1, { c0f: () => hingeC.slat + 0.003, c1f: () => hingeC.ail - 0.004, n: 3, roundNose: true })));
     pb.add(M(piece(S_.ail1, S_.slat1, { c0f: () => hingeC.slat + 0.003, n: 1, roundNose: true })));
     pb.add(M(piece(S_.slat1, S_.tip, { n: 1 })));
-    void fixedTE;
     // flaps (double slotted Fowler: aft + down)
     for (const [k, sa, sb, hc] of [[0, S_.inFlap0 + 0.02, S_.inFlap1 - 0.02, hingeC.inFlap], [1, S_.outFlap0 + 0.02, S_.outFlap1 - 0.02, hingeC.outFlap]]) {
       const name = `flap${k}${sfx}`;
@@ -336,7 +335,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
   // fan exit (bypass) nozzle inner + core cowl + primary nozzle + plug
   const coreG = lathe([[0.001, 19.25], [0.12, 19.05], [0.3, 18.6], [0.4, 18.15], [0.47, 17.9], [0.58, 17.5], [0.62, 17.2]].map(([r, z]) => [r, -z]), 28);
   const nozG = lathe([[0.42, -18.62], [0.5, -18.2], [0.6, -17.75], [0.65, -17.4]], 28);
-  const fanBox = [];
   for (const side of [1, -1]) {
     const M = (g) => (side < 0 ? mirrorX(g) : g);
     const sfx = side > 0 ? 'R' : 'L';
@@ -365,7 +363,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
     spin.translate(EX, EY - 0.02, 13.28);
     pb.add(M(spin), fanName);
     pb.add(M(fanBlades([EX, EY - 0.02, 13.86], 0.27, 0.75, 24, S.fan)), fanName);
-    fanBox.push(fanName);
     // pylon: from the nacelle top, forward of the wing, faired into the wing underside
     const zsP = [];
     for (let z = 13.7; z <= 20.6; z += 0.35) zsP.push(z);
@@ -492,8 +489,11 @@ export function build({ config, quality = 'high', renderer } = {}) {
       // gear doors: two long doors hinged along the well edges
       for (const side of [1, -1]) {
         const name = 'noseDoor' + (side > 0 ? 'R' : 'L');
-        pb.bone(name, 'root', [side * 0.32, 1.66, w.z - 0.5]);
-        pb.add(doorPanel(FA, side, 0.32, w.z - 1.5, w.z + 0.45, 0.32, S.white), name);
+        const zc = w.z - 0.5;
+        // hinge on the door's outer edge (the patch spans theta 0.02..TH from the keel)
+        const hinge = FA.point(zc, side > 0 ? DOOR_TH : TAU - DOOR_TH);
+        pb.bone(name, 'root', [hinge.x, hinge.y + 0.006, zc]);
+        pb.add(doorPanel(FA, side, w.z - 1.5, w.z + 0.45, S.white), name);
       }
       gear.nose = { i, r, rest: w.rest ?? 0 };
       gear.wheels.push({ i, role: 'nose', bone: 'noseWheel', r, rest: w.rest ?? 0 });
@@ -524,10 +524,14 @@ export function build({ config, quality = 'high', renderer } = {}) {
   }
 
   // ---------------------------------------------------------------- paint + build
-  paint(atlas, R, { FA, FB, BF, W, ST, FIN, S_ });
+  const tPaint = performance.now();
+  paint(atlas, R, { FA, FB, W, ST, FIN });
+  const tPainted = performance.now();
   const tex = atlas.textures(renderer);
+  const tTex = performance.now();
   const material = bodyMaterial(tex, { bumpScale: 0.45 });
   const { mesh, bones: B } = pb.build(material, { name: 'b737-body' });
+  const tSkin = performance.now();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   const group = new THREE.Group();
@@ -551,6 +555,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   };
 
   const model = {
+    timings: { geometry: Math.round(tPaint - tBuild), paint: Math.round(tPainted - tPaint), textures: Math.round(tTex - tPainted), skin: Math.round(tSkin - tTex) },
     id: 'b737',
     group,
     body: mesh,
@@ -611,7 +616,8 @@ export function build({ config, quality = 'high', renderer } = {}) {
       // gear: p = 1 down, 0 up. Doors move first, then the legs swing
       const p = vs.gearPosition ?? 1;
       const leg = smooth01(0.08, 1, p);
-      const door = p >= 0.999 ? 0.85 : smooth01(0, 0.12, p) * smooth01(1, 0.94, p) * 0 + smooth01(0, 0.12, p);
+      // nose doors: fully open in transit, slightly relaxed once down and locked, closed when up
+      const door = p >= 0.999 ? 0.85 : smooth01(0, 0.12, p);
       rot(B.noseGear, X, (1 - leg) * 100 * DEG); // nose gear folds forward
       rot(B.noseDoorR, Z, door * 85 * DEG);
       rot(B.noseDoorL, Z, -door * 85 * DEG);
@@ -645,8 +651,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
       mesh.skeleton.dispose();
     },
   };
-  void rot2;
-  void fanBox;
   return model;
 }
 
@@ -762,14 +766,14 @@ function lightBox(c) {
 }
 
 /** Nose gear door: a skin patch of the fuselage loft (one side), hinged at its outer edge. */
-function doorPanel(FA, side, halfW, z0, z1, depth, sw) {
+function doorPanel(FA, side, z0, z1, sw) {
   const zs = [];
   for (let i = 0; i <= 6; i++) zs.push(lerp(z0, z1, i / 6));
   // patch between theta(bottom centre) and theta at x = halfW, slightly outside the skin
   const g = loftGeometry({
     zs,
     radial: 4,
-    theta: side > 0 ? [0.02, 0.32] : [TAU - 0.32, TAU - 0.02],
+    theta: side > 0 ? [0.02, DOOR_TH] : [TAU - DOOR_TH, TAU - 0.02],
     section: (z, o) => {
       const s = FA.section(z);
       Object.assign(o, s);
@@ -778,8 +782,6 @@ function doorPanel(FA, side, halfW, z0, z1, depth, sw) {
       return o;
     },
   });
-  void halfW;
-  void depth;
   return swatchUV(g, sw);
 }
 
@@ -915,7 +917,7 @@ function roundRect(zc, yc, hw, hh, r) {
   return pts;
 }
 
-function paint(atlas, R, { FA, FB, BF, W, ST, FIN, S_ }) {
+function paint(atlas, R, { FA, FB, W, ST, FIN }) {
   if (!atlas.enabled) return;
   // --- base coats
   atlas.fill(R.fuseA, WHITE, 0.3, 0);
@@ -1049,10 +1051,6 @@ function paint(atlas, R, { FA, FB, BF, W, ST, FIN, S_ }) {
   atlas.noise(R.fuseB, 2.5, 4);
 
   // --- belly fairing (grey) + main gear wells (dark discs where the wheels sit retracted)
-  for (const side of [1, -1]) {
-    const tc = side > 0 ? 0.95 : -0.95;
-    void tc;
-  }
   // main gear wells: the retracted wheels sit flush in the belly (no doors on the 737's wheels)
   const bellyMap = ([z, t]) => [(z - 12.6) / (24.8 - 12.6), (t + 1.35) / 2.7];
   for (const sgn of [1, -1]) {
@@ -1183,7 +1181,4 @@ function paint(atlas, R, { FA, FB, BF, W, ST, FIN, S_ }) {
   atlas.paint((c) => c.rect(R.winglet.px, R.winglet.py + R.winglet.ph * 0.92, R.winglet.pw, R.winglet.ph * 0.08), { color: ORANGE, rough: 0.3, metal: 0 });
   // pylon: belly grey with a heat-stained aft part
   atlas.grime(R.pylon, 0.6, 0.5, 1, 0.5, 'rgba(70,60,50,0.35)');
-  void BF;
-  void S_;
-  void remapUV;
 }

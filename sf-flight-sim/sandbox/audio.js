@@ -232,7 +232,7 @@ function overlay() {
     lines.push(`rpm/N1 ${(st.engineRpm * 100).toFixed(0)} %  thrust ${(st.thrust / 1000).toFixed(1)} kN  AB ${(st.afterburner * 100).toFixed(0)} %`);
     lines.push(`IAS ${(st.ias / 0.514444).toFixed(0)} kt  AGL ${(st.altitudeAGL / 0.3048).toFixed(0)} ft  ${st.onGround ? `on ${st.groundType}` : 'airborne'}  gear ${(st.gearPosition * 100).toFixed(0)} %  flaps ${(st.flaps * 100).toFixed(0)} %`);
   }
-  lines.push(`camera ${ctx.cameraMode}  listener ${s.view.interior ? 'inside' : `${s.view.distance} m`}  engine sound: ${s.type}`);
+  lines.push(`camera ${ctx.cameraMode}  listener ${s.view.interior ? 'inside' : `${s.view.distance} m`}  engine sound: ${s.engine ? s.type : engineType(ctx.aircraft?.config)}`);
   lines.push(`awake: ${(s.engine?.awake ?? []).join(', ') || '—'}  one-shots ${s.engine?.oneShots ?? 0}  update ${s.updateMs} ms`);
   $('overlay').textContent = lines.join('\n');
   $('ctxstate').textContent = s.context ? `AudioContext: ${s.context.state}, ${s.context.sampleRate} Hz` : 'AudioContext: not created (click anywhere)';

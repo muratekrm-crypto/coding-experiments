@@ -1,6 +1,6 @@
 // Heavy terrain preparation jobs. They run in the decode Web Worker (worker.js) in the browser and
 // directly (same code) on the main thread as a fallback, and in Node for tests. Pure JS, no three.js.
-import { decodeTerrain } from './codec.js';
+import { decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { bakeFlattenZones, buildWaterMasks } from './heightfield.js';
 import { computeShadingMap, buildBoundsPyramids } from './prep.js';
 import { LOD_DEFAULTS } from './cdlod.js';
@@ -16,6 +16,13 @@ export function jobDecode(buffer, meta, zones) {
   const grids = decodeTerrain(buffer, meta);
   for (const g of grids) bakeFlattenZones(g, zones);
   return grids.sort((a, b) => a.spacing - b.spacing); // finest first
+}
+
+/** Stage 1 with the platform's native inflate (worker / browser). */
+export async function jobDecodeAsync(buffer, meta, zones) {
+  const grids = await decodeTerrainAsync(buffer, meta);
+  for (const g of grids) bakeFlattenZones(g, zones);
+  return grids.sort((a, b) => a.spacing - b.spacing);
 }
 
 /**
@@ -141,7 +148,7 @@ function canopy(size, count, r0, seed) {
         const ddy = py + 0.5 - cy;
         const d2 = (ddx * ddx + ddy * ddy) / (r * r);
         if (d2 >= 1) continue;
-        const v = h * Math.sqrt(1 - d2);
+        const v = h * (1 - d2) ** 0.7; // rounded crown, no vertical rim (no ring in the shading)
         const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
         if (v > f[i]) f[i] = v;
       }

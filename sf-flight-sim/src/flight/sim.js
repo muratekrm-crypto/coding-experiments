@@ -2,6 +2,13 @@
 //
 // Fixed 240 Hz internal substeps (semi-implicit Euler, quaternion attitude), zero allocations in
 // the hot loop. Frames: world +X east, +Y up, +Z south; body nose −Z, up +Y, right wing +X.
+//
+// Allocation-free in V8 means more than "no `new`": a non-integer number passed to (or returned
+// from) a function the optimiser does not inline is boxed on the heap, and so is a number stored
+// in a closure variable. The hot loop therefore talks to its parts (aero, engine, gear, control
+// laws, wind) through their own input/output objects, keeps its scratch values in object fields,
+// and queries the world (groundAt / collide take plain numbers) at whole-metre coordinates where
+// that is exact enough — small integers are passed without boxing.
 // Aerodynamics are evaluated in conventional stability axes (x fwd, y right, z down) and mapped:
 //   body (X, Y, Z) = (y_c, −z_c, −x_c);  moments (pitch M, yaw −N, roll −L).
 import * as THREE from 'three';
@@ -9,7 +16,7 @@ import { createAero } from './aero.js';
 import { createEngine } from './engine.js';
 import { createGear } from './gear.js';
 import { createControlLaws } from './control-laws.js';
-import { isa, createWind, RHO0 } from './atmosphere.js';
+import { isaAt, createWind, RHO0 } from './atmosphere.js';
 
 const H = 1 / 240; // physics substep (s)
 const G = 9.80665;
@@ -18,7 +25,6 @@ const RAD = 180 / Math.PI;
 const KT = 0.514444;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const approach = (v, target, maxStep) => (v < target ? Math.min(target, v + maxStep) : Math.max(target, v - maxStep));
 
 /**
  * Where did we end up in the water? x > −14000 is the Bay (incl. the Golden Gate strait); further
@@ -38,6 +44,8 @@ import('../world/airports/runways.js')
     if (typeof m.runwayAt === 'function') runwayAtModule = m.runwayAt;
   })
   .catch(() => {});
+
+const NO_CONTROLS = Object.freeze({});
 
 const FLAT_WORLD = {
   obstacles: [],
@@ -78,6 +86,26 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   const surf = cfg.surfaces;
   const maxFlap = cfg.flapDetents[cfg.flapDetents.length - 1] || 1;
   const nWheels = cfg.gear.wheels.length;
+  // broad-phase radius: the whole airframe (+0.3 m travel between tests, +0.9 m for testing at
+  // whole-metre coordinates)
+  const boundR = cfg.spheres.reduce((r, s) => Math.max(r, Math.sqrt(s.x * s.x + s.y * s.y + s.z * s.z) + s.r), 0);
+  const broadR = Math.ceil(boundR + 0.3 + 0.9) | 0;
+  // config values used per substep, as closure constants (the configs differ in shape between
+  // aircraft: polymorphic loads of numbers from them could box)
+  const wingY = cfg.aero.wingY ?? 0;
+  const sbRate = surf.speedbrakeRate || 1;
+  const elevRate = surf.elevatorRate;
+  const ailRate = surf.aileronRate;
+  const rudRate = surf.rudderRate;
+  const gearHeight = cfg.gearHeight;
+  const reach = cfg.reach;
+  const hasSpeedbrake = !!cfg.speedbrake;
+  const flapRate = cfg.flapRate;
+  const flapDetents = cfg.flapDetents;
+  const retractable = !!cfg.retractableGear;
+  const gearRate = cfg.gearRate;
+  const maxSinkRate = cfg.gear.maxSinkRate;
+  const fbw = !!cfg.fbw;
 
   /** Public state — mutated in place, never replaced (CONTRACTS.md). */
   const state = {
@@ -142,16 +170,20 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     fW: new THREE.Vector3(),
     tW: new THREE.Vector3(),
   };
-  const atm = { rho: RHO0, temperature: 288.15, pressure: 101325, a: 340.3, sigma: 1 };
+  const atm = { rho: RHO0, temperature: 288.15, pressure: 101325, a: 340.3, sigma: 1, h: NaN };
+  const ain = aero.inp; // aero inputs (written field by field: no boxed arguments)
+  const ein = engine.inp;
+  const win = wind.inp;
   const gCG = { height: 0, type: 'ground', friction: 0.8 };
   const windV = state.wind;
-  const qInv = new THREE.Quaternion();
-  const v1 = new THREE.Vector3();
   const v2 = new THREE.Vector3();
   const fB = new THREE.Vector3(); // body force (aero + thrust)
   const mB = new THREE.Vector3(); // body moment
   const euler = new THREE.Euler();
   const gearIn = { h: H, brake: 0, steerAngle: 0, gearDown: true };
+  // body → world rotation matrix of the current substep
+  const M3 = { xx: 1, xy: 0, xz: 0, yx: 0, yy: 1, yz: 0, zx: 0, zy: 0, zz: 1 };
+  io.h = H;
 
   const sim = {
     acc: 0,
@@ -174,6 +206,11 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     V: 0,
     qbar: 0,
     nLoad: 1,
+    alphaPrev: 0,
+    alphaDot: 0, // rad/s (filtered): the alpha-dot pitch damping
+    mach: 0,
+    spoiler: 0,
+    hWing: 1e3,
     airTime: 0,
     wheelAirTime: 0,
     obsMotion: 1, // airframe travel since the last obstacle test (m); ≥ 0.3 tests immediately
@@ -224,13 +261,31 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   /** Jet idle schedule: 0 ground, 1 flight, 2 approach (airborne with flaps or gear out). */
   function idleMode() {
     if (sim.contactNow) return 0;
-    return sim.flapIdx > 0 || (cfg.retractableGear && sim.gearCmd) ? 2 : 1;
+    return sim.flapIdx > 0 || (retractable && sim.gearCmd) ? 2 : 1;
   }
 
   // ---- attitude helpers ----------------------------------------------------------------
-  let theta = 0;
-  let phi = 0;
-  let psi = 0;
+  /** Air-relative velocity in the body frame → vb (inverse quaternion rotation, inlined). */
+  const vb = { x: 0, y: 0, z: 0 };
+  function airBody() {
+    const q = B.quat;
+    const qx = -q.x;
+    const qy = -q.y;
+    const qz = -q.z;
+    const qw = q.w;
+    const vx = B.vel.x - windV.x;
+    const vy = B.vel.y - windV.y;
+    const vz = B.vel.z - windV.z;
+    const tx = 2 * (qy * vz - qz * vy);
+    const ty = 2 * (qz * vx - qx * vz);
+    const tz = 2 * (qx * vy - qy * vx);
+    vb.x = vx + qw * tx + qy * tz - qz * ty;
+    vb.y = vy + qw * ty + qz * tx - qx * tz;
+    vb.z = vz + qw * tz + qx * ty - qy * tx;
+  }
+
+  // Euler angles of the current attitude (an object, not closure variables: see the top)
+  const att = { theta: 0, phi: 0, psi: 0 };
   function attitude() {
     const q = B.quat;
     // forward f = q·(0,0,−1), right r = q·(1,0,0), up u = q·(0,1,0)
@@ -239,54 +294,58 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     const fz = -(1 - 2 * (q.x * q.x + q.y * q.y));
     const ry = 2 * (q.x * q.y + q.w * q.z);
     const uy = 1 - 2 * (q.x * q.x + q.z * q.z);
-    theta = Math.asin(clamp(fy, -1, 1));
-    psi = Math.atan2(fx, -fz);
-    phi = Math.atan2(-ry, uy);
+    att.theta = Math.asin(fy > 1 ? 1 : fy < -1 ? -1 : fy);
+    att.psi = Math.atan2(fx, -fz);
+    att.phi = Math.atan2(-ry, uy);
   }
 
   // ---- forces ----------------------------------------------------------------------------
-  /** Aero + thrust forces/moments in the body frame for the current state → fB, mB. */
-  function bodyForces(h, groundSpoiler, hWing) {
-    qInv.copy(B.quat).invert();
-    v1.copy(B.vel).sub(windV).applyQuaternion(qInv); // air-relative velocity, body
-    const u = -v1.z;
-    const vv = v1.x;
-    const w = -v1.y;
-    const V = Math.hypot(u, vv, w);
+  /**
+   * Aero + thrust forces/moments in the body frame for the current state → fB, mB (and sim.V,
+   * alpha, beta, qbar, mach). Reads sim.spoiler (ground lift dump) and sim.hWing (wing height).
+   */
+  function bodyForces() {
+    airBody();
+    const u = -vb.z;
+    const vv = vb.x;
+    const w = -vb.y;
+    const V = Math.sqrt(u * u + vv * vv + w * w);
     sim.V = V;
     const alpha = V > 0.5 ? Math.atan2(w, u) : 0;
-    const beta = V > 0.5 ? Math.asin(clamp(vv / V, -1, 1)) : 0;
+    let sb = V > 0.5 ? vv / V : 0;
+    sb = sb > 1 ? 1 : sb < -1 ? -1 : sb;
+    const beta = Math.asin(sb);
     sim.alpha = alpha;
     sim.beta = beta;
     const qbar = 0.5 * atm.rho * V * V;
     sim.qbar = qbar;
-    const p = -B.omega.z;
-    const q = B.omega.x;
-    const r = -B.omega.y;
     const Vn = V > 3 ? V : 3;
     const mach = V / atm.a;
-    const co = aero.compute(
-      alpha,
-      beta,
-      (p * b) / (2 * Vn),
-      (q * c) / (2 * Vn),
-      (r * b) / (2 * Vn),
-      sim.elev + sim.trim,
-      sim.ail,
-      sim.rud,
-      sim.flapAngle,
-      sim.gearPos,
-      sim.sb,
-      mach,
-      hWing,
-      groundSpoiler,
-    );
+    sim.mach = mach;
+    ain.alpha = alpha;
+    ain.beta = beta;
+    ain.pHat = (-B.omega.z * b) / (2 * Vn);
+    ain.qHat = (B.omega.x * c) / (2 * Vn);
+    ain.rHat = (-B.omega.y * b) / (2 * Vn);
+    ain.adHat = (sim.alphaDot * c) / (2 * Vn);
+    ain.de = sim.elev + sim.trim;
+    ain.da = sim.ail;
+    ain.dr = sim.rud;
+    ain.flap = sim.flapAngle;
+    ain.gear = sim.gearPos;
+    ain.sb = sim.sb;
+    ain.mach = mach;
+    ain.hWing = sim.hWing;
+    ain.spoiler = sim.spoiler;
+    aero.evaluate();
+    const co = aero.out;
     const qS = qbar * S;
     let Fxc = 0;
     let Fyc = 0;
     let Fzc = 0;
     if (V > 0.05) {
-      const sAW = Math.hypot(u, w) || 1;
+      let sAW = Math.sqrt(u * u + w * w);
+      if (!(sAW > 0)) sAW = 1;
       const Lx = w / sAW;
       const Lz = -u / sAW;
       Fxc = qS * (co.CL * Lx - (co.CD * u) / V);
@@ -294,12 +353,13 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       Fzc = qS * (co.CL * Lz - (co.CD * w) / V);
     }
     const T = engine.state.thrust;
-    fB.set(Fyc, -Fzc, -Fxc - T);
-    const Mc = qS * c * co.Cm - thrustY * T;
-    const Nc = qS * b * co.Cn + engine.state.yawMoment;
-    const Lc = qS * b * co.Cl + engine.state.rollMoment;
-    mB.set(Mc, -Nc, -Lc);
-    return mach;
+    fB.x = Fyc;
+    fB.y = -Fzc;
+    fB.z = -Fxc - T;
+    // pitch M, yaw −N, roll −L
+    mB.x = qS * c * co.Cm - thrustY * T;
+    mB.y = -(qS * b * co.Cn + engine.state.yawMoment);
+    mB.z = -(qS * b * co.Cl + engine.state.rollMoment);
   }
 
   function crash(reason) {
@@ -312,39 +372,57 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   }
 
   // ---- one physics substep ---------------------------------------------------------------
-  function substep(h) {
+  function substep() {
+    const h = H;
     const pos = B.pos;
-    isa(pos.y, atm);
-    world.groundAt(pos.x, pos.z, gCG);
+    const dAlt = pos.y - atm.h;
+    if (!(dAlt < 0.25 && dAlt > -0.25)) isaAt(pos, atm); // (isaAt caches too; this skips the call)
+    // ground under the CG: whole-metre query (no boxed arguments; the contact points sample their
+    // own ground exactly) — used for the wind profile, ground effect and the contact gate
+    world.groundAt(Math.round(pos.x) + 0, Math.round(pos.z) + 0, gCG);
     const agl = pos.y - gCG.height;
     sim.groundAGL = agl;
-    wind.sample(state.time, agl - cfg.gearHeight, settings?.wind, windV);
+    win.t = state.time;
+    win.agl = agl - gearHeight;
+    wind.step(settings?.wind, windV);
     attitude();
 
     // control laws need alpha/beta/rates from the previous force evaluation; refresh them cheaply
-    qInv.copy(B.quat).invert();
-    v1.copy(B.vel).sub(windV).applyQuaternion(qInv);
+    airBody();
     {
-      const u = -v1.z;
-      const w = -v1.y;
-      const V = v1.length();
+      const u = -vb.z;
+      const w = -vb.y;
+      const vx = vb.x;
+      const V = Math.sqrt(u * u + vx * vx + w * w);
       sim.V = V;
-      sim.alpha = V > 0.5 ? Math.atan2(w, u) : 0;
-      sim.beta = V > 0.5 ? Math.asin(clamp(v1.x / V, -1, 1)) : 0;
+      const alpha = V > 0.5 ? Math.atan2(w, u) : 0;
+      // alpha-dot (filtered) for the downwash-lag pitch damping; meaningless without a real
+      // forward airflow (taxiing, a crosswind at standstill swings alpha around wildly)
+      let ad = (alpha - sim.alphaPrev) / h;
+      ad = u > 15 ? (ad > 3 ? 3 : ad < -3 ? -3 : ad) : 0;
+      sim.alphaDot += (ad - sim.alphaDot) * 0.3;
+      sim.alphaPrev = alpha;
+      sim.alpha = alpha;
+      let sb = V > 0.5 ? vx / V : 0;
+      sb = sb > 1 ? 1 : sb < -1 ? -1 : sb;
+      sim.beta = Math.asin(sb);
       sim.qbar = 0.5 * atm.rho * V * V;
     }
-    const gs = Math.hypot(B.vel.x, B.vel.z);
+    const vel = B.vel;
+    const gs = Math.sqrt(vel.x * vel.x + vel.z * vel.z);
     io.assist = assistOn();
-    io.theta = theta;
-    io.phi = phi;
-    io.psi = psi;
+    io.theta = att.theta;
+    io.phi = att.phi;
+    io.psi = att.psi;
     io.p = -B.omega.z;
     io.q = B.omega.x;
     io.r = -B.omega.y;
     io.alpha = sim.alpha;
     io.beta = sim.beta;
     io.V = sim.V;
-    io.gamma = sim.V > 1 ? Math.asin(clamp((B.vel.y - windV.y) / sim.V, -1, 1)) : 0;
+    let sg = sim.V > 1 ? (vel.y - windV.y) / sim.V : 0;
+    sg = sg > 1 ? 1 : sg < -1 ? -1 : sg;
+    io.gamma = Math.asin(sg);
     io.ias = sim.V * Math.sqrt(atm.sigma);
     io.qbar = sim.qbar;
     const gr = gear.result;
@@ -353,46 +431,97 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.noseOnGround = gr.noseContact && gr.noseLoad > 0.05 * m * G * 0.1;
     io.throttle = sim.throttle;
     io.groundSpeed = gs;
-    io.trackPsi = gs > 0.1 ? Math.atan2(B.vel.x, -B.vel.z) : psi;
+    io.trackPsi = gs > 0.1 ? Math.atan2(vel.x, -vel.z) : att.psi;
     io.posX = pos.x;
     io.posZ = pos.z;
-    aero.setFlaps(sim.flapAngle);
+    ain.flap = sim.flapAngle;
+    aero.syncFlaps();
     io.alphaPeak = aero.out.alphaPeak;
     io.vs1g = Math.sqrt((2 * m * G) / (RHO0 * S * aero.out.CLmax));
     io.nLoad = sim.nLoad;
     io.trim = sim.trim;
-    laws.update(h);
+    io.vy = vel.y;
+    io.airTime = sim.airTime;
+    // tail height above the ground (tail-strike protection); far away when the contacts are idle
+    io.tailAGL = gear.tailPoint && agl < reach + 2 ? gear.tailPoint.agl : 1e3;
+    laws.update();
     sim.trim = io.trim;
 
-    // actuators (rate limited)
-    sim.elev = approach(sim.elev, io.elevator, surf.elevatorRate * h);
-    sim.ail = approach(sim.ail, io.aileron, surf.aileronRate * h);
-    sim.rud = approach(sim.rud, io.rudder, surf.rudderRate * h);
-    sim.steer = approach(sim.steer, io.steer, 3 * h);
-    sim.sb = approach(sim.sb, cfg.speedbrake ? sim.sbCmd : 0, (surf.speedbrakeRate || 1) * h);
-    sim.flapAngle = approach(sim.flapAngle, cfg.flapDetents[sim.flapIdx], cfg.flapRate * h);
-    if (cfg.retractableGear) {
-      sim.gearPos = approach(sim.gearPos, sim.gearCmd ? 1 : 0, cfg.gearRate * h);
+    // actuators (rate limited; written out: a helper returning a number would box it)
+    let st = elevRate * h;
+    let d = io.elevator - sim.elev;
+    sim.elev += d > st ? st : d < -st ? -st : d;
+    st = ailRate * h;
+    d = io.aileron - sim.ail;
+    sim.ail += d > st ? st : d < -st ? -st : d;
+    st = rudRate * h;
+    d = io.rudder - sim.rud;
+    sim.rud += d > st ? st : d < -st ? -st : d;
+    st = 3 * h;
+    d = io.steer - sim.steer;
+    sim.steer += d > st ? st : d < -st ? -st : d;
+    st = sbRate * h;
+    d = (hasSpeedbrake ? sim.sbCmd : 0) - sim.sb;
+    sim.sb += d > st ? st : d < -st ? -st : d;
+    st = flapRate * h;
+    d = flapDetents[sim.flapIdx] - sim.flapAngle;
+    sim.flapAngle += d > st ? st : d < -st ? -st : d;
+    if (retractable) {
+      st = gearRate * h;
+      d = (sim.gearCmd ? 1 : 0) - sim.gearPos;
+      sim.gearPos += d > st ? st : d < -st ? -st : d;
     } else sim.gearPos = 1;
 
     // engine
-    engine.update(h, sim.throttle, sim.V, atm.sigma, sim.V / atm.a, idleMode());
+    ein.h = h;
+    ein.thr = sim.throttle;
+    ein.V = sim.V;
+    ein.sigma = atm.sigma;
+    ein.mach = sim.V / atm.a;
+    ein.idleMode = idleMode();
+    engine.step();
 
     // aero + thrust (body)
-    const spoiler = sim.contactNow && sim.sb > 0 && sim.throttle < 0.3 ? sim.sb : 0;
-    bodyForces(h, spoiler, agl + (cfg.aero.wingY ?? 0));
+    sim.spoiler = sim.contactNow && sim.sb > 0 && sim.throttle < 0.3 ? sim.sb : 0;
+    sim.hWing = agl + wingY;
+    bodyForces();
 
-    // to world
-    B.fW.copy(fB).applyQuaternion(B.quat);
-    B.tW.set(0, 0, 0);
-    B.wW.copy(B.omega).applyQuaternion(B.quat);
+    // to world: forces, angular velocity (rotation matrix of the attitude, inlined)
+    const q = B.quat;
+    {
+      const x = q.x;
+      const y = q.y;
+      const z = q.z;
+      const w = q.w;
+      M3.xx = 1 - 2 * (y * y + z * z);
+      M3.xy = 2 * (x * y - w * z);
+      M3.xz = 2 * (x * z + w * y);
+      M3.yx = 2 * (x * y + w * z);
+      M3.yy = 1 - 2 * (x * x + z * z);
+      M3.yz = 2 * (y * z - w * x);
+      M3.zx = 2 * (x * z - w * y);
+      M3.zy = 2 * (y * z + w * x);
+      M3.zz = 1 - 2 * (x * x + y * y);
+    }
+    const fW = B.fW;
+    fW.x = M3.xx * fB.x + M3.xy * fB.y + M3.xz * fB.z;
+    fW.y = M3.yx * fB.x + M3.yy * fB.y + M3.yz * fB.z;
+    fW.z = M3.zx * fB.x + M3.zy * fB.y + M3.zz * fB.z;
+    const tW = B.tW;
+    tW.x = 0;
+    tW.y = 0;
+    tW.z = 0;
+    const om = B.omega;
+    B.wW.x = M3.xx * om.x + M3.xy * om.y + M3.xz * om.z;
+    B.wW.y = M3.yx * om.x + M3.yy * om.y + M3.yz * om.z;
+    B.wW.z = M3.zx * om.x + M3.zy * om.y + M3.zz * om.z;
 
     // ground contacts (only when the airframe can reach the ground)
     let contact = false;
-    if (agl < cfg.reach + 2) {
+    if (agl < reach + 2) {
       gearIn.h = h;
       gearIn.brake = state.parkingBrake ? 1 : sim.brake;
-      gearIn.steerAngle = sim.steer * laws.maxSteer(gs) * DEG;
+      gearIn.steerAngle = sim.steer * io.steerMax;
       gearIn.gearDown = sim.gearPos > 0.98;
       const res = gear.compute(B, gearIn);
       contact = res.anyWheel || res.anyPoint;
@@ -400,21 +529,13 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       if (res.crash) return crash(res.crash);
       state.scraping = res.scraping;
       if (res.newWheelContact && sim.wheelAirTime > 0.3 && !sim.silent) {
-        const vs = B.vel.y;
-        if (-vs > cfg.gear.maxSinkRate) return crash('Hard landing');
+        const vs = vel.y;
+        if (-vs > maxSinkRate) return crash('Hard landing');
         sim.pendingTouchdown = { verticalSpeed: vs, groundSpeed: gs, groundType: res.groundType };
       }
     } else {
-      gear.result.anyWheel = false;
-      gear.result.mainsContact = false;
-      gear.result.noseContact = false;
-      gear.result.noseLoad = 0;
-      gear.result.anyPoint = false;
+      gear.idle();
       state.scraping = false;
-      for (let i = 0; i < gear.wheels.length; i++) {
-        gear.wheels[i].contact = false;
-        gear.wheels[i].compression = 0;
-      }
     }
     sim.contactNow = contact;
     sim.airTime = contact ? 0 : sim.airTime + h;
@@ -422,21 +543,15 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.wheelAirTime = gear.result.anyWheel ? 0 : sim.wheelAirTime + h;
 
     // load factor (specific force along body up, without gravity)
-    {
-      const q = B.quat;
-      const ux = 2 * (q.x * q.y - q.w * q.z);
-      const uy = 1 - 2 * (q.x * q.x + q.z * q.z);
-      const uz = 2 * (q.y * q.z + q.w * q.x);
-      sim.nLoad = (B.fW.x * ux + B.fW.y * uy + B.fW.z * uz) / (m * G);
-    }
+    sim.nLoad = (fW.x * M3.xy + fW.y * M3.yy + fW.z * M3.zy) / (m * G);
 
-    // torques: contacts (world) → body
-    v2.copy(B.tW).applyQuaternion(qInv);
-    mB.add(v2);
-    B.fW.y -= m * G;
+    // torques: contacts (world) → body (transpose of the rotation)
+    mB.x += M3.xx * tW.x + M3.yx * tW.y + M3.zx * tW.z;
+    mB.y += M3.xy * tW.x + M3.yy * tW.y + M3.zy * tW.z;
+    mB.z += M3.xz * tW.x + M3.yz * tW.y + M3.zz * tW.z;
+    fW.y -= m * G;
 
     // integrate (semi-implicit Euler)
-    const om = B.omega;
     const ox = om.x;
     const oy = om.y;
     const oz = om.z;
@@ -446,51 +561,55 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     om.x += dwx * h;
     om.y += dwy * h;
     om.z += dwz * h;
-    B.vel.x += (B.fW.x / m) * h;
-    B.vel.y += (B.fW.y / m) * h;
-    B.vel.z += (B.fW.z / m) * h;
-    pos.x += B.vel.x * h;
-    pos.y += B.vel.y * h;
-    pos.z += B.vel.z * h;
-    const q = B.quat;
-    const qx = q.x;
-    const qy = q.y;
-    const qz = q.z;
-    const qw = q.w;
-    const hh = 0.5 * h;
-    q.x = qx + hh * (qw * om.x + qy * om.z - qz * om.y);
-    q.y = qy + hh * (qw * om.y + qz * om.x - qx * om.z);
-    q.z = qz + hh * (qw * om.z + qx * om.y - qy * om.x);
-    q.w = qw + hh * (-qx * om.x - qy * om.y - qz * om.z);
-    q.normalize();
+    vel.x += (fW.x / m) * h;
+    vel.y += (fW.y / m) * h;
+    vel.z += (fW.z / m) * h;
+    pos.x += vel.x * h;
+    pos.y += vel.y * h;
+    pos.z += vel.z * h;
+    {
+      const qx = q.x;
+      const qy = q.y;
+      const qz = q.z;
+      const qw = q.w;
+      const hh = 0.5 * h;
+      const nx = qx + hh * (qw * om.x + qy * om.z - qz * om.y);
+      const ny = qy + hh * (qw * om.y + qz * om.x - qx * om.z);
+      const nz = qz + hh * (qw * om.z + qx * om.y - qy * om.x);
+      const nw = qw + hh * (-qx * om.x - qy * om.y - qz * om.z);
+      const il = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz + nw * nw);
+      q.x = nx * il;
+      q.y = ny * il;
+      q.z = nz * il;
+      q.w = nw * il;
+    }
 
     // obstacles: tested whenever any part of the airframe has moved ~0.3 m since the last test
     // (translation + rotation × size: every substep at 70 m/s, rarely while parked) and at least
     // every 0.5 s (moving obstacles)
     sim.step++;
     const om2 = om.x * om.x + om.y * om.y + om.z * om.z;
-    sim.obsMotion += (B.vel.length() + Math.sqrt(om2) * boundR) * h;
+    sim.obsMotion += (Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z) + Math.sqrt(om2) * boundR) * h;
     sim.obsTime += h;
     if ((sim.obsMotion >= 0.3 || sim.obsTime >= 0.5) && world.obstacles && world.obstacles.length) {
       sim.obsMotion = 0;
       sim.obsTime = 0;
-      checkObstacles();
+      // broad phase: one sphere around the whole airframe, at whole-metre coordinates (small
+      // integers: no boxed arguments; the radius covers the rounding); the per-part spheres are
+      // only tested when it touches something
+      if (world.collide(Math.round(pos.x) | 0, Math.round(pos.y) | 0, Math.round(pos.z) | 0, broadR)) checkObstacles();
     }
     state.time += h;
   }
 
   const sp = new THREE.Vector3();
-  // broad phase: one sphere around the whole airframe (plus the distance flown until the next
-  // check); the per-part spheres (fuselage, wings, tail) are only tested when it touches something
-  let boundR = 0;
-  for (const s of cfg.spheres) boundR = Math.max(boundR, Math.hypot(s.x, s.y, s.z) + s.r);
+  /** Per-part spheres (fuselage, wings, tails) after a broad-phase hit: crash on the first hit. */
   function checkObstacles() {
+    const p = B.pos;
     const spheres = cfg.spheres;
-    const broad = world.collide(B.pos.x, B.pos.y, B.pos.z, boundR + 0.3);
-    if (!broad) return;
     for (let i = 0; i < spheres.length; i++) {
       const s = spheres[i];
-      sp.set(s.x, s.y, s.z).applyQuaternion(B.quat).add(B.pos);
+      sp.set(s.x, s.y, s.z).applyQuaternion(B.quat).add(p);
       const hit = world.collide(sp.x, sp.y, sp.z, s.r);
       if (!hit) continue;
       if (sim.ignoreNames.length && isIgnored(hit)) continue;
@@ -510,14 +629,15 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   }
 
   // ---- controls → commands ----------------------------------------------------------------
-  function readControls(ctl, dt) {
-    io.pitchIn = clamp(+ctl.pitch || 0, -1, 1);
-    io.rollIn = clamp(+ctl.roll || 0, -1, 1);
-    io.yawIn = clamp(+ctl.yaw || 0, -1, 1);
-    io.trimIn = clamp(+ctl.trim || 0, -1, 1);
-    sim.throttle = clamp(Number.isFinite(ctl.throttle) ? ctl.throttle : sim.throttle, 0, 1);
-    sim.brake = clamp(+ctl.brake || 0, 0, 1);
-    sim.sbCmd = cfg.speedbrake ? clamp(+ctl.speedbrake || 0, 0, 1) : 0;
+  function readControls(ctl) {
+    // (Math.min/max are compiled inline; a clamp() helper might box its result)
+    io.pitchIn = Math.min(Math.max(+ctl.pitch || 0, -1), 1);
+    io.rollIn = Math.min(Math.max(+ctl.roll || 0, -1), 1);
+    io.yawIn = Math.min(Math.max(+ctl.yaw || 0, -1), 1);
+    io.trimIn = Math.min(Math.max(+ctl.trim || 0, -1), 1);
+    sim.throttle = Math.min(Math.max(Number.isFinite(ctl.throttle) ? ctl.throttle : sim.throttle, 0), 1);
+    sim.brake = Math.min(Math.max(+ctl.brake || 0, 0), 1);
+    sim.sbCmd = hasSpeedbrake ? Math.min(Math.max(+ctl.speedbrake || 0, 0), 1) : 0;
     state.parkingBrake = !!ctl.parkingBrake;
     if (ctl.lightsOn !== undefined) state.lightsOn = !!ctl.lightsOn;
     // flaps: level command (index into flapDetents)
@@ -546,15 +666,15 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   function derive() {
     attitude();
     const vel = B.vel;
-    state.heading = ((psi * RAD) % 360 + 360) % 360;
-    state.pitch = theta * RAD;
-    state.roll = phi * RAD;
+    state.heading = (((att.psi * RAD) % 360) + 360) % 360;
+    state.pitch = att.theta * RAD;
+    state.roll = att.phi * RAD;
     const V = sim.V;
     state.airspeed = V;
     state.ias = V * Math.sqrt(atm.sigma);
     state.mach = V / atm.a;
     state.density = atm.rho;
-    state.groundSpeed = Math.hypot(vel.x, vel.z);
+    state.groundSpeed = Math.sqrt(vel.x * vel.x + vel.z * vel.z);
     state.verticalSpeed = vel.y;
     state.altitudeMSL = B.pos.y;
     // like real vanes: meaningless at taxi speeds (a crosswind at standstill is not 40° of AoA)
@@ -583,31 +703,36 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     state.groundType = gCG.type;
     state.assistMode = io.mode;
     state.headingHold = io.headingHold;
-    aero.setFlaps(sim.flapAngle);
+    ain.flap = sim.flapAngle;
+    aero.syncFlaps();
     state.stallSpeed = Math.sqrt((2 * m * G) / (RHO0 * S * aero.out.CLmax));
-    // AGL of the lowest gear/airframe point
+    // AGL of the lowest gear/airframe point (world-up row of the rotation matrix)
     const q = B.quat;
+    const ryx = 2 * (q.x * q.y + q.w * q.z);
+    const ryy = 1 - 2 * (q.x * q.x + q.z * q.z);
+    const ryz = 2 * (q.y * q.z - q.w * q.x);
     let low = Infinity;
     const useWheels = sim.gearPos > 0.98;
     if (useWheels) {
       for (let i = 0; i < nWheels; i++) {
         const w = gear.wheels[i];
-        v1.set(w.bx, w.by, w.bz).applyQuaternion(q);
-        if (v1.y < low) low = v1.y;
+        const y = ryx * w.bx + ryy * w.by + ryz * w.bz;
+        if (y < low) low = y;
       }
     } else {
       for (let i = 0; i < gear.points.length; i++) {
         const p = gear.points[i];
-        v1.set(p.x, p.y, p.z).applyQuaternion(q);
-        if (v1.y < low) low = v1.y;
+        const y = ryx * p.x + ryy * p.y + ryz * p.z;
+        if (y < low) low = y;
       }
     }
-    state.altitudeAGL = Math.max(0, B.pos.y + low - gCG.height);
+    const aglLow = B.pos.y + low - gCG.height;
+    state.altitudeAGL = aglLow > 0 ? aglLow : 0;
     // stall
     const airborne = !sim.contactNow;
     const ap = aero.out.alphaPeak;
     const aoa = sim.alpha;
-    const warnMargin = (cfg.fbw ? 4 : 3) * DEG;
+    const warnMargin = (fbw ? 4 : 3) * DEG;
     state.stallWarning = airborne && !state.crashed && V > 5 && aoa > ap - warnMargin;
     const stallNow = airborne && !state.crashed && V > 5 && (sim.stall ? aoa > ap - 1 * DEG : aoa > ap);
     if (stallNow !== sim.stall) {
@@ -625,11 +750,11 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       state.time += dt;
       return;
     }
-    readControls(controls ?? {}, dt);
+    readControls(controls ?? NO_CONTROLS);
     sim.acc += dt;
     while (sim.acc >= H - 1e-9) {
       sim.acc -= H;
-      substep(H);
+      substep();
       if (state.crashed) break;
     }
     derive();
@@ -700,6 +825,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.sbCmd = 0;
     sim.brake = 0;
     sim.nLoad = 1;
+    sim.alphaDot = 0;
+    sim.spoiler = 0;
+    atm.h = NaN;
     B.omega.set(0, 0, 0);
     gear.reset();
     const nFlaps = cfg.flapDetents.length;
@@ -735,7 +863,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       sim.trim = cfg.takeoffTrim ?? 0;
       state.parkingBrake = spawn.parkingBrake ?? /gate|park|apron/i.test(spawn.id ?? '');
       placeOnGround(spawn);
-      isa(B.pos.y, atm);
+      isaAt(B.pos, atm);
       engine.setSteady(sim.throttle, 0, atm.sigma, 0);
       sim.contactNow = true;
       sim.airTime = 0;
@@ -750,7 +878,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       neutral.yawIn = 0;
       neutral.trimIn = 0;
       for (let i = 0; i < 360; i++) {
-        substep(H);
+        substep();
         if (state.crashed) break;
       }
       state.crashed = false;
@@ -765,8 +893,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       sim.ail = 0;
       sim.rud = 0;
       sim.steer = 0;
+      sim.alphaDot = 0;
       attitude();
-      laws.reset(theta, 0, psi, spawn.x, spawn.z);
+      laws.reset(att.theta, 0, att.psi, spawn.x, spawn.z);
     } else {
       const gearDown = cfg.retractableGear ? spawn.gearDown !== false : true;
       sim.gearCmd = gearDown;
@@ -778,7 +907,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       sim.airTime = 10;
       sim.wheelAirTime = 10;
       attitude();
-      laws.reset(theta, 0, psi, spawn.x, spawn.z);
+      laws.reset(att.theta, 0, att.psi, spawn.x, spawn.z);
     }
     state.time = 0;
     sim.acc = 0;
@@ -809,8 +938,10 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     engine.state.thrust = T;
     engine.state.yawMoment = 0;
     engine.state.rollMoment = 0;
-    const agl = B.pos.y - gCG.height;
-    bodyForces(H, 0, agl + (cfg.aero.wingY ?? 0));
+    sim.spoiler = 0;
+    sim.hWing = B.pos.y - gCG.height + wingY;
+    sim.alphaDot = 0;
+    bodyForces();
     v2.copy(fB).applyQuaternion(B.quat);
     v2.y -= m * G;
     // along-track (horizontal, heading direction) and vertical force, pitching moment
@@ -823,7 +954,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   function trimAir(spawn, hdg) {
     B.pos.set(spawn.x, spawn.alt, spawn.z);
     world.groundAt(spawn.x, spawn.z, gCG);
-    isa(B.pos.y, atm);
+    isaAt(B.pos, atm);
     wind.sample(0, B.pos.y - gCG.height - cfg.gearHeight, settings?.wind, windV);
     aero.setFlaps(sim.flapAngle);
     const vsIas = Math.sqrt((2 * m * G) / (RHO0 * S * aero.out.CLmax));
@@ -891,6 +1022,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.elev = 0;
     sim.V = Vt;
     sim.alpha = alpha;
+    sim.alphaPrev = alpha;
+    sim.alphaDot = 0;
     sim.beta = 0;
   }
 

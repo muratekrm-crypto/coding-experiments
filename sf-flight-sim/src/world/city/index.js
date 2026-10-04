@@ -1,5 +1,19 @@
-// City system: buildings (worker-built tiles, LOD, obstacles), draped roads + street lights, trees.
-// Contract: CONTRACTS.md → ctx.city = { roads, roadInfo, stats() }.
+// City system: ~255k Overture buildings (worker-built merged tiles, near/far LOD, procedural
+// facades, night windows, aviation lights, obstacle grid), draped road ribbons with sidewalks and
+// street lights, and instanced trees (3D near, billboards far). See CONTRACTS.md.
+//
+// ctx.city = {
+//   roads      the data agent's loaded roads object (src/data/roads.js format; reused by ambient traffic)
+//   roadInfo   { normalized, CLASS, CLASS_NAMES, FLAGS, count, classOf(i), flagsOf(i), lanesOf(i),
+//                widthOf(i) (carriageway m), isDrawn(i), surfaceHeight(x, z, cls) (drawn road y) }
+//   stats()    { calls, triangles, points, byGroup {buildings, roads, streetLights, trees},
+//                buildings, roads, trees (streaming counters), timings, exclusions, ready }
+//   ready      true when nothing is left to stream around the camera
+//   timings    init breakdown (ms); profile { updateMs, maxMs, … }
+//   settle(n)  async: update until streaming around the camera is done (tests / sandboxes)
+//   step(dt)   one update without rendering (benchmarks)
+// }
+// The building obstacle provider ('city-buildings') answers {name: 'building', label?}.
 import * as THREE from 'three';
 import { LOD, ROAD, ROAD_NAMES, RF, ROAD_LIFT, TILE } from './config.js';
 import { loadSources } from './sources.js';

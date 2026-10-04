@@ -16,7 +16,8 @@
  * @property {Uint8Array} isTunnel  1 if in a tunnel
  * @property {Uint8Array} isLink    1 for ramps / slip roads
  * @property {Int8Array} level      Overture z-order level (0 ground, 1 above, -1 below)
- * @property {Uint8Array} lanes     total lanes of this carriageway (heuristic: class + one-way, or width/3.5 m)
+ * @property {Uint8Array} lanes     lanes of this carriageway: one-way -> lanes in the travel direction (Bay Bridge
+ *                                   decks 5, Golden Gate 3, ...); two-way -> both directions together (even)
  * @property {Uint8Array} oneway    0 two-way, 1 one-way along the polyline (start -> end), 2 one-way against it
  * @property {Uint32Array} start    first vertex index of polyline i in xs/zs
  * @property {Uint32Array} length   vertex count of polyline i (>= 2)

@@ -21,7 +21,14 @@ Encoding (see src/world/terrain/codec.js for the decoder):
     zlib-deflated (level 9). The bin is the concatenation of the blocks; terrain.json gives the
     byte offset/length of each.
 
-Usage:  python3 tools/terrain/build_terrain.py [--fetch-only] [--quicklook]
+Conformance: inside WORLD_BOUNDS the 0 m contour is pushed onto the data agent's land-cover coastline;
+beyond it ESA WorldCover fractions (tools/terrain/build_far.py -> .cache/terrain/far_water.npz) keep
+below-sea-level land dry (Delta islands) and low open water wet. Coarse grids keep isolated islands at
+their footprint peak (the Farallones would otherwise average down to a 15 m bump).
+terrain.json also lists terrain.far.jpg (far-ring true colour from build_far.py) when it exists.
+
+Usage:  python3 tools/terrain/build_far.py            # optional, first (far colour + WorldCover)
+        python3 tools/terrain/build_terrain.py [--fetch-only] [--quicklook]
 Network: needs only https://s3.amazonaws.com/elevation-tiles-prod (proxy/CA from the environment).
 """
 from __future__ import annotations

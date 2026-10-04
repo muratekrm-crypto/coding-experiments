@@ -64,7 +64,7 @@ function* buildCityHall(kit) {
   const L = r.length / 2, W = r.width / 2; // ≈ 63.5 × 49
   const granite = 0xd2cec4;
   const H = 26.5;
-  m.paint(granite, 0.8, 0, 0.35).glow(0.42, 0.38, 0.3, 0.35);
+  m.paint(granite, 0.8, 0, 0.35).glow(0.3, 0.26, 0.2, 0.35);
   // wings around two light courts + the central rotunda wing
   const cx0 = -L * 0.76, cx1 = -L * 0.32, cw = W * 0.62;
   m.box(-L, g - 2, -W, L, g + H, -cw); // long wing (one side)
@@ -76,7 +76,7 @@ function* buildCityHall(kit) {
   m.box(cx0, g - 2, -cw, cx1, g + 10, cw); // court floors
   m.box(-cx1, g - 2, -cw, -cx0, g + 10, cw);
   // roof balustrade / attic storey + mansard on the end pavilions
-  m.paint(granite, 0.8, 0, 0.35).glow(0.42, 0.38, 0.3);
+  m.paint(granite, 0.8, 0, 0.35).glow(0.3, 0.26, 0.2);
   m.box(-L - 0.6, g + H, -W - 0.6, L + 0.6, g + H + 1.2, -W + 1.2);
   m.box(-L - 0.6, g + H, W - 1.2, L + 0.6, g + H + 1.2, W + 0.6);
   for (const sx of [-1, 1]) {
@@ -162,13 +162,13 @@ function* buildFerry(kit) {
   // which long side faces the city (the Embarcadero)? the side towards -x world (south-west)
   const h = r.heading * deg;
   // nave with arcaded walls + pitched skylight roof
-  m.paint(stone, 0.82, 0, 0.45).glow(0.32, 0.29, 0.23, 0.25);
+  m.paint(stone, 0.82, 0, 0.45).glow(0.17, 0.15, 0.11, 0.25);
   m.box(-L, g - 3, -W, L, g + 13.5, W);
   m.paint(0x6c6f6c, 0.6, 0.4, 0.3).glow(0.02, 0.02, 0.02);
   const ridge = [[-L, g + 13.5, -W + 6], [L, g + 13.5, -W + 6], [L, g + 19, 0], [-L, g + 19, 0]];
   m.quad(ridge[1], ridge[0], ridge[3], ridge[2]);
   m.quad([-L, g + 19, 0], [L, g + 19, 0], [L, g + 13.5, W - 6], [-L, g + 13.5, W - 6]);
-  m.paint(stone, 0.82, 0, 0.45).glow(0.3, 0.27, 0.21);
+  m.paint(stone, 0.82, 0, 0.45).glow(0.12, 0.1, 0.08);
   for (const sx of [-1, 1]) {
     m.tri([sx * L, g + 13.5, -W + 6], [sx * L, g + 19, 0], [sx * L, g + 13.5, W - 6]);
     m.tri([sx * L, g + 13.5, W - 6], [sx * L, g + 19, 0], [sx * L, g + 13.5, -W + 6]);
@@ -186,7 +186,7 @@ function* buildFerry(kit) {
   const ax = Math.sin(h), az = -Math.cos(h);
   const lx = tx * ax + tz * az, lz = -tx * az + tz * ax;
   const T = (half, y0, y1) => m.box(lx - half, g + y0, lz - half, lx + half, g + y1, lz + half);
-  m.paint(stone, 0.8, 0, 0.45).glow(0.85, 0.72, 0.5);
+  m.paint(stone, 0.8, 0, 0.45).glow(0.48, 0.38, 0.24);
   T(6.6, 0, 46);
   T(7.1, 46, 47.5);
   T(6.4, 47.5, 56.5);
@@ -440,7 +440,7 @@ function* buildOracle(kit) {
     m.quad([a[0], g - 1, a[1]], [a[0], g + hgt[k], a[1]], [b[0], g + hgt[j], b[1]], [b[0], g - 1, b[1]]);
   }
   // seating bowl (dark green-blue seats) from the wall top down to the field
-  m.paint(0x2f4b57, 0.75, 0.1, 0.4).glow(0.03, 0.04, 0.05);
+  m.paint(0x2e4d3f, 0.8, 0.05, 0.4).glow(0.03, 0.04, 0.03);
   for (let k = 0; k < N; k++) {
     const j = (k + 1) % N;
     const ia = inner[k], ib = inner[j], oa = outer[k], ob = outer[j];
@@ -498,6 +498,11 @@ function* buildChase(kit) {
   m.loft([fp, scalePoly(fp, 0.985, c)], [g - 1, g + 8], { smooth: true, capTop: false });
   m.paint(0xe7e8e6, 0.35, 0.3, 0.2).glow(0.15, 0.16, 0.18, 0.08);
   m.loft([scalePoly(fp, 0.985, c), fp, scalePoly(fp, 0.97, c)], [g + 8, g + 24, g + 33], { smooth: true, capTop: false });
+  // glazed bands wrapping the bowl (the arena's horizontal "ribbons")
+  m.paint(0x58636c, 0.12, 0.6, 0.05).glow(0.35, 0.3, 0.22);
+  for (const [y0, y1, f] of [[g + 13, g + 14.6, 1.004], [g + 19, g + 20.4, 1.006], [g + 27.5, g + 28.6, 0.994]]) {
+    m.loft([scalePoly(fp, f, c), scalePoly(fp, f, c)], [y0, y1], { smooth: true, capTop: false });
+  }
   m.paint(0xcfd2d2, 0.5, 0.2, 0.3).glow(0.03, 0.03, 0.03);
   m.loft([scalePoly(fp, 0.97, c), scalePoly(fp, 0.82, c), scalePoly(fp, 0.55, c)], [g + 33, g + 36.5, g + 38.1], { smooth: true, capTop: true });
   for (let k = 0; k < fp.length; k += 4) lights.add(site.x + fp[k][0], g + 4, site.z + fp[k][1], LIGHT_COLORS.cool, 1.6, LIGHT.STEADY);

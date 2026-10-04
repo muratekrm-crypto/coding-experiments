@@ -31,7 +31,10 @@ function finish(g, hex, sway0, sway1) {
   const sway = new Float32Array(n);
   const pos = g.attributes.position.array;
   for (let i = 0; i < n; i++) {
-    const r = Math.abs(Math.sin(i * 12.9898 + pos[3 * i + 1] * 78.233) * 43758.5453) % 1;
+    // keyed on the (rounded) position: coincident corners of neighbouring faces get the same value,
+    // so the variation is smooth instead of a faceted per-face patchwork
+    const qx = Math.round(pos[3 * i] * 200), qy = Math.round(pos[3 * i + 1] * 200), qz = Math.round(pos[3 * i + 2] * 200);
+    const r = Math.abs(Math.sin(qx * 12.9898 + qy * 78.233 + qz * 37.719) * 43758.5453) % 1;
     const v = 0.88 + 0.24 * r;
     col[3 * i] = tmp.r * v;
     col[3 * i + 1] = tmp.g * v;

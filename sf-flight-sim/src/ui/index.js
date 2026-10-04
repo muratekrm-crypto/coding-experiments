@@ -338,6 +338,7 @@ export async function init(ctx) {
     fhintLife = 32;
     saveJSON(HINT_KEY, true);
     relayout(true);
+    updateVisibility();
   }
   function richHint(str) {
     const out = [];
@@ -391,7 +392,6 @@ export async function init(ctx) {
       const y = layout.mode === 'full' ? 44 + safe.t : layout.map.y + layout.map.h + 12;
       fhint.style.top = `${y}px`;
       fhint.style.left = `${12 + safe.l}px`;
-      if (touchUi && H > W) fhint.style.display = 'none';
     }
     void touchRes;
     positionTopStack();
@@ -425,7 +425,8 @@ export async function init(ctx) {
     fpsEl.style.display = inMenu ? 'none' : '';
     warnEl.style.display = inMenu ? 'none' : '';
     touchUi?.setVisible(!modal && !(ctx.aircraft?.state?.crashed));
-    if (fhint) fhint.style.display = modal ? 'none' : '';
+    // phones in portrait have no room for it (the menu shows the same hint card)
+    if (fhint) fhint.style.display = modal || (touch && window.innerHeight > window.innerWidth) ? 'none' : '';
     root.classList.toggle('modal-open', !!modal);
   }
 

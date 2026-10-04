@@ -23,7 +23,7 @@ export const COLORS = Object.freeze({
   yellow: [1.0, 0.62, 0.12],
   red: [1.0, 0.07, 0.03],
   green: [0.18, 1.0, 0.42],
-  blue: [0.12, 0.26, 1.0],
+  blue: [0.04, 0.1, 1.0],
   strobe: [0.85, 0.92, 1.0],
   flood: [1.0, 0.82, 0.58],
   amber: [1.0, 0.45, 0.05],
@@ -303,7 +303,7 @@ export function buildLightLayout({ runways, airports, beacons = [], obstacleLigh
     tally('taxi-centerline', n0);
     n0 = L.count;
     const el = ap.taxiEdgeLights ?? [];
-    for (let i = 0; i < el.length; i += 2) L.add(el[i], elev + 0.3, el[i + 1], COLORS.blue, { size: 0.18, intensity: 0.6, dayScale: 0.0, minPx: 1.1 });
+    for (let i = 0; i < el.length; i += 2) L.add(el[i], elev + 0.3, el[i + 1], COLORS.blue, { size: 0.18, intensity: 0.5, dayScale: 0.0, minPx: 1.1 });
     tally('taxi-edge', n0);
     // runway guard lights (wig-wags) at the hold positions
     n0 = L.count;

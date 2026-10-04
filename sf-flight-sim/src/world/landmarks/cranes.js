@@ -36,27 +36,27 @@ function crane(m, mid, i, cx, cz, head, g, lights) {
   m.paint(white, 0.55, 0.3, 0.55).glow(0.02, 0.02, 0.02).thin(0.5);
   // portal legs + sill beams
   for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) m.beam([sx * hx, g - 0.5, sz * legZ], [sx * hx * 0.92, g + portalY, sz * legZ], 1.8, 1.8);
+    for (const sz of [-1, 1]) m.beam([sx * hx, g - 0.5, sz * legZ], [sx * hx * 0.92, g + portalY, sz * legZ], 2.6, 2.6);
     m.beam([sx * hx, g + 3.5, -legZ], [sx * hx, g + 3.5, legZ], 1.6, 2.4); // bogie beam
   }
   for (const sz of [-1, 1]) {
     m.beam([-hx, g + 13, sz * legZ], [hx, g + 13, sz * legZ], 1.3, 1.8);
     // main girders: backreach -> boom hinge
-    m.beam([-hx - backreach, g + portalY + 1, sz * legZ * 0.7], [hx + 4, g + portalY + 1, sz * legZ * 0.7], 1.4, 2.8);
+    m.beam([-hx - backreach, g + portalY + 1.4, sz * legZ * 0.7], [hx + 4, g + portalY + 1.4, sz * legZ * 0.7], 2.0, 3.6);
   }
   for (const sx of [-1, 1]) m.beam([sx * hx * 0.92, g + portalY - 0.5, -legZ], [sx * hx * 0.92, g + portalY - 0.5, legZ], 1.6, 2.4);
   // A-frame (apex) and stays
   const apex = [-2, g + apexY, 0];
   for (const sz of [-1, 1]) {
-    m.thin(0.4).beam([hx * 0.55, g + portalY + 2, sz * legZ * 0.7], apex, 1.3, 1.3);
-    m.beam([-hx * 0.75, g + portalY + 2, sz * legZ * 0.7], apex, 1.3, 1.3);
+    m.thin(0.4).beam([hx * 0.55, g + portalY + 2, sz * legZ * 0.7], apex, 1.8, 1.8);
+    m.beam([-hx * 0.75, g + portalY + 2, sz * legZ * 0.7], apex, 1.8, 1.8);
   }
   // boom
   const hinge = [hx + 4, g + portalY + 1.5, 0];
   const raised = craneRaised(i);
   const ang = raised ? 78 * deg : 0;
   const tip = [hinge[0] + Math.cos(ang) * boom, hinge[1] + Math.sin(ang) * boom, 0];
-  for (const sz of [-1, 1]) m.thin(0.5).beam([hinge[0], hinge[1], sz * 2.4], [tip[0], tip[1], sz * 1.6], 1.2, 2.2);
+  for (const sz of [-1, 1]) m.thin(0.5).beam([hinge[0], hinge[1], sz * 2.6], [tip[0], tip[1], sz * 1.8], 1.8, 3.0);
   // boom lattice (mid tier)
   mid.paint(white, 0.55, 0.3, 0.55).glow(0, 0, 0).thin(0.2);
   const n = 8;
@@ -73,7 +73,7 @@ function crane(m, mid, i, cx, cz, head, g, lights) {
   m.thin(0);
   // machinery house + operator cab + trolley
   m.paint(house, 0.6, 0.3, 0.4).glow(0.03, 0.03, 0.03, 0.15);
-  m.box(-hx - backreach + 1, g + portalY + 2.4, -6, -hx - 6, g + portalY + 9, 6);
+  m.box(-hx - backreach + 1, g + portalY + 3.2, -7, -hx - 4, g + portalY + 11, 7);
   m.paint(0x3b4148, 0.3, 0.5, 0.2).glow(0.5, 0.45, 0.3);
   m.box(hx - 4, g + portalY - 4, -2.6, hx - 0.5, g + portalY - 0.6, 0.2);
   m.paint(0xdedad0, 0.6, 0.3, 0.4).glow(0, 0, 0);

@@ -19,9 +19,10 @@ const PRESETS = {
   ferry: { follow: 'ferry', offset: [45, 14, 55], look: [0, 2, 25], time: 17.4, clock: 4300, center: ll(37.81, -122.42) },
   ship: { follow: 'ship', offset: [-240, 55, -200], look: [0, 10, 40], time: 15.5, clock: 6200, center: ll(37.80, -122.37) },
   'bridge-night': { cam: ll(37.7905, -122.3712, 95), look: ll(37.7990, -122.3800, 52), time: 21.3, clock: 5200, center: ll(37.795, -122.385) },
-  overview: { cam: ll(37.7350, -122.3600, 1500), look: ll(37.8150, -122.4200, 0), time: 15.2, clock: 4800, center: ll(37.78, -122.40) },
-  departures: { cam: ll(37.6000, -122.3650, 140), look: ll(37.6110, -122.3800, 5), time: 11, clock: 3900, center: ll(37.615, -122.375) },
-  sail: { cam: ll(37.8040, -122.4480, 60), look: ll(37.8105, -122.4560, 0), time: 13.5, clock: 4000, center: ll(37.81, -122.45) },
+  overview: { cam: ll(37.7800, -122.3780, 750), look: ll(37.8120, -122.4050, 0), time: 15.2, clock: 4800, center: ll(37.79, -122.40) },
+  gulls: { follow: 'gull', offset: [6, 3, 14], look: [0, 0, 6], time: 12, clock: 4000, center: ll(37.81, -122.41) },
+  departures: { follow: 'departure', offset: [70, 14, -40], look: [0, 3, 30], time: 11, clock: 3900, center: ll(37.615, -122.375) },
+  sail: { follow: 'sail', offset: [22, 6, 30], look: [0, 4, 10], time: 13.5, clock: 4000, center: ll(37.81, -122.45) },
   models: { models: true, time: 14, center: ll(37.625, -122.335) },
 };
 const presetName = params.get('preset') ?? 'final';
@@ -160,10 +161,15 @@ function pickTarget(kind) {
     s.sort((a, b) => a.tpl.marks.threshold - a.local - (b.tpl.marks.threshold - b.local));
     return s.find((x) => x.tpl.marks.threshold - x.local > 25) ?? s[0] ?? null;
   }
+  if (kind === 'departure') {
+    // a departure lined up or rolling (fall back to any SFO departure)
+    const s = amb.traffic.slots.filter((s) => s.active && s.kind !== 'arr');
+    return s.find((x) => x.local > x.tpl.marks.lineup - 5 && x.local < x.tpl.marks.liftoff + 10) ?? s[0] ?? null;
+  }
   const list = amb.boatsSystem?.traffic.boats ?? [];
   const o = {};
-  const want = kind === 'ferry' ? 'ferry' : 'ship';
-  return list.filter((b) => b.kind === want).find((b) => (amb.boatsSystem.traffic.sample(b, amb.clock, o), o.alpha > 0.9 && Math.abs(o.speed) > 3)) ?? null;
+  const minV = kind === 'sail' ? 1 : 3;
+  return list.filter((b) => b.kind === kind).find((b) => (amb.boatsSystem.traffic.sample(b, amb.clock, o), o.alpha > 0.9 && Math.abs(o.speed) > minV)) ?? null;
 }
 
 const _v = new THREE.Vector3();
@@ -175,11 +181,25 @@ function placeCamera() {
   }
   if (!preset.follow) return;
   const amb = ctx.ambient;
+  if (preset.follow === 'gull') {
+    // follow gull #20 (Pier 39 flock): position + heading from its instance matrix
+    const m = amb.birds?.group.children[0];
+    if (!m) return;
+    const M = new THREE.Matrix4();
+    m.getMatrixAt(20, M);
+    const pos = new THREE.Vector3().setFromMatrixPosition(M);
+    const fwd = new THREE.Vector3(0, 0, -1).transformDirection(M);
+    const right = new THREE.Vector3(1, 0, 0).transformDirection(M);
+    const [ox, oy, oz] = preset.offset;
+    ctx.camera.position.copy(pos).addScaledVector(right, ox).addScaledVector(fwd, -oz).add(new THREE.Vector3(0, oy, 0));
+    ctx.camera.lookAt(pos.clone().addScaledVector(fwd, preset.look[2]));
+    return;
+  }
   if (!follow.target || (follow.target.active === false)) follow.target = pickTarget(preset.follow);
   const t = follow.target;
   if (!t) return;
   const p = {};
-  if (preset.follow === 'arrival') {
+  if (preset.follow === 'arrival' || preset.follow === 'departure') {
     amb.traffic.sample(t, p);
   } else {
     amb.boatsSystem.traffic.sample(t, amb.clock, p);

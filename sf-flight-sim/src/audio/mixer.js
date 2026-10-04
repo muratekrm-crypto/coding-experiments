@@ -113,6 +113,7 @@ export class AudioEngine {
 
     this.oneShots = new OneShots(this);
     this.engines = {}; // created lazily per type: piston | turbofan | fighter
+    this.engineList = [];
     this.airframe = new AirframeVoice(this, this.extBus);
     this.ground = new GroundVoice(this, this.extBus, this.bodyBus);
     this.mechanics = new MechanicsVoice(this, this.bodyBus);
@@ -141,13 +142,14 @@ export class AudioEngine {
   _engineVoice(type) {
     if (!this.engines[type]) {
       this.engines[type] = type === 'piston' ? new PistonVoice(this, this.extBus) : new JetVoice(this, this.extBus, JET_PROFILES[type] ?? JET_PROFILES.turbofan, type);
+      this.engineList.push(this.engines[type]);
     }
     return this.engines[type];
   }
 
   /** All continuous voices (for stats / sleeping). */
   voices() {
-    return [...Object.values(this.engines), this.airframe, this.ground, this.mechanics, this.alerts, this.radio, ...this.traffic];
+    return [...this.engineList, this.airframe, this.ground, this.mechanics, this.alerts, this.radio, ...this.traffic];
   }
 
   /** Puts every voice to sleep (stops all sources). */
@@ -181,7 +183,7 @@ export class AudioEngine {
     // directional radiation: fan/prop tones forward, exhaust roar backward
     const fwd = (clamp(view.front, -1, 1) + 1) / 2;
     f.interior = interior;
-    f.toneW = lerp(lerp(0.55, 1.35, fwd), 1, interior);
+    f.toneW = lerp(lerp(0.55, 1.35, fwd), mix.tone ?? 1, interior);
     f.rearW = lerp(lerp(1.3, 0.75, fwd), 1, interior);
 
     // listener model
@@ -209,7 +211,7 @@ export class AudioEngine {
 
     // continuous voices
     const ev = this._engineVoice(f.type);
-    for (const v of Object.values(this.engines)) {
+    for (const v of this.engineList) {
       v.mix = v === ev ? lerp(1, mix.engine, interior) : 0;
       if (v.awake || v === ev) v.tick(f, dt);
     }

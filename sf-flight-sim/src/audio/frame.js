@@ -145,13 +145,15 @@ export function fillFrame(f, state, config, track) {
  * merged by the caller via noteBusEvent() so nothing is triggered twice.
  */
 export function createTouchdownDetector() {
-  const s = { wheelAir: [], vsMin: 0, vsHist: [], wasOnGround: true, airTime: 0, busAt: -1e9, t: 0, usesWheels: false };
+  const s = { wheelAir: [], vsHist: new Float32Array(8), vsN: 0, vsI: 0, wasOnGround: true, airTime: 0, busAt: -1e9, t: 0, usesWheels: false };
+  const out = []; // reused: the caller consumes the events immediately
   return {
     reset(onGround = true) {
       s.wheelAir.length = 0;
       s.wasOnGround = onGround;
       s.airTime = 0;
-      s.vsHist.length = 0;
+      s.vsN = 0;
+      s.vsI = 0;
       s.usesWheels = false;
     },
     noteBusEvent() {
@@ -166,12 +168,13 @@ export function createTouchdownDetector() {
      */
     update(f, dt, wheels) {
       s.t += dt;
-      const out = [];
-      // recent max sink rate (VS drops as soon as the struts compress)
-      s.vsHist.push(f.verticalSpeed);
-      if (s.vsHist.length > 8) s.vsHist.shift();
+      out.length = 0;
+      // recent max sink rate (VS drops as soon as the struts compress): 8-frame ring buffer
+      s.vsHist[s.vsI] = f.verticalSpeed;
+      s.vsI = (s.vsI + 1) % s.vsHist.length;
+      s.vsN = Math.min(s.vsHist.length, s.vsN + 1);
       let sink = 0;
-      for (const v of s.vsHist) sink = Math.max(sink, -v);
+      for (let i = 0; i < s.vsN; i++) sink = Math.max(sink, -s.vsHist[i]);
       const comp = f.wheelCompression;
       if (comp) {
         let mains = 0;

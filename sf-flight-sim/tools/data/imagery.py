@@ -218,24 +218,37 @@ def bridge_mask(grid: Grid, ss=2):
 def clean_water(lin, water, px_m, remove=None):
     """Open-water clean-up (lin: linear reflectance, water: 0..1 fraction on the same grid).
 
-    1. `remove` (0..1 mask, e.g. bridge decks + shadows) and per-pixel anomalies more than ~150 m
-       offshore (boats, wakes, buoys, residual glint/cloud flecks: luminance far from the local
-       water background) are replaced by the mask-normalised blur of the surrounding water.
-    2. Multi-scale damping with distance from shore: fine texture fades out 80-600 m offshore,
+    1. A robust local water background (150 m, two passes: the second ignores pixels clearly
+       brighter than the first) separates the water from what floats on it.
+    2. `remove` (0..1 mask, e.g. bridge decks + shadows), per-pixel anomalies more than ~150 m
+       offshore (wakes, buoys, residual glint/cloud flecks: luminance far from the background) and
+       small isolated bright specks more than ~120 m offshore (boats: white top-hat over ~50 m) are
+       replaced by the mask-normalised blur of the surrounding water.
+    3. Bright structures close to shore (marina docks, moored boats, surf) stay in place but are
+       EXCLUDED from every blur, so they never smear halos out over the water.
+    4. Multi-scale damping with distance from shore: fine texture fades out 80-600 m offshore,
        the ~1 km blotches (composite seams, fog shadows) are damped 0.4-3 km out, and only half of
        the >3 km variation is kept far offshore. Shorelines, surf and river plumes stay intact.
     """
-    from scipy.ndimage import binary_dilation, distance_transform_edt
+    from scipy.ndimage import binary_dilation, distance_transform_edt, grey_opening
     wmask = water >= 0.5
     d = distance_transform_edt(wmask) * px_m
     w = water.astype(np.float32)
     rem = np.zeros_like(w) if remove is None else np.clip(remove, 0, 1) * wmask
     lum = lin.mean(-1)
     bg = _blur_masked(lum[..., None], w * (1 - rem), 150 / px_m)[..., 0]
+    bright = wmask & (lum - bg > np.maximum(0.004, 0.15 * bg))
+    bg = _blur_masked(lum[..., None], w * (1 - rem) * ~bright, 150 / px_m)[..., 0]
+    bright = wmask & (lum - bg > np.maximum(0.004, 0.15 * bg))
     anomaly = wmask & (d > 150) & (np.abs(lum - bg) > np.maximum(0.005, 0.22 * bg))
-    anomaly = binary_dilation(anomaly, iterations=max(1, int(round(20 / px_m))))
+    k = max(3, int(round(50 / px_m)) | 1)
+    tophat = lum - grey_opening(lum, size=(k, k))
+    speck = wmask & (d > 120) & (tophat > np.maximum(0.004, 0.3 * bg))
+    anomaly = binary_dilation(anomaly | speck, iterations=max(1, int(round(20 / px_m))))
     rem = np.maximum(rem, anomaly.astype(np.float32))
-    wt = w * (1 - rem)
+    # bright pixels (and their 1-px rim) never feed the blurs: no halos around docks / surf
+    keep_out = binary_dilation(bright, iterations=1).astype(np.float32)
+    wt = w * (1 - rem) * (1 - keep_out)
     s1 = _blur_masked(lin, wt, 100 / px_m)
     # the wide blurs ignore the surf / shore zone, so breakers and beaches don't bleed out to sea
     wt_open = wt * _smoothstep(150, 400, d)
@@ -246,7 +259,8 @@ def clean_water(lin, water, px_m, remove=None):
     a1 = (1 - 0.88 * _smoothstep(250, 1500, d))[..., None]
     a2 = (1 - 0.55 * _smoothstep(1500, 6000, d))[..., None]
     wat = s3 + (s2 - s3) * a2 + (s1 - s2) * a1 + (base - s1) * a0
-    log(f'water: {anomaly.mean() / max(wmask.mean(), 1e-6):.2%} of water pixels flagged as anomalies')
+    log(f'water: {anomaly.mean() / max(wmask.mean(), 1e-6):.2%} of water pixels in-painted '
+        f'({(speck & ~(np.abs(lum - bg) > 0.22 * bg)).sum()} boat specks), {bright.mean() / max(wmask.mean(), 1e-6):.2%} bright')
     return lin * (1 - w[..., None]) + wat * w[..., None]
 
 
@@ -273,6 +287,8 @@ GRADE = dict(
     shoulder=0.78,                 # start of the soft highlight roll-off (linear)
     contrast=0.12,                 # S-curve amount around mid-grey (display space)
     saturation=1.15,
+    knee=0.92,                     # display-space highlight roll-off start (max channel) ...
+    ceiling=0.985,                 # ... and its asymptote (~251/255): no clipped highlights
     golden=0.07,                   # warm/yellow shift of dry grass (landcover grass, not trees/built)
     grass_sat=0.84,                # saturation multiplier on dry grass (avoid rusty orange hills)
     water_wb=(0.93, 0.985, 1.10),  # water tint: slightly bluer (the Bay reads too cyan-green otherwise)
@@ -330,9 +346,16 @@ def grade(lin, lc=None, g=GRADE):
         if lc is not None:
             dk = 1 - lc[r0:r1, :, :1] * (1 - g['water_dark'])
             y, lum = y * dk, lum * dk
-        y = lum + (y - lum) * sat
+        y = np.maximum(lum + (y - lum) * sat, 0)
+        # hue-preserving soft roll-off of the brightest channel in display space: saturation pushes
+        # bright warm roofs over 1.0 and white roofs sit at the shoulder's asymptote, which would
+        # clip to flat 255 patches downtown / at SFO -> scale such pixels so max(rgb) eases toward
+        # `ceiling` (the S-curve below maps [0, ceiling] into [0, ~ceiling])
+        m = y.max(-1, keepdims=True)
+        k, top = g['knee'], g['ceiling']
+        m2 = np.where(m > k, k + (top - k) * (1 - np.exp(-(m - k) / (top - k))), m)
+        y = y * (m2 / np.maximum(m, 1e-6))
         c = g['contrast']
-        y = np.clip(y, 0, 1)
         y = y + c * (y - 0.5) * (1 - np.abs(2 * y - 1))
         out[r0:r1] = (np.clip(y, 0, 1) * 255 + 0.5).astype(np.uint8)
     return out
@@ -401,7 +424,8 @@ def main():
             log(f'{key}: water cleaned, bridges painted out: {removed}')
         img = grade(lin, lc)
         outs[key] = img
-        if args.dry:
+        if args.dry:  # full-size previews next to the cache (not shipped)
+            save_jpeg(os.path.join(CACHE, f'v3_preview_{key}.jpg'), img, args.quality)
             continue
         save_jpeg(os.path.join(PUBLIC, f'imagery-{key}.jpg'), img, args.quality)
         log(f'wrote imagery-{key}.jpg {img.shape} {os.path.getsize(os.path.join(PUBLIC, f"imagery-{key}.jpg")) / 1e6:.2f} MB')

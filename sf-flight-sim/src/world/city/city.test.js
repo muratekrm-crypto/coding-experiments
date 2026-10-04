@@ -421,3 +421,42 @@ describe('real data (when public/data is present)', async () => {
     expect(us).toBeLessThan(2);
   });
 });
+
+describe('materials patch the r186 shader chunks', async () => {
+  const THREE = await import('three');
+  const { createFacadeMaterial } = await import('./facadeMaterial.js');
+  const { createRoadMaterial } = await import('./roadMaterial.js');
+  const patch = (mat) => {
+    const shader = { vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader, uniforms: {} };
+    mat.onBeforeCompile(shader, null);
+    return shader;
+  };
+  it('facade: attributes, window code, emissive and roughness hooks are all injected', () => {
+    const sh = patch(createFacadeMaterial());
+    expect(sh.vertexShader).toContain('attribute vec4 aBld');
+    expect(sh.vertexShader).toContain('vFac = fac');
+    expect(sh.fragmentShader).toContain('float fStyle');
+    expect(sh.fragmentShader).toContain('roughnessFactor = fRough');
+    expect(sh.fragmentShader).toContain('totalEmissiveRadiance += fEmis');
+    expect(sh.uniforms.uNight).toBeDefined();
+  });
+  it('trees: instancing, sway and the impostor sphere normal are injected', async () => {
+    const { createTreeMaterial, createImpostorMaterial } = await import('./trees.js');
+    const u = { uTreeTime: { value: 0 }, uWind: { value: 1 } };
+    const t = patch(createTreeMaterial(u));
+    expect(t.vertexShader).toContain('attribute vec4 iPos');
+    expect(t.vertexShader).toContain('treeSway(transformed');
+    const im = patch(createImpostorMaterial(u));
+    expect(im.vertexShader).toContain('vec3 camR');
+    expect(im.fragmentShader).toContain('sphere normal of the crown');
+    expect(im.fragmentShader).toContain('discard');
+  });
+  it('roads: ribbon data, sidewalk depth override and the log-depth bias are injected', () => {
+    const sh = patch(createRoadMaterial());
+    expect(sh.vertexShader).toContain('attribute vec4 aRoad');
+    expect(sh.fragmentShader).toContain('uniform float uDepthBias');
+    expect(sh.fragmentShader).toContain('rSide > 0.5');
+    expect(sh.fragmentShader).toContain('totalEmissiveRadiance += rEmis');
+    expect(sh.uniforms.uDepthBias.value).toBeGreaterThan(0);
+  });
+});

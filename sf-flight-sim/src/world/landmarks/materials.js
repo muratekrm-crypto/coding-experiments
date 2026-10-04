@@ -130,7 +130,7 @@ if (lmMode > 0.0 && lmMode <= 1.0) {
   vec2 f = fract(fc);
   float frame = step(0.12, f.x) * step(f.x, 0.92) * step(0.18, f.y) * step(f.y, 0.86);
   float h = lmHash(vec3(cell, floor(vLmPos.x * 0.01 + vLmPos.z * 0.013)));
-  float lit = step(h, 0.58) * (0.55 + 0.45 * lmHash(vec3(cell.yx, 3.0)));
+  float lit = step(h, 0.47) * (0.5 + 0.5 * lmHash(vec3(cell.yx, 3.0)));
   lmWin = frame * (1.0 - step(0.9, abs(n.y)));
   lmWinCol = mix(vec3(1.0, 0.78, 0.5), vec3(0.85, 0.92, 1.0), step(0.8, h)) * lit * lmWin * lmMode;
   diffuseColor.rgb *= 1.0 - 0.22 * lmWin * lmMode;
@@ -158,7 +158,7 @@ if (lmMode > 0.0 && lmMode <= 1.0) {
 // a little noise breaks up the flat glow
 float lmFlood = (0.42 + 0.58 * (1.0 - abs(normalize(vLmN).y))) * (0.85 + 0.3 * lmBlot);
 totalEmissiveRadiance += vLmEmit.rgb * uLmNight * lmFlood;
-totalEmissiveRadiance += lmWinCol * uLmNight * 1.6 + lmLed * uLmNight;`,
+totalEmissiveRadiance += lmWinCol * uLmNight * 1.25 + lmLed * uLmNight;`,
       );
   };
   mat.customProgramCacheKey = () => `lm-material-v4-${name}`;

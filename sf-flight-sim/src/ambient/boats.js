@@ -26,7 +26,7 @@ const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, l
 
 const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
 const WAKE_K = 14; // ribbon segments per boat
-const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 22, anchored: 0 };
+const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 14, anchored: 0 };
 
 const LIGHT = {
   mast: [1, 0.96, 0.88],
@@ -188,7 +188,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   function writeWake(b, T) {
     const A = WAKE_AGE[b.kind] ?? 0;
     if (!A || nWake >= maxWakes) return;
-    const strength = pose.wake * (pose.backing ? 0.25 : 1);
+    const strength = pose.wake * (pose.backing ? 0.25 : 1) * (b.kind === 'sail' ? 0.4 : 1);
     if (strength < 0.02) return;
     const L = b.hull.length;
     const beam = b.hull.beam;

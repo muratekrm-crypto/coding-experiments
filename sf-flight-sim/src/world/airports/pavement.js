@@ -490,7 +490,7 @@ export function createPavementMaterial({ glyphs, flood, axisDeg = 27.8 }) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.62, gPaint);')
       .replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.78, 0.52) * gFlood * uNight * 0.9;',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.78, 0.52) * gFlood * uNight * 0.7;',
       );
   };
   m.customProgramCacheKey = () => 'airport-pavement-v1';

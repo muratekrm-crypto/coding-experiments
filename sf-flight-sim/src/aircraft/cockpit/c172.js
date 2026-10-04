@@ -2,8 +2,8 @@
 // panel with the classic six-pack + tach + engine gauges + radio stack (animated canvas), glare-
 // shield, two yokes that follow the elevator/aileron, seats, compass, throttle/mixture knobs.
 import * as THREE from 'three';
-import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh } from './common.js';
-import { strut, box, ellipsoid, lathe } from '../geom.js';
+import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh, setInteriorAmbient } from './common.js';
+import { strut, box, ellipsoid } from '../geom.js';
 import { instrumentData, asi, attitude, altimeter, turnCoordinator, headingInd, vsi, tach, miniGauge, radioStack, txt } from './instruments.js';
 
 const PANEL = { z: 1.8, x0: -0.52, x1: 0.52, y0: 1.0, y1: 1.43 };
@@ -14,7 +14,7 @@ const PANEL = { z: 1.8, x0: -0.52, x1: 0.52, y0: 1.0, y1: 1.43 };
  */
 export function buildC172Cockpit(model, { renderer } = {}) {
   const cab = model.cabin;
-  const cb = new CockpitBuilder({ size: 1024 });
+  const cb = new CockpitBuilder({ size: 2048 });
   const A = cb.atlas;
   const S = {
     panel: cb.swatch('panel', '#2b2e33'),
@@ -29,7 +29,7 @@ export function buildC172Cockpit(model, { renderer } = {}) {
     compass: cb.swatch('compass', '#d9d4c3'),
   };
   // ---- cabin shell (headliner beige-grey, lower walls darker) with the windows cut out
-  const shellRect = A.rect(0, 0, 1024, 512);
+  const shellRect = A.rect(0, 0, 2048, 1024);
   if (A.enabled) {
     const g = A.c;
     const grd = g.createLinearGradient(0, shellRect.py, 0, shellRect.py + shellRect.ph);
@@ -125,9 +125,6 @@ export function buildC172Cockpit(model, { renderer } = {}) {
     group.add(m);
     yokes.push(m);
   }
-  const live = () => null;
-  void live;
-  void lathe;
 
   let triangles = built.geometry.index.count / 3;
   for (const y of yokes) triangles += y.geometry.index ? y.geometry.index.count / 3 : 0;
@@ -141,6 +138,7 @@ export function buildC172Cockpit(model, { renderer } = {}) {
       const liveState = av?.replay?.active ? null : ctx?.aircraft?.state;
       instrumentData(data, vs, pose, liveState, dt);
       D.update(dt);
+      setInteriorAmbient(built.material, ctx?.env);
       const el = vs.surfaces?.elevator ?? 0;
       const ai = vs.surfaces?.aileron ?? 0;
       for (const y of yokes) {
@@ -184,7 +182,7 @@ function paintPanel(g, W, H, d) {
   tach(g, px(-0.315), py(1.12), r * 0.92, d);
   miniGauge(g, px(-0.43), py(1.1), r * 0.55, 'FUEL', 0.7);
   miniGauge(g, px(-0.2), py(1.1), r * 0.55, 'OIL', 0.55 + d.rpm * 0.2);
-  radioStack(g, px(-0.1), py(1.4), px(0.13) - px(-0.1), py(1.12) - py(1.4), d);
+  radioStack(g, px(-0.1), py(1.4), px(0.13) - px(-0.1), py(1.12) - py(1.4));
   // right side: hobbs, engine instruments, glovebox outline
   miniGauge(g, px(0.22), py(1.33), r * 0.6, 'EGT', 0.3 + d.rpm * 0.5);
   miniGauge(g, px(0.32), py(1.33), r * 0.6, 'AMPS', 0.5);

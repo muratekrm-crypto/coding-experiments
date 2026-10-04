@@ -11,7 +11,7 @@ function sockGeometry() {
   const pos = [];
   const col = [];
   const idx = [];
-  const ORANGE = [0.95, 0.3, 0.04];
+  const ORANGE = [0.9, 0.11, 0.008];
   const WHITE = [0.92, 0.92, 0.9];
   for (let b = 0; b <= bands * 2; b++) {
     const t = b / (bands * 2);

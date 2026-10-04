@@ -522,7 +522,7 @@ export class HudRenderer {
       const sc = vs.stallClean ?? vs.stall;
       const sf = vs.stall ?? sc;
       const vst = sc + (sf - sc) * clamp(d.flapsFrac ?? 0, 0, 1);
-      if (!d.onGround || v > 5) {
+      if (!d.onGround) {
         const ys = Y(ktToSpeed(vst, d.units));
         if (ys < y + h) barber(g, ex, ys, y + h, 6, C.red);
         const ya = Y(ktToSpeed(vst * 1.15, d.units));
@@ -552,12 +552,13 @@ export class HudRenderer {
       const by = Y(ktToSpeed(kt, d.units));
       if (by < y + 6 || by > y + h - 6 || Math.abs(by - cy) < 12) return;
       g.strokeStyle = color;
-      g.lineWidth = 2;
+      g.lineWidth = 2.4;
       g.beginPath();
-      g.moveTo(ex - 2, by);
+      g.moveTo(ex - 6, by);
       g.lineTo(x + w, by);
       g.stroke();
-      text(g, label, ex - 3, by - 5.5, 'right', color);
+      // label on the side away from the current-value box so it never hides under it
+      text(g, label, ex - 3, by > cy ? by + 7 : by - 6, 'right', color);
     };
     if (vs.vr && (d.onGround || (d.agl < 120 && v < ktToSpeed(vs.vr, d.units) * 1.5))) bug(vs.vr, 'R', C.cyan);
     if (vs.vref && !d.onGround && (d.gearDown || (d.flapsFrac ?? 0) > 0.3)) bug(vs.vref, 'REF', C.green);
@@ -624,7 +625,7 @@ export class HudRenderer {
     const groundAlt = toAlt(d.groundElev ?? -1e9, d.units);
     const gy = Y(groundAlt);
     if (gy < y + h) {
-      g.fillStyle = 'rgba(150, 96, 36, 0.55)';
+      g.fillStyle = 'rgba(176, 112, 40, 0.72)';
       g.fillRect(x, gy, w, y + h - gy);
       g.strokeStyle = C.amber;
       g.lineWidth = 1.5;

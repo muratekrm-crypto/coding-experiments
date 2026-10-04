@@ -1,10 +1,13 @@
 // Building footprints loader (public/data/buildings.bin, built by tools/data/buildings.py from Overture Maps).
 //
-// Usage:  const b = loadBuildings(await ctx.data.binary('buildings.bin'));   // synchronous decode, ~50 ms
+// Usage:  const b = loadBuildings(await ctx.data.binary('buildings.bin'));
+//   synchronous decode: ~0.2 s on an idle desktop core, up to ~1 s on a busy/slow one -> call it in a
+//   Web Worker (the city system does) rather than on the main thread during init.
 //
 // Coverage: every building in the City & County of San Francisco and at SFO / OAK; elsewhere in
-// WORLD_BOUNDS the larger (and all >= 15 m tall) buildings. Bridges, towers, cranes, Sutro Tower and
-// underground structures are excluded. Buildings are sorted along a Morton (Z-order) curve, so
+// WORLD_BOUNDS every building >= 15 m tall or >= 800 m2 plus a distance-graded sample of the ordinary
+// houses (about half of them next to SF / SFO / OAK, easing to ~10 % in the far suburbs). Bridges,
+// towers, cranes, Sutro Tower, underground structures and duplicate footprints are excluded. Buildings are sorted along a Morton (Z-order) curve, so
 // index ranges are spatially coherent.
 //
 // WINDING (consistent for every building): the outer ring (holes dropped, no closing duplicate) is

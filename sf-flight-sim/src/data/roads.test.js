@@ -136,6 +136,30 @@ describe.skipIf(!has)('roads.bin (real data)', () => {
     expect(Math.min(...lanes)).toBeGreaterThanOrEqual(1);
   });
 
+  it('lane counts: per carriageway on the big bridges, even totals on two-way roads', () => {
+    const lanesOf = (name, lat, lon, rad) => {
+      const p = P(lat, lon);
+      const out = new Set();
+      for (let i = 0; i < r.count; i++) {
+        if (r.names[i] !== name || !r.isBridge[i] || r.isLink[i] || r.cls[i] !== 0) continue;
+        if (distTo(r, i, p.x, p.z) < rad) out.add(r.lanes[i]);
+      }
+      return [...out];
+    };
+    expect(lanesOf('Dwight D. Eisenhower Highway', 37.7990, -122.3780, 300)).toEqual([5]); // west span, both decks
+    expect(lanesOf('Dwight D. Eisenhower Highway', 37.8214, -122.3330, 300)).toEqual([5]); // east span
+    expect(lanesOf('Golden Gate Bridge', 37.8199, -122.4783, 300)).toEqual([3]);
+    expect(lanesOf('Richmond-San Rafael Bridge', 37.9350, -122.4400, 400)).toEqual([2]);
+    let odd = 0, twoWay = 0;
+    for (let i = 0; i < r.count; i++) {
+      if (r.oneway[i] || r.cls[i] === 6) continue; // service alleys are single-lane
+      twoWay++;
+      if (r.lanes[i] % 2) odd++;
+    }
+    expect(twoWay).toBeGreaterThan(10000);
+    expect(odd).toBe(0);
+  });
+
   it('the Golden Gate Bridge deck is a flagged bridge on the real centreline', () => {
     const xs = crossingX(r, -22042, (i) => r.isBridge[i] === 1 && r.cls[i] <= 2).filter((x) => x > -9500 && x < -8000);
     expect(xs.length).toBeGreaterThan(0);

@@ -1,9 +1,11 @@
 // Env sandbox: the real env system over a mock coastline (default) or the real terrain data.
 //   /sandbox/env.html?preset=noon&manual=1
-//   presets: sunrise, noon, golden, sunset, dusk, night, karl-above, karl-gate, karl-inside,
-//            karl-sunset, coast, clouds-above, clouds-below, clouds-inside, water
+//   presets: sunrise, noon, golden, sunset, dusk, night, moon, moon-rise, karl-above, karl-gate,
+//            karl-inside, karl-sunset, coast, clouds-above, clouds-below, clouds-inside, water
+//   (fog presets are meant for &terrain=real; the mock coastline is for sky/light/cloud/water checks)
 //   extra: &terrain=real (real DEM + land cover), &time=19, &fog=0.6, &clouds=0.5, &quality=low,
-//          &cam=x,y,z&look=x,y,z, &hud=0, &tone=aces|agx|neutral
+//          &cam=x,y,z&look=x,y,z, &fov=60, &hud=0, &plane=0 (hide the shadow-test aircraft),
+//          &tone=aces|agx|neutral (tone-mapping comparison)
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 

@@ -6,10 +6,10 @@ import * as THREE from 'three';
 
 /** Linear colours per light kind: 0 sodium, 1 warm LED, 2 cool LED, 3 freeway high-mast. */
 export const LIGHT_COLORS = [
-  [1.0, 0.5, 0.16],
-  [1.0, 0.78, 0.5],
+  [1.0, 0.42, 0.1],
+  [1.0, 0.72, 0.42],
   [0.82, 0.88, 1.0],
-  [1.0, 0.7, 0.38],
+  [1.0, 0.66, 0.34],
 ];
 
 export function createStreetLightMaterial(ctx) {
@@ -42,6 +42,7 @@ export function createStreetLightMaterial(ctx) {
       uniform vec3 uColors[4];
       varying vec3 vCol;
       varying float vCore;
+      varying float vPx;
       void main() {
         vec3 transformed = position;
         vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
@@ -58,13 +59,14 @@ export function createStreetLightMaterial(ctx) {
         // far lights: keep a minimum sprite but dim it (energy ~ area) so the grid glitters, not glows
         float minPx = 1.6;
         float dim = clamp(px / minPx, 0.0, 1.0);
-        dim = mix(0.55, 1.0, dim) * (k == 3 ? 1.35 : 1.0);
+        dim = mix(0.3, 0.8, dim) * (k == 3 ? 1.35 : 1.0);
         float fade = 1.0 - smoothstep(uFar * 0.8, uFar, d);
         gl_PointSize = clamp(px, minPx, uMaxPx);
         // the bright core shrinks relative to the sprite when the sprite is clamped (no blobs)
         vCore = clamp(px / gl_PointSize, 0.0, 1.0);
         vCol = c * dim * fade * uNight;
         if (uNight < 0.01 || fade <= 0.0) gl_PointSize = 0.0;
+        vPx = gl_PointSize;
         #include <logdepthbuf_vertex>
         #include <fog_vertex>
       }`,
@@ -74,14 +76,17 @@ export function createStreetLightMaterial(ctx) {
       #include <logdepthbuf_pars_fragment>
       varying vec3 vCol;
       varying float vCore;
+      varying float vPx;
       void main() {
         #include <logdepthbuf_fragment>
-        vec2 p = gl_PointCoord * 2.0 - 1.0;
-        float r2 = dot(p, p);
-        if (r2 > 1.0) discard;
-        float core = exp(-r2 * 9.0);
-        float halo = exp(-r2 * 3.0) * 0.25;
-        vec3 light = vCol * (core * 1.6 + halo);
+        // falloff in PIXELS (a 2 px sprite samples r = 0.5 px, so the core must stay ≥ ~0.7 px wide)
+        float rpx = length(gl_PointCoord - 0.5) * vPx;
+        if (rpx > 0.5 * vPx) discard;
+        float sc = max(0.7, 0.2 * vPx * vCore);
+        float sh = max(1.1, 0.42 * vPx);
+        float core = exp(-rpx * rpx / (sc * sc));
+        float halo = exp(-rpx * rpx / (sh * sh)) * 0.22;
+        vec3 light = vCol * (core * 1.05 + halo);
         gl_FragColor = vec4(light, 1.0);
         // env fog (ENV_FOG_ADDITIVE): applied inside tonemapping_fragment as pure attenuation
         #include <tonemapping_fragment>

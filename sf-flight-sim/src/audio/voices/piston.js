@@ -10,12 +10,13 @@
 // The resonators stay at fixed frequencies while the firing rate follows rpm, like a real
 // exhaust stack; two cycle buffers (lumpy idle, smoother power) cross-fade with rpm.
 import { Voice, gain, filter, softClipCurve } from '../voice.js';
-import { pistonLevels, pistonFiringHz, propBladePassHz, equalPower, PISTON } from '../curves.js';
+import { pistonLevels, pistonFiringHz, propBladePassHz, PISTON } from '../curves.js';
 
 export class PistonVoice extends Voice {
   constructor(engine, dest) {
     super(engine, dest, 'piston');
     this.mix = 1;
+    this.L = {}; // reused level object (no per-frame allocation)
   }
 
   build() {
@@ -100,16 +101,19 @@ export class PistonVoice extends Voice {
   }
 
   level(f) {
-    return f.crashed ? 0 : pistonLevels(f.rpm, f.power).running * this.mix;
+    return f.crashed ? 0 : pistonLevels(f.rpm, f.power, this.L).running * this.mix;
   }
 
   apply(f, dt) {
-    const L = pistonLevels(f.rpm, f.power);
+    const L = pistonLevels(f.rpm, f.power, this.L);
     const rpm = Math.max(0.05, f.rpm) * PISTON.maxRpm;
     const fast = 0.03;
     this.set(this.srcIdle.playbackRate, rpm / this.idle.rpm, fast);
     this.set(this.srcPow.playbackRate, rpm / this.power.rpm, fast);
-    const [wi, wp] = equalPower(1 - L.idleMix);
+    // equal-power cross-fade idle ↔ power cycle buffers
+    const x = ((1 - L.idleMix) * Math.PI) / 2;
+    const wi = Math.cos(x);
+    const wp = Math.sin(x);
     this.set(this.idleExc.gain, wi, 0.1);
     this.set(this.idleEnv.gain, wi, 0.1);
     this.set(this.powExc.gain, wp, 0.1);

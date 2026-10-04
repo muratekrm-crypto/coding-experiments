@@ -1,6 +1,6 @@
 // Terrain decode worker: keeps the heavy decode / bake / shading-map / land-cover work off the main
 // thread. Messages: { id, job, args } -> { id, result } | { id, error }.
-import { jobDecode, jobPrepare, jobLandcover, jobDetailTexture, transferables } from './jobs.js';
+import { jobDecodeAsync, jobPrepare, jobLandcover, jobDetailTexture, transferables } from './jobs.js';
 
 let grids = null; // stage-1 result kept here so stage 2 needs no copy back
 
@@ -9,7 +9,7 @@ self.onmessage = async (e) => {
   try {
     let result;
     if (job === 'decode') {
-      grids = jobDecode(args.buffer, args.meta, args.zones);
+      grids = await jobDecodeAsync(args.buffer, args.meta, args.zones);
       // send copies: the worker keeps its own grids for stage 2 (copying ~36 MB is ~10 ms)
       result = grids.map((g) => ({ ...g, data: g.data.slice() }));
     } else if (job === 'prepare') {

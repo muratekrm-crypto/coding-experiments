@@ -346,9 +346,21 @@ function terminals(b, field) {
     for (const poly of t.poly) {
       const ring = poly[0];
       if (t.role === 'itb') {
-        const rect = orientedRect(ring);
+        // the wing roof spans the main hall (largest building part); the connector arms get flat roofs
+        let hall = null;
+        for (const p of t.parts ?? []) {
+          const r = orientedRect(p.poly[0]);
+          if (!hall || r.ha * r.hb > hall.ha * hall.hb) hall = r;
+        }
+        const rect = hall ?? orientedRect(ring);
         const soffit = itbRoof(b, rect, e);
-        b.walls(ring, e, (x, z) => soffit(x, z) + 0.6, K.glass, 6);
+        const inside = (x, z) => {
+          const px = x - rect.cx;
+          const pz = z - rect.cz;
+          return Math.abs(px * rect.ax + pz * rect.az) < rect.ha + 4 && Math.abs(-px * rect.az + pz * rect.ax) < rect.hb + 7;
+        };
+        b.walls(ring, e, (x, z) => (inside(x, z) ? soffit(x, z) + 0.6 : e + 17), K.glass, 6);
+        b.cap(ring, e + 17, K.roof);
         continue;
       }
       b.walls(ring, e, () => e + wall, K.glass, 8);
@@ -583,8 +595,8 @@ const FRAG_MAIN = /* glsl */ `
     if (!cab && rel > 0.0) { c = vec3(0.62, 0.63, 0.64); gGlass = 0.0; gMetal = 0.4; }
     if (!cab && v < 0.7 + 0.0) { c = vec3(0.28, 0.29, 0.3); gGlass = 0.0; }
     // warm interior light at night (dimmer in the tower cab: displays only)
-    float lit = cab ? 0.25 : (0.55 + 0.45 * bay) * step(0.25, bay);
-    gEmit = (cab ? vec3(0.3, 0.9, 0.6) * 0.12 : vec3(1.0, 0.8, 0.56) * 0.75) * lit * gGlass * uNight;
+    float lit = cab ? 0.25 : mix(0.35, 1.0, smoothstep(0.1, 0.6, bay)) * (0.8 + 0.2 * sh(floor(vec2(u / 3.0, hgt / 3.8)) + 3.0));
+    gEmit = (cab ? vec3(0.3, 0.9, 0.6) * 0.12 : vec3(1.0, 0.76, 0.5) * 0.3) * lit * gGlass * uNight;
     gRough = mix(0.45, 0.07, gGlass);
     gMetal = max(gMetal, gGlass * 0.6);
   } else if (kind == 0.0) {

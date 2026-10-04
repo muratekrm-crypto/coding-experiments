@@ -234,7 +234,7 @@ export function inflate(src, expectedSize = 0) {
 }
 
 /**
- * Decodes one SFTR1 height block into metres.
+ * Decodes one SFTR1 height block into metres (`planes`: already-inflated bytes, optional).
  * @param {Uint8Array} bytes the zlib block
  * @param {number} width
  * @param {number} height
@@ -242,9 +242,9 @@ export function inflate(src, expectedSize = 0) {
  * @param {Float32Array} [out]
  * @returns {Float32Array} row-major heights, row 0 = north
  */
-export function decodeHeightGrid(bytes, width, height, scale = 0.1, out = new Float32Array(width * height)) {
+export function decodeHeightGrid(bytes, width, height, scale = 0.1, out = new Float32Array(width * height), planes = null) {
   const n = width * height;
-  const planes = inflate(bytes, n * 2);
+  planes ??= inflate(bytes, n * 2);
   if (planes.length !== n * 2) throw new Error(`terrain: block size ${planes.length} != ${n * 2}`);
   const prev = new Int32Array(width);
   const cur = new Int32Array(width);
@@ -292,4 +292,40 @@ export function decodeTerrain(buffer, meta) {
     height: g.height,
     data: decodeHeightGrid(bytes.subarray(g.offset, g.offset + g.byteLength), g.width, g.height, g.scale ?? 0.1),
   }));
+}
+
+/** Native zlib inflate (DecompressionStream, browsers + Node >= 18) or null when unavailable. */
+async function inflateNative(bytes) {
+  if (typeof DecompressionStream === 'undefined') return null;
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Same as decodeTerrain() but inflates with the platform's native zlib when available (several
+ * times faster than the JS inflater in browsers); falls back to inflate().
+ */
+export async function decodeTerrainAsync(buffer, meta) {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const magic = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]);
+  if (magic !== 'SFTR') throw new Error(`terrain.bin: bad magic "${magic}"`);
+  const blocks = meta.grids.map((g) => bytes.subarray(g.offset, g.offset + g.byteLength));
+  const planes = await Promise.all(blocks.map((b) => inflateNative(b)));
+  return meta.grids.map((g, k) => {
+    const n = g.width * g.height * 2;
+    const pl = planes[k] && planes[k].length === n ? planes[k] : null;
+    return {
+      name: g.name,
+      minX: g.minX,
+      minZ: g.minZ,
+      spacing: g.spacing,
+      width: g.width,
+      height: g.height,
+      data: decodeHeightGrid(blocks[k], g.width, g.height, g.scale ?? 0.1, undefined, pl),
+    };
+  });
 }

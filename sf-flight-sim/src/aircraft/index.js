@@ -149,7 +149,8 @@ export async function init(ctx) {
       const s = e?.state ?? ctx.aircraft?.state;
       if (s) syncLive(s);
       crashAt = simTime;
-      lastCrash = { reason: e?.reason ?? '', groundType: s?.groundType };
+      // the impact velocity travels with the event so a replay re-creates the same explosion
+      lastCrash = { reason: e?.reason ?? '', groundType: s?.groundType, velocity: pose.velocity.toArray() };
       replay.buffer.event(simTime, 'crash', lastCrash);
       const hide = effects.crashed(lastCrash.reason, s ?? { groundType: 'ground' }, pose, pose.velocity);
       liveHidden = hide;
@@ -182,11 +183,13 @@ export async function init(ctx) {
   if (ctx.aircraft) attach(ctx.aircraft);
 
   const _ev = [];
+  const _vImpact = new THREE.Vector3();
   function stats() {
     const geo = model?.body?.geometry;
     return {
       id: model?.id,
       buildMs: model?.buildMs,
+      timings: model?.timings,
       triangles: geo ? geo.index.count / 3 : 0,
       cockpitTriangles: cockpit?.triangles ?? 0,
       effects: effects.stats(),
@@ -215,7 +218,11 @@ export async function init(ctx) {
           pose.velocity.copy(replay.pose.velocity);
           for (const e of ev ?? _ev) {
             if (e.type === 'touchdown') effects.touchdown(e.data, pose, pose.velocity);
-            else if (e.type === 'crash') setHidden(effects.crashed(e.data?.reason, { groundType: e.data?.groundType }, pose, pose.velocity));
+            else if (e.type === 'crash') {
+              if (e.data?.velocity) _vImpact.fromArray(e.data.velocity);
+              else _vImpact.copy(pose.velocity);
+              setHidden(effects.crashed(e.data?.reason, { groundType: e.data?.groundType }, pose, _vImpact));
+            }
           }
         }
       }

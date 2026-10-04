@@ -33,7 +33,7 @@ function rot(headingDeg, x, z) {
 // ---------------------------------------------------------------------------------------------
 // Salesforce Tower
 
-export const SALESFORCE = { height: 326, crownBase: 296, half: 26.6, topHalf: 21.2 };
+export const SALESFORCE = { height: 326, crownBase: 296, half: 26.6, topHalf: 19.5 };
 
 function* buildSalesforce(kit) {
   const site = S.salesforce;
@@ -46,7 +46,7 @@ function* buildSalesforce(kit) {
   // plan half-size as a function of height: straight shaft, then a gentle convex taper
   const hs = (y) => {
     const t = Math.min(1, Math.max(0, (y - 40) / (height - 40)));
-    return half - (half - topHalf) * Math.pow(t, 1.7);
+    return half - (half - topHalf) * Math.pow(t, 2.2);
   };
   const rc = (y) => 7.5 + 4.5 * Math.min(1, y / height);
   const ys = [];
@@ -57,7 +57,7 @@ function* buildSalesforce(kit) {
   m.paint(0x5d6670, 0.15, 0.7, 0.05).glow(0.25, 0.22, 0.18);
   m.loft([ring(0), ring(12)], [g, g + 12], { capTop: false });
   const shaft = ys.filter((y) => y >= 12);
-  m.paint(0xb9c3cb, 0.2, 0.55, 0.12).glow(0, 0, 0, 0.75);
+  m.paint(0xcdd3d6, 0.28, 0.35, 0.1).glow(0, 0, 0, 0.75);
   m.loft(shaft.map(ring), shaft.map((y) => g + y), { capTop: false });
   yield;
   // vertical mullion fins (mid tier: they read as fine pearly stripes)
@@ -247,7 +247,7 @@ const SUTRO = { height: 298, waistY: 55, upperY: 230 };
 
 function sutroLegPos(i, y, head) {
   // leg i (0..2) radial distance by height: splayed base, narrow waist, wider top
-  const r = y <= SUTRO.waistY ? 30 + (11 - 30) * (y / SUTRO.waistY) : y <= SUTRO.upperY ? 11 + (21 - 11) * ((y - SUTRO.waistY) / (SUTRO.upperY - SUTRO.waistY)) : 21;
+  const r = y <= SUTRO.waistY ? 30 + (14 - 30) * (y / SUTRO.waistY) : y <= SUTRO.upperY ? 14 + (29 - 14) * ((y - SUTRO.waistY) / (SUTRO.upperY - SUTRO.waistY)) : 29;
   const a = (head + 90 + i * 120) * deg;
   return [Math.sin(a) * r, -Math.cos(a) * r];
 }

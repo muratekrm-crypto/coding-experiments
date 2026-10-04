@@ -1,7 +1,7 @@
 // Data sandbox: the DATA agent's products on one map, to eyeball content and alignment.
 //
 //   /sandbox/data.html?preset=downtown&manual=1
-//   presets: overview, sf, downtown, sfo, gg, ti, sunset, oakland
+//   presets: overview, sf, downtown, sfo, gg, ti, sunset, oakland, countyline, sanbruno, marina
 //   &layers=img,bld,roads,lc,coast   (default img,bld)   img = Sentinel-2 imagery (base + hi)
 //                                    bld = buildings (roof colour, extruded), roads = by class,
 //                                    lc = land-cover overlay, coast = land-cover 50 % water edge
@@ -30,6 +30,9 @@ const PRESETS = {
   ti: { at: [37.8200, -122.3700], span: 3200 },
   sunset: { at: [37.7580, -122.4900], span: 1400 },
   oakland: { at: [37.7700, -122.2400], span: 9000 },
+  countyline: { at: [37.7050, -122.4550], span: 4500 }, // SF / Daly City: suburban density gradient
+  sanbruno: { at: [37.6330, -122.4150], span: 3000 }, // SFO -> SF corridor houses
+  marina: { at: [37.7799, -122.3855], span: 1400 }, // South Beach Harbor: docks, no halos
 };
 const preset = PRESETS[params.get('preset')] ?? PRESETS.downtown;
 const layers = new Set((params.get('layers') ?? 'img,bld').split(','));

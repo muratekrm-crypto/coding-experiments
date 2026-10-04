@@ -67,10 +67,9 @@ void main() {
   float minPx = iD.w;
   // sub-pixel lamps keep their energy: shrink to minPx but dim by the lost area
   float energy = 1.0;
-  if (corePx < minPx * 0.5) energy = max(corePx / (minPx * 0.5), 0.0);
-  energy = mix(1.0, sqrt(energy), 0.85);
+  if (corePx < minPx * 0.5) energy = sqrt(max(corePx / (minPx * 0.5), 0.0));
   corePx = max(corePx, minPx * 0.5);
-  float haloPx = mix(1.3, 3.4, uNight) * clamp(sqrt(bright), 0.5, 1.5);
+  float haloPx = mix(1.3, 3.4, uNight) * clamp(sqrt(bright), 0.5, 1.5) * mix(0.55, 1.0, energy);
   float R = corePx + haloPx;
   vCore = corePx / R;
   vColor = col * bright * energy;

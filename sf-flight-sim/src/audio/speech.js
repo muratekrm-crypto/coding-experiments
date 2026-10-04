@@ -71,6 +71,7 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
   function voiceFor(roleName, key) {
     const ck = `${roleName}:${roleName === 'pilot' ? key : ''}`;
     if (voiceCache.has(ck)) return voiceCache.get(ck);
+    if (voiceCache.size > 64) voiceCache.clear(); // one entry per AI pilot: keep it bounded
     let v = null;
     if (voices.length) {
       const role = ROLES[roleName];
@@ -98,9 +99,10 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
     item.maxAge ??= item.priority >= 30 ? 2.5 : 25;
     item.at = t;
     item.index = 0;
-    // same-kind GPWS messages replace each other (only the latest callout matters)
+    // GPWS: a newer message replaces queued ones of the same or lower importance (only the latest
+    // altitude matters) — but a callout never evicts a queued warning ("Fifty" can't drop "Pull up")
     if (item.priority >= 30) {
-      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].priority >= 30) queue.splice(i, 1);
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].priority >= 30 && queue[i].priority <= item.priority) queue.splice(i, 1);
     }
     queue.push(item);
     if (current && item.interrupt && item.priority > current.item.priority) stopCurrent(true);

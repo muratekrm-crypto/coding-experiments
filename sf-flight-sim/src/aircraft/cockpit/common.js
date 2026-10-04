@@ -14,6 +14,7 @@ export class CockpitBuilder {
   /** @param {{size?:number}} o atlas size (px) */
   constructor({ size = 1024 } = {}) {
     this.atlas = new Atlas(size, size, { ormScale: 0.0625 });
+    this.px = size / 1024; // stroke widths are authored for a 1024 atlas
     this.atlas.swatchArea(0, size - 256, size, 256, 16);
     this.geoms = [];
     this.moving = [];
@@ -53,7 +54,7 @@ export class CockpitBuilder {
   /** Cuts a window (alpha 0) in the shell texture with a dark frame around it. pts: [z, theta]. */
   cutWindow(shell, pts, frame = 7, frameColor = '#1a1c1f') {
     const a = this.atlas;
-    a.poly(shell.rect, pts, ([z, t]) => shell.map(z, t), { color: frameColor, stroke: frame }, 3);
+    a.poly(shell.rect, pts, ([z, t]) => shell.map(z, t), { color: frameColor, stroke: frame * this.px }, 3);
     a.poly(shell.rect, pts, ([z, t]) => shell.map(z, t), { color: '#000', colorOp: 'destination-out' }, 3);
   }
 
@@ -69,10 +70,15 @@ export class CockpitBuilder {
       roughness: 0.82,
       metalness: 0.05,
       alphaTest: 0.5,
+      alphaToCoverage: true, // MSAA-smoothed window cut-out edges
       envMapIntensity: 0.45,
       side: THREE.FrontSide,
     });
     if (!tex.map) material.color.set(0x34373b);
+    // interior bounce / flood light so a back-lit cockpit stays readable (see setAmbient)
+    material.emissive.set(0xffffff);
+    material.emissiveMap = tex.map;
+    material.emissiveIntensity = 0.12;
     material.name = name;
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
@@ -80,6 +86,12 @@ export class CockpitBuilder {
     mesh.renderOrder = 1;
     return { mesh, material, texture: tex.map, geometry };
   }
+}
+
+/** Interior fill: brighter bounce light by day, a dim panel flood at night. */
+export function setInteriorAmbient(material, env) {
+  const night = env?.nightFactor ?? 0;
+  material.emissiveIntensity = 0.16 * (1 - night) + 0.05 * night;
 }
 
 /**

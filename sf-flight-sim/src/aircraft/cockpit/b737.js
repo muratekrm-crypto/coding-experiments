@@ -3,7 +3,7 @@
 // pedestal with thrust levers that follow the throttle, control columns that follow the elevator
 // and aileron, side consoles and the first officer's seat.
 import * as THREE from 'three';
-import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh } from './common.js';
+import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh, setInteriorAmbient } from './common.js';
 import { strut, box } from '../geom.js';
 import { b737Windows } from '../models/b737.js';
 import { instrumentData, pfd, nd, eicas, mcp, txt } from './instruments.js';
@@ -15,7 +15,7 @@ const DEG = Math.PI / 180;
  * @param {{renderer?:THREE.WebGLRenderer, fuseSection:Function, FA:object}} opts
  */
 export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
-  const cb = new CockpitBuilder({ size: 1024 });
+  const cb = new CockpitBuilder({ size: 2048 });
   const A = cb.atlas;
   const S = {
     panel: cb.swatch('panel', '#3d4248'),
@@ -31,7 +31,7 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
     yoke: cb.swatch('yoke', '#202225'),
   };
   // ---- shell: grey-blue Boeing interior, overhead panel painted on the ceiling
-  const shellRect = A.rect(0, 0, 1024, 512);
+  const shellRect = A.rect(0, 0, 2048, 1024);
   const zs = [];
   for (let z = 1.55; z <= 4.75; z += 0.08) zs.push(z);
   if (A.enabled) {
@@ -53,7 +53,7 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
         const [x, y] = A.P(shellRect, a, b);
         const k = (i * 7 + j * 13) % 11;
         g.fillStyle = k === 0 ? '#c9a33a' : k === 3 ? '#9fd1ff' : k < 7 ? '#1d1f22' : '#e6e6e6';
-        g.fillRect(x - 3, y - 2, k < 7 ? 6 : 4, k < 7 ? 5 : 7);
+        g.fillRect(x - 6, y - 4, k < 7 ? 12 : 8, k < 7 ? 10 : 14);
       }
     }
     // darker lower walls
@@ -70,6 +70,10 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
   const panelY1 = 4.31;
   const panel = slab([0, (panelY0 + panelY1) / 2, PZ - 0.04], [2.2, panelY1 - panelY0, 0.08], 0.03);
   cb.add(panel, S.panel);
+  // display-unit bezels (the DU faces sit 1 mm in front of them)
+  for (const [x, y, w, h] of [[-0.79, 4.13, 0.205, 0.205], [-0.55, 4.13, 0.205, 0.205], [0, 4.15, 0.205, 0.205], [0.55, 4.13, 0.205, 0.205], [0.79, 4.13, 0.205, 0.205], [0, 3.9, 0.195, 0.144]]) {
+    cb.add(slab([x, y, PZ - 0.0065], [w + 0.034, h + 0.034, 0.012], 0.008), S.bezel);
+  }
   cb.add(slab([0, panelY1 + 0.025, PZ - 0.12], [2.1, 0.07, 0.36], 0.03), S.glare);
   cb.add(slab([0, panelY1 + 0.035, PZ + 0.07], [1.3, 0.09, 0.05], 0.015), S.panelDark); // MCP body
   cb.add(box([0, 3.12, 3.1], [2.6, 0.04, 2.6]), S.floor);
@@ -187,6 +191,7 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
       const liveState = av.replay?.active ? null : ctx.aircraft?.state;
       instrumentData(data, vs, av.holder, liveState, dt);
       D.update(dt);
+      setInteriorAmbient(built.material, ctx?.env);
       const el = vs.surfaces?.elevator ?? 0;
       const ai = vs.surfaces?.aileron ?? 0;
       for (const y of yokes) {

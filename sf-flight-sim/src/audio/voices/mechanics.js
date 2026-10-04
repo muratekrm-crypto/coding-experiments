@@ -82,8 +82,8 @@ export class MechanicsVoice extends Voice {
       this.flapRun = 0;
     } else this.flapRun = 0;
     if (dt > 0) {
-      if (p.sb < 0.95 && f.speedbrake >= 0.95) shots.clunk(dest, 0.4, false);
-      if (p.sb > 0.05 && f.speedbrake <= 0.05) shots.clunk(dest, 0.35, false);
+      if (p.sb < 0.95 && f.speedbrake >= 0.95) shots.clunk(dest, 0.25, false);
+      if (p.sb > 0.05 && f.speedbrake <= 0.05) shots.clunk(dest, 0.22, false);
     }
     p.gear = f.gearPos;
     p.flaps = f.flaps;

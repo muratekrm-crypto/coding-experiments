@@ -37,12 +37,47 @@ export function isa(h, out) {
 }
 
 /**
+ * Same as isa(), for the hot loop: reads the altitude from `pos.y` (no double argument to box)
+ * and skips the work while the altitude changed by less than 0.25 m.
+ * @param {{y:number}} pos
+ * @param {{rho:number, temperature:number, pressure:number, a:number, sigma:number, h?:number}} out
+ */
+export function isaAt(pos, out) {
+  const y = pos.y;
+  const d = y - out.h;
+  if (d < 0.25 && d > -0.25) return out;
+  out.h = y;
+  const alt = y < -500 ? -500 : y > 20000 ? 20000 : y;
+  let T;
+  let p;
+  // (T/T0)^k written as exp(k·ln): Math.pow is not always compiled inline and may box
+  if (alt <= 11000) {
+    T = T0 - LAPSE * alt;
+    p = P0 * Math.exp(P_EXP * Math.log(T / T0));
+  } else {
+    T = 216.65;
+    p = P11 * Math.exp((-G * (alt - 11000)) / (R * T));
+  }
+  out.temperature = T;
+  out.pressure = p;
+  out.rho = p / (R * T);
+  out.a = Math.sqrt(GAMMA * R * T);
+  out.sigma = out.rho / RHO0;
+  return out;
+}
+const P_EXP = G / (LAPSE * R);
+const P11 = P0 * Math.pow(216.65 / T0, G / (LAPSE * R));
+
+/**
  * Wind at the aircraft: settings.wind {speedKt, fromDeg} is the 10 m surface wind; it grows with
  * height (power-law boundary layer) and carries gusts whose strength scales with the wind speed
  * (plus mechanical turbulence close to the ground). Deterministic in time, so tests are repeatable.
  */
 export function createWind() {
+  /** Inputs of step(): sim time (s) and height of the CG above the ground (m). */
+  const inp = { t: 0, agl: 0 };
   return {
+    inp,
     /**
      * @param {number} t sim time (s)
      * @param {number} agl height of the CG above the ground (m)
@@ -50,6 +85,14 @@ export function createWind() {
      * @param {{x:number,y:number,z:number}} out world wind velocity (m/s, the air moves this way)
      */
     sample(t, agl, wind, out) {
+      inp.t = t;
+      inp.agl = agl;
+      return this.step(wind, out);
+    },
+    /** Hot-loop form of sample(): reads t and agl from `inp`. */
+    step(wind, out) {
+      const t = inp.t;
+      const agl = inp.agl;
       const speed = (wind?.speedKt ?? 0) * KT;
       if (!(speed > 0.01)) {
         out.x = 0;
@@ -61,7 +104,7 @@ export function createWind() {
       const dx = Math.sin(to);
       const dz = -Math.cos(to);
       const h = agl < 1 ? 1 : agl;
-      let profile = Math.pow(h / 10, 0.14);
+      let profile = Math.exp(0.14 * Math.log(h / 10)); // (h/10)^0.14 (no Math.pow in the hot loop)
       if (profile > 1.35) profile = 1.35;
       const steady = speed * profile;
       // gusts: three incommensurate sines per axis ≈ band-limited turbulence

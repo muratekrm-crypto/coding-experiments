@@ -451,6 +451,8 @@ export const CSS = /* css */ `
   .sfui-mhud .name { max-width: 34vw; font-size: 12px; }
   .sfui-mhud .dist { display: none; }
   .sfui-set.wide input[type='range'] { width: 120px; }
+  .sfui-map.large .sfui-map-scale { bottom: 54px; }
+  .sfui-map-legend { gap: 9px; font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sfui *, .sfui *::before, .sfui *::after { animation: none !important; transition: none !important; }

@@ -131,8 +131,9 @@ export function pistonCycles({ sampleRate, rpm, cycles = 16, uneven = 1, seed = 
     for (let i = 0; i < len; i++) {
       const t = i - frac;
       const p = gammaPulse(t, tau1) - 0.2 * gammaPulse(t, tau2); // ≈ zero net area
-      const noise = (r() * 2 - 1) * 0.35 * Math.exp(-Math.max(t, 0) / tauN);
-      const e = t <= 0 ? 0 : (1 - Math.exp(-t / tauA)) * Math.exp(-t / tauE);
+      const rise = t <= 0 ? 0 : 1 - Math.exp(-t / tauA); // ~1 ms: a pressure pulse, not a digital click
+      const noise = (r() * 2 - 1) * 0.35 * rise * Math.exp(-Math.max(t, 0) / tauN);
+      const e = rise * Math.exp(-t / tauE);
       const idx = (((i0 + i) % n) + n) % n; // wrap: the loop is seamless by construction
       exc[idx] += amp * (p + noise * (t > 0 ? 1 : 0));
       env[idx] += amp * e;
@@ -287,41 +288,116 @@ export function harmonicTable(kind, count = 64, seed = 5) {
   return { real, imag };
 }
 
-/** Copies Float32Array channels into an AudioBuffer of the context's sample rate. */
-export function toAudioBuffer(ac, channels) {
-  const buf = ac.createBuffer(channels.length, channels[0].length, ac.sampleRate);
+/**
+ * Copies Float32Array channels into an AudioBuffer. `sampleRate` may differ from the context's:
+ * the browser resamples buffers on playback, so pre-generated material works at any context rate.
+ */
+export function toAudioBuffer(ac, channels, sampleRate = ac.sampleRate) {
+  const buf = ac.createBuffer(channels.length, channels[0].length, sampleRate);
   channels.forEach((c, i) => buf.copyToChannel(c, i));
   return buf;
+}
+
+/** Rate at which the shared material is synthesised (independent of the AudioContext's rate). */
+export const GEN_RATE = 48000;
+
+/**
+ * Every shared source buffer: key → () => { ch: Float32Array[] (channels), rpm? }. Pure, so they can
+ * be generated off the main thread (bufferWorker.js) before the first user gesture.
+ */
+export const RECIPES = Object.freeze({
+  white: () => ({ ch: [whiteNoise(Math.round(GEN_RATE * 3.3))] }),
+  pink: () => ({ ch: [pinkNoise(Math.round(GEN_RATE * 4.1))] }),
+  brown: () => ({ ch: [brownNoise(Math.round(GEN_RATE * 5.3))] }),
+  clacker: () => ({ ch: [clackerLoop({ sampleRate: GEN_RATE })] }),
+  shaker: () => ({ ch: [shakerLoop({ sampleRate: GEN_RATE })] }),
+  lfo: () => ({ ch: [lfoNoise({ sampleRate: GEN_RATE })] }),
+  crackle: () => ({ ch: [crackle({ sampleRate: GEN_RATE, seconds: 3.7 })] }),
+  pistonIdle: () => {
+    const c = pistonCycles({ sampleRate: GEN_RATE, rpm: 800, cycles: 12, uneven: 1, seed: 3 });
+    return { ch: [c.exc, c.env], rpm: 800 };
+  },
+  pistonPower: () => {
+    const c = pistonCycles({ sampleRate: GEN_RATE, rpm: 2400, cycles: 24, uneven: 0.45, seed: 4 });
+    return { ch: [c.exc, c.env], rpm: 2400 };
+  },
+});
+
+const RAW = new Map();
+/** Raw material for a recipe key: pre-generated (worker) or generated now (fallback). */
+export function rawData(key) {
+  let r = RAW.get(key);
+  if (!r) {
+    r = RECIPES[key]();
+    RAW.set(key, r);
+  }
+  return r;
+}
+/** Stores worker-generated material. */
+export function primeRaw(key, data) {
+  if (!RAW.has(key) && data?.ch?.length) RAW.set(key, data);
+}
+/** Keys not generated yet. */
+export function missingRaw() {
+  return Object.keys(RECIPES).filter((k) => !RAW.has(k));
+}
+
+let pregen = null;
+/**
+ * Generates all material in a module Web Worker (no main-thread cost; ~0.1–0.3 s of CPU). Safe to
+ * call repeatedly; resolves when done (or immediately where workers are unavailable — the bank
+ * then falls back to generating on first use).
+ */
+export function pregenerate() {
+  if (pregen) return pregen;
+  pregen = new Promise((resolve) => {
+    const keys = missingRaw();
+    if (!keys.length || typeof Worker === 'undefined') return resolve(false);
+    let w;
+    try {
+      w = new Worker(new URL('./bufferWorker.js', import.meta.url), { type: 'module' });
+    } catch {
+      return resolve(false);
+    }
+    const done = (ok) => {
+      w.terminate();
+      resolve(ok);
+    };
+    w.onmessage = (e) => {
+      if (e.data?.key) primeRaw(e.data.key, e.data.data);
+      if (e.data?.done) done(true);
+    };
+    w.onerror = () => done(false);
+    w.postMessage({ keys });
+  });
+  return pregen;
 }
 
 /**
  * Lazily-built shared buffers & waves for one audio context (built once, reused by every voice).
  */
 export function createBank(ac) {
-  const sr = ac.sampleRate;
   const cache = new Map();
   const get = (key, make) => {
     if (!cache.has(key)) cache.set(key, make());
     return cache.get(key);
   };
+  const buf = (key) =>
+    get(key, () => {
+      const r = rawData(key);
+      const b = toAudioBuffer(ac, r.ch, GEN_RATE);
+      return r.rpm ? { buffer: b, rpm: r.rpm } : b;
+    });
   return {
-    white: () => get('white', () => toAudioBuffer(ac, [whiteNoise(Math.round(sr * 3.3))])),
-    pink: () => get('pink', () => toAudioBuffer(ac, [pinkNoise(Math.round(sr * 4.1))])),
-    brown: () => get('brown', () => toAudioBuffer(ac, [brownNoise(Math.round(sr * 5.3))])),
-    clacker: () => get('clacker', () => toAudioBuffer(ac, [clackerLoop({ sampleRate: sr })])),
-    shaker: () => get('shaker', () => toAudioBuffer(ac, [shakerLoop({ sampleRate: sr })])),
-    lfo: () => get('lfo', () => toAudioBuffer(ac, [lfoNoise({ sampleRate: sr })])),
-    crackle: () => get('crackle', () => toAudioBuffer(ac, [crackle({ sampleRate: sr, seconds: 3.7 })])),
-    pistonIdle: () =>
-      get('pistonIdle', () => {
-        const c = pistonCycles({ sampleRate: sr, rpm: 800, cycles: 12, uneven: 1, seed: 3 });
-        return { buffer: toAudioBuffer(ac, [c.exc, c.env]), rpm: 800 };
-      }),
-    pistonPower: () =>
-      get('pistonPower', () => {
-        const c = pistonCycles({ sampleRate: sr, rpm: 2400, cycles: 24, uneven: 0.45, seed: 4 });
-        return { buffer: toAudioBuffer(ac, [c.exc, c.env]), rpm: 2400 };
-      }),
+    white: () => buf('white'),
+    pink: () => buf('pink'),
+    brown: () => buf('brown'),
+    clacker: () => buf('clacker'),
+    shaker: () => buf('shaker'),
+    lfo: () => buf('lfo'),
+    crackle: () => buf('crackle'),
+    pistonIdle: () => buf('pistonIdle'),
+    pistonPower: () => buf('pistonPower'),
     wave: (kind, count = 64, seed = 5) =>
       get(`wave:${kind}:${count}:${seed}`, () => {
         const { real, imag } = harmonicTable(kind, count, seed);

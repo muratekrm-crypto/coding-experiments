@@ -52,6 +52,7 @@ function fuseSection(z, o) {
  * @param {{config?:object, quality?:string, renderer?:THREE.WebGLRenderer}} opts
  */
 export function build({ config, quality = 'high', renderer } = {}) {
+  const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, quality === 'low' ? 1024 : 2048 /* height */);
   // When low quality, the canvas is 2048x1024: same layout, the lower half simply unused.
@@ -296,10 +297,14 @@ export function build({ config, quality = 'high', renderer } = {}) {
   }
 
   // ---------------------------------------------------------------- build + paint
+  const tPaint = performance.now();
   paint(atlas, R, FM, W, ST, FIN);
+  const tPainted = performance.now();
   const tex = atlas.textures(renderer);
+  const tTex = performance.now();
   const material = bodyMaterial(tex, { bumpScale: 0.5 });
   const { mesh, bones } = pb.build(material, { name: 'c172-body' });
+  const tSkin = performance.now();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
@@ -332,6 +337,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   const body = toBodyFrame(fit, { lights: lightsDef, anchors });
 
   const model = {
+    timings: { geometry: Math.round(tPaint - tBuild), paint: Math.round(tPainted - tPaint), textures: Math.round(tTex - tPainted), skin: Math.round(tSkin - tTex) },
     id: 'c172',
     group,
     body: mesh,

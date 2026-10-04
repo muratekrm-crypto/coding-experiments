@@ -194,7 +194,7 @@ vec3 treeSway(vec3 p, float sway, float phase, float height) {
 }
 `;
 
-function createTreeMaterial(uniforms) {
+export function createTreeMaterial(uniforms) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   mat.name = 'city-trees';
   mat.onBeforeCompile = (shader) => {
@@ -237,7 +237,7 @@ vTint = iData.z;`,
  * round from above (a vertical cylindrical billboard would collapse to a line from an aircraft).
  * The crown silhouette and a sphere normal are procedural, lit by the scene lights like the 3D trees.
  */
-function createImpostorMaterial(uniforms) {
+export function createImpostorMaterial(uniforms) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, alphaTest: 0.5 });
   mat.name = 'city-tree-impostors';
   const crown = SPECIES_INFO.map((s) => new THREE.Vector3(...s.crown));

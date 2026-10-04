@@ -18,6 +18,7 @@ import { createAtc, fallbackRunways } from './atc.js';
 import { createSpeech } from './speech.js';
 import { referenceDistance, dopplerFactor, clamp } from './curves.js';
 import { trafficKind } from './voices/traffic.js';
+import { pregenerate } from './buffers.js';
 import { FT, FPM, KT, NM, headingFromDir } from '../core/geo.js';
 import { getSpawn } from '../world/airports/spawns.js';
 
@@ -50,6 +51,7 @@ export function trafficPower(a, climbRate = 0) {
   }
 }
 const TRAFFIC_RANGE = 3500; // m: AI aircraft closer than this to the camera get a fly-by voice
+const NO_TRAFFIC = Object.freeze([]);
 
 /**
  * The audio system. Normally created by init(ctx); the sandbox and the offline checks construct it
@@ -105,6 +107,9 @@ class AudioSystem {
     this._rpos = { x: 0, y: 0, z: 0 };
     this._rfwd = { x: 0, y: 0, z: -1 };
     this._ground = { height: 0, type: 'ground', friction: 0.8 };
+    this._gpwsIn = { aglFt: 0, vsFpm: 0, gearDown: true, onGround: true, rollDeg: 0, iasKt: 0, crashed: false, terrainAhead: null };
+    this._atcIn = { x: 0, z: 0, altFt: 0, aglFt: 0, vsFpm: 0, iasKt: 0, gsKt: 0, heading: 0, track: 0, onGround: true, crashed: false, gearDown: true, groundType: 'runway' };
+    this._atcOpts = { busy: false, visible: (a) => this._visible(a) };
 
     const self = this;
     this.api = {
@@ -352,7 +357,8 @@ class AudioSystem {
     if (mode !== this.lastMode || jumpDist > 30 + 2.5 * speed * Math.max(dt, 1 / 60)) v.jump = true;
     this.prevRel.copy(rel);
     this.lastMode = mode;
-    v.dRef = referenceDistance(this.ctx.aircraft?.config?.length ?? this.ctx.aircraftVisual?.info?.length ?? 10);
+    // louder sources stay at full volume further out: the Hornet's reference distance is doubled
+    v.dRef = referenceDistance(this.ctx.aircraft?.config?.length ?? this.ctx.aircraftVisual?.info?.length ?? 10) * (this.frame.type === 'fighter' ? 2 : 1);
   }
 
   /** Nearest AI aircraft around the camera → up to 3 fly-by voices with doppler. */
@@ -396,14 +402,18 @@ class AudioSystem {
       const dy = (a.y ?? 0) - cam.y;
       const dz = a.z - cam.z;
       const d = Math.max(1, Math.hypot(dx, dy, dz));
-      const prev = this.trafficPrev.get(a);
-      let vr = 0;
-      let climb = 0;
-      if (prev && dt > 0) {
-        vr = prev.vr + ((d - prev.d) / dt - prev.vr) * Math.min(1, dt / 0.3);
-        climb = prev.climb + (((a.y ?? 0) - prev.y) / dt - prev.climb) * Math.min(1, dt / 1);
+      let prev = this.trafficPrev.get(a);
+      if (!prev) {
+        prev = { d, vr: 0, y: a.y ?? 0, climb: 0 };
+        this.trafficPrev.set(a, prev);
+      } else if (dt > 0) {
+        prev.vr += ((d - prev.d) / dt - prev.vr) * Math.min(1, dt / 0.3);
+        prev.climb += (((a.y ?? 0) - prev.y) / dt - prev.climb) * Math.min(1, dt / 1);
+        prev.d = d;
+        prev.y = a.y ?? 0;
       }
-      this.trafficPrev.set(a, { d, vr, y: a.y ?? 0, climb });
+      const vr = prev.vr;
+      const climb = prev.climb;
       this._tmp.set(dx, dy, dz).applyQuaternion(this._camQi);
       t.active = true;
       t.kind = trafficKind(a.type);
@@ -447,21 +457,19 @@ class AudioSystem {
     const sp = this.speech;
     if (!sp?.available || this.ctx.settings?.callouts === false) return;
     const f = this.frame;
-    // GPWS
-    const msgs = this.gpws.update(
-      {
-        aglFt: (state.altitudeAGL ?? 0) / FT,
-        vsFpm: (state.verticalSpeed ?? 0) / FPM,
-        gearDown: f.gearPos > 0.9,
-        onGround: f.onGround,
-        rollDeg: state.roll ?? 0,
-        iasKt: f.ias / KT,
-        crashed: f.crashed,
-        terrainAhead: f.type === 'piston' ? null : this._lookAhead(state, dt),
-      },
-      dt,
-    );
-    for (const m of msgs) {
+    // GPWS (input object reused every frame)
+    const g = this._gpwsIn;
+    g.aglFt = (state.altitudeAGL ?? 0) / FT;
+    g.vsFpm = (state.verticalSpeed ?? 0) / FPM;
+    g.gearDown = f.gearPos > 0.9;
+    g.onGround = f.onGround;
+    g.rollDeg = state.roll ?? 0;
+    g.iasKt = f.ias / KT;
+    g.crashed = f.crashed;
+    g.terrainAhead = f.type === 'piston' ? null : this._lookAhead(state, dt);
+    const msgs = this.gpws.update(g, dt);
+    for (let i = 0; i < msgs.length; i++) {
+      const m = msgs[i];
       const item = { lines: [{ role: 'gpws', text: m.text, voiceKey: 'gpws' }], priority: m.priority, interrupt: true, kind: m.kind };
       if (m.whoop) {
         this.engine.play('whoop');
@@ -474,31 +482,27 @@ class AudioSystem {
         this.delayed.splice(i, 1);
       }
     }
-    // ATC
+    // ATC (input/options objects reused every frame)
     const v = state.velocity;
-    const track = v && Math.hypot(v.x, v.z) > 3 ? headingFromDir(v.x, v.z) : state.heading ?? 0;
     const p = state.position;
-    const exchanges = this.atc.update(
-      {
-        x: p?.x ?? 0,
-        z: p?.z ?? 0,
-        altFt: (state.altitudeMSL ?? p?.y ?? 0) / FT,
-        aglFt: (state.altitudeAGL ?? 0) / FT,
-        vsFpm: (state.verticalSpeed ?? 0) / FPM,
-        iasKt: f.ias / KT,
-        gsKt: f.groundSpeed / KT,
-        heading: state.heading ?? 0,
-        track,
-        onGround: f.onGround,
-        crashed: f.crashed,
-        gearDown: f.gearPos > 0.9,
-        groundType: f.groundType,
-      },
-      this.ctx.settings?.traffic === false ? [] : this.ctx.ambient?.aircraft ?? [],
-      dt,
-      { busy: sp.busy, visible: (a) => this._visible(a) },
-    );
-    for (const e of exchanges) sp.enqueue(e);
+    const a = this._atcIn;
+    a.x = p?.x ?? 0;
+    a.z = p?.z ?? 0;
+    a.altFt = (state.altitudeMSL ?? p?.y ?? 0) / FT;
+    a.aglFt = g.aglFt;
+    a.vsFpm = g.vsFpm;
+    a.iasKt = g.iasKt;
+    a.gsKt = f.groundSpeed / KT;
+    a.heading = state.heading ?? 0;
+    a.track = v && Math.hypot(v.x, v.z) > 3 ? headingFromDir(v.x, v.z) : a.heading;
+    a.onGround = f.onGround;
+    a.crashed = f.crashed;
+    a.gearDown = g.gearDown;
+    a.groundType = f.groundType;
+    this._atcOpts.busy = sp.busy;
+    const traffic = this.ctx.settings?.traffic === false ? NO_TRAFFIC : this.ctx.ambient?.aircraft ?? NO_TRAFFIC;
+    const exchanges = this.atc.update(a, traffic, dt, this._atcOpts);
+    for (let i = 0; i < exchanges.length; i++) sp.enqueue(exchanges[i]);
   }
 
   /** AI aircraft the player could plausibly see: within 18 km and in front of the camera (or close). */
@@ -601,6 +605,8 @@ class AudioSystem {
 
 /** @param {object} ctx engine context */
 export async function init(ctx) {
+  // synthesize the source material in a worker now, so the first gesture costs no frame time
+  pregenerate();
   const sys = new AudioSystem(ctx);
   ctx.audio = sys.api;
   ctx.bus.emit('loading:progress', { label: 'Audio', fraction: 1 });

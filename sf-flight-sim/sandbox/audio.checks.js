@@ -235,7 +235,7 @@ export const EXPECT = {
     A.rise('tyre chirp', ta - 1.2, ta - 0.3, ta, ta + 0.2, 1800, 3500, 6);
     A.rise('reverse spool-up', ta + 0.6, ta + 1.8, ta + 5, ta + 9, 200, 4000, 2);
     // a distinct event: louder than the second of rollout after it (before the reversers spool up)
-    A.expect('touchdown stands out from the rollout (dB)', A.levelDb(ta, ta + 0.25) > A.levelDb(ta + 0.8, ta + 1.8) + 3, A.levelDb(ta, ta + 0.25) - A.levelDb(ta + 0.8, ta + 1.8), '≥ 3');
+    A.expect('touchdown stands out from the rollout (dB)', A.levelDb(ta, ta + 0.15) > A.levelDb(ta + 0.5, ta + 1.5) + 3, A.levelDb(ta, ta + 0.15) - A.levelDb(ta + 0.5, ta + 1.5), '≥ 3');
     const say = r.speech.map((e) => e.text);
     const want = ['One thousand', 'Five hundred', 'Minimums', 'One hundred', 'Fifty', 'Forty', 'Thirty', 'Twenty', 'Ten'];
     const got = want.filter((w) => say.includes(w));

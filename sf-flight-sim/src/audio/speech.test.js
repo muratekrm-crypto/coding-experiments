@@ -106,6 +106,23 @@ describe('speech queue', () => {
     expect(sp.stats().dropped).toBeGreaterThan(0);
   });
 
+  it('a later callout never evicts a queued warning', () => {
+    const { sp, synth, advance } = setup();
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Sink rate. Sink rate.' }], priority: 80, interrupt: true });
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Pull up' }], priority: 100, interrupt: false }); // queued behind
+    synth.current = null; // keep "Sink rate" logically current (no finish yet)
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Fifty' }], priority: 30, interrupt: true });
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Forty' }], priority: 30, interrupt: true });
+    expect(sp.stats().queue).toBe(2); // "Pull up" + the latest callout
+    synth.current = synth.spoken.at(-1);
+    synth.finish();
+    advance(0.1);
+    expect(synth.spoken.at(-1).text).toBe('Pull up');
+    synth.finish();
+    advance(0.1);
+    expect(synth.spoken.at(-1).text).toBe('Forty');
+  });
+
   it('recovers when the browser never fires onend (watchdog)', () => {
     const { sp, synth, radio, advance } = setup();
     sp.say('Stuck transmission.', { role: 'approach' });

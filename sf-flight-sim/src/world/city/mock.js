@@ -117,7 +117,7 @@ export function mockLandcover({ centerX = -1583 - 2200, centerZ = -18699 + 600 }
       out.water = 0;
       out.tree = d < 900 ? 0.8 : 0.05;
       out.built = d < 900 ? 0.1 : 0.7;
-      out.park = d < 1000 ? 0.8 : 0;
+      out.grass = d < 1000 ? 0.8 : 0;
       return out;
     },
   };

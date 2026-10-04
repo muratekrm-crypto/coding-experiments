@@ -77,49 +77,48 @@ export function buzzsawAmount(n1, profile) {
 
 /**
  * Piston engine levels. rpm = fraction of 2700, power = throttle/manifold-pressure proxy 0..1.
- * Returns linear gains (pre-mix) and the brightness cutoff.
+ * Returns linear gains (pre-mix) and the brightness cutoff, written into `out` (no allocation in
+ * the per-frame path; tests can omit it).
  */
-export function pistonLevels(rpm, power) {
+export function pistonLevels(rpm, power, out = {}) {
   const running = smoothstep(0.06, 0.2, rpm); // below ~160 rpm the engine is stopped
   const p = clamp(power);
   const r = clamp(rpm, 0, 1.15);
-  return {
-    running,
-    body: running * (0.22 + 0.45 * r + 0.4 * Math.pow(p, 0.8)),
-    rasp: running * (0.08 + 0.5 * Math.pow(p, 1.1) * (0.4 + 0.6 * r)),
-    prop: running * (0.05 + 0.55 * Math.pow(r, 2.6)),
-    chop: running * (0.06 + 0.32 * Math.pow(r, 1.8)),
-    mech: running * (0.04 + 0.07 * r),
-    toneCutoff: 520 + 2900 * Math.pow(r, 1.5) + 900 * p,
-    propCutoff: 260 + 4200 * Math.pow(r, 3),
-    drive: 1.1 + 1.6 * p, // waveshaper drive: more grit under load
-    idleMix: smoothstep(0.58, 0.36, r), // crossfade lumpy-idle cycle buffer ↔ power buffer
-  };
+  out.running = running;
+  out.body = running * (0.22 + 0.45 * r + 0.4 * Math.pow(p, 0.8));
+  out.rasp = running * (0.08 + 0.5 * Math.pow(p, 1.1) * (0.4 + 0.6 * r));
+  out.prop = running * (0.05 + 0.55 * Math.pow(r, 2.6));
+  out.chop = running * (0.06 + 0.32 * Math.pow(r, 1.8));
+  out.mech = running * (0.04 + 0.07 * r);
+  out.toneCutoff = 520 + 2900 * Math.pow(r, 1.5) + 900 * p;
+  out.propCutoff = 260 + 4200 * Math.pow(r, 3);
+  out.drive = 1.1 + 1.6 * p; // waveshaper drive: more grit under load
+  out.idleMix = smoothstep(0.58, 0.36, r); // crossfade lumpy-idle cycle buffer ↔ power buffer
+  return out;
 }
 
 /**
- * Jet engine levels from N1 (0..1), normalised thrust (0..~1.6) and afterburner (0..1).
- * fan/buzz/whine are tonal, roar/hiss broadband, ab* only for fighter profiles.
+ * Jet engine levels from N1 (0..1), normalised thrust (0..~1.7) and afterburner (0..1).
+ * fan/buzz/whine are tonal, roar/hiss broadband, ab* only for fighter profiles. Written into `out`.
  */
-export function jetLevels(n1, thrustNorm, ab, profile) {
+export function jetLevels(n1, thrustNorm, ab, profile, out = {}) {
   const running = smoothstep(0.04, 0.16, n1);
   const r = clamp(n1, 0, 1.1);
   const t = clamp(thrustNorm, 0, 1.6);
   const power = clamp(Math.max(t, Math.pow(r, 3)), 0, 1.6);
   const abA = profile.afterburner ? clamp(ab) : 0;
-  return {
-    running,
-    fan: running * (0.08 + 0.32 * smoothstep(0.15, 0.75, r)) * (profile.afterburner ? 0.55 : 1),
-    // MPT lines comparable to the blade-pass tone in the forward arc (CFM56 take-off spectra)
-    buzz: running * buzzsawAmount(r, profile) * (profile.afterburner ? 1.2 : 2.2),
-    whine: running * (0.07 + 0.06 * smoothstep(0.2, 0.7, r)),
-    roar: running * (0.05 + 0.75 * Math.pow(power, 1.6)),
-    roarCutoff: 260 + 2600 * Math.pow(Math.min(power, 1.2), 1.2) + 1200 * abA,
-    hiss: running * (0.02 + 0.2 * Math.pow(r, 2.2)) * (profile.afterburner ? 1.6 : 1),
-    rumbleDepth: 0.15 + 0.25 * power,
-    abRumble: abA * (0.6 + 0.4 * abA),
-    abCrackle: abA,
-  };
+  out.running = running;
+  out.fan = running * (0.08 + 0.32 * smoothstep(0.15, 0.75, r)) * (profile.afterburner ? 0.55 : 1);
+  // MPT lines comparable to the blade-pass tone in the forward arc (CFM56 take-off spectra)
+  out.buzz = running * buzzsawAmount(r, profile) * (profile.afterburner ? 1.2 : 2.2);
+  out.whine = running * (0.07 + 0.06 * smoothstep(0.2, 0.7, r));
+  out.roar = running * (0.05 + 0.75 * Math.pow(power, 1.6));
+  out.roarCutoff = 260 + 2600 * Math.pow(Math.min(power, 1.2), 1.2) + 1200 * abA;
+  out.hiss = running * (0.02 + 0.2 * Math.pow(r, 2.2)) * (profile.afterburner ? 1.6 : 1);
+  out.rumbleDepth = 0.15 + 0.25 * power;
+  out.abRumble = abA * (0.6 + 0.4 * abA);
+  out.abCrackle = abA;
+  return out;
 }
 
 // --- airframe / environment -------------------------------------------------------------------
@@ -159,20 +158,20 @@ const GROUND_PROFILES = {
 
 /**
  * Rolling noise by ground type: tyre hum (paved), rough rumble (grass/dirt), water spray.
- * joint = spacing (m) of expansion joints / centreline lights that produce rhythmic thumps (0 = none).
+ * joint = spacing (m) of expansion joints / centreline lights that produce rhythmic thumps (0 = none),
+ * bumpy = unpaved (random bumps). Written into `out`.
  */
-export function rollingLevels(groundSpeed, groundType) {
+export function rollingLevels(groundSpeed, groundType, out = {}) {
   const g = GROUND_PROFILES[groundType] ?? GROUND_PROFILES.ground;
   const v = Math.max(0, groundSpeed);
   const s = smoothstep(0.3, 4, v) * clamp(Math.pow(v / 45, 0.9), 0, 1.3);
-  return {
-    hum: s * g.hum,
-    humHz: 90 + 4.2 * Math.min(v, 90),
-    rough: s * g.rough * (0.6 + 0.4 * clamp(v / 30)),
-    water: s * g.water,
-    joint: g.joint,
-    bumpy: g.rough >= 0.5, // unpaved: random bumps
-  };
+  out.hum = s * g.hum;
+  out.humHz = 90 + 4.2 * Math.min(v, 90);
+  out.rough = s * g.rough * (0.6 + 0.4 * clamp(v / 30));
+  out.water = s * g.water;
+  out.joint = g.joint;
+  out.bumpy = g.rough >= 0.5;
+  return out;
 }
 
 /**
@@ -220,13 +219,16 @@ export function dopplerFactor(radialVelocity, c = SPEED_OF_SOUND) {
 }
 
 /**
- * Mix of the player aircraft by type, cockpit (interior) vs. external views. engine/wind are gains,
- * lp = interior hull muffling low-pass (Hz).
+ * Mix of the player aircraft by type, cockpit (interior) vs. external views. engine/wind/ground are
+ * gains, lp = interior hull muffling low-pass (Hz), tone = interior weight of the engine tones.
  */
 export const INTERIOR_MIX = Object.freeze({
-  piston: Object.freeze({ engine: 0.95, wind: 0.42, ground: 0.8, lp: 1500 }),
-  turbofan: Object.freeze({ engine: 0.32, wind: 0.95, ground: 0.6, lp: 900 }),
-  fighter: Object.freeze({ engine: 0.5, wind: 0.7, ground: 0.6, lp: 1300 }),
+  // C172: the engine dominates the cabin; 737: airflow over the windshield dominates, engines far
+  // behind; Hornet: loud engines right behind the seat
+  // tone = weight of the engines' tonal parts (fan/prop/buzzsaw) inside, relative to their roar
+  piston: Object.freeze({ engine: 0.95, wind: 0.42, ground: 0.8, lp: 1500, tone: 1 }),
+  turbofan: Object.freeze({ engine: 0.3, wind: 1.4, ground: 0.6, lp: 1500, tone: 0.4 }),
+  fighter: Object.freeze({ engine: 0.45, wind: 1.0, ground: 0.6, lp: 1600, tone: 0.7 }),
 });
 
 /** Reference distance (m) for the player aircraft's attenuation, scaled by its size. */

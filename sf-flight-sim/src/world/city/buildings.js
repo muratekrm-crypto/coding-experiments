@@ -434,15 +434,18 @@ export function createAviationLights(ctx) {
       attribute float aPhase;
       uniform float uTime; uniform float uNight; uniform float uScale;
       varying float vI;
+      varying float vPx;
       void main() {
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         float d = max(-mvPosition.z, 1.0);
+        // obstruction lights flash ~0.75 Hz (on 45 %), staggered per light
         float blink = step(0.55, fract(uTime * 0.75 + aPhase));
-        float px = 7.0 * uScale / d;
-        vI = blink * mix(0.0, 1.0, uNight) * clamp(px / 1.8, 0.35, 1.0);
-        gl_PointSize = clamp(px, 2.0, 7.0);
+        float px = 6.0 * uScale / d;
+        vI = blink * uNight;
+        gl_PointSize = clamp(px, 2.5, 7.0);
         if (vI <= 0.001) gl_PointSize = 0.0;
+        vPx = gl_PointSize;
         #include <logdepthbuf_vertex>
         #include <fog_vertex>
       }`,
@@ -451,13 +454,14 @@ export function createAviationLights(ctx) {
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       varying float vI;
+      varying float vPx;
       void main() {
         #include <logdepthbuf_fragment>
-        vec2 c = gl_PointCoord * 2.0 - 1.0;
-        float r2 = dot(c, c);
-        if (r2 > 1.0) discard;
-        float a = exp(-r2 * 5.0);
-        gl_FragColor = vec4(vec3(1.0, 0.08, 0.04) * a * vI * 3.0, 1.0);
+        float rpx = length(gl_PointCoord - 0.5) * vPx;   // falloff in pixels
+        if (rpx > 0.5 * vPx) discard;
+        float s = max(0.8, 0.22 * vPx);
+        float a = exp(-rpx * rpx / (s * s)) + 0.25 * exp(-rpx * rpx / (4.0 * s * s));
+        gl_FragColor = vec4(vec3(1.0, 0.06, 0.03) * a * vI * 2.4, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #ifdef ENV_FOG_PARS
