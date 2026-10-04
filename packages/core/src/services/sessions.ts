@@ -280,6 +280,33 @@ export class SessionValidator {
     this.cache.clear();
   }
 
+  /**
+   * Checks that a session (identified without an access token — WebSocket tickets,
+   * periodic re-validation of long-lived sockets) is still live. Bypasses the cache.
+   */
+  async checkSession(userId: string, sessionId: string): Promise<boolean> {
+    const session = await this.deps.db.session.findUnique({
+      where: { id: sessionId },
+      select: {
+        userId: true,
+        revokedAt: true,
+        expiresAt: true,
+        lastSeenAt: true,
+        user: { select: { deactivatedAt: true } },
+      },
+    });
+    const now = this.deps.now();
+    const live =
+      !!session &&
+      session.userId === userId &&
+      !session.revokedAt &&
+      !session.user.deactivatedAt &&
+      session.expiresAt > now &&
+      !idleExpired(this.deps, session.lastSeenAt, now);
+    if (!live) this.cache.delete(sessionId);
+    return live;
+  }
+
   /** Verifies the token and that its session is still live. Returns ids or throws 401. */
   async validate(accessToken: string): Promise<{ userId: string; sessionId: string }> {
     const result = verifyAccessToken(

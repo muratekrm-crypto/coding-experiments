@@ -586,7 +586,14 @@ export async function updateDocument(
         'document.updated',
         ctx.orgId,
         ctx.actor.userId,
-        { documentId: id, fields: Object.keys(meta), title: input.title, icon: input.icon },
+        // spaceId lets the realtime gateway deliver this only to readers of the space.
+        {
+          documentId: id,
+          spaceId: doc.spaceId,
+          fields: Object.keys(meta),
+          title: input.title,
+          icon: input.icon,
+        },
         deps.now(),
       );
       uow.afterCommit(() =>
@@ -725,17 +732,29 @@ export async function moveDocument(
         spaceId: { from: doc.spaceId, to: targetSpaceId },
       },
     });
-    const event = realtimeEvent(
-      'document.tree_changed',
-      ctx.orgId,
-      ctx.actor.userId,
-      { spaceId: targetSpaceId, documentId: id },
-      deps.now(),
-    );
-    uow.afterCommit(() => deps.realtime.publish(`org:${ctx.orgId}`, event));
+    // Readers of each affected space are told separately (someone may see only one).
+    for (const spaceId of new Set([doc.spaceId, targetSpaceId])) {
+      const event = realtimeEvent(
+        'document.tree_changed',
+        ctx.orgId,
+        ctx.actor.userId,
+        { spaceId, documentId: id },
+        deps.now(),
+      );
+      uow.afterCommit(() => deps.realtime.publish(`org:${ctx.orgId}`, event));
+    }
   });
-  if (targetSpaceId !== doc.spaceId)
-    deps.search.reindexOrganization(ctx.orgId).catch(() => undefined);
+  if (targetSpaceId !== doc.spaceId) {
+    // The search index stores each page's space for access filtering: re-index the subtree.
+    const moved = await subtreeIds(deps.db, id);
+    for (const docId of moved) {
+      await deps.search
+        .indexEntity(ctx.orgId, 'DOCUMENT', docId)
+        .catch((err: unknown) =>
+          deps.logger.warn({ err, docId }, 'search reindex after move failed'),
+        );
+    }
+  }
   return getDocument(deps, ctx, id);
 }
 

@@ -15,6 +15,7 @@ export * as databases from './databases.js';
 export * as docs from './docs.js';
 export * as integrations from './integrations.js';
 export * as invitations from './invitations.js';
+export * as issueCommon from './issues/common.js';
 export * as issueQueries from './issues/queries.js';
 export * as issueRelations from './issues/relations.js';
 export * as issues from './issues/mutations.js';

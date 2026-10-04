@@ -1,4 +1,4 @@
-import { isUniqueViolation, type Tx } from '@nexus/db';
+import { isUniqueViolation, type Prisma, type Tx } from '@nexus/db';
 import type { AssignableRole, Locale } from '@nexus/shared';
 import type { InvitationDto, InvitationPreview } from '@nexus/shared/schemas';
 import { assertCan, canDo, teamAttrs, TEAM_ATTR_SELECT } from '../authz.js';
@@ -360,6 +360,21 @@ export async function previewInvitation(deps: CoreDeps, token: string): Promise<
  * Accepts an invitation inside an existing transaction. The invitation's email must
  * match the account's email: possession of the link alone is not enough to join.
  */
+const ACCEPT_SELECT = {
+  id: true,
+  organizationId: true,
+  email: true,
+  role: true,
+  status: true,
+  expiresAt: true,
+  teamIds: true,
+  invitedById: true,
+  organization: { select: { slug: true, deletedAt: true } },
+} as const;
+
+type AcceptableInvitation = Prisma.InvitationGetPayload<{ select: typeof ACCEPT_SELECT }>;
+
+/** Accepts an invitation by the emailed token (the token proves receipt of the email). */
 export async function acceptInvitationForUser(
   deps: CoreDeps,
   tx: Tx,
@@ -367,21 +382,21 @@ export async function acceptInvitationForUser(
   user: { userId: string; email: string },
   actor: Actor,
 ): Promise<{ orgId: string; orgSlug: string }> {
-  const now = deps.now();
   const inv = await tx.invitation.findUnique({
     where: { tokenHash: sha256Hex(token) },
-    select: {
-      id: true,
-      organizationId: true,
-      email: true,
-      role: true,
-      status: true,
-      expiresAt: true,
-      teamIds: true,
-      invitedById: true,
-      organization: { select: { slug: true, deletedAt: true } },
-    },
+    select: ACCEPT_SELECT,
   });
+  return acceptLoadedInvitation(deps, tx, inv, user, actor);
+}
+
+async function acceptLoadedInvitation(
+  deps: CoreDeps,
+  tx: Tx,
+  inv: AcceptableInvitation | null,
+  user: { userId: string; email: string },
+  actor: Actor,
+): Promise<{ orgId: string; orgSlug: string }> {
+  const now = deps.now();
   if (!inv || inv.status !== 'PENDING' || inv.expiresAt <= now || inv.organization.deletedAt)
     throw new GoneError('This invitation is invalid, expired, or was revoked');
   if (inv.email !== user.email.toLowerCase())
@@ -399,7 +414,6 @@ export async function acceptInvitationForUser(
     where: { organizationId_userId: { organizationId: inv.organizationId, userId: user.userId } },
     select: { id: true },
   });
-  let membershipId = existing?.id;
   if (!existing) {
     const m = await tx.membership.create({
       data: {
@@ -410,7 +424,6 @@ export async function acceptInvitationForUser(
       },
       select: { id: true },
     });
-    membershipId = m.id;
     const teams = await tx.team.findMany({
       where: { organizationId: inv.organizationId, id: { in: inv.teamIds }, archivedAt: null },
       select: { id: true },
@@ -444,6 +457,7 @@ export async function acceptInvitationForUser(
         });
       }
     }
+    // The outbox event also drives search indexing of the new member (after commit).
     await recordEvent(tx, inv.organizationId, actor, {
       type: 'member.added',
       entityType: 'member',
@@ -459,19 +473,39 @@ export async function acceptInvitationForUser(
     targetId: inv.id,
     metadata: { role: inv.role, alreadyMember: Boolean(existing) },
   });
-  if (membershipId) {
-    const id = membershipId;
-    const orgId = inv.organizationId;
-    deps.queues
-      .enqueue(
-        'search-index',
-        'index',
-        { orgId, entityType: 'MEMBER', entityId: id },
-        { jobId: `member-${id}` },
-      )
-      .catch(() => undefined);
-  }
   return { orgId: inv.organizationId, orgSlug: inv.organization.slug };
+}
+
+/**
+ * Accepts a pending invitation from inside the app (no emailed token). Allowed only for
+ * a signed-in user whose *verified* email is the invited address.
+ */
+export async function acceptInvitationById(
+  deps: CoreDeps,
+  invitationId: string,
+  actor: Actor,
+): Promise<{ orgId: string; orgSlug: string }> {
+  if (!actor.userId) throw new ForbiddenError('Sign in to accept this invitation');
+  const userId = actor.userId;
+  const user = await deps.db.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { email: true, emailVerifiedAt: true },
+  });
+  if (!user.emailVerifiedAt)
+    throw new ForbiddenError('Verify your email address to accept invitations', {
+      reason: 'invitation.email_unverified',
+    });
+  const result = await transact(deps.db, async (tx) => {
+    const inv = await tx.invitation.findFirst({
+      where: { id: invitationId, email: user.email },
+      select: ACCEPT_SELECT,
+    });
+    // Someone else's invitation is indistinguishable from a missing one.
+    if (!inv) throw new NotFoundError('Invitation');
+    return acceptLoadedInvitation(deps, tx, inv, { userId, email: user.email }, actor);
+  });
+  await deps.realtime.control({ type: 'authz.changed', orgId: result.orgId, userIds: [userId] });
+  return result;
 }
 
 export async function acceptInvitation(

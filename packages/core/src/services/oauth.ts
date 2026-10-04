@@ -283,9 +283,9 @@ export async function completeOAuth(
   deps: CoreDeps,
   providerId: string,
   input: {
-    code: string | undefined;
-    state: string | undefined;
-    stateCookie: string | undefined;
+    code?: string | undefined;
+    state?: string | undefined;
+    stateCookie?: string | undefined;
     error?: string | undefined;
   },
   meta: ClientMeta,
