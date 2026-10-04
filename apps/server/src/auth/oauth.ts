@@ -6,7 +6,7 @@ import { recordAudit, type RequestMeta } from '../events/audit';
 import { AuthenticationError, NotFoundError, ValidationError } from '../lib/errors';
 import { randomToken } from '../lib/crypto';
 import { createSession, type IssuedTokens } from './sessions';
-import type { UserRow } from './service';
+import { claimUnverifiedAccount, type UserRow } from './service';
 
 /**
  * OAuth 2.0 / OIDC provider abstraction (authorization code + PKCE).
@@ -250,7 +250,10 @@ export function safeRedirectPath(value: string | undefined | null): string {
   try {
     const u = new URL(value, 'https://nexus.invalid');
     if (u.origin !== 'https://nexus.invalid') return '/';
-    return u.pathname + u.search + u.hash;
+    const path = u.pathname + u.search + u.hash;
+    // Dot segments normalize "/..//evil.example" into the protocol-relative "//evil.example",
+    // which a later `new URL(path, APP_URL)` would resolve to another host: check the result too.
+    return path.startsWith('//') || path.startsWith('/\\') ? '/' : path;
   } catch {
     return '/';
   }
@@ -349,6 +352,10 @@ export async function completeOAuth(
             emailVerifiedAt: now,
           })
           .returning();
+      } else {
+        // Linking to an account nobody ever verified: the provider has just proven who owns
+        // the address, so a password / sessions set up by the registrant are discarded.
+        user = await claimUnverifiedAccount(ctx, tx, user, 'oauth', meta);
       }
       await tx.insert(schema.userIdentities).values({
         userId: user!.id,

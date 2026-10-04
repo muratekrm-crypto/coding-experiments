@@ -226,6 +226,8 @@ type Issue {
   """e.g. ENG-42"""
   identifier: String!
   labels: [Label!]!
+
+  """Null when unset or when the viewer cannot read its project."""
   milestone: Milestone
   number: Int!
 

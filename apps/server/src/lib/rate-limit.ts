@@ -132,6 +132,8 @@ export const RATE_LIMITS = {
   emailLinkIp: { name: 'auth:email-link:ip', limit: 20, windowMs: HOUR },
   tokenVerifyIp: { name: 'auth:token-verify:ip', limit: 30, windowMs: 15 * MIN },
   passwordChangeUser: { name: 'auth:password-change:user', limit: 5, windowMs: 15 * MIN },
+  /** Re-authentication with the current password for sensitive org actions (ownership transfer). */
+  passwordConfirmUser: { name: 'auth:password-confirm:user', limit: 10, windowMs: 15 * MIN },
   inviteOrg: { name: 'org:invite', limit: 50, windowMs: HOUR },
   inviteAcceptIp: { name: 'org:invite-accept:ip', limit: 30, windowMs: 15 * MIN },
   search: { name: 'search:user', limit: 60, windowMs: MIN },

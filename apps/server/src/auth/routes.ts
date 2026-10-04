@@ -414,8 +414,11 @@ export const authRoutes: AnyRoute[] = [
         );
         setAuthCookies(reply, ctx.env, tokens);
         reply.clearCookie(OAUTH_BINDING_COOKIE, { path: '/api/v1/auth/oauth' });
+        const appOrigin = new URL(ctx.env.APP_URL).origin;
+        const target = new URL(safeRedirectPath(redirectTo), ctx.env.APP_URL);
+        // Defense in depth: never leave the app's origin, whatever the stored path resolves to.
         return reply.redirect(
-          new URL(safeRedirectPath(redirectTo), ctx.env.APP_URL).toString(),
+          target.origin === appOrigin ? target.toString() : `${appOrigin}/`,
           302,
         );
       } catch (err) {

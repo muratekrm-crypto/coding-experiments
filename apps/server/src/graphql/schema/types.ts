@@ -548,8 +548,16 @@ export const IssueType: ObjectType<IssueRow> = new GraphQLObjectType<IssueRow, G
         (i, _a, c) => (i.projectId ? loadersOf(c, i).project.load(i.projectId) : null),
         { description: 'Null when unset or when the viewer cannot read the project.' },
       ),
-      milestone: f.nullableObject(MilestoneType, (i, _a, c) =>
-        i.milestoneId ? loadersOf(c, i).milestone.load(i.milestoneId) : null,
+      milestone: f.nullableObject(
+        MilestoneType,
+        async (i, _a, c) => {
+          if (!i.milestoneId) return null;
+          const loaders = loadersOf(c, i);
+          const milestone = await loaders.milestone.load(i.milestoneId);
+          // A milestone is visible only through its (readable) project.
+          return milestone && (await loaders.project.load(milestone.projectId)) ? milestone : null;
+        },
+        { description: 'Null when unset or when the viewer cannot read its project.' },
       ),
       parent: f.nullableObject(
         IssueType,

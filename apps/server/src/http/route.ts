@@ -170,6 +170,8 @@ export function actorOf(principal: Principal): EventActor {
     : { type: 'user', id: principal.userId };
 }
 
+const READ_METHODS: ReadonlySet<HttpMethod> = new Set(['GET']);
+
 function successStatus(response: ResponseMap): number {
   for (const s of [200, 201, 202, 204] as const) if (response[s]) return s;
   return 204;
@@ -243,6 +245,15 @@ export function registerRoute(app: FastifyInstance, ctx: AppContext, spec: AnyRo
       }
       if (spec.auth === 'required')
         (args as AuthedArgs<unknown, unknown, unknown>).actor = actorOf(principal!);
+      // Backstop for writes the policy treats as self-service (leave, watch, favorite, mark
+      // read): they authorize with `read`, so a read-only key would otherwise pass. A key needs
+      // at least one write scope for any state-changing request.
+      if (
+        principal?.apiKey &&
+        !READ_METHODS.has(spec.method) &&
+        principal.apiKey.scopes.every((s) => s === 'read')
+      )
+        throw new ForbiddenError('The API key does not have the required scope');
 
       for (const rl of spec.rateLimit ?? []) await applyRateLimit(ctx, rl, args, orgId);
 

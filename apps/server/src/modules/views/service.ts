@@ -285,8 +285,9 @@ export async function updateView(
 ): Promise<SavedView> {
   return inTransaction(ctx, async (tx, hooks) => {
     const current = await lockView(tx, org, viewId);
-    authorize(org, 'update', resourceOf(current, org), 'Saved view');
+    // Scope first: a view of a team / project the caller cannot read is a 404, never a 403.
     await assertScopeVisible(tx, org, current);
+    authorize(org, 'update', resourceOf(current, org), 'Saved view');
     const teamId = input.teamId !== undefined ? input.teamId : current.teamId;
     const projectId = input.projectId !== undefined ? input.projectId : current.projectId;
     const config = input.config ?? configOf(current);
@@ -322,8 +323,8 @@ export async function deleteView(
 ): Promise<void> {
   await inTransaction(ctx, async (tx, hooks) => {
     const current = await lockView(tx, org, viewId);
-    authorize(org, 'delete', resourceOf(current, org), 'Saved view');
     await assertScopeVisible(tx, org, current);
+    authorize(org, 'delete', resourceOf(current, org), 'Saved view');
     await tx.delete(v).where(eq(v.id, current.id));
     hooks.afterCommit(() => publishChange(ctx, org, actor, current, 'view.deleted'));
   });

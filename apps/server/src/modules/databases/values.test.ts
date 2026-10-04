@@ -324,6 +324,31 @@ describe('helpers', () => {
     expect(parseStrictNumber('')).toBeNull();
   });
 
+  it('parseStrictNumber runs in linear time on hostile cells (security review SR-05)', () => {
+    // The former /\d+\.?\d*/ shape backtracked O(n²): ~0.2 s per 10 000-digit cell, and a
+    // property conversion parses every cell of the column on the API event loop.
+    const hostile = [
+      '1'.repeat(10_000) + 'x', // DATABASE_TEXT_MAX: the longest text cell
+      '9'.repeat(10_000) + '.e',
+      '-' + '7'.repeat(10_000) + 'e',
+    ];
+    const started = performance.now();
+    for (const s of hostile) expect(parseStrictNumber(s)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(50);
+  });
+
+  it('parseStrictNumber accepts exactly the plain decimal grammar', () => {
+    const reference = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/; // old, quadratic, same language
+    fc.assert(
+      fc.property(fc.stringMatching(/^[-+0-9.eE x]{0,12}$/), (s) => {
+        const t = s.trim();
+        const expected = reference.test(t) && Number.isFinite(Number(t));
+        expect(parseStrictNumber(s) !== null).toBe(expected);
+      }),
+      { numRuns: 2000 },
+    );
+  });
+
   it('displayText renders option names and skips unknown ids', () => {
     expect(displayText(prop('multi_select', OPTS), ['a', 'zzz'], new Map())).toBe('Alpha');
     expect(displayText(prop('select', OPTS), 'zzz', new Map())).toBeNull();

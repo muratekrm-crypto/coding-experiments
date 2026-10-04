@@ -319,6 +319,56 @@ export async function resetPassword(
   });
 }
 
+// ------------------------------------------------------------ unverified account claims
+
+/**
+ * Pre-account-takeover defense. An account whose email was never verified may have been
+ * registered by someone who does not own the address ("pre-hijacking": register victim@…
+ * with a password, wait for the real owner to sign in with a provider or a magic link).
+ * When ownership of the address is proven for the first time by a sign-in method other than
+ * the password, everything the unverified party could have set up is discarded before the
+ * account is used: the password, every existing session and the API keys it minted.
+ * Returns the (re-read) user row.
+ */
+export async function claimUnverifiedAccount(
+  ctx: Pick<AppContext, 'clock' | 'realtime'>,
+  tx: Executor,
+  user: UserRow,
+  via: 'oauth' | 'magic_link',
+  meta: RequestMeta,
+): Promise<UserRow> {
+  if (user.emailVerifiedAt !== null) return user;
+  const now = ctx.clock.now();
+  const [claimed] = await tx
+    .update(schema.users)
+    .set({ passwordHash: null, passwordChangedAt: now, emailVerifiedAt: now })
+    .where(and(eq(schema.users.id, user.id), isNull(schema.users.emailVerifiedAt)))
+    .returning();
+  if (!claimed) return getUser(tx, user.id); // verified concurrently: nothing to discard
+  const sessions = await revokeAllSessions(ctx, tx, user.id, 'unverified_account_claimed');
+  const keys = await tx
+    .update(schema.apiKeys)
+    .set({ revokedAt: now })
+    .where(and(eq(schema.apiKeys.createdById, user.id), isNull(schema.apiKeys.revokedAt)))
+    .returning({ id: schema.apiKeys.id });
+  await recordAudit(tx, {
+    organizationId: null,
+    actor: { type: 'user', id: user.id },
+    action: 'auth.unverified_account_claimed',
+    targetType: 'user',
+    targetId: user.id,
+    // (Key names avoid the redactor's sensitive words: these are counts, not secrets.)
+    metadata: {
+      via,
+      localLoginDisabled: user.passwordHash !== null,
+      devicesSignedOut: sessions,
+      keysRevoked: keys.length,
+    },
+    request: meta,
+  });
+  return claimed;
+}
+
 // ---------------------------------------------------------------------------- magic link
 
 export async function requestMagicLink(
@@ -370,12 +420,14 @@ export async function loginWithMagicLink(
     const now = ctx.clock.now();
     const row = await consumeVerificationToken(tx, token, 'magic_link', now);
     if (!row?.userId) throw new GoneError('This sign-in link is invalid or has expired');
-    const user = await getUser(tx, row.userId);
-    if (user.email.toLowerCase() !== row.email.toLowerCase())
+    const found = await getUser(tx, row.userId);
+    if (found.email.toLowerCase() !== row.email.toLowerCase())
       throw new GoneError('This sign-in link is no longer valid');
+    // First proof of mailbox ownership: discard what an unverified registrant may have set up.
+    const user = await claimUnverifiedAccount(ctx, tx, found, 'magic_link', meta);
     const [updated] = await tx
       .update(schema.users)
-      .set({ lastLoginAt: now, emailVerifiedAt: user.emailVerifiedAt ?? now })
+      .set({ lastLoginAt: now })
       .where(eq(schema.users.id, user.id))
       .returning();
     const tokens = await createSession(ctx, tx, user.id, rememberMe, meta);

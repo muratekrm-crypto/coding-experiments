@@ -289,9 +289,18 @@ export async function loadProject(
  * projects linked to at least one readable team.
  */
 export function readableProjectCondition(org: OrgContext, readableTeams: readonly string[]) {
-  if (org.role === 'owner' || org.role === 'admin') return sql`true`;
+  return readableProjectConditionFor(org.role, org.subject.userId, readableTeams);
+}
+
+/** `readableProjectCondition` for callers holding only the role and user id (issue DTOs). */
+export function readableProjectConditionFor(
+  role: OrgRole,
+  userId: string,
+  readableTeams: readonly string[],
+) {
+  if (role === 'owner' || role === 'admin') return sql`true`;
   const p = schema.projects;
-  const member = sql`EXISTS (SELECT 1 FROM ${schema.projectMembers} pm WHERE pm.project_id = ${p.id} AND pm.user_id = ${org.subject.userId})`;
+  const member = sql`EXISTS (SELECT 1 FROM ${schema.projectMembers} pm WHERE pm.project_id = ${p.id} AND pm.user_id = ${userId})`;
   const teamless = sql`NOT EXISTS (SELECT 1 FROM ${schema.projectTeams} pt WHERE pt.project_id = ${p.id})`;
   const viaTeam =
     readableTeams.length > 0
@@ -301,7 +310,7 @@ export function readableProjectCondition(org: OrgContext, readableTeams: readonl
         )}))`
       : sql`false`;
   const parts = [member, viaTeam];
-  if (org.role === 'member' || org.role === 'viewer') parts.push(teamless);
+  if (role === 'member' || role === 'viewer') parts.push(teamless);
   return or(...parts)!;
 }
 

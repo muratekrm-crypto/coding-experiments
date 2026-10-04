@@ -136,7 +136,8 @@ sequenceDiagram
 ```
 
 - Passwords: argon2id (19 MiB, t=2, p=1). Login, registration and token endpoints are rate limited
-  per IP and per account; responses never reveal whether an account exists.
+  per IP and per account; login, reset and magic-link responses never reveal whether an account
+  exists (registration answers 409 for a taken address — an accepted residual risk).
 - A login creates a **session row**. The browser receives a 15-minute HS256 access token (claims:
   user id, session id) in the `nx_at` httpOnly cookie and an opaque refresh token in `nx_rt`
   (httpOnly, path `/api/v1/auth`, persistent only with "remember me").

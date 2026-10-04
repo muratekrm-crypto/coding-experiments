@@ -2,7 +2,8 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { isUuid } from '@nexus/shared';
 import type { AutomationRule } from '@nexus/shared/automation';
 import { schema, type Executor } from '@nexus/db';
-import type { TeamRow } from '../../authz/resources';
+import { allowed, loadProject, type TeamRow } from '../../authz/resources';
+import type { OrgContext } from '../../http/route';
 import { ValidationError, type FieldIssue } from '../../lib/errors';
 import { checkAssignee } from '../issues/validation';
 
@@ -16,7 +17,10 @@ import { checkAssignee } from '../issues/validation';
  *    org-wide rules may only add workspace labels;
  *  - users must be members of the organization; a fixed assignee of a team-scoped rule must be
  *    able to read the team (the issue service enforces the same rule when the action runs);
- *  - projects and teams must exist in the organization (ids of other tenants are "not found").
+ *  - projects and teams must exist in the organization (ids of other tenants are "not found");
+ *    projects must also be readable by the rule's author: rules execute with a system
+ *    context, so an unreadable project would let a team lead move issues into it (and probe
+ *    which project ids exist) — it is reported exactly like an unknown project.
  *
  * All problems are reported at once as a 400 with paths like `body.rule.actions.0.stateId`.
  */
@@ -95,11 +99,12 @@ const ids = (refs: Ref[]) => [...new Set(refs.map((r) => r.id))];
 
 export async function assertRuleReferences(
   db: Executor,
-  orgId: string,
+  org: OrgContext,
   scopeTeam: Pick<TeamRow, 'id' | 'visibility' | 'archivedAt'> | null,
   rule: AutomationRule,
   base = 'body.rule',
 ): Promise<void> {
+  const orgId = org.id;
   const refs = collect(rule, base);
   const issues: FieldIssue[] = [];
   const problem = (path: string, message: string) => issues.push({ path, message });
@@ -184,7 +189,11 @@ export async function assertRuleReferences(
           inArray(schema.projects.id, ids(refs.projects)),
         ),
       );
-    const found = new Set(rows.map((r) => r.id));
+    const found = new Set<string>();
+    for (const row of rows) {
+      const { resource } = await loadProject(db, org, row.id);
+      if (allowed(org, 'read', resource)) found.add(row.id);
+    }
     for (const ref of refs.projects) if (!found.has(ref.id)) problem(ref.path, 'Unknown project');
   }
 
