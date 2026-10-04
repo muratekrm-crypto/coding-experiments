@@ -288,6 +288,41 @@ describe('issue description autosave', () => {
   });
 });
 
+describe('documents', () => {
+  it('lists pages in tree order by default and most recently edited first on request', async () => {
+    const org = await createOrg(deps);
+    const ctx = org.ownerCtx;
+    const created = [];
+    for (const title of ['A', 'B', 'C'])
+      created.push(await docs.createDocument(deps, ctx, { spaceId: org.spaceId, title }));
+    // Explicit timestamps: consecutive writes can share a millisecond.
+    const t0 = Date.parse('2026-01-01T00:00:00Z');
+    for (const [doc, minutes] of [
+      [created[0], 3],
+      [created[1], 1],
+      [created[2], 2],
+    ] as const) {
+      await deps.db.document.update({
+        where: { id: doc!.id },
+        data: { updatedAt: new Date(t0 + minutes * 60_000) },
+      });
+    }
+    const titles = (rows: { title: string }[]) =>
+      rows.map((r) => r.title).filter((t) => ['A', 'B', 'C'].includes(t));
+    const base = { spaceId: org.spaceId, archived: false, limit: 500 };
+    expect(titles(await docs.listDocuments(deps, ctx, { ...base, parentId: 'root' }))).toEqual([
+      'A',
+      'B',
+      'C',
+    ]);
+    expect(titles(await docs.listDocuments(deps, ctx, { ...base, sort: 'updated' }))).toEqual([
+      'A',
+      'C',
+      'B',
+    ]);
+  });
+});
+
 describe('tenant isolation', () => {
   it('ids from another organization are indistinguishable from missing ones', async () => {
     const victim = await createOrg(deps);

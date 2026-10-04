@@ -291,6 +291,7 @@ export async function listDocuments(
     parentId?: string | undefined;
     projectId?: string | undefined;
     archived: boolean;
+    sort?: 'tree' | 'updated' | undefined;
     limit: number;
   },
 ): Promise<DocumentSummary[]> {
@@ -312,7 +313,10 @@ export async function listDocuments(
       ...(q.parentId === 'root' ? { parentId: null } : q.parentId ? { parentId: q.parentId } : {}),
       ...(q.projectId ? { projectId: q.projectId } : {}),
     },
-    orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
+    orderBy:
+      q.sort === 'updated'
+        ? [{ updatedAt: 'desc' }, { id: 'asc' }]
+        : [{ sortOrder: 'asc' }, { id: 'asc' }],
     take: q.limit,
     select: DOC_SUMMARY_SELECT,
   });

@@ -11,6 +11,8 @@ export interface FavoriteDto {
   targetId: string;
   title: string;
   icon: string | null;
+  /** Canonical app path from the API, e.g. /acme/issue/ENG-12. */
+  href: string;
 }
 
 export function useFavorites() {

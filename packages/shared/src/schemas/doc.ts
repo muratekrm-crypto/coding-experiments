@@ -86,6 +86,8 @@ export const listDocumentsQuerySchema = z.object({
   parentId: z.union([idSchema, z.literal('root')]).optional(),
   projectId: idSchema.optional(),
   archived: queryBoolean.default(false),
+  /** `tree`: manual sibling order; `updated`: most recently edited first (recents). */
+  sort: z.enum(['tree', 'updated']).default('tree'),
   limit: z.coerce.number().int().min(1).max(500).default(500),
 });
 

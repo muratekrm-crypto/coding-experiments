@@ -229,21 +229,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const favorites = useFavorites();
   const nav = onNavigate ? { onNavigate } : {};
 
-  const favoriteHref = (f: { targetType: string; targetId: string }) => {
-    switch (f.targetType) {
-      case 'DOCUMENT':
-        return orgPath(`/docs/${f.targetId}`);
-      case 'PROJECT':
-        return orgPath(`/project/${f.targetId}`);
-      case 'ISSUE':
-        return orgPath(`/issue/${f.targetId}`);
-      case 'VIEW':
-        return orgPath(`/views/${f.targetId}`);
-      default:
-        return orgPath(`/chat/${f.targetId}`);
-    }
-  };
-
   return (
     <nav aria-label={t('nav.mainNavigation')} className="flex h-full flex-col">
       <div className="p-2">
@@ -329,7 +314,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             {favorites.data.map((f) => (
               <NavLink
                 key={f.id}
-                href={favoriteHref(f)}
+                href={f.href}
                 icon={
                   f.icon ? (
                     <span>{f.icon.startsWith('lucide:') ? '•' : f.icon}</span>

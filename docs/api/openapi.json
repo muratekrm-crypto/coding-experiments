@@ -19271,6 +19271,19 @@
             }
           },
           {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "tree",
+              "type": "string",
+              "enum": [
+                "tree",
+                "updated"
+              ]
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,

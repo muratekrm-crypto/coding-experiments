@@ -22,6 +22,19 @@ export const qk = {
   spaces: (org: string) => ['org', org, 'spaces'] as const,
   documents: (org: string) => ['org', org, 'documents'] as const,
   document: (org: string, id: string) => ['org', org, 'documents', 'detail', id] as const,
+  documentTrees: (org: string) => ['org', org, 'documents', 'tree'] as const,
+  documentTree: (org: string, spaceId: string, parentId?: string) =>
+    parentId === undefined
+      ? (['org', org, 'documents', 'tree', spaceId] as const)
+      : (['org', org, 'documents', 'tree', spaceId, parentId] as const),
+  documentComments: (org: string, id: string) =>
+    ['org', org, 'documents', 'detail', id, 'comments'] as const,
+  database: (org: string, documentId: string) =>
+    ['org', org, 'documents', 'detail', documentId, 'database'] as const,
+  databaseRowsAll: (org: string, databaseId: string) =>
+    ['org', org, 'databases', databaseId, 'rows'] as const,
+  databaseRows: (org: string, databaseId: string, params: unknown) =>
+    ['org', org, 'databases', databaseId, 'rows', params] as const,
   channels: (org: string) => ['org', org, 'channels'] as const,
   channel: (org: string, id: string) => ['org', org, 'channels', 'detail', id] as const,
   messages: (org: string, channelId: string, thread?: string) =>

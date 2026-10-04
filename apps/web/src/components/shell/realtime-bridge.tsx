@@ -16,14 +16,16 @@ export function RealtimeBridge({ org }: { org: string }) {
 
   useEffect(() => {
     if (!client) return;
-    const pending = new Set<string>();
+    // key → exact; a prefix invalidation wins over an exact one for the same key.
+    const pending = new Map<string, boolean>();
     let frame: number | null = null;
-    const invalidate = (key: readonly unknown[]) => {
-      pending.add(JSON.stringify(key));
+    const invalidate = (key: readonly unknown[], exact = false) => {
+      const k = JSON.stringify(key);
+      pending.set(k, exact && (pending.get(k) ?? true));
       frame ??= requestAnimationFrame(() => {
         frame = null;
-        for (const k of pending)
-          void qc.invalidateQueries({ queryKey: JSON.parse(k) as unknown[] });
+        for (const [k, ex] of pending)
+          void qc.invalidateQueries({ queryKey: JSON.parse(k) as unknown[], exact: ex });
         pending.clear();
       });
     };
@@ -39,8 +41,14 @@ export function RealtimeBridge({ org }: { org: string }) {
         invalidate(qk.channels(org));
         invalidate(qk.unread(org));
       } else if (type.startsWith('project.')) invalidate(qk.projects(org));
-      else if (type.startsWith('document.')) invalidate(qk.documents(org));
-      else if (type === 'message.created') invalidate(qk.unread(org));
+      else if (type.startsWith('document.')) {
+        const { spaceId, documentId } = event.data as { spaceId?: string; documentId?: string };
+        invalidate(spaceId ? qk.documentTree(org, spaceId) : qk.documentTrees(org));
+        invalidate([...qk.documents(org), 'recent']);
+        if (type !== 'document.tree_changed') invalidate(qk.favorites(org));
+        if (documentId && type === 'document.updated')
+          invalidate(qk.document(org, documentId), true);
+      } else if (type === 'message.created') invalidate(qk.unread(org));
     });
     const offReconnect = client.onStatus((status) => {
       // Anything may have changed while disconnected.

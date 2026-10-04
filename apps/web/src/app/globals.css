@@ -44,6 +44,25 @@
   --series-muted: #63636f;
   --chart-grid: #ececef;
   --chart-axis: #c9c9d1;
+  /* Database select-option tags: tinted background, text >= 4.5:1 on it. */
+  --opt-gray-bg: #ebebef;
+  --opt-gray-fg: #3f3f46;
+  --opt-brown-bg: #f1e6dc;
+  --opt-brown-fg: #6b3f1f;
+  --opt-orange-bg: #fde7d4;
+  --opt-orange-fg: #8a3a0b;
+  --opt-yellow-bg: #fbf0c4;
+  --opt-yellow-fg: #6b4e00;
+  --opt-green-bg: #dcf3e3;
+  --opt-green-fg: #1b5e34;
+  --opt-blue-bg: #dbeafe;
+  --opt-blue-fg: #1e4f9c;
+  --opt-purple-bg: #ebe3fb;
+  --opt-purple-fg: #5b2fa6;
+  --opt-pink-bg: #fbe1ee;
+  --opt-pink-fg: #96205a;
+  --opt-red-bg: #fde0de;
+  --opt-red-fg: #9b1c1c;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
   color-scheme: light;
 }
@@ -81,6 +100,24 @@
   --series-muted: #9293a1;
   --chart-grid: #23242d;
   --chart-axis: #3a3b47;
+  --opt-gray-bg: #2a2b31;
+  --opt-gray-fg: #d4d4d8;
+  --opt-brown-bg: #3a2a1f;
+  --opt-brown-fg: #e7c9ae;
+  --opt-orange-bg: #45250f;
+  --opt-orange-fg: #fdc89a;
+  --opt-yellow-bg: #3d3310;
+  --opt-yellow-fg: #f5dd85;
+  --opt-green-bg: #163322;
+  --opt-green-fg: #9fe0b4;
+  --opt-blue-bg: #172a4a;
+  --opt-blue-fg: #a9c9fb;
+  --opt-purple-bg: #2c1f4a;
+  --opt-purple-fg: #cfbaf7;
+  --opt-pink-bg: #42182e;
+  --opt-pink-fg: #f6b3d4;
+  --opt-red-bg: #451a1a;
+  --opt-red-fg: #f8b4b4;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
@@ -273,17 +310,22 @@
 }
 /* Collaboration carets */
 .collaboration-carets__caret {
-  border-left: 1px solid currentColor;
-  border-right: 1px solid currentColor;
+  border-left: 1px solid var(--caret, #4b5563);
+  border-right: 1px solid var(--caret, #4b5563);
   margin-left: -1px;
   margin-right: -1px;
   pointer-events: none;
   position: relative;
   word-break: normal;
 }
+/* Lift the caret line off the dark canvas (labels keep white-on-color contrast). */
+:root[data-theme='dark'] .collaboration-carets__caret {
+  border-color: color-mix(in oklab, var(--caret, #4b5563) 55%, white);
+}
 .collaboration-carets__label {
+  background-color: var(--caret, #4b5563);
   border-radius: 3px 3px 3px 0;
-  color: #0d0e12;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 600;
   left: -1px;
