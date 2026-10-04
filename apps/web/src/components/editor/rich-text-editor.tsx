@@ -1,6 +1,7 @@
 'use client';
 
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
+import { TextSelection } from '@tiptap/pm/state';
 import { BubbleMenu } from '@tiptap/react/menus';
 import {
   Bold,
@@ -34,10 +35,29 @@ export interface RichTextEditorHandle {
   clear: () => void;
   getJSON: () => RichTextDoc | null;
   isEmpty: () => boolean;
+  /**
+   * Replace the content right now, even while the editor has focus (e.g. "load their version"
+   * after a conflict). Focus is kept, the cursor stays where it was (clamped to the new
+   * content), no `onChange` is emitted and the replacement is not undoable. A `value` received
+   * while focused and not applied yet is dropped (this content supersedes it).
+   */
+  setContent: (doc: RichTextDoc | null) => void;
 }
 
 export interface RichTextEditorProps {
-  /** Initial content. Later changes are applied only while the editor is not focused. */
+  /**
+   * Content. Changes of this prop (realtime updates, a parent echoing `onChange`) are applied
+   * as follows (not with `collaboration`, where the Yjs document is the source of truth):
+   * - Not focused: applied immediately.
+   * - Focused: never applied mid-edit, so the user's cursor and typing are not clobbered. The
+   *   newest value is remembered and applied when the editor loses focus — before `onBlur` is
+   *   called — unless the user changed the content since it was last in sync with `value`
+   *   (their edits win; the parent decides what to save from `onBlur` / `onChange`). A value
+   *   equal to the current content (an echo of `onChange`) counts as in sync.
+   * Applied values never emit `onChange` and are not undoable (Mod+Z cannot revert someone
+   * else's change). A `null` value never clears existing content. Use the handle's
+   * `setContent` to replace the content while focused.
+   */
   value?: RichTextDoc | null;
   onChange?: (doc: RichTextDoc) => void;
   onBlur?: (doc: RichTextDoc) => void;
@@ -58,6 +78,51 @@ export interface RichTextEditorProps {
 }
 
 const EMPTY: RichTextDoc = { type: 'doc', content: [{ type: 'paragraph' }] };
+
+const serialize = (editor: Editor): string => JSON.stringify(editor.getJSON());
+
+/**
+ * Replace the whole document without emitting `onChange` and without an undo step; the
+ * selection is kept (clamped to the new document) so a focused user keeps their place.
+ */
+function replaceContent(editor: Editor, doc: RichTextDoc): void {
+  const { from } = editor.state.selection;
+  editor
+    .chain()
+    .command(({ tr }) => {
+      tr.setMeta('addToHistory', false);
+      return true;
+    })
+    .setContent(doc, { emitUpdate: false })
+    .command(({ tr }) => {
+      tr.setSelection(TextSelection.near(tr.doc.resolve(Math.min(from, tr.doc.content.size))));
+      return true;
+    })
+    .run();
+}
+
+/**
+ * Sync state between the `value` prop and the editor content: `baseline` is the content (as
+ * serialized editor JSON) when it was last in sync with `value`; `pending` is a newer value
+ * received while the editor had focus (applied on blur).
+ */
+interface ValueSync {
+  baseline: string | null;
+  pending: string | null;
+}
+
+/** The editor content is in sync with `value` again: remember it as the baseline. */
+function markInSync(sync: ValueSync, editor: Editor): void {
+  sync.baseline = serialize(editor);
+  sync.pending = null;
+}
+
+/** Apply an external value (serialized) if it differs from the content. */
+function applyValue(sync: ValueSync, editor: Editor, serialized: string): void {
+  if (serialize(editor) !== serialized)
+    replaceContent(editor, JSON.parse(serialized) as RichTextDoc);
+  markInSync(sync, editor);
+}
 
 function useMentionSearch(orgId: string | null | undefined) {
   const cache = useRef(new Map<string, { at: number; items: SuggestionItem[] }>());
@@ -169,6 +234,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     useEffect(() => {
       handlers.current = { onChange, onBlur, onSubmit };
     });
+    const sync = useRef<ValueSync>({ baseline: null, pending: null });
 
     const extensions = useMemo(
       () =>
@@ -212,7 +278,15 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
           },
         },
         onUpdate: ({ editor: e }) => handlers.current.onChange?.(e.getJSON() as RichTextDoc),
-        onBlur: ({ editor: e }) => handlers.current.onBlur?.(e.getJSON() as RichTextDoc),
+        onBlur: ({ editor: e }) => {
+          // A value that arrived while focused: apply it unless the user edited since the
+          // last sync (then their content stays). Before onBlur, so the parent sees it.
+          const { pending, baseline } = sync.current;
+          sync.current.pending = null;
+          if (pending !== null && !e.isDestroyed && serialize(e) === baseline)
+            applyValue(sync.current, e, pending);
+          handlers.current.onBlur?.(e.getJSON() as RichTextDoc);
+        },
       },
       [extensions],
     );
@@ -221,13 +295,19 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       editor?.setEditable(editable);
     }, [editor, editable]);
 
-    // Apply external value changes (e.g. a realtime update) unless the user is typing.
+    // A new editor instance starts in sync with the value it was created from.
+    useEffect(() => {
+      if (editor) markInSync(sync.current, editor);
+    }, [editor]);
+
+    // Apply external value changes (e.g. a realtime update): now when not focused, on blur
+    // otherwise (see `value`).
     const serialized = value ? JSON.stringify(value) : null;
     useEffect(() => {
-      if (!editor || collaboration || editor.isFocused || serialized === null) return;
-      if (JSON.stringify(editor.getJSON()) !== serialized) {
-        editor.commands.setContent(JSON.parse(serialized) as RichTextDoc, { emitUpdate: false });
-      }
+      if (!editor || collaboration || serialized === null) return;
+      if (!editor.isFocused) applyValue(sync.current, editor, serialized);
+      else if (serialize(editor) === serialized) markInSync(sync.current, editor);
+      else sync.current.pending = serialized;
     }, [editor, serialized, collaboration]);
 
     useImperativeHandle(
@@ -237,8 +317,13 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         clear: () => editor?.commands.clearContent(true),
         getJSON: () => (editor ? (editor.getJSON() as RichTextDoc) : null),
         isEmpty: () => editor?.isEmpty ?? true,
+        setContent: (doc) => {
+          if (!editor || collaboration) return;
+          replaceContent(editor, doc ?? EMPTY);
+          markInSync(sync.current, editor);
+        },
       }),
-      [editor],
+      [editor, collaboration],
     );
 
     return (
