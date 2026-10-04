@@ -8,7 +8,7 @@
 export { CommentThread, Feed, ReadOnlyNotice, type CommentThreadProps } from './comment-thread';
 export { ThreadItem } from './comment-item';
 export { CommentComposer } from './composer';
-export { CommentsScope, useCommentsScope } from './scope';
+export { CommentsScope, LiveRegion, useAnnouncer, useCommentsScope } from './scope';
 export {
   useComments,
   commentKeys,

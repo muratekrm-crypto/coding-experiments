@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils/cn';
 import { ThreadItem } from './comment-item';
 import { CommentComposer } from './composer';
 import { countComments, type ThreadView } from './model';
-import { CommentsScope, useCommentsScope } from './scope';
+import { CommentsScope, LiveRegion, useAnnouncer, useCommentsScope } from './scope';
 import { useComments, type CommentTargetRef } from './use-comments';
 
 export interface CommentThreadProps {
@@ -53,7 +53,8 @@ export function CommentThread({
 }: CommentThreadProps) {
   const t = useT();
   const { org } = useOrg();
-  const controller = useComments({ orgId, target, room });
+  const { message, announce } = useAnnouncer();
+  const controller = useComments({ orgId, target, room, onAnnounce: announce });
   const allowed = canComment ?? org.role !== 'viewer';
   const headingId = useId();
   return (
@@ -64,6 +65,7 @@ export function CommentThread({
       canComment={allowed}
       readOnly={readOnly}
       commentLink={commentLink}
+      announce={announce}
     >
       <section aria-labelledby={headingId} className={cn('flex flex-col gap-3', className)}>
         <h2 id={headingId} className="flex items-baseline gap-2 text-base font-semibold">
@@ -83,6 +85,7 @@ export function CommentThread({
         <CommentFeed label={label ?? t('comments.feedLabel')} />
         {allowed && !readOnly ? <CommentComposer /> : null}
       </section>
+      <LiveRegion message={message} />
     </CommentsScope>
   );
 }

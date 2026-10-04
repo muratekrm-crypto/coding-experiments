@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import {
   CommentComposer,
   CommentsScope,
   Feed,
+  LiveRegion,
   ReadOnlyNotice,
   ThreadItem,
+  useAnnouncer,
   useComments,
   useCommentsScope,
 } from '@/components/comments';
@@ -69,11 +71,7 @@ export function IssueTimeline({
   issueRefs,
   className,
 }: IssueTimelineProps) {
-  const [message, setMessage] = useState('');
-  const announce = useCallback((msg: string) => {
-    setMessage('');
-    requestAnimationFrame(() => setMessage(msg));
-  }, []);
+  const { message, announce } = useAnnouncer();
   const target = useMemo(() => ({ type: 'issue' as const, id: issueId }), [issueId]);
   const controller = useComments({ orgId, target, onAnnounce: announce });
   return (
@@ -84,7 +82,7 @@ export function IssueTimeline({
       canComment={canComment}
       readOnly={readOnly}
       commentLink={commentLink}
-      liveRegion={announce}
+      announce={announce}
     >
       <TimelineBody
         orgId={orgId}
@@ -95,9 +93,7 @@ export function IssueTimeline({
         issueRefs={issueRefs}
         className={className}
       />
-      <div role="status" aria-live="polite" className="sr-only">
-        {message}
-      </div>
+      <LiveRegion message={message} />
     </CommentsScope>
   );
 }

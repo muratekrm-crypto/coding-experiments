@@ -83,6 +83,24 @@ const subscribeHash = (cb: () => void) => {
 const readHash = () => window.location.hash;
 const HIGHLIGHT_MS = 4_000;
 
+/** Polite live region state: `announce` re-announces identical messages. */
+export function useAnnouncer() {
+  const [message, setMessage] = useState('');
+  const announce = useCallback((msg: string) => {
+    setMessage('');
+    requestAnimationFrame(() => setMessage(msg));
+  }, []);
+  return { message, announce };
+}
+
+export function LiveRegion({ message }: { message: string }) {
+  return (
+    <div role="status" aria-live="polite" className="sr-only">
+      {message}
+    </div>
+  );
+}
+
 export function CommentsScope({
   orgId,
   target,
@@ -90,7 +108,7 @@ export function CommentsScope({
   canComment,
   readOnly,
   commentLink,
-  liveRegion,
+  announce,
   children,
 }: {
   orgId: string;
@@ -99,8 +117,8 @@ export function CommentsScope({
   canComment: boolean;
   readOnly: boolean;
   commentLink?: (commentId: string) => string;
-  /** Announcements are rendered by the caller's live region when given. */
-  liveRegion?: (message: string) => void;
+  /** Screen reader announcements (the caller renders the live region, see useAnnouncer). */
+  announce: (message: string) => void;
   children: ReactNode;
 }) {
   const t = useT();
@@ -139,21 +157,6 @@ export function CommentsScope({
   }, []);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-
-  // ----------------------------------------------------------------------- announcements
-  const [message, setMessage] = useState('');
-  const announce = useCallback(
-    (msg: string) => {
-      if (liveRegion) {
-        liveRegion(msg);
-        return;
-      }
-      // Re-announce identical messages by clearing first.
-      setMessage('');
-      requestAnimationFrame(() => setMessage(msg));
-    },
-    [liveRegion],
-  );
 
   // -------------------------------------------------------------------------- deep links
   const hash = useSyncExternalStore(subscribeHash, readHash, () => '');
@@ -323,11 +326,6 @@ export function CommentsScope({
         pending={pendingDelete}
         onConfirm={confirmDelete}
       />
-      {liveRegion ? null : (
-        <div role="status" aria-live="polite" className="sr-only">
-          {message}
-        </div>
-      )}
     </ScopeContext.Provider>
   );
 }
