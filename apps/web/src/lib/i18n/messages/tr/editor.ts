@@ -1,0 +1,37 @@
+import type { Messages } from '../../types';
+import type en from '../en/editor';
+
+export default {
+  label: 'Zengin metin düzenleyici',
+  placeholder: 'Bir şeyler yazın veya komutlar için “/” tuşuna basın…',
+  slashLabel: 'Blok ekle',
+  mentionLabel: 'Birinden bahset',
+  noCommands: 'Eşleşen blok yok',
+  noPeople: 'Eşleşen kişi yok',
+  toolbar: 'Biçimlendirme',
+  bold: 'Kalın',
+  italic: 'İtalik',
+  strike: 'Üstü çizili',
+  underline: 'Altı çizili',
+  code: 'Satır içi kod',
+  highlight: 'Vurgula',
+  link: 'Bağlantı',
+  linkPrompt: 'Bağlantı adresi',
+  removeLink: 'Bağlantıyı kaldır',
+  invalidLink: 'Yalnızca http(s) ve mailto bağlantılarına izin verilir',
+  submitHint: 'Göndermek için {shortcut} tuşlarına basın',
+  blocks: {
+    paragraph: { title: 'Metin', description: 'Düz paragraf' },
+    heading1: { title: 'Başlık 1', description: 'Büyük bölüm başlığı' },
+    heading2: { title: 'Başlık 2', description: 'Orta bölüm başlığı' },
+    heading3: { title: 'Başlık 3', description: 'Küçük bölüm başlığı' },
+    bulletList: { title: 'Madde işaretli liste', description: 'Basit madde listesi' },
+    orderedList: { title: 'Numaralı liste', description: 'Numaralandırılmış liste' },
+    taskList: { title: 'Yapılacaklar listesi', description: 'Onay kutularıyla görev takibi' },
+    blockquote: { title: 'Alıntı', description: 'Bir alıntı ekleyin' },
+    codeBlock: { title: 'Kod bloğu', description: 'Eş aralıklı kod parçası' },
+    table: { title: 'Tablo', description: 'Başlık satırlı 3 × 3 tablo' },
+    divider: { title: 'Ayırıcı', description: 'Yatay ayırıcı çizgi' },
+  },
+  collaborators: { one: '{count} kişi düzenliyor', other: '{count} kişi düzenliyor' },
+} satisfies Messages<typeof en>;

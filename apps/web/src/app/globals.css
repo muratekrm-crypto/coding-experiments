@@ -189,3 +189,34 @@
   content: attr(data-placeholder);
   @apply pointer-events-none float-left h-0 text-fg-subtle;
 }
+.nx-prose ul[data-type='taskList'] li[data-checked='true'] > div {
+  @apply text-fg-subtle line-through;
+}
+.nx-prose .tableWrapper {
+  @apply overflow-x-auto;
+}
+.nx-prose .selectedCell {
+  @apply bg-accent-soft;
+}
+/* Remote collaborator carets (Yjs awareness). */
+.nx-caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 2px solid;
+  word-break: normal;
+  pointer-events: none;
+}
+.nx-caret-label {
+  position: absolute;
+  top: -1.4em;
+  left: -2px;
+  white-space: nowrap;
+  border-radius: 4px 4px 4px 0;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+  user-select: none;
+}
