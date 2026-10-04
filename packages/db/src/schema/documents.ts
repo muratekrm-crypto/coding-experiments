@@ -118,10 +118,11 @@ export const documents = pgTable(
       foreignColumns: [t.id],
       name: 'documents_parent_fk',
     }).onDelete('cascade'),
-    // Sidebar tree: children of a parent (or root pages of a space) in order.
-    index('documents_space_parent_idx')
-      .on(t.spaceId, t.parentId, t.position)
-      .where(sql`${t.archivedAt} IS NULL`),
+    // Sidebar tree: children of a parent (or root pages of a space) in order; also the space's
+    // trash and the ON DELETE CASCADE from spaces. Deliberately not partial: the former
+    // `archived_at IS NULL` version served neither, so deleting a space (organization purge)
+    // scanned every tenant's documents once per space.
+    index('documents_space_parent_position_idx').on(t.spaceId, t.parentId, t.position),
     index('documents_parent_idx')
       .on(t.parentId)
       .where(sql`${t.parentId} IS NOT NULL`),
@@ -191,5 +192,8 @@ export const documentFavorites = pgTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.documentId], name: 'document_favorites_pk' }),
     index('document_favorites_user_org_idx').on(t.userId, t.organizationId),
+    // ON DELETE CASCADE from documents (the primary key leads with user_id): deleting a page
+    // tree otherwise scanned the whole favorites table once per deleted page.
+    index('document_favorites_document_idx').on(t.documentId),
   ],
 );

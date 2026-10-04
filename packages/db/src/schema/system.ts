@@ -88,6 +88,11 @@ export const activities = pgTable(
       .on(t.projectId, t.createdAt)
       .where(sql`${t.projectId} IS NOT NULL`),
     index('activities_org_created_idx').on(t.organizationId, t.createdAt),
+    // ON DELETE SET NULL from teams: without it every deleted team (organization purge) scanned
+    // the whole activities table, i.e. one full scan per team of the purged org.
+    index('activities_team_idx')
+      .on(t.teamId)
+      .where(sql`${t.teamId} IS NOT NULL`),
   ],
 );
 

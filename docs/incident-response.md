@@ -65,7 +65,7 @@
 
 ### Notifications/webhooks delayed
 
-- Check `nexus_outbox_lag`, worker readiness and `job_failures`. Scale workers; if a single
+- Check `nexus_outbox_pending` (worker `/metrics`), worker readiness and `job_failures`. Scale workers; if a single
   poison event fails repeatedly, it is dead-lettered after the retry budget and the queue moves on.
 - Webhook endpoints that fail 20 times in a row are auto-disabled; the owner sees the reason.
 

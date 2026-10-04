@@ -188,13 +188,12 @@ describe('update, reorder and default', () => {
       code: 'missing_group',
       group: 'completed',
     });
-    expect(
-      (
-        await api()
-          .as(f.admin)
-          .patch(`${statesUrl(team.id)}/${done}`, {})
-      ).statusCode,
-    ).toBe(200);
+    // An empty update changes nothing and is rejected as such (uniform PATCH contract).
+    const empty = await api()
+      .as(f.admin)
+      .patch(`${statesUrl(team.id)}/${done}`, {});
+    expect(empty.statusCode).toBe(400);
+    expect(empty.json().error.code).toBe('validation_error');
   });
 
   it('retyping a state moves its issues into the new category (timestamps + events)', async () => {

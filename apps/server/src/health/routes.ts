@@ -5,6 +5,18 @@ import { defineRoute, type AnyRoute } from '../http/route';
 import { AppError } from '../lib/errors';
 import { safeEqual } from '../lib/crypto';
 
+/**
+ * Shutdown drain: once a process starts shutting down it reports not-ready (503 "draining")
+ * so load balancers stop routing new requests to it before connections are closed.
+ */
+const draining = new WeakSet<AppContext>();
+export function markDraining(ctx: AppContext): void {
+  draining.add(ctx);
+}
+export function isDraining(ctx: AppContext): boolean {
+  return draining.has(ctx);
+}
+
 export const WORKER_HEARTBEAT_KEY = 'worker:heartbeat';
 export const WORKER_HEARTBEAT_TTL_SECONDS = 30;
 
@@ -72,7 +84,7 @@ export const healthRoutes: AnyRoute[] = [
     auth: 'none',
     response: {
       200: z.object({
-        status: z.enum(['ready', 'degraded']),
+        status: z.enum(['ready', 'degraded', 'draining']),
         checks: z.object({
           database: depSchema,
           redis: depSchema,
@@ -87,8 +99,13 @@ export const healthRoutes: AnyRoute[] = [
       ctx.metrics.dbPool.set({ state: 'idle' }, checks.pool.idle);
       ctx.metrics.dbPool.set({ state: 'waiting' }, checks.pool.waiting);
       const ready = checks.database.ok && checks.redis.ok;
-      if (!ready) reply.code(503);
-      return { status: ready ? ('ready' as const) : ('degraded' as const), checks };
+      if (!ready || isDraining(ctx)) reply.code(503);
+      const status = isDraining(ctx)
+        ? ('draining' as const)
+        : ready
+          ? ('ready' as const)
+          : ('degraded' as const);
+      return { status, checks };
     },
   }),
   defineRoute({

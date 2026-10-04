@@ -23,6 +23,8 @@ import {
   timeZoneSchema,
   userSummarySchema,
   uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
 
 export const projectStatusSchema = z.enum(PROJECT_STATUSES);
@@ -102,6 +104,7 @@ export const updateProjectBody = z
     targetDate: dateOnlySchema.nullable().optional(),
   })
   .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE)
   .superRefine((v, ctx) => checkDateOrder(v.startDate, v.targetDate, ctx));
 export type UpdateProjectInput = z.infer<typeof updateProjectBody>;
 
@@ -144,7 +147,8 @@ export const updateMilestoneBody = z
     /** true marks the milestone completed (sets completedAt), false reopens it. */
     completed: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 /** Move a milestone directly after `afterId` (null = to the top). */
 export const moveMilestoneBody = z.object({ afterId: uuidSchema.nullable() }).strict();

@@ -1,6 +1,6 @@
 import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import { canReadSpace } from '@nexus/shared/authz';
-import { decodeCursor, encodeCursor, type OrgRole } from '@nexus/shared';
+import { QUOTAS, decodeCursor, encodeCursor, type OrgRole } from '@nexus/shared';
 import { formatRoom } from '@nexus/shared/realtime';
 import type { documentsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
@@ -19,6 +19,7 @@ import {
 } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors';
+import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import { actorIdOf } from './events';
 
@@ -130,6 +131,14 @@ export async function createSpace(
   try {
     const id = await inTransaction(ctx, async (tx, hooks) => {
       if (input.teamId) await assertTeamReadable(tx, org, input.teamId);
+      await lockQuotaScope(tx, 'spaces', org.id);
+      await assertQuota(
+        tx,
+        s,
+        eq(s.organizationId, org.id),
+        QUOTAS.spacesPerOrg,
+        'spaces per organization',
+      );
       const [row] = await tx
         .insert(s)
         .values({

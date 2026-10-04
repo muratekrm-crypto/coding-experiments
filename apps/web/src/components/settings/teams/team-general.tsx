@@ -76,6 +76,8 @@ function TeamGeneralForm({ team, editable }: { team: Team; editable: boolean }) 
       if ((icon.trim() || null) !== team.icon) body.icon = icon.trim() || null;
       if (color !== team.color) body.color = color;
       if (visibility !== team.visibility) body.visibility = visibility;
+      // Nothing changed: the API rejects empty updates, and there is nothing to save.
+      if (Object.keys(body).length === 0) return Promise.resolve({ data: team });
       return http.patch<{ data: Team }>(orgPath(orgId, 'teams', team.id), body);
     },
     onSuccess: async (res) => {

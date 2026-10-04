@@ -13,6 +13,7 @@ import type { MessageKey } from '@/lib/i18n';
 import { useI18n, useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
+import { readableTextColor } from '@/lib/utils/color';
 
 /** Settings page heading (the page's single h1) with optional description and actions. */
 export function SettingsHeader({
@@ -185,7 +186,9 @@ export function ColorPicker({
                 className="flex h-5 w-5 items-center justify-center rounded-full"
                 style={{ background: hex }}
               >
-                {selected ? <Check className="h-3 w-3 text-white" /> : null}
+                {selected ? (
+                  <Check className="h-3 w-3" style={{ color: readableTextColor(hex) }} />
+                ) : null}
               </span>
             </button>
           );
