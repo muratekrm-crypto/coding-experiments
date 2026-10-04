@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull, or, sql } from 'drizzle-orm';
 import {
   isConcealedDenial,
   can,
@@ -109,7 +109,18 @@ export async function readableTeamIds(db: Executor, org: OrgContext): Promise<st
 
 // ------------------------------------------------------------------------------------ Issues
 
-export type IssueRow = typeof schema.issues.$inferSelect;
+/**
+ * The issue columns the application reads. `search_vector` (generated) and `description_text`
+ * (plain-text projection) exist for search predicates only and are the widest parts of a row, so
+ * loads and lists leave them out.
+ */
+const {
+  searchVector: _searchVector,
+  descriptionText: _descriptionText,
+  ...readableIssueColumns
+} = getTableColumns(schema.issues);
+export const issueColumns = readableIssueColumns;
+export type IssueRow = Omit<typeof schema.issues.$inferSelect, 'searchVector' | 'descriptionText'>;
 
 export interface IssueAccess {
   issue: IssueRow;
@@ -133,7 +144,7 @@ export async function loadIssue(
     condition = and(eq(schema.teams.key, parsed.teamKey), eq(schema.issues.number, parsed.number));
   }
   const [row] = await db
-    .select({ issue: schema.issues, team: schema.teams, teamRole: schema.teamMembers.role })
+    .select({ issue: issueColumns, team: schema.teams, teamRole: schema.teamMembers.role })
     .from(schema.issues)
     .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
     .leftJoin(

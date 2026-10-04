@@ -12,6 +12,7 @@ import { recordActivity } from '../../events/activity';
 import { emit, type IssueSnapshotPayload } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
 import { NotFoundError } from '../../lib/errors';
+import { issueColumns } from '../../authz/resources';
 
 /**
  * Issue writes performed by integrations (GitHub merge → complete, email → create). They follow
@@ -30,7 +31,7 @@ export async function issueSnapshot(
   issueId: string,
 ): Promise<IssueSnapshotPayload> {
   const [row] = await db
-    .select({ issue: i, teamKey: t.key, stateType: ws.type, stateName: ws.name })
+    .select({ issue: issueColumns, teamKey: t.key, stateType: ws.type, stateName: ws.name })
     .from(i)
     .innerJoin(t, eq(t.id, i.teamId))
     .innerJoin(ws, eq(ws.id, i.stateId))

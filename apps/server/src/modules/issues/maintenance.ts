@@ -7,6 +7,7 @@ import type { IssueRow } from '../../authz/resources';
 import { insertIssue, labelIdsOf } from './internal';
 import { advanceRecurrence, utcDate } from './logic';
 import { checkAssignee, defaultState, orgMembersAmong, partitionLabels } from './validation';
+import { issueColumns } from '../../authz/resources';
 
 const SYSTEM: EventActor = { type: 'system', id: null };
 /** Upper bound per run so one invocation cannot monopolize a worker. */
@@ -30,7 +31,7 @@ export async function runRecurringIssues(ctx: AppContext): Promise<{ affected: n
     try {
       const outcome = await inTransaction(ctx, async (tx, hooks) => {
         const [row] = await tx
-          .select({ issue: schema.issues })
+          .select({ issue: issueColumns })
           .from(schema.issues)
           .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
           .where(

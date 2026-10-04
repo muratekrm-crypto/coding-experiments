@@ -31,6 +31,7 @@ import {
   type ActionEnv,
 } from './actions';
 import type { AutomationRow } from './dto';
+import { issueColumns } from '../../authz/resources';
 
 /**
  * The automation engine (outbox consumer side).
@@ -129,7 +130,7 @@ export function subjectOf(event: OutboxEvent): Subject | null {
       // Comments carry no issue snapshot: conditions see the issue as it is now.
       evaluation: async (db) => {
         const [row] = await db
-          .select()
+          .select(issueColumns)
           .from(schema.issues)
           .where(and(eq(schema.issues.id, target.id), eq(schema.issues.organizationId, orgId)))
           .limit(1);

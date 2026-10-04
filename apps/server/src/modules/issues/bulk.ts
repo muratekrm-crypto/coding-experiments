@@ -7,7 +7,13 @@ import { inTransaction, type AfterCommit, type AppContext } from '../../context'
 import { recordActivity } from '../../events/activity';
 import { emit } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
-import { assertMembers, teamCtxOf, type IssueRow, type TeamRow } from '../../authz/resources';
+import {
+  assertMembers,
+  teamCtxOf,
+  type IssueRow,
+  type TeamRow,
+  issueColumns,
+} from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import { NotFoundError } from '../../lib/errors';
 import { snapshotOf } from './dto';
@@ -51,7 +57,7 @@ interface AccessRow {
 
 async function loadAccessRows(tx: Executor, org: OrgContext, ids: string[]): Promise<AccessRow[]> {
   return tx
-    .select({ issue: schema.issues, team: schema.teams, teamRole: schema.teamMembers.role })
+    .select({ issue: issueColumns, team: schema.teams, teamRole: schema.teamMembers.role })
     .from(schema.issues)
     .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
     .leftJoin(
