@@ -449,6 +449,73 @@ describe('archive', () => {
   });
 });
 
+describe('realtime audience', () => {
+  const published = (type: string, projectId: string) =>
+    rt.published.filter((e) => {
+      const data = e.event.data as { project?: { id: string }; projectId?: string };
+      return e.event.type === type && (data.project?.id ?? data.projectId) === projectId;
+    });
+  const sorted = (rooms: readonly string[]) => [...rooms].sort();
+
+  it('announces renames, archive, restore and deletion to every reader room (pickers refresh); other edits stay in the project room', async () => {
+    const teamId = await createTeam(t, f.orgId, { members: [{ userId: f.guest.id }] });
+    const id = await createProject(t, f.orgId, f.member, {
+      name: 'Audience',
+      teamIds: [teamId],
+      memberIds: [f.viewer.id],
+    });
+    const url = projectUrl(f.orgId, id);
+    const readers = sorted([
+      `project:${id}`,
+      `team:${teamId}`,
+      `user:${f.member.id}`,
+      `user:${f.viewer.id}`,
+    ]);
+
+    expect((await api().as(f.member).patch(url, { targetDate: '2026-12-01' })).statusCode).toBe(
+      200,
+    );
+    expect(published('project.updated', id).at(-1)?.rooms).toEqual([`project:${id}`]);
+
+    expect((await api().as(f.member).patch(url, { name: 'Audience 2' })).statusCode).toBe(200);
+    const renamed = published('project.updated', id).at(-1)!;
+    expect(sorted(renamed.rooms)).toEqual(readers);
+    expect(renamed.event.data).toMatchObject({
+      project: { id, name: 'Audience 2' },
+      changedFields: ['name'],
+    });
+
+    expect((await api().as(f.member).post(`${url}/archive`)).statusCode).toBe(200);
+    expect(sorted(published('project.archived', id).at(-1)!.rooms)).toEqual(readers);
+    expect((await api().as(f.member).post(`${url}/unarchive`)).statusCode).toBe(200);
+    expect(sorted(published('project.unarchived', id).at(-1)!.rooms)).toEqual(readers);
+
+    // The links cascade with the project: the audience is read before the delete.
+    expect((await api().as(f.member).delete(url, { confirmName: 'Audience 2' })).statusCode).toBe(
+      204,
+    );
+    expect(sorted(published('project.deleted', id).at(-1)!.rooms)).toEqual(readers);
+
+    // Never the org room (guests could not read a team-less project) nor anyone else.
+    for (const e of [
+      ...published('project.updated', id),
+      ...published('project.archived', id),
+      ...published('project.deleted', id),
+    ])
+      expect(e.rooms.every((r) => readers.includes(r))).toBe(true);
+  });
+
+  it('a team-less project is announced to its explicit members only', async () => {
+    const id = await createProject(t, f.orgId, f.admin, { name: 'Solo' });
+    await api()
+      .as(f.admin)
+      .post(`${projectUrl(f.orgId, id)}/archive`);
+    expect(sorted(published('project.archived', id).at(-1)!.rooms)).toEqual(
+      sorted([`project:${id}`, `user:${f.admin.id}`]),
+    );
+  });
+});
+
 describe('delete', () => {
   it('requires typing the project name', async () => {
     const id = await createProject(t, f.orgId, f.member, { name: 'Täst project' });

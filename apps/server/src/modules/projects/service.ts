@@ -32,11 +32,13 @@ import { escapeLike } from '../organizations/service';
 import {
   emitProjectUpdated,
   iso,
+  LISTED_PROJECT_FIELDS,
   loadForRead,
   loadForWrite,
   olderThan,
   progressBy,
   progressOr,
+  projectReaderRooms,
   publishProject,
   realtimeSnapshot,
   recordProjectActivity,
@@ -436,10 +438,18 @@ export async function updateProject(
       (k) => k !== 'descriptionText' && JSON.stringify(project[k]) !== JSON.stringify(after[k]),
     );
     if (changedFields.length > 0) await emitProjectUpdated(tx, org, actor, after, changedFields);
-    publishProject(ctx, hooks, org, actor, projectId, 'project.updated', {
-      project: realtimeSnapshot(after),
-      changedFields,
-    });
+    // Renames (and other listed fields) also refresh project pickers outside the project.
+    const listed = changedFields.some((f) => LISTED_PROJECT_FIELDS.has(f));
+    publishProject(
+      ctx,
+      hooks,
+      org,
+      actor,
+      projectId,
+      'project.updated',
+      { project: realtimeSnapshot(after), changedFields },
+      listed ? await projectReaderRooms(tx, org, projectId) : [],
+    );
     if (newMember && after.leadId) revalidateUsers(ctx, hooks, org, [after.leadId]);
   });
   return getProject(ctx, org, projectId);
@@ -472,6 +482,7 @@ export async function setArchived(
       projectId,
       archived ? 'project.archived' : 'project.unarchived',
       { project: realtimeSnapshot(updated!) },
+      await projectReaderRooms(tx, org, projectId),
     );
   });
   return getProject(ctx, org, projectId);
@@ -506,6 +517,8 @@ export async function deleteProject(
         { path: 'body.confirmName', message: 'Does not match the project name' },
       ]);
     const teamIds = access.teamIds;
+    // Read before the links cascade away with the project.
+    const readerRooms = await projectReaderRooms(tx, org, projectId);
     await tx.delete(p).where(and(eq(p.id, projectId), eq(p.organizationId, org.id)));
     await recordAudit(tx, {
       organizationId: org.id,
@@ -523,6 +536,15 @@ export async function deleteProject(
       actor,
       payload: { project: { id: projectId, name: project.name } },
     });
-    publishProject(ctx, hooks, org, actor, projectId, 'project.deleted', { projectId });
+    publishProject(
+      ctx,
+      hooks,
+      org,
+      actor,
+      projectId,
+      'project.deleted',
+      { projectId },
+      readerRooms,
+    );
   });
 }

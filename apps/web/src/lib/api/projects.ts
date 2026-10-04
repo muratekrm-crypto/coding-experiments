@@ -20,7 +20,7 @@ import { useOrgId } from '../org/org-provider';
 import { useRealtime, useRealtimeRoom } from '../realtime/provider';
 import { ApiError, http, orgPath } from './client';
 import { issueKeys } from './issues';
-import { dataKeys } from './org-data';
+import { dataKeys, invalidateProjectLists } from './org-data';
 
 /**
  * Projects data layer: query keys, list/detail/sub-resource queries, mutations (optimistic where
@@ -118,16 +118,8 @@ export const projectKeys = {
   milestones: (orgId: string, id: string) => issueKeys.milestones(orgId, id),
 };
 
-/** Key segments (after ['org', orgId, 'projects']) of list-like caches pickers and pages read. */
-const LIST_SEGMENTS = new Set(['options', 'list', 'team', 'calendar']);
-
 /** Refresh project lists/pickers after a change (not the detail caches already written). */
-export function invalidateProjectLists(qc: QueryClient, orgId: string): Promise<void> {
-  return qc.invalidateQueries({
-    queryKey: dataKeys.projects(orgId),
-    predicate: (q) => LIST_SEGMENTS.has(String(q.queryKey[3])),
-  });
-}
+export { invalidateProjectLists };
 
 export function toProjectListParams(f: ProjectListFilters) {
   const n = normalizeProjectFilters(f);
@@ -869,7 +861,7 @@ export const LIST_REALTIME_MAX = 50;
  * Keep the /projects page fresh: project changes are published to each project's own room, so
  * the page subscribes to the rooms of the (first LIST_REALTIME_MAX) listed projects and patches
  * the list caches from the event snapshots. New projects arrive through the team / user rooms
- * (OrgDataRealtime invalidates the projects prefix).
+ * (OrgDataRealtime refreshes the list caches).
  */
 export function useProjectListRealtime(projectIds: readonly string[]): void {
   const client = useRealtime();
