@@ -3,7 +3,7 @@
 import { SquarePen } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { orgRoutes, orgUrl, type RichTextDoc } from '@nexus/shared';
+import { isUuid, orgRoutes, orgUrl, type RichTextDoc } from '@nexus/shared';
 import { RichTextEditor, type RichTextEditorHandle } from '@/components/editor';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -15,6 +15,7 @@ import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
 import { useCreateIssue, useIssueTemplates } from '@/lib/api/issues';
 import { useTeams, useWorkflowStates } from '@/lib/api/org-data';
+import { useProject } from '@/lib/api/projects';
 import { useRegisterCommands } from '@/lib/hooks/use-commands';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
@@ -39,18 +40,38 @@ const newKey = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-/** Team key of the current /team/[teamKey] route, if any. */
-function useRouteTeamKey(): string | null {
-  const pathname = usePathname();
-  const m = /^\/[^/]+\/team\/([^/]+)/.exec(pathname ?? '');
-  return m ? decodeURIComponent(m[1]!) : null;
+const decode = (segment: string): string | null => {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * What the current page pre-fills in a new issue: the team of /[orgSlug]/team/[teamKey]/… and
+ * the project of /[orgSlug]/projects/[projectId]/… (pure; unit tested).
+ */
+export function quickCreateRouteContext(pathname: string): {
+  teamKey: string | null;
+  projectId: string | null;
+} {
+  const team = /^\/[^/]+\/team\/([^/?#]+)/.exec(pathname);
+  const project = /^\/[^/]+\/projects\/([^/?#]+)/.exec(pathname);
+  const projectId = project ? decode(project[1]!) : null;
+  return {
+    teamKey: team ? decode(team[1]!) : null,
+    projectId: projectId && isUuid(projectId) ? projectId.toLowerCase() : null,
+  };
 }
 
 /**
  * Global "New issue" dialog (mounted once via GLOBAL_OVERLAYS). Opens with `c`, the command
- * palette, or `openQuickCreate(defaults)`. Mod+Enter submits; "Create more" keeps the dialog
- * open with the same properties. Each submission carries an Idempotency-Key, reused when the
- * same draft is retried, so a double submit cannot create two issues.
+ * palette, or `openQuickCreate(defaults)`. Team pages pre-fill their team, project pages their
+ * project (and a linked team the viewer belongs to) unless the defaults say otherwise.
+ * Mod+Enter submits; "Create more" keeps the dialog open with the same properties. Each
+ * submission carries an Idempotency-Key, reused when the same draft is retried, so a double
+ * submit cannot create two issues.
  */
 export function QuickCreateIssue() {
   const t = useT();
@@ -116,7 +137,13 @@ function QuickCreateForm({
   const router = useRouter();
   const { org } = useOrg();
   const teams = useTeams();
-  const routeKey = useRouteTeamKey();
+  const route = quickCreateRouteContext(usePathname() ?? '');
+  const routeKey = route.teamKey;
+  // On a project page the project (and one of its teams) is pre-filled, unless the caller
+  // chose a project. Archived projects take no new issues.
+  const routeProject = useProject(defaults.projectId === undefined ? route.projectId : null);
+  const pageProject =
+    routeProject.data && !routeProject.data.archivedAt ? routeProject.data : undefined;
   const create = useCreateIssue();
   const titleId = useId();
   const templateId = useId();
@@ -134,6 +161,7 @@ function QuickCreateForm({
   const initialTeam =
     defaults.teamId ??
     usable.find((x) => routeKey && x.key.toLowerCase() === routeKey.toLowerCase())?.id ??
+    pageProject?.teamIds.find((id) => usable.some((x) => x.id === id && x.myRole !== null)) ??
     usable.find((x) => x.myRole !== null)?.id ??
     usable[0]?.id ??
     null;
@@ -150,7 +178,9 @@ function QuickCreateForm({
   const [priority, setPriority] = useState(defaults.priority ?? 0);
   const [assigneeId, setAssigneeId] = useState<string | null>(defaults.assigneeId ?? null);
   const [labelIds, setLabelIds] = useState<string[]>(defaults.labelIds ?? []);
-  const [projectId, setProjectId] = useState<string | null>(defaults.projectId ?? null);
+  // undefined = not chosen in this dialog: the caller's default, else the page's project.
+  const [projectChoice, setProjectId] = useState<string | null | undefined>(defaults.projectId);
+  const projectId = projectChoice !== undefined ? projectChoice : (pageProject?.id ?? null);
   const [estimate, setEstimate] = useState<number | null>(null);
   const [dueDate, setDueDate] = useState<string | null>(defaults.dueDate ?? null);
   const [createMore, setCreateMore] = useState(false);
