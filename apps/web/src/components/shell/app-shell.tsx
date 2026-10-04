@@ -8,6 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { formatRoom } from '@nexus/shared/realtime';
 import { LogoMark } from '@/components/brand/logo';
 import { IconButton } from '@/components/ui/button';
+import { OrgDataRealtime } from '@/lib/api/org-data';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { CommandProvider, useCommandRegistry } from '@/lib/hooks/use-commands';
 import { useHotkeys } from '@/lib/hooks/use-hotkeys';
@@ -26,7 +27,7 @@ function ShellInner({ children }: { children: ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { org } = useOrg();
-  const { refetch: refetchMe } = useAuth();
+  const { refetch: refetchMe, user } = useAuth();
   const { setOpen, open, openWith } = useCommandRegistry();
   const [drawer, setDrawer] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
@@ -94,6 +95,7 @@ function ShellInner({ children }: { children: ReactNode }) {
       <CommandPalette onShowShortcuts={() => setShortcuts(true)} />
       <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
       <ConnectionIndicator />
+      {user ? <OrgDataRealtime userId={user.id} /> : null}
       {GLOBAL_OVERLAYS.map(({ key, Component }) => (
         <Component key={key} />
       ))}

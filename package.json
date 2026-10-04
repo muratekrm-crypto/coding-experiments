@@ -2,7 +2,7 @@
   "name": "nexus",
   "version": "0.1.0",
   "private": true,
-  "description": "NEXUS \u2014 multi-tenant collaborative work platform",
+  "description": "NEXUS — multi-tenant collaborative work platform",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.12.0"
@@ -40,6 +40,7 @@
     "@next/eslint-plugin-next": "^16.3.8",
     "@playwright/test": "1.56.1",
     "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^4.1.11",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
@@ -48,10 +49,11 @@
     "jscpd": "^5.4.0",
     "knip": "^6.39.0",
     "madge": "^8.0.0",
+    "pg": "^8.23.1",
     "prettier": "^3.9.9",
+    "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.71.0",
-    "vitest": "^4.1.11",
-    "tsx": "^4.23.15"
+    "vitest": "^4.1.11"
   }
 }

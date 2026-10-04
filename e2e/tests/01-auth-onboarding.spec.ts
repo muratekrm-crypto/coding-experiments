@@ -44,7 +44,9 @@ test.describe('authentication & onboarding', () => {
 
   test('rejects bad credentials without revealing whether the account exists', async ({ page }) => {
     await login(page, uniqueEmail('nobody'), 'wrong password 123');
-    await expect(page.getByRole('alert')).toContainText('Invalid email or password');
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Invalid email or password' }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });
 

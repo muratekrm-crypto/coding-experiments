@@ -18,7 +18,7 @@ const serverEnv = {
   WORKER_HEALTH_PORT: String(API_PORT + 1),
   DATABASE_URL,
   REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379',
-  REDIS_KEY_PREFIX: 'nexus:e2e:',
+  REDIS_KEY_PREFIX: process.env.E2E_REDIS_PREFIX ?? 'nexus:e2e:',
   APP_URL: `http://localhost:${WEB_PORT}`,
   API_PUBLIC_URL: `http://localhost:${API_PORT}`,
   JWT_SECRET: 'e2e-jwt-secret-e2e-jwt-secret-0123456789',

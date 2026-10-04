@@ -1,4 +1,14 @@
 import auth from './auth';
+import issues from './issues';
+import projects from './projects';
+import docs from './docs';
+import chat from './chat';
+import admin from './admin';
+import inbox from './inbox';
+import search from './search';
+import dashboards from './dashboards';
+import automations from './automations';
+import people from './people';
 import common from './common';
 import editor from './editor';
 import nav from './nav';
@@ -9,4 +19,21 @@ import settings from './settings';
  * English source catalog. Each feature owns a namespace file; add the Turkish file with the
  * same keys (the `satisfies Messages<…>` check makes a missing key a type error).
  */
-export const en = { common, auth, editor, nav, onboarding, settings };
+export const en = {
+  common,
+  auth,
+  editor,
+  nav,
+  onboarding,
+  settings,
+  issues,
+  projects,
+  docs,
+  chat,
+  admin,
+  inbox,
+  search,
+  dashboards,
+  automations,
+  people,
+};

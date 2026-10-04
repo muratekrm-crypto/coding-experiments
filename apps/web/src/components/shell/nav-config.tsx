@@ -11,6 +11,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { orgRoutes, orgUrl } from '@nexus/shared';
 import type { MessageKey } from '@/lib/i18n';
 
 export interface NavItem {
@@ -27,69 +28,69 @@ export const PRIMARY_NAV: NavItem[] = [
   {
     key: 'inbox',
     labelKey: 'nav.inbox',
-    href: (s) => `/${s}/inbox`,
+    href: (s) => orgUrl(s, orgRoutes.inbox()),
     icon: <Bell className="h-4 w-4" />,
     shortcut: 'g i',
   },
   {
     key: 'my-issues',
     labelKey: 'nav.myIssues',
-    href: (s) => `/${s}/my-issues`,
+    href: (s) => orgUrl(s, orgRoutes.myIssues()),
     icon: <CircleDot className="h-4 w-4" />,
     shortcut: 'g m',
   },
   {
     key: 'projects',
     labelKey: 'nav.projects',
-    href: (s) => `/${s}/projects`,
+    href: (s) => orgUrl(s, orgRoutes.projects()),
     icon: <FolderKanban className="h-4 w-4" />,
     shortcut: 'g p',
   },
   {
     key: 'calendar',
     labelKey: 'nav.calendar',
-    href: (s) => `/${s}/calendar`,
+    href: (s) => orgUrl(s, orgRoutes.calendar()),
     icon: <CalendarDays className="h-4 w-4" />,
     shortcut: 'g l',
   },
   {
     key: 'docs',
     labelKey: 'nav.documents',
-    href: (s) => `/${s}/docs`,
+    href: (s) => orgUrl(s, orgRoutes.docs()),
     icon: <FileText className="h-4 w-4" />,
     shortcut: 'g d',
   },
   {
     key: 'chat',
     labelKey: 'nav.chat',
-    href: (s) => `/${s}/chat`,
+    href: (s) => orgUrl(s, orgRoutes.chat()),
     icon: <MessagesSquare className="h-4 w-4" />,
     shortcut: 'g c',
   },
   {
     key: 'dashboards',
     labelKey: 'nav.dashboards',
-    href: (s) => `/${s}/dashboards`,
+    href: (s) => orgUrl(s, orgRoutes.dashboards()),
     icon: <BarChart3 className="h-4 w-4" />,
     shortcut: 'g b',
   },
   {
     key: 'automations',
     labelKey: 'nav.automations',
-    href: (s) => `/${s}/automations`,
+    href: (s) => orgUrl(s, orgRoutes.automations()),
     icon: <Workflow className="h-4 w-4" />,
   },
   {
     key: 'search',
     labelKey: 'nav.search',
-    href: (s) => `/${s}/search`,
+    href: (s) => orgUrl(s, orgRoutes.search()),
     icon: <Search className="h-4 w-4" />,
     shortcut: 'g /',
   },
   {
     key: 'settings',
     labelKey: 'nav.settings',
-    href: (s) => `/${s}/settings`,
+    href: (s) => orgUrl(s, orgRoutes.settings()),
     icon: <Settings className="h-4 w-4" />,
     shortcut: 'g s',
   },
