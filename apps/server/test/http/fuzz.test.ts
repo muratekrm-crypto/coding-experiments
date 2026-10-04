@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apiClient, createTestApp, type TestApp } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
+import { findIntegrityViolations } from '../helpers/integrity';
 import { rich, seedEveryResource, type Ids } from '../security/seed';
 
 /**
@@ -315,4 +316,8 @@ describe('API fuzzing', () => {
     expect(operations).toBeGreaterThan(40);
     expect(failures, failures.join('\n')).toEqual([]);
   }, 600_000);
+
+  it('the fuzzed organization is still consistent (integrity audit)', async () => {
+    expect(await findIntegrityViolations(t.ctx.db, { orgIds: [org.orgId] })).toEqual([]);
+  });
 });
