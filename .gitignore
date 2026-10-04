@@ -19,7 +19,11 @@ playwright-report/
 test-results/
 e2e/.auth/
 .stryker-tmp/
-storage/
+# Local attachment storage (never the source directory apps/server/src/storage)
+/storage/
+apps/*/storage/
+.test-storage/
+.e2e-storage/
 /var/
 .cache/
 next-env.d.ts
