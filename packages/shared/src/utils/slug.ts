@@ -40,7 +40,11 @@ export function slugify(input: string, maxLength: number = LIMITS.slugMax): stri
   return dashed.slice(0, maxLength).replace(/-+$/g, '');
 }
 
-/** Slugs that would collide with top-level application routes. */
+/**
+ * Slugs that would collide with top-level application routes (static segments win over the
+ * `[orgSlug]` route, which would make such an organization unreachable). A test checks that
+ * every top-level route folder of apps/web is listed here.
+ */
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'api',
   'admin',
@@ -55,6 +59,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'invite',
   'invitations',
   'verify-email',
+  'confirm-email-change',
   'reset-password',
   'forgot-password',
   'magic-link',
