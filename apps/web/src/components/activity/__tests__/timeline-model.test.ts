@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ThreadView } from '@/components/comments/model';
 import { comment, pending } from '@/components/comments/__tests__/fixtures';
 import type { Activity } from '../format';
-import { mergeTimeline, type TimelineItem } from '../timeline-model';
+import { dayOf, groupByDay, mergeTimeline, type TimelineItem } from '../timeline-model';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const at = (s: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, s)).toISOString();
@@ -132,6 +132,57 @@ describe('mergeTimeline', () => {
           expect(keys(doubled)).toEqual(keys(out));
         },
       ),
+    );
+  });
+});
+
+describe('groupByDay', () => {
+  const item = (createdAt: string, id = createdAt) => ({ id, createdAt });
+
+  it('buckets instants by the local day of the time zone', () => {
+    expect(dayOf('2026-10-04T23:30:00.000Z', 'UTC')).toBe('2026-10-04');
+    expect(dayOf('2026-10-04T23:30:00.000Z', 'Europe/Istanbul')).toBe('2026-10-05');
+    expect(dayOf('2026-10-04T02:00:00.000Z', 'America/Los_Angeles')).toBe('2026-10-03');
+    expect(dayOf('not a date', 'UTC')).toBe('');
+  });
+
+  it('groups consecutive entries of a day, newest first as given', () => {
+    const items = [
+      item('2026-10-05T09:00:00.000Z'),
+      item('2026-10-05T01:00:00.000Z'),
+      item('2026-10-04T22:00:00.000Z'),
+      item('2026-10-03T08:00:00.000Z'),
+    ];
+    expect(groupByDay(items, 'UTC').map(([d, l]) => [d, l.length])).toEqual([
+      ['2026-10-05', 2],
+      ['2026-10-04', 1],
+      ['2026-10-03', 1],
+    ]);
+    // 22:00 UTC on the 4th is already the 5th in Istanbul (UTC+3).
+    expect(groupByDay(items, 'Europe/Istanbul').map(([d, l]) => [d, l.length])).toEqual([
+      ['2026-10-05', 3],
+      ['2026-10-03', 1],
+    ]);
+    expect(groupByDay([], 'UTC')).toEqual([]);
+  });
+
+  it('keeps every entry once, in order, with one day per group (property)', () => {
+    const zone = fc.constantFrom('UTC', 'Europe/Istanbul', 'America/Los_Angeles', 'Asia/Tokyo');
+    const instant = fc
+      .integer({ min: Date.UTC(2025, 0, 1), max: Date.UTC(2027, 0, 1) })
+      .map((ms) => new Date(ms).toISOString());
+    fc.assert(
+      fc.property(fc.array(instant, { maxLength: 40 }), zone, (instants, tz) => {
+        const items = [...instants]
+          .sort()
+          .reverse()
+          .map((at, i) => item(at, `e${i}`));
+        const groups = groupByDay(items, tz);
+        expect(groups.flatMap(([, l]) => l)).toEqual(items);
+        for (const [day, list] of groups)
+          for (const x of list) expect(dayOf(x.createdAt, tz)).toBe(day);
+        for (let i = 1; i < groups.length; i++) expect(groups[i]![0]).not.toBe(groups[i - 1]![0]);
+      }),
     );
   });
 });

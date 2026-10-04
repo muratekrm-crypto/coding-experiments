@@ -332,6 +332,8 @@ export async function createDocument(
       action: 'created',
       changes: { title: { from: null, to: ref.title }, parentId: { from: null, to: parentId } },
       teamId: space.space.teamId,
+      // Created in a project: shown in the project's feed, like a later link.
+      projectId,
     });
     publishTreeChange(ctx, hooks, org.id, actor, {
       op: 'created',
@@ -339,6 +341,17 @@ export async function createDocument(
       spaceId,
       parentId,
     });
+    if (projectId) {
+      // Creating a page in a project links it: same announcement as a link by PATCH.
+      hooks.afterCommit(() =>
+        ctx.realtime.publish([formatRoom('project', projectId)], {
+          type: 'project.documents_changed',
+          orgId: org.id,
+          actorId: actorIdOf(actor),
+          data: { documentId: ref.id, projectId },
+        }),
+      );
+    }
     return ref.id;
   });
   return buildDetail(ctx.db, org, await loadDocument(ctx.db, org, id));

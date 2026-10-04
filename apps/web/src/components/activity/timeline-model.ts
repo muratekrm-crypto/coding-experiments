@@ -6,6 +6,8 @@ import type { Activity } from './format';
  * newest first, comments oldest first; while older activity is not loaded, items older than
  * the oldest loaded activity are held back so the merged order never has holes ("Show older
  * activity" reveals them).
+ *
+ * Feeds can also be grouped by the viewer's local day (`groupByDay`, project activity).
  */
 
 export type TimelineFilter = 'all' | 'comments' | 'history';
@@ -81,4 +83,35 @@ export function mergeTimeline({
         (i.kind === 'thread' && (i.thread.sendStatus !== undefined || i.thread.id === include)),
     )
     .sort(compare);
+}
+
+// ------------------------------------------------------------------------- feeds by day
+
+/** Day bucket (YYYY-MM-DD in `timeZone`) of an instant; '' for unparsable input. */
+export function dayOf(instant: string, timeZone: string): string {
+  const date = new Date(instant);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/** Consecutive entries (already sorted) grouped by local day, keeping their order. */
+export function groupByDay<T extends { createdAt: string }>(
+  items: readonly T[],
+  timeZone: string,
+): Array<[day: string, items: T[]]> {
+  const groups: Array<[string, T[]]> = [];
+  for (const item of items) {
+    const day = dayOf(item.createdAt, timeZone);
+    const last = groups[groups.length - 1];
+    if (last && last[0] === day) last[1].push(item);
+    else groups.push([day, [item]]);
+  }
+  return groups;
 }

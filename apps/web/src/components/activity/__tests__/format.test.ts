@@ -369,6 +369,15 @@ describe('project and document sentences', () => {
     ).toBe('Ada updated the milestone GA');
   });
 
+  it('comments on project updates are described on the project', () => {
+    expect(text({ entityType: 'project', action: 'commented' })).toBe(
+      'Ada commented on a project update',
+    );
+    expect(text({ entityType: 'project', action: 'commented' }, { t: tr, lookups })).toBe(
+      'Ada bir proje güncellemesine yorum yaptı',
+    );
+  });
+
   const page = (e: Partial<Activity>) => text({ entityType: 'document', ...e });
   it.each<[Partial<Activity>, string]>([
     [{ action: 'created', ...change('title', null, 'Notes') }, 'Ada created the page'],
@@ -380,6 +389,23 @@ describe('project and document sentences', () => {
     [{ action: 'version_created' }, 'Ada saved a version'],
     [{ action: 'version_restored', ...change('version', null, 3) }, 'Ada restored version 3'],
     [{ action: 'database.row_created' }, 'Ada performed “database row created”'],
+    [
+      { action: 'updated', ...change('projectId', null, uuid(20)) },
+      'Ada linked the page to the project Apollo',
+    ],
+    [
+      { action: 'updated', ...change('projectId', uuid(20), uuid(21)) },
+      'Ada moved the page from the project Apollo to Gemini',
+    ],
+    [
+      { action: 'updated', ...change('projectId', uuid(20), null) },
+      'Ada unlinked the page from the project Apollo',
+    ],
+    [
+      { action: 'updated', ...change('projectId', null, uuid(99)) },
+      'Ada linked the page to the project a project',
+    ],
+    [{ action: 'updated', ...change('title', 'A', 'B') }, 'Ada changed title from A to B'],
   ])('%j', (e, expected) => {
     expect(page(e)).toBe(expected);
   });

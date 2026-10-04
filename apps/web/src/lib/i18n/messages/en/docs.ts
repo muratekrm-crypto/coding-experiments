@@ -129,6 +129,14 @@ export default {
     showPages: 'Show pages',
     subpages: 'Sub-pages',
   },
+  project: {
+    label: 'Project',
+    open: 'Open project {name}',
+    linked: 'Linked to {name}',
+    unlinked: 'Removed from the project',
+    failed: 'Could not change the project: {message}',
+    unknown: 'A project',
+  },
   save: {
     saved: 'Saved',
     saving: 'Saving…',

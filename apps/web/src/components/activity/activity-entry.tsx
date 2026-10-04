@@ -96,7 +96,13 @@ export const ActivityEntry = memo(function ActivityEntry({
           className="mr-1 inline-flex max-w-[16rem] items-baseline gap-1 rounded border border-border px-1 font-medium text-fg hover:border-border-strong"
         >
           {entry.entity.identifier ? (
-            <span className="font-mono text-xs">{entry.entity.identifier}</span>
+            // The space separates identifier and title in the link's accessible name (the
+            // flex gap only separates them visually).
+            <>
+              <span className="shrink-0 whitespace-nowrap font-mono text-xs">
+                {entry.entity.identifier}
+              </span>{' '}
+            </>
           ) : null}
           <span className="truncate">{entry.entity.title}</span>
         </Link>

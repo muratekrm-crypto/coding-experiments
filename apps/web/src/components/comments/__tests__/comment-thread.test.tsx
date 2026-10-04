@@ -429,4 +429,28 @@ describe('CommentThread', () => {
     await waitFor(() => expect(document.getElementById(`comment-${uuid(3)}`)).toHaveFocus());
     expect(document.getElementById(`comment-${uuid(3)}`)).toHaveClass('ring-2');
   });
+
+  it('reports a missing deep-link target, unless threads share the page', async () => {
+    const { toast } = await import('@/components/ui/toast');
+    window.location.hash = `#comment-${uuid(99)}`;
+    m.get.mockResolvedValue(page([thread(1)]));
+    renderThread();
+    await waitFor(() =>
+      expect(toast.message).toHaveBeenCalledWith('That comment no longer exists.'),
+    );
+    cleanup();
+    vi.mocked(toast.message).mockClear();
+    renderThread({ sharedPage: true });
+    await screen.findByText('comment 1');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(toast.message).not.toHaveBeenCalled();
+  });
+
+  it('renders its heading at the requested level', async () => {
+    m.get.mockResolvedValue(page([thread(1)]));
+    renderThread({ headingLevel: 4, label: 'Update comments' });
+    expect(
+      await screen.findByRole('heading', { level: 4, name: /Update comments/ }),
+    ).toBeInTheDocument();
+  });
 });

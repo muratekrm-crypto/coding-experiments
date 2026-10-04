@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Check, CloudOff, Loader2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { RichTextDoc, RichTextNode } from '@nexus/shared';
-import { RichTextEditor, RichTextView } from '@/components/editor';
+import { RichTextEditor, RichTextView, type RichTextEditorHandle } from '@/components/editor';
 import { Button } from '@/components/ui/button';
 import { ApiError, http, orgPath } from '@/lib/api/client';
 import { scheduleIssueRefresh, writeIssue, type Issue } from '@/lib/api/issues';
@@ -76,7 +76,7 @@ export function IssueDescription({
   );
   const snap = useSyncExternalStore(autosave.subscribe, autosave.getSnapshot, autosave.getSnapshot);
   const editing = useRef(false);
-  const [focused, setFocused] = useState(false);
+  const editor = useRef<RichTextEditorHandle>(null);
 
   // Server copy changed (realtime refresh, other edits): keep the autosave base in sync.
   useEffect(() => {
@@ -94,6 +94,13 @@ export function IssueDescription({
       void autosave.flush();
     };
   }, [autosave]);
+
+  // New server text (reload, someone else's edit while I have nothing unsaved) replaces the
+  // content even while the editor has focus; focus and cursor are kept. (Other value changes
+  // follow the RichTextEditor contract: applied when not focused or on blur.)
+  useEffect(() => {
+    if (snap.resetSignal > 0) editor.current?.setContent(autosave.content);
+  }, [autosave, snap.resetSignal]);
 
   const content = (snap.draft ?? issue.description) as RichTextDoc | null;
 
@@ -132,19 +139,14 @@ export function IssueDescription({
           className="rounded-md px-1 -mx-1 focus-within:ring-2 focus-within:ring-accent/40"
           onFocus={() => {
             editing.current = true;
-            setFocused(true);
           }}
           onBlur={(e) => {
             if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
             editing.current = false;
-            setFocused(false);
           }}
         >
           <RichTextEditor
-            // New server text (reload, someone else's edit while I have nothing unsaved) replaces
-            // the content even while the editor has focus; focus is kept.
-            key={snap.resetSignal}
-            autoFocus={focused}
+            ref={editor}
             variant="full"
             orgId={orgId}
             value={content}

@@ -405,12 +405,14 @@ New teams get **Backlog** (the default for new issues), **Todo**, **In Progress*
 - Press **C** anywhere, run **New issue** from the command palette, or select **New issue** on a
   team page or in **My issues**.
 - On a team board, use **New issue in _status_** at the top of a column.
-- On a project's **Issues** tab, **New issue** adds the issue to that project.
+- On a project's **Issues** tab, **New issue** adds the issue to that project. Pressing **C** on
+  any tab of an active project also fills in the project (and one of its teams you belong to).
 - On an issue page, **Add sub-issue** creates a child issue.
 
 In the **New issue** dialog:
 
-1. Pick the **Team** (defaults to the team you are viewing).
+1. Pick the **Team** (defaults to the team you are viewing, or a team of the project you are
+   viewing).
 2. Optionally choose a **Template**. Its title, description and default properties are filled in.
 3. Enter the **Issue title** and an optional description (type **@** to mention someone).
 4. Set properties with the buttons below: status, priority, assignee, labels, project, estimate,
@@ -597,8 +599,8 @@ Select **New project** and fill in: icon, **Name**, **Color**, **Status**, **Lea
 | **Issues**    | The project's issues (list or board, filters, **New issue**, **Save as view**)            |
 | **Board**     | The project's issues as a board                                                           |
 | **Calendar**  | The project's issues by due date, plus milestones                                         |
-| **Activity**  | Everything that happened to the project                                                   |
-| **Documents** | Search the pages linked to this project                                                   |
+| **Activity**  | Everything that happened to the project and its issues, milestones and pages, by day      |
+| **Documents** | The pages linked to the project: **New page**, **Link existing page**, **Unlink**         |
 | **Analytics** | Charts for the last 4, 8, 12 or 26 weeks                                                  |
 | **Updates**   | Status updates and project health                                                         |
 
@@ -630,7 +632,15 @@ would form a cycle are refused.
 **Updates**: **Post an update**, choose how the project is going (On track / At risk / Off track),
 write the update and select **Post update**. Project leads and members are notified. You can edit
 your own updates; the author, owners, admins and the project's lead or creator can delete them.
-Comments on project updates are supported by the API, but the web app does not display them yet.
+Every update has its own comments (replies, reactions, mentions), updated live; people who can
+comment on the project (not viewers, and guests only as project members) can join in. Comments of
+an archived project are read-only.
+
+**Documents**: the pages linked to the project that you can read, most recently updated first.
+**New page** creates a page in a space you choose (among those where you can create pages), links
+it and opens it; **Link existing page** searches your pages and links the ones you pick (a page
+linked to another project moves to this one); **Unlink** removes the link without touching the
+page. Archived projects are read-only.
 
 **Analytics**: **Scope and progress** (issues in scope and completed per week), **Created vs
 completed**, and breakdowns **Issues by status**, **Issues by assignee** and **Issues by priority**.
@@ -724,9 +734,10 @@ deleted.
 
 ### Linking pages to projects
 
-A page can be linked to one project; the project's **Documents** tab searches the pages linked to
-it. The web app does not have a control for creating the link yet: it is set through the API
-(`projectId` when creating or updating a page).
+A page can be linked to one project. The **Project** button under the page title links the page,
+moves it to another project or (**No project**) unlinks it; the arrow next to it opens the
+project. The project's **Documents** tab lists its linked pages and can create or link pages too.
+Through the API, set `projectId` when creating or updating a page.
 
 ---
 

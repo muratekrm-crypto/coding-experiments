@@ -11,15 +11,17 @@ import {
 } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { RichTextDoc } from '@nexus/shared';
-import type { activityContract, Member, projectsContract } from '@nexus/shared/contracts';
+import type { Member, projectsContract } from '@nexus/shared/contracts';
 import { formatRoom, type RealtimeEvent } from '@nexus/shared/realtime';
+import { activityKeys } from '@/components/activity/use-activity';
 import { toast } from '@/components/ui/toast';
 import { useT } from '../i18n/provider';
 import { useOrgId } from '../org/org-provider';
 import { useRealtime, useRealtimeRoom } from '../realtime/provider';
 import { ApiError, http, orgPath } from './client';
 import { issueKeys } from './issues';
-import { dataKeys } from './org-data';
+import { dataKeys, invalidateProjectLists } from './org-data';
+import { invalidateProjectDocuments } from './project-documents';
 
 /**
  * Projects data layer: query keys, list/detail/sub-resource queries, mutations (optimistic where
@@ -42,7 +44,6 @@ export type ProjectDependencies = projectsContract.ProjectDependencies;
 export type ProjectStatus = Project['status'];
 export type ProjectHealth = NonNullable<Project['health']>;
 export type Progress = projectsContract.Progress;
-export type Activity = activityContract.Activity;
 type TeamRef = ProjectDetail['teams'][number];
 type UserSummary = ProjectDetail['members'][number];
 
@@ -110,7 +111,6 @@ export const projectKeys = {
     [...dataKeys.projects(orgId), 'list', normalizeProjectFilters(f)] as const,
   detail: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'detail', id] as const,
   updates: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'updates', id] as const,
-  activity: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'activity', id] as const,
   analytics: (orgId: string, id: string, params: { weeks: number; timeZone: string }) =>
     [...dataKeys.projects(orgId), 'analytics', id, params] as const,
   calendar: (orgId: string, range: { from: string; to: string }) =>
@@ -119,16 +119,8 @@ export const projectKeys = {
   milestones: (orgId: string, id: string) => issueKeys.milestones(orgId, id),
 };
 
-/** Key segments (after ['org', orgId, 'projects']) of list-like caches pickers and pages read. */
-const LIST_SEGMENTS = new Set(['options', 'list', 'team', 'calendar']);
-
 /** Refresh project lists/pickers after a change (not the detail caches already written). */
-export function invalidateProjectLists(qc: QueryClient, orgId: string): Promise<void> {
-  return qc.invalidateQueries({
-    queryKey: dataKeys.projects(orgId),
-    predicate: (q) => LIST_SEGMENTS.has(String(q.queryKey[3])),
-  });
-}
+export { invalidateProjectLists };
 
 export function toProjectListParams(f: ProjectListFilters) {
   const n = normalizeProjectFilters(f);
@@ -360,29 +352,6 @@ export function useProjectUpdates(projectId: string, options: { limit?: number }
       http.get<Page<ProjectUpdate>>(
         orgPath(orgId, 'projects', projectId, 'updates'),
         { limit, cursor: pageParam },
-        signal,
-      ),
-  });
-}
-
-export const ACTIVITY_PAGE_SIZE = 30;
-
-export function useProjectActivity(projectId: string) {
-  const orgId = useOrgId();
-  return useInfiniteQuery({
-    queryKey: projectKeys.activity(orgId, projectId),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last: Page<Activity>) =>
-      last.pageInfo.hasMore ? (last.pageInfo.nextCursor ?? undefined) : undefined,
-    queryFn: ({ pageParam, signal }) =>
-      http.get<Page<Activity>>(
-        orgPath(orgId, 'activity'),
-        {
-          entityType: 'project',
-          entityId: projectId,
-          limit: ACTIVITY_PAGE_SIZE,
-          cursor: pageParam,
-        },
         signal,
       ),
   });
@@ -808,7 +777,7 @@ function useDebounced() {
  * Keep a project's caches fresh from its `project:<id>` room. Property changes are patched from
  * the event snapshot; sub-resources (milestones, teams, members, dependencies) are re-read on
  * their own (small) endpoints and written into the detail; only health-affecting update
- * edits/deletions refetch the detail.
+ * edits/deletions refetch the detail; linked pages refresh the Documents list.
  */
 export function useProjectRealtime(projectId: string | null | undefined): void {
   const orgId = useOrgId();
@@ -899,13 +868,21 @@ export function useProjectRealtime(projectId: string | null | undefined): void {
           setUpdates(qc, orgId, projectId, (l) => l.filter((u) => u.id !== data.updateId));
         later('detail', () => void qc.invalidateQueries({ queryKey: detailKey, exact: true }));
         break;
+      case 'project.documents_changed':
+        // A page was linked to, created in, moved away from or unlinked from this project.
+        later('documents', () => void invalidateProjectDocuments(qc, orgId, projectId));
+        break;
       default:
         return;
     }
-    // Every project event is an activity entry.
+    // Every project event is an activity entry (the open Activity tab refreshes itself; this
+    // marks the feed stale for the next visit).
     later(
       'activity',
-      () => void qc.invalidateQueries({ queryKey: projectKeys.activity(orgId, projectId) }),
+      () =>
+        void qc.invalidateQueries({
+          queryKey: activityKeys.entity(orgId, 'project', projectId),
+        }),
     );
   });
 }
@@ -929,7 +906,7 @@ export const LIST_REALTIME_MAX = 50;
  * Keep the /projects page fresh: project changes are published to each project's own room, so
  * the page subscribes to the rooms of the (first LIST_REALTIME_MAX) listed projects and patches
  * the list caches from the event snapshots. New projects arrive through the team / user rooms
- * (OrgDataRealtime invalidates the projects prefix).
+ * (OrgDataRealtime refreshes the list caches).
  */
 export function useProjectListRealtime(projectIds: readonly string[]): void {
   const client = useRealtime();
@@ -1024,7 +1001,9 @@ export function useProjectProgressRealtime(projectId: string, teamIds: readonly 
           void qc.invalidateQueries({
             queryKey: [...projectKeys.all(orgId), 'analytics', projectId],
           });
-          void qc.invalidateQueries({ queryKey: projectKeys.activity(orgId, projectId) });
+          void qc.invalidateQueries({
+            queryKey: activityKeys.entity(orgId, 'project', projectId),
+          });
         },
         800,
       );

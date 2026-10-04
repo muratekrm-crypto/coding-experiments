@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { Member } from '@nexus/shared/contracts';
 import type {
   labelsContract,
@@ -9,7 +9,7 @@ import type {
   workflowsContract,
 } from '@nexus/shared/contracts';
 import { formatRoom } from '@nexus/shared/realtime';
-import { useInvalidateOn } from '../realtime/provider';
+import { useInvalidateOn, useRealtimeRoom } from '../realtime/provider';
 import { orgKeys, useOrgId } from '../org/org-provider';
 import { http, orgPath } from './client';
 
@@ -131,6 +131,33 @@ export function useProjectOptions() {
   });
 }
 
+/** Key segments (after ['org', orgId, 'projects']) of list-like caches pickers and pages read. */
+const PROJECT_LIST_SEGMENTS = new Set(['options', 'list', 'team', 'calendar']);
+
+/**
+ * Refresh project pickers and lists (options, lists, team projects, calendar) — not the
+ * per-project caches (detail, updates, analytics…), which their own room keeps fresh.
+ */
+export function invalidateProjectLists(qc: QueryClient, orgId: string): Promise<void> {
+  return qc.invalidateQueries({
+    queryKey: dataKeys.projects(orgId),
+    predicate: (q) => PROJECT_LIST_SEGMENTS.has(String(q.queryKey[3])),
+  });
+}
+
+const projectRefreshTimers = new WeakMap<QueryClient, ReturnType<typeof setTimeout>>();
+/** One list refresh per burst (an event reaches every reader room the client listens to). */
+function scheduleProjectListRefresh(qc: QueryClient, orgId: string): void {
+  if (projectRefreshTimers.has(qc)) return;
+  projectRefreshTimers.set(
+    qc,
+    setTimeout(() => {
+      projectRefreshTimers.delete(qc);
+      void invalidateProjectLists(qc, orgId);
+    }, 300),
+  );
+}
+
 /** Events (any room) that make the shared reference data stale. */
 const TEAM_EVENTS = ['team.created', 'team.updated', 'team.member_added', 'team.member_removed'];
 const CONFIG_EVENTS = [
@@ -142,7 +169,29 @@ const CONFIG_EVENTS = [
   'custom_field.updated',
   'custom_field.deleted',
 ];
-const PROJECT_EVENTS = ['project.created', 'project.updated', 'project.deleted'];
+/**
+ * Project changes announced outside the project's own room: creation, and renames / status
+ * changes / archive / restore / deletion are published to the linked teams' rooms and the
+ * explicit members' user rooms (never to the org room).
+ */
+const PROJECT_EVENTS: ReadonlySet<string> = new Set([
+  'project.created',
+  'project.updated',
+  'project.archived',
+  'project.unarchived',
+  'project.deleted',
+]);
+
+/** Keep project pickers fresh from a team or user room. */
+function useProjectListRefresh(room: string | null): void {
+  const orgId = useOrgId();
+  const qc = useQueryClient();
+  useRealtimeRoom(room, (event) => {
+    // User rooms carry events of every organization the user belongs to.
+    if (event.orgId !== orgId || !PROJECT_EVENTS.has(event.type)) return;
+    scheduleProjectListRefresh(qc, orgId);
+  });
+}
 
 function useReferenceInvalidation(room: string | null): void {
   const orgId = useOrgId();
@@ -153,7 +202,6 @@ function useReferenceInvalidation(room: string | null): void {
     // workflow states live under each team key
     dataKeys.teams(orgId),
   ]);
-  useInvalidateOn(room, PROJECT_EVENTS, [dataKeys.projects(orgId)]);
   useInvalidateOn(
     room,
     ['member.joined', 'member.removed', 'member.role_changed'],
@@ -162,7 +210,9 @@ function useReferenceInvalidation(room: string | null): void {
 }
 
 function TeamRoomListener({ teamId }: { teamId: string }) {
-  useReferenceInvalidation(formatRoom('team', teamId));
+  const room = formatRoom('team', teamId);
+  useReferenceInvalidation(room);
+  useProjectListRefresh(room);
   return null;
 }
 
@@ -170,13 +220,16 @@ function TeamRoomListener({ teamId }: { teamId: string }) {
  * Keeps the shared reference data fresh. Mounted once by the org shell. The server publishes
  * org-wide config to the org room, team-scoped config to team rooms (privacy: private team
  * names never reach non-members) and personal changes (team created, added to a project) to
- * the user room, so all three are listened to.
+ * the user room, so all three are listened to. Project changes are never published to the org
+ * room (see PROJECT_EVENTS): pickers refresh from the team and user rooms.
  */
 export function OrgDataRealtime({ userId }: { userId: string }) {
   const orgId = useOrgId();
   const teams = useTeams();
+  const userRoom = formatRoom('user', userId);
   useReferenceInvalidation(formatRoom('org', orgId));
-  useReferenceInvalidation(formatRoom('user', userId));
+  useReferenceInvalidation(userRoom);
+  useProjectListRefresh(userRoom);
   return (
     <>
       {(teams.data ?? [])

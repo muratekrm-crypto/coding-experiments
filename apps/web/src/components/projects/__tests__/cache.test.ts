@@ -44,7 +44,6 @@ describe('keys and params', () => {
     for (const key of [
       projectKeys.detail(ORG_ID, 'p'),
       projectKeys.updates(ORG_ID, 'p'),
-      projectKeys.activity(ORG_ID, 'p'),
       projectKeys.milestones(ORG_ID, 'p'),
       projectKeys.calendar(ORG_ID, { from: 'a', to: 'b' }),
     ])

@@ -195,7 +195,10 @@ export function realtimeSnapshot(row: ProjectRow) {
 
 // --------------------------------------------------------------------------- side effects
 
-/** Publish to the project's room after commit (readers of the room can read the project). */
+/**
+ * Publish to the project's room after commit (readers of the room can read the project), plus
+ * `extraRooms` (see projectReaderRooms).
+ */
 export function publishProject(
   ctx: AppContext,
   hooks: AfterCommit,
@@ -204,15 +207,62 @@ export function publishProject(
   projectId: string,
   type: string,
   data: unknown,
+  extraRooms: readonly string[] = [],
 ): void {
   hooks.afterCommit(() =>
-    ctx.realtime.publish([formatRoom('project', projectId)], {
+    ctx.realtime.publish([formatRoom('project', projectId), ...extraRooms], {
       type,
       orgId: org.id,
       actorId: actor.id,
       data,
     }),
   );
+}
+
+/**
+ * Project fields shown outside the project's own pages (project pickers, lists, team pages).
+ * Changing one — or archiving, restoring or deleting the project — is announced to the
+ * project's readers outside its room too (projectReaderRooms), so their pickers refresh.
+ */
+export const LISTED_PROJECT_FIELDS: ReadonlySet<string> = new Set([
+  'name',
+  'icon',
+  'color',
+  'status',
+]);
+
+/**
+ * Rooms whose readers can all read the project, besides its own room: the linked teams' rooms
+ * and the explicit members' personal rooms (the audience `project.created` is announced to;
+ * nobody subscribes to the room of a project they do not have open).
+ */
+export async function projectReaderRooms(
+  db: Executor,
+  org: OrgContext,
+  projectId: string,
+): Promise<string[]> {
+  const teams = await db
+    .select({ teamId: schema.projectTeams.teamId })
+    .from(schema.projectTeams)
+    .where(
+      and(
+        eq(schema.projectTeams.organizationId, org.id),
+        eq(schema.projectTeams.projectId, projectId),
+      ),
+    );
+  const members = await db
+    .select({ userId: schema.projectMembers.userId })
+    .from(schema.projectMembers)
+    .where(
+      and(
+        eq(schema.projectMembers.organizationId, org.id),
+        eq(schema.projectMembers.projectId, projectId),
+      ),
+    );
+  return [
+    ...teams.map((t) => formatRoom('team', t.teamId)),
+    ...members.map((m) => formatRoom('user', m.userId)),
+  ];
 }
 
 /** Ask the gateway to re-authorize these users' subscriptions after commit. */

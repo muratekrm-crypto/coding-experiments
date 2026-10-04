@@ -5,6 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type * as ClientModule from '@/lib/api/client';
 import { I18nProvider } from '@/lib/i18n/provider';
 import type { ProjectDetail } from '@/lib/api/projects';
+import type { Activity } from '@/components/activity/format';
+import { makeIssue } from '@/components/issues/__tests__/fixtures';
 import { detail, milestone, PROJECT_ID, project, USER_ID } from './fixtures';
 
 const m = vi.hoisted(() => ({
@@ -14,19 +16,29 @@ const m = vi.hoisted(() => ({
   del: vi.fn(),
   pathname: '/acme/projects',
   router: { push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() },
-  toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() },
+  toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), message: vi.fn() },
+  role: 'owner',
 }));
 
-vi.mock('@/lib/org/org-provider', () => {
+vi.mock('@/lib/org/org-provider', async () => {
+  const { can } = await import('@nexus/shared/authz');
   const value = {
     org: {
       organizationId: '0190a1b2-c3d4-7e5f-8a9b-00000000000a',
       slug: 'acme',
       name: 'Acme',
-      role: 'owner',
+      get role() {
+        return m.role;
+      },
     },
     details: undefined,
-    can: () => true,
+    // The shared policy with the test's role (owner unless a test changes it).
+    can: (action: never, resource: never) =>
+      can(
+        { userId: '0190a1b2-c3d4-7e5f-8a9b-00000000000b', role: m.role as never },
+        action,
+        resource,
+      ).allowed,
   };
   return {
     useOrgId: () => value.org.organizationId,
@@ -78,6 +90,9 @@ const { ProjectShell } = await import('../project-shell');
 const { MilestonesPanel } = await import('../overview/milestones-panel');
 const { ProjectRoadmap } = await import('../roadmap/project-roadmap');
 const { updatePermissions } = await import('../updates/update-card');
+const { ProjectActivity } = await import('../project-activity');
+const { ProjectCalendar, milestonesByDate } = await import('../project-calendar');
+const { ProjectUpdates } = await import('../updates/project-updates');
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= vi.fn();
@@ -94,6 +109,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   m.pathname = '/acme/projects';
+  m.role = 'owner';
 });
 afterEach(cleanup);
 
@@ -113,10 +129,21 @@ function renderUi(ui: ReactElement) {
   };
 }
 
+/** Extra GET responses by URL (undefined = default handling). */
+type Routes = (url: string, params?: Record<string, unknown>) => unknown;
+
 /** Render a project tab inside the real shell, with the detail served by the mocked API. */
-async function renderInShell(project: ProjectDetail, tab: ReactElement, path = '') {
+async function renderInShell(
+  project: ProjectDetail,
+  tab: ReactElement,
+  path = '',
+  routes: Routes = () => undefined,
+) {
   m.pathname = `/acme/projects/${PROJECT_ID}${path}`;
-  m.get.mockImplementation((url: string) => {
+  m.get.mockImplementation((url: string, params?: Record<string, unknown>) => {
+    const routed = routes(url, params);
+    if (routed instanceof Error) return Promise.reject(routed);
+    if (routed !== undefined) return Promise.resolve(routed);
     if (url.endsWith(`/projects/${PROJECT_ID}`)) return Promise.resolve({ data: project });
     if (url.endsWith('/members'))
       return Promise.resolve({ data: [], pageInfo: { nextCursor: null, hasMore: false } });
@@ -357,5 +384,213 @@ describe('ProjectShell', () => {
     cleanup();
     renderUi(<ProjectShell projectId="not-a-uuid">x</ProjectShell>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Project not found');
+  });
+});
+
+describe('ProjectActivity', () => {
+  const entry = (n: number, createdAt: string, extra: Partial<Activity>): Activity => ({
+    id: `0190a1b2-c3d4-7e5f-8a9b-0000000a0${String(n).padStart(3, '0')}`,
+    entityType: 'project',
+    entityId: PROJECT_ID,
+    entity: { title: 'Apollo', identifier: null, path: `/projects/${PROJECT_ID}` },
+    action: 'updated',
+    changes: {},
+    actorType: 'user',
+    actor: { id: USER_ID, name: 'Ada', avatarUrl: null },
+    projectId: PROJECT_ID,
+    teamId: null,
+    createdAt,
+    ...extra,
+  });
+
+  it('shows the shared timeline grouped by day with links to the items', async () => {
+    const entries = [
+      entry(1, '2026-10-05T09:00:00.000Z', { changes: { name: { from: 'Apo', to: 'Apollo' } } }),
+      entry(2, '2026-10-05T08:00:00.000Z', {
+        entityType: 'issue',
+        entityId: '0190a1b2-c3d4-7e5f-8a9b-0000000000e1',
+        entity: { title: 'Fix login', identifier: 'ENG-1', path: '/issue/ENG-1' },
+        action: 'created',
+      }),
+      entry(3, '2026-10-03T10:00:00.000Z', {
+        entityType: 'milestone',
+        action: 'milestone_created',
+        changes: { name: { from: null, to: 'Beta' } },
+      }),
+    ];
+    await renderInShell(detail(), <ProjectActivity />, '/activity', (url, params) =>
+      url.endsWith('/activity') &&
+      params?.entityType === 'project' &&
+      params.entityId === PROJECT_ID
+        ? { data: entries, pageInfo: { nextCursor: null, hasMore: false } }
+        : undefined,
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: 'Activity' })).toBeVisible();
+    const monday = await screen.findByRole('feed', { name: 'Monday, October 5, 2026' });
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Monday, October 5, 2026' }),
+    ).toBeVisible();
+    expect(within(monday).getAllByRole('article')).toHaveLength(2);
+    expect(monday).toHaveTextContent('Ada renamed the project from “Apo” to “Apollo”');
+    expect(within(monday).getByRole('link', { name: 'ENG-1 Fix login' })).toHaveAttribute(
+      'href',
+      '/acme/issue/ENG-1',
+    );
+    const saturday = screen.getByRole('feed', { name: 'Saturday, October 3, 2026' });
+    expect(saturday).toHaveTextContent('Ada created the milestone Beta');
+  });
+
+  it('shows an empty state and a retry on errors', async () => {
+    await renderInShell(detail(), <ProjectActivity />, '/activity', (url) =>
+      url.endsWith('/activity') ? new Error('boom') : undefined,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the activity.');
+    cleanup();
+    await renderInShell(detail(), <ProjectActivity />, '/activity');
+    expect(await screen.findByText('No activity yet')).toBeVisible();
+  });
+});
+
+describe('ProjectCalendar', () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('places milestones on their target dates (undated ones are left out)', () => {
+    const a = milestone({ name: 'A', targetDate: '2026-10-20' });
+    const b = milestone({ name: 'B', targetDate: '2026-10-20' });
+    const c = milestone({ name: 'C', targetDate: '2026-11-02' });
+    const map = milestonesByDate([a, milestone({ name: 'Undated' }), b, c]);
+    expect([...map.keys()]).toEqual(['2026-10-20', '2026-11-02']);
+    expect(map.get('2026-10-20')!.map((x) => x.name)).toEqual(['A', 'B']);
+  });
+
+  it('loads the project issues from the calendar endpoint, with milestones on their dates', async () => {
+    const issue = makeIssue({ n: 7, title: 'Ship it', dueDate: today });
+    const beta = milestone({ name: 'Beta', targetDate: today });
+    await renderInShell(
+      detail({ milestones: [beta] }),
+      <ProjectCalendar />,
+      '/calendar',
+      (url, params) =>
+        url.endsWith('/calendar/issues') && params?.projectId === PROJECT_ID
+          ? { data: [issue], truncated: false }
+          : undefined,
+    );
+    expect(await screen.findByRole('link', { name: /^ENG-7 Ship it,/ })).toBeVisible();
+    const calls = m.get.mock.calls.filter(([url]) => String(url).endsWith('/calendar/issues'));
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [, params] of calls) {
+      expect(params).toMatchObject({ projectId: PROJECT_ID });
+      expect(params.from <= today && today <= params.to).toBe(true);
+    }
+    // The generic issue list is not used any more.
+    expect(m.get.mock.calls.some(([url]) => /\/orgs\/[^/]+\/issues$/.test(String(url)))).toBe(
+      false,
+    );
+    const cell = screen.getByRole('gridcell', { name: /Milestone: Beta/ });
+    expect(within(cell).getByText('Beta')).toBeInTheDocument();
+    expect(within(cell).getByRole('link', { name: /^ENG-7 Ship it,/ })).toBeInTheDocument();
+  });
+});
+
+describe('ProjectUpdates comments', () => {
+  const UPDATE_ID = '0190a1b2-c3d4-7e5f-8a9b-0000000000d1';
+  const update = {
+    id: UPDATE_ID,
+    projectId: PROJECT_ID,
+    health: 'at_risk' as const,
+    body: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Vendor is late' }] }],
+    },
+    author: { id: USER_ID, name: 'Me', avatarUrl: null },
+    edited: false,
+    createdAt: '2026-10-01T10:00:00.000Z',
+    updatedAt: '2026-10-01T10:00:00.000Z',
+  };
+  const comment = {
+    id: '0190a1b2-c3d4-7e5f-8a9b-0000000000d2',
+    target: { type: 'project_update', id: UPDATE_ID },
+    parentId: null,
+    author: { id: '0190a1b2-c3d4-7e5f-8a9b-0000000000d3', name: 'Ada', avatarUrl: null },
+    body: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Can we help?' }] }],
+    },
+    bodyText: 'Can we help?',
+    createdAt: '2026-10-01T11:00:00.000Z',
+    updatedAt: '2026-10-01T11:00:00.000Z',
+    editedAt: null,
+    deletedAt: null,
+    reactions: [],
+    attachments: [],
+    replies: [],
+    replyCount: 0,
+  };
+  const routes: Routes = (url) => {
+    if (url.endsWith(`/projects/${PROJECT_ID}/updates`))
+      return { data: [update], pageInfo: { nextCursor: null, hasMore: false } };
+    if (url.endsWith(`/project-updates/${UPDATE_ID}/comments`))
+      return { data: [comment], pageInfo: { nextCursor: null, hasMore: false } };
+    return undefined;
+  };
+  const updateArticle = () => screen.findByRole('article', { name: 'Me' });
+
+  it('shows the update’s comment thread with a composer for people who may comment', async () => {
+    await renderInShell(detail(), <ProjectUpdates />, '/updates', routes);
+    const article = await updateArticle();
+    const heading = await within(article).findByRole('heading', { level: 4, name: /Comments/ });
+    expect(heading).toBeVisible();
+    expect(await within(article).findByText('Can we help?')).toBeVisible();
+    expect(within(article).getByRole('textbox', { name: 'Write a comment' })).toBeInTheDocument();
+    expect(m.get).toHaveBeenCalledWith(
+      expect.stringMatching(new RegExp(`/project-updates/${UPDATE_ID}/comments$`)),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('archived projects keep comments read-only; viewers cannot comment', async () => {
+    await renderInShell(
+      detail({
+        archivedAt: '2026-10-02T00:00:00.000Z',
+        permissions: { canUpdate: false, canDelete: true },
+      }),
+      <ProjectUpdates />,
+      '/updates',
+      routes,
+    );
+    let article = await updateArticle();
+    expect(await within(article).findByText('Can we help?')).toBeVisible();
+    expect(
+      within(article).getByText('This project is archived. Comments are read-only.'),
+    ).toBeVisible();
+    expect(within(article).queryByRole('textbox', { name: 'Write a comment' })).toBeNull();
+    cleanup();
+
+    m.role = 'viewer';
+    await renderInShell(
+      detail({ permissions: { canUpdate: false, canDelete: false } }),
+      <ProjectUpdates />,
+      '/updates',
+      routes,
+    );
+    article = await updateArticle();
+    expect(await within(article).findByText('Can we help?')).toBeVisible();
+    expect(within(article).getByText(/read-only access/)).toBeVisible();
+    expect(within(article).queryByRole('textbox', { name: 'Write a comment' })).toBeNull();
+  });
+
+  it('a guest comments only as an explicit project member', async () => {
+    m.role = 'guest';
+    await renderInShell(
+      detail({ members: [{ id: USER_ID, name: 'Me', avatarUrl: null }] }),
+      <ProjectUpdates />,
+      '/updates',
+      routes,
+    );
+    const article = await updateArticle();
+    expect(
+      await within(article).findByRole('textbox', { name: 'Write a comment' }),
+    ).toBeInTheDocument();
   });
 });

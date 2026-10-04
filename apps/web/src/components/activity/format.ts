@@ -669,6 +669,9 @@ function projectLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
       return [line('activity.project.archived')];
     case 'unarchived':
       return [line('activity.project.unarchived')];
+    case 'commented':
+      // Comments on the project's updates are recorded on the project.
+      return [line('activity.project.commented')];
     case 'update_posted':
       return [
         line('activity.project.updatePosted'),
@@ -807,6 +810,24 @@ function documentLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
       return f && tv
         ? [line('activity.document.renamed', { from: f, to: tv })]
         : [genericChange('title', changes.title?.from, changes.title?.to, ctx)];
+    }
+    case 'updated': {
+      // Linking a page to a project (or moving it between projects / unlinking it).
+      const lines = Object.entries(changes).map(([k, c]) =>
+        k === 'projectId'
+          ? transition(
+              refName(c.from, ctx.lookups?.project, 'activity.unknown.project', ctx),
+              refName(c.to, ctx.lookups?.project, 'activity.unknown.project', ctx),
+              {
+                set: 'activity.document.projectSet',
+                changed: 'activity.document.projectChanged',
+                removed: 'activity.document.projectRemoved',
+              },
+              genericChange('project', null, null, ctx),
+            )
+          : genericChange(k, c.from, c.to, ctx),
+      );
+      return lines.length ? lines : [line('activity.generic.updated')];
     }
     case 'moved':
       return [line('activity.document.moved')];
