@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..");
   fs.mkdirSync(outDir, { recursive: true });
   const frac = +(fracArg || 0.55);
   const films = fs.readdirSync(path.join(ROOT, "js/films")).filter(f => /\.js$/.test(f) && f !== "speakers.js").sort();
-  const mods = ["core", "geo-land", "geo-places", "art", "actors", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js")
+  const mods = ["core", "geo-land", "geo-places", "art", "actors", "figures", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js")
     .concat(["js/films/speakers.js"], films.map(f => "js/films/" + f));
   const html = '<!doctype html><html data-lang="en"><head><meta charset="utf-8"></head><body style="margin:0;background:#111"><canvas id="c"></canvas>' +
     mods.map(m => '<script src="file://' + path.join(ROOT, m) + '"></script>').join("") + "</body></html>";

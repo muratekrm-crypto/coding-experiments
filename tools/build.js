@@ -9,7 +9,7 @@ const DIST = process.argv.includes("--dist");
 const P = require(path.join(ROOT, "content/pages.js"));
 const FACTS = require(path.join(ROOT, "content/factcheck.js"));
 const YEARS = [1914, 1915, 1916, 1917, 1918];
-const ENGINE = ["core", "geo-land", "geo-places", "art", "actors", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js");
+const ENGINE = ["core", "geo-land", "geo-places", "art", "actors", "figures", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js");
 const FILM_FILES = { 1914: ["1914.js", "1914b.js"], 1915: ["1915.js"], 1916: ["1916.js"], 1917: ["1917.js"], 1918: ["1918.js"] };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
 

@@ -13,7 +13,7 @@ ctx.document = { createElement: () => ({ getContext: () => stub() }), documentEl
 ctx.MutationObserver = undefined; ctx.IntersectionObserver = undefined;
 vm.createContext(ctx);
 const load = (f) => vm.runInContext(fs.readFileSync(path.resolve(ROOT, f), "utf8"), ctx, { filename: f });
-["js/film/core.js", "js/film/geo-land.js", "js/film/geo-places.js", "js/film/art.js", "js/film/actors.js", "js/film/fx.js", "js/film/sets.js", "js/film/sets2.js", "js/film/player.js"].forEach(load);
+["js/film/core.js", "js/film/geo-land.js", "js/film/geo-places.js", "js/film/art.js", "js/film/actors.js", "js/film/figures.js", "js/film/fx.js", "js/film/sets.js", "js/film/sets2.js", "js/film/player.js"].forEach(load);
 const files = process.argv.slice(2).length ? process.argv.slice(2) : ["js/films/speakers.js"].concat(fs.readdirSync(path.join(ROOT, "js/films")).filter(f => /^(19\d\d|aftermath).*\.js$/.test(f)).sort().map(f => "js/films/" + f));
 if (files.indexOf("js/films/speakers.js") < 0) files.unshift("js/films/speakers.js");
 files.forEach(load);

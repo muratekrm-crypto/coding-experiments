@@ -26,7 +26,7 @@ for (let i = 0; i < argv.length; i++) {
 if (!specs.length) { console.log("no frames requested; see the usage at the top of this file"); process.exit(1); }
 (async () => {
   const R = opt.root;
-  const engine = ["core", "geo-land", "geo-places", "art", "actors", "fx", "sets", "sets2"].map(m => path.join(R, "js/film", m + ".js"));
+  const engine = ["core", "geo-land", "geo-places", "art", "actors", "figures", "fx", "sets", "sets2"].map(m => path.join(R, "js/film", m + ".js"));
   const films = fs.readdirSync(path.join(R, "js/films")).filter(f => /\.js$/.test(f) && f !== "speakers.js").sort().map(f => path.join(R, "js/films", f));
   const extra = opt.extra ? opt.extra.split(",").map(f => path.resolve(R, f)) : [];
   const mods = engine.concat([path.join(R, "js/film/player.js"), path.join(R, "js/films/speakers.js")], films, extra);

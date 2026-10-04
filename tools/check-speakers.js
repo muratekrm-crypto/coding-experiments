@@ -8,7 +8,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const FILM_FILES = { 1914: ["1914.js", "1914b.js"], 1915: ["1915.js"], 1916: ["1916.js"], 1917: ["1917.js"], 1918: ["1918.js"] };
-const ENGINE = ["core", "geo-land", "geo-places", "art", "actors", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js");
+const ENGINE = ["core", "geo-land", "geo-places", "art", "actors", "figures", "fx", "sets", "sets2", "player"].map(m => "js/film/" + m + ".js");
 function context() {
   const stub = () => new Proxy(function () {}, { get: () => stub(), apply: () => stub() });
   const ctx = { console, Math, JSON, Object, Array, String, Number, Promise, setTimeout, performance: { now: () => 0 } };
