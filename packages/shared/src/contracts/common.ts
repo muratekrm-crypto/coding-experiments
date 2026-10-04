@@ -26,7 +26,9 @@ export const lineText = (max: number, min = 1) =>
         .min(min)
         .max(max)
         .refine((s) => !CONTROL_OR_NEWLINE.test(s), 'Must not contain control characters'),
-    );
+    )
+    // The limits apply after normalization (the pipe); publish them in the API documentation.
+    .meta({ minLength: min, maxLength: max });
 
 /** Multi-line plain text (messages, descriptions in plain form). */
 export const multilineText = (max: number, min = 1) =>
@@ -39,7 +41,8 @@ export const multilineText = (max: number, min = 1) =>
         .max(max)
         .refine((s) => s.trim().length >= min, `Must contain at least ${min} visible character(s)`)
         .refine((s) => !CONTROL_CHARS.test(s), 'Must not contain control characters'),
-    );
+    )
+    .meta({ minLength: min, maxLength: max });
 
 export const uuidSchema = z.uuid();
 export const nameSchema = lineText(LIMITS.nameMax);
