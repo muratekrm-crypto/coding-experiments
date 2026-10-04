@@ -120,7 +120,7 @@ function TimelineBody({
   const scope = useCommentsScope();
   const { controller, canPost, pendingDeepLink } = scope;
   const activity = useActivity(orgId, 'issue', issueId);
-  useActivityRealtime(orgId, 'issue', issueId);
+  useActivityRealtime(orgId, 'issue', issueId, undefined, { ignoreComments: true });
   const lookups = useActivityLookups(issueRefs);
   const [chosen, setChosen] = useState<TimelineFilter>(readFilter);
 

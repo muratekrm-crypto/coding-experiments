@@ -66,7 +66,9 @@ export function useActivityRealtime(
   entityType: ActivityEntityType,
   entityId: string,
   room: string | null = activityRoom(entityType, entityId),
+  options: { ignoreComments?: boolean } = {},
 ): void {
+  const ignoreComments = !!options.ignoreComments;
   const qc = useQueryClient();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -77,6 +79,8 @@ export function useActivityRealtime(
   );
   useRealtimeRoom(room, (event: RealtimeEvent) => {
     if (IGNORED.test(event.type)) return;
+    // Views that show comments themselves do not show "commented" history entries.
+    if (ignoreComments && event.type.startsWith('comment.')) return;
     if (timer.current) return;
     timer.current = setTimeout(() => {
       timer.current = null;

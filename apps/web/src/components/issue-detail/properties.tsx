@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState, type ReactNode } from 'react';
@@ -21,7 +22,13 @@ import {
 } from '@/components/issues';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from '@/components/ui/toast';
-import { useIssueMutations, type Issue, type IssuePatch, type PatchRefs } from '@/lib/api/issues';
+import {
+  issueKeys,
+  useIssueMutations,
+  type Issue,
+  type IssuePatch,
+  type PatchRefs,
+} from '@/lib/api/issues';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
@@ -59,6 +66,7 @@ export function IssueProperties({
   const { org } = useOrg();
   const router = useRouter();
   const m = useIssueMutations();
+  const qc = useQueryClient();
   const headingId = useId();
   const panelId = useId();
   const [open, setOpen] = useState(true);
@@ -87,6 +95,8 @@ export function IssueProperties({
     m.update(issue, { teamId: team.id })
       .then((updated) => {
         setMoveTo(null);
+        // The page follows the issue to its new identifier without a loading flash.
+        qc.setQueryData(issueKeys.detail(orgId, updated.identifier), updated);
         toast.success(t('issues.detail.moveTeam.moved', { identifier: updated.identifier }));
         router.replace(orgUrl(org.slug, orgRoutes.issue(updated.identifier)));
       })

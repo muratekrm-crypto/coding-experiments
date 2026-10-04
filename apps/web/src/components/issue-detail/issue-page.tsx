@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, Skeleton } from '@/components/ui/misc';
 import { ApiError } from '@/lib/api/client';
 import {
+  issueKeys,
   scheduleIssueRefresh,
   useIssue,
   useIssueMutations,
@@ -135,6 +136,8 @@ function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => vo
         scheduleIssueRefresh(qc, orgId, 150);
         const next = data.issue?.identifier;
         if (next && next.toLowerCase() !== routeIdentifier.toLowerCase()) {
+          // Moved to another team: follow it (the copy shows until the refetch lands).
+          qc.setQueryData(issueKeys.detail(orgId, next), { ...issue, identifier: next });
           router.replace(orgUrl(org.slug, orgRoutes.issue(next)) + window.location.hash);
         }
         return;

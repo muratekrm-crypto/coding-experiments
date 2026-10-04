@@ -281,6 +281,28 @@ test.describe.serial('issue detail', () => {
       'attached checkout-trace.txt',
     );
 
+    // A comment with an attachment (uploaded from the composer, linked on send).
+    const attach = a.waitForEvent('filechooser');
+    await a.getByRole('button', { name: 'Attach files' }).click();
+    await (
+      await attach
+    ).setFiles({
+      name: 'screenshot-notes.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('# Notes'),
+    });
+    await expect(a.getByRole('list', { name: 'Files to send' })).toContainText(
+      'screenshot-notes.md',
+    );
+    await composer(a).click();
+    await composer(a).pressSequentially('See the attached notes', { delay: 5 });
+    await composer(a).press('ControlOrMeta+Enter');
+    const withFile = a
+      .getByRole('article', { name: /^Comment by Avery Owner/ })
+      .filter({ hasText: 'See the attached notes' });
+    await expect(withFile.getByRole('link', { name: /screenshot-notes\.md/ })).toBeVisible();
+    await expect(a.getByRole('list', { name: 'Files to send' })).toHaveCount(0);
+
     // A comment, then its deep link: scrolled into view, focused and highlighted.
     for (const text of ['First note', 'Second note', 'Third note']) {
       await composer(a).click();
@@ -309,6 +331,30 @@ test.describe.serial('issue detail', () => {
       `${issueUrl(parent.identifier)}#${id}`,
     );
     await expectAccessible(a);
+    assertClean();
+  });
+
+  test('moving to another team asks first, then follows the new identifier', async () => {
+    const { assertClean } = trackProblems(a, ALLOWED_CONSOLE);
+    const ops = await api<{ data: { id: string; key: string; name: string } }>(
+      a,
+      'POST',
+      `/api/v1/orgs/${ctx.orgId}/teams`,
+      { name: 'Operations', key: 'OPS' },
+    );
+    const issue = await createIssue('Rotate the on-call schedule');
+    await openIssue(a, issue.identifier, issue.title);
+    await a.getByRole('button', { name: /^Team:/ }).click();
+    await a.getByRole('option', { name: 'Operations' }).click();
+    const confirm = a.getByRole('dialog', { name: `Move ${issue.identifier} to Operations?` });
+    await expect(confirm).toContainText('new identifier');
+    await confirm.getByRole('button', { name: 'Move issue' }).click();
+    await a.waitForURL(new RegExp(`/issue/${ops.data.key}-\\d+$`));
+    await expect(a.getByRole('heading', { level: 1, name: issue.title })).toBeAttached();
+    await expect(a.getByRole('button', { name: 'Team: Operations' })).toBeVisible();
+    await expect(a.getByRole('feed', { name: 'Activity history' })).toContainText(
+      'moved the issue from',
+    );
     assertClean();
   });
 
