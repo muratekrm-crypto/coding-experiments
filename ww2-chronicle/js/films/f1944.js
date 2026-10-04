@@ -394,7 +394,7 @@ F["1944-08"] = { shots: [
           [.5, { en: "Türkiye stays non-belligerent, but now openly leans towards the Allies.",
                  tr: "Türkiye savaş dışı kalıyor, ama artık açıkça Müttefiklere yakın duruyor." }]] },
   { s: "naval", d: 12, trans: "dissolve", look: "night",
-    p: { skyMode: "night", moon: true, ships: 1, types: ["small"], little: true, sink: true, sinkIdx: 0 },
+    p: { skyMode: "night", moon: true, ships: 1, types: ["small"], little: true, shore: false, sink: true, sinkIdx: 0 },
     cap: { en: "BLACK SEA · 5 AUGUST 1944", tr: "KARADENİZ · 5 AĞUSTOS 1944" },
     sub: [[.03, { en: "The Turkish boat Mefküre carries Jewish refugees from Romania.",
                   tr: "Türk teknesi Mefküre, Romanya’dan Yahudi mültecileri taşıyor." }],

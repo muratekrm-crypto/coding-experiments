@@ -286,7 +286,7 @@ window.WW2FILMS = window.WW2FILMS || {};
 
     { s: "naval", d: 11, trans: "dissolve",
       p: { ships: 6, types: ["warship", "small", "small", "liner", "small", "small"], little: true,
-           skyMode: "night", moon: true },
+           shore: false, skyMode: "night", moon: true },
       cap: { en: "GREECE · 24–30 APRIL 1941", tr: "YUNANİSTAN · 24–30 NİSAN 1941" },
       sub: [
         [.02, { en: "By night, the Royal Navy evacuates some 50,000 troops from Greece.",
