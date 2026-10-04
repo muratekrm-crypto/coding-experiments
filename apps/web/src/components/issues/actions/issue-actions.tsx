@@ -11,6 +11,7 @@ import {
   FolderKanban,
   GitBranch,
   Link2,
+  Milestone as MilestoneIcon,
   MoreHorizontal,
   SignalHigh,
   Tag,
@@ -656,6 +657,15 @@ function useIssueMenuItems(issue: IssueSummary) {
       label: t('issues.actions.project'),
       icon: icon(FolderKanban),
       run: () => controller.openPicker('project', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      // Milestones belong to a project: only offered when the issue has one.
+      key: 'milestone',
+      label: t('issues.actions.milestone'),
+      icon: icon(MilestoneIcon),
+      hidden: !issue.project,
+      run: () => controller.openPicker('milestone', [issue]),
       disabled: !permissions.canUpdate,
     },
     {
