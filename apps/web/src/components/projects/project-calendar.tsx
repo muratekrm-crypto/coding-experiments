@@ -8,7 +8,7 @@ import {
   useCalendarNavigation,
   type CalendarDayExtra,
 } from '@/components/issues/calendar/calendar-view';
-import { useIssueList, useIssueRealtime } from '@/lib/api/issues';
+import { useCalendarIssues, useIssueRealtime } from '@/lib/api/issues';
 import type { Milestone } from '@/lib/api/projects';
 import { useT } from '@/lib/i18n/provider';
 import { cn } from '@/lib/utils/cn';
@@ -25,8 +25,9 @@ export function milestonesByDate(milestones: readonly Milestone[]): Map<string, 
 }
 
 /**
- * Calendar tab: the project's issues by due date (shared issue calendar: drag / keyboard
- * rescheduling) with the project's milestones shown on their target dates.
+ * Calendar tab: the project's issues by due date from the calendar endpoint (shared issue
+ * calendar: drag / keyboard rescheduling) with the project's milestones shown on their target
+ * dates.
  */
 export function ProjectCalendar() {
   return (
@@ -40,11 +41,7 @@ function ProjectCalendarInner() {
   const t = useT();
   const { project } = useCurrentProject();
   const nav = useCalendarNavigation();
-  const query = useIssueList({
-    filters: { projectId: project.id, dueFrom: nav.range.from, dueTo: nav.range.to },
-    sort: 'dueDate',
-    order: 'asc',
-  });
+  const query = useCalendarIssues({ ...nav.range, projectId: project.id });
   useIssueRealtime(project.teamIds);
   const byDate = useMemo(() => milestonesByDate(project.milestones), [project.milestones]);
 

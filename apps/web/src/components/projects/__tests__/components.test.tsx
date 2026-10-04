@@ -6,6 +6,7 @@ import type * as ClientModule from '@/lib/api/client';
 import { I18nProvider } from '@/lib/i18n/provider';
 import type { ProjectDetail } from '@/lib/api/projects';
 import type { Activity } from '@/components/activity/format';
+import { makeIssue } from '@/components/issues/__tests__/fixtures';
 import { detail, milestone, PROJECT_ID, project, USER_ID } from './fixtures';
 
 const m = vi.hoisted(() => ({
@@ -80,6 +81,7 @@ const { MilestonesPanel } = await import('../overview/milestones-panel');
 const { ProjectRoadmap } = await import('../roadmap/project-roadmap');
 const { updatePermissions } = await import('../updates/update-card');
 const { ProjectActivity } = await import('../project-activity');
+const { ProjectCalendar, milestonesByDate } = await import('../project-calendar');
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= vi.fn();
@@ -434,5 +436,46 @@ describe('ProjectActivity', () => {
     cleanup();
     await renderInShell(detail(), <ProjectActivity />, '/activity');
     expect(await screen.findByText('No activity yet')).toBeVisible();
+  });
+});
+
+describe('ProjectCalendar', () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('places milestones on their target dates (undated ones are left out)', () => {
+    const a = milestone({ name: 'A', targetDate: '2026-10-20' });
+    const b = milestone({ name: 'B', targetDate: '2026-10-20' });
+    const c = milestone({ name: 'C', targetDate: '2026-11-02' });
+    const map = milestonesByDate([a, milestone({ name: 'Undated' }), b, c]);
+    expect([...map.keys()]).toEqual(['2026-10-20', '2026-11-02']);
+    expect(map.get('2026-10-20')!.map((x) => x.name)).toEqual(['A', 'B']);
+  });
+
+  it('loads the project issues from the calendar endpoint, with milestones on their dates', async () => {
+    const issue = makeIssue({ n: 7, title: 'Ship it', dueDate: today });
+    const beta = milestone({ name: 'Beta', targetDate: today });
+    await renderInShell(
+      detail({ milestones: [beta] }),
+      <ProjectCalendar />,
+      '/calendar',
+      (url, params) =>
+        url.endsWith('/calendar/issues') && params?.projectId === PROJECT_ID
+          ? { data: [issue], truncated: false }
+          : undefined,
+    );
+    expect(await screen.findByRole('link', { name: /^ENG-7 Ship it,/ })).toBeVisible();
+    const calls = m.get.mock.calls.filter(([url]) => String(url).endsWith('/calendar/issues'));
+    expect(calls.length).toBeGreaterThan(0);
+    for (const [, params] of calls) {
+      expect(params).toMatchObject({ projectId: PROJECT_ID });
+      expect(params.from <= today && today <= params.to).toBe(true);
+    }
+    // The generic issue list is not used any more.
+    expect(m.get.mock.calls.some(([url]) => /\/orgs\/[^/]+\/issues$/.test(String(url)))).toBe(
+      false,
+    );
+    const cell = screen.getByRole('gridcell', { name: /Milestone: Beta/ });
+    expect(within(cell).getByText('Beta')).toBeInTheDocument();
+    expect(within(cell).getByRole('link', { name: /^ENG-7 Ship it,/ })).toBeInTheDocument();
   });
 });

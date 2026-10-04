@@ -519,6 +519,8 @@ export interface CalendarParams {
   to: string;
   teamId?: string;
   assigneeId?: string;
+  /** Only issues of this project (the project's Calendar tab). */
+  projectId?: string;
 }
 
 export function useCalendarIssues(params: CalendarParams) {
