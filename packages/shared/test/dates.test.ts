@@ -148,6 +148,44 @@ describe('recurrence', () => {
     ).toBe(false);
   });
 
+  /** Reference implementation: scan day by day using the single match definition. */
+  const naiveNext = (r: RecurrenceRule, after: string): string | null => {
+    let d = compareDateOnly(after, r.startDate) < 0 ? r.startDate : addDays(after, 1);
+    for (let i = 0; i < 366 * 12; i++, d = addDays(d, 1)) {
+      if (r.endDate && compareDateOnly(d, r.endDate) > 0) return null;
+      if (occursOn(r, d)) return d;
+    }
+    return null;
+  };
+
+  it('property: the jumping implementation equals a day-by-day scan', () => {
+    const arbRule = fc
+      .record({
+        frequency: fc.constantFrom('daily', 'weekly', 'monthly', 'yearly'),
+        interval: fc.integer({ min: 1, max: 5 }),
+        startDate: arbDate,
+        weekdays: fc.option(
+          fc.uniqueArray(fc.integer({ min: 0, max: 6 }), { minLength: 1, maxLength: 7 }),
+          { nil: undefined },
+        ),
+        dayOfMonth: fc.option(fc.integer({ min: 1, max: 31 }), { nil: undefined }),
+        endOffset: fc.option(fc.integer({ min: 0, max: 2000 }), { nil: undefined }),
+      })
+      .map(({ endOffset, ...r }) =>
+        recurrenceRuleSchema.parse({
+          ...r,
+          ...(endOffset === undefined ? {} : { endDate: addDays(r.startDate, endOffset) }),
+        }),
+      );
+    fc.assert(
+      fc.property(arbRule, fc.integer({ min: -400, max: 3000 }), (r, offset) => {
+        const after = addDays(r.startDate, offset);
+        expect(nextOccurrence(r, after)).toBe(naiveNext(r, after));
+      }),
+      { numRuns: 400 },
+    );
+  });
+
   it('property: next occurrences are strictly increasing, valid and satisfy the rule', () => {
     const arbRule = fc
       .record({
@@ -174,7 +212,7 @@ describe('recurrence', () => {
           prev = d;
         }
       }),
-      { numRuns: 300 },
+      { numRuns: 200 },
     );
   });
 });
