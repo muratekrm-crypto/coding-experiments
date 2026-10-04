@@ -80,6 +80,9 @@ export function apiClient(app: FastifyInstance, auth?: { token: string } | null)
     return res as LightMyRequestResponse & { json: <T = any>() => T };
   };
   return {
+    /** Arbitrary method (e.g. driven by the OpenAPI document). */
+    request: (method: string, url: string, body?: unknown, headers?: Record<string, string>) =>
+      request(method as InjectOptions['method'], url, body, headers),
     get: (url: string, headers?: Record<string, string>) => request('GET', url, undefined, headers),
     post: (url: string, body?: unknown, headers?: Record<string, string>) =>
       request('POST', url, body ?? {}, headers),

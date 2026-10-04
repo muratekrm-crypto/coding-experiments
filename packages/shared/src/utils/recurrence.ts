@@ -39,8 +39,6 @@ export const recurrenceRuleSchema = z
 
 export type RecurrenceRule = z.infer<typeof recurrenceRuleSchema>;
 
-const MAX_SCAN_DAYS = 366 * 8;
-
 function weeksBetween(anchor: string, date: string): number {
   // Weeks start on Sunday: align both dates to the start of their week first.
   const startOfWeek = (d: string) => addDays(d, -weekdayOf(d));
@@ -85,16 +83,56 @@ function matches(rule: RecurrenceRule, date: string): boolean {
 
 /**
  * The first occurrence strictly after `after` (or on/after startDate when `after` precedes it).
- * Returns null when the rule has ended.
+ * Returns null when the rule has ended. Jumps straight to candidate dates (O(interval) work per
+ * call instead of scanning every day); `occursOn` remains the single definition of a match.
  */
 export function nextOccurrence(rule: RecurrenceRule, after: string): string | null {
-  let candidate = compareDateOnly(after, rule.startDate) < 0 ? rule.startDate : addDays(after, 1);
-  for (let i = 0; i < MAX_SCAN_DAYS; i++) {
-    if (rule.endDate && compareDateOnly(candidate, rule.endDate) > 0) return null;
-    if (matches(rule, candidate)) return candidate;
-    candidate = addDays(candidate, 1);
+  const from = compareDateOnly(after, rule.startDate) < 0 ? rule.startDate : addDays(after, 1);
+  const found = firstCandidateOnOrAfter(rule, from);
+  if (found === null) return null;
+  if (rule.endDate && compareDateOnly(found, rule.endDate) > 0) return null;
+  return found;
+}
+
+function daysBetween(a: string, b: string): number {
+  const x = parseDateOnly(a);
+  const y = parseDateOnly(b);
+  return Math.round(
+    (Date.UTC(y.year, y.month - 1, y.day) - Date.UTC(x.year, x.month - 1, x.day)) / 86_400_000,
+  );
+}
+
+function firstCandidateOnOrAfter(rule: RecurrenceRule, from: string): string | null {
+  switch (rule.frequency) {
+    case 'daily': {
+      const offset = daysBetween(rule.startDate, from);
+      const steps = Math.max(0, Math.ceil(offset / rule.interval));
+      return addDays(rule.startDate, steps * rule.interval);
+    }
+    case 'weekly': {
+      // At most `interval` weeks until the next active week, plus one week of weekdays.
+      for (let i = 0, d = from; i < 7 * (rule.interval + 1); i++, d = addDays(d, 1)) {
+        if (matches(rule, d)) return d;
+      }
+      return null;
+    }
+    case 'monthly':
+    case 'yearly': {
+      const stepMonths = rule.frequency === 'monthly' ? rule.interval : rule.interval * 12;
+      const anchor = parseDateOnly(rule.startDate);
+      const start = parseDateOnly(from);
+      // First active month at or after `from`'s month, then try successive active months.
+      const monthsFromAnchor = (start.year - anchor.year) * 12 + (start.month - anchor.month);
+      let k = Math.max(0, Math.ceil(monthsFromAnchor / stepMonths));
+      for (let i = 0; i < 3; i++, k++) {
+        const monthStart = addMonths(`${rule.startDate.slice(0, 7)}-01`, k * stepMonths);
+        const day = rule.frequency === 'monthly' ? (rule.dayOfMonth ?? anchor.day) : anchor.day;
+        const candidate = addMonths(monthStart, 0, day);
+        if (compareDateOnly(candidate, from) >= 0) return candidate;
+      }
+      return null;
+    }
   }
-  return null;
 }
 
 /** The next `count` occurrences after `after`. */
