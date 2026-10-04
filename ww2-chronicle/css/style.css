@@ -1433,9 +1433,9 @@ button {
 }
 
 .medallion > span {
-  padding: 0.08em 0.02em 0 0;
-  font: 700 1.6rem/1 var(--f-serif);
-  letter-spacing: -0.02em;
+  padding: 0.08em 0 0 0.04em;
+  font: 700 1.3rem/1 var(--f-serif);
+  letter-spacing: 0.04em;
   color: var(--gilt);
 }
 
@@ -1796,7 +1796,7 @@ button {
 }
 
 .medallion--lg > span {
-  font-size: 2.5rem;
+  font-size: 2.05rem;
 }
 
 .voice-name {
@@ -3303,7 +3303,7 @@ button {
   }
 
   .medallion--lg > span {
-    font-size: 2rem;
+    font-size: 1.6rem;
   }
 
   .find-head {

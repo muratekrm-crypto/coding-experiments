@@ -35,7 +35,7 @@ exactly. Where it leaves room, make the best decision you can.
 
 - Build only inside `/home/user/coding-experiments/ww2-chronicle/` (your own
   files) and your own folder under the scratchpad
-  `/tmp/claude-0/-home-user-coding-experiments/09048fa1-9c0b-5352-87ae-49bf6d64b99e/scratchpad/`.
+  (a session-specific temporary folder outside the repository).
   No earlier implementation exists; do not look for one in git history.
 - No `git commit`/`git push`, no artifact publishing, no edits to files other
   agents own (reading them for integration tests is fine).

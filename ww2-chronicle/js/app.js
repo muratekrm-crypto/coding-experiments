@@ -649,7 +649,8 @@
     if (!parts[0]) return '';
     var a = parts[0].charAt(0);
     var b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
-    return a + b;
+    /* a middle dot keeps the capital İ from reading as a lower-case "io" */
+    return b ? a + '\u00B7' + b : a;
   }
 
   function voiceName(who) {
