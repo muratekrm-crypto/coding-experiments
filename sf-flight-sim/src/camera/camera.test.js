@@ -63,6 +63,30 @@ describe('CameraDirector', () => {
     }
   });
 
+  it('never goes below the water surface over the Bay (seabed far below)', () => {
+    const sea = {
+      groundAt: (x, z, out = {}) => Object.assign(out, { height: 0, type: 'water', friction: 0.8 }),
+      heightAt: () => -12, // seabed
+    };
+    for (const mode of CAMERA_MODES) {
+      const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1e5);
+      const d = new CameraDirector({ camera, world: sea });
+      d.setMode(mode);
+      const T = makeTarget();
+      let worst = Infinity;
+      fly(d, T, 600, (t, T2, e) => {
+        // skimming the water at 2 m in a steep descending, rolling turn
+        T2.position.set(Math.sin(t) * 300, 2 + Math.abs(Math.sin(t * 3)) * 2, -t * 70);
+        e.set(-0.4 + Math.sin(t * 2) * 0.6, t * 0.5, Math.sin(t * 1.7) * 1.4, 'YXZ');
+        T2.quaternion.setFromEuler(e);
+        T2.velocity.set(Math.cos(t) * 300, -8, -70);
+      }, () => {
+        if (mode !== 'cockpit') worst = Math.min(worst, camera.position.y);
+      });
+      if (mode !== 'cockpit') expect(worst, `mode ${mode}`).toBeGreaterThan(0.3);
+    }
+  });
+
   it('snaps (no swoop) after a teleport such as a reset or spawn change', () => {
     const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
     const d = new CameraDirector({ camera, world });

@@ -273,6 +273,18 @@ export class Effects {
       }
       return speed > 45;
     }
+    // impact flash (one big, very short white-hot glow) + burning fragments thrown out
+    this.glow.emit(p.x, p.y + sc, p.z, 0, 2, 0, 0.18, 4 * sc, 11 * sc, 1.0, 0.9, 0.7, 0.9, 0, 0, 0, 0, 1);
+    for (let i = 0; i < 40; i++) {
+      _v.set(rand(-1, 1), rand(0.2, 1.2), rand(-1, 1)).normalize().multiplyScalar(rand(12, 34));
+      this.glow.emit(
+        p.x, p.y + sc * 0.5, p.z,
+        _v.x + velocity.x * 0.3, _v.y, _v.z + velocity.z * 0.3,
+        rand(0.8, 2.2), rand(0.25, 0.5) * Math.sqrt(sc), 0.05,
+        1.0, 0.72, 0.4, 1.0,
+        0.35, -9.8, 0, 0, 1,
+      );
+    }
     // fireball
     for (let i = 0; i < 46; i++) {
       _v.set(rand(-1, 1), rand(-0.1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(4, 16) * Math.sqrt(sc));

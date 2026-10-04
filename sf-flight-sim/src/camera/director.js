@@ -358,10 +358,15 @@ export class CameraDirector {
   pickTowerAnchor(T, info) {
     const p = T.position;
     const cands = [];
-    const cab = this.getAirports?.()?.towerCab;
-    if (cab && Number.isFinite(cab.x)) {
-      const d = Math.hypot(cab.x - p.x, cab.z - p.z);
-      if (d < 9000) cands.push({ name: 'SFO tower', x: cab.x, y: cab.y, z: cab.z, d: d * 0.5 });
+    const ap = this.getAirports?.();
+    const cab = ap?.towerCab;
+    // control tower cabs (SFO + any other field the airports system knows) win when close
+    const cabs = ap?.towerCabs ? Object.entries(ap.towerCabs) : [];
+    if (cab && !cabs.length) cabs.push(['sfo', cab]);
+    for (const [id, c] of cabs) {
+      if (!c || !Number.isFinite(c.x)) continue;
+      const d = Math.hypot(c.x - p.x, c.z - p.z);
+      if (d < 9000) cands.push({ name: `${id.toUpperCase()} tower`, x: c.x, y: c.y, z: c.z, d: d * 0.5 });
     }
     for (const v of VISTAS) {
       if (cab && v.name.startsWith('SFO tower')) continue;
@@ -411,7 +416,7 @@ export class CameraDirector {
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
     const dist = cam.position.distanceTo(T.position);
-    return clamp((2 * Math.atan((info.radius * 3.2) / Math.max(dist, 1))) / DEG, 2, 50) * this.zoom;
+    return clamp((2 * Math.atan((info.radius * 2.3) / Math.max(dist, 1))) / DEG, 1.5, 50) * this.zoom;
   }
 
   // ---------------------------------------------------------------------------------- flyby

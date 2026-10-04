@@ -337,7 +337,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
 
   // ---------------------------------------------------------------- wing
   const anh = Math.tan(-3 * DEG);
-  const wy = 2.36;
+  const wy = 2.42; // mid-shoulder: the root meets the shoulder corner of the box body
   const W = planform([
     { s: 0.6, le: [0.6, wy, 8.8], chord: 4.75, t: 0.05, twist: 0 },
     { s: 1.6, le: [1.6, wy + 1.0 * anh, 9.3], chord: 4.05, t: 0.05, twist: 0 },
@@ -854,12 +854,13 @@ function paint(atlas, R, { FM, W, FINR, FINL }) {
     }
     atlas.line(R.fuse, ps, m, { ...goldS, stroke: 3.5 }, 4);
     // "BAY DEMO TEAM" along the aft fuselage side (fictional)
-    const z0 = 10.4;
-    const z1 = 14.9;
+    // (below the wing root, between the main gear and the stabilator)
+    const z0 = 10.1;
+    const z1 = 14.4;
     const a0 = fz(side > 0 ? z1 : z0);
     const a1 = fz(side > 0 ? z0 : z1);
     const zm = (z0 + z1) / 2;
-    atlas.text(R.fuse, 'BAY DEMO TEAM', a0, fb(FM.thetaAtY(zm, yOf(zm, 0.42), side)), a1, fb(FM.thetaAtY(zm, yOf(zm, 0.62), side)), { font: 'bold 110px Arial, Helvetica, sans-serif', color: GOLD });
+    atlas.text(R.fuse, 'BAY DEMO TEAM', a0, fb(FM.thetaAtY(zm, yOf(zm, 0.27), side)), a1, fb(FM.thetaAtY(zm, yOf(zm, 0.45), side)), { font: 'bold 110px Arial, Helvetica, sans-serif', color: GOLD });
     // panel lines
     const thin = { color: 'rgba(5,10,25,0.35)', bumpMul: 0.6, stroke: 1.2 };
     for (const z of [2.5, 6.6, 8.9, 11.0, 13.2, 15.2]) atlas.line(R.fuse, [[z, yOf(z, 0.05)], [z, yOf(z, 0.95)]], m, thin, 8);

@@ -106,6 +106,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   const gearRate = cfg.gearRate;
   const maxSinkRate = cfg.gear.maxSinkRate;
   const fbw = !!cfg.fbw;
+  const firstFlap = cfg.flapDetents[1] > 0 ? cfg.flapDetents[1] : 1;
+  const yawInertia = Iy;
+  const wheelbase = cfg.gear.wheelbase;
 
   /** Public state — mutated in place, never replaced (CONTRACTS.md). */
   const state = {
@@ -175,12 +178,13 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   const ein = engine.inp;
   const win = wind.inp;
   const gCG = { height: 0, type: 'ground', friction: 0.8 };
+  const gLook = { height: 0, type: 'ground', friction: 0.8 }; // look-ahead ground sample
   const windV = state.wind;
   const v2 = new THREE.Vector3();
   const fB = new THREE.Vector3(); // body force (aero + thrust)
   const mB = new THREE.Vector3(); // body moment
   const euler = new THREE.Euler();
-  const gearIn = { h: H, brake: 0, steerAngle: 0, gearDown: true };
+  const gearIn = { h: H, brake: 0, steerAngle: 0, gearDown: true, fresh: false };
   // body → world rotation matrix of the current substep
   const M3 = { xx: 1, xy: 0, xz: 0, yx: 0, yy: 1, yz: 0, zx: 0, zy: 0, zz: 1 };
   io.h = H;
@@ -217,6 +221,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     obsTime: 0,
     contactNow: false,
     groundAGL: 0,
+    lookH: 0, // ground height just ahead of the airframe (look-ahead sample)
+    near: true, // contact pass active (the airframe can reach the ground)
     stall: false,
     step: 0,
     silent: false,
@@ -227,9 +233,10 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     lastFlapEmit: -1,
   };
 
-  // Runway centreline for the assist's ground heading hold (called once per capture, not per step)
+  // Runway centreline for the assist's ground heading hold (looked up at most twice a second, not
+  // per step): the runway end under (x, z) within maxDiff of the heading psiRef, or null
   const holdLine = { psi: 0, x: 0, z: 0 };
-  io.lineProvider = (x, z, psiRef) => {
+  io.lineProvider = (x, z, psiRef, maxDiff = 20 * DEG) => {
     const lookup = typeof world.runwayAt === 'function' ? world.runwayAt.bind(world) : runwayAtModule;
     if (!lookup) return null;
     let rw = null;
@@ -243,7 +250,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     let d = rpsi - psiRef;
     while (d > Math.PI) d -= 2 * Math.PI;
     while (d < -Math.PI) d += 2 * Math.PI;
-    if (Math.abs(d) > 20 * DEG) return null;
+    if (Math.abs(d) > maxDiff) return null;
     holdLine.psi = rpsi;
     holdLine.x = rw.threshold.x;
     holdLine.z = rw.threshold.z;
@@ -371,6 +378,53 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     engine.stop();
   }
 
+  const gTmp = { height: 0, type: 'ground', friction: 0.8 };
+  const vrefMs = (cfg.vSpeeds.vref ?? 100) * KT;
+  /**
+   * Crash reason for an impact the contact model attributes to the landing gear, the belly, the
+   * prop or a wingtip ("Hard landing", "Gear-up landing", "Prop strike", "Wingtip struck the
+   * ground"): those names are kept for landing-like arrivals only — near-level attitude, landing
+   * speeds, a sink rate a landing could have, on gentle ground. Anything else (controlled flight
+   * into a hillside, a dive, a cliff face) is "Crashed into terrain" / "Crashed on the airfield".
+   * Runs once per crash, never in the hot loop.
+   */
+  function impactReason(reason, groundType) {
+    if (reason !== 'Hard landing' && reason !== 'Gear-up landing' && reason !== 'Prop strike' && reason !== 'Wingtip struck the ground') {
+      return reason;
+    }
+    const vel = B.vel;
+    attitude();
+    const ias = sim.V * Math.sqrt(atm.sigma);
+    const sink = -vel.y;
+    // local slope of the ground at the deepest contact (finite differences over ±4 m; surfaces
+    // included). A landing strut bottoms out a few decimetres deep; metres means a cliff face.
+    const gr = gear.result;
+    const px = gr.penMax > 0 ? gr.penX : B.pos.x;
+    const pz = gr.penMax > 0 ? gr.penZ : B.pos.z;
+    const d = 4;
+    const hE = world.groundAt(px + d, pz, gTmp).height;
+    const hW = world.groundAt(px - d, pz, gTmp).height;
+    const hS = world.groundAt(px, pz + d, gTmp).height;
+    const hN = world.groundAt(px, pz - d, gTmp).height;
+    const gx = (hE - hW) / (2 * d);
+    const gz = (hS - hN) / (2 * d);
+    const slope = Math.atan(Math.sqrt(gx * gx + gz * gz));
+    // airframe velocity into the ground along its normal (n ∝ (−gx, 1, −gz))
+    const nl = Math.sqrt(gx * gx + 1 + gz * gz);
+    const vIntoGround = -(vel.x * -gx + vel.y + vel.z * -gz) / nl;
+    const landingLike =
+      ias < 1.45 * vrefMs &&
+      Math.abs(att.theta) < 15 * DEG &&
+      Math.abs(att.phi) < 30 * DEG &&
+      sink < 2 * maxSinkRate &&
+      slope < 10 * DEG &&
+      vIntoGround < 2 * maxSinkRate &&
+      gr.penMax < cfg.gear.maxCompression + 1.5;
+    if (landingLike) return reason;
+    const t = groundType ?? gCG.type;
+    return t === 'runway' || t === 'taxiway' || t === 'apron' ? 'Crashed on the airfield' : 'Crashed into terrain';
+  }
+
   // ---- one physics substep ---------------------------------------------------------------
   function substep() {
     const h = H;
@@ -382,6 +436,18 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     world.groundAt(Math.round(pos.x) + 0, Math.round(pos.z) + 0, gCG);
     const agl = pos.y - gCG.height;
     sim.groundAGL = agl;
+    // look-ahead ground sample (once per 60 Hz frame): the ground the airframe reaches next — a
+    // cliff or a steep ridge ahead opens the contact pass before the nose is inside the rock
+    if ((sim.step & 3) === 0) {
+      const vx = B.vel.x;
+      const vz = B.vel.z;
+      const vh = Math.sqrt(vx * vx + vz * vz);
+      if (vh > 1) {
+        const ahead = (reach + vh * 4 * H + 1) / vh;
+        world.groundAt(Math.round(pos.x + vx * ahead) + 0, Math.round(pos.z + vz * ahead) + 0, gLook);
+        sim.lookH = gLook.height;
+      } else sim.lookH = gCG.height;
+    }
     win.t = state.time;
     win.agl = agl - gearHeight;
     wind.step(settings?.wind, windV);
@@ -442,8 +508,11 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.trim = sim.trim;
     io.vy = vel.y;
     io.airTime = sim.airTime;
+    io.agl = agl - gearHeight;
+    io.gearDown = sim.gearPos > 0.98;
+    io.flapK = sim.flapAngle >= firstFlap ? 1 : sim.flapAngle / firstFlap;
     // tail height above the ground (tail-strike protection); far away when the contacts are idle
-    io.tailAGL = gear.tailPoint && agl < reach + 2 ? gear.tailPoint.agl : 1e3;
+    io.tailAGL = gear.tailPoint && sim.near ? gear.tailPoint.agl : 1e3;
     laws.update();
     sim.trim = io.trim;
 
@@ -457,8 +526,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     st = rudRate * h;
     d = io.rudder - sim.rud;
     sim.rud += d > st ? st : d < -st ? -st : d;
-    st = 3 * h;
+    // nosewheel steering actuator: centres twice as fast as it deflects
     d = io.steer - sim.steer;
+    st = (io.steer * sim.steer <= 0 || (io.steer < 0 ? -io.steer : io.steer) < (sim.steer < 0 ? -sim.steer : sim.steer) ? 6 : 3) * h;
     sim.steer += d > st ? st : d < -st ? -st : d;
     st = sbRate * h;
     d = (hasSpeedbrake ? sim.sbCmd : 0) - sim.sb;
@@ -516,22 +586,39 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     B.wW.y = M3.yx * om.x + M3.yy * om.y + M3.yz * om.z;
     B.wW.z = M3.zx * om.x + M3.zy * om.y + M3.zz * om.z;
 
-    // ground contacts (only when the airframe can reach the ground)
+    // ground contacts, only when the airframe can reach the ground: under the CG (the ground
+    // within the airframe's reach is at most `reach` higher on natural slopes) or just ahead
     let contact = false;
-    if (agl < reach + 2) {
+    const lookAGL = pos.y - sim.lookH;
+    sim.near = agl < 2 * reach + 2 || lookAGL < reach + 2;
+    if (sim.near) {
       gearIn.h = h;
+      // rising ground just ahead: every contact point samples its ground afresh
+      gearIn.fresh = lookAGL < reach + 2 && sim.lookH > gCG.height + 2;
       gearIn.brake = state.parkingBrake ? 1 : sim.brake;
       gearIn.steerAngle = sim.steer * io.steerMax;
       gearIn.gearDown = sim.gearPos > 0.98;
       const res = gear.compute(B, gearIn);
       contact = res.anyWheel || res.anyPoint;
       if (res.waterContact) return crash(ditchReason(pos.x, pos.z));
-      if (res.crash) return crash(res.crash);
+      if (res.crash) return crash(impactReason(res.crash, res.groundType));
       state.scraping = res.scraping;
       if (res.newWheelContact && sim.wheelAirTime > 0.3 && !sim.silent) {
         const vs = vel.y;
-        if (-vs > maxSinkRate) return crash('Hard landing');
+        if (-vs > maxSinkRate) return crash(impactReason('Hard landing', res.groundType));
         sim.pendingTouchdown = { verticalSpeed: vs, groundSpeed: gs, groundType: res.groundType };
+      }
+      // taxiing: at walking pace the tyres keep the airframe on its kinematic path (yaw rate =
+      // speed × tan(nosewheel angle) / wheelbase) — a heavy jet answers the tiller in about a
+      // second and stops turning when it is centred, instead of sliding on its nose tyre
+      if (res.noseContact && res.mainsContact) {
+        const vFwd = -(vel.x * M3.xz + vel.z * M3.zz);
+        const av = vFwd < 0 ? -vFwd : vFwd;
+        if (av < 10) {
+          const w = av < 6 ? 1 : (10 - av) / 4;
+          const rKin = (vFwd * Math.tan(gearIn.steerAngle)) / wheelbase; // nose right +
+          mB.y += (yawInertia * (-rKin - B.omega.y) * w) / 0.6;
+        }
       }
     } else {
       gear.idle();

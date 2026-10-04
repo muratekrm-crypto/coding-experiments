@@ -76,7 +76,7 @@ const HOLD_ACTIONS = new Set(['pitchDown', 'pitchUp', 'rollLeft', 'rollRight', '
 const DISCRETE = new Set(['throttleFull', 'throttleIdle', 'flapsDown', 'flapsUp', 'gearToggle', 'parkingBrake', 'speedbrake', 'lights']);
 
 // ramp rates (per second): deflect, return to centre
-const AXIS_RATE = { pitch: [2.2, 5], roll: [3, 6], yaw: [2.5, 5] };
+const AXIS_RATE = { pitch: [2.2, 8], roll: [3, 8], yaw: [2.5, 5] };
 const THROTTLE_RATE = 0.45; // lever travel per second while R / F is held
 const BRAKE_RATE = [4, 8];
 const DEADZONE = 0.12;
@@ -337,8 +337,12 @@ export function createInput(ctx = {}, { target } = {}) {
 
     const inv = settings().invertPitch ? -1 : 1;
     const h = held;
-    const tPitch = ((h.has('pitchUp') ? 1 : 0) - (h.has('pitchDown') ? 1 : 0)) * inv;
-    const tRoll = (h.has('rollRight') ? 1 : 0) - (h.has('rollLeft') ? 1 : 0);
+    // per-aircraft keyboard authority (the Hornet's 220°/s roll is too much for an on/off key)
+    const kbScale = aircraft()?.config?.keyboard;
+    const kPitch = Number.isFinite(kbScale?.pitch) ? kbScale.pitch : 1;
+    const kRoll = Number.isFinite(kbScale?.roll) ? kbScale.roll : 1;
+    const tPitch = ((h.has('pitchUp') ? 1 : 0) - (h.has('pitchDown') ? 1 : 0)) * inv * kPitch;
+    const tRoll = ((h.has('rollRight') ? 1 : 0) - (h.has('rollLeft') ? 1 : 0)) * kRoll;
     const tYaw = (h.has('yawRight') ? 1 : 0) - (h.has('yawLeft') ? 1 : 0);
     kb.pitch = ramp(kb.pitch, tPitch, AXIS_RATE.pitch[0], AXIS_RATE.pitch[1], dt);
     kb.roll = ramp(kb.roll, tRoll, AXIS_RATE.roll[0], AXIS_RATE.roll[1], dt);

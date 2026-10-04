@@ -117,6 +117,8 @@ const C172 = {
   surfaces: { elevatorRate: 3, aileronRate: 3, rudderRate: 3, trimRate: 0.12, speedbrakeRate: 0 },
   assist: {
     qMax: 12, // deg/s pitch rate at full stick
+    qMaxFlaps: 10, // … with flaps out
+    tauLead: 0.3, // s: attitude-hold capture lead (actuator + short-period lag)
     pMax: 50, // deg/s roll rate at full stick
     tauQ: 0.3,
     tauI: 1.4,
@@ -148,9 +150,10 @@ const C172 = {
     maxCompression: 0.25,
     damping: 0.55,
     reboundDamping: 0.9,
-    steerLow: 30, // deg nosewheel deflection while taxiing
-    steerHigh: 6, // deg at take-off speeds
-    steerFade: [3, 22], // m/s
+    steerLow: 30, // deg nosewheel deflection at walking pace (pedals + a touch of brake)
+    steerHigh: 10, // deg from the pedals alone (the POH's ±10°)
+    steerFade: [1.5, 3.5], // m/s
+    steerLatG: 0.3, // lateral-acceleration budget of the steering (it tips over at ≈ 0.6 g)
     corneringStiffness: 6, // lateral force per load per rad of slip
     relaxation: 0.45, // m
     rollMu: 0.016,
@@ -278,9 +281,11 @@ const B737 = {
       dCm: [0, -0.005, -0.015, -0.03, -0.05, -0.06],
     },
   },
-  surfaces: { elevatorRate: 2, aileronRate: 2.5, rudderRate: 1.5, trimRate: 0.08, speedbrakeRate: 1.2 },
+  surfaces: { elevatorRate: 2.5, aileronRate: 2.5, rudderRate: 1.5, trimRate: 0.08, speedbrakeRate: 1.2 },
   assist: {
-    qMax: 10, // °/s at full stick (load-factor limited above ~170 kt): a crisp flare
+    qMax: 10, // °/s at full stick (load-factor limited above ~170 kt)
+    qMaxFlaps: 6, // °/s with flaps out: a 2–3° flare is a short pull, not a balloon
+    tauLead: 0.4, // s: attitude-hold capture lead (slow elevator + heavy airframe)
     pMax: 22,
     tauQ: 0.3,
     tauI: 1.8,
@@ -310,9 +315,10 @@ const B737 = {
     maxCompression: 0.42,
     damping: 0.55,
     reboundDamping: 0.9,
-    steerLow: 60,
-    steerHigh: 7,
+    steerLow: 60, // tiller
+    steerHigh: 7, // rudder pedals
     steerFade: [4, 25],
+    steerLatG: 0.3,
     corneringStiffness: 6,
     relaxation: 0.9,
     rollMu: 0.015,
@@ -450,15 +456,21 @@ const FA18 = {
     },
   },
   surfaces: { elevatorRate: 4, aileronRate: 5, rudderRate: 3, trimRate: 0.15, speedbrakeRate: 1.0 },
+  // keyboard authority (a key is all-or-nothing): ≈ 90°/s of roll and 60 % of the pitch rate, so
+  // a tap is a precise input; a gamepad stick still gets the full 220°/s
+  keyboard: { pitch: 0.6, roll: 0.4 },
   assist: {
     qMax: 25,
+    qMaxFlaps: 10, // °/s in the powered-approach (flaps HALF/FULL) mode
+    tauLead: 0.25,
+    tauRollLead: 0.2, // s: bank-hold capture lead (aileron travel + roll-mode lag at 200°/s)
     pMax: 220,
     tauQ: 0.15,
     tauI: 1.0,
     tauP: 0.12,
     kTheta: 1.6,
     kPhi: 2.0,
-    maxBank: 80,
+    maxBank: 67, // assist bank limit (released beyond it, the bank returns to it)
     rotRate: 8, // deg/s take-off rotation at full stick (FBW take-off/PA mode)
     alphaMargin: 4, // FBW AoA limiter ≈ 30°
     nMax: 7.5,
@@ -479,9 +491,10 @@ const FA18 = {
     maxCompression: 0.45,
     damping: 0.55,
     reboundDamping: 0.9,
-    steerLow: 75,
-    steerHigh: 16,
-    steerFade: [4, 22],
+    steerLow: 75, // NWS high mode
+    steerHigh: 16, // NWS low mode
+    steerFade: [3, 12],
+    steerLatG: 0.3,
     corneringStiffness: 6,
     relaxation: 0.6,
     rollMu: 0.016,

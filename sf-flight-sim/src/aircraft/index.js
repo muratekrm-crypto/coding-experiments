@@ -9,7 +9,11 @@
 //   hidden    true when the airframe is destroyed (debris shown instead)
 //   replay    ReplayController { active, start(), stop(), toggle(), elapsed, duration, … }
 //   velocity  world m/s of the shown pose, vs = visual state being shown, effects, lights
-// }  — rebuilt on 'aircraft:changed'.
+//   setInterior(on) / interior   cockpit interior on/off (the camera system drives it)
+//   rebuild()  stats()
+// }  — rebuilt on 'aircraft:changed' (same id + quality: the model is reused, only state resets).
+// The cockpit interior is built lazily ~1.5 s after a model change (or at the first cockpit
+// view) so init stays fast and the first switch to the cockpit doesn't hitch.
 import * as THREE from 'three';
 import { buildModel } from './models/index.js';
 import { createLights } from './lights.js';
@@ -40,6 +44,7 @@ export async function init(ctx) {
   let cockpit = null;
   let cockpitOn = false;
   let lastCrash = null;
+  let framesSinceBuild = 0;
 
   const visual = {
     holder,
@@ -90,6 +95,7 @@ export async function init(ctx) {
     crashAt = -1;
     liveHidden = false;
     lastCrash = null;
+    framesSinceBuild = 0;
     const id = aircraft?.id ?? 'c172';
     const key = `${id}|${ctx.settings?.quality ?? 'high'}`;
     if (force || key !== modelKey || !model) {
@@ -110,9 +116,9 @@ export async function init(ctx) {
     if (aircraft?.state) syncLive(aircraft.state);
   }
 
-  function setCockpit(on) {
+  function setCockpit(on, prebuild = false) {
     cockpitOn = on;
-    if (on && !cockpit && model?.buildCockpit) {
+    if ((on || prebuild) && !cockpit && model?.buildCockpit) {
       try {
         cockpit = model.buildCockpit({ renderer: ctx.renderer, quality: ctx.settings?.quality });
         if (cockpit?.group) model.group.add(cockpit.group);
@@ -159,7 +165,16 @@ export async function init(ctx) {
   );
   offs.push(
     ctx.bus.on('sim:resume', () => {
-      if (replay.active) replay.stop();
+      if (replay.active) {
+        replay.prevPaused = false;
+        replay.stop();
+      }
+    }),
+  );
+  // a pause menu opened during a replay must still be paused when the replay ends
+  offs.push(
+    ctx.bus.on('sim:pause', () => {
+      if (replay.active) replay.prevPaused = true;
     }),
   );
   offs.push(
@@ -232,6 +247,9 @@ export async function init(ctx) {
         if (dt > 0 && (crashAt < 0 || simTime - crashAt < 4)) replay.buffer.record(simTime, s);
       }
       visual.vs = vs;
+      // build the cockpit interior in the background ~1.5 s after a model change, so the first
+      // switch to the cockpit view doesn't hitch (the start menu usually hides this frame)
+      if (model && !cockpit && ++framesSinceBuild === 90) setCockpit(cockpitOn, true);
       if (model) {
         model.animate(vs, vdt);
         lights.update(vdt, vs, holder, !hidden);

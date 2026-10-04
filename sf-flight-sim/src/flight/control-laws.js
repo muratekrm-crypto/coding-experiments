@@ -41,6 +41,18 @@ export function createControlLaws(cfg) {
   const pivotKi = A.pivotKi ?? 3;
   const steerV0 = gear.steerFade[0];
   const steerV1 = gear.steerFade[1];
+  // lateral-acceleration budget of the nosewheel steering (× g): a nosewheel angle δ at ground
+  // speed V turns the aircraft at r = V·tanδ / wheelbase, i.e. V²·tanδ / wheelbase of lateral
+  // acceleration — the tricycle tips over its nose–main-wheel line at ≈ 0.6 g (C172)
+  const steerLatAcc = (gear.steerLatG ?? 0.3) * G;
+  // with flaps out (approach / landing) full stick commands a gentler pitch rate: a keyboard
+  // flare must not balloon, and an airliner pitches at 2–4°/s near the ground, not 10°/s
+  const qMaxFlaps = (A.qMaxFlaps ?? A.qMax) * DEG;
+  // attitude / bank hold capture lead (s): the airframe keeps rotating for about this long after
+  // the stick is released (actuator travel + short-period / roll-mode lag); the hold captures the
+  // attitude it will settle at instead of dragging it back
+  const tauLead = A.tauLead ?? 0.3;
+  const tauRollLead = A.tauRollLead ?? A.tauP;
 
   // config values used per substep, as closure constants (the configs differ in shape between
   // aircraft: polymorphic loads of numbers from them could box)
@@ -115,6 +127,9 @@ export function createControlLaws(cfg) {
     vy: 0, // CG vertical speed (m/s, world)
     airTime: 0, // s since the last ground contact (0 on the ground)
     tailAGL: 1e3, // tail hard point height above the ground (m)
+    agl: 1e3, // wheels (gear bottom at rest) above the ground under the CG (m)
+    gearDown: true, // gear down and locked
+    flapK: 0, // 0 = flaps up … 1 = at or beyond the first flap detent
     // in/out
     h: 1 / 240, // step length (s)
     trim: 0,
@@ -139,6 +154,9 @@ export function createControlLaws(cfg) {
     lineX: 0,
     lineZ: 0,
     headingHold: false,
+    lineSnapped: false, // the held line is a runway centreline
+    lineCheck: 0, // s until the next runway-line lookup
+    pedalIdle: 10, // s since the pedals were last used
     rollInt: 0,
     rollHoldPrev: 1,
     lastAssist: null,
@@ -151,17 +169,25 @@ export function createControlLaws(cfg) {
     s.lineX = x;
     s.lineZ = z;
     s.headingHold = false;
+    s.lineSnapped = false;
+    s.lineCheck = 0;
+    s.pedalIdle = 10;
     s.rollInt = 0;
     s.rollHoldPrev = 1;
     s.lastAssist = null;
   }
 
-  /** Nosewheel steering limit (deg) for a ground speed (speed-scheduled; not for the hot loop). */
+  /**
+   * Nosewheel steering limit (deg) for a ground speed (not for the hot loop): the speed-scheduled
+   * table, capped by the lateral-acceleration budget.
+   */
   function maxSteer(gs) {
     const [v0, v1] = gear.steerFade;
     const t = Math.min(Math.max((gs - v0) / (v1 - v0), 0), 1);
     const k = t * t * (3 - 2 * t);
-    return gear.steerLow + (gear.steerHigh - gear.steerLow) * k;
+    const table = gear.steerLow + (gear.steerHigh - gear.steerLow) * k;
+    const v = Math.max(gs, 1);
+    return Math.min(table, Math.atan((gear.wheelbase * steerLatAcc) / (v * v)) / DEG);
   }
 
   function update() {
@@ -189,7 +215,9 @@ export function createControlLaws(cfg) {
       const stick = io.pitchIn;
       const holdOK = assist && absPhi < 70 * DEG;
       let wHold = holdOK ? Math.min(Math.max(1 - Math.abs(stick) / 0.06, 0), 1) : 0;
-      // attitude reference management
+      // attitude reference management: while the stick is deflected the reference follows the
+      // attitude the airframe will settle at once the stick is released (attitude + Euler pitch
+      // rate × lead), so a released pull is held where it ends instead of being dragged back
       if (io.noseOnGround) {
         s.thetaRef = io.theta;
         wHold = 0;
@@ -197,18 +225,31 @@ export function createControlLaws(cfg) {
         // landing roll / rejected take-off: lower the nose gently
         s.thetaRef = Math.max(s.thetaRef - 3 * DEG * h, Math.min(io.theta, 0));
       }
-      s.thetaRef += (io.theta - s.thetaRef) * Math.min(Math.max((1 - wHold) * h * 12, 0), 1);
+      const thetaTarget = io.noseOnGround ? io.theta : io.theta + (io.q * cosPhi - io.r * sinPhi) * tauLead;
+      // (with the assist the reference follows only while the STICK is deflected: beyond 70° of
+      // bank the hold pauses, and resumes the same attitude once the bank is back)
+      const wTrack = assist ? Math.min(Math.max(1 - Math.abs(stick) / 0.06, 0), 1) : wHold;
+      s.thetaRef += (thetaTarget - s.thetaRef) * Math.min(Math.max((1 - wTrack) * h * 12, 0), 1);
       if (assist) s.thetaRef += io.trimIn * 1.5 * DEG * h; // trim keys nudge the held attitude
-      // speed protection in hold mode: never let attitude hold bleed the speed into a stall
+      // speed protection in hold mode: never let attitude hold bleed the speed into a stall.
+      // Flare law: close to the ground with the gear down it fades to a gentle 0.3°/s (the AoA
+      // protection still prevents the stall) — lowering the nose there slams the aircraft down
       if (airborne && wHold > 0) {
         const vmin = 1.2 * io.vs1g;
-        if (io.ias < vmin) s.thetaRef -= Math.min(Math.max((vmin - io.ias) / vmin, 0), 0.3) * 25 * DEG * h * wHold;
+        if (io.ias < vmin) {
+          let rate = Math.min(Math.max((vmin - io.ias) / vmin, 0), 0.3) * 25 * DEG;
+          if (io.gearDown && io.agl < 30 && rate > 0.3 * DEG) {
+            rate = 0.3 * DEG + (rate - 0.3 * DEG) * Math.min(Math.max((io.agl - 10) / 20, 0), 1);
+          }
+          s.thetaRef -= rate * h * wHold;
+        }
       }
       s.thetaRef = Math.min(Math.max(s.thetaRef, -60 * DEG), 60 * DEG);
-      // full stick = qMax, but never more than the load-factor limit allows at this speed
-      // (C*-like: crisp at approach speeds, no over-g at cruise)
-      let qFull = Math.min(qMax, ((A_nMax - 1) * G) / Vc);
-      let qHoldMax = 0.5 * qMax;
+      // full stick = qMax (gentler with flaps out), but never more than the load-factor limit
+      // allows at this speed (C*-like: crisp at approach speeds, no over-g at cruise)
+      const qMaxNow = qMax + (qMaxFlaps - qMax) * io.flapK;
+      let qFull = Math.min(qMaxNow, ((A_nMax - 1) * G) / Vc);
+      let qHoldMax = 0.5 * qMaxNow;
       // take-off rotation: on the wheels the stick commands a type-specific rotation rate (a 737
       // rotates at 2–3°/s and lifts off 3–4 s after Vr, not in one second); the in-flight law
       // blends back in between 1 and 3 s after lift-off
@@ -231,11 +272,14 @@ export function createControlLaws(cfg) {
           const limDn = -(A_maxPitchDown ?? 30) * DEG;
           if (io.theta < limDn + 5 * DEG) qCmd = Math.max(qCmd, A_kTheta * (limDn - io.theta));
         }
-        // AoA protection (assist + FBW): stop pulling short of the stall. The flight path itself
-        // rotates at gammaDot = g (n cos phi - cos gamma) / V; feeding that forward holds the AoA
-        // even while the path is curving down at low speed (alpha_dot = q - gammaDot).
-        const gammaDot = (G * (io.nLoad * cosPhi - Math.cos(io.gamma))) / Vc;
-        qCmd = Math.min(qCmd, Math.min(gammaDot, 0) + 2.0 * (alphaProt - io.alpha));
+        // AoA protection (assist + FBW): stop pulling short of the stall. In the lift plane the
+        // flight path rotates at g (n − cos γ cos φ) / V (alpha_dot = q − that rate); feeding it
+        // forward holds the AoA at the limit in a steep turn as well as on a path curving down at
+        // low speed. A pull-up's positive path rate is fed forward at 85 % (a little margin for
+        // the pitch lag).
+        let pathRate = (G * (io.nLoad - Math.cos(io.gamma) * cosPhi)) / Vc;
+        if (pathRate > 0) pathRate *= 0.85;
+        qCmd = Math.min(qCmd, pathRate + 2.0 * (alphaProt - io.alpha));
         // load-factor protection
         if (io.nLoad > A_nMax) qCmd = Math.min(qCmd, -(io.nLoad - A_nMax) * 0.15);
         if (io.nLoad < A_nMin) qCmd = Math.max(qCmd, (A_nMin - io.nLoad) * 0.15);
@@ -267,6 +311,10 @@ export function createControlLaws(cfg) {
       const elev = Kff * qCmd + Kp * e;
       if (airborne || !io.noseOnGround || pulling) {
         let dT = ((pivot ? pivotKi : 1) * Kp * e * h) / A_tauI;
+        // in the air the integrator is the TRIM of the attitude hold: it rests while the pilot
+        // manoeuvres with the stick (no wind-up that keeps pitching after the release). The
+        // Hornet's FBW without the assist has no attitude hold: there it trims the rate loop.
+        if (airborne && holdOK) dT *= wHold;
         if (dT > 0 && io.alpha > alphaProt - 1 * DEG) dT = 0; // never trim into a stall
         if ((dT > 0 && elev > 1) || (dT < 0 && elev < -1)) dT *= 0.2; // anti-windup
         io.trim = Math.min(Math.max(io.trim + dT, -1), 1);
@@ -293,14 +341,17 @@ export function createControlLaws(cfg) {
       const stick = io.rollIn;
       let wHold = assist ? Math.min(Math.max(1 - Math.abs(stick) / 0.06, 0), 1) : 0;
       if (wHold >= 1 && s.rollHoldPrev < 1) {
-        // released: hold this bank (wings level if nearly level), within the bank limit
-        s.phiRef = Math.abs(io.phi) < 7 * DEG ? 0 : Math.min(Math.max(io.phi, -A_maxBank * DEG), A_maxBank * DEG);
+        // released: hold the bank the roll will stop at (bank + roll rate × roll-mode lag; wings
+        // level if nearly level), within the bank limit
+        const phiStop = io.phi + io.p * tauRollLead;
+        s.phiRef = Math.abs(phiStop) < 7 * DEG ? 0 : Math.min(Math.max(phiStop, -A_maxBank * DEG), A_maxBank * DEG);
       }
       s.rollHoldPrev = wHold;
       s.phiRef += (io.phi - s.phiRef) * Math.min(Math.max((1 - wHold) * h * 12, 0), 1);
       if (io.onGround) s.phiRef = 0;
       let pHold = 0;
-      if (wHold > 0 && Math.abs(s.phiRef) <= A_maxBank * DEG + 1e-6 && absPhi < 100 * DEG) {
+      // (not beyond 135° of bank: at the top of a loop the bank reads 180° and is left alone)
+      if (wHold > 0 && Math.abs(s.phiRef) <= A_maxBank * DEG + 1e-6 && absPhi < 135 * DEG) {
         pHold = Math.min(Math.max(A_kPhi * wrap(s.phiRef - io.phi), -0.5 * pMax), 0.5 * pMax);
       }
       const pCmd = stick * pMax + wHold * pHold;
@@ -316,11 +367,16 @@ export function createControlLaws(cfg) {
     // ------------------------------------------------------------------ yaw + steering
     const Ndr = (qbarEff * S * b * a_Cndr) / I_yaw;
     const gs = io.groundSpeed;
-    // speed-scheduled nosewheel limit (maxSteer() inlined)
+    // speed-scheduled nosewheel limit, capped by the lateral-acceleration budget (maxSteer() inlined)
     let ts = (gs - steerV0) / (steerV1 - steerV0);
     ts = ts < 0 ? 0 : ts > 1 ? 1 : ts;
-    const steerMax = (gear_steerLow + (gear_steerHigh - gear_steerLow) * ts * ts * (3 - 2 * ts)) * DEG;
+    let steerMax = (gear_steerLow + (gear_steerHigh - gear_steerLow) * ts * ts * (3 - 2 * ts)) * DEG;
+    const gsB = gs > 1 ? gs : 1;
+    const steerBudget = Math.atan((gear_wheelbase * steerLatAcc) / (gsB * gsB));
+    if (steerBudget < steerMax) steerMax = steerBudget;
     io.steerMax = steerMax;
+    if (Math.abs(io.yawIn) < 0.05) s.pedalIdle += h;
+    else s.pedalIdle = 0;
     if (airborne) {
       s.headingHold = false;
       if (assist || fbw) {
@@ -335,21 +391,40 @@ export function createControlLaws(cfg) {
     } else if (assist && Math.abs(io.yawIn) < 0.05) {
       // runway heading hold: keep the heading (and the line) captured when the pedals were released
       if (!s.headingHold) {
-        // capture: the ground track when rolling (a crabbed touchdown keeps rolling straight down
-        // the runway, not off its edge), snapped to the runway centreline when aligned with one
+        // capture: while yawing, the heading the turn will stop at (heading + yaw rate × lead:
+        // a pedal turn off the runway is kept, not undone); otherwise the ground track when
+        // rolling (a crabbed touchdown keeps rolling straight down the runway, not off its edge)
         s.headingHold = true;
-        s.psiRef = gs > 5 ? io.trackPsi : io.psi;
+        s.lineSnapped = false;
+        s.lineCheck = 0;
+        const psiTrack = gs > 5 ? io.trackPsi : io.psi;
+        const wYaw = Math.min(Math.max((Math.abs(io.r) - 1 * DEG) / (2 * DEG), 0), 1);
+        s.psiRef = wrap(psiTrack + wYaw * wrap(io.psi + io.r * 0.5 - psiTrack));
         s.lineX = io.posX;
         s.lineZ = io.posZ;
-        const line = io.lineProvider ? io.lineProvider(io.posX, io.posZ, s.psiRef) : null;
-        if (line) {
-          s.psiRef = line.psi;
-          s.lineX = line.x;
-          s.lineZ = line.z;
+      }
+      // snap to the runway centreline when rolling at take-off / landing speed along a runway
+      // (within 20°), or lined up with one (within 5°) with the pedals untouched for 3 s — never
+      // while the pilot is steering off it at taxi speed (looked up twice a second at most)
+      if (!s.lineSnapped && io.lineProvider) {
+        s.lineCheck -= h;
+        const fast = gs > 25;
+        if (s.lineCheck <= 0 && (fast || s.pedalIdle > 3)) {
+          s.lineCheck = 0.5;
+          const line = io.lineProvider(io.posX, io.posZ, s.psiRef, fast ? 20 * DEG : 5 * DEG);
+          if (line) {
+            s.psiRef = line.psi;
+            s.lineX = line.x;
+            s.lineZ = line.z;
+            s.lineSnapped = true;
+          }
         }
       }
+      // the line itself is only steered back to at speed (crosswind drift on the take-off or
+      // landing roll); at taxi speeds the hold keeps the heading
       const cross = (io.posX - s.lineX) * Math.cos(s.psiRef) + (io.posZ - s.lineZ) * Math.sin(s.psiRef);
-      const corr = gs > 2 ? Math.min(Math.max(cross * A_kCross, -A_maxCrossCorr * DEG), A_maxCrossCorr * DEG) : 0;
+      const kLine = Math.min(Math.max((gs - 10) / 5, 0), 1);
+      const corr = kLine * Math.min(Math.max(cross * A_kCross, -A_maxCrossCorr * DEG), A_maxCrossCorr * DEG);
       const ePsi = wrap(s.psiRef - corr - io.psi);
       const rDes = Math.min(Math.max(A_kPsi * ePsi, -0.25), 0.25);
       const steerAngle = Math.atan((rDes * gear_wheelbase) / Math.max(gs, 2)) + 0.6 * (rDes - io.r);

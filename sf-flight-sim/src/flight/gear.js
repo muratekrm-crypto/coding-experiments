@@ -92,7 +92,7 @@ export function createGear(cfg, world) {
   const bumpK = 8;
   const ground = { height: 0, type: 'ground', friction: 0.8 };
   // body → world rotation matrix of the current step (rows), and the step length
-  const R = { xx: 1, xy: 0, xz: 0, yx: 0, yy: 1, yz: 0, zx: 0, zy: 0, zz: 1, h: 0 };
+  const R = { xx: 1, xy: 0, xz: 0, yx: 0, yy: 1, yz: 0, zx: 0, zy: 0, zz: 1, h: 0, fresh: false };
 
   const result = {
     anyWheel: false,
@@ -106,6 +106,10 @@ export function createGear(cfg, world) {
     wheelSink: 0, // max sink speed of a wheel at first contact this step
     waterContact: false,
     groundType: null,
+    // deepest contact this step (penetration m, world x/z): crash classification
+    penMax: 0,
+    penX: 0,
+    penZ: 0,
   };
 
   function groundReason(type) {
@@ -116,10 +120,11 @@ export function createGear(cfg, world) {
   function sampleGround(c) {
     const px = c.wx;
     const pz = c.wz;
-    if (c.gValid && c.gAge < 0.5) {
+    if (c.gValid && c.gAge < 0.5 && !R.fresh) {
       const dx = px - c.gx;
       const dz = pz - c.gz;
-      const clear = c.wy - c.gh - 0.5;
+      let clear = c.wy - c.gh - 0.5;
+      if (clear > 12) clear = 12; // (a cliff steeper than 45° is caught within 12 m)
       if (clear > 0 && dx * dx + dz * dz < clear * clear) {
         c.gAge += R.h;
         return;
@@ -140,7 +145,8 @@ export function createGear(cfg, world) {
   /**
    * Accumulates contact forces (world) and torques (world, about the CG) into B.fW / B.tW.
    * @param {object} B body: pos, vel (world), quat, wW (world angular velocity), fW, tW
-   * @param {object} u inputs: brake 0..1, steerAngle (rad), gearDown (locked), h (s)
+   * @param {object} u inputs: brake 0..1, steerAngle (rad), gearDown (locked), h (s), fresh (ignore
+   *   the cached ground heights: rising ground just ahead)
    */
   function compute(B, u) {
     const h = u.h;
@@ -155,6 +161,7 @@ export function createGear(cfg, world) {
     result.wheelSink = 0;
     result.waterContact = false;
     result.groundType = null;
+    result.penMax = 0;
     const pos = B.pos;
     const vel = B.vel;
     const wW = B.wW;
@@ -183,6 +190,7 @@ export function createGear(cfg, world) {
       R.zy = 2 * (y * z + w * x);
       R.zz = 1 - 2 * (x * x + y * y);
       R.h = h;
+      R.fresh = !!u.fresh;
     }
 
     // ---- wheels
@@ -216,6 +224,11 @@ export function createGear(cfg, world) {
         result.groundType = 'water';
         wh.contact = true;
         continue;
+      }
+      if (pen > result.penMax) {
+        result.penMax = pen;
+        result.penX = wh.wx;
+        result.penZ = wh.wz;
       }
       // contact point velocity = v + ω × r
       const vcx = vel.x + wy * rz - wz * ry;
@@ -337,6 +350,11 @@ export function createGear(cfg, world) {
         continue;
       }
       result.groundType ??= p.gType;
+      if (pen > result.penMax) {
+        result.penMax = pen;
+        result.penX = p.wx;
+        result.penZ = p.wz;
+      }
       const vcx = vel.x + wy * rz - wz * ry;
       const vcy = vel.y + wz * rx - wx * rz;
       const vcz = vel.z + wx * ry - wy * rx;

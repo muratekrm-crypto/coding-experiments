@@ -141,13 +141,13 @@ export function buildB737Cockpit(model, { renderer, fuseSection, FA } = {}) {
   }
   cb.add(box([0, FLOOR, 3.2], [2.7, 0.04, 2.8]), S.floor);
   for (const sx of [-0.55, 0.55]) {
-    cb.add(slab([sx, 3.58, 3.5], [0.52, 0.14, 0.52], 0.05), S.seat);
+    cb.add(slab([sx, 3.58, 3.22], [0.52, 0.14, 0.52], 0.05), S.seat);
     const back = slab([0, 0, 0], [0.52, 0.85, 0.14], 0.06);
     back.rotateX(-0.2);
-    back.translate(sx, 4.1, 3.82);
+    back.translate(sx, 4.1, 3.52);
     cb.add(back, S.sheep);
-    cb.add(slab([sx, 4.62, 3.95], [0.3, 0.18, 0.12], 0.05), S.seat);
-    for (const ax of [-0.29, 0.29]) cb.add(slab([sx + ax, 3.82, 3.5], [0.06, 0.05, 0.4], 0.02), S.seat);
+    cb.add(slab([sx, 4.62, 3.64], [0.3, 0.18, 0.12], 0.05), S.seat);
+    for (const ax of [-0.29, 0.29]) cb.add(slab([sx + ax, 3.82, 3.22], [0.06, 0.05, 0.4], 0.02), S.seat);
   }
   cb.add(box([0, 3.9, 4.72], [3.2, 1.6, 0.04]), S.wall);
 

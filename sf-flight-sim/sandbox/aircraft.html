@@ -6,11 +6,15 @@
     <title>Aircraft sandbox</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1016; font-family: system-ui, sans-serif; }
+      #presets { position: fixed; right: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 4px; max-width: 520px; justify-content: flex-end; }
+      #presets a { color: #e8eef5; background: #0009; padding: 3px 7px; border-radius: 4px; font-size: 11px; text-decoration: none; }
+      #presets a:hover { background: #2a5bd7; }
       #hud { position: fixed; left: 8px; top: 8px; color: #e8eef5; font-size: 12px; background: #0008; padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }
     </style>
   </head>
   <body>
     <div id="hud"></div>
+    <nav id="presets"></nav>
     <script type="module" src="./aircraft.js"></script>
   </body>
 </html>

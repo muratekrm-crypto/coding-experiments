@@ -34,7 +34,7 @@ void main() {
   float day = 1.0 - uNight;
   float sizeM = aInfo.z * mix(1.0, 1.7, uNight);
   if (type < 0.5) { I = mix(1.0, 0.32, day); }                       // nav: steady
-  else if (type < 1.5) { I = strobe(uTime, aInfo.y) * 1.6; sizeM *= 1.6; } // strobe: double flash
+  else if (type < 1.5) { I = strobe(uTime, aInfo.y) * 1.6; sizeM *= mix(1.15, 1.6, uNight); } // strobe: double flash
   else if (type < 2.5) { float b = 0.5 + 0.5 * sin((uTime + aInfo.y) * 6.2832 * 0.95); I = pow(b, 6.0) * mix(1.3, 0.75, day); }
   else if (type < 3.5) { I = mix(1.4, 0.55, day); }                     // landing / taxi lens
   else if (type < 4.5) { I = mix(0.8, 0.0, day); }                      // logo
@@ -52,7 +52,7 @@ void main() {
   // a minimum size keeps distant lights visible; the max keeps close-ups from turning into blobs
   float minPx = mix(1.4, 2.4, uNight);
   vI = I * clamp(px / minPx, 0.25, 1.0);
-  gl_PointSize = clamp(px, minPx, uMaxPx * (type > 0.5 && type < 1.5 ? 1.5 : 1.0));
+  gl_PointSize = clamp(px, minPx, uMaxPx * (type > 0.5 && type < 1.5 ? mix(1.1, 1.5, uNight) : 1.0));
   gl_Position = projectionMatrix * mvPosition;
   if (I < 0.003) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   #include <logdepthbuf_vertex>
@@ -65,6 +65,7 @@ const FRAG = /* glsl */ `
 #include <common>
 #include <fog_pars_fragment>
 #include <logdepthbuf_pars_fragment>
+uniform float uNight;
 varying vec3 vColor;
 varying float vI;
 void main() {
@@ -73,7 +74,7 @@ void main() {
   float r2 = dot(c, c);
   if (r2 > 1.0) discard;
   float core = exp(-r2 * 9.0);
-  float halo = exp(-r2 * 2.6) * 0.45;
+  float halo = exp(-r2 * 2.6) * mix(0.18, 0.45, uNight); // a soft glow only in the dark
   vec3 col = vColor * (halo + core * 2.0) + vec3(core * 0.7);
   gl_FragColor = vec4(col * vI, 1.0);
   #include <fog_fragment>

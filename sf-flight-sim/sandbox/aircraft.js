@@ -288,6 +288,31 @@ function placeStatic() {
 }
 
 const hud = document.getElementById('hud');
+// preset links for interactive use (captures pass their own query strings)
+const PRESETS = [
+  ['row', 'model=row'],
+  ['C172', 'model=c172&view=front3q&dist=0.9'],
+  ['737', 'model=b737&view=front3q&dist=0.9'],
+  ['Hornet', 'model=fa18&view=front3q&dist=0.9'],
+  ['surfaces+gear', `model=${id}&anim=1&view=rear3q&dist=0.9`],
+  ['cockpit', `model=${id}&view=cockpit`],
+  ['night lights', `model=${id}&night=1&view=front3q&dist=1.2`],
+  ['chase', `model=${id}&cam=chase`],
+  ['orbit', `model=${id}&cam=orbit`],
+  ['flyby', `model=${id}&cam=flyby`],
+  ['tower', `model=${id}&cam=tower`],
+  ['replay', `model=${id}&cam=replay&scene=fly&t=12`],
+  ['takeoff', `model=${id}&cam=chase&scene=takeoff`],
+  ['touchdown', `model=${id}&cam=flyby&scene=land`],
+  ['crash', `model=${id}&cam=chase&scene=crash`],
+  ['ditch', `model=${id}&cam=chase&scene=ditch`],
+  ['sparks', `model=${id}&cam=chase&scene=scrape`],
+  ['vortices', `model=${id}&cam=chase&scene=vortex`],
+  ['contrail', `model=${id}&cam=chase&scene=contrail`],
+  ['loop (AB)', `model=${id}&cam=chase&scene=loop`],
+];
+const nav = document.getElementById('presets');
+if (nav && !P.has('manual')) for (const [label, q] of PRESETS) nav.insertAdjacentHTML('beforeend', `<a href="?${q}">${label}</a>`);
 const preRun = num('t', 0);
 let simT = 0;
 function step(dt) {

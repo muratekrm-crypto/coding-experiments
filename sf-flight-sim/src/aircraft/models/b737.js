@@ -28,7 +28,7 @@ export const DESIGN = {
     { x: 2.86, y: 0, z: 19.8, role: 'mainR' },
   ],
   wheelR: { nose: 0.343, main: 0.565 },
-  eye: [-0.55, 4.68, 2.9],
+  eye: [-0.55, 4.7, 3.05],
   engineX: 4.9,
   engineY: 1.3,
 };
