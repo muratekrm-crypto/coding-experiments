@@ -58,6 +58,7 @@ export type AuditAction =
   | 'automation.updated'
   | 'automation.deleted'
   | 'project.deleted'
+  | 'issue.deleted'
   | 'channel.archived'
   | 'document.deleted';
 
