@@ -25,7 +25,10 @@ export const ICON = {
 export const icon = (name) => { const t = document.createElement('template'); t.innerHTML = ICON[name] || ''; return t.content.firstElementChild; };
 
 // Piston Cup emblem (procedural trophy): used on the main menu / loading / results
-export const EMBLEM = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="pcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffc20e"/><stop offset="1" stop-color="#b8780a"/></linearGradient></defs>
+let _eid = 0;
+/** Piston Cup emblem markup; every call gets its own gradient id (ids inside hidden SVGs break references in other copies). */
+export const emblem = () => { const id = 'pcg' + (++_eid); return EMBLEM_TPL.replace(/pcg/g, id); };
+const EMBLEM_TPL = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="pcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".45" stop-color="#ffc20e"/><stop offset="1" stop-color="#b8780a"/></linearGradient></defs>
 <path d="M17 7h30v14c0 11-7 18-15 19-8-1-15-8-15-19z" fill="url(#pcg)"/>
 <path d="M17 11H7c0 10 4 15 11 16M47 11h10c0 10-4 15-11 16" fill="none" stroke="url(#pcg)" stroke-width="3.4" stroke-linecap="round"/>
 <path d="M27 40h10v9H27z" fill="url(#pcg)"/><path d="M19 56h26l-3-7H22z" fill="#e3112d"/><path d="M19 56h26v2.5H19z" fill="#98091d"/>

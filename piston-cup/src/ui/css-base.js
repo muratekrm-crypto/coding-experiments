@@ -118,12 +118,13 @@ export const cssBase = /* css */ `
 /* ------------------------------------------------------------ car preview hole (the game renders the 3D turntable here) */
 #car-preview { position:absolute; display:none; pointer-events:none; }
 .pc-ui[data-screen="carselect"] #car-preview { display:block; left:27.5em; right:26em; top:6.2em; bottom:9em; }
-.pc-ui[data-screen="main"] #car-preview { display:block; left:34em; right:3em; top:5em; bottom:7em; }
+.pc-ui[data-screen="main"] #car-preview { display:block; left:31em; right:2em; top:12em; bottom:11em; }
 
 /* ------------------------------------------------------------ confirm dialog */
 .pc-ui .modal { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(3,6,12,.66); pointer-events:auto; }
 .pc-ui .modal.is-active { display:flex; animation:pc-fade .18s ease-out both; }
 .pc-ui .modal .box { width:28em; padding:0 0 1.6em; text-align:center; }
+.pc-ui .modal h3 { margin:0; font:inherit; }
 .pc-ui .modal .box p { margin:1.4em 2em 1.4em; font-size:1.05em; color:var(--dim); font-weight:600; letter-spacing:.02em; }
 .pc-ui .modal .cf-btns { display:flex; gap:1em; justify-content:center; }
 @keyframes pc-fade { from { opacity:0; } to { opacity:1; } }

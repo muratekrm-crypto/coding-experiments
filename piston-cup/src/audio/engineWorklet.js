@@ -17,10 +17,10 @@ export function engineWorkletMain() {
   'use strict';
   const PI = Math.PI, TWO_PI = 2 * PI;
   const TAB = 512;                 // pulse table resolution (per firing interval)
-  const NM = 8;                    // exhaust modes
-  const MODE_F = [78, 142, 231, 340, 560, 900, 1450, 2400];
-  const MODE_Q = [3.0, 4.5, 5.0, 6.0, 3.2, 2.6, 2.4, 2.2];
-  const MODE_G = [0.80, 1.0, 0.80, 0.6, 0.9, 0.9, 1.0, 1.0];
+  const NM = 9;                    // exhaust modes
+  const MODE_F = [78, 142, 231, 340, 560, 900, 1450, 2400, 3700];
+  const MODE_Q = [3.0, 4.5, 5.0, 6.0, 3.2, 2.6, 2.4, 2.2, 2.0];
+  const MODE_G = [0.80, 1.0, 0.80, 0.6, 0.9, 1.0, 1.3, 1.7, 1.5];
   const BANK = [0, 1, 1, 0, 1, 0, 0, 1];   // 1-8-4-3-6-5-7-2 : left/right bank of each firing slot (cross-plane V8)
   const DL = 1 << 17, MASK = DL - 1;      // delay line (2.7 s @ 48 kHz)
 
@@ -36,7 +36,7 @@ export function engineWorkletMain() {
       // bright: sharp valve-opening spike with exponential decay and a late taper to zero
       const a = 0.012;
       let b = u < a ? 0.5 * (1 - Math.cos(PI * u / a)) : 1;
-      b *= Math.exp(-(u - a) / 0.06);
+      b *= Math.exp(-(u - a) / 0.05);
       if (u > 0.8) b *= 0.5 * (1 + Math.cos(PI * Math.min(1, (u - 0.8) / 0.2)));
       SOFT[i] = s; BRIGHT[i] = b;
       if (s > ms) ms = s; if (b > mb) mb = b;
@@ -207,7 +207,7 @@ export function engineWorkletMain() {
       const intK1 = (0.035 + 0.965 * Math.pow(thr, 0.9)) * (0.30 + 0.70 * rn) * 0.40 * (full ? 1 : 0.8);
       const drv1 = 1 + 1.7 * ld * (0.45 + 0.55 * rn);
       const lm = clamp(0.10 + 0.90 * ld, 0, 1) * this.brightC;
-      const wS1 = 1 - 0.40 * lm, wB1 = 1.1 * lm;
+      const wS1 = 1 - 0.55 * lm, wB1 = 2.0 * lm;
       const mech1 = full ? (0.2 + 0.8 * rn) * (0.4 + 0.6 * ld) : 0;
 
       // exhaust mode coefficients (temperature rises with load -> modes shift up a few %)
@@ -307,7 +307,7 @@ export function engineWorkletMain() {
       let l1 = this.l1, l2 = this.l2, q1 = this.r1l, q2 = this.r2l;
       const dl = this.dl, kap = this.kap;
       let wp = this.wp;
-      const wetW = 0.95, dryW = 0.55;
+      const wetW = 0.5, dryW = 1.0;
       const invDrvMk = 1;
 
       for (let i = 0; i < n; i++) {

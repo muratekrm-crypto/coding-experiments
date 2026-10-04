@@ -1,5 +1,5 @@
 import { h, html, numberBadge, Txt } from '../util.js';
-import { ICON, EMBLEM } from '../icons.js';
+import { ICON, emblem } from '../icons.js';
 
 const ITEMS_FN = (ui) => [
   { id: 'race', label: 'Race', icon: 'flag', hint: 'Quick race: your car, the full field, rolling green flag.' },
@@ -51,7 +51,7 @@ export function createMain(ui) {
     h('div', { class: 'scrim scrim-l' }),
     ticker,
     h('header', { class: 'm-brand' },
-      h('div', { class: 'm-kick' }, h('span', { class: 'm-emb' }, html(EMBLEM)), h('span', null, 'Fan-made racing tribute')),
+      h('div', { class: 'm-kick' }, h('span', { class: 'm-emb' }, html(emblem())), h('span', null, 'Fan-made racing tribute')),
       h('h1', { class: 'm-title' },
         h('span', { class: 'm-t1' }, 'PISTON CUP'),
         h('span', { class: 'm-dash' }, ' – '),

@@ -1,5 +1,5 @@
 import { h, html, Txt } from '../util.js';
-import { ICON, EMBLEM } from '../icons.js';
+import { ICON, emblem } from '../icons.js';
 
 export function createAbout(ui) {
   const tr = ui.track, def = (tr && tr.def) || {};
@@ -28,7 +28,7 @@ export function createAbout(ui) {
       h('div', { class: 'ab-foot' }, h('button', { class: 'btn nv', type: 'button', onclick: () => ui._back() }, html(ICON.back), 'Back'))),
     h('aside', { class: 'ab-side panel', 'aria-label': 'The track' },
       h('div', { class: 'ph' }, 'The track'),
-      h('div', { class: 'ab-emb' }, html(EMBLEM), h('div', null, h('div', { class: 'ab-tn' }, ui.trackName), h('div', { class: 'ab-ts' }, 'Piston Cup tie-breaker venue'))),
+      h('div', { class: 'ab-emb' }, html(emblem()), h('div', null, h('div', { class: 'ab-tn' }, ui.trackName), h('div', { class: 'ab-ts' }, 'Piston Cup tie-breaker venue'))),
       h('div', { class: 'ab-facts' }, ...facts.map(([k, v]) => h('div', { class: 'kv' }, h('span', { class: 'k' }, k), h('span', { class: 'v' }, v)))),
       h('div', { class: 'ab-tech' }, 'Built with three.js, hand-written physics and WebAudio synthesis.')),
     h('div', { class: 'hints' },

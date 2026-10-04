@@ -54,7 +54,7 @@ export function createCarSelect(ui) {
   const scroll = h('div', { class: 'cs-scroll scroll' }, featHead, featBox, fieldHead, fieldBox, empty);
 
   // ---------------------------------------------------------------- tools (search + chips)
-  const input = h('input', { type: 'text', class: 'cs-in', placeholder: 'Search name, number, sponsor', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search racers', maxlength: '32' });
+  const input = h('input', { type: 'text', class: 'cs-in', placeholder: 'Search racers', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Search racers', maxlength: '32' });
   const sbox = h('label', { class: 'cs-search nv' }, html(ICON.search), input, h('button', { class: 'cs-x', type: 'button', tabindex: '-1', 'aria-label': 'Clear search', onclick: (e) => { e.preventDefault(); clearSearch(); } }, '×'));
   sbox._activate = () => input.focus();
   input.addEventListener('focus', () => ui.nav.focus(sbox, { silent: true, dom: false }));
@@ -145,7 +145,7 @@ export function createCarSelect(ui) {
     if (r.inTieBreaker) info.tags.append(h('span', { class: 'tag red', title: 'One of the three cars that raced the film\'s tie-breaker at Los Angeles.' }, 'Tie-breaker'));
     if (r.cameo) info.tags.append(h('span', { class: 'tag blue' }, 'Cameo'));
     const src = r.confidence === 'sourced';
-    info.tags.append(h('span', { class: 'tag ' + (src ? 'ok' : 'warn'), title: src ? 'Livery colours are named in a public description of the car.' : 'Livery is our best reading of the sponsor / brand look; no source names the exact colours.' }, src ? '✔ Livery: sourced' : '≈ Livery: inferred'));
+    info.tags.append(h('span', { class: 'tag ' + (src ? 'ok' : 'warn'), title: src ? 'Livery colours are named in a public description of the car.' : 'Livery is our best reading of the sponsor / brand look; no source names the exact colours.' }, src ? '✔ Sourced livery' : '≈ Inferred livery'));
     for (let i = 0; i < RATING_KEYS.length; i++) {
       const v = Math.round(rt[RATING_KEYS[i]]);
       statRows[i].bar.style.setProperty('--v', (v / 100).toFixed(3));
@@ -173,7 +173,7 @@ export function createCarSelect(ui) {
   function showPlate(r) {
     plate.badge.textContent = ''; plate.badge.append(numberBadge(r, 'lg'));
     plate.name.textContent = nm(r); plate.spons.textContent = r.sponsor;
-    plate.idx.textContent = `${roster.indexOf(r) + 1} / ${roster.length}`;
+    plate.spons.textContent = `${r.sponsor} · ${roster.indexOf(r) + 1}/${roster.length}`;
   }
   function step(d) {
     if (!visible.length) return;

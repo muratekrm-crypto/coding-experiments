@@ -1,5 +1,5 @@
 import { h, html, Txt } from '../util.js';
-import { EMBLEM } from '../icons.js';
+import { emblem } from '../icons.js';
 
 export const TIPS = [
   'Tuck in behind another car: the draft cuts drag, saves fuel and gives you the run you need to slingshot past.',
@@ -22,7 +22,7 @@ export function createLoading(ui) {
   const root = h('section', { class: 'pc-screen s-loading', 'aria-label': 'Loading' },
     h('div', { class: 'ld-bg' }, h('i'), h('i'), h('i')),
     h('div', { class: 'ld-box' },
-      h('div', { class: 'ld-emb' }, html(EMBLEM)),
+      h('div', { class: 'ld-emb' }, html(emblem())),
       h('div', { class: 'ld-t1' }, 'PISTON CUP'),
       h('div', { class: 'ld-t2' }, 'Los Angeles International Speedway'),
       h('div', { class: 'ld-row' }, status, pct), bar,

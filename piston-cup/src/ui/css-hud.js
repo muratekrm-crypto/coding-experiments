@@ -134,10 +134,10 @@ export const cssHud = /* css */ `
 .pc-ui .steer::before { content:''; position:absolute; left:50%; top:-.18em; bottom:-.18em; width:1px; background:rgba(255,255,255,.6); }
 .pc-ui .sk { position:absolute; left:50%; top:-.25em; width:.5em; height:.82em; background:var(--yel); transform:translateX(-50%) skewX(-14deg); }
 .pc-ui .latg { position:absolute; left:50%; top:.55em; transform:translateX(-50%); font-size:.62em; font-weight:800; letter-spacing:.14em; color:var(--dim); font-style:normal; font-variant-numeric:tabular-nums; }
-.pc-ui .pedal { position:relative; width:.85em; height:8.2em; margin-bottom:1.5em; background:rgba(5,8,15,.8); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); clip-path:polygon(.2em 0,100% 0,calc(100% - .2em) 100%,0 100%); }
+.pc-ui .pedal { position:relative; width:.85em; height:8.2em; margin-bottom:1.5em; background:rgba(5,8,15,.8); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); transform:skewX(-8deg); }
 .pc-ui .pedal i { position:absolute; left:0; right:0; top:0; bottom:0; transform-origin:50% 100%; transform:scaleY(0); }
 .pc-ui .pedal.brk i { background:linear-gradient(0deg,var(--red),var(--red3)); } .pc-ui .pedal.thr i { background:linear-gradient(0deg,#1cae5e,var(--good)); }
-.pc-ui .pedal span { position:absolute; left:50%; top:calc(100% + .35em); transform:translateX(-50%); font-size:.56em; letter-spacing:.14em; color:var(--dim); font-weight:800; text-shadow:none; }
+.pc-ui .pedal span { position:absolute; left:50%; top:calc(100% + .35em); transform:translateX(-50%) skewX(8deg); font-size:.56em; letter-spacing:.14em; color:var(--dim); font-weight:800; text-shadow:none; }
 .pc-ui .pitb { width:21em; margin-bottom:.6em; padding:.4em .9em .7em; background:linear-gradient(180deg, rgba(10,15,27,.92), rgba(5,8,15,.9)); clip-path:polygon(.9em 0,calc(100% - .9em) 0,100% 100%,0 100%); box-shadow:inset 0 .18em 0 var(--yel); }
 .pc-ui .pit-h { display:flex; align-items:center; gap:.7em; height:1.8em; }
 .pc-ui .pit-k { font-family:var(--f-disp); font-style:italic; font-weight:900; text-transform:uppercase; letter-spacing:.14em; font-size:.88em; color:var(--yel); }

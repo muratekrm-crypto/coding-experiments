@@ -24,21 +24,21 @@ export const BINDINGS = [
 // keyboard diagram: [label, x(units), y(units), w(units), cat|null, caption]
 const KB = [
   ['Esc', 0, 0, 1.3, 'sys', 'PAUSE'],
-  ['Tab', 0, 1, 1.5, null], ['Q', 1.5, 1, 1, 'gear', 'DOWN'], ['W', 2.5, 1, 1, 'drive', 'THROTTLE'], ['E', 3.5, 1, 1, 'gear', 'UP'], ['R', 4.5, 1, 1, 'sys', 'RECOVER'],
+  ['Tab', 0, 1, 1.5, null], ['Q', 1.5, 1, 1, 'gear', 'DOWN'], ['W', 2.5, 1, 1, 'drive', 'GAS'], ['E', 3.5, 1, 1, 'gear', 'UP'], ['R', 4.5, 1, 1, 'sys', 'RESET'],
   ['T', 5.5, 1, 1], ['Y', 6.5, 1, 1], ['U', 7.5, 1, 1], ['I', 8.5, 1, 1], ['O', 9.5, 1, 1], ['P', 10.5, 1, 1, 'sys', 'PAUSE'],
-  ['Caps', 0, 2, 1.75, null], ['A', 1.75, 2, 1, 'drive', 'LEFT'], ['S', 2.75, 2, 1, 'drive', 'BRAKE'], ['D', 3.75, 2, 1, 'drive', 'RIGHT'], ['F', 4.75, 2, 1, 'sys', 'FULLSCR'],
-  ['G', 5.75, 2, 1], ['H', 6.75, 2, 1, 'sys', 'HORN'], ['J', 7.75, 2, 1], ['K', 8.75, 2, 1], ['L', 9.75, 2, 1, 'sys', 'LIGHTS'],
-  ['Shift', 0, 3, 2.25, 'gear', 'GEAR UP'], ['Z', 2.25, 3, 1], ['X', 3.25, 3, 1, 'view', 'LOOK BACK'], ['C', 4.25, 3, 1, 'view', 'CAMERA'], ['V', 5.25, 3, 1, 'view', 'HUD'],
+  ['Caps', 0, 2, 1.75, null], ['A', 1.75, 2, 1, 'drive', 'LEFT'], ['S', 2.75, 2, 1, 'drive', 'BRAKE'], ['D', 3.75, 2, 1, 'drive', 'RIGHT'], ['F', 4.75, 2, 1, 'sys', 'FULL'],
+  ['G', 5.75, 2, 1], ['H', 6.75, 2, 1, 'sys', 'HORN'], ['J', 7.75, 2, 1], ['K', 8.75, 2, 1], ['L', 9.75, 2, 1, 'sys', 'FLASH'],
+  ['Shift', 0, 3, 2.25, 'gear', 'UP'], ['Z', 2.25, 3, 1], ['X', 3.25, 3, 1, 'view', 'BACK'], ['C', 4.25, 3, 1, 'view', 'CAM'], ['V', 5.25, 3, 1, 'view', 'HUD'],
   ['B', 6.25, 3, 1, 'sys', 'PIT'], ['N', 7.25, 3, 1], ['M', 8.25, 3, 1, 'sys', 'MUTE'],
-  ['Ctrl', 0, 4, 1.5, 'gear', 'GEAR DOWN'], ['Space', 3, 4, 6, 'drive', 'HANDBRAKE'],
-  ['←', 12, 4, 1, 'drive', 'LEFT'], ['↑', 13, 3, 1, 'drive', 'THROTTLE'], ['↓', 13, 4, 1, 'drive', 'BRAKE'], ['→', 14, 4, 1, 'drive', 'RIGHT'],
+  ['Ctrl', 0, 4, 1.5, 'gear', 'DOWN'], ['Space', 3, 4, 6, 'drive', 'HANDBRAKE'],
+  ['←', 12, 4, 1, 'drive', 'LEFT'], ['↑', 13, 3, 1, 'drive', 'GAS'], ['↓', 13, 4, 1, 'drive', 'BRAKE'], ['→', 14, 4, 1, 'drive', 'RIGHT'],
 ];
 
 function keyboard() {
-  const U = 2.55, G = 0.2;
+  const U = 2.2, G = 0.2;
   const box = h('div', { class: 'kbd', 'aria-hidden': 'true', style: `width:${15.2 * U}em;height:${5 * U}em` });
   for (const [label, x, y, w, cat, cap] of KB) {
-    box.append(h('span', { class: 'kk' + (cat ? ' on ' + cat : ''), style: `left:${x * U}em;top:${y * U}em;width:${w * U - G}em;height:${U - G}em` },
+    box.append(h('span', { class: 'kk' + (cat ? ' on k-' + cat : ''), style: `left:${x * U}em;top:${y * U}em;width:${w * U - G}em;height:${U - G}em` },
       h('b', null, label), cap ? h('i', null, cap) : null));
   }
   return box;
@@ -48,11 +48,11 @@ const C = { drive: '#e3112d', gear: '#ffc20e', view: '#4d9bff', sys: '#aab4c8' }
 
 function gamepad() {
   // local controller coordinates inside <g transform="translate(130,0)">
-  const out = svg('svg', { viewBox: '0 0 640 330', class: 'gpad', 'aria-hidden': 'true' });
+  const out = svg('svg', { viewBox: '0 0 700 330', class: 'gpad', 'aria-hidden': 'true' });
   const defs = svg('defs', null,
     svg('linearGradient', { id: 'gpb', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('stop', { offset: 0, 'stop-color': '#2a3550' }), svg('stop', { offset: 1, 'stop-color': '#0f1626' })));
   out.append(defs);
-  const g = svg('g', { transform: 'translate(120,10)' });
+  const g = svg('g', { transform: 'translate(112,10)' });
   // triggers + bumpers
   g.append(svg('rect', { x: 70, y: 30, width: 62, height: 30, rx: 9, fill: C.drive, opacity: 0.9 }), svg('rect', { x: 288, y: 30, width: 62, height: 30, rx: 9, fill: C.drive, opacity: 0.9 }));
   g.append(svg('rect', { x: 66, y: 62, width: 82, height: 14, rx: 7, fill: C.gear }), svg('rect', { x: 272, y: 62, width: 82, height: 14, rx: 7, fill: C.gear }));
@@ -105,12 +105,17 @@ function gamepad() {
 export function createControls(ui) {
   const kbList = h('div', { class: 'cl-grid' });
   for (const b of BINDINGS) {
-    kbList.append(h('div', { class: 'bd ' + b.cat },
+    kbList.append(h('div', { class: 'bd k-' + b.cat },
       h('span', { class: 'cl-k' }, ...b.keys.map((k, i) => [i ? h('span', { class: 'or' }, '/') : null, h('span', { class: 'key' }, k)])),
       h('span', { class: 'cl-a' }, b.action)));
   }
+  const padList = h('div', { class: 'cl-grid pl' });
+  for (const b of BINDINGS) {
+    if (!b.pad) continue;
+    padList.append(h('div', { class: 'bd k-' + b.cat }, h('span', { class: 'cl-k' }, h('span', { class: 'key pk' }, b.pad)), h('span', { class: 'cl-a' }, b.action)));
+  }
   const legend = h('div', { class: 'cl-leg' },
-    ...[['drive', 'Driving'], ['gear', 'Gears'], ['view', 'View'], ['sys', 'Systems']].map(([c, t]) => h('span', { class: 'lgd ' + c }, h('i'), t)));
+    ...[['drive', 'Driving'], ['gear', 'Gears'], ['view', 'View'], ['sys', 'Systems']].map(([c, t]) => h('span', { class: 'lgd k-' + c }, h('i'), t)));
   const root = h('section', { class: 'pc-screen s-controls', 'aria-label': 'Controls' },
     h('div', { class: 'scrim scrim-all' }),
     h('header', { class: 'page-h' }, h('div', null, h('div', { class: 'kick' }, 'Driver aids'), h('h2', null, 'Controls')), h('div', { class: 'stripes' })),
@@ -119,8 +124,8 @@ export function createControls(ui) {
       h('div', { class: 'ct-body' }, keyboard(), kbList)),
     h('div', { class: 'ct-gp panel' },
       h('div', { class: 'ph' }, 'Gamepad', h('span', { class: 'sub' }, 'Auto-detected')),
-      h('div', { class: 'ct-body' }, gamepad(),
-        h('div', { class: 'ct-note' }, 'Triggers give analogue throttle and brake. Shoulder buttons are paddle shifters. Plug in or press a button on the pad and it takes over from the keyboard.'))),
+      h('div', { class: 'ct-body' }, gamepad(), padList,
+        h('div', { class: 'ct-note' }, 'Analogue triggers for throttle and brake. Plug in a pad or press any button and it takes over from the keyboard.'))),
     h('div', { class: 'ct-foot' }, h('button', { class: 'btn nv', type: 'button', onclick: () => ui._back() }, html(ICON.back), 'Back')),
     h('div', { class: 'hints' },
       h('span', { class: 'hg hint-kb' }, h('span', { class: 'key' }, 'Esc'), 'Back', h('span', { class: 'key' }, 'Enter'), 'Confirm'),
