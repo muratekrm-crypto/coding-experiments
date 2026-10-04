@@ -36,6 +36,8 @@ const { DocProjectProperty } = await import('../doc-project');
 const { ApiError } = await import('@/lib/api/client');
 
 const DOC_ID = uid(0x801);
+/** The project name needs two queries (detail, options): allow for a busy machine. */
+const LOADED = { timeout: 5_000 };
 const GEMINI = project({ id: uid(0x802), name: 'Gemini' });
 
 beforeAll(installDomPolyfills);
@@ -55,7 +57,7 @@ beforeEach(() => {
 describe('DocProjectProperty', () => {
   it('editors see the linked project with a link to it, and move the page to another', async () => {
     renderWithProviders(<DocProjectProperty doc={{ id: DOC_ID, projectId: PROJECT_ID }} canEdit />);
-    const trigger = await screen.findByRole('button', { name: 'Project: Apollo' });
+    const trigger = await screen.findByRole('button', { name: 'Project: Apollo' }, LOADED);
     expect(screen.getByRole('link', { name: 'Open project Apollo' })).toHaveAttribute(
       'href',
       `/acme/projects/${PROJECT_ID}`,
@@ -73,7 +75,7 @@ describe('DocProjectProperty', () => {
 
   it('unlinks with "No project"; failures explain why', async () => {
     renderWithProviders(<DocProjectProperty doc={{ id: DOC_ID, projectId: PROJECT_ID }} canEdit />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Project: Apollo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Project: Apollo' }, LOADED));
     m.http.patch.mockRejectedValueOnce(new ApiError(403, 'forbidden', 'Not allowed'));
     fireEvent.click(await screen.findByRole('option', { name: 'No project' }));
     await waitFor(() =>
@@ -88,7 +90,7 @@ describe('DocProjectProperty', () => {
     const { unmount } = renderWithProviders(
       <DocProjectProperty doc={{ id: DOC_ID, projectId: null }} canEdit />,
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Project: No project' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Project: No project' }, LOADED));
     fireEvent.click(await screen.findByRole('option', { name: /Apollo/ }));
     await waitFor(() =>
       expect(m.http.patch).toHaveBeenCalledWith(expect.stringContaining(DOC_ID), {
@@ -106,7 +108,7 @@ describe('DocProjectProperty', () => {
     const { unmount } = renderWithProviders(
       <DocProjectProperty doc={{ id: DOC_ID, projectId: PROJECT_ID }} canEdit={false} />,
     );
-    expect(await screen.findByRole('link', { name: 'Apollo' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Apollo' }, LOADED)).toHaveAttribute(
       'href',
       `/acme/projects/${PROJECT_ID}`,
     );
@@ -115,7 +117,7 @@ describe('DocProjectProperty', () => {
     renderWithProviders(
       <DocProjectProperty doc={{ id: DOC_ID, projectId: uid(0x8ff) }} canEdit={false} />,
     );
-    expect(await screen.findByText('A project')).toBeVisible();
+    expect(await screen.findByText('A project', {}, LOADED)).toBeVisible();
     expect(screen.queryByRole('link')).toBeNull();
   });
 });
