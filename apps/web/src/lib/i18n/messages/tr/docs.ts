@@ -181,6 +181,7 @@ export default {
   db: {
     untitled: 'Adsız veritabanı',
     new: 'Yeni',
+    newDatabase: 'Yeni veritabanı',
     newRow: 'Yeni satır',
     newInGroup: '{name} içinde yeni satır',
     rowAdded: 'Satır eklendi',

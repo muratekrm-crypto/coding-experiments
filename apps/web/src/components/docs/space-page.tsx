@@ -121,7 +121,7 @@ export function SpacePage({ spaceId }: { spaceId: string }) {
                   loading={createDb.isPending}
                   onClick={newDatabase}
                 >
-                  {t('docs.db.new')}
+                  {t('docs.db.newDatabase')}
                 </Button>
                 <Button
                   size="sm"

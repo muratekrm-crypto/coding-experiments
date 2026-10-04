@@ -177,6 +177,7 @@ export default {
   db: {
     untitled: 'Untitled database',
     new: 'New',
+    newDatabase: 'New database',
     newRow: 'New row',
     newInGroup: 'New row in {name}',
     rowAdded: 'Row added',

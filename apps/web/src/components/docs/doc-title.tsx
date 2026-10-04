@@ -92,7 +92,7 @@ export function DocTitle({
             ) : (
               <button
                 type="button"
-                className="rounded-md px-1.5 py-0.5 text-xs text-fg-subtle opacity-70 hover:bg-surface-hover hover:opacity-100 focus:opacity-100 group-hover:opacity-100"
+                className="min-h-6 rounded-md px-1.5 py-0.5 text-xs text-fg-muted hover:bg-surface-hover hover:text-fg"
               >
                 {t('docs.icon.add')}
               </button>

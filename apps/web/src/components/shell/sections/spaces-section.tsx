@@ -116,7 +116,7 @@ export function SpacesSection({ onNavigate }: { onNavigate?: () => void } = {}) 
             <Link
               href={orgUrl(org.slug, orgRoutes.docs())}
               onClick={onNavigate}
-              className="hover:text-fg"
+              className="inline-flex min-h-6 items-center hover:text-fg"
             >
               {t('docs.spaces.title')}
             </Link>
