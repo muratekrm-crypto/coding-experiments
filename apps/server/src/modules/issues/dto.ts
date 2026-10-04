@@ -129,7 +129,7 @@ async function loadIssueRefs(
   return out;
 }
 
-async function loadSubIssueCounts(
+export async function loadSubIssueCounts(
   db: Executor,
   orgId: string,
   parentIds: string[],

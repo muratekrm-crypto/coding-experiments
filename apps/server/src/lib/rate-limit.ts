@@ -145,5 +145,7 @@ export const RATE_LIMITS = {
   upload: { name: 'upload:user', limit: 60, windowMs: 10 * MIN },
   messagePost: { name: 'chat:post:user', limit: 120, windowMs: MIN },
   graphql: { name: 'graphql:principal', limit: 600, windowMs: MIN },
+  /** GraphQL query cost budget per principal (each request consumes its estimated cost). */
+  graphqlCost: { name: 'graphql:cost:principal', limit: 60_000, windowMs: MIN },
   documentContent: { name: 'documents:content:principal', limit: 120, windowMs: MIN },
 } as const satisfies Record<string, RateLimitRule>;

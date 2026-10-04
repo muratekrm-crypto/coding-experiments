@@ -91,7 +91,7 @@ function toProject(
 }
 
 /** Readable linked team ids for a page of projects. */
-async function teamIdsByProject(
+export async function teamIdsByProject(
   db: Executor,
   org: OrgContext,
   readableTeams: readonly string[],
@@ -146,17 +146,25 @@ function orderingFor(sort: ListQuery['sort']): Ordering {
   };
 }
 
-export async function listProjects(
+/** One page of project rows (with lead and per-row cursor) — shared by REST and GraphQL. */
+export interface ProjectRowPage {
+  rows: Array<{ project: ProjectRow; lead: Lead; cursor: string }>;
+  pageInfo: { nextCursor: string | null; hasMore: boolean };
+  /** The caller's readable team ids (computed for the visibility filter). */
+  readableTeams: string[];
+}
+
+export async function listProjectRows(
   ctx: AppContext,
   org: OrgContext,
   query: ListQuery,
-): Promise<{ data: Project[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+): Promise<ProjectRowPage> {
   // Per-project visibility is applied in SQL; this checks org access and API key read scope.
   authorize(org, 'read', { kind: 'organization' }, 'Organization');
   const readable = await readableTeamIds(ctx.db, org);
   // Filtering by a team the caller cannot see must not reveal which projects it is linked to.
   if (query.teamId && !readable.includes(query.teamId))
-    return { data: [], pageInfo: { nextCursor: null, hasMore: false } };
+    return { rows: [], pageInfo: { nextCursor: null, hasMore: false }, readableTeams: readable };
   const ordering = orderingFor(query.sort);
   const cursor = ordering.cursor(query.cursor);
   const rows = await ctx.db
@@ -180,15 +188,31 @@ export async function listProjects(
     .orderBy(...ordering.orderBy)
     .limit(query.limit + 1);
   const hasMore = rows.length > query.limit;
-  const page = rows.slice(0, query.limit);
-  const ids = page.map((r) => r.project.id);
-  const [teamIds, progress] = await Promise.all([
-    teamIdsByProject(ctx.db, org, readable, ids),
-    progressBy(ctx.db, org, readable, 'project', ids),
-  ]);
-  const last = page.at(-1);
+  const page = rows.slice(0, query.limit).map((r) => ({
+    project: r.project,
+    lead: r.lead,
+    cursor: encodeCursor({ k: r.sortKey, id: r.project.id }),
+  }));
   return {
-    data: page.map((r) =>
+    rows: page,
+    pageInfo: { hasMore, nextCursor: hasMore ? (page.at(-1)?.cursor ?? null) : null },
+    readableTeams: readable,
+  };
+}
+
+export async function listProjects(
+  ctx: AppContext,
+  org: OrgContext,
+  query: ListQuery,
+): Promise<{ data: Project[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+  const { rows, pageInfo, readableTeams } = await listProjectRows(ctx, org, query);
+  const ids = rows.map((r) => r.project.id);
+  const [teamIds, progress] = await Promise.all([
+    teamIdsByProject(ctx.db, org, readableTeams, ids),
+    progressBy(ctx.db, org, readableTeams, 'project', ids),
+  ]);
+  return {
+    data: rows.map((r) =>
       toProject(
         r.project,
         r.lead,
@@ -196,10 +220,7 @@ export async function listProjects(
         progressOr(progress, r.project.id),
       ),
     ),
-    pageInfo: {
-      hasMore,
-      nextCursor: hasMore && last ? encodeCursor({ k: last.sortKey, id: last.project.id }) : null,
-    },
+    pageInfo,
   };
 }
 
