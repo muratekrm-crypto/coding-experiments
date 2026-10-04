@@ -12,3 +12,4 @@
 ## Consequences
 
 - Business rules live in services, not transports; a behaviour difference between REST and GraphQL is a bug unless documented in docs/reviews/api-review.md.
+- GraphQL endpoint contract (auth, limits, error codes, examples, and its documented differences from REST): [docs/api/graphql.md](../api/graphql.md); published SDL: [docs/api/schema.graphql](../api/schema.graphql).

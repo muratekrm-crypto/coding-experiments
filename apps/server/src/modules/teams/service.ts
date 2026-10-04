@@ -52,7 +52,7 @@ export function emptyIssueCounts(): IssueCounts {
   return Object.fromEntries(WORKFLOW_STATE_TYPES.map((t) => [t, 0])) as IssueCounts;
 }
 
-async function memberCounts(
+export async function memberCounts(
   db: Executor,
   orgId: string,
   teamIds: readonly string[],
@@ -72,7 +72,7 @@ async function memberCounts(
 }
 
 /** Non-archived issues per (team, workflow state type). */
-async function issueCounts(
+export async function issueCounts(
   db: Executor,
   orgId: string,
   teamIds: readonly string[],
@@ -138,11 +138,12 @@ const teamSnapshot = (t: Pick<TeamRow, 'id' | 'name' | 'key'>) => ({
 
 // ---------------------------------------------------------------------------------- teams
 
-export async function listTeams(
-  ctx: AppContext,
+/** Teams the caller can read (with the caller's team role), name order. */
+export async function listVisibleTeams(
+  ctx: Pick<AppContext, 'db'>,
   org: OrgContext,
   query: { includeArchived: boolean; mine: boolean },
-): Promise<Team[]> {
+): Promise<Array<{ team: TeamRow; myRole: TeamRole | null }>> {
   const rows = await ctx.db
     .select({ team: schema.teams, myRole: schema.teamMembers.role })
     .from(schema.teams)
@@ -161,10 +162,17 @@ export async function listTeams(
       ),
     )
     .orderBy(sql`lower(${schema.teams.name})`, asc(schema.teams.id));
-  const visible = rows.filter((r) =>
+  return rows.filter((r) =>
     allowed(org, 'read', { kind: 'team', team: teamCtxOf(r.team, r.myRole) }),
   );
-  return toTeamDtos(ctx.db, org.id, visible);
+}
+
+export async function listTeams(
+  ctx: AppContext,
+  org: OrgContext,
+  query: { includeArchived: boolean; mine: boolean },
+): Promise<Team[]> {
+  return toTeamDtos(ctx.db, org.id, await listVisibleTeams(ctx, org, query));
 }
 
 export async function getTeam(ctx: AppContext, org: OrgContext, teamId: string): Promise<Team> {
