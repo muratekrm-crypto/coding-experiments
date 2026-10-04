@@ -103,7 +103,7 @@ F["1943-02"] = { shots: [
     ] },
 
   { s: "noir", d: 12, trans: "iris", look: "day",
-    p: { blinds: true, figure: true },
+    p: { blinds: true, figure: "woman" },
     cap: { en: "MUNICH · 22 FEBRUARY 1943", tr: "MÜNİH · 22 ŞUBAT 1943" },
     sub: [
       [0.03, { en: "18 February. Hans and Sophie Scholl scatter White Rose leaflets at Munich University and are arrested.",
@@ -261,7 +261,7 @@ F["1943-05"] = { shots: [
     ] },
 
   { s: "noir", d: 11, trans: "cut",
-    p: { desk: true, lamp: true, typewriter: true, figure: true, papers: true },
+    p: { desk: true, lamp: true, typewriter: true, figure: "uk", papers: true },
     cap: { en: "TUNISIA · 13 MAY 1943", tr: "TUNUS · 13 MAYIS 1943" },
     sub: [
       [0.04, { en: "ALEXANDER, signal to Churchill: “Sir, it is my duty to report that the Tunisian campaign is over…”",

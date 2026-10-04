@@ -261,7 +261,7 @@ F["1942-05"] = { shots: [
     ] },
 
   { s: "noir", d: 12, trans: "cut",
-    p: { desk: true, lamp: true, papers: true, figure: true, phone: true },
+    p: { desk: true, lamp: true, papers: true, figure: "us", phone: true },
     cap: { en: "MALINTA TUNNEL, CORREGIDOR · 6 MAY 1942", tr: "MALINTA TÜNELİ, CORREGIDOR · 6 MAYIS 1942" },
     sub: [
       [0.04, { en: "6 May. After weeks of shelling, Corregidor surrenders. General Wainwright signals Roosevelt.",
@@ -333,7 +333,7 @@ F["1942-06"] = { shots: [
     ] },
 
   { s: "noir", d: 11, trans: "iris", look: "dawn",
-    p: { desk: true, lamp: true, papers: true, figure: true },
+    p: { desk: true, lamp: true, papers: true, figure: "woman" },
     cap: { en: "AMSTERDAM · 12 JUNE 1942", tr: "AMSTERDAM · 12 HAZİRAN 1942" },
     sub: [
       [0.04, { en: "12 June. Anne Frank turns 13. One of her presents is a red-and-white checked diary.",
@@ -376,7 +376,7 @@ F["1942-07"] = { shots: [
     subT: { en: "The Long Summer", tr: "Uzun Yaz" } } },
 
   { s: "noir", d: 12, trans: "dissolve",
-    p: { desk: true, lamp: true, wallmap: true, phone: true, figure: true, smoke: true },
+    p: { desk: true, lamp: true, wallmap: true, phone: true, figure: "uk", smoke: true },
     cap: { en: "THE ADMIRALTY, LONDON · 4 JULY 1942", tr: "AMİRALLİK, LONDRA · 4 TEMMUZ 1942" },
     sub: [
       [0.03, { en: "Convoy PQ 17 is bound for Arkhangelsk. The Admiralty fears the Tirpitz has put to sea.",
