@@ -8,15 +8,18 @@ export function engineType(config) {
   if (!config) return 'piston';
   if (config.engine === 'piston') return 'piston';
   const s = `${config.id ?? ''} ${config.name ?? ''}`;
-  if (/fa18|f-?18|hornet/i.test(s) || config.afterburner === true || config.hasAfterburner) return 'fighter';
+  if (/fa18|f-?18|hornet/i.test(s) || config.engineSpec?.afterburner === true || config.afterburner === true) return 'fighter';
   if (config.engine === 'jet' || /737|b737|boeing/i.test(s)) return 'turbofan';
   return 'piston';
 }
 
 /** Total dry max thrust (N) by type when the config has no usable number. */
-const DEFAULT_MAX_THRUST = { piston: 2600, turbofan: 2 * 107000, fighter: 2 * 49000 };
+const DEFAULT_MAX_THRUST = { piston: 2400, turbofan: 2 * 121000, fighter: 2 * 48900 };
 /** Buffet onset AoA (deg) by type when the config has none. */
 const AOA_ONSET = { piston: 13, turbofan: 11, fighter: 24 };
+
+/** 1 g stall speed (kt) by type when the config has none. */
+const STALL_KT = { piston: 40, turbofan: 115, fighter: 112 };
 
 const GROUND_TYPES = ['runway', 'taxiway', 'apron', 'ground', 'grass', 'dirt', 'water'];
 
@@ -30,6 +33,7 @@ export function createFrame() {
     airspeed: 0,
     ias: 0,
     qNorm: 0,
+    qStall: 0,
     aoa: 0,
     aoaOnset: 13,
     sideslip: 0,
@@ -49,6 +53,7 @@ export function createFrame() {
     verticalSpeed: 0,
     altitudeAGL: 0,
     wheelCompression: null,
+    noseIndex: -1,
     hasGearTransit: false,
     // set by the mixer each frame
     toneW: 1,
@@ -57,15 +62,28 @@ export function createFrame() {
   };
 }
 
-/** Max dry thrust (N) for normalisation, from whatever the config offers. */
+/**
+ * Max DRY thrust (N, all engines) used to normalise state.thrust: 1 = full dry power, the
+ * Hornet's afterburner reaches ~1.6. Reads config.engineSpec ({thrust per engine} for jets,
+ * {staticThrust} for the piston) and falls back to type defaults.
+ */
 export function maxThrustOf(config, type) {
   const c = config ?? {};
-  const n = c.engineCount ?? c.engines ?? 1;
-  const cand = [c.maxThrust, c.thrustMax, c.staticThrust, c.engine?.maxThrust, c.thrust?.max, c.propulsion?.maxThrust];
-  for (const v of cand) if (Number.isFinite(v) && v > 100) return v;
-  const per = [c.maxThrustPerEngine, c.thrustPerEngine, c.engineThrust];
-  for (const v of per) if (Number.isFinite(v) && v > 100) return v * n;
+  const e = c.engineSpec ?? {};
+  const n = c.engineCount ?? 1;
+  if (Number.isFinite(e.thrust) && e.thrust > 100) return e.thrust * n;
+  if (Number.isFinite(e.staticThrust) && e.staticThrust > 100) return e.staticThrust * n;
+  for (const v of [c.maxThrust, c.staticThrust]) if (Number.isFinite(v) && v > 100) return v;
   return DEFAULT_MAX_THRUST[type] ?? 1e5;
+}
+
+/** Index of the nose wheel in config.gear.wheels (most forward, z < −1 m), −1 if none. */
+export function noseWheelIndex(config) {
+  const w = config?.gear?.wheels;
+  if (!Array.isArray(w) || w.length < 3) return -1;
+  let best = -1;
+  for (let i = 0; i < w.length; i++) if ((w[i].z ?? 0) < -1 && (best < 0 || w[i].z < w[best].z)) best = i;
+  return best;
 }
 
 /**
@@ -82,7 +100,7 @@ export function fillFrame(f, state, config, track) {
   if (Number.isFinite(thr)) {
     // units sanity: if the model reports far more than expected, adapt instead of saturating
     if (thr > track.maxThrust * 2.4) track.maxThrust = thr / 1.6;
-    f.thrust = clamp(thr / track.maxThrust, 0, 1.6);
+    f.thrust = clamp(thr / track.maxThrust, 0, 1.7);
   } else {
     f.thrust = Math.pow(f.rpm, 2.5);
   }
@@ -91,13 +109,17 @@ export function fillFrame(f, state, config, track) {
   f.airspeed = Math.max(0, s.airspeed ?? 0);
   f.ias = Math.max(0, s.ias ?? f.airspeed);
   f.qNorm = (f.ias / 70) * (f.ias / 70);
+  const vs1 = (config?.vSpeeds?.stall ?? STALL_KT[type]) * KT;
+  f.qStall = (f.ias / vs1) * (f.ias / vs1);
   f.aoa = s.aoa ?? 0;
   f.aoaOnset = config?.aoaBuffet ?? config?.stallAoa ?? AOA_ONSET[type];
   f.sideslip = s.sideslip ?? 0;
   f.stallWarning = !!s.stallWarning;
   f.stall = !!s.stall;
+  // overspeed clacker (jets): beyond VMO/VNE (kt IAS) or MMO
   const vne = config?.vSpeeds?.vne ?? config?.vSpeeds?.vmo ?? null;
-  f.overspeed = type !== 'piston' && Number.isFinite(vne) && f.ias / KT > vne + 2;
+  const mmo = config?.vSpeeds?.mmo ?? null;
+  f.overspeed = type !== 'piston' && ((Number.isFinite(vne) && f.ias / KT > vne + 2) || (Number.isFinite(mmo) && (s.mach ?? 0) > mmo + 0.01));
   f.onGround = !!s.onGround;
   f.groundSpeed = Math.max(0, s.groundSpeed ?? 0);
   f.groundType = s.groundType ?? (f.onGround ? 'runway' : 'ground');
@@ -112,6 +134,8 @@ export function fillFrame(f, state, config, track) {
   f.verticalSpeed = s.verticalSpeed ?? 0;
   f.altitudeAGL = s.altitudeAGL ?? 0;
   f.wheelCompression = Array.isArray(s.gearCompression) && s.gearCompression.length ? s.gearCompression : null;
+  if (track.noseIndex === undefined) track.noseIndex = noseWheelIndex(config);
+  f.noseIndex = track.noseIndex;
   return f;
 }
 
@@ -180,7 +204,7 @@ export function createTouchdownDetector() {
   };
 }
 
-const FIELDS = ['rpm', 'power', 'thrust', 'ab', 'airspeed', 'ias', 'qNorm', 'aoa', 'sideslip', 'groundSpeed', 'gearPos', 'flaps', 'speedbrake', 'verticalSpeed', 'altitudeAGL'];
+const FIELDS = ['rpm', 'power', 'thrust', 'ab', 'airspeed', 'ias', 'qNorm', 'qStall', 'aoa', 'sideslip', 'groundSpeed', 'gearPos', 'flaps', 'speedbrake', 'verticalSpeed', 'altitudeAGL'];
 const FLAGS = ['stallWarning', 'stall', 'overspeed', 'onGround', 'scraping', 'crashed', 'gearDown'];
 
 /**

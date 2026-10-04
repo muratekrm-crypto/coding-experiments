@@ -6,7 +6,7 @@ import { pointInPolygon } from './spatial.js';
 import { latLonToLocal } from '../../core/geo.js';
 
 // Resolved at build time; empty when the files don't exist yet (stale in a long-running dev server).
-const GLOBBED = import.meta.glob?.(['../landmarks/exclusions.js', '../airports/exclusions.js']) ?? {};
+const GLOBBED = import.meta.glob?.(['../landmarks/exclusions.js', '../airports/exclusions.js', '../airports/flatten.js']) ?? {};
 
 const SOURCES = [
   { path: '../landmarks/exclusions.js', names: ['LANDMARK_EXCLUSIONS', 'EXCLUSIONS', 'default'] },
@@ -33,6 +33,17 @@ async function importOne(path) {
     }
   }
   return null;
+}
+
+/**
+ * Airfield polygons (airport flatten zones: runways, taxiways and the grass between them) as
+ * exclusion entries [{ name, polygon }] — trees and street furniture stay off them. Never throws.
+ */
+export async function loadAirfields() {
+  const mod = await importOne('../airports/flatten.js');
+  const zones = mod?.FLATTEN_ZONES;
+  if (!Array.isArray(zones)) return [];
+  return zones.filter((z) => Array.isArray(z?.polygon) && z.polygon.length >= 3).map((z) => ({ name: z.name, polygon: z.polygon }));
 }
 
 /**

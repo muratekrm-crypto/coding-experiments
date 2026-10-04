@@ -1,0 +1,774 @@
+// F/A-18 Hornet — procedural model at real dimensions (length 17.1 m, span 12.3 m over the tip
+// rails, height 4.7 m) in a blue-and-gold display-team-STYLE scheme ("Bay Demo Team", fictional:
+// no real insignia or branding). Hornet cues: long LEXes from the windscreen to the wing root,
+// D-shaped intakes under the LEXes, twin canted fins, all-moving stabilators, bubble canopy,
+// tip launch rails, twin afterburning nozzles with flames + shock diamonds.
+//
+// Design frame: x right, y up with the ground at y = 0 (static), z aft from the nose tip.
+// Draw calls: skinned body (1) + canopy glass (1) + afterburner flames (1, only when lit).
+import * as THREE from 'three';
+import { Atlas } from '../atlas.js';
+import { buildFA18Cockpit } from '../cockpit/fa18.js';
+import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, wheel, swatchUV, mirrorX, wingGeometry, lerp } from '../geom.js';
+import { planform, bodyMaterial, glassMaterial, fitToConfig, toBodyFrame, rot, rot2, offset, DEG, V3 } from './common.js';
+
+const TAU = Math.PI * 2;
+
+export const DESIGN = {
+  id: 'fa18',
+  length: 17.07,
+  wingspan: 12.31,
+  gearHeight: 2.0,
+  cgZ: 8.8,
+  mainZ: 9.6,
+  wheels: [
+    { x: 0, y: 0, z: 4.2, role: 'nose' },
+    { x: -1.55, y: 0, z: 9.6, role: 'mainL' },
+    { x: 1.55, y: 0, z: 9.6, role: 'mainR' },
+  ],
+  wheelR: { nose: 0.29, main: 0.39 },
+  eye: [0, 3.36, 4.45],
+  nozzleX: 0.56,
+  nozzleY: 2.06,
+};
+
+const BLUE = '#17306c';
+const GOLD = '#f0bf2c';
+const DARKBLUE = '#0f2252';
+
+// fuselage stations (the canopy is a separate glass part; the spine fairs in behind it)
+const FUSE = stationTable({
+  top: [[0, 2.08], [0.3, 2.2], [0.8, 2.38], [1.6, 2.58], [2.5, 2.74], [3.3, 2.82], [4.0, 2.84], [5.4, 2.86], [6.3, 3.1], [6.9, 3.18], [8.0, 3.12], [10.0, 3.04], [12.0, 2.96], [13.8, 2.86], [15.2, 2.74], [16.4, 2.62]],
+  bot: [[0, 2.0], [0.3, 1.86], [0.8, 1.68], [1.6, 1.53], [2.5, 1.44], [3.5, 1.4], [5.0, 1.4], [7.0, 1.42], [9.5, 1.43], [11.5, 1.48], [13.0, 1.57], [14.5, 1.68], [15.6, 1.75], [16.4, 1.8]],
+  w: [[0, 0.03], [0.3, 0.2], [0.8, 0.36], [1.6, 0.48], [2.5, 0.56], [3.5, 0.6], [4.6, 0.62], [5.8, 0.66], [7.0, 0.74], [8.5, 0.86], [10.0, 0.95], [11.5, 0.99], [13.0, 1.0], [14.5, 1.0], [15.6, 0.99], [16.4, 0.98]],
+  n: [[0, 2.0], [2.5, 2.1], [5.0, 2.4], [8.0, 3.0], [11.0, 3.4], [16.4, 3.4]],
+  nBot: [[0, 2.0], [2.5, 2.3], [5.0, 2.6], [8.0, 3.0], [11.0, 3.5], [16.4, 3.4]],
+});
+function fuseSection(z, o) {
+  const s = FUSE(z, o);
+  o.cy = (s.top + s.bot) / 2;
+  o.hTop = s.top - o.cy;
+  o.hBot = o.cy - s.bot;
+  return o;
+}
+
+/** Builds the Hornet. */
+export function build({ config, quality = 'high', renderer } = {}) {
+  const fit = fitToConfig(DESIGN, config);
+  const atlas = new Atlas(2048, 2048);
+  const R = {
+    fuse: atlas.rect(0, 0, 2048, 640),
+    wing: atlas.rect(0, 640, 1024, 384),
+    lex: atlas.rect(1024, 640, 512, 256),
+    finR: atlas.rect(1024, 896, 512, 384),
+    finL: atlas.rect(1536, 896, 512, 384),
+    stab: atlas.rect(0, 1024, 512, 192),
+    intake: atlas.rect(512, 1024, 512, 192),
+    rail: atlas.rect(0, 1216, 512, 64),
+  };
+  atlas.swatchArea(1536, 1536, 512, 512, 16);
+  const S = {
+    blue: atlas.swatch('blue', BLUE, 0.3, 0.05),
+    gold: atlas.swatch('gold', GOLD, 0.3, 0.1),
+    dark: atlas.swatch('dark', '#2b2e33', 0.6, 0.1),
+    black: atlas.swatch('black', '#0b0c0e', 0.7, 0),
+    tyre: atlas.swatch('tyre', '#1c1c1d', 0.88, 0),
+    hub: atlas.swatch('hub', '#c3c6cb', 0.3, 0.7),
+    chrome: atlas.swatch('chrome', '#d9dde2', 0.12, 1),
+    gearWhite: atlas.swatch('gearWhite', '#e9eaea', 0.4, 0.05),
+    steel: atlas.swatch('steel', '#7d8288', 0.35, 0.8),
+    nozzle: atlas.swatch('nozzle', '#77716a', 0.42, 0.75),
+    nozzleIn: atlas.swatch('nozzleIn', '#3a332c', 0.6, 0.6),
+    burner: atlas.swatch('burner', '#1d1a17', 0.7, 0.4),
+    intake: atlas.swatch('intake', '#d9dadb', 0.5, 0.05),
+    tub: atlas.swatch('tub', '#30343a', 0.75, 0.05),
+    seat: atlas.swatch('seat', '#3c3f2f', 0.8, 0),
+    lightR: atlas.swatch('lightR', '#ff2a1a', 0.2, 0),
+    lightG: atlas.swatch('lightG', '#18ff5a', 0.2, 0),
+    lens: atlas.swatch('lens', '#e9f2ff', 0.05, 0.3),
+    form: atlas.swatch('form', '#b9d8a8', 0.4, 0),
+    radome: atlas.swatch('radome', BLUE, 0.35, 0),
+  };
+  const pb = new PartBuilder();
+  const lightsDef = [];
+  const anchors = {};
+  const bones = {};
+
+  // ---------------------------------------------------------------- fuselage
+  const zs = [];
+  for (let z = 0; z < 0.5; z += 0.05) zs.push(z);
+  for (let z = 0.5; z < 7.2; z += 0.18) zs.push(z);
+  for (let z = 7.2; z < 16.4; z += 0.3) zs.push(z);
+  zs.push(16.4);
+  pb.add(loftGeometry({ zs, section: fuseSection, radial: 64, uv: R.fuse, capEnd: S.burner }));
+  const FM = loftMapper(zs, fuseSection);
+  // tail "stinger" (hook fairing) between the nozzles
+  pb.add(swatchUV(loftGeometry({ zs: [15.8, 16.4, 16.9, 17.07], radial: 12, section: (z, o) => {
+    const k = (z - 15.8) / 1.27;
+    return Object.assign(o, { cx: 0, cy: 1.92 + k * 0.05, hTop: lerp(0.2, 0.06, k), hBot: lerp(0.2, 0.06, k), w: lerp(0.18, 0.05, k), n: 2.2 });
+  }, capEnd: S.dark }), S.blue));
+  // gun port + nose pitot-free radome tip
+  pb.add(ellipsoid([0, 2.3, 1.2], [0.03, 0.03, 0.06], { sw: S.black, w: 8, h: 6 }));
+
+  // ---------------------------------------------------------------- canopy (glass) + cockpit tub seen through it
+  const canopyZ0 = 3.3;
+  const canopyZ1 = 6.55;
+  const railY = 2.85;
+  const canopySection = (z, o) => {
+    const u = (z - canopyZ0) / (canopyZ1 - canopyZ0);
+    const front = Math.min(u / 0.24, 1);
+    const back = 1 - Math.max(0, (u - 0.72) / 0.28);
+    const h = 0.8 * Math.sqrt(Math.max(front, 0.0001)) * (0.35 + 0.65 * Math.sqrt(Math.max(back, 0))) ;
+    o.cx = 0;
+    o.cy = railY - 0.02;
+    o.hTop = Math.max(h, 0.01);
+    o.hBot = 0.05;
+    o.w = lerp(0.42, 0.5, Math.min(u * 2, 1)) * (0.6 + 0.4 * Math.sqrt(Math.max(front, 0)));
+    o.n = 2.1;
+    return o;
+  };
+  const czs = [];
+  for (let i = 0; i <= 28; i++) czs.push(lerp(canopyZ0, canopyZ1, i / 28));
+  const canopyGeo = loftGeometry({ zs: czs, section: canopySection, radial: 36, theta: [Math.PI / 2 - 0.02, (3 * Math.PI) / 2 + 0.02] });
+  canopyGeo.translate(0, 0, 0);
+  // canopy frame bow (windscreen arch) and rails, painted gold/dark
+  const bowZ = 3.95;
+  const bow = loftGeometry({ zs: [bowZ - 0.05, bowZ + 0.05], radial: 28, theta: [Math.PI / 2 - 0.02, (3 * Math.PI) / 2 + 0.02], section: (z, o) => {
+    canopySection(z, o);
+    o.hTop += 0.025;
+    o.w += 0.025;
+    return o;
+  } });
+  pb.add(swatchUV(bow, S.dark));
+  for (const side of [1, -1]) pb.add(box([side * 0.5, railY - 0.01, 5.0], [0.06, 0.05, 3.2], { sw: S.gold }));
+  // cockpit tub floor + ejection seat headrest + coaming (visible from outside through the glass)
+  pb.add(box([0, railY - 0.03, 4.9], [0.92, 0.04, 2.9], { sw: S.tub }));
+  pb.add(box([0, railY + 0.3, 5.5], [0.42, 0.56, 0.3], { sw: S.seat }));
+  pb.add(box([0, railY + 0.6, 5.56], [0.32, 0.14, 0.22], { sw: S.black }));
+  // coaming (seen through the canopy from outside; the cockpit interior's own coaming covers it)
+  pb.add(box([0, 3.165, 3.76], [0.76, 0.05, 0.28], { sw: S.tub }));
+  // dorsal spine behind the canopy (the fuselage top already rises there)
+
+  // ---------------------------------------------------------------- LEX
+  const LEX = planform([
+    { s: 0.35, le: [0.35, 2.66, 3.75], chord: 6.3, t: 0.035 },
+    { s: 0.7, le: [0.7, 2.62, 5.15], chord: 4.9, t: 0.035 },
+    { s: 1.05, le: [1.05, 2.57, 6.55], chord: 3.5, t: 0.04 },
+    { s: 1.4, le: [1.4, 2.52, 7.95], chord: 2.15, t: 0.05 },
+    { s: 1.68, le: [1.68, 2.47, 9.1], chord: 0.9, t: 0.06 },
+  ]);
+  for (const side of [1, -1]) {
+    const M = (g) => (side < 0 ? mirrorX(g) : g);
+    pb.add(M(wingGeometry({ stations: LEX.stations(0.35, 1.68, 6), m: 0, nChord: 12, uv: R.lex, capRoot: false, capTip: false })));
+  }
+
+  // ---------------------------------------------------------------- intakes (under the LEX)
+  const inX = 1.0;
+  const inY = 1.86;
+  for (const side of [1, -1]) {
+    const M = (g) => (side < 0 ? mirrorX(g) : g);
+    const zsI = [6.75, 6.8, 6.95, 7.3, 8.0, 9.0, 10.2, 11.2];
+    const intakeSection = (z, o) => {
+      const k = Math.min(Math.max((z - 9.0) / 2.2, 0), 1);
+      const lip = Math.min((z - 6.75) / 0.2, 1);
+      o.cx = inX - 0.12 * k;
+      o.cy = inY + 0.04 * k;
+      o.hTop = lerp(0.39, 0.3, k) * (0.92 + 0.08 * lip);
+      o.hBot = lerp(0.43, 0.3, k) * (0.92 + 0.08 * lip);
+      o.w = lerp(0.36, 0.22, k) * (0.9 + 0.1 * lip);
+      o.n = 3.2;
+      return o;
+    };
+    pb.add(M(loftGeometry({ zs: zsI, section: intakeSection, radial: 36, uv: R.intake })));
+    // inlet duct (inward, light grey as on the real jet) closed by a dark compressor face
+    const duct = loftGeometry({ zs: [6.75, 7.1, 7.6], radial: 28, flip: true, capEnd: S.black, section: (z, o) => {
+      intakeSection(6.75, o);
+      o.hTop -= 0.05;
+      o.hBot -= 0.05;
+      o.w -= 0.05;
+      o.cx = inX + 0.02;
+      return o;
+    } });
+    pb.add(M(swatchUV(duct, S.intake)));
+    // boundary layer splitter plate
+    pb.add(M(box([inX - 0.4, inY + 0.02, 7.2], [0.03, 0.72, 0.9], { sw: S.blue })));
+  }
+
+  // ---------------------------------------------------------------- wing
+  const anh = Math.tan(-3 * DEG);
+  const wy = 2.36;
+  const W = planform([
+    { s: 0.6, le: [0.6, wy, 8.8], chord: 4.75, t: 0.05, twist: 0 },
+    { s: 1.6, le: [1.6, wy + 1.0 * anh, 9.3], chord: 4.05, t: 0.05, twist: 0 },
+    { s: 5.72, le: [5.72, wy + 5.12 * anh, 11.37], chord: 1.68, t: 0.04, twist: -3 * DEG },
+  ]);
+  const WT = { m: 0.012, p: 0.4, nChord: 14, uv: R.wing };
+  const piece = (sa, sb, o = {}) => {
+    const st = W.stations(sa, sb, o.n ?? 3);
+    for (const s of st) {
+      if (o.c0 !== undefined) s.c0 = o.c0;
+      if (o.c1 !== undefined) s.c1 = o.c1;
+    }
+    return wingGeometry({ stations: st, ...WT, capRoot: false, capTip: false, ...o });
+  };
+  const hingeAt = (sa, sb, c, side) => {
+    const pa = W.point(sa, c);
+    const pbb = W.point(sb, c);
+    const ax = new THREE.Vector3(pbb[0] - pa[0], pbb[1] - pa[1], pbb[2] - pa[2]).normalize();
+    if (side < 0) ax.set(-ax.x, ax.y, ax.z).negate();
+    return { pivot: [side * (pa[0] + pbb[0]) / 2, (pa[1] + pbb[1]) / 2, (pa[2] + pbb[2]) / 2], axis: ax };
+  };
+  const C = { lef: 0.16, tef: 0.74, ail: 0.76 };
+  const Sx = { root: 0.6, body: 1.6, tef1: 3.55, ail0: 3.62, ail1: 5.55, tip: 5.72 };
+  bones.wing = [];
+  for (const side of [1, -1]) {
+    const M = (g) => (side < 0 ? mirrorX(g) : g);
+    const sfx = side > 0 ? 'R' : 'L';
+    pb.add(M(piece(Sx.root, Sx.body, { n: 1 })));
+    pb.add(M(piece(Sx.body, Sx.tef1, { c0: C.lef + 0.004, c1: C.tef - 0.004, roundNose: true })));
+    pb.add(M(piece(Sx.tef1, Sx.ail0, { c0: C.lef + 0.004, n: 1, roundNose: true })));
+    pb.add(M(piece(Sx.ail0, Sx.ail1, { c0: C.lef + 0.004, c1: C.ail - 0.004, roundNose: true })));
+    pb.add(M(piece(Sx.ail1, Sx.tip, { c0: C.lef + 0.004, n: 1, roundNose: true, capTip: true })));
+    // leading edge flap (full span outboard of the LEX)
+    let h = hingeAt(Sx.body, Sx.tip, C.lef, side);
+    pb.bone('lef' + sfx, 'root', h.pivot);
+    pb.add(M(piece(Sx.body + 0.02, Sx.tip - 0.02, { c1: C.lef, n: 3, capRoot: true, capTip: true })), 'lef' + sfx);
+    bones.wing.push({ name: 'lef' + sfx, axis: h.axis, kind: 'lef', side });
+    // trailing edge flap
+    h = hingeAt(Sx.body + 0.02, Sx.tef1, C.tef, side);
+    pb.bone('tef' + sfx, 'root', h.pivot);
+    pb.add(M(piece(Sx.body + 0.04, Sx.tef1 - 0.02, { c0: C.tef + 0.004, capRoot: true, capTip: true })), 'tef' + sfx);
+    bones.wing.push({ name: 'tef' + sfx, axis: h.axis, kind: 'tef', side });
+    // aileron
+    h = hingeAt(Sx.ail0 + 0.02, Sx.ail1, C.ail, side);
+    pb.bone('ail' + sfx, 'root', h.pivot);
+    pb.add(M(piece(Sx.ail0 + 0.03, Sx.ail1 - 0.02, { c0: C.ail + 0.004, capRoot: true, capTip: true })), 'ail' + sfx);
+    bones.wing.push({ name: 'ail' + sfx, axis: h.axis, kind: 'ail', side });
+    // wingtip launch rail
+    const tip = W.at(Sx.tip);
+    const ry = tip.le[1] - 0.02;
+    pb.add(M(swatchUV(loftGeometry({ zs: [10.6, 10.75, 11.2, 13.2, 13.5], radial: 12, uv: R.rail, section: (z, o) => {
+      const k = Math.min((z - 10.6) / 0.6, 1) * Math.min((13.5 - z) / 0.3 + 0.3, 1);
+      return Object.assign(o, { cx: Sx.tip + 0.09, cy: ry, hTop: 0.07 * k + 0.005, hBot: 0.09 * k + 0.005, w: 0.075 * k + 0.005, n: 3 });
+    } }), S.gold)));
+    // nav light on the LEX/wing root edge? Hornet: wingtip nav lights on the rail fairing
+    const navP = [side * (Sx.tip + 0.12), ry + 0.06, 10.75];
+    pb.add(ellipsoid(navP, [0.03, 0.03, 0.05], { sw: side > 0 ? S.lightG : S.lightR, w: 8, h: 6 }));
+    lightsDef.push({ type: 'nav', color: side > 0 ? 0x2bff6a : 0xff3322, pos: [navP[0] + side * 0.02, navP[1], navP[2] - 0.03], dir: [side * 0.6, 0, -0.8] });
+    lightsDef.push({ type: 'strobe', color: 0xffffff, pos: [side * (Sx.tip + 0.12), ry + 0.08, 13.4] });
+    // formation light strips (electroluminescent, pale green): wingtip, forward fuselage, fin
+    pb.add(box([side * 4.6, tip.le[1] + 0.06, 11.0 + 0.5], [0.5, 0.012, 0.05], { sw: S.form }));
+    lightsDef.push({ type: 'formation', color: 0x9dff9a, pos: [side * 4.6, tip.le[1] + 0.08, 11.5] });
+    pb.add(box([side * 0.62, 2.45, 2.6], [0.012, 0.05, 0.45], { sw: S.form }));
+    lightsDef.push({ type: 'formation', color: 0x9dff9a, pos: [side * 0.64, 2.45, 2.6] });
+  }
+  anchors.wingtipL = [-(Sx.tip + 0.1), 2.2, 12.9];
+  anchors.wingtipR = [Sx.tip + 0.1, 2.2, 12.9];
+  anchors.lex = [[1.05, 2.66, 6.2], [-1.05, 2.66, 6.2]];
+
+  // ---------------------------------------------------------------- vertical tails (canted 20° out)
+  const cant = 20 * DEG;
+  const finUp = (side) => [side * Math.sin(cant), Math.cos(cant), 0];
+  bones.fins = [];
+  for (const side of [1, -1]) {
+    const sfx = side > 0 ? 'R' : 'L';
+    const u = finUp(side);
+    const nrm = [side * Math.cos(cant), -Math.sin(cant), 0]; // outboard face normal
+    const base = [side * 0.98, 2.92, 11.15];
+    const FIN = planform([
+      { s: 0, le: base, chord: 3.15, t: 0.055, up: nrm, dir: [0, 0, 1] },
+      { s: 3.05, le: [base[0] + u[0] * 3.05, base[1] + u[1] * 3.05, base[2] + 1.95], chord: 1.2, t: 0.045, up: nrm, dir: [0, 0, 1] },
+    ]);
+    const rC = 0.68;
+    const fp = (sa, sb, o) => {
+      const st = FIN.stations(sa, sb, 4);
+      for (const s of st) {
+        if (o.c0 !== undefined) s.c0 = o.c0;
+        if (o.c1 !== undefined) s.c1 = o.c1;
+      }
+      return wingGeometry({ stations: st, m: 0, nChord: 12, uv: side > 0 ? R.finR : R.finL, capRoot: false, ...o });
+    };
+    pb.add(fp(0, 3.05, { c1: rC - 0.004, capTip: true }));
+    pb.add(fp(1.85, 3.05, { c0: rC + 0.004, capTip: true }));
+    const pa = FIN.point(0.08, rC);
+    const pbb = FIN.point(1.8, rC);
+    pb.bone('rudder' + sfx, 'root', [(pa[0] + pbb[0]) / 2, (pa[1] + pbb[1]) / 2, (pa[2] + pbb[2]) / 2]);
+    pb.add(fp(0.08, 1.8, { c0: rC + 0.004, capTip: true, capRoot: true }), 'rudder' + sfx);
+    bones.fins.push({ name: 'rudder' + sfx, axis: new THREE.Vector3(pbb[0] - pa[0], pbb[1] - pa[1], pbb[2] - pa[2]).normalize() });
+    bones['FIN' + sfx] = FIN;
+    // tail position light + fin-top anti-collision
+    const top = FIN.point(3.0, 0.6);
+    lightsDef.push({ type: 'beacon', color: 0xff3322, pos: [top[0] + side * 0.04, top[1] + 0.03, top[2]], phase: side > 0 ? 0 : 0.5 });
+    const fl = FIN.point(1.6, 0.25);
+    pb.add(box([fl[0] + side * 0.05, fl[1], fl[2]], [0.012, 0.42, 0.05], { sw: S.form }));
+    lightsDef.push({ type: 'formation', color: 0x9dff9a, pos: [fl[0] + side * 0.07, fl[1], fl[2]] });
+  }
+  lightsDef.push({ type: 'nav', color: 0xffffff, pos: [0, 2.05, 17.1], dir: [0, 0, 1] });
+
+  // ---------------------------------------------------------------- stabilators (all moving)
+  bones.stabs = [];
+  for (const side of [1, -1]) {
+    const M = (g) => (side < 0 ? mirrorX(g) : g);
+    const sfx = side > 0 ? 'R' : 'L';
+    const sy = 2.12;
+    const ST = planform([
+      { s: 0.95, le: [0.95, sy, 14.35], chord: 2.55, t: 0.045 },
+      { s: 3.29, le: [3.29, sy - 2.34 * Math.tan(2 * DEG), 15.95], chord: 0.95, t: 0.04 },
+    ]);
+    const piv = ST.point(1.6, 0.35);
+    pb.bone('stab' + sfx, 'root', [side * piv[0], piv[1], piv[2]]);
+    pb.add(M(wingGeometry({ stations: ST.stations(0.95, 3.29, 4), m: 0, nChord: 12, uv: R.stab, capRoot: true, capTip: true })), 'stab' + sfx);
+    bones.stabs.push({ name: 'stab' + sfx, axis: new THREE.Vector3(side, -Math.tan(2 * DEG), 0).normalize().multiplyScalar(side), side });
+  }
+
+  // ---------------------------------------------------------------- engines: nozzles (petals open with the burner)
+  const NX = DESIGN.nozzleX;
+  const NY = DESIGN.nozzleY;
+  for (const side of [1, -1]) {
+    const sfx = side > 0 ? 'R' : 'L';
+    const cx = side * NX;
+    // fixed nacelle fairing from the aft body into the nozzle
+    pb.add(swatchUV(loftGeometry({ zs: [15.6, 16.0, 16.4], radial: 28, section: (z, o) => Object.assign(o, { cx, cy: NY, hTop: lerp(0.5, 0.47, (z - 15.6) / 0.8), hBot: lerp(0.5, 0.47, (z - 15.6) / 0.8), w: lerp(0.5, 0.47, (z - 15.6) / 0.8), n: 2 }) }), S.nozzle));
+    pb.bone('nozzle' + sfx, 'root', [cx, NY, 16.4]);
+    // petals: outer cone + inner (flipped) wall + dark burner can deep inside
+    const outer = loftGeometry({ zs: [16.4, 16.7, 17.0], radial: 24, section: (z, o) => Object.assign(o, { cx, cy: NY, hTop: lerp(0.47, 0.41, (z - 16.4) / 0.6), hBot: lerp(0.47, 0.41, (z - 16.4) / 0.6), w: lerp(0.47, 0.41, (z - 16.4) / 0.6), n: 2.06 }) });
+    pb.add(swatchUV(outer, S.nozzle), 'nozzle' + sfx);
+    const inner = loftGeometry({ zs: [16.2, 16.6, 17.0], radial: 24, flip: true, capStart: S.burner, section: (z, o) => Object.assign(o, { cx, cy: NY, hTop: lerp(0.36, 0.385, (z - 16.2) / 0.8), hBot: lerp(0.36, 0.385, (z - 16.2) / 0.8), w: lerp(0.36, 0.385, (z - 16.2) / 0.8), n: 2 }) });
+    pb.add(swatchUV(inner, S.nozzleIn), 'nozzle' + sfx);
+    pb.add(swatchUV(loftGeometry({ zs: [16.995, 17.0], radial: 24, section: (z, o) => Object.assign(o, { cx, cy: NY, hTop: 0.41, hBot: 0.41, w: 0.41, n: 2.06 }), capStart: false }), S.nozzleIn), 'nozzle' + sfx);
+  }
+  anchors.exhausts = [[NX, NY, 17.15], [-NX, NY, 17.15]];
+
+  // dorsal speedbrake between the fins (hinged at its front edge, opens up to ~60°)
+  {
+    const z0 = 10.75;
+    const z1 = 12.15;
+    const top = (z) => FUSE(z, {}).top;
+    const sbG = loftGeometry({
+      zs: [z0, (z0 + z1) / 2, z1],
+      radial: 10,
+      theta: [Math.PI - 0.32, Math.PI + 0.32],
+      section: (z, o) => {
+        fuseSection(z, o);
+        o.hTop += 0.012;
+        o.w += 0.012;
+        return o;
+      },
+      capStart: false,
+    });
+    pb.bone('speedbrake', 'root', [0, top(z0) + 0.01, z0]);
+    pb.add(swatchUV(sbG, S.blue), 'speedbrake');
+    // its underside (seen when open)
+    const under = loftGeometry({ zs: [z0, z1], radial: 6, flip: true, theta: [Math.PI - 0.32, Math.PI + 0.32], section: (z, o) => {
+      fuseSection(z, o);
+      o.hTop -= 0.01;
+      return o;
+    } });
+    pb.add(swatchUV(under, S.dark), 'speedbrake');
+  }
+  anchors.tail = [0, 2.0, 17.0];
+  anchors.belly = [0, 1.42, 9.0];
+  anchors.nose = [0, 2.04, 0];
+
+  // ---------------------------------------------------------------- landing gear
+  const wheels = fit.wheels;
+  const gear = { wheels: [], main: [] };
+  for (let i = 0; i < wheels.length; i++) {
+    const w = wheels[i];
+    if (w.role === 'nose') {
+      const r = DESIGN.wheelR.nose;
+      const axle = [0, r, w.z];
+      const pivot = [0, 1.62, w.z - 0.1];
+      pb.bone('noseGear', 'root', pivot);
+      pb.bone('noseSteer', 'noseGear', [0, 1.0, w.z]);
+      pb.bone('nosePiston', 'noseSteer', [0, 0.85, w.z]);
+      pb.bone('noseWheel', 'nosePiston', axle);
+      pb.add(strut(pivot, [0, 0.82, w.z], 0.07, { sw: S.gearWhite, segments: 12 }), 'noseGear');
+      pb.add(strut([0, 1.5, w.z - 0.1], [0, 1.05, w.z - 0.75], 0.035, { sw: S.gearWhite, segments: 8 }), 'noseGear');
+      pb.add(strut([0, 0.95, w.z], [0, axle[1] + 0.1, w.z], 0.05, { sw: S.chrome, segments: 12 }), 'nosePiston');
+      pb.add(box([0, axle[1], w.z], [0.36, 0.07, 0.08], { sw: S.gearWhite }), 'nosePiston');
+      // launch bar
+      pb.add(strut([0, axle[1] + 0.12, w.z - 0.08], [0, axle[1] - 0.05, w.z - 0.75], 0.025, { sw: S.gearWhite, segments: 6 }), 'nosePiston');
+      for (const dx of [-0.13, 0.13]) pb.add(wheel([dx, axle[1], w.z], r, 0.16, { tyreSw: S.tyre, hubSw: S.hub, rHub: r * 0.55, spokes: 5 }), 'noseWheel');
+      for (const side of [1, -1]) {
+        const name = 'noseDoor' + (side > 0 ? 'R' : 'L');
+        pb.bone(name, 'root', [side * 0.24, 1.42, w.z - 0.2]);
+        pb.add(box([side * 0.12, 1.41, w.z - 0.2], [0.24, 0.02, 1.0], { sw: S.blue }), name);
+      }
+      gear.wheels.push({ i, role: 'nose', bone: 'noseWheel', r, rest: w.rest ?? 0 });
+      pb.add(ellipsoid([0, 1.05, w.z - 0.1], [0.05, 0.05, 0.04], { sw: S.lens, w: 8, h: 6 }), 'noseGear');
+      lightsDef.push({ type: 'landing', color: 0xfff4e0, pos: [0, 1.05, w.z - 0.16], dir: [0, -0.06, -1], size: 0.6 });
+    } else {
+      const side = Math.sign(w.x);
+      const sfx = side > 0 ? 'R' : 'L';
+      const r = DESIGN.wheelR.main;
+      const axle = [w.x, r, w.z];
+      const pivot = [side * 1.08, 1.45, w.z - 0.35];
+      const g = 'main' + sfx;
+      pb.bone(g, 'root', pivot);
+      pb.bone('mpiston' + sfx, g, [w.x - side * 0.12, 0.95, w.z - 0.1]);
+      pb.bone('mwheel' + sfx, 'mpiston' + sfx, axle);
+      pb.add(strut(pivot, [w.x - side * 0.12, 0.85, w.z - 0.1], 0.08, { sw: S.gearWhite, segments: 12 }), g);
+      pb.add(strut([side * 1.12, 1.35, w.z + 0.45], [w.x - side * 0.14, 1.0, w.z - 0.05], 0.04, { sw: S.gearWhite, segments: 8 }), g);
+      pb.add(strut([w.x - side * 0.12, 0.95, w.z - 0.1], [w.x - side * 0.17, axle[1] + 0.02, w.z], 0.055, { sw: S.chrome, segments: 10 }), 'mpiston' + sfx);
+      pb.add(strut([w.x - side * 0.2, axle[1], w.z], [w.x, axle[1], w.z], 0.05, { sw: S.gearWhite, segments: 8 }), 'mpiston' + sfx);
+      pb.add(wheel(axle, r, 0.27, { tyreSw: S.tyre, hubSw: S.hub, rHub: r * 0.55, spokes: 6 }), 'mwheel' + sfx);
+      // main gear door on the strut
+      pb.add(box([side * 1.3, 1.05, w.z - 0.42], [0.02, 0.8, 0.5], { sw: S.blue, rot: [0, 0, side * 0.3] }), g);
+      gear.main.push({ i, side, gName: g, pName: 'mpiston' + sfx });
+      gear.wheels.push({ i, role: w.role, bone: 'mwheel' + sfx, r, rest: w.rest ?? 0 });
+    }
+  }
+
+  // ---------------------------------------------------------------- paint + build
+  paint(atlas, R, { FM, W, LEX, FINR: bones.FINR, FINL: bones.FINL });
+  const tex = atlas.textures(renderer);
+  const material = bodyMaterial(tex, { bumpScale: 0.4 });
+  const { mesh, bones: B } = pb.build(material, { name: 'fa18-body' });
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  const group = new THREE.Group();
+  group.name = 'fa18';
+  group.add(mesh);
+  group.position.set(0, -fit.gearHeight, -fit.cgZ);
+  // canopy glass
+  const glassMat = glassMaterial({ color: 0xa9b8c8, opacity: 0.26 });
+  const canopy = new THREE.Mesh(canopyGeo, glassMat);
+  canopy.name = 'fa18-canopy';
+  canopy.renderOrder = 2;
+  group.add(canopy);
+  // afterburner flames (both engines, one draw call)
+  const flames = createFlames([[NX, NY, 17.0], [-NX, NY, 17.0]]);
+  group.add(flames.mesh);
+
+  const X = V3(1, 0, 0);
+  const Y = V3(0, 1, 0);
+  const Z = V3(0, 0, 1);
+  const spin = new Float32Array(wheels.length);
+  const omega = new Float32Array(wheels.length);
+  const sm = (a, b, x) => {
+    const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+    return t * t * (3 - 2 * t);
+  };
+  let flameT = 0;
+  const body = toBodyFrame(fit, { lights: lightsDef, anchors });
+
+  const model = {
+    id: 'fa18',
+    group,
+    body: mesh,
+    bones: B,
+    atlas,
+    textures: tex,
+    material,
+    fit,
+    design: DESIGN,
+    lights: body.lights,
+    anchors: body.anchors,
+    wheelContacts: body.wheelContacts,
+    debrisColors: [BLUE, BLUE, BLUE, GOLD, '#2b2e33', '#77716a'],
+    gear,
+    info: {
+      cockpitEye: fit.toBody(DESIGN.eye),
+      cockpitFov: 70,
+      cockpitPitch: -9 * DEG,
+      chase: { distance: 24, height: 5 },
+      radius: 9,
+      length: DESIGN.length,
+      wingspan: DESIGN.wingspan,
+    },
+    setView(view) {
+      canopy.visible = view !== 'cockpit';
+    },
+    animate(vs, dt) {
+      dt = dt || 0;
+      const s = vs.surfaces ?? {};
+      const el = s.elevator ?? 0;
+      const ai = s.aileron ?? 0;
+      // stabilators: symmetric pitch + differential roll
+      for (const st of bones.stabs) rot(B[st.name], st.axis, (-el * 20 - st.side * ai * 8) * DEG);
+      for (const f of bones.fins) rot(B[f.name], f.axis, (s.rudder ?? 0) * 30 * DEG);
+      const fa = vs.flapsAngle ?? 0;
+      const lefAuto = Math.min(Math.max((vs.aoa ?? 0) - 4, 0) * 1.2, 25) * (vs.onGround ? 0 : 1);
+      for (const wb of bones.wing) {
+        let a = 0;
+        if (wb.kind === 'lef') a = -Math.max(lefAuto, fa > 0 ? 12 : 0); // leading edge droops
+        else if (wb.kind === 'tef') a = Math.min(fa, 45);
+        else a = -wb.side * ai * 25 + fa * 0.6; // ailerons droop with the flaps
+        rot(B[wb.name], wb.axis, a * DEG);
+      }
+      // gear: doors + legs (nose forward, mains aft with a twist)
+      const p = vs.gearPosition ?? 1;
+      const leg = sm(0.1, 1, p);
+      const door = sm(0, 0.15, p);
+      rot(B.noseGear, X, (1 - leg) * 98 * DEG); // folds forward
+      rot(B.noseDoorR, Z, door * 80 * DEG);
+      rot(B.noseDoorL, Z, -door * 80 * DEG);
+      for (const m of gear.main) rot2(B[m.gName], X, -(1 - leg) * 88 * DEG, Y, m.side * (1 - leg) * 80 * DEG); // mains fold aft
+      for (const gw of gear.wheels) {
+        const comp = p > 0.99 ? vs.gearCompression?.[gw.i] ?? gw.rest : 0;
+        const d = Math.max(-0.45, Math.min(0.45, comp - gw.rest));
+        if (gw.role === 'nose') {
+          offset(B.nosePiston, Y, d);
+          rot(B.noseSteer, Y, -(vs.steering ?? 0) * 70 * DEG * p);
+        } else offset(B[gw.role === 'mainR' ? 'mpistonR' : 'mpistonL'], Y, d);
+        omega[gw.i] = comp > 0.002 && vs.onGround ? (vs.groundSpeed ?? 0) / gw.r : omega[gw.i] * Math.exp(-dt * (p < 0.98 ? 3 : 0.4));
+        spin[gw.i] = (spin[gw.i] + omega[gw.i] * dt) % TAU;
+        rot(B[gw.bone], X, -spin[gw.i]);
+      }
+      // nozzles open with the burner; flames
+      const ab = vs.afterburner ?? 0;
+      const rpm = vs.engineRpm ?? 0;
+      const ns = 1 + 0.1 * ab - 0.04 * Math.max(0, rpm - 0.7);
+      for (const sfx of ['R', 'L']) B['nozzle' + sfx]?.scale.set(ns, ns, 1);
+      flameT += dt;
+      flames.update(ab, rpm, flameT);
+      rot(B.speedbrake, X, -(vs.speedbrake ?? 0) * 60 * DEG); // aft edge rises
+    },
+    buildCockpit(opts) {
+      return buildFA18Cockpit(model, opts);
+    },
+    dispose() {
+      mesh.geometry.dispose();
+      material.dispose();
+      tex.map?.dispose();
+      tex.orm?.dispose();
+      mesh.skeleton.dispose();
+      canopyGeo.dispose();
+      glassMat.dispose();
+      flames.dispose();
+    },
+  };
+  return model;
+}
+
+// ------------------------------------------------------------------------------------------ flames
+/**
+ * Afterburner plumes: open cones behind the nozzles with an additive shader (hot blue-white core,
+ * orange envelope, shock diamonds). Visible only when the burner is lit; a faint heat glow
+ * otherwise stays inside the nozzle.
+ */
+function createFlames(exits) {
+  const parts = [];
+  for (const [x, y, z] of exits) {
+    const g = new THREE.CylinderGeometry(0.06, 0.37, 1, 20, 16, true);
+    g.rotateX(Math.PI / 2); // axis along z, top (+y) -> -z
+    g.translate(x, y, z + 0.5);
+    parts.push(g);
+    // core disc glow at the exit
+    const d = new THREE.CircleGeometry(0.37, 20);
+    d.translate(x, y, z - 0.02);
+    // circle faces +z (outward, aft); flag it with uv.y = -1 for the shader
+    const uv = d.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, -1 - uv.getY(i) * 0.0);
+    parts.push(d);
+  }
+  const geo = new THREE.BufferGeometry();
+  const merged = parts.map((p) => p.toNonIndexed());
+  const pos = [];
+  const uvs = [];
+  for (const m of merged) {
+    pos.push(...m.attributes.position.array);
+    uvs.push(...m.attributes.uv.array);
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeBoundingSphere();
+  // scale z of the plume per frame through a uniform (length)
+  const uniforms = { uAB: { value: 0 }, uLen: { value: 1 }, uT: { value: 0 }, uZ0: { value: exits[0][2] } };
+  const mat = new THREE.ShaderMaterial({
+    name: 'afterburner',
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      uniform float uLen, uZ0;
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        vec3 p = position;
+        float along = clamp(p.z - uZ0, 0.0, 1.0);
+        p.z = uZ0 + along * uLen;
+        vUv = vec2(uv.x, uv.y < -0.5 ? -1.0 : along);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vV = normalize(-mv.xyz);
+        vN = normalize(normalMatrix * vec3(p.x - (p.x > 0.0 ? 0.56 : -0.56), p.y - 2.06, 0.0));
+        gl_Position = projectionMatrix * mv;
+        #include <logdepthbuf_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_fragment>
+      uniform float uAB, uT, uLen;
+      varying vec2 vUv;
+      varying vec3 vN;
+      varying vec3 vV;
+      void main() {
+        #include <logdepthbuf_fragment>
+        if (vUv.y < -0.5) {
+          // exit disc: bright core
+          gl_FragColor = vec4(vec3(1.0, 0.62, 0.32) * (0.35 + 0.9 * uAB), 1.0);
+          return;
+        }
+        float t = vUv.y;
+        // fresnel-ish edge softening: glow is strongest looking through the plume
+        float facing = abs(dot(normalize(vN), normalize(vV)));
+        float body = pow(facing, 1.6);
+        // shock diamonds: bright bands every ~0.55 m, fading downstream
+        float dist = t * uLen;
+        float diamonds = pow(0.5 + 0.5 * cos(dist * 11.4 - 0.6), 6.0) * exp(-dist * 0.45);
+        float flicker = 0.85 + 0.15 * sin(uT * 61.0 + t * 20.0) * sin(uT * 37.0);
+        float fade = (1.0 - t) * (1.0 - t);
+        vec3 core = vec3(0.55, 0.7, 1.0);
+        vec3 outer = vec3(1.0, 0.5, 0.18);
+        vec3 col = mix(core, outer, smoothstep(0.03, 0.45, t)) * body * fade * 0.42 + vec3(1.0, 0.8, 0.55) * diamonds * body * 0.75;
+        gl_FragColor = vec4(col * uAB * flicker, 1.0);
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'afterburner-flames';
+  mesh.renderOrder = 6;
+  mesh.frustumCulled = false;
+  return {
+    mesh,
+    update(ab, rpm, t) {
+      uniforms.uAB.value = ab;
+      uniforms.uLen.value = 1.6 + 4.2 * ab;
+      uniforms.uT.value = t;
+      mesh.visible = ab > 0.02;
+      void rpm;
+    },
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+    },
+  };
+}
+
+// ------------------------------------------------------------------------------------------ livery
+function paint(atlas, R, { FM, W, LEX, FINR, FINL }) {
+  if (!atlas.enabled) return;
+  atlas.fill(R.fuse, BLUE, 0.3, 0.05);
+  atlas.fill(R.wing, BLUE, 0.3, 0.05);
+  atlas.fill(R.lex, BLUE, 0.3, 0.05);
+  atlas.fill(R.finR, BLUE, 0.3, 0.05);
+  atlas.fill(R.finL, BLUE, 0.3, 0.05);
+  atlas.fill(R.stab, BLUE, 0.3, 0.05);
+  atlas.fill(R.intake, BLUE, 0.3, 0.05);
+  atlas.fill(R.rail, GOLD, 0.3, 0.1);
+  const goldS = { color: GOLD, rough: 0.28, metal: 0.1 };
+  const fz = (z) => FM.a(z);
+  const fb = (t) => FM.b(t);
+  const sideMap = (side) => ([z, y]) => [fz(z), fb(FM.thetaAtY(Math.min(Math.max(z, 0.05), 16.35), y, side))];
+  const topMap = ([z, x]) => [fz(z), fb(FM.thetaAtXTop(z, x))];
+  const yOf = (z, f) => {
+    const s = FM.section(z);
+    return s.cy - s.hBot + f * (s.hTop + s.hBot);
+  };
+  // gold "wings" sweeping from the nose along the fuselage sides to the intakes (both sides)
+  for (const side of [1, -1]) {
+    const m = sideMap(side);
+    const top = [];
+    const bot = [];
+    for (let i = 0; i <= 30; i++) {
+      const z = lerp(1.1, 9.6, i / 30);
+      const k = i / 30;
+      top.push([z, yOf(z, lerp(0.56, 0.74, Math.sqrt(k)))]);
+      bot.push([z, yOf(z, lerp(0.5, 0.6, k) - 0.12 * Math.sin(k * Math.PI))]);
+    }
+    atlas.poly(R.fuse, [...top, ...bot.reverse()], m, goldS, 1);
+    // thin gold pinstripe along the lower fuselage
+    const ps = [];
+    for (let i = 0; i <= 30; i++) {
+      const z = lerp(2.0, 15.8, i / 30);
+      ps.push([z, yOf(z, 0.2)]);
+    }
+    atlas.line(R.fuse, ps, m, { ...goldS, stroke: 3.5 }, 4);
+    // "BAY DEMO TEAM" along the aft fuselage side (fictional)
+    const z0 = 10.4;
+    const z1 = 14.9;
+    const a0 = fz(side > 0 ? z1 : z0);
+    const a1 = fz(side > 0 ? z0 : z1);
+    const zm = (z0 + z1) / 2;
+    atlas.text(R.fuse, 'BAY DEMO TEAM', a0, fb(FM.thetaAtY(zm, yOf(zm, 0.42), side)), a1, fb(FM.thetaAtY(zm, yOf(zm, 0.62), side)), { font: 'bold 110px Arial, Helvetica, sans-serif', color: GOLD });
+    // panel lines
+    const thin = { color: 'rgba(5,10,25,0.35)', bumpMul: 0.6, stroke: 1.2 };
+    for (const z of [2.5, 6.6, 8.9, 11.0, 13.2, 15.2]) atlas.line(R.fuse, [[z, yOf(z, 0.05)], [z, yOf(z, 0.95)]], m, thin, 8);
+  }
+  // spine: gold stripe along the top behind the canopy, gold nose ring
+  atlas.poly(R.fuse, [[6.6, -0.08], [15.6, -0.05], [15.6, 0.05], [6.6, 0.08]], topMap, goldS, 6);
+  // radome: slightly different blue + its seam
+  atlas.poly(R.fuse, [[0, 0], [2.45, 0], [2.45, TAU], [0, TAU]].map(([z, t]) => [fz(z), fb(t)]), (p) => p, { color: '#1a3577', rough: 0.4, metal: 0 }, 1);
+  atlas.line(R.fuse, [[fz(2.45), 0], [fz(2.45), 1]], (p) => p, { color: 'rgba(0,0,0,0.4)', bumpMul: 0.5, stroke: 1.5 }, 2);
+  // the cockpit area under the canopy: dark tub colour on top of the fuselage
+  atlas.poly(R.fuse, [[3.3, -0.47], [6.5, -0.47], [6.5, 0.47], [3.3, 0.47]], topMap, { color: '#2a2e34', rough: 0.8, metal: 0 }, 6);
+  // underside: gold belly stripe
+  atlas.poly(R.fuse, [[1.5, 0], [16.3, 0], [16.3, 0.07], [1.5, 0.07]].map(([z, t]) => [fz(z), fb(t)]), (p) => p, goldS, 1);
+  atlas.poly(R.fuse, [[1.5, TAU - 0.07], [16.3, TAU - 0.07], [16.3, TAU], [1.5, TAU]].map(([z, t]) => [fz(z), fb(t)]), (p) => p, goldS, 1);
+  atlas.noise(R.fuse, 2.5, 7);
+  // LEX tops: gold, with a blue border
+  atlas.fill(R.lex, GOLD, 0.28, 0.1);
+  // lower surface (v 0.5..1 = the top half of the rect on the canvas) stays blue
+  atlas.paint((c) => c.rect(R.lex.px, R.lex.py, R.lex.pw, R.lex.ph * 0.49), { color: BLUE, rough: 0.3, metal: 0.05 });
+  // wing: gold leading edge root triangle (the "wings" continue from the LEX), gold tips
+  const wingMap = ([s, c, up]) => [W.at(s).s, up ? 0.5 * (1 - c) : 0.5 * (1 + c)];
+  atlas.poly(R.wing, [[0.6, -0.02, 1], [3.2, -0.02, 1], [1.2, 0.55, 1], [0.6, 0.55, 1]].map((p) => p), (p) => wingMap(p), goldS, 4);
+  for (const up of [1, 0]) atlas.poly(R.wing, [[5.3, -0.02, up], [5.75, -0.02, up], [5.75, 1.02, up], [5.3, 1.02, up]], wingMap, goldS, 2);
+  for (const up of [1, 0]) for (const c of [0.16, 0.74]) atlas.line(R.wing, [[0.6, c, up], [5.7, c, up]], wingMap, { color: 'rgba(0,0,0,0.3)', bumpMul: 0.5, stroke: 1.2 }, 2);
+  atlas.noise(R.wing, 2.5, 8);
+  // stabs: gold tips
+  atlas.paint((c) => c.rect(R.stab.px + R.stab.pw * 0.85, R.stab.py, R.stab.pw * 0.15, R.stab.ph), goldS);
+  // fins: gold tips + big gold number on the outer faces (the left fin's UVs are mirrored)
+  for (const [rect, FIN, mirrored] of [[R.finR, FINR, false], [R.finL, FINL, true]]) {
+    if (!FIN) continue;
+    atlas.paint((c) => c.rect(rect.px + rect.pw * 0.84, rect.py, rect.pw * 0.16, rect.ph), goldS);
+    // outer face is the "upper" half (v 0..0.5): number centred at span 0.45, chord 0.45
+    const sa = 0.3;
+    const sb = 0.68;
+    const cv0 = 0.5 * (1 - 0.72);
+    const cv1 = 0.5 * (1 - 0.18);
+    // on the outer face, the aircraft nose is toward larger v (LE); read the number upright:
+    // span (u) runs up the fin, v along the chord -> rotate the glyph 90°.
+    drawRotatedText(atlas, rect, '4', sa, sb, cv0, cv1, mirrored);
+    // thin gold leading edge stripe
+    atlas.paint((c) => c.rect(rect.px, rect.py + rect.ph * 0.47, rect.pw, rect.ph * 0.06), goldS);
+  }
+  // intakes: gold lips
+  atlas.paint((c) => c.rect(R.intake.px, R.intake.py, R.intake.pw * 0.06, R.intake.ph), goldS);
+  void LEX;
+}
+
+/** Text drawn rotated 90° inside region-local box (a0..a1 along u = up the fin, b0..b1 along v). */
+function drawRotatedText(atlas, r, str, a0, a1, b0, b1, mirrored) {
+  if (!atlas.enabled) return;
+  const ctx = atlas.c;
+  const [x0, y0] = atlas.P(r, a0, b0);
+  const [x1, y1] = atlas.P(r, a1, b1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(r.px, r.py, r.pw, r.ph);
+  ctx.clip();
+  ctx.translate((x0 + x1) / 2, (y0 + y1) / 2);
+  // u (canvas +x) runs up the fin, so the glyph's up must point to +x: rotate -90°... and the
+  // glyph's reading direction must point toward the trailing edge (the viewer's right on the
+  // right fin when the nose points left on the screen -> canvas +y on the outer face).
+  ctx.rotate(mirrored ? Math.PI / 2 : -Math.PI / 2);
+  if (!mirrored) ctx.scale(1, -1);
+  ctx.font = 'bold 200px Arial, Helvetica, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const h = Math.abs(x1 - x0);
+  const w = Math.abs(y1 - y0);
+  const m = ctx.measureText(str);
+  const sx = w / Math.max(m.width, 1) * 0.6;
+  const sy = h / 200 * 0.9;
+  ctx.scale(Math.min(sx, sy * 1.2), sy);
+  ctx.fillStyle = GOLD;
+  ctx.fillText(str, 0, 0);
+  ctx.restore();
+}

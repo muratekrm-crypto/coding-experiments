@@ -24,6 +24,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import re
 
 import numpy as np
 import shapely
@@ -50,6 +51,9 @@ EXCLUDE_CIRCLES = [  # (lat, lon, radius m, min height) — structures, not buil
     (37.75524, -122.45285, 60, 0, 'Sutro Tower'),
     (37.71990, -122.36125, 80, 100, 'Hunters Point gantry crane'),
 ]
+SHIP_NAME = re.compile(r'^(USS|SS|USCGC|HMS|MV|SV|RV|FV|Lightship) ')
+SHIP_NAMES = {'San Francisco Belle', 'Santa Rosa', 'Balclutha', 'Eureka', 'C.A. Thayer', 'Hercules', 'Alma',
+              'Pampanito', 'Jeremiah O\'Brien', 'Potomac', 'Hornet'}
 EXCLUDE_CLASSES = {'bridge_structure', 'bridge', 'crane', 'tower', 'transformer_tower', 'communications_tower', 'mast'}
 
 KIND_GENERIC, KIND_RES, KIND_COM, KIND_IND, KIND_CIVIC, KIND_TRANSPORT, KIND_OTHER = range(7)
@@ -98,6 +102,23 @@ def airport_polygons():
                     break
     except Exception as e:  # pragma: no cover - fallback to boxes
         log('airport polygons unavailable, using boxes:', e)
+    return out
+
+
+def water_at(x, z):
+    """Open-water fraction (0..1) from the shipped land-cover rasters (hi where available), 0 if missing."""
+    out = np.zeros(np.shape(x))
+    for name in ('landcover', 'landcover-hi'):
+        p = os.path.join(PUBLIC, name + '.json')
+        if not os.path.exists(p):
+            continue
+        m = json.load(open(p))
+        b = m['bounds']
+        g = Grid(b['minX'], b['maxX'], b['minZ'], b['maxZ'], m['width'], m['height'])
+        r = np.asarray(Image.open(os.path.join(PUBLIC, m['file'])))[..., 0]
+        c, rr = g.to_pixel(x, z)
+        inside = (c >= 0) & (c < g.width) & (rr >= 0) & (rr < g.height)
+        out = np.where(inside, r[np.clip(rr.astype(np.int64), 0, g.height - 1), np.clip(c.astype(np.int64), 0, g.width - 1)] / 255, out)
     return out
 
 
@@ -288,6 +309,18 @@ def main():
         excl |= m
     reasons['underground'] = int((under[src] | (level[src] < 0)).sum())
     reasons['bridge/crane/tower class'] = int(np.isin(cls_p, list(EXCLUDE_CLASSES)).sum())
+    # museum ships / moored vessels mapped as buildings (USS Hornet, SS Jeremiah O'Brien, ...):
+    # a hull is not a box building; the ambient system owns boats
+    names_p = np.array([names[i] or '' for i in src], dtype=object)
+    on_water = water_at(xs_c, zs_c) > 0.5
+    ship = on_water & np.array([bool(SHIP_NAME.match(n)) or n in SHIP_NAMES for n in names_p])
+    reasons['moored ships'] = int(ship.sum())
+    excl |= ship
+    # explicit near-zero heights are slabs / platforms / bridge-pier caps (e.g. the Golden Gate
+    # tower bases at 0.01 m), not buildings
+    flat = np.nan_to_num(h_p, nan=99) < 1.0
+    reasons['explicit height < 1 m'] = int(flat.sum())
+    excl |= flat
     ok = ~excl & (area >= MIN_AREA) & in_world & (min_h[src] < np.nan_to_num(h_p, nan=1e9))
     log('excluded:', dict(reasons))
 

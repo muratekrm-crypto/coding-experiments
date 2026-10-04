@@ -5,8 +5,9 @@ landcover-hi.png (+.json) over HI at 10 m.
 
 RGBA, each channel a 0..255 coverage FRACTION of the pixel (anti-aliased by 4x4 supersampling):
   R = open water : sea = complement of Overture base/land (OSM coastline landmass + islands, so
-                   SFO and all Bay fill are land) + inland water (lakes, ponds, reservoirs, rivers,
-                   salt ponds, lagoons, docks, golf water hazards).
+                   SFO and all Bay fill are land; pier / breakwater AREAS also count as land) +
+                   inland water (lakes, ponds, reservoirs, rivers, salt ponds, lagoons, docks, golf
+                   water hazards; covered reservoirs are skipped).
   G = tree cover : ESA WorldCover 10 m 2021 v200 class 10.
   B = built-up   : WorldCover class 50, max'd with Overture developed land use (residential,
                    commercial, retail, industrial, institutional, education, medical, transport).
@@ -41,6 +42,11 @@ PARKLIKE = {('park', None), ('golf', None), ('managed', 'grass'), ('recreation',
             ('agriculture', 'meadow'), ('agriculture', 'farmland'), ('horticulture', 'garden'),
             ('horticulture', 'allotments'), ('horticulture', 'vineyard'), ('horticulture', 'orchard'),
             ('education', 'schoolyard'), ('campground', None)}
+
+
+def _is_covered(tags):
+    t = dict(tags or [])
+    return t.get('man_made') == 'reservoir_covered' or t.get('covered') == 'yes' or t.get('location') == 'underground'
 
 
 def _match(sub, cls, table):
@@ -95,7 +101,7 @@ def rasterize_frac(geoms, grid: Grid, ss=4):
 def wc_fracs(wc, west, north, grid: Grid, ss=4):
     """Fractions of WorldCover class groups per grid pixel (nearest sampling at ss x ss points)."""
     from common import to_latlon
-    groups = {'tree': (10,), 'built': (50,), 'grass': (20, 30, 40, 90), 'water': (80,)}
+    groups = {'tree': (10,), 'built': (50,), 'grass': (20, 30, 40, 90), 'water': (80,), 'bare': (60,)}
     lut = {k: np.zeros(256, np.float32) for k in groups}
     for k, cl in groups.items():
         lut[k][list(cl)] = 1.0
@@ -124,12 +130,24 @@ def load_vectors():
     poly = np.isin(shapely.get_type_id(g), (3, 6))
     landmass = g[poly & np.isin(cls, ['land', 'island', 'islet'])]
 
-    water = overture.load('base', 'water', ['id', 'geometry', 'subtype', 'class'])
+    water = overture.load('base', 'water', ['id', 'geometry', 'subtype', 'class', 'source_tags'])
     gw = overture.geoms(water)
     cw = np.array(water['class'].to_pylist(), dtype=object)
     sw = np.array(water['subtype'].to_pylist(), dtype=object)
     pw = np.isin(shapely.get_type_id(gw), (3, 6))
-    inland = gw[pw & ~np.isin(cw, list(NOT_WATER)) & (np.isin(cw, list(INLAND_WATER)) | np.isin(sw, ['lake', 'pond', 'reservoir', 'river', 'canal']))]
+    # covered reservoirs (e.g. Sunset Reservoir, under solar panels) are roofs, not open water
+    covered = np.array([_is_covered(tags) for tags in water['source_tags'].to_pylist()])
+    inland = gw[pw & ~covered & ~np.isin(cw, list(NOT_WATER)) &
+                (np.isin(cw, list(INLAND_WATER)) | np.isin(sw, ['lake', 'pond', 'reservoir', 'river', 'canal']))]
+    log(f'covered reservoirs skipped: {int((covered & pw).sum())}')
+
+    # piers / breakwaters mapped as areas are solid ground for the sim (pier sheds, the Ferry
+    # Building's wharf, Pier 39, ...): they count as land, not open water
+    infra = overture.load('base', 'infrastructure', ['id', 'geometry', 'subtype', 'class'])
+    gi = overture.geoms(infra)
+    ci = np.array(infra['class'].to_pylist(), dtype=object)
+    solid = gi[np.isin(shapely.get_type_id(gi), (3, 6)) & np.isin(ci, ['pier', 'breakwater', 'quay'])]
+    log(f'pier / breakwater polygons as land: {len(solid)}')
 
     lu = overture.load('base', 'land_use', ['id', 'geometry', 'subtype', 'class'])
     gl = overture.geoms(lu)
@@ -144,7 +162,7 @@ def load_vectors():
 
     clip = shapely.box(WORLD.west - 0.02, WORLD.south - 0.02, WORLD.east + 0.02, WORLD.north + 0.02)
     prep = lambda arr: [to_local_geom(x) for x in shapely.intersection(arr, clip) if not x.is_empty]
-    v = dict(landmass=prep(landmass), inland=prep(inland), developed=prep(gl[dev]), park=prep(gl[park]))
+    v = dict(landmass=prep(landmass), solid=prep(solid), inland=prep(inland), developed=prep(gl[dev]), park=prep(gl[park]))
     log({k: len(x) for k, x in v.items()})
     return v
 
@@ -152,7 +170,8 @@ def load_vectors():
 def build(grid: Grid, vec, wc, ss=4):
     land = rasterize_frac(vec['landmass'], grid, ss)
     inland = rasterize_frac(vec['inland'], grid, ss)
-    R = np.clip(np.maximum(1 - land, inland), 0, 1)
+    solid = rasterize_frac(vec['solid'], grid, ss)
+    R = np.clip(np.minimum(np.maximum(1 - land, inland), 1 - solid), 0, 1)
     f = wc_fracs(*wc, grid, ss)
     dev = rasterize_frac(vec['developed'], grid, ss)
     park = rasterize_frac(vec['park'], grid, ss)
@@ -161,7 +180,12 @@ def build(grid: Grid, vec, wc, ss=4):
     rem = land_f - G
     A = np.minimum(np.maximum(f['grass'], park * rem), rem)
     B = np.minimum(np.maximum(f['built'], 0.85 * dev * (1 - park)), rem - A)
-    # built-up beats WorldCover grass in developed blocks (lawns/street trees are sub-pixel)
+    # WorldCover 'water' / 'bare' on land in the middle of the city = deep skyscraper shadows and
+    # construction sites -> built-up (beaches, quarries and mud flats elsewhere stay bare)
+    from scipy.ndimage import uniform_filter
+    urban = uniform_filter(B, 7) > 0.5
+    B = np.minimum(B + (f['water'] + f['bare']) * urban, rem - A)
+    # (WorldCover grass wins over the developed land-use polygons: lawns are real at 10 m)
     B = np.maximum(B, 0)
     rgba = np.stack([R, G, B, A], -1)
     return (np.clip(rgba, 0, 1) * 255 + 0.5).astype(np.uint8)

@@ -1,0 +1,358 @@
+// Boat traffic schedule (pure logic, no three.js — unit tested in Node).
+//
+// Every boat's pose is a pure function of the ambient clock T (seekable, deterministic):
+//   shuttles (ferries, tour boats, ships, tugs): sail A→B along the planned track, dwell at the
+//     dock, back out to the planned turning point, pivot 180°, sail B→A, dwell, back out, pivot…
+//     Ships fade out at their offshore end (they "leave for the Pacific") and fade back in.
+//   loops (sailboats): constant speed around a closed circuit; hidden at night.
+//   anchored ships: fixed position, slow swing around the anchor.
+// Tracks come from src/ambient/data/routes.json (src/ambient/tools/planRoutes.mjs).
+import { hash3 } from './rng.js';
+import { HULLS } from './boatRoutes.js';
+
+const D2R = Math.PI / 180;
+const R2D = 180 / Math.PI;
+
+/**
+ * Hyper-period (s): every shuttle cycle is stretched (longer dwells) to HYPER / m for an integer m,
+ * so the whole fleet repeats exactly every HYPER seconds. The offline scheduler
+ * (tools/boatConflicts.mjs) picks each route's time slot so that no two hulls ever overlap within
+ * one hyper-period — hence never.
+ */
+export const HYPER = 14400;
+
+/** Per-kind motion constants: accel (m/s²), backing speed (m/s), pivot time (s), bob amplitude (m). */
+/** lane: keep-to-starboard offset (m) from the planned track while under way, ramped in over `ramp` m from the ends. */
+export const BOAT_KINDS = Object.freeze({
+  ferry: { accel: 0.3, back: 1.6, pivot: 45, bob: 0.16, model: 'ferry', lane: 38, ramp: 500 },
+  tour: { accel: 0.18, back: 1.4, pivot: 55, bob: 0.18, model: 'tour', lane: 28, ramp: 350 },
+  ship: { accel: 0.014, back: 1.2, pivot: 240, bob: 0.05, model: 'ship', lane: 85, ramp: 2000 },
+  tug: { accel: 0.2, back: 1.5, pivot: 35, bob: 0.2, model: 'tug', lane: 28, ramp: 350 },
+  sail: { accel: 0, back: 0, pivot: 0, bob: 0.22, model: 'sail', lane: 0, ramp: 0 },
+  anchored: { accel: 0, back: 0, pivot: 0, bob: 0.04, model: 'bulker', lane: 0, ramp: 0 },
+});
+
+/** Sampled polyline with arc length; O(1) lookup (points are ~uniformly spaced). */
+export class Track {
+  /** @param {number[][]} points [[x, z], …] */
+  constructor(points, loop = false) {
+    const n = points.length;
+    this.n = n;
+    this.loop = loop;
+    this.x = new Float64Array(n);
+    this.z = new Float64Array(n);
+    this.s = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      this.x[i] = points[i][0];
+      this.z[i] = points[i][1];
+      if (i) this.s[i] = this.s[i - 1] + Math.hypot(this.x[i] - this.x[i - 1], this.z[i] - this.z[i - 1]);
+    }
+    this.length = this.s[n - 1];
+    this.step = this.length / Math.max(1, n - 1);
+    // smoothed headings (deg, unwrapped) at the vertices: central differences over ±2 samples
+    this.h = new Float64Array(n);
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      const a = this._idx(i - 2);
+      const b = this._idx(i + 2);
+      let h = Math.atan2(this.x[b] - this.x[a], -(this.z[b] - this.z[a])) * R2D;
+      if (i) {
+        while (h - prev > 180) h -= 360;
+        while (h - prev < -180) h += 360;
+      }
+      this.h[i] = h;
+      prev = h;
+    }
+  }
+  _idx(i) {
+    if (this.loop) return ((i % (this.n - 1)) + (this.n - 1)) % (this.n - 1);
+    return Math.max(0, Math.min(this.n - 1, i));
+  }
+  /** Fractional vertex index at arc length s. */
+  indexAt(s) {
+    if (s <= 0) return 0;
+    if (s >= this.length) return this.n - 1;
+    let i = Math.min(this.n - 2, Math.floor(s / this.step));
+    while (i > 0 && this.s[i] > s) i--;
+    while (i < this.n - 2 && this.s[i + 1] < s) i++;
+    return i + (s - this.s[i]) / (this.s[i + 1] - this.s[i] || 1);
+  }
+  /** Arc length at fractional vertex index fi. */
+  sAtIndex(fi) {
+    const i = Math.max(0, Math.min(this.n - 2, Math.floor(fi)));
+    return this.s[i] + (this.s[i + 1] - this.s[i]) * Math.min(1, Math.max(0, fi - i));
+  }
+  /**
+   * Parallel lane: every vertex moved `off[i]` m to the right of the (smoothed) track direction
+   * (sign −1: to the left). Same vertex count, its own arc length.
+   */
+  offsetTrack(off, sign = 1) {
+    const pts = [];
+    for (let i = 0; i < this.n; i++) {
+      const h = this.h[i] * D2R;
+      const o = (off?.[i] ?? 0) * sign;
+      pts.push([this.x[i] + Math.cos(h) * o, this.z[i] + Math.sin(h) * o]);
+    }
+    return new Track(pts, false);
+  }
+  /** Position + heading (deg, 0..360) at arc length s into `out`. */
+  at(s, out) {
+    const L = this.length;
+    if (this.loop) {
+      s %= L;
+      if (s < 0) s += L;
+    } else if (s < 0) s = 0;
+    else if (s > L) s = L;
+    let i = Math.min(this.n - 2, Math.floor(s / this.step));
+    while (i > 0 && this.s[i] > s) i--;
+    while (i < this.n - 2 && this.s[i + 1] < s) i++;
+    const seg = this.s[i + 1] - this.s[i] || 1;
+    const f = (s - this.s[i]) / seg;
+    out.x = this.x[i] + (this.x[i + 1] - this.x[i]) * f;
+    out.z = this.z[i] + (this.z[i + 1] - this.z[i]) * f;
+    let h = this.h[i] + (this.h[i + 1] - this.h[i]) * f; // unwrapped → plain lerp (closed loops too)
+    h %= 360;
+    if (h < 0) h += 360;
+    out.hdg = h;
+    return out;
+  }
+}
+
+/** Trapezoidal move of distance d with cruise v and accel a: { T, sAt(t) -> [s, v] }. */
+function moveProfile(d, v, a) {
+  if (d <= 0) return { T: 0, d: 0, v: 0, a, ta: 0, da: 0 };
+  let ta = v / a;
+  let da = 0.5 * a * ta * ta;
+  let vmax = v;
+  if (2 * da > d) {
+    ta = Math.sqrt(d / a);
+    da = d / 2;
+    vmax = a * ta;
+  }
+  const tc = (d - 2 * da) / vmax;
+  return { T: 2 * ta + tc, d, v: vmax, a, ta, da, tc };
+}
+
+/** Distance and speed after t seconds of a move profile (into out[0], out[1]). */
+function profileAt(p, t, out) {
+  if (p.T <= 0) {
+    out[0] = 0;
+    out[1] = 0;
+    return out;
+  }
+  if (t <= 0) {
+    out[0] = 0;
+    out[1] = 0;
+  } else if (t < p.ta) {
+    out[0] = 0.5 * p.a * t * t;
+    out[1] = p.a * t;
+  } else if (t < p.ta + p.tc) {
+    out[0] = p.da + p.v * (t - p.ta);
+    out[1] = p.v;
+  } else if (t < p.T) {
+    const r = p.T - t;
+    out[0] = p.d - 0.5 * p.a * r * r;
+    out[1] = p.a * r;
+  } else {
+    out[0] = p.d;
+    out[1] = 0;
+  }
+  return out;
+}
+
+// leg types
+const MOVE = 0; // along the track, bow first (dir = +1 toward s = L, -1 toward s = 0)
+const BACK = 1; // along the track, stern first
+const STAY = 2; // stationary at s
+const PIVOT = 3; // rotate 180° in place at s
+
+/**
+ * Builds the cyclic leg list of a shuttle route.
+ * Cycle: A→B, dwell at B, back out, pivot, B→A, dwell at A, back out, pivot.
+ */
+function shuttleLegs(route, kind) {
+  const L = route.track.length;
+  const [tA, tB] = route.turn ?? [0, 0];
+  const K = BOAT_KINDS[kind];
+  const legs = [];
+  const add = (type, s0, s1, dir, prof, T, extra = {}) => legs.push({ type, s0, s1, dir, prof, T, ...extra });
+  const go = (s0, s1, dir) => {
+    // distance along the lane the boat actually sails (vertex-matched to the centreline)
+    const lane = dir > 0 ? route.laneF : route.laneB;
+    const l0 = lane.sAtIndex(route.track.indexAt(s0));
+    const l1 = lane.sAtIndex(route.track.indexAt(s1));
+    const p = moveProfile(Math.abs(l1 - l0), route.speed, K.accel);
+    add(MOVE, l0, l1, dir, p, p.T, { lane, c0: s0, c1: s1 });
+  };
+  const back = (s0, s1, dir) => {
+    const p = moveProfile(Math.abs(s1 - s0), K.back, Math.min(0.15, K.accel * 2));
+    add(BACK, s0, s1, dir, p, p.T);
+  };
+  // A→B (from A's turning point: the boat starts the cycle already pivoted at A)
+  go(tA, L, +1);
+  add(STAY, L, L, +1, null, route.dwell, { hideIf: route.kind === 'ship' && route.offshoreEnd === 1 });
+  if (tB > 0) back(L, L - tB, +1);
+  add(PIVOT, L - tB, L - tB, +1, null, K.pivot);
+  go(L - tB, 0, -1);
+  add(STAY, 0, 0, -1, null, route.dwell, { hideIf: route.kind === 'ship' && route.offshoreEnd === 0 });
+  if (tA > 0) back(0, tA, -1);
+  add(PIVOT, tA, tA, -1, null, K.pivot);
+  let t = 0;
+  for (const l of legs) t += l.T;
+  // stretch both dwells so the cycle divides the hyper-period
+  const m = Math.max(1, Math.floor(HYPER / t));
+  const period = HYPER / m;
+  const extra = (period - t) / 2;
+  for (const l of legs) if (l.type === STAY) l.T += extra;
+  t = 0;
+  for (const l of legs) {
+    l.t0 = t;
+    t += l.T;
+  }
+  return { legs, period: t, natural: period - 2 * extra };
+}
+
+/**
+ * Creates the boat traffic controller.
+ * @param {{routes: Record<string, object>}} data parsed routes.json
+ * @param {{seed?: number, windFromDeg?: number}} [opt]
+ */
+export function createBoatTraffic(data, { seed = 1 } = {}) {
+  const routes = [];
+  const boats = [];
+  for (const [id, r] of Object.entries(data.routes ?? {})) {
+    const kind = r.kind;
+    if (!BOAT_KINDS[kind]) continue;
+    const route = { id, kind, name: r.name, speed: r.speed, dwell: r.dwell ?? 0, turn: r.turn ?? [0, 0], loop: !!r.loop, hdg: r.hdg ?? 0, slot: r.slot ?? 0 };
+    if (kind === 'anchored') {
+      route.x = r.points[0][0];
+      route.z = r.points[0][1];
+    } else {
+      route.track = new Track(r.points, route.loop);
+      if (!route.loop) {
+        // keep-to-starboard lanes planned offline (clearance-aware); centreline if absent
+        route.laneF = r.lanes ? route.track.offsetTrack(r.lanes[0], 1) : route.track;
+        route.laneB = r.lanes ? route.track.offsetTrack(r.lanes[1], -1) : route.track;
+      }
+    }
+    if (kind === 'ship') route.offshoreEnd = 0; // ship routes start in the Pacific
+    if (!route.loop && route.track) Object.assign(route, shuttleLegs(route, kind));
+    routes.push(route);
+    const n = kind === 'anchored' ? 1 : r.boats ?? 1;
+    for (let j = 0; j < n; j++) {
+      const u = hash3(seed, routes.length * 31 + j, 7);
+      const period = route.period ?? (route.track ? route.track.length / Math.max(route.speed, 0.1) : 1);
+      boats.push({
+        id: `${id}#${j}`,
+        route,
+        kind,
+        model: kind === 'anchored' && /container/i.test(r.name) ? 'ship' : BOAT_KINDS[kind].model,
+        name: r.name,
+        hull: HULLS[kind],
+        // shuttles: the scheduled slot + an even spread over the cycle; loops: even spacing (+ jitter)
+        offset: route.loop ? (route.track.length * (j + 0.3 * u)) / n : route.slot + (period * j) / n, // loops: metres
+        phase: u * 100,
+        livery: Math.floor(hash3(seed, routes.length, j + 50) * 8),
+      });
+    }
+  }
+
+  const tmp = [0, 0];
+  const pt = { x: 0, z: 0, hdg: 0 };
+
+  /**
+   * Samples boat b at ambient clock T. Writes: x, y, z, hdg, pitch, roll, speed (m/s, signed along
+   * the bow), alpha (0..1), wake (0..1 strength), moving (bool), backing (bool).
+   * @param {object} b boat
+   * @param {number} T ambient clock, s
+   * @param {object} out
+   * @param {{night?:number, windFromDeg?:number}} [env]
+   */
+  function sample(b, T, out, env) {
+    const r = b.route;
+    const K = BOAT_KINDS[b.kind];
+    let speed = 0;
+    let alpha = 1;
+    let backing = false;
+    let hdg = 0;
+    if (b.kind === 'anchored') {
+      out.x = r.x;
+      out.z = r.z;
+      hdg = r.hdg + 9 * Math.sin((T + b.phase * 40) / 700) + 3 * Math.sin((T + b.phase) / 173);
+    } else if (r.loop) {
+      const s = b.offset + r.speed * T;
+      r.track.at(s, pt);
+      out.x = pt.x;
+      out.z = pt.z;
+      hdg = pt.hdg;
+      speed = r.speed;
+    } else {
+      let u = (T + b.offset) % r.period;
+      if (u < 0) u += r.period;
+      // find the leg (≤ 8 legs)
+      const legs = r.legs;
+      let k = 0;
+      while (k < legs.length - 1 && legs[k + 1].t0 <= u) k++;
+      const l = legs[k];
+      const t = u - l.t0;
+      let s = l.s0;
+      if (l.type === MOVE || l.type === BACK) {
+        profileAt(l.prof, t, tmp);
+        s = l.s0 + Math.sign(l.s1 - l.s0) * tmp[0];
+        speed = l.type === BACK ? -tmp[1] : tmp[1];
+        backing = l.type === BACK;
+      }
+      // MOVE legs sail their keep-to-starboard lane, everything else sits on the centreline
+      (l.type === MOVE ? l.lane : r.track).at(s, pt);
+      out.x = pt.x;
+      out.z = pt.z;
+      hdg = l.dir > 0 ? pt.hdg : pt.hdg + 180;
+      if (l.type === PIVOT) {
+        // smooth 180° pivot to starboard
+        const f = t / l.T;
+        hdg += 180 * f * f * (3 - 2 * f);
+      }
+      if (l.hideIf) {
+        // offshore end of a ship route: fade out on arrival, back in before leaving
+        const fade = 90;
+        alpha = 1 - Math.min(1, Math.min(t, l.T - t) / fade);
+      }
+    }
+    if (b.kind === 'sail') {
+      const night = env?.night ?? 0;
+      alpha = Math.max(0, Math.min(1, (0.55 - night) / 0.2));
+    }
+    hdg %= 360;
+    if (hdg < 0) hdg += 360;
+    // sea state: heave, pitch and roll from a few incommensurate sines (+ heel for sailboats)
+    const w = b.phase;
+    const amp = K.bob;
+    out.y = amp * (Math.sin(T * 0.9 + w) * 0.6 + Math.sin(T * 1.7 + w * 2.3) * 0.4);
+    const sizeK = 40 / Math.max(b.hull.length, 10);
+    out.pitch = amp * 4 * sizeK * Math.sin(T * 0.8 + w * 1.7) + (b.kind === 'sail' ? 0 : Math.min(2, Math.abs(speed) * 0.08) * Math.sign(speed));
+    out.roll = amp * 6 * sizeK * Math.sin(T * 0.63 + w * 0.7);
+    out.sail = 0;
+    if (b.kind === 'sail') {
+      // heel to leeward and trim the boom with the wind (settings.wind.fromDeg)
+      const from = env?.windFromDeg ?? 280;
+      let rel = (((from - hdg) % 360) + 540) % 360 - 180; // wind relative to the bow, + = from starboard
+      const a = Math.abs(rel);
+      const power = a < 35 ? a / 35 : 1;
+      out.roll += (rel > 0 ? -1 : 1) * (6 + 12 * Math.sin(Math.min(a, 110) * D2R)) * power;
+      // boom out to leeward: close-hauled 10°, broad reach 70°
+      out.sail = (rel > 0 ? -1 : 1) * Math.min(80, Math.max(8, (a - 25) * 0.62)) * D2R;
+    }
+    out.hdg = hdg;
+    out.speed = speed;
+    out.alpha = alpha;
+    out.backing = backing;
+    out.moving = Math.abs(speed) > 0.3;
+    const vRef = b.kind === 'ship' ? 6 : b.kind === 'sail' ? 4 : 12;
+    out.wake = Math.min(1, Math.abs(speed) / vRef) * alpha;
+    return out;
+  }
+
+  return { routes, boats, sample, BOAT_KINDS };
+}
+
+export { R2D, D2R };

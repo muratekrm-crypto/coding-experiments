@@ -10,7 +10,7 @@ import { ROAD } from './config.js';
 const BLOCK = 200;
 const STEP = 9; // candidate grid spacing (m)
 const MAX_INSTANCES = 60000;
-const MAX_3D = 4500;
+const MAX_3D = 2200;
 
 const toXZ = (pts) => pts.map(([lat, lon]) => {
   const p = latLonToLocal(lat, lon);
@@ -71,10 +71,32 @@ function pickSpecies(x, z, built, r) {
  * @returns {Float32Array} 8 floats per tree: x, y, z, height, species, rotation, tint, keep-hash
  */
 export function generateBlock(bx, bz, src) {
-  const { landcover, landcoverHi, heightAt, blocked, maskAt, streets, palms } = src;
+  const { landcover, landcoverHi, heightAt, blocked, maskAt, streets, palms, roadPieces } = src;
   const x0 = bx * BLOCK;
   const z0 = bz * BLOCK;
   const out = [];
+  // road ribbons crossing this block: no trunks on carriageways (canopies may still overhang)
+  const rp = roadPieces ? roadPieces(x0, z0, x0 + BLOCK, z0 + BLOCK) : null;
+  const onRoad = (x, z, extra) => {
+    if (!rp) return false;
+    for (let q = 0; q < rp.length; q++) {
+      const p = rp[q];
+      const hw = p.width / 2 + extra;
+      const b = p.box;
+      if (b && (x < b[0] - hw || x > b[2] + hw || z < b[1] - hw || z > b[3] + hw)) continue;
+      const pts = p.pts;
+      for (let k = 2; k < pts.length; k += 2) {
+        const ax = pts[k - 2], az = pts[k - 1];
+        const dx = pts[k] - ax, dz = pts[k + 1] - az;
+        const l2 = dx * dx + dz * dz;
+        let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+        t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const ex = ax + dx * t - x, ez = az + dz * t - z;
+        if (ex * ex + ez * ez < hw * hw) return true;
+      }
+    }
+    return false;
+  };
   const lc = { water: 0, tree: 0, built: 0, grass: 0 };
   const hi = HI_BOUNDS;
   const push = (x, z, sp, hgt, h) => {
@@ -100,6 +122,7 @@ export function generateBlock(bx, bz, src) {
         if (r >= p) continue;
         if (maskAt && maskAt(x, z)) continue;
         if (blocked && blocked(x, z)) continue;
+        if (onRoad(x, z, 1.2)) continue;
         const h2 = hash2(gx + 7919, gz - 104729);
         const sp = pickSpecies(x, z, lc.built, (h2 & 65535) / 65536);
         const info = SPECIES_INFO[sp];
@@ -112,7 +135,7 @@ export function generateBlock(bx, bz, src) {
   if (streets) {
     for (const p of streets(x0, z0, x0 + BLOCK, z0 + BLOCK)) {
       const pts = p.pts;
-      const off = p.width / 2 + 2.2;
+      const off = p.width / 2 + (p.flags & 16 ? 1.1 : 2.2); // RF.SIDEWALK: trees in the sidewalk, near the curb
       for (let k = 2; k < pts.length; k += 2) {
         const ax = pts[k - 2];
         const az = pts[k - 1];
@@ -131,6 +154,7 @@ export function generateBlock(bx, bz, src) {
             if ((h & 1023) / 1023 > 0.3) continue;
             if (maskAt && maskAt(x, z)) continue;
             if (blocked && blocked(x, z)) continue;
+            if (onRoad(x, z, 0.4)) continue;
             const info = SPECIES_INFO[SPECIES.STREET];
             push(x, z, SPECIES.STREET, info.h[0] + (info.h[1] - info.h[0]) * ((h >>> 12) & 255) / 255, h);
           }
@@ -171,7 +195,7 @@ vec3 treeSway(vec3 p, float sway, float phase, float height) {
 `;
 
 function createTreeMaterial(uniforms) {
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, flatShading: true });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
   mat.name = 'city-trees';
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -182,7 +206,7 @@ function createTreeMaterial(uniforms) {
 attribute vec4 iPos;   // x, y, z, height
 attribute vec4 iData;  // species, rotation, tint, hash
 attribute float sway;
-varying float vTint;
+flat varying float vTint;
 ${SWAY_GLSL}`,
       )
       .replace(
@@ -201,13 +225,18 @@ transformed += iPos.xyz;
 vTint = iData.z;`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vTint;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.8 + 0.4 * vTint;');
+      .replace('#include <common>', '#include <common>\nflat varying float vTint;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.78 + 0.44 * vTint;');
   };
-  mat.customProgramCacheKey = () => 'city-trees-v1';
+  mat.customProgramCacheKey = () => 'city-trees-v2';
   return mat;
 }
 
+/**
+ * Far trees: screen-aligned (spherical) billboards pivoting on the crown centre, so canopies stay
+ * round from above (a vertical cylindrical billboard would collapse to a line from an aircraft).
+ * The crown silhouette and a sphere normal are procedural, lit by the scene lights like the 3D trees.
+ */
 function createImpostorMaterial(uniforms) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, alphaTest: 0.5 });
   mat.name = 'city-tree-impostors';
@@ -226,28 +255,34 @@ function createImpostorMaterial(uniforms) {
         `#include <common>
 attribute vec4 iPos;
 attribute vec4 iData;
+uniform vec3 uCrown[${SPECIES_COUNT}];
 varying vec2 vQ;
-varying float vSp;
-varying float vTint;
+flat varying float vSp;
+flat varying float vTint;
 ${SWAY_GLSL}`,
       )
       .replace(
         '#include <beginnormal_vertex>',
-        `vec3 toCam = cameraPosition - iPos.xyz;
-vec2 fwd = normalize(toCam.xz + vec2(1e-4));
-vec3 right = vec3(fwd.y, 0.0, -fwd.x);
-vec3 objectNormal = normalize(vec3(fwd.x, 0.7, fwd.y));`,
+        // camera right / up in world space (rows of the view matrix): screen-aligned quad
+        `vec3 camR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+vec3 camU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+vec3 objectNormal = normalize(cross(camR, camU));`,
       )
       .replace(
         '#include <begin_vertex>',
-        `// cylindrical billboard: quad (x -0.5..0.5, y 0..1) faces the camera around the vertical axis
-float w = iPos.w * 0.95;
-vec3 transformed = iPos.xyz + right * position.x * w + vec3(0.0, position.y * iPos.w, 0.0);
-transformed = treeSway(transformed - iPos.xyz, position.y, iData.w, iPos.w) + iPos.xyz;
-vQ = vec2(position.x, position.y);
+        `int spi = int(iData.x + 0.5);
+vec3 cr = uCrown[0];
+for (int i = 1; i < ${SPECIES_COUNT}; i++) { if (i == spi) cr = uCrown[i]; }
+float h = iPos.w;
+float halfW = cr.y * 1.12;
+// quad: position.x -0.5..0.5, position.y 0..1 (ground → top); pivot at the crown centre
+vQ = vec2(position.x * 2.0 * halfW, position.y);
+vec3 pivot = iPos.xyz + vec3(0.0, cr.x * h, 0.0);
+vec3 transformed = pivot + camR * (vQ.x * h) + camU * ((position.y - cr.x) * h);
+transformed = treeSway(transformed - iPos.xyz, position.y, iData.w, h) + iPos.xyz;
 vSp = iData.x;
 vTint = iData.z;`,
-      )
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -256,8 +291,8 @@ uniform vec3 uCrown[${SPECIES_COUNT}];
 uniform vec3 uFol[${SPECIES_COUNT}];
 uniform vec3 uTrunk[${SPECIES_COUNT}];
 varying vec2 vQ;
-varying float vSp;
-varying float vTint;
+flat varying float vSp;
+flat varying float vTint;
 float impHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }`,
       )
       .replace(
@@ -266,21 +301,34 @@ float impHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.
   int sp = int(vSp + 0.5);
   vec3 cr = uCrown[0]; vec3 fc = uFol[0]; vec3 tc = uTrunk[0];
   for (int i = 1; i < ${SPECIES_COUNT}; i++) { if (i == sp) { cr = uCrown[i]; fc = uFol[i]; tc = uTrunk[i]; } }
-  vec2 d = vec2(vQ.x / cr.y, (vQ.y - cr.x) / cr.z);
-  float lumpy = 0.12 * sin(atan(d.y, d.x) * 5.0 + vTint * 20.0);
-  float r = length(d);
-  float crownMask = step(r, 1.0 + lumpy);
-  float trunkMask = step(abs(vQ.x), 0.035) * step(vQ.y, cr.x);
+  vec2 dC = vec2(vQ.x / cr.y, (vQ.y - cr.x) / cr.z);
+  float ang = atan(dC.y, dC.x);
+  float lumpy = 0.1 * sin(ang * 5.0 + vTint * 20.0) + 0.06 * sin(ang * 11.0 + vTint * 7.0);
+  float rC = length(dC);
+  float crownMask = step(rC, 1.0 + lumpy);
+  float trunkMask = step(abs(vQ.x), 0.03) * step(vQ.y, cr.x);
   if (crownMask + trunkMask < 0.5) discard;
-  // fake sphere shading: top/sun-ish side brighter, bottom darker
-  float shade = 0.62 + 0.38 * clamp(d.y * 0.5 + 0.55, 0.0, 1.0);
-  float speck = 0.85 + 0.3 * impHash(floor(vQ * 9.0) + vTint * 13.0);
-  diffuseColor.rgb = crownMask > 0.5 ? fc * shade * speck * (0.8 + 0.4 * vTint) : tc;`,
+  float speck = 0.86 + 0.28 * impHash(floor(vQ * 14.0) + vTint * 13.0);
+  diffuseColor.rgb = crownMask > 0.5 ? fc * speck * (0.78 + 0.44 * vTint) : tc;`,
+      )
+      .replace(
+        '#include <normal_fragment_begin>',
+        `#include <normal_fragment_begin>
+  // sphere normal of the crown in view space (dome lit by the sun / sky)
+  if (crownMask > 0.5) {
+    vec2 sn = clamp(dC / (1.0 + lumpy), -1.0, 1.0);
+    normal = normalize(vec3(sn.x * 0.8, sn.y * 0.8 + 0.25, sqrt(max(0.0, 1.0 - dot(sn, sn))) + 0.35));
+  }`,
       );
   };
-  mat.customProgramCacheKey = () => 'city-tree-impostor-v1';
+  mat.customProgramCacheKey = () => 'city-tree-impostor-v2';
   return mat;
 }
+
+const _frustum = new THREE.Frustum();
+const _m4 = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
+const _fwd = new THREE.Vector3();
 
 export class TreeSystem {
   /**
@@ -317,6 +365,7 @@ export class TreeSystem {
       m.name = `city-trees-${SPECIES_INFO[s].name}`;
       m.frustumCulled = false;
       m.receiveShadow = true;
+      m.visible = false;
       this.group.add(m);
       return { mesh: m, geo: ig, iPos, iData, cap, n: 0 };
     });
@@ -335,14 +384,19 @@ export class TreeSystem {
     const im = new THREE.Mesh(q, this.impMaterial);
     im.name = 'city-tree-impostors';
     im.frustumCulled = false;
+    im.visible = false;
     this.group.add(im);
     this.far = { mesh: im, geo: q, iPos, iData, cap: MAX_INSTANCES, n: 0 };
     this._queue = [];
     this._camX = NaN;
+    this._camY = NaN;
     this._camZ = NaN;
+    this._fwd = new THREE.Vector3(0, 0, -1);
     this._dirty = true;
     this._r3d = lod.trees3d;
-    this.stats = { blocks: 0, near: 0, far: 0, genMs: 0 };
+    // a slightly wider culling camera: trees just outside the view are already there when it turns
+    this._cullCam = new THREE.PerspectiveCamera();
+    this.stats = { blocks: 0, near: 0, far: 0, genMs: 0, assembleMs: 0 };
   }
 
   setLod(lod) {
@@ -385,31 +439,59 @@ export class TreeSystem {
     }
   }
 
-  _assemble(cx, cz) {
+  _assemble(camera, pos) {
+    const t0 = performance.now();
+    const cx = pos.x;
+    const cy = pos.y;
+    const cz = pos.z;
     const R = this.lod.trees;
-    let r3 = this._r3d;
+    const r3 = this._r3d;
+    const r3sq = r3 * r3;
+    // culling frustum (fov + 20 %, same pose)
+    let frustum = null;
+    if (camera.isPerspectiveCamera) {
+      const cc = this._cullCam;
+      cc.fov = Math.min(170, camera.fov * 1.2);
+      cc.aspect = camera.aspect;
+      cc.near = 1;
+      cc.far = R + 400;
+      cc.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      _m4.multiplyMatrices(cc.projectionMatrix, camera.matrixWorldInverse);
+      frustum = _frustum.setFromProjectionMatrix(_m4);
+    }
     const near = this.near;
     for (const n of near) n.n = 0;
     const far = this.far;
     far.n = 0;
     let n3 = 0;
+    const heightAt = this.src.heightAt;
     for (const b of this.blocks.values()) {
       const bcx = (b.bx + 0.5) * BLOCK;
       const bcz = (b.bz + 0.5) * BLOCK;
       const bd = Math.hypot(cx - bcx, cz - bcz);
-      if (bd > R + BLOCK) continue;
+      if (bd > R + BLOCK || !b.data.length) continue;
+      if (frustum) {
+        if (b.y === undefined) b.y = heightAt(bcx, bcz);
+        _sphere.center.set(bcx, b.y + 10, bcz);
+        _sphere.radius = BLOCK * 0.75 + 40;
+        if (!frustum.intersectsSphere(_sphere)) continue;
+      }
       const a = b.data;
       for (let i = 0; i < a.length; i += 8) {
         const x = a[i];
         const z = a[i + 2];
-        const d = Math.hypot(x - cx, z - cz);
-        if (d > R) continue;
-        const sp = a[i + 4];
+        const dx = x - cx;
+        const dz = z - cz;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > R * R) continue;
+        const d = Math.sqrt(d2);
         // density falls off with distance; survivors grow a bit to keep the canopy closed
-        const keep = d < 900 ? 1 : Math.max(0.35, 1 - ((d - 900) / (R - 900)) * 0.65);
+        const keep = d < 900 ? 1 : Math.max(0.3, 1 - ((d - 900) / (R - 900)) * 0.7);
         if (a[i + 7] > keep) continue;
-        const grow = keep < 1 ? Math.min(1.5, 1 / Math.sqrt(keep)) : 1;
-        if (d < r3) {
+        const sp = a[i + 4];
+        const dy = a[i + 1] - cy;
+        if (d2 + dy * dy < r3sq) {
           const t = near[sp];
           if (t.n >= t.cap) continue;
           const k4 = t.n * 4;
@@ -424,7 +506,8 @@ export class TreeSystem {
           t.n++;
           n3++;
         } else {
-          if (far.n >= far.cap) continue;
+          if (far.n >= far.cap - n3) continue;
+          const grow = keep < 1 ? Math.min(1.45, 1 / Math.sqrt(keep)) : 1;
           const k4 = far.n * 4;
           far.iPos.array[k4] = x;
           far.iPos.array[k4 + 1] = a[i + 1];
@@ -440,35 +523,59 @@ export class TreeSystem {
     }
     for (const t of near) {
       t.geo.instanceCount = t.n;
-      t.iPos.needsUpdate = true;
-      t.iData.needsUpdate = true;
+      t.iPos.clearUpdateRanges?.();
+      t.iData.clearUpdateRanges?.();
       t.iPos.addUpdateRange?.(0, t.n * 4);
       t.iData.addUpdateRange?.(0, t.n * 4);
+      t.iPos.needsUpdate = true;
+      t.iData.needsUpdate = true;
       t.mesh.visible = t.n > 0;
     }
     far.geo.instanceCount = far.n;
-    far.iPos.needsUpdate = true;
-    far.iData.needsUpdate = true;
+    far.iPos.clearUpdateRanges?.();
+    far.iData.clearUpdateRanges?.();
     far.iPos.addUpdateRange?.(0, far.n * 4);
     far.iData.addUpdateRange?.(0, far.n * 4);
+    far.iPos.needsUpdate = true;
+    far.iData.needsUpdate = true;
     far.mesh.visible = far.n > 0;
     // adapt the 3D radius to the 3D budget
     if (n3 > MAX_3D * 0.95) this._r3d = Math.max(120, r3 * 0.85);
     else if (n3 < MAX_3D * 0.6 && r3 < this.lod.trees3d) this._r3d = Math.min(this.lod.trees3d, r3 * 1.1);
     this.stats.near = n3;
     this.stats.far = far.n;
+    this.stats.assembleMs = performance.now() - t0;
   }
 
-  update(dt, camera, wind = 1) {
+  /**
+   * @param {number} dt
+   * @param {THREE.Camera|{position:THREE.Vector3}} camera the render camera (frustum-culled assembly)
+   * @param {number} wind sway strength
+   * @param {THREE.Vector3} [pos] camera world position (default camera.position)
+   */
+  update(dt, camera, wind = 1, pos = camera.position) {
     this.uniforms.uTreeTime.value += dt;
     this.uniforms.uWind.value = wind;
-    const cx = camera.position.x;
-    const cz = camera.position.z;
+    const p = pos;
+    const cx = p.x;
+    const cz = p.z;
     if (!(Math.hypot(cx - this._camX, cz - this._camZ) < 60)) {
       this._camX = cx;
       this._camZ = cz;
       this._plan(cx, cz);
       this._dirty = true;
+    }
+    if (!(Math.abs(p.y - this._camY) < 40)) {
+      this._camY = p.y;
+      this._dirty = true;
+    }
+    // re-cull when the view direction changed noticeably
+    if (camera.getWorldDirection) {
+      camera.getWorldDirection(_fwd);
+      if (_fwd.dot(this._fwd) < 0.995) {
+        this._fwd.copy(_fwd);
+        this._dirty = true;
+      }
     }
     const t0 = performance.now();
     let added = 0;
@@ -477,16 +584,18 @@ export class TreeSystem {
       if (this.blocks.has(b.k)) continue;
       const s = performance.now();
       const data = generateBlock(b.bx, b.bz, this.src);
-      this.stats.genMs += performance.now() - s;
+      const gms = performance.now() - s;
+      this.stats.genMs += gms;
+      if (gms > (this.stats.genMax ?? 0)) this.stats.genMax = gms;
       this.blocks.set(b.k, { bx: b.bx, bz: b.bz, data });
       added++;
     }
     this.stats.blocks = this.blocks.size;
     if (added) this._dirty = true;
-    // reassemble at most ~4×/s while streaming, immediately after a move
+    // reassemble at most ~5×/s while streaming / moving
     this._sinceAssemble = (this._sinceAssemble ?? 0) + dt;
-    if (this._dirty && (this._sinceAssemble > 0.25 || !this._queue.length || dt === 0)) {
-      this._assemble(cx, cz);
+    if (this._dirty && (this._sinceAssemble > 0.2 || !this._queue.length || dt === 0)) {
+      this._assemble(camera, p);
       this._dirty = false;
       this._sinceAssemble = 0;
     }
@@ -505,5 +614,3 @@ export class TreeSystem {
     this.ctx.scene.remove(this.group);
   }
 }
-
-export { ROAD };

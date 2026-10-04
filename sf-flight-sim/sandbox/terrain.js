@@ -1,0 +1,199 @@
+// Terrain sandbox: the real terrain system (+ the real env system when it is ready, a simple stand-in
+// otherwise) with camera presets.
+//   /sandbox/terrain.html?preset=gg&manual=1
+//   presets: gg, sfo, downtown, marin, tam, headlands, baybridge, top, low, hills, presidio, beach,
+//            horizon, diablo, night, sunset
+//   extra: &time=19.5 &quality=low|medium|high &debug=1..4 (LOD, normals, land cover, imagery only)
+//          &water=0 (no stand-in water) &env=0 &fov=60 &cam=x,y,z&look=x,y,z (local metres)
+//          &agl=1 (cam y above ground) &fly=1 (non-manual: slow fly-forward to watch LOD morphing)
+import * as THREE from 'three';
+import { createContext, startLoop } from '../src/core/context.js';
+import { latLonToLocal } from '../src/core/geo.js';
+
+const params = new URLSearchParams(location.search);
+const hud = document.getElementById('hud');
+const log = (s) => (hud.textContent = s);
+
+// [lat, lon, alt m MSL (or AGL with agl: true)]
+const PRESETS = {
+  gg: { cam: [37.8015, -122.5065, 260], look: [37.8199, -122.4783, 60], time: 15.5 },
+  sfo: { cam: [37.6035, -122.3405, 420], look: [37.6213, -122.383, 0], time: 14 },
+  downtown: { cam: [37.7705, -122.3605, 520], look: [37.7925, -122.405, 40], time: 11 },
+  marin: { cam: [37.832, -122.432, 950], look: [37.905, -122.545, 150], time: 16 },
+  tam: { cam: [37.893, -122.525, 720], look: [37.9293, -122.5776, 650], time: 17 },
+  headlands: { cam: [37.8155, -122.5115, 110], look: [37.8285, -122.4895, 70], time: 16.5 },
+  baybridge: { cam: [37.8135, -122.335, 330], look: [37.799, -122.392, 40], time: 13 },
+  top: { cam: [37.66, -122.40, 15000], look: [37.75, -122.42, 0], time: 13 },
+  low: { local: true, cam: [1340, 12, 700], look: [634, 2, 325], time: 15, agl: true },
+  hills: { cam: [37.8405, -122.5265, 110], look: [37.8525, -122.5035, 40], time: 15.5, agl: true },
+  presidio: { cam: [37.7885, -122.4745, 260], look: [37.7975, -122.4575, 40], time: 14 },
+  horizon: { cam: [37.80, -122.44, 3000], look: [37.42, -122.26, 0], time: 14 },
+  diablo: { cam: [37.79, -122.30, 1500], look: [37.8817, -121.9142, 900], time: 10 },
+  night: { cam: [37.7705, -122.3605, 900], look: [37.775, -122.43, 0], time: 21.5 },
+  beach: { cam: [37.7785, -122.5185, 140], look: [37.752, -122.5085, 0], time: 15 },
+  sunset: { cam: [37.77, -122.40, 1400], look: [37.78, -122.52, 0], time: 18.6 },
+};
+const presetName = params.get('preset') ?? 'gg';
+const cloudsParam = Number(params.get('clouds') ?? 0);
+const preset = PRESETS[presetName] ?? PRESETS.gg;
+const time = params.has('time') ? Number(params.get('time')) : preset.time;
+
+const ctx = createContext();
+window.__ctx = ctx;
+ctx.manual = params.has('manual');
+if (params.has('quality')) ctx.settings.quality = params.get('quality');
+ctx.settings.timeOfDay = time;
+ctx.settings.fog = Number(params.get('fog') ?? 0);
+ctx.settings.clouds = cloudsParam;
+const systems = [];
+
+async function tryInit(name, path) {
+  if (params.get(name) === '0') return null;
+  try {
+    const mod = await import(/* @vite-ignore */ path);
+    const t = performance.now();
+    const sys = await mod.init(ctx);
+    console.log(`[sandbox] ${name} init ${Math.round(performance.now() - t)} ms`);
+    if (sys) systems.push(sys);
+    return sys;
+  } catch (err) {
+    console.warn(`[sandbox] ${name} unavailable`, err);
+    return null;
+  }
+}
+
+/** Crude sun / sky / fog stand-in while the env system is not ready. */
+function fallbackEnv() {
+  const night = time < 6.6 || time > 19.7 ? 1 : time < 7.3 ? (7.3 - time) / 0.7 : time > 19 ? (time - 19) / 0.7 : 0;
+  const dayF = 1 - night;
+  const sun = new THREE.DirectionalLight(0xfff0dc, 3.2 * dayF + 0.06);
+  const elev = THREE.MathUtils.degToRad(night > 0.5 ? 30 : Math.max(2, 8 + 50 * Math.sin(((time - 6.8) / 12.6) * Math.PI)));
+  const az = THREE.MathUtils.degToRad(95 + ((time - 6.8) / 12.6) * 175);
+  sun.position.set(Math.sin(az) * Math.cos(elev), Math.sin(elev), -Math.cos(az) * Math.cos(elev)).multiplyScalar(1000);
+  if (time > 17.5 && time < 19.7) sun.color.setHSL(0.08, 0.8, 0.62);
+  const hemi = new THREE.HemisphereLight(night > 0.5 ? 0x1a2a4a : 0xbcd4ee, night > 0.5 ? 0x0a0c10 : 0x4a4436, night > 0.5 ? 0.15 : 0.9);
+  ctx.scene.add(sun, sun.target, hemi);
+  const top = new THREE.Color(night > 0.5 ? 0x02050f : 0x4f86cc);
+  const hor = new THREE.Color(night > 0.5 ? 0x0c1424 : 0xc9dbea);
+  ctx.scene.background = hor.clone();
+  const skyScene = new THREE.Scene();
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { top: { value: top }, hor: { value: hor }, gnd: { value: new THREE.Color(night > 0.5 ? 0x040506 : 0x5a5850) } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader:
+      'uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; varying vec3 vP; void main(){ float y = normalize(vP).y; vec3 c = y > 0.0 ? mix(hor, top, pow(y, 0.6)) : mix(hor, gnd, pow(-y, 0.4)); gl_FragColor = vec4(c, 1.0); }',
+  });
+  skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(140000, 32, 16), skyMat.clone());
+  sky.material.fog = false;
+  sky.material.depthWrite = false;
+  sky.renderOrder = -100;
+  ctx.scene.add(sky);
+  ctx.sky = sky;
+  const pm = new THREE.PMREMGenerator(ctx.renderer);
+  ctx.scene.environment = pm.fromScene(skyScene, 0.02).texture;
+  ctx.scene.environmentIntensity = night > 0.5 ? 0.15 : 0.6;
+  ctx.scene.fog = new THREE.FogExp2(hor, night > 0.5 ? 1 / 60000 : 1 / 52000);
+  ctx.renderer.toneMappingExposure = night > 0.5 ? 1.3 : 1.0;
+  ctx.env = { nightFactor: night, sun, hemi, fallback: true };
+}
+
+/** Stand-in water surface (sandbox only — the env system owns the real water). */
+function fallbackWater() {
+  const night = ctx.env?.nightFactor ?? 0;
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color().setRGB(0.03, 0.075, 0.075).multiplyScalar(1 - 0.7 * night),
+    roughness: 0.18,
+    metalness: 0,
+    transparent: true,
+    opacity: 0.86,
+    depthWrite: false,
+  });
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(300000, 300000).rotateX(-Math.PI / 2), mat);
+  water.name = 'sandbox-water';
+  water.renderOrder = 5;
+  ctx.scene.add(water);
+}
+
+function placeCamera() {
+  const terr = ctx.world.terrain;
+  const P = (ll, agl) => {
+    const q = preset.local ? { x: ll[0], z: ll[2] } : latLonToLocal(ll[0], ll[1]);
+    const alt = preset.local ? ll[1] : ll[2];
+    const y = alt + (agl ? Math.max(terr.getHeight(q.x, q.z), 0) : 0);
+    return new THREE.Vector3(q.x, y, q.z);
+  };
+  const cam = ctx.camera;
+  cam.position.copy(P(preset.cam, preset.agl));
+  if (params.has('cam')) {
+    cam.position.fromArray(params.get('cam').split(',').map(Number));
+    if (params.get('agl') === '1') cam.position.y += Math.max(terr.getHeight(cam.position.x, cam.position.z), 0);
+  }
+  const look = params.has('look') ? new THREE.Vector3(...params.get('look').split(',').map(Number)) : P(preset.look, preset.agl);
+  cam.lookAt(look);
+  cam.fov = Number(params.get('fov') ?? 60);
+  cam.near = 0.5;
+  cam.far = 150000;
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+}
+
+async function main() {
+  log('env…');
+  await tryInit('env', '../src/env/index.js');
+  ctx.env?.setTimeOfDay?.(time, { immediate: true });
+  if (!ctx.env) fallbackEnv();
+  log('terrain…');
+  const t0 = performance.now();
+  const terrain = await tryInit('terrain', '../src/world/terrain/index.js');
+  await ctx.world.terrain?.ready;
+  const initMs = Math.round(performance.now() - t0);
+  const T = ctx.world.terrain;
+  if (!terrain || !T) {
+    log('terrain failed — see console');
+    return;
+  }
+  if (params.has('debug')) T.debug.mode(Number(params.get('debug')));
+  const hasWater = ctx.scene.getObjectByName('water') || ctx.scene.getObjectByName('ocean');
+  if (!hasWater && params.get('water') !== '0' && !params.has('debug')) fallbackWater();
+  placeCamera();
+
+  const info = () => {
+    const r = ctx.renderer.info.render;
+    const s = T.stats();
+    return {
+      preset: presetName,
+      initMs,
+      timings: T.timings,
+      calls: r.calls,
+      triangles: r.triangles,
+      terrain: s && { nodes: s.nodes, full: s.full, half: s.half, triangles: s.triangles, selectMs: +s.selectMs.toFixed(2) },
+      cam: ctx.camera.position.toArray().map((v) => Math.round(v)),
+      ground: +T.getHeight(ctx.camera.position.x, ctx.camera.position.z).toFixed(1),
+    };
+  };
+  window.__terrainInfo = info;
+  const fly = params.get('fly') === '1';
+  const dir = new THREE.Vector3();
+  startLoop(ctx, systems, {
+    before: (dt) => {
+      if (fly) {
+        ctx.camera.getWorldDirection(dir);
+        ctx.camera.position.addScaledVector(dir.setY(0).normalize(), 120 * dt);
+      }
+    },
+    after: () => {
+      if (ctx.time.frame % 15 === 1) {
+        const i = info();
+        log(`${presetName}  t=${time}h  init ${initMs} ms\ncalls ${i.calls}  tris ${(i.triangles / 1000).toFixed(0)}k  nodes ${i.terrain?.nodes} (${i.terrain?.half} half)  select ${i.terrain?.selectMs} ms\ncam ${i.cam.join(', ')}  ground ${i.ground} m`);
+      }
+    },
+  });
+  console.log('[sandbox] ready', JSON.stringify(info()));
+}
+
+main().catch((err) => {
+  console.error(err);
+  log(`error: ${err.message}`);
+});

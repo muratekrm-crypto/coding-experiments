@@ -4,60 +4,78 @@
 
 /**
  * RGBA8 shading map for one grid (same texel layout as the height grid):
- *   R, G = surface normal x, z (n * 0.5 + 0.5; y is reconstructed), B = cavity (0.5 = flat,
- *   < 0.5 = hollow/valley, > 0.5 = ridge), A = slope steepness 0..1 (1 - n.y, stretched).
+ *   R, G = surface normal x, z (n * 0.5 + 0.5; y is reconstructed),
+ *   B = fine cavity over ~CAVITY_FINE m (0.5 = flat, < 0.5 hollow/valley, > 0.5 ridge/crest),
+ *   A = coarse cavity over ~CAVITY_COARSE m (valleys vs ridges at the landscape scale).
+ * Radii are in metres so every grid carries the same signal (at least 1 texel).
  * @param {{spacing:number,width:number,height:number,data:Float32Array}} grid
- * @param {number} [cavityRange] metres of local relief mapped to the full cavity range
  */
-export function computeShadingMap(grid, cavityRange = grid.spacing * 1.2) {
+export function computeShadingMap(grid) {
   const { width: W, height: H, data, spacing: s } = grid;
   const out = new Uint8Array(W * H * 4);
-  // local mean over a (2r+1)^2 box via separable running sums (r ~ 3 texels)
-  const r = 3;
+  const fine = boxMean(data, W, H, Math.max(1, Math.round(CAVITY_FINE / s)));
+  const coarse = boxMean(data, W, H, Math.max(1, Math.round(CAVITY_COARSE / s)));
+  const kf = 1 / (0.05 * Math.max(CAVITY_FINE, s));
+  const kc = 1 / (0.05 * Math.max(CAVITY_COARSE, s));
+  const inv2s = 1 / (2 * s);
+  for (let y = 0; y < H; y++) {
+    const ru = (y > 0 ? y - 1 : 0) * W;
+    const rd = (y < H - 1 ? y + 1 : H - 1) * W;
+    const fz = y > 0 && y < H - 1 ? inv2s : 1 / s;
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const i = row + x;
+      const xl = x > 0 ? i - 1 : i;
+      const xr = x < W - 1 ? i + 1 : i;
+      const fx = x > 0 && x < W - 1 ? inv2s : 1 / s;
+      const dx = (data[xr] - data[xl]) * fx;
+      const dz = (data[rd + x] - data[ru + x]) * fz;
+      const l = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
+      const o = i * 4;
+      out[o] = (-dx * l * 0.5 + 0.5) * 255 + 0.5;
+      out[o + 1] = (-dz * l * 0.5 + 0.5) * 255 + 0.5;
+      const cf = (data[i] - fine[i]) * kf;
+      const cc = (data[i] - coarse[i]) * kc;
+      out[o + 2] = (0.5 + (0.5 * cf) / (1 + Math.abs(cf))) * 255 + 0.5;
+      out[o + 3] = (0.5 + (0.5 * cc) / (1 + Math.abs(cc))) * 255 + 0.5;
+    }
+  }
+  return out;
+}
+
+/** Metres of the fine / coarse cavity windows (radius). */
+export const CAVITY_FINE = 40;
+export const CAVITY_COARSE = 250;
+
+/** Separable box mean (radius r texels, edge-clamped) via running sums. */
+function boxMean(data, W, H, r) {
   const tmp = new Float32Array(W * H);
+  const out = new Float32Array(W * H);
+  const norm = 1 / ((2 * r + 1) * (2 * r + 1));
   for (let y = 0; y < H; y++) {
     const row = y * W;
     let acc = 0;
-    for (let x = -r; x <= r; x++) acc += data[row + Math.min(Math.max(x, 0), W - 1)];
+    for (let x = -r; x <= r; x++) acc += data[row + (x < 0 ? 0 : x > W - 1 ? W - 1 : x)];
     for (let x = 0; x < W; x++) {
       tmp[row + x] = acc;
-      acc += data[row + Math.min(x + r + 1, W - 1)] - data[row + Math.max(x - r, 0)];
+      const xa = x + r + 1;
+      const xs = x - r;
+      acc += data[row + (xa > W - 1 ? W - 1 : xa)] - data[row + (xs < 0 ? 0 : xs)];
     }
   }
-  const mean = new Float32Array(W * H);
-  const norm = 1 / ((2 * r + 1) * (2 * r + 1));
+  const col = new Float64Array(W);
   for (let x = 0; x < W; x++) {
     let acc = 0;
-    for (let y = -r; y <= r; y++) acc += tmp[Math.min(Math.max(y, 0), H - 1) * W + x];
-    for (let y = 0; y < H; y++) {
-      mean[y * W + x] = acc * norm;
-      acc += tmp[Math.min(y + r + 1, H - 1) * W + x] - tmp[Math.max(y - r, 0) * W + x];
-    }
+    for (let y = -r; y <= r; y++) acc += tmp[(y < 0 ? 0 : y > H - 1 ? H - 1 : y) * W + x];
+    col[x] = acc;
   }
-  const inv2s = 1 / (2 * s);
-  const cav = 0.5 / cavityRange;
   for (let y = 0; y < H; y++) {
-    const yu = y > 0 ? y - 1 : 0;
-    const yd = y < H - 1 ? y + 1 : H - 1;
+    const row = y * W;
+    const ya = (y + r + 1 > H - 1 ? H - 1 : y + r + 1) * W;
+    const ys = (y - r < 0 ? 0 : y - r) * W;
     for (let x = 0; x < W; x++) {
-      const xl = x > 0 ? x - 1 : 0;
-      const xr = x < W - 1 ? x + 1 : W - 1;
-      const i = y * W + x;
-      const dx = (data[y * W + xr] - data[y * W + xl]) * inv2s * (2 / Math.max(xr - xl, 1));
-      const dz = (data[yd * W + x] - data[yu * W + x]) * inv2s * (2 / Math.max(yd - yu, 1));
-      const l = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
-      const nx = -dx * l;
-      const nz = -dz * l;
-      const ny = l;
-      const o = i * 4;
-      out[o] = Math.round((nx * 0.5 + 0.5) * 255);
-      out[o + 1] = Math.round((nz * 0.5 + 0.5) * 255);
-      let c = 0.5 + (data[i] - mean[i]) * cav;
-      c = c < 0 ? 0 : c > 1 ? 1 : c;
-      out[o + 2] = Math.round(c * 255);
-      let st = (1 - ny) * 2.2;
-      st = st > 1 ? 1 : st;
-      out[o + 3] = Math.round(st * 255);
+      out[row + x] = col[x] * norm;
+      col[x] += tmp[ya + x] - tmp[ys + x];
     }
   }
   return out;

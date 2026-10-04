@@ -49,7 +49,8 @@ export function createMap(ui) {
   }, '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>');
   const legend = h('div', { class: 'sfui-map-legend' });
   const scaleEl = h('div', { class: 'sfui-map-scale' }, h('span', { class: 'bar' }), h('span', { class: 'txt' }));
-  const root = h('div', { class: 'sfui-map small', role: 'img' }, canvas, h('div', { class: 'sfui-map-ctrls' }, zoomIn, zoomOut, recenter, expand), legend, scaleEl);
+  const titleEl = h('div', { class: 'sfui-map-title' });
+  const root = h('div', { class: 'sfui-map small', role: 'img', 'aria-label': t('map.title') }, canvas, titleEl, h('div', { class: 'sfui-map-ctrls' }, zoomIn, zoomOut, recenter, expand), legend, scaleEl);
   root.addEventListener('click', (e) => {
     if (api.mode === 'small' && e.target === canvas) api.setMode('large');
   });
@@ -57,7 +58,11 @@ export function createMap(ui) {
   let img = null; // tinted canvas of the imagery (or terrain fallback)
   let imgBounds = WORLD_BOUNDS;
   let imgIsFallback = false;
-  let zoomSmall = 3;
+  let meta = null; // imagery.json
+  let hiImg = null; // 10 m imagery over HI_BOUNDS, loaded on demand when zoomed in
+  let hiBounds = null;
+  let hiState = 'none'; // none | loading | ready | failed
+  let zoomSmall = 4;
   let zoomLarge = 5;
   let pan = null; // {x,z} when the large map is dragged away from the player
   let cssW = 0;
@@ -74,9 +79,11 @@ export function createMap(ui) {
   const measureCache = new Map();
 
   // --- imagery --------------------------------------------------------------------------------
+  let resolveReady;
+  const ready = new Promise((r) => (resolveReady = r));
   async function loadImagery() {
     try {
-      const meta = await ctx.data.json('imagery.json').catch(() => null);
+      meta = await ctx.data.json('imagery.json').catch(() => null);
       const base = meta?.base;
       const file = base?.file ?? 'imagery-base.jpg';
       const bmp = await ctx.data.bitmap(file);
@@ -88,19 +95,34 @@ export function createMap(ui) {
     } catch {
       img = null; // fall back to the terrain-rendered map when terrain appears
     }
+    resolveReady();
   }
 
-  function tint(src) {
-    const maxSide = 2048;
+  async function loadHi() {
+    if (hiState !== 'none' || !meta?.hi?.file || !meta.hi.bounds) return;
+    hiState = 'loading';
+    try {
+      const bmp = await ctx.data.bitmap(meta.hi.file);
+      hiImg = tint(bmp, 4096);
+      hiBounds = meta.hi.bounds;
+      bmp.close?.();
+      hiState = 'ready';
+      api.dirty = true;
+    } catch {
+      hiState = 'failed';
+    }
+  }
+
+  function tint(src, maxSide = 2048) {
     const k = Math.min(1, maxSide / Math.max(src.width, src.height));
     const c = document.createElement('canvas');
     c.width = Math.round(src.width * k);
     c.height = Math.round(src.height * k);
     const cg = c.getContext('2d');
-    cg.filter = 'saturate(0.9) brightness(0.86) contrast(1.06)';
+    cg.filter = 'saturate(0.95) brightness(0.95) contrast(1.05)';
     cg.drawImage(src, 0, 0, c.width, c.height);
     cg.filter = 'none';
-    cg.fillStyle = 'rgba(8, 14, 24, 0.22)';
+    cg.fillStyle = 'rgba(8, 14, 24, 0.14)';
     cg.fillRect(0, 0, c.width, c.height);
     return c;
   }
@@ -231,25 +253,25 @@ export function createMap(ui) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = '#0b1a28';
     g.fillRect(0, 0, W, H);
-    // imagery
+    // imagery (20 m base; the 10 m core imagery is streamed in when zoomed in)
     if (!img && !imgIsFallback && ctx.world?.terrain) terrainFallback();
-    if (img) {
-      const b = imgBounds;
-      const kx = img.width / (b.maxX - b.minX);
-      const kz = img.height / (b.maxZ - b.minZ);
-      const x0 = c.x - (W / 2) * mpp;
-      const z0 = c.z - (H / 2) * mpp;
-      const x1 = c.x + (W / 2) * mpp;
-      const z1 = c.z + (H / 2) * mpp;
-      const cx0 = Math.max(x0, b.minX);
-      const cz0 = Math.max(z0, b.minZ);
-      const cx1 = Math.min(x1, b.maxX);
-      const cz1 = Math.min(z1, b.maxZ);
+    const drawImg = (im, b) => {
+      const kx = im.width / (b.maxX - b.minX);
+      const kz = im.height / (b.maxZ - b.minZ);
+      const cx0 = Math.max(c.x - (W / 2) * mpp, b.minX);
+      const cz0 = Math.max(c.z - (H / 2) * mpp, b.minZ);
+      const cx1 = Math.min(c.x + (W / 2) * mpp, b.maxX);
+      const cz1 = Math.min(c.z + (H / 2) * mpp, b.maxZ);
       if (cx1 > cx0 && cz1 > cz0) {
         g.imageSmoothingEnabled = true;
         g.imageSmoothingQuality = 'high';
-        g.drawImage(img, (cx0 - b.minX) * kx, (cz0 - b.minZ) * kz, (cx1 - cx0) * kx, (cz1 - cz0) * kz, sx(cx0), sy(cz0), (cx1 - cx0) / mpp, (cz1 - cz0) / mpp);
+        g.drawImage(im, (cx0 - b.minX) * kx, (cz0 - b.minZ) * kz, (cx1 - cx0) * kx, (cz1 - cz0) * kz, sx(cx0), sy(cz0), (cx1 - cx0) / mpp, (cz1 - cz0) / mpp);
       }
+    };
+    if (img) drawImg(img, imgBounds);
+    if (mpp <= 16 && !imgIsFallback) {
+      if (hiState === 'none') loadHi();
+      if (hiImg) drawImg(hiImg, hiBounds);
     }
     // subtle grid every 5 km on the large map
     if (large) {
@@ -395,8 +417,12 @@ export function createMap(ui) {
     const pp = ctx.aircraft?.state?.position;
     const reserved = [];
     if (pp) reserved.push({ x: sx(pp.x) - 12, y: sy(pp.z) - 12, w: 24, h: 24 });
-    reserved.push({ x: W - 34, y: 0, w: 34, h: large ? 130 : 110 });
-    if (large) reserved.push({ x: 0, y: H - 34, w: 180, h: 34 });
+    reserved.push({ x: W - (large ? 54 : 36), y: 0, w: large ? 54 : 36, h: large ? 180 : 40 });
+    if (large) {
+      reserved.push({ x: 0, y: H - 46, w: 360, h: 46 }); // legend
+      reserved.push({ x: 0, y: 0, w: 290, h: 48 }); // title
+      reserved.push({ x: W - 150, y: H - 40, w: 150, h: 40 }); // scale
+    } else reserved.push({ x: 0, y: H - 26, w: 80, h: 26 }, { x: 0, y: 0, w: 26, h: 34 });
     const placed = placeLabels(labelItems, { width: W, height: H, reserved, pad: 2 });
     const sides = new Map();
     g.textBaseline = 'middle';
@@ -458,11 +484,20 @@ export function createMap(ui) {
     g.font = `800 10px ${HUD_FONT}`;
     g.textAlign = 'center';
     g.fillStyle = 'rgba(255,255,255,0.8)';
-    g.fillText('N', 13, 14);
+    const nx = large ? 30 : 13;
+    const ny = large ? 66 : 14;
+    if (large) {
+      g.beginPath();
+      g.arc(nx, ny + 6, 15, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(8, 12, 18, 0.78)';
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.9)';
+    }
+    g.fillText('N', nx, ny);
     g.beginPath();
-    g.moveTo(13, 20);
-    g.lineTo(9.5, 28);
-    g.lineTo(16.5, 28);
+    g.moveTo(nx, ny + 6);
+    g.lineTo(nx - 3.5, ny + 14);
+    g.lineTo(nx + 3.5, ny + 14);
     g.closePath();
     g.fill();
     // scale bar
@@ -497,11 +532,10 @@ export function createMap(ui) {
   }
 
   function renderLegend() {
-    legend.replaceChildren(
-      h('span', { class: 'lg you' }, t('map.you')),
-      h('span', { class: 'lg ai' }, t('map.traffic')),
-      ui.mission?.active ? h('span', { class: 'lg ring' }, t('map.rings')) : null,
-    );
+    const items = [h('span', { class: 'lg you' }, t('map.you')), h('span', { class: 'lg ai' }, t('map.traffic')), h('span', { class: 'lg lm' }, t('map.landmarks'))];
+    if (ui.mission?.active) items.push(h('span', { class: 'lg ring' }, t('map.rings')));
+    legend.replaceChildren(...items);
+    titleEl.replaceChildren(t('map.title'), h('span', { class: 'hint' }, ui.touch ? '' : t('map.hint')));
   }
 
   const api = {
@@ -561,6 +595,8 @@ export function createMap(ui) {
     },
     /** For tests: draws immediately. */
     drawNow: () => draw(),
+    /** Resolves once the base imagery has loaded (or failed). */
+    ready,
     get hasImagery() {
       return !!img && !imgIsFallback;
     },

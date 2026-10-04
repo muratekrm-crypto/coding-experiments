@@ -1,0 +1,354 @@
+// Airport subsystem unit tests (pure JS layer: runways, spawns, surfaces, PAPI, flatten, obstacles,
+// lights, exclusions). Run: npx vitest run src/world/airports
+import { describe, it, expect } from 'vitest';
+import { RUNWAYS, getRunway, runwayFrame, glidePathHeight, onRunway, runwayAt } from './runways.js';
+import { SPAWNS, getSpawn } from './spawns.js';
+import { FLATTEN_ZONES } from './flatten.js';
+import { AIRPORT_EXCLUSIONS } from './exclusions.js';
+import { papiFor, papiIndication, viewerAngleDeg } from './papi.js';
+import { buildAirfield, buildAirfieldObstacles, buildAllLights, AIRPORT_DATA } from './airfield.js';
+import { LIGHT, STRIDE, approachLightLayout } from './layout.js';
+import { FT, NM, latLonToLocal } from '../../core/geo.js';
+
+const FAA = {
+  SFO: { '10L': [11870, 200], '28R': [11870, 200], '10R': [11381, 200], '28L': [11381, 200], '01R': [8650, 200], '19L': [8650, 200], '01L': [7650, 200], '19R': [7650, 200] },
+  OAK: { 12: [10520, 150], 30: [10520, 150] },
+};
+
+function pointInPoly(poly, x, z) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i];
+    const [xj, zj] = poly[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+const fields = { SFO: buildAirfield('SFO'), OAK: buildAirfield('OAK') };
+
+describe('runways', () => {
+  it('match FAA lengths and widths', () => {
+    for (const [ap, ends] of Object.entries(FAA)) {
+      for (const [id, [lenFt, widFt]] of Object.entries(ends)) {
+        const rw = getRunway(id, ap);
+        expect(rw, `${ap} ${id}`).toBeTruthy();
+        expect(Math.abs(rw.lengthM / FT - lenFt)).toBeLessThan(lenFt * 0.0015 + 2);
+        expect(rw.widthM).toBeCloseTo(widFt * FT, 3);
+      }
+    }
+  });
+
+  it('have the real true headings (28s 297.8°, 01s 27.8°) and opposite ends 180° apart', () => {
+    expect(getRunway('28R').headingTrue).toBeCloseTo(297.8, 0);
+    expect(getRunway('28L').headingTrue).toBeCloseTo(297.8, 0);
+    expect(getRunway('01R').headingTrue).toBeCloseTo(27.8, 0);
+    expect(getRunway('1L').headingTrue).toBeCloseTo(27.8, 0);
+    for (const rw of RUNWAYS) {
+      const o = getRunway(rw.opposite, rw.airport);
+      expect(Math.abs(((rw.headingTrue - o.headingTrue + 360) % 360) - 180)).toBeLessThan(0.05);
+    }
+  });
+
+  it('carry SFO field elevation, displaced thresholds and the real ILS data', () => {
+    const r = getRunway('28R');
+    expect(r.elevation).toBeCloseTo(13 * FT, 3);
+    expect(r.displacedM).toBeCloseTo(300 * FT, 1);
+    expect(r.ils).toMatchObject({ ident: 'I-GWQ', freqMHz: 111.7, glideslopeDeg: 3 });
+    expect(getRunway('28L').ils).toMatchObject({ ident: 'I-SFO', freqMHz: 109.55, glideslopeDeg: 2.85 });
+    expect(getRunway('19L').ils?.ident).toBe('I-SIA');
+    expect(getRunway('30', 'OAK').ils?.ident).toBe('I-INB');
+    expect(getRunway('10L').ils).toBeNull();
+    // contract reference: SFO 28R physical end ≈ (1930, 862)
+    expect(Math.hypot(r.start.x - 1930, r.start.z - 862)).toBeLessThan(5);
+    // landing threshold ≈ the FAA lat/lon
+    const t = latLonToLocal(37.6139194, -122.3580583);
+    expect(Math.hypot(r.threshold.x - t.x, r.threshold.z - t.z)).toBeLessThan(0.5);
+  });
+
+  it('runway frame / onRunway / runwayAt are consistent', () => {
+    const r = getRunway('28R');
+    const f = runwayFrame(r, r.threshold.x + r.dir.x * 500 - r.dir.z * 10, r.threshold.z + r.dir.z * 500 + r.dir.x * 10);
+    expect(f.along).toBeCloseTo(500, 6);
+    expect(f.cross).toBeCloseTo(10, 6);
+    expect(onRunway(r, r.threshold.x + r.dir.x * 100, r.threshold.z + r.dir.z * 100)).toBe(true);
+    expect(runwayAt(r.threshold.x + r.dir.x * 100, r.threshold.z + r.dir.z * 100, 300).id).toBe('28R');
+    expect(runwayAt(r.threshold.x + r.dir.x * 100, r.threshold.z + r.dir.z * 100, 120).id).toBe('10L');
+    expect(glidePathHeight(r, 0)).toBeCloseTo(r.elevation + 55 * FT, 3);
+  });
+});
+
+describe('surfaces', () => {
+  it('hit runways, taxiways and aprons at the pavement height and miss grass / water', () => {
+    const s = fields.SFO.surface;
+    const r = getRunway('28R');
+    const on = s.sample(r.threshold.x + r.dir.x * 800, r.threshold.z + r.dir.z * 800);
+    expect(on).toMatchObject({ type: 'runway' });
+    expect(on.height).toBeCloseTo(r.elevation, 5);
+    // blast pad beyond the physical end is paved (runway type)
+    expect(s.sample(r.start.x - r.dir.x * 40, r.start.z - r.dir.z * 40)?.type).toBe('runway');
+    // between the parallel runways (≈ 230 m apart) the infield is grass
+    const mid = { x: (r.threshold.x + getRunway('28L').threshold.x) / 2 - r.dir.x * 1500, z: (r.threshold.z + getRunway('28L').threshold.z) / 2 - r.dir.z * 1500 };
+    expect(s.sample(mid.x - r.dir.z * 0, mid.z)).toBeNull();
+    // far out in the Bay
+    expect(s.sample(4000, 3000)).toBeNull();
+    // the gate spawn stands on the apron, every taxi centreline point is paved
+    const g = getSpawn('sfo-gate');
+    expect(['apron', 'taxiway']).toContain(s.sample(g.x, g.z)?.type);
+    let paved = 0;
+    let total = 0;
+    for (const t of AIRPORT_DATA.SFO.taxiLines) {
+      for (let i = 0; i < t.pts.length; i += 2) {
+        total++;
+        if (s.sample(t.pts[i], t.pts[i + 1])) paved++;
+      }
+    }
+    expect(paved / total).toBeGreaterThan(0.97);
+  });
+
+  it('is fast and allocation-free enough for the physics loop', () => {
+    const s = fields.SFO.surface;
+    const t0 = performance.now();
+    let n = 0;
+    for (let i = 0; i < 200000; i++) if (s.sample(-1800 + (i % 1000) * 3.8, -1900 + Math.floor(i / 1000) * 18)) n++;
+    const us = ((performance.now() - t0) * 1000) / 200000;
+    expect(n).toBeGreaterThan(1000);
+    expect(us).toBeLessThan(2);
+  });
+});
+
+describe('PAPI', () => {
+  const view = (rw, deg, dist = 1500) => {
+    const p = papiFor(rw);
+    // viewer on the extended centreline at `deg` above the bar (as seen from the bar centre)
+    const cx = p.units.reduce((a, u) => a + u.x, 0) / 4;
+    const cz = p.units.reduce((a, u) => a + u.z, 0) / 4;
+    const x = cx - rw.dir.x * dist;
+    const z = cz - rw.dir.z * dist;
+    return { p, v: { x, y: p.units[0].y + Math.tan((deg * Math.PI) / 180) * dist, z } };
+  };
+
+  it('shows 2 white / 2 red on the 3.0° path, all red low, all white high (28R)', () => {
+    const rw = getRunway('28R');
+    const ind = (deg) => {
+      const { p, v } = view(rw, deg);
+      return papiIndication(p, v);
+    };
+    expect(ind(3.0)).toBe('WWRR');
+    expect(ind(2.4)).toBe('RRRR');
+    expect(ind(2.5).replace(/W/g, '').length).toBeGreaterThanOrEqual(3); // at/below 2.5° at most 1 white
+    expect(ind(2.7)).toBe('WRRR');
+    expect(ind(3.3)).toBe('WWWR');
+    expect(ind(3.5).replace(/R/g, '').length).toBeGreaterThanOrEqual(3);
+    expect(ind(3.6)).toBe('WWWW');
+  });
+
+  it('follows the 2.85° ILS of 28L and sits left of the runway near the TCH aim point', () => {
+    const rw = getRunway('28L');
+    const { p, v } = view(rw, 2.85);
+    expect(papiIndication(p, v)).toBe('WWRR');
+    const u = p.units[3];
+    const f = runwayFrame(rw, u.x, u.z);
+    expect(f.cross).toBeLessThan(-rw.widthM / 2);
+    expect(f.along).toBeGreaterThan(250);
+    expect(f.along).toBeLessThan(400);
+    // the on-path ray crosses the threshold at the TCH
+    const atThr = p.units[0].y + Math.tan((rw.glidePathDeg * Math.PI) / 180) * p.distM;
+    expect(atThr - rw.elevation).toBeCloseTo(rw.tchM, 1);
+    expect(viewerAngleDeg(u, { x: u.x + 100, y: u.y, z: u.z })).toBeCloseTo(0, 6);
+  });
+});
+
+describe('spawns', () => {
+  const ids = ['sfo-28r', 'sfo-28l', 'sfo-01r', 'sfo-gate', 'final-28r', 'final-28l', 'oak-30', 'golden-gate', 'downtown', 'bay-tour'];
+
+  it('has every contract id with tr/en names, sfo-28r first (default)', () => {
+    expect(SPAWNS.map((s) => s.id)).toEqual(ids);
+    expect(getSpawn('nope').id).toBe('sfo-28r');
+    for (const s of SPAWNS) {
+      for (const k of ['tr', 'en']) {
+        expect(s.name[k]?.length).toBeGreaterThan(3);
+        expect(s.description[k]?.length).toBeGreaterThan(20);
+      }
+      for (const k of ['lat', 'lon', 'x', 'z', 'alt', 'heading', 'speed', 'throttle']) expect(Number.isFinite(s[k]), `${s.id}.${k}`).toBe(true);
+      const p = latLonToLocal(s.lat, s.lon);
+      expect(Math.hypot(p.x - s.x, p.z - s.z)).toBeLessThan(0.01);
+    }
+  });
+
+  it('puts ground spawns on pavement, lined up on the centreline', () => {
+    for (const id of ['sfo-28r', 'sfo-28l', 'sfo-01r', 'oak-30']) {
+      const s = getSpawn(id);
+      const rw = getRunway(s.runway, s.airport);
+      expect(fields[s.airport].surface.sample(s.x, s.z)?.type).toBe('runway');
+      expect(s.onGround).toBe(true);
+      expect(s.alt).toBeCloseTo(rw.elevation, 3);
+      expect(Math.abs(runwayFrame(rw, s.x, s.z).cross)).toBeLessThan(0.01);
+      expect(s.heading).toBeCloseTo(rw.headingTrue, 3);
+      // near the physical start: (almost) the full length ahead
+      const fromStart = runwayFrame(rw, s.x, s.z).along + rw.displacedM;
+      expect(fromStart).toBeGreaterThan(20);
+      expect(fromStart).toBeLessThan(100);
+    }
+    const g = getSpawn('sfo-gate');
+    expect(g.onGround).toBe(true);
+    expect(fields.SFO.surface.sample(g.x, g.z)).not.toBeNull();
+  });
+
+  it('puts final-28r at 4 NM and final-28l at 6 NM exactly on the glide path', () => {
+    for (const [id, rid, nm] of [['final-28r', '28R', 4], ['final-28l', '28L', 6]]) {
+      const s = getSpawn(id);
+      const rw = getRunway(rid);
+      const f = runwayFrame(rw, s.x, s.z);
+      expect(f.along).toBeCloseTo(-nm * NM, 3);
+      expect(Math.abs(f.cross)).toBeLessThan(0.01);
+      expect(s.alt).toBeCloseTo(glidePathHeight(rw, nm * NM), 3);
+      expect(s.gearDown).toBe(true);
+      expect(s.onGround).toBe(false);
+    }
+  });
+
+  it('puts the scenic spawns where they belong', () => {
+    const gg = getSpawn('golden-gate');
+    expect(gg.alt / FT).toBeCloseTo(1000, 0);
+    expect(gg.x).toBeLessThan(-12000); // west of the bridge, over the Pacific
+    // heading points at the bridge mid-span within 3°
+    const h = (Math.atan2(-8791 - gg.x, -(-22042 - gg.z)) * 180) / Math.PI;
+    expect(Math.abs(((h - gg.heading + 540) % 360) - 180)).toBeLessThan(3);
+    expect(getSpawn('downtown').alt / FT).toBeCloseTo(2000, 0);
+    expect(getSpawn('bay-tour').alt / FT).toBeCloseTo(1500, 0);
+  });
+});
+
+describe('flatten zones', () => {
+  it('cover every runway incl. blast pads, PAPIs and terminals at pavement − 0.1 m', () => {
+    for (const rw of RUNWAYS) {
+      const zones = FLATTEN_ZONES.filter((z) => z.airport === rw.airport);
+      expect(zones.length).toBeGreaterThan(0);
+      for (const z of zones) expect(z.height).toBeCloseTo(rw.elevation - 0.1, 3);
+      const hw = rw.widthM / 2;
+      const pts = [];
+      for (let a = -rw.displacedM - 20; a <= rw.ldaM; a += 25) for (const c of [-hw - 5, 0, hw + 5]) pts.push([a, c]);
+      for (const [a, c] of pts) {
+        const x = rw.threshold.x + rw.dir.x * a - rw.dir.z * c;
+        const z = rw.threshold.z + rw.dir.z * a + rw.dir.x * c;
+        expect(zones.some((zone) => pointInPoly(zone.polygon, x, z)), `${rw.airport} ${rw.id} ${a},${c}`).toBe(true);
+      }
+      const papi = papiFor(rw);
+      for (const u of papi.units) expect(zones.some((zone) => pointInPoly(zone.polygon, u.x, u.z))).toBe(true);
+    }
+    for (const t of AIRPORT_DATA.SFO.terminals) {
+      const ring = t.poly[0][0];
+      for (let i = 0; i < ring.length; i += 2) expect(FLATTEN_ZONES.some((zone) => pointInPoly(zone.polygon, ring[i], ring[i + 1]))).toBe(true);
+    }
+  });
+
+  it('covers every apron / taxiway vertex (the pavement never floats over water)', () => {
+    for (const id of ['SFO', 'OAK']) {
+      const zones = FLATTEN_ZONES.filter((z) => z.airport === id);
+      let miss = 0;
+      for (const layer of ['aprons', 'taxiways', 'shoulders']) {
+        for (const poly of AIRPORT_DATA[id][layer]) {
+          const ring = poly[0];
+          for (let i = 0; i < ring.length; i += 2) if (!zones.some((z) => pointInPoly(z.polygon, ring[i], ring[i + 1]))) miss++;
+        }
+      }
+      expect(miss).toBe(0);
+    }
+  });
+});
+
+describe('obstacles', () => {
+  const obs = { SFO: buildAirfieldObstacles(fields.SFO), OAK: buildAirfieldObstacles(fields.OAK) };
+
+  it('hits the tower, terminals and parked airliners; misses the open runway', () => {
+    const t = fields.SFO.tower;
+    const e = fields.SFO.elevation;
+    expect(obs.SFO.test(t.x, e + 30, t.z, 2)?.name).toBe('airport-tower');
+    expect(obs.SFO.test(t.x, e + 80, t.z, 2)).toBeNull();
+    const itb = AIRPORT_DATA.SFO.terminals.find((x) => x.role === 'itb');
+    const ring = itb.poly[0][0];
+    let cx = 0;
+    let cz = 0;
+    for (let i = 0; i < ring.length; i += 2) {
+      cx += ring[i];
+      cz += ring[i + 1];
+    }
+    cx /= ring.length / 2;
+    cz /= ring.length / 2;
+    expect(obs.SFO.test(cx, e + 10, cz, 1)?.name).toBe('airport-terminal');
+    const parked = fields.SFO.stands.find((s) => s.parked);
+    const mid = { x: parked.nose.x - parked.heading.x * 15, z: parked.nose.z - parked.heading.z * 15 };
+    expect(obs.SFO.test(mid.x, e + 3.2, mid.z, 0.5)?.name).toBe('parked-aircraft');
+    const r = getRunway('28R');
+    for (let a = 0; a < r.ldaM; a += 50) {
+      expect(obs.SFO.test(r.threshold.x + r.dir.x * a, e + 2, r.threshold.z + r.dir.z * a, 3)).toBeNull();
+    }
+    expect(obs.SFO.test(r.threshold.x - r.dir.x * 500, 4, r.threshold.z - r.dir.z * 500, 1)?.name).toBe('als-pier');
+  });
+
+  it('keeps the gate spawn stand clear', () => {
+    const g = getSpawn('sfo-gate');
+    const e = fields.SFO.elevation;
+    for (let a = -20; a <= 20; a += 4) {
+      const x = g.x + Math.sin((g.heading * Math.PI) / 180) * a;
+      const z = g.z - Math.cos((g.heading * Math.PI) / 180) * a;
+      expect(obs.SFO.test(x, e + 2.5, z, 2), `along ${a}`).toBeNull();
+    }
+  });
+
+  it('answers queries in well under 2 µs', () => {
+    const t0 = performance.now();
+    for (let i = 0; i < 100000; i++) obs.SFO.test(-1500 + (i % 300) * 10, 5 + (i % 7) * 10, -1500 + Math.floor(i / 300) * 10, 3);
+    expect(((performance.now() - t0) * 1000) / 100000).toBeLessThan(2);
+  });
+});
+
+describe('lights', () => {
+  const L = buildAllLights([fields.SFO, fields.OAK]);
+  const arr = L.list.toArray();
+
+  it('packs every light with sane values', () => {
+    expect(arr.length).toBe(L.list.count * STRIDE);
+    expect(L.list.count).toBeGreaterThan(5000);
+    for (let i = 0; i < arr.length; i++) expect(Number.isFinite(arr[i])).toBe(true);
+    expect(L.stats.papi).toBeGreaterThan(8 * 8);
+    expect(L.stats.beacon).toBe(4);
+  });
+
+  it('gives 28L/28R an ALSF-2 with a 15-flasher rabbit running toward the threshold', () => {
+    for (const id of ['28R', '28L']) {
+      const als = L.als.find((a) => a.airport === 'SFO' && a.runway === id);
+      expect(als.kind).toBe('ALSF2');
+      expect(als.lengthM).toBeCloseTo(2400 * FT, 1);
+      expect(als.pierM).toBeGreaterThan(600);
+    }
+    expect(approachLightLayout('ALSF2').stations.filter((s) => s.kind === 'flasher')).toHaveLength(15);
+    // rabbit phases: farthest flasher fires first
+    const rw = getRunway('28R');
+    const fl = [];
+    for (let i = 0; i < L.list.count; i++) {
+      if (arr[i * STRIDE + 12] !== LIGHT.RABBIT) continue;
+      const f = runwayFrame(rw, arr[i * STRIDE], arr[i * STRIDE + 2]);
+      if (Math.abs(f.cross) < 1 && f.along < 0 && f.along > -800) fl.push([f.along, arr[i * STRIDE + 13]]);
+    }
+    expect(fl).toHaveLength(15);
+    fl.sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < fl.length; i++) expect(fl[i][1]).toBeGreaterThan(fl[i - 1][1]);
+  });
+
+  it('builds ALS piers under the over-water stations', () => {
+    const segs = fields.SFO.piers.segments.map((s) => s.runway).sort();
+    expect(segs).toEqual(['19L', '28L', '28R']);
+  });
+});
+
+describe('exclusions', () => {
+  it('cover the SFO terminals and the control tower (the airport renders them)', () => {
+    const t = AIRPORT_DATA.SFO.tower;
+    expect(AIRPORT_EXCLUSIONS.some((e) => pointInPoly(e.polygon, t.x, t.z))).toBe(true);
+    const roles = new Set(AIRPORT_DATA.SFO.terminals.map((x) => x.role));
+    for (const r of ['itb', 'itb-a', 'itb-g', 't1', 't2', 't3']) expect(roles.has(r)).toBe(true);
+    expect(AIRPORT_EXCLUSIONS.length).toBeGreaterThanOrEqual(6);
+  });
+});

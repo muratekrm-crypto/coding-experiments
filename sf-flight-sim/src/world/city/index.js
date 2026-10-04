@@ -1,7 +1,7 @@
 // City system: buildings (worker-built tiles, LOD, obstacles), draped roads + street lights, trees.
 // Contract: CONTRACTS.md → ctx.city = { roads, roadInfo, stats() }.
 import * as THREE from 'three';
-import { LOD, ROAD, ROAD_NAMES, RF } from './config.js';
+import { LOD, ROAD, ROAD_NAMES, RF, ROAD_LIFT, TILE } from './config.js';
 import { loadSources } from './sources.js';
 import { BuildingSystem } from './buildings.js';
 import { RoadSystem, roadWidth } from './roads.js';
@@ -10,9 +10,8 @@ import { createFacadeMaterial } from './facadeMaterial.js';
 import { createRoadMaterial } from './roadMaterial.js';
 import { createStreetLightMaterial } from './lights.js';
 import { WorkerPool } from './workerPool.js';
-import { loadExclusions, compileExclusions, applyExclusions } from './exclusions.js';
+import { loadExclusions, loadAirfields, compileExclusions, applyExclusions } from './exclusions.js';
 import { MASK } from './roadGeometry.js';
-import { TILE } from './config.js';
 import { isDrawnRoad } from './data.js';
 
 /**
@@ -35,8 +34,12 @@ export async function init(ctx, opts = {}) {
   ctx.city = city;
 
   emit('City data…', 0);
+  // module imports run in parallel with the data fetches
+  let exclP = loadExclusions();
+  const airfieldsP = loadAirfields();
   const src = opts.sources ?? (await loadSources(ctx, { onProgress: (l, f) => emit(`City: ${l}`, f * 0.8) }));
   city.timings.load = Math.round(performance.now() - t0);
+  Object.assign(city.timings, src.timings ?? {});
   const tm = performance.now();
 
   const terrain = () => ctx.world?.terrain;
@@ -90,7 +93,6 @@ export async function init(ctx, opts = {}) {
   // --- buildings -------------------------------------------------------------------------------
   let buildings = null;
   let pool = null;
-  const exclusionSources = new Set();
   const applyEx = (list) => {
     if (!buildings || !list?.length) return 0;
     const hit = applyExclusions(src.buildings, compileExclusions(list));
@@ -104,11 +106,14 @@ export async function init(ctx, opts = {}) {
     facade.userData.uniforms.uFadeEnd.value = lod.minorBuildings;
   }
   city.timings.buildings = Math.round(performance.now() - tm);
+  const tx = performance.now();
   emit('City: exclusions', 0.85);
   // exclusion modules (landmark hero models, airport terminals) — may appear late
   let exFound = {};
   const checkExclusionModules = async () => {
-    const { list, found } = await loadExclusions();
+    const p = exclP ?? loadExclusions();
+    exclP = null;
+    const { list, found } = await p;
     const key = JSON.stringify(found);
     if (key !== JSON.stringify(exFound) && list.length) {
       exFound = found;
@@ -118,12 +123,22 @@ export async function init(ctx, opts = {}) {
     return found;
   };
   await checkExclusionModules();
+  city.timings.exclusions = Math.round(performance.now() - tx);
 
   // --- roads -----------------------------------------------------------------------------------
   const t1 = performance.now();
   let roads = null;
   if (src.roads && src.roads.count) {
-    roads = new RoadSystem(ctx, src.roads, { lod, material: roadMat, lightMaterial: lightMat, heightAt, maskAt });
+    // built-up land cover → sidewalks (hi-res raster where available)
+    const lcs = { water: 0, tree: 0, built: 0, grass: 0 };
+    const hiB = src.landcoverHi?.bounds;
+    const urbanAt = src.landcover
+      ? (x, z) => {
+          const L = hiB && x > hiB.minX && x < hiB.maxX && z > hiB.minZ && z < hiB.maxZ ? src.landcoverHi : src.landcover;
+          return L.sample(x, z, lcs).built > 0.3;
+        }
+      : null;
+    roads = new RoadSystem(ctx, src.roads, { lod, material: roadMat, lightMaterial: lightMat, heightAt, maskAt, urbanAt });
   }
   city.roads = src.roadsRaw ?? src.roads ?? null;
   const R = src.roads;
@@ -141,21 +156,80 @@ export async function init(ctx, opts = {}) {
     widthOf: (i) => (R ? roadWidth(R.cls[i], R.lanes ? R.lanes[i] : 0, R.flags ? R.flags[i] : 0) : 0),
     /** is road i drawn as a ribbon (not a footpath / tunnel)? */
     isDrawn: (i) => !!R && isDrawnRoad(R.cls[i]) && !((R.flags?.[i] ?? 0) & RF.TUNNEL),
-    /** y of the drawn road surface at (x, z) (terrain + ribbon lift) */
-    surfaceHeight: (x, z, cls = ROAD.PRIMARY) => heightAt(x, z) + 0.45 + (cls <= ROAD.TRUNK ? 0.1 : 0),
+    /** y of the drawn road surface at (x, z) (terrain + the class's ribbon lift) */
+    surfaceHeight: (x, z, cls = ROAD.PRIMARY) => heightAt(x, z) + (ROAD_LIFT[cls] ?? 0.4),
   };
   city.timings.roads = Math.round(performance.now() - t1);
 
   // --- trees -----------------------------------------------------------------------------------
   const t2 = performance.now();
+  // no trees on airfields (grass between runways): the airport flatten-zone polygons
+  const airfields = compileExclusions(await airfieldsP);
+  const inAirfield = (x, z) => {
+    for (const a of airfields) if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ && a.test(x, z)) return true;
+    return false;
+  };
   let trees = null;
+  // street-tree candidates: residential / tertiary pieces overlapping a tree block (bbox test)
+  const pieceBox = (p) => {
+    if (p.box) return p.box;
+    let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+    for (let i = 0; i < p.pts.length; i += 2) {
+      a = Math.min(a, p.pts[i]);
+      c = Math.max(c, p.pts[i]);
+      b = Math.min(b, p.pts[i + 1]);
+      d = Math.max(d, p.pts[i + 1]);
+    }
+    return (p.box = [a, b, c, d]);
+  };
+  // every drawn (non-tunnel) piece overlapping a block — trees keep their trunks off carriageways
+  const roadPieces = (x0, z0, x1, z1) => {
+    if (!roads) return null;
+    const out = [];
+    const m = 20;
+    const scan = (map, size, prefix) => {
+      const tx0 = Math.floor((x0 - m - TILE.originX) / size);
+      const tx1 = Math.floor((x1 + m - TILE.originX) / size);
+      const tz0 = Math.floor((z0 - m - TILE.originZ) / size);
+      const tz1 = Math.floor((z1 + m - TILE.originZ) / size);
+      for (let tz = tz0; tz <= tz1; tz++) {
+        for (let tx = tx0; tx <= tx1; tx++) {
+          const t = map.get(`${prefix}${tx},${tz}`);
+          if (!t) continue;
+          for (const p of t.pieces) {
+            if (p.flags & RF.TUNNEL) continue;
+            const bx = pieceBox(p);
+            if (bx[2] < x0 - m || bx[0] > x1 + m || bx[3] < z0 - m || bx[1] > z1 + m) continue;
+            out.push(p);
+          }
+        }
+      }
+    };
+    scan(roads.minor, TILE.size, 'F');
+    scan(roads.major, TILE.size * TILE.coarseFactor, 'C');
+    return out;
+  };
   const streets = (x0, z0, x1, z1) => {
     if (!roads) return [];
-    const tx = Math.floor(((x0 + x1) / 2 - TILE.originX) / TILE.size);
-    const tz = Math.floor(((z0 + z1) / 2 - TILE.originZ) / TILE.size);
-    const t = roads.minor.get(`F${tx},${tz}`);
-    if (!t) return [];
-    return t.pieces.filter((p) => (p.cls === ROAD.RESIDENTIAL || p.cls === ROAD.TERTIARY) && !(p.flags & (RF.BRIDGE | RF.TUNNEL)));
+    const out = [];
+    const m = 15;
+    const tx0 = Math.floor((x0 - m - TILE.originX) / TILE.size);
+    const tx1 = Math.floor((x1 + m - TILE.originX) / TILE.size);
+    const tz0 = Math.floor((z0 - m - TILE.originZ) / TILE.size);
+    const tz1 = Math.floor((z1 + m - TILE.originZ) / TILE.size);
+    for (let tz = tz0; tz <= tz1; tz++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const t = roads.minor.get(`F${tx},${tz}`);
+        if (!t) continue;
+        for (const p of t.pieces) {
+          if ((p.cls !== ROAD.RESIDENTIAL && p.cls !== ROAD.TERTIARY) || p.flags & (RF.BRIDGE | RF.TUNNEL)) continue;
+          const bx = pieceBox(p);
+          if (bx[2] < x0 - m || bx[0] > x1 + m || bx[3] < z0 - m || bx[1] > z1 + m) continue;
+          out.push(p);
+        }
+      }
+    }
+    return out;
   };
   if (src.landcover || roads) {
     trees = new TreeSystem(
@@ -165,14 +239,20 @@ export async function init(ctx, opts = {}) {
         landcoverHi: src.landcoverHi,
         heightAt,
         maskAt,
-        blocked: buildings ? (x, z) => buildings.grid.footprintAt(x, z, 2.5) >= 0 : null,
+        blocked: (x, z) => inAirfield(x, z) || (buildings ? buildings.grid.footprintAt(x, z, 2.5) >= 0 : false),
         streets,
+        roadPieces,
         palms: PALM_ROWS,
       },
       lod,
     );
   }
   city.timings.trees = Math.round(performance.now() - t2);
+  // main-thread CPU spent in init after the fetches (decode + prepare + system setup; the awaited
+  // exclusion imports are network waits and not counted)
+  city.timings.mainThreadCpu =
+    (city.timings.decodeBuildings ?? 0) + (city.timings.decodeRoads ?? 0) + (city.timings.prepareBuildings ?? 0) + (city.timings.prepareRoads ?? 0) +
+    city.timings.buildings + city.timings.roads + city.timings.trees;
   city.timings.init = Math.round(performance.now() - t0);
   city.timings.mainThread = Math.round(performance.now() - tm);
   emit('City ready', 1);
@@ -188,7 +268,10 @@ export async function init(ctx, opts = {}) {
   let lastQuality = quality();
   const camPos = new THREE.Vector3();
 
+  const profile = { updateMs: 0, maxMs: 0, frames: 0 };
+  city.profile = profile;
   function update(dt, c = ctx) {
+    const tu = performance.now();
     elapsed += dt || 0;
     if (firstUpdate) {
       firstUpdate = false;
@@ -242,15 +325,27 @@ export async function init(ctx, opts = {}) {
     lightMat.uniforms.uFar.value = lod.lights;
     cam.getWorldPosition(camPos);
     const view = { position: camPos };
+    let tb = performance.now();
     if (buildings) {
       buildings.aviation.material.uniforms.uNight.value = night;
       buildings.aviation.material.uniforms.uScale.value = scale;
       buildings.update(dt, view);
     }
+    let tn = performance.now();
+    profile.bMax = Math.max(profile.bMax ?? 0, tn - tb);
+    tb = tn;
     roads?.update(dt, view, night);
+    tn = performance.now();
+    profile.rMax = Math.max(profile.rMax ?? 0, tn - tb);
+    tb = tn;
     const windKt = ctx.settings?.wind?.speedKt ?? 8;
-    trees?.update(dt, view, THREE.MathUtils.clamp(0.3 + windKt / 12, 0.3, 2.5));
+    trees?.update(dt, cam, THREE.MathUtils.clamp(0.3 + windKt / 12, 0.3, 2.5), camPos);
+    profile.tMax = Math.max(profile.tMax ?? 0, performance.now() - tb);
     city.ready = !(buildings?.backlog || roads?.backlog || trees?.backlog);
+    const ms = performance.now() - tu;
+    profile.frames++;
+    profile.updateMs += (ms - profile.updateMs) * 0.05;
+    if (ms > profile.maxMs) profile.maxMs = ms;
   }
 
   const frustum = new THREE.Frustum();
@@ -265,6 +360,7 @@ export async function init(ctx, opts = {}) {
     const out = { calls: 0, triangles: 0, points: 0, byGroup: {} };
     const walk = (root, label) => {
       const g = { calls: 0, triangles: 0, points: 0 };
+      root?.updateMatrixWorld();
       root?.traverseVisible((o) => {
         if (!o.isMesh && !o.isPoints) return;
         const geo = o.geometry;
@@ -296,6 +392,9 @@ export async function init(ctx, opts = {}) {
     out.ready = city.ready;
     return out;
   }
+
+  /** Test/benchmark helper: one update with the given dt (no render). */
+  city.step = (dt = 1 / 60) => update(dt, ctx);
 
   /** Test helper: run updates until all streaming work around the camera is done. */
   city.settle = async (maxFrames = 2000) => {

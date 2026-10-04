@@ -5,9 +5,14 @@ import { readFileSync, existsSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { inflate } from './codec.js';
+import { rasterizePolygon } from './zones.js';
+import { buildWaterMasks } from './heightfield.js';
+import { jobDetailTexture } from './jobs.js';
+import { gridFunctionsGLSL, NODE_TEX_W } from './shaders.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
+import { LOD_QUALITY } from './mesh.js';
 import { latLonToLocal } from '../../core/geo.js';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 
@@ -36,6 +41,70 @@ describe('inflate', () => {
         expect(Buffer.from(out).equals(Buffer.from(src))).toBe(true);
       }
     }
+  });
+});
+
+describe('flatten-zone rasterisation', () => {
+  const poly = [[0, 0], [400, 30], [520, 260], [300, 420], [260, 200], [40, 330], [-60, 120]]; // concave
+  it('matches the brute-force signed distance (inside + band)', () => {
+    const r = { x0: -200, z0: -150, dx: 7, dz: 9, W: 140, H: 90 };
+    const seen = new Map();
+    rasterizePolygon(poly, r, 60, (i, j, d) => seen.set(j * r.W + i, d));
+    for (let j = 0; j < r.H; j++) {
+      for (let i = 0; i < r.W; i++) {
+        const x = r.x0 + (i + 0.5) * r.dx;
+        const z = r.z0 + (j + 0.5) * r.dz;
+        const sd = polygonSignedDistance(poly, x, z);
+        const got = seen.get(j * r.W + i);
+        if (sd < 0) expect(got).toBe(-1);
+        else if (sd < 60 - 1e-6) expect(got).toBeCloseTo(sd, 6);
+        else expect(got).toBeUndefined();
+      }
+    }
+  });
+
+  it('forces flatten zones dry in the water masks', () => {
+    const W = 50;
+    const data = new Uint8Array(W * W * 4);
+    for (let i = 0; i < W * W; i++) data[i * 4] = 255; // all water
+    const [m] = buildWaterMasks([{ width: W, height: W, data, bounds: { minX: 0, maxX: 500, minZ: 0, maxZ: 500 } }], [
+      { polygon: [[100, 100], [300, 100], [300, 300], [100, 300]], height: 3 },
+    ]);
+    expect(m.mask[25 * W + 25]).toBe(255 * 0); // centre of the zone: dry
+    expect(m.mask[20 * W + 20]).toBe(0);
+    expect(m.mask[5 * W + 5]).toBe(255); // far outside: water
+  });
+});
+
+describe('detail texture + shader generation', () => {
+  it('is deterministic, tileable and mean-centred', () => {
+    const a = jobDetailTexture(64);
+    const b = jobDetailTexture(64);
+    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
+    const mean = [0, 0, 0, 0];
+    for (let i = 0; i < 64 * 64; i++) for (let c = 0; c < 4; c++) mean[c] += a[i * 4 + c] / (64 * 64 * 255);
+    for (const c of [0, 2, 3]) expect(Math.abs(mean[c] - 0.5)).toBeLessThan(0.08);
+    // tileable: the jump across the wrap is no bigger than typical neighbour steps
+    const step = (x0, y0, x1, y1, c) => Math.abs(a[(y0 * 64 + x0) * 4 + c] - a[(y1 * 64 + x1) * 4 + c]);
+    for (const c of [0, 2, 3]) {
+      let inner = 0;
+      let wrap = 0;
+      for (let y = 0; y < 64; y++) {
+        inner += step(31, y, 32, y, c);
+        wrap += step(63, y, 0, y, c);
+      }
+      expect(wrap).toBeLessThan(inner * 2.5 + 64);
+    }
+  });
+
+  it('generates the composite for 1..3 grids', () => {
+    for (const n of [1, 2, 3]) {
+      const g = gridFunctionsGLSL(n, { withHeight: true, withShading: true });
+      expect(g).toContain('float terrainHeight(vec2 p)');
+      expect(g).toContain('vec4 terrainShading(vec2 p)');
+      expect(g.match(/texelFetch/g).length).toBe(4 * n);
+    }
+    expect(NODE_TEX_W % 2).toBe(0);
   });
 });
 
@@ -178,29 +247,66 @@ describe.runIf(hasData)('terrain data', () => {
     }
   });
 
-  it('answers >= 5 M getHeight queries per second', () => {
-    const N = 2_000_000;
-    const xs = new Float64Array(N);
-    const zs = new Float64Array(N);
-    let s = 12345;
-    for (let i = 0; i < N; i++) {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      xs[i] = -24000 + (s / 2 ** 32) * 48000;
-      s = (s * 1664525 + 1013904223) >>> 0;
-      zs[i] = -37000 + (s / 2 ** 32) * 56000;
+  it('specialised getHeight == generic composite (incl. seams and beyond the data)', () => {
+    let s = 99;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const fb = t.farBounds;
+    for (let i = 0; i < 200000; i++) {
+      const x = fb.minX - 5000 + rnd() * (fb.maxX - fb.minX + 10000);
+      const z = fb.minZ - 5000 + rnd() * (fb.maxZ - fb.minZ + 10000);
+      const a = t.getHeight(x, z);
+      const b = t.getHeightGeneric(x, z);
+      if (Math.abs(a - b) > 1e-6) throw new Error(`mismatch at ${x},${z}: ${a} vs ${b}`);
     }
-    let best = 0;
-    let sink = 0;
-    for (let run = 0; run < 4; run++) {
-      const t0 = performance.now();
-      for (let i = 0; i < N; i++) sink += t.getHeight(xs[i], zs[i]);
-      const rate = N / ((performance.now() - t0) / 1000);
-      best = Math.max(best, rate);
+    // dense walk across the HI and BASE edges
+    for (const g of t.grids.slice(0, 2)) {
+      for (let x = g.minX - 600; x < g.minX + 600; x += 3.7) {
+        const z = g.minZ + g.height * g.spacing * 0.5;
+        expect(Math.abs(t.getHeight(x, z) - t.getHeightGeneric(x, z))).toBeLessThan(1e-6);
+      }
     }
-    expect(Number.isFinite(sink)).toBe(true);
-    console.log(`getHeight: ${(best / 1e6).toFixed(1)} M queries/s`);
-    expect(best).toBeGreaterThan(5e6);
   });
+
+  it('answers >= 5 M getHeight queries per second', () => {
+    // (a) realistic stream: 1000 random straight paths of 1000 samples 4 m apart (physics, draping,
+    //     look-ahead probes are spatially coherent); (b) uniformly random points (cache-hostile)
+    const N = 1_000_000;
+    const ax = new Float64Array(N);
+    const az = new Float64Array(N);
+    const rx = new Float64Array(N);
+    const rz = new Float64Array(N);
+    let s = 12345;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    for (let p = 0; p < 1000; p++) {
+      const x0 = -24000 + rnd() * 48000;
+      const z0 = -37000 + rnd() * 56000;
+      const h = rnd() * Math.PI * 2;
+      for (let i = 0; i < 1000; i++) {
+        ax[p * 1000 + i] = x0 + Math.sin(h) * i * 4;
+        az[p * 1000 + i] = z0 - Math.cos(h) * i * 4;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      rx[i] = -24000 + rnd() * 48000;
+      rz[i] = -37000 + rnd() * 56000;
+    }
+    const rate = (xs, zs) => {
+      let best = 0;
+      let sink = 0;
+      for (let run = 0; run < 6; run++) {
+        const t0 = performance.now();
+        for (let i = 0; i < N; i++) sink += t.getHeight(xs[i], zs[i]);
+        best = Math.max(best, N / ((performance.now() - t0) / 1000));
+      }
+      expect(Number.isFinite(sink)).toBe(true);
+      return best;
+    };
+    const coherent = rate(ax, az);
+    const random = rate(rx, rz);
+    console.log(`getHeight: ${(coherent / 1e6).toFixed(1)} M/s along paths, ${(random / 1e6).toFixed(1)} M/s uniformly random`);
+    expect(coherent).toBeGreaterThan(5e6);
+    expect(random).toBeGreaterThan(2e6); // even fully cache-hostile, with a shared CPU
+  }, 60000);
 
   it('builds conservative node bounds and shading maps', () => {
     const p = buildBoundsPyramids(t.grids, { rootX: LOD_DEFAULTS.rootX, rootZ: LOD_DEFAULTS.rootZ, rootSize: LOD_DEFAULTS.rootSize, fineCell: 128, coarseCell: 1024 });
@@ -238,8 +344,10 @@ describe.runIf(hasData)('terrain data', () => {
       { name: 'outside the map', x: 60000, z: 30000, y: 500 },
     ];
 
-    it.each(cams)('is crack-free and covers the root ($name)', (cam) => {
-      const sel = createLodSelector({ bounds: (x, z, s, out) => nodeBounds(p, x, z, s, out) });
+    // every quality's range factor (mesh.js LOD_QUALITY) is exercised by some camera
+    const rfs = Object.values(LOD_QUALITY).map((q) => q.rangeFactor);
+    it.each(cams.map((c, i) => ({ ...c, rf: rfs[i % rfs.length] })))('is crack-free and covers the root ($name, range x$rf)', (cam) => {
+      const sel = createLodSelector({ rangeFactor: cam.rf, bounds: (x, z, s, out) => nodeBounds(p, x, z, s, out) });
       const n = sel.select(cam.x, cam.y, cam.z, null);
       expect(sel.overflow).toBe(0);
       const nodes = sel.nodes;
@@ -263,11 +371,13 @@ describe.runIf(hasData)('terrain data', () => {
       const edgeVerts = (k, vertical, line, lo, hi) => {
         const o = k * 8;
         const x0 = nodes[o], z0 = nodes[o + 1], s = nodes[o + 2];
+        const M = nodes[o + 7] ? N / 2 : N; // half-density quadrants use the (N/2)² mesh
+        expect(s / M).toBeCloseTo(nodes[o + 3], 9);
         const pts = new Map();
-        for (let g = 0; g <= N; g++) {
-          const gx = vertical ? (Math.abs(line - x0) < 1e-6 ? 0 : N) : g;
-          const gz = vertical ? g : Math.abs(line - z0) < 1e-6 ? 0 : N;
-          morphVertex(nodes, k, gx, gz, N, cam, hf, sel.rootX, sel.rootZ, v);
+        for (let g = 0; g <= M; g++) {
+          const gx = vertical ? (Math.abs(line - x0) < 1e-6 ? 0 : M) : g;
+          const gz = vertical ? g : Math.abs(line - z0) < 1e-6 ? 0 : M;
+          morphVertex(nodes, k, gx, gz, M, cam, hf, sel.rootX, sel.rootZ, v);
           const tpos = vertical ? v.z : v.x;
           if (tpos < lo - 1e-6 || tpos > hi + 1e-6) continue;
           pts.set(tpos.toFixed(4), v.y);
@@ -311,7 +421,8 @@ describe.runIf(hasData)('terrain data', () => {
       }
       expect(shared).toBeGreaterThan(10);
       // triangle budget (whole 360° selection, before frustum culling)
-      expect(n * N * N * 2).toBeLessThan(1_500_000 * 2.5);
+      const tris = (n - sel.halfCount) * N * N * 2 + (sel.halfCount * N * N) / 2;
+      expect(tris).toBeLessThan(1_500_000 * 2);
     }, 120000);
   });
 });

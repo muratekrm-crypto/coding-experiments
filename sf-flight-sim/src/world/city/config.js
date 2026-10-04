@@ -19,9 +19,9 @@ export const AVIATION_LIGHT_HEIGHT = 85; // m
 
 /** Per-quality LOD radii (m). Minor buildings sink into the ground over the last `fade` metres. */
 export const LOD = Object.freeze({
-  low: { minorBuildings: 2600, majorBuildings: 16000, minorRoads: 2200, majorRoads: 9000, lights: 16000, trees: 2200, trees3d: 350, fade: 600, workers: 2 },
-  medium: { minorBuildings: 3400, majorBuildings: 22000, minorRoads: 2800, majorRoads: 12000, lights: 22000, trees: 3000, trees3d: 450, fade: 700, workers: 2 },
-  high: { minorBuildings: 4200, majorBuildings: 28000, minorRoads: 3400, majorRoads: 15000, lights: 28000, trees: 3600, trees3d: 550, fade: 800, workers: 3 },
+  low: { nearDetail: 550, minorBuildings: 2600, majorBuildings: 16000, minorRoads: 2200, majorRoads: 9000, lights: 16000, trees: 2200, trees3d: 280, fade: 600, workers: 2 },
+  medium: { nearDetail: 750, minorBuildings: 3400, majorBuildings: 22000, minorRoads: 2800, majorRoads: 12000, lights: 22000, trees: 3000, trees3d: 400, fade: 700, workers: 2 },
+  high: { nearDetail: 950, minorBuildings: 4200, majorBuildings: 28000, minorRoads: 3400, majorRoads: 15000, lights: 28000, trees: 3600, trees3d: 500, fade: 800, workers: 3 },
 });
 
 /** Facade styles (worker picks one per building; the facade shader branches on it). */
@@ -47,7 +47,9 @@ export const ROAD = Object.freeze({
 export const ROAD_NAMES = Object.freeze(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'service', 'unclassified', 'link', 'track', 'path']);
 
 /** Road flags (bit field). */
-export const RF = Object.freeze({ BRIDGE: 1, TUNNEL: 2, ONEWAY: 4, LINK: 8 });
+export const RF = Object.freeze({ BRIDGE: 1, TUNNEL: 2, ONEWAY: 4, LINK: 8, SIDEWALK: 16 });
+/** Sidewalk width (m) per side on urban streets (flag RF.SIDEWALK), by class. */
+export const SIDEWALK_WIDTH = Object.freeze([0, 0, 3.2, 3.0, 2.8, 2.6, 0, 2.2, 0, 0, 0]);
 
 /** Default total carriageway width per class (m) when the data has no lane count. */
 export const ROAD_WIDTH = Object.freeze([14, 12, 13, 11, 9, 8, 4.5, 7, 7, 3.5, 0]);

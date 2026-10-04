@@ -116,17 +116,21 @@ export function fitToConfig(design, config) {
     if (mains.length && fronts.length) {
       const mainZ = mains.reduce((a, w) => a + w.z, 0) / mains.length;
       cgZ = design.mainZ - mainZ;
+      // Wheels are modelled AT REST (static compression: tyre bottom on the ground, y = 0 in the
+      // design frame = -gearHeight in the body frame). The config's w.y is the fully extended
+      // position -(gearHeight + staticCompression); animate() offsets by (compression - rest).
       wheels = cfgWheels.map((w) => ({
         x: w.x,
-        y: (w.y ?? -gearHeight) + gearHeight,
+        y: 0,
         z: w.z + cgZ,
+        rest: Number.isFinite(w.y) ? Math.max(0, -w.y - gearHeight) : w.staticCompression ?? 0,
         role: Math.abs(w.x) <= 0.3 ? 'nose' : w.x > 0 ? 'mainR' : 'mainL',
         cfg: w,
       }));
     }
   }
   if (!wheels) {
-    wheels = design.wheels.map((w) => ({ ...w, y: 0 }));
+    wheels = design.wheels.map((w) => ({ ...w, y: 0, rest: 0 }));
   }
   return {
     cgZ,
@@ -137,6 +141,77 @@ export function fitToConfig(design, config) {
     /** design-frame point -> body frame */
     toBody: (p) => [p[0], p[1] - gearHeight, p[2] - cgZ],
   };
+}
+
+/**
+ * Converts the design-frame lights/anchors of a model to the body frame and derives the wheel
+ * contact points (body frame) the effects and tests use.
+ */
+export function toBodyFrame(fit, { lights = [], anchors = {} }) {
+  const tb = (p) => fit.toBody(p);
+  const conv = (v) => (Array.isArray(v) && Array.isArray(v[0]) ? v.map(tb) : Array.isArray(v) ? tb(v) : v);
+  return {
+    lights: lights.map((l) => ({ ...l, pos: tb(l.pos) })),
+    anchors: Object.fromEntries(Object.entries(anchors).map(([k, v]) => [k, conv(v)])),
+    wheelContacts: fit.wheels.map((w, i) => ({ i, role: w.role, pos: tb([w.x, w.y, w.z]), rest: w.rest ?? 0 })),
+  };
+}
+
+/**
+ * Motion-blurred propeller disc (transparent, 1 draw call). Radial alpha follows the blade chord,
+ * faint blade "ghosts" sweep around; opacity is lowered from the cockpit.
+ */
+export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe9e9e2 } = {}) {
+  const g = new THREE.RingGeometry(hubR, radius, 64, 1);
+  const uniforms = {
+    uAngle: { value: 0 },
+    uOpacity: { value: 0 },
+    uBlades: { value: blades },
+    uR0: { value: hubR / radius },
+    uColor: { value: new THREE.Color(color) },
+    uTip: { value: new THREE.Color(tip) },
+  };
+  const m = new THREE.ShaderMaterial({
+    name: 'prop-disc',
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 vP;
+      void main() {
+        vP = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }`,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_fragment>
+      uniform float uAngle, uOpacity, uBlades, uR0;
+      uniform vec3 uColor, uTip;
+      varying vec2 vP;
+      void main() {
+        #include <logdepthbuf_fragment>
+        float R = ${radius.toFixed(4)};
+        float r = length(vP) / R;
+        float a = atan(vP.y, vP.x);
+        // blade chord distribution -> time-averaged coverage
+        float chord = mix(0.55, 1.0, smoothstep(uR0, 0.55, r)) * mix(1.0, 0.45, smoothstep(0.8, 1.0, r));
+        float ghost = 0.5 + 0.5 * cos(uBlades * (a - uAngle));
+        float cover = chord * (0.55 + 0.45 * pow(ghost, 5.0));
+        float tipBand = smoothstep(0.9, 0.93, r) * (1.0 - smoothstep(0.985, 1.0, r));
+        vec3 col = mix(uColor, uTip, tipBand);
+        float edge = 1.0 - smoothstep(0.97, 1.0, r);
+        gl_FragColor = vec4(col, uOpacity * cover * edge);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.name = 'prop-disc';
+  mesh.renderOrder = 5;
+  return { mesh, uniforms };
 }
 
 // --- rig helpers (zero allocation) ------------------------------------------------------------

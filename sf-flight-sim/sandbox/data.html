@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data sandbox</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1016; font: 12px system-ui, sans-serif; }
+      #hud { position: fixed; left: 8px; top: 8px; color: #e8eef5; background: #000a; padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; max-width: 46vw; }
+      #pick { position: fixed; right: 8px; top: 8px; color: #e8eef5; background: #000a; padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; }
+      #legend { position: fixed; left: 8px; bottom: 8px; color: #e8eef5; background: #000a; padding: 6px 8px; border-radius: 4px; pointer-events: none; }
+      #legend i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; vertical-align: -1px; }
+    </style>
+  </head>
+  <body>
+    <div id="hud">loading…</div>
+    <div id="pick"></div>
+    <div id="legend"></div>
+    <script type="module" src="./data.js"></script>
+  </body>
+</html>

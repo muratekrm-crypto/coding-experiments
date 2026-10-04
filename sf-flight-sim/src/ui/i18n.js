@@ -96,6 +96,7 @@ export const STRINGS = {
     'help.group.camera': 'Kamera',
     'help.group.ui': 'Arayüz',
     'help.group.other': 'Diğer',
+    'help.group.gamepad': 'Oyun kumandası',
     'help.touch': 'Dokunmatik: sol çubuk burun/yatış, sağ kaydırıcı gaz, düğmeler iniş takımı, flap, fren ve kamera.',
     'key.pitch': 'Burun aşağı / yukarı',
     'key.roll': 'Sola / sağa yatış',
@@ -203,6 +204,21 @@ export const STRINGS = {
     'touch.map': 'Harita',
     'touch.throttle': 'Gaz',
     'touch.stick': 'Kumanda çubuğu',
+    'set.qualityDesc': 'Uyarlamalı çözünürlük her zaman açık',
+    'ac.spanShort': 'Açıklık',
+    'hint.a3touch': 'Sağ üstteki düğmeler: duraklat ve harita',
+    'mission.unavailable': 'Görev başlatılamadı',
+    'mission.goAround': 'Pas geçildi: yaklaşmaya devam',
+    'results.noRings': 'Hiç halkadan geçilmedi',
+    'results.tooFar': 'Havalimanından çok uzaklaştınız',
+    'touch.gearShort': 'TAKIM',
+    'touch.flapsUpShort': 'FLAP ▲',
+    'touch.flapsDownShort': 'FLAP ▼',
+    'touch.brakeShort': 'FREN',
+    'touch.cameraShort': 'KAMERA',
+    'map.title': 'Hareketli harita',
+    'map.hint': 'Sürükle · tekerlek · M',
+    'map.landmarks': 'Simge yapılar',
     'fps.label': 'FPS',
   },
   en: {
@@ -297,6 +313,7 @@ export const STRINGS = {
     'help.group.camera': 'Camera',
     'help.group.ui': 'Interface',
     'help.group.other': 'Other',
+    'help.group.gamepad': 'Gamepad',
     'help.touch': 'Touch: left stick pitch/roll, right slider throttle, buttons for gear, flaps, brakes and camera.',
     'key.pitch': 'Nose down / up',
     'key.roll': 'Bank left / right',
@@ -404,6 +421,21 @@ export const STRINGS = {
     'touch.map': 'Map',
     'touch.throttle': 'Throttle',
     'touch.stick': 'Control stick',
+    'set.qualityDesc': 'Adaptive resolution is always on',
+    'ac.spanShort': 'Span',
+    'hint.a3touch': 'Top-right buttons: pause and map',
+    'mission.unavailable': 'Could not start the mission',
+    'mission.goAround': 'Go-around: continue the approach',
+    'results.noRings': 'No rings were passed',
+    'results.tooFar': 'You flew too far from the airport',
+    'touch.gearShort': 'GEAR',
+    'touch.flapsUpShort': 'FLAPS ▲',
+    'touch.flapsDownShort': 'FLAPS ▼',
+    'touch.brakeShort': 'BRAKE',
+    'touch.cameraShort': 'CAM',
+    'map.title': 'Moving map',
+    'map.hint': 'Drag · wheel · M',
+    'map.landmarks': 'Landmarks',
     'fps.label': 'FPS',
   },
 };
@@ -418,7 +450,7 @@ export const CREDITS =
  */
 export function createI18n(settings) {
   const lang = () => (settings?.lang === 'en' ? 'en' : 'tr');
-  /** t('key', {vars}) */
+  /** t(key, vars?) -> localized string ({name} placeholders filled) */
   const t = (key, vars) => {
     const table = STRINGS[lang()];
     let s = table[key] ?? STRINGS.en[key] ?? key;

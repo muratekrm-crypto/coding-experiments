@@ -1,4 +1,243 @@
-// Placeholder system — replaced by the owning agent. Contract: CONTRACTS.md.
+// Aircraft visuals system (#7): the player's 3D aircraft (procedural models, one skinned draw call
+// each + glass/prop-disc/flames extras), exterior lights, effects, cockpit interiors and the
+// instant-replay recorder/player.
+//
+// ctx.aircraftVisual = {
+//   holder    Object3D at the shown aircraft pose (CG, body frame; replay pose during replays)
+//   model     current model { group, info, lights, anchors, wheelContacts, animate(vs, dt), … }
+//   info      { cockpitEye [x,y,z] (body), cockpitFov, cockpitPitch, chase {distance, height}, radius, length, wingspan }
+//   hidden    true when the airframe is destroyed (debris shown instead)
+//   replay    ReplayController { active, start(), stop(), toggle(), elapsed, duration, … }
+//   velocity  world m/s of the shown pose, vs = visual state being shown, effects, lights
+// }  — rebuilt on 'aircraft:changed'.
+import * as THREE from 'three';
+import { buildModel } from './models/index.js';
+import { createLights } from './lights.js';
+import { Effects } from './effects.js';
+import { ReplayBuffer, ReplayController, createVisualState } from './replay.js';
+
+/**
+ * @param {object} ctx engine context
+ */
 export async function init(ctx) {
-  return { update(dt, ctx) {} };
+  const holder = new THREE.Group();
+  holder.name = 'player-aircraft';
+  ctx.scene.add(holder);
+  const lights = createLights(ctx);
+  const effects = new Effects(ctx);
+  ctx.scene.add(effects.group);
+  const replay = new ReplayController(ctx, new ReplayBuffer({ duration: 30, rate: 30 }));
+  const vsReplay = createVisualState(6);
+  const pose = { position: holder.position, quaternion: holder.quaternion, velocity: new THREE.Vector3() };
+
+  let model = null;
+  let modelKey = '';
+  let aircraftRef = null;
+  let simTime = 0;
+  let crashAt = -1;
+  let liveHidden = false;
+  let hidden = false;
+  let cockpit = null;
+  let cockpitOn = false;
+  let lastCrash = null;
+
+  const visual = {
+    holder,
+    model: null,
+    info: null,
+    hidden: false,
+    replay,
+    effects,
+    lights,
+    velocity: pose.velocity,
+    vs: null,
+    /** Force a rebuild of the current model (e.g. after a quality change). */
+    rebuild: () => attach(ctx.aircraft, true),
+    /** Show / hide the cockpit interior (the camera system calls this; replay cockpit shots too). */
+    setInterior: (on) => {
+      if (!!on !== cockpitOn) setCockpit(!!on);
+    },
+    get interior() {
+      return cockpitOn;
+    },
+    stats: () => stats(),
+  };
+  ctx.aircraftVisual = visual;
+
+  function disposeModel() {
+    if (cockpit) {
+      cockpit.dispose?.();
+      cockpit = null;
+    }
+    if (model) {
+      model.group.removeFromParent();
+      model.dispose?.();
+      model = null;
+    }
+  }
+
+  function setHidden(h) {
+    hidden = h;
+    visual.hidden = h;
+    if (model) model.group.visible = !h;
+  }
+
+  function attach(aircraft, force = false) {
+    aircraftRef = aircraft;
+    if (replay.active) replay.stop();
+    replay.buffer.clear();
+    effects.clear();
+    crashAt = -1;
+    liveHidden = false;
+    lastCrash = null;
+    const id = aircraft?.id ?? 'c172';
+    const key = `${id}|${ctx.settings?.quality ?? 'high'}`;
+    if (force || key !== modelKey || !model) {
+      disposeModel();
+      const t0 = performance.now();
+      model = buildModel(id, { config: aircraft?.config, quality: ctx.settings?.quality ?? 'high', renderer: ctx.renderer });
+      model.buildMs = Math.round(performance.now() - t0);
+      modelKey = key;
+      holder.add(model.group);
+      lights.setModel(model, holder);
+      cockpitOn = false;
+      setCockpit(ctx.cameraMode === 'cockpit');
+    }
+    effects.setModel(model, aircraft?.config);
+    setHidden(false);
+    visual.model = model;
+    visual.info = model.info;
+    if (aircraft?.state) syncLive(aircraft.state);
+  }
+
+  function setCockpit(on) {
+    cockpitOn = on;
+    if (on && !cockpit && model?.buildCockpit) {
+      try {
+        cockpit = model.buildCockpit({ renderer: ctx.renderer, quality: ctx.settings?.quality });
+        if (cockpit?.group) model.group.add(cockpit.group);
+      } catch (err) {
+        console.error('[aircraft] cockpit build failed', err);
+        cockpit = null;
+      }
+    }
+    if (cockpit?.group) cockpit.group.visible = on;
+    model?.setView?.(on ? 'cockpit' : 'exterior');
+  }
+
+  function syncLive(s) {
+    pose.position.copy(s.position);
+    pose.quaternion.copy(s.quaternion);
+    if (s.velocity) pose.velocity.copy(s.velocity);
+    else pose.velocity.set(0, 0, 0);
+  }
+
+  const offs = [];
+  offs.push(ctx.bus.on('aircraft:changed', (a) => attach(a)));
+  // the replay director's short cockpit shots also need the interior
+  offs.push(ctx.bus.on('camera:mode', (e) => setCockpit(e?.mode === 'cockpit')));
+  offs.push(
+    ctx.bus.on('aircraft:touchdown', (e) => {
+      if (replay.active) return;
+      replay.buffer.event(simTime, 'touchdown', e);
+      effects.touchdown(e, pose, pose.velocity);
+    }),
+  );
+  offs.push(
+    ctx.bus.on('aircraft:crash', (e) => {
+      if (replay.active) return;
+      const s = e?.state ?? ctx.aircraft?.state;
+      if (s) syncLive(s);
+      crashAt = simTime;
+      lastCrash = { reason: e?.reason ?? '', groundType: s?.groundType };
+      replay.buffer.event(simTime, 'crash', lastCrash);
+      const hide = effects.crashed(lastCrash.reason, s ?? { groundType: 'ground' }, pose, pose.velocity);
+      liveHidden = hide;
+      setHidden(hide);
+    }),
+  );
+  offs.push(
+    ctx.bus.on('sim:resume', () => {
+      if (replay.active) replay.stop();
+    }),
+  );
+  offs.push(
+    ctx.bus.on('replay:state', (e) => {
+      effects.clear();
+      if (e?.active) {
+        setHidden(false);
+      } else {
+        // back to live: the destroyed state (and its smoke) comes back
+        setHidden(liveHidden);
+        if (lastCrash && ctx.aircraft?.state?.crashed) effects.restoreCrash?.(lastCrash, ctx.aircraft.state, liveHidden);
+      }
+    }),
+  );
+  offs.push(
+    ctx.bus.on('settings:changed', (e) => {
+      if (e?.key === 'quality' && ctx.aircraft) attach(ctx.aircraft, true);
+    }),
+  );
+
+  if (ctx.aircraft) attach(ctx.aircraft);
+
+  const _ev = [];
+  function stats() {
+    const geo = model?.body?.geometry;
+    return {
+      id: model?.id,
+      buildMs: model?.buildMs,
+      triangles: geo ? geo.index.count / 3 : 0,
+      cockpitTriangles: cockpit?.triangles ?? 0,
+      effects: effects.stats(),
+      replay: { frames: replay.buffer.count, seconds: +replay.buffer.length.toFixed(2), active: replay.active },
+    };
+  }
+
+  return {
+    update(dt) {
+      const a = ctx.aircraft;
+      if (!a?.state) return;
+      if (a !== aircraftRef) attach(a);
+      const s = a.state;
+      const rdt = ctx.time?.dt ?? dt;
+      simTime += dt;
+      let vs = s;
+      let vdt = dt;
+      if (replay.active) {
+        const ev = replay.advance(rdt, vsReplay);
+        if (replay.active) {
+          vs = vsReplay;
+          vdt = rdt;
+          // replay pose: ReplayController keeps its own pose object
+          pose.position.copy(replay.pose.position);
+          pose.quaternion.copy(replay.pose.quaternion);
+          pose.velocity.copy(replay.pose.velocity);
+          for (const e of ev ?? _ev) {
+            if (e.type === 'touchdown') effects.touchdown(e.data, pose, pose.velocity);
+            else if (e.type === 'crash') setHidden(effects.crashed(e.data?.reason, { groundType: e.data?.groundType }, pose, pose.velocity));
+          }
+        }
+      }
+      if (!replay.active) {
+        syncLive(s);
+        // keep recording a few seconds past a crash, then freeze the buffer on the flight itself
+        if (dt > 0 && (crashAt < 0 || simTime - crashAt < 4)) replay.buffer.record(simTime, s);
+      }
+      visual.vs = vs;
+      if (model) {
+        model.animate(vs, vdt);
+        lights.update(vdt, vs, holder, !hidden);
+        if (cockpit && cockpitOn) cockpit.update?.(vs, rdt, ctx);
+      }
+      effects.update(vdt, vs, pose, pose.velocity);
+    },
+    dispose() {
+      offs.forEach((off) => off());
+      disposeModel();
+      lights.dispose();
+      effects.dispose();
+      holder.removeFromParent();
+    },
+  };
 }

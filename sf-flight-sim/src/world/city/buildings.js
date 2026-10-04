@@ -1,9 +1,15 @@
 // Building tiles: bucketing, nearest-first streaming through the worker pool, LOD visibility,
 // exclusions, aviation lights, obstacle grid.
+//
+// Two layers: MAJOR buildings (tall / large: kept far, 4 km tiles, full detail) and MINOR buildings
+// (1 km tiles) with two geometry products streamed independently — FAR (oriented boxes, out to the
+// minor radius) and NEAR (full footprints, only around the camera). Main-thread work per tile (base
+// heights = lowest terrain point under each footprint) is time-sliced; geometry is built in workers.
 import * as THREE from 'three';
 import { TILE, AVIATION_LIGHT_HEIGHT } from './config.js';
 import { BuildingGrid } from './spatial.js';
 import { buildingName } from './data.js';
+import { POS_SCALE } from './buildingGeometry.js';
 import { WORLD_BOUNDS } from '../../core/geo.js';
 
 /** CSR bucket of building indices per tile. */
@@ -35,6 +41,8 @@ export function distToRect(x, z, x0, z0, x1, z1) {
   return Math.hypot(dx, dz);
 }
 
+const SLICE_MS = 2.5; // main-thread budget per frame for tile preparation
+
 export class BuildingSystem {
   /**
    * @param {object} ctx engine context
@@ -54,11 +62,10 @@ export class BuildingSystem {
     const fineSize = TILE.size;
     const coarseSize = TILE.size * TILE.coarseFactor;
     this.layers = [
-      { name: 'minor', major: 0, bucket: bucketBuildings(B, fineSize, TILE.originX, TILE.originZ, (i) => !B.major[i]), tiles: new Map() },
-      { name: 'major', major: 1, bucket: bucketBuildings(B, coarseSize, TILE.originX, TILE.originZ, (i) => !!B.major[i]), tiles: new Map() },
+      { name: 'minor', major: 0, lods: ['near', 'far'], bucket: bucketBuildings(B, fineSize, TILE.originX, TILE.originZ, (i) => !B.major[i]), tiles: new Map() },
+      { name: 'major', major: 1, lods: ['near'], bucket: bucketBuildings(B, coarseSize, TILE.originX, TILE.originZ, (i) => !!B.major[i]), tiles: new Map() },
     ];
     for (const L of this.layers) {
-      // list of non-empty tile ids
       L.nonEmpty = [];
       const { start, nx, nz } = L.bucket;
       for (let t = 0; t < nx * nz; t++) if (start[t + 1] > start[t]) L.nonEmpty.push(t);
@@ -93,11 +100,13 @@ export class BuildingSystem {
     this.offObstacle = ctx.world?.addObstacle?.(this.obstacle);
     this.aviation = createAviationLights(ctx);
     this.group.add(this.aviation.points);
-    this.stats = { tilesLoaded: 0, building: 0, vertices: 0, triangles: 0, jobs: 0, buildMs: 0 };
+    this.stats = { tilesLoaded: 0, building: 0, vertices: 0, triangles: 0, jobs: 0, buildMs: 0, prepMs: 0 };
     this._camX = NaN;
     this._camZ = NaN;
     this._queue = [];
     this._requeueIn = 0;
+    this._prep = null; // active time-sliced job preparation (generator)
+    this._ready = []; // finished worker results waiting to be installed
   }
 
   setLod(lod) {
@@ -115,14 +124,11 @@ export class BuildingSystem {
         const t = L.bucket.tileOf[i];
         if (t < 0) continue;
         const tile = L.tiles.get(t);
-        if (tile) tile.dirty = true;
+        if (!tile) continue;
+        for (const k of L.lods) if (tile[k]) tile[k].dirty = true;
       }
     }
     this._requeueIn = 0;
-  }
-
-  _radius(L) {
-    return L.major ? this.lod.majorBuildings : this.lod.minorBuildings;
   }
 
   _tileRect(L, t) {
@@ -134,51 +140,98 @@ export class BuildingSystem {
     return [x0, z0, x0 + size, z0 + size];
   }
 
+  /** Streaming radius (m, horizontal distance to the tile) per layer / LOD product. */
+  _want(L, lod) {
+    if (L.major) return this.lod.majorBuildings;
+    return lod === 'far' ? this.lod.minorBuildings : (this.lod.nearDetail ?? 900) + 450;
+  }
+
   _requeue(cx, cz) {
     const q = [];
     for (const L of this.layers) {
-      const R = this._radius(L);
       for (const t of L.nonEmpty) {
         const r = this._tileRect(L, t);
         const d = distToRect(cx, cz, r[0], r[1], r[2], r[3]);
-        const tile = L.tiles.get(t);
-        if (d < R + 400) {
-          if (!tile || (tile.dirty && !tile.pending)) q.push({ L, t, d: L.major ? d * 0.85 : d });
-        } else if (tile && d > R + 1800 && !tile.pending) {
-          this._dispose(L, t, tile);
+        let tile = L.tiles.get(t);
+        for (const lod of L.lods) {
+          const R = this._want(L, lod);
+          const slot = tile?.[lod];
+          if (d < R + 250) {
+            if (!slot || (slot.dirty && !slot.pending)) {
+              // far boxes first (cheap, cover everything), then near detail, majors slightly favoured
+              const pri = lod === 'far' ? d * 0.6 : L.major ? d * 0.8 : d + 150;
+              q.push({ L, t, lod, d: pri });
+            }
+          } else if (slot && d > R + (lod === 'near' && !L.major ? 900 : 700) && !slot.pending) {
+            this._drop(L, t, lod);
+          }
         }
+        tile = L.tiles.get(t);
+        if (tile && !L.lods.some((k) => tile[k])) L.tiles.delete(t);
       }
     }
     q.sort((a, b) => a.d - b.d);
     this._queue = q;
   }
 
-  _dispose(L, t, tile) {
-    if (tile.mesh) {
-      this.group.remove(tile.mesh);
-      tile.mesh.geometry.dispose();
-      this.stats.vertices -= tile.vertices;
-      this.stats.triangles -= tile.triangles;
-      this.stats.tilesLoaded--;
-    }
-    if (tile.aviation) this.aviation.remove(tile.aviation);
-    L.tiles.delete(t);
-  }
-
-  _dispatch(L, t) {
-    const B = this.B;
-    const { start, items } = L.bucket;
-    const ids = [];
-    for (let k = start[t]; k < start[t + 1]; k++) if (!B.excluded[items[k]]) ids.push(items[k]);
+  _slot(L, t, lod) {
     let tile = L.tiles.get(t);
     if (!tile) {
-      tile = { mesh: null, pending: false, dirty: false, vertices: 0, triangles: 0, aviation: null };
+      tile = { rect: this._tileRect(L, t), aviation: null };
       L.tiles.set(t, tile);
     }
-    tile.dirty = false;
-    const [x0, z0] = this._tileRect(L, t);
+    let slot = tile[lod];
+    if (!slot) slot = tile[lod] = { mesh: null, pending: false, dirty: false, vertices: 0, triangles: 0 };
+    return { tile, slot };
+  }
+
+  _removeMesh(slot) {
+    if (!slot.mesh) return;
+    this.group.remove(slot.mesh);
+    slot.mesh.geometry.dispose();
+    slot.mesh = null;
+    this.stats.vertices -= slot.vertices;
+    this.stats.triangles -= slot.triangles;
+    this.stats.tilesLoaded--;
+  }
+
+  _drop(L, t, lod) {
+    const tile = L.tiles.get(t);
+    const slot = tile?.[lod];
+    if (!slot) return;
+    this._removeMesh(slot);
+    if (lod === 'near' && tile.aviation) {
+      this.aviation.remove(tile.aviation);
+      tile.aviation = null;
+    }
+    tile[lod] = null;
+  }
+
+  /** Time-sliced job preparation: base heights (terrain sampling) + packed arrays, then dispatch. */
+  *_prepare(L, t, lod) {
+    const B = this.B;
+    const { start, items } = L.bucket;
+    const { tile, slot } = this._slot(L, t, lod);
+    slot.pending = true;
+    slot.dirty = false;
+    this.stats.building++;
+    const ids = [];
+    for (let k = start[t]; k < start[t + 1]; k++) if (!B.excluded[items[k]]) ids.push(items[k]);
+    let t0 = performance.now();
     let nv = 0;
-    for (const i of ids) nv += B.ringStart[i + 1] - B.ringStart[i];
+    for (let k = 0; k < ids.length; k++) {
+      const i = ids[k];
+      nv += B.ringStart[i + 1] - B.ringStart[i];
+      this.getBase(i);
+      if ((k & 63) === 63 && performance.now() > this._deadline) {
+        this.stats.prepMs += performance.now() - t0;
+        yield;
+        t0 = performance.now();
+      }
+    }
+    // packed Int16 positions are relative to the tile CENTRE (±4.1 km range at 1/8 m)
+    const x0 = (tile.rect[0] + tile.rect[2]) / 2;
+    const z0 = (tile.rect[1] + tile.rect[3]) / 2;
     const xz = new Float32Array(nv * 2);
     const ringStart = new Uint32Array(ids.length + 1);
     const height = new Float32Array(ids.length);
@@ -195,7 +248,7 @@ export class BuildingSystem {
       o += e - s;
       ringStart[k + 1] = o;
       height[k] = B.height[i];
-      base[k] = this.getBase(i);
+      base[k] = B.base[i];
       if (roof) {
         roof[3 * k] = B.roof[3 * i];
         roof[3 * k + 1] = B.roof[3 * i + 1];
@@ -204,69 +257,84 @@ export class BuildingSystem {
       if (kind) kind[k] = B.kind[i];
       gid[k] = i;
     }
-    const job = { origin: [x0, z0], xz, ringStart, height, base, roof, kind, ids: gid, major: L.major, aviationHeight: L.major ? AVIATION_LIGHT_HEIGHT : 0 };
+    this.stats.prepMs += performance.now() - t0;
+    const near = lod === 'near';
+    const job = {
+      origin: [x0, z0],
+      xz,
+      ringStart,
+      height,
+      base,
+      roof,
+      kind,
+      ids: gid,
+      major: L.major,
+      lod,
+      houses: !L.major,
+      aviationHeight: L.major && near ? AVIATION_LIGHT_HEIGHT : 0,
+    };
     const transfer = [xz.buffer, ringStart.buffer, height.buffer, base.buffer, gid.buffer];
     if (roof) transfer.push(roof.buffer);
     if (kind) transfer.push(kind.buffer);
-    tile.pending = true;
-    this.stats.building++;
-    const t0 = performance.now();
+    const tj = performance.now();
     this.pool
       .run(job, transfer)
       .then((res) => {
-        tile.pending = false;
+        slot.pending = false;
         this.stats.building--;
         this.stats.jobs++;
-        this.stats.buildMs += performance.now() - t0;
-        if (L.tiles.get(t) !== tile || this.disposed) return; // unloaded meanwhile
-        this._install(L, t, tile, res, x0, z0);
+        this.stats.buildMs += performance.now() - tj;
+        if (this.disposed || L.tiles.get(t) !== tile || tile[lod] !== slot) return; // dropped meanwhile
+        // installed from update(): a bounded number of uploads per frame (GPU upload hitches)
+        slot.ready = res.geometry;
+        this._ready.push({ L, t, tile, slot, lod });
       })
       .catch((err) => {
-        tile.pending = false;
+        slot.pending = false;
         this.stats.building--;
-        if (!this.disposed) console.warn('[city] building tile failed', err);
+        if (this.disposed) return;
+        if (err?.retry && (slot.retries = (slot.retries ?? 0) + 1) <= 2) {
+          slot.dirty = true; // re-prepared and rebuilt (on the main thread) at the next re-plan
+          this._requeueIn = 0;
+        } else console.warn('[city] building tile failed', err);
       });
   }
 
-  _install(L, t, tile, res, x0, z0) {
-    if (tile.mesh) {
-      this.group.remove(tile.mesh);
-      tile.mesh.geometry.dispose();
-      this.stats.vertices -= tile.vertices;
-      this.stats.triangles -= tile.triangles;
-      this.stats.tilesLoaded--;
-      tile.mesh = null;
-    }
-    if (tile.aviation) {
+  _install(L, t, tile, slot, lod, r) {
+    this._removeMesh(slot);
+    if (lod === 'near' && tile.aviation) {
       this.aviation.remove(tile.aviation);
       tile.aviation = null;
     }
-    if (!res.vertices) return;
+    if (!r || !r.vertices) return;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(res.position, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(res.uv, 2));
-    g.setAttribute('aCol', new THREE.BufferAttribute(res.color, 3, true));
-    g.setAttribute('aBld', new THREE.BufferAttribute(res.bld, 4, false));
-    g.setIndex(new THREE.BufferAttribute(res.index, 1));
+    g.setAttribute('position', new THREE.BufferAttribute(r.position, 3)); // Int16, 1/POS_SCALE m
+    g.setAttribute('normal', new THREE.BufferAttribute(r.normal, 3, true));
+    g.setAttribute('uv', new THREE.BufferAttribute(r.uv, 2)); // Uint16, 1/FAC_SCALE m (shader rescales)
+    g.setAttribute('aCol', new THREE.BufferAttribute(r.color, 3, true));
+    g.setAttribute('aBld', new THREE.BufferAttribute(r.bld, 4, false));
+    g.setIndex(new THREE.BufferAttribute(r.index, 1));
     g.computeBoundingSphere();
     g.computeBoundingBox();
+    const x0 = (tile.rect[0] + tile.rect[2]) / 2;
+    const z0 = (tile.rect[1] + tile.rect[3]) / 2;
     const mesh = new THREE.Mesh(g, this.material);
-    mesh.name = `city-${L.name}-${t}`;
+    mesh.name = `city-${L.name}-${lod}-${t}`;
     mesh.position.set(x0, 0, z0);
+    mesh.scale.setScalar(1 / POS_SCALE);
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
     mesh.receiveShadow = true;
     mesh.castShadow = false;
-    mesh.userData.rect = this._tileRect(L, t);
-    mesh.userData.layer = L;
+    mesh.visible = false;
     this.group.add(mesh);
-    tile.mesh = mesh;
-    tile.vertices = res.vertices;
-    tile.triangles = res.triangles;
-    this.stats.vertices += res.vertices;
-    this.stats.triangles += res.triangles;
+    slot.mesh = mesh;
+    slot.vertices = r.vertices;
+    slot.triangles = r.triangles;
+    this.stats.vertices += r.vertices;
+    this.stats.triangles += r.triangles;
     this.stats.tilesLoaded++;
-    if (res.aviation && res.aviation.length) tile.aviation = this.aviation.add(res.aviation);
+    if (lod === 'near' && r.aviation && r.aviation.length) tile.aviation = this.aviation.add(r.aviation);
   }
 
   update(dt, camera) {
@@ -280,34 +348,56 @@ export class BuildingSystem {
       this._requeueIn = 2;
       this._requeue(cx, cz);
     }
-    // dispatch nearest-first, bounded main-thread time
-    const t0 = performance.now();
-    while (this._queue.length && this.pool.inFlight < this.pool.capacity && performance.now() - t0 < 4) {
-      const { L, t } = this._queue.shift();
-      const tile = L.tiles.get(t);
-      if (tile && (tile.pending || !tile.dirty)) continue;
-      this._dispatch(L, t);
+    // install finished tiles: ≤ ~1.5 M vertices of new geometry per frame
+    let budget = 1.5e6;
+    while (this._ready.length && budget > 0) {
+      const it = this._ready.shift();
+      const r = it.slot.ready;
+      it.slot.ready = null;
+      if (!r || it.L.tiles.get(it.t) !== it.tile || it.tile[it.lod] !== it.slot) continue;
+      this._install(it.L, it.t, it.tile, it.slot, it.lod, r);
+      budget -= r.vertices * 6;
     }
-    // visibility by distance (frustum culling is done by three per mesh)
+    // prepare + dispatch nearest-first within a main-thread time budget
+    this._deadline = performance.now() + SLICE_MS;
+    while (performance.now() < this._deadline) {
+      if (!this._prep) {
+        if (!this._queue.length || this.pool.inFlight >= this.pool.capacity) break;
+        const { L, t, lod } = this._queue.shift();
+        const slot = L.tiles.get(t)?.[lod];
+        if (slot && (slot.pending || !slot.dirty)) continue;
+        this._prep = this._prepare(L, t, lod);
+      }
+      if (this._prep.next().done) this._prep = null;
+    }
+    // visibility by distance (frustum culling is done by three per mesh). Minor tiles show the
+    // full-detail product within lod.nearDetail (3D distance: from altitude everything is "far").
+    const agl = Math.max(0, camera.position.y - this.heightAt(cx, cz));
+    const nearD = this.lod.nearDetail ?? 900;
     for (const L of this.layers) {
-      const R = this._radius(L) + (L.major ? 0 : 50);
+      const R = L.major ? this.lod.majorBuildings : this.lod.minorBuildings + 50;
       for (const tile of L.tiles.values()) {
-        if (!tile.mesh) continue;
-        const r = tile.mesh.userData.rect;
-        tile.mesh.visible = distToRect(cx, cz, r[0], r[1], r[2], r[3]) < R;
+        const r = tile.rect;
+        const d = distToRect(cx, cz, r[0], r[1], r[2], r[3]);
+        const vis = d < R;
+        const nm = tile.near?.mesh;
+        const fm = tile.far?.mesh;
+        const useNear = !!nm && (L.major || !fm || Math.hypot(d, agl) < nearD);
+        if (nm) nm.visible = vis && useNear;
+        if (fm) fm.visible = vis && !useNear;
       }
     }
     this.aviation.update(dt, camera);
   }
 
-  /** Number of tiles still waiting/pending within range (0 = settled). */
+  /** Number of tile products still waiting/pending within range (0 = settled). */
   get backlog() {
-    return this._queue.length + this.stats.building;
+    return this._queue.length + this.stats.building + this._ready.length + (this._prep ? 1 : 0);
   }
 
   dispose() {
     this.disposed = true;
-    for (const L of this.layers) for (const [t, tile] of L.tiles) this._dispose(L, t, tile);
+    for (const L of this.layers) for (const t of [...L.tiles.keys()]) for (const k of L.lods) this._drop(L, t, k);
     this.offObstacle?.();
     this.aviation.dispose();
     this.ctx.scene.remove(this.group);

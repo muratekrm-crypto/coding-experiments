@@ -199,6 +199,54 @@ export class MeshBuilder {
     return this;
   }
 
+  /**
+   * Smooth surface through a grid of points rows[i][j] ([x,y,z]); quads (i,j)-(i+1,j+1) wound so
+   * the front face is on the left of +i when walking +j (flip with `flip`). Vertex normals are
+   * accumulated from the faces (degenerate rows such as a ship's stem are fine).
+   */
+  gridSurface(rows, { flip = false } = {}) {
+    const ni = rows.length;
+    const nj = rows[0].length;
+    const nrm = rows.map((r) => r.map(() => [0, 0, 0]));
+    const addN = (i, j, n) => {
+      const a = nrm[i][j];
+      a[0] += n[0];
+      a[1] += n[1];
+      a[2] += n[2];
+    };
+    for (let i = 0; i < ni - 1; i++) {
+      for (let j = 0; j < nj - 1; j++) {
+        const a = rows[i][j];
+        const b = rows[i + 1][j];
+        const c = rows[i + 1][j + 1];
+        const d = rows[i][j + 1];
+        const raw = cross([c[0] - a[0], c[1] - a[1], c[2] - a[2]], [d[0] - b[0], d[1] - b[1], d[2] - b[2]]);
+        const n = flip ? [-raw[0], -raw[1], -raw[2]] : raw;
+        addN(i, j, n);
+        addN(i + 1, j, n);
+        addN(i + 1, j + 1, n);
+        addN(i, j + 1, n);
+      }
+    }
+    const N = nrm.map((r) => r.map(normalize));
+    for (let i = 0; i < ni - 1; i++) {
+      for (let j = 0; j < nj - 1; j++) {
+        const a = rows[i][j];
+        const b = rows[i + 1][j];
+        const c = rows[i + 1][j + 1];
+        const d = rows[i][j + 1];
+        if (flip) {
+          this.triN(a, c, b, N[i][j], N[i + 1][j + 1], N[i + 1][j]);
+          this.triN(a, d, c, N[i][j], N[i][j + 1], N[i + 1][j + 1]);
+        } else {
+          this.triN(a, b, c, N[i][j], N[i + 1][j], N[i + 1][j + 1]);
+          this.triN(a, c, d, N[i][j], N[i + 1][j + 1], N[i][j + 1]);
+        }
+      }
+    }
+    return this;
+  }
+
   /** Thin strut (box) from p to q with square section w. */
   strut(p, q, w) {
     const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];

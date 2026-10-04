@@ -44,8 +44,8 @@ export class AirframeVoice extends Voice {
 
   levels(f) {
     const wind = windLevel(f.airspeed);
-    const buffet = buffetAmount(f.aoa, f.aoaOnset, f.stallWarning, f.stall, f.qNorm);
-    const drag = clamp(f.qNorm, 0, 2.5) * (f.retractable ? f.gearPos * 0.5 : 0.08) + clamp(f.qNorm, 0, 2.5) * (f.flaps * 0.25 + f.speedbrake * 0.9);
+    const buffet = buffetAmount(f.aoa, f.aoaOnset, f.stallWarning, f.stall, f.qStall);
+    const drag = clamp(f.qNorm, 0, 2.5) * (f.retractable ? f.gearPos * 0.5 : 0.08) + clamp(f.qNorm, 0, 2.5) * (f.flaps * 0.25 + f.speedbrake * 0.6);
     return { wind, buffet, drag };
   }
 
@@ -61,8 +61,9 @@ export class AirframeVoice extends Voice {
     this.set(this.windBP.frequency, windCenterHz(f.airspeed) * (1 + 0.25 * slip), 0.15);
     this.set(this.windGain.gain, L.wind * (0.55 + 0.35 * slip), 0.12);
     this.set(this.hissGain.gain, L.wind * 0.11 * clamp(f.airspeed / 120, 0.2, 1.6), 0.15);
-    this.set(this.buffGain.gain, L.buffet * 0.9, 0.08);
-    this.set(this.rumbleGain.gain, L.drag * 0.32, 0.15);
+    // buffet is structure-borne: keep it strong inside, where the wind mix is turned down
+    this.set(this.buffGain.gain, (L.buffet * 1.6) / Math.max(0.35, this.mix), 0.08);
+    this.set(this.rumbleGain.gain, L.drag * 0.24, 0.15);
     this.set(this.out.gain, 0.5 * this.mix, 0.1);
   }
 }

@@ -38,9 +38,9 @@ export const FOG_LEVELS = Object.freeze([
   { level: 0.0, T0: 0, L: 1000, c: 20, land: 3.0, gate: -60, east: 4, sigma: 0.016 },
   { level: 0.12, T0: 70, L: 1100, c: 20, land: 3.0, gate: -60, east: 4, sigma: 0.016 },
   { level: 0.25, T0: 115, L: 1600, c: 18, land: 2.2, gate: -45, east: 4, sigma: 0.018 },
-  { level: 0.35, T0: 140, L: 2000, c: 16, land: 1.8, gate: -30, east: 4, sigma: 0.02 },
-  { level: 0.5, T0: 150, L: 4500, c: 10, land: 1.35, gate: 30, east: 3, sigma: 0.022 },
-  { level: 0.6, T0: 155, L: 7000, c: 6, land: 1.15, gate: 52, east: 2.2, sigma: 0.024 },
+  { level: 0.35, T0: 140, L: 2600, c: 16, land: 1.45, gate: -30, east: 4, sigma: 0.02 },
+  { level: 0.5, T0: 160, L: 5000, c: 10, land: 1.2, gate: 30, east: 3, sigma: 0.022 },
+  { level: 0.6, T0: 175, L: 8000, c: 6, land: 1.05, gate: 52, east: 2.2, sigma: 0.024 },
   { level: 0.75, T0: 175, L: 12000, c: 5, land: 1.08, gate: 115, east: 0.8, sigma: 0.026 },
   { level: 0.85, T0: 195, L: 20000, c: 5, land: 1.03, gate: 165, east: 0.15, sigma: 0.028 },
   { level: 1.0, T0: 210, L: 30000, c: 5, land: 1.0, gate: 180, east: 0, sigma: 0.03 },
@@ -176,8 +176,9 @@ const smooth01 = (t) => {
  * SFO: x30 by SFO) and east of the bridge (warm central Bay: 1 + east).
  */
 export function regionPenalty(x, z, east) {
-  if (x < -10600) return 1; // Pacific coast: the offshore bank may hug the whole coast
-  const south = 1 + 30 * smooth01((z + 10000) / 8000);
+  // Pacific side of the peninsula ridge (Pacifica, Daly City coast): the bank may hug the coast
+  const bay = smooth01((x + 9000) / 1500);
+  const south = 1 + 30 * bay * smooth01((z + 10000) / 8000);
   return south * (1 + east * smooth01((x + 8800) / 6300));
 }
 
@@ -371,13 +372,24 @@ export function sampleField(field, g, x, z, out = { top: -100, density: 0 }) {
   return out;
 }
 
-/** Fog density fraction (0..1) at a point, without the shader's billows. */
-export function marineDensity(field, g, x, y, z, topScale = 1) {
+/** Half-height (m) of the fog-top ramp — keep in sync with fogShader.js TOP_RAMP. */
+export const FIELD_TOP_RAMP = 14;
+
+/**
+ * Fog density fraction (0..1) at a point — the same profile the shader integrates:
+ * density * clamp((top' - y + a) / 2a, 0, 1) with top' = top * topScale + billow * (noise - 0.5) * density.
+ * @param {object} field computeFogField() result (or any {top, density} arrays on the grid)
+ * @param {object} g the grid (sampleTerrainGrid)
+ * @param {{topScale?:number, billowAt?:(x:number,z:number)=>number, billow?:number}} [opts]
+ *   billowAt returns the noise value 0..1 at (x, z) (the GPU's billow texture), billow its amplitude (m)
+ */
+export function marineDensity(field, g, x, y, z, opts = {}) {
   const s = sampleField(field, g, x, z, _s);
-  if (s.density <= 0) return 0;
-  const top = s.top * topScale;
-  // matches the shader: 1 - smoothstep(top - 22, top + 8, y)
-  const t = Math.min(1, Math.max(0, (y - (top - 22)) / 30));
-  return s.density * (1 - t * t * (3 - 2 * t));
+  if (s.density <= 0.002) return 0;
+  let top = s.top * (opts.topScale ?? 1);
+  if (opts.billowAt) top += (opts.billowAt(x, z) - 0.5) * (opts.billow ?? 0) * s.density;
+  const a = FIELD_TOP_RAMP;
+  const r = Math.min(1, Math.max(0, (top - y + a) / (2 * a)));
+  return s.density * r;
 }
 const _s = { top: 0, density: 0 };

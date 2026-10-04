@@ -3,11 +3,11 @@
 // of the screen) stays uncovered — compact corner PFD on wide screens, a top data strip ≤ 960 px.
 
 /** Design sizes (CSS px at scale 1). */
-export const PFD_W = 384;
+export const PFD_W = 396;
 export const PFD_H = 206;
 export const ENG_W = 176;
 export const ENG_H = 112;
-export const STRIP_W = 620;
+export const STRIP_W = 660;
 export const STRIP_H = 44;
 export const MAP_SMALL = 200;
 
@@ -43,7 +43,7 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   }
   if (cockpit) {
     // compact PFD in the top-right corner
-    const s = clamp(Math.min(W / 1280, H / 720) * 0.74, 0.6, 1.0);
+    const s = clamp(Math.min(W / 1280, H / 720) * 0.82, 0.62, 1.05);
     L.mode = 'corner';
     L.scale = s;
     L.pfd = rect(W - PFD_W * s - m, m + safeTop, PFD_W * s, PFD_H * s, s);
@@ -53,10 +53,10 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     L.topY = m + safeTop;
     return L;
   }
-  if (touch || narrow) {
+  if (touch || W < 600) {
     // phones / tablets / small windows: PFD at the top (touch controls own the bottom of the screen)
     L.mode = 'top';
-    const maxH = H * (portrait ? 0.27 : 0.46);
+    const maxH = H * (portrait ? 0.27 : 0.38);
     const s = clamp(Math.min((W - 2 * m) / PFD_W, maxH / PFD_H), 0.5, 1.1);
     L.scale = s;
     L.pfd = rect((W - PFD_W * s) / 2, m + safeTop, PFD_W * s, PFD_H * s, s);
@@ -78,7 +78,7 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     return L;
   }
   // desktop chase/external views: PFD bottom-centre, engine/systems bottom-left, map bottom-right
-  const s = clamp(Math.min(W / 1280, H / 720), 0.82, 1.4);
+  const s = clamp(Math.min(W / 1280, H / 720), 0.62, 1.4);
   L.scale = s;
   L.pfd = rect((W - PFD_W * s) / 2, H - PFD_H * s - m, PFD_W * s, PFD_H * s, s);
   L.engine = rect(m, H - ENG_H * s - m, ENG_W * s, ENG_H * s, s);

@@ -1,0 +1,262 @@
+// Pure helpers: label placement, HUD layout, formatting, crash reasons, help groups, FPV math.
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import { placeLabels, overlaps } from './labels.js';
+import { computeHudLayout, hudCoverage } from './hud-layout.js';
+import { fmtClock, fmtTimer, fmtHeading, fmtVs, fmtAlt, fmtSpeed, sunTimes, angleDiff, toSpeed, toAlt, group } from './format.js';
+import { localizeCrashReason } from './crash-reasons.js';
+import { helpGroups, keyLabel, FALLBACK_FLIGHT_BINDINGS } from './screens.js';
+import { createI18n } from './i18n.js';
+import { worldToBody, fpvAngles, trackOf, createHudData } from './hud-data.js';
+import { stickCurve } from './touch.js';
+import { fogKey, cloudKey, todKey } from './menu.js';
+import { KT, FT } from '../core/geo.js';
+
+describe('collision-aware map labels', () => {
+  it('never overlaps placed labels, reserved boxes or the map edge', () => {
+    const items = [];
+    for (let i = 0; i < 60; i++) items.push({ id: i, x: 40 + ((i * 37) % 220), y: 30 + ((i * 53) % 200), w: 50 + (i % 4) * 10, h: 14, priority: i % 7 });
+    const reserved = [{ x: 120, y: 110, w: 30, h: 30 }];
+    const placed = placeLabels(items, { width: 300, height: 260, reserved, pad: 2 });
+    expect(placed.length).toBeGreaterThan(10);
+    for (let a = 0; a < placed.length; a++) {
+      const p = placed[a];
+      expect(p.x >= 1 && p.y >= 1 && p.x + p.w <= 299 && p.y + p.h <= 259).toBe(true);
+      expect(overlaps(p, reserved[0], 2)).toBe(false);
+      for (let b = a + 1; b < placed.length; b++) expect(overlaps(p, placed[b], 2), `${p.id} vs ${placed[b].id}`).toBe(false);
+    }
+  });
+
+  it('higher priority labels win; dropped labels are the less important ones', () => {
+    const items = [
+      { id: 'low', x: 100, y: 100, w: 80, h: 14, priority: 1 },
+      { id: 'high', x: 102, y: 100, w: 80, h: 14, priority: 9 },
+    ];
+    const placed = placeLabels(items, { width: 140, height: 200, avoidAnchors: false });
+    expect(placed[0].id).toBe('high');
+  });
+
+  it('keeps the previous side when possible (no jitter while scrolling)', () => {
+    const it0 = { id: 'a', x: 100, y: 100, w: 40, h: 14, prefer: 1 };
+    const p = placeLabels([it0], { width: 300, height: 300 });
+    expect(p[0].side).toBe(1);
+    expect(p[0].x + p[0].w).toBeLessThanOrEqual(100);
+  });
+
+  it('labels never cover other items’ anchor dots', () => {
+    const items = [
+      { id: 'a', x: 100, y: 100, w: 60, h: 14, priority: 5 },
+      { id: 'b', x: 120, y: 100, w: 60, h: 14, priority: 1, r: 3 },
+    ];
+    const placed = placeLabels(items, { width: 400, height: 400 });
+    const a = placed.find((p) => p.id === 'a');
+    expect(overlaps(a, { x: 117, y: 97, w: 6, h: 6 })).toBe(false);
+  });
+});
+
+describe('HUD layout', () => {
+  const desktop = [
+    [960, 540],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+    [2560, 1440],
+  ];
+  it('desktop chase view: PFD + engine + small map cover <= 18 % of the screen', () => {
+    for (const [W, H] of desktop) {
+      const L = computeHudLayout({ width: W, height: H });
+      expect(L.mode).toBe('full');
+      const cov = hudCoverage(L, W, H) + (L.map.w * L.map.h) / (W * H);
+      expect(cov, `${W}x${H}`).toBeLessThanOrEqual(0.18);
+      // inside the screen, panels don't overlap each other
+      for (const r of [L.pfd, L.engine, L.map]) {
+        expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= W && r.y + r.h <= H, `${W}x${H}`).toBe(true);
+      }
+      expect(overlapsRect(L.pfd, L.engine) || overlapsRect(L.pfd, L.map)).toBe(false);
+    }
+  });
+
+  it('cockpit view keeps the lower screen (3D instrument panel) uncovered', () => {
+    for (const [W, H] of [...desktop, [800, 600], [390, 844], [844, 390]]) {
+      const L = computeHudLayout({ width: W, height: H, cockpit: true });
+      expect(L.engine).toBeNull();
+      for (const r of [L.pfd, L.strip, L.map].filter(Boolean)) expect(r.y + r.h, `${W}x${H}`).toBeLessThanOrEqual(H * 0.52);
+      if (W <= 960) {
+        expect(L.mode).toBe('strip');
+        expect(L.strip.w).toBeLessThanOrEqual(W);
+      } else expect(L.mode).toBe('corner');
+      expect(L.warn.y).toBeLessThan(H * 0.5);
+    }
+  });
+
+  it('phones: PFD at the top, inside the screen, below the safe-area inset', () => {
+    for (const [W, H] of [
+      [360, 640],
+      [390, 844],
+      [844, 390],
+      [412, 915],
+    ]) {
+      const L = computeHudLayout({ width: W, height: H, touch: true, safeTop: 20 });
+      expect(L.mode).toBe('top');
+      expect(L.pfd.y).toBeGreaterThanOrEqual(20);
+      expect(L.pfd.x).toBeGreaterThanOrEqual(0);
+      expect(L.pfd.x + L.pfd.w).toBeLessThanOrEqual(W);
+      expect(L.pfd.y + L.pfd.h).toBeLessThan(H * 0.48);
+      expect(L.map.x + L.map.w).toBeLessThanOrEqual(W);
+    }
+  });
+});
+
+function overlapsRect(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+describe('units & formatting', () => {
+  it('converts SI to aviation and metric units', () => {
+    expect(toSpeed(100 * KT, 'imperial')).toBeCloseTo(100, 6);
+    expect(toSpeed(100, 'metric')).toBeCloseTo(360, 6);
+    expect(toAlt(1000 * FT, 'imperial')).toBeCloseTo(1000, 6);
+    expect(fmtSpeed(100 * KT, 'imperial')).toBe('100 kt');
+    expect(fmtAlt(3048, 'imperial')).toBe('10,000 ft');
+    expect(fmtAlt(512.4, 'metric')).toBe('512 m');
+    expect(fmtVs(-5.08, 'imperial')).toBe('−1000 fpm');
+    expect(fmtVs(2.5, 'metric')).toBe('+2.5 m/s');
+    expect(group(-1234)).toBe('−1,234');
+  });
+  it('clock, timer and heading strings', () => {
+    expect(fmtClock(16.5)).toBe('16:30');
+    expect(fmtClock(23.999)).toBe('00:00');
+    expect(fmtClock(-1)).toBe('23:00');
+    expect(fmtTimer(65.34)).toBe('1:05.3');
+    expect(fmtTimer(42, false)).toBe('0:42');
+    expect(fmtHeading(0)).toBe('360');
+    expect(fmtHeading(7.4)).toBe('007');
+    expect(fmtHeading(-90)).toBe('270');
+    expect(angleDiff(350, 10)).toBe(-20);
+    expect(angleDiff(10, 350)).toBe(20);
+  });
+  it('late-September San Francisco sunrise ≈ 07:00, sunset ≈ 19:05 PDT', () => {
+    const s = sunTimes();
+    expect(s.sunrise).toBeGreaterThan(6.75);
+    expect(s.sunrise).toBeLessThan(7.25);
+    expect(s.sunset).toBeGreaterThan(18.85);
+    expect(s.sunset).toBeLessThan(19.35);
+  });
+  it('slider labels: fog default 0.35 is "fog on the coast"', () => {
+    expect(fogKey(0)).toBe('fog.0');
+    expect(fogKey(0.35)).toBe('fog.1');
+    expect(fogKey(0.6)).toBe('fog.2');
+    expect(fogKey(0.9)).toBe('fog.3');
+    expect(cloudKey(0.35)).toBe('clouds.2');
+    expect(todKey(12.5)).toBe('tod.noon');
+    expect(todKey(18.6)).toBe('tod.golden');
+    expect(todKey(23)).toBe('tod.night');
+    expect(todKey(7)).toBe('tod.dawn');
+  });
+});
+
+describe('crash reasons (localized)', () => {
+  const settings = { lang: 'tr' };
+  const { t } = createI18n(settings);
+  const lms = [{ id: 'salesforce', name: { tr: 'Salesforce Kulesi', en: 'Salesforce Tower' } }];
+  it('Turkish', () => {
+    settings.lang = 'tr';
+    expect(localizeCrashReason('Collided with Salesforce Tower', t, 'tr', lms).text).toBe('Salesforce Kulesi ile çarpıştınız');
+    expect(localizeCrashReason('Collided with Transamerica Pyramid', t, 'tr', lms).text).toBe('Transamerica Pyramid ile çarpıştınız');
+    expect(localizeCrashReason('Ditched in the Bay', t, 'tr').text).toBe("Körfez'e düştünüz");
+    expect(localizeCrashReason('Ditched in the Pacific', t, 'tr').text).toBe("Pasifik'e düştünüz");
+    expect(localizeCrashReason('Hard landing', t, 'tr').kind).toBe('hardLanding');
+    expect(localizeCrashReason('Collided with building', t, 'tr').text).toBe('Bir binaya çarptınız');
+    expect(localizeCrashReason('Collided with an obstacle', t, 'tr').text).toBe('bir engel ile çarpıştınız');
+    expect(localizeCrashReason('Collided with terrain', t, 'tr').kind).toBe('terrain');
+    expect(localizeCrashReason(null, t, 'tr').text).toBe(t('crash.generic'));
+  });
+  it('English', () => {
+    settings.lang = 'en';
+    expect(localizeCrashReason('Collided with Salesforce Tower', t, 'en', lms).text).toBe('Collided with Salesforce Tower');
+    expect(localizeCrashReason('Ditched in the Bay.', t, 'en').text).toBe('Ditched in the Bay');
+    expect(localizeCrashReason('Hard landing', t, 'en').text).toMatch(/^Hard landing/);
+    expect(localizeCrashReason('Something odd happened', t, 'en').text).toBe('Something odd happened');
+  });
+});
+
+describe('help screen bindings', () => {
+  const settings = { lang: 'en' };
+  const { t, loc } = createI18n(settings);
+  it('falls back to the contract bindings and appends UI / camera keys', () => {
+    const groups = helpGroups([], t, loc, 'en');
+    const titles = groups.map((g) => g.title);
+    expect(titles).toEqual(['Flight controls', 'Engine & systems', 'Camera', 'Interface']);
+    const all = groups.flatMap((g) => g.rows);
+    expect(all.length).toBe(FALLBACK_FLIGHT_BINDINGS.length + 10);
+    expect(all.find((r) => r.label === 'HUD on / off').keys).toEqual(['H']);
+  });
+  it('uses ctx.input.bindings labels {tr,en} and groups', () => {
+    const b = [
+      { keys: ['KeyW', 'ArrowUp'], label: { tr: 'Burun', en: 'Nose' }, group: 'flight' },
+      { keys: ['KeyC'], label: { tr: 'Kamera', en: 'Camera' }, group: 'camera' },
+      { keys: ['KeyK'], label: { tr: 'Özel', en: 'Custom' }, group: 'weird' },
+    ];
+    const groups = helpGroups(b, t, loc, 'en');
+    const cam = groups.find((g) => g.title === 'Camera');
+    // KeyC is listed by the input -> the UI extra for C is not duplicated
+    expect(cam.rows.filter((r) => r.keys.includes('C')).length).toBe(1);
+    expect(groups.find((g) => g.title === 'Weird').rows[0].label).toBe('Custom');
+  });
+  it('key labels', () => {
+    expect(keyLabel('Shift+KeyR')).toBe('Shift + R');
+    expect(keyLabel('ArrowUp')).toBe('↑');
+    expect(keyLabel('BracketRight')).toBe(']');
+    expect(keyLabel('Space', 'tr')).toBe('Boşluk');
+    expect(keyLabel('Digit3')).toBe('3');
+  });
+});
+
+describe('HUD data', () => {
+  it('worldToBody matches THREE (inverse quaternion)', () => {
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, -1.2, 0.4, 'YXZ'));
+    const v = new THREE.Vector3(12, -3, 40);
+    const ref = v.clone().applyQuaternion(q.clone().invert());
+    const out = worldToBody(q, v.x, v.y, v.z, {});
+    expect(out.x).toBeCloseTo(ref.x, 6);
+    expect(out.y).toBeCloseTo(ref.y, 6);
+    expect(out.z).toBeCloseTo(ref.z, 6);
+  });
+  it('FPV: climbing at 5° with the nose 8° up sits 3° below the nose', () => {
+    const hdg = 300;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((8 * Math.PI) / 180, (-hdg * Math.PI) / 180, 0, 'YXZ'));
+    const g = (5 * Math.PI) / 180;
+    const h = (hdg * Math.PI) / 180;
+    const vel = { x: Math.sin(h) * Math.cos(g) * 60, y: Math.sin(g) * 60, z: -Math.cos(h) * Math.cos(g) * 60 };
+    const f = fpvAngles(q, vel, {});
+    expect(f.y).toBeCloseTo(-3, 1);
+    expect(f.x).toBeCloseTo(0, 3);
+    expect(trackOf(vel.x, vel.z)).toBeCloseTo(300, 5);
+    expect(trackOf(0.1, 0.1)).toBeNull();
+  });
+  it('builds the HUD record from a flight state without allocating a new object', () => {
+    const hd = createHudData();
+    const s = { position: new THREE.Vector3(0, 300, 0), velocity: new THREE.Vector3(0, 0, -60), quaternion: new THREE.Quaternion(), ias: 60, altitudeMSL: 300, altitudeAGL: 298, heading: 0, flaps: 0.5, flapsDetent: 2, gearPosition: 1 };
+    const cfg = { gearHeight: 2, flapDetents: [0, 10, 20, 30], vSpeeds: { vne: 163 }, retractableGear: false, engine: 'piston' };
+    const d1 = hd.update(s, cfg, 'imperial', 1 / 60);
+    s.ias = 61;
+    const d2 = hd.update(s, cfg, 'imperial', 1 / 60);
+    expect(d1).toBe(d2);
+    expect(d2.flapsAngle).toBe(20);
+    expect(d2.groundElev).toBeCloseTo(0, 6);
+    expect(d2.fpvValid).toBe(true);
+    expect(d2.iasTrend).toBeGreaterThan(0);
+    expect(d2.gearDown).toBe(true); // fixed gear
+  });
+});
+
+describe('touch stick curve', () => {
+  it('dead zone, sign and full deflection', () => {
+    expect(stickCurve(0.03)).toBe(0);
+    expect(stickCurve(1)).toBeCloseTo(1, 6);
+    expect(stickCurve(-1)).toBeCloseTo(-1, 6);
+    expect(stickCurve(0.5)).toBeGreaterThan(0);
+    expect(stickCurve(0.5)).toBeLessThan(0.5); // expo: finer near the centre
+  });
+});

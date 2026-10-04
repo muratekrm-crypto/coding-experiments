@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Audio sandbox — SF Flight Sim</title>
+    <style>
+      :root { --bg: #0b1016; --panel: #121a23; --line: #233142; --text: #e6edf3; --dim: #8fa3b8; --acc: #5cc8ff; --ok: #4ade80; --bad: #f87171; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 12px/1.35 system-ui, -apple-system, Segoe UI, sans-serif; overflow: hidden; }
+      #side { position: fixed; left: 0; top: 0; bottom: 0; width: 380px; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 10px 12px 40px; }
+      #main { position: fixed; left: 380px; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; }
+      #view { flex: 1 1 55%; position: relative; min-height: 0; }
+      #view canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+      #overlay { position: absolute; left: 8px; top: 8px; background: #0009; padding: 6px 8px; border-radius: 4px; white-space: pre; pointer-events: none; font: 11px/1.4 ui-monospace, Menlo, monospace; }
+      #say { position: absolute; left: 8px; bottom: 8px; right: 8px; background: #000a; padding: 6px 10px; border-radius: 4px; font-size: 13px; min-height: 18px; }
+      #say .role { color: var(--acc); font-weight: 600; margin-right: 6px; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
+      #ana { flex: 0 0 auto; height: 200px; border-top: 1px solid var(--line); background: #070b10; position: relative; }
+      #ana canvas { width: 100%; height: 100%; display: block; }
+      #results { flex: 0 0 auto; max-height: 45%; overflow-y: auto; border-top: 1px solid var(--line); display: none; padding: 6px 10px; background: #0d141c; }
+      #results.show { display: block; }
+      h1 { font-size: 15px; margin: 0 0 2px; }
+      h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 14px 0 6px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+      .sub { color: var(--dim); margin-bottom: 8px; }
+      button { background: #1b2733; color: var(--text); border: 1px solid #2c3e52; border-radius: 4px; padding: 4px 8px; margin: 2px 2px 2px 0; cursor: pointer; font: inherit; }
+      button:hover { border-color: var(--acc); }
+      button.primary { background: #0e4a6b; border-color: #1a6d99; }
+      button.on { background: #164e2c; border-color: #2f8a4f; }
+      .row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+      .row label { width: 92px; color: var(--dim); flex: none; }
+      .row input[type=range] { flex: 1; }
+      .row .val { width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+      select, input[type=number] { background: #0d141c; color: var(--text); border: 1px solid #2c3e52; border-radius: 3px; padding: 2px 4px; font: inherit; }
+      .scripts button { display: block; width: 100%; text-align: left; }
+      #status { font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--dim); white-space: pre-wrap; }
+      table { border-collapse: collapse; width: 100%; font-size: 11px; }
+      td, th { padding: 2px 6px; border-bottom: 1px solid #1c2733; text-align: left; vertical-align: top; }
+      .pass { color: var(--ok); } .fail { color: var(--bad); font-weight: 600; }
+      .result-card { margin: 8px 0 14px; }
+      .result-card img { max-width: 100%; display: block; border: 1px solid var(--line); margin: 4px 0; }
+      .muted { color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <div id="side">
+      <h1>Audio sandbox</h1>
+      <div class="sub">Fully synthesized WebAudio for SF Flight Sim — engines, airframe, ground, alerts, GPWS &amp; ATC.</div>
+      <div class="row"><button id="unlock" class="primary">Enable audio</button><span id="ctxstate" class="muted">AudioContext: not created</span></div>
+      <div class="row"><label>Volume</label><input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" /><span class="val" id="volv">0.70</span></div>
+      <div class="row"><label>Voice (callouts/ATC)</label><input id="callouts" type="checkbox" checked /><label style="width:auto">AI traffic</label><input id="traffic" type="checkbox" checked /></div>
+
+      <h2>Scripted flights</h2>
+      <div class="row"><label>Camera</label><select id="camover"><option value="">script default</option><option>cockpit</option><option>chase</option><option>flyby</option></select><button id="stop">■ Stop</button></div>
+      <div class="scripts" id="scripts"></div>
+
+      <h2>Live engine</h2>
+      <div class="row"><label>Aircraft</label><select id="live-ac"><option value="c172">C172 (IO-360)</option><option value="b737">737-800 (CFM56)</option><option value="fa18">F/A-18 (F404)</option></select><button id="live-go">▶ Live</button></div>
+      <div class="row"><label>Throttle</label><input id="live-thr" type="range" min="0" max="1" step="0.01" value="0.3" /><span class="val" id="live-thrv"></span></div>
+      <div class="row"><label>Airspeed kt</label><input id="live-spd" type="range" min="0" max="450" step="1" value="0" /><span class="val" id="live-spdv"></span></div>
+      <div class="row"><label>AoA °</label><input id="live-aoa" type="range" min="-5" max="25" step="0.5" value="3" /><span class="val" id="live-aoav"></span></div>
+      <div class="row"><label>Camera</label><select id="live-cam"><option>chase</option><option>cockpit</option><option>flyby</option></select><label style="width:auto">dist</label><input id="live-dist" type="range" min="8" max="600" step="1" value="20" /></div>
+      <div class="row"><label>Ground</label><select id="live-ground"><option value="air">airborne</option><option>runway</option><option>taxiway</option><option>grass</option><option>water</option></select></div>
+      <div class="row">
+        <button data-live="gear">Gear</button><button data-live="flaps">Flaps</button><button data-live="speedbrake">Speedbrake</button>
+        <button data-live="stallWarning">Stall warn</button><button data-live="overspeed">Overspeed</button><button data-live="scraping">Scrape</button>
+      </div>
+
+      <h2>One-shots</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button data-ev="td-soft">Touchdown soft</button><button data-ev="td-firm">firm</button><button data-ev="td-hard">hard</button>
+        <button data-ev="crash">Crash</button><button data-ev="splash">Splash</button><button data-ev="gear">Gear motor</button>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <button data-ui="ring">ring</button><button data-ui="missionComplete">missionComplete</button><button data-ui="missionFail">missionFail</button>
+        <button data-ui="chime">chime</button><button data-ui="click">click</button><button data-ui="select">select</button><button data-ui="warning">warning</button><button data-ui="whoop">whoop</button>
+      </div>
+
+      <h2>Voice</h2>
+      <div class="row" style="flex-wrap:wrap" id="gpws"></div>
+      <div class="row"><label>ATC for spawn</label><select id="atc-spawn"></select></div>
+      <div class="row"><label>Wind</label><input id="atc-wdir" type="number" value="280" style="width:56px" />° at<input id="atc-wspd" type="number" value="8" style="width:44px" />kt</div>
+      <div class="row"><button id="atc-clear">Player clearance</button><button id="atc-chatter">AI chatter sample</button></div>
+      <div id="atc-text" class="muted"></div>
+
+      <h2>Offline checks</h2>
+      <div class="row"><button id="checks" class="primary">Render &amp; check all scripts</button></div>
+      <div id="status"></div>
+    </div>
+    <div id="main">
+      <div id="view"><div id="overlay"></div><div id="say"></div></div>
+      <div id="ana"><canvas id="anacv"></canvas></div>
+      <div id="results"></div>
+    </div>
+    <script type="module" src="./audio.js"></script>
+  </body>
+</html>

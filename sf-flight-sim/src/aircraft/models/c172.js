@@ -2,8 +2,9 @@
 // Design frame: x right, y up with the ground at y = 0 (static), z aft from the spinner tip.
 import * as THREE from 'three';
 import { Atlas } from '../atlas.js';
+import { buildC172Cockpit } from '../cockpit/c172.js';
 import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, wheel, swatchUV, mirrorX, wingGeometry, lerp } from '../geom.js';
-import { planform, hingeAxis, bodyMaterial, fitToConfig, rot, offset, show, DEG, V3 } from './common.js';
+import { planform, hingeAxis, bodyMaterial, fitToConfig, toBodyFrame, propDisc, rot, offset, show, DEG, V3 } from './common.js';
 
 const TAU = Math.PI * 2;
 
@@ -20,7 +21,7 @@ export const DESIGN = {
     { x: 1.27, y: 0, z: 2.92, role: 'mainR' },
   ],
   wheelR: { nose: 0.175, main: 0.19 },
-  eye: [-0.27, 1.69, 2.6],
+  eye: [-0.27, 1.7, 2.5],
   propAxis: [0, 1.25, 0.24],
   propR: 0.965,
 };
@@ -151,7 +152,6 @@ export function build({ config, quality = 'high', renderer } = {}) {
     pb.add(ellipsoid(tip, [0.025, 0.03, 0.05], { sw: side > 0 ? S.lightG : S.lightR, w: 8, h: 6 }));
     lightsDef.push({ type: 'nav', color: side > 0 ? 0x2bff6a : 0xff3322, pos: [tip[0] + side * 0.03, tip[1], tip[2]], dir: [side, 0, 0] });
     lightsDef.push({ type: 'strobe', color: 0xffffff, pos: [tip[0] + side * 0.03, tip[1] + 0.02, tip[2] + 0.05] });
-    anchors['wingtip' + sfx] = [side * 5.5, tip[1], 3.4];
   }
   // fuel caps, stall warning, pitot: small details
   for (const side of [1, -1]) pb.add(ellipsoid([side * 1.55, wingY + 0.17, 2.55], [0.045, 0.012, 0.045], { sw: S.hub, w: 10, h: 4 }));
@@ -217,9 +217,9 @@ export function build({ config, quality = 'high', renderer } = {}) {
   pb.add(antennaBlade([0, 1.6, 4.9], 0.2, S.antenna));
   pb.add(strut([0, 0.86, 4.2], [0, 0.66, 4.32], 0.006, { sw: S.dark, segments: 5 }));
   anchors.tail = [0, 1.22, 7.75];
+  anchors.exhausts = [[0.19, 0.74, 1.22]];
   anchors.belly = [0, 0.74, 3.0];
   anchors.nose = [0, 1.25, 0];
-  anchors.exhaust = [[0.19, 0.74, 1.22]];
 
   // ---------------------------------------------------------------- landing gear
   const wheels = fit.wheels;
@@ -244,7 +244,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
       // nose wheel pant
       pb.add(wheelPant(axle, 0.66, 0.11, r, R.pant), 'noseSteer');
       pb.add(wheel(axle, r, 0.13, { tyreSw: S.tyre, hubSw: S.hub, rHub: r * 0.5 }), 'noseWheel');
-      gear.wheels.push({ i, role: 'nose', bone: 'noseWheel', strut: 'noseStrut', r });
+      gear.wheels.push({ i, role: 'nose', bone: 'noseWheel', strut: 'noseStrut', r, rest: w.rest ?? 0 });
     } else {
       const side = Math.sign(w.x);
       const sfx = side > 0 ? 'R' : 'L';
@@ -260,7 +260,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
       pb.add(box([side * 0.62, 0.62, axle[2] - 0.12], [0.12, 0.012, 0.08], { sw: S.steel }), 'leg' + sfx);
       pb.add(wheelPant(axle, 0.94, 0.14, r, R.pant), 'leg' + sfx);
       pb.add(wheel(axle, r, 0.15, { tyreSw: S.tyre, hubSw: S.hub, rHub: r * 0.52 }), 'wheel' + sfx);
-      gear.wheels.push({ i, role: w.role, bone: 'wheel' + sfx, leg: 'leg' + sfx, r, lever: Math.abs(axle[0] - attach[0]), side });
+      gear.wheels.push({ i, role: w.role, bone: 'wheel' + sfx, leg: 'leg' + sfx, r, lever: Math.abs(axle[0] - attach[0]), side, rest: w.rest ?? 0 });
     }
   }
 
@@ -308,6 +308,12 @@ export function build({ config, quality = 'high', renderer } = {}) {
   group.add(mesh);
   group.position.set(0, -fit.gearHeight, -fit.cgZ);
 
+  // motion-blurred propeller disc (just in front of the blades)
+  const disc = propDisc(DESIGN.propR, 0.2, { blades: 2 });
+  disc.mesh.position.set(PA[0], PA[1], PA[2] - 0.012);
+  group.add(disc.mesh);
+  let discScale = 1;
+
   const axes = {
     flapR: axisFlap.clone(),
     flapL: axisFlap.clone().set(-axisFlap.x, axisFlap.y, axisFlap.z).negate(),
@@ -321,8 +327,11 @@ export function build({ config, quality = 'high', renderer } = {}) {
   let propAngle = 0;
   const wheelSpin = new Float32Array(wheels.length);
   const wheelOmega = new Float32Array(wheels.length);
+  anchors.wingtipL = [-5.5, wingY + 5.5 * dihedral - 0.02, 3.1];
+  anchors.wingtipR = [5.5, wingY + 5.5 * dihedral - 0.02, 3.1];
+  const body = toBodyFrame(fit, { lights: lightsDef, anchors });
 
-  return {
+  const model = {
     id: 'c172',
     group,
     body: mesh,
@@ -332,23 +341,29 @@ export function build({ config, quality = 'high', renderer } = {}) {
     material,
     fit,
     design: DESIGN,
-    lights: lightsDef,
-    anchors,
+    lights: body.lights,
+    anchors: body.anchors,
+    wheelContacts: body.wheelContacts,
+    debrisColors: [WHITE, WHITE, NAVY, RED, '#9aa0a6', '#2a2c2f'],
     gear,
     prop: { axis: PA, radius: DESIGN.propR, blades: 2, z: PA[2] },
     info: {
       cockpitEye: fit.toBody(DESIGN.eye),
-      cockpitFov: 62,
-      cockpitPitch: -6 * DEG,
-      chase: { distance: 15, height: 3.2 },
+      cockpitFov: 64,
+      cockpitPitch: -7 * DEG,
+      chase: { distance: 15.5, height: 3.4 },
       radius: 6.2,
       propRadius: DESIGN.propR,
       length: DESIGN.length,
       wingspan: DESIGN.wingspan,
     },
+    /** 'cockpit' makes the prop disc very faint (seen from behind, through the windshield). */
+    setView(view) {
+      discScale = view === 'cockpit' ? 0.12 : 1;
+    },
     /** Drive pivots from the visual state. */
     animate(vs, dt) {
-      const s = vs.surfaces;
+      const s = vs.surfaces ?? {};
       rot(bones.elevator, axes.x, -(s.elevator ?? 0) * 24 * DEG);
       rot(bones.rudder, axes.y, (s.rudder ?? 0) * 17 * DEG);
       // + aileron = right roll: right aileron up (negative about its hinge), left down
@@ -359,17 +374,20 @@ export function build({ config, quality = 'high', renderer } = {}) {
         rot(bones['flap' + sfx], sfx === 'R' ? axes.flapR : axes.flapL, fa);
         offset(bones['flap' + sfx], axes.flapSlide, Math.min(fa / (30 * DEG), 1) * 0.12);
       }
-      // propeller: real rotation is aliased; blades shown below ~600 rpm, blurred disc above
-      const rpm = vs.engineRpm ?? 0;
-      const rev = rpm * 2700; // rpm
-      propAngle = (propAngle + (rev / 60) * TAU * dt) % TAU;
+      // propeller: real rotation aliases badly, so blades below ~450 rpm, blurred disc above
+      const rev = (vs.engineRpm ?? 0) * 2700; // rpm
+      propAngle = (propAngle + (rev / 60) * TAU * (dt || 0)) % TAU;
       rot(bones.prop, axes.z, -propAngle);
-      show(bones.blades, rev < 320);
+      const blur = Math.min(Math.max((rev - 250) / 350, 0), 1);
+      show(bones.blades, blur < 0.85);
+      disc.uniforms.uAngle.value = propAngle * 0.07; // slow apparent ghost drift
+      disc.uniforms.uOpacity.value = blur * 0.42 * discScale;
+      disc.mesh.visible = blur > 0.01;
       // gear
       for (const gw of gear.wheels) {
-        const comp = vs.gearCompression?.[gw.i] ?? 0;
-        const rest = vs.gearRest?.[gw.i] ?? 0;
-        const d = comp - rest;
+        const comp = vs.gearCompression?.[gw.i] ?? gw.rest;
+        // positive d = strut compressed beyond its static (modelled) position
+        const d = Math.max(-0.3, Math.min(0.4, comp - gw.rest));
         if (gw.role === 'nose') {
           offset(bones.noseStrut, axes.y, d);
           rot(bones.noseSteer, axes.y, -(vs.steering ?? 0) * 30 * DEG);
@@ -377,10 +395,14 @@ export function build({ config, quality = 'high', renderer } = {}) {
           rot(bones[gw.leg], axes.z, (gw.side * d) / gw.lever);
         }
         // rolling wheels follow the ground speed; airborne wheels spin down
-        wheelOmega[gw.i] = comp > 0.002 || vs.onGround ? (vs.groundSpeed ?? 0) / gw.r : wheelOmega[gw.i] * Math.exp(-dt * 0.6);
-        wheelSpin[gw.i] = (wheelSpin[gw.i] + wheelOmega[gw.i] * dt) % TAU;
+        wheelOmega[gw.i] = comp > 0.002 && vs.onGround ? (vs.groundSpeed ?? 0) / gw.r : wheelOmega[gw.i] * Math.exp(-(dt || 0) * 0.6);
+        wheelSpin[gw.i] = (wheelSpin[gw.i] + wheelOmega[gw.i] * (dt || 0)) % TAU;
         rot(bones[gw.bone], axes.x, -wheelSpin[gw.i]);
       }
+    },
+    cabin: { FM, fuseSection, windows: () => c172Windows(FM) },
+    buildCockpit(opts) {
+      return buildC172Cockpit(model, opts);
     },
     dispose() {
       mesh.geometry.dispose();
@@ -388,8 +410,11 @@ export function build({ config, quality = 'high', renderer } = {}) {
       tex.map?.dispose();
       tex.orm?.dispose();
       mesh.skeleton.dispose();
+      disc.mesh.geometry.dispose();
+      disc.mesh.material.dispose();
     },
   };
+  return model;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -472,6 +497,44 @@ function propBlade(R, uvRect) {
   return g;
 }
 
+/**
+ * Window outlines in loft coordinates [z, theta] (shared by the exterior paint and the cockpit
+ * shell cut-outs, so they always line up).
+ */
+export function c172Windows(FM) {
+  const pillarY = (z) => lerp(1.43, 1.99, Math.pow((z - 1.5) / (2.22 - 1.5), 0.85));
+  const windshield = [];
+  for (let i = 0; i <= 16; i++) {
+    const z = lerp(1.52, 2.19, i / 16);
+    windshield.push([z, FM.thetaAtY(z, pillarY(z) + 0.015, 1)]);
+  }
+  for (let i = 16; i >= 0; i--) {
+    const z = lerp(1.52, 2.19, i / 16);
+    windshield.push([z, FM.thetaAtY(z, pillarY(z) + 0.015, -1)]);
+  }
+  // door window: its front edge runs parallel to the A-pillar (windshield side edge)
+  const pillarZ = (y) => 1.5 + 0.72 * Math.pow(Math.min(Math.max((y - 1.43) / 0.56, 0), 1), 1 / 0.85);
+  const doorZY = [[pillarZ(1.49) + 0.075, 1.49], [pillarZ(1.62) + 0.075, 1.62], [pillarZ(1.78) + 0.075, 1.78], [pillarZ(1.9) + 0.075, 1.9], [2.27, 1.962], [2.98, 1.965], [3.03, 1.93], [3.03, 1.53], [2.99, 1.48], [2.0, 1.475]];
+  const rearZY = [[3.12, 1.52], [3.12, 1.92], [3.17, 1.96], [3.42, 1.955], [3.95, 1.74], [4.0, 1.66], [3.97, 1.58], [3.9, 1.53]];
+  const sub = (pts, side) => {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      for (let k = 0; k < 4; k++) {
+        const z = lerp(a[0], b[0], k / 4);
+        const y = lerp(a[1], b[1], k / 4);
+        out.push([z, FM.thetaAtY(z, y, side)]);
+      }
+    }
+    return out;
+  };
+  const top = [];
+  for (let i = 0; i <= 10; i++) top.push([lerp(3.55, 4.32, i / 10), Math.PI - lerp(0.85, 0.5, i / 10)]);
+  for (let i = 10; i >= 0; i--) top.push([lerp(3.55, 4.32, i / 10), Math.PI + lerp(0.85, 0.5, i / 10)]);
+  return { windshield, door: { 1: sub(doorZY, 1), [-1]: sub(doorZY, -1) }, rear: { 1: sub(rearZY, 1), [-1]: sub(rearZY, -1) }, top };
+}
+
 // ------------------------------------------------------------------------------------------------
 // Livery: white with navy/red swoosh, navy tips, registration N415SF (fictional)
 function paint(atlas, R, FM, W, ST, FIN) {
@@ -521,58 +584,14 @@ function paint(atlas, R, FM, W, ST, FIN) {
   // --- windows
   const glass = (pts, map) => atlas.poly(R.fuse, pts, map, { color: '#16202a', rough: 0.04, metal: 0, bump: 200 }, 4);
   const glassHi = (pts, map) => atlas.poly(R.fuse, pts, map, { color: 'rgba(120,150,175,0.22)' }, 4);
-  // windshield: between the A-pillars (side-view line) over the top
-  const pillarY = (z) => lerp(1.43, 1.99, Math.pow((z - 1.5) / (2.22 - 1.5), 0.85));
-  const ws = [];
-  for (let i = 0; i <= 16; i++) {
-    const z = lerp(1.52, 2.19, i / 16);
-    ws.push([fz(z), fb(FM.thetaAtY(z, pillarY(z) + 0.015, 1))]);
-  }
-  for (let i = 16; i >= 0; i--) {
-    const z = lerp(1.52, 2.19, i / 16);
-    ws.push([fz(z), fb(FM.thetaAtY(z, pillarY(z) + 0.015, -1))]);
-  }
-  glass(ws, (p) => p);
+  const WIN = c172Windows(FM);
+  glass(WIN.windshield.map(([z, t]) => [fz(z), fb(t)]), (p) => p);
   for (const side of [1, -1]) {
-    const m = sideMap(side);
-    // door window (front edge parallel to the A-pillar)
-    const door = [
-      [2.27, 1.5],
-      [2.27, 1.62],
-      [2.33, 1.9],
-      [2.4, 1.965],
-      [2.98, 1.965],
-      [3.03, 1.93],
-      [3.03, 1.53],
-      [2.99, 1.48],
-      [2.32, 1.47],
-    ];
-    glass(door, m);
-    glassHi([[2.45, 1.72], [2.55, 1.94], [2.7, 1.94], [2.58, 1.72]], m);
-    // rear side window (tapers with the roofline)
-    const rear = [
-      [3.12, 1.52],
-      [3.12, 1.92],
-      [3.17, 1.96],
-      [3.42, 1.955],
-      [3.95, 1.74],
-      [4.0, 1.66],
-      [3.97, 1.58],
-      [3.9, 1.53],
-    ];
-    glass(rear, m);
+    glass(WIN.door[side].map(([z, t]) => [fz(z), fb(t)]), (p) => p);
+    glassHi([[2.45, 1.72], [2.55, 1.94], [2.7, 1.94], [2.58, 1.72]], sideMap(side));
+    glass(WIN.rear[side].map(([z, t]) => [fz(z), fb(t)]), (p) => p);
   }
-  // rear "omni-vision" window over the top
-  const rw = [];
-  for (let i = 0; i <= 10; i++) {
-    const z = lerp(3.55, 4.32, i / 10);
-    rw.push([fz(z), fb(Math.PI - lerp(0.85, 0.5, i / 10))]);
-  }
-  for (let i = 10; i >= 0; i--) {
-    const z = lerp(3.55, 4.32, i / 10);
-    rw.push([fz(z), fb(Math.PI + lerp(0.85, 0.5, i / 10))]);
-  }
-  glass(rw, (p) => p);
+  glass(WIN.top.map(([z, t]) => [fz(z), fb(t)]), (p) => p);
 
   // --- panel lines (multiply darken + bump groove)
   const lineStyle = { color: 'rgba(40,45,55,0.55)', bumpMul: 0.45, stroke: 1.6 };
@@ -586,7 +605,7 @@ function paint(atlas, R, FM, W, ST, FIN) {
     // cowl horizontal split line
     atlas.line(R.fuse, [[0.5, 1.24], [1.45, 1.26]], m, lineStyle, 8);
     // door outline
-    atlas.line(R.fuse, [[2.2, 0.86], [2.2, 1.6], [2.3, 1.98], [3.06, 1.99], [3.08, 0.84], [2.2, 0.86]], m, lineStyle, 8);
+    atlas.line(R.fuse, [[2.02, 0.86], [2.02, 1.44], [1.6, 1.44], [1.75, 1.66], [1.95, 1.86], [2.2, 1.98], [3.06, 1.99], [3.08, 0.84], [2.02, 0.86]], m, lineStyle, 8);
     // door handle
     atlas.poly(R.fuse, [[2.92, 1.36], [3.02, 1.36], [3.02, 1.38], [2.92, 1.38]], m, { color: '#9aa0a6', rough: 0.3, metal: 0.8 }, 1);
     // tailcone stringer + rivets
@@ -670,8 +689,9 @@ function paint(atlas, R, FM, W, ST, FIN) {
   atlas.paint((c) => c.rect(R.fillet.px, R.fillet.py, R.fillet.pw, R.fillet.ph), { color: WHITE, rough: 0.34, metal: 0 });
   atlas.paint((c) => c.rect(R.fillet.px, R.fillet.py + R.fillet.ph * 0.0, R.fillet.pw * 0.28, R.fillet.ph), { color: NAVY, rough: 0.3, metal: 0 });
   // wheel pants: navy band
-  atlas.paint((c) => c.rect(R.pant.px, R.pant.py + R.pant.ph * 0.3, R.pant.pw, R.pant.ph * 0.07), { color: NAVY, rough: 0.3, metal: 0 });
-  atlas.paint((c) => c.rect(R.pant.px, R.pant.py + R.pant.ph * 0.63, R.pant.pw, R.pant.ph * 0.07), { color: NAVY, rough: 0.3, metal: 0 });
+  // thin navy pinstripe along both sides of the pants (v 0.25 / 0.75 = the pant's flanks)
+  atlas.paint((c) => c.rect(R.pant.px, R.pant.py + R.pant.ph * 0.24, R.pant.pw, R.pant.ph * 0.025), { color: NAVY, rough: 0.3, metal: 0 });
+  atlas.paint((c) => c.rect(R.pant.px, R.pant.py + R.pant.ph * 0.735, R.pant.pw, R.pant.ph * 0.025), { color: NAVY, rough: 0.3, metal: 0 });
 
   atlas.noise(R.fuse, 3, 1);
   atlas.noise(R.wing, 3, 2);

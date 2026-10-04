@@ -124,9 +124,13 @@ def fetch_date(scenes_by_square, window=None):
     path = os.path.join(S2_DIR, name + '.npz')
     if os.path.exists(path):
         try:
-            with np.load(path) as z:
-                if z['B04'].shape == (rows, cols):
-                    return path
+            import zipfile
+            with zipfile.ZipFile(path) as zf, zf.open('B04.npy') as f:
+                version = np.lib.format.read_magic(f)
+                hdr = (np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0)
+                shape = hdr(f)[0]
+            if shape == (rows, cols):
+                return path
         except Exception:
             pass
     log('fetch', name, [s for s, _ in scenes_by_square])

@@ -23,7 +23,7 @@ export const ATMOSPHERE = Object.freeze({
   ozoneWidth: 15000,
   sunIrradiance: 4.0,
   sunAngularRadius: 0.00465, // rad (0.267 deg)
-  multipleScattering: 0.32,
+  multipleScattering: 0.45,
 });
 
 const A = ATMOSPHERE;
@@ -141,14 +141,16 @@ export function skyRadiance(dir, lightDir, h = 0, E = [A.sunIrradiance, A.sunIrr
     const dO = _d[2];
     const muL = (px * lightDir.x + py * lightDir.y + pz * lightDir.z) / pr;
     opticalDepth(hh, muL, 8, tauL);
+    // multiple scattering: isotropic, Rayleigh-coloured (higher orders are blue), driven by the
+    // softened LUMINANCE of the sun transmittance (keeps the twilight zenith blue, not grey)
+    const tLl = Math.sqrt(Math.max(0, 0.2126 * Math.exp(-tauL[0]) + 0.7152 * Math.exp(-tauL[1]) + 0.0722 * Math.exp(-tauL[2])));
     for (let c = 0; c < 3; c++) {
       const tL = Math.exp(-tauL[c]);
       const tV = Math.exp(-tauV[c]);
       const scatR = A.rayleighScattering[c] * dR;
       const scatM = A.mieScattering * dM;
       const single = (scatR * pR + scatM * pM) * tL;
-      // multiple scattering: isotropic, driven by a softened sun transmittance (keeps twilight lit)
-      const ms = (scatR + scatM) * A.multipleScattering * Math.sqrt(Math.max(tL, 0)) * Math.max(0, muL + 0.15) * 0.25;
+      const ms = (scatR * 1.15 + scatM * 0.5) * A.multipleScattering * tLl * Math.max(0, muL + 0.3) * 0.3;
       out[c] += E[c] * (single + ms) * tV * ds;
     }
     for (let c = 0; c < 3; c++) {
@@ -247,7 +249,8 @@ vec3 atmSkyRadiance(vec3 v, vec3 L, float h, vec3 E) {
     vec3 scatR = ATM_BR * d.x;
     vec3 scatM = vec3(ATM_BM * d.y);
     vec3 single = (scatR * pR + scatM * pM) * tL;
-    vec3 ms = (scatR + scatM) * ATM_MS * sqrt(max(tL, vec3(0.0))) * max(0.0, muL + 0.15) * 0.25;
+    float tLl = sqrt(max(0.0, dot(tL, vec3(0.2126, 0.7152, 0.0722))));
+    vec3 ms = (scatR * 1.15 + scatM * 0.5) * ATM_MS * tLl * max(0.0, muL + 0.3) * 0.3;
     sum += (single + ms) * exp(-tauV) * ds;
     tauV += ext * ds * 0.5;
   }

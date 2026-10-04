@@ -49,7 +49,7 @@ export function createEngine(cfg) {
     const M = mach < 0 ? 0 : mach;
     const lapse =
       e.bypass === 'high'
-        ? Math.pow(sigma, 0.75) * (1 - 0.45 * M + 0.25 * M * M)
+        ? Math.pow(sigma, 0.75) * (1 - 0.8 * M + 0.55 * M * M)
         : Math.pow(sigma, 0.8) * (1 + 0.12 * M + 0.25 * M * M);
     let T = count * e.thrust * f * lapse;
     if (ab > 0) T += count * (e.thrustWet - e.thrust) * ab * Math.pow(sigma, 0.8) * (1 + 0.5 * M);
@@ -63,9 +63,30 @@ export function createEngine(cfg) {
     return 0.4 + 0.6 * Math.min((thr - abThr) / (1 - abThr), 1);
   }
 
-  function moments(T) {
-    s.yawMoment = piston ? -(e.pFactor ?? 0) * Math.max(T, 0) : 0;
-    s.rollMoment = piston ? -(e.torqueRoll ?? 0) * Math.max(T, 0) : 0;
+  // Single-engine propeller asymmetry (P-factor, slipstream swirl, torque): left-turning and
+  // left-rolling at high power / low speed. The fin offset and aileron rigging cancel it at the
+  // rigging speed (cruise), so the aircraft flies straight hands-off in cruise but needs right
+  // rudder on the take-off roll and in the climb, like the real thing.
+  const vRig = e.rigSpeed ?? 55;
+  function moments(T, V) {
+    if (!piston) {
+      s.yawMoment = 0;
+      s.rollMoment = 0;
+      return;
+    }
+    let k = 1 - (V > 0 ? V : 0) / vRig;
+    k = k < -0.4 ? -0.4 : k;
+    const t = T > 0 ? T : 0;
+    s.yawMoment = -(e.pFactor ?? 0) * t * k;
+    s.rollMoment = -(e.torqueRoll ?? 0) * t * k;
+  }
+
+  // FADEC idle schedule: 0 ground idle, 1 flight idle, 2 approach idle (flaps/gear out) — the
+  // higher idles in the air keep the spool-up to go-around thrust quick
+  function n1For(thr, idleMode) {
+    const idle = e.idleN1;
+    const minN1 = idleMode === 2 ? (e.approachIdleN1 ?? idle) : idleMode === 1 ? (e.flightIdleN1 ?? idle) : idle;
+    return minN1 + (1 - minN1) * jetDryFraction(thr);
   }
 
   return {
@@ -79,7 +100,7 @@ export function createEngine(cfg) {
      * @param {number} sigma density ratio
      * @param {number} mach
      */
-    update(h, thr, V, sigma, mach) {
+    update(h, thr, V, sigma, mach, idleMode = 0) {
       if (piston) {
         const tau = thr > s.power ? e.spoolUp : e.spoolDown;
         s.power += (thr - s.power) * Math.min(1, h / tau);
@@ -89,12 +110,20 @@ export function createEngine(cfg) {
         s.afterburner = 0;
       } else {
         const idle = e.idleN1;
-        const target = idle + (1 - idle) * jetDryFraction(thr);
+        const target = n1For(thr, idleMode);
         let x = (s.rpm - idle) / (1 - idle);
         x = x < 0 ? 0 : x > 1 ? 1 : x;
-        const tau = e.spoolTauHi + (e.spoolTauLo - e.spoolTauHi) * (1 - x) * (1 - x);
-        const k = target > s.rpm ? Math.min(1, h / tau) : Math.min(1, h / (tau * 0.8));
-        s.rpm += (target - s.rpm) * k;
+        // spool dynamics: first-order response (tau) for small changes, but the acceleration
+        // rate is limited by the core speed — slow off idle, quick once spun up (the classic
+        // "spool-up" from idle; ≈ 5 s idle → take-off thrust on a big turbofan)
+        const err = target - s.rpm;
+        let d = err / e.spoolTau;
+        if (err > 0) {
+          const maxUp = e.spoolRateLo + (e.spoolRateHi - e.spoolRateLo) * x;
+          if (d > maxUp) d = maxUp;
+        } else if (d < -e.spoolDownRate) d = -e.spoolDownRate;
+        d *= h;
+        s.rpm += Math.abs(d) > Math.abs(err) ? err : d;
         const abt = abTarget(thr, s.rpm);
         const rate = abt > s.afterburner ? 1.5 : 3;
         const dab = abt - s.afterburner;
@@ -102,26 +131,26 @@ export function createEngine(cfg) {
         if (s.afterburner < 1e-4) s.afterburner = 0;
         s.thrust = jetThrust(s.rpm, s.afterburner, mach, sigma);
       }
-      moments(s.thrust);
+      moments(s.thrust, V);
     },
     /** Puts the engine in its steady state for this throttle (spawns, trim). */
-    setSteady(thr, V, sigma, mach) {
+    setSteady(thr, V, sigma, mach, idleMode = 0) {
       if (piston) {
         s.power = thr;
         s.rpm = pistonRpmTarget(thr, V);
         s.thrust = pistonThrust(thr, V, sigma);
         s.afterburner = 0;
       } else {
-        s.rpm = e.idleN1 + (1 - e.idleN1) * jetDryFraction(thr);
+        s.rpm = n1For(thr, idleMode);
         s.afterburner = abTarget(thr, s.rpm);
         s.thrust = jetThrust(s.rpm, s.afterburner, mach, sigma);
       }
-      moments(s.thrust);
+      moments(s.thrust, V);
     },
     /** Steady-state thrust for a throttle setting (no state change). */
-    steadyThrust(thr, V, sigma, mach) {
+    steadyThrust(thr, V, sigma, mach, idleMode = 0) {
       if (piston) return pistonThrust(thr, V, sigma);
-      const n1 = e.idleN1 + (1 - e.idleN1) * jetDryFraction(thr);
+      const n1 = n1For(thr, idleMode);
       return jetThrust(n1, abTarget(thr, n1), mach, sigma);
     },
     /** Engine stopped (crash). */

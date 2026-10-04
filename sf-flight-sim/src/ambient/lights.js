@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { createLightMaterial, lightScale } from './materials.js';
 
+const ATTRS = ['position', 'aColor', 'aDir', 'aSize'];
+
 export class LightBatch {
   /**
    * @param {object} ctx engine context
@@ -59,8 +61,8 @@ export class LightBatch {
     const g = this.geometry;
     g.setDrawRange(0, this.n);
     this.points.visible = this.n > 0;
-    for (const name of ['position', 'aColor', 'aDir', 'aSize']) {
-      const a = g.attributes[name];
+    for (let k = 0; k < ATTRS.length; k++) {
+      const a = g.attributes[ATTRS[k]];
       a.clearUpdateRanges();
       a.addUpdateRange(0, Math.max(1, this.n) * a.itemSize);
       a.needsUpdate = true;

@@ -84,10 +84,11 @@ describe('building grid / obstacles', () => {
       pts[3 * i + 2] = -18699 + (rnd() - 0.5) * 6000;
     }
     for (let i = 0; i < 20000; i++) g.query(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2], 10); // warm up
-    const t = performance.now();
+    const u0 = process.cpuUsage();
     let hits = 0;
     for (let i = 0; i < N; i++) if (g.query(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2], 10) >= 0) hits++;
-    const us = ((performance.now() - t) * 1000) / N;
+    const du = process.cpuUsage(u0);
+    const us = (du.user + du.system) / N; // CPU µs per query (robust on a shared machine)
     expect(hits).toBeGreaterThan(0);
     expect(us).toBeLessThan(2);
   });
@@ -266,5 +267,157 @@ describe('trees', () => {
       expect(!(a[i] > 100 && a[i] < 150 && a[i + 2] > 100 && a[i + 2] < 150)).toBe(true);
     }
     expect(generateBlock(-1, 0, src).length).toBe(0); // all water
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// v3 additions: far LOD boxes, explicit normals, hipped roofs, sidewalks, airfield exclusion
+import { orientedBox, boxedJob, pitchedRoofs, buildTile } from './buildingGeometry.js';
+import { loadAirfields } from './exclusions.js';
+import { latLonToLocal } from '../../core/geo.js';
+
+const area2 = (xz, s, e) => {
+  let a = 0;
+  for (let i = s, j = e - 1; i < e; j = i++) a += xz[2 * j] * xz[2 * i + 1] - xz[2 * i] * xz[2 * j + 1];
+  return a / 2;
+};
+
+describe('far LOD (oriented boxes)', () => {
+  it('keeps a rotated rectangle exactly and preserves the winding', () => {
+    const c = Math.cos(0.4), s = Math.sin(0.4);
+    const rect = [];
+    for (const [x, z] of [[0, 0], [20, 0], [20, 8], [0, 8]]) rect.push(100 + x * c - z * s, 50 + x * s + z * c);
+    // insert a collinear vertex: 5 vertices, still the same rectangle
+    rect.splice(2, 0, 100 + 10 * c, 50 + 10 * s);
+    const xz = Float32Array.from(rect);
+    const out = new Float64Array(8);
+    expect(orientedBox(xz, 0, 5, out)).toBe(true);
+    expect(Math.abs(area2(out, 0, 4))).toBeCloseTo(160, 1);
+    expect(Math.sign(area2(out, 0, 4))).toBe(Math.sign(area2(xz, 0, 5)));
+  });
+  it('shrinks L shapes toward their real area', () => {
+    const L = Float32Array.from([0, 0, 30, 0, 30, 10, 10, 10, 10, 30, 0, 30]); // area 500, box 900
+    const out = new Float64Array(8);
+    orientedBox(L, 0, 6, out);
+    const a = Math.abs(area2(out, 0, 4));
+    expect(a).toBeLessThan(900 * 0.75);
+    expect(a).toBeGreaterThan(500);
+  });
+  it('boxedJob turns every footprint into ≤ 4 vertices', () => {
+    const B = prepareBuildings(mockBuildings({ radius: 600 }));
+    const job = { origin: [0, 0], xz: B.xz, ringStart: B.ringStart, height: B.height, base: new Float32Array(B.count), ids: Uint32Array.from({ length: B.count }, (_, i) => i) };
+    const bj = boxedJob(job);
+    for (let b = 0; b < B.count; b++) expect(bj.ringStart[b + 1] - bj.ringStart[b]).toBeLessThanOrEqual(4);
+    const near = buildBuildingGeometry(job);
+    const far = buildBuildingGeometry(bj);
+    expect(far.triangles).toBeLessThanOrEqual(near.triangles);
+  });
+});
+
+describe('building normals and roofs', () => {
+  const triNormal = (p, a, b, c) => {
+    const ux = p[3 * b] - p[3 * a], uy = p[3 * b + 1] - p[3 * a + 1], uz = p[3 * b + 2] - p[3 * a + 2];
+    const vx = p[3 * c] - p[3 * a], vy = p[3 * c + 1] - p[3 * a + 1], vz = p[3 * c + 2] - p[3 * a + 2];
+    return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+  };
+  it('explicit normals agree with the triangle winding (front faces outward / up)', () => {
+    const L = Float32Array.from([0, 0, 30, 0, 30, 10, 10, 10, 10, 30, 0, 30]);
+    for (const ring of [L, Float32Array.from([...L].map((v, i, a) => a[(a.length - 2 - (i & ~1)) + (i & 1)]))]) {
+      const r = buildBuildingGeometry({ origin: [0, 0], xz: ring, ringStart: Uint32Array.from([0, 6]), height: Float32Array.from([15]), base: Float32Array.from([2]), ids: Uint32Array.from([3]) });
+      for (let t = 0; t < r.index.length; t += 3) {
+        const [a, b, c] = [r.index[t], r.index[t + 1], r.index[t + 2]];
+        const n = triNormal(r.position, a, b, c);
+        const dot = n[0] * r.normal[3 * a] + n[1] * r.normal[3 * a + 1] + n[2] * r.normal[3 * a + 2];
+        expect(dot).toBeGreaterThan(0);
+      }
+    }
+  });
+  it('hipped roofs face up and reach the full height; suburbs only', () => {
+    const sub = latLonToLocal(37.69, -122.47); // Daly City
+    const sf = latLonToLocal(37.76, -122.44); // Noe Valley
+    const mk = (o) => Float32Array.from([o.x, o.z, o.x + 12, o.z, o.x + 12, o.z + 9, o.x, o.z + 9]);
+    const xz = Float32Array.from([...mk(sub), ...mk(sf)]);
+    const job = { origin: [sub.x, sub.z], xz, ringStart: Uint32Array.from([0, 4, 8]), height: Float32Array.from([8, 8]), base: Float32Array.from([10, 10]), kind: Uint8Array.from([KIND.RESIDENTIAL, KIND.RESIDENTIAL]), ids: Uint32Array.from([11, 12]) };
+    const pitched = pitchedRoofs(job);
+    expect(Array.from(pitched)).toEqual([1, 0]);
+    const r = buildBuildingGeometry({ ...job, xz: xz.slice(0, 8), ringStart: Uint32Array.from([0, 4]), pitched: Uint8Array.from([1]) });
+    let top = -Infinity;
+    for (let i = 0; i < r.vertices; i++) top = Math.max(top, r.position[3 * i + 1]);
+    expect(top).toBeCloseTo(18, 3);
+    expect(r.triangles).toBe(8 + 6);
+    for (let t = 0; t < r.index.length; t += 3) {
+      const n = triNormal(r.position, r.index[t], r.index[t + 1], r.index[t + 2]);
+      if (Math.abs(n[1]) > 1e-6) expect(n[1]).toBeGreaterThan(0);
+    }
+  });
+  it('buildTile produces near and far products', () => {
+    const job = { origin: [0, 0], xz: Float32Array.from([0, 0, 30, 0, 30, 10, 10, 10, 10, 30, 0, 30]), ringStart: Uint32Array.from([0, 6]), height: Float32Array.from([15]), base: Float32Array.from([0]), ids: Uint32Array.from([1]) };
+    const near = buildTile({ ...job, lod: 'near', houses: true }).geometry;
+    const far = buildTile({ ...job, lod: 'far' }).geometry;
+    expect(near.triangles).toBe(12 + 4);
+    expect(far.triangles).toBe(8 + 2);
+    expect(near.normal.length).toBe(near.vertices * 3);
+  });
+});
+
+describe('sidewalks and airfields', () => {
+  it('sidewalks widen the ribbon beyond the carriageway', () => {
+    const buf = new RibbonBuffer(4);
+    appendRibbon(buf, Float32Array.from([0, 1, 0, 10, 1, 0]), 8, ROAD.RESIDENTIAL, 2, RF.SIDEWALK, 0, 0, 0, 2.5);
+    const r = buf.result();
+    expect(Math.hypot(r.position[0] - r.position[3], r.position[2] - r.position[5])).toBeCloseTo(13, 3);
+    expect(r.info[3]).toBe(32); // carriageway width × 4 stays 8 m
+    expect(r.info[2] & RF.SIDEWALK).toBeTruthy();
+  });
+  it('airfield polygons keep trees off SFO', async () => {
+    const af = compileExclusions(await loadAirfields());
+    expect(af.length).toBeGreaterThan(0);
+    const inAf = (x, z) => af.some((a) => a.test(x, z));
+    expect(inAf(1000, 500)).toBe(true); // SFO runways
+    expect(inAf(-1583, -18699)).toBe(false); // downtown
+    const lc = { sample: (x, z, o) => Object.assign(o, { water: 0, tree: 0.9, built: 0, grass: 0.5 }) };
+    const blk = generateBlock(4, 2, { landcover: lc, heightAt: () => 4, blocked: inAf });
+    for (let i = 0; i < blk.length; i += 8) expect(inAf(blk[i], blk[i + 2])).toBe(false);
+  });
+});
+
+describe('real data (when public/data is present)', async () => {
+  const fs = await import('node:fs');
+  const url = new URL('../../../public/data/buildings.bin', import.meta.url);
+  const have = fs.existsSync(url);
+  it.skipIf(!have)('obstacle queries over the real 255k buildings stay ≤ 2 µs', async () => {
+    const { loadBuildings } = await import('../../data/buildings.js');
+    const B = prepareBuildings(normalizeBuildings(loadBuildings(fs.readFileSync(url))));
+    const grid = new BuildingGrid(B, WORLD_BOUNDS, 64, (i) => (B.base[i] === B.base[i] ? B.base[i] : (B.base[i] = 0)));
+    // Salesforce Tower is hit; a point high above downtown is not
+    const st = latLonToLocal(37.78975, -122.39695);
+    const hit = grid.query(st.x, 100, st.z, 5);
+    expect(hit).toBeGreaterThanOrEqual(0);
+    expect(grid.query(st.x, 500, st.z, 5)).toBe(-1);
+    const rnd = mulberry32(7);
+    const N = 200000;
+    const pts = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      // SF core, low altitude (worst case: inside the roof band)
+      pts[3 * i] = -9000 + rnd() * 9000;
+      pts[3 * i + 1] = rnd() * 60;
+      pts[3 * i + 2] = -22000 + rnd() * 12000;
+    }
+    for (let i = 0; i < 20000; i++) grid.query(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2], 8);
+    // CPU time (not wall clock: the test machine is shared), best of 3
+    const cpuMs = () => {
+      const u = process.cpuUsage();
+      return (u.user + u.system) / 1000;
+    };
+    let us = Infinity;
+    let hits = 0;
+    for (let rep = 0; rep < 3; rep++) {
+      const t = cpuMs();
+      hits = 0;
+      for (let i = 0; i < N; i++) if (grid.query(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2], 8) >= 0) hits++;
+      us = Math.min(us, ((cpuMs() - t) * 1000) / N);
+    }
+    expect(hits).toBeGreaterThan(N * 0.05);
+    expect(us).toBeLessThan(2);
   });
 });

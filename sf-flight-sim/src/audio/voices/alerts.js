@@ -1,6 +1,6 @@
 // Cockpit alerts (heard inside; quieter but still audible in external views):
-//   C172 stall horn — pneumatic reed horn: buzzy harmonic tone with flutter, rising a little as
-//                     the AoA increases;
+//   C172 stall horn — pneumatic reed horn: buzzy harmonic tone + breathy air noise, vibrato and
+//                     reed flutter, rising a little as the AoA increases;
 //   jets stick shaker — eccentric-mass motor rattle (pre-rendered 18 Hz loop);
 //   jets overspeed clacker — ~8 clacks/s (pre-rendered loop).
 import { Voice, gain, filter } from '../voice.js';
@@ -18,23 +18,34 @@ export class AlertVoice extends Voice {
   build() {
     const ac = this.ac;
     this.hornGain = gain(ac, 0, this.out);
-    this.hornBP = filter(ac, 'bandpass', 1900, 0.9, this.hornGain);
-    this.hornVib = gain(ac, 9); // Hz of vibrato
+    this.hornFlutter = gain(ac, 0.8, this.hornGain); // amplitude flutter of the reed
+    this.hornBP = filter(ac, 'bandpass', 1900, 0.9, this.hornFlutter);
+    this.hornLP = filter(ac, 'lowpass', 5200, 0.7, this.hornBP); // the reed's tone tops out
+    this.hornAir = filter(ac, 'bandpass', 1250, 3, gain(ac, 0.9, this.hornFlutter)); // breath
+    this.hornVib = gain(ac, 14); // Hz of vibrato
     this.shakeGain = gain(ac, 0, this.out);
     this.clackGain = gain(ac, 0, this.out);
   }
 
   start() {
     const bank = this.engine.bank;
-    this.hornOsc = this.osc(bank.wave('horn', 30), 1150, this.hornBP);
+    this.hornOsc = this.osc(bank.wave('horn', 12), 1150, this.hornLP);
     this.vib = this.osc('sine', 5.5, this.hornVib);
     this.hornVib.connect(this.hornOsc.frequency);
+    this.loop(bank.white(), this.hornAir);
+    // reed flutter: fast random amplitude wobble (per-wake gain, dropped on sleep)
+    this.flutterDepth = this.ac.createGain();
+    this.flutterDepth.gain.value = 0.25;
+    this.sources.push(this.flutterDepth);
+    this.flutterDepth.connect(this.hornFlutter.gain);
+    this.loop(bank.lfo(), this.flutterDepth, 3.5);
     this.loop(bank.shaker(), this.shakeGain, 1, 0);
     this.loop(bank.clacker(), this.clackGain, 1, 0);
   }
 
   sleep() {
-    this.hornVib.disconnect();
+    if (!this.awake) return;
+    this.hornVib.disconnect(); // its per-wake connection into the horn oscillator's frequency
     super.sleep();
   }
 

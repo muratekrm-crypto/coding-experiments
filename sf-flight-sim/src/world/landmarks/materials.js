@@ -50,6 +50,9 @@ export function makeLandmarkMaterial(THREE, { name = 'landmark', side = THREE.Fr
     metalness: 0,
     side,
   });
+  // many landmark surfaces are single-sided (decks, roofs): cast shadows from both sides so they
+  // occlude the sun properly (otherwise the bracing UNDER a deck shadows its top)
+  mat.shadowSide = THREE.DoubleSide;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uLmNight = LM_UNIFORMS.uLmNight;
     shader.uniforms.uLmTime = LM_UNIFORMS.uLmTime;
@@ -80,7 +83,7 @@ if (aPbr.w > 0.0) {
         '#include <project_vertex>',
         `#include <project_vertex>
 vLmPbr = aPbr.xyz;
-vLmEmit = aEmit;
+vLmEmit = aEmit * 4.0; // EMIT_SCALE (mesher.js)
 {
   vec4 lp = vec4(transformed, 1.0);
   vec3 ln = objectNormal;
@@ -112,12 +115,16 @@ float lmBlot = lmFbm(vLmPos * 0.31);
 float lmStreak = lmNoise(vec3(vLmPos.x * 1.9, vLmPos.y * 0.045, vLmPos.z * 1.9));
 float lmFine = lmNoise(vLmPos * 3.7);
 diffuseColor.rgb *= 1.0 + lmW * (0.30 * (lmBlot - 0.5) + 0.08 * (lmFine - 0.5) - 0.20 * smoothstep(0.55, 0.92, lmStreak));
-// windows: facade grid in world metres (3.0 m bays × 3.9 m floors)
+// windows: facade grid in world metres (3.0 m bays × 3.9 m floors) along the facade tangent.
+// aEmit.a: (0, 1] lit-window amount · 2 = animated LED screen (Salesforce crown) · 3 = clock face
 float lmWin = 0.0;
 vec3 lmWinCol = vec3(0.0);
-if (vLmEmit.a > 0.0) {
+vec3 lmLed = vec3(0.0);
+float lmMode = vLmEmit.a;
+if (lmMode > 0.0 && lmMode <= 1.0) {
   vec3 n = normalize(vLmN);
-  float fx = abs(n.x) > abs(n.z) ? vLmPos.z : vLmPos.x;
+  vec2 t2 = normalize(vec2(-n.z, n.x) + vec2(1e-4, 0.0));
+  float fx = dot(vLmPos.xz, t2);
   vec2 fc = vec2(fx / 3.0, vLmPos.y / 3.9);
   vec2 cell = floor(fc);
   vec2 f = fract(fc);
@@ -125,8 +132,18 @@ if (vLmEmit.a > 0.0) {
   float h = lmHash(vec3(cell, floor(vLmPos.x * 0.01 + vLmPos.z * 0.013)));
   float lit = step(h, 0.58) * (0.55 + 0.45 * lmHash(vec3(cell.yx, 3.0)));
   lmWin = frame * (1.0 - step(0.9, abs(n.y)));
-  lmWinCol = mix(vec3(1.0, 0.78, 0.5), vec3(0.85, 0.92, 1.0), step(0.8, h)) * lit * lmWin;
-  diffuseColor.rgb *= 1.0 - 0.25 * lmWin * vLmEmit.a;
+  lmWinCol = mix(vec3(1.0, 0.78, 0.5), vec3(0.85, 0.92, 1.0), step(0.8, h)) * lit * lmWin * lmMode;
+  diffuseColor.rgb *= 1.0 - 0.22 * lmWin * lmMode;
+} else if (lmMode > 1.5 && lmMode < 2.5) {
+  // LED screen: drifting figures (large soft blobs) on a 0.9 m pixel grid
+  vec3 q = floor(vLmPos / 0.9) * 0.9;
+  float a = lmNoise(vec3(q.x * 0.045 + uLmTime * 0.35, q.y * 0.07 - uLmTime * 0.05, q.z * 0.045 - uLmTime * 0.2));
+  float b = lmNoise(vec3(q.x * 0.11 - uLmTime * 0.6, q.y * 0.11, q.z * 0.11 + uLmTime * 0.4));
+  float px = smoothstep(0.52, 0.78, a * 0.7 + b * 0.45);
+  lmLed = vec3(0.85, 0.92, 1.0) * (0.06 + 2.2 * px);
+} else if (lmMode > 2.5) {
+  // clock face: glowing disc with a darker ring of numerals
+  lmLed = vec3(1.0, 0.93, 0.78) * 1.4;
 }`,
       )
       .replace(
@@ -137,38 +154,64 @@ if (vLmEmit.a > 0.0) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-totalEmissiveRadiance += vLmEmit.rgb * uLmNight;
-totalEmissiveRadiance += lmWinCol * vLmEmit.a * uLmNight * 1.6;`,
+// floodlighting: vertical faces catch the (upward-aimed) floodlights, tops and soffits less;
+// a little noise breaks up the flat glow
+float lmFlood = (0.42 + 0.58 * (1.0 - abs(normalize(vLmN).y))) * (0.85 + 0.3 * lmBlot);
+totalEmissiveRadiance += vLmEmit.rgb * uLmNight * lmFlood;
+totalEmissiveRadiance += lmWinCol * uLmNight * 1.6 + lmLed * uLmNight;`,
       );
   };
-  mat.customProgramCacheKey = () => `lm-material-v2-${name}`;
+  mat.customProgramCacheKey = () => `lm-material-v4-${name}`;
   return mat;
+}
+
+/**
+ * Fragment tail shared by the additive sprite shaders: env fog only ATTENUATES them
+ * (ENV_FOG_ADDITIVE, see src/env/fogShader.js); without env, classic fog attenuation.
+ * Sprites are not tone mapped (saturated LED / obstruction colours) but are colour-space encoded.
+ */
+const SPRITE_TAIL = /* glsl */ `
+  #ifdef ENV_FOG_PARS
+    #include <fog_fragment>
+  #elif defined( USE_FOG )
+    #ifdef FOG_EXP2
+      gl_FragColor.rgb *= exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+    #else
+      gl_FragColor.rgb *= 1.0 - smoothstep( fogNear, fogFar, vFogDepth );
+    #endif
+  #endif
+  #include <colorspace_fragment>
+`;
+
+function spriteUniforms(THREE, fogUniforms, extra) {
+  return { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...(fogUniforms ?? {}), ...extra };
 }
 
 /**
  * Light sprites: THREE.Points material. Attributes:
  *   position, color (linear rgb × intensity), aLight (size m, period s, phase 0..1, mode)
- *   mode: 0 steady (night only, dayVis 0) · 1 obstruction blink (also by day, dimmer)
- *         2 steady obstruction (day+night) · 3 slow strobe white (day) / red (night) · 4 shimmer (Bay Lights)
- * Sizes are in metres, converted to pixels and CLAMPED (never a big blob up close; never < ~1.6 px).
- * Fog: env's fog chunk is evaluated twice (on black and on white) to get the per-channel
- * transmittance, so additive lights fade into fog correctly without knowing env internals.
+ *   mode: 0 steady (night only) · 1 obstruction blink (also faintly by day) · 2 steady obstruction
+ *         (day dim, night full) · 3 short white flash (lighthouse) · 4 shimmer
+ * Sizes are in metres, converted to pixels and CLAMPED (never a big blob up close; never < ~1.5 px:
+ * smaller lights dim instead of shrinking, which keeps distant lights crisp).
+ * @param {{maxPx?:number, minPx?:number, fogUniforms?:object}} [opts] fogUniforms = ctx.env.fogUniforms
  */
-export function makeLightMaterial(THREE, { maxPx = 14, minPx = 1.6 } = {}) {
-  const uniforms = {
-    ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+export function makeLightMaterial(THREE, { maxPx = 11, minPx = 1.5, fogUniforms = null } = {}) {
+  const uniforms = spriteUniforms(THREE, fogUniforms, {
     uLmNight: LM_UNIFORMS.uLmNight,
     uLmTime: LM_UNIFORMS.uLmTime,
     uPxScale: { value: 500 },
     uMaxPx: { value: maxPx },
     uMinPx: { value: minPx },
-  };
+  });
   return new THREE.ShaderMaterial({
     name: 'landmark-lights',
     uniforms,
+    defines: { ENV_FOG_ADDITIVE: '' },
     fog: true,
     transparent: true,
     depthWrite: false,
+    toneMapped: false,
     blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
 #include <common>
@@ -192,9 +235,9 @@ void main() {
   float t = uLmTime / max(aLight.y, 0.001) + aLight.z;
   float on = 1.0;
   float day = 0.0;
-  if (mode > 0.5 && mode < 1.5) { on = step(fract(t), 0.45); day = 0.45; }
-  else if (mode > 1.5 && mode < 2.5) { day = 0.45; }
-  else if (mode > 2.5 && mode < 3.5) { on = step(fract(t), 0.08); day = 0.8; }
+  if (mode > 0.5 && mode < 1.5) { on = step(fract(t), 0.45); day = 0.28; }
+  else if (mode > 1.5 && mode < 2.5) { day = 0.22; }
+  else if (mode > 2.5 && mode < 3.5) { on = smoothstep(0.0, 0.03, fract(t)) * (1.0 - smoothstep(0.06, 0.16, fract(t))); day = 0.5; }
   else if (mode > 3.5) {
     float w = sin(t * 6.2831 + position.y * 0.15) * 0.5 + 0.5;
     on = 0.25 + 0.75 * w * w;
@@ -202,7 +245,6 @@ void main() {
   float vis = mix(day, 1.0, uLmNight) * on;
   float dist = max(-mvPosition.z, 0.1);
   float px = aLight.x * uPxScale / dist;
-  // lights smaller than the minimum size dim instead of shrinking (keeps distant lights crisp)
   float dim = clamp(px / uMinPx, 0.0, 1.0);
   gl_PointSize = clamp(px, uMinPx, uMaxPx);
   vCol = color * vis * mix(dim * dim, dim, 0.5);
@@ -219,18 +261,9 @@ void main() {
   float r2 = dot(d, d) * 4.0;
   if (r2 > 1.0) discard;
   float core = exp(-r2 * 7.0);
-  float halo = (1.0 - r2) * 0.35;
-  vec3 c = vCol * (core * 1.6 + halo);
-  vec3 fog0 = vec3(0.0);
-  vec3 fog1 = vec3(1.0);
-  { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-    #include <fog_fragment>
-    fog0 = gl_FragColor.rgb; }
-  { gl_FragColor = vec4(1.0);
-    #include <fog_fragment>
-    fog1 = gl_FragColor.rgb; }
-  vec3 trans = clamp(fog1 - fog0, 0.0, 1.0);
-  gl_FragColor = vec4(c * trans, 1.0);
+  float halo = (1.0 - r2) * 0.3;
+  gl_FragColor = vec4(vCol * (core * 1.6 + halo), 1.0);
+  ${SPRITE_TAIL}
 }`,
   });
 }
@@ -239,18 +272,19 @@ void main() {
  * Bay Lights LED strands: LineSegments material. Per-vertex attribute aS = position along the
  * bridge (m) used to animate travelling patterns; y comes from the position.
  */
-export function makeLedMaterial(THREE) {
-  const uniforms = {
-    ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+export function makeLedMaterial(THREE, { fogUniforms = null } = {}) {
+  const uniforms = spriteUniforms(THREE, fogUniforms, {
     uLmNight: LM_UNIFORMS.uLmNight,
     uLmTime: LM_UNIFORMS.uLmTime,
-  };
+  });
   return new THREE.ShaderMaterial({
     name: 'landmark-leds',
     uniforms,
+    defines: { ENV_FOG_ADDITIVE: '' },
     fog: true,
     transparent: true,
     depthWrite: false,
+    toneMapped: false,
     blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */ `
 #include <common>
@@ -270,8 +304,8 @@ void main() {
   #include <fog_vertex>
   vS = aS;
   vY = position.y;
-  vVis = uLmNight;
-  if (uLmNight < 0.02) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  vVis = smoothstep(0.35, 0.8, uLmNight);
+  if (vVis < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`,
     fragmentShader: /* glsl */ `
 #include <common>
@@ -284,22 +318,14 @@ varying float vVis;
 void main() {
   #include <logdepthbuf_fragment>
   float t = uLmTime;
-  // three layered travelling patterns (falling rain, sweeping waves, slow breathing), like the
-  // generative sequences of the real installation
+  // layered travelling patterns (falling rain, sweeping waves, slow breathing), like the generative
+  // sequences of the real installation
   float wave = 0.5 + 0.5 * sin(vS * 0.018 - t * 0.9);
-  float rain = smoothstep(0.75, 1.0, fract(vY * 0.025 + t * 0.35 + fract(sin(floor(vS / 15.0) * 12.9898) * 43758.5) ));
+  float rain = smoothstep(0.75, 1.0, fract(vY * 0.025 + t * 0.35 + fract(sin(floor(vS / 9.0) * 12.9898) * 43758.5)));
   float sweep = smoothstep(0.82, 1.0, 0.5 + 0.5 * sin(vS * 0.006 + t * 0.55 - vY * 0.01));
-  float b = 0.12 + 0.45 * wave * wave + 0.6 * rain + 0.7 * sweep;
-  vec3 c = vec3(0.92, 0.95, 1.0) * b * vVis * 0.9;
-  vec3 fog0 = vec3(0.0);
-  vec3 fog1 = vec3(1.0);
-  { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-    #include <fog_fragment>
-    fog0 = gl_FragColor.rgb; }
-  { gl_FragColor = vec4(1.0);
-    #include <fog_fragment>
-    fog1 = gl_FragColor.rgb; }
-  gl_FragColor = vec4(c * clamp(fog1 - fog0, 0.0, 1.0), 1.0);
+  float b = 0.1 + 0.4 * wave * wave + 0.55 * rain + 0.7 * sweep;
+  gl_FragColor = vec4(vec3(0.92, 0.95, 1.0) * b * vVis * 0.85, 1.0);
+  ${SPRITE_TAIL}
 }`,
   });
 }

@@ -22,11 +22,51 @@ import { FT, FPM, KT, NM, headingFromDir } from '../core/geo.js';
 import { getSpawn } from '../world/airports/spawns.js';
 
 const GESTURES = ['pointerdown', 'mousedown', 'keydown', 'touchstart', 'touchend', 'click'];
+
+/** Engine power 0..1 of an AI aircraft for its fly-by voice (ambient phase when known). */
+export function trafficPower(a, climbRate = 0) {
+  switch (a?.phase) {
+    case 'takeoff':
+    case 'climb':
+    case 'goaround':
+      return 1;
+    case 'departure':
+      return 0.85;
+    case 'taxi':
+    case 'lineup':
+    case 'hold':
+      return 0.25;
+    case 'rollout':
+      return (a.speed ?? 0) > 40 ? 0.8 : 0.3; // reverse thrust, then idle
+    case 'landing':
+    case 'final':
+      return 0.45;
+    case 'approach':
+      return 0.4;
+    case 'tour':
+      return 0.6;
+    default:
+      return climbRate > 2 ? 1 : (a?.y ?? 0) < 20 ? 0.3 : 0.5;
+  }
+}
 const TRAFFIC_RANGE = 3500; // m: AI aircraft closer than this to the camera get a fly-by voice
 
+/**
+ * The audio system. Normally created by init(ctx); the sandbox and the offline checks construct it
+ * directly with an injected (Offline)AudioContext.
+ */
 class AudioSystem {
-  constructor(ctx) {
+  /**
+   * @param {object} ctx engine context (bus, settings, camera, aircraft, …)
+   * @param {{audioContext?: BaseAudioContext, speech?: boolean, listen?: boolean, synth?: object,
+   *          Utterance?: Function, now?: () => number}} [opts]
+   *   audioContext: use this context instead of creating one on the first gesture;
+   *   speech: false disables speechSynthesis; synth/Utterance/now: inject a speech engine and clock
+   *   (offline checks record what would be spoken); listen: false skips DOM listeners.
+   */
+  constructor(ctx, { audioContext = null, speech = true, listen = true, synth = null, Utterance = null, now = null } = {}) {
     this.ctx = ctx;
+    this.opts = { audioContext, speech, listen, synth, Utterance, now };
     this.ac = null;
     this.engine = null;
     this.speech = null;
@@ -51,7 +91,7 @@ class AudioSystem {
     this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6 }));
     this.trafficPrev = new Map();
     this.trafficTimer = 0;
-    this.perf = { updateMs: 0, frames: 0 };
+    this.perf = { updateMs: 0, frames: 0, maxMs: 0, maxWindow: 0, maxPrev: 0 };
     this.lastSay = null;
     this.crashedHandled = false;
     // scratch objects (no per-frame allocation)
@@ -79,21 +119,57 @@ class AudioSystem {
       debug: self,
     };
 
-    this._onGesture = () => this.unlock();
-    for (const g of GESTURES) window.addEventListener(g, this._onGesture, { capture: true, passive: true });
+    this._onGesture = () => {
+      this._primeSpeech();
+      this.unlock();
+    };
     this._onVisibility = () => {
-      if (!this.ac) return;
+      if (!this.ac || this.opts.audioContext) return;
       if (document.hidden) this.ac.suspend?.().catch(() => {});
       else this.ac.resume?.().catch(() => {});
       if (document.hidden) this.speech?.cancelAll();
     };
-    document.addEventListener('visibilitychange', this._onVisibility);
-    this._wireBus();
+    if (listen && typeof window !== 'undefined') {
+      // listeners stay until the context really runs (some first gestures don't count as activation)
+      for (const g of GESTURES) window.addEventListener(g, this._onGesture, { capture: true, passive: true });
+      document.addEventListener('visibilitychange', this._onVisibility);
+    }
+    this._offBus = this._wireBus();
+    if (audioContext) this.unlock();
+  }
+
+  /** iOS/Safari only speak after a speak() call inside a user gesture: prime it once, silently. */
+  _primeSpeech() {
+    if (this._speechPrimed || !this.opts.speech || this.ctx.settings?.callouts === false) return;
+    this._speechPrimed = true;
+    try {
+      const synth = globalThis.speechSynthesis;
+      const U = globalThis.SpeechSynthesisUtterance;
+      if (synth && U) {
+        const u = new U(' ');
+        u.volume = 0;
+        synth.speak(u);
+      }
+    } catch {
+      /* speech unavailable */
+    }
+  }
+
+  /** Removes DOM/bus listeners and closes the context (sandbox / tests). */
+  dispose() {
+    for (const g of GESTURES) window.removeEventListener(g, this._onGesture, { capture: true });
+    document.removeEventListener('visibilitychange', this._onVisibility);
+    for (const off of this._offBus ?? []) off();
+    this.speech?.cancelAll();
+    this.engine?.sleepAll();
+    if (this.ac && !this.opts.audioContext) this.ac.close?.().catch(() => {});
   }
 
   _wireBus() {
     const { bus } = this.ctx;
-    bus.on('settings:changed', ({ key, value }) => {
+    const offs = [];
+    const on = (type, fn) => offs.push(bus.on(type, fn));
+    on('settings:changed', ({ key, value }) => {
       if (key === 'volume') {
         this.engine?.setVolume(value);
         this.speech?.setVolume(value);
@@ -103,24 +179,27 @@ class AudioSystem {
         this.atc.state.wind = value;
       }
     });
-    bus.on('sim:pause', () => this.speech?.cancelAll());
-    bus.on('aircraft:touchdown', (e) => {
+    on('sim:pause', () => this.speech?.cancelAll());
+    on('aircraft:touchdown', (e) => {
       this.detector.noteBusEvent();
-      if (this.detector.usesWheels || !this.engine || this.replayActive) return;
+      // per-wheel detection (gearCompression) handles touchdowns whenever the flight model has it
+      const comp = this.ctx.aircraft?.state?.gearCompression;
+      if ((Array.isArray(comp) && comp.length) || this.detector.usesWheels || !this.engine || this.replayActive) return;
       const td = { sink: -(e?.verticalSpeed ?? -1), groundSpeed: e?.groundSpeed ?? this.frame.groundSpeed, scale: 1 };
       this.engine.event('touchdown', td);
       this.history.event('touchdown', td);
     });
-    bus.on('aircraft:crash', (e) => this._crash(e?.reason, e?.state));
-    bus.on('aircraft:gear', (e) => {
-      this.pendingGear = { down: !!e?.down, at: this.ctx.time.elapsed + 0.3 };
+    on('aircraft:crash', (e) => this._crash(e?.reason, e?.state));
+    on('aircraft:gear', (e) => {
+      this.pendingGear = { down: !!e?.down, at: (this.ctx.time?.elapsed ?? 0) + 0.3 };
     });
-    bus.on('camera:mode', () => (this.view.jump = true));
-    bus.on('replay:state', (e) => {
+    on('camera:mode', () => (this.view.jump = true));
+    on('replay:state', (e) => {
       this.replayActive = !!e?.active;
       this.replayIdx = -1;
       this.view.jump = true;
     });
+    return offs;
   }
 
   // --- public API -------------------------------------------------------------------------------
@@ -128,11 +207,14 @@ class AudioSystem {
   async unlock() {
     try {
       if (!this.ac) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        this.ac = new AC({ latencyHint: 'interactive' });
+        const AC = this.opts.audioContext ? null : globalThis.AudioContext || globalThis.webkitAudioContext;
+        if (!this.opts.audioContext && !AC) return false;
+        this.ac = this.opts.audioContext ?? new AC({ latencyHint: 'interactive' });
         this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7 });
         this.speech = createSpeech({
+          synth: this.opts.speech ? this.opts.synth ?? globalThis.speechSynthesis ?? null : null,
+          Utterance: this.opts.Utterance ?? globalThis.SpeechSynthesisUtterance ?? null,
+          now: this.opts.now ?? (() => performance.now() / 1000),
           onRadio: (on) => this.engine.radioKey(on, 0.8),
           onSpeak: (x) => {
             this.lastSay = x;
@@ -143,10 +225,14 @@ class AudioSystem {
         this.speech.setEnabled(this.ctx.settings?.callouts !== false);
         this.view.jump = true;
         this.lastAircraft = null; // re-run the aircraft setup with the engine present
-        for (const g of GESTURES) window.removeEventListener(g, this._onGesture, { capture: true });
+      }
+      if (this.opts.audioContext) {
+        this.api.unlocked = true; // offline/injected contexts are driven by their owner
+        return true;
       }
       if (this.ac.state !== 'running' && !document.hidden) await this.ac.resume();
       this.api.unlocked = this.ac.state === 'running';
+      if (this.api.unlocked) for (const g of GESTURES) window.removeEventListener(g, this._onGesture, { capture: true });
       return this.api.unlocked;
     } catch (err) {
       console.warn('[audio] unlock failed', err);
@@ -177,6 +263,7 @@ class AudioSystem {
       view: { interior: this.view.interior, distance: Math.round(this.view.distance * 10) / 10 },
       traffic: this.trafficTargets.filter((t) => t.active).length,
       updateMs: Math.round(this.perf.updateMs * 1000) / 1000,
+      updateMaxMs: Math.round(Math.max(this.perf.maxMs, this.perf.maxPrev) * 100) / 100,
       lastSay: this.lastSay?.text ?? null,
     };
   }
@@ -243,7 +330,17 @@ class AudioSystem {
     const rel = this._rel.set(pos.x - this._cam.x, pos.y - this._cam.y, pos.z - this._cam.z);
     const d = Math.max(0.01, rel.length());
     const v = this.view;
-    const cockpit = mode === 'cockpit';
+    // inside: the cockpit camera, or any camera sitting at the cockpit eye (e.g. a replay
+    // director's cockpit shot). Eye ≈ CG + nose·(−eye.z) + up·eye.y (lateral offset ignored).
+    const eye = this.ctx.aircraftVisual?.info?.cockpitEye ?? this.ctx.aircraft?.config?.cockpitEye;
+    let atEye = false;
+    if (Array.isArray(eye) && mode !== 'cockpit') {
+      const ex = pos.x - fwd.x * eye[2] - this._cam.x;
+      const ey = pos.y - fwd.y * eye[2] + eye[1] - this._cam.y;
+      const ez = pos.z - fwd.z * eye[2] - this._cam.z;
+      atEye = ex * ex + ey * ey + ez * ez < 2.2 * 2.2;
+    }
+    const cockpit = mode === 'cockpit' || atEye;
     v.interior = cockpit || d < 2.5 ? 1 : 0;
     v.distance = cockpit ? 0 : d;
     this._camQi.copy(this._camQ).invert();
@@ -313,7 +410,7 @@ class AudioSystem {
       t.distance = d;
       t.pan = clamp(this._tmp.x / d, -1, 1);
       t.doppler = dopplerFactor(vr);
-      t.power = climb > 2 ? 1 : (a.y ?? 0) < 20 ? 0.75 : 0.5;
+      t.power = trafficPower(a, climb);
     }
     if (this.trafficPrev.size > 24) for (const k of this.trafficPrev.keys()) if (!slots.includes(k)) this.trafficPrev.delete(k);
     this.engine.updateTraffic(targets, dt);
@@ -433,7 +530,8 @@ class AudioSystem {
     const t0 = performance.now();
     const state = a.state;
     const replay = this.replayActive || ctx.cameraMode === 'replay';
-    const paused = (ctx.paused && !replay) || document.hidden;
+    const hidden = !this.opts.audioContext && typeof document !== 'undefined' && document.hidden;
+    const paused = (ctx.paused && !replay) || hidden;
     this.engine.setPaused(paused);
     const realDt = dt > 0 ? dt : ctx.manual ? 0 : wall;
     const f = fillFrame(this.frame, state, a.config, this.track);
@@ -488,8 +586,16 @@ class AudioSystem {
     this.speech?.update();
 
     const ms = performance.now() - t0;
-    this.perf.updateMs += (ms - this.perf.updateMs) * 0.05;
-    this.perf.frames++;
+    const pf = this.perf;
+    pf.updateMs += (ms - pf.updateMs) * 0.05;
+    pf.frames++;
+    // worst frame over a rolling ~5 s window (speechSynthesis.speak can be slow in some browsers)
+    pf.maxMs = Math.max(pf.maxMs, ms);
+    if (++pf.maxWindow >= 300) {
+      pf.maxPrev = pf.maxMs;
+      pf.maxMs = 0;
+      pf.maxWindow = 0;
+    }
   }
 }
 

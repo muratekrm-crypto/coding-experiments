@@ -1,0 +1,421 @@
+// Boats on the Bay: ferries, tour boats, container ships, ships at anchor, tugs and sailboats.
+// Positions come from the deterministic schedule in boatTraffic.js (tracks planned offline on the
+// real water mask). Rendering: one InstancedMesh per model (shared body material), one dynamic
+// foam-wake ribbon mesh (applyDepthBias over the y = 0 sea), nav lights into the shared LightBatch.
+// Zero allocations per frame.
+import * as THREE from 'three';
+import routesData from './data/routes.json';
+import { createBoatTraffic } from './boatTraffic.js';
+import { buildBoatModels } from './boatModels.js';
+import { writePose } from './aircraftView.js';
+import { toLinear } from './meshBuilder.js';
+import { applyDepthBias } from '../core/depth.js';
+
+const D2R = Math.PI / 180;
+
+/** Livery palettes per model: [primary (hull), secondary (stripe/funnel/roof)] sRGB hex. */
+const LIVERIES = {
+  ferry: [[0xeeeeea, 0xa8322d], [0xeeeeea, 0x1d4e7a], [0xeeeeea, 0x1f7a8c], [0xf0efe9, 0x2b2f6b]],
+  tour: [[0xf0f0ec, 0x1d3a6b], [0xeeeeea, 0x0e6b5e], [0x1d3557, 0xf2f2ee]],
+  ship: [[0x1b2a3a, 0xd8b03a], [0x6e1d1d, 0xe5e5e0], [0x1e3d2f, 0xe0e0da], [0x222426, 0xc0392b], [0x2b4f7a, 0xe8e8e2]],
+  bulker: [[0x1e2a33, 0xc9b23a], [0x6b2a20, 0xd8d8d0], [0x2c3e50, 0xe07b28]],
+  tug: [[0xb3261e, 0xf0f0ea], [0x1f5f3a, 0xf0f0ea], [0x1d3d6b, 0xd8b03a], [0x222426, 0xc0392b]],
+  sail: [[0xf4f4f0, 0x1d3557], [0xf4f4f0, 0xa8322d], [0x1d3557, 0xf4f4f0], [0xf4f4f0, 0x2a7a8c], [0x8a1c1c, 0xf4f4f0]],
+};
+const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, list.map(([p, s]) => ({ p: toLinear(p), s: toLinear(s) }))]));
+
+const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
+const WAKE_K = 14; // ribbon segments per boat
+const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 22, anchored: 0 };
+
+const LIGHT = {
+  mast: [1, 0.96, 0.88],
+  port: [1, 0.08, 0.05],
+  stbd: [0.1, 1, 0.35],
+  stern: [1, 0.95, 0.85],
+  deck: [1, 0.82, 0.55],
+  flood: [1, 0.86, 0.62],
+  anchor: [1, 0.95, 0.85],
+};
+
+function makeInstanced(geometry, material, max, name) {
+  const mk = () => new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4).setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('iLivA', mk());
+  geometry.setAttribute('iLivB', mk());
+  geometry.setAttribute('iState', mk());
+  const mesh = new THREE.InstancedMesh(geometry, material, max);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.count = 0;
+  mesh.frustumCulled = false;
+  mesh.name = name;
+  return mesh;
+}
+
+/** Foam material: lit (dark at night), soft V arms + turbulent centre wash, biased over the sea. */
+function createWakeMaterial() {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf2f6f8, roughness: 0.92, metalness: 0, transparent: true, depthWrite: false });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec4 aWake;\nattribute float aWash;\nvarying vec4 vWake;\nvarying float vWash;\nvarying vec2 vWxz;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWake = aWake;\nvWash = aWash;\nvWxz = position.xz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec4 vWake;
+varying float vWash;
+varying vec2 vWxz;
+float wkHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float wkNoise(vec2 p) {
+  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wkHash(i), wkHash(i + vec2(1, 0)), f.x), mix(wkHash(i + vec2(0, 1)), wkHash(i + vec2(1, 1)), f.x), f.y);
+}`,
+      )
+      .replace(
+        '#include <alphamap_fragment>',
+        `#include <alphamap_fragment>
+{
+  // vWake: x lateral offset (m, signed), y age 0..1, z strength, w half width (m); vWash: wash half width (m)
+  float lat = abs(vWake.x);
+  float hw = max(vWake.w, 0.1);
+  float age = clamp(vWake.y, 0.0, 1.0);
+  float n = wkNoise(vWxz * 0.09) * 0.55 + wkNoise(vWxz * 0.31) * 0.3 + wkNoise(vWxz * 1.1) * 0.15;
+  // Kelvin arms: bright crests just inside the ribbon edge, widening and fading with age
+  float armW = 1.5 + 5.0 * age;
+  float arms = smoothstep(hw - armW * 2.2, hw - armW * 0.6, lat) * (1.0 - smoothstep(hw - armW * 0.6, hw, lat)) * pow(1.0 - age, 1.3);
+  // turbulent wash behind the hull
+  float wash = (1.0 - smoothstep(vWash * 0.55, vWash, lat)) * exp(-age * 4.5);
+  float nn = n * n * 1.6;
+  float foam = arms * (0.3 + 0.8 * n) + wash * (0.25 + nn) * (0.75 + 0.25 * smoothstep(vWash * 0.9, 0.0, lat));
+  diffuseColor.a *= clamp(foam * vWake.z * 1.35, 0.0, 0.95);
+  if (diffuseColor.a < 0.01) discard;
+}`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'ambient-wake-v3';
+  applyDepthBias(mat, 0.0025);
+  return mat;
+}
+
+/**
+ * @param {object} ctx
+ * @param {{bodyMaterial: THREE.Material, lights: import('./lights.js').LightBatch, seed: number}} opt
+ */
+export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
+  const traffic = createBoatTraffic(routesData, { seed });
+  const models = buildBoatModels();
+  const group = new THREE.Group();
+  group.name = 'ambient-boats';
+  const meshes = {};
+  for (const [key, m] of Object.entries(models)) {
+    meshes[key] = makeInstanced(m.geometry, bodyMaterial, CAPS[key], `ambient-boat-${key}`);
+    group.add(meshes[key]);
+  }
+  const counts = Object.fromEntries(Object.keys(models).map((k) => [k, 0]));
+
+  // ---- wake ribbons (one draw call)
+  const maxWakes = traffic.boats.length;
+  const vPer = (WAKE_K + 2) * 2;
+  const wakePos = new Float32Array(maxWakes * vPer * 3);
+  const wakeAttr = new Float32Array(maxWakes * vPer * 4);
+  const wakeWash = new Float32Array(maxWakes * vPer);
+  const idx = [];
+  for (let b = 0; b < maxWakes; b++) {
+    const o = b * vPer;
+    for (let k = 0; k < WAKE_K + 1; k++) {
+      const a = o + k * 2;
+      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  const wakeGeo = new THREE.BufferGeometry();
+  wakeGeo.setAttribute('position', new THREE.BufferAttribute(wakePos, 3).setUsage(THREE.DynamicDrawUsage));
+  wakeGeo.setAttribute('aWake', new THREE.BufferAttribute(wakeAttr, 4).setUsage(THREE.DynamicDrawUsage));
+  wakeGeo.setAttribute('aWash', new THREE.BufferAttribute(wakeWash, 1).setUsage(THREE.DynamicDrawUsage));
+  wakeGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(maxWakes * vPer * 3).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  wakeGeo.setIndex(idx);
+  wakeGeo.setDrawRange(0, 0);
+  const wakeMat = createWakeMaterial();
+  const wakes = new THREE.Mesh(wakeGeo, wakeMat);
+  wakes.frustumCulled = false;
+  wakes.renderOrder = 1;
+  wakes.name = 'ambient-wakes';
+  group.add(wakes);
+
+  // ---- per-frame state (preallocated)
+  const pose = {};
+  const past = {};
+  const R = new Float32Array(9);
+  const env = { night: 0, windFromDeg: 280 };
+  const live = traffic.boats.map((b) => ({
+    boat: b,
+    entry: { x: 0, y: 0, z: 0, heading: 0, type: b.kind, model: b.model, name: b.name, speed: 0, length: b.hull.length, visible: false },
+    x: 0,
+    z: 0,
+    hdg: 0,
+    alpha: 0,
+  }));
+  let nWake = 0;
+
+  /** Writes vertex pair k of wake ribbon block o: centre (x, z), forward (dx, dz), half width. */
+  function putWake(o, k, x, z, dx, dz, halfW, age, strength, wash) {
+    const rx = -dz; // right = (-dz, dx)
+    const rz = dx;
+    const i0 = (o + k * 2) * 3;
+    wakePos[i0] = x - rx * halfW;
+    wakePos[i0 + 1] = 0.05;
+    wakePos[i0 + 2] = z - rz * halfW;
+    wakePos[i0 + 3] = x + rx * halfW;
+    wakePos[i0 + 4] = 0.05;
+    wakePos[i0 + 5] = z + rz * halfW;
+    const j0 = (o + k * 2) * 4;
+    wakeAttr[j0] = -halfW;
+    wakeAttr[j0 + 1] = age;
+    wakeAttr[j0 + 2] = strength;
+    wakeAttr[j0 + 3] = halfW;
+    wakeAttr[j0 + 4] = halfW;
+    wakeAttr[j0 + 5] = age;
+    wakeAttr[j0 + 6] = strength;
+    wakeAttr[j0 + 7] = halfW;
+    wakeWash[o + k * 2] = wash;
+    wakeWash[o + k * 2 + 1] = wash;
+  }
+
+  /**
+   * Foam ribbon for boat b: the bow wave, then the stern positions the boat had `age` seconds ago
+   * (sampled from the schedule itself, so curves, docking and pivots shape the wake correctly);
+   * the ribbon widens with age like a Kelvin wake.
+   */
+  function writeWake(b, T) {
+    const A = WAKE_AGE[b.kind] ?? 0;
+    if (!A || nWake >= maxWakes) return;
+    const strength = pose.wake * (pose.backing ? 0.25 : 1);
+    if (strength < 0.02) return;
+    const L = b.hull.length;
+    const beam = b.hull.beam;
+    const o = nWake * vPer;
+    nWake++;
+    const h0 = pose.hdg * D2R;
+    const fx = Math.sin(h0);
+    const fz = -Math.cos(h0);
+    // bow wave: foam hugging the hull sides from the bow back
+    putWake(o, 0, pose.x + fx * L * 0.5, pose.z + fz * L * 0.5, fx, fz, beam * 0.35, 0.02, strength * 0.8, 0);
+    for (let k = 0; k <= WAKE_K; k++) {
+      const f = k / WAKE_K;
+      const age = A * f * f;
+      traffic.sample(b, T - age, past, env);
+      const h = past.hdg * D2R;
+      const dx = Math.sin(h);
+      const dz = -Math.cos(h);
+      const v = Math.abs(past.speed);
+      // Kelvin wedge: half-angle ≈ 19.5° (tan ≈ 0.35) of the distance run since that moment
+      const halfW = beam * 0.62 + 0.33 * v * age;
+      const wash = beam * (0.5 + 0.9 * f);
+      putWake(o, k + 1, past.x - dx * L * 0.48, past.z - dz * L * 0.48, dx, dz, halfW, f, strength * Math.min(1, v / 2 + 0.2), wash);
+    }
+  }
+
+  // ---- obstacles: large hulls are solid (oriented boxes)
+  const solidKinds = { ferry: 12, tour: 13, ship: 40, anchored: 30, tug: 12 };
+  const obstacle = {
+    name: 'ambient-boats',
+    test(x, y, z, r) {
+      if (!group.visible || y > 60 + r) return null;
+      for (let i = 0; i < live.length; i++) {
+        const l = live[i];
+        const top = solidKinds[l.boat.kind];
+        if (!top || l.alpha < 0.5) continue;
+        const dx = x - l.x;
+        const dz = z - l.z;
+        const hl = l.boat.hull.length / 2;
+        if (dx * dx + dz * dz > (hl + r + 10) ** 2) continue;
+        const h = l.hdg * D2R;
+        const fx = Math.sin(h);
+        const fz = -Math.cos(h);
+        const along = Math.abs(dx * fx + dz * fz);
+        const across = Math.abs(-dx * fz + dz * fx);
+        if (along < hl + r && across < l.boat.hull.beam / 2 + r && y < top + r && y > -4 - r) return { name: 'boat', label: l.boat.name };
+      }
+      return null;
+    },
+  };
+
+  function addLights(model, b, alpha, night, T) {
+    if (night < 0.02) return;
+    const L = models[model].lights;
+    const I0 = night * alpha;
+    for (let k = 0; k < L.length; k++) {
+      const l = L[k];
+      const lx = l.p[0];
+      const ly = l.p[1];
+      const lz = l.p[2];
+      const wx = pose.x + R[0] * lx + R[1] * ly + R[2] * lz;
+      const wy = pose.y + R[3] * lx + R[4] * ly + R[5] * lz;
+      const wz = pose.z + R[6] * lx + R[7] * ly + R[8] * lz;
+      let c = LIGHT[l.kind];
+      let I = 0;
+      let size = 0.5;
+      // beam direction in body frame → world
+      let bx = 0;
+      let bz = 0;
+      let pow = 0;
+      switch (l.kind) {
+        case 'mast':
+          I = 3.2;
+          bz = -1;
+          pow = 0.5;
+          break;
+        case 'port':
+          I = 2.6;
+          bx = -0.93;
+          bz = -0.37;
+          pow = 1.4;
+          break;
+        case 'stbd':
+          I = 2.6;
+          bx = 0.93;
+          bz = -0.37;
+          pow = 1.4;
+          break;
+        case 'stern':
+          I = 2.2;
+          bz = 1;
+          pow = 1.2;
+          break;
+        case 'anchor':
+          I = 3.0;
+          break;
+        case 'deck':
+          I = 1.6;
+          size = 1.2;
+          break;
+        case 'flood':
+          I = 4.5;
+          size = 3.0;
+          break;
+        default:
+          continue;
+      }
+      if (b.kind === 'sail' && l.kind === 'mast') {
+        c = LIGHT.mast; // tricolour masthead simplified to white
+      }
+      const dx = R[0] * bx + R[2] * bz;
+      const dy = R[3] * bx + R[5] * bz;
+      const dz = R[6] * bx + R[8] * bz;
+      // gentle twinkle on the water for the big floods
+      if (l.kind === 'flood') I *= 0.9 + 0.1 * Math.sin(T * 3 + k);
+      lights.add(wx, wy, wz, c[0], c[1], c[2], I * I0, size, dx, dy, dz, pow);
+    }
+  }
+
+  return {
+    group,
+    traffic,
+    meshes,
+    counts,
+    obstacle,
+    get count() {
+      let n = 0;
+      for (const k in counts) n += counts[k];
+      return n;
+    },
+    /**
+     * @param {number} T ambient clock
+     * @param {number} dt
+     * @param {number} night 0..1
+     * @param {object[]} out ctx.ambient.boats (refilled in place)
+     * @param {number} windFromDeg
+     */
+    update(T, dt, night, out, windFromDeg = 280) {
+      env.night = night;
+      env.windFromDeg = windFromDeg;
+      for (const k in counts) counts[k] = 0;
+      nWake = 0;
+      let nOut = 0;
+      for (let i = 0; i < live.length; i++) {
+        const l = live[i];
+        const b = l.boat;
+        traffic.sample(b, T, pose, env);
+        l.x = pose.x;
+        l.z = pose.z;
+        l.hdg = pose.hdg;
+        l.alpha = pose.alpha;
+        const e = l.entry;
+        e.visible = pose.alpha > 0.02;
+        if (!e.visible) continue;
+        const mesh = meshes[b.model];
+        const n = counts[b.model];
+        if (!mesh || n >= CAPS[b.model]) continue;
+        counts[b.model] = n + 1;
+        writePose(mesh.instanceMatrix.array, n * 16, pose.x, pose.y, pose.z, pose.hdg, pose.pitch, pose.roll, 1, R);
+        const pal = LIN[b.model];
+        const liv = pal[b.livery % pal.length];
+        const A = mesh.geometry.attributes.iLivA.array;
+        const B = mesh.geometry.attributes.iLivB.array;
+        const S = mesh.geometry.attributes.iState.array;
+        A[n * 4] = liv.p[0];
+        A[n * 4 + 1] = liv.p[1];
+        A[n * 4 + 2] = liv.p[2];
+        A[n * 4 + 3] = 2;
+        B[n * 4] = liv.s[0];
+        B[n * 4 + 1] = liv.s[1];
+        B[n * 4 + 2] = liv.s[2];
+        B[n * 4 + 3] = pose.alpha;
+        S[n * 4] = 1;
+        S[n * 4 + 1] = (T * 2.1 + b.phase) % 6.2832; // radar
+        S[n * 4 + 2] = pose.sail;
+        S[n * 4 + 3] = 0;
+        writeWake(b, T);
+        addLights(b.model, b, pose.alpha, night, T);
+        e.x = pose.x;
+        e.y = pose.y;
+        e.z = pose.z;
+        e.heading = pose.hdg;
+        e.speed = pose.speed;
+        out[nOut++] = e;
+      }
+      out.length = nOut;
+      for (const k in meshes) {
+        const m = meshes[k];
+        const c = counts[k];
+        m.count = c;
+        m.visible = c > 0;
+        if (!c) continue;
+        m.instanceMatrix.clearUpdateRanges();
+        m.instanceMatrix.addUpdateRange(0, c * 16);
+        m.instanceMatrix.needsUpdate = true;
+        const at = m.geometry.attributes;
+        at.iLivA.clearUpdateRanges();
+        at.iLivA.addUpdateRange(0, c * 4);
+        at.iLivA.needsUpdate = true;
+        at.iLivB.clearUpdateRanges();
+        at.iLivB.addUpdateRange(0, c * 4);
+        at.iLivB.needsUpdate = true;
+        at.iState.clearUpdateRanges();
+        at.iState.addUpdateRange(0, c * 4);
+        at.iState.needsUpdate = true;
+      }
+      const nv = nWake * vPer;
+      wakeGeo.setDrawRange(0, nWake * (WAKE_K + 1) * 6);
+      wakes.visible = nWake > 0;
+      if (nWake) {
+        const p = wakeGeo.attributes.position;
+        p.clearUpdateRanges();
+        p.addUpdateRange(0, nv * 3);
+        p.needsUpdate = true;
+        const a = wakeGeo.attributes.aWake;
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, nv * 4);
+        a.needsUpdate = true;
+        const w = wakeGeo.attributes.aWash;
+        w.clearUpdateRanges();
+        w.addUpdateRange(0, nv);
+        w.needsUpdate = true;
+      }
+    },
+    dispose() {
+      for (const m of Object.values(meshes)) m.geometry.dispose();
+      wakeGeo.dispose();
+      wakeMat.dispose();
+    },
+  };
+}

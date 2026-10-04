@@ -25,7 +25,7 @@ import zipfile
 import numpy as np
 from PIL import Image
 
-from common import CACHE, HI, PUBLIC, SHOTS, WORLD, Grid, log, write_json, atomic_save, to_latlon
+from common import CACHE, HI, PUBLIC, SHOTS, WORLD, Grid, log, write_json, atomic_save, to_latlon, to_local
 import sentinel
 
 COMPOSITE = os.path.join(CACHE, 'v3_s2_composite_f16.npy')
@@ -54,20 +54,30 @@ def npz_memmap(path, key):
 
 
 def _lower_ref(b, n, q):
-    """Fast nan-aware q-quantile (nearest-lower rank) along axis 0; NaNs sort last."""
+    """Fast nan-aware q-quantile (nearest-lower rank) along axis 0; NaNs sort last.
+    q may be a scalar or a per-pixel array."""
     srt = np.sort(np.where(np.isnan(b), np.inf, b), axis=0)
     idx = np.clip(np.floor(q * (n - 1)).astype(np.int64), 0, b.shape[0] - 1)
     ref = np.take_along_axis(srt, idx[None], 0)[0]
     return np.where(np.isfinite(ref), ref, 0.0)
 
 
-def composite(paths, strip=192):
-    """Robust multi-date composite -> float16 (rows, cols, 3) reflectance (R, G, B)."""
-    if os.path.exists(COMPOSITE) and os.path.getmtime(COMPOSITE) > max(os.path.getmtime(p) for p in paths):
-        meta = np.load(COMPOSITE + '.dates.npy', allow_pickle=True).tolist()
-        if sorted(meta) == sorted(os.path.basename(p) for p in paths):
-            log('composite: cached')
-            return np.load(COMPOSITE, mmap_mode='r')
+# composite reference percentile: land 40 % (clouds, fog and glint are much more common than
+# unflagged shadows); open water 15 % (haze, fog veils, glint and whitecaps only ever brighten it)
+Q_LAND, Q_WATER = 0.40, 0.15
+
+
+def composite(paths, strip=192, water_only=False):
+    """Robust multi-date composite -> float16 (rows, cols, 3) reflectance (R, G, B).
+    water_only: use the open-water percentile/tolerance for EVERY pixel (blended in later wherever
+    the land-cover says water, so surf zones and shore water get the clean low-percentile look)."""
+    path = COMPOSITE.replace('.npy', '_water.npy') if water_only else COMPOSITE
+    key = sorted(os.path.basename(p) for p in paths) + [f'q{Q_LAND}/{Q_WATER}' + ('/water' if water_only else '')]
+    if os.path.exists(path) and os.path.getmtime(path) > max(os.path.getmtime(p) for p in paths):
+        meta = np.load(path + '.dates.npy', allow_pickle=True).tolist()
+        if sorted(meta) == sorted(key):
+            log('composite: cached', os.path.basename(path))
+            return np.load(path, mmap_mode='r')
     mm = {k: [npz_memmap(p, k) for p in paths] for k in ('B04', 'B03', 'B02', 'SCL')}
     rows, cols = mm['B04'][0].shape
     out = np.zeros((rows, cols, 3), np.float16)
@@ -83,10 +93,13 @@ def composite(paths, strip=192):
         nvalid = valid.sum(0)
         use = np.where(nvalid[None] >= 2, valid, ~nodata)
         b = np.where(use, br, np.nan)
-        # low-ish percentile reference: clouds, fog and glint are much more common than unflagged shadows
-        ref = _lower_ref(b, use.sum(0), 0.4)
-        lo = ref * 0.80 - 0.006
-        hi = ref * 1.18 + 0.006
+        # pixels the L2A scene classification calls water (SCL 6) on most usable dates
+        water = (use & (scl == 6)).sum(0) * 2 > np.maximum(use.sum(0), 1)
+        if water_only:
+            water[:] = True
+        ref = _lower_ref(b, use.sum(0), np.where(water, Q_WATER, Q_LAND))
+        lo = np.where(water, ref * 0.85 - 0.003, ref * 0.80 - 0.006)
+        hi = np.where(water, ref * 1.12 + 0.003, ref * 1.18 + 0.006)
         keep = use & (br >= lo[None]) & (br <= hi[None])
         k = keep.sum(0)
         acc = (rgb * keep[..., None]).sum(0)
@@ -99,8 +112,8 @@ def composite(paths, strip=192):
         out[r0:r1] = np.nan_to_num(res, nan=0.0).astype(np.float16)
         if (r0 // strip) % 6 == 0:
             log(f'composite rows {r0}-{r1} of {rows} (mean kept {k.mean():.1f}/{D})')
-    atomic_save(COMPOSITE, lambda p: np.save(p, out))
-    np.save(COMPOSITE + '.dates.npy', np.array([os.path.basename(p) for p in paths], dtype=object))
+    atomic_save(path, lambda p: np.save(p, out))
+    np.save(path + '.dates.npy', np.array(key, dtype=object))
     return out
 
 
@@ -152,19 +165,88 @@ def _blur_masked(img, w, sigma_px):
     return sm[:h, :wd]
 
 
-def clean_water(lin, water, px_m):
-    """Open water: blend toward mask-normalised blurs with distance from shore (removes residual
-    glint, wakes, boats, fog shadows and composite seams while keeping shoreline detail)."""
-    from scipy.ndimage import distance_transform_edt
+# Bridges the landmarks system models in 3D (src/world/landmarks: goldenGate, bayBridge, bridges.js):
+# their decks, towers, piers and shadows are painted out of the water so the 3D bridges don't get a
+# misaligned painted twin underneath. Other (small) bridges stay in the imagery.
+REMOVED_BRIDGES = {  # name: lat/lon box of the over-water span(s)
+    'Golden Gate Bridge': (37.800, 37.835, -122.4850, -122.4700),
+    'San Francisco-Oakland Bay Bridge': (37.783, 37.830, -122.392, -122.292),
+    'San Mateo-Hayward Bridge': (37.570, 37.625, -122.265, -122.110),
+    'Richmond-San Rafael Bridge': (37.925, 37.950, -122.482, -122.395),
+    'Dumbarton Bridge': (37.490, 37.512, -122.135, -122.100),
+}
+# sun at the ~19:00 UTC overpass, late summer: azimuth ~155 deg, elevation ~50 deg -> a deck at
+# h meters casts its shadow h / tan(50 deg) toward azimuth ~335 deg
+SHADOW_PER_M = 0.84
+SHADOW_AZ = 335.0
+BRIDGE_TOP_MAX = 230.0  # m: the Golden Gate towers (Bay Bridge towers ~160 m, decks 60-70 m)
+
+
+def bridge_mask(grid: Grid, ss=2):
+    """Coverage fraction of the removed bridges' decks + shadows (+ margin) on `grid`."""
+    import decode
+    import shapely
+    from shapely.affinity import translate
+    path = os.path.join(PUBLIC, 'roads.bin')
+    if not os.path.exists(path):
+        log('roads.bin missing: bridges stay in the imagery')
+        return np.zeros((grid.height, grid.width), np.float32), []
+    r = decode.roads(path)
+    geoms, found = [], []
+    az = np.radians(SHADOW_AZ)
+    sx, sz = np.sin(az) * SHADOW_PER_M * BRIDGE_TOP_MAX, -np.cos(az) * SHADOW_PER_M * BRIDGE_TOP_MAX
+    for name, (s_, n_, w_, e_) in REMOVED_BRIDGES.items():
+        x0, z1 = to_local(s_, w_)
+        x1, z0 = to_local(n_, e_)
+        lines = []
+        for i in np.flatnonzero(r['bridge'] & (r['cls'] <= 2)):
+            xy = r['xy'][r['start'][i]:r['start'][i] + r['length'][i]]
+            c = xy.mean(0)
+            if x0 <= c[0] <= x1 and z0 <= c[1] <= z1:
+                lines.append(shapely.linestrings(xy))
+        if not lines:
+            continue
+        found.append(name)
+        ml = shapely.union_all(lines)
+        # deck (+ tower bases / fenders) and the swept shadow
+        parts = [shapely.buffer(translate(ml, sx * k, sz * k), 32 if k == 0 else 26, cap_style='flat') for k in np.linspace(0, 1, 9)]
+        geoms.append(shapely.union_all(parts))
+    from landcover import rasterize_frac
+    return rasterize_frac(geoms, grid, ss), found
+
+
+def clean_water(lin, water, px_m, remove=None):
+    """Open-water clean-up (lin: linear reflectance, water: 0..1 fraction on the same grid).
+
+    1. `remove` (0..1 mask, e.g. bridge decks + shadows) and per-pixel anomalies more than ~150 m
+       offshore (boats, wakes, buoys, residual glint/cloud flecks: luminance far from the local
+       water background) are replaced by the mask-normalised blur of the surrounding water.
+    2. Multi-scale damping with distance from shore: fine texture fades out 80-600 m offshore,
+       the ~1 km blotches (composite seams, fog shadows) are damped 0.4-3 km out, and only half of
+       the >3 km variation is kept far offshore. Shorelines, surf and river plumes stay intact.
+    """
+    from scipy.ndimage import binary_dilation, distance_transform_edt
     wmask = water >= 0.5
     d = distance_transform_edt(wmask) * px_m
     w = water.astype(np.float32)
-    s1 = _blur_masked(lin, w, 120 / px_m)
-    s2 = _blur_masked(lin, w, 1500 / px_m)
-    w1 = _smoothstep(80, 600, d)[..., None]
-    w2 = _smoothstep(1500, 6000, d)[..., None] * 0.9
-    wat = lin * (1 - w1) + s1 * w1
-    wat = wat * (1 - w2) + s2 * w2
+    rem = np.zeros_like(w) if remove is None else np.clip(remove, 0, 1) * wmask
+    lum = lin.mean(-1)
+    bg = _blur_masked(lum[..., None], w * (1 - rem), 150 / px_m)[..., 0]
+    anomaly = wmask & (d > 150) & (np.abs(lum - bg) > np.maximum(0.005, 0.22 * bg))
+    anomaly = binary_dilation(anomaly, iterations=max(1, int(round(20 / px_m))))
+    rem = np.maximum(rem, anomaly.astype(np.float32))
+    wt = w * (1 - rem)
+    s1 = _blur_masked(lin, wt, 100 / px_m)
+    # the wide blurs ignore the surf / shore zone, so breakers and beaches don't bleed out to sea
+    wt_open = wt * _smoothstep(150, 400, d)
+    s2 = _blur_masked(lin, wt_open, 700 / px_m)
+    s3 = _blur_masked(lin, wt_open, 3000 / px_m)
+    base = lin * (1 - rem[..., None]) + s1 * rem[..., None]
+    a0 = (1 - 0.8 * _smoothstep(80, 600, d))[..., None]
+    a1 = (1 - 0.88 * _smoothstep(250, 1500, d))[..., None]
+    a2 = (1 - 0.55 * _smoothstep(1500, 6000, d))[..., None]
+    wat = s3 + (s2 - s3) * a2 + (s1 - s2) * a1 + (base - s1) * a0
+    log(f'water: {anomaly.mean() / max(wmask.mean(), 1e-6):.2%} of water pixels flagged as anomalies')
     return lin * (1 - w[..., None]) + wat * w[..., None]
 
 
@@ -184,15 +266,19 @@ def load_landcover(name, grid: Grid):
 
 # --- colour grading -----------------------------------------------------------------------------
 GRADE = dict(
-    haze=(0.010, 0.009, 0.006),   # per-channel dark offset removed (residual path radiance, R G B)
+    haze=(0.010, 0.009, 0.006),   # per-channel residual path radiance removed (R G B, reflectance)
+    haze_toe=0.5,                  # soft toe (fraction of haze) so dark water never clips to black
     gain=2.95,                     # reflectance -> scene-linear exposure
     wb=(1.025, 1.00, 0.975),       # white balance multipliers (slightly warm, Californian light)
     shoulder=0.78,                 # start of the soft highlight roll-off (linear)
     contrast=0.12,                 # S-curve amount around mid-grey (display space)
-    saturation=1.18,
-    golden=0.16,                   # warm shift of dry grass (landcover grass, not trees/built)
-    water_sat=0.80,                # water saturation multiplier (Bay reads too cyan otherwise)
-    water_dark=0.93,
+    saturation=1.15,
+    golden=0.07,                   # warm/yellow shift of dry grass (landcover grass, not trees/built)
+    grass_sat=0.84,                # saturation multiplier on dry grass (avoid rusty orange hills)
+    water_wb=(0.93, 0.985, 1.10),  # water tint: slightly bluer (the Bay reads too cyan-green otherwise)
+    water_floor=(0.0045, 0.0075, 0.0095),  # soft minimum (reflectance) so deep lagoons/reservoirs aren't black
+    water_sat=0.85,
+    water_dark=0.95,
 )
 
 
@@ -201,14 +287,29 @@ def _srgb(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
 
 
+def _dehaze(x, h, toe):
+    """Soft subtraction of the haze offset h: ~x - h for bright pixels, but a smooth toe (width
+    toe*h) instead of a hard clip, so dark water / shadows keep their hue instead of going black."""
+    t = toe * h
+    y = x - h
+    return 0.5 * (y + np.sqrt(y * y + 4 * t * t))
+
+
 def grade(lin, lc=None, g=GRADE):
     """Linear reflectance (h, w, 3) -> display sRGB uint8 (h, w, 3). lc: optional landcover fractions."""
     out = np.empty(lin.shape, np.uint8)
     step = 512
+    haze = np.array(g['haze'], np.float32)
     for r0 in range(0, lin.shape[0], step):
         r1 = min(lin.shape[0], r0 + step)
         x = np.asarray(lin[r0:r1], np.float32)
-        x = np.clip(x - np.array(g['haze'], np.float32), 0, None) * g['gain'] * np.array(g['wb'], np.float32)
+        x = _dehaze(x, haze, g['haze_toe'])
+        if lc is not None:
+            f = np.array(g['water_floor'], np.float32)
+            wf = lc[r0:r1, :, :1]
+            x = x * (1 - wf) + np.sqrt(x * x + f * f) * wf
+        x = x * g['gain'] * np.array(g['wb'], np.float32)
+        sat = np.full(x.shape[:2] + (1,), g['saturation'], np.float32)
         if lc is not None:
             l = lc[r0:r1]
             dry = (l[..., 3] * (1 - l[..., 1]) * (1 - l[..., 0]))
@@ -216,17 +317,19 @@ def grade(lin, lc=None, g=GRADE):
             notgreen = np.clip(2.2 - 1.6 * x[..., 1] / np.maximum(x[..., 0], 1e-4), 0, 1)
             k = g['golden'] * dry * notgreen
             x[..., 0] *= 1 + k
-            x[..., 2] *= 1 - 1.4 * k
+            x[..., 1] *= 1 + 0.45 * k
+            x[..., 2] *= 1 - 1.1 * k
+            sat *= (1 - (dry * notgreen)[..., None] * (1 - g['grass_sat']))
+            wf = l[..., :1]
+            x = x * (1 + wf * (np.array(g['water_wb'], np.float32) - 1))
+            sat *= 1 - wf * (1 - g['water_sat'])
         s = g['shoulder']
         x = np.where(x > s, s + (1 - s) * (1 - np.exp(-(x - s) / (1 - s))), x)
         y = _srgb(x)
         lum = (y * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(-1, keepdims=True)
-        sat = g['saturation']
         if lc is not None:
-            wf = lc[r0:r1, :, :1]
-            sat = sat * (1 - wf * (1 - g['water_sat']))
-            y = y * (1 - wf * (1 - g['water_dark']))
-            lum = lum * (1 - wf * (1 - g['water_dark']))
+            dk = 1 - lc[r0:r1, :, :1] * (1 - g['water_dark'])
+            y, lum = y * dk, lum * dk
         y = lum + (y - lum) * sat
         c = g['contrast']
         y = np.clip(y, 0, 1)
@@ -240,61 +343,84 @@ def save_jpeg(path, img, q=86):
 
 
 def linear_products(window_dates, rebuild=False):
-    """Reprojected linear reflectance on the hi (10 m) and base (20 m) grids, cached."""
-    ph = os.path.join(CACHE, 'v3_imagery_hi_lin_f16.npy')
-    pb = os.path.join(CACHE, 'v3_imagery_base_lin_f16.npy')
+    """Reprojected linear reflectance on the hi (10 m) and base (20 m) grids, cached:
+    {'hi': (land, water), 'base': (land, water)} float32 (h, w, 3) arrays."""
     paths, window = window_dates
+    names = {(k, m): os.path.join(CACHE, f'v3_imagery_{k}_lin{"_water" if m else ""}_f16.npy')
+             for k in ('hi', 'base') for m in (False, True)}
     newest = max(os.path.getmtime(p) for p in paths)
-    if not rebuild and all(os.path.exists(p) and os.path.getmtime(p) > newest for p in (ph, pb)):
+    if not rebuild and all(os.path.exists(p) and os.path.getmtime(p) > newest for p in names.values()):
         log('linear imagery: cached')
-        return np.load(ph).astype(np.float32), np.load(pb).astype(np.float32)
-    comp = composite(paths)
+        return {k: tuple(np.load(names[(k, m)]).astype(np.float32) for m in (False, True)) for k in ('hi', 'base')}
     world10 = Grid.over(WORLD, 10)
     base = Grid.over(WORLD, 20)
     hi = Grid.over(HI, 10)
     assert base.width * 2 == world10.width and base.height * 2 == world10.height
-    lin_hi = reproject(comp, window, hi)
-    np.save(ph, lin_hi.astype(np.float16))
-    lin_w = reproject(comp, window, world10)
-    lin_b = lin_w.reshape(base.height, 2, base.width, 2, 3).mean((1, 3))
-    del lin_w
-    np.save(pb, lin_b.astype(np.float16))
-    return lin_hi, lin_b
+    out = {'hi': [None, None], 'base': [None, None]}
+    for m in (False, True):
+        comp = composite(paths, water_only=m)
+        lin_hi = reproject(comp, window, hi)
+        np.save(names[('hi', m)], lin_hi.astype(np.float16))
+        lin_w = reproject(comp, window, world10)
+        lin_b = lin_w.reshape(base.height, 2, base.width, 2, 3).mean((1, 3))
+        del lin_w, comp
+        np.save(names[('base', m)], lin_b.astype(np.float16))
+        out['hi'][m], out['base'][m] = lin_hi, lin_b
+    return {k: tuple(v) for k, v in out.items()}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--rebuild', action='store_true', help='recompute composite-derived linear products')
-    ap.add_argument('--quality', type=int, default=86)
+    ap.add_argument('--quality', type=int, default=90)
+    ap.add_argument('--dry', action='store_true', help='only write the preview crops (no public/data outputs)')
     args = ap.parse_args()
+    if args.dry:
+        args.preview = True
 
     dates = sentinel.choose_dates()
     log('dates:', [d for d, _ in dates])
     paths, window = sentinel.fetch_all(dates)
-    lin_hi, lin_b = linear_products((paths, window), args.rebuild)
+    lins = linear_products((paths, window), args.rebuild)
     base = Grid.over(WORLD, 20)
     hi = Grid.over(HI, 10)
 
     outs = {}
-    for key, lin, grid, lcname, px in (('hi', lin_hi, hi, 'landcover-hi', 10.0), ('base', lin_b, base, 'landcover', 20.0)):
+    removed = []
+    for key, grid, lcname, px in (('hi', hi, 'landcover-hi', 10.0), ('base', base, 'landcover', 20.0)):
+        lin, lin_water = lins[key]
         lc = load_landcover(lcname, grid)
         if lc is not None:
-            lin = clean_water(lin, lc[..., 0], px)
-            log(f'{key}: water cleaned')
+            # open water (incl. surf zone & shore water) from the low-percentile water composite
+            from scipy.ndimage import gaussian_filter
+            wf = np.clip(gaussian_filter(lc[..., 0], 20 / px) * 1.2, 0, 1)[..., None]
+            lin = lin * (1 - wf) + lin_water * wf
+            bm, removed = bridge_mask(grid)
+            lin = clean_water(lin, lc[..., 0], px, bm)
+            log(f'{key}: water cleaned, bridges painted out: {removed}')
         img = grade(lin, lc)
+        outs[key] = img
+        if args.dry:
+            continue
         save_jpeg(os.path.join(PUBLIC, f'imagery-{key}.jpg'), img, args.quality)
         log(f'wrote imagery-{key}.jpg {img.shape} {os.path.getsize(os.path.join(PUBLIC, f"imagery-{key}.jpg")) / 1e6:.2f} MB')
-        outs[key] = img
+    if args.dry:
+        preview(outs['hi'], hi, outs['base'], base)
+        return
 
-    dates_iso = [f'{d[:4]}-{d[4:6]}-{d[6:]}' for d, _ in dates]
+    dates_iso = sorted(f'{d[:4]}-{d[4:6]}-{d[6:]}' for d, _ in dates)
     meta = dict(
         version=3,
         attribution='Contains modified Copernicus Sentinel data 2025',
         source='Sentinel-2 L2A (ESA Copernicus) via s3://sentinel-cogs (Element 84), MGRS 10SEG+10SEH, bands B04/B03/B02',
         dates=dates_iso,
         method='per-pixel cloud/fog/glint-rejecting robust composite of the dates, cubic reprojection onto the '
-               'local grid, open-water clean-up, colour graded for a plane-window look',
+               'local grid, open-water clean-up (boats/wakes/glint removed, distance-from-shore smoothing), '
+               'colour graded for a plane-window look',
+        bridgesRemoved=removed,
+        bridgesRemovedNote='decks, towers and shadows of these bridges are painted out of the water (the 3D '
+                           'landmarks replace them); other bridges remain in the imagery',
         convention='row 0 = north edge (minZ), column 0 = west edge (minX), pixel centres at +0.5; '
                    'u = (x-minX)/(maxX-minX), v = (z-minZ)/(maxZ-minZ)',
         colorSpace='srgb',
@@ -313,7 +439,15 @@ CROPS = {  # name: (lat, lon, half-size m) — hi image
     'sfo': (37.618, -122.38, 3000),
     'gg': (37.815, -122.48, 2500),
     'ti': (37.818, -122.37, 2000),
+    'baybridge': (37.80, -122.385, 2500),
     'ocean': (37.76, -122.51, 2500),
+    'headlands': (37.83, -122.50, 1500),
+}
+BASE_CROPS = {  # base image (20 m)
+    'marin': (37.86, -122.52, 3400),
+    'eastbay': (37.83, -122.21, 3400),
+    'sanmateo': (37.585, -122.19, 5000),
+    'lakes': (37.55, -122.37, 5000),
 }
 
 
@@ -327,11 +461,11 @@ def preview(hi_img, hi, base_img, base):
         crop = hi_img[max(0, int(r) - h):int(r) + h, max(0, int(c) - h):int(c) + h]
         Image.fromarray(crop).save(os.path.join(SHOTS, f'imagery-{name}.png'))
     Image.fromarray(base_img).resize((base.width // 3, base.height // 3), Image.LANCZOS).save(os.path.join(SHOTS, 'imagery-base-small.png'))
-    for name, (lat, lon, half) in {'marin': (37.86, -122.52, 3400), 'eastbay': (37.83, -122.21, 3400)}.items():
+    for name, (lat, lon, half) in BASE_CROPS.items():
         x, z = to_local(lat, lon)
         c, r = base.to_pixel(x, z)
         h = int(half / base.px)
-        Image.fromarray(base_img[int(r) - h:int(r) + h, int(c) - h:int(c) + h]).save(os.path.join(SHOTS, f'imagery-{name}.png'))
+        Image.fromarray(base_img[max(0, int(r) - h):int(r) + h, max(0, int(c) - h):int(c) + h]).save(os.path.join(SHOTS, f'imagery-{name}.png'))
 
 
 if __name__ == '__main__':

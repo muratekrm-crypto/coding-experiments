@@ -1,0 +1,193 @@
+// Heavy terrain preparation jobs. They run in the decode Web Worker (worker.js) in the browser and
+// directly (same code) on the main thread as a fallback, and in Node for tests. Pure JS, no three.js.
+import { decodeTerrain } from './codec.js';
+import { bakeFlattenZones, buildWaterMasks } from './heightfield.js';
+import { computeShadingMap, buildBoundsPyramids } from './prep.js';
+import { LOD_DEFAULTS } from './cdlod.js';
+
+/** Node-bounds pyramid cell sizes (m). */
+export const PYRAMID = Object.freeze({ fineCell: 128, coarseCell: 1024 });
+
+/**
+ * Stage 1: decode terrain.bin and bake the flatten zones.
+ * @returns {{name:string,minX:number,minZ:number,spacing:number,width:number,height:number,data:Float32Array}[]}
+ */
+export function jobDecode(buffer, meta, zones) {
+  const grids = decodeTerrain(buffer, meta);
+  for (const g of grids) bakeFlattenZones(g, zones);
+  return grids.sort((a, b) => a.spacing - b.spacing); // finest first
+}
+
+/**
+ * Stage 2: per-grid shading maps + LOD node-bounds pyramids.
+ * @param {ReturnType<typeof jobDecode>} grids finest first
+ */
+export function jobPrepare(grids) {
+  const shading = grids.map((g) => computeShadingMap(g));
+  const pyramids = buildBoundsPyramids(grids, {
+    rootX: LOD_DEFAULTS.rootX,
+    rootZ: LOD_DEFAULTS.rootZ,
+    rootSize: LOD_DEFAULTS.rootSize,
+    ...PYRAMID,
+  });
+  return { shading, pyramids };
+}
+
+/**
+ * Decodes land-cover PNGs (alpha carries data, so never via a canvas) and builds the water masks.
+ * @param {{bytes:Uint8Array|ArrayBuffer, meta?:object}[]} pngs
+ * @param {object[]} zones flatten zones (forced dry)
+ * @returns {Promise<{rasters:{width:number,height:number,data:Uint8Array,bounds:object}[], masks:object[]}>}
+ */
+export async function jobLandcover(pngs, zones) {
+  const { decodePNG } = await import('../../data/png.js');
+  const rasters = [];
+  for (const p of pngs) {
+    if (!p?.bytes) continue;
+    try {
+      const img = await decodePNG(p.bytes);
+      let meta = p.meta ?? null;
+      if (!meta?.bounds && img.text?.sfsim) {
+        try {
+          meta = JSON.parse(img.text.sfsim);
+        } catch {
+          meta = null;
+        }
+      }
+      if (!meta?.bounds) continue;
+      rasters.push({ name: p.name, width: img.width, height: img.height, data: img.data, bounds: meta.bounds });
+    } catch (err) {
+      console.warn('[terrain] land cover decode failed', p.name, err);
+    }
+  }
+  const masks = buildWaterMasks(rasters, zones);
+  // the GPU coastline (R channel) must agree with isWater(): write the zone-cleared mask back
+  rasters.forEach((r, k) => {
+    const m = masks[k].mask;
+    for (let i = 0, o = 0; i < m.length; i++, o += 4) r.data[o] = m[i];
+  });
+  return { rasters, masks };
+}
+
+// ------------------------------------------------------------------------------------ detail
+function hash2(x, y, seed) {
+  let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+const GRAD = new Float32Array(512 * 2); // unit gradients indexed by a hash
+for (let i = 0; i < 512; i++) {
+  const a = (i / 512) * 6.283185307 + 0.37;
+  GRAD[i * 2] = Math.cos(a);
+  GRAD[i * 2 + 1] = Math.sin(a);
+}
+function grad(cx, cy, p, s, dx, dy) {
+  const k = (hash2(((cx % p) + p) % p, ((cy % p) + p) % p, s) * 512) | 0;
+  return GRAD[k * 2] * dx + GRAD[k * 2 + 1] * dy;
+}
+
+/** Tileable gradient-noise (Perlin) fBm in ~0..1 at texel (x, y) of a size×size tile. */
+function fbm(x, y, size, period, octaves, seed) {
+  let sum = 0;
+  let amp = 1;
+  let norm = 0;
+  let p = period;
+  for (let o = 0; o < octaves; o++) {
+    const fx = (x / size) * p;
+    const fy = (y / size) * p;
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    const tx = fx - ix;
+    const ty = fy - iy;
+    const ux = tx * tx * tx * (tx * (tx * 6 - 15) + 10);
+    const uy = ty * ty * ty * (ty * (ty * 6 - 15) + 10);
+    const s = seed + o * 101;
+    const n00 = grad(ix, iy, p, s, tx, ty);
+    const n10 = grad(ix + 1, iy, p, s, tx - 1, ty);
+    const n01 = grad(ix, iy + 1, p, s, tx, ty - 1);
+    const n11 = grad(ix + 1, iy + 1, p, s, tx - 1, ty - 1);
+    const nx0 = n00 + (n10 - n00) * ux;
+    const nx1 = n01 + (n11 - n01) * ux;
+    sum += amp * (nx0 + (nx1 - nx0) * uy);
+    norm += amp;
+    amp *= 0.5;
+    p *= 2;
+  }
+  return 0.5 + (0.75 * sum) / norm; // gradient noise is ~[-0.7, 0.7]
+}
+
+/**
+ * Tileable canopy height field: `count` random crown domes (max-combined, wrapped), radius
+ * r0 * (0.7 .. 1.5) texels. Gaps between crowns stay 0 — irregular, never a cell network.
+ */
+function canopy(size, count, r0, seed) {
+  const f = new Float32Array(size * size);
+  for (let k = 0; k < count; k++) {
+    const cx = hash2(k, 1, seed) * size;
+    const cy = hash2(k, 2, seed) * size;
+    // clumping: fewer crowns where a low-frequency noise is low (small clearings)
+    const clump = fbm(cx, cy, size, 6, 2, seed + 7);
+    if (hash2(k, 5, seed) > 0.25 + 1.5 * (clump - 0.3)) continue;
+    const r = r0 * (0.7 + 0.8 * hash2(k, 3, seed) ** 1.5);
+    const h = 0.75 + 0.25 * hash2(k, 4, seed);
+    const R = Math.ceil(r);
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        const px = Math.floor(cx) + dx;
+        const py = Math.floor(cy) + dy;
+        const ddx = px + 0.5 - cx;
+        const ddy = py + 0.5 - cy;
+        const d2 = (ddx * ddx + ddy * ddy) / (r * r);
+        if (d2 >= 1) continue;
+        const v = h * Math.sqrt(1 - d2);
+        const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
+        if (v > f[i]) f[i] = v;
+      }
+    }
+  }
+  return f;
+}
+
+/**
+ * Tileable RGBA8 detail texture (size×size):
+ *   R general fBm (period 4, 5 octaves) · G canopy: random crown domes (~1/50 tile) ·
+ *   B fine grass fBm (period 24, 3 octaves) · A low-frequency fBm (period 2) for macro patches.
+ */
+export function jobDetailTexture(size = 256) {
+  const out = new Uint8Array(size * size * 4);
+  const st = (v, k) => Math.max(0, Math.min(1, 0.5 + (v - 0.5) * k));
+  const crowns = canopy(size, Math.round(size * size * 0.03), size / 46, 61);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      out[o] = st(fbm(x, y, size, 4, 5, 11), 1.6) * 255;
+      out[o + 1] = crowns[y * size + x] * 255;
+      out[o + 2] = st(fbm(x, y, size, 24, 3, 23), 1.6) * 255;
+      out[o + 3] = st(fbm(x, y, size, 2, 4, 37), 1.6) * 255;
+    }
+  }
+  return out;
+}
+
+/** Transferable buffers of a job result (for postMessage). */
+export function transferables(obj, list = [], seen = new Set()) {
+  if (!obj || typeof obj !== 'object') return list;
+  if (ArrayBuffer.isView(obj)) {
+    if (!seen.has(obj.buffer) && obj.buffer.byteLength === obj.byteLength) {
+      seen.add(obj.buffer);
+      list.push(obj.buffer);
+    }
+    return list;
+  }
+  if (obj instanceof ArrayBuffer) {
+    if (!seen.has(obj)) {
+      seen.add(obj);
+      list.push(obj);
+    }
+    return list;
+  }
+  for (const v of Array.isArray(obj) ? obj : Object.values(obj)) transferables(v, list, seen);
+  return list;
+}

@@ -218,3 +218,185 @@ export function periodEstimate(x, sampleRate, minP, maxP, start = 0, end = x.len
   }
   return best / sampleRate;
 }
+
+/**
+ * Short-time spectrum (dB) for spectrograms: `cols` frames evenly spread over x, each an n-point
+ * Hann-windowed FFT. Returns { cols, bins, binHz, hopS, db: Float32Array(cols × n/2) } (row-major
+ * by column).
+ */
+export function stft(x, sampleRate, { n = 2048, cols = 800 } = {}) {
+  const half = n >> 1;
+  const usable = Math.max(1, x.length - n);
+  const c = Math.max(1, Math.min(cols, Math.floor(usable / 64)));
+  const db = new Float32Array(c * half);
+  const win = new Float64Array(n);
+  let wsum = 0;
+  for (let i = 0; i < n; i++) {
+    win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+    wsum += win[i];
+  }
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  for (let k = 0; k < c; k++) {
+    const s = Math.floor((k / c) * usable);
+    for (let i = 0; i < n; i++) {
+      re[i] = (x[s + i] ?? 0) * win[i];
+      im[i] = 0;
+    }
+    fft(re, im);
+    for (let b = 0; b < half; b++) {
+      const mag = (2 * Math.hypot(re[b], im[b])) / wsum; // sine amplitude
+      db[k * half + b] = 20 * Math.log10(mag + 1e-9);
+    }
+  }
+  return { cols: c, bins: half, binHz: sampleRate / n, hopS: usable / c / sampleRate, db };
+}
+
+/**
+ * Click / pop detector (LPC residual, as used in audio restoration): per block, an order-`order`
+ * linear predictor is fitted to the block's own spectrum; a discontinuity is unpredictable and
+ * shows up as an isolated spike in the prediction residual. Score = max |residual| / robust RMS
+ * of the residual (median-based, so the spike doesn't hide itself). Gaussian-like residuals score
+ * ~4–6; a step that is audible over the local signal scores » 10. Returns { score, at }.
+ */
+export function localClickScore(x, start = 0, end = x.length, { order = 16, block = 2048 } = {}) {
+  const a0 = Math.max(order, start | 0);
+  const b0 = Math.min(x.length, end | 0);
+  let best = 0;
+  let at = a0;
+  const r = new Float64Array(order + 1);
+  const a = new Float64Array(order + 1);
+  const tmp = new Float64Array(order + 1);
+  const e = new Float64Array(block);
+  const absE = new Float64Array(block);
+  for (let s0 = a0; s0 + block <= b0; s0 += block >> 1) {
+    // autocorrelation (Hann-windowed) of the block
+    for (let k = 0; k <= order; k++) {
+      let acc = 0;
+      for (let i = k; i < block; i++) {
+        const w1 = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (block - 1));
+        const w2 = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i - k)) / (block - 1));
+        acc += x[s0 + i] * w1 * x[s0 + i - k] * w2;
+      }
+      r[k] = acc;
+    }
+    if (r[0] < 1e-10) continue; // silence
+    r[0] *= 1 + 1e-6; // white-noise correction for stability
+    // Levinson–Durbin
+    a.fill(0);
+    a[0] = 1;
+    let err = r[0];
+    for (let m = 1; m <= order; m++) {
+      let acc = r[m];
+      for (let k = 1; k < m; k++) acc += a[k] * r[m - k];
+      const kk = -acc / err;
+      tmp.set(a);
+      for (let k = 1; k < m; k++) a[k] = tmp[k] + kk * tmp[m - k];
+      a[m] = kk;
+      err *= 1 - kk * kk;
+      if (err <= 0) break;
+    }
+    let peak = 0;
+    let pi = 0;
+    let ss = 0;
+    for (let i = 0; i < block; i++) {
+      let v = x[s0 + i];
+      for (let k = 1; k <= order; k++) v += a[k] * x[s0 + i - k];
+      e[i] = v;
+      ss += v * v;
+      absE[i] = Math.abs(v);
+      if (absE[i] > peak) {
+        peak = absE[i];
+        pi = i;
+      }
+    }
+    if (peak < 2e-4) continue; // inaudible
+    const sorted = absE.slice().sort();
+    // median-based (a lone spike can't hide itself), floored by the plain RMS so that a block that
+    // is half silence (a sound starting) isn't judged against a zero median
+    const robust = Math.max(sorted[block >> 1] * 1.4826, 0.7 * Math.sqrt(ss / block), 1e-6);
+    const score = peak / robust;
+    if (score > best) {
+      best = score;
+      at = s0 + pi;
+    }
+  }
+  return { score: best, at };
+}
+
+/** 2nd-order Butterworth high-pass (RBJ biquad) of x[start, end) → new Float32Array. */
+export function highpass(x, sampleRate, fc, start = 0, end = x.length) {
+  const w0 = (2 * Math.PI * fc) / sampleRate;
+  const cs = Math.cos(w0);
+  const alpha = Math.sin(w0) / (2 * Math.SQRT1_2);
+  const a0 = 1 + alpha;
+  const b0 = (1 + cs) / 2 / a0;
+  const b1 = -(1 + cs) / a0;
+  const b2 = b0;
+  const a1 = (-2 * cs) / a0;
+  const a2 = (1 - alpha) / a0;
+  const a = Math.max(0, start | 0);
+  const b = Math.min(x.length, end | 0);
+  const y = new Float32Array(Math.max(0, b - a));
+  let x1 = 0;
+  let x2 = 0;
+  let y1 = 0;
+  let y2 = 0;
+  for (let i = a; i < b; i++) {
+    const v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = v;
+    y[i - a] = v;
+  }
+  return y;
+}
+
+/**
+ * Transition click check: a click/pop is a broadband discontinuity, so it shows up as a peak in
+ * the signal high-passed at `fc` (default 10 kHz). Returns the ratio (dB) of the largest |hp|
+ * sample inside [t0, t1] to the largest one in the steady reference windows `refs`
+ * ([[a, b], …], seconds). A fade/cut done right stays ≤ ~0–2 dB; an audible click is ≫ 6 dB.
+ */
+export function hfSpikeDb(x, sampleRate, t0, t1, refs, { fc = 10000 } = {}) {
+  const maxAbs = (a, b) => {
+    const pre = Math.round(0.02 * sampleRate);
+    const s = Math.max(0, Math.round(a * sampleRate) - pre);
+    const y = highpass(x, sampleRate, fc, s, Math.round(b * sampleRate));
+    let m = 0;
+    for (let i = pre; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
+    return m;
+  };
+  const inside = maxAbs(t0, t1);
+  let ref = 0;
+  for (const [a, b] of refs) ref = Math.max(ref, maxAbs(a, b));
+  return 20 * Math.log10((inside + 1e-12) / (ref + 1e-12));
+}
+
+/**
+ * Abrupt-cut detector: the steepest DROP of the 2 ms peak envelope over 4 ms (dB), counting only
+ * drops that start within `withinDb` of the reference level (the loudest frame in `refs`).
+ * Smooth fades (τ ≈ 7 ms) drop ~5 dB per 4 ms; a hard cut drops ≫ 15 dB.
+ */
+export function maxDropDb(x, sampleRate, t0, t1, refs, { withinDb = 20 } = {}) {
+  const n = Math.round(0.002 * sampleRate);
+  const env = (a, b) => {
+    const out = [];
+    for (let i = Math.round(a * sampleRate); i + n <= Math.min(x.length, Math.round(b * sampleRate)); i += n) {
+      let m = 0;
+      for (let k = i; k < i + n; k++) m = Math.max(m, Math.abs(x[k]));
+      out.push(20 * Math.log10(m + 1e-9));
+    }
+    return out;
+  };
+  let ref = -200;
+  for (const [a, b] of refs) for (const v of env(a, b)) ref = Math.max(ref, v);
+  const e = env(t0, t1);
+  let worst = 0;
+  for (let i = 2; i < e.length; i++) {
+    if (e[i - 2] < ref - withinDb) continue;
+    worst = Math.max(worst, e[i - 2] - e[i]);
+  }
+  return worst;
+}

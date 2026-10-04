@@ -1,0 +1,228 @@
+// Time-of-day "palette": every colour, intensity and exposure the env system derives from the sun and
+// moon positions — computed in JS from the SAME atmosphere model as the sky LUT (atmosphere.js), so
+// lights, fog and sky always agree. Pure math (no three.js): Vitest checks it.
+//
+// Light units ("scene units", see atmosphere.js): the sun's top-of-atmosphere irradiance is
+// ATMOSPHERE.sunIrradiance (4), so the noon sun lands near DirectionalLight intensity 3.2, the sky
+// fill near 0.6–1 — what the rest of the team tunes their materials against.
+
+import { skyState } from './astro.js';
+import { ATMOSPHERE, skyRadiance, transmittance } from './atmosphere.js';
+
+const smooth = (e0, e1, x) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const scale3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+/** Art constants for the night (the physical model alone would render black). */
+export const NIGHT = Object.freeze({
+  /** night-sky radiance at the zenith / horizon (deep blue, linear) */
+  skyZenith: [0.0021, 0.0048, 0.0142],
+  skyHorizon: [0.0075, 0.0102, 0.0185],
+  /** warm light-pollution glow near the horizon over the Bay Area */
+  cityGlow: [0.010, 0.0065, 0.0035],
+  /** moonlight intensity at full moon high in the sky, and its tint */
+  moonIntensity: 0.55,
+  moonTint: [0.72, 0.84, 1.0],
+  /** moonlit-sky scale relative to the sun model (artistic: brighter than physical) */
+  moonSky: 0.0012,
+  /** extra "blue hour" sky between sunset and full night (peaks with the sun ~5 deg down) */
+  twilightZenith: [0.0016, 0.0042, 0.012],
+  twilightHorizon: [0.005, 0.0075, 0.0145],
+  /** ambient fill at night (hemisphere, linear rgb, already x intensity) */
+  hemiSky: [0.012, 0.019, 0.04],
+  hemiGround: [0.004, 0.0042, 0.005],
+});
+
+/** Blue-hour weight 0..1 (bell around the sun 2–9 deg below the horizon). */
+export function twilightFor(sunElevation) {
+  return smooth(1, -3, sunElevation) * smooth(-12, -6, sunElevation);
+}
+
+/** Night factor 0 (day) … 1 (night) from the sun elevation (deg). Lights come on around sunset. */
+export function nightFactorFor(sunElevation) {
+  return smooth(3, -9, sunElevation);
+}
+
+/**
+ * Tone-mapping exposure by sun elevation (an "eye adaptation" curve): day 0.95, lifted through the
+ * golden hour and dusk (the sky gets ~10x darker), back down for the night so emissive lights glow
+ * against a deep-blue sky instead of washing out.
+ */
+const EXPOSURE_KEYS = [
+  [-90, 1.7],
+  [-12, 1.7],
+  [-8, 2.0],
+  [-4, 2.25],
+  [0, 1.8],
+  [5, 1.2],
+  [20, 0.95],
+  [90, 0.95],
+];
+export function exposureFor(sunElevation) {
+  const e = Math.min(90, Math.max(-90, sunElevation));
+  for (let i = 1; i < EXPOSURE_KEYS.length; i++) {
+    const [e1, v1] = EXPOSURE_KEYS[i];
+    if (e <= e1) {
+      const [e0, v0] = EXPOSURE_KEYS[i - 1];
+      const t = (e - e0) / (e1 - e0);
+      return v0 + (v1 - v0) * t * t * (3 - 2 * t);
+    }
+  }
+  return 0.95;
+}
+
+/** Fog "top" thickness modulation by clock time: +10 % at 04:00 (thickest), -10 % at 16:00. */
+export function fogTimeScale(h) {
+  return 1 + 0.1 * Math.cos(((h - 4) / 24) * Math.PI * 2);
+}
+
+const RINGS = [
+  { el: 6, w: 0.1 },
+  { el: 22, w: 0.3 },
+  { el: 45, w: 0.36 },
+  { el: 72, w: 0.24 },
+];
+const AZ = 6;
+const _dir = { x: 0, y: 0, z: 0 };
+
+/**
+ * Cosine-weighted sky irradiance on a horizontal surface (rgb) + horizon/zenith radiance for a light
+ * from `lightDir` (irradiance E rgb), seen from altitude h.
+ */
+export function skyIrradiance(lightDir, h = 0, E) {
+  const D2R = Math.PI / 180;
+  const sum = [0, 0, 0];
+  const tmp = [0, 0, 0];
+  for (const ring of RINGS) {
+    const ce = Math.cos(ring.el * D2R);
+    const se = Math.sin(ring.el * D2R);
+    for (let a = 0; a < AZ; a++) {
+      const az = ((a + 0.5) / AZ) * Math.PI * 2;
+      _dir.x = Math.sin(az) * ce;
+      _dir.y = se;
+      _dir.z = -Math.cos(az) * ce;
+      skyRadiance(_dir, lightDir, h, E, tmp, 16);
+      // cos-weighted (∫ L cos dω ≈ π * weighted mean), ring weights sum to 1
+      for (let c = 0; c < 3; c++) sum[c] += (tmp[c] * ring.w) / AZ;
+    }
+  }
+  return scale3(sum, Math.PI);
+}
+
+/**
+ * Everything time-of-day dependent, for the PDT clock hour h.
+ * @param {number} h clock hours
+ * @param {{altitude?:number}} [opts] viewer altitude (m) for the sun colour
+ */
+export function computePalette(h, { altitude = 0 } = {}) {
+  const sky = skyState(h);
+  const sunEl = sky.sunElevation;
+  const moonEl = sky.moonElevation;
+  const night = nightFactorFor(sunEl);
+  const twilight = twilightFor(sunEl);
+  const I = ATMOSPHERE.sunIrradiance;
+  const E = [I, I, I];
+  const alt = Math.max(0, altitude);
+
+  // --- sun: colour + irradiance at the viewer
+  const Tsun = transmittance(alt, sunEl);
+  const sunIrr = scale3(Tsun, I); // rgb irradiance normal to the sun
+  const sunMu = Math.max(0, Math.sin((sunEl * Math.PI) / 180));
+
+  // --- sky irradiance (sun-lit sky + night floor + moon-lit sky)
+  const daySky = sunEl > -10 ? skyIrradiance(sky.sunDir, alt, E) : [0, 0, 0];
+  const nightSkyE = add3(scale3(NIGHT.hemiSky, night), scale3(NIGHT.twilightZenith, twilight * Math.PI * 1.6));
+  const moonUp = smooth(-2, 6, moonEl);
+  const moonlight = NIGHT.moonIntensity * sky.moonIllumination * moonUp * smooth(-2.5, -9, sunEl);
+  const Tmoon = transmittance(alt, Math.max(moonEl, 0.5));
+  const moonCol = mix3([1, 1, 1], Tmoon, 0.6).map((v, i) => v * NIGHT.moonTint[i]);
+
+  // --- key light: the sun, or the moon at night (swap happens where both are ~0)
+  const useMoon = sunEl < -2.5;
+  const keyDir = useMoon ? sky.moonDir : sky.sunDir;
+  let keyColor;
+  let keyIntensity;
+  if (!useMoon) {
+    keyIntensity = lum(sunIrr);
+    keyColor = keyIntensity > 1e-6 ? scale3(sunIrr, 1 / Math.max(...sunIrr)) : [1, 1, 1];
+  } else {
+    keyIntensity = moonlight * lum(moonCol);
+    keyColor = scale3(moonCol, 1 / Math.max(...moonCol));
+  }
+
+  // --- hemisphere fill (three: irradiance = mix(ground, sky) * intensity, no pi)
+  const hemiScale = 0.75;
+  const skyE = add3(scale3(daySky, hemiScale), nightSkyE);
+  const groundAlbedo = [0.11, 0.115, 0.1];
+  const groundIrr = add3(scale3(sunIrr, sunMu), daySky);
+  const groundE = add3(
+    groundIrr.map((v, i) => v * groundAlbedo[i] * hemiScale),
+    scale3(NIGHT.hemiGround, night),
+  );
+
+  // --- reference sky radiances (scene.background clear colour, haze fallback)
+  const tmp = [0, 0, 0];
+  const az = Math.atan2(sky.sunDir.x, -sky.sunDir.z);
+  const dirAt = (azim, el) => ({
+    x: Math.sin(azim) * Math.cos((el * Math.PI) / 180),
+    y: Math.sin((el * Math.PI) / 180),
+    z: -Math.cos(azim) * Math.cos((el * Math.PI) / 180),
+  });
+  const dayHorizon = sunEl > -10 ? skyRadiance(dirAt(az + Math.PI / 2, 2), sky.sunDir, alt, E, tmp, 16).slice() : [0, 0, 0];
+  const dayZenith = sunEl > -10 ? skyRadiance({ x: 0, y: 1, z: 0 }, sky.sunDir, alt, E, tmp, 16).slice() : [0, 0, 0];
+  const horizon = add3(add3(dayHorizon, scale3(add3(NIGHT.skyHorizon, NIGHT.cityGlow), night)), scale3(NIGHT.twilightHorizon, twilight));
+  const zenith = add3(add3(dayZenith, scale3(NIGHT.skyZenith, night)), scale3(NIGHT.twilightZenith, twilight));
+
+  // --- Karl the Fog lighting: sunlit tops (peach at sunset), luminous NEUTRAL grey inside
+  const fogAlbedo = 0.86 / Math.PI;
+  const moonOnFog = scale3(moonCol, moonlight * Math.max(0.2, Math.sin((Math.max(moonEl, 0) * Math.PI) / 180)));
+  const cityUnderglow = scale3([0.028, 0.0268, 0.0258], night); // (mostly LED) city glow lighting the fog from below
+  // a volume, not a Lambertian plane: light at grazing incidence still scatters into the top layer
+  // (and billow crests face the low sun), so the cosine has a floor
+  const sunOnTop = scale3(sunIrr, Math.max(sunMu, 0.3) * fogAlbedo);
+  const restOnTop = add3(scale3(daySky, fogAlbedo), add3(scale3(moonOnFog, fogAlbedo), scale3(cityUnderglow, 0.6)));
+  const topL = lum(add3(sunOnTop, restOnTop));
+  // tint: white, warmed by the sun's own hue in proportion to its share (peach at sunset, never pink)
+  const sunShare = lum(sunOnTop) / Math.max(1e-9, topL);
+  const sunHue = Math.max(...sunIrr) > 1e-9 ? scale3(sunIrr, 1 / Math.max(...sunIrr)) : [1, 1, 1];
+  const tint = mix3([1, 1, 1], sunHue, 0.5 * sunShare);
+  const colTop = scale3(tint, topL / Math.max(1e-9, lum(tint)));
+  const neutral = [0.975, 0.99, 1.03];
+  const insideL = lum(add3(scale3(sunIrr, Math.max(sunMu, 0.2) * 0.55), daySky)) * fogAlbedo * 0.62;
+  const colBottom = add3(scale3(neutral, insideL + lum(moonOnFog) * fogAlbedo * 0.4), cityUnderglow);
+  const sunGlow = scale3(sunIrr, 0.07 * (1 - night));
+
+  // fog colour for others (mid-depth fog), sky colour (horizon)
+  const fogColor = mix3(colBottom, colTop, 0.45);
+
+  return {
+    hour: h,
+    sky,
+    sunDir: sky.sunDir,
+    moonDir: sky.moonDir,
+    sunElevation: sunEl,
+    moonElevation: moonEl,
+    moonIllumination: sky.moonIllumination,
+    moonPhase: sky.moonPhase,
+    nightFactor: night,
+    twilight,
+    exposure: exposureFor(sunEl),
+    sunTransmittance: Tsun,
+    sunIrradiance: sunIrr,
+    key: { dir: keyDir, color: keyColor, intensity: keyIntensity, isMoon: useMoon },
+    moon: { color: moonCol, intensity: moonlight, transmittance: Tmoon },
+    hemi: { sky: skyE, ground: groundE },
+    skyIrradiance: add3(daySky, nightSkyE),
+    horizon,
+    zenith,
+    fog: { colTop, colBottom, sunGlow },
+    fogColor,
+    fogTimeScale: fogTimeScale(h),
+  };
+}

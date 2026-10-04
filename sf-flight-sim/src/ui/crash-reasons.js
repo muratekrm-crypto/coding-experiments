@@ -4,6 +4,8 @@
 // Generic obstacle nouns the flight/world modules may use after "Collided with …".
 const NOUNS_TR = {
   'a building': 'bir bina',
+  'an obstacle': 'bir engel',
+  obstacle: 'bir engel',
   building: 'bir bina',
   buildings: 'binalar',
   terrain: 'arazi',

@@ -40,7 +40,8 @@ const MAGIC = 0x44524653; // 'SFRD'
  * @returns {Roads}
  */
 export function loadRoads(buffer) {
-  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  // plain Uint8Array view (a Node Buffer's slice() would share memory instead of copying)
+  const bytes = ArrayBuffer.isView(buffer) ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength) : new Uint8Array(buffer);
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (dv.getUint32(0, true) !== MAGIC) throw new Error('roads.bin: bad magic');
   const version = dv.getUint32(4, true);

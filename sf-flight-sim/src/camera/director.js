@@ -1,0 +1,560 @@
+// Camera director: all camera modes as pure math on a THREE.PerspectiveCamera (no DOM), so it is
+// unit-testable. The camera system (index.js) feeds it the shown aircraft pose and user input.
+//
+// Modes: chase (critically damped, horizon-stabilised, look-ahead, mouse orbit that eases back,
+// wheel zoom) · cockpit (head look, subtle G motion, near 0.05) · orbit · tower (SFO tower cab near
+// SFO, else a scenic vista with line of sight, else a roaming ground observer) · flyby · replay
+// (cinematic cuts planned from the replay buffer). The camera never goes below ground/water and
+// snaps (no lerp artefacts) on aircraft change, reset, teleport and replay cuts.
+import * as THREE from 'three';
+import { SpringVec3, SpringQuat, approach, clamp, lerp, smoothstep } from './spring.js';
+import { VISTAS } from './vistas.js';
+
+export const CAMERA_MODES = ['chase', 'cockpit', 'orbit', 'tower', 'flyby'];
+const DEG = Math.PI / 180;
+const UP = new THREE.Vector3(0, 1, 0);
+const DEFAULT_INFO = { cockpitEye: [0, 1, -2], cockpitFov: 65, cockpitPitch: -6 * DEG, chase: { distance: 15, height: 3.5 }, radius: 6 };
+
+const _a = new THREE.Vector3();
+const _b = new THREE.Vector3();
+const _c = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _up = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _q2 = new THREE.Quaternion();
+const _m = new THREE.Matrix4();
+const _e = new THREE.Euler();
+
+/** Replay shot list (cycled). */
+const SHOTS = [
+  { type: 'chase', len: 5.5 },
+  { type: 'flyby', len: 5 },
+  { type: 'side', len: 4.5 },
+  { type: 'tower', len: 6 },
+  { type: 'chaseLow', len: 4.5 },
+  { type: 'flyby', len: 4.5 },
+  { type: 'cockpit', len: 3.5 },
+  { type: 'tower', len: 5 },
+];
+
+export class CameraDirector {
+  /**
+   * @param {object} o
+   * @param {THREE.PerspectiveCamera} o.camera
+   * @param {object} [o.world] World ({ groundAt, heightAt })
+   * @param {() => object|null} [o.getAirports] ctx.airports getter (towerCab)
+   * @param {() => object|null} [o.getReplay] ReplayController getter (replay mode)
+   */
+  constructor({ camera, world = null, getAirports = () => null, getReplay = () => null } = {}) {
+    this.camera = camera;
+    this.world = world;
+    this.getAirports = getAirports;
+    this.getReplay = getReplay;
+    this.mode = 'chase';
+    this.snapNext = true;
+    this.ground = { height: 0, type: 'ground', friction: 0.8 };
+    // user input state
+    this.zoom = 1;
+    this.zoomTarget = 1;
+    this.dragging = false;
+    this.idle = 10; // seconds since the last look input
+    this.lookYaw = 0; // chase orbit offsets (ease back)
+    this.lookPitch = 0;
+    this.headYaw = 0; // cockpit head look
+    this.headPitch = 0;
+    this.orbitYaw = 0.6;
+    this.orbitPitch = 0.22;
+    this.orbitDist = 1;
+    // rig state
+    this.qSmooth = new SpringQuat();
+    this.offset = new SpringVec3();
+    this.lookOff = new SpringVec3();
+    this.headOff = new SpringVec3();
+    this.lookPoint = new SpringVec3();
+    this.prevPos = new THREE.Vector3();
+    this.prevVel = new THREE.Vector3();
+    this.accel = new THREE.Vector3();
+    this.hasPrev = false;
+    this.fov = camera.fov;
+    this.fixed = null; // tower/flyby anchor { x, y, z, name }
+    this.fixedAge = 0;
+    this.flySide = 1;
+    this.towerCheck = 0;
+    this.dynObserver = null;
+    this.shotIndex = -1;
+    this.shotEnd = 0;
+    this.shot = null;
+    this.lastCut = 0;
+    this.clamped = false; // last frame's camera was raised by the ground clamp
+  }
+
+  /** Next update jumps straight to the target framing (no smoothing). */
+  requestSnap() {
+    this.snapNext = true;
+  }
+
+  setMode(mode) {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.fixed = null;
+    this.shotIndex = -1;
+    if (mode !== 'replay') this.lookYaw = this.lookPitch = 0;
+    this.requestSnap();
+  }
+
+  /** Mouse/touch drag in pixels (dx right, dy down). */
+  look(dx, dy) {
+    this.idle = 0;
+    const k = 0.0052;
+    if (this.mode === 'cockpit') {
+      this.headYaw = clamp(this.headYaw - dx * k, -2.6, 2.6);
+      this.headPitch = clamp(this.headPitch - dy * k, -1.1, 1.25);
+    } else if (this.mode === 'orbit') {
+      this.orbitYaw -= dx * k;
+      this.orbitPitch = clamp(this.orbitPitch + dy * k, -0.35, 1.45);
+    } else {
+      this.lookYaw = THREE.MathUtils.euclideanModulo(this.lookYaw - dx * k + Math.PI, Math.PI * 2) - Math.PI;
+      this.lookPitch = clamp(this.lookPitch + dy * k, -0.5, 1.3);
+    }
+  }
+
+  /** Wheel zoom: factor > 1 zooms out. */
+  zoomBy(factor) {
+    if (this.mode === 'orbit') this.orbitDist = clamp(this.orbitDist * factor, 0.35, 6);
+    else this.zoomTarget = clamp(this.zoomTarget * factor, this.mode === 'cockpit' ? 0.45 : 0.35, this.mode === 'cockpit' ? 1.2 : 5);
+  }
+
+  /** Double click: recentre. */
+  recenter() {
+    this.lookYaw = this.lookPitch = 0;
+    this.headYaw = this.headPitch = 0;
+    this.zoomTarget = 1;
+  }
+
+  // ------------------------------------------------------------------------------------- helpers
+  groundY(x, z) {
+    const w = this.world;
+    if (!w?.groundAt) return 0;
+    return w.groundAt(x, z, this.ground).height;
+  }
+
+  /** Raises p above ground/water by margin. Returns true when clamped. */
+  clampAboveGround(p, margin) {
+    const g = this.groundY(p.x, p.z) + margin;
+    if (p.y < g) {
+      p.y = g;
+      return true;
+    }
+    return false;
+  }
+
+  /** true when terrain blocks the segment a -> b (cheap sampled test). */
+  blocked(a, b) {
+    const w = this.world;
+    if (!w?.heightAt) return false;
+    const n = 14;
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      const x = a.x + (b.x - a.x) * t;
+      const z = a.z + (b.z - a.z) * t;
+      const y = a.y + (b.y - a.y) * t;
+      if (w.heightAt(x, z) > y - 2) return true;
+    }
+    return false;
+  }
+
+  /** Level frame of the aircraft: fwd (nose), right, up with the horizon partly stabilised. */
+  frame(q, rollFollow, outFwd, outUp, outRight) {
+    outFwd.set(0, 0, -1).applyQuaternion(q);
+    _a.set(0, 1, 0).applyQuaternion(q); // aircraft up
+    outUp.copy(UP).addScaledVector(outFwd, -outFwd.y);
+    const vertical = smoothstep(0.8, 0.97, Math.abs(outFwd.y));
+    if (outUp.lengthSq() < 1e-6) outUp.copy(_a);
+    outUp.normalize();
+    const w = Math.max(rollFollow, vertical);
+    outUp.lerp(_a, w).normalize();
+    outRight.crossVectors(outFwd, outUp);
+    if (outRight.lengthSq() < 1e-8) outRight.set(1, 0, 0).applyQuaternion(q);
+    outRight.normalize();
+    outUp.crossVectors(outRight, outFwd).normalize();
+  }
+
+  // ------------------------------------------------------------------------------------- update
+  /**
+   * @param {number} dt real seconds (cameras keep working while the sim is paused / replaying)
+   * @param {{position:THREE.Vector3, quaternion:THREE.Quaternion, velocity?:THREE.Vector3, info?:object, vs?:object}} T
+   */
+  update(dt, T) {
+    if (!T?.position) return;
+    dt = clamp(dt || 0, 0, 0.1);
+    const info = T.info ?? DEFAULT_INFO;
+    const snap = this.snapNext;
+    this.snapNext = false;
+    // teleport detection (reset, spawn change, replay jumps): snap instead of a long swoop
+    if (this.hasPrev) {
+      const moved = this.prevPos.distanceTo(T.position);
+      const speed = T.velocity ? T.velocity.length() : 0;
+      if (moved > Math.max(40, (speed + 50) * Math.max(dt, 1 / 30) * 3)) return this.update_(dt, T, info, true);
+    }
+    return this.update_(dt, T, info, snap);
+  }
+
+  update_(dt, T, info, snap) {
+    // smoothed acceleration (G motion in the cockpit)
+    const vel = T.velocity ?? _c.set(0, 0, 0);
+    if (snap || !this.hasPrev || !(dt > 0)) {
+      this.accel.set(0, 0, 0);
+    } else {
+      _a.subVectors(vel, this.prevVel).divideScalar(dt);
+      if (_a.lengthSq() < 4e4) this.accel.lerp(_a, approach(6, dt));
+    }
+    this.prevVel.copy(vel);
+    this.prevPos.copy(T.position);
+    this.hasPrev = true;
+    this.idle += dt;
+    this.zoom = snap ? this.zoomTarget : lerp(this.zoom, this.zoomTarget, approach(8, dt));
+    const cam = this.camera;
+    let near = 0.1;
+    let fov = 60;
+    switch (this.mode) {
+      case 'cockpit':
+        fov = this.cockpit(dt, T, info, snap);
+        near = 0.05;
+        break;
+      case 'orbit':
+        fov = this.orbit(dt, T, info, snap);
+        break;
+      case 'tower':
+        fov = this.tower(dt, T, info, snap);
+        near = 0.5;
+        break;
+      case 'flyby':
+        fov = this.flyby(dt, T, info, snap);
+        near = 0.2;
+        break;
+      case 'replay':
+        ({ fov, near } = this.replay(dt, T, info, snap));
+        break;
+      default:
+        fov = this.chase(dt, T, info, snap, 1, 0);
+    }
+    this.fov = snap ? fov : lerp(this.fov, fov, approach(this.mode === 'tower' || this.mode === 'flyby' ? 4 : 10, dt));
+    if (Math.abs(cam.fov - this.fov) > 1e-4 || Math.abs(cam.near - near) > 1e-6) {
+      cam.fov = this.fov;
+      cam.near = near;
+      cam.updateProjectionMatrix();
+    }
+    cam.updateMatrixWorld();
+    return cam;
+  }
+
+  // ---------------------------------------------------------------------------------- chase
+  chase(dt, T, info, snap, zoomMul = 1, extraYaw = 0, heightMul = 1) {
+    const cam = this.camera;
+    const z = this.zoom * zoomMul;
+    const d = info.chase.distance * z;
+    const h = info.chase.height * (0.55 + 0.45 * z) * heightMul;
+    if (snap) this.qSmooth.snap(T.quaternion);
+    else this.qSmooth.step(T.quaternion, 5, dt);
+    this.frame(this.qSmooth.value, 0.15, _fwd, _up, _right);
+    // ease the mouse orbit back behind the aircraft after a while
+    if (!this.dragging && this.idle > 1.6) {
+      const k = approach(2.2, dt);
+      this.lookYaw -= this.lookYaw * k;
+      this.lookPitch -= this.lookPitch * k;
+    }
+    _a.copy(_fwd).negate();
+    _a.applyAxisAngle(_up, this.lookYaw + extraYaw);
+    _b.crossVectors(_a, _up).normalize();
+    _a.applyAxisAngle(_b, -this.lookPitch);
+    _c.copy(_a).multiplyScalar(d).addScaledVector(_up, h);
+    if (snap) this.offset.snap(_c);
+    else this.offset.step(_c, 9, dt);
+    cam.position.copy(T.position).add(this.offset.value);
+    // look-ahead along the flight path (or the nose when slow)
+    const v = T.velocity;
+    const speed = v ? v.length() : 0;
+    if (speed > 8) _b.copy(v).divideScalar(speed).lerp(_fwd, 0.35).normalize();
+    else _b.copy(_fwd);
+    _c.copy(_b).multiplyScalar(Math.min(d * 0.2, 8 + info.radius)).addScaledVector(_up, h * 0.35);
+    if (snap) this.lookOff.snap(_c);
+    else this.lookOff.step(_c, 7, dt);
+    _a.copy(T.position).add(this.lookOff.value);
+    this.clamped = this.clampAboveGround(cam.position, 0.6 + info.radius * 0.05);
+    cam.up.copy(_up);
+    cam.lookAt(_a);
+    return 58;
+  }
+
+  // ---------------------------------------------------------------------------------- cockpit
+  cockpit(dt, T, info, snap) {
+    const cam = this.camera;
+    if (!this.dragging && this.idle > 4) {
+      const k = approach(1.4, dt);
+      this.headYaw -= this.headYaw * k;
+      this.headPitch -= this.headPitch * k;
+    }
+    // G motion: the head sinks under load and leans with longitudinal/lateral acceleration
+    _q.copy(T.quaternion).invert();
+    _a.copy(this.accel).applyQuaternion(_q); // body-frame acceleration (m/s²)
+    const g = T.vs?.gForce ?? 1;
+    _b.set(clamp(-_a.x * 0.0018, -0.025, 0.025), clamp(-(g - 1) * 0.011, -0.035, 0.03), clamp(_a.z * 0.0025, -0.03, 0.03));
+    // runway rumble
+    const vs = T.vs;
+    if (vs?.onGround && (vs.groundSpeed ?? 0) > 2 && dt > 0) {
+      const r = Math.min((vs.groundSpeed ?? 0) / 60, 1) * 0.004;
+      _b.y += (Math.random() - 0.5) * r;
+      _b.x += (Math.random() - 0.5) * r * 0.5;
+    }
+    if (snap) this.headOff.snap(_b);
+    else this.headOff.step(_b, 10, dt);
+    const e = info.cockpitEye ?? DEFAULT_INFO.cockpitEye;
+    _c.set(e[0], e[1], e[2]).add(this.headOff.value).applyQuaternion(T.quaternion).add(T.position);
+    cam.position.copy(_c);
+    _e.set(this.headPitch + (info.cockpitPitch ?? 0), this.headYaw, 0, 'YXZ');
+    _q2.setFromEuler(_e);
+    cam.quaternion.copy(T.quaternion).multiply(_q2);
+    cam.up.set(0, 1, 0).applyQuaternion(T.quaternion);
+    this.clamped = false;
+    return (info.cockpitFov ?? 65) * this.zoom;
+  }
+
+  // ---------------------------------------------------------------------------------- orbit
+  orbit(dt, T, info, snap) {
+    const cam = this.camera;
+    if (!this.dragging && this.idle > 2) this.orbitYaw += dt * 0.12;
+    const d = Math.max(info.radius * 2.6, 9) * this.orbitDist;
+    // orbit around the aircraft in a heading-aligned frame (so it doesn't spin with turns)
+    _fwd.set(0, 0, -1).applyQuaternion(T.quaternion);
+    const hdg = Math.atan2(_fwd.x, -_fwd.z);
+    const yaw = hdg + this.orbitYaw;
+    const cp = Math.cos(this.orbitPitch);
+    _c.set(Math.sin(yaw) * cp * d, Math.sin(this.orbitPitch) * d, -Math.cos(yaw) * cp * d);
+    if (snap) this.offset.snap(_c);
+    else this.offset.step(_c, 10, dt);
+    cam.position.copy(T.position).add(this.offset.value);
+    this.clamped = this.clampAboveGround(cam.position, 0.6);
+    cam.up.copy(UP);
+    cam.lookAt(T.position);
+    return 55;
+  }
+
+  // ---------------------------------------------------------------------------------- tower
+  pickTowerAnchor(T, info) {
+    const p = T.position;
+    const cands = [];
+    const cab = this.getAirports?.()?.towerCab;
+    if (cab && Number.isFinite(cab.x)) {
+      const d = Math.hypot(cab.x - p.x, cab.z - p.z);
+      if (d < 9000) cands.push({ name: 'SFO tower', x: cab.x, y: cab.y, z: cab.z, d: d * 0.5 });
+    }
+    for (const v of VISTAS) {
+      if (cab && v.name.startsWith('SFO tower')) continue;
+      const d = Math.hypot(v.x - p.x, v.z - p.z);
+      if (d > 14000) continue;
+      cands.push({ name: v.name, x: v.x, y: this.groundY(v.x, v.z) + v.above, z: v.z, d });
+    }
+    cands.sort((a, b) => a.d - b.d);
+    for (const c of cands.slice(0, 6)) {
+      _a.set(c.x, c.y, c.z);
+      if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < info.radius * 3) continue;
+      if (!this.blocked(_a, p)) return c;
+    }
+    // roaming ground observer ahead and to the side of the flight path
+    const o = this.dynObserver;
+    if (o && Math.hypot(o.x - p.x, o.z - p.z) < 4500) {
+      _a.set(o.x, o.y, o.z);
+      if (!this.blocked(_a, p)) return o;
+    }
+    _fwd.set(0, 0, -1).applyQuaternion(T.quaternion);
+    _fwd.y = 0;
+    if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1);
+    _fwd.normalize();
+    const side = (this.flySide = -this.flySide);
+    const lead = Math.min(2500, 300 + (T.velocity?.length() ?? 0) * 12);
+    const x = p.x + _fwd.x * lead - _fwd.z * side * 600;
+    const z = p.z + _fwd.z * lead + _fwd.x * side * 600;
+    this.dynObserver = { name: 'observer', x, y: this.groundY(x, z) + 20, z };
+    return this.dynObserver;
+  }
+
+  tower(dt, T, info, snap) {
+    const cam = this.camera;
+    this.towerCheck -= dt;
+    if (snap || !this.fixed || this.towerCheck <= 0) {
+      this.towerCheck = 1.5;
+      const a = this.pickTowerAnchor(T, info);
+      if (!this.fixed || a.name !== this.fixed.name || a.x !== this.fixed.x) {
+        this.fixed = a;
+        snap = true;
+      }
+    }
+    cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
+    this.clamped = this.clampAboveGround(cam.position, 1.5);
+    if (snap) this.lookPoint.snap(T.position);
+    else this.lookPoint.step(T.position, 6, dt);
+    cam.up.copy(UP);
+    cam.lookAt(this.lookPoint.value);
+    const dist = cam.position.distanceTo(T.position);
+    return clamp((2 * Math.atan((info.radius * 3.2) / Math.max(dist, 1))) / DEG, 2, 50) * this.zoom;
+  }
+
+  // ---------------------------------------------------------------------------------- flyby
+  placeFlyby(T, info, leadT = 3.2) {
+    const p = T.position;
+    const v = T.velocity ?? _c.set(0, 0, 0);
+    const speed = v.length();
+    _fwd.set(0, 0, -1).applyQuaternion(T.quaternion);
+    if (speed > 3) _b.copy(v).divideScalar(speed);
+    else _b.copy(_fwd);
+    _right.crossVectors(_b, UP);
+    if (_right.lengthSq() < 1e-6) _right.set(1, 0, 0);
+    _right.normalize();
+    const side = (this.flySide = -this.flySide);
+    const r = info.radius;
+    const lead = speed > 3 ? clamp(speed * leadT, r * 4, 1200) : r * 2.5;
+    const lateral = r * 1.4 + 5 + speed * 0.06;
+    const pos = new THREE.Vector3().copy(p).addScaledVector(_b, lead).addScaledVector(_right, side * lateral);
+    pos.y += r * 0.25 + (speed > 3 ? -0.5 : 1.5);
+    this.clampAboveGround(pos, 1.6);
+    return { name: 'flyby', x: pos.x, y: pos.y, z: pos.z };
+  }
+
+  flyby(dt, T, info, snap) {
+    const cam = this.camera;
+    this.fixedAge += dt;
+    let need = snap || !this.fixed || this.fixed.name !== 'flyby';
+    if (!need) {
+      const f = this.fixed;
+      const dx = T.position.x - f.x;
+      const dy = T.position.y - f.y;
+      const dz = T.position.z - f.z;
+      const dist = Math.hypot(dx, dy, dz);
+      const v = T.velocity;
+      const away = v ? (dx * v.x + dy * v.y + dz * v.z) / Math.max(v.length(), 1e-3) : 0;
+      need = (away > 0 && dist > Math.max(info.radius * 7, 70)) || dist > 3000 || this.fixedAge > 30;
+    }
+    if (need) {
+      this.fixed = this.placeFlyby(T, info);
+      this.fixedAge = 0;
+      snap = true;
+    }
+    cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
+    this.clamped = this.clampAboveGround(cam.position, 1.2);
+    if (snap) this.lookPoint.snap(T.position);
+    else this.lookPoint.step(T.position, 14, dt);
+    cam.up.copy(UP);
+    cam.lookAt(this.lookPoint.value);
+    const dist = cam.position.distanceTo(T.position);
+    return clamp((2 * Math.atan((info.radius * 2.4) / Math.max(dist, 1))) / DEG, 10, 62) * this.zoom;
+  }
+
+  // ---------------------------------------------------------------------------------- replay
+  replay(dt, T, info, snap) {
+    const rp = this.getReplay?.();
+    const e = rp?.active ? rp.elapsed : 0;
+    if (snap || !this.shot || e >= this.shotEnd || e < this.shotStart - 0.01) {
+      this.shotIndex = (this.shotIndex + 1) % SHOTS.length;
+      if (snap && e < 0.05) this.shotIndex = 0;
+      const s = SHOTS[this.shotIndex];
+      const remain = rp?.active ? rp.duration - e : 5;
+      // don't leave a tiny shot at the end: stretch the current one
+      const len = remain - s.len < 2.5 ? remain + 1 : s.len;
+      this.shot = { ...s };
+      this.shotStart = e;
+      this.shotEnd = e + len;
+      this.planShot(rp, T, info, e, len);
+      snap = true;
+    }
+    const s = this.shot;
+    const prog = clamp((e - this.shotStart) / Math.max(this.shotEnd - this.shotStart, 0.1), 0, 1);
+    let fov = 55;
+    let near = 0.1;
+    switch (s.type) {
+      case 'chase':
+        fov = this.chase(dt, T, info, snap, 1.25, 0.45 - prog * 0.5);
+        break;
+      case 'chaseLow':
+        fov = this.chase(dt, T, info, snap, 0.85, -0.6 + prog * 0.3, 0.3);
+        break;
+      case 'cockpit':
+        this.headYaw = 0;
+        this.headPitch = 0;
+        fov = this.cockpit(dt, T, info, snap);
+        near = 0.05;
+        break;
+      case 'side': {
+        const cam = this.camera;
+        if (snap) this.qSmooth.snap(T.quaternion);
+        else this.qSmooth.step(T.quaternion, 3, dt);
+        this.frame(this.qSmooth.value, 0.0, _fwd, _up, _right);
+        const r = info.radius;
+        _c.copy(_right).multiplyScalar(r * 2.1 * s.side).addScaledVector(_up, r * 0.28).addScaledVector(_fwd, lerp(r * 1.6, -r * 1.4, prog));
+        if (snap) this.offset.snap(_c);
+        else this.offset.step(_c, 6, dt);
+        cam.position.copy(T.position).add(this.offset.value);
+        this.clamped = this.clampAboveGround(cam.position, 0.8);
+        cam.up.copy(UP);
+        cam.lookAt(T.position);
+        fov = 50;
+        break;
+      }
+      default:
+        // fixed-point shots (flyby / tower) planned at the cut
+        fov = this.fixedShot(dt, T, info, snap, s.type === 'tower' ? 3.4 : 2.3, s.type === 'tower' ? 3 : 10);
+        near = 0.3;
+    }
+    return { fov, near };
+  }
+
+  planShot(rp, T, info, e, len) {
+    const s = this.shot;
+    s.side = (this.flySide = -this.flySide);
+    if (s.type !== 'flyby' && s.type !== 'tower') return;
+    const pose = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3() };
+    if (rp?.active) rp.poseAt(rp.startAt + e + len * 0.55, pose);
+    else {
+      pose.position.copy(T.position);
+      pose.quaternion.copy(T.quaternion);
+      pose.velocity.copy(T.velocity ?? _a.set(0, 0, 0));
+    }
+    const speed = pose.velocity.length();
+    if (s.type === 'flyby') {
+      const f = this.placeFlyby({ position: pose.position, quaternion: pose.quaternion, velocity: pose.velocity }, info, 0.15);
+      this.fixed = f;
+      return;
+    }
+    // tower shot: a long-lens spot 250–700 m from the mid-shot position, with line of sight
+    _fwd.set(0, 0, -1).applyQuaternion(pose.quaternion);
+    _fwd.y = 0;
+    if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1);
+    _fwd.normalize();
+    const lat = clamp(150 + speed * 3, 120, 650);
+    for (let k = 0; k < 4; k++) {
+      const side = k % 2 ? -s.side : s.side;
+      const lead = (k < 2 ? 0.3 : -0.4) * lat;
+      const x = pose.position.x + _fwd.x * lead - _fwd.z * side * lat;
+      const z = pose.position.z + _fwd.z * lead + _fwd.x * side * lat;
+      const y = this.groundY(x, z) + 6 + (k > 1 ? 30 : 0);
+      _a.set(x, y, z);
+      if (!this.blocked(_a, pose.position) || k === 3) {
+        this.fixed = { name: 'replay-tower', x, y, z };
+        return;
+      }
+    }
+  }
+
+  fixedShot(dt, T, info, snap, sizeK, lookRate) {
+    const cam = this.camera;
+    const f = this.fixed ?? T.position;
+    cam.position.set(f.x, f.y, f.z);
+    this.clamped = this.clampAboveGround(cam.position, 1.2);
+    if (snap) this.lookPoint.snap(T.position);
+    else this.lookPoint.step(T.position, lookRate, dt);
+    cam.up.copy(UP);
+    cam.lookAt(this.lookPoint.value);
+    const dist = cam.position.distanceTo(T.position);
+    return clamp((2 * Math.atan((info.radius * sizeK) / Math.max(dist, 1))) / DEG, 2.5, 60);
+  }
+}

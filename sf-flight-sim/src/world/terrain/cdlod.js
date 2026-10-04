@@ -42,9 +42,11 @@ export function createLodSelector(opts = {}) {
     }
   }
 
-  /** Per node: [x0, z0, size, sigma, morphStart, morphEnd, level, 0] */
+  /** Per node: [x0, z0, size, sigma, morphStart, morphEnd, level, half]. `half` = 1: a quadrant of a
+   *  level-L node drawn at level L's vertex spacing (sigma = 2 * size / N) with the (N/2)² mesh. */
   const nodes = new Float32Array(maxNodes * 8);
   let count = 0;
+  let halfCount = 0;
   let overflow = 0;
   let visited = 0;
   let cx = 0;
@@ -74,7 +76,7 @@ export function createLodSelector(opts = {}) {
     return true;
   }
 
-  function emit(x0, z0, size, sigma, L) {
+  function emit(x0, z0, size, sigma, L, half) {
     if (count >= maxNodes) {
       overflow++;
       return;
@@ -87,7 +89,8 @@ export function createLodSelector(opts = {}) {
     nodes[k + 4] = morphStart[L];
     nodes[k + 5] = morphEnd[L];
     nodes[k + 6] = L;
-    nodes[k + 7] = 0;
+    nodes[k + 7] = half;
+    if (half) halfCount++;
     count++;
   }
 
@@ -99,7 +102,7 @@ export function createLodSelector(opts = {}) {
     if (!sphereHits(ranges[L], x0, z0, size, y0, y1)) return false;
     if (!inFrustum(x0, z0, size, y0, y1)) return true; // in range but invisible: handled
     if (L === 0 || !sphereHits(ranges[L - 1], x0, z0, size, y0, y1)) {
-      emit(x0, z0, size, size / N, L);
+      emit(x0, z0, size, size / N, L, 0);
       return true;
     }
     const h = size / 2;
@@ -109,7 +112,7 @@ export function createLodSelector(opts = {}) {
       if (!visit(L - 1, qx, qz, h)) {
         // the child is out of its own range: draw that quadrant at THIS level's density/morph
         bounds(qx, qz, h, mm);
-        if (inFrustum(qx, qz, h, mm[0], mm[1])) emit(qx, qz, h, size / N, L);
+        if (inFrustum(qx, qz, h, mm[0], mm[1])) emit(qx, qz, h, size / N, L, 1);
       }
     }
     return true;
@@ -128,6 +131,10 @@ export function createLodSelector(opts = {}) {
     get count() {
       return count;
     },
+    /** nodes drawn with the half-density mesh (quadrants of a node whose child is out of range) */
+    get halfCount() {
+      return halfCount;
+    },
     get overflow() {
       return overflow;
     },
@@ -145,6 +152,7 @@ export function createLodSelector(opts = {}) {
       cz = z;
       planes = frustumPlanes;
       count = 0;
+      halfCount = 0;
       overflow = 0;
       visited = 0;
       visit(top, rootX, rootZ, rootSize);

@@ -9,6 +9,7 @@ import { applyDepthBias } from '../core/depth.js';
 import { toLinear } from './meshBuilder.js';
 
 const D2R = Math.PI / 180;
+const INST_ATTRS = ['iLivA', 'iLivB', 'iState'];
 const TYPE_MESH = { airliner: 'airliner', heavy: 'airliner', regional: 'regional', ga: 'ga', heli: 'heli' };
 const TYPE_SCALE = { airliner: 1, heavy: 1.45, regional: 1, ga: 1, heli: 1 };
 const LIGHT_COLORS = {
@@ -247,7 +248,7 @@ diffuseColor.a *= sa;
         case 'strobeR':
         case 'strobeT':
           c = LIGHT_COLORS.strobe;
-          I = strobeOn && strobe ? 12 * night + 4 * day : 0;
+          I = strobeOn && strobe ? 12 * night + 2.2 * day : 0;
           size = 0.8 * s;
           break;
         case 'beaconT':
@@ -259,7 +260,7 @@ diffuseColor.a *= sa;
         case 'landL':
         case 'landR':
           c = LIGHT_COLORS.land;
-          I = p.flags & FLAG.LANDING ? 16 * night + 5 * day : 0;
+          I = p.flags & FLAG.LANDING ? 16 * night + 2.4 * day : 0;
           size = 1.0 * s;
           pow = 8;
           break;
@@ -292,8 +293,8 @@ diffuseColor.a *= sa;
         m.instanceMatrix.clearUpdateRanges();
         m.instanceMatrix.addUpdateRange(0, counts[k] * 16);
         m.instanceMatrix.needsUpdate = true;
-        for (const a of ['iLivA', 'iLivB', 'iState']) {
-          const attr = m.geometry.attributes[a];
+        for (let ai = 0; ai < INST_ATTRS.length; ai++) {
+          const attr = m.geometry.attributes[INST_ATTRS[ai]];
           attr.clearUpdateRanges();
           attr.addUpdateRange(0, counts[k] * 4);
           attr.needsUpdate = true;

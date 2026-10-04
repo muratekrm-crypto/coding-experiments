@@ -1,47 +1,62 @@
-// ATC (pure logic): player-specific clearances derived from the spawn runway and settings.wind,
-// hand-offs after take-off, landing clearance on final, taxi instructions after landing, traffic
-// advisories, and background chatter that matches the AI traffic the player can actually see
-// (ctx.ambient.aircraft) — fictional airline names only. Returns "exchanges" (controller line +
-// pilot readback) for the speech queue; never touches WebAudio or speechSynthesis itself.
+// ATC (pure logic): player-specific clearances derived from the spawn runway (RUNWAYS) and
+// settings.wind — take-off / landing clearances, taxi instructions from the gate, the tower →
+// NorCal Departure hand-off and radar contact, a landing clearance when the player sets up on a
+// final by themselves, exit + "contact ground" after landing, traffic advisories — plus low-key
+// background chatter about the AI traffic the player can actually see (ctx.ambient.aircraft, using
+// the ambient system's flight phases), with fictional airline names only.
+//
+// update() returns "exchanges" ({kind, priority, lines: [{role, text, voiceKey}]}: a controller
+// line + the pilot's readback) for the speech queue; nothing here touches WebAudio/speech.
 import { rng } from './buffers.js';
 import { latLonToLocal, headingFromDir, FT, NM, KT } from '../core/geo.js';
 import {
   runwayWords, windWords, headingWords, altitudeWords, frequencyWords, clockPosition, directionWords, bearingWords,
-  milesWords, callsignWords, digits, sentence,
+  milesWords, callsignWords, sentence,
 } from './phrases.js';
 
 export const FACILITIES = Object.freeze({
-  SFO: Object.freeze({ tower: 'San Francisco Tower', ground: 'San Francisco Ground', towerFreq: 120.5, groundFreq: 121.8, name: 'San Francisco' }),
-  OAK: Object.freeze({ tower: 'Oakland Tower', ground: 'Oakland Ground', towerFreq: 118.3, groundFreq: 121.75, name: 'Oakland' }),
+  SFO: Object.freeze({ id: 'SFO', tower: 'San Francisco Tower', ground: 'San Francisco Ground', towerFreq: 120.5, groundFreq: 121.8, name: 'San Francisco International' }),
+  OAK: Object.freeze({ id: 'OAK', tower: 'Oakland Tower', ground: 'Oakland Ground', towerFreq: 118.3, groundFreq: 121.75, name: 'Oakland' }),
 });
 export const NORCAL = Object.freeze({ departure: 'NorCal Departure', approach: 'NorCal Approach', depFreq: 135.1, appFreq: 134.5 });
 
-/** Player callsigns (fictional). short = the abbreviated form ATC uses after first contact. */
+/**
+ * Player callsigns (fictional). spoken = first contact, short = after first contact, pilot = how
+ * the player's readbacks end. The 737 flies for "Presidio" (PSD), an airline no AI flight uses.
+ */
 export const PLAYER_CALLSIGNS = Object.freeze({
-  c172: { written: 'N738SF', spoken: 'Skyhawk seven three eight Sierra Foxtrot', short: 'Skyhawk eight Sierra Foxtrot', pilot: 'eight Sierra Foxtrot' },
-  b737: { written: 'BYL417', spoken: 'Bayline four seventeen', short: 'Bayline four seventeen', pilot: 'Bayline four seventeen' },
-  fa18: { written: 'TALON11', spoken: 'Talon one one', short: 'Talon one one', pilot: 'Talon one one' },
+  c172: Object.freeze({ written: 'N738SF', spoken: 'Skyhawk seven three eight Sierra Foxtrot', short: 'Skyhawk eight Sierra Foxtrot', pilot: 'eight Sierra Foxtrot' }),
+  b737: Object.freeze({ written: 'PSD281', spoken: 'Presidio two eighty-one', short: 'Presidio two eighty-one', pilot: 'Presidio two eighty-one' }),
+  fa18: Object.freeze({ written: 'TALON11', spoken: 'Talon one one', short: 'Talon one one', pilot: 'Talon one one' }),
 });
+
+/** Airport reference points (local metres) for "near the airport" tests. */
+const AIRPORT_REF = Object.freeze({ SFO: Object.freeze({ x: 0, z: 0 }), OAK: Object.freeze(latLonToLocal(37.7213, -122.2208)) });
 
 /** Minimal fallback runway table (used only if ctx.airports is missing). */
 export function fallbackRunways() {
   const rw = (airport, id, lat, lon, hdg, lengthM) => {
     const p = latLonToLocal(lat, lon);
-    return { airport, id, threshold: { lat, lon, x: p.x, z: p.z }, headingTrue: hdg, lengthM };
+    const h = (hdg * Math.PI) / 180;
+    return { airport, id, threshold: { lat, lon, x: p.x, z: p.z }, dir: { x: Math.sin(h), z: -Math.cos(h) }, headingTrue: hdg, lengthM, ils: null };
   };
   return [
     rw('SFO', '28R', 37.61353, -122.35714, 297.8, 3618),
-    rw('SFO', '28L', 37.6117, -122.3584, 297.8, 3231),
-    rw('SFO', '01R', 37.60633, -122.38101, 27.8, 2637),
-    rw('SFO', '01L', 37.6073, -122.3833, 27.8, 2286),
+    rw('SFO', '28L', 37.6117, -122.3584, 297.8, 3469),
+    rw('SFO', '01R', 37.60633, -122.38101, 27.8, 2636),
+    rw('SFO', '01L', 37.6073, -122.3833, 27.8, 2332),
+    rw('SFO', '10L', 37.62874, -122.39339, 117.8, 3618),
+    rw('SFO', '19L', 37.62668, -122.36699, 207.8, 2636),
+    rw('OAK', '30', 37.70120, -122.21500, 310.0, 3209),
+    rw('OAK', '12', 37.71956, -122.24257, 130.0, 3209),
   ];
 }
 
-const angDiff = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+export const angDiff = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 
 /**
- * Geometry of a point relative to a runway: along = metres BEFORE the threshold along the final
- * approach course (positive on final), cross = lateral offset (m).
+ * Geometry of a point relative to a runway end: along = metres BEFORE the threshold along the
+ * final approach course (positive on final, negative past the threshold), cross = lateral offset.
  */
 export function runwayGeometry(rw, x, z) {
   const h = (rw.headingTrue * Math.PI) / 180;
@@ -52,9 +67,23 @@ export function runwayGeometry(rw, x, z) {
   return { along: -(rx * dx + rz * dz), cross: rx * -dz + rz * dx };
 }
 
-/** Runway the spawn sits on (on ground, aligned) or flies a final to. */
+/** Runway end from an id like '28R', 'SFO-28R' or 'OAK 30'. */
+export function runwayById(id, runways, airport) {
+  if (!id || !runways?.length) return null;
+  const m = String(id).toUpperCase().match(/^(?:([A-Z]{3})[-\s]?)?(?:RW)?0*(\d{1,2}[LRC]?)$/);
+  if (!m) return null;
+  const ap = m[1] ?? airport ?? 'SFO';
+  const key = m[2].length === 1 || /^\d[LRC]$/.test(m[2]) ? `0${m[2]}` : m[2];
+  return runways.find((r) => r.airport === ap && (r.id === key || r.id === m[2])) ?? null;
+}
+
+/** Runway the spawn sits on (on ground, aligned) or flies a final to. Uses spawn.runway when given. */
 export function runwayForSpawn(spawn, runways) {
   if (!spawn || !runways?.length) return null;
+  if (spawn.runway) {
+    const r = runwayById(spawn.runway, runways, spawn.airport);
+    if (r) return r;
+  }
   let best = null;
   let bestScore = Infinity;
   for (const rw of runways) {
@@ -62,7 +91,7 @@ export function runwayForSpawn(spawn, runways) {
     const g = runwayGeometry(rw, spawn.x, spawn.z);
     let score;
     if (spawn.onGround) {
-      // on the runway: between ~300 m before the threshold and its length beyond, near centreline
+      // on the runway: between ~400 m before the threshold and its length beyond, near centreline
       if (g.along > 400 || g.along < -(rw.lengthM ?? 3500) || Math.abs(g.cross) > 120) continue;
       score = Math.abs(g.cross) + Math.max(0, g.along);
     } else {
@@ -77,34 +106,46 @@ export function runwayForSpawn(spawn, runways) {
   return best;
 }
 
-/** Runway most aligned with the wind (for ground clearances), preferring the airport's main ones. */
+/**
+ * Departure runway for the wind (settings.wind {speedKt, fromDeg}): the best-aligned runway end,
+ * the longest among near-equals. Calm/light wind → SFO's usual west flow (28s).
+ */
 export function runwayForWind(runways, wind, airport = 'SFO') {
   const list = runways.filter((r) => r.airport === airport);
   if (!list.length) return null;
-  const from = wind?.speedKt >= 3 ? wind.fromDeg : 284;
-  let best = list[0];
-  for (const r of list) if (angDiff(r.headingTrue - 13, from) < angDiff(best.headingTrue - 13, from) - 1e-6) best = r;
-  return best;
+  const from = wind?.speedKt >= 3 ? wind.fromDeg : 290;
+  const score = (r) => angDiff(r.headingTrue, from);
+  const bestDiff = Math.min(...list.map(score));
+  const near = list.filter((r) => score(r) <= bestDiff + 5);
+  near.sort((a, b) => (b.lengthM ?? 0) - (a.lengthM ?? 0));
+  return near[0];
 }
 
-/** Spoken aircraft type for traffic advisories. */
+/** Spoken aircraft type for traffic advisories (ambient types: airliner, heavy, regional, ga, heli). */
 export function typeWords(type = '') {
   const t = String(type).toLowerCase();
-  if (/737|b73/.test(t)) return 'a Boeing seven thirty-seven';
-  if (/777|b77/.test(t)) return 'a triple seven';
-  if (/787|b78/.test(t)) return 'a seven eighty-seven';
-  if (/a3[0-9]{2}|a32|a33|a35|airbus/.test(t)) return 'an Airbus';
-  if (/e1[79]|e17|e19|erj|embraer/.test(t)) return 'an Embraer';
-  if (/crj|regional/.test(t)) return 'a regional jet';
+  if (t === 'heavy' || /777|b77|widebody/.test(t)) return 'a heavy triple seven';
+  if (t === 'airliner' || /737|b73|a32|narrow/.test(t)) return 'a seven thirty-seven';
+  if (t === 'regional' || /crj|e1[79]|erj|embraer/.test(t)) return 'a regional jet';
   if (/heli|copter/.test(t)) return 'a helicopter';
-  if (/cessna|c1[0-9]{2}|skyhawk|piper|prop|ga\b/.test(t)) return 'a Cessna';
+  if (t === 'ga' || /cessna|c1[0-9]{2}|skyhawk|piper|prop/.test(t)) return 'a Cessna';
+  if (/fa18|hornet|fighter/.test(t)) return 'a Hornet';
   return 'an airliner';
 }
 
+/** Airport an AI aircraft belongs to (from its 'SFO-28R' runway tag, else the nearest). */
+function airportOfTraffic(a) {
+  const m = String(a.runway ?? '').match(/^([A-Z]{3})/);
+  if (m && FACILITIES[m[1]]) return m[1];
+  const dS = Math.hypot(a.x - AIRPORT_REF.SFO.x, a.z - AIRPORT_REF.SFO.z);
+  const dO = Math.hypot(a.x - AIRPORT_REF.OAK.x, a.z - AIRPORT_REF.OAK.z);
+  return dO < dS ? 'OAK' : 'SFO';
+}
+
 /**
- * Classifies an AI aircraft's phase for chatter: 'takeoff' | 'landingRoll' | 'taxi' | 'final' |
- * 'departure' | 'climbing' | 'descending' | 'cruise', with the relevant runway when there is one.
- * a = {x, y, z, heading, vy (m/s), gs (m/s)}.
+ * Fallback phase classification for AI aircraft without an ambient `phase` (ambient vocabulary:
+ * 'final' | 'rollout' | 'takeoff' | 'taxi' | 'departure' | 'climb' | 'approach' | 'tour').
+ * a = {x, y, z, heading, vy (m/s)}.
  */
 export function classifyTraffic(a, runways) {
   let near = null;
@@ -113,7 +154,7 @@ export function classifyTraffic(a, runways) {
     const aligned = angDiff(rw.headingTrue, a.heading ?? 0) < 25;
     if (a.y < 25) {
       if (aligned && Math.abs(g.cross) < 60 && g.along < 300 && g.along > -(rw.lengthM ?? 3500) - 300) {
-        return { phase: (a.vy ?? 0) < -0.3 || a.recentlyAirborne ? 'landingRoll' : 'takeoff', runway: rw };
+        return { phase: (a.vy ?? 0) < -0.3 || a.recentlyAirborne ? 'rollout' : 'takeoff', runway: rw };
       }
       if (Math.abs(g.cross) < 3000 && g.along < 3000 && g.along > -6000) near = rw;
       continue;
@@ -122,13 +163,29 @@ export function classifyTraffic(a, runways) {
       return { phase: 'final', runway: rw, along: g.along };
     }
     if (aligned && g.along < -(rw.lengthM ?? 3500) && g.along > -(rw.lengthM ?? 3500) - 15000 && a.y < 1800 && (a.vy ?? 0) > 1) {
-      return { phase: 'departure', runway: rw };
+      return { phase: a.y < 450 ? 'climb' : 'departure', runway: rw };
     }
   }
   if (near) return { phase: 'taxi', runway: near };
   const vy = a.vy ?? 0;
-  return { phase: vy > 2 ? 'climbing' : vy < -2 ? 'descending' : 'cruise', runway: null };
+  return { phase: vy > 2 ? 'departure' : vy < -2 ? 'approach' : 'tour', runway: null };
 }
+
+/** Which frequency each AI phase is heard on: 'tower' | 'ground' | 'norcal'. */
+export const PHASE_FREQ = Object.freeze({
+  approach: 'norcal',
+  final: 'tower',
+  landing: null, // nobody talks in the flare
+  rollout: 'tower',
+  taxi: 'ground',
+  lineup: 'tower',
+  hold: 'tower',
+  takeoff: 'tower',
+  climb: 'tower',
+  departure: 'norcal',
+  goaround: 'tower',
+  tour: 'norcal',
+});
 
 /**
  * @param {{seed?: number}} [opts]
@@ -143,17 +200,21 @@ export function createAtc({ seed = 4242 } = {}) {
     type: 'piston',
     aircraftId: 'c172',
     spawn: null,
+    airport: 'SFO',
     runway: null,
     runways: fallbackRunways(),
     wind: { speedKt: 8, fromDeg: 280 },
     contacted: false,
+    phase: 'init', // 'taxi' | 'ready' | 'takeoff' | 'airborne' | 'landing' | 'landed'
     wasOnGround: true,
+    groundRoll: true,
     airborneAt: null,
     handedOff: false,
     departureAt: null,
     clearedToLand: false,
     landedAt: null,
     taxiGiven: false,
+    takeoffCleared: false,
     nextChatter: 20,
     nextTraffic: 30,
     lastPlayerMsg: -100,
@@ -161,14 +222,17 @@ export function createAtc({ seed = 4242 } = {}) {
     chatterSaid: new Map(),
     tracks: new Map(),
     silent: false,
+    freq: 'tower',
   };
 
-  const airportOf = (rw) => FACILITIES[rw?.airport] ?? FACILITIES.SFO;
+  const fac = (ap) => FACILITIES[ap] ?? FACILITIES.SFO;
+  const airportOf = (rw) => fac(rw?.airport ?? st.airport);
   const csFull = () => st.cs.spoken;
   const csShort = () => (st.contacted ? st.cs.short : st.cs.spoken);
   const ex = (lines, priority = 10, kind = 'atc') => ({ kind, priority, lines });
   const ctl = (role, text) => ({ role, text, voiceKey: role });
   const pilotLine = (text, key) => ({ role: 'pilot', text, voiceKey: key });
+  const me = (text) => pilotLine(sentence(text, st.cs.pilot), 'player');
 
   /** Called on every spawn / reset / aircraft change. */
   function reset({ aircraftId = 'c172', type = 'piston', spawn = null, runways = null, wind = null } = {}) {
@@ -179,62 +243,90 @@ export function createAtc({ seed = 4242 } = {}) {
     if (wind) st.wind = wind;
     st.spawn = spawn;
     st.runway = runwayForSpawn(spawn, st.runways);
+    st.airport = st.runway?.airport ?? spawn?.airport ?? 'SFO';
     st.initDue = st.t + 2.5;
     st.contacted = false;
+    st.phase = 'init';
     st.wasOnGround = !!spawn?.onGround;
+    st.groundRoll = !!spawn?.onGround;
     st.airborneAt = null;
     st.handedOff = false;
     st.departureAt = null;
     st.clearedToLand = false;
     st.landedAt = null;
     st.taxiGiven = false;
+    st.takeoffCleared = false;
     st.silent = false;
     st.nextChatter = st.t + 14 + rand() * 10;
     st.nextTraffic = st.t + 25;
   }
 
+  function takeoffClearance(rw) {
+    const rwy = runwayWords(rw.id);
+    st.takeoffCleared = true;
+    st.phase = 'takeoff';
+    st.runway = rw;
+    return ex([
+      ctl('tower', sentence(csFull(), airportOf(rw).tower, `runway ${rwy}`, windWords(st.wind), 'cleared for takeoff')),
+      me(`Cleared for takeoff runway ${rwy}`),
+    ]);
+  }
+
   function initialMessage(p) {
     const rw = st.runway;
-    const fac = airportOf(rw);
-    const wind = windWords(st.wind);
-    if (p.onGround && rw) {
-      const rwy = runwayWords(rw.id);
-      return ex([
-        ctl('tower', sentence(csFull(), fac.tower, `runway ${rwy}`, wind, 'cleared for takeoff')),
-        pilotLine(sentence(`Cleared for takeoff runway ${rwy}`, st.cs.pilot), 'player'),
-      ]);
-    }
+    if (p.onGround && rw) return takeoffClearance(rw);
     if (p.onGround) {
-      const dep = runwayForWind(st.runways, st.wind, 'SFO');
+      // at a gate / on the apron: ground gives a taxi clearance to the runway that suits the wind
+      const ap = st.airport;
+      const dep = runwayForWind(st.runways, st.wind, ap) ?? rw;
+      st.runway = dep;
+      st.phase = 'taxi';
+      st.taxiGiven = true;
       const rwy = dep ? runwayWords(dep.id) : 'two eight right';
+      const via = ap === 'SFO' ? 'taxi via Alpha, Bravo' : 'taxi via Bravo, Whiskey';
+      const hold = ap === 'SFO' && dep && /^28R$/.test(dep.id) ? 'hold short runway two eight left' : null;
       return ex([
-        ctl('ground', sentence(csFull(), FACILITIES.SFO.ground, `runway ${rwy}`, 'taxi via Alpha, Bravo', 'hold short of runway two eight left')),
-        pilotLine(sentence(`Runway ${rwy}, taxi via Alpha, Bravo, hold short two eight left`, st.cs.pilot), 'player'),
+        ctl('ground', sentence(csFull(), fac(ap).ground, `runway ${rwy}`, via, hold)),
+        me(`Runway ${rwy}, ${via.replace('taxi ', '')}${hold ? ', hold short two eight left' : ''}`),
       ]);
     }
     if (rw) {
       st.clearedToLand = true;
+      st.phase = 'landing';
       const rwy = runwayWords(rw.id);
       return ex([
-        ctl('tower', sentence(csFull(), fac.tower, `runway ${rwy}`, 'cleared to land', wind)),
-        pilotLine(sentence(`Cleared to land ${rwy}`, st.cs.pilot), 'player'),
+        ctl('tower', sentence(csFull(), airportOf(rw).tower, `runway ${rwy}`, 'cleared to land', windWords(st.wind))),
+        me(`Cleared to land ${rwy}`),
       ]);
     }
     // airborne elsewhere: NorCal radar contact with a position fix relative to SFO
+    st.phase = 'airborne';
+    st.handedOff = true;
     const pos = positionWords(p.x, p.z);
-    const vfr = st.type === 'fighter' ? 'low level transition approved, maintain VFR' : st.type === 'turbofan' ? `maintain ${altitudeWords(Math.max(3000, Math.round(p.altFt / 1000) * 1000 + 1000))}` : 'cleared through the Bravo airspace, maintain VFR';
+    const alt = Math.max(3000, Math.round(p.altFt / 1000) * 1000 + 1000);
+    const instr =
+      st.type === 'fighter' ? 'low level transition approved, maintain VFR' : st.type === 'turbofan' ? `maintain ${altitudeWords(alt)}` : 'cleared through the Bravo airspace, maintain VFR';
     return ex([
-      ctl('approach', sentence(csFull(), NORCAL.approach, `radar contact, ${pos}`, vfr)),
-      pilotLine(sentence(st.type === 'turbofan' ? `Maintain ${altitudeWords(Math.max(3000, Math.round(p.altFt / 1000) * 1000 + 1000))}` : 'Wilco', st.cs.pilot), 'player'),
+      ctl('approach', sentence(csFull(), NORCAL.approach, `radar contact, ${pos}`, instr)),
+      me(st.type === 'turbofan' ? `Maintain ${altitudeWords(alt)}` : st.type === 'fighter' ? 'Low level approved' : 'Through the Bravo, VFR'),
     ]);
   }
 
   /** "four miles northwest of San Francisco International". */
   function positionWords(x, z) {
-    const d = Math.hypot(x, z) / NM;
-    if (d < 1) return 'over San Francisco International';
-    const brg = headingFromDir(x, z);
-    return `${milesWords(d)} ${bearingWords(brg)} of San Francisco International`;
+    let best = 'SFO';
+    let bd = Infinity;
+    for (const [ap, r] of Object.entries(AIRPORT_REF)) {
+      const d = Math.hypot(x - r.x, z - r.z);
+      if (d < bd) {
+        bd = d;
+        best = ap;
+      }
+    }
+    const ref = AIRPORT_REF[best];
+    const d = bd / NM;
+    if (d < 1) return `over ${fac(best).name}`;
+    return `${milesWords(d)} ${bearingWords(headingFromDir(x - ref.x, z - ref.z))} of ${fac(best).name}`;
   }
 
   function nearestFinal(p) {
@@ -249,6 +341,17 @@ export function createAtc({ seed = 4242 } = {}) {
     return best;
   }
 
+  /** Player lined up near the start of a runway (after taxiing from the gate). */
+  function linedUp(p) {
+    if (!p.onGround || p.gsKt > 20) return null;
+    for (const rw of st.runways) {
+      if (angDiff(rw.headingTrue, p.heading) > 20) continue;
+      const g = runwayGeometry(rw, p.x, p.z);
+      if (Math.abs(g.cross) < 35 && g.along < 450 && g.along > -900) return rw;
+    }
+    return null;
+  }
+
   function trackTraffic(list, dt) {
     const seen = new Set();
     for (const a of list) {
@@ -257,12 +360,11 @@ export function createAtc({ seed = 4242 } = {}) {
       seen.add(id);
       let tr = st.tracks.get(id);
       if (!tr) {
-        tr = { x: a.x, y: a.y, z: a.z, vy: 0, gs: 0, airborneSeen: a.y > 30 ? st.t : -1e9 };
+        tr = { x: a.x, y: a.y, z: a.z, vy: 0, airborneSeen: a.y > 30 ? st.t : -1e9 };
         st.tracks.set(id, tr);
       } else if (dt > 0) {
         const k = Math.min(1, dt / 1.5);
         tr.vy += ((a.y - tr.y) / dt - tr.vy) * k;
-        tr.gs += (Math.hypot(a.x - tr.x, a.z - tr.z) / dt - tr.gs) * k;
         tr.x = a.x;
         tr.y = a.y;
         tr.z = a.z;
@@ -272,57 +374,104 @@ export function createAtc({ seed = 4242 } = {}) {
     for (const id of st.tracks.keys()) if (!seen.has(id)) st.tracks.delete(id);
   }
 
+  /** Phase + runway of an AI aircraft: the ambient system's phase when present, else classified. */
+  function trafficPhase(a) {
+    const tr = st.tracks.get(a.callsign ?? a.id);
+    if (a.phase && a.phase in PHASE_FREQ) {
+      const rw = runwayById(a.runway, st.runways) ?? null;
+      const along = rw ? runwayGeometry(rw, a.x, a.z).along : null;
+      return { phase: a.phase, runway: rw, along };
+    }
+    return classifyTraffic({ ...a, vy: a.vs ?? tr?.vy ?? 0, recentlyAirborne: tr && st.t - tr.airborneSeen < 60 }, st.runways);
+  }
+
+  /**
+   * Chatter exchange for one AI aircraft on the player's frequency (null = nothing to say).
+   * Exported for tests via the returned api.
+   */
   function chatterFor(a, cls, freq) {
-    const cs = callsignWords(a.callsign ?? a.id);
+    const cs = callsignWords(a.callsign ?? a.id, { airline: a.airline, type: a.type });
     const key = `ai:${a.callsign ?? a.id}`;
     const rw = cls.runway;
     const rwy = rw ? runwayWords(rw.id) : null;
-    const fac = airportOf(rw);
+    const ap = rw?.airport ?? airportOfTraffic(a);
+    const f = fac(ap);
+    const pl = (text) => pilotLine(sentence(text, cs), key);
+    const heard = PHASE_FREQ[cls.phase];
+    // final far out is still on approach
+    const onApproachFreq = cls.phase === 'final' && cls.along != null && cls.along > 6 * NM;
+    if ((onApproachFreq ? 'norcal' : heard) !== freq) return null;
     switch (cls.phase) {
+      case 'approach': {
+        const alt = Math.max(3000, Math.floor(((a.y ?? 0) / FT - 1500) / 1000) * 1000);
+        if (rwy && rand() < 0.5) {
+          return ex([ctl('approach', sentence(cs, `cleared I L S runway ${rwy} approach`, `maintain one seven zero knots to the marker`)), pl(`Cleared I L S ${rwy}, one seventy to the marker`)], 5);
+        }
+        return ex([ctl('approach', sentence(cs, `descend and maintain ${altitudeWords(alt)}`)), pl(`Down to ${altitudeWords(alt)}`)], 5);
+      }
       case 'final':
-        if (freq === 'tower' && cls.along < 9000) {
-          return ex([ctl('tower', sentence(cs, `runway ${rwy}`, 'cleared to land')), pilotLine(sentence(`Cleared to land ${rwy}`, cs), key)], 5);
+        if (onApproachFreq) {
+          return ex([ctl('approach', sentence(cs, `contact ${f.tower}`, frequencyWords(f.towerFreq))), pl(`Over to tower, ${frequencyWords(f.towerFreq)}`)], 5);
         }
-        if (freq === 'norcal') {
-          return ex([ctl('approach', sentence(cs, `cleared I L S runway ${rwy} approach`, `contact ${fac.tower}, ${frequencyWords(fac.towerFreq)}`)), pilotLine(sentence(`Cleared I L S ${rwy}, over to tower`, cs), key)], 5);
-        }
-        return null;
+        if (!rwy) return null;
+        return ex([ctl('tower', sentence(cs, `runway ${rwy}`, 'cleared to land')), pl(`Cleared to land ${rwy}`)], 5);
+      case 'rollout': {
+        const side = pick(['left', 'right']);
+        return ex([ctl('tower', sentence(cs, `turn ${side} next taxiway`, `contact ground, ${frequencyWords(f.groundFreq)}`)), pl(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)], 5);
+      }
+      case 'taxi': {
+        if (!rwy) return ex([ctl('ground', sentence(cs, 'taxi to the ramp via Alpha')), pl('To the ramp via Alpha')], 5);
+        return ex([ctl('ground', sentence(cs, `runway ${rwy}`, 'taxi via Alpha, Charlie')), pl(`Runway ${rwy} via Alpha, Charlie`)], 5);
+      }
+      case 'lineup':
+        if (!rwy) return null;
+        return ex([ctl('tower', sentence(cs, `runway ${rwy}`, 'line up and wait')), pl(`Line up and wait ${rwy}`)], 5);
+      case 'hold':
+        if (!rwy) return null;
+        return ex([ctl('tower', sentence(cs, `hold short runway ${rwy}`, 'traffic on final')), pl(`Holding short ${rwy}`)], 5);
       case 'takeoff':
-        if (freq !== 'tower') return null;
-        return ex([ctl('tower', sentence(cs, `runway ${rwy}`, windWords(st.wind), 'cleared for takeoff')), pilotLine(sentence(`Cleared for takeoff ${rwy}`, cs), key)], 5);
-      case 'landingRoll':
-        if (freq !== 'tower') return null;
-        return ex([ctl('tower', sentence(cs, `turn ${pick(['left', 'right'])} at the next taxiway`, `contact ground point ${digits(String(Math.round((fac.groundFreq % 1) * 100)).replace(/ zero$/, ''))}`)), pilotLine(sentence('Next taxiway, ground', cs), key)], 5);
-      case 'departure':
-        if (freq === 'tower') return ex([ctl('tower', sentence(cs, `contact ${NORCAL.departure}`, 'good day')), pilotLine(sentence('Over to departure', cs, 'good day'), key)], 5);
-        return ex([ctl('departure', sentence(cs, `${NORCAL.departure}, radar contact`, `climb and maintain ${altitudeWords(10000)}`)), pilotLine(sentence(`Climb and maintain ${altitudeWords(10000)}`, cs), key)], 5);
-      case 'climbing': {
-        if (freq !== 'norcal') return null;
-        const alt = Math.ceil((a.y / FT + 3000) / 1000) * 1000;
-        return ex([ctl('departure', sentence(cs, `climb and maintain ${altitudeWords(alt)}`)), pilotLine(sentence(`Up to ${altitudeWords(alt)}`, cs), key)], 5);
+        if (!rwy) return null;
+        return ex([ctl('tower', sentence(cs, `runway ${rwy}`, windWords(st.wind), 'cleared for takeoff')), pl(`Cleared for takeoff ${rwy}`)], 5);
+      case 'climb':
+        return ex([ctl('tower', sentence(cs, `contact ${NORCAL.departure}`, 'good day')), pl('Over to departure, good day')], 5);
+      case 'departure': {
+        const alt = a.type === 'ga' ? 3500 : 10000;
+        return ex([ctl('departure', sentence(cs, `${NORCAL.departure}, radar contact`, `climb and maintain ${altitudeWords(alt)}`)), pl(`Climb and maintain ${altitudeWords(alt)}`)], 5);
       }
-      case 'descending': {
-        if (freq !== 'norcal') return null;
-        const alt = Math.max(3000, Math.floor((a.y / FT - 2000) / 1000) * 1000);
-        return ex([ctl('approach', sentence(cs, `descend and maintain ${altitudeWords(alt)}`)), pilotLine(sentence(`Down to ${altitudeWords(alt)}`, cs), key)], 5);
+      case 'goaround':
+        // the pilot calls first, the tower answers
+        return ex([pl('Going around'), ctl('tower', sentence(cs, 'roger, fly runway heading', `climb and maintain ${altitudeWords(3000)}`))], 6);
+      case 'tour': {
+        if (/heli/i.test(a.type ?? '')) {
+          return ex([ctl('approach', sentence(cs, 'proceed along the shoreline', `remain at or below ${altitudeWords(1000)}`, 'report Alcatraz')), pl('Shoreline, at or below one thousand, wilco')], 5);
+        }
+        return ex([ctl('approach', sentence(cs, 'cleared through the Bravo airspace', `maintain VFR at or below ${altitudeWords(2500)}`)), pl(`Through the Bravo, at or below ${altitudeWords(2500)}`)], 5);
       }
-      case 'cruise': {
-        if (freq !== 'norcal') return null;
-        const hdg = Math.round(((a.heading ?? 0) + pick([-20, -10, 10, 20])) / 10) * 10;
-        return ex([ctl('approach', sentence(cs, `turn ${hdg > (a.heading ?? 0) ? 'right' : 'left'} heading ${headingWords(hdg)}`, 'vectors for spacing')), pilotLine(sentence(`Heading ${headingWords(hdg)}`, cs), key)], 5);
-      }
-      case 'taxi':
-        if (freq !== 'tower' && freq !== 'ground') return null;
-        return ex([ctl('ground', sentence(cs, `${fac.ground}, runway ${rwy}`, 'taxi via Alpha')), pilotLine(sentence(`Runway ${rwy} via Alpha`, cs), key)], 5);
       default:
         return null;
     }
   }
 
+  /** The frequency the player is tuned to: 'ground' | 'tower' | 'norcal' (+ airport). */
+  function playerFreq(p) {
+    let ap = 'SFO';
+    let d = Infinity;
+    for (const [k, r] of Object.entries(AIRPORT_REF)) {
+      const dk = Math.hypot(p.x - r.x, p.z - r.z);
+      if (dk < d) {
+        d = dk;
+        ap = k;
+      }
+    }
+    if (p.onGround && st.phase === 'taxi') return { freq: 'ground', airport: ap };
+    if ((p.onGround && d < 5 * NM) || (!st.handedOff && d < 8 * NM && p.aglFt < 3000) || (st.clearedToLand && p.aglFt < 3000)) return { freq: 'tower', airport: ap };
+    return { freq: 'norcal', airport: ap };
+  }
+
   /**
    * @param {{x:number, z:number, altFt:number, aglFt:number, vsFpm:number, iasKt:number, gsKt:number,
-   *          heading:number, track:number, onGround:boolean, crashed:boolean, groundType?:string}} p player
-   * @param {{x:number,y:number,z:number,heading:number,type?:string,callsign?:string}[]} traffic AI aircraft
+   *          heading:number, track:number, onGround:boolean, crashed:boolean, gearDown?:boolean, groundType?:string}} p player
+   * @param {{x:number,y:number,z:number,heading:number,type?:string,callsign?:string,airline?:string,phase?:string,runway?:string,vs?:number}[]} traffic
    * @param {number} dt
    * @param {{visible?: (a) => boolean, busy?: boolean}} [opts]
    * @returns {{kind:string, priority:number, lines:{role:string, text:string, voiceKey:string}[]}[]}
@@ -347,57 +496,73 @@ export function createAtc({ seed = 4242 } = {}) {
       return out;
     }
     if (st.initDue != null) return out;
+    const pf = playerFreq(p);
+    st.freq = pf.freq;
 
-    // take-off → hand-off to departure → radar contact
-    if (st.wasOnGround && !p.onGround && p.aglFt > 30) {
+    // take-off → hand-off to departure → radar contact. Lift-off counts once the aircraft is 30 ft
+    // up after having been on the ground (the AGL grows over several frames after the wheels leave).
+    if (p.onGround) st.groundRoll = true;
+    if (st.groundRoll && !p.onGround && p.aglFt > 30) {
+      st.groundRoll = false;
       st.airborneAt = st.t;
       st.landedAt = null;
       st.taxiGiven = false;
       st.clearedToLand = false;
+      st.phase = 'airborne';
     }
-    if (p.onGround && !st.wasOnGround) st.landedAt = st.t;
+    if (p.onGround && !st.wasOnGround) {
+      st.landedAt = st.t;
+      st.phase = 'landed';
+    }
     st.wasOnGround = p.onGround;
     if (st.airborneAt != null && !st.handedOff && !p.onGround && (p.aglFt > 800 || (st.t - st.airborneAt > 30 && p.aglFt > 300))) {
       st.handedOff = true;
       st.departureAt = st.t;
-      const fac = airportOf(st.runway);
       say(ex([ctl('tower', sentence(csShort(), `contact ${NORCAL.departure}, ${frequencyWords(NORCAL.depFreq)}`, 'good day')), pilotLine(sentence(`Over to departure, ${st.cs.pilot}`, 'good day'), 'player')]));
-      void fac;
       return out;
     }
     if (st.departureAt != null && st.t - st.departureAt > 9 && !p.onGround) {
       st.departureAt = null;
       const alt = st.type === 'turbofan' ? 10000 : st.type === 'fighter' ? 15000 : 3500;
       const instr = st.type === 'piston' ? `climb and maintain VFR at or below ${altitudeWords(alt)}` : `climb and maintain ${altitudeWords(alt)}`;
-      say(ex([ctl('departure', sentence(st.cs.spoken, `${NORCAL.departure}, radar contact`, instr)), pilotLine(sentence(st.type === 'piston' ? `At or below ${altitudeWords(alt)}` : `Climb and maintain ${altitudeWords(alt)}`, st.cs.pilot), 'player')]));
+      say(ex([ctl('departure', sentence(st.cs.spoken, `${NORCAL.departure}, radar contact`, instr)), me(st.type === 'piston' ? `At or below ${altitudeWords(alt)}` : `Climb and maintain ${altitudeWords(alt)}`)]));
       return out;
+    }
+    // taxied out from the gate and lined up: tower clears the take-off
+    if (st.phase === 'taxi' && !st.takeoffCleared && st.t - st.lastPlayerMsg > 6) {
+      const rw = linedUp(p);
+      if (rw) {
+        say(takeoffClearance(rw));
+        return out;
+      }
     }
     // landing clearance when the player sets up on a final by themselves
     if (!p.onGround && !st.clearedToLand && st.t - st.lastPlayerMsg > 8) {
       const fin = nearestFinal(p);
       if (fin && (p.vsFpm < -200 || p.gearDown)) {
         st.clearedToLand = true;
+        st.phase = 'landing';
         st.runway = fin.rw;
-        const fac = airportOf(fin.rw);
         const rwy = runwayWords(fin.rw.id);
-        say(ex([ctl('tower', sentence(csShort(), fac.tower, `runway ${rwy}`, 'cleared to land', windWords(st.wind))), pilotLine(sentence(`Cleared to land ${rwy}`, st.cs.pilot), 'player')]));
+        const contact = st.handedOff ? `${airportOf(fin.rw).tower}` : null;
+        say(ex([ctl('tower', sentence(csShort(), contact, `runway ${rwy}`, 'cleared to land', windWords(st.wind))), me(`Cleared to land ${rwy}`)]));
         return out;
       }
     }
     // after landing: exit + contact ground
     if (p.onGround && st.landedAt != null && !st.taxiGiven && st.t - st.landedAt > 2 && p.gsKt < 70 && /runway/.test(p.groundType ?? 'runway')) {
       st.taxiGiven = true;
-      const fac = airportOf(st.runway);
       const side = pick(['left', 'right']);
-      say(ex([ctl('tower', sentence(csShort(), `turn ${side} at the next taxiway`, `contact ground, ${frequencyWords(fac.groundFreq)}`)), pilotLine(sentence(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`, st.cs.pilot), 'player')]));
+      say(ex([ctl('tower', sentence(csShort(), `turn ${side} next taxiway`, `contact ground, ${frequencyWords(airportOf(st.runway).groundFreq)}`)), me(`${side === 'left' ? 'Left' : 'Right'} next taxiway, over to ground`)]));
       return out;
     }
     if (opts.busy) return out;
 
-    // traffic advisories for the player
-    if (!p.onGround && st.t >= st.nextTraffic && st.t - st.lastPlayerMsg > 10) {
+    // traffic advisories for the player (airborne, nearby, similar altitude)
+    if (!p.onGround && p.aglFt > 500 && st.t >= st.nextTraffic && st.t - st.lastPlayerMsg > 10) {
       for (const a of traffic ?? []) {
         const id = a.callsign ?? a.id;
+        if (a.onGround) continue;
         const dx = a.x - p.x;
         const dz = a.z - p.z;
         const dist = Math.hypot(dx, dz);
@@ -408,10 +573,10 @@ export function createAtc({ seed = 4242 } = {}) {
         const alt = Math.round(a.y / FT / 100) * 100;
         st.trafficSaid.set(id, st.t);
         st.nextTraffic = st.t + 60 + rand() * 30;
-        const facRole = p.aglFt < 2500 && Math.hypot(p.x, p.z) < 8 * NM ? 'tower' : 'approach';
+        const role = pf.freq === 'tower' ? 'tower' : 'approach';
         say(ex([
-          ctl(facRole, sentence(csShort(), `traffic, ${clock === 1 ? 'one' : clockWords(clock)} o'clock, ${milesWords(dist / NM)}, ${directionWords(a.heading ?? 0)}, ${typeWords(a.type)}, ${altitudeWords(alt)}`)),
-          pilotLine(sentence(rand() < 0.5 ? 'Looking for the traffic' : 'Traffic in sight', st.cs.pilot), 'player'),
+          ctl(role, sentence(csShort(), `traffic, ${CLOCK[clock]} o'clock, ${milesWords(dist / NM)}, ${directionWords(a.heading ?? 0)}, ${typeWords(a.type)}, ${altitudeWords(alt)}`)),
+          me(rand() < 0.5 ? 'Looking for the traffic' : 'Traffic in sight'),
         ], 8, 'traffic'));
         return out;
       }
@@ -420,20 +585,16 @@ export function createAtc({ seed = 4242 } = {}) {
     // background chatter about visible AI traffic, on the frequency the player is on
     if (st.t >= st.nextChatter && st.t - st.lastPlayerMsg > 8) {
       st.nextChatter = st.t + 22 + rand() * 26;
-      const nearSfo = Math.hypot(p.x, p.z) < 10 * NM && p.altFt < 4000;
-      const oak = latLonToLocal(37.7213, -122.2208);
-      const nearOak = Math.hypot(p.x - oak.x, p.z - oak.z) < 6 * NM && p.altFt < 3000;
-      const freq = p.onGround && !st.handedOff ? 'tower' : nearSfo || nearOak ? 'tower' : 'norcal';
       const cands = [];
       for (const a of traffic ?? []) {
         const id = a.callsign ?? a.id;
         if (id == null) continue;
         if (opts.visible && !opts.visible(a)) continue;
-        if (st.t - (st.chatterSaid.get(id) ?? -1e9) < 120) continue;
-        const tr = st.tracks.get(id);
-        const cls = classifyTraffic({ ...a, vy: tr?.vy ?? 0, recentlyAirborne: tr && st.t - tr.airborneSeen < 60 }, st.runways);
-        if (freq === 'tower' && cls.runway && airportOf(cls.runway) !== (nearOak ? FACILITIES.OAK : FACILITIES.SFO) && cls.phase !== 'final') continue;
-        const e = chatterFor(a, cls, freq);
+        if (st.t - (st.chatterSaid.get(id) ?? -1e9) < 150) continue;
+        const cls = trafficPhase(a);
+        // tower/ground chatter only for the airport the player is at
+        if (pf.freq !== 'norcal' && (cls.runway?.airport ?? airportOfTraffic(a)) !== pf.airport) continue;
+        const e = chatterFor(a, cls, pf.freq);
         if (e) cands.push({ e, id, d: Math.hypot(a.x - p.x, a.z - p.z) });
       }
       if (cands.length) {
@@ -446,11 +607,9 @@ export function createAtc({ seed = 4242 } = {}) {
     return out;
   }
 
-  return { update, reset, state: st };
+  return { update, reset, state: st, chatterFor, trafficPhase, playerFreq };
 }
 
-function clockWords(c) {
-  return ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][c];
-}
+const CLOCK = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
 export { KT };

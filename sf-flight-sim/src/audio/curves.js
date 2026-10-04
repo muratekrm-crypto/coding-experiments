@@ -34,7 +34,7 @@ export const JET_PROFILES = Object.freeze({
     buzzsawFull: 0.92,
     n2ToneHz: 6200, // core whine at 100 % N2
     engines: 2,
-    detune: 1.0035, // the two engines never run at exactly the same N1 → slow beating
+    beatHz: 0.6, // the two engines never run at exactly the same N1 → slow beating of the fan tones
     afterburner: false,
   }),
   // F404-GE-402: small 3-stage fan, high shaft speed; harsher, hissier, with afterburner.
@@ -45,7 +45,7 @@ export const JET_PROFILES = Object.freeze({
     buzzsawFull: 0.97,
     n2ToneHz: 7400,
     engines: 2,
-    detune: 1.006,
+    beatHz: 1.1,
     afterburner: true,
   }),
 });
@@ -85,7 +85,7 @@ export function pistonLevels(rpm, power) {
   const r = clamp(rpm, 0, 1.15);
   return {
     running,
-    body: running * (0.42 + 0.38 * r + 0.35 * Math.pow(p, 0.8)),
+    body: running * (0.22 + 0.45 * r + 0.4 * Math.pow(p, 0.8)),
     rasp: running * (0.08 + 0.5 * Math.pow(p, 1.1) * (0.4 + 0.6 * r)),
     prop: running * (0.05 + 0.55 * Math.pow(r, 2.6)),
     chop: running * (0.06 + 0.32 * Math.pow(r, 1.8)),
@@ -110,8 +110,9 @@ export function jetLevels(n1, thrustNorm, ab, profile) {
   return {
     running,
     fan: running * (0.08 + 0.32 * smoothstep(0.15, 0.75, r)) * (profile.afterburner ? 0.55 : 1),
-    buzz: running * buzzsawAmount(r, profile) * 0.55,
-    whine: running * (0.05 + 0.05 * smoothstep(0.2, 0.7, r)),
+    // MPT lines comparable to the blade-pass tone in the forward arc (CFM56 take-off spectra)
+    buzz: running * buzzsawAmount(r, profile) * (profile.afterburner ? 1.2 : 2.2),
+    whine: running * (0.07 + 0.06 * smoothstep(0.2, 0.7, r)),
     roar: running * (0.05 + 0.75 * Math.pow(power, 1.6)),
     roarCutoff: 260 + 2600 * Math.pow(Math.min(power, 1.2), 1.2) + 1200 * abA,
     hiss: running * (0.02 + 0.2 * Math.pow(r, 2.2)) * (profile.afterburner ? 1.6 : 1),
@@ -136,13 +137,14 @@ export function windCenterHz(airspeed) {
 
 /**
  * Buffet amount 0..1 from angle of attack relative to the buffet onset, plus the warning flags.
- * qNorm scales it with dynamic pressure (no buffet at 0 kt).
+ * qStall = dynamic pressure relative to the one at the aircraft's stall speed ((IAS/Vs)²): full
+ * buffet at (and above) the stall speed, fading out towards 0 kt.
  */
-export function buffetAmount(aoa, onsetDeg, stallWarning, stall, qNorm) {
+export function buffetAmount(aoa, onsetDeg, stallWarning, stall, qStall) {
   let b = smoothstep(onsetDeg - 2, onsetDeg + 5, Math.abs(aoa));
-  if (stallWarning) b = Math.max(b, 0.35);
+  if (stallWarning) b = Math.max(b, 0.3);
   if (stall) b = Math.max(b, 0.9);
-  return b * clamp(qNorm * 1.5, 0, 1);
+  return b * clamp(qStall * 1.2, 0, 1);
 }
 
 const GROUND_PROFILES = {
@@ -169,6 +171,7 @@ export function rollingLevels(groundSpeed, groundType) {
     rough: s * g.rough * (0.6 + 0.4 * clamp(v / 30)),
     water: s * g.water,
     joint: g.joint,
+    bumpy: g.rough >= 0.5, // unpaved: random bumps
   };
 }
 
@@ -180,7 +183,7 @@ export function touchdownIntensity(sink, groundSpeed) {
   const s = Math.max(0, sink);
   const speedF = smoothstep(5, 35, groundSpeed);
   return {
-    chirp: speedF * clamp(0.18 + 0.82 * smoothstep(0.1, 2.6, s)),
+    chirp: speedF * clamp(0.45 + 0.55 * smoothstep(0.1, 2.6, s)),
     thump: clamp(0.12 + 0.88 * smoothstep(0.2, 3.2, s)),
     rattle: smoothstep(2.2, 4.5, s),
   };
@@ -205,7 +208,7 @@ export function airAbsorptionHz(d) {
  * Sound travel delay (s) with a soft cap: physical d/c up close (so the variable delay line
  * produces a real doppler shift), smoothly saturating at `cap` seconds far away.
  */
-export function travelDelay(d, cap = 2.5) {
+export function travelDelay(d, cap = 4) {
   const t = Math.max(0, d) / SPEED_OF_SOUND;
   return cap * Math.tanh(t / cap);
 }

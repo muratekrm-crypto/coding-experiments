@@ -48,8 +48,8 @@ const C172 = {
   engineSpec: {
     type: 'piston',
     power: 134000, // W (180 hp)
-    staticThrust: 2400, // N at full power, standstill (fixed-pitch prop)
-    thrustSlope: 17.4, // N per m/s of airspeed (fixed-pitch prop thrust lapse)
+    staticThrust: 2650, // N at full power, standstill (fixed-pitch prop)
+    thrustSlope: 19.5, // N per m/s of airspeed (fixed-pitch prop thrust lapse)
     idlePower: 0.04,
     windmillDrag: 0.2, // N/(m/s)² of windmilling-prop drag at idle
     rpmMax: 2700,
@@ -57,8 +57,9 @@ const C172 = {
     rpmStatic: 0.89, // full throttle, standstill (≈2400 rpm)
     spoolUp: 0.35, // s
     spoolDown: 0.5,
-    pFactor: 0.12, // m: left-yawing moment arm of the thrust (P-factor + slipstream)
-    torqueRoll: 0.04, // m: left-rolling torque reaction arm
+    pFactor: 0.12, // m: left-yawing moment arm of the thrust (P-factor + slipstream) at standstill
+    torqueRoll: 0.04, // m: left-rolling torque reaction arm at standstill
+    rigSpeed: 56, // m/s (TAS) where fin offset + aileron rigging cancel them (≈ 110 kt cruise)
     thrustOffsetY: 0,
   },
   aero: {
@@ -97,7 +98,7 @@ const C172 = {
     Cnda: -0.008,
     Cndr: 0.022,
     wingY: 0.9, // wing height above the CG (high wing) for ground effect
-    groundEffectLift: 0.10,
+    groundEffectLift: 0.25, // lift gain at the ground (× (1 − φ), McCormick φ): the float in the flare
     flaps: {
       dCL0: [0, 0.38, 0.62, 0.78],
       dCLmax: [0, 0.44, 0.67, 0.79],
@@ -115,6 +116,8 @@ const C172 = {
     kTheta: 1.2,
     kPhi: 1.4,
     maxBank: 60,
+    maxPitch: 25, // deg nose-up attitude limit with the assist on
+    maxPitchDown: 30,
     alphaMargin: 2.5, // deg below the stall AoA where the assist stops pulling
     nMax: 3.8,
     nMin: -1.5,
@@ -161,6 +164,7 @@ const C172 = {
     { x: 5.0, y: 0.9, z: 0.2, r: 0.6 },
   ],
   takeoffTrim: 0.12,
+  spawnSpeeds: { cruise: 100 }, // kt IAS for generic 'cruise' air spawns
 };
 
 const B737 = {
@@ -168,12 +172,12 @@ const B737 = {
   name: 'Boeing 737-800',
   shortName: 'B737',
   description: {
-    tr: 'Kısa-orta menzilin iş atı: 2 × 121 kN CFM56 turbofan, 65 tonluk kalkış ağırlığı, 0–40° flaplar ve hava freni. Ağır, kararlı ve gerçekçi motor gecikmesiyle.',
-    en: 'The short/medium-haul workhorse: 2 × 121 kN CFM56 turbofans, 65 t take-off weight, flaps 0–40 and speedbrakes. Heavy, stable, with realistic engine spool lag.',
+    tr: 'Kısa-orta menzilin iş atı: 2 × 121 kN CFM56 turbofan, 68 tonluk kalkış ağırlığı, 0–40° flaplar ve hava freni. Ağır, kararlı ve gerçekçi motor gecikmesiyle.',
+    en: 'The short/medium-haul workhorse: 2 × 121 kN CFM56 turbofans, 68 t take-off weight, flaps 0–40 and speedbrakes. Heavy, stable, with realistic engine spool lag.',
   },
   engine: 'jet',
   engineCount: 2,
-  mass: 65000,
+  mass: 68000, // kg: typical domestic take-off weight (MTOW 79 t)
   wingArea: 124.6,
   wingspan: 35.8,
   chord: 4.17,
@@ -182,7 +186,8 @@ const B737 = {
   inertia: { roll: 2.6e6, pitch: 4.2e6, yaw: 6.4e6 },
   gearHeight: 2.9,
   cockpitEye: [-0.53, 1.5, -16.0], // captain's seat
-  vSpeeds: { vr: 147, v2: 152, vref: 141, vfe: 162, vne: 340, mmo: 0.82, stall: 114, stallClean: 152, cruise: 280 },
+  // Vref = flaps-40 reference (1.23 × Vs); stall speeds = 1 g at 68 t (flaps 40 / clean)
+  vSpeeds: { vr: 150, v2: 156, vref: 144, vfe: 162, vne: 340, mmo: 0.82, stall: 117, stallClean: 155, cruise: 280 },
   flapDetents: [0, 1, 5, 15, 30, 40],
   flapLabels: ['UP', '1', '5', '15', '30', '40'],
   flapRate: 3,
@@ -194,10 +199,14 @@ const B737 = {
   engineSpec: {
     type: 'jet',
     thrust: 121000, // N per engine (CFM56-7B27)
-    idleN1: 0.2,
+    idleN1: 0.2, // ground idle
+    flightIdleN1: 0.26,
+    approachIdleN1: 0.32, // flaps or gear out: quick spool-up for a go-around
     idleThrust: 0.03,
-    spoolTauLo: 2.6, // s, near idle (slow)
-    spoolTauHi: 0.9, // s, near max
+    spoolTau: 0.5, // s, first-order response to small lever changes
+    spoolRateLo: 0.06, // N1/s max acceleration at idle …
+    spoolRateHi: 0.5, // … and near full power: idle → take-off thrust ≈ 5 s
+    spoolDownRate: 0.3, // N1/s max deceleration
     bypass: 'high',
     thrustOffsetY: -1.3, // under-wing engines: power adds nose-up pitch
   },
@@ -217,7 +226,7 @@ const B737 = {
     CD0: 0.020,
     e: 0.80,
     CDbeta: 0.4,
-    CDgear: 0.018,
+    CDgear: 0.022,
     CDspeedbrake: 0.040,
     groundSpoilerCL: -0.55,
     mcrit: 0.74,
@@ -238,24 +247,26 @@ const B737 = {
     Cnda: -0.005,
     Cndr: 0.075,
     wingY: -0.6,
-    groundEffectLift: 0.10,
+    groundEffectLift: 0.25,
     flaps: {
       dCL0: [0, 0.10, 0.25, 0.42, 0.62, 0.75],
       dCLmax: [0, 0.25, 0.44, 0.65, 0.93, 1.05],
-      dCD0: [0, 0.002, 0.008, 0.020, 0.045, 0.068],
+      dCD0: [0, 0.003, 0.010, 0.025, 0.060, 0.090], // landing config L/D ≈ 7.5: N1 ≈ 55 % on a 3° approach
       dCm: [0, -0.005, -0.015, -0.03, -0.05, -0.06],
     },
   },
   surfaces: { elevatorRate: 2, aileronRate: 2.5, rudderRate: 1.5, trimRate: 0.08, speedbrakeRate: 1.2 },
   assist: {
-    qMax: 5,
+    qMax: 10, // °/s at full stick (load-factor limited above ~170 kt): a crisp flare
     pMax: 22,
-    tauQ: 0.45,
+    tauQ: 0.3,
     tauI: 1.8,
     tauP: 0.45,
     kTheta: 0.9,
     kPhi: 1.0,
     maxBank: 45,
+    maxPitch: 25,
+    maxPitchDown: 20,
     alphaMargin: 2.0,
     nMax: 2.5,
     nMin: -1.0,
@@ -308,6 +319,7 @@ const B737 = {
     { x: 16.5, y: 0.6, z: 4.5, r: 1.2 },
   ],
   takeoffTrim: 0.22,
+  spawnSpeeds: { cruise: 220 },
 };
 
 const FA18 = {
@@ -346,9 +358,11 @@ const FA18 = {
     afterburner: true,
     abThreshold: 0.95, // throttle above this lights the afterburner
     idleN1: 0.2,
-    idleThrust: 0.035,
-    spoolTauLo: 1.5,
-    spoolTauHi: 0.45,
+    idleThrust: 0.022, // ≈ 2 kN total: no creep on the brakes-off rolling resistance
+    spoolTau: 0.35,
+    spoolRateLo: 0.12, // low-bypass F404: idle → MIL ≈ 3 s
+    spoolRateHi: 0.9,
+    spoolDownRate: 0.5,
     bypass: 'low',
     thrustOffsetY: 0,
   },
@@ -389,7 +403,7 @@ const FA18 = {
     Cnda: -0.003,
     Cndr: 0.045,
     wingY: 0,
-    groundEffectLift: 0.08,
+    groundEffectLift: 0.12, // low aspect ratio: little float
     flaps: {
       dCL0: [0, 0.45, 0.80],
       dCLmax: [0, 0.25, 0.41],
@@ -453,6 +467,7 @@ const FA18 = {
     { x: 5.6, y: 0, z: 2.2, r: 0.8 },
   ],
   takeoffTrim: 0.1,
+  spawnSpeeds: { cruise: 300 },
 };
 
 /**

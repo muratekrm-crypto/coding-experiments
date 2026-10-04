@@ -79,8 +79,8 @@ export function altitudeWords(ft) {
   const th = Math.floor(a / 1000);
   const hu = Math.round((a % 1000) / 100);
   const parts = [];
-  if (th > 0) parts.push(`${th >= 10 ? digits(String(th)) : ONES[th]} thousand`);
-  if (hu > 0) parts.push(`${ONES[hu]} hundred`);
+  if (th > 0) parts.push(`${digits(String(th))} thousand`); // 9 → "niner", 10 → "one zero"
+  if (hu > 0) parts.push(`${DIGIT[hu]} hundred`);
   return parts.join(' ') || 'zero';
 }
 
@@ -132,43 +132,61 @@ export function phonetic(str) {
 }
 
 /**
- * Fictional airlines only (realism rule: no real airline names). ICAO-style codes map to the
- * spoken telephony so codes coming from the ambient system are pronounced properly.
+ * Fictional airlines only (realism rule: no real airline names). ICAO-style codes → spoken
+ * telephony. Includes the codes the ambient traffic system uses (src/ambient/airTraffic.js) plus
+ * the player's airline (PSD "Presidio"), which no AI flight uses.
  */
 export const FICTIONAL_AIRLINES = Object.freeze({
-  BYL: 'Bayline',
   GGA: 'Golden Gate',
-  PCX: 'Pacific Crest',
+  PCR: 'Pacific Crest',
+  BYL: 'Bayline',
+  SRA: 'Sierra',
   FGL: 'Fogline',
+  CSD: 'Cascadia',
+  TPA: 'Transpac',
+  AUP: 'Aurora',
+  RWX: 'Redwood',
+  CCN: 'Coastal',
+  PSD: 'Presidio',
   SQX: 'Sequoia',
   CBL: 'Cable Car',
-  TLX: 'Tule Air',
   MRN: 'Marin Air',
-  SUN: 'Sunstate',
   NBX: 'North Bay',
-  CPX: 'Coastal Express',
-  REX: 'Redwood Express',
 });
 
+/** Telephony from an airline NAME when its code is unknown: "Redwood Express" → "Redwood". */
+export function telephonyFromName(name) {
+  const w = String(name ?? '')
+    .replace(/\b(airways|airlines|air lines|airline|aviation|express|connect|air)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return w || null;
+}
+
 /**
- * Spoken form of a callsign. Handles "Bayline 417", "BYL417", "N738SF", "Pacific Crest 1265",
- * "Talon 11". Letters-only words stay as words; 3-letter codes use FICTIONAL_AIRLINES or are
- * spelled phonetically; trailing numbers use the group form.
+ * Spoken form of a callsign. Handles "BYL417", "Bayline 417", "N738SF", "Talon 11".
+ * opts.airline (name) is used when the 3-letter code is unknown; opts.type 'ga' | 'heli' turns
+ * an N-number into "Cessna …" / "Helicopter …" the way controllers address them.
+ * @param {string} cs
+ * @param {{airline?: string, type?: string}} [opts]
  */
-export function callsignWords(cs) {
+export function callsignWords(cs, { airline, type } = {}) {
   const s = String(cs ?? '').trim();
   if (!s) return 'traffic';
   // US civil registration: N + digits + optional letters
   const n = s.match(/^N(\d{1,5})([A-Z]{0,2})$/i);
-  if (n) return `November ${digits(n[1])}${n[2] ? ` ${phonetic(n[2])}` : ''}`;
+  if (n) {
+    const prefix = /heli|copter/i.test(type ?? '') ? 'Helicopter' : /^ga$|cessna|prop/i.test(type ?? '') ? 'Cessna' : 'November';
+    return `${prefix} ${digits(n[1])}${n[2] ? ` ${phonetic(n[2])}` : ''}`;
+  }
   const code = s.match(/^([A-Z]{3})\s*(\d{1,4}[A-Z]?)$/);
   if (code) {
-    const name = FICTIONAL_AIRLINES[code[1]] ?? phonetic(code[1]);
+    const name = FICTIONAL_AIRLINES[code[1]] ?? telephonyFromName(airline) ?? phonetic(code[1]);
     return `${name} ${flightNumberWords(code[2])}`;
   }
   const words = s.split(/\s+/).map((w) => {
     if (/^\d+[A-Z]?$/i.test(w)) return flightNumberWords(w);
-    if (/^[A-Z]{2,3}$/.test(w) && FICTIONAL_AIRLINES[w]) return FICTIONAL_AIRLINES[w];
+    if (/^[A-Z]{3}$/.test(w) && FICTIONAL_AIRLINES[w]) return FICTIONAL_AIRLINES[w];
     return w;
   });
   return words.join(' ');

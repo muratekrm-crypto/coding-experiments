@@ -87,6 +87,16 @@ export class PistonVoice extends Voice {
     const bp = propBladePassHz(Math.max(0.05, f.rpm));
     this.prop = this.osc(bank.wave('prop', 40), bp, this.propLP);
     this.chopLfo = this.osc('sine', bp, this.chopDepth);
+    // slow random rpm wander (±0.3 %: mixture, gusts on the prop) — per-wake nodes, so sleep()
+    // drops their connections into this wake's sources
+    this.wanderRate = this.ac.createGain();
+    this.wanderHz = this.ac.createGain();
+    this.sources.push(this.wanderRate, this.wanderHz);
+    const lfo = this.loop(bank.lfo(), this.wanderRate, 0.22);
+    lfo.connect(this.wanderHz);
+    for (const src of [this.srcIdle, this.srcPow]) this.wanderRate.connect(src.playbackRate);
+    this.wanderHz.connect(this.prop.frequency);
+    this.wanderHz.connect(this.chopLfo.frequency);
   }
 
   level(f) {
@@ -111,6 +121,8 @@ export class PistonVoice extends Voice {
     this.set(this.raspDepth.gain, L.rasp, 0.06);
     this.set(this.mechDepth.gain, L.mech, 0.1);
     const bp = propBladePassHz(Math.max(0.05, f.rpm));
+    this.set(this.wanderRate.gain, 0.003 * (rpm / this.power.rpm), 0.2);
+    this.set(this.wanderHz.gain, 0.003 * bp, 0.2);
     this.set(this.prop.frequency, bp, fast);
     this.set(this.chopLfo.frequency, bp, fast);
     this.set(this.propLP.frequency, L.propCutoff, 0.08);

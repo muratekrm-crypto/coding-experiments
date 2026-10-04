@@ -354,24 +354,111 @@ export class Mesher {
     }
   }
 
+  /**
+   * Lofts a stack of closed rings (frame-local [[x, z], …], all the same length, CCW like prism())
+   * through heights ys. Smooth normals around the ring (flat between rings). capTop caps the last
+   * ring (ear clipping).
+   */
+  loft(rings, ys, { smooth = true, capTop = true, capBottom = false } = {}) {
+    const n = rings[0].length;
+    const nrm = (ring, i, slope) => {
+      const p = ring[(i + n - 1) % n], q = ring[(i + 1) % n];
+      const tx = q[0] - p[0], tz = q[1] - p[1];
+      const l = Math.hypot(tx, tz) || 1;
+      // outward normal of a CCW (positive signed area) ring: (tz, -tx)
+      return [tz / l, slope, -tx / l];
+    };
+    for (let r = 0; r < rings.length - 1; r++) {
+      const A = ccwSame(rings[r], rings[0]), B = ccwSame(rings[r + 1], rings[0]);
+      const y0 = ys[r], y1 = ys[r + 1];
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const a = [A[i][0], y0, A[i][1]], b = [A[j][0], y0, A[j][1]];
+        const c = [B[j][0], y1, B[j][1]], d = [B[i][0], y1, B[i][1]];
+        if (!smooth) {
+          this.quad(a, d, c, b);
+          continue;
+        }
+        // slope term: how much the ring shrinks per metre of height
+        const ri = Math.hypot(A[i][0] - B[i][0], A[i][1] - B[i][1]) / Math.max(1e-3, y1 - y0);
+        const na = nrm(A, i, ri), nb = nrm(A, j, ri), nc = nrm(B, j, ri), nd = nrm(B, i, ri);
+        this.triN(a, d, c, na, nd, nc);
+        this.triN(a, c, b, na, nc, nb);
+      }
+    }
+    if (capTop) this.capEar(rings[rings.length - 1], ys[ys.length - 1], true);
+    if (capBottom) this.capEar(rings[0], ys[0], false);
+  }
+
   /** Builds a THREE.BufferGeometry (bounding sphere computed). */
   toGeometry(THREE) {
+    // Compact vertex format (29 bytes instead of 68): float32 position, int8 normal, uint16 linear
+    // colour, uint8 PBR (+ thin radius in metres, ≤ 1 m) and uint8 emissive (× EMIT_SCALE, decoded in
+    // the shader). All integer attributes are normalized.
+    const n = this.P.n / 3;
+    const N = new Int8Array(n * 3);
+    const C = new Uint16Array(n * 3);
+    const R = new Uint8Array(n * 4);
+    const E = new Uint8Array(n * 4);
+    const nn = this.N.a, cc = this.C.a, rr = this.R.a, ee = this.E.a;
+    for (let i = 0; i < n * 3; i++) {
+      N[i] = Math.max(-127, Math.min(127, Math.round(nn[i] * 127)));
+      C[i] = Math.max(0, Math.min(65535, Math.round(cc[i] * 65535)));
+    }
+    for (let i = 0; i < n * 4; i++) {
+      R[i] = Math.max(0, Math.min(255, Math.round(rr[i] * 255)));
+      E[i] = Math.max(0, Math.min(255, Math.round((ee[i] / EMIT_SCALE) * 255)));
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.P.view(), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(this.N.view(), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(this.C.view(), 3));
-    g.setAttribute('aPbr', new THREE.BufferAttribute(this.R.view(), 4));
-    g.setAttribute('aEmit', new THREE.BufferAttribute(this.E.view(), 4));
+    g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    g.setAttribute('aPbr', new THREE.BufferAttribute(R, 4, true));
+    g.setAttribute('aEmit', new THREE.BufferAttribute(E, 4, true));
     g.computeBoundingSphere();
     g.computeBoundingBox();
     return g;
   }
 }
 
+/** Emissive / window-mode attribute range (aEmit is stored as uint8 of value / EMIT_SCALE). */
+export const EMIT_SCALE = 4;
+
 const _a = [0, 0, 0];
 const _b = [0, 0, 0];
 const _c = [0, 0, 0];
 const _n = [0, 0, 0];
+
+/** Returns ring in the same orientation as ref (by signed area). */
+function ccwSame(ring, ref) {
+  return ringArea(ring) * ringArea(ref) >= 0 ? (ringArea(ref) >= 0 ? ring : ring.slice().reverse()) : ring.slice().reverse();
+}
+
+/** Rounded rectangle ring [[x, z], …] centred at (cx, cz), half sizes hx/hz, corner radius r, rotated by rot (rad). CCW (positive area). */
+export function roundedRect(cx, cz, hx, hz, r, segPerCorner = 6, rot = 0) {
+  r = Math.min(r, hx, hz);
+  const pts = [];
+  const corners = [[hx - r, hz - r, 0], [-hx + r, hz - r, Math.PI / 2], [-hx + r, -hz + r, Math.PI], [hx - r, -hz + r, 1.5 * Math.PI]];
+  for (const [ox, oz, a0] of corners) {
+    for (let k = 0; k <= segPerCorner; k++) {
+      const a = a0 + (k / segPerCorner) * (Math.PI / 2);
+      pts.push([ox + Math.cos(a) * r, oz + Math.sin(a) * r]);
+    }
+  }
+  const c = Math.cos(rot), s = Math.sin(rot);
+  const out = pts.map(([x, z]) => [cx + x * c - z * s, cz + x * s + z * c]);
+  return ringArea(out) >= 0 ? out : out.reverse();
+}
+
+/** Regular polygon / circle ring, CCW. */
+export function circleRing(cx, cz, r, n = 16, phase = 0) {
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    const a = phase + (k / n) * Math.PI * 2;
+    out.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]);
+  }
+  return ringArea(out) >= 0 ? out : out.reverse();
+}
 
 /** Signed area (x·z' − x'·z) of a ring [[x,z],…]. */
 export function ringArea(poly) {

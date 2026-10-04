@@ -227,6 +227,11 @@ def resample_grid(name, g, z, zfb):
     px_m = 156543.03392 * math.cos(math.radians(lat_c)) / 2 ** z
     ratio = g['spacing'] / px_m
     sigma = max(0.0, 0.3 * ratio) if ratio > 1.05 else 0.0
+    peaks = None
+    if ratio > 2.5:
+        # coarse grids: remember footprint maxima so small offshore islands (the Farallones) keep
+        # their height instead of being averaged into a 15 m pancake
+        peaks = ndimage.maximum_filter(src, size=int(math.ceil(ratio)) + 1, mode='nearest')
     if sigma > 0:
         src = ndimage.gaussian_filter(src.astype(np.float64), sigma, mode='nearest').astype(np.float32)
     gx, _ = lonlat_to_px(lon, np.full_like(lon, lat_c), z)
@@ -235,6 +240,12 @@ def resample_grid(name, g, z, zfb):
     cy = gy - 0.5 - py0
     CY, CX = np.meshgrid(cy, cx, indexing='ij')
     out = ndimage.map_coordinates(src, [CY, CX], order=1, mode='nearest').astype(np.float32)
+    if peaks is not None:
+        pk = ndimage.map_coordinates(peaks, [CY, CX], order=1, mode='nearest').astype(np.float32)
+        seaish = ndimage.uniform_filter((out < -3.0).astype(np.float32), 5, mode='nearest')
+        isle = (pk > 5.0) & (out < 0.6 * pk) & (seaish > 0.6)
+        out[isle] = np.maximum(out[isle], 0.8 * pk[isle])
+        print(f'  {isle.sum()} isolated island samples kept at their peak height')
     print(f'  range {out.min():.1f} .. {out.max():.1f} m (prefilter sigma {sigma:.2f} px, {ratio:.2f} src px/sample)')
     return out
 
@@ -287,6 +298,34 @@ def conform_coast(name, g, h, covers):
     out[water] = np.minimum(h[water], lo[water])
     out[land] = np.maximum(h[land], hi[land])
     print(f'  [{name}] coast conformance: {np.sum(water & (h > lo)):,} samples lowered, {np.sum(land & (h < hi)):,} lifted')
+    return out
+
+
+def conform_far(g, h):
+    """Beyond the land-cover rasters (FAR grid outside WORLD_BOUNDS): ESA WorldCover fractions from
+    build_far.py keep below-sea-level LAND dry (Sacramento–San Joaquin Delta islands, diked salt
+    ponds) and push low open water under the sea surface, so the env's y = 0 sea plane matches."""
+    f = CACHE.parent / 'far_water.npz'
+    if not f.exists():
+        print('  (no far_water.npz: run tools/terrain/build_far.py — far conformance skipped)')
+        return h
+    d = np.load(f)
+    if 'land' not in d.files or int(d['n']) != g['width'] or abs(float(d['half']) + g['minX']) > 1e-6:
+        print('  far_water.npz does not match the FAR grid: skipped')
+        return h
+    water = np.nan_to_num(d['water'], nan=0.0)
+    land = np.nan_to_num(d['land'], nan=0.0)
+    x = g['minX'] + (np.arange(g['width']) + 0.5) * g['spacing']
+    z = g['minZ'] + (np.arange(g['height']) + 0.5) * g['spacing']
+    X, Z = np.meshgrid(x, z)
+    wb = WORLD_BOUNDS
+    outside = (X < wb['minX']) | (X > wb['maxX']) | (Z < wb['minZ']) | (Z > wb['maxZ'])
+    dry = outside & (land > 0.55) & (water < 0.35) & (h < 0.6)
+    wet = outside & (water > 0.6) & (land < 0.3) & (h > -0.4) & (h < 4.0)
+    out = h.copy()
+    out[dry] = 0.6 + 0.8 * land[dry]
+    out[wet] = np.minimum(h[wet], -0.4 - 1.5 * (water[wet] - 0.6))
+    print(f'  [far] WorldCover conformance: {dry.sum():,} samples kept dry, {wet.sum():,} lowered')
     return out
 
 
@@ -425,6 +464,8 @@ def main():
             grids[name] = (g, conform_coast(name, g, h, covers))
     else:
         print('  (no landcover yet: coastline conformance skipped)')
+    g, h = grids['far']
+    grids['far'] = (g, conform_far(g, h))
 
     # sanity: each landmark sampled in the finest grid that contains it
     print('\nSanity checks:')
@@ -469,6 +510,10 @@ def main():
         grids=meta_grids,
         worldBounds=WORLD_BOUNDS,
         hiBounds=HI_BOUNDS,
+        **({'far': dict(file='terrain.far.jpg', bounds=dict(minX=-FAR_HALF, maxX=FAR_HALF, minZ=-FAR_HALF, maxZ=FAR_HALF),
+                        source='Sentinel-2 L2A TCI composite Aug-Oct 2025 (ESA Copernicus, via s3://sentinel-cogs), colour-matched to imagery-base.jpg',
+                        raster='row 0 = north, pixel centres at +0.5, sRGB')}
+           if (OUT / 'terrain.far.jpg').exists() else {}),
         built=time.strftime('%Y-%m-%d'),
     )
     (OUT / 'terrain.json').write_text(json.dumps(meta, indent=1))

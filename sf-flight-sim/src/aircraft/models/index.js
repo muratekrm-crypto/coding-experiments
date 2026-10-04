@@ -1,7 +1,10 @@
-// Model registry: buildModel(id, opts) -> model (see c172.js for the model object shape).
+// Model registry: buildModel(id, opts) -> model { group, body, info, lights, anchors, wheelContacts,
+// animate(vs, dt), setView(view), buildCockpit(opts), dispose() }.
 import * as c172 from './c172.js';
+import * as b737 from './b737.js';
+import * as fa18 from './fa18.js';
 
-const BUILDERS = { c172 };
+const BUILDERS = { c172, b737, fa18 };
 
 export const MODEL_IDS = Object.keys(BUILDERS);
 

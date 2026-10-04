@@ -3,19 +3,27 @@
  "attribution": "Contains modified Copernicus Sentinel data 2025",
  "source": "Sentinel-2 L2A (ESA Copernicus) via s3://sentinel-cogs (Element 84), MGRS 10SEG+10SEH, bands B04/B03/B02",
  "dates": [
-  "2025-08-18",
-  "2025-10-17",
-  "2025-08-21",
-  "2025-08-31",
-  "2025-09-20",
-  "2025-10-10",
-  "2025-10-20",
   "2025-08-06",
+  "2025-08-18",
+  "2025-08-21",
   "2025-08-26",
+  "2025-08-31",
   "2025-09-15",
-  "2025-10-05"
+  "2025-09-20",
+  "2025-10-05",
+  "2025-10-10",
+  "2025-10-17",
+  "2025-10-20"
  ],
- "method": "per-pixel cloud/fog/glint-rejecting robust composite of the dates, cubic reprojection onto the local grid, open-water clean-up, colour graded for a plane-window look",
+ "method": "per-pixel cloud/fog/glint-rejecting robust composite of the dates, cubic reprojection onto the local grid, open-water clean-up (boats/wakes/glint removed, distance-from-shore smoothing), colour graded for a plane-window look",
+ "bridgesRemoved": [
+  "Golden Gate Bridge",
+  "San Francisco-Oakland Bay Bridge",
+  "San Mateo-Hayward Bridge",
+  "Richmond-San Rafael Bridge",
+  "Dumbarton Bridge"
+ ],
+ "bridgesRemovedNote": "decks, towers and shadows of these bridges are painted out of the water (the 3D landmarks replace them); other bridges remain in the imagery",
  "convention": "row 0 = north edge (minZ), column 0 = west edge (minX), pixel centres at +0.5; u = (x-minX)/(maxX-minX), v = (z-minZ)/(maxZ-minZ)",
  "colorSpace": "srgb",
  "base": {

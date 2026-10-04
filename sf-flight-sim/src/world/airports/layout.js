@@ -267,7 +267,7 @@ export function buildLightLayout({ runways, airports, beacons = [], obstacleLigh
               L.add(p.x, y + 0.25, p.z, COLORS.strobe, { size: 0.35, intensity: 3.0, dir: { x: -end.dir.x, z: -end.dir.z }, beamDeg: 30, edgeDeg: 75, type: LIGHT.RABBIT, extra: phase, dayScale: 0.45, minPx: 1.8 });
             } else {
               const col = COLORS[s.color];
-              L.add(p.x, y, p.z, col, { size: 0.3, intensity: s.color === 'red' ? 1.0 : 1.3, dir: { x: -end.dir.x, z: -end.dir.z }, beamDeg: 25, edgeDeg: 65, dayScale: 0.18 });
+              L.add(p.x, y, p.z, col, { size: 0.3, intensity: s.color === 'red' ? 0.9 : 1.0, dir: { x: -end.dir.x, z: -end.dir.z }, beamDeg: 25, edgeDeg: 65, dayScale: 0.18 });
             }
           }
         }
@@ -283,9 +283,10 @@ export function buildLightLayout({ runways, airports, beacons = [], obstacleLigh
         papi.units.forEach((u) => {
           // each unit = 2 lamps side by side
           for (const o of [-0.45, 0.45]) {
-            const x = u.x + end.dir.z * o;
-            const z = u.z - end.dir.x * o;
-            L.add(x, u.y, z, COLORS.white, { size: 0.32, intensity: 1.8, dir: { x: -end.dir.x, z: -end.dir.z }, beamDeg: 10, edgeDeg: 25, type: LIGHT.PAPI, extra: u.angleDeg, dayScale: 0.85, minPx: 1.8 });
+            // lamps on the housing's front face (toward the approach)
+            const x = u.x + end.dir.z * o - end.dir.x * 0.62;
+            const z = u.z - end.dir.x * o - end.dir.z * 0.62;
+            L.add(x, u.y, z, COLORS.white, { size: 0.32, intensity: 3.2, dir: { x: -end.dir.x, z: -end.dir.z }, beamDeg: 10, edgeDeg: 25, type: LIGHT.PAPI, extra: u.angleDeg, dayScale: 1.0, minPx: 2.4 });
           }
         });
       }
@@ -319,8 +320,8 @@ export function buildLightLayout({ runways, airports, beacons = [], obstacleLigh
     n0 = L.count;
     for (const m of ap.masts ?? []) {
       if (m.kind !== 'flood') continue;
-      for (const [ox, oz] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) {
-        L.add(m.x + ox, elev + m.h, m.z + oz, COLORS.flood, { size: 0.5, intensity: 2.2, type: LIGHT.FLOOD, dayScale: 0.0, minPx: 1.6 });
+      for (const [ox, oz] of [[-0.9, 0], [0.9, 0]]) {
+        L.add(m.x + ox, elev + m.h - 0.3, m.z + oz, COLORS.flood, { size: 0.35, intensity: 0.9, type: LIGHT.FLOOD, dayScale: 0.0, minPx: 1.4 });
       }
     }
     tally('flood', n0);

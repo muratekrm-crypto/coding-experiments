@@ -77,6 +77,18 @@ export function normalizeGate(g, fallback) {
   return { x, z, clearance: Number.isFinite(clearance) && clearance > 15 ? clearance : fallback?.clearance ?? 60, passage, width: Number.isFinite(width) ? width : null };
 }
 
+/**
+ * Golden Gate mid-span gate from the landmarks refData export (GG_REF: real tower positions from
+ * Overture): centre between the towers, deck axis from GG_REF.heading, published 67 m clearance.
+ */
+export function gateFromGGRef(ref) {
+  const S = ref?.southTower;
+  const N = ref?.northTower;
+  if (!S || !N || !Number.isFinite(S.x) || !Number.isFinite(N.x)) return null;
+  const axisDeg = Number.isFinite(ref.heading) ? ref.heading : headingFromDir(N.x - S.x, N.z - S.z);
+  return { x: (S.x + N.x) / 2, z: (S.z + N.z) / 2, clearance: GOLDEN_GATE_FALLBACK.clearance, axisDeg, width: Math.hypot(N.x - S.x, N.z - S.z) };
+}
+
 /** Golden Gate gate from the landmarks system (flyUnder gate / refData) or the contract fallback. */
 export function resolveGoldenGate(env) {
   const L = env?.landmarks;
@@ -86,8 +98,13 @@ export function resolveGoldenGate(env) {
   if (Array.isArray(fu)) candidates.push(...fu.filter((g) => /golden/i.test(g?.id ?? g?.name?.en ?? g?.name ?? '')));
   else if (fu && typeof fu === 'object') candidates.push(fu.goldenGate, fu['golden-gate']);
   const lm = findLandmark(L, 'golden.?gate');
-  if (lm) candidates.push(lm.flyUnder, lm.gate);
-  candidates.push(env?.refData?.goldenGate?.flyUnder, env?.refData?.goldenGate, env?.refData?.GOLDEN_GATE);
+  if (lm) {
+    for (const g of [lm.flyUnder, lm.gate]) {
+      if (Array.isArray(g)) candidates.push(...g);
+      else candidates.push(g);
+    }
+  }
+  candidates.push(env?.refData?.goldenGate?.flyUnder, env?.refData?.goldenGate, gateFromGGRef(env?.refData?.GG_REF));
   for (const c of candidates) {
     const g = normalizeGate(c, { ...fb, passage: (fb.axisDeg + 90) % 360 });
     // sanity: must be near the real strait (guards against a different reference point)
@@ -103,7 +120,9 @@ export function resolveGoldenGate(env) {
 export function probeClearance(world, x, z, { r = 6, top = 110, step = 3 } = {}) {
   if (!world?.collide) return null;
   for (let y = 4; y <= top; y += step) {
-    if (world.collide(x, y, z, r)) return y - r;
+    // the probe sphere first touches the deck when y + r reaches the underside: return a
+    // conservative estimate of the underside height (within one step below it)
+    if (world.collide(x, y, z, r)) return y + r - step;
   }
   return null;
 }
@@ -177,6 +196,26 @@ export function makeCourseSafe(world, spawn, rings, { margin = 45, maxRaise = 24
   return adjust;
 }
 
+/**
+ * Raises individual rings (not the legs) until they clear obstacles/terrain by `margin`; rings with
+ * label 'gate' (fly-under rings) are left alone. Used where a leg legitimately passes under a deck.
+ */
+export function makeRingsSafe(world, rings, { margin = 40, maxRaise = 200, step = 15 } = {}) {
+  if (!world) return 0;
+  let adjust = 0;
+  for (const r of rings) {
+    if (r.label === 'gate') continue;
+    const blocked = () => world.collide?.(r.x, r.y, r.z, r.radius + margin) || r.y - r.radius < Math.max(world.heightAt?.(r.x, r.z) ?? 0, 0) + margin * 0.5;
+    let raised = 0;
+    while (raised < maxRaise && blocked()) {
+      r.y += step;
+      raised += step;
+      adjust++;
+    }
+  }
+  return adjust;
+}
+
 /** Points along a polyline [{x,y,z}…]: nearest point to p, with the local direction. */
 export function nearestOnPolyline(line, p) {
   let best = null;
@@ -241,6 +280,7 @@ export const MISSIONS = [
   {
     id: 'golden-gate',
     icon: 'bridge',
+    ringCount: 5,
     name: { tr: "Golden Gate'in altından", en: 'Under the Golden Gate' },
     desc: {
       tr: 'Boğazdan içeri süzül ve köprünün güvertesinin altından geç. Halka merkezi suyun ~30 m üstünde.',
@@ -263,6 +303,7 @@ export const MISSIONS = [
       ];
       const sp = along(g, g.passage - 7, -5200, 0);
       const spawn = makeSpawn('golden-gate', sp.x, sp.z, 200, headingFromDir(rings[0].x - sp.x, rings[0].z - sp.z), speed);
+      makeRingsSafe(env.world, rings, { margin: 40 });
       orientRings(spawn, rings);
       return { spawn, rings, gate: g };
     },
@@ -270,6 +311,7 @@ export const MISSIONS = [
   {
     id: 'alcatraz',
     icon: 'island',
+    ringCount: 9,
     name: { tr: 'Alcatraz turu', en: 'Alcatraz circuit' },
     desc: {
       tr: 'Adanın etrafında saat yönünün tersine sekiz halkalık bir tur. Ada hep solunda kalsın.',
@@ -301,10 +343,11 @@ export const MISSIONS = [
   {
     id: 'bay-bridge',
     icon: 'bridge2',
+    ringCount: 8,
     name: { tr: 'Bay Bridge batı açıklığı', en: 'Bay Bridge west span' },
     desc: {
       tr: 'İki asma açıklığın altından S çizerek geç: önce San Francisco tarafı, sonra Yerba Buena tarafı.',
-      en: 'Fly an S through both suspension spans: first the San Francisco side, then back through the Yerba Buena side.',
+      en: 'Fly an S through both suspension spans: the San Francisco side first, then back through the Yerba Buena side.',
     },
     build(env) {
       const cfg = env.config;
@@ -327,12 +370,26 @@ export const MISSIONS = [
           axis = headingFromDir(B0.x - A0.x, B0.z - A0.z);
         }
       }
+      // the landmarks system publishes the SF-side main span as a fly-under gate
+      const lmGate = findLandmark(env.landmarks, 'bay.?bridge.?west', 'bay.?bridge');
+      for (const cand of [lmGate?.flyUnder].flat()) {
+        const g = normalizeGate(cand, { clearance: fb.clearance, axisDeg: axis });
+        if (g && Math.hypot(g.x - A0.x, g.z - A0.z) < 450) {
+          A0 = { x: g.x, z: g.z };
+          axis = (g.passage + 270) % 360;
+          if (g.clearance) deckY.a = g.clearance + 8;
+          break;
+        }
+      }
       const ga0 = findSpanGap(env.world, A0, axis);
       const gb0 = findSpanGap(env.world, B0, axis);
       if (ga0) A0 = ga0;
       if (gb0) B0 = gb0;
-      const se = (axis + 90) % 360; // ≈130°: towards the south-east
-      const nw = (axis + 270) % 360; // ≈310°
+      // The SF-side span sits only ~450 m off the Embarcadero: pass it obliquely (25° off the
+      // perpendicular, heading ~SSE) so every leg stays over open water, then loop back north-west
+      // through the Yerba Buena span.
+      const hA = (axis + 115) % 360; // ≈155°
+      const hB = (hA + 180) % 360; // ≈335°
       const gapAt = (g, dy) => {
         let clr = g?.clearance ?? (Number.isFinite(dy) && dy > 35 ? dy - 8 : fb.clearance);
         clr = clamp(clr, 30, 80);
@@ -340,19 +397,22 @@ export const MISSIONS = [
       };
       const ga = gapAt(ga0, deckY.a);
       const gb = gapAt(gb0, deckY.b);
+      const gateR = (gp) => Math.min(gp.radius, Math.max(15, (cfg?.wingspan ?? 11) * 0.75));
       const mid = { x: (A0.x + B0.x) / 2, z: (A0.z + B0.z) / 2 };
-      const R = clamp((speed * speed) / (9.81 * Math.tan((30 * Math.PI) / 180)), 600, 1500);
+      const R = clamp((speed * speed) / (9.81 * Math.tan((32 * Math.PI) / 180)), 500, 1400);
       const rings = [
-        { ...along(A0, se, -1100, 90), radius: ringRadius(cfg, 34) },
-        { x: A0.x, z: A0.z, y: ga.y, radius: Math.min(ga.radius, Math.max(15, (cfg?.wingspan ?? 11) * 0.75)), heading: se, fixed: true, label: 'gate' },
-        { ...along(A0, se, 700, 80), radius: ringRadius(cfg, 34) },
-        { ...along(mid, se, 700 + R, 150), radius: ringRadius(cfg, 40) },
-        { ...along(B0, se, 700, 80), radius: ringRadius(cfg, 34) },
-        { x: B0.x, z: B0.z, y: gb.y, radius: Math.min(gb.radius, Math.max(15, (cfg?.wingspan ?? 11) * 0.75)), heading: nw, fixed: true, label: 'gate' },
-        { ...along(B0, nw, 1300, 110), radius: ringRadius(cfg, 40) },
+        { ...along(A0, hA, -1500, 110), radius: ringRadius(cfg, 40) },
+        { ...along(A0, hA, -650, 70), radius: ringRadius(cfg, 34) },
+        { x: A0.x, z: A0.z, y: ga.y, radius: gateR(ga), heading: hA, fixed: true, label: 'gate' },
+        { ...along(A0, hA, 800, 85), radius: ringRadius(cfg, 34) },
+        { ...along(mid, (axis + 90) % 360, 900 + R * 0.8, 140), radius: ringRadius(cfg, 42) },
+        { ...along(B0, hB, -800, 80), radius: ringRadius(cfg, 34) },
+        { x: B0.x, z: B0.z, y: gb.y, radius: gateR(gb), heading: hB, fixed: true, label: 'gate' },
+        { ...along(B0, hB, 1100, 120), radius: ringRadius(cfg, 40) },
       ];
-      const sp = along(A0, se, -3600, 0);
-      const spawn = makeSpawn('bay-bridge', sp.x, sp.z, 220, headingFromDir(rings[0].x - sp.x, rings[0].z - sp.z), speed);
+      const sp = along(A0, hA, -3800, 0);
+      const spawn = makeSpawn('bay-bridge', sp.x, sp.z, 200, headingFromDir(rings[0].x - sp.x, rings[0].z - sp.z), speed);
+      makeRingsSafe(env.world, rings, { margin: 40 });
       orientRings(spawn, rings);
       return { spawn, rings };
     },
@@ -360,6 +420,7 @@ export const MISSIONS = [
   {
     id: 'downtown',
     icon: 'city',
+    ringCount: 6,
     name: { tr: 'Şehir merkezi slalomu', en: 'Downtown slalom' },
     desc: {
       tr: "Salesforce Tower ve Transamerica Piramidi'nin çevresinden güvenli mesafede slalom.",
@@ -391,6 +452,7 @@ export const MISSIONS = [
   {
     id: 'landing-28l',
     icon: 'landing',
+    ringCount: 0,
     name: { tr: "SFO 28L'ye puanlı iniş", en: 'Scored landing, SFO 28L' },
     desc: {
       tr: 'ILS ile yaklaş ve 28L’ye in: süzülüş oranı, merkez hattı, nişan noktası ve hız puanlanır.',

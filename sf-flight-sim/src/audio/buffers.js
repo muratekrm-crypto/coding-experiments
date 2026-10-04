@@ -118,7 +118,7 @@ export function pistonCycles({ sampleRate, rpm, cycles = 16, uneven = 1, seed = 
   const tau1 = 0.0006 * sampleRate;
   const tau2 = 0.003 * sampleRate;
   const tauN = 0.0015 * sampleRate;
-  const tauA = 0.0003 * sampleRate;
+  const tauA = 0.0006 * sampleRate; // ~1 ms rise: a pressure pulse, not a digital click
   const tauE = 0.0055 * sampleRate;
   const len = Math.ceil(0.03 * sampleRate);
   for (let k = 0; k < firings; k++) {
@@ -206,7 +206,7 @@ function strike(x, i0, sampleRate, modes, r) {
     const ph = r() * Math.PI * 2;
     const w = (2 * Math.PI * f) / sampleRate;
     const td = tau * sampleRate;
-    const atk = 0.0004 * sampleRate;
+    const atk = 0.0008 * sampleRate;
     for (let i = 0; i < len; i++) x[(i0 + i) % n] += a * (1 - Math.exp(-i / atk)) * Math.exp(-i / td) * Math.sin(w * i + ph);
   }
 }

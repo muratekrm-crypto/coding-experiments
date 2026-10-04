@@ -28,7 +28,18 @@ export const runwayKey = (r) => `${r.airport ?? ''}:${r.id}`;
  * Unit vector of the landing direction (threshold -> far end), runway length and final course (deg true).
  * Works with `end` coordinates when present, else `headingTrue`.
  */
+const frameCache = new WeakMap();
+
 export function runwayFrame(rwy) {
+  // runway entries are immutable (frozen) -> cache the derived frame per entry
+  const cached = frameCache.get(rwy);
+  if (cached) return cached;
+  const f = computeFrame(rwy);
+  if (Object.isFrozen(rwy)) frameCache.set(rwy, f);
+  return f;
+}
+
+function computeFrame(rwy) {
   const t = rwy.threshold;
   let dx;
   let dz;
@@ -43,8 +54,16 @@ export function runwayFrame(rwy) {
   const n = Math.hypot(dx, dz) || 1;
   const ux = dx / n;
   const uz = dz / n;
-  const len = rwy.lengthM ?? (rwy.end ? n : 3000);
-  return { ux, uz, len, course: rwy.headingTrue ?? headingFromDir(ux, uz) };
+  // landing distance: threshold -> far end of the pavement
+  const len = rwy.end ? n : rwy.ldaM ?? rwy.lengthM ?? 3000;
+  // localizer antenna: published position when known, else ~300 m beyond the stop end
+  let locDist = len + LOC_BEYOND_END;
+  const loc = rwy.ils?.localizer;
+  if (loc && Number.isFinite(loc.x) && Number.isFinite(loc.z)) {
+    const d = (loc.x - t.x) * ux + (loc.z - t.z) * uz;
+    if (d > 200) locDist = d;
+  }
+  return { ux, uz, len, locDist, course: rwy.headingTrue ?? headingFromDir(ux, uz) };
 }
 
 /**
@@ -68,11 +87,11 @@ export function approachGeometry(rwy, x, y, z) {
   const elev = rwy.elevation ?? t.y ?? 0;
   const heightM = y - elev;
   // localizer: angle seen from the antenna beyond the far end
-  const locAlong = along + f.len + LOC_BEYOND_END;
+  const locAlong = along + f.locDist;
   const locDevDeg = (Math.atan2(cross, Math.max(locAlong, 1)) * 180) / Math.PI;
   // glide slope: antenna abeam the touchdown zone so the path crosses the threshold at TCH
-  const gsDeg = rwy.ils?.glideslopeDeg ?? rwy.glideslopeDeg ?? 3;
-  const tch = rwy.ils?.tchM ?? 15;
+  const gsDeg = rwy.ils?.glideslopeDeg ?? rwy.glidePathDeg ?? rwy.glideslopeDeg ?? 3;
+  const tch = rwy.ils?.tchM ?? rwy.tchM ?? 15;
   const gsOffset = tch / Math.tan((gsDeg * Math.PI) / 180);
   const gsDist = along + gsOffset;
   const gsAngleDeg = (Math.atan2(heightM, Math.max(gsDist, 1)) * 180) / Math.PI;

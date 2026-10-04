@@ -7,7 +7,7 @@ export class DeckPath {
    * @param {number[][]} pts [[x, z], …] centreline, in travel order of increasing station
    * @param {(station:number)=>number} elev road-surface height (m MSL) at a station
    */
-  constructor(pts, elev) {
+  constructor(pts, elev = () => 0) {
     this.pts = pts;
     this.elev = elev;
     this.cum = [0];

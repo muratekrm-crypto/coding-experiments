@@ -1,14 +1,15 @@
 // Landmarks system: hero objects of the Bay Area (bridges, towers, sites).
 //
 // * Every landmark is procedural, at its real position (refData.js, baked from Overture) with
-//   published dimensions. Collision primitives are registered for ALL landmarks immediately at
-//   init (cheap); the visuals build progressively, nearest first (time-sliced generators).
-// * One shared material (per-vertex colour/PBR/emissive) → 1–4 draw calls per landmark
-//   (base / far-only / mid-detail / near-detail meshes, switched by camera distance).
-// * All light sprites live in one THREE.Points; Bay Lights LEDs in one LineSegments.
-// * ctx.landmarks = { list, bridgePaths, exclusions, stats() } — see CONTRACTS.md.
+//   published dimensions (see the per-landmark modules). Collision primitives are registered for
+//   ALL landmarks immediately at init (cheap); the visuals build progressively, nearest first
+//   (time-sliced generators: a short synchronous slice in init, then a few ms per frame).
+// * ONE shared material (per-vertex colour/PBR/night emissive) → 1–4 draw calls per landmark
+//   (base / far-only / mid-detail / near-detail meshes switched by camera distance).
+// * All light sprites live in one THREE.Points; the Bay Lights LEDs in one LineSegments.
+// * ctx.landmarks = { list, bridgePaths, exclusions, stats(), ready, get(id), root } — CONTRACTS.md.
 //
-// update() is guarded: a broken landmark is dropped, the system never throws.
+// update() never throws: a landmark that fails to build is dropped and logged once.
 
 import { makeLandmarkMaterial, makeLightMaterial, makeLedMaterial, LM_UNIFORMS } from './materials.js';
 import { LightSet } from './lights.js';
@@ -16,55 +17,42 @@ import { ObstacleSet } from './collision.js';
 import { LANDMARK_EXCLUSIONS } from './exclusions.js';
 import { LANDMARKS } from './registry.js';
 
-const BUILD_BUDGET_INIT_MS = 700; // synchronous building inside init (nearest landmarks first)
-const BUILD_BUDGET_FRAME_MS = 5; // per-frame slice afterwards
+const BUILD_BUDGET_INIT_MS = 600; // synchronous building inside init (nearest landmarks first)
+const BUILD_BUDGET_FRAME_MS = 4; // per-frame slice afterwards
+const SHADOW_DIST = 3500; // meshes nearer than this cast sun shadows
+const LOD_SCALE = { low: 0.6, medium: 0.85, high: 1 };
 
 /** Fallback night factor when the env system is absent (sandboxes): from the clock time. */
-function fallbackNight(settings) {
+export function fallbackNight(settings) {
   const t = settings?.timeOfDay ?? 16.5;
-  // late-September San Francisco: sunrise ≈ 7:00, sunset ≈ 19:05
+  // late-September San Francisco: sunrise ≈ 7:00, sunset ≈ 19:05 PDT
   const fromNoon = Math.abs(t - 13.05);
   return Math.min(1, Math.max(0, (fromNoon - 5.6) / 1.2));
 }
 
-export async function init(ctx) {
-  const { THREE } = ctx;
-  const root = new THREE.Group();
-  root.name = 'landmarks';
-  ctx.scene.add(root);
-  const material = makeLandmarkMaterial(THREE);
-  const lightMat = makeLightMaterial(THREE);
-  const ledMat = makeLedMaterial(THREE);
-  const quality = () => ctx.settings?.quality ?? 'high';
+/** Distance from point p to an axis-aligned box {min, max}. */
+function boxDist(bb, p) {
+  const { min, max } = bb;
+  const dx = Math.max(min[0] - p.x, 0, p.x - max[0]);
+  const dy = Math.max(min[1] - p.y, 0, p.y - max[1]);
+  const dz = Math.max(min[2] - p.z, 0, p.z - max[2]);
+  return Math.hypot(dx, dy, dz);
+}
 
-  const terrainHeight = (x, z) => {
-    const t = ctx.world?.terrain;
-    if (t && typeof t.getHeight === 'function') {
-      const h = t.getHeight(x, z);
-      if (Number.isFinite(h)) return h;
-    }
-    return NaN;
-  };
-  const kit = {
-    THREE,
-    /** ground height (m MSL): terrain when loaded, else the baked fallback (or 0) */
-    ground: (x, z, fallback = 0) => {
-      const h = terrainHeight(x, z);
-      return Number.isFinite(h) ? h : fallback;
-    },
-    hasTerrain: () => !!ctx.world?.terrain,
-  };
-
-  // ---- collision for every landmark, right away --------------------------------------------
-  const entries = [];
-  for (const def of LANDMARKS) {
-    const e = { def, meshes: [], lights: null, leds: null, built: false, failed: false, job: null, bbox: null };
+/**
+ * Registers every landmark's collision primitives. Pure (no THREE) — shared by init and tests.
+ * @returns {{def, obstacles: ObstacleSet|null, bbox}[]}
+ */
+export function registerObstacles(world, kit, defs = LANDMARKS) {
+  const out = [];
+  for (const def of defs) {
+    const e = { def, obstacles: null, bbox: null };
     try {
       const set = new ObstacleSet(def.id, def.label ?? def.name.en);
       def.obstacles?.(set, kit);
       if (set.prims.length) {
         set.build();
-        ctx.world.addObstacle(set.provider());
+        world?.addObstacle?.(set.provider());
         e.obstacles = set;
         e.bbox = { min: set.min.slice(), max: set.max.slice() };
       }
@@ -75,13 +63,16 @@ export async function init(ctx) {
       const r = def.radius ?? 100;
       e.bbox = { min: [def.x - r, 0, def.z - r], max: [def.x + r, (def.height ?? 50) + 10, def.z + r] };
     }
-    entries.push(e);
+    out.push(e);
   }
+  return out;
+}
 
-  // ---- public API ------------------------------------------------------------------------------
+/** Public list entry + bridge paths (pure). */
+export function describeLandmarks(defs, kit) {
   const list = [];
   const bridgePaths = {};
-  for (const { def } of entries) {
+  for (const def of defs) {
     try {
       const item = {
         id: def.id,
@@ -99,25 +90,95 @@ export async function init(ctx) {
       console.error(`[landmarks] metadata for "${def.id}" failed`, err);
     }
   }
-  const stats = { built: 0, total: entries.length, buildMs: 0, triangles: 0, meshes: 0, lights: 0 };
-  ctx.landmarks = {
+  return { list, bridgePaths };
+}
+
+/** Ground query kit: terrain when loaded, else the baked fallback. */
+export function makeKit(ctx) {
+  const terrainHeight = (x, z) => {
+    const t = ctx?.world?.terrain;
+    if (t && typeof t.getHeight === 'function') {
+      const h = t.getHeight(x, z);
+      if (Number.isFinite(h)) return h;
+    }
+    return NaN;
+  };
+  return {
+    THREE: ctx?.THREE,
+    /** ground height (m MSL): terrain when loaded, else the baked fallback (or 0) */
+    ground: (x, z, fallback = 0) => {
+      const h = terrainHeight(x, z);
+      return Number.isFinite(h) ? h : fallback;
+    },
+    hasTerrain: () => !!ctx?.world?.terrain,
+  };
+}
+
+export async function init(ctx) {
+  const { THREE } = ctx;
+  const root = new THREE.Group();
+  root.name = 'landmarks';
+  ctx.scene.add(root);
+  const fogUniforms = ctx.env?.fogUniforms ?? null;
+  const material = makeLandmarkMaterial(THREE);
+  const lightMat = makeLightMaterial(THREE, { fogUniforms });
+  const ledMat = makeLedMaterial(THREE, { fogUniforms });
+  const quality = () => ctx.settings?.quality ?? 'high';
+  const kit = makeKit(ctx);
+  ctx.bus?.emit('loading:progress', { label: 'Landmarks…', fraction: 0.05 });
+
+  // ---- collision for every landmark, right away --------------------------------------------
+  const entries = registerObstacles(ctx.world, kit).map((e) => ({
+    ...e, meshes: [], lights: null, leds: null, built: false, failed: false, job: null, lastD: Infinity,
+  }));
+
+  // ---- public API ------------------------------------------------------------------------------
+  const { list, bridgePaths } = describeLandmarks(LANDMARKS, kit);
+  const stats = { built: 0, total: entries.length, buildMs: 0, triangles: 0, meshes: 0, lights: 0, leds: 0 };
+  const api = {
     list,
     bridgePaths,
     exclusions: LANDMARK_EXCLUSIONS,
     root,
-    stats: () => ({ ...stats, visibleMeshes: root.children.filter((c) => c.visible).length }),
-    /** true once every landmark's visuals are built */
+    /** Build/visibility statistics (visible meshes and their triangles this frame). */
+    stats: () => {
+      let visibleMeshes = 0, visibleTriangles = 0;
+      for (const e of entries) {
+        for (const m of e.meshes) {
+          if (!m.visible) continue;
+          visibleMeshes++;
+          visibleTriangles += m.userData.triangles;
+        }
+      }
+      return { ...stats, visibleMeshes, visibleTriangles, failed: entries.filter((e) => e.failed).map((e) => e.def.id) };
+    },
+    /** true once every landmark's visuals are built (or failed) */
     get ready() {
-      return stats.built + entries.filter((e) => e.failed).length >= entries.length;
+      return entries.every((e) => e.built || e.failed);
+    },
+    /** Landmark definition + state by id. */
+    get: (id) => {
+      const e = entries.find((x) => x.def.id === id);
+      return e ? { def: e.def, built: e.built, meshes: e.meshes, obstacles: e.obstacles } : null;
+    },
+    /** Builds everything synchronously (tests / sandboxes / screenshots). */
+    finishBuild: (maxMs = 20000) => {
+      const t0 = performance.now();
+      while (queue.length && performance.now() - t0 < maxMs) runQueue(50);
+      return api.ready;
     },
   };
+  ctx.landmarks = api;
 
   // ---- lights ----------------------------------------------------------------------------------
   let points = null;
   let ledLines = null;
+  let lightsDirty = false;
   const rebuildLights = () => {
+    lightsDirty = false;
     const all = new LightSet();
-    const ledPos = [], ledS = [];
+    const ledPos = [];
+    const ledS = [];
     for (const e of entries) {
       if (e.lights) all.merge(e.lights);
       if (e.leds) {
@@ -153,16 +214,17 @@ export async function init(ctx) {
       ledLines.renderOrder = 9;
       root.add(ledLines);
     }
+    stats.leds = ledS.length / 2;
   };
 
   // ---- progressive building ---------------------------------------------------------------------
   const focus = new THREE.Vector3();
   const updateFocus = () => {
     const p = ctx.aircraft?.state?.position;
-    if (p) focus.copy(p);
+    if (p && Number.isFinite(p.x)) focus.copy(p);
     else focus.copy(ctx.camera.position);
   };
-  // at init: the camera may not be placed yet; use the spawn point when known
+  // at init the aircraft is not spawned yet: use the spawn point when known
   try {
     const { getSpawn } = await import('../airports/spawns.js');
     const sp = getSpawn?.(ctx.settings?.spawnId);
@@ -172,19 +234,32 @@ export async function init(ctx) {
     updateFocus();
   }
 
-  const distTo = (e, p) => {
-    const { min, max } = e.bbox;
-    const dx = Math.max(min[0] - p.x, 0, p.x - max[0]);
-    const dy = Math.max(min[1] - p.y, 0, p.y - max[1]);
-    const dz = Math.max(min[2] - p.z, 0, p.z - max[2]);
-    return Math.hypot(dx, dy, dz);
+  const tierVisible = (tier, d, e) => {
+    const lod = e.def.lod ?? {};
+    const k = LOD_SCALE[quality()] ?? 1;
+    const nearD = (lod.near ?? 1500) * k;
+    const midD = (lod.mid ?? 7000) * k;
+    const maxD = lod.max ?? 60000;
+    if (tier === 'near') return d < nearD;
+    if (tier === 'mid') return d < midD;
+    if (tier === 'farOnly') return d >= midD && d < maxD;
+    return d < maxD;
+  };
+
+  const applyLod = (e, cam) => {
+    const d = boxDist(e.bbox, cam);
+    e.lastD = d;
+    for (const mesh of e.meshes) {
+      const vis = tierVisible(mesh.userData.tier, d, e);
+      mesh.visible = vis;
+      mesh.castShadow = vis && d < SHADOW_DIST && mesh.userData.tier !== 'near';
+    }
   };
 
   const finalize = (e, result) => {
     const { def } = e;
     const origin = result.origin ?? [def.x, 0, def.z];
-    const tiers = ['base', 'farOnly', 'mid', 'near'];
-    for (const tier of tiers) {
+    for (const tier of ['base', 'farOnly', 'mid', 'near']) {
       const m = result[tier];
       if (!m || m.vertexCount === 0) continue;
       const geometry = m.toGeometry(THREE);
@@ -193,38 +268,26 @@ export async function init(ctx) {
       mesh.position.set(origin[0], origin[1], origin[2]);
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
-      mesh.castShadow = tier === 'base' || tier === 'mid';
       mesh.receiveShadow = true;
       mesh.userData.tier = tier;
+      mesh.userData.triangles = geometry.attributes.position.count / 3;
       root.add(mesh);
       e.meshes.push(mesh);
-      stats.triangles += geometry.attributes.position.count / 3;
+      stats.triangles += mesh.userData.triangles;
       stats.meshes++;
     }
     e.lights = result.lights ?? null;
     e.leds = result.leds ?? null;
     e.built = true;
     stats.built++;
-    if (e.lights || e.leds) rebuildLights();
+    if (e.lights?.count || e.leds) lightsDirty = true;
     applyLod(e, ctx.camera.position);
-  };
-
-  const applyLod = (e, cam) => {
-    const lod = e.def.lod ?? {};
-    const d = distTo(e, cam);
-    const nearD = (lod.near ?? 1500) * (quality() === 'low' ? 0.6 : 1);
-    const midD = (lod.mid ?? 7000) * (quality() === 'low' ? 0.7 : 1);
-    const maxD = lod.max ?? 60000;
-    for (const mesh of e.meshes) {
-      const t = mesh.userData.tier;
-      mesh.visible = t === 'near' ? d < nearD : t === 'mid' ? d < midD : t === 'farOnly' ? d >= midD && d < maxD : d < maxD;
-    }
   };
 
   let queue = entries.slice();
   const sortQueue = () => {
     queue = queue.filter((e) => !e.built && !e.failed);
-    queue.sort((a, b) => distTo(a, focus) - distTo(b, focus));
+    queue.sort((a, b) => boxDist(a.bbox, focus) - boxDist(b.bbox, focus));
   };
   sortQueue();
 
@@ -237,8 +300,8 @@ export async function init(ctx) {
         const r = e.job.next();
         if (r.done) {
           queue.shift();
-          finalize(e, r.value ?? {});
           e.job = null;
+          finalize(e, r.value ?? {});
         }
       } catch (err) {
         console.error(`[landmarks] building "${e.def.id}" failed`, err);
@@ -248,9 +311,9 @@ export async function init(ctx) {
       }
     }
     stats.buildMs += performance.now() - t0;
+    if (lightsDirty) rebuildLights();
   };
 
-  ctx.bus?.emit('loading:progress', { label: 'Landmarks…', fraction: 0.1 });
   runQueue(BUILD_BUDGET_INIT_MS);
   ctx.bus?.emit('loading:progress', { label: 'Landmarks', fraction: 1 });
 
@@ -268,17 +331,8 @@ export async function init(ctx) {
         const tanHalf = Math.tan(((cam.fov ?? 60) * Math.PI) / 360);
         LM_UNIFORMS.uLmPixelAngle.value = (2 * tanHalf) / Math.max(1, drawSize.y);
         lightMat.uniforms.uPxScale.value = drawSize.y / (2 * tanHalf);
-        // env fog uniforms (by reference) when env provides them
-        if (env?.fogUniforms && !lightMat.userData.envFog) {
-          Object.assign(lightMat.uniforms, env.fogUniforms);
-          Object.assign(ledMat.uniforms, env.fogUniforms);
-          lightMat.userData.envFog = true;
-          lightMat.needsUpdate = true;
-          ledMat.needsUpdate = true;
-        }
         if (queue.length) {
-          resortIn -= 1;
-          if (resortIn <= 0) {
+          if (--resortIn <= 0) {
             updateFocus();
             sortQueue();
             resortIn = 30;
@@ -286,7 +340,17 @@ export async function init(ctx) {
           runQueue(BUILD_BUDGET_FRAME_MS);
         }
         const cp = cam.position;
-        for (const e of entries) if (e.built) applyLod(e, cp);
+        for (const e of entries) {
+          if (!e.built) continue;
+          try {
+            applyLod(e, cp);
+          } catch (err) {
+            console.error(`[landmarks] LOD for "${e.def.id}" failed`, err);
+            for (const m of e.meshes) m.visible = false;
+            e.built = false;
+            e.failed = true;
+          }
+        }
       } catch (err) {
         console.error('[landmarks] update failed', err);
       }

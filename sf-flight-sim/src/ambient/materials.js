@@ -60,6 +60,7 @@ vec3 ambAnimate(vec3 p, bool isNormal) {
   if (mode < 1.5) return p;
   float a = iState.y;
   vec3 piv = vec3(0.0);
+  if (mode > 4.5) { a = iState.z * aAnim.z; mode = 2.0; } // sail trim: yaw by iState.z × k about (y, w)
   if (mode < 2.5) { piv = vec3(aAnim.y, 0.0, aAnim.w); }
   else if (mode < 3.5) { a *= 4.7; piv = vec3(0.0, aAnim.z, aAnim.w); }
   else { a *= 1.9; piv = vec3(aAnim.y, aAnim.z, 0.0); }
@@ -131,6 +132,29 @@ if (paint == 1) {
   if (ambDither < 0.8) discard;
 } else if (paint == 8) {
   winGlow = 1.0;
+} else if (paint == 9) {
+  col = prim;
+} else if (paint == 10) {
+  col = sec;
+} else if (paint == 12) {
+  // boat hull: antifouling below the waterline, dark boot top, livery colour, optional sheer stripe
+  float y = vLocal.y;
+  col = prim;
+  if (vZone.z > 0.0 && y > vZone.y && y < vZone.y + vZone.z) col = sec;
+  if (y < vZone.x) col = vec3(0.035, 0.037, 0.04);
+  if (y < -0.15) col = vec3(0.32, 0.06, 0.045);
+} else if (paint == 13) {
+  // containers: corrugation + box seams on the vertex colour
+  float seamX = step(fract(vLocal.x / 2.44 + 0.5), 0.07);
+  float seamY = step(fract(vLocal.y / 2.59), 0.06);
+  float seamZ = step(fract(vLocal.z / 12.4 + 0.5), 0.025);
+  float corr = 0.92 + 0.08 * step(0.5, fract(vLocal.z * 3.3 + vLocal.x * 3.3));
+  col = diffuseColor.rgb * corr * (1.0 - 0.45 * max(max(seamX, seamY), seamZ));
+} else if (paint == 14) {
+  // superstructure facade: rows of windows (glow at night)
+  float fy = fract(vLocal.y / 2.8);
+  float fx = fract((vLocal.x + vLocal.z) / 1.7);
+  if (fy > 0.42 && fy < 0.74 && fx > 0.28) { col = vec3(0.06, 0.08, 0.1); winGlow = step(0.35, fract(sin(floor((vLocal.x + vLocal.z) / 1.7) * 12.9898 + floor(vLocal.y / 2.8) * 78.233) * 43758.5453)); glass = 0.6; }
 }
 diffuseColor.rgb = col;`,
       )
@@ -150,7 +174,7 @@ metalnessFactor = mix(metalnessFactor, 0.6, glass);`,
 totalEmissiveRadiance += uNight * (winGlow * vec3(1.0, 0.78, 0.48) * 1.6 + tailGlow * diffuseColor.rgb * 0.22);`,
       );
   };
-  mat.customProgramCacheKey = () => 'ambient-body-v1';
+  mat.customProgramCacheKey = () => 'ambient-body-v2';
   mat.userData.uniforms = uniforms;
   return mat;
 }

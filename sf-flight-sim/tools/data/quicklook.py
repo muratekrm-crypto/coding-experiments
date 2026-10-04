@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import json
 import os
-import struct
 
 import numpy as np
 import shapely
 from PIL import Image, ImageDraw
 
 from common import PUBLIC, SHOTS, Grid, to_local
+import decode
 import overture
 
 AREAS = {  # name: (lat, lon, half-size m, scale)
@@ -31,62 +31,6 @@ AREAS = {  # name: (lat, lon, half-size m, scale)
 }
 
 
-def read_varints(buf, pos, n):
-    out = np.empty(n, np.int64)
-    for k in range(n):
-        v = s = 0
-        while True:
-            b = buf[pos]
-            pos += 1
-            v |= (b & 0x7F) << s
-            s += 7
-            if b < 0x80:
-                break
-        out[k] = v
-    return out, pos
-
-
-def unzig(u):
-    return np.where(u & 1, -((u + 1) >> 1), u >> 1)
-
-
-def decode_buildings(path):
-    buf = open(path, 'rb').read()
-    _, ver, count, nv, q, hs, _nn = struct.unpack_from('<4sIIIffI', buf, 0)
-    offs = struct.unpack_from('<8I', buf, 28)
-    lens, _ = read_varints(buf, offs[5], count)
-    d, _ = read_varints(buf, offs[6], int(lens.sum()) * 2)
-    d = unzig(d).reshape(-1, 2)
-    starts = np.cumsum(lens) - lens
-    firsts = np.cumsum(d[starts], 0)
-    rings = []
-    for i in range(count):
-        s = starts[i]
-        r = np.cumsum(d[s:s + lens[i]], 0)
-        r = r - r[0] + firsts[i]
-        rings.append(r * q)
-    return rings
-
-
-def decode_roads(path):
-    buf = open(path, 'rb').read()
-    _, ver, count, nv, q = struct.unpack_from('<4sIIIf', buf, 0)
-    offs = struct.unpack_from('<8I', buf, 20)
-    cls = np.frombuffer(buf, np.uint8, count, offs[0])
-    lens, _ = read_varints(buf, offs[4], count)
-    d, _ = read_varints(buf, offs[5], int(lens.sum()) * 2)
-    d = unzig(d).reshape(-1, 2)
-    starts = np.cumsum(lens) - lens
-    firsts = np.cumsum(d[starts], 0)
-    lines = []
-    for i in range(count):
-        s = starts[i]
-        r = np.cumsum(d[s:s + lens[i]], 0)
-        r = r - r[0] + firsts[i]
-        lines.append(r * q)
-    return lines, cls
-
-
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     meta = json.load(open(os.path.join(PUBLIC, 'imagery.json')))['hi']
@@ -96,8 +40,14 @@ def main():
     lc = np.asarray(Image.open(os.path.join(PUBLIC, 'landcover-hi.png')))
     lcm = json.load(open(os.path.join(PUBLIC, 'landcover-hi.json')))
     assert lcm['width'] == grid.width and lcm['height'] == grid.height
-    rings = decode_buildings(os.path.join(PUBLIC, 'buildings.bin')) if os.path.exists(os.path.join(PUBLIC, 'buildings.bin')) else []
-    roads, rcls = decode_roads(os.path.join(PUBLIC, 'roads.bin')) if os.path.exists(os.path.join(PUBLIC, 'roads.bin')) else ([], [])
+    rings, roads, rcls = [], [], []
+    if os.path.exists(os.path.join(PUBLIC, 'buildings.bin')):
+        b = decode.buildings(os.path.join(PUBLIC, 'buildings.bin'))
+        rings = [b['xy'][s:s + n] for s, n in zip(b['start'], b['length'])]
+    if os.path.exists(os.path.join(PUBLIC, 'roads.bin')):
+        r = decode.roads(os.path.join(PUBLIC, 'roads.bin'))
+        roads = [r['xy'][s:s + n] for s, n in zip(r['start'], r['length'])]
+        rcls = r['cls']
     land = overture.load('base', 'land', ['id', 'geometry', 'class'])
     lg = overture.geoms(land)
     lcls = np.array(land['class'].to_pylist(), dtype=object)
@@ -143,5 +93,62 @@ def main():
         print('wrote', out, crop.size)
 
 
+
+
+ALIGN_AREAS = {  # coastal windows (lat, lon, half-size m) for the imagery <-> coastline offset check
+    # (windows with bright surf, bridge decks or tall cliffs with shadows - Ocean Beach, the Golden
+    # Gate - defeat the dark-water classifier and are checked visually in the overlays instead)
+    'SFO runways': (37.6150, -122.3650, 1500),
+    'Treasure Island': (37.8230, -122.3700, 1200),
+    'Alcatraz': (37.8267, -122.4230, 600),
+    'Hunters Point': (37.7250, -122.3600, 1200),
+    'Coyote Point': (37.5900, -122.3200, 1200),
+    'Oakland airport': (37.7150, -122.2300, 2000),
+    'Alameda': (37.7800, -122.3000, 1500),
+}
+
+
+def alignment(max_shift=3):
+    """Best (dx, dz) pixel shift between the RAW 10 m composite (before any water clean-up) and the
+    land-cover water mask, by agreement of a dark-water classification in a band along the shore.
+    Returns {area: (dx, dz, agreement at best, agreement at 0)}; |dx|, |dz| <= 1 means aligned."""
+    from common import CACHE, HI, WORLD
+    from scipy.ndimage import binary_dilation
+    out = {}
+    for key, box, px in (('hi', HI, 10), ('base', WORLD, 20)):
+        lin = np.load(os.path.join(CACHE, f'v3_imagery_{key}_lin_f16.npy')).astype(np.float32)
+        name = 'landcover-hi' if key == 'hi' else 'landcover'
+        lc = np.asarray(Image.open(os.path.join(PUBLIC, name + '.png')))[..., 0] >= 128
+        grid = Grid.over(box, px)
+        lum = lin.mean(-1)
+        for area, (lat, lon, half) in ALIGN_AREAS.items():
+            x0, z0 = to_local(lat, lon)
+            c0, r0 = grid.to_pixel(x0 - half, z0 - half)
+            c1, r1 = grid.to_pixel(x0 + half, z0 + half)
+            c0, r0, c1, r1 = int(c0), int(r0), int(c1), int(r1)
+            if c0 < max_shift or r0 < max_shift or c1 > grid.width - max_shift or r1 > grid.height - max_shift:
+                continue
+            m = lc[r0:r1, c0:c1]
+            band = binary_dilation(m ^ binary_dilation(m), iterations=4)  # pixels near the shore
+            best = None
+            for dz in range(-max_shift, max_shift + 1):
+                for dx in range(-max_shift, max_shift + 1):
+                    L = lum[r0 + dz:r1 + dz, c0 + dx:c1 + dx]
+                    t = np.median(L[m]) * 0.5 + np.median(L[~m]) * 0.5 if m.any() and (~m).any() else 0.05
+                    agree = ((L < t) == m)[band].mean()
+                    if dx == 0 and dz == 0:
+                        a0 = agree
+                    if best is None or agree > best[2]:
+                        best = (dx, dz, agree)
+            out[f'{area} ({key})'] = (best[0], best[1], round(float(best[2]), 3), round(float(a0), 3))
+    return out
+
+
+def print_alignment():
+    for k, v in alignment().items():
+        print(f'{k:28s} best shift dx={v[0]:+d} dz={v[1]:+d} px  agreement {v[2]:.3f} (at 0: {v[3]:.3f})')
+
+
 if __name__ == '__main__':
     main()
+    print_alignment()

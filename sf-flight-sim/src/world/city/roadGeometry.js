@@ -132,12 +132,13 @@ export function drapePiece(pts, cls, flags, heightAt, maskAt) {
 /**
  * Appends a ribbon for a draped run to growable arrays.
  * Vertex: position (tile-local), uv (lateral m, along m), aRoad (cls, lanes, flags, width·4).
+ * `sidewalk` (m) widens the ribbon on both sides beyond the carriageway `width` (shader: concrete).
  * Triangles face up (+Y). Joints use clamped miters.
  */
-export function appendRibbon(out, run, width, cls, lanes, flags, ox, oz, v0 = 0) {
+export function appendRibbon(out, run, width, cls, lanes, flags, ox, oz, v0 = 0, sidewalk = 0) {
   const n = run.length / 3;
   if (n < 2) return v0;
-  const hw = width / 2;
+  const hw = width / 2 + sidewalk;
   const base = out.vertexCount;
   let along = v0;
   for (let i = 0; i < n; i++) {
@@ -267,7 +268,7 @@ export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out,
   if (!spacing || flags & RF.TUNNEL) return;
   const major = cls <= ROAD.PRIMARY;
   const pole = cls <= ROAD.TRUNK ? 11 : major ? 9.5 : 8;
-  const off = width / 2 + (cls <= ROAD.TRUNK ? 0.8 : 1.6);
+  const off = width / 2 + (cls <= ROAD.TRUNK ? 0.8 : flags & RF.SIDEWALK ? 0.7 : 1.6);
   let d = spacing * phase;
   let side = rand() < 0.5 ? 1 : -1;
   for (let i = 2; i < pts.length; i += 2) {

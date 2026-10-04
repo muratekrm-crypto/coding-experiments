@@ -47,6 +47,7 @@ export function createControlLaws(cfg) {
     alpha: 0,
     beta: 0,
     V: 0,
+    gamma: 0, // flight-path angle (rad)
     ias: 0,
     qbar: 0,
     onGround: false,
@@ -54,6 +55,9 @@ export function createControlLaws(cfg) {
     noseOnGround: false,
     throttle: 0,
     groundSpeed: 0,
+    trackPsi: 0, // ground track (rad, heading convention)
+    /** optional (x, z, psi) => {psi, x, z} | null: runway centreline to hold on the ground */
+    lineProvider: null,
     posX: 0,
     posZ: 0,
     alphaPeak: 0.3,
@@ -147,11 +151,26 @@ export function createControlLaws(cfg) {
       s.thetaRef = clamp(s.thetaRef, -60 * DEG, 60 * DEG);
       let thetaDot = 0;
       if (wHold > 0) thetaDot = wHold * clamp(A.kTheta * (s.thetaRef - io.theta), -0.5 * qMax, 0.5 * qMax);
-      let qCmd = stick * qMax + thetaDot * cosPhi;
+      // full stick = qMax, but never more than the load-factor limit allows at this speed
+      // (C*-like: crisp at approach speeds, no over-g at cruise)
+      const qFull = Math.min(qMax, ((A.nMax - 1) * G) / Vc);
+      let qCmd = stick * qFull + thetaDot * cosPhi;
       if (airborne && holdOK) qCmd += ((G * sinPhi * sinPhi) / Math.max(cosPhi, 0.34) / Vc) * Math.cos(io.theta);
       if (airborne) {
-        // AoA protection (assist + FBW): stop pulling short of the stall
-        qCmd = Math.min(qCmd, 2.0 * (alphaProt - io.alpha));
+        // attitude envelope (assist only; the Hornet's FBW has none): an airliner-style pitch
+        // limit keeps a held-back stick from zooming the aircraft into a ballistic, low-energy
+        // arc where nothing can hold the AoA any more
+        if (assist && A.maxPitch) {
+          const lim = A.maxPitch * DEG;
+          if (io.theta > lim - 5 * DEG) qCmd = Math.min(qCmd, A.kTheta * (lim - io.theta));
+          const limDn = -(A.maxPitchDown ?? 30) * DEG;
+          if (io.theta < limDn + 5 * DEG) qCmd = Math.max(qCmd, A.kTheta * (limDn - io.theta));
+        }
+        // AoA protection (assist + FBW): stop pulling short of the stall. The flight path itself
+        // rotates at gammaDot = g (n cos phi - cos gamma) / V; feeding that forward holds the AoA
+        // even while the path is curving down at low speed (alpha_dot = q - gammaDot).
+        const gammaDot = (G * (io.nLoad * cosPhi - Math.cos(io.gamma))) / Vc;
+        qCmd = Math.min(qCmd, Math.min(gammaDot, 0) + 2.0 * (alphaProt - io.alpha));
         // load-factor protection
         if (io.nLoad > A.nMax) qCmd = Math.min(qCmd, -(io.nLoad - A.nMax) * 0.15);
         if (io.nLoad < A.nMin) qCmd = Math.max(qCmd, (A.nMin - io.nLoad) * 0.15);
@@ -167,6 +186,11 @@ export function createControlLaws(cfg) {
         if (dT > 0 && io.alpha > alphaProt - 1 * DEG) dT = 0; // never trim into a stall
         if ((dT > 0 && elev > 1) || (dT < 0 && elev < -1)) dT *= 0.2; // anti-windup
         io.trim = clamp(io.trim + dT, -1, 1);
+      } else {
+        // rolling on all wheels: the auto-trim resets toward take-off trim (ready for the next
+        // take-off or a touch-and-go, never left full nose-up after a flare)
+        const t0 = cfg.takeoffTrim ?? 0;
+        io.trim += clamp(t0 - io.trim, -0.15 * h, 0.15 * h);
       }
       io.elevator = clamp(elev, -1, 1);
       io.mode = assist ? 'assist' : 'fbw';
@@ -223,10 +247,18 @@ export function createControlLaws(cfg) {
     } else if (assist && Math.abs(io.yawIn) < 0.05) {
       // runway heading hold: keep the heading (and the line) captured when the pedals were released
       if (!s.headingHold) {
+        // capture: the ground track when rolling (a crabbed touchdown keeps rolling straight down
+        // the runway, not off its edge), snapped to the runway centreline when aligned with one
         s.headingHold = true;
-        s.psiRef = io.psi;
+        s.psiRef = gs > 5 ? io.trackPsi : io.psi;
         s.lineX = io.posX;
         s.lineZ = io.posZ;
+        const line = io.lineProvider ? io.lineProvider(io.posX, io.posZ, s.psiRef) : null;
+        if (line) {
+          s.psiRef = line.psi;
+          s.lineX = line.x;
+          s.lineZ = line.z;
+        }
       }
       const cross = (io.posX - s.lineX) * Math.cos(s.psiRef) + (io.posZ - s.lineZ) * Math.sin(s.psiRef);
       const corr = gs > 2 ? clamp(cross * A.kCross, -A.maxCrossCorr * DEG, A.maxCrossCorr * DEG) : 0;

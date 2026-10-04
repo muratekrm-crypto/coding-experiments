@@ -29,9 +29,9 @@
   "ESA WorldCover 10 m 2021 v200 (CC-BY 4.0)"
  ],
  "meanFractions": {
-  "water": 0.484,
+  "water": 0.4838,
   "tree": 0.233,
-  "built": 0.1855,
+  "built": 0.1871,
   "grass": 0.0882
  }
 }

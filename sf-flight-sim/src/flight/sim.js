@@ -20,11 +20,24 @@ const KT = 0.514444;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const approach = (v, target, maxStep) => (v < target ? Math.min(target, v + maxStep) : Math.max(target, v - maxStep));
 
-/** Where did we end up in the water? (x > −14000 is inside the Golden Gate / the Bay). */
+/**
+ * Where did we end up in the water? x > −14000 is the Bay (incl. the Golden Gate strait); further
+ * west, and anywhere west of the peninsula's ocean coast south of the Golden Gate Park latitude
+ * (Ocean Beach, Pacifica: x < −10200 for z > −19000), it is the Pacific.
+ */
 export function ditchReason(x, z) {
-  const pacific = x < -14000 || (x < -11000 && z > -19000);
+  const pacific = x < -14000 || (x < -10200 && z > -19000);
   return pacific ? 'Ditched in the Pacific' : 'Ditched in the Bay';
 }
+
+// Runway identification for touchdown events: the airports module's runwayAt(x, z, heading),
+// loaded lazily so the flight model never depends on it (a world may provide its own runwayAt).
+let runwayAtModule = null;
+import('../world/airports/runways.js')
+  .then((m) => {
+    if (typeof m.runwayAt === 'function') runwayAtModule = m.runwayAt;
+  })
+  .catch(() => {});
 
 const FLAT_WORLD = {
   obstacles: [],
@@ -162,6 +175,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     qbar: 0,
     nLoad: 1,
     airTime: 0,
+    wheelAirTime: 0,
+    obsMotion: 1, // airframe travel since the last obstacle test (m); ≥ 0.3 tests immediately
+    obsTime: 0,
     contactNow: false,
     groundAGL: 0,
     stall: false,
@@ -174,12 +190,41 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     lastFlapEmit: -1,
   };
 
+  // Runway centreline for the assist's ground heading hold (called once per capture, not per step)
+  const holdLine = { psi: 0, x: 0, z: 0 };
+  io.lineProvider = (x, z, psiRef) => {
+    const lookup = typeof world.runwayAt === 'function' ? world.runwayAt.bind(world) : runwayAtModule;
+    if (!lookup) return null;
+    let rw = null;
+    try {
+      rw = lookup(x, z, psiRef * RAD);
+    } catch {
+      rw = null;
+    }
+    if (!rw || !rw.dir || !rw.threshold) return null;
+    const rpsi = Math.atan2(rw.dir.x, -rw.dir.z);
+    let d = rpsi - psiRef;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    if (Math.abs(d) > 20 * DEG) return null;
+    holdLine.psi = rpsi;
+    holdLine.x = rw.threshold.x;
+    holdLine.z = rw.threshold.z;
+    return holdLine;
+  };
+
   const emit = (type, payload) => {
     if (!sim.silent) bus?.emit?.(type, payload);
   };
 
   function assistOn() {
     return settings?.flightAssist ?? true;
+  }
+
+  /** Jet idle schedule: 0 ground, 1 flight, 2 approach (airborne with flaps or gear out). */
+  function idleMode() {
+    if (sim.contactNow) return 0;
+    return sim.flapIdx > 0 || (cfg.retractableGear && sim.gearCmd) ? 2 : 1;
   }
 
   // ---- attitude helpers ----------------------------------------------------------------
@@ -299,6 +344,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.alpha = sim.alpha;
     io.beta = sim.beta;
     io.V = sim.V;
+    io.gamma = sim.V > 1 ? Math.asin(clamp((B.vel.y - windV.y) / sim.V, -1, 1)) : 0;
     io.ias = sim.V * Math.sqrt(atm.sigma);
     io.qbar = sim.qbar;
     const gr = gear.result;
@@ -307,6 +353,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.noseOnGround = gr.noseContact && gr.noseLoad > 0.05 * m * G * 0.1;
     io.throttle = sim.throttle;
     io.groundSpeed = gs;
+    io.trackPsi = gs > 0.1 ? Math.atan2(B.vel.x, -B.vel.z) : psi;
     io.posX = pos.x;
     io.posZ = pos.z;
     aero.setFlaps(sim.flapAngle);
@@ -329,7 +376,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     } else sim.gearPos = 1;
 
     // engine
-    engine.update(h, sim.throttle, sim.V, atm.sigma, sim.V / atm.a);
+    engine.update(h, sim.throttle, sim.V, atm.sigma, sim.V / atm.a, idleMode());
 
     // aero + thrust (body)
     const spoiler = sim.contactNow && sim.sb > 0 && sim.throttle < 0.3 ? sim.sb : 0;
@@ -352,7 +399,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       if (res.waterContact) return crash(ditchReason(pos.x, pos.z));
       if (res.crash) return crash(res.crash);
       state.scraping = res.scraping;
-      if (res.newWheelContact && sim.airTime > 0.3 && !sim.silent) {
+      if (res.newWheelContact && sim.wheelAirTime > 0.3 && !sim.silent) {
         const vs = B.vel.y;
         if (-vs > cfg.gear.maxSinkRate) return crash('Hard landing');
         sim.pendingTouchdown = { verticalSpeed: vs, groundSpeed: gs, groundType: res.groundType };
@@ -371,6 +418,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     }
     sim.contactNow = contact;
     sim.airTime = contact ? 0 : sim.airTime + h;
+    // time since any WHEEL touched: a tail scrape before the mains touch still gives a touchdown
+    sim.wheelAirTime = gear.result.anyWheel ? 0 : sim.wheelAirTime + h;
 
     // load factor (specific force along body up, without gravity)
     {
@@ -415,15 +464,30 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     q.w = qw + hh * (-qx * om.x - qy * om.y - qz * om.z);
     q.normalize();
 
-    // obstacles (every other substep ≈ 120 Hz)
+    // obstacles: tested whenever any part of the airframe has moved ~0.3 m since the last test
+    // (translation + rotation × size: every substep at 70 m/s, rarely while parked) and at least
+    // every 0.5 s (moving obstacles)
     sim.step++;
-    if ((sim.step & 1) === 0 && world.obstacles && world.obstacles.length) checkObstacles();
+    const om2 = om.x * om.x + om.y * om.y + om.z * om.z;
+    sim.obsMotion += (B.vel.length() + Math.sqrt(om2) * boundR) * h;
+    sim.obsTime += h;
+    if ((sim.obsMotion >= 0.3 || sim.obsTime >= 0.5) && world.obstacles && world.obstacles.length) {
+      sim.obsMotion = 0;
+      sim.obsTime = 0;
+      checkObstacles();
+    }
     state.time += h;
   }
 
   const sp = new THREE.Vector3();
+  // broad phase: one sphere around the whole airframe (plus the distance flown until the next
+  // check); the per-part spheres (fuselage, wings, tail) are only tested when it touches something
+  let boundR = 0;
+  for (const s of cfg.spheres) boundR = Math.max(boundR, Math.hypot(s.x, s.y, s.z) + s.r);
   function checkObstacles() {
     const spheres = cfg.spheres;
+    const broad = world.collide(B.pos.x, B.pos.y, B.pos.z, boundR + 0.3);
+    if (!broad) return;
     for (let i = 0; i < spheres.length; i++) {
       const s = spheres[i];
       sp.set(s.x, s.y, s.z).applyQuaternion(B.quat).add(B.pos);
@@ -493,8 +557,10 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     state.groundSpeed = Math.hypot(vel.x, vel.z);
     state.verticalSpeed = vel.y;
     state.altitudeMSL = B.pos.y;
-    state.aoa = V > 2 ? sim.alpha * RAD : 0;
-    state.sideslip = V > 2 ? sim.beta * RAD : 0;
+    // like real vanes: meaningless at taxi speeds (a crosswind at standstill is not 40° of AoA)
+    const vaneV = sim.contactNow ? 15 : 2;
+    state.aoa = V > vaneV ? sim.alpha * RAD : 0;
+    state.sideslip = V > vaneV ? sim.beta * RAD : 0;
     state.gForce = sim.nLoad;
     state.throttle = sim.throttle;
     state.engineRpm = engine.state.rpm;
@@ -570,25 +636,45 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     if (sim.pendingTouchdown && !state.crashed) {
       const td = sim.pendingTouchdown;
       sim.pendingTouchdown = null;
-      const payload = { verticalSpeed: td.verticalSpeed, groundSpeed: td.groundSpeed };
+      const payload = {
+        verticalSpeed: td.verticalSpeed,
+        groundSpeed: td.groundSpeed,
+        ias: state.ias,
+        pitch: state.pitch,
+        heading: state.heading,
+        x: B.pos.x,
+        z: B.pos.z,
+        groundType: td.groundType,
+      };
       if (td.groundType === 'runway') payload.runway = findRunway();
       emit('aircraft:touchdown', payload);
     }
   }
 
-  /** Runway info under the aircraft (touchdown events only — not in the hot loop). */
+  /**
+   * Runway under the aircraft (touchdown events only — not in the hot loop): the RUNWAYS entry
+   * best aligned with the heading ({airport, id, headingTrue, threshold, …}), or {airport, id: null}
+   * on runway pavement the airports module does not know.
+   */
   function findRunway() {
-    const surfaces = world.surfaces || [];
-    for (const s of surfaces) {
+    const lookup = typeof world.runwayAt === 'function' ? world.runwayAt.bind(world) : runwayAtModule;
+    let rw = null;
+    try {
+      rw = lookup ? lookup(B.pos.x, B.pos.z, state.heading) : null;
+    } catch {
+      rw = null;
+    }
+    if (rw) return rw;
+    for (const s of world.surfaces || []) {
       let r = null;
       try {
         r = s.sample(B.pos.x, B.pos.z);
       } catch {
         r = null;
       }
-      if (r && r.type === 'runway') return { name: s.name, ...r };
+      if (r && r.type === 'runway') return { airport: s.airport ?? null, id: null, name: s.name };
     }
-    return true;
+    return { airport: null, id: null };
   }
 
   /** Common reset of everything that is not position/attitude. */
@@ -603,6 +689,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.acc = 0;
     sim.stall = false;
     sim.step = 0;
+    sim.obsMotion = 1;
+    sim.obsTime = 0;
     sim.pendingTouchdown = null;
     sim.elev = 0;
     sim.ail = 0;
@@ -651,6 +739,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       engine.setSteady(sim.throttle, 0, atm.sigma, 0);
       sim.contactNow = true;
       sim.airTime = 0;
+      sim.wheelAirTime = 0;
       // settle on the struts with the brakes on (no bounce, no creep at start)
       const pb = state.parkingBrake;
       state.parkingBrake = true;
@@ -687,6 +776,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       trimAir(spawn, hdg);
       sim.contactNow = false;
       sim.airTime = 10;
+      sim.wheelAirTime = 10;
       attitude();
       laws.reset(theta, 0, psi, spawn.x, spawn.z);
     }
@@ -737,7 +827,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     wind.sample(0, B.pos.y - gCG.height - cfg.gearHeight, settings?.wind, windV);
     aero.setFlaps(sim.flapAngle);
     const vsIas = Math.sqrt((2 * m * G) / (RHO0 * S * aero.out.CLmax));
-    const ias = Math.max(spawn.speed || 0, 1.3 * vsIas);
+    // type-appropriate cruise speed for generic (C172-friendly) cruise spawns
+    const kindSpeed = spawn.speedKind === 'cruise' ? (cfg.spawnSpeeds?.cruise ?? 0) * KT : 0;
+    const ias = Math.max(spawn.speed || 0, kindSpeed, 1.3 * vsIas);
     const Vt = ias / Math.sqrt(atm.sigma);
     const qbar = 0.5 * atm.rho * Vt * Vt;
     const a = cfg.aero;
@@ -780,20 +872,21 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     const mach = Vt / atm.a;
     let lo = 0;
     let hi = 1;
-    if (engine.steadyThrust(1, Vt, atm.sigma, mach) <= T) lo = hi = 1;
-    else if (engine.steadyThrust(0, Vt, atm.sigma, mach) >= T) lo = hi = 0;
+    sim.contactNow = false;
+    const im = idleMode();
+    if (engine.steadyThrust(1, Vt, atm.sigma, mach, im) <= T) lo = hi = 1;
+    else if (engine.steadyThrust(0, Vt, atm.sigma, mach, im) >= T) lo = hi = 0;
     else {
       for (let i = 0; i < 40; i++) {
         const mid = 0.5 * (lo + hi);
-        if (engine.steadyThrust(mid, Vt, atm.sigma, mach) < T) lo = mid;
+        if (engine.steadyThrust(mid, Vt, atm.sigma, mach, im) < T) lo = mid;
         else hi = mid;
       }
     }
     sim.throttle = 0.5 * (lo + hi);
-    engine.setSteady(sim.throttle, Vt, atm.sigma, mach);
     // final state: level at alpha, elevator neutral, trim carries the moment
     residuals(alpha, de, T, Vt, hdg);
-    engine.setSteady(sim.throttle, Vt, atm.sigma, mach);
+    engine.setSteady(sim.throttle, Vt, atm.sigma, mach, im);
     sim.trim = de;
     sim.elev = 0;
     sim.V = Vt;

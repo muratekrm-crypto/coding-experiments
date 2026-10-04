@@ -1,15 +1,18 @@
 // Ambient life system (owner: ambient). Makes the Bay feel alive, cheaply and deterministically:
 //   • AI aircraft — SFO 28L/28R ILS arrivals, 01L/01R (+ some 28) departures, OAK 30 arrivals,
-//     GA tour Cessnas and a tour helicopter (kinematic templates, src/ambient/flightpaths.js)
-//   • boats — ferries on the real routes, sailboats, container ships to Oakland, tugs (routes
-//     planned offline on the real water mask: src/ambient/tools/planRoutes.mjs)
-//   • road traffic — GPU-animated cars/trucks on the bridges and freeways (1–2 draw calls)
-//   • gull flocks near the coast
+//     GA Cessnas and a tour helicopter (kinematic templates, flightpaths.js / airTraffic.js),
+//     never spawned onto the player's runway (parallel swap, departure hold, go-around)
+//   • boats — ferries on the real routes, tour boats, container ships to the Port of Oakland,
+//     ships at anchor, tugs, sailboats (tracks planned offline on the real water mask:
+//     src/ambient/tools/planRoutes.mjs → data/routes.json), foam wakes, nav lights
+//   • road traffic — GPU-animated cars/trucks on freeways, trunk/primary roads and the landmark
+//     bridges (2 draw calls), head/tail lights at night, density by time of day
+//   • gull flocks along the shore
 // Everything is a function of (seed, ambient clock) so captures/tests are reproducible.
-// Honours settings.traffic (off → nothing is drawn or exported). Budget: ≤ 40 draw calls.
+// Honours settings.traffic (off → nothing drawn, empty lists). Budget ≤ 40 draw calls.
 //
-// ctx.ambient = { aircraft: [{x,y,z,heading,type,callsign,airline,phase,runway,speed}],
-//                 boats: [{x,y,z,heading,type,name,speed}], stats(), clock, setClock(T), … }
+// ctx.ambient = { aircraft: [{x,y,z,heading,type,callsign,airline,phase,runway,speed,alt,vs,onGround}],
+//                 boats: [{x,y,z,heading,type,model,name,speed,length}], stats(), clock, setClock(T), … }
 import * as THREE from 'three';
 import { getAmbientRunways } from './airfield.js';
 import { createAirTraffic, AIRLINES, LOOPS } from './airTraffic.js';
@@ -21,7 +24,7 @@ import { createBoats } from './boats.js';
 import { createRoadTraffic } from './roadTraffic.js';
 import { createBirds } from './birds.js';
 
-const SEED = 20260927;
+export const SEED = 20260927;
 const T0 = 3600; // ambient clock at start: streams are mid-flow, the sky is already busy
 
 /** Fallback night factor from the clock (late September, PDT) when env is missing. */
@@ -35,7 +38,7 @@ export function activityAt(h) {
   const x = ((h % 24) + 24) % 24;
   // night trough 1–5 h, morning peak 8 h, midday plateau, evening peak 17.5 h
   const g = (c, w) => Math.exp(-(((x - c) / w) ** 2));
-  return Math.min(1, 0.12 + 0.55 * g(8, 1.6) + 0.5 * g(13, 3.5) + 0.62 * g(17.6, 1.8) + 0.25 * g(21, 2));
+  return Math.min(1, 0.12 + 0.55 * g(8, 1.6) + 0.5 * g(13, 3.5) + 0.62 * g(17.6, 1.8) + 0.25 * g(21, 2) + 0.25 * g(-3, 2) + 0.25 * g(27, 2));
 }
 
 export async function init(ctx) {
@@ -56,30 +59,30 @@ export async function init(ctx) {
     w.groundAt(x, z, groundTmp);
     return groundTmp.height;
   };
-  const air = createAirTraffic({
-    runways,
-    seed: SEED,
-    groundY,
-    density: (k, stream) => activityAt(settings.timeOfDay ?? 12) > 0.3 || (k % 3 === 0 && stream !== 'oakArr'),
-  });
+  const tAir = performance.now();
+  const air = createAirTraffic({ runways, seed: SEED, groundY });
 
   const bodyMat = createBodyMaterial();
-  const lights = new LightBatch(ctx, 900);
+  const lights = new LightBatch(ctx, 1100);
   const av = createAircraftView(ctx, bodyMat, lights);
   av.setWorld(ctx.world);
   root.add(av.group);
   root.add(lights.points);
+  const timings = { air: Math.round(performance.now() - tAir), init: 0 };
   emit('Ambient traffic…', 0.2);
 
   let boats = null;
   let roads = null;
   let birds = null;
+  let tb = performance.now();
   try {
     boats = createBoats(ctx, { bodyMaterial: bodyMat, lights, seed: SEED });
     root.add(boats.group);
   } catch (err) {
     console.error('[ambient] boats failed', err);
   }
+  timings.boats = Math.round(performance.now() - tb);
+  tb = performance.now();
   emit('Ambient traffic…', 0.4);
   try {
     roads = await createRoadTraffic(ctx, { seed: SEED });
@@ -87,6 +90,7 @@ export async function init(ctx) {
   } catch (err) {
     console.error('[ambient] road traffic failed', err);
   }
+  timings.roads = Math.round(performance.now() - tb);
   emit('Ambient traffic…', 0.85);
   try {
     birds = createBirds(ctx, { seed: SEED });
@@ -105,11 +109,10 @@ export async function init(ctx) {
   let enabled = settings.traffic !== false;
   let updateMs = 0;
   const pose = {};
-  const timings = { init: 0 };
 
   function entry(i) {
     while (airPool.length <= i) {
-      airPool.push({ x: 0, y: 0, z: 0, heading: 0, type: '', callsign: '', airline: '', phase: '', runway: '', speed: 0, alt: 0, vs: 0, onGround: false });
+      airPool.push({ x: 0, y: 0, z: 0, heading: 0, type: '', callsign: '', airline: '', phase: '', runway: '', speed: 0, alt: 0, vs: 0, onGround: false, alpha: 1 });
     }
     return airPool[i];
   }
@@ -129,26 +132,24 @@ export async function init(ctx) {
     air.setPlayer(player);
   }
 
-  function setVisible(v) {
+  function setEnabled(v) {
+    enabled = v;
     root.visible = v;
     if (!v) {
       aircraftList.length = 0;
       boatList.length = 0;
     }
   }
-  setVisible(enabled);
+  setEnabled(enabled);
   const offSettings = ctx.bus.on('settings:changed', ({ key, value }) => {
-    if (key === 'traffic') {
-      enabled = value !== false;
-      setVisible(enabled);
-    }
+    if (key === 'traffic') setEnabled(value !== false);
   });
   // a new player aircraft/spawn: re-evaluate runway protection immediately
   const offChanged = ctx.bus.on('aircraft:changed', () => {
     blockTimer = 0;
   });
 
-  // obstacle: AI aircraft are solid (cheap: ≤ 30 sphere tests)
+  // obstacles: AI aircraft (spheres) and large hulls (oriented boxes) are solid
   const offObstacle = ctx.world?.addObstacle?.({
     name: 'ambient-traffic',
     test(x, y, z, r) {
@@ -164,9 +165,10 @@ export async function init(ctx) {
       return null;
     },
   });
+  const offBoatObstacle = boats ? ctx.world?.addObstacle?.({ name: 'ambient-boats', test: (x, y, z, r) => (enabled ? boats.obstacle.test(x, y, z, r) : null) }) : null;
 
-  function updateAir(night) {
-    blockTimer -= ctx.time?.dt ?? 0.016;
+  function updateAir(night, dt) {
+    blockTimer -= dt;
     if (blockTimer <= 0) {
       blockTimer = 0.25;
       updatePlayer();
@@ -174,7 +176,9 @@ export async function init(ctx) {
     air.update(T);
     av.begin();
     let n = 0;
-    for (const s of air.slots) {
+    const slots = air.slots;
+    for (let i = 0; i < slots.length; i++) {
+      const s = slots[i];
       if (!s.active) continue;
       air.sample(s, pose);
       av.add(s.type, pose, s.livery, s.alpha, T, (s.k * 0.6180339) % 1, night);
@@ -214,8 +218,8 @@ export async function init(ctx) {
       e.onGround = false;
       e.alpha = 1;
     }
-    aircraftList.length = 0;
-    for (let i = 0; i < n; i++) aircraftList.push(airPool[i]);
+    for (let i = 0; i < n; i++) aircraftList[i] = airPool[i];
+    aircraftList.length = n;
     av.end(night);
   }
 
@@ -229,7 +233,7 @@ export async function init(ctx) {
     get clock() {
       return T;
     },
-    /** Jumps the ambient clock (tests/captures). Schedules are seekable. */
+    /** Jumps the ambient clock (tests/captures). All schedules are seekable. */
     setClock(t) {
       T = t;
     },
@@ -243,19 +247,23 @@ export async function init(ctx) {
     stats() {
       let calls = 0;
       root.traverseVisible((o) => {
-        if ((o.isMesh || o.isPoints) && (o.count ?? 1) > 0) calls++;
+        if (!(o.isMesh || o.isPoints)) return;
+        const n = o.isInstancedMesh ? o.count : o.geometry?.isInstancedBufferGeometry ? o.geometry.instanceCount : 1;
+        if (n > 0) calls++;
       });
       return {
         enabled,
         clock: T,
         aircraft: aircraftList.length,
         boats: boatList.length,
-        cars: roads?.count ?? 0,
-        birds: birds?.count ?? 0,
+        cars: enabled && roads ? roads.count : 0,
+        birds: enabled && birds ? birds.count : 0,
         lights: lights.n,
         drawCalls: calls,
         updateMs: Math.round(updateMs * 1000) / 1000,
         initMs: timings.init,
+        timings: { ...timings },
+        roads: roads ? { ...roads.state, demand: roads.allocator?.state.demand ?? 0, scale: roads.allocator?.state.scale ?? 1 } : null,
         traffic: { ...air.stats },
         blocked: Object.keys(air.blocked).filter((k) => air.blocked[k]),
       };
@@ -264,6 +272,7 @@ export async function init(ctx) {
       offSettings();
       offChanged();
       offObstacle?.();
+      offBoatObstacle?.();
       ctx.scene.remove(root);
       av.dispose();
       lights.dispose();
@@ -280,15 +289,16 @@ export async function init(ctx) {
       if (!enabled) return;
       const ts = performance.now();
       T += dt;
-      const night = ctx.env?.nightFactor ?? nightFromClock(settings.timeOfDay ?? 12);
+      const h = settings.timeOfDay ?? 12;
+      const night = ctx.env?.nightFactor ?? nightFromClock(h);
       bodyMat.userData.uniforms.uNight.value = night;
       lights.begin();
-      updateAir(night);
-      if (boats) boats.update(T, dt, night, boatList);
-      if (roads) roads.update(T, dt, night, activityAt(settings.timeOfDay ?? 12));
-      if (birds) birds.update(T, dt);
+      updateAir(night, dt);
+      if (boats) boats.update(T, dt, night, boatList, settings.wind?.fromDeg ?? 280);
+      if (roads) roads.update(T, dt, night, activityAt(h));
+      if (birds) birds.update(T, dt, night);
       lights.end();
-      updateMs = updateMs * 0.9 + (performance.now() - ts) * 0.1;
+      updateMs = updateMs * 0.95 + (performance.now() - ts) * 0.05;
     },
   };
 }

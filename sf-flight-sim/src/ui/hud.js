@@ -75,6 +75,7 @@ export class HudRenderer {
   }
 
   resize(w, h, dpr) {
+    if (w === this.w && h === this.h && dpr === this.dpr) return;
     this.w = w;
     this.h = h;
     this.dpr = dpr;
@@ -101,15 +102,95 @@ export class HudRenderer {
   }
 
   /**
-   * @param {object} d HUD data (see index.js buildHudData)
+   * @param {object} d HUD data (see hud-data.js)
    * @param {object} L layout from computeHudLayout
+   * @param {null|object} marker mission target marker (see drawMarker)
    */
-  draw(d, L) {
+  draw(d, L, marker = null) {
     this.clear();
+    this.g.textBaseline = 'middle';
+    if (marker) this.drawMarker(marker);
     if (!d) return;
     if (L.pfd) this.drawPfd(d, L.pfd, L.mode);
     if (L.engine) this.drawEngine(d, L.engine);
     if (L.strip) this.drawStrip(d, L.strip);
+  }
+
+  /**
+   * Next-checkpoint marker in screen space (CSS px): corner brackets around an on-screen target,
+   * or an arrow on an ellipse around the screen centre pointing towards an off-screen one.
+   * m: { on, x, y, r (px), angle (rad, screen space, 0 = right, +down), label, color, cx, cy, rx, ry }
+   */
+  drawMarker(m) {
+    const g = this.g;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const color = m.color ?? C.accent;
+    g.lineWidth = 2.2;
+    g.strokeStyle = color;
+    g.fillStyle = color;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    font(g, 12, 800);
+    g.textBaseline = 'middle';
+    if (m.on) {
+      const r = Math.max(13, Math.min(m.r, 220));
+      const k = Math.min(14, r * 0.45);
+      const lw = m.label ? g.measureText(m.label).width + 24 : 0;
+      const bw = Math.max(2 * r + 12, lw);
+      this.dirty.push({ x: m.x - bw / 2, y: m.y - r - 6, w: bw, h: 2 * r + 34 });
+      g.shadowColor = 'rgba(0,0,0,0.55)';
+      g.shadowBlur = 4;
+      g.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const cx = m.x + sx * r;
+        const cy = m.y + sy * r;
+        g.moveTo(cx - sx * k, cy);
+        g.lineTo(cx, cy);
+        g.lineTo(cx, cy - sy * k);
+      }
+      g.stroke();
+      if (m.label) {
+        const tw = g.measureText(m.label).width;
+        rr(g, m.x - tw / 2 - 7, m.y + r + 5, tw + 14, 18, 9);
+        g.shadowBlur = 0;
+        g.fillStyle = 'rgba(6, 9, 14, 0.72)';
+        g.fill();
+        text(g, m.label, m.x, m.y + r + 14.5, 'center', '#fff');
+      }
+      g.shadowBlur = 0;
+      return;
+    }
+    const ax = m.cx + Math.cos(m.angle) * m.rx;
+    const ay = m.cy + Math.sin(m.angle) * m.ry;
+    this.dirty.push({ x: ax - 48, y: ay - 48, w: 96, h: 96 });
+    if (m.label) {
+      const lw = g.measureText(m.label).width + 24;
+      const lx0 = ax - Math.cos(m.angle) * 30;
+      const ly0 = ay - Math.sin(m.angle) * 26;
+      this.dirty.push({ x: lx0 - lw / 2, y: ly0 - 12, w: lw, h: 24 });
+    }
+    g.save();
+    g.translate(ax, ay);
+    g.rotate(m.angle);
+    g.shadowColor = 'rgba(0,0,0,0.55)';
+    g.shadowBlur = 5;
+    g.beginPath();
+    g.moveTo(16, 0);
+    g.lineTo(-6, -12);
+    g.lineTo(-1, 0);
+    g.lineTo(-6, 12);
+    g.closePath();
+    g.fill();
+    g.restore();
+    if (m.label) {
+      const lx = ax - Math.cos(m.angle) * 30;
+      const ly = ay - Math.sin(m.angle) * 26;
+      const tw = g.measureText(m.label).width;
+      rr(g, lx - tw / 2 - 7, ly - 9, tw + 14, 18, 9);
+      g.fillStyle = 'rgba(6, 9, 14, 0.72)';
+      g.fill();
+      text(g, m.label, lx, ly + 0.5, 'center', '#fff');
+    }
   }
 
   // ---------------------------------------------------------------- PFD
@@ -339,7 +420,7 @@ export class HudRenderer {
       const tw = g.measureText(s).width;
       const by = cy + 44;
       rr(g, cx - tw / 2 - 14, by - 9, tw + 28, 18, 4);
-      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.fillStyle = 'rgba(4,6,9,0.82)';
       g.fill();
       font(g, 8, 700);
       text(g, 'RA', cx - tw / 2 - 11, by + 0.5, 'left', C.dim);
@@ -463,7 +544,7 @@ export class HudRenderer {
       g.moveTo(ex - (isMaj ? 8 : 5), ty);
       g.lineTo(ex, ty);
       g.stroke();
-      if (isMaj && n >= (metric ? 40 : 20)) text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
+      if (isMaj && n >= (metric ? 40 : 20) && Math.abs(ty - cy) > 15) text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
     }
     // V-speed bugs
     font(g, 8.5, 800);
@@ -498,6 +579,7 @@ export class HudRenderer {
       g.stroke();
     }
     g.restore();
+    g.textBaseline = 'middle';
     // unit label
     font(g, 8.5, 700);
     text(g, metric ? 'KM/H' : 'KT', x + 6, y + 9, 'left', C.cyan);
@@ -514,7 +596,9 @@ export class HudRenderer {
     g.closePath();
     g.fillStyle = C.box;
     g.fill();
-    const low = vs.stall && !d.onGround && d.ias / 0.514444 < (vs.stallClean ?? vs.stall) * 1.05;
+    const vsc = vs.stallClean ?? vs.stall;
+    const vStall = vs.stall ? vsc + (vs.stall - vsc) * clamp(d.flapsFrac ?? 0, 0, 1) : 0;
+    const low = vStall > 0 && !d.onGround && d.ias / 0.514444 < vStall * 1.05;
     g.strokeStyle = low || d.overspeed ? C.red : C.white;
     g.lineWidth = 1.3;
     g.stroke();
@@ -569,9 +653,10 @@ export class HudRenderer {
       g.moveTo(x, ty);
       g.lineTo(x + (isMaj ? 8 : 5), ty);
       g.stroke();
-      if (isMaj) text(g, group(n), x + 11, ty + 0.5, 'left', C.white);
+      if (isMaj && Math.abs(ty - cy) > 15) text(g, group(n), x + 11, ty + 0.5, 'left', C.white);
     }
     g.restore();
+    g.textBaseline = 'middle';
     font(g, 8.5, 700);
     text(g, metric ? 'M' : 'FT', x + w - 6, y + 9, 'right', C.cyan);
     // current value box (pointer to the left)
@@ -645,8 +730,13 @@ export class HudRenderer {
     const show = metric ? Math.abs(v) >= 2 : Math.abs(v) >= 400;
     if (show) {
       const s = metric ? Math.abs(v).toFixed(1) : String(Math.round(Math.abs(v) / 50) * 50);
-      font(g, 10, 800);
-      text(g, s, x + w / 2, v > 0 ? y + 9 : y + h - 8, 'center', C.green);
+      font(g, s.length > 3 ? 9.5 : 10.5, 800);
+      const ry = v > 0 ? y + 10 : y + h - 10;
+      const tw = g.measureText(s).width;
+      rr(g, x + w / 2 + 1 - tw / 2 - 3, ry - 7, tw + 6, 14, 3);
+      g.fillStyle = C.box;
+      g.fill();
+      text(g, s, x + w / 2 + 1, ry + 0.5, 'center', C.green);
     }
   }
 
@@ -673,7 +763,7 @@ export class HudRenderer {
       g.moveTo(tx, y + h);
       g.lineTo(tx, y + h - (big ? 7 : 4));
       g.stroke();
-      if (big) {
+      if (big && Math.abs(tx - cx) > 27) {
         const lab = n === 0 ? 'N' : n === 90 ? 'E' : n === 180 ? 'S' : n === 270 ? 'W' : String(n / 10);
         text(g, lab, tx, y + h - 14, 'center', n % 90 === 0 ? C.white : C.dim);
       }
@@ -794,10 +884,11 @@ export class HudRenderer {
         }
       }
     } else {
-      font(g, 9, 700);
-      text(g, 'GEAR', R - 34, yy, 'right', C.dim);
-      font(g, 10.5, 800);
+      font(g, 10, 800);
       text(g, 'FIXED', R, yy + 0.5, 'right', C.faint);
+      const fw = g.measureText('FIXED').width;
+      font(g, 9, 700);
+      text(g, 'GEAR', R - fw - 6, yy, 'right', C.dim);
     }
     // trim + brakes / speedbrake chips
     yy = 90;
@@ -853,20 +944,20 @@ export class HudRenderer {
     g.textBaseline = 'middle';
     const segs = [];
     const metric = isMetric(d.units);
-    segs.push({ label: `IAS ${speedUnit(d.units).toUpperCase()}`, value: String(Math.round(toSpeed(d.ias, d.units))), w: 82, color: d.overspeed ? C.red : C.white });
-    segs.push({ label: `ALT ${altUnit(d.units).toUpperCase()}`, value: group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), w: 96 });
+    segs.push({ label: `IAS ${speedUnit(d.units).toUpperCase()}`, value: String(Math.round(toSpeed(d.ias, d.units))), w: 74, color: d.overspeed ? C.red : C.white });
+    segs.push({ label: `ALT ${altUnit(d.units).toUpperCase()}`, value: group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), w: 86 });
     const vsv = toVs(d.vs, d.units);
-    segs.push({ label: `VS ${vsUnit(d.units).toUpperCase()}`, value: `${vsv >= 0 ? '+' : '−'}${metric ? Math.abs(vsv).toFixed(1) : Math.round(Math.abs(vsv) / 10) * 10}`, w: 84, color: C.green });
-    segs.push({ label: 'HDG', value: fmtHeading(d.heading), w: 62 });
+    segs.push({ label: `VS ${vsUnit(d.units).toUpperCase()}`, value: `${vsv >= 0 ? '+' : '−'}${metric ? Math.abs(vsv).toFixed(1) : Math.round(Math.abs(vsv) / 10) * 10}`, w: 80, color: C.green });
+    segs.push({ label: 'HDG', value: fmtHeading(d.heading), w: 56 });
     const raFt = d.agl / 0.3048;
-    if (!d.onGround && raFt < 2500) segs.push({ label: 'RA', value: String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), w: 66, color: raFt < 200 ? C.amber : C.white });
-    else segs.push({ label: 'GS', value: String(Math.round(toSpeed(d.gs, d.units))), w: 66 });
+    if (!d.onGround && raFt < 2500) segs.push({ label: 'RA', value: String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), w: 62, color: raFt < 200 ? C.amber : C.white });
+    else segs.push({ label: 'GS', value: String(Math.round(toSpeed(d.gs, d.units))), w: 62 });
     const gearTxt = !d.retractable ? null : (d.gearPos ?? 0) > 0.99 ? 'DN' : (d.gearPos ?? 0) > 0.01 ? '···' : 'UP';
     const angle = d.flapsAngle ?? 0;
-    segs.push({ label: 'FLAPS', value: angle > 0.5 ? `${Math.round(angle)}°` : 'UP', w: 62, color: angle > 0.5 ? C.cyan : C.white });
-    if (gearTxt) segs.push({ label: 'GEAR', value: gearTxt, w: 52, color: gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber });
+    segs.push({ label: 'FLAPS', value: angle > 0.5 ? `${Math.round(angle)}°` : 'UP', w: 58, color: angle > 0.5 ? C.cyan : C.white });
+    if (gearTxt) segs.push({ label: 'GEAR', value: gearTxt, w: 50, color: gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber });
     const used = segs.reduce((s, x) => s + x.w, 0);
-    const apW = d.approach ? 146 : 0;
+    const apW = d.approach ? 152 : 0;
     let x = Math.max(10, (W - used - apW) / 2);
     for (const s of segs) {
       font(g, 8.5, 700);

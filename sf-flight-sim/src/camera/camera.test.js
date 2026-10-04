@@ -1,0 +1,161 @@
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import { CameraDirector, CAMERA_MODES } from './director.js';
+import { SpringVec3, springScalar } from './spring.js';
+
+// hilly fake world: terrain everywhere (no water), sea level elsewhere
+const hill = (x, z) => 40 + 35 * Math.sin(x / 90) * Math.cos(z / 110);
+const world = {
+  groundAt: (x, z, out = {}) => Object.assign(out, { height: hill(x, z), type: 'ground', friction: 0.8 }),
+  heightAt: (x, z) => hill(x, z),
+};
+const info = { cockpitEye: [-0.3, 0.5, -1.5], cockpitFov: 64, cockpitPitch: -0.1, chase: { distance: 15, height: 3.5 }, radius: 6 };
+
+function makeTarget() {
+  return { position: new THREE.Vector3(0, 60, 0), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(0, 0, -50), info, vs: { gForce: 1, onGround: false } };
+}
+
+function fly(director, T, frames, fn, after) {
+  const e = new THREE.Euler();
+  for (let i = 0; i < frames; i++) {
+    const t = i / 60;
+    fn?.(t, T, e);
+    director.update(1 / 60, T);
+    after?.(t);
+  }
+}
+
+describe('CameraDirector', () => {
+  it('never puts the camera below the ground in any mode, at any attitude', () => {
+    for (const mode of [...CAMERA_MODES, 'replay']) {
+      const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1e5);
+      const replay = {
+        active: true,
+        elapsed: 0,
+        duration: 12,
+        startAt: 0,
+        endAt: 12,
+        poseAt: (t, out) => {
+          out.position.set(t * 50, hill(t * 50, 0) + 3, 0);
+          out.quaternion.identity();
+          out.velocity.set(50, 0, 0);
+          return out;
+        },
+      };
+      const d = new CameraDirector({ camera, world, getReplay: () => replay });
+      d.setMode(mode);
+      const T = makeTarget();
+      let worst = Infinity;
+      fly(d, T, 720, (t, T2, e) => {
+        // skim the hills 3 m above the terrain while rolling, pitching and yawing hard
+        const x = Math.sin(t * 0.7) * 400;
+        const z = -t * 60;
+        T2.position.set(x, hill(x, z) + 3, z);
+        e.set(Math.sin(t * 1.3) * 1.2, t * 0.8, Math.sin(t * 2.1) * 3, 'YXZ');
+        T2.quaternion.setFromEuler(e);
+        T2.velocity.set(Math.cos(t * 0.7) * 280, 0, -60);
+        replay.elapsed = t % 12;
+      }, () => {
+        const p = camera.position;
+        worst = Math.min(worst, p.y - hill(p.x, p.z));
+      });
+      expect(worst, `mode ${mode}`).toBeGreaterThanOrEqual(-1e-6);
+    }
+  });
+
+  it('snaps (no swoop) after a teleport such as a reset or spawn change', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world });
+    d.setMode('chase');
+    const T = makeTarget();
+    fly(d, T, 120, (t, T2) => T2.position.set(0, 200, -t * 50));
+    // teleport 6 km away without telling the director
+    T.position.set(6000, 300, 6000);
+    d.update(1 / 60, T);
+    const dist = camera.position.distanceTo(T.position);
+    expect(dist).toBeLessThan(info.chase.distance * 2.5);
+    expect(dist).toBeGreaterThan(info.chase.distance * 0.4);
+  });
+
+  it('snaps immediately when requested (aircraft change)', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world });
+    const T = makeTarget();
+    fly(d, T, 60);
+    T.position.set(30, 200, 20); // small jump: below the teleport threshold
+    d.requestSnap();
+    d.update(1 / 60, T);
+    expect(camera.position.distanceTo(T.position)).toBeLessThan(info.chase.distance * 1.5);
+  });
+
+  it('chase camera sits behind and above, looking at the aircraft', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: null });
+    const T = makeTarget();
+    T.position.set(0, 500, 0);
+    fly(d, T, 120);
+    expect(camera.position.z).toBeGreaterThan(T.position.z + 8); // behind (nose points -Z)
+    expect(camera.position.y).toBeGreaterThan(T.position.y);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    const toAc = T.position.clone().sub(camera.position).normalize();
+    expect(fwd.dot(toAc)).toBeGreaterThan(0.95);
+  });
+
+  it('mouse orbit eases back behind the aircraft after release', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: null });
+    const T = makeTarget();
+    T.position.set(0, 500, 0);
+    T.velocity.set(0, 0, 0);
+    d.dragging = true;
+    d.look(400, 0);
+    fly(d, T, 30);
+    expect(Math.abs(d.lookYaw)).toBeGreaterThan(1);
+    d.dragging = false;
+    fly(d, T, 600);
+    expect(Math.abs(d.lookYaw)).toBeLessThan(0.05);
+  });
+
+  it('cockpit camera uses the eye point, near 0.05 and moves rigidly with the aircraft', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world });
+    d.setMode('cockpit');
+    const T = makeTarget();
+    T.position.set(100, 300, 100);
+    T.velocity.set(0, 0, 0);
+    fly(d, T, 10);
+    expect(camera.near).toBeCloseTo(0.05);
+    const eye = new THREE.Vector3(...info.cockpitEye).add(T.position);
+    expect(camera.position.distanceTo(eye)).toBeLessThan(0.05);
+  });
+
+  it('tower camera picks the SFO tower cab near SFO and frames the aircraft with a long lens', () => {
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const flat = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'ground' }), heightAt: () => 0 };
+    const d = new CameraDirector({ camera, world: flat, getAirports: () => ({ towerCab: { x: 1200, y: 67, z: -300 } }) });
+    d.setMode('tower');
+    const T = makeTarget();
+    T.position.set(1930, 10, 862);
+    fly(d, T, 30);
+    expect(camera.position.x).toBeCloseTo(1200, 0);
+    expect(camera.position.y).toBeCloseTo(67, 0);
+    expect(camera.fov).toBeLessThan(30);
+  });
+});
+
+describe('springs', () => {
+  it('critically damped scalar spring converges without overshoot', () => {
+    const s = { x: 0, v: 0 };
+    let max = 0;
+    for (let i = 0; i < 600; i++) max = Math.max(max, springScalar(s, 1, 6, 1 / 60));
+    expect(s.x).toBeCloseTo(1, 3);
+    expect(max).toBeLessThanOrEqual(1 + 1e-6);
+  });
+
+  it('is stable for huge time steps', () => {
+    const v = new SpringVec3();
+    v.step(new THREE.Vector3(100, 0, 0), 20, 5);
+    expect(Number.isFinite(v.value.x)).toBe(true);
+    expect(v.value.x).toBeLessThanOrEqual(100);
+  });
+});

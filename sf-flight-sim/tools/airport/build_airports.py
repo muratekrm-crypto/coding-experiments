@@ -58,6 +58,7 @@ AIRPORTS = {
     'SFO': dict(
         icao='KSFO', name='San Francisco International', elevFt=13,
         bbox=(-2700, 3300, -2600, 2500),
+        # listed in marking priority: at intersections the earlier runway's markings continue
         runways=[('10L', '28R', 11870, 200), ('10R', '28L', 11381, 200), ('01R', '19L', 8650, 200), ('01L', '19R', 7650, 200)],
         taxiCore=23.0, taxiTotal=38.0, holdDist=85.0,
         terminals={  # Overture building ids (prefix) -> role
@@ -382,6 +383,24 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
     rw_union = unary_union(rects_ext)
     core_vis = core.difference(aprons).difference(rw_union).simplify(0.25)
     shoulders = total.simplify(0.3)
+    # NON-OVERLAPPING render layers (everything is drawn at the same height, so overlaps would
+    # z-fight): runways (priority-clipped) > taxiway core > apron > shoulder
+    aprons_vis = aprons.difference(rw_union).simplify(0.25)
+    shoulders_vis = shoulders.difference(core).difference(aprons).difference(rw_union).simplify(0.25)
+    runway_polys = []
+    taken = None
+    for rw, rect in zip(rws, rects_ext):
+        g = rect if taken is None else rect.difference(taken)
+        taken = rect if taken is None else taken.union(rect)
+        runway_polys.append(dict(key=f"{rw['lo']}/{rw['hi']}", polys=[q for p in polys(g) for q in poly_out(p, 4)]))
+
+    # painted taxiway / taxilane centrelines stop at the runway edge (FAA: no taxiway paint on runways)
+    paint_cut = rw_union.buffer(0.5)
+    taxi_paint = []
+    for t in taxi:
+        for l in lines(t['geom'].difference(paint_cut)):
+            if l.length > 4:
+                taxi_paint.append(dict(ref=t['ref'], kind=t['kind'], geom=l))
 
     # taxiway edge markings: core boundary away from aprons/runways
     edge_cut = unary_union([aprons.buffer(2.0), rw_union.buffer(3.0)])
@@ -433,7 +452,7 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
                 # in x/z (z south) the right of heading vector (tx,tz) is (-tz, tx)
                 lo_left = (rw['ux'] * right_x + rw['uz'] * right_z) > 0
                 label = f"{rw['lo']}-{rw['hi']}" if lo_left else f"{rw['hi']}-{rw['lo']}"
-                holds.append(dict(x=r1(p.x), z=r1(p.y), dx=round(tx, 4), dz=round(tz, 4), w=ap['taxiCore'] if not (t['north']) else ap.get('northCore', ap['taxiCore']), label=label, rw=f"{rw['lo']}/{rw['hi']}"))
+                holds.append(dict(x=r1(p.x), z=r1(p.y), dx=round(tx, 4), dz=round(tz, 4), ref=t['ref'], w=ap['taxiCore'] if not (t['north']) else ap.get('northCore', ap['taxiCore']), label=label, rw=f"{rw['lo']}/{rw['hi']}"))
 
     # taxiway centerline lights (green, every 30 m) and edge lights (blue, every 45 m)
     no_light = unary_union([rw_union.buffer(4), aprons.buffer(-3)])
@@ -506,6 +525,9 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
             if p['building_id'] == b['id']:
                 if p['name'] == ap['towerPart']:
                     continue
+                tp = next((q for q in parts if q['name'] == ap['towerPart']), None)
+                if tp is not None and p['geom'].centroid.distance(tp['geom'].centroid) < 20:
+                    continue  # tower shaft: modelled by the airport system
                 ps.append(dict(poly=poly_out(p['geom'].simplify(0.4))[0] if poly_out(p['geom'].simplify(0.4)) else None, h=p['height'], minH=p['min_height'] or 0.0))
         terms.append(dict(id=b['id'][:8], role=role, name=b['name'], h=b['height'] or 20.0, poly=poly_out(b['geom'].simplify(0.5)), parts=[q for q in ps if q['poly'] and q['h']]))
     for p in parts:
@@ -535,13 +557,17 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
         print(f"   {rw['lo']}/{rw['hi']}: length {rw['length']:.1f} m ({rw['length'] / FT:.0f} ft, FAA {rw['lenFt']}), stopways {rw['stop']}")
 
     data = dict(
-        id=code, elevation=round(elev, 3),
+        id=code, elevation=round(elev, 4),
         bounds=dict(minX=r1(x0 - 10), maxX=r1(x1 + 10), minZ=r1(z0 - 10), maxZ=r1(z1 + 10)),
         stopways={f"{rw['lo']}/{rw['hi']}": list(rw['stop']) for rw in rws},
-        aprons=[q for p in polys(aprons) for q in poly_out(p, 30)],
+        # render layers: mutually exclusive polygons ([outer, hole…] rings of flat x,z)
+        runwayPolys=runway_polys,
+        aprons=[q for p in polys(aprons_vis) for q in poly_out(p, 8)],
         taxiways=[q for p in polys(core_vis) for q in poly_out(p, 8)],
-        shoulders=[q for p in polys(shoulders) for q in poly_out(p, 30)],
+        shoulders=[q for p in polys(shoulders_vis) for q in poly_out(p, 8)],
+        # raw Overture centrelines (taxi routing) and the painted (runway-clipped) ones
         taxiLines=[dict(ref=t['ref'], kind=t['kind'], pts=line_out(t['geom'])) for t in taxi],
+        taxiPaint=[dict(ref=t['ref'], kind=t['kind'], pts=line_out(t['geom'])) for t in taxi_paint],
         edgeLines=[line_out(l) for l in edge_lines],
         leadIn=[line_out(l) for l in lead_in],
         holds=holds,
@@ -621,7 +647,7 @@ def write_flatten(all_data):
            '',
            'export const FLATTEN_ZONES = [']
     for code, d in all_data.items():
-        h = round(d['elevation'] - 0.1, 3)
+        h = round(d['elevation'] - 0.1, 4)
         for i, poly in enumerate(d['flatten']):
             out.append(f"  {{ name: '{code} airfield{'' if i == 0 else f' {i + 1}'}', airport: '{code}', height: {h}, blend: 120, polygon: {pts_js(poly)} }},")
     out.append('];')

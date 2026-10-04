@@ -26,12 +26,13 @@ export class TrafficVoice extends Voice {
     this.dist = gain(ac, 0, this.pan);
     this.absorb = filter(ac, 'lowpass', 8000, 0.5, this.dist);
     this.roarGain = gain(ac, 0, this.absorb);
-    this.roarLP = filter(ac, 'lowpass', 900, 0.6, this.roarGain);
+    // roar → chop VCA (helicopter blade slap modulates it; constant for the others)
+    this.chopVca = gain(ac, 1, this.roarGain);
+    this.chopDepth = gain(ac, 0, this.chopVca.gain);
+    this.roarLP = filter(ac, 'lowpass', 900, 0.6, this.chopVca);
     this.whineGain = gain(ac, 0, this.absorb);
     this.propGain = gain(ac, 0, this.absorb);
     this.propLP = filter(ac, 'lowpass', 900, 0.8, this.propGain);
-    this.chopVca = gain(ac, 0.5, this.roarGain);
-    this.chopDepth = gain(ac, 0, this.chopVca.gain);
   }
 
   start() {
@@ -57,30 +58,32 @@ export class TrafficVoice extends Voice {
     this.set(this.absorb.frequency, airAbsorptionHz(d), 0.1);
     this.set(this.pan.pan, clamp(t.pan, -0.9, 0.9), 0.08);
     if (kind === 'jet') {
-      this.set(this.roarLP.frequency, (500 + 900 * p) * dop, 0.1);
-      this.set(this.roarGain.gain, 0.32 * p, 0.1);
-      this.set(this.whine.frequency, 1750 * dop, 0.05);
-      this.set(this.whineGain.gain, 0.035, 0.1);
+      // calibrated: an airliner climbing out 150 m overhead ≈ 10 dB louder than the C172 idling
+      this.set(this.roarLP.frequency, (450 + 1100 * p) * dop, 0.1);
+      this.set(this.roarGain.gain, 1.35 * p * p + 0.15, 0.1);
+      this.set(this.whine.frequency, (900 + 1100 * p) * dop, 0.05);
+      this.set(this.whineGain.gain, 0.05 + 0.03 * (1 - p), 0.1);
       this.set(this.propGain.gain, 0, 0.1);
       this.set(this.chopDepth.gain, 0, 0.1);
     } else if (kind === 'prop') {
       this.set(this.roarLP.frequency, 700 * dop, 0.1);
-      this.set(this.roarGain.gain, 0.08, 0.1);
+      this.set(this.roarGain.gain, 0.15, 0.1);
       this.set(this.whineGain.gain, 0, 0.1);
-      this.set(this.prop.frequency, 82 * dop, 0.05);
+      this.set(this.prop.frequency, (60 + 22 * p) * dop, 0.05);
       this.set(this.propLP.frequency, 1600 * dop, 0.1);
-      this.set(this.propGain.gain, 0.2, 0.1);
+      this.set(this.propGain.gain, 0.35 * p, 0.1);
       this.set(this.chopDepth.gain, 0, 0.1);
     } else {
       // helicopter: main-rotor blade slap = noise chopped at ~19 Hz × doppler
       this.set(this.roarLP.frequency, 1100 * dop, 0.1);
-      this.set(this.roarGain.gain, 0.3, 0.1);
+      this.set(this.roarGain.gain, 0.6, 0.1);
       this.set(this.chop.frequency, 19 * dop, 0.05);
       this.set(this.chopDepth.gain, 0.5, 0.1);
       this.set(this.whine.frequency, 2400 * dop, 0.05);
       this.set(this.whineGain.gain, 0.012, 0.1);
       this.set(this.propGain.gain, 0, 0.1);
     }
+    this.set(this.chopVca.gain, kind === 'heli' ? 0.55 : 1, 0.1);
     this.set(this.out.gain, 1, 0.1);
   }
 }

@@ -15,7 +15,10 @@ import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { GG_REF } from './refData.js';
 
-export const GG_ORANGE = 0xc0362c;
+export const GG_ORANGE = 0xc0362c; // official "International Orange" (Golden Gate)
+// Render albedo: the official paint chip reads too magenta under a blue sky + ACES tone mapping;
+// a slightly yellower albedo reproduces the orange-vermilion the towers show in photographs.
+const ORANGE_ALBEDO = 0xc4472b;
 
 /** Published / modelled dimensions (metres). */
 export const GG = {
@@ -33,19 +36,19 @@ export const GG = {
   panel: 7.62, // 25 ft truss panels
   suspSpacing: 15.24, // 50 ft
   deckStrutY: [58.5, 62.6], // under-deck strut between the legs (deck bearing)
-  // portal struts above the deck [bottom, top]
+  // portal struts above the deck [bottom, top] — openings shrink upwards (≈ 42, 26, 23, 15 m)
   portals: [
-    [99, 111.5],
-    [139.5, 149.5],
-    [176.5, 186],
-    [204.5, 222.5],
+    [113, 125],
+    [151, 160],
+    [183, 191],
+    [206, 222.5],
   ],
-  // leg tiers: [y0, y1, along (u), across (v)] — setbacks just above each portal
+  // leg tiers: [y0, y1, along (u), across (v)] — setbacks at the top of each portal strut
   tiers: [
-    [null, 111.5, 16.8, 10.2],
-    [111.5, 149.5, 14.8, 9.6],
-    [149.5, 186, 12.9, 9.0],
-    [186, 222.5, 11.0, 8.4],
+    [null, 125, 16.8, 10.2],
+    [125, 160, 14.7, 9.6],
+    [160, 191, 12.9, 9.0],
+    [191, 222.5, 11.0, 8.4],
   ],
 };
 
@@ -146,23 +149,27 @@ function legProfile(du, dv, vc) {
 }
 
 const COL = {
-  orange: GG_ORANGE,
-  orangeDark: 0xa82f27,
+  orange: ORANGE_ALBEDO,
+  orangeDark: 0xa93a26,
   concrete: 0xb8b2a6,
   concreteDark: 0x8d877c,
   asphalt: 0x3b3b3d,
   sidewalk: 0x9a9388,
   marking: 0xe9e6da,
   lampHead: 0xdcdcd2,
-  barrier: 0xd8cf5a,
+  barrier: 0xc9bb6a,
+  pylon: 0xc9c1b0,
+  pylonDark: 0xa39b8b,
 };
-const ORANGE_ROUGH = 0.62;
+const ORANGE_ROUGH = 0.68;
 const ORANGE_WEATHER = 0.65;
 
 /** Night floodlight emissive for the orange paint at height y (lit from below). */
 function floodEmit(m, y) {
-  const k = 0.95 - 0.5 * Math.min(1, Math.max(0, (y - 10) / 220));
-  m.glow(0.95 * k, 0.24 * k, 0.07 * k);
+  // floodlights at the tower bases and on the deck: brightest low on the legs, fading upwards
+  const t = Math.min(1, Math.max(0, (y - 10) / 215));
+  const k = 0.62 - 0.36 * t;
+  m.glow(0.95 * k, 0.21 * k, 0.055 * k);
 }
 
 function buildTower(m, lights, spec, sT, groundY) {
@@ -200,7 +207,7 @@ function buildTower(m, lights, spec, sT, groundY) {
   }
 
   // --- legs ---------------------------------------------------------------------------
-  m.paint(COL.orange, ORANGE_ROUGH, 0.05, ORANGE_WEATHER);
+  m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER);
   for (const side of [-1, 1]) {
     const vc = side * legV;
     for (const [y0raw, y1, du, dv] of GG.tiers) {
@@ -216,6 +223,8 @@ function buildTower(m, lights, spec, sT, groundY) {
     m.box(sT - 3.0, 226.6, vc - 2.6, sT + 3.0, GG.towerTop, vc + 2.6);
     lights.push([sT, GG.towerTop + 0.8, vc, 'beacon']);
     lights.push([sT + 2.5, 151, vc + side * 4.6, 'obst']);
+    lights.push([sT + 10.5, GG.pierTop + 1.6, vc, 'flood']);
+    lights.push([sT - 10.5, GG.pierTop + 1.6, vc, 'flood']);
     lights.push([sT - 2.5, 151, vc + side * 4.6, 'obst']);
   }
 
@@ -319,7 +328,7 @@ function buildDeck(spec, far, mid, near, lights, a, b, opts = {}) {
       far.quad(u[1], u[0], u[3], u[2]);
     }
     // ---- far-only solid truss band (replaced by the lattice up close) ----
-    opts.farOnly?.paint(COL.orange, ORANGE_ROUGH, 0.05, ORANGE_WEATHER).glow(0.08, 0.02, 0.006);
+    opts.farOnly?.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER).glow(0.08, 0.02, 0.006);
     if (opts.farOnly) {
       for (const sd of [-1, 1]) {
         const q = [loc(s0, sd * V, -D), loc(s1, sd * V, -D), loc(s1, sd * V, 0.3), loc(s0, sd * V, 0.3)];
@@ -330,7 +339,7 @@ function buildDeck(spec, far, mid, near, lights, a, b, opts = {}) {
       opts.farOnly.quad(bq[1], bq[0], bq[3], bq[2]);
     }
     // ---- truss lattice (mid mesh) ----
-    mid.paint(COL.orange, ORANGE_ROUGH, 0.05, ORANGE_WEATHER).glow(0.1, 0.025, 0.008);
+    mid.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER).glow(0.1, 0.025, 0.008);
     for (const sd of [-1, 1]) {
       const v = sd * V;
       const t0 = loc(s0, v, -0.45), t1 = loc(s1, v, -0.45);
@@ -379,9 +388,9 @@ function buildDeck(spec, far, mid, near, lights, a, b, opts = {}) {
       near.quad(q[0], q[1], q[2], q[3]);
     }
     // ---- lamps every 6 panels (≈ 45.7 m), staggered ----
-    if (i % 6 === 0) {
+    if (i % 4 === 0) {
       for (const sd of [-1, 1]) {
-        if ((i / 6 + (sd > 0 ? 0 : 1)) % 2 === 0) continue;
+        if ((i / 4 + (sd > 0 ? 0 : 1)) % 2 === 0) continue;
         const v = sd * (GG.roadHalf + 0.6);
         near.paint(COL.orange, 0.55, 0.05, 0.3).glow(0.06, 0.015, 0.005).thin(0.12);
         near.beam(loc(sm, v, 0.2), loc(sm, v, 8.6), 0.26, 0.26);
@@ -400,7 +409,7 @@ function buildBent(spec, m, st, groundY) {
   const f = spec.path.at(st, {});
   const top = f.y - GG.trussDepth - 0.3;
   if (top - groundY < 3) return;
-  m.paint(COL.orange, ORANGE_ROUGH, 0.05, ORANGE_WEATHER).glow(0.1, 0.025, 0.008);
+  m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER).glow(0.1, 0.025, 0.008);
   const leg = (v) => {
     const x = f.x + f.rx * v, z = f.z + f.rz * v;
     const [s, vv] = spec.toSV(x, z);
@@ -423,33 +432,47 @@ function buildBent(spec, m, st, groundY) {
   m.thin(0);
 }
 
-/** Art Deco concrete pylon (S1, S2, N1) straddling the deck at station s (bridge frame). */
-function buildPylon(spec, m, s, groundY, anchorDir = 0) {
+/**
+ * Art Deco concrete pylon (S1, S2, N1) straddling the deck at station s (bridge frame): a solid
+ * base under the deck and two fluted towers flanking the roadway with stepped crowns.
+ */
+function buildPylon(spec, m, s, groundY, anchorDir, lightSpots) {
   const road = spec.roadAtS(s);
   const base = Math.min(groundY, road - 10) - 3;
-  m.paint(COL.concrete, 0.86, 0, 0.85).glow(0.32, 0.27, 0.2).thin(0);
-  const du = 13; // along the bridge
-  // solid base below the deck spanning the full width
-  m.box(s - du / 2, base, -19, s + du / 2, road - GG.trussDepth - 0.4, 19);
-  // flanking towers rising above the deck, with vertical flutes and stepped tops
+  const top = road + 18.5;
+  const du = 14; // along the bridge
+  const under = road - GG.trussDepth - 0.4;
+  m.paint(COL.pylon, 0.86, 0, 0.75).glow(0.2, 0.16, 0.11).thin(0);
+  m.box(s - du / 2 - 1.2, base, -21.5, s + du / 2 + 1.2, under, 21.5);
+  m.box(s - du / 2 - 2.0, base, -22.5, s + du / 2 + 2.0, base + 6, 22.5); // plinth
   for (const sd of [-1, 1]) {
-    const vIn = sd * 14.6, vOut = sd * 21.5;
-    const v0 = Math.min(vIn, vOut), v1 = Math.max(vIn, vOut);
-    m.box(s - du / 2, road - GG.trussDepth - 0.4, v0, s + du / 2, road + 11.5, v1);
-    m.box(s - du / 2 + 0.8, road + 11.5, v0 + 0.8, s + du / 2 - 0.8, road + 13.5, v1 - 0.8);
-    m.box(s - du / 2 + 2.0, road + 13.5, v0 + 2.0, s + du / 2 - 2.0, road + 14.6, v1 - 2.0);
-    // flutes on the faces along the road
-    for (let k = 0; k < 4; k++) {
-      const vv = v0 + 1.2 + k * ((v1 - v0 - 2.4) / 3);
-      m.box(s - du / 2 - 0.35, base + 2, vv - 0.3, s + du / 2 + 0.35, road + 10.5, vv + 0.3);
+    const v0 = sd > 0 ? 14.4 : -22, v1 = sd > 0 ? 22 : -14.4;
+    const inset = (k) => [s - du / 2 + k, v0 + k, s + du / 2 - k, v1 - k];
+    m.box(s - du / 2, under, v0, s + du / 2, top - 5.5, v1);
+    for (const [k, y0, y1] of [[0.9, top - 5.5, top - 3], [2.0, top - 3, top - 1.2], [3.1, top - 1.2, top]]) {
+      const [a, b, c, d] = inset(k);
+      m.box(a, y0, b, c, y1, d);
     }
+    // pilaster ribs on all four faces (cast vertical shadow lines like the real pylons)
+    const ribs = 5;
+    for (let k = 0; k < ribs; k++) {
+      const vv = v0 + 1.1 + (k * (v1 - v0 - 2.2)) / (ribs - 1);
+      m.box(s - du / 2 - 0.45, base + 6, vv - 0.35, s + du / 2 + 0.45, top - 6.5, vv + 0.35);
+    }
+    for (let k = 0; k < 4; k++) {
+      const ss = s - du / 2 + 1.4 + (k * (du - 2.8)) / 3;
+      const vo = sd > 0 ? v1 : v0;
+      m.box(ss - 0.35, base + 6, vo - 0.45, ss + 0.35, top - 6.5, vo + 0.45);
+    }
+    lightSpots.push([s + (anchorDir || 1) * (du / 2 + 3), base + 7, sd * 18, 'flood']);
   }
-  // cable anchorage housing: sloping block on the span side (cables dive into it)
+  // cable anchorage housing: massive block on the span side (the cables dive into it)
   if (anchorDir) {
     const a0 = s, a1 = s + anchorDir * 34;
     const lo = Math.min(a0, a1), hi = Math.max(a0, a1);
-    m.paint(COL.concreteDark, 0.9, 0, 0.9).glow(0.2, 0.17, 0.13);
-    m.box(lo, base, -18, hi, road - GG.trussDepth - 0.6, 18);
+    m.paint(COL.pylonDark, 0.9, 0, 0.85).glow(0.1, 0.08, 0.06);
+    m.box(lo, base, -19, hi, road - GG.trussDepth - 0.6, 19);
+    m.box(lo + 2, base, -20.5, hi - 2, base + 8, 20.5);
   }
 }
 
@@ -461,7 +484,7 @@ function buildArch(spec, m, groundY) {
   const deckBottom = (s) => spec.roadAtS(s) - GG.trussDepth - 0.2;
   const crown = deckBottom((a + b) / 2) - 1.0;
   const rise = crown - spring;
-  m.paint(COL.orange, ORANGE_ROUGH, 0.05, ORANGE_WEATHER);
+  m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER);
   const N = 18;
   for (const v of [-10.5, 10.5]) {
     const ptsIn = [], ptsOut = [];
@@ -550,9 +573,9 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
   }
 
   // pylons, anchorages, Fort Point arch, approach bents
-  buildPylon(spec, base, spec.sS2, groundAt(spec.sS2), 0);
-  buildPylon(spec, base, spec.sS1, groundAt(spec.sS1), +1);
-  buildPylon(spec, base, spec.sN1, groundAt(spec.sN1), -1);
+  buildPylon(spec, base, spec.sS2, groundAt(spec.sS2), 0, lightSpots);
+  buildPylon(spec, base, spec.sS1, groundAt(spec.sS1), +1, lightSpots);
+  buildPylon(spec, base, spec.sN1, groundAt(spec.sN1), -1, lightSpots);
   buildArch(spec, base, Math.max(groundAt(spec.sS2 + 8), groundAt(spec.sS1 - 8)));
   yield;
   // bents every ~48 m on both approach viaducts
@@ -575,7 +598,8 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
     const [x, z] = spec.toXZ(s, v);
     if (kind === 'beacon') lights.add(x, y, z, LIGHT_COLORS.red, 3.2, LIGHT.BLINK, 1.6, (s > 10 ? 0.5 : 0) + (v > 0 ? 0.0 : 0.02));
     else if (kind === 'obst') lights.add(x, y, z, LIGHT_COLORS.red, 2.2, LIGHT.OBSTRUCTION);
-    else if (kind === 'lamp') lights.add(x, y, z, LIGHT_COLORS.sodium, 1.4, LIGHT.STEADY);
+    else if (kind === 'lamp') lights.add(x, y, z, LIGHT_COLORS.sodium, 2.2, LIGHT.STEADY);
+    else if (kind === 'flood') lights.add(x, y, z, LIGHT_COLORS.warm, 2.6, LIGHT.STEADY);
   }
   // world lamps provided in bridge frame already converted above; navigation lights:
   for (const v of [-GG.legV, GG.legV]) {
@@ -685,4 +709,25 @@ export function goldenGateLanes(spec = goldenGateSpec()) {
   const nb = path.lane(4.7, { step: 25 });
   const sb = path.lane(-4.7, { step: 25, reverse: true });
   return { lanes: [nb, sb], speedKmh: 72, lanesPerDirection: 3, laneWidth: 3.1, directions: ['north', 'south'] };
+}
+
+/**
+ * Fly-under gate at the centre of the main span: { x, z, heading (passage direction, deg true,
+ * eastbound into the Bay), maxY (truss underside, m MSL), clearance, axisDeg (deck axis), halfWidth }.
+ */
+export function goldenGateFlyUnder(spec = goldenGateSpec()) {
+  const [x, z] = spec.toXZ(spec.L / 2, 0);
+  const axisDeg = (Math.atan2(spec.A[0], -spec.A[1]) * 180) / Math.PI;
+  const axis = (axisDeg + 360) % 360;
+  const maxY = Math.round((spec.roadAtS(spec.L / 2) - GG.trussDepth - 0.4) * 10) / 10;
+  return {
+    x: Math.round(x * 10) / 10,
+    z: Math.round(z * 10) / 10,
+    heading: Math.round(((axis + 90) % 360) * 10) / 10,
+    passageHeading: Math.round(((axis + 90) % 360) * 10) / 10,
+    axisDeg: Math.round(axis * 100) / 100,
+    maxY,
+    clearance: maxY,
+    halfWidth: Math.round(spec.L / 2 - 30),
+  };
 }

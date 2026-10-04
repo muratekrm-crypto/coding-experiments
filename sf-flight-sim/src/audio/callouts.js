@@ -3,7 +3,8 @@
 // pull up, Mode 2 terrain closure, Mode 3 don't sink, Mode 4 too low gear, bank angle, and the
 // look-ahead terrain alert (the look-ahead geometry is computed by the caller).
 //
-// Profiles: 'airliner' (737: full Boeing set), 'fighter' (Hornet: altitude callouts only with the
+// Altitude callouts are made in the landing configuration (gear down) only.
+// Profiles: 'airliner' (737: full Boeing set), 'fighter' (Hornet: altitude callouts with the
 // gear down, "Altitude, altitude" low-altitude warning and GCAS-style "Pull up"), 'none' (C172).
 
 export const PRIORITY = Object.freeze({
@@ -155,7 +156,8 @@ export function createGpws(profile = 'airliner') {
     for (let i = 0; i < CALLOUTS.length; i++) {
       const c = CALLOUTS[i];
       if (agl > c.ft + hysteresis(c.ft)) s.armed[i] = true;
-      const eligible = (!fighter || inp.gearDown) && (!c.low || inp.gearDown);
+      // only in the landing configuration (gear down): no "five hundred" while sightseeing low over the Bay
+      const eligible = !!inp.gearDown;
       if (s.armed[i] && agl <= c.ft && s.prevAgl > c.ft && descending) {
         s.armed[i] = false;
         if (eligible && s.airborneFor > 3) fire = i; // keep the lowest one crossed this frame

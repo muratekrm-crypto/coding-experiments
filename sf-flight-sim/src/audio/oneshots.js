@@ -3,6 +3,29 @@
 // Each function schedules everything at `when` (defaults to now) and returns the end time.
 import { clamp } from './curves.js';
 
+/**
+ * Make-up gain for filtered noise so a burst's `amp` means roughly the same loudness whatever the
+ * filter: a narrow band keeps only a sliver of white noise's power (Q 2.6 at 2.3 kHz ≈ 4 %).
+ * White: by the fraction of the spectrum kept; pink: by the octaves kept; brown: none.
+ */
+export function noiseMakeup(kind, type, freq, q, sampleRate = 44100) {
+  const nyq = sampleRate / 2;
+  if (kind === 'white') {
+    let frac = 1;
+    if (type === 'bandpass') frac = freq / Math.max(q, 0.1) / nyq;
+    else if (type === 'lowpass') frac = freq / nyq;
+    else if (type === 'highpass') frac = 1 - freq / nyq;
+    return Math.min(8, Math.max(1, 0.35 / Math.sqrt(Math.min(1, Math.max(frac, 1e-4)))));
+  }
+  if (kind === 'pink') {
+    let oct = 10;
+    if (type === 'bandpass') oct = (2 * Math.asinh(1 / (2 * Math.max(q, 0.1)))) / Math.LN2;
+    else if (type === 'lowpass') oct = Math.log2(Math.max(freq, 40) / 20);
+    return Math.min(4, Math.max(1, 0.55 / Math.sqrt(oct / 10)));
+  }
+  return 1;
+}
+
 /** Tracks live one-shots so a burst of events can never pile up hundreds of nodes. */
 export class OneShots {
   constructor(engine) {
@@ -64,11 +87,12 @@ export class OneShots {
     if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, when + decay * 3);
     f.Q.value = q;
     const g = ac.createGain();
+    const a = amp * noiseMakeup(kind, type, freq, q, ac.sampleRate);
     g.gain.setValueAtTime(0, when);
-    g.gain.linearRampToValueAtTime(amp, when + attack);
+    g.gain.linearRampToValueAtTime(a, when + attack);
     g.gain.setTargetAtTime(0, when + attack, decay);
     s.connect(f).connect(g).connect(dest);
-    const end = when + attack + decay * 6 + 0.02;
+    const end = when + attack + decay * 8 + 0.02; // e^-8: inaudible when the source stops
     s.start(when, Math.random() * 2);
     s.stop(end);
     this._track([s, f, g], s);
@@ -89,7 +113,7 @@ export class OneShots {
     g.gain.linearRampToValueAtTime(amp, when + attack);
     g.gain.setTargetAtTime(0, when + attack, decay);
     o.connect(g).connect(dest);
-    const end = when + attack + decay * 6 + 0.02;
+    const end = when + attack + decay * 8 + 0.02; // e^-8: inaudible when the source stops
     o.start(when);
     o.stop(end);
     this._track([o, g], o);
@@ -98,15 +122,24 @@ export class OneShots {
 
   // --- aircraft events ----------------------------------------------------------------------
 
-  /** Tyre spin-up chirp + gear thump. I = touchdownIntensity(); scale for nose/one wheel. */
-  touchdown(dest, I, scale = 1, when = this.ac.currentTime) {
+  /**
+   * Tyre spin-up squeal + smoke puff + gear thump. I = touchdownIntensity(); scale for nose/one
+   * wheel; weight = aircraft class (C172 0.8, Hornet 1, 737 1.4: more tyres, more mass).
+   */
+  touchdown(dest, I, scale = 1, when = this.ac.currentTime, weight = 1) {
     const c = I.chirp * scale;
+    const w = Math.max(0.5, weight);
     if (c > 0.01) {
-      this.burst(dest, 0.32 * c, { freq: 2300 + 500 * Math.random(), q: 2.2, decay: 0.05 + 0.06 * c, when });
-      this.ping(dest, 0.1 * c, { freq: 1500 + 250 * Math.random(), to: 1050, type: 'triangle', decay: 0.04 + 0.05 * c, when });
-      this.burst(dest, 0.1 * c, { freq: 700, q: 0.7, decay: 0.12 + 0.1 * c, when: when + 0.01, kind: 'pink' });
+      const len = 0.06 + 0.07 * c * w; // heavier → longer squeal (more tyres spinning up)
+      this.burst(dest, 0.42 * c * w, { freq: 2100 + 500 * Math.random(), q: 2.6, decay: len, when, attack: 0.004 });
+      this.burst(dest, 0.2 * c * w, { freq: 3400 + 400 * Math.random(), q: 4, decay: len * 0.6, when: when + 0.006, attack: 0.003 });
+      // rubber stick-slip screech: a falling partial
+      this.ping(dest, 0.07 * c * w, { freq: 1250 + 300 * Math.random(), to: 700, type: 'triangle', attack: 0.004, decay: len * 0.7, when });
+      // smoke puff
+      this.burst(dest, 0.18 * c * w, { freq: 650, q: 0.6, type: 'lowpass', attack: 0.01, decay: 0.12 + 0.08 * w, when: when + 0.01, kind: 'pink' });
     }
-    this.thump(dest, 0.55 * I.thump * scale, { freq: 58, drop: 0.55, decay: 0.09 + 0.08 * I.thump, when });
+    this.thump(dest, Math.min(1, 0.7 * I.thump * scale * w), { freq: 50 + 10 / w, drop: 0.55, decay: 0.1 + 0.06 * w + 0.08 * I.thump, when });
+    this.burst(dest, 0.25 * I.thump * scale * w, { freq: 180, type: 'lowpass', q: 0.7, attack: 0.003, decay: 0.05, when, kind: 'brown' });
     if (I.rattle > 0.02) {
       this.clunk(dest, 0.5 * I.rattle * scale, true, when + 0.02);
       for (let i = 0; i < 4; i++) this.burst(dest, 0.12 * I.rattle * scale, { freq: 1200 + 1800 * Math.random(), q: 9, decay: 0.05, when: when + 0.05 + i * 0.045 * Math.random() });
@@ -120,27 +153,51 @@ export class OneShots {
     this.burst(dest, amp * 0.18, { freq: heavy ? 1450 : 2300, q: 12, decay: 0.06, when: when + 0.003 });
   }
 
-  /** Crash on land: boom (pressure wave + falling sub rumble) and a shower of metal debris. */
-  crash(dest, size = 1, when = this.ac.currentTime) {
+  /**
+   * A temporary gain stage for a big event (crash, splash): its parts are written at "unit" level
+   * and the stage makes them as loud as an aircraft hitting the ground should be relative to the
+   * engines (the limiter + soft clipper on the master catch the peaks). Disconnected afterwards.
+   */
+  _stage(dest, level, seconds) {
+    const g = this.ac.createGain();
+    g.gain.value = level;
+    g.connect(dest);
+    setTimeout(() => g.disconnect(), (seconds + 1) * 1000);
+    return g;
+  }
+
+  /** Crash on land: boom (pressure wave + falling sub rumble), secondary impacts, metal debris. */
+  crash(out, size = 1, when = this.ac.currentTime) {
     const a = clamp(size, 0.3, 1.2);
-    this.burst(dest, 0.9 * a, { freq: 3500, type: 'lowpass', q: 0.5, attack: 0.001, decay: 0.03, when });
-    this.burst(dest, 1.1 * a, { freq: 1400, sweepTo: 90, type: 'lowpass', q: 0.9, attack: 0.004, decay: 0.45, when, kind: 'brown' });
-    this.thump(dest, 0.95 * a, { freq: 52, drop: 0.45, decay: 0.55, when });
-    this.burst(dest, 0.35 * a, { freq: 260, type: 'lowpass', q: 0.6, attack: 0.08, decay: 0.9, when: when + 0.05, kind: 'brown' });
-    let t = when + 0.08;
-    for (let i = 0; i < 16; i++) {
-      t += 0.04 + Math.random() * 0.22;
+    const dest = this._stage(out, 5, 6);
+    this.burst(dest, 1.0 * a, { freq: 4000, type: 'lowpass', q: 0.5, attack: 0.001, decay: 0.035, when });
+    this.burst(dest, 1.6 * a, { freq: 1600, sweepTo: 80, type: 'lowpass', q: 0.9, attack: 0.004, decay: 0.5, when, kind: 'brown' });
+    this.thump(dest, 1.0 * a, { freq: 48, drop: 0.45, decay: 0.6, when });
+    this.thump(dest, 0.6 * a, { freq: 85, drop: 0.5, decay: 0.25, when: when + 0.01 });
+    this.burst(dest, 0.7 * a, { freq: 300, type: 'lowpass', q: 0.6, attack: 0.06, decay: 1.1, when: when + 0.04, kind: 'brown' });
+    // tumbling: secondary impacts
+    let t = when;
+    for (let i = 0; i < 3; i++) {
+      t += 0.25 + Math.random() * 0.35;
+      const f = Math.exp(-(t - when) / 1.2);
+      this.thump(dest, 0.55 * f * a, { freq: 55 + Math.random() * 30, drop: 0.5, decay: 0.2, when: t });
+      this.burst(dest, 0.5 * f * a, { freq: 900, sweepTo: 150, type: 'lowpass', q: 0.7, attack: 0.003, decay: 0.15, when: t, kind: 'brown' });
+    }
+    t = when + 0.08;
+    for (let i = 0; i < 18; i++) {
+      t += 0.04 + Math.random() * 0.2;
       const fall = Math.exp(-(t - when) / 1.4);
       const f = 500 + Math.random() * 3200;
-      this.burst(dest, (0.08 + 0.18 * Math.random()) * fall * a, { freq: f, q: 7 + Math.random() * 10, decay: 0.03 + Math.random() * 0.1, when: t });
-      if (Math.random() < 0.4) this.thump(dest, 0.25 * fall * a, { freq: 80 + Math.random() * 60, decay: 0.05, when: t });
+      this.burst(dest, (0.1 + 0.2 * Math.random()) * fall * a, { freq: f, q: 7 + Math.random() * 10, decay: 0.03 + Math.random() * 0.1, when: t });
+      if (Math.random() < 0.4) this.thump(dest, 0.3 * fall * a, { freq: 80 + Math.random() * 60, decay: 0.05, when: t });
     }
     return t;
   }
 
   /** Ditching/crash into water: impact thump, spray roar sweeping down, then droplets. */
-  splash(dest, size = 1, when = this.ac.currentTime) {
+  splash(out, size = 1, when = this.ac.currentTime) {
     const a = clamp(size, 0.3, 1.2);
+    const dest = this._stage(out, 2.6, 5);
     this.thump(dest, 0.8 * a, { freq: 48, drop: 0.5, decay: 0.3, when });
     this.burst(dest, 0.75 * a, { freq: 5200, sweepTo: 500, type: 'lowpass', q: 0.4, attack: 0.01, decay: 0.38, when, kind: 'white' });
     this.burst(dest, 0.45 * a, { freq: 900, sweepTo: 250, type: 'bandpass', q: 0.5, attack: 0.03, decay: 0.55, when: when + 0.04, kind: 'pink' });
@@ -161,16 +218,16 @@ export class OneShots {
 
   // --- radio ------------------------------------------------------------------------------------
 
-  /** Mic key click + short squelch hiss at the start of a transmission. */
+  /** Mic key-up: a soft band-limited "tk" and a short burst of carrier hiss (no hard edges). */
   squelchOpen(dest, amp = 1, when = this.ac.currentTime) {
-    this.ping(dest, 0.12 * amp, { freq: 1900, type: 'square', attack: 0.001, decay: 0.004, when });
-    this.burst(dest, 0.18 * amp, { freq: 2100, q: 0.6, attack: 0.004, decay: 0.035, when: when + 0.005 });
+    this.burst(dest, 0.1 * amp, { freq: 1300, q: 1.2, attack: 0.003, decay: 0.008, when });
+    this.burst(dest, 0.13 * amp, { freq: 2100, q: 0.6, attack: 0.008, decay: 0.03, when: when + 0.004 });
   }
 
-  /** Squelch tail ("kshhh") at the end of a transmission. */
+  /** Squelch tail ("kssh") at the end of a transmission. */
   squelchClose(dest, amp = 1, when = this.ac.currentTime) {
-    this.burst(dest, 0.32 * amp, { freq: 2400, q: 0.5, attack: 0.006, decay: 0.07, when });
-    this.ping(dest, 0.07 * amp, { freq: 1200, type: 'square', attack: 0.001, decay: 0.005, when: when + 0.2 });
+    this.burst(dest, 0.26 * amp, { freq: 2400, q: 0.5, attack: 0.008, decay: 0.06, when });
+    this.burst(dest, 0.05 * amp, { freq: 900, q: 1.5, attack: 0.003, decay: 0.01, when: when + 0.19 });
   }
 
   // --- warnings / UI ------------------------------------------------------------------------------

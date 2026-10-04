@@ -1,0 +1,158 @@
+// Interaction checks for the UI sandbox (keyboard flows, language switch, touch overrides, missions).
+//   node sandbox/ui.check.mjs [baseUrl=http://127.0.0.1:5107]
+// Prints one line per check and exits non-zero on failure. Uses one headless browser (SwiftShader).
+import { chromium } from 'playwright';
+
+const base = process.argv[2] ?? 'http://127.0.0.1:5107';
+const browser = await chromium.launch({
+  executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+let failed = 0;
+const check = (name, ok, info = '') => {
+  if (!ok) failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`);
+};
+const errors = [];
+
+async function open(query, viewport = { width: 1280, height: 720 }, extra = {}) {
+  const page = await browser.newPage({ viewport, ...extra });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/404|Failed to load resource/.test(m.text()) && errors.push(m.text()));
+  await page.goto(`${base}/sandbox/ui.html?manual=1&${query}`);
+  await page.waitForFunction(() => typeof window.__frame === 'function' && window.__scene, null, { timeout: 120000 });
+  return page;
+}
+const frames = (page, n = 3) => page.evaluate((k) => window.__frame(k), n);
+const state = (page) => page.evaluate(() => ({ ...window.__ui.state(), paused: window.__ctx.paused, settings: { hud: window.__ctx.settings.showHud, tod: window.__ctx.settings.timeOfDay, lang: window.__ctx.settings.lang } }));
+
+try {
+  // ---------------------------------------------------------------- start menu -> fly
+  let page = await open('scene=menu');
+  await frames(page, 2);
+  let s = await state(page);
+  check('menu opens on sim:ready while paused', s.modal === 'menu' && s.paused);
+  // language toggle in the header
+  await page.click('.sfui-menu-head .sfui-seg button[data-v="en"]');
+  check('language toggle switches to English', (await page.textContent('.sfui-fly')).includes('FLY'));
+  await page.click('.sfui-menu-head .sfui-seg button[data-v="tr"]');
+  check('…and back to Turkish', (await page.textContent('.sfui-fly')).includes('UÇUŞA BAŞLA'));
+  // keyboard: tabs with arrow keys
+  await page.focus('#sfui-tab-flight');
+  await page.keyboard.press('ArrowRight');
+  check('arrow keys move between tabs', (await page.getAttribute('#sfui-tab-missions', 'aria-selected')) === 'true');
+  await page.keyboard.press('ArrowLeft');
+  // focus trap
+  for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+  check('Tab focus stays inside the start menu', await page.evaluate(() => document.querySelector('.sfui-overlay.menu').contains(document.activeElement)));
+  // pick the 737 and 'final-28r' and fly with Enter from a non-button element
+  await page.click('.sfui-ac[data-id="b737"]');
+  await page.click('.sfui-spawn:has-text("28R (4 NM)")');
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Enter');
+  await frames(page, 2);
+  s = await state(page);
+  const ac = await page.evaluate(() => ({ id: window.__ctx.settings.aircraftId, spawn: window.__ctx.settings.spawnId }));
+  check('Enter flies: menu closed, sim resumed', s.modal === null && !s.paused);
+  check('selections applied to settings', ac.id === 'b737' && ac.spawn === 'final-28r', JSON.stringify(ac));
+
+  // ---------------------------------------------------------------- in-flight keys
+  await page.keyboard.press('Escape');
+  s = await state(page);
+  check('Escape opens the pause menu and pauses', s.modal === 'pause' && s.paused);
+  await page.keyboard.press('Escape');
+  s = await state(page);
+  check('Escape resumes', s.modal === null && !s.paused);
+  await page.keyboard.press('KeyP');
+  await page.click('.sfui-pause .sfui-btn:has-text("Ayarlar")');
+  check('pause → settings panel', (await page.locator('.sfui-pause .sfui-settings').count()) === 1);
+  await page.keyboard.press('Escape');
+  check('Escape from settings returns to pause', (await state(page)).modal === 'pause' && (await page.locator('.sfui-pause .sfui-settings').count()) === 0);
+  await page.keyboard.press('KeyI');
+  check('I from pause opens help', (await state(page)).modal === 'help');
+  await page.keyboard.press('KeyI');
+  check('closing help returns to pause', (await state(page)).modal === 'pause');
+  await page.keyboard.press('KeyP');
+  check('P resumes', (await state(page)).modal === null);
+  await page.keyboard.press('KeyI');
+  s = await state(page);
+  check('I in flight opens help and pauses', s.modal === 'help' && s.paused);
+  await page.keyboard.press('Escape');
+  s = await state(page);
+  check('closing help resumes the flight', s.modal === null && !s.paused);
+  await page.keyboard.press('KeyM');
+  check('M enlarges the map', (await state(page)).map === 'large');
+  await page.keyboard.press('KeyM');
+  await page.keyboard.press('Shift+KeyM');
+  check('Shift+M hides the map', (await state(page)).map === 'hidden');
+  await page.keyboard.press('Shift+KeyM');
+  await page.keyboard.press('KeyH');
+  check('H hides the HUD', (await state(page)).settings.hud === false);
+  await page.keyboard.press('KeyH');
+  const tod0 = (await state(page)).settings.tod;
+  await page.keyboard.press('KeyN');
+  const tod1 = (await state(page)).settings.tod;
+  check('N cycles the time of day', tod1 !== tod0, `${tod0} → ${tod1}`);
+  await frames(page, 30);
+  s = await state(page);
+  check('ILS selected on final 28R', s.approach === 'SFO:28R', s.approach);
+  await page.close();
+
+  // ---------------------------------------------------------------- crash screen
+  page = await open('scene=crash&lang=en');
+  await frames(page, 2);
+  check('crash screen shown with localized reason', (await state(page)).modal === 'crash' && (await page.textContent('.sfui-crash .reason')) === 'Collided with Salesforce Tower');
+  check('crash stats show the flight time', (await page.textContent('.sfui-crash .sfui-stats')).includes('5:12'));
+  await page.close();
+
+  // ---------------------------------------------------------------- touch controls
+  page = await open('scene=flight&touch=1', { width: 390, height: 844 }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await frames(page, 3);
+  const stick = await page.locator('.sfui-stick').boundingBox();
+  await page.mouse.move(stick.x + stick.width / 2, stick.y + stick.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stick.x + stick.width / 2 + 60, stick.y + stick.height / 2 + 60, { steps: 4 });
+  let ov = await page.evaluate(() => ({ ...window.__inputLog.overrides }));
+  check('stick drives roll (+right) and pitch (+nose up when pulled)', ov.roll > 0.5 && ov.pitch > 0.5, JSON.stringify(ov));
+  await page.mouse.up();
+  ov = await page.evaluate(() => ({ ...window.__inputLog.overrides }));
+  check('releasing the stick hands the axes back (null)', ov.roll === null && ov.pitch === null);
+  const thr = await page.locator('.sfui-thr').boundingBox();
+  await page.mouse.click(thr.x + thr.width / 2, thr.y + thr.height * 0.75);
+  ov = await page.evaluate(() => ({ ...window.__inputLog.overrides }));
+  check('throttle slider sets the throttle override', ov.throttle > 0.1 && ov.throttle < 0.4, String(ov.throttle));
+  await page.click('.sfui-tbtn[aria-label="Flap indir"]');
+  check('flaps button triggers flapsDown', (await page.evaluate(() => window.__inputLog.triggers)).includes('flapsDown'));
+  await page.click('.sfui-tbtn[aria-label="Duraklat"]');
+  check('touch pause button pauses', (await state(page)).modal === 'pause');
+  await page.close();
+
+  // ---------------------------------------------------------------- landing mission scoring
+  page = await open('scene=flight&lang=en&aircraft=b737');
+  const res = await page.evaluate(async () => {
+    const ui = window.__ui;
+    const ctx = window.__ctx;
+    const sc = window.__scene;
+    ui.startMission('landing-28l');
+    const rw = ui.mission.course.landing.runway;
+    const s = ctx.aircraft.state;
+    s.position.set(rw.threshold.x + rw.dir.x * 330, 6, rw.threshold.z + rw.dir.z * 330);
+    s.ias = 143 * 0.514444;
+    s.onGround = true;
+    sc.uiSys.update(1 / 60, ctx);
+    ctx.bus.emit('aircraft:touchdown', { verticalSpeed: -0.9, groundSpeed: 70, runway: { name: 'SFO' } });
+    s.groundSpeed = 2;
+    for (let i = 0; i < 4; i++) sc.uiSys.update(1 / 60, ctx);
+    return ui.mission.lastResult;
+  });
+  check('scored landing on 28L completes', res?.success && res.kind === 'landing' && res.stars >= 2, `${res?.score} pts, ${res?.stars}★`);
+  check('landing breakdown has all four parts', res && ['rate', 'centre', 'aim', 'speed'].every((k) => typeof res.parts[k] === 'number'));
+  await page.close();
+} catch (err) {
+  failed++;
+  console.log('FAIL  exception', err.message);
+} finally {
+  await browser.close();
+}
+check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+process.exit(failed ? 1 : 0);

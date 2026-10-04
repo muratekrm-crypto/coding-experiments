@@ -1,8 +1,15 @@
 // The ONE shared building material: MeshStandardMaterial + onBeforeCompile with procedural
-// facades (punched windows on pastel houses, glass curtain walls on towers, industrial bands),
-// per-window night lighting driven by ctx.env.nightFactor, and a distance "sink" LOD for minor
-// buildings (they slide into the ground over the last few hundred metres instead of popping).
+// facades (punched windows on pastel houses, glass curtain walls on towers, industrial bands,
+// storefront glass on commercial ground floors), per-window night lighting driven by
+// ctx.env.nightFactor, and a distance "sink" LOD for minor buildings (they slide into the ground
+// over the last few hundred metres instead of popping).
+//
+// Window LOD is per axis: when window columns get thinner than a pixel they average out but the
+// floors stay visible as ribbons; at night lit windows aggregate into 2^n × 2^n window blocks
+// (one hash per block) so a far facade still sparkles like a real night skyline instead of
+// glowing as a uniform wash.
 import * as THREE from 'three';
+import { POS_SCALE, FAC_SCALE } from './buildingGeometry.js';
 
 const GLSL_COMMON = /* glsl */ `
 float cityHash12(vec2 p) {
@@ -26,7 +33,9 @@ vec3 citySrgbToLinear(vec3 c) {
 `;
 
 /**
- * Creates the shared facade material.
+ * Creates the shared facade material. Uniforms (material.userData.uniforms):
+ *   uNight 0..1 (ctx.env.nightFactor), uFadeStart/uFadeEnd (minor-building sink LOD, m),
+ *   uTime (s).
  * @returns {THREE.MeshStandardMaterial & {userData:{uniforms:object}}}
  */
 export function createFacadeMaterial() {
@@ -40,7 +49,6 @@ export function createFacadeMaterial() {
     color: 0xffffff,
     roughness: 0.85,
     metalness: 0,
-    flatShading: true,
   });
   mat.name = 'city-facade';
   mat.userData.uniforms = uniforms;
@@ -50,13 +58,15 @@ export function createFacadeMaterial() {
       .replace(
         '#include <common>',
         `#include <common>
+#define POS_SCALE ${POS_SCALE.toFixed(1)}
+#define FAC_SCALE ${FAC_SCALE.toFixed(1)}
 attribute vec3 aCol;
 attribute vec4 aBld;
 uniform float uFadeStart;
 uniform float uFadeEnd;
 varying vec2 vFac;
-varying vec3 vCol;
-varying vec4 vInfo;
+flat varying vec3 vCol;
+flat varying vec4 vInfo;
 varying vec3 vWPos;`,
       )
       .replace(
@@ -70,8 +80,9 @@ varying vec3 vWPos;`,
   vec4 wp0 = modelMatrix * vec4(transformed, 1.0);
   float camD = distance(wp0.xz, cameraPosition.xz);
   float sink = (1.0 - isMajor) * smoothstep(uFadeStart, uFadeEnd, camD);
-  transformed.y -= uv.y * sink;
-  vFac = uv;
+  vec2 fac = uv * (1.0 / FAC_SCALE);                     // packed Uint16 facade coords → metres
+  transformed.y -= fac.y * sink * POS_SCALE;             // object units are 1/POS_SCALE m
+  vFac = fac;
   vCol = aCol;
   vInfo = vec4(style, isRoof, aBld.y, aBld.z * 2.0 + aBld.w / 256.0);
   vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -84,8 +95,8 @@ varying vec3 vWPos;`,
 uniform float uNight;
 uniform float uTime;
 varying vec2 vFac;
-varying vec3 vCol;
-varying vec4 vInfo;
+flat varying vec3 vCol;
+flat varying vec4 vInfo;
 varying vec3 vWPos;
 ${GLSL_COMMON}`,
       )
@@ -100,78 +111,127 @@ ${GLSL_COMMON}`,
   float fRough = 0.88;
   float fMetal = 0.0;
   vec3 fEmis = vec3(0.0);
+  // derivatives in uniform control flow (the roof/wall branch below is per primitive)
+  vec2 dFac = fwidth(vFac);
+  vec2 dW = fwidth(vWPos.xz);
   if (vInfo.y > 0.5) {
-    // ---- roof: data colour + grime noise + slightly darker edges is not available; keep it matte
-    float n = cityNoise(vWPos.xz * 0.35) * 0.5 + cityNoise(vWPos.xz * 1.7) * 0.5;
-    diffuseColor.rgb = fBase * (0.82 + 0.3 * n);
-    fRough = 0.92;
-    // rooftop gear on tall buildings reads as a darker crown
+    // ---- roof: data colour + membrane/gravel noise + rooftop units on larger roofs
+    vec2 rp = vWPos.xz;
+    float n = cityNoise(rp * 0.31) * 0.55 + cityNoise(rp * 1.9 + fSeed) * 0.45;
+    float detail = 1.0 - smoothstep(0.4, 1.4, max(dW.x, dW.y));
+    vec2 uc = floor(rp / 3.5);
+    float unitH = cityHash12(uc + fSeed * 1.37);
+    vec2 uf = abs(fract(rp / 3.5) - 0.5);
+    float unit = step(0.9, unitH) * step(max(uf.x, uf.y), 0.36) * detail;
+    vec3 rc = fBase * (0.84 + 0.3 * n);
+    rc = mix(rc, mix(vec3(0.42, 0.42, 0.41), vec3(0.62, 0.6, 0.57), cityHash12(uc + 3.1)), unit * 0.85);
+    diffuseColor.rgb = rc;
+    fRough = 0.94;
   } else {
     // ---- walls: per-style window grid
-    float floorH = 3.1; float bayW = 2.7; vec2 winS = vec2(0.42, 0.52); float litFrac = 0.36;
-    vec3 glassCol = vec3(0.035, 0.045, 0.055); float glassMetal = 0.55; float glassRough = 0.12;
-    vec3 litCol = vec3(1.0, 0.68, 0.36);
-    float wallRough = 0.85;
+    float floorH = 3.1; float bayW = 2.7; vec2 winS = vec2(0.42, 0.52); float litFrac = 0.32;
+    vec3 glassCol = vec3(0.15, 0.17, 0.19); float glassMetal = 0.88; float glassRough = 0.12;
+    vec3 litCol = vec3(1.0, 0.66, 0.34);
+    float wallRough = 0.86;
+    float shop = 0.0;          // storefront ground floor
+    float lit0 = 1.0;          // night intensity scale
     vec3 wall = fBase;
     if (fStyle < 0.5) {            // residential: pastel stucco, punched windows
-      floorH = 3.2; bayW = 2.6 + fVar * 0.9; winS = vec2(0.42, 0.55); litFrac = 0.34;
+      floorH = 3.15; bayW = 2.5 + fVar * 1.0; winS = vec2(0.44, 0.56); litFrac = 0.3;
+      shop = step(0.82, fVar);
     } else if (fStyle < 1.5) {     // office: stone/concrete, regular windows
-      floorH = 3.9; bayW = 2.4 + fVar * 1.2; winS = vec2(0.62, 0.58); litFrac = 0.42;
-      litCol = vec3(1.0, 0.86, 0.66); glassMetal = 0.7; glassRough = 0.1;
-      glassCol = vec3(0.04, 0.05, 0.06);
+      floorH = 3.9; bayW = 2.2 + fVar * 1.3; winS = vec2(0.62, 0.6); litFrac = 0.26;
+      litCol = vec3(1.0, 0.88, 0.7); glassMetal = 0.9; glassRough = 0.08;
+      glassCol = vec3(0.13, 0.15, 0.17); shop = 1.0;
     } else if (fStyle < 2.5) {     // glass curtain wall
-      floorH = 3.9; bayW = 1.5; winS = vec2(0.93, 0.78); litFrac = 0.5;
-      litCol = vec3(0.92, 0.94, 0.9);
-      glassCol = fBase * 0.32; glassMetal = 0.92; glassRough = 0.06;
-      wall = fBase * 0.6 + 0.08; wallRough = 0.4;
-    } else if (fStyle < 3.5) {     // industrial: high bands, few windows
-      floorH = 6.0; bayW = 6.5; winS = vec2(0.55, 0.22); litFrac = 0.12;
-      litCol = vec3(0.85, 0.92, 1.0);
+      floorH = 3.9; bayW = 1.55; winS = vec2(0.94, 0.8); litFrac = 0.24;
+      litCol = vec3(0.95, 0.96, 0.92);
+      glassCol = fBase * 0.5; glassMetal = 0.94; glassRough = 0.05;
+      wall = fBase * 0.55 + 0.05; wallRough = 0.35; shop = 1.0; lit0 = 0.75;
+    } else if (fStyle < 3.5) {     // industrial: tall bays, high strip windows
+      floorH = 6.0; bayW = 6.5; winS = vec2(0.6, 0.2); litFrac = 0.1;
+      litCol = vec3(0.85, 0.92, 1.0); glassCol = vec3(0.2, 0.21, 0.22); glassMetal = 0.6; glassRough = 0.35;
     } else if (fStyle < 4.5) {     // civic: tall floors, vertical windows
-      floorH = 4.6; bayW = 3.3; winS = vec2(0.42, 0.62); litFrac = 0.3;
-      litCol = vec3(1.0, 0.8, 0.55);
+      floorH = 4.6; bayW = 3.3; winS = vec2(0.42, 0.62); litFrac = 0.22;
+      litCol = vec3(1.0, 0.82, 0.58); shop = 0.5;
     } else {                       // residential high-rise
-      floorH = 3.0; bayW = 3.3 + fVar * 0.8; winS = vec2(0.58, 0.5); litFrac = 0.42;
-      litCol = vec3(1.0, 0.76, 0.5);
+      floorH = 3.0; bayW = 3.2 + fVar * 0.8; winS = vec2(0.58, 0.52); litFrac = 0.34;
+      litCol = vec3(1.0, 0.76, 0.5); shop = step(0.5, fVar);
     }
-    vec2 g = vec2(vFac.x / bayW, vFac.y / floorH);
+    float shopH = shop > 0.5 ? 4.4 : 0.0;
+    vec2 g = vec2(vFac.x / bayW, (vFac.y - shopH) / floorH);
     vec2 cell = floor(g);
     vec2 f = fract(g);
-    vec2 fw = max(fwidth(g), vec2(1e-4));
+    vec2 fw = max(dFac / vec2(bayW, floorH), vec2(1e-4));
     vec2 hw = winS * 0.5;
     vec2 c = abs(f - vec2(0.5, 0.56));
     vec2 m2 = 1.0 - smoothstep(hw - fw, hw + fw, c);
-    float win = m2.x * m2.y;
-    float lod = smoothstep(0.3, 0.75, max(fw.x, fw.y));
-    float cov = winS.x * winS.y;
-    // no windows in the parapet or below ground level band
-    float valid = step(1.2, vFac.y) * (1.0 - step(fHeight - 1.0, vFac.y));
-    // residential ground floor: garages/doors (wider, darker), offices: tall storefront glass
-    float ground = 1.0 - step(1.0, cell.y);
-    float rw = cityHash12(cell + fSeed * 7.13);
-    win = mix(win, cov, lod) * valid;
-    // per-window variation (blinds/curtains)
-    float blind = step(0.72, rw) * (1.0 - lod);
-    vec3 gcol = glassCol * (1.0 + 0.6 * rw) + blind * vec3(0.12, 0.11, 0.09);
-    if (fStyle < 0.5 && ground > 0.5) gcol = mix(gcol, wall * 0.45, 0.5);
-    // spandrel/floor bands on glass towers
+    // per-axis LOD: sub-pixel columns average out, floors stay visible as ribbons
+    vec2 lodA = smoothstep(vec2(0.22), vec2(0.6), fw);
+    vec2 mm = mix(m2, winS, lodA);
+    // first floor above the storefront / the 1 m plinth, nothing in the parapet
+    float valid = step(shopH > 0.0 ? 0.0 : 1.0 / floorH, g.y) * (1.0 - step(fHeight - 1.1, vFac.y));
+    // tall buildings: louvred mechanical floors at the top (no windows, darker)
+    float crown = step(45.0, fHeight) * step(fHeight - 6.5, vFac.y);
+    valid *= 1.0 - crown;
+    float win = mm.x * mm.y * valid;
+    // storefront: tall glass band with mullions on the ground floor
+    float shopMask = 0.0;
+    if (shopH > 0.0) {
+      float fy = dFac.y;
+      float band = smoothstep(0.35 - fy, 0.35 + fy, vFac.y) * (1.0 - smoothstep(3.5 - fy, 3.5 + fy, vFac.y));
+      float mx = fract(vFac.x / 3.1);
+      float fx = dFac.x / 3.1;
+      float mull = mix(smoothstep(0.03, 0.03 + fx, mx) * (1.0 - smoothstep(0.97 - fx, 0.97, mx)), 0.92, smoothstep(0.2, 0.5, fx));
+      shopMask = band * mull * step(vFac.y, shopH);
+    }
+    float rw = cityHash12(cell + vec2(fSeed * 7.13, fVar * 41.0));
+    float blind = step(0.7, rw) * (1.0 - lodA.x);
+    float rw2 = cityHash12(cell.yx * 1.31 + fSeed);
+    vec3 gcol = glassCol * (0.6 + 0.7 * rw) * (1.0 - blind) + blind * vec3(0.16, 0.145, 0.12);
+    // spandrel bands on glass towers
     float band = 0.0;
-    if (fStyle > 1.5 && fStyle < 2.5) band = (1.0 - smoothstep(0.0, 0.08 + fw.y, abs(f.y - 0.02))) * (1.0 - lod) * 0.6;
-    float wallShade = 0.78 + 0.22 * smoothstep(0.0, 7.0, vFac.y);   // grime / ambient occlusion near the ground
-    wallShade *= 0.94 + 0.12 * cityNoise(vec2(vFac.x * 0.05 + fSeed, vFac.y * 0.08));
-    diffuseColor.rgb = mix(wall * wallShade, gcol, win);
-    diffuseColor.rgb = mix(diffuseColor.rgb, wall * 0.7, band);
-    fRough = mix(wallRough, glassRough + blind * 0.5, win);
-    fMetal = mix(0.0, glassMetal * (1.0 - blind * 0.7), win);
-    // ---- night: per-window lit pattern (whole floors on offices)
-    float rowSeed = cityHash12(vec2(cell.y, fSeed * 3.1));
-    float pick = (fStyle > 0.5 && fStyle < 2.5) ? mix(rw, rowSeed, 0.75) : rw;
-    float lit = step(pick, litFrac);
-    float tint = cityHash12(cell.yx + fSeed);
-    vec3 lc = litCol * (0.65 + 0.7 * tint);
-    float far = lod;
-    float litAmount = mix(lit * win, cov * litFrac * valid, far);
-    fEmis = lc * litAmount * uNight * 2.2;
+    if (fStyle > 1.5 && fStyle < 2.5) band = (1.0 - smoothstep(0.0, 0.07 + fw.y, abs(f.y - 0.02))) * (1.0 - lodA.y) * 0.5;
+    float wallShade = 0.8 + 0.2 * smoothstep(0.0, 6.0, vFac.y);   // grime near the ground
+    wallShade *= 0.93 + 0.14 * cityNoise(vec2(vFac.x * 0.06 + fSeed, vFac.y * 0.09));
+    // floor slab lines (cornices) give scale on plain walls
+    float slab = (1.0 - smoothstep(0.0, 0.05 + fw.y, abs(f.y - 0.98))) * (1.0 - lodA.y) * valid * 0.12;
+    float louvre = crown * (0.7 + 0.15 * step(0.5, fract(vFac.y * 2.5)));
+    vec3 wc = wall * wallShade * (1.0 - slab) * mix(1.0, louvre, crown);
+    float glassAmt = max(win, shopMask);
+    diffuseColor.rgb = mix(wc, gcol, glassAmt);
+    diffuseColor.rgb = mix(diffuseColor.rgb, wall * 0.62, band);
+    fRough = mix(wallRough, glassRough * (0.6 + 1.6 * rw2) + blind * 0.6, glassAmt);
+    fMetal = mix(0.0, glassMetal * (1.0 - blind * 0.8), glassAmt);
+    // ---- night: lit windows. Aggregation level per axis: when a window is sub-pixel, one hash
+    // decides a whole 2^n block (energy preserved, the facade keeps sparkling).
+    if (uNight > 0.004) {
+      float occ = cityHash12(vec2(fSeed * 0.731, fVar * 97.0 + fHeight));      // per building
+      // occupancy per building (some nearly dark); towers keep more floors lit in the evening
+      float lf = litFrac * mix(0.15, 1.55, occ * occ * (3.0 - 2.0 * occ)) * (1.0 + 0.5 * step(80.0, fHeight));
+      vec2 lv = clamp(ceil(log2(fw * 1.6)), 0.0, 7.0);
+      vec2 sc = exp2(lv);
+      vec2 cl = floor(g / sc);
+      float rr = cityHash12(cl * vec2(1.0, 1.731) + vec2(fSeed * 3.17 + lv.x * 11.0, fVar * 57.0 + lv.y * 5.0));
+      float row = cityHash12(vec2(cl.y * 1.37 + lv.y * 7.0, fSeed * 3.1));
+      float officeRows = (fStyle > 0.5 && fStyle < 2.5) ? 0.65 : 0.0;
+      float lit = step(mix(rr, row, officeRows), lf);
+      float tint = cityHash12(cl.yx + fSeed + lv * 3.0);
+      vec3 lc = litCol * (0.45 + 0.75 * tint) * mix(vec3(1.0), vec3(1.0, 0.82, 0.6), step(0.5, fract(tint * 7.31)));
+      // TV-blue / cool LED windows here and there
+      lc = mix(lc, vec3(0.55, 0.68, 1.0), step(0.86, tint) * 0.6);
+      float emitWin = lit * mm.x * mm.y * valid * (1.0 + 0.35 * max(lodA.x, lodA.y));
+      // shops: mostly lit, warm
+      float shopLit = shopMask * step(0.35, cityHash12(vec2(floor(vFac.x / 6.0), fSeed)));
+      fEmis = (lc * emitWin * 0.55 * lit0 + vec3(1.0, 0.68, 0.38) * shopLit * 0.5) * uNight;
+      // faint light-pollution bounce so dark masses still read against the sky
+      fEmis += wall * 0.01 * uNight;
+      // floodlit crowns on about half of the high-rises (warm or cool white)
+      float crownLit = crown * step(100.0, fHeight) * step(0.5, fract(occ * 13.7));
+      fEmis += mix(vec3(1.0, 0.8, 0.55), vec3(0.75, 0.85, 1.0), step(0.5, fract(occ * 7.3))) * crownLit * 0.35 * uNight;
+      // sodium street light bounce on the lowest storeys
+      fEmis += wall * vec3(1.0, 0.55, 0.22) * 0.04 * (1.0 - smoothstep(2.0, 12.0, vFac.y)) * uNight;
+    }
   }
 `,
       )
@@ -187,6 +247,6 @@ ${GLSL_COMMON}`,
   totalEmissiveRadiance += fEmis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'city-facade-v1';
+  mat.customProgramCacheKey = () => 'city-facade-v3';
   return mat;
 }

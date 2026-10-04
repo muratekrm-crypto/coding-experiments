@@ -1,97 +1,324 @@
-// Aircraft sandbox (early model viewer). URL params:
-//   model=c172|b737|fa18   view=front3q|rear3q|side|top|front|below|nose|tail   manual=1
+// Aircraft sandbox: the REAL aircraft + camera systems driven by a scripted flight state.
+//
+// URL params (all optional):
+//   model=c172|b737|fa18|row   (row = the three models side by side)
+//   view=front3q|rear3q|side|top|front|below|nose|tail|gear|cockpit   static camera preset
+//   cam=chase|cockpit|orbit|tower|flyby|replay     use the camera system instead of a preset
+//   scene=static|fly|taxi|takeoff|land|crash|ditch|scrape|vortex|contrail|loop
+//   anim=1 (surfaces + gear cycle)  gear=0..1  flaps=deg  sb=0..1  rpm=0..1  ab=0..1  lights=0|1
+//   night=1  t=<seconds to pre-run>  dist=<preset distance factor>  fov=<deg>  manual=1
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createContext, startLoop } from '../src/core/context.js';
+import { init as initAircraft } from '../src/aircraft/index.js';
+import { init as initCamera } from '../src/camera/index.js';
 import { buildModel } from '../src/aircraft/models/index.js';
+import { createVisualState } from '../src/aircraft/replay.js';
+import { AIRCRAFT } from '../src/flight/aircraft-configs.js';
 
-const params = new URLSearchParams(location.search);
+const P = new URLSearchParams(location.search);
+const num = (k, d) => (P.has(k) ? Number(P.get(k)) : d);
 const ctx = createContext();
 window.__ctx = ctx;
 const { scene, camera, renderer } = ctx;
-scene.background = new THREE.Color(0x9ec5e8);
+const night = P.get('night') === '1';
+
+// ---- lighting stand-in for the env system ------------------------------------------------
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.6;
-const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x5a5348, 0.9);
+scene.environmentIntensity = night ? 0.06 : 0.55;
+scene.background = new THREE.Color(night ? 0x0a1224 : 0x9ec5e8);
+scene.fog = new THREE.Fog(scene.background, 2000, 30000);
+const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x5a5348, night ? 0.05 : 0.9);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff1dc, 3.0);
+const sun = new THREE.DirectionalLight(night ? 0x8899cc : 0xfff1dc, night ? 0.08 : 3.0);
 sun.position.set(-30, 50, -20);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -30;
-sun.shadow.camera.right = 30;
-sun.shadow.camera.top = 30;
-sun.shadow.camera.bottom = -30;
-sun.shadow.bias = -0.0005;
-scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.9 }));
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 200 });
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target);
+ctx.env = { nightFactor: night ? 1 : 0, marineDensityAt: () => num('fog', 0) };
+
+// ground: concrete apron grid so motion reads
+function groundTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#6b6e72';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4000; i++) {
+    const v = 100 + Math.random() * 30;
+    g.fillStyle = `rgba(${v},${v},${v + 4},0.25)`;
+    g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  }
+  g.strokeStyle = 'rgba(40,40,44,0.6)';
+  g.lineWidth = 3;
+  g.strokeRect(0, 0, 512, 512);
+  g.fillStyle = '#d9b32b';
+  g.fillRect(250, 0, 12, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2000, 2000);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: 0.92 }));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
+const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0x1d4a66, roughness: 0.15 }));
+water.rotation.x = -Math.PI / 2;
+water.position.set(0, 0.03, -4000);
+scene.add(water);
+const isWaterAt = (x, z) => Math.abs(x) < 1500 && Math.abs(z + 4000) < 1500;
+ctx.world.terrain = { getHeight: (x, z) => (isWaterAt(x, z) ? -5 : 0), isWater: isWaterAt, bounds: { minX: -2e4, maxX: 2e4, minZ: -2e4, maxZ: 2e4 } };
 
-const id = params.get('model') ?? 'c172';
+// ---- scripted aircraft state ----------------------------------------------------------------
+const id = ['c172', 'b737', 'fa18'].includes(P.get('model')) ? P.get('model') : 'c172';
+const config = AIRCRAFT[id] ?? AIRCRAFT.c172;
+const wheels = config.gear?.wheels ?? [];
+const state = Object.assign(createVisualState(wheels.length), {
+  position: new THREE.Vector3(0, config.gearHeight ?? 1.2, 0),
+  quaternion: new THREE.Quaternion(),
+  velocity: new THREE.Vector3(),
+  config,
+  heading: 0,
+  crashReason: null,
+});
+const rest = wheels.map((w) => w.staticCompression ?? 0);
+state.gearCompression = rest.slice();
+state.flapsAngle = num('flaps', 0);
+state.gearPosition = num('gear', 1);
+state.speedbrake = num('sb', 0);
+state.engineRpm = num('rpm', 0);
+state.afterburner = num('ab', 0);
+state.lightsOn = P.get('lights') !== '0';
+ctx.aircraft = { id, config, sim: null, state };
+
+const sceneName = P.get('scene') ?? (P.has('cam') ? 'fly' : 'static');
+const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+const gh = config.gearHeight ?? 1.2;
+let crashed = false;
+let touched = false;
+function script(t, dt) {
+  const s = state;
+  let pitch = 0;
+  let roll = 0;
+  let yaw = 0;
+  s.onGround = false;
+  s.scraping = false;
+  const V = { c172: 55, b737: 140, fa18: 160 }[id];
+  switch (sceneName) {
+    case 'fly':
+    case 'vortex':
+    case 'contrail': {
+      const alt = sceneName === 'contrail' ? 9500 : 220;
+      const turn = sceneName === 'vortex' ? 0.35 : 0.06;
+      yaw = t * turn;
+      roll = sceneName === 'vortex' ? -1.2 : -0.25 + 0.15 * Math.sin(t * 0.5);
+      pitch = sceneName === 'vortex' ? 0.15 : 0.03;
+      const R = V / turn;
+      s.position.set(R * Math.cos(yaw) - R, alt, -R * Math.sin(yaw));
+      s.velocity.set(-V * Math.sin(yaw), 0, -V * Math.cos(yaw));
+      s.aoa = sceneName === 'vortex' ? 17 : 4;
+      s.gForce = sceneName === 'vortex' ? 5.5 : 1.05;
+      s.gearPosition = 0;
+      s.gearCompression.fill(0);
+      s.engineRpm = 0.9;
+      s.afterburner = num('ab', sceneName === 'vortex' && id === 'fa18' ? 1 : 0);
+      break;
+    }
+    case 'loop': {
+      const w = 0.25;
+      const R = V / w;
+      const a = t * w;
+      s.position.set(0, 600 + R - R * Math.cos(a), -R * Math.sin(a));
+      s.velocity.set(0, V * Math.sin(a), -V * Math.cos(a));
+      pitch = a;
+      s.gearPosition = 0;
+      s.gForce = 4;
+      s.aoa = 9;
+      s.engineRpm = 1;
+      s.afterburner = id === 'fa18' ? 1 : 0;
+      break;
+    }
+    case 'taxi':
+    case 'takeoff':
+    case 'scrape': {
+      const acc = sceneName === 'takeoff' ? 2.5 : 0;
+      const v0 = sceneName === 'taxi' ? 8 : sceneName === 'scrape' ? 50 : 0;
+      const v = v0 + acc * t;
+      const d = v0 * t + 0.5 * acc * t * t;
+      s.onGround = true;
+      s.position.set(0, gh, -d);
+      s.velocity.set(0, 0, -v);
+      s.groundSpeed = v;
+      s.engineRpm = sceneName === 'takeoff' ? 1 : 0.4;
+      s.steering = sceneName === 'taxi' ? Math.sin(t * 0.4) * 0.5 : 0;
+      yaw = sceneName === 'taxi' ? Math.sin(t * 0.4) * 0.2 : 0;
+      s.gearCompression = rest.map((r) => r * (1 + 0.15 * Math.sin(t * 6)));
+      if (sceneName === 'scrape') {
+        s.scraping = true;
+        s.position.y = gh * 0.45;
+        pitch = 0.05;
+        s.gearPosition = 0;
+      }
+      break;
+    }
+    case 'land':
+    case 'crash':
+    case 'ditch': {
+      // descending approach to touchdown at t = 4 s
+      const vs = sceneName === 'land' ? -3 : sceneName === 'ditch' ? -4 : -14;
+      const tt = 4;
+      const v = sceneName === 'crash' ? V * 1.2 : V;
+      const z0 = sceneName === 'ditch' ? -4000 + v * tt : v * tt;
+      const tc = Math.min(t, tt);
+      s.velocity.set(0, t < tt ? vs : 0, -v);
+      s.position.set(0, gh + Math.max(0, (tt - tc) * -vs), z0 - v * Math.min(t, tt + (sceneName === 'land' ? 99 : 0)));
+      pitch = sceneName === 'crash' ? -0.15 : 0.08;
+      s.flapsAngle = config.flapDetents?.at(-2) ?? 20;
+      s.gearPosition = sceneName === 'land' ? 1 : 0;
+      s.engineRpm = 0.5;
+      if (t >= tt) {
+        s.onGround = true;
+        s.groundSpeed = v;
+        s.gearCompression = rest.slice();
+        if (sceneName === 'land' && !touched) {
+          touched = true;
+          ctx.bus.emit('aircraft:touchdown', { verticalSpeed: vs, groundSpeed: v });
+        }
+        if (sceneName !== 'land' && !crashed) {
+          crashed = true;
+          s.crashed = true;
+          s.groundType = sceneName === 'ditch' ? 'water' : 'ground';
+          s.crashReason = sceneName === 'ditch' ? 'Ditched in the Bay' : 'Crashed into terrain';
+          ctx.bus.emit('aircraft:crash', { reason: s.crashReason, state: s });
+        }
+        if (sceneName !== 'land') s.velocity.set(0, 0, 0);
+      }
+      break;
+    }
+    default: {
+      s.onGround = true;
+      s.position.set(0, gh, 0);
+      s.velocity.set(0, 0, 0);
+    }
+  }
+  if (P.get('anim') === '1') {
+    s.surfaces.elevator = Math.sin(t * 1.3);
+    s.surfaces.aileron = Math.sin(t * 0.9);
+    s.surfaces.rudder = Math.sin(t * 0.7);
+    s.steering = Math.sin(t * 0.5);
+    s.speedbrake = 0.5 + 0.5 * Math.sin(t * 0.4);
+    s.flapsAngle = (0.5 - 0.5 * Math.cos(t * 0.3)) * (config.flapDetents?.at(-1) ?? 30);
+    if (config.retractableGear) s.gearPosition = Math.min(1, Math.max(0, 0.5 + 0.8 * Math.cos(t * 0.25)));
+  }
+  euler.set(pitch, yaw, roll, 'YXZ');
+  s.quaternion.setFromEuler(euler);
+  s.airspeed = s.velocity.length();
+  if (!s.onGround) s.groundSpeed = Math.hypot(s.velocity.x, s.velocity.z);
+  s.altitudeMSL = s.position.y;
+}
+
+// ---- systems -------------------------------------------------------------------------------
 const t0 = performance.now();
-const model = buildModel(id, { quality: params.get('quality') ?? 'high', renderer });
+const aircraftSys = await initAircraft(ctx);
 const buildMs = performance.now() - t0;
-window.__model = model;
-const holder = new THREE.Group();
-holder.position.y = model.fit.gearHeight;
-holder.add(model.group);
-scene.add(holder);
+const useCam = P.has('cam');
+const cameraSys = useCam ? await initCamera(ctx) : null;
+if (useCam && P.get('cam') !== 'replay') cameraSys.setMode(P.get('cam'));
+window.__aircraft = aircraftSys;
+window.__camera = cameraSys;
 
-const R = model.info.radius;
+// row of all three models
+const row = [];
+if (P.get('model') === 'row') {
+  ctx.aircraftVisual.holder.visible = false;
+  let x = -30;
+  for (const mid of ['c172', 'fa18', 'b737']) {
+    const m = buildModel(mid, { config: AIRCRAFT[mid], renderer });
+    const h = new THREE.Group();
+    const span = m.info.wingspan ?? 12;
+    x += span / 2 + 4;
+    h.position.set(x, AIRCRAFT[mid].gearHeight, mid === 'b737' ? 6 : 0);
+    x += span / 2 + 4;
+    h.add(m.group);
+    scene.add(h);
+    row.push(m);
+  }
+}
+
+// static camera presets
+const R = ctx.aircraftVisual.info?.radius ?? 8;
 const views = {
   front3q: [-1.1, 0.35, -1.25],
   rear3q: [1.2, 0.45, 1.2],
   side: [1.8, 0.12, 0.0],
   top: [0.01, 2.2, 0.01],
   front: [0, 0.12, -1.8],
-  below: [0.6, -0.3, -1.0],
-  nose: [-0.45, 0.12, -0.85],
-  tail: [0.6, 0.2, 0.75],
+  below: [0.7, -0.05, -0.9],
+  nose: [-0.45, 0.1, -0.85],
+  tail: [0.6, 0.25, 0.85],
+  gear: [0.55, -0.02, -0.25],
 };
-const v = views[params.get('view') ?? 'front3q'] ?? views.front3q;
-const dist = Number(params.get('dist') ?? 1.6);
-camera.position.set(v[0] * R * dist, model.fit.gearHeight + v[1] * R * dist, v[2] * R * dist);
-const target = new THREE.Vector3(0, model.fit.gearHeight * 0.8, params.get('view') === 'nose' ? -R * 0.5 : params.get('view') === 'tail' ? R * 0.6 : 0);
-camera.lookAt(target);
-camera.fov = Number(params.get('fov') ?? 45);
-camera.near = 0.05;
-camera.updateProjectionMatrix();
-if (camera.position.y < 0.3) camera.position.y = 0.3;
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.copy(target);
-controls.update();
+function placeStatic() {
+  const v = views[P.get('view') ?? 'front3q'] ?? views.front3q;
+  const dist = num('dist', 1.6);
+  const target = new THREE.Vector3(0, gh * 0.8, P.get('view') === 'nose' ? -R * 0.5 : P.get('view') === 'tail' ? R * 0.55 : 0);
+  if (P.has('campos')) {
+    // free camera in BODY coordinates (CG at the origin, nose -Z)
+    const c = P.get('campos').split(',').map(Number);
+    const t = (P.get('target') ?? '0,0,0').split(',').map(Number);
+    camera.position.set(c[0], c[1] + gh, c[2]);
+    target.set(t[0], t[1] + gh, t[2]);
+  } else if (P.get('model') === 'row') {
+    camera.position.set(0, 14, -75);
+    target.set(0, 3, 0);
+  } else {
+    camera.position.set(v[0] * R * dist, gh + v[1] * R * dist, v[2] * R * dist);
+  }
+  if (camera.position.y < 0.25) camera.position.y = 0.25;
+  camera.fov = num('fov', 45);
+  camera.near = 0.05;
+  camera.updateProjectionMatrix();
+  camera.lookAt(target);
+}
 
-const vs = {
-  surfaces: { elevator: 0, aileron: 0, rudder: 0 },
-  flapsAngle: Number(params.get('flaps') ?? 0),
-  gearPosition: Number(params.get('gear') ?? 1),
-  gearCompression: [0, 0, 0],
-  steering: 0,
-  speedbrake: Number(params.get('sb') ?? 0),
-  engineRpm: Number(params.get('rpm') ?? 0),
-  afterburner: Number(params.get('ab') ?? 0),
-  onGround: true,
-  groundSpeed: 0,
-};
 const hud = document.getElementById('hud');
-hud.textContent = `${id}  build ${buildMs.toFixed(0)} ms  tris ${(model.body.geometry.index.count / 3) | 0}`;
-const anim = params.has('anim');
-startLoop(ctx, [
-  {
-    update(dt) {
-      const t = ctx.time.elapsed;
-      if (anim) {
-        vs.surfaces.elevator = Math.sin(t * 1.3);
-        vs.surfaces.aileron = Math.sin(t * 0.9);
-        vs.surfaces.rudder = Math.sin(t * 0.7);
-        vs.steering = Math.sin(t * 0.5);
-      }
-      model.animate(vs, dt);
-      controls.update();
-    },
+const preRun = num('t', 0);
+let simT = 0;
+function step(dt) {
+  simT += dt;
+  script(simT, dt);
+  aircraftSys.update(dt, ctx);
+  if (cameraSys) cameraSys.update(dt, ctx);
+  else if (P.get('view') === 'cockpit') {
+    const e = ctx.aircraftVisual.info.cockpitEye;
+    camera.position.set(e[0], e[1], e[2]).applyQuaternion(state.quaternion).add(state.position);
+    camera.quaternion.copy(state.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((ctx.aircraftVisual.info.cockpitPitch ?? 0) + num('pitch', 0), num('yaw', 0), 0, 'YXZ')));
+    camera.fov = num('fov', ctx.aircraftVisual.info.cockpitFov ?? 65);
+    camera.near = 0.05;
+    camera.updateProjectionMatrix();
+  } else placeStatic();
+  for (const m of row) m.animate(state, dt);
+  // the sun's shadow box follows the aircraft
+  sun.target.position.copy(state.position);
+  sun.position.copy(state.position).add(new THREE.Vector3(-30, 50, -20));
+}
+if (P.get('view') === 'cockpit') ctx.bus.emit('camera:mode', { mode: 'cockpit' });
+for (let i = 0; i < Math.round(preRun * 30); i++) {
+  ctx.time.dt = 1 / 30;
+  step(1 / 30);
+}
+if (P.get('cam') === 'replay') ctx.aircraftVisual.replay.start();
+const st = ctx.aircraftVisual.stats();
+startLoop(ctx, [{ update: (dt) => step(dt) }], {
+  after: () => {
+    const info = renderer.info.render;
+    hud.textContent = `${id} build ${buildMs.toFixed(0)} ms  body tris ${st.triangles}  calls ${info.calls} tris ${info.triangles}  cam ${ctx.cameraMode}`;
   },
-]);
+});
+window.__ready = true;

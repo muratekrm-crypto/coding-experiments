@@ -3,8 +3,8 @@
 // plus a view description — no ctx access, so the exact same code renders offline for tests.
 //
 //  player aircraft:  extBus (engines, wind, rolling) → interior muffling LP ─┐
-//                    bodyBus (gear, flaps, touchdown, crash, thumps) ────────┤→ fade → delay (d/c:
-//                    real doppler) → distance gain → air absorption LP → stereo pan → simBus
+//                    bodyBus (gear, flaps, touchdown, crash, thumps) ────────┤→ delay (d/c: real
+//                    doppler) → cut fade → distance gain → air absorption LP → stereo pan → simBus
 //  alertBus (horn, shaker, clacker) ── simBus     trafficBus (AI fly-bys) ── simBus
 //  radioBus (squelch, hiss bed) ────── simBus     simBus (muted while paused) ──┐
 //  uiBus (chimes; plays while paused) ──────────────────────────────────────────┴→ master (volume)
@@ -21,7 +21,9 @@ import { AlertVoice } from './voices/alerts.js';
 import { TrafficVoice } from './voices/traffic.js';
 import { JET_PROFILES, INTERIOR_MIX, distanceGain, airAbsorptionHz, travelDelay, touchdownIntensity, lerp, clamp } from './curves.js';
 
-const MAX_DELAY = 3;
+/** Touchdown loudness by aircraft class (tyre count, mass). */
+const TOUCHDOWN_WEIGHT = { piston: 0.8, turbofan: 1.6, fighter: 1.1 };
+const MAX_DELAY = 4.2; // s: covers travelDelay()'s soft cap (4 s)
 
 /** Radio hiss bed under ATC transmissions. */
 class RadioVoice extends Voice {
@@ -42,6 +44,19 @@ class RadioVoice extends Voice {
   apply() {
     this.set(this.out.gain, this.keyed * 0.045, 0.02);
   }
+}
+
+let SAFETY = null;
+/** WaveShaper curve over inputs [-2, 2] (fed through a ×0.5 gain): identity below 0.8, soft knee to 0.99. */
+export function safetyCurve(n = 2048) {
+  if (SAFETY) return SAFETY;
+  SAFETY = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = ((i / (n - 1)) * 2 - 1) * 2;
+    const ax = Math.abs(x);
+    SAFETY[i] = Math.sign(x) * (ax < 0.8 ? ax : 0.8 + 0.19 * Math.tanh((ax - 0.8) / 0.19));
+  }
+  return SAFETY;
 }
 
 export class AudioEngine {
@@ -66,7 +81,13 @@ export class AudioEngine {
     limiter.ratio.value = 12;
     limiter.attack.value = 0.002;
     limiter.release.value = 0.22;
-    limiter.connect(ac.destination);
+    // safety soft clipper after the limiter: transparent below 0.8, never exceeds ±0.99
+    this.clipPre = gain(ac, 0.5);
+    this.clipper = ac.createWaveShaper();
+    this.clipper.curve = safetyCurve();
+    limiter.connect(this.clipPre);
+    this.clipPre.connect(this.clipper);
+    this.clipper.connect(ac.destination);
     this.limiter = limiter;
     this.master = gain(ac, this._volGain(volume), limiter);
     this.uiBus = gain(ac, 0.9, this.master);
@@ -80,11 +101,12 @@ export class AudioEngine {
     this.panner.connect(this.simBus);
     this.absorb = filter(ac, 'lowpass', 20000, 0.5, this.panner);
     this.distGain = gain(ac, 1, this.absorb);
+    // the cut fade sits AFTER the delay line: it must silence what is heard while the delay jumps
+    this.fade = gain(ac, 1, this.distGain);
     this.delay = ac.createDelay(MAX_DELAY + 0.1);
     this.delay.delayTime.value = 0;
-    this.delay.connect(this.distGain);
-    this.fade = gain(ac, 1, this.delay);
-    this.acSum = gain(ac, 1, this.fade);
+    this.delay.connect(this.fade);
+    this.acSum = gain(ac, 1, this.delay);
     this.interiorLP = filter(ac, 'lowpass', 20000, 0.5, this.acSum);
     this.extBus = gain(ac, 1, this.interiorLP);
     this.bodyBus = gain(ac, 1, this.acSum);
@@ -172,14 +194,15 @@ export class AudioEngine {
     setSmooth(this.alertBus.gain, lerp(0.45, 1, interior), ac, 0.1);
     const delay = interior > 0.5 ? 0 : Math.min(MAX_DELAY, travelDelay(view.distance));
     if (view.jump) {
-      // camera cut / mode switch: fade out, jump the delay line, fade back in (no swoop, no click)
+      // camera cut / mode switch: fade out (−78 dB within 72 ms), jump the delay line while silent,
+      // fade back in — no doppler swoop, no click
       const t = ac.currentTime;
       this.fade.gain.cancelScheduledValues(t);
-      this.fade.gain.setTargetAtTime(0, t, 0.012);
+      this.fade.gain.setTargetAtTime(0, t, 0.008);
       this.delay.delayTime.cancelScheduledValues(t);
-      this.delay.delayTime.setValueAtTime(delay, t + 0.06);
+      this.delay.delayTime.setValueAtTime(delay, t + 0.072);
       this.delay.delayTime.__last = delay;
-      this.fade.gain.setTargetAtTime(1, t + 0.065, 0.04);
+      this.fade.gain.setTargetAtTime(1, t + 0.075, 0.04);
     } else {
       setSmooth(this.delay.delayTime, delay, ac, 0.08);
     }
@@ -221,7 +244,7 @@ export class AudioEngine {
     switch (name) {
       case 'touchdown': {
         const I = touchdownIntensity(data.sink ?? 1, data.groundSpeed ?? 40);
-        this.oneShots.touchdown(this.bodyBus, I, data.scale ?? 1);
+        this.oneShots.touchdown(this.bodyBus, I, data.scale ?? 1, this.ac.currentTime, data.weight ?? TOUCHDOWN_WEIGHT[this.type] ?? 1);
         this.lastTouchdownAt = this.time;
         return I;
       }

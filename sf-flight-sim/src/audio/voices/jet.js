@@ -1,10 +1,10 @@
 // Jet engines — one parameterised voice for the 737's CFM56 pair (high-bypass turbofan) and the
 // Hornet's F404 pair (low-bypass, afterburning).
 //
-//   fan blade-pass tone (engine 1 + slightly detuned engine 2 → slow beating) + 2nd harmonic,
-//       with a little random frequency wander                                   ─┐ forward-radiated
+//   fan blade-pass tone (engine 1 + engine 2 offset by ~0.6 Hz → slow "wow-wow" beating) + 2nd
+//       harmonic, with a little random frequency wander                          ─┐ forward-radiated
 //   buzzsaw: shaft-order comb (PeriodicWave, irregular blade amplitudes) above ~80 % N1 ─┘ (inlet)
-//   core whine: thin high tone from N2
+//   core whine: narrow band of noise (+ a faint sine) at the N2 compressor tone
 //   roar: pink noise → low-pass opening with thrust → low-mid peak, random "rumble" AM ─┐ rear-radiated
 //   hiss: high-passed noise ∝ N1²                                                       │ (exhaust)
 //   afterburner: deep brown-noise rumble with random AM + N-wave crackle (shocklets)   ─┘
@@ -29,6 +29,9 @@ export class JetVoice extends Voice {
     this.buzzGain = gain(ac, 0, this.out);
     this.buzzBP = filter(ac, 'bandpass', 900, 0.55, this.buzzGain);
     this.whineGain = gain(ac, 0, this.out);
+    this.whineSine = gain(ac, 0.3, this.whineGain);
+    // white noise through a Q-22 band-pass keeps ~1 % of its power: make up ~14 dB
+    this.whineBP = filter(ac, 'bandpass', 5000, 22, gain(ac, 5, this.whineGain));
     this.roarGain = gain(ac, 0, this.out);
     this.roarVca = gain(ac, 1, this.roarGain);
     this.roarPeak = filter(ac, 'peaking', fighter ? 420 : 300, 0.8, this.roarVca, fighter ? 4 : 5);
@@ -48,6 +51,7 @@ export class JetVoice extends Voice {
       this.crackHP = filter(ac, 'highpass', 500, 0.7, this.crackGain);
     }
     this.buzzWave = bank.wave('buzzsaw', 72, fighter ? 9 : 5);
+    this.buzzWave2 = bank.wave('buzzsaw', 72, fighter ? 10 : 6); // the other engine's blades differ
   }
 
   start(f) {
@@ -55,7 +59,7 @@ export class JetVoice extends Voice {
     const n1 = Math.max(0.02, f.rpm);
     const bpf = fanBladePassHz(n1, this.p);
     this.fan1 = this.osc('sine', bpf, this.fanGain);
-    this.fan2 = this.osc('sine', bpf * this.p.detune, this.fanGain);
+    this.fan2 = this.osc('sine', bpf + this.p.beatHz, this.fanGain);
     this.fanH = this.osc('triangle', bpf * 2, this.fanHGain);
     // random wander (Hz) of the fan tones; per-wake node so sleep() drops its param connections
     this.fanJitter = gain(this.ac, bpf * 0.004);
@@ -64,7 +68,9 @@ export class JetVoice extends Voice {
     this.fanJitter.connect(this.fan2.frequency);
     this.loop(bank.brown(), this.fanJitter, 0.5);
     this.buzz = this.osc(this.buzzWave, fanShaftHz(n1, this.p), this.buzzBP);
-    this.whine = this.osc('sine', this.p.n2ToneHz * (0.55 + 0.45 * n1), this.whineGain);
+    this.buzz2 = this.osc(this.buzzWave2, fanShaftHz(n1, this.p) + this.p.beatHz / this.p.fanBlades, this.buzzBP);
+    this.whine = this.osc('sine', this.p.n2ToneHz * (0.55 + 0.45 * n1), this.whineSine);
+    this.loop(bank.white(), this.whineBP, 1);
     this.loop(bank.pink(), this.roarLP);
     this.loop(bank.lfo(), this.rumbleLfo, 1.3);
     this.loop(bank.white(), this.hissBP);
@@ -88,14 +94,18 @@ export class JetVoice extends Voice {
     const tone = f.toneW;
     const rear = f.rearW;
     this.set(this.fan1.frequency, bpf, 0.04);
-    this.set(this.fan2.frequency, bpf * p.detune, 0.04);
+    this.set(this.fan2.frequency, bpf + p.beatHz * (1 + 0.3 * Math.sin(this.t * 0.11)), 0.04);
     this.set(this.fanH.frequency, bpf * 2, 0.04);
     this.set(this.fanJitter.gain, bpf * 0.004, 0.2);
     this.set(this.fanGain.gain, L.fan * tone, 0.06);
-    this.set(this.buzz.frequency, fanShaftHz(n1, p), 0.04);
+    const shaft = fanShaftHz(n1, p);
+    this.set(this.buzz.frequency, shaft, 0.04);
+    this.set(this.buzz2.frequency, shaft + p.beatHz / p.fanBlades, 0.04);
     this.set(this.buzzBP.frequency, 600 + 700 * n1, 0.1);
     this.set(this.buzzGain.gain, L.buzz * tone, 0.08);
-    this.set(this.whine.frequency, p.n2ToneHz * (0.55 + 0.45 * n1), 0.05);
+    const n2Hz = p.n2ToneHz * (0.55 + 0.45 * n1);
+    this.set(this.whine.frequency, n2Hz, 0.05);
+    this.set(this.whineBP.frequency, n2Hz, 0.05);
     this.set(this.whineGain.gain, L.whine * (0.6 + 0.4 * tone), 0.08);
     this.set(this.roarLP.frequency, L.roarCutoff, 0.1);
     this.set(this.rumbleDepth.gain, L.rumbleDepth, 0.2);

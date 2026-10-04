@@ -2,7 +2,7 @@
 // lights (one Points per coarse tile, generated for every road incl. minor streets so the city
 // glitters far beyond the ribbon LOD).
 import * as THREE from 'three';
-import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, isMajorRoad, tileKey } from './config.js';
+import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, SIDEWALK_WIDTH, isMajorRoad, tileKey } from './config.js';
 import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK } from './roadGeometry.js';
 import { isDrawnRoad } from './data.js';
 import { createLightPoints } from './lights.js';
@@ -22,7 +22,7 @@ export class RoadSystem {
    * @param {object} R normalised roads
    * @param {object} opts { lod, material, lightMaterial, heightAt, maskAt }
    */
-  constructor(ctx, R, { lod, material, lightMaterial, heightAt, maskAt }) {
+  constructor(ctx, R, { lod, material, lightMaterial, heightAt, maskAt, urbanAt = null }) {
     this.ctx = ctx;
     this.R = R;
     this.lod = lod;
@@ -55,7 +55,12 @@ export class RoadSystem {
     for (let i = 0; i < R.count; i++) {
       const cls = R.cls[i];
       if (!isDrawnRoad(cls)) continue;
-      const flags = R.flags ? R.flags[i] : 0;
+      let flags = R.flags ? R.flags[i] : 0;
+      // urban streets get sidewalks (built-up land cover at the polyline's middle vertex)
+      if (urbanAt && SIDEWALK_WIDTH[cls] > 0 && !(flags & (RF.BRIDGE | RF.TUNNEL | RF.LINK))) {
+        const m = (R.start[i] + R.start[i + 1]) >> 1;
+        if (urbanAt(R.xz[2 * m], R.xz[2 * m + 1])) flags |= RF.SIDEWALK;
+      }
       const lanes = R.lanes ? R.lanes[i] : 0;
       const major = isMajorRoad(cls);
       const size = major ? coarse : fine;
@@ -84,6 +89,10 @@ export class RoadSystem {
 
   /** Rebuild everything (e.g. airport surfaces appeared late). */
   invalidateAll() {
+    if (this._job) {
+      this._job.t.state = 3;
+      this._job = null;
+    }
     for (const map of [this.minor, this.major]) for (const t of map.values()) if (t.state === 2) t.state = 3;
     for (const lt of this.lightTiles.values()) if (lt.state === 2) lt.state = 3;
     this._replanIn = 0;
@@ -103,7 +112,7 @@ export class RoadSystem {
       t.dist = d;
       if (d < R + 300) {
         if (t.state === 0 || t.state === 3) q.push({ t, kind, d: kind === 'light' ? d * 0.6 + 400 : d });
-      } else if (d > R + 1500 && t.state !== 0) this._drop(t, kind);
+      } else if (d > R + 900 && t.state !== 0 && !(this._job && this._job.t === t)) this._drop(t, kind);
     };
     for (const t of this.minor.values()) consider(t, this.fineSize, this.lod.minorRoads, 'ribbon');
     for (const t of this.major.values()) consider(t, this.coarseSize, this.lod.majorRoads, 'ribbon');
@@ -132,14 +141,18 @@ export class RoadSystem {
     t.state = 0;
   }
 
-  _buildRibbons(t) {
+  /** Ribbon mesh of one tile, built incrementally (yields when the frame budget is used up). */
+  *_buildRibbons(t) {
     const size = t.major ? this.coarseSize : this.fineSize;
     const [x0, z0] = this._rect(t, size);
     const buf = new RibbonBuffer(1024);
+    let k = 0;
     for (const p of t.pieces) {
       const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt);
+      const sw = p.flags & RF.SIDEWALK ? SIDEWALK_WIDTH[p.cls] : 0;
       let along = 0;
-      for (const run of runs) along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along);
+      for (const run of runs) along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along, sw);
+      if ((++k & 7) === 0 && performance.now() > this._deadline) yield;
     }
     if (t.mesh) this._drop(t, 'ribbon');
     t.state = 2;
@@ -158,6 +171,7 @@ export class RoadSystem {
     m.updateMatrix();
     m.receiveShadow = true;
     m.renderOrder = -1; // after terrain, before buildings (ties are broken by depth anyway)
+    m.visible = false;
     this.group.add(m);
     t.mesh = m;
     t.triangles = r.triangles;
@@ -167,16 +181,22 @@ export class RoadSystem {
     this.stats.vertices += r.vertices;
   }
 
-  _buildLights(t) {
+  /** Street-light sprites of one coarse tile, built incrementally. */
+  *_buildLights(t) {
     const out = [];
     const rand = mulberry32((t.tx * 73856093) ^ (t.tz * 19349663));
     const mask = this.maskAt;
-    for (const p of t.pieces) placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand());
+    let k = 0;
+    for (const p of t.pieces) {
+      placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand());
+      if ((++k & 15) === 0 && performance.now() > this._deadline) yield;
+    }
     if (t.points) this._drop(t, 'light');
     t.state = 2;
     if (!out.length) return;
     const pts = createLightPoints(Float32Array.from(out), this.lightMaterial);
     pts.name = `city-street-lights-${t.tx},${t.tz}`;
+    pts.visible = false;
     this.lightGroup.add(pts);
     t.points = pts;
     t.count = out.length / 4;
@@ -194,16 +214,20 @@ export class RoadSystem {
       this._replanIn = 2;
       this._plan(cx, cz);
     }
-    // time-sliced building: ~3 ms per frame (less while lights are off and only lights are left)
+    // time-sliced, resumable building: ~2.5 ms per frame
     const t0 = performance.now();
-    while (this._queue.length && performance.now() - t0 < 3) {
-      const { t, kind } = this._queue.shift();
-      if (t.state === 2) continue;
-      const s = performance.now();
-      if (kind === 'light') this._buildLights(t);
-      else this._buildRibbons(t);
-      this.stats.buildMs += performance.now() - s;
+    this._deadline = t0 + 2.5;
+    while (performance.now() < this._deadline) {
+      if (!this._job) {
+        if (!this._queue.length) break;
+        const { t, kind } = this._queue.shift();
+        if (t.state === 2 || t.state === 1) continue;
+        t.state = 1; // building
+        this._job = { t, kind, gen: kind === 'light' ? this._buildLights(t) : this._buildRibbons(t) };
+      }
+      if (this._job.gen.next().done) this._job = null;
     }
+    this.stats.buildMs += performance.now() - t0;
     // visibility
     for (const t of this.minor.values()) if (t.mesh) t.mesh.visible = t.dist < this.lod.minorRoads + 200;
     for (const t of this.major.values()) if (t.mesh) t.mesh.visible = t.dist < this.lod.majorRoads + 500;
@@ -212,7 +236,7 @@ export class RoadSystem {
   }
 
   get backlog() {
-    return this._queue.length;
+    return this._queue.length + (this._job ? 1 : 0);
   }
 
   dispose() {
