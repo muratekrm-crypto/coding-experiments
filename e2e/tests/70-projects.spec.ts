@@ -1,12 +1,23 @@
-import { expect, test, type Page } from '@playwright/test';
-import { createOrg, expectAccessible, register, trackProblems, uniqueEmail } from '../helpers';
+import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import {
+  createOrg,
+  expectAccessible,
+  latestEmail,
+  linkFrom,
+  PASSWORD,
+  register,
+  trackProblems,
+  uniqueEmail,
+} from '../helpers';
 
 /**
  * Projects: create a project (lead, team, dates), milestones reordered by keyboard, issues
  * created from the Issues tab and moved on the Board tab, a milestone rescheduled by keyboard
  * on the Roadmap, a project update (at risk) shown on the Overview, the project on the
  * /projects timeline, analytics charts with data tables, archive / restore, accessibility and
- * the 320px layout.
+ * the 320px layout. Collaboration: comments on an update by two people (live), linked pages
+ * on the Documents tab (new page, link existing, unlink, the page's Project property), quick
+ * create (`c`) pre-filling the project, the Calendar tab and the Activity tab by day.
  */
 
 interface Ctx {
@@ -75,6 +86,34 @@ async function noHorizontalScroll(page: Page) {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
     .toBeLessThanOrEqual(0);
+}
+
+/** Invite `email` as a member and sign them up from the invitation email (new browser context). */
+async function addMember(
+  owner: Page,
+  browser: Browser,
+  request: APIRequestContext,
+  slug: string,
+  name: string,
+): Promise<Page> {
+  const email = uniqueEmail('projects-b');
+  await owner.goto(`/${slug}/settings/members`);
+  await owner.getByRole('button', { name: 'Invite people' }).click();
+  const dialog = owner.getByRole('dialog', { name: 'Invite people' });
+  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByRole('button', { name: 'Invite' }).click();
+  await expect(owner.getByText(`Invitation sent to ${email}`)).toBeVisible();
+  const mail = await latestEmail(request, email, 'invitation');
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(linkFrom(mail.text, '/invite'));
+  await page.getByRole('link', { name: 'Create account' }).click();
+  await page.getByLabel('Full name').fill(name);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.waitForURL(/\/invite\?token=/);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForURL(new RegExp(`/${slug}/`));
+  return page;
 }
 
 test.describe('projects', () => {
@@ -327,6 +366,179 @@ test.describe('projects', () => {
     assertClean();
   });
 
+  test('update comments, linked pages, quick create, calendar and activity', async ({
+    page,
+    browser,
+    request,
+  }) => {
+    test.setTimeout(300_000);
+    const allowed = [/WebSocket/, /status of 40[134]/];
+    const { assertClean } = trackProblems(page, allowed);
+    const ctx = await setup(page, 'collab');
+    const b = await addMember(page, browser, request, ctx.slug, 'Blake Member');
+    const problemsB = trackProblems(b, allowed);
+
+    const today = isoDay(0);
+    const created = await api<{ data: { id: string } }>(
+      page,
+      'POST',
+      `/api/v1/orgs/${ctx.orgId}/projects`,
+      { name: 'Hermes', teamIds: [ctx.teamId], startDate: isoDay(-3), targetDate: isoDay(40) },
+    );
+    const projectId = created.data.id;
+    await api(page, 'POST', `/api/v1/orgs/${ctx.orgId}/projects/${projectId}/milestones`, {
+      name: 'Beta',
+      targetDate: today,
+    });
+    await api(page, 'POST', `/api/v1/orgs/${ctx.orgId}/issues`, {
+      teamId: ctx.teamId,
+      title: 'Write the brief',
+      projectId,
+      dueDate: today,
+    });
+    const projectUrl = (tab = '') => `/${ctx.slug}/projects/${projectId}${tab}`;
+    const tabs = page.getByRole('navigation', { name: 'Project sections' });
+
+    // ---------------------------------------------- update comments: two people, live
+    await page.goto(projectUrl('/updates'));
+    await page.getByRole('radio', { name: 'On track' }).click();
+    await page.getByRole('textbox', { name: 'Update' }).click();
+    await page.keyboard.type('Kickoff done; the brief is next.');
+    await page.getByRole('button', { name: 'Post update' }).click();
+    const updateA = page.getByRole('article', { name: ctx.userName });
+    await expect(updateA).toContainText('Kickoff done');
+    const boxA = updateA.getByRole('textbox', { name: 'Write a comment' });
+    await boxA.click();
+    await boxA.pressSequentially('Great start!', { delay: 10 });
+    await boxA.press('ControlOrMeta+Enter');
+    const commentByA = updateA.getByRole('article', { name: /^Comment by Pat collab/ });
+    await expect(commentByA).toContainText('Great start!');
+    await expectAccessible(page);
+
+    await b.goto(projectUrl('/updates'));
+    const updateB = b.getByRole('article', { name: ctx.userName });
+    await expect(updateB.getByRole('article', { name: /^Comment by Pat collab/ })).toContainText(
+      'Great start!',
+    );
+    const boxB = updateB.getByRole('textbox', { name: 'Write a comment' });
+    await boxB.click();
+    await boxB.pressSequentially('Happy to review it.', { delay: 10 });
+    await boxB.press('ControlOrMeta+Enter');
+    // A sees B's comment live (project room) and both comments after a reload.
+    const commentByB = updateA.getByRole('article', { name: /^Comment by Blake Member/ });
+    await expect(commentByB).toContainText('Happy to review it.');
+    await page.reload();
+    await expect(commentByB).toContainText('Happy to review it.');
+    await expect(commentByA).toContainText('Great start!');
+
+    // ------------------------------------------------ quick create (c) pre-fills the project
+    await page.goto(projectUrl());
+    await expect(page.getByRole('heading', { level: 1, name: /Hermes/ })).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('c');
+    const quick = page.getByRole('dialog', { name: 'New issue' });
+    await expect(quick.getByRole('button', { name: 'Project: Hermes' })).toBeVisible();
+    await expect(quick.getByRole('button', { name: `Team: ${ctx.teamName}` })).toBeVisible();
+    await quick.getByLabel('Issue title').fill('Created with the c shortcut');
+    await quick.getByLabel('Issue title').press('Control+Enter');
+    await expect(quick).toBeHidden();
+    await expect
+      .poll(async () => {
+        const res = await api<{ data: Array<{ title: string }> }>(
+          page,
+          'GET',
+          `/api/v1/orgs/${ctx.orgId}/issues?projectId=${projectId}`,
+        );
+        return res.data.map((i) => i.title);
+      })
+      .toContain('Created with the c shortcut');
+
+    // ------------------------------------------- calendar: the project's issues + milestones
+    await tabs.getByRole('link', { name: 'Calendar' }).click();
+    const dueCell = page.getByRole('gridcell', { name: /Milestone: Beta/ });
+    await expect(dueCell.getByRole('link', { name: /Write the brief/ })).toBeVisible();
+    await expectAccessible(page);
+
+    // ------------------------------------------------- documents: new page, link, unlink
+    await tabs.getByRole('link', { name: 'Documents' }).click();
+    await expect(page.getByRole('heading', { name: 'No pages linked yet' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'New page', exact: true }).click();
+    const newDialog = page.getByRole('dialog', { name: 'New page in this project' });
+    await expect(newDialog.getByRole('combobox', { name: 'Space' })).toContainText('General');
+    await newDialog.getByLabel('Title').fill('Launch brief');
+    await expectAccessible(page);
+    await newDialog.getByRole('button', { name: 'Create page' }).click();
+    await page.waitForURL(/\/docs\/[0-9a-f-]{36}$/);
+    // The page shows (and links back to) its project.
+    await expect(page.getByRole('button', { name: 'Project: Hermes' })).toBeVisible();
+    await page.getByRole('link', { name: 'Open project Hermes' }).click();
+    await page.waitForURL(new RegExp(`/projects/${projectId}$`));
+    await tabs.getByRole('link', { name: 'Documents' }).click();
+    const linkedA = page.getByRole('list', { name: 'Pages linked to Hermes' });
+    await expect(linkedA.getByRole('link', { name: 'Launch brief' })).toBeVisible();
+
+    // Link an existing page found by search; B's open tab follows live.
+    await b.goto(projectUrl('/documents'));
+    const linkedB = b.getByRole('list', { name: 'Pages linked to Hermes' });
+    await expect(linkedB.getByRole('link', { name: 'Launch brief' })).toBeVisible();
+    const spaces = await api<{ data: Array<{ id: string; name: string }> }>(
+      page,
+      'GET',
+      `/api/v1/orgs/${ctx.orgId}/spaces`,
+    );
+    const general = spaces.data.find((s) => s.name === 'General')!;
+    await api(page, 'POST', `/api/v1/orgs/${ctx.orgId}/spaces/${general.id}/documents`, {
+      title: 'Pricing notes',
+    });
+    await page.getByRole('button', { name: 'Link existing page' }).click();
+    const linkDialog = page.getByRole('dialog', { name: 'Link an existing page' });
+    await linkDialog.getByRole('searchbox', { name: 'Search pages' }).fill('Pricing');
+    await linkDialog.getByRole('button', { name: 'Link Pricing notes' }).click();
+    await expect(linkDialog.getByText('Linked', { exact: true })).toBeVisible();
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+    await expect(linkedA.getByRole('link', { name: 'Pricing notes' })).toBeVisible();
+    await expect(linkedB.getByRole('link', { name: 'Pricing notes' })).toBeVisible();
+
+    // Unlink: gone at once, for B too, and after a reload.
+    await linkedA.getByRole('button', { name: 'Unlink Pricing notes' }).click();
+    await expect(linkedA.getByRole('link', { name: 'Pricing notes' })).toHaveCount(0);
+    await expect(linkedB.getByRole('link', { name: 'Pricing notes' })).toHaveCount(0);
+    await page.reload();
+    await expect(linkedA.getByRole('link', { name: 'Launch brief' })).toBeVisible();
+    await expect(linkedA.getByRole('link', { name: 'Pricing notes' })).toHaveCount(0);
+
+    // The page's Project property unlinks it too.
+    await linkedA.getByRole('link', { name: 'Launch brief' }).click();
+    await page.getByRole('button', { name: 'Project: Hermes' }).click();
+    await page.getByRole('option', { name: 'No project' }).click();
+    await expect(page.getByRole('button', { name: 'Project: No project' })).toBeVisible();
+    await expect(b.getByRole('heading', { name: 'No pages linked yet' })).toBeVisible();
+
+    // ------------------------------------------------------- activity, grouped by day
+    await page.goto(projectUrl('/activity'));
+    const todayLabel = await page.evaluate(() =>
+      new Intl.DateTimeFormat('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date()),
+    );
+    await expect(page.getByRole('heading', { level: 3, name: todayLabel })).toBeVisible();
+    const todayFeed = page.getByRole('feed', { name: todayLabel });
+    await expect(todayFeed).toContainText('posted a project update');
+    await expect(todayFeed).toContainText('linked the page to the project Hermes');
+    await expect(todayFeed).toContainText('unlinked the page from the project Hermes');
+    await expect(todayFeed.getByRole('link', { name: 'Pricing notes' }).first()).toBeVisible();
+    await expectAccessible(page);
+
+    assertClean();
+    problemsB.assertClean();
+    await b.context().close();
+  });
+
   test('320px layout and type-to-confirm delete', async ({ page }) => {
     test.setTimeout(180_000);
     const { assertClean } = trackProblems(page, [/WebSocket/, /status of 40[134]/]);
@@ -347,7 +559,15 @@ test.describe('projects', () => {
       targetDate: isoDay(10),
     });
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ['', '/projects/x', '/roadmap', '/analytics', '/updates']) {
+    for (const path of [
+      '',
+      '/projects/x',
+      '/roadmap',
+      '/analytics',
+      '/updates',
+      '/documents',
+      '/activity',
+    ]) {
       const url =
         path === ''
           ? `/${ctx.slug}/projects`

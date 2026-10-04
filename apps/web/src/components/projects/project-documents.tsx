@@ -18,10 +18,12 @@ import { LinkPageDialog } from './documents/link-page-dialog';
 import { NewPageDialog } from './documents/new-page-dialog';
 import { useCurrentProject } from './project-shell';
 
-/** Spaces the viewer can create pages in (live ones only). */
-export function creatableSpaces(spaces: readonly Space[] | undefined): Space[] {
-  return (spaces ?? []).filter((s) => s.permissions.canCreateDocuments && !s.archivedAt);
-}
+/** Policy context of a space (with the viewer's explicit role in it). */
+const spaceCtx = (space: Space) => ({
+  visibility: space.visibility,
+  spaceRole: space.myRole,
+  archived: !!space.archivedAt,
+});
 
 /** Focus the row after `id` (or before it), else `fallback`, once the row is gone. */
 function focusAfterRemoval(ids: readonly string[], id: string, fallback: () => HTMLElement | null) {
@@ -54,7 +56,10 @@ export function ProjectDocuments() {
     () => new Map((spaces.data ?? []).map((s) => [s.id, s])),
     [spaces.data],
   );
-  const creatable = creatableSpaces(spaces.data);
+  // Spaces I can create pages in; linking needs edit rights on a page, which the same roles have.
+  const creatable = (spaces.data ?? []).filter((s) =>
+    can('create', { kind: 'document', space: spaceCtx(s), isCreator: true }),
+  );
   const canAdd = !archived && creatable.length > 0;
   const canUnlink = (d: DocumentSummary) => {
     const space = spaceById.get(d.spaceId);
@@ -63,11 +68,7 @@ export function ProjectDocuments() {
       !!space &&
       can('update', {
         kind: 'document',
-        space: {
-          visibility: space.visibility,
-          spaceRole: space.myRole,
-          archived: !!space.archivedAt,
-        },
+        space: spaceCtx(space),
         isCreator: !!user && d.createdById === user.id,
       })
     );

@@ -91,9 +91,11 @@ const space = (partial: Partial<Space>): Space => ({
   ...partial,
 });
 const PRODUCT = space({ id: uid(0x501), name: 'Product', icon: '📦' });
+// Listed first, but archived: no new pages there.
 const LEGAL = space({
   id: uid(0x502),
   name: 'Legal',
+  archivedAt: '2026-09-15T10:00:00.000Z',
   permissions: { canCreateDocuments: false, canAdminister: false, canJoin: false },
 });
 
@@ -120,7 +122,7 @@ const page = (n: number, partial: Partial<DocumentSummary> = {}): DocumentSummar
 const empty = { data: [], pageInfo: { nextCursor: null, hasMore: false } };
 let linked: DocumentSummary[];
 
-function serve(project: ProjectDetail, spaces: Space[] = [PRODUCT, LEGAL]) {
+function serve(project: ProjectDetail, spaces: Space[] = [LEGAL, PRODUCT]) {
   m.get.mockImplementation((url: string, params?: Record<string, unknown>) => {
     if (url.endsWith(`/projects/${PROJECT_ID}`)) return Promise.resolve({ data: project });
     if (url.endsWith(`/projects/${PROJECT_ID}/documents`)) {
@@ -303,7 +305,7 @@ describe('ProjectDocuments', () => {
     renderTab();
     fireEvent.click(await screen.findByRole('button', { name: 'New page' }));
     const dialog = await screen.findByRole('dialog', { name: 'New page in this project' });
-    // Only spaces I can create pages in are offered (Product, not Legal).
+    // Only spaces I can create pages in are offered (Product, not the archived Legal).
     expect(within(dialog).getByRole('combobox', { name: 'Space' })).toHaveTextContent('📦 Product');
     fireEvent.change(within(dialog).getByLabelText('Title'), {
       target: { value: '  Launch plan ' },
