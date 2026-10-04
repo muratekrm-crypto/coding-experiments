@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { schema } from '@nexus/db';
 import { webhooksConsumer } from '../../src/modules/webhooks/consumer';
@@ -387,6 +387,87 @@ describe('delivery attempts', () => {
     expect(results.filter((r) => r.outcome === 'skipped')).toHaveLength(2);
     expect(receiver.received).toHaveLength(1);
     expect(await attemptsOf(delivery!.id)).toHaveLength(1);
+  });
+
+  it('holds no row lock and no open transaction while the receiver responds (regression)', async () => {
+    // Regression (database review): the attempt used to run inside the transaction that locked
+    // the delivery, so every slow receiver pinned a pooled connection for up to 10 s — with 20
+    // concurrent deliveries on a pool of 10, the whole worker (outbox dispatcher included) stalled.
+    const e = await endpoint(f);
+    await webhooksConsumer.handle(t.ctx, await issueCreated(f));
+    const [delivery] = await deliveriesOf(e.id);
+    receiver.respond(() => ({ status: 200, delayMs: 500 }));
+    const inFlight = deliverWebhook(t.ctx, delivery!.id);
+    for (let i = 0; i < 200 && receiver.received.length === 0; i++)
+      await new Promise((r) => setTimeout(r, 10));
+    expect(receiver.received).toHaveLength(1);
+
+    // NOWAIT fails at once if anyone holds the row lock.
+    await t.ctx.db.transaction((tx) =>
+      tx.execute(
+        sql`SELECT id FROM webhook_deliveries WHERE id = ${delivery!.id} FOR UPDATE NOWAIT`,
+      ),
+    );
+    const open = await t.ctx.db.execute(
+      sql`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%'`,
+    );
+    expect((open.rows[0] as { n: number }).n).toBe(0);
+    const [claimed] = await deliveriesOf(e.id);
+    expect(claimed!.lockedUntil).not.toBeNull();
+
+    expect(await inFlight).toMatchObject({ outcome: 'succeeded', attemptNumber: 1 });
+    const [done] = await deliveriesOf(e.id);
+    expect(done).toMatchObject({ status: 'succeeded', attemptCount: 1, lockedUntil: null });
+    expect(await attemptsOf(delivery!.id)).toHaveLength(1);
+  });
+
+  it('a live lease keeps automatic and manual attempts away; an expired one (crashed worker) does not', async () => {
+    const e = await endpoint(f);
+    await webhooksConsumer.handle(t.ctx, await issueCreated(f));
+    const [delivery] = await deliveriesOf(e.id);
+    const setLease = (ms: number) =>
+      t.ctx.db
+        .update(schema.webhookDeliveries)
+        .set({ lockedUntil: new Date(Date.now() + ms) })
+        .where(eq(schema.webhookDeliveries.id, delivery!.id));
+
+    await setLease(30_000);
+    expect(await deliverWebhook(t.ctx, delivery!.id)).toEqual({
+      outcome: 'skipped',
+      reason: 'locked',
+    });
+    expect(await deliverWebhook(t.ctx, delivery!.id, { manual: true })).toEqual({
+      outcome: 'skipped',
+      reason: 'locked',
+    });
+    expect(receiver.received).toHaveLength(0);
+
+    await setLease(-1_000);
+    expect(await deliverWebhook(t.ctx, delivery!.id)).toMatchObject({ outcome: 'succeeded' });
+    expect(receiver.received).toHaveLength(1);
+    const [row] = await deliveriesOf(e.id);
+    expect(row).toMatchObject({ status: 'succeeded', lockedUntil: null });
+  });
+
+  it('does not record an outcome after losing its lease to another attempt', async () => {
+    const e = await endpoint(f);
+    await webhooksConsumer.handle(t.ctx, await issueCreated(f));
+    const [delivery] = await deliveriesOf(e.id);
+    receiver.respond(() => ({ status: 200, delayMs: 300 }));
+    const inFlight = deliverWebhook(t.ctx, delivery!.id);
+    for (let i = 0; i < 200 && receiver.received.length === 0; i++)
+      await new Promise((r) => setTimeout(r, 10));
+    // Another worker claimed the delivery after our lease (hypothetically) expired.
+    const theirs = new Date(Date.now() + 45_000);
+    await t.ctx.db
+      .update(schema.webhookDeliveries)
+      .set({ lockedUntil: theirs })
+      .where(eq(schema.webhookDeliveries.id, delivery!.id));
+
+    expect(await inFlight).toEqual({ outcome: 'skipped', reason: 'locked' });
+    const [row] = await deliveriesOf(e.id);
+    expect(row).toMatchObject({ status: 'pending', attemptCount: 0, lockedUntil: theirs });
+    expect(await attemptsOf(delivery!.id)).toHaveLength(0);
   });
 
   it('unknown delivery ids are skipped', async () => {

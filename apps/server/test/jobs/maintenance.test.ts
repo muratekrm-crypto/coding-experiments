@@ -1,8 +1,14 @@
 import { Readable } from 'node:stream';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, getTableName, inArray, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@nexus/db';
-import { coreMaintenance, RETENTION } from '../../src/jobs/core-maintenance';
+import {
+  coreMaintenance,
+  purgeScopes,
+  RETENTION,
+  retentionScopes,
+  type DeleteScope,
+} from '../../src/jobs/core-maintenance';
 import { MAINTENANCE_HANDLERS } from '../../src/jobs/maintenance';
 import { MAINTENANCE_TASKS } from '../../src/jobs/queues';
 import { sha256Hex } from '../../src/lib/crypto';
@@ -197,6 +203,27 @@ describe('core maintenance', () => {
     const oldDelivery = await delivery(daysAgo(31));
     const newDelivery = await delivery(daysAgo(29));
 
+    const [integration] = await t.ctx.db
+      .insert(schema.integrations)
+      .values({ organizationId: f.orgId, provider: 'slack', name: 'Retention' })
+      .returning();
+    const integrationEvent = async (createdAt: Date) => {
+      const [row] = await t.ctx.db
+        .insert(schema.integrationEvents)
+        .values({
+          organizationId: f.orgId,
+          integrationId: integration!.id,
+          externalId: `outbound:${crypto.randomUUID()}`,
+          type: 'issue.created',
+          payload: { direction: 'outbound' },
+          createdAt,
+        })
+        .returning();
+      return row!.id;
+    };
+    const oldIntegrationEvent = await integrationEvent(daysAgo(31));
+    const newIntegrationEvent = await integrationEvent(daysAgo(29));
+
     const failure = async (resolvedAt: Date | null) => {
       const [row] = await t.ctx.db
         .insert(schema.jobFailures)
@@ -275,6 +302,23 @@ describe('core maintenance', () => {
           .where(eq(schema.webhookDeliveryAttempts.deliveryId, newDelivery))
       ).length,
     ).toBe(1);
+    // Attempts go with their delivery (cascade; no separate scan of the attempts table).
+    expect(
+      (
+        await t.ctx.db
+          .select()
+          .from(schema.webhookDeliveryAttempts)
+          .where(eq(schema.webhookDeliveryAttempts.deliveryId, oldDelivery))
+      ).length,
+    ).toBe(0);
+    expect(
+      await ids(
+        t.ctx.db
+          .select({ id: schema.integrationEvents.id })
+          .from(schema.integrationEvents)
+          .where(inArray(schema.integrationEvents.id, [oldIntegrationEvent, newIntegrationEvent])),
+      ),
+    ).toEqual([newIntegrationEvent]);
     expect(
       (
         await ids(
@@ -400,14 +444,75 @@ describe('purgeDeletedOrgs', () => {
       actorUserId: g.owner.id,
       action: 'org.deleted',
     });
+    const [root] = await t.ctx.db
+      .insert(schema.messages)
+      .values({
+        organizationId: g.orgId,
+        channelId: g.channelId,
+        seq: 1,
+        authorId: g.owner.id,
+        body: 'hi',
+      })
+      .returning();
     await t.ctx.db.insert(schema.messages).values({
       organizationId: g.orgId,
       channelId: g.channelId,
-      seq: 1,
-      authorId: g.owner.id,
-      body: 'hi',
+      seq: 2,
+      authorId: g.member.id,
+      body: 'reply',
+      threadRootId: root!.id,
     });
     await insertNotification(t.ctx, { orgId: g.orgId, userId: g.member.id });
+    // A notification of someone who is no longer a member (removal race): the purge's
+    // membership-based batch misses it, the final cascade must not.
+    await insertNotification(t.ctx, { orgId: g.orgId, userId: g.outsider.id });
+    const [doc] = await t.ctx.db
+      .insert(schema.documents)
+      .values({ organizationId: g.orgId, spaceId: g.spaceId, title: 'Doc' })
+      .returning();
+    await t.ctx.db.insert(schema.documentUpdates).values({
+      organizationId: g.orgId,
+      documentId: doc!.id,
+      update: new Uint8Array([1, 2, 3]),
+      userId: g.owner.id,
+    });
+    await t.ctx.db
+      .insert(schema.documentFavorites)
+      .values({ userId: g.member.id, documentId: doc!.id, organizationId: g.orgId });
+    const [endpoint] = await t.ctx.db
+      .insert(schema.webhookEndpoints)
+      .values({
+        organizationId: g.orgId,
+        url: 'https://example.test/hook',
+        secretEncrypted: 'x',
+        secretPrefix: 'whsec_x',
+        events: ['*'],
+      })
+      .returning();
+    const [delivery] = await t.ctx.db
+      .insert(schema.webhookDeliveries)
+      .values({
+        organizationId: g.orgId,
+        endpointId: endpoint!.id,
+        eventId: crypto.randomUUID(),
+        eventType: 'issue.created',
+        payload: {},
+      })
+      .returning();
+    await t.ctx.db
+      .insert(schema.webhookDeliveryAttempts)
+      .values({ organizationId: g.orgId, deliveryId: delivery!.id, attemptNumber: 1 });
+    const [integration] = await t.ctx.db
+      .insert(schema.integrations)
+      .values({ organizationId: g.orgId, provider: 'slack', name: 'S' })
+      .returning();
+    await t.ctx.db.insert(schema.integrationEvents).values({
+      organizationId: g.orgId,
+      integrationId: integration!.id,
+      externalId: 'outbound:x',
+      type: 'issue.created',
+      payload: {},
+    });
     await emitEvent(t.ctx, g.orgId, 'issue.created', { issue }, userActor(g.owner.id), issue.id);
     const storageKey = `${g.orgId}/2026/01/${crypto.randomUUID()}`;
     await t.ctx.storage.put(storageKey, Readable.from(Buffer.from('file bytes')), {
@@ -484,5 +589,45 @@ describe('purgeDeletedOrgs', () => {
       ).length,
     ).toBe(1);
     await t.ctx.storage.delete(recentData.storageKey); // test files only
+  });
+});
+
+describe('batched deletes read through indexes (regression: database review)', () => {
+  /**
+   * Plan of one batch with sequential scans disabled: the planner still falls back to a
+   * sequential scan when no index can serve the predicate, so a "Seq Scan on <table>" means the
+   * batch would scan the whole (multi-tenant) table — again for every batch.
+   */
+  async function batchPlan(scope: DeleteScope): Promise<string> {
+    return t.ctx.db.transaction(async (tx) => {
+      await tx.execute(sql`SET LOCAL enable_seqscan = off`);
+      const res = await tx.execute(
+        sql`EXPLAIN SELECT ctid FROM ${scope.table} WHERE ${scope.where} LIMIT 1000`,
+      );
+      return (res.rows as Array<Record<string, string>>).map((r) => r['QUERY PLAN']).join('\n');
+    });
+  }
+
+  it('retention batches', async () => {
+    // job_failures holds a handful of dead letters; a scan of it is fine.
+    const scopes = retentionScopes(t.ctx).filter((s) => s.name !== 'jobFailures');
+    expect(scopes.map((s) => s.name)).toEqual(
+      expect.arrayContaining(['webhookDeliveries', 'integrationEvents', 'automationRuns']),
+    );
+    for (const scope of scopes)
+      expect(await batchPlan(scope), scope.name).not.toMatch(
+        new RegExp(`Seq Scan on ${getTableName(scope.table)}\\b`),
+      );
+  });
+
+  it('organization purge batches', async () => {
+    const scopes = purgeScopes(f.orgId);
+    expect(scopes.map((s) => s.name)).toEqual(
+      expect.arrayContaining(['messages', 'notifications', 'webhookDeliveries', 'documentUpdates']),
+    );
+    for (const scope of scopes)
+      expect(await batchPlan(scope), scope.name).not.toMatch(
+        new RegExp(`Seq Scan on ${getTableName(scope.table)}\\b`),
+      );
   });
 });
