@@ -38,7 +38,6 @@ import { cn } from '@/lib/utils/cn';
 import { DateField } from '../date-field';
 import {
   afterIdForIndex,
-  keyboardMove,
   moveDirectionForKey,
   targetIndex,
   type MoveDirection,
@@ -94,7 +93,7 @@ export function MilestonesPanel() {
 
   const moveBy = (m: Milestone, direction: MoveDirection) => {
     const to = targetIndex(ids, m.id, direction);
-    if (to === null || keyboardMove(ids, m.id, direction) === undefined) return;
+    if (to === null) return;
     moveTo(m, to);
     focusHandle(m.id);
   };

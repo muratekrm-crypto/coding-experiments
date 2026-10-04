@@ -89,6 +89,8 @@ export function ProjectsTimeline({
           aria-label={[
             name,
             t(`projects.status.${p.status}`),
+            ...(bar?.clippedStart ? [t('projects.timeline.continuesBefore')] : []),
+            ...(bar?.clippedEnd ? [t('projects.timeline.continuesAfter')] : []),
             ...c.milestones.map((m) =>
               t('projects.timeline.milestoneLabel', { name: m.name, date: date(m.targetDate) }),
             ),

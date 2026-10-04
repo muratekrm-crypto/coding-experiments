@@ -3,7 +3,6 @@ export default {
   title: 'Projects',
   project: 'Project',
   newProject: 'New project',
-  count: { one: '{count} project', other: '{count} projects' },
   loadError: 'Could not load projects.',
   empty: 'No projects yet',
   emptyBody: 'Projects group issues from several teams around a goal and a target date.',
@@ -16,7 +15,6 @@ export default {
   progressShort: '{percent}%',
   progressDetail: '{completed} of {total} issues done',
   targetOn: 'Target {date}',
-  startsOn: 'Starts {date}',
   status: {
     label: 'Status',
     planned: 'Planned',
@@ -34,8 +32,6 @@ export default {
   },
   fields: {
     name: 'Name',
-    icon: 'Icon',
-    color: 'Color',
     lead: 'Lead',
     members: 'Members',
     teams: 'Teams',
@@ -74,14 +70,6 @@ export default {
     layoutList: 'List',
     layoutTimeline: 'Timeline',
     groupLabel: '{status} ({count})',
-    columns: {
-      name: 'Project',
-      health: 'Health',
-      lead: 'Lead',
-      teams: 'Teams',
-      progress: 'Progress',
-      target: 'Target date',
-    },
     moreTeams: '+{count}',
     teamsLabel: 'Teams: {teams}',
     leadLabel: 'Lead: {name}',
@@ -116,7 +104,6 @@ export default {
     namePlaceholder: 'Project name',
     submit: 'Create project',
     created: 'Project “{name}” created',
-    open: 'Open',
     nameRequired: 'Enter a project name',
     failed: 'Could not create the project: {message}',
     chooseIcon: 'Choose an icon',
@@ -199,7 +186,6 @@ export default {
   milestones: {
     title: 'Milestones',
     listLabel: 'Milestones in order',
-    add: 'Add milestone',
     namePlaceholder: 'Milestone name',
     nameLabel: 'New milestone name',
     create: 'Add',
@@ -277,14 +263,10 @@ export default {
     boardLabel: '{project}: board',
   },
   calendar: {
-    label: '{project}: calendar',
     milestone: 'Milestone: {name}',
-    milestones: { one: '{count} milestone', other: '{count} milestones' },
-    truncated: 'Only the first issues of this period are shown.',
   },
   activity: {
     title: 'Activity',
-    feedLabel: 'Project activity',
     empty: 'No activity yet.',
     loadError: 'Could not load the activity.',
     loadMore: 'Show older activity',
@@ -353,7 +335,6 @@ export default {
     results: { one: '{count} document', other: '{count} documents' },
   },
   analytics: {
-    title: 'Analytics',
     period: 'Period',
     weeks: { one: 'Last {count} week', other: 'Last {count} weeks' },
     summary: '{completed} of {total} issues done ({percent}%)',
@@ -406,7 +387,6 @@ export default {
     formerMember: 'Former member',
     loadMore: 'Show older updates',
     loadError: 'Could not load updates.',
-    postedBy: '{name} posted {time}',
   },
   errors: {
     update: 'Could not update the project: {message}',

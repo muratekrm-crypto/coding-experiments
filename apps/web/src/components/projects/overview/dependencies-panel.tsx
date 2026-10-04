@@ -92,7 +92,11 @@ export function DependenciesPanel() {
             ) : null
           }
         />
-        <EdgeList title={t('projects.dependencies.blocking')} edges={dependents} />
+        <EdgeList
+          title={t('projects.dependencies.blocking')}
+          edges={dependents}
+          hint={dependents.length && canEdit ? t('projects.dependencies.blockingNote') : undefined}
+        />
       </div>
     </section>
   );
@@ -103,11 +107,13 @@ function EdgeList({
   edges,
   onRemove,
   action,
+  hint,
 }: {
   title: string;
   edges: readonly Edge[];
   onRemove?: (edge: Edge) => void;
   action?: React.ReactNode;
+  hint?: string;
 }) {
   const t = useT();
   const { org } = useOrg();
@@ -144,6 +150,7 @@ function EdgeList({
           ))}
         </ul>
       )}
+      {hint ? <p className="text-xs text-fg-subtle">{hint}</p> : null}
     </div>
   );
 }

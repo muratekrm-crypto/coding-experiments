@@ -5,7 +5,6 @@ export default {
   title: 'Projeler',
   project: 'Proje',
   newProject: 'Yeni proje',
-  count: { one: '{count} proje', other: '{count} proje' },
   loadError: 'Projeler yüklenemedi.',
   empty: 'Henüz proje yok',
   emptyBody: 'Projeler, birden fazla ekibin konularını bir hedef ve hedef tarih etrafında toplar.',
@@ -18,7 +17,6 @@ export default {
   progressShort: '%{percent}',
   progressDetail: '{total} konudan {completed} tanesi bitti',
   targetOn: 'Hedef {date}',
-  startsOn: 'Başlangıç {date}',
   status: {
     label: 'Durum',
     planned: 'Planlandı',
@@ -36,8 +34,6 @@ export default {
   },
   fields: {
     name: 'Ad',
-    icon: 'Simge',
-    color: 'Renk',
     lead: 'Lider',
     members: 'Üyeler',
     teams: 'Ekipler',
@@ -76,14 +72,6 @@ export default {
     layoutList: 'Liste',
     layoutTimeline: 'Zaman çizelgesi',
     groupLabel: '{status} ({count})',
-    columns: {
-      name: 'Proje',
-      health: 'Sağlık',
-      lead: 'Lider',
-      teams: 'Ekipler',
-      progress: 'İlerleme',
-      target: 'Hedef tarih',
-    },
     moreTeams: '+{count}',
     teamsLabel: 'Ekipler: {teams}',
     leadLabel: 'Lider: {name}',
@@ -118,7 +106,6 @@ export default {
     namePlaceholder: 'Proje adı',
     submit: 'Proje oluştur',
     created: '“{name}” projesi oluşturuldu',
-    open: 'Aç',
     nameRequired: 'Bir proje adı girin',
     failed: 'Proje oluşturulamadı: {message}',
     chooseIcon: 'Simge seçin',
@@ -201,7 +188,6 @@ export default {
   milestones: {
     title: 'Kilometre taşları',
     listLabel: 'Sıralı kilometre taşları',
-    add: 'Kilometre taşı ekle',
     namePlaceholder: 'Kilometre taşı adı',
     nameLabel: 'Yeni kilometre taşı adı',
     create: 'Ekle',
@@ -279,14 +265,10 @@ export default {
     boardLabel: '{project}: pano',
   },
   calendar: {
-    label: '{project}: takvim',
     milestone: 'Kilometre taşı: {name}',
-    milestones: { one: '{count} kilometre taşı', other: '{count} kilometre taşı' },
-    truncated: 'Bu dönemin yalnızca ilk konuları gösteriliyor.',
   },
   activity: {
     title: 'Etkinlik',
-    feedLabel: 'Proje etkinliği',
     empty: 'Henüz etkinlik yok.',
     loadError: 'Etkinlik yüklenemedi.',
     loadMore: 'Daha eski etkinlikleri göster',
@@ -355,7 +337,6 @@ export default {
     results: { one: '{count} belge', other: '{count} belge' },
   },
   analytics: {
-    title: 'Analiz',
     period: 'Dönem',
     weeks: { one: 'Son {count} hafta', other: 'Son {count} hafta' },
     summary: '{total} konudan {completed} tanesi bitti (%{percent})',
@@ -408,7 +389,6 @@ export default {
     formerMember: 'Eski üye',
     loadMore: 'Daha eski güncellemeleri göster',
     loadError: 'Güncellemeler yüklenemedi.',
-    postedBy: '{name}, {time} paylaştı',
   },
   errors: {
     update: 'Proje güncellenemedi: {message}',
