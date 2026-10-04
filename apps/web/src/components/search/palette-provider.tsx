@@ -17,8 +17,8 @@ import { useOrg } from '@/lib/org/org-provider';
 import { SearchHitIcon, SearchResultBody } from './search-result';
 import { useDebouncedValue } from './use-debounced-value';
 
-export const PALETTE_SEARCH_LIMIT = 8;
-export const PALETTE_DEBOUNCE_MS = 200;
+const PALETTE_SEARCH_LIMIT = 8;
+const PALETTE_DEBOUNCE_MS = 200;
 
 const GROUP_CLASS =
   'mb-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-fg-subtle';

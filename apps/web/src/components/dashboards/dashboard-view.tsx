@@ -43,7 +43,7 @@ function TeamDataListener({ teamId }: { teamId: string }) {
 }
 
 /** Keep widget data fresh: issue events in the viewer's teams invalidate it. */
-export function DashboardDataRealtime() {
+function DashboardDataRealtime() {
   const teams = useTeams();
   return (
     <>

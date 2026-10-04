@@ -40,7 +40,7 @@ import { SearchHitIcon, SearchResultBody } from './search-result';
 import { parseSearchUrl, searchQueryString, type SearchUrlState } from './search-url';
 import { useDebouncedValue } from './use-debounced-value';
 
-export const SEARCH_DEBOUNCE_MS = 250;
+const SEARCH_DEBOUNCE_MS = 250;
 const PAGE_LIMIT = 50;
 const ALL = '__all';
 

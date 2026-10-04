@@ -48,7 +48,7 @@ export const notificationKeys = {
   unreadCount: (orgId: string) => ['org', orgId, 'notifications', 'unread-count'] as const,
 };
 
-export const NOTIFICATION_PAGE_SIZE = 30;
+const NOTIFICATION_PAGE_SIZE = 30;
 
 export function useNotifications(params: NotificationListParams) {
   const orgId = useOrgId();
@@ -207,7 +207,7 @@ export function applyArchiveChange(
 }
 
 /** Every loaded notification across the given caches, deduplicated by id. */
-export function collectLoaded(
+function collectLoaded(
   caches: ReadonlyArray<NotificationPages | undefined>,
 ): Map<string, Notification> {
   const out = new Map<string, Notification>();
@@ -373,12 +373,6 @@ export function applyRealtimeEvent(qc: QueryClient, orgId: string, event: Realti
   } else return;
   void qc.invalidateQueries({ queryKey: notificationKeys.unreadCount(orgId) });
 }
-
-export const NOTIFICATION_EVENTS = [
-  'notification.created',
-  'notification.updated',
-  'notification.read_all',
-] as const;
 
 /** Keep notification caches live from the caller's user room. */
 export function useNotificationsRealtime(userId: string | null | undefined): void {

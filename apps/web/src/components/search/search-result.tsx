@@ -16,7 +16,7 @@ import type { MessageKey, TranslateVars } from '@/lib/i18n';
 import { useI18n } from '@/lib/i18n/provider';
 import { Highlight } from './highlight';
 
-export const SEARCH_TYPE_ICONS: Record<Exclude<SearchType, 'user'>, LucideIcon> = {
+const SEARCH_TYPE_ICONS: Record<Exclude<SearchType, 'user'>, LucideIcon> = {
   issue: CircleDot,
   project: FolderKanban,
   document: FileText,
@@ -30,7 +30,7 @@ const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? 
 type T = (key: MessageKey, vars?: TranslateVars) => string;
 
 /** Secondary line pieces per type (plain text, rendered as text). */
-export function hitMeta(t: T, hit: SearchHit, formatRelative: (v: string) => string): string[] {
+function hitMeta(t: T, hit: SearchHit, formatRelative: (v: string) => string): string[] {
   const m = hit.meta;
   switch (hit.type) {
     case 'issue':

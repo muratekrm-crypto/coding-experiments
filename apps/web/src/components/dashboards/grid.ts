@@ -9,7 +9,7 @@
  */
 export const GRID_COLUMNS = 12;
 export const GRID_MAX_H = 24;
-export const GRID_MAX_Y = 999;
+const GRID_MAX_Y = 999;
 export const GRID_MIN_W = 2;
 export const GRID_MIN_H = 2;
 
@@ -23,7 +23,7 @@ export interface GridItem {
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-export function overlaps(a: GridItem, b: GridItem): boolean {
+function overlaps(a: GridItem, b: GridItem): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 

@@ -32,7 +32,7 @@ interface Page<T> {
   pageInfo: { nextCursor: string | null; hasMore: boolean };
 }
 
-export type PersonTeam = teamsContract.Team & { teamRole: teamsContract.TeamMember['role'] };
+type PersonTeam = teamsContract.Team & { teamRole: teamsContract.TeamMember['role'] };
 
 /** The member with `userId`, or `notFound` once the member list has loaded without them. */
 export function usePerson(userId: string): {

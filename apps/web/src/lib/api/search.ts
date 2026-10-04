@@ -47,7 +47,7 @@ export function queryProblem(normalized: string): QueryProblem {
   return null;
 }
 
-export function fetchSearch(
+function fetchSearch(
   orgId: string,
   params: SearchParams,
   signal?: AbortSignal,
