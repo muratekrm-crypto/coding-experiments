@@ -27,6 +27,7 @@ import { RATE_LIMITS } from '../../lib/rate-limit';
 import { NotFoundError } from '../../lib/errors';
 import { listMemberships } from '../../auth/service';
 import { loadOrgContext } from '../../authz/org-context';
+import * as invitations from './invitations';
 import * as orgs from './service';
 
 const TAG = ['Organizations'];
@@ -223,7 +224,7 @@ export const organizationsRoutes: AnyRoute[] = [
     org: true,
     params: orgParams,
     response: { 200: z.object({ data: z.array(invitationSchema) }) },
-    handler: async ({ ctx, org }) => ({ data: await orgs.listInvitations(ctx, org) }),
+    handler: async ({ ctx, org }) => ({ data: await invitations.listInvitations(ctx, org) }),
   }),
 
   defineRoute({
@@ -238,7 +239,7 @@ export const organizationsRoutes: AnyRoute[] = [
     rateLimit: [{ rule: RATE_LIMITS.inviteOrg, by: 'org' }],
     response: { 201: z.object({ data: invitationSchema }) },
     handler: async ({ ctx, org, principal, actor, body, meta, reply }) => {
-      const data = await orgs.createInvitation(ctx, org, principal, actor, body, meta);
+      const data = await invitations.createInvitation(ctx, org, principal, actor, body, meta);
       reply.code(201);
       return { data };
     },
@@ -255,7 +256,14 @@ export const organizationsRoutes: AnyRoute[] = [
     rateLimit: [{ rule: RATE_LIMITS.inviteOrg, by: 'org' }],
     response: { 200: z.object({ data: invitationSchema }) },
     handler: async ({ ctx, org, principal, actor, params, meta }) => ({
-      data: await orgs.resendInvitation(ctx, org, principal, actor, params.invitationId, meta),
+      data: await invitations.resendInvitation(
+        ctx,
+        org,
+        principal,
+        actor,
+        params.invitationId,
+        meta,
+      ),
     }),
   }),
 
@@ -269,7 +277,7 @@ export const organizationsRoutes: AnyRoute[] = [
     params: z.object({ orgId: uuidSchema, invitationId: uuidSchema }),
     response: { 204: z.null() },
     handler: async ({ ctx, org, actor, params, meta, reply }) => {
-      await orgs.revokeInvitation(ctx, org, actor, params.invitationId, meta);
+      await invitations.revokeInvitation(ctx, org, actor, params.invitationId, meta);
       reply.code(204);
     },
   }),
@@ -284,7 +292,7 @@ export const organizationsRoutes: AnyRoute[] = [
     rateLimit: [{ rule: RATE_LIMITS.inviteAcceptIp, by: 'ip' }],
     response: { 200: z.object({ data: invitationPreviewSchema }) },
     handler: async ({ ctx, body, principal }) => ({
-      data: await orgs.previewInvitation(ctx, body.token, principal),
+      data: await invitations.previewInvitation(ctx, body.token, principal),
     }),
   }),
 
@@ -298,7 +306,7 @@ export const organizationsRoutes: AnyRoute[] = [
     rateLimit: [{ rule: RATE_LIMITS.inviteAcceptIp, by: 'ip' }],
     response: { 200: z.object({ data: invitationAcceptedSchema }) },
     handler: async ({ ctx, principal, body, meta }) => ({
-      data: await orgs.acceptInvitation(ctx, principal, body.token, meta),
+      data: await invitations.acceptInvitation(ctx, principal, body.token, meta),
     }),
   }),
 
@@ -313,7 +321,7 @@ export const organizationsRoutes: AnyRoute[] = [
     auth: 'required',
     response: { 200: z.object({ data: z.array(accountInvitationSchema) }) },
     handler: async ({ ctx, principal }) => ({
-      data: await orgs.listAccountInvitations(ctx, principal),
+      data: await invitations.listAccountInvitations(ctx, principal),
     }),
   }),
 
@@ -329,7 +337,7 @@ export const organizationsRoutes: AnyRoute[] = [
     rateLimit: [{ rule: RATE_LIMITS.inviteAcceptIp, by: 'ip' }],
     response: { 200: z.object({ data: invitationAcceptedSchema }) },
     handler: async ({ ctx, principal, params, meta }) => ({
-      data: await orgs.acceptAccountInvitation(ctx, principal, params.invitationId, meta),
+      data: await invitations.acceptAccountInvitation(ctx, principal, params.invitationId, meta),
     }),
   }),
 ];

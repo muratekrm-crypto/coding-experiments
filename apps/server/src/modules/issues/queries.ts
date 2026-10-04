@@ -26,7 +26,7 @@ import type { AppContext } from '../../context';
 import { authorize, loadTeam, type IssueRow, issueColumns } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import { ValidationError } from '../../lib/errors';
-import { escapeLike } from '../organizations/service';
+import { escapeLike } from '../../lib/sql';
 import { toIssueSummaries, type Viewer } from './dto';
 import { viewerOf } from './internal';
 import { isValidCursorKey, NO_DUE_ASC, NO_DUE_DESC } from './logic';

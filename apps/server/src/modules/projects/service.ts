@@ -28,7 +28,7 @@ import {
   type ProjectAccess,
 } from '../../authz/resources';
 import { AppError, ValidationError } from '../../lib/errors';
-import { escapeLike } from '../organizations/service';
+import { escapeLike } from '../../lib/sql';
 import {
   emitProjectUpdated,
   iso,
