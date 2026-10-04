@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, renderHook } from '@testing-library/react';
+import { act, cleanup, render, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SearchHit } from '@/lib/api/search';
@@ -31,6 +31,8 @@ const { groupHits, normalizeQuery, queryProblem, safeAppPath, useSearchResults }
   await import('@/lib/api/search');
 const { parseSearchUrl, searchQueryString } = await import('../search-url');
 const { useDebouncedValue } = await import('../use-debounced-value');
+
+afterEach(cleanup);
 
 describe('search URL state', () => {
   it('parses q, a valid type and uuid filters', () => {
