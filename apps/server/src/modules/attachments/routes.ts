@@ -1,16 +1,24 @@
 import { Readable } from 'node:stream';
 import { z } from 'zod';
-import { attachmentsContract, orgParams } from '@nexus/shared/contracts';
+import { attachmentsContract, orgParams, pageOf } from '@nexus/shared/contracts';
 import { defineRoute, type AnyRoute } from '../../http/route';
 import { RATE_LIMITS } from '../../lib/rate-limit';
 import { contentDisposition, isInlineAllowed, responseContentType } from './filetypes';
-import { deleteAttachment, getAttachment, openAttachmentStream, uploadAttachment } from './service';
+import {
+  deleteAttachment,
+  getAttachment,
+  listIssueAttachments,
+  openAttachmentStream,
+  uploadAttachment,
+} from './service';
 
 const TAG = ['Attachments'];
 const {
   attachmentParams,
   attachmentSchema,
   downloadAttachmentQuery,
+  issueAttachmentsParams,
+  listIssueAttachmentsQuery,
   uploadAttachmentForm,
   uploadTargetSchema,
 } = attachmentsContract;
@@ -44,6 +52,23 @@ export const attachmentsRoutes: AnyRoute[] = [
       reply.code(201);
       return { data };
     },
+  }),
+
+  defineRoute({
+    method: 'GET',
+    url: '/api/v1/orgs/:orgId/issues/:issueId/attachments',
+    tags: TAG,
+    summary: 'List the files attached to an issue (oldest first)',
+    description:
+      'Files uploaded with ?targetType=issue&targetId=… (comment attachments are returned with ' +
+      'their comments). Readable by everyone who can read the issue.',
+    auth: 'required',
+    org: true,
+    params: issueAttachmentsParams,
+    query: listIssueAttachmentsQuery,
+    response: { 200: pageOf(attachmentSchema) },
+    handler: async ({ ctx, org, params, query }) =>
+      listIssueAttachments(ctx, org, params.issueId, query),
   }),
 
   defineRoute({
