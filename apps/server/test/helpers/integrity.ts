@@ -76,7 +76,12 @@ export async function findIntegrityViolations(
          WHERE l.team_id IS NOT NULL AND l.team_id <> i.team_id${scoped('i')}`,
   );
   await count(
-    'issue number at or above its team counter',
+    'issue created after its team was archived',
+    sql`SELECT count(*) AS n FROM issues i JOIN teams t ON t.id = i.team_id
+         WHERE t.archived_at IS NOT NULL AND i.created_at > t.archived_at${scoped('i')}`,
+  );
+  await count(
+    'issue number above its team counter',
     sql`SELECT count(*) AS n FROM issues i JOIN teams t ON t.id = i.team_id
          WHERE i.number > t.issue_counter${scoped('i')}`,
   );

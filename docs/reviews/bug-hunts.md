@@ -38,7 +38,22 @@ seed. A test plants violations to prove detection.
 
 ## Round 3 — concurrency
 
-_Pending._
+**Technique.** Existing suites already race the obvious paths (numbering, board positions,
+re-parenting cycles, dependency graphs, versioned edits, DM convergence, quotas). This round
+targets **delete-versus-reference** races: a label, workflow state, project, milestone, custom
+field, page or channel is deleted/archived while another request attaches something to it
+(`test/concurrency/delete-races.test.ts`, 30 rounds each in exploration, outcome distribution
+recorded with `RACE_DEBUG=1`), followed by the integrity audit. Outcomes that never varied were
+re-run sequentially to tell timing from logic.
+
+| Bug                                                                                                                            | Fix                                                                                                   | Regression test                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| An issue could be created in a team archived while the request was in flight (the archived check ran before the team row lock) | The numbering `UPDATE` (which holds the team row lock) refuses archived teams, so the check is atomic | Deterministic: archive held uncommitted, create blocks on the lock, commit → 422 |
+| An archived issue could be made a parent (create and update), unlike archived parent pages                                     | `assertParent` rejects archived parents (422 `archived`)                                              | Same file                                                                        |
+| (Caught during the fix) share-locking the parent row deadlocked opposite re-parentings (409 instead of 400)                    | No lock: a concurrent archive yields "attached, then archived", a valid state                         | Existing cycle race test, run 5×                                                 |
+
+The integrity audit gained "issue created after its team was archived". No 5xx in any race
+(foreign-key errors under races are mapped centrally to 4xx).
 
 ## Round 4 — UI exploration
 
@@ -46,4 +61,14 @@ _Pending._
 
 ## Round 5 — realtime and multi-user
 
-_Pending._
+**Technique.** Enumerated every operation that changes _who may read a room's content_ — by room
+kind (`org`, `team`, `project`, `issue`, `channel`, `doc`, `space`, `user`) — and checked that each
+triggers an immediate re-authorization of live subscriptions instead of waiting for the periodic
+revalidation (5 minutes). Membership changes (org, team, space, channel, project), visibility
+changes (team, space, channel), document moves between spaces and project team links were
+already covered (`test/realtime/revocation.test.ts`, the security realtime scanner). Content
+**moves** were not.
+
+| Bug                                                                                                                                                           | Fix                                                                                                                      | Regression test                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| An issue moved into a private team stayed subscribed for readers of the old team: they kept receiving its events (title edits, comments…) for up to 5 minutes | New control message `revalidate_room` (re-checks every subscriber of one room on every instance); sent after a team move | `test/realtime/revocation-moves.test.ts`; parser unit tests |
