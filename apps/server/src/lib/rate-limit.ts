@@ -138,6 +138,8 @@ export const RATE_LIMITS = {
   api: { name: 'api:principal', limit: 1200, windowMs: MIN },
   apiAnonymousIp: { name: 'api:anon:ip', limit: 300, windowMs: MIN },
   webhookTest: { name: 'webhook:test:org', limit: 10, windowMs: MIN },
+  /** Inbound integration webhooks (GitHub, email), keyed by integration id. */
+  integrationInbound: { name: 'integration:inbound', limit: 120, windowMs: MIN },
   wsConnectUser: { name: 'ws:connect:user', limit: 30, windowMs: MIN },
   wsMessage: { name: 'ws:message:conn', limit: 300, windowMs: 10_000 },
   upload: { name: 'upload:user', limit: 60, windowMs: 10 * MIN },

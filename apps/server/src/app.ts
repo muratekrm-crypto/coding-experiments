@@ -59,7 +59,8 @@ export async function buildApp(
   app.addContentTypeParser(
     'application/json',
     { parseAs: 'string', bodyLimit: MAX_PAGE_BODY },
-    (_req, body, done) => {
+    (req, body, done) => {
+      if (req.routeOptions.config.routeSpec?.rawBody) req.rawBody = body as string;
       if (body === '' || body === undefined) return done(null, undefined);
       try {
         done(
