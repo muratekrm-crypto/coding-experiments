@@ -167,7 +167,15 @@ describe('workflow reorder computation', () => {
     const ids = moveByStep(w.all, w.qa.id, -1)!;
     expect(ids).toHaveLength(w.all.length);
     const names = ids.map((id) => w.all.find((s) => s.id === id)!.name);
-    expect(names).toEqual(['Backlog', 'Todo', 'In Progress', 'QA', 'In Review', 'Done', 'Canceled']);
+    expect(names).toEqual([
+      'Backlog',
+      'Todo',
+      'In Progress',
+      'QA',
+      'In Review',
+      'Done',
+      'Canceled',
+    ]);
     expect(moveByStep(w.all, w.progress.id, 1)!.indexOf(w.progress.id)).toBe(3);
   });
 
@@ -201,7 +209,9 @@ describe('workflow reorder computation', () => {
   it('applyOrder assigns 0..n positions per group (mirrors the server planReorder)', () => {
     const w = workflow();
     const result = applyOrder(w.all, moveByStep(w.all, w.qa.id, -1)!);
-    const started = result.filter((s) => s.type === 'started').sort((a, b) => a.position - b.position);
+    const started = result
+      .filter((s) => s.type === 'started')
+      .sort((a, b) => a.position - b.position);
     expect(started.map((s) => [s.name, s.position])).toEqual([
       ['In Progress', 0],
       ['QA', 1],
@@ -240,16 +250,21 @@ describe('workflow validation of planned changes', () => {
     expect(violationsAfter(w.all, { kind: 'delete', id: w.done.id })).toEqual([
       { code: 'missing_group', group: 'completed' },
     ]);
-    expect(violationsAfter(w.all, { kind: 'delete', id: w.backlog.id }).map((v) => v.code)).toContain(
-      'default_count',
-    );
+    expect(
+      violationsAfter(w.all, { kind: 'delete', id: w.backlog.id }).map((v) => v.code),
+    ).toContain('default_count');
     expect(violationsAfter(w.all, { kind: 'delete', id: w.qa.id })).toEqual([]);
   });
 
   it('detects duplicate names case-insensitively and invalid defaults', () => {
     const w = workflow();
     expect(
-      violationsAfter(w.all, { kind: 'create', name: ' in review ', type: 'started', color: '#22c55e' }),
+      violationsAfter(w.all, {
+        kind: 'create',
+        name: ' in review ',
+        type: 'started',
+        color: '#22c55e',
+      }),
     ).toEqual([{ code: 'duplicate_name', name: 'in review' }]);
     expect(violationsAfter(w.all, { kind: 'setDefault', id: w.progress.id })).toEqual([
       { code: 'default_not_initial' },
@@ -332,7 +347,10 @@ describe('webhook event selection', () => {
   });
 
   it('summarizes long lists', () => {
-    expect(summarizeEvents(['a.b', 'c.d', 'e.f', 'g.h'])).toEqual({ shown: ['a.b', 'c.d'], more: 2 });
+    expect(summarizeEvents(['a.b', 'c.d', 'e.f', 'g.h'])).toEqual({
+      shown: ['a.b', 'c.d'],
+      more: 2,
+    });
     expect(summarizeEvents([WILDCARD])).toEqual({ shown: [], more: 0 });
   });
 
@@ -409,12 +427,17 @@ describe('audit filters', () => {
   it('round-trips through the URL', () => {
     const f = { action: 'api_key.created', actorId: actor, from: '2026-03-01', to: '2026-03-31' };
     expect(filtersFromSearchParams(filtersToSearchParams(f))).toEqual(f);
-    expect(filtersToSearchParams({ action: '', actorId: '', from: '', to: '' }).toString()).toBe('');
+    expect(filtersToSearchParams({ action: '', actorId: '', from: '', to: '' }).toString()).toBe(
+      '',
+    );
   });
 
   it('converts calendar dates in the user time zone to instants (to is exclusive)', () => {
     expect(
-      filtersToQuery({ action: '', actorId: '', from: '2026-07-01', to: '2026-07-31' }, 'Europe/Istanbul'),
+      filtersToQuery(
+        { action: '', actorId: '', from: '2026-07-01', to: '2026-07-31' },
+        'Europe/Istanbul',
+      ),
     ).toEqual({ from: '2026-06-30T21:00:00.000Z', to: '2026-07-31T21:00:00.000Z' });
     expect(
       filtersToQuery({ action: '', actorId: '', from: '2026-01-15', to: '' }, 'America/New_York'),
@@ -509,13 +532,28 @@ describe('notification matrix state', () => {
 
   it('returns null when nothing changed (also after toggling back)', () => {
     const initial = settings();
-    const off = matrixReducer(initial, { type: 'toggle', notification: 'mention', channel: 'inApp', value: false });
-    const back = matrixReducer(off, { type: 'toggle', notification: 'mention', channel: 'inApp', value: true });
+    const off = matrixReducer(initial, {
+      type: 'toggle',
+      notification: 'mention',
+      channel: 'inApp',
+      value: false,
+    });
+    const back = matrixReducer(off, {
+      type: 'toggle',
+      notification: 'mention',
+      channel: 'inApp',
+      value: true,
+    });
     expect(diffSettings(initial, back)).toBeNull();
   });
 
   it('column toggles; email cannot be enabled where in-app is off', () => {
-    let s = matrixReducer(settings(), { type: 'toggle', notification: 'automation', channel: 'inApp', value: false });
+    let s = matrixReducer(settings(), {
+      type: 'toggle',
+      notification: 'automation',
+      channel: 'inApp',
+      value: false,
+    });
     s = matrixReducer(s, { type: 'column', channel: 'email', value: false });
     expect(columnState(s, 'email')).toBe(false);
     s = matrixReducer(s, { type: 'column', channel: 'email', value: true });
@@ -529,7 +567,15 @@ describe('notification matrix state', () => {
     expect(emailEnabled(s, 'mention')).toBe(true);
     expect(emailEnabled({ ...s, emailMode: 'off' }, 'mention')).toBe(false);
     expect(
-      emailEnabled(matrixReducer(s, { type: 'toggle', notification: 'mention', channel: 'inApp', value: false }), 'mention'),
+      emailEnabled(
+        matrixReducer(s, {
+          type: 'toggle',
+          notification: 'mention',
+          channel: 'inApp',
+          value: false,
+        }),
+        'mention',
+      ),
     ).toBe(false);
   });
 

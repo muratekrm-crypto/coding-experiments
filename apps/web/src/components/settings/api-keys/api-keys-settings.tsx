@@ -71,7 +71,8 @@ export function ApiKeysSettings() {
     },
   });
 
-  if (!canCreate && !isAdmin && keys.isError && isForbidden(keys.error)) return <ForbiddenState title={t('settings.apiKeys')} />;
+  if (!canCreate && !isAdmin && keys.isError && isForbidden(keys.error))
+    return <ForbiddenState title={t('settings.apiKeys')} />;
 
   return (
     <>

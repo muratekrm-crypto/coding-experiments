@@ -57,7 +57,8 @@ export function WebhooksSettings() {
   const webhooks = useWebhooks(allowed);
   const [createOpen, setCreateOpen] = useState(false);
   const [revealed, setRevealed] = useState<{ id: string; secret: string } | null>(null);
-  if (!allowed || (webhooks.isError && isForbidden(webhooks.error))) return <ForbiddenState title={t('settings.webhooks')} />;
+  if (!allowed || (webhooks.isError && isForbidden(webhooks.error)))
+    return <ForbiddenState title={t('settings.webhooks')} />;
   const rows = webhooks.data?.pages.flatMap((p) => p.data) ?? [];
   return (
     <>

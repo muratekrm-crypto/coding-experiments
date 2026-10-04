@@ -40,7 +40,9 @@ async function startReceiver(): Promise<{ url: string; received: Received[]; ser
 /** Verify `Nexus-Signature: t=<unix>,v1=<hex>` = HMAC-SHA256(secret, `${t}.${rawBody}`). */
 function signatureValid(secret: string, header: string | undefined, body: string): boolean {
   if (!header) return false;
-  const parts = Object.fromEntries(header.split(',').map((p) => p.trim().split('=') as [string, string]));
+  const parts = Object.fromEntries(
+    header.split(',').map((p) => p.trim().split('=') as [string, string]),
+  );
   const t = Number(parts.t);
   if (!Number.isInteger(t) || Math.abs(Date.now() / 1000 - t) > 300 || !parts.v1) return false;
   const expected = createHmac('sha256', secret).update(`${t}.${body}`).digest();
@@ -56,9 +58,9 @@ async function orgIdOf(page: Page, slug: string): Promise<string> {
 
 async function stateNames(page: Page, group: string): Promise<string[]> {
   const items = page.getByRole('list', { name: group, exact: true }).getByRole('listitem');
-  return (await items.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid') ?? ''))).map(
-    (id) => id.replace(/^state-/, ''),
-  );
+  return (
+    await items.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid') ?? ''))
+  ).map((id) => id.replace(/^state-/, ''));
 }
 
 test.describe('settings & administration', () => {
@@ -84,7 +86,9 @@ test.describe('settings & administration', () => {
     const keyInput = createTeam.getByLabel('Key');
     await expect(keyInput).toHaveValue('QA'); // suggested from the name
     await keyInput.fill('9');
-    await expect(createTeam.getByText('Use 2–6 letters or digits, starting with a letter')).toBeVisible();
+    await expect(
+      createTeam.getByText('Use 2–6 letters or digits, starting with a letter'),
+    ).toBeVisible();
     await expect(createTeam.getByRole('button', { name: 'Create team' })).toBeDisabled();
     await keyInput.fill('qat');
     await expect(keyInput).toHaveValue('QAT');
@@ -107,20 +111,20 @@ test.describe('settings & administration', () => {
     await addState.getByRole('button', { name: 'Violet' }).click();
     await addState.getByRole('button', { name: 'Add state' }).click();
     await expect(addState).toBeHidden();
-    await expect.poll(() => stateNames(page, 'Started')).toEqual([
-      'In Progress',
-      'In Review',
-      'QA Review',
-    ]);
+    await expect
+      .poll(() => stateNames(page, 'Started'))
+      .toEqual(['In Progress', 'In Review', 'QA Review']);
 
     // Reorder with the keyboard-accessible move buttons (announced politely).
     await page.getByRole('button', { name: 'Move QA Review up' }).click();
-    await expect.poll(() => stateNames(page, 'Started')).toEqual([
-      'In Progress',
-      'QA Review',
-      'In Review',
-    ]);
-    await expect(page.getByRole('status').filter({ hasText: 'QA Review moved to position 2 of 3 in Started.' })).toHaveCount(1);
+    await expect
+      .poll(() => stateNames(page, 'Started'))
+      .toEqual(['In Progress', 'QA Review', 'In Review']);
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: 'QA Review moved to position 2 of 3 in Started.' }),
+    ).toHaveCount(1);
     // …and with the drag handle's keyboard support (Space, ArrowUp, Space).
     // (dnd-kit attaches its key listeners and measures on the next tick: pause like a person would.)
     await page.getByRole('button', { name: 'Reorder QA Review' }).focus();
@@ -128,11 +132,9 @@ test.describe('settings & administration', () => {
       await page.keyboard.press(key);
       await page.waitForTimeout(250);
     }
-    await expect.poll(() => stateNames(page, 'Started')).toEqual([
-      'QA Review',
-      'In Progress',
-      'In Review',
-    ]);
+    await expect
+      .poll(() => stateNames(page, 'Started'))
+      .toEqual(['QA Review', 'In Progress', 'In Review']);
     // Set "Todo" as the default state.
     await page.getByRole('button', { name: 'Make “Todo” the default state' }).click();
     await expect(page.getByTestId('state-Todo')).toContainText('Default');
@@ -145,11 +147,9 @@ test.describe('settings & administration', () => {
     await del.getByRole('button', { name: 'Cancel' }).click();
     // Persisted on the server.
     await page.reload();
-    await expect.poll(() => stateNames(page, 'Started')).toEqual([
-      'QA Review',
-      'In Progress',
-      'In Review',
-    ]);
+    await expect
+      .poll(() => stateNames(page, 'Started'))
+      .toEqual(['QA Review', 'In Progress', 'In Review']);
     await expect(page.getByTestId('state-Todo')).toContainText('Default');
     await expectAccessible(page);
 
@@ -224,11 +224,17 @@ test.describe('settings & administration', () => {
       await expect.poll(() => receiver.received.length).toBeGreaterThan(0);
       const ping = receiver.received.find((r) => JSON.parse(r.body).type === 'ping')!;
       expect(ping).toBeTruthy();
-      expect(signatureValid(secret, ping.headers['nexus-signature'] as string, ping.body)).toBe(true);
-      expect(signatureValid('whsec_wrong', ping.headers['nexus-signature'] as string, ping.body)).toBe(false);
+      expect(signatureValid(secret, ping.headers['nexus-signature'] as string, ping.body)).toBe(
+        true,
+      );
+      expect(
+        signatureValid('whsec_wrong', ping.headers['nexus-signature'] as string, ping.body),
+      ).toBe(false);
       // Deliveries history lists the ping.
       await expect(
-        page.getByRole('region', { name: 'Delivery history' }).getByRole('cell', { name: 'ping', exact: true }),
+        page
+          .getByRole('region', { name: 'Delivery history' })
+          .getByRole('cell', { name: 'ping', exact: true }),
       ).toBeVisible();
     } finally {
       receiver.server.close();
@@ -282,7 +288,9 @@ test.describe('settings & administration', () => {
     await member.goto(`/${slug}/settings/teams`);
     await member.getByRole('link', { name: /Quality Assurance/ }).click();
     await member.getByRole('tab', { name: 'Workflow' }).click();
-    await expect(member.getByText('You can view these settings but not change them.')).toBeVisible();
+    await expect(
+      member.getByText('You can view these settings but not change them.'),
+    ).toBeVisible();
     await expect(member.getByRole('button', { name: 'Move QA Review up' })).toHaveCount(0);
     await expectAccessible(member);
     await memberContext.close();

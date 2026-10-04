@@ -160,10 +160,8 @@ export function DeliveryDetailDialog({
             <dt className="text-fg-muted">{t('admin.webhooks.eventId')}</dt>
             <dd className="break-all font-mono text-xs">{detail.eventId}</dd>
           </dl>
-          <section aria-labelledby="delivery-attempts">
-            <h3 id="delivery-attempts" className="mb-2 font-semibold">
-              {t('admin.webhooks.attemptsTitle')}
-            </h3>
+          <div>
+            <h3 className="mb-2 font-semibold">{t('admin.webhooks.attemptsTitle')}</h3>
             {detail.attempts.length === 0 ? (
               <p className="text-fg-muted">{t('admin.webhooks.noAttempts')}</p>
             ) : (
@@ -212,17 +210,15 @@ export function DeliveryDetailDialog({
                 ))}
               </ol>
             )}
-          </section>
-          <section aria-labelledby="delivery-payload">
-            <h3 id="delivery-payload" className="mb-2 font-semibold">
-              {t('admin.webhooks.payload')}
-            </h3>
+          </div>
+          <div>
+            <h3 className="mb-2 font-semibold">{t('admin.webhooks.payload')}</h3>
             <ScrollRegion label={t('admin.webhooks.payload')} className="max-h-72 overflow-y-auto">
               <pre className="whitespace-pre p-3 font-mono text-xs">
                 {prettyJson(detail.payload)}
               </pre>
             </ScrollRegion>
-          </section>
+          </div>
         </div>
       )}
     </Dialog>
