@@ -1,9 +1,4 @@
-import type {
-  DomainEventType,
-  IssuePriority,
-  NotificationType,
-  WorkflowStateType,
-} from '@nexus/shared';
+import type { DomainEventType, IssuePriority, WorkflowStateType } from '@nexus/shared';
 import type { Causation } from '@nexus/shared/automation';
 import type { Executor } from '@nexus/db';
 import { emitDomainEvent, type EventActor } from './outbox';
@@ -190,18 +185,3 @@ export function isEvent<T extends DomainEventType>(
 ): event is OutboxEvent<T> {
   return event.type === type;
 }
-
-/** Notification types produced from events (documented mapping, used by the notifications consumer). */
-export const NOTIFICATION_SOURCES: Record<NotificationType, string> = {
-  assignment:
-    'issue.created / issue.updated when assigneeId changes to someone other than the actor',
-  mention: 'comment.created|updated, message.created|updated, document.updated mentions',
-  comment: 'comment.created on an issue the recipient watches',
-  project_update: 'project.update_posted to project lead and members',
-  invite: 'member.joined (to the inviter)',
-  status_change: 'issue.updated stateId changes, to watchers',
-  dependency_change:
-    'issue relation added/removed (issue.updated with changedFields containing "relations")',
-  thread_reply: 'message.created in a thread, to root author and participants',
-  automation: 'automation notify actions',
-};

@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import type { RealtimeEvent } from '@nexus/shared/realtime';
+import { formatRoom, parseRoom, type RealtimeEvent } from '@nexus/shared/realtime';
 import { isUuid } from '@nexus/shared';
 import { uuidv7 } from '@nexus/db';
 import type { Logger } from '../lib/logger';
@@ -15,11 +15,15 @@ import { controlChannel, encodeRoomEnvelope, roomChannel } from './envelope';
  * environments sharing one Redis (staging/prod, parallel test workers) never see each other's
  * traffic. See ./envelope.ts for the wire format.
  */
-export { ROOM_CHANNEL_PREFIX, CONTROL_CHANNEL, roomChannel, controlChannel } from './envelope';
 
 export type ControlMessage =
   /** Re-check every subscription of this user in this org (role change, removal, team change). */
   | { type: 'revalidate'; userId: string; orgId: string }
+  /**
+   * Re-check every subscriber of one room: its content moved somewhere with a different audience
+   * (an issue moved to another team), so the affected users are not known up front.
+   */
+  | { type: 'revalidate_room'; orgId: string; room: string }
   /** Close all sockets bound to this session (logout, revocation). */
   | { type: 'session_revoked'; sessionId: string }
   /** Close all sockets of this user (password reset, account deletion). */
@@ -46,6 +50,13 @@ export function parseControlMessage(raw: string): ControlMessage | null {
       const userId = id('userId');
       const orgId = id('orgId');
       return userId && orgId ? { type: 'revalidate', userId, orgId } : null;
+    }
+    case 'revalidate_room': {
+      const orgId = id('orgId');
+      const room = typeof v.room === 'string' ? parseRoom(v.room) : null;
+      return orgId && room
+        ? { type: 'revalidate_room', orgId, room: formatRoom(room.kind, room.id) }
+        : null;
     }
     case 'session_revoked': {
       const sessionId = id('sessionId');

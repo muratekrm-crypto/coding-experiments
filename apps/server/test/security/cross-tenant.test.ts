@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { apiClient, createTestApp, type TestApp } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
+import { findIntegrityViolations } from '../helpers/integrity';
 import { seedEveryResource, type Ids } from './seed';
 
 /**
@@ -178,5 +179,9 @@ describe('cross-tenant isolation scanner', () => {
       if (!id) continue;
       expect((await api.get(`${base}/${path}/${id}`)).statusCode, path).toBe(200);
     }
+  });
+
+  it('both organizations are consistent after the scan (no cross-tenant reference was stored)', async () => {
+    expect(await findIntegrityViolations(t.ctx.db, { orgIds: [a.orgId, b.orgId] })).toEqual([]);
   });
 });

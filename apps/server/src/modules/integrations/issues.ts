@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import {
   formatIssueIdentifier,
   parseIssueIdentifier,
@@ -12,6 +12,7 @@ import { recordActivity } from '../../events/activity';
 import { emit, type IssueSnapshotPayload } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
 import { NotFoundError } from '../../lib/errors';
+import { issueColumns, resolveIssueIdentifier } from '../../authz/resources';
 
 /**
  * Issue writes performed by integrations (GitHub merge → complete, email → create). They follow
@@ -30,7 +31,7 @@ export async function issueSnapshot(
   issueId: string,
 ): Promise<IssueSnapshotPayload> {
   const [row] = await db
-    .select({ issue: i, teamKey: t.key, stateType: ws.type, stateName: ws.name })
+    .select({ issue: issueColumns, teamKey: t.key, stateType: ws.type, stateName: ws.name })
     .from(i)
     .innerJoin(t, eq(t.id, i.teamId))
     .innerJoin(ws, eq(ws.id, i.stateId))
@@ -88,8 +89,9 @@ export interface LinkedIssue {
 }
 
 /**
- * Resolve identifiers ("ENG-42") to non-archived issues of this organization only (team keys
- * are unique per organization, so another tenant's "ENG-42" can never match).
+ * Resolve identifiers ("ENG-42", or a former identifier of a renamed team / moved issue) to
+ * non-archived issues of this organization only (team keys are unique per organization, so another
+ * tenant's "ENG-42" can never match).
  */
 export async function findIssuesByIdentifiers(
   db: Executor,
@@ -102,6 +104,12 @@ export async function findIssuesByIdentifiers(
     .filter((p): p is { teamKey: string; number: number } => p !== null)
     .slice(0, 100);
   if (parsed.length === 0) return [];
+  const ids = new Set<string>();
+  for (const p of parsed) {
+    const id = await resolveIssueIdentifier(db, orgId, formatIssueIdentifier(p.teamKey, p.number));
+    if (id) ids.add(id);
+  }
+  if (ids.size === 0) return [];
   const rows = await db
     .select({
       id: i.id,
@@ -118,7 +126,7 @@ export async function findIssuesByIdentifiers(
         eq(t.organizationId, orgId),
         isNull(i.archivedAt),
         teamFilter.length > 0 ? inArray(i.teamId, [...teamFilter]) : undefined,
-        or(...parsed.map((p) => and(eq(t.key, p.teamKey), eq(i.number, p.number)))),
+        inArray(i.id, [...ids]),
       ),
     );
   return rows.map((r) => ({

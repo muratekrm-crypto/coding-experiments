@@ -217,6 +217,11 @@ export async function toAttachmentDto(db: Executor, row: AttachmentRow): Promise
         .where(eq(schema.users.id, row.uploaderId))
         .limit(1)
     : [];
+  return attachmentDtoOf(row, uploader ?? null);
+}
+
+/** DTO from a row and its (already loaded) uploader summary. */
+export function attachmentDtoOf(row: AttachmentRow, uploader: Attachment['uploader']): Attachment {
   return {
     id: row.id,
     filename: row.filename,

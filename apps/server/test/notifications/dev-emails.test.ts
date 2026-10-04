@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { EMAIL_TEMPLATES, LOCALES } from '@nexus/shared';
 import { notificationsContract as C } from '@nexus/shared/contracts';
 import { z } from 'zod';
 import { extractLinks } from '../../src/modules/dev/routes';
@@ -67,6 +68,40 @@ describe('dev email previews (enabled outside production)', () => {
     expect(Object.keys(openapi.paths)).toContain('/api/v1/orgs/{orgId}/notifications');
   });
 
+  it('HTML previews: sent emails, one email in a sandboxed frame, every template in every locale', async () => {
+    const t = await createTestApp();
+    const email = uniqueEmail('html-preview');
+    await registerUser(t.app, { email, name: '<script>alert(1)</script> Mallory' });
+    const api = apiClient(t.app);
+    const [summary] = (await api.get(`/api/v1/dev/emails?to=${encodeURIComponent(email)}`)).json()
+      .data as Array<{ id: string }>;
+
+    const list = await api.get('/dev/emails');
+    expect(list.statusCode).toBe(200);
+    expect(list.headers['content-type']).toMatch(/^text\/html/);
+    expect(list.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(list.body).toContain(`href="/dev/emails/${summary!.id}"`);
+    expect(list.body).toContain(email);
+
+    const detail = await api.get(`/dev/emails/${summary!.id}`);
+    expect(detail.statusCode).toBe(200);
+    // The email HTML is only ever inside a sandboxed srcdoc (escaped once more); no live markup.
+    expect(detail.body).toMatch(/<iframe sandbox title="[^"]*" srcdoc="/);
+    expect(detail.body).not.toContain('<script>');
+    expect(detail.body).toContain('&amp;lt;script&amp;gt;');
+    expect(detail.body).toMatch(/href="http:\/\/localhost:3000\/verify-email\?token=/);
+    expect((await api.get(`/dev/emails/${crypto.randomUUID()}`)).statusCode).toBe(404);
+    expect((await api.get('/dev/emails/not-a-uuid')).statusCode).toBe(404);
+
+    const gallery = await api.get('/dev/email-templates');
+    expect(gallery.statusCode).toBe(200);
+    for (const template of EMAIL_TEMPLATES)
+      for (const locale of LOCALES) expect(gallery.body).toContain(`${template} · ${locale}`);
+    expect(gallery.body.match(/<iframe sandbox /g)).toHaveLength(
+      EMAIL_TEMPLATES.length * LOCALES.length,
+    );
+  });
+
   it('extracts unique absolute links from text bodies', () => {
     expect(
       extractLinks(
@@ -84,6 +119,8 @@ describe('dev email previews (disabled)', () => {
     expect((await api.get('/api/v1/dev/emails')).statusCode).toBe(404);
     expect((await api.get(`/api/v1/dev/emails/${crypto.randomUUID()}`)).statusCode).toBe(404);
     expect((await api.delete('/api/v1/dev/emails')).statusCode).toBe(404);
+    expect((await api.get('/dev/emails')).statusCode).toBe(404);
+    expect((await api.get('/dev/email-templates')).statusCode).toBe(404);
   });
 
   it('production configuration forces dev routes off even when DEV_ROUTES=true', async () => {
@@ -105,5 +142,7 @@ describe('dev email previews (disabled)', () => {
     expect(res.statusCode).toBe(404);
     expect(res.body).not.toContain('@');
     expect((await api.delete('/api/v1/dev/emails')).statusCode).toBe(404);
+    expect((await api.get('/dev/emails')).statusCode).toBe(404);
+    expect((await api.get('/dev/email-templates')).statusCode).toBe(404);
   });
 });

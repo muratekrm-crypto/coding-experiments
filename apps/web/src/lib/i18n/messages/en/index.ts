@@ -3,6 +3,8 @@ import issues from './issues';
 import projects from './projects';
 import docs from './docs';
 import chat from './chat';
+import comments from './comments';
+import activity from './activity';
 import admin from './admin';
 import inbox from './inbox';
 import search from './search';
@@ -30,6 +32,8 @@ export const en = {
   projects,
   docs,
   chat,
+  comments,
+  activity,
   admin,
   inbox,
   search,

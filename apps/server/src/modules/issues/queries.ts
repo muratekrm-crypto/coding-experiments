@@ -23,7 +23,7 @@ import {
 import type { issuesContract } from '@nexus/shared/contracts';
 import { schema } from '@nexus/db';
 import type { AppContext } from '../../context';
-import { authorize, loadTeam, type IssueRow } from '../../authz/resources';
+import { authorize, loadTeam, type IssueRow, issueColumns } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import { ValidationError } from '../../lib/errors';
 import { escapeLike } from '../organizations/service';
@@ -225,7 +225,7 @@ export async function listIssueRows(
   if (after) conds.push(after);
   const dir = query.order === 'asc' ? sql`ASC` : sql`DESC`;
   const rows = await ctx.db
-    .select({ issue: i, key: spec.keyText })
+    .select({ issue: issueColumns, key: spec.keyText })
     .from(i)
     .where(and(...conds))
     .orderBy(sql`${spec.expr} ${dir}`, sql`${i.id} ${dir}`)
@@ -290,7 +290,12 @@ export async function listIssueRowsByPartition(
     .where(and(...conds))
     .as('ranked');
   const rows = await ctx.db
-    .select({ issue: i, partitionId: ranked.partitionId, key: ranked.key, rn: ranked.rn })
+    .select({
+      issue: issueColumns,
+      partitionId: ranked.partitionId,
+      key: ranked.key,
+      rn: ranked.rn,
+    })
     .from(ranked)
     .innerJoin(i, eq(i.id, ranked.id))
     .where(lte(ranked.rn, query.limit + 1))
@@ -356,7 +361,7 @@ const CALENDAR_LIMIT = 500;
 export async function calendarIssues(
   ctx: AppContext,
   org: OrgContext,
-  query: { from: string; to: string; teamId?: string; assigneeId?: string },
+  query: { from: string; to: string; teamId?: string; assigneeId?: string; projectId?: string },
 ): Promise<{ data: IssueSummary[]; truncated: boolean }> {
   if (diffInDays(query.to, query.from) > CALENDAR_MAX_DAYS)
     throw new ValidationError(`The range may span at most ${CALENDAR_MAX_DAYS} days`, [
@@ -366,11 +371,16 @@ export async function calendarIssues(
   if (teamIds.length === 0) return { data: [], truncated: false };
   const conds = filterConditions(
     org,
-    { dueFrom: query.from, dueTo: query.to, assigneeId: query.assigneeId },
+    {
+      dueFrom: query.from,
+      dueTo: query.to,
+      assigneeId: query.assigneeId,
+      projectId: query.projectId,
+    },
     teamIds,
   );
   const rows = await ctx.db
-    .select()
+    .select(issueColumns)
     .from(i)
     .where(and(...conds, sql`${i.dueDate} IS NOT NULL`))
     .orderBy(i.dueDate, sql`(CASE WHEN ${i.priority} = 0 THEN 5 ELSE ${i.priority} END)`, i.id)

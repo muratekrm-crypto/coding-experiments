@@ -23,10 +23,9 @@ import {
   queryBoolean,
   userSummarySchema,
   uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
-
-const atLeastOneField = (b: Record<string, unknown>) =>
-  Object.values(b).some((v) => v !== undefined);
 
 // ------------------------------------------------------------------------------------ spaces
 
@@ -64,7 +63,7 @@ export const updateSpaceBody = z
     teamId: uuidSchema.nullable().optional(),
   })
   .strict()
-  .refine(atLeastOneField, 'Provide at least one field to update');
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 export type UpdateSpaceInput = z.infer<typeof updateSpaceBody>;
 
 export const listSpacesQuery = z.object({ includeArchived: queryBoolean.optional() });
@@ -176,6 +175,8 @@ export const createDocumentBody = z
     afterId: afterIdSchema,
     /** Initial content (defaults to an empty paragraph). */
     content: richTextSchema.optional(),
+    /** Project the page belongs to (listed on the project's Documents tab). */
+    projectId: uuidSchema.nullable().optional(),
   })
   .strict();
 export type CreateDocumentInput = z.infer<typeof createDocumentBody>;
@@ -185,9 +186,11 @@ export const updateDocumentBody = z
     title: documentTitle.optional(),
     icon: iconSchema.nullable().optional(),
     cover: documentCoverSchema.nullable().optional(),
+    /** Link the page to a project (null unlinks it). */
+    projectId: uuidSchema.nullable().optional(),
   })
   .strict()
-  .refine(atLeastOneField, 'Provide at least one field to update');
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 export type UpdateDocumentInput = z.infer<typeof updateDocumentBody>;
 
 export const moveDocumentBody = z
@@ -349,3 +352,7 @@ export interface DocumentContentSaved {
   updatedAt: string;
   updatedById: string | null;
 }
+
+/** Pages linked to a project (readable spaces only), most recently updated first. */
+export const projectDocumentsParams = z.object({ orgId: uuidSchema, projectId: uuidSchema });
+export const listProjectDocumentsQuery = paginationQuery;

@@ -20,9 +20,21 @@ export const RETENTION = {
   verificationTokenMs: 7 * DAY,
   dispatchedOutboxMs: 7 * DAY,
   emailOutboxMs: 14 * DAY,
+  /** Webhook deliveries (their attempts cascade). */
   webhookDeliveryMs: 30 * DAY,
+  /** Inbound and outbound integration event log (dedup keys outlive outbox redelivery). */
+  integrationEventMs: 30 * DAY,
   /** Automation run history. */
   automationRunMs: 30 * DAY,
+  /** Archived notifications are deleted this long after they were created… */
+  archivedNotificationMs: 90 * DAY,
+  /** …and every notification, archived or not, after this long (bounds each inbox). */
+  notificationMs: 365 * DAY,
+  /**
+   * Autosave snapshots of documents older than this are deleted. Manual and restore versions are
+   * kept, and so is each document's latest version (version numbers stay monotonic).
+   */
+  autosaveVersionMs: 90 * DAY,
   resolvedJobFailureMs: 30 * DAY,
   /** Soft-deleted organizations are purged after this grace period. */
   deletedOrgMs: 30 * DAY,
@@ -41,7 +53,8 @@ const BATCH = 1_000;
 const MAX_ROUNDS = 200;
 const PURGE_ORGS_PER_RUN = 5;
 
-const ago = (ctx: AppContext, ms: number) => new Date(ctx.clock.now().getTime() - ms);
+const ago = (ctx: Pick<AppContext, 'clock'>, ms: number) =>
+  new Date(ctx.clock.now().getTime() - ms);
 
 /**
  * Delete rows matching `where` in batches of BATCH (by ctid, so composite-key tables work too).
@@ -101,63 +114,189 @@ async function cleanupVerificationTokens(ctx: AppContext): Promise<{ affected: n
   };
 }
 
-async function retention(ctx: AppContext): Promise<{ affected: number }> {
+/** One batched delete: which rows of which table. */
+export interface DeleteScope {
+  name: string;
+  table: PgTable;
+  where: SQL;
+}
+
+/**
+ * What the daily retention job deletes. Each predicate is served by an index (asserted in
+ * test/jobs/maintenance.test.ts), so a batch reads its rows instead of scanning the table —
+ * and re-scanning the dead tuples of the previous batches.
+ */
+export function retentionScopes(ctx: Pick<AppContext, 'clock'>): DeleteScope[] {
   const oe = schema.outboxEvents;
   const eo = schema.emailOutbox;
   const wd = schema.webhookDeliveries;
-  const wa = schema.webhookDeliveryAttempts;
+  const ie = schema.integrationEvents;
   const jf = schema.jobFailures;
   const ik = schema.idempotencyKeys;
-  const rs = schema.recentSearches;
   const ar = schema.automationRuns;
-  const counts = {
-    outboxEvents: await batchedDelete(
-      ctx,
-      oe,
-      and(isNotNull(oe.dispatchedAt), lt(oe.dispatchedAt, ago(ctx, RETENTION.dispatchedOutboxMs)))!,
-    ),
-    emailOutbox: await batchedDelete(ctx, eo, lt(eo.createdAt, ago(ctx, RETENTION.emailOutboxMs))),
-    webhookAttempts: await batchedDelete(
-      ctx,
-      wa,
-      lt(wa.createdAt, ago(ctx, RETENTION.webhookDeliveryMs)),
-    ),
-    // Remaining attempts of old deliveries cascade.
-    webhookDeliveries: await batchedDelete(
-      ctx,
-      wd,
-      lt(wd.createdAt, ago(ctx, RETENTION.webhookDeliveryMs)),
-    ),
-    automationRuns: await batchedDelete(
-      ctx,
-      ar,
-      lt(ar.createdAt, ago(ctx, RETENTION.automationRunMs)),
-    ),
-    jobFailures: await batchedDelete(
-      ctx,
-      jf,
-      and(isNotNull(jf.resolvedAt), lt(jf.resolvedAt, ago(ctx, RETENTION.resolvedJobFailureMs)))!,
-    ),
-    idempotencyKeys: await batchedDelete(ctx, ik, lt(ik.expiresAt, ctx.clock.now())),
-    recentSearches: await batchedDelete(
-      ctx,
-      rs,
-      sql`${rs.id} IN (SELECT ranked.id FROM (SELECT id, row_number() OVER (PARTITION BY user_id, organization_id ORDER BY created_at DESC, id DESC) AS rn FROM ${rs}) ranked WHERE ranked.rn > ${RETENTION.recentSearchesKept})`,
-    ),
-  };
+  const n = schema.notifications;
+  const dv = schema.documentVersions;
+  const archivedCutoff = ago(ctx, RETENTION.archivedNotificationMs);
+  return [
+    {
+      name: 'outboxEvents',
+      table: oe,
+      where: and(
+        isNotNull(oe.dispatchedAt),
+        lt(oe.dispatchedAt, ago(ctx, RETENTION.dispatchedOutboxMs)),
+      )!,
+    },
+    { name: 'emailOutbox', table: eo, where: lt(eo.createdAt, ago(ctx, RETENTION.emailOutboxMs)) },
+    // Attempts cascade: an attempt is never older than its delivery.
+    {
+      name: 'webhookDeliveries',
+      table: wd,
+      where: lt(wd.createdAt, ago(ctx, RETENTION.webhookDeliveryMs)),
+    },
+    {
+      name: 'integrationEvents',
+      table: ie,
+      where: lt(ie.createdAt, ago(ctx, RETENTION.integrationEventMs)),
+    },
+    {
+      name: 'automationRuns',
+      table: ar,
+      where: lt(ar.createdAt, ago(ctx, RETENTION.automationRunMs)),
+    },
+    {
+      name: 'jobFailures',
+      table: jf,
+      where: and(
+        isNotNull(jf.resolvedAt),
+        lt(jf.resolvedAt, ago(ctx, RETENTION.resolvedJobFailureMs)),
+      )!,
+    },
+    { name: 'idempotencyKeys', table: ik, where: lt(ik.expiresAt, ctx.clock.now()) },
+    {
+      // The created_at bound lets notifications_created_idx serve both rules.
+      name: 'notifications',
+      table: n,
+      where: and(
+        lt(n.createdAt, archivedCutoff),
+        or(
+          and(isNotNull(n.archivedAt), lt(n.archivedAt, archivedCutoff)),
+          lt(n.createdAt, ago(ctx, RETENTION.notificationMs)),
+        ),
+      )!,
+    },
+    {
+      name: 'documentVersions',
+      table: dv,
+      where: sql`${dv.reason} = 'autosave' AND ${dv.createdAt} < ${ago(ctx, RETENTION.autosaveVersionMs)} AND EXISTS (SELECT 1 FROM ${dv} AS newer WHERE newer.document_id = ${dv.documentId} AND newer.version > ${dv.version})`,
+    },
+  ];
+}
+
+async function retention(ctx: AppContext): Promise<{ affected: number }> {
+  const rs = schema.recentSearches;
+  const counts: Record<string, number> = {};
+  for (const scope of retentionScopes(ctx))
+    counts[scope.name] = await batchedDelete(ctx, scope.table, scope.where);
+  counts.recentSearches = await batchedDelete(
+    ctx,
+    rs,
+    sql`${rs.id} IN (SELECT ranked.id FROM (SELECT id, row_number() OVER (PARTITION BY user_id, organization_id ORDER BY created_at DESC, id DESC) AS rn FROM ${rs}) ranked WHERE ranked.rn > ${RETENTION.recentSearchesKept})`,
+  );
   const affected = Object.values(counts).reduce((a, b) => a + b, 0);
   if (affected) ctx.logger.info(counts, 'retention cleanup');
   return { affected };
 }
 
 /**
+ * High-volume tenant tables emptied in batches before an organization row is deleted, each
+ * through an index-backed path (asserted in test/jobs/maintenance.test.ts). Selecting a batch by
+ * `organization_id` alone would be a sequential scan on tables without an organization-leading
+ * index (messages, notifications, webhook deliveries, document updates) — repeated for every
+ * batch, so purging an org cost O(batches × table size). The organization predicate stays on
+ * every scope as a guard. Rows these paths miss (e.g. notifications of a user removed in a race)
+ * go with the final cascade, as do the outbox and email tables, which retention has already
+ * emptied for an org deleted 30 days ago.
+ *
+ * Activity rows go first: their SET NULL foreign keys to projects/teams would otherwise UPDATE
+ * them mid-cascade.
+ */
+export function purgeScopes(orgId: string): DeleteScope[] {
+  const a = schema.activities;
+  const al = schema.auditLogs;
+  const n = schema.notifications;
+  const wd = schema.webhookDeliveries;
+  const du = schema.documentUpdates;
+  const m = schema.messages;
+  const ie = schema.integrationEvents;
+  return [
+    { name: 'activities', table: a, where: eq(a.organizationId, orgId) },
+    { name: 'auditLogs', table: al, where: eq(al.organizationId, orgId) },
+    {
+      name: 'notifications',
+      table: n,
+      where: and(
+        eq(n.organizationId, orgId),
+        inArray(
+          n.userId,
+          sql`(SELECT ${schema.memberships.userId} FROM ${schema.memberships} WHERE ${schema.memberships.organizationId} = ${orgId})`,
+        ),
+      )!,
+    },
+    // Attempts cascade from their delivery.
+    {
+      name: 'webhookDeliveries',
+      table: wd,
+      where: and(
+        eq(wd.organizationId, orgId),
+        inArray(
+          wd.endpointId,
+          sql`(SELECT ${schema.webhookEndpoints.id} FROM ${schema.webhookEndpoints} WHERE ${schema.webhookEndpoints.organizationId} = ${orgId})`,
+        ),
+      )!,
+    },
+    {
+      name: 'integrationEvents',
+      table: ie,
+      where: and(
+        eq(ie.organizationId, orgId),
+        inArray(
+          ie.integrationId,
+          sql`(SELECT ${schema.integrations.id} FROM ${schema.integrations} WHERE ${schema.integrations.organizationId} = ${orgId})`,
+        ),
+      )!,
+    },
+    {
+      name: 'documentUpdates',
+      table: du,
+      where: and(
+        eq(du.organizationId, orgId),
+        inArray(
+          du.documentId,
+          sql`(SELECT ${schema.documents.id} FROM ${schema.documents} WHERE ${schema.documents.organizationId} = ${orgId})`,
+        ),
+      )!,
+    },
+    // Thread replies cascade from their root.
+    {
+      name: 'messages',
+      table: m,
+      where: and(
+        eq(m.organizationId, orgId),
+        inArray(
+          m.channelId,
+          sql`(SELECT ${schema.channels.id} FROM ${schema.channels} WHERE ${schema.channels.organizationId} = ${orgId})`,
+        ),
+      )!,
+    },
+  ];
+}
+
+/**
  * Hard-delete organizations soft-deleted more than 30 days ago. Per organization:
  *  1. delete attachment bytes from storage, then their rows (storage first: a crash leaves rows
  *     pointing at missing objects, which the next run cleans — never orphaned files);
- *  2. delete append-only activity rows first (their SET NULL foreign keys to projects/teams
- *     could otherwise UPDATE them mid-cascade — depending on trigger order — which the
- *     append-only trigger forbids) and high-volume tables in batches, so the final statement
- *     stays bounded;
+ *  2. empty the high-volume tables in index-backed batches (`purgeScopes`), so the final
+ *     statement stays bounded;
  *  3. delete the organization row: ON DELETE CASCADE removes every remaining tenant row.
  */
 async function purgeDeletedOrgs(ctx: AppContext): Promise<{ affected: number }> {
@@ -174,19 +313,7 @@ async function purgeDeletedOrgs(ctx: AppContext): Promise<{ affected: number }> 
   for (const { id } of orgs) {
     try {
       const files = await purgeAttachments(ctx, id);
-      for (const table of [
-        schema.activities,
-        schema.auditLogs,
-        schema.notifications,
-        schema.outboxEvents,
-        schema.emailOutbox,
-        schema.webhookDeliveryAttempts,
-        schema.webhookDeliveries,
-        schema.documentUpdates,
-        schema.messages,
-      ]) {
-        await batchedDelete(ctx, table, eq(table.organizationId, id));
-      }
+      for (const scope of purgeScopes(id)) await batchedDelete(ctx, scope.table, scope.where);
       const deleted = await inTransaction(ctx, async (tx) => {
         await tx.execute(sql`SET LOCAL statement_timeout = '300s'`);
         return tx

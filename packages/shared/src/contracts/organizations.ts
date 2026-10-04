@@ -7,6 +7,8 @@ import {
   localeSchema,
   nameSchema,
   uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
 
 export const orgSlugSchema = z
@@ -53,7 +55,8 @@ export const updateOrganizationBody = z
     icon: iconSchema.nullable().optional(),
     settings: orgSettingsSchema.partial().strict().optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 export const deleteOrganizationBody = z
   .object({

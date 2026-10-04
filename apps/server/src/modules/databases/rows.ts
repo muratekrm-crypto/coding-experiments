@@ -16,7 +16,7 @@ import {
   toRowDto,
   type DatabaseAccess,
 } from './access';
-import type { PropertyDef, RowRecord, StoredValue } from './model';
+import type { PropertyDef, RowRecord } from './model';
 import { truncate, validateRowInput, type RowInputResult } from './values';
 
 const r = schema.databaseRows;
@@ -483,5 +483,3 @@ export async function moveRow(
     return dto;
   });
 }
-
-export type { StoredValue };

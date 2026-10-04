@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
 import {
+  QUOTAS,
   WORKFLOW_STATE_TYPES,
   decodeCursor,
   encodeCursor,
@@ -24,6 +25,7 @@ import {
   type TeamRow,
 } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
+import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors';
 import type { OrgContext } from '../../http/route';
 import { createDefaultWorkflow } from '../organizations/provision';
@@ -199,6 +201,14 @@ export async function createTeam(
   const creatorId = org.subject.userId;
   try {
     const team = await inTransaction(ctx, async (tx, hooks) => {
+      await lockQuotaScope(tx, 'teams', org.id);
+      await assertQuota(
+        tx,
+        schema.teams,
+        eq(schema.teams.organizationId, org.id),
+        QUOTAS.teamsPerOrg,
+        'teams per organization',
+      );
       const [row] = await tx
         .insert(schema.teams)
         .values({
@@ -314,6 +324,16 @@ export async function updateTeam(
         .set(patch)
         .where(and(eq(schema.teams.id, current.id), eq(schema.teams.organizationId, org.id)))
         .returning();
+      if (changes.key) {
+        // Old identifiers ("OLD-42") in links, notifications and commits keep resolving.
+        await tx
+          .insert(schema.teamKeyAliases)
+          .values({ organizationId: org.id, key: current.key, teamId: current.id })
+          .onConflictDoUpdate({
+            target: [schema.teamKeyAliases.organizationId, schema.teamKeyAliases.key],
+            set: { teamId: current.id, createdAt: sql`now()` },
+          });
+      }
       await recordActivity(tx, {
         organizationId: org.id,
         actor,

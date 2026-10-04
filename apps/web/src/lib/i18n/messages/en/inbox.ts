@@ -38,6 +38,9 @@ export default {
     automation: '{actor} ran an automation',
   },
   someone: 'Someone',
+  unavailable: 'No longer available to you',
+  unavailableBody:
+    'You no longer have access to what this notification is about (it was moved, made private or you were removed from it).',
   system: 'NEXUS',
   unread: 'Unread',
   unreadCount: {

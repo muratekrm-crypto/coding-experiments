@@ -92,9 +92,11 @@ export const databaseRows = pgTable(
     archivedAt: tsz('archived_at'),
   },
   (t) => [
-    index('database_rows_db_idx')
-      .on(t.databaseId, t.position)
-      .where(sql`${t.archivedAt} IS NULL`),
+    // Row lists in position order (live rows and the archived-rows view) and the ON DELETE
+    // CASCADE from databases. Deliberately not partial: the former `archived_at IS NULL` index
+    // could serve neither the archived view nor the cascade, which then scanned every tenant's
+    // rows whenever a database page was deleted.
+    index('database_rows_db_position_idx').on(t.databaseId, t.position),
     index('database_rows_values_idx').using('gin', sql`${t.values} jsonb_path_ops`),
   ],
 );

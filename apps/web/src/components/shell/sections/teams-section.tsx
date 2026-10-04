@@ -15,6 +15,7 @@ import { dataKeys, useTeams } from '@/lib/api/org-data';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
+import { readableTextColor } from '@/lib/utils/color';
 
 type Team = teamsContract.Team;
 const LINKS: TeamTab[] = ['issues', 'active', 'backlog', 'board'];
@@ -156,8 +157,13 @@ function TeamMark({ team }: { team: Team }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-[8px] font-bold text-white"
-      style={{ background: team.color ?? 'var(--accent)' }}
+      className={cn(
+        'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-[8px] font-bold',
+        !team.color && 'bg-accent text-accent-fg',
+      )}
+      style={
+        team.color ? { background: team.color, color: readableTextColor(team.color) } : undefined
+      }
     >
       {team.key.slice(0, 2)}
     </span>

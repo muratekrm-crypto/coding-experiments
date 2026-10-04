@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gt, ilike, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
 import {
+  QUOTAS,
   decodeCursor,
   encodeCursor,
   isValidSlug,
@@ -30,6 +31,7 @@ import {
 } from '../../lib/errors';
 import { randomToken, sha256Hex } from '../../lib/crypto';
 import { verifyPassword } from '../../lib/password';
+import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import type { Principal } from '../../auth/principal';
 import { provisionOrganization } from './provision';
@@ -81,6 +83,18 @@ export async function getOrg(db: Executor, orgId: string): Promise<OrgRow> {
 
 // ------------------------------------------------------------------------------ lifecycle
 
+/** Organizations a user belongs to are listed whole (org switcher): bound them. */
+async function assertMembershipQuota(tx: Executor, userId: string): Promise<void> {
+  await lockQuotaScope(tx, 'memberships', userId);
+  await assertQuota(
+    tx,
+    schema.memberships,
+    eq(schema.memberships.userId, userId),
+    QUOTAS.membershipsPerUser,
+    'organizations per person',
+  );
+}
+
 export async function createOrganization(
   ctx: AppContext,
   principal: Principal,
@@ -104,6 +118,7 @@ export async function createOrganization(
     if (!isValidSlug(candidate)) continue;
     try {
       return await inTransaction(ctx, async (tx) => {
+        await assertMembershipQuota(tx, principal.userId);
         const [org] = await tx
           .insert(schema.organizations)
           .values({
@@ -716,6 +731,18 @@ export async function createInvitation(
   const now = ctx.clock.now();
   try {
     return await inTransaction(ctx, async (tx, hooks) => {
+      await lockQuotaScope(tx, 'invitations', org.id);
+      await assertQuota(
+        tx,
+        schema.invitations,
+        and(
+          eq(schema.invitations.organizationId, org.id),
+          isNull(schema.invitations.acceptedAt),
+          isNull(schema.invitations.revokedAt),
+        ),
+        QUOTAS.pendingInvitationsPerOrg,
+        'pending invitations per organization',
+      );
       const [inv] = await tx
         .insert(schema.invitations)
         .values({
@@ -952,6 +979,7 @@ export async function acceptInvitation(
       .limit(1);
     let role: OrgRole = existing?.role ?? (inv.role as OrgRole);
     if (!existing) {
+      await assertMembershipQuota(tx, principal.userId);
       await tx
         .insert(schema.memberships)
         .values({ organizationId: org.id, userId: principal.userId, role: inv.role });

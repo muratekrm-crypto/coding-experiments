@@ -1,5 +1,5 @@
 import { and, asc, eq, max } from 'drizzle-orm';
-import { needsRebalance, positionBetween } from '@nexus/shared';
+import { QUOTAS, needsRebalance, positionBetween } from '@nexus/shared';
 import type { projectsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AppContext } from '../../context';
@@ -8,6 +8,7 @@ import type { EventActor } from '../../events/outbox';
 import type { OrgContext } from '../../http/route';
 import { readableTeamIds } from '../../authz/resources';
 import { NotFoundError, ValidationError } from '../../lib/errors';
+import { assertQuota } from '../../lib/quota';
 import {
   iso,
   loadForRead,
@@ -126,6 +127,13 @@ export async function createMilestone(
   const row = await inTransaction(ctx, async (tx, hooks) => {
     await loadForWrite(tx, org, projectId);
     // The project lock serializes creations and reorders, so appending is race-free.
+    await assertQuota(
+      tx,
+      m,
+      inProject(org, projectId),
+      QUOTAS.milestonesPerProject,
+      'milestones per project',
+    );
     const [last] = await tx
       .select({ top: max(m.position) })
       .from(m)

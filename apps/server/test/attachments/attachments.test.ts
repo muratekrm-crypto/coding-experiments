@@ -397,6 +397,59 @@ describe('targets and download authorization', () => {
   });
 });
 
+describe('issue attachment listing', () => {
+  // Regression: files uploaded with targetType=issue had no read path (no way to list them).
+  it('lists live issue files oldest first with keyset pagination, for readers only', async () => {
+    const issue = await createIssue(t, f.orgId, f.teamId);
+    const otherIssue = await createIssue(t, f.orgId, f.teamId);
+    const q = (id: string) => ({ query: `?targetType=issue&targetId=${id}` });
+    const first = await uploadOk(f.member, { filename: 'one.txt', data: '1' }, q(issue.id));
+    const second = await uploadOk(f.admin, { filename: 'two.png', data: PNG }, q(issue.id));
+    const third = await uploadOk(f.member, { filename: 'three.txt', data: '3' }, q(issue.id));
+    await uploadOk(f.member, { filename: 'elsewhere.txt', data: 'x' }, q(otherIssue.id));
+    await uploadOk(f.member, { filename: 'pending.txt', data: 'p' });
+    expect((await api().as(f.member).delete(metaUrl(third.id))).statusCode).toBe(204);
+
+    const url = (ref: string, query = '', org = f) =>
+      `/api/v1/orgs/${org.orgId}/issues/${ref}/attachments${query}`;
+    const page1 = await api().as(f.viewer).get(url(issue.id, '?limit=1'));
+    expect(page1.statusCode, page1.body).toBe(200);
+    const body1 = page1.json() as {
+      data: Array<{ id: string; filename: string; uploader: { id: string } | null }>;
+      pageInfo: { nextCursor: string | null; hasMore: boolean };
+    };
+    expect(body1.data.map((a) => a.id)).toEqual([first.id]);
+    expect(body1.data[0]!.uploader?.id).toBe(f.member.id);
+    expect(body1.pageInfo.hasMore).toBe(true);
+    const page2 = await api()
+      .as(f.viewer)
+      .get(url(issue.id, `?limit=1&cursor=${encodeURIComponent(body1.pageInfo.nextCursor!)}`));
+    expect(page2.json()).toMatchObject({
+      data: [{ id: second.id, filename: 'two.png', target: { type: 'issue', id: issue.id } }],
+      pageInfo: { hasMore: false, nextCursor: null },
+    });
+    // By identifier too.
+    const byIdentifier = await api().as(f.member).get(url(issue.identifier));
+    expect(byIdentifier.json().data.map((a: { id: string }) => a.id)).toEqual([
+      first.id,
+      second.id,
+    ]);
+
+    // Validation, authorization, tenant isolation.
+    expect((await api().as(f.member).get(url(issue.id, '?limit=0'))).statusCode).toBe(400);
+    expect((await api().as(f.guest).get(url(issue.id))).statusCode).toBe(404);
+    expect((await api().as(f.outsider).get(url(issue.id))).statusCode).toBe(404);
+    expect(
+      (
+        await api()
+          .as(other.owner)
+          .get(url(issue.id, '', other))
+      ).statusCode,
+    ).toBe(404);
+    expect((await api().as(f.member).get(url('NOPE-999999'))).statusCode).toBe(404);
+  });
+});
+
 describe('download responses', () => {
   it('sets safe headers; inline only for images and PDF', async () => {
     const png = await uploadOk(f.member, { filename: 'Ünïcode (draft) 1.png', data: PNG });

@@ -92,6 +92,12 @@ export const issues = pgTable(
     index('issues_team_state_order_idx')
       .on(t.teamId, t.stateId, t.sortOrder)
       .where(sql`${t.archivedAt} IS NULL`),
+    // Board / manual-order lists: a team's issues across all states by (sort_order, id). Without
+    // it every page sorted the whole team (database review: 45.9 ms → 0.28 ms per page at 27k
+    // issues; the board loads up to 25 pages).
+    index('issues_team_sort_order_idx')
+      .on(t.teamId, t.sortOrder, t.id)
+      .where(sql`${t.archivedAt} IS NULL`),
     // "My issues" across teams.
     index('issues_assignee_idx')
       .on(t.assigneeId, t.organizationId, t.updatedAt)
@@ -128,6 +134,36 @@ export const issues = pgTable(
       'issues_dates_order',
       sql`${t.startDate} IS NULL OR ${t.dueDate} IS NULL OR ${t.startDate} <= ${t.dueDate}`,
     ),
+  ],
+);
+
+/**
+ * The former (team, number) of issues moved to another team, so their old identifiers keep
+ * resolving. Numbers are never reused within a team (the counter only grows), so an alias can never
+ * shadow a live issue.
+ */
+export const issueNumberAliases = pgTable(
+  'issue_number_aliases',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    number: integer('number').notNull(),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // Lookup by (team, number); also serves the team FK.
+    primaryKey({ columns: [t.teamId, t.number], name: 'issue_number_aliases_pkey' }),
+    // Issue deletion cascade.
+    index('issue_number_aliases_issue_idx').on(t.issueId),
+    // Organization purge / cascade.
+    index('issue_number_aliases_org_idx').on(t.organizationId),
   ],
 );
 
@@ -350,6 +386,10 @@ export const attachments = pgTable(
       name: 'attachments_document_fk',
     }).onDelete('cascade'),
     uniqueIndex('attachments_storage_key_key').on(t.storageKey),
+    // Organization purge: files are removed per organization in batches before the cascade
+    // (each batch was a full scan of every tenant's attachments without it). Uploads are rare
+    // writes, so the index is cheap.
+    index('attachments_org_idx').on(t.organizationId),
     index('attachments_issue_idx')
       .on(t.issueId)
       .where(sql`${t.issueId} IS NOT NULL`),

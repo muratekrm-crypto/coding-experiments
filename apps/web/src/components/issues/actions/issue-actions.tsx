@@ -810,9 +810,12 @@ const contentClass = 'z-50 min-w-52 rounded-lg border border-border bg-surface p
 export function IssueActionsMenu({
   issue,
   className,
+  tabIndex = -1,
 }: {
   issue: IssueSummary;
   className?: string;
+  /** -1 (default) inside rows with roving focus; 0 where the button is its own tab stop. */
+  tabIndex?: number;
 }) {
   const t = useT();
   return (
@@ -823,7 +826,7 @@ export function IssueActionsMenu({
           icon={<MoreHorizontal className="h-4 w-4" />}
           size="icon-sm"
           className={className}
-          tabIndex={-1}
+          tabIndex={tabIndex}
           onClick={(e) => e.stopPropagation()}
         />
       </DM.Trigger>

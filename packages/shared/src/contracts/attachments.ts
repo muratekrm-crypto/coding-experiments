@@ -8,7 +8,7 @@
  * linked to content (comment, message, issue, document) by its id, and is purged after 24h.
  */
 import { z } from 'zod';
-import { isoDateTime, userSummarySchema, uuidSchema } from './common';
+import { isoDateTime, paginationQuery, userSummarySchema, uuidSchema } from './common';
 
 /** File extensions accepted for upload (also usable as an `accept` attribute). */
 export const ATTACHMENT_EXTENSIONS = [
@@ -74,7 +74,6 @@ export const uploadTargetSchema = z
     (v) => (v.targetType === undefined) === (v.targetId === undefined),
     'targetType and targetId must be given together',
   );
-export const uploadAttachmentQuery = uploadTargetSchema;
 export type UploadTarget = z.infer<typeof uploadTargetSchema>;
 
 /**
@@ -92,6 +91,14 @@ export const uploadAttachmentForm = z
   .optional();
 
 export const attachmentParams = z.object({ orgId: uuidSchema, attachmentId: uuidSchema });
+
+/** `issueId` accepts the uuid or the human identifier (e.g. "ENG-42"). */
+export const issueAttachmentsParams = z.object({
+  orgId: uuidSchema,
+  issueId: z.string().trim().min(1).max(64),
+});
+/** Files linked directly to an issue (upload target), oldest first. */
+export const listIssueAttachmentsQuery = paginationQuery;
 
 export const downloadAttachmentQuery = z.object({
   /** `inline` is honoured only for ATTACHMENT_INLINE_CONTENT_TYPES. */

@@ -8,7 +8,14 @@
 import { z } from 'zod';
 import { WORKFLOW_STATE_TYPES } from '../domain/constants';
 import { MAX_WORKFLOW_STATES } from '../workflow/validate';
-import { colorSchema, isoDateTime, lineText, uuidSchema } from './common';
+import {
+  colorSchema,
+  isoDateTime,
+  lineText,
+  uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
+} from './common';
 
 export const workflowStateParams = z.object({
   orgId: uuidSchema,
@@ -37,7 +44,8 @@ export const updateWorkflowStateBody = z
     color: colorSchema.optional(),
     position: z.number().finite().optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 export const reorderWorkflowStatesBody = z
   .object({

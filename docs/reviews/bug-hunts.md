@@ -1,0 +1,100 @@
+# Bug hunts
+
+Five bug-hunting rounds with the focus the brief assigns to each: (1) plausible failure scenarios
+drawn from the actual implementation, (2) authorization and tenancy, (3) concurrency, (4) frontend
+state synchronization, (5) destructive actions. Every confirmed defect gets a root-cause fix and a
+regression test; the tools built for a round stay in the suite so the same class of bug cannot
+return unnoticed.
+
+## Round 1 — plausible failure scenarios
+
+Scenarios were derived from the code (what each service assumes about its inputs, its neighbours
+and time) and exercised against the running API, either with a new regression test or with a
+throw-away probe whose outcome is recorded below. Tools built for the round:
+`test/http/conformance.test.ts` (degenerate input on every org-scoped operation),
+`test/http/fuzz.test.ts` (schema-driven request bodies and query strings for every operation;
+8,100 requests, validated by injecting a crash), `test/integrity/invariants.test.ts`.
+
+| #   | Scenario                                                                        | Outcome                                                                                             | Fix / evidence                                                                |
+| --- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | `PATCH {}` on every endpoint                                                    | **Bug**: 500 on organizations, labels, custom fields                                                | Uniform 400 (`hasSomeField`); conformance scanner                             |
+| 2   | Same, on the other endpoints                                                    | **Bug**: silent 200 write (version/activity bump) on teams, states, templates, projects, milestones | Same; settings forms skip no-op saves                                         |
+| 3   | A script creates 100,000 labels / teams / spaces                                | **Bug**: unbounded sets listed without pagination                                                   | Creation quotas under a scope lock; `test/http/quotas.test.ts`                |
+| 4   | A client reads the OpenAPI document to learn field limits                       | **Bug**: names/titles documented as bare strings                                                    | `.meta({ minLength, maxLength })`; OpenAPI snapshot                           |
+| 5   | Notification about an issue later moved into a private team                     | **Bug**: inbox, GraphQL and the email digest kept showing title and excerpt                         | Access re-checked on read; `test/notifications/access-loss.test.ts`           |
+| 6   | Same for a page whose space became private, and a private channel the user left | **Bug**: same leak                                                                                  | Same fix and test                                                             |
+| 7   | Link to `ENG-42` after the team key became `PLAT`                               | **Bug**: 404 (notification links, comments, chat, commits, bookmarks)                               | Identifier aliases (migration 0008); `test/issues/identifier-aliases.test.ts` |
+| 8   | Link to an issue after it moved to another team                                 | **Bug**: 404                                                                                        | Same                                                                          |
+| 9   | Opening a page through a former identifier                                      | **Bug** (UI): address bar kept the stale identifier                                                 | Canonical `router.replace`; issue page component test                         |
+| 10  | API key whose creator was demoted from admin                                    | OK: admin-scoped calls now 403 (key acts as its creator, limited by scopes)                         | Probe                                                                         |
+| 11  | API key whose creator left the organization                                     | OK: 401                                                                                             | Probe                                                                         |
+| 12  | Identifier typed in lower case (`eng-42`)                                       | OK: resolves                                                                                        | Probe; alias test                                                             |
+| 13  | Two password-reset emails, the newer one used first                             | OK: the older token is rejected (410)                                                               | Probe                                                                         |
+| 14  | Invitation sent to `Ada@Example.COM`, then to `ada@example.com`                 | OK: normalized, second one 409 "resend instead"                                                     | Probe                                                                         |
+| 15  | Recurring issue whose label was deleted and assignee removed from the org       | OK: next instance created without them                                                              | Probe                                                                         |
+| 16  | Recent documents / favorites after losing access to the space                   | OK: filtered by readable spaces at read time                                                        | Code review (`listRecent`, `listFavorites`)                                   |
+| 17  | Comment on a page deleted a moment earlier                                      | OK: 404                                                                                             | Probe                                                                         |
+| 18  | Issue created in an archived team                                               | OK: 422                                                                                             | Probe                                                                         |
+| 19  | Malformed ids in every path parameter                                           | OK: 4xx with the error envelope (193 operations)                                                    | Conformance scanner                                                           |
+| 20  | Unknown fields incl. `organizationId`, `__proto__` on every write               | OK: rejected                                                                                        | Conformance scanner                                                           |
+| 21  | Malformed JSON, form bodies, JSON arrays                                        | OK: 400 / 415                                                                                       | Conformance scanner                                                           |
+| 22  | Random but schema-shaped bodies and hostile cursors on every operation          | OK: no 5xx in 8,100 requests                                                                        | Fuzzer                                                                        |
+| 23  | Member removed after joining teams, spaces, channels and projects               | OK: all scoped memberships removed                                                                  | Integrity workload test                                                       |
+| 24  | Issue moved to another team, label and project deleted                          | OK: no dangling or cross-tenant references                                                          | Integrity workload test                                                       |
+| 25  | Webhook endpoint deleted with deliveries pending                                | OK: deliveries cascade; a queued job finds nothing and is a no-op                                   | Code review (`delivery.ts` claim)                                             |
+| 26  | Large-seed database checked for cross-tenant references and broken invariants   | OK: 0 violations                                                                                    | Integrity audit on the large seed                                             |
+
+## Round 2 — authorization and tenancy
+
+- **Every identifier-based path across organizations:** `test/security/cross-tenant.test.ts`
+  calls every org-scoped operation of the OpenAPI document as another organization's owner, with
+  the victim's ids in the path and with the victim's org id, and asserts no success and no leaked
+  marker in any response; the victim's resources are checked intact afterwards, and the integrity
+  audit confirms no cross-tenant reference was stored.
+- **Privilege escalation:** `test/security/role-escalation.test.ts` (every role × sensitive
+  operation); the authorization matrix tests (roles × resources × actions).
+- **Concealment, GraphQL and WebSocket:** scanners from the security review (see
+  [security-review.md](security-review.md)).
+- **Access that changes over time:** API keys follow their creator's current role (round 1 #10–11);
+  notifications re-check access (round 1 #5–6); realtime subscriptions are revoked when content
+  moves (round 5 below).
+
+## Round 3 — concurrency
+
+**Technique.** Existing suites already race the obvious paths (numbering, board positions,
+re-parenting cycles, dependency graphs, versioned edits, DM convergence, quotas). This round
+targets **delete-versus-reference** races: a label, workflow state, project, milestone, custom
+field, page or channel is deleted/archived while another request attaches something to it
+(`test/concurrency/delete-races.test.ts`, 30 rounds each in exploration, outcome distribution
+recorded with `RACE_DEBUG=1`), followed by the integrity audit. Outcomes that never varied were
+re-run sequentially to tell timing from logic.
+
+| Bug                                                                                                                        | Fix                                                                                                   | Regression test                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| An issue could be created in a team archived while the request was in flight (the archived check ran before the team lock) | The numbering `UPDATE` (which holds the team row lock) refuses archived teams, so the check is atomic | Deterministic: archive held uncommitted, create blocks on the lock, commit → 422 |
+| An archived issue could be made a parent (create and update), unlike archived parent pages                                 | `assertParent` rejects archived parents (422 `archived`)                                              | Same file                                                                        |
+| (Caught during the fix) share-locking the parent row deadlocked opposite re-parentings (409 instead of 400)                | No lock: a concurrent archive yields "attached, then archived", a valid state                         | Existing cycle race test, run 5×                                                 |
+
+The integrity audit gained "issue created after its team was archived". No 5xx in any race
+(foreign-key errors under races are mapped centrally to 4xx).
+
+## Round 4 — frontend state synchronization
+
+_In progress (multiple browser contexts: stale caches, optimistic updates, deleted resources,
+role changes during use)._
+
+## Round 5 — destructive actions
+
+_In progress (delete, archive, restore, member removal, organization and project deletion:
+confirmations and authorization)._
+
+## Realtime revocation (found while preparing round 2)
+
+Every operation that changes _who may read a room's content_ was enumerated per room kind (`org`,
+`team`, `project`, `issue`, `channel`, `doc`, `space`, `user`). Membership changes, visibility
+changes, document moves between spaces and project team links already re-authorized live
+subscriptions immediately; content **moves** did not.
+
+| Bug                                                                                                                                  | Fix                                                                                                                      | Regression test                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| An issue moved into a private team stayed subscribed for readers of the old team: they kept receiving its events for up to 5 minutes | New control message `revalidate_room` (re-checks every subscriber of one room on every instance); sent after a team move | `test/realtime/revocation-moves.test.ts`; parser unit tests |

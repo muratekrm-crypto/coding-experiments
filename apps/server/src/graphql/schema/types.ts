@@ -807,6 +807,10 @@ export const NotificationObject: ObjectType<NotificationSource> = new GraphQLObj
       entityType: f.string((n) => n.entityType),
       entityId: f.id((n) => n.entityId),
       groupKey: f.string((n) => n.groupKey),
+      accessible: f.boolean((n) => n.accessible, {
+        description:
+          'False when the viewer can no longer read the subject; title, url and data are then withheld.',
+      }),
       title: f.string((n) => n.data.title),
       url: f.string((n) => orgUrl(n.orgSlug, n.data.url), {
         description: 'App path including the org slug.',

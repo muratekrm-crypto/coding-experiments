@@ -15,6 +15,7 @@ import {
   type RichTextDoc,
 } from '@nexus/shared';
 import { documentsContract } from '@nexus/shared/contracts';
+import { formatRoom } from '@nexus/shared/realtime';
 import { schema, uuidv7, type Executor } from '@nexus/db';
 import { inTransaction, type AppContext } from '../../context';
 import { recordActivity } from '../../events/activity';
@@ -25,15 +26,23 @@ import {
   allowed,
   authorize,
   loadDocument,
+  loadProject,
   loadSpace,
   readableSpaceIds,
   type DocumentAccess,
 } from '../../authz/resources';
 import { AppError, NotFoundError, ValidationError } from '../../lib/errors';
 import type { OrgContext } from '../../http/route';
+import { olderThan, timestampCursor, timestampKey } from '../projects/common';
 import { collabFor } from './collab';
 import { hasChildrenSql, summarySelect, toSummary, type SummaryRow } from './dto';
-import { emitDocumentUpdated, publishToDocs, publishToUser, publishTreeChange } from './events';
+import {
+  actorIdOf,
+  emitDocumentUpdated,
+  publishToDocs,
+  publishToUser,
+  publishTreeChange,
+} from './events';
 import { readLatestContent } from './persistence';
 import { revalidateLostAudience } from './spaces';
 import { ancestorChain, lockSpaceTrees, placementPosition, subtree } from './tree';
@@ -141,6 +150,44 @@ export async function listChildren(
   return { data: page.data.map(toSummary), pageInfo: page.pageInfo };
 }
 
+/**
+ * A page may be linked to any project the caller can read (404 for hidden or foreign projects,
+ * like every other cross-reference).
+ */
+async function assertLinkableProject(db: Executor, org: OrgContext, projectId: string) {
+  const project = await loadProject(db, org, projectId);
+  authorize(org, 'read', project.resource, 'Project');
+}
+
+/** Live pages linked to a project, in spaces the caller can read, most recently updated first. */
+export async function listProjectDocuments(
+  ctx: AppContext,
+  org: OrgContext,
+  projectId: string,
+  query: { cursor?: string; limit: number },
+): Promise<Page<Summary>> {
+  await assertLinkableProject(ctx.db, org, projectId);
+  const spaceIds = await readableSpaceIds(ctx.db, org);
+  if (spaceIds.length === 0) return { data: [], pageInfo: { nextCursor: null, hasMore: false } };
+  const cursor = timestampCursor(query.cursor);
+  const rows = await ctx.db
+    .select({ ...summarySelect, sortKey: timestampKey(d.updatedAt) })
+    .from(d)
+    .where(
+      and(
+        eq(d.organizationId, org.id),
+        eq(d.projectId, projectId),
+        inArray(d.spaceId, spaceIds),
+        isNull(d.archivedAt),
+        cursor ? olderThan(d.updatedAt, d.id, cursor) : undefined,
+      ),
+    )
+    .orderBy(desc(d.updatedAt), desc(d.id))
+    .limit(query.limit + 1);
+  const page = toPage(rows, query.limit, (r) => ({ k: r.sortKey, id: r.id }));
+  return { data: page.data.map((r) => toSummary(r as SummaryRow)), pageInfo: page.pageInfo };
+}
+
 /** Archived pages whose parent is live (or root): the entries of a space's trash. */
 export async function listTrash(
   ctx: AppContext,
@@ -239,6 +286,8 @@ export async function createDocument(
       if (parent.archivedAt) throw new AppError('unprocessable', 'Parent document is archived');
     }
     const position = await placementPosition(tx, org.id, spaceId, parentId, input.afterId);
+    const projectId = input.projectId ?? null;
+    if (projectId) await assertLinkableProject(tx, org, projectId);
     const ydoc = new Y.Doc();
     applyContentToYDoc(ydoc, node);
     const content = deriveContent(ydoc);
@@ -258,6 +307,7 @@ export async function createDocument(
         contentText: extractPlainText(content),
         ydocState: state,
         position,
+        projectId,
         createdById: org.subject.userId,
         updatedById: org.subject.userId,
       })
@@ -308,13 +358,18 @@ export async function updateDocument(
     authorize(org, 'update', access.resource, 'Document');
     assertNotArchived(access);
     const [current] = await tx
-      .select({ title: d.title, icon: d.icon, cover: d.cover })
+      .select({ title: d.title, icon: d.icon, cover: d.cover, projectId: d.projectId })
       .from(d)
       .where(and(eq(d.id, documentId), eq(d.organizationId, org.id)))
       .for('update')
       .limit(1);
     if (!current) throw new NotFoundError('Document');
-    const patch: { title?: string; icon?: string | null; cover?: typeof current.cover } = {};
+    const patch: {
+      title?: string;
+      icon?: string | null;
+      cover?: typeof current.cover;
+      projectId?: string | null;
+    } = {};
     if (input.title !== undefined && input.title !== current.title) patch.title = input.title;
     if (input.icon !== undefined && input.icon !== current.icon) patch.icon = input.icon;
     if (
@@ -322,6 +377,10 @@ export async function updateDocument(
       JSON.stringify(input.cover) !== JSON.stringify(current.cover)
     ) {
       patch.cover = input.cover;
+    }
+    if (input.projectId !== undefined && input.projectId !== current.projectId) {
+      if (input.projectId) await assertLinkableProject(tx, org, input.projectId);
+      patch.projectId = input.projectId;
     }
     const changedFields = Object.keys(patch);
     if (changedFields.length === 0) return;
@@ -343,8 +402,32 @@ export async function updateDocument(
         entityId: documentId,
         action: 'renamed',
         changes: { title: { from: current.title, to: patch.title } },
-        projectId: access.document.projectId,
+        projectId: patch.projectId !== undefined ? patch.projectId : current.projectId,
       });
+    }
+    if (patch.projectId !== undefined) {
+      await recordActivity(tx, {
+        organizationId: org.id,
+        actor,
+        entityType: 'document',
+        entityId: documentId,
+        action: 'updated',
+        changes: { projectId: { from: current.projectId, to: patch.projectId } },
+        // Shown in the feed of the project it joined (or left, when unlinked).
+        projectId: patch.projectId ?? current.projectId,
+      });
+      const rooms = [current.projectId, patch.projectId].filter((id): id is string => !!id);
+      hooks.afterCommit(() =>
+        ctx.realtime.publish(
+          rooms.map((id) => formatRoom('project', id)),
+          {
+            type: 'project.documents_changed',
+            orgId: org.id,
+            actorId: actorIdOf(actor),
+            data: { documentId, projectId: patch.projectId ?? null },
+          },
+        ),
+      );
     }
     publishToDocs(ctx, hooks, org.id, actor, [documentId], 'document.updated', {
       documentId,

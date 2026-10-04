@@ -176,9 +176,14 @@ export async function insertNotification(
     archivedAt?: Date | null;
     emailedAt?: Date | null;
     title?: string;
+    /**
+     * What the notification is about. Default: an org-level subject (always readable), so tests
+     * that do not care about access re-checks are not affected by them.
+     */
+    entity?: { type: string; id: string; data?: Record<string, unknown> };
   },
 ) {
-  const entityId = crypto.randomUUID();
+  const entityId = input.entity?.id ?? crypto.randomUUID();
   const [row] = await ctx.db
     .insert(schema.notifications)
     .values({
@@ -186,10 +191,14 @@ export async function insertNotification(
       userId: input.userId,
       type: input.type ?? 'mention',
       actorId: input.actorId ?? null,
-      entityType: 'issue',
+      entityType: input.entity?.type ?? 'user',
       entityId,
       groupKey: input.groupKey ?? `issue:${entityId}`,
-      data: { title: input.title ?? 'Something happened', url: `/issue/${entityId}` },
+      data: {
+        title: input.title ?? 'Something happened',
+        url: `/issue/${entityId}`,
+        ...(input.entity?.data ?? {}),
+      },
       readAt: input.readAt ?? null,
       archivedAt: input.archivedAt ?? null,
       emailedAt: input.emailedAt ?? null,

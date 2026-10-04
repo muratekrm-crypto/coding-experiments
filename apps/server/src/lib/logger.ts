@@ -1,5 +1,6 @@
 import pino, { type Logger, type LoggerOptions } from 'pino';
 import { PINO_REDACT_PATHS, redactString } from './redact';
+import { currentTraceId } from './tracing';
 
 export type { Logger };
 
@@ -12,6 +13,8 @@ export function loggerOptions(opts: {
     level: opts.level,
     base: { service: opts.service, pid: process.pid },
     timestamp: pino.stdTimeFunctions.isoTime,
+    // Correlate logs with traces when an OpenTelemetry SDK is registered (no-op otherwise).
+    mixin: traceMixin,
     redact: { paths: PINO_REDACT_PATHS, censor: '[REDACTED]' },
     serializers: {
       err: pino.stdSerializers.err,
@@ -37,6 +40,11 @@ export function loggerOptions(opts: {
         }
       : {}),
   };
+}
+
+export function traceMixin(): { traceId?: string } {
+  const traceId = currentTraceId();
+  return traceId ? { traceId } : {};
 }
 
 const SENSITIVE_QUERY = /([?&](?:token|ticket|code|state|key|secret|signature)=)[^&#]*/gi;

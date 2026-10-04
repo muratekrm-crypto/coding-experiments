@@ -15,6 +15,7 @@ import {
   type IssueRow,
   type ProjectRow,
   type TeamRow,
+  issueColumns,
 } from '../authz/resources';
 import type { OrgContext } from '../http/route';
 import { listThreadsForTargets, type ThreadPage } from '../modules/comments/service';
@@ -146,7 +147,7 @@ export function createOrgLoaders(app: AppContext, scope: ScopeHandle) {
 
   const issue = byId<IssueRow>((ids) =>
     db
-      .select()
+      .select(issueColumns)
       .from(schema.issues)
       .where(and(eq(schema.issues.organizationId, orgId), inArray(schema.issues.id, ids))),
   );

@@ -90,6 +90,8 @@ const envSchema = z
     /** Periodic re-authorization of every WebSocket subscription. */
     WS_REVALIDATE_INTERVAL_MS: z.coerce.number().int().min(1_000).default(300_000),
     METRICS_TOKEN: z.string().optional(),
+    /** Seconds-scale readiness drain before closing on SIGTERM (defaults: 5 s in production, 0 otherwise). */
+    SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(60_000).optional(),
     /** Allow webhooks to private/loopback addresses (local development and tests only). */
     WEBHOOKS_ALLOW_PRIVATE_URLS: bool.default(false),
     /**
@@ -151,6 +153,7 @@ const envSchema = z
       isTest: env.NODE_ENV === 'test',
       cookieSecure: env.COOKIE_SECURE ?? env.APP_URL.startsWith('https://'),
       graphqlIntrospection: env.GRAPHQL_INTROSPECTION ?? !isProd,
+      SHUTDOWN_DRAIN_MS: env.SHUTDOWN_DRAIN_MS ?? (isProd ? 5_000 : 0),
       devRoutes: isProd ? false : (env.DEV_ROUTES ?? env.NODE_ENV === 'test'),
       corsOrigins: [
         new URL(env.APP_URL).origin,

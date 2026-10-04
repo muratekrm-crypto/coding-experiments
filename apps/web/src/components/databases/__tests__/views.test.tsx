@@ -216,7 +216,7 @@ describe('TableView (WAI-ARIA grid)', () => {
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowDown}');
     await waitFor(() => expect(active()).toBe('1:2'));
     await user.keyboard('7');
-    const input = within(cell(1, 2)).getByRole('textbox');
+    const input = await within(cell(1, 2)).findByRole('textbox');
     expect(input).toHaveValue('7');
     await user.keyboard('{Enter}');
     expect(http.patch).toHaveBeenCalledWith(expect.stringContaining('/rows/r2'), {
@@ -233,7 +233,7 @@ describe('TableView (WAI-ARIA grid)', () => {
     await screen.findByText('Write spec');
     await user.tab();
     await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
-    const input = within(cell(0, 2)).getByRole('textbox');
+    const input = await within(cell(0, 2)).findByRole('textbox');
     expect(input).toHaveValue('3');
     await user.clear(input);
     await user.type(input, 'abc');
@@ -261,8 +261,11 @@ describe('TableView (WAI-ARIA grid)', () => {
     });
     await user.keyboard('{Control>}{Enter}{/Control}');
     expect(onOpenRow).toHaveBeenCalledWith('r1');
-    await user.keyboard('{Home}{Enter}');
-    const input = within(cell(0, 0)).getByRole('textbox');
+    await user.keyboard('{Home}');
+    await waitFor(() => expect(active()).toBe('0:0'));
+    expect(document.activeElement?.closest('[role=grid]')).not.toBeNull();
+    await user.keyboard('{Enter}');
+    const input = await within(cell(0, 0)).findByRole('textbox');
     await user.clear(input);
     await user.type(input, 'Write the spec{Enter}');
     expect(http.patch).toHaveBeenLastCalledWith(expect.stringContaining('/rows/r1'), {

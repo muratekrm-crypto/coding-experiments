@@ -9,6 +9,8 @@ import {
   themeSchema,
   timeZoneSchema,
   urlSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
 
 /**
@@ -80,7 +82,8 @@ export const updateProfileBody = z
     timezone: timeZoneSchema.optional(),
     theme: themeSchema.optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 export const userSchema = z.object({
   id: z.uuid(),

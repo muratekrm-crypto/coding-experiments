@@ -2,7 +2,6 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
-  createHmac,
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto';
@@ -14,10 +13,6 @@ export function randomToken(bytes = 32): string {
 
 export function sha256Hex(value: string | Buffer): string {
   return createHash('sha256').update(value).digest('hex');
-}
-
-export function hmacSha256Hex(secret: string | Buffer, payload: string | Buffer): string {
-  return createHmac('sha256', secret).update(payload).digest('hex');
 }
 
 /** Constant-time comparison of two strings (false for different lengths without leaking timing of content). */

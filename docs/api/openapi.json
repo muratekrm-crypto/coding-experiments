@@ -169,7 +169,8 @@
                       "type": "string",
                       "enum": [
                         "ready",
-                        "degraded"
+                        "degraded",
+                        "draining"
                       ]
                     },
                     "checks": {
@@ -574,6 +575,8 @@
                     "maxLength": 256
                   },
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "locale": {
@@ -2916,6 +2919,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "avatarUrl": {
@@ -3883,6 +3888,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "slug": {
@@ -4508,6 +4515,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "slug": {
@@ -6825,6 +6834,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "key": {
@@ -6832,6 +6843,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 2000,
                     "type": "string"
                   },
                   "icon": {
@@ -7327,6 +7340,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "key": {
@@ -7334,6 +7349,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 2000,
                     "type": "string"
                   },
                   "icon": {
@@ -9153,6 +9170,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 40,
                     "type": "string"
                   },
                   "type": {
@@ -9591,6 +9610,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 40,
                     "type": "string"
                   },
                   "type": {
@@ -10297,6 +10318,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "color": {
@@ -10305,6 +10328,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "teamId": {
@@ -10649,6 +10674,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "color": {
@@ -10657,6 +10684,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   }
                 },
@@ -11564,9 +11593,13 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "description": {
@@ -12145,9 +12178,13 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "description": {
@@ -12711,6 +12748,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "type": {
@@ -12741,6 +12780,8 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "name": {
+                          "minLength": 1,
+                          "maxLength": 60,
                           "type": "string"
                         },
                         "color": {
@@ -13146,6 +13187,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 60,
                     "type": "string"
                   },
                   "options": {
@@ -13160,6 +13203,8 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "name": {
+                          "minLength": 1,
+                          "maxLength": 60,
                           "type": "string"
                         },
                         "color": {
@@ -14411,6 +14456,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
@@ -15879,6 +15926,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
@@ -18796,10 +18845,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 5000,
                     "type": "string"
                   },
                   "targetDate": {
@@ -19333,10 +19386,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 5000,
                     "type": "string"
                   },
                   "targetDate": {
@@ -23217,6 +23274,8 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "description": {
@@ -25271,6 +25330,8 @@
                     "maximum": 9007199254740991
                   },
                   "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "description": {
@@ -26848,6 +26909,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
                     "type": "string"
                   }
                 },
@@ -28950,6 +29013,16 @@
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 }
               ]
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -33670,6 +33743,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "icon": {
@@ -33679,6 +33754,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "visibility": {
@@ -34142,6 +34219,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "icon": {
@@ -34151,6 +34230,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "visibility": {
@@ -36225,6 +36306,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "icon": {
@@ -36273,7 +36356,13 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
-                  "content": {}
+                  "content": {},
+                  "projectId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
                 },
                 "additionalProperties": false
               }
@@ -36844,7 +36933,7 @@
       },
       "patch": {
         "operationId": "patchApiV1OrgsOrgIdDocumentsDocumentId",
-        "summary": "Update page metadata (title, icon, cover)",
+        "summary": "Update page metadata (title, icon, cover, linked project)",
         "tags": [
           "Documents"
         ],
@@ -37082,6 +37171,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "icon": {
@@ -37117,6 +37208,12 @@
                       "value"
                     ],
                     "additionalProperties": false
+                  },
+                  "projectId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "additionalProperties": false
@@ -37156,6 +37253,282 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/orgs/{orgId}/projects/{projectId}/documents": {
+      "get": {
+        "operationId": "getApiV1OrgsOrgIdProjectsProjectIdDocuments",
+        "summary": "Pages linked to a project (in spaces you can read), most recently updated first",
+        "tags": [
+          "Documents"
+        ],
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "spaceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "parentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "projectId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "page",
+                              "database"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cover": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "color",
+                                  "gradient",
+                                  "image"
+                                ]
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "position": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "hasChildren": {
+                            "type": "boolean"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "createdById": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "updatedById": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "archivedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "spaceId",
+                          "parentId",
+                          "projectId",
+                          "kind",
+                          "title",
+                          "icon",
+                          "cover",
+                          "position",
+                          "hasChildren",
+                          "revision",
+                          "createdById",
+                          "updatedById",
+                          "createdAt",
+                          "updatedAt",
+                          "archivedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pageInfo": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "nextCursor",
+                        "hasMore"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pageInfo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "400": {
             "description": "Validation error",
@@ -37738,6 +38111,8 @@
                     "type": "boolean"
                   },
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   }
                 },
@@ -40901,6 +41276,8 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "icon": {
@@ -40915,6 +41292,8 @@
                       "type": "object",
                       "properties": {
                         "name": {
+                          "minLength": 1,
+                          "maxLength": 120,
                           "type": "string"
                         },
                         "type": {
@@ -40945,6 +41324,8 @@
                                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                                   },
                                   "name": {
+                                    "minLength": 1,
+                                    "maxLength": 100,
                                     "type": "string"
                                   },
                                   "color": {
@@ -41954,6 +42335,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 1,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "icon": {
@@ -42672,6 +43055,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "type": {
@@ -42702,6 +43087,8 @@
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             },
                             "name": {
+                              "minLength": 1,
+                              "maxLength": 100,
                               "type": "string"
                             },
                             "color": {
@@ -43247,6 +43634,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "type": {
@@ -43277,6 +43666,8 @@
                               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                             },
                             "name": {
+                              "minLength": 1,
+                              "maxLength": 100,
                               "type": "string"
                             },
                             "color": {
@@ -44041,6 +44432,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "type": {
@@ -44849,6 +45242,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "type": {
@@ -45624,6 +46019,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "values": {
@@ -46183,6 +46580,8 @@
                       "type": "object",
                       "properties": {
                         "title": {
+                          "minLength": 0,
+                          "maxLength": 255,
                           "type": "string"
                         },
                         "values": {
@@ -46439,6 +46838,8 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "title": {
+                          "minLength": 0,
+                          "maxLength": 255,
                           "type": "string"
                         },
                         "values": {
@@ -46891,6 +47292,8 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "minLength": 0,
+                    "maxLength": 255,
                     "type": "string"
                   },
                   "values": {
@@ -48292,10 +48695,14 @@
                   },
                   "topic": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 250,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 1000,
                     "type": "string"
                   },
                   "teamId": {
@@ -49828,10 +50235,14 @@
                   },
                   "topic": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 250,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 1000,
                     "type": "string"
                   }
                 },
@@ -52626,6 +53037,8 @@
                 "type": "object",
                 "properties": {
                   "body": {
+                    "minLength": 1,
+                    "maxLength": 8000,
                     "type": "string"
                   },
                   "threadRootId": {
@@ -53630,6 +54043,8 @@
                 "type": "object",
                 "properties": {
                   "body": {
+                    "minLength": 1,
+                    "maxLength": 8000,
                     "type": "string"
                   }
                 },
@@ -55564,6 +55979,9 @@
                             ],
                             "additionalProperties": {}
                           },
+                          "accessible": {
+                            "type": "boolean"
+                          },
                           "readAt": {
                             "nullable": true,
                             "type": "string"
@@ -55604,6 +56022,7 @@
                           "entityId",
                           "groupKey",
                           "data",
+                          "accessible",
                           "readAt",
                           "archivedAt",
                           "createdAt"
@@ -56540,6 +56959,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -56580,6 +57002,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -56782,6 +57205,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -56822,6 +57248,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -57024,6 +57451,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -57064,6 +57494,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -57266,6 +57697,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -57306,6 +57740,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -58823,6 +59258,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "enabled": {
@@ -59293,6 +59730,8 @@
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "enabled": {
@@ -61188,6 +61627,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "scopes": {
@@ -61644,6 +62085,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   }
                 },
@@ -62215,6 +62658,8 @@
                         ]
                       },
                       "name": {
+                        "minLength": 1,
+                        "maxLength": 120,
                         "type": "string"
                       },
                       "enabled": {
@@ -62274,6 +62719,8 @@
                         ]
                       },
                       "name": {
+                        "minLength": 1,
+                        "maxLength": 120,
                         "type": "string"
                       },
                       "enabled": {
@@ -62356,6 +62803,8 @@
                         ]
                       },
                       "name": {
+                        "minLength": 1,
+                        "maxLength": 120,
                         "type": "string"
                       },
                       "enabled": {
@@ -62394,6 +62843,8 @@
                         ]
                       },
                       "name": {
+                        "minLength": 1,
+                        "maxLength": 120,
                         "type": "string"
                       },
                       "enabled": {
@@ -62884,6 +63335,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "enabled": {
@@ -64831,10 +65284,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 1000,
                     "type": "string"
                   },
                   "teamId": {
@@ -66278,10 +66735,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 0,
+                    "maxLength": 1000,
                     "type": "string"
                   },
                   "enabled": {
@@ -68476,6 +68937,8 @@
                         "minimum": 0
                       },
                       "title": {
+                        "minLength": 1,
+                        "maxLength": 255,
                         "type": "string"
                       }
                     },
@@ -68749,6 +69212,265 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/orgs/{orgId}/issues/{issueId}/attachments": {
+      "get": {
+        "operationId": "getApiV1OrgsOrgIdIssuesIssueIdAttachments",
+        "summary": "List the files attached to an issue (oldest first)",
+        "tags": [
+          "Attachments"
+        ],
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "issueId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "filename": {
+                            "type": "string"
+                          },
+                          "contentType": {
+                            "type": "string"
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "linked"
+                            ]
+                          },
+                          "target": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "issue",
+                                  "comment",
+                                  "message",
+                                  "document"
+                                ]
+                              },
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "uploader": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatarUrl": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "avatarUrl"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "downloadUrl": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "filename",
+                          "contentType",
+                          "sizeBytes",
+                          "sha256",
+                          "status",
+                          "target",
+                          "uploader",
+                          "createdAt",
+                          "downloadUrl"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pageInfo": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "hasMore": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "nextCursor",
+                        "hasMore"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "pageInfo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Files uploaded with ?targetType=issue&targetId=… (comment attachments are returned with their comments). Readable by everyone who can read the issue."
       }
     },
     "/api/v1/orgs/{orgId}/attachments/{attachmentId}": {
@@ -70155,9 +70877,9 @@
                                     },
                                     "title": {
                                       "nullable": true,
-                                      "type": "string",
                                       "minLength": 1,
-                                      "maxLength": 120
+                                      "maxLength": 120,
+                                      "type": "string"
                                     },
                                     "layout": {
                                       "type": "object",
@@ -70318,9 +71040,9 @@
                                     },
                                     "title": {
                                       "nullable": true,
-                                      "type": "string",
                                       "minLength": 1,
-                                      "maxLength": 120
+                                      "maxLength": 120,
+                                      "type": "string"
                                     },
                                     "layout": {
                                       "type": "object",
@@ -70398,9 +71120,9 @@
                                     },
                                     "title": {
                                       "nullable": true,
-                                      "type": "string",
                                       "minLength": 1,
-                                      "maxLength": 120
+                                      "maxLength": 120,
+                                      "type": "string"
                                     },
                                     "layout": {
                                       "type": "object",
@@ -70477,9 +71199,9 @@
                                     },
                                     "title": {
                                       "nullable": true,
-                                      "type": "string",
                                       "minLength": 1,
-                                      "maxLength": 120
+                                      "maxLength": 120,
+                                      "type": "string"
                                     },
                                     "layout": {
                                       "type": "object",
@@ -70572,9 +71294,9 @@
                                     },
                                     "title": {
                                       "nullable": true,
-                                      "type": "string",
                                       "minLength": 1,
-                                      "maxLength": 120
+                                      "maxLength": 120,
+                                      "type": "string"
                                     },
                                     "layout": {
                                       "type": "object",
@@ -70853,9 +71575,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -71016,9 +71738,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -71096,9 +71818,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -71175,9 +71897,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -71270,9 +71992,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -71455,10 +72177,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 1,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "shared": {
@@ -71479,6 +72205,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -71635,6 +72363,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -71709,6 +72439,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -71785,6 +72517,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -71873,6 +72607,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -72052,9 +72788,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72215,9 +72951,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72295,9 +73031,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72374,9 +73110,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72469,9 +73205,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72741,9 +73477,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72904,9 +73640,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -72984,9 +73720,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -73063,9 +73799,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -73158,9 +73894,9 @@
                                   },
                                   "title": {
                                     "nullable": true,
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 120
+                                    "maxLength": 120,
+                                    "type": "string"
                                   },
                                   "layout": {
                                     "type": "object",
@@ -73344,10 +74080,14 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "description": {
                     "nullable": true,
+                    "minLength": 1,
+                    "maxLength": 500,
                     "type": "string"
                   },
                   "shared": {
@@ -73367,6 +74107,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -73523,6 +74265,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -73597,6 +74341,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -73673,6 +74419,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -73761,6 +74509,8 @@
                             },
                             "title": {
                               "nullable": true,
+                              "minLength": 1,
+                              "maxLength": 120,
                               "type": "string"
                             },
                             "layout": {
@@ -74893,9 +75643,9 @@
                                     "type": "string"
                                   },
                                   "q": {
-                                    "type": "string",
                                     "minLength": 1,
-                                    "maxLength": 200
+                                    "maxLength": 200,
+                                    "type": "string"
                                   },
                                   "includeArchived": {
                                     "type": "boolean"
@@ -75316,9 +76066,9 @@
                                   "type": "string"
                                 },
                                 "q": {
-                                  "type": "string",
                                   "minLength": 1,
-                                  "maxLength": 200
+                                  "maxLength": 200,
+                                  "type": "string"
                                 },
                                 "includeArchived": {
                                   "type": "boolean"
@@ -75525,6 +76275,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "teamId": {
@@ -75668,6 +76420,8 @@
                             "type": "string"
                           },
                           "q": {
+                            "minLength": 1,
+                            "maxLength": 200,
                             "type": "string"
                           },
                           "includeArchived": {
@@ -75984,9 +76738,9 @@
                                   "type": "string"
                                 },
                                 "q": {
-                                  "type": "string",
                                   "minLength": 1,
-                                  "maxLength": 200
+                                  "maxLength": 200,
+                                  "type": "string"
                                 },
                                 "includeArchived": {
                                   "type": "boolean"
@@ -76398,9 +77152,9 @@
                                   "type": "string"
                                 },
                                 "q": {
-                                  "type": "string",
                                   "minLength": 1,
-                                  "maxLength": 200
+                                  "maxLength": 200,
+                                  "type": "string"
                                 },
                                 "includeArchived": {
                                   "type": "boolean"
@@ -76607,6 +77361,8 @@
                 "type": "object",
                 "properties": {
                   "name": {
+                    "minLength": 1,
+                    "maxLength": 120,
                     "type": "string"
                   },
                   "teamId": {
@@ -76748,6 +77504,8 @@
                             "type": "string"
                           },
                           "q": {
+                            "minLength": 1,
+                            "maxLength": 200,
                             "type": "string"
                           },
                           "includeArchived": {

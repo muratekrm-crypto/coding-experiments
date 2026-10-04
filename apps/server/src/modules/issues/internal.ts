@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { extractPlainText, LIMITS, type RichTextDoc } from '@nexus/shared';
 import type { Action, TeamCtx } from '@nexus/shared/authz';
 import { formatRoom } from '@nexus/shared/realtime';
@@ -16,7 +16,7 @@ import {
   type TeamRow,
 } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
-import { NotFoundError } from '../../lib/errors';
+import { AppError, NotFoundError } from '../../lib/errors';
 import type { Viewer } from './dto';
 import { snapshotOf } from './dto';
 import { initialSortOrder, lifecycleFor } from './logic';
@@ -63,7 +63,11 @@ export async function lockIssueForWrite(
   return access;
 }
 
-/** Atomically allocate the next per-team issue number (row lock on the team until commit). */
+/**
+ * Atomically allocate the next per-team issue number (row lock on the team until commit). Also the
+ * authoritative "team is not archived" check: the UPDATE re-evaluates `archived_at` after waiting
+ * for a concurrent archive, so an issue can never be created in a team archived meanwhile.
+ */
 export async function allocateIssueNumber(
   tx: Executor,
   orgId: string,
@@ -76,9 +80,23 @@ export async function allocateIssueNumber(
       // Numbering is not a team edit: keep updated_at (drizzle would otherwise bump it).
       updatedAt: sql`${schema.teams.updatedAt}`,
     })
-    .where(and(eq(schema.teams.id, teamId), eq(schema.teams.organizationId, orgId)))
+    .where(
+      and(
+        eq(schema.teams.id, teamId),
+        eq(schema.teams.organizationId, orgId),
+        isNull(schema.teams.archivedAt),
+      ),
+    )
     .returning({ n: schema.teams.issueCounter });
-  if (!row) throw new NotFoundError('Team');
+  if (!row) {
+    const [team] = await tx
+      .select({ id: schema.teams.id })
+      .from(schema.teams)
+      .where(and(eq(schema.teams.id, teamId), eq(schema.teams.organizationId, orgId)))
+      .limit(1);
+    if (team) throw new AppError('unprocessable', 'Team is archived', { reason: 'archived' });
+    throw new NotFoundError('Team');
+  }
   return row.n;
 }
 

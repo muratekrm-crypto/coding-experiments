@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { isUuid, type RichTextDoc } from '@nexus/shared';
+import { isUuid, QUOTAS, type RichTextDoc } from '@nexus/shared';
 import type { TeamCtx } from '@nexus/shared/authz';
 import { teamsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
@@ -12,6 +12,7 @@ import {
   type TeamRow,
 } from '../../authz/resources';
 import { NotFoundError } from '../../lib/errors';
+import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import { lockAndLoadTeam, publishToTeam } from './shared';
 
@@ -166,6 +167,17 @@ export async function createTemplate(
     const { team, ctx: teamCtx } = await lockAndLoadTeam(tx, org, teamId, 'share');
     authorize(org, 'create', { kind: 'issueTemplate', team: teamCtx, isCreator: true }, 'Team');
     const defaults = await validateDefaults(tx, org, team.id, input.defaults);
+    await lockQuotaScope(tx, 'issue-templates', team.id);
+    await assertQuota(
+      tx,
+      schema.issueTemplates,
+      and(
+        eq(schema.issueTemplates.organizationId, org.id),
+        eq(schema.issueTemplates.teamId, team.id),
+      ),
+      QUOTAS.issueTemplatesPerTeam,
+      'templates per team',
+    );
     const [row] = await tx
       .insert(schema.issueTemplates)
       .values({
