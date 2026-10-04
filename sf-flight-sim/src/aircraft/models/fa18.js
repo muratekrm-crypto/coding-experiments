@@ -535,8 +535,9 @@ export function build({ config, quality = 'high', renderer } = {}) {
       for (const dx of [-0.13, 0.13]) pb.add(wheel([dx, axle[1], w.z], r, 0.16, { tyreSw: S.tyre, hubSw: S.hub, rHub: r * 0.55, spokes: 5 }), 'noseWheel');
       for (const side of [1, -1]) {
         const name = 'noseDoor' + (side > 0 ? 'R' : 'L');
-        pb.bone(name, 'root', [side * 0.24, 1.42, w.z - 0.2]);
-        pb.add(box([side * 0.12, 1.41, w.z - 0.2], [0.24, 0.02, 1.0], { sw: S.blue }), name);
+        pb.bone(name, 'root', [side * 0.24, 1.4, w.z - 0.2]);
+        // closed doors sit just under the belly skin (no coplanar faces)
+        pb.add(box([side * 0.12, 1.388, w.z - 0.2], [0.24, 0.016, 1.0], { sw: S.blue }), name);
       }
       gear.wheels.push({ i, role: 'nose', bone: 'noseWheel', r, rest: w.rest ?? 0 });
       pb.add(ellipsoid([0, 1.05, w.z - 0.1], [0.05, 0.05, 0.04], { sw: S.lens, w: 8, h: 6 }), 'noseGear');
