@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { DropdownMenu as DM } from 'radix-ui';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
-import { orgRoutes, orgUrl, type TeamTab } from '@nexus/shared';
+import { orgRoutes, orgUrl, TEAM_ROUTE_TABS } from '@nexus/shared';
 import type { teamsContract } from '@nexus/shared/contracts';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ export function useCurrentTeam(): Team {
   return team;
 }
 
-const TABS: TeamTab[] = ['issues', 'active', 'backlog', 'board', 'projects'];
+const TABS = TEAM_ROUTE_TABS;
 
 /**
  * Layout for team pages: resolves the team by key (404 state when unknown or not readable),
@@ -142,7 +142,7 @@ export function TeamShell({ teamKey, children }: { teamKey: string; children: Re
                         : 'border-transparent text-fg-muted hover:text-fg',
                     )}
                   >
-                    {t(`issues.team.tabs.${tab === 'cycles' ? 'issues' : tab}`)}
+                    {t(`issues.team.tabs.${tab}`)}
                   </Link>
                 </li>
               );

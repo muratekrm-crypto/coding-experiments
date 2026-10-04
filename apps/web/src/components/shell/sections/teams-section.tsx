@@ -121,7 +121,7 @@ export function TeamsSection() {
                               : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
                           )}
                         >
-                          {t(`issues.team.tabs.${tab === 'cycles' ? 'issues' : tab}`)}
+                          {t(`issues.team.tabs.${tab}`)}
                         </Link>
                       </li>
                     );
