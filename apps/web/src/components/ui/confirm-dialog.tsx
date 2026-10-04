@@ -21,6 +21,7 @@ export function ConfirmDialog({
   destructive = true,
   onConfirm,
   pending = false,
+  confirmDisabled = false,
   children,
 }: {
   open: boolean;
@@ -32,11 +33,13 @@ export function ConfirmDialog({
   destructive?: boolean;
   onConfirm: () => void;
   pending?: boolean;
+  /** Keep the action disabled (e.g. until required inputs are filled). */
+  confirmDisabled?: boolean;
   children?: ReactNode;
 }) {
   const t = useT();
   const [typed, setTyped] = useState('');
-  const ok = !confirmText || typed === confirmText;
+  const ok = (!confirmText || typed === confirmText) && !confirmDisabled;
   return (
     <Dialog
       open={open}

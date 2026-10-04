@@ -1,7 +1,7 @@
 'use client';
 
 import type { Member, Organization } from '@nexus/shared/contracts';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { SettingsSection } from '@/components/settings/settings-nav';
@@ -17,6 +17,10 @@ import { meQueryKey } from '@/lib/auth/auth-provider';
 import { useI18n } from '@/lib/i18n/provider';
 import { orgKeys, useOrg } from '@/lib/org/org-provider';
 import { rememberOrg } from '@/lib/utils/navigation';
+import { MemberSearchPicker } from '@/components/settings/member-search-picker';
+
+/** Roles that can receive ownership (policy: member `administer` → admin or member). */
+const TRANSFER_ROLES = ['admin', 'member'] as const;
 
 function GeneralForm({ org }: { org: Organization }) {
   const { t } = useI18n();
@@ -142,13 +146,8 @@ function DangerZone({ org }: { org: Organization }) {
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
-  const [newOwner, setNewOwner] = useState('');
+  const [newOwner, setNewOwner] = useState<Member | null>(null);
   const [password, setPassword] = useState('');
-  const members = useQuery({
-    queryKey: [...orgKeys.members(org.id), 'transfer-candidates'],
-    queryFn: () => http.get<{ data: Member[] }>(orgPath(org.id, 'members'), { limit: 100 }),
-    enabled: transferOpen,
-  });
   const remove = useMutation({
     mutationFn: () => http.delete(orgPath(org.id), { confirmSlug: org.slug }),
     onSuccess: async () => {
@@ -158,17 +157,23 @@ function DangerZone({ org }: { org: Organization }) {
   });
   const transfer = useMutation({
     mutationFn: () =>
-      http.post(orgPath(org.id, 'transfer-ownership'), { newOwnerUserId: newOwner, password }),
+      http.post(orgPath(org.id, 'transfer-ownership'), {
+        newOwnerUserId: newOwner?.userId,
+        password,
+      }),
     onSuccess: async () => {
-      setTransferOpen(false);
+      closeTransfer();
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
       await queryClient.invalidateQueries({ queryKey: orgKeys.all(org.id) });
       toast.success(t('settings.saved'));
     },
   });
-  const candidates = (members.data?.data ?? []).filter(
-    (m) => m.role === 'admin' || m.role === 'member',
-  );
+  const closeTransfer = () => {
+    setTransferOpen(false);
+    setNewOwner(null);
+    setPassword('');
+    transfer.reset();
+  };
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -203,27 +208,18 @@ function DangerZone({ org }: { org: Organization }) {
       </ConfirmDialog>
       <ConfirmDialog
         open={transferOpen}
-        onOpenChange={setTransferOpen}
+        onOpenChange={(o) => (o ? setTransferOpen(true) : closeTransfer())}
         title={t('settings.transferOwnership')}
         body={t('settings.transferOwnershipBody')}
         confirmLabel={t('settings.transferOwnership')}
         pending={transfer.isPending}
-        onConfirm={() => transfer.mutate()}
+        confirmDisabled={!newOwner || !password}
+        onConfirm={() => newOwner && transfer.mutate()}
       >
         <FormError message={transfer.error instanceof ApiError ? transfer.error.message : null} />
-        <Field label={t('settings.newOwner')} required>
-          <select
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-sm"
-            value={newOwner}
-            onChange={(e) => setNewOwner(e.target.value)}
-          >
-            <option value="">—</option>
-            {candidates.map((m) => (
-              <option key={m.userId} value={m.userId}>
-                {m.name} ({t(`settings.roles.${m.role}`)})
-              </option>
-            ))}
-          </select>
+        <Field label={t('settings.newOwner')} description={t('settings.newOwnerHint')} required>
+          {/* Server-side search: any member can be found, however large the organization. */}
+          <MemberSearchPicker value={newOwner} onChange={setNewOwner} roles={TRANSFER_ROLES} />
         </Field>
         <Field label={t('settings.currentPassword')} required>
           <Input
