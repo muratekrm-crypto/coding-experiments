@@ -29,6 +29,7 @@ interface ActivityRow {
   action: string;
   actor: { id: string; name: string } | null;
   actorType: string;
+  entity: { title: string; identifier: string | null; path: string | null } | null;
 }
 
 async function act(input: {

@@ -2,12 +2,15 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { sql } from 'drizzle-orm';
 import type { AppContext } from '../context';
+import { safeEqual } from '../lib/crypto';
 import type { WorkerRuntime } from './runtime';
 
 /**
  * Tiny HTTP health endpoint for the worker process (WORKER_HEALTH_PORT):
  *  - GET /health: liveness (the event loop answers).
  *  - GET /ready:  database + Redis reachable and every queue worker running → 200, else 503.
+ *  - GET /metrics: Prometheus metrics of this process (job outcomes/durations, outbox lag);
+ *    same rule as the API — bearer METRICS_TOKEN when configured, refused in production without.
  * No other paths, no request bodies, nothing sensitive in responses.
  */
 async function check(fn: () => Promise<unknown>, timeoutMs: number) {
@@ -65,6 +68,26 @@ export function startHealthServer(
       workerReadiness(ctx, runtime)
         .then((r) => send(r.status === 'ready' ? 200 : 503, r))
         .catch(() => send(503, { status: 'degraded' }));
+      return;
+    }
+    if (path === '/metrics') {
+      const token = ctx.env.METRICS_TOKEN;
+      if (token) {
+        if (!safeEqual(req.headers.authorization ?? '', `Bearer ${token}`))
+          return send(401, { error: 'unauthenticated' });
+      } else if (ctx.env.isProd) {
+        return send(403, { error: 'forbidden' });
+      }
+      ctx.metrics.registry
+        .metrics()
+        .then((body) => {
+          res.writeHead(200, {
+            'content-type': ctx.metrics.registry.contentType,
+            'cache-control': 'no-store',
+          });
+          res.end(body);
+        })
+        .catch(() => send(500, { error: 'internal_error' }));
       return;
     }
     send(404, { error: 'not_found' });
