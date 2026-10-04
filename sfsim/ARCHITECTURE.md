@@ -1,6 +1,6 @@
 # SF Flight v3: Architecture (binding integration contract)
 
-Version 3.0, 2026-10-04. Owner: the lead architect. Status: **frozen for Phase 0**. Only the lead changes this file (§0.3).
+Version 3.0.1, 2026-10-04. Owner: the lead architect. Status: **frozen for Phase 0**. Only the lead changes this file (§0.3).
 
 This file is the contract every build agent follows. It defines:
 - frames and units;
@@ -341,7 +341,7 @@ data/models/                               M
 data/audio/ data/ui/                       U
 data/traffic/                              X
 tests/<role>/                              each role's unit tests (node --test / pytest-style python)
-tests/vectors/                             K (geo, sfpk cross-language vectors)
+tests/vectors/                             K (geo, sfpk cross-language vectors); exception: G writes tests/vectors/sfpk_py.png
 docs/agents/<ID>.md                        each role (status, Resume, API, requests, credits)
 docs/issues/ docs/reviews/                 Q
 qa/best/ qa/history/                       Q (committed, small JSON)
@@ -2189,5 +2189,6 @@ Then return the JSON in §15.10.
 ---
 
 ## Changelog
+- 3.0.1 (2026-10-04): §5.2 ownership exception: G writes `tests/vectors/sfpk_py.png` (PLAN Ph0 G0 step 3); `tools/ops/owners.json` encodes it.
 - 3.0 (2026-10-04): first frozen v3 contract. The base is C's process with B's robustness layer and A's fidelity pillars, plus every judge must-fix item (§2.3). KSFO apt.dat facts verified by parsing.
 
