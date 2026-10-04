@@ -361,7 +361,7 @@ const CALENDAR_LIMIT = 500;
 export async function calendarIssues(
   ctx: AppContext,
   org: OrgContext,
-  query: { from: string; to: string; teamId?: string; assigneeId?: string },
+  query: { from: string; to: string; teamId?: string; assigneeId?: string; projectId?: string },
 ): Promise<{ data: IssueSummary[]; truncated: boolean }> {
   if (diffInDays(query.to, query.from) > CALENDAR_MAX_DAYS)
     throw new ValidationError(`The range may span at most ${CALENDAR_MAX_DAYS} days`, [
