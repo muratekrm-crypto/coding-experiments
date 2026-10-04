@@ -163,7 +163,8 @@ test.describe('invitations', () => {
     await expect(a.getByText(`Invitation sent to ${memberEmail}`)).toBeVisible();
 
     // Registers directly (not through the link): unverified, so no invitations are listed yet.
-    const b = await browser.newPage();
+    const contextB = await browser.newContext();
+    const b = await contextB.newPage();
     const { assertClean } = trackProblems(b, [/WebSocket/, /status of 40[134]/]);
     await register(b, { name: 'Member M', email: memberEmail });
     await b.waitForURL('**/onboarding');
@@ -186,6 +187,6 @@ test.describe('invitations', () => {
     await expect(a.getByText('Member M')).toBeVisible();
     assertClean();
     await a.close();
-    await b.close();
+    await contextB.close();
   });
 });
