@@ -12,7 +12,7 @@ import {
   type TeamRow,
 } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
-import { NotFoundError, ValidationError } from '../../lib/errors';
+import { AppError, NotFoundError, ValidationError } from '../../lib/errors';
 
 /**
  * Validation of ids and values referenced by issue payloads. Every lookup is scoped to the
@@ -215,10 +215,16 @@ export async function milestoneBelongsTo(
 
 // ---------------------------------------------------------------------------------- parent
 
-/** The parent must be an issue of the org that the caller can read. */
+/**
+ * A new parent must be a live issue of the org that the caller can read. (A parent archived
+ * concurrently with the attach ends like attaching first and archiving later: a valid state, so
+ * no lock is taken — locking the parent row would deadlock opposite re-parentings.)
+ */
 export async function assertParent(db: Executor, org: OrgContext, parentId: string) {
   const access = await loadIssue(db, org, parentId);
   authorize(org, 'read', access.resource, 'Parent issue');
+  if (access.issue.archivedAt)
+    throw new AppError('unprocessable', 'Parent issue is archived', { reason: 'archived' });
   return access.issue;
 }
 
