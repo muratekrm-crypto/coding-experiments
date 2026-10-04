@@ -170,6 +170,27 @@ describe('PageTree (WAI-ARIA tree)', () => {
     });
   });
 
+  it('outdents with Alt+Shift+ArrowLeft and keeps focus on the re-mounted item', async () => {
+    const user = userEvent.setup();
+    http.post.mockReturnValue(new Promise(() => undefined));
+    renderWithProviders(<PageTree spaceId={SPACE} label="Pages" canEdit />);
+    await screen.findByRole('tree');
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    await waitFor(() => expect(items()).toContain('Apple pie'));
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(focused()).toBe('Apple pie'));
+    await user.keyboard('{Alt>}{Shift>}{ArrowLeft}{/Shift}{/Alt}');
+    expect(http.post).toHaveBeenCalledWith(expect.stringContaining('/documents/a1/move'), {
+      parentId: null,
+      afterId: 'a',
+    });
+    await waitFor(() => expect(items()).toEqual(['Alpha', 'Apple pie', 'Beta', 'Gamma']));
+    const moved = screen.getAllByRole('treeitem')[1]!;
+    expect(moved).toHaveAttribute('aria-level', '1');
+    await waitFor(() => expect(focused()).toBe('Apple pie'));
+  });
+
   it('moves a page by drag and drop onto another page, but never into itself', async () => {
     http.post.mockResolvedValue({ data: node('c', 'b', 1) });
     renderWithProviders(<PageTree spaceId={SPACE} label="Pages" canEdit />);

@@ -17,6 +17,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -79,6 +80,8 @@ interface TreeContextValue {
   dropOn: (target: DocNode, zone: DropZone) => void;
   allowDrop: (target: DocNode, zone: DropZone) => boolean;
   compact: boolean;
+  /** True (once) when `id` was just moved with the keyboard and should get focus back. */
+  takePendingFocus: (id: string) => boolean;
 }
 
 type TreeAction = 'newChild' | 'move' | 'duplicate' | 'archive' | 'favorite' | 'unfavorite';
@@ -173,6 +176,12 @@ export function PageTree({
   const [drop, setDrop] = useState<{ id: string; zone: DropZone } | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [moving, setMoving] = useState<DocNode | null>(null);
+  const pendingFocus = useRef<string | null>(null);
+  const takePendingFocus = useCallback((id: string) => {
+    if (pendingFocus.current !== id) return false;
+    pendingFocus.current = null;
+    return true;
+  }, []);
   const forced = useMemo(() => new Set(expandIds), [expandIds]);
 
   const isExpanded = useCallback(
@@ -221,7 +230,13 @@ export function PageTree({
         },
       );
       if (target.parentId) toggle(target.parentId, true);
-      if (refocus) focusItem(doc.id);
+      if (refocus) {
+        pendingFocus.current = doc.id;
+        setTimeout(() => {
+          if (pendingFocus.current === doc.id) pendingFocus.current = null;
+        }, 3000);
+        focusItem(doc.id);
+      }
     },
     [move, toggle, focusItem, t],
   );
@@ -434,6 +449,7 @@ export function PageTree({
     dropOn,
     allowDrop,
     compact,
+    takePendingFocus,
   };
 
   if (root.isLoading) {
@@ -529,6 +545,11 @@ function TreeItem({
   const href = orgUrl(org.slug, orgRoutes.doc(doc.id));
   const itemRef = useRef<HTMLLIElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const { takePendingFocus } = tree;
+  useEffect(() => {
+    // Re-parenting re-mounts the item elsewhere in the tree; keep keyboard focus on it.
+    if (takePendingFocus(doc.id)) itemRef.current?.focus();
+  }, [takePendingFocus, doc.id]);
 
   const onDragStart = (e: DragEvent) => {
     dragging = doc;
