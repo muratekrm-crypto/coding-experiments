@@ -409,7 +409,7 @@ export function Board({
         }
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the latest state via ref
+    // Layout, move state, commit and describe are read through `latest` (fresh every render).
     [t, focusCard, permissions, router, org.slug],
   );
   const onCardFocus = useCallback((issueId: string) => setFocusedId(issueId), []);
