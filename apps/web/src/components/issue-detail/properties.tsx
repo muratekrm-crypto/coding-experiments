@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { CalendarDays, ChevronDown } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useId, useState, type ReactNode } from 'react';
 import { compareDateOnly, orgRoutes, orgUrl } from '@nexus/shared';
@@ -13,6 +13,7 @@ import {
   LabelPicker,
   MilestonePicker,
   ParentIssuePicker,
+  PickerTrigger,
   PriorityPicker,
   ProjectPicker,
   StatePicker,
@@ -21,7 +22,7 @@ import {
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from '@/components/ui/toast';
 import { useIssueMutations, type Issue, type IssuePatch, type PatchRefs } from '@/lib/api/issues';
-import { useT } from '@/lib/i18n/provider';
+import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
 import { useIssueCustomFields } from './api';
@@ -54,7 +55,7 @@ export function IssueProperties({
   /** Issues that cannot become the parent (the issue itself and its sub-issues). */
   excludeParentIds: readonly string[];
 }) {
-  const t = useT();
+  const { t, formatCalendarDate } = useI18n();
   const { org } = useOrg();
   const router = useRouter();
   const m = useIssueMutations();
@@ -183,6 +184,18 @@ export function IssueProperties({
               value={issue.startDate}
               disabled={disabled}
               onChange={(d) => setDate('startDate', d)}
+              trigger={
+                <PickerTrigger
+                  field={t('issues.fields.startDate')}
+                  valueLabel={
+                    issue.startDate
+                      ? formatCalendarDate(issue.startDate)
+                      : t('issues.detail.properties.noStartDate')
+                  }
+                  disabled={disabled}
+                  icon={<CalendarDays className="h-3.5 w-3.5" />}
+                />
+              }
             />
           </Row>
           <Row label={t('issues.fields.team')}>

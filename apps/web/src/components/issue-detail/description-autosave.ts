@@ -41,29 +41,35 @@ export interface AutosaveDeps {
   clearTimer?: (handle: unknown) => void;
 }
 
-/** Key-order independent JSON (jsonb does not keep object key order). */
+/** Key-order independent JSON; null / undefined attributes are dropped (editor defaults). */
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value && typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
+      .filter(([, v]) => v !== undefined && v !== null)
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(',')}}`;
   }
   return JSON.stringify(value ?? null);
 }
 
-const EMPTY_PARAGRAPH = canonical({ type: 'doc', content: [{ type: 'paragraph' }] });
-const EMPTY_DOC = canonical({ type: 'doc', content: [] });
+const isEmptyParagraph = (n: unknown) =>
+  !!n &&
+  typeof n === 'object' &&
+  (n as { type?: unknown }).type === 'paragraph' &&
+  !((n as { content?: unknown[] }).content ?? []).length;
 
-/** Structural equality of descriptions; null and an empty document are the same. */
+/** Canonical text of a description: trailing empty paragraphs are not content. */
+function normalized(d: RichTextDoc | null | undefined): string {
+  if (!d) return 'null';
+  const content = [...(Array.isArray(d.content) ? d.content : [])];
+  while (content.length > 0 && isEmptyParagraph(content[content.length - 1])) content.pop();
+  return content.length === 0 ? 'null' : canonical({ ...d, content });
+}
+
+/** Structural equality of descriptions; null, an empty document and editor defaults compare equal. */
 export function sameDoc(a: RichTextDoc | null | undefined, b: RichTextDoc | null | undefined) {
-  const norm = (d: RichTextDoc | null | undefined) => {
-    if (!d) return 'null';
-    const c = canonical(d);
-    return c === EMPTY_PARAGRAPH || c === EMPTY_DOC ? 'null' : c;
-  };
-  return norm(a) === norm(b);
+  return normalized(a) === normalized(b);
 }
 
 export const DESCRIPTION_SAVE_DELAY_MS = 1_000;

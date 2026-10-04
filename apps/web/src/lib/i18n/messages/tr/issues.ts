@@ -413,6 +413,7 @@ export default {
       unknownUser: 'Bilinmiyor',
       customFields: 'Özel alanlar',
       startAfterDue: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
+      noStartDate: 'Başlangıç tarihi yok',
     },
     moveTeam: {
       title: '{identifier} konusu {team} ekibine taşınsın mı?',

@@ -410,6 +410,7 @@ export default {
       unknownUser: 'Unknown',
       customFields: 'Custom fields',
       startAfterDue: 'The start date cannot be after the due date.',
+      noStartDate: 'No start date',
     },
     moveTeam: {
       title: 'Move {identifier} to {team}?',

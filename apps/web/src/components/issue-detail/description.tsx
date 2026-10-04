@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Check, CloudOff, Loader2 } from 'lucide-react';
-import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { RichTextDoc, RichTextNode } from '@nexus/shared';
 import { RichTextEditor, RichTextView } from '@/components/editor';
 import { Button } from '@/components/ui/button';
@@ -75,6 +75,7 @@ export function IssueDescription({
       ),
   );
   const snap = useSyncExternalStore(autosave.subscribe, autosave.getSnapshot, autosave.getSnapshot);
+  const editing = useRef(false);
 
   // Server copy changed (realtime refresh, other edits): keep the autosave base in sync.
   useEffect(() => {
@@ -126,7 +127,15 @@ export function IssueDescription({
         </div>
       ) : null}
       {canEdit ? (
-        <div className="rounded-md px-1 -mx-1 focus-within:ring-2 focus-within:ring-accent/40">
+        <div
+          className="rounded-md px-1 -mx-1 focus-within:ring-2 focus-within:ring-accent/40"
+          onFocus={() => {
+            editing.current = true;
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) editing.current = false;
+          }}
+        >
           <RichTextEditor
             // A reload replaces the text even while the editor has focus.
             key={snap.resetSignal}
@@ -135,7 +144,10 @@ export function IssueDescription({
             value={content}
             ariaLabel={t('issues.detail.description.label')}
             placeholder={t('issues.detail.description.placeholder')}
-            onChange={(doc) => autosave.change(doc)}
+            // Programmatic transactions (initial normalization, remote content) are not edits.
+            onChange={(doc) => {
+              if (editing.current) autosave.change(doc);
+            }}
             onBlur={() => void autosave.flush()}
             contentClassName="min-h-[6rem] py-1 text-sm"
           />
