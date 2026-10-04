@@ -7,7 +7,7 @@ import { webhooksConsumer } from '../modules/webhooks/consumer';
 
 /**
  * Outbox consumers. The dispatcher hands every outbox event to each consumer as its own job
- * (job id = `<consumer>:<eventId>`), so consumers fail and retry independently.
+ * (job id = `<consumer>-<eventId>`; BullMQ rejects ':' in custom ids), so consumers fail and retry independently.
  * Every consumer MUST be idempotent: the same event can be delivered more than once.
  */
 export interface OutboxConsumer {

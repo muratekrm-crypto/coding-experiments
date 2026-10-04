@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@nexus/db';
 import { inTransaction } from '../../src/context';
+import { OUTBOX_CONSUMERS } from '../../src/jobs/consumers';
 import { processJob } from '../../src/jobs/process';
 import type { JobPayloads } from '../../src/jobs/queues';
 import { REDACTED } from '../../src/lib/redact';
@@ -80,16 +81,6 @@ describe('processJob', () => {
   });
 
   it('unrecoverable errors are dead-lettered on the first attempt', async () => {
-    const jobId = `unrecoverable-${crypto.randomUUID()}`;
-    await expect(
-      processJob(
-        t.ctx,
-        'webhooks:deliver',
-        { deliveryId: crypto.randomUUID() },
-        { id: jobId, attemptsMade: 0, maxAttempts: 5 },
-      ),
-    ).rejects.toThrow(/no registered processor/);
-    expect(await failuresFor(jobId)).toHaveLength(1);
     const badTask = `bad-task-${crypto.randomUUID()}`;
     await expect(
       processJob(
@@ -100,6 +91,19 @@ describe('processJob', () => {
       ),
     ).rejects.toThrow(/Unknown maintenance task/);
     expect(await failuresFor(badTask)).toHaveLength(1);
+  });
+
+  it('webhook delivery jobs delegate to the webhooks module', async () => {
+    const jobId = `deliver-${crypto.randomUUID()}`;
+    expect(
+      await processJob(
+        t.ctx,
+        'webhooks:deliver',
+        { deliveryId: crypto.randomUUID() },
+        { id: jobId, attemptsMade: 0, maxAttempts: 5 },
+      ),
+    ).toEqual({ outcome: 'skipped', reason: 'not_found' });
+    expect(await failuresFor(jobId)).toHaveLength(0);
   });
 
   it('consumer jobs skip events that no longer exist', async () => {
@@ -119,14 +123,20 @@ describe('processJob', () => {
       issue.id,
     );
     const before = t.queues.jobs.length;
-    expect(await processJob(t.ctx, 'events:fanout', { eventId })).toEqual({ jobs: 1 });
-    expect(t.queues.jobs.slice(before)).toEqual([
-      {
-        key: 'notifications:event',
+    const accepting = OUTBOX_CONSUMERS.filter((c) => c.accepts({ type: 'issue.created' }));
+    expect(accepting.map((c) => c.name)).toEqual(
+      expect.arrayContaining(['notifications', 'webhooks', 'integrations']),
+    );
+    expect(await processJob(t.ctx, 'events:fanout', { eventId })).toEqual({
+      jobs: accepting.length,
+    });
+    expect(t.queues.jobs.slice(before)).toEqual(
+      accepting.map((c) => ({
+        key: `${c.name}:event`,
         data: { eventId },
-        opts: { jobId: `notifications-${eventId}` },
-      },
-    ]);
+        opts: { jobId: `${c.name}-${eventId}` },
+      })),
+    );
     const [row] = await t.ctx.db
       .select()
       .from(schema.outboxEvents)

@@ -5,6 +5,7 @@ import { redact, redactString } from '../lib/redact';
 import { OUTBOX_CONSUMERS, type OutboxConsumer } from './consumers';
 import { fanoutEvent, loadOutboxEvent } from './dispatcher';
 import { MAINTENANCE_HANDLERS } from './maintenance';
+import { deliverWebhook } from '../modules/webhooks/delivery';
 import { MAINTENANCE_TASKS, splitJobKey, type JobKey, type JobPayloads } from './queues';
 
 /**
@@ -44,9 +45,8 @@ function consumerJob(name: OutboxConsumer['name']): JobHandler<`${typeof name}:e
 const KNOWN_TASKS: ReadonlySet<string> = new Set(MAINTENANCE_TASKS);
 
 /**
- * Handler per job key. Integration point: 'webhooks:deliver' is processed by the webhooks
- * module's delivery function — wire it here (e.g. `deliverWebhook(ctx, d.deliveryId, { manual })`)
- * when that module lands; until then such jobs fail permanently into the dead-letter table.
+ * Handler per job key. 'webhooks:deliver' delegates to the webhooks module, which never throws
+ * on HTTP failure: it records the attempt and schedules its own delayed retry job.
  */
 export const JOB_HANDLERS: { [K in JobKey]: JobHandler<K> } = {
   'events:fanout': async (ctx, data) => ({ jobs: await fanoutEvent(ctx, data.eventId) }),
@@ -55,9 +55,8 @@ export const JOB_HANDLERS: { [K in JobKey]: JobHandler<K> } = {
   'automations:event': consumerJob('automations'),
   'integrations:event': consumerJob('integrations'),
   'email:send': async (ctx, data) => ({ result: await ctx.email.deliver(data.emailId) }),
-  'webhooks:deliver': async () => {
-    throw new UnrecoverableError('webhooks:deliver has no registered processor');
-  },
+  'webhooks:deliver': async (ctx, data) =>
+    deliverWebhook(ctx, data.deliveryId, { manual: data.manual ?? false }),
   'maintenance:task': async (ctx, data) => {
     if (!KNOWN_TASKS.has(data.task))
       throw new UnrecoverableError(`Unknown maintenance task ${String(data.task)}`);

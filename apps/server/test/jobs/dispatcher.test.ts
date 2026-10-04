@@ -2,7 +2,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { schema } from '@nexus/db';
 import type { AppContext } from '../../src/context';
-import type { OutboxConsumer } from '../../src/jobs/consumers';
+import { OUTBOX_CONSUMERS, type OutboxConsumer } from '../../src/jobs/consumers';
 import { dispatchOnce, consumerJobId } from '../../src/jobs/dispatcher';
 import { RecordingQueueClient, type QueueClient } from '../../src/jobs/queues';
 import { createTestApp, type TestApp } from '../helpers/app';
@@ -167,9 +167,10 @@ describe('outbox dispatcher', () => {
     const ctx = withQueues(bull.client);
     await drain(ctx, [everything]);
     const e = await issueEvent();
-    // Default consumer list: in this module only the notifications consumer accepts issue events.
+    // Default consumer list: one job per consumer that accepts issue events.
+    const accepting = OUTBOX_CONSUMERS.filter((c) => c.accepts({ type: 'issue.created' })).length;
     const first = await dispatchOnce(ctx);
-    expect(first).toMatchObject({ dispatched: 1, jobs: 1 });
+    expect(first).toMatchObject({ dispatched: 1, jobs: accepting });
     const job = await bull.queue('notifications').getJob(`notifications-${e}`);
     expect(job?.name).toBe('event');
     expect(job?.data).toEqual({ eventId: e });
@@ -180,7 +181,7 @@ describe('outbox dispatcher', () => {
       .update(schema.outboxEvents)
       .set({ dispatchedAt: null })
       .where(eq(schema.outboxEvents.id, e));
-    expect(await dispatchOnce(ctx)).toMatchObject({ dispatched: 1, jobs: 1 });
+    expect(await dispatchOnce(ctx)).toMatchObject({ dispatched: 1, jobs: accepting });
     expect(await bull.queue('notifications').getJobCounts()).toEqual(countsBefore);
   });
 });
