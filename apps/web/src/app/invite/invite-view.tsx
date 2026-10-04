@@ -2,6 +2,7 @@
 
 import type { InvitationPreview } from '@nexus/shared/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthCard } from '@/components/auth/auth-card';
@@ -19,16 +20,20 @@ export function InviteView() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
+  // Once accepted, the token is consumed: never re-request the preview (it would answer 410).
+  const [accepted, setAccepted] = useState(false);
   const preview = useQuery({
     queryKey: ['invite-preview', token, user?.id ?? null],
     queryFn: () => http.post<{ data: InvitationPreview }>('/api/v1/invitations/preview', { token }),
-    enabled: token.length > 0 && !isLoading,
+    enabled: token.length > 0 && !isLoading && !accepted,
+    staleTime: Infinity,
     retry: false,
   });
   const accept = useMutation({
     mutationFn: () =>
       http.post<{ data: { slug: string } }>('/api/v1/invitations/accept', { token }),
     onSuccess: async (res) => {
+      setAccepted(true);
       await queryClient.invalidateQueries({ queryKey: meQueryKey });
       rememberOrg(res.data.slug);
       router.replace(`/${res.data.slug}`);
