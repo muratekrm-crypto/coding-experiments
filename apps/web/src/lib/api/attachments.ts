@@ -1,6 +1,6 @@
 import { LIMITS } from '@nexus/shared';
 import { attachmentsContract } from '@nexus/shared/contracts';
-import { http, orgPath, refreshSession } from './client';
+import { buildQuery, http, orgPath, refreshSession } from './client';
 
 /**
  * Attachments API: uploads with progress + cancel (XMLHttpRequest — fetch has no upload
@@ -133,16 +133,25 @@ function errorMessage(body: string): string | null {
 
 /**
  * Upload one file as a pending attachment (linked later by id, e.g. `attachmentIds` of a chat
- * message). Retries once after a session refresh (401) or a rotated CSRF cookie.
+ * message), or linked to `target` directly. Retries once after a session refresh (401) or a
+ * rotated CSRF cookie.
  */
 export async function uploadAttachment(
   orgId: string,
   file: File,
-  options: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {},
+  options: {
+    onProgress?: (fraction: number) => void;
+    signal?: AbortSignal;
+    /** Link the upload to an issue or document right away (instead of a pending upload). */
+    target?: { type: 'issue' | 'document'; id: string };
+  } = {},
 ): Promise<Attachment> {
   const pre = precheckFile(file);
   if (pre) throw new UploadError(pre, pre);
-  const url = orgPath(orgId, 'attachments');
+  const target = options.target;
+  const url =
+    orgPath(orgId, 'attachments') +
+    (target ? buildQuery({ targetType: target.type, targetId: target.id }) : '');
   const onProgress = options.onProgress ?? (() => undefined);
   let result = await send(url, file, await csrf(), onProgress, options.signal);
   if (result.status === 401 && (await refreshSession())) {
