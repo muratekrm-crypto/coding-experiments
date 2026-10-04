@@ -2,7 +2,7 @@
   "name": "nexus",
   "version": "0.1.0",
   "private": true,
-  "description": "NEXUS — multi-tenant collaborative work platform",
+  "description": "NEXUS \u2014 multi-tenant collaborative work platform",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.12.0"
@@ -31,7 +31,8 @@
     "check:unused": "knip",
     "check:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.base.json apps/server/src packages/shared/src packages/db/src apps/web/src",
     "check:duplicates": "jscpd apps/server/src apps/web/src packages/shared/src packages/db/src",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "docs:authz": "tsx scripts/generate-authz-doc.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -50,6 +51,7 @@
     "prettier": "^3.9.9",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.71.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "tsx": "^4.23.15"
   }
 }
