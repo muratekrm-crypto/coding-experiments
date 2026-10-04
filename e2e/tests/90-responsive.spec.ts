@@ -180,4 +180,23 @@ test.describe('responsive layout', () => {
       }
     });
   }
+
+  test('dark theme: every page passes axe (contrast of the dark palette)', async ({ browser }) => {
+    const dark = await (await browser.newContext({ colorScheme: 'dark' })).newPage();
+    try {
+      await dark.context().addCookies(await page.context().cookies());
+      await dark.setViewportSize({ width: 1440, height: 900 });
+      for (const [, url] of pages(s)) {
+        await dark.goto(url);
+        await expect(dark.getByRole('heading', { level: 1 }).first()).toBeVisible({
+          timeout: 30_000,
+        });
+        await expect(dark.locator('html')).toHaveClass(/\bdark\b/);
+        await dark.waitForLoadState('networkidle').catch(() => undefined);
+        await expectAccessible(dark);
+      }
+    } finally {
+      await dark.context().close();
+    }
+  });
 });
