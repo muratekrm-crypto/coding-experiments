@@ -1,5 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContextOptions,
+  type Page,
+} from '@playwright/test';
 
 export const API = `http://localhost:${process.env.E2E_API_PORT ?? 4100}`;
 export const PASSWORD = 'correct horse battery staple 42';
@@ -159,9 +165,10 @@ export async function acceptInvite(
   slug: string,
   email: string,
   name: string,
+  contextOptions: BrowserContextOptions = {},
 ): Promise<Page> {
   const mail = await latestEmail(request, email, 'invitation');
-  const context = await browser.newContext();
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   await page.goto(linkFrom(mail.text, '/invite'));
   await page.getByRole('link', { name: 'Create account' }).click();
