@@ -28,6 +28,7 @@ import {
   useContext,
   useId,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -141,6 +142,18 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
   const [pendingDelete, setPendingDelete] = useState(false);
   const [lastBulk, setLastBulk] = useState<BulkReport | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  // Dialogs opened by shortcut/menu have no Radix trigger: restore focus ourselves.
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const remember = () => {
+    const el = document.activeElement;
+    returnFocus.current = el instanceof HTMLElement && el !== document.body ? el : null;
+  };
+  const restoreFocus = useCallback(() => {
+    const el = returnFocus.current;
+    requestAnimationFrame(() => {
+      if (el?.isConnected) el.focus();
+    });
+  }, []);
 
   const report = useCallback(
     (issues: readonly IssueSummary[], result: BulkResult) => {
@@ -159,9 +172,14 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
   const controller = useMemo<Controller>(
     () => ({
       openPicker: (kind, issues) => {
-        if (issues.length) setPicker({ kind, issues: [...issues] });
+        if (!issues.length) return;
+        remember();
+        setPicker({ kind, issues: [...issues] });
       },
-      confirmDelete: (issue) => setDeleting(issue),
+      confirmDelete: (issue) => {
+        remember();
+        setDeleting(issue);
+      },
       bulk: (issues, patchFor) =>
         mutations
           .bulk(issues, patchFor)
@@ -180,13 +198,20 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
         <IssuePickerDialog
           kind={picker.kind}
           issues={picker.issues}
-          onClose={() => setPicker(null)}
+          onClose={() => {
+            setPicker(null);
+            restoreFocus();
+          }}
           onBulkResult={report}
         />
       ) : null}
       <ConfirmDialog
         open={deleting !== null}
-        onOpenChange={(o) => !o && setDeleting(null)}
+        onOpenChange={(o) => {
+          if (o) return;
+          setDeleting(null);
+          restoreFocus();
+        }}
         title={t('issues.actions.deleteTitle', { identifier: deleting?.identifier ?? '' })}
         body={t('issues.actions.deleteBody')}
         confirmLabel={t('issues.actions.deleteConfirm')}
@@ -337,7 +362,8 @@ function PickerBody({
         onSelect: (v) => {
           if (single) {
             const s = resolveStatusChoice(v, status.byTeam.get(single.team.id) ?? []);
-            if (s && s.id !== single.state.id) void m.update(single, { stateId: s.id }).catch(() => undefined);
+            if (s && s.id !== single.state.id)
+              void m.update(single, { stateId: s.id }).catch(() => undefined);
             return;
           }
           applyBulk((teamId) => {
@@ -373,12 +399,15 @@ function PickerBody({
     }
     case 'labels': {
       const counts = new Map<string, number>();
-      for (const i of issues) for (const l of i.labels) counts.set(l.id, (counts.get(l.id) ?? 0) + 1);
+      for (const i of issues)
+        for (const l of i.labels) counts.set(l.id, (counts.get(l.id) ?? 0) + 1);
       const options = labels.options.map((o) => {
         const n = counts.get(o.value) ?? 0;
         return { ...o, mixed: n > 0 && n < issues.length };
       });
-      const selected = options.filter((o) => counts.get(o.value) === issues.length).map((o) => o.value);
+      const selected = options
+        .filter((o) => counts.get(o.value) === issues.length)
+        .map((o) => o.value);
       return list({
         options,
         multiple: true,
@@ -440,7 +469,10 @@ function PickerBody({
               .update(issue, { teamId: v })
               .then((updated) =>
                 toast.success(
-                  t('issues.actions.movedToTeam', { identifier: updated.identifier, team: team.name }),
+                  t('issues.actions.movedToTeam', {
+                    identifier: updated.identifier,
+                    team: team.name,
+                  }),
                 ),
               )
               .catch(() => undefined);
@@ -456,13 +488,21 @@ function PickerBody({
         onSelect: (v) => {
           const parent = search.issues.find((i) => i.id === v);
           if (!parent) return;
-          const summary = { id: parent.id, identifier: parent.identifier, title: parent.title, state: parent.state };
+          const summary = {
+            id: parent.id,
+            identifier: parent.identifier,
+            title: parent.title,
+            state: parent.state,
+          };
           for (const issue of issues) {
             void m
               .update(issue, { parentId: parent.id }, { parent: summary })
               .then(() =>
                 toast.success(
-                  t('issues.actions.parentSet', { identifier: issue.identifier, parent: parent.identifier }),
+                  t('issues.actions.parentSet', {
+                    identifier: issue.identifier,
+                    parent: parent.identifier,
+                  }),
                 ),
               )
               .catch(() => undefined);
@@ -470,7 +510,13 @@ function PickerBody({
         },
       });
     case 'dueDate':
-      return <DueDateForm issues={issues} onDone={onDone} onApply={(d) => applyEach(() => ({ dueDate: d }))} />;
+      return (
+        <DueDateForm
+          issues={issues}
+          onDone={onDone}
+          onApply={(d) => applyEach(() => ({ dueDate: d }))}
+        />
+      );
   }
 }
 
@@ -500,7 +546,13 @@ function DueDateForm({
       <label htmlFor={id} className="text-sm font-medium">
         {t('issues.fields.dueDate')}
       </label>
-      <Input id={id} type="date" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
+      <Input
+        id={id}
+        type="date"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        autoFocus
+      />
       <div className="flex justify-end gap-2">
         <Button
           variant="ghost"
@@ -552,18 +604,74 @@ function useIssueMenuItems(issue: IssueSummary) {
 
   type Entry =
     | { sep: true; key: string }
-    | { sep?: false; key: string; label: string; icon: ReactNode; run: () => void; danger?: boolean; hidden?: boolean; disabled?: boolean };
+    | {
+        sep?: false;
+        key: string;
+        label: string;
+        icon: ReactNode;
+        run: () => void;
+        danger?: boolean;
+        hidden?: boolean;
+        disabled?: boolean;
+      };
   const icon = (I: ComponentType<{ className?: string }>) => <I className="h-3.5 w-3.5" />;
   const entries: Entry[] = [
-    { key: 'open', label: t('issues.actions.open'), icon: icon(ExternalLink), run: () => router.push(href) },
+    {
+      key: 'open',
+      label: t('issues.actions.open'),
+      icon: icon(ExternalLink),
+      run: () => router.push(href),
+    },
     { sep: true, key: 's1' },
-    { key: 'status', label: t('issues.actions.status'), icon: icon(CircleDot), run: () => controller.openPicker('status', [issue]), disabled: !permissions.canUpdate },
-    { key: 'assignee', label: t('issues.actions.assignee'), icon: icon(UserRound), run: () => controller.openPicker('assignee', [issue]), disabled: !permissions.canUpdate },
-    { key: 'priority', label: t('issues.actions.priority'), icon: icon(SignalHigh), run: () => controller.openPicker('priority', [issue]), disabled: !permissions.canUpdate },
-    { key: 'labels', label: t('issues.actions.labels'), icon: icon(Tag), run: () => controller.openPicker('labels', [issue]), disabled: !permissions.canUpdate },
-    { key: 'project', label: t('issues.actions.project'), icon: icon(FolderKanban), run: () => controller.openPicker('project', [issue]), disabled: !permissions.canUpdate },
-    { key: 'estimate', label: t('issues.actions.estimate'), icon: icon(Triangle), run: () => controller.openPicker('estimate', [issue]), disabled: !permissions.canUpdate },
-    { key: 'due', label: t('issues.actions.dueDate'), icon: icon(CalendarDays), run: () => controller.openPicker('dueDate', [issue]), disabled: !permissions.canUpdate },
+    {
+      key: 'status',
+      label: t('issues.actions.status'),
+      icon: icon(CircleDot),
+      run: () => controller.openPicker('status', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'assignee',
+      label: t('issues.actions.assignee'),
+      icon: icon(UserRound),
+      run: () => controller.openPicker('assignee', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'priority',
+      label: t('issues.actions.priority'),
+      icon: icon(SignalHigh),
+      run: () => controller.openPicker('priority', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'labels',
+      label: t('issues.actions.labels'),
+      icon: icon(Tag),
+      run: () => controller.openPicker('labels', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'project',
+      label: t('issues.actions.project'),
+      icon: icon(FolderKanban),
+      run: () => controller.openPicker('project', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'estimate',
+      label: t('issues.actions.estimate'),
+      icon: icon(Triangle),
+      run: () => controller.openPicker('estimate', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'due',
+      label: t('issues.actions.dueDate'),
+      icon: icon(CalendarDays),
+      run: () => controller.openPicker('dueDate', [issue]),
+      disabled: !permissions.canUpdate,
+    },
     { sep: true, key: 's2' },
     {
       key: 'duplicate',
@@ -583,8 +691,20 @@ function useIssueMenuItems(issue: IssueSummary) {
           )
           .catch(() => undefined),
     },
-    { key: 'team', label: t('issues.actions.moveToTeam'), icon: icon(Users), run: () => controller.openPicker('team', [issue]), disabled: !permissions.canUpdate },
-    { key: 'parent', label: t('issues.actions.setParent'), icon: icon(GitBranch), run: () => controller.openPicker('parent', [issue]), disabled: !permissions.canUpdate },
+    {
+      key: 'team',
+      label: t('issues.actions.moveToTeam'),
+      icon: icon(Users),
+      run: () => controller.openPicker('team', [issue]),
+      disabled: !permissions.canUpdate,
+    },
+    {
+      key: 'parent',
+      label: t('issues.actions.setParent'),
+      icon: icon(GitBranch),
+      run: () => controller.openPicker('parent', [issue]),
+      disabled: !permissions.canUpdate,
+    },
     {
       key: 'unparent',
       label: t('issues.actions.removeParent'),
@@ -594,12 +714,25 @@ function useIssueMenuItems(issue: IssueSummary) {
       run: () =>
         void m
           .update(issue, { parentId: null })
-          .then(() => toast.success(t('issues.actions.parentRemoved', { identifier: issue.identifier })))
+          .then(() =>
+            toast.success(t('issues.actions.parentRemoved', { identifier: issue.identifier })),
+          )
           .catch(() => undefined),
     },
     { sep: true, key: 's3' },
-    { key: 'link', label: t('issues.actions.copyLink'), icon: icon(Link2), run: () => copy(window.location.origin + href, t('issues.actions.linkCopied')) },
-    { key: 'id', label: t('issues.actions.copyId'), icon: icon(Copy), run: () => copy(issue.identifier, t('issues.actions.idCopied', { identifier: issue.identifier })) },
+    {
+      key: 'link',
+      label: t('issues.actions.copyLink'),
+      icon: icon(Link2),
+      run: () => copy(window.location.origin + href, t('issues.actions.linkCopied')),
+    },
+    {
+      key: 'id',
+      label: t('issues.actions.copyId'),
+      icon: icon(Copy),
+      run: () =>
+        copy(issue.identifier, t('issues.actions.idCopied', { identifier: issue.identifier })),
+    },
     { sep: true, key: 's4' },
     issue.archivedAt
       ? {
@@ -610,7 +743,9 @@ function useIssueMenuItems(issue: IssueSummary) {
           run: () =>
             void m
               .setArchived(issue, false)
-              .then(() => toast.success(t('issues.actions.restored', { identifier: issue.identifier })))
+              .then(() =>
+                toast.success(t('issues.actions.restored', { identifier: issue.identifier })),
+              )
               .catch(() => undefined),
         }
       : {
@@ -672,7 +807,13 @@ function MenuItems({ issue, kit }: { issue: IssueSummary; kit: MenuKit }) {
 const contentClass = 'z-50 min-w-52 rounded-lg border border-border bg-surface p-1 shadow-card';
 
 /** "…" button with the issue's actions. */
-export function IssueActionsMenu({ issue, className }: { issue: IssueSummary; className?: string }) {
+export function IssueActionsMenu({
+  issue,
+  className,
+}: {
+  issue: IssueSummary;
+  className?: string;
+}) {
   const t = useT();
   return (
     <DM.Root>
@@ -696,7 +837,13 @@ export function IssueActionsMenu({ issue, className }: { issue: IssueSummary; cl
 }
 
 /** Right-click (or the Menu key / Shift+F10) on `children` opens the issue's actions. */
-export function IssueContextMenu({ issue, children }: { issue: IssueSummary; children: ReactNode }) {
+export function IssueContextMenu({
+  issue,
+  children,
+}: {
+  issue: IssueSummary;
+  children: ReactNode;
+}) {
   return (
     <CM.Root>
       <CM.Trigger asChild>{children}</CM.Trigger>

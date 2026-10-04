@@ -275,7 +275,11 @@ export function matchesFilters(
   if (f.stateTypes?.length && !f.stateTypes.includes(issue.state.type)) return false;
   if (f.assigneeId) {
     const a = issue.assignee?.id ?? null;
-    if (f.assigneeId === 'none' ? a !== null : a !== (f.assigneeId === 'me' ? ctx.userId : f.assigneeId))
+    if (
+      f.assigneeId === 'none'
+        ? a !== null
+        : a !== (f.assigneeId === 'me' ? ctx.userId : f.assigneeId)
+    )
       return false;
   }
   if (f.creatorId) {

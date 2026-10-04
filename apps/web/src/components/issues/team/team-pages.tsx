@@ -70,7 +70,12 @@ export function TeamProjects() {
       </div>
     );
   if (list.length === 0)
-    return <EmptyState icon={<FolderKanban className="h-8 w-8" />} title={t('issues.team.projectsEmpty')} />;
+    return (
+      <EmptyState
+        icon={<FolderKanban className="h-8 w-8" />}
+        title={t('issues.team.projectsEmpty')}
+      />
+    );
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:px-6">
       <h2 className="sr-only">{t('issues.team.projects')}</h2>
@@ -82,10 +87,23 @@ export function TeamProjects() {
               className="flex flex-wrap items-center gap-3 px-3 py-2.5 hover:bg-surface-hover sm:px-4"
             >
               <span aria-hidden="true" className="inline-flex w-5 justify-center">
-                {p.icon ?? <FolderKanban className="h-4 w-4" style={p.color ? { color: p.color } : undefined} />}
+                {p.icon ?? (
+                  <FolderKanban
+                    className="h-4 w-4"
+                    style={p.color ? { color: p.color } : undefined}
+                  />
+                )}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
-              <Badge tone={p.status === 'started' ? 'accent' : p.status === 'completed' ? 'success' : 'neutral'}>
+              <Badge
+                tone={
+                  p.status === 'started'
+                    ? 'accent'
+                    : p.status === 'completed'
+                      ? 'success'
+                      : 'neutral'
+                }
+              >
                 {t(`issues.team.projectStatus.${p.status}`)}
               </Badge>
               <span className="w-28 text-right text-xs tabular-nums text-fg-muted">

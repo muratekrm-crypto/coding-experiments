@@ -2,7 +2,12 @@
 
 import { FolderKanban, Milestone as MilestoneIcon, Triangle, Users } from 'lucide-react';
 import { useMemo } from 'react';
-import type { labelsContract, Member, projectsContract, teamsContract } from '@nexus/shared/contracts';
+import type {
+  labelsContract,
+  Member,
+  projectsContract,
+  teamsContract,
+} from '@nexus/shared/contracts';
 import { useLabels, useMembers, useProjectOptions, useTeams } from '@/lib/api/org-data';
 import { useMilestones, useTeamsStates } from '@/lib/api/issues';
 import { useAuth } from '@/lib/auth/auth-provider';
@@ -95,12 +100,17 @@ export function useLabelOptions(teamIds: readonly string[]) {
       (l) => !l.archivedAt && (l.teamId === null || ids.has(l.teamId)),
     );
     const options: PickerOption[] = usable
-      .sort((a, b) => Number(a.teamId !== null) - Number(b.teamId !== null) || a.name.localeCompare(b.name))
+      .sort(
+        (a, b) =>
+          Number(a.teamId !== null) - Number(b.teamId !== null) || a.name.localeCompare(b.name),
+      )
       .map((l) => ({
         value: l.id,
         label: l.name,
         group: l.teamId ? (teamName.get(l.teamId) ?? undefined) : undefined,
-        icon: <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />,
+        icon: (
+          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: l.color }} />
+        ),
       }));
     const byId = new Map<string, labelsContract.Label>(usable.map((l) => [l.id, l]));
     return { options, byId, isLoading: labels.isLoading };
@@ -139,7 +149,11 @@ export function useMilestoneOptions(projectId: string | null | undefined) {
   return useMemo(() => {
     const list = milestones.data ?? [];
     const options: PickerOption[] = [
-      { value: NONE, label: t('issues.none.milestone'), icon: <MilestoneIcon className="h-3.5 w-3.5 text-fg-subtle" /> },
+      {
+        value: NONE,
+        label: t('issues.none.milestone'),
+        icon: <MilestoneIcon className="h-3.5 w-3.5 text-fg-subtle" />,
+      },
       ...list.map((m) => ({
         value: m.id,
         label: m.name,
@@ -157,7 +171,11 @@ export function useEstimateOptions(): PickerOption[] {
   const t = useT();
   return useMemo(
     () => [
-      { value: NONE, label: t('issues.none.estimate'), icon: <Triangle className="h-3.5 w-3.5 text-fg-subtle" /> },
+      {
+        value: NONE,
+        label: t('issues.none.estimate'),
+        icon: <Triangle className="h-3.5 w-3.5 text-fg-subtle" />,
+      },
       ...ESTIMATE_PRESETS.map((n) => ({
         value: String(n),
         label: t('issues.estimatePoints', { count: n }),
@@ -189,7 +207,10 @@ export function useTeamPickerOptions() {
   return useMemo(() => {
     const list = (teams.data ?? []).filter((t) => !t.archivedAt);
     const options: PickerOption[] = list
-      .sort((a, b) => Number(b.myRole !== null) - Number(a.myRole !== null) || a.name.localeCompare(b.name))
+      .sort(
+        (a, b) =>
+          Number(b.myRole !== null) - Number(a.myRole !== null) || a.name.localeCompare(b.name),
+      )
       .map((team) => ({
         value: team.id,
         label: team.name,

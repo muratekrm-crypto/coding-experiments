@@ -260,7 +260,11 @@ export function keyboardStep(layout: BoardLayout, move: KeyboardMove, key: MoveK
 }
 
 /** Roving focus between cards when nothing is picked up. */
-export function focusStep(layout: BoardLayout, from: CardPosition, key: MoveKey): CardPosition | null {
+export function focusStep(
+  layout: BoardLayout,
+  from: CardPosition,
+  key: MoveKey,
+): CardPosition | null {
   const lane = layout.lanes.find((l) => l.id === from.laneId);
   if (!lane) return null;
   const cols = layout.columns.map((c) => c.id);

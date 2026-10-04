@@ -115,7 +115,10 @@ export const IssueRow = memo(function IssueRow({
             value={issue.priority}
             disabled={!canUpdate}
             triggerTabIndex={tab}
-            onChange={(p) => p !== issue.priority && void mutations.update(issue, { priority: p }).catch(() => undefined)}
+            onChange={(p) =>
+              p !== issue.priority &&
+              void mutations.update(issue, { priority: p }).catch(() => undefined)
+            }
           />
         ) : null}
         {has(columns, 'identifier') ? (
@@ -128,7 +131,10 @@ export const IssueRow = memo(function IssueRow({
             value={issue.state.id}
             disabled={!canUpdate}
             triggerTabIndex={tab}
-            onChange={(s) => s.id !== issue.state.id && void mutations.update(issue, { stateId: s.id }).catch(() => undefined)}
+            onChange={(s) =>
+              s.id !== issue.state.id &&
+              void mutations.update(issue, { stateId: s.id }).catch(() => undefined)
+            }
           />
         ) : null}
         <Link
@@ -165,7 +171,9 @@ export const IssueRow = memo(function IssueRow({
           </span>
         ) : null}
         {has(columns, 'team') ? (
-          <span className="hidden shrink-0 font-mono text-xs text-fg-muted md:inline">{issue.team.key}</span>
+          <span className="hidden shrink-0 font-mono text-xs text-fg-muted md:inline">
+            {issue.team.key}
+          </span>
         ) : null}
         {has(columns, 'estimate') && issue.estimate !== null ? (
           <span
@@ -173,7 +181,10 @@ export const IssueRow = memo(function IssueRow({
             title={t('issues.fields.estimate')}
           >
             {issue.estimate}
-            <span className="sr-only"> {t('issues.estimatePoints', { count: issue.estimate })}</span>
+            <span className="sr-only">
+              {' '}
+              {t('issues.estimatePoints', { count: issue.estimate })}
+            </span>
           </span>
         ) : null}
         {has(columns, 'startDate') && issue.startDate ? (
@@ -193,10 +204,14 @@ export const IssueRow = memo(function IssueRow({
           </span>
         ) : null}
         {has(columns, 'createdAt') ? (
-          <span className="hidden shrink-0 text-xs text-fg-muted xl:inline">{formatRelative(issue.createdAt)}</span>
+          <span className="hidden shrink-0 text-xs text-fg-muted xl:inline">
+            {formatRelative(issue.createdAt)}
+          </span>
         ) : null}
         {has(columns, 'updatedAt') ? (
-          <span className="hidden shrink-0 text-xs text-fg-muted xl:inline">{formatRelative(issue.updatedAt)}</span>
+          <span className="hidden shrink-0 text-xs text-fg-muted xl:inline">
+            {formatRelative(issue.updatedAt)}
+          </span>
         ) : null}
         {has(columns, 'creator') ? (
           <span className="hidden shrink-0 xl:inline-flex">

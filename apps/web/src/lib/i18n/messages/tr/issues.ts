@@ -346,9 +346,14 @@ export default {
     assignee: 'Atanan',
     anyone: 'Herkes',
     gridLabel: 'Bitiş tarihine göre konular, {range}',
-    dayLabel: { zero: '{date}, konu yok', one: '{date}, {count} konu', other: '{date}, {count} konu' },
+    dayLabel: {
+      zero: '{date}, konu yok',
+      one: '{date}, {count} konu',
+      other: '{date}, {count} konu',
+    },
     more: '+{count} daha',
-    truncated: 'Bu aralıkta çok fazla konu var; bazıları gösterilmiyor. Ekibe veya atanana göre filtreleyin.',
+    truncated:
+      'Bu aralıkta çok fazla konu var; bazıları gösterilmiyor. Ekibe veya atanana göre filtreleyin.',
     loadError: 'Takvim yüklenemedi.',
     rescheduled: '{identifier} artık {date} tarihinde bitiyor',
     instructions:

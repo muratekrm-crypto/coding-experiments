@@ -82,7 +82,8 @@ export function FilterBar({ filters, onChange, teamId, locked = [], stateTypes }
     return () => clearTimeout(timer);
   }, [q, filters, onChange]);
 
-  const set = (patch: Partial<IssueFilterValues>) => onChange(normalizeFilters({ ...filters, ...patch }));
+  const set = (patch: Partial<IssueFilterValues>) =>
+    onChange(normalizeFilters({ ...filters, ...patch }));
   const active = countActiveFilters(filters);
 
   return (
@@ -104,10 +105,20 @@ export function FilterBar({ filters, onChange, teamId, locked = [], stateTypes }
           className="h-8 pl-8"
         />
       </div>
-      <FilterMenu filters={filters} set={set} teamId={teamId} locked={locked} stateTypes={stateTypes} />
+      <FilterMenu
+        filters={filters}
+        set={set}
+        teamId={teamId}
+        locked={locked}
+        stateTypes={stateTypes}
+      />
       <FilterChips filters={filters} set={set} teamId={teamId} locked={locked} />
       {active > 0 ? (
-        <Button size="sm" variant="ghost" onClick={() => onChange(filters.q ? { q: filters.q } : {})}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => onChange(filters.q ? { q: filters.q } : {})}
+        >
           {t('issues.filters.clear')}
         </Button>
       ) : null}
@@ -140,11 +151,7 @@ function useCategoryOptions(teamId: string | null | undefined) {
     [assignees.options, t],
   );
   const peopleWithNone = useMemo(
-    () => [
-      people[0]!,
-      { ...assignees.options[0]!, value: 'none' },
-      ...people.slice(1),
-    ],
+    () => [people[0]!, { ...assignees.options[0]!, value: 'none' }, ...people.slice(1)],
     [people, assignees.options],
   );
   const projectOptions = useMemo(
@@ -233,9 +240,10 @@ function FilterMenu({
     } else setCategory(c);
   };
 
-  const statusOptions = stateTypes?.length && !teamId
-    ? opts.typeOptions.filter((o) => stateTypes.includes(o.value as WorkflowStateType))
-    : opts.status;
+  const statusOptions =
+    stateTypes?.length && !teamId
+      ? opts.typeOptions.filter((o) => stateTypes.includes(o.value as WorkflowStateType))
+      : opts.status;
 
   const body = () => {
     switch (category) {
@@ -334,12 +342,19 @@ function FilterMenu({
       }}
     >
       <P.Trigger asChild>
-        <Button size="sm" variant="outline" leftIcon={<ListFilter className="h-3.5 w-3.5" aria-hidden="true" />}>
+        <Button
+          size="sm"
+          variant="outline"
+          leftIcon={<ListFilter className="h-3.5 w-3.5" aria-hidden="true" />}
+        >
           {t('issues.filters.button')}
           {countActiveFilters(filters) > 0 ? (
             <span className="rounded bg-accent-soft px-1 text-xs text-accent">
               {countActiveFilters(filters)}
-              <span className="sr-only"> {t('issues.filters.active', { count: countActiveFilters(filters) })}</span>
+              <span className="sr-only">
+                {' '}
+                {t('issues.filters.active', { count: countActiveFilters(filters) })}
+              </span>
             </span>
           ) : null}
         </Button>
@@ -392,7 +407,13 @@ function DateFilter({
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <Input id={id} type="date" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+      <Input
+        id={id}
+        type="date"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        autoFocus
+      />
       <div className="flex justify-end gap-2">
         {value ? (
           <Button size="sm" variant="ghost" onClick={() => onApply(null)}>
@@ -428,38 +449,105 @@ function FilterChips({
     '…';
 
   const summarize = (values: string[]) =>
-    values.length > 1 ? t('issues.filters.andMore', { first: values[0]!, count: values.length - 1 }) : (values[0] ?? '');
+    values.length > 1
+      ? t('issues.filters.andMore', { first: values[0]!, count: values.length - 1 })
+      : (values[0] ?? '');
 
-  const chips: Array<{ key: FilterKey; name: string; value: string; clear: Partial<IssueFilterValues> }> = [];
+  const chips: Array<{
+    key: FilterKey;
+    name: string;
+    value: string;
+    clear: Partial<IssueFilterValues>;
+  }> = [];
   if (filters.stateIds?.length)
-    chips.push({ key: 'stateIds', name: t('issues.filters.status'), value: summarize(filters.stateIds.map((v) => opts.stateNames.get(v) ?? '…')), clear: { stateIds: undefined } });
+    chips.push({
+      key: 'stateIds',
+      name: t('issues.filters.status'),
+      value: summarize(filters.stateIds.map((v) => opts.stateNames.get(v) ?? '…')),
+      clear: { stateIds: undefined },
+    });
   if (filters.stateTypes?.length)
-    chips.push({ key: 'stateTypes', name: t('issues.filters.statusType'), value: summarize(filters.stateTypes.map((v) => t(`issues.stateTypes.${v}`))), clear: { stateTypes: undefined } });
+    chips.push({
+      key: 'stateTypes',
+      name: t('issues.filters.statusType'),
+      value: summarize(filters.stateTypes.map((v) => t(`issues.stateTypes.${v}`))),
+      clear: { stateTypes: undefined },
+    });
   if (filters.assigneeId)
-    chips.push({ key: 'assigneeId', name: t('issues.filters.assignee'), value: nameOf(opts.assignee, filters.assigneeId), clear: { assigneeId: undefined } });
+    chips.push({
+      key: 'assigneeId',
+      name: t('issues.filters.assignee'),
+      value: nameOf(opts.assignee, filters.assigneeId),
+      clear: { assigneeId: undefined },
+    });
   if (filters.creatorId)
-    chips.push({ key: 'creatorId', name: t('issues.filters.creator'), value: nameOf(opts.creator, filters.creatorId), clear: { creatorId: undefined } });
+    chips.push({
+      key: 'creatorId',
+      name: t('issues.filters.creator'),
+      value: nameOf(opts.creator, filters.creatorId),
+      clear: { creatorId: undefined },
+    });
   if (filters.priorities?.length)
-    chips.push({ key: 'priorities', name: t('issues.filters.priority'), value: summarize(filters.priorities.map((p) => nameOf(opts.priority, String(p)))), clear: { priorities: undefined } });
+    chips.push({
+      key: 'priorities',
+      name: t('issues.filters.priority'),
+      value: summarize(filters.priorities.map((p) => nameOf(opts.priority, String(p)))),
+      clear: { priorities: undefined },
+    });
   if (filters.labelIds?.length)
-    chips.push({ key: 'labelIds', name: t('issues.filters.labels'), value: summarize(filters.labelIds.map((v) => nameOf(opts.labels, v))), clear: { labelIds: undefined } });
+    chips.push({
+      key: 'labelIds',
+      name: t('issues.filters.labels'),
+      value: summarize(filters.labelIds.map((v) => nameOf(opts.labels, v))),
+      clear: { labelIds: undefined },
+    });
   if (filters.projectId)
-    chips.push({ key: 'projectId', name: t('issues.filters.project'), value: nameOf(opts.project, filters.projectId), clear: { projectId: undefined } });
+    chips.push({
+      key: 'projectId',
+      name: t('issues.filters.project'),
+      value: nameOf(opts.project, filters.projectId),
+      clear: { projectId: undefined },
+    });
   if (filters.dueFrom)
-    chips.push({ key: 'dueFrom', name: t('issues.filters.dueFrom'), value: formatCalendarDate(filters.dueFrom), clear: { dueFrom: undefined } });
+    chips.push({
+      key: 'dueFrom',
+      name: t('issues.filters.dueFrom'),
+      value: formatCalendarDate(filters.dueFrom),
+      clear: { dueFrom: undefined },
+    });
   if (filters.dueTo)
-    chips.push({ key: 'dueTo', name: t('issues.filters.dueTo'), value: formatCalendarDate(filters.dueTo), clear: { dueTo: undefined } });
+    chips.push({
+      key: 'dueTo',
+      name: t('issues.filters.dueTo'),
+      value: formatCalendarDate(filters.dueTo),
+      clear: { dueTo: undefined },
+    });
   if (filters.parentId === 'none')
-    chips.push({ key: 'parentId', name: t('issues.filters.topLevel'), value: '', clear: { parentId: undefined } });
+    chips.push({
+      key: 'parentId',
+      name: t('issues.filters.topLevel'),
+      value: '',
+      clear: { parentId: undefined },
+    });
   if (filters.includeArchived)
-    chips.push({ key: 'includeArchived', name: t('issues.filters.includeArchived'), value: '', clear: { includeArchived: undefined } });
+    chips.push({
+      key: 'includeArchived',
+      name: t('issues.filters.includeArchived'),
+      value: '',
+      clear: { includeArchived: undefined },
+    });
 
   const visible = chips.filter((c) => !locked.includes(c.key));
   if (visible.length === 0) return null;
   return (
-    <ul className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label={t('issues.filters.title')}>
+    <ul
+      className="flex min-w-0 flex-wrap items-center gap-1.5"
+      aria-label={t('issues.filters.title')}
+    >
       {visible.map((c) => {
-        const text = c.value ? t('issues.filters.summary', { name: c.name, value: c.value }) : c.name;
+        const text = c.value
+          ? t('issues.filters.summary', { name: c.name, value: c.value })
+          : c.name;
         return (
           <li
             key={c.key}

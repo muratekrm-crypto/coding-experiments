@@ -487,7 +487,10 @@ export function useIssueList(q: IssueListQuery, options: { enabled?: boolean } =
     },
   });
   const ops = usePendingOps();
-  const issues = useMemo(() => applyPendingOps(query.data?.issues ?? EMPTY, ops), [query.data, ops]);
+  const issues = useMemo(
+    () => applyPendingOps(query.data?.issues ?? EMPTY, ops),
+    [query.data, ops],
+  );
   return { ...query, issues, truncated: query.data?.truncated ?? false };
 }
 
@@ -533,7 +536,10 @@ export function useCalendarIssues(params: CalendarParams) {
         .then((r): IssueListData => ({ issues: r.data, truncated: r.truncated })),
   });
   const ops = usePendingOps();
-  const issues = useMemo(() => applyPendingOps(query.data?.issues ?? EMPTY, ops), [query.data, ops]);
+  const issues = useMemo(
+    () => applyPendingOps(query.data?.issues ?? EMPTY, ops),
+    [query.data, ops],
+  );
   return { ...query, issues, truncated: query.data?.truncated ?? false };
 }
 
@@ -718,7 +724,11 @@ export function fieldValue(issue: IssueSummary, field: keyof IssuePatch): unknow
  * After a 409: retrying with the new version is safe when nobody else touched the fields this
  * patch changes (the conflict came from an unrelated edit) — no update would be lost.
  */
-export function isSafeToRetry(base: IssueSummary, current: IssueSummary, patch: IssuePatch): boolean {
+export function isSafeToRetry(
+  base: IssueSummary,
+  current: IssueSummary,
+  patch: IssuePatch,
+): boolean {
   return (Object.keys(patch) as Array<keyof IssuePatch>).every(
     (k) => fieldValue(base, k) === fieldValue(current, k),
   );
@@ -984,7 +994,13 @@ export function useCreateIssue() {
   const qc = useQueryClient();
   const orgId = useOrgId();
   return useMutation({
-    mutationFn: ({ body, idempotencyKey }: { body: issuesContract.CreateIssueBody; idempotencyKey: string }) =>
+    mutationFn: ({
+      body,
+      idempotencyKey,
+    }: {
+      body: issuesContract.CreateIssueBody;
+      idempotencyKey: string;
+    }) =>
       api<{ data: Issue }>(orgPath(orgId, 'issues'), {
         method: 'POST',
         body,

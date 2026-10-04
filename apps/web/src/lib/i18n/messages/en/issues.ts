@@ -118,7 +118,8 @@ export default {
   },
   errors: {
     updateFailed: 'Could not update {identifier}: {message}',
-    conflict: '{identifier} was changed by someone else. The latest version is shown; please try again.',
+    conflict:
+      '{identifier} was changed by someone else. The latest version is shown; please try again.',
     moveFailed: 'Could not move {identifier}: {message}. It was put back.',
     createFailed: 'Could not create the issue: {message}',
     actionFailed: 'Action failed: {message}',
@@ -343,7 +344,11 @@ export default {
     assignee: 'Assignee',
     anyone: 'Anyone',
     gridLabel: 'Issues by due date, {range}',
-    dayLabel: { zero: '{date}, no issues', one: '{date}, {count} issue', other: '{date}, {count} issues' },
+    dayLabel: {
+      zero: '{date}, no issues',
+      one: '{date}, {count} issue',
+      other: '{date}, {count} issues',
+    },
     more: '+{count} more',
     truncated: 'Too many issues in this range: some are not shown. Filter by team or assignee.',
     loadError: 'Could not load the calendar.',

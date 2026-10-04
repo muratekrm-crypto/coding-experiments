@@ -92,9 +92,7 @@ export function useUpdateView(viewId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: Partial<Omit<CreateViewInput, 'config'>> & { config?: ViewConfig }) =>
-      http
-        .patch<{ data: SavedView }>(orgPath(orgId, 'views', viewId), patch)
-        .then((r) => r.data),
+      http.patch<{ data: SavedView }>(orgPath(orgId, 'views', viewId), patch).then((r) => r.data),
     onSuccess: (view) => {
       qc.setQueryData(viewKeys.detail(orgId, view.id), view);
       void qc.invalidateQueries({ queryKey: [...viewKeys.all(orgId), 'list'] });

@@ -34,7 +34,8 @@ export const StatusIcon = memo(function StatusIcon({
   className,
 }: StatusIconProps) {
   const c = color ?? 'currentColor';
-  const a11y = decorative || !label ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label };
+  const a11y =
+    decorative || !label ? { 'aria-hidden': true } : { role: 'img', 'aria-label': label };
   return (
     <svg
       width={size}

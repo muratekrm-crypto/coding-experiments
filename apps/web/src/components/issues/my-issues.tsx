@@ -63,7 +63,10 @@ export function MyIssues() {
           </Button>
         }
       />
-      <nav aria-label={t('issues.myIssues.tabsLabel')} className="border-b border-border px-2 sm:px-4">
+      <nav
+        aria-label={t('issues.myIssues.tabsLabel')}
+        className="border-b border-border px-2 sm:px-4"
+      >
         <ul className="flex gap-1">
           {(['assigned', 'created'] as const).map((key) => (
             <li key={key}>
@@ -72,7 +75,9 @@ export function MyIssues() {
                 aria-current={tab === key ? 'page' : undefined}
                 className={cn(
                   '-mb-px inline-block border-b-2 px-3 py-2 text-sm font-medium',
-                  tab === key ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg',
+                  tab === key
+                    ? 'border-accent text-fg'
+                    : 'border-transparent text-fg-muted hover:text-fg',
                 )}
               >
                 {t(`issues.myIssues.${key}`)}
@@ -90,7 +95,11 @@ export function MyIssues() {
         empty={
           <EmptyState
             icon={<CircleDot className="h-8 w-8" />}
-            title={tab === 'assigned' ? t('issues.myIssues.emptyAssigned') : t('issues.myIssues.emptyCreated')}
+            title={
+              tab === 'assigned'
+                ? t('issues.myIssues.emptyAssigned')
+                : t('issues.myIssues.emptyCreated')
+            }
           />
         }
       />

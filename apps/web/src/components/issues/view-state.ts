@@ -1,4 +1,9 @@
-import { isUuid, isValidDateOnly, WORKFLOW_STATE_TYPES, type WorkflowStateType } from '@nexus/shared';
+import {
+  isUuid,
+  isValidDateOnly,
+  WORKFLOW_STATE_TYPES,
+  type WorkflowStateType,
+} from '@nexus/shared';
 import { viewsContract } from '@nexus/shared/contracts';
 import type { IssueFilterValues, IssueSort } from '@/lib/api/issues';
 import type { GroupBy, ViewColumn } from './issue-model';
@@ -71,7 +76,12 @@ const uniqSorted = <T extends string | number>(values: readonly T[]): T[] =>
   [...new Set(values)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
 const csv = (raw: string | null): string[] =>
-  raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : [];
+  raw
+    ? raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
 const oneOf = <T extends string>(values: readonly T[], raw: string | null): T | undefined =>
   raw !== null && (values as readonly string[]).includes(raw) ? (raw as T) : undefined;
@@ -99,12 +109,18 @@ export function normalizeViewState(s: IssueViewState): IssueViewState {
   return {
     ...s,
     filters: normalizeFilters(s.filters),
-    columns: s.columns.length ? COLUMNS.filter((c) => s.columns.includes(c)) : [...BASE_VIEW_STATE.columns],
+    columns: s.columns.length
+      ? COLUMNS.filter((c) => s.columns.includes(c))
+      : [...BASE_VIEW_STATE.columns],
   };
 }
 
 const idOr = <T extends string>(raw: string | null, specials: readonly T[]): string | undefined =>
-  raw === null ? undefined : (specials as readonly string[]).includes(raw) || isUuid(raw) ? raw : undefined;
+  raw === null
+    ? undefined
+    : (specials as readonly string[]).includes(raw) || isUuid(raw)
+      ? raw
+      : undefined;
 
 /** Parse the query string; invalid values are ignored (fall back to defaults). */
 export function parseViewState(

@@ -112,12 +112,16 @@ export function TeamShell({ teamKey, children }: { teamKey: string; children: Re
           ) : null}
           {team.archivedAt ? <Badge tone="warning">{t('issues.team.archivedBadge')}</Badge> : null}
         </PageHeader>
-        <nav aria-label={t('issues.team.tabs.label')} className="border-b border-border px-2 sm:px-4">
+        <nav
+          aria-label={t('issues.team.tabs.label')}
+          className="border-b border-border px-2 sm:px-4"
+        >
           <ul className="flex gap-1 overflow-x-auto">
             {TABS.map((tab) => {
               const href = orgUrl(org.slug, orgRoutes.team(team.key, tab));
               const active =
-                (tab === 'issues' ? base : href).toLowerCase() === decodeURIComponent(pathname).toLowerCase();
+                (tab === 'issues' ? base : href).toLowerCase() ===
+                decodeURIComponent(pathname).toLowerCase();
               return (
                 <li key={tab}>
                   <Link
@@ -172,7 +176,11 @@ function TeamViewsMenu({ teamId }: { teamId: string }) {
   return (
     <DM.Root>
       <DM.Trigger asChild>
-        <Button size="sm" variant="ghost" leftIcon={<Bookmark className="h-3.5 w-3.5" aria-hidden="true" />}>
+        <Button
+          size="sm"
+          variant="ghost"
+          leftIcon={<Bookmark className="h-3.5 w-3.5" aria-hidden="true" />}
+        >
           <span className="hidden sm:inline">{t('issues.views.views')}</span>
           <span className="sr-only sm:hidden">{t('issues.team.viewsMenu')}</span>
           <ChevronDown className="h-3 w-3" aria-hidden="true" />

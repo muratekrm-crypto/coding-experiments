@@ -57,14 +57,7 @@ export function shiftAnchor(mode: CalendarMode, anchor: string, dir: -1 | 1): st
 }
 
 export type GridKey =
-  | 'ArrowLeft'
-  | 'ArrowRight'
-  | 'ArrowUp'
-  | 'ArrowDown'
-  | 'Home'
-  | 'End'
-  | 'PageUp'
-  | 'PageDown';
+  'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown' | 'Home' | 'End' | 'PageUp' | 'PageDown';
 
 /** Grid keyboard navigation between days (WAI-ARIA date grid conventions). */
 export function stepDate(date: string, key: GridKey, weekStart: number): string {
@@ -105,7 +98,8 @@ export function issuesByDate(issues: readonly IssueSummary[]): Map<string, Issue
   for (const list of map.values())
     list.sort(
       (a, b) =>
-        priorityRank(a.priority) - priorityRank(b.priority) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+        priorityRank(a.priority) - priorityRank(b.priority) ||
+        (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
     );
   return map;
 }

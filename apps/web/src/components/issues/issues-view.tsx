@@ -164,7 +164,10 @@ function IssuesViewInner({
         </div>
       </div>
       {query.truncated ? (
-        <p role="status" className="border-b border-border bg-warning-soft px-4 py-1.5 text-xs text-warning sm:px-6">
+        <p
+          role="status"
+          className="border-b border-border bg-warning-soft px-4 py-1.5 text-xs text-warning sm:px-6"
+        >
           {t('issues.truncated', { count: query.issues.length })}
         </p>
       ) : null}

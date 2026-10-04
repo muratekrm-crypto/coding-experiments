@@ -40,7 +40,11 @@ import {
 import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
-import { IssueActionsProvider, IssueContextMenu, useIssuePermissions } from '../actions/issue-actions';
+import {
+  IssueActionsProvider,
+  IssueContextMenu,
+  useIssuePermissions,
+} from '../actions/issue-actions';
 import { PriorityIcon, StatusIcon } from '../display';
 import {
   isGridKey,
@@ -150,7 +154,9 @@ function CalendarInner() {
     void mutations
       .update(issue, { dueDate: date })
       .then(() =>
-        toast.success(t('issues.calendar.rescheduled', { identifier: issue.identifier, date: longDate(date) })),
+        toast.success(
+          t('issues.calendar.rescheduled', { identifier: issue.identifier, date: longDate(date) }),
+        ),
       )
       .catch(() => undefined);
   };
@@ -163,7 +169,9 @@ function CalendarInner() {
   const focusChip = (issueId: string) => {
     let tries = 0;
     const attempt = () => {
-      const el = gridRef.current?.querySelector<HTMLElement>(`[data-chip="${CSS.escape(issueId)}"]`);
+      const el = gridRef.current?.querySelector<HTMLElement>(
+        `[data-chip="${CSS.escape(issueId)}"]`,
+      );
       if (el) el.focus();
       else if (tries++ < 6) requestAnimationFrame(attempt);
     };
@@ -191,12 +199,19 @@ function CalendarInner() {
       if (isGridKey(e.key)) {
         const next = stepDate(moving.date, e.key, weekStart);
         setMoving({ issue, date: next });
-        setAnnouncement(t('issues.calendar.over', { identifier: issue.identifier, date: longDate(next) }));
+        setAnnouncement(
+          t('issues.calendar.over', { identifier: issue.identifier, date: longDate(next) }),
+        );
         goTo(next, issue.id);
       } else if (e.key === ' ' || e.key === 'Enter') {
         setMoving(null);
         reschedule(issue, moving.date);
-        setAnnouncement(t('issues.calendar.dropped', { identifier: issue.identifier, date: longDate(moving.date) }));
+        setAnnouncement(
+          t('issues.calendar.dropped', {
+            identifier: issue.identifier,
+            date: longDate(moving.date),
+          }),
+        );
         focusChip(issue.id);
       } else if (e.key === 'Escape' || e.key === 'Tab') {
         setMoving(null);
@@ -209,7 +224,9 @@ function CalendarInner() {
       e.preventDefault();
       if (!permissions(issue).canUpdate) return;
       setMoving({ issue, date });
-      setAnnouncement(t('issues.calendar.pickedUp', { identifier: issue.identifier, date: longDate(date) }));
+      setAnnouncement(
+        t('issues.calendar.pickedUp', { identifier: issue.identifier, date: longDate(date) }),
+      );
     } else if (e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       router.push(orgUrl(org.slug, orgRoutes.issue(issue.identifier)));
@@ -223,7 +240,11 @@ function CalendarInner() {
   const display = useMemo(() => {
     if (!moving) return byDate;
     const next = new Map<string, IssueSummary[]>();
-    for (const [d, list] of byDate) next.set(d, list.filter((i) => i.id !== moving.issue.id));
+    for (const [d, list] of byDate)
+      next.set(
+        d,
+        list.filter((i) => i.id !== moving.issue.id),
+      );
     next.set(moving.date, [...(next.get(moving.date) ?? []), moving.issue]);
     return next;
   }, [byDate, moving]);
@@ -246,7 +267,11 @@ function CalendarInner() {
     mode === 'month'
       ? formatCalendarDate(`${anchor.slice(0, 7)}-01`, { month: 'long', year: 'numeric' })
       : `${formatCalendarDate(weeks[0]![0]!)} – ${formatCalendarDate(weeks[0]![6]!)}`;
-  const tabDate = weeks.flat().includes(focusDate) ? focusDate : weeks.flat().includes(today) ? today : weeks[0]![0]!;
+  const tabDate = weeks.flat().includes(focusDate)
+    ? focusDate
+    : weeks.flat().includes(today)
+      ? today
+      : weeks[0]![0]!;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -279,7 +304,11 @@ function CalendarInner() {
       />
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 sm:px-6">
         <IconButton
-          label={mode === 'month' ? t('issues.calendar.previousMonth') : t('issues.calendar.previousWeek')}
+          label={
+            mode === 'month'
+              ? t('issues.calendar.previousMonth')
+              : t('issues.calendar.previousWeek')
+          }
           icon={<ChevronLeft className="h-4 w-4" />}
           onClick={() => setParams({ date: shiftAnchor(mode, anchor, -1) })}
         />
@@ -301,7 +330,9 @@ function CalendarInner() {
             onValueChange={(v) => setParams({ team: v === ANY ? undefined : v })}
             options={[
               { value: ANY, label: t('issues.calendar.allTeams') },
-              ...(teams.data ?? []).filter((x) => !x.archivedAt).map((x) => ({ value: x.id, label: x.name })),
+              ...(teams.data ?? [])
+                .filter((x) => !x.archivedAt)
+                .map((x) => ({ value: x.id, label: x.name })),
             ]}
           />
         </div>
@@ -319,7 +350,10 @@ function CalendarInner() {
         </div>
       </div>
       {calendar.truncated ? (
-        <p role="status" className="border-b border-border bg-warning-soft px-4 py-1.5 text-xs text-warning sm:px-6">
+        <p
+          role="status"
+          className="border-b border-border bg-warning-soft px-4 py-1.5 text-xs text-warning sm:px-6"
+        >
           {t('issues.calendar.truncated')}
         </p>
       ) : null}
@@ -364,15 +398,26 @@ function CalendarInner() {
             >
               <div role="row" className="grid grid-cols-7 border-b border-border bg-bg-subtle">
                 {weeks[0]!.map((d) => (
-                  <div key={d} role="columnheader" className="px-2 py-1.5 text-xs font-medium text-fg-muted">
-                    <abbr title={formatCalendarDate(d, { weekday: 'long' })} className="no-underline">
+                  <div
+                    key={d}
+                    role="columnheader"
+                    className="px-2 py-1.5 text-xs font-medium text-fg-muted"
+                  >
+                    <abbr
+                      title={formatCalendarDate(d, { weekday: 'long' })}
+                      className="no-underline"
+                    >
                       {formatCalendarDate(d, { weekday: 'short' })}
                     </abbr>
                   </div>
                 ))}
               </div>
               {weeks.map((week) => (
-                <div role="row" key={week[0]} className="grid grid-cols-7 border-b border-border last:border-b-0">
+                <div
+                  role="row"
+                  key={week[0]}
+                  className="grid grid-cols-7 border-b border-border last:border-b-0"
+                >
                   {week.map((date) => (
                     <DayCell
                       key={date}
@@ -401,7 +446,9 @@ function CalendarInner() {
           )}
         </div>
         <DragOverlay dropAnimation={null}>
-          {dragging ? <ChipBody issue={dragging} className="w-48 border-accent shadow-card" /> : null}
+          {dragging ? (
+            <ChipBody issue={dragging} className="w-48 border-accent shadow-card" />
+          ) : null}
         </DragOverlay>
       </DndContext>
     </div>
@@ -479,7 +526,11 @@ function DayCell({
         aria-hidden="true"
         className={cn(
           'inline-flex h-6 w-6 items-center justify-center self-end rounded-full text-xs tabular-nums',
-          isToday ? 'bg-accent font-semibold text-accent-fg' : outside ? 'text-fg-subtle' : 'text-fg-muted',
+          isToday
+            ? 'bg-accent font-semibold text-accent-fg'
+            : outside
+              ? 'text-fg-subtle'
+              : 'text-fg-muted',
         )}
       >
         {dayNumber}
@@ -517,7 +568,9 @@ function ChipBody({ issue, className }: { issue: IssueSummary; className?: strin
     <span
       className={cn(
         'flex min-w-0 items-center gap-1 rounded-md border border-border bg-surface px-1.5 py-1 text-xs',
-        issue.state.type === 'completed' || issue.state.type === 'canceled' ? 'text-fg-muted line-through' : 'text-fg',
+        issue.state.type === 'completed' || issue.state.type === 'canceled'
+          ? 'text-fg-muted line-through'
+          : 'text-fg',
         className,
       )}
     >
@@ -564,7 +617,11 @@ const IssueChip = memo(function IssueChip({
           e.preventDefault();
           router.push(href);
         }}
-        className={cn('block rounded-md outline-offset-1', isDragging && 'opacity-40', picked && 'ring-2 ring-accent')}
+        className={cn(
+          'block rounded-md outline-offset-1',
+          isDragging && 'opacity-40',
+          picked && 'ring-2 ring-accent',
+        )}
         title={t('issues.calendar.instructions')}
       >
         <ChipBody issue={issue} />

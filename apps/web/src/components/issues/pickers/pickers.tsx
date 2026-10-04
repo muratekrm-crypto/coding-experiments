@@ -1,10 +1,33 @@
 'use client';
 
-import { CalendarDays, FolderKanban, GitBranch, Milestone as MilestoneIcon, Tag, Triangle, Users, X } from 'lucide-react';
+import {
+  CalendarDays,
+  FolderKanban,
+  GitBranch,
+  Milestone as MilestoneIcon,
+  Tag,
+  Triangle,
+  Users,
+  X,
+} from 'lucide-react';
 import { Popover as P } from 'radix-ui';
-import { forwardRef, useDeferredValue, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useDeferredValue,
+  useId,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { isValidDateOnly } from '@nexus/shared';
-import type { labelsContract, Member, projectsContract, teamsContract, workflowsContract } from '@nexus/shared/contracts';
+import type {
+  labelsContract,
+  Member,
+  projectsContract,
+  teamsContract,
+  workflowsContract,
+} from '@nexus/shared/contracts';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useIssueSearch, type IssueSummary } from '@/lib/api/issues';
@@ -184,7 +207,11 @@ export function AssigneePicker({
             className={common.className}
             icon={
               <AssigneeAvatar
-                user={current ? { id: current.userId, name: current.name, avatarUrl: current.avatarUrl } : null}
+                user={
+                  current
+                    ? { id: current.userId, name: current.name, avatarUrl: current.avatarUrl }
+                    : null
+                }
                 size={16}
                 decorative
               />
@@ -325,7 +352,10 @@ export function EstimatePicker({
   value,
   onChange,
   ...common
-}: CommonProps & { value: number | null | undefined; onChange: (estimate: number | null) => void }) {
+}: CommonProps & {
+  value: number | null | undefined;
+  onChange: (estimate: number | null) => void;
+}) {
   const t = useT();
   const options = useEstimateOptions();
   return (
@@ -529,7 +559,17 @@ export function ParentIssuePicker({
   const [query, setQuery] = useState('');
   const { options, issues, isLoading } = useIssueSearchOptions(query, excludeIds);
   const withNone = useMemo<PickerOption[]>(
-    () => (value ? [{ value: NONE, label: t('issues.actions.removeParent'), icon: <X className="h-3.5 w-3.5" /> }, ...options] : options),
+    () =>
+      value
+        ? [
+            {
+              value: NONE,
+              label: t('issues.actions.removeParent'),
+              icon: <X className="h-3.5 w-3.5" />,
+            },
+            ...options,
+          ]
+        : options,
     [options, value, t],
   );
   return (

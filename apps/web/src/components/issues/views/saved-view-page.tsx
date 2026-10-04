@@ -71,9 +71,16 @@ function ViewContent({ view }: { view: SavedView }) {
   const [state] = useIssueViewState(defaults);
   const dirty = viewConfigDiffers(state, defaults);
   const canEdit = can('update', { kind: 'savedView', isOwner: view.isOwner, shared: view.shared });
-  const canDelete = can('delete', { kind: 'savedView', isOwner: view.isOwner, shared: view.shared });
+  const canDelete = can('delete', {
+    kind: 'savedView',
+    isOwner: view.isOwner,
+    shared: view.shared,
+  });
   const team = teams.data?.find((x) => x.id === view.teamId);
-  const scope = useMemo(() => (view.projectId ? { projectId: view.projectId } : undefined), [view.projectId]);
+  const scope = useMemo(
+    () => (view.projectId ? { projectId: view.projectId } : undefined),
+    [view.projectId],
+  );
 
   useEffect(() => {
     document.title = `${view.name} · ${org.name}`;
@@ -85,7 +92,8 @@ function ViewContent({ view }: { view: SavedView }) {
         toast.success(t('issues.views.updated'));
         after?.();
       },
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t('common.unknownError')),
+      onError: (err) =>
+        toast.error(err instanceof ApiError ? err.message : t('common.unknownError')),
     });
 
   return (
@@ -119,7 +127,10 @@ function ViewContent({ view }: { view: SavedView }) {
             {canEdit || canDelete ? (
               <DM.Root>
                 <DM.Trigger asChild>
-                  <IconButton label={t('issues.actions.menu')} icon={<MoreHorizontal className="h-4 w-4" />} />
+                  <IconButton
+                    label={t('issues.actions.menu')}
+                    icon={<MoreHorizontal className="h-4 w-4" />}
+                  />
                 </DM.Trigger>
                 <DM.Portal>
                   <DM.Content
@@ -152,10 +163,14 @@ function ViewContent({ view }: { view: SavedView }) {
           </>
         }
       >
-        <Badge>{view.shared ? t('issues.views.sharedBadge') : t('issues.views.personalBadge')}</Badge>
+        <Badge>
+          {view.shared ? t('issues.views.sharedBadge') : t('issues.views.personalBadge')}
+        </Badge>
         {team ? <Badge>{team.name}</Badge> : null}
         {!view.isOwner && view.owner ? (
-          <span className="text-xs text-fg-muted">{t('issues.views.ownedBy', { name: view.owner.name })}</span>
+          <span className="text-xs text-fg-muted">
+            {t('issues.views.ownedBy', { name: view.owner.name })}
+          </span>
         ) : null}
       </PageHeader>
       <IssuesView
@@ -187,7 +202,8 @@ function ViewContent({ view }: { view: SavedView }) {
                 orgUrl(org.slug, team ? orgRoutes.team(team.key) : orgRoutes.myIssues()),
               );
             },
-            onError: (err) => toast.error(err instanceof ApiError ? err.message : t('common.unknownError')),
+            onError: (err) =>
+              toast.error(err instanceof ApiError ? err.message : t('common.unknownError')),
           })
         }
       />
@@ -236,7 +252,12 @@ function RenameDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="primary" loading={pending} disabled={!value.trim()} onClick={() => onSave(value.trim())}>
+          <Button
+            variant="primary"
+            loading={pending}
+            disabled={!value.trim()}
+            onClick={() => onSave(value.trim())}
+          >
             {t('common.save')}
           </Button>
         </>
@@ -249,7 +270,12 @@ function RenameDialog({
         }}
       >
         <Field label={t('issues.views.name')} required>
-          <Input value={value} onChange={(e) => setValue(e.target.value)} maxLength={120} autoFocus />
+          <Input
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            maxLength={120}
+            autoFocus
+          />
         </Field>
       </form>
     </Dialog>

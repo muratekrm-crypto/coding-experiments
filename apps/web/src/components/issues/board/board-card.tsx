@@ -45,8 +45,12 @@ export const CardBody = memo(function CardBody({
   return (
     <>
       <div className="flex items-center gap-1.5 text-xs text-fg-muted">
-        {showState ? <StatusIcon type={issue.state.type} color={issue.state.color} decorative /> : null}
-        {has('identifier') ? <span className="font-mono tabular-nums">{issue.identifier}</span> : null}
+        {showState ? (
+          <StatusIcon type={issue.state.type} color={issue.state.color} decorative />
+        ) : null}
+        {has('identifier') ? (
+          <span className="font-mono tabular-nums">{issue.identifier}</span>
+        ) : null}
         <span className="ml-auto" />
         {has('assignee') ? <AssigneeAvatar user={issue.assignee} size={18} decorative /> : null}
       </div>

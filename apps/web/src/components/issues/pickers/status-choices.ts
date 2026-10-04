@@ -36,7 +36,13 @@ export function buildStatusChoices(
     for (const s of orderStates(statesByTeam.get(teamId) ?? [])) {
       const value = `${s.type}${SEP}${s.name.toLocaleLowerCase()}`;
       if (!seen.has(value))
-        seen.set(value, { value, name: s.name, type: s.type, color: s.color, position: s.position });
+        seen.set(value, {
+          value,
+          name: s.name,
+          type: s.type,
+          color: s.color,
+          position: s.position,
+        });
     }
   }
   return orderStates([...seen.values()]).map(({ value, name, type, color }) => ({

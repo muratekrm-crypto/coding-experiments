@@ -21,7 +21,11 @@ import { useIssueMutations, type IssueSort, type IssueSummary } from '@/lib/api/
 import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
-import { useIssueActionsController, useIssuePermissions, type PickerKind } from '../actions/issue-actions';
+import {
+  useIssueActionsController,
+  useIssuePermissions,
+  type PickerKind,
+} from '../actions/issue-actions';
 import { AssigneeAvatar, PriorityIcon, StatusIcon } from '../display';
 import {
   flattenGroups,
@@ -107,7 +111,10 @@ export function IssueList({
   );
   const visibleIds = useMemo(() => new Set(issues.map((i) => i.id)), [issues]);
   // Selection never holds issues that left the view (filtered out, archived, deleted).
-  const selection = useMemo(() => pruneSelection(rawSelection, visibleIds), [rawSelection, visibleIds]);
+  const selection = useMemo(
+    () => pruneSelection(rawSelection, visibleIds),
+    [rawSelection, visibleIds],
+  );
   const today = useMemo(() => todayInTimeZone(timeZone), [timeZone]);
 
   // React Compiler is not enabled; rows are memoized by hand and receive plain values only.
@@ -133,7 +140,14 @@ export function IssueList({
       const from = keys.indexOf(a);
       const to = keys.indexOf(rowKey);
       if (from !== -1 && to !== -1) {
-        setSelection(selectRange(order.map((r) => r.issue.id), from, to, sel));
+        setSelection(
+          selectRange(
+            order.map((r) => r.issue.id),
+            from,
+            to,
+            sel,
+          ),
+        );
         setActiveKey(rowKey);
         return;
       }
@@ -238,7 +252,10 @@ export function IssueList({
   });
 
   // Default the roving focus target to the first row so the list has one tab stop.
-  const tabKey = activeKey && rows.some((r) => r.key === activeKey) ? activeKey : (rows.find((r) => r.type === 'issue')?.key ?? null);
+  const tabKey =
+    activeKey && rows.some((r) => r.key === activeKey)
+      ? activeKey
+      : (rows.find((r) => r.type === 'issue')?.key ?? null);
 
   if (isLoading) {
     return (
@@ -264,7 +281,15 @@ export function IssueList({
   }
   if (rows.length === 0) {
     return (
-      <>{empty ?? <EmptyState icon={<Inbox className="h-8 w-8" />} title={t('issues.empty')} body={t('issues.emptyBody')} />}</>
+      <>
+        {empty ?? (
+          <EmptyState
+            icon={<Inbox className="h-8 w-8" />}
+            title={t('issues.empty')}
+            body={t('issues.emptyBody')}
+          />
+        )}
+      </>
     );
   }
 
@@ -366,7 +391,12 @@ const GroupHeader = memo(function GroupHeader({
   const { t } = useI18n();
   const name = useGroupName(group);
   return (
-    <div role="listitem" data-row-key={rowKey} style={style} className="border-b border-border bg-bg-subtle">
+    <div
+      role="listitem"
+      data-row-key={rowKey}
+      style={style}
+      className="border-b border-border bg-bg-subtle"
+    >
       <h2 className="h-full">
         <button
           type="button"
@@ -385,7 +415,9 @@ const GroupHeader = memo(function GroupHeader({
           <span className="truncate">{name}</span>
           <span className="text-xs font-normal tabular-nums text-fg-muted">
             <span aria-hidden="true">{group.issues.length}</span>
-            <span className="sr-only">{t('issues.list.groupCount', { count: group.issues.length })}</span>
+            <span className="sr-only">
+              {t('issues.list.groupCount', { count: group.issues.length })}
+            </span>
           </span>
         </button>
       </h2>
@@ -394,14 +426,19 @@ const GroupHeader = memo(function GroupHeader({
 });
 
 function GroupIcon({ group }: { group: IssueGroup }) {
-  if (group.state) return <StatusIcon type={group.state.type} color={group.state.color} decorative />;
+  if (group.state)
+    return <StatusIcon type={group.state.type} color={group.state.color} decorative />;
   if (group.stateType) return <StatusIcon type={group.stateType} decorative />;
   if (group.priority !== undefined) return <PriorityIcon priority={group.priority} />;
   if (group.groupBy === 'assignee')
     return <AssigneeAvatar user={group.user ?? null} size={16} decorative />;
   if (group.label)
     return (
-      <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: group.label.color }} />
+      <span
+        aria-hidden="true"
+        className="h-2.5 w-2.5 rounded-full"
+        style={{ background: group.label.color }}
+      />
     );
   return null;
 }

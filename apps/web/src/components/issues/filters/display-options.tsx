@@ -105,7 +105,10 @@ export function DisplayOptions({
                   id={ids.group}
                   value={state.group}
                   onValueChange={(group) => onChange({ group })}
-                  options={groupOptions.map((g) => ({ value: g, label: t(`issues.display.groups.${g}`) }))}
+                  options={groupOptions.map((g) => ({
+                    value: g,
+                    label: t(`issues.display.groups.${g}`),
+                  }))}
                 />
               </div>
             </div>
@@ -120,7 +123,10 @@ export function DisplayOptions({
                     id={ids.lanes}
                     value={state.swimlane}
                     onValueChange={(swimlane) => onChange({ swimlane })}
-                    options={SWIMLANES.map((g) => ({ value: g, label: t(`issues.display.groups.${g}`) }))}
+                    options={SWIMLANES.map((g) => ({
+                      value: g,
+                      label: t(`issues.display.groups.${g}`),
+                    }))}
                   />
                 </div>
               </div>
@@ -170,7 +176,9 @@ export function DisplayOptions({
             </>
           ) : null}
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1.5 text-sm text-fg-muted">{t('issues.display.properties')}</legend>
+            <legend className="mb-1.5 text-sm text-fg-muted">
+              {t('issues.display.properties')}
+            </legend>
             <div className="flex flex-wrap gap-1">
               {COLUMNS.filter((c) => c !== 'title').map((c) => (
                 <button

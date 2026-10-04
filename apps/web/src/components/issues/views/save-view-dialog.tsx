@@ -61,7 +61,12 @@ export function SaveViewDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t('common.cancel')}
           </Button>
-          <Button variant="primary" loading={create.isPending} disabled={!name.trim()} onClick={submit}>
+          <Button
+            variant="primary"
+            loading={create.isPending}
+            disabled={!name.trim()}
+            onClick={submit}
+          >
             {t('common.save')}
           </Button>
         </>
@@ -85,7 +90,9 @@ export function SaveViewDialog({
         </div>
         <FormError
           message={
-            create.error instanceof ApiError && !Object.keys(errors).length ? create.error.message : null
+            create.error instanceof ApiError && !Object.keys(errors).length
+              ? create.error.message
+              : null
           }
         />
       </form>

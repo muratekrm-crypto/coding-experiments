@@ -184,7 +184,9 @@ export function Board({
     const column = final.columns.find((c) => c.id === to.columnId)!;
     const target = targetState(issue, column);
     if (!target) {
-      setAnnouncement(t('issues.board.notAllowed', { identifier: issue.identifier, column: columnName(column) }));
+      setAnnouncement(
+        t('issues.board.notAllowed', { identifier: issue.identifier, column: columnName(column) }),
+      );
       return false;
     }
     const store = pendingOpsFor(qc);
@@ -233,7 +235,9 @@ export function Board({
     if (overId.startsWith('col::')) {
       const [, laneId, columnId] = overId.split('::') as [string, string, string];
       if (laneId !== from.laneId) return null;
-      const size = l.lanes.find((x) => x.id === laneId)!.cells[columnId]!.filter((c) => c.id !== active.id).length;
+      const size = l.lanes
+        .find((x) => x.id === laneId)!
+        .cells[columnId]!.filter((c) => c.id !== active.id).length;
       return { laneId, columnId, index: size };
     }
     const at = locate(l, overId);
@@ -265,7 +269,9 @@ export function Board({
     const final = to ? moveCard(d.preview, d.issueId, to) : d.preview;
     const pos = locate(final, d.issueId);
     if (commit(issue, origin, final) && pos) {
-      setAnnouncement(t('issues.board.dropped', { identifier: issue.identifier, ...describe(final, pos) }));
+      setAnnouncement(
+        t('issues.board.dropped', { identifier: issue.identifier, ...describe(final, pos) }),
+      );
     }
   };
 
@@ -273,12 +279,16 @@ export function Board({
     onDragStart: ({ active }) => {
       const issue = issues.find((i) => i.id === active.id);
       const pos = issue ? locate(live, issue.id) : null;
-      return issue && pos ? t('issues.board.pickedUp', { identifier: issue.identifier, ...describe(live, pos) }) : undefined;
+      return issue && pos
+        ? t('issues.board.pickedUp', { identifier: issue.identifier, ...describe(live, pos) })
+        : undefined;
     },
     onDragOver: ({ active }) => {
       const issue = issues.find((i) => i.id === active.id);
       const pos = drag && issue ? locate(drag.preview, issue.id) : null;
-      return issue && pos && drag ? t('issues.board.over', { identifier: issue.identifier, ...describe(drag.preview, pos) }) : undefined;
+      return issue && pos && drag
+        ? t('issues.board.over', { identifier: issue.identifier, ...describe(drag.preview, pos) })
+        : undefined;
     },
     onDragEnd: () => undefined,
     onDragCancel: ({ active }) => {
@@ -291,7 +301,9 @@ export function Board({
   const focusCard = useCallback((issueId: string) => {
     let tries = 0;
     const attempt = () => {
-      const el = rootRef.current?.querySelector<HTMLElement>(`[data-issue-id="${CSS.escape(issueId)}"]`);
+      const el = rootRef.current?.querySelector<HTMLElement>(
+        `[data-issue-id="${CSS.escape(issueId)}"]`,
+      );
       if (el) {
         el.focus({ preventScroll: false });
         el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -304,7 +316,11 @@ export function Board({
   useEffect(() => {
     if (!keyMove) return;
     const onPointer = (e: PointerEvent) => {
-      if (!(e.target as Element | null)?.closest?.(`[data-issue-id="${CSS.escape(keyMove.move.issueId)}"]`)) {
+      if (
+        !(e.target as Element | null)?.closest?.(
+          `[data-issue-id="${CSS.escape(keyMove.move.issueId)}"]`,
+        )
+      ) {
         setKeyMove(null);
       }
     };
@@ -328,13 +344,23 @@ export function Board({
           const next = keyboardStep(km.frozen, km.move, key);
           setKeyMove({ ...km, move: next });
           const preview = moveCard(km.frozen, issue.id, next.target);
-          setAnnouncement(t('issues.board.over', { identifier: issue.identifier, ...describe(preview, next.target) }));
+          setAnnouncement(
+            t('issues.board.over', {
+              identifier: issue.identifier,
+              ...describe(preview, next.target),
+            }),
+          );
           focusCard(issue.id);
         } else if (e.key === ' ' || e.key === 'Enter') {
           const final = moveCard(km.frozen, issue.id, km.move.target);
           setKeyMove(null);
           if (commit(issue, km.move.origin, final))
-            setAnnouncement(t('issues.board.dropped', { identifier: issue.identifier, ...describe(final, km.move.target) }));
+            setAnnouncement(
+              t('issues.board.dropped', {
+                identifier: issue.identifier,
+                ...describe(final, km.move.target),
+              }),
+            );
           else setAnnouncement(t('issues.board.cancelled', { identifier: issue.identifier }));
           focusCard(issue.id);
         } else if (e.key === 'Escape' || e.key === 'Tab') {
@@ -349,8 +375,14 @@ export function Board({
         if (!permissions(issue).canUpdate) return;
         const origin = locate(lv, issue.id);
         if (!origin) return;
-        setKeyMove({ kind: 'keyboard', frozen: lv, move: { issueId: issue.id, origin, target: origin } });
-        setAnnouncement(t('issues.board.pickedUp', { identifier: issue.identifier, ...describe(lv, origin) }));
+        setKeyMove({
+          kind: 'keyboard',
+          frozen: lv,
+          move: { issueId: issue.id, origin, target: origin },
+        });
+        setAnnouncement(
+          t('issues.board.pickedUp', { identifier: issue.identifier, ...describe(lv, origin) }),
+        );
         return;
       }
       if (e.key.toLowerCase() === 'o' && !e.metaKey && !e.ctrlKey) {
@@ -404,14 +436,21 @@ export function Board({
 
   const empty = hideEmpty && !drag && !keyMove ? emptyColumnIds(layout) : new Set<string>();
   const visibleColumns = layout.columns.filter((c) => !empty.has(c.id));
-  const firstCard = layout.lanes.flatMap((lane) => visibleColumns.flatMap((c) => lane.cells[c.id] ?? []))[0];
+  const firstCard = layout.lanes.flatMap((lane) =>
+    visibleColumns.flatMap((c) => lane.cells[c.id] ?? []),
+  )[0];
   const tabId =
     focusedId && issues.some((i) => i.id === focusedId) ? focusedId : (firstCard?.id ?? null);
   const activeIssue = drag ? issues.find((i) => i.id === drag.issueId) : undefined;
   const lanes = swimlane !== 'none';
 
   return (
-    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col" aria-label={label ?? t('issues.board.label')} role="region">
+    <div
+      ref={rootRef}
+      className="flex min-h-0 flex-1 flex-col"
+      aria-label={label ?? t('issues.board.label')}
+      role="region"
+    >
       <p id={instructionsId} className="sr-only">
         {t('issues.board.instructions')}
       </p>
@@ -430,7 +469,10 @@ export function Board({
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
         onDragCancel={() => setDrag(null)}
-        accessibility={{ announcements, screenReaderInstructions: { draggable: t('issues.board.instructions') } }}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: t('issues.board.instructions') },
+        }}
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-auto">
           <div className="flex min-h-0 w-max min-w-full flex-1 flex-col gap-3 p-3 sm:px-6">
@@ -471,7 +513,12 @@ export function Board({
         <DragOverlay dropAnimation={null}>
           {activeIssue ? (
             <div className="w-72 rotate-1 cursor-grabbing rounded-lg border border-accent bg-surface p-2.5 shadow-card">
-              <CardBody issue={activeIssue} properties={properties} today={today} showState={mode === 'stateType'} />
+              <CardBody
+                issue={activeIssue}
+                properties={properties}
+                today={today}
+                showState={mode === 'stateType'}
+              />
             </div>
           ) : null}
         </DragOverlay>
@@ -493,7 +540,9 @@ function LaneHeader({ lane, columns }: { lane: BoardLane; columns: readonly Boar
         : (lane.name ?? '');
   return (
     <h2 className="sticky left-0 flex items-center gap-2 text-sm font-medium">
-      {lane.kind === 'assignee' ? <AssigneeAvatar user={lane.user ?? null} size={18} decorative /> : null}
+      {lane.kind === 'assignee' ? (
+        <AssigneeAvatar user={lane.user ?? null} size={18} decorative />
+      ) : null}
       {lane.kind === 'priority' ? <PriorityIcon priority={lane.priority ?? 0} /> : null}
       <span>{name}</span>
       <span className="text-xs font-normal text-fg-muted">{t('issues.count', { count })}</span>
@@ -557,7 +606,11 @@ const BoardColumnView = memo(function BoardColumnView(props: ColumnViewProps) {
           ) : null}
         </header>
       ) : null}
-      <SortableContext id={colDropId(lane.id, column.id)} items={ids} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={colDropId(lane.id, column.id)}
+        items={ids}
+        strategy={verticalListSortingStrategy}
+      >
         <ColumnBody {...props} setNodeRef={setNodeRef} />
       </SortableContext>
     </section>
@@ -625,7 +678,11 @@ function ColumnBody({
   }
   if (!virtual) {
     return (
-      <div ref={setRefs} role="list" className={cn('flex flex-col gap-2 px-2 pb-2', fill && 'min-h-0 flex-1 overflow-y-auto')}>
+      <div
+        ref={setRefs}
+        role="list"
+        className={cn('flex flex-col gap-2 px-2 pb-2', fill && 'min-h-0 flex-1 overflow-y-auto')}
+      >
         {cards.map((issue) => (
           <div role="listitem" key={issue.id}>
             {card(issue)}
