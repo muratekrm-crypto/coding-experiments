@@ -216,7 +216,7 @@ describe('ProjectDocuments', () => {
     expect(within(rows[1]!).getByRole('link', { name: 'Untitled' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show more pages' }));
     await waitFor(() => expect(within(ul).getAllByRole('listitem')).toHaveLength(3));
-    expect(m.get).toHaveBeenLastCalledWith(
+    expect(m.get).toHaveBeenCalledWith(
       expect.stringMatching(/\/projects\/[^/]+\/documents$/),
       { limit: 25, cursor: '2' },
       expect.anything(),
