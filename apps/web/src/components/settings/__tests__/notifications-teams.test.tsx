@@ -297,6 +297,34 @@ describe('workflow editor', { timeout: 30_000 }, () => {
     );
   });
 
+  it('edits send only the changed fields, and an unchanged save sends nothing (the API rejects empty updates)', async () => {
+    const user = userEvent.setup();
+    const states = workflowStates();
+    http.get.mockResolvedValue({ data: states });
+    http.patch.mockImplementation((_url: string, body: { name?: string }) =>
+      Promise.resolve({ data: { ...states[2]!, ...body } }),
+    );
+    renderWithProviders(<WorkflowEditor team={team()} />);
+
+    await user.click(await screen.findByRole('button', { name: 'Edit In Progress' }));
+    let dialog = screen.getByRole('dialog', { name: 'Edit “In Progress”' });
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(http.patch).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Edit In Progress' }));
+    dialog = screen.getByRole('dialog', { name: 'Edit “In Progress”' });
+    const name = within(dialog).getByLabelText(/^Name/);
+    await user.clear(name);
+    await user.type(name, 'Doing');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(http.patch).toHaveBeenCalledWith(expect.stringMatching(/\/states\/[^/]+$/), {
+        name: 'Doing',
+      }),
+    );
+  });
+
   it('is read-only for people who cannot manage the team', async () => {
     session.role = 'member';
     http.get.mockResolvedValue({ data: workflowStates() });

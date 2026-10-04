@@ -115,6 +115,14 @@ export const idParams = z.object({ orgId: uuidSchema, id: uuidSchema });
 
 export const okResponse = z.object({ ok: z.literal(true) });
 
+/**
+ * Partial-update (PATCH) bodies must change something: `{}` is a validation error rather than a
+ * silent no-op write (which would still bump versions, emit events and record activity).
+ */
+export const hasSomeField = (body: object): boolean =>
+  Object.values(body).some((v) => v !== undefined);
+export const EMPTY_UPDATE_MESSAGE = 'Provide at least one field to update';
+
 export const userSummarySchema = z.object({
   id: z.uuid(),
   name: z.string(),
