@@ -189,15 +189,21 @@ export function IssueList({
     [rows, virtualizer],
   );
 
+  /** J/K/arrows walk the issue rows (group headers are reached with Tab). */
   const move = (delta: number, extend: boolean): boolean => {
-    if (rows.length === 0) return false;
-    const current = activeKey ? rows.findIndex((r) => r.key === activeKey) : -1;
-    const next = Math.max(0, Math.min(rows.length - 1, current === -1 ? 0 : current + delta));
-    const row = rows[next]!;
-    if (extend && row.type === 'issue') {
+    if (issueRows.length === 0) return false;
+    const current = activeKey ? issueRows.findIndex((r) => r.key === activeKey) : -1;
+    const next =
+      current === -1
+        ? delta > 0
+          ? 0
+          : issueRows.length - 1
+        : Math.max(0, Math.min(issueRows.length - 1, current + delta));
+    const row = issueRows[next]!;
+    if (extend) {
       const sel = new Set(selection);
-      const cur = rows[current];
-      if (cur?.type === 'issue') sel.add(cur.issue.id);
+      const cur = issueRows[current];
+      if (cur) sel.add(cur.issue.id);
       sel.add(row.issue.id);
       setSelection(sel);
       if (!anchor && cur) setAnchor(cur.key);
@@ -208,7 +214,11 @@ export function IssueList({
 
   const inList = (e: KeyboardEvent) =>
     !!listRef.current && e.target instanceof Node && listRef.current.contains(e.target);
-  const onPage = (e: KeyboardEvent) => inList(e) || e.target === document.body;
+  /** Page-level keys work anywhere except inside popups (dialogs, menus, pickers). */
+  const onPage = (e: KeyboardEvent) =>
+    inList(e) ||
+    !(e.target instanceof Element) ||
+    !e.target.closest('[role="dialog"],[role="menu"],[role="listbox"],[role="toolbar"]');
   const activeRow = rows.find((r) => r.key === activeKey);
   const targets = (): IssueSummary[] =>
     selection.size
@@ -257,9 +267,9 @@ export function IssueList({
 
   // Default the roving focus target to the first row so the list has one tab stop.
   const tabKey =
-    activeKey && rows.some((r) => r.key === activeKey)
+    activeKey && issueRows.some((r) => r.key === activeKey)
       ? activeKey
-      : (rows.find((r) => r.type === 'issue')?.key ?? null);
+      : (issueRows[0]?.key ?? null);
 
   if (isLoading) {
     return (
@@ -332,11 +342,9 @@ export function IssueList({
                   key={row.key}
                   group={row.group}
                   collapsed={row.collapsed}
-                  focusable={tabKey === row.key}
                   rowKey={row.key}
                   style={style}
                   onToggle={() => setCollapsed((c) => toggleInSet(c, row.group.key))}
-                  onFocus={() => setActiveKey(row.key)}
                 />
               );
             }
@@ -378,19 +386,15 @@ export function IssueList({
 const GroupHeader = memo(function GroupHeader({
   group,
   collapsed,
-  focusable,
   rowKey,
   style,
   onToggle,
-  onFocus,
 }: {
   group: IssueGroup;
   collapsed: boolean;
-  focusable: boolean;
   rowKey: string;
   style: React.CSSProperties;
   onToggle: () => void;
-  onFocus: () => void;
 }) {
   const { t } = useI18n();
   const name = useGroupName(group);
@@ -404,10 +408,8 @@ const GroupHeader = memo(function GroupHeader({
       <h2 className="h-full">
         <button
           type="button"
-          tabIndex={focusable ? 0 : -1}
           aria-expanded={!collapsed}
           onClick={onToggle}
-          onFocus={onFocus}
           className="flex h-full w-full items-center gap-2 px-2 text-left text-sm font-medium sm:px-4"
         >
           {collapsed ? (
