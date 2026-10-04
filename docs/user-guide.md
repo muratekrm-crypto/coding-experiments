@@ -93,6 +93,11 @@ Invitations arrive by email and are valid for 7 days by default (an admin can ch
 3. Select **Continue**. You are taken to the new organization. Everyone except guests is also added
    to the **#general** channel.
 
+Without the link: once your email address is verified, **Create your organization** also lists the
+pending invitations sent to it under **You have been invited**, each with **Accept** (the same
+checks apply: the invitation must still be valid, and you can belong to at most 100
+organizations).
+
 ### Switch workspaces
 
 - Use the organization switcher at the top of the sidebar, or

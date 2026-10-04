@@ -12,4 +12,9 @@ export default {
   creating: 'Oluşturuluyor…',
   pendingInvites: 'Davet edildiniz',
   noOrgs: 'Henüz hiçbir organizasyonun üyesi değilsiniz.',
+  accept: 'Kabul et',
+  acceptInvite: '{org} davetini kabul et',
+  orCreate: 'Ya da yeni bir organizasyon oluşturun',
+  verifyForInvites:
+    'Adresinize gönderilen davetleri burada görmek için e-posta adresinizi doğrulayın (ya da davet e-postasındaki bağlantıyı açın).',
 } satisfies Messages<typeof en>;

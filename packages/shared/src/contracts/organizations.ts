@@ -138,3 +138,32 @@ export const invitationPreviewSchema = z.object({
   emailMatches: z.boolean().nullable(),
 });
 export type InvitationPreview = z.infer<typeof invitationPreviewSchema>;
+
+/** Result of accepting an invitation (by emailed token or from the account's invitation list). */
+export const invitationAcceptedSchema = z.object({
+  organizationId: z.uuid(),
+  slug: z.string(),
+  role: z.string(),
+});
+export type InvitationAccepted = z.infer<typeof invitationAcceptedSchema>;
+
+/**
+ * A pending invitation addressed to the signed-in user's (verified) email address, listed on
+ * the account so it can be accepted without the emailed link (e.g. during onboarding).
+ */
+export const accountInvitationSchema = z.object({
+  id: z.uuid(),
+  organization: z.object({
+    id: z.uuid(),
+    name: z.string(),
+    slug: z.string(),
+    icon: z.string().nullable(),
+  }),
+  role: z.enum(ASSIGNABLE_ORG_ROLES),
+  invitedBy: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+  expiresAt: isoDateTime,
+  createdAt: isoDateTime,
+});
+export type AccountInvitation = z.infer<typeof accountInvitationSchema>;
+
+export const accountInvitationParams = z.object({ invitationId: uuidSchema });

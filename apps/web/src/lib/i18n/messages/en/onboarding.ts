@@ -8,4 +8,9 @@ export default {
   creating: 'Creating…',
   pendingInvites: 'You have been invited',
   noOrgs: "You're not a member of any organization yet.",
+  accept: 'Accept',
+  acceptInvite: 'Accept the invitation to {org}',
+  orCreate: 'Or create a new organization',
+  verifyForInvites:
+    'Verify your email address to see the invitations sent to it here (or open the link in the invitation email).',
 };

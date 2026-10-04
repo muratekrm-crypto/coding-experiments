@@ -62,7 +62,7 @@ export function useSavePreferences() {
     mutationFn: (patch: PreferencePatch) =>
       http.patch<{ user: User }>('/api/v1/account/profile', patch),
     onMutate: async (patch) => {
-      await qc.cancelQueries({ queryKey: meQueryKey });
+      await qc.cancelQueries({ queryKey: meQueryKey, exact: true });
       const previous = qc.getQueryData<MeResponse | null>(meQueryKey);
       if (previous)
         qc.setQueryData(meQueryKey, { ...previous, user: { ...previous.user, ...patch } });

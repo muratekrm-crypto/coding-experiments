@@ -21,6 +21,7 @@ export default {
   notFoundTitle: 'Not found',
   pageNotFound: 'Page not found',
   goHome: 'Go home',
+  homeLink: 'NEXUS home',
   errorTitle: 'Something went wrong',
   errorBody: 'An unexpected error occurred. Please try again.',
   notFoundBody: 'This page does not exist or you do not have access to it.',

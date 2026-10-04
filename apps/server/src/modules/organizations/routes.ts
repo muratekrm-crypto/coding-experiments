@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import {
+  accountInvitationParams,
+  accountInvitationSchema,
   changeRoleBody,
   createInvitationBody,
   createOrganizationBody,
   deleteOrganizationBody,
+  invitationAcceptedSchema,
   invitationPreviewSchema,
   invitationSchema,
   listMembersQuery,
@@ -291,13 +294,40 @@ export const organizationsRoutes: AnyRoute[] = [
     auth: 'required',
     body: tokenBody,
     rateLimit: [{ rule: RATE_LIMITS.inviteAcceptIp, by: 'ip' }],
-    response: {
-      200: z.object({
-        data: z.object({ organizationId: z.uuid(), slug: z.string(), role: z.string() }),
-      }),
-    },
+    response: { 200: z.object({ data: invitationAcceptedSchema }) },
     handler: async ({ ctx, principal, body, meta }) => ({
       data: await orgs.acceptInvitation(ctx, principal, body.token, meta),
+    }),
+  }),
+
+  // Account-level (no org context, so API keys — which are org-bound — are rejected).
+  defineRoute({
+    method: 'GET',
+    url: '/api/v1/account/invitations',
+    tags: INVITES,
+    summary: 'My pending invitations',
+    description:
+      'Open, unexpired invitations addressed to the signed-in user’s email, for organizations they do not belong to yet. Empty unless the email is verified.',
+    auth: 'required',
+    response: { 200: z.object({ data: z.array(accountInvitationSchema) }) },
+    handler: async ({ ctx, principal }) => ({
+      data: await orgs.listAccountInvitations(ctx, principal),
+    }),
+  }),
+
+  defineRoute({
+    method: 'POST',
+    url: '/api/v1/account/invitations/:invitationId/accept',
+    tags: INVITES,
+    summary: 'Accept one of my invitations',
+    description:
+      'Same checks and effects as accepting with the emailed token. Requires a verified email (403); another person’s invitation is 404; a revoked, accepted or expired one is 410.',
+    auth: 'required',
+    params: accountInvitationParams,
+    rateLimit: [{ rule: RATE_LIMITS.inviteAcceptIp, by: 'ip' }],
+    response: { 200: z.object({ data: invitationAcceptedSchema }) },
+    handler: async ({ ctx, principal, params, meta }) => ({
+      data: await orgs.acceptAccountInvitation(ctx, principal, params.invitationId, meta),
     }),
   }),
 ];
