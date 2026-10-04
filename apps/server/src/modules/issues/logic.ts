@@ -150,11 +150,13 @@ export function relationDirection(
 
 // ------------------------------------------------------------------------------ sorting
 
-/** Urgent (1) first, "no priority" (0) last. */
-export const priorityRank = (p: number): number => (p === 0 ? 5 : p);
+/** Sort rank of "no priority" (0): after Low (4), so urgent (1) comes first and unset last. */
+const NO_PRIORITY_RANK = 5;
+
+export const priorityRank = (p: number): number => (p === 0 ? NO_PRIORITY_RANK : p);
 
 export const rankToPriority = (rank: number): IssuePriority =>
-  (rank === 5 ? 0 : rank) as IssuePriority;
+  (rank === NO_PRIORITY_RANK ? 0 : rank) as IssuePriority;
 
 /** Sentinels that place issues without a due date last in both sort directions. */
 export const NO_DUE_ASC = '9999-12-31';
@@ -167,7 +169,7 @@ export function isValidCursorKey(sort: IssueSort, k: CursorValue): boolean {
     case 'createdAt':
       return typeof k === 'string' && k.length <= 64 && !Number.isNaN(Date.parse(k));
     case 'priority':
-      return typeof k === 'number' && Number.isInteger(k) && k >= 1 && k <= 5;
+      return typeof k === 'number' && Number.isInteger(k) && k >= 1 && k <= NO_PRIORITY_RANK;
     case 'dueDate':
       return (
         typeof k === 'string' &&

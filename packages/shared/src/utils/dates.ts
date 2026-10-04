@@ -8,13 +8,19 @@
  *  - "Today" depends on the viewer's timezone and is computed with `todayInTimeZone`.
  */
 
+/** Milliseconds in a UTC calendar day (date arithmetic is done in UTC, see above). */
+export const DAY_MS = 86_400_000;
+
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Calendar dates outside this range are rejected as typos (e.g. 0202-01-01, 20255-01-01). */
+const MIN_YEAR = 1900;
+const MAX_YEAR = 2999;
 
 export function isValidDateOnly(value: string): boolean {
   const m = DATE_ONLY_RE.exec(value);
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  if (y < 1900 || y > 2999 || mo < 1 || mo > 12 || d < 1) return false;
+  if (y < MIN_YEAR || y > MAX_YEAR || mo < 1 || mo > 12 || d < 1) return false;
   return d <= daysInMonth(y, mo);
 }
 
@@ -67,7 +73,7 @@ export function compareDateOnly(a: string, b: string): number {
 }
 
 export function diffInDays(a: string, b: string): number {
-  return Math.round((toUtcDate(a).getTime() - toUtcDate(b).getTime()) / 86_400_000);
+  return Math.round((toUtcDate(a).getTime() - toUtcDate(b).getTime()) / DAY_MS);
 }
 
 export function isValidTimeZone(tz: string): boolean {

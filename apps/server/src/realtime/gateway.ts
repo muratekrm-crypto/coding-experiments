@@ -59,6 +59,9 @@ const MAX_PRESENCE_ORGS = 50;
 const PRE_AUTH_BUFFER = 64;
 /** Malformed messages tolerated per minute before the socket is closed with 4400. */
 const INVALID_MESSAGE_LIMIT = 10;
+const INVALID_MESSAGE_WINDOW_MS = 60_000;
+/** Startup waits this long for the Redis control subscription (ioredis retries on its own). */
+const REDIS_SUBSCRIBE_WAIT_MS = 5_000;
 const PRESENCE_THROTTLE_MS = 500;
 const PRESENCE_SWEEP_MS = PRESENCE_TTL_MS / 2;
 /** A typing signal lasts TYPING_TTL_MS; refreshes within this window are coalesced. */
@@ -145,7 +148,7 @@ export class RealtimeGateway {
     const subscribed = subscriber.subscribe(this.controlChannelName);
     // Do not block startup forever on Redis; ioredis re-subscribes once it (re)connects.
     const timeout = new Promise<'timeout'>((resolve) =>
-      setTimeout(() => resolve('timeout'), 5_000).unref(),
+      setTimeout(() => resolve('timeout'), REDIS_SUBSCRIBE_WAIT_MS).unref(),
     );
     const result = await Promise.race([subscribed.then(() => 'ok' as const), timeout]).catch(
       (err: unknown) => {
@@ -342,7 +345,7 @@ export class RealtimeGateway {
       principal,
       sessionId,
       new FixedWindow(RATE_LIMITS.wsMessage.limit, RATE_LIMITS.wsMessage.windowMs),
-      new FixedWindow(INVALID_MESSAGE_LIMIT, 60_000),
+      new FixedWindow(INVALID_MESSAGE_LIMIT, INVALID_MESSAGE_WINDOW_MS),
       this.ctx.metrics,
     );
     this.connections.add(conn);

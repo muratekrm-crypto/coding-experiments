@@ -13,6 +13,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import {
+  DAY_MS,
   QUOTAS,
   decodeCursor,
   encodeCursor,
@@ -848,7 +849,7 @@ export async function createInvitation(
           teamIds: [...new Set(input.teamIds)],
           invitedById: principal.userId,
           tokenHash: sha256Hex(token),
-          expiresAt: new Date(now.getTime() + settings.invitationTtlDays * 86_400_000),
+          expiresAt: new Date(now.getTime() + settings.invitationTtlDays * DAY_MS),
           lastSentAt: now,
           createdAt: now,
         })
@@ -935,7 +936,7 @@ export async function resendInvitation(
       .update(schema.invitations)
       .set({
         tokenHash: sha256Hex(token),
-        expiresAt: new Date(now.getTime() + settings.invitationTtlDays * 86_400_000),
+        expiresAt: new Date(now.getTime() + settings.invitationTtlDays * DAY_MS),
         lastSentAt: now,
         sendCount: inv.sendCount + 1,
       })
