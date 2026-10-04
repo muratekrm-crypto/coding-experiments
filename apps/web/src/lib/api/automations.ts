@@ -116,6 +116,13 @@ function storeAutomation(qc: QueryClient, orgId: string, a: Automation) {
   );
 }
 
+/** Store a server copy of a rule (e.g. the current version sent with a 409) in the caches. */
+export function useStoreAutomation(): (a: Automation) => void {
+  const orgId = useOrgId();
+  const qc = useQueryClient();
+  return (a) => storeAutomation(qc, orgId, a);
+}
+
 export function useCreateAutomation() {
   const orgId = useOrgId();
   const qc = useQueryClient();

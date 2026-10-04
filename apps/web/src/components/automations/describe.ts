@@ -72,15 +72,18 @@ export function stateTypeLabel(type: string, t: Translate): string {
     : type;
 }
 
+/**
+ * "A, B and C" / "A, B or C" in the locale's words; `plain` is a neutral comma list (value
+ * lists, where "and"/"or" would change the meaning of in/not_in).
+ */
 export function listFormat(
   items: readonly string[],
   locale: Locale,
-  type: 'conjunction' | 'disjunction' | 'unit' = 'unit',
+  type: 'conjunction' | 'disjunction' | 'plain' = 'plain',
 ): string {
+  if (type === 'plain') return items.join(', ');
   try {
-    return new Intl.ListFormat(locale, { type, style: type === 'unit' ? 'narrow' : 'long' }).format(
-      items,
-    );
+    return new Intl.ListFormat(locale, { type, style: 'long' }).format(items);
   } catch {
     return items.join(', ');
   }

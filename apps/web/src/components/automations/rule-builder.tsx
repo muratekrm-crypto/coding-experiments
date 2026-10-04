@@ -17,6 +17,7 @@ import { automationsContract } from '@nexus/shared/contracts';
 import {
   conflictCurrent,
   useCreateAutomation,
+  useStoreAutomation,
   useUpdateAutomation,
   type Automation,
 } from '@/lib/api/automations';
@@ -159,7 +160,7 @@ export function RuleBuilder({ automation, initialDraft, scopes, onDirtyChange }:
 
   // A newer copy of the rule arrived (refetch, our own toggle, a save elsewhere): adopt it when
   // nothing is being edited, or only its version when its content is what we started from.
-  if (automation && automation.version !== seenVersion) {
+  if (automation && automation.version > seenVersion) {
     setSeenVersion(automation.version);
     const fresh = automationToDraft(automation);
     if (!dirty) {
@@ -213,6 +214,7 @@ export function RuleBuilder({ automation, initialDraft, scopes, onDirtyChange }:
   const create = useCreateAutomation();
   const update = useUpdateAutomation(automation?.id ?? '');
   const pending = create.isPending || update.isPending;
+  const store = useStoreAutomation();
 
   /** Apply a change; server errors of the touched controls are cleared. */
   const change = (next: RuleDraft, touched: string[] = []) => {
@@ -377,6 +379,7 @@ export function RuleBuilder({ automation, initialDraft, scopes, onDirtyChange }:
     setServer([]);
     setSubmitted(false);
     setConflict(null);
+    store(conflict);
   };
 
   // ------------------------------------------------------------------------- render

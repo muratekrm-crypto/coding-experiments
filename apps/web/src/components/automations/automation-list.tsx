@@ -37,7 +37,11 @@ export const TEMPLATE_KEYS = {
   'label-project': 'labelProject',
 } as const satisfies Record<TemplateId, string>;
 
-/** Filters as state mirrored to the URL (same approach as the audit log). */
+/**
+ * Filters as state mirrored to the URL (shareable, survives reloads). State is the source of
+ * truth while editing, so a quick second change is not undone by a URL update that has not
+ * landed yet; any other URL change (a link, back/forward) resets the state from the URL.
+ */
 function useUrlFilters(): [ListFilters, (next: ListFilters) => void] {
   const router = useRouter();
   const pathname = usePathname();
@@ -46,14 +50,16 @@ function useUrlFilters(): [ListFilters, (next: ListFilters) => void] {
   const urlKey = filtersToSearchParams(fromUrl).toString();
   const [filters, setState] = useState(fromUrl);
   const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   if (urlKey !== seenUrlKey) {
     setSeenUrlKey(urlKey);
-    if (urlKey !== filtersToSearchParams(filters).toString()) setState(fromUrl);
+    if (urlKey === pendingKey) setPendingKey(null);
+    else setState(fromUrl);
   }
   const update = (next: ListFilters) => {
     const q = filtersToSearchParams(next).toString();
     setState(next);
-    setSeenUrlKey(q);
+    setPendingKey(q === urlKey ? null : q);
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
   };
   return [filters, update];
@@ -330,7 +336,7 @@ function AutomationRow({
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Link
             href={orgUrl(org.slug, orgRoutes.automation(a.id))}
-            className="truncate font-medium hover:underline"
+            className="break-words font-medium hover:underline"
           >
             {a.name}
           </Link>
