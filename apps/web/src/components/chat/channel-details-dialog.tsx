@@ -107,6 +107,7 @@ export function ChannelDetailsDialog({
   const [adding, setAdding] = useState<string[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'leave' | 'archive' | null>(null);
+  const [removing, setRemoving] = useState<chatContract.ChannelMember | null>(null);
 
   const members = useChannelMembers(channel.id, open && tab === 'members');
   const rows = useMemo(() => members.data?.pages.flatMap((p) => p.data) ?? [], [members.data]);
@@ -158,6 +159,7 @@ export function ChannelDetailsDialog({
   const remove = (m: chatContract.ChannelMember) =>
     run(`remove:${m.userId}`, async () => {
       await chatApi.removeMember(orgId, channel.id, m.userId);
+      setRemoving(null);
       toast.success(t('chat.details.removed', { name: m.name }));
       void qc.invalidateQueries({ queryKey: chatKeys.channel(orgId, channel.id) });
     });
@@ -299,7 +301,7 @@ export function ChannelDetailsDialog({
                     key={m.userId}
                     member={m}
                     canRemove={canRemove && m.userId !== myUserId}
-                    onRemove={() => void remove(m)}
+                    onRemove={() => setRemoving(m)}
                   />
                 ))}
               </ul>
@@ -376,8 +378,26 @@ export function ChannelDetailsDialog({
         title={t('chat.details.archiveConfirm', { name: channel.name ?? '' })}
         body={t('chat.details.archiveBody')}
         confirmLabel={t('chat.details.archive')}
+        destructive={false}
         pending={busy === 'archive'}
         onConfirm={() => void setArchived(true)}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title={t('chat.details.removeConfirm', {
+          name: removing?.name ?? '',
+          channel: channel.name ?? '',
+        })}
+        body={
+          channel.type === 'private'
+            ? t('chat.details.removeBodyPrivate')
+            : t('chat.details.removeBodyPublic')
+        }
+        confirmLabel={t('chat.details.removeAction')}
+        destructive={false}
+        pending={removing !== null && busy === `remove:${removing.userId}`}
+        onConfirm={() => removing && void remove(removing)}
       />
     </>
   );

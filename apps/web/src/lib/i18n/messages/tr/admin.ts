@@ -96,6 +96,11 @@ export default {
     leave: 'Takımdan ayrıl',
     left: 'Takımdan ayrıldınız',
     leaveTitle: '{team} takımından ayrılınsın mı?',
+    leaveBody: 'Konularını görmeye devam edebilir ve daha sonra yeniden katılabilirsiniz.',
+    leaveBodyPrivate:
+      'Bu takım özel: bir takım lideri veya yönetici sizi yeniden ekleyene kadar konularına erişiminizi kaybedersiniz.',
+    leaveBodyLoseAccess:
+      'Bir takım lideri veya yönetici sizi yeniden ekleyene kadar konularına erişiminizi kaybedersiniz.',
     add: 'Üye ekle',
     added: '{name} takıma eklendi',
     person: 'Kişi',
@@ -105,6 +110,7 @@ export default {
     remove: 'Çıkar',
     removeNamed: '{name} kişisini çıkar',
     removeTitle: '{name}, {team} takımından çıkarılsın mı?',
+    removeBody: 'Artık takımın üyesi olmaz. Takım özelse konularına erişimini kaybeder.',
     removed: 'Üye çıkarıldı',
     empty: 'Bu takımın üyesi yok.',
   },
@@ -261,6 +267,7 @@ export default {
     deleteNamed: '{name} şablonunu sil',
     editTitle: '“{name}” şablonunu düzenle',
     deleteTitle: '“{name}” şablonu silinsin mi?',
+    deleteBody: 'Bu şablondan oluşturulan konular etkilenmez.',
     deleted: '“{name}” şablonu silindi',
     name: 'Şablon adı',
     issueTitle: 'İş kaydı başlığı',

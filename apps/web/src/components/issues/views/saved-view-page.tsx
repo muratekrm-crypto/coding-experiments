@@ -191,7 +191,7 @@ function ViewContent({ view }: { view: SavedView }) {
         open={deleting}
         onOpenChange={setDeleting}
         title={t('issues.views.deleteTitle', { name: view.name })}
-        body={t('issues.views.deleteBody')}
+        body={view.shared ? t('issues.views.deleteBody') : t('issues.views.deleteBodyPersonal')}
         confirmLabel={t('issues.views.delete')}
         pending={remove.isPending}
         onConfirm={() =>
