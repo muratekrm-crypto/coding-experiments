@@ -9,7 +9,7 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "pnpm --parallel --filter @nexus/server --filter @nexus/web dev",
+    "dev": "pnpm --parallel --filter @nexus/server --filter @nexus/web run \"/^dev(:worker)?$/\"",
     "dev:server": "pnpm --filter @nexus/server dev",
     "dev:worker": "pnpm --filter @nexus/server dev:worker",
     "dev:web": "pnpm --filter @nexus/web dev",
