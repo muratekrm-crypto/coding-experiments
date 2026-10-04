@@ -29,7 +29,11 @@ export const newIssueResource = (team: TeamCtx) =>
   ({ kind: 'issue', team, isCreator: true, isAssignee: false }) as const;
 
 export async function viewerOf(db: Executor, org: OrgContext): Promise<Viewer> {
-  return { userId: org.subject.userId, readableTeamIds: new Set(await readableTeamIds(db, org)) };
+  return {
+    userId: org.subject.userId,
+    role: org.role,
+    readableTeamIds: new Set(await readableTeamIds(db, org)),
+  };
 }
 
 /**

@@ -92,7 +92,10 @@ const envSchema = z
     METRICS_TOKEN: z.string().optional(),
     /** Allow webhooks to private/loopback addresses (local development and tests only). */
     WEBHOOKS_ALLOW_PRIVATE_URLS: bool.default(false),
-    /** Expose /api/v1/dev/* (email previews). Forced off in production. */
+    /**
+     * Expose /api/v1/dev/* (unauthenticated email previews, i.e. every reset / magic-link token).
+     * Opt-in outside tests (a forgotten NODE_ENV must not publish them); forced off in production.
+     */
     DEV_ROUTES: bool.optional(),
     /** Execution budget per automation rule (runs per minute); excess runs are skipped. */
     AUTOMATION_RUNS_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(60),
@@ -148,7 +151,7 @@ const envSchema = z
       isTest: env.NODE_ENV === 'test',
       cookieSecure: env.COOKIE_SECURE ?? env.APP_URL.startsWith('https://'),
       graphqlIntrospection: env.GRAPHQL_INTROSPECTION ?? !isProd,
-      devRoutes: isProd ? false : (env.DEV_ROUTES ?? true),
+      devRoutes: isProd ? false : (env.DEV_ROUTES ?? env.NODE_ENV === 'test'),
       corsOrigins: [
         new URL(env.APP_URL).origin,
         ...env.CORS_ORIGINS.split(',')

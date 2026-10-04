@@ -29,6 +29,7 @@ export type AuditAction =
   | 'auth.magic_link_requested'
   | 'auth.magic_link_login'
   | 'auth.oauth_login'
+  | 'auth.unverified_account_claimed'
   | 'org.created'
   | 'org.updated'
   | 'org.deleted'

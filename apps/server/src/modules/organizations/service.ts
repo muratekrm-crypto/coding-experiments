@@ -19,7 +19,7 @@ import { inTransaction, type AppContext } from '../../context';
 import { recordAudit, type RequestMeta } from '../../events/audit';
 import { emit } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
-import { authorize } from '../../authz/resources';
+import { authorize, loadTeam } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
 import {
   ConflictError,
@@ -332,6 +332,9 @@ export async function listMemberPage(
   const cursor = decodeCursor(query.cursor);
   const m = schema.memberships;
   const u = schema.users;
+  // Guests and viewers never see other members' emails — so they must not be able to search by
+  // them either (a substring filter is an oracle that reveals an address character by character).
+  const hideEmail = org.role === 'guest' || org.role === 'viewer';
   const rows = await ctx.db
     .select({
       userId: u.id,
@@ -351,7 +354,7 @@ export async function listMemberPage(
         query.q
           ? or(
               ilike(u.name, `%${escapeLike(query.q)}%`),
-              ilike(u.email, `%${escapeLike(query.q)}%`),
+              hideEmail ? undefined : ilike(u.email, `%${escapeLike(query.q)}%`),
             )
           : undefined,
         cursor && typeof cursor.k === 'string'
@@ -364,7 +367,6 @@ export async function listMemberPage(
     )
     .orderBy(sql`lower(${u.name})`, asc(u.id))
     .limit(query.limit + 1);
-  const hideEmail = org.role === 'guest' || org.role === 'viewer';
   const hasMore = rows.length > query.limit;
   const page = rows.slice(0, query.limit).map((r) => ({
     member: {
@@ -701,6 +703,13 @@ export async function createInvitation(
         ),
       );
     if (teams.length !== new Set(input.teamIds).size) throw new NotFoundError('Team');
+    // Accepting the invitation adds the invitee to these teams: the inviter must be allowed to
+    // add members to each of them (same rule as POST /teams/:id/members), otherwise a member
+    // could invite a second account of their own into a private team they cannot see.
+    for (const team of teams) {
+      const { ctx: teamCtx } = await loadTeam(ctx.db, org, team.id);
+      authorize(org, 'administer', { kind: 'team', team: teamCtx }, 'Team');
+    }
   }
 
   const token = randomToken(32);

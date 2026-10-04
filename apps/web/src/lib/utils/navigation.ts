@@ -5,7 +5,11 @@ export function safeNext(value: string | null | undefined, fallback = '/'): stri
   if (/[\r\n\t]/.test(value)) return fallback;
   try {
     const u = new URL(value, 'https://nexus.invalid');
-    return u.origin === 'https://nexus.invalid' ? u.pathname + u.search + u.hash : fallback;
+    if (u.origin !== 'https://nexus.invalid') return fallback;
+    const path = u.pathname + u.search + u.hash;
+    // Dot segments normalize "/..//evil.example" into the protocol-relative "//evil.example",
+    // which the router would treat as another host: check the normalized result too.
+    return path.startsWith('//') || path.startsWith('/\\') ? fallback : path;
   } catch {
     return fallback;
   }
