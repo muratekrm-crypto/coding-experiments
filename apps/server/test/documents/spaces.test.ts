@@ -287,6 +287,39 @@ describe('space membership', () => {
     expect((await api().as(f.member).delete(`${url}/${f.viewer.id}`)).statusCode).toBe(404);
   });
 
+  it('lists members by name with keyset pagination', async () => {
+    const space = await createSpace(api().as(f.admin), f, { name: uniqueName('Paged') });
+    const url = `${orgPath(f)}/spaces/${space.id}/members`;
+    for (const u of [f.member, f.guest, f.viewer, f.owner])
+      expect((await api().as(f.admin).post(url, { userId: u.id })).statusCode).toBe(201);
+    const all = await api().as(f.member).get(`${url}?limit=100`);
+    expect(all.statusCode).toBe(200);
+    expect(all.json().pageInfo).toEqual({ nextCursor: null, hasMore: false });
+    const expected = all.json().data as Array<{ userId: string; name: string; joinedAt: string }>;
+    expect(expected).toHaveLength(5);
+    expect(Number.isNaN(Date.parse(expected[0]!.joinedAt))).toBe(false);
+
+    const paged: typeof expected = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < 3; i++) {
+      const res = await api()
+        .as(f.member)
+        .get(`${url}?limit=2${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
+      expect(res.statusCode).toBe(200);
+      paged.push(...res.json().data);
+      cursor = res.json().pageInfo.nextCursor;
+      expect(res.json().pageInfo.hasMore).toBe(i < 2);
+    }
+    expect(cursor).toBeNull();
+    expect(paged.map((m) => m.userId)).toEqual(expected.map((m) => m.userId));
+    // A malformed cursor starts over rather than failing.
+    const garbage = await api().as(f.member).get(`${url}?limit=2&cursor=not-a-cursor`);
+    expect(garbage.statusCode).toBe(200);
+    expect(garbage.json().data.map((m: { userId: string }) => m.userId)).toEqual(
+      expected.slice(0, 2).map((m) => m.userId),
+    );
+  });
+
   it('the last admin cannot step down while other members remain', async () => {
     const space = await createSpace(api().as(f.member), f, { name: uniqueName('Admins') });
     const url = `${orgPath(f)}/spaces/${space.id}/members`;

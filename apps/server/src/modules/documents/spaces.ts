@@ -1,6 +1,6 @@
-import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { canReadSpace } from '@nexus/shared/authz';
-import { QUOTAS, decodeCursor, encodeCursor, type OrgRole } from '@nexus/shared';
+import { QUOTAS, type OrgRole } from '@nexus/shared';
 import { formatRoom } from '@nexus/shared/realtime';
 import type { documentsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
@@ -19,6 +19,7 @@ import {
 } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors';
+import { byMemberName, memberPage } from '../../lib/member-list';
 import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import { actorIdOf } from './events';
@@ -343,9 +344,8 @@ export async function listSpaceMembers(
 }> {
   const access = await loadSpace(ctx.db, org, spaceId);
   authorize(org, 'read', access.resource, 'Space');
-  const cursor = decodeCursor(query.cursor);
   const u = schema.users;
-  const sortName = sql<string>`lower(${u.name})`;
+  const byName = byMemberName(u, query.cursor);
   const rows = await ctx.db
     .select({
       userId: u.id,
@@ -354,7 +354,7 @@ export async function listSpaceMembers(
       role: sm.role,
       orgRole: schema.memberships.role,
       joinedAt: sm.createdAt,
-      sortName,
+      sortName: byName.sortName,
     })
     .from(sm)
     .innerJoin(u, eq(u.id, sm.userId))
@@ -362,34 +362,10 @@ export async function listSpaceMembers(
       schema.memberships,
       and(eq(schema.memberships.userId, sm.userId), eq(schema.memberships.organizationId, org.id)),
     )
-    .where(
-      and(
-        eq(sm.spaceId, spaceId),
-        eq(sm.organizationId, org.id),
-        cursor && typeof cursor.k === 'string'
-          ? or(gt(sortName, cursor.k), and(eq(sortName, cursor.k), gt(u.id, cursor.id)))
-          : undefined,
-      ),
-    )
-    .orderBy(sortName, asc(u.id))
+    .where(and(eq(sm.spaceId, spaceId), eq(sm.organizationId, org.id), byName.after))
+    .orderBy(...byName.orderBy)
     .limit(query.limit + 1);
-  const hasMore = rows.length > query.limit;
-  const page = rows.slice(0, query.limit);
-  const last = page.at(-1);
-  return {
-    data: page.map((r) => ({
-      userId: r.userId,
-      name: r.name,
-      avatarUrl: r.avatarUrl,
-      role: r.role,
-      orgRole: r.orgRole,
-      joinedAt: r.joinedAt.toISOString(),
-    })),
-    pageInfo: {
-      hasMore,
-      nextCursor: hasMore && last ? encodeCursor({ k: last.sortName, id: last.userId }) : null,
-    },
-  };
+  return memberPage(rows, query.limit);
 }
 
 function assertAdminEligible(orgRole: OrgRole, role: SpaceRole) {

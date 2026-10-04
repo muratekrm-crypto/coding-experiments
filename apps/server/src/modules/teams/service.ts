@@ -1,9 +1,7 @@
-import { and, asc, count, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import {
   QUOTAS,
   WORKFLOW_STATE_TYPES,
-  decodeCursor,
-  encodeCursor,
   type OrgRole,
   type TeamRole,
   type Visibility,
@@ -25,6 +23,7 @@ import {
   type TeamRow,
 } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
+import { byMemberName, memberPage } from '../../lib/member-list';
 import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import { AppError, ConflictError, NotFoundError } from '../../lib/errors';
 import type { OrgContext } from '../../http/route';
@@ -454,10 +453,9 @@ export async function listTeamMembers(
 ): Promise<{ data: TeamMember[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
   const { ctx: teamCtx } = await loadTeam(ctx.db, org, teamId);
   authorize(org, 'read', { kind: 'team', team: teamCtx }, 'Team');
-  const cursor = decodeCursor(query.cursor);
   const tm = schema.teamMembers;
   const u = schema.users;
-  const sortName = sql<string>`lower(${u.name})`;
+  const byName = byMemberName(u, query.cursor);
   const rows = await ctx.db
     .select({
       userId: u.id,
@@ -466,7 +464,7 @@ export async function listTeamMembers(
       role: tm.role,
       orgRole: schema.memberships.role,
       joinedAt: tm.createdAt,
-      sortName,
+      sortName: byName.sortName,
     })
     .from(tm)
     .innerJoin(u, eq(u.id, tm.userId))
@@ -477,34 +475,10 @@ export async function listTeamMembers(
         eq(schema.memberships.userId, tm.userId),
       ),
     )
-    .where(
-      and(
-        eq(tm.organizationId, org.id),
-        eq(tm.teamId, teamId),
-        cursor && typeof cursor.k === 'string'
-          ? or(gt(sortName, cursor.k), and(eq(sortName, cursor.k), gt(u.id, cursor.id)))
-          : undefined,
-      ),
-    )
-    .orderBy(sortName, asc(u.id))
+    .where(and(eq(tm.organizationId, org.id), eq(tm.teamId, teamId), byName.after))
+    .orderBy(...byName.orderBy)
     .limit(query.limit + 1);
-  const hasMore = rows.length > query.limit;
-  const page = rows.slice(0, query.limit);
-  const last = page.at(-1);
-  return {
-    data: page.map((r) => ({
-      userId: r.userId,
-      name: r.name,
-      avatarUrl: r.avatarUrl,
-      role: r.role,
-      orgRole: r.orgRole,
-      joinedAt: r.joinedAt.toISOString(),
-    })),
-    pageInfo: {
-      hasMore,
-      nextCursor: hasMore && last ? encodeCursor({ k: last.sortName, id: last.userId }) : null,
-    },
-  };
+  return memberPage(rows, query.limit);
 }
 
 async function memberDto(tx: Executor, orgId: string, teamId: string, userId: string) {

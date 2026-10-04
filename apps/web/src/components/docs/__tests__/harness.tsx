@@ -18,10 +18,15 @@ export const orgMock = {
   can: () => true,
 };
 
-export function renderWithProviders(ui: ReactElement) {
+export function renderWithProviders(
+  ui: ReactElement,
+  /** Pre-fill the query cache so the first render already has its data (no async wait). */
+  seed?: (queryClient: QueryClient) => void,
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
   });
+  seed?.(queryClient);
   const result = render(
     <QueryClientProvider client={queryClient}>
       <I18nProvider initialLocale="en" timeZone="UTC">

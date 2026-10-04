@@ -245,6 +245,34 @@ describe('TableView (WAI-ARIA grid)', () => {
     expect(http.patch).not.toHaveBeenCalled();
   });
 
+  it('keeps an editor opened right after fast navigation (late animation frames do not steal focus)', async () => {
+    // Regression (flaky under load): each arrow key deferred focusing its cell to an animation
+    // frame. When frames ran late, a stale request focused an earlier cell after Enter had
+    // opened the editor, which blurred the input and committed / closed the edit.
+    const user = userEvent.setup();
+    renderTable();
+    await screen.findByText('Write spec');
+    await user.tab();
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    try {
+      await user.keyboard('{ArrowRight}{ArrowRight}{Enter}');
+      const input = within(cell(0, 2)).getByRole('textbox');
+      expect(input).toHaveFocus();
+      act(() => frames.splice(0).forEach((cb) => cb(performance.now())));
+      expect(within(cell(0, 2)).getByRole('textbox')).toHaveFocus();
+      expect(active()).toBeUndefined(); // focus is in the editor, not on a cell
+    } finally {
+      raf.mockRestore();
+    }
+    await user.keyboard('{Escape}');
+    expect(active()).toBe('0:2');
+    expect(http.patch).not.toHaveBeenCalled();
+  });
+
   it('toggles checkboxes with Space, opens rows with Ctrl+Enter, edits titles', async () => {
     const user = userEvent.setup();
     http.patch.mockImplementation(async (path: string, body: Record<string, unknown>) => ({

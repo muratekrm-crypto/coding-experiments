@@ -111,6 +111,8 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   /** FormData uploads (multipart). */
   formData?: FormData;
+  /** Let the request outlive the page (a save sent while the page is being unloaded). */
+  keepalive?: boolean;
 }
 
 export function buildQuery(query: RequestOptions['query']): string {
@@ -172,6 +174,7 @@ export async function api<T>(
       body,
       credentials: 'include',
       signal: options.signal,
+      ...(options.keepalive ? { keepalive: true } : {}),
     });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
@@ -200,7 +203,8 @@ export const http = {
   get: <T>(path: string, query?: RequestOptions['query'], signal?: AbortSignal) =>
     api<T>(path, { query, signal }),
   post: <T>(path: string, body?: unknown) => api<T>(path, { method: 'POST', body: body ?? {} }),
-  patch: <T>(path: string, body?: unknown) => api<T>(path, { method: 'PATCH', body: body ?? {} }),
+  patch: <T>(path: string, body?: unknown, options?: Pick<RequestOptions, 'keepalive'>) =>
+    api<T>(path, { ...options, method: 'PATCH', body: body ?? {} }),
   put: <T>(path: string, body?: unknown) => api<T>(path, { method: 'PUT', body: body ?? {} }),
   delete: <T = void>(path: string, body?: unknown) => api<T>(path, { method: 'DELETE', body }),
   upload: <T>(path: string, formData: FormData) => api<T>(path, { method: 'POST', formData }),

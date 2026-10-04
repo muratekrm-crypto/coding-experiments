@@ -144,10 +144,16 @@ export function toQueryParams(
 }
 
 /** The part of a view config PATCH that persists the query state. */
+export type ViewConfigPatch = {
+  filters: ReturnType<typeof completeFilters>;
+  filterMatch: 'all' | 'any';
+  sorts: ViewSort[];
+};
+
 export function toViewConfigPatch(
   state: QueryState,
   props: ReadonlyMap<string, DatabaseProperty>,
-): { filters: ReturnType<typeof completeFilters>; filterMatch: 'all' | 'any'; sorts: ViewSort[] } {
+): ViewConfigPatch {
   return {
     filters: completeFilters(state.filters, props),
     filterMatch: state.filterMatch,

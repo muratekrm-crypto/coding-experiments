@@ -413,12 +413,19 @@ export function useSchemaMutations(docId: string, databaseId: string) {
     mutationFn: ({
       viewId,
       body,
+      keepalive,
     }: {
       viewId: string;
       body: { name?: string; type?: 'table' | 'board'; config?: Record<string, unknown> };
+      /** Sent while the page unloads (a pending view save must still reach the server). */
+      keepalive?: boolean;
     }) =>
       http
-        .patch<{ data: DatabaseView }>(base(orgId, databaseId, 'views', viewId), body)
+        .patch<{ data: DatabaseView }>(
+          base(orgId, databaseId, 'views', viewId),
+          body,
+          ...(keepalive ? [{ keepalive }] : []),
+        )
         .then((r) => r.data),
     onMutate: ({ viewId, body }) => {
       const prev = qc.getQueryData<Database>(databaseKeys.byDoc(orgId, docId));

@@ -206,6 +206,10 @@ test.describe('inbox, search and dashboards', () => {
     );
     await expect(a.getByRole('button', { name: 'Show table' })).toBeVisible();
     await expectAccessible(a);
+    // The chart's data table view: a keyboard-reachable, labelled scroll region.
+    await a.getByRole('button', { name: 'Show table' }).click();
+    await expect(a.getByRole('table', { name: 'Throughput' })).toBeVisible();
+    await expectAccessible(a);
 
     aProblems.assertClean();
     bProblems.assertClean();
