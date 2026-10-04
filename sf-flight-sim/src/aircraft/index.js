@@ -251,6 +251,7 @@ export async function init(ctx) {
       // switch to the cockpit view doesn't hitch (the start menu usually hides this frame)
       if (model && !cockpit && ++framesSinceBuild === 90) setCockpit(cockpitOn, true);
       if (model) {
+        model.setNight?.(ctx.env?.nightFactor ?? 0);
         model.animate(vs, vdt);
         lights.update(vdt, vs, holder, !hidden);
         if (cockpit && cockpitOn) cockpit.update?.(vs, rdt, ctx);

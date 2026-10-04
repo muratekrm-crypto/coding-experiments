@@ -368,6 +368,10 @@ export function build({ config, quality = 'high', renderer } = {}) {
     setView(view) {
       discScale = view === 'cockpit' ? 0.12 : 1;
     },
+    /** Scene light level for the unlit parts (prop disc): 0 day … 1 night. */
+    setNight(night) {
+      disc.uniforms.uLight.value = 1 - 0.85 * night;
+    },
     /** Drive pivots from the visual state. */
     animate(vs, dt) {
       const s = vs.surfaces ?? {};

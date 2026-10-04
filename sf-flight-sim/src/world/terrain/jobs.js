@@ -178,6 +178,133 @@ export function jobDetailTexture(size = 256) {
   return out;
 }
 
+/** Ground size (m) of one tile of the canopy texture (CANOPY_SIZE texels). Shared with the shader. */
+export const CANOPY_TILE_M = 160;
+
+const encSlope = (v) => Math.max(0, Math.min(255, Math.round((0.5 + 0.5 * Math.max(-1, Math.min(1, v))) * 255)));
+
+/**
+ * Tileable canopy texture (size×size RGBA8, one tile = CANOPY_TILE_M metres):
+ *   R crown height 0..1 · G per-crown tone 0..1 (0.5 in gaps) · B, A = dR/dx, dR/dy per texel
+ *   (encoded 0.5 + 0.5 * slope / 0.35) so the shader bumps the normal without extra fetches and
+ *   mip levels average to a flat canopy (mean-preserving).
+ * Crowns sit on a jittered grid (no big holes, no visible lattice), radii 2–6.3 m with irregular
+ * lobed outlines and lumpy tops, and small clearings from a clumping noise — a forest canopy, not
+ * a field of identical discs.
+ */
+export function jobCanopyTexture(size = 512) {
+  const T = CANOPY_TILE_M;
+  const tpm = size / T; // texels per metre
+  const H = new Float32Array(size * size);
+  const tone = new Float32Array(size * size).fill(0.5);
+  const lump = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) lump[y * size + x] = fbm(x, y, size, 48, 2, 91);
+  const cells = 26; // ~6.2 m cells
+  const cell = size / cells;
+  const crowns = [];
+  for (let cj = 0; cj < cells; cj++) {
+    for (let ci = 0; ci < cells; ci++) {
+      const k = cj * cells + ci;
+      const cx = (ci + 0.5 + 0.9 * (hash2(k, 1, 7) - 0.5)) * cell;
+      const cy = (cj + 0.5 + 0.9 * (hash2(k, 2, 7) - 0.5)) * cell;
+      const clump = fbm(cx, cy, size, 5, 2, 13); // clearings where low
+      if (hash2(k, 3, 7) > 0.35 + 1.6 * (clump - 0.28)) continue;
+      crowns.push([cx, cy, (2.0 + 4.3 * hash2(k, 4, 7) ** 1.4) * tpm, hash2(k, 5, 7), k]);
+    }
+  }
+  // understorey / small crowns filling some gaps
+  for (let k = 0; k < cells * cells * 0.45; k++) {
+    const cx = hash2(k, 11, 7) * size;
+    const cy = hash2(k, 12, 7) * size;
+    if (fbm(cx, cy, size, 5, 2, 13) < 0.38) continue;
+    crowns.push([cx, cy, (1.3 + 1.3 * hash2(k, 13, 7)) * tpm, hash2(k, 14, 7) * 0.8, 10000 + k]);
+  }
+  for (const [cx, cy, r, tn, k] of crowns) {
+    const hc = 0.7 + 0.3 * hash2(k, 6, 7);
+    // lobed outline: r(theta) = r (1 + a3 sin(3 theta + p3) + a5 sin(5 theta + p5))
+    const a3 = 0.16 * hash2(k, 7, 7);
+    const a5 = 0.1 * hash2(k, 8, 7);
+    const p3 = hash2(k, 9, 7) * 6.283;
+    const p5 = hash2(k, 10, 7) * 6.283;
+    const R = Math.ceil(r * 1.3);
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        const px = Math.floor(cx) + dx;
+        const py = Math.floor(cy) + dy;
+        const ddx = px + 0.5 - cx;
+        const ddy = py + 0.5 - cy;
+        const th = Math.atan2(ddy, ddx);
+        const rr = r * (1 + a3 * Math.sin(3 * th + p3) + a5 * Math.sin(5 * th + p5));
+        const d2 = (ddx * ddx + ddy * ddy) / (rr * rr);
+        if (d2 >= 1) continue;
+        const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
+        const v = hc * (1 - d2) ** 0.6 * (0.82 + 0.36 * lump[i]);
+        if (v > H[i]) {
+          H[i] = v;
+          tone[i] = tn;
+        }
+      }
+    }
+  }
+  const out = new Uint8Array(size * size * 4);
+  let mean = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const o = i * 4;
+      const xl = y * size + ((x + size - 1) % size);
+      const xr = y * size + ((x + 1) % size);
+      const yu = ((y + size - 1) % size) * size + x;
+      const yd = ((y + 1) % size) * size + x;
+      out[o] = Math.round(Math.min(1, H[i]) * 255);
+      out[o + 1] = Math.round(tone[i] * 255);
+      out[o + 2] = encSlope((H[xr] - H[xl]) / 2 / 0.35);
+      out[o + 3] = encSlope((H[yd] - H[yu]) / 2 / 0.35);
+      mean += out[o] / 255;
+    }
+  }
+  return { data: out, size, meanHeight: mean / (size * size), slopeScale: 0.35 };
+}
+
+/** Ground size (m) of one tile of the grass texture at its finest use (the shader reuses it at
+ *  other, rotated scales). */
+export const GRASS_TILE_M = 1.37;
+
+/**
+ * Tileable near-ground grass texture (size×size RGBA8):
+ *   R fine grain "height" (tufts, ~3 cm at the finest scale) · G clumps (~20 cm) ·
+ *   B, A = dR/dx, dR/dy per texel (encoded like the canopy) for a micro-normal.
+ * All channels are mean-centred, so mip levels converge to a neutral value with distance.
+ */
+export function jobGrassTexture(size = 512) {
+  const st = (v, k) => Math.max(0, Math.min(1, 0.5 + (v - 0.5) * k));
+  const g = new Float32Array(size * size);
+  const out = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const tuft = fbm(x, y, size, 44, 3, 211);
+      const blade = hash2(x, y, 223); // per-texel sparkle (blade tips / gaps)
+      g[y * size + x] = st(0.78 * tuft + 0.22 * blade, 1.9);
+    }
+  }
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const o = i * 4;
+      out[o] = Math.round(g[i] * 255);
+      out[o + 1] = Math.round(st(fbm(x, y, size, 7, 4, 227), 1.7) * 255);
+      out[o + 2] = encSlope((g[y * size + ((x + 1) % size)] - g[y * size + ((x + size - 1) % size)]) / 2 / 0.35);
+      out[o + 3] = encSlope((g[((y + 1) % size) * size + x] - g[((y + size - 1) % size) * size + x]) / 2 / 0.35);
+    }
+  }
+  return { data: out, size, slopeScale: 0.35 };
+}
+
+/** All tiling detail textures in one job (worker). */
+export function jobDetailTextures(size = 256) {
+  return { detail: jobDetailTexture(size), canopy: jobCanopyTexture(512), grass: jobGrassTexture(512) };
+}
+
 /** Transferable buffers of a job result (for postMessage). */
 export function transferables(obj, list = [], seen = new Set()) {
   if (!obj || typeof obj !== 'object') return list;

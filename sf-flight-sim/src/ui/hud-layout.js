@@ -15,8 +15,8 @@ export const STRIP_W = 660;
 export const STRIP_H = 44;
 export const STRIP2_W = 340;
 export const STRIP2_H = 86;
-/** Smallest strip scale: keeps the 9.5 design-px labels at ≥ 8 CSS px. */
-export const STRIP_MIN_SCALE = 0.84;
+/** Smallest strip scale: keeps the 9.8 design-px labels at ≥ 8 CSS px. */
+export const STRIP_MIN_SCALE = 0.82;
 export const MAP_SMALL = 200;
 /** Approach annunciator pill (design px, scaled with the PFD). */
 export const PILL_W = 300;

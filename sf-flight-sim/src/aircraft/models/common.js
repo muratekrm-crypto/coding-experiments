@@ -166,6 +166,7 @@ export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe
   const uniforms = {
     uAngle: { value: 0 },
     uOpacity: { value: 0 },
+    uLight: { value: 1 }, // unlit shader: dimmed with the scene light (night)
     uBlades: { value: blades },
     uR0: { value: hubR / radius },
     uColor: { value: new THREE.Color(color) },
@@ -189,7 +190,7 @@ export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe
     fragmentShader: /* glsl */ `
       #include <common>
       #include <logdepthbuf_pars_fragment>
-      uniform float uAngle, uOpacity, uBlades, uR0;
+      uniform float uAngle, uOpacity, uBlades, uR0, uLight;
       uniform vec3 uColor, uTip;
       varying vec2 vP;
       void main() {
@@ -202,7 +203,7 @@ export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe
         float ghost = 0.5 + 0.5 * cos(uBlades * (a - uAngle));
         float cover = chord * (0.55 + 0.45 * pow(ghost, 5.0));
         float tipBand = smoothstep(0.9, 0.93, r) * (1.0 - smoothstep(0.985, 1.0, r));
-        vec3 col = mix(uColor, uTip, tipBand);
+        vec3 col = mix(uColor, uTip, tipBand) * uLight;
         float edge = 1.0 - smoothstep(0.97, 1.0, r);
         gl_FragColor = vec4(col, uOpacity * cover * edge);
         #include <colorspace_fragment>
