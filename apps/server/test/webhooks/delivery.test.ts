@@ -304,7 +304,7 @@ describe('delivery attempts', () => {
     expect(attempt!.responseStatus).toBeNull();
   });
 
-  it('auto-disables an endpoint after 20 consecutive failures; success resets the counter', async () => {
+  it('auto-disables an endpoint after 20 consecutive failed attempts; success resets the counter', async () => {
     const e = await endpoint(f);
     await webhooksConsumer.handle(t.ctx, await issueCreated(f));
     await webhooksConsumer.handle(t.ctx, await issueCreated(f));
@@ -332,7 +332,7 @@ describe('delivery attempts', () => {
       .from(schema.webhookEndpoints)
       .where(eq(schema.webhookEndpoints.id, e.id));
     expect(ep).toMatchObject({ enabled: false, consecutiveFailures: 20 });
-    expect(ep!.disabledReason).toMatch(/20 consecutive failed deliveries/);
+    expect(ep!.disabledReason).toMatch(/20 consecutive failed delivery attempts/);
     const [audit] = await t.ctx.db
       .select()
       .from(schema.auditLogs)

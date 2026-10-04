@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/ui/misc';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
-import { useAuth } from '@/lib/auth/auth-provider';
 import type { MessageKey } from '@/lib/i18n';
 import { useI18n, useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
@@ -343,9 +342,8 @@ export function SecretRevealDialog({
 
 /** The signed-in user's time zone (profile setting), falling back to the browser's. */
 export function useUserTimeZone(): string {
-  const { user } = useAuth();
-  const { timeZone } = useI18n();
-  return user?.timezone || timeZone;
+  // PreferencesSync makes the profile time zone the app-wide one (see lib/preferences).
+  return useI18n().timeZone;
 }
 
 /** Relative time with the absolute instant (user's time zone) below and in the title. */

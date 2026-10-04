@@ -16,6 +16,7 @@ import people from './people';
 import common from './common';
 import editor from './editor';
 import nav from './nav';
+import landing from './landing';
 import onboarding from './onboarding';
 import settings from './settings';
 
@@ -24,6 +25,7 @@ export const tr = {
   auth,
   editor,
   nav,
+  landing,
   onboarding,
   settings,
   issues,

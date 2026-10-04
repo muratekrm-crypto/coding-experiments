@@ -67,7 +67,8 @@
 
 - Check `nexus_outbox_pending` (worker `/metrics`), worker readiness and `job_failures`. Scale workers; if a single
   poison event fails repeatedly, it is dead-lettered after the retry budget and the queue moves on.
-- Webhook endpoints that fail 20 times in a row are auto-disabled; the owner sees the reason.
+- Webhook endpoints with 20 failed delivery attempts in a row (retries, redeliveries and test events
+  all count; any success resets the count) are auto-disabled; the owner sees the reason.
 
 ### Realtime degraded (users not seeing live updates)
 

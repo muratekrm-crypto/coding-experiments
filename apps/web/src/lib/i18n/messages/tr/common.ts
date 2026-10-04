@@ -23,6 +23,11 @@ export default {
   networkError:
     'Çevrimdışı görünüyorsunuz. Bağlantı geri geldiğinde değişiklikler yeniden denenecek.',
   notFoundTitle: 'Bulunamadı',
+  pageNotFound: 'Sayfa bulunamadı',
+  goHome: 'Ana sayfaya git',
+  homeLink: 'NEXUS ana sayfası',
+  errorTitle: 'Bir şeyler ters gitti',
+  errorBody: 'Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.',
   notFoundBody: 'Bu sayfa mevcut değil veya erişim izniniz yok.',
   forbiddenTitle: 'Erişim yok',
   forbiddenBody: 'Bu sayfayı görüntüleme izniniz yok.',

@@ -34,6 +34,7 @@ import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
 import { useIssueCustomFields } from './api';
 import { CustomFieldEditor } from './custom-fields';
+import { RecurrenceField } from './recurrence';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -205,6 +206,21 @@ export function IssueProperties({
                   disabled={disabled}
                   icon={<CalendarDays className="h-3.5 w-3.5" />}
                 />
+              }
+            />
+          </Row>
+          <Row label={t('issues.recurrence.field')}>
+            <RecurrenceField
+              issue={issue}
+              disabled={disabled}
+              onSave={(rule) =>
+                m
+                  .update(issue, { recurrence: rule })
+                  .then(() =>
+                    toast.success(
+                      t(rule ? 'issues.recurrence.saved' : 'issues.recurrence.removed'),
+                    ),
+                  )
               }
             />
           </Row>

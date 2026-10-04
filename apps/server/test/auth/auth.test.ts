@@ -319,4 +319,39 @@ describe('OAuth (dev provider)', () => {
     expect(cb.headers.location).toBe('http://localhost:3000/');
     expect(cookieValue(cb, 'nx_at')).toBeTruthy();
   });
+
+  /** Sign in with the dev provider; returns the /me user. */
+  async function ssoSignIn(email: string, startQuery: string) {
+    const start = await t.app.inject({
+      method: 'GET',
+      url: `/api/v1/auth/oauth/dev/start?redirectTo=/&${startQuery}`,
+    });
+    expect(start.statusCode).toBe(302);
+    const binding = cookieValue(start, 'nx_oauth')!;
+    const state = new URL(start.headers.location as string).searchParams.get('state')!;
+    const code = Buffer.from(JSON.stringify({ email, name: 'SSO Prefs' })).toString('base64url');
+    const cb = await t.app.inject({
+      method: 'GET',
+      url: `/api/v1/auth/oauth/dev/callback?code=${code}&state=${state}`,
+      headers: { cookie: `nx_oauth=${binding}` },
+    });
+    const me = await apiClient(t.app)
+      .as({ accessToken: cookieValue(cb, 'nx_at')! })
+      .get('/api/v1/auth/me');
+    return me.json().user as { locale: string; timezone: string };
+  }
+
+  it('a new account takes the browser language and time zone (like registration)', async () => {
+    const email = uniqueEmail('sso-prefs');
+    const user = await ssoSignIn(email, 'locale=tr&timezone=Asia%2FTokyo');
+    expect(user).toMatchObject({ locale: 'tr', timezone: 'Asia/Tokyo' });
+    // An existing account keeps its profile: signing in again does not overwrite it.
+    const again = await ssoSignIn(email, 'locale=en&timezone=America%2FNew_York');
+    expect(again).toMatchObject({ locale: 'tr', timezone: 'Asia/Tokyo' });
+  });
+
+  it('ignores unusable language / time zone hints instead of failing the sign-in', async () => {
+    const user = await ssoSignIn(uniqueEmail('sso-bad'), 'locale=xx&timezone=Mars%2FOlympus');
+    expect(user).toMatchObject({ locale: 'en', timezone: 'UTC' });
+  });
 });

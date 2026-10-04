@@ -1,4 +1,17 @@
-import { and, asc, count, eq, gt, ilike, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  ilike,
+  inArray,
+  isNull,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import {
   QUOTAS,
   decodeCursor,
@@ -10,6 +23,7 @@ import {
 } from '@nexus/shared';
 import {
   orgSettingsSchema,
+  type AccountInvitation,
   type Invitation,
   type Member,
   type OrgSettings,
@@ -1024,12 +1038,144 @@ export async function previewInvitation(
   };
 }
 
+type AcceptedInvitation = { organizationId: string; slug: string; role: OrgRole };
+
+/**
+ * Accept an invitation row already locked FOR UPDATE by the caller — the single acceptance
+ * path for the emailed-token flow and the account flow: validity (not revoked / accepted /
+ * expired, organization still exists), email match, membership quota, team and #general
+ * membership, audit entry, `member.joined` event and realtime notice.
+ */
+async function acceptLockedInvitation(
+  ctx: AppContext,
+  tx: Executor,
+  hooks: AfterCommit,
+  principal: Principal,
+  inv: InvitationRow | undefined,
+  meta: RequestMeta,
+  via: 'token' | 'account',
+): Promise<AcceptedInvitation> {
+  const now = ctx.clock.now();
+  if (!inv || inv.revokedAt || inv.acceptedAt)
+    throw new GoneError('This invitation is no longer valid');
+  if (inv.expiresAt <= now) throw new GoneError('This invitation has expired; ask for a new one');
+  const org = await getOrg(tx, inv.organizationId).catch(() => {
+    throw new GoneError('This invitation is no longer valid');
+  });
+  if (principal.email.toLowerCase() !== inv.email) {
+    throw new ForbiddenError(
+      `This invitation was sent to ${inv.email}. Sign in with that address to accept it.`,
+    );
+  }
+  const [existing] = await tx
+    .select({ role: schema.memberships.role })
+    .from(schema.memberships)
+    .where(
+      and(
+        eq(schema.memberships.organizationId, org.id),
+        eq(schema.memberships.userId, principal.userId),
+      ),
+    )
+    .limit(1);
+  let role: OrgRole = existing?.role ?? (inv.role as OrgRole);
+  if (!existing) {
+    await assertMembershipQuota(tx, principal.userId);
+    await tx
+      .insert(schema.memberships)
+      .values({ organizationId: org.id, userId: principal.userId, role: inv.role });
+    role = inv.role as OrgRole;
+    const teams = inv.teamIds.length
+      ? await tx
+          .select({ id: schema.teams.id })
+          .from(schema.teams)
+          .where(
+            and(
+              eq(schema.teams.organizationId, org.id),
+              inArray(schema.teams.id, inv.teamIds),
+              isNull(schema.teams.archivedAt),
+            ),
+          )
+      : [];
+    if (teams.length) {
+      await tx
+        .insert(schema.teamMembers)
+        .values(
+          teams.map((t) => ({
+            teamId: t.id,
+            userId: principal.userId,
+            organizationId: org.id,
+            role: 'member' as const,
+          })),
+        )
+        .onConflictDoNothing();
+    }
+    // Join the org-wide public channels named "general" so new members land somewhere.
+    const general = await tx
+      .select({ id: schema.channels.id })
+      .from(schema.channels)
+      .where(
+        and(
+          eq(schema.channels.organizationId, org.id),
+          eq(schema.channels.type, 'public'),
+          eq(schema.channels.name, 'general'),
+          isNull(schema.channels.archivedAt),
+        ),
+      )
+      .limit(1);
+    if (general[0] && role !== 'guest') {
+      await tx
+        .insert(schema.channelMembers)
+        .values({ channelId: general[0].id, userId: principal.userId, organizationId: org.id })
+        .onConflictDoNothing();
+    }
+  }
+  await tx
+    .update(schema.invitations)
+    .set({ acceptedAt: now, acceptedById: principal.userId })
+    .where(eq(schema.invitations.id, inv.id));
+  if (via === 'token') {
+    // Possession of the emailed token proves control of the mailbox.
+    await tx
+      .update(schema.users)
+      .set({ emailVerifiedAt: now })
+      .where(and(eq(schema.users.id, principal.userId), isNull(schema.users.emailVerifiedAt)));
+  }
+  await recordAudit(tx, {
+    organizationId: org.id,
+    actor: { type: 'user', id: principal.userId },
+    action: 'invitation.accepted',
+    targetType: 'invitation',
+    targetId: inv.id,
+    metadata: { role, via },
+    request: meta,
+  });
+  if (!existing) {
+    await emit(tx, 'member.joined', {
+      organizationId: org.id,
+      aggregateType: 'member',
+      aggregateId: principal.userId,
+      actor: { type: 'user', id: principal.userId },
+      payload: { userId: principal.userId, role, invitedById: inv.invitedById },
+    });
+    hooks.afterCommit(() =>
+      ctx.realtime.publish([`org:${org.id}`], {
+        type: 'member.joined',
+        orgId: org.id,
+        actorId: principal.userId,
+        data: { userId: principal.userId, name: principal.name, role },
+      }),
+    );
+  }
+  return { organizationId: org.id, slug: org.slug, role };
+}
+
+/** Accept with the token from the invitation email (the signed-in email must match). */
 export async function acceptInvitation(
   ctx: AppContext,
   principal: Principal,
   token: string,
   meta: RequestMeta,
-): Promise<{ organizationId: string; slug: string; role: OrgRole }> {
+): Promise<AcceptedInvitation> {
   return inTransaction(ctx, async (tx, hooks) => {
     const [inv] = await tx
       .select()
@@ -1037,115 +1183,94 @@ export async function acceptInvitation(
       .where(eq(schema.invitations.tokenHash, sha256Hex(token)))
       .for('update')
       .limit(1);
-    const now = ctx.clock.now();
-    if (!inv || inv.revokedAt || inv.acceptedAt)
-      throw new GoneError('This invitation is no longer valid');
-    if (inv.expiresAt <= now) throw new GoneError('This invitation has expired; ask for a new one');
-    const org = await getOrg(tx, inv.organizationId).catch(() => {
-      throw new GoneError('This invitation is no longer valid');
-    });
-    if (principal.email.toLowerCase() !== inv.email) {
-      throw new ForbiddenError(
-        `This invitation was sent to ${inv.email}. Sign in with that address to accept it.`,
-      );
-    }
-    const [existing] = await tx
-      .select({ role: schema.memberships.role })
-      .from(schema.memberships)
-      .where(
-        and(
-          eq(schema.memberships.organizationId, org.id),
-          eq(schema.memberships.userId, principal.userId),
-        ),
-      )
-      .limit(1);
-    let role: OrgRole = existing?.role ?? (inv.role as OrgRole);
-    if (!existing) {
-      await assertMembershipQuota(tx, principal.userId);
-      await tx
-        .insert(schema.memberships)
-        .values({ organizationId: org.id, userId: principal.userId, role: inv.role });
-      role = inv.role as OrgRole;
-      const teams = inv.teamIds.length
-        ? await tx
-            .select({ id: schema.teams.id })
-            .from(schema.teams)
-            .where(
-              and(
-                eq(schema.teams.organizationId, org.id),
-                inArray(schema.teams.id, inv.teamIds),
-                isNull(schema.teams.archivedAt),
-              ),
-            )
-        : [];
-      if (teams.length) {
-        await tx
-          .insert(schema.teamMembers)
-          .values(
-            teams.map((t) => ({
-              teamId: t.id,
-              userId: principal.userId,
-              organizationId: org.id,
-              role: 'member' as const,
-            })),
-          )
-          .onConflictDoNothing();
-      }
-      // Join the org-wide public channels named "general" so new members land somewhere.
-      const general = await tx
-        .select({ id: schema.channels.id })
-        .from(schema.channels)
-        .where(
-          and(
-            eq(schema.channels.organizationId, org.id),
-            eq(schema.channels.type, 'public'),
-            eq(schema.channels.name, 'general'),
-            isNull(schema.channels.archivedAt),
-          ),
-        )
-        .limit(1);
-      if (general[0] && role !== 'guest') {
-        await tx
-          .insert(schema.channelMembers)
-          .values({ channelId: general[0].id, userId: principal.userId, organizationId: org.id })
-          .onConflictDoNothing();
-      }
-    }
-    await tx
-      .update(schema.invitations)
-      .set({ acceptedAt: now, acceptedById: principal.userId })
-      .where(eq(schema.invitations.id, inv.id));
-    // Possession of the emailed token proves control of the mailbox.
-    await tx
-      .update(schema.users)
-      .set({ emailVerifiedAt: now })
-      .where(and(eq(schema.users.id, principal.userId), isNull(schema.users.emailVerifiedAt)));
-    await recordAudit(tx, {
-      organizationId: org.id,
-      actor: { type: 'user', id: principal.userId },
-      action: 'invitation.accepted',
-      targetType: 'invitation',
-      targetId: inv.id,
-      metadata: { role },
-      request: meta,
-    });
-    if (!existing) {
-      await emit(tx, 'member.joined', {
-        organizationId: org.id,
-        aggregateType: 'member',
-        aggregateId: principal.userId,
-        actor: { type: 'user', id: principal.userId },
-        payload: { userId: principal.userId, role, invitedById: inv.invitedById },
+    return acceptLockedInvitation(ctx, tx, hooks, principal, inv, meta, 'token');
+  });
+}
+
+/** The caller's current email if it is verified (account invitations require it), else null. */
+async function verifiedEmailOf(db: Executor, userId: string): Promise<string | null> {
+  const [user] = await db
+    .select({ email: schema.users.email, verifiedAt: schema.users.emailVerifiedAt })
+    .from(schema.users)
+    .where(and(eq(schema.users.id, userId), isNull(schema.users.deletedAt)))
+    .limit(1);
+  return user?.verifiedAt ? user.email.toLowerCase() : null;
+}
+
+const ACCOUNT_INVITATIONS_LIMIT = 50;
+
+/**
+ * Pending invitations addressed to the caller's email: open (not accepted / revoked),
+ * unexpired, for live organizations the caller does not belong to yet. Without a verified
+ * email the list is empty — anyone can register an address they do not control, and only a
+ * verified address proves the invitations are theirs (the emailed token proves it by itself).
+ */
+export async function listAccountInvitations(
+  ctx: AppContext,
+  principal: Principal,
+): Promise<AccountInvitation[]> {
+  const email = await verifiedEmailOf(ctx.db, principal.userId);
+  if (!email) return [];
+  const i = schema.invitations;
+  const o = schema.organizations;
+  const m = schema.memberships;
+  const rows = await ctx.db
+    .select({
+      inv: i,
+      org: { id: o.id, name: o.name, slug: o.slug, icon: o.icon },
+      inviterId: schema.users.id,
+      inviterName: schema.users.name,
+    })
+    .from(i)
+    .innerJoin(o, eq(o.id, i.organizationId))
+    .leftJoin(schema.users, eq(schema.users.id, i.invitedById))
+    .where(
+      and(
+        eq(i.email, email),
+        isNull(i.acceptedAt),
+        isNull(i.revokedAt),
+        gt(i.expiresAt, ctx.clock.now()),
+        isNull(o.deletedAt),
+        sql`NOT EXISTS (SELECT 1 FROM ${m} WHERE ${m.organizationId} = ${i.organizationId} AND ${m.userId} = ${principal.userId})`,
+      ),
+    )
+    .orderBy(desc(i.createdAt), asc(i.id))
+    .limit(ACCOUNT_INVITATIONS_LIMIT);
+  return rows.map((r) => ({
+    id: r.inv.id,
+    organization: r.org,
+    role: r.inv.role as AssignableOrgRole,
+    invitedBy: r.inviterId ? { id: r.inviterId, name: r.inviterName! } : null,
+    expiresAt: r.inv.expiresAt.toISOString(),
+    createdAt: r.inv.createdAt.toISOString(),
+  }));
+}
+
+/**
+ * Accept one of the caller's invitations by id (no emailed token). Requires a verified email
+ * (403 otherwise); an invitation addressed to someone else is a 404 (no existence leak); then
+ * the same checks and effects as the token flow (410 when revoked, accepted or expired).
+ */
+export async function acceptAccountInvitation(
+  ctx: AppContext,
+  principal: Principal,
+  invitationId: string,
+  meta: RequestMeta,
+): Promise<AcceptedInvitation> {
+  return inTransaction(ctx, async (tx, hooks) => {
+    const email = await verifiedEmailOf(tx, principal.userId);
+    if (!email)
+      throw new ForbiddenError('Verify your email address to accept invitations', {
+        reason: 'email_not_verified',
       });
-      hooks.afterCommit(() =>
-        ctx.realtime.publish([`org:${org.id}`], {
-          type: 'member.joined',
-          orgId: org.id,
-          actorId: principal.userId,
-          data: { userId: principal.userId, name: principal.name, role },
-        }),
-      );
-    }
-    return { organizationId: org.id, slug: org.slug, role };
+    const [inv] = await tx
+      .select()
+      .from(schema.invitations)
+      .where(and(eq(schema.invitations.id, invitationId), eq(schema.invitations.email, email)))
+      .for('update')
+      .limit(1);
+    if (!inv) throw new NotFoundError('Invitation');
+    // The principal's email may predate a just-confirmed change: compare against the row read here.
+    return acceptLockedInvitation(ctx, tx, hooks, { ...principal, email }, inv, meta, 'account');
   });
 }

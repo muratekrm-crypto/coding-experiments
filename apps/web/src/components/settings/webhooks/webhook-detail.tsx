@@ -3,6 +3,7 @@
 import {
   orgRoutes,
   orgUrl,
+  WEBHOOK_AUTO_DISABLE_AFTER_FAILED_ATTEMPTS,
   WEBHOOK_DELIVERY_STATUSES,
   type WebhookDeliveryStatus,
 } from '@nexus/shared';
@@ -198,6 +199,11 @@ function EndpointView({ endpoint }: { endpoint: Endpoint }) {
               {t('admin.webhooks.disabledReason', { reason: endpoint.disabledReason })}
             </p>
           ) : null}
+          <p className="text-xs text-fg-muted">
+            {t('admin.webhooks.autoDisableHint', {
+              count: WEBHOOK_AUTO_DISABLE_AFTER_FAILED_ATTEMPTS,
+            })}
+          </p>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
             <dt className="text-fg-muted">{t('admin.webhooks.events')}</dt>
             <dd className="flex flex-wrap gap-1">

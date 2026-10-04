@@ -104,6 +104,11 @@ export const invitations = pgTable(
     index('invitations_expires_idx')
       .on(t.expiresAt)
       .where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
+    // "My invitations" (GET /account/invitations, onboarding) finds open invitations by email
+    // across organizations; invitations_open_key leads with organization_id and cannot.
+    index('invitations_open_email_idx')
+      .on(t.email)
+      .where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
     check('invitations_not_owner', sql`${t.role} <> 'owner'`),
     check('invitations_email_lowercase', sql`${t.email} = lower(${t.email})`),
   ],

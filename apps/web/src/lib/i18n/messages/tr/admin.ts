@@ -395,7 +395,12 @@ export default {
     enabledBadge: 'Etkin',
     disabledBadge: 'Devre dışı',
     autoDisabled: 'Hatalardan sonra devre dışı',
-    failing: { one: '{count} başarısız gönderim', other: '{count} başarısız gönderim' },
+    failing: {
+      one: 'Art arda {count} başarısız deneme',
+      other: 'Art arda {count} başarısız deneme',
+    },
+    autoDisableHint:
+      'Art arda {count} gönderim denemesi başarısız olursa uç nokta otomatik olarak devre dışı bırakılır. Her deneme sayılır — otomatik yeniden denemeler, yeniden gönderimler ve test olayları — ve başarılı her deneme sayacı sıfırlar; uç noktayı yeniden etkinleştirmek de sıfırlar.',
     enabledToast: 'Uç nokta etkinleştirildi',
     disabledToast: 'Uç nokta devre dışı bırakıldı',
     disabledReason: 'Otomatik olarak devre dışı bırakıldı: {reason}',
@@ -621,15 +626,17 @@ export default {
       automation: 'Otomasyonlar',
     },
     typeDescriptions: {
-      assignment: 'Size bir iş kaydı atandığında.',
-      mention: 'Biri sizden @bahsettiğinde.',
-      comment: 'Takip ettiğiniz iş kayıtlarına yeni yorumlar.',
-      projectUpdate: 'Dahil olduğunuz projelerde paylaşılan güncellemeler.',
-      invite: 'Bir takıma, projeye veya kanala eklendiğinizde.',
-      statusChange: 'Takip ettiğiniz iş kayıtlarının durumu değiştiğinde.',
-      dependencyChange: 'İş kayıtlarınızı engelleyen kayıtlar değiştiğinde.',
-      threadReply: 'Katıldığınız sohbet konularındaki yanıtlar.',
-      automation: 'Otomasyon kurallarının gönderdiği bildirimler.',
+      assignment: 'Başka biri size bir iş kaydı atadığında (oluşturulurken veya sonradan).',
+      mention: 'Biri bir yorumda, sohbet mesajında veya belgede sizden @bahsettiğinde.',
+      comment: 'Biri izlediğiniz bir iş kaydına yorum yaptığında (yorum sizden bahsetmiyorsa).',
+      projectUpdate: 'Biri lideri veya üyesi olduğunuz bir projede güncelleme paylaştığında.',
+      invite: 'Davet ettiğiniz biri organizasyona katıldığında.',
+      statusChange: 'İzlediğiniz bir iş kaydı başka bir duruma geçtiğinde.',
+      dependencyChange:
+        'İzlediğiniz bir iş kaydına bir ilişki (engelliyor, engelleniyor, ilişkili, kopyası) eklendiğinde veya kaldırıldığında.',
+      threadReply:
+        'Başlattığınız veya yanıtladığınız bir sohbet konusuna biri yanıt verdiğinde (yanıt sizden bahsetmiyorsa).',
+      automation: 'Bir otomasyon kuralı size bildirim gönderdiğinde.',
     },
   },
 } satisfies Messages<typeof en>;

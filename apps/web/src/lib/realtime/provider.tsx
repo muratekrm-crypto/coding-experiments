@@ -83,6 +83,18 @@ export function useRealtimeMessages(handler: (msg: ServerMessage) => void): void
 }
 
 /**
+ * Called when the server revokes `room`: the user just lost read access to what it carries
+ * (removed from a private space, an issue moved into a team they cannot see, …). Pages use it to
+ * drop what they show instead of leaving the last copy on screen.
+ */
+export function useRoomRevoked(room: string | null, onRevoked: () => void): void {
+  useRealtimeMessages((msg) => {
+    if (room && msg.type === 'unsubscribed' && msg.reason === 'revoked' && msg.room === room)
+      onRevoked();
+  });
+}
+
+/**
  * Invalidate query key prefixes whenever an event of the given types arrives in `room`.
  * The default strategy for keeping lists fresh; feature code can patch caches directly
  * for hot paths instead.

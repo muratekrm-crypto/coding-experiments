@@ -79,6 +79,9 @@ export const ChatEditor = forwardRef<RichTextEditorHandle, ChatEditorProps>(func
         value={initialValue ?? undefined}
         onChange={onChange}
         variant="minimal"
+        // Message bodies are plain text with Markdown-style marks (logic/body.ts): offer only
+        // the marks that survive the round trip.
+        markSet="markdown"
         orgId={orgId}
         placeholder={placeholder}
         ariaLabel={ariaLabel}

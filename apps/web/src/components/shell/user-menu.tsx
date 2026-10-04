@@ -1,7 +1,5 @@
 'use client';
 
-import type { Locale, ThemePreference } from '@nexus/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Keyboard, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Avatar } from '@/components/ui/avatar';
@@ -14,33 +12,21 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/menu';
-import { http } from '@/lib/api/client';
-import { meQueryKey, useAuth } from '@/lib/auth/auth-provider';
+import { useAuth } from '@/lib/auth/auth-provider';
 import { useI18n } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
+import { useSavePreferences } from '@/lib/preferences/preferences';
 import { useTheme } from '@/lib/theme/theme';
 
 export function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
   const { user, logout } = useAuth();
-  const { t, locale, setLocale } = useI18n();
-  const { preference, setPreference } = useTheme();
+  const { t, locale } = useI18n();
+  const { preference } = useTheme();
   const { org } = useOrg();
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const savePref = useMutation({
-    mutationFn: (body: { theme?: ThemePreference; locale?: Locale }) =>
-      http.patch('/api/v1/account/profile', body),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: meQueryKey }),
-  });
+  // The profile is authoritative: saving updates it optimistically and PreferencesSync applies it.
+  const savePreferences = useSavePreferences();
   if (!user) return null;
-  const setTheme = (p: ThemePreference) => {
-    setPreference(p);
-    savePref.mutate({ theme: p });
-  };
-  const changeLocale = (l: Locale) => {
-    setLocale(l);
-    savePref.mutate({ locale: l });
-  };
   return (
     <Menu>
       <MenuTrigger
@@ -77,17 +63,23 @@ export function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
           <MenuCheckboxItem
             key={value}
             checked={preference === value}
-            onCheckedChange={() => setTheme(value)}
+            onCheckedChange={() => savePreferences.mutate({ theme: value })}
           >
             {label}
           </MenuCheckboxItem>
         ))}
         <MenuSeparator />
         <MenuLabel>{t('nav.language')}</MenuLabel>
-        <MenuCheckboxItem checked={locale === 'en'} onCheckedChange={() => changeLocale('en')}>
+        <MenuCheckboxItem
+          checked={locale === 'en'}
+          onCheckedChange={() => savePreferences.mutate({ locale: 'en' })}
+        >
           English
         </MenuCheckboxItem>
-        <MenuCheckboxItem checked={locale === 'tr'} onCheckedChange={() => changeLocale('tr')}>
+        <MenuCheckboxItem
+          checked={locale === 'tr'}
+          onCheckedChange={() => savePreferences.mutate({ locale: 'tr' })}
+        >
           Türkçe
         </MenuCheckboxItem>
         <MenuSeparator />

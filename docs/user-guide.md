@@ -93,6 +93,11 @@ Invitations arrive by email and are valid for 7 days by default (an admin can ch
 3. Select **Continue**. You are taken to the new organization. Everyone except guests is also added
    to the **#general** channel.
 
+Without the link: once your email address is verified, **Create your organization** also lists the
+pending invitations sent to it under **You have been invited**, each with **Accept** (the same
+checks apply: the invitation must still be valid, and you can belong to at most 100
+organizations).
+
 ### Switch workspaces
 
 - Use the organization switcher at the top of the sidebar, or
@@ -219,7 +224,7 @@ never fire while you are typing in a field.
 | -------------- | ---------------------------------------------------------- |
 | /              | Insert a block (documents, issue and project descriptions) |
 | @              | Mention someone                                            |
-| Ctrl/⌘ B, I, U | Bold, italic, underline                                    |
+| Ctrl/⌘ B, I, U | Bold, italic, underline (no underline in chat)             |
 | Ctrl/⌘ Enter   | Submit (create issue, send or save a comment)              |
 | Esc            | Cancel editing a comment                                   |
 
@@ -437,8 +442,11 @@ Issues can also be created by email (see [Integrations](#integrations)).
 
 **Recurring issues.** An issue can repeat daily, weekly, monthly or yearly; NEXUS then creates a new
 copy on each occurrence date, and the history shows "created the issue from a recurring schedule".
-The web app does not have a control for setting this up yet: recurrence is configured through the
-API (`recurrence` on an issue).
+Set it up with **Repeat** in the issue's properties: choose how often (every _n_ days, weeks, months
+or years), the weekdays of a weekly rule or the day of the month of a monthly one (months without
+that day use their last day), the start date and an optional end date. The dialog previews the
+next dates; the property shows a summary such as "Every 2 weeks on Mon, Thu" and the date of the
+next copy. **Stop repeating** removes the rule. The API field is `recurrence` on an issue.
 
 ### The issue page
 
@@ -693,7 +701,8 @@ Select text to show the formatting toolbar: **Bold**, **Italic**, **Underline**,
 **Inline code**, **Highlight** and **Link** (only http(s) and mailto links are allowed). Type **@**
 to mention a person; they are notified. The slash menu is available in documents and in issue and
 project descriptions; comments, chat and the quick-create dialog use a compact editor without
-headings and tables.
+headings and tables. Chat messages are stored as plain text with Markdown-style formatting, so the
+chat composer offers no **Underline** or **Highlight**.
 
 ### Editing together
 
@@ -1077,7 +1086,9 @@ things change.
 **Failed**, **Gave up**); open one to see the request, the response and every attempt, or
 **Redeliver now**. Failed deliveries are retried after about 30 seconds, 2 minutes, 10 minutes,
 1 hour, 6 hours and 12 hours (7 attempts in total). An endpoint is disabled automatically after 20
-consecutive failed attempts; enabling it again resets the count.
+failed delivery attempts in a row — every attempt counts (automatic retries, **Redeliver now** and
+test events), so three deliveries that use up their retries are enough. Any successful attempt
+resets the count, and so does enabling the endpoint again.
 
 ### Integrations
 

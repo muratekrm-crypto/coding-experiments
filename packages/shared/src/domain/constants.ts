@@ -98,6 +98,14 @@ export const WEBHOOK_DELIVERY_STATUSES = [
 ] as const;
 export type WebhookDeliveryStatus = (typeof WEBHOOK_DELIVERY_STATUSES)[number];
 
+/**
+ * A webhook endpoint is disabled automatically after this many failed delivery ATTEMPTS in a
+ * row — every attempt counts (automatic retries, manual redeliveries and test events), so one
+ * delivery that exhausts its retries adds up to 7. Any successful attempt resets the count, and
+ * so does enabling the endpoint again.
+ */
+export const WEBHOOK_AUTO_DISABLE_AFTER_FAILED_ATTEMPTS = 20;
+
 /** Event types emitted through the transactional outbox (webhooks, automations, notifications). */
 export const DOMAIN_EVENT_TYPES = [
   'issue.created',

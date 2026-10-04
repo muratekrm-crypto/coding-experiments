@@ -68,6 +68,8 @@ export interface RichTextEditorProps {
   autoFocus?: boolean;
   ariaLabel?: string;
   variant?: 'minimal' | 'full';
+  /** 'markdown': only marks a plain-text Markdown body can store (no underline / highlight). */
+  markSet?: 'rich' | 'markdown';
   /** Enables @mentions of organization members. */
   orgId?: string | null;
   collaboration?: CollaborationConfig | null;
@@ -169,6 +171,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       autoFocus = false,
       ariaLabel,
       variant = 'full',
+      markSet = 'rich',
       orgId,
       collaboration,
       className,
@@ -240,13 +243,14 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       () =>
         buildExtensions({
           variant,
+          markSet,
           placeholder: placeholder ?? t('editor.placeholder'),
           slash:
             variant === 'full' ? { labels: slashLabels, popupLabel: t('editor.slashLabel') } : null,
           mentions: orgId ? { search, popupLabel: t('editor.mentionLabel') } : null,
           collaboration,
         }),
-      [variant, placeholder, slashLabels, orgId, search, collaboration, t],
+      [variant, markSet, placeholder, slashLabels, orgId, search, collaboration, t],
     );
 
     const editor = useEditor(
@@ -370,6 +374,9 @@ function FormattingMenu({ editor }: { editor: Editor }) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [href, setHref] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);
+  // Only offer marks this editor's schema has (chat bodies store no underline / highlight).
+  const hasUnderline = 'underline' in editor.schema.marks;
+  const hasHighlight = 'highlight' in editor.schema.marks;
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -467,13 +474,15 @@ function FormattingMenu({ editor }: { editor: Editor }) {
             >
               <Italic className="size-4" />
             </MenuButton>
-            <MenuButton
-              label={t('editor.underline')}
-              active={state.underline}
-              onClick={() => editor.chain().focus().toggleUnderline().run()}
-            >
-              <UnderlineIcon className="size-4" />
-            </MenuButton>
+            {hasUnderline ? (
+              <MenuButton
+                label={t('editor.underline')}
+                active={state.underline}
+                onClick={() => editor.chain().focus().toggleUnderline().run()}
+              >
+                <UnderlineIcon className="size-4" />
+              </MenuButton>
+            ) : null}
             <MenuButton
               label={t('editor.strike')}
               active={state.strike}
@@ -488,13 +497,15 @@ function FormattingMenu({ editor }: { editor: Editor }) {
             >
               <Code className="size-4" />
             </MenuButton>
-            <MenuButton
-              label={t('editor.highlight')}
-              active={state.highlight}
-              onClick={() => editor.chain().focus().toggleHighlight().run()}
-            >
-              <Highlighter className="size-4" />
-            </MenuButton>
+            {hasHighlight ? (
+              <MenuButton
+                label={t('editor.highlight')}
+                active={state.highlight}
+                onClick={() => editor.chain().focus().toggleHighlight().run()}
+              >
+                <Highlighter className="size-4" />
+              </MenuButton>
+            ) : null}
             <MenuButton
               label={state.link ? t('editor.removeLink') : t('editor.link')}
               active={state.link}

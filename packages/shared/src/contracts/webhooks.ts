@@ -77,6 +77,10 @@ export const webhookEndpointSchema = z.object({
   enabled: z.boolean(),
   /** Why the endpoint was disabled (set when disabled automatically after repeated failures). */
   disabledReason: z.string().nullable(),
+  /**
+   * Failed delivery attempts in a row (automatic retries, redeliveries and test events all
+   * count); reset by any successful attempt or by enabling the endpoint again.
+   */
   consecutiveFailures: z.number().int(),
   /** First characters of the signing secret, to tell secrets apart after rotation. */
   secretPrefix: z.string(),

@@ -396,6 +396,7 @@ export function applyIssuePatch(
   if (p.archive !== undefined) {
     next.archivedAt = p.archive ? (issue.archivedAt ?? new Date().toISOString()) : null;
   }
+  if (p.recurrence !== undefined) next.isRecurring = p.recurrence !== null;
   return next;
 }
 
@@ -771,6 +772,12 @@ export function fieldValue(issue: IssueSummary, field: keyof IssuePatch): unknow
     case 'addLabelIds':
     case 'removeLabelIds':
       return null; // additive label edits commute
+    case 'recurrence':
+      // Summaries only know whether the issue repeats; details carry the rule.
+      return JSON.stringify(
+        ('recurrence' in issue ? (issue as Issue).recurrence?.rule : undefined) ??
+          issue.isRecurring,
+      );
     default:
       return (issue as unknown as Record<string, unknown>)[field] ?? null;
   }

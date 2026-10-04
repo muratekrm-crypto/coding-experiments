@@ -11,7 +11,7 @@ import {
   ResponseCode,
 } from '../webhooks/delivery-status';
 import { EventsPicker } from '../webhooks/events-picker';
-import { WebhooksSettings } from '../webhooks/webhooks-settings';
+import { EndpointStatus, WebhooksSettings } from '../webhooks/webhooks-settings';
 import { cacheDump, http, page, renderWithProviders, session } from './harness';
 
 vi.mock('@/lib/api/client', async (importOriginal) => ({
@@ -205,6 +205,45 @@ describe('delivery status rendering', { timeout: 30_000 }, () => {
     await user.click(screen.getByRole('button', { name: 'Redeliver now' }));
     await waitFor(() => expect(toastInfo).toHaveBeenCalledWith('This delivery already succeeded'));
     expect(toastError).not.toHaveBeenCalled();
+  });
+});
+
+describe('endpoint health wording', () => {
+  const endpoint = (over: Partial<webhooksContract.WebhookEndpoint>) =>
+    ({
+      id: ENDPOINT_ID,
+      url: 'https://example.com/hook',
+      description: null,
+      events: ['*'],
+      enabled: true,
+      disabledReason: null,
+      consecutiveFailures: 0,
+      secretPrefix: 'whsec_ONE',
+      createdBy: null,
+      createdAt: '2026-10-01T10:00:00.000Z',
+      updatedAt: '2026-10-01T10:00:00.000Z',
+      ...over,
+    }) as webhooksContract.WebhookEndpoint;
+
+  it('counts failed attempts in a row (the server counts attempts, not deliveries)', () => {
+    render(
+      <I18nProvider initialLocale="en">
+        <EndpointStatus endpoint={endpoint({ consecutiveFailures: 1 })} />
+        <EndpointStatus endpoint={endpoint({ consecutiveFailures: 7 })} />
+      </I18nProvider>,
+    );
+    expect(screen.getByText('1 failed attempt in a row')).toBeInTheDocument();
+    expect(screen.getByText('7 failed attempts in a row')).toBeInTheDocument();
+    expect(screen.queryByText(/failed deliver/)).toBeNull();
+  });
+
+  it('says so in Turkish too', () => {
+    render(
+      <I18nProvider initialLocale="tr">
+        <EndpointStatus endpoint={endpoint({ consecutiveFailures: 3 })} />
+      </I18nProvider>,
+    );
+    expect(screen.getByText('Art arda 3 başarısız deneme')).toBeInTheDocument();
   });
 });
 

@@ -11,11 +11,14 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/misc';
 import { ApiError, http } from '@/lib/api/client';
 import { usePostAuthRedirect } from '@/lib/auth/use-post-auth-redirect';
-import { useT } from '@/lib/i18n/provider';
+import { oauthStartUrl } from '@/lib/auth/oauth';
+import { useDocumentTitle } from '@/lib/hooks/use-document-title';
+import { useI18n } from '@/lib/i18n/provider';
 import { safeNext } from '@/lib/utils/navigation';
 
 export function LoginForm() {
-  const t = useT();
+  const { t, locale, timeZone } = useI18n();
+  useDocumentTitle(t('auth.signIn'));
   const params = useSearchParams();
   const redirect = usePostAuthRedirect();
   const [email, setEmail] = useState('');
@@ -129,7 +132,7 @@ export function LoginForm() {
             {providers.data.providers.map((p) => (
               <a
                 key={p.id}
-                href={`/api/v1/auth/oauth/${p.id}/start?redirectTo=${encodeURIComponent(safeNext(next, '/'))}`}
+                href={oauthStartUrl(p.id, safeNext(next, '/'), locale, timeZone)}
                 className="inline-flex h-9 items-center justify-center rounded-md border border-border text-sm font-medium hover:bg-surface-hover"
               >
                 {t('auth.continueWith', { provider: p.name })}

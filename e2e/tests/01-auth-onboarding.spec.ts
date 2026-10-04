@@ -144,4 +144,49 @@ test.describe('invitations', () => {
     await a.close();
     await b.close();
   });
+
+  test('an invited person accepts from onboarding once their email is verified', async ({
+    browser,
+    request,
+  }) => {
+    const ownerEmail = uniqueEmail('onb-owner');
+    const memberEmail = uniqueEmail('onb-member');
+    const a = await browser.newPage();
+    await register(a, { name: 'Owner O', email: ownerEmail });
+    const orgName = `Onboarding Invite Org ${Date.now()}`;
+    const slug = await createOrg(a, orgName);
+    await a.goto(`/${slug}/settings/members`);
+    await a.getByRole('button', { name: 'Invite people' }).click();
+    const dialog = a.getByRole('dialog', { name: 'Invite people' });
+    await dialog.getByLabel('Email').fill(memberEmail);
+    await dialog.getByRole('button', { name: 'Invite' }).click();
+    await expect(a.getByText(`Invitation sent to ${memberEmail}`)).toBeVisible();
+
+    // Registers directly (not through the link): unverified, so no invitations are listed yet.
+    const contextB = await browser.newContext();
+    const b = await contextB.newPage();
+    const { assertClean } = trackProblems(b, [/WebSocket/, /status of 40[134]/]);
+    await register(b, { name: 'Member M', email: memberEmail });
+    await b.waitForURL('**/onboarding');
+    await expect(b.getByText(/Verify your email address to see the invitations/)).toBeVisible();
+    await expect(b.getByRole('region', { name: 'You have been invited' })).toHaveCount(0);
+
+    const mail = await latestEmail(request, memberEmail, 'verify_email');
+    await b.goto(linkFrom(mail.text, '/verify-email'));
+    await expect(b.getByText('Your email is verified.')).toBeVisible();
+    await b.goto('/onboarding');
+    const invites = b.getByRole('region', { name: 'You have been invited' });
+    await expect(invites).toContainText(orgName);
+    await expect(invites).toContainText('Invited by Owner O');
+    await expectAccessible(b);
+    await invites.getByRole('button', { name: `Accept the invitation to ${orgName}` }).click();
+    await b.waitForURL(new RegExp(`/${slug}/`));
+    await expect(b.getByRole('navigation', { name: 'Primary' }).first()).toBeVisible();
+
+    await a.reload();
+    await expect(a.getByText('Member M')).toBeVisible();
+    assertClean();
+    await a.close();
+    await contextB.close();
+  });
 });

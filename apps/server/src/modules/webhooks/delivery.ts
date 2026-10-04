@@ -1,5 +1,9 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { isUuid, type WebhookDeliveryStatus } from '@nexus/shared';
+import {
+  isUuid,
+  WEBHOOK_AUTO_DISABLE_AFTER_FAILED_ATTEMPTS,
+  type WebhookDeliveryStatus,
+} from '@nexus/shared';
 import { schema } from '@nexus/db';
 import type { Env } from '../../config/env';
 import { inTransaction, type AppContext } from '../../context';
@@ -54,7 +58,8 @@ export const RETRY_SCHEDULE_MS = [
 export const MAX_DELIVERY_ATTEMPTS = RETRY_SCHEDULE_MS.length + 1;
 /** How long a claimed attempt keeps others away; well above DELIVERY_TIMEOUT_MS. */
 export const DELIVERY_LEASE_MS = 60_000;
-export const AUTO_DISABLE_AFTER_FAILURES = 20;
+/** Failed attempts in a row (not deliveries) before the endpoint is disabled; see shared docs. */
+export const AUTO_DISABLE_AFTER_FAILURES = WEBHOOK_AUTO_DISABLE_AFTER_FAILED_ATTEMPTS;
 const JITTER_RATIO = 0.1;
 /** Delayed jobs may fire marginally before next_attempt_at; tolerate that much. */
 const DUE_SLACK_MS = 2_000;
@@ -371,7 +376,7 @@ export async function deliverWebhook(
           .update(e)
           .set({
             enabled: false,
-            disabledReason: `Disabled automatically after ${health.failures} consecutive failed deliveries`,
+            disabledReason: `Disabled automatically after ${health.failures} consecutive failed delivery attempts`,
           })
           .where(eq(e.id, endpoint.id));
         await recordAudit(tx, {

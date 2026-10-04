@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/brand/logo';
+import { useOptionalI18n } from '@/lib/i18n/provider';
 
 export function AuthCard({
   title,
@@ -13,9 +16,10 @@ export function AuthCard({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const homeLabel = useOptionalI18n()?.t('common.homeLink') ?? 'NEXUS home';
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-bg-subtle px-4 py-10">
-      <Link href="/" className="mb-8 text-fg" aria-label="NEXUS home">
+      <Link href="/" className="mb-8 text-fg" aria-label={homeLabel}>
         <Logo />
       </Link>
       <main

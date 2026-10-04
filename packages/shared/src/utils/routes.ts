@@ -5,18 +5,23 @@
  */
 const seg = (v: string) => encodeURIComponent(v);
 
-export type ProjectTab =
-  | 'overview'
-  | 'roadmap'
-  | 'issues'
-  | 'board'
-  | 'calendar'
-  | 'activity'
-  | 'documents'
-  | 'analytics'
-  | 'updates';
+/** Project tabs; each one except 'overview' is a page folder under /projects/[projectId]/. */
+export const PROJECT_ROUTE_TABS = [
+  'overview',
+  'roadmap',
+  'issues',
+  'board',
+  'calendar',
+  'activity',
+  'documents',
+  'analytics',
+  'updates',
+] as const;
+export type ProjectTab = (typeof PROJECT_ROUTE_TABS)[number];
 
-export type TeamTab = 'issues' | 'active' | 'backlog' | 'board' | 'projects' | 'cycles';
+/** Team tabs; each one except 'issues' (the team root) is a page folder under /team/[teamKey]/. */
+export const TEAM_ROUTE_TABS = ['issues', 'active', 'backlog', 'board', 'projects'] as const;
+export type TeamTab = (typeof TEAM_ROUTE_TABS)[number];
 
 export const orgRoutes = {
   home: () => '/inbox',

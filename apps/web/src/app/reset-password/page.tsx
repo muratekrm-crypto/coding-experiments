@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { ResetForm } from './reset-form';
 
-export const metadata = { title: 'Reset password' };
+// Title: set (localized) by the page's client component, see useDocumentTitle.
 
 export default function ResetPasswordPage() {
   return (

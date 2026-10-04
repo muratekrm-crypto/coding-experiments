@@ -25,6 +25,17 @@ import {
   type Layout,
 } from './view-state';
 import { SaveViewDialog } from './views/save-view-dialog';
+import { SavedViewsMenu, type SavedViewsScope } from './views/saved-views-menu';
+
+/** The scope views saved from this surface get (mirrors what SaveViewDialog submits). */
+function viewsScope(
+  save: { teamId?: string | null; projectId?: string | null },
+  teamId: string | null | undefined,
+): SavedViewsScope {
+  if (save.projectId) return { projectId: save.projectId };
+  const team = save.teamId ?? teamId;
+  return team ? { teamId: team } : { orgWide: true };
+}
 
 export interface IssuesViewProps {
   /** Page defaults (memoize them); the URL stores differences only. */
@@ -45,6 +56,11 @@ export interface IssuesViewProps {
   actions?: ReactNode;
   /** "Save as view" (team/project scope of the new view); false hides it. */
   saveView?: { teamId?: string | null; projectId?: string | null } | false;
+  /**
+   * Show the "Views" menu listing the views saved in the `saveView` scope (default: whenever
+   * views can be saved here). Team pages turn it off: the team header has one already.
+   */
+  viewsMenu?: boolean;
   /** Accessible name for the list/board. */
   label?: string;
   groupOptions?: readonly GroupBy[];
@@ -74,6 +90,7 @@ function IssuesViewInner({
   empty,
   actions,
   saveView = {},
+  viewsMenu = true,
   label,
   groupOptions,
   className,
@@ -150,6 +167,7 @@ function IssuesViewInner({
             onReset={() => setState({ ...defaults, filters: state.filters })}
             groupOptions={groupOptions}
           />
+          {saveView && viewsMenu ? <SavedViewsMenu scope={viewsScope(saveView, teamId)} /> : null}
           {saveView ? (
             <Button
               size="sm"
