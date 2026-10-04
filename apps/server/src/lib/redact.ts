@@ -8,8 +8,9 @@ const SENSITIVE_KEY =
 
 const TOKEN_PATTERNS: RegExp[] = [
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
-  /\bnxk_[A-Za-z0-9_]{8,}/g, // NEXUS API keys
-  /\bwhsec_[A-Za-z0-9_]{8,}/g, // webhook secrets
+  /\bnxk_[A-Za-z0-9_-]{8,}/g, // NEXUS API keys (the secret part is base64url: may contain '-')
+  /\bnxe_[A-Za-z0-9_-]{8,}/g, // NEXUS inbound integration tokens (email)
+  /\bwhsec_[A-Za-z0-9_-]{8,}/g, // webhook secrets
   /\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g, // JWTs
   /\b(gh[pousr]_[A-Za-z0-9]{20,})/g, // GitHub tokens
   /\bxox[abprs]-[A-Za-z0-9-]{10,}/g, // Slack tokens

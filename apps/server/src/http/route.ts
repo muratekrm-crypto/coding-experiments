@@ -90,6 +90,11 @@ interface BaseSpec<P, Q, B, R extends ResponseMap> {
   hidden?: boolean;
   /** Content type of the request body for OpenAPI (default application/json). */
   consumes?: string;
+  /**
+   * Keep the exact JSON request body text on `req.rawBody` (inbound webhooks verify HMAC
+   * signatures over the raw bytes, which a parse/serialize round trip would not reproduce).
+   */
+  rawBody?: boolean;
 }
 
 export type RouteSpec<
@@ -273,5 +278,9 @@ export function registerRoute(app: FastifyInstance, ctx: AppContext, spec: AnyRo
 declare module 'fastify' {
   interface FastifyContextConfig {
     routeSpec?: AnyRoute;
+  }
+  interface FastifyRequest {
+    /** Raw JSON body text; set only for routes declared with `rawBody: true`. */
+    rawBody?: string;
   }
 }
