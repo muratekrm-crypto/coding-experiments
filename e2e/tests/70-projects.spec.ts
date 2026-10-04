@@ -529,6 +529,7 @@ test.describe('projects', () => {
     await expect(page.getByRole('heading', { level: 3, name: todayLabel })).toBeVisible();
     const todayFeed = page.getByRole('feed', { name: todayLabel });
     await expect(todayFeed).toContainText('posted a project update');
+    await expect(todayFeed).toContainText('commented on a project update');
     await expect(todayFeed).toContainText('linked the page to the project Hermes');
     await expect(todayFeed).toContainText('unlinked the page from the project Hermes');
     await expect(todayFeed.getByRole('link', { name: 'Pricing notes' }).first()).toBeVisible();

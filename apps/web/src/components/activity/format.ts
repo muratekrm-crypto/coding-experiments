@@ -669,6 +669,9 @@ function projectLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
       return [line('activity.project.archived')];
     case 'unarchived':
       return [line('activity.project.unarchived')];
+    case 'commented':
+      // Comments on the project's updates are recorded on the project.
+      return [line('activity.project.commented')];
     case 'update_posted':
       return [
         line('activity.project.updatePosted'),

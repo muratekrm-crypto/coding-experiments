@@ -145,6 +145,7 @@ export default {
     targetDateRemoved: 'removed the target date',
     healthChanged: 'changed the health from {from} to {to}',
     healthSet: 'set the health to {to}',
+    commented: 'commented on a project update',
     updatePosted: 'posted a project update',
     milestoneCreated: 'created the milestone {name}',
     milestoneUpdated: 'updated the milestone {name}',

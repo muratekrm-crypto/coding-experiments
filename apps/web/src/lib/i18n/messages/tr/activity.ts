@@ -150,6 +150,7 @@ export default {
     targetDateRemoved: 'hedef tarihi kaldırdı',
     healthChanged: 'sağlık durumunu {from} → {to} olarak değiştirdi',
     healthSet: 'sağlık durumunu {to} olarak ayarladı',
+    commented: 'bir proje güncellemesine yorum yaptı',
     updatePosted: 'bir proje güncellemesi paylaştı',
     milestoneCreated: '{name} kilometre taşını oluşturdu',
     milestoneUpdated: '{name} kilometre taşını güncelledi',

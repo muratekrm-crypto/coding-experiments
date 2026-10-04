@@ -369,6 +369,15 @@ describe('project and document sentences', () => {
     ).toBe('Ada updated the milestone GA');
   });
 
+  it('comments on project updates are described on the project', () => {
+    expect(text({ entityType: 'project', action: 'commented' })).toBe(
+      'Ada commented on a project update',
+    );
+    expect(text({ entityType: 'project', action: 'commented' }, { t: tr, lookups })).toBe(
+      'Ada bir proje güncellemesine yorum yaptı',
+    );
+  });
+
   const page = (e: Partial<Activity>) => text({ entityType: 'document', ...e });
   it.each<[Partial<Activity>, string]>([
     [{ action: 'created', ...change('title', null, 'Notes') }, 'Ada created the page'],
