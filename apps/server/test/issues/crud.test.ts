@@ -650,7 +650,11 @@ describe('team moves', () => {
     expect(moved.state).toMatchObject({ id: target.states.inProgress, type: 'started' });
     expect(moved.labels.map((l: { id: string }) => l.id)).toEqual([orgLabel]);
     expect(moved.assignee.id).toBe(f.member.id);
-    expectError(await api().as(f.member).get(`${url}/${issue.identifier}`), 404);
+    // The former identifier keeps resolving to the moved issue (links, notifications, commits).
+    expect((await api().as(f.member).get(`${url}/${issue.identifier}`)).json().data).toMatchObject({
+      id: issue.id,
+      identifier: `${target.key}-1`,
+    });
     expect((await api().as(f.member).get(`${url}/${target.key}-1`)).json().data.id).toBe(issue.id);
     const ev = (await outboxEvents(t, issue.id)).at(-1)!;
     expect(ev.payload).toMatchObject({

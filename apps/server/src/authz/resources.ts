@@ -127,7 +127,39 @@ export interface IssueAccess {
   resource: Extract<Resource, { kind: 'issue' }>;
 }
 
-/** Load an issue by uuid or human identifier (e.g. "ENG-42"), tenant-scoped. */
+/**
+ * The issue a human identifier ("ENG-42") refers to, including former identifiers: the team may
+ * have been renamed (team_key_aliases) or the issue moved to another team (issue_number_aliases).
+ * Live keys and numbers always win over aliases. Null when nothing matches.
+ */
+export async function resolveIssueIdentifier(
+  db: Executor,
+  orgId: string,
+  identifier: string,
+): Promise<string | null> {
+  const parsed = parseIssueIdentifier(identifier);
+  if (!parsed) return null;
+  const res = await db.execute(sql`
+    WITH team AS (
+      SELECT id FROM (
+        SELECT id, 0 AS rank FROM teams WHERE organization_id = ${orgId} AND key = ${parsed.teamKey}
+        UNION ALL
+        SELECT team_id, 1 FROM team_key_aliases
+         WHERE organization_id = ${orgId} AND key = ${parsed.teamKey}
+      ) candidates ORDER BY rank LIMIT 1
+    )
+    SELECT id FROM (
+      SELECT i.id, 0 AS rank FROM issues i, team
+       WHERE i.organization_id = ${orgId} AND i.team_id = team.id AND i.number = ${parsed.number}
+      UNION ALL
+      SELECT a.issue_id, 1 FROM issue_number_aliases a, team
+       WHERE a.organization_id = ${orgId} AND a.team_id = team.id AND a.number = ${parsed.number}
+    ) found ORDER BY rank LIMIT 1`);
+  const row = res.rows[0] as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
+/** Load an issue by uuid or human identifier (e.g. "ENG-42", or a former one), tenant-scoped. */
 export async function loadIssue(
   db: Executor,
   org: OrgContext,
@@ -137,9 +169,9 @@ export async function loadIssue(
   if (isUuid(idOrIdentifier)) {
     condition = eq(schema.issues.id, idOrIdentifier);
   } else {
-    const parsed = parseIssueIdentifier(idOrIdentifier);
-    if (!parsed) throw new NotFoundError('Issue');
-    condition = and(eq(schema.teams.key, parsed.teamKey), eq(schema.issues.number, parsed.number));
+    const id = await resolveIssueIdentifier(db, org.id, idOrIdentifier);
+    if (!id) throw new NotFoundError('Issue');
+    condition = eq(schema.issues.id, id);
   }
   const [row] = await db
     .select({ issue: issueColumns, team: schema.teams, teamRole: schema.teamMembers.role })

@@ -137,6 +137,36 @@ export const issues = pgTable(
   ],
 );
 
+/**
+ * The former (team, number) of issues moved to another team, so their old identifiers keep
+ * resolving. Numbers are never reused within a team (the counter only grows), so an alias can never
+ * shadow a live issue.
+ */
+export const issueNumberAliases = pgTable(
+  'issue_number_aliases',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    number: integer('number').notNull(),
+    issueId: uuid('issue_id')
+      .notNull()
+      .references(() => issues.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // Lookup by (team, number); also serves the team FK.
+    primaryKey({ columns: [t.teamId, t.number], name: 'issue_number_aliases_pkey' }),
+    // Issue deletion cascade.
+    index('issue_number_aliases_issue_idx').on(t.issueId),
+    // Organization purge / cascade.
+    index('issue_number_aliases_org_idx').on(t.organizationId),
+  ],
+);
+
 export const issueLabels = pgTable(
   'issue_labels',
   {

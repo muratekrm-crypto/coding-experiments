@@ -16,7 +16,7 @@ import {
 } from '@/lib/api/notifications';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { NotificationRow } from '../notification-row';
-import { groupDescription, notificationSummary } from '../notification-meta';
+import { groupDescription, notificationSummary, notificationTitle } from '../notification-meta';
 import { translate } from '@/lib/i18n';
 
 afterEach(cleanup);
@@ -35,6 +35,7 @@ function notif(over: Partial<Notification> = {}): Notification {
     entityId: '00000000-0000-4000-8000-0000000000e1',
     groupKey: 'issue:e1',
     data: { title: 'Fix login', identifier: 'ENG-42', url: '/issue/ENG-42', excerpt: 'hey @you' },
+    accessible: true,
     readAt: null,
     archivedAt: null,
     createdAt: NOW,
@@ -245,6 +246,17 @@ describe('notification display', () => {
     expect(link).toHaveTextContent('3 notifications, 2 unread');
     expect(link).toHaveTextContent('Unread');
     expect(screen.getByRole('button', { name: 'Mark as read' })).toBeInTheDocument();
+  });
+
+  it('a notification whose subject is no longer accessible shows no title or excerpt', () => {
+    const n = notif({ accessible: false, data: { title: '', url: '' } });
+    expect(notificationTitle(t, n)).toBe('No longer available to you');
+    renderRow(n);
+    const link = screen.getByRole('link');
+    expect(link).toHaveTextContent('Ada Lovelace mentioned you');
+    expect(link).toHaveTextContent('No longer available to you');
+    expect(link).not.toHaveTextContent('Fix login');
+    expect(link).not.toHaveTextContent('hey @you');
   });
 
   it('read rows offer "mark as unread"; the archived view offers "move to inbox"', () => {

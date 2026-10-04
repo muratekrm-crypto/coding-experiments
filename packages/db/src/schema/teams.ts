@@ -47,6 +47,30 @@ export const teams = pgTable(
   ],
 );
 
+/**
+ * Former team keys, so identifiers in existing links ("ENG-42" after the team became "PLAT") keep
+ * resolving. A live team key always wins over an alias; the latest rename of a key wins.
+ */
+export const teamKeyAliases = pgTable(
+  'team_key_aliases',
+  {
+    organizationId: uuid('organization_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    key: varchar('key', { length: 6 }).notNull(),
+    teamId: uuid('team_id')
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // Lookup by (org, key); also serves the organization FK.
+    primaryKey({ columns: [t.organizationId, t.key], name: 'team_key_aliases_pkey' }),
+    // Team deletion cascade.
+    index('team_key_aliases_team_idx').on(t.teamId),
+  ],
+);
+
 export const teamMembers = pgTable(
   'team_members',
   {
