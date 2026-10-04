@@ -1066,7 +1066,9 @@ things change.
 **Failed**, **Gave up**); open one to see the request, the response and every attempt, or
 **Redeliver now**. Failed deliveries are retried after about 30 seconds, 2 minutes, 10 minutes,
 1 hour, 6 hours and 12 hours (7 attempts in total). An endpoint is disabled automatically after 20
-consecutive failed attempts; enabling it again resets the count.
+failed delivery attempts in a row — every attempt counts (automatic retries, **Redeliver now** and
+test events), so three deliveries that use up their retries are enough. Any successful attempt
+resets the count, and so does enabling the endpoint again.
 
 ### Integrations
 

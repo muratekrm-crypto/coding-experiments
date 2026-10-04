@@ -383,7 +383,9 @@ export default {
     enabledBadge: 'Enabled',
     disabledBadge: 'Disabled',
     autoDisabled: 'Disabled after failures',
-    failing: { one: '{count} failed delivery', other: '{count} failed deliveries' },
+    failing: { one: '{count} failed attempt in a row', other: '{count} failed attempts in a row' },
+    autoDisableHint:
+      'An endpoint is disabled automatically after {count} failed delivery attempts in a row. Every attempt counts — automatic retries, redeliveries and test events — and any successful attempt resets the count, as does enabling the endpoint again.',
     enabledToast: 'Endpoint enabled',
     disabledToast: 'Endpoint disabled',
     disabledReason: 'Disabled automatically: {reason}',

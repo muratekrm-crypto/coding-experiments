@@ -388,7 +388,12 @@ export default {
     enabledBadge: 'Etkin',
     disabledBadge: 'Devre dışı',
     autoDisabled: 'Hatalardan sonra devre dışı',
-    failing: { one: '{count} başarısız gönderim', other: '{count} başarısız gönderim' },
+    failing: {
+      one: 'Art arda {count} başarısız deneme',
+      other: 'Art arda {count} başarısız deneme',
+    },
+    autoDisableHint:
+      'Art arda {count} gönderim denemesi başarısız olursa uç nokta otomatik olarak devre dışı bırakılır. Her deneme sayılır — otomatik yeniden denemeler, yeniden gönderimler ve test olayları — ve başarılı her deneme sayacı sıfırlar; uç noktayı yeniden etkinleştirmek de sıfırlar.',
     enabledToast: 'Uç nokta etkinleştirildi',
     disabledToast: 'Uç nokta devre dışı bırakıldı',
     disabledReason: 'Otomatik olarak devre dışı bırakıldı: {reason}',
