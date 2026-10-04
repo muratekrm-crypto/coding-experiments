@@ -57,7 +57,7 @@ export function defaultCommentRoom(target: CommentTargetRef): string | null {
   return null;
 }
 
-export const COMMENTS_PAGE_SIZE = 100;
+const COMMENTS_PAGE_SIZE = 100;
 /** Pages fetched up front; more are loaded on demand ("Load more comments"). */
 const INITIAL_PAGES = 3;
 const RECONCILE_DELAY_MS = 1_000;
@@ -82,7 +82,7 @@ function fetchPage(
 
 let clientSeq = 0;
 /** Random id echoed back by the API (REST + realtime) to reconcile optimistic comments. */
-export function newClientId(): string {
+function newClientId(): string {
   clientSeq += 1;
   const random =
     typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -106,11 +106,7 @@ function chain(map: Map<string, Promise<unknown>>, key: string, fn: () => Promis
   return run;
 }
 
-export function dispatchComments(
-  qc: QueryClient,
-  key: readonly unknown[],
-  action: CommentsAction,
-): void {
+function dispatchComments(qc: QueryClient, key: readonly unknown[], action: CommentsAction): void {
   qc.setQueryData<CommentsState>(key, (s) => reduceComments(s ?? EMPTY_COMMENTS, action));
 }
 

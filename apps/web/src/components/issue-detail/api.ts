@@ -20,7 +20,7 @@ type Attachment = attachmentsContract.Attachment;
 type RelationType = issuesContract.IssueRelationDirection;
 export type CustomFieldDefinition = teamsContract.CustomField;
 
-export const detailKeys = {
+const detailKeys = {
   watchers: (orgId: string, issueId: string) =>
     [...issueKeys.all(orgId), 'watchers', issueId] as const,
   attachments: (orgId: string, issueId: string) =>
@@ -33,7 +33,7 @@ const messageOf = (err: unknown, fallback: string) =>
   err instanceof ApiError ? err.message : fallback;
 
 /** Patch every cached detail copy of an issue (fields that do not bump the version). */
-export function patchIssueDetail(
+function patchIssueDetail(
   qc: QueryClient,
   orgId: string,
   issueId: string,

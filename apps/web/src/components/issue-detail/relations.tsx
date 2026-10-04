@@ -17,7 +17,7 @@ import { useOrg } from '@/lib/org/org-provider';
 import { useRelationMutations } from './api';
 
 type RelationType = issuesContract.IssueRelationDirection;
-export const RELATION_ORDER: readonly RelationType[] = [
+const RELATION_ORDER: readonly RelationType[] = [
   'blocked_by',
   'blocks',
   'relates',

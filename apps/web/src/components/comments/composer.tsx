@@ -17,7 +17,7 @@ function hasEmbedded(node: RichTextNode): boolean {
 }
 
 /** Mirrors the server's "Comment must not be empty" rule. */
-export function isBlankDoc(doc: RichTextDoc | null | undefined): boolean {
+function isBlankDoc(doc: RichTextDoc | null | undefined): boolean {
   if (!doc) return true;
   return extractPlainText(doc).trim().length === 0 && !hasEmbedded(doc);
 }

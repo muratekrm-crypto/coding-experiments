@@ -26,7 +26,7 @@ export const activityKeys = {
     ['org', orgId, 'activity', entityType, entityId] as const,
 };
 
-export const ACTIVITY_PAGE_SIZE = 50;
+const ACTIVITY_PAGE_SIZE = 50;
 
 interface Page {
   data: Activity[];
@@ -53,7 +53,7 @@ export function useActivity(orgId: string, entityType: ActivityEntityType, entit
 }
 
 /** Realtime room whose events change an entity's history. */
-export function activityRoom(entityType: ActivityEntityType, entityId: string): string {
+function activityRoom(entityType: ActivityEntityType, entityId: string): string {
   return formatRoom(entityType === 'document' ? 'doc' : entityType, entityId);
 }
 

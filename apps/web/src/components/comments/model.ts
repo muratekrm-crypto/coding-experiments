@@ -82,7 +82,6 @@ export type CommentsAction =
 // ---------------------------------------------------------------------------------- helpers
 
 export const localIdOf = (clientId: string) => `local-${clientId}`;
-export const isLocalId = (id: string) => id.startsWith('local-');
 
 const time = (iso: string): number => {
   const t = Date.parse(iso);

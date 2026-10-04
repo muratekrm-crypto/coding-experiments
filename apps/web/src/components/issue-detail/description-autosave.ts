@@ -74,7 +74,7 @@ export function sameDoc(a: RichTextDoc | null | undefined, b: RichTextDoc | null
   return normalized(a) === normalized(b);
 }
 
-export const DESCRIPTION_SAVE_DELAY_MS = 1_000;
+const DESCRIPTION_SAVE_DELAY_MS = 1_000;
 
 export class DescriptionAutosave {
   private base: ServerDescription;

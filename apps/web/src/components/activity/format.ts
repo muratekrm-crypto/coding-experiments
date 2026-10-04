@@ -846,7 +846,7 @@ function genericAction(
   return [line('activity.generic.action', { action: humanize(action || 'updated') })];
 }
 
-export function describeActor(entry: Activity, t: T): ActivityActor {
+function describeActor(entry: Activity, t: T): ActivityActor {
   const user =
     entry.actor && typeof entry.actor.name === 'string' && entry.actor.name.trim()
       ? {
@@ -936,7 +936,7 @@ export function lineSegments(
 }
 
 /** Plain-text sentence (screen reader labels, tests). */
-export function lineText(l: ActivityLine, t: T): string {
+function lineText(l: ActivityLine, t: T): string {
   return lineSegments(l, t)
     .map((s) => (typeof s === 'string' ? s : s.label))
     .join('');

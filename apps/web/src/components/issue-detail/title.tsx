@@ -6,7 +6,7 @@ import { useIssueMutations, type Issue } from '@/lib/api/issues';
 import { useT } from '@/lib/i18n/provider';
 
 /** Single-line title text (typed or pasted newlines become spaces). */
-export function normalizeTitle(raw: string): string {
+function normalizeTitle(raw: string): string {
   return raw.replace(/[\r\n\t]+/g, ' ').slice(0, LIMITS.titleMax);
 }
 

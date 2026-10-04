@@ -23,7 +23,7 @@ import { visibleReplies, type CommentView, type ThreadView } from './model';
 import { useCommentsScope } from './scope';
 
 /** One comment: header (author, time, edited), body or tombstone, attachments, reactions, actions. */
-export const CommentItem = memo(function CommentItem({
+const CommentItem = memo(function CommentItem({
   comment: c,
   isReply,
   position,
