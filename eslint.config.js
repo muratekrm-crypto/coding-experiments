@@ -53,6 +53,22 @@ export default tseslint.config(
     },
   },
   {
+    // Type-aware promise checks for the server (an un-awaited promise there can lose writes or
+    // crash the process on rejection).
+    files: ['apps/server/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    languageOptions: {
+      parserOptions: {
+        project: ['apps/server/tsconfig.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+    },
+  },
+  {
     files: [
       '**/test/**',
       '**/*.test.ts',

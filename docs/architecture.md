@@ -113,6 +113,28 @@ through another module's tables directly, except for read-only joins in loaders.
 
 ### 3.2 Authentication (ADR 0003)
 
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant DB as PostgreSQL
+  B->>A: POST /auth/login (email, password, rememberMe)
+  A->>A: rate limits (IP + account), argon2id verify
+  A->>DB: INSERT session; INSERT refresh_token (sha256)
+  A-->>B: Set-Cookie nx_at (JWT 15 min: sub, sid), nx_rt (opaque), nx_csrf
+  B->>A: GET /api/v1/... (cookie nx_at, X-CSRF-Token on writes)
+  A->>DB: session sid active? (every request)
+  A-->>B: 200
+  B->>A: POST /auth/refresh (nx_rt)
+  A->>DB: rotate: mark old token used, INSERT new token
+  alt token already rotated more than 30 s ago (reuse = theft)
+    A->>DB: revoke session, audit refresh_token_reuse
+    A-->>B: 401
+  else valid
+    A-->>B: new nx_at + nx_rt
+  end
+```
+
 - Passwords: argon2id (19 MiB, t=2, p=1). Login, registration and token endpoints are rate limited
   per IP and per account; responses never reveal whether an account exists.
 - A login creates a **session row**. The browser receives a 15-minute HS256 access token (claims:
@@ -133,6 +155,18 @@ through another module's tables directly, except for read-only joins in loaders.
 - WebSocket connections authenticate with a single-use 30-second ticket obtained over HTTPS.
 
 ### 3.3 Authorization (ADR 0004) and tenant isolation (ADR 0005)
+
+```mermaid
+flowchart TB
+  R[Request] --> P[Principal: session user or API key]
+  P --> O["loadOrgContext: membership → role (404 for non-members);<br/>API key: bound org + scopes"]
+  O --> L["Tenant-scoped loader (loadIssue, loadTeam, loadSpace …)<br/>WHERE organization_id = org.id"]
+  L --> C{"can(subject, action, resource)<br/>packages/shared/src/authz/policy.ts"}
+  C -->|allow| S[Service: transaction, events, activity/audit]
+  C -->|deny, existence would leak| N404[404 not_found]
+  C -->|deny, invalid target / archived| N422[422 unprocessable]
+  C -->|deny otherwise| N403[403 forbidden]
+```
 
 - One pure function, `can(subject, action, resource)` in `packages/shared/src/authz/policy.ts`,
   decides every permission (roles Owner/Admin/Member/Guest/Viewer, plus team/project/space/channel
@@ -177,6 +211,29 @@ sequenceDiagram
 
 ### 3.5 Realtime (ADR 0006)
 
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as API (REST)
+  participant G as Gateway (/ws, any API replica)
+  participant R as Redis pub/sub
+  B->>A: POST /auth/ws-ticket
+  A-->>B: single-use ticket (30 s)
+  B->>G: WebSocket /ws?ticket=… (Origin checked)
+  G-->>B: ready (heartbeat 25 s)
+  B->>G: subscribe issue:123
+  G->>G: authorizeRoom (same loaders + policy as REST)
+  G->>R: SUBSCRIBE room channel (ref-counted per replica)
+  G-->>B: subscribed
+  Note over A,R: a service commits a change
+  A->>R: PUBLISH issue:123 event (after commit)
+  R->>G: event
+  G-->>B: event
+  A->>R: control: revalidate / revalidate_room / session_revoked
+  R->>G: control
+  G-->>B: unsubscribed (revoked) or close 4409
+```
+
 - WebSocket endpoint `/ws`. Clients subscribe to rooms: `org`, `team`, `project`, `issue`,
   `channel`, `doc`, `space`, `user`. Each subscription is authorized with the same loaders and
   policy as REST; unauthorized rooms answer `not_found`.
@@ -191,6 +248,36 @@ sequenceDiagram
   browsers and the collaboration engine. Accepted updates are appended to `document_updates`,
   relayed to other API instances over Redis, and compacted into periodic snapshots (`ydoc_state` +
   sanitized JSON + plain text for search). Read-only peers' updates are dropped server-side.
+
+### 3.5a Webhook delivery
+
+```mermaid
+sequenceDiagram
+  participant O as Outbox dispatcher
+  participant W as webhooks consumer
+  participant DB as PostgreSQL
+  participant D as deliver job
+  participant E as Endpoint (customer)
+  O->>W: event (job id webhooks-<eventId>)
+  W->>DB: INSERT delivery per subscribed endpoint (unique endpoint_id, event_id)
+  W->>D: enqueue webhooks:deliver
+  D->>DB: claim lease (locked_until = now + 60 s), short transaction
+  D->>D: resolve DNS, refuse private/loopback targets (SSRF)
+  D->>E: POST JSON; Nexus-Event-Id; Nexus-Signature t=…,v1=HMAC-SHA256(secret, t.body)
+  E-->>D: status (10 s timeout)
+  D->>DB: record attempt (redacted, 2 KiB excerpt) if the lease is still held
+  alt 2xx
+    D->>DB: delivered
+  else failure, attempts < 7
+    D->>DB: next_attempt_at = 30 s, 2 min, 10 min, 1 h, 6 h, 12 h
+  else attempts exhausted
+    D->>DB: dead (manual retry possible)
+  end
+  Note over D,DB: every failed attempt increments the endpoint's consecutive failures (reset on success); 20 in a row auto-disable it (audited)
+```
+
+Receivers verify the signature with a 5-minute timestamp tolerance (replay window) and deduplicate
+on `Nexus-Event-Id` (delivery is at-least-once). Admins can retry a delivery manually.
 
 ### 3.6 Storage, email and search
 
@@ -240,7 +327,46 @@ sequenceDiagram
 
 ## 5. Data model
 
-See [database.md](database.md) for tables, constraints, indexes and migration policy.
+High-level entities (every tenant table carries `organization_id`; see [database.md](database.md)
+for all tables, constraints, indexes, retention and migration policy):
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ MEMBERSHIP : has
+  USER ||--o{ MEMBERSHIP : joins
+  USER ||--o{ SESSION : "signs in"
+  ORGANIZATION ||--o{ TEAM : has
+  TEAM ||--o{ WORKFLOW_STATE : defines
+  TEAM ||--o{ TEAM_MEMBER : has
+  TEAM ||--o{ ISSUE : numbers
+  ISSUE }o--|| WORKFLOW_STATE : "is in"
+  ISSUE }o--o{ LABEL : tagged
+  ISSUE ||--o{ COMMENT : has
+  ISSUE |o--o{ ISSUE : "parent of"
+  ISSUE ||--o{ ISSUE_RELATION : relates
+  ORGANIZATION ||--o{ PROJECT : has
+  PROJECT }o--o{ TEAM : spans
+  PROJECT ||--o{ MILESTONE : has
+  PROJECT ||--o{ PROJECT_UPDATE : posts
+  ISSUE }o--o| PROJECT : "belongs to"
+  ORGANIZATION ||--o{ SPACE : has
+  SPACE ||--o{ DOCUMENT : contains
+  DOCUMENT |o--o{ DOCUMENT : "parent of"
+  DOCUMENT ||--o{ DOCUMENT_VERSION : versions
+  DOCUMENT ||--o| DATABASE_DEF : "is a database"
+  DATABASE_DEF ||--o{ DATABASE_ROW : rows
+  ORGANIZATION ||--o{ CHANNEL : has
+  CHANNEL ||--o{ MESSAGE : contains
+  MESSAGE |o--o{ MESSAGE : "thread replies"
+  ORGANIZATION ||--o{ OUTBOX_EVENT : emits
+  ORGANIZATION ||--o{ ACTIVITY : "append-only history"
+  ORGANIZATION ||--o{ AUDIT_LOG : "append-only audit"
+  ORGANIZATION ||--o{ WEBHOOK_ENDPOINT : configures
+  WEBHOOK_ENDPOINT ||--o{ WEBHOOK_DELIVERY : delivers
+  ORGANIZATION ||--o{ AUTOMATION : runs
+  ORGANIZATION ||--o{ API_KEY : issues
+  USER ||--o{ NOTIFICATION : receives
+```
 
 ## 6. Deployment topology
 

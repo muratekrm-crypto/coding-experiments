@@ -3,7 +3,12 @@ import type { Locale, NotificationType } from '@nexus/shared';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AfterCommit, type AppContext } from '../../context';
 import type { TemplateData } from '../../email/templates';
-import { absoluteUrl, INSTANT_EMAIL_WINDOW_MS, type NotificationRow } from './service';
+import {
+  absoluteUrl,
+  accessibleRowsFor,
+  INSTANT_EMAIL_WINDOW_MS,
+  type NotificationRow,
+} from './service';
 import {
   digestTypes,
   INSTANT_EMAIL_TYPES,
@@ -209,7 +214,10 @@ export async function sendDigestFor(
           .orderBy(desc(n.id))
           .limit(DIGEST_MAX_ITEMS + 1)
       : [];
-    const shown = rows.slice(0, DIGEST_MAX_ITEMS);
+    // Subjects the recipient lost access to since the notification was created are left out.
+    const readable = await accessibleRowsFor(tx, userId, organizationId, rows);
+    const withheld = rows.length - readable.length;
+    const shown = readable.slice(0, DIGEST_MAX_ITEMS);
     let extra = 0;
     if (rows.length > DIGEST_MAX_ITEMS) {
       const [c] = await tx
@@ -226,7 +234,7 @@ export async function sendDigestFor(
             inArray(n.type, types),
           ),
         );
-      extra = Number(c?.c ?? 0) - shown.length;
+      extra = Math.max(0, Number(c?.c ?? 0) - shown.length - withheld);
     }
     if (shown.length) await emailDigest(ctx, tx, hooks, recipient, shown, extra);
     // Recorded even when there was nothing to send: the day's digest slot is consumed.
@@ -335,7 +343,14 @@ async function flushThrottledEmails(ctx: AppContext): Promise<number> {
         .limit(DIGEST_MAX_ITEMS)
         .for('update', { of: n, skipLocked: true });
       if (rows.length === 0) return false;
-      await emailDigest(ctx, tx, hooks, recipient, rows, 0);
+      const readable = await accessibleRowsFor(tx, g.userId, g.organizationId, rows);
+      const readableIds = new Set(readable.map((r) => r.id));
+      const withheld = rows.filter((r) => !readableIds.has(r.id)).map((r) => r.id);
+      // Lost access since creation: never email them; mark them handled so runs do not revisit.
+      if (withheld.length > 0)
+        await tx.update(n).set({ emailedAt: now }).where(inArray(n.id, withheld));
+      if (readable.length === 0) return false;
+      await emailDigest(ctx, tx, hooks, recipient, readable, 0);
       return true;
     });
     if (queued) sent += 1;

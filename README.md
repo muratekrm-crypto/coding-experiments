@@ -99,7 +99,7 @@ scenarios; mutation testing; load tests. See [CONTRIBUTING](CONTRIBUTING.md).
 - [Architecture](docs/architecture.md) and [architecture decision records](docs/adr/README.md)
 - [Database](docs/database.md), [authorization matrix](docs/authorization-matrix.md),
   [security threat model](docs/security-threat-model.md), [cache strategy](docs/cache-strategy.md)
-- API: OpenAPI at `/api/v1/openapi.json` (snapshot in [docs/api/openapi.json](docs/api/openapi.json)),
+- API: [REST guide with examples](docs/api/rest.md), OpenAPI at `/api/v1/openapi.json` (snapshot in [docs/api/openapi.json](docs/api/openapi.json)),
   [GraphQL](docs/api/graphql.md), [automations](docs/automations.md)
 - Operations: [deployment](docs/deployment.md), [operations](docs/operations.md),
   [backup and recovery](docs/backup-and-recovery.md), [incident response](docs/incident-response.md),

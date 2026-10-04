@@ -56289,6 +56289,9 @@
                             ],
                             "additionalProperties": {}
                           },
+                          "accessible": {
+                            "type": "boolean"
+                          },
                           "readAt": {
                             "nullable": true,
                             "type": "string"
@@ -56329,6 +56332,7 @@
                           "entityId",
                           "groupKey",
                           "data",
+                          "accessible",
                           "readAt",
                           "archivedAt",
                           "createdAt"
@@ -57265,6 +57269,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -57305,6 +57312,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -57507,6 +57515,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -57547,6 +57558,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -57749,6 +57761,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -57789,6 +57804,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"
@@ -57991,6 +58007,9 @@
                           ],
                           "additionalProperties": {}
                         },
+                        "accessible": {
+                          "type": "boolean"
+                        },
                         "readAt": {
                           "nullable": true,
                           "type": "string"
@@ -58031,6 +58050,7 @@
                         "entityId",
                         "groupKey",
                         "data",
+                        "accessible",
                         "readAt",
                         "archivedAt",
                         "createdAt"

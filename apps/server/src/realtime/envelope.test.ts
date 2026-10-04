@@ -128,6 +128,22 @@ describe('control messages', () => {
       type: 'org_revoked',
       orgId: ORG,
     });
+    expect(
+      parseControlMessage(
+        JSON.stringify({
+          type: 'revalidate_room',
+          orgId: ORG,
+          room: `issue:${USER.toUpperCase()}`,
+        }),
+      ),
+    ).toEqual({ type: 'revalidate_room', orgId: ORG, room: `issue:${USER}` });
+  });
+
+  it('rejects revalidate_room with an invalid room', () => {
+    for (const room of ['issue:*', 'nope:' + USER, '', 42])
+      expect(
+        parseControlMessage(JSON.stringify({ type: 'revalidate_room', orgId: ORG, room })),
+      ).toBeNull();
   });
 
   it('rejects unknown types and non-uuid ids', () => {

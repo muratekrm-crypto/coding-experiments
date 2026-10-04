@@ -63,10 +63,10 @@ export function NotificationPreview({
         <div className="min-w-0 flex-1">
           <p className="text-sm text-fg-muted">{notificationSummary(t, n)}</p>
           <h2 id={`preview-${n.id}`} className="text-lg font-semibold break-words">
-            {n.data.identifier ? (
+            {n.accessible && n.data.identifier ? (
               <span className="mr-2 font-mono text-fg-muted">{n.data.identifier}</span>
             ) : null}
-            {n.data.title}
+            {n.accessible ? n.data.title : t('inbox.unavailable')}
           </h2>
           <p className="mt-1 text-xs text-fg-subtle">
             <time
@@ -100,6 +100,8 @@ export function NotificationPreview({
           {n.actor.name}
         </Link>
       ) : null}
+
+      {!n.accessible ? <p className="text-sm text-fg-muted">{t('inbox.unavailableBody')}</p> : null}
 
       {n.data.excerpt ? (
         <blockquote className="rounded-lg border border-border bg-bg-subtle px-4 py-3 text-sm whitespace-pre-wrap break-words">
@@ -135,13 +137,15 @@ export function NotificationPreview({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link
-          href={href}
-          className="inline-flex h-8 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-accent-fg hover:bg-accent-hover"
-        >
-          {t('inbox.preview.open')}
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        {n.accessible ? (
+          <Link
+            href={href}
+            className="inline-flex h-8 items-center gap-2 rounded-md bg-accent px-3 text-sm font-medium text-accent-fg hover:bg-accent-hover"
+          >
+            {t('inbox.preview.open')}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        ) : null}
         <Button
           variant="secondary"
           leftIcon={unread ? <MailOpen className="h-4 w-4" /> : <Mail className="h-4 w-4" />}

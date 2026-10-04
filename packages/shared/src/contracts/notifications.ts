@@ -45,6 +45,11 @@ export const notificationSchema = z.object({
   entityId: z.uuid(),
   groupKey: z.string(),
   data: notificationDataSchema,
+  /**
+   * False when the viewer can no longer read what the notification is about (moved to a private
+   * team, removed from a channel…): `data` is then reduced to empty `title`/`url`.
+   */
+  accessible: z.boolean(),
   readAt: isoDateTime.nullable(),
   archivedAt: isoDateTime.nullable(),
   createdAt: isoDateTime,
