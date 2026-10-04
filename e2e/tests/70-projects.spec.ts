@@ -1,10 +1,10 @@
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
+  acceptInvite,
+  api,
   createOrg,
   expectAccessible,
-  latestEmail,
-  linkFrom,
-  PASSWORD,
+  invite,
   register,
   trackProblems,
   uniqueEmail,
@@ -26,36 +26,6 @@ interface Ctx {
   teamId: string;
   teamName: string;
   userName: string;
-}
-
-/** Same-origin API call from the page (session cookie + CSRF header, like the app). */
-async function api<T>(page: Page, method: string, path: string, body?: unknown): Promise<T> {
-  return page.evaluate(
-    async ({ method, path, body }) => {
-      const read = () =>
-        document.cookie
-          .split('; ')
-          .find((c) => c.startsWith('nx_csrf='))
-          ?.slice('nx_csrf='.length);
-      let csrf = read();
-      if (!csrf) {
-        const r = await fetch('/api/v1/auth/csrf', { credentials: 'include' });
-        csrf = ((await r.json()) as { csrfToken: string }).csrfToken;
-      }
-      const res = await fetch(path, {
-        method,
-        credentials: 'include',
-        headers: {
-          'content-type': 'application/json',
-          'x-csrf-token': decodeURIComponent(csrf ?? ''),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-      if (!res.ok) throw new Error(`${method} ${path} → ${res.status} ${await res.text()}`);
-      return (res.status === 204 ? null : await res.json()) as T;
-    },
-    { method, path, body },
-  );
 }
 
 async function setup(page: Page, label: string): Promise<Ctx> {
@@ -86,34 +56,6 @@ async function noHorizontalScroll(page: Page) {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
     .toBeLessThanOrEqual(0);
-}
-
-/** Invite `email` as a member and sign them up from the invitation email (new browser context). */
-async function addMember(
-  owner: Page,
-  browser: Browser,
-  request: APIRequestContext,
-  slug: string,
-  name: string,
-): Promise<Page> {
-  const email = uniqueEmail('projects-b');
-  await owner.goto(`/${slug}/settings/members`);
-  await owner.getByRole('button', { name: 'Invite people' }).click();
-  const dialog = owner.getByRole('dialog', { name: 'Invite people' });
-  await dialog.getByLabel('Email').fill(email);
-  await dialog.getByRole('button', { name: 'Invite' }).click();
-  await expect(owner.getByText(`Invitation sent to ${email}`)).toBeVisible();
-  const mail = await latestEmail(request, email, 'invitation');
-  const page = await (await browser.newContext()).newPage();
-  await page.goto(linkFrom(mail.text, '/invite'));
-  await page.getByRole('link', { name: 'Create account' }).click();
-  await page.getByLabel('Full name').fill(name);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await page.waitForURL(/\/invite\?token=/);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.waitForURL(new RegExp(`/${slug}/`));
-  return page;
 }
 
 test.describe('projects', () => {
@@ -375,7 +317,9 @@ test.describe('projects', () => {
     const allowed = [/WebSocket/, /status of 40[134]/];
     const { assertClean } = trackProblems(page, allowed);
     const ctx = await setup(page, 'collab');
-    const b = await addMember(page, browser, request, ctx.slug, 'Blake Member');
+    const emailB = uniqueEmail('projects-b');
+    await invite(page, ctx.slug, emailB);
+    const b = await acceptInvite(browser, request, ctx.slug, emailB, 'Blake Member');
     const problemsB = trackProblems(b, allowed);
 
     const today = isoDay(0);
