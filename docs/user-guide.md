@@ -219,7 +219,7 @@ never fire while you are typing in a field.
 | -------------- | ---------------------------------------------------------- |
 | /              | Insert a block (documents, issue and project descriptions) |
 | @              | Mention someone                                            |
-| Ctrl/⌘ B, I, U | Bold, italic, underline                                    |
+| Ctrl/⌘ B, I, U | Bold, italic, underline (no underline in chat)             |
 | Ctrl/⌘ Enter   | Submit (create issue, send or save a comment)              |
 | Esc            | Cancel editing a comment                                   |
 
@@ -683,7 +683,8 @@ Select text to show the formatting toolbar: **Bold**, **Italic**, **Underline**,
 **Inline code**, **Highlight** and **Link** (only http(s) and mailto links are allowed). Type **@**
 to mention a person; they are notified. The slash menu is available in documents and in issue and
 project descriptions; comments, chat and the quick-create dialog use a compact editor without
-headings and tables.
+headings and tables. Chat messages are stored as plain text with Markdown-style formatting, so the
+chat composer offers no **Underline** or **Highlight**.
 
 ### Editing together
 

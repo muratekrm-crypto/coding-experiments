@@ -128,6 +128,11 @@ export interface BuildExtensionsOptions {
   collaboration?: CollaborationConfig | null;
   /** Minimal editors (comments) skip headings/tables to keep the UI focused. */
   variant?: 'minimal' | 'full';
+  /**
+   * 'markdown' limits marks to what plain-text Markdown bodies store (bold, italic, strike,
+   * code, link): no underline / highlight, so nothing typed is lost on save (chat messages).
+   */
+  markSet?: 'rich' | 'markdown';
 }
 
 /**
@@ -136,9 +141,11 @@ export interface BuildExtensionsOptions {
  */
 export function buildExtensions(options: BuildExtensionsOptions): AnyExtension[] {
   const full = (options.variant ?? 'full') === 'full';
+  const rich = (options.markSet ?? 'rich') === 'rich';
   const exts: AnyExtension[] = [
     StarterKit.configure({
       heading: full ? { levels: [1, 2, 3] } : false,
+      ...(rich ? {} : { underline: false }),
       // Yjs owns history while collaborating.
       undoRedo: options.collaboration ? false : undefined,
       link: {
@@ -152,8 +159,8 @@ export function buildExtensions(options: BuildExtensionsOptions): AnyExtension[]
     }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    Highlight.configure({ multicolor: true }),
   ];
+  if (rich) exts.push(Highlight.configure({ multicolor: true }));
   if (full) {
     exts.push(TableKit.configure({ table: { resizable: false } }));
     // Schema parity with the server's collaborative document schema
