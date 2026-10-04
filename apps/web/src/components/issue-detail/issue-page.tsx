@@ -34,7 +34,7 @@ import { useTeams } from '@/lib/api/org-data';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
-import { useRealtimeRoom } from '@/lib/realtime/provider';
+import { useRealtimeRoom, useRoomRevoked } from '@/lib/realtime/provider';
 import { addIssueAttachment, removeIssueAttachment } from './api';
 import { IssueAttachments } from './attachments';
 import { IssueDescription } from './description';
@@ -161,6 +161,11 @@ function useIssueRoom(issue: Issue, routeIdentifier: string) {
     if (issue.identifier.toLowerCase() !== routeIdentifier.toLowerCase())
       router.replace(orgUrl(org.slug, orgRoutes.issue(issue.identifier)) + window.location.hash);
   }, [issue.identifier, routeIdentifier, org.slug, router]);
+  // Access lost (e.g. the issue moved into a team this person cannot see): drop the copy on
+  // screen; the refetch answers 404 and the page shows "not found".
+  useRoomRevoked(formatRoom('issue', issue.id), () => {
+    void qc.resetQueries({ queryKey: issueKeys.detail(orgId, routeIdentifier) });
+  });
   useRealtimeRoom(formatRoom('issue', issue.id), (event: RealtimeEvent) => {
     const data = (event.data ?? {}) as IssueRoomData;
     switch (event.type) {

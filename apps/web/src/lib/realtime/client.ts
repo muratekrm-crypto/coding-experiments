@@ -26,6 +26,8 @@ export class RealtimeClient {
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private lastMessageAt = 0;
   private readonly rooms = new Map<string, Set<EventHandler>>();
+  /** Subscribe requests awaiting `subscribed` (request id → room). */
+  private readonly pendingSubscribes = new Map<string, string>();
   private readonly raw = new Set<RawHandler>();
   private readonly stateListeners = new Set<(s: ConnectionState) => void>();
   private readonly resyncListeners = new Set<() => void>();
@@ -85,7 +87,7 @@ export class RealtimeClient {
     if (!handlers) {
       handlers = new Set();
       this.rooms.set(room, handlers);
-      this.send({ type: 'subscribe', id: this.nextId(), room });
+      this.sendSubscribe(room);
     }
     handlers.add(handler);
     return () => {
@@ -105,6 +107,11 @@ export class RealtimeClient {
       return true;
     }
     return false;
+  }
+
+  private sendSubscribe(room: string): void {
+    const id = this.nextId();
+    if (this.send({ type: 'subscribe', id, room })) this.pendingSubscribes.set(id, room);
   }
 
   private nextId(): string {
@@ -174,8 +181,8 @@ export class RealtimeClient {
       this.hadConnection = true;
       this.attempts = 0;
       this.setState('open');
-      for (const room of this.rooms.keys())
-        this.send({ type: 'subscribe', id: this.nextId(), room });
+      this.pendingSubscribes.clear();
+      for (const room of this.rooms.keys()) this.sendSubscribe(room);
       this.pingTimer = setInterval(() => {
         if (Date.now() - this.lastMessageAt > LIVENESS_MS)
           this.ws?.close(WS_CLOSE.goingAway, 'liveness');
@@ -184,9 +191,24 @@ export class RealtimeClient {
       if (reconnected) this.resyncListeners.forEach((l) => l());
     } else if (msg.type === 'event') {
       this.rooms.get(msg.room)?.forEach((h) => h(msg.event, msg.room));
+    } else if (msg.type === 'subscribed') {
+      this.pendingSubscribes.delete(msg.id);
     } else if (msg.type === 'unsubscribed' && msg.reason === 'revoked') {
       // Access was removed server-side: stop tracking the room so we do not resubscribe.
       this.rooms.delete(msg.room);
+    } else if (msg.type === 'error' && msg.id && this.pendingSubscribes.has(msg.id)) {
+      const room = this.pendingSubscribes.get(msg.id)!;
+      this.pendingSubscribes.delete(msg.id);
+      // A refused subscription means access was lost between loading the page and subscribing
+      // (or while reconnecting): tell listeners exactly as for a revocation, so the page drops
+      // what it shows instead of waiting for events that will never come.
+      if (msg.code === 'not_found' || msg.code === 'forbidden') {
+        this.rooms.delete(room);
+        this.raw.forEach((h) => h(msg));
+        const revoked: ServerMessage = { type: 'unsubscribed', room, reason: 'revoked' };
+        this.raw.forEach((h) => h(revoked));
+        return;
+      }
     }
     this.raw.forEach((h) => h(msg));
   }

@@ -11,7 +11,7 @@ import type { documentsContract as dc } from '@nexus/shared/contracts';
 import { formatRoom, type RealtimeEvent } from '@nexus/shared/realtime';
 import { applyMove, listKeyOf, type ListKey, type MoveInput } from '@/components/docs/tree-model';
 import { useOrgId } from '../org/org-provider';
-import { useRealtimeRoom } from '../realtime/provider';
+import { useRealtimeRoom, useRoomRevoked } from '../realtime/provider';
 import { http, orgPath } from './client';
 
 /**
@@ -584,7 +584,13 @@ export function useUserDocsRealtime(userId: string | null | undefined) {
 export function useDocumentRealtime(docId: string | null, onDeleted?: () => void) {
   const orgId = useOrgId();
   const qc = useQueryClient();
-  useRealtimeRoom(docId ? formatRoom('doc', docId) : null, (event) => {
+  const room = docId ? formatRoom('doc', docId) : null;
+  // Access lost (removed from a private space, page moved to one): forget the copy on screen; the
+  // refetch answers 404 and the page shows "not found".
+  useRoomRevoked(room, () => {
+    if (docId) void qc.resetQueries({ queryKey: docKeys.doc(orgId, docId) });
+  });
+  useRealtimeRoom(room, (event) => {
     if (!docId) return;
     switch (event.type) {
       case 'document.updated': {

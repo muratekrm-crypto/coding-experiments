@@ -23,6 +23,7 @@ const m = vi.hoisted(() => ({
   replace: vi.fn(),
   /** Realtime subscriptions by room (team rooms via useRealtime, the issue room via the hook). */
   rooms: new Map<string, Set<(event: unknown) => void>>(),
+  revoked: new Map<string, Set<() => void>>(),
 }));
 
 /** Deliver a realtime event to every current subscriber of `room`. */
@@ -79,6 +80,20 @@ vi.mock('@/lib/realtime/provider', async () => {
         latest.current = handler;
       });
       useEffect(() => (room ? subscribe(room, (e) => latest.current(e)) : undefined), [room]);
+    },
+    useRoomRevoked: (room: string | null, onRevoked: () => void) => {
+      const latest = useRef(onRevoked);
+      useEffect(() => {
+        latest.current = onRevoked;
+      });
+      useEffect(() => {
+        if (!room) return;
+        const set = m.revoked.get(room) ?? new Set();
+        const call = () => latest.current();
+        set.add(call);
+        m.revoked.set(room, set);
+        return () => void set.delete(call);
+      }, [room]);
     },
     useInvalidateOn: () => undefined,
   };
@@ -186,6 +201,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m.role = 'member';
   m.rooms.clear();
+  m.revoked.clear();
   localStorage.clear();
 });
 afterEach(cleanup);
@@ -371,6 +387,18 @@ describe('IssuePage: deleted by someone else', { timeout: 30_000 }, () => {
     act(() => emit(`issue:${issue.id}`, deletedEvent(issue)));
     expect(await screen.findByText('This issue was deleted.')).toBeInTheDocument();
     expect(screen.queryByText(/does not exist/)).toBeNull();
+  });
+
+  it('losing access (room revoked) drops the copy on screen: the refetch answers 404', async () => {
+    const issue = detail();
+    routeGet(issue);
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    routeGet(new ApiError(404, 'not_found', 'Issue not found'));
+    act(() => m.revoked.get(`issue:${issue.id}`)?.forEach((f) => f()));
+    expect(await screen.findByText(/does not exist/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Fix the login page' })).toBeNull();
+    expect(screen.queryByText('This issue was deleted.')).toBeNull();
   });
 
   it('an unrelated deletion in the team does not affect the page', async () => {
