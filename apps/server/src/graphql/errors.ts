@@ -1,6 +1,7 @@
 import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 import type { ErrorCode } from '@nexus/shared';
 import { mapDbError } from '../lib/db-errors';
+import { mapDependencyError } from '../lib/dependency-errors';
 import { AppError } from '../lib/errors';
 
 /**
@@ -77,9 +78,21 @@ export interface ErrorSink {
   log: { error(obj: object, msg: string): void; info(obj: object, msg: string): void };
 }
 
+/**
+ * Same translation as the REST error handler: known Postgres errors become AppErrors
+ * (conflicts, validation), transport failures of Postgres/Redis become 503 SERVICE_UNAVAILABLE.
+ */
+export function toAppError(error: unknown): unknown {
+  return mapDependencyError(mapDbError(error));
+}
+
+/** Only 500s are masked: 503 (dependency outage) keeps its safe, retry-oriented message. */
+const publicMessage = (error: AppError): string =>
+  error.status >= 500 && error.code !== 'service_unavailable' ? INTERNAL_MESSAGE : error.message;
+
 /** Format an execution (resolver) error. */
 export function formatExecutionError(error: GraphQLError, sink: ErrorSink): GraphQLFormattedError {
-  const original = error.originalError ? mapDbError(error.originalError) : undefined;
+  const original = error.originalError ? toAppError(error.originalError) : undefined;
   const location = {
     ...(error.locations ? { locations: error.locations } : {}),
     ...(error.path ? { path: error.path } : {}),
@@ -87,7 +100,7 @@ export function formatExecutionError(error: GraphQLError, sink: ErrorSink): Grap
   if (original instanceof AppError) {
     if (original.status >= 500) sink.log.error({ err: error.originalError, path: error.path }, original.message);
     return {
-      message: original.status >= 500 ? INTERNAL_MESSAGE : original.message,
+      message: publicMessage(original),
       ...location,
       extensions: { ...appErrorExtensions(original), requestId: sink.requestId },
     };
@@ -135,7 +148,7 @@ export function appErrorResponse(error: AppError): { status: number; error: Grap
   return {
     status: error.status,
     error: {
-      message: error.status >= 500 ? INTERNAL_MESSAGE : error.message,
+      message: publicMessage(error),
       extensions: appErrorExtensions(error),
     },
   };

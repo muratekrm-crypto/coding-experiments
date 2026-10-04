@@ -24,6 +24,7 @@ import {
   formatExecutionError,
   formatRequestError,
   INTERNAL_MESSAGE,
+  toAppError,
   transportError,
 } from './errors';
 import { GRAPHQL_LIMITS, operationCost, operationShapeRule } from './limits';
@@ -74,8 +75,12 @@ function fail(reply: FastifyReply, status: number, errors: GraphQLFormattedError
   return send(reply, status, { errors });
 }
 
+/** Seconds clients should wait before retrying after a dependency outage (as REST). */
+const OUTAGE_RETRY_AFTER = '5';
+
 function failWithAppError(reply: FastifyReply, error: AppError): FastifyReply {
   if (error instanceof RateLimitError) reply.header('retry-after', String(error.retryAfterSeconds));
+  if (error.status === 503) reply.header('retry-after', OUTAGE_RETRY_AFTER);
   const { status, error: formatted } = appErrorResponse(error);
   return fail(reply, status, [formatted]);
 }
@@ -99,9 +104,13 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
     url: GRAPHQL_PATH,
     bodyLimit: GRAPHQL_LIMITS.maxBodyBytes,
     // Transport failures (body parsing, size, content type) answer in the GraphQL error shape.
-    errorHandler: (error: FastifyError | Error, req, reply) => {
-      if (error instanceof AppError) return failWithAppError(reply, error);
-      const fe = error as FastifyError;
+    errorHandler: (rawError: FastifyError | Error, req, reply) => {
+      const error = toAppError(rawError);
+      if (error instanceof AppError) {
+        if (error.status >= 500) req.log.error({ err: rawError }, error.message);
+        return failWithAppError(reply, error);
+      }
+      const fe = rawError as FastifyError;
       if (fe.code === 'FST_ERR_CTP_BODY_TOO_LARGE' || fe.statusCode === 413)
         return fail(reply, 413, [transportError('PAYLOAD_TOO_LARGE', 'Request body is too large')]);
       if (fe.code === 'FST_ERR_CTP_INVALID_MEDIA_TYPE' || fe.statusCode === 415)
@@ -110,7 +119,7 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
         ]);
       if (typeof fe.statusCode === 'number' && fe.statusCode >= 400 && fe.statusCode < 500)
         return fail(reply, 400, [transportError('BAD_REQUEST', 'Malformed JSON body')]);
-      req.log.error({ err: error }, 'graphql request failed');
+      req.log.error({ err: rawError }, 'graphql request failed');
       return fail(reply, 500, [
         transportError('INTERNAL_SERVER_ERROR', INTERNAL_MESSAGE, { requestId: String(req.id) }),
       ]);
@@ -233,9 +242,12 @@ export async function registerGraphql(app: FastifyInstance, ctx: AppContext): Pr
       const errors = result.errors?.map((e) =>
         formatExecutionError(e, { requestId, log: req.log }),
       );
+      // A backing-service outage makes the whole response retryable (503 + Retry-After, as REST).
+      const outage = errors?.some((e) => e.extensions?.code === 'SERVICE_UNAVAILABLE') ?? false;
+      if (outage) reply.header('retry-after', OUTAGE_RETRY_AFTER);
       return send(
         reply,
-        200,
+        outage ? 503 : 200,
         { data: result.data ?? null, ...(errors && errors.length > 0 ? { errors } : {}) },
         { cost: { requested: cost, limit: maxCost } },
       );
