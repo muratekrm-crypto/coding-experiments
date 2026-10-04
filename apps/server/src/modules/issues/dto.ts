@@ -1,8 +1,13 @@
 import { and, count, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { formatIssueIdentifier, type IssuePriority, type WorkflowStateType } from '@nexus/shared';
+import {
+  formatIssueIdentifier,
+  type IssuePriority,
+  type OrgRole,
+  type WorkflowStateType,
+} from '@nexus/shared';
 import type { issuesContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
-import type { IssueRow } from '../../authz/resources';
+import { readableProjectConditionFor, type IssueRow } from '../../authz/resources';
 import type { IssueSnapshotPayload } from '../../events/catalog';
 import { relationDirection } from './logic';
 
@@ -23,6 +28,8 @@ type ProjectRef = { id: string; name: string; icon: string | null; color: string
 
 export interface Viewer {
   userId: string;
+  /** Org role: decides which projects are readable (project / milestone references). */
+  role: OrgRole;
   readableTeamIds: ReadonlySet<string>;
 }
 
@@ -178,6 +185,11 @@ export async function toIssueSummaries(
   const teams = await loadTeams(db, uniq(rows.map((r) => r.teamId)));
   const users = await loadUsers(db, uniq(rows.flatMap((r) => [r.assigneeId, r.creatorId])));
   const labels = await loadIssueLabels(db, orgId, ids);
+  // A readable issue can belong to a project the viewer cannot read (e.g. a project of a private
+  // team): such references are reported as null, like GraphQL does, so names never leak.
+  const readableProject = readableProjectConditionFor(viewer.role, viewer.userId, [
+    ...viewer.readableTeamIds,
+  ]);
   const projectIds = uniq(rows.map((r) => r.projectId));
   const projectMap = projectIds.length
     ? await byId(
@@ -189,7 +201,13 @@ export async function toIssueSummaries(
             color: projects.color,
           })
           .from(projects)
-          .where(and(eq(projects.organizationId, orgId), inArray(projects.id, projectIds))),
+          .where(
+            and(
+              eq(projects.organizationId, orgId),
+              inArray(projects.id, projectIds),
+              readableProject,
+            ),
+          ),
       )
     : new Map<string, ProjectRef>();
   const milestoneIds = uniq(rows.map((r) => r.milestoneId));
@@ -198,7 +216,14 @@ export async function toIssueSummaries(
         db
           .select({ id: milestones.id, name: milestones.name })
           .from(milestones)
-          .where(and(eq(milestones.organizationId, orgId), inArray(milestones.id, milestoneIds))),
+          .innerJoin(projects, eq(projects.id, milestones.projectId))
+          .where(
+            and(
+              eq(milestones.organizationId, orgId),
+              inArray(milestones.id, milestoneIds),
+              readableProject,
+            ),
+          ),
       )
     : new Map<string, { id: string; name: string }>();
   const parents = await loadIssueRefs(db, orgId, uniq(rows.map((r) => r.parentId)), viewer);

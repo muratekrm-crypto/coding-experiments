@@ -157,7 +157,7 @@ export async function createAutomation(
     resource = { kind: 'automation', team: loaded.ctx };
   }
   authorize(org, 'create', resource, 'Automation');
-  await assertRuleReferences(ctx.db, org.id, team, input.rule);
+  await assertRuleReferences(ctx.db, org, team, input.rule);
 
   const row = await inTransaction(ctx, async (tx) => {
     // Serialize concurrent creations per org so the cap holds.
@@ -231,7 +231,7 @@ export async function updateAutomation(
         'version_conflict',
         { current: await toAutomationDto(tx, current) },
       );
-    if (input.rule) await assertRuleReferences(tx, org.id, team, input.rule);
+    if (input.rule) await assertRuleReferences(tx, org, team, input.rule);
 
     const reenabling = input.enabled === true && !current.enabled;
     const [updated] = await tx

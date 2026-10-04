@@ -26,6 +26,16 @@ describe('isWeakSecret', () => {
   });
 });
 
+describe('dev routes (security review SR-10)', () => {
+  it('are opt-in outside tests: a deployment that forgets NODE_ENV does not expose them', () => {
+    expect(loadEnv({ ...base }).devRoutes).toBe(false); // NODE_ENV defaults to development
+    expect(loadEnv({ ...base, NODE_ENV: 'development' }).devRoutes).toBe(false);
+    expect(loadEnv({ ...base, NODE_ENV: 'development', DEV_ROUTES: 'true' }).devRoutes).toBe(true);
+    expect(loadEnv({ ...base, NODE_ENV: 'test' }).devRoutes).toBe(true);
+    expect(loadEnv({ ...base, NODE_ENV: 'test', DEV_ROUTES: 'false' }).devRoutes).toBe(false);
+  });
+});
+
 describe('loadEnv (production)', () => {
   it('accepts a strong production configuration', () => {
     const env = loadEnv({ ...base, NODE_ENV: 'production' });

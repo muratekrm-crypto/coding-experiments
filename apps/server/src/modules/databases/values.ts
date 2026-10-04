@@ -268,7 +268,12 @@ export function resolveOptions(
  * The title property cannot change type.
  */
 const TRUTHY_WORDS = new Set(['true', 'yes', 'y', '1', 'on', 'checked', 'x']);
-const STRICT_NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+/**
+ * Unambiguous on purpose: `\d+\.?\d*` let a long digit run be split between the two quantifiers
+ * in O(n²) ways before failing (a 10 000-digit cell took ~0.2 s, a column of them minutes of
+ * blocked event loop during a type conversion). Here every digit has exactly one place.
+ */
+const STRICT_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 export function parseStrictNumber(s: string): number | null {
   const t = s.trim();
