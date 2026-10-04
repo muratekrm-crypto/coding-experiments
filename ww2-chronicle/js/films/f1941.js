@@ -304,7 +304,7 @@ window.WW2FILMS = window.WW2FILMS || {};
                              subT: { en: "Wings over Crete", tr: "Girit Üzerinde Kanatlar" } } },
 
     { s: "air", d: 12, trans: "dissolve",
-      p: { skyMode: "night", kind: "fighter", fighters: 1 },
+      p: { skyMode: "night", kind: "he111", bombers: 1, fighters: 0, tracers: false, flak: 0 },
       cap: { en: "SCOTLAND · 10 MAY 1941", tr: "İSKOÇYA · 10 MAYIS 1941" },
       sub: [
         [.02, { en: "On 10 May, Rudolf Hess, Hitler’s deputy, flies alone to Scotland.",
