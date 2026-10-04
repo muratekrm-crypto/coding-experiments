@@ -104,7 +104,8 @@ export default {
     copyLink: 'Bağlantıyı kopyala',
     copyId: 'Kimliği kopyala',
     deleteTitle: '{identifier} silinsin mi?',
-    deleteBody: 'Konu, yorumları ve geçmişi kalıcı olarak silinir.',
+    deleteBody:
+      'Konu, yorumları ve geçmişi kalıcı olarak silinir. Alt konular korunur ve üst düzey konu olur.',
     deleteConfirm: 'Konuyu sil',
     linkCopied: 'Bağlantı kopyalandı',
     idCopied: '{identifier} kopyalandı',
@@ -137,6 +138,13 @@ export default {
     labels: 'Etiketler',
     project: 'Proje',
     archive: 'Arşivle',
+    archiveTitle: { one: '{count} konu arşivlensin mi?', other: '{count} konu arşivlensin mi?' },
+    archiveBody:
+      'Arşivlenen konular listelerde, panolarda ve aramalarda gizlenir. İstediğiniz zaman geri yükleyebilirsiniz.',
+    archiveConfirm: { one: '{count} konuyu arşivle', other: '{count} konuyu arşivle' },
+    archived: { one: '{count} konu arşivlendi', other: '{count} konu arşivlendi' },
+    restored: { one: '{count} konu geri yüklendi', other: '{count} konu geri yüklendi' },
+    undo: 'Geri al',
     applying: 'Konular güncelleniyor…',
     done: { one: '{count} konu güncellendi', other: '{count} konu güncellendi' },
     partial: '{updated} güncellendi, {failed} güncellenemedi',
@@ -232,6 +240,7 @@ export default {
     delete: 'Görünümü sil',
     deleteTitle: '“{name}” silinsin mi?',
     deleteBody: 'Görünüm, paylaşıldığı herkes için kaldırılır. Konular etkilenmez.',
+    deleteBodyPersonal: 'Bu görünümü yalnızca siz görebilirsiniz. Konular etkilenmez.',
     deleted: 'Görünüm silindi',
     notFound: 'Görünüm bulunamadı',
     notFoundBody: 'Bu görünüm yok veya sizinle paylaşılmamış.',
@@ -365,6 +374,7 @@ export default {
   },
   detail: {
     loading: 'Konu yükleniyor…',
+    deleting: 'Konu siliniyor…',
     notFound: 'Konu bulunamadı',
     notFoundBody: 'Bu konu mevcut değil, silinmiş ya da erişiminiz yok.',
     deleted: 'Bu konu silindi.',
@@ -417,6 +427,10 @@ export default {
     },
     moveTeam: {
       title: '{identifier} konusu {team} ekibine taşınsın mı?',
+      titleMany: {
+        one: '{count} konu {team} ekibine taşınsın mı?',
+        other: '{count} konu {team} ekibine taşınsın mı?',
+      },
       body: 'Konu {team} ekibinde yeni bir kimlik alır. Durumu oradaki uygun bir durumla eşleştirilir ve yalnızca mevcut ekipte bulunan etiketler kaldırılır.',
       confirm: 'Konuyu taşı',
       moved: '{identifier} olarak taşındı',

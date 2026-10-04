@@ -297,3 +297,121 @@ describe('IssuePage', () => {
     expect(m.put).toHaveBeenCalledWith(`/api/v1/orgs/${ORG}/issues/${issue.id}/watchers/me`);
   });
 });
+
+/** Records whether `text` was ever rendered (also transiently) while the observer runs. */
+function watchForText(text: string) {
+  let seen = false;
+  const observer = new MutationObserver((records) => {
+    for (const r of records)
+      for (const node of r.addedNodes) if (node.textContent?.includes(text)) seen = true;
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  return () => {
+    observer.disconnect();
+    return seen;
+  };
+}
+
+describe('IssuePage: deleting or moving the issue being viewed', { timeout: 30_000 }, () => {
+  const MY_ID = '00000000-0000-4000-8000-000000000001';
+  const mine = () => detail({ creator: { id: MY_ID, name: 'Me', avatarUrl: null } });
+
+  async function confirmDelete() {
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete ENG-1?' });
+    expect(dialog).toHaveTextContent('Sub-issues are kept and become top-level issues.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete issue' }));
+  }
+
+  it('goes back to the team issue list with a toast, without a "not found" flash', async () => {
+    const { toast } = await import('@/components/ui/toast');
+    const issue = mine();
+    routeGet(issue);
+    // Once deleted, the API answers 404 for the issue (the page must not show it).
+    m.del.mockImplementation(async () => {
+      routeGet(new ApiError(404, 'not_found', 'Issue not found'));
+    });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    const flashed = watchForText('Issue not found');
+
+    await confirmDelete();
+    await waitFor(() =>
+      expect(m.del).toHaveBeenCalledWith(`/api/v1/orgs/${ORG}/issues/${issue.id}`),
+    );
+    await waitFor(() => expect(m.replace).toHaveBeenCalledWith('/acme/team/ENG'));
+    expect(toast.success).toHaveBeenCalledWith('ENG-1 deleted');
+    // Let the (404) refetch of the removed detail settle before checking what was rendered.
+    await waitFor(() =>
+      expect(m.get.mock.calls.filter(([p]) => String(p).endsWith('/issues/ENG-1'))).toHaveLength(2),
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(flashed()).toBe(false);
+    expect(screen.queryByText('Issue not found')).toBeNull();
+    expect(screen.queryByText('This issue was deleted.')).toBeNull();
+  });
+
+  it('the Team property and the actions menu ask with the same move confirmation', async () => {
+    const issue = detail();
+    const design = { ...team, id: uuid(9002), key: 'DES', name: 'Design' };
+    m.get.mockImplementation((path: string) => {
+      if (path.endsWith('/issues/ENG-1')) return Promise.resolve({ data: issue });
+      if (path.endsWith('/teams')) return Promise.resolve({ data: [team, design] });
+      if (path.includes('/states')) return Promise.resolve({ data: STATES });
+      return Promise.resolve(empty);
+    });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+
+    // Issue properties panel.
+    await userEvent.click(await screen.findByRole('button', { name: 'Team: Engineering' }));
+    await userEvent.click(await screen.findByRole('option', { name: /Design/ }));
+    const fromPanel = await screen.findByRole('dialog', { name: 'Move ENG-1 to Design?' });
+    const text = fromPanel.textContent;
+    await userEvent.click(within(fromPanel).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    // Issue actions menu → "Move to team…".
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to team…' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Move to team…' })).getByRole('option', {
+        name: /Design/,
+      }),
+    );
+    const fromMenu = await screen.findByRole('dialog', { name: 'Move ENG-1 to Design?' });
+    expect(fromMenu.textContent).toBe(text);
+    await userEvent.click(within(fromMenu).getByRole('button', { name: 'Cancel' }));
+    expect(m.patch).not.toHaveBeenCalled();
+  });
+
+  it('cancel deletes nothing; a refused delete keeps the issue on screen', async () => {
+    const { toast } = await import('@/components/ui/toast');
+    const issue = mine();
+    routeGet(issue);
+    m.del.mockRejectedValue(new ApiError(403, 'forbidden', 'You cannot delete this issue'));
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Delete ENG-1?' })).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+    expect(m.del).not.toHaveBeenCalled();
+
+    const flashed = watchForText('Issue not found');
+    await confirmDelete();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Action failed: You cannot delete this issue'),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Fix the login page' }),
+    ).toBeInTheDocument();
+    expect(m.replace).not.toHaveBeenCalled();
+    expect(flashed()).toBe(false);
+  });
+});

@@ -4,13 +4,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Archive, FileQuestion } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { orgRoutes, orgUrl } from '@nexus/shared';
 import type { Resource } from '@nexus/shared/authz';
 import type { attachmentsContract } from '@nexus/shared/contracts';
 import { formatRoom, type RealtimeEvent } from '@nexus/shared/realtime';
 import { IssueTimeline } from '@/components/activity';
-import { IssueActionsProvider, useIssueActionsController } from '@/components/issues';
+import {
+  IssueActionsProvider,
+  useIssueActionsController,
+  type IssueDeleteHooks,
+} from '@/components/issues';
 import { useIssueShortcuts } from '@/components/issues/keyboard';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
@@ -41,22 +45,46 @@ import { IssueTitle } from './title';
 /** /[orgSlug]/issue/[identifier] — loads the issue (404 for unknown / foreign identifiers). */
 export function IssuePage({ identifier }: { identifier: string }) {
   const t = useT();
+  const router = useRouter();
   const { org } = useOrg();
   const { issue, isLoading, error, refetch } = useIssue(identifier);
   const [deletedId, setDeletedId] = useState<string | null>(null);
+  // The issue this user is deleting from its own page: while the request runs and until the
+  // navigation lands, show a loading state instead of the (optimistically) missing issue.
+  const [leavingId, setLeavingId] = useState<string | null>(null);
+  const shownId = issue?.id ?? null;
+  const teamKey = issue?.team.key ?? null;
+
+  const deleteHooks = useMemo<IssueDeleteHooks>(
+    () => ({
+      onStart: (deleting) => {
+        if (deleting.id === shownId) setLeavingId(deleting.id);
+      },
+      onSuccess: (deleting) => {
+        if (deleting.id !== shownId) return;
+        // Back to the team's issue list (the issue may have moved: use its current team).
+        router.replace(orgUrl(org.slug, orgRoutes.team(teamKey ?? deleting.team.key)));
+      },
+      onError: (deleting) => setLeavingId((id) => (id === deleting.id ? null : id)),
+    }),
+    [shownId, teamKey, router, org.slug],
+  );
 
   useEffect(() => {
     if (issue) document.title = `${issue.identifier} ${issue.title} · ${org.name}`;
   }, [issue, org.name]);
 
-  if (isLoading) return <IssueSkeleton label={t('issues.detail.loading')} />;
   const deleted = !!issue && issue.id === deletedId;
-  if (!issue || deleted) {
+  let content: ReactNode;
+  if (isLoading) content = <IssueSkeleton label={t('issues.detail.loading')} />;
+  else if (leavingId && (!issue || issue.id === leavingId))
+    content = <IssueSkeleton label={t('issues.detail.deleting')} />;
+  else if (!issue || deleted) {
     const notFound =
       deleted ||
       (error instanceof ApiError && (error.status === 404 || error.status === 400)) ||
       !error;
-    return (
+    content = (
       <div className="flex min-h-full flex-col">
         <PageHeader
           title={notFound ? t('issues.detail.notFound') : t('issues.detail.loadFailed')}
@@ -79,17 +107,19 @@ export function IssuePage({ identifier }: { identifier: string }) {
         />
       </div>
     );
-  }
-  return (
-    <IssueActionsProvider>
+  } else {
+    const id = issue.id;
+    content = (
       <IssueView
-        key={issue.id}
+        key={id}
         issue={issue}
         routeIdentifier={identifier}
-        onDeleted={() => setDeletedId(issue.id)}
+        onDeleted={() => setDeletedId(id)}
       />
-    </IssueActionsProvider>
-  );
+    );
+  }
+  // The provider wraps every state so its delete confirmation survives the issue disappearing.
+  return <IssueActionsProvider deleteHooks={deleteHooks}>{content}</IssueActionsProvider>;
 }
 
 function IssueSkeleton({ label }: { label: string }) {
