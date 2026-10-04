@@ -95,11 +95,11 @@ export function isValidTimeZone(tz: string): boolean {
 
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
+/** An unknown time zone (e.g. a stale stored value) is treated as UTC rather than throwing. */
 function zonedFormatter(timeZone: string): Intl.DateTimeFormat {
   let f = formatterCache.get(timeZone);
   if (!f) {
-    f = new Intl.DateTimeFormat('en-US', {
-      timeZone,
+    const options = {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -107,7 +107,12 @@ function zonedFormatter(timeZone: string): Intl.DateTimeFormat {
       minute: '2-digit',
       second: '2-digit',
       hourCycle: 'h23',
-    });
+    } as const;
+    try {
+      f = new Intl.DateTimeFormat('en-US', { ...options, timeZone });
+    } catch {
+      f = new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
+    }
     formatterCache.set(timeZone, f);
   }
   return f;

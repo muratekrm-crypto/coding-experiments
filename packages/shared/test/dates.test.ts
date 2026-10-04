@@ -78,6 +78,10 @@ describe('timezone-aware "today"', () => {
     expect(todayInTimeZone(tz, instant)).toBe(expected);
   });
 
+  it('treats an unknown stored time zone as UTC instead of throwing', () => {
+    expect(todayInTimeZone('Mars/Olympus_Mons', instant)).toBe(todayInTimeZone('UTC', instant));
+  });
+
   it('overdue flips at local midnight, not UTC midnight', () => {
     // 2024-06-15 is due. In Istanbul it is already the 16th at 21:30Z.
     const lateEvening = new Date('2024-06-15T21:30:00Z');

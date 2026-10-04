@@ -1,3 +1,4 @@
+import * as dto from '@nexus/shared/schemas';
 import { z } from 'zod';
 import type { AnyRoute } from './route.js';
 
@@ -8,16 +9,107 @@ import type { AnyRoute } from './route.js';
 
 type JsonSchema = Record<string, unknown>;
 
-function toSchema(schema: z.ZodType, io: 'input' | 'output'): JsonSchema {
-  // OpenAPI 3.1 schemas are JSON Schema 2020-12, zod's default target.
-  const json = z.toJSONSchema(schema, { io, unrepresentable: 'any' }) as JsonSchema;
-  delete json['$schema'];
-  return json;
+/**
+ * Shared resource representations, emitted once under components.schemas and
+ * referenced by $ref (input-side variants get an `Input` suffix: unlike responses they
+ * allow unknown keys and apply defaults).
+ */
+const COMPONENT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
+  UserSummary: dto.userSummarySchema,
+  PageInfo: dto.pageInfoSchema,
+  Me: dto.meSchema,
+  Session: dto.sessionSchema,
+  Organization: dto.orgSchema,
+  Member: dto.memberSchema,
+  Invitation: dto.invitationSchema,
+  Team: dto.teamSchema,
+  TeamMember: dto.teamMemberSchema,
+  Label: dto.labelSchema,
+  WorkflowState: dto.workflowStateSchema,
+  Workflow: dto.workflowSchema,
+  IssueSummary: dto.issueSummarySchema,
+  IssueDetail: dto.issueDetailSchema,
+  IssueRelation: dto.issueRelationSchema,
+  ReactionSummary: dto.reactionSummarySchema,
+  Comment: dto.commentSchema,
+  IssueTemplate: dto.issueTemplateSchema,
+  SavedView: dto.savedViewSchema,
+  Project: dto.projectSchema,
+  Milestone: dto.milestoneSchema,
+  ProjectUpdate: dto.projectUpdateSchema,
+  ProjectDependency: dto.projectDependencySchema,
+  Space: dto.spaceSchema,
+  DocumentSummary: dto.documentSummarySchema,
+  DocumentDetail: dto.documentDetailSchema,
+  Database: dto.databaseSchema,
+  DatabaseProperty: dto.databasePropertySchema,
+  DatabaseView: dto.databaseViewSchema,
+  DatabaseRow: dto.databaseRowSchema,
+  Channel: dto.channelSchema,
+  Message: dto.messageSchema,
+  Notification: dto.notificationSchema,
+  SearchHit: dto.searchHitSchema,
+  ApiKey: dto.apiKeySchema,
+  Webhook: dto.webhookSchema,
+  WebhookDelivery: dto.webhookDeliverySchema,
+  Automation: dto.automationSchema,
+  AutomationRun: dto.automationRunSchema,
+  Integration: dto.integrationSchema,
+  AuditLogEntry: dto.auditLogEntrySchema,
+  Activity: dto.activitySchema,
+  Attachment: dto.attachmentSchema,
+  Dashboard: dto.dashboardSchema,
+};
+
+let registered = false;
+/** zod extracts schemas whose metadata carries an `id` into `$defs`. */
+function registerComponents(): void {
+  if (registered) return;
+  registered = true;
+  for (const [id, schema] of Object.entries(COMPONENT_SCHEMAS)) {
+    const existing = z.globalRegistry.get(schema);
+    if (existing?.id === id) continue;
+    z.globalRegistry.add(schema, { ...existing, id });
+  }
 }
 
-function parametersFrom(schema: z.ZodType | undefined, location: 'path' | 'query'): JsonSchema[] {
+function rewriteRefs(node: unknown, suffix: string): unknown {
+  if (Array.isArray(node)) return node.map((n) => rewriteRefs(n, suffix));
+  if (node === null || typeof node !== 'object') return node;
+  const out: JsonSchema = {};
+  for (const [key, value] of Object.entries(node)) {
+    out[key] =
+      key === '$ref' && typeof value === 'string' && value.startsWith('#/$defs/')
+        ? `#/components/schemas/${value.slice('#/$defs/'.length)}${suffix}`
+        : rewriteRefs(value, suffix);
+  }
+  return out;
+}
+
+/** Converts zod schemas, collecting shared definitions into `components`. */
+class SchemaConverter {
+  readonly components: Record<string, JsonSchema> = {};
+
+  convert(schema: z.ZodType, io: 'input' | 'output'): JsonSchema {
+    // OpenAPI 3.1 schemas are JSON Schema 2020-12, zod's default target.
+    const json = z.toJSONSchema(schema, { io, unrepresentable: 'any' }) as JsonSchema;
+    delete json['$schema'];
+    const suffix = io === 'input' ? 'Input' : '';
+    const defs = (json['$defs'] ?? {}) as Record<string, JsonSchema>;
+    delete json['$defs'];
+    for (const [id, def] of Object.entries(defs))
+      this.components[`${id}${suffix}`] ??= rewriteRefs(def, suffix) as JsonSchema;
+    return rewriteRefs(json, suffix) as JsonSchema;
+  }
+}
+
+function parametersFrom(
+  converter: SchemaConverter,
+  schema: z.ZodType | undefined,
+  location: 'path' | 'query',
+): JsonSchema[] {
   if (!schema) return [];
-  const json = toSchema(schema, 'input');
+  const json = converter.convert(schema, 'input');
   const props = (json['properties'] ?? {}) as Record<string, JsonSchema>;
   const required = new Set((json['required'] as string[] | undefined) ?? []);
   return Object.entries(props).map(([name, s]) => ({
@@ -65,6 +157,9 @@ export function buildOpenApi(
   routes: readonly AnyRoute[],
   info: { version: string; serverUrl: string },
 ): JsonSchema {
+  registerComponents();
+  const converter = new SchemaConverter();
+  const toSchema = (schema: z.ZodType, io: 'input' | 'output') => converter.convert(schema, io);
   const paths: Record<string, Record<string, JsonSchema>> = {};
   for (const r of routes) {
     if (r.internal) continue;
@@ -87,7 +182,10 @@ export function buildOpenApi(
       summary: r.summary,
       tags: r.tags,
       security,
-      parameters: [...parametersFrom(r.params, 'path'), ...parametersFrom(r.query, 'query')],
+      parameters: [
+        ...parametersFrom(converter, r.params, 'path'),
+        ...parametersFrom(converter, r.query, 'query'),
+      ],
       responses: {
         [String(status)]: r.response
           ? {
@@ -99,7 +197,12 @@ export function buildOpenApi(
                 description: 'Success',
                 content: { [r.produces]: { schema: { type: 'string', format: 'binary' } } },
               }
-            : { description: 'Success (no content)' },
+            : status >= 300 && status < 400
+              ? {
+                  description: 'Redirect',
+                  headers: { Location: { schema: { type: 'string', format: 'uri' } } },
+                }
+              : { description: 'Success (no content)' },
         ...(r.auth === 'none'
           ? {}
           : {
@@ -156,7 +259,12 @@ export function buildOpenApi(
           description: 'Personal API key: `nxk_<prefix>_<secret>`',
         },
       },
-      schemas: { Error: ERROR_SCHEMA },
+      schemas: {
+        Error: ERROR_SCHEMA,
+        ...Object.fromEntries(
+          Object.entries(converter.components).sort(([a], [b]) => a.localeCompare(b)),
+        ),
+      },
     },
     paths,
   };

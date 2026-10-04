@@ -5,7 +5,7 @@
 export const TEST_ADMIN_URL =
   process.env['TEST_DATABASE_ADMIN_URL'] ?? 'postgresql://nexus:nexus@localhost:5432/postgres';
 export const TEST_TEMPLATE_DB = process.env['TEST_TEMPLATE_DB'] ?? 'nexus_test_template';
-const TEST_REDIS_BASE = process.env['TEST_REDIS_URL'] ?? 'redis://localhost:6379';
+export const TEST_REDIS_BASE = process.env['TEST_REDIS_URL'] ?? 'redis://localhost:6379';
 
 export function databaseUrl(dbName: string): string {
   const url = new URL(TEST_ADMIN_URL);

@@ -9,3 +9,5 @@ pnpm-lock.yaml
 **/playwright-report
 packages/db/src/generated
 packages/db/prisma/migrations/**/*.sql
+# Generated (pnpm --filter @nexus/api openapi); compared semantically by contract tests
+docs/api/openapi.json

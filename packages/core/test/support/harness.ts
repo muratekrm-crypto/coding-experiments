@@ -34,7 +34,11 @@ export interface TestEnv {
 }
 
 export function setupCore(
-  options: { rateLimiter?: RateLimiter; config?: Record<string, string> } = {},
+  options: {
+    rateLimiter?: RateLimiter;
+    config?: Record<string, string>;
+    queuePrefix?: string;
+  } = {},
 ): TestEnv {
   const realtime = new MemoryRealtimePublisher();
   const emails = new CapturingTransport();
@@ -43,6 +47,7 @@ export function setupCore(
     realtime,
     emailTransport: emails,
     rateLimiter: options.rateLimiter ?? new NoopRateLimiter(),
+    ...(options.queuePrefix ? { queuePrefix: options.queuePrefix } : {}),
   });
   afterAll(async () => {
     await runtime.shutdown();

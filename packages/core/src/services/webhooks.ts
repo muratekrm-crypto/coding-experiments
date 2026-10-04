@@ -388,17 +388,28 @@ export async function retryDelivery(
   return deliveryDto(row);
 }
 
+/**
+ * HTTP failures are retried by executeDelivery itself (one job per attempt, with the
+ * webhook backoff schedule); the job's own retries only cover infrastructure errors.
+ */
 async function enqueueDelivery(
   deps: CoreDeps,
   deliveryId: string,
   delayMs: number,
   round: string,
+  revive = false,
 ): Promise<void> {
   await deps.queues.enqueue(
     QUEUE_NAMES.webhooks,
     'deliver',
-    { deliveryId },
-    { jobId: jobId('delivery', deliveryId, round), delay: delayMs, attempts: 1 },
+    { kind: 'deliver', deliveryId },
+    {
+      jobId: jobId('delivery', deliveryId, round),
+      delay: delayMs,
+      attempts: 3,
+      backoff: { type: 'exponential', delay: 5_000 },
+      revive,
+    },
   );
 }
 
@@ -723,6 +734,6 @@ export async function sweepDueDeliveries(
     take: limit,
     select: { id: true, attemptCount: true },
   });
-  for (const d of due) await enqueueDelivery(deps, d.id, 0, `a${d.attemptCount + 1}`);
+  for (const d of due) await enqueueDelivery(deps, d.id, 0, `a${d.attemptCount + 1}`, true);
   return due.length;
 }

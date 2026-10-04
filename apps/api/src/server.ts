@@ -3,11 +3,12 @@ import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
 import { LIMITS } from '@nexus/shared';
 import { randomUUID } from 'node:crypto';
-import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
+import Fastify, { LogController, type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import { services, type CoreRuntime } from '@nexus/core';
 import { registerGraphQL } from './graphql/index.js';
 import { sendError } from './http/errors.js';
 import { buildOpenApi } from './http/openapi.js';
+import { API_VERSION } from './http/openapi-spec.js';
 import { registerRoutes, type RouteRuntime } from './http/register.js';
 import type { AnyRoute } from './http/route.js';
 import { bindValidator, ControlBus, withLocalControl } from './realtime/bus.js';
@@ -46,7 +47,8 @@ export async function buildServer(options: ServerOptions): Promise<BuiltServer> 
   const app = Fastify({
     // Typed as Fastify's logger interface so the instance keeps its default generic types.
     loggerInstance: deps.logger.child({ component: 'http' }) as unknown as FastifyBaseLogger,
-    disableRequestLogging: true,
+    // Requests are logged once, by our onResponse hook (with route and duration).
+    logController: new LogController({ disableRequestLogging: true }),
     // Trust exactly the configured number of reverse-proxy hops for client IPs.
     trustProxy: (_address: string, hop: number) => hop < config.trustProxyHops,
     bodyLimit: 2 * 1024 * 1024,
@@ -157,7 +159,7 @@ export async function buildServer(options: ServerOptions): Promise<BuiltServer> 
   await registerGraphQL(app, deps, validator);
 
   const openapi = buildOpenApi([...routes, ...inboundRoutes(deps)], {
-    version: options.version ?? '1.0.0',
+    version: API_VERSION,
     serverUrl: config.appUrl,
   });
   app.get('/api/v1/openapi.json', async (_req, reply) => {

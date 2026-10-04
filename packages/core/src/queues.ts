@@ -25,9 +25,8 @@ export interface JobPayloads {
   notifications: { eventId: string };
   email:
     | { kind: 'notification-instant'; userId: string; orgId: string }
-    | { kind: 'notification-digest'; userId: string; orgId: string }
-    | { kind: 'raw'; emailId: string };
-  webhooks: { deliveryId: string };
+    | { kind: 'notification-digest'; userId: string; orgId: string };
+  webhooks: { kind: 'deliver'; deliveryId: string } | { kind: 'fan-out'; eventId: string };
   automations: { eventId: string };
   'search-index': { orgId: string; entityType: string; entityId: string };
   maintenance: { task: MaintenanceTask };
@@ -57,24 +56,46 @@ export const DEFAULT_JOB_OPTIONS: JobsOptions = {
 export class Queues {
   private readonly queues = new Map<QueueName, Queue>();
 
-  constructor(private readonly connection: Redis) {}
+  /** `prefix` namespaces all queue keys in Redis (BullMQ's default is "bull"). */
+  constructor(
+    private readonly connection: Redis,
+    readonly prefix = 'bull',
+  ) {}
 
   get(name: QueueName): Queue {
     let q = this.queues.get(name);
     if (!q) {
-      q = new Queue(name, { connection: this.connection, defaultJobOptions: DEFAULT_JOB_OPTIONS });
+      q = new Queue(name, {
+        connection: this.connection,
+        prefix: this.prefix,
+        defaultJobOptions: DEFAULT_JOB_OPTIONS,
+      });
       this.queues.set(name, q);
     }
     return q;
   }
 
+  /**
+   * Adds a job. With `revive`, a job with the same id that already failed permanently
+   * is retried instead (a plain add would be ignored as a duplicate); sweeps use this so
+   * work whose job died is not stuck until the failed job expires.
+   */
   async enqueue<N extends QueueName>(
     name: N,
     jobName: string,
     data: N extends keyof JobPayloads ? JobPayloads[N] : never,
-    options: JobsOptions & { jobId?: string } = {},
+    options: JobsOptions & { jobId?: string; revive?: boolean } = {},
   ): Promise<void> {
-    await this.get(name).add(jobName, data, options);
+    const { revive, ...opts } = options;
+    const queue = this.get(name);
+    if (revive && opts.jobId) {
+      const existing = await queue.getJob(opts.jobId);
+      if (existing && (await existing.isFailed())) {
+        await existing.retry('failed');
+        return;
+      }
+    }
+    await queue.add(jobName, data, opts);
   }
 
   async close(): Promise<void> {

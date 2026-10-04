@@ -58,6 +58,11 @@ const DEFINITIONS = {
     labels: ['queue'],
     buckets: [0.01, 0.05, 0.1, 0.5, 1, 5, 15, 60],
   },
+  queue_jobs: {
+    type: 'gauge',
+    help: 'Background jobs per queue and state',
+    labels: ['queue', 'state'],
+  },
   outbox_events_relayed_total: { type: 'counter', help: 'Outbox events relayed', labels: [] },
   outbox_lag_seconds: {
     type: 'gauge',

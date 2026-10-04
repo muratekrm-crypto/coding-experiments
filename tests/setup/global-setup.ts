@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Redis } from 'ioredis';
 import pg from 'pg';
-import { TEST_ADMIN_URL, TEST_TEMPLATE_DB, databaseUrl } from './env.js';
+import { TEST_ADMIN_URL, TEST_REDIS_BASE, TEST_TEMPLATE_DB, databaseUrl } from './env.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const MIGRATIONS = join(ROOT, 'packages/db/prisma/migrations');
@@ -62,6 +63,18 @@ export default async function setup(): Promise<() => Promise<void>> {
     await admin.query(`COMMENT ON DATABASE "${TEST_TEMPLATE_DB}" IS 'migrations:${checksum}'`);
   }
   await admin.end();
+  // Same for the per-worker Redis databases (10-15): queued jobs, rate-limit counters
+  // and presence keys from an earlier run must not leak into this one.
+  const redis = new Redis(TEST_REDIS_BASE, { lazyConnect: true, maxRetriesPerRequest: 1 });
+  await redis.connect();
+  try {
+    for (let db = 10; db <= 15; db++) {
+      await redis.select(db);
+      await redis.flushdb();
+    }
+  } finally {
+    redis.disconnect();
+  }
   return async () => {
     /* Worker databases are left in place for post-mortem debugging; the next run drops them. */
   };

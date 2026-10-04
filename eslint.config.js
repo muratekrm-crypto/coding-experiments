@@ -69,6 +69,7 @@ export default tseslint.config(
       'scripts/**/*.ts',
       'packages/db/src/seed/cli.ts',
       'packages/db/scripts/**/*.ts',
+      'apps/*/src/scripts/**/*.ts',
       'tests/**/*.ts',
     ],
     rules: { 'no-console': 'off' },

@@ -24,3 +24,4 @@ export * from './collab/persistence.js';
 export * from './databases/filter-sql.js';
 export * from './automation/engine.js';
 export * as services from './services/index.js';
+export * as jobs from './jobs/index.js';

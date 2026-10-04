@@ -3,11 +3,7 @@ import type { Redis } from 'ioredis';
 import type { Config } from './config.js';
 import { Encryptor } from './crypto.js';
 import { EmailService, createEmailTransport, type EmailTransport } from './email/provider.js';
-import {
-  MemoryRealtimePublisher,
-  RedisRealtimePublisher,
-  type RealtimePublisher,
-} from './events.js';
+import { RedisRealtimePublisher, type RealtimePublisher } from './events.js';
 import { createLogger, type Logger } from './logger.js';
 import {
   NoopMetrics,
@@ -65,6 +61,8 @@ export interface CreateRuntimeOptions {
   metrics?: Metrics;
   rateLimiter?: RateLimiter;
   slowQueryMs?: number;
+  /** Redis key prefix for job queues (tests isolate themselves with a unique one). */
+  queuePrefix?: string;
 }
 
 export function createRuntime(config: Config, options: CreateRuntimeOptions): CoreRuntime {
@@ -112,7 +110,7 @@ export function createRuntime(config: Config, options: CreateRuntimeOptions): Co
     metrics,
     tracer: new SlowSpanTracer(logger, 1_000),
     realtime,
-    queues: new Queues(bullConnection),
+    queues: new Queues(bullConnection, options.queuePrefix),
     email: new EmailService(dbHandle.prisma, transport, logger, metrics),
     storage: new LocalDiskStorage(config.storage.localDir),
     search: new PostgresSearchProvider(dbHandle.prisma),
@@ -132,5 +130,3 @@ export function createRuntime(config: Config, options: CreateRuntimeOptions): Co
     },
   };
 }
-
-export { MemoryRealtimePublisher };
