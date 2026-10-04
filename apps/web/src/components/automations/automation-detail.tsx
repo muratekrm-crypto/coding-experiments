@@ -96,7 +96,7 @@ function useDetailUrl(): {
 export function AutomationDetail({ automationId }: { automationId: string }) {
   const { t } = useI18n();
   const perms = useAutomationPermissions();
-  const query = useAutomation(automationId);
+  const query = useAutomation(automationId, perms.read);
 
   if (!perms.read) return <NoAccess title={t('automations.title')} />;
   if (query.isLoading || perms.teamsLoading) return <PageSpinner label={t('common.loading')} />;

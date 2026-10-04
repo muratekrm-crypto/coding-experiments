@@ -94,11 +94,11 @@ export function useAutomations(query: AutomationListQuery, enabled = true) {
   });
 }
 
-export function useAutomation(id: string) {
+export function useAutomation(id: string, enabled = true) {
   const orgId = useOrgId();
   return useQuery({
     queryKey: automationKeys.detail(orgId, id),
-    enabled: isUuid(id),
+    enabled: enabled && isUuid(id),
     refetchOnWindowFocus: true,
     retry: (count, err) => count < 2 && !notFound(err),
     queryFn: ({ signal }) =>
