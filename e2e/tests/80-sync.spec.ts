@@ -135,10 +135,15 @@ test.describe('state synchronization (bug hunt round 4)', () => {
 
   test('losing access to a private space closes the open page', async () => {
     const userId = await memberIdOf(emailB);
-    const space = await api<{ data: { id: string } }>(a, 'POST', `/api/v1/orgs/${ctx.orgId}/spaces`, {
-      name: `Private ${Date.now()}`,
-      visibility: 'private',
-    });
+    const space = await api<{ data: { id: string } }>(
+      a,
+      'POST',
+      `/api/v1/orgs/${ctx.orgId}/spaces`,
+      {
+        name: `Private ${Date.now()}`,
+        visibility: 'private',
+      },
+    );
     await api(a, 'POST', `/api/v1/orgs/${ctx.orgId}/spaces/${space.data.id}/members`, {
       userId,
       role: 'member',
@@ -157,10 +162,15 @@ test.describe('state synchronization (bug hunt round 4)', () => {
   });
 
   test('a label renamed elsewhere is renamed on the open page', async () => {
-    const label = await api<{ data: { id: string } }>(a, 'POST', `/api/v1/orgs/${ctx.orgId}/labels`, {
-      name: 'needs-triage',
-      color: '#d97706',
-    });
+    const label = await api<{ data: { id: string } }>(
+      a,
+      'POST',
+      `/api/v1/orgs/${ctx.orgId}/labels`,
+      {
+        name: 'needs-triage',
+        color: '#d97706',
+      },
+    );
     const issue = await createIssue('Labelled issue', { labelIds: [label.data.id] });
     await openIssue(b, issue.identifier, 'Labelled issue');
     await expect(b.getByText('needs-triage').first()).toBeVisible();
