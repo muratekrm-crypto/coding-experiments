@@ -24,6 +24,7 @@ describe('authorization matrix (roles × resources × actions)', () => {
       'Channel',
       'API Key',
       'Webhook',
+      'Automation',
       'Member management',
     ];
     const actions = ['read', 'create', 'update', 'delete', 'administer'];

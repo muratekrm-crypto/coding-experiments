@@ -149,6 +149,19 @@ API keys are additionally limited by their scopes.
 | delete endpoint | delete | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | no administer action | administer | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 
+## Automation
+
+| Scenario                                  | Action     | owner | admin | member | guest | viewer | non-member |
+| ----------------------------------------- | ---------- | :---: | :---: | :----: | :---: | :----: | :--------: |
+| org-wide rule                             | read       |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| rule of a private team, not a team member | read       |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| org-wide rule                             | create     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| rule of a public team, team lead          | create     |  ✅   |  ✅   |   ✅   |  ❌   |   ❌   |     ❌     |
+| rule of a public team, not lead           | update     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| rule of an archived team, team lead       | update     |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
+| org-wide rule                             | delete     |  ✅   |  ✅   |   ❌   |  ❌   |   ❌   |     ❌     |
+| no administer action                      | administer |  ❌   |  ❌   |   ❌   |  ❌   |   ❌   |     ❌     |
+
 ## Member management
 
 | Scenario | Action | owner | admin | member | guest | viewer | non-member |

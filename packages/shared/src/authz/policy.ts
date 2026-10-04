@@ -80,7 +80,8 @@ export type Resource =
   | { kind: 'apiKey'; isOwner: boolean }
   | { kind: 'webhook' }
   | { kind: 'integration' }
-  | { kind: 'automation'; teamRole: TeamRole | null; teamScoped: boolean }
+  /** Automation rule: org-wide (team null) or scoped to one team's issues. */
+  | { kind: 'automation'; team: TeamCtx | null }
   | { kind: 'auditLog' }
   | { kind: 'dashboard'; isOwner: boolean; shared: boolean }
   | { kind: 'savedView'; isOwner: boolean; shared: boolean }
@@ -510,22 +511,28 @@ function adminOnlyPolicy(role: OrgRole | null, action: Action): Decision {
   return isOwnerOrAdmin(role) ? ALLOW : deny('insufficient_role');
 }
 
+/**
+ * Automations: readable by full members (team-scoped rules follow the team's visibility);
+ * org-wide rules are managed by owners/admins, team-scoped rules also by the team's leads.
+ * Rules of an archived team are frozen (they can still be deleted).
+ */
 function automationPolicy(
   role: OrgRole | null,
   action: Action,
   a: Extract<Resource, { kind: 'automation' }>,
 ): Decision {
   if (role === null) return deny('not_member');
+  if (a.team && !canReadTeam(role, a.team)) return deny('not_visible');
   switch (action) {
     case 'read':
       return isContributorRole(role) ? ALLOW : deny('insufficient_role');
     case 'create':
     case 'update':
-    case 'delete':
-      if (isOwnerOrAdmin(role)) return ALLOW;
-      return role === 'member' && a.teamScoped && a.teamRole === 'lead'
-        ? ALLOW
-        : deny('insufficient_role');
+    case 'delete': {
+      const manager = a.team ? canManageTeam(role, a.team) : isOwnerOrAdmin(role);
+      if (!manager) return deny('insufficient_role');
+      return a.team?.archived && action !== 'delete' ? deny('archived') : ALLOW;
+    }
     default:
       return deny('unsupported_action');
   }

@@ -254,7 +254,7 @@ async function resolveMentions(
   db: Executor,
   target: TargetAccess,
   body: RichTextDoc,
-  authorId: string,
+  authorId: string | null,
 ): Promise<string[]> {
   const candidates = extractMentionedUserIds(body).filter((id) => id !== authorId);
   if (candidates.length === 0) return [];
@@ -269,10 +269,9 @@ function publish<T extends keyof CommentRealtimeEvents>(
   room: string,
   type: T,
   data: CommentRealtimeEvents[T],
+  actorId: string | null = org.subject.userId,
 ): void {
-  hooks.afterCommit(() =>
-    ctx.realtime.publish([room], { type, orgId: org.id, actorId: org.subject.userId, data }),
-  );
+  hooks.afterCommit(() => ctx.realtime.publish([room], { type, orgId: org.id, actorId, data }));
 }
 
 export async function createComment(
@@ -282,100 +281,129 @@ export async function createComment(
   loadTarget: (db: Executor) => Promise<TargetAccess>,
   input: CreateCommentBody,
 ): Promise<Comment> {
-  const authorId = org.subject.userId;
-  return inTransaction(ctx, async (tx, hooks) => {
-    const target = await loadTarget(tx);
-    authorizeTargetComment(org, target);
+  return inTransaction(ctx, (tx, hooks) =>
+    insertComment(tx, hooks, ctx, org, actor, loadTarget, input, org.subject.userId),
+  );
+}
 
-    let parentId: string | null = null;
-    if (input.parentId) {
-      // FOR SHARE: a concurrent delete of the root waits for this reply (and vice versa).
-      const [parent] = await tx
-        .select({
-          id: schema.comments.id,
-          parentId: schema.comments.parentId,
-          targetId: schema.comments[target.column],
-          deletedAt: schema.comments.deletedAt,
-        })
-        .from(schema.comments)
-        .where(
-          and(eq(schema.comments.id, input.parentId), eq(schema.comments.organizationId, org.id)),
-        )
-        .limit(1)
-        .for('share');
-      if (!parent || parent.targetId !== target.id || parent.deletedAt)
-        throw new NotFoundError('Parent comment');
-      if (parent.parentId !== null)
-        throw new ValidationError('Replies can only be added to top-level comments', [
-          { path: 'body.parentId', message: 'Must reference a top-level comment' },
-        ]);
-      parentId = parent.id;
-    }
+/**
+ * Create a comment inside the caller's transaction. `authorId` null posts a comment without a
+ * human author (automation `add_comment` actions; the actor records who acted); such comments
+ * cannot carry attachments and do not subscribe anyone to the issue.
+ */
+export async function insertComment(
+  tx: Executor,
+  hooks: AfterCommit,
+  ctx: AppContext,
+  org: OrgContext,
+  actor: EventActor,
+  loadTarget: (db: Executor) => Promise<TargetAccess>,
+  input: CreateCommentBody,
+  authorId: string | null,
+): Promise<Comment> {
+  const target = await loadTarget(tx);
+  authorizeTargetComment(org, target);
+  if (input.attachmentIds?.length && !authorId)
+    throw new ValidationError('Comments without an author cannot have attachments', [
+      { path: 'body.attachmentIds', message: 'Not allowed' },
+    ]);
 
-    const bodyText = extractPlainText(input.body);
-    const mentionedUserIds = await resolveMentions(tx, target, input.body, authorId);
-    const [inserted] = await tx
-      .insert(schema.comments)
-      .values({
-        organizationId: org.id,
-        ...targetColumnValues(target),
-        parentId,
-        authorId,
-        body: input.body,
-        bodyText,
+  let parentId: string | null = null;
+  if (input.parentId) {
+    // FOR SHARE: a concurrent delete of the root waits for this reply (and vice versa).
+    const [parent] = await tx
+      .select({
+        id: schema.comments.id,
+        parentId: schema.comments.parentId,
+        targetId: schema.comments[target.column],
+        deletedAt: schema.comments.deletedAt,
       })
-      .returning();
-    const comment = inserted!;
+      .from(schema.comments)
+      .where(
+        and(eq(schema.comments.id, input.parentId), eq(schema.comments.organizationId, org.id)),
+      )
+      .limit(1)
+      .for('share');
+    if (!parent || parent.targetId !== target.id || parent.deletedAt)
+      throw new NotFoundError('Parent comment');
+    if (parent.parentId !== null)
+      throw new ValidationError('Replies can only be added to top-level comments', [
+        { path: 'body.parentId', message: 'Must reference a top-level comment' },
+      ]);
+    parentId = parent.id;
+  }
 
-    if (input.attachmentIds?.length) {
-      await linkAttachments(tx, {
-        organizationId: org.id,
-        uploaderId: authorId,
-        attachmentIds: input.attachmentIds,
-        target: { type: 'comment', id: comment.id },
-      });
-    }
-    if (target.type === 'issue') {
-      await tx
-        .insert(schema.issueSubscribers)
-        .values({ issueId: target.id, userId: authorId, organizationId: org.id })
-        .onConflictDoNothing();
-    }
-    await recordActivity(tx, {
+  const bodyText = extractPlainText(input.body);
+  const mentionedUserIds = await resolveMentions(tx, target, input.body, authorId);
+  const [inserted] = await tx
+    .insert(schema.comments)
+    .values({
       organizationId: org.id,
-      actor,
-      ...target.activity,
-      action: 'commented',
-      changes: { comment: { from: null, to: comment.id } },
+      ...targetColumnValues(target),
+      parentId,
+      authorId,
+      body: input.body,
+      bodyText,
+    })
+    .returning();
+  const comment = inserted!;
+
+  if (input.attachmentIds?.length && authorId) {
+    await linkAttachments(tx, {
+      organizationId: org.id,
+      uploaderId: authorId,
+      attachmentIds: input.attachmentIds,
+      target: { type: 'comment', id: comment.id },
     });
-    await emit(tx, 'comment.created', {
-      organizationId: org.id,
-      aggregateType: 'comment',
-      aggregateId: comment.id,
-      actor,
-      payload: {
-        comment: {
-          id: comment.id,
-          authorId,
-          parentId,
-          excerpt: bodyText.slice(0, EXCERPT_MAX),
-          mentionedUserIds,
-        },
-        target: target.event,
+  }
+  if (target.type === 'issue' && authorId) {
+    await tx
+      .insert(schema.issueSubscribers)
+      .values({ issueId: target.id, userId: authorId, organizationId: org.id })
+      .onConflictDoNothing();
+  }
+  await recordActivity(tx, {
+    organizationId: org.id,
+    actor,
+    ...target.activity,
+    action: 'commented',
+    changes: { comment: { from: null, to: comment.id } },
+  });
+  await emit(tx, 'comment.created', {
+    organizationId: org.id,
+    aggregateType: 'comment',
+    aggregateId: comment.id,
+    actor,
+    payload: {
+      comment: {
+        id: comment.id,
+        authorId,
+        parentId,
+        excerpt: bodyText.slice(0, EXCERPT_MAX),
+        mentionedUserIds,
       },
-    });
+      target: target.event,
+    },
+  });
 
-    const ref = { type: target.type, id: target.id };
-    const row = await selectComment(tx, org.id, comment.id);
-    const dto = (await hydrate(tx, org, ref, [row])).get(comment.id)!;
-    const result = input.clientId !== undefined ? { ...dto, clientId: input.clientId } : dto;
-    publish(ctx, hooks, org, target.room, 'comment.created', {
+  const ref = { type: target.type, id: target.id };
+  const row = await selectComment(tx, org.id, comment.id);
+  const dto = (await hydrate(tx, org, ref, [row])).get(comment.id)!;
+  const result = input.clientId !== undefined ? { ...dto, clientId: input.clientId } : dto;
+  publish(
+    ctx,
+    hooks,
+    org,
+    target.room,
+    'comment.created',
+    {
       target: ref,
       comment: { ...result, reactions: [] },
       ...(input.clientId !== undefined ? { clientId: input.clientId } : {}),
-    });
-    return result;
-  });
+    },
+    actor.id,
+  );
+  return result;
 }
 
 export async function updateComment(

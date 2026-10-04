@@ -88,7 +88,7 @@ interface RecipientUser {
  * (loadOrgContext: membership required, deleted organizations excluded). Null = not a member.
  */
 export async function recipientOrgContext(
-  ctx: Pick<AppContext, 'db'>,
+  ctx: { db: Executor },
   user: RecipientUser,
   orgId: string,
 ): Promise<OrgContext | null> {
@@ -154,15 +154,21 @@ export interface DeliverInput {
  * idempotently (ON CONFLICT DO NOTHING on (event_id, user_id, type)); publish
  * `notification.created` to the recipient's user room after commit; send an instant email for
  * mentions/assignments when the recipient's settings ask for it (throttled per user).
+ *
+ * By default reads happen outside the write transaction, which is opened here. With `within`,
+ * everything runs in the caller's transaction (automation runs: notifications commit or roll
+ * back together with the run) and side effects are registered on the caller's hooks.
  */
 export async function deliverNotifications(
   ctx: AppContext,
   input: DeliverInput,
+  within?: { tx: Executor; hooks: AfterCommit },
 ): Promise<{ created: number; emailed: number }> {
   const planned = input.notifications.filter((p) => p.userId !== input.actorUserId);
   if (planned.length === 0) return { created: 0, emailed: 0 };
+  const db: Executor = within?.tx ?? ctx.db;
 
-  const [org] = await ctx.db
+  const [org] = await db
     .select({ id: schema.organizations.id, slug: schema.organizations.slug })
     .from(schema.organizations)
     .where(
@@ -176,7 +182,7 @@ export async function deliverNotifications(
 
   const recipientIds = [...new Set(planned.map((p) => p.userId))].filter(isUuid).sort();
   const userIds = input.actorUserId ? [...recipientIds, input.actorUserId] : recipientIds;
-  const users = await ctx.db
+  const users = await db
     .select({
       id: u.id,
       email: u.email,
@@ -196,7 +202,7 @@ export async function deliverNotifications(
     : null;
 
   const settingsRows = recipientIds.length
-    ? await ctx.db
+    ? await db
         .select({
           userId: schema.notificationSettings.userId,
           settings: schema.notificationSettings.settings,
@@ -216,7 +222,7 @@ export async function deliverNotifications(
   for (const userId of recipientIds) {
     const user = userById.get(userId);
     if (!user || user.deletedAt) continue;
-    const orgCtx = await recipientOrgContext(ctx, user, org.id);
+    const orgCtx = await recipientOrgContext({ db }, user, org.id);
     if (!orgCtx) continue;
     const settings = settingsByUser.get(userId) ?? resolveSettings(null);
     const accessCache = new Map<string, boolean>();
@@ -225,7 +231,7 @@ export async function deliverNotifications(
       const key = JSON.stringify(p.access);
       let ok = accessCache.get(key);
       if (ok === undefined) {
-        ok = await canAccess(ctx.db, orgCtx, p.access);
+        ok = await canAccess(db, orgCtx, p.access);
         accessCache.set(key, ok);
       }
       if (ok) accepted.push(p);
@@ -233,7 +239,7 @@ export async function deliverNotifications(
   }
   if (accepted.length === 0) return { created: 0, emailed: 0 };
 
-  return inTransaction(ctx, async (tx, hooks) => {
+  const write = async (tx: Executor, hooks: AfterCommit) => {
     const inserted = await tx
       .insert(n)
       .values(
@@ -277,7 +283,8 @@ export async function deliverNotifications(
       );
     }
     return { created: inserted.length, emailed };
-  });
+  };
+  return within ? write(within.tx, within.hooks) : inTransaction(ctx, write);
 }
 
 /**

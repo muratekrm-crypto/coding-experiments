@@ -21,6 +21,8 @@ export const RETENTION = {
   dispatchedOutboxMs: 7 * DAY,
   emailOutboxMs: 14 * DAY,
   webhookDeliveryMs: 30 * DAY,
+  /** Automation run history. */
+  automationRunMs: 30 * DAY,
   resolvedJobFailureMs: 30 * DAY,
   /** Soft-deleted organizations are purged after this grace period. */
   deletedOrgMs: 30 * DAY,
@@ -107,6 +109,7 @@ async function retention(ctx: AppContext): Promise<{ affected: number }> {
   const jf = schema.jobFailures;
   const ik = schema.idempotencyKeys;
   const rs = schema.recentSearches;
+  const ar = schema.automationRuns;
   const counts = {
     outboxEvents: await batchedDelete(
       ctx,
@@ -124,6 +127,11 @@ async function retention(ctx: AppContext): Promise<{ affected: number }> {
       ctx,
       wd,
       lt(wd.createdAt, ago(ctx, RETENTION.webhookDeliveryMs)),
+    ),
+    automationRuns: await batchedDelete(
+      ctx,
+      ar,
+      lt(ar.createdAt, ago(ctx, RETENTION.automationRunMs)),
     ),
     jobFailures: await batchedDelete(
       ctx,

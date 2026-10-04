@@ -146,4 +146,11 @@ export const RATE_LIMITS = {
   messagePost: { name: 'chat:post:user', limit: 120, windowMs: MIN },
   graphql: { name: 'graphql:principal', limit: 600, windowMs: MIN },
   documentContent: { name: 'documents:content:principal', limit: 120, windowMs: MIN },
+  /** Automation dry runs (simulated in a rolled-back transaction), per organization. */
+  automationTest: { name: 'automation:test:org', limit: 30, windowMs: MIN },
+  /**
+   * Execution budget per automation rule (keyed by automation id). The limit is overridden by
+   * AUTOMATION_RUNS_PER_MINUTE; enforced by the engine even when HTTP rate limiting is off.
+   */
+  automationRuns: { name: 'automation:runs', limit: 60, windowMs: MIN },
 } as const satisfies Record<string, RateLimitRule>;
