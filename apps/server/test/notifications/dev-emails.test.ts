@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { notificationsContract as C } from '@nexus/shared/contracts';
 import { z } from 'zod';
@@ -89,6 +90,9 @@ describe('dev email previews (disabled)', () => {
     const t = await createTestApp({
       env: {
         NODE_ENV: 'production',
+        // Production refuses placeholder secrets: use random ones.
+        JWT_SECRET: randomBytes(32).toString('hex'),
+        ENCRYPTION_KEY: randomBytes(32).toString('hex'),
         DEV_ROUTES: 'true',
         OAUTH_DEV_PROVIDER: 'false',
         WEBHOOKS_ALLOW_PRIVATE_URLS: 'false',
