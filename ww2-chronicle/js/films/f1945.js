@@ -372,7 +372,7 @@ F["1945-08"] = { shots: [
           [.6, { en: "By the end of 1945, about 60,000 to 80,000 had died.",
                  tr: "1945 sonuna dek 60.000 ile 80.000 arasında insan öldü." }]] },
   { s: "radio", d: 12, trans: "dissolve",
-    p: { family: true, dial: true },
+    p: { dial: true },
     cap: { en: "JAPAN · 15 AUGUST 1945 · NOON", tr: "JAPONYA · 15 AĞUSTOS 1945 · ÖĞLE" },
     sub: [[.03, { en: "At noon, Japan hears its Emperor’s voice for the first time.",
                   tr: "Öğle vakti Japonya, İmparatorunun sesini ilk kez duyuyor." }],
