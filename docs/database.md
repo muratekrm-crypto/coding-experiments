@@ -160,16 +160,17 @@ the search module notes).
 
 ## 6. Migrations
 
-| Migration                               | Purpose                                                                                                           |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `0000_extensions`                       | `pg_trgm` (trigram indexes) and `pgcrypto`, created before the schema that depends on them.                       |
-| `0001_initial_schema`                   | All tables, constraints and indexes.                                                                              |
-| `0002_append_only_guards`               | Triggers making history tables append-only.                                                                       |
-| `0003_projects_activity_fk_set_null`    | Allow project deletion to null `activities.project_id`.                                                           |
-| `0004_append_only_fk_set_null`          | Generic guard `nexus_append_only_guard()` allowing only FK `SET NULL` on whitelisted columns.                     |
-| `0005_automations_engine`               | Automation rule metadata, run history fields (`event_type` NOT NULL: the table was provably empty before).        |
-| `0006_db_review_indexes`                | Database review: cascade/list/retention indexes, `webhook_deliveries.locked_until`, tenant dependency statistics. |
-| `0007_retention_notifications_versions` | Retention indexes for notifications and autosave document versions.                                               |
+| Migration                               | Purpose                                                                                                                           |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `0000_extensions`                       | `pg_trgm` (trigram indexes) and `pgcrypto`, created before the schema that depends on them.                                       |
+| `0001_initial_schema`                   | All tables, constraints and indexes.                                                                                              |
+| `0002_append_only_guards`               | Triggers making history tables append-only.                                                                                       |
+| `0003_projects_activity_fk_set_null`    | Allow project deletion to null `activities.project_id`.                                                                           |
+| `0004_append_only_fk_set_null`          | Generic guard `nexus_append_only_guard()` allowing only FK `SET NULL` on whitelisted columns.                                     |
+| `0005_automations_engine`               | Automation rule metadata, run history fields (`event_type` NOT NULL: the table was provably empty before).                        |
+| `0006_db_review_indexes`                | Database review: cascade/list/retention indexes, `webhook_deliveries.locked_until`, tenant dependency statistics.                 |
+| `0007_retention_notifications_versions` | Retention indexes for notifications and autosave document versions.                                                               |
+| `0008_issues_identifier_aliases`        | `team_key_aliases` and `issue_number_aliases`: former identifiers (renamed team key, issue moved to another team) keep resolving. |
 
 Policy:
 
