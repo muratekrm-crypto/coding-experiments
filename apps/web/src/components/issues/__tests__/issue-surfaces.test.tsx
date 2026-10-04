@@ -15,11 +15,20 @@ import { makeIssue, STATES, summary, TEAM_A, uuid } from './fixtures';
 
 const ORG = '00000000-0000-4000-8000-000000000001';
 const ME = '00000000-0000-4000-8000-000000000777';
-const m = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), push: vi.fn() }));
+const m = vi.hoisted(() => {
+  const push = vi.fn();
+  return {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    push,
+    router: { push, replace: () => undefined },
+  };
+});
 
-vi.mock('@/lib/org/org-provider', () => ({
-  useOrgId: () => '00000000-0000-4000-8000-000000000001',
-  useOrg: () => ({
+vi.mock('@/lib/org/org-provider', () => {
+  // Stable identities, like the real (memoized) provider.
+  const value = {
     org: {
       organizationId: '00000000-0000-4000-8000-000000000001',
       slug: 'acme',
@@ -27,12 +36,17 @@ vi.mock('@/lib/org/org-provider', () => ({
       name: 'Acme',
     },
     can: () => true,
-  }),
-  orgKeys: { all: (o: string) => ['org', o], members: (o: string) => ['org', o, 'members'] },
-}));
-vi.mock('@/lib/auth/auth-provider', () => ({
-  useAuth: () => ({ user: { id: '00000000-0000-4000-8000-000000000777', name: 'Me' } }),
-}));
+  };
+  return {
+    useOrgId: () => value.org.organizationId,
+    useOrg: () => value,
+    orgKeys: { all: (o: string) => ['org', o], members: (o: string) => ['org', o, 'members'] },
+  };
+});
+vi.mock('@/lib/auth/auth-provider', () => {
+  const value = { user: { id: '00000000-0000-4000-8000-000000000777', name: 'Me' } };
+  return { useAuth: () => value };
+});
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof ClientModule>()),
   http: { get: m.get, post: m.post, patch: m.patch, delete: vi.fn() },
@@ -43,7 +57,7 @@ vi.mock('@/lib/realtime/provider', () => ({
   useRealtimeRoom: () => undefined,
 }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: m.push, replace: vi.fn() }),
+  useRouter: () => m.router,
   usePathname: () => '/acme/team/ENG',
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -118,12 +132,12 @@ const team = {
   issueCounts: { backlog: 0, unstarted: 0, started: 0, completed: 0, canceled: 0 },
 };
 
-function renderWith(ui: ReactNode) {
+function renderWith(ui: ReactNode, options: { presetStates?: boolean } = {}) {
   const qc = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
   qc.setQueryData([...dataKeys.teams(ORG), { includeArchived: false }], [team]);
-  qc.setQueryData(dataKeys.states(ORG, TEAM_A.id), STATES);
+  if (options.presetStates !== false) qc.setQueryData(dataKeys.states(ORG, TEAM_A.id), STATES);
   qc.setQueryData(dataKeys.members(ORG), [
     { userId: ME, name: 'Me', email: null, avatarUrl: null, role: 'owner', joinedAt: '' },
   ]);
@@ -340,6 +354,36 @@ describe('Board keyboard movement', () => {
     // O opens the focused issue.
     fireEvent.keyDown(document.activeElement!, { key: 'o' });
     expect(m.push).toHaveBeenCalledWith('/acme/issue/ENG-13');
+  });
+
+  it('cross-team boards (status-type columns) resolve the target state once states load', async () => {
+    // Regression: the memoized key handler used to keep the first render's (empty) states.
+    const qcStates = STATES;
+    m.get.mockImplementation(async (path: string) => {
+      await new Promise((r) => setTimeout(r, 10));
+      if (path.endsWith('/states')) return { data: qcStates };
+      return { data: [] };
+    });
+    let resolve!: (v: unknown) => void;
+    m.post.mockReturnValue(new Promise((r) => (resolve = r)));
+    renderWith(<LiveBoard issues={boardIssues} properties={['identifier']} />, {
+      presetStates: false,
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const card = screen.getByRole('button', { name: /ENG-11/ });
+    card.focus();
+    fireEvent.keyDown(card, { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /ENG-11/ }), { key: 'ArrowRight' });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole('button', { name: /ENG-11/ }), { key: 'Enter' });
+    });
+    expect(m.post).toHaveBeenCalledWith(
+      `/api/v1/orgs/${ORG}/issues/${boardIssues[0]!.id}/move`,
+      expect.objectContaining({ stateId: STATES[2]!.id }),
+    );
+    await act(async () => resolve({ data: { ...boardIssues[0]!, version: 2 } }));
   });
 
   it('shows column counts and an add button per column', () => {

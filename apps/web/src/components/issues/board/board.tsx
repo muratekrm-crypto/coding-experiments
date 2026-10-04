@@ -178,16 +178,20 @@ export function Board({
   };
 
   /** Commit a move computed on `final` (the layout with the card at its new place). */
-  const commit = (issue: IssueSummary, origin: CardPosition, final: BoardLayout) => {
+  const commit = (
+    issue: IssueSummary,
+    origin: CardPosition,
+    final: BoardLayout,
+  ): 'moved' | 'noop' | 'blocked' => {
     const to = locate(final, issue.id);
-    if (!to || isNoopMove(origin, to)) return false;
+    if (!to || isNoopMove(origin, to)) return 'noop';
     const column = final.columns.find((c) => c.id === to.columnId)!;
     const target = targetState(issue, column);
     if (!target) {
       setAnnouncement(
         t('issues.board.notAllowed', { identifier: issue.identifier, column: columnName(column) }),
       );
-      return false;
+      return 'blocked';
     }
     const store = pendingOpsFor(qc);
     const cell = final.lanes.find((l) => l.id === to.laneId)!.cells[to.columnId]!;
@@ -212,7 +216,7 @@ export function Board({
         { state: stateSummary(target), sortOrder: plan.sortOrder },
       )
       .catch(() => undefined);
-    return true;
+    return 'moved';
   };
 
   // ------------------------------------------------------------------------ pointer drag
@@ -268,7 +272,7 @@ export function Board({
     if (!issue || !origin) return;
     const final = to ? moveCard(d.preview, d.issueId, to) : d.preview;
     const pos = locate(final, d.issueId);
-    if (commit(issue, origin, final) && pos) {
+    if (commit(issue, origin, final) === 'moved' && pos) {
       setAnnouncement(
         t('issues.board.dropped', { identifier: issue.identifier, ...describe(final, pos) }),
       );
@@ -328,15 +332,16 @@ export function Board({
     return () => document.removeEventListener('pointerdown', onPointer, true);
   }, [keyMove]);
 
-  const latest = useRef({ layout, keyMove, live, issues });
+  // The keyboard handler is memoized for the cards: it reads everything else through this ref.
+  const latest = useRef({ layout, keyMove, live, commit, describe });
   useEffect(() => {
-    latest.current = { layout, keyMove, live, issues };
+    latest.current = { layout, keyMove, live, commit, describe };
   });
 
   const onCardKeyDown = useCallback(
     (issue: IssueSummary, e: KeyboardEvent<HTMLDivElement>) => {
       if (e.target !== e.currentTarget) return;
-      const { layout: l, keyMove: km, live: lv } = latest.current;
+      const { layout: l, keyMove: km, live: lv, commit, describe } = latest.current;
       const key = KEYS[e.key];
       if (km && km.move.issueId === issue.id) {
         e.preventDefault();
@@ -354,14 +359,17 @@ export function Board({
         } else if (e.key === ' ' || e.key === 'Enter') {
           const final = moveCard(km.frozen, issue.id, km.move.target);
           setKeyMove(null);
-          if (commit(issue, km.move.origin, final))
+          const outcome = commit(issue, km.move.origin, final);
+          if (outcome === 'moved')
             setAnnouncement(
               t('issues.board.dropped', {
                 identifier: issue.identifier,
                 ...describe(final, km.move.target),
               }),
             );
-          else setAnnouncement(t('issues.board.cancelled', { identifier: issue.identifier }));
+          // 'blocked' already announced why the column does not accept the issue.
+          else if (outcome === 'noop')
+            setAnnouncement(t('issues.board.cancelled', { identifier: issue.identifier }));
           focusCard(issue.id);
         } else if (e.key === 'Escape' || e.key === 'Tab') {
           setKeyMove(null);
