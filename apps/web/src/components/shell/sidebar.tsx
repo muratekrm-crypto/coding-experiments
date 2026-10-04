@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
+import { InboxBadge } from '@/components/inbox/inbox-badge';
 import { Kbd } from '@/components/ui/misc';
 import { useCommandRegistry } from '@/lib/hooks/use-commands';
 import { useT } from '@/lib/i18n/provider';
@@ -61,6 +62,7 @@ export function Sidebar({
                     {item.icon}
                   </span>
                   {t(item.labelKey)}
+                  {item.key === 'inbox' ? <InboxBadge /> : null}
                 </Link>
               </li>
             );

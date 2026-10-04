@@ -6,6 +6,7 @@ import { Building2, Keyboard, Monitor, Moon, Plus, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type ReactNode } from 'react';
 import { fuzzyMatch } from '@nexus/shared';
+import { SearchPaletteResults } from '@/components/search/palette-provider';
 import { Kbd } from '@/components/ui/misc';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { useCommandRegistry, type Command } from '@/lib/hooks/use-commands';
@@ -25,7 +26,9 @@ export interface PaletteProvider {
   /** Rendered inside the cmdk list given the current query; must return Cmdk.Group elements. */
   Component: (props: { query: string; close: () => void }) => ReactNode;
 }
-export const PALETTE_PROVIDERS: PaletteProvider[] = [];
+export const PALETTE_PROVIDERS: PaletteProvider[] = [
+  { key: 'search', Component: SearchPaletteResults },
+];
 
 function CommandPaletteInner({ onShowShortcuts }: { onShowShortcuts: () => void }) {
   const t = useT();
