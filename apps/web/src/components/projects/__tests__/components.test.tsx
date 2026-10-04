@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type * as ClientModule from '@/lib/api/client';
 import { I18nProvider } from '@/lib/i18n/provider';
 import type { ProjectDetail } from '@/lib/api/projects';
+import type { Activity } from '@/components/activity/format';
 import { detail, milestone, PROJECT_ID, project, USER_ID } from './fixtures';
 
 const m = vi.hoisted(() => ({
@@ -78,6 +79,7 @@ const { ProjectShell } = await import('../project-shell');
 const { MilestonesPanel } = await import('../overview/milestones-panel');
 const { ProjectRoadmap } = await import('../roadmap/project-roadmap');
 const { updatePermissions } = await import('../updates/update-card');
+const { ProjectActivity } = await import('../project-activity');
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= vi.fn();
@@ -113,10 +115,21 @@ function renderUi(ui: ReactElement) {
   };
 }
 
+/** Extra GET responses by URL (undefined = default handling). */
+type Routes = (url: string, params?: Record<string, unknown>) => unknown;
+
 /** Render a project tab inside the real shell, with the detail served by the mocked API. */
-async function renderInShell(project: ProjectDetail, tab: ReactElement, path = '') {
+async function renderInShell(
+  project: ProjectDetail,
+  tab: ReactElement,
+  path = '',
+  routes: Routes = () => undefined,
+) {
   m.pathname = `/acme/projects/${PROJECT_ID}${path}`;
-  m.get.mockImplementation((url: string) => {
+  m.get.mockImplementation((url: string, params?: Record<string, unknown>) => {
+    const routed = routes(url, params);
+    if (routed instanceof Error) return Promise.reject(routed);
+    if (routed !== undefined) return Promise.resolve(routed);
     if (url.endsWith(`/projects/${PROJECT_ID}`)) return Promise.resolve({ data: project });
     if (url.endsWith('/members'))
       return Promise.resolve({ data: [], pageInfo: { nextCursor: null, hasMore: false } });
@@ -357,5 +370,69 @@ describe('ProjectShell', () => {
     cleanup();
     renderUi(<ProjectShell projectId="not-a-uuid">x</ProjectShell>);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Project not found');
+  });
+});
+
+describe('ProjectActivity', () => {
+  const entry = (n: number, createdAt: string, extra: Partial<Activity>): Activity => ({
+    id: `0190a1b2-c3d4-7e5f-8a9b-0000000a0${String(n).padStart(3, '0')}`,
+    entityType: 'project',
+    entityId: PROJECT_ID,
+    entity: { title: 'Apollo', identifier: null, path: `/projects/${PROJECT_ID}` },
+    action: 'updated',
+    changes: {},
+    actorType: 'user',
+    actor: { id: USER_ID, name: 'Ada', avatarUrl: null },
+    projectId: PROJECT_ID,
+    teamId: null,
+    createdAt,
+    ...extra,
+  });
+
+  it('shows the shared timeline grouped by day with links to the items', async () => {
+    const entries = [
+      entry(1, '2026-10-05T09:00:00.000Z', { changes: { name: { from: 'Apo', to: 'Apollo' } } }),
+      entry(2, '2026-10-05T08:00:00.000Z', {
+        entityType: 'issue',
+        entityId: '0190a1b2-c3d4-7e5f-8a9b-0000000000e1',
+        entity: { title: 'Fix login', identifier: 'ENG-1', path: '/issue/ENG-1' },
+        action: 'created',
+      }),
+      entry(3, '2026-10-03T10:00:00.000Z', {
+        entityType: 'milestone',
+        action: 'milestone_created',
+        changes: { name: { from: null, to: 'Beta' } },
+      }),
+    ];
+    await renderInShell(detail(), <ProjectActivity />, '/activity', (url, params) =>
+      url.endsWith('/activity') &&
+      params?.entityType === 'project' &&
+      params.entityId === PROJECT_ID
+        ? { data: entries, pageInfo: { nextCursor: null, hasMore: false } }
+        : undefined,
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: 'Activity' })).toBeVisible();
+    const monday = await screen.findByRole('feed', { name: 'Monday, October 5, 2026' });
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Monday, October 5, 2026' }),
+    ).toBeVisible();
+    expect(within(monday).getAllByRole('article')).toHaveLength(2);
+    expect(monday).toHaveTextContent('Ada renamed the project from “Apo” to “Apollo”');
+    expect(within(monday).getByRole('link', { name: 'ENG-1 Fix login' })).toHaveAttribute(
+      'href',
+      '/acme/issue/ENG-1',
+    );
+    const saturday = screen.getByRole('feed', { name: 'Saturday, October 3, 2026' });
+    expect(saturday).toHaveTextContent('Ada created the milestone Beta');
+  });
+
+  it('shows an empty state and a retry on errors', async () => {
+    await renderInShell(detail(), <ProjectActivity />, '/activity', (url) =>
+      url.endsWith('/activity') ? new Error('boom') : undefined,
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the activity.');
+    cleanup();
+    await renderInShell(detail(), <ProjectActivity />, '/activity');
+    expect(await screen.findByText('No activity yet')).toBeVisible();
   });
 });

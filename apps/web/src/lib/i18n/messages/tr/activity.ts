@@ -8,6 +8,7 @@ export default {
   loadFailed: 'Etkinlik yüklenemedi.',
   showOlder: 'Daha eski etkinlikleri göster',
   loadingOlder: 'Daha eski etkinlikler yükleniyor…',
+  unknownDay: 'Bilinmeyen tarih',
   commits: 'Commit’ler',
   on: '{entity} üzerinde',
   filters: {
@@ -166,6 +167,9 @@ export default {
     duplicated: 'sayfayı çoğalttı',
     renamed: 'sayfanın adını “{from}” yerine “{to}” yaptı',
     moved: 'sayfayı taşıdı',
+    projectSet: 'sayfayı {to} projesine bağladı',
+    projectChanged: 'sayfayı {from} projesinden {to} projesine taşıdı',
+    projectRemoved: 'sayfanın {from} projesiyle bağlantısını kaldırdı',
     archived: 'sayfayı arşivledi',
     restored: 'sayfayı geri yükledi',
     versionCreated: 'bir sürüm kaydetti',

@@ -6,6 +6,7 @@ export default {
   loadFailed: 'Could not load the activity.',
   showOlder: 'Show older activity',
   loadingOlder: 'Loading older activity…',
+  unknownDay: 'Unknown date',
   commits: 'Commits',
   on: 'on {entity}',
   filters: {
@@ -161,6 +162,9 @@ export default {
     duplicated: 'duplicated the page',
     renamed: 'renamed the page from “{from}” to “{to}”',
     moved: 'moved the page',
+    projectSet: 'linked the page to the project {to}',
+    projectChanged: 'moved the page from the project {from} to {to}',
+    projectRemoved: 'unlinked the page from the project {from}',
     archived: 'archived the page',
     restored: 'restored the page',
     versionCreated: 'saved a version',

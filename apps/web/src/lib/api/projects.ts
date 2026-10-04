@@ -11,8 +11,9 @@ import {
 } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { RichTextDoc } from '@nexus/shared';
-import type { activityContract, Member, projectsContract } from '@nexus/shared/contracts';
+import type { Member, projectsContract } from '@nexus/shared/contracts';
 import { formatRoom, type RealtimeEvent } from '@nexus/shared/realtime';
+import { activityKeys } from '@/components/activity/use-activity';
 import { toast } from '@/components/ui/toast';
 import { useT } from '../i18n/provider';
 import { useOrgId } from '../org/org-provider';
@@ -42,7 +43,6 @@ export type ProjectDependencies = projectsContract.ProjectDependencies;
 export type ProjectStatus = Project['status'];
 export type ProjectHealth = NonNullable<Project['health']>;
 export type Progress = projectsContract.Progress;
-export type Activity = activityContract.Activity;
 type TeamRef = ProjectDetail['teams'][number];
 type UserSummary = ProjectDetail['members'][number];
 
@@ -110,7 +110,6 @@ export const projectKeys = {
     [...dataKeys.projects(orgId), 'list', normalizeProjectFilters(f)] as const,
   detail: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'detail', id] as const,
   updates: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'updates', id] as const,
-  activity: (orgId: string, id: string) => [...dataKeys.projects(orgId), 'activity', id] as const,
   analytics: (orgId: string, id: string, params: { weeks: number; timeZone: string }) =>
     [...dataKeys.projects(orgId), 'analytics', id, params] as const,
   calendar: (orgId: string, range: { from: string; to: string }) =>
@@ -360,29 +359,6 @@ export function useProjectUpdates(projectId: string, options: { limit?: number }
       http.get<Page<ProjectUpdate>>(
         orgPath(orgId, 'projects', projectId, 'updates'),
         { limit, cursor: pageParam },
-        signal,
-      ),
-  });
-}
-
-export const ACTIVITY_PAGE_SIZE = 30;
-
-export function useProjectActivity(projectId: string) {
-  const orgId = useOrgId();
-  return useInfiniteQuery({
-    queryKey: projectKeys.activity(orgId, projectId),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last: Page<Activity>) =>
-      last.pageInfo.hasMore ? (last.pageInfo.nextCursor ?? undefined) : undefined,
-    queryFn: ({ pageParam, signal }) =>
-      http.get<Page<Activity>>(
-        orgPath(orgId, 'activity'),
-        {
-          entityType: 'project',
-          entityId: projectId,
-          limit: ACTIVITY_PAGE_SIZE,
-          cursor: pageParam,
-        },
         signal,
       ),
   });
@@ -862,10 +838,14 @@ export function useProjectRealtime(projectId: string | null | undefined): void {
       default:
         return;
     }
-    // Every project event is an activity entry.
+    // Every project event is an activity entry (the open Activity tab refreshes itself; this
+    // marks the feed stale for the next visit).
     later(
       'activity',
-      () => void qc.invalidateQueries({ queryKey: projectKeys.activity(orgId, projectId) }),
+      () =>
+        void qc.invalidateQueries({
+          queryKey: activityKeys.entity(orgId, 'project', projectId),
+        }),
     );
   });
 }
@@ -984,7 +964,9 @@ export function useProjectProgressRealtime(projectId: string, teamIds: readonly 
           void qc.invalidateQueries({
             queryKey: [...projectKeys.all(orgId), 'analytics', projectId],
           });
-          void qc.invalidateQueries({ queryKey: projectKeys.activity(orgId, projectId) });
+          void qc.invalidateQueries({
+            queryKey: activityKeys.entity(orgId, 'project', projectId),
+          });
         },
         800,
       );
