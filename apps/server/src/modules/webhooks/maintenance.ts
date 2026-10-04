@@ -10,7 +10,7 @@ const SWEEP_BATCH = 500;
 /**
  * Scheduled maintenance for the webhooks module (see jobs/maintenance.ts). Re-enqueues due
  * pending/retrying deliveries of enabled endpoints whose job was lost (Redis flush, crash
- * between commit and enqueue). Idempotent: job ids are deterministic per attempt, and the
+ * between commit and enqueue); deliveries of deleted organizations stay put. Idempotent: job ids are deterministic per attempt, and the
  * processor re-checks due-ness under a row lock.
  */
 export async function sweepWebhookDeliveries(ctx: AppContext): Promise<{ affected: number }> {
@@ -21,11 +21,13 @@ export async function sweepWebhookDeliveries(ctx: AppContext): Promise<{ affecte
     .select({ id: d.id, attemptCount: d.attemptCount })
     .from(d)
     .innerJoin(e, eq(e.id, d.endpointId))
+    .innerJoin(schema.organizations, eq(schema.organizations.id, d.organizationId))
     .where(
       and(
         inArray(d.status, ['pending', 'retrying']),
         or(isNull(d.nextAttemptAt), lte(d.nextAttemptAt, cutoff)),
         eq(e.enabled, true),
+        isNull(schema.organizations.deletedAt),
       ),
     )
     .orderBy(asc(d.nextAttemptAt))

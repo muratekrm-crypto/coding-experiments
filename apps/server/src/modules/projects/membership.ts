@@ -248,6 +248,14 @@ export async function removeTeam(
     const { project } = await loadForWrite(tx, org, projectId);
     const team = await readableTeam(tx, org, teamId);
     const before = await linkedTeams(tx, org, projectId);
+    // A project without teams is visible to the whole workspace: removing the only team, when
+    // that team is private, would publish a private project instead of narrowing access.
+    if (team.visibility === 'private' && before.length === 1 && before[0]!.id === teamId)
+      throw new AppError(
+        'unprocessable',
+        'This private team is the project’s only team; removing it would make the project visible to the whole workspace. Link another team first.',
+        { reason: 'visibility_widening' },
+      );
     const removed = await tx
       .delete(pt)
       .where(and(eq(pt.organizationId, org.id), eq(pt.projectId, projectId), eq(pt.teamId, teamId)))

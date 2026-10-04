@@ -189,6 +189,18 @@ export const AUTHZ_MATRIX_COLLABORATION: readonly MatrixScenario[] = [
     { kind: 'document', space: { visibility: 'public', spaceRole: 'member' }, isCreator: false },
     [Y, Y, N, N, N, N],
   ),
+  s(
+    'document.delete.archived',
+    'Document',
+    'delete own page in an archived space, as space admin (read-only: administrators only)',
+    'delete',
+    {
+      kind: 'document',
+      space: { visibility: 'public', spaceRole: 'admin', archived: true },
+      isCreator: true,
+    },
+    [Y, Y, N, N, N, N],
+  ),
 
   // ------------------------------------------------------------------ Channels
   s(

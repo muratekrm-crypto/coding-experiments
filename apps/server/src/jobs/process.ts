@@ -1,5 +1,6 @@
 import { UnrecoverableError } from 'bullmq';
-import { schema } from '@nexus/db';
+import { and, eq, isNotNull } from 'drizzle-orm';
+import { schema, type Executor } from '@nexus/db';
 import type { AppContext } from '../context';
 import { redact, redactString } from '../lib/redact';
 import { OUTBOX_CONSUMERS, type OutboxConsumer } from './consumers';
@@ -38,9 +39,22 @@ function consumerJob(name: OutboxConsumer['name']): JobHandler<`${typeof name}:e
     // Purged by retention or never committed: nothing to do (at-least-once, idempotent).
     if (!event) return { skipped: 'event_not_found' };
     if (!consumer.accepts(event)) return { skipped: 'not_accepted' };
+    // A deleted organization is kept for its grace period, but nothing acts on its behalf any
+    // more: no notifications, webhook or integration traffic, automation runs.
+    if (await isOrganizationDeleted(ctx.db, event.organizationId))
+      return { skipped: 'organization_deleted' };
     await consumer.handle(ctx, event);
     return undefined;
   };
+}
+
+async function isOrganizationDeleted(db: Executor, orgId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: schema.organizations.id })
+    .from(schema.organizations)
+    .where(and(eq(schema.organizations.id, orgId), isNotNull(schema.organizations.deletedAt)))
+    .limit(1);
+  return row !== undefined;
 }
 
 const KNOWN_TASKS: ReadonlySet<string> = new Set(MAINTENANCE_TASKS);

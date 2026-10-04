@@ -195,7 +195,13 @@ export interface DeliveryResult {
   outcome: DeliveryOutcome;
   /** Why nothing was sent (outcome 'skipped'). */
   reason?:
-    'not_found' | 'locked' | 'already_succeeded' | 'terminal' | 'endpoint_disabled' | 'not_due';
+    | 'not_found'
+    | 'locked'
+    | 'already_succeeded'
+    | 'terminal'
+    | 'endpoint_disabled'
+    | 'not_due'
+    | 'organization_deleted';
   attemptNumber?: number;
   responseStatus?: number | null;
 }
@@ -224,9 +230,10 @@ export async function deliverWebhook(
   // 1. Claim: decide whether this attempt may run and take the lease (short transaction).
   const claim = await inTransaction(ctx, async (tx) => {
     const [row] = await tx
-      .select({ delivery: d, endpoint: e })
+      .select({ delivery: d, endpoint: e, orgDeletedAt: schema.organizations.deletedAt })
       .from(d)
       .innerJoin(e, eq(e.id, d.endpointId))
+      .innerJoin(schema.organizations, eq(schema.organizations.id, d.organizationId))
       .where(eq(d.id, deliveryId))
       .limit(1)
       .for('update', { of: d, skipLocked: true });
@@ -240,6 +247,8 @@ export async function deliverWebhook(
     if (delivery.lockedUntil && delivery.lockedUntil.getTime() > now.getTime())
       return skipped('locked');
     if (delivery.status === 'succeeded') return skipped('already_succeeded');
+    // Kept pending: nothing is sent for a deleted organization (purged after its grace period).
+    if (row.orgDeletedAt) return skipped('organization_deleted');
     if (!manual) {
       if (delivery.status === 'dead' || delivery.status === 'failed') return skipped('terminal');
       if (!endpoint.enabled) return skipped('endpoint_disabled');

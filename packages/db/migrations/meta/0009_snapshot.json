@@ -1,5 +1,5 @@
 {
-  "id": "42dfa0f6-c12b-40f7-bd64-0850a161e010",
+  "id": "d9adfe41-fd6d-43d5-8fec-ca546cb509e0",
   "prevId": "449e1f26-b0b0-4987-b46b-1c6853b37c7f",
   "version": "7",
   "dialect": "postgresql",
@@ -927,22 +927,6 @@
           "columns": [
             {
               "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"invitations\".\"accepted_at\" IS NULL AND \"invitations\".\"revoked_at\" IS NULL",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "invitations_open_email_idx": {
-          "name": "invitations_open_email_idx",
-          "columns": [
-            {
-              "expression": "email",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5230,6 +5214,22 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "attachments_orphaned_idx": {
+          "name": "attachments_orphaned_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"attachments\".\"status\" = 'linked' AND \"attachments\".\"deleted_at\" IS NULL AND \"attachments\".\"issue_id\" IS NULL AND \"attachments\".\"comment_id\" IS NULL AND \"attachments\".\"message_id\" IS NULL AND \"attachments\".\"document_id\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -5269,7 +5269,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "attachments_comment_id_comments_id_fk": {
@@ -5282,7 +5282,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "attachments_message_fk": {
@@ -5295,7 +5295,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "attachments_document_fk": {
@@ -5308,7 +5308,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

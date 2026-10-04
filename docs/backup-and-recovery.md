@@ -73,5 +73,9 @@ to an empty database on every commit.
 
 Organization deletion is soft (`deleted_at`) with a 30-day grace period before `purge-deleted-orgs`
 hard-deletes it; within the grace period an operator can restore it by clearing `deleted_at`.
+During the grace period nothing acts on the organization's behalf: outbox consumers skip its
+events (no notifications, webhook or integration traffic, automation runs), its pending webhook
+deliveries stay pending without being sent, and recurring issues are not generated. Its API keys
+and pending invitations were revoked at deletion and stay revoked after a restore.
 Individual items have product-level recovery: archived issues/documents/projects can be
 restored; document versions can be restored; deleted pages go to the space trash first.

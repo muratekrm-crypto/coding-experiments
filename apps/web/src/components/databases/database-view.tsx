@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DocTitle } from '@/components/docs/doc-title';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -32,6 +32,7 @@ import {
   type Database,
   type DatabaseProperty,
   type QueryState,
+  type ViewConfigPatch,
 } from './model';
 import { PropertyDialog } from './property-dialog';
 import { QueryToolbar } from './query-toolbar';
@@ -101,31 +102,59 @@ function DatabaseInner({
   const propsById = useMemo(() => new Map(db.properties.map((p) => [p.id, p])), [db.properties]);
   const [drafts, setDrafts] = useState<Record<string, QueryState>>({});
   const state = drafts[view.id] ?? queryStateOf(view);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [openRow, setOpenRow] = useState<string | null>(null);
   const [propDialog, setPropDialog] = useState<{ prop: DatabaseProperty | null } | null>(null);
   const [deletingProp, setDeletingProp] = useState<DatabaseProperty | null>(null);
   const fail = (err: unknown) =>
     toast.error(err instanceof ApiError ? err.message : t('docs.db.saveFailed'));
 
-  useEffect(
-    () => () => {
+  // Filters / sorts are saved to the view after a short pause (typing a filter value sends one
+  // request). A pending save is flushed, never dropped: when the view unmounts (navigating in the
+  // app) and, as a keepalive request, when the page is unloaded (reload, closing the tab).
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSave = useRef<{ viewId: string; config: ViewConfigPatch } | null>(null);
+  const { mutateAsync: saveView } = schema.updateView;
+  const flushSave = useCallback(
+    (keepalive = false) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      const pending = pendingSave.current;
+      pendingSave.current = null;
+      if (!pending) return;
+      saveView({
+        viewId: pending.viewId,
+        body: { config: pending.config },
+        ...(keepalive ? { keepalive } : {}),
+      }).catch((err: unknown) =>
+        toast.error(err instanceof ApiError ? err.message : t('docs.db.saveFailed')),
+      );
     },
-    [],
+    [saveView, t],
   );
+  useEffect(() => {
+    const onPageHide = () => flushSave(true);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      flushSave();
+    };
+  }, [flushSave]);
 
   const setState = (next: QueryState) => {
     setDrafts((d) => ({ ...d, [view.id]: next }));
     if (!canEdit) return;
+    // Another view's pending change goes out now rather than being replaced.
+    if (pendingSave.current && pendingSave.current.viewId !== view.id) flushSave();
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    const target = view;
-    saveTimer.current = setTimeout(() => {
-      const patch = toViewConfigPatch(next, propsById);
-      const saved = toViewConfigPatch(queryStateOf(target), propsById);
-      if (JSON.stringify(patch) === JSON.stringify(saved)) return;
-      schema.updateView.mutate({ viewId: target.id, body: { config: patch } }, { onError: fail });
-    }, VIEW_SAVE_DELAY_MS);
+    saveTimer.current = null;
+    const config = toViewConfigPatch(next, propsById);
+    const saved = toViewConfigPatch(queryStateOf(view), propsById);
+    if (JSON.stringify(config) === JSON.stringify(saved)) {
+      pendingSave.current = null;
+      return;
+    }
+    pendingSave.current = { viewId: view.id, config };
+    saveTimer.current = setTimeout(() => flushSave(), VIEW_SAVE_DELAY_MS);
   };
 
   const paramsJson = JSON.stringify(toQueryParams(view.id, state, propsById));

@@ -498,6 +498,14 @@ const CORE_MATRIX: readonly MatrixScenario[] = [
     [Y, Y, Y, Y, N, N],
   ),
   s(
+    'issue.delete.archived',
+    'Issue',
+    'delete own issue in an archived team, as its lead (read-only: administrators only)',
+    'delete',
+    { kind: 'issue', team: archivedPublicTeamLead, isCreator: true, isAssignee: false },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
     'issue.administer',
     'Issue',
     'no administer action on issues',

@@ -34,12 +34,17 @@ export async function runRecurringIssues(ctx: AppContext): Promise<{ affected: n
           .select({ issue: issueColumns })
           .from(schema.issues)
           .innerJoin(schema.teams, eq(schema.teams.id, schema.issues.teamId))
+          .innerJoin(
+            schema.organizations,
+            eq(schema.organizations.id, schema.issues.organizationId),
+          )
           .where(
             and(
               isNotNull(schema.issues.nextRecurrenceDate),
               lte(schema.issues.nextRecurrenceDate, today),
               isNull(schema.issues.archivedAt),
               isNull(schema.teams.archivedAt),
+              isNull(schema.organizations.deletedAt),
               failed.length > 0 ? notInArray(schema.issues.id, failed) : undefined,
             ),
           )
