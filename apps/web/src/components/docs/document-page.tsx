@@ -4,6 +4,7 @@ import { ArchiveRestore, FileQuestion, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { orgRoutes, orgUrl } from '@nexus/shared';
+import { CommentThread } from '@/components/comments';
 import { DatabaseDocument } from '@/components/databases/database-document';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
@@ -112,7 +113,15 @@ function PageDocument({ doc }: { doc: DocumentDetail }) {
           />
           <ChildPages doc={doc} />
           {/* Comments (shared CommentThread, owned by the comments feature) mount here. */}
-          <div id="doc-comments" />
+          <div id="doc-comments" className="mt-12 border-t border-border pt-8">
+            <CommentThread
+              orgId={org.organizationId}
+              target={{ type: 'document', id: doc.id }}
+              canComment={doc.permissions.canEdit}
+              readOnly={archived}
+              commentLink={(commentId) => orgUrl(org.slug, orgRoutes.doc(doc.id, { commentId }))}
+            />
+          </div>
         </article>
         <aside className="hidden w-56 shrink-0 py-10 xl:block">
           <div className="sticky top-16">
