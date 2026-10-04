@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { LIMITS, sanitizeRichText, type RichTextDoc } from '@nexus/shared';
 import type { issuesContract } from '@nexus/shared/contracts';
+import { formatRoom } from '@nexus/shared/realtime';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AfterCommit, type AppContext } from '../../context';
 import { recordActivity } from '../../events/activity';
@@ -527,6 +528,16 @@ export async function applyIssueUpdate(
       actor,
       payload: { issue: snapshot, previous, changedFields: changed },
     });
+    // Readers of the old team may not see the new one: re-check the issue room's subscribers
+    // now rather than at the periodic revalidation.
+    if (moving)
+      hooks.afterCommit(() =>
+        ctx.realtime.control({
+          type: 'revalidate_room',
+          orgId: org.id,
+          room: formatRoom('issue', row.id),
+        }),
+      );
     publishIssueEvent(ctx, hooks, {
       type: 'issue.updated',
       orgId: org.id,

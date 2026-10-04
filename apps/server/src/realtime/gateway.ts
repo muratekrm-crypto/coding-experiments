@@ -730,6 +730,13 @@ export class RealtimeGateway {
           );
         }
         return;
+      case 'revalidate_room':
+        for (const conn of [...(this.hub?.get(message.room) ?? [])]) {
+          this.revalidate(conn, message.orgId).catch((err: unknown) =>
+            this.ctx.logger.warn({ err }, 'realtime revalidation failed'),
+          );
+        }
+        return;
       case 'session_revoked':
         this.markRevoked(message.sessionId);
         for (const conn of [...(this.bySession.get(message.sessionId) ?? [])])
