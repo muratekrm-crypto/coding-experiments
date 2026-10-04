@@ -1,5 +1,5 @@
-import { readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   RichTextError,
@@ -292,7 +292,11 @@ describe('slug hardening', () => {
   });
 
   it('reserves every top-level web route so organizations can never be shadowed', () => {
-    const appDir = join(__dirname, '../../../apps/web/src/app');
+    // Walk up to the workspace root (works from the package and from mutation-test sandboxes).
+    let root = __dirname;
+    while (!existsSync(join(root, 'pnpm-workspace.yaml')) && dirname(root) !== root)
+      root = dirname(root);
+    const appDir = join(root, 'apps/web/src/app');
     const routes = readdirSync(appDir).filter(
       (name) =>
         statSync(join(appDir, name)).isDirectory() &&
