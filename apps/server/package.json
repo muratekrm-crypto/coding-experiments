@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "openapi": "tsx scripts/export-openapi.ts"
+    "openapi": "tsx scripts/export-openapi.ts",
+    "api:snapshot": "tsx scripts/openapi-snapshot.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.2",

@@ -10,3 +10,5 @@ packages/db/migrations/meta
 storage
 .stryker-tmp
 .claude
+docs/api/openapi.json
+apps/server/migrations

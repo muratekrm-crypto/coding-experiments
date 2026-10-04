@@ -89,11 +89,16 @@ describe('unread and mention counts', () => {
 
   it('counters are capped at 100', async () => {
     const big = await api.createChannel(f.owner, { memberIds: [f.member.id] });
-    await Promise.all(
-      Array.from({ length: 105 }, (_, i) =>
-        api.post(f.owner, big.id, `bulk <@${f.member.id}> ${i}`),
-      ),
-    );
+    // Batches of 15 concurrent posts: this test is about the cap, not burst handling (gapless
+    // sequencing under concurrency is covered in concurrency.test.ts). An unbounded burst of 105
+    // serialized writes can exceed the pool's 5 s acquire timeout on a CPU-starved CI runner.
+    for (let start = 0; start < 105; start += 15) {
+      await Promise.all(
+        Array.from({ length: Math.min(15, 105 - start) }, (_, j) =>
+          api.post(f.owner, big.id, `bulk <@${f.member.id}> ${start + j}`),
+        ),
+      );
+    }
     expect(await counters(f.member, big.id)).toMatchObject({ unread: 100, mentions: 100 });
     const listed = (await api.myChannels(f.member)).find((c) => c.id === big.id);
     expect(listed).toMatchObject({ unreadCount: 100, mentionCount: 100, lastMessageSeq: 105 });
