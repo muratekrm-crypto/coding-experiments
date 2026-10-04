@@ -215,7 +215,14 @@ export function lifecycleAfterTransition(
   to: WorkflowStateType,
   now: Date,
 ): LifecycleTimestamps {
-  if (from === to) return current;
+  // Always return exactly the three timestamps: callers pass whole rows as `current`
+  // and spread the result into update payloads.
+  if (from === to)
+    return {
+      startedAt: current.startedAt,
+      completedAt: current.completedAt,
+      canceledAt: current.canceledAt,
+    };
   switch (to) {
     case 'BACKLOG':
     case 'UNSTARTED':

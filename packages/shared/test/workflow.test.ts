@@ -122,6 +122,26 @@ describe('transitions', () => {
     expect(isTransitionAllowed({ a: ['c'] }, 'b', 'a')).toBe(true);
   });
 
+  it('returns only lifecycle fields, even when the state type is unchanged (regression)', () => {
+    // Callers pass whole issue rows and spread the result into update payloads; leaking
+    // other columns broke moves and same-type state changes.
+    const row = {
+      id: 'x',
+      title: 't',
+      team: { key: 'ENG' },
+      startedAt: null,
+      completedAt: null,
+      canceledAt: null,
+    };
+    for (const type of ['BACKLOG', 'UNSTARTED', 'STARTED', 'COMPLETED', 'CANCELED'] as const) {
+      expect(Object.keys(lifecycleAfterTransition(row, type, type, new Date())).sort()).toEqual([
+        'canceledAt',
+        'completedAt',
+        'startedAt',
+      ]);
+    }
+  });
+
   it('computes lifecycle timestamps', () => {
     const now = new Date('2024-05-01T10:00:00Z');
     const earlier = new Date('2024-04-01T10:00:00Z');
@@ -161,7 +181,7 @@ describe('transitions', () => {
       canceledAt: now,
     });
     const same = { startedAt: earlier, completedAt: null, canceledAt: null };
-    expect(lifecycleAfterTransition(same, 'STARTED', 'STARTED', now)).toBe(same);
+    expect(lifecycleAfterTransition(same, 'STARTED', 'STARTED', now)).toEqual(same);
   });
 
   it('property: closed timestamps are mutually exclusive after any transition sequence', () => {

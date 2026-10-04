@@ -148,7 +148,9 @@ export async function createInvitations(
   const toSend: { email: string; token: string }[] = [];
   const now = deps.now();
 
-  for (const email of [...new Set(input.emails)]) {
+  // Normalize defensively (the API schema already lowercases): de-duplication and the
+  // one-pending-invitation rule compare exact strings.
+  for (const email of [...new Set(input.emails.map((e) => e.trim().toLowerCase()))]) {
     const domain = email.split('@')[1] ?? '';
     if (allowedDomains.length > 0 && !allowedDomains.includes(domain)) {
       skipped.push({ email, reason: 'domain_not_allowed' });

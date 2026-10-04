@@ -272,7 +272,18 @@ function isEmptyValue(v: unknown): boolean {
   return v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 }
 
-const lower = (s: string): string => s.toLowerCase();
+/**
+ * Simple (1:1, context-free) lowercase per code point — the mapping PostgreSQL's lower()
+ * applies under C.UTF-8. Plain toLowerCase() differs for 'İ' (→ 'i̇', two code points)
+ * and word-final 'Σ' (→ 'ς'), which would make client and server filters disagree.
+ */
+export function simpleLower(s: string): string {
+  let out = '';
+  for (const ch of s) out += ch === '\u0130' ? 'i' : ch.toLowerCase();
+  return out;
+}
+
+const lower = simpleLower;
 
 /** Reference semantics for a single filter. Kept in lockstep with filter-sql.ts. */
 export function rowMatchesFilter(

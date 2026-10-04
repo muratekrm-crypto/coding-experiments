@@ -48,22 +48,27 @@ export function filterSql(filter: DatabaseFilter, prop: DatabasePropertyLike): P
       }
     }
     case 'NUMBER': {
-      const n = typeof value === 'number' ? value : 0;
-      const num = Prisma.sql`(${t(p)})::numeric`;
-      const isNum = Prisma.sql`${typeOf(p)} = 'number'`;
+      // The cast is guarded by CASE (SQL does not promise short-circuit evaluation, so a
+      // bare `::numeric` could be evaluated for a string and fail). The filter value is
+      // bound as text: JS's shortest round-trip decimal parses to exactly the numeric
+      // JSONB stores, whereas a float8 parameter would be rounded to 15 digits.
+      const n = typeof value === 'number' && Number.isFinite(value) ? String(value) : '0';
+      const num = Prisma.sql`(CASE WHEN ${typeOf(p)} = 'number' THEN (${t(p)})::numeric END)`;
+      const cmp = (op: string, whenMissing: boolean) =>
+        Prisma.sql`COALESCE(${num} ${Prisma.raw(op)} ${n}::numeric, ${Prisma.raw(whenMissing ? 'TRUE' : 'FALSE')})`;
       switch (filter.op) {
         case 'eq':
-          return Prisma.sql`(${isNum} AND ${num} = ${n}::numeric)`;
+          return cmp('=', false);
         case 'neq':
-          return Prisma.sql`(${typeOf(p)} IS DISTINCT FROM 'number' OR ${num} <> ${n}::numeric)`;
+          return cmp('<>', true);
         case 'gt':
-          return Prisma.sql`(${isNum} AND ${num} > ${n}::numeric)`;
+          return cmp('>', false);
         case 'gte':
-          return Prisma.sql`(${isNum} AND ${num} >= ${n}::numeric)`;
+          return cmp('>=', false);
         case 'lt':
-          return Prisma.sql`(${isNum} AND ${num} < ${n}::numeric)`;
+          return cmp('<', false);
         case 'lte':
-          return Prisma.sql`(${isNum} AND ${num} <= ${n}::numeric)`;
+          return cmp('<=', false);
         default:
           return Prisma.sql`FALSE`;
       }
@@ -87,7 +92,8 @@ export function filterSql(filter: DatabaseFilter, prop: DatabasePropertyLike): P
     case 'PERSON': {
       const target =
         typeof value === 'string' ? (prop.type === 'PERSON' ? value.toLowerCase() : value) : '';
-      const contains = Prisma.sql`(${typeOf(p)} = 'array' AND ${v(p)} ? ${target})`;
+      // COALESCE: a missing key makes the comparison NULL, and NOT NULL would drop the row.
+      const contains = Prisma.sql`COALESCE(${typeOf(p)} = 'array' AND ${v(p)} ? ${target}, FALSE)`;
       if (filter.op === 'contains') return contains;
       if (filter.op === 'not_contains') return Prisma.sql`NOT ${contains}`;
       return Prisma.sql`FALSE`;
@@ -141,12 +147,12 @@ function sortKeySql(prop: DatabasePropertyLike): Prisma.Sql {
     case 'DATE':
       return Prisma.sql`(CASE WHEN ${typeOf(p)} = 'string' THEN NULLIF(${t(p)}, '') END) COLLATE "C"`;
     case 'CHECKBOX':
-      return Prisma.sql`(CASE WHEN ${v(p)} = 'true'::jsonb THEN 1 WHEN ${v(p)} = 'false'::jsonb THEN 0 END)`;
+      return Prisma.sql`(CASE WHEN ${isEmpty(p)} THEN NULL WHEN ${v(p)} = 'true'::jsonb THEN 1 ELSE 0 END)`;
     case 'SELECT': {
       const options = ((prop.config['options'] as SelectOption[] | undefined) ?? []).map(
         (o) => o.id,
       );
-      return Prisma.sql`(array_position(${options}::text[], ${t(p)}) - 1)`;
+      return Prisma.sql`(CASE WHEN ${typeOf(p)} = 'string' THEN array_position(${options}::text[], ${t(p)}) - 1 END)`;
     }
     default:
       return Prisma.sql`NULL`;

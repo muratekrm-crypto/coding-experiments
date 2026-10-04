@@ -329,18 +329,15 @@ export async function transferOwnership(
         { path: ['confirmSlug'], message: 'Does not match' },
       ]);
     // Re-read roles inside the lock: the caller's role may have changed concurrently.
-    const [me, target] = await Promise.all([
-      tx.membership.findUnique({
-        where: {
-          organizationId_userId: { organizationId: ctx.orgId, userId: ctx.principal.userId },
-        },
-        select: { role: true },
-      }),
-      tx.membership.findUnique({
-        where: { organizationId_userId: { organizationId: ctx.orgId, userId: input.userId } },
-        select: { role: true },
-      }),
-    ]);
+    // Sequential on purpose: queries on one transaction connection must not overlap.
+    const me = await tx.membership.findUnique({
+      where: { organizationId_userId: { organizationId: ctx.orgId, userId: ctx.principal.userId } },
+      select: { role: true },
+    });
+    const target = await tx.membership.findUnique({
+      where: { organizationId_userId: { organizationId: ctx.orgId, userId: input.userId } },
+      select: { role: true },
+    });
     if (!target) throw new NotFoundError('Member');
     assertCan(
       { ...ctx.principal, role: me?.role ?? ctx.principal.role },

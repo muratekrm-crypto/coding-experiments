@@ -9,14 +9,18 @@ import { integrationConfigSchemas, type IntegrationDto } from '@nexus/shared/sch
 import { z } from 'zod';
 import { assertCan, loadPrincipal } from '../authz.js';
 import type { Actor, OrgContext } from '../context.js';
-import { randomBase62, randomToken } from '../crypto.js';
+import { randomBase62 } from '../crypto.js';
 import type { CoreDeps } from '../deps.js';
 import { AuthenticationError, NotFoundError, ValidationError } from '../errors.js';
 import { transact, type OutboxEvent } from '../events.js';
 import { asJson, iso, isoOrNull } from '../presenters.js';
 import { enforceRateLimit, RATE_LIMITS } from '../rate-limit.js';
 import { deliverHttp } from '../webhooks/delivery.js';
-import { verifyGithubSignature, verifyWebhook } from '../webhooks/signing.js';
+import {
+  generateWebhookSecret,
+  verifyGithubSignature,
+  verifyWebhook,
+} from '../webhooks/signing.js';
 import { recordActivity } from './activity.js';
 import { audit } from './audit.js';
 import { resolveIssue } from './issues/common.js';
@@ -162,7 +166,7 @@ export async function createIntegration(
     input.provider,
     input.config,
   );
-  const inboundSecret = INBOUND_PROVIDERS.has(input.provider) ? randomToken(32) : null;
+  const inboundSecret = INBOUND_PROVIDERS.has(input.provider) ? generateWebhookSecret() : null;
   const row = await transact(deps.db, async (tx) => {
     const created = await tx.integration.create({
       data: {
@@ -259,7 +263,7 @@ export async function rotateInboundSecret(
   const current = await loadIntegration(deps, ctx, id, 'update');
   if (!INBOUND_PROVIDERS.has(current.provider))
     throw ValidationError.field('provider', 'This integration has no inbound endpoint');
-  const inboundSecret = randomToken(32);
+  const inboundSecret = generateWebhookSecret();
   await transact(deps.db, async (tx) => {
     await tx.integration.update({
       where: { id },
