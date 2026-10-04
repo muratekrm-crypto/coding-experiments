@@ -3,27 +3,152 @@ import type { Random } from './random.js';
 /* Realistic-looking content for seeded workspaces. Everything is fictional. */
 
 export const FIRST_NAMES = [
-  'Ada', 'Alan', 'Grace', 'Linus', 'Margaret', 'Dennis', 'Barbara', 'Ken', 'Radia', 'Tim',
-  'Ayşe', 'Mehmet', 'Elif', 'Can', 'Zeynep', 'Emre', 'Selin', 'Burak', 'Deniz', 'Ece',
-  'Sofia', 'Mateo', 'Yuki', 'Hiro', 'Priya', 'Arjun', 'Amara', 'Kwame', 'Lena', 'Jonas',
-  'Chloé', 'Lucas', 'Isabella', 'Noah', 'Fatima', 'Omar', 'Mei', 'Wei', 'Olga', 'Ivan',
-  'Sara', 'Liam', 'Nora', 'Erik', 'Freya', 'Mila', 'Diego', 'Lucía', 'Kofi', 'Zara',
-  'Hana', 'Jae', 'Anika', 'Ravi', 'Ingrid', 'Tomás', 'Leila', 'Yusuf', 'Ana', 'Pedro',
+  'Ada',
+  'Alan',
+  'Grace',
+  'Linus',
+  'Margaret',
+  'Dennis',
+  'Barbara',
+  'Ken',
+  'Radia',
+  'Tim',
+  'Ayşe',
+  'Mehmet',
+  'Elif',
+  'Can',
+  'Zeynep',
+  'Emre',
+  'Selin',
+  'Burak',
+  'Deniz',
+  'Ece',
+  'Sofia',
+  'Mateo',
+  'Yuki',
+  'Hiro',
+  'Priya',
+  'Arjun',
+  'Amara',
+  'Kwame',
+  'Lena',
+  'Jonas',
+  'Chloé',
+  'Lucas',
+  'Isabella',
+  'Noah',
+  'Fatima',
+  'Omar',
+  'Mei',
+  'Wei',
+  'Olga',
+  'Ivan',
+  'Sara',
+  'Liam',
+  'Nora',
+  'Erik',
+  'Freya',
+  'Mila',
+  'Diego',
+  'Lucía',
+  'Kofi',
+  'Zara',
+  'Hana',
+  'Jae',
+  'Anika',
+  'Ravi',
+  'Ingrid',
+  'Tomás',
+  'Leila',
+  'Yusuf',
+  'Ana',
+  'Pedro',
 ];
 
 export const LAST_NAMES = [
-  'Lovelace', 'Turing', 'Hopper', 'Torvalds', 'Hamilton', 'Ritchie', 'Liskov', 'Thompson', 'Perlman', 'Berners-Lee',
-  'Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Yıldız', 'Öztürk', 'Aydın', 'Arslan', 'Doğan',
-  'García', 'Rossi', 'Tanaka', 'Suzuki', 'Patel', 'Sharma', 'Okafor', 'Mensah', 'Müller', 'Schmidt',
-  'Dubois', 'Martin', 'Silva', 'Santos', 'Haddad', 'Nasser', 'Chen', 'Wang', 'Ivanova', 'Petrov',
-  'Johansson', 'Larsen', 'Novak', 'Kowalski', 'Moreau', 'Costa', 'Kim', 'Park', 'Nguyen', 'Singh',
+  'Lovelace',
+  'Turing',
+  'Hopper',
+  'Torvalds',
+  'Hamilton',
+  'Ritchie',
+  'Liskov',
+  'Thompson',
+  'Perlman',
+  'Berners-Lee',
+  'Yılmaz',
+  'Kaya',
+  'Demir',
+  'Şahin',
+  'Çelik',
+  'Yıldız',
+  'Öztürk',
+  'Aydın',
+  'Arslan',
+  'Doğan',
+  'García',
+  'Rossi',
+  'Tanaka',
+  'Suzuki',
+  'Patel',
+  'Sharma',
+  'Okafor',
+  'Mensah',
+  'Müller',
+  'Schmidt',
+  'Dubois',
+  'Martin',
+  'Silva',
+  'Santos',
+  'Haddad',
+  'Nasser',
+  'Chen',
+  'Wang',
+  'Ivanova',
+  'Petrov',
+  'Johansson',
+  'Larsen',
+  'Novak',
+  'Kowalski',
+  'Moreau',
+  'Costa',
+  'Kim',
+  'Park',
+  'Nguyen',
+  'Singh',
 ];
 
 export const ORG_NAMES = [
-  'Acme', 'Globex', 'Initech', 'Umbrella Labs', 'Stark Industries', 'Wayne Tech', 'Hooli', 'Pied Piper',
-  'Vandelay', 'Soylent', 'Tyrell', 'Cyberdyne', 'Massive Dynamic', 'Aperture', 'Black Mesa', 'Oscorp',
-  'Wonka', 'Gringotts', 'Monarch', 'Nakatomi', 'Dunder Mifflin', 'Prestige Worldwide', 'Bluth Co',
-  'Sterling Cooper', 'Duff', 'Krusty Krab', 'Los Pollos', 'Gekko & Co', 'Virtucon', 'Weyland',
+  'Acme',
+  'Globex',
+  'Initech',
+  'Umbrella Labs',
+  'Stark Industries',
+  'Wayne Tech',
+  'Hooli',
+  'Pied Piper',
+  'Vandelay',
+  'Soylent',
+  'Tyrell',
+  'Cyberdyne',
+  'Massive Dynamic',
+  'Aperture',
+  'Black Mesa',
+  'Oscorp',
+  'Wonka',
+  'Gringotts',
+  'Monarch',
+  'Nakatomi',
+  'Dunder Mifflin',
+  'Prestige Worldwide',
+  'Bluth Co',
+  'Sterling Cooper',
+  'Duff',
+  'Krusty Krab',
+  'Los Pollos',
+  'Gekko & Co',
+  'Virtucon',
+  'Weyland',
 ];
 
 export const TEAM_DEFS: readonly { name: string; key: string; color: string; icon: string }[] = [
@@ -53,24 +178,73 @@ export const LABEL_DEFS: readonly { name: string; color: string }[] = [
 ];
 
 const COMPONENTS = [
-  'login form', 'billing page', 'search results', 'notification center', 'onboarding flow', 'settings screen',
-  'API gateway', 'webhook dispatcher', 'export job', 'dashboard charts', 'file uploader', 'mobile navigation',
-  'invite flow', 'Kanban board', 'calendar view', 'rich text editor', 'command palette', 'audit log',
-  'password reset', 'session handling', 'permissions check', 'CSV import', 'email digest', 'dark mode',
-  'keyboard shortcuts', 'activity feed', 'project roadmap', 'label picker', 'GraphQL endpoint', 'rate limiter',
+  'login form',
+  'billing page',
+  'search results',
+  'notification center',
+  'onboarding flow',
+  'settings screen',
+  'API gateway',
+  'webhook dispatcher',
+  'export job',
+  'dashboard charts',
+  'file uploader',
+  'mobile navigation',
+  'invite flow',
+  'Kanban board',
+  'calendar view',
+  'rich text editor',
+  'command palette',
+  'audit log',
+  'password reset',
+  'session handling',
+  'permissions check',
+  'CSV import',
+  'email digest',
+  'dark mode',
+  'keyboard shortcuts',
+  'activity feed',
+  'project roadmap',
+  'label picker',
+  'GraphQL endpoint',
+  'rate limiter',
 ];
 
 const PROBLEMS = [
-  'crashes on Safari', 'is slow with large datasets', 'shows stale data after refresh', 'ignores timezone',
-  'leaks memory on unmount', 'returns 500 for empty input', 'breaks with long names', 'loses focus on update',
-  'flickers when scrolling', 'double-submits on slow networks', 'fails with Unicode input', 'times out under load',
-  'renders incorrectly in RTL', 'is not keyboard accessible', 'misses translations', 'drops events on reconnect',
+  'crashes on Safari',
+  'is slow with large datasets',
+  'shows stale data after refresh',
+  'ignores timezone',
+  'leaks memory on unmount',
+  'returns 500 for empty input',
+  'breaks with long names',
+  'loses focus on update',
+  'flickers when scrolling',
+  'double-submits on slow networks',
+  'fails with Unicode input',
+  'times out under load',
+  'renders incorrectly in RTL',
+  'is not keyboard accessible',
+  'misses translations',
+  'drops events on reconnect',
 ];
 
 const FEATURES = [
-  'Add bulk actions to', 'Support filtering in', 'Add keyboard navigation to', 'Allow exporting from',
-  'Improve empty state of', 'Add audit entries for', 'Cache results of', 'Add dark mode support to',
-  'Localize', 'Paginate', 'Add retry logic to', 'Instrument', 'Simplify', 'Redesign', 'Document',
+  'Add bulk actions to',
+  'Support filtering in',
+  'Add keyboard navigation to',
+  'Allow exporting from',
+  'Improve empty state of',
+  'Add audit entries for',
+  'Cache results of',
+  'Add dark mode support to',
+  'Localize',
+  'Paginate',
+  'Add retry logic to',
+  'Instrument',
+  'Simplify',
+  'Redesign',
+  'Document',
 ];
 
 export function issueTitle(rng: Random): string {
@@ -80,10 +254,35 @@ export function issueTitle(rng: Random): string {
     : `${rng.pick(FEATURES)} ${component}`;
 }
 
-const PROJECT_ADJ = ['Q3', 'Q4', 'Next-gen', 'Unified', 'Self-serve', 'Realtime', 'Enterprise', 'Mobile', 'Global', 'Fast'];
+const PROJECT_ADJ = [
+  'Q3',
+  'Q4',
+  'Next-gen',
+  'Unified',
+  'Self-serve',
+  'Realtime',
+  'Enterprise',
+  'Mobile',
+  'Global',
+  'Fast',
+];
 const PROJECT_NOUN = [
-  'Onboarding', 'Billing', 'Search', 'Notifications', 'Permissions', 'Analytics', 'Integrations', 'Editor',
-  'Design System', 'API v2', 'Reliability', 'Data Platform', 'Localization', 'Checkout', 'SSO', 'Workflows',
+  'Onboarding',
+  'Billing',
+  'Search',
+  'Notifications',
+  'Permissions',
+  'Analytics',
+  'Integrations',
+  'Editor',
+  'Design System',
+  'API v2',
+  'Reliability',
+  'Data Platform',
+  'Localization',
+  'Checkout',
+  'SSO',
+  'Workflows',
 ];
 
 export function projectName(rng: Random, index: number): string {
@@ -120,28 +319,67 @@ export function paragraph(rng: Random, sentences = 3): string {
 }
 
 const CHAT_LINES = [
-  'Good morning everyone 👋', 'Standup in 5 minutes', 'Who can review my PR?', 'Deploy is done ✅',
-  'Lunch?', 'Heads up: staging is down for maintenance', 'Nice work on the release!', 'Any blockers today?',
-  'I will be offline this afternoon', 'The customer call went well', 'Can someone check the alerts?',
-  'Pushing the hotfix now', 'Retro notes are in the doc', 'Thanks for the quick turnaround 🙏',
-  'Merhaba! Bugünkü toplantı kaçta?', 'Kahve molası ☕', 'Tests are green again', 'New design mocks are up',
-  'Let us move this discussion to a thread', 'Interesting article on Postgres indexing', '+1', 'Sounds good',
-  'I filed an issue for that', 'Who owns the billing service?', 'Rolling back, error rate spiked',
+  'Good morning everyone 👋',
+  'Standup in 5 minutes',
+  'Who can review my PR?',
+  'Deploy is done ✅',
+  'Lunch?',
+  'Heads up: staging is down for maintenance',
+  'Nice work on the release!',
+  'Any blockers today?',
+  'I will be offline this afternoon',
+  'The customer call went well',
+  'Can someone check the alerts?',
+  'Pushing the hotfix now',
+  'Retro notes are in the doc',
+  'Thanks for the quick turnaround 🙏',
+  'Merhaba! Bugünkü toplantı kaçta?',
+  'Kahve molası ☕',
+  'Tests are green again',
+  'New design mocks are up',
+  'Let us move this discussion to a thread',
+  'Interesting article on Postgres indexing',
+  '+1',
+  'Sounds good',
+  'I filed an issue for that',
+  'Who owns the billing service?',
+  'Rolling back, error rate spiked',
 ];
 
 export function chatLine(rng: Random): string {
   return rng.pick(CHAT_LINES);
 }
 
-export const CHANNEL_NAMES = ['general', 'random', 'announcements', 'engineering', 'design', 'incidents', 'releases', 'support', 'watercooler', 'product-feedback'];
+export const CHANNEL_NAMES = [
+  'general',
+  'random',
+  'announcements',
+  'engineering',
+  'design',
+  'incidents',
+  'releases',
+  'support',
+  'watercooler',
+  'product-feedback',
+];
 
-export type RichNode = { type: string; attrs?: Record<string, unknown>; content?: RichNode[]; text?: string; marks?: { type: string; attrs?: Record<string, unknown> }[] };
+export type RichNode = {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: RichNode[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+};
 
-const text = (t: string, marks?: RichNode['marks']): RichNode => (marks ? { type: 'text', text: t, marks } : { type: 'text', text: t });
+const text = (t: string, marks?: RichNode['marks']): RichNode =>
+  marks ? { type: 'text', text: t, marks } : { type: 'text', text: t };
 const para = (...content: RichNode[]): RichNode => ({ type: 'paragraph', content });
 
 export function richParagraphs(rng: Random, count: number): RichNode {
-  return { type: 'doc', content: Array.from({ length: count }, () => para(text(paragraph(rng, rng.int(1, 3))))) };
+  return {
+    type: 'doc',
+    content: Array.from({ length: count }, () => para(text(paragraph(rng, rng.int(1, 3))))),
+  };
 }
 
 export function issueDescription(rng: Random): RichNode {
@@ -151,17 +389,28 @@ export function issueDescription(rng: Random): RichNode {
     nodes.push({
       type: 'orderedList',
       attrs: { start: 1 },
-      content: ['Open the page', 'Perform the action', 'Observe the error'].map((s) => ({ type: 'listItem', content: [para(text(s))] })),
+      content: ['Open the page', 'Perform the action', 'Observe the error'].map((s) => ({
+        type: 'listItem',
+        content: [para(text(s))],
+      })),
     });
   }
   if (rng.chance(0.25)) {
     nodes.push({
       type: 'taskList',
-      content: ['Investigate', 'Write fix', 'Add tests'].map((s, i) => ({ type: 'taskItem', attrs: { checked: i === 0 }, content: [para(text(s))] })),
+      content: ['Investigate', 'Write fix', 'Add tests'].map((s, i) => ({
+        type: 'taskItem',
+        attrs: { checked: i === 0 },
+        content: [para(text(s))],
+      })),
     });
   }
   if (rng.chance(0.15)) {
-    nodes.push({ type: 'codeBlock', attrs: { language: 'ts' }, content: [text('const result = await client.issues.list({ team: "ENG" });')] });
+    nodes.push({
+      type: 'codeBlock',
+      attrs: { language: 'ts' },
+      content: [text('const result = await client.issues.list({ team: "ENG" });')],
+    });
   }
   return { type: 'doc', content: nodes };
 }
@@ -180,12 +429,25 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [text('Engineering Handbook')] },
-        para(text('How we build software at this company. '), text('Read this first.', [{ type: 'bold' }])),
+        para(
+          text('How we build software at this company. '),
+          text('Read this first.', [{ type: 'bold' }]),
+        ),
         { type: 'heading', attrs: { level: 2 }, content: [text('Principles')] },
-        { type: 'bulletList', content: ['Ship small, ship often', 'Own your services end to end', 'Measure before optimizing'].map((s) => ({ type: 'listItem', content: [para(text(s))] })) },
+        {
+          type: 'bulletList',
+          content: [
+            'Ship small, ship often',
+            'Own your services end to end',
+            'Measure before optimizing',
+          ].map((s) => ({ type: 'listItem', content: [para(text(s))] })),
+        },
         { type: 'heading', attrs: { level: 2 }, content: [text('Code review')] },
         para(text(paragraph(rng, 2))),
-        { type: 'blockquote', content: [para(text('Reviews are about the code, never the person.'))] },
+        {
+          type: 'blockquote',
+          content: [para(text('Reviews are about the code, never the person.'))],
+        },
       ],
     }),
   },
@@ -196,7 +458,20 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [text('Onboarding Checklist')] },
-        { type: 'taskList', content: ['Set up your laptop', 'Join the team channels', 'Read the handbook', 'Ship your first change', 'Schedule 1:1s'].map((s, i) => ({ type: 'taskItem', attrs: { checked: i < 2 }, content: [para(text(s))] })) },
+        {
+          type: 'taskList',
+          content: [
+            'Set up your laptop',
+            'Join the team channels',
+            'Read the handbook',
+            'Ship your first change',
+            'Schedule 1:1s',
+          ].map((s, i) => ({
+            type: 'taskItem',
+            attrs: { checked: i < 2 },
+            content: [para(text(s))],
+          })),
+        },
       ],
     }),
   },
@@ -211,15 +486,33 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
         {
           type: 'table',
           content: [
-            { type: 'tableRow', content: ['Level', 'Meaning', 'Response'].map((h) => ({ type: 'tableHeader', content: [para(text(h))] })) },
-            ...[['SEV1', 'Full outage', '15 min'], ['SEV2', 'Degraded', '1 hour'], ['SEV3', 'Minor', 'Next business day']].map((row) => ({
+            {
+              type: 'tableRow',
+              content: ['Level', 'Meaning', 'Response'].map((h) => ({
+                type: 'tableHeader',
+                content: [para(text(h))],
+              })),
+            },
+            ...[
+              ['SEV1', 'Full outage', '15 min'],
+              ['SEV2', 'Degraded', '1 hour'],
+              ['SEV3', 'Minor', 'Next business day'],
+            ].map((row) => ({
               type: 'tableRow',
               content: row.map((c) => ({ type: 'tableCell', content: [para(text(c))] })),
             })),
           ],
         },
         { type: 'heading', attrs: { level: 2 }, content: [text('First steps')] },
-        { type: 'orderedList', attrs: { start: 1 }, content: ['Acknowledge the page', 'Open an incident channel', 'Assign an incident commander'].map((s) => ({ type: 'listItem', content: [para(text(s))] })) },
+        {
+          type: 'orderedList',
+          attrs: { start: 1 },
+          content: [
+            'Acknowledge the page',
+            'Open an incident channel',
+            'Assign an incident commander',
+          ].map((s) => ({ type: 'listItem', content: [para(text(s))] })),
+        },
         para(text(paragraph(rng, 2))),
       ],
     }),
@@ -227,7 +520,13 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
   {
     title: 'Product Roadmap',
     icon: '🗺️',
-    build: (rng) => ({ type: 'doc', content: [{ type: 'heading', attrs: { level: 1 }, content: [text('Product Roadmap')] }, ...(richParagraphs(rng, 3).content ?? [])] }),
+    build: (rng) => ({
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 1 }, content: [text('Product Roadmap')] },
+        ...(richParagraphs(rng, 3).content ?? []),
+      ],
+    }),
   },
   {
     title: 'Meeting Notes',
@@ -238,7 +537,13 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
         { type: 'heading', attrs: { level: 2 }, content: [text('Attendees')] },
         para(text(paragraph(rng, 1))),
         { type: 'heading', attrs: { level: 2 }, content: [text('Decisions')] },
-        { type: 'bulletList', content: [para(text(sentence(rng))), para(text(sentence(rng)))].map((p) => ({ type: 'listItem', content: [p] })) },
+        {
+          type: 'bulletList',
+          content: [para(text(sentence(rng))), para(text(sentence(rng)))].map((p) => ({
+            type: 'listItem',
+            content: [p],
+          })),
+        },
       ],
     }),
   },
@@ -249,8 +554,16 @@ export const DOC_TEMPLATES: readonly DocTemplate[] = [
       type: 'doc',
       content: [
         { type: 'heading', attrs: { level: 1 }, content: [text('API Guidelines')] },
-        para(text('Use '), text('cursor pagination', [{ type: 'code' }]), text(' for every list endpoint.')),
-        { type: 'codeBlock', attrs: { language: 'http' }, content: [text('GET /api/v1/orgs/{orgId}/issues?limit=50&cursor=...')] },
+        para(
+          text('Use '),
+          text('cursor pagination', [{ type: 'code' }]),
+          text(' for every list endpoint.'),
+        ),
+        {
+          type: 'codeBlock',
+          attrs: { language: 'http' },
+          content: [text('GET /api/v1/orgs/{orgId}/issues?limit=50&cursor=...')],
+        },
       ],
     }),
   },
@@ -261,8 +574,12 @@ export function plainTextOf(node: RichNode): string {
   const walk = (n: RichNode) => {
     if (n.text) out.push(n.text);
     n.content?.forEach(walk);
-    if (['paragraph', 'heading', 'listItem', 'taskItem', 'codeBlock', 'tableRow'].includes(n.type)) out.push('\n');
+    if (['paragraph', 'heading', 'listItem', 'taskItem', 'codeBlock', 'tableRow'].includes(n.type))
+      out.push('\n');
   };
   walk(node);
-  return out.join('').replace(/\n{3,}/g, '\n\n').trim();
+  return out
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }

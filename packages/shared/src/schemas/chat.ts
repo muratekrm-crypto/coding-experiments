@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { CHANNEL_TYPES, LIMITS } from '../constants.js';
-import { displayText, idSchema, isoDateTime, plainTextSchema, queryBoolean, userSummarySchema } from './common.js';
+import {
+  displayText,
+  idSchema,
+  isoDateTime,
+  plainTextSchema,
+  queryBoolean,
+  userSummarySchema,
+} from './common.js';
 
 /** Channel names: lowercase words joined by hyphens, like Slack. */
 export const channelNameSchema = z
@@ -8,7 +15,14 @@ export const channelNameSchema = z
   .trim()
   .toLowerCase()
   .transform((v) => v.replace(/\s+/g, '-'))
-  .pipe(z.string().regex(/^[\p{Ll}\p{Lo}\p{N}][\p{Ll}\p{Lo}\p{N}_-]{0,79}$/u, 'Use lowercase letters, numbers, - and _'));
+  .pipe(
+    z
+      .string()
+      .regex(
+        /^[\p{Ll}\p{Lo}\p{N}][\p{Ll}\p{Lo}\p{N}_-]{0,79}$/u,
+        'Use lowercase letters, numbers, - and _',
+      ),
+  );
 
 export const createChannelSchema = z.strictObject({
   name: channelNameSchema,
@@ -39,7 +53,9 @@ export const listChannelsQuerySchema = z.object({
 });
 
 export const sendMessageSchema = z.strictObject({
-  body: plainTextSchema(LIMITS.messageTextMax).refine((v) => v.trim().length > 0, { message: 'Message is empty' }),
+  body: plainTextSchema(LIMITS.messageTextMax).refine((v) => v.trim().length > 0, {
+    message: 'Message is empty',
+  }),
   parentId: idSchema.optional(),
   /** Client-generated idempotency key: a retried send never creates a duplicate message. */
   clientMessageId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
@@ -47,7 +63,9 @@ export const sendMessageSchema = z.strictObject({
 });
 
 export const editMessageSchema = z.strictObject({
-  body: plainTextSchema(LIMITS.messageTextMax).refine((v) => v.trim().length > 0, { message: 'Message is empty' }),
+  body: plainTextSchema(LIMITS.messageTextMax).refine((v) => v.trim().length > 0, {
+    message: 'Message is empty',
+  }),
 });
 
 export const messageHistoryQuerySchema = z.object({
@@ -111,9 +129,16 @@ export const messageSchema = z.object({
   deletedAt: isoDateTime.nullable(),
   pinnedAt: isoDateTime.nullable(),
   mentions: z.array(z.string()),
-  reactions: z.array(z.object({ emoji: z.string(), count: z.number().int(), userIds: z.array(z.string()) })),
+  reactions: z.array(
+    z.object({ emoji: z.string(), count: z.number().int(), userIds: z.array(z.string()) }),
+  ),
   attachments: z.array(
-    z.object({ id: z.string(), filename: z.string(), contentType: z.string(), size: z.number().int() }),
+    z.object({
+      id: z.string(),
+      filename: z.string(),
+      contentType: z.string(),
+      size: z.number().int(),
+    }),
   ),
   clientMessageId: z.string().nullable(),
 });

@@ -18,7 +18,11 @@ import {
 } from '../src/utils/dates.js';
 
 const dateOnlyArb = fc
-  .date({ min: new Date('1990-01-01T00:00:00Z'), max: new Date('2100-12-31T00:00:00Z'), noInvalidDate: true })
+  .date({
+    min: new Date('1990-01-01T00:00:00Z'),
+    max: new Date('2100-12-31T00:00:00Z'),
+    noInvalidDate: true,
+  })
   .map((d) => utcDateToDateOnly(d));
 
 describe('date-only values', () => {
@@ -89,34 +93,51 @@ describe('timezone-aware "today"', () => {
   });
 
   it('zonedTimeToUtc handles regular times and DST gaps', () => {
-    expect(zonedTimeToUtc('2024-07-01', 9, 0, 'Europe/Istanbul').toISOString()).toBe('2024-07-01T06:00:00.000Z');
-    expect(zonedTimeToUtc('2024-01-15', 9, 0, 'America/New_York').toISOString()).toBe('2024-01-15T14:00:00.000Z');
+    expect(zonedTimeToUtc('2024-07-01', 9, 0, 'Europe/Istanbul').toISOString()).toBe(
+      '2024-07-01T06:00:00.000Z',
+    );
+    expect(zonedTimeToUtc('2024-01-15', 9, 0, 'America/New_York').toISOString()).toBe(
+      '2024-01-15T14:00:00.000Z',
+    );
     // 02:30 does not exist on 2024-03-10 in New York; we land in the valid hour after the gap.
     const gap = zonedTimeToUtc('2024-03-10', 2, 30, 'America/New_York');
     expect(['2024-03-10T06:30:00.000Z', '2024-03-10T07:30:00.000Z']).toContain(gap.toISOString());
   });
 
   it('property: zonedTimeToUtc maps back to the requested wall clock (outside DST gaps)', () => {
-    const zones = ['UTC', 'Europe/Istanbul', 'Asia/Kathmandu', 'America/Los_Angeles', 'Australia/Lord_Howe', 'Pacific/Chatham'];
+    const zones = [
+      'UTC',
+      'Europe/Istanbul',
+      'Asia/Kathmandu',
+      'America/Los_Angeles',
+      'Australia/Lord_Howe',
+      'Pacific/Chatham',
+    ];
     fc.assert(
-      fc.property(dateOnlyArb, fc.integer({ min: 0, max: 23 }), fc.integer({ min: 0, max: 59 }), fc.constantFrom(...zones), (d, h, m, tz) => {
-        const utc = zonedTimeToUtc(d, h, m, tz);
-        const back = new Intl.DateTimeFormat('en-CA', {
-          timeZone: tz,
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        }).format(utc);
-        const expected = `${d}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-        if (back !== expected) {
-          // Only acceptable mismatch: the requested time falls in a DST gap.
-          const before = new Date(utc.getTime() - 3 * 3600_000);
-          expect(timeZoneOffsetMinutes(before, tz)).not.toBe(timeZoneOffsetMinutes(utc, tz));
-        }
-      }),
+      fc.property(
+        dateOnlyArb,
+        fc.integer({ min: 0, max: 23 }),
+        fc.integer({ min: 0, max: 59 }),
+        fc.constantFrom(...zones),
+        (d, h, m, tz) => {
+          const utc = zonedTimeToUtc(d, h, m, tz);
+          const back = new Intl.DateTimeFormat('en-CA', {
+            timeZone: tz,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          }).format(utc);
+          const expected = `${d}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+          if (back !== expected) {
+            // Only acceptable mismatch: the requested time falls in a DST gap.
+            const before = new Date(utc.getTime() - 3 * 3600_000);
+            expect(timeZoneOffsetMinutes(before, tz)).not.toBe(timeZoneOffsetMinutes(utc, tz));
+          }
+        },
+      ),
       { numRuns: 300 },
     );
   });

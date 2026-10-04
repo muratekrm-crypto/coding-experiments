@@ -20,9 +20,11 @@ const prioritySchema = z.int().min(0).max(4);
 const estimateSchema = z.number().min(0).max(1000);
 
 /** Custom field values keyed by definition id; validated against definitions server-side. */
-const customFieldsSchema = z.record(z.uuid(), z.unknown()).refine((v) => Object.keys(v).length <= 50, {
-  message: 'Too many custom fields',
-});
+const customFieldsSchema = z
+  .record(z.uuid(), z.unknown())
+  .refine((v) => Object.keys(v).length <= 50, {
+    message: 'Too many custom fields',
+  });
 
 export const createIssueSchema = z.strictObject({
   teamId: idSchema,
@@ -42,7 +44,10 @@ export const createIssueSchema = z.strictObject({
   recurrence: recurrenceRuleSchema.nullable().optional(),
   customFields: customFieldsSchema.optional(),
   /** Client-generated key that makes retried submissions idempotent. */
-  clientMutationId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
+  clientMutationId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .optional(),
   /** Insert position for manual ordering (board drag & drop). */
   sortOrder: orderKeySchema.optional(),
 });
@@ -99,9 +104,24 @@ export const createRelationSchema = z.strictObject({
   relatedIssueId: idSchema,
 });
 
-export const ISSUE_SORT_FIELDS = ['manual', 'priority', 'createdAt', 'updatedAt', 'dueDate', 'title', 'number'] as const;
+export const ISSUE_SORT_FIELDS = [
+  'manual',
+  'priority',
+  'createdAt',
+  'updatedAt',
+  'dueDate',
+  'title',
+  'number',
+] as const;
 export type IssueSortField = (typeof ISSUE_SORT_FIELDS)[number];
-export const ISSUE_GROUP_BY = ['none', 'state', 'assignee', 'priority', 'project', 'label'] as const;
+export const ISSUE_GROUP_BY = [
+  'none',
+  'state',
+  'assignee',
+  'priority',
+  'project',
+  'label',
+] as const;
 export type IssueGroupBy = (typeof ISSUE_GROUP_BY)[number];
 
 const idOrNone = z.union([idSchema, z.literal('none')]);
@@ -115,7 +135,10 @@ export const issueFilterSchema = z.strictObject({
   stateIds: z.array(idSchema).max(100).optional(),
   stateTypes: z.array(z.enum(WORKFLOW_STATE_TYPES)).max(5).optional(),
   assigneeIds: z.array(idOrMeOrNone).max(100).optional(),
-  creatorIds: z.array(z.union([idSchema, z.literal('me')])).max(100).optional(),
+  creatorIds: z
+    .array(z.union([idSchema, z.literal('me')]))
+    .max(100)
+    .optional(),
   labelIds: z.array(idSchema).max(50).optional(),
   priorities: z.array(prioritySchema).max(5).optional(),
   dueAfter: dateOnlySchema.optional(),
@@ -197,7 +220,10 @@ export function filterToSearchParams(f: IssueFilter): URLSearchParams {
 export const createCommentSchema = z.strictObject({
   body: richTextSchema,
   parentId: idSchema.optional(),
-  clientMutationId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
+  clientMutationId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .optional(),
 });
 
 export const updateCommentSchema = z.strictObject({ body: richTextSchema });
@@ -207,9 +233,14 @@ export const reactionSchema = z.strictObject({
     .string()
     .min(1)
     .max(LIMITS.reactionEmojiMax)
-    .refine((v) => /^[\p{Extended_Pictographic}\p{Emoji_Component}‍️]+$/u.test(v) || /^:[a-z0-9_+-]{1,30}:$/.test(v), {
-      message: 'Expected an emoji',
-    }),
+    .refine(
+      (v) =>
+        /^(?:[\p{Extended_Pictographic}\p{Emoji_Component}]|\u200D|\uFE0F)+$/u.test(v) ||
+        /^:[a-z0-9_+-]{1,30}:$/.test(v),
+      {
+        message: 'Expected an emoji',
+      },
+    ),
 });
 
 export const createIssueTemplateSchema = z.strictObject({
@@ -234,7 +265,21 @@ export const savedViewConfigSchema = z.strictObject({
   groupBy: z.enum(ISSUE_GROUP_BY).default('state'),
   layout: z.enum(['list', 'board', 'calendar']).default('list'),
   columns: z
-    .array(z.enum(['identifier', 'title', 'status', 'priority', 'assignee', 'labels', 'project', 'estimate', 'dueDate', 'createdAt', 'updatedAt']))
+    .array(
+      z.enum([
+        'identifier',
+        'title',
+        'status',
+        'priority',
+        'assignee',
+        'labels',
+        'project',
+        'estimate',
+        'dueDate',
+        'createdAt',
+        'updatedAt',
+      ]),
+    )
     .max(20)
     .default(['identifier', 'title', 'status', 'priority', 'assignee', 'labels', 'dueDate']),
 });

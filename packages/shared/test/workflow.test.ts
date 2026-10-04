@@ -14,7 +14,10 @@ import {
 const codes = (states: WorkflowStateDraft[], ctx?: Parameters<typeof validateWorkflow>[1]) =>
   validateWorkflow(states, ctx).map((e) => e.code);
 
-const withIds = DEFAULT_WORKFLOW_STATES.map((s, i) => ({ ...s, id: `00000000-0000-7000-8000-00000000000${i}` }));
+const withIds = DEFAULT_WORKFLOW_STATES.map((s, i) => ({
+  ...s,
+  id: `00000000-0000-7000-8000-00000000000${i}`,
+}));
 
 describe('validateWorkflow', () => {
   it('accepts the default workflow', () => {
@@ -26,9 +29,16 @@ describe('validateWorkflow', () => {
   });
 
   it('requires entry, completed and canceled states', () => {
-    const onlyStarted: WorkflowStateDraft[] = [{ name: 'Doing', type: 'STARTED', color: '#000000', position: 0, isDefault: true }];
+    const onlyStarted: WorkflowStateDraft[] = [
+      { name: 'Doing', type: 'STARTED', color: '#000000', position: 0, isDefault: true },
+    ];
     expect(codes(onlyStarted)).toEqual(
-      expect.arrayContaining(['MISSING_ENTRY_STATE', 'MISSING_COMPLETED_STATE', 'MISSING_CANCELED_STATE', 'DEFAULT_NOT_ENTRY']),
+      expect.arrayContaining([
+        'MISSING_ENTRY_STATE',
+        'MISSING_COMPLETED_STATE',
+        'MISSING_CANCELED_STATE',
+        'DEFAULT_NOT_ENTRY',
+      ]),
     );
   });
 
@@ -37,12 +47,18 @@ describe('validateWorkflow', () => {
     expect(codes(noDefault)).toContain('DEFAULT_COUNT');
     const twoDefaults = DEFAULT_WORKFLOW_STATES.map((s, i) => ({ ...s, isDefault: i < 2 }));
     expect(codes(twoDefaults)).toContain('DEFAULT_COUNT');
-    const doneDefault = DEFAULT_WORKFLOW_STATES.map((s) => ({ ...s, isDefault: s.type === 'COMPLETED' }));
+    const doneDefault = DEFAULT_WORKFLOW_STATES.map((s) => ({
+      ...s,
+      isDefault: s.type === 'COMPLETED',
+    }));
     expect(codes(doneDefault)).toContain('DEFAULT_NOT_ENTRY');
   });
 
   it('rejects duplicate names case-insensitively and invalid colors', () => {
-    const dup = [...DEFAULT_WORKFLOW_STATES, { name: 'done', type: 'COMPLETED' as const, color: '#zzzzzz', position: 9, isDefault: false }];
+    const dup = [
+      ...DEFAULT_WORKFLOW_STATES,
+      { name: 'done', type: 'COMPLETED' as const, color: '#zzzzzz', position: 9, isDefault: false },
+    ];
     expect(codes(dup)).toEqual(expect.arrayContaining(['DUPLICATE_NAME', 'INVALID_COLOR']));
   });
 
@@ -51,7 +67,9 @@ describe('validateWorkflow', () => {
     const removed = withIds.find((s) => s.name === 'In Review');
     const ctx = { existing: withIds, issueCounts: new Map([[removed!.id, 7]]) };
     expect(codes(kept, ctx)).toContain('REMOVED_STATE_IN_USE');
-    expect(codes(kept, { ...ctx, replacements: { [removed!.id]: removed!.id } })).toContain('INVALID_REPLACEMENT');
+    expect(codes(kept, { ...ctx, replacements: { [removed!.id]: removed!.id } })).toContain(
+      'INVALID_REPLACEMENT',
+    );
     expect(codes(kept, { ...ctx, replacements: { [removed!.id]: kept[2]!.id } })).toEqual([]);
   });
 
@@ -85,7 +103,10 @@ describe('validateWorkflow', () => {
           seen.add(k);
           return true;
         });
-        const states = [...base, ...unique.map((s, i) => ({ ...s, position: i + 3, isDefault: false }))];
+        const states = [
+          ...base,
+          ...unique.map((s, i) => ({ ...s, position: i + 3, isDefault: false })),
+        ];
         expect(validateWorkflow(states)).toEqual([]);
       }),
     );
@@ -105,16 +126,36 @@ describe('transitions', () => {
     const now = new Date('2024-05-01T10:00:00Z');
     const earlier = new Date('2024-04-01T10:00:00Z');
     const empty = { startedAt: null, completedAt: null, canceledAt: null };
-    expect(lifecycleAfterTransition(empty, 'UNSTARTED', 'STARTED', now)).toEqual({ startedAt: now, completedAt: null, canceledAt: null });
-    expect(lifecycleAfterTransition({ ...empty, startedAt: earlier }, 'STARTED', 'COMPLETED', now)).toEqual({
+    expect(lifecycleAfterTransition(empty, 'UNSTARTED', 'STARTED', now)).toEqual({
+      startedAt: now,
+      completedAt: null,
+      canceledAt: null,
+    });
+    expect(
+      lifecycleAfterTransition({ ...empty, startedAt: earlier }, 'STARTED', 'COMPLETED', now),
+    ).toEqual({
       startedAt: earlier,
       completedAt: now,
       canceledAt: null,
     });
     // Skipping straight to done records a start time too.
     expect(lifecycleAfterTransition(empty, 'BACKLOG', 'COMPLETED', now).startedAt).toEqual(now);
-    expect(lifecycleAfterTransition({ startedAt: earlier, completedAt: now, canceledAt: null }, 'COMPLETED', 'UNSTARTED', now)).toEqual(empty);
-    expect(lifecycleAfterTransition({ startedAt: earlier, completedAt: null, canceledAt: null }, 'STARTED', 'CANCELED', now)).toEqual({
+    expect(
+      lifecycleAfterTransition(
+        { startedAt: earlier, completedAt: now, canceledAt: null },
+        'COMPLETED',
+        'UNSTARTED',
+        now,
+      ),
+    ).toEqual(empty);
+    expect(
+      lifecycleAfterTransition(
+        { startedAt: earlier, completedAt: null, canceledAt: null },
+        'STARTED',
+        'CANCELED',
+        now,
+      ),
+    ).toEqual({
       startedAt: earlier,
       completedAt: null,
       canceledAt: now,
@@ -125,18 +166,26 @@ describe('transitions', () => {
 
   it('property: closed timestamps are mutually exclusive after any transition sequence', () => {
     fc.assert(
-      fc.property(fc.array(fc.constantFrom(...WORKFLOW_STATE_TYPES), { minLength: 1, maxLength: 20 }), (seq) => {
-        let ts = { startedAt: null as Date | null, completedAt: null as Date | null, canceledAt: null as Date | null };
-        let prev: (typeof seq)[number] | null = null;
-        seq.forEach((type, i) => {
-          ts = lifecycleAfterTransition(ts, prev, type, new Date(1_700_000_000_000 + i * 1000));
-          prev = type;
-        });
-        expect(ts.completedAt !== null && ts.canceledAt !== null).toBe(false);
-        if (prev === 'COMPLETED') expect(ts.completedAt).not.toBeNull();
-        if (prev === 'CANCELED') expect(ts.canceledAt).not.toBeNull();
-        if (prev === 'BACKLOG' || prev === 'UNSTARTED') expect(ts).toEqual({ startedAt: null, completedAt: null, canceledAt: null });
-      }),
+      fc.property(
+        fc.array(fc.constantFrom(...WORKFLOW_STATE_TYPES), { minLength: 1, maxLength: 20 }),
+        (seq) => {
+          let ts = {
+            startedAt: null as Date | null,
+            completedAt: null as Date | null,
+            canceledAt: null as Date | null,
+          };
+          let prev: (typeof seq)[number] | null = null;
+          seq.forEach((type, i) => {
+            ts = lifecycleAfterTransition(ts, prev, type, new Date(1_700_000_000_000 + i * 1000));
+            prev = type;
+          });
+          expect(ts.completedAt !== null && ts.canceledAt !== null).toBe(false);
+          if (prev === 'COMPLETED') expect(ts.completedAt).not.toBeNull();
+          if (prev === 'CANCELED') expect(ts.canceledAt).not.toBeNull();
+          if (prev === 'BACKLOG' || prev === 'UNSTARTED')
+            expect(ts).toEqual({ startedAt: null, completedAt: null, canceledAt: null });
+        },
+      ),
     );
   });
 
@@ -147,7 +196,9 @@ describe('transitions', () => {
       { name: 'Shipped', type: 'COMPLETED' as const, position: 2, isDefault: false },
     ];
     expect(mapStateToWorkflow({ name: 'todo', type: 'UNSTARTED' }, target)?.name).toBe('Todo');
-    expect(mapStateToWorkflow({ name: 'In Progress', type: 'STARTED' }, target)?.name).toBe('Building');
+    expect(mapStateToWorkflow({ name: 'In Progress', type: 'STARTED' }, target)?.name).toBe(
+      'Building',
+    );
     expect(mapStateToWorkflow({ name: 'Canceled', type: 'CANCELED' }, target)?.name).toBe('Todo');
     expect(defaultState(target)?.name).toBe('Todo');
   });

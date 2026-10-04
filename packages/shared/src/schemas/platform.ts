@@ -11,7 +11,17 @@ import {
   WEBHOOK_EVENT_TYPES,
 } from '../constants.js';
 import { automationRuleDefinitionSchema } from '../domain/automation.js';
-import { displayText, idSchema, isoDateTime, nameSchema, plainTextSchema, queryBoolean, queryList, userSummarySchema } from './common.js';
+import { isValidTimeZone } from '../utils/dates.js';
+import {
+  displayText,
+  idSchema,
+  isoDateTime,
+  nameSchema,
+  plainTextSchema,
+  queryBoolean,
+  queryList,
+  userSummarySchema,
+} from './common.js';
 
 // Notifications ----------------------------------------------------------------
 
@@ -36,7 +46,12 @@ export const notificationSettingsSchema = z.strictObject({
 });
 export type NotificationSettings = z.infer<typeof notificationSettingsSchema>;
 
-export const DEFAULT_NOTIFICATION_SETTING: Readonly<Record<(typeof NOTIFICATION_TYPES)[number], { inApp: boolean; email: (typeof EMAIL_DELIVERY_MODES)[number] }>> = {
+export const DEFAULT_NOTIFICATION_SETTING: Readonly<
+  Record<
+    (typeof NOTIFICATION_TYPES)[number],
+    { inApp: boolean; email: (typeof EMAIL_DELIVERY_MODES)[number] }
+  >
+> = {
   ISSUE_ASSIGNED: { inApp: true, email: 'INSTANT' },
   MENTIONED: { inApp: true, email: 'INSTANT' },
   ISSUE_COMMENT: { inApp: true, email: 'DIGEST' },
@@ -124,14 +139,21 @@ export const webhookUrlSchema = z
   .string()
   .trim()
   .max(2048)
-  .refine((v) => {
-    try {
-      const u = new URL(v);
-      return (u.protocol === 'https:' || u.protocol === 'http:') && u.username === '' && u.password === '';
-    } catch {
-      return false;
-    }
-  }, { message: 'Expected an http(s) URL without credentials' });
+  .refine(
+    (v) => {
+      try {
+        const u = new URL(v);
+        return (
+          (u.protocol === 'https:' || u.protocol === 'http:') &&
+          u.username === '' &&
+          u.password === ''
+        );
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Expected an http(s) URL without credentials' },
+  );
 
 export const createWebhookSchema = z.strictObject({
   url: webhookUrlSchema,
@@ -254,7 +276,9 @@ export const integrationConfigSchemas = {
   }),
   SLACK: z.strictObject({
     /** Incoming-webhook URL; stored encrypted. */
-    webhookUrl: z.url().refine((v) => v.startsWith('https://hooks.slack.com/'), { message: 'Expected a Slack incoming webhook URL' }),
+    webhookUrl: z.url().refine((v) => v.startsWith('https://hooks.slack.com/'), {
+      message: 'Expected a Slack incoming webhook URL',
+    }),
     events: z.array(z.enum(WEBHOOK_EVENT_TYPES)).min(1).max(20),
   }),
   EMAIL: z.strictObject({
@@ -341,7 +365,13 @@ export type ActivityDto = z.infer<typeof activitySchema>;
 
 // Attachments ----------------------------------------------------------------------
 
-export const ATTACHMENT_TARGETS = ['ISSUE', 'COMMENT', 'DOCUMENT', 'MESSAGE', 'PROJECT_UPDATE'] as const;
+export const ATTACHMENT_TARGETS = [
+  'ISSUE',
+  'COMMENT',
+  'DOCUMENT',
+  'MESSAGE',
+  'PROJECT_UPDATE',
+] as const;
 
 export const attachmentUploadQuerySchema = z.object({
   targetType: z.enum(ATTACHMENT_TARGETS).optional(),
@@ -416,4 +446,11 @@ export const widgetDataQuerySchema = z.object({
   teamId: idSchema.optional(),
   projectId: idSchema.optional(),
   days: z.coerce.number().int().min(7).max(365).default(30),
+  /** IANA time zone used to bucket time series by local day. */
+  timezone: z
+    .string()
+    .max(64)
+    .refine(isValidTimeZone, { message: 'Unknown time zone' })
+    .default('UTC'),
 });
+export type WidgetDataQuery = z.infer<typeof widgetDataQuerySchema>;

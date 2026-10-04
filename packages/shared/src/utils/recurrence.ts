@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { addDays, addMonths, compareDateOnly, isDateOnly, weekday, type DateOnly } from './dates.js';
+import {
+  addDays,
+  addMonths,
+  compareDateOnly,
+  isDateOnly,
+  weekday,
+  type DateOnly,
+} from './dates.js';
 
 /**
  * Recurring-issue rules. A deliberately small subset of RFC 5545 RRULE semantics that
@@ -24,10 +31,18 @@ export const recurrenceRuleSchema = z
       ctx.addIssue({ code: 'custom', message: 'byWeekday requires WEEKLY', path: ['byWeekday'] });
     }
     if (rule.byMonthDay && rule.frequency !== 'MONTHLY') {
-      ctx.addIssue({ code: 'custom', message: 'byMonthDay requires MONTHLY', path: ['byMonthDay'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: 'byMonthDay requires MONTHLY',
+        path: ['byMonthDay'],
+      });
     }
     if (rule.until && compareDateOnly(rule.until, rule.anchorDate) < 0) {
-      ctx.addIssue({ code: 'custom', message: 'until must not precede anchorDate', path: ['until'] });
+      ctx.addIssue({
+        code: 'custom',
+        message: 'until must not precede anchorDate',
+        path: ['until'],
+      });
     }
   });
 
@@ -109,7 +124,8 @@ export function nextOccurrence(rule: RecurrenceRule, after: DateOnly): DateOnly 
     }
     case 'YEARLY': {
       const anchorDay = Number(anchor.slice(8, 10));
-      const occurrence = (k: number): DateOnly => addMonths(anchor, k * 12 * rule.interval, anchorDay);
+      const occurrence = (k: number): DateOnly =>
+        addMonths(anchor, k * 12 * rule.interval, anchorDay);
       let k = 0;
       if (candidate !== null) {
         const yearsApart = Number(candidate.slice(0, 4)) - Number(anchor.slice(0, 4));

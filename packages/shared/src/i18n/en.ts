@@ -370,11 +370,13 @@ export const en = {
     verifyBody: 'Confirm your email address to finish setting up your NEXUS account.',
     verifyAction: 'Verify email',
     resetSubject: 'Reset your NEXUS password',
-    resetBody: 'Someone requested a password reset for your account. If this was you, choose a new password below. The link expires in {minutes} minutes.',
+    resetBody:
+      'Someone requested a password reset for your account. If this was you, choose a new password below. The link expires in {minutes} minutes.',
     resetAction: 'Reset password',
     resetIgnore: "If you didn't request this, you can ignore this email.",
     magicSubject: 'Your NEXUS login link',
-    magicBody: 'Use the button below to log in. The link expires in {minutes} minutes and can be used once.',
+    magicBody:
+      'Use the button below to log in. The link expires in {minutes} minutes and can be used once.',
     magicAction: 'Log in to NEXUS',
     inviteSubject: '{inviter} invited you to {org} on NEXUS',
     inviteBody: '{inviter} invited you to join {org} as {role}.',

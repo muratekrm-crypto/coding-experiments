@@ -14,14 +14,24 @@ const U1 = '11111111-1111-7111-8111-111111111111';
 
 const doc = (...content: unknown[]) => ({ type: 'doc', content });
 const p = (...content: unknown[]) => ({ type: 'paragraph', content });
-const text = (t: string, marks?: unknown[]) => ({ type: 'text', text: t, ...(marks ? { marks } : {}) });
+const text = (t: string, marks?: unknown[]) => ({
+  type: 'text',
+  text: t,
+  ...(marks ? { marks } : {}),
+});
 
 describe('sanitizeRichText', () => {
   it('accepts a typical document and preserves structure', () => {
     const input = doc(
       { type: 'heading', attrs: { level: 2 }, content: [text('Plan')] },
-      p(text('Hello '), text('world', [{ type: 'bold' }]), { type: 'mention', attrs: { id: U1, label: 'Ada' } }),
-      { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: true }, content: [p(text('done'))] }] },
+      p(text('Hello '), text('world', [{ type: 'bold' }]), {
+        type: 'mention',
+        attrs: { id: U1, label: 'Ada' },
+      }),
+      {
+        type: 'taskList',
+        content: [{ type: 'taskItem', attrs: { checked: true }, content: [p(text('done'))] }],
+      },
       { type: 'codeBlock', attrs: { language: 'ts' }, content: [text('const x = 1;')] },
     );
     const result = sanitizeRichText(input);
@@ -30,15 +40,35 @@ describe('sanitizeRichText', () => {
   });
 
   it('drops unsafe link hrefs but keeps the text', () => {
-    for (const href of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', ' javascript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,<script>', 'vbscript:x', '//evil.com']) {
+    for (const href of [
+      'javascript:alert(1)',
+      'JAVASCRIPT:alert(1)',
+      ' javascript:alert(1)',
+      'java\nscript:alert(1)',
+      'data:text/html,<script>',
+      'vbscript:x',
+      '//evil.com',
+    ]) {
       const result = sanitizeRichText(doc(p(text('click', [{ type: 'link', attrs: { href } }]))));
       expect(result.ok).toBe(true);
-      if (result.ok) expect(result.doc.content[0]?.content?.[0]).toEqual({ type: 'text', text: 'click' });
+      if (result.ok)
+        expect(result.doc.content[0]?.content?.[0]).toEqual({ type: 'text', text: 'click' });
     }
   });
 
   it('keeps safe links', () => {
-    const result = sanitizeRichText(doc(p(text('docs', [{ type: 'link', attrs: { href: 'https://example.com/a?b=1', target: '_blank', onclick: 'x' } }]))));
+    const result = sanitizeRichText(
+      doc(
+        p(
+          text('docs', [
+            {
+              type: 'link',
+              attrs: { href: 'https://example.com/a?b=1', target: '_blank', onclick: 'x' },
+            },
+          ]),
+        ),
+      ),
+    );
     expect(result.ok && result.doc.content[0]?.content?.[0]?.marks).toEqual([
       { type: 'link', attrs: { href: 'https://example.com/a?b=1', target: '_blank' } },
     ]);
@@ -46,17 +76,28 @@ describe('sanitizeRichText', () => {
 
   it('rejects unknown node types (e.g. raw html or iframes)', () => {
     expect(sanitizeRichText(doc({ type: 'html', content: [text('<script>')] })).ok).toBe(false);
-    expect(sanitizeRichText(doc({ type: 'iframe', attrs: { src: 'https://evil' } })).ok).toBe(false);
+    expect(sanitizeRichText(doc({ type: 'iframe', attrs: { src: 'https://evil' } })).ok).toBe(
+      false,
+    );
   });
 
   it('strips unknown attributes and event handlers', () => {
-    const result = sanitizeRichText(doc({ type: 'paragraph', attrs: { onclick: 'steal()', style: 'x' }, content: [text('a')] }));
+    const result = sanitizeRichText(
+      doc({ type: 'paragraph', attrs: { onclick: 'steal()', style: 'x' }, content: [text('a')] }),
+    );
     expect(result.ok && result.doc.content[0]).toEqual({ type: 'paragraph', content: [text('a')] });
   });
 
   it('only allows images that point at NEXUS attachments', () => {
-    expect(sanitizeRichText(doc({ type: 'image', attrs: { src: 'https://tracker.example/pixel.gif' } })).ok).toBe(false);
-    expect(sanitizeRichText(doc({ type: 'image', attrs: { src: `/api/v1/attachments/${U1}/content`, alt: 'x' } })).ok).toBe(true);
+    expect(
+      sanitizeRichText(doc({ type: 'image', attrs: { src: 'https://tracker.example/pixel.gif' } }))
+        .ok,
+    ).toBe(false);
+    expect(
+      sanitizeRichText(
+        doc({ type: 'image', attrs: { src: `/api/v1/attachments/${U1}/content`, alt: 'x' } }),
+      ).ok,
+    ).toBe(true);
   });
 
   it('is not vulnerable to prototype pollution', () => {
@@ -96,7 +137,20 @@ describe('sanitizeRichText', () => {
       node: fc.oneof(
         { depthSize: 'small' },
         fc.record({ type: fc.constant('text'), text: fc.string({ minLength: 1, maxLength: 10 }) }),
-        fc.record({ type: fc.constantFrom('paragraph', 'blockquote', 'bulletList', 'listItem', 'heading', 'bogus'), attrs: fc.option(fc.dictionary(fc.string({ maxLength: 8 }), fc.jsonValue({ maxDepth: 1 }))), content: fc.array(tie('node'), { maxLength: 3 }) }),
+        fc.record({
+          type: fc.constantFrom(
+            'paragraph',
+            'blockquote',
+            'bulletList',
+            'listItem',
+            'heading',
+            'bogus',
+          ),
+          attrs: fc.option(
+            fc.dictionary(fc.string({ maxLength: 8 }), fc.jsonValue({ maxDepth: 1 })),
+          ),
+          content: fc.array(tie('node'), { maxLength: 3 }),
+        }),
       ),
     }));
     fc.assert(
@@ -133,7 +187,14 @@ describe('derived representations', () => {
     type: 'doc',
     content: [
       { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Title' }] },
-      { type: 'paragraph', content: [{ type: 'text', text: 'Hi ' }, { type: 'mention', attrs: { id: U1, label: 'Ada' } }, { type: 'text', text: ' <b>' }] },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Hi ' },
+          { type: 'mention', attrs: { id: U1, label: 'Ada' } },
+          { type: 'text', text: ' <b>' },
+        ],
+      },
     ],
   };
 
@@ -142,7 +203,9 @@ describe('derived representations', () => {
   });
 
   it('extracts unique mentions', () => {
-    expect(extractMentionedUserIds({ ...sample, content: [...sample.content, ...sample.content] })).toEqual([U1]);
+    expect(
+      extractMentionedUserIds({ ...sample, content: [...sample.content, ...sample.content] }),
+    ).toEqual([U1]);
   });
 
   it('renders escaped HTML', () => {
@@ -155,7 +218,14 @@ describe('derived representations', () => {
     expect(plainTextToRichText('a\nb\n\nc')).toEqual({
       type: 'doc',
       content: [
-        { type: 'paragraph', content: [{ type: 'text', text: 'a' }, { type: 'hardBreak' }, { type: 'text', text: 'b' }] },
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'a' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'b' },
+          ],
+        },
         { type: 'paragraph', content: [{ type: 'text', text: 'c' }] },
       ],
     });

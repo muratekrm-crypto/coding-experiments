@@ -1,6 +1,6 @@
 import type { Db, Tx } from './client.js';
 import { isRetryableTransactionError } from './errors.js';
-import { Prisma } from './generated/prisma/client.js';
+import type { Prisma } from './generated/prisma/client.js';
 
 export interface TransactionOptions {
   isolationLevel?: Prisma.TransactionIsolationLevel;

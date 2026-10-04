@@ -94,11 +94,19 @@ export function validateWorkflow(
     if (name.length === 0) {
       errors.push({ code: 'NAME_REQUIRED', message: 'State name is required.', stateIndex: i });
     } else if (name.length > NAME_MAX) {
-      errors.push({ code: 'NAME_TOO_LONG', message: `State names are limited to ${NAME_MAX} characters.`, stateIndex: i });
+      errors.push({
+        code: 'NAME_TOO_LONG',
+        message: `State names are limited to ${NAME_MAX} characters.`,
+        stateIndex: i,
+      });
     } else {
       const key = name.toLocaleLowerCase('en-US');
       if (seenNames.has(key)) {
-        errors.push({ code: 'DUPLICATE_NAME', message: `Duplicate state name "${name}".`, stateIndex: i });
+        errors.push({
+          code: 'DUPLICATE_NAME',
+          message: `Duplicate state name "${name}".`,
+          stateIndex: i,
+        });
       } else {
         seenNames.set(key, i);
       }
@@ -113,20 +121,32 @@ export function validateWorkflow(
 
   const types = new Set(states.map((s) => s.type));
   if (!types.has('BACKLOG') && !types.has('UNSTARTED')) {
-    errors.push({ code: 'MISSING_ENTRY_STATE', message: 'At least one Backlog or Unstarted state is required.' });
+    errors.push({
+      code: 'MISSING_ENTRY_STATE',
+      message: 'At least one Backlog or Unstarted state is required.',
+    });
   }
   if (!types.has('COMPLETED')) {
-    errors.push({ code: 'MISSING_COMPLETED_STATE', message: 'At least one Completed state is required.' });
+    errors.push({
+      code: 'MISSING_COMPLETED_STATE',
+      message: 'At least one Completed state is required.',
+    });
   }
   if (!types.has('CANCELED')) {
-    errors.push({ code: 'MISSING_CANCELED_STATE', message: 'At least one Canceled state is required.' });
+    errors.push({
+      code: 'MISSING_CANCELED_STATE',
+      message: 'At least one Canceled state is required.',
+    });
   }
 
   const defaults = states.filter((s) => s.isDefault);
   if (defaults.length !== 1) {
     errors.push({ code: 'DEFAULT_COUNT', message: 'Exactly one state must be the default.' });
   } else if (defaults[0] && defaults[0].type !== 'BACKLOG' && defaults[0].type !== 'UNSTARTED') {
-    errors.push({ code: 'DEFAULT_NOT_ENTRY', message: 'The default state must be a Backlog or Unstarted state.' });
+    errors.push({
+      code: 'DEFAULT_NOT_ENTRY',
+      message: 'The default state must be a Backlog or Unstarted state.',
+    });
   }
 
   // Removed states that still hold issues need a valid replacement.
@@ -143,14 +163,22 @@ export function validateWorkflow(
         stateId: old.id,
       });
     } else if (!keptIds.has(replacement)) {
-      errors.push({ code: 'INVALID_REPLACEMENT', message: 'Replacement state must remain in the workflow.', stateId: old.id });
+      errors.push({
+        code: 'INVALID_REPLACEMENT',
+        message: 'Replacement state must remain in the workflow.',
+        stateId: old.id,
+      });
     }
   }
 
   if (ctx.transitions) {
     for (const [from, targets] of Object.entries(ctx.transitions)) {
       if (!keptIds.has(from) || targets.some((t) => !keptIds.has(t))) {
-        errors.push({ code: 'INVALID_TRANSITION_RULE', message: 'Transition rules may only reference states in this workflow.', stateId: from });
+        errors.push({
+          code: 'INVALID_TRANSITION_RULE',
+          message: 'Transition rules may only reference states in this workflow.',
+          stateId: from,
+        });
       }
     }
   }
@@ -216,15 +244,18 @@ export function defaultState<T extends Pick<WorkflowStateLike, 'isDefault' | 'ty
  * Picks the equivalent state in another workflow (used when moving issues between
  * teams): same name and type, else the first state of the same type, else default.
  */
-export function mapStateToWorkflow<T extends Pick<WorkflowStateLike, 'name' | 'type' | 'position' | 'isDefault'>>(
-  from: Pick<WorkflowStateLike, 'name' | 'type'>,
-  target: readonly T[],
-): T | undefined {
+export function mapStateToWorkflow<
+  T extends Pick<WorkflowStateLike, 'name' | 'type' | 'position' | 'isDefault'>,
+>(from: Pick<WorkflowStateLike, 'name' | 'type'>, target: readonly T[]): T | undefined {
   const sameName = target.find(
-    (s) => s.type === from.type && s.name.toLocaleLowerCase('en-US') === from.name.toLocaleLowerCase('en-US'),
+    (s) =>
+      s.type === from.type &&
+      s.name.toLocaleLowerCase('en-US') === from.name.toLocaleLowerCase('en-US'),
   );
   if (sameName) return sameName;
-  const sameType = [...target].filter((s) => s.type === from.type).sort((a, b) => a.position - b.position)[0];
+  const sameType = [...target]
+    .filter((s) => s.type === from.type)
+    .sort((a, b) => a.position - b.position)[0];
   return sameType ?? defaultState(target);
 }
 

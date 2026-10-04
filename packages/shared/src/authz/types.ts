@@ -86,7 +86,11 @@ export type ResourceRef =
   | { kind: 'auditLog' }
   | { kind: 'label'; team?: TeamAttrs | null }
   | { kind: 'workflow'; team?: TeamAttrs | null }
-  | { kind: 'view'; view?: { ownerId: string; shared: boolean; team: TeamAttrs | null } ; shared?: boolean }
+  | {
+      kind: 'view';
+      view?: { ownerId: string; shared: boolean; team: TeamAttrs | null };
+      shared?: boolean;
+    }
   | { kind: 'dashboard'; dashboard?: { ownerId: string; shared: boolean }; shared?: boolean }
   | { kind: 'notification'; notification: { userId: string } };
 

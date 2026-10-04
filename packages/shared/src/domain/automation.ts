@@ -59,14 +59,29 @@ const conditionValue = z.union([
 
 export const automationConditionSchema = z.strictObject({
   field: z.enum(CONDITION_FIELDS),
-  op: z.enum(['eq', 'neq', 'in', 'not_in', 'contains', 'not_contains', 'is_empty', 'is_not_empty', 'gt', 'lt']),
+  op: z.enum([
+    'eq',
+    'neq',
+    'in',
+    'not_in',
+    'contains',
+    'not_contains',
+    'is_empty',
+    'is_not_empty',
+    'gt',
+    'lt',
+  ]),
   value: conditionValue.optional(),
 });
 export type AutomationCondition = z.infer<typeof automationConditionSchema>;
 
 export const automationActionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('notify_watchers'), message: z.string().max(500).optional() }),
-  z.strictObject({ type: z.literal('notify_users'), userIds: z.array(uuid).min(1).max(50), message: z.string().max(500).optional() }),
+  z.strictObject({
+    type: z.literal('notify_users'),
+    userIds: z.array(uuid).min(1).max(50),
+    message: z.string().max(500).optional(),
+  }),
   z.strictObject({
     type: z.literal('assign'),
     target: z.enum(['TEAM_LEAD', 'CREATOR', 'USER', 'UNASSIGN']),
@@ -90,7 +105,11 @@ export const automationRuleDefinitionSchema = z
   .superRefine((def, ctx) => {
     def.actions.forEach((a, i) => {
       if (a.type === 'assign' && a.target === 'USER' && !a.userId) {
-        ctx.addIssue({ code: 'custom', path: ['actions', i, 'userId'], message: 'userId is required when target is USER' });
+        ctx.addIssue({
+          code: 'custom',
+          path: ['actions', i, 'userId'],
+          message: 'userId is required when target is USER',
+        });
       }
     });
   });
@@ -144,7 +163,8 @@ export function matchesTrigger(trigger: AutomationTrigger, event: AutomationEven
     }
     case 'issue.label_added':
       if (event.type === 'issue.created') return event.issue.labelIds.includes(trigger.labelId);
-      if (event.type === 'issue.updated') return (event.labelsAdded ?? []).includes(trigger.labelId);
+      if (event.type === 'issue.updated')
+        return (event.labelsAdded ?? []).includes(trigger.labelId);
       return false;
     case 'issue.assignee_changed':
       return (
@@ -176,15 +196,27 @@ export function matchesCondition(c: AutomationCondition, issue: IssueSnapshot): 
     case 'neq':
       return Array.isArray(actual) ? true : actual !== expected;
     case 'in':
-      return Array.isArray(expected) && !Array.isArray(actual) && (expected as unknown[]).includes(actual);
+      return (
+        Array.isArray(expected) &&
+        !Array.isArray(actual) &&
+        (expected as unknown[]).includes(actual)
+      );
     case 'not_in':
       return Array.isArray(expected) && !(expected as unknown[]).includes(actual);
     case 'contains':
       if (Array.isArray(actual)) return (actual as unknown[]).includes(expected);
-      return typeof actual === 'string' && typeof expected === 'string' && actual.toLowerCase().includes(expected.toLowerCase());
+      return (
+        typeof actual === 'string' &&
+        typeof expected === 'string' &&
+        actual.toLowerCase().includes(expected.toLowerCase())
+      );
     case 'not_contains':
       if (Array.isArray(actual)) return !(actual as unknown[]).includes(expected);
-      return !(typeof actual === 'string' && typeof expected === 'string' && actual.toLowerCase().includes(expected.toLowerCase()));
+      return !(
+        typeof actual === 'string' &&
+        typeof expected === 'string' &&
+        actual.toLowerCase().includes(expected.toLowerCase())
+      );
     case 'gt':
       return typeof actual === 'number' && typeof expected === 'number' && actual > expected;
     case 'lt':
@@ -192,7 +224,10 @@ export function matchesCondition(c: AutomationCondition, issue: IssueSnapshot): 
   }
 }
 
-export function matchesConditions(conditions: readonly AutomationCondition[], issue: IssueSnapshot): boolean {
+export function matchesConditions(
+  conditions: readonly AutomationCondition[],
+  issue: IssueSnapshot,
+): boolean {
   return conditions.every((c) => matchesCondition(c, issue));
 }
 
@@ -205,8 +240,7 @@ export interface AutomationCausation {
 export const ROOT_CAUSATION: AutomationCausation = { depth: 0, ruleChain: [] };
 
 export type ExecutionGate =
-  | { run: true; next: AutomationCausation }
-  | { run: false; reason: 'MAX_DEPTH' | 'CYCLE' };
+  { run: true; next: AutomationCausation } | { run: false; reason: 'MAX_DEPTH' | 'CYCLE' };
 
 /** Decides whether `ruleId` may run for an event with the given causation. */
 export function automationGate(
@@ -216,7 +250,10 @@ export function automationGate(
 ): ExecutionGate {
   if (causation.ruleChain.includes(ruleId)) return { run: false, reason: 'CYCLE' };
   if (causation.depth >= maxDepth) return { run: false, reason: 'MAX_DEPTH' };
-  return { run: true, next: { depth: causation.depth + 1, ruleChain: [...causation.ruleChain, ruleId] } };
+  return {
+    run: true,
+    next: { depth: causation.depth + 1, ruleChain: [...causation.ruleChain, ruleId] },
+  };
 }
 
 export function parseCausation(value: unknown): AutomationCausation {

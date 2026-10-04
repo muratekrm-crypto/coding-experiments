@@ -37,7 +37,8 @@ export function postprocessSql(sql: string): string {
   }
 
   // 3. Extensions required by indexes/functions in this migration.
-  const needsTrgm = out.includes('gin_trgm_ops') && !out.includes('CREATE EXTENSION IF NOT EXISTS "pg_trgm"');
+  const needsTrgm =
+    out.includes('gin_trgm_ops') && !out.includes('CREATE EXTENSION IF NOT EXISTS "pg_trgm"');
   if (needsTrgm) {
     out = `-- Required by trigram (fuzzy) search indexes.\nCREATE EXTENSION IF NOT EXISTS "pg_trgm";\n\n${out}`;
   }
@@ -65,7 +66,9 @@ function main(): void {
       console.log(`postprocessed ${dir}`);
     }
   }
-  console.log(changed === 0 ? 'migrations already postprocessed' : `postprocessed ${changed} migration(s)`);
+  console.log(
+    changed === 0 ? 'migrations already postprocessed' : `postprocessed ${changed} migration(s)`,
+  );
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

@@ -75,7 +75,8 @@ export function createTranslator(locale: Locale): Translator {
     const found = lookup(messages, key) ?? lookup(en, key);
     if (found === undefined) return key;
     if (typeof found === 'string') return interpolate(found, params);
-    const count = typeof params?.['count'] === 'number' ? params['count'] : Number(params?.['count'] ?? 0);
+    const count =
+      typeof params?.['count'] === 'number' ? params['count'] : Number(params?.['count'] ?? 0);
     const form = pluralRules.select(count) === 'one' ? found.one : found.other;
     return interpolate(form, params);
   };

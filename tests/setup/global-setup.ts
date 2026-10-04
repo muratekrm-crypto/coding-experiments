@@ -36,18 +36,26 @@ export default async function setup(): Promise<() => Promise<void>> {
     [TEST_TEMPLATE_DB],
   );
   const upToDate = existing.rows[0]?.comment === `migrations:${checksum}`;
+  // Every run starts from pristine worker databases (cloned from the template on first
+  // use), so tests never see rows left behind by an earlier run.
+  const workers = await admin.query<{ datname: string }>(
+    `SELECT datname FROM pg_database WHERE datname LIKE 'nexus_test_w%'`,
+  );
+  for (const w of workers.rows)
+    await admin.query(`DROP DATABASE IF EXISTS "${w.datname}" WITH (FORCE)`);
   if (!upToDate) {
-    // Drop stale worker databases cloned from an old template.
-    const workers = await admin.query<{ datname: string }>(`SELECT datname FROM pg_database WHERE datname LIKE 'nexus_test_w%'`);
-    for (const w of workers.rows) await admin.query(`DROP DATABASE IF EXISTS "${w.datname}" WITH (FORCE)`);
     await admin.query(`DROP DATABASE IF EXISTS "${TEST_TEMPLATE_DB}" WITH (FORCE)`);
     await admin.query(`CREATE DATABASE "${TEST_TEMPLATE_DB}"`);
-    const result = spawnSync('pnpm', ['--filter', '@nexus/db', 'exec', 'prisma', 'migrate', 'deploy'], {
-      cwd: ROOT,
-      env: { ...process.env, DATABASE_URL: databaseUrl(TEST_TEMPLATE_DB) },
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const result = spawnSync(
+      'pnpm',
+      ['--filter', '@nexus/db', 'exec', 'prisma', 'migrate', 'deploy'],
+      {
+        cwd: ROOT,
+        env: { ...process.env, DATABASE_URL: databaseUrl(TEST_TEMPLATE_DB) },
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
     if (result.status !== 0) {
       throw new Error(`Template migration failed:\n${result.stdout}\n${result.stderr}`);
     }
@@ -55,6 +63,6 @@ export default async function setup(): Promise<() => Promise<void>> {
   }
   await admin.end();
   return async () => {
-    /* Worker databases are kept between runs and recreated when migrations change. */
+    /* Worker databases are left in place for post-mortem debugging; the next run drops them. */
   };
 }

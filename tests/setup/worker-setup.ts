@@ -1,5 +1,11 @@
 import pg from 'pg';
-import { TEST_ADMIN_URL, TEST_TEMPLATE_DB, databaseUrl, workerDatabaseName, workerRedisUrl } from './env.js';
+import {
+  TEST_ADMIN_URL,
+  TEST_TEMPLATE_DB,
+  databaseUrl,
+  workerDatabaseName,
+  workerRedisUrl,
+} from './env.js';
 
 /**
  * Runs in each worker before its test files: ensures the worker's database exists

@@ -267,6 +267,8 @@ model Issue {
   state              WorkflowState  @relation(fields: [organizationId, stateId], references: [organizationId, id], onDelete: Restrict)
   /// 0 none, 1 urgent, 2 high, 3 medium, 4 low (CHECK constraint in migration).
   priority           Int            @default(0) @db.SmallInt
+  /// Sort key: urgent(1)..low(4), then no priority(0) as 5. Maintained by trigger.
+  priorityRank       Int            @default(5) @map("priority_rank") @db.SmallInt
   assigneeId         String?        @map("assignee_id") @db.Uuid
   assignee           Membership?    @relation("IssueAssignee", fields: [organizationId, assigneeId], references: [organizationId, userId], onDelete: SetNull)
   creatorId          String?        @map("creator_id") @db.Uuid

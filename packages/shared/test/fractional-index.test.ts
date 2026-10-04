@@ -44,7 +44,7 @@ describe('fractional index', () => {
   });
 
   it('property: repeated insertion at the same spot never fails and stays short-ish', () => {
-    let a = keyBetween(null, null);
+    const a = keyBetween(null, null);
     const b = keyBetween(a, null);
     let current = b;
     for (let i = 0; i < 1000; i++) {
@@ -53,20 +53,25 @@ describe('fractional index', () => {
     }
     // Head-insertion grows keys logarithmically-ish; bound protects index sizes.
     expect(current.length).toBeLessThan(200);
-    a = current;
   });
 
   it('property: keysBetween returns n strictly ascending keys within bounds', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 0, max: 50 }), fc.boolean(), fc.boolean(), (n, lower, upper) => {
-        const lo = lower ? keyBetween(null, null) : null;
-        const hi = upper ? keyBetween(lo ?? keyBetween(null, null), null) : null;
-        const keys = keysBetween(lo, hi, n);
-        expect(keys).toHaveLength(n);
-        for (let i = 1; i < keys.length; i++) expect((keys[i - 1] as string) < (keys[i] as string)).toBe(true);
-        if (lo && keys[0]) expect(lo < keys[0]).toBe(true);
-        if (hi && keys.length) expect((keys[keys.length - 1] as string) < hi).toBe(true);
-      }),
+      fc.property(
+        fc.integer({ min: 0, max: 50 }),
+        fc.boolean(),
+        fc.boolean(),
+        (n, lower, upper) => {
+          const lo = lower ? keyBetween(null, null) : null;
+          const hi = upper ? keyBetween(lo ?? keyBetween(null, null), null) : null;
+          const keys = keysBetween(lo, hi, n);
+          expect(keys).toHaveLength(n);
+          for (let i = 1; i < keys.length; i++)
+            expect((keys[i - 1] as string) < (keys[i] as string)).toBe(true);
+          if (lo && keys[0]) expect(lo < keys[0]).toBe(true);
+          if (hi && keys.length) expect((keys[keys.length - 1] as string) < hi).toBe(true);
+        },
+      ),
     );
   });
 

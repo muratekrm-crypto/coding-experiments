@@ -1,6 +1,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { CursorError, buildPage, decodeCursor, encodeCursor, type CursorValue } from '../src/utils/cursor.js';
+import {
+  CursorError,
+  buildPage,
+  decodeCursor,
+  encodeCursor,
+  type CursorValue,
+  type Page,
+} from '../src/utils/cursor.js';
 
 const cursorValue: fc.Arbitrary<CursorValue> = fc.oneof(
   fc.string({ unit: 'grapheme', maxLength: 40 }),
@@ -68,8 +75,10 @@ describe('cursor', () => {
           let cursor: string | null = null;
           for (let guard = 0; guard < 1000; guard++) {
             const after: number | null = cursor ? (decodeCursor(cursor, 1)[0] as number) : null;
-            const slice = sorted.filter((r) => after === null || r.id > after).slice(0, limit + 1);
-            const page = buildPage(slice, limit, (r) => [r.id]);
+            const slice: { id: number }[] = sorted
+              .filter((r) => after === null || r.id > after)
+              .slice(0, limit + 1);
+            const page: Page<{ id: number }> = buildPage(slice, limit, (r) => [r.id]);
             seen.push(...page.data.map((r) => r.id));
             if (!page.pageInfo.hasNextPage) break;
             cursor = page.pageInfo.endCursor;

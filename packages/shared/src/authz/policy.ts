@@ -85,13 +85,15 @@ function canReadCommentParent(p: Principal, parent: CommentParent): boolean {
 function canWriteInSpace(p: Principal, space: SpaceAttrs): boolean {
   if (!canReadSpace(p, space) || !canWriteAnything(p)) return false;
   if (space.principalRole === 'VIEWER') return false;
-  if (p.role === 'GUEST') return space.principalRole === 'ADMIN' || space.principalRole === 'EDITOR';
+  if (p.role === 'GUEST')
+    return space.principalRole === 'ADMIN' || space.principalRole === 'EDITOR';
   return true;
 }
 
 function canContributeToProject(p: Principal, project: ProjectAttrs): boolean {
   if (!canReadProject(p, project) || !canWriteAnything(p)) return false;
-  if (p.role === 'GUEST') return project.leadId === p.userId || project.memberIds.includes(p.userId);
+  if (p.role === 'GUEST')
+    return project.leadId === p.userId || project.memberIds.includes(p.userId);
   return true;
 }
 
@@ -239,7 +241,9 @@ function projectPolicy(p: Principal, action: Action, project: ProjectAttrs | und
     case 'read':
       return allow('project.read');
     case 'update':
-      return canContributeToProject(p, project) ? allow('project.contributor') : deny('project.read_only');
+      return canContributeToProject(p, project)
+        ? allow('project.contributor')
+        : deny('project.read_only');
     case 'delete':
       if (isOrgAdmin(p)) return allow('project.org_admin');
       if (!canWriteAnything(p) || p.role === 'GUEST') return deny('project.read_only');
@@ -399,7 +403,8 @@ function channelPolicy(
     case 'delete':
       if (isDirect) return deny('channel.direct_immutable');
       if (isOrgAdmin(p)) return allow('channel.org_admin');
-      if (channel.principalChannelRole === 'OWNER' && canWriteAnything(p)) return allow('channel.owner');
+      if (channel.principalChannelRole === 'OWNER' && canWriteAnything(p))
+        return allow('channel.owner');
       return deny('channel.requires_owner');
     default:
       return deny('channel.unsupported_action');
@@ -421,16 +426,19 @@ function messagePolicy(
       if (!canWriteAnything(p)) return deny('message.read_only');
       if (channel.archived) return deny('message.channel_archived');
       // Public channels auto-join on first post; everything else requires membership.
-      if (!channel.principalIsMember && channel.type !== 'PUBLIC') return deny('message.requires_member');
+      if (!channel.principalIsMember && channel.type !== 'PUBLIC')
+        return deny('message.requires_member');
       return allow('message.create');
     case 'update':
       if (!canWriteAnything(p) || channel.archived) return deny('message.read_only');
       return isAuthor ? allow('message.author') : deny('message.requires_author');
     case 'delete':
       if (isAuthor && canWriteAnything(p)) return allow('message.author');
-      if (channel.type === 'DM' || channel.type === 'GROUP_DM') return deny('message.requires_author');
+      if (channel.type === 'DM' || channel.type === 'GROUP_DM')
+        return deny('message.requires_author');
       if (isOrgAdmin(p)) return allow('message.moderator');
-      if (channel.principalChannelRole === 'OWNER' && canWriteAnything(p)) return allow('message.channel_owner');
+      if (channel.principalChannelRole === 'OWNER' && canWriteAnything(p))
+        return allow('message.channel_owner');
       return deny('message.requires_author');
     default:
       return deny('message.unsupported_action');
@@ -464,7 +472,12 @@ function apiKeyPolicy(
   }
 }
 
-function adminOnly(prefix: string, p: Principal, action: Action, readableByMembers = false): Decision {
+function adminOnly(
+  prefix: string,
+  p: Principal,
+  action: Action,
+  readableByMembers = false,
+): Decision {
   if (action === 'join') return deny(`${prefix}.unsupported_action`);
   if (action === 'read' && readableByMembers && p.role !== 'GUEST') return allow(`${prefix}.read`);
   return isOrgAdmin(p) ? allow(`${prefix}.org_admin`) : deny(`${prefix}.requires_admin`);
@@ -482,7 +495,8 @@ function teamScopedConfigPolicy(
     if (action === 'read') return allow(`${prefix}.read`);
     if (action === 'join') return deny(`${prefix}.unsupported_action`);
     if (isOrgAdmin(p)) return allow(`${prefix}.org_admin`);
-    if (teamRoleOf(p, team.id) === 'LEAD' && canWriteAnything(p)) return allow(`${prefix}.team_lead`);
+    if (teamRoleOf(p, team.id) === 'LEAD' && canWriteAnything(p))
+      return allow(`${prefix}.team_lead`);
     if (
       membersMayCreate &&
       (action === 'create' || action === 'update') &&
@@ -495,7 +509,9 @@ function teamScopedConfigPolicy(
   }
   if (action === 'read') {
     // Org-wide labels are readable by guests because they appear on issues guests can see.
-    return p.role !== 'GUEST' || prefix === 'label' ? allow(`${prefix}.read`) : deny(`${prefix}.hidden`);
+    return p.role !== 'GUEST' || prefix === 'label'
+      ? allow(`${prefix}.read`)
+      : deny(`${prefix}.hidden`);
   }
   if (action === 'join') return deny(`${prefix}.unsupported_action`);
   if (isOrgAdmin(p)) return allow(`${prefix}.org_admin`);
@@ -520,8 +536,7 @@ function sharedArtifactPolicy(
   if (!item) return deny(`${prefix}.missing_resource`);
   const own = item.ownerId === p.userId;
   const visible =
-    own ||
-    (item.shared && (item.team ? canReadTeam(p, item.team) : p.role !== 'GUEST'));
+    own || (item.shared && (item.team ? canReadTeam(p, item.team) : p.role !== 'GUEST'));
   if (!visible) return deny(`${prefix}.hidden`);
   switch (action) {
     case 'read':
@@ -567,7 +582,9 @@ function rolePolicy(p: Principal, action: Action, ref: ResourceRef): Decision {
     case 'integration':
       return adminOnly('integration', p, action, true);
     case 'auditLog':
-      return action === 'read' && isOrgAdmin(p) ? allow('auditLog.org_admin') : deny('auditLog.requires_admin');
+      return action === 'read' && isOrgAdmin(p)
+        ? allow('auditLog.org_admin')
+        : deny('auditLog.requires_admin');
     case 'automation':
       return teamScopedConfigPolicy('automation', p, action, ref.team, false);
     case 'label':
@@ -579,7 +596,8 @@ function rolePolicy(p: Principal, action: Action, ref: ResourceRef): Decision {
     case 'dashboard':
       return sharedArtifactPolicy('dashboard', p, action, ref.dashboard, ref.shared ?? false);
     case 'notification':
-      return ref.notification.userId === p.userId && (action === 'read' || action === 'update' || action === 'delete')
+      return ref.notification.userId === p.userId &&
+        (action === 'read' || action === 'update' || action === 'delete')
         ? allow('notification.recipient')
         : deny('notification.hidden');
   }
@@ -614,7 +632,11 @@ function scopeCategory(ref: ResourceRef): ScopeCategory {
     case 'document':
       return 'docs';
     case 'comment':
-      return ref.parent.kind === 'document' ? 'docs' : ref.parent.kind === 'issue' ? 'issues' : 'projects';
+      return ref.parent.kind === 'document'
+        ? 'docs'
+        : ref.parent.kind === 'issue'
+          ? 'issues'
+          : 'projects';
     case 'channel':
     case 'message':
       return 'chat';

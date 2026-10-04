@@ -126,7 +126,8 @@ export const tr: Messages = {
   },
   onboarding: {
     title: 'Organizasyonunuzu oluşturun',
-    description: 'Organizasyonlar takımlarınızı, projelerinizi, dokümanlarınızı ve sohbetlerinizi barındırır.',
+    description:
+      'Organizasyonlar takımlarınızı, projelerinizi, dokümanlarınızı ve sohbetlerinizi barındırır.',
     orgName: 'Organizasyon adı',
     orgSlug: 'URL',
     create: 'Organizasyon oluştur',
@@ -368,11 +369,13 @@ export const tr: Messages = {
     verifyBody: 'NEXUS hesabınızın kurulumunu tamamlamak için e-posta adresinizi doğrulayın.',
     verifyAction: 'E-postayı doğrula',
     resetSubject: 'NEXUS parolanızı sıfırlayın',
-    resetBody: 'Hesabınız için parola sıfırlama talebinde bulunuldu. Bu siz iseniz aşağıdan yeni bir parola seçin. Bağlantının süresi {minutes} dakika içinde dolar.',
+    resetBody:
+      'Hesabınız için parola sıfırlama talebinde bulunuldu. Bu siz iseniz aşağıdan yeni bir parola seçin. Bağlantının süresi {minutes} dakika içinde dolar.',
     resetAction: 'Parolayı sıfırla',
     resetIgnore: 'Bu talebi siz yapmadıysanız bu e-postayı yok sayabilirsiniz.',
     magicSubject: 'NEXUS giriş bağlantınız',
-    magicBody: 'Giriş yapmak için aşağıdaki düğmeyi kullanın. Bağlantı {minutes} dakika içinde geçersiz olur ve yalnızca bir kez kullanılabilir.',
+    magicBody:
+      'Giriş yapmak için aşağıdaki düğmeyi kullanın. Bağlantı {minutes} dakika içinde geçersiz olur ve yalnızca bir kez kullanılabilir.',
     magicAction: "NEXUS'a giriş yap",
     inviteSubject: '{inviter} sizi NEXUS üzerinde {org} organizasyonuna davet etti',
     inviteBody: '{inviter} sizi {org} organizasyonuna {role} olarak davet etti.',

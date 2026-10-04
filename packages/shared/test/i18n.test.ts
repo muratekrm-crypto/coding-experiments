@@ -17,7 +17,11 @@ describe('i18n', () => {
         return;
       }
       for (const key of Object.keys(en as object)) {
-        walk((en as Record<string, unknown>)[key], (other as Record<string, unknown>)[key], `${path}.${key}`);
+        walk(
+          (en as Record<string, unknown>)[key],
+          (other as Record<string, unknown>)[key],
+          `${path}.${key}`,
+        );
       }
     };
     walk(catalogs.en, catalogs.tr, 'tr');

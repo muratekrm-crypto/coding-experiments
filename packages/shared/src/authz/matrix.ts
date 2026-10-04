@@ -64,10 +64,20 @@ export const AUTHZ_MATRIX: readonly MatrixRow[] = [
 
   { scenario: 'team_private', action: 'read', cells: 'YYHHHH' },
   { scenario: 'team_private', action: 'update', cells: 'YYHHHH' },
-  { scenario: 'team_private', action: 'join', cells: 'NNHHHH', note: 'Private teams are invite-only' },
+  {
+    scenario: 'team_private',
+    action: 'join',
+    cells: 'NNHHHH',
+    note: 'Private teams are invite-only',
+  },
 
   { scenario: 'team_private_member', action: 'read', cells: 'YYYYYH' },
-  { scenario: 'team_private_member', action: 'update', cells: 'YYNNNH', note: 'Requires team lead' },
+  {
+    scenario: 'team_private_member',
+    action: 'update',
+    cells: 'YYNNNH',
+    note: 'Requires team lead',
+  },
 
   { scenario: 'project_public', action: 'read', cells: 'YYYHYH' },
   { scenario: 'project_public', action: 'create', cells: 'YYYNNH' },
@@ -95,17 +105,37 @@ export const AUTHZ_MATRIX: readonly MatrixRow[] = [
 
   { scenario: 'channel_public', action: 'read', cells: 'YYYHYH' },
   { scenario: 'channel_public', action: 'create', cells: 'YYYNNH' },
-  { scenario: 'channel_public', action: 'update', cells: 'YYNHNH', note: 'Members must join first' },
+  {
+    scenario: 'channel_public',
+    action: 'update',
+    cells: 'YYNHNH',
+    note: 'Members must join first',
+  },
   { scenario: 'channel_public', action: 'delete', cells: 'YYNHNH' },
   { scenario: 'channel_public', action: 'administer', cells: 'YYNHNH' },
   { scenario: 'channel_public', action: 'join', cells: 'YYYHYH' },
 
-  { scenario: 'channel_private', action: 'read', cells: 'HHHHHH', note: 'Admins cannot read private channels' },
+  {
+    scenario: 'channel_private',
+    action: 'read',
+    cells: 'HHHHHH',
+    note: 'Admins cannot read private channels',
+  },
 
   { scenario: 'api_key_other', action: 'read', cells: 'YYHHHH' },
   { scenario: 'api_key_other', action: 'create', cells: 'YYYNNH' },
-  { scenario: 'api_key_other', action: 'update', cells: 'NNHHHH', note: 'Only the key owner may rename' },
-  { scenario: 'api_key_other', action: 'delete', cells: 'YYHHHH', note: 'Admins may revoke any key' },
+  {
+    scenario: 'api_key_other',
+    action: 'update',
+    cells: 'NNHHHH',
+    note: 'Only the key owner may rename',
+  },
+  {
+    scenario: 'api_key_other',
+    action: 'delete',
+    cells: 'YYHHHH',
+    note: 'Admins may revoke any key',
+  },
 
   { scenario: 'webhook', action: 'read', cells: 'YYNNNH' },
   { scenario: 'webhook', action: 'create', cells: 'YYNNNH' },
@@ -113,10 +143,20 @@ export const AUTHZ_MATRIX: readonly MatrixRow[] = [
   { scenario: 'webhook', action: 'delete', cells: 'YYNNNH' },
 
   { scenario: 'member_management', action: 'read', cells: 'YYYYYH' },
-  { scenario: 'member_management', action: 'create', cells: 'YYYNNH', note: 'Invite; members only when membersCanInvite' },
+  {
+    scenario: 'member_management',
+    action: 'create',
+    cells: 'YYYNNH',
+    note: 'Invite; members only when membersCanInvite',
+  },
   { scenario: 'member_management', action: 'update', cells: 'YYNNNH', note: 'Role change' },
   { scenario: 'member_management', action: 'delete', cells: 'YYNNNH', note: 'Removal' },
-  { scenario: 'member_management', action: 'administer', cells: 'YNNNNH', note: 'Transfer ownership to this member' },
+  {
+    scenario: 'member_management',
+    action: 'administer',
+    cells: 'YNNNNH',
+    note: 'Transfer ownership to this member',
+  },
 ];
 
 export function cellFor(row: MatrixRow, role: MatrixRole): MatrixCell {

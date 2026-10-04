@@ -58,7 +58,8 @@ export function classifyDbError(err: unknown): DbErrorInfo {
   }
   if (!constraint && typeof meta['constraint'] === 'string') constraint = meta['constraint'];
   if (!constraint && typeof meta['target'] === 'string') constraint = meta['target'];
-  if (!constraint && Array.isArray(meta['target'])) constraint = (meta['target'] as unknown[]).join(',');
+  if (!constraint && Array.isArray(meta['target']))
+    constraint = (meta['target'] as unknown[]).join(',');
   if (!constraint && typeof meta['field_name'] === 'string') constraint = meta['field_name'];
   if (!constraint && typeof e.message === 'string') {
     const m = /constraint[: ]+[`"]?([a-zA-Z0-9_]+)[`"]?/.exec(e.message);
@@ -66,22 +67,45 @@ export function classifyDbError(err: unknown): DbErrorInfo {
   }
 
   let kind: DbErrorKind = 'unknown';
-  if (code === 'P2002' || sqlState === '23505' || causeKind === 'UniqueConstraintViolation') kind = 'unique_violation';
-  else if (code === 'P2003' || sqlState === '23503' || causeKind === 'ForeignKeyConstraintViolation') kind = 'foreign_key_violation';
-  else if (code === 'P2011' || sqlState === '23502' || causeKind === 'NullConstraintViolation') kind = 'not_null_violation';
-  else if (sqlState === '23514' || causeKind === 'CheckConstraintViolation') kind = 'check_violation';
-  else if (code === 'P2034' || sqlState === '40001' || causeKind === 'TransactionWriteConflict') kind = 'serialization_failure';
+  if (code === 'P2002' || sqlState === '23505' || causeKind === 'UniqueConstraintViolation')
+    kind = 'unique_violation';
+  else if (
+    code === 'P2003' ||
+    sqlState === '23503' ||
+    causeKind === 'ForeignKeyConstraintViolation'
+  )
+    kind = 'foreign_key_violation';
+  else if (code === 'P2011' || sqlState === '23502' || causeKind === 'NullConstraintViolation')
+    kind = 'not_null_violation';
+  else if (sqlState === '23514' || causeKind === 'CheckConstraintViolation')
+    kind = 'check_violation';
+  else if (code === 'P2034' || sqlState === '40001' || causeKind === 'TransactionWriteConflict')
+    kind = 'serialization_failure';
   else if (sqlState === '40P01') kind = 'deadlock';
   else if (code === 'P2025' || code === 'P2001') kind = 'record_not_found';
-  else if (code === 'P1001' || code === 'P1017' || causeKind === 'DatabaseNotReachable' || causeKind === 'ConnectionClosed') kind = 'connection';
-  else if (code === 'P1008' || code === 'P2024' || sqlState === '57014' || causeKind === 'SocketTimeout') kind = 'timeout';
+  else if (
+    code === 'P1001' ||
+    code === 'P1017' ||
+    causeKind === 'DatabaseNotReachable' ||
+    causeKind === 'ConnectionClosed'
+  )
+    kind = 'connection';
+  else if (
+    code === 'P1008' ||
+    code === 'P2024' ||
+    sqlState === '57014' ||
+    causeKind === 'SocketTimeout'
+  )
+    kind = 'timeout';
   return { kind, code, sqlState, constraint };
 }
 
 export function isUniqueViolation(err: unknown, constraint?: string): boolean {
   const info = classifyDbError(err);
   if (info.kind !== 'unique_violation') return false;
-  return constraint === undefined || (info.constraint !== null && info.constraint.includes(constraint));
+  return (
+    constraint === undefined || (info.constraint !== null && info.constraint.includes(constraint))
+  );
 }
 
 export function isForeignKeyViolation(err: unknown): boolean {

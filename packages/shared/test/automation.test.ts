@@ -37,41 +37,85 @@ describe('automation rule schema', () => {
 
   it('rejects unknown keys (mass-assignment protection) and missing userId for USER target', () => {
     expect(
-      automationRuleDefinitionSchema.safeParse({ trigger: { type: 'issue.created', extra: 1 }, actions: [{ type: 'notify_watchers' }] }).success,
+      automationRuleDefinitionSchema.safeParse({
+        trigger: { type: 'issue.created', extra: 1 },
+        actions: [{ type: 'notify_watchers' }],
+      }).success,
     ).toBe(false);
     expect(
-      automationRuleDefinitionSchema.safeParse({ trigger: { type: 'issue.created' }, actions: [{ type: 'assign', target: 'USER' }] }).success,
+      automationRuleDefinitionSchema.safeParse({
+        trigger: { type: 'issue.created' },
+        actions: [{ type: 'assign', target: 'USER' }],
+      }).success,
     ).toBe(false);
-    expect(automationRuleDefinitionSchema.safeParse({ trigger: { type: 'issue.created' }, actions: [] }).success).toBe(false);
+    expect(
+      automationRuleDefinitionSchema.safeParse({ trigger: { type: 'issue.created' }, actions: [] })
+        .success,
+    ).toBe(false);
   });
 });
 
 describe('trigger matching', () => {
   it('status_changed requires an actual state change and matching target', () => {
     const trigger = { type: 'issue.status_changed' as const, toStateType: 'COMPLETED' as const };
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { stateId: 's-started', stateType: 'STARTED' } })).toBe(true);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { priority: 2 } })).toBe(false);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { stateId: 's-done' } })).toBe(false);
+    expect(
+      matchesTrigger(trigger, {
+        type: 'issue.updated',
+        issue,
+        previous: { stateId: 's-started', stateType: 'STARTED' },
+      }),
+    ).toBe(true);
+    expect(
+      matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { priority: 2 } }),
+    ).toBe(false);
+    expect(
+      matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { stateId: 's-done' } }),
+    ).toBe(false);
     expect(matchesTrigger(trigger, { type: 'issue.created', issue })).toBe(false);
   });
 
   it('priority_changed to urgent', () => {
     const trigger = { type: 'issue.priority_changed' as const, toPriority: 1 };
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { priority: 3 } })).toBe(true);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue: { ...issue, priority: 2 }, previous: { priority: 3 } })).toBe(false);
+    expect(
+      matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { priority: 3 } }),
+    ).toBe(true);
+    expect(
+      matchesTrigger(trigger, {
+        type: 'issue.updated',
+        issue: { ...issue, priority: 2 },
+        previous: { priority: 3 },
+      }),
+    ).toBe(false);
   });
 
   it('label_added fires on creation with label or when label added later', () => {
     const trigger = { type: 'issue.label_added' as const, labelId: 'l-bug' };
     expect(matchesTrigger(trigger, { type: 'issue.created', issue })).toBe(true);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: {}, labelsAdded: ['l-bug'] })).toBe(true);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: {}, labelsAdded: [] })).toBe(false);
+    expect(
+      matchesTrigger(trigger, {
+        type: 'issue.updated',
+        issue,
+        previous: {},
+        labelsAdded: ['l-bug'],
+      }),
+    ).toBe(true);
+    expect(
+      matchesTrigger(trigger, { type: 'issue.updated', issue, previous: {}, labelsAdded: [] }),
+    ).toBe(false);
   });
 
   it('assignee_changed', () => {
     const trigger = { type: 'issue.assignee_changed' as const };
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue: { ...issue, assigneeId: 'u2' }, previous: { assigneeId: null } })).toBe(true);
-    expect(matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { assigneeId: null } })).toBe(false);
+    expect(
+      matchesTrigger(trigger, {
+        type: 'issue.updated',
+        issue: { ...issue, assigneeId: 'u2' },
+        previous: { assigneeId: null },
+      }),
+    ).toBe(true);
+    expect(
+      matchesTrigger(trigger, { type: 'issue.updated', issue, previous: { assigneeId: null } }),
+    ).toBe(false);
   });
 });
 
@@ -79,10 +123,16 @@ describe('conditions', () => {
   it('evaluates operators', () => {
     expect(matchesConditions([{ field: 'priority', op: 'eq', value: 1 }], issue)).toBe(true);
     expect(matchesConditions([{ field: 'priority', op: 'in', value: [2, 3] }], issue)).toBe(false);
-    expect(matchesConditions([{ field: 'labelIds', op: 'contains', value: 'l-bug' }], issue)).toBe(true);
-    expect(matchesConditions([{ field: 'labelIds', op: 'not_contains', value: 'l-bug' }], issue)).toBe(false);
+    expect(matchesConditions([{ field: 'labelIds', op: 'contains', value: 'l-bug' }], issue)).toBe(
+      true,
+    );
+    expect(
+      matchesConditions([{ field: 'labelIds', op: 'not_contains', value: 'l-bug' }], issue),
+    ).toBe(false);
     expect(matchesConditions([{ field: 'assigneeId', op: 'is_empty' }], issue)).toBe(true);
-    expect(matchesConditions([{ field: 'title', op: 'contains', value: 'LOGIN' }], issue)).toBe(true);
+    expect(matchesConditions([{ field: 'title', op: 'contains', value: 'LOGIN' }], issue)).toBe(
+      true,
+    );
     expect(matchesConditions([{ field: 'estimate', op: 'gt', value: 2 }], issue)).toBe(true);
     expect(matchesConditions([{ field: 'estimate', op: 'lt', value: 2 }], issue)).toBe(false);
     expect(matchesConditions([], issue)).toBe(true);
@@ -114,7 +164,10 @@ describe('recursion prevention', () => {
     fc.assert(
       fc.property(
         // Each rule triggers a random set of other rules (an arbitrary, possibly cyclic graph).
-        fc.array(fc.array(fc.integer({ min: 0, max: 7 }), { maxLength: 4 }), { minLength: 8, maxLength: 8 }),
+        fc.array(fc.array(fc.integer({ min: 0, max: 7 }), { maxLength: 4 }), {
+          minLength: 8,
+          maxLength: 8,
+        }),
         fc.integer({ min: 0, max: 7 }),
         (graph, start) => {
           let executions = 0;
@@ -138,6 +191,9 @@ describe('recursion prevention', () => {
   it('parseCausation tolerates garbage', () => {
     expect(parseCausation(undefined)).toEqual(ROOT_CAUSATION);
     expect(parseCausation({ depth: -1, ruleChain: [] })).toEqual(ROOT_CAUSATION);
-    expect(parseCausation({ depth: 2, ruleChain: ['a', 'b'] })).toEqual({ depth: 2, ruleChain: ['a', 'b'] });
+    expect(parseCausation({ depth: 2, ruleChain: ['a', 'b'] })).toEqual({
+      depth: 2,
+      ruleChain: ['a', 'b'],
+    });
   });
 });

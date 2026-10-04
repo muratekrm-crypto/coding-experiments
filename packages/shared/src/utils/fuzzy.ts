@@ -15,11 +15,7 @@ const WORD_BOUNDARY = /[\s\-_/.:#@]/;
 
 function fold(s: string): string {
   // Locale-independent case folding; Turkish dotted/dotless i both fold to "i".
-  return s
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/ı/g, 'i')
-    .toLowerCase();
+  return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').toLowerCase();
 }
 
 export function fuzzyMatch(query: string, target: string): FuzzyMatch | null {

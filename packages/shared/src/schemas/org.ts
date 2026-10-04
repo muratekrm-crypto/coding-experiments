@@ -16,7 +16,13 @@ export const orgSettingsSchema = z.strictObject({
   membersCanInvite: z.boolean().default(true),
   /** If non-empty, invitations are limited to these email domains. */
   allowedEmailDomains: z
-    .array(z.string().trim().toLowerCase().regex(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/))
+    .array(
+      z
+        .string()
+        .trim()
+        .toLowerCase()
+        .regex(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),
+    )
     .max(50)
     .default([]),
   /** Days before soft-deleted content is purged. */

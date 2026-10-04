@@ -33,13 +33,19 @@ export interface RichTextDoc extends RichTextNode {
 
 type AttrValidator = (value: unknown) => unknown; // returns sanitized value or undefined to drop
 
-const intIn = (min: number, max: number): AttrValidator => (v) =>
-  typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : undefined;
+const intIn =
+  (min: number, max: number): AttrValidator =>
+  (v) =>
+    typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max ? v : undefined;
 const bool: AttrValidator = (v) => (typeof v === 'boolean' ? v : undefined);
-const shortString = (max: number): AttrValidator => (v) =>
-  typeof v === 'string' && v.length <= max ? v : undefined;
-const nullableShortString = (max: number): AttrValidator => (v) =>
-  v === null ? null : shortString(max)(v);
+const shortString =
+  (max: number): AttrValidator =>
+  (v) =>
+    typeof v === 'string' && v.length <= max ? v : undefined;
+const nullableShortString =
+  (max: number): AttrValidator =>
+  (v) =>
+    v === null ? null : shortString(max)(v);
 const uuidAttr: AttrValidator = (v) =>
   typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
     ? v.toLowerCase()
@@ -47,7 +53,9 @@ const uuidAttr: AttrValidator = (v) =>
 const colWidths: AttrValidator = (v) =>
   v === null
     ? null
-    : Array.isArray(v) && v.length <= 64 && v.every((n) => typeof n === 'number' && n >= 0 && n < 10_000)
+    : Array.isArray(v) &&
+        v.length <= 64 &&
+        v.every((n) => typeof n === 'number' && n >= 0 && n < 10_000)
       ? v
       : undefined;
 const languageAttr: AttrValidator = (v) =>
@@ -81,11 +89,21 @@ const NODE_SPECS: Readonly<Record<string, NodeSpec>> = {
   hardBreak: { leaf: true },
   table: {},
   tableRow: { parents: ['table'] },
-  tableHeader: { attrs: { colspan: intIn(1, 64), rowspan: intIn(1, 64), colwidth: colWidths }, parents: ['tableRow'] },
-  tableCell: { attrs: { colspan: intIn(1, 64), rowspan: intIn(1, 64), colwidth: colWidths }, parents: ['tableRow'] },
+  tableHeader: {
+    attrs: { colspan: intIn(1, 64), rowspan: intIn(1, 64), colwidth: colWidths },
+    parents: ['tableRow'],
+  },
+  tableCell: {
+    attrs: { colspan: intIn(1, 64), rowspan: intIn(1, 64), colwidth: colWidths },
+    parents: ['tableRow'],
+  },
   mention: {
     leaf: true,
-    attrs: { id: uuidAttr, label: shortString(LIMITS.nameMax), mentionSuggestionChar: shortString(1) },
+    attrs: {
+      id: uuidAttr,
+      label: shortString(LIMITS.nameMax),
+      mentionSuggestionChar: shortString(1),
+    },
     required: ['id'],
   },
   image: {
@@ -113,6 +131,7 @@ export function isSafeUrl(raw: string): boolean {
   if (raw.length === 0 || raw.length > 2048) return false;
   const value = raw.trim();
   // Reject control characters and whitespace tricks such as "java\nscript:".
+  // eslint-disable-next-line no-control-regex -- rejecting control characters is the point
   if (/[\u0000-\u001f\u007f\s]/.test(value)) return false;
   if (value.startsWith('/')) return !value.startsWith('//') && !value.startsWith('/\\');
   if (value.startsWith('#')) return true;
@@ -136,8 +155,7 @@ export interface RichTextIssue {
 }
 
 export type SanitizeResult =
-  | { ok: true; doc: RichTextDoc; textLength: number }
-  | { ok: false; issues: RichTextIssue[] };
+  { ok: true; doc: RichTextDoc; textLength: number } | { ok: false; issues: RichTextIssue[] };
 
 export interface SanitizeOptions {
   maxBytes?: number;
@@ -177,7 +195,12 @@ export function sanitizeRichText(input: unknown, opts: SanitizeOptions = {}): Sa
   let nodeCount = 0;
   let textLength = 0;
 
-  const visit = (raw: unknown, path: (string | number)[], depth: number, parentType: string | null): RichTextNode | null => {
+  const visit = (
+    raw: unknown,
+    path: (string | number)[],
+    depth: number,
+    parentType: string | null,
+  ): RichTextNode | null => {
     if (issues.length > 20) return null;
     if (depth > maxDepth) {
       issues.push({ path, message: `Nesting deeper than ${maxDepth} levels` });
@@ -194,7 +217,10 @@ export function sanitizeRichText(input: unknown, opts: SanitizeOptions = {}): Sa
     }
     const type = raw['type'];
     if (typeof type !== 'string' || !Object.hasOwn(NODE_SPECS, type)) {
-      issues.push({ path: [...path, 'type'], message: `Unsupported node type ${JSON.stringify(type)}` });
+      issues.push({
+        path: [...path, 'type'],
+        message: `Unsupported node type ${JSON.stringify(type)}`,
+      });
       return null;
     }
     const spec = NODE_SPECS[type] as NodeSpec;
@@ -239,13 +265,20 @@ export function sanitizeRichText(input: unknown, opts: SanitizeOptions = {}): Sa
       node.text = text;
       if (raw['marks'] !== undefined) {
         if (!Array.isArray(raw['marks']) || raw['marks'].length > 10) {
-          issues.push({ path: [...path, 'marks'], message: 'marks must be an array of at most 10' });
+          issues.push({
+            path: [...path, 'marks'],
+            message: 'marks must be an array of at most 10',
+          });
           return null;
         }
         const marks: RichTextMark[] = [];
         const seen = new Set<string>();
         raw['marks'].forEach((m: unknown, i: number) => {
-          if (!isPlainObject(m) || typeof m['type'] !== 'string' || !Object.hasOwn(MARK_SPECS, m['type'])) {
+          if (
+            !isPlainObject(m) ||
+            typeof m['type'] !== 'string' ||
+            !Object.hasOwn(MARK_SPECS, m['type'])
+          ) {
             issues.push({ path: [...path, 'marks', i], message: 'Unsupported mark' });
             return;
           }
@@ -293,10 +326,18 @@ export function sanitizeRichText(input: unknown, opts: SanitizeOptions = {}): Sa
   };
 
   const root = visit(input, [], 0, null);
-  if (issues.length > 0 || !root) return { ok: false, issues: issues.length ? issues : [{ path: [], message: 'Invalid document' }] };
-  if (root.type !== 'doc') return { ok: false, issues: [{ path: ['type'], message: 'Root node must be doc' }] };
+  if (issues.length > 0 || !root)
+    return {
+      ok: false,
+      issues: issues.length ? issues : [{ path: [], message: 'Invalid document' }],
+    };
+  if (root.type !== 'doc')
+    return { ok: false, issues: [{ path: ['type'], message: 'Root node must be doc' }] };
   if (textLength > maxTextLength) {
-    return { ok: false, issues: [{ path: [], message: `Text exceeds ${maxTextLength} characters` }] };
+    return {
+      ok: false,
+      issues: [{ path: [], message: `Text exceeds ${maxTextLength} characters` }],
+    };
   }
   return { ok: true, doc: { ...root, type: 'doc', content: root.content ?? [] }, textLength };
 }
@@ -334,7 +375,10 @@ const BLOCK_TYPES = new Set([
 ]);
 
 /** Extracts readable text (block-separated by newlines) for search and previews. */
-export function richTextToPlainText(doc: RichTextNode | null | undefined, maxLength = Infinity): string {
+export function richTextToPlainText(
+  doc: RichTextNode | null | undefined,
+  maxLength = Infinity,
+): string {
   if (!doc) return '';
   const out: string[] = [];
   let length = 0;
@@ -359,7 +403,11 @@ export function richTextToPlainText(doc: RichTextNode | null | undefined, maxLen
     if (BLOCK_TYPES.has(node.type)) out.push('\n');
   };
   walk(doc);
-  const text = out.join('').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const text = out
+    .join('')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   return text.length > maxLength ? text.slice(0, maxLength) : text;
 }
 
@@ -434,7 +482,10 @@ export function richTextToHtml(doc: RichTextNode | null | undefined, appBaseUrl 
       case 'paragraph':
         return `<p>${inner}</p>`;
       case 'heading': {
-        const level = typeof node.attrs?.['level'] === 'number' ? Math.min(Math.max(node.attrs['level'], 1), 4) : 2;
+        const level =
+          typeof node.attrs?.['level'] === 'number'
+            ? Math.min(Math.max(node.attrs['level'], 1), 4)
+            : 2;
         return `<h${level}>${inner}</h${level}>`;
       }
       case 'bulletList':

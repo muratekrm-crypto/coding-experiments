@@ -6,7 +6,11 @@ import {
   SPACE_ROLES,
   VISIBILITIES,
 } from '../constants.js';
-import { databaseFilterSchema, databaseSortSchema, databaseViewConfigSchema } from '../domain/database.js';
+import {
+  databaseFilterSchema,
+  databaseSortSchema,
+  databaseViewConfigSchema,
+} from '../domain/database.js';
 import {
   displayText,
   iconSchema,
@@ -21,7 +25,10 @@ import {
 } from './common.js';
 
 export const coverSchema = z.discriminatedUnion('type', [
-  z.strictObject({ type: z.literal('gradient'), value: z.enum(['aurora', 'sunset', 'ocean', 'forest', 'dusk', 'mono']) }),
+  z.strictObject({
+    type: z.literal('gradient'),
+    value: z.enum(['aurora', 'sunset', 'ocean', 'forest', 'dusk', 'mono']),
+  }),
   z.strictObject({ type: z.literal('color'), value: z.string().regex(/^#[0-9a-fA-F]{6}$/) }),
   z.strictObject({ type: z.literal('attachment'), attachmentId: z.uuid() }),
 ]);
@@ -94,7 +101,9 @@ export const favoriteSchemaInput = z
     viewId: idSchema.optional(),
     channelId: idSchema.optional(),
   })
-  .refine((v) => Object.values(v).filter(Boolean).length === 1, { message: 'Specify exactly one target' });
+  .refine((v) => Object.values(v).filter(Boolean).length === 1, {
+    message: 'Specify exactly one target',
+  });
 
 // Databases ------------------------------------------------------------------
 
@@ -215,7 +224,9 @@ export const documentDetailSchema = documentSummarySchema.extend({
   createdAt: isoDateTime,
   version: z.number().int(),
   isFavorite: z.boolean(),
-  breadcrumbs: z.array(z.object({ id: z.string(), title: z.string(), icon: z.string().nullable() })),
+  breadcrumbs: z.array(
+    z.object({ id: z.string(), title: z.string(), icon: z.string().nullable() }),
+  ),
   viewerPermissions: z.object({ update: z.boolean(), delete: z.boolean(), comment: z.boolean() }),
 });
 export type DocumentDetail = z.infer<typeof documentDetailSchema>;

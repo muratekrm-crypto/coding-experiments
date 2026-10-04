@@ -37,7 +37,10 @@ export const magicLinkConsumeSchema = z.strictObject({
 });
 
 export const forgotPasswordSchema = z.strictObject({ email: emailSchema });
-export const resetPasswordSchema = z.strictObject({ token: opaqueTokenSchema, password: passwordSchema });
+export const resetPasswordSchema = z.strictObject({
+  token: opaqueTokenSchema,
+  password: passwordSchema,
+});
 
 export const changePasswordSchema = z.strictObject({
   currentPassword: z.string().min(1).max(256),

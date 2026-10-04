@@ -23,7 +23,8 @@ export const displayText = (max: number, min = 1) =>
         .string()
         .min(min)
         .max(max)
-        .refine((v) => !/[\u0000-\u001f\u007f‪-‮⁦-⁩]/.test(v), {
+        // eslint-disable-next-line no-control-regex -- rejecting control and bidi characters is the point
+        .refine((v) => !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(v), {
           message: 'Contains unsupported control characters',
         }),
     );
@@ -37,9 +38,13 @@ export const plainTextSchema = (max: number) =>
     .string()
     .max(max)
     .transform((v) => v.normalize('NFC'))
-    .refine((v) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/.test(v), {
-      message: 'Contains unsupported control characters',
-    });
+    .refine(
+      // eslint-disable-next-line no-control-regex -- rejecting control and bidi characters is the point
+      (v) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(v),
+      {
+        message: 'Contains unsupported control characters',
+      },
+    );
 
 export const emailSchema = z
   .string()
@@ -50,20 +55,18 @@ export const emailSchema = z
 
 export const passwordSchema = z
   .string()
-  .min(LIMITS.passwordMin, { message: `Password must be at least ${LIMITS.passwordMin} characters` })
+  .min(LIMITS.passwordMin, {
+    message: `Password must be at least ${LIMITS.passwordMin} characters`,
+  })
   .max(LIMITS.passwordMax);
 
-export const slugSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .refine(isValidSlug, { message: 'Use 1-48 lowercase letters, digits or single hyphens; some words are reserved' });
+export const slugSchema = z.string().trim().toLowerCase().refine(isValidSlug, {
+  message: 'Use 1-48 lowercase letters, digits or single hyphens; some words are reserved',
+});
 
-export const teamKeySchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .refine(isValidTeamKey, { message: 'Team keys are 2-7 characters: a letter followed by letters or digits' });
+export const teamKeySchema = z.string().trim().toUpperCase().refine(isValidTeamKey, {
+  message: 'Team keys are 2-7 characters: a letter followed by letters or digits',
+});
 
 export const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a #RRGGBB color');
 
@@ -71,13 +74,26 @@ export const colorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Expected a #RR
 export const iconSchema = z
   .string()
   .max(64)
-  .refine((v) => /^(lucide:[a-z0-9-]{1,48}|\p{Extended_Pictographic}[\p{Extended_Pictographic}\p{Emoji_Component}‍️]{0,15})$/u.test(v), {
-    message: 'Expected an emoji or lucide:<icon-name>',
-  });
+  .refine(
+    (v) =>
+      /^(lucide:[a-z0-9-]{1,48}|\p{Extended_Pictographic}(?:[\p{Extended_Pictographic}\p{Emoji_Component}]|\u200D|\uFE0F){0,15})$/u.test(
+        v,
+      ),
+    {
+      message: 'Expected an emoji or lucide:<icon-name>',
+    },
+  );
 
-export const dateOnlySchema = z.string().refine(isDateOnly, { message: 'Expected a date as YYYY-MM-DD' });
-export const timeZoneSchema = z.string().refine(isValidTimeZone, { message: 'Unknown IANA time zone' });
-export const orderKeySchema = z.string().max(256).refine(isValidOrderKey, { message: 'Invalid order key' });
+export const dateOnlySchema = z
+  .string()
+  .refine(isDateOnly, { message: 'Expected a date as YYYY-MM-DD' });
+export const timeZoneSchema = z
+  .string()
+  .refine(isValidTimeZone, { message: 'Unknown IANA time zone' });
+export const orderKeySchema = z
+  .string()
+  .max(256)
+  .refine(isValidOrderKey, { message: 'Invalid order key' });
 
 /** Rich text input: ProseMirror JSON, sanitized and size-limited. */
 export const richTextSchema = z.unknown().transform((value, ctx): RichTextDoc => {
@@ -100,7 +116,9 @@ export const queryBoolean = z
 export const queryList = <T extends z.ZodType>(item: T, max = 100) =>
   z
     .union([z.string(), z.array(z.string())])
-    .transform((v) => (Array.isArray(v) ? v : v.split(',')).map((s) => s.trim()).filter((s) => s.length > 0))
+    .transform((v) =>
+      (Array.isArray(v) ? v : v.split(',')).map((s) => s.trim()).filter((s) => s.length > 0),
+    )
     // Items receive strings from the query string; coercing schemas accept `unknown` input.
     .pipe(z.array(item).max(max) as unknown as z.ZodType<z.output<T>[], string[]>);
 

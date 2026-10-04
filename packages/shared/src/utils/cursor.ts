@@ -69,7 +69,8 @@ export function decodeCursor(cursor: string, arity: number): CursorValue[] {
     if (!(v === null || t === 'string' || t === 'number' || t === 'boolean')) {
       throw new CursorError('invalid cursor value');
     }
-    if (t === 'number' && !Number.isFinite(v as number)) throw new CursorError('invalid cursor value');
+    if (t === 'number' && !Number.isFinite(v as number))
+      throw new CursorError('invalid cursor value');
   }
   return values as CursorValue[];
 }

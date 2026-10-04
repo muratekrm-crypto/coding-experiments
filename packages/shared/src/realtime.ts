@@ -17,7 +17,15 @@ import { z } from 'zod';
  * must allow `read`. Authorization is re-evaluated when memberships change.
  */
 
-export const TOPIC_KINDS = ['org', 'team', 'project', 'issue', 'channel', 'document', 'user'] as const;
+export const TOPIC_KINDS = [
+  'org',
+  'team',
+  'project',
+  'issue',
+  'channel',
+  'document',
+  'user',
+] as const;
 export type TopicKind = (typeof TOPIC_KINDS)[number];
 
 const UUID_RE = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -40,7 +48,10 @@ export function topic(kind: TopicKind, id: string): string {
 }
 
 const requestId = z.string().max(64).optional();
-const base64 = z.string().max(2_000_000).regex(/^[A-Za-z0-9+/]*={0,2}$/);
+const base64 = z
+  .string()
+  .max(2_000_000)
+  .regex(/^[A-Za-z0-9+/]*={0,2}$/);
 
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('subscribe'), id: requestId, topic: z.string().max(64) }),
@@ -63,11 +74,22 @@ export interface RealtimeEvent {
 }
 
 export type ServerMessage =
-  | { type: 'hello'; connectionId: string; userId: string; orgId: string; heartbeatIntervalMs: number }
+  | {
+      type: 'hello';
+      connectionId: string;
+      userId: string;
+      orgId: string;
+      heartbeatIntervalMs: number;
+    }
   | { type: 'ack'; id?: string; topic?: string }
   | { type: 'error'; id?: string; code: string; message: string }
   | { type: 'event'; topic: string; event: RealtimeEvent }
-  | { type: 'presence'; orgId: string; online: string[]; changed?: { userId: string; status: 'online' | 'away' | 'offline' } }
+  | {
+      type: 'presence';
+      orgId: string;
+      online: string[];
+      changed?: { userId: string; status: 'online' | 'away' | 'offline' };
+    }
   | { type: 'typing'; channelId: string; threadId?: string; userId: string; expiresInMs: number }
   | { type: 'pong'; id?: string; serverTime: string }
   | { type: 'doc.sync'; documentId: string; data: string }
