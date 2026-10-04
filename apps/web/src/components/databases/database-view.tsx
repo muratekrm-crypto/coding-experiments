@@ -18,6 +18,7 @@ import {
 import type { DocumentDetail } from '@/lib/api/docs';
 import { useAuth } from '@/lib/auth/auth-provider';
 import { useT } from '@/lib/i18n/provider';
+import { ArchivedRowsButton } from './archived-rows';
 import { BoardView } from './board-view';
 import { nextOptionColor } from './cells';
 import {
@@ -256,6 +257,7 @@ function DatabaseInner({
                 />
               </div>
             ) : null}
+            <ArchivedRowsButton databaseId={db.id} canEdit={canEdit} />
             {canEdit ? (
               <Button
                 size="sm"

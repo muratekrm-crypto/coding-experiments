@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { orgRoutes, orgUrl } from '@nexus/shared';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Badge, Checkbox, EmptyState, Skeleton } from '@/components/ui/misc';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
@@ -90,14 +91,24 @@ export function DocsHome() {
 
 function SpaceCard({ space }: { space: Space }) {
   const { t } = useI18n();
-  const { org } = useOrg();
+  const { org, can } = useOrg();
   const action = useSpaceAction(space.id);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const run = (a: 'join' | 'leave') =>
     action.mutate(a, {
-      onSuccess: () => toast.success(t(a === 'join' ? 'docs.spaces.joined' : 'docs.spaces.left')),
+      onSuccess: () => {
+        if (a === 'leave') setConfirmLeave(false);
+        toast.success(t(a === 'join' ? 'docs.spaces.joined' : 'docs.spaces.left'));
+      },
       onError: (err) =>
         toast.error(err instanceof ApiError ? err.message : t('common.unknownError')),
     });
+  // Would the user still see the space without its membership (public space, org admin)?
+  const keepsAccess = can('read', {
+    kind: 'space',
+    space: { visibility: space.visibility, spaceRole: null, archived: !!space.archivedAt },
+    isCreator: false,
+  });
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
       <div className="flex items-start gap-2">
@@ -141,13 +152,23 @@ function SpaceCard({ space }: { space: Space }) {
               size="sm"
               variant="ghost"
               loading={action.isPending}
-              onClick={() => run('leave')}
+              onClick={() => setConfirmLeave(true)}
             >
               {t('docs.spaces.leave')}
             </Button>
           ) : null}
         </span>
       </div>
+      <ConfirmDialog
+        open={confirmLeave}
+        onOpenChange={setConfirmLeave}
+        title={t('docs.spaces.leaveTitle', { name: space.name })}
+        body={keepsAccess ? t('docs.spaces.leaveBody') : t('docs.spaces.leaveBodyPrivate')}
+        confirmLabel={t('docs.spaces.leaveConfirm')}
+        destructive={false}
+        pending={action.isPending}
+        onConfirm={() => run('leave')}
+      />
     </li>
   );
 }

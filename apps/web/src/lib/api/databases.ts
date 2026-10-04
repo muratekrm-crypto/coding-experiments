@@ -48,6 +48,9 @@ export const databaseKeys = {
     [...databaseKeys.data(orgId, databaseId), 'group', params, String(key)] as const,
   row: (orgId: string, databaseId: string, rowId: string) =>
     [...databaseKeys.data(orgId, databaseId), 'row', rowId] as const,
+  /** Archived rows (not under 'rows': new rows are never appended to this list). */
+  archived: (orgId: string, databaseId: string) =>
+    [...databaseKeys.data(orgId, databaseId), 'archived'] as const,
 };
 
 const base = (orgId: string, databaseId: string, ...rest: string[]) =>
@@ -119,6 +122,24 @@ export function useGroupRows(
           limit: BOARD_PAGE_SIZE * 2,
           cursor: pageParam ?? undefined,
         },
+        signal,
+      ),
+    getNextPageParam: (last) => last.pageInfo.nextCursor,
+  });
+}
+
+/** Archived rows of a database (GET …/rows?archived=true), fetched fresh whenever shown. */
+export function useArchivedRows(databaseId: string, enabled: boolean) {
+  const orgId = useOrgId();
+  return useInfiniteQuery({
+    queryKey: databaseKeys.archived(orgId, databaseId),
+    enabled,
+    staleTime: 0,
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      http.get<RowsPage>(
+        base(orgId, databaseId, 'rows'),
+        { archived: 'true', limit: ROWS_PAGE_SIZE, cursor: pageParam ?? undefined },
         signal,
       ),
     getNextPageParam: (last) => last.pageInfo.nextCursor,
@@ -328,9 +349,32 @@ export function useRowMutations(databaseId: string) {
     onError: (_e, _v, context) => {
       if (context) restoreRowCaches(qc, context.snapshot);
     },
+    // An archived row may show up in the archived-rows list.
+    onSuccess: (_r, { action }) => {
+      if (action === 'archive')
+        void qc.invalidateQueries({ queryKey: databaseKeys.archived(orgId, databaseId) });
+    },
   });
 
-  return { create, update, remove };
+  /** Restore an archived row: it leaves the archived list at once; views refetch to place it. */
+  const restore = useMutation({
+    mutationFn: (rowId: string) =>
+      http
+        .post<{ data: DatabaseRow }>(base(orgId, databaseId, 'rows', rowId, 'restore'))
+        .then((r) => r.data),
+    onMutate: async (rowId) => {
+      await qc.cancelQueries({ queryKey: databaseKeys.archived(orgId, databaseId) });
+      const snapshot = snapshotRowCaches(qc, orgId, databaseId);
+      removeRowFromCaches(qc, orgId, databaseId, rowId);
+      return { snapshot };
+    },
+    onError: (_e, _v, context) => {
+      if (context) restoreRowCaches(qc, context.snapshot);
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: databaseKeys.data(orgId, databaseId) }),
+  });
+
+  return { create, update, remove, restore };
 }
 
 export function useSchemaMutations(docId: string, databaseId: string) {
@@ -581,6 +625,7 @@ export function applyDatabaseEvent(
     case 'database.row.archived': {
       const row = data.row as DatabaseRow | undefined;
       if (row) removeRowFromCaches(qc, orgId, databaseId, row.id);
+      void qc.invalidateQueries({ queryKey: databaseKeys.archived(orgId, databaseId) });
       break;
     }
     case 'database.row.created':
