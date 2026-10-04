@@ -3,7 +3,7 @@
 // shield, two yokes that follow the elevator/aileron, seats, compass, throttle/mixture knobs.
 import * as THREE from 'three';
 import { CockpitBuilder, DisplayCanvas, facePlane, displayMesh, slab, partMesh, setInteriorAmbient } from './common.js';
-import { strut, box, ellipsoid } from '../geom.js';
+import { strut, box, ellipsoid, loftGeometry } from '../geom.js';
 import { instrumentData, asi, attitude, altimeter, turnCoordinator, headingInd, vsi, tach, miniGauge, radioStack, txt } from './instruments.js';
 
 const PANEL = { z: 1.8, x0: -0.52, x1: 0.52, y0: 1.0, y1: 1.43 };
@@ -52,6 +52,16 @@ export function buildC172Cockpit(model, { renderer } = {}) {
     cb.cutWindow(shell, W.rear[side], 8, '#2a2826');
   }
   cb.cutWindow(shell, W.top, 8);
+
+  // ---- firewall: closes the view into the cowl volume through the low windshield corners
+  const fwSection = (z, o) => {
+    cab.fuseSection(z, o);
+    o.hTop -= 0.035;
+    o.hBot -= 0.035;
+    o.w -= 0.035;
+    return o;
+  };
+  cb.add(loftGeometry({ zs: [1.47, 1.5], section: fwSection, radial: 40, flip: true, capStart: true }), S.glare);
 
   // ---- panel, glareshield, sub-panel, floor
   const pw = PANEL.x1 - PANEL.x0;

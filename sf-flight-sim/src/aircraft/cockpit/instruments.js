@@ -636,24 +636,80 @@ export function eicas(g, x, y, w, h, d) {
   txt(g, 'TAT +15c', x + 8, y + 14, 12, '#fff', 'left');
 }
 
-/** Mode control panel (glareshield). */
+/** Mode control panel (glareshield): a wide, short strip (aspect ~ 12:1). */
 export function mcp(g, x, y, w, h, d) {
-  g.fillStyle = '#5a5f66';
+  g.fillStyle = '#596068';
   g.fillRect(x, y, w, h);
-  const win = (fx, label, val) => {
+  g.fillStyle = 'rgba(255,255,255,0.08)';
+  g.fillRect(x, y, w, h * 0.06);
+  const win = (fx, label, val, ww = 0.075) => {
     const wx = x + w * fx;
     g.fillStyle = '#0a0b0c';
-    g.fillRect(wx - w * 0.045, y + h * 0.3, w * 0.09, h * 0.42);
-    txt(g, val, wx, y + h * 0.52, h * 0.3, '#ffcf6a', 'center', 'middle', 'Courier New, monospace');
-    txt(g, label, wx, y + h * 0.16, h * 0.15, '#e8e8e8');
+    g.fillRect(wx - w * ww / 2, y + h * 0.34, w * ww, h * 0.36);
+    txt(g, val, wx, y + h * 0.53, h * 0.3, '#ffcf6a', 'center', 'middle', 'Courier New, monospace');
+    txt(g, label, wx, y + h * 0.18, h * 0.15, '#eef0f2');
   };
-  win(0.2, 'IAS/MACH', String(Math.round(d.ias / 5) * 5 || 250));
-  win(0.42, 'HEADING', String(Math.round(d.heading)).padStart(3, '0'));
-  win(0.64, 'ALTITUDE', String(Math.max(0, Math.round(d.alt / 100) * 100 + 1000)));
-  win(0.84, 'VERT SPEED', String(Math.round(d.vs / 100) * 100));
-  for (let i = 0; i < 12; i++) {
+  win(0.08, 'COURSE', String(Math.round(d.heading / 10) * 10 % 360).padStart(3, '0'), 0.05);
+  win(0.25, 'IAS/MACH', String(Math.round(d.ias / 5) * 5 || 250));
+  win(0.45, 'HEADING', String(Math.round(d.heading)).padStart(3, '0'), 0.055);
+  win(0.63, 'ALTITUDE', String(Math.max(0, Math.round(d.alt / 100) * 100 + 1000)), 0.085);
+  win(0.79, 'VERT SPEED', String(Math.round(d.vs / 100) * 100));
+  win(0.93, 'COURSE', String(Math.round(d.heading / 10) * 10 % 360).padStart(3, '0'), 0.05);
+  // mode buttons (some lit)
+  const btn = ['N1', 'SPD', 'LVL CHG', 'HDG SEL', 'LNAV', 'VNAV', 'APP', 'ALT HLD', 'V/S', 'CMD A', 'CWS A'];
+  btn.forEach((b, i) => {
+    const bx = x + w * (0.14 + i * 0.073);
     g.fillStyle = '#2b2e33';
-    g.fillRect(x + w * (0.05 + i * 0.075), y + h * 0.78, w * 0.05, h * 0.15);
+    g.fillRect(bx, y + h * 0.78, w * 0.055, h * 0.16);
+    if (i === 3 || (i === 7 && Math.abs(d.vs) < 300)) {
+      g.fillStyle = '#7cff9a';
+      g.fillRect(bx + w * 0.005, y + h * 0.8, w * 0.045, h * 0.03);
+    }
+  });
+}
+
+/** EFIS control panel (one per pilot, on the glareshield). */
+export function efisPanel(g, x, y, w, h) {
+  g.fillStyle = '#596068';
+  g.fillRect(x, y, w, h);
+  for (let i = 0; i < 4; i++) {
+    const cx = x + w * (0.15 + i * 0.23);
+    g.fillStyle = '#16181a';
+    g.beginPath();
+    g.arc(cx, y + h * 0.55, h * 0.22, 0, TAU);
+    g.fill();
+    g.fillStyle = '#ddd';
+    g.fillRect(cx - 1, y + h * 0.36, 2, h * 0.14);
+  }
+  txt(g, 'MINS', x + w * 0.15, y + h * 0.15, h * 0.13, '#eef0f2');
+  txt(g, 'MODE', x + w * 0.38, y + h * 0.15, h * 0.13, '#eef0f2');
+  txt(g, 'RANGE', x + w * 0.61, y + h * 0.15, h * 0.13, '#eef0f2');
+  txt(g, 'BARO', x + w * 0.84, y + h * 0.15, h * 0.13, '#eef0f2');
+}
+
+/** FMC control display unit: screen + key grid. */
+export function cdu(g, x, y, w, h, d) {
+  g.fillStyle = '#3b4046';
+  g.fillRect(x, y, w, h);
+  const sx = x + w * 0.12;
+  const sw = w * 0.76;
+  const sh = h * 0.42;
+  g.fillStyle = '#050608';
+  g.fillRect(sx, y + h * 0.05, sw, sh);
+  const line = (i, l, r, c = '#e8e8e8') => {
+    txt(g, l, sx + 4, y + h * 0.09 + i * sh * 0.13, sh * 0.1, c, 'left');
+    if (r) txt(g, r, sx + sw - 4, y + h * 0.09 + i * sh * 0.13, sh * 0.1, c, 'right');
+  };
+  line(0, '     POS INIT', '1/3');
+  line(1, 'REF AIRPORT', 'KSFO', '#5ad5ff');
+  line(2, 'GPS POS', '', '#e8e8e8');
+  line(3, `N37${(37.6 + (-d.z || 0) / 111000).toFixed(2).slice(2)}`, 'W122', '#e8e8e8');
+  line(5, 'SET IRS POS', `${String(Math.round(d.heading)).padStart(3, '0')}`, '#e8e8e8');
+  line(6, '<INDEX', 'ROUTE>', '#e8e8e8');
+  // key grid
+  g.fillStyle = '#1b1d20';
+  for (let j = 0; j < 6; j++) {
+    for (let i = 0; i < 6; i++) g.fillRect(x + w * (0.08 + i * 0.145), y + h * (0.52 + j * 0.077), w * 0.11, h * 0.055);
   }
 }
 

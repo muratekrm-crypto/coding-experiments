@@ -28,7 +28,7 @@ export const DESIGN = {
     { x: 2.86, y: 0, z: 19.8, role: 'mainR' },
   ],
   wheelR: { nose: 0.343, main: 0.565 },
-  eye: [-0.53, 4.62, 2.95],
+  eye: [-0.55, 4.68, 2.9],
   engineX: 4.9,
   engineY: 1.3,
 };
@@ -573,7 +573,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
     info: {
       cockpitEye: fit.toBody(DESIGN.eye),
       cockpitFov: 64,
-      cockpitPitch: -12 * DEG,
+      cockpitPitch: -14 * DEG,
       chase: { distance: 58, height: 11 },
       radius: 21,
       length: DESIGN.length,

@@ -76,6 +76,12 @@ export function stationTable(keys) {
  * π = top, 3π/2 = left side. Section: { cy, hTop, hBot, w, n, nBot?, wTop?, wBot?, cx? }.
  */
 export function sectionPoint(sec, theta, out) {
+  if (sec.point) return sec.point(sec, theta, out); // custom cross-section (e.g. the Hornet's body)
+  return superellipsePoint(sec, theta, out);
+}
+
+/** The plain super-elliptic section point (see sectionPoint). */
+export function superellipsePoint(sec, theta, out) {
   const s = Math.sin(theta);
   const c = -Math.cos(theta); // +1 top, -1 bottom
   const top = c >= 0;
@@ -251,8 +257,9 @@ export function loftMapper(zs, section, theta = [0, TAU]) {
     /** theta on the top half at lateral x. */
     thetaAtXTop(z, x) {
       section(z, sec);
-      let lo = Math.PI / 2;
-      let hi = (3 * Math.PI) / 2;
+      // x decreases monotonically over the top half (custom sections say where that half starts)
+      let lo = sec.topStart ?? Math.PI / 2;
+      let hi = 2 * Math.PI - lo;
       for (let k = 0; k < 30; k++) {
         const m = (lo + hi) / 2;
         sectionPoint(sec, m, p);
@@ -266,7 +273,7 @@ export function loftMapper(zs, section, theta = [0, TAU]) {
       section(z, sec);
       // right half bottom: theta in [0, π/2], x increases from 0 to w
       let lo = 0;
-      let hi = Math.PI / 2;
+      let hi = sec.botEnd ?? Math.PI / 2;
       const ax = Math.abs(x);
       for (let k = 0; k < 30; k++) {
         const m = (lo + hi) / 2;

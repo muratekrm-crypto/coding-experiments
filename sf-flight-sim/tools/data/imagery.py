@@ -12,7 +12,7 @@ Pipeline
     removes clouds, Karl the Fog, sun glint, boats and cloud shadows while averaging down noise.
  3. Exact reprojection onto the local grid (common.Grid; local -> lat/lon -> UTM, cubic spline).
  4. Colour grade for a plane-window look (gentle dehaze, sRGB tone curve with a soft shoulder,
-    mild contrast/saturation), JPEG q~86.
+    mild contrast/saturation), JPEG q90 4:4:4.
 
 Outputs: public/data/imagery-base.jpg (WORLD @ 20 m), imagery-hi.jpg (HI @ 10 m), imagery.json.
 """
@@ -287,8 +287,9 @@ GRADE = dict(
     shoulder=0.78,                 # start of the soft highlight roll-off (linear)
     contrast=0.12,                 # S-curve amount around mid-grey (display space)
     saturation=1.15,
-    knee=0.92,                     # display-space highlight roll-off start (max channel) ...
-    ceiling=0.985,                 # ... and its asymptote (~251/255): no clipped highlights
+    knee=0.88,                     # display-space highlight roll-off start (max channel) ...
+    ceiling=0.96,                  # ... and its asymptote (~245/255): no clipped highlights, and
+                                   # headroom for JPEG ringing (q90 overshoots bright edges by ~10)
     golden=0.07,                   # warm/yellow shift of dry grass (landcover grass, not trees/built)
     grass_sat=0.84,                # saturation multiplier on dry grass (avoid rusty orange hills)
     water_wb=(0.93, 0.985, 1.10),  # water tint: slightly bluer (the Bay reads too cyan-green otherwise)
@@ -362,7 +363,9 @@ def grade(lin, lc=None, g=GRADE):
 
 
 def save_jpeg(path, img, q=86):
-    atomic_save(path, lambda p: Image.fromarray(img).save(p, quality=q, optimize=True, progressive=True, subsampling=2))
+    # 4:4:4 (no chroma subsampling): crisper roof / road colour edges at 10-20 m per pixel, and the
+    # per-channel overshoot of subsampled chroma would clip bright roofs back to 255
+    atomic_save(path, lambda p: Image.fromarray(img).save(p, quality=q, optimize=True, progressive=True, subsampling=0))
 
 
 def linear_products(window_dates, rebuild=False):

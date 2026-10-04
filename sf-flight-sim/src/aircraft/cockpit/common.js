@@ -12,8 +12,9 @@ import { loftGeometry, cleanAttrs, swatchUV } from '../geom.js';
 
 export class CockpitBuilder {
   /** @param {{size?:number}} o atlas size (px) */
-  constructor({ size = 1024 } = {}) {
+  constructor({ size = 1024, regionTop = size / 2 } = {}) {
     this.atlas = new Atlas(size, size, { ormScale: 0.0625 });
+    this._shelf = { x: 0, y: regionTop, h: 0 };
     this.px = size / 1024; // stroke widths are authored for a 1024 atlas
     this.atlas.swatchArea(0, size - 256, size, 256, 16);
     this.geoms = [];
@@ -22,6 +23,48 @@ export class CockpitBuilder {
 
   swatch(name, color) {
     return this.atlas.swatch(name, color, 0.8, 0);
+  }
+
+  /**
+   * Allocates a free atlas region (shelf packing below the shell area, above the swatches) for a
+   * painted detail panel. Returns an atlas Rect (UV + pixel coordinates).
+   */
+  region(pw, ph) {
+    const a = this.atlas;
+    const k = this.px;
+    pw = Math.round(pw * k);
+    ph = Math.round(ph * k);
+    const sh = this._shelf;
+    if (sh.x + pw > a.W) {
+      sh.x = 0;
+      sh.y += sh.h + 2;
+      sh.h = 0;
+    }
+    if (sh.y + ph > a.H - 256) throw new Error('CockpitBuilder.region: atlas full'); // swatches below
+    const r = a.rect(sh.x, sh.y, pw, ph);
+    sh.x += pw + 2;
+    sh.h = Math.max(sh.h, ph);
+    return r;
+  }
+
+  /** A painted panel: allocates a region, paints it with painter(g, rect) and returns the rect. */
+  paintRegion(pw, ph, painter) {
+    const r = this.region(pw, ph);
+    if (this.atlas.enabled) {
+      const g = this.atlas.c;
+      g.save();
+      g.beginPath();
+      g.rect(r.px, r.py, r.pw, r.ph);
+      g.clip();
+      painter(g, r);
+      g.restore();
+    }
+    return r;
+  }
+
+  /** Adds a flat quad mapped onto an atlas rect (see facePlane for the placement options). */
+  face(c, w, h, rect, opts) {
+    return this.add(facePlane(c, w, h, rect, opts));
   }
 
   add(g, sw) {
@@ -123,7 +166,9 @@ export class DisplayCanvas {
     this.acc += dt;
     if (!force && this.acc < this.period) return;
     this.acc = 0;
-    this.painter(this.g, this.W, this.H);
+    // `full` asks staggered painters to draw everything (first frame / forced refresh)
+    this.painter(this.g, this.W, this.H, force || !this.painted);
+    this.painted = true;
     this.texture.needsUpdate = true;
   }
 
@@ -185,4 +230,101 @@ export function partMesh(geoms, material, pivot, name) {
   mesh.name = name;
   mesh.frustumCulled = false;
   return mesh;
+}
+
+// ------------------------------------------------------------------------------ panel painting
+/** Small deterministic PRNG for repeatable panel layouts. */
+export function rng(seed = 1) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Busy avionics panel: a base colour with bevelled sub-panels, rotary knobs, toggle switches,
+ * push buttons / annunciators, white legends and corner screws (pure 2D, cheap detail).
+ * opts: { base, sub, rows, cols, seed, legend, annunciators, knobs }
+ */
+export function paintSwitchPanel(g, r, { base = '#3b4046', sub = '#33383d', rows = 3, cols = 6, seed = 1, legend = '#e9ecef', annunciators = 0.2, knobs = 0.35, lit = 0 } = {}) {
+  const R = rng(seed);
+  g.fillStyle = base;
+  g.fillRect(r.px, r.py, r.pw, r.ph);
+  const cw = r.pw / cols;
+  const ch = r.ph / rows;
+  const u = Math.min(cw, ch);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const x = r.px + i * cw;
+      const y = r.py + j * ch;
+      // sub-panel with a light top-left bevel and dark bottom-right edge
+      g.fillStyle = sub;
+      g.fillRect(x + 2, y + 2, cw - 4, ch - 4);
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      g.fillRect(x + 2, y + 2, cw - 4, 2);
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.fillRect(x + 2, y + ch - 4, cw - 4, 2);
+      // legend bar
+      g.fillStyle = legend;
+      g.globalAlpha = 0.75;
+      g.fillRect(x + cw * 0.2, y + ch * 0.12, cw * (0.25 + R() * 0.4), Math.max(1.5, u * 0.05));
+      g.globalAlpha = 1;
+      const cx = x + cw / 2;
+      const cy = y + ch * 0.58;
+      const kind = R();
+      if (kind < knobs) {
+        // rotary knob with a pointer + tick ring
+        const rr = u * 0.2;
+        g.fillStyle = '#121315';
+        g.beginPath();
+        g.arc(cx, cy, rr, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.55)';
+        g.lineWidth = Math.max(1, u * 0.025);
+        g.beginPath();
+        const a = R() * Math.PI * 2;
+        g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+        g.stroke();
+        for (let t = 0; t < 7; t++) {
+          const b = -Math.PI * 1.2 + t * 0.4;
+          g.beginPath();
+          g.moveTo(cx + Math.cos(b) * rr * 1.25, cy + Math.sin(b) * rr * 1.25);
+          g.lineTo(cx + Math.cos(b) * rr * 1.45, cy + Math.sin(b) * rr * 1.45);
+          g.stroke();
+        }
+      } else if (kind < knobs + annunciators) {
+        // annunciator / push button (some lit)
+        const on = R() < 0.25 + lit;
+        g.fillStyle = on ? ['#3dd17a', '#f2b33d', '#6ec6ff', '#f2f2f2'][Math.floor(R() * 4)] : '#1b1d20';
+        g.fillRect(cx - u * 0.28, cy - u * 0.16, u * 0.56, u * 0.32);
+        g.strokeStyle = '#0a0a0b';
+        g.lineWidth = 1;
+        g.strokeRect(cx - u * 0.28, cy - u * 0.16, u * 0.56, u * 0.32);
+      } else {
+        // toggle switches (1–3)
+        const n = 1 + Math.floor(R() * 3);
+        for (let k = 0; k < n; k++) {
+          const sx = cx + (k - (n - 1) / 2) * u * 0.32;
+          g.fillStyle = '#16181a';
+          g.beginPath();
+          g.arc(sx, cy, u * 0.09, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = '#c9cdd2';
+          const up = R() < 0.5 ? -1 : 1;
+          g.fillRect(sx - u * 0.025, cy + (up < 0 ? -u * 0.2 : 0), u * 0.05, u * 0.2);
+        }
+      }
+    }
+  }
+  // corner screws
+  g.fillStyle = 'rgba(0,0,0,0.5)';
+  for (const [fx, fy] of [[0.01, 0.02], [0.99, 0.02], [0.01, 0.98], [0.99, 0.98]]) {
+    g.beginPath();
+    g.arc(r.px + r.pw * fx, r.py + r.ph * fy, Math.max(1.5, u * 0.04), 0, Math.PI * 2);
+    g.fill();
+  }
 }

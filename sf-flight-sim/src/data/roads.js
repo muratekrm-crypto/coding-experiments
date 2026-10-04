@@ -1,6 +1,6 @@
 // Road network loader (public/data/roads.bin, built by tools/data/roads.py from Overture Maps).
 //
-// Usage:  const roads = loadRoads(await ctx.data.binary('roads.bin'));   // synchronous decode, ~10 ms
+// Usage:  const roads = loadRoads(await ctx.data.binary('roads.bin'));   // synchronous decode, ~40 ms idle (up to ~0.1 s on a busy core)
 //
 // Content: motorway … tertiary everywhere in WORLD_BOUNDS; residential and main service roads
 // (no driveways / parking aisles) inside San Francisco. Each polyline has uniform attributes

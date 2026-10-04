@@ -63,9 +63,10 @@ Network: HTTPS goes through the agent proxy; `common.ensure_ca_env()` points cur
    keeping shoals and plumes.
 5. Grade for a plane-window look: soft dehaze (toe, so dark water keeps its hue), exposure, warm
    white balance, soft highlight shoulder in linear light plus a hue-preserving display-space
-   roll-off of the brightest channel (knee 0.92 -> ceiling ~251/255: no flat clipped patches
-   downtown or at SFO), mild contrast/saturation; dry grass (land-cover grass) gets a gentle golden
-   shift, water a slightly bluer tint. JPEG q90.
+   roll-off of the brightest channel (knee 0.88 -> ceiling ~245/255: no flat clipped patches
+   downtown or at SFO, and headroom for JPEG ringing so < 0.1 % of downtown pixels reach 254),
+   mild contrast/saturation; dry grass (land-cover grass) gets a gentle golden shift, water a
+   slightly bluer tint. JPEG q90 with 4:4:4 chroma (no subsampling: crisper colour edges).
 
 Alignment: `quicklook.py` measures the best pixel shift between the raw composite's dark water and
 the land-cover coastline in several windows: all 0 px (Alcatraz +-1 px).
