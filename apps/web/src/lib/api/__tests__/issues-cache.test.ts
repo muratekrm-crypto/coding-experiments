@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   applyIssuePatch,
   applyPendingOps,
+  DeletedIssuesStore,
+  deletedIssuesFor,
   findCachedIssue,
   isSafeToRetry,
   issueKeys,
@@ -266,5 +268,31 @@ describe('409 conflicts', () => {
     expect(isSafeToRetry(base, priorityChanged, { priority: 1 })).toBe(false);
     expect(isSafeToRetry(base, priorityChanged, { addLabelIds: [uuid(1)] })).toBe(true);
     expect(isSafeToRetry(base, { ...base, state: DONE }, { stateId: DOING.id })).toBe(false);
+  });
+});
+
+describe('DeletedIssuesStore', () => {
+  it('knows deleted issues by id and identifier (case-insensitive) and notifies once', () => {
+    const store = new DeletedIssuesStore();
+    let calls = 0;
+    const off = store.subscribe(() => (calls += 1));
+    expect(store.has('ENG-1')).toBe(false);
+    store.add({ id: uuid(5), identifier: 'ENG-1' });
+    expect(store.has('eng-1')).toBe(true);
+    expect(store.has(uuid(5).toUpperCase())).toBe(true);
+    expect(store.has(null)).toBe(false);
+    expect(store.snapshot()).toBe(1);
+    store.add({ id: uuid(5), identifier: 'ENG-1' }); // already known: no change, no render
+    expect(calls).toBe(1);
+    off();
+    store.add({ id: uuid(6) });
+    expect(calls).toBe(1);
+    expect(store.snapshot()).toBe(2);
+  });
+
+  it('is one store per QueryClient', () => {
+    const a = new QueryClient();
+    expect(deletedIssuesFor(a)).toBe(deletedIssuesFor(a));
+    expect(deletedIssuesFor(a)).not.toBe(deletedIssuesFor(new QueryClient()));
   });
 });

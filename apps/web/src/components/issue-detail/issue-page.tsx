@@ -21,8 +21,10 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, Skeleton } from '@/components/ui/misc';
 import { ApiError } from '@/lib/api/client';
 import {
+  deletedIssuesFor,
   issueKeys,
   scheduleIssueRefresh,
+  useIsIssueDeleted,
   useIssue,
   useIssueMutations,
   useIssueRealtime,
@@ -48,7 +50,10 @@ export function IssuePage({ identifier }: { identifier: string }) {
   const router = useRouter();
   const { org } = useOrg();
   const { issue, isLoading, error, refetch } = useIssue(identifier);
-  const [deletedId, setDeletedId] = useState<string | null>(null);
+  // Deleted by someone (issue/team room events): the team-room handler may already have removed
+  // the issue from every cache, so the route identifier is checked too when nothing is shown.
+  const shownDeleted = useIsIssueDeleted(issue?.id);
+  const routeDeleted = useIsIssueDeleted(identifier);
   // The issue this user is deleting from its own page: while the request runs and until the
   // navigation lands, show a loading state instead of the (optimistically) missing issue.
   const [leavingId, setLeavingId] = useState<string | null>(null);
@@ -74,11 +79,12 @@ export function IssuePage({ identifier }: { identifier: string }) {
     if (issue) document.title = `${issue.identifier} ${issue.title} · ${org.name}`;
   }, [issue, org.name]);
 
-  const deleted = !!issue && issue.id === deletedId;
+  const deleted = issue ? shownDeleted : routeDeleted;
   let content: ReactNode;
-  if (isLoading) content = <IssueSkeleton label={t('issues.detail.loading')} />;
-  else if (leavingId && (!issue || issue.id === leavingId))
+  // The deleter leaves the page (no "deleted" or "not found" state in between).
+  if (leavingId && (!issue || issue.id === leavingId))
     content = <IssueSkeleton label={t('issues.detail.deleting')} />;
+  else if (isLoading && !deleted) content = <IssueSkeleton label={t('issues.detail.loading')} />;
   else if (!issue || deleted) {
     const notFound =
       deleted ||
@@ -108,15 +114,7 @@ export function IssuePage({ identifier }: { identifier: string }) {
       </div>
     );
   } else {
-    const id = issue.id;
-    content = (
-      <IssueView
-        key={id}
-        issue={issue}
-        routeIdentifier={identifier}
-        onDeleted={() => setDeletedId(id)}
-      />
-    );
+    content = <IssueView key={issue.id} issue={issue} routeIdentifier={identifier} />;
   }
   // The provider wraps every state so its delete confirmation survives the issue disappearing.
   return <IssueActionsProvider deleteHooks={deleteHooks}>{content}</IssueActionsProvider>;
@@ -152,7 +150,7 @@ type IssueRoomData = {
 };
 
 /** Live updates from the issue room: issue fields, moves (new identifier), deletion, files. */
-function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => void) {
+function useIssueRoom(issue: Issue, routeIdentifier: string) {
   const qc = useQueryClient();
   const router = useRouter();
   const { org } = useOrg();
@@ -179,7 +177,7 @@ function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => vo
         return;
       }
       case 'issue.deleted':
-        onDeleted();
+        deletedIssuesFor(qc).add({ id: issue.id, identifier: issue.identifier });
         return;
       case 'attachment.created':
         if (data.attachment && (!data.attachment.target || data.attachment.target.id === issue.id))
@@ -193,15 +191,7 @@ function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => vo
   });
 }
 
-function IssueView({
-  issue,
-  routeIdentifier,
-  onDeleted,
-}: {
-  issue: Issue;
-  routeIdentifier: string;
-  onDeleted: () => void;
-}) {
+function IssueView({ issue, routeIdentifier }: { issue: Issue; routeIdentifier: string }) {
   const t = useT();
   const { org, can } = useOrg();
   const orgId = org.organizationId;
@@ -228,7 +218,7 @@ function IssueView({
   const readOnly = archived || !!team?.archivedAt;
 
   useIssueRealtime([issue.team.id]);
-  useIssueRoom(issue, routeIdentifier, onDeleted);
+  useIssueRoom(issue, routeIdentifier);
 
   const open = (kind: 'status' | 'assignee' | 'priority' | 'labels') => () => {
     controller.openPicker(kind, [issue]);
