@@ -6,7 +6,7 @@ regression tests.
 
 | Review                                    | Focus                                                                               |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Principal engineer](principal-review.md) | Architecture, module boundaries, consistency, maintainability                       |
+| [Principal engineer](principal-engineering-review.md) | Architecture, module boundaries, consistency, maintainability                       |
 | [Database](database-review.md)            | Schema, indexes, query plans, locking, retention, migrations                        |
 | [Security](security-review.md)            | Threat model coverage, authn/authz, tenant isolation, injection, secrets, transport |
 | [QA](qa-review.md)                        | Test strategy and coverage, flakiness, missing scenarios                            |
