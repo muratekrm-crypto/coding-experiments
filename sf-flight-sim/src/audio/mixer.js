@@ -67,18 +67,27 @@ export function safetyCurve(n = 2048) {
 export class AudioEngine {
   /**
    * @param {BaseAudioContext} ac
-   * @param {{volume?: number, random?: () => number}} [opts] random: RNG for every random
-   *   variation (loop offsets, bumps, debris…) — seeded in the offline checks so renders repeat
+   * @param {{volume?: number, random?: () => number, warmup?: boolean}} [opts] random: RNG for
+   *   every random variation (loop offsets, bumps, debris…) — seeded in the offline checks so
+   *   renders repeat; warmup: build the source material and voice graphs a little per frame (live
+   *   contexts) instead of all at once on the first frame / the first switch to each aircraft
    */
-  constructor(ac, { volume = 0.7, random = Math.random } = {}) {
+  constructor(ac, { volume = 0.7, random = Math.random, warmup = false } = {}) {
     this.ac = ac;
     this.random = random;
+    this.warm = warmup ? null : []; // pending warm-up steps (null: not planned yet)
+    this.ready = !warmup; // essentials built: the aircraft voices may run
+    this.pendingJump = false;
+    // voice starts allowed this frame (live: 1 — waking several voices at once costs a few ms;
+    // a voice that has to wait starts one frame later, which is inaudible)
+    this.wakesPerFrame = warmup ? 1 : Infinity;
+    this.wakesLeft = this.wakesPerFrame;
     this.bank = createBank(ac);
     this.counters = { wakes: 0, events: 0 };
     this.time = 0;
     this.lastTouchdownAt = -10;
     this.paused = false;
-    this.pausedFor = 0;
+    this.pausedAt = 0;
     this.prevAb = 0;
     this.type = null;
 
@@ -130,6 +139,19 @@ export class AudioEngine {
     this.bodyBus = this.stems.body.bus;
     /** Current target of the delay lines (s): what an event emitted now takes to be heard. */
     this.delayTarget = 0;
+    /**
+     * Listener parameter write: glides normally; on a camera cut (jumpAt > 0) it holds still while
+     * the cut fade goes down and jumps to the new value at jumpAt, under silence.
+     */
+    this._listen = (param, value, tau, jumpAt) => {
+      if (jumpAt) {
+        const t = ac.currentTime;
+        param.cancelScheduledValues(t);
+        param.setValueAtTime(param.value, t);
+        param.setValueAtTime(value, jumpAt);
+        param.__last = value;
+      } else setSmooth(param, value, ac, tau);
+    };
 
     this.oneShots = new OneShots(this);
     this.engines = {}; // created lazily per type: piston | turbofan | fighter
@@ -151,11 +173,54 @@ export class AudioEngine {
     setSmooth(this.master.gain, this._volGain(v), this.ac, 0.05);
   }
 
+  /**
+   * Warm-up plan: shared noise beds + this aircraft's engine material and voices first (the
+   * "essentials" — the aircraft is silent for the few frames they take), then everything else in
+   * the background, so a later switch to another aircraft or the first warning costs no hitch.
+   */
+  _warmPlan(type) {
+    const b = this.bank;
+    const build = (v) => () => {
+      if (!v.built) {
+        v.build();
+        v.built = true;
+      }
+    };
+    const material = {
+      piston: [() => b.pistonIdle(), () => b.pistonPower(), () => b.wave('prop', 40)],
+      turbofan: [() => b.wave('buzzsaw', 72, 5), () => b.wave('buzzsaw', 72, 6)],
+      fighter: [() => b.wave('buzzsaw', 72, 9), () => b.wave('buzzsaw', 72, 10), () => b.crackle()],
+    };
+    const t0 = material[type] ? type : 'piston';
+    const q = [() => b.white(), () => b.pink(), () => b.brown(), () => b.lfo(), ...material[t0], build(this._engineVoice(t0)), build(this.airframe), build(this.ground), 'ready'];
+    for (const t of Object.keys(material)) if (t !== t0) q.push(...material[t], () => build(this._engineVoice(t))());
+    q.push(() => b.clacker(), () => b.shaker(), () => b.wave('horn', 12), () => b.wave('motor', 24), () => b.wave('prop', 30));
+    for (const v of [this.mechanics, this.alerts, this.radio, ...this.traffic]) q.push(build(v));
+    return q;
+  }
+
+  /** A voice may start now (see wakesPerFrame). */
+  takeWake() {
+    if (this.wakesLeft <= 0) return false;
+    this.wakesLeft--;
+    return true;
+  }
+
+  /** Runs warm-up steps for up to ~budgetMs (at least one). */
+  _warmStep(budgetMs) {
+    const t0 = performance.now();
+    do {
+      const step = this.warm.shift();
+      if (step === 'ready') this.ready = true;
+      else step?.();
+    } while (this.warm.length && performance.now() - t0 < budgetMs);
+  }
+
   /** Smoothly mutes the simulation sounds (UI chimes keep playing). */
   setPaused(p) {
     if (p === this.paused) return;
     this.paused = p;
-    this.pausedFor = 0;
+    this.pausedAt = this.ac.currentTime;
     setSmooth(this.simBus.gain, p ? 0 : 1, this.ac, p ? 0.06 : 0.08);
   }
 
@@ -185,9 +250,18 @@ export class AudioEngine {
    * @param {number} [realDt] wall-clock seconds (for fades/sleeps while paused)
    */
   update(f, view, dt, realDt = dt) {
+    this.wakesLeft = this.wakesPerFrame;
+    if (!this.ready) {
+      this.warm ??= this._warmPlan(f.type);
+      this._warmStep(2.5);
+      if (!this.ready) {
+        this.pendingJump ||= !!view.jump; // a cut requested meanwhile still applies
+        return;
+      }
+    }
     if (this.paused) {
-      this.pausedFor += realDt;
-      if (this.pausedFor > 0.7 && !this._sleptForPause) {
+      // audio clock: the simBus fade-out (tau 0.06 s) is long complete after 0.7 s
+      if (this.ac.currentTime - this.pausedAt > 0.7 && !this._sleptForPause) {
         this.sleepAll();
         this._sleptForPause = true;
       }
@@ -211,31 +285,26 @@ export class AudioEngine {
     // no click, no stale balance; otherwise everything glides.
     const ext = 1 - interior;
     const t = ac.currentTime;
-    const jumpAt = view.jump ? t + 0.072 : 0;
-    if (view.jump) {
+    const jump = view.jump || this.pendingJump;
+    this.pendingJump = false;
+    const jumpAt = jump ? t + 0.072 : 0;
+    if (jump) {
       this.fade.gain.cancelScheduledValues(t);
       this.fade.gain.setTargetAtTime(0, t, 0.008);
       this.fade.gain.setTargetAtTime(1, t + 0.075, 0.04);
     }
-    const L = (param, value, tau) => {
-      if (jumpAt) {
-        param.cancelScheduledValues(t);
-        param.setValueAtTime(param.value, t);
-        param.setValueAtTime(value, jumpAt);
-        param.__last = value;
-      } else setSmooth(param, value, ac, tau);
-    };
-    L(this.interiorLP.frequency, Math.exp(lerp(Math.log(20000), Math.log(mix.lp), interior)), 0.08);
-    L(this.distGain.gain, lerp(distanceGain(view.distance, view.dRef || 15), 1, interior), 0.06);
-    L(this.absorb.frequency, ext > 0.5 ? airAbsorptionHz(view.distance) : 20000, 0.1);
-    L(this.panner.pan, clamp(view.pan * 0.85 * ext, -0.9, 0.9), 0.06);
-    L(this.stems.engine.post.gain, lerp(1, mix.engine, interior), 0.08);
-    L(this.stems.air.post.gain, lerp(0.6, mix.wind, interior), 0.08);
-    L(this.stems.ground.post.gain, lerp(1, mix.ground, interior), 0.08);
+    const L = this._listen;
+    L(this.interiorLP.frequency, Math.exp(lerp(Math.log(20000), Math.log(mix.lp), interior)), 0.08, jumpAt);
+    L(this.distGain.gain, lerp(distanceGain(view.distance, view.dRef || 15), 1, interior), 0.06, jumpAt);
+    L(this.absorb.frequency, ext > 0.5 ? airAbsorptionHz(view.distance) : 20000, 0.1, jumpAt);
+    L(this.panner.pan, clamp(view.pan * 0.85 * ext, -0.9, 0.9), 0.06, jumpAt);
+    L(this.stems.engine.post.gain, lerp(1, mix.engine, interior), 0.08, jumpAt);
+    L(this.stems.air.post.gain, lerp(0.6, mix.wind, interior), 0.08, jumpAt);
+    L(this.stems.ground.post.gain, lerp(1, mix.ground, interior), 0.08, jumpAt);
     setSmooth(this.alertBus.gain, lerp(0.45, 1, interior), ac, 0.1);
     const delay = interior > 0.5 ? 0 : Math.min(MAX_DELAY, travelDelay(view.distance));
     this.delayTarget = delay;
-    for (const d of this.delays) L(d.delayTime, delay, 0.08);
+    for (let i = 0; i < this.delays.length; i++) L(this.delays[i].delayTime, delay, 0.08, jumpAt);
 
     // continuous voices
     const ev = this._engineVoice(f.type);
@@ -254,6 +323,9 @@ export class AudioEngine {
     this.alerts.tick(f, dt);
     this.radio.tick(f, dt);
 
+    // background warm-up (after the essentials): only in frames where no voice had to start
+    if (this.warm.length && this.wakesLeft > 0) this._warmStep(1.2);
+
     // afterburner light-off thump
     if (f.type === 'fighter' && !f.crashed && this.prevAb < 0.05 && f.ab >= 0.05) this.oneShots.abLight(this.extBus, 0.55);
     this.prevAb = f.ab;
@@ -268,6 +340,7 @@ export class AudioEngine {
 
   /** AI traffic voices: targets = [{active, kind, distance, pan, doppler, power, alpha}] (≤ pool size). */
   updateTraffic(targets, dt) {
+    if (!this.ready) return;
     for (let i = 0; i < this.traffic.length; i++) {
       const v = this.traffic[i];
       const t = targets[i];

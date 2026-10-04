@@ -64,7 +64,10 @@ export function createLights(ctx) {
     sun,
     hemi,
     applyQuality,
-    /** Sets colours/intensities from a palette (palette.js). */
+    /**
+     * Sets colours/intensities from a palette (palette.js). Only colours, intensities and the
+     * direction change: the light count, visibility and castShadow stay constant (no recompiles).
+     */
     setPalette(p) {
       const k = p.key;
       dir.set(k.dir.x, k.dir.y, k.dir.z).normalize();
@@ -74,8 +77,10 @@ export function createLights(ctx) {
         dir.normalize();
       }
       sun.color.setRGB(k.color[0], k.color[1], k.color[2], THREE.LinearSRGBColorSpace);
+      // NEVER toggle sun.visible / castShadow with the time of day: an invisible light is dropped from
+      // the renderer's light list, which changes the light/shadow counts and forces EVERY lit material
+      // to switch shader program (multi-second hitch at twilight). Intensity 0 is free.
       sun.intensity = k.intensity;
-      sun.visible = k.intensity > 1e-4;
       hemi.color.setRGB(...p.hemi.sky, THREE.LinearSRGBColorSpace);
       hemi.groundColor.setRGB(...p.hemi.ground, THREE.LinearSRGBColorSpace);
       hemi.intensity = 1;

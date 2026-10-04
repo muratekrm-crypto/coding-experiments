@@ -329,10 +329,15 @@ export function createFog(ctx, struct, { sync = false } = {}) {
     setTopScale(s) {
       topScale = s;
     },
-    update(dt, windVel) {
+    /**
+     * @param {number} dt sim time step (0 while paused): billow drift
+     * @param {THREE.Vector3} windVel wind (m/s, world)
+     * @param {number} [rdt] real frame time: the level cross-fade (runs in the paused menus too)
+     */
+    update(dt, windVel, rdt = dt) {
       const terrain = ctx.world?.terrain;
       if (!gridReady && terrain?.getHeight) sampleRows(terrain);
-      if (blend < 1) blend = Math.min(1, blend + dt * blendSpeed);
+      if (blend < 1) blend = Math.min(1, blend + rdt * blendSpeed);
       // billows drift downwind (slower than the wind itself)
       drift.x -= windVel.x * dt * 0.6;
       drift.y -= windVel.z * dt * 0.6;

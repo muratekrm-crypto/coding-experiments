@@ -2,8 +2,8 @@
 // altitude tape with ground band, radio altitude, VSI, heading tape, ILS/RNAV deviation), engine &
 // systems panel, and the compact data strip used in the cockpit view on narrow screens.
 // Everything is drawn in "design px" (see hud-layout.js) and scaled for the device pixel ratio.
-import { PFD_W, PFD_H, ENG_W, ENG_H, STRIP_W, STRIP_H } from './hud-layout.js';
-import { toSpeed, toAlt, toVs, ktToSpeed, speedUnit, altUnit, vsUnit, isMetric, fmtHeading, group, clamp } from './format.js';
+import { PFD_W, PFD_H, ENG_W, ENG_H, STRIP_W, STRIP_H, STRIP2_W, STRIP2_H, PILL_W, PILL_H, PILL_GAP } from './hud-layout.js';
+import { toSpeed, toAlt, toVs, ktToSpeed, isMetric, fmtHeading, group, clamp, signedVs } from './format.js';
 
 const DEG = Math.PI / 180;
 export const HUD_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif';
@@ -30,9 +30,28 @@ function rr(g, x, y, w, h, r) {
   g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
 }
 
+// font strings are built once per (size, weight): no string allocation per frame
+const FONT_CACHE = new Map();
 function font(g, size, weight = 600) {
-  g.font = `${weight} ${size}px ${HUD_FONT}`;
+  const k = weight * 1000 + Math.round(size * 10);
+  let f = FONT_CACHE.get(k);
+  if (f === undefined) {
+    f = `${weight} ${size}px ${HUD_FONT}`;
+    FONT_CACHE.set(k, f);
+  }
+  g.font = f;
 }
+
+// constant tables (iterated every frame — never re-created)
+const CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1];
+const BANK_TICKS = [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60];
+const DOTS = [-2, -1, 1, 2];
+const VSI_MARKS = { imperial: [500, 1000, 2000], metric: [2.5, 5, 10] };
+const STRIP_LABELS = {
+  imperial: { ias: 'IAS KT', alt: 'ALT FT', vs: 'VS FPM' },
+  metric: { ias: 'IAS KM/H', alt: 'ALT M', vs: 'VS M/S' },
+};
+const KT_MS = 0.514444;
 
 function text(g, s, x, y, align = 'left', color = C.white) {
   g.textAlign = align;
@@ -71,7 +90,40 @@ export class HudRenderer {
     this.dpr = 1;
     this.w = 0;
     this.h = 0;
+    // pooled dirty rects (no allocation per frame)
     this.dirty = [];
+    this.nDirty = 0;
+    // reused strip segments
+    this.segs = [];
+    this.nSeg = 0;
+    // gradients are created once in design space (the transform scales them)
+    const g = this.g;
+    const lin = (y0, y1, c0, c1) => {
+      const gr = g.createLinearGradient(0, y0, 0, y1);
+      gr.addColorStop(0, c0);
+      gr.addColorStop(1, c1);
+      return gr;
+    };
+    this.grad = {
+      pfd: lin(0, PFD_H, C.panelTop, C.panel),
+      eng: lin(0, ENG_H, C.panelTop, C.panel),
+      sky: lin(-220, 0, 'rgba(18, 70, 146, 0.80)', 'rgba(62, 138, 220, 0.80)'),
+      ground: lin(0, 220, 'rgba(138, 90, 46, 0.84)', 'rgba(78, 48, 22, 0.84)'),
+    };
+  }
+
+  /** Records a CSS-px rect to clear next frame. */
+  markDirty(x, y, w, h) {
+    let r = this.dirty[this.nDirty];
+    if (!r) {
+      r = { x: 0, y: 0, w: 0, h: 0 };
+      this.dirty.push(r);
+    }
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = h;
+    this.nDirty++;
   }
 
   resize(w, h, dpr) {
@@ -81,23 +133,24 @@ export class HudRenderer {
     this.dpr = dpr;
     this.canvas.width = Math.max(1, Math.round(w * dpr));
     this.canvas.height = Math.max(1, Math.round(h * dpr));
-    this.dirty = [];
+    this.nDirty = 0;
   }
 
   /** Clears what the previous frame drew. */
   clear() {
     const g = this.g;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    for (const r of this.dirty) {
+    for (let i = 0; i < this.nDirty; i++) {
+      const r = this.dirty[i];
       g.clearRect(Math.floor(r.x * this.dpr) - 2, Math.floor(r.y * this.dpr) - 2, Math.ceil(r.w * this.dpr) + 4, Math.ceil(r.h * this.dpr) + 4);
     }
-    this.dirty.length = 0;
+    this.nDirty = 0;
   }
 
   /** Sets a design-px transform for a panel rect and records it as dirty. */
   begin(r, extra = 0) {
     const s = r.scale;
-    this.dirty.push({ x: r.x - extra, y: r.y - extra, w: r.w + 2 * extra, h: r.h + 2 * extra });
+    this.markDirty(r.x - extra, r.y - extra, r.w + 2 * extra, r.h + 2 * extra);
     this.g.setTransform(this.dpr * s, 0, 0, this.dpr * s, this.dpr * r.x, this.dpr * r.y);
   }
 
@@ -137,11 +190,13 @@ export class HudRenderer {
       const k = Math.min(14, r * 0.45);
       const lw = m.label ? g.measureText(m.label).width + 24 : 0;
       const bw = Math.max(2 * r + 12, lw);
-      this.dirty.push({ x: m.x - bw / 2, y: m.y - r - 6, w: bw, h: 2 * r + 34 });
+      this.markDirty(m.x - bw / 2, m.y - r - 6, bw, 2 * r + 34);
       g.shadowColor = 'rgba(0,0,0,0.55)';
       g.shadowBlur = 4;
       g.beginPath();
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      for (let i = 0; i < 8; i += 2) {
+        const sx = CORNERS[i];
+        const sy = CORNERS[i + 1];
         const cx = m.x + sx * r;
         const cy = m.y + sy * r;
         g.moveTo(cx - sx * k, cy);
@@ -162,12 +217,12 @@ export class HudRenderer {
     }
     const ax = m.cx + Math.cos(m.angle) * m.rx;
     const ay = m.cy + Math.sin(m.angle) * m.ry;
-    this.dirty.push({ x: ax - 48, y: ay - 48, w: 96, h: 96 });
+    this.markDirty(ax - 48, ay - 48, 96, 96);
     if (m.label) {
       const lw = g.measureText(m.label).width + 24;
       const lx0 = ax - Math.cos(m.angle) * 30;
       const ly0 = ay - Math.sin(m.angle) * 26;
-      this.dirty.push({ x: lx0 - lw / 2, y: ly0 - 12, w: lw, h: 24 });
+      this.markDirty(lx0 - lw / 2, ly0 - 12, lw, 24);
     }
     g.save();
     g.translate(ax, ay);
@@ -198,11 +253,8 @@ export class HudRenderer {
     const g = this.g;
     this.begin(r);
     // glass panel
-    const grad = g.createLinearGradient(0, 0, 0, PFD_H);
-    grad.addColorStop(0, C.panelTop);
-    grad.addColorStop(1, C.panel);
     rr(g, 0.5, 0.5, PFD_W - 1, PFD_H - 1, 12);
-    g.fillStyle = grad;
+    g.fillStyle = this.grad.pfd;
     g.fill();
     g.strokeStyle = C.edge;
     g.lineWidth = 1;
@@ -248,12 +300,12 @@ export class HudRenderer {
   approachPill(d, r, mode) {
     const g = this.g;
     const a = d.approach;
-    const pw = 300;
-    const ph = 22;
+    const pw = PILL_W;
+    const ph = PILL_H;
     const below = mode !== 'full';
-    const py = below ? PFD_H + 6 : -ph - 6;
+    const py = below ? PFD_H + PILL_GAP : -ph - PILL_GAP;
     const px = (PFD_W - pw) / 2;
-    this.dirty.push({ x: r.x + px * r.scale, y: r.y + py * r.scale, w: pw * r.scale, h: ph * r.scale });
+    this.markDirty(r.x + px * r.scale, r.y + py * r.scale, pw * r.scale, ph * r.scale);
     rr(g, px, py, pw, ph, ph / 2);
     g.fillStyle = 'rgba(8, 12, 18, 0.78)';
     g.fill();
@@ -291,22 +343,20 @@ export class HudRenderer {
     g.rotate(-(d.roll ?? 0) * DEG);
     const yo = clamp(d.pitch ?? 0, -90, 90) * ppd;
     const R = 280;
-    let gr = g.createLinearGradient(0, yo - 220, 0, yo);
-    gr.addColorStop(0, 'rgba(18, 70, 146, 0.80)');
-    gr.addColorStop(1, 'rgba(62, 138, 220, 0.80)');
-    g.fillStyle = gr;
-    g.fillRect(-R, yo - 900, 2 * R, 900);
-    gr = g.createLinearGradient(0, yo, 0, yo + 220);
-    gr.addColorStop(0, 'rgba(138, 90, 46, 0.84)');
-    gr.addColorStop(1, 'rgba(78, 48, 22, 0.84)');
-    g.fillStyle = gr;
-    g.fillRect(-R, yo, 2 * R, 900);
+    // sky / ground (cached gradients in horizon space)
+    g.save();
+    g.translate(0, yo);
+    g.fillStyle = this.grad.sky;
+    g.fillRect(-R, -900, 2 * R, 900);
+    g.fillStyle = this.grad.ground;
+    g.fillRect(-R, 0, 2 * R, 900);
     g.strokeStyle = C.white;
     g.lineWidth = 1.6;
     g.beginPath();
-    g.moveTo(-R, yo);
-    g.lineTo(R, yo);
+    g.moveTo(-R, 0);
+    g.lineTo(R, 0);
     g.stroke();
+    g.restore();
     // pitch ladder
     g.lineWidth = 1.2;
     font(g, 9.5, 700);
@@ -339,7 +389,8 @@ export class HudRenderer {
     g.beginPath();
     g.arc(cx, cy, BR, (-90 - 60) * DEG, (-90 + 60) * DEG);
     g.stroke();
-    for (const a of [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60]) {
+    for (let i = 0; i < BANK_TICKS.length; i++) {
+      const a = BANK_TICKS[i];
       const len = Math.abs(a) === 30 || Math.abs(a) === 60 ? 8 : 5;
       const s = Math.sin(a * DEG);
       const c = -Math.cos(a * DEG);
@@ -393,7 +444,7 @@ export class HudRenderer {
     g.lineWidth = 1.4;
     g.strokeStyle = C.accent;
     g.fillStyle = C.box;
-    for (const sgn of [-1, 1]) {
+    for (let sgn = -1; sgn <= 1; sgn += 2) {
       g.beginPath();
       g.moveTo(cx + sgn * 62, cy - 2);
       g.lineTo(cx + sgn * 24, cy - 2);
@@ -446,9 +497,9 @@ export class HudRenderer {
     g.fill();
     g.strokeStyle = C.white;
     g.lineWidth = 1.2;
-    for (const k of [-2, -1, 1, 2]) {
+    for (let i = 0; i < 4; i++) {
       g.beginPath();
-      g.arc(cx + k * sp, ly, 2.6, 0, Math.PI * 2);
+      g.arc(cx + DOTS[i] * sp, ly, 2.6, 0, Math.PI * 2);
       g.stroke();
     }
     g.beginPath();
@@ -463,9 +514,9 @@ export class HudRenderer {
     rr(g, gx - 7, cy - 2.6 * sp, 14, 5.2 * sp, 7);
     g.fill();
     g.strokeStyle = C.white;
-    for (const k of [-2, -1, 1, 2]) {
+    for (let i = 0; i < 4; i++) {
       g.beginPath();
-      g.arc(gx, cy + k * sp, 2.6, 0, Math.PI * 2);
+      g.arc(gx, cy + DOTS[i] * sp, 2.6, 0, Math.PI * 2);
       g.stroke();
     }
     g.beginPath();
@@ -504,31 +555,42 @@ export class HudRenderer {
     const minor = metric ? 10 : 5;
     const major = metric ? 20 : 10;
     const cy = y + h / 2;
+    const bh = 26; // current-value box height
     const Y = (val) => cy - (val - v) * ppu;
+    const vs = d.vSpeeds;
+    const ex = x + w - 7;
+    // V-speed bugs: positions first so the tape numerals can make room for the bug labels.
+    // REF only in a landing configuration (approach guidance, gear down on retractable gear, or
+    // landing flaps on fixed gear) — never through a fixed-gear climb and cruise.
+    let vrY = NaN;
+    let refY = NaN;
+    if (vs?.vr && (d.onGround || (d.agl < 120 && v < ktToSpeed(vs.vr, d.units) * 1.5))) vrY = Y(ktToSpeed(vs.vr, d.units));
+    const landingCfg = !!d.approach || (d.retractable ? d.gearDown || (d.flapsFrac ?? 0) > 0.3 : (d.flapsFrac ?? 0) > 0.5);
+    if (vs?.vref && !d.onGround && landingCfg) refY = Y(ktToSpeed(vs.vref, d.units));
+    const inBox = (by) => Math.abs(by - cy) < bh / 2 + 2;
+    // label beside the bug, away from the value box; above/below the box when the bug is behind it
+    const labelY = (by) => (inBox(by) ? (by <= cy ? cy - bh / 2 - 6 : cy + bh / 2 + 7) : by > cy ? by + 7 : by - 6);
+    const vrL = labelY(vrY);
+    const refL = labelY(refY);
     g.save();
     rr(g, x, y, w, h, 7);
     g.fillStyle = C.tape;
     g.fill();
     g.clip();
-    const vs = d.vSpeeds ?? {};
-    const ex = x + w - 7;
     // overspeed barber pole
-    if (vs.vne) {
+    if (vs?.vne) {
       const yv = Y(ktToSpeed(vs.vne, d.units));
       if (yv > y) barber(g, ex, y, yv, 6, C.red);
     }
-    // low-speed band: red below stall, amber up to 1.15 × stall (stall speed interpolated by flaps)
-    if (vs.stall || vs.stallClean) {
-      const sc = vs.stallClean ?? vs.stall;
-      const sf = vs.stall ?? sc;
-      const vst = sc + (sf - sc) * clamp(d.flapsFrac ?? 0, 0, 1);
-      if (!d.onGround) {
-        const ys = Y(ktToSpeed(vst, d.units));
-        if (ys < y + h) barber(g, ex, ys, y + h, 6, C.red);
-        const ya = Y(ktToSpeed(vst * 1.15, d.units));
-        g.fillStyle = C.amber;
-        g.fillRect(ex + 1.5, Math.min(ya, ys), 3, Math.abs(ys - ya));
-      }
+    // low-speed band: red below the stall speed for the current flaps (the flight model's per-detent
+    // table), amber up to 1.15 × stall
+    const vst = d.vStallKt ?? 0;
+    if (vst > 0 && !d.onGround) {
+      const ys = Y(ktToSpeed(vst, d.units));
+      if (ys < y + h) barber(g, ex, ys, y + h, 6, C.red);
+      const ya = Y(ktToSpeed(vst * 1.15, d.units));
+      g.fillStyle = C.amber;
+      g.fillRect(ex + 1.5, Math.min(ya, ys), 3, Math.abs(ys - ya));
     }
     // ticks + labels
     g.strokeStyle = C.white;
@@ -544,24 +606,25 @@ export class HudRenderer {
       g.moveTo(ex - (isMaj ? 8 : 5), ty);
       g.lineTo(ex, ty);
       g.stroke();
-      if (isMaj && n >= (metric ? 40 : 20) && Math.abs(ty - cy) > 15) text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
+      // numerals never collide with the value box or a bug label (NaN comparisons are false)
+      if (isMaj && n >= (metric ? 40 : 20) && Math.abs(ty - cy) > 15 && !(Math.abs(ty - vrL) < 10) && !(Math.abs(ty - refL) < 10)) {
+        text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
+      }
     }
-    // V-speed bugs
+    // bugs outside the value box
     font(g, 8.5, 800);
-    const bug = (kt, label, color) => {
-      const by = Y(ktToSpeed(kt, d.units));
-      if (by < y + 6 || by > y + h - 6 || Math.abs(by - cy) < 12) return;
+    const bug = (by, ly, label, color) => {
+      if (!(by >= y + 6 && by <= y + h - 6) || inBox(by)) return;
       g.strokeStyle = color;
       g.lineWidth = 2.4;
       g.beginPath();
       g.moveTo(ex - 6, by);
       g.lineTo(x + w, by);
       g.stroke();
-      // label on the side away from the current-value box so it never hides under it
-      text(g, label, ex - 3, by > cy ? by + 7 : by - 6, 'right', color);
+      text(g, label, ex - 3, ly, 'right', color);
     };
-    if (vs.vr && (d.onGround || (d.agl < 120 && v < ktToSpeed(vs.vr, d.units) * 1.5))) bug(vs.vr, 'R', C.cyan);
-    if (vs.vref && !d.onGround && (d.gearDown || (d.flapsFrac ?? 0) > 0.3)) bug(vs.vref, 'REF', C.green);
+    bug(vrY, vrL, 'R', C.cyan);
+    bug(refY, refL, 'REF', C.green);
     // trend vector (10 s)
     const tr = toSpeed(d.iasTrend ?? 0, d.units);
     if (Math.abs(tr) * ppu > 4) {
@@ -585,7 +648,6 @@ export class HudRenderer {
     font(g, 8.5, 700);
     text(g, metric ? 'KM/H' : 'KT', x + 6, y + 9, 'left', C.cyan);
     // current value box (pointer to the right)
-    const bh = 26;
     g.beginPath();
     g.moveTo(x + 2, cy - bh / 2);
     g.lineTo(x + w - 9, cy - bh / 2);
@@ -597,14 +659,26 @@ export class HudRenderer {
     g.closePath();
     g.fillStyle = C.box;
     g.fill();
-    const vsc = vs.stallClean ?? vs.stall;
-    const vStall = vs.stall ? vsc + (vs.stall - vsc) * clamp(d.flapsFrac ?? 0, 0, 1) : 0;
-    const low = vStall > 0 && !d.onGround && d.ias / 0.514444 < vStall * 1.05;
+    const low = vst > 0 && !d.onGround && d.ias / KT_MS < vst * 1.05;
     g.strokeStyle = low || d.overspeed ? C.red : C.white;
     g.lineWidth = 1.3;
     g.stroke();
     font(g, 17, 800);
     text(g, String(Math.max(0, Math.round(v))), x + w - 13, cy + 1, 'right', low || d.overspeed ? C.red : C.white);
+    // a bug at (almost) the current speed: a tick on the pointer + its label beside the box
+    font(g, 8.5, 800);
+    const boxBug = (by, ly, label, color) => {
+      if (!inBox(by)) return;
+      g.strokeStyle = color;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(x + w - 5, by);
+      g.lineTo(x + w + 3, by);
+      g.stroke();
+      text(g, label, ex - 3, ly, 'right', color);
+    };
+    boxBug(vrY, vrL, 'R', C.cyan);
+    boxBug(refY, refL, 'REF', C.green);
   }
 
   altTape(d, x, y, w, h) {
@@ -702,11 +776,12 @@ export class HudRenderer {
     g.lineWidth = 1;
     font(g, 9, 700);
     g.textBaseline = 'middle';
-    const marks = metric ? [2.5, 5, 10] : [500, 1000, 2000];
-    for (const m of marks) {
-      for (const sgn of [-1, 1]) {
+    const marks = metric ? VSI_MARKS.metric : VSI_MARKS.imperial;
+    for (let i = 0; i < marks.length; i++) {
+      const m = marks[i];
+      for (let sgn = -1; sgn <= 1; sgn += 2) {
         const ty = cy - f(sgn * m);
-        const lab = m === (metric ? 2.5 : 500) ? null : metric ? String(m) : String(m / 1000);
+        const lab = i === 0 ? null : metric ? (m === 5 ? '5' : '10') : m === 1000 ? '1' : '2';
         g.beginPath();
         g.moveTo(x + 4, ty);
         g.lineTo(x + (lab ? 11 : 8), ty);
@@ -810,11 +885,8 @@ export class HudRenderer {
   drawEngine(d, r) {
     const g = this.g;
     this.begin(r);
-    const grad = g.createLinearGradient(0, 0, 0, ENG_H);
-    grad.addColorStop(0, C.panelTop);
-    grad.addColorStop(1, C.panel);
     rr(g, 0.5, 0.5, ENG_W - 1, ENG_H - 1, 12);
-    g.fillStyle = grad;
+    g.fillStyle = this.grad.eng;
     g.fill();
     g.strokeStyle = C.edge;
     g.lineWidth = 1;
@@ -931,11 +1003,47 @@ export class HudRenderer {
   }
 
   // ---------------------------------------------------------------- cockpit data strip
+  /** Appends a strip segment (reused objects). */
+  seg(label, value, w, color = C.white) {
+    let o = this.segs[this.nSeg];
+    if (!o) {
+      o = { label: '', value: '', w: 0, color: '' };
+      this.segs.push(o);
+    }
+    o.label = label;
+    o.value = value;
+    o.w = w;
+    o.color = color;
+    this.nSeg++;
+  }
+
+  /** Draws segments [i0, i1) centred in a row of width rowW starting at x0 (+ room for extra). */
+  stripRow(i0, i1, x0, rowW, top, extraW) {
+    const g = this.g;
+    let used = 0;
+    for (let i = i0; i < i1; i++) used += this.segs[i].w;
+    let x = x0 + Math.max(4, (rowW - used - extraW) / 2);
+    for (let i = i0; i < i1; i++) {
+      const sgm = this.segs[i];
+      font(g, 9.8, 700);
+      text(g, sgm.label, x + sgm.w / 2, top + 12.5, 'center', C.dim);
+      font(g, 17, 800);
+      text(g, sgm.value, x + sgm.w / 2, top + 30, 'center', sgm.color);
+      x += sgm.w;
+    }
+    return x;
+  }
+
+  /**
+   * Cockpit data strip (narrow screens in cockpit view): IAS, ALT, VS, HDG, RA/GS, FLAPS, GEAR and
+   * the approach box — one row (r.rows = 1) or two rows on portrait phones (r.rows = 2).
+   */
   drawStrip(d, r) {
     const g = this.g;
     this.begin(r);
-    const W = STRIP_W;
-    const H = STRIP_H;
+    const two = r.rows === 2;
+    const W = two ? STRIP2_W : STRIP_W;
+    const H = two ? STRIP2_H : STRIP_H;
     rr(g, 0.5, 0.5, W - 1, H - 1, 12);
     g.fillStyle = 'rgba(8, 12, 18, 0.72)';
     g.fill();
@@ -943,87 +1051,101 @@ export class HudRenderer {
     g.lineWidth = 1;
     g.stroke();
     g.textBaseline = 'middle';
-    const segs = [];
     const metric = isMetric(d.units);
-    segs.push({ label: `IAS ${speedUnit(d.units).toUpperCase()}`, value: String(Math.round(toSpeed(d.ias, d.units))), w: 74, color: d.overspeed ? C.red : C.white });
-    segs.push({ label: `ALT ${altUnit(d.units).toUpperCase()}`, value: group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), w: 86 });
-    const vsv = toVs(d.vs, d.units);
-    segs.push({ label: `VS ${vsUnit(d.units).toUpperCase()}`, value: `${vsv >= 0 ? '+' : '−'}${metric ? Math.abs(vsv).toFixed(1) : Math.round(Math.abs(vsv) / 10) * 10}`, w: 80, color: C.green });
-    segs.push({ label: 'HDG', value: fmtHeading(d.heading), w: 56 });
+    const lab = metric ? STRIP_LABELS.metric : STRIP_LABELS.imperial;
+    const k = two ? 1.12 : 1; // wider segments on the two-row strip
+    this.nSeg = 0;
+    this.seg(lab.ias, String(Math.round(toSpeed(d.ias, d.units))), 74 * k, d.overspeed ? C.red : C.white);
+    this.seg(lab.alt, group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), 86 * k);
+    this.seg(lab.vs, signedVs(d.vs, d.units), 80 * k, C.green);
+    this.seg('HDG', fmtHeading(d.heading), 58 * k);
+    const row1 = this.nSeg;
     const raFt = d.agl / 0.3048;
-    if (!d.onGround && raFt < 2500) segs.push({ label: 'RA', value: String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), w: 62, color: raFt < 200 ? C.amber : C.white });
-    else segs.push({ label: 'GS', value: String(Math.round(toSpeed(d.gs, d.units))), w: 62 });
-    const gearTxt = !d.retractable ? null : (d.gearPos ?? 0) > 0.99 ? 'DN' : (d.gearPos ?? 0) > 0.01 ? '···' : 'UP';
+    if (!d.onGround && raFt < 2500) this.seg('RA', String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), 62 * k, raFt < 200 ? C.amber : C.white);
+    else this.seg('GS', String(Math.round(toSpeed(d.gs, d.units))), 62 * k);
     const angle = d.flapsAngle ?? 0;
-    segs.push({ label: 'FLAPS', value: angle > 0.5 ? `${Math.round(angle)}°` : 'UP', w: 58, color: angle > 0.5 ? C.cyan : C.white });
-    if (gearTxt) segs.push({ label: 'GEAR', value: gearTxt, w: 50, color: gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber });
-    const used = segs.reduce((s, x) => s + x.w, 0);
-    const apW = d.approach ? 152 : 0;
-    let x = Math.max(10, (W - used - apW) / 2);
-    for (const s of segs) {
-      font(g, 8.5, 700);
-      text(g, s.label, x + s.w / 2, 13, 'center', C.dim);
-      font(g, 17, 800);
-      text(g, s.value, x + s.w / 2, 30, 'center', s.color ?? C.white);
-      x += s.w;
+    this.seg('FLAPS', angle > 0.5 ? `${Math.round(angle)}°` : 'UP', 58 * k, angle > 0.5 ? C.cyan : C.white);
+    if (d.retractable) {
+      const gp = d.gearPos ?? 0;
+      const gearTxt = gp > 0.99 ? 'DN' : gp > 0.01 ? '···' : 'UP';
+      this.seg('GEAR', gearTxt, 52 * k, gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber);
     }
-    if (d.approach) {
-      const a = d.approach;
-      const x0 = x + 8;
-      font(g, 9.5, 800);
-      text(g, `${a.kind} ${a.runway?.id ?? ''}`, x0, 12, 'left', C.magenta);
-      font(g, 9, 700);
-      const dme = metric ? `${(a.geo.dmeNM * 1.852).toFixed(1)} km` : `${a.geo.dmeNM.toFixed(1)} NM`;
-      text(g, dme, x0 + 112, 12, 'right', C.white);
-      // LOC: horizontal scale, diamond = where the centreline is
-      const sx = x0;
-      const sw = 112;
-      const by = 30;
-      g.strokeStyle = C.faint;
-      g.lineWidth = 1;
+    const apW = d.approach ? 146 : 0;
+    let apX;
+    let apTop;
+    if (two) {
+      this.stripRow(0, row1, 0, W, 0, 0);
+      g.strokeStyle = C.edge;
       g.beginPath();
-      g.moveTo(sx, by);
-      g.lineTo(sx + sw, by);
-      g.moveTo(sx + sw / 2, by - 5);
-      g.lineTo(sx + sw / 2, by + 5);
+      g.moveTo(10, H / 2);
+      g.lineTo(W - 10, H / 2);
       g.stroke();
-      g.fillStyle = C.faint;
-      for (const k of [-2, -1, 1, 2]) {
-        g.beginPath();
-        g.arc(sx + sw / 2 + (k * sw) / 5, by, 1.8, 0, Math.PI * 2);
-        g.fill();
-      }
-      const lx = sx + sw / 2 - (clamp(a.locDots, -2.4, 2.4) * sw) / 5;
+      apX = this.stripRow(row1, this.nSeg, 0, W, H / 2 - 1, apW);
+      apTop = H / 2 - 1;
+    } else {
+      apX = this.stripRow(0, this.nSeg, 0, W, 0, apW);
+      apTop = 0;
+    }
+    if (d.approach) this.stripApproach(d, apX + 8, apTop, metric);
+  }
+
+  /** Approach box inside the strip: kind + runway, DME, LOC (horizontal) and GS (vertical) scales. */
+  stripApproach(d, x0, top, metric) {
+    const g = this.g;
+    const a = d.approach;
+    font(g, 9.8, 800);
+    text(g, `${a.kind} ${a.runway?.id ?? ''}`, x0, top + 12, 'left', C.magenta);
+    font(g, 9.5, 700);
+    const dme = metric ? `${(a.geo.dmeNM * 1.852).toFixed(1)} km` : `${a.geo.dmeNM.toFixed(1)} NM`;
+    text(g, dme, x0 + 112, top + 12, 'right', C.white);
+    // LOC: horizontal scale, diamond = where the centreline is
+    const sx = x0;
+    const sw = 112;
+    const by = top + 30;
+    g.strokeStyle = C.faint;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(sx, by);
+    g.lineTo(sx + sw, by);
+    g.moveTo(sx + sw / 2, by - 5);
+    g.lineTo(sx + sw / 2, by + 5);
+    g.stroke();
+    g.fillStyle = C.faint;
+    for (let i = 0; i < 4; i++) {
+      g.beginPath();
+      g.arc(sx + sw / 2 + (DOTS[i] * sw) / 5, by, 1.8, 0, Math.PI * 2);
+      g.fill();
+    }
+    const lx = sx + sw / 2 - (clamp(a.locDots, -2.4, 2.4) * sw) / 5;
+    g.fillStyle = C.magenta;
+    g.beginPath();
+    g.moveTo(lx, by - 5);
+    g.lineTo(lx + 4, by);
+    g.lineTo(lx, by + 5);
+    g.lineTo(lx - 4, by);
+    g.closePath();
+    g.fill();
+    // GS: vertical scale at the right
+    const gx = x0 + 128;
+    const gcy = top + 22;
+    const gh = 34;
+    g.strokeStyle = C.faint;
+    g.beginPath();
+    g.moveTo(gx, gcy - gh / 2);
+    g.lineTo(gx, gcy + gh / 2);
+    g.moveTo(gx - 5, gcy);
+    g.lineTo(gx + 5, gcy);
+    g.stroke();
+    if (a.geo.along > -50) {
+      const gy = gcy + (clamp(a.gsDots, -2.4, 2.4) * gh) / 5;
       g.fillStyle = C.magenta;
       g.beginPath();
-      g.moveTo(lx, by - 5);
-      g.lineTo(lx + 4, by);
-      g.lineTo(lx, by + 5);
-      g.lineTo(lx - 4, by);
+      g.moveTo(gx, gy - 4);
+      g.lineTo(gx + 4, gy);
+      g.lineTo(gx, gy + 4);
+      g.lineTo(gx - 4, gy);
       g.closePath();
       g.fill();
-      // GS: vertical scale at the right
-      const gx = x0 + 128;
-      const gcy = 23;
-      const gh = 34;
-      g.strokeStyle = C.faint;
-      g.beginPath();
-      g.moveTo(gx, gcy - gh / 2);
-      g.lineTo(gx, gcy + gh / 2);
-      g.moveTo(gx - 5, gcy);
-      g.lineTo(gx + 5, gcy);
-      g.stroke();
-      if (a.geo.along > -50) {
-        const gy = gcy + (clamp(a.gsDots, -2.4, 2.4) * gh) / 5;
-        g.fillStyle = C.magenta;
-        g.beginPath();
-        g.moveTo(gx, gy - 4);
-        g.lineTo(gx + 4, gy);
-        g.lineTo(gx, gy + 4);
-        g.lineTo(gx - 4, gy);
-        g.closePath();
-        g.fill();
-      }
     }
   }
 }

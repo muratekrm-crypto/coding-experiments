@@ -2,12 +2,14 @@
 // Positions come from the deterministic schedule in boatTraffic.js (tracks planned offline on the
 // real water mask). Rendering: one InstancedMesh per model (shared body material), one dynamic
 // foam-wake ribbon mesh (applyDepthBias over the y = 0 sea), nav lights into the shared LightBatch.
-// Zero allocations per frame.
+// Zero allocations per frame (floats travel through scratch objects, never as call arguments).
+// Ferries and tour boats keep their service hours (no ferries at 3 am).
 import * as THREE from 'three';
 import routesData from './data/routes.json';
 import { createBoatTraffic } from './boatTraffic.js';
 import { buildBoatModels } from './boatModels.js';
-import { writePose } from './aircraftView.js';
+import { writePoseP } from './aircraftView.js';
+import { markRange } from './attrs.js';
 import { toLinear } from './meshBuilder.js';
 import { applyDepthBias } from '../core/depth.js';
 
@@ -25,6 +27,10 @@ const LIVERIES = {
 const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, list.map(([p, s]) => ({ p: toLinear(p), s: toLinear(s) }))]));
 
 const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
+/** Service hours (local clock) per kind: ferries ~05:30–23:00, tour/excursion boats ~08:30–21:00. */
+export const SERVICE_HOURS = Object.freeze({ ferry: [5.5, 23], tour: [8.5, 21] });
+/** Solid height of each big hull above the waterline (m): ship model tops out at ~48 m (bridge + mast). */
+const SOLID_TOP = { ferry: 12, tour: 13, ship: 50, anchored: 30, tug: 12 };
 const WAKE_K = 14; // ribbon segments per boat
 const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 14, anchored: 0 };
 
@@ -141,25 +147,36 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   wakes.name = 'ambient-wakes';
   group.add(wakes);
 
-  // ---- per-frame state (preallocated)
-  const pose = {};
-  const past = {};
+  // ---- per-frame state (preallocated; every float field starts as a double so it stays unboxed)
+  const mkPose = () => ({ t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, speed: 0.5, alpha: 0.5, wake: 0.5, sail: 0.5, s: 1.5, moving: false, backing: false });
+  const pose = mkPose();
+  const past = mkPose();
   const R = new Float32Array(9);
-  const env = { night: 0, windFromDeg: 280 };
+  const env = { night: 0.5, windFromDeg: 280.5 };
+  /** Scratch wake vertex pair (see putWake). */
+  const W = { x: 0.5, z: 0.5, dx: 0.5, dz: 0.5, halfW: 0.5, age: 0.5, strength: 0.5, wash: 0.5 };
+  const MODEL_KEYS = Object.keys(models);
+  let frame = { T: 0, night: 0, hour: 12 };
   const live = traffic.boats.map((b) => ({
     boat: b,
-    entry: { x: 0, y: 0, z: 0, heading: 0, type: b.kind, model: b.model, name: b.name, speed: 0, length: b.hull.length, visible: false },
-    x: 0,
-    z: 0,
-    hdg: 0,
-    alpha: 0,
+    entry: { x: 0.5, y: 0.5, z: 0.5, heading: 0.5, type: b.kind, model: b.model, name: b.name, speed: 0.5, length: b.hull.length, visible: false },
+    x: 0.5,
+    z: 0.5,
+    hdg: 0.5,
+    alpha: 0.5,
   }));
   let nWake = 0;
 
-  /** Writes vertex pair k of wake ribbon block o: centre (x, z), forward (dx, dz), half width. */
-  function putWake(o, k, x, z, dx, dz, halfW, age, strength, wash) {
-    const rx = -dz; // right = (-dz, dx)
-    const rz = dx;
+  /** Writes vertex pair k of wake ribbon block o from the scratch record W. */
+  function putWake(o, k) {
+    const x = W.x;
+    const z = W.z;
+    const halfW = W.halfW;
+    const age = W.age;
+    const strength = W.strength;
+    const wash = W.wash;
+    const rx = -W.dz; // right = (-dz, dx)
+    const rz = W.dx;
     const i0 = (o + k * 2) * 3;
     wakePos[i0] = x - rx * halfW;
     wakePos[i0 + 1] = 0.05;
@@ -185,7 +202,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
    * (sampled from the schedule itself, so curves, docking and pivots shape the wake correctly);
    * the ribbon widens with age like a Kelvin wake.
    */
-  function writeWake(b, T) {
+  function writeWake(b) {
+    const T = frame.T;
     const A = WAKE_AGE[b.kind] ?? 0;
     if (!A || nWake >= maxWakes) return;
     const strength = pose.wake * (pose.backing ? 0.25 : 1) * (b.kind === 'sail' ? 0.4 : 1);
@@ -198,28 +216,43 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
     const fx = Math.sin(h0);
     const fz = -Math.cos(h0);
     // bow wave: foam hugging the hull sides from the bow back
-    putWake(o, 0, pose.x + fx * L * 0.5, pose.z + fz * L * 0.5, fx, fz, beam * 0.35, 0.02, strength * 0.8, 0);
+    W.x = pose.x + fx * L * 0.5;
+    W.z = pose.z + fz * L * 0.5;
+    W.dx = fx;
+    W.dz = fz;
+    W.halfW = beam * 0.35;
+    W.age = 0.02;
+    W.strength = strength * 0.8;
+    W.wash = 0;
+    putWake(o, 0);
     for (let k = 0; k <= WAKE_K; k++) {
       const f = k / WAKE_K;
       const age = A * f * f;
-      traffic.sample(b, T - age, past, env);
+      past.t = T - age;
+      traffic.sampleAt(b, past, env);
       const h = past.hdg * D2R;
       const dx = Math.sin(h);
       const dz = -Math.cos(h);
       const v = Math.abs(past.speed);
       // Kelvin wedge: half-angle ≈ 19.5° (tan ≈ 0.35) of the distance run since that moment
-      const halfW = beam * 0.62 + 0.33 * v * age;
-      const wash = beam * (0.5 + 0.9 * f);
-      putWake(o, k + 1, past.x - dx * L * 0.48, past.z - dz * L * 0.48, dx, dz, halfW, f, strength * Math.min(1, v / 2 + 0.2), wash);
+      W.x = past.x - dx * L * 0.48;
+      W.z = past.z - dz * L * 0.48;
+      W.dx = dx;
+      W.dz = dz;
+      W.halfW = beam * 0.62 + 0.33 * v * age;
+      W.age = f;
+      W.strength = strength * Math.min(1, v / 2 + 0.2);
+      W.wash = beam * (0.5 + 0.9 * f);
+      putWake(o, k + 1);
     }
   }
 
   // ---- obstacles: large hulls are solid (oriented boxes)
-  const solidKinds = { ferry: 12, tour: 13, ship: 40, anchored: 30, tug: 12 };
+  const solidKinds = SOLID_TOP;
   const obstacle = {
     name: 'ambient-boats',
     test(x, y, z, r) {
-      if (!group.visible || y > 60 + r) return null;
+      if (!group.visible || y > 70 + r) return null;
       for (let i = 0; i < live.length; i++) {
         const l = live[i];
         const top = solidKinds[l.boat.kind];
@@ -239,18 +272,18 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
     },
   };
 
-  function addLights(model, b, alpha, night, T) {
+  function addLights(model, b) {
+    const night = frame.night;
     if (night < 0.02) return;
+    const T = frame.T;
     const L = models[model].lights;
-    const I0 = night * alpha;
+    const I0 = night * pose.alpha;
+    const lt = lights.tmp;
     for (let k = 0; k < L.length; k++) {
       const l = L[k];
       const lx = l.p[0];
       const ly = l.p[1];
       const lz = l.p[2];
-      const wx = pose.x + R[0] * lx + R[1] * ly + R[2] * lz;
-      const wy = pose.y + R[3] * lx + R[4] * ly + R[5] * lz;
-      const wz = pose.z + R[6] * lx + R[7] * ly + R[8] * lz;
       let c = LIGHT[l.kind];
       let I = 0;
       let size = 0.5;
@@ -298,12 +331,21 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       if (b.kind === 'sail' && l.kind === 'mast') {
         c = LIGHT.mast; // tricolour masthead simplified to white
       }
-      const dx = R[0] * bx + R[2] * bz;
-      const dy = R[3] * bx + R[5] * bz;
-      const dz = R[6] * bx + R[8] * bz;
       // gentle twinkle on the water for the big floods
       if (l.kind === 'flood') I *= 0.9 + 0.1 * Math.sin(T * 3 + k);
-      lights.add(wx, wy, wz, c[0], c[1], c[2], I * I0, size, dx, dy, dz, pow);
+      lt.x = pose.x + R[0] * lx + R[1] * ly + R[2] * lz;
+      lt.y = pose.y + R[3] * lx + R[4] * ly + R[5] * lz;
+      lt.z = pose.z + R[6] * lx + R[7] * ly + R[8] * lz;
+      lt.r = c[0];
+      lt.g = c[1];
+      lt.b = c[2];
+      lt.I = I * I0;
+      lt.size = size;
+      lt.dx = R[0] * bx + R[2] * bz;
+      lt.dy = R[3] * bx + R[5] * bz;
+      lt.dz = R[6] * bx + R[8] * bz;
+      lt.pow = pow;
+      lights.push();
     }
   }
 
@@ -319,22 +361,25 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       return n;
     },
     /**
-     * @param {number} T ambient clock
-     * @param {number} dt
-     * @param {number} night 0..1
+     * @param {{T:number, night:number, windFrom:number, hour:number}} f shared frame state
      * @param {object[]} out ctx.ambient.boats (refilled in place)
-     * @param {number} windFromDeg
      */
-    update(T, dt, night, out, windFromDeg = 280) {
-      env.night = night;
-      env.windFromDeg = windFromDeg;
-      for (const k in counts) counts[k] = 0;
+    update(f, out) {
+      frame = f;
+      const T = f.T;
+      env.night = f.night;
+      env.windFromDeg = f.windFrom;
+      const hour = ((f.hour % 24) + 24) % 24;
+      for (let k = 0; k < MODEL_KEYS.length; k++) counts[MODEL_KEYS[k]] = 0;
       nWake = 0;
       let nOut = 0;
       for (let i = 0; i < live.length; i++) {
         const l = live[i];
         const b = l.boat;
-        traffic.sample(b, T, pose, env);
+        pose.t = T;
+        traffic.sampleAt(b, pose, env);
+        const svc = SERVICE_HOURS[b.kind];
+        if (svc !== undefined && (hour < svc[0] || hour >= svc[1])) pose.alpha = 0; // tied up for the night
         l.x = pose.x;
         l.z = pose.z;
         l.hdg = pose.hdg;
@@ -346,7 +391,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         const n = counts[b.model];
         if (!mesh || n >= CAPS[b.model]) continue;
         counts[b.model] = n + 1;
-        writePose(mesh.instanceMatrix.array, n * 16, pose.x, pose.y, pose.z, pose.hdg, pose.pitch, pose.roll, 1, R);
+        pose.s = 1;
+        writePoseP(mesh.instanceMatrix.array, n * 16, pose, R);
         const pal = LIN[b.model];
         const liv = pal[b.livery % pal.length];
         const A = mesh.geometry.attributes.iLivA.array;
@@ -364,8 +410,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         S[n * 4 + 1] = (T * 2.1 + b.phase) % 6.2832; // radar
         S[n * 4 + 2] = pose.sail;
         S[n * 4 + 3] = 0;
-        writeWake(b, T);
-        addLights(b.model, b, pose.alpha, night, T);
+        writeWake(b);
+        addLights(b.model, b);
         e.x = pose.x;
         e.y = pose.y;
         e.z = pose.z;
@@ -374,42 +420,25 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         out[nOut++] = e;
       }
       out.length = nOut;
-      for (const k in meshes) {
-        const m = meshes[k];
-        const c = counts[k];
+      for (let k = 0; k < MODEL_KEYS.length; k++) {
+        const m = meshes[MODEL_KEYS[k]];
+        const c = counts[MODEL_KEYS[k]];
         m.count = c;
         m.visible = c > 0;
         if (!c) continue;
-        m.instanceMatrix.clearUpdateRanges();
-        m.instanceMatrix.addUpdateRange(0, c * 16);
-        m.instanceMatrix.needsUpdate = true;
+        markRange(m.instanceMatrix, c * 16);
         const at = m.geometry.attributes;
-        at.iLivA.clearUpdateRanges();
-        at.iLivA.addUpdateRange(0, c * 4);
-        at.iLivA.needsUpdate = true;
-        at.iLivB.clearUpdateRanges();
-        at.iLivB.addUpdateRange(0, c * 4);
-        at.iLivB.needsUpdate = true;
-        at.iState.clearUpdateRanges();
-        at.iState.addUpdateRange(0, c * 4);
-        at.iState.needsUpdate = true;
+        markRange(at.iLivA, c * 4);
+        markRange(at.iLivB, c * 4);
+        markRange(at.iState, c * 4);
       }
       const nv = nWake * vPer;
       wakeGeo.setDrawRange(0, nWake * (WAKE_K + 1) * 6);
       wakes.visible = nWake > 0;
       if (nWake) {
-        const p = wakeGeo.attributes.position;
-        p.clearUpdateRanges();
-        p.addUpdateRange(0, nv * 3);
-        p.needsUpdate = true;
-        const a = wakeGeo.attributes.aWake;
-        a.clearUpdateRanges();
-        a.addUpdateRange(0, nv * 4);
-        a.needsUpdate = true;
-        const w = wakeGeo.attributes.aWash;
-        w.clearUpdateRanges();
-        w.addUpdateRange(0, nv);
-        w.needsUpdate = true;
+        markRange(wakeGeo.attributes.position, nv * 3);
+        markRange(wakeGeo.attributes.aWake, nv * 4);
+        markRange(wakeGeo.attributes.aWash, nv);
       }
     },
     dispose() {

@@ -14,11 +14,14 @@
 // Bridge frame for the west span: s = metres from W1 towards Yerba Buena Island, v = metres to
 // the right (south-east), y = metres MSL.
 
-import { Mesher } from './mesher.js';
+import { Mesher, concreteFlood } from './mesher.js';
 import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { BB_REF } from './refData.js';
-import { worldMesher, buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, profileAlong, at, sweep, stations } from './viaduct.js';
+import { worldMesher, buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, profileAlong, at, sweep, stations, ROAD_DY as APPROACH_ROAD_DY } from './viaduct.js';
+
+/** Lane layout shared by the decks and the bridgePaths: 5 lanes of 12 ft, centred on the deck axis. */
+export const BB_LANE = { width: 3.66, count: 5, lines: [-5.49, -1.83, 1.83, 5.49] };
 
 const COL = {
   steel: 0x8f979c, // Bay Bridge grey
@@ -47,7 +50,13 @@ export function bayWestSpec(ref = BB_REF) {
   for (const k of Object.keys(W)) st[k] = toSV(W[k][0], W[k][1])[0];
   const towers = [st.W2, st.W3, st.W5, st.W6];
   const mid1 = (st.W2 + st.W3) / 2, mid2 = (st.W5 + st.W6) / 2;
-  const sEnd = st.YBI + 12; // tunnel portal
+  // Yerba Buena Island tunnel: Overture's tunnel segment carries vertices at both portals (163 m
+  // apart — the published bore is 540 ft / 165 m); the truss runs on over the island's west slope
+  // (on steel bents) from the YBI anchorage up to the west portal
+  const tunS = ref.tunnelEB.map(([x, z]) => toSV(x, z)[0]).sort((a, b) => a - b);
+  const portalW = tunS.length >= 4 ? tunS[1] : st.YBI + 120;
+  const portalE = tunS.length >= 4 ? tunS[tunS.length - 2] : portalW + 163;
+  const sEnd = portalW; // the double-deck truss ends at the west portal
   // lower deck road (eastbound) along the truss; upper = lower + DECK_GAP
   const lowerRoad = pchip([
     [0, 49.5], [st.W2 * 0.5, 55.5], [st.W2, 61.5], [mid1, 69.6], [st.W3, 62], [st.W4, 61], [st.W5, 62],
@@ -82,9 +91,10 @@ export function bayWestSpec(ref = BB_REF) {
     [anchor.W4b[0], st.W5], [st.W5, st.W6], [st.W6, anchor.YBI[0]],
   ];
   const trussPath = new DeckPath([toXZ(-40, 0), toXZ(sEnd, 0)], (s) => lowerRoad(s - 40));
+  const tunnelPath = new DeckPath([toXZ(portalW, 0), toXZ(portalE, 0)], (s) => lowerRoad(portalW + s));
   return {
-    ref, O, A, R, Lt, toXZ, toSV, st, towers, mid1, mid2, sEnd, lowerRoad, upperRoad, DECK_GAP, cable, cableRuns,
-    SADDLE, anchor, trussPath,
+    ref, O, A, R, Lt, toXZ, toSV, st, towers, mid1, mid2, sEnd, portalW, portalE, lowerRoad, upperRoad, DECK_GAP, cable, cableRuns,
+    SADDLE, anchor, trussPath, tunnelPath,
     CABLE_V: 11.6, // cable planes (± m) — just outside the truss
     LEG_V: 13.4, // tower leg centres (the truss passes between the legs)
     TRUSS_V: 10.0, // truss planes
@@ -214,29 +224,40 @@ function buildWestTower(m, spec, sT, lightSpots, groundY) {
 }
 
 function buildAnchorage(m, spec, s0, s1, top, base, halfV, lightSpots, opts = {}) {
-  const { housing = true, glow = 0.06 } = opts;
-  m.paint(COL.concrete, 0.88, 0, 0.9).glow(glow, glow * 0.95, glow * 0.85).thin(0);
+  const { housing = true, glow = 0.04 } = opts;
+  // night: a dim wash from floodlights at the base fading upwards; pilasters brighter than the
+  // recessed walls so the Art Deco massing reads instead of a flat pale block
   const lowRoad = spec.lowerRoad((s0 + s1) / 2);
+  const baseY = Math.max(base, 0) + 6;
+  const wall = concreteFlood(baseY, glow, 0.7, 26);
+  const rib = concreteFlood(baseY, glow, 1.3, 26);
+  m.paint(COL.concrete, 0.88, 0, 0.9).glow(0, 0, 0).thin(0).emitBy(wall);
   // body under the decks
   m.box(s0, base, -halfV, s1, lowRoad - 2.2, halfV);
-  if (!housing) return;
-  // cable housings on both sides of the truss, rising above the upper deck (Art Deco steps)
-  for (const sd of [-1, 1]) {
-    const v0 = sd > 0 ? spec.TRUSS_V + 1.2 : -halfV;
-    const v1 = sd > 0 ? halfV : -(spec.TRUSS_V + 1.2);
-    m.box(s0, lowRoad - 2.3, v0, s1, top - 4, v1);
-    m.box(s0 + 1.2, top - 4, v0 + (sd > 0 ? 0 : 1.2), s1 - 1.2, top - 1.5, v1 - (sd > 0 ? 1.2 : 0));
-    m.box(s0 + 2.6, top - 1.5, v0 + (sd > 0 ? 0.6 : 2.6), s1 - 2.6, top, v1 - (sd > 0 ? 2.6 : 0.6));
-    // pilaster ribs on the outer face
-    const vo = sd > 0 ? v1 : v0;
-    for (let k = 0; k < 5; k++) {
-      const s = s0 + 3 + (k * (s1 - s0 - 6)) / 4;
-      m.box(s - 0.5, lowRoad - 2, vo - 0.4, s + 0.5, top - 5, vo + 0.4);
+  if (housing) {
+    // cable housings on both sides of the truss, rising above the upper deck (Art Deco steps)
+    for (const sd of [-1, 1]) {
+      const v0 = sd > 0 ? spec.TRUSS_V + 1.2 : -halfV;
+      const v1 = sd > 0 ? halfV : -(spec.TRUSS_V + 1.2);
+      m.emitBy(wall);
+      m.box(s0, lowRoad - 2.3, v0, s1, top - 4, v1);
+      m.emitBy(concreteFlood(baseY, glow, 0.5, 26)); // stepped cornices: lit from below only faintly
+      m.box(s0 + 1.2, top - 4, v0 + (sd > 0 ? 0 : 1.2), s1 - 1.2, top - 1.5, v1 - (sd > 0 ? 1.2 : 0));
+      m.box(s0 + 2.6, top - 1.5, v0 + (sd > 0 ? 0.6 : 2.6), s1 - 2.6, top, v1 - (sd > 0 ? 2.6 : 0.6));
+      // pilaster ribs on the outer face
+      m.emitBy(rib);
+      const vo = sd > 0 ? v1 : v0;
+      for (let k = 0; k < 5; k++) {
+        const s = s0 + 3 + (k * (s1 - s0 - 6)) / 4;
+        m.box(s - 0.5, lowRoad - 2, vo - 0.4, s + 0.5, top - 5, vo + 0.4);
+      }
+      lightSpots.push([(s0 + s1) / 2, top + 0.5, sd * (halfV - 2), 'obst']);
     }
-    lightSpots.push([(s0 + s1) / 2, top + 0.5, sd * (halfV - 2), 'obst']);
+    // portal beam over the decks
+    m.emitBy(concreteFlood(baseY, glow, 0.5, 26));
+    m.box(s0 + 2, top - 7, -(spec.TRUSS_V + 1.3), s1 - 2, top - 3, spec.TRUSS_V + 1.3);
   }
-  // portal beam over the decks
-  m.box(s0 + 2, top - 7, -(spec.TRUSS_V + 1.3), s1 - 2, top - 3, spec.TRUSS_V + 1.3);
+  m.emitBy(null);
 }
 
 /** Double-deck stiffening truss + decks between stations a and b (frame [s, y, v]). */
@@ -290,8 +311,11 @@ function buildTruss(far, farOnly, mid, near, spec, a, b, lightSpots) {
       near.beam([s0, U0 + 0.1, sd * (V - 0.35)], [s0, U0 + 1.05, sd * (V - 0.35)], 0.12, 0.12, true);
     }
     near.thin(0).paint(0xdedbd0, 0.6, 0, 0.2).glow(0.008, 0.008, 0.008);
-    for (const v of [-5.5, -1.85, 1.85, 5.5]) {
-      near.quad([s0 + 1, U0 + 0.03, v - 0.07], [s0 + 1, U0 + 0.03, v + 0.07], [s0 + 4, U0 + 0.03, v + 0.07], [s0 + 4, U0 + 0.03, v - 0.07]);
+    // upper deck (westbound) and lower deck (eastbound) lane lines; heights follow the grade
+    const ka = 1 / step, kb = 4 / step;
+    for (const [y0, y1] of [[U0, U1], [L0, L1]]) {
+      const ya = y0 + (y1 - y0) * ka + 0.03, yb = y0 + (y1 - y0) * kb + 0.03;
+      for (const v of BB_LANE.lines) near.quad([s0 + 1, ya, v - 0.08], [s0 + 1, ya, v + 0.08], [s0 + 4, yb, v + 0.08], [s0 + 4, yb, v - 0.08]);
     }
     if (i % 5 === 0) {
       // upper-deck lamps (pairs) + lower-deck ceiling lights
@@ -307,8 +331,11 @@ function buildTruss(far, farOnly, mid, near, spec, a, b, lightSpots) {
   }
 }
 
-/** Large portal of the Yerba Buena Island tunnel at station s (facing -s when dir = -1). */
-function buildPortal(m, spec, s, dir, lightSpots) {
+/**
+ * Large portal of the Yerba Buena Island tunnel at station s; the bore runs from s towards +dir
+ * (into the hill). groundSV(s, v) = terrain height.
+ */
+function buildPortal(m, spec, s, dir, lightSpots, groundSV = () => -100) {
   const lo = spec.lowerRoad(s), upr = spec.upperRoad(s);
   const y0 = lo - 4, y1 = upr + 15;
   const halfW = 22, thick = 4;
@@ -317,7 +344,7 @@ function buildPortal(m, spec, s, dir, lightSpots) {
     const t = v / oHalf;
     return spring + rise * Math.sqrt(Math.max(0, 1 - t * t));
   };
-  m.paint(COL.concrete, 0.88, 0, 0.85).glow(0.12, 0.105, 0.085).thin(0);
+  m.paint(COL.concrete, 0.88, 0, 0.85).glow(0, 0, 0).thin(0).emitBy(concreteFlood(lo, 0.08, 1, 18));
   const N = 16;
   const vs = [-halfW];
   for (let k = 0; k <= N; k++) vs.push(-oHalf + (2 * oHalf * k) / N);
@@ -349,19 +376,59 @@ function buildPortal(m, spec, s, dir, lightSpots) {
   for (const v of [-halfW + 1.5, -oHalf - 2.2, oHalf + 2.2, halfW - 1.5]) {
     m.box(sF - dir * 0.01 - 0.6, y0, v - 0.9, sF + 0.6, y1 + 0.8, v + 0.9);
   }
-  // upper deck slab spanning the opening + a short tunnel lining (the island's terrain covers
-  // the rest of the bore; keep it shallow so it never pokes through the hillside)
-  m.paint(COL.concreteDark, 0.95, 0, 0.6).glow(0.01, 0.01, 0.01);
-  const sIn = s + dir * 14;
-  m.box(Math.min(s, sIn), upr - 1.4, -oHalf, Math.max(s, sIn), upr, oHalf);
-  m.paint(0x55524c, 0.95, 0, 0.5).glow(0.04, 0.036, 0.025);
-  m.box(Math.min(s, sIn), lo - 0.5, -oHalf - 1, Math.max(s, sIn), lo, oHalf + 1);
-  for (const sd of [-1, 1]) m.box(Math.min(s, sIn), lo, sd * oHalf - (sd > 0 ? 0 : 1), Math.max(s, sIn), spring + rise, sd * oHalf + (sd > 0 ? 1 : 0));
-  m.box(Math.min(s, sIn), spring + rise - 0.5, -oHalf, Math.max(s, sIn), spring + rise + 0.5, oHalf);
+  m.emitBy(null);
+  // upper deck slab + tunnel lining behind the portal (dark bore when looking in). Built in 2 m
+  // slices; beyond the first few metres (hidden by the facade) a slice is only kept where the
+  // island's terrain covers it, so the lining never sticks out of the hillside.
+  const linTop = spring + rise + 0.5;
+  let len = 0;
+  for (let k = 2; k <= 16; k += 2) {
+    const sk = s + dir * k;
+    const g = Math.min(groundSV(sk, -oHalf - 1), groundSV(sk, 0), groundSV(sk, oHalf + 1));
+    if (k > 4 && g < linTop - 0.5) break;
+    len = k;
+  }
+  const sIn = s + dir * len;
+  if (len > 0) {
+    m.paint(COL.concreteDark, 0.95, 0, 0.6).glow(0.01, 0.01, 0.01);
+    m.box(Math.min(s, sIn), upr - 1.4, -oHalf, Math.max(s, sIn), upr, oHalf);
+    m.paint(0x55524c, 0.95, 0, 0.5).glow(0.04, 0.036, 0.025);
+    m.box(Math.min(s, sIn), lo - 0.5, -oHalf - 1, Math.max(s, sIn), lo, oHalf + 1);
+    for (const sd of [-1, 1]) m.box(Math.min(s, sIn), lo, sd * oHalf - (sd > 0 ? 0 : 1), Math.max(s, sIn), spring + rise, sd * oHalf + (sd > 0 ? 1 : 0));
+    m.box(Math.min(s, sIn), spring + rise - 0.5, -oHalf, Math.max(s, sIn), linTop, oHalf);
+  }
   lightSpots.push([s - dir * 2, y1 - 3, -oHalf - 2.2, 'flood']);
   lightSpots.push([s - dir * 2, y1 - 3, oHalf + 2.2, 'flood']);
   lightSpots.push([s + dir * 8, lo + 5.5, 0, 'lowlamp']);
   lightSpots.push([s + dir * 8, upr + 5.5, 0, 'lowlamp']);
+}
+
+/** Truss support bents on Yerba Buena Island's west slope: [{ s, ground }]. Pure. */
+export function ybiSlopeBents(spec, groundSV) {
+  const out = [];
+  const s0 = spec.st.YBI + 6, s1 = spec.portalW - 6;
+  const n = Math.max(1, Math.round((s1 - s0) / 30));
+  for (let i = 1; i <= n; i++) {
+    const s = s0 + ((s1 - s0) * i) / n;
+    const ground = Math.min(groundSV(s, -spec.TRUSS_V), groundSV(s, spec.TRUSS_V));
+    if (spec.lowerRoad(s) - 1.6 - ground > 2) out.push({ s, ground });
+  }
+  return out;
+}
+
+function buildSlopeBent(m, spec, s, ground) {
+  const top = spec.lowerRoad(s) - 1.6;
+  const V = spec.TRUSS_V;
+  m.paint(COL.steel, 0.55, 0.35, 0.55).glow(0.012, 0.013, 0.014).thin(0.5);
+  for (const sd of [-1, 1]) m.beam([s, ground - 2, sd * V], [s, top, sd * V], 1.4, 1.8);
+  m.beam([s, top - 0.6, -V - 0.6], [s, top - 0.6, V + 0.6], 1.6, 1.2);
+  if (top - ground > 6) {
+    m.thin(0.25).beam([s, ground, -V], [s, top - 1.2, V], 0.45, 0.45);
+    m.beam([s, ground, V], [s, top - 1.2, -V], 0.45, 0.45);
+  }
+  m.thin(0);
+  m.paint(COL.concrete, 0.9, 0, 0.8).glow(0.01, 0.01, 0.01);
+  for (const sd of [-1, 1]) m.box(s - 2, ground - 3, sd * V - 2, s + 2, ground + 0.6, sd * V + 2);
 }
 
 /**
@@ -383,9 +450,9 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
     yield;
   }
   // anchorages: W1 (SF waterfront), W4 (centre), YBI
-  buildAnchorage(base, spec, st.W1 - 14, st.W1 + 14, 68, Math.min(groundSV(st.W1), 0) - 2, 20, spots, { glow: 0.07 });
-  buildAnchorage(base, spec, st.W4 - 30, st.W4 + 30, 95, -8, 21, spots, { glow: 0.07 });
-  buildAnchorage(base, spec, st.YBI - 16, st.YBI + 6, 79, Math.min(groundSV(st.YBI), 30) - 4, 20, spots, { glow: 0.07 });
+  buildAnchorage(base, spec, st.W1 - 14, st.W1 + 14, 68, Math.min(groundSV(st.W1), 0) - 2, 20, spots, { glow: 0.045 });
+  buildAnchorage(base, spec, st.W4 - 30, st.W4 + 30, 95, -8, 21, spots, { glow: 0.045 });
+  buildAnchorage(base, spec, st.YBI - 16, st.YBI + 6, 79, Math.min(groundSV(st.YBI), 30) - 4, 20, spots, { glow: 0.045 });
   yield;
   // cables (tube polylines) + suspenders
   base.paint(COL.steel, 0.45, 0.6, 0.35).glow(0.02, 0.022, 0.024);
@@ -430,16 +497,19 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
     buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 210), spots);
     yield;
   }
-  buildPortal(base, spec, spec.sEnd, 1, spots);
-  // east portal of the Yerba Buena Island tunnel (the east span decks start here)
-  buildPortal(base, spec, spec.toSV(...spec.ref.tunnelEB[spec.ref.tunnelEB.length - 1])[0] - 3, -1, spots);
+  // steel bents carrying the truss over the island's west slope (YBI anchorage → west portal)
+  for (const sb of ybiSlopeBents(spec, groundSV)) buildSlopeBent(base, spec, sb.s, sb.ground);
+  yield;
+  buildPortal(base, spec, spec.portalW, 1, spots, groundSV);
+  // east portal of the Yerba Buena Island tunnel (the east span's transition decks start here)
+  buildPortal(base, spec, spec.portalE, -1, spots, groundSV);
   yield;
   // approaches (world-frame meshers share the same mesh via a frame switch)
   const app = bayApproachSpec(spec);
   const wf = (m) => m.setFrame([-origin[0], -origin[1], -origin[2]]);
   for (const m of [base, mid, near]) wf(m);
   for (const [path, key] of [[app.upper, 'upper'], [app.lower, 'lower']]) {
-    buildDeck(base, path, 0, path.length, { halfW: 10.2, depth: 2.6, structure: COL.steel, lines: [-5.5, -1.85, 1.85, 5.5], soffitInset: 0.8 });
+    buildDeck(base, path, 0, path.length, { halfW: 10.2, depth: 2.6, structure: COL.steel, lines: BB_LANE.lines, soffitInset: 0.8 });
     const sts = [];
     for (let s = 12; s < path.length - 8; s += 34) sts.push(s);
     buildPiers(base, path, sts, {
@@ -498,6 +568,23 @@ export function bayWestObstacles(set, spec = bayWestSpec(), kit = { ground: () =
   for (const [s0, s1, top] of [[st.W1 - 14, st.W1 + 14, 68], [st.W4 - 30, st.W4 + 30, 95], [st.YBI - 16, st.YBI + 6, 79]]) {
     const [x, z] = toXZ((s0 + s1) / 2, 0);
     set.obb(x, (top - 20) / 2, z, (s1 - s0) / 2, (top + 20) / 2, 21, ax, az);
+  }
+  // truss support bents on the island's west slope (legs + bracing plane)
+  for (const { s, ground } of ybiSlopeBents(spec, (s, v) => kit.ground(...toXZ(s, v)))) {
+    const top = spec.lowerRoad(s) - 1.6;
+    const [x, z] = toXZ(s, 0);
+    set.obb(x, (top + ground - 2) / 2, z, 1.0, (top - ground + 2) / 2, spec.TRUSS_V + 1.2, ax, az);
+  }
+  // tunnel portals (facades)
+  for (const [sp, dir] of [[spec.portalW, 1], [spec.portalE, -1]]) {
+    const [x, z] = toXZ(sp - dir * 2, 0);
+    const lo = spec.lowerRoad(sp), upr = spec.upperRoad(sp);
+    // two piers either side of the bore + the lintel above it (the bore itself stays open)
+    for (const sd of [-1, 1]) {
+      const [xs, zs] = toXZ(sp - dir * 2, sd * 17.1);
+      set.obb(xs, (lo - 4 + upr + 18.6) / 2, zs, 2.6, (upr + 18.6 - lo + 4) / 2, 4.9, ax, az);
+    }
+    set.obb(x, (upr + 8 + upr + 18.6) / 2, z, 2.6, (upr + 18.6 - upr - 8) / 2, 12.3, ax, az);
   }
   // truss (both decks) as an OBB chain
   for (let s = st.W1; s < spec.sEnd; s += 30) {
@@ -612,6 +699,25 @@ export function bayEastSpec(ref = BB_REF) {
   return { ref, T1, A, R, toXZ, toSV, sW2, sE2, eb, wb, DECK_HALF, TOWER_TOP, SADDLE, cableY, cableV, deckAt, innerV, gap };
 }
 
+/**
+ * YBI transition: short decks from the tunnel's east portal to the starts of the east span's
+ * one-way decks (eastbound = lower, westbound = upper, still stacked here). Pure.
+ * @returns {{lower: DeckPath, upper: DeckPath, halfW: number}}
+ */
+export function ybiEastConnectors(east = bayEastSpec(), west = bayWestSpec()) {
+  const s0 = west.portalE - 1;
+  const mk = (path, y1) => {
+    const f = path.at(0, {});
+    const a = west.toXZ(s0, 0);
+    const y0 = y1 === 'lower' ? west.lowerRoad(s0) : west.upperRoad(s0);
+    const p = new DeckPath([a, [f.x, f.z]]);
+    const L = p.length;
+    p.elev = (st) => y0 + (f.y - y0) * Math.min(1, Math.max(0, st / L));
+    return p;
+  };
+  return { lower: mk(east.eb, 'lower'), upper: mk(east.wb, 'upper'), halfW: 11.4 };
+}
+
 function buildSasTower(m, spec, spots) {
   // four tapered pentagonal legs joined by shear-link beams (white)
   m.paint(COL.white, 0.5, 0.1, 0.35).glow(0.42, 0.43, 0.46).thin(0);
@@ -713,11 +819,11 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
     const sasA = path.project(...spec.toXZ(spec.sW2 - 5, 0));
     const sasB = path.project(...spec.toXZ(spec.sE2 + 5, 0));
     // YBI transition (concrete) — SAS (steel box, white) — Skyway (concrete box girders)
-    buildDeck(base, path, 0, sasA, { halfW: spec.DECK_HALF, depth: 3.2, structure: COL.concrete, lines: [-7.5, -3.75, 0, 3.75, 7.5] });
-    buildDeck(base, path, sasA, sasB, { halfW: spec.DECK_HALF, depth: 5.5, structure: sasStructure, lines: [-7.5, -3.75, 0, 3.75, 7.5], soffitInset: 4 });
+    buildDeck(base, path, 0, sasA, { halfW: spec.DECK_HALF, depth: 3.2, structure: COL.concrete, lines: BB_LANE.lines });
+    buildDeck(base, path, sasA, sasB, { halfW: spec.DECK_HALF, depth: 5.5, structure: sasStructure, lines: BB_LANE.lines, soffitInset: 4 });
     yield;
     // skyway girder: deeper over piers
-    buildDeck(base, path, sasB, path.length, { halfW: spec.DECK_HALF, depth: 5.5, structure: COL.concrete, lines: [-7.5, -3.75, 0, 3.75, 7.5], soffitInset: 4, step: 30 });
+    buildDeck(base, path, sasB, path.length, { halfW: spec.DECK_HALF, depth: 5.5, structure: COL.concrete, lines: BB_LANE.lines, soffitInset: 4, step: 30 });
     yield;
     // piers: YBI transition columns, skyway piers every ~160 m (shorter near the touchdown)
     const sts = [];
@@ -736,6 +842,30 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
     for (let i = 0; i < lights.count; i++) spots.push(['world', lights.pos[i * 3], lights.pos[i * 3 + 1], lights.pos[i * 3 + 2]]);
     yield;
   }
+  // YBI transition decks: tunnel east portal → east span decks (lower deck at grade, upper on
+  // portal frames that straddle it)
+  {
+    const con = ybiEastConnectors(spec);
+    for (const path of [con.lower, con.upper]) {
+      buildDeck(base, path, 0, path.length, { halfW: con.halfW, depth: 2.4, structure: COL.concrete, lines: BB_LANE.lines, step: 12 });
+    }
+    base.paint(COL.concrete, 0.9, 0, 0.8).glow(0.01, 0.01, 0.01).thin(0);
+    const f = {};
+    for (let st = 12; st < con.upper.length - 4; st += 24) {
+      con.upper.at(st, f);
+      const top = f.y - 2.4;
+      const ends = [];
+      for (const sd of [-1, 1]) {
+        const x = f.x + f.rx * sd * 16, z = f.z + f.rz * sd * 16;
+        const g = kit.ground(x, z);
+        if (top - g < 3) continue;
+        base.beam([x, g - 2, z], [x, top - 1.2, z], 2.0, 2.0);
+        ends.push([x, z]);
+      }
+      if (ends.length === 2) base.beam([ends[0][0], top - 0.7, ends[0][1]], [ends[1][0], top - 0.7, ends[1][1]], 2.0, 1.4);
+    }
+  }
+  yield;
   // SAS cross beams between the decks every 30 m + E2 / W2 pier caps
   base.setFrame([0, 0, 0], [spec.A[0], 0, spec.A[1]], [0, 1, 0], [spec.R[0], 0, spec.R[1]]);
   base.paint(sasStructure, 0.6, 0.2, 0.4).glow(0.03, 0.03, 0.03);
@@ -781,6 +911,8 @@ export function bayEastObstacles(set, spec = bayEastSpec(), kit = { ground: () =
   for (const path of [spec.eb, spec.wb]) {
     deckObstacles(set, path, 0, path.length, { halfW: spec.DECK_HALF + 0.3, dyBottom: -5.6, dyTop: 1.4 });
   }
+  const con = ybiEastConnectors(spec);
+  for (const path of [con.lower, con.upper]) deckObstacles(set, path, 0, path.length, { halfW: con.halfW + 0.3, dyBottom: -2.6, dyTop: 1.4, step: 12 });
   for (const sd of [-1, 1]) {
     const pts = [];
     for (let i = 0; i <= 24; i++) {
@@ -810,30 +942,66 @@ export function bayEastObstacles(set, spec = bayEastSpec(), kit = { ground: () =
 // ---------------------------------------------------------------------------------------------
 // Lanes (bridgePaths)
 
+/**
+ * West span bridgePaths: one polyline per deck at the deck axis (the 5 lanes of BB_LANE.width are
+ * centred on it, exactly between the painted lines), at the asphalt surface.
+ * Upper deck = westbound, lower deck = eastbound.
+ */
 export function bayWestLanes(spec = bayWestSpec()) {
   const app = bayApproachSpec(spec);
   const { st } = spec;
-  // westbound upper deck: YBI portal -> W1 -> approach (reverse of the approach path)
+  const dy = 0.02;
+  // westbound upper deck: YBI tunnel (east portal) -> west portal -> W1 -> approach
   const wb = [];
-  for (let s = spec.sEnd; s >= st.W1 + 2; s -= 25) {
-    const [x, z] = spec.toXZ(s, -1.85);
-    wb.push({ x: r2(x), y: r2(spec.upperRoad(s) + 0.3), z: r2(z) });
-  }
-  const up = app.upper.lane(-1.85, { step: 25, reverse: true, dy: 0.3 });
+  const pt = (s, y) => {
+    const [x, z] = spec.toXZ(s, 0);
+    return { x: r2(x), y: r2(y + dy), z: r2(z) };
+  };
+  for (let s = spec.portalE; s > spec.portalW + 1; s -= 25) wb.push(pt(s, spec.upperRoad(s)));
+  for (let s = spec.sEnd; s >= st.W1 + 2; s -= 25) wb.push(pt(s, spec.upperRoad(s)));
+  const up = app.upper.lane(0, { step: 25, reverse: true, dy: APPROACH_ROAD_DY + dy });
   wb.push(...up.slice(1));
-  // eastbound lower deck: approach -> W1 -> portal
-  const eb = app.lower.lane(1.85, { step: 25, dy: 0.3 });
-  for (let s = st.W1 + 2; s <= spec.sEnd; s += 25) {
-    const [x, z] = spec.toXZ(s, 1.85);
-    eb.push({ x: r2(x), y: r2(spec.lowerRoad(s) + 0.3), z: r2(z) });
-  }
-  return { lanes: [wb, eb], speedKmh: 80, lanesPerDirection: 5, decks: ['upper', 'lower'], directions: ['west', 'east'] };
+  // eastbound lower deck: approach -> W1 -> west portal -> through the tunnel to the east portal
+  const eb = app.lower.lane(0, { step: 25, dy: APPROACH_ROAD_DY + dy });
+  for (let s = st.W1 + 2; s < spec.sEnd - 1; s += 25) eb.push(pt(s, spec.lowerRoad(s)));
+  for (let s = spec.sEnd; s <= spec.portalE; s += 25) eb.push(pt(s, spec.lowerRoad(s)));
+  eb.push(pt(spec.portalE, spec.lowerRoad(spec.portalE)));
+  return {
+    lanes: [wb, eb], speedKmh: 80, lanesPerDirection: BB_LANE.count, laneWidth: BB_LANE.width,
+    decks: ['upper', 'lower'], directions: ['west', 'east'],
+  };
 }
 
+/** East span bridgePaths: each one-way deck's axis (from the tunnel's east portal), 5 lanes centred on it. */
 export function bayEastLanes(spec = bayEastSpec()) {
-  const eb = spec.eb.lane(1.9, { step: 25, dy: 0.3 });
-  const wb = spec.wb.lane(-1.9, { step: 25, dy: 0.3, reverse: true });
-  return { lanes: [eb, wb], speedKmh: 80, lanesPerDirection: 5, directions: ['east', 'west'] };
+  const con = ybiEastConnectors(spec);
+  const dy = APPROACH_ROAD_DY + 0.02;
+  const eb = [...con.lower.lane(0, { step: 12, dy }).slice(0, -1), ...spec.eb.lane(0, { step: 25, dy })];
+  const wb = [...spec.wb.lane(0, { step: 25, dy, reverse: true }), ...con.upper.lane(0, { step: 12, dy, reverse: true }).slice(1)];
+  return { lanes: [eb, wb], speedKmh: 80, lanesPerDirection: BB_LANE.count, laneWidth: BB_LANE.width, directions: ['east', 'west'] };
+}
+
+/** Drivable decks of the west span (lane checks): truss decks + approach viaducts. */
+export function bayWestDecks(spec = bayWestSpec()) {
+  const app = bayApproachSpec(spec);
+  const half = spec.TRUSS_V - 0.6; // asphalt edge inside the truss
+  return [
+    { path: spec.trussPath, halfW: half, dy: 0 },
+    { path: spec.trussPath, halfW: half, dy: spec.DECK_GAP },
+    { path: spec.tunnelPath, halfW: 11.2, dy: 0 },
+    { path: spec.tunnelPath, halfW: 11.2, dy: spec.DECK_GAP },
+    { path: app.upper, halfW: 10.2 - 0.45, dy: APPROACH_ROAD_DY },
+    { path: app.lower, halfW: 10.2 - 0.45, dy: APPROACH_ROAD_DY },
+  ];
+}
+
+/** Drivable decks of the east span. */
+export function bayEastDecks(spec = bayEastSpec()) {
+  const con = ybiEastConnectors(spec);
+  return [
+    ...[spec.eb, spec.wb].map((path) => ({ path, halfW: spec.DECK_HALF - 0.45, dy: APPROACH_ROAD_DY })),
+    ...[con.lower, con.upper].map((path) => ({ path, halfW: con.halfW - 0.45, dy: APPROACH_ROAD_DY })),
+  ];
 }
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -841,6 +1009,7 @@ const r2 = (v) => Math.round(v * 100) / 100;
 // ---------------------------------------------------------------------------------------------
 
 const westSpec = bayWestSpec();
+
 const eastSpec = bayEastSpec();
 
 export const BAY_BRIDGE_DEFS = [
@@ -858,6 +1027,7 @@ export const BAY_BRIDGE_DEFS = [
     build: (kit) => buildBayWest(kit, westSpec),
     obstacles: (set, kit) => bayWestObstacles(set, westSpec, kit),
     bridgePath: { key: 'bayBridgeWest', get: () => bayWestLanes(westSpec) },
+    decks: () => bayWestDecks(westSpec),
     flyUnder: (() => {
       const s = westSpec.mid1;
       const [x, z] = westSpec.toXZ(s, 0);
@@ -880,5 +1050,6 @@ export const BAY_BRIDGE_DEFS = [
     build: (kit) => buildBayEast(kit, eastSpec),
     obstacles: (set, kit) => bayEastObstacles(set, eastSpec, kit),
     bridgePath: { key: 'bayBridgeEast', get: () => bayEastLanes(eastSpec) },
+    decks: () => bayEastDecks(eastSpec),
   },
 ];

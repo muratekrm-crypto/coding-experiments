@@ -33,10 +33,20 @@ export function fmtSpeed(ms, units) {
 export function fmtAlt(m, units) {
   return `${group(toAlt(m, units))} ${altUnit(units)}`;
 }
-export function fmtVs(ms, units) {
+/**
+ * Vertical speed as a signed number without the unit ('+700', '−1200', '0'; metric '+2.5', '0.0').
+ * Rounds FIRST so a value that rounds to zero never shows a sign ('+0').
+ */
+export function signedVs(ms, units) {
   const v = toVs(ms, units);
-  const r = isMetric(units) ? v.toFixed(1) : String(Math.round(v / 10) * 10);
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${r.replace('-', '')} ${vsUnit(units)}`;
+  const metric = isMetric(units);
+  const r = metric ? Math.round(v * 10) / 10 : Math.round(v / 10) * 10;
+  const a = Math.abs(r);
+  const txt = metric ? a.toFixed(1) : String(a);
+  return r > 0 ? `+${txt}` : r < 0 ? `−${txt}` : txt;
+}
+export function fmtVs(ms, units) {
+  return `${signedVs(ms, units)} ${vsUnit(units)}`;
 }
 export function fmtDist(m, units, digits = 1) {
   return `${toDist(m, units).toFixed(digits)} ${distUnit(units)}`;

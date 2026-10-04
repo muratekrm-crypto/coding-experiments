@@ -8,7 +8,7 @@ import { Mesher } from './mesher.js';
 import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { SM_REF, RSR_REF, DB_REF } from './refData.js';
-import { buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, at } from './viaduct.js';
+import { buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, at, ROAD_DY } from './viaduct.js';
 import { WORLD_BOUNDS } from '../../core/geo.js';
 
 /** Elevation of path B taken from path A's profile (sampled table, fast). */
@@ -45,6 +45,11 @@ function clipEast(pts, maxX) {
   return out;
 }
 
+/** 3 lanes of 12 ft centred on each one-way deck (San Mateo, Dumbarton). */
+const LANE3 = { width: 3.6, lines: [-1.8, 1.8] };
+/** 2 lanes per deck (Richmond–San Rafael), centred on the deck axis. */
+const LANE2 = { width: 3.6, lines: [0] };
+
 // ---------------------------------------------------------------------------------------------
 // San Mateo–Hayward Bridge
 
@@ -67,9 +72,9 @@ function* buildSanMateo(kit, spec = sanMateoSpec()) {
   for (const [path, s1] of [[spec.a, spec.aEnd], [spec.b, spec.b.length]]) {
     const [h0, h1] = [path.project(...xz(spec.a, spec.hiRise[0])), path.project(...xz(spec.a, spec.hiRise[1]))];
     // high-rise: steel box girder (blue-grey), trestle: concrete slab
-    buildDeck(base, path, 0, h0, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: [-2.1, 2.1], step: 40, soffitInset: 0.6 });
-    buildDeck(base, path, h0, h1, { halfW: spec.halfW, depth: 4.2, structure: 0x7f8f98, lines: [-2.1, 2.1], step: 25, soffitInset: 2 });
-    buildDeck(base, path, h1, s1, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: [-2.1, 2.1], step: 50, soffitInset: 0.6 });
+    buildDeck(base, path, 0, h0, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 40, soffitInset: 0.6 });
+    buildDeck(base, path, h0, h1, { halfW: spec.halfW, depth: 4.2, structure: 0x7f8f98, lines: LANE3.lines, step: 25, soffitInset: 2 });
+    buildDeck(base, path, h1, s1, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 50, soffitInset: 0.6 });
     yield;
     const hi = [];
     const [c0, c1] = [path.project(...xz(spec.a, spec.channel[0])), path.project(...xz(spec.a, spec.channel[1]))];
@@ -122,14 +127,42 @@ export function richmondSpec(ref = RSR_REF) {
     [humps[1] - 300, 40], [humps[1], 60], [humps[1] + 300, 40], [5300, 27], [6250, 22], [6900, 16], [a.length, 13],
   ]);
   const GAP = 7.6;
-  const bPts = ref.b.slice().reverse(); // Marin -> Richmond
-  const b = new DeckPath(bPts);
-  b.elev = borrowElev(b, a, GAP);
-  return { a, b, humps, GAP, truss: [1250, 6250], halfW: 6.2, V: 7.2 };
+  const truss = [1250, 6250];
+  // upper deck (westbound): Overture maps it 4–8 m beside the lower deck, but over the truss the two
+  // decks are stacked — pull path b onto a's axis there, blending back to b on the approaches
+  const u = new DeckPath(stackOnto(ref.b.slice().reverse(), a, truss, 260)); // Marin -> Richmond
+  u.elev = borrowElev(u, a, GAP);
+  const ut = [u.project(...xz(a, truss[0])), u.project(...xz(a, truss[1]))];
+  return { a, b: u, u, ut, humps, GAP, truss, halfW: 6.2, V: 7.2 };
+}
+
+/**
+ * Polyline `pts` (resampled every ~15 m) pulled laterally onto path `a` with weight 1 inside the
+ * station range [t0, t1] of a, easing to 0 over `blend` metres outside it.
+ */
+function stackOnto(pts, a, [t0, t1], blend) {
+  const dense = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, z0] = pts[i], [x1, z1] = pts[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 15));
+    for (let k = 0; k < n; k++) dense.push([x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n]);
+  }
+  dense.push(pts[pts.length - 1]);
+  const g = {};
+  return dense.map(([x, z]) => {
+    const sa = a.project(x, z);
+    const d = sa < t0 ? t0 - sa : sa > t1 ? sa - t1 : 0;
+    const t = Math.min(1, d / blend);
+    const w = 1 - t * t * (3 - 2 * t);
+    if (w <= 0) return [x, z];
+    a.at(sa, g);
+    const v = (x - g.x) * g.rx + (z - g.z) * g.rz;
+    return [x - w * v * g.rx, z - w * v * g.rz];
+  });
 }
 
 /** Double-deck truss along path a between s0 and s1 (lower road = a.elev, upper = + GAP). */
-function buildDoubleTruss(far, mid, spec, s0, s1, lights) {
+function buildDoubleTruss(far, mid, near, spec, s0, s1, lights) {
   const { a, GAP, V } = spec;
   const P = 9.5;
   const steel = 0x9aa1a2;
@@ -140,8 +173,15 @@ function buildDoubleTruss(far, mid, spec, s0, s1, lights) {
     const sa = s0 + i * st, sb = sa + st;
     // roads: lower deck slab (inside), upper deck slab (on top)
     far.paint(0x3f4043, 0.9, 0, 0.3).glow(0.005, 0.005, 0.004);
-    far.quad(p(sa, -V + 0.5, 0.05), p(sa, V - 0.5, 0.05), p(sb, V - 0.5, 0.05), p(sb, -V + 0.5, 0.05));
-    far.quad(p(sa, -V + 0.5, GAP + 0.05), p(sa, V - 0.5, GAP + 0.05), p(sb, V - 0.5, GAP + 0.05), p(sb, -V + 0.5, GAP + 0.05));
+    far.quad(p(sa, -V + 0.5, ROAD_DY), p(sa, V - 0.5, ROAD_DY), p(sb, V - 0.5, ROAD_DY), p(sb, -V + 0.5, ROAD_DY));
+    far.quad(p(sa, -V + 0.5, GAP + ROAD_DY), p(sa, V - 0.5, GAP + ROAD_DY), p(sb, V - 0.5, GAP + ROAD_DY), p(sb, -V + 0.5, GAP + ROAD_DY));
+    // dashed lane lines on both decks
+    if (near && st > 5) {
+      near.paint(0xdedbd0, 0.6, 0, 0.2).glow(0.008, 0.008, 0.008);
+      for (const dy of [ROAD_DY + 0.03, GAP + ROAD_DY + 0.03]) {
+        for (const v of LANE2.lines) near.quad(p(sa + 1, v - 0.08, dy), p(sa + 1, v + 0.08, dy), p(sa + 4, v + 0.08, dy), p(sa + 4, v - 0.08, dy));
+      }
+    }
     far.paint(0x6f7576, 0.8, 0.3, 0.6).glow(0.004, 0.004, 0.004);
     far.quad(p(sa, V, -1.6), p(sa, -V, -1.6), p(sb, -V, -1.6), p(sb, V, -1.6));
     far.quad(p(sa, V, GAP - 0.8), p(sa, -V, GAP - 0.8), p(sb, -V, GAP - 0.8), p(sb, V, GAP - 0.8));
@@ -188,6 +228,38 @@ function buildDoubleTruss(far, mid, spec, s0, s1, lights) {
   }
 }
 
+/**
+ * Piers of the upper (westbound) approach deck: ordinary twin columns where it runs beside the
+ * lower deck; where the decks overlap (stacked), the columns stand outside the lower deck and
+ * carry a cap beam under the upper deck (a two-level bent).
+ */
+function upperApproachBents(m, spec, sts, ground) {
+  const { a, u, halfW, GAP } = spec;
+  const f = {}, g = {};
+  const plain = [];
+  m.paint(0xb0aca2, 0.88, 0, 0.8).glow(0.01, 0.009, 0.008).thin(0);
+  for (const s of sts) {
+    u.at(s, f);
+    a.at(a.project(f.x, f.z), g);
+    const off = (f.x - g.x) * g.rx + (f.z - g.z) * g.rz; // upper deck axis relative to the lower deck
+    if (Math.abs(off) > 2 * halfW + 1.5) {
+      plain.push(s);
+      continue;
+    }
+    const top = f.y - 2.2;
+    const vl = Math.min(off - halfW * 0.55, -(halfW + 1.0)), vr = Math.max(off + halfW * 0.55, halfW + 1.0);
+    for (const v of [vl, vr]) {
+      const x = g.x + g.rx * v, z = g.z + g.rz * v;
+      const y0 = Math.max(Math.min(ground(x, z), top - 3), -40) - 2;
+      m.beam([x, y0, z], [x, top - 1.2, z], 1.8, 1.8);
+    }
+    const yc = top - 0.7;
+    m.beam([g.x + g.rx * (vl - 0.9), yc, g.z + g.rz * (vl - 0.9)], [g.x + g.rx * (vr + 0.9), yc, g.z + g.rz * (vr + 0.9)], 1.8, 1.4);
+    void GAP;
+  }
+  if (plain.length) buildPiers(m, u, plain, { halfW, depth: 2.2, ground, color: 0xb0aca2, style: 'twin', colW: 1.8 });
+}
+
 function* buildRichmond(kit, spec = richmondSpec()) {
   const mpt = spec.a.at(spec.a.length / 2, {});
   const origin = [Math.round(mpt.x), 0, Math.round(mpt.z)];
@@ -196,19 +268,20 @@ function* buildRichmond(kit, spec = richmondSpec()) {
   const lights = new LightSet();
   const ground = (x, z) => kit.ground(x, z);
   const [t0, t1] = spec.truss;
-  for (let s = t0; s < t1; s += 420) {
-    buildDoubleTruss(base, mid, spec, s, Math.min(t1, s + 420), lights);
+  for (let s = t0; s < t1; s += 100) {
+    buildDoubleTruss(base, mid, near, spec, s, Math.min(t1, s + 100), lights);
     yield;
   }
-  // approaches: separate decks for each direction
-  const bt0 = spec.b.project(...xz(spec.a, t0)), bt1 = spec.b.project(...xz(spec.a, t1));
-  for (const [path, r0, r1] of [[spec.a, 0, t0], [spec.a, t1, spec.a.length], [spec.b, 0, bt0], [spec.b, bt1, spec.b.length]]) {
-    buildDeck(base, path, r0, r1, { halfW: spec.halfW, depth: 2.2, structure: 0xb0aca2, lines: [0], step: 30, soffitInset: 1 });
+  // approaches: separate decks for each direction (the upper one stacked over the lower near the truss)
+  const [ut0, ut1] = spec.ut;
+  for (const [path, r0, r1, upper] of [[spec.a, 0, t0, false], [spec.a, t1, spec.a.length, false], [spec.u, 0, ut0, true], [spec.u, ut1, spec.u.length, true]]) {
+    buildDeck(base, path, r0, r1, { halfW: spec.halfW, depth: 2.2, structure: 0xb0aca2, lines: LANE2.lines, step: 30, soffitInset: 1 });
     const sts = [];
     for (let s = r0 + 25; s < r1 - 10; s += 45) sts.push(s);
-    buildPiers(base, path, sts, { halfW: spec.halfW, depth: 2.2, ground, color: 0xb0aca2, style: 'twin', colW: 1.8 });
+    if (!upper) buildPiers(base, path, sts, { halfW: spec.halfW, depth: 2.2, ground, color: 0xb0aca2, style: 'twin', colW: 1.8 });
+    else upperApproachBents(base, spec, sts, ground);
+    yield;
   }
-  yield;
   // truss piers: tall concrete twin columns every ~88 m, main piers at the cantilevers
   const pierS = [];
   for (let s = t0 + 44; s < t1 - 10; s += 88) {
@@ -235,11 +308,11 @@ function richmondObstacles(set, kit, spec = richmondSpec()) {
     // through-truss above the upper deck around the main piers
     deckObstacles(set, spec.a, c - 330, c + 330, { halfW: spec.V + 0.5, dyBottom: spec.GAP, dyTop: spec.GAP + 21, step: 30 });
   }
-  const bt0 = spec.b.project(...xz(spec.a, t0)), bt1 = spec.b.project(...xz(spec.a, t1));
+  const [ut0, ut1] = spec.ut;
   deckObstacles(set, spec.a, 0, t0, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
   deckObstacles(set, spec.a, t1, spec.a.length, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
-  deckObstacles(set, spec.b, 0, bt0, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
-  deckObstacles(set, spec.b, bt1, spec.b.length, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
+  deckObstacles(set, spec.u, 0, ut0, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
+  deckObstacles(set, spec.u, ut1, spec.u.length, { halfW: spec.halfW + 0.3, dyBottom: -2.4, dyTop: 1.4 });
   const pierS = [];
   for (let s = t0 + 44; s < t1 - 10; s += 88) pierS.push(s);
   pierObstacles(set, spec.a, pierS, { halfW: spec.V * 1.6, depth: 1.8, ground: kit.ground, r: 2.2 });
@@ -267,7 +340,7 @@ function* buildDumbarton(kit, spec = dumbartonSpec()) {
   const ground = (x, z) => kit.ground(x, z);
   for (const path of [spec.a, spec.b]) {
     const h0 = path.project(...xz(spec.a, spec.hiRise[0])), h1 = path.project(...xz(spec.a, spec.hiRise[1]));
-    buildDeck(base, path, 0, path.length, { halfW: spec.halfW, depth: 2.4, structure: 0xb5b0a6, lines: [-2.1, 2.1], step: 30, soffitInset: 1.2 });
+    buildDeck(base, path, 0, path.length, { halfW: spec.halfW, depth: 2.4, structure: 0xb5b0a6, lines: LANE3.lines, step: 30, soffitInset: 1.2 });
     const hi = [];
     for (let s = h0; s < h1; s += 104) hi.push(s);
     buildPiers(base, path, hi, { halfW: spec.halfW, depth: 2.4, ground, color: 0xb5b0a6, style: 'hammer', colW: 2.6 });
@@ -294,11 +367,17 @@ function dumbartonObstacles(set, kit, spec = dumbartonSpec()) {
 
 // ---------------------------------------------------------------------------------------------
 
-const lanes2 = (a, b, aEnd, n, speed) => ({
-  lanes: [a.lane(0, { step: 40, s1: aEnd ?? a.length, dy: 0.3 }), b.lane(0, { step: 40, reverse: true, dy: 0.3 })],
+/** Two one-way decks: each polyline is its deck axis (lanes centred on it) at the asphalt surface. */
+const lanes2 = (a, b, aEnd, lane, speed) => ({
+  lanes: [a.lane(0, { step: 40, s1: aEnd ?? a.length, dy: ROAD_DY + 0.02 }), b.lane(0, { step: 40, reverse: true, dy: ROAD_DY + 0.02 })],
   speedKmh: speed,
-  lanesPerDirection: n,
+  lanesPerDirection: lane.lines.length + 1,
+  laneWidth: lane.width,
 });
+const decks2 = (a, b, halfW, aEnd = a.length) => [
+  { path: a, halfW: halfW - 0.45, dy: ROAD_DY, s1: aEnd },
+  { path: b, halfW: halfW - 0.45, dy: ROAD_DY },
+];
 
 const smSpec = sanMateoSpec();
 const rsrSpec = richmondSpec();
@@ -319,7 +398,8 @@ export const BRIDGE_DEFS = [
     lod: { near: 1500, mid: 6000, max: 60000 },
     build: (kit) => buildSanMateo(kit, smSpec),
     obstacles: (set, kit) => sanMateoObstacles(set, kit, smSpec),
-    bridgePath: { key: 'sanMateo', get: () => lanes2(smSpec.a, smSpec.b, smSpec.aEnd, 3, 90) },
+    bridgePath: { key: 'sanMateo', get: () => lanes2(smSpec.a, smSpec.b, smSpec.aEnd, LANE3, 90) },
+    decks: () => decks2(smSpec.a, smSpec.b, smSpec.halfW, smSpec.aEnd),
   },
   {
     id: 'richmond-san-rafael-bridge',
@@ -334,7 +414,8 @@ export const BRIDGE_DEFS = [
     lod: { near: 1500, mid: 6000, max: 60000 },
     build: (kit) => buildRichmond(kit, rsrSpec),
     obstacles: (set, kit) => richmondObstacles(set, kit, rsrSpec),
-    bridgePath: { key: 'richmond', get: () => ({ ...lanes2(rsrSpec.a, rsrSpec.b, null, 2, 80), decks: ['lower', 'upper'] }) },
+    bridgePath: { key: 'richmond', get: () => ({ ...lanes2(rsrSpec.a, rsrSpec.u, null, LANE2, 80), decks: ['lower', 'upper'], directions: ['east', 'west'] }) },
+    decks: () => decks2(rsrSpec.a, rsrSpec.u, rsrSpec.halfW),
   },
   {
     id: 'dumbarton-bridge',
@@ -349,6 +430,7 @@ export const BRIDGE_DEFS = [
     lod: { near: 1500, mid: 6000, max: 50000 },
     build: (kit) => buildDumbarton(kit, dbSpec),
     obstacles: (set, kit) => dumbartonObstacles(set, kit, dbSpec),
-    bridgePath: { key: 'dumbarton', get: () => lanes2(dbSpec.a, dbSpec.b, null, 3, 90) },
+    bridgePath: { key: 'dumbarton', get: () => lanes2(dbSpec.a, dbSpec.b, null, LANE3, 90) },
+    decks: () => decks2(dbSpec.a, dbSpec.b, dbSpec.halfW),
   },
 ];

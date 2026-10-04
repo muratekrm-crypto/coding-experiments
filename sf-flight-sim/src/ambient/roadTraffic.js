@@ -9,6 +9,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildRoadNetworkJob } from './roadNetwork.js';
 import { createTrafficAllocator, CLASS_RADIUS } from './trafficAlloc.js';
 import { MeshBuilder, toLinear } from './meshBuilder.js';
+import { markRange } from './attrs.js';
 import { ADDITIVE_FOG_GLSL, applyLightScale } from './materials.js';
 
 const CAPACITY = { low: 1200, medium: 2000, high: 3000 };
@@ -268,7 +269,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   let geo = null;
   let ptsGeo = null;
   let bridgeKeys = '';
-  let lastCheck = 0;
+  let checkIn = 0; // frames until the next rebuild check
   let job = null; // time-sliced network build in progress
   let jobT0 = 0;
   const state = { built: false, buildMs: 0, chains: 0, samples: 0, cars: 0, bridges: 0 };
@@ -276,6 +277,18 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   function bridgeSignature() {
     const bp = ctx.landmarks?.bridgePaths;
     return bp ? Object.keys(bp).sort().join(',') : '';
+  }
+  // cheap change detection for the periodic check (no allocation unless something changed)
+  let seenBp = null;
+  let seenBpCount = 0;
+  function bridgesChanged() {
+    const bp = ctx.landmarks?.bridgePaths ?? null;
+    let n = 0;
+    if (bp) for (const k in bp) n++;
+    if (bp === seenBp && n === seenBpCount) return false;
+    seenBp = bp;
+    seenBpCount = n;
+    return bridgeSignature() !== bridgeKeys;
   }
 
   /** Starts a (time-sliced) network build; false while the terrain is not there yet. */
@@ -323,7 +336,19 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     tex.colorSpace = THREE.NoColorSpace;
     tex.needsUpdate = true;
     uniforms.uRoad.value = tex;
+    buildInstances();
+    state.built = true;
+    state.buildMs = Math.round(performance.now() - jobT0);
+    state.uploadMs = Math.round(performance.now() - t0);
+    state.chains = net.chains.length;
+    state.samples = net.samples;
+    state.bridges = net.stats.bridgeChains;
+    return true;
+  }
 
+  /** Allocator + instanced vehicle / light geometry for the current quality (network unchanged). */
+  function buildInstances() {
+    disposeInstances();
     const cap = CAPACITY[ctx.settings?.quality] ?? CAPACITY.high;
     alloc = createTrafficAllocator(net, { capacity: cap, seed });
     const base = buildVehicleGeometry();
@@ -355,23 +380,22 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     points.renderOrder = 21;
     points.name = 'ambient-vehicle-lights';
     group.add(points);
-    state.built = true;
-    state.buildMs = Math.round(performance.now() - jobT0);
-    state.uploadMs = Math.round(performance.now() - t0);
-    state.chains = net.chains.length;
-    state.samples = net.samples;
-    state.bridges = net.stats.bridgeChains;
-    return true;
   }
 
-  function disposeGpu() {
+  function disposeInstances() {
     if (mesh) group.remove(mesh);
     if (points) group.remove(points);
     geo?.dispose();
     ptsGeo?.dispose();
-    tex?.dispose();
     lightMat?.dispose();
-    mesh = points = geo = ptsGeo = tex = lightMat = null;
+    mesh = points = geo = ptsGeo = lightMat = null;
+    alloc = null;
+  }
+
+  function disposeGpu() {
+    disposeInstances();
+    tex?.dispose();
+    tex = null;
     state.built = false;
   }
 
@@ -379,12 +403,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   startBuild(); // built in slices during the first frames (the menu); retried if the terrain is late
 
   function markAll() {
-    for (const name of INST) {
-      const a = geo.getAttribute(name);
-      a.clearUpdateRanges();
-      a.addUpdateRange(0, alloc.state.count * 4);
-      a.needsUpdate = true;
-    }
+    for (let k = 0; k < INST.length; k++) markRange(geo.getAttribute(INST[k]), alloc.state.count * 4);
   }
 
   let lastDensity = -1;
@@ -402,27 +421,28 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
       return alloc;
     },
     /**
-     * @param {number} T ambient clock (s)
-     * @param {number} dt
-     * @param {number} night 0..1
-     * @param {number} activity 0..1 diurnal traffic density
+     * @param {{T:number, night:number, activity:number}} f shared frame state (ambient clock,
+     *   night 0..1, diurnal traffic density 0..1)
      */
-    update(T, dt, night, activity) {
+    update(f) {
       if (job) stepBuild(state.built ? 2 : 4);
-      const now = performance.now();
-      if (!job && now - lastCheck > 2000) {
-        lastCheck = now;
-        // late terrain / late landmark bridges / quality change → (re)build the network
+      if (!job && --checkIn <= 0) {
+        checkIn = 120; // ~2 s at 60 fps (frame-counted: no wall-clock reads on the hot path)
+        // late terrain / late landmark bridges → (re)build the network; quality → new allocator
         const q = ctx.settings?.quality;
-        if (!state.built || bridgeSignature() !== bridgeKeys || q !== lastQuality) {
+        if (!state.built || bridgesChanged()) {
           lastQuality = q;
           startBuild();
+          lastDensity = -1;
+        } else if (q !== lastQuality) {
+          lastQuality = q;
+          buildInstances();
           lastDensity = -1;
         }
       }
       if (!state.built || !mesh) return;
       const cam = ctx.camera.position;
-      const density = Math.round(activity * 20) / 20;
+      const density = Math.round(f.activity * 20) / 20;
       const s = alloc.state;
       const moved = Math.hypot(cam.x - s.lastX, cam.z - s.lastZ);
       if (!(moved < 300) || density !== lastDensity) {
@@ -433,10 +453,10 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
         markAll();
         state.cars = s.count;
       }
-      uniforms.uTime.value = T;
-      uniforms.uNight.value = night;
+      uniforms.uTime.value = f.T;
+      uniforms.uNight.value = f.night;
       mesh.visible = s.count > 0;
-      points.visible = s.count > 0 && night > 0.04;
+      points.visible = s.count > 0 && f.night > 0.04;
       applyLightScale(lightMat.uniforms.uScale, ctx);
     },
     dispose() {

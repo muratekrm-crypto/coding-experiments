@@ -13,9 +13,11 @@
 //
 // ctx.ambient = { aircraft: [{x,y,z,heading,type,callsign,airline,phase,runway,speed,alt,vs,onGround}],
 //                 boats: [{x,y,z,heading,type,model,name,speed,length}], stats(), clock, setClock(T), … }
+// Per-frame work is allocation-free: inputs reach the subsystems through one shared `frame` object
+// (floats passed as arguments to functions that are not inlined get boxed into heap numbers).
 import * as THREE from 'three';
 import { getAmbientRunways } from './airfield.js';
-import { createAirTraffic, AIRLINES, LOOPS } from './airTraffic.js';
+import { createAirTraffic, AIRLINES, LOOPS, TRAFFIC_RADIUS } from './airTraffic.js';
 import { PHASES } from './flightpaths.js';
 import { createBodyMaterial } from './materials.js';
 import { LightBatch } from './lights.js';
@@ -65,7 +67,6 @@ export async function init(ctx) {
   const bodyMat = createBodyMaterial();
   const lights = new LightBatch(ctx, 1100);
   const av = createAircraftView(ctx, bodyMat, lights);
-  av.setWorld(ctx.world);
   root.add(av.group);
   root.add(lights.points);
   const timings = { air: Math.round(performance.now() - tAir), init: 0 };
@@ -103,32 +104,53 @@ export async function init(ctx) {
   const airPool = [];
   const aircraftList = [];
   const boatList = [];
-  const player = { x: 0, y: 0, z: 0, vx: 0, vz: 0, agl: 0 };
-  let T = T0;
-  let blockTimer = 0;
+  /** Player state for the controller's protection logic (refreshed every 0.25 s). */
+  const player = { x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, agl: 0.5, heading: 0.5, acc: 0.5, radius: 20.5, gs: 0.5 };
+  /** Shared per-frame inputs of every subsystem (written here, read there: no boxed float args). */
+  const frame = { T: T0 + 0.5, dt: 0.5, night: 0.5, activity: 0.5, windFrom: 280.5, hour: 12.5 };
+  frame.T = T0;
+  const prot = { timer: 0.5, dt: 0.5 }; // protection refresh countdown (object fields: no boxed floats)
+  let purgePending = true; // the player has just spawned
   let enabled = settings.traffic !== false;
-  let updateMs = 0;
-  const pose = {};
+  const perf = { updateMs: 0.5 };
+  let frameNo = 0;
+  let lastHour = NaN;
+  const pose = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5, alpha: 0.5, seed: 0.5 };
 
   function entry(i) {
     while (airPool.length <= i) {
-      airPool.push({ x: 0, y: 0, z: 0, heading: 0, type: '', callsign: '', airline: '', phase: '', runway: '', speed: 0, alt: 0, vs: 0, onGround: false, alpha: 1 });
+      airPool.push({ x: 0.5, y: 0.5, z: 0.5, heading: 0.5, type: '', callsign: '', airline: '', phase: '', runway: '', speed: 0.5, alt: 0.5, vs: 0.5, onGround: false, alpha: 1.5, solid: true, label: '' });
     }
     return airPool[i];
   }
 
+  /** Refreshes `player` from the flight state (prot.dt = seconds since the last refresh, 0 = reset). */
   function updatePlayer() {
+    const dt = prot.dt;
     const st = ctx.aircraft?.state;
     if (!st?.position) {
       air.setPlayer(null);
       return;
     }
+    const vx = st.velocity?.x ?? 0;
+    const vz = st.velocity?.z ?? 0;
+    const gs = Math.hypot(vx, vz);
+    // along-track acceleration (take-off roll / braking) for the conflict prediction
+    if (dt > 0) {
+      const a = (gs - player.gs) / dt;
+      player.acc = Math.max(-5, Math.min(5, player.acc * 0.5 + a * 0.5));
+    }
+    player.gs = gs;
     player.x = st.position.x;
     player.y = st.position.y;
     player.z = st.position.z;
-    player.vx = st.velocity?.x ?? 0;
-    player.vz = st.velocity?.z ?? 0;
+    player.vx = vx;
+    player.vy = st.velocity?.y ?? 0;
+    player.vz = vz;
+    player.heading = Number.isFinite(st.heading) ? st.heading : 0;
     player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z);
+    const cfg = ctx.aircraft?.config;
+    player.radius = ctx.aircraftVisual?.info?.radius ?? (cfg?.wingspan ? cfg.wingspan / 2 + 2 : 18);
     air.setPlayer(player);
   }
 
@@ -144,44 +166,66 @@ export async function init(ctx) {
   const offSettings = ctx.bus.on('settings:changed', ({ key, value }) => {
     if (key === 'traffic') setEnabled(value !== false);
   });
-  // a new player aircraft/spawn: re-evaluate runway protection immediately
+  // a new player aircraft/spawn: re-evaluate the protection now and clear the new runway / spawn point
   const offChanged = ctx.bus.on('aircraft:changed', () => {
-    blockTimer = 0;
+    prot.timer = 0;
+    player.acc = 0;
+    player.gs = 0;
+    purgePending = true;
   });
 
-  // obstacles: AI aircraft (spheres) and large hulls (oriented boxes) are solid
+  // obstacles: AI aircraft (spheres) and large hulls (oriented boxes) are solid; aircraft being
+  // retired (conflict guard / respawn purge) are not
+  const hit = { name: 'traffic', label: '' };
   const offObstacle = ctx.world?.addObstacle?.({
     name: 'ambient-traffic',
     test(x, y, z, r) {
       if (!enabled) return null;
       for (let i = 0; i < aircraftList.length; i++) {
         const a = aircraftList[i];
-        const rr = (a.type === 'heavy' ? 26 : a.type === 'ga' || a.type === 'heli' ? 5 : 16) + r;
+        if (!a.solid) continue;
+        const small = a.type === 'ga' || a.type === 'heli';
+        const rr = (a.type === 'heavy' ? 26 : small ? 5 : 16) + r;
         const dx = x - a.x;
-        const dy = y - (a.y + (a.type === 'ga' || a.type === 'heli' ? 1.5 : 3.5));
+        const dy = y - (a.y + (small ? 1.5 : 3.5));
         const dz = z - a.z;
-        if (dx * dx + dy * dy + dz * dz < rr * rr) return { name: 'traffic', label: a.callsign };
+        if (dx * dx + dy * dy + dz * dz < rr * rr) {
+          hit.label = a.label;
+          return hit;
+        }
       }
       return null;
     },
   });
   const offBoatObstacle = boats ? ctx.world?.addObstacle?.({ name: 'ambient-boats', test: (x, y, z, r) => (enabled ? boats.obstacle.test(x, y, z, r) : null) }) : null;
 
-  function updateAir(night, dt) {
-    blockTimer -= dt;
-    if (blockTimer <= 0) {
-      blockTimer = 0.25;
+  function updateAir() {
+    prot.timer -= frame.dt;
+    const protect = prot.timer <= 0 || purgePending;
+    if (protect) {
+      prot.dt = prot.timer <= 0 ? 0.25 - prot.timer : 0;
       updatePlayer();
+      prot.timer = 0.25;
     }
-    air.update(T);
-    av.begin();
+    air.clock.T = frame.T;
+    air.step();
+    if (protect) {
+      if (purgePending) {
+        purgePending = false;
+        air.purge();
+      }
+      air.guard();
+    }
+    av.begin(frame);
     let n = 0;
     const slots = air.slots;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active) continue;
       air.sample(s, pose);
-      av.add(s.type, pose, s.livery, s.alpha, T, (s.k * 0.6180339) % 1, night);
+      pose.alpha = s.alpha;
+      pose.seed = (s.k * 0.6180339) % 1;
+      av.add(s.type, pose, s.livery);
       const e = entry(n++);
       e.x = pose.x;
       e.y = pose.y;
@@ -189,19 +233,23 @@ export async function init(ctx) {
       e.heading = pose.hdg;
       e.type = s.type;
       e.callsign = s.callsign;
+      e.label = s.label;
       e.airline = s.airline.name;
-      e.phase = PHASES[pose.phase] ?? '';
+      e.phase = s.holding ? 'hold' : PHASES[pose.phase] ?? '';
       e.runway = s.runway;
       e.speed = pose.speed;
       e.alt = pose.y;
       e.vs = pose.vs;
       e.onGround = (pose.flags & 2) !== 0;
       e.alpha = s.alpha;
+      e.solid = s.solid && s.alpha > 0.5;
     }
     for (let i = 0; i < air.loops.length; i++) {
-      air.sampleLoop(i, T, pose);
+      air.sampleLoopNow(i, pose);
       const def = air.loops[i].def;
-      av.add(def.type, pose, i, 1, T, i * 0.37, night);
+      pose.alpha = 1;
+      pose.seed = i * 0.37;
+      av.add(def.type, pose, i);
       const e = entry(n++);
       e.x = pose.x;
       e.y = pose.y;
@@ -209,6 +257,7 @@ export async function init(ctx) {
       e.heading = pose.hdg;
       e.type = def.type;
       e.callsign = def.call;
+      e.label = def.label;
       e.airline = def.airline;
       e.phase = 'tour';
       e.runway = '';
@@ -217,10 +266,11 @@ export async function init(ctx) {
       e.vs = pose.vs;
       e.onGround = false;
       e.alpha = 1;
+      e.solid = true;
     }
     for (let i = 0; i < n; i++) aircraftList[i] = airPool[i];
     aircraftList.length = n;
-    av.end(night);
+    av.end();
   }
 
   timings.init = Math.round(performance.now() - t0);
@@ -231,19 +281,21 @@ export async function init(ctx) {
     boats: boatList,
     /** Ambient clock (s). */
     get clock() {
-      return T;
+      return frame.T;
     },
     /** Jumps the ambient clock (tests/captures). All schedules are seekable. */
     setClock(t) {
-      T = t;
+      frame.T = t;
     },
     traffic: air,
     boatsSystem: boats,
     roads,
     birds,
     root,
+    frame,
     AIRLINES,
     LOOPS,
+    TRAFFIC_RADIUS,
     stats() {
       let calls = 0;
       root.traverseVisible((o) => {
@@ -253,19 +305,20 @@ export async function init(ctx) {
       });
       return {
         enabled,
-        clock: T,
+        clock: frame.T,
         aircraft: aircraftList.length,
         boats: boatList.length,
         cars: enabled && roads ? roads.count : 0,
         birds: enabled && birds ? birds.count : 0,
         lights: lights.n,
         drawCalls: calls,
-        updateMs: Math.round(updateMs * 1000) / 1000,
+        updateMs: Math.round(perf.updateMs * 1000) / 1000,
         initMs: timings.init,
         timings: { ...timings },
         roads: roads ? { ...roads.state, demand: roads.allocator?.state.demand ?? 0, scale: roads.allocator?.state.scale ?? 1 } : null,
-        traffic: { ...air.stats },
+        traffic: { ...air.stats, activity: air.activity },
         blocked: Object.keys(air.blocked).filter((k) => air.blocked[k]),
+        crossBlocked: Object.keys(air.crossBlocked).filter((k) => air.crossBlocked[k]),
       };
     },
     dispose() {
@@ -287,18 +340,28 @@ export async function init(ctx) {
   return {
     update(dt) {
       if (!enabled) return;
-      const ts = performance.now();
-      T += dt;
+      // wall-clock timing on every 16th frame only (performance.now() returns a boxed float)
+      const timed = (frameNo++ & 15) === 0;
+      const ts = timed ? performance.now() : 0;
+      frame.dt = dt;
+      frame.T += dt;
       const h = settings.timeOfDay ?? 12;
-      const night = ctx.env?.nightFactor ?? nightFromClock(h);
-      bodyMat.userData.uniforms.uNight.value = night;
+      if (h !== lastHour) {
+        lastHour = h;
+        frame.hour = h;
+        frame.activity = activityAt(h);
+        air.setActivity(frame.activity);
+      }
+      frame.night = ctx.env?.nightFactor ?? nightFromClock(h);
+      frame.windFrom = settings.wind?.fromDeg ?? 280;
+      bodyMat.userData.uniforms.uNight.value = frame.night;
       lights.begin();
-      updateAir(night, dt);
-      if (boats) boats.update(T, dt, night, boatList, settings.wind?.fromDeg ?? 280);
-      if (roads) roads.update(T, dt, night, activityAt(h));
-      if (birds) birds.update(T, dt, night);
+      updateAir();
+      if (boats) boats.update(frame, boatList);
+      if (roads) roads.update(frame);
+      if (birds) birds.update(frame);
       lights.end();
-      updateMs = updateMs * 0.95 + (performance.now() - ts) * 0.05;
+      if (timed) perf.updateMs = perf.updateMs * 0.8 + (performance.now() - ts) * 0.2;
     },
   };
 }

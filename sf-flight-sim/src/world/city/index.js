@@ -24,9 +24,14 @@ import { createFacadeMaterial } from './facadeMaterial.js';
 import { createRoadMaterial } from './roadMaterial.js';
 import { createStreetLightMaterial } from './lights.js';
 import { WorkerPool } from './workerPool.js';
-import { loadExclusions, loadAirfields, compileExclusions, applyExclusions } from './exclusions.js';
+import { loadExclusions, loadAirfields, loadRunways, compileExclusions, applyExclusions, compileRunwayClearance } from './exclusions.js';
 import { MASK } from './roadGeometry.js';
 import { isDrawnRoad } from './data.js';
+
+/** Main-thread time (ms) per frame for all city streaming work (buildings + roads + trees). */
+const FRAME_BUDGET_MS = 4;
+/** Every streaming subsystem gets at least this slice per frame so none starves. */
+const MIN_SLICE_MS = 0.6;
 
 /**
  * @param {object} ctx engine context
@@ -51,6 +56,7 @@ export async function init(ctx, opts = {}) {
   // module imports run in parallel with the data fetches
   let exclP = loadExclusions();
   const airfieldsP = loadAirfields();
+  const runwaysP = ctx.airports?.RUNWAYS ? Promise.resolve(ctx.airports.RUNWAYS) : loadRunways();
   const src = opts.sources ?? (await loadSources(ctx, { onProgress: (l, f) => emit(`City: ${l}`, f * 0.8) }));
   city.timings.load = Math.round(performance.now() - t0);
   Object.assign(city.timings, src.timings ?? {});
@@ -61,6 +67,11 @@ export async function init(ctx, opts = {}) {
     const t = terrain();
     const h = t ? t.getHeight(x, z) : 0;
     return Number.isFinite(h) ? h : 0;
+  };
+  // open water at sea level (terrain heights there are the seabed); null-safe before terrain exists
+  const isWater = (x, z) => {
+    const t = terrain();
+    return t?.isWater ? !!t.isWater(x, z) : t ? t.getHeight(x, z) < -0.5 : false;
   };
 
   // --- airport pavement / water mask (roads, trees, lights) -----------------------------------
@@ -107,15 +118,23 @@ export async function init(ctx, opts = {}) {
   // --- buildings -------------------------------------------------------------------------------
   let buildings = null;
   let pool = null;
+  // each exclusion entry is applied once (ctx.landmarks.exclusions / ctx.airports.exclusions are the
+  // same objects as the modules' exports: re-applying them would cost ~10 ms in a frame)
+  const appliedEntries = new WeakSet();
   const applyEx = (list) => {
     if (!buildings || !list?.length) return 0;
-    const hit = applyExclusions(src.buildings, compileExclusions(list));
+    const fresh = list.filter((e) => e && typeof e === 'object' && !appliedEntries.has(e));
+    if (!fresh.length) return 0;
+    for (const e of fresh) appliedEntries.add(e);
+    const t = performance.now();
+    const hit = applyExclusions(src.buildings, compileExclusions(fresh));
     buildings.invalidate(hit);
+    city.timings.exclusionsCpu = Math.round((city.timings.exclusionsCpu ?? 0) + performance.now() - t);
     return hit.length;
   };
   if (src.buildings && src.buildings.count) {
     pool = new WorkerPool(lod.workers);
-    buildings = new BuildingSystem(ctx, src.buildings, { lod, pool, material: facade, heightAt });
+    buildings = new BuildingSystem(ctx, src.buildings, { lod, pool, material: facade, heightAt, isWater });
     facade.userData.uniforms.uFadeStart.value = lod.minorBuildings - lod.fade;
     facade.userData.uniforms.uFadeEnd.value = lod.minorBuildings;
   }
@@ -179,7 +198,12 @@ export async function init(ctx, opts = {}) {
   const t2 = performance.now();
   // no trees on airfields (grass between runways): the airport flatten-zone polygons
   const airfields = compileExclusions(await airfieldsP);
+  // …nor in the runway strips / approach zones (outside the airfield outlines at SFO's and OAK's
+  // shores); ctx.airports.RUNWAYS replaces the module's list when it appears (see update)
+  let runwaysUsed = await runwaysP;
+  let runwayClear = compileRunwayClearance(runwaysUsed);
   const inAirfield = (x, z) => {
+    if (runwayClear.test(x, z)) return true;
     for (const a of airfields) if (x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ && a.test(x, z)) return true;
     return false;
   };
@@ -267,7 +291,7 @@ export async function init(ctx, opts = {}) {
   // decodes and the awaited module imports / network waits are not counted)
   city.timings.mainThreadCpu =
     (city.timings.decodeMain ?? 0) + (city.timings.prepareBuildings ?? 0) + (city.timings.prepareRoads ?? 0) +
-    city.timings.buildings + city.timings.roads + city.timings.trees;
+    (city.timings.exclusionsCpu ?? 0) + city.timings.buildings + city.timings.roads + city.timings.trees;
   city.timings.init = Math.round(performance.now() - t0);
   city.timings.mainThread = Math.round(performance.now() - tm);
   emit('City ready', 1);
@@ -310,6 +334,14 @@ export async function init(ctx, opts = {}) {
       checking = true;
       checkExclusionModules().finally(() => (checking = false));
     }
+    // runways published (or replaced) by the airport system after the city started
+    const rw = ctx.airports?.RUNWAYS;
+    if (Array.isArray(rw) && rw.length && rw !== runwaysUsed) {
+      runwaysUsed = rw;
+      const next = compileRunwayClearance(rw);
+      if (next.count !== runwayClear.count) trees?.invalidate();
+      runwayClear = next;
+    }
     // airport surfaces registered late → rebuild draped roads / trees there
     const ns = ctx.world?.surfaces?.length ?? 0;
     if (ns !== surfacesSeen) {
@@ -340,22 +372,31 @@ export async function init(ctx, opts = {}) {
     lightMat.uniforms.uFar.value = lod.lights;
     cam.getWorldPosition(camPos);
     const view = { position: camPos };
+    // ONE main-thread budget for all city streaming per frame (buildings first: their work is
+    // mostly handing jobs to the workers; roads and trees share the rest, each always progressing)
+    const frameEnd = tu + FRAME_BUDGET_MS;
+    const left = () => Math.max(MIN_SLICE_MS, frameEnd - performance.now());
     let tb = performance.now();
     if (buildings) {
       buildings.aviation.material.uniforms.uNight.value = night;
       buildings.aviation.material.uniforms.uScale.value = scale;
-      buildings.update(dt, view);
+      buildings.update(dt, view, Math.min(2, left()));
     }
-    let tn = performance.now();
-    profile.bMax = Math.max(profile.bMax ?? 0, tn - tb);
-    tb = tn;
-    roads?.update(dt, view, night);
-    tn = performance.now();
-    profile.rMax = Math.max(profile.rMax ?? 0, tn - tb);
-    tb = tn;
+    profile.bMax = Math.max(profile.bMax ?? 0, performance.now() - tb);
+    // alternate which of roads / trees gets first pick of the remaining budget
     const windKt = ctx.settings?.wind?.speedKt ?? 8;
-    trees?.update(dt, cam, THREE.MathUtils.clamp(0.3 + windKt / 12, 0.3, 2.5), camPos);
-    profile.tMax = Math.max(profile.tMax ?? 0, performance.now() - tb);
+    const wind = THREE.MathUtils.clamp(0.3 + windKt / 12, 0.3, 2.5);
+    const stepTrees = () => {
+      const t = performance.now();
+      trees?.update(dt, cam, wind, camPos, Math.min(2.5, left()));
+      profile.tMax = Math.max(profile.tMax ?? 0, performance.now() - t);
+    };
+    const roadsFirst = (profile.frames & 1) === 0;
+    if (!roadsFirst) stepTrees();
+    tb = performance.now();
+    roads?.update(dt, view, night, Math.min(2.5, left()));
+    profile.rMax = Math.max(profile.rMax ?? 0, performance.now() - tb);
+    if (roadsFirst) stepTrees();
     city.ready = !(buildings?.backlog || roads?.backlog || trees?.backlog);
     const ms = performance.now() - tu;
     profile.frames++;

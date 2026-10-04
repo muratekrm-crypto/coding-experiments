@@ -145,15 +145,18 @@ export class RoadSystem {
   *_buildRibbons(t) {
     const size = t.major ? this.coarseSize : this.fineSize;
     const [x0, z0] = this._rect(t, size);
-    const buf = new RibbonBuffer(1024);
-    let k = 0;
+    const buf = (this._buf ??= new RibbonBuffer(1 << 15)); // reused: no regrowth garbage per tile
+    buf.reset();
     for (const p of t.pieces) {
       const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt);
       const sw = p.flags & RF.SIDEWALK ? SIDEWALK_WIDTH[p.cls] : 0;
       let along = 0;
       for (const run of runs) along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along, sw);
-      if ((++k & 7) === 0 && performance.now() > this._deadline) yield;
+      // deadline after every piece (a long freeway piece is ~0.5 ms; a unit of 8 could take 5 ms+)
+      if (performance.now() > this._deadline) yield;
     }
+    // the typed-array copies of a big tile start a fresh slice
+    if (buf.vertexCount > 4096 && performance.now() > this._sliceStart + 0.25) yield;
     if (t.mesh) this._drop(t, 'ribbon');
     t.state = 2;
     if (!buf.vertexCount) return;
@@ -163,7 +166,9 @@ export class RoadSystem {
     g.setAttribute('uv', new THREE.BufferAttribute(r.uv, 2));
     g.setAttribute('aRoad', new THREE.BufferAttribute(r.info, 4, false));
     g.setIndex(new THREE.BufferAttribute(r.index, 1));
-    g.computeBoundingSphere();
+    // bounds from the tile rectangle + height range (no pass over the vertices)
+    const ext = size / 2 + 40; // ribbons may overhang the tile edge by half a road width + miter
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(size / 2, (r.minY + r.maxY) / 2, size / 2), Math.hypot(ext, ext, (r.maxY - r.minY) / 2));
     const m = new THREE.Mesh(g, this.material);
     m.name = `city-roads-${t.major ? 'major' : 'minor'}-${t.tx},${t.tz}`;
     m.position.set(x0, 0, z0);
@@ -189,8 +194,9 @@ export class RoadSystem {
     let k = 0;
     for (const p of t.pieces) {
       placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand());
-      if ((++k & 15) === 0 && performance.now() > this._deadline) yield;
+      if ((++k & 3) === 0 && performance.now() > this._deadline) yield;
     }
+    if (out.length > 4096 && performance.now() > this._sliceStart + 0.25) yield;
     if (t.points) this._drop(t, 'light');
     t.state = 2;
     if (!out.length) return;
@@ -204,7 +210,13 @@ export class RoadSystem {
     this.stats.lightTiles++;
   }
 
-  update(dt, camera, night) {
+  /**
+   * @param {number} dt
+   * @param {{position:{x:number,z:number}}} camera
+   * @param {number} night 0..1
+   * @param {number} [budgetMs] main-thread time for ribbon / light building this frame
+   */
+  update(dt, camera, night, budgetMs = 2.5) {
     const cx = camera.position.x;
     const cz = camera.position.z;
     this._replanIn -= dt;
@@ -216,7 +228,8 @@ export class RoadSystem {
     }
     // time-sliced, resumable building: ~2.5 ms per frame
     const t0 = performance.now();
-    this._deadline = t0 + 2.5;
+    this._sliceStart = t0;
+    this._deadline = t0 + budgetMs;
     while (performance.now() < this._deadline) {
       if (!this._job) {
         if (!this._queue.length) break;

@@ -252,7 +252,8 @@ class AudioSystem {
         const AC = this.opts.audioContext ? null : globalThis.AudioContext || globalThis.webkitAudioContext;
         if (!this.opts.audioContext && !AC) return false;
         this.ac = this.opts.audioContext ?? new AC({ latencyHint: 'interactive' });
-        this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7, random: this.opts.random ?? Math.random });
+        // live contexts warm up over a few frames; offline renders build on demand (deterministic)
+        this.engine = new AudioEngine(this.ac, { volume: this.ctx.settings?.volume ?? 0.7, random: this.opts.random ?? Math.random, warmup: !this.opts.audioContext });
         this.speech = createSpeech({
           synth: this.opts.speech ? this.opts.synth ?? globalThis.speechSynthesis ?? null : null,
           Utterance: this.opts.Utterance ?? globalThis.SpeechSynthesisUtterance ?? null,
@@ -419,9 +420,11 @@ class AudioSystem {
       for (const a of list) {
         if (!a || !Number.isFinite(a.x)) continue;
         const d = Math.hypot(a.x - cam.x, (a.y ?? 0) - cam.y, a.z - cam.z);
-        if (d >= TRAFFIC_RANGE || !((a.alpha ?? 1) > 0.01)) continue;
+        const key = trafficKey(a);
+        // hysteresis: an aircraft already followed keeps its voice a little beyond the range
+        if (d >= TRAFFIC_RANGE * (slots.includes(key) ? 1.15 : 1) || !((a.alpha ?? 1) > 0.01)) continue;
         const e = near[n] ?? (near[n] = { key: null, d: 0 });
-        e.key = trafficKey(a);
+        e.key = key;
         e.d = d;
         n++;
       }

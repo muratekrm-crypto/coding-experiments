@@ -41,6 +41,34 @@ export function trackOf(vx, vz, minSpeed = 2) {
   return ((Math.atan2(vx, -vz) * RAD) % 360 + 360) % 360;
 }
 
+/**
+ * Stall speed (kt, 1 g) for the current flap angle: the flight model's per-detent table
+ * (config.stallSpeeds, interpolated by flap angle while the flaps travel), else a linear blend of
+ * vSpeeds.stallClean → vSpeeds.stall by flap fraction. 0 when unknown.
+ */
+export function stallSpeedKt(cfg, flapsAngle, flapsFrac) {
+  const tab = cfg?.stallSpeeds;
+  const det = cfg?.flapDetents;
+  if (tab?.length && det?.length === tab.length) {
+    const a = flapsAngle ?? 0;
+    if (!(a > det[0])) return tab[0];
+    for (let i = 1; i < det.length; i++) {
+      if (a <= det[i]) {
+        const span = det[i] - det[i - 1];
+        const f = span > 0 ? (a - det[i - 1]) / span : 1;
+        return tab[i - 1] + (tab[i] - tab[i - 1]) * f;
+      }
+    }
+    return tab[tab.length - 1];
+  }
+  const vs = cfg?.vSpeeds;
+  if (!vs?.stall && !vs?.stallClean) return 0;
+  const sc = vs.stallClean ?? vs.stall;
+  const sf = vs.stall ?? sc;
+  const k = Math.min(1, Math.max(0, flapsFrac ?? 0));
+  return sc + (sf - sc) * k;
+}
+
 export function createHudData() {
   const d = {
     units: 'imperial',
@@ -64,6 +92,7 @@ export function createHudData() {
     fpvY: 0,
     iasTrend: 0,
     vSpeeds: null,
+    vStallKt: 0,
     flapsFrac: 0,
     gearDown: true,
     overspeed: false,
@@ -151,6 +180,7 @@ export function createHudData() {
       const maxFlap = det?.length ? det[det.length - 1] : 30;
       d.flapsAngle = s.flapsAngle ?? (det ? det[d.flapsDetent] ?? 0 : (s.flaps ?? 0) * maxFlap);
       d.flapsFrac = s.flaps ?? (maxFlap > 0 ? d.flapsAngle / maxFlap : 0);
+      d.vStallKt = stallSpeedKt(cfg, d.flapsAngle, d.flapsFrac);
       d.retractable = !!cfg?.retractableGear;
       d.gearPos = s.gearPosition ?? (s.gearDown ? 1 : 0);
       d.gearDown = d.retractable ? d.gearPos > 0.99 : true;

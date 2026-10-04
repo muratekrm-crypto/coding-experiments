@@ -42,6 +42,13 @@ const strip = (s) => s.trim().replace(/[.!]+$/, '');
  * @returns {{text:string, kind:string}} kind: collision|building|water|hardLanding|terrain|… (icon/colour hint)
  */
 export function localizeCrashReason(reason, t, lang, landmarks = []) {
+  const r = classify(reason, t, lang, landmarks);
+  // sentences always start with a capital letter ("bir engel ile …" -> "Bir engel ile …")
+  r.text = r.text.charAt(0).toLocaleUpperCase(lang === 'tr' ? 'tr' : 'en') + r.text.slice(1);
+  return r;
+}
+
+function classify(reason, t, lang, landmarks) {
   const raw = strip(String(reason ?? ''));
   if (!raw) return { text: t('crash.generic'), kind: 'generic' };
   const nameOf = (en) => {
@@ -52,6 +59,8 @@ export function localizeCrashReason(reason, t, lang, landmarks = []) {
     return NOUNS_TR[s.toLowerCase()] ?? s;
   };
   let m;
+  // "Crashed on the airfield" (flight model: an impact on runway / taxiway / apron pavement)
+  if (/crash(?:ed)? (?:on|at|onto) the (?:airfield|airport|runway|taxiway|apron)/i.test(raw)) return { text: t('crash.airfield'), kind: 'terrain' };
   if ((m = raw.match(/^(?:collided|collision) with (.+)$/i)) || (m = raw.match(/^(?:hit|struck|crashed into|flew into) (.+)$/i))) {
     const what = m[1];
     if (/^(the )?(terrain|ground|hillside|mountain|hill)s?$/i.test(what)) return { text: t('crash.terrain'), kind: 'terrain' };

@@ -45,6 +45,15 @@ try {
   // focus trap
   for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
   check('Tab focus stays inside the start menu', await page.evaluate(() => document.querySelector('.sfui-overlay.menu').contains(document.activeElement)));
+  // radiogroups: a click keeps the focus on the picked item; arrow keys move the selection + focus
+  await page.click('.sfui-spawn[data-id="sfo-28l"]');
+  check('focus stays on the picked spawn after the re-render', await page.evaluate(() => document.activeElement?.dataset?.id === 'sfo-28l'));
+  await page.keyboard.press('ArrowRight');
+  const rv = await page.evaluate(() => ({ focus: document.activeElement?.dataset?.id, checked: document.querySelector('.sfui-spawn[aria-checked="true"]')?.dataset.id, tabbable: [...document.querySelectorAll('.sfui-spawn')].filter((b) => b.tabIndex === 0).length }));
+  check('arrow keys move the spawn selection and the focus (roving tabindex)', rv.focus === rv.checked && rv.checked !== 'sfo-28l' && rv.tabbable === 1, JSON.stringify(rv));
+  await page.focus('.sfui-ac[data-id="c172"]');
+  await page.keyboard.press('ArrowRight');
+  check('arrow keys move the aircraft selection', await page.evaluate(() => document.activeElement?.dataset?.id === 'b737' && document.querySelector('.sfui-ac[aria-checked="true"]')?.dataset.id === 'b737'));
   // pick the 737 and 'final-28r' and fly with Enter from a non-button element
   await page.click('.sfui-ac[data-id="b737"]');
   await page.click('.sfui-spawn:has-text("28R (4 NM)")');
@@ -125,6 +134,63 @@ try {
   check('flaps button triggers flapsDown', (await page.evaluate(() => window.__inputLog.triggers)).includes('flapsDown'));
   await page.click('.sfui-tbtn[aria-label="Duraklat"]');
   check('touch pause button pauses', (await state(page)).modal === 'pause');
+  // language switch mid-flight re-labels the touch controls and the map buttons
+  await page.evaluate(() => window.__ctx.settings.set('lang', 'en'));
+  const labels = await page.evaluate(() => ({ fd: document.querySelector('.sfui-tbtn:nth-of-type(2) span')?.textContent, pause: !!document.querySelector('.sfui-tbtn[aria-label="Pause"]'), flaps: !!document.querySelector('.sfui-tbtn[aria-label="Flaps down"]'), ctr: document.querySelector('.sfui-map-btn.ctr')?.getAttribute('aria-label') }));
+  check('language switch re-labels touch controls + map buttons', labels.pause && labels.flaps && labels.ctr === 'Recentre on the aircraft', JSON.stringify(labels));
+  await page.close();
+
+  // ---------------------------------------------------------------- phone layout: nothing overlaps
+  for (const [vw, vh, cockpit] of [
+    [360, 740, false],
+    [390, 844, false],
+    [390, 844, true],
+    [844, 390, false],
+    [844, 390, true],
+  ]) {
+    page = await open('scene=busy&touch=1', { width: vw, height: vh }, { hasTouch: true, isMobile: true });
+    const r = await page.evaluate(async (ck) => {
+      if (ck) {
+        window.__ctx.cameraMode = 'cockpit';
+        window.__ctx.bus.emit('camera:mode', { mode: 'cockpit' });
+      }
+      await window.__frame(3);
+      const box = (el, name) => {
+        const b = el.getBoundingClientRect();
+        return { name, x: b.left, y: b.top, w: b.width, h: b.height };
+      };
+      const vis = (el) => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+      const R = [];
+      document.querySelectorAll('.sfui-ann').forEach((e, i) => R.push(box(e, `ann${i}`)));
+      document.querySelectorAll('.sfui-toast:not(.out)').forEach((e, i) => R.push(box(e, `toast${i}`)));
+      document.querySelectorAll('.sfui-touch .tc').forEach((e, i) => vis(e) && R.push(box(e, `touch${i}`)));
+      for (const [sel, name] of [['.sfui-mhud', 'mission'], ['.sfui-map', 'map'], ['.sfui-fps', 'fps']]) {
+        const e = document.querySelector(sel);
+        if (vis(e)) R.push(box(e, name));
+      }
+      const L = window.__ui.layout;
+      for (const k of ['pfd', 'strip']) if (L[k]) R.push({ name: k, ...L[k] });
+      if (L.pillReserved && window.__ui.approach) R.push({ name: 'pill', ...L.pill });
+      const hits = [];
+      for (let i = 0; i < R.length; i++) {
+        const a = R[i];
+        if (a.x < -1 || a.y < -1 || a.x + a.w > innerWidth + 1 || a.y + a.h > innerHeight + 1) hits.push(`${a.name} off-screen`);
+        for (let j = i + 1; j < R.length; j++) {
+          const b = R[j];
+          if (a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1) hits.push(`${a.name}×${b.name}`);
+        }
+      }
+      return { n: R.length, hits, warn: window.__ui.warnings.length, approach: window.__ui.approach?.key };
+    }, cockpit);
+    check(`${vw}x${vh} ${cockpit ? 'cockpit' : 'chase'}: approach + 3 warnings + mission + toasts, no overlaps`, r.hits.length === 0 && r.warn === 3 && r.approach === 'SFO:28L', `${r.n} boxes ${r.hits.join(' ')}`);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- short desktop window: FLY visible
+  page = await open('scene=menu', { width: 960, height: 540 });
+  await frames(page, 2);
+  const fly = await page.evaluate(() => [...document.querySelectorAll('.sfui-fly')].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect().bottom));
+  check('960×540: the FLY button is on screen without scrolling', fly.length === 1 && fly[0] <= 540, JSON.stringify(fly));
   await page.close();
 
   // ---------------------------------------------------------------- landing mission scoring

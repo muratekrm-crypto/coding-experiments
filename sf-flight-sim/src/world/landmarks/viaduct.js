@@ -6,6 +6,9 @@ import { Mesher } from './mesher.js';
 import { DeckPath, pchip } from './path.js';
 import { LIGHT, LIGHT_COLORS } from './lights.js';
 
+/** Height of the asphalt surface above a viaduct path's profile (buildDeck): lanes sit here. */
+export const ROAD_DY = 0.27;
+
 /** A Mesher whose frame maps world coordinates into a mesh placed at `origin` ([x, y, z]). */
 export function worldMesher(origin) {
   return new Mesher().setFrame([-origin[0], -origin[1], -origin[2]]);
@@ -117,7 +120,7 @@ export function buildDeck(m, path, s0, s1, opts) {
   const ss = stations(path, s0, s1, step);
   for (let i = 0; i < ss.length - 1; i++) {
     const a = ss[i], b = ss[i + 1];
-    m.quad(at(path, a, -halfW + 0.5, 0.27), at(path, a, halfW - 0.5, 0.27), at(path, b, halfW - 0.5, 0.27), at(path, b, -halfW + 0.5, 0.27));
+    m.quad(at(path, a, -halfW + 0.5, ROAD_DY), at(path, a, halfW - 0.5, ROAD_DY), at(path, b, halfW - 0.5, ROAD_DY), at(path, b, -halfW + 0.5, ROAD_DY));
   }
   // parapets (concrete barriers)
   m.paint(structure, 0.8, 0, 0.5).glow(0.01, 0.01, 0.009);

@@ -67,36 +67,59 @@ function pickSpecies(x, z, built, r) {
 }
 
 /**
- * Generates the trees of one 200 m block.
- * @returns {Float32Array} 8 floats per tree: x, y, z, height, species, rotation, tint, keep-hash
+ * Road segments of a block binned into a coarse grid, so the "trunk on a carriageway?" test only
+ * looks at the few segments near a point (a downtown block crosses ~100 pieces).
  */
-export function generateBlock(bx, bz, src) {
+function binRoadSegments(rp, x0, z0, maxExtra) {
+  const N = 10;
+  const cs = BLOCK / N;
+  const cells = Array.from({ length: N * N }, () => []);
+  for (let q = 0; q < rp.length; q++) {
+    const p = rp[q];
+    const pts = p.pts;
+    const hw = p.width / 2 + maxExtra;
+    for (let k = 2; k < pts.length; k += 2) {
+      const ax = pts[k - 2], az = pts[k - 1], bx = pts[k], bz = pts[k + 1];
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - hw - x0) / cs));
+      const i1 = Math.min(N - 1, Math.floor((Math.max(ax, bx) + hw - x0) / cs));
+      const j0 = Math.max(0, Math.floor((Math.min(az, bz) - hw - z0) / cs));
+      const j1 = Math.min(N - 1, Math.floor((Math.max(az, bz) + hw - z0) / cs));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cells[j * N + i].push(ax, az, bx, bz, p.width / 2);
+    }
+  }
+  return (x, z, extra) => {
+    const i = Math.floor((x - x0) / cs);
+    const j = Math.floor((z - z0) / cs);
+    if (i < 0 || j < 0 || i >= N || j >= N) return false;
+    const c = cells[j * N + i];
+    for (let k = 0; k < c.length; k += 5) {
+      const ax = c[k], az = c[k + 1];
+      const dx = c[k + 2] - ax, dz = c[k + 3] - az;
+      const hw = c[k + 4] + extra;
+      const l2 = dx * dx + dz * dz;
+      let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = ax + dx * t - x, ez = az + dz * t - z;
+      if (ex * ex + ez * ez < hw * hw) return true;
+    }
+    return false;
+  };
+}
+
+/**
+ * Generates the trees of one 200 m block, resumably: yields after every candidate row / street
+ * piece so the caller can spread a block over frames (a dense downtown block costs ~10 ms).
+ * The generator's return value is a Float32Array, 8 floats per tree:
+ * x, y, z, height, species, rotation, tint, keep-hash.
+ */
+export function* generateBlockSteps(bx, bz, src) {
   const { landcover, landcoverHi, heightAt, blocked, maskAt, streets, palms, roadPieces } = src;
   const x0 = bx * BLOCK;
   const z0 = bz * BLOCK;
   const out = [];
   // road ribbons crossing this block: no trunks on carriageways (canopies may still overhang)
   const rp = roadPieces ? roadPieces(x0, z0, x0 + BLOCK, z0 + BLOCK) : null;
-  const onRoad = (x, z, extra) => {
-    if (!rp) return false;
-    for (let q = 0; q < rp.length; q++) {
-      const p = rp[q];
-      const hw = p.width / 2 + extra;
-      const b = p.box;
-      if (b && (x < b[0] - hw || x > b[2] + hw || z < b[1] - hw || z > b[3] + hw)) continue;
-      const pts = p.pts;
-      for (let k = 2; k < pts.length; k += 2) {
-        const ax = pts[k - 2], az = pts[k - 1];
-        const dx = pts[k] - ax, dz = pts[k + 1] - az;
-        const l2 = dx * dx + dz * dz;
-        let t = l2 > 0 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
-        t = t < 0 ? 0 : t > 1 ? 1 : t;
-        const ex = ax + dx * t - x, ez = az + dz * t - z;
-        if (ex * ex + ez * ez < hw * hw) return true;
-      }
-    }
-    return false;
-  };
+  const onRoad = rp && rp.length ? binRoadSegments(rp, x0, z0, 1.2) : () => false;
   const lc = { water: 0, tree: 0, built: 0, grass: 0 };
   const hi = HI_BOUNDS;
   const push = (x, z, sp, hgt, h) => {
@@ -129,6 +152,7 @@ export function generateBlock(bx, bz, src) {
         const hgt = info.h[0] + (info.h[1] - info.h[0]) * (((h2 >>> 16) & 255) / 255) * (0.6 + 0.4 * Math.min(1, lc.tree * 1.4));
         push(x, z, sp, hgt, h2);
       }
+      yield;
     }
   }
   // street trees along residential / tertiary streets in built-up areas
@@ -146,7 +170,7 @@ export function generateBlock(bx, bz, src) {
         const ux = dx / len;
         const uz = dz / len;
         for (let d = 6; d < len - 3; d += 11) {
-          for (const side of [1, -1]) {
+          for (let side = 1; side >= -1; side -= 2) {
             const x = ax + ux * d + uz * off * side;
             const z = az + uz * d - ux * off * side;
             if (x < x0 || x >= x0 + BLOCK || z < z0 || z >= z0 + BLOCK) continue;
@@ -160,6 +184,7 @@ export function generateBlock(bx, bz, src) {
           }
         }
       }
+      yield;
     }
   }
   // palm rows
@@ -181,6 +206,18 @@ export function generateBlock(bx, bz, src) {
     }
   }
   return Float32Array.from(out);
+}
+
+/**
+ * Generates the trees of one 200 m block in one go (see generateBlockSteps).
+ * @returns {Float32Array} 8 floats per tree: x, y, z, height, species, rotation, tint, keep-hash
+ */
+export function generateBlock(bx, bz, src) {
+  const g = generateBlockSteps(bx, bz, src);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+  }
 }
 
 const SWAY_GLSL = /* glsl */ `
@@ -325,7 +362,6 @@ float impHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.
   return mat;
 }
 
-const _frustum = new THREE.Frustum();
 const _m4 = new THREE.Matrix4();
 const _sphere = new THREE.Sphere();
 const _fwd = new THREE.Vector3();
@@ -387,6 +423,18 @@ export class TreeSystem {
     im.visible = false;
     this.group.add(im);
     this.far = { mesh: im, geo: q, iPos, iData, cap: MAX_INSTANCES, n: 0 };
+    // staging lists for the resumable assembly (published in one copy when complete)
+    this._stage = {
+      nearN: new Int32Array(this.near.length),
+      nearPos: this.near.map((t) => new Float32Array(t.cap * 4)),
+      nearData: this.near.map((t) => new Float32Array(t.cap * 4)),
+      farPos: new Float32Array(MAX_INSTANCES * 4),
+      farData: new Float32Array(MAX_INSTANCES * 4),
+    };
+    this._frustum = new THREE.Frustum();
+    this._gen = null; // block being generated { b, it, ms }
+    this._asm = null; // running assembly (generator)
+    this._deadline = 0;
     this._queue = [];
     this._camX = NaN;
     this._camY = NaN;
@@ -408,6 +456,7 @@ export class TreeSystem {
   /** Forget generated blocks (e.g. exclusions/roads changed). */
   invalidate() {
     this.blocks.clear();
+    this._gen = null;
     this._camX = NaN;
   }
 
@@ -439,15 +488,22 @@ export class TreeSystem {
     }
   }
 
-  _assemble(camera, pos) {
+  /**
+   * Rebuilds the instance lists (3D near / impostor far) for the current camera, RESUMABLY: blocks
+   * are written into staging arrays, a few at a time between deadline checks, and the finished
+   * lists are copied into the instance attributes in one go (the previous lists stay on screen
+   * meanwhile). ~1000 blocks / up to ~300k candidates within the tree radius at high quality.
+   */
+  *_assembleSteps(camera, pos) {
     const t0 = performance.now();
+    let work = 0;
     const cx = pos.x;
     const cy = pos.y;
     const cz = pos.z;
     const R = this.lod.trees;
     const r3 = this._r3d;
     const r3sq = r3 * r3;
-    // culling frustum (fov + 20 %, same pose)
+    // culling frustum (fov + 20 %, the pose at the start of the assembly)
     let frustum = null;
     if (camera.isPerspectiveCamera) {
       const cc = this._cullCam;
@@ -458,15 +514,20 @@ export class TreeSystem {
       cc.updateProjectionMatrix();
       camera.updateMatrixWorld();
       _m4.multiplyMatrices(cc.projectionMatrix, camera.matrixWorldInverse);
-      frustum = _frustum.setFromProjectionMatrix(_m4);
+      frustum = this._frustum.setFromProjectionMatrix(_m4);
     }
-    const near = this.near;
-    for (const n of near) n.n = 0;
-    const far = this.far;
-    far.n = 0;
+    const st = this._stage;
+    const nearN = st.nearN.fill(0);
+    let farN = 0;
     let n3 = 0;
+    const farCap = this.far.cap;
     const heightAt = this.src.heightAt;
+    let k = 0;
     for (const b of this.blocks.values()) {
+      if ((++k & 3) === 0 && performance.now() > this._deadline) {
+        work += performance.now() - t0;
+        yield;
+      }
       const bcx = (b.bx + 0.5) * BLOCK;
       const bcz = (b.bz + 0.5) * BLOCK;
       const bd = Math.hypot(cx - bcx, cz - bcz);
@@ -491,60 +552,73 @@ export class TreeSystem {
         if (a[i + 7] > keep) continue;
         const sp = a[i + 4];
         const dy = a[i + 1] - cy;
+        let P, D, k4;
+        let hgt = a[i + 3];
         if (d2 + dy * dy < r3sq) {
-          const t = near[sp];
-          if (t.n >= t.cap) continue;
-          const k4 = t.n * 4;
-          t.iPos.array[k4] = x;
-          t.iPos.array[k4 + 1] = a[i + 1];
-          t.iPos.array[k4 + 2] = z;
-          t.iPos.array[k4 + 3] = a[i + 3];
-          t.iData.array[k4] = sp;
-          t.iData.array[k4 + 1] = a[i + 5];
-          t.iData.array[k4 + 2] = a[i + 6];
-          t.iData.array[k4 + 3] = a[i + 7];
-          t.n++;
+          if (nearN[sp] >= this.near[sp].cap) continue;
+          k4 = nearN[sp]++ * 4;
+          P = st.nearPos[sp];
+          D = st.nearData[sp];
           n3++;
         } else {
-          if (far.n >= far.cap - n3) continue;
-          const grow = keep < 1 ? Math.min(1.45, 1 / Math.sqrt(keep)) : 1;
-          const k4 = far.n * 4;
-          far.iPos.array[k4] = x;
-          far.iPos.array[k4 + 1] = a[i + 1];
-          far.iPos.array[k4 + 2] = z;
-          far.iPos.array[k4 + 3] = a[i + 3] * grow;
-          far.iData.array[k4] = sp;
-          far.iData.array[k4 + 1] = a[i + 5];
-          far.iData.array[k4 + 2] = a[i + 6];
-          far.iData.array[k4 + 3] = a[i + 7];
-          far.n++;
+          if (farN >= farCap - n3) continue;
+          if (keep < 1) hgt *= Math.min(1.45, 1 / Math.sqrt(keep));
+          k4 = farN++ * 4;
+          P = st.farPos;
+          D = st.farData;
         }
+        P[k4] = x;
+        P[k4 + 1] = a[i + 1];
+        P[k4 + 2] = z;
+        P[k4 + 3] = hgt;
+        D[k4] = sp;
+        D[k4 + 1] = a[i + 5];
+        D[k4 + 2] = a[i + 6];
+        D[k4 + 3] = a[i + 7];
       }
     }
-    for (const t of near) {
-      t.geo.instanceCount = t.n;
+    // publish (a few typed-array copies)
+    const near = this.near;
+    for (let sp = 0; sp < near.length; sp++) {
+      const t = near[sp];
+      const n = nearN[sp];
+      t.n = n;
+      t.iPos.array.set(st.nearPos[sp].subarray(0, n * 4));
+      t.iData.array.set(st.nearData[sp].subarray(0, n * 4));
+      t.geo.instanceCount = n;
       t.iPos.clearUpdateRanges?.();
       t.iData.clearUpdateRanges?.();
-      t.iPos.addUpdateRange?.(0, t.n * 4);
-      t.iData.addUpdateRange?.(0, t.n * 4);
+      t.iPos.addUpdateRange?.(0, n * 4);
+      t.iData.addUpdateRange?.(0, n * 4);
       t.iPos.needsUpdate = true;
       t.iData.needsUpdate = true;
-      t.mesh.visible = t.n > 0;
+      t.mesh.visible = n > 0;
     }
-    far.geo.instanceCount = far.n;
+    const far = this.far;
+    far.n = farN;
+    far.iPos.array.set(st.farPos.subarray(0, farN * 4));
+    far.iData.array.set(st.farData.subarray(0, farN * 4));
+    far.geo.instanceCount = farN;
     far.iPos.clearUpdateRanges?.();
     far.iData.clearUpdateRanges?.();
-    far.iPos.addUpdateRange?.(0, far.n * 4);
-    far.iData.addUpdateRange?.(0, far.n * 4);
+    far.iPos.addUpdateRange?.(0, farN * 4);
+    far.iData.addUpdateRange?.(0, farN * 4);
     far.iPos.needsUpdate = true;
     far.iData.needsUpdate = true;
-    far.mesh.visible = far.n > 0;
+    far.mesh.visible = farN > 0;
     // adapt the 3D radius to the 3D budget
     if (n3 > MAX_3D * 0.95) this._r3d = Math.max(120, r3 * 0.85);
     else if (n3 < MAX_3D * 0.6 && r3 < this.lod.trees3d) this._r3d = Math.min(this.lod.trees3d, r3 * 1.1);
     this.stats.near = n3;
-    this.stats.far = far.n;
-    this.stats.assembleMs = performance.now() - t0;
+    this.stats.far = farN;
+    this.stats.assembleMs = work + (performance.now() - t0);
+  }
+
+  /** Synchronous assembly (tests / tools). */
+  _assemble(camera, pos) {
+    this._deadline = Infinity;
+    const g = this._assembleSteps(camera, pos);
+    while (!g.next().done);
   }
 
   /**
@@ -552,8 +626,9 @@ export class TreeSystem {
    * @param {THREE.Camera|{position:THREE.Vector3}} camera the render camera (frustum-culled assembly)
    * @param {number} wind sway strength
    * @param {THREE.Vector3} [pos] camera world position (default camera.position)
+   * @param {number} [budgetMs] main-thread time for block generation + assembly this frame
    */
-  update(dt, camera, wind = 1, pos = camera.position) {
+  update(dt, camera, wind = 1, pos = camera.position, budgetMs = 2.5) {
     this.uniforms.uTreeTime.value += dt;
     this.uniforms.uWind.value = wind;
     const p = pos;
@@ -578,31 +653,48 @@ export class TreeSystem {
       }
     }
     const t0 = performance.now();
+    this._deadline = t0 + budgetMs;
+    // block generation: resumable, row by row, nearest block first
     let added = 0;
-    while (this._queue.length && performance.now() - t0 < 2.5) {
-      const b = this._queue.shift();
-      if (this.blocks.has(b.k)) continue;
+    while (performance.now() < this._deadline) {
+      if (!this._gen) {
+        if (!this._queue.length) break;
+        const b = this._queue.shift();
+        if (this.blocks.has(b.k)) continue;
+        this._gen = { b, it: generateBlockSteps(b.bx, b.bz, this.src), ms: 0 };
+      }
       const s = performance.now();
-      const data = generateBlock(b.bx, b.bz, this.src);
-      const gms = performance.now() - s;
-      this.stats.genMs += gms;
-      if (gms > (this.stats.genMax ?? 0)) this.stats.genMax = gms;
-      this.blocks.set(b.k, { bx: b.bx, bz: b.bz, data });
-      added++;
+      const r = this._gen.it.next();
+      const g = this._gen;
+      g.ms += performance.now() - s;
+      if (r.done) {
+        this.stats.genMs += g.ms;
+        if (g.ms > (this.stats.genMax ?? 0)) this.stats.genMax = g.ms;
+        this.blocks.set(g.b.k, { bx: g.b.bx, bz: g.b.bz, data: r.value });
+        this._gen = null;
+        added++;
+      }
     }
     this.stats.blocks = this.blocks.size;
     if (added) this._dirty = true;
-    // reassemble at most ~5×/s while streaming / moving
+    // reassemble at most ~5×/s while streaming / moving (resumable, shares the frame budget)
     this._sinceAssemble = (this._sinceAssemble ?? 0) + dt;
-    if (this._dirty && (this._sinceAssemble > 0.2 || !this._queue.length || dt === 0)) {
-      this._assemble(camera, p);
+    if (!this._asm && this._dirty && (this._sinceAssemble > 0.2 || (!this._queue.length && !this._gen) || dt === 0)) {
+      this._asm = this._assembleSteps(camera, p);
       this._dirty = false;
       this._sinceAssemble = 0;
     }
+    if (this._asm) {
+      // at least one step per frame so an assembly always progresses
+      this._deadline = Math.max(this._deadline, performance.now() + 0.5);
+      if (this._asm.next().done) this._asm = null;
+      while (this._asm && performance.now() < this._deadline) if (this._asm.next().done) this._asm = null;
+    }
   }
 
+  /** Blocks waiting / being generated + a pending or running assembly (0 = settled). */
   get backlog() {
-    return this._queue.length;
+    return this._queue.length + (this._gen ? 1 : 0) + (this._asm ? 1 : 0) + (this._dirty ? 1 : 0);
   }
 
   dispose() {

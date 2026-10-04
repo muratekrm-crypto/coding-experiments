@@ -1,5 +1,5 @@
 // UI sandbox: the real UI system on a fake ctx (imagery ground plane, scripted aircraft states).
-//   ui.html?scene=menu|flight|ils|warn|crash|pause|help|map|mission|results|cockpit|landing|strip
+//   ui.html?scene=menu|flight|ils|warn|crash|pause|help|map|mission|results|cockpit|landing|busy
 //          &aircraft=c172|b737|fa18 &lang=en &units=metric &touch=1 &manual=1 &fly=1
 // window.__ctx / __ui / __scene expose handles for scripted checks (tools/shot.mjs --eval).
 import * as THREE from 'three';
@@ -256,6 +256,27 @@ const SCENES = {
   },
   cockpit: { id: ac ?? 'c172', st: { ...latLonToLocal(37.812, -122.52), y: 380, heading: 75, pitch: 3, roll: -8, speedKt: 105 }, cockpit: true },
   landing: { id: ac ?? 'b737', st: sfoClimb, after: () => ctx.ui.startMission('landing-28l'), prerun: 2 },
+  // worst case for the layout: approach guidance + mission display + three warnings + two toasts
+  busy: {
+    id: ac ?? 'b737',
+    st: sfoClimb,
+    after: () => {
+      ctx.ui.startMission('landing-28l');
+      const s = ctx.aircraft.state;
+      s.position.y = 190;
+      s.altitudeMSL = 190;
+      s.altitudeAGL = 186;
+      s.gearPosition = 0;
+      s.gearDown = false;
+      s.verticalSpeed = -15;
+      s.velocity.y = -15;
+      s.stallWarning = true;
+      const en = ctx.settings.lang === 'en';
+      ctx.ui.toast(en ? 'Flaps 15' : 'Flap 15');
+      ctx.ui.toast(en ? 'Gear up' : 'İniş takımı yukarı', { kind: 'warn' });
+    },
+    prerun: 3,
+  },
 };
 const S = SCENES[sceneName] ?? SCENES.flight;
 

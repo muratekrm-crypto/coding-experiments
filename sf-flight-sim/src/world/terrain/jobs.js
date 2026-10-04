@@ -4,6 +4,9 @@ import { decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { bakeFlattenZones, buildWaterMasks } from './heightfield.js';
 import { computeShadingMap, buildBoundsPyramids } from './prep.js';
 import { LOD_DEFAULTS } from './cdlod.js';
+import { CANOPY_TILE_M } from './shaders.js';
+
+export { CANOPY_TILE_M, GRASS_TILE_M } from './shaders.js';
 
 /** Node-bounds pyramid cell sizes (m). */
 export const PYRAMID = Object.freeze({ fineCell: 128, coarseCell: 1024 });
@@ -178,8 +181,6 @@ export function jobDetailTexture(size = 256) {
   return out;
 }
 
-/** Ground size (m) of one tile of the canopy texture (CANOPY_SIZE texels). Shared with the shader. */
-export const CANOPY_TILE_M = 160;
 
 const encSlope = (v) => Math.max(0, Math.min(255, Math.round((0.5 + 0.5 * Math.max(-1, Math.min(1, v))) * 255)));
 
@@ -199,7 +200,7 @@ export function jobCanopyTexture(size = 512) {
   const tone = new Float32Array(size * size).fill(0.5);
   const lump = new Float32Array(size * size);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) lump[y * size + x] = fbm(x, y, size, 48, 2, 91);
-  const cells = 26; // ~6.2 m cells
+  const cells = 22; // ~7.3 m cells
   const cell = size / cells;
   const crowns = [];
   for (let cj = 0; cj < cells; cj++) {
@@ -209,15 +210,15 @@ export function jobCanopyTexture(size = 512) {
       const cy = (cj + 0.5 + 0.9 * (hash2(k, 2, 7) - 0.5)) * cell;
       const clump = fbm(cx, cy, size, 5, 2, 13); // clearings where low
       if (hash2(k, 3, 7) > 0.35 + 1.6 * (clump - 0.28)) continue;
-      crowns.push([cx, cy, (2.0 + 4.3 * hash2(k, 4, 7) ** 1.4) * tpm, hash2(k, 5, 7), k]);
+      crowns.push([cx, cy, (2.6 + 4.6 * hash2(k, 4, 7) ** 1.3) * tpm, hash2(k, 5, 7), k]);
     }
   }
   // understorey / small crowns filling some gaps
-  for (let k = 0; k < cells * cells * 0.45; k++) {
+  for (let k = 0; k < cells * cells * 0.22; k++) {
     const cx = hash2(k, 11, 7) * size;
     const cy = hash2(k, 12, 7) * size;
-    if (fbm(cx, cy, size, 5, 2, 13) < 0.38) continue;
-    crowns.push([cx, cy, (1.3 + 1.3 * hash2(k, 13, 7)) * tpm, hash2(k, 14, 7) * 0.8, 10000 + k]);
+    if (fbm(cx, cy, size, 5, 2, 13) < 0.4) continue;
+    crowns.push([cx, cy, (1.9 + 1.2 * hash2(k, 13, 7)) * tpm, hash2(k, 14, 7) * 0.8, 10000 + k]);
   }
   for (const [cx, cy, r, tn, k] of crowns) {
     const hc = 0.7 + 0.3 * hash2(k, 6, 7);
@@ -238,7 +239,7 @@ export function jobCanopyTexture(size = 512) {
         const d2 = (ddx * ddx + ddy * ddy) / (rr * rr);
         if (d2 >= 1) continue;
         const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
-        const v = hc * (1 - d2) ** 0.6 * (0.82 + 0.36 * lump[i]);
+        const v = hc * (1 - d2) ** 0.75 * (0.85 + 0.3 * lump[i]);
         if (v > H[i]) {
           H[i] = v;
           tone[i] = tn;
@@ -246,6 +247,8 @@ export function jobCanopyTexture(size = 512) {
       }
     }
   }
+  // soften the creases where crowns meet (a hard max reads as a crack network once lit)
+  blurWrap(H, size, 4);
   const out = new Uint8Array(size * size * 4);
   let mean = 0;
   for (let y = 0; y < size; y++) {
@@ -266,9 +269,6 @@ export function jobCanopyTexture(size = 512) {
   return { data: out, size, meanHeight: mean / (size * size), slopeScale: 0.35 };
 }
 
-/** Ground size (m) of one tile of the grass texture at its finest use (the shader reuses it at
- *  other, rotated scales). */
-export const GRASS_TILE_M = 1.37;
 
 /**
  * Tileable near-ground grass texture (size×size RGBA8):
@@ -298,6 +298,23 @@ export function jobGrassTexture(size = 512) {
     }
   }
   return { data: out, size, slopeScale: 0.35 };
+}
+
+/** In-place separable [1 2 1]/4 blur of a wrapped size×size field, `passes` times. */
+function blurWrap(f, size, passes) {
+  const t = new Float32Array(f.length);
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < size; y++) {
+      const r = y * size;
+      for (let x = 0; x < size; x++) t[r + x] = 0.25 * f[r + ((x + size - 1) % size)] + 0.5 * f[r + x] + 0.25 * f[r + ((x + 1) % size)];
+    }
+    for (let y = 0; y < size; y++) {
+      const u = ((y + size - 1) % size) * size;
+      const d = ((y + 1) % size) * size;
+      const r = y * size;
+      for (let x = 0; x < size; x++) f[r + x] = 0.25 * t[u + x] + 0.5 * t[r + x] + 0.25 * t[d + x];
+    }
+  }
 }
 
 /** All tiling detail textures in one job (worker). */

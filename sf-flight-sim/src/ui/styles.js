@@ -165,6 +165,7 @@ export const CSS = /* css */ `
 .sfui-overlay.dim { background: rgba(3, 6, 10, 0.55); }
 .sfui-overlay.crash { background: radial-gradient(110% 90% at 50% 50%, rgba(60, 4, 0, 0.28) 0%, rgba(20, 0, 0, 0.72) 100%); }
 @keyframes sfui-fade { from { opacity: 0; } }
+.sfui-overlay > .sfui-card { margin: auto; } /* centred when it fits, scrolls from the top when it doesn't */
 .sfui-card {
   position: relative; background: var(--glass); border: 1px solid var(--edge); border-radius: 20px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -291,6 +292,7 @@ export const CSS = /* css */ `
 .sfui-hintcard li::marker { color: var(--io-hi); font-weight: 800; }
 
 .sfui-fly { width: 100%; min-height: 54px; font-size: 17px; font-weight: 850; letter-spacing: 0.1em; border-radius: 14px; }
+.sfui-menu-foot .sfui-fly-foot { display: none; width: auto; min-width: 240px; min-height: 46px; font-size: 15.5px; flex: none; }
 .sfui-flybar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(0deg, rgba(9, 13, 19, 0.96) 62%, rgba(9, 13, 19, 0)); }
 .sfui-fly svg { width: 20px; height: 20px; }
 .sfui-flynote { text-align: center; color: var(--faint); font-size: 11.5px; margin-top: -8px; }
@@ -453,6 +455,64 @@ export const CSS = /* css */ `
   .sfui-set.wide input[type='range'] { width: 120px; }
   .sfui-map.large .sfui-map-scale { bottom: 54px; }
   .sfui-map-legend { gap: 9px; font-size: 11.5px; }
+}
+/* short desktop windows (laptops with browser chrome, 960×540): FLY moves into the always-visible
+   footer row and the flight tab gets denser so the conditions + first-flight card stay in view */
+@media (max-height: 760px) and (min-width: 861px) {
+  .sfui-flyhost { display: none; }
+  .sfui-menu-foot .sfui-fly-foot { display: inline-flex; }
+  .sfui-menu-foot { padding: 8px 14px 10px 22px; }
+  .sfui-menu-head { padding: 12px 22px 6px; }
+  .sfui-logo { width: 38px; height: 38px; }
+  .sfui-logo svg { width: 26px; height: 26px; }
+  .sfui-brand h1 { font-size: 19px; }
+  .sfui-tab { padding: 8px 14px 10px; }
+  .sfui-menu-body { padding: 12px 22px 14px; }
+  .sfui-flight { gap: 16px; }
+  .sfui-col { gap: 12px; }
+  .sfui-ac { padding: 9px 12px 9px; gap: 4px; }
+  .sfui-ac .sil, .sfui-ac .sil svg { height: 40px; }
+  .sfui-ac .desc { -webkit-line-clamp: 2; min-height: 2.6em; }
+  .sfui-spawn { min-height: 36px; padding: 6px 10px; }
+  .sfui-spawn-desc { min-height: 0; margin-top: 6px; }
+  .sfui-panel { padding: 11px 14px; }
+  .sfui-slider { margin-bottom: 8px; }
+  .sfui-hintcard { padding: 9px 12px; }
+  .sfui-hintcard li { margin: 2px 0; }
+}
+@media (max-height: 600px) and (min-width: 861px) {
+  .sfui-menu-head { padding: 8px 22px 4px; }
+  .sfui-logo { width: 32px; height: 32px; border-radius: 10px; }
+  .sfui-logo svg { width: 22px; height: 22px; }
+  .sfui-brand h1 { font-size: 17px; }
+  .sfui-brand p { font-size: 11.5px; }
+  .sfui-tab { padding: 6px 14px 8px; }
+  .sfui-menu-body { padding: 10px 22px 12px; }
+  .sfui-col { gap: 10px; }
+  .sfui-sec-title { margin-bottom: 6px; }
+  .sfui-panel { padding: 9px 14px; }
+  .sfui-slider { margin-bottom: 4px; }
+  .sfui-range-wrap, .sfui input[type='range'] { height: 26px; }
+  .sfui-hintcard ol { font-size: 12px; }
+}
+/* short windows: mission results / crash cards fit without scrolling */
+@media (max-height: 640px) {
+  .sfui-results { padding: 16px 22px 14px; }
+  .sfui-results h2 { font-size: 20px; }
+  .sfui-bigstars { margin: 6px 0 0; }
+  .sfui-bigstars svg { width: 34px; height: 34px; }
+  .sfui-bigstars svg:nth-child(2) { width: 42px; height: 42px; margin-top: -6px; }
+  .sfui-score { font-size: 30px; line-height: 1.2; }
+  .sfui-newbest { margin: 0 0 2px; }
+  .sfui-break { margin: 8px 0 12px; }
+  .sfui-break .r { padding: 5px 12px; font-size: 12.5px; }
+  .sfui-results .sfui-btn, .sfui-crash .sfui-btn { min-height: 38px; }
+  .sfui-results .sfui-actions + .sfui-actions { margin-top: 4px !important; }
+  .sfui-crash { padding: 18px 22px 16px; }
+  .sfui-crash .ci { width: 46px; height: 46px; margin-bottom: 6px; }
+  .sfui-crash h2 { font-size: 24px; }
+  .sfui-crash .reason { margin: 4px 0 12px; }
+  .sfui-stats { margin-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sfui *, .sfui *::before, .sfui *::after { animation: none !important; transition: none !important; }

@@ -86,11 +86,38 @@ if (!process.env.VITEST) {
     console.log(`--- time ${time}  (aircraft ${ctx.ambient.aircraft.length}, boats ${ctx.ambient.boats.length}, cars ${ctx.ambient.roads?.count})`);
     await measure('ambient update', FRAMES, () => sys.update(dt, ctx));
     const A = ctx.ambient;
-    let T = A.clock;
-    await measure('boats.update', FRAMES, () => A.boatsSystem.update((T += dt), dt, 0.9, A.boats, 280));
-    await measure('birds.update', FRAMES, () => A.birds.update((T += dt), dt, 0));
-    await measure('roads.update', FRAMES, () => A.roads.update((T += dt), dt, 0.5, 0.6));
-    await measure('air.update', FRAMES, () => A.traffic.update((T += dt)));
+    const F = A.frame;
+    await measure('baseline (empty fn)', FRAMES, () => {});
+    await measure('baseline (F.T += dt)', FRAMES, () => {
+      F.T += dt;
+    });
+    const tr = A.boatsSystem.traffic;
+    const sp = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, speed: 0.5, alpha: 0.5, wake: 0.5, sail: 0.5, s: 1.5, moving: false, backing: false };
+    const envp = { night: 0.5, windFromDeg: 280.5 };
+    await measure('boat sampleAt ×all', FRAMES, () => {
+      F.T += dt;
+      for (let i = 0; i < tr.boats.length; i++) {
+        sp.t = F.T;
+        tr.sampleAt(tr.boats[i], sp, envp);
+      }
+    });
+    await measure('boats.update', FRAMES, () => {
+      F.T += dt;
+      A.boatsSystem.update(F, A.boats);
+    });
+    await measure('birds.update', FRAMES, () => {
+      F.T += dt;
+      A.birds.update(F);
+    });
+    await measure('roads.update', FRAMES, () => {
+      F.T += dt;
+      A.roads.update(F);
+    });
+    await measure('air.step', FRAMES, () => {
+      A.traffic.clock.T += dt;
+      A.traffic.step();
+    });
+    await measure('air.guard', FRAMES, () => A.traffic.guard());
     ctx.ambient.dispose();
   }
 }

@@ -74,7 +74,7 @@ function computeFrame(rwy) {
  *   cross  > 0 when the aircraft is RIGHT of the extended centreline (looking along the landing direction);
  *   locDevDeg > 0 right of course; gsDevDeg > 0 above the glide path.
  */
-export function approachGeometry(rwy, x, y, z) {
+export function approachGeometry(rwy, x, y, z, out = {}) {
   const f = runwayFrame(rwy);
   const t = rwy.threshold;
   const rx = x - t.x;
@@ -95,20 +95,19 @@ export function approachGeometry(rwy, x, y, z) {
   const gsOffset = tch / Math.tan((gsDeg * Math.PI) / 180);
   const gsDist = along + gsOffset;
   const gsAngleDeg = (Math.atan2(heightM, Math.max(gsDist, 1)) * 180) / Math.PI;
-  return {
-    along,
-    cross,
-    distM,
-    offAxisDeg,
-    heightM,
-    locDevDeg,
-    gsDevDeg: gsAngleDeg - gsDeg,
-    gsAngleDeg,
-    dmeNM: Math.hypot(distM, heightM) / NM,
-    course: f.course,
-    glideslopeDeg: gsDeg,
-    lengthM: f.len,
-  };
+  out.along = along;
+  out.cross = cross;
+  out.distM = distM;
+  out.offAxisDeg = offAxisDeg;
+  out.heightM = heightM;
+  out.locDevDeg = locDevDeg;
+  out.gsDevDeg = gsAngleDeg - gsDeg;
+  out.gsAngleDeg = gsAngleDeg;
+  out.dmeNM = Math.hypot(distM, heightM) / NM;
+  out.course = f.course;
+  out.glideslopeDeg = gsDeg;
+  out.lengthM = f.len;
+  return out;
 }
 
 /**
@@ -135,13 +134,16 @@ function missionEligible(geo, ac) {
   return geo.distM <= APPROACH_RULES.missionDistNM * NM && geo.along > -geo.lengthM;
 }
 
+const _geo = {}; // scratch geometry for the selection loop (no allocation per runway)
+
 /**
  * Picks the approach to display (or null).
  * @param {object[]} runways RUNWAYS entries ({airport, id, threshold{x,z}, end, headingTrue, lengthM, elevation, ils})
  * @param {{x:number,y:number,z:number,trackDeg:number,onGround:boolean,groundSpeed:number}} ac
  * @param {null|{key:string}} prev previous selection (hysteresis)
- * @param {{missionRunway?:string}} [opts] runway key a landing mission targets ("SFO:28L") or bare id ("28L")
- * @returns {null | {key, runway, kind:'ILS'|'RNAV', ident, freq, geo}}
+ * @param {{missionRunway?:string, reuse?:boolean}} [opts] runway key a landing mission targets ("SFO:28L")
+ *   or bare id ("28L"); `reuse` updates `prev` in place when the same runway stays selected (no allocation)
+ * @returns {null | {key, runway, kind:'ILS'|'RNAV', ident, freq, geo, locDots, gsDots}}
  */
 export function selectApproach(runways, ac, prev, opts = {}) {
   if (!runways?.length || !ac) return null;
@@ -151,12 +153,11 @@ export function selectApproach(runways, ac, prev, opts = {}) {
   let bestScore = Infinity;
   for (const r of runways) {
     if (!r?.threshold) continue;
-    const geo = approachGeometry(r, ac.x, ac.y, ac.z);
-    const key = runwayKey(r);
-    if (isMission(r) && missionEligible(geo, ac)) return makeSel(r, key, geo);
-    if (prev && prev.key === key && withinLimits(r, geo, ac, APPROACH_RULES.exit, true)) {
+    const geo = approachGeometry(r, ac.x, ac.y, ac.z, _geo);
+    if (isMission(r) && missionEligible(geo, ac)) return makeSel(r, ac, prev, opts.reuse);
+    if (prev && prev.key === runwayKey(r) && withinLimits(r, geo, ac, APPROACH_RULES.exit, true)) {
       // the current selection wins while it stays inside the exit limits
-      best = { r, key, geo };
+      best = r;
       bestScore = -Infinity;
       continue;
     }
@@ -165,22 +166,29 @@ export function selectApproach(runways, ac, prev, opts = {}) {
     const score = geo.offAxisDeg + 0.5 * Math.abs(angleDiff(ac.trackDeg, geo.course)) + 0.5 * (geo.distM / NM);
     if (score < bestScore) {
       bestScore = score;
-      best = { r, key, geo };
+      best = r;
     }
   }
-  return best ? makeSel(best.r, best.key, best.geo) : null;
+  return best ? makeSel(best, ac, prev, opts.reuse) : null;
 }
 
-function makeSel(r, key, geo) {
+function makeSel(r, ac, prev, reuse) {
+  const key = runwayKey(r);
   const ils = r.ils ?? null;
-  return {
-    key,
-    runway: r,
-    kind: ils ? 'ILS' : 'RNAV',
-    ident: ils?.ident ?? `RW${r.id}`,
-    freq: ils?.freqMHz ?? null,
-    geo,
-    locDots: (geo.locDevDeg / LOC_FULL_SCALE_DEG) * 2,
-    gsDots: (geo.gsDevDeg / GS_FULL_SCALE_DEG) * 2,
-  };
+  const sel =
+    reuse && prev && prev.key === key && prev.runway === r
+      ? prev
+      : { key, runway: r, kind: ils ? 'ILS' : 'RNAV', ident: ils?.ident ?? `RW${r.id}`, freq: ils?.freqMHz ?? null, geo: {}, locDots: 0, gsDots: 0 };
+  return refreshApproach(sel, ac.x, ac.y, ac.z);
+}
+
+/**
+ * Updates a selection's geometry and LOC/GS deflections in place for a new aircraft position
+ * (between the 10 Hz selections; no allocation). Returns `sel`.
+ */
+export function refreshApproach(sel, x, y, z) {
+  const geo = approachGeometry(sel.runway, x, y, z, sel.geo);
+  sel.locDots = (geo.locDevDeg / LOC_FULL_SCALE_DEG) * 2;
+  sel.gsDots = (geo.gsDevDeg / GS_FULL_SCALE_DEG) * 2;
+  return sel;
 }

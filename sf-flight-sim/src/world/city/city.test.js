@@ -3,8 +3,8 @@ import { pointInRing, pointInPolygon, ringDistSq, BuildingGrid } from './spatial
 import { prepareBuildings } from './data.js';
 import { buildBuildingGeometry, pickStyle } from './buildingGeometry.js';
 import { splitPolylineByGrid, resample, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK } from './roadGeometry.js';
-import { compileExclusions, applyExclusions } from './exclusions.js';
-import { bucketBuildings, distToRect } from './buildings.js';
+import { compileExclusions, applyExclusions, compileRunwayClearance } from './exclusions.js';
+import { bucketBuildings, distToRect, computeBase, PIER_DECK, BASE_SKIRT } from './buildings.js';
 import { mockBuildings, mockRoads } from './mock.js';
 import { normalizeBuildings, normalizeRoads } from './sources.js';
 import { generateBlock } from './trees.js';
@@ -183,6 +183,44 @@ describe('exclusions', () => {
     expect(B.excluded[1]).toBe(0);
     // idempotent
     expect(applyExclusions(B, ex)).toEqual([]);
+  });
+  it('also excludes buildings ≥ 30 % inside a corridor even when the centroid is outside', () => {
+    // corridor z ∈ [0, 20]; building A: z ∈ [12, 32] → 40 % inside, centroid z = 22 (outside);
+    // building B: z ∈ [14, 44] → 20 % inside (kept); building C: far away
+    const B = makeSet([square(0, 12, 20), square(100, 14, 30), square(300, 100, 10)], [22, 22, 10]);
+    const ex = compileExclusions([{ polygon: [[-50, 0], [500, 0], [500, 20], [-50, 20]] }]);
+    expect(ex[0].test(B.cx[0], B.cz[0])).toBe(false); // centroid z = 22: outside
+    expect(applyExclusions(B, ex)).toEqual([0]);
+    expect(B.excluded[1]).toBe(0);
+    expect(B.excluded[2]).toBe(0);
+  });
+});
+
+describe('runway clearance (no trees in runway strips / approach zones)', () => {
+  const rws = [
+    { threshold: { x: 0, z: 0 }, end: { x: 3000, z: 0 } },
+    { threshold: { x: 3000, z: 0 }, end: { x: 0, z: 0 } }, // reciprocal: same strip
+  ];
+  const rc = compileRunwayClearance(rws);
+  it('covers the strip and both ends, merges reciprocal runways', () => {
+    expect(rc.count).toBe(1);
+    expect(rc.test(1500, 81)).toBe(true); // QA case: 28 m tree 81 m from 01R
+    expect(rc.test(1500, -190)).toBe(true);
+    expect(rc.test(-500, 50)).toBe(true); // approach zone
+    expect(rc.test(3550, -120)).toBe(true);
+    expect(rc.test(1500, 260)).toBe(false);
+    expect(rc.test(-700, 0)).toBe(false);
+  });
+  it('tolerates missing / malformed runway lists', () => {
+    expect(compileRunwayClearance(null).test(0, 0)).toBe(false);
+    expect(compileRunwayClearance([{ threshold: { x: 0, z: 0 } }]).count).toBe(0);
+  });
+  it('keeps the real SFO / OAK trees out of the runway areas', async () => {
+    const { RUNWAYS } = await import('../airports/runways.js');
+    const real = compileRunwayClearance(RUNWAYS);
+    for (const [x, z] of [[976, -703], [887, -595], [13842, -13267], [13524, -11814]]) expect(real.test(x, z)).toBe(true);
+    const dt = latLonToLocal(37.7925, -122.4005); // downtown
+    expect(real.test(dt.x, dt.z)).toBe(false);
   });
 });
 
@@ -378,6 +416,50 @@ describe('sidewalks and airfields', () => {
     const lc = { sample: (x, z, o) => Object.assign(o, { water: 0, tree: 0.9, built: 0, grass: 0.5 }) };
     const blk = generateBlock(4, 2, { landcover: lc, heightAt: () => 4, blocked: inAf });
     for (let i = 0; i < blk.length; i += 8) expect(inAf(blk[i], blk[i + 2])).toBe(false);
+  });
+});
+
+describe('building base heights', () => {
+  const sq = (x, z, s) => square(x, z, s);
+  it('land: lowest terrain point under the footprint minus the skirt (SF hills)', () => {
+    const B = makeSet([sq(0, 0, 20)], [12]);
+    const slope = (x) => 10 + x * 0.5; // 10 m … 20 m across the footprint
+    const b = computeBase(B, 0, slope, () => false);
+    expect(b).toBeCloseTo(10 - BASE_SKIRT);
+    expect(B.height[0]).toBe(12);
+  });
+  it('over water: stands on a pier deck, walls reach into the water, roof at deck + data height', () => {
+    const B = makeSet([sq(0, 0, 60)], [13]);
+    const b = computeBase(B, 0, () => -9.7, () => true); // seabed under Pier 27
+    expect(b).toBeLessThan(0); // walls reach below the water line
+    expect(b).toBeGreaterThan(-1.5);
+    const top = b + B.height[0];
+    expect(top).toBeGreaterThanOrEqual(13); // never sunk: full data height above the water
+    expect(top).toBeCloseTo(PIER_DECK - BASE_SKIRT + 13);
+  });
+  it('seawall: half on land at 3 m, half over the seabed → land reference, no sinking', () => {
+    const B = makeSet([sq(0, 0, 40)], [10]);
+    const h = (x) => (x < 20 ? 3 : -6);
+    const b = computeBase(B, 0, h, (x) => x >= 20);
+    expect(b + B.height[0]).toBeCloseTo(3 - BASE_SKIRT + 10);
+    expect(b).toBeLessThan(0);
+  });
+  it('below sea level counts as seabed even where the land cover says land (piers mapped as land)', () => {
+    const B = makeSet([sq(0, 0, 40)], [19.7]);
+    const h = (x) => (x < 20 ? 3.4 : -4.6);
+    const b = computeBase(B, 0, h, () => false);
+    expect(b + B.height[0]).toBeGreaterThanOrEqual(19.7 + 2);
+  });
+  it('is cached: a second call neither resamples nor grows the height again', () => {
+    const B = makeSet([sq(0, 0, 30)], [8]);
+    let calls = 0;
+    const h = () => (calls++, -5);
+    computeBase(B, 0, h, () => true);
+    const n = calls;
+    const h1 = B.height[0];
+    computeBase(B, 0, h, () => true);
+    expect(calls).toBe(n);
+    expect(B.height[0]).toBe(h1);
   });
 });
 

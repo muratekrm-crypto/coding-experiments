@@ -13,8 +13,8 @@ import { buildLightLayout, approachLightLayout, APPROACH_LIGHTS, pierLength, rwP
 /** Generated airfield data modules by airport id. */
 export const AIRPORT_DATA = Object.freeze({ SFO, OAK });
 
-/** Stand kept clear for the `sfo-gate` spawn (International Terminal, Boarding Area A). */
-export const SPAWN_GATE = Object.freeze({ SFO: 'A5' });
+/** Stand left empty for the `sfo-gate` spawn (the player has just pushed back from it). */
+export const SPAWN_GATE = Object.freeze({ SFO: SFO.spawnGate?.ref ?? null });
 
 /** Modelled heights (m above the pavement) of the buildings the airport renders itself. */
 export const TERMINAL_STYLE = Object.freeze({

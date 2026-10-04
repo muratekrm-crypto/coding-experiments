@@ -114,6 +114,9 @@ async function appCheck() {
     s.audio.play('missionComplete');
     s.bus.emit('sim:pause');
     await s.debug.advance(1);
+    // voices sleep on the AUDIO clock (0.7 s after the pause fade), which runs in real time
+    await new Promise((r) => setTimeout(r, 1000));
+    await s.debug.advance(1 / 60);
     out.paused = s.audio.stats();
     s.bus.emit('sim:resume');
     await s.debug.advance(1);

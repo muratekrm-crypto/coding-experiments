@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { TERMINAL_STYLE, PIER, padsBefore } from './airfield.js';
 import { APPROACH_LIGHTS, approachLightLayout, rwPoint } from './layout.js';
 import { papiFor } from './papi.js';
+import { orientedRect, itbHallRect, itbRoofShape, towerProfile, ITB_ARM_ROOF } from './shapes.js';
+
+export { orientedRect };
 
 /** Surface kinds understood by the facade shader. */
 export const K = { roof: 0, glass: 1, panel: 2, metalRoof: 3, soffit: 4, concrete: 5, darkMetal: 6, bridge: 7, white: 8, cabGlass: 9 };
@@ -196,72 +199,13 @@ class GeoBuilder {
   }
 }
 
-/** Minimum-area oriented rectangle of a ring (rotating calipers over the hull edges). */
-export function orientedRect(ring) {
-  const pts = [];
-  for (let i = 0; i < ring.length; i += 2) pts.push([ring[i], ring[i + 1]]);
-  let best = null;
-  for (let i = 0; i < pts.length; i++) {
-    const j = (i + 1) % pts.length;
-    let dx = pts[j][0] - pts[i][0];
-    let dz = pts[j][1] - pts[i][1];
-    const l = Math.hypot(dx, dz);
-    if (l < 1) continue;
-    dx /= l;
-    dz /= l;
-    let a0 = Infinity;
-    let a1 = -Infinity;
-    let b0 = Infinity;
-    let b1 = -Infinity;
-    for (const [x, z] of pts) {
-      const a = x * dx + z * dz;
-      const b = -x * dz + z * dx;
-      a0 = Math.min(a0, a);
-      a1 = Math.max(a1, a);
-      b0 = Math.min(b0, b);
-      b1 = Math.max(b1, b);
-    }
-    const area = (a1 - a0) * (b1 - b0);
-    if (!best || area < best.area) best = { area, dx, dz, a0, a1, b0, b1 };
-  }
-  // long axis = a
-  let { dx, dz, a0, a1, b0, b1 } = best;
-  if (b1 - b0 > a1 - a0) {
-    [dx, dz] = [-dz, dx];
-    [a0, a1, b0, b1] = [b0, b1, -a1, -a0];
-  }
-  const ca = (a0 + a1) / 2;
-  const cb = (b0 + b1) / 2;
-  return { cx: ca * dx - cb * dz, cz: ca * dz + cb * dx, ax: dx, az: dz, ha: (a1 - a0) / 2, hb: (b1 - b0) / 2 };
-}
-
-/** NACA-style wing section: returns { lower, upper } heights (m) at chord fraction x (0 = LE). */
-function airfoil(x, chord, thick, camber) {
-  const t = 5 * thick * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4) * chord;
-  const p = 0.4;
-  const yc = (x < p ? (camber / (p * p)) * (2 * p * x - x * x) : (camber / ((1 - p) ** 2)) * (1 - 2 * p + 2 * p * x - x * x)) * chord;
-  return { lower: yc - t, upper: yc + t };
-}
-
 /**
  * The International Terminal main hall roof: an airfoil-section "wing" spanning the hall, rising
  * toward both ends like gull wings, overhanging the facades. Returns the soffit height function.
  */
 function itbRoof(b, rect, e) {
-  const { cx, cz, ax, az, ha, hb } = rect;
-  const HA = ha + 6;
-  const HB = hb + 9;
-  const base = (u) => e + 20.0 + 9.0 * Math.abs(u) ** 1.7;
-  const chordF = (u) => 1 - 0.3 * Math.abs(u) ** 4;
-  const sample = (u, x) => {
-    // u: -1..1 along the hall, x: 0..1 across (leading edge on the -b side)
-    const cf = chordF(u);
-    const chord = 2 * HB * cf;
-    const af = airfoil(x, chord, 0.042, 0.035);
-    const by = -HB * cf + x * chord;
-    const a = u * HA;
-    return { x: cx + ax * a - az * by, z: cz + az * a + ax * by, lo: base(u) + af.lower, hi: base(u) + af.upper + 0.4 };
-  };
+  const shape = itbRoofShape(rect, e);
+  const { HA, HB, sample } = shape;
   const NA = 56;
   const NB = 26;
   const xs = [];
@@ -307,17 +251,7 @@ function itbRoof(b, rect, e) {
     b.quad([p0.x, p0.lo, p0.z], [p1.x, p1.lo, p1.z], [p1.x, p1.hi, p1.z], [p0.x, p0.hi, p0.z], K.panel);
     b.quad([p1.x, p1.lo, p1.z], [p0.x, p0.lo, p0.z], [p0.x, p0.hi, p0.z], [p1.x, p1.hi, p1.z], K.panel);
   }
-  // soffit height at a world point (for the hall walls)
-  return (x, z) => {
-    const px = x - cx;
-    const pz = z - cz;
-    const a = (px * ax + pz * az) / HA;
-    const by = -px * az + pz * ax;
-    const u = Math.max(-0.999, Math.min(0.999, a));
-    const cf = chordF(u);
-    const xx = Math.max(0, Math.min(1, (by + HB * cf) / (2 * HB * cf)));
-    return base(u) + airfoil(xx, 2 * HB * cf, 0.042, 0.035).lower;
-  };
+  return shape.soffit;
 }
 
 function hash(x, z) {
@@ -347,20 +281,15 @@ function terminals(b, field) {
       const ring = poly[0];
       if (t.role === 'itb') {
         // the wing roof spans the main hall (largest building part); the connector arms get flat roofs
-        let hall = null;
-        for (const p of t.parts ?? []) {
-          const r = orientedRect(p.poly[0]);
-          if (!hall || r.ha * r.hb > hall.ha * hall.hb) hall = r;
-        }
-        const rect = hall ?? orientedRect(ring);
+        const rect = itbHallRect(t);
         const soffit = itbRoof(b, rect, e);
         const inside = (x, z) => {
           const px = x - rect.cx;
           const pz = z - rect.cz;
           return Math.abs(px * rect.ax + pz * rect.az) < rect.ha + 4 && Math.abs(-px * rect.az + pz * rect.ax) < rect.hb + 7;
         };
-        b.walls(ring, e, (x, z) => (inside(x, z) ? soffit(x, z) + 0.6 : e + 17), K.glass, 6);
-        b.cap(ring, e + 17, K.roof);
+        b.walls(ring, e, (x, z) => (inside(x, z) ? soffit(x, z) + 0.6 : e + ITB_ARM_ROOF), K.glass, 6);
+        b.cap(ring, e + ITB_ARM_ROOF, K.roof);
         continue;
       }
       b.walls(ring, e, () => e + wall, K.glass, 8);
@@ -402,38 +331,19 @@ function tower(b, field) {
   const t = field.tower;
   if (!t) return;
   const e = field.elevation;
+  const P = towerProfile(t);
+  const abs = (pts) => pts.map(([r, y]) => [r, e + y]);
   // podium drum linking the shaft to Terminal 2's roof
-  b.prism(t.x, t.z, 16, 11.5, e, 11.5, e + 19, K.panel);
-  b.cap(Array.from({ length: 16 }, (_, i) => [t.x + Math.cos((i / 16) * Math.PI * 2) * 11.5, t.z - Math.sin((i / 16) * Math.PI * 2) * 11.5]).flat(), e + 19, K.roof);
+  b.prism(t.x, t.z, 16, P.podium.r, e, P.podium.r, e + P.podium.top, K.panel);
+  b.cap(Array.from({ length: 16 }, (_, i) => [t.x + Math.cos((i / 16) * Math.PI * 2) * P.podium.r, t.z - Math.sin((i / 16) * Math.PI * 2) * P.podium.r]).flat(), e + P.podium.top, K.roof);
   // hourglass shaft ("torch"), widening into the cab floor
-  const shaft = [
-    [7.4, 19],
-    [6.4, 26],
-    [5.4, 36],
-    [5.0, 44],
-    [5.6, 50],
-    [7.4, 54.5],
-    [9.6, t.cabFloor - 0.6],
-    [9.9, t.cabFloor],
-  ].map(([r, y]) => [r, e + y]);
-  b.lathe(t.x, t.z, shaft, 28, K.concrete);
+  b.lathe(t.x, t.z, abs(P.shaft), 28, K.concrete);
   // cab: slanted glass (wider at the top), mullions at the corners
-  b.prism(t.x, t.z, 12, 8.6, e + t.cabFloor, 9.5, e + t.cabTop, K.cabGlass, Math.PI / 12);
+  b.prism(t.x, t.z, P.cab.sides, P.cab.r0, e + t.cabFloor, P.cab.r1, e + t.cabTop, K.cabGlass, Math.PI / 12);
   // cab floor (seen from below) + roof deck with a deep overhang + drum + antennas
   b.lathe(t.x, t.z, [[0.01, e + t.cabFloor], [9.9, e + t.cabFloor]].reverse(), 12, K.panel);
-  const roof = [
-    [9.4, t.cabTop],
-    [11.4, t.cabTop + 0.25],
-    [11.6, t.cabTop + 0.9],
-    [8.5, t.cabTop + 1.4],
-    [5.4, t.cabTop + 1.6],
-    [5.2, t.roofTop - 0.2],
-    [0.01, t.roofTop],
-  ].map(([r, y]) => [r, e + y]);
-  b.lathe(t.x, t.z, roof, 24, K.white);
-  b.box(t.x + 1.5, e + t.roofTop + 2.5, t.z + 1.0, 1, 0, 0.12, 0.12, 2.5, K.darkMetal);
-  b.box(t.x - 2.0, e + t.roofTop + 1.8, t.z - 0.6, 1, 0, 0.1, 0.1, 1.8, K.darkMetal);
-  b.box(t.x, e + t.roofTop + 1.1, t.z, 1, 0, 0.35, 0.35, 1.1, K.darkMetal); // beacon pedestal
+  b.lathe(t.x, t.z, abs(P.roof), 24, K.white);
+  for (const [dx, dz, hw, hh] of P.antennas) b.box(t.x + dx, e + t.roofTop + hh, t.z + dz, 1, 0, hw, hw, hh, K.darkMetal);
 }
 
 function jetBridges(b, field) {

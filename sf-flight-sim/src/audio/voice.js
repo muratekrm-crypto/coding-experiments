@@ -69,21 +69,31 @@ export class Voice {
     this.out = gain(this.ac, 0);
     this.awake = false;
     this.built = false;
-    this.quietFor = 0;
+    this.quietSince = -1; // audio time (ac.currentTime) since which the voice has been silent
     this.sources = [];
     this.sleepAfter = 1.2;
+  }
+
+  /** Seconds of AUDIO time the voice has been silent (0 while audible). */
+  get quietFor() {
+    return this.quietSince < 0 ? 0 : this.ac.currentTime - this.quietSince;
   }
 
   tick(frame, dt) {
     const lvl = this.level(frame);
     if (lvl > 4e-4) {
-      this.quietFor = 0;
-      if (!this.awake) this.wake(frame);
-    } else {
-      this.quietFor += dt;
+      this.quietSince = -1;
+      if (!this.awake) {
+        if (!this.engine.takeWake()) return; // live: one voice starts per frame (no hitch)
+        this.wake(frame);
+      }
+    } else if (this.quietSince < 0) {
+      this.quietSince = this.ac.currentTime;
     }
     if (!this.awake) return;
     this.apply(frame, dt);
+    // sleep on the AUDIO clock: the gain ramps run on it, so they are complete by then even when
+    // the simulation runs faster than real time (tests) or stalls
     if (this.quietFor > this.sleepAfter) this.sleep();
   }
 

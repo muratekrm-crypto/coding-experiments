@@ -243,11 +243,24 @@ function* buildCoit(kit) {
 // ---------------------------------------------------------------------------------------------
 // Sutro Tower
 
-const SUTRO = { height: 298, waistY: 55, upperY: 230 };
+// Published geometry (sutrotower.com): legs spaced 150 ft (45.7 m) on a side at the base, 60 ft
+// (18.3 m) at the waist (Level 2, 186 ft) and 100 ft (30.5 m) at the antenna triangle; Level 6
+// (observatory) 751 ft; 977 ft (297.8 m) to the top of the antennas.
+const SUTRO = {
+  height: 288, // top of the three leg prongs; the antenna masts on them reach 298 m
+  waistY: 56.7, // Level 2
+  upperY: 229, // Level 6
+  levels: [116.4, 169.8, 200.3], // Levels 3–5 (382, 557, 657 ft)
+  rBase: 45.7 / Math.sqrt(3), // circumradius of the leg triangle
+  rWaist: 18.3 / Math.sqrt(3),
+  rTop: 30.5 / Math.sqrt(3),
+};
 
 function sutroLegPos(i, y, head) {
-  // leg i (0..2) radial distance by height: splayed base, narrow waist, wider top
-  const r = y <= SUTRO.waistY ? 30 + (14 - 30) * (y / SUTRO.waistY) : y <= SUTRO.upperY ? 14 + (29 - 14) * ((y - SUTRO.waistY) / (SUTRO.upperY - SUTRO.waistY)) : 29;
+  // leg i (0..2) radial distance by height: strongly splayed base, narrow waist at Level 2, legs
+  // diverging gently to the antenna triangle at Level 6, then vertical prongs to the top
+  const { waistY, upperY, rBase, rWaist, rTop } = SUTRO;
+  const r = y <= waistY ? rBase + (rWaist - rBase) * (y / waistY) : y <= upperY ? rWaist + (rTop - rWaist) * ((y - waistY) / (upperY - waistY)) : rTop;
   const a = (head + 90 + i * 120) * deg;
   return [Math.sin(a) * r, -Math.cos(a) * r];
 }
@@ -270,8 +283,9 @@ function* buildSutro(kit) {
     for (let k = 0; k < ys.length - 1; k++) {
       const y0 = ys[k], y1 = ys[k + 1];
       const p0 = sutroLegPos(i, y0, head), p1 = sutroLegPos(i, y1, head);
-      const w = y1 > SUTRO.upperY ? 2.2 : 3.4;
-      far.paint(bandCol(y0 + 1), 0.6, 0.2, 0.4).glow(0.05, 0.02, 0.015).thin(0.9);
+      // far tier: a solid leg as wide as the lattice envelope so the red/white bands read at 1–5 km
+      const w = y1 > SUTRO.upperY ? 3.0 : 4.6;
+      far.paint(bandCol(y0 + 1), 0.6, 0.2, 0.4).glow(0.05, 0.02, 0.015).thin(1.4);
       far.beam([p0[0], g + y0, p0[1]], [p1[0], g + y1, p1[1]], w, w, k > 0);
       // lattice detail (mid tier): corner chords + zig-zag diagonals in this band
       mid.paint(bandCol(y0 + 1), 0.55, 0.3, 0.4).glow(0.05, 0.02, 0.015);
@@ -291,7 +305,8 @@ function* buildSutro(kit) {
   }
   yield;
   // cross-arms: lower deck (waist) and the big upper deck triangle; antenna platforms
-  for (const [y, h, wA] of [[SUTRO.waistY, 4, 2.6], [SUTRO.upperY, 5, 3.4], [SUTRO.height - 18, 2.5, 1.6]]) {
+  const arms = [[SUTRO.waistY, 4, 2.6], ...SUTRO.levels.map((y) => [y, 2.2, 1.5]), [SUTRO.upperY, 5, 3.4], [SUTRO.height - 18, 2.5, 1.6]];
+  for (const [y, h, wA] of arms) {
     for (let i = 0; i < 3; i++) {
       const a = sutroLegPos(i, y, head), b = sutroLegPos((i + 1) % 3, y, head);
       base.paint(bandCol(y), 0.55, 0.3, 0.4).glow(0.05, 0.02, 0.015).thin(0.8);

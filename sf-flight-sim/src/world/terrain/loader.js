@@ -1,6 +1,6 @@
 // Runs the heavy terrain jobs (jobs.js) in Web Workers, with a main-thread fallback when workers
 // are unavailable (or fail to start).
-import { jobDecodeAsync, jobPrepare, jobLandcover, jobDetailTexture, transferables } from './jobs.js';
+import { jobDecodeAsync, jobPrepare, jobLandcover, jobDetailTextures, transferables } from './jobs.js';
 
 function spawn() {
   try {
@@ -44,7 +44,7 @@ export function createJobRunner() {
       return jobPrepare(grids);
     }
     if (job === 'landcover') return jobLandcover(args.pngs, args.zones);
-    if (job === 'detail') return jobDetailTexture(args.size);
+    if (job === 'detail') return jobDetailTextures(args.size);
     throw new Error(`unknown job ${job}`);
   }
 

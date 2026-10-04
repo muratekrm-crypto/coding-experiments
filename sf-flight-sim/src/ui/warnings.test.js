@@ -90,3 +90,22 @@ describe('warnings', () => {
     expect(w.bankLimitDeg).toBe(35);
   });
 });
+
+describe('no per-frame allocation', () => {
+  it('evaluateWarnings / warningInputs / latch reuse their outputs', () => {
+    const state = { onGround: false, ias: 30, roll: 70, altitudeAGL: 300, verticalSpeed: -1, gearPosition: 1, throttle: 0.5 };
+    const cfg = { vSpeeds: { vne: 163, vref: 61 }, engine: 'piston' };
+    const wIn = {};
+    const out = [];
+    expect(warningInputs(state, cfg, null, wIn)).toBe(wIn);
+    expect(evaluateWarnings(wIn, out)).toBe(out);
+    expect(out).toContain('bankAngle');
+    const latch = createWarningLatch(1);
+    const a1 = latch.update(out, 0.1);
+    const a2 = latch.update([], 0.1);
+    expect(a1).toBe(a2); // same array, refreshed in place
+    expect(a2).toContain('bankAngle'); // still latched
+    latch.update([], 1);
+    expect(a2).toEqual([]);
+  });
+});

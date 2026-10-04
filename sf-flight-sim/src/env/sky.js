@@ -441,7 +441,8 @@ export function createSky(ctx, shared) {
 
       starUniforms.uCelestial.value.set(...rowMajor(p.sky.celestial));
       starUniforms.uVisible.value = Math.pow(p.nightFactor, 2.5) * (1 - 0.35 * p.moonIllumination * (p.moonElevation > 0 ? 1 : 0));
-      stars.visible = starUniforms.uVisible.value > 0.002;
+      // stars + moon stay `visible` (their shaders output nothing when off): toggling visibility would
+      // compile their programs mid-flight at the first dusk instead of during loading
 
       moonUniforms.uMoonDir.value.set(moonD.x, moonD.y, moonD.z);
       moonUniforms.uSunDir.value.set(sun.x, sun.y, sun.z);
@@ -449,8 +450,8 @@ export function createSky(ctx, shared) {
       // a pale ghost by day (it is up in the morning)
       const mt = p.moon.transmittance;
       const mb = (0.55 + 2.4 * p.nightFactor) / Math.max(0.35, Math.max(...mt));
-      moonUniforms.uMoonColor.value.set(mt[0] * mb, mt[1] * mb * 0.97, mt[2] * mb * 0.92);
-      moon.visible = p.moonElevation > -2;
+      const moonOn = p.moonElevation > -2 ? 1 : 0;
+      moonUniforms.uMoonColor.value.set(mt[0] * mb, mt[1] * mb * 0.97, mt[2] * mb * 0.92).multiplyScalar(moonOn);
 
       envUniforms.uGround.value.fromArray(p.hemi.ground).multiplyScalar(1 / Math.PI);
       envUniforms.uHorizon.value.fromArray(p.horizon);

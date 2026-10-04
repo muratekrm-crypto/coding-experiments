@@ -6,6 +6,7 @@ import { loadBuildings } from '../../data/buildings.js';
 import { loadLandcover } from '../../data/landcover.js';
 import { normalizeBuildings } from './normalize.js';
 import { prepareBuildings } from './data.js';
+import { buildBBoxIndex } from './spatial.js';
 
 function transferables(obj) {
   const out = [];
@@ -28,7 +29,10 @@ self.onmessage = async (e) => {
     }
     // 'buildings' (also the default: older callers posted { buffer } only)
     const B = prepareBuildings(normalizeBuildings(loadBuildings(msg.buffer)));
-    self.postMessage({ B, ms: performance.now() - t0 }, transferables(B));
+    B.exIndex = buildBBoxIndex(B); // exclusion pass index (≈ 50–90 ms kept off the main thread)
+    const transfer = transferables(B);
+    transfer.push(B.exIndex.start.buffer, B.exIndex.items.buffer);
+    self.postMessage({ B, ms: performance.now() - t0 }, transfer);
   } catch (err) {
     self.postMessage({ error: String(err?.stack || err) });
   }

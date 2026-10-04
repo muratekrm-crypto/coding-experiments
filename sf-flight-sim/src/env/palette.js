@@ -18,6 +18,8 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 const scale3 = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
 const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** Keeps a warm tint on the peach/orange side: green >= blue + 0.5 (red - blue), i.e. hue >= ~30 deg. */
+const peach = (c) => (c[0] > c[2] ? [c[0], Math.max(c[1], c[2] + 0.5 * (c[0] - c[2])), c[2]] : c);
 
 /** Art constants for the night (the physical model alone would render black). */
 export const NIGHT = Object.freeze({
@@ -183,21 +185,46 @@ export function computePalette(h, { altitude = 0 } = {}) {
   const fogAlbedo = 0.86 / Math.PI;
   const moonOnFog = scale3(moonCol, moonlight * Math.max(0.2, Math.sin((Math.max(moonEl, 0) * Math.PI) / 180)));
   const cityUnderglow = scale3([0.028, 0.0268, 0.0258], night); // (mostly LED) city glow lighting the fog from below
-  // a volume, not a Lambertian plane: light at grazing incidence still scatters into the top layer
-  // (and billow crests face the low sun), so the cosine has a floor
-  const sunOnTop = scale3(sunIrr, Math.max(sunMu, 0.3) * fogAlbedo);
-  const restOnTop = add3(scale3(daySky, fogAlbedo), add3(scale3(moonOnFog, fogAlbedo), scale3(cityUnderglow, 0.6)));
-  const topL = lum(add3(sunOnTop, restOnTop));
-  // tint: white, warmed by the sun's own hue in proportion to its share (peach at sunset, never pink)
-  const sunShare = lum(sunOnTop) / Math.max(1e-9, topL);
-  const sunHue = Math.max(...sunIrr) > 1e-9 ? scale3(sunIrr, 1 / Math.max(...sunIrr)) : [1, 1, 1];
-  const tint = mix3([1, 1, 1], sunHue, 0.5 * sunShare);
+  // the sun as seen at the fog-top altitude (~300 m: a little less air mass than at the viewer's ref)
+  const sunIrrTop = scale3(transmittance(Math.max(alt, 300), sunEl), I);
+  const lowSun = smooth(14, 2, sunEl) * smooth(-1.5, 1, sunEl);
+  // a volume, not a Lambertian plane: at grazing incidence the top layer still scatters a lot of light
+  // toward a grazing viewer (and billow crests face the low sun), so the cosine has a floor that rises
+  // as the sun gets low
+  const sunOnTop = scale3(sunIrrTop, Math.max(sunMu, 0.3 + 0.3 * lowSun) * fogAlbedo);
+  const skyOnTop = scale3(daySky, fogAlbedo);
+  // night: the tops see the moon and (a little of) the city glow; kept dim so the blanket reads as
+  // a moonlit layer below the moonlit clouds, not a dusk-bright sheet
+  const nightOnTop = add3(scale3(moonOnFog, fogAlbedo * 0.5), scale3(cityUnderglow, 0.3));
+  const restOnTop = add3(skyOnTop, nightOnTop);
+  let topL = lum(add3(sunOnTop, restOnTop));
+  // a sunlit cloud top is never darker than the open horizon sky around it (both are scattered
+  // sunlight): this keeps golden-hour / sunset tops luminous instead of dull taupe
+  const sunUp = smooth(-3, 1, sunEl);
+  // (after sunset: the blue-hour sky still lights the tops — never much darker than the horizon)
+  topL = Math.max(topL, lum(dayHorizon) * 1.15 * sunUp, lum(horizon) * 0.6);
+  // tint: white, warmed toward the sun's hue in proportion to its share — capped and kept on the
+  // peach side (hue >= ~30 deg): the reddened sunset sun must not paint the tops pink or brown.
+  // Without sun (blue hour, night) the tops take the cool sky-lit tint of the shaded parts.
+  const sunShare = Math.min(1, lum(sunOnTop) / Math.max(1e-9, lum(add3(sunOnTop, restOnTop))));
+  const sunHue = Math.max(...sunIrrTop) > 1e-9 ? scale3(sunIrrTop, 1 / Math.max(...sunIrrTop)) : [1, 1, 1];
+  const warm = peach(mix3([1, 1, 1], sunHue, Math.min(0.32, 0.55 * sunShare)));
+  // billow troughs / faces turned away from the sun: lit by the sky plus light diffusing through the
+  // layer — a soft cool grey-lavender (never the darker interior grey: that read as brown mottling)
+  const skyHue = Math.max(...daySky) > 1e-9 ? scale3(daySky, 1 / Math.max(...daySky)) : [1, 1, 1];
+  const shadeTint = mix3([0.97, 0.985, 1.02], skyHue, 0.2 * sunUp);
+  const tint = mix3(shadeTint, warm, Math.min(1, sunShare * 2));
   const colTop = scale3(tint, topL / Math.max(1e-9, lum(tint)));
+  const shadeL = Math.max(lum(restOnTop) + 0.35 * lum(sunOnTop), topL * lerp(0.5, 0.62, lowSun));
+  const colShade = scale3(shadeTint, shadeL / Math.max(1e-9, lum(shadeTint)));
   const neutral = [0.975, 0.99, 1.03];
   const insideL = lum(add3(scale3(sunIrr, Math.max(sunMu, 0.2) * 0.55), daySky)) * fogAlbedo * 0.62;
-  const colBottom = add3(scale3(neutral, insideL + lum(moonOnFog) * fogAlbedo * 0.4), cityUnderglow);
-  // forward-scattering glow toward the sun: half desaturated (no orange murk inside the fog)
-  const sunGlow = scale3(mix3([lum(sunIrr), lum(sunIrr), lum(sunIrr)], sunIrr, 0.5), 0.07 * (1 - night));
+  const colBottom = add3(scale3(neutral, insideL + lum(moonOnFog) * fogAlbedo * 0.4), scale3(cityUnderglow, 0.8));
+  // forward-scattering glow toward the sun (stronger at a low sun: the golden sheen on the fog toward
+  // the sunset), half desaturated (no orange murk inside the fog)
+  const sunGlow = scale3(mix3([lum(sunIrrTop), lum(sunIrrTop), lum(sunIrrTop)], sunIrrTop, 0.5), (0.07 + 0.16 * lowSun) * (1 - night));
+  // relief contrast of the billowy top (lower when the sun is low: long soft shadows, no mottling)
+  const reliefGain = 2.4 * lerp(1, 0.6, lowSun);
 
   // fog colour for others (mid-depth fog), sky colour (horizon)
   const fogColor = mix3(colBottom, colTop, 0.45);
@@ -222,7 +249,9 @@ export function computePalette(h, { altitude = 0 } = {}) {
     skyIrradiance: add3(daySky, nightSkyE),
     horizon,
     zenith,
-    fog: { colTop, colBottom, sunGlow },
+    fog: { colTop, colBottom, colShade, sunGlow, reliefGain },
+    /** city light glowing on the underside of fog/clouds at night (rgb irradiance-ish) */
+    cityUnderglow,
     fogColor,
     fogTimeScale: fogTimeScale(h),
   };

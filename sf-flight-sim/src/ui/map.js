@@ -44,7 +44,7 @@ export function createMap(ui) {
   const zoomIn = btn('zin', t('map.zoomIn'), () => zoom(-1), '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>');
   const zoomOut = btn('zout', t('map.zoomOut'), () => zoom(1), '<svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg>');
   const expand = btn('exp', t('map.expand'), () => api.setMode(api.mode === 'large' ? 'small' : 'large'), '<svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg>');
-  const recenter = btn('ctr', 'Recentre', () => {
+  const recenter = btn('ctr', t('map.recenter'), () => {
     pan = null;
   }, '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>');
   const legend = h('div', { class: 'sfui-map-legend' });
@@ -77,6 +77,7 @@ export function createMap(ui) {
   let lastTrail = null;
   let rect = { x: 0, y: 0, w: 200, h: 200 };
   const measureCache = new Map();
+  let bridges = null; // [{ pts: Float32Array [x,z,…], color, width (m) }] — lazily from refData / bridgePaths
 
   // --- imagery --------------------------------------------------------------------------------
   let resolveReady;
@@ -289,6 +290,8 @@ export function createMap(ui) {
       }
       g.stroke();
     }
+    // bridges (the Sentinel-2 imagery has them painted out)
+    drawBridges(sx, sy, mpp);
     // runways
     const rwys = ui.runways();
     const airports = new Map();
@@ -504,6 +507,60 @@ export function createMap(ui) {
     updateScale(mpp);
   }
 
+  /**
+   * Bridge decks as polylines: the landmarks reference data (Golden Gate in International Orange,
+   * the rest steel grey), or the landmarks system's traffic lanes when the reference data is missing.
+   */
+  function bridgeLines() {
+    if (bridges) return bridges;
+    const out = [];
+    const add = (pts, color, width) => {
+      if (!Array.isArray(pts) || pts.length < 2) return;
+      const a = new Float32Array(pts.length * 2);
+      pts.forEach((p, i) => {
+        a[i * 2] = Array.isArray(p) ? p[0] : p.x;
+        a[i * 2 + 1] = Array.isArray(p) ? p[1] : p.z;
+      });
+      if (a.every(Number.isFinite)) out.push({ pts: a, color, width });
+    };
+    const ref = ui.refData;
+    const steel = 'rgba(214, 220, 228, 0.95)';
+    if (ref?.GG_REF?.centerline) {
+      add(ref.GG_REF.centerline, '#e0523f', 27);
+      add(ref.BB_REF?.upper, steel, 30);
+      add(ref.BB_REF?.eastEB, steel, 30);
+      add(ref.SM_REF?.a, steel, 22);
+      add(ref.RSR_REF?.a, steel, 20);
+      add(ref.DB_REF?.a, steel, 22);
+    } else {
+      const paths = ctx.landmarks?.bridgePaths;
+      if (!paths) return out; // not ready yet: try again next draw
+      for (const [key, bp] of Object.entries(paths)) add(bp?.lanes?.[0], /golden/i.test(key) ? '#e0523f' : steel, 25);
+    }
+    bridges = out;
+    return out;
+  }
+
+  function drawBridges(sx, sy, mpp) {
+    const lines = bridgeLines();
+    if (!lines.length) return;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      for (const b of lines) {
+        const w = Math.max(2, b.width / mpp);
+        g.lineWidth = pass === 0 ? w + 2 : w;
+        g.strokeStyle = pass === 0 ? 'rgba(6, 10, 16, 0.7)' : b.color;
+        g.beginPath();
+        const p = b.pts;
+        g.moveTo(sx(p[0]), sy(p[1]));
+        for (let i = 2; i < p.length; i += 2) g.lineTo(sx(p[i]), sy(p[i + 1]));
+        g.stroke();
+      }
+    }
+    g.lineCap = 'butt';
+  }
+
   function updateScale(mpp) {
     const metric = isMetric(ctx.settings.units);
     const unit = metric ? 1000 : 1852;
@@ -580,6 +637,8 @@ export function createMap(ui) {
       zoomOut.title = t('map.zoomOut');
       expand.setAttribute('aria-label', t('map.expand'));
       expand.title = t('map.expand');
+      recenter.setAttribute('aria-label', t('map.recenter'));
+      recenter.title = t('map.recenter');
       if (api.mode === 'large') renderLegend();
       api.dirty = true;
     },

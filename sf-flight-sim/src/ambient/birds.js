@@ -1,22 +1,32 @@
 // Gull flocks along the shoreline (one InstancedMesh, wing flaps in the vertex shader).
-// Each flock wheels around a slowly drifting centre; birds glide most of the time and flap in
-// bursts. Deterministic (seed + clock). Gulls roost at night.
+// Each flock wheels around a slowly drifting centre over the water; birds glide most of the time
+// and flap in bursts, and never dip below terrain + GULL_CLEARANCE (a small height grid per flock,
+// sampled once at init, is looked up inline — no terrain calls per frame). Deterministic (seed +
+// clock). Gulls roost at night. Zero allocations per frame.
 import * as THREE from 'three';
 import { latLonToLocal } from '../core/geo.js';
 import { mulberry32 } from './rng.js';
-import { writePose } from './aircraftView.js';
+import { writePoseP } from './aircraftView.js';
+import { markRange } from './attrs.js';
 
-/** Flock sites: lat, lon, birds, base altitude (m), radius (m). */
+/** Minimum height of a gull above the terrain / sea (m). */
+export const GULL_CLEARANCE = 10;
+const GRID = 24; // height-grid cells per side per flock
+
+/** Flock sites (centres over the water, off the shore they patrol): lat, lon, birds, base altitude (m), radius (m). */
 export const FLOCKS = Object.freeze([
-  [37.7790, -122.5130, 14, 22, 220], // Ocean Beach / Cliff House
-  [37.8055, -122.4600, 12, 18, 180], // Crissy Field
-  [37.8095, -122.4105, 16, 25, 160], // Pier 39 / Fisherman's Wharf
-  [37.8275, -122.4235, 12, 45, 200], // Alcatraz
-  [37.8560, -122.4790, 10, 20, 150], // Sausalito waterfront
-  [37.8180, -122.3720, 10, 20, 170], // Treasure Island
-  [37.6380, -122.3800, 10, 16, 200], // San Bruno shoreline north of SFO
-  [37.5880, -122.3260, 10, 18, 180], // Coyote Point
+  [37.7745, -122.5182, 14, 24, 170], // off Ocean Beach / Cliff House
+  [37.8085, -122.4600, 12, 18, 170], // off Crissy Field
+  [37.8115, -122.4105, 16, 25, 150], // Pier 39 / Fisherman's Wharf
+  [37.8300, -122.4250, 12, 40, 190], // around Alcatraz
+  [37.8545, -122.4740, 10, 20, 140], // off the Sausalito waterfront
+  [37.8180, -122.3650, 10, 20, 160], // off Treasure Island
+  [37.6380, -122.3740, 10, 16, 190], // San Bruno shoreline north of SFO
+  [37.5900, -122.3200, 10, 18, 170], // off Coyote Point
 ]);
+
+/** Furthest a gull of flock radius r strays from the flock's nominal centre (drift + orbit). */
+const reachOf = (r) => r * 0.8 + r * 1.15 * 1.25 + 4;
 
 function buildGullGeometry() {
   // body along −Z (nose), wings along ±X; wing vertices carry aWing = |x| / span for the flap
@@ -75,6 +85,36 @@ export function createBirds(ctx, { seed = 1 } = {}) {
     return f;
   });
   const N = birds.length;
+  // per-flock terrain height grids (max(terrain, 0)), built once the terrain is there
+  const grids = flocks.map(() => new Float32Array(GRID * GRID));
+  let gridsReady = false;
+  function buildGrids() {
+    const t = ctx.world?.terrain;
+    if (!t?.getHeight) return false;
+    for (let fi = 0; fi < flocks.length; fi++) {
+      const f = flocks[fi];
+      const half = reachOf(f.r);
+      f.gx = f.x - half;
+      f.gz = f.z - half;
+      f.gs = (2 * half) / (GRID - 1);
+      const g = grids[fi];
+      for (let j = 0; j < GRID; j++) {
+        for (let i = 0; i < GRID; i++) {
+          // max of a few samples per cell so narrow cliffs are not missed between grid points
+          let h = 0;
+          for (let k = 0; k < 4; k++) {
+            const hx = f.gx + (i + ((k & 1) - 0.5) * 0.5) * f.gs;
+            const hz = f.gz + (j + ((k >> 1) - 0.5) * 0.5) * f.gs;
+            const v = t.getHeight(hx, hz);
+            if (v > h) h = v;
+          }
+          g[j * GRID + i] = h;
+        }
+      }
+    }
+    return true;
+  }
+  gridsReady = buildGrids();
   const geo = buildGullGeometry();
   const flap = new Float32Array(N * 2);
   birds.forEach((b, i) => {
@@ -111,39 +151,81 @@ export function createBirds(ctx, { seed = 1 } = {}) {
   group.name = 'ambient-birds';
   group.add(mesh);
   const scale = 1.25; // ~1.3–1.6 m wingspan herring gulls
+  const P = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: scale };
+  const R = new Float32Array(9);
+
+  /** Gull i's pose at clock T (x, y, z, hdg, pitch, roll): a pure function of (seed, T). */
+  function place(i, T, out = {}) {
+    out.t = T;
+    return placeAt(i, out);
+  }
+
+  /** Allocation-free form of place(): reads the clock from out.t. */
+  function placeAt(i, out) {
+    const T = out.t;
+    const b = birds[i];
+    const f = b.flock;
+    // drifting flock centre
+    const cx = f.x + Math.sin(T * 0.013 + f.ph) * f.r * 0.8;
+    const cz = f.z + Math.cos(T * 0.017 + f.ph * 1.3) * f.r * 0.8;
+    const a = b.a0 + b.w * T;
+    const rr = b.rr * (1 + 0.25 * Math.sin(T * 0.05 + b.ph));
+    const x = cx + Math.cos(a) * rr;
+    const z = cz + Math.sin(a) * rr;
+    let y = f.alt + b.dy + 6 * Math.sin(T * 0.21 + b.ph);
+    if (gridsReady) {
+      // bilinear terrain height from the flock's grid (inline: no float-argument calls)
+      const g = grids[b.fi];
+      let u = (x - f.gx) / f.gs;
+      let v = (z - f.gz) / f.gs;
+      u = u < 0 ? 0 : u > GRID - 1.001 ? GRID - 1.001 : u;
+      v = v < 0 ? 0 : v > GRID - 1.001 ? GRID - 1.001 : v;
+      const i0 = Math.floor(u);
+      const j0 = Math.floor(v);
+      const fu = u - i0;
+      const fv = v - j0;
+      const k = j0 * GRID + i0;
+      const h0 = g[k] + (g[k + 1] - g[k]) * fu;
+      const h1 = g[k + GRID] + (g[k + GRID + 1] - g[k + GRID]) * fu;
+      const ground = h0 + (h1 - h0) * fv;
+      if (y < ground + GULL_CLEARANCE) y = ground + GULL_CLEARANCE;
+    }
+    // velocity direction (tangent) → heading; bank into the circle
+    const sw = b.w < 0 ? -1 : 1;
+    const tx = -Math.sin(a) * sw;
+    const tz = Math.cos(a) * sw;
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    out.hdg = (Math.atan2(tx, -tz) * 180) / Math.PI;
+    out.pitch = 2 * Math.sin(T * 0.4 + b.ph);
+    out.roll = 22 * sw;
+    return out;
+  }
 
   return {
     group,
     count: N,
     flocks,
-    /** @param {number} T ambient clock @param {number} dt @param {number} night */
-    update(T, dt, night = 0) {
-      const vis = night < 0.55;
+    place,
+    get gridsReady() {
+      return gridsReady;
+    },
+    /** @param {{T:number, night:number}} f shared frame state */
+    update(f) {
+      const vis = f.night < 0.55;
       mesh.visible = vis;
       if (!vis) return;
+      if (!gridsReady) gridsReady = buildGrids(); // late terrain (one-time)
+      const T = f.T;
       uniforms.uTime.value = T;
       const e = mesh.instanceMatrix.array;
+      P.t = T;
       for (let i = 0; i < N; i++) {
-        const b = birds[i];
-        const f = b.flock;
-        // drifting flock centre
-        const cx = f.x + Math.sin(T * 0.013 + f.ph) * f.r * 0.8;
-        const cz = f.z + Math.cos(T * 0.017 + f.ph * 1.3) * f.r * 0.8;
-        const a = b.a0 + b.w * T;
-        const rr = b.rr * (1 + 0.25 * Math.sin(T * 0.05 + b.ph));
-        const x = cx + Math.cos(a) * rr;
-        const z = cz + Math.sin(a) * rr;
-        const y = f.alt + b.dy + 6 * Math.sin(T * 0.21 + b.ph);
-        // velocity direction (tangent) → heading; bank into the circle
-        const tx = -Math.sin(a) * Math.sign(b.w);
-        const tz = Math.cos(a) * Math.sign(b.w);
-        const hdg = (Math.atan2(tx, -tz) * 180) / Math.PI;
-        const bank = 22 * Math.sign(b.w);
-        writePose(e, i * 16, x, y, z, hdg, 2 * Math.sin(T * 0.4 + b.ph), bank, scale, null);
+        placeAt(i, P);
+        writePoseP(e, i * 16, P, R);
       }
-      mesh.instanceMatrix.clearUpdateRanges();
-      mesh.instanceMatrix.addUpdateRange(0, N * 16);
-      mesh.instanceMatrix.needsUpdate = true;
+      markRange(mesh.instanceMatrix, N * 16);
     },
     dispose() {
       geo.dispose();

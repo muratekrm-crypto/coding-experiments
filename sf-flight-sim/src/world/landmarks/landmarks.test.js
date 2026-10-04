@@ -6,7 +6,7 @@ import { LANDMARKS } from './registry.js';
 import { registerObstacles, describeLandmarks } from './index.js';
 import { LANDMARK_EXCLUSIONS } from './exclusions.js';
 import { GG_REF, SITES_REF, BB_REF } from './refData.js';
-import { goldenGateSpec, GG } from './goldenGate.js';
+import { goldenGateSpec, GG, goldenGateLanes, goldenGateBents, legCentreV } from './goldenGate.js';
 import { bayWestSpec } from './bayBridge.js';
 import { ObstacleSet } from './collision.js';
 import { Mesher } from './mesher.js';
@@ -77,6 +77,54 @@ describe('Golden Gate Bridge', () => {
     expect(hit(sx, spec.roadAtS(spec.L / 2) + 4, sz, 0.3)).not.toBeNull();
   });
 
+  it('the roadway passes between the tower legs: outer-lane traffic clears the legs', () => {
+    const lanes = goldenGateLanes(spec);
+    const c = GG.medianHalf + 1.5 * GG.laneWidth;
+    expect(lanes.laneWidth).toBe(GG.laneWidth);
+    // the gap between the legs at deck level is wider than the 62 ft roadway
+    expect(2 * GG.legInner).toBeGreaterThan(2 * GG.roadHalf + 0.8);
+    for (const sT of [0, spec.L]) {
+      const road = spec.roadAtS(sT);
+      for (const sd of [-1, 1]) {
+        const vOuterLane = sd * (c + GG.laneWidth); // outermost lane centre
+        for (const ds of [-8, -4, 0, 4, 8]) {
+          const [x, z] = spec.toXZ(sT + ds, vOuterLane);
+          // a 1 m sphere at truck-roof height (above the deck's own collision slab) is clear
+          expect(hit(x, spec.roadAtS(sT + ds) + 3, z, 1), `lane at tower ${sT}${ds} side ${sd}`).toBeNull();
+        }
+        // ...while just inside the leg face it is solid
+        const [lx, lz] = spec.toXZ(sT, sd * (GG.legInner + 0.6));
+        expect(hit(lx, road + 3, lz, 0.2)?.name).toBe('golden-gate');
+        // the walkway platform around the outside of the leg is solid at deck level
+        const [wx, wz] = spec.toXZ(sT, sd * (legCentreV(GG.tiers[0][3]) + GG.tiers[0][3] / 2 + 1.5));
+        expect(hit(wx, road + 0.5, wz, 0.3)?.name).toBe('golden-gate');
+      }
+    }
+  });
+
+  it('approach viaduct bents and pylon towers are solid; the roadway between the pylons is open', () => {
+    const kit0 = { ground: () => 0 };
+    const bents = goldenGateBents(spec, kit0);
+    expect(bents.length).toBeGreaterThan(5);
+    let tested = 0;
+    for (const { st } of bents) {
+      const f = spec.path.at(st, {});
+      const top = f.y - GG.trussDepth - 0.3;
+      if (top < 12) continue;
+      expect(hit(f.x + f.rx * 10.5, top * 0.5, f.z + f.rz * 10.5, 0.5), `bent leg at ${st.toFixed(0)}`).not.toBeNull();
+      expect(hit(f.x, top * 0.5, f.z, 0.5), `bent bracing at ${st.toFixed(0)}`).not.toBeNull();
+      tested++;
+    }
+    expect(tested).toBeGreaterThan(3);
+    for (const s of [spec.sS1, spec.sN1]) {
+      const road = spec.roadAtS(s);
+      const [x, z] = spec.toXZ(s, 18);
+      expect(hit(x, road + 17.5, z, 0.3)?.name).toBe('golden-gate'); // pylon top (road + 18.5)
+      const [cx, cz] = spec.toXZ(s, 3);
+      expect(hit(cx, road + 6, cz, 1)).toBeNull(); // above the roadway between the pylons
+    }
+  });
+
   it('between the tower legs below the deck is flyable', () => {
     for (const sT of [0, spec.L]) {
       const [x, z] = spec.toXZ(sT, 0);
@@ -108,6 +156,62 @@ describe('Bay Bridge', () => {
     expect(hit(x, 150, z)?.name).toBe('bay-bridge-east');
     expect(hit(x, 175, z)).toBeNull();
   });
+});
+
+/**
+ * Every bridgePaths lane sample, offset to the outer edges of its outermost cars
+ * (±((n - 1) / 2 · laneWidth + 1 m), as the ambient traffic lays the lanes out), must lie on a
+ * modelled deck surface: within its curb half-width, at its road height, on the right side of a median.
+ */
+function laneDeckViolations(bp, decks) {
+  const n = bp.lanesPerDirection;
+  const w = bp.laneWidth ?? 3.6;
+  const half = ((n - 1) / 2) * w + 1;
+  const bad = [];
+  const f = {};
+  for (let li = 0; li < bp.lanes.length; li++) {
+    const lane = bp.lanes[li];
+    for (let i = 1; i < lane.length - 1; i++) {
+      const p = lane[i], a = lane[i - 1], b = lane[i + 1];
+      let dx = b.x - a.x, dz = b.z - a.z;
+      const l = Math.hypot(dx, dz);
+      dx /= l;
+      dz /= l;
+      const rx = -dz, rz = dx; // right of travel
+      for (const off of [-half, half]) {
+        const qx = p.x + rx * off, qz = p.z + rz * off;
+        const ok = decks.some((d) => {
+          const st = d.path.project(qx, qz);
+          if (d.s1 !== undefined && st > d.s1 + 1) return false;
+          d.path.at(st, f);
+          const along = (qx - f.x) * f.tx + (qz - f.z) * f.tz;
+          const v = (qx - f.x) * f.rx + (qz - f.z) * f.rz;
+          if (Math.abs(along) > 1.5 || Math.abs(v) > d.halfW) return false;
+          if (Math.abs(p.y - (f.y + d.dy)) > 0.6) return false;
+          if (d.median) {
+            const vp = (p.x - f.x) * f.rx + (p.z - f.z) * f.rz;
+            if (Math.abs(v) < d.median || Math.sign(v) !== Math.sign(vp)) return false;
+          }
+          return true;
+        });
+        if (!ok) bad.push(`lane ${li} sample ${i} edge ${off > 0 ? 'right' : 'left'} (${qx.toFixed(1)}, ${p.y.toFixed(1)}, ${qz.toFixed(1)})`);
+      }
+    }
+  }
+  return bad;
+}
+
+describe('bridge traffic lanes', () => {
+  const { bridgePaths } = describeLandmarks(LANDMARKS, kit);
+  for (const def of LANDMARKS.filter((d) => d.bridgePath)) {
+    it(`${def.bridgePath.key}: cars stay on the modelled deck`, () => {
+      const bp = bridgePaths[def.bridgePath.key];
+      expect(def.decks, `${def.id} declares its decks`).toBeTypeOf('function');
+      expect(bp.laneWidth).toBeGreaterThan(2.9);
+      const bad = laneDeckViolations(bp, def.decks());
+      expect(bad.slice(0, 5), `${bad.length} violations`).toEqual([]);
+    });
+  }
 });
 
 describe('towers and sites', () => {

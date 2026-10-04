@@ -43,13 +43,57 @@ export function distToRect(x, z, x0, z0, x1, z1) {
 
 const SLICE_MS = 2.5; // main-thread budget per frame for tile preparation
 
+/** Wall skirt below the lowest ground point (m): no gaps where the terrain mesh is coarser. */
+export const BASE_SKIRT = 0.8;
+/** Deck height (m MSL) assumed under buildings standing over open water (SF piers ≈ 2–3 m). */
+export const PIER_DECK = 2.5;
+
+/**
+ * Base (wall bottom, m MSL) of building i — computed once and cached in B.base[i].
+ * On land: the LOWEST terrain point under the footprint (ring vertices + centroid) minus the skirt
+ * (SF hills: the downhill wall reaches the street). Over open water (`isWater` and below 0.5 m —
+ * terrain heights there are the SEABED, never used): the building stands on a pier deck at
+ * PIER_DECK (or at its lowest LAND sample when that is higher, e.g. on a seawall), its walls reach
+ * down into the water, and B.height[i] is extended so the roof stays at deck + data height.
+ * @param {object} B prepared buildings (xz, ringStart, cx, cz, height, base)
+ * @param {number} i building index
+ * @param {(x:number, z:number) => number} heightAt terrain/seabed height
+ * @param {null | ((x:number, z:number) => boolean)} isWater open water at sea level
+ */
+export function computeBase(B, i, heightAt, isWater) {
+  let b = B.base[i];
+  if (b === b) return b;
+  let land = Infinity;
+  let water = false;
+  const sample = (x, z) => {
+    const h = heightAt(x, z);
+    if (!Number.isFinite(h)) return;
+    // seabed: open water, or clearly below sea level (piers the land cover maps as land, bilinear
+    // blends at seawalls)
+    if (h < -0.5 || (h < 0.5 && isWater && isWater(x, z))) water = true;
+    else if (h < land) land = h;
+  };
+  const s = B.ringStart[i];
+  const e = B.ringStart[i + 1];
+  for (let k = s; k < e; k++) sample(B.xz[2 * k], B.xz[2 * k + 1]);
+  sample(B.cx[i], B.cz[i]);
+  if (water) {
+    // pier / wharf / over-water building: deck reference, walls down to the water line
+    const ref = Number.isFinite(land) ? Math.max(land, PIER_DECK) : PIER_DECK;
+    b = -BASE_SKIRT;
+    B.height[i] += ref; // top = ref − skirt + data height, as on land
+  } else b = (Number.isFinite(land) ? land : 0) - BASE_SKIRT;
+  B.base[i] = b;
+  return b;
+}
+
 export class BuildingSystem {
   /**
    * @param {object} ctx engine context
    * @param {object} B prepared buildings
-   * @param {object} opts { lod, pool, material, heightAt }
+   * @param {object} opts { lod, pool, material, heightAt, isWater? }
    */
-  constructor(ctx, B, { lod, pool, material, heightAt }) {
+  constructor(ctx, B, { lod, pool, material, heightAt, isWater = null }) {
     this.ctx = ctx;
     this.B = B;
     this.lod = lod;
@@ -70,22 +114,10 @@ export class BuildingSystem {
       const { start, nx, nz } = L.bucket;
       for (let t = 0; t < nx * nz; t++) if (start[t + 1] > start[t]) L.nonEmpty.push(t);
     }
+    // base height, lazily (terrain sampling): lowest land point, or a pier deck over water
     this.getBase = (i) => {
-      let b = B.base[i];
-      if (b === b) return b;
-      b = Infinity;
-      const s = B.ringStart[i];
-      const e = B.ringStart[i + 1];
-      for (let k = s; k < e; k++) {
-        const h = heightAt(B.xz[2 * k], B.xz[2 * k + 1]);
-        if (h < b) b = h;
-      }
-      const hc = heightAt(B.cx[i], B.cz[i]);
-      if (hc < b) b = hc;
-      if (!Number.isFinite(b)) b = 0;
-      b -= 0.8; // skirt below the lowest point: no gaps where the terrain mesh is coarser
-      B.base[i] = b;
-      return b;
+      const b = B.base[i];
+      return b === b ? b : computeBase(B, i, heightAt, isWater);
     };
     this.grid = new BuildingGrid(B, WORLD_BOUNDS, 64, this.getBase);
     this.obstacle = {
@@ -337,7 +369,12 @@ export class BuildingSystem {
     if (lod === 'near' && r.aviation && r.aviation.length) tile.aviation = this.aviation.add(r.aviation);
   }
 
-  update(dt, camera) {
+  /**
+   * @param {number} dt
+   * @param {{position:{x:number,y:number,z:number}}} camera
+   * @param {number} [budgetMs] main-thread time for tile preparation this frame
+   */
+  update(dt, camera, budgetMs = SLICE_MS) {
     const cx = camera.position.x;
     const cz = camera.position.z;
     // re-plan when the camera moved enough (or periodically)
@@ -359,7 +396,7 @@ export class BuildingSystem {
       budget -= r.vertices * 6;
     }
     // prepare + dispatch nearest-first within a main-thread time budget
-    this._deadline = performance.now() + SLICE_MS;
+    this._deadline = performance.now() + budgetMs;
     while (performance.now() < this._deadline) {
       if (!this._prep) {
         if (!this._queue.length || this.pool.inFlight >= this.pool.capacity) break;

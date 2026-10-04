@@ -22,14 +22,15 @@ const R2D = 180 / Math.PI;
 export const HYPER = 14400;
 
 /** Per-kind motion constants: accel (m/s²), backing speed (m/s), pivot time (s), bob amplitude (m). */
-/** lane: keep-to-starboard offset (m) from the planned track while under way, ramped in over `ramp` m from the ends. */
+/** lane: keep-to-starboard offset (m) from the planned track while under way, ramped in over `ramp` m from the ends;
+ *  blend: distance over which a leg starting/ending at a mid-channel turning point eases between centreline and lane. */
 export const BOAT_KINDS = Object.freeze({
-  ferry: { accel: 0.3, back: 1.6, pivot: 45, bob: 0.16, model: 'ferry', lane: 38, ramp: 500 },
-  tour: { accel: 0.18, back: 1.4, pivot: 55, bob: 0.18, model: 'tour', lane: 28, ramp: 350 },
-  ship: { accel: 0.014, back: 1.2, pivot: 240, bob: 0.05, model: 'ship', lane: 85, ramp: 2000 },
-  tug: { accel: 0.2, back: 1.5, pivot: 35, bob: 0.2, model: 'tug', lane: 28, ramp: 350 },
-  sail: { accel: 0, back: 0, pivot: 0, bob: 0.22, model: 'sail', lane: 0, ramp: 0 },
-  anchored: { accel: 0, back: 0, pivot: 0, bob: 0.04, model: 'bulker', lane: 0, ramp: 0 },
+  ferry: { accel: 0.3, back: 1.6, pivot: 45, bob: 0.16, model: 'ferry', lane: 38, ramp: 500, blend: 150 },
+  tour: { accel: 0.18, back: 1.4, pivot: 55, bob: 0.18, model: 'tour', lane: 28, ramp: 350, blend: 120 },
+  ship: { accel: 0.014, back: 1.2, pivot: 240, bob: 0.05, model: 'ship', lane: 85, ramp: 2000, blend: 450 },
+  tug: { accel: 0.2, back: 1.5, pivot: 35, bob: 0.2, model: 'tug', lane: 28, ramp: 350, blend: 120 },
+  sail: { accel: 0, back: 0, pivot: 0, bob: 0.22, model: 'sail', lane: 0, ramp: 0, blend: 0 },
+  anchored: { accel: 0, back: 0, pivot: 0, bob: 0.04, model: 'bulker', lane: 0, ramp: 0, blend: 0 },
 });
 
 /** Sampled polyline with arc length; O(1) lookup (points are ~uniformly spaced). */
@@ -97,6 +98,12 @@ export class Track {
   }
   /** Position + heading (deg, 0..360) at arc length s into `out`. */
   at(s, out) {
+    out.s = s;
+    return this.atS(out);
+  }
+  /** Allocation-free form of at(): reads the arc length from `out.s`. */
+  atS(out) {
+    let s = out.s;
     const L = this.length;
     if (this.loop) {
       s %= L;
@@ -120,7 +127,7 @@ export class Track {
 
 /** Trapezoidal move of distance d with cruise v and accel a: { T, sAt(t) -> [s, v] }. */
 function moveProfile(d, v, a) {
-  if (d <= 0) return { T: 0, d: 0, v: 0, a, ta: 0, da: 0 };
+  if (d <= 0) return { T: 0, d: 0, v: 0, a, ta: 0, da: 0, tc: 0 };
   let ta = v / a;
   let da = 0.5 * a * ta * ta;
   let vmax = v;
@@ -133,29 +140,25 @@ function moveProfile(d, v, a) {
   return { T: 2 * ta + tc, d, v: vmax, a, ta, da, tc };
 }
 
-/** Distance and speed after t seconds of a move profile (into out[0], out[1]). */
-function profileAt(p, t, out) {
-  if (p.T <= 0) {
-    out[0] = 0;
-    out[1] = 0;
-    return out;
-  }
-  if (t <= 0) {
-    out[0] = 0;
-    out[1] = 0;
+/** Distance (out.d) and speed (out.v) after out.t seconds of a move profile. */
+function profileAt(p, out) {
+  const t = out.t;
+  if (p.T <= 0 || t <= 0) {
+    out.d = 0;
+    out.v = 0;
   } else if (t < p.ta) {
-    out[0] = 0.5 * p.a * t * t;
-    out[1] = p.a * t;
+    out.d = 0.5 * p.a * t * t;
+    out.v = p.a * t;
   } else if (t < p.ta + p.tc) {
-    out[0] = p.da + p.v * (t - p.ta);
-    out[1] = p.v;
+    out.d = p.da + p.v * (t - p.ta);
+    out.v = p.v;
   } else if (t < p.T) {
     const r = p.T - t;
-    out[0] = p.d - 0.5 * p.a * r * r;
-    out[1] = p.a * r;
+    out.d = p.d - 0.5 * p.a * r * r;
+    out.v = p.a * r;
   } else {
-    out[0] = p.d;
-    out[1] = 0;
+    out.d = p.d;
+    out.v = 0;
   }
   return out;
 }
@@ -175,14 +178,33 @@ function shuttleLegs(route, kind) {
   const [tA, tB] = route.turn ?? [0, 0];
   const K = BOAT_KINDS[kind];
   const legs = [];
-  const add = (type, s0, s1, dir, prof, T, extra = {}) => legs.push({ type, s0, s1, dir, prof, T, ...extra });
+  // every leg has the same fields in the same order (one hidden class: monomorphic, unboxed loads)
+  const add = (type, s0, s1, dir, prof, T, extra = {}) =>
+    legs.push({
+      type,
+      s0,
+      s1,
+      dir,
+      prof,
+      T,
+      lane: extra.lane ?? null,
+      c0: extra.c0 ?? 0,
+      c1: extra.c1 ?? 0,
+      blendIn: extra.blendIn ?? 0,
+      blendOut: extra.blendOut ?? 0,
+      hideIf: !!extra.hideIf,
+      t0: 0,
+    });
   const go = (s0, s1, dir) => {
     // distance along the lane the boat actually sails (vertex-matched to the centreline)
     const lane = dir > 0 ? route.laneF : route.laneB;
     const l0 = lane.sAtIndex(route.track.indexAt(s0));
     const l1 = lane.sAtIndex(route.track.indexAt(s1));
     const p = moveProfile(Math.abs(l1 - l0), route.speed, K.accel);
-    add(MOVE, l0, l1, dir, p, p.T, { lane, c0: s0, c1: s1 });
+    // ends away from the track ends (turning points) sit on the centreline: blend into the lane
+    const mid = (sc) => sc > 1 && sc < L - 1;
+    const blend = Math.min(K.blend || 300, Math.abs(l1 - l0) / 3);
+    add(MOVE, l0, l1, dir, p, p.T, { lane, c0: s0, c1: s1, blendIn: mid(s0) ? blend : 0, blendOut: mid(s1) ? blend : 0 });
   };
   const back = (s0, s1, dir) => {
     const p = moveProfile(Math.abs(s1 - s0), K.back, Math.min(0.15, K.accel * 2));
@@ -223,10 +245,16 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
   for (const [id, r] of Object.entries(data.routes ?? {})) {
     const kind = r.kind;
     if (!BOAT_KINDS[kind]) continue;
-    const route = { id, kind, name: r.name, speed: r.speed, dwell: r.dwell ?? 0, turn: r.turn ?? [0, 0], loop: !!r.loop, hdg: r.hdg ?? 0, slot: r.slot ?? 0 };
+    // one hidden class for every route kind (fields in a fixed order): the per-frame sampler reads
+    // them monomorphically, without boxing the floats
+    const route = {
+      id, kind, name: r.name, speed: r.speed, dwell: r.dwell ?? 0, turn: r.turn ?? [0, 0], loop: !!r.loop, hdg: r.hdg ?? 0, slot: r.slot ?? 0,
+      x: 0, z: 0, track: null, laneF: null, laneB: null, offshoreEnd: -1, legs: null, period: 0, natural: 0,
+    };
     if (kind === 'anchored') {
       route.x = r.points[0][0];
       route.z = r.points[0][1];
+      route.period = 1;
     } else {
       route.track = new Track(r.points, route.loop);
       if (!route.loop) {
@@ -236,12 +264,17 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       }
     }
     if (kind === 'ship') route.offshoreEnd = 0; // ship routes start in the Pacific
-    if (!route.loop && route.track) Object.assign(route, shuttleLegs(route, kind));
+    if (!route.loop && route.track) {
+      const sl = shuttleLegs(route, kind);
+      route.legs = sl.legs;
+      route.period = sl.period;
+      route.natural = sl.natural;
+    } else if (route.loop) route.period = route.track.length / Math.max(route.speed, 0.1);
     routes.push(route);
     const n = kind === 'anchored' ? 1 : r.boats ?? 1;
     for (let j = 0; j < n; j++) {
       const u = hash3(seed, routes.length * 31 + j, 7);
-      const period = route.period ?? (route.track ? route.track.length / Math.max(route.speed, 0.1) : 1);
+      const period = route.period;
       boats.push({
         id: `${id}#${j}`,
         route,
@@ -257,8 +290,9 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     }
   }
 
-  const tmp = [0, 0];
-  const pt = { x: 0, z: 0, hdg: 0 };
+  const prof = { t: 0.5, d: 0.5, v: 0.5 };
+  const pt = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
+  const pc = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
 
   /**
    * Samples boat b at ambient clock T. Writes: x, y, z, hdg, pitch, roll, speed (m/s, signed along
@@ -269,6 +303,13 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
    * @param {{night?:number, windFromDeg?:number}} [env]
    */
   function sample(b, T, out, env) {
+    out.t = T;
+    return sampleAt(b, out, env);
+  }
+
+  /** Allocation-free form of sample(): reads the clock from `out.t`. */
+  function sampleAt(b, out, env) {
+    const T = out.t;
     const r = b.route;
     const K = BOAT_KINDS[b.kind];
     let speed = 0;
@@ -280,8 +321,8 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       out.z = r.z;
       hdg = r.hdg + 9 * Math.sin((T + b.phase * 40) / 700) + 3 * Math.sin((T + b.phase) / 173);
     } else if (r.loop) {
-      const s = b.offset + r.speed * T;
-      r.track.at(s, pt);
+      pt.s = b.offset + r.speed * T;
+      r.track.atS(pt);
       out.x = pt.x;
       out.z = pt.z;
       hdg = pt.hdg;
@@ -297,13 +338,33 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       const t = u - l.t0;
       let s = l.s0;
       if (l.type === MOVE || l.type === BACK) {
-        profileAt(l.prof, t, tmp);
-        s = l.s0 + Math.sign(l.s1 - l.s0) * tmp[0];
-        speed = l.type === BACK ? -tmp[1] : tmp[1];
+        prof.t = t;
+        profileAt(l.prof, prof);
+        s = l.s0 + Math.sign(l.s1 - l.s0) * prof.d;
+        speed = l.type === BACK ? -prof.v : prof.v;
         backing = l.type === BACK;
       }
-      // MOVE legs sail their keep-to-starboard lane, everything else sits on the centreline
-      (l.type === MOVE ? l.lane : r.track).at(s, pt);
+      if (l.type === MOVE) {
+        // MOVE legs sail their keep-to-starboard lane. A leg that starts (or ends) at a mid-channel
+        // turning point blends from the centreline (where the pivot happened) into the lane over
+        // l.blend metres, so the hull never jumps sideways at the end of a turn-around.
+        pt.s = s;
+        l.lane.atS(pt);
+        const done = Math.abs(s - l.s0);
+        const left = Math.abs(l.s1 - s);
+        let w = 1;
+        if (l.blendIn > 0 && done < l.blendIn) w = smooth(done / l.blendIn);
+        if (l.blendOut > 0 && left < l.blendOut) w = Math.min(w, smooth(left / l.blendOut));
+        if (w < 1) {
+          pc.s = r.track.sAtIndex(l.lane.indexAt(s));
+          r.track.atS(pc);
+          pt.x = pc.x + (pt.x - pc.x) * w;
+          pt.z = pc.z + (pt.z - pc.z) * w;
+        }
+      } else {
+        pt.s = s;
+        r.track.atS(pt);
+      }
       out.x = pt.x;
       out.z = pt.z;
       hdg = l.dir > 0 ? pt.hdg : pt.hdg + 180;
@@ -352,7 +413,12 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     return out;
   }
 
-  return { routes, boats, sample, BOAT_KINDS };
+  return { routes, boats, sample, sampleAt, BOAT_KINDS };
+}
+
+/** Smoothstep 0..1 (zero slope at both ends). */
+function smooth(x) {
+  return x * x * (3 - 2 * x);
 }
 
 export { R2D, D2R };

@@ -10,7 +10,7 @@
 // Bridge-local frame used throughout: s = metres along the axis from the south tower centre
 // (+ towards Marin), v = metres across (+ = east / right when facing north), y = metres MSL.
 
-import { Mesher } from './mesher.js';
+import { Mesher, concreteFlood } from './mesher.js';
 import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { GG_REF } from './refData.js';
@@ -169,7 +169,7 @@ const COL = {
   sidewalk: 0x9a9388,
   marking: 0xe9e6da,
   lampHead: 0xdcdcd2,
-  barrier: 0xc9bb6a,
+  barrier: 0xbcb8ab, // concrete "zipper" barrier blocks
   pylon: 0xc9c1b0,
   pylonDark: 0xa39b8b,
 };
@@ -223,23 +223,6 @@ function towerFlood(spec, sT, part = {}) {
     out[0] = c[0] * FLOOD_LIGHT[0] * k;
     out[1] = c[1] * FLOOD_LIGHT[1] * k;
     out[2] = c[2] * FLOOD_LIGHT[2] * k;
-    return out;
-  };
-}
-
-/**
- * Concrete (pylons, anchorage housings) lit by floodlights at its base: a dim warm wash that fades
- * with height, pilasters a touch brighter than the walls, tops and soffits dark.
- */
-function concreteFlood(baseY, k0 = 0.05, relief = 1) {
-  return (p, n, m, out) => {
-    const ny = n[1];
-    const face = ny < -0.5 ? 0.1 : ny > 0.5 ? 0.35 : 1;
-    const k = k0 * relief * face * (0.25 + 0.75 * Math.exp(-Math.max(0, p[1] - baseY) / 22));
-    const c = m.col;
-    out[0] = c[0] * 1.0 * k;
-    out[1] = c[1] * 0.86 * k;
-    out[2] = c[2] * 0.62 * k;
     return out;
   };
 }

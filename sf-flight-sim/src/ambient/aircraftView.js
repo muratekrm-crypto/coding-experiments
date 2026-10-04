@@ -151,7 +151,6 @@ diffuseColor.a *= sa;
   const KEYS = Object.keys(meshes);
   const counts = { airliner: 0, regional: 0, ga: 0, heli: 0 };
   const R = new Float32Array(9);
-  const ground = { height: 0, type: 'ground', friction: 0.8 };
   const P = { x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
   /** Per-frame inputs (ambient clock T, night 0..1), set by begin(). */
   let frame = { T: 0, night: 0 };
@@ -208,12 +207,8 @@ diffuseColor.a *= sa;
     S[i * 4 + 2] = 0;
     S[i * 4 + 3] = 0;
 
-    // ground shadow (only when low: <= 120 m above ground)
-    let gy = 0;
-    if (world !== null) {
-      world.groundAt(p.x, p.z, ground);
-      gy = ground.height;
-    }
+    // ground shadow (only when low: <= 120 m above ground; gy = ground height stored in the template)
+    const gy = p.gy;
     const agl = p.y - gy;
     if (agl < 120 && shadows.count < shadows.instanceMatrix.count) {
       const j = shadows.count++;
@@ -322,8 +317,6 @@ diffuseColor.a *= sa;
     }
   }
 
-  let world = null;
-
   function end() {
     const night = frame.night;
     for (let ki = 0; ki < KEYS.length; ki++) {
@@ -349,9 +342,6 @@ diffuseColor.a *= sa;
     begin,
     add,
     end,
-    setWorld(w) {
-      world = w;
-    },
     counts,
     dispose() {
       for (const m of Object.values(meshes)) m.geometry.dispose();

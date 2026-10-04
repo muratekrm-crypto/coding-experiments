@@ -2,12 +2,13 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { placeLabels, overlaps } from './labels.js';
-import { computeHudLayout, hudCoverage } from './hud-layout.js';
-import { fmtClock, fmtTimer, fmtHeading, fmtVs, fmtAlt, fmtSpeed, sunTimes, angleDiff, toSpeed, toAlt, group } from './format.js';
+import { computeHudLayout, hudCoverage, layoutRects, touchControlsLayout, STRIP_MIN_SCALE } from './hud-layout.js';
+import { fmtClock, fmtTimer, fmtHeading, fmtVs, fmtAlt, fmtSpeed, sunTimes, angleDiff, toSpeed, toAlt, group, signedVs } from './format.js';
+import { AIRCRAFT } from '../flight/aircraft-configs.js';
 import { localizeCrashReason } from './crash-reasons.js';
 import { helpGroups, keyLabel, FALLBACK_FLIGHT_BINDINGS } from './screens.js';
 import { createI18n } from './i18n.js';
-import { worldToBody, fpvAngles, trackOf, createHudData } from './hud-data.js';
+import { worldToBody, fpvAngles, trackOf, createHudData, stallSpeedKt } from './hud-data.js';
 import { stickCurve } from './touch.js';
 import { fogKey, cloudKey, todKey } from './menu.js';
 import { KT, FT } from '../core/geo.js';
@@ -106,6 +107,59 @@ describe('HUD layout', () => {
       expect(L.map.x + L.map.w).toBeLessThanOrEqual(W);
     }
   });
+
+  // QA: on phones the touch buttons, FPS counter and small map covered the approach pill, the
+  // warnings, the mission display and the toasts (portrait and cockpit view).
+  const phones = [
+    [360, 740],
+    [390, 844],
+    [412, 915],
+    [360, 640],
+    [844, 390],
+    [740, 360],
+    [667, 375],
+    [768, 1024],
+    [1024, 768],
+  ];
+  for (const cockpit of [false, true]) {
+    it(`touch ${cockpit ? 'cockpit' : 'chase'} view: no HUD element overlaps another, all on screen`, () => {
+      for (const [W, H] of phones) {
+        const L = computeHudLayout({ width: W, height: H, cockpit, touch: true });
+        const R = layoutRects(L);
+        const names = R.map((r) => r.name);
+        for (const n of ['map', 'fps', 'btnPause', 'btnMap', 'warn', 'mission', 'stick', 'throttle', 'brake']) expect(names, `${W}x${H} ${n}`).toContain(n);
+        if (L.mode === 'top') expect(names).toContain('pill');
+        const hits = [];
+        for (let i = 0; i < R.length; i++) {
+          const a = R[i];
+          if (a.x < 0 || a.y < 0 || a.x + a.w > W || a.y + a.h > H) hits.push(`${a.name} off-screen`);
+          for (let j = i + 1; j < R.length; j++) if (overlapsRect(a, R[j])) hits.push(`${a.name}×${R[j].name}`);
+        }
+        expect(hits, `${W}x${H}`).toEqual([]);
+        // at least two annunciators fit side by side from 390 px up (one on the narrowest strips)
+        expect(L.warn.max, `${W}x${H}`).toBeGreaterThanOrEqual(W >= 390 ? 2 : 1);
+        if (cockpit) {
+          for (const r of [L.pfd, L.strip, L.map].filter(Boolean)) expect(r.y + r.h, `${W}x${H}`).toBeLessThanOrEqual(H * 0.52);
+        }
+        // the cockpit data strip stays readable (labels >= 8 CSS px)
+        if (L.strip) expect(L.strip.scale).toBeGreaterThanOrEqual(STRIP_MIN_SCALE);
+      }
+    });
+  }
+
+  it('portrait phones: two-row cockpit strip, pause/map in a top bar, map clear of the controls', () => {
+    const L = computeHudLayout({ width: 390, height: 844, cockpit: true, touch: true });
+    expect(L.strip.rows).toBe(2);
+    expect(L.buttons.pause.y + L.buttons.pause.h).toBeLessThanOrEqual(L.strip.y);
+    const C = computeHudLayout({ width: 390, height: 844, touch: true });
+    expect(C.buttons.pause.y + C.buttons.pause.h).toBeLessThanOrEqual(C.pfd.y);
+    expect(C.map.y + C.map.h).toBeLessThanOrEqual(touchControlsLayout(390, 844).stick.y - 8);
+    expect(C.stack.toastsWithPill).toBe(3);
+    // landscape: one row, buttons beside the strip
+    const W = computeHudLayout({ width: 844, height: 390, cockpit: true, touch: true });
+    expect(W.strip.rows).toBe(1);
+    expect(W.buttons.pause.x).toBeGreaterThan(W.strip.x + W.strip.w);
+  });
 });
 
 function overlapsRect(a, b) {
@@ -122,6 +176,13 @@ describe('units & formatting', () => {
     expect(fmtAlt(512.4, 'metric')).toBe('512 m');
     expect(fmtVs(-5.08, 'imperial')).toBe('−1000 fpm');
     expect(fmtVs(2.5, 'metric')).toBe('+2.5 m/s');
+    // round first: a value that rounds to zero carries no sign (QA: '+0 fpm')
+    expect(fmtVs(0.02, 'imperial')).toBe('0 fpm');
+    expect(fmtVs(-0.02, 'imperial')).toBe('0 fpm');
+    expect(fmtVs(-0.04, 'metric')).toBe('0.0 m/s');
+    expect(signedVs(3.6, 'imperial')).toBe('+710');
+    expect(signedVs(-0.02, 'imperial')).toBe('0'); // −3.9 fpm
+    expect(signedVs(-0.03, 'imperial')).toBe('−10'); // −5.9 fpm
     expect(group(-1234)).toBe('−1,234');
   });
   it('clock, timer and heading strings', () => {
@@ -168,7 +229,11 @@ describe('crash reasons (localized)', () => {
     expect(localizeCrashReason('Ditched in the Pacific', t, 'tr').text).toBe("Pasifik'e düştünüz");
     expect(localizeCrashReason('Hard landing', t, 'tr').kind).toBe('hardLanding');
     expect(localizeCrashReason('Collided with building', t, 'tr').text).toBe('Bir binaya çarptınız');
-    expect(localizeCrashReason('Collided with an obstacle', t, 'tr').text).toBe('bir engel ile çarpıştınız');
+    expect(localizeCrashReason('Collided with an obstacle', t, 'tr').text).toBe('Bir engel ile çarpıştınız');
+    expect(localizeCrashReason('Crashed on the airfield', t, 'tr').text).toBe('Havalimanında yere çakıldınız');
+    expect(localizeCrashReason('Crashed into terrain', t, 'tr').text).toBe('Araziye çarptınız');
+    expect(localizeCrashReason('Collided with a ship', t, 'tr').text).toBe('Bir gemi ile çarpıştınız');
+    expect(localizeCrashReason('Wingtip struck the ground', t, 'tr').kind).toBe('hardLanding');
     expect(localizeCrashReason('Collided with terrain', t, 'tr').kind).toBe('terrain');
     expect(localizeCrashReason(null, t, 'tr').text).toBe(t('crash.generic'));
   });
@@ -178,6 +243,8 @@ describe('crash reasons (localized)', () => {
     expect(localizeCrashReason('Ditched in the Bay.', t, 'en').text).toBe('Ditched in the Bay');
     expect(localizeCrashReason('Hard landing', t, 'en').text).toMatch(/^Hard landing/);
     expect(localizeCrashReason('Something odd happened', t, 'en').text).toBe('Something odd happened');
+    expect(localizeCrashReason('Crashed on the airfield', t, 'en').text).toBe('Crashed on the airfield');
+    expect(localizeCrashReason('Collided with an obstacle', t, 'en').text).toBe('Collided with an obstacle');
   });
 });
 
@@ -248,6 +315,27 @@ describe('HUD data', () => {
     expect(d2.fpvValid).toBe(true);
     expect(d2.iasTrend).toBeGreaterThan(0);
     expect(d2.gearDown).toBe(true); // fixed gear
+  });
+  it("low-speed band follows the flight model's per-detent stall speeds (737 amber band below Vref)", () => {
+    const b737 = AIRCRAFT.b737;
+    expect(b737.stallSpeeds?.length).toBe(b737.flapDetents.length);
+    // flaps 30 on a stabilised approach: amber top (1.15 Vs) below Vref
+    expect(stallSpeedKt(b737, 30, 0.75) * 1.15).toBeLessThan(b737.vSpeeds.vref);
+    expect(stallSpeedKt(b737, 30, 0.75)).toBeCloseTo(b737.stallSpeeds[4], 6);
+    expect(stallSpeedKt(b737, 15, 0.375)).toBeCloseTo(b737.stallSpeeds[3], 6);
+    // flaps in transit: interpolated between the adjacent detents
+    const mid = stallSpeedKt(b737, 22.5, 0.56);
+    expect(mid).toBeLessThan(b737.stallSpeeds[3]);
+    expect(mid).toBeGreaterThan(b737.stallSpeeds[4]);
+    expect(stallSpeedKt(b737, 0, 0)).toBeCloseTo(b737.stallSpeeds[0], 6);
+    // without a table: linear blend of the vSpeeds
+    expect(stallSpeedKt({ vSpeeds: { stall: 40, stallClean: 48 } }, 15, 0.5)).toBeCloseTo(44, 6);
+    expect(stallSpeedKt({}, 0, 0)).toBe(0);
+    // the HUD record carries it
+    const hd = createHudData();
+    const s = { position: new THREE.Vector3(0, 300, 0), velocity: new THREE.Vector3(0, -3.9, -74), quaternion: new THREE.Quaternion(), ias: 74, flapsAngle: 30, flapsDetent: 4, flaps: 0.75, gearPosition: 1 };
+    const d = hd.update(s, b737, 'imperial', 1 / 60);
+    expect(d.vStallKt * 1.15).toBeLessThan(b737.vSpeeds.vref);
   });
 });
 

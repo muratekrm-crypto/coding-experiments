@@ -21,6 +21,10 @@ export class TrafficVoice extends Voice {
     super(engine, dest, `traffic${index}`);
     this.sleepAfter = 0.3;
     this.fade = 0; // control-rate copy of the fade gain (0..1)
+    this.lastT = 0;
+    // parameter writers (bound once: no closure per frame)
+    this._setNow = (param, v) => setNow(param, v, this.ac);
+    this._setSmooth = (param, v, k) => this.set(param, v, k);
     this.target = { active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6, alpha: 1 };
   }
 
@@ -51,6 +55,7 @@ export class TrafficVoice extends Voice {
     // a (re)appearing aircraft starts silent and fades in; every other parameter jumps straight to
     // the new aircraft's values (no glide from whatever this voice played before it slept)
     this.fade = 0;
+    this.lastT = this.ac.currentTime;
     setNow(this.fadeG.gain, 0, this.ac);
     this.apply(t, 0, true);
   }
@@ -68,11 +73,15 @@ export class TrafficVoice extends Voice {
   apply(t, dt, snap = false) {
     const goal = this.goal(t);
     const tau = goal > this.fade ? ATTACK_TAU : RELEASE_TAU;
-    if (dt > 0) this.fade += (goal - this.fade) * (1 - Math.exp(-dt / tau));
+    // track the fade gain on the audio clock (its ramp runs there), not on simulation time
+    const now = this.ac.currentTime;
+    const adt = snap ? 0 : Math.max(0, now - this.lastT);
+    this.lastT = now;
+    if (adt > 0) this.fade += (goal - this.fade) * (1 - Math.exp(-adt / tau));
     if (!snap) this.set(this.fadeG.gain, goal, tau);
     // an aircraft that is gone keeps its last position/tone while the release decays
     if (!t.active && !snap) return;
-    const set = snap ? (param, v) => setNow(param, v, this.ac) : (param, v, k) => this.set(param, v, k);
+    const set = snap ? this._setNow : this._setSmooth;
     const d = t.distance;
     const dop = clamp(t.doppler, 0.5, 2);
     const g = distanceGain(d, 120, 1.1);

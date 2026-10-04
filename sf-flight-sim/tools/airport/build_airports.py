@@ -66,6 +66,12 @@ AIRPORTS = {
             'ff3cd931': 't1', '1c12ed61': 't2', '748deda8': 't3',
         },
         towerPart='San Francisco International Airport Control Tower',
+        # `sfo-gate` spawn: pushed back from International Terminal gate A6 onto taxiway M5 (between
+        # Boarding Areas A and B), nose toward the runways. The stand stays empty. On the lane, a
+        # 737's chase camera (~60 m behind) stays outside every building.
+        spawnGate=dict(ref='A6', lane='M5', heading=208.0),
+        # runway shoulders (paved, each side; FAA AC 150/5300-13 ADG V/VI: 35-40 ft)
+        runwayShoulder=12.0,
     ),
     'OAK': dict(
         icao='KOAK', name='Oakland International', elevFt=9,
@@ -75,6 +81,7 @@ AIRPORTS = {
         northCore=15.0, northTotal=22.0, northZ=-11450.0,  # north field (GA): narrower taxiways
         terminals={},
         towerPart='Oakland International Airport Control Tower',
+        runwayShoulder={'12/30': 7.5, '15/33': 0.0, '*': 3.0},
     ),
 }
 
@@ -215,6 +222,14 @@ def runway_rect(rw, extra_len=0.0, extra_w=0.0, ext_lo=0.0, ext_hi=0.0):
     return Polygon([(a[0] + vx * hw, a[1] + vz * hw), (b[0] + vx * hw, b[1] + vz * hw), (b[0] - vx * hw, b[1] - vz * hw), (a[0] - vx * hw, a[1] - vz * hw)])
 
 
+def runway_shoulder(ap, rw):
+    """Paved shoulder width (m, each side) of a runway: airport-wide number or {'lo/hi': w, '*': default}."""
+    cfg = ap.get('runwayShoulder', 0.0)
+    if isinstance(cfg, dict):
+        return cfg.get(f"{rw['lo']}/{rw['hi']}", cfg.get('*', 0.0))
+    return cfg
+
+
 def stopway_lengths(rw, infra):
     """Blast pad / stopway length beyond each physical end, from Overture stopway lines."""
     lo, hi = 0.0, 0.0
@@ -343,6 +358,34 @@ def build_gates(infra, buildings, bb, aprons, rects, spawn_ref):
     return gates, term_polys
 
 
+def pushed_back(gates, taxi, cfg):
+    """Gate spawn: where the stand's lead-in line (the facade normal) meets the taxi lane centreline,
+    i.e. the position of an aircraft pushed back from the gate, heading along the lane toward cfg['heading']."""
+    g = next(q for q in gates if q['ref'] == cfg['ref'])
+    ray = LineString([(g['px'], g['pz']), (g['px'] + g['nx'] * 400, g['pz'] + g['nz'] * 400)])
+    best = None
+    for t in taxi:
+        if t['ref'] != cfg['lane']:
+            continue
+        inter = t['geom'].intersection(ray)
+        pts = [inter] if isinstance(inter, Point) else [q for q in getattr(inter, 'geoms', []) if isinstance(q, Point)]
+        for p in pts:
+            d = math.hypot(p.x - g['px'], p.y - g['pz'])
+            if best is None or d < best[0]:
+                best = (d, p, t['geom'])
+    if best is None:
+        raise SystemExit(f"spawn gate {cfg['ref']}: lead-in line never meets taxiway {cfg['lane']}")
+    _, p, geom = best
+    s = geom.project(p)
+    a = geom.interpolate(max(s - 8, 0))
+    b = geom.interpolate(min(s + 8, geom.length))
+    hdg = (math.degrees(math.atan2(b.x - a.x, -(b.y - a.y))) + 360) % 360
+    if abs(((hdg - cfg['heading'] + 540) % 360) - 180) > 90:
+        hdg = (hdg + 180) % 360
+    return dict(ref=g['ref'], lane=cfg['lane'], x=r1(p.x), z=r1(p.y), heading=round(hdg, 1),
+                standDist=r1(best[0]))
+
+
 # --- main per-airport build --------------------------------------------------------------------------
 def build_airport(code, ap, infra, buildings, parts, ends, apps):
     bb = ap['bbox']
@@ -382,7 +425,14 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
     total = total.buffer(6, quad_segs=6).buffer(-6, quad_segs=6)
     rw_union = unary_union(rects_ext)
     core_vis = core.difference(aprons).difference(rw_union).simplify(0.25)
-    shoulders = total.simplify(0.3)
+    # paved runway shoulders (incl. alongside the blast pads): the Sentinel-2 imagery shows them as
+    # a bright band beside the runway, which looked like a smear next to the modelled pavement
+    rw_shoulders = []
+    for rw in rws:
+        w = runway_shoulder(ap, rw)
+        if w > 0:
+            rw_shoulders.append(runway_rect(rw, extra_w=w, ext_lo=rw['stop'][0], ext_hi=rw['stop'][1]))
+    shoulders = unary_union([total] + rw_shoulders).simplify(0.3)
     # NON-OVERLAPPING render layers (everything is drawn at the same height, so overlaps would
     # z-fight): runways (priority-clipped) > taxiway core > apron > shoulder
     aprons_vis = aprons.difference(rw_union).simplify(0.25)
@@ -478,7 +528,7 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
                     edge_lights.append((r1(q.x), r1(q.y)))
 
     # gates and parked aircraft
-    spawn_ref = 'A5' if code == 'SFO' else None
+    spawn_ref = ap['spawnGate']['ref'] if 'spawnGate' in ap else None
     gates, term_polys = build_gates(infra, buildings, bb, aprons, rects, spawn_ref)
 
     # apron lead-in lines + stop bars
@@ -573,8 +623,7 @@ def build_airport(code, ap, infra, buildings, parts, ends, apps):
         holds=holds,
         taxiCenterLights=[v for p in cl_lights for v in p],
         taxiEdgeLights=[v for p in edge_lights for v in p],
-        spawnGate=next((dict(ref=g['ref'], x=r1(g['px'] + g['nx'] * (g['standOff'] + 21)), z=r1(g['pz'] + g['nz'] * (g['standOff'] + 21)),
-                             heading=round((math.degrees(math.atan2(g['nx'], -g['nz'])) + 360) % 360, 1)) for g in gates if g['ref'] == spawn_ref), None),
+        spawnGate=pushed_back(gates, taxi, ap['spawnGate']) if 'spawnGate' in ap else None,
         gates=[dict(ref=g['ref'], x=r1(g['px']), z=r1(g['pz']), nx=round(g['nx'], 4), nz=round(g['nz'], 4), standOff=g['standOff'], parked=g['kind']) for g in gates],
         masts=masts,
         piers=[line_out(p) for p in piers],

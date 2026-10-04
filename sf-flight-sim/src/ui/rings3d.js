@@ -112,6 +112,7 @@ export function createRings3D(scene) {
   let rings = [];
   let states = [];
   const anim = []; // per ring: { t: seconds since state change }
+  const rots = []; // per ring: cached orientation (torus axis along the direction of travel)
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const s3 = new THREE.Vector3();
@@ -146,12 +147,9 @@ export function createRings3D(scene) {
         alpha = 1 - k;
         scale *= 1 + 0.35 * k;
       }
-      const d = dirFromHeading(r.heading ?? 0);
-      // torus axis (local +Z) along the direction of travel
-      q.setFromAxisAngle(yAxis, Math.atan2(d.x, d.z));
       p3.set(r.x, r.y, r.z);
       s3.set(scale, scale, scale);
-      m4.compose(p3, q, s3);
+      m4.compose(p3, rots[i] ?? q, s3);
       core.setMatrixAt(i, m4);
       halo.setMatrixAt(i, m4);
       col.setHex(hex);
@@ -175,12 +173,22 @@ export function createRings3D(scene) {
       rings = newRings.slice(0, MAX);
       states = [...newStates];
       anim.length = 0;
-      for (let i = 0; i < rings.length; i++) anim.push({ t: 0 });
+      rots.length = 0;
+      for (let i = 0; i < rings.length; i++) {
+        anim.push({ t: 0 });
+        const d = dirFromHeading(rings[i].heading ?? 0);
+        // torus axis (local +Z) along the direction of travel
+        rots.push(new THREE.Quaternion().setFromAxisAngle(yAxis, Math.atan2(d.x, d.z)));
+      }
       group.visible = rings.length > 0;
       write();
     },
     setStates(newStates) {
-      for (let i = 0; i < newStates.length; i++) if (newStates[i] !== states[i]) anim[i] = { t: 0 };
+      for (let i = 0; i < newStates.length; i++) {
+        if (newStates[i] === states[i]) continue;
+        if (anim[i]) anim[i].t = 0;
+        else anim[i] = { t: 0 };
+      }
       states = [...newStates];
       write();
     },

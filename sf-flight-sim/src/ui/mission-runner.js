@@ -28,6 +28,10 @@ export function createMissionRunner(ui) {
   let states = [];
   let hits = 0;
   const prev = { x: 0, y: 0, z: 0 };
+  // mission HUD record (reused every frame) + what its label was built for
+  const hudOut = { name: null, icon: null, label: '', time: 0, par: 0, timeLimit: 0, target: null, dist: null };
+  const hudTarget = { x: 0, y: 0, z: 0, radius: 30, heading: 0, kind: 'ring' };
+  const hudLbl = { idx: -1, total: -1, lang: '', def: null };
   let havePrev = false;
   let touchdown = null;
   let tdTime = 0;
@@ -269,25 +273,56 @@ export function createMissionRunner(ui) {
       return { rings: course.rings, states };
     },
     /** Mission HUD data, or null. */
+    /** Mission HUD info (one reused object; the label string only changes with the progress). */
     hud() {
       if (!api.active || !def) return null;
       const s = ctx.aircraft?.state;
       const p = s?.position;
+      const out = hudOut;
       let target = null;
-      let label;
       if (course.landing) {
         const rwy = course.landing.runway;
         const f = runwayFrame(rwy);
         // aiming point (1000 ft past the threshold)
-        target = { x: rwy.threshold.x + f.ux * 305, y: (rwy.elevation ?? 4) + 1, z: rwy.threshold.z + f.uz * 305, radius: 30, kind: 'land' };
-        label = ui.t('mhud.land', { rwy: rwy.id });
+        target = hudTarget;
+        target.x = rwy.threshold.x + f.ux * 305;
+        target.y = (rwy.elevation ?? 4) + 1;
+        target.z = rwy.threshold.z + f.uz * 305;
+        target.radius = 30;
+        target.kind = 'land';
+        if (hudLbl.def !== def || hudLbl.lang !== ui.lang() || hudLbl.idx !== -2) {
+          hudLbl.def = def;
+          hudLbl.lang = ui.lang();
+          hudLbl.idx = -2;
+          out.label = ui.t('mhud.land', { rwy: rwy.id });
+        }
       } else {
         const r = course.rings[idx];
-        if (r) target = { ...r, kind: idx === course.rings.length - 1 ? 'finish' : 'ring' };
-        label = ui.t('mhud.ring', { n: Math.min(idx + 1, course.rings.length), total: course.rings.length });
+        if (r) {
+          target = hudTarget;
+          target.x = r.x;
+          target.y = r.y;
+          target.z = r.z;
+          target.radius = r.radius;
+          target.heading = r.heading;
+          target.kind = idx === course.rings.length - 1 ? 'finish' : 'ring';
+        }
+        if (hudLbl.def !== def || hudLbl.lang !== ui.lang() || hudLbl.idx !== idx || hudLbl.total !== course.rings.length) {
+          hudLbl.def = def;
+          hudLbl.lang = ui.lang();
+          hudLbl.idx = idx;
+          hudLbl.total = course.rings.length;
+          out.label = ui.t('mhud.ring', { n: Math.min(idx + 1, course.rings.length), total: course.rings.length });
+        }
       }
-      const dist = target && p ? Math.hypot(target.x - p.x, target.y - p.y, target.z - p.z) : null;
-      return { name: def.name, icon: def.icon, label, time, par: course.par, timeLimit: course.timeLimit, target, dist };
+      out.name = def.name;
+      out.icon = def.icon;
+      out.time = time;
+      out.par = course.par;
+      out.timeLimit = course.timeLimit;
+      out.target = target;
+      out.dist = target && p ? Math.hypot(target.x - p.x, target.y - p.y, target.z - p.z) : null;
+      return out;
     },
     update(dt) {
       rings3d?.update(dt);

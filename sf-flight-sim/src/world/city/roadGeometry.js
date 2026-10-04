@@ -216,6 +216,15 @@ export class RibbonBuffer {
     this.idx = new Uint32Array(cap * 3);
     this.vertexCount = 0;
     this.indexCount = 0;
+    this.minY = Infinity;
+    this.maxY = -Infinity;
+  }
+  /** Empties the buffer, keeping its capacity (one buffer is reused for every tile). */
+  reset() {
+    this.vertexCount = 0;
+    this.indexCount = 0;
+    this.minY = Infinity;
+    this.maxY = -Infinity;
   }
   _grow() {
     const g = (a, n) => {
@@ -233,6 +242,8 @@ export class RibbonBuffer {
     const i = this.vertexCount++;
     this.pos[3 * i] = x;
     this.pos[3 * i + 1] = y;
+    if (y < this.minY) this.minY = y;
+    if (y > this.maxY) this.maxY = y;
     this.pos[3 * i + 2] = z;
     this.uv[2 * i] = u;
     this.uv[2 * i + 1] = v;
@@ -253,8 +264,13 @@ export class RibbonBuffer {
   }
   result() {
     const v = this.vertexCount;
-    const index = v > 65535 ? this.idx.slice(0, this.indexCount) : Uint16Array.from(this.idx.subarray(0, this.indexCount));
-    return { position: this.pos.slice(0, v * 3), uv: this.uv.slice(0, v * 2), info: this.info.slice(0, v * 4), index, vertices: v, triangles: this.indexCount / 3 };
+    let index;
+    if (v > 65535) index = this.idx.slice(0, this.indexCount);
+    else {
+      index = new Uint16Array(this.indexCount);
+      index.set(this.idx.subarray(0, this.indexCount)); // native narrowing copy
+    }
+    return { position: this.pos.slice(0, v * 3), uv: this.uv.slice(0, v * 2), info: this.info.slice(0, v * 4), index, vertices: v, triangles: this.indexCount / 3, minY: this.minY, maxY: this.maxY };
   }
 }
 

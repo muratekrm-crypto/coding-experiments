@@ -22,6 +22,14 @@ const smooth = (e0, e1, x) => {
   return t * t * (3 - 2 * t);
 };
 const FINE_SPACING = 50; // m, own seabed texture when the terrain has no heightTexture
+/**
+ * Altitude (m) the scene LIGHTS are evaluated at. Lights, fog colours and the water must not depend on
+ * where the viewer is (a climbing camera would brighten the ground in steps); only the sky-view LUT
+ * uses the camera altitude.
+ */
+const LIGHT_REF_ALTITUDE = 60;
+const SKY_ALT_STEP = 200; // m, the sky-view LUT is re-rendered when the camera altitude crosses a step
+const ENV_ALT_STEP = 1500; // m, ... and the PMREM environment map
 
 /**
  * @param {object} ctx engine context (see src/core/context.js)
@@ -101,7 +109,8 @@ export async function init(ctx) {
   let anim = null; // { from, delta, t, dur }
   let palette = null;
   let paletteTime = NaN;
-  let paletteAlt = NaN;
+  let skyAlt = NaN; // camera altitude (quantized) the sky-view LUT was set up for
+  let envAlt = NaN; // ... and the environment map was rendered at
   let lutDirty = true;
   let envDirty = true;
   let envAge = 0;
@@ -133,12 +142,20 @@ export async function init(ctx) {
   const cloudAmbBottom = new THREE.Vector3();
 
   function refreshPalette(force = false) {
-    const alt = Math.round(Math.max(0, cameraAltitude()) / 200) * 200;
-    if (!force && Math.abs(shownTime - paletteTime) < 1 / 240 && alt === paletteAlt) return;
-    const sunMovedFar = !palette || Math.abs(shownTime - paletteTime) > 0.02 || alt !== paletteAlt;
-    palette = computePalette(shownTime, { altitude: alt });
+    const alt = Math.round(Math.max(0, cameraAltitude()) / SKY_ALT_STEP) * SKY_ALT_STEP;
+    if (alt !== skyAlt && palette && !force && Math.abs(shownTime - paletteTime) < 1 / 240) {
+      // only the viewer's altitude changed: the sky-view LUT follows it, the lights do not
+      skyAlt = alt;
+      sky.setPalette(palette, NIGHT, alt);
+      lutDirty = true;
+      if (Math.abs(alt - envAlt) >= ENV_ALT_STEP) envDirty = true;
+      return;
+    }
+    if (!force && Math.abs(shownTime - paletteTime) < 1 / 240) return;
+    const sunMovedFar = !palette || Math.abs(shownTime - paletteTime) > 0.02 || alt !== skyAlt;
+    palette = computePalette(shownTime, { altitude: LIGHT_REF_ALTITUDE });
     paletteTime = shownTime;
-    paletteAlt = alt;
+    skyAlt = alt;
     const p = palette;
     env.palette = p;
     env.timeOfDay = shownTime;
@@ -161,6 +178,8 @@ export async function init(ctx) {
     // fog struct lighting
     struct.colTop.set(...p.fog.colTop);
     struct.colBottom.set(...p.fog.colBottom);
+    struct.colShade.set(...p.fog.colShade);
+    struct.reliefGain = p.fog.reliefGain;
     // fog relief / forward glow follow the KEY light (the moon at night)
     struct.sunDir.set(p.key.dir.x, Math.max(p.key.dir.y, 0.02), p.key.dir.z).normalize();
     struct.sunGlow.set(...p.fog.sunGlow);
@@ -188,7 +207,8 @@ export async function init(ctx) {
       const T = transmittance(1800, p.sunElevation);
       sunE = T.map((t) => t * ATMOSPHERE.sunIrradiance);
     } else {
-      sunE = p.moon.color.map((c) => c * p.moon.intensity * 0.25);
+      // the same share of moonlight as the fog tops get (palette.js), so the two layers agree
+      sunE = p.moon.color.map((c) => c * p.moon.intensity * 0.5);
     }
     const sky = p.skyIrradiance;
     const L = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -205,6 +225,7 @@ export async function init(ctx) {
     const bottom = new THREE.Vector3(...p.hemi.ground)
       .multiplyScalar(2.0)
       .add(new THREE.Vector3(skyL, skyL, skyL).multiplyScalar(0.35))
+      .add(new THREE.Vector3(...(p.cityUnderglow ?? [0, 0, 0])).multiplyScalar(0.8)) // city glow on the bases at night
       .multiplyScalar(albedo);
     return { sun: new THREE.Vector3(...sunE).multiplyScalar(albedo), top, bottom };
   }
@@ -296,9 +317,14 @@ export async function init(ctx) {
   let frames = 0;
   function update(dt) {
     frames++;
+    // Presentation transitions (time-of-day animation, exposure easing, fog cross-fade, cloud coverage
+    // ramp, wind easing) run on REAL frame time, so the start/pause menus preview setting changes live
+    // and nothing time-lapses after FLY. The sim dt (0 while paused) only drives what belongs to the
+    // simulated world: wind drift of clouds and fog billows, waves, star twinkle.
+    const rdt = ctx.paused ? Math.min(Math.max(Number(ctx.time?.dt) || 0, 0), 0.1) : dt;
     // time-of-day animation (eased)
     if (anim) {
-      anim.t = Math.min(1, anim.t + dt / anim.dur);
+      anim.t = Math.min(1, anim.t + rdt / anim.dur);
       const e = anim.t * anim.t * (3 - 2 * anim.t);
       shownTime = (((anim.from + anim.delta * e) % 24) + 24) % 24;
       if (anim.t >= 1) {
@@ -312,29 +338,30 @@ export async function init(ctx) {
       sky.renderLUT();
       lutDirty = false;
     }
-    envAge += dt;
+    envAge += rdt;
     // PMREM: at most ~3x per second while the sky animates; always at the end of an animation
     if (envDirty && (envAge > 0.33 || manual || !anim)) {
       sky.renderEnvironment();
       envDirty = false;
       envAge = 0;
+      envAlt = skyAlt;
     }
 
     // exposure (smooth)
     const target = palette.exposure;
-    exposure = manual || frames < 3 ? target : exposure + (target - exposure) * (1 - Math.exp(-dt * 3));
+    exposure = manual || frames < 3 ? target : exposure + (target - exposure) * (1 - Math.exp(-rdt * 3));
     renderer.toneMappingExposure = exposure;
     env.exposure = exposure;
 
     const wind = windVector();
-    fog.update(dt, wind); // manual mode: terrain sampling + field are synchronous (deterministic captures)
+    fog.update(dt, wind, rdt); // manual mode: terrain sampling + field are synchronous (deterministic captures)
     env.fogReady = fog.ready;
     pollFineSeabed();
 
     lights.update();
     sky.update(dt, ctx.camera);
-    water.update(dt, ctx.camera);
-    clouds.update(dt, ctx.camera, wind);
+    water.update(dt, ctx.camera, rdt);
+    clouds.update(dt, ctx.camera, wind, rdt);
 
     // is the camera inside the marine layer? (orders fog vs. haze in the shader)
     ctx.camera.getWorldPosition(camPos);

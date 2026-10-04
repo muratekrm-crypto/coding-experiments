@@ -126,6 +126,17 @@ export function createWater(ctx, shared) {
         return vec2(h, ocean);
       }
 
+      // One octave of the tiling wave map WITHOUT visible repetition: two copies (the second rotated
+      // ~143 deg and offset) blended by a large-scale noise weight, variance-preserving so the blend
+      // zones keep their contrast; slopes come back in the octave's own frame.
+      vec2 waveOctave(vec2 uv, float w) {
+        vec2 a = texture(uNormals, uv).rg * 2.0 - 1.0;
+        const mat2 RB = mat2(-0.8, 0.6, -0.6, -0.8);
+        vec2 b = texture(uNormals, RB * uv + vec2(0.413, 0.271)).rg * 2.0 - 1.0;
+        b = b * RB; // transpose = inverse rotation back into this octave's frame
+        return (a * (1.0 - w) + b * w) * inversesqrt((1.0 - w) * (1.0 - w) + w * w);
+      }
+
       // GGX normal distribution
       float ggx(float NdH, float a) {
         float a2 = a * a;
@@ -143,25 +154,37 @@ export function createWater(ctx, shared) {
         float rough01 = clamp(wind / 12.0, 0.0, 1.0);
         // wind-aligned frame (waves travel downwind)
         vec2 wd = uWindDir;
-        vec2 p = vec2(dot(xz, wd), dot(xz, vec2(-wd.y, wd.x)));
         float t = uTime;
         float sp = 0.6 + 0.08 * wind;
-        // four octaves of the tiling wave map, each a bit rotated so they do not align
-        vec2 s1 = texture(uNormals, p / 233.0 + vec2(t * 0.0045 * sp, 0.0)).rg * 2.0 - 1.0;
-        vec2 s2 = texture(uNormals, mat2(0.8, 0.6, -0.6, 0.8) * p / 71.0 + vec2(t * 0.011 * sp, 0.37)).rg * 2.0 - 1.0;
-        vec2 s3 = texture(uNormals, mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71)).rg * 2.0 - 1.0;
+        // anti-tiling: a gentle domain warp (bends the tile lattice) + per-region blend weights
+        vec4 big = texture(uNoise, xz / 16000.0 + vec2(0.37, 0.11));
+        vec4 mid = texture(uNoise, xz / 6100.0 + vec2(0.71, 0.53));
+        vec2 warped = xz + (big.ra - 0.5) * 260.0;
+        vec2 p = vec2(dot(warped, wd), dot(warped, vec2(-wd.y, wd.x)));
+        float w1 = smoothstep(0.3, 0.7, mid.r);
+        float w2 = smoothstep(0.3, 0.7, mid.a);
+        float w3 = smoothstep(0.3, 0.7, big.g);
+        // long swell (~1.1 km, non-repeating at any view scale) + four wave octaves, each rotated
+        vec2 s0 = texture(uNormals, mat2(0.28, 0.96, -0.96, 0.28) * p / 1130.0 + vec2(t * 0.0016 * sp, 0.53)).rg * 2.0 - 1.0;
+        vec2 s1 = waveOctave(p / 233.0 + vec2(t * 0.0045 * sp, 0.0), w1);
+        vec2 s2 = waveOctave(mat2(0.8, 0.6, -0.6, 0.8) * p / 71.0 + vec2(t * 0.011 * sp, 0.37), w2);
+        vec2 s3 = waveOctave(mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71), w3);
         vec2 s4 = texture(uNormals, mat2(0.96, 0.28, -0.28, 0.96) * p / 7.7 + vec2(t * 0.05 * sp, 0.13)).rg * 2.0 - 1.0;
         // rotate octave slopes back into the wind frame
+        s0 = mat2(0.28, -0.96, 0.96, 0.28) * s0;
         s2 = mat2(0.8, -0.6, 0.6, 0.8) * s2;
         s3 = mat2(0.6, 0.8, -0.8, 0.6) * s3;
         s4 = mat2(0.96, -0.28, 0.28, 0.96) * s4;
         float fade3 = 1.0 - smoothstep(600.0, 3500.0, dist);
         float fade4 = 1.0 - smoothstep(150.0, 900.0, dist);
+        // far away the mid octaves become sub-pixel: their contrast turns into roughness (glitter width)
+        float fade2 = 1.0 - 0.55 * smoothstep(2500.0, 12000.0, dist);
+        float fade1 = 1.0 - 0.35 * smoothstep(5000.0, 20000.0, dist);
         // gusts / calmer patches ("cat's paws") break up any visible repetition
         vec4 gust = texture(uNoise, xz / 5200.0 + vec2(t * 0.0011, t * 0.0007));
         float patchy = 0.55 + 0.9 * gust.a;
         float amp = (mix(0.1, 0.36, rough01) + 0.05) * patchy;
-        vec2 slope = (s1 * 0.32 + s2 * 0.42 + s3 * 0.4 * fade3 + s4 * 0.3 * fade4 * uDetail) * amp;
+        vec2 slope = (s0 * 0.22 + s1 * 0.32 * fade1 + s2 * 0.42 * fade2 + s3 * 0.4 * fade3 + s4 * 0.3 * fade4 * uDetail) * amp;
         // wind frame -> world
         vec2 sw = slope.x * wd + slope.y * vec2(-wd.y, wd.x);
         vec3 N = normalize(vec3(-sw.x, 1.0, -sw.y));
@@ -183,8 +206,8 @@ export function createWater(ctx, shared) {
         vec3 E = uSunIrr * max(uSunDir.y, 0.0) + uSkyIrr + uMoonIrr * max(uMoonDir.y, 0.0);
         vec3 body = albedo * E * (1.0 / 3.14159265);
 
-        // sun + moon glitter (GGX, lobe widens with distance and wind)
-        float a = clamp(0.035 + 0.05 * rough01 + dist / 90000.0, 0.03, 0.35);
+        // sun + moon glitter (GGX, lobe widens with distance and wind, and with the faded octaves)
+        float a = clamp(0.035 + 0.05 * rough01 + dist / 90000.0 + 0.04 * (1.0 - fade2), 0.03, 0.35);
         vec3 Hs = normalize(V + uSunDir);
         float NdLs = max(dot(N, uSunDir), 0.0);
         float Fs = 0.02 + 0.98 * pow(1.0 - max(dot(V, Hs), 0.0), 5.0);
@@ -272,12 +295,13 @@ export function createWater(ctx, shared) {
     setQuality(q) {
       uniforms.uDetail.value = q === 'low' ? 0 : 1;
     },
-    update(dt, camera) {
+    /** dt: sim time (waves; 0 while paused), rdt: real frame time (wind-setting easing). */
+    update(dt, camera, rdt = dt) {
       camera.getWorldPosition(cam);
       mesh.position.set(Math.round(cam.x / SNAP) * SNAP, 0, Math.round(cam.z / SNAP) * SNAP);
       uniforms.uTime.value += dt;
       // ease wind changes over a few seconds
-      const k = 1 - Math.exp(-dt * 0.6);
+      const k = 1 - Math.exp(-rdt * 0.6);
       const wd = uniforms.uWindDir.value;
       wd.lerp(windTarget, k);
       if (wd.lengthSq() < 1e-6) wd.copy(windTarget);

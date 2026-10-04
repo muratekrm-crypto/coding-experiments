@@ -44,7 +44,8 @@ export function createDataTexture(data, width, height, name, anisotropy = 4) {
 /**
  * Shared uniforms of the terrain materials.
  * @param {{grids:object[], heightTextures:THREE.Texture[], shadingTextures:THREE.Texture[], nodeTexture:THREE.Texture,
- *          detailTexture:THREE.Texture, root:{x:number,z:number}}} o
+ *          detailTexture:THREE.Texture, canopyTexture?:THREE.Texture, grassTexture?:THREE.Texture, canopyMean?:number,
+ *          root:{x:number,z:number}}} o
  */
 export function createTerrainUniforms(o) {
   const u = {
@@ -57,6 +58,10 @@ export function createTerrainUniforms(o) {
     tLcHi: { value: null },
     tLcBase: { value: null },
     tDetail: { value: o.detailTexture },
+    tCanopy: { value: o.canopyTexture ?? o.detailTexture },
+    tGrass: { value: o.grassTexture ?? o.detailTexture },
+    uCanopyMean: { value: o.canopyMean ?? 0.42 },
+    uWB: { value: new THREE.Vector3(1, 1, 1) },
     uImgHiB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgBaseB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgFarB: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -123,7 +128,10 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
         '#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\n\tnormal = normalize((viewMatrix * vec4(tNormalW, 0.0)).xyz);\n\tnonPerturbedNormal = normal;',
       )
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += tEmissive;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += tEmissive;')
+      // the satellite imagery already contains the real ground's sheen and sky light: keep only a
+      // little of the material's own specular (it showed as a blue veil over the land)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.directSpecular *= tSpec;\n\treflectedLight.indirectSpecular *= tSpec;');
   };
   mat.customProgramCacheKey = () => `sfsim-terrain-${nGrids}`;
   return mat;

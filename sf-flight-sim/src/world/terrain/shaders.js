@@ -3,6 +3,11 @@
 // land-cover-driven detail). Injected into a MeshStandardMaterial via onBeforeCompile (material.js),
 // so three's lighting, shadows, log depth and the env system's fog chunks all apply unchanged.
 
+/** Ground size (m) of one tile of the canopy texture (jobs.js jobCanopyTexture). */
+export const CANOPY_TILE_M = 160;
+/** Ground size (m) of one tile of the near-ground grass texture at its finest use. */
+export const GRASS_TILE_M = 1.37;
+
 /** Width (texels) of the node data texture: node i uses texels 2i and 2i + 1. */
 export const NODE_TEX_W = 1024;
 
@@ -120,7 +125,7 @@ export const VERTEX_MAIN = /* glsl */ `
   // fragment stage cuts it along the land-cover shoreline instead (pixel-exact, LOD independent).
   if (uCoastCut > 0.5) {
     float cw = tCoastWater(tgq);
-    if (cw > 0.005) tgh = mix(tgh, max(tgh, 0.3), smoothstep(0.995, 0.95, cw));
+    if (cw > 0.005) tgh = mix(tgh, max(tgh, 0.3), 1.0 - smoothstep(0.95, 0.995, cw));
   }
   vec3 transformed = vec3(tgq.x, tgh, tgq.y);
   vTerrainPos = transformed;
@@ -137,6 +142,10 @@ uniform sampler2D tImgFar;
 uniform sampler2D tLcHi;
 uniform sampler2D tLcBase;
 uniform sampler2D tDetail;
+uniform sampler2D tCanopy;  // R crown height, G per-crown tone, BA crown slope (jobs.js jobCanopyTexture)
+uniform sampler2D tGrass;   // R grain, G clumps, BA grain slope (jobs.js jobGrassTexture)
+uniform float uCanopyMean;  // mean of tCanopy.r (keeps the crown shading mean-preserving)
+uniform vec3 uWB;           // partial white balance of the env light (imagery already has daylight in it)
 uniform vec4 uImgHiB;    // minX, minZ, 1/width, 1/height (m) of each raster
 uniform vec4 uImgBaseB;
 uniform vec4 uImgFarB;
@@ -153,7 +162,18 @@ uniform int uDebug;      // 0 off, 1 LOD levels, 2 normals, 3 land cover, 4 imag
 vec3 tAlbedo;
 vec3 tNormalW;
 float tRough;
+float tSpec;
 vec3 tEmissive;
+
+// tile sizes (m) of the canopy / grass textures (jobs.js CANOPY_TILE_M, GRASS_TILE_M)
+#define T_CANOPY_TILE ${CANOPY_TILE_M.toFixed(3)}
+#define T_GRASS_TILE ${GRASS_TILE_M.toFixed(3)}
+// texture slope encoding: slope per texel = (enc - 0.5) * 2 * 0.35
+#define T_SLOPE_ENC 0.7
+// fixed rotations (column-major mat2(cos, sin, -sin, cos)) that de-align the tiled layers
+const mat2 T_ROT_A = mat2(0.6754, 0.7374, -0.7374, 0.6754);   // 47.5 deg
+const mat2 T_ROT_B = mat2(0.8776, 0.4794, -0.4794, 0.8776);   // 28.6 deg
+const mat2 T_ROT_C = mat2(-0.3233, 0.9463, -0.9463, -0.3233); // 108.9 deg
 
 float tLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 vec2 tUV(vec4 b, vec2 p) { return (p - b.xy) * b.zw; }
@@ -162,6 +182,8 @@ float tInside(vec2 uv, vec2 fade) {
   vec2 d = min(uv, 1.0 - uv) / fade;
   return clamp(min(d.x, d.y), 0.0, 1.0);
 }
+// 1 below lo, 0 above hi (smoothstep with ordered edges: GLSL leaves edge0 >= edge1 undefined)
+float tBelow(float lo, float hi, float x) { return 1.0 - smoothstep(lo, hi, x); }
 vec3 tHue(float i) { return 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + i * 0.13)); }
 
 // Procedural ground colour where no imagery exists (beyond the map, or before it loads). Linear RGB,
@@ -188,11 +210,18 @@ vec4 tEstimateCover(vec3 P, vec3 n, vec4 sM, float cav) {
   float water = P.y < 0.15 ? 1.0 : 0.0;
   float northness = -n.z;               // north = -z
   float wood = smoothstep(0.35, 0.75, sM.a + 0.35 * northness + 0.15 * smoothstep(150.0, 600.0, P.y) - 0.25 * cav);
-  float flat_ = smoothstep(0.08, 0.02, 1.0 - n.y) * smoothstep(120.0, 20.0, P.y);
+  float flat_ = tBelow(0.02, 0.08, 1.0 - n.y) * tBelow(20.0, 120.0, P.y);
   float built = flat_ * smoothstep(0.45, 0.6, sM.r) * 0.85;
   float land = 1.0 - water;
   wood *= land * (1.0 - built);
   return vec4(water, wood, built * land, max(land - wood - built * land, 0.0));
+}
+
+// One canopy sample: x = crown height, y = tone, zw = height slope per metre in WORLD x/z.
+vec4 tCanopySample(vec2 q, mat2 rot, float scale) {
+  vec4 c = texture(tCanopy, rot * q / scale);
+  vec2 sl = (c.ba - 0.5) * T_SLOPE_ENC * (float(textureSize(tCanopy, 0).x) / scale);
+  return vec4(c.r, c.g, sl * rot); // (row vector) * rot = transpose(rot) * sl: back to world axes
 }
 
 void terrainSurface() {
@@ -210,7 +239,7 @@ void terrainSurface() {
   float slope = 1.0 - n.y;
 
   // ---- tiling detail (mip-mapped: each layer fades to its mean with distance on its own)
-  //   M macro patches (km) · T canopy crowns (~10 m) + mid noise · S shrubs (~2 m) · G grass grain
+  //   M macro patches (km) · T mid noise (~60 m) · S shrubs (~2 m) · G grass grain
   vec2 uvM = p / 3100.0;
   vec2 uvT = p / 230.0 + vec2(0.31, 0.77);
   vec2 uvS = p / 41.0 + vec2(0.11, 0.43);
@@ -231,8 +260,8 @@ void terrainSurface() {
     if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) {
       vec3 fc = texture(tImgFar, uv).rgb;
       float L = tLuma(fc);
-      float wood = smoothstep(0.075, 0.035, L) * smoothstep(-0.004, 0.012, fc.g - fc.r) * (1.0 - lc.r);
-      float urb = smoothstep(0.02, 0.0, abs(fc.r - fc.b) - 0.02) * smoothstep(0.12, 0.2, L) * (1.0 - lc.r);
+      float wood = tBelow(0.035, 0.075, L) * smoothstep(-0.004, 0.012, fc.g - fc.r) * (1.0 - lc.r);
+      float urb = tBelow(0.0, 0.02, abs(fc.r - fc.b) - 0.02) * smoothstep(0.12, 0.2, L) * (1.0 - lc.r);
       lc = vec4(lc.r, wood, urb * (1.0 - wood), max(1.0 - lc.r - wood - urb * (1.0 - wood), 0.0));
     }
   }
@@ -254,8 +283,12 @@ void terrainSurface() {
     }
   }
   float water = lc.r;
-  // shoreline cut (see the vertex stage): sea-level water shows the env's sea plane through the hole
-  if (uCoastCut > 0.5 && water > 0.5 && h < 1.5 && uDebug == 0 && (uHave.z + uHave.w) > 0.5) discard;
+  // Shoreline cut (see the vertex stage): sea-level water shows the env's sea plane through the hole.
+  // Same rule as World.groundAt() (water when land cover says so AND height < 0.5 m) wherever the
+  // mesh is fine enough to carry the real heights (< ~1 km); further out the coarse LOD's interpolated
+  // heights get ~1 m of slack so distant shores stay clean.
+  float cutLevel = 0.5 + smoothstep(900.0, 2500.0, dist);
+  if (uCoastCut > 0.5 && water > 0.5 && h < cutLevel && uDebug == 0 && (uHave.z + uHave.w) > 0.5) discard;
   float tree = lc.g;
   float built = lc.b;
   float grass = lc.a;
@@ -269,12 +302,15 @@ void terrainSurface() {
   vec2 pw = p + warp;
   vec3 proc = tProcedural(P, n, lc, sM, sT, cavC);
   vec3 img = proc;
+  vec3 imgBlur = proc; // ~4x coarser version (local contrast of built-up areas)
   float imgW = 0.0;
   if (uHaveFar > 0.5) {
     vec2 uv = tUV(uImgFarB, p);
     float w = tInside(uv, vec2(0.01));
     if (w > 0.0) {
-      img = mix(img, texture(tImgFar, uv).rgb, w);
+      vec3 c = texture(tImgFar, uv).rgb;
+      img = mix(img, c, w);
+      imgBlur = mix(imgBlur, c, w);
       imgW = w;
     }
   }
@@ -283,6 +319,7 @@ void terrainSurface() {
     float w = tInside(uv, vec2(0.012));
     if (w > 0.0) {
       img = mix(img, texture(tImgBase, uv).rgb, w);
+      imgBlur = mix(imgBlur, texture(tImgBase, uv, 1.5).rgb, w);
       imgW = max(imgW, w);
     }
   }
@@ -291,25 +328,52 @@ void terrainSurface() {
     float w = tInside(uv, vec2(0.012));
     if (w > 0.0) {
       img = mix(img, texture(tImgHi, uv).rgb, w);
+      imgBlur = mix(imgBlur, texture(tImgHi, uv, 2.0).rgb, w);
       imgW = max(imgW, w);
     }
   }
   vec3 col = img;
+  float imgL = tLuma(img);
 
-  // mild compensation of the shading baked into the imagery (sun of the satellite overpass)
+  // mild compensation of the shading baked into the imagery (sun of the satellite overpass); capped
+  // lower on steep ground so cliffs facing away from that sun do not bleach
   float baked = max(dot(n, uSunBaked), 0.0) / max(uSunBaked.y, 0.2);
-  float comp = clamp(1.0 / max(baked, 0.3), 0.8, 1.4);
-  col *= mix(1.0, comp, 0.35 * imgW * land * (1.0 - built * 0.6));
+  float comp = clamp(1.0 / max(baked, 0.3), 0.85, mix(1.25, 1.1, smoothstep(0.2, 0.45, slope)));
+  col *= mix(1.0, comp, 0.4 * imgW * land * (1.0 - built * 0.6));
 
   // ---- relief & macro variation (keeps distant hills sculpted, breaks up 20 m pixels)
   col *= 1.0 + 0.10 * cavF * land + 0.06 * cavC * land;
   col *= 1.0 + uDetail * ((sM.a - 0.5) * 0.10 + (sM.r - 0.5) * 0.05) * land * (1.0 - built * 0.5);
 
-  // ---- trees: crowns with dark gaps (mean-preserving across mip levels) + bumpy normals below
-  float crown = sT.g;
+  // ---- trees: an irregular crown canopy (two rotated, domain-warped scales of a crown texture with
+  // per-crown size/tone), only on DARK imagery pixels (roads, clearings and lawns inside tree-cover
+  // pixels stay as they are), fading out with distance. Relief comes mostly from the normal.
+  float treeGate = tBelow(0.075, 0.17, imgL);
   float treeK = tree * land * uDetail;
-  col *= mix(1.0, 0.58 + 0.72 * crown, treeK);
-  col = mix(col, col * vec3(0.9, 1.0, 0.84), treeK * 0.5); // deeper, cooler green
+  float crownK = treeK * treeGate * (1.0 - smoothstep(700.0, 2800.0, dist));
+  vec2 crownSlope = vec2(0.0);
+  if (crownK > 0.002) {
+    vec2 cw = (vec2(sT.r, sT.a) - 0.5) * 9.0;                  // gentle 60-120 m warp
+    vec4 c1 = tCanopySample(p + cw, T_ROT_A, T_CANOPY_TILE);
+    vec4 c2 = tCanopySample(p - cw.yx + vec2(37.0, 11.0), T_ROT_C, T_CANOPY_TILE * 0.71);
+    // regions (~1 km) of one or the other pattern; both (max) in between: no blur, no seam
+    float wsel = smoothstep(0.35, 0.65, sM.b);
+    float a1 = c1.x * min(1.0, 2.0 - 2.0 * wsel);
+    float a2 = c2.x * min(1.0, 2.0 * wsel);
+    vec4 c = a1 >= a2 ? vec4(a1, c1.y, c1.zw * min(1.0, 2.0 - 2.0 * wsel)) : vec4(a2, c2.y, c2.zw * min(1.0, 2.0 * wsel));
+    // Seen obliquely, the far side of each crown and the gaps behind it are hidden by the crown
+    // itself (a texture cannot occlude): ease the gap darkening and the relief off toward grazing
+    // views, or every crown gets a dark outline (a "cracked mud" network).
+    float viewUp = clamp((cameraPosition.y - h) / max(dist, 1.0), 0.0, 1.0);
+    float oblique = mix(0.45, 1.0, smoothstep(0.2, 0.75, viewUp));
+    // gaps a little darker, per-crown tone (the strongest cue at a distance): normalised to the mean
+    float inCrown = smoothstep(0.03, 0.25, c.x);
+    float shade = (0.8 + 0.32 * c.x) / (0.8 + 0.32 * uCanopyMean);
+    col *= mix(1.0, mix(1.0, shade, oblique) * (1.0 + 0.36 * (c.y - 0.5) * inCrown), crownK);
+    col *= mix(vec3(1.0), mix(vec3(0.94, 1.0, 1.06), vec3(1.06, 1.01, 0.88), c.y), crownK * 0.7 * inCrown);
+    crownSlope = c.zw * 2.2 * oblique * crownK; // ~2.2 m crown relief
+  }
+  col = mix(col, col * vec3(0.92, 1.0, 0.88), treeK * 0.4); // slightly deeper, cooler green
 
   // ---- grass / scrub: grain + patchiness + scattered shrubs, so 10 m pixels do not look smeared
   float grain = (sG.b - 0.5) * 0.45 + (sG2 - 0.5) * 0.35 * (1.0 - smoothstep(10.0, 90.0, dist));
@@ -319,29 +383,55 @@ void terrainSurface() {
   float shrubMean = 0.2 * shrubDensity;
   float gk = grassLike * uDetail;
   col *= 1.0 + gk * (grain * nearG + patchy * (0.5 + 0.5 * nearS));
-  col *= 1.0 - gk * 0.55 * mix(shrubMean, shrub, nearS);
-  // dry grass reads salmon-pink under a warm sun + blue sky: nudge it toward straw / olive
-  col *= mix(vec3(1.0), vec3(0.94, 1.0, 0.95), grassLike * 0.85);
-  // greener in hollows and under shrubs, straw on the crests, greyish-green / straw patches
-  col = mix(col, col * vec3(0.88, 1.04, 0.86), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
-  col = mix(col, col * vec3(1.04, 1.03, 0.86), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
+  col *= 1.0 - gk * 0.45 * mix(shrubMean, shrub, nearS);
 
-  // ---- built-up: graded imagery is a touch bright as an albedo for roofs/streets; fine speckle close
-  col *= 1.0 - 0.1 * built * land;
-  col *= 1.0 + uDetail * built * land * ((sG.r - 0.5) * 0.12 * nearG + (sS.r - 0.5) * 0.10 * nearS);
+  // ---- near-ground grass (taxiing, take-off, low passes): a fine tuft/clump layer at two rotated,
+  // non-commensurate scales (0.3 m .. 2 m features: no visible repetition), with straw <-> olive hue
+  // variation. Mean-preserving: it only adds structure to the imagery colour.
+  float nearK = gk * (1.0 - smoothstep(60.0, 360.0, dist));
+  vec2 grassSlope = vec2(0.0);
+  if (nearK > 0.003) {
+    vec4 g1 = texture(tGrass, T_ROT_B * p / T_GRASS_TILE + vec2(0.37, 0.11));
+    vec4 g2 = texture(tGrass, T_ROT_C * p / (T_GRASS_TILE * 3.17) + vec2(0.71, 0.53));
+    float tuft = (g1.r - 0.5) * 0.6 + (g2.r - 0.5) * 0.5;
+    float clump = (g1.g - 0.5) * 0.55 + (g2.g - 0.5) * 0.8 + (sG.b - 0.5) * 0.6;
+    col *= 1.0 + nearK * (tuft * 0.75 + clump * 0.35);
+    col *= 1.0 + nearK * clamp(clump, -0.6, 0.6) * vec3(0.20, 0.06, -0.16);
+    float gpm = float(textureSize(tGrass, 0).x) / T_GRASS_TILE;
+    grassSlope = ((g1.ba - 0.5) * T_SLOPE_ENC * gpm * T_ROT_B * 0.012
+                + (g2.ba - 0.5) * T_SLOPE_ENC * (gpm / 3.17) * T_ROT_C * 0.03) * nearK;
+  }
+  // dry grass reads salmon-pink under the warm afternoon sun: pull its hue toward straw (raise green
+  // toward red, keep luminance)
+  float straw = grassLike * (1.0 - tree) * smoothstep(0.02, 0.06, col.r - col.b);
+  vec3 strawCol = vec3(col.r * 0.93, mix(col.g, col.r * 0.93, 0.35), col.b * 0.92);
+  strawCol *= tLuma(col) / max(tLuma(strawCol), 1e-4);
+  col = mix(col, strawCol, straw * 0.8);
+  // greener in hollows and under shrubs, straw on the crests, greyish-green / straw patches
+  col = mix(col, col * vec3(0.9, 1.04, 0.88), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
+  col = mix(col, col * vec3(1.03, 1.03, 0.88), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
+
+  // ---- built-up: the graded imagery is a finished photo — too bright and too cool as an albedo for
+  // roofs and streets. Darken, keep some warmth, and add local contrast (streets vs roofs) so dense
+  // blocks do not read as a bleached smear.
+  float bK = built * land;
+  col *= mix(vec3(1.0), vec3(0.84, 0.82, 0.78), bK);
+  float lcon = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.03);
+  col *= 1.0 + bK * 0.45 * clamp(lcon, -0.6, 0.6) * (1.0 - smoothstep(1500.0, 6000.0, dist));
+  col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.12 * nearG + (sS.r - 0.5) * 0.10 * nearS);
 
   // ---- steep slopes: rock with strata (triplanar-ish so cliffs are not stretched pixels)
   float rockK = smoothstep(0.22, 0.42, slope) * land * (1.0 - built) * (1.0 - 0.6 * tree);
   vec2 strata = vec2(dot(p, vec2(0.7071)) / 37.0, h / 9.0);
   vec4 sR = texture(tDetail, strata);
   // rock keeps the imagery's brightness (cliffs are often dark with scrub): tint + strata only
-  vec3 rockC = tLuma(col) * vec3(1.12, 1.0, 0.84) * (0.7 + 0.6 * sR.r) * (0.9 + 0.2 * sT.r);
-  col = mix(col, rockC, 0.6 * rockK);
+  vec3 rockC = tLuma(col) * vec3(1.1, 1.0, 0.86) * (0.8 + 0.4 * sR.r) * (0.92 + 0.16 * sT.r);
+  col = mix(col, rockC, 0.5 * rockK);
 
   // ---- bright beaches: low, dry, sandy-bright ground next to open water
-  float bright = smoothstep(0.10, 0.22, tLuma(img));
-  float beach = smoothstep(0.02, 0.22, shoreBlur) * land * (1.0 - built) * (1.0 - tree) * smoothstep(7.0, 1.5, h) * bright
-              * smoothstep(0.12, 0.04, slope);
+  float bright = smoothstep(0.10, 0.22, imgL);
+  float beach = smoothstep(0.02, 0.22, shoreBlur) * land * (1.0 - built) * (1.0 - tree) * tBelow(1.5, 7.0, h) * bright
+              * tBelow(0.04, 0.12, slope);
   vec3 sand = vec3(0.46, 0.40, 0.29) * (0.92 + 0.16 * sG.r);
   col = mix(col, max(col, sand), beach * 0.75);
 
@@ -350,16 +440,16 @@ void terrainSurface() {
   vec3 bedShallow = vec3(0.16, 0.14, 0.10);
   vec3 bedDeep = vec3(0.012, 0.03, 0.035);
   vec3 bed = mix(bedShallow, bedDeep, smoothstep(0.5, 14.0, depth)) * (0.8 + 0.4 * sM.r);
-  float under = clamp(water * 1.5 - 0.25, 0.0, 1.0) * smoothstep(0.6, -0.4, h);
+  float under = clamp(water * 1.5 - 0.25, 0.0, 1.0) * tBelow(-0.4, 0.6, h);
   col = mix(col, bed, under);
 
-  // ---- normal perturbation: crowns, shrubs and rock (world-space finite differences)
+  // partial white balance of the env's light (the imagery already holds the real daylight colour)
+  col *= mix(vec3(1.0), uWB, imgW * (1.0 - under));
+
+  // ---- normal perturbation: crowns, shrubs, grass tufts and rock (world-space slopes)
   vec3 nb = n;
-  if (dist < 4000.0 && treeK + rockK + gk > 0.01) {
-    vec2 dTx = dFdx(uvT);
-    vec2 dTy = dFdy(uvT);
-    vec4 tx = textureGrad(tDetail, uvT + vec2(1.0 / 256.0, 0.0), dTx, dTy);
-    vec4 tz = textureGrad(tDetail, uvT + vec2(0.0, 1.0 / 256.0), dTx, dTy);
+  vec2 gsum = crownSlope + grassSlope;
+  if (dist < 4000.0 && rockK + gk > 0.01) {
     vec2 dSx = dFdx(uvS);
     vec2 dSy = dFdy(uvS);
     float s0 = sS.g;
@@ -368,13 +458,22 @@ void terrainSurface() {
     // slopes per metre: texel = 230/256 m (T) and 41/256 m (S)
     float srx = textureGrad(tDetail, uvS + vec2(1.0 / 256.0, 0.0), dSx, dSy).r;
     float srz = textureGrad(tDetail, uvS + vec2(0.0, 1.0 / 256.0), dSx, dSy).r;
-    vec2 g = vec2(tx.g - crown, tz.g - crown) * (256.0 / 230.0) * 3.5 * treeK
-           + vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 9.0 * rockK
-           + vec2(sx - s0, sz - s0) * (256.0 / 41.0) * 0.45 * gk * shrubDensity * nearS
+    vec2 dTx = dFdx(uvT);
+    vec2 dTy = dFdy(uvT);
+    vec4 tx = textureGrad(tDetail, uvT + vec2(1.0 / 256.0, 0.0), dTx, dTy);
+    vec4 tz = textureGrad(tDetail, uvT + vec2(0.0, 1.0 / 256.0), dTx, dTy);
+    gsum += (vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 9.0 * rockK
+           + vec2(sx - s0, sz - s0) * (256.0 / 41.0) * 0.4 * gk * shrubDensity * nearS
            + vec2(srx - sS.r, srz - sS.r) * (256.0 / 41.0) * 1.6 * gk * nearS
-           + vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 4.0 * gk;
-    nb = normalize(n - vec3(g.x, 0.0, g.y) * (1.0 - smoothstep(1500.0, 4000.0, dist)));
+           + vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 4.0 * gk) * (1.0 - smoothstep(1500.0, 4000.0, dist));
   }
+  // masking: seen obliquely, micro-slopes facing AWAY from the viewer (rising toward the camera) lie
+  // behind crown tops / tufts and are hidden — without this each bump gets a dark far-side outline
+  vec2 toCam = cameraPosition.xz - p;
+  vec2 vh = toCam / max(length(toCam), 1e-3);
+  float viewUp2 = clamp((cameraPosition.y - h) / max(dist, 1.0), 0.0, 1.0);
+  gsum -= vh * max(dot(gsum, vh), 0.0) * (1.0 - smoothstep(0.25, 0.85, viewUp2));
+  nb = normalize(n - vec3(gsum.x, 0.0, gsum.y));
 
   // ---- night: imagery darkened, faint warm glow over the built-up areas (city lights come from the city)
   col *= mix(1.0, 0.5, uNight);
@@ -384,6 +483,7 @@ void terrainSurface() {
 
   tRough = mix(0.96, 0.86, built);
   tRough = mix(tRough, 0.55, under);
+  tSpec = mix(0.25, 1.0, under);
   tAlbedo = clamp(col, 0.0, 1.0);
   tNormalW = nb;
 

@@ -52,7 +52,7 @@ describe('boat traffic', () => {
     const o = {};
     let checked = 0;
     for (const b of traffic.boats) {
-      const period = b.route.period ?? (b.route.track ? b.route.track.length / b.route.speed : 600);
+      const period = b.route.period;
       const step = Math.max(1, period / 4000);
       for (let T = 0; T < period; T += step) {
         traffic.sample(b, T, o);
@@ -119,7 +119,7 @@ describe('boat traffic', () => {
   }, 60000);
 
   it('no two hulls ever overlap (periodic schedule, one hyper-period scanned)', () => {
-    for (const b of traffic.boats) if (b.route.period) expect(HYPER % b.route.period, b.id).toBeLessThan(1e-6 * HYPER + 1e-6 + (HYPER % b.route.period > b.route.period - 1e-6 ? b.route.period : 0));
+    for (const b of traffic.boats) if (b.route.legs) expect(HYPER % b.route.period, b.id).toBeLessThan(1e-6 * HYPER + 1e-6 + (HYPER % b.route.period > b.route.period - 1e-6 ? b.route.period : 0));
     const conflicts = scanConflicts(routesData, { step: 1.5, pad: 2 });
     expect(conflicts.map((c) => `${c.a}×${c.b}@${c.t}`)).toEqual([]);
   }, 60000);

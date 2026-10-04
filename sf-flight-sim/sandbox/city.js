@@ -1,6 +1,6 @@
 // City sandbox: real env/terrain/airports systems when available (stand-ins otherwise) + the city.
 //   /sandbox/city.html?preset=downtown&manual=1          presets: downtown, downtown-night, ggpark,
-//   street, overview-night, sfo, mission, golden-gate      extra: &mock=1 (synthetic data), &time=21,
+//   street, overview-night, sfo, mission, golden-gate, piers, piers-low, sfo-low …   extra: &mock=1 (synthetic data), &time=21,
 //   &quality=low|medium|high, &landmarks=1, &env=0, &terrain=0, &airports=0, &trees=0, &cam=x,y,z&look=x,y,z
 //
 // When the terrain system is not ready (placeholder) the sandbox decodes the REAL terrain.bin with
@@ -30,6 +30,11 @@ const PRESETS = {
   'bay-high-night': { cam: [37.700, -122.320, 3000], look: [37.775, -122.430, 0], time: 22, fov: 70 },
   suburb: { cam: [37.7000, -122.4650, 260], look: [37.6890, -122.4790, 40], time: 15 },
   'mission-night': { cam: [37.7552, -122.4196, 240], look: [37.7605, -122.4268, 25], time: 22 },
+  // Embarcadero piers from the Bay (pier sheds stand on their decks, not on the seabed)
+  piers: { cam: [37.7975, -122.3870, 110], look: [37.8050, -122.4010, 0], time: 15 },
+  'piers-low': { cam: [37.8000, -122.3925, 18], look: [37.8040, -122.3995, 8], time: 15 },
+  // SFO runway clearance (no trees along the runways)
+  'sfo-low': { cam: [37.6040, -122.3700, 160], look: [37.6150, -122.3830, 0], time: 14 },
 };
 const presetName = params.get('preset') ?? 'downtown';
 const preset = PRESETS[presetName] ?? PRESETS.downtown;

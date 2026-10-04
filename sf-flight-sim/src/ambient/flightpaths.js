@@ -1,8 +1,9 @@
 // Kinematic flight-path templates for AI aircraft (pure math, no three.js — unit tested in Node).
 //
 // A template is a dense trajectory sampled every DT seconds: position (wheel/skid contact point,
-// world meters), attitude (deg), gear/flaps (0..1), speed, light flags and a phase code. The
-// runtime evaluates templates at (ambient clock − movement start) with zero allocations.
+// world meters), attitude (deg), gear/flaps (0..1), speed, light flags, a phase code and the ground
+// height under the aircraft (for blob shadows — no terrain query at run time). The runtime
+// evaluates templates at (ambient clock − movement start) with zero allocations.
 //
 // Procedures: ILS arrivals (intercept turn → 3° glide slope → flare → rollout → high-speed exit →
 // taxi → fade), departures (taxi onto the runway → line up → take-off roll → rotate → climb →
@@ -11,9 +12,9 @@ import { KT, NM, FT, dirFromHeading } from '../core/geo.js';
 import { runwayPoint } from './airfield.js';
 
 export const DT = 0.5; // template sample interval, s
-export const STRIDE = 12;
+export const STRIDE = 13;
 /** Field offsets inside a template sample. */
-export const F = Object.freeze({ X: 0, Y: 1, Z: 2, HDG: 3, PITCH: 4, ROLL: 5, GEAR: 6, FLAPS: 7, SPEED: 8, FLAGS: 9, PHASE: 10, VS: 11 });
+export const F = Object.freeze({ X: 0, Y: 1, Z: 2, HDG: 3, PITCH: 4, ROLL: 5, GEAR: 6, FLAPS: 7, SPEED: 8, FLAGS: 9, PHASE: 10, VS: 11, GY: 12 });
 export const FLAG = Object.freeze({ LANDING: 1, GROUND: 2, STROBE: 4, TAXI: 8 });
 export const PHASES = Object.freeze(['approach', 'final', 'landing', 'rollout', 'taxi', 'lineup', 'takeoff', 'climb', 'departure', 'goaround', 'tour', 'hold']);
 const P = Object.fromEntries(PHASES.map((p, i) => [p, i]));
@@ -25,9 +26,9 @@ const R2D = 180 / Math.PI;
 
 /** Performance numbers per AI aircraft type (speeds in m/s). */
 export const PERF = Object.freeze({
-  airliner: { vEntry: 200 * KT, vMid: 170 * KT, vApp: 140 * KT, vTd: 134 * KT, vR: 145 * KT, vLof: 152 * KT, accel: 2.1, climbDeg: 8.5, aoaLand: 4.5, aoaClean: 2.5, tdDist: 420, liftPitch: 9, cruiseAlt: 3600, gearH: 0 },
-  heavy: { vEntry: 210 * KT, vMid: 180 * KT, vApp: 150 * KT, vTd: 145 * KT, vR: 155 * KT, vLof: 162 * KT, accel: 1.7, climbDeg: 7, aoaLand: 4, aoaClean: 2.5, tdDist: 480, liftPitch: 8.5, cruiseAlt: 3600, gearH: 0 },
-  regional: { vEntry: 190 * KT, vMid: 160 * KT, vApp: 132 * KT, vTd: 126 * KT, vR: 135 * KT, vLof: 142 * KT, accel: 2.3, climbDeg: 9, aoaLand: 4.5, aoaClean: 2.5, tdDist: 380, liftPitch: 9.5, cruiseAlt: 3300, gearH: 0 },
+  airliner: { vEntry: 200 * KT, vMid: 170 * KT, vApp: 140 * KT, vTd: 134 * KT, vR: 145 * KT, vLof: 152 * KT, accel: 2.1, climbDeg: 8.5, aoaLand: 4.5, aoaClean: 2.5, tdDist: 400, liftPitch: 9, cruiseAlt: 3600, gearH: 0 },
+  heavy: { vEntry: 210 * KT, vMid: 180 * KT, vApp: 148 * KT, vTd: 142 * KT, vR: 155 * KT, vLof: 162 * KT, accel: 1.7, climbDeg: 7, aoaLand: 4, aoaClean: 2.5, tdDist: 420, liftPitch: 8.5, cruiseAlt: 3600, gearH: 0 },
+  regional: { vEntry: 190 * KT, vMid: 160 * KT, vApp: 132 * KT, vTd: 126 * KT, vR: 135 * KT, vLof: 142 * KT, accel: 2.3, climbDeg: 9, aoaLand: 4.5, aoaClean: 2.5, tdDist: 360, liftPitch: 9.5, cruiseAlt: 3300, gearH: 0 },
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -149,7 +150,9 @@ class PathCursor {
  */
 function makeTemplate(kind, rows, marks, loop = false) {
   const count = rows.length / STRIDE;
-  return { kind, data: Float32Array.from(rows), count, duration: (count - 1) * DT, loop, marks };
+  // every template kind has the same fields in the same order: one hidden class, so the per-frame
+  // sampler's loads stay monomorphic (polymorphic / megamorphic loads box float fields)
+  return { kind, data: Float32Array.from(rows), count, duration: (count - 1) * DT, loop, marks, runway: '', sThr: 0.5, sLine: 0.5, length: 0.5 };
 }
 
 function wrap180(a) {
@@ -246,7 +249,11 @@ export function arrivalHeight(d, { gs = 3, tch = 15, joinDist = 12 * NM, flareH 
  * @param {number} [opt.entryLen=7000]  straight entry leg before the intercept turn, m
  * @param {number} [opt.exitAt]         rollout distance from the landing threshold to the exit turn, m
  * @param {number} [opt.exitSide=1]     +1 right, −1 left
- * @param {(x:number,z:number)=>number} [opt.groundY] pavement height sampler
+ * @param {number} [opt.exitTurn=30]    exit turn angle, deg (30 = high-speed exit, 90 = right-angle taxiway)
+ * @param {number} [opt.exitRadius=180] exit turn radius, m
+ * @param {number} [opt.exitStraight=160] straight taxi after the exit turn (then the template ends), m
+ * @param {number} [opt.exitSpeed=14]   speed through the exit turn, m/s
+ * @param {(x:number,z:number)=>number} [opt.groundY] pavement / terrain height sampler
  */
 export function buildArrival(rw, perf, opt = {}) {
   const joinDist = (opt.joinNm ?? 12) * NM;
@@ -254,6 +261,10 @@ export function buildArrival(rw, perf, opt = {}) {
   const entryLen = opt.entryLen ?? 7000;
   const exitAt = opt.exitAt ?? 1500;
   const exitSide = opt.exitSide ?? 1;
+  const exitTurn = opt.exitTurn ?? 30;
+  const exitRadius = opt.exitRadius ?? 180;
+  const exitStraight = opt.exitStraight ?? 160;
+  const vExit = opt.exitSpeed ?? 14;
   const radius = (perf.vEntry * perf.vEntry) / (G * Math.tan(22 * D2R));
   const lt = runwayPoint(rw, rw.displaced);
   // approach built backwards from the landing threshold, then reversed
@@ -266,8 +277,8 @@ export function buildArrival(rw, perf, opt = {}) {
   const sThr = path.length;
   const roll = new LatPath(lt.x, lt.z, rw.hdg, 8)
     .straight(exitAt)
-    .turn(exitSide * 30, 180)
-    .straight(160);
+    .turn(exitSide * exitTurn, exitRadius)
+    .straight(exitStraight);
   path.step = 8;
   path.append(roll);
   const L = path.length;
@@ -275,6 +286,11 @@ export function buildArrival(rw, perf, opt = {}) {
   const hOpt = { gs: rw.gs, tch: rw.tch, joinDist, tdDist: perf.tdDist };
   const sTd = sThr + perf.tdDist;
   const sExit = sThr + exitAt;
+  const sTurnEnd = sExit + exitRadius * exitTurn * D2R;
+  // braking: the deceleration this rollout needs to reach the exit at vExit (+10 % for the lag),
+  // between normal autobrake (1.6 m/s²) and max autobrake + reversers (3.6 m/s²)
+  const need = (perf.vTd * perf.vTd - vExit * vExit) / (2 * Math.max(200, exitAt - perf.tdDist - 40));
+  const brake = Math.min(3.6, Math.max(1.6, need * 1.1));
   const speedTable = [
     [99e3, perf.vEntry],
     [joinDist - 1.5 * NM, perf.vEntry],
@@ -301,7 +317,7 @@ export function buildArrival(rw, perf, opt = {}) {
   let tdTime = -1;
   let pitchAtTd = 0;
   let nextSample = 0;
-  const marks = { threshold: 0, touchdown: 0, exit: 0, goAround: [0, 0] };
+  const marks = { threshold: 0, touchdown: 0, exit: 0, goAround: [0, 0], brake };
   const h = 0.05;
   let prevH = arrivalHeight(sThr, hOpt);
   for (let guard = 0; guard < 400000; guard++) {
@@ -309,12 +325,11 @@ export function buildArrival(rw, perf, opt = {}) {
     const onGround = s >= sTd;
     let vt;
     if (!onGround) vt = lerpTable(speedTable, d);
-    else if (s < sExit - 10) vt = 14;
-    else if (s < sExit + 120) vt = 12;
-    else vt = 7;
-    const dec = onGround ? 2.4 : 0.55;
-    // brake so the exit is taken at taxi-exit speed
-    if (onGround && s < sExit) vt = Math.min(Math.max(vt, Math.sqrt(Math.max(0, 14 * 14 + 2 * dec * 0.8 * (sExit - s)))), v);
+    else if (s < sTurnEnd) vt = vExit;
+    else vt = Math.min(vExit, 7);
+    const dec = onGround ? brake * 1.25 : 0.55;
+    // brake along a constant-deceleration curve so the exit is taken at vExit
+    if (onGround && s < sExit) vt = Math.min(Math.sqrt(vExit * vExit + 2 * brake * (sExit - s)), v);
     const a = Math.max(-dec, Math.min(0.8, (vt - v) / 1.5));
     if (t >= nextSample - 1e-9) {
       cur.at(s, pt);
@@ -349,7 +364,7 @@ export function buildArrival(rw, perf, opt = {}) {
       if (marks.goAround[0] === 0 && d <= 2 * NM) marks.goAround[0] = t;
       if (marks.goAround[1] === 0 && d <= 0.35 * NM) marks.goAround[1] = t;
       if (marks.exit === 0 && s >= sExit) marks.exit = t;
-      rows.push(pt.x, y, pt.z, pt.hdg, pitch, 0, gear, flaps, v, flags, phase, 0);
+      rows.push(pt.x, y, pt.z, pt.hdg, pitch, 0, gear, flaps, v, flags, phase, 0, 0);
       nextSample += DT;
     }
     if (s >= L) break;
@@ -357,7 +372,7 @@ export function buildArrival(rw, perf, opt = {}) {
     s = Math.min(L, s + v * h);
     t += h;
   }
-  finishRows(rows);
+  finishRows(rows, opt.groundY);
   computeBank(rows);
   const tpl = makeTemplate('arrival', rows, marks);
   tpl.runway = rw.key;
@@ -365,7 +380,7 @@ export function buildArrival(rw, perf, opt = {}) {
   return tpl;
 }
 
-function finishRows(rows) {
+function finishRows(rows, groundY) {
   const n = rows.length / STRIDE;
   for (let i = 0; i < n; i++) {
     const a = Math.max(0, i - 1);
@@ -373,13 +388,24 @@ function finishRows(rows) {
     rows[i * STRIDE + F.VS] = (rows[b * STRIDE + F.Y] - rows[a * STRIDE + F.Y]) / (((b - a) || 1) * DT);
   }
   smoothField(rows, F.PITCH, 2);
+  fillGround(rows, groundY);
+}
+
+/** Ground height under every sample (blob shadows): the wheels' height on the ground, else sampled. */
+function fillGround(rows, groundY, from = 0) {
+  const n = rows.length / STRIDE;
+  for (let i = from; i < n; i++) {
+    const o = i * STRIDE;
+    if (rows[o + F.FLAGS] & FLAG.GROUND) rows[o + F.GY] = rows[o + F.Y];
+    else rows[o + F.GY] = groundY && rows[o + F.Y] < 2000 ? Math.max(0, groundY(rows[o + F.X], rows[o + F.Z])) : 0;
+  }
 }
 
 /**
  * Go-around branch of an arrival: identical up to `branchT`, then climbs straight ahead, cleans up,
  * turns away (`turnDeg`) and fades.
  */
-export function buildGoAround(arr, perf, branchT, { turnDeg = 40 } = {}) {
+export function buildGoAround(arr, perf, branchT, { turnDeg = 40, groundY = null } = {}) {
   const ib = Math.min(arr.count - 1, Math.round(branchT / DT));
   const rows = Array.from(arr.data.subarray(0, (ib + 1) * STRIDE));
   const o = ib * STRIDE;
@@ -421,10 +447,11 @@ export function buildGoAround(arr, perf, branchT, { turnDeg = 40 } = {}) {
       flaps += Math.max(-DT * 0.06, Math.min(0, (climbH > 300 ? 0.15 : 0.5) - flaps));
       const pT = gamma + perf.aoaClean + (perf.aoaLand - perf.aoaClean) * flaps;
       pitch += Math.max(-2 * DT, Math.min(2.5 * DT, pT - pitch));
-      rows.push(x, y, z, hdg, pitch, 0, gear, flaps, v, FLAG.LANDING | FLAG.STROBE, P.goaround, v * Math.sin(gamma * D2R));
+      rows.push(x, y, z, hdg, pitch, 0, gear, flaps, v, FLAG.LANDING | FLAG.STROBE, P.goaround, v * Math.sin(gamma * D2R), 0);
       if (t > 150) break;
     }
   }
+  fillGround(rows, groundY, ib + 1);
   computeBank(rows);
   const tpl = makeTemplate('goaround', rows, { ...arr.marks, branch: ib * DT });
   tpl.runway = arr.runway;
@@ -450,7 +477,8 @@ export function buildDeparture(rw, perf, opt = {}) {
   const hold = opt.hold ?? 14;
   const lineupAt = 40;
   const R = 45;
-  const L0 = 50;
+  const L0 = 70;
+  const HOLD_LINE = 82; // hold-short line: wingtips of a heavy stay clear of the runway strip
   const hp = runwayPoint(rw, lineupAt - R, side * (R + L0));
   const path = new LatPath(hp.x, hp.z, (rw.hdg - side * 90 + 360) % 360, 4)
     .straight(L0)
@@ -468,7 +496,8 @@ export function buildDeparture(rw, perf, opt = {}) {
   const cur = new PathCursor(path);
   const pt = {};
   const rows = [];
-  const marks = { lineup: 0, roll: 0, liftoff: 0 };
+  const marks = { holdShort: 0, lineup: 0, roll: 0, liftoff: 0 };
+  const sHoldShort = R + L0 - HOLD_LINE;
   const h = 0.05;
   let s = 0;
   let v = 6;
@@ -520,6 +549,7 @@ export function buildDeparture(rw, perf, opt = {}) {
     if (t >= next - 1e-9) {
       next += DT;
       cur.at(s, pt);
+      if (marks.holdShort === 0 && s >= sHoldShort) marks.holdShort = t;
       if (airborne && t - liftT > 4) gear = Math.max(0, gear - DT / 7);
       if (airborne && hgt > 250) flaps = Math.max(0, flaps - DT * 0.025);
       let p = pitch;
@@ -540,7 +570,7 @@ export function buildDeparture(rw, perf, opt = {}) {
         flags = FLAG.STROBE | (hgt < 3000 ? FLAG.LANDING : 0);
         phase = hgt < 900 ? P.climb : P.departure;
       }
-      rows.push(pt.x, y, pt.z, pt.hdg, p, 0, gear, flaps, v, flags, phase, airborne ? v * Math.sin(gamma * D2R) : 0);
+      rows.push(pt.x, y, pt.z, pt.hdg, p, 0, gear, flaps, v, flags, phase, airborne ? v * Math.sin(gamma * D2R) : 0, 0);
       // stop once far away
       if (airborne && Math.hypot(pt.x - x0, pt.z - z0) > 26000) break;
     }
@@ -548,7 +578,7 @@ export function buildDeparture(rw, perf, opt = {}) {
     s = Math.min(L, s + v * Math.cos(gamma * D2R) * h);
     t += h;
   }
-  finishRows(rows);
+  finishRows(rows, opt.groundY);
   computeBank(rows);
   const tpl = makeTemplate('departure', rows, marks);
   tpl.runway = rw.key;
@@ -605,7 +635,7 @@ export function buildLoop(points, { speed = 50, aoa = 2, maxBank = 30, step = 15
     const z = zs[j] + (zs[j + 1] - zs[j]) * f;
     const y = ys[j] + (ys[j + 1] - ys[j]) * f;
     const hdg = headingOf(xs[j + 1] - xs[j], zs[j + 1] - zs[j]);
-    rows.push(x, y, z, hdg, 0, 0, 0, 0, speed, FLAG.STROBE, P.tour, 0);
+    rows.push(x, y, z, hdg, 0, 0, 0, 0, speed, FLAG.STROBE, P.tour, 0, 0);
   }
   // pitch from climb gradient, bank from heading rate (wrap-aware for the closed loop)
   const m = rows.length / STRIDE;
@@ -630,11 +660,20 @@ export function buildLoop(points, { speed = 50, aoa = 2, maxBank = 30, step = 15
 
 /**
  * Samples a template at time t (s). Writes into `out`:
- * x, y, z, hdg, pitch, roll, gear, flaps, speed, flags, phase, vs.
+ * x, y, z, hdg, pitch, roll, gear, flaps, speed, flags, phase, vs, gy (ground height below), t.
  */
 export function sampleTemplate(tpl, t, out) {
+  out.t = t;
+  return sampleTemplateAt(tpl, out);
+}
+
+/**
+ * Allocation-free hot path: like sampleTemplate, but reads the time from `out.t` (a float passed
+ * as an argument to a function that is not inlined is boxed into a fresh heap number).
+ */
+export function sampleTemplateAt(tpl, out) {
   const d = tpl.data;
-  let u = t / DT;
+  let u = out.t / DT;
   if (tpl.loop) {
     const n = tpl.count - 1;
     u %= n;
@@ -662,5 +701,6 @@ export function sampleTemplate(tpl, t, out) {
   out.flags = d[(f < 0.5 ? a : b) + 9];
   out.phase = d[(f < 0.5 ? a : b) + 10];
   out.vs = d[a + 11] + (d[b + 11] - d[a + 11]) * f;
+  out.gy = d[a + 12] + (d[b + 12] - d[a + 12]) * f;
   return out;
 }

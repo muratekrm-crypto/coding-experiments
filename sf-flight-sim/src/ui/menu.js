@@ -108,10 +108,33 @@ export function createMenu(ui) {
     return h('div', { class: 'sfui-tabs', role: 'tablist', 'aria-label': t('menu.dialog') }, btns);
   }
 
+  /**
+   * Radiogroup keyboard model (WAI-ARIA): only the checked item is in the Tab order; arrow keys move
+   * the selection to the previous / next item and keep the focus on it.
+   */
+  function radioKeys(btn, ids, index, pick) {
+    btn.tabIndex = btn.getAttribute('aria-checked') === 'true' ? 0 : -1;
+    btn.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = ids[(index + d + ids.length) % ids.length];
+      pick(id);
+      el?.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();
+    });
+  }
+
   // ---------------------------------------------------------------- flight tab
   function aircraftCards() {
     const units = settings.units;
-    const cards = aircraftList().map((a) => {
+    const list = aircraftList();
+    const ids = list.map((a) => a.id);
+    const pickAircraft = (id) => {
+      pending.aircraftId = id;
+      render();
+    };
+    const cards = list.map((a, i) => {
       const vr = a.vSpeeds?.vr;
       const kind = t(`ac.engine.${a.engine === 'jet' ? 'jet' : 'piston'}`);
       const card = h(
@@ -129,10 +152,8 @@ export function createMenu(ui) {
         ),
         h('span', { class: 'desc' }, loc(a.description) || ''),
       );
-      card.addEventListener('click', () => {
-        pending.aircraftId = a.id;
-        render();
-      });
+      card.addEventListener('click', () => pickAircraft(a.id));
+      radioKeys(card, ids, i, pickAircraft);
       return card;
     });
     return h('div', { class: 'sfui-aircraft', role: 'radiogroup', 'aria-label': t('menu.aircraft') }, cards);
@@ -141,18 +162,21 @@ export function createMenu(ui) {
   function spawnPicker() {
     const list = spawnList();
     const sel = list.find((s) => s.id === pending.spawnId) ?? list[0];
-    const items = list.map((s) => {
+    const ids = list.map((s) => s.id);
+    const pickSpawn = (id) => {
+      pending.spawnId = id;
+      render();
+    };
+    const items = list.map((s, i) => {
       const b = h(
         'button',
-        { type: 'button', class: 'sfui-spawn', role: 'radio', 'aria-checked': String(sel?.id === s.id), title: loc(s.description) },
+        { type: 'button', class: 'sfui-spawn', role: 'radio', 'aria-checked': String(sel?.id === s.id), title: loc(s.description), 'data-id': s.id },
         h('span', { class: 'ico', html: spawnIcon(s) }),
         h('span', { class: 'nm' }, loc(s.name) || s.id),
         h('span', { class: `sfui-chip ${s.onGround ? 'gnd' : 'air'}` }, t(s.onGround ? 'menu.onGround' : 'menu.inAir')),
       );
-      b.addEventListener('click', () => {
-        pending.spawnId = s.id;
-        render();
-      });
+      b.addEventListener('click', () => pickSpawn(s.id));
+      radioKeys(b, ids, i, pickSpawn);
       b.addEventListener('dblclick', () => {
         pending.spawnId = s.id;
         ui.fly({ ...pending });
@@ -332,13 +356,21 @@ export function createMenu(ui) {
     const body = h('div', { class: 'sfui-menu-body', id: 'sfui-menu-body', role: 'tabpanel', 'aria-labelledby': `sfui-tab-${tab}` }, tab === 'flight' ? flightTab() : tab === 'missions' ? missionsTab() : buildSettings(ui));
     const prevBody = el.querySelector('.sfui-menu-body');
     const scroll = prevBody?.scrollTop ?? 0;
+    // short desktop windows: FLY lives in the footer row, which is always visible (CSS picks one)
+    let footFly = null;
+    if (tab === 'flight') {
+      footFly = h('button', { type: 'button', class: 'sfui-btn primary sfui-fly sfui-fly-foot', html: ICON.play });
+      footFly.append(t('menu.fly'));
+      if (!ui.touch) footFly.append(h('kbd', null, 'Enter'));
+      footFly.addEventListener('click', () => ui.fly({ ...pending }));
+    }
     const card = h(
       'div',
       { class: 'sfui-card sfui-menu', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sfui-menu-title' },
       header(),
       tabs(),
       body,
-      h('footer', { class: 'sfui-menu-foot' }, h('span', { class: 'credits' }, CREDITS), h('span', { class: 'ver' }, 'SF Flight Sim v3')),
+      h('footer', { class: 'sfui-menu-foot' }, h('span', { class: 'credits' }, CREDITS), h('span', { class: 'ver' }, 'SF Flight Sim v3'), footFly),
     );
     if (el.firstChild) card.style.animation = 'none';
     // phones: a fixed FLY bar outside the card (the card's backdrop-filter traps fixed children)
@@ -378,8 +410,8 @@ export function createMenu(ui) {
         ui.layers.overlay.append(el);
       }
       render();
-      // focus the FLY button so Enter / Space starts immediately
-      requestAnimationFrame(() => el?.querySelector('.sfui-fly')?.focus({ preventScroll: true }));
+      // focus the visible FLY button so Enter / Space starts immediately
+      requestAnimationFrame(() => [...(el?.querySelectorAll('.sfui-fly') ?? [])].find((b) => b.offsetParent !== null)?.focus({ preventScroll: true }));
     },
     close() {
       el?.remove();

@@ -108,6 +108,8 @@ export function createClouds(ctx, shared) {
   const material = new THREE.ShaderMaterial({
     name: 'env-clouds',
     uniforms,
+    // the puffs must not be darkened by the shadow map of their own layer
+    defines: { ENV_FOG_NO_CLOUD_SHADOW: '' },
     fog: true,
     transparent: true,
     depthWrite: false,
@@ -233,11 +235,16 @@ export function createClouds(ctx, shared) {
         #endif
       }`,
   });
-  // cloud-shadow coverage map (air-mass coordinates): R = coverage of the visible puffs, G unused (0)
+  // Cloud-shadow map (air-mass coordinates), rasterized ONCE per puff generation for every generated
+  // puff: R = shadow coverage with all of them present, G = the lowest cloud rank covering the texel.
+  // The shader thresholds G by the live coverage exactly like the puffs fade in (vis ramp), so a
+  // coverage change needs no re-rasterization. The rasterization itself is time-sliced over a few
+  // frames (back buffers; the previous map stays bound until the new one is complete).
   const SH = 512;
   const shadowData = new Uint8Array(SH * SH * 2);
   const shadowAcc = new Float32Array(SH * SH);
   const shadowBlur = new Float32Array(SH * SH);
+  const shadowRank = new Uint8Array(SH * SH);
   const shadowTexture = new THREE.DataTexture(shadowData, SH, SH, THREE.RGFormat, THREE.UnsignedByteType);
   shadowTexture.minFilter = shadowTexture.magFilter = THREE.LinearFilter;
   shadowTexture.wrapS = shadowTexture.wrapT = THREE.ClampToEdgeWrapping;
@@ -245,69 +252,123 @@ export function createClouds(ctx, shared) {
   shadowTexture.colorSpace = THREE.NoColorSpace;
   shadowTexture.name = 'env-cloud-shadows';
   const shadowRect = new THREE.Vector4(0, 0, 0, 0);
-  let shadowCoverage = -1;
+  /** Rasterization job: a snapshot of the puffs (x, z, radius, rank) + progress. */
+  const job = { active: false, phase: 0, i: 0, n: 0, x0: 0, z0: 0, size: 1, puffs: new Float32Array(MAX_PUFFS * 4) };
+  /** Max main-thread time (ms) the shadow rasterization may take per frame (manual mode: unlimited). */
+  const JOB_BUDGET_MS = ctx.manual ? Infinity : 1.5;
 
-  function rasterizeShadows(ax, az, radius) {
-    shadowAcc.fill(0);
-    const size = radius * 2;
-    const x0 = ax - radius;
-    const z0 = az - radius;
-    const px = size / SH;
+  function startShadowJob(ax, az, radius) {
+    job.active = true;
+    job.phase = 0;
+    job.i = 0;
+    job.size = radius * 2;
+    job.x0 = ax - radius;
+    job.z0 = az - radius;
     const P = src.pos;
     const D = src.data;
-    shadowCoverage = coverage;
+    const J = job.puffs;
     for (let i = 0; i < count; i++) {
-      // weight by the puff's visibility at the current coverage (re-rasterized as coverage changes)
-      const vis = Math.min(1, Math.max(0, (coverage - D[4 * i + 3]) / 0.06));
-      if (vis <= 0) continue;
-      const r = D[4 * i] * 0.85 * (0.55 + 0.45 * vis);
-      const cx = (P[3 * i] - x0) / px;
-      const cz = (P[3 * i + 2] - z0) / px;
-      const rp = r / px;
-      const i0 = Math.max(0, Math.floor(cx - rp));
-      const i1 = Math.min(SH - 1, Math.ceil(cx + rp));
-      const j0 = Math.max(0, Math.floor(cz - rp));
-      const j1 = Math.min(SH - 1, Math.ceil(cz + rp));
+      J[4 * i] = P[3 * i];
+      J[4 * i + 1] = P[3 * i + 2];
+      J[4 * i + 2] = D[4 * i];
+      J[4 * i + 3] = D[4 * i + 3];
+    }
+    job.n = count;
+    shadowAcc.fill(0);
+    shadowRank.fill(255);
+  }
+
+  /** Splats puffs [job.i, end) into shadowAcc (optical-depth-like) and shadowRank (min rank). */
+  function splat(end) {
+    const px = job.size / SH;
+    const J = job.puffs;
+    for (; job.i < end; job.i++) {
+      const i = job.i;
+      const rp = (J[4 * i + 2] * 0.85) / px;
+      const rank = Math.round(Math.min(1, Math.max(0, J[4 * i + 3])) * 255);
+      const cx = (J[4 * i] - job.x0) / px;
+      const cz = (J[4 * i + 1] - job.z0) / px;
+      // the rank footprint covers the blur halo too (5-tap blur = 2 texels per pass)
+      const rg = rp * 1.25 + 2.5;
+      const i0 = Math.max(0, Math.floor(cx - rg));
+      const i1 = Math.min(SH - 1, Math.ceil(cx + rg));
+      const j0 = Math.max(0, Math.floor(cz - rg));
+      const j1 = Math.min(SH - 1, Math.ceil(cz + rg));
+      const inv = 1 / rp;
+      const rg2 = rg * rg;
       for (let j = j0; j <= j1; j++) {
+        const dz = j + 0.5 - cz;
         for (let k = i0; k <= i1; k++) {
-          const dx = (k + 0.5 - cx) / rp;
-          const dz = (j + 0.5 - cz) / rp;
-          const q = 1 - (dx * dx + dz * dz);
-          if (q <= 0) continue;
+          const dx = k + 0.5 - cx;
+          const d2 = dx * dx + dz * dz;
+          if (d2 > rg2) continue;
           const idx = j * SH + k;
-          shadowAcc[idx] += q * q * 0.9 * vis;
+          if (rank < shadowRank[idx]) shadowRank[idx] = rank;
+          const q = 1 - d2 * inv * inv;
+          if (q > 0) shadowAcc[idx] += q * q * 0.9;
         }
       }
     }
-    // soften: separable 5-tap blur (~250 m) of the optical-depth-like accumulation
-    const tmp = shadowBlur;
-    for (let pass = 0; pass < 2; pass++) {
-      const from = pass === 0 ? shadowAcc : tmp;
-      const to = pass === 0 ? tmp : shadowAcc;
-      const step = pass === 0 ? 1 : SH;
-      for (let j = 0; j < SH; j++) {
-        for (let i = 0; i < SH; i++) {
-          const k = j * SH + i;
-          const c = pass === 0 ? i : j;
-          let acc = from[k] * 0.36;
-          acc += (c > 0 ? from[k - step] : from[k]) * 0.24 + (c < SH - 1 ? from[k + step] : from[k]) * 0.24;
-          acc += (c > 1 ? from[k - 2 * step] : from[k]) * 0.08 + (c < SH - 2 ? from[k + 2 * step] : from[k]) * 0.08;
-          to[k] = acc;
-        }
+  }
+
+  /** One separable 5-tap blur pass (~250 m) over rows [j0, j1): pass 0 horizontal acc->blur, 1 vertical blur->acc. */
+  function blurRows(pass, j0, j1) {
+    const from = pass === 0 ? shadowAcc : shadowBlur;
+    const to = pass === 0 ? shadowBlur : shadowAcc;
+    const step = pass === 0 ? 1 : SH;
+    for (let j = j0; j < j1; j++) {
+      for (let i = 0; i < SH; i++) {
+        const k = j * SH + i;
+        const c = pass === 0 ? i : j;
+        let acc = from[k] * 0.36;
+        acc += (c > 0 ? from[k - step] : from[k]) * 0.24 + (c < SH - 1 ? from[k + step] : from[k]) * 0.24;
+        acc += (c > 1 ? from[k - 2 * step] : from[k]) * 0.08 + (c < SH - 2 ? from[k + 2 * step] : from[k]) * 0.08;
+        to[k] = acc;
       }
     }
-    for (let k = 0; k < SH * SH; k++) {
-      shadowData[2 * k] = Math.round((1 - Math.exp(-shadowAcc[k] * 1.6)) * 255);
-      shadowData[2 * k + 1] = 0;
-    }
-    shadowTexture.needsUpdate = true;
-    shadowRect.set(x0, z0, 1 / size, 1 / size);
+  }
+
+  /** Advances the rasterization job within `budget` ms; uploads the finished map. */
+  function stepShadowJob(budget) {
+    if (!job.active) return;
+    const t0 = performance.now();
+    do {
+      if (job.phase === 0) {
+        splat(Math.min(job.n, job.i + 400));
+        if (job.i >= job.n) {
+          job.phase = 1;
+          job.i = 0;
+        }
+      } else if (job.phase === 1 || job.phase === 2) {
+        const j1 = Math.min(SH, job.i + 64);
+        blurRows(job.phase - 1, job.i, j1);
+        job.i = j1;
+        if (job.i >= SH) {
+          job.phase++;
+          job.i = 0;
+        }
+      } else if (job.phase === 3) {
+        const k1 = Math.min(SH * SH, job.i + SH * 64);
+        for (let k = job.i; k < k1; k++) {
+          shadowData[2 * k] = Math.round((1 - Math.exp(-shadowAcc[k] * 1.6)) * 255);
+          shadowData[2 * k + 1] = shadowRank[k];
+        }
+        job.i = k1;
+        if (job.i >= SH * SH) {
+          shadowTexture.needsUpdate = true;
+          shadowRect.set(job.x0, job.z0, 1 / job.size, 1 / job.size);
+          job.active = false;
+        }
+      }
+    } while (job.active && performance.now() - t0 < budget);
   }
 
   const mesh = new THREE.Mesh(geo, material);
   mesh.name = 'env-clouds';
   mesh.frustumCulled = false;
-  mesh.renderOrder = 10;
+  // transparent ordering: below the layer the clouds are behind every other transparent object
+  // (lights, glass, particles) -> drawn first; above it they cover the ground-level ones (see update)
+  mesh.renderOrder = -5;
   scene.add(mesh);
 
   // CPU copies (unsorted) + scratch for sorting
@@ -318,8 +379,9 @@ export function createClouds(ctx, shared) {
     shape: new Float32Array(MAX_PUFFS * 2),
   };
   let count = 0;
-  const order = new Uint32Array(MAX_PUFFS);
-  const dist = new Float32Array(MAX_PUFFS);
+  // back-to-front sort keys: (quantized far-ness) * 8192 + index, sorted NUMERICALLY by the native
+  // typed-array sort (no comparator callback: ~10x faster than sort((a, b) => ...))
+  const sortKeys = new Float64Array(MAX_PUFFS);
   const genAt = new THREE.Vector2(1e12, 1e12);
   let genRank = -1;
   let genRadius = 0;
@@ -340,7 +402,7 @@ export function createClouds(ctx, shared) {
     genRadius = radius;
     uniforms.uFar.value = radius;
     lastSort.set(1e12, 0, 0);
-    rasterizeShadows(ax, az, radius);
+    startShadowJob(ax, az, radius);
   }
 
   function sortAndUpload() {
@@ -352,11 +414,12 @@ export function createClouds(ctx, shared) {
       const dx = P[3 * i] - ox;
       const dy = P[3 * i + 1] - oy;
       const dz = P[3 * i + 2] - oz;
-      dist[i] = dx * dx + dy * dy + dz * dz;
-      order[i] = i;
+      // farthest first: key ascends as the distance (0.5 m steps, < 200 km) falls
+      const q = Math.min(400000, Math.floor(Math.sqrt(dx * dx + dy * dy + dz * dz) * 2));
+      sortKeys[i] = (400000 - q) * 8192 + i;
     }
-    const ord = order.subarray(0, count);
-    ord.sort((a, b) => dist[b] - dist[a]);
+    const keys = sortKeys.subarray(0, count);
+    keys.sort();
     const dp = iPos.array;
     const dd = iData.array;
     const dc = iCloud.array;
@@ -365,7 +428,7 @@ export function createClouds(ctx, shared) {
     const C = src.cloud;
     const S = src.shape;
     for (let k = 0; k < count; k++) {
-      const i = ord[k];
+      const i = keys[k] % 8192;
       dp[3 * k] = P[3 * i];
       dp[3 * k + 1] = P[3 * i + 1];
       dp[3 * k + 2] = P[3 * i + 2];
@@ -439,7 +502,8 @@ export function createClouds(ctx, shared) {
       uniforms.uAmbTop.value.copy(cloudAmbTop);
       uniforms.uAmbBottom.value.copy(cloudAmbBottom);
     },
-    update(dt, camera, windVel) {
+    /** dt: sim time (wind drift; 0 while paused), rdt: real frame time (coverage ramp, also in menus). */
+    update(dt, camera, windVel, rdt = dt) {
       camera.getWorldPosition(cam);
       // wind drift (clouds move ~1.5x the surface wind)
       wind.x += windVel.x * 1.5 * dt;
@@ -447,7 +511,7 @@ export function createClouds(ctx, shared) {
       uniforms.uWind.value.copy(wind);
       // smooth coverage changes (~4 s for the full range)
       if (coverage !== target) {
-        const step = dt * 0.25;
+        const step = rdt * 0.25;
         coverage = Math.abs(target - coverage) <= step ? target : coverage + Math.sign(target - coverage) * step;
       }
       uniforms.uCoverage.value = coverage;
@@ -455,13 +519,17 @@ export function createClouds(ctx, shared) {
       const ax = cam.x - wind.x;
       const az = cam.z - wind.z;
       const needRank = Math.min(1, Math.max(coverage, target) + 0.07);
+      // spread the work: a regeneration frame only generates; the sort and the shadow-map slices
+      // follow on the next frames (the GPU keeps the previous, consistent puff set meanwhile)
+      let busy = false;
       if (Math.hypot(ax - genAt.x, az - genAt.y) > CELL * 0.75 || needRank > genRank + 1e-6 || (needRank < genRank - 0.15) || radius !== genRadius) {
         regenerate(ax, az);
+        busy = !ctx.manual;
       }
-      // coverage animating: refresh the shadow map every ~2 % of coverage
-      if (Math.abs(coverage - shadowCoverage) > 0.02 || (coverage === target && coverage !== shadowCoverage)) rasterizeShadows(genAt.x, genAt.y, genRadius);
+      if (!busy) stepShadowJob(JOB_BUDGET_MS);
       mesh.visible = coverage > 0.001 && count > 0;
-      if (mesh.visible && cam.distanceToSquared(lastSort) > 40 * 40) sortAndUpload();
+      mesh.renderOrder = cam.y < (CLOUD_BASE + CLOUD_TOP) / 2 ? -5 : 25;
+      if (mesh.visible && !busy && cam.distanceToSquared(lastSort) > 40 * 40) sortAndUpload();
       insideFactor = mesh.visible ? insideCloud() : 0;
     },
     dispose() {

@@ -2,6 +2,7 @@
 // ctx.input.setAxisOverride), throttle slider, gear / flaps / brake / camera buttons, pause + map.
 import { h } from './dom.js';
 import { ICON } from './icons.js';
+import { touchControlsLayout } from './hud-layout.js';
 
 const CAMERA_CYCLE = ['chase', 'cockpit', 'orbit', 'flyby', 'tower'];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -109,18 +110,39 @@ export function createTouch(ui) {
   thr.addEventListener('pointercancel', thrEnd);
 
   // --- buttons ---------------------------------------------------------------------------------
-  const tbtn = (icon, label, cls = '', short = null) => {
-    const b = h('button', { type: 'button', class: `tc sfui-tbtn ${cls}`, 'aria-label': label, title: label, html: icon });
-    if (short) b.append(h('span', null, short));
-    return b;
-  };
-  const bGear = tbtn(ICON.gear, t('touch.gear'), '', t('touch.gearShort'));
-  const bFU = tbtn(ICON.flapsUp, t('touch.flapsUp'), '', t('touch.flapsUpShort'));
-  const bFD = tbtn(ICON.flapsDown, t('touch.flapsDown'), '', t('touch.flapsDownShort'));
-  const bBrake = tbtn(ICON.brake, t('touch.brake'), 'wide', t('touch.brakeShort'));
-  const bCam = tbtn(ICON.camera, t('touch.camera'), '', t('touch.cameraShort'));
-  const bPause = tbtn(ICON.pause, t('touch.pause'), 'small');
-  const bMap = tbtn(ICON.map, t('touch.map'), 'small');
+  const tbtn = (icon, cls = '') => h('button', { type: 'button', class: `tc sfui-tbtn ${cls}`, html: icon });
+  const bGear = tbtn(ICON.gear);
+  const bFU = tbtn(ICON.flapsUp);
+  const bFD = tbtn(ICON.flapsDown);
+  const bBrake = tbtn(ICON.brake, 'wide');
+  const bCam = tbtn(ICON.camera);
+  const bPause = tbtn(ICON.pause, 'small');
+  const bMap = tbtn(ICON.map, 'small');
+  // [button, label key, short label key | null] — (re)applied on language changes
+  const LABELS = [
+    [bGear, 'touch.gear', 'touch.gearShort'],
+    [bFU, 'touch.flapsUp', 'touch.flapsUpShort'],
+    [bFD, 'touch.flapsDown', 'touch.flapsDownShort'],
+    [bBrake, 'touch.brake', 'touch.brakeShort'],
+    [bCam, 'touch.camera', 'touch.cameraShort'],
+    [bPause, 'touch.pause', null],
+    [bMap, 'touch.map', null],
+  ];
+  function refreshText() {
+    for (const [b, key, short] of LABELS) {
+      const label = ui.t(key);
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      if (short) {
+        let span = b.querySelector('span');
+        if (!span) b.append((span = h('span')));
+        span.textContent = ui.t(short);
+      }
+    }
+    stick.setAttribute('aria-label', ui.t('touch.stick'));
+    thr.setAttribute('aria-label', ui.t('touch.throttle'));
+  }
+  refreshText();
   bGear.addEventListener('click', () => trigger('gearToggle'));
   bFU.addEventListener('click', () => trigger('flapsUp'));
   bFD.addEventListener('click', () => trigger('flapsDown'));
@@ -153,38 +175,30 @@ export function createTouch(ui) {
 
   return {
     el: root,
-    /** Lays the controls out for the viewport + HUD layout (portrait / landscape). */
+    /**
+     * Lays the controls out for the viewport (portrait / landscape): the flight controls from
+     * touchControlsLayout(), the pause + map buttons where the HUD layout reserved room for them.
+     */
     layout(W, H, L, safe = { l: 0, r: 0, b: 0, t: 0 }) {
-      const m = 14;
-      const bottom = H - m - safe.b;
-      place(stick, m + safe.l + 4, bottom - 136 - 6);
-      const thrX = W - m - safe.r - 58;
-      place(thr, thrX, bottom - 168 - 6);
-      // 2-column button grid left of the throttle (gear only for retractable gear), brake bar below
-      const bw = 54;
-      const gap = 8;
-      const gx = thrX - 12 - (2 * bw + gap);
       const btns = [bFU, bFD];
       if (ctx.aircraft?.config?.retractableGear) btns.push(bGear);
       btns.push(bCam);
-      const rows = Math.ceil(btns.length / 2);
-      const gy = bottom - ((rows + 1) * bw + rows * gap);
-      btns.forEach((b, i) => place(b, gx + (i % 2) * (bw + gap) + (btns.length % 2 && i === btns.length - 1 ? (bw + gap) / 2 : 0), gy + Math.floor(i / 2) * (bw + gap)));
-      place(bBrake, gx, gy + rows * (bw + gap));
-      bBrake.style.width = `${2 * bw + gap}px`;
-      // pause + map: top-right when the PFD leaves room there, else under the PFD on the left
-      const pfd = L?.pfd ?? L?.strip;
-      const roomTopRight = !pfd || pfd.x + pfd.w < W - m - 2 * 44 - 16;
-      if (roomTopRight) {
-        place(bPause, W - m - safe.r - 44, m + safe.t);
-        place(bMap, W - m - safe.r - 44 - 52, m + safe.t);
+      const c = touchControlsLayout(W, H, safe, btns.length);
+      place(stick, c.stick.x, c.stick.y);
+      place(thr, c.throttle.x, c.throttle.y);
+      btns.forEach((b, i) => place(b, c.buttons[i].x, c.buttons[i].y));
+      place(bBrake, c.brake.x, c.brake.y);
+      bBrake.style.width = `${c.brake.w}px`;
+      const B = L?.buttons;
+      if (B) {
+        place(bPause, B.pause.x, B.pause.y);
+        place(bMap, B.map.x, B.map.y);
       } else {
-        const y = pfd.y + pfd.h + 10;
-        place(bPause, m + safe.l, y);
-        place(bMap, m + safe.l + 52, y);
+        place(bPause, W - 14 - safe.r - 44, 14 + safe.t);
+        place(bMap, W - 14 - safe.r - 96, 14 + safe.t);
       }
-      return { reservedTop: roomTopRight ? 0 : 54 };
     },
+    refreshText,
     update() {
       const s = ctx.aircraft?.state;
       if (thrValue == null) paintThrottle(s?.throttle ?? 0);

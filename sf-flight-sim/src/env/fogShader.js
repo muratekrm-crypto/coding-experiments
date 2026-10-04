@@ -19,6 +19,7 @@
 // Opt-in defines for custom materials (fog: true):
 //   ENV_FOG_ADDITIVE  additive light sprites: the fog only ATTENUATES them (no fog colour added)
 //   ENV_FOG_SKY       sky-like objects at "infinity": marine + cloud fog only (the sky already has haze)
+//   ENV_FOG_NO_CLOUD_SHADOW  skip the cumulus shadow term (the cloud puffs themselves)
 // Or call `envFogTransmittance(worldPos)` yourself (vertex or fragment shader) after including
 // <fog_pars_vertex>/<fog_pars_fragment> — see ctx.env.glsl.
 
@@ -53,6 +54,8 @@ struct EnvFog {
   float steps;
   vec3 colTop;
   vec3 colBottom;
+  vec3 colShade;
+  float reliefGain;
   vec3 sunDir;
   vec3 sunGlow;
   float hazeMie;
@@ -131,13 +134,25 @@ float envMarine(vec3 ro, vec3 rd, float dist, int steps, inout vec3 L, bool scat
   const float Q = 1.55;
   float n = float(steps);
   float dt = seg * (Q - 1.0) / (pow(Q, n) - 1.0);
+  // camera inside the fog: segment boundaries at FIXED distances from the camera (the first one
+  // ~0.7 optical depths), independent of how far the surface behind is. Otherwise a near object and
+  // the far sky behind it get differently placed segments -> different in-scatter colours -> ghost
+  // outlines of invisible objects. The last segment always reaches the end of the ray.
+  if (envFog.camFog > 0.0 && t0 <= 0.0) {
+    float l0 = 0.7 / (max(envFog.sigma, 1e-5) * max(envFog.camFog * 0.667, 0.05));
+    dt = mix(dt, min(dt, l0), smoothstep(0.0, 0.25, envFog.camFog));
+  }
   float t = t0;
   float T = 1.0;
+  vec3 cPrev = vec3(0.0);
+  bool hasPrev = false;
   float glow = pow(max(dot(rd, envFog.sunDir), 0.0), 8.0);
   vec3 cTop = envFog.colTop + envFog.sunGlow * glow;
+  vec3 cShade = envFog.colShade + envFog.sunGlow * (glow * 0.6);
   vec3 cBot = envFog.colBottom + envFog.sunGlow * (glow * 0.3);
   for (int i = 0; i < 12; i++) {
     if (i >= steps) break;
+    if (i == steps - 1) dt = t1 - t;
     float tb2 = t + dt;
     vec3 bl;
     vec2 f = envFieldAt((ro + rd * (t + 0.5 * dt)).xz, bl);
@@ -161,19 +176,26 @@ float envMarine(vec3 ro, vec3 rd, float dist, int steps, inout vec3 L, bool scat
       float tau = envFog.sigma * f.y * max(I, 0.0);
       if (tau > 1e-4) {
         float a = 1.0 - exp(-tau);
-        if (scatter) {
+        if (scatter && T < 0.05 && hasPrev) {
+          // (nearly) opaque already: keep the colour of the last visible segment, so whatever lies
+          // behind cannot change the in-scatter colour (no ghost outlines through dense fog)
+          L += T * a * cPrev;
+        } else if (scatter) {
           // light where this segment ENTERS the fog: just below the top -> bright, deep -> grey
           float depth = max(f.x - max(ya, yb), 0.0);
           float k = exp(-depth / 110.0);
           // relief of the billowy top lit by the sun (exaggerated a little so it reads from altitude)
           vec3 nTop = normalize(vec3(-bl.y * 2.2, 1.0, -bl.z * 2.2));
-          float relief = clamp(1.0 + (dot(nTop, envFog.sunDir) - envFog.sunDir.y) * 2.4 + bl.x * 0.4, 0.4, 1.5);
-          // troughs turn toward the neutral interior grey (no darker peach = no brown murk)
-          float w = clamp(k * min(relief, 1.0), 0.0, 1.0);
-          vec3 c = mix(cBot, cTop, w) * (1.0 + max(relief - 1.0, 0.0) * 0.5);
+          float relief = clamp(1.0 + (dot(nTop, envFog.sunDir) - envFog.sunDir.y) * envFog.reliefGain + bl.x * 0.4, 0.4, 1.5);
+          // faces turned away from the sun take the soft sky-lit shade colour (cool grey-lavender),
+          // crests catch extra light; deeper entries fade to the neutral interior grey
+          vec3 surf = mix(cShade, cTop, smoothstep(0.4, 1.0, relief)) * (1.0 + max(relief - 1.0, 0.0) * 0.5);
+          vec3 c = mix(cBot, surf, clamp(k, 0.0, 1.0));
           // seen from inside, the fog is a neutral luminous grey (the warm tint belongs to the tops)
           c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), envFog.camFog * 0.8);
           L += T * a * c;
+          cPrev = c;
+          hasPrev = true;
         }
         T *= 1.0 - a;
         if (T < 0.003) break;
@@ -202,15 +224,17 @@ float envFogTransmittance(vec3 worldPos) {
 
 // Shadows of the cumulus layer on everything below it (sun up only). Approximation applied to the
 // final colour: in a cloud shadow only the sky light is left (~half the light on a sunny day).
+// The shadow map is projected from the 1650 m plane: nothing above it is shadowed (aircraft above
+// the clouds, cloud tops), with a soft fade through the lower cloud layer.
 float envCloudShadow(vec3 p) {
-  if (envFog.cloudShadow <= 0.0 || p.y > 2300.0) return 1.0;
+  if (envFog.cloudShadow <= 0.0 || p.y > 1700.0) return 1.0;
   vec3 L = envFog.shadowDir;
   vec2 q = p.xz + L.xz * ((1650.0 - p.y) / L.y) - envFog.cloudWind;
   vec2 uv = (q - envFog.cloudRect.xy) * envFog.cloudRect.zw;
   if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;
   vec2 c = texture(envFog.cloudMap, uv).rg;
   float cov = c.r * clamp((envFog.cloudCoverage - c.g) / 0.06, 0.0, 1.0);
-  return 1.0 - envFog.cloudShadow * cov;
+  return 1.0 - envFog.cloudShadow * cov * (1.0 - smoothstep(1350.0, 1700.0, p.y));
 }
 
 // full fog: colour = ((colour * Tm + Lm) * Th + sky * (1 - Th)), then in-cloud fog near the camera
@@ -222,7 +246,9 @@ void envFogApply(inout vec3 color, vec3 rel, bool sky) {
   if (sky) {
     color = color * Tm + L;
   } else {
-    color *= envCloudShadow(cameraPosition + rel);
+    #ifndef ENV_FOG_NO_CLOUD_SHADOW
+      color *= envCloudShadow(cameraPosition + rel);
+    #endif
     vec3 Th = exp(-envHazeTau(cameraPosition.y, cameraPosition.y + rel.y, d));
     vec3 hz = envSkyLUT(rd) * (1.0 - Th);
     // order of the two media along the ray: haze in front of the fog when the camera is above it,
@@ -335,6 +361,8 @@ export function createFogStruct(THREE) {
     steps: 6,
     colTop: new THREE.Vector3(1, 1, 1),
     colBottom: new THREE.Vector3(0.6, 0.6, 0.6),
+    colShade: new THREE.Vector3(0.7, 0.72, 0.76),
+    reliefGain: 2.4,
     sunDir: new THREE.Vector3(0, 1, 0),
     sunGlow: new THREE.Vector3(0, 0, 0),
     hazeMie: 7e-6,

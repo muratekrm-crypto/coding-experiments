@@ -11,7 +11,7 @@ import { createI18n } from './i18n.js';
 import { computeHudLayout, hudCoverage } from './hud-layout.js';
 import { HudRenderer } from './hud.js';
 import { createHudData } from './hud-data.js';
-import { selectApproach } from './approach.js';
+import { selectApproach, refreshApproach } from './approach.js';
 import { evaluateWarnings, createWarningLatch, predictImpact, warningInputs, WARNINGS } from './warnings.js';
 import { createMap } from './map.js';
 import { createMenu } from './menu.js';
@@ -94,9 +94,17 @@ export async function init(ctx) {
   let approachAcc = 1;
   let impactAcc = 1;
   let impactTime = Infinity;
-  let warnKey = '';
+  // warnings: reused input/output objects (no allocation per frame); `shown` = ids on screen
+  const warnIn = {};
+  const warnIds = [];
+  const NO_WARNINGS = [];
+  let warnActive = NO_WARNINGS;
+  const shown = [];
+  let shownMax = -1;
+  const approachAc = { x: 0, y: 0, z: 0, trackDeg: 0, onGround: false, groundSpeed: 0 };
+  const approachOpts = { missionRunway: null, reuse: true };
   let layout = null;
-  let layoutKey = '';
+  const lay = { W: -1, H: -1, dpr: -1, cockpit: null };
   let safe = { t: 0, r: 0, b: 0, l: 0 };
   let modal = null; // { type, el?, onKey?, focus?, rebuild? }
   let helpReturn = null;
@@ -112,7 +120,7 @@ export async function init(ctx) {
   const last = { speed: 0, vs: 0, time: 0 };
   const marker = { on: false, x: 0, y: 0, r: 0, angle: 0, label: '', color: '#ff7438', cx: 0, cy: 0, rx: 0, ry: 0 };
   const v3 = new THREE.Vector3();
-  const mhudCache = { key: '' };
+  const mhudCache = { key: '', tenth: -1, label: null, name: null };
 
   // --- shared ui object (components talk to the system through it) -------------------------------
   const ui = {
@@ -318,7 +326,16 @@ export async function init(ctx) {
 
   // --- first-flight hint (in flight, once per browser) ---------------------------------------------
   function maybeFirstFlightHint() {
-    if (loadJSON(HINT_KEY, false)) return;
+    // touch devices get the same hints on the start menu card (no room in flight)
+    if (touch || loadJSON(HINT_KEY, false)) return;
+    buildHint();
+    fhintLife = 32;
+    saveJSON(HINT_KEY, true);
+    relayout(true);
+    updateVisibility();
+  }
+  /** (Re)builds the in-flight first-flight hint in the current language. */
+  function buildHint() {
     const spawn = ui.spawnList().find((s) => s.id === settings.spawnId);
     const cfg = ctx.aircraft?.config;
     const vars = { vr: Math.round(cfg?.vSpeeds?.vr ?? 55), unit: 'kt' };
@@ -326,19 +343,16 @@ export async function init(ctx) {
       vars.vr = Math.round((cfg?.vSpeeds?.vr ?? 55) * KT * 3.6);
       vars.unit = 'km/h';
     }
-    const keys = touch ? ['hint.touch1', 'hint.touch2', 'hint.touch3'] : spawn?.onGround === false ? ['hint.a1', 'hint.a2', 'hint.a3'] : ['hint.g1', 'hint.g2', cfg?.retractableGear ? 'hint.g3gear' : 'hint.g3'];
-    fhint?.remove();
+    const keys = spawn?.onGround === false ? ['hint.a1', 'hint.a2', 'hint.a3'] : ['hint.g1', 'hint.g2', cfg?.retractableGear ? 'hint.g3gear' : 'hint.g3'];
+    const old = fhint;
     fhint = h(
       'div',
       { class: 'sfui-fhint', role: 'note' },
       h('b', null, t('hint.title')),
       keys.map((k) => h('div', null, ...richHint(t(k, vars)))),
     );
-    layer.append(fhint);
-    fhintLife = 32;
-    saveJSON(HINT_KEY, true);
-    relayout(true);
-    updateVisibility();
+    if (old) old.replaceWith(fhint);
+    else layer.append(fhint);
   }
   function richHint(str) {
     const out = [];
@@ -355,52 +369,46 @@ export async function init(ctx) {
     const H = window.innerHeight;
     const cockpit = ctx.cameraMode === 'cockpit';
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const key = `${W}x${H}@${dpr}|${cockpit}|${touch}`;
-    if (!force && key === layoutKey) return;
-    if (key !== layoutKey) safe = readSafeArea();
-    layoutKey = key;
-    layout = computeHudLayout({ width: W, height: H, cockpit, touch, safeTop: safe.t });
+    if (!force && W === lay.W && H === lay.H && dpr === lay.dpr && cockpit === lay.cockpit) return;
+    if (W !== lay.W || H !== lay.H || !layout) safe = readSafeArea();
+    lay.W = W;
+    lay.H = H;
+    lay.dpr = dpr;
+    lay.cockpit = cockpit;
+    layout = computeHudLayout({ width: W, height: H, cockpit, touch, safe });
     hud.resize(W, H, dpr);
     map.position(layout.map);
-    // annunciators
+    // annunciators (band width and count from the layout)
     warnEl.className = `sfui-warn${layout.warn.dir === 'up' ? ' up' : ''}`;
     warnEl.style.left = `${layout.warn.x}px`;
+    warnEl.style.maxWidth = `${layout.warn.maxW}px`;
     warnTop = -1;
+    shownMax = -1; // re-render with the new count
     placeWarnings();
-    // top-centre stack: mission pill, then toasts
-    let top = layout.topY;
-    let touchRes = { reservedTop: 0 };
-    if (touchUi) touchRes = touchUi.layout(W, H, layout, safe);
-    mhudEl.style.top = `${top}px`;
-    mhudEl.classList.toggle('compact', layout.mode === 'top' || layout.mode === 'strip');
-    badgeEl.style.top = `${top}px`;
-    // FPS: top-left, unless something owns that corner
-    if (layout.mode === 'top' && H > W) {
-      fpsEl.style.left = 'auto';
-      fpsEl.style.right = '12px';
-      fpsEl.style.top = `${layout.pfd.y + layout.pfd.h + 8}px`;
-    } else if (layout.mode === 'strip') {
-      fpsEl.style.left = 'auto';
-      fpsEl.style.right = '12px';
-      fpsEl.style.top = `${layout.strip.y + layout.strip.h + 8}px`;
-    } else {
-      fpsEl.style.left = '12px';
-      fpsEl.style.right = 'auto';
-      fpsEl.style.top = `${10 + safe.t}px`;
+    // mission pill / replay badge / toasts: the stack column
+    const st = layout.stack;
+    for (const el of [mhudEl, badgeEl]) {
+      el.style.top = `${st.y}px`;
+      el.style.left = `${st.x}px`;
+      el.style.maxWidth = `${st.maxW}px`;
     }
+    mhudEl.classList.toggle('compact', layout.mode === 'top' || layout.mode === 'strip' || st.maxW < 420);
+    touchUi?.layout(W, H, layout, safe);
+    fpsEl.style.left = `${layout.fps.x}px`;
+    fpsEl.style.top = `${layout.fps.y}px`;
     if (fhint) {
-      const y = layout.mode === 'full' ? 44 + safe.t : layout.map.y + layout.map.h + 12;
+      const y = layout.mode === 'corner' ? layout.map.y + layout.map.h + 12 : 44 + safe.t;
       fhint.style.top = `${y}px`;
       fhint.style.left = `${12 + safe.l}px`;
     }
-    void touchRes;
     positionTopStack();
+    updateVisibility();
   }
-  /** Annunciators sit above the PFD — and above the approach pill when one is shown. */
+  /** Annunciators sit above the PFD (desktop) / under the PFD (corner) — clear of the approach pill. */
   function placeWarnings() {
     if (!layout) return;
     let y = layout.warn.y;
-    if (approach && layout.pfd) {
+    if (approach && layout.pfd && !layout.pillReserved) {
       const pill = 30 * layout.pfd.scale;
       y += layout.warn.dir === 'up' ? -pill : pill;
     }
@@ -412,8 +420,12 @@ export async function init(ctx) {
   function positionTopStack() {
     if (!layout) return;
     const pill = mhudEl.style.display !== 'none' || badgeEl.style.display !== 'none';
-    toasts.position(layout.topY + (pill ? 50 : 0));
+    const st = layout.stack;
+    toasts.position(st.y + (pill ? 50 : 0), st.x, st.maxW);
+    toasts.setMax(pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3);
   }
+  /** The in-flight hint card only has room on desktop-like layouts. */
+  const hintFits = () => !!layout && (layout.mode === 'full' || layout.mode === 'corner');
 
   function updateVisibility() {
     const inMenu = modal?.type === 'menu';
@@ -425,8 +437,7 @@ export async function init(ctx) {
     fpsEl.style.display = inMenu ? 'none' : '';
     warnEl.style.display = inMenu ? 'none' : '';
     touchUi?.setVisible(!modal && !(ctx.aircraft?.state?.crashed));
-    // phones in portrait have no room for it (the menu shows the same hint card)
-    if (fhint) fhint.style.display = modal || (touch && window.innerHeight > window.innerWidth) ? 'none' : '';
+    if (fhint) fhint.style.display = modal || !hintFits() ? 'none' : '';
     root.classList.toggle('modal-open', !!modal);
   }
 
@@ -475,6 +486,12 @@ export async function init(ctx) {
       mhudCache.key = '';
       return;
     }
+    // text changes at most 10× a second (the timer shows tenths): no string building in between
+    const tenth = Math.floor(info.time * 10);
+    if (mhudCache.key && tenth === mhudCache.tenth && info.label === mhudCache.label && info.name === mhudCache.name) return;
+    mhudCache.tenth = tenth;
+    mhudCache.label = info.label;
+    mhudCache.name = info.name;
     const units = settings.units;
     const dist = info.dist != null ? fmtDist(info.dist, units, 1) : '';
     const timer = fmtTimer(info.time);
@@ -503,10 +520,8 @@ export async function init(ctx) {
 
   function updateWarnings(dt, s, cfg) {
     if (!s || modal?.type === 'menu') {
-      if (warnKey) {
-        warnEl.replaceChildren();
-        warnKey = '';
-      }
+      if (shown.length) renderWarnings(NO_WARNINGS, 0);
+      warnActive = NO_WARNINGS;
       return;
     }
     impactAcc += dt;
@@ -518,12 +533,23 @@ export async function init(ctx) {
     }
     const vref = cfg?.vSpeeds?.vref ?? 0;
     const landingConfig = (s.gearPosition ?? (s.gearDown ? 1 : 0)) > 0.9 && ((s.flaps ?? 0) > 0.05 || (s.ias ?? 0) / KT < vref * 1.3 || !!approach);
-    const ids = s.crashed ? [] : evaluateWarnings(warningInputs(s, cfg, { impactTime, impactSuppressed: landingConfig }));
-    const active = latch.update(ids, dt > 0 ? dt : 0);
-    const key = active.join(',');
-    if (key === warnKey) return;
-    warnKey = key;
-    warnEl.replaceChildren(...active.slice(0, 3).map((id) => h('div', { class: `sfui-ann ${WARNINGS[id].level}` }, WARNINGS[id].text)));
+    warningInputs(s, cfg, null, warnIn);
+    warnIn.impactTime = impactTime;
+    warnIn.impactSuppressed = landingConfig;
+    const ids = s.crashed ? NO_WARNINGS : evaluateWarnings(warnIn, warnIds);
+    warnActive = latch.update(ids, dt > 0 ? dt : 0);
+    const max = layout?.warn?.max ?? 3;
+    const n = Math.min(warnActive.length, max);
+    let same = n === shown.length && max === shownMax;
+    for (let i = 0; same && i < n; i++) same = shown[i] === warnActive[i];
+    if (!same) renderWarnings(warnActive, n, max);
+  }
+  /** Rebuilds the annunciator row (only when the shown set changes). */
+  function renderWarnings(ids, n, max = shownMax) {
+    shown.length = 0;
+    for (let i = 0; i < n; i++) shown.push(ids[i]);
+    shownMax = max;
+    warnEl.replaceChildren(...shown.map((id) => h('div', { class: `sfui-ann ${WARNINGS[id].level}` }, WARNINGS[id].text)));
   }
 
   // --- events -------------------------------------------------------------------------------------------
@@ -551,6 +577,11 @@ export async function init(ctx) {
       document.documentElement.lang = lang();
       rebuildModal();
       map.refreshText();
+      touchUi?.refreshText();
+      if (fhint) {
+        buildHint();
+        relayout(true);
+      }
       mhudCache.key = '';
       if (replay) badgeEl.textContent = t('hud.replay');
     } else if (key === 'units') {
@@ -739,8 +770,9 @@ export async function init(ctx) {
     get approach() {
       return approach;
     },
+    /** Active warning ids (all of them; the band shows the first `layout.warn.max`). */
     get warnings() {
-      return warnKey ? warnKey.split(',') : [];
+      return [...warnActive];
     },
     get layout() {
       return layout;
@@ -782,18 +814,17 @@ export async function init(ctx) {
       approachAcc += dt > 0 ? dt : rdt;
       if (s && approachAcc >= 0.1) {
         approachAcc = 0;
-        const missionRunway = mission.active ? mission.course?.landing?.key : null;
-        approach = selectApproach(
-          ui.runways(),
-          { x: s.position.x, y: s.position.y, z: s.position.z, trackDeg: d.track, onGround: !!s.onGround, groundSpeed: d.gs },
-          approach,
-          { missionRunway },
-        );
+        approachAc.x = s.position.x;
+        approachAc.y = s.position.y;
+        approachAc.z = s.position.z;
+        approachAc.trackDeg = d.track;
+        approachAc.onGround = !!s.onGround;
+        approachAc.groundSpeed = d.gs;
+        approachOpts.missionRunway = mission.active ? mission.course?.landing?.key ?? null : null;
+        approach = selectApproach(ui.runways(), approachAc, approach, approachOpts);
       } else if (approach && s) {
-        // keep the deviation live between selections
-        approach = selectApproach([approach.runway], { x: s.position.x, y: s.position.y, z: s.position.z, trackDeg: d.track, onGround: !!s.onGround, groundSpeed: d.gs }, approach, {
-          missionRunway: approach.key,
-        }) ?? approach;
+        // keep the deviation live between selections (in place, no allocation)
+        refreshApproach(approach, s.position.x, s.position.y, s.position.z);
       }
       d.approach = approach;
       placeWarnings();

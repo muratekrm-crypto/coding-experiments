@@ -31,6 +31,49 @@ export function pointInPolygon(poly, x, z) {
   return inside;
 }
 
+/**
+ * Coarse CSR index of buildings by bounding box (each building listed in every cell its bbox
+ * touches): { cell, nx, nz, minX, minZ, start, items }. Used by the exclusion pass; pure typed
+ * arrays so the decode worker can build and transfer it.
+ */
+export function buildBBoxIndex(B, cell = 250) {
+  const n = B.count;
+  const bb = B.bbox;
+  let minX = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxZ = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (bb[4 * i] < minX) minX = bb[4 * i];
+    if (bb[4 * i + 1] < minZ) minZ = bb[4 * i + 1];
+    if (bb[4 * i + 2] > maxX) maxX = bb[4 * i + 2];
+    if (bb[4 * i + 3] > maxZ) maxZ = bb[4 * i + 3];
+  }
+  if (!n) minX = minZ = maxX = maxZ = 0;
+  const nx = Math.max(1, Math.ceil((maxX - minX) / cell) + 1);
+  const nz = Math.max(1, Math.ceil((maxZ - minZ) / cell) + 1);
+  const inv = 1 / cell;
+  const start = new Uint32Array(nx * nz + 1);
+  for (let i = 0; i < n; i++) {
+    const x0 = ((bb[4 * i] - minX) * inv) | 0;
+    const z0 = ((bb[4 * i + 1] - minZ) * inv) | 0;
+    const x1 = ((bb[4 * i + 2] - minX) * inv) | 0;
+    const z1 = ((bb[4 * i + 3] - minZ) * inv) | 0;
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) start[z * nx + x + 1]++;
+  }
+  for (let c = 0; c < nx * nz; c++) start[c + 1] += start[c];
+  const items = new Uint32Array(start[nx * nz]);
+  const fill = start.slice(0, nx * nz);
+  for (let i = 0; i < n; i++) {
+    const x0 = ((bb[4 * i] - minX) * inv) | 0;
+    const z0 = ((bb[4 * i + 1] - minZ) * inv) | 0;
+    const x1 = ((bb[4 * i + 2] - minX) * inv) | 0;
+    const z1 = ((bb[4 * i + 3] - minZ) * inv) | 0;
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) items[fill[z * nx + x]++] = i;
+  }
+  return { cell, nx, nz, minX, minZ, start, items };
+}
+
 /** Squared distance from (x, z) to the closest edge of a flat ring. */
 export function ringDistSq(xz, start, end, x, z) {
   let best = Infinity;

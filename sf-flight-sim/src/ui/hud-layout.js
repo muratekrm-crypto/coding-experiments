@@ -36,6 +36,10 @@ export const ANN_H = 30;
 /** Vertical budget of the mission pill + one toast used for collision checks of the stack. */
 export const STACK_H = 80;
 const STACK_MAX_W = 520;
+/** Mission pill row (incl. gap) above the toasts, one toast row, and the column width assumed for them. */
+export const MISSION_ROW = 50;
+export const TOAST_ROW = 36;
+export const TOAST_COL_W = 240;
 
 const ZERO = Object.freeze({ t: 0, r: 0, b: 0, l: 0 });
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -108,6 +112,23 @@ export const annunciatorsFor = (maxW) => clamp(Math.floor((maxW + ANN_GAP) / (AN
 const ANN2 = 2 * ANN_W + ANN_GAP;
 
 /**
+ * How many toast rows fit in the stack column (from y0 down to the first obstacle under it): 1..3.
+ * Sets stack.toasts (no mission pill) and stack.toastsWithPill.
+ */
+function toastRows(stack, obstacles, H, m) {
+  const cw = Math.min(TOAST_COL_W, stack.maxW);
+  const x0 = stack.x - cw / 2;
+  let limit = H - m;
+  for (const r of obstacles) {
+    if (!r || r.x >= x0 + cw || r.x + r.w <= x0 || r.y + r.h <= stack.y) continue;
+    limit = Math.min(limit, r.y - 6);
+  }
+  const rows = (y0) => clamp(Math.floor((limit - y0 + 6) / TOAST_ROW), 1, 3);
+  stack.toasts = rows(stack.y);
+  stack.toastsWithPill = rows(stack.y + MISSION_ROW);
+}
+
+/**
  * @param {{width:number, height:number, cockpit?:boolean, touch?:boolean, safeTop?:number,
  *   safe?:{t:number,r:number,b:number,l:number}}} v
  * @returns {{mode:'full'|'top'|'corner'|'strip', scale:number,
@@ -152,6 +173,7 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     const sy = warnY + ANN_H + 6;
     const ss = freeSpan(sy, sy + STACK_H, cx, obstacles, W, m, 240);
     L.stack = { x: ss.x, y: Math.round(sy), maxW: Math.min(STACK_MAX_W, ss.maxW) };
+    toastRows(L.stack, obstacles, H, m);
     L.topY = L.stack.y;
   };
 
@@ -233,6 +255,7 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     const warnBand = rect(wx - wmax / 2, L.warn.y, wmax, ANN_H + PILL_H * s + 8);
     const ss = freeSpan(top0, top0 + STACK_H, W / 2, [L.pfd, L.map, L.fps, L.buttons?.map, L.buttons?.pause, warnBand], W, m, 240);
     L.stack = { x: ss.x, y: top0, maxW: Math.min(STACK_MAX_W, ss.maxW) };
+    toastRows(L.stack, [L.pfd, L.map, L.fps, L.buttons?.map, L.buttons?.pause, warnBand, ...ctlRects], H, m);
     L.topY = top0;
     return L;
   }
@@ -288,9 +311,8 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     if (leftFits) {
       L.map = rect(m + S.l, mapY, ms, ms);
     } else if (ctl) {
-      // above the throttle / button cluster, right-aligned with the throttle
-      const r = ctl.right;
-      L.map = rect(r.x + r.w - ms, r.y - 16 - ms, ms, ms);
+      // above the stick (the left cluster is lower than the throttle / button cluster)
+      L.map = rect(m + S.l, ctl.stick.y - 16 - ms, ms, ms);
     } else {
       L.map = rect(W - ms - m - S.r, H - ms - m - S.b, ms, ms);
     }
@@ -307,7 +329,7 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   const ms = Math.round(MAP_SMALL * s);
   L.map = rect(W - ms - m, H - ms - m, ms, ms);
   L.warn = { x: Math.round(W / 2), y: L.pfd.y - 8, dir: 'up', maxW: Math.round(W * 0.92), max: 3 };
-  L.stack = { x: Math.round(W / 2), y: top0, maxW: Math.min(STACK_MAX_W, Math.round(W * 0.92)) };
+  L.stack = { x: Math.round(W / 2), y: top0, maxW: Math.min(STACK_MAX_W, Math.round(W * 0.92)), toasts: 3, toastsWithPill: 3 };
   L.topY = top0;
   return L;
 }
@@ -343,6 +365,9 @@ export function layoutRects(L, { missionPillW = 240 } = {}) {
   if (L.stack) {
     const w = Math.min(L.stack.maxW, missionPillW);
     add('mission', { x: L.stack.x - w / 2, y: L.stack.y, w, h: 40 });
+    // the toast rows that may show under the mission pill
+    const tw = Math.min(L.stack.maxW, TOAST_COL_W);
+    for (let i = 0; i < (L.stack.toastsWithPill ?? 0); i++) add(`toast${i}`, { x: L.stack.x - tw / 2, y: L.stack.y + MISSION_ROW + i * TOAST_ROW, w: tw, h: TOAST_ROW - 6 });
   }
   const c = L.controls;
   if (c) {

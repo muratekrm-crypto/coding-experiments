@@ -53,6 +53,8 @@ function airborne(id, lat, lon, altFt, target, name, description, extra = {}) {
   });
 }
 
+// pushed back from an International Terminal gate onto the taxi lane in front of it (pipeline-computed:
+// the stand's lead-in line meets the lane centreline; heading along the lane toward the runways)
 const gate = RUNWAY_SOURCE.SFO.spawnGate;
 const GOLDEN_GATE_MID = { x: -8791, z: -22042 }; // deck centreline mid-span (CONTRACTS.md)
 const SALESFORCE_TOWER = { x: -1583, z: -18699 };
@@ -73,8 +75,8 @@ export const SPAWNS = Object.freeze([
     id: 'sfo-gate',
     name: { tr: `SFO Uluslararası Terminal, kapı ${gate.ref}`, en: `SFO International Terminal, gate ${gate.ref}` },
     description: {
-      tr: `Uluslararası Terminal’in ${gate.ref} kapısında, itme sonrası taksiye hazır. Apron hattını izleyip pistlere taksi yap.`,
-      en: `At International Terminal gate ${gate.ref}, pushed back and ready to taxi. Follow the yellow lines out to the runways.`,
+      tr: `Uluslararası Terminal’in ${gate.ref} kapısından ${gate.lane} taksi yoluna itildin, taksiye hazırsın. Sarı çizgiyi izleyip pistlere taksi yap.`,
+      en: `Pushed back from International Terminal gate ${gate.ref} onto taxiway ${gate.lane}, ready to taxi. Follow the yellow line out to the runways.`,
     },
     airport: 'SFO', gate: gate.ref,
     x: gate.x, z: gate.z, alt: RUNWAY_SOURCE.SFO.elevationFt * FT,

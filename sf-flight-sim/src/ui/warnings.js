@@ -13,6 +13,9 @@ export const WARNINGS = Object.freeze({
   bankAngle: { text: 'BANK ANGLE', level: 'caution', priority: 6 },
 });
 
+const IDS = Object.freeze(Object.keys(WARNINGS));
+const byPriority = (a, b) => WARNINGS[a].priority - WARNINGS[b].priority;
+
 /** Bank-angle alert threshold for an aircraft config (deg) or null for none (aerobatic jets). */
 export function bankLimitFor(config) {
   if (!config) return 60;
@@ -27,10 +30,11 @@ export function bankLimitFor(config) {
  * @param {object} w inputs (all optional): onGround, crashed, stallWarning, iasKt, vneKt, vrefKt, rollDeg,
  *   bankLimitDeg, retractableGear, gearPosition 0..1, aglFt, vsFpm, throttle,
  *   impactTime (s to predicted terrain/water impact, Infinity if none), impactSuppressed (landing config)
+ * @param {string[]} [out] reused output array (cleared first; no allocation per frame)
  * @returns {string[]} ids sorted by priority
  */
-export function evaluateWarnings(w) {
-  const out = [];
+export function evaluateWarnings(w, out = []) {
+  out.length = 0;
   if (!w || w.crashed) return out;
   const air = !w.onGround;
   const agl = w.aglFt ?? Infinity;
@@ -59,7 +63,7 @@ export function evaluateWarnings(w) {
     const j = out.indexOf('sinkRate');
     if (j >= 0) out.splice(j, 1);
   }
-  return out.sort((a, b) => WARNINGS[a].priority - WARNINGS[b].priority);
+  return out.sort(byPriority);
 }
 
 /**
@@ -67,25 +71,27 @@ export function evaluateWarnings(w) {
  * update(ids, dt) -> sorted active ids.
  */
 export function createWarningLatch(hold = 1.2) {
-  const timers = new Map();
+  // fixed per-id timers + one reused output array: no allocation per frame
+  const timers = Object.fromEntries(IDS.map((id) => [id, 0]));
+  const active = [];
   return {
+    /** @returns {string[]} the latch's own array (valid until the next update) */
     update(ids, dt) {
-      for (const [id, t] of timers) {
-        const left = t - dt;
-        if (left <= 0) timers.delete(id);
-        else timers.set(id, left);
+      for (const id of IDS) if (timers[id] > 0) timers[id] = Math.max(0, timers[id] - dt);
+      for (let i = 0; i < ids.length; i++) if (ids[i] in timers) timers[ids[i]] = hold;
+      active.length = 0;
+      // IDS is in declaration order == priority order
+      for (const id of IDS) {
+        if (timers[id] <= 0) continue;
+        // PULL UP supersedes the TERRAIN caution
+        if (id === 'terrain' && timers.pullUp > 0) continue;
+        active.push(id);
       }
-      for (const id of ids) timers.set(id, hold);
-      const active = [...timers.keys()];
-      // PULL UP supersedes the TERRAIN caution
-      if (timers.has('pullUp')) {
-        const i = active.indexOf('terrain');
-        if (i >= 0) active.splice(i, 1);
-      }
-      return active.sort((a, b) => WARNINGS[a].priority - WARNINGS[b].priority);
+      return active;
     },
     reset() {
-      timers.clear();
+      for (const id of IDS) timers[id] = 0;
+      active.length = 0;
     },
   };
 }
@@ -121,25 +127,28 @@ export function predictImpact(world, px, py, pz, vx, vy, vz, gearHeight = 1.5, m
   return null;
 }
 
-/** Collects warning inputs from a flight state + config (SI → kt/ft/fpm). */
-export function warningInputs(state, config, extra = {}) {
-  const vs = config?.vSpeeds ?? {};
-  return {
-    onGround: !!state.onGround,
-    crashed: !!state.crashed,
-    stallWarning: !!(state.stallWarning ?? state.stall),
-    iasKt: (state.ias ?? 0) / KT,
-    vneKt: vs.vne ?? 0,
-    vrefKt: vs.vref ?? 0,
-    rollDeg: state.roll ?? 0,
-    bankLimitDeg: bankLimitFor(config),
-    retractableGear: !!config?.retractableGear,
-    gearPosition: state.gearPosition ?? (state.gearDown ? 1 : 0),
-    aglFt: (state.altitudeAGL ?? 0) / FT,
-    vsFpm: (state.verticalSpeed ?? 0) / FPM,
-    throttle: state.throttle ?? 1,
-    impactTime: Infinity,
-    impactSuppressed: false,
-    ...extra,
-  };
+/**
+ * Collects warning inputs from a flight state + config (SI → kt/ft/fpm).
+ * @param {object} [extra] overrides (e.g. impactTime, impactSuppressed)
+ * @param {object} [out] reused output object (no allocation per frame)
+ */
+export function warningInputs(state, config, extra = null, out = {}) {
+  const vs = config?.vSpeeds;
+  out.onGround = !!state.onGround;
+  out.crashed = !!state.crashed;
+  out.stallWarning = !!(state.stallWarning ?? state.stall);
+  out.iasKt = (state.ias ?? 0) / KT;
+  out.vneKt = vs?.vne ?? 0;
+  out.vrefKt = vs?.vref ?? 0;
+  out.rollDeg = state.roll ?? 0;
+  out.bankLimitDeg = bankLimitFor(config);
+  out.retractableGear = !!config?.retractableGear;
+  out.gearPosition = state.gearPosition ?? (state.gearDown ? 1 : 0);
+  out.aglFt = (state.altitudeAGL ?? 0) / FT;
+  out.vsFpm = (state.verticalSpeed ?? 0) / FPM;
+  out.throttle = state.throttle ?? 1;
+  out.impactTime = Infinity;
+  out.impactSuppressed = false;
+  if (extra) for (const k in extra) out[k] = extra[k];
+  return out;
 }

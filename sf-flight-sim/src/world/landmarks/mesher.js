@@ -483,6 +483,24 @@ export class Mesher {
   }
 }
 
+/**
+ * Mesher.emitBy() function for concrete lit at night by floodlights at its base (pylons, anchorage
+ * housings): a dim warm wash fading with height above `baseY`, tops and soffits dark, tinted by the
+ * albedo. `relief` scales it (pilasters > 1, recessed walls < 1) so the massing reads at night.
+ */
+export function concreteFlood(baseY, k0 = 0.05, relief = 1, falloff = 22) {
+  return (p, n, m, out) => {
+    const ny = n[1];
+    const face = ny < -0.5 ? 0.1 : ny > 0.5 ? 0.35 : 1;
+    const k = k0 * relief * face * (0.25 + 0.75 * Math.exp(-Math.max(0, p[1] - baseY) / falloff));
+    const c = m.col;
+    out[0] = c[0] * 1.0 * k;
+    out[1] = c[1] * 0.86 * k;
+    out[2] = c[2] * 0.62 * k;
+    return out;
+  };
+}
+
 /** Emissive / window-mode attribute range (aEmit is stored as uint8 of value / EMIT_SCALE). */
 export const EMIT_SCALE = 4;
 
