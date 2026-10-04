@@ -13,7 +13,15 @@
  * Conventions: see contracts/common.ts and docs/architecture.md#api-conventions.
  */
 import { z } from 'zod';
-import { colorSchema, isoDateTime, lineText, queryBoolean, uuidSchema } from './common';
+import {
+  colorSchema,
+  isoDateTime,
+  lineText,
+  queryBoolean,
+  uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
+} from './common';
 
 export const labelParams = z.object({ orgId: uuidSchema, labelId: uuidSchema });
 
@@ -44,7 +52,8 @@ export const updateLabelBody = z
     color: labelColorSchema.optional(),
     description: labelDescriptionSchema.nullable().optional(),
   })
-  .strict();
+  .strict()
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 
 export const labelSchema = z.object({
   id: z.uuid(),

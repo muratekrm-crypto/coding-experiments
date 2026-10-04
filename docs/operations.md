@@ -6,17 +6,19 @@ Day-to-day operation of a NEXUS deployment. Related: [deployment.md](deployment.
 
 ## 1. Health and signals
 
-| Signal                | Where                                                      | Healthy                                 | Investigate when                                     |
-| --------------------- | ---------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
-| API readiness         | `GET /ready`                                               | `200 {"status":"ready"}`                | `503` (database or Redis unreachable)                |
-| Worker readiness      | `GET :4001/ready` on worker pods                           | `200`                                   | `503`, or `checks.worker.ok=false` in API `/ready`   |
-| HTTP error rate       | `nexus_http_requests_total{status=~"5.."}`                 | < 0.1 % of requests                     | sustained > 1 % for 5 min                            |
-| HTTP latency          | `nexus_http_request_duration_seconds` p95 per route        | < 300 ms for reads, < 500 ms for writes | p95 doubles vs. last week                            |
-| Outbox lag            | `nexus_outbox_lag` (seconds of oldest undispatched)        | < 5 s                                   | > 60 s (notifications/webhooks delayed)              |
-| Job failures          | `nexus_jobs_total{outcome="failed"}`, `job_failures` table | near zero                               | any sustained rate; new error types                  |
-| WebSocket connections | `nexus_ws_connections`                                     | tracks active users                     | sudden drops (proxy/LB idle timeouts, deploy issues) |
-| DB pool               | `nexus_db_pool{state="waiting"}`                           | 0                                       | > 0 sustained → pool too small or slow queries       |
-| Rate limiting         | `nexus_rate_limited_total{rule}`                           | low, mostly `auth:*`                    | spikes → abuse or a misbehaving integration          |
+| Signal                | Where                                                                       | Healthy                                 | Investigate when                                     |
+| --------------------- | --------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------- |
+| API readiness         | `GET /ready`                                                                | `200 {"status":"ready"}`                | `503` (database or Redis unreachable)                |
+| Worker readiness      | `GET :4001/ready` on worker pods                                            | `200`                                   | `503`, or `checks.worker.ok=false` in API `/ready`   |
+| HTTP error rate       | `nexus_http_requests_total{status=~"5.."}`                                  | < 0.1 % of requests                     | sustained > 1 % for 5 min                            |
+| HTTP latency          | `nexus_http_request_duration_seconds` p95 per route                         | < 300 ms for reads, < 500 ms for writes | p95 doubles vs. last week                            |
+| Outbox backlog        | `nexus_outbox_pending` (undispatched outbox events, reported by the worker) | near 0                                  | growing for > 1 min (notifications/webhooks delayed) |
+| Job failures          | `nexus_jobs_total{outcome="failed"}`, `job_failures` table                  | near zero                               | any sustained rate; new error types                  |
+| WebSocket connections | `nexus_ws_connections`                                                      | tracks active users                     | sudden drops (proxy/LB idle timeouts, deploy issues) |
+| DB pool               | `nexus_db_pool_clients{state="waiting"}`                                    | 0                                       | > 0 sustained → pool too small or slow queries       |
+| Rate limiting         | `nexus_rate_limited_total{rule}`                                            | low, mostly `auth:*`                    | spikes → abuse or a misbehaving integration          |
+
+The API exposes `/metrics` on its port; the worker exposes its own `/metrics` (job and outbox metrics) on `WORKER_HEALTH_PORT` — scrape both.
 
 Logs are JSON on stdout. Every line has `service`, `reqId` (HTTP) or `jobId` (worker) and, when
 tracing is enabled, `traceId`. Search by the `x-request-id` of a failing request (returned as a response header and inside

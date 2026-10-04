@@ -20,6 +20,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
 import { openQuickCreate } from '../quick-create-bus';
+import { readableTextColor } from '@/lib/utils/color';
 
 type Team = teamsContract.Team;
 
@@ -80,8 +81,15 @@ export function TeamShell({ teamKey, children }: { teamKey: string; children: Re
               <span>{team.icon}</span>
             ) : (
               <span
-                className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white"
-                style={{ background: team.color ?? 'var(--accent)' }}
+                className={cn(
+                  'inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold',
+                  !team.color && 'bg-accent text-accent-fg',
+                )}
+                style={
+                  team.color
+                    ? { background: team.color, color: readableTextColor(team.color) }
+                    : undefined
+                }
               >
                 {team.key.slice(0, 2)}
               </span>

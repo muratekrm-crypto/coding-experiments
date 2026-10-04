@@ -221,7 +221,9 @@ test.describe('inbox, search and dashboards', () => {
     await page.goto(`/${slug}/people/${userId}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Pat Profile' })).toBeVisible();
     await expect(page.getByRole('main').getByText('Owner', { exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Teams' })).toBeVisible();
+    await expect(
+      page.getByRole('main').getByRole('heading', { name: 'Teams', exact: true }),
+    ).toBeVisible();
     await expectAccessible(page);
     await page.goto(`/${slug}/people/00000000-0000-4000-8000-000000000000`);
     await expect(page.getByRole('heading', { level: 1, name: 'Person not found' })).toBeVisible();
