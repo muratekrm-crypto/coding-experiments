@@ -7,6 +7,7 @@ import { fanoutEvent, loadOutboxEvent } from './dispatcher';
 import { MAINTENANCE_HANDLERS } from './maintenance';
 import { deliverWebhook } from '../modules/webhooks/delivery';
 import { MAINTENANCE_TASKS, splitJobKey, type JobKey, type JobPayloads } from './queues';
+import { withSpan } from '../lib/tracing';
 
 /**
  * Job processing wrapper shared by the BullMQ workers (jobs/runtime.ts) and tests (which run
@@ -111,7 +112,11 @@ export async function processJob<K extends JobKey>(
   try {
     const handler = isJobKey(key) ? (JOB_HANDLERS[key] as JobHandler<K>) : null;
     if (!handler) throw new UnrecoverableError(`Unknown job ${String(key)}`);
-    const result = await handler(ctx, data, job);
+    const result = await withSpan(
+      `job ${key}`,
+      { 'nexus.job': key, 'nexus.job.id': job.id ?? '', 'nexus.job.attempt': job.attemptsMade + 1 },
+      () => handler(ctx, data, job),
+    );
     stopTimer();
     ctx.metrics.jobsTotal.inc({ queue, name, outcome: 'completed' });
     log.debug({ result }, 'job completed');

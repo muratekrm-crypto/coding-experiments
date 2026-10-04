@@ -35,10 +35,6 @@ export const isSerializationFailure = (err: unknown): boolean => {
   return code === '40001' || code === '40P01';
 };
 
-export function constraintOf(err: unknown): string | undefined {
-  return pgErrorOf(err)?.constraint;
-}
-
 /**
  * Translate well-known Postgres errors into AppErrors. Constraint names are mapped to friendly
  * messages by callers via `messages`; unmapped constraints get a generic message (constraint

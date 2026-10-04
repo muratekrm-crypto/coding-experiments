@@ -15,7 +15,6 @@ import { controlChannel, encodeRoomEnvelope, roomChannel } from './envelope';
  * environments sharing one Redis (staging/prod, parallel test workers) never see each other's
  * traffic. See ./envelope.ts for the wire format.
  */
-export { ROOM_CHANNEL_PREFIX, CONTROL_CHANNEL, roomChannel, controlChannel } from './envelope';
 
 export type ControlMessage =
   /** Re-check every subscription of this user in this org (role change, removal, team change). */

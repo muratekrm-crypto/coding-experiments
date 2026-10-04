@@ -2,9 +2,19 @@ import { orgRoutes, type DomainEventType, type NotificationType } from '@nexus/s
 import { isEvent, type OutboxEvent } from '../../events/catalog';
 
 /**
- * Pure mapping from a domain event to the notifications it should produce (see
- * NOTIFICATION_SOURCES in events/catalog.ts). Database-dependent inputs (issue watchers) are
- * passed in, so the mapping itself is deterministic and unit/property tested.
+ * Pure mapping from a domain event to the notifications it should produce. Database-dependent
+ * inputs (issue watchers) are passed in, so the mapping itself is deterministic and
+ * unit/property tested. Sources per notification type:
+ *
+ *  - assignment: issue.created / issue.updated when assigneeId changes to someone other than the actor
+ *  - mention: comment.created|updated, message.created|updated, document.updated mentions
+ *  - comment: comment.created on an issue the recipient watches
+ *  - project_update: project.update_posted, to the project lead and members
+ *  - invite: member.joined, to the inviter
+ *  - status_change: issue.updated with a stateId change, to watchers
+ *  - dependency_change: issue relation added/removed (issue.updated, changedFields "relations")
+ *  - thread_reply: message.created in a thread, to the root author and participants
+ *  - automation: automation notify actions
  *
  * Invariants (property-tested in plan.test.ts):
  *  - the acting user is never a recipient;

@@ -12,7 +12,7 @@ const {
   attachmentSchema,
   downloadAttachmentQuery,
   uploadAttachmentForm,
-  uploadAttachmentQuery,
+  uploadTargetSchema,
 } = attachmentsContract;
 
 /** Streamed file body (validated as a stream; the bytes are opaque). */
@@ -34,7 +34,7 @@ export const attachmentsRoutes: AnyRoute[] = [
     auth: 'required',
     org: true,
     params: orgParams,
-    query: uploadAttachmentQuery,
+    query: uploadTargetSchema,
     body: uploadAttachmentForm,
     consumes: 'multipart/form-data',
     rateLimit: [{ rule: RATE_LIMITS.upload, by: 'principal' }],

@@ -79,5 +79,3 @@ export class ServiceUnavailableError extends AppError {
     super('service_unavailable', message);
   }
 }
-
-export const isAppError = (err: unknown): err is AppError => err instanceof AppError;

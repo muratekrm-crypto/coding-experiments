@@ -401,14 +401,3 @@ export function assertDateOrder(startDate: string | null, dueDate: string | null
   if (startDate && dueDate && startDate > dueDate)
     throw invalid('startDate', 'startDate must not be after dueDate');
 }
-
-/** Org-scoped team row lookup without authorization (for ids already authorized). */
-export async function teamRow(db: Executor, orgId: string, teamId: string): Promise<TeamRow> {
-  const [team] = await db
-    .select()
-    .from(schema.teams)
-    .where(and(eq(schema.teams.id, teamId), eq(schema.teams.organizationId, orgId)))
-    .limit(1);
-  if (!team) throw new NotFoundError('Team');
-  return team;
-}

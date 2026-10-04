@@ -74,7 +74,6 @@ export const uploadTargetSchema = z
     (v) => (v.targetType === undefined) === (v.targetId === undefined),
     'targetType and targetId must be given together',
   );
-export const uploadAttachmentQuery = uploadTargetSchema;
 export type UploadTarget = z.infer<typeof uploadTargetSchema>;
 
 /**

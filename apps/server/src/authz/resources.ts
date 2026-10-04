@@ -24,8 +24,6 @@ import type { OrgContext } from '../http/route';
  * `authorize(org, action, resource)` — never ad-hoc role checks.
  */
 
-export type Decision = ReturnType<typeof can>;
-
 /** Throw 404 for concealed denials (no membership / not visible), 403 otherwise. */
 export function authorize(
   org: OrgContext,
