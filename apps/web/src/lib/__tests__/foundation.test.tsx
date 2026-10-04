@@ -89,7 +89,7 @@ describe('keyboard shortcuts', () => {
 
   it('detects typing targets', () => {
     const div = document.createElement('div');
-    div.contentEditable = 'true';
+    div.setAttribute('contenteditable', 'true');
     document.body.appendChild(div);
     expect(isTypingTarget(div)).toBe(true);
     const checkbox = document.createElement('input');
