@@ -10,6 +10,8 @@ export default {
   members: 'Members',
   invitations: 'Invitations',
   teams: 'Teams',
+  labels: 'Labels',
+  customFields: 'Custom fields',
   apiKeys: 'API keys',
   webhooks: 'Webhooks',
   integrations: 'Integrations',

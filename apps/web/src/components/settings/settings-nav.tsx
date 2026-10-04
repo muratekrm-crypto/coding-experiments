@@ -1,5 +1,6 @@
 'use client';
 
+import type { OrgRole } from '@nexus/shared';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { MessageKey } from '@/lib/i18n';
@@ -13,7 +14,11 @@ export interface SettingsNavItem {
   group: 'account' | 'organization';
   /** Only shown to owners/admins. */
   adminOnly?: boolean;
+  /** Only shown to these org roles (e.g. contributors for API keys). */
+  roles?: readonly OrgRole[];
 }
+
+const CONTRIBUTORS: readonly OrgRole[] = ['owner', 'admin', 'member'];
 
 /** Settings sections; features append theirs (api keys, webhooks, integrations, audit log, notifications…). */
 export const SETTINGS_NAV: SettingsNavItem[] = [
@@ -21,6 +26,19 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { segment: 'general', labelKey: 'settings.general', group: 'organization' },
   { segment: 'members', labelKey: 'settings.members', group: 'organization' },
   { segment: 'invitations', labelKey: 'settings.invitations', group: 'organization' },
+  { segment: 'notifications', labelKey: 'settings.notifications', group: 'account' },
+  { segment: 'teams', labelKey: 'settings.teams', group: 'organization' },
+  { segment: 'labels', labelKey: 'settings.labels', group: 'organization' },
+  { segment: 'custom-fields', labelKey: 'settings.customFields', group: 'organization' },
+  { segment: 'api-keys', labelKey: 'settings.apiKeys', group: 'organization', roles: CONTRIBUTORS },
+  { segment: 'webhooks', labelKey: 'settings.webhooks', group: 'organization', adminOnly: true },
+  {
+    segment: 'integrations',
+    labelKey: 'settings.integrations',
+    group: 'organization',
+    adminOnly: true,
+  },
+  { segment: 'audit-log', labelKey: 'settings.auditLog', group: 'organization', adminOnly: true },
 ];
 
 export function SettingsNav() {
@@ -40,28 +58,31 @@ export function SettingsNav() {
             {t(label)}
           </h2>
           <ul className="flex flex-row flex-wrap gap-0.5 md:flex-col">
-            {SETTINGS_NAV.filter((i) => i.group === group && (!i.adminOnly || isAdmin)).map(
-              (item) => {
-                const href = `/${org.slug}/settings/${item.segment}`;
-                const active = pathname === href || pathname.startsWith(`${href}/`);
-                return (
-                  <li key={item.segment}>
-                    <Link
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'block rounded-md px-2 py-1.5 text-sm',
-                        active
-                          ? 'bg-surface-hover font-medium'
-                          : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
-                      )}
-                    >
-                      {t(item.labelKey)}
-                    </Link>
-                  </li>
-                );
-              },
-            )}
+            {SETTINGS_NAV.filter(
+              (i) =>
+                i.group === group &&
+                (!i.adminOnly || isAdmin) &&
+                (!i.roles || i.roles.includes(org.role)),
+            ).map((item) => {
+              const href = `/${org.slug}/settings/${item.segment}`;
+              const active = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <li key={item.segment}>
+                  <Link
+                    href={href}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'block rounded-md px-2 py-1.5 text-sm',
+                      active
+                        ? 'bg-surface-hover font-medium'
+                        : 'text-fg-muted hover:bg-surface-hover hover:text-fg',
+                    )}
+                  >
+                    {t(item.labelKey)}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}
