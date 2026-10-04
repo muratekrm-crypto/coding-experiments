@@ -50,7 +50,7 @@ const CommentItem = memo(function CommentItem({
   const mine = !!controller.me && c.author?.id === controller.me;
   const authorName = tombstone
     ? t('comments.item.tombstoneLabel')
-    : (c.author?.name ?? t('comments.item.deletedUser'));
+    : (c.author?.name ?? t('comments.item.automation'));
   const canEdit = scope.canEdit(c);
   const canDelete = scope.canDelete(c);
   const canReact = scope.canPost && !tombstone && !c.sendStatus;
@@ -287,7 +287,7 @@ export const ThreadItem = memo(function ThreadItem({
   const replying = replyingTo === thread.id;
   const repliesId = useId();
   const canReply = canPost && !thread.sendStatus;
-  const rootName = thread.author?.name ?? t('comments.item.deletedUser');
+  const rootName = thread.author?.name ?? t('comments.item.automation');
 
   return (
     <CommentItem

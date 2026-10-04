@@ -23,7 +23,6 @@ export default {
     empty: 'Önce bir şey yazın veya bir dosya ekleyin.',
   },
   item: {
-    deletedUser: 'Silinmiş kullanıcı',
     automation: 'Otomasyon',
     you: 'siz',
     edited: 'düzenlendi',

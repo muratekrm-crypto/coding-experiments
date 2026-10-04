@@ -188,6 +188,7 @@ export function CommentsScope({
         // Not rendered yet (collapsed thread expanding, timeline still loading older pages).
         attempts += 1;
         if (attempts < DEEP_LINK_ATTEMPTS) timer = setTimeout(tryReveal, 150);
+        else setHandled(deepLink);
         return;
       }
       el.scrollIntoView?.({
@@ -316,7 +317,7 @@ export function CommentsScope({
             {moderation ? (
               <span className="mt-2 block font-medium text-fg">
                 {t('comments.delete.moderation', {
-                  name: deleting?.author?.name ?? t('comments.item.deletedUser'),
+                  name: deleting?.author?.name ?? t('comments.item.automation'),
                 })}
               </span>
             ) : null}

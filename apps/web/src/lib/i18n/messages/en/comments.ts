@@ -21,7 +21,6 @@ export default {
     empty: 'Write something or attach a file first.',
   },
   item: {
-    deletedUser: 'Deleted user',
     automation: 'Automation',
     you: 'you',
     edited: 'edited',

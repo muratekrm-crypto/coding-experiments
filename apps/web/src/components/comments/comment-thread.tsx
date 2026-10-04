@@ -1,7 +1,7 @@
 'use client';
 
 import { Lock, MessagesSquare } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
 import { useT } from '@/lib/i18n/provider';
@@ -42,7 +42,7 @@ export interface CommentThreadProps {
  */
 export function CommentThread({
   orgId,
-  target,
+  target: targetProp,
   canComment,
   readOnly = false,
   readOnlyReason,
@@ -54,6 +54,11 @@ export function CommentThread({
   const t = useT();
   const { org } = useOrg();
   const { message, announce } = useAnnouncer();
+  // Callers often pass an inline object: keep one identity per target.
+  const target = useMemo(
+    () => ({ type: targetProp.type, id: targetProp.id }),
+    [targetProp.type, targetProp.id],
+  );
   const controller = useComments({ orgId, target, room, onAnnounce: announce });
   const allowed = canComment ?? org.role !== 'viewer';
   const headingId = useId();
