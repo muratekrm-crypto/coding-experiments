@@ -1,10 +1,15 @@
 import { Extension, type AnyExtension, type Editor, type Range } from '@tiptap/core';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
+import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
 import Highlight from '@tiptap/extension-highlight';
+import Image from '@tiptap/extension-image';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import Mention from '@tiptap/extension-mention';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
 import { TableKit } from '@tiptap/extension-table';
+import TextAlign from '@tiptap/extension-text-align';
 import { Placeholder } from '@tiptap/extensions';
 import { PluginKey } from '@tiptap/pm/state';
 import StarterKit from '@tiptap/starter-kit';
@@ -147,9 +152,23 @@ export function buildExtensions(options: BuildExtensionsOptions): AnyExtension[]
     }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    Highlight,
+    Highlight.configure({ multicolor: true }),
   ];
-  if (full) exts.push(TableKit.configure({ table: { resizable: false } }));
+  if (full) {
+    exts.push(TableKit.configure({ table: { resizable: false } }));
+    // Schema parity with the server's collaborative document schema
+    // (apps/server/src/modules/documents/schema.ts): a node or mark unknown to the editor is
+    // dropped from the shared Yjs document by the ProseMirror binding.
+    exts.push(
+      Subscript,
+      Superscript,
+      Image,
+      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Details,
+      DetailsSummary,
+      DetailsContent,
+    );
+  }
   if (options.placeholder) exts.push(Placeholder.configure({ placeholder: options.placeholder }));
   if (options.slash) exts.push(slashCommands(options.slash.labels, options.slash.popupLabel));
   if (options.mentions) {

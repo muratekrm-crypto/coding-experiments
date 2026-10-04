@@ -1,0 +1,929 @@
+type Comment {
+  attachments: [CommentAttachment!]!
+
+  """Null for deleted comments or deleted accounts."""
+  author: User
+
+  """Rich text; null for deleted comments."""
+  body: JSON
+  bodyText: String!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  editedAt: DateTime
+  id: ID!
+
+  """Root comment id for replies."""
+  parentId: ID
+  reactions: [Reaction!]!
+
+  """Live replies, oldest first (thread roots only)."""
+  replies: [Comment!]!
+  replyCount: Int!
+  updatedAt: DateTime!
+}
+
+type CommentAttachment {
+  contentType: String!
+  createdAt: DateTime!
+  filename: String!
+  id: ID!
+  sizeBytes: Int!
+}
+
+type CommentConnection {
+  edges: [CommentEdge!]!
+  nodes: [Comment!]!
+  pageInfo: PageInfo!
+}
+
+type CommentEdge {
+  cursor: String!
+  node: Comment!
+}
+
+input CreateCommentInput {
+  attachmentIds: [ID!]
+
+  """Rich text (ProseMirror JSON)."""
+  body: JSON!
+  clientId: String
+
+  """Root comment to reply to."""
+  parentId: ID
+}
+
+"""Same fields and validation as `POST /api/v1/orgs/{orgId}/issues`."""
+input CreateIssueInput {
+  assigneeId: ID
+  attachmentIds: [ID!]
+
+  """Values keyed by custom field id."""
+  customFields: JSON
+
+  """Rich text (ProseMirror JSON) or null."""
+  description: JSON
+  dueDate: Date
+  estimate: Float
+  labelIds: [ID!]
+  milestoneId: ID
+  parentId: ID
+  priority: Int
+  projectId: ID
+
+  """Recurrence rule (see REST docs) or null."""
+  recurrence: JSON
+  startDate: Date
+  stateId: ID
+  teamId: ID!
+  templateId: ID
+  title: String
+}
+
+type CreateIssuePayload {
+  issue: Issue!
+
+  """
+  True when an earlier request with the same idempotencyKey created the issue.
+  """
+  replayed: Boolean!
+}
+
+"""The authenticated user (private profile fields)."""
+type CurrentUser {
+  avatarUrl: String
+  createdAt: DateTime!
+  email: String!
+  emailVerified: Boolean!
+  id: ID!
+  locale: String!
+  name: String!
+  timezone: String!
+}
+
+"""A calendar date without time zone, serialized as YYYY-MM-DD."""
+scalar Date
+
+"""
+An instant in time, serialized as an ISO-8601 UTC string (e.g. 2026-01-31T09:30:00.000Z).
+"""
+scalar DateTime
+
+type DeleteCommentPayload {
+  id: ID!
+}
+
+"""A page with its content."""
+type Document {
+  archivedAt: DateTime
+
+  """Ancestors from the root page down to the direct parent."""
+  breadcrumbs: [DocumentBreadcrumb!]!
+
+  """Rich text (ProseMirror JSON)."""
+  content: JSON!
+  createdAt: DateTime!
+  hasChildren: Boolean!
+  icon: String
+  id: ID!
+  isFavorite: Boolean!
+  kind: DocumentKind!
+  parentId: ID
+  position: Float!
+  projectId: ID
+  revision: Int!
+  spaceId: ID!
+  title: String!
+  updatedAt: DateTime!
+  url: String!
+  viewerCanDelete: Boolean!
+  viewerCanEdit: Boolean!
+}
+
+type DocumentBreadcrumb {
+  icon: String
+  id: ID!
+  title: String!
+}
+
+enum DocumentKind {
+  DATABASE
+  PAGE
+}
+
+"""
+A page in a space tree (metadata only; fetch `document(id)` for content).
+"""
+type DocumentSummary {
+  archivedAt: DateTime
+  createdAt: DateTime!
+  hasChildren: Boolean!
+  icon: String
+  id: ID!
+  kind: DocumentKind!
+  parentId: ID
+  position: Float!
+  projectId: ID
+  revision: Int!
+  spaceId: ID!
+  title: String!
+  updatedAt: DateTime!
+  url: String!
+}
+
+type DocumentSummaryConnection {
+  edges: [DocumentSummaryEdge!]!
+  nodes: [DocumentSummary!]!
+  pageInfo: PageInfo!
+}
+
+type DocumentSummaryEdge {
+  cursor: String!
+  node: DocumentSummary!
+}
+
+type Issue {
+  archivedAt: DateTime
+  assignee: User
+  canceledAt: DateTime
+
+  """Sub-issues in teams the viewer can read."""
+  children(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: IssueFilter
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    orderBy: IssueOrder
+  ): IssueConnection!
+
+  """Live comments, replies included."""
+  commentCount: Int!
+
+  """
+  Thread roots oldest first, each with its live replies. Deleted roots with replies are tombstones (body null).
+  """
+  comments(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+  ): CommentConnection!
+  completedAt: DateTime
+  createdAt: DateTime!
+  creator: User
+
+  """Values keyed by custom field id."""
+  customFields: JSON!
+
+  """Rich text (ProseMirror JSON)."""
+  description: JSON
+  dueDate: Date
+  estimate: Float
+  id: ID!
+
+  """e.g. ENG-42"""
+  identifier: String!
+  labels: [Label!]!
+  milestone: Milestone
+  number: Int!
+
+  """Null when top-level or when the viewer cannot read the parent’s team."""
+  parent: Issue
+
+  """0 none, 1 urgent, 2 high, 3 medium, 4 low."""
+  priority: Int!
+
+  """Null when unset or when the viewer cannot read the project."""
+  project: Project
+  recurrence: JSON
+
+  """Relations to issues the viewer can read."""
+  relations: [IssueRelation!]!
+  sortOrder: Float!
+  startDate: Date
+  startedAt: DateTime
+  state: WorkflowState!
+  subIssueCounts: SubIssueCounts!
+  team: Team!
+  title: String!
+  updatedAt: DateTime!
+  url: String!
+
+  """Optimistic concurrency token for updateIssue."""
+  version: Int!
+}
+
+type IssueConnection {
+  edges: [IssueEdge!]!
+  nodes: [Issue!]!
+  pageInfo: PageInfo!
+}
+
+"""Non-archived issues per workflow state type."""
+type IssueCountsByStateType {
+  backlog: Int!
+  canceled: Int!
+  completed: Int!
+  started: Int!
+  unstarted: Int!
+}
+
+type IssueEdge {
+  cursor: String!
+  node: Issue!
+}
+
+"""Same filters as `GET /api/v1/orgs/{orgId}/issues`."""
+input IssueFilter {
+  """A user id, "me", or "none" (unassigned)."""
+  assigneeId: String
+
+  """A user id or "me"."""
+  creatorId: String
+  dueFrom: Date
+  dueTo: Date
+  includeArchived: Boolean
+
+  """Issues carrying ANY of these labels."""
+  labelIds: [ID!]
+  milestoneId: ID
+
+  """A parent issue id, or "none" for top-level issues."""
+  parentId: String
+
+  """0 none, 1 urgent, 2 high, 3 medium, 4 low."""
+  priorities: [Int!]
+
+  """A project id or "none"."""
+  projectId: String
+
+  """Title substring or identifier ("ENG-42", "42")."""
+  q: String
+  stateIds: [ID!]
+  stateTypes: [WorkflowStateType!]
+  teamId: ID
+}
+
+input IssueOrder {
+  direction: OrderDirection! = DESC
+  field: IssueSortField! = UPDATED_AT
+}
+
+type IssueRelation {
+  """Relation id."""
+  id: ID!
+
+  """The related issue."""
+  issue: Issue!
+  type: IssueRelationType!
+}
+
+"""
+A relation as seen from the issue it is listed on (reverse directions: BLOCKED_BY, DUPLICATED_BY).
+"""
+enum IssueRelationType {
+  BLOCKED_BY
+  BLOCKS
+  DUPLICATED_BY
+  DUPLICATES
+  RELATES
+}
+
+enum IssueSortField {
+  CREATED_AT
+  DUE_DATE
+  NUMBER
+  PRIORITY
+  SORT_ORDER
+  UPDATED_AT
+}
+
+"""
+Arbitrary JSON (rich text documents are ProseMirror JSON; inputs are validated by the same schemas as the REST API).
+"""
+scalar JSON
+
+type Label {
+  archivedAt: DateTime
+  color: String!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  name: String!
+
+  """Null for organization-wide labels."""
+  team: Team
+}
+
+type MarkNotificationsReadPayload {
+  """Notifications that changed (ids that are not yours are ignored)."""
+  updated: Int!
+}
+
+"""A member of the organization."""
+type Member {
+  """Hidden (null) from guests and viewers, except their own."""
+  email: String
+  joinedAt: DateTime!
+  role: OrgRole!
+  user: User!
+}
+
+type MemberConnection {
+  edges: [MemberEdge!]!
+  nodes: [Member!]!
+  pageInfo: PageInfo!
+}
+
+type MemberEdge {
+  cursor: String!
+  node: Member!
+}
+
+"""
+An organization the viewer belongs to (API keys only see their own organization).
+"""
+type Membership {
+  icon: String
+  name: String!
+  organizationId: ID!
+  role: OrgRole!
+  slug: String!
+}
+
+type Milestone {
+  completedAt: DateTime
+  description: String
+  id: ID!
+  name: String!
+  progress: Progress!
+
+  """Null when the viewer cannot read the project."""
+  project: Project
+  targetDate: Date
+}
+
+type Mutation {
+  archiveIssue(
+    """Issue id or identifier."""
+    id: ID!
+    orgId: ID!
+  ): Issue!
+  createComment(
+    input: CreateCommentInput!
+
+    """Issue id or identifier."""
+    issueId: ID!
+    orgId: ID!
+  ): Comment!
+  createIssue(
+    """
+    Like the REST Idempotency-Key header: retries return the original issue.
+    """
+    idempotencyKey: String
+    input: CreateIssueInput!
+    orgId: ID!
+  ): CreateIssuePayload!
+
+  """
+  Soft delete (author, or org owner/admin): the body is cleared, replies stay.
+  """
+  deleteComment(id: ID!, orgId: ID!): DeleteCommentPayload!
+
+  """
+  Mark your notifications read (by ids, or all of them). Not available to API keys.
+  """
+  markNotificationsRead(
+    """Mark every inbox notification read."""
+    all: Boolean
+
+    """Mark these notifications read."""
+    ids: [ID!]
+    orgId: ID!
+
+    """With all: only these types."""
+    types: [NotificationType!]
+  ): MarkNotificationsReadPayload!
+  updateComment(id: ID!, input: UpdateCommentInput!, orgId: ID!): Comment!
+
+  """
+  Partial update. With input.version, a stale write fails with VERSION_CONFLICT.
+  """
+  updateIssue(
+    """Issue id or identifier."""
+    id: ID!
+    input: UpdateIssueInput!
+    orgId: ID!
+  ): Issue!
+}
+
+type Notification {
+  actor: User
+  archivedAt: DateTime
+  createdAt: DateTime!
+
+  """Type-specific render snapshot."""
+  data: JSON!
+  entityId: ID!
+  entityType: String!
+
+  """With grouped: true."""
+  groupCount: Int
+  groupKey: String!
+
+  """With grouped: true."""
+  groupUnreadCount: Int
+  id: ID!
+  readAt: DateTime
+  title: String!
+  type: NotificationType!
+
+  """App path including the org slug."""
+  url: String!
+}
+
+type NotificationConnection {
+  edges: [NotificationEdge!]!
+  nodes: [Notification!]!
+  pageInfo: PageInfo!
+}
+
+type NotificationEdge {
+  cursor: String!
+  node: Notification!
+}
+
+"""
+ALL: inbox (not archived); UNREAD: unread inbox items; ARCHIVED: archived items.
+"""
+enum NotificationFilter {
+  ALL
+  ARCHIVED
+  UNREAD
+}
+
+enum NotificationType {
+  ASSIGNMENT
+  AUTOMATION
+  COMMENT
+  DEPENDENCY_CHANGE
+  INVITE
+  MENTION
+  PROJECT_UPDATE
+  STATUS_CHANGE
+  THREAD_REPLY
+}
+
+enum OrderDirection {
+  ASC
+  DESC
+}
+
+enum OrgRole {
+  ADMIN
+  GUEST
+  MEMBER
+  OWNER
+  VIEWER
+}
+
+"""
+Everything below is resolved with the viewer’s role in this organization.
+"""
+type Organization {
+  createdAt: DateTime!
+  document(id: ID!): Document
+
+  """
+  One level of a space’s page tree, by position. Expand nodes with `hasChildren` by querying again with `parentId`.
+  """
+  documents(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    includeArchived: Boolean! = false
+
+    """Children of this page (root pages when omitted)."""
+    parentId: ID
+    spaceId: ID!
+  ): DocumentSummaryConnection!
+  icon: String
+  id: ID!
+
+  """An issue by id or identifier (exactly one)."""
+  issue(id: ID, identifier: String): Issue
+
+  """
+  Issues in teams the viewer can read (same filters and ordering as REST).
+  """
+  issues(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: IssueFilter
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    orderBy: IssueOrder
+  ): IssueConnection!
+
+  """
+  Organization-wide labels plus those of readable teams (or of `teamId`).
+  """
+  labels(includeArchived: Boolean! = false, teamId: ID): [Label!]!
+  memberCount: Int!
+
+  """Members by name."""
+  members(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+
+    """Name or email substring."""
+    q: String
+    role: OrgRole
+  ): MemberConnection!
+  name: String!
+
+  """The viewer’s own notifications, newest first."""
+  notifications(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: NotificationFilter! = ALL
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+
+    """Collapse items sharing a group key into the newest one."""
+    grouped: Boolean! = false
+    types: [NotificationType!]
+  ): NotificationConnection!
+  project(id: ID!): Project
+
+  """Projects the viewer can read."""
+  projects(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: ProjectFilter
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    orderBy: ProjectSortField = UPDATED
+  ): ProjectConnection!
+
+  """The viewer's role."""
+  role: OrgRole!
+
+  """
+  Full-text search restricted to what the viewer can read (rate limited like REST).
+  """
+  search(
+    """1–50 (default 20)."""
+    limit: Int
+    projectId: ID
+    query: String!
+    teamId: ID
+    types: [SearchType!]
+  ): [SearchHit!]!
+  slug: String!
+
+  """Document spaces the viewer can read."""
+  spaces(includeArchived: Boolean! = false): [Space!]!
+
+  """A team by key (e.g. "ENG")."""
+  team(key: String!): Team
+
+  """Teams the viewer can read, by name."""
+  teams(
+    includeArchived: Boolean! = false
+
+    """Only my teams."""
+    mine: Boolean! = false
+  ): [Team!]!
+  unreadNotificationCount: Int!
+}
+
+"""
+Relay page info. Pagination is forward-only (keyset): pass `endCursor` as `after`.
+"""
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+
+  """True when the page was requested with an `after` cursor."""
+  hasPreviousPage: Boolean!
+  startCursor: String
+}
+
+"""
+Issue progress counted over non-archived issues in teams the viewer can read; total excludes canceled.
+"""
+type Progress {
+  canceled: Int!
+  completed: Int!
+  percent: Int!
+  started: Int!
+  total: Int!
+}
+
+type Project {
+  archivedAt: DateTime
+  color: String
+  completedAt: DateTime
+  createdAt: DateTime!
+
+  """Rich text (ProseMirror JSON)."""
+  description: JSON
+  health: ProjectHealth
+  icon: String
+  id: ID!
+
+  """Issues of the project in teams the viewer can read."""
+  issues(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: IssueFilter
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    orderBy: IssueOrder
+  ): IssueConnection!
+  lead: User
+  milestones: [Milestone!]!
+  name: String!
+  progress: Progress!
+  startDate: Date
+  status: ProjectStatus!
+  targetDate: Date
+
+  """Linked teams the viewer can read."""
+  teams: [Team!]!
+  updatedAt: DateTime!
+  url: String!
+}
+
+type ProjectConnection {
+  edges: [ProjectEdge!]!
+  nodes: [Project!]!
+  pageInfo: PageInfo!
+}
+
+type ProjectEdge {
+  cursor: String!
+  node: Project!
+}
+
+"""Same filters as `GET /api/v1/orgs/{orgId}/projects`."""
+input ProjectFilter {
+  includeArchived: Boolean
+  leadId: ID
+
+  """Case-insensitive substring of the project name."""
+  q: String
+  status: [ProjectStatus!]
+  teamId: ID
+}
+
+enum ProjectHealth {
+  AT_RISK
+  OFF_TRACK
+  ON_TRACK
+}
+
+"""UPDATED and CREATED sort newest first; NAME sorts A→Z."""
+enum ProjectSortField {
+  CREATED
+  NAME
+  UPDATED
+}
+
+enum ProjectStatus {
+  CANCELED
+  COMPLETED
+  PAUSED
+  PLANNED
+  STARTED
+}
+
+type Query {
+  """
+  An organization the viewer belongs to, by id or slug (exactly one). Non-members and API keys of other organizations get NOT_FOUND.
+  """
+  organization(id: ID, slug: String): Organization
+
+  """The authenticated user and their organizations."""
+  viewer: Viewer!
+}
+
+type Reaction {
+  count: Int!
+  emoji: String!
+  reactedByMe: Boolean!
+}
+
+type SearchHit {
+  id: ID!
+  meta: JSON!
+  score: Float!
+
+  """HTML whose only markup is <mark>…</mark> (everything else escaped)."""
+  snippet: String
+
+  """Plain text."""
+  title: String!
+  type: SearchType!
+  url: String!
+}
+
+enum SearchType {
+  CHANNEL
+  DOCUMENT
+  ISSUE
+  MESSAGE
+  PROJECT
+  TEAM
+  USER
+}
+
+type Space {
+  archivedAt: DateTime
+  createdAt: DateTime!
+  description: String
+  icon: String
+  id: ID!
+  memberCount: Int!
+  myRole: SpaceRole
+  name: String!
+  updatedAt: DateTime!
+  url: String!
+  viewerCanCreateDocuments: Boolean!
+  visibility: Visibility!
+}
+
+enum SpaceRole {
+  ADMIN
+  MEMBER
+}
+
+"""
+Non-archived sub-issues in readable teams; completed = completed or canceled.
+"""
+type SubIssueCounts {
+  completed: Int!
+  total: Int!
+}
+
+type Team {
+  archivedAt: DateTime
+  color: String
+  createdAt: DateTime!
+  description: String
+  icon: String
+  id: ID!
+  issueCounts: IssueCountsByStateType!
+  issues(
+    """Return items after this cursor (`pageInfo.endCursor`)."""
+    after: String
+    filter: IssueFilter
+
+    """Page size, 1–100 (default 50)."""
+    first: Int
+    orderBy: IssueOrder
+  ): IssueConnection!
+  key: String!
+
+  """Organization-wide labels plus the team’s own."""
+  labels(includeArchived: Boolean! = false): [Label!]!
+  memberCount: Int!
+
+  """The viewer's role in the team (null when not a member)."""
+  myRole: TeamRole
+  name: String!
+  states: [WorkflowState!]!
+  updatedAt: DateTime!
+  url: String!
+  visibility: Visibility!
+}
+
+enum TeamRole {
+  LEAD
+  MEMBER
+}
+
+input UpdateCommentInput {
+  """Rich text (ProseMirror JSON)."""
+  body: JSON!
+  clientId: String
+}
+
+"""
+Same fields and validation as `PATCH /api/v1/orgs/{orgId}/issues/{id}`. With `version`, a stale write fails with VERSION_CONFLICT.
+"""
+input UpdateIssueInput {
+  addLabelIds: [ID!]
+  assigneeId: ID
+
+  """Values keyed by custom field id."""
+  customFields: JSON
+
+  """Rich text (ProseMirror JSON) or null."""
+  description: JSON
+  dueDate: Date
+  estimate: Float
+  labelIds: [ID!]
+  milestoneId: ID
+  parentId: ID
+  priority: Int
+  projectId: ID
+
+  """Recurrence rule (see REST docs) or null."""
+  recurrence: JSON
+  removeLabelIds: [ID!]
+  startDate: Date
+  stateId: ID
+
+  """Move the issue to another team."""
+  teamId: ID
+  title: String
+  version: Int
+}
+
+"""A person (public profile fields only)."""
+type User {
+  avatarUrl: String
+  id: ID!
+  name: String!
+}
+
+type Viewer {
+  memberships: [Membership!]!
+  user: CurrentUser!
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+type WorkflowState {
+  color: String!
+  id: ID!
+  isDefault: Boolean!
+  name: String!
+  position: Float!
+  team: Team!
+  type: WorkflowStateType!
+}
+
+enum WorkflowStateType {
+  BACKLOG
+  CANCELED
+  COMPLETED
+  STARTED
+  UNSTARTED
+}

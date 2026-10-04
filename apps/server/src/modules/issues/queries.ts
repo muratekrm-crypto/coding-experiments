@@ -16,17 +16,18 @@ import {
   decodeCursor,
   diffInDays,
   encodeCursor,
+  isUuid,
   parseIssueIdentifier,
   type CursorValue,
 } from '@nexus/shared';
 import type { issuesContract } from '@nexus/shared/contracts';
 import { schema } from '@nexus/db';
 import type { AppContext } from '../../context';
-import { authorize, loadTeam } from '../../authz/resources';
+import { authorize, loadTeam, type IssueRow } from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import { ValidationError } from '../../lib/errors';
 import { escapeLike } from '../organizations/service';
-import { toIssueSummaries } from './dto';
+import { toIssueSummaries, type Viewer } from './dto';
 import { viewerOf } from './internal';
 import { isValidCursorKey, NO_DUE_ASC, NO_DUE_DESC } from './logic';
 
@@ -170,25 +171,58 @@ function sortSpec(sort: IssueSort, order: 'asc' | 'desc'): SortSpec {
   }
 }
 
-export async function listIssues(
+/** Keyset condition for `query.cursor` (400 when malformed or issued for another sort). */
+function cursorCondition(query: ListIssuesQuery, spec: SortSpec): SQL | undefined {
+  if (!query.cursor) return undefined;
+  const cursor = decodeCursor(query.cursor);
+  if (!cursor || !isValidCursorKey(query.sort, cursor.k) || !/^[0-9a-f-]{36}$/i.test(cursor.id))
+    throw new ValidationError('Invalid cursor', [
+      { path: 'query.cursor', message: 'Invalid or mismatched cursor' },
+    ]);
+  const cmp = query.order === 'asc' ? sql`>` : sql`<`;
+  return sql`(${spec.expr}, ${i.id}) ${cmp} (${spec.param(cursor.k)}, ${cursor.id}::uuid)`;
+}
+
+/** One page of issue rows, each with the cursor that resumes the list right after it. */
+export interface IssueRowPage {
+  rows: Array<{ issue: IssueRow; cursor: string }>;
+  pageInfo: { nextCursor: string | null; hasMore: boolean };
+}
+
+const EMPTY_ROW_PAGE: IssueRowPage = { rows: [], pageInfo: { nextCursor: null, hasMore: false } };
+
+function rowPage(
+  fetched: ReadonlyArray<{ issue: IssueRow; key: string }>,
+  limit: number,
+  spec: SortSpec,
+): IssueRowPage {
+  const hasMore = fetched.length > limit;
+  const rows = fetched.slice(0, limit).map((r) => ({
+    issue: r.issue,
+    cursor: encodeCursor({ k: spec.parseKey(r.key), id: r.issue.id }),
+  }));
+  return {
+    rows,
+    pageInfo: { hasMore, nextCursor: hasMore ? (rows.at(-1)?.cursor ?? null) : null },
+  };
+}
+
+/**
+ * The issue list as rows (REST assembles summaries from it; GraphQL resolves fields lazily).
+ * Restricted to the organization and the caller's readable teams.
+ */
+export async function listIssueRows(
   ctx: AppContext,
   org: OrgContext,
   query: ListIssuesQuery,
-): Promise<{ data: IssueSummary[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+): Promise<IssueRowPage & { viewer: Viewer }> {
   const { viewer, teamIds } = await scope(ctx, org, query.teamId);
-  if (teamIds.length === 0) return { data: [], pageInfo: { nextCursor: null, hasMore: false } };
+  if (teamIds.length === 0) return { ...EMPTY_ROW_PAGE, viewer };
 
   const spec = sortSpec(query.sort, query.order);
   const conds = filterConditions(org, query, teamIds);
-  if (query.cursor) {
-    const cursor = decodeCursor(query.cursor);
-    if (!cursor || !isValidCursorKey(query.sort, cursor.k) || !/^[0-9a-f-]{36}$/i.test(cursor.id))
-      throw new ValidationError('Invalid cursor', [
-        { path: 'query.cursor', message: 'Invalid or mismatched cursor' },
-      ]);
-    const cmp = query.order === 'asc' ? sql`>` : sql`<`;
-    conds.push(sql`(${spec.expr}, ${i.id}) ${cmp} (${spec.param(cursor.k)}, ${cursor.id}::uuid)`);
-  }
+  const after = cursorCondition(query, spec);
+  if (after) conds.push(after);
   const dir = query.order === 'asc' ? sql`ASC` : sql`DESC`;
   const rows = await ctx.db
     .select({ issue: i, key: spec.keyText })
@@ -196,23 +230,79 @@ export async function listIssues(
     .where(and(...conds))
     .orderBy(sql`${spec.expr} ${dir}`, sql`${i.id} ${dir}`)
     .limit(query.limit + 1);
+  return { ...rowPage(rows, query.limit, spec), viewer };
+}
 
-  const hasMore = rows.length > query.limit;
-  const page = rows.slice(0, query.limit);
-  const last = page.at(-1);
+export async function listIssues(
+  ctx: AppContext,
+  org: OrgContext,
+  query: ListIssuesQuery,
+): Promise<{ data: IssueSummary[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+  const { viewer, rows, pageInfo } = await listIssueRows(ctx, org, query);
   return {
     data: await toIssueSummaries(
       ctx.db,
       org.id,
-      page.map((r) => r.issue),
+      rows.map((r) => r.issue),
       viewer,
     ),
-    pageInfo: {
-      hasMore,
-      nextCursor:
-        hasMore && last ? encodeCursor({ k: spec.parseKey(last.key), id: last.issue.id }) : null,
-    },
+    pageInfo,
   };
+}
+
+/** Columns a batched issue list can be partitioned by (a team's, project's or parent's issues). */
+export type IssuePartition = 'teamId' | 'projectId' | 'parentId';
+
+/**
+ * The same list as `listIssueRows` for several partitions at once — one query with
+ * row_number() per partition (GraphQL nested connections, e.g. every team's first 5 issues).
+ * Filters, ordering, cursor rules and readable-team restriction are identical; a cursor applies
+ * to every partition.
+ */
+export async function listIssueRowsByPartition(
+  ctx: AppContext,
+  org: OrgContext,
+  query: ListIssuesQuery,
+  by: IssuePartition,
+  partitionIds: readonly string[],
+): Promise<Map<string, IssueRowPage>> {
+  const out = new Map<string, IssueRowPage>(partitionIds.map((id) => [id, EMPTY_ROW_PAGE]));
+  const ids = [...new Set(partitionIds)].filter(isUuid);
+  const { teamIds } = await scope(ctx, org, query.teamId);
+  if (teamIds.length === 0 || ids.length === 0) return out;
+
+  const spec = sortSpec(query.sort, query.order);
+  const column = i[by];
+  const conds = [...filterConditions(org, query, teamIds), inArray(column, ids)];
+  const after = cursorCondition(query, spec);
+  if (after) conds.push(after);
+  const dir = query.order === 'asc' ? sql`ASC` : sql`DESC`;
+  const ranked = ctx.db
+    .select({
+      id: i.id,
+      partitionId: sql<string>`${column}`.as('partition_id'),
+      key: spec.keyText.as('sort_key'),
+      rn: sql<number>`row_number() OVER (PARTITION BY ${column} ORDER BY ${spec.expr} ${dir}, ${i.id} ${dir})`.as(
+        'rn',
+      ),
+    })
+    .from(i)
+    .where(and(...conds))
+    .as('ranked');
+  const rows = await ctx.db
+    .select({ issue: i, partitionId: ranked.partitionId, key: ranked.key, rn: ranked.rn })
+    .from(ranked)
+    .innerJoin(i, eq(i.id, ranked.id))
+    .where(lte(ranked.rn, query.limit + 1))
+    .orderBy(ranked.partitionId, ranked.rn);
+  const grouped = new Map<string, Array<{ issue: IssueRow; key: string }>>();
+  for (const r of rows) {
+    const list = grouped.get(r.partitionId) ?? [];
+    list.push({ issue: r.issue, key: r.key });
+    grouped.set(r.partitionId, list);
+  }
+  for (const [id, list] of grouped) out.set(id, rowPage(list, query.limit, spec));
+  return out;
 }
 
 // ---------------------------------------------------------------------------------- counts

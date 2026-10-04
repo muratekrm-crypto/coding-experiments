@@ -319,11 +319,15 @@ export async function transferOwnership(
 
 // -------------------------------------------------------------------------------- members
 
-export async function listMembers(
+/** Members page with the cursor resuming after each member (GraphQL edges need per-item cursors). */
+export async function listMemberPage(
   ctx: AppContext,
   org: OrgContext,
   query: { q?: string; role?: OrgRole; cursor?: string; limit: number },
-): Promise<{ data: Member[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+): Promise<{
+  data: Array<{ member: Member; cursor: string }>;
+  pageInfo: { nextCursor: string | null; hasMore: boolean };
+}> {
   authorize(org, 'read', { kind: 'member', targetRole: 'member', isSelf: false }, 'Organization');
   const cursor = decodeCursor(query.cursor);
   const m = schema.memberships;
@@ -362,22 +366,30 @@ export async function listMembers(
     .limit(query.limit + 1);
   const hideEmail = org.role === 'guest' || org.role === 'viewer';
   const hasMore = rows.length > query.limit;
-  const page = rows.slice(0, query.limit);
-  const last = page.at(-1);
-  return {
-    data: page.map((r) => ({
+  const page = rows.slice(0, query.limit).map((r) => ({
+    member: {
       userId: r.userId,
       name: r.name,
       email: hideEmail && r.userId !== org.subject.userId ? null : r.email,
       avatarUrl: r.avatarUrl,
       role: r.role,
       joinedAt: r.joinedAt.toISOString(),
-    })),
-    pageInfo: {
-      hasMore,
-      nextCursor: hasMore && last ? encodeCursor({ k: last.sortName, id: last.userId }) : null,
     },
+    cursor: encodeCursor({ k: r.sortName, id: r.userId }),
+  }));
+  return {
+    data: page,
+    pageInfo: { hasMore, nextCursor: hasMore ? (page.at(-1)?.cursor ?? null) : null },
   };
+}
+
+export async function listMembers(
+  ctx: AppContext,
+  org: OrgContext,
+  query: { q?: string; role?: OrgRole; cursor?: string; limit: number },
+): Promise<{ data: Member[]; pageInfo: { nextCursor: string | null; hasMore: boolean } }> {
+  const page = await listMemberPage(ctx, org, query);
+  return { data: page.data.map((m) => m.member), pageInfo: page.pageInfo };
 }
 
 export function escapeLike(value: string): string {

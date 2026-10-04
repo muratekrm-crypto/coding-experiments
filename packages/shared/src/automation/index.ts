@@ -1,18 +1,20 @@
 import { z } from 'zod';
 import { ISSUE_PRIORITIES, LIMITS, WORKFLOW_STATE_TYPES } from '../domain/constants';
+import { isUuid } from '../utils/identifiers';
 
 /**
  * Automation rule representation.
  *
  *   WHEN <trigger event> [AND conditions…] THEN <actions…>
  *
- * Examples (see docs/user-guide.md#automations):
+ * Examples (see docs/automations.md):
  *   WHEN issue status becomes Done            → trigger issue.updated, condition stateType changed_to "completed"
  *   WHEN issue priority becomes Urgent        → trigger issue.updated, condition priority changed_to 1
  *   WHEN issue created with label X           → trigger issue.created, condition labelIds contains X
  *
- * Evaluation is pure (this file). Execution, idempotency and recursion limits live in the
- * server's automation engine.
+ * Evaluation is pure (this file) and shared by the server engine, the dry-run endpoint and the
+ * web rule editor. Execution, idempotency, budgets and recursion limits live in the server's
+ * automation engine (apps/server/src/modules/automations).
  */
 
 export const AUTOMATION_TRIGGERS = ['issue.created', 'issue.updated', 'comment.created'] as const;
@@ -46,69 +48,176 @@ export const CONDITION_OPS = [
 ] as const;
 export type ConditionOp = (typeof CONDITION_OPS)[number];
 
+/** Operators that take no value (a value, if sent, is ignored). */
+export const VALUELESS_OPS: ReadonlySet<ConditionOp> = new Set([
+  'changed',
+  'is_empty',
+  'is_not_empty',
+]);
+/** Operators that compare against the previous snapshot: only meaningful for `issue.updated`. */
+export const TRANSITION_OPS: ReadonlySet<ConditionOp> = new Set([
+  'changed',
+  'changed_to',
+  'changed_from',
+]);
+
+const SCALAR_OPS = ['eq', 'neq', 'in', 'not_in', 'changed', 'changed_to', 'changed_from'] as const;
+const NULLABLE_OPS = [...SCALAR_OPS, 'is_empty', 'is_not_empty'] as const;
+
+/**
+ * Operators allowed per field (the rule editor builds its operator menus from this table).
+ * `labelIds` is a set: membership operators only; `title` is free text.
+ */
+export const CONDITION_OPS_BY_FIELD: Readonly<Record<ConditionField, readonly ConditionOp[]>> = {
+  stateId: SCALAR_OPS,
+  stateType: SCALAR_OPS,
+  priority: SCALAR_OPS,
+  assigneeId: NULLABLE_OPS,
+  labelIds: [
+    'contains',
+    'not_contains',
+    'changed',
+    'changed_to',
+    'changed_from',
+    'is_empty',
+    'is_not_empty',
+  ],
+  projectId: NULLABLE_OPS,
+  teamId: SCALAR_OPS,
+  estimate: NULLABLE_OPS,
+  title: ['eq', 'neq', 'contains', 'not_contains', 'changed', 'is_empty', 'is_not_empty'],
+};
+
+/** Fields holding ids of other entities (validated against the organization by the server). */
+export const ID_FIELDS: ReadonlySet<ConditionField> = new Set([
+  'stateId',
+  'assigneeId',
+  'labelIds',
+  'projectId',
+  'teamId',
+]);
+const NULLABLE_FIELDS: ReadonlySet<ConditionField> = new Set([
+  'assigneeId',
+  'projectId',
+  'estimate',
+]);
+
 const scalar = z.union([
   z.string().max(LIMITS.titleMax),
   z.number().finite(),
   z.boolean(),
   z.null(),
 ]);
+type Scalar = z.infer<typeof scalar>;
+
+/** Why a single comparison value does not fit the field (null when it does). */
+function valueProblem(field: ConditionField, value: Scalar): string | null {
+  if (value === null) return NULLABLE_FIELDS.has(field) ? null : `${field} cannot be empty`;
+  switch (field) {
+    case 'stateId':
+    case 'assigneeId':
+    case 'labelIds':
+    case 'projectId':
+    case 'teamId':
+      return typeof value === 'string' && isUuid(value) ? null : 'Expected an id';
+    case 'stateType':
+      return typeof value === 'string' &&
+        (WORKFLOW_STATE_TYPES as readonly string[]).includes(value)
+        ? null
+        : 'Unknown workflow state type';
+    case 'priority':
+      return typeof value === 'number' && (ISSUE_PRIORITIES as readonly number[]).includes(value)
+        ? null
+        : 'Unknown priority';
+    case 'estimate':
+      return typeof value === 'number' && value >= 0 ? null : 'Expected a non-negative number';
+    case 'title':
+      return typeof value === 'string' ? null : 'Expected text';
+  }
+}
 
 export const conditionSchema = z
   .object({
     field: z.enum(CONDITION_FIELDS),
     op: z.enum(CONDITION_OPS),
-    value: z.union([scalar, z.array(scalar).max(50)]).optional(),
+    value: z.union([scalar, z.array(scalar).min(1).max(50)]).optional(),
   })
   .strict()
   .superRefine((c, ctx) => {
-    const needsValue = !['changed', 'is_empty', 'is_not_empty'].includes(c.op);
-    if (needsValue && c.value === undefined) {
+    if (!CONDITION_OPS_BY_FIELD[c.field].includes(c.op)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Operator ${c.op} is not available for ${c.field}`,
+        path: ['op'],
+      });
+      return;
+    }
+    if (VALUELESS_OPS.has(c.op)) return;
+    if (c.value === undefined) {
       ctx.addIssue({
         code: 'custom',
         message: `Operator ${c.op} requires a value`,
         path: ['value'],
       });
+      return;
     }
-    if ((c.op === 'in' || c.op === 'not_in') && !Array.isArray(c.value)) {
+    const isList = c.op === 'in' || c.op === 'not_in';
+    if (isList !== Array.isArray(c.value)) {
       ctx.addIssue({
         code: 'custom',
-        message: `Operator ${c.op} requires an array value`,
+        message: isList
+          ? `Operator ${c.op} requires an array value`
+          : `Operator ${c.op} requires a single value`,
         path: ['value'],
       });
+      return;
     }
-    if (
-      c.field === 'stateType' &&
-      typeof c.value === 'string' &&
-      !(WORKFLOW_STATE_TYPES as readonly string[]).includes(c.value)
-    ) {
-      ctx.addIssue({ code: 'custom', message: 'Unknown workflow state type', path: ['value'] });
-    }
-    if (
-      c.field === 'priority' &&
-      typeof c.value === 'number' &&
-      !(ISSUE_PRIORITIES as readonly number[]).includes(c.value)
-    ) {
-      ctx.addIssue({ code: 'custom', message: 'Unknown priority', path: ['value'] });
-    }
-  });
-export type Condition = z.infer<typeof conditionSchema>;
+    const values = Array.isArray(c.value) ? c.value : [c.value];
+    values.forEach((v, i) => {
+      const problem = valueProblem(c.field, v);
+      if (problem)
+        ctx.addIssue({
+          code: 'custom',
+          message: problem,
+          path: Array.isArray(c.value) ? ['value', i] : ['value'],
+        });
+    });
+  })
+  .transform((c): { field: ConditionField; op: ConditionOp; value?: Scalar | Scalar[] } =>
+    VALUELESS_OPS.has(c.op) ? { field: c.field, op: c.op } : c,
+  );
+export type Condition = z.output<typeof conditionSchema>;
 
 const uuid = z.uuid();
 
+/** Maximum actions per rule (each one is a separate, ordered step of a single transaction). */
+export const MAX_ACTIONS_PER_RULE = 10;
+export const MAX_CONDITIONS_PER_RULE = 20;
+export const AUTOMATION_MESSAGE_MAX = 500;
+export const AUTOMATION_COMMENT_MAX = 2000;
+
 export const automationActionSchema = z.discriminatedUnion('type', [
   z
-    .object({ type: z.literal('notify_watchers'), message: z.string().max(500).optional() })
+    .object({
+      type: z.literal('notify_watchers'),
+      message: z.string().trim().max(AUTOMATION_MESSAGE_MAX).optional(),
+    })
     .strict(),
   z
     .object({
       type: z.literal('notify_users'),
-      userIds: z.array(uuid).min(1).max(50),
-      message: z.string().max(500).optional(),
+      userIds: z
+        .array(uuid)
+        .min(1)
+        .max(50)
+        .transform((ids) => [...new Set(ids)]),
+      message: z.string().trim().max(AUTOMATION_MESSAGE_MAX).optional(),
     })
     .strict(),
   z
     .object({
       type: z.literal('assign'),
+      /** A user id, the issue team's lead, the issue's creator, or null to unassign. */
       assignee: z.union([uuid, z.literal('team_lead'), z.literal('creator'), z.null()]),
     })
     .strict(),
@@ -122,19 +231,53 @@ export const automationActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('add_label'), labelId: uuid }).strict(),
   z.object({ type: z.literal('remove_label'), labelId: uuid }).strict(),
   z.object({ type: z.literal('move_to_project'), projectId: z.union([uuid, z.null()]) }).strict(),
-  z.object({ type: z.literal('add_comment'), body: z.string().min(1).max(2000) }).strict(),
+  z
+    .object({
+      type: z.literal('add_comment'),
+      body: z.string().trim().min(1).max(AUTOMATION_COMMENT_MAX),
+    })
+    .strict(),
 ]);
-export type AutomationAction = z.infer<typeof automationActionSchema>;
+export type AutomationAction = z.output<typeof automationActionSchema>;
+export type AutomationActionType = AutomationAction['type'];
+export const AUTOMATION_ACTION_TYPES = [
+  'notify_watchers',
+  'notify_users',
+  'assign',
+  'set_priority',
+  'set_state',
+  'add_label',
+  'remove_label',
+  'move_to_project',
+  'add_comment',
+] as const satisfies readonly AutomationActionType[];
 
 export const automationRuleSchema = z
   .object({
     trigger: z.enum(AUTOMATION_TRIGGERS),
     match: z.enum(['all', 'any']).default('all'),
-    conditions: z.array(conditionSchema).max(20).default([]),
-    actions: z.array(automationActionSchema).min(1).max(10),
+    conditions: z.array(conditionSchema).max(MAX_CONDITIONS_PER_RULE).default([]),
+    actions: z.array(automationActionSchema).min(1).max(MAX_ACTIONS_PER_RULE),
   })
-  .strict();
-export type AutomationRule = z.infer<typeof automationRuleSchema>;
+  .strict()
+  .superRefine((rule, ctx) => {
+    // Transition operators compare with the previous snapshot, which only updates have.
+    // `changed_to` on issue.created means "created with" and is allowed there.
+    rule.conditions.forEach((c, i) => {
+      const allowed =
+        rule.trigger === 'issue.updated' ||
+        (rule.trigger === 'issue.created' && c.op === 'changed_to') ||
+        !TRANSITION_OPS.has(c.op);
+      if (!allowed)
+        ctx.addIssue({
+          code: 'custom',
+          message: `Operator ${c.op} never matches a ${rule.trigger} event`,
+          path: ['conditions', i, 'op'],
+        });
+    });
+  });
+export type AutomationRule = z.output<typeof automationRuleSchema>;
+export type AutomationRuleInput = z.input<typeof automationRuleSchema>;
 
 /** The view of an issue that conditions can observe. */
 export interface IssueSnapshot {
@@ -151,7 +294,7 @@ export interface IssueSnapshot {
 
 export interface AutomationEvent {
   type: AutomationTrigger;
-  /** Snapshot before the change (absent for creations). */
+  /** Snapshot before the change (absent for creations and comments). */
   before?: IssueSnapshot | null;
   after: IssueSnapshot;
 }
@@ -204,15 +347,13 @@ export function evaluateCondition(condition: Condition, event: AutomationEvent):
       // A creation is not a change; only updates with a different value count.
       return event.before != null && !valueEquals(after, before);
     case 'changed_to':
+      // Without a previous snapshot only a creation counts ("created with"), never a comment.
+      if (event.before == null) return event.type === 'issue.created' && includesOrEquals(after, v);
       if (Array.isArray(after)) {
-        // For sets: the value was added in this change (or present on creation).
-        const wasPresent = event.before != null && includesValue(before as Value, v);
-        return includesValue(after, v) && !wasPresent;
+        // For sets: the value was added in this change.
+        return includesValue(after, v) && !includesValue(before as Value, v);
       }
-      return (
-        valueEquals(after, v) &&
-        (event.before == null ? event.type === 'issue.created' : !valueEquals(before as Value, v))
-      );
+      return valueEquals(after, v) && !valueEquals(before as Value, v);
     case 'changed_from':
       if (event.before == null) return false;
       if (Array.isArray(before)) return includesValue(before, v) && !includesValue(after, v);
@@ -220,16 +361,45 @@ export function evaluateCondition(condition: Condition, event: AutomationEvent):
   }
 }
 
+function includesOrEquals(after: Value, v: unknown): boolean {
+  return Array.isArray(after) ? includesValue(after, v) : valueEquals(after, v);
+}
+
 /** Does the rule fire for this event? */
 export function ruleMatches(
   rule: Pick<AutomationRule, 'trigger' | 'match' | 'conditions'>,
   event: AutomationEvent,
 ): boolean {
-  if (rule.trigger !== event.type) return false;
-  if (rule.conditions.length === 0) return true;
-  return rule.match === 'any'
-    ? rule.conditions.some((c) => evaluateCondition(c, event))
-    : rule.conditions.every((c) => evaluateCondition(c, event));
+  return explainRule(rule, event).matches;
+}
+
+export interface ConditionResult {
+  index: number;
+  condition: Condition;
+  result: boolean;
+  /** The observed value after the event. */
+  actual: unknown;
+  /** The observed value before the event (undefined when there is no previous snapshot). */
+  previous?: unknown;
+}
+
+/** Per-condition evaluation (dry runs and run history explain why a rule did or did not fire). */
+export function explainRule(
+  rule: Pick<AutomationRule, 'trigger' | 'match' | 'conditions'>,
+  event: AutomationEvent,
+): { matches: boolean; triggerMatches: boolean; conditions: ConditionResult[] } {
+  const triggerMatches = rule.trigger === event.type;
+  const conditions = rule.conditions.map((condition, index) => ({
+    index,
+    condition,
+    result: evaluateCondition(condition, event),
+    actual: event.after[condition.field],
+    ...(event.before ? { previous: event.before[condition.field] } : {}),
+  }));
+  const results = conditions.map((c) => c.result);
+  const conditionsMatch =
+    results.length === 0 || (rule.match === 'any' ? results.some(Boolean) : results.every(Boolean));
+  return { matches: triggerMatches && conditionsMatch, triggerMatches, conditions };
 }
 
 /** Maximum causal chain length: an automation-caused event at this depth will not trigger further rules. */
@@ -245,15 +415,15 @@ export type RecursionVerdict = { run: true } | { run: false; reason: 'max_depth'
 
 /**
  * Recursion guard: refuse to run when the causal chain is too deep or when this automation
- * already ran earlier in the same chain (A → B → A cycles).
+ * already ran earlier in the same chain (A → B → A cycles, and A re-triggering itself).
  */
 export function checkRecursion(
   automationId: string,
   causation: Causation | null | undefined,
 ): RecursionVerdict {
   if (!causation) return { run: true };
-  if (causation.depth >= MAX_AUTOMATION_DEPTH) return { run: false, reason: 'max_depth' };
   if (causation.automationIds.includes(automationId)) return { run: false, reason: 'cycle' };
+  if (causation.depth >= MAX_AUTOMATION_DEPTH) return { run: false, reason: 'max_depth' };
   return { run: true };
 }
 

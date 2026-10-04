@@ -18,6 +18,40 @@ import {
 const text = (s: string) => ({ head: new TextEncoder().encode(s), complete: true });
 const codePoints = (s: string) => Array.from(s).length;
 
+/**
+ * Characters that matter for filename safety (separators, dots, whitespace, C0/C1 controls,
+ * bidi overrides, lone surrogates, astral code points) mixed with ordinary text. Much faster
+ * than `unit: 'binary'` (whose generation alone took seconds) and more adversarial.
+ */
+const filenameChar = fc.oneof(
+  {
+    weight: 3,
+    arbitrary: fc.constantFrom(
+      '/',
+      '\\',
+      '.',
+      ' ',
+      '\t',
+      '\n',
+      '\u0000',
+      '\u001f',
+      '\u007f',
+      '\u0085',
+      '\u200b',
+      '\u202e',
+      '\u2066',
+      '\ufeff',
+      '\ud800',
+      '\udfff',
+      '😀',
+      '𝄞',
+      'é',
+      'e\u0301',
+    ),
+  },
+  { weight: 7, arbitrary: fc.string({ unit: 'grapheme-ascii', minLength: 1, maxLength: 1 }) },
+);
+
 describe('sanitizeFilename', () => {
   it.each([
     ['../../etc/passwd', 'passwd'],
@@ -53,15 +87,18 @@ describe('sanitizeFilename', () => {
 
   it('produces a safe, bounded, non-empty basename for any input (property)', () => {
     fc.assert(
-      fc.property(fc.string({ unit: 'binary', maxLength: 600 }), (raw) => {
+      // Boolean predicate: fast-check reports the counterexample itself.
+      fc.property(fc.string({ unit: filenameChar, maxLength: 600 }), (raw) => {
         const out = sanitizeFilename(raw);
-        expect(out.length).toBeGreaterThan(0);
-        expect(codePoints(out)).toBeLessThanOrEqual(FILENAME_MAX);
-        expect(out).not.toMatch(/[\\/]/);
-        // eslint-disable-next-line no-control-regex
-        expect(out).not.toMatch(/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/);
-        expect(out).not.toMatch(/^\s|\s$/);
-        expect(out).not.toMatch(/^\.+$/);
+        return (
+          out.length > 0 &&
+          codePoints(out) <= FILENAME_MAX &&
+          !/[\\/]/.test(out) &&
+          // eslint-disable-next-line no-control-regex
+          !/[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/.test(out) &&
+          !/^\s|\s$/.test(out) &&
+          !/^\.+$/.test(out)
+        );
       }),
       { numRuns: 500 },
     );

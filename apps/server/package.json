@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "openapi": "tsx scripts/export-openapi.ts"
+    "api:snapshot": "tsx scripts/openapi-snapshot.ts",
+    "graphql:schema": "tsx src/graphql/print-schema.ts --write"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.2",
@@ -46,7 +47,6 @@
     "fastify-plugin": "^6.0.0",
     "file-type": "^22.1.1",
     "graphql": "^16.14.2",
-    "graphql-yoga": "^5.24.1",
     "ioredis": "^5.11.1",
     "jose": "^6.2.12",
     "lib0": "^0.2.119",

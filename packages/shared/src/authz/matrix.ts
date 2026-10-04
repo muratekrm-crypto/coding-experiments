@@ -706,6 +706,72 @@ const CORE_MATRIX: readonly MatrixScenario[] = [
     N,
   ]),
 
+  // ------------------------------------------------------------------ Automation
+  s('automation.read', 'Automation', 'org-wide rule', 'read', { kind: 'automation', team: null }, [
+    Y,
+    Y,
+    Y,
+    N,
+    N,
+    N,
+  ]),
+  s(
+    'automation.read.private-team',
+    'Automation',
+    'rule of a private team, not a team member',
+    'read',
+    { kind: 'automation', team: privateTeamNonMember },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'automation.create',
+    'Automation',
+    'org-wide rule',
+    'create',
+    { kind: 'automation', team: null },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'automation.create.team-lead',
+    'Automation',
+    'rule of a public team, team lead',
+    'create',
+    { kind: 'automation', team: { visibility: 'public', teamRole: 'lead' } },
+    [Y, Y, Y, N, N, N],
+  ),
+  s(
+    'automation.update',
+    'Automation',
+    'rule of a public team, not lead',
+    'update',
+    { kind: 'automation', team: publicTeamNonMember },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'automation.update.archived',
+    'Automation',
+    'rule of an archived team, team lead',
+    'update',
+    { kind: 'automation', team: archivedPublicTeamLead },
+    [N, N, N, N, N, N],
+  ),
+  s(
+    'automation.delete',
+    'Automation',
+    'org-wide rule',
+    'delete',
+    { kind: 'automation', team: null },
+    [Y, Y, N, N, N, N],
+  ),
+  s(
+    'automation.administer',
+    'Automation',
+    'no administer action',
+    'administer',
+    { kind: 'automation', team: null },
+    [N, N, N, N, N, N],
+  ),
+
   // ------------------------------------------------------------------ Member management
   s(
     'member.read',

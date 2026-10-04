@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
-import { and, asc, count, eq, inArray, isNull, or, sql } from 'drizzle-orm';
-import { extractMentionedUserIds, extractPlainText, type RichTextDoc } from '@nexus/shared';
+import { and, asc, count, eq, inArray, isNull, lte, or, sql, type SQL } from 'drizzle-orm';
+import { extractMentionedUserIds, extractPlainText, isUuid, type RichTextDoc } from '@nexus/shared';
 import { commentsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AfterCommit, type AppContext } from '../../context';
@@ -13,12 +13,19 @@ import type { OrgContext } from '../../http/route';
 import { AppError, NotFoundError, ValidationError } from '../../lib/errors';
 import { linkAttachments } from '../attachments/link';
 import { listCommentAttachments, softDeleteCommentAttachments } from '../attachments/queries';
-import { afterTimeCursor, cursorKeyOf, decodeTimeCursor, timePage } from '../activity/keyset';
+import {
+  afterTimeCursor,
+  cursorKeyOf,
+  decodeTimeCursor,
+  encodeTimeCursor,
+  timePage,
+} from '../activity/keyset';
 import {
   authorizeTargetComment,
   authorizeTargetRead,
   loadComment,
   targetColumnValues,
+  targetOfRow,
   type CommentRow,
   type TargetAccess,
 } from './access';
@@ -28,6 +35,7 @@ type CommentAttachment = commentsContract.CommentAttachment;
 type CommentReactions = commentsContract.CommentReactions;
 type CommentRealtimeEvents = commentsContract.CommentRealtimeEvents;
 type CommentTarget = commentsContract.CommentTarget;
+type CommentTargetType = commentsContract.CommentTargetType;
 type CommentThread = commentsContract.CommentThread;
 type CreateCommentBody = commentsContract.CreateCommentBody;
 type ListCommentsQuery = commentsContract.ListCommentsQuery;
@@ -123,7 +131,7 @@ function toCommentDto(
 async function hydrate(
   db: Executor,
   org: OrgContext,
-  target: CommentTarget,
+  target: CommentTarget | ((row: CommentWithAuthor) => CommentTarget),
   rows: CommentWithAuthor[],
 ): Promise<Map<string, Comment>> {
   const ids = rows.map((r) => r.id);
@@ -131,10 +139,11 @@ async function hydrate(
     reactionSummaries(db, org.id, ids, org.subject.userId),
     listCommentAttachments(db, org.id, ids),
   ]);
+  const targetOf = typeof target === 'function' ? target : () => target;
   return new Map(
     rows.map((r) => [
       r.id,
-      toCommentDto(r, target, reactions.get(r.id) ?? [], attachments.get(r.id) ?? []),
+      toCommentDto(r, targetOf(r), reactions.get(r.id) ?? [], attachments.get(r.id) ?? []),
     ]),
   );
 }
@@ -183,6 +192,18 @@ function threadsOf(
   });
 }
 
+/** Thread roots shown in listings: live ones, and deleted ones that still have live replies. */
+function listedThreadRoot(): SQL {
+  const c = schema.comments;
+  return and(
+    isNull(c.parentId),
+    or(
+      isNull(c.deletedAt),
+      sql`EXISTS (SELECT 1 FROM ${c} r WHERE r.parent_id = ${c.id} AND r.deleted_at IS NULL)`,
+    ),
+  )!;
+}
+
 /**
  * Thread roots of a target, oldest first (keyset on created_at, id), each with its live
  * replies grouped. Deleted roots stay as tombstones while they still have live replies.
@@ -204,11 +225,7 @@ export async function listComments(
       and(
         eq(c.organizationId, org.id),
         eq(c[target.column], target.id),
-        isNull(c.parentId),
-        or(
-          isNull(c.deletedAt),
-          sql`EXISTS (SELECT 1 FROM ${c} r WHERE r.parent_id = ${c.id} AND r.deleted_at IS NULL)`,
-        ),
+        listedThreadRoot(),
         afterTimeCursor(c.createdAt, c.id, cursor, 'asc'),
       ),
     )
@@ -229,6 +246,103 @@ export async function listComments(
     (r) => threads.get(r.id)!,
   );
   return page;
+}
+
+const TARGET_COLUMN = {
+  issue: 'issueId',
+  document: 'documentId',
+  project_update: 'projectUpdateId',
+} as const satisfies Record<CommentTargetType, TargetAccess['column']>;
+
+/** A page of threads with the cursor that resumes the list after each thread. */
+export interface ThreadPage {
+  data: CommentThread[];
+  cursors: string[];
+  pageInfo: { nextCursor: string | null; hasMore: boolean };
+}
+
+/**
+ * `listComments` for several targets of one type in a single round trip (GraphQL nested
+ * connections: the first comments of every issue in a list). Same visibility, ordering and
+ * cursor rules, with row_number() per target. Precondition: the caller has already authorized
+ * read access to every target (GraphQL only resolves this below issues it returned).
+ */
+export async function listThreadsForTargets(
+  ctx: Pick<AppContext, 'db'>,
+  org: OrgContext,
+  type: CommentTargetType,
+  targetIds: readonly string[],
+  query: ListCommentsQuery,
+): Promise<Map<string, ThreadPage>> {
+  const empty: ThreadPage = {
+    data: [],
+    cursors: [],
+    pageInfo: { nextCursor: null, hasMore: false },
+  };
+  const out = new Map<string, ThreadPage>(targetIds.map((id) => [id, empty]));
+  const ids = [...new Set(targetIds)].filter(isUuid);
+  if (ids.length === 0) return out;
+  const c = schema.comments;
+  const column = c[TARGET_COLUMN[type]];
+  const cursor = decodeTimeCursor(query.cursor);
+  const ranked = ctx.db
+    .select({
+      id: c.id,
+      rn: sql<number>`row_number() OVER (PARTITION BY ${column} ORDER BY ${c.createdAt}, ${c.id})`.as(
+        'rn',
+      ),
+    })
+    .from(c)
+    .where(
+      and(
+        eq(c.organizationId, org.id),
+        inArray(column, ids),
+        listedThreadRoot(),
+        afterTimeCursor(c.createdAt, c.id, cursor, 'asc'),
+      ),
+    )
+    .as('ranked');
+  const rows = await ctx.db
+    .select({ ...commentColumns, cursorAt: cursorKeyOf(c.createdAt) })
+    .from(ranked)
+    .innerJoin(c, eq(c.id, ranked.id))
+    .leftJoin(schema.users, eq(schema.users.id, c.authorId))
+    .where(lte(ranked.rn, query.limit + 1))
+    .orderBy(asc(c.createdAt), asc(c.id));
+
+  const byTarget = new Map<string, typeof rows>();
+  for (const row of rows) {
+    const id = targetOfRow(row.comment).id;
+    const list = byTarget.get(id) ?? [];
+    list.push(row);
+    byTarget.set(id, list);
+  }
+  const roots = [...byTarget.values()].flatMap((list) =>
+    list.slice(0, query.limit).map(flattenAuthor),
+  );
+  const replies = await liveReplies(
+    ctx.db,
+    org.id,
+    roots.map((r) => r.id),
+  );
+  const dtos = await hydrate(ctx.db, org, (r) => targetOfRow(r), [...roots, ...replies]);
+  const threads = new Map(threadsOf(roots, replies, dtos).map((t) => [t.id, t]));
+  for (const [id, list] of byTarget) {
+    const page = timePage(
+      list.map((r) => ({ id: r.comment.id, cursorAt: r.cursorAt })),
+      query.limit,
+      (r) => ({
+        thread: threads.get(r.id)!,
+        cursor: encodeTimeCursor({ at: r.cursorAt, id: r.id }),
+      }),
+    );
+    out.set(id, {
+      data: page.data.map((p) => p.thread),
+      cursors: page.data.map((p) => p.cursor),
+      pageInfo: page.pageInfo,
+    });
+  }
+  return out;
 }
 
 /** One comment; a thread root comes with its live replies. */
@@ -254,7 +368,7 @@ async function resolveMentions(
   db: Executor,
   target: TargetAccess,
   body: RichTextDoc,
-  authorId: string,
+  authorId: string | null,
 ): Promise<string[]> {
   const candidates = extractMentionedUserIds(body).filter((id) => id !== authorId);
   if (candidates.length === 0) return [];
@@ -269,10 +383,9 @@ function publish<T extends keyof CommentRealtimeEvents>(
   room: string,
   type: T,
   data: CommentRealtimeEvents[T],
+  actorId: string | null = org.subject.userId,
 ): void {
-  hooks.afterCommit(() =>
-    ctx.realtime.publish([room], { type, orgId: org.id, actorId: org.subject.userId, data }),
-  );
+  hooks.afterCommit(() => ctx.realtime.publish([room], { type, orgId: org.id, actorId, data }));
 }
 
 export async function createComment(
@@ -282,100 +395,129 @@ export async function createComment(
   loadTarget: (db: Executor) => Promise<TargetAccess>,
   input: CreateCommentBody,
 ): Promise<Comment> {
-  const authorId = org.subject.userId;
-  return inTransaction(ctx, async (tx, hooks) => {
-    const target = await loadTarget(tx);
-    authorizeTargetComment(org, target);
+  return inTransaction(ctx, (tx, hooks) =>
+    insertComment(tx, hooks, ctx, org, actor, loadTarget, input, org.subject.userId),
+  );
+}
 
-    let parentId: string | null = null;
-    if (input.parentId) {
-      // FOR SHARE: a concurrent delete of the root waits for this reply (and vice versa).
-      const [parent] = await tx
-        .select({
-          id: schema.comments.id,
-          parentId: schema.comments.parentId,
-          targetId: schema.comments[target.column],
-          deletedAt: schema.comments.deletedAt,
-        })
-        .from(schema.comments)
-        .where(
-          and(eq(schema.comments.id, input.parentId), eq(schema.comments.organizationId, org.id)),
-        )
-        .limit(1)
-        .for('share');
-      if (!parent || parent.targetId !== target.id || parent.deletedAt)
-        throw new NotFoundError('Parent comment');
-      if (parent.parentId !== null)
-        throw new ValidationError('Replies can only be added to top-level comments', [
-          { path: 'body.parentId', message: 'Must reference a top-level comment' },
-        ]);
-      parentId = parent.id;
-    }
+/**
+ * Create a comment inside the caller's transaction. `authorId` null posts a comment without a
+ * human author (automation `add_comment` actions; the actor records who acted); such comments
+ * cannot carry attachments and do not subscribe anyone to the issue.
+ */
+export async function insertComment(
+  tx: Executor,
+  hooks: AfterCommit,
+  ctx: AppContext,
+  org: OrgContext,
+  actor: EventActor,
+  loadTarget: (db: Executor) => Promise<TargetAccess>,
+  input: CreateCommentBody,
+  authorId: string | null,
+): Promise<Comment> {
+  const target = await loadTarget(tx);
+  authorizeTargetComment(org, target);
+  if (input.attachmentIds?.length && !authorId)
+    throw new ValidationError('Comments without an author cannot have attachments', [
+      { path: 'body.attachmentIds', message: 'Not allowed' },
+    ]);
 
-    const bodyText = extractPlainText(input.body);
-    const mentionedUserIds = await resolveMentions(tx, target, input.body, authorId);
-    const [inserted] = await tx
-      .insert(schema.comments)
-      .values({
-        organizationId: org.id,
-        ...targetColumnValues(target),
-        parentId,
-        authorId,
-        body: input.body,
-        bodyText,
+  let parentId: string | null = null;
+  if (input.parentId) {
+    // FOR SHARE: a concurrent delete of the root waits for this reply (and vice versa).
+    const [parent] = await tx
+      .select({
+        id: schema.comments.id,
+        parentId: schema.comments.parentId,
+        targetId: schema.comments[target.column],
+        deletedAt: schema.comments.deletedAt,
       })
-      .returning();
-    const comment = inserted!;
+      .from(schema.comments)
+      .where(
+        and(eq(schema.comments.id, input.parentId), eq(schema.comments.organizationId, org.id)),
+      )
+      .limit(1)
+      .for('share');
+    if (!parent || parent.targetId !== target.id || parent.deletedAt)
+      throw new NotFoundError('Parent comment');
+    if (parent.parentId !== null)
+      throw new ValidationError('Replies can only be added to top-level comments', [
+        { path: 'body.parentId', message: 'Must reference a top-level comment' },
+      ]);
+    parentId = parent.id;
+  }
 
-    if (input.attachmentIds?.length) {
-      await linkAttachments(tx, {
-        organizationId: org.id,
-        uploaderId: authorId,
-        attachmentIds: input.attachmentIds,
-        target: { type: 'comment', id: comment.id },
-      });
-    }
-    if (target.type === 'issue') {
-      await tx
-        .insert(schema.issueSubscribers)
-        .values({ issueId: target.id, userId: authorId, organizationId: org.id })
-        .onConflictDoNothing();
-    }
-    await recordActivity(tx, {
+  const bodyText = extractPlainText(input.body);
+  const mentionedUserIds = await resolveMentions(tx, target, input.body, authorId);
+  const [inserted] = await tx
+    .insert(schema.comments)
+    .values({
       organizationId: org.id,
-      actor,
-      ...target.activity,
-      action: 'commented',
-      changes: { comment: { from: null, to: comment.id } },
+      ...targetColumnValues(target),
+      parentId,
+      authorId,
+      body: input.body,
+      bodyText,
+    })
+    .returning();
+  const comment = inserted!;
+
+  if (input.attachmentIds?.length && authorId) {
+    await linkAttachments(tx, {
+      organizationId: org.id,
+      uploaderId: authorId,
+      attachmentIds: input.attachmentIds,
+      target: { type: 'comment', id: comment.id },
     });
-    await emit(tx, 'comment.created', {
-      organizationId: org.id,
-      aggregateType: 'comment',
-      aggregateId: comment.id,
-      actor,
-      payload: {
-        comment: {
-          id: comment.id,
-          authorId,
-          parentId,
-          excerpt: bodyText.slice(0, EXCERPT_MAX),
-          mentionedUserIds,
-        },
-        target: target.event,
+  }
+  if (target.type === 'issue' && authorId) {
+    await tx
+      .insert(schema.issueSubscribers)
+      .values({ issueId: target.id, userId: authorId, organizationId: org.id })
+      .onConflictDoNothing();
+  }
+  await recordActivity(tx, {
+    organizationId: org.id,
+    actor,
+    ...target.activity,
+    action: 'commented',
+    changes: { comment: { from: null, to: comment.id } },
+  });
+  await emit(tx, 'comment.created', {
+    organizationId: org.id,
+    aggregateType: 'comment',
+    aggregateId: comment.id,
+    actor,
+    payload: {
+      comment: {
+        id: comment.id,
+        authorId,
+        parentId,
+        excerpt: bodyText.slice(0, EXCERPT_MAX),
+        mentionedUserIds,
       },
-    });
+      target: target.event,
+    },
+  });
 
-    const ref = { type: target.type, id: target.id };
-    const row = await selectComment(tx, org.id, comment.id);
-    const dto = (await hydrate(tx, org, ref, [row])).get(comment.id)!;
-    const result = input.clientId !== undefined ? { ...dto, clientId: input.clientId } : dto;
-    publish(ctx, hooks, org, target.room, 'comment.created', {
+  const ref = { type: target.type, id: target.id };
+  const row = await selectComment(tx, org.id, comment.id);
+  const dto = (await hydrate(tx, org, ref, [row])).get(comment.id)!;
+  const result = input.clientId !== undefined ? { ...dto, clientId: input.clientId } : dto;
+  publish(
+    ctx,
+    hooks,
+    org,
+    target.room,
+    'comment.created',
+    {
       target: ref,
       comment: { ...result, reactions: [] },
       ...(input.clientId !== undefined ? { clientId: input.clientId } : {}),
-    });
-    return result;
-  });
+    },
+    actor.id,
+  );
+  return result;
 }
 
 export async function updateComment(

@@ -2,12 +2,19 @@ import { and, eq, sql } from 'drizzle-orm';
 import { LIMITS, sanitizeRichText, type RichTextDoc } from '@nexus/shared';
 import type { issuesContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
-import { inTransaction, type AppContext } from '../../context';
+import { inTransaction, type AfterCommit, type AppContext } from '../../context';
 import { recordActivity } from '../../events/activity';
 import { recordAudit, type RequestMeta } from '../../events/audit';
 import { emit } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
-import { allowed, authorize, loadIssue, loadTeam, type TeamRow } from '../../authz/resources';
+import {
+  allowed,
+  authorize,
+  loadIssue,
+  loadTeam,
+  type IssueRow,
+  type TeamRow,
+} from '../../authz/resources';
 import type { OrgContext } from '../../http/route';
 import type { Principal } from '../../auth/principal';
 import { ConflictError, ValidationError } from '../../lib/errors';
@@ -255,257 +262,281 @@ export async function updateIssue(
   body: UpdateIssueBody,
 ): Promise<Issue> {
   return inTransaction(ctx, async (tx, hooks) => {
-    const access = await lockIssueForWrite(tx, org, ref, 'update');
-    const cur = access.issue;
-    if (body.version !== undefined && body.version !== cur.version) {
-      const current = await toIssueDto(tx, org.id, cur, await viewerOf(tx, org));
-      throw new ConflictError(
-        'The issue was modified by someone else; review the current version and retry',
-        'version_conflict',
-        { current },
-      );
-    }
-
-    const now = ctx.clock.now();
-    const set: Partial<IssueInsert> = {};
-    const changes: Changes = {};
-    const changed: string[] = [];
-    const mark = (field: string, change?: { from: unknown; to: unknown }, key = field) => {
-      changed.push(field);
-      if (change) changes[key] = change;
-    };
-
-    // Target team (moves).
-    let team: TeamRow = access.team;
-    const moving = body.teamId !== undefined && body.teamId !== cur.teamId;
-    if (moving) {
-      const target = await loadTeam(tx, org, body.teamId!);
-      authorize(org, 'create', newIssueResource(target.ctx), 'Team');
-      team = target.team;
-    }
-
-    // State.
-    const [curState] = await tx
-      .select()
-      .from(schema.workflowStates)
-      .where(eq(schema.workflowStates.id, cur.stateId))
-      .limit(1);
-    let state: StateRow = curState!;
-    if (body.stateId !== undefined) {
-      state = await stateOfTeam(tx, org.id, team.id, body.stateId);
-    } else if (moving) {
-      const mapped = mapStateByType(await teamStates(tx, org.id, team.id), curState!.type);
-      if (!mapped) throw new ValidationError('The target team has no workflow states');
-      state = mapped;
-    }
-    if (state.id !== cur.stateId) {
-      set.stateId = state.id;
-      Object.assign(set, lifecycleFor(cur, state.type, now));
-      mark('stateId', { from: curState!.name, to: state.name }, 'state');
-    }
-
-    if (body.title !== undefined && body.title !== cur.title) {
-      set.title = body.title;
-      mark('title', { from: cur.title, to: body.title });
-    }
-    if (
-      body.description !== undefined &&
-      JSON.stringify(body.description) !== JSON.stringify(cur.description)
-    ) {
-      set.description = body.description;
-      set.descriptionText = descriptionText(body.description);
-      // Never store description content in history.
-      mark('description', { from: null, to: null });
-    }
-    if (body.priority !== undefined && body.priority !== cur.priority) {
-      set.priority = body.priority;
-      mark('priority', { from: cur.priority, to: body.priority });
-    }
-
-    // Assignee (must be able to read the — possibly new — team).
-    let assigneeId = cur.assigneeId;
-    if (body.assigneeId !== undefined) {
-      if (body.assigneeId && (body.assigneeId !== cur.assigneeId || moving))
-        await assertAssignee(tx, org.id, team, body.assigneeId);
-      assigneeId = body.assigneeId;
-    } else if (moving && cur.assigneeId) {
-      if ((await checkAssignee(tx, org.id, team, cur.assigneeId)) !== 'ok') assigneeId = null;
-    }
-    if (assigneeId !== cur.assigneeId) {
-      set.assigneeId = assigneeId;
-      mark('assigneeId', { from: cur.assigneeId, to: assigneeId }, 'assignee');
-    }
-
-    // Labels.
-    const curLabels = await labelIdsOf(tx, org.id, cur.id);
-    let labels = curLabels;
-    if (body.labelIds !== undefined) {
-      labels = await assertLabels(tx, org.id, team.id, body.labelIds);
-    } else if (body.addLabelIds || body.removeLabelIds) {
-      const add = body.addLabelIds
-        ? await assertLabels(tx, org.id, team.id, body.addLabelIds, 'addLabelIds')
-        : [];
-      const remove = new Set(body.removeLabelIds ?? []);
-      labels = [...new Set([...curLabels, ...add])].filter((id) => !remove.has(id));
-    }
-    // A moved issue keeps workspace labels and drops the old team's labels.
-    if (moving) labels = (await partitionLabels(tx, org.id, team.id, labels)).valid;
-    labels = [...labels].sort();
-    if (labels.length > LIMITS.labelsPerIssueMax)
-      throw invalid(
-        body.labelIds ? 'labelIds' : 'addLabelIds',
-        `An issue can have at most ${LIMITS.labelsPerIssueMax} labels`,
-      );
-    if (!sameSet(labels, curLabels)) mark('labelIds', { from: curLabels, to: labels }, 'labels');
-
-    // Project & milestone.
-    let projectId = cur.projectId;
-    if (body.projectId !== undefined) {
-      if (body.projectId && body.projectId !== cur.projectId)
-        await assertProject(tx, org, body.projectId);
-      projectId = body.projectId;
-    }
-    let milestoneId = cur.milestoneId;
-    if (body.milestoneId !== undefined) {
-      if (body.milestoneId) await assertMilestone(tx, org.id, body.milestoneId, projectId);
-      milestoneId = body.milestoneId;
-    } else if (
-      projectId !== cur.projectId &&
-      milestoneId &&
-      !(await milestoneBelongsTo(tx, org.id, milestoneId, projectId))
-    ) {
-      milestoneId = null;
-    }
-    if (projectId !== cur.projectId) {
-      set.projectId = projectId;
-      mark('projectId', { from: cur.projectId, to: projectId }, 'project');
-    }
-    if (milestoneId !== cur.milestoneId) {
-      set.milestoneId = milestoneId;
-      mark('milestoneId', { from: cur.milestoneId, to: milestoneId }, 'milestone');
-    }
-
-    // Parent (sub-issue conversion), serialized per org so concurrent edits cannot form a cycle.
-    if (body.parentId !== undefined && body.parentId !== cur.parentId) {
-      if (body.parentId) {
-        await assertParent(tx, org, body.parentId);
-        await lockIssueTree(tx, org.id);
-        await assertNoCycle(tx, org.id, cur.id, body.parentId);
-      }
-      set.parentId = body.parentId;
-      mark('parentId', { from: cur.parentId, to: body.parentId }, 'parent');
-    }
-
-    // Scalars and dates.
-    if (body.estimate !== undefined && body.estimate !== cur.estimate) {
-      set.estimate = body.estimate;
-      mark('estimate', { from: cur.estimate, to: body.estimate });
-    }
-    const dueDate = body.dueDate !== undefined ? body.dueDate : cur.dueDate;
-    const startDate = body.startDate !== undefined ? body.startDate : cur.startDate;
-    assertDateOrder(startDate, dueDate);
-    if (dueDate !== cur.dueDate) {
-      set.dueDate = dueDate;
-      mark('dueDate', { from: cur.dueDate, to: dueDate });
-    }
-    if (startDate !== cur.startDate) {
-      set.startDate = startDate;
-      mark('startDate', { from: cur.startDate, to: startDate });
-    }
-
-    // Custom fields (definitions must apply to the target team).
-    let custom = cur.customFields ?? {};
-    if (moving) custom = await retainCustomFields(tx, org.id, team.id, custom);
-    if (body.customFields)
-      custom = await mergeCustomFields(tx, org.id, team.id, custom, body.customFields);
-    if (JSON.stringify(custom) !== JSON.stringify(cur.customFields ?? {})) {
-      const keys = [...new Set([...Object.keys(custom), ...Object.keys(cur.customFields ?? {})])];
-      const diff = keys.filter(
-        (k) => JSON.stringify(custom[k]) !== JSON.stringify(cur.customFields?.[k]),
-      );
-      set.customFields = custom;
-      mark('customFields', {
-        from: Object.fromEntries(diff.map((k) => [k, cur.customFields?.[k] ?? null])),
-        to: Object.fromEntries(diff.map((k) => [k, custom[k] ?? null])),
-      });
-    }
-
-    // Recurrence.
-    if (body.recurrence !== undefined) {
-      const recurrence = body.recurrence
-        ? {
-            rule: body.recurrence,
-            nextDate: initialNextDate(body.recurrence, utcDate(now)),
-          }
-        : null;
-      if (JSON.stringify(recurrence) !== JSON.stringify(cur.recurrence)) {
-        set.recurrence = recurrence;
-        set.nextRecurrenceDate = recurrence?.nextDate ?? null;
-        mark('recurrence', {
-          from: cur.recurrence?.rule.frequency ?? null,
-          to: recurrence?.rule.frequency ?? null,
-        });
-      }
-    }
-
-    // Team move: new number in the target team, top of its column.
-    if (moving) {
-      const number = await allocateIssueNumber(tx, org.id, team.id);
-      set.teamId = team.id;
-      set.number = number;
-      set.sortOrder = initialSortOrder(number);
-      mark('teamId', { from: cur.teamId, to: team.id }, 'team');
-      changes.identifier = {
-        from: `${access.team.key}-${cur.number}`,
-        to: `${team.key}-${number}`,
-      };
-    }
-
-    const previous = changed.length > 0 ? await loadSnapshot(tx, org.id, cur) : null;
-    const [updated] = await tx
-      .update(schema.issues)
-      .set({
-        ...set,
-        version: sql`${schema.issues.version} + 1`,
-        updatedAt: changed.length > 0 ? now : cur.updatedAt,
-      })
-      .where(and(eq(schema.issues.id, cur.id), eq(schema.issues.organizationId, org.id)))
-      .returning();
-    const row = updated!;
-
-    if (previous) {
-      await replaceLabels(tx, org.id, row.id, curLabels, labels);
-      if (assigneeId && assigneeId !== cur.assigneeId)
-        await subscribe(tx, org.id, row.id, [assigneeId]);
-      await recordActivity(tx, {
-        organizationId: org.id,
-        actor,
-        entityType: 'issue',
-        entityId: row.id,
-        action: 'updated',
-        changes,
-        teamId: row.teamId,
-        projectId: row.projectId,
-      });
-      const snapshot = snapshotOf(row, team, state, labels);
-      await emit(tx, 'issue.updated', {
-        organizationId: org.id,
-        aggregateType: 'issue',
-        aggregateId: row.id,
-        actor,
-        payload: { issue: snapshot, previous, changedFields: changed },
-      });
-      publishIssueEvent(ctx, hooks, {
-        type: 'issue.updated',
-        orgId: org.id,
-        actor,
-        issue: snapshot,
-        changedFields: changed,
-        extraTeamIds: moving ? [cur.teamId] : [],
-      });
-    }
+    const { row } = await applyIssueUpdate(tx, hooks, ctx, org, actor, ref, body);
     return toIssueDto(tx, org.id, row, await viewerOf(tx, org));
   });
+}
+
+export interface IssueUpdateOutcome {
+  row: IssueRow;
+  /** Changed fields (empty when the update was a no-op; then no event/activity is recorded). */
+  changedFields: string[];
+}
+
+/**
+ * The update itself, inside the caller's transaction (also used by the automation engine, whose
+ * actor carries the causal chain into the emitted `issue.updated` event). Side effects are
+ * registered on `hooks` and only run if the caller's transaction commits.
+ */
+export async function applyIssueUpdate(
+  tx: Executor,
+  hooks: AfterCommit,
+  ctx: AppContext,
+  org: OrgContext,
+  actor: EventActor,
+  ref: string,
+  body: UpdateIssueBody,
+): Promise<IssueUpdateOutcome> {
+  const access = await lockIssueForWrite(tx, org, ref, 'update');
+  const cur = access.issue;
+  if (body.version !== undefined && body.version !== cur.version) {
+    const current = await toIssueDto(tx, org.id, cur, await viewerOf(tx, org));
+    throw new ConflictError(
+      'The issue was modified by someone else; review the current version and retry',
+      'version_conflict',
+      { current },
+    );
+  }
+
+  const now = ctx.clock.now();
+  const set: Partial<IssueInsert> = {};
+  const changes: Changes = {};
+  const changed: string[] = [];
+  const mark = (field: string, change?: { from: unknown; to: unknown }, key = field) => {
+    changed.push(field);
+    if (change) changes[key] = change;
+  };
+
+  // Target team (moves).
+  let team: TeamRow = access.team;
+  const moving = body.teamId !== undefined && body.teamId !== cur.teamId;
+  if (moving) {
+    const target = await loadTeam(tx, org, body.teamId!);
+    authorize(org, 'create', newIssueResource(target.ctx), 'Team');
+    team = target.team;
+  }
+
+  // State.
+  const [curState] = await tx
+    .select()
+    .from(schema.workflowStates)
+    .where(eq(schema.workflowStates.id, cur.stateId))
+    .limit(1);
+  let state: StateRow = curState!;
+  if (body.stateId !== undefined) {
+    state = await stateOfTeam(tx, org.id, team.id, body.stateId);
+  } else if (moving) {
+    const mapped = mapStateByType(await teamStates(tx, org.id, team.id), curState!.type);
+    if (!mapped) throw new ValidationError('The target team has no workflow states');
+    state = mapped;
+  }
+  if (state.id !== cur.stateId) {
+    set.stateId = state.id;
+    Object.assign(set, lifecycleFor(cur, state.type, now));
+    mark('stateId', { from: curState!.name, to: state.name }, 'state');
+  }
+
+  if (body.title !== undefined && body.title !== cur.title) {
+    set.title = body.title;
+    mark('title', { from: cur.title, to: body.title });
+  }
+  if (
+    body.description !== undefined &&
+    JSON.stringify(body.description) !== JSON.stringify(cur.description)
+  ) {
+    set.description = body.description;
+    set.descriptionText = descriptionText(body.description);
+    // Never store description content in history.
+    mark('description', { from: null, to: null });
+  }
+  if (body.priority !== undefined && body.priority !== cur.priority) {
+    set.priority = body.priority;
+    mark('priority', { from: cur.priority, to: body.priority });
+  }
+
+  // Assignee (must be able to read the — possibly new — team).
+  let assigneeId = cur.assigneeId;
+  if (body.assigneeId !== undefined) {
+    if (body.assigneeId && (body.assigneeId !== cur.assigneeId || moving))
+      await assertAssignee(tx, org.id, team, body.assigneeId);
+    assigneeId = body.assigneeId;
+  } else if (moving && cur.assigneeId) {
+    if ((await checkAssignee(tx, org.id, team, cur.assigneeId)) !== 'ok') assigneeId = null;
+  }
+  if (assigneeId !== cur.assigneeId) {
+    set.assigneeId = assigneeId;
+    mark('assigneeId', { from: cur.assigneeId, to: assigneeId }, 'assignee');
+  }
+
+  // Labels.
+  const curLabels = await labelIdsOf(tx, org.id, cur.id);
+  let labels = curLabels;
+  if (body.labelIds !== undefined) {
+    labels = await assertLabels(tx, org.id, team.id, body.labelIds);
+  } else if (body.addLabelIds || body.removeLabelIds) {
+    const add = body.addLabelIds
+      ? await assertLabels(tx, org.id, team.id, body.addLabelIds, 'addLabelIds')
+      : [];
+    const remove = new Set(body.removeLabelIds ?? []);
+    labels = [...new Set([...curLabels, ...add])].filter((id) => !remove.has(id));
+  }
+  // A moved issue keeps workspace labels and drops the old team's labels.
+  if (moving) labels = (await partitionLabels(tx, org.id, team.id, labels)).valid;
+  labels = [...labels].sort();
+  if (labels.length > LIMITS.labelsPerIssueMax)
+    throw invalid(
+      body.labelIds ? 'labelIds' : 'addLabelIds',
+      `An issue can have at most ${LIMITS.labelsPerIssueMax} labels`,
+    );
+  if (!sameSet(labels, curLabels)) mark('labelIds', { from: curLabels, to: labels }, 'labels');
+
+  // Project & milestone.
+  let projectId = cur.projectId;
+  if (body.projectId !== undefined) {
+    if (body.projectId && body.projectId !== cur.projectId)
+      await assertProject(tx, org, body.projectId);
+    projectId = body.projectId;
+  }
+  let milestoneId = cur.milestoneId;
+  if (body.milestoneId !== undefined) {
+    if (body.milestoneId) await assertMilestone(tx, org.id, body.milestoneId, projectId);
+    milestoneId = body.milestoneId;
+  } else if (
+    projectId !== cur.projectId &&
+    milestoneId &&
+    !(await milestoneBelongsTo(tx, org.id, milestoneId, projectId))
+  ) {
+    milestoneId = null;
+  }
+  if (projectId !== cur.projectId) {
+    set.projectId = projectId;
+    mark('projectId', { from: cur.projectId, to: projectId }, 'project');
+  }
+  if (milestoneId !== cur.milestoneId) {
+    set.milestoneId = milestoneId;
+    mark('milestoneId', { from: cur.milestoneId, to: milestoneId }, 'milestone');
+  }
+
+  // Parent (sub-issue conversion), serialized per org so concurrent edits cannot form a cycle.
+  if (body.parentId !== undefined && body.parentId !== cur.parentId) {
+    if (body.parentId) {
+      await assertParent(tx, org, body.parentId);
+      await lockIssueTree(tx, org.id);
+      await assertNoCycle(tx, org.id, cur.id, body.parentId);
+    }
+    set.parentId = body.parentId;
+    mark('parentId', { from: cur.parentId, to: body.parentId }, 'parent');
+  }
+
+  // Scalars and dates.
+  if (body.estimate !== undefined && body.estimate !== cur.estimate) {
+    set.estimate = body.estimate;
+    mark('estimate', { from: cur.estimate, to: body.estimate });
+  }
+  const dueDate = body.dueDate !== undefined ? body.dueDate : cur.dueDate;
+  const startDate = body.startDate !== undefined ? body.startDate : cur.startDate;
+  assertDateOrder(startDate, dueDate);
+  if (dueDate !== cur.dueDate) {
+    set.dueDate = dueDate;
+    mark('dueDate', { from: cur.dueDate, to: dueDate });
+  }
+  if (startDate !== cur.startDate) {
+    set.startDate = startDate;
+    mark('startDate', { from: cur.startDate, to: startDate });
+  }
+
+  // Custom fields (definitions must apply to the target team).
+  let custom = cur.customFields ?? {};
+  if (moving) custom = await retainCustomFields(tx, org.id, team.id, custom);
+  if (body.customFields)
+    custom = await mergeCustomFields(tx, org.id, team.id, custom, body.customFields);
+  if (JSON.stringify(custom) !== JSON.stringify(cur.customFields ?? {})) {
+    const keys = [...new Set([...Object.keys(custom), ...Object.keys(cur.customFields ?? {})])];
+    const diff = keys.filter(
+      (k) => JSON.stringify(custom[k]) !== JSON.stringify(cur.customFields?.[k]),
+    );
+    set.customFields = custom;
+    mark('customFields', {
+      from: Object.fromEntries(diff.map((k) => [k, cur.customFields?.[k] ?? null])),
+      to: Object.fromEntries(diff.map((k) => [k, custom[k] ?? null])),
+    });
+  }
+
+  // Recurrence.
+  if (body.recurrence !== undefined) {
+    const recurrence = body.recurrence
+      ? {
+          rule: body.recurrence,
+          nextDate: initialNextDate(body.recurrence, utcDate(now)),
+        }
+      : null;
+    if (JSON.stringify(recurrence) !== JSON.stringify(cur.recurrence)) {
+      set.recurrence = recurrence;
+      set.nextRecurrenceDate = recurrence?.nextDate ?? null;
+      mark('recurrence', {
+        from: cur.recurrence?.rule.frequency ?? null,
+        to: recurrence?.rule.frequency ?? null,
+      });
+    }
+  }
+
+  // Team move: new number in the target team, top of its column.
+  if (moving) {
+    const number = await allocateIssueNumber(tx, org.id, team.id);
+    set.teamId = team.id;
+    set.number = number;
+    set.sortOrder = initialSortOrder(number);
+    mark('teamId', { from: cur.teamId, to: team.id }, 'team');
+    changes.identifier = {
+      from: `${access.team.key}-${cur.number}`,
+      to: `${team.key}-${number}`,
+    };
+  }
+
+  const previous = changed.length > 0 ? await loadSnapshot(tx, org.id, cur) : null;
+  const [updated] = await tx
+    .update(schema.issues)
+    .set({
+      ...set,
+      version: sql`${schema.issues.version} + 1`,
+      updatedAt: changed.length > 0 ? now : cur.updatedAt,
+    })
+    .where(and(eq(schema.issues.id, cur.id), eq(schema.issues.organizationId, org.id)))
+    .returning();
+  const row = updated!;
+
+  if (previous) {
+    await replaceLabels(tx, org.id, row.id, curLabels, labels);
+    if (assigneeId && assigneeId !== cur.assigneeId)
+      await subscribe(tx, org.id, row.id, [assigneeId]);
+    await recordActivity(tx, {
+      organizationId: org.id,
+      actor,
+      entityType: 'issue',
+      entityId: row.id,
+      action: 'updated',
+      changes,
+      teamId: row.teamId,
+      projectId: row.projectId,
+    });
+    const snapshot = snapshotOf(row, team, state, labels);
+    await emit(tx, 'issue.updated', {
+      organizationId: org.id,
+      aggregateType: 'issue',
+      aggregateId: row.id,
+      actor,
+      payload: { issue: snapshot, previous, changedFields: changed },
+    });
+    publishIssueEvent(ctx, hooks, {
+      type: 'issue.updated',
+      orgId: org.id,
+      actor,
+      issue: snapshot,
+      changedFields: changed,
+      extraTeamIds: moving ? [cur.teamId] : [],
+    });
+  }
+  return { row, changedFields: changed };
 }
 
 // ------------------------------------------------------------------------ archive / restore

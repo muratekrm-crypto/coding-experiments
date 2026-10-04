@@ -1,1 +1,22 @@
-export default {};
+export default {
+  title: 'People',
+  profileOf: 'Profile of {name}',
+  role: 'Role',
+  email: 'Email',
+  joined: 'Joined {when}',
+  localTime: 'Local time',
+  localTimeValue: '{time} ({zone})',
+  you: 'You',
+  teams: 'Teams',
+  noTeams: 'Not a member of any team you can see.',
+  teamLead: 'Lead',
+  openIssues: 'Open issues assigned',
+  noIssues: 'No open issues assigned.',
+  moreIssues: 'Showing the {count} most recently updated.',
+  activity: 'Recent activity',
+  noActivity: 'No recent activity you can see.',
+  notFoundTitle: 'Person not found',
+  notFoundBody: 'This person is not a member of this organization.',
+  backToMembers: 'Members',
+  loadError: 'Could not load this profile.',
+};
