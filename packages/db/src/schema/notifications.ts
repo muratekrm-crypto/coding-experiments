@@ -55,6 +55,8 @@ export const notifications = pgTable(
     index('notifications_digest_idx')
       .on(t.createdAt)
       .where(sql`${t.readAt} IS NULL AND ${t.emailedAt} IS NULL`),
+    // Retention: batches of old notifications (archived after 90 days, all after 365).
+    index('notifications_created_idx').on(t.createdAt),
   ],
 );
 

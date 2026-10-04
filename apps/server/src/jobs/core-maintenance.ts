@@ -26,6 +26,15 @@ export const RETENTION = {
   integrationEventMs: 30 * DAY,
   /** Automation run history. */
   automationRunMs: 30 * DAY,
+  /** Archived notifications are deleted this long after they were created… */
+  archivedNotificationMs: 90 * DAY,
+  /** …and every notification, archived or not, after this long (bounds each inbox). */
+  notificationMs: 365 * DAY,
+  /**
+   * Autosave snapshots of documents older than this are deleted. Manual and restore versions are
+   * kept, and so is each document's latest version (version numbers stay monotonic).
+   */
+  autosaveVersionMs: 90 * DAY,
   resolvedJobFailureMs: 30 * DAY,
   /** Soft-deleted organizations are purged after this grace period. */
   deletedOrgMs: 30 * DAY,
@@ -125,6 +134,9 @@ export function retentionScopes(ctx: Pick<AppContext, 'clock'>): DeleteScope[] {
   const jf = schema.jobFailures;
   const ik = schema.idempotencyKeys;
   const ar = schema.automationRuns;
+  const n = schema.notifications;
+  const dv = schema.documentVersions;
+  const archivedCutoff = ago(ctx, RETENTION.archivedNotificationMs);
   return [
     {
       name: 'outboxEvents',
@@ -160,6 +172,23 @@ export function retentionScopes(ctx: Pick<AppContext, 'clock'>): DeleteScope[] {
       )!,
     },
     { name: 'idempotencyKeys', table: ik, where: lt(ik.expiresAt, ctx.clock.now()) },
+    {
+      // The created_at bound lets notifications_created_idx serve both rules.
+      name: 'notifications',
+      table: n,
+      where: and(
+        lt(n.createdAt, archivedCutoff),
+        or(
+          and(isNotNull(n.archivedAt), lt(n.archivedAt, archivedCutoff)),
+          lt(n.createdAt, ago(ctx, RETENTION.notificationMs)),
+        ),
+      )!,
+    },
+    {
+      name: 'documentVersions',
+      table: dv,
+      where: sql`${dv.reason} = 'autosave' AND ${dv.createdAt} < ${ago(ctx, RETENTION.autosaveVersionMs)} AND EXISTS (SELECT 1 FROM ${dv} AS newer WHERE newer.document_id = ${dv.documentId} AND newer.version > ${dv.version})`,
+    },
   ];
 }
 

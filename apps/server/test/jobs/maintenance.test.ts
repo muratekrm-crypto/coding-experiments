@@ -592,6 +592,93 @@ describe('purgeDeletedOrgs', () => {
   });
 });
 
+describe('notification and document version retention', () => {
+  it('deletes archived notifications after 90 days and every notification after 365', async () => {
+    const u = await registerUser(t.app);
+    await t.ctx.db
+      .insert(schema.memberships)
+      .values({ organizationId: f.orgId, userId: u.id, role: 'member' });
+    const mk = (createdAt: Date, archivedAt: Date | null = null, readAt: Date | null = null) =>
+      insertNotification(t.ctx, { orgId: f.orgId, userId: u.id, createdAt, archivedAt, readAt });
+    const keep = [
+      await mk(daysAgo(10)), // recent, unread
+      await mk(daysAgo(200), null, daysAgo(199)), // read, not archived, < 365 days
+      await mk(daysAgo(120), daysAgo(30)), // archived recently
+      await mk(daysAgo(364)), // unread, just under a year
+    ];
+    const drop = [
+      await mk(daysAgo(100), daysAgo(95)), // archived 95 days ago
+      await mk(daysAgo(400)), // older than a year, unread
+      await mk(daysAgo(366), daysAgo(1)), // older than a year, archived yesterday
+    ];
+    await coreMaintenance.retention(t.ctx);
+    const left = (
+      await t.ctx.db
+        .select({ id: schema.notifications.id })
+        .from(schema.notifications)
+        .where(eq(schema.notifications.userId, u.id))
+    ).map((r) => r.id);
+    expect(left.sort()).toEqual(keep.map((n) => n.id).sort());
+    expect(left).not.toEqual(expect.arrayContaining([drop[0]!.id]));
+  });
+
+  it('thins autosave versions older than 90 days but keeps manual/restore and the latest version', async () => {
+    const [doc] = await t.ctx.db
+      .insert(schema.documents)
+      .values({
+        organizationId: f.orgId,
+        spaceId: f.spaceId,
+        title: 'Retention doc',
+        position: 1,
+        createdById: f.owner.id,
+      })
+      .returning({ id: schema.documents.id });
+    const version = (n: number, reason: 'autosave' | 'manual' | 'restore', age: number) => ({
+      organizationId: f.orgId,
+      documentId: doc!.id,
+      version: n,
+      title: `v${n}`,
+      reason,
+      createdAt: daysAgo(age),
+    });
+    await t.ctx.db.insert(schema.documentVersions).values([
+      version(1, 'autosave', 200), // old autosave → deleted
+      version(2, 'manual', 190), // manual → kept
+      version(3, 'autosave', 150), // old autosave → deleted
+      version(4, 'restore', 140), // restore → kept
+      version(5, 'autosave', 30), // recent autosave → kept
+    ]);
+    // A second document whose only (old, autosave) version is its latest → kept.
+    const [lonely] = await t.ctx.db
+      .insert(schema.documents)
+      .values({
+        organizationId: f.orgId,
+        spaceId: f.spaceId,
+        title: 'Untouched doc',
+        position: 2,
+        createdById: f.owner.id,
+      })
+      .returning({ id: schema.documents.id });
+    await t.ctx.db.insert(schema.documentVersions).values({
+      ...version(1, 'autosave', 300),
+      documentId: lonely!.id,
+    });
+
+    await coreMaintenance.retention(t.ctx);
+    const versions = async (documentId: string) =>
+      (
+        await t.ctx.db
+          .select({ v: schema.documentVersions.version })
+          .from(schema.documentVersions)
+          .where(eq(schema.documentVersions.documentId, documentId))
+      )
+        .map((r) => r.v)
+        .sort();
+    expect(await versions(doc!.id)).toEqual([2, 4, 5]);
+    expect(await versions(lonely!.id)).toEqual([1]);
+  });
+});
+
 describe('batched deletes read through indexes (regression: database review)', () => {
   /**
    * Plan of one batch with sequential scans disabled: the planner still falls back to a
@@ -612,7 +699,13 @@ describe('batched deletes read through indexes (regression: database review)', (
     // job_failures holds a handful of dead letters; a scan of it is fine.
     const scopes = retentionScopes(t.ctx).filter((s) => s.name !== 'jobFailures');
     expect(scopes.map((s) => s.name)).toEqual(
-      expect.arrayContaining(['webhookDeliveries', 'integrationEvents', 'automationRuns']),
+      expect.arrayContaining([
+        'webhookDeliveries',
+        'integrationEvents',
+        'automationRuns',
+        'notifications',
+        'documentVersions',
+      ]),
     );
     for (const scope of scopes)
       expect(await batchPlan(scope), scope.name).not.toMatch(

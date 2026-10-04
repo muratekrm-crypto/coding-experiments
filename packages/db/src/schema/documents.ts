@@ -171,7 +171,13 @@ export const documentVersions = pgTable(
     createdById: uuid('created_by_id').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex('document_versions_doc_version_key').on(t.documentId, t.version)],
+  (t) => [
+    uniqueIndex('document_versions_doc_version_key').on(t.documentId, t.version),
+    // Retention: old autosave snapshots (manual and restore versions are kept).
+    index('document_versions_autosave_created_idx')
+      .on(t.createdAt)
+      .where(sql`${t.reason} = 'autosave'`),
+  ],
 );
 
 export const documentFavorites = pgTable(
