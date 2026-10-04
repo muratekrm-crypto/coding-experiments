@@ -367,8 +367,11 @@ export const attachments = pgTable(
     sizeBytes: bigint('size_bytes', { mode: 'number' }).notNull(),
     sha256: varchar('sha256', { length: 64 }).notNull(),
     status: attachmentStatusEnum('status').notNull().default('pending'),
-    issueId: uuid('issue_id').references(() => issues.id, { onDelete: 'cascade' }),
-    commentId: uuid('comment_id').references(() => comments.id, { onDelete: 'cascade' }),
+    // Targets are set to NULL (not cascaded) when the content is permanently deleted: a linked
+    // attachment without a target is orphaned, and the cleanup job removes its bytes from storage
+    // before deleting the row (a cascade would drop the row and leave the file behind forever).
+    issueId: uuid('issue_id').references(() => issues.id, { onDelete: 'set null' }),
+    commentId: uuid('comment_id').references(() => comments.id, { onDelete: 'set null' }),
     messageId: uuid('message_id'),
     documentId: uuid('document_id'),
     createdAt: createdAt(),
@@ -379,12 +382,12 @@ export const attachments = pgTable(
       columns: [t.messageId],
       foreignColumns: [messages.id],
       name: 'attachments_message_fk',
-    }).onDelete('cascade'),
+    }).onDelete('set null'),
     foreignKey({
       columns: [t.documentId],
       foreignColumns: [documents.id],
       name: 'attachments_document_fk',
-    }).onDelete('cascade'),
+    }).onDelete('set null'),
     uniqueIndex('attachments_storage_key_key').on(t.storageKey),
     // Organization purge: files are removed per organization in batches before the cascade
     // (each batch was a full scan of every tenant's attachments without it). Uploads are rare
@@ -405,6 +408,12 @@ export const attachments = pgTable(
     index('attachments_pending_idx')
       .on(t.createdAt)
       .where(sql`${t.status} = 'pending'`),
+    // Cleanup of orphaned files (content deleted): normally empty, so the hourly scan is free.
+    index('attachments_orphaned_idx')
+      .on(t.createdAt)
+      .where(
+        sql`${t.status} = 'linked' AND ${t.deletedAt} IS NULL AND ${t.issueId} IS NULL AND ${t.commentId} IS NULL AND ${t.messageId} IS NULL AND ${t.documentId} IS NULL`,
+      ),
     check('attachments_size_positive', sql`${t.sizeBytes} > 0`),
     check(
       'attachments_single_target',

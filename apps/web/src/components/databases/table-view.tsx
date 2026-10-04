@@ -130,16 +130,36 @@ export function TableView({
   const isTabStop = (row: number, col: number) =>
     activeRendered ? row === r && col === c : row === -1 && col === 0;
 
+  // A focus request waiting for the virtualizer to render its row. Only the latest request may
+  // run: a stale one firing after further navigation (or after an editor opened) would move
+  // focus back, blur the editor and commit / close it.
+  const pendingFocus = useRef<number | null>(null);
+  const cancelPendingFocus = () => {
+    if (pendingFocus.current !== null) cancelAnimationFrame(pendingFocus.current);
+    pendingFocus.current = null;
+  };
+  useEffect(() => cancelPendingFocus, []);
+
   const focusCell = (row: number, col: number) => {
+    cancelPendingFocus();
     setActive({ r: row, c: col });
     if (row >= 0) virtualizer.scrollToIndex(row, { align: 'auto' });
-    const focus = (attempt: number) =>
-      requestAnimationFrame(() => {
-        const el = gridRef.current?.querySelector<HTMLElement>(`[data-cell="${row}:${col}"]`);
+    const find = () =>
+      gridRef.current?.querySelector<HTMLElement>(`[data-cell="${row}:${col}"]`) ?? null;
+    const rendered = find();
+    if (rendered) {
+      rendered.focus();
+      return;
+    }
+    const retry = (attempt: number) => {
+      pendingFocus.current = requestAnimationFrame(() => {
+        pendingFocus.current = null;
+        const el = find();
         if (el) el.focus();
-        else if (attempt < 5) focus(attempt + 1);
+        else if (attempt < 5) retry(attempt + 1);
       });
-    focus(0);
+    };
+    retry(0);
   };
 
   const fail = (err: unknown) =>
@@ -162,6 +182,7 @@ export function TableView({
       return;
     }
     if (initialText !== undefined && !isTextLike(prop)) initialText = undefined;
+    cancelPendingFocus();
     setEditing({ rowId: record.id, propId: prop.id, initialText });
   };
 
@@ -188,6 +209,7 @@ export function TableView({
           );
           const index = data?.pages.flatMap((p) => p.data).findIndex((x) => x.id === row.id) ?? -1;
           if (index >= 0) {
+            cancelPendingFocus();
             setActive({ r: index, c: 0 });
             virtualizer.scrollToIndex(index);
             setEditing({ rowId: row.id, propId: columns[0]!.id });
