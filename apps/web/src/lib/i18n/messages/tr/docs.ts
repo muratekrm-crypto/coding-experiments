@@ -34,7 +34,8 @@ export default {
     joined: 'Alana katıldınız',
     left: 'Alandan ayrıldınız',
     emptyTitle: 'Henüz alan yok',
-    emptyBody: 'Alanlar ilgili sayfaları bir araya getirir. Yazmaya başlamak için bir alan oluşturun.',
+    emptyBody:
+      'Alanlar ilgili sayfaları bir araya getirir. Yazmaya başlamak için bir alan oluşturun.',
   },
   space: {
     label: 'Alan',
@@ -131,8 +132,7 @@ export default {
     connecting: 'Bağlanıyor…',
     offline: 'Çevrimdışı',
     offlinePending: 'Çevrimdışı — değişiklikler eşitlenecek',
-    offlineAnnouncement:
-      'Çevrimdışısınız. Bağlantı geri geldiğinde değişiklikleriniz eşitlenecek.',
+    offlineAnnouncement: 'Çevrimdışısınız. Bağlantı geri geldiğinde değişiklikleriniz eşitlenecek.',
     offlineReadOnly: 'Çevrimdışı — son kaydedilen sürüm gösteriliyor.',
   },
   presence: {

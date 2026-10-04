@@ -39,7 +39,10 @@ export function TrashList({ space }: { space: Space }) {
     );
   return (
     <>
-      <ul aria-label={t('docs.trash.title')} className="divide-y divide-border rounded-xl border border-border">
+      <ul
+        aria-label={t('docs.trash.title')}
+        className="divide-y divide-border rounded-xl border border-border"
+      >
         {list.map((d) => {
           const title = d.title || t('docs.untitled');
           const canDelete = space.permissions.canAdminister || d.createdById === user?.id;

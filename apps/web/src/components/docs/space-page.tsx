@@ -7,7 +7,14 @@ import { useEffect, useState } from 'react';
 import { orgRoutes, orgUrl } from '@nexus/shared';
 import { PageHeader } from '@/components/shell/page-header';
 import { Button } from '@/components/ui/button';
-import { EmptyState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/misc';
+import {
+  EmptyState,
+  Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/misc';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
 import {
@@ -56,7 +63,10 @@ export function SpacePage({ spaceId }: { spaceId: string }) {
           icon={<FileQuestion className="h-8 w-8" />}
           title={t('common.notFoundBody')}
           action={
-            <Link href={orgUrl(org.slug, orgRoutes.docs())} className="text-sm text-accent underline">
+            <Link
+              href={orgUrl(org.slug, orgRoutes.docs())}
+              className="text-sm text-accent underline"
+            >
               {t('docs.home.back')}
             </Link>
           }

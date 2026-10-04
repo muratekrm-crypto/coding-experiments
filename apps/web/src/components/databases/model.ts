@@ -32,8 +32,9 @@ export interface QueryState {
 }
 
 /** The effective type for filtering (the title property filters like text). */
-export const filterTypeOf = (p: Pick<DatabaseProperty, 'type' | 'isTitle'>): DatabasePropertyType =>
-  p.isTitle ? 'text' : p.type;
+export const filterTypeOf = (
+  p: Pick<DatabaseProperty, 'type' | 'isTitle'>,
+): DatabasePropertyType => (p.isTitle ? 'text' : p.type);
 
 export const opsFor = (p: Pick<DatabaseProperty, 'type' | 'isTitle'>): readonly FilterOp[] =>
   c.FILTER_OPS_BY_TYPE[filterTypeOf(p)];

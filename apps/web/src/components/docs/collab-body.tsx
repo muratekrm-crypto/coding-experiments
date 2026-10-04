@@ -35,7 +35,12 @@ export function CollabBody({
   const collaboration = useMemo<CollaborationConfig | null>(
     () =>
       collab
-        ? { document: collab.doc, field: 'default', provider: collab.provider, user: { name, color } }
+        ? {
+            document: collab.doc,
+            field: 'default',
+            provider: collab.provider,
+            user: { name, color },
+          }
         : null,
     [collab, name, color],
   );
@@ -144,7 +149,9 @@ export function TableOfContents({ doc }: { doc: Y.Doc | null }) {
   if (headings.length < 2) return null;
   const go = (index: number) => {
     const el = document
-      .querySelectorAll<HTMLElement>('.nx-editor .ProseMirror > h1, .nx-editor .ProseMirror > h2, .nx-editor .ProseMirror > h3')
+      .querySelectorAll<HTMLElement>(
+        '.nx-editor .ProseMirror > h1, .nx-editor .ProseMirror > h2, .nx-editor .ProseMirror > h3',
+      )
       .item(index);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

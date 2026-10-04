@@ -110,7 +110,9 @@ export function VersionsPanel({
             ) : (
               <>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-                  <p className="text-sm font-semibold">{version.data.title || t('docs.untitled')}</p>
+                  <p className="text-sm font-semibold">
+                    {version.data.title || t('docs.untitled')}
+                  </p>
                   {canEdit ? (
                     <Button size="sm" variant="primary" onClick={() => setConfirming(true)}>
                       {t('docs.versions.restore')}

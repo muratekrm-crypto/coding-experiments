@@ -133,9 +133,7 @@ export function useRow(databaseId: string, rowId: string | null) {
     queryKey: databaseKeys.row(orgId, databaseId, rowId ?? 'none'),
     enabled: !!rowId,
     queryFn: () =>
-      http
-        .get<{ data: DatabaseRow }>(base(orgId, databaseId, 'rows', rowId!))
-        .then((r) => r.data),
+      http.get<{ data: DatabaseRow }>(base(orgId, databaseId, 'rows', rowId!)).then((r) => r.data),
     initialData: () => (rowId ? findCachedRow(qc, orgId, databaseId, rowId) : undefined),
     initialDataUpdatedAt: 0,
   });
@@ -199,10 +197,7 @@ export function snapshotRowCaches(qc: QueryClient, orgId: string, databaseId: st
   return qc.getQueriesData({ queryKey: databaseKeys.data(orgId, databaseId) });
 }
 
-export function restoreRowCaches(
-  qc: QueryClient,
-  snapshot: ReturnType<typeof snapshotRowCaches>,
-) {
+export function restoreRowCaches(qc: QueryClient, snapshot: ReturnType<typeof snapshotRowCaches>) {
   for (const [key, data] of snapshot) qc.setQueryData(key, data);
 }
 
@@ -216,7 +211,8 @@ export function replaceRowInCaches(
     qc,
     orgId,
     databaseId,
-    (rows) => (rows.some((r) => r.id === row.id) ? rows.map((r) => (r.id === row.id ? row : r)) : rows),
+    (rows) =>
+      rows.some((r) => r.id === row.id) ? rows.map((r) => (r.id === row.id ? row : r)) : rows,
     (b) => patchBoardRow(b, row),
   );
 }
@@ -342,8 +338,7 @@ export function useSchemaMutations(docId: string, databaseId: string) {
   const qc = useQueryClient();
   const invalidateData = () =>
     void qc.invalidateQueries({ queryKey: databaseKeys.data(orgId, databaseId) });
-  const refetchDb = () =>
-    void qc.invalidateQueries({ queryKey: databaseKeys.byDoc(orgId, docId) });
+  const refetchDb = () => void qc.invalidateQueries({ queryKey: databaseKeys.byDoc(orgId, docId) });
 
   const createProperty = useMutation({
     mutationFn: (body: { name: string; type: string; config?: Record<string, unknown> }) =>
@@ -404,11 +399,14 @@ export function useSchemaMutations(docId: string, databaseId: string) {
   });
 
   const createView = useMutation({
-    mutationFn: (body: { name: string; type: 'table' | 'board'; config?: Record<string, unknown> }) =>
-      http
-        .post<{ data: DatabaseView }>(base(orgId, databaseId, 'views'), body)
-        .then((r) => r.data),
-    onSuccess: (v) => patchDatabase(qc, orgId, docId, (db) => ({ ...db, views: upsert(db.views, v) })),
+    mutationFn: (body: {
+      name: string;
+      type: 'table' | 'board';
+      config?: Record<string, unknown>;
+    }) =>
+      http.post<{ data: DatabaseView }>(base(orgId, databaseId, 'views'), body).then((r) => r.data),
+    onSuccess: (v) =>
+      patchDatabase(qc, orgId, docId, (db) => ({ ...db, views: upsert(db.views, v) })),
   });
 
   const updateView = useMutation({
@@ -442,7 +440,8 @@ export function useSchemaMutations(docId: string, databaseId: string) {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(databaseKeys.byDoc(orgId, docId), ctx.prev);
     },
-    onSuccess: (v) => patchDatabase(qc, orgId, docId, (db) => ({ ...db, views: upsert(db.views, v) })),
+    onSuccess: (v) =>
+      patchDatabase(qc, orgId, docId, (db) => ({ ...db, views: upsert(db.views, v) })),
   });
 
   const deleteView = useMutation({

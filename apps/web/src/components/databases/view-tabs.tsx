@@ -1,6 +1,15 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Columns3, Pencil, Plus, Settings2, Table2, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Columns3,
+  Pencil,
+  Plus,
+  Settings2,
+  Table2,
+  Trash2,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -68,7 +77,11 @@ export function ViewTabs({
         <>
           <Menu modal={false}>
             <MenuTrigger asChild>
-              <IconButton label={t('docs.db.addView')} size="icon-sm" icon={<Plus className="h-4 w-4" />} />
+              <IconButton
+                label={t('docs.db.addView')}
+                size="icon-sm"
+                icon={<Plus className="h-4 w-4" />}
+              />
             </MenuTrigger>
             <MenuContent>
               <MenuItem icon={<Table2 className="h-4 w-4" />} onSelect={() => onCreate('table')}>
@@ -89,10 +102,17 @@ export function ViewTabs({
                 />
               </MenuTrigger>
               <MenuContent>
-                <MenuItem icon={<Pencil className="h-4 w-4" />} onSelect={() => setRenaming(active)}>
+                <MenuItem
+                  icon={<Pencil className="h-4 w-4" />}
+                  onSelect={() => setRenaming(active)}
+                >
                   {t('docs.db.renameView')}
                 </MenuItem>
-                <MenuItem icon={<ArrowLeft className="h-4 w-4" />} disabled={index <= 0} onSelect={() => move(-1)}>
+                <MenuItem
+                  icon={<ArrowLeft className="h-4 w-4" />}
+                  disabled={index <= 0}
+                  onSelect={() => move(-1)}
+                >
                   {t('docs.db.moveLeft')}
                 </MenuItem>
                 <MenuItem

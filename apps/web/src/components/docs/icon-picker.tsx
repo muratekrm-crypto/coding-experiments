@@ -6,10 +6,46 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/misc';
 import { useT } from '@/lib/i18n/provider';
 
 export const ICON_CHOICES = [
-  '📄', '📝', '📚', '📌', '📎', '📊', '📈', '🗂️', '🗃️', '📁',
-  '✅', '🧭', '🎯', '🚀', '💡', '🔥', '⭐', '❤️', '🧪', '🛠️',
-  '⚙️', '🔒', '🌍', '🏠', '👥', '🗓️', '⏱️', '💬', '📣', '🎨',
-  '🧩', '📦', '🐞', '🔍', '🏁', '📐', '🧠', '💼', '🌱', '🎉',
+  '📄',
+  '📝',
+  '📚',
+  '📌',
+  '📎',
+  '📊',
+  '📈',
+  '🗂️',
+  '🗃️',
+  '📁',
+  '✅',
+  '🧭',
+  '🎯',
+  '🚀',
+  '💡',
+  '🔥',
+  '⭐',
+  '❤️',
+  '🧪',
+  '🛠️',
+  '⚙️',
+  '🔒',
+  '🌍',
+  '🏠',
+  '👥',
+  '🗓️',
+  '⏱️',
+  '💬',
+  '📣',
+  '🎨',
+  '🧩',
+  '📦',
+  '🐞',
+  '🔍',
+  '🏁',
+  '📐',
+  '🧠',
+  '💼',
+  '🌱',
+  '🎉',
 ];
 
 /** Emoji icon picker (popover grid of buttons; arrow keys move between them). */
@@ -45,7 +81,15 @@ export function IconPicker({
             const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
             if (i < 0) return;
             const step =
-              e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? 8 : e.key === 'ArrowUp' ? -8 : 0;
+              e.key === 'ArrowRight'
+                ? 1
+                : e.key === 'ArrowLeft'
+                  ? -1
+                  : e.key === 'ArrowDown'
+                    ? 8
+                    : e.key === 'ArrowUp'
+                      ? -8
+                      : 0;
             if (!step) return;
             e.preventDefault();
             buttons[Math.min(buttons.length - 1, Math.max(0, i + step))]?.focus();

@@ -91,7 +91,13 @@ export function CellDisplay({
       const m = members.get(value as string);
       return (
         <span className="inline-flex min-w-0 items-center gap-1.5">
-          <Avatar name={m?.name ?? '?'} src={m?.avatarUrl} id={value as string} size={20} decorative />
+          <Avatar
+            name={m?.name ?? '?'}
+            src={m?.avatarUrl}
+            id={value as string}
+            size={20}
+            decorative
+          />
           <span className="truncate">{m?.name ?? t('docs.db.unknownPerson')}</span>
         </span>
       );
@@ -252,7 +258,10 @@ export function ChoiceEditor({
   const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
   const exact = items.some((i) => i.label.toLowerCase() === q);
   const canCreate =
-    !!onCreateOption && prop.type !== 'person' && q !== '' && !exact &&
+    !!onCreateOption &&
+    prop.type !== 'person' &&
+    q !== '' &&
+    !exact &&
     (prop.config.options?.length ?? 0) < 200;
 
   const pick = (id: string) => {

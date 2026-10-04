@@ -10,12 +10,7 @@ import { EmptyState, Skeleton } from '@/components/ui/misc';
 import { Select } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
-import {
-  databaseKeys,
-  useBoard,
-  useGroupRows,
-  useRowMutations,
-} from '@/lib/api/databases';
+import { databaseKeys, useBoard, useGroupRows, useRowMutations } from '@/lib/api/databases';
 import { useMemberMap } from '@/lib/api/org-data';
 import { useT } from '@/lib/i18n/provider';
 import { useOrgId } from '@/lib/org/org-provider';
@@ -270,14 +265,11 @@ function BoardColumns({
                 aria-label={t('docs.db.newInGroup', { name: text })}
                 onClick={() => {
                   const value = valueForGroupMove(groupProp, undefined, null, g.key);
-                  create.mutate(
-                    value === null ? {} : { values: { [groupProp.id]: value } },
-                    {
-                      onSuccess: (row) => onOpenRow(row.id),
-                      onError: (err) =>
-                        toast.error(err instanceof ApiError ? err.message : t('docs.db.saveFailed')),
-                    },
-                  );
+                  create.mutate(value === null ? {} : { values: { [groupProp.id]: value } }, {
+                    onSuccess: (row) => onOpenRow(row.id),
+                    onError: (err) =>
+                      toast.error(err instanceof ApiError ? err.message : t('docs.db.saveFailed')),
+                  });
                 }}
               >
                 {t('docs.db.new')}
@@ -356,7 +348,10 @@ function GroupCards({
                 .filter((p) => !isEmptyCell(row.values[p.id]) || p.type === 'checkbox')
                 .slice(0, 4)
                 .map((p) => (
-                  <span key={p.id} className="flex min-w-0 items-center gap-1 text-xs text-fg-muted">
+                  <span
+                    key={p.id}
+                    className="flex min-w-0 items-center gap-1 text-xs text-fg-muted"
+                  >
                     <span className="sr-only">{p.name}: </span>
                     <CellDisplay prop={p} value={row.values[p.id]} ctx={ctx} />
                   </span>
@@ -367,7 +362,9 @@ function GroupCards({
                 <MenuTrigger asChild>
                   <button
                     type="button"
-                    aria-label={t('docs.db.cardActions', { title: row.title || t('docs.untitled') })}
+                    aria-label={t('docs.db.cardActions', {
+                      title: row.title || t('docs.untitled'),
+                    })}
                     className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded text-fg-subtle opacity-0 hover:bg-surface-hover focus:opacity-100 group-hover:opacity-100"
                   >
                     <MoreHorizontal aria-hidden="true" className="h-4 w-4" />

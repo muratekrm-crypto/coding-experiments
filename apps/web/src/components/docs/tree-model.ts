@@ -63,7 +63,8 @@ export function dropTarget(
   zone: DropZone,
   siblings: readonly DocNode[],
 ): MoveTarget {
-  if (zone === 'inside') return { spaceId: target.spaceId, parentId: target.id, afterId: undefined };
+  if (zone === 'inside')
+    return { spaceId: target.spaceId, parentId: target.id, afterId: undefined };
   if (zone === 'after')
     return { spaceId: target.spaceId, parentId: target.parentId, afterId: target.id };
   const others = siblings.filter((s) => s.id !== dragId);
@@ -88,7 +89,11 @@ export function canDrop(
 }
 
 /** Is the target position the same place the page already is? */
-export function isNoopMove(doc: DocNode, target: MoveTarget, siblings: readonly DocNode[]): boolean {
+export function isNoopMove(
+  doc: DocNode,
+  target: MoveTarget,
+  siblings: readonly DocNode[],
+): boolean {
   if (target.spaceId !== doc.spaceId || target.parentId !== doc.parentId) return false;
   if (target.afterId === undefined) return siblings.at(-1)?.id === doc.id;
   const idx = siblings.findIndex((s) => s.id === doc.id);
@@ -154,7 +159,11 @@ export function applyMove(
 
   const from = out.get(fromKey);
   const current = from?.find((d) => d.id === move.doc.id) ?? move.doc;
-  if (from) out.set(fromKey, from.filter((d) => d.id !== move.doc.id));
+  if (from)
+    out.set(
+      fromKey,
+      from.filter((d) => d.id !== move.doc.id),
+    );
 
   const target = out.get(toKey);
   if (target) {

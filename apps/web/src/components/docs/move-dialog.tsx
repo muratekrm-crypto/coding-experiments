@@ -146,7 +146,9 @@ function ParentOption({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={open ? t('docs.tree.collapseNamed', { title }) : t('docs.tree.expandNamed', { title })}
+          aria-label={
+            open ? t('docs.tree.collapseNamed', { title }) : t('docs.tree.expandNamed', { title })
+          }
           disabled={!doc.hasChildren || disabled}
           onClick={() => setOpen(!open)}
           className="inline-flex h-6 w-6 items-center justify-center rounded text-fg-subtle hover:bg-surface-hover disabled:invisible"
@@ -171,7 +173,9 @@ function ParentOption({
           />
           <DocIcon icon={doc.icon} />
           <span className="truncate">{title}</span>
-          {disabled ? <span className="text-xs text-fg-subtle">({t('docs.move.current')})</span> : null}
+          {disabled ? (
+            <span className="text-xs text-fg-subtle">({t('docs.move.current')})</span>
+          ) : null}
         </label>
       </div>
       {open && !disabled ? (

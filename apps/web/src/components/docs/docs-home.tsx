@@ -106,10 +106,7 @@ function SpaceCard({ space }: { space: Space }) {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold">
-            <Link
-              href={orgUrl(org.slug, orgRoutes.space(space.id))}
-              className="hover:underline"
-            >
+            <Link href={orgUrl(org.slug, orgRoutes.space(space.id))} className="hover:underline">
               {space.name}
             </Link>
           </h3>
@@ -131,11 +128,21 @@ function SpaceCard({ space }: { space: Space }) {
         <span>{t('docs.spaces.members', { count: space.memberCount })}</span>
         <span className="ml-auto">
           {space.permissions.canJoin ? (
-            <Button size="sm" variant="primary" loading={action.isPending} onClick={() => run('join')}>
+            <Button
+              size="sm"
+              variant="primary"
+              loading={action.isPending}
+              onClick={() => run('join')}
+            >
               {t('docs.spaces.join')}
             </Button>
           ) : space.myRole ? (
-            <Button size="sm" variant="ghost" loading={action.isPending} onClick={() => run('leave')}>
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={action.isPending}
+              onClick={() => run('leave')}
+            >
               {t('docs.spaces.leave')}
             </Button>
           ) : null}
@@ -204,7 +211,9 @@ function RecentList() {
               >
                 <DocIcon icon={d.icon} kind={d.kind} />
                 <span className="min-w-0 flex-1 truncate">{d.title || t('docs.untitled')}</span>
-                <span className="shrink-0 text-xs text-fg-subtle">{formatRelative(d.viewedAt)}</span>
+                <span className="shrink-0 text-xs text-fg-subtle">
+                  {formatRelative(d.viewedAt)}
+                </span>
               </Link>
             </li>
           ))}

@@ -316,7 +316,10 @@ export class YjsDocProvider {
     if (origin !== LOCAL) return;
     const changed = [...changes.added, ...changes.updated, ...changes.removed];
     if (changed.length === 0) return;
-    this.sendFrame('doc.awareness', awarenessProtocol.encodeAwarenessUpdate(this.awareness, changed));
+    this.sendFrame(
+      'doc.awareness',
+      awarenessProtocol.encodeAwarenessUpdate(this.awareness, changed),
+    );
   };
 
   private readonly onRoomEvent = (event: RealtimeEvent): void => {

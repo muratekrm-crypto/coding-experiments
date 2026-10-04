@@ -83,7 +83,11 @@ function SaveIndicator({ state }: { state: SaveState }) {
   );
 }
 
-export function Breadcrumbs({ doc }: { doc: Pick<DocumentDetail, 'spaceId' | 'breadcrumbs' | 'title' | 'icon' | 'kind'> }) {
+export function Breadcrumbs({
+  doc,
+}: {
+  doc: Pick<DocumentDetail, 'spaceId' | 'breadcrumbs' | 'title' | 'icon' | 'kind'>;
+}) {
   const t = useT();
   const { org } = useOrg();
   const space = useSpace(doc.spaceId);
@@ -95,7 +99,9 @@ export function Breadcrumbs({ doc }: { doc: Pick<DocumentDetail, 'spaceId' | 'br
             href={orgUrl(org.slug, orgRoutes.space(doc.spaceId))}
             className="truncate rounded px-1 hover:bg-surface-hover hover:text-fg"
           >
-            {space.data ? `${space.data.icon ? `${space.data.icon} ` : ''}${space.data.name}` : t('docs.space.label')}
+            {space.data
+              ? `${space.data.icon ? `${space.data.icon} ` : ''}${space.data.name}`
+              : t('docs.space.label')}
           </Link>
         </li>
         {doc.breadcrumbs.map((b) => (
@@ -116,7 +122,10 @@ export function Breadcrumbs({ doc }: { doc: Pick<DocumentDetail, 'spaceId' | 'br
           <span aria-hidden="true" className="px-0.5 text-fg-subtle">
             /
           </span>
-          <span aria-current="page" className="flex min-w-0 items-center gap-1 truncate px-1 text-fg">
+          <span
+            aria-current="page"
+            className="flex min-w-0 items-center gap-1 truncate px-1 text-fg"
+          >
             <DocIcon icon={doc.icon} kind={doc.kind} />
             <span className="truncate">{doc.title || t('docs.untitled')}</span>
           </span>
@@ -187,11 +196,7 @@ export function DocTopBar({
         <IconButton
           label={doc.isFavorite ? t('docs.page.unfavorite') : t('docs.page.favorite')}
           aria-pressed={doc.isFavorite}
-          icon={
-            <Star
-              className={cn('h-4 w-4', doc.isFavorite && 'fill-current text-warning')}
-            />
-          }
+          icon={<Star className={cn('h-4 w-4', doc.isFavorite && 'fill-current text-warning')} />}
           onClick={() => favorite.mutate({ docId: doc.id, favorite: !doc.isFavorite })}
         />
         {showVersions ? (
@@ -204,14 +209,20 @@ export function DocTopBar({
         ) : null}
         <Menu modal={false}>
           <MenuTrigger asChild>
-            <IconButton label={t('docs.page.actions')} icon={<MoreHorizontal className="h-4 w-4" />} />
+            <IconButton
+              label={t('docs.page.actions')}
+              icon={<MoreHorizontal className="h-4 w-4" />}
+            />
           </MenuTrigger>
           <MenuContent align="end">
             <MenuItem icon={<Link2 className="h-4 w-4" />} onSelect={() => void copyLink()}>
               {t('docs.page.copyLink')}
             </MenuItem>
             {showVersions ? (
-              <MenuItem icon={<History className="h-4 w-4" />} onSelect={() => setVersionsOpen(true)}>
+              <MenuItem
+                icon={<History className="h-4 w-4" />}
+                onSelect={() => setVersionsOpen(true)}
+              >
                 {t('docs.versions.title')}
               </MenuItem>
             ) : null}
@@ -236,7 +247,10 @@ export function DocTopBar({
                     {t('docs.page.duplicate')}
                   </MenuItem>
                 ) : null}
-                <MenuItem icon={<FolderInput className="h-4 w-4" />} onSelect={() => setMoveOpen(true)}>
+                <MenuItem
+                  icon={<FolderInput className="h-4 w-4" />}
+                  onSelect={() => setMoveOpen(true)}
+                >
                   {t('docs.page.moveTo')}
                 </MenuItem>
                 <MenuSeparator />
@@ -267,7 +281,11 @@ export function DocTopBar({
               </MenuItem>
             ) : null}
             {doc.permissions.canDelete ? (
-              <MenuItem destructive icon={<Trash2 className="h-4 w-4" />} onSelect={() => setDeleteOpen(true)}>
+              <MenuItem
+                destructive
+                icon={<Trash2 className="h-4 w-4" />}
+                onSelect={() => setDeleteOpen(true)}
+              >
                 {t('docs.page.delete')}
               </MenuItem>
             ) : null}
@@ -291,7 +309,12 @@ export function DocTopBar({
           onMove={(target) => {
             setMoveOpen(false);
             move.mutate(
-              { doc, toSpaceId: target.spaceId, toParentId: target.parentId, afterId: target.afterId },
+              {
+                doc,
+                toSpaceId: target.spaceId,
+                toParentId: target.parentId,
+                afterId: target.afterId,
+              },
               { onSuccess: () => toast.success(t('docs.move.done')), onError: fail },
             );
           }}

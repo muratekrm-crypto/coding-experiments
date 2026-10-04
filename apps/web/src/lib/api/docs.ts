@@ -98,9 +98,7 @@ export function useSpace(spaceId: string | null | undefined) {
     queryFn: () =>
       http.get<{ data: Space }>(orgPath(orgId, 'spaces', spaceId!)).then((r) => r.data),
     placeholderData: () =>
-      qc
-        .getQueryData<Space[]>(docKeys.spaceList(orgId, false))
-        ?.find((s) => s.id === spaceId),
+      qc.getQueryData<Space[]>(docKeys.spaceList(orgId, false))?.find((s) => s.id === spaceId),
   });
 }
 
@@ -180,7 +178,8 @@ export function useSpaceMemberMutations(spaceId: string) {
     onSettled: settle,
   });
   const remove = useMutation({
-    mutationFn: (userId: string) => http.delete(orgPath(orgId, 'spaces', spaceId, 'members', userId)),
+    mutationFn: (userId: string) =>
+      http.delete(orgPath(orgId, 'spaces', spaceId, 'members', userId)),
     onSettled: settle,
   });
   return { add, setRole, remove };
@@ -312,7 +311,9 @@ export function patchDocumentCaches(
       );
   }
   qc.setQueryData<DocumentFavorite[]>(docKeys.favorites(orgId), (favs) =>
-    favs?.map((f) => (f.documentId === docId ? { ...f, document: { ...f.document, ...patch } } : f)),
+    favs?.map((f) =>
+      f.documentId === docId ? { ...f, document: { ...f.document, ...patch } } : f,
+    ),
   );
 }
 
@@ -379,9 +380,7 @@ export function useMoveDocument() {
         .then((r) => r.data),
     onMutate: async (move) => {
       const spaces = [move.doc.spaceId, move.toSpaceId];
-      await Promise.all(
-        spaces.map((s) => qc.cancelQueries({ queryKey: docKeys.tree(orgId, s) })),
-      );
+      await Promise.all(spaces.map((s) => qc.cancelQueries({ queryKey: docKeys.tree(orgId, s) })));
       const { lists, keys } = snapshotTrees(qc, orgId, spaces);
       const next = applyMove(lists, move);
       for (const [lk, list] of next) {

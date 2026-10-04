@@ -407,9 +407,7 @@ export function PageTree({
         if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /\S/.test(e.key)) {
           const ch = e.key.toLowerCase();
           const order = [...items.slice(idx + 1), ...items.slice(0, idx + 1)];
-          const hit = order.find((el) =>
-            (el.dataset.treeTitle ?? '').toLowerCase().startsWith(ch),
-          );
+          const hit = order.find((el) => (el.dataset.treeTitle ?? '').toLowerCase().startsWith(ch));
           if (hit) focusItem(hit.dataset.treeId!);
         }
     }
@@ -654,7 +652,10 @@ function TreeItem({
           </MenuTrigger>
           <MenuContent align="start">
             {tree.canEdit ? (
-              <MenuItem icon={<Plus className="h-4 w-4" />} onSelect={() => tree.act('newChild', doc)}>
+              <MenuItem
+                icon={<Plus className="h-4 w-4" />}
+                onSelect={() => tree.act('newChild', doc)}
+              >
                 {t('docs.tree.newSubpage')}
               </MenuItem>
             ) : null}
@@ -672,7 +673,10 @@ function TreeItem({
                 >
                   {t('docs.page.moveTo')}
                 </MenuItem>
-                <MenuItem icon={<Copy className="h-4 w-4" />} onSelect={() => tree.act('duplicate', doc)}>
+                <MenuItem
+                  icon={<Copy className="h-4 w-4" />}
+                  onSelect={() => tree.act('duplicate', doc)}
+                >
                   {t('docs.page.duplicate')}
                 </MenuItem>
                 <MenuSeparator />

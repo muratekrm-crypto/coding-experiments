@@ -99,7 +99,12 @@ export function CreateSpaceDialog({
             }
           />
           <Field label={t('docs.spaces.name')} error={errors.name} required className="flex-1">
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={120}
+              autoFocus
+            />
           </Field>
         </div>
         <Field label={t('docs.spaces.description')} error={errors.description}>

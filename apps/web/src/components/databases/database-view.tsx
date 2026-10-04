@@ -147,8 +147,7 @@ function DatabaseInner({
         body: { config: { options } },
       });
       return (
-        updated.config.options?.find((o) => o.name.toLowerCase() === name.toLowerCase())?.id ??
-        null
+        updated.config.options?.find((o) => o.name.toLowerCase() === name.toLowerCase())?.id ?? null
       );
     } catch (err) {
       fail(err);
@@ -172,7 +171,9 @@ function DatabaseInner({
       toast(t('docs.db.filterAdded', { name: prop.name }));
     },
     hide: (prop) =>
-      updateConfig({ hiddenPropertyIds: [...new Set([...view.config.hiddenPropertyIds, prop.id])] }),
+      updateConfig({
+        hiddenPropertyIds: [...new Set([...view.config.hiddenPropertyIds, prop.id])],
+      }),
     move: (prop, delta) => {
       const ids = reorderedIds(visible, prop.id, delta);
       if (!ids) return;
@@ -263,7 +264,10 @@ function DatabaseInner({
                 leftIcon={<Plus aria-hidden="true" className="h-4 w-4" />}
                 loading={rowsApi.create.isPending}
                 onClick={() =>
-                  rowsApi.create.mutate({}, { onSuccess: (row) => setOpenRow(row.id), onError: fail })
+                  rowsApi.create.mutate(
+                    {},
+                    { onSuccess: (row) => setOpenRow(row.id), onError: fail },
+                  )
                 }
               >
                 {t('docs.db.new')}

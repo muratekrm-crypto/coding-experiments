@@ -21,12 +21,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/compo
 import { Skeleton } from '@/components/ui/misc';
 import { toast } from '@/components/ui/toast';
 import { ApiError } from '@/lib/api/client';
-import {
-  databaseKeys,
-  useDatabaseRows,
-  useRowMutations,
-  type RowsPage,
-} from '@/lib/api/databases';
+import { databaseKeys, useDatabaseRows, useRowMutations, type RowsPage } from '@/lib/api/databases';
 import { useT } from '@/lib/i18n/provider';
 import { useOrgId } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
@@ -108,6 +103,8 @@ export function TableView({
   } | null>(null);
   const [headerMenu, setHeaderMenu] = useState<number | null>(null);
 
+  // The component is not compiler-memoized; nothing memoized receives virtualizer functions.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
@@ -327,16 +324,25 @@ export function TableView({
                             <span className="truncate">{p.name}</span>
                             {sort ? (
                               sort.direction === 'asc' ? (
-                                <ArrowUpNarrowWide aria-hidden="true" className="ml-auto h-3.5 w-3.5" />
+                                <ArrowUpNarrowWide
+                                  aria-hidden="true"
+                                  className="ml-auto h-3.5 w-3.5"
+                                />
                               ) : (
-                                <ArrowDownNarrowWide aria-hidden="true" className="ml-auto h-3.5 w-3.5" />
+                                <ArrowDownNarrowWide
+                                  aria-hidden="true"
+                                  className="ml-auto h-3.5 w-3.5"
+                                />
                               )
                             ) : null}
                           </button>
                         </MenuTrigger>
                         <MenuContent>
                           {canEdit ? (
-                            <MenuItem icon={<Pencil className="h-4 w-4" />} onSelect={() => actions.edit(p)}>
+                            <MenuItem
+                              icon={<Pencil className="h-4 w-4" />}
+                              onSelect={() => actions.edit(p)}
+                            >
                               {t('docs.db.editProperty')}
                             </MenuItem>
                           ) : null}
@@ -352,12 +358,18 @@ export function TableView({
                           >
                             {t('docs.db.sortDesc')}
                           </MenuItem>
-                          <MenuItem icon={<Filter className="h-4 w-4" />} onSelect={() => actions.filter(p)}>
+                          <MenuItem
+                            icon={<Filter className="h-4 w-4" />}
+                            onSelect={() => actions.filter(p)}
+                          >
                             {t('docs.db.filterBy')}
                           </MenuItem>
                           {canEdit && !p.isTitle ? (
                             <>
-                              <MenuItem icon={<EyeOff className="h-4 w-4" />} onSelect={() => actions.hide(p)}>
+                              <MenuItem
+                                icon={<EyeOff className="h-4 w-4" />}
+                                onSelect={() => actions.hide(p)}
+                              >
                                 {t('docs.db.hideProperty')}
                               </MenuItem>
                               <MenuItem

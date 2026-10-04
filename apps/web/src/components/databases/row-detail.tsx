@@ -110,13 +110,20 @@ export function RowDetail({
       ) : (
         <div className="flex flex-col gap-4">
           {canEdit ? (
-            <TitleField key={data.title} row={data} onCommit={(v) => commit(data, titleProp(properties), v)} />
+            <TitleField
+              key={data.title}
+              row={data}
+              onCommit={(v) => commit(data, titleProp(properties), v)}
+            />
           ) : null}
           <dl className="flex flex-col gap-3">
             {properties
               .filter((p) => !p.isTitle)
               .map((p) => (
-                <div key={p.id} className="grid grid-cols-1 gap-1 sm:grid-cols-[9rem_1fr] sm:items-center">
+                <div
+                  key={p.id}
+                  className="grid grid-cols-1 gap-1 sm:grid-cols-[9rem_1fr] sm:items-center"
+                >
                   <dt className="flex items-center gap-1.5 text-sm text-fg-muted">
                     <PropertyTypeIcon prop={p} />
                     <span id={`rowprop-${p.id}`} className="truncate">
@@ -141,7 +148,9 @@ export function RowDetail({
               ))}
           </dl>
           <p className="text-xs text-fg-subtle">
-            {t('docs.db.createdAt', { when: formatDate(data.createdAt, { dateStyle: 'medium', timeStyle: 'short' }) })}
+            {t('docs.db.createdAt', {
+              when: formatDate(data.createdAt, { dateStyle: 'medium', timeStyle: 'short' }),
+            })}
           </p>
         </div>
       )}
@@ -249,11 +258,7 @@ function PropertyField({
   switch (prop.type) {
     case 'checkbox':
       return (
-        <Checkbox
-          checked={value === true}
-          onCheckedChange={(v) => onCommit(v)}
-          label={prop.name}
-        />
+        <Checkbox checked={value === true} onCheckedChange={(v) => onCommit(v)} label={prop.name} />
       );
     case 'text':
       return (

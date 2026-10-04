@@ -158,7 +158,8 @@ export default {
   },
   versions: {
     title: 'Version history',
-    description: 'Earlier versions of this page. Restoring one keeps the current content as a version.',
+    description:
+      'Earlier versions of this page. Restoring one keeps the current content as a version.',
     list: 'Versions',
     preview: 'Version preview',
     number: 'Version {n}',

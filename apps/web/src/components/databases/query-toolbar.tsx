@@ -71,13 +71,19 @@ function FilterPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant={count ? 'secondary' : 'ghost'} leftIcon={<Filter aria-hidden="true" className="h-4 w-4" />}>
+        <Button
+          size="sm"
+          variant={count ? 'secondary' : 'ghost'}
+          leftIcon={<Filter aria-hidden="true" className="h-4 w-4" />}
+        >
           {count ? t('docs.db.filtersCount', { count }) : t('docs.db.filter')}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(40rem,calc(100vw-1.5rem))]">
         <div role="group" aria-label={t('docs.db.filters')} className="flex flex-col gap-2">
-          {count === 0 ? <p className="px-1 text-sm text-fg-muted">{t('docs.db.noFilters')}</p> : null}
+          {count === 0 ? (
+            <p className="px-1 text-sm text-fg-muted">{t('docs.db.noFilters')}</p>
+          ) : null}
           {count > 1 ? (
             <div className="flex items-center gap-2 text-sm">
               <span aria-hidden="true">{t('docs.db.matchLabel')}</span>
@@ -105,9 +111,7 @@ function FilterPopover({
                   filter={f}
                   prop={prop}
                   properties={properties}
-                  onChange={(next) =>
-                    setFilters(state.filters.map((x, j) => (j === i ? next : x)))
-                  }
+                  onChange={(next) => setFilters(state.filters.map((x, j) => (j === i ? next : x)))}
                   onRemove={() => setFilters(state.filters.filter((_, j) => j !== i))}
                 />
               );
@@ -115,7 +119,12 @@ function FilterPopover({
           </ul>
           <Menu modal={false}>
             <MenuTrigger asChild>
-              <Button size="sm" variant="ghost" className="self-start" leftIcon={<Plus aria-hidden="true" className="h-4 w-4" />}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="self-start"
+                leftIcon={<Plus aria-hidden="true" className="h-4 w-4" />}
+              >
                 {t('docs.db.addFilter')}
               </Button>
             </MenuTrigger>
@@ -262,7 +271,10 @@ function FilterValue({
           <fieldset className="max-h-36 overflow-y-auto rounded-md border border-border p-1">
             <legend className="sr-only">{label}</legend>
             {choices.map((ch) => (
-              <label key={ch.value} className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-surface-hover">
+              <label
+                key={ch.value}
+                className="flex items-center gap-2 rounded px-1.5 py-1 text-sm hover:bg-surface-hover"
+              >
                 <input
                   type="checkbox"
                   name={groupId}
@@ -308,13 +320,19 @@ function SortPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="sm" variant={count ? 'secondary' : 'ghost'} leftIcon={<ArrowUpDown aria-hidden="true" className="h-4 w-4" />}>
+        <Button
+          size="sm"
+          variant={count ? 'secondary' : 'ghost'}
+          leftIcon={<ArrowUpDown aria-hidden="true" className="h-4 w-4" />}
+        >
           {count ? t('docs.db.sortsCount', { count }) : t('docs.db.sort')}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(28rem,calc(100vw-1.5rem))]">
         <div role="group" aria-label={t('docs.db.sorts')} className="flex flex-col gap-2">
-          {count === 0 ? <p className="px-1 text-sm text-fg-muted">{t('docs.db.noSorts')}</p> : null}
+          {count === 0 ? (
+            <p className="px-1 text-sm text-fg-muted">{t('docs.db.noSorts')}</p>
+          ) : null}
           <ul className="flex flex-col gap-2">
             {state.sorts.map((s, i) => (
               <li key={s.propertyId} className="flex items-center gap-2">
@@ -353,7 +371,9 @@ function SortPopover({
                   label={t('docs.db.removeSort', { n: i + 1 })}
                   icon={<X className="h-4 w-4" />}
                   size="icon-sm"
-                  onClick={() => onChange({ ...state, sorts: state.sorts.filter((_, j) => j !== i) })}
+                  onClick={() =>
+                    onChange({ ...state, sorts: state.sorts.filter((_, j) => j !== i) })
+                  }
                 />
               </li>
             ))}
@@ -361,7 +381,12 @@ function SortPopover({
           {count < 5 ? (
             <Menu modal={false}>
               <MenuTrigger asChild>
-                <Button size="sm" variant="ghost" className="self-start" leftIcon={<Plus aria-hidden="true" className="h-4 w-4" />}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="self-start"
+                  leftIcon={<Plus aria-hidden="true" className="h-4 w-4" />}
+                >
                   {t('docs.db.addSort')}
                 </Button>
               </MenuTrigger>
@@ -433,7 +458,9 @@ function PropertiesPopover({
               );
             })}
         </ul>
-        {!canEdit ? <p className="mt-2 text-xs text-fg-muted">{t('docs.db.viewReadOnly')}</p> : null}
+        {!canEdit ? (
+          <p className="mt-2 text-xs text-fg-muted">{t('docs.db.viewReadOnly')}</p>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

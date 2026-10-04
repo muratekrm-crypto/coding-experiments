@@ -238,7 +238,12 @@ function paragraphs(doc: Y.Doc): string[] {
 }
 
 const created: YjsDocProvider[] = [];
-function open(transport: FakeTransport, name: string, canEdit = transport.canEdit, now?: () => number) {
+function open(
+  transport: FakeTransport,
+  name: string,
+  canEdit = transport.canEdit,
+  now?: () => number,
+) {
   const doc = new Y.Doc();
   const provider = new YjsDocProvider({
     docId: DOC_ID,

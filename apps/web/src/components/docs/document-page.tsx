@@ -57,7 +57,10 @@ export function DocumentPage({ docId }: { docId: string }) {
           icon={<FileQuestion className="h-8 w-8" />}
           title={deleted ? t('docs.page.deletedTitle') : t('common.notFoundBody')}
           action={
-            <Link href={orgUrl(org.slug, orgRoutes.docs())} className="text-sm text-accent underline">
+            <Link
+              href={orgUrl(org.slug, orgRoutes.docs())}
+              className="text-sm text-accent underline"
+            >
               {t('docs.home.back')}
             </Link>
           }

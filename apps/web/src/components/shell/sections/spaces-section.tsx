@@ -113,7 +113,11 @@ export function SpacesSection({ onNavigate }: { onNavigate?: () => void } = {}) 
             id="sidebar-spaces"
             className="text-xs font-semibold uppercase tracking-wide text-fg-subtle"
           >
-            <Link href={orgUrl(org.slug, orgRoutes.docs())} onClick={onNavigate} className="hover:text-fg">
+            <Link
+              href={orgUrl(org.slug, orgRoutes.docs())}
+              onClick={onNavigate}
+              className="hover:text-fg"
+            >
               {t('docs.spaces.title')}
             </Link>
           </h2>

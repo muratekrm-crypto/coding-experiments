@@ -35,9 +35,13 @@ let seq = 0;
 const nextKey = () => `opt-${++seq}`;
 
 /** Validate the dialog's draft (pure; unit tested). Returns field errors keyed by field. */
-export function validatePropertyDraft(
-  draft: { name: string; type: DatabasePropertyType; options: Array<{ name: string }>; currency: string; numberFormat: string },
-): Record<string, 'required' | 'duplicate' | 'currency'> {
+export function validatePropertyDraft(draft: {
+  name: string;
+  type: DatabasePropertyType;
+  options: Array<{ name: string }>;
+  currency: string;
+  numberFormat: string;
+}): Record<string, 'required' | 'duplicate' | 'currency'> {
   const errors: Record<string, 'required' | 'duplicate' | 'currency'> = {};
   if (!draft.name.trim()) errors.name = 'required';
   if (draft.type === 'select' || draft.type === 'multi_select') {
@@ -49,7 +53,11 @@ export function validatePropertyDraft(
       seen.add(key);
     });
   }
-  if (draft.type === 'number' && draft.numberFormat === 'currency' && !/^[A-Z]{3}$/.test(draft.currency))
+  if (
+    draft.type === 'number' &&
+    draft.numberFormat === 'currency' &&
+    !/^[A-Z]{3}$/.test(draft.currency)
+  )
     errors.currency = 'currency';
   return errors;
 }
@@ -73,8 +81,12 @@ export function PropertyDialog({
   const [type, setType] = useState<DatabasePropertyType>(prop?.type ?? 'text');
   const [options, setOptions] = useState<OptionDraft[]>(
     () =>
-      prop?.config.options?.map((o) => ({ key: nextKey(), id: o.id, name: o.name, color: o.color })) ??
-      [],
+      prop?.config.options?.map((o) => ({
+        key: nextKey(),
+        id: o.id,
+        name: o.name,
+        color: o.color,
+      })) ?? [],
   );
   const [numberFormat, setNumberFormat] = useState<(typeof c.NUMBER_FORMATS)[number]>(
     prop?.config.numberFormat ?? 'number',
@@ -147,7 +159,10 @@ export function PropertyDialog({
           </Field>
         ) : null}
         {typeChanged ? (
-          <p role="alert" className="rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm">
+          <p
+            role="alert"
+            className="rounded-md border border-warning/40 bg-warning-soft px-3 py-2 text-sm"
+          >
             {t('docs.db.typeChangeWarning')}
           </p>
         ) : null}
@@ -170,7 +185,11 @@ export function PropertyDialog({
                       options={c.SELECT_OPTION_COLORS.map((color) => ({
                         value: color,
                         label: t(`docs.db.colors.${color}`),
-                        icon: <span className={`inline-block h-3 w-3 rounded-full ${OPTION_SWATCH[color]}`} />,
+                        icon: (
+                          <span
+                            className={`inline-block h-3 w-3 rounded-full ${OPTION_SWATCH[color]}`}
+                          />
+                        ),
                       }))}
                     />
                   </div>
@@ -182,7 +201,9 @@ export function PropertyDialog({
                       maxLength={100}
                       onChange={(e) =>
                         setOptions(
-                          options.map((x) => (x.key === o.key ? { ...x, name: e.target.value } : x)),
+                          options.map((x) =>
+                            x.key === o.key ? { ...x, name: e.target.value } : x,
+                          ),
                         )
                       }
                     />
