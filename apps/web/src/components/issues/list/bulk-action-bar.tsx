@@ -5,12 +5,17 @@ import type { ReactNode } from 'react';
 import { Button, IconButton } from '@/components/ui/button';
 import type { IssueSummary } from '@/lib/api/issues';
 import { useT } from '@/lib/i18n/provider';
-import { useIssueActionsController, type PickerKind } from '../actions/issue-actions';
+import {
+  useIssueActionsController,
+  useIssuePermissions,
+  type PickerKind,
+} from '../actions/issue-actions';
 
 /**
  * Toolbar for the current multi-selection: bulk status/assignee/priority/labels/project and
- * archive (POST /issues/bulk, each issue authorized individually). Per-issue failures of the
- * last bulk run are listed under the toolbar.
+ * archive (POST /issues/bulk, each issue authorized individually; archiving offers an undo and
+ * asks first for large selections). Write actions are hidden when the user cannot update any
+ * selected issue (e.g. viewers). Per-issue failures of the last bulk run are listed below.
  */
 export function BulkActionBar({
   issues,
@@ -25,6 +30,8 @@ export function BulkActionBar({
 }) {
   const t = useT();
   const controller = useIssueActionsController();
+  const permissions = useIssuePermissions();
+  const canWrite = issues.some((i) => permissions(i).canUpdate);
   const failures = controller.lastBulk?.failed ?? [];
 
   const action = (kind: PickerKind, label: string, icon: ReactNode) => (
@@ -54,19 +61,31 @@ export function BulkActionBar({
               {t('issues.bulk.selectAll')}
             </Button>
           ) : null}
-          {action('status', t('issues.bulk.status'), <CircleDot className="h-3.5 w-3.5" />)}
-          {action('assignee', t('issues.bulk.assignee'), <UserRound className="h-3.5 w-3.5" />)}
-          {action('priority', t('issues.bulk.priority'), <SignalHigh className="h-3.5 w-3.5" />)}
-          {action('labels', t('issues.bulk.labels'), <Tag className="h-3.5 w-3.5" />)}
-          {action('project', t('issues.bulk.project'), <FolderKanban className="h-3.5 w-3.5" />)}
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={<Archive className="h-3.5 w-3.5" aria-hidden="true" />}
-            onClick={() => void controller.bulk(issues, () => ({ archive: true }))}
-          >
-            {t('issues.bulk.archive')}
-          </Button>
+          {canWrite ? (
+            <>
+              {action('status', t('issues.bulk.status'), <CircleDot className="h-3.5 w-3.5" />)}
+              {action('assignee', t('issues.bulk.assignee'), <UserRound className="h-3.5 w-3.5" />)}
+              {action(
+                'priority',
+                t('issues.bulk.priority'),
+                <SignalHigh className="h-3.5 w-3.5" />,
+              )}
+              {action('labels', t('issues.bulk.labels'), <Tag className="h-3.5 w-3.5" />)}
+              {action(
+                'project',
+                t('issues.bulk.project'),
+                <FolderKanban className="h-3.5 w-3.5" />,
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                leftIcon={<Archive className="h-3.5 w-3.5" aria-hidden="true" />}
+                onClick={() => controller.archive(issues)}
+              >
+                {t('issues.bulk.archive')}
+              </Button>
+            </>
+          ) : null}
           <IconButton
             label={t('issues.bulk.clear')}
             icon={<X className="h-4 w-4" />}

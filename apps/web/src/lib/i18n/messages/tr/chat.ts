@@ -146,6 +146,11 @@ export default {
     added: { one: '{count} kişi eklendi', other: '{count} kişi eklendi' },
     remove: '{name} kişisini kanaldan çıkar',
     removed: '{name} çıkarıldı',
+    removeConfirm: '{name} #{channel} kanalından çıkarılsın mı?',
+    removeBodyPrivate:
+      'Bu kanal özel: biri onu yeniden ekleyene kadar kanala ve mesajlarına erişimini kaybeder.',
+    removeBodyPublic: 'Kanalın mesajlarını artık almaz, ancak istediği zaman yeniden katılabilir.',
+    removeAction: 'Çıkar',
     admin: 'Kanal yöneticisi',
     leave: 'Kanaldan ayrıl',
     leaveConfirm: '#{name} kanalından ayrılınsın mı?',

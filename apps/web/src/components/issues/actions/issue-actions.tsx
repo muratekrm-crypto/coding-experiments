@@ -26,6 +26,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -65,6 +66,7 @@ import {
 } from '../pickers/options';
 import { PickerList, type PickerOption } from '../pickers/picker-list';
 import { useIssueSearchOptions } from '../pickers/pickers';
+import { MoveTeamConfirm } from './move-team-confirm';
 import { choiceValueOf, resolveStatusChoice } from '../pickers/status-choices';
 
 /**
@@ -97,9 +99,29 @@ interface Controller {
     issues: readonly IssueSummary[],
     patchFor: (teamId: string) => BulkPatch | null,
   ) => Promise<void>;
+  /**
+   * Archive several issues (bulk API) with an undo in the toast. More than
+   * ARCHIVE_CONFIRM_THRESHOLD issues at once ask for confirmation first.
+   */
+  archive: (issues: readonly IssueSummary[]) => void;
   confirmDelete: (issue: IssueSummary) => void;
   lastBulk: BulkReport | null;
   clearBulk: () => void;
+}
+
+/** Archiving more issues than this at once asks for confirmation. */
+export const ARCHIVE_CONFIRM_THRESHOLD = 10;
+
+/**
+ * Lets the page hosting the provider react to a confirmed delete (the issue page leaves the
+ * page of the issue it shows instead of rendering "not found"). Captured when the user
+ * confirms, so callbacks see the page as it was at that moment.
+ */
+export interface IssueDeleteHooks {
+  /** Right before the request is sent (the issue disappears optimistically). */
+  onStart?: (issue: IssueSummary) => void;
+  onSuccess?: (issue: IssueSummary) => void;
+  onError?: (issue: IssueSummary) => void;
 }
 
 const ActionsContext = createContext<Controller | null>(null);
@@ -134,16 +156,36 @@ export function useIssuePermissions() {
   );
 }
 
-export function IssueActionsProvider({ children }: { children: ReactNode }) {
+interface MoveRequest {
+  issues: IssueSummary[];
+  team: { id: string; name: string };
+}
+
+export function IssueActionsProvider({
+  children,
+  deleteHooks,
+}: {
+  children: ReactNode;
+  deleteHooks?: IssueDeleteHooks;
+}) {
   const t = useT();
   const mutations = useIssueMutations();
   const [picker, setPicker] = useState<{ kind: PickerKind; issues: IssueSummary[] } | null>(null);
   const [deleting, setDeleting] = useState<IssueSummary | null>(null);
   const [pendingDelete, setPendingDelete] = useState(false);
+  const [archiving, setArchiving] = useState<IssueSummary[] | null>(null);
+  const [moving, setMoving] = useState<MoveRequest | null>(null);
+  const [pendingMove, setPendingMove] = useState(false);
   const [lastBulk, setLastBulk] = useState<BulkReport | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const hooksRef = useRef(deleteHooks);
+  useEffect(() => {
+    hooksRef.current = deleteHooks;
+  }, [deleteHooks]);
   // Dialogs opened by shortcut/menu have no Radix trigger: restore focus ourselves.
   const returnFocus = useRef<HTMLElement | null>(null);
+  // A picker that hands over to a confirmation keeps the remembered focus target for it.
+  const handoff = useRef(false);
   const remember = () => {
     const el = document.activeElement;
     returnFocus.current = el instanceof HTMLElement && el !== document.body ? el : null;
@@ -155,18 +197,53 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  /** Record a bulk outcome (`lastBulk`, live region) and toast it, optionally with an action. */
   const report = useCallback(
-    (issues: readonly IssueSummary[], result: BulkResult) => {
+    (
+      issues: readonly IssueSummary[],
+      result: BulkResult,
+      options: { done?: string; action?: { label: string; onClick: () => void } } = {},
+    ) => {
       const identifiers = new Map(issues.map((i) => [i.id, i.identifier]));
       setLastBulk({ ...result, identifiers });
       const msg = result.failed.length
         ? t('issues.bulk.partial', { updated: result.updated.length, failed: result.failed.length })
-        : t('issues.bulk.done', { count: result.updated.length });
+        : (options.done ?? t('issues.bulk.done', { count: result.updated.length }));
       setAnnouncement(msg);
-      if (result.failed.length) toast.warning(msg);
-      else toast.success(msg);
+      const show = result.failed.length ? toast.warning : toast.success;
+      if (options.action) show(msg, { action: options.action });
+      else show(msg);
     },
     [t],
+  );
+
+  /** Archive through the bulk API; the toast offers to restore exactly what was archived. */
+  const runArchive = useCallback(
+    (issues: readonly IssueSummary[]) =>
+      void mutations
+        .bulk(issues, () => ({ archive: true }))
+        .then((result) => {
+          const archived = issues.filter((i) => result.updated.includes(i.id));
+          report(issues, result, {
+            done: t('issues.bulk.archived', { count: archived.length }),
+            action: archived.length
+              ? {
+                  label: t('issues.bulk.undo'),
+                  onClick: () =>
+                    void mutations
+                      .bulk(archived, () => ({ archive: false }))
+                      .then((r) =>
+                        report(archived, r, {
+                          done: t('issues.bulk.restored', { count: r.updated.length }),
+                        }),
+                      )
+                      .catch(() => undefined),
+                }
+              : undefined,
+          });
+        })
+        .catch(() => undefined),
+    [mutations, report, t],
   );
 
   const controller = useMemo<Controller>(
@@ -185,11 +262,41 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
           .bulk(issues, patchFor)
           .then((r) => report(issues, r))
           .catch(() => undefined),
+      archive: (issues) => {
+        if (!issues.length) return;
+        if (issues.length <= ARCHIVE_CONFIRM_THRESHOLD) {
+          runArchive(issues);
+          return;
+        }
+        remember();
+        setArchiving([...issues]);
+      },
       lastBulk,
       clearBulk: () => setLastBulk(null),
     }),
-    [lastBulk, mutations, report],
+    [lastBulk, mutations, report, runArchive],
   );
+
+  const confirmMove = () => {
+    if (!moving) return;
+    const { issues, team } = moving;
+    setPendingMove(true);
+    void Promise.allSettled(
+      issues.map((issue) =>
+        mutations
+          .update(issue, { teamId: team.id })
+          .then((updated) =>
+            toast.success(
+              t('issues.actions.movedToTeam', { identifier: updated.identifier, team: team.name }),
+            ),
+          ),
+      ),
+    ).finally(() => {
+      setPendingMove(false);
+      setMoving(null);
+      restoreFocus();
+    });
+  };
 
   return (
     <ActionsContext.Provider value={controller}>
@@ -200,11 +307,47 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
           issues={picker.issues}
           onClose={() => {
             setPicker(null);
-            restoreFocus();
+            if (handoff.current) handoff.current = false;
+            else restoreFocus();
           }}
           onBulkResult={report}
+          onMoveToTeam={(issues, team) => {
+            const toMove = issues.filter((i) => i.team.id !== team.id);
+            if (!toMove.length) return;
+            handoff.current = true;
+            setMoving({ issues: toMove, team });
+          }}
         />
       ) : null}
+      <MoveTeamConfirm
+        open={moving !== null}
+        onOpenChange={(o) => {
+          if (o || pendingMove) return;
+          setMoving(null);
+          restoreFocus();
+        }}
+        identifiers={moving?.issues.map((i) => i.identifier) ?? []}
+        teamName={moving?.team.name ?? ''}
+        pending={pendingMove}
+        onConfirm={confirmMove}
+      />
+      <ConfirmDialog
+        open={archiving !== null}
+        onOpenChange={(o) => {
+          if (o) return;
+          setArchiving(null);
+          restoreFocus();
+        }}
+        title={t('issues.bulk.archiveTitle', { count: archiving?.length ?? 0 })}
+        body={t('issues.bulk.archiveBody')}
+        confirmLabel={t('issues.bulk.archiveConfirm', { count: archiving?.length ?? 0 })}
+        destructive={false}
+        onConfirm={() => {
+          if (archiving) runArchive(archiving);
+          setArchiving(null);
+          restoreFocus();
+        }}
+      />
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => {
@@ -219,13 +362,19 @@ export function IssueActionsProvider({ children }: { children: ReactNode }) {
         onConfirm={() => {
           if (!deleting) return;
           const issue = deleting;
+          const hooks = hooksRef.current;
           setPendingDelete(true);
+          hooks?.onStart?.(issue);
           mutations
             .remove(issue)
-            .then(() => {
-              toast.success(t('issues.actions.deleted', { identifier: issue.identifier }));
-              setDeleting(null);
-            })
+            .then(
+              () => {
+                toast.success(t('issues.actions.deleted', { identifier: issue.identifier }));
+                setDeleting(null);
+                hooks?.onSuccess?.(issue);
+              },
+              () => hooks?.onError?.(issue),
+            )
             .catch(() => undefined)
             .finally(() => setPendingDelete(false));
         }}
@@ -255,16 +404,21 @@ const TITLES: Record<PickerKind, Parameters<ReturnType<typeof useT>>[0]> = {
   parent: 'issues.pickers.parent',
 };
 
+/** The team picker hands the chosen team over for confirmation (the move is not undoable). */
+type MoveToTeam = (issues: IssueSummary[], team: { id: string; name: string }) => void;
+
 function IssuePickerDialog({
   kind,
   issues,
   onClose,
   onBulkResult,
+  onMoveToTeam,
 }: {
   kind: PickerKind;
   issues: IssueSummary[];
   onClose: () => void;
   onBulkResult: (issues: readonly IssueSummary[], result: BulkResult) => void;
+  onMoveToTeam: MoveToTeam;
 }) {
   const t = useT();
   const title = t(TITLES[kind]);
@@ -281,7 +435,13 @@ function IssuePickerDialog({
       className="sm:w-[min(440px,calc(100vw-2rem))]"
     >
       <div className="-mx-4 -my-4">
-        <PickerBody kind={kind} issues={issues} onDone={onClose} onBulkResult={onBulkResult} />
+        <PickerBody
+          kind={kind}
+          issues={issues}
+          onDone={onClose}
+          onBulkResult={onBulkResult}
+          onMoveToTeam={onMoveToTeam}
+        />
       </div>
     </Dialog>
   );
@@ -292,11 +452,13 @@ function PickerBody({
   issues,
   onDone,
   onBulkResult,
+  onMoveToTeam,
 }: {
   kind: PickerKind;
   issues: IssueSummary[];
   onDone: () => void;
   onBulkResult: (issues: readonly IssueSummary[], result: BulkResult) => void;
+  onMoveToTeam: MoveToTeam;
 }) {
   const t = useT();
   const m = useIssueMutations();
@@ -460,23 +622,10 @@ function PickerBody({
       return list({
         options,
         loading: teams.isLoading,
+        // Same confirmation as the issue page's Team property (new identifier, labels).
         onSelect: (v) => {
           const team = teams.byId.get(v);
-          if (!team) return;
-          for (const issue of issues) {
-            if (issue.team.id === v) continue;
-            void m
-              .update(issue, { teamId: v })
-              .then((updated) =>
-                toast.success(
-                  t('issues.actions.movedToTeam', {
-                    identifier: updated.identifier,
-                    team: team.name,
-                  }),
-                ),
-              )
-              .catch(() => undefined);
-          }
+          if (team) onMoveToTeam(issues, { id: team.id, name: team.name });
         },
       });
     }

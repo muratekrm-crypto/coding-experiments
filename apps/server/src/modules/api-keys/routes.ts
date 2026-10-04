@@ -27,9 +27,10 @@ export const apiKeysRoutes: AnyRoute[] = [
     tags: TAG,
     summary: 'Create an API key (owner, admin or member)',
     description:
-      'Returns the full key (`nxk_<prefix>_<secret>`) exactly once. The key acts as its creator, limited to its scopes. An API key can create keys only with the `admin` scope.',
+      'Returns the full key (`nxk_<prefix>_<secret>`) exactly once. The key acts as its creator, limited to its scopes. Keys are created from a signed-in session only: an API key cannot mint keys (a leaked key could otherwise leave credentials behind that outlive its revocation).',
     auth: 'required',
     org: true,
+    allowApiKey: false,
     params: orgParams,
     body: c.createApiKeyBody,
     response: { 201: dataOf(c.createdApiKeySchema) },

@@ -135,6 +135,8 @@ function SpaceDetailsForm({ space }: { space: Space }) {
 
 function SpaceMembers({ space }: { space: Space }) {
   const t = useT();
+  const router = useRouter();
+  const { org, can } = useOrg();
   const { user } = useAuth();
   const members = useSpaceMembers(space.id);
   const orgMembers = useMembers();
@@ -147,6 +149,13 @@ function SpaceMembers({ space }: { space: Space }) {
   const candidates = (orgMembers.data ?? []).filter((m) => !inSpace.has(m.userId));
   const fail = (err: unknown) =>
     toast.error(err instanceof ApiError ? err.message : t('common.unknownError'));
+  // Removing yourself is leaving the space: say what you lose and leave its pages afterwards.
+  const leaving = removing !== null && removing.userId === user?.id;
+  const keepsAccess = can('read', {
+    kind: 'space',
+    space: { visibility: space.visibility, spaceRole: null, archived: !!space.archivedAt },
+    isCreator: false,
+  });
 
   return (
     <section aria-labelledby="space-members" className="flex flex-col gap-3">
@@ -236,14 +245,31 @@ function SpaceMembers({ space }: { space: Space }) {
         onOpenChange={(o) => {
           if (!o) setRemoving(null);
         }}
-        title={t('docs.space.removeTitle', { name: removing?.name ?? '' })}
-        body={t('docs.space.removeBody')}
-        confirmLabel={t('docs.space.remove')}
+        title={
+          leaving
+            ? t('docs.spaces.leaveTitle', { name: space.name })
+            : t('docs.space.removeTitle', { name: removing?.name ?? '' })
+        }
+        body={
+          leaving
+            ? keepsAccess
+              ? t('docs.spaces.leaveBody')
+              : t('docs.spaces.leaveBodyPrivate')
+            : t('docs.space.removeBody')
+        }
+        confirmLabel={leaving ? t('docs.spaces.leaveConfirm') : t('docs.space.remove')}
+        destructive={!leaving}
         pending={remove.isPending}
         onConfirm={() => {
           if (!removing) return;
+          const self = leaving;
           remove.mutate(removing.userId, {
-            onSuccess: () => setRemoving(null),
+            onSuccess: () => {
+              setRemoving(null);
+              if (!self) return;
+              toast.success(t('docs.spaces.left'));
+              router.push(orgUrl(org.slug, orgRoutes.docs()));
+            },
             onError: fail,
           });
         }}

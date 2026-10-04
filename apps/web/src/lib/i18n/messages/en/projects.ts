@@ -180,6 +180,16 @@ export default {
     removeMember: 'Remove {name} from the project',
     addTeam: 'Add team',
     removeTeam: 'Unlink team {name}',
+    unlinkTeamTitle: 'Unlink {name} from the project?',
+    unlinkTeamBody:
+      'Members of {name} may lose access to the project if they cannot see it through another linked team or membership.',
+    unlinkLastTeamBody:
+      '{name} is the only linked team. Members of {name} may lose access, and a project without teams is visible to everyone in the organization.',
+    unlinkTeamConfirm: 'Unlink team',
+    removeMemberTitle: 'Remove {name} from the project?',
+    removeMemberBody:
+      'They are no longer a project member and keep access only through the project’s teams or their organization role.',
+    removeMemberConfirm: 'Remove member',
     leadPicker: 'Choose a lead…',
     statusPicker: 'Change status…',
   },

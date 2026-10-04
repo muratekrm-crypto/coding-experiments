@@ -38,6 +38,16 @@ export default {
   signOutDevice: 'Sign out',
   signOutAll: 'Sign out of all devices',
   signOutOtherDevices: 'Sign out of all other devices',
+  signOutOtherDevicesTitle: 'Sign out of all other devices?',
+  signOutOtherDevicesBody:
+    'Every other browser and device signed in to your account is signed out. This device stays signed in.',
+  deviceSignedOut: 'Device signed out',
+  otherDevicesSignedOut: {
+    zero: 'No other devices were signed in',
+    one: 'Signed out of {count} other device',
+    other: 'Signed out of {count} other devices',
+  },
+  signOutFailed: 'Could not sign out: {message}',
   orgName: 'Organization name',
   orgSlug: 'URL slug',
   orgIcon: 'Icon (emoji)',
@@ -64,10 +74,20 @@ export default {
   changeRole: 'Change role',
   removeMember: 'Remove from organization',
   leaveOrg: 'Leave organization',
+  removeMemberBody:
+    '{name} loses access to everything in the organization: teams, projects, documents and conversations. Their issues, comments, pages and messages stay.',
+  leaveOrgBody:
+    'You lose access to everything in the organization. Your issues, comments, pages and messages stay. To come back you need a new invitation.',
   pending: 'Pending',
   expired: 'Expired',
   resend: 'Resend',
   revoke: 'Revoke',
+  revokeNamed: 'Revoke the invitation for {email}',
+  revokeTitle: 'Revoke the invitation for {email}?',
+  revokeBody:
+    'The invitation link stops working immediately. To invite them again, send a new invitation (they get a new email).',
+  revokeConfirm: 'Revoke invitation',
+  invitationRevoked: 'Invitation revoked',
   invitedBy: 'Invited by {name}',
   expires: 'Expires {when}',
   joined: 'Joined {when}',

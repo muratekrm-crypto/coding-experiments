@@ -112,21 +112,24 @@ describe('creating API keys', () => {
     ).toBe(404);
   });
 
-  it('API keys can create keys only with the admin scope', async () => {
-    const writer = await createKey(f.admin, f.orgId, ['read', 'issues:write', 'teams:write']);
+  it('API keys cannot create keys, whatever their scopes (credentials do not mint credentials)', async () => {
+    for (const scopes of [['read', 'issues:write', 'teams:write'], ['admin']]) {
+      const key = await createKey(f.admin, f.orgId, scopes);
+      const res = await api()
+        .as(key.as)
+        .post(keysUrl(f.orgId), { name: 'x', scopes: ['read'] });
+      expect(res.statusCode, scopes.join()).toBe(403);
+    }
+    // An admin key may still revoke keys (incident response).
+    const victim = await createKey(f.member, f.orgId, ['read']);
+    const admin = await createKey(f.admin, f.orgId, ['admin']);
     expect(
       (
         await api()
-          .as(writer.as)
-          .post(keysUrl(f.orgId), { name: 'x', scopes: ['read'] })
+          .as(admin.as)
+          .delete(`${keysUrl(f.orgId)}/${victim.id}`)
       ).statusCode,
-    ).toBe(403);
-    const admin = await createKey(f.admin, f.orgId, ['admin']);
-    const minted = await api()
-      .as(admin.as)
-      .post(keysUrl(f.orgId), { name: 'y', scopes: ['read'] });
-    expect(minted.statusCode).toBe(201);
-    expect(minted.json().data.createdBy.id).toBe(f.admin.id);
+    ).toBe(204);
   });
 
   it('concurrent creations get distinct prefixes and keys', async () => {

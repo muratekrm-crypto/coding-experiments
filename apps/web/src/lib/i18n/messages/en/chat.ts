@@ -143,6 +143,11 @@ export default {
     added: { one: '{count} person added', other: '{count} people added' },
     remove: 'Remove {name} from the channel',
     removed: '{name} was removed',
+    removeConfirm: 'Remove {name} from #{channel}?',
+    removeBodyPrivate:
+      'This channel is private: they lose access to it and its messages until someone adds them again.',
+    removeBodyPublic: 'They stop getting its messages but can rejoin the channel at any time.',
+    removeAction: 'Remove',
     admin: 'Channel admin',
     leave: 'Leave channel',
     leaveConfirm: 'Leave #{name}?',

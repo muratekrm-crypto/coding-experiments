@@ -508,16 +508,41 @@ export function useProjectLinks(projectId: string) {
     onSuccess: setTeams,
     onError,
   });
+  /**
+   * Optimistic unlink. The server may refuse (e.g. 422 `visibility_widening`: unlinking the only,
+   * private team would expose the project to the whole workspace): the team is put back where
+   * it was and the API's message is toasted.
+   */
   const removeTeam = useMutation({
     mutationFn: async (teamId: string) => {
       await http.delete(`${base}/teams/${encodeURIComponent(teamId)}`);
       return teamId;
     },
-    onSuccess: (teamId) => {
+    onMutate: async (teamId) => {
+      await qc.cancelQueries({ queryKey: key, exact: true });
       const d = qc.getQueryData<ProjectDetail>(key);
-      if (d) setTeams(d.teams.filter((x) => x.id !== teamId));
+      const index = d?.teams.findIndex((x) => x.id === teamId) ?? -1;
+      const team = index >= 0 ? d!.teams[index] : undefined;
+      if (d && team)
+        qc.setQueryData<ProjectDetail>(key, {
+          ...d,
+          teams: d.teams.filter((x) => x.id !== teamId),
+          teamIds: d.teamIds.filter((id) => id !== teamId),
+        });
+      return { team, index };
     },
-    onError,
+    onError: (err, _teamId, ctx) => {
+      const team = ctx?.team;
+      if (team)
+        qc.setQueryData<ProjectDetail>(key, (d) => {
+          if (!d || d.teams.some((x) => x.id === team.id)) return d;
+          const teams = [...d.teams];
+          teams.splice(Math.min(ctx.index, teams.length), 0, team);
+          return { ...d, teams, teamIds: teams.map((x) => x.id) };
+        });
+      onError(err);
+    },
+    onSuccess: () => void invalidateProjectLists(qc, orgId),
   });
   const addMember = useMutation({
     mutationFn: (userId: string) =>
@@ -525,16 +550,31 @@ export function useProjectLinks(projectId: string) {
     onSuccess: setMembers,
     onError,
   });
+  /** Optimistic removal; a refused request puts the member back where they were. */
   const removeMember = useMutation({
     mutationFn: async (userId: string) => {
       await http.delete(`${base}/members/${encodeURIComponent(userId)}`);
       return userId;
     },
-    onSuccess: (userId) => {
+    onMutate: async (userId) => {
+      await qc.cancelQueries({ queryKey: key, exact: true });
       const d = qc.getQueryData<ProjectDetail>(key);
-      if (d) setMembers(d.members.filter((m) => m.id !== userId));
+      const index = d?.members.findIndex((m) => m.id === userId) ?? -1;
+      const member = index >= 0 ? d!.members[index] : undefined;
+      if (d && member) setMembers(d.members.filter((m) => m.id !== userId));
+      return { member, index };
     },
-    onError,
+    onError: (err, _userId, ctx) => {
+      const member = ctx?.member;
+      if (member)
+        qc.setQueryData<ProjectDetail>(key, (d) => {
+          if (!d || d.members.some((m) => m.id === member.id)) return d;
+          const members = [...d.members];
+          members.splice(Math.min(ctx.index, members.length), 0, member);
+          return { ...d, members };
+        });
+      onError(err);
+    },
   });
   return { addTeam, removeTeam, addMember, removeMember };
 }

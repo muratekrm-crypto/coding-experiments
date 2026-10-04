@@ -144,10 +144,13 @@ and revisit when drizzle-kit drops `@esbuild-kit` and tsup moves to esbuild ≥ 
   clicks the verification link of an account an attacker pre-registered verifies the attacker's
   account. Requires the victim to act on an unexpected email.
 - Account enumeration through registration (SR-12) and the CSRF cookie design (SR-13).
-- An issue moved from a public team to a private one is published (new snapshot) to the old
-  team room once, so subscribers of the old team see the moved issue's state at move time.
-- API keys with `admin` scope can mint further keys; revoking the first key does not revoke keys
-  it created (they are listed under the same creator and die when the creator leaves).
+- ~~An issue moved from a public team to a private one is published (new snapshot) to the old
+  team room once.~~ Closed after the review: the team an issue leaves receives only its id
+  (`test/realtime/revocation-moves.test.ts`).
+- ~~API keys with `admin` scope can mint further keys; revoking the first key does not revoke
+  keys it created.~~ Closed after the review: key creation now refuses API keys
+  (`allowApiKey: false`), so a leaked key cannot leave credentials behind
+  (`test/api-keys/api-keys.test.ts`).
 - Dependency findings in §4 (development tooling only).
 
 ## 6. Not reviewed

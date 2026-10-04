@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { forwardRef, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,15 @@ const m = vi.hoisted(() => ({
   del: vi.fn(),
   role: 'member' as string,
   replace: vi.fn(),
+  /** Realtime subscriptions by room (team rooms via useRealtime, the issue room via the hook). */
+  rooms: new Map<string, Set<(event: unknown) => void>>(),
 }));
+
+/** Deliver a realtime event to every current subscriber of `room`. */
+function emit(room: string, event: Record<string, unknown>) {
+  for (const handler of [...(m.rooms.get(room) ?? [])])
+    handler({ id: 'e1', orgId: ORG, ts: '2026-10-04T10:00:00.000Z', ...event });
+}
 
 vi.mock('@/lib/org/org-provider', async () => {
   const { can } = await import('@nexus/shared/authz');
@@ -54,11 +62,27 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof ClientModule>()),
   http: { get: m.get, post: m.post, patch: m.patch, put: m.put, delete: m.del },
 }));
-vi.mock('@/lib/realtime/provider', () => ({
-  useRealtime: () => ({ subscribe: () => () => undefined }),
-  useRealtimeRoom: () => undefined,
-  useInvalidateOn: () => undefined,
-}));
+vi.mock('@/lib/realtime/provider', async () => {
+  const { useEffect, useRef } = await import('react');
+  const subscribe = (room: string, handler: (event: unknown) => void) => {
+    const set = m.rooms.get(room) ?? new Set();
+    set.add(handler);
+    m.rooms.set(room, set);
+    return () => void set.delete(handler);
+  };
+  const client = { subscribe };
+  return {
+    useRealtime: () => client,
+    useRealtimeRoom: (room: string | null, handler: (event: unknown) => void) => {
+      const latest = useRef(handler);
+      useEffect(() => {
+        latest.current = handler;
+      });
+      useEffect(() => (room ? subscribe(room, (e) => latest.current(e)) : undefined), [room]);
+    },
+    useInvalidateOn: () => undefined,
+  };
+});
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: m.replace }),
   usePathname: () => '/acme/issue/ENG-1',
@@ -161,6 +185,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   m.role = 'member';
+  m.rooms.clear();
   localStorage.clear();
 });
 afterEach(cleanup);
@@ -295,5 +320,182 @@ describe('IssuePage', () => {
       await screen.findByRole('button', { name: 'Watch this issue (2 watchers)' }),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(m.put).toHaveBeenCalledWith(`/api/v1/orgs/${ORG}/issues/${issue.id}/watchers/me`);
+  });
+});
+
+/** Records whether `text` was ever rendered (also transiently) while the observer runs. */
+function watchForText(text: string) {
+  let seen = false;
+  const observer = new MutationObserver((records) => {
+    for (const r of records)
+      for (const node of r.addedNodes) if (node.textContent?.includes(text)) seen = true;
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  return () => {
+    observer.disconnect();
+    return seen;
+  };
+}
+
+describe('IssuePage: deleted by someone else', { timeout: 30_000 }, () => {
+  const OTHER = '00000000-0000-4000-8000-000000000099';
+  const deletedEvent = (issue: Issue) => ({
+    type: 'issue.deleted',
+    actorId: OTHER,
+    data: { issue: { id: issue.id, identifier: issue.identifier, teamId: TEAM_A.id } },
+  });
+
+  it('team-room event first (caches already cleared) → "This issue was deleted."', async () => {
+    const issue = detail();
+    routeGet(issue);
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    const flashed = watchForText('does not exist');
+    routeGet(new ApiError(404, 'not_found', 'Issue not found'));
+    act(() => emit(`team:${TEAM_A.id}`, deletedEvent(issue)));
+    expect(await screen.findByText('This issue was deleted.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Issue not found' })).toBeInTheDocument();
+    // The issue-room echo arriving afterwards changes nothing.
+    act(() => emit(`issue:${issue.id}`, deletedEvent(issue)));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByText('This issue was deleted.')).toBeInTheDocument();
+    expect(flashed()).toBe(false);
+    expect(m.replace).not.toHaveBeenCalled();
+  });
+
+  it('issue-room event → "This issue was deleted." (also before any refetch)', async () => {
+    const issue = detail();
+    routeGet(issue);
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    act(() => emit(`issue:${issue.id}`, deletedEvent(issue)));
+    expect(await screen.findByText('This issue was deleted.')).toBeInTheDocument();
+    expect(screen.queryByText(/does not exist/)).toBeNull();
+  });
+
+  it('an unrelated deletion in the team does not affect the page', async () => {
+    const issue = detail();
+    routeGet(issue);
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    const other = { ...issue, id: uuid(77), identifier: 'ENG-77' };
+    act(() => emit(`team:${TEAM_A.id}`, deletedEvent(other)));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Fix the login page' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('This issue was deleted.')).toBeNull();
+  });
+});
+
+describe('IssuePage: deleting or moving the issue being viewed', { timeout: 30_000 }, () => {
+  const MY_ID = '00000000-0000-4000-8000-000000000001';
+  const mine = () => detail({ creator: { id: MY_ID, name: 'Me', avatarUrl: null } });
+
+  async function confirmDelete() {
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete ENG-1?' });
+    expect(dialog).toHaveTextContent('Sub-issues are kept and become top-level issues.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete issue' }));
+  }
+
+  it('goes back to the team issue list with a toast, without a "not found" flash', async () => {
+    const { toast } = await import('@/components/ui/toast');
+    const issue = mine();
+    routeGet(issue);
+    // Once deleted, the API answers 404 for the issue (the page must not show it).
+    m.del.mockImplementation(async () => {
+      routeGet(new ApiError(404, 'not_found', 'Issue not found'));
+      // The deleter receives the realtime echo too (here even before the HTTP answer).
+      act(() =>
+        emit(`team:${TEAM_A.id}`, {
+          type: 'issue.deleted',
+          actorId: MY_ID,
+          data: { issue: { id: issue.id, identifier: 'ENG-1', teamId: TEAM_A.id } },
+        }),
+      );
+    });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+    const flashed = watchForText('Issue not found');
+
+    await confirmDelete();
+    await waitFor(() =>
+      expect(m.del).toHaveBeenCalledWith(`/api/v1/orgs/${ORG}/issues/${issue.id}`),
+    );
+    await waitFor(() => expect(m.replace).toHaveBeenCalledWith('/acme/team/ENG'));
+    expect(toast.success).toHaveBeenCalledWith('ENG-1 deleted');
+    // Let the (404) refetch of the removed detail settle before checking what was rendered.
+    await waitFor(() =>
+      expect(m.get.mock.calls.filter(([p]) => String(p).endsWith('/issues/ENG-1'))).toHaveLength(2),
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(flashed()).toBe(false);
+    expect(screen.queryByText('Issue not found')).toBeNull();
+    expect(screen.queryByText('This issue was deleted.')).toBeNull();
+  });
+
+  it('the Team property and the actions menu ask with the same move confirmation', async () => {
+    const issue = detail();
+    const design = { ...team, id: uuid(9002), key: 'DES', name: 'Design' };
+    m.get.mockImplementation((path: string) => {
+      if (path.endsWith('/issues/ENG-1')) return Promise.resolve({ data: issue });
+      if (path.endsWith('/teams')) return Promise.resolve({ data: [team, design] });
+      if (path.includes('/states')) return Promise.resolve({ data: STATES });
+      return Promise.resolve(empty);
+    });
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+
+    // Issue properties panel.
+    await userEvent.click(await screen.findByRole('button', { name: 'Team: Engineering' }));
+    await userEvent.click(await screen.findByRole('option', { name: /Design/ }));
+    const fromPanel = await screen.findByRole('dialog', { name: 'Move ENG-1 to Design?' });
+    const text = fromPanel.textContent;
+    await userEvent.click(within(fromPanel).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    // Issue actions menu → "Move to team…".
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to team…' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Move to team…' })).getByRole('option', {
+        name: /Design/,
+      }),
+    );
+    const fromMenu = await screen.findByRole('dialog', { name: 'Move ENG-1 to Design?' });
+    expect(fromMenu.textContent).toBe(text);
+    await userEvent.click(within(fromMenu).getByRole('button', { name: 'Cancel' }));
+    expect(m.patch).not.toHaveBeenCalled();
+  });
+
+  it('cancel deletes nothing; a refused delete keeps the issue on screen', async () => {
+    const { toast } = await import('@/components/ui/toast');
+    const issue = mine();
+    routeGet(issue);
+    m.del.mockRejectedValue(new ApiError(403, 'forbidden', 'You cannot delete this issue'));
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Fix the login page' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Issue actions: ENG-1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete…' }));
+    await userEvent.click(
+      within(await screen.findByRole('dialog', { name: 'Delete ENG-1?' })).getByRole('button', {
+        name: 'Cancel',
+      }),
+    );
+    expect(m.del).not.toHaveBeenCalled();
+
+    const flashed = watchForText('Issue not found');
+    await confirmDelete();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Action failed: You cannot delete this issue'),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Fix the login page' }),
+    ).toBeInTheDocument();
+    expect(m.replace).not.toHaveBeenCalled();
+    expect(flashed()).toBe(false);
   });
 });

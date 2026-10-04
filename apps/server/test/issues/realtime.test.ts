@@ -64,13 +64,15 @@ describe('realtime fan-out', () => {
     expect(conflict.statusCode).toBe(409);
     expect(realtime.published).toEqual([]);
     await api().as(f.member).patch(`${url}/${issue.id}`, { teamId: target.id });
-    expect(realtime.published).toHaveLength(1);
+    // The new team and the issue get the snapshot; the team it left only learns its id.
+    expect(realtime.published).toHaveLength(2);
     expect([...realtime.published[0]!.rooms].sort()).toEqual(
-      [
-        formatRoom('team', target.id),
-        formatRoom('team', team.id),
-        formatRoom('issue', issue.id),
-      ].sort(),
+      [formatRoom('team', target.id), formatRoom('issue', issue.id)].sort(),
     );
+    expect(realtime.published[1]!.rooms).toEqual([formatRoom('team', team.id)]);
+    expect(realtime.published[1]!.event.data).toEqual({
+      issue: { id: issue.id },
+      changedFields: expect.arrayContaining(['teamId']),
+    });
   });
 });

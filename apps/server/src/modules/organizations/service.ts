@@ -16,7 +16,7 @@ import {
   type Organization,
 } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
-import { inTransaction, type AppContext } from '../../context';
+import { inTransaction, type AfterCommit, type AppContext } from '../../context';
 import { recordAudit, type RequestMeta } from '../../events/audit';
 import { emit } from '../../events/catalog';
 import type { EventActor } from '../../events/outbox';
@@ -34,6 +34,7 @@ import { verifyPassword } from '../../lib/password';
 import { assertQuota, lockQuotaScope } from '../../lib/quota';
 import type { OrgContext } from '../../http/route';
 import type { Principal } from '../../auth/principal';
+import { formatRoom } from '@nexus/shared/realtime';
 import {
   emitProjectUpdated,
   publishProject,
@@ -57,6 +58,33 @@ async function memberCount(db: Executor, orgId: string): Promise<number> {
     .from(schema.memberships)
     .where(eq(schema.memberships.organizationId, orgId));
   return Number(r?.n ?? 0);
+}
+
+/**
+ * Tell every open tab of the people concerned that their membership changed (role, ownership,
+ * removal, organization deleted), on their personal room: the web app re-reads its memberships
+ * and permissions instead of acting on stale ones until a reload.
+ */
+function publishMembershipChange(
+  ctx: AppContext,
+  hooks: AfterCommit,
+  input: {
+    orgId: string;
+    actor: EventActor;
+    type: 'membership.updated' | 'membership.removed';
+    changes: Array<{ userId: string; role: OrgRole | null }>;
+  },
+): void {
+  if (input.changes.length === 0) return;
+  hooks.afterCommit(async () => {
+    for (const change of input.changes)
+      await ctx.realtime.publish([formatRoom('user', change.userId)], {
+        type: input.type,
+        orgId: input.orgId,
+        actorId: input.actor.id,
+        data: { organizationId: input.orgId, role: change.role },
+      });
+  });
 }
 
 export async function toOrganizationDto(
@@ -243,6 +271,10 @@ export async function deleteOrganization(
       .where(and(eq(schema.organizations.id, org.id), isNull(schema.organizations.deletedAt)))
       .returning({ id: schema.organizations.id });
     if (rows.length === 0) throw new NotFoundError('Organization');
+    const members = await tx
+      .select({ userId: schema.memberships.userId })
+      .from(schema.memberships)
+      .where(eq(schema.memberships.organizationId, org.id));
     // API keys stop working immediately (their org join also filters deleted orgs).
     await tx
       .update(schema.apiKeys)
@@ -268,6 +300,12 @@ export async function deleteOrganization(
       request: meta,
     });
     hooks.afterCommit(() => ctx.realtime.control({ type: 'org_revoked', orgId: org.id }));
+    publishMembershipChange(ctx, hooks, {
+      orgId: org.id,
+      actor,
+      type: 'membership.removed',
+      changes: members.map((m) => ({ userId: m.userId, role: null })),
+    });
   });
 }
 
@@ -334,6 +372,15 @@ export async function transferOwnership(
     hooks.afterCommit(async () => {
       await ctx.realtime.control({ type: 'revalidate', userId: principal.userId, orgId: org.id });
       await ctx.realtime.control({ type: 'revalidate', userId: target.userId, orgId: org.id });
+    });
+    publishMembershipChange(ctx, hooks, {
+      orgId: org.id,
+      actor: { type: 'user', id: principal.userId },
+      type: 'membership.updated',
+      changes: [
+        { userId: principal.userId, role: 'admin' },
+        { userId: target.userId, role: 'owner' },
+      ],
     });
   });
 }
@@ -496,6 +543,12 @@ export async function changeMemberRole(
         payload: { userId, from: target.role, to: newRole },
       });
       hooks.afterCommit(() => ctx.realtime.control({ type: 'revalidate', userId, orgId: org.id }));
+      publishMembershipChange(ctx, hooks, {
+        orgId: org.id,
+        actor,
+        type: 'membership.updated',
+        changes: [{ userId, role: newRole }],
+      });
     }
     const [u] = await tx.select().from(schema.users).where(eq(schema.users.id, userId)).limit(1);
     return {
@@ -634,6 +687,12 @@ export async function removeMember(
       payload: { userId, role: target.role, self: isSelf },
     });
     hooks.afterCommit(() => ctx.realtime.control({ type: 'revalidate', userId, orgId: org.id }));
+    publishMembershipChange(ctx, hooks, {
+      orgId: org.id,
+      actor,
+      type: 'membership.removed',
+      changes: [{ userId, role: null }],
+    });
   });
 }
 

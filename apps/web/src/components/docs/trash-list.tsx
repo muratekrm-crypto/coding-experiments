@@ -96,7 +96,11 @@ export function TrashList({ space }: { space: Space }) {
           if (!o) setDeleting(null);
         }}
         title={t('docs.page.deleteTitle', { title: deleting?.title || t('docs.untitled') })}
-        body={t('docs.page.deleteBody')}
+        body={
+          deleting?.kind === 'database'
+            ? t('docs.page.deleteDatabaseBody')
+            : t('docs.page.deleteBody')
+        }
         confirmLabel={t('docs.page.deleteConfirm')}
         pending={action.isPending}
         onConfirm={() => {

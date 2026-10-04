@@ -13,6 +13,7 @@ import {
   EstimatePicker,
   LabelPicker,
   MilestonePicker,
+  MoveTeamConfirm,
   ParentIssuePicker,
   PickerTrigger,
   PriorityPicker,
@@ -20,7 +21,6 @@ import {
   StatePicker,
   TeamPicker,
 } from '@/components/issues';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from '@/components/ui/toast';
 import {
   issueKeys,
@@ -274,16 +274,11 @@ export function IssueProperties({
         </dl>
       </div>
 
-      <ConfirmDialog
+      <MoveTeamConfirm
         open={moveTo !== null}
         onOpenChange={(o) => !o && setMoveTo(null)}
-        destructive={false}
-        title={t('issues.detail.moveTeam.title', {
-          identifier: issue.identifier,
-          team: moveTo?.name ?? '',
-        })}
-        body={t('issues.detail.moveTeam.body', { team: moveTo?.name ?? '' })}
-        confirmLabel={t('issues.detail.moveTeam.confirm')}
+        identifiers={[issue.identifier]}
+        teamName={moveTo?.name ?? ''}
         pending={moving}
         onConfirm={confirmMove}
       />

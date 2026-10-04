@@ -15,7 +15,7 @@
     "dev:web": "pnpm --filter @nexus/web dev",
     "build": "pnpm -r --filter ./apps/* build",
     "start": "pnpm --parallel --filter @nexus/server --filter @nexus/web start",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p e2e/tsconfig.json",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -30,7 +30,7 @@
     "db:reset": "pnpm --filter @nexus/db reset",
     "check:unused": "knip",
     "check:cycles": "madge --circular --extensions ts,tsx --ts-config tsconfig.base.json apps/server/src packages/shared/src packages/db/src apps/web/src",
-    "check:duplicates": "jscpd apps/server/src apps/web/src packages/shared/src packages/db/src",
+    "check:duplicates": "jscpd --threshold 2.5 --silent apps/server/src apps/web/src packages/shared/src packages/db/src",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "docs:authz": "tsx scripts/generate-authz-doc.ts"
   },

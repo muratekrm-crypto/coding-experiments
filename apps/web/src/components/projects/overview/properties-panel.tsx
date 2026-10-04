@@ -2,11 +2,12 @@
 
 import { Plus, UserRound, X } from 'lucide-react';
 import Link from 'next/link';
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { orgRoutes, orgUrl, PROJECT_STATUSES } from '@nexus/shared';
 import { PickerPopover, PickerTrigger } from '@/components/issues';
 import { Avatar } from '@/components/ui/avatar';
 import { Button, IconButton } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useMembers, useTeams } from '@/lib/api/org-data';
 import { useProjectLinks, type ProjectStatus } from '@/lib/api/projects';
 import { useT } from '@/lib/i18n/provider';
@@ -35,6 +36,8 @@ export function PropertiesPanel() {
   const members = useMembers();
   const teams = useTeams();
   const links = useProjectLinks(project.id);
+  const [unlinking, setUnlinking] = useState<{ id: string; name: string } | null>(null);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
 
   const memberOptions = useMemo(
     () =>
@@ -168,7 +171,7 @@ export function PropertiesPanel() {
                     className="h-5 w-5"
                     label={t('projects.overview.removeTeam', { name: team.name })}
                     icon={<X className="h-3 w-3" />}
-                    onClick={() => links.removeTeam.mutate(team.id)}
+                    onClick={() => setUnlinking({ id: team.id, name: team.name })}
                   />
                 ) : (
                   <span className="pr-1.5" />
@@ -212,7 +215,7 @@ export function PropertiesPanel() {
                     className="h-6 w-6"
                     label={t('projects.overview.removeMember', { name: m.name })}
                     icon={<X className="h-3 w-3" />}
-                    onClick={() => links.removeMember.mutate(m.id)}
+                    onClick={() => setRemoving({ id: m.id, name: m.name })}
                   />
                 ) : null}
               </li>
@@ -236,6 +239,34 @@ export function PropertiesPanel() {
           />
         ) : null}
       </Property>
+      <ConfirmDialog
+        open={unlinking !== null}
+        onOpenChange={(o) => !o && setUnlinking(null)}
+        title={t('projects.overview.unlinkTeamTitle', { name: unlinking?.name ?? '' })}
+        body={
+          project.teams.length === 1
+            ? t('projects.overview.unlinkLastTeamBody', { name: unlinking?.name ?? '' })
+            : t('projects.overview.unlinkTeamBody', { name: unlinking?.name ?? '' })
+        }
+        confirmLabel={t('projects.overview.unlinkTeamConfirm')}
+        destructive={false}
+        onConfirm={() => {
+          if (unlinking) links.removeTeam.mutate(unlinking.id);
+          setUnlinking(null);
+        }}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title={t('projects.overview.removeMemberTitle', { name: removing?.name ?? '' })}
+        body={t('projects.overview.removeMemberBody')}
+        confirmLabel={t('projects.overview.removeMemberConfirm')}
+        destructive={false}
+        onConfirm={() => {
+          if (removing) links.removeMember.mutate(removing.id);
+          setRemoving(null);
+        }}
+      />
     </div>
   );
 }

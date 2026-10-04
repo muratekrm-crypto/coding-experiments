@@ -181,6 +181,16 @@ export default {
     memberPicker: 'Üye ekle…',
     removeMember: '{name} projeden çıkar',
     addTeam: 'Ekip ekle',
+    unlinkTeamTitle: '{name} ekibinin projeyle bağlantısı kaldırılsın mı?',
+    unlinkTeamBody:
+      '{name} ekibinin üyeleri, projeyi bağlı başka bir ekip veya üyelik yoluyla göremiyorsa projeye erişimini kaybedebilir.',
+    unlinkLastTeamBody:
+      '{name} bağlı tek ekip. {name} üyeleri erişimini kaybedebilir ve ekibi olmayan bir proje organizasyondaki herkese görünür.',
+    unlinkTeamConfirm: 'Ekip bağlantısını kaldır',
+    removeMemberTitle: '{name} projeden çıkarılsın mı?',
+    removeMemberBody:
+      'Artık proje üyesi olmaz; erişimi yalnızca projenin ekipleri veya organizasyon rolü aracılığıyla devam eder.',
+    removeMemberConfirm: 'Üyeyi çıkar',
     removeTeam: '{name} ekibinin bağlantısını kaldır',
     leadPicker: 'Lider seçin…',
     statusPicker: 'Durumu değiştir…',
