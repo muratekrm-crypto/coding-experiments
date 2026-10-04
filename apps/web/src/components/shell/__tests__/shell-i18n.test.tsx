@@ -188,9 +188,10 @@ describe('no hard-coded JSX text in shell / app files', () => {
     (file) => {
       const source = readFileSync(file, 'utf8');
       const offenders: string[] = [];
-      // Text between a closing ">" and the next "<" / "{" on the same line or on its own line.
+      // Text between a closing ">" and the next "<" / "{" on the same line or on its own line
+      // (not after arrows `=>` / `->` or comparisons such as `a > b`).
       for (const match of source.matchAll(
-        /(?<![=-])>\s*([^<>{}=`'";]*[A-Za-zÀ-ž]{3,}[^<>{}=`'";]*)\s*</g,
+        /(?<![=-])(?<!\S )>\s*([^<>{}=`'";]*[A-Za-zÀ-ž]{3,}[^<>{}=`'";]*)\s*</g,
       )) {
         const text = match[1]!.trim();
         // Skip code that merely looks like text (generic calls such as `http.get<…>`).
