@@ -281,6 +281,9 @@ function issuePolicy(
     case 'delete':
       if (isOwnerOrAdmin(role)) return ALLOW;
       if (role === 'viewer') return deny('insufficient_role');
+      // An archived team is read-only: only administrators may still remove its issues
+      // (moderation, e.g. leaked data); everyone else unarchives first.
+      if (i.team.archived) return deny('archived');
       if (role === 'member' && i.team.teamRole === 'lead') return ALLOW;
       return i.isCreator ? ALLOW : deny('insufficient_role');
     default:
@@ -353,6 +356,8 @@ function documentPolicy(
       return canContributeToSpace(role, d.space) ? ALLOW : deny('insufficient_role');
     case 'delete':
       if (isOwnerOrAdmin(role)) return ALLOW;
+      // Same rule as issues: pages of an archived space are read-only except for administrators.
+      if (d.space.archived) return deny('archived');
       if (!canContributeToSpace(role, d.space)) return deny('insufficient_role');
       if (d.space.spaceRole === 'admin') return ALLOW;
       return d.isCreator ? ALLOW : deny('not_owner');

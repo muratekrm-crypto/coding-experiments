@@ -43,8 +43,26 @@ export function authorize(
       reason: decision.reason,
     });
   if (decision.reason === 'archived')
-    throw new AppError('unprocessable', `${label} is archived`, { reason: decision.reason });
+    throw new AppError('unprocessable', `${archivedContainer(resource) ?? label} is archived`, {
+      reason: decision.reason,
+    });
   throw new ForbiddenError(undefined, { reason: decision.reason });
+}
+
+/**
+ * The archived container that makes `resource` read-only, so that the message names it ("Team
+ * is archived" when restoring an issue of an archived team, not "Issue is archived").
+ */
+function archivedContainer(resource: Resource): string | null {
+  const r = resource as {
+    team?: { archived?: boolean } | null;
+    space?: { archived?: boolean } | null;
+    channel?: { archived?: boolean } | null;
+  };
+  if (resource.kind !== 'team' && r.team?.archived) return 'Team';
+  if (resource.kind !== 'space' && r.space?.archived) return 'Space';
+  if (resource.kind !== 'channel' && r.channel?.archived) return 'Channel';
+  return null;
 }
 
 export function allowed(org: OrgContext, action: Action, resource: Resource): boolean {
