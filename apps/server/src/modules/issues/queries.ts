@@ -197,12 +197,10 @@ function rowPage(
   spec: SortSpec,
 ): IssueRowPage {
   const hasMore = fetched.length > limit;
-  const rows = fetched
-    .slice(0, limit)
-    .map((r) => ({
-      issue: r.issue,
-      cursor: encodeCursor({ k: spec.parseKey(r.key), id: r.issue.id }),
-    }));
+  const rows = fetched.slice(0, limit).map((r) => ({
+    issue: r.issue,
+    cursor: encodeCursor({ k: spec.parseKey(r.key), id: r.issue.id }),
+  }));
   return {
     rows,
     pageInfo: { hasMore, nextCursor: hasMore ? (rows.at(-1)?.cursor ?? null) : null },

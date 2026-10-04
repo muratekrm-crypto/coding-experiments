@@ -16,7 +16,6 @@ import {
   type GraphQLFieldConfigArgumentMap,
   type GraphQLNullableType,
   type GraphQLOutputType,
-  type GraphQLType,
 } from 'graphql';
 import { isValidDateOnly } from '@nexus/shared';
 import type { GqlContext } from '../context';
@@ -208,15 +207,6 @@ export function fieldsOf<P>() {
       options?: FieldOptions,
     ) => build<P, A, readonly C[]>(listOf(type), resolve, options),
   };
-}
-
-/** Non-null argument helper for argument maps. */
-export function arg(
-  type: GraphQLType & GraphQLNullableType,
-  description?: string,
-  defaultValue?: unknown,
-) {
-  return { type, description, defaultValue };
 }
 
 // ---------------------------------------------------------------------------- connections
