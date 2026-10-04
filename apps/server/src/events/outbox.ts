@@ -5,6 +5,12 @@ import { schema, uuidv7, type Executor } from '@nexus/db';
 export type EventActor = {
   type: 'user' | 'system' | 'automation' | 'api_key' | 'integration';
   id: string | null;
+  /**
+   * Causal chain carried by automation actors ({ type: 'automation', id: <automationId> }).
+   * Every event emitted with this actor inherits it, so services that pass the actor through
+   * (issues, comments, …) propagate the recursion guard without knowing about automations.
+   */
+  causation?: Causation | null;
 };
 
 export interface DomainEventInput {
@@ -24,16 +30,18 @@ export interface DomainEventInput {
  */
 export async function emitDomainEvent(tx: Executor, input: DomainEventInput): Promise<string> {
   const id = uuidv7();
+  const causation = input.causation ?? input.actor.causation ?? null;
   await tx.insert(schema.outboxEvents).values({
     id,
     organizationId: input.organizationId,
     type: input.type,
     aggregateType: input.aggregateType,
     aggregateId: input.aggregateId,
-    actor: input.actor,
+    // The causal chain is stored in its own column, never inside the actor.
+    actor: { type: input.actor.type, id: input.actor.id },
     payload: input.payload,
-    causation: input.causation
-      ? { depth: input.causation.depth, automationIds: [...input.causation.automationIds] }
+    causation: causation
+      ? { depth: causation.depth, automationIds: [...causation.automationIds] }
       : null,
   });
   return id;

@@ -94,6 +94,10 @@ const envSchema = z
     WEBHOOKS_ALLOW_PRIVATE_URLS: bool.default(false),
     /** Expose /api/v1/dev/* (email previews). Forced off in production. */
     DEV_ROUTES: bool.optional(),
+    /** Execution budget per automation rule (runs per minute); excess runs are skipped. */
+    AUTOMATION_RUNS_PER_MINUTE: z.coerce.number().int().min(1).max(10_000).default(60),
+    /** Consecutive failed runs after which the engine disables a rule. */
+    AUTOMATION_FAILURE_DISABLE_THRESHOLD: z.coerce.number().int().min(1).max(1_000).default(5),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production') {

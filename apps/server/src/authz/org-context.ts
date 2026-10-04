@@ -1,6 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { schema } from '@nexus/db';
-import type { AppContext } from '../context';
+import { schema, type Executor } from '@nexus/db';
 import { NotFoundError } from '../lib/errors';
 import type { OrgContext } from '../http/route';
 import type { Principal } from '../auth/principal';
@@ -10,7 +9,7 @@ import type { Principal } from '../auth/principal';
  * get a 404 — the existence of other tenants is never revealed.
  */
 export async function loadOrgContext(
-  ctx: Pick<AppContext, 'db'>,
+  ctx: { db: Executor },
   principal: Principal,
   orgId: string,
 ): Promise<OrgContext> {
