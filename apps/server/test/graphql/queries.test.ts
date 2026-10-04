@@ -451,7 +451,7 @@ describe('notifications and search', () => {
     await t.ctx.db.insert(schema.notifications).values(
       [1, 2].map((i) => ({
         organizationId: f.orgId,
-        userId: f.guest.id,
+        userId: f.member.id,
         type: 'mention' as const,
         actorId: f.owner.id,
         entityType: 'issue',
@@ -463,7 +463,7 @@ describe('notifications and search', () => {
     const q = `query($org: ID!) { organization(id: $org) { unreadNotificationCount
       notifications(first: 1) { nodes { type title url actor { id } readAt } pageInfo { hasNextPage } }
       grouped: notifications(grouped: true) { nodes { groupCount groupUnreadCount } } } }`;
-    const data = ok(await gql(t, f.guest, q, { org: f.orgId })).organization;
+    const data = ok(await gql(t, f.member, q, { org: f.orgId })).organization;
     expect(data.unreadNotificationCount).toBe(2);
     expect(data.notifications.nodes).toEqual([
       {
@@ -476,7 +476,7 @@ describe('notifications and search', () => {
     ]);
     expect(data.notifications.pageInfo.hasNextPage).toBe(true);
     expect(data.grouped.nodes).toEqual([{ groupCount: 2, groupUnreadCount: 2 }]);
-    const others = ok(await gql(t, f.member, q, { org: f.orgId })).organization;
+    const others = ok(await gql(t, f.viewer, q, { org: f.orgId })).organization;
     expect(others.notifications.nodes).toEqual([]);
   });
 

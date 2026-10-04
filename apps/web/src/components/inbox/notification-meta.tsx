@@ -40,8 +40,12 @@ export function notificationSummary(t: T, n: Notification): string {
   return t(`inbox.summary.${n.type}`, { actor });
 }
 
-/** Issue identifier + title as one line ("ENG-42 Fix login"). */
-export function notificationTitle(n: Notification): string {
+/**
+ * Issue identifier + title as one line ("ENG-42 Fix login"); a neutral text when the viewer has
+ * lost access to the subject (the server then withholds the title).
+ */
+export function notificationTitle(t: T, n: Notification): string {
+  if (!n.accessible) return t('inbox.unavailable');
   return n.data.identifier ? `${n.data.identifier} ${n.data.title}` : n.data.title;
 }
 
