@@ -26,6 +26,9 @@ import type { OrgContext } from '../../http/route';
 import { completeIssue, createIssue, findIssuesByIdentifiers, issueSnapshot } from './issues';
 import type { IntegrationRow } from './service';
 
+/** Length of the varchar(255) columns external values are stored in (titles, delivery ids, keys). */
+const VARCHAR_MAX = 255;
+
 const { githubConfigSchema, emailConfigSchema, githubPullRequestEvent, githubPushEvent } =
   integrationsContract;
 type GithubConfig = integrationsContract.GithubConfig;
@@ -143,7 +146,7 @@ export function planGithubEvent(
       action,
       repository: repository.full_name,
       number: pr.number,
-      title: pr.title.slice(0, 255),
+      title: pr.title.slice(0, VARCHAR_MAX),
       merged,
     };
     const type = `pull_request.${action}`.slice(0, 64);
@@ -157,7 +160,7 @@ export function planGithubEvent(
       merged,
       pullRequest: {
         number: pr.number,
-        title: pr.title.slice(0, 255),
+        title: pr.title.slice(0, VARCHAR_MAX),
         url: httpUrlOrNull(pr.html_url),
         repository: repository.full_name,
       },
@@ -282,7 +285,7 @@ export async function handleGithubWebhook(
     throw new ValidationError('Missing or invalid X-GitHub-Event header', [
       { path: 'headers.x-github-event', message: 'Required' },
     ]);
-  if (!input.deliveryId || input.deliveryId.length > 255)
+  if (!input.deliveryId || input.deliveryId.length > VARCHAR_MAX)
     throw new ValidationError('Missing or invalid X-GitHub-Delivery header', [
       { path: 'headers.x-github-delivery', message: 'Required' },
     ]);
@@ -335,7 +338,7 @@ export function titleFromSubject(subject: string): string {
     .replace(/[\u0000-\u001F\u007F‪-‮⁦-⁩]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return cleaned.length === 0 ? '(no subject)' : cleaned.slice(0, 255).trim();
+  return cleaned.length === 0 ? '(no subject)' : cleaned.slice(0, VARCHAR_MAX).trim();
 }
 
 function bearerToken(header: string | undefined): string | null {
@@ -392,7 +395,9 @@ export async function handleInboundEmail(
     role: sender.role,
     subject: { userId: sender.id, role: sender.role },
   };
-  const messageKey = input.email.messageId ? `email:${input.email.messageId}`.slice(0, 255) : null;
+  const messageKey = input.email.messageId
+    ? `email:${input.email.messageId}`.slice(0, VARCHAR_MAX)
+    : null;
 
   return inTransaction(ctx, async (tx, hooks) => {
     let recordedId: string | null = null;

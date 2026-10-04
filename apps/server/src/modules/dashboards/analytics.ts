@@ -1,6 +1,7 @@
 import { and, count, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import {
   PRIORITY_LABELS,
+  DAY_MS,
   WORKFLOW_STATE_TYPES,
   addDays,
   isValidTimeZone,
@@ -353,7 +354,7 @@ export async function overview(
   if (scope.teams.length === 0) return { ...empty, timeZone, today, weekStart, weekEnd };
 
   const open = inArray(ws.type, OPEN_STATE_TYPES);
-  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const weekAgo = new Date(now.getTime() - 7 * DAY_MS);
   const [row] = await ctx.db
     .select({
       openIssues: sql<number>`count(*) FILTER (WHERE ${open})`,

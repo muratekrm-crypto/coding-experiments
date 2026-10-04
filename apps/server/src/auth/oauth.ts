@@ -9,6 +9,9 @@ import { randomToken } from '../lib/crypto';
 import { createSession, type IssuedTokens } from './sessions';
 import { claimUnverifiedAccount, type UserRow } from './service';
 
+/** Calls to an OAuth provider (token exchange, profile) give up after this long. */
+const PROVIDER_TIMEOUT_MS = 10_000;
+
 /**
  * OAuth 2.0 / OIDC provider abstraction (authorization code + PKCE).
  * Real providers (GitHub, Google) activate when their client credentials are configured; the
@@ -80,7 +83,7 @@ class GitHubProvider implements OAuthProvider {
         redirect_uri: redirectUri,
         code_verifier: codeVerifier,
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     const token = (await tokenRes.json()) as { access_token?: string };
     if (!token.access_token) throw new AuthenticationError('OAuth exchange failed');
@@ -90,8 +93,14 @@ class GitHubProvider implements OAuthProvider {
       'user-agent': 'nexus',
     };
     const [userRes, emailsRes] = await Promise.all([
-      fetch('https://api.github.com/user', { headers, signal: AbortSignal.timeout(10_000) }),
-      fetch('https://api.github.com/user/emails', { headers, signal: AbortSignal.timeout(10_000) }),
+      fetch('https://api.github.com/user', {
+        headers,
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+      }),
+      fetch('https://api.github.com/user/emails', {
+        headers,
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+      }),
     ]);
     const user = (await userRes.json()) as {
       id: number;
@@ -164,14 +173,14 @@ class GoogleProvider implements OAuthProvider {
         grant_type: 'authorization_code',
         redirect_uri: redirectUri,
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     const token = (await res.json()) as { access_token?: string };
     if (!token.access_token) throw new AuthenticationError('OAuth exchange failed');
     const info = (await (
       await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
         headers: { authorization: `Bearer ${token.access_token}` },
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       })
     ).json()) as {
       sub: string;

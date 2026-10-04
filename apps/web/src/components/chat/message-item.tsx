@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { memo, useId, useMemo, useRef, useState } from 'react';
+import { DAY_MS } from '@nexus/shared';
 import {
   AttachmentList,
   displayEmoji,
@@ -43,7 +44,7 @@ function useDayLabel() {
       day: '2-digit',
     });
     const today = fmt.format(new Date());
-    const yesterday = fmt.format(new Date(Date.now() - 86_400_000));
+    const yesterday = fmt.format(new Date(Date.now() - DAY_MS));
     if (day === today) return t('chat.messages.today');
     if (day === yesterday) return t('chat.messages.yesterday');
     return formatCalendarDate(day, { dateStyle: 'full' });

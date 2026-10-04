@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   compareDateOnly,
+  DAY_MS,
   isValidDateOnly,
   parseDateOnly,
   weekdayOf,
@@ -48,7 +49,7 @@ function weeksBetween(anchor: string, date: string): number {
   const a = parseDateOnly(startOfWeek(anchor));
   const b = parseDateOnly(startOfWeek(date));
   const ms = Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day);
-  return Math.round(ms / (7 * 86_400_000));
+  return Math.round(ms / (7 * DAY_MS));
 }
 
 function matches(rule: RecurrenceRule, date: string): boolean {
@@ -60,7 +61,7 @@ function matches(rule: RecurrenceRule, date: string): boolean {
       const days = Math.round(
         (Date.UTC(d.year, d.month - 1, d.day) -
           Date.UTC(anchor.year, anchor.month - 1, anchor.day)) /
-          86_400_000,
+          DAY_MS,
       );
       return days % rule.interval === 0;
     }
@@ -101,7 +102,7 @@ function daysBetween(a: string, b: string): number {
   const x = parseDateOnly(a);
   const y = parseDateOnly(b);
   return Math.round(
-    (Date.UTC(y.year, y.month - 1, y.day) - Date.UTC(x.year, x.month - 1, x.day)) / 86_400_000,
+    (Date.UTC(y.year, y.month - 1, y.day) - Date.UTC(x.year, x.month - 1, x.day)) / DAY_MS,
   );
 }
 
