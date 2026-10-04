@@ -244,6 +244,8 @@ export function useCreateDocument() {
       icon?: string | null;
       parentId?: string | null;
       afterId?: string | null;
+      /** Link the new page to a project (its Documents tab). */
+      projectId?: string | null;
     }) =>
       http
         .post<{ data: DocumentDetail }>(orgPath(orgId, 'spaces', spaceId, 'documents'), body)
@@ -578,8 +580,8 @@ export function useUserDocsRealtime(userId: string | null | undefined) {
 }
 
 /**
- * Page metadata from its `doc:<id>` room: title/icon edits by others, moves (breadcrumbs),
- * archive/restore/delete. `onDeleted` lets the page react to a deletion.
+ * Page metadata from its `doc:<id>` room: title/icon edits by others, the linked project,
+ * moves (breadcrumbs), archive/restore/delete. `onDeleted` lets the page react to a deletion.
  */
 export function useDocumentRealtime(docId: string | null, onDeleted?: () => void) {
   const orgId = useOrgId();
@@ -588,11 +590,18 @@ export function useDocumentRealtime(docId: string | null, onDeleted?: () => void
     if (!docId) return;
     switch (event.type) {
       case 'document.updated': {
-        const d = event.data as { title?: string; icon?: string | null };
+        const d = event.data as {
+          title?: string;
+          icon?: string | null;
+          changedFields?: string[];
+        };
         patchDocumentCaches(qc, orgId, docId, {
           ...(d.title !== undefined ? { title: d.title } : {}),
           ...(d.icon !== undefined ? { icon: d.icon } : {}),
         });
+        // The linked project is not in the payload: re-read the page.
+        if (d.changedFields?.includes('projectId'))
+          void qc.invalidateQueries({ queryKey: docKeys.doc(orgId, docId), exact: true });
         break;
       }
       case 'document.moved':

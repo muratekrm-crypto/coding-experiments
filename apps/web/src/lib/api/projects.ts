@@ -21,6 +21,7 @@ import { useRealtime, useRealtimeRoom } from '../realtime/provider';
 import { ApiError, http, orgPath } from './client';
 import { issueKeys } from './issues';
 import { dataKeys, invalidateProjectLists } from './org-data';
+import { invalidateProjectDocuments } from './project-documents';
 
 /**
  * Projects data layer: query keys, list/detail/sub-resource queries, mutations (optimistic where
@@ -736,7 +737,7 @@ function useDebounced() {
  * Keep a project's caches fresh from its `project:<id>` room. Property changes are patched from
  * the event snapshot; sub-resources (milestones, teams, members, dependencies) are re-read on
  * their own (small) endpoints and written into the detail; only health-affecting update
- * edits/deletions refetch the detail.
+ * edits/deletions refetch the detail; linked pages refresh the Documents list.
  */
 export function useProjectRealtime(projectId: string | null | undefined): void {
   const orgId = useOrgId();
@@ -826,6 +827,10 @@ export function useProjectRealtime(projectId: string | null | undefined): void {
         if (data.updateId)
           setUpdates(qc, orgId, projectId, (l) => l.filter((u) => u.id !== data.updateId));
         later('detail', () => void qc.invalidateQueries({ queryKey: detailKey, exact: true }));
+        break;
+      case 'project.documents_changed':
+        // A page was linked to, created in, moved away from or unlinked from this project.
+        later('documents', () => void invalidateProjectDocuments(qc, orgId, projectId));
         break;
       default:
         return;

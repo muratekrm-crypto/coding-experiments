@@ -126,6 +126,14 @@ export default {
     showPages: 'Sayfaları göster',
     subpages: 'Alt sayfalar',
   },
+  project: {
+    label: 'Proje',
+    open: '{name} projesini aç',
+    linked: '{name} projesine bağlandı',
+    unlinked: 'Projeden çıkarıldı',
+    failed: 'Proje değiştirilemedi: {message}',
+    unknown: 'Bir proje',
+  },
   save: {
     saved: 'Kaydedildi',
     saving: 'Kaydediliyor…',

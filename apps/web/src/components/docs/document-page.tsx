@@ -24,6 +24,7 @@ import { useOrg } from '@/lib/org/org-provider';
 import { colorForUser, useYjsCollaboration } from '@/lib/realtime/yjs-provider';
 import { CollabBody, TableOfContents } from './collab-body';
 import { DocIcon } from './doc-icon';
+import { DocProjectProperty } from './doc-project';
 import { DocTitle } from './doc-title';
 import { DocTopBar } from './doc-top-bar';
 
@@ -103,6 +104,7 @@ function PageDocument({ doc }: { doc: DocumentDetail }) {
             canEdit={canEdit}
             onEnter={() => document.querySelector<HTMLElement>('.nx-editor .ProseMirror')?.focus()}
           />
+          <DocProjectProperty doc={doc} canEdit={canEdit} />
           <CollabBody
             collab={collab}
             state={state}
