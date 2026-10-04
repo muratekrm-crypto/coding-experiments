@@ -1,10 +1,10 @@
-import { act, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as ClientModule from '@/lib/api/client';
 import type { DocumentDetail } from '@/lib/api/docs';
 import {
   installDomPolyfills,
+  ORG_ID,
   orgMock,
   renderWithProviders,
   USER_ID,
@@ -59,6 +59,7 @@ vi.mock('@/lib/api/client', async (orig) => ({
 }));
 
 const { DatabaseView } = await import('../database-view');
+const { databaseKeys } = await import('@/lib/api/databases');
 
 const DB = 'db-1';
 const ts = '2026-01-01T00:00:00.000Z';
@@ -126,12 +127,16 @@ const DATABASE: Database = {
 };
 const DOC = { id: 'doc-1', title: 'Tasks', icon: null, archivedAt: null } as DocumentDetail;
 
+// The 500 ms save pause runs on fake timers (advanced explicitly); everything else is
+// synchronous: the database comes from a seeded cache and Radix is driven with fireEvent.
+const realSetTimeout = globalThis.setTimeout;
+
 beforeAll(installDomPolyfills);
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.clearAllMocks();
   window.localStorage.clear();
   http.get.mockImplementation(async (path: string) => {
-    if (path.endsWith('/documents/doc-1/database')) return { data: DATABASE };
     if (path.endsWith('/members'))
       return { data: [], pageInfo: { nextCursor: null, hasMore: false } };
     if (path.endsWith('/rows'))
@@ -142,85 +147,90 @@ beforeEach(() => {
     data: { ...VIEW, config: { ...VIEW.config, ...body.config } },
   }));
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-const viewPatches = () =>
-  http.patch.mock.calls.filter(([path]) => String(path).endsWith(`/databases/${DB}/views/v1`));
+const VIEW_URL = `/api/v1/orgs/${ORG_ID}/databases/${DB}/views/v1`;
+const viewPatches = () => http.patch.mock.calls.filter(([path]) => path === VIEW_URL);
 
-async function renderView() {
-  const user = userEvent.setup();
-  const result = renderWithProviders(<DatabaseView doc={DOC} />);
-  await screen.findByText('Write spec');
-  return { user, ...result };
+function renderView() {
+  const result = renderWithProviders(<DatabaseView doc={DOC} />, (qc) =>
+    qc.setQueryData(databaseKeys.byDoc(ORG_ID, DOC.id), DATABASE),
+  );
+  expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
+  return result;
 }
 
-/** Lets the mutation reach `http.patch` (a few microtasks; far shorter than the save pause). */
-const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+/** Lets a started save reach `http.patch` (microtasks) without moving the fake clock. */
+const settle = () => act(() => new Promise<void>((resolve) => realSetTimeout(resolve, 0)));
+const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const pageHide = () => act(() => void window.dispatchEvent(new Event('pagehide')));
 
-async function addFilter(user: ReturnType<typeof userEvent.setup>, propertyName: string) {
-  await user.click(screen.getByRole('button', { name: 'Filter' }));
-  await user.click(await screen.findByRole('button', { name: 'Add filter' }));
-  await user.click(await screen.findByRole('menuitem', { name: propertyName }));
+function addFilter(propertyName: string) {
+  fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Add filter' }), { key: 'Enter' });
+  fireEvent.click(screen.getByRole('menuitem', { name: propertyName }));
 }
+
+const config = (filters: unknown[]) => ({ config: { filters, filterMatch: 'all', sorts: [] } });
 
 describe('DatabaseView: saving the query state to the view', () => {
   it('sends a pending filter when the page is left (reload / close) with keepalive', async () => {
-    const { user } = await renderView();
-    await addFilter(user, 'Done'); // checkbox: complete right away (is checked)
-    expect(await screen.findByRole('button', { name: '1 filter' })).toBeInTheDocument();
-    expect(viewPatches()).toHaveLength(0); // still debounced
-    act(() => {
-      window.dispatchEvent(new Event('pagehide'));
-    });
+    renderView();
+    addFilter('Done'); // checkbox: complete right away (is checked)
+    expect(screen.getByRole('button', { name: '1 filter' })).toBeInTheDocument();
     await settle();
-    expect(viewPatches()).toEqual([
-      [
-        `/api/v1/orgs/${orgMock.org.organizationId}/databases/${DB}/views/v1`,
-        {
-          config: {
-            filters: [{ propertyId: 'done', op: 'eq', value: true }],
-            filterMatch: 'all',
-            sorts: [],
-          },
-        },
-        { keepalive: true },
-      ],
-    ]);
+    expect(viewPatches()).toHaveLength(0); // still in the save pause
+    pageHide();
+    await settle();
+    const done = config([{ propertyId: 'done', op: 'eq', value: true }]);
+    expect(viewPatches()).toEqual([[VIEW_URL, done, { keepalive: true }]]);
+    advance(1000);
+    await settle();
+    expect(viewPatches()).toHaveLength(1); // the pause does not send it again
   });
 
   it('sends a pending filter when the view unmounts (navigating inside the app)', async () => {
-    const { user, unmount } = await renderView();
-    await addFilter(user, 'Name');
-    await user.type(await screen.findByRole('textbox', { name: 'Filter 1 value' }), 'spec');
+    const { unmount } = renderView();
+    addFilter('Name');
+    const input = screen.getByRole('textbox', { name: 'Filter 1 value' });
+    for (const value of ['s', 'sp', 'spe', 'spec']) {
+      fireEvent.change(input, { target: { value } });
+      advance(100);
+    }
+    await settle();
     expect(viewPatches()).toHaveLength(0);
     unmount();
     await settle();
     // One request with the final text, not one per keystroke.
-    expect(viewPatches()).toHaveLength(1);
-    expect(viewPatches()[0]![1]).toEqual({
-      config: {
-        filters: [{ propertyId: 'name', op: 'eq', value: 'spec' }],
-        filterMatch: 'all',
-        sorts: [],
-      },
-    });
+    expect(viewPatches()).toEqual([
+      [VIEW_URL, config([{ propertyId: 'name', op: 'eq', value: 'spec' }])],
+    ]);
   });
 
-  it('saves after the pause without any page change, and only once', async () => {
-    const { user } = await renderView();
-    await addFilter(user, 'Done');
-    await waitFor(() => expect(viewPatches()).toHaveLength(1), { timeout: 2000 });
-    act(() => {
-      window.dispatchEvent(new Event('pagehide'));
-    });
+  it('saves once after the pause when the page stays open', async () => {
+    renderView();
+    addFilter('Done');
+    advance(499);
+    await settle();
+    expect(viewPatches()).toHaveLength(0);
+    advance(1);
+    await settle();
+    expect(viewPatches()).toEqual([
+      [VIEW_URL, config([{ propertyId: 'done', op: 'eq', value: true }])],
+    ]);
+    pageHide();
     await settle();
     expect(viewPatches()).toHaveLength(1);
   });
 
   it('does not save when the query is back to the saved one', async () => {
-    const { user, unmount } = await renderView();
-    await addFilter(user, 'Done');
-    await user.click(screen.getByRole('button', { name: 'Remove filter 1' }));
-    expect(await screen.findByRole('button', { name: 'Filter' })).toBeInTheDocument();
+    const { unmount } = renderView();
+    addFilter('Done');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove filter 1' }));
+    expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
+    advance(1000);
     unmount();
     await settle();
     expect(viewPatches()).toHaveLength(0);
