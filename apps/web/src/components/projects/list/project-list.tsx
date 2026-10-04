@@ -333,7 +333,12 @@ const ProjectRow = memo(function ProjectRow({
         ) : null}
         <span className="flex w-16 shrink-0 flex-col items-end gap-1 sm:w-28">
           <span className="text-xs tabular-nums text-fg-muted">
-            {t('projects.progressLabel', { percent: p.progress.percent })}
+            <span className="sm:hidden">
+              {t('projects.progressShort', { percent: p.progress.percent })}
+            </span>
+            <span className="hidden sm:inline">
+              {t('projects.progressLabel', { percent: p.progress.percent })}
+            </span>
           </span>
           <span className="hidden w-full sm:block">
             <ProgressBar

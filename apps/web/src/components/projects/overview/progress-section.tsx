@@ -3,7 +3,7 @@
 import { StatusIcon } from '@/components/issues';
 import type { Progress } from '@/lib/api/projects';
 import { useT } from '@/lib/i18n/provider';
-import { progressSegments, type ScopeType } from '../model/progress';
+import { progressSegments, STATE_TYPE_COLOR, type ScopeType } from '../model/progress';
 import { ProgressBar } from '../project-badges';
 
 /** Segment fills: tokens with ≥ 3:1 contrast against the track; the legend carries the names. */
@@ -58,7 +58,7 @@ export function ProgressSection({ progress }: { progress: Progress }) {
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
             {segments.map((s) => (
               <li key={s.type} className="flex items-center gap-1.5">
-                <StatusIcon type={s.type} decorative size={12} />
+                <StatusIcon type={s.type} color={STATE_TYPE_COLOR[s.type]} decorative size={12} />
                 {t('projects.overview.stateCount', {
                   state: t(`issues.stateTypes.${s.type}`),
                   count: s.count,

@@ -15,6 +15,7 @@ export default {
   archivedBadge: 'Arşivlendi',
   overdue: 'Gecikmiş',
   progressLabel: '%{percent} tamamlandı',
+  progressShort: '%{percent}',
   progressDetail: '{total} konudan {completed} tanesi bitti',
   targetOn: 'Hedef {date}',
   startsOn: 'Başlangıç {date}',

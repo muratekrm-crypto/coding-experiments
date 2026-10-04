@@ -13,6 +13,7 @@ export default {
   archivedBadge: 'Archived',
   overdue: 'Overdue',
   progressLabel: '{percent}% complete',
+  progressShort: '{percent}%',
   progressDetail: '{completed} of {total} issues done',
   targetOn: 'Target {date}',
   startsOn: 'Starts {date}',

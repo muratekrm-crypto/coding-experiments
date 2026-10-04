@@ -1,4 +1,4 @@
-import type { WorkflowStateType } from '@nexus/shared';
+import { DEFAULT_WORKFLOW, type WorkflowStateType } from '@nexus/shared';
 import type { Progress } from '@/lib/api/projects';
 
 /**
@@ -54,3 +54,11 @@ export const STATE_TYPE_ORDER: readonly WorkflowStateType[] = [
   'completed',
   'canceled',
 ];
+
+/**
+ * Icon color per status type (the default workflow's colors): status icons draw a white check
+ * or cross on a filled circle, which needs a real color in both themes (not currentColor).
+ */
+export const STATE_TYPE_COLOR: Record<WorkflowStateType, string> = Object.fromEntries(
+  STATE_TYPE_ORDER.map((type) => [type, DEFAULT_WORKFLOW.find((s) => s.type === type)!.color]),
+) as Record<WorkflowStateType, string>;

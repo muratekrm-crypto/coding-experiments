@@ -19,7 +19,7 @@ import {
   WEEK_CHOICES,
   type Breakdown,
 } from '../model/analytics';
-import { STATE_TYPE_ORDER } from '../model/progress';
+import { STATE_TYPE_COLOR, STATE_TYPE_ORDER } from '../model/progress';
 import { useCurrentProject } from '../project-shell';
 import { BreakdownTable } from './breakdown-table';
 import { BurnupChart } from './burnup-chart';
@@ -184,7 +184,11 @@ export function ProjectAnalyticsView() {
                 caption={t('projects.analytics.byState')}
                 rows={byState}
                 icon={(r) => (
-                  <StatusIcon type={r.key as (typeof STATE_TYPE_ORDER)[number]} decorative />
+                  <StatusIcon
+                    type={r.key as (typeof STATE_TYPE_ORDER)[number]}
+                    color={STATE_TYPE_COLOR[r.key as (typeof STATE_TYPE_ORDER)[number]]}
+                    decorative
+                  />
                 )}
               />
             </ChartCard>
