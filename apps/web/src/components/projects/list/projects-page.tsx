@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/misc';
 import { Select } from '@/components/ui/select';
 import { useMembers, useTeams } from '@/lib/api/org-data';
-import { useProjects, type ProjectSort } from '@/lib/api/projects';
+import { useProjectListRealtime, useProjects, type ProjectSort } from '@/lib/api/projects';
 import { useT } from '@/lib/i18n/provider';
 import { useOrg } from '@/lib/org/org-provider';
 import { cn } from '@/lib/utils/cn';
@@ -41,6 +41,8 @@ export function ProjectsPage() {
     [query.data, state],
   );
   const canCreate = can('create', { kind: 'projectCollection' });
+  const ids = useMemo(() => (query.data?.projects ?? []).map((p) => p.id), [query.data]);
+  useProjectListRealtime(ids);
 
   useEffect(() => {
     document.title = `${t('projects.title')} · ${org.name}`;

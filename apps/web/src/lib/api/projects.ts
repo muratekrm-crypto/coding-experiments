@@ -870,6 +870,87 @@ export function useProjectRealtime(projectId: string | null | undefined): void {
   });
 }
 
+/** Read-modify-write every cached project list (all filter combinations). */
+export function patchProjectLists(
+  qc: QueryClient,
+  orgId: string,
+  fn: (projects: Project[]) => Project[],
+): void {
+  qc.setQueriesData<{ projects: Project[]; truncated: boolean }>(
+    { queryKey: projectKeys.lists(orgId) },
+    (data) => (data ? { ...data, projects: fn(data.projects) } : data),
+  );
+}
+
+/** Rooms the list page subscribes to at most (the gateway allows 200 per connection). */
+export const LIST_REALTIME_MAX = 50;
+
+/**
+ * Keep the /projects page fresh: project changes are published to each project's own room, so
+ * the page subscribes to the rooms of the (first LIST_REALTIME_MAX) listed projects and patches
+ * the list caches from the event snapshots. New projects arrive through the team / user rooms
+ * (OrgDataRealtime invalidates the projects prefix).
+ */
+export function useProjectListRealtime(projectIds: readonly string[]): void {
+  const client = useRealtime();
+  const qc = useQueryClient();
+  const orgId = useOrgId();
+  const later = useDebounced();
+  const signature = projectIds.slice(0, LIST_REALTIME_MAX).join(',');
+  useEffect(() => {
+    if (!signature) return;
+    const refresh = () => later('lists', () => void invalidateProjectLists(qc, orgId), 500);
+    const handler = (event: RealtimeEvent) => {
+      const data = (event.data ?? {}) as {
+        project?: ProjectSnapshot;
+        projectId?: string;
+        health?: ProjectHealth | null;
+      };
+      switch (event.type) {
+        case 'project.updated':
+        case 'project.archived':
+        case 'project.unarchived': {
+          const s = data.project;
+          if (!s) return;
+          let leadChanged = false;
+          patchProjectLists(qc, orgId, (list) =>
+            list.map((p) => {
+              if (p.id !== s.id) return p;
+              leadChanged ||= p.leadId !== s.leadId;
+              return applyProjectSnapshot(p, s);
+            }),
+          );
+          // Lead summaries and calendar spans are not in the snapshot.
+          if (leadChanged) refresh();
+          void qc.invalidateQueries({ queryKey: [...projectKeys.all(orgId), 'calendar'] });
+          return;
+        }
+        case 'project.deleted':
+          patchProjectLists(qc, orgId, (list) => list.filter((p) => p.id !== data.projectId));
+          void qc.invalidateQueries({ queryKey: [...projectKeys.all(orgId), 'calendar'] });
+          return;
+        case 'project_update.created':
+          if (data.health !== undefined && data.projectId)
+            patchProjectLists(qc, orgId, (list) =>
+              list.map((p) =>
+                p.id === data.projectId ? { ...p, health: data.health ?? null } : p,
+              ),
+            );
+          return;
+        case 'project_update.updated':
+        case 'project_update.deleted':
+        case 'project.teams_changed':
+          refresh();
+          return;
+      }
+    };
+    const offs = signature
+      .split(',')
+      .map((id) => client.subscribe(formatRoom('project', id), handler));
+    return () => offs.forEach((off) => off());
+  }, [client, qc, orgId, signature, later]);
+}
+
 const ISSUE_EVENTS = new Set([
   'issue.created',
   'issue.updated',

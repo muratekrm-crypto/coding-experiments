@@ -6,7 +6,7 @@ import type { RealtimeEvent } from '@nexus/shared/realtime';
 import type * as ClientModule from '@/lib/api/client';
 import { I18nProvider } from '@/lib/i18n/provider';
 import type { ProjectDetail } from '@/lib/api/projects';
-import { detail, milestone, ORG_ID, PROJECT_ID } from './fixtures';
+import { detail, milestone, ORG_ID, PROJECT_ID, project } from './fixtures';
 
 const m = vi.hoisted(() => ({
   get: vi.fn(),
@@ -30,7 +30,12 @@ vi.mock('@/lib/api/client', async (importOriginal) => ({
 }));
 vi.mock('@/components/ui/toast', () => ({ toast: m.toast }));
 vi.mock('@/lib/realtime/provider', () => ({
-  useRealtime: () => ({ subscribe: () => () => undefined }),
+  useRealtime: () => ({
+    subscribe: (room: string, handler: (e: RealtimeEvent) => void) => {
+      m.rooms.set(room, handler);
+      return () => m.rooms.delete(room);
+    },
+  }),
   useInvalidateOn: () => undefined,
   useRealtimeRoom: (room: string | null, handler: (e: RealtimeEvent) => void) => {
     if (room) m.rooms.set(room, handler);
@@ -41,6 +46,7 @@ const { ApiError } = await import('@/lib/api/client');
 const {
   projectKeys,
   useMilestoneMutations,
+  useProjectListRealtime,
   useProjectRealtime,
   useUpdateMutations,
   useUpdateProject,
@@ -258,5 +264,63 @@ describe('useProjectRealtime', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('useProjectListRealtime', () => {
+  it('subscribes to the listed projects and patches every cached list from snapshots', () => {
+    const a = project({ id: PROJECT_ID, name: 'A', status: 'planned' });
+    const b = project({ name: 'B' });
+    const { qc } = setup(() => useProjectListRealtime([a.id, b.id]), detail());
+    const keyAll = projectKeys.list(ORG_ID, {});
+    const keyPlanned = projectKeys.list(ORG_ID, { status: ['planned'] });
+    qc.setQueryData(keyAll, { projects: [a, b], truncated: false });
+    qc.setQueryData(keyPlanned, { projects: [a], truncated: false });
+    expect([...m.rooms.keys()]).toEqual([`project:${a.id}`, `project:${b.id}`]);
+
+    act(() =>
+      m.rooms.get(`project:${a.id}`)!({
+        type: 'project.updated',
+        orgId: ORG_ID,
+        actorId: 'x',
+        data: {
+          project: {
+            id: a.id,
+            name: 'A2',
+            icon: null,
+            color: null,
+            status: 'started',
+            health: null,
+            leadId: null,
+            startDate: a.startDate,
+            targetDate: a.targetDate,
+            archivedAt: null,
+            updatedAt: '2026-10-04T00:00:00.000Z',
+          },
+          changedFields: ['name', 'status'],
+        },
+      } as RealtimeEvent),
+    );
+    const all = qc.getQueryData<{ projects: Array<{ name: string; status: string }> }>(keyAll)!;
+    expect(all.projects.map((p) => [p.name, p.status])).toEqual([
+      ['A2', 'started'],
+      ['B', 'started'],
+    ]);
+    // The planned-only cache holds the patched project too; the page filters it out client-side.
+    expect(
+      qc.getQueryData<{ projects: Array<{ name: string }> }>(keyPlanned)!.projects[0]!.name,
+    ).toBe('A2');
+
+    act(() =>
+      m.rooms.get(`project:${b.id}`)!({
+        type: 'project.deleted',
+        orgId: ORG_ID,
+        actorId: 'x',
+        data: { projectId: b.id },
+      } as RealtimeEvent),
+    );
+    expect(
+      qc.getQueryData<{ projects: Array<{ id: string }> }>(keyAll)!.projects.map((p) => p.id),
+    ).toEqual([a.id]);
   });
 });
