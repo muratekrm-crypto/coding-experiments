@@ -86,3 +86,15 @@ export async function cloneForWorker(poolId: string): Promise<string> {
   });
   return urlFor(name);
 }
+
+/** Remove every per-process test database of this checkout (run before and after a test run). */
+export async function dropWorkerDatabases(): Promise<void> {
+  await withAdmin(async (c) => {
+    const rows = await c.query(`SELECT datname FROM pg_database WHERE datname LIKE $1`, [
+      `nexus_test_${checkoutHash}_%`,
+    ]);
+    for (const r of rows.rows as Array<{ datname: string }>) {
+      await c.query(`DROP DATABASE IF EXISTS "${r.datname}" WITH (FORCE)`);
+    }
+  });
+}

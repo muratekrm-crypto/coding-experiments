@@ -2,15 +2,17 @@ import { cloneForWorker, checkoutHash } from './db';
 import { configurePasswordHashing } from '../../src/lib/password';
 
 /**
- * Per-worker setup (runs before each test file in the worker, but the database clone happens
- * only once per worker thanks to the env guard).
+ * Per-process setup: clone the migrated template into a private database (once per process)
+ * and namespace Redis keys. Databases are dropped by the global teardown.
  */
-const poolId = process.env.VITEST_POOL_ID ?? '0';
-if (!process.env.NEXUS_TEST_DB_READY) {
-  process.env.DATABASE_URL = await cloneForWorker(poolId);
-  process.env.NEXUS_TEST_DB_READY = '1';
+// One database per test process: Vitest forks a fresh process per test file (isolation), and
+// pool ids are reused across processes, so the pid is the only collision-free key.
+const procKey = String(process.pid);
+if (process.env.NEXUS_TEST_DB_PID !== procKey) {
+  process.env.DATABASE_URL = await cloneForWorker(procKey);
+  process.env.NEXUS_TEST_DB_PID = procKey;
 }
-process.env.REDIS_KEY_PREFIX = `nexus:test:${checkoutHash}:${poolId}:`;
+process.env.REDIS_KEY_PREFIX = `nexus:test:${checkoutHash}:${procKey}:`;
 
 // Argon2 at production cost makes auth-heavy suites slow; tests use a cheap profile.
 configurePasswordHashing({ memoryCost: 1024, timeCost: 1 });
