@@ -13,8 +13,10 @@ const MAX_BATCHES = 25;
  *
  *  1. Pending uploads older than 24h are soft-deleted (a concurrent link either commits first,
  *     making the row `linked`, or finds the row deleted and fails cleanly).
- *  2. Soft-deleted rows (expired uploads, deleted attachments, attachments of deleted comments)
- *     get their bytes removed from storage, then the row is hard-deleted.
+ *  2. Orphaned files — linked attachments whose issue, page, comment or message was permanently
+ *     deleted (the foreign keys set the target to NULL) — are soft-deleted.
+ *  3. Soft-deleted rows (expired uploads, deleted attachments, attachments of deleted comments,
+ *     orphans) get their bytes removed from storage, then the row is hard-deleted.
  *
  * Idempotent and safe on several workers: rows are claimed with FOR UPDATE SKIP LOCKED and
  * storage deletes are idempotent. A row whose bytes could not be removed is kept for a retry.
@@ -46,6 +48,35 @@ export async function cleanupAttachments(ctx: AppContext): Promise<{ affected: n
       return rows.length;
     });
     if (expired < BATCH) break;
+  }
+
+  // Targets only become NULL through a deletion (linking always sets one), so these rows are
+  // unreachable: loadAttachment already answers 404 for them.
+  const orphaned = and(
+    eq(a.status, 'linked'),
+    isNull(a.deletedAt),
+    isNull(a.issueId),
+    isNull(a.commentId),
+    isNull(a.messageId),
+    isNull(a.documentId),
+  );
+  for (let i = 0; i < MAX_BATCHES; i++) {
+    const marked = await ctx.db
+      .update(a)
+      .set({ deletedAt: ctx.clock.now() })
+      .where(
+        inArray(
+          a.id,
+          ctx.db
+            .select({ id: a.id })
+            .from(a)
+            .where(orphaned)
+            .orderBy(asc(a.createdAt))
+            .limit(BATCH),
+        ),
+      )
+      .returning({ id: a.id });
+    if (marked.length < BATCH) break;
   }
 
   for (let i = 0; i < MAX_BATCHES; i++) {
