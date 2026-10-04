@@ -251,7 +251,13 @@ export function registerRoute(app: FastifyInstance, ctx: AppContext, spec: AnyRo
 
       if (reply.sent) return reply;
       const status = reply.statusCode !== 200 ? reply.statusCode : successStatus(spec.response);
-      const schema = spec.response[status as 200 | 201 | 202 | 204];
+      // A handler may set a non-success status for the same payload shape (e.g. /ready → 503
+      // with the dependency report): validate it against the success schema and send it.
+      const schema =
+        spec.response[status as 200 | 201 | 202 | 204] ??
+        (status >= 300 && result !== undefined
+          ? spec.response[successStatus(spec.response)]
+          : undefined);
       if (status === 204 || !schema) {
         reply.code(status);
         return reply.send();
