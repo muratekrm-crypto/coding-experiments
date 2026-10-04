@@ -51,9 +51,7 @@ export async function buildApp(
         ? (_address: string, hop: number) => hop < ctx.env.TRUST_PROXY_HOPS
         : false,
     bodyLimit: MAX_PAGE_BODY,
-    maxParamLength: 200,
-    disableRequestLogging: ctx.env.isTest,
-    routerOptions: { ignoreTrailingSlash: true },
+    routerOptions: { ignoreTrailingSlash: true, maxParamLength: 200 },
   });
 
   // Prototype-pollution defense for every JSON body: reject __proto__ / constructor.prototype keys.
