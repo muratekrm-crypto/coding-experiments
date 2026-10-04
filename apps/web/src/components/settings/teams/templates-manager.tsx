@@ -163,6 +163,7 @@ export function TemplatesManager({ team }: { team: Team }) {
           }
         }}
         title={t('admin.templates.deleteTitle', { name: deleting?.name ?? '' })}
+        body={t('admin.templates.deleteBody')}
         confirmLabel={t('common.delete')}
         pending={remove.isPending}
         onConfirm={() => deleting && remove.mutate(deleting)}

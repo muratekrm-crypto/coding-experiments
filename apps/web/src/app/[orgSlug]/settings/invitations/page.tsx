@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { InviteDialog } from '@/components/settings/invite-dialog';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Badge, EmptyState, Skeleton } from '@/components/ui/misc';
 import { toast } from '@/components/ui/toast';
 import { ApiError, http, orgPath } from '@/lib/api/client';
@@ -13,10 +14,18 @@ import { orgKeys, useOrg } from '@/lib/org/org-provider';
 
 export default function InvitationsPage() {
   const { t, formatRelative } = useI18n();
-  const { org } = useOrg();
+  const { org, details, can } = useOrg();
   const queryClient = useQueryClient();
   const orgId = org.organizationId;
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [revoking, setRevoking] = useState<Invitation | null>(null);
+  /** Resend (update) and cancel (delete) follow the same rule as inviting with that role. */
+  const allowed = (action: 'update' | 'delete', inv: Invitation) =>
+    can(action, {
+      kind: 'invitation',
+      inviteRole: inv.role,
+      allowMemberInvites: details?.settings.allowMemberInvites ?? false,
+    });
   useEffect(() => {
     document.title = `${t('settings.invitations')} · ${org.name}`;
   }, [t, org.name]);
@@ -37,7 +46,11 @@ export default function InvitationsPage() {
   });
   const revoke = useMutation({
     mutationFn: (id: string) => http.delete(orgPath(orgId, 'invitations', id)),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setRevoking(null);
+      toast.success(t('settings.invitationRevoked'));
+      refresh();
+    },
     onError,
   });
 
@@ -73,28 +86,41 @@ export default function InvitationsPage() {
               <Badge tone={inv.status === 'expired' ? 'danger' : 'warning'}>
                 {inv.status === 'expired' ? t('settings.expired') : t('settings.pending')}
               </Badge>
-              <Button
-                size="sm"
-                variant="ghost"
-                loading={resend.isPending && resend.variables === inv.id}
-                onClick={() => resend.mutate(inv.id)}
-              >
-                {t('settings.resend')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-danger"
-                loading={revoke.isPending && revoke.variables === inv.id}
-                onClick={() => revoke.mutate(inv.id)}
-              >
-                {t('settings.revoke')}
-              </Button>
+              {allowed('update', inv) ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  loading={resend.isPending && resend.variables === inv.id}
+                  onClick={() => resend.mutate(inv.id)}
+                >
+                  {t('settings.resend')}
+                </Button>
+              ) : null}
+              {allowed('delete', inv) ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-danger"
+                  aria-label={t('settings.revokeNamed', { email: inv.email })}
+                  onClick={() => setRevoking(inv)}
+                >
+                  {t('settings.revoke')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
       )}
       <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} />
+      <ConfirmDialog
+        open={revoking !== null}
+        onOpenChange={(o) => !o && setRevoking(null)}
+        title={t('settings.revokeTitle', { email: revoking?.email ?? '' })}
+        body={t('settings.revokeBody')}
+        confirmLabel={t('settings.revokeConfirm')}
+        pending={revoke.isPending}
+        onConfirm={() => revoking && revoke.mutate(revoking.id)}
+      />
     </>
   );
 }
