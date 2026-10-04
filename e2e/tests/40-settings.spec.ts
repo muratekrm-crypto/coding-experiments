@@ -68,7 +68,8 @@ test.describe('settings & administration', () => {
     browser,
   }) => {
     test.setTimeout(240_000);
-    const { assertClean } = trackProblems(page, [/WebSocket/, /status of 40[134]/]);
+    // 409 is expected: the duplicate label below is rejected by the API on purpose.
+    const { assertClean } = trackProblems(page, [/WebSocket/, /status of 40[1349]/]);
     const ownerEmail = uniqueEmail('settings-owner');
     await register(page, { name: 'Ada Admin', email: ownerEmail });
     const slug = await createOrg(page, `Settings Org ${Date.now()}`);
@@ -227,7 +228,7 @@ test.describe('settings & administration', () => {
       expect(signatureValid('whsec_wrong', ping.headers['nexus-signature'] as string, ping.body)).toBe(false);
       // Deliveries history lists the ping.
       await expect(
-        page.getByRole('region', { name: 'Delivery history' }).getByRole('cell', { name: 'ping' }),
+        page.getByRole('region', { name: 'Delivery history' }).getByRole('cell', { name: 'ping', exact: true }),
       ).toBeVisible();
     } finally {
       receiver.server.close();

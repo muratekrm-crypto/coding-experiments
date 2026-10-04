@@ -388,7 +388,7 @@ function StateRow({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        'flex flex-wrap items-center gap-2 bg-surface px-2 py-2 sm:px-3',
+        'flex flex-wrap items-center gap-2 bg-surface px-2 py-2 last:rounded-b-xl sm:px-3',
         isDragging && 'relative z-10 shadow-card',
       )}
       data-testid={`state-${state.name}`}

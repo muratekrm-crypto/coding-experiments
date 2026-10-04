@@ -40,27 +40,48 @@ import {
 
 type Entry = auditContract.AuditLogEntry;
 
+/**
+ * Filters as component state mirrored to the URL (shareable, survives reloads). State is the
+ * source of truth while editing, so quick successive edits are not lost to a URL update that has
+ * not landed yet; URL changes we did not make ourselves (back/forward, links) reset the state.
+ */
+function useUrlFilters(): [AuditFilters, (next: AuditFilters) => void] {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const fromUrl = filtersFromSearchParams(searchParams);
+  const urlKey = filtersToSearchParams(fromUrl).toString();
+  const [filters, setState] = useState(fromUrl);
+  const [seenUrlKey, setSeenUrlKey] = useState(urlKey);
+  const [pushedKeys, setPushedKeys] = useState<string[]>([]);
+  if (urlKey !== seenUrlKey) {
+    setSeenUrlKey(urlKey);
+    if (!pushedKeys.includes(urlKey) && urlKey !== filtersToSearchParams(filters).toString())
+      setState(fromUrl);
+  }
+  const update = (next: AuditFilters) => {
+    const q = filtersToSearchParams(next).toString();
+    setState(next);
+    setPushedKeys((prev) => [...prev.slice(-9), q]);
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
+  return [filters, update];
+}
+
 export function AuditLogSettings() {
   const t = useT();
   const { can } = useOrg();
   useSettingsTitle(t('settings.auditLog'));
   const allowed = can('read', { kind: 'auditLog' });
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const timeZone = useUserTimeZone();
-  const filters = filtersFromSearchParams(searchParams);
+  const [filters, setFilters] = useUrlFilters();
   const problem = rangeProblem(filters);
   const query = filtersToQuery(filters, timeZone);
   const log = useAuditLog(query, allowed && !problem);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  const setFilters = (next: AuditFilters) => {
-    const q = filtersToSearchParams(next).toString();
-    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
-  };
-
-  if (!allowed || (log.isError && isForbidden(log.error))) return <ForbiddenState title={t('settings.auditLog')} />;
+  if (!allowed || (log.isError && isForbidden(log.error)))
+    return <ForbiddenState title={t('settings.auditLog')} />;
   const rows = log.data?.pages.flatMap((p) => p.data) ?? [];
   const toggle = (id: string) =>
     setExpanded((prev) => {

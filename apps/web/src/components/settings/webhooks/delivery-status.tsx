@@ -192,7 +192,7 @@ export function DeliveryDetailDialog({
                     ) : null}
                     {a.responseBodyExcerpt ? (
                       <details className="mt-1.5">
-                        <summary className="cursor-pointer text-xs text-fg-muted">
+                        <summary className="min-h-6 cursor-pointer py-1 text-xs text-fg-muted">
                           {t('admin.webhooks.responseBody')}
                         </summary>
                         <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-surface-2 p-2 font-mono text-xs">
@@ -201,7 +201,7 @@ export function DeliveryDetailDialog({
                       </details>
                     ) : null}
                     <details className="mt-1">
-                      <summary className="cursor-pointer text-xs text-fg-muted">
+                      <summary className="min-h-6 cursor-pointer py-1 text-xs text-fg-muted">
                         {t('admin.webhooks.requestHeaders')}
                       </summary>
                       <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-surface-2 p-2 font-mono text-xs">
