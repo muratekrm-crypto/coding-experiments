@@ -88,9 +88,9 @@ for (const x of [-3.2, 3.2]) {
 }
 
 // ---- cars
-let cars = [];
+const cars = [];
 const quality = params.get('q') || 'high';
-function clearCars() { for (const c of cars) { scene.remove(c.model.object3d); c.model.dispose(); } cars = []; }
+function clearCars() { for (const c of cars) { scene.remove(c.model.object3d); c.model.dispose(); } cars.length = 0; }
 function addCar(id, x, z, yaw, q = quality) {
   const racer = BY_ID[id] || ROSTER.find((r) => r.id === id) || ROSTER[0];
   const t0 = performance.now();
@@ -133,6 +133,9 @@ const VIEWS = {
   'closeup-eyes': { pos: [0.55, 1.75, 3.1], at: [0, 1.05, 0.3], fov: 32 },
   'closeup-wheel': { pos: [2.55, 0.62, 2.6], at: [0.9, 0.36, 1.35], fov: 32 },
   'closeup-face': { pos: [1.4, 0.9, 4.6], at: [0, 0.55, 1.6], fov: 34 },
+  'closeup-archR': { pos: [-2.6, 0.7, 2.4], at: [-0.9, 0.4, 1.5], fov: 34 },
+  'hero': { pos: [5.2, 1.25, 4.9], at: [0, 0.55, 0.0], fov: 30 },
+  'heroR': { pos: [-5.0, 1.3, 5.2], at: [0, 0.55, 0.1], fov: 30 },
 };
 function setView(v) {
   const V = VIEWS[v] || VIEWS.front34;
@@ -150,22 +153,24 @@ window.__show = (id, view = 'front34') => {
 };
 window.__lineup = (ids = ROSTER.map((r) => r.id), q = 'medium') => {
   clearCars();
-  const n = ids.length, cols = Number(params.get('cols') || 6), rows = Math.ceil(n / cols);
-  const dx = 3.0, dz = 6.2;
+  const n = ids.length, cols = Number(params.get('cols') || 9), rows = Math.ceil(n / cols);
+  const dx = Number(params.get('dx') || 2.75), dz = Number(params.get('dz') || 6.4), yaw = Number(params.get('yaw') || 0.42);
   ids.forEach((id, i) => {
     const c = i % cols, r = Math.floor(i / cols);
-    addCar(id, (c - (cols - 1) / 2) * dx * -1, (r - (rows - 1) / 2) * -dz + c * 0.0, 0.62, q);
+    addCar(id, (c - (cols - 1) / 2) * dx + r * 0.9, (r - (rows - 1) / 2) * dz, yaw, q);
   });
   const ext = Math.max(cols * dx, rows * dz) * 0.62;
   sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.far = 200; sc.updateProjectionMatrix();
   sun.shadow.mapSize.set(4096, 4096);
-  camera.fov = 30; camera.updateProjectionMatrix();
-  const d = Number(params.get('dist') || 34);
-  camera.position.set(d * 0.55, d * 0.62, d * 0.75); camera.lookAt(0, 0, 0.5);
+  camera.fov = Number(params.get('fov') || 26); camera.updateProjectionMatrix();
+  const d = Number(params.get('dist') || 40);
+  camera.position.set(d * 0.32, d * 0.55, d * 0.86); camera.lookAt(0.5, 0, 0.6);
   render();
   return { n, ms: cars.map((c) => Math.round(c.ms)) };
 };
-
+window.__cars = cars;
+window.__getCars = () => cars;
+window.__api = { createCarModel, ROSTER, scene, renderer, render: () => renderer.render(scene, camera), camera, setView };
 // boot from URL
 let info;
 if (params.get('lineup')) {

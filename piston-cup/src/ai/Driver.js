@@ -74,7 +74,7 @@ export class Driver {
     }
 
     // ---------------------------------------------------------------- lateral target
-    const look = clamp(speed * 0.28 + 8, 10, 42);
+    const look = clamp(speed * 0.42 + 6, 12, 48);
     let nT = line.nAt(s + look * 0.5) + this.lane;
     const nLo = -(hw - 1.7), nHi = hw - 1.4;
 
@@ -100,8 +100,10 @@ export class Driver {
     // keep clear of cars level with us: pick the nearest free lateral position to the desired one
     this.blockedNow = false;
     if (blocked.length) {
-      const W = 3.0;                                                // half-width of the space another car occupies (car + margin)
-      const free = (x) => { for (let k = 0; k < blocked.length; k++) if (Math.abs(x - blocked[k]) < W) return false; return x >= nLo - 0.5 && x <= nHi + 0.5; };
+      const W = inPit ? 2.4 : 3.0;                                                // half-width of the space another car occupies (car + margin)
+      const pp = track.pit;
+      const bLo = inPit ? pp.nWall + 1.3 : nLo - 0.5, bHi = inPit ? pp.nLane + pp.laneWidth / 2 + 1.5 : nHi + 0.5;
+      const free = (x) => { for (let k = 0; k < blocked.length; k++) if (Math.abs(x - blocked[k]) < W) return false; return x >= bLo && x <= bHi; };
       if (!free(nT)) {
         let best = null, bd = 1e9;
         for (let k = 0; k < blocked.length; k++) for (const sg of [-1, 1]) {
@@ -114,13 +116,13 @@ export class Driver {
     }
 
     if (this.nSmooth === null) this.nSmooth = n;
-    const rate = (racing ? (this.state === 'passing' ? 2.0 : 1.5) : 2.0) * dt;
+    const rate = (inPit ? 3.0 : racing ? (this.state === 'passing' ? 2.0 : 1.5) : 2.0) * dt;
     this.nSmooth += clamp(nT - this.nSmooth, -rate, rate);
 
     // ---------------------------------------------------------------- steering (pure pursuit on the planned path + understeer comp.)
     const sL = s + look;
     const nL = this.nSmooth + (line.nAt(sL) - line.nAt(s));        // planned path shape, shifted by the current lane/pass offset
-    const P = track.worldFromTrack(sL, clamp(nL, nLo, nHi), this._P || (this._P = {}));
+    const P = track.worldFromTrack(sL, inPit ? nL : clamp(nL, nLo, nHi), this._P || (this._P = {}));
     const dx = P.x - v.position.x, dz = P.z - v.position.z;
     const Ld = Math.max(6, Math.hypot(dx, dz));
     const course = speed > 6 ? Math.atan2(vel.x, vel.z) : v.heading;
@@ -142,6 +144,14 @@ export class Driver {
     let vProf = this.profile.at(s + speed * 0.12 + 3) * this.paceScale;
     if (inPit) {
       vProf = Math.min(vProf, this.pit.targetSpeed(s, v));
+      if (this.pit.phase === 'lane' || this.pit.phase === 'stopping') {
+        // predictive braking so the car stops exactly at its stall
+        const d = this.pit.stopDist(s);
+        if (d > -3 && d < 140 && speed > 0.5) {
+          const aReq = speed * speed / (2 * Math.max(d - 0.3, 0.25));
+          if (aReq > 1.0) this.accBrake = Math.max(this.accBrake, clamp((aReq - 0.5) / Math.max(6, this.est.brakeAt ? this.est.brakeAt(speed) : 12), 0, 1));
+        }
+      }
       if (ahead && aheadGap < 30) vProf = Math.min(vProf, ahead.vehicle.speed + clamp((aheadGap - 5) * 0.5, -6, 4));
     } else if (ctx.mode === 'pace' || ctx.mode === 'yellow' || ctx.mode === 'grid') {
       let vp = ctx.paceSpeed || 30;
@@ -170,7 +180,7 @@ export class Driver {
     if (this.blockedNow && racing) vProf = Math.min(vProf, speed - 0.8);
     // damage / tyre wear / dirty-air handling: lift if the car is sliding
     const slipMag = Math.abs(slipA);
-    this.sliding = slipMag > 0.10;     // sliding: lift off and steer into it; never stand on the brakes at speed
+    this.sliding = slipMag > 0.24;     // sliding: lift off and steer into it; never stand on the brakes at speed
     this.targetSpeed = vProf;
 
     if (!(this.pit && this.pit.active) && !(ctx.mode === 'pace' || ctx.mode === 'yellow' || ctx.mode === 'grid')) this._slowT = null;

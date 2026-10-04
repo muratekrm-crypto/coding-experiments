@@ -26,6 +26,6 @@ try {
   for (const st of steps) {
     if (st.eval) { const r = await page.evaluate(st.eval); if (r !== undefined && (st.log !== false)) console.log('[eval]', typeof r === 'string' ? r : JSON.stringify(r)); }
     if (st.wait) await page.waitForTimeout(st.wait);
-    if (st.shot) { await page.screenshot({ path: st.shot }); console.log('saved', st.shot); }
+    if (st.shot) { await page.screenshot({ path: st.shot, timeout: 240000, animations: 'allow', caret: 'initial' }); console.log('saved', st.shot); }
   }
 } finally { await browser.close(); server.close(); }

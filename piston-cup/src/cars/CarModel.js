@@ -1,12 +1,12 @@
 // createCarModel(racer, {quality, envMap}) -> { object3d, update(state, dt), setQuality(q), setLOD(dist), setHeadlights(on), dispose() }
 // Car local frame: +Z forward, +Y up, +X = LEFT, origin mid-wheelbase on the ground (see docs/ARCHITECTURE.md).
-// Draw calls per car: body paint (1) + windshield/eyes (1) + static parts (1) + 4 wheels (1, instanced) + 4 calipers (1, instanced) + contact shadow (1).
+// Draw calls per car: body incl. windshield eyes (1) + static parts (1) + 4 wheels (1, instanced) + 4 calipers (1, instanced) + contact shadow (1, optional).
 import * as THREE from 'three';
 import { buildBody, getBodyLayout } from './bodyGeometry.js';
 import { getArchetype, WHEEL } from './archetypes.js';
 import { archetypeMaps, contactShadowTexture } from './textures.js';
 import { paintLivery, liverySpec } from './livery.js';
-import { createPaintMaterial, createEyeMaterial, createPartsMaterial } from './materials.js';
+import { createPaintMaterial, createPartsMaterial } from './materials.js';
 import { wheelGeometry, tyreTexture } from './wheels.js';
 import { partsGeometry } from './parts.js';
 import { rng, clamp } from './util.js';
@@ -54,18 +54,18 @@ export function createCarModel(racer, opts = {}) {
   let maps = archetypeMaps(archName, QUALITY[quality].maps);
   const tD = T();
   if (opts.debugTiming) console.log('car timing', racer.id, 'layout', (tB - tA).toFixed(0), 'livery', (tC - tB).toFixed(0), 'maps', (tD - tC).toFixed(0));
+  const body0 = buildBody(archName, 'hi');
   const paint = createPaintMaterial({
     map: liveryTex, mask: maps.mask, normal: maps.normal, envMap,
-    paint: { roughness: 0.3, metalness: spec.paint?.metalness ?? (0.18 + rng(racer.id)() * 0.18), flake: spec.paint?.flake ?? 0.1, ccRough: 0.03, dirt: 0.14, rubber: 0.3 },
+    paint: { roughness: 0.3, metalness: spec.paint?.metalness ?? (0.18 + rng(racer.id)() * 0.18), flake: spec.paint?.flake ?? 0.1, ccRough: 0.03, dirt: 0.14, rubber: 0.2 },
     body: { zF: a.zF, zR: a.zR, mouth: { ...a.mouth, ...(spec.mouth || {}) }, mouthStyle: spec.mouth?.style ?? (archName === 'superbird' ? 2 : 0) },
+    eye: { iris: racer.eye || '#4a90d9', lid: spec.lid, aspect: body0.wsHalfW / Math.max(0.1, body0.wsH), character: eyeCharacter(racer, spec) },
   });
-  const body0 = buildBody(archName, 'hi');
-  const eye = createEyeMaterial({ iris: racer.eye || '#4a90d9', lid: spec.lid, envMap, aspect: body0.wsHalfW / Math.max(0.1, body0.wsH), character: eyeCharacter(racer, spec) });
   const partsMat = createPartsMaterial({ rim: spec.rim, caliper: spec.caliper, body: racer.colors.primary, spoiler: spec.spoiler, envMap });
   partsMat.userData.u.uTyre.value = tyreTexture();
 
   // ---------------- meshes
-  const bodyMesh = new THREE.Mesh(body0.geometry, [paint, eye]);
+  const bodyMesh = new THREE.Mesh(body0.geometry, paint);
   bodyMesh.name = 'body'; bodyMesh.castShadow = true; bodyMesh.receiveShadow = true;
   root.add(bodyMesh);
   const partsMesh = new THREE.Mesh(partsGeometry(archName, 'hi'), partsMat);
@@ -86,6 +86,7 @@ export function createCarModel(racer, opts = {}) {
     contactMat.name = 'car-contact-shadow';
   }
   const contact = new THREE.Mesh(contactGeo, contactMat);
+  contact.visible = opts.contactShadow !== false;
   contact.scale.set(a.dims.width + 0.35, 1, a.dims.length + 0.45); contact.position.set(0, 0.006, (a.zF + a.zR) / 2);
   contact.renderOrder = -1; contact.name = 'contact-shadow';
   root.add(contact);
@@ -112,7 +113,7 @@ export function createCarModel(racer, opts = {}) {
   };
   setWheelMatrices();
 
-  const pu = paint.userData.u, eu = eye.userData.u;
+  const pu = paint.userData.u, eu = pu;
   function update(state = {}, dt = 1 / 60) {
     dt = Math.min(0.1, Math.max(0, dt || 0));
     const ws = state.wheels;
@@ -167,7 +168,6 @@ export function createCarModel(racer, opts = {}) {
     wheels.geometry = w.geo;
     calipers.visible = !!w.cal;
     if (w.cal) calipers.geometry = w.cal;
-    contact.visible = l !== 'lo' || true;
   }
   function setLOD(dist) { lodDist = dist; applyLevel(dist < 28 ? 'hi' : dist < 85 ? 'mid' : 'lo'); }
   function setQuality(q) {
@@ -184,7 +184,7 @@ export function createCarModel(racer, opts = {}) {
   }
   function setHeadlights(on) { pu.uLamp.value.y = on ? 1 : 0; pu.uLamp.value.w = on ? 0.15 : 0; }
   function dispose() {
-    liveryTex.dispose(); paint.dispose(); eye.dispose(); partsMat.dispose();
+    liveryTex.dispose(); paint.dispose(); partsMat.dispose();
     wheels.dispose(); calipers.dispose();
     if (root.parent) root.parent.remove(root);
   }

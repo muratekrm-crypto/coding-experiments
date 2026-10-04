@@ -124,6 +124,7 @@ window.__tris = () => {
 };
 window.__world = () => world;
 window.__camera = camera;
+window.__renderer = renderer;
 window.__render = renderOnce;
 window.__setCam = (px, py, pz, tx, ty, tz, fov) => { camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); } return renderOnce(); };
 

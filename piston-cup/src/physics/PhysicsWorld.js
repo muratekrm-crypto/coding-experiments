@@ -308,9 +308,11 @@ export class PhysicsWorld {
     A.applyImpulse(cx, cy, cz, -jx, -jy, -jz);
     const imp = -vn;
     if (imp > 1.0) {
-      const energy = 0.5 * imp * imp / kn * (1 - e * e);
-      const ed = Math.max(0, energy - 3000) * (soft ? this.softDamage : 1);
-      A.addDamage(cx, cy, cz, ed); B.addDamage(cx, cy, cz, ed);
+      // energy actually dissipated by this impulse (a soft contact spreads one hit over several substeps, so
+      // each substep only books its share); light rubs / bump-drafting (< ~3 m/s closing) do no damage
+      const dissipated = Math.max(0, jn * imp - 0.5 * jn * jn * kn);
+      const ed = dissipated * smoothstep(2.5, 6, imp) * (soft ? this.softDamage : 1);
+      if (ed > 0) { A.addDamage(cx, cy, cz, ed); B.addDamage(cx, cy, cz, ed); }
       this._impact(A, imp, cx, cy, cz, 'car'); this._impact(B, imp, cx, cy, cz, 'car');
     }
     if (vt > 3) { const it = Math.min(1, jn / 40 + 0.2) * Math.min(1, vt / 25); A._markScrape(cx, cy, cz, it); B._markScrape(cx, cy, cz, it); }

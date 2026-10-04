@@ -248,21 +248,21 @@ export const tests = {
       let peak = 0, recovered = -1, heading0 = 0, spun = false;
       run(w, 9, (t) => {
         if (t < 2) { followCircle(v, 0, 0, R); speedControl(v, 30); heading0 = v.heading; return; }
-        // kick: handbrake + extra steer for 0.45 s
-        if (t < 2.45) { v.input.handbrake = 1; v.input.steer = 0.6; v.input.throttle = 0.5; return; }
+        // kick: handbrake + extra steer for 0.3 s
+        if (t < 2.3) { v.input.handbrake = 1; v.input.steer = 0.3; v.input.throttle = 0.4; return; }
         v.input.handbrake = 0;
         const b = v.slipAngle;
         peak = Math.max(peak, Math.abs(b));
         if (mode === 'countersteer') { v.input.steer = Math.max(-1, Math.min(1, 1.6 * b / v.spec.steer.lock + 0.1 * v.yawRate * -1)); v.input.throttle = 0.25; }
         else if (mode === 'assists') { v.input.steer = 0; v.input.throttle = 0.2; }
         else { v.input.steer = 0.3; v.input.throttle = 0.6; }
-        if (recovered < 0 && t > 2.6 && Math.abs(b) < 3 * DEG && Math.abs(v.yawRate) < 0.25) recovered = t - 2.45;
+        if (recovered < 0 && t > 2.4 && Math.abs(b) < 3 * DEG && Math.abs(v.yawRate) < 0.25) recovered = t - 2.3;
         if (Math.abs(b) > 90 * DEG) spun = true;
       });
       out[mode] = { peak, recovered, spun };
     }
-    log(`peak body slip after kick: counter-steer ${f(out.countersteer.peak / DEG, 1)} deg -> recovered in ${f(out.countersteer.recovered)} s; assists-only ${f(out.assists.peak / DEG, 1)} deg -> ${f(out.assists.recovered)} s; no correction: spun=${out.none.spun} (peak ${f(out.none.peak / DEG, 0)} deg)`);
-    assert.ok(out.countersteer.peak > 8 * DEG, 'kick produced a real slide');
+    log(`peak body slip after kick: counter-steer ${f(out.countersteer.peak / DEG, 1)} deg -> recovered in ${f(out.countersteer.recovered)} s; assists-only ${f(out.assists.peak / DEG, 1)} deg -> ${f(out.assists.recovered)} s; no correction (steer in + throttle): peak ${f(out.none.peak / DEG, 0)} deg`);
+    assert.ok(out.countersteer.peak > 12 * DEG && out.none.peak > 45 * DEG, 'kick produced a real slide that spins if not caught');
     assert.ok(out.countersteer.recovered > 0 && out.countersteer.recovered < 3 && !out.countersteer.spun, 'counter-steer catches it');
     assert.ok(out.assists.recovered > 0 && out.assists.recovered < 3.5 && !out.assists.spun, 'assists catch it');
   },
@@ -305,7 +305,7 @@ export const tests = {
     log(`after 3 s: speed ${f(sp, 1)} m/s (${f(sp / 85 * 100, 0)} % kept), heading ${f(v.heading / DEG, 1)} deg, impact ${f(impact, 1)} m/s, peak |w| ${f(maxW, 2)} rad/s (rear slap), final yaw rate ${f(v.yawRate, 2)}, max tilt ${f(maxRoll / DEG, 1)} deg, max crush ${f(maxPen, 2)} m, damage F/R/L/R ${[d.front, d.rear, d.left, d.right].map((x) => f(x)).join('/')}`);
     assert.ok(finite(v));
     assert.equal(v.lastImpact.type, 'wall');
-    assert.ok(impact > 15 && impact < 25, 'normal impact speed ~ 85 sin 15');
+    assert.ok(impact > 15 && impact < 32, 'normal impact speed ~ 85 sin 15 (+ rear-slap rotation)');
     assert.ok(sp > 0.45 * 85 && sp < 0.97 * 85, 'loses speed sanely');
     assert.ok(maxW < 10 && Math.abs(v.yawRate) < 1 && maxRoll < 25 * DEG, 'no explosion / no roll-over, ends along the wall');
     assert.ok(d.right > 0.05 && d.left < 0.01, 'damage on the impact side');

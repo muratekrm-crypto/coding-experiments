@@ -206,7 +206,7 @@ const TRACK_MAP = /* glsl */`
   float rough = r1.r;
   // racing groove: lower in the turns, middle on the straights; secondary high line in the turns
   float gc = mix( 1.0, 3.5, turn );
-  float groove = exp( -pow( ( n - gc ) / 5.0, 2.0 ) ) * 0.85 + turn * 0.5 * exp( -pow( ( n + 7.5 ) / 2.6, 2.0 ) );
+  float groove = exp( -pow( ( n - gc ) / 4.2, 2.0 ) ) * ( 0.75 + 0.35 * turn ) + turn * 0.45 * exp( -pow( ( n + 7.0 ) / 2.4, 2.0 ) ) + ( 1.0 - turn ) * 0.35 * exp( -pow( ( n + 4.5 ) / 3.0, 2.0 ) );
   // long tyre streaks along s
   float streak = texture2D( uNoise, vec2( n * 0.55, s * 0.0016 ) ).b;
   float streak2 = texture2D( uNoise, vec2( n * 1.7 + 0.3, s * 0.0041 ) ).g;
@@ -221,7 +221,7 @@ const TRACK_MAP = /* glsl */`
     rub = rub + rr * 2.2;
   }
   rub *= step( n, HW + 0.3 ) * step( ON - 0.2, n );
-  asph *= 1.0 - 0.42 * clamp( rub, 0.0, 1.4 ) / 1.4 * 1.2;
+  asph *= 1.0 - 0.55 * clamp( rub, 0.0, 1.4 ) / 1.4;
   rough -= 0.16 * clamp( rub, 0.0, 1.0 );
   // marbles + dust near the wall (outside the groove), cleaner but dustier edges
   float marbleZone = smoothstep( -HW + 3.5, -HW + 1.0, n ) * ( 0.35 + 0.65 * turn );

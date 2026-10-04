@@ -401,8 +401,9 @@ export class Vehicle {
     // ---- speed limiter (smooth PI on throttle, gentle brake above the limit)
     if (this._limitSpeed !== null) {
       const e = this._limitSpeed - vf;
-      this._limI = clamp(this._limI + e * h * 0.25, -0.3, 0.6);
-      const cap = clamp(0.12 * e + this._limI + 0.15, 0, 1);
+      const raw = 0.18 * e + this._limI;
+      if (raw > 0 && raw < 1) this._limI = clamp(this._limI + e * h * 0.35, -0.2, 0.7);   // anti-windup
+      const cap = clamp(raw, 0, 1);
       if (thr > cap) thr = cap;
       if (e < -1.2) brk = Math.max(brk, clamp(-(e + 1.2) * 0.12, 0, 0.6));
     }

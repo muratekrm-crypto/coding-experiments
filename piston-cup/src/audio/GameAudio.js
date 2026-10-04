@@ -287,9 +287,10 @@ export class GameAudio {
     try {
       let c = this.cars.get(id);
       if (!c) {
+        // (seed is 24-bit because AudioParams are float32)
         c = {
           id, rpm: 1000, throttle: 0, load: 0, speed: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, isPlayer: false, skid: 0, surface: 0,
-          cyl: 8, idle: 1000, max: 9000, seed: (hashString(id) >>> 8) || 1,       // 24-bit: AudioParams are float32 detune: 0, t: this.time - 1, prevRpm: -1, drop: 0, blip: 0, gear: undefined,
+          cyl: 8, idle: 1000, max: 9000, seed: (hashString(id) >>> 8) || 1, detune: 0, t: this.time - 1, prevRpm: -1, drop: 0, blip: 0, gear: undefined,
           voice: null, stamp: -1, dist: 0, score: 0, shiftN: 0,
         };
         this.cars.set(id, c); this.carList.push(c);

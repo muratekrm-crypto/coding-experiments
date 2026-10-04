@@ -289,7 +289,7 @@ export function buildBody(archName, level = 'hi') {
       const hw = ring.arc[Cd] - ring.arc[P.E1 * DENSE];
       const w = (ring.arc[Cd] - ring.arc[d]) * (side === 'right' ? -1 : 1);
       u = w / Math.max(0.05, hw); v = (wsY.get(ring) || 0) / Math.max(0.05, H);
-      return [x, y, z, u, v];
+      return [x, y, z, 3 + u, v]; // u in [2,4] flags the windshield (eye space) for the paint shader
     }
     return [x, y, z, u, 1 - v];
   };
@@ -310,7 +310,7 @@ export function buildBody(archName, level = 'hi') {
       if (ri < rR0 && !end) { region = 'under'; g = 0; }
       else if (end) region = end;
       else if (ri < rE) region = 'side';
-      else if (isWs && ri >= rE1) { region = 'ws'; g = 1; }
+      else if (isWs && ri >= rE1) { region = 'ws'; g = 0; }
       else region = 'top';
       for (const side of ['left', 'right']) {
         const a0 = vert(A, ri, side, region), a1 = vert(A, ri + 1, side, region);

@@ -21,7 +21,7 @@ const MotionBlurShader = {
   uniforms: {
     tDiffuse: { value: null }, tDepth: { value: null },
     uInvViewProj: { value: new THREE.Matrix4() }, uPrevViewProj: { value: new THREE.Matrix4() },
-    uStrength: { value: 0.5 }, uMaxBlur: { value: 0.035 }, uRadial: { value: 0 },
+    uStrength: { value: 0.3 }, uMaxBlur: { value: 0.016 }, uRadial: { value: 0 },
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -110,6 +110,7 @@ export class Pipeline {
     r.toneMapping = toneMapping;
     r.toneMappingExposure = 1;        // exposure is applied in HDR *before* bloom (see ExposurePass) so the bloom threshold is display-referred
     this.exposure = exposure;
+    r.info.autoReset = false;          // stats accumulate over every pass of a frame; reset manually in render()
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -202,9 +203,10 @@ export class Pipeline {
       u.uPrevViewProj.value.copy(this.prevVP);
       u.tDepth.value = this.composer.readBuffer.depthTexture;
       // scale: 60 fps shutter model -> blur length proportional to frame motion (already per-frame)
-      u.uStrength.value = 0.55;
-      u.uRadial.value = this.speedBlur * 0.35;
+      u.uStrength.value = 0.3;
+      u.uRadial.value = this.speedBlur * 0.16;
     }
+    this.renderer.info.reset();
     this.finish.uniforms.uTime.value = this.time;
     this.finish.uniforms.uAspect.value = this.size.x / this.size.y;
     this.composer.render(dt);

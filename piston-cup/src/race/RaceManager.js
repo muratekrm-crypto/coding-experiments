@@ -146,6 +146,8 @@ export class RaceManager {
       if (laps > c.lapsCompleted && racing && this.phase !== 'grid') {
         c.lapsCompleted = laps;
         const lt = this.raceTime - c.lapStart; c.lapStart = this.raceTime;
+        if (c.fuelAtLap !== undefined && v.fuel < c.fuelAtLap) c.fuelPerLap = c.fuelAtLap - v.fuel;   // measured consumption (handles any fuel setting)
+        c.fuelAtLap = v.fuel;
         if (c.lapsCompleted >= 1) {
           c.lastLap = lt; c.lapTimes.push(lt);
           if (lt < c.bestLap && lt > 5) { c.bestLap = lt; if (c.isPlayer) this._emit('bestlap', { time: lt, lap: c.lapsCompleted }); }

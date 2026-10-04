@@ -210,6 +210,7 @@ export function buildStands(ctx) {
   buildLightTowers(ctx);
   buildFacades(ctx);
   buildFasciaAds(ctx);
+  buildFlags(ctx);
 }
 
 function sameCfg(a, b) {
@@ -275,7 +276,7 @@ function fanPalette() {
     let x = r() * tot, pick = cols[0][0];
     for (const [c, w] of cols) { x -= w; if (x <= 0) { pick = c; break; } }
     // per-car brightness / saturation variation (dirt, paint age, sun-faded)
-    const k = 0.72 + r() * 0.3, y = 0.2126 * pick[0] + 0.7152 * pick[1] + 0.0722 * pick[2], d = 0.15 + r() * 0.25;
+    const k = 0.55 + r() * 0.3, y = 0.2126 * pick[0] + 0.7152 * pick[1] + 0.0722 * pick[2], d = 0.3 + r() * 0.3;
     return pick.map((v) => (v * (1 - d) + y * d) * k);
   };
 }
@@ -641,9 +642,9 @@ function suiteGlassMaterial(mats) {
           vec2 g = vUvG * 4.0;                // metres
           vec2 f = abs( fract( g / vec2( 1.6, 2.2 ) ) - 0.5 );
           float aa = fwidth( g.x ) + 0.01;
-          float mull = 1.0 - smoothstep( 0.46 - aa, 0.48, max( f.x, f.y ) * 1.0 );
+          float mull = 1.0 - smoothstep( 0.475 - aa, 0.49, max( f.x, f.y ) * 1.0 );
           float mullion = 1.0 - mull;
-          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.56, 0.58 ), mullion );
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.32, 0.33, 0.35 ), mullion );
           glassMask = mull;
           // occasional lit / curtained suites
           float h = fract( sin( dot( floor( g / vec2( 4.8, 4.4 ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
@@ -656,4 +657,88 @@ function suiteGlassMaterial(mats) {
   m.userData.mats = mats;
   _suiteGlass = m;
   return m;
+}
+
+// ------------------------------------------------------------------ flags on the grandstand rims (vertex-shader flutter)
+export function buildFlags(ctx) {
+  const { track, mats, scene } = ctx;
+  const { sections, n0, wallTop } = ctx.stands;
+  // flag atlas 4 x 2 cells
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  const c = cv.getContext('2d');
+  const cell = (i, fn) => { const x = (i % 4) * 256, y = Math.floor(i / 4) * 256; c.save(); c.translate(x, y); fn(); c.restore(); };
+  const txt = (t, col, size, y = 128) => { c.fillStyle = col; c.font = `italic 900 ${size}px Impact, Arial Black, Arial`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, 128, y); };
+  cell(0, () => { c.fillStyle = '#0f2a6b'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#c8102e'; c.fillRect(0, 200, 256, 56); txt('PISTON', '#f2b705', 62, 90); txt('CUP', '#f2b705', 74, 150); });
+  cell(1, () => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 256, 256); txt('LAIS', '#c8102e', 96); });
+  cell(2, () => { c.fillStyle = '#1b3f94'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#f6c400'; c.fillRect(0, 30, 256, 14); c.fillRect(0, 212, 256, 14); txt('LIGHTYEAR', '#f6c400', 44); });
+  cell(3, () => { c.fillStyle = '#0a6fc2'; c.fillRect(0, 0, 256, 256); txt('DINOCO', '#ffffff', 58); });
+  cell(4, () => { c.fillStyle = '#c8102e'; c.fillRect(0, 0, 256, 256); txt('RUST-EZE', '#f5b700', 52); });
+  cell(5, () => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { c.fillStyle = (i + j) % 2 ? '#111111' : '#f4f4f4'; c.fillRect(i * 32, j * 32, 32, 32); } });
+  cell(6, () => { c.fillStyle = '#2f9e44'; c.fillRect(0, 0, 256, 256); txt('htB', '#ffd43b', 90); });
+  cell(7, () => { c.fillStyle = '#f2b705'; c.fillRect(0, 0, 256, 256); txt('95', '#c8102e', 120); });
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  ctx.disposables.push(tex);
+  const windYaw = Math.atan2(1, 0.25); // flags stream towards +x (east), sun/wind from the west
+  const pos = [], uv = [], nor = [], fl = [];
+  const poles = [];
+  let k = 0;
+  const addFlag = (x, y, z, scale = 1) => {
+    const len = 3.2 * scale, h = 2.0 * scale, NX = 8, NY = 2;
+    const ci = k % 8, cu = (ci % 4) / 4, cvv = 1 - Math.floor(ci / 4) / 2;
+    const cs = Math.cos(windYaw), sn = Math.sin(windYaw);
+    const ph = k * 1.7;
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+      const quad = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]];
+      for (const [a, b] of quad) {
+        const lx = (a / NX) * len, ly = (b / NY) * h;
+        // local x along wind (yaw), y up
+        pos.push(x + lx * sn, y - ly, z + lx * cs);
+        uv.push(cu + (a / NX) * 0.25, cvv - 0.5 + (1 - b / NY) * 0.5 * 1.0);
+        nor.push(cs, 0, -sn);
+        fl.push(a / NX, ph, len);
+      }
+    }
+    poles.push(boxGeo(0.08, 7 * scale, 0.08, mat(x, y - 7 * scale + 0.3 + 2.2 * scale - 2.2 * scale, z, 0), [0.75, 0.75, 0.75], 0));
+    k++;
+  };
+  for (const S of sections) {
+    if (!S.prof) continue;
+    const step = S.c.kind === 'main' ? 22 : 44;
+    for (let s = S.sa + 3; s < S.sb; s += step) {
+      const nn = n0 + S.prof.back + 0.6;
+      const c0 = track.sample(s);
+      const top = wallTop(s) + S.prof.top + 7.2;
+      addFlag(c0.x + c0.lx * nn, top, c0.z + c0.lz * nn, S.c.kind === 'main' ? 1.0 : 0.85);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aFlag', new THREE.Float32BufferAttribute(fl, 3));
+  const U = { uTime: { value: 0 } };
+  ctx.updaters.push((dt, t) => { U.uTime.value = t; });
+  const m = mats.lit(new THREE.MeshStandardMaterial({ name: 'flags', map: tex, side: THREE.DoubleSide, roughness: 0.75 }), (sh) => {
+    sh.uniforms.uTime = U.uTime;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nattribute vec3 aFlag;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        {
+          float u = aFlag.x, ph = aFlag.y, len = aFlag.z;
+          float w = sin( u * 7.0 - uTime * 7.5 + ph ) * 0.28 + sin( u * 13.0 - uTime * 11.0 + ph * 1.3 ) * 0.08;
+          float amp = u * len * 0.35;
+          vec3 side = normalize( vec3( objectNormal.x, 0.0, objectNormal.z ) );
+          transformed += side * w * amp;
+          transformed.y -= u * u * 0.25 * len * ( 0.6 + 0.4 * sin( uTime * 0.7 + ph ) );
+        }`);
+  }, 'flags');
+  const mesh = new THREE.Mesh(g, m);
+  mesh.name = 'flags'; mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.userData.noStaticShadow = true;
+  g.computeBoundingSphere();
+  scene.add(mesh);
+  const pm = new THREE.Mesh(merge(poles), mats.metal);
+  pm.name = 'flag-poles'; pm.castShadow = true;
+  scene.add(pm);
+  ctx.stats.flags = k;
 }

@@ -230,9 +230,9 @@ function buildArchetypeMaps(archName, res) {
   }
   // rear valance / diffuser opening (dark) and rear bumper seam
   {
-    const r0 = lay.rearOutline; let ymin = 1e9; for (const p of r0) ymin = Math.min(ymin, p[1]);
-    G.p.pathEnd('rear', [[-0.85, ymin - 0.05], [0.85, ymin - 0.05], [0.8, ymin + 0.07], [-0.8, ymin + 0.07]]); G.g.fill();
-    const f0 = lay.frontOutline; let fmin = 1e9; for (const p of f0) fmin = Math.min(fmin, p[1]);
+    const r0 = lay.rearRing; let ymin = 1e9; for (const p of r0) ymin = Math.min(ymin, p[1]);
+    G.p.pathEnd('rear', [[-0.85, ymin - 0.05], [0.85, ymin - 0.05], [0.8, ymin + 0.045], [-0.8, ymin + 0.045]]); G.g.fill();
+    const f0 = lay.frontRing; let fmin = 1e9; for (const p of f0) fmin = Math.min(fmin, p[1]);
     G.p.pathEnd('front', [[-0.9, fmin - 0.05], [0.9, fmin - 0.05], [0.9, fmin + 0.03], [-0.9, fmin + 0.03]]); G.g.fill();
   }
   mark('ends');

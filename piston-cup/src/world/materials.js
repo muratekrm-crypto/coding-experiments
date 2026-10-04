@@ -5,10 +5,10 @@ import { asphaltTextures, concreteTextures, grassTextures, dirtTextures, noiseTe
 import { patchSunShadow } from './atmosphere.js';
 
 export const QUALITY = {
-  low:    { name: 'low',    tex: 512,  shadowMap: 1024, shadowHalf: 70,  shadowRadius: 1.5, staticShadowMap: 2048, crowdRange: 0,   crowdDensity: 0.0,  detail: 0.35, aniso: 4,  rubberRes: 1 },
+  low:    { name: 'low',    tex: 512,  shadowMap: 1024, shadowHalf: 70,  shadowRadius: 1.5, staticShadowMap: 2048, crowdRange: 0,   crowdDensity: 0.6,  detail: 0.35, aniso: 4,  rubberRes: 1 },
   medium: { name: 'medium', tex: 1024, shadowMap: 2048, shadowHalf: 85,  shadowRadius: 2.0, staticShadowMap: 4096, crowdRange: 110, crowdDensity: 0.7,  detail: 0.65, aniso: 8,  rubberRes: 1 },
   high:   { name: 'high',   tex: 2048, shadowMap: 4096, shadowHalf: 100, shadowRadius: 2.5, staticShadowMap: 4096, crowdRange: 170, crowdDensity: 0.9,  detail: 1.0,  aniso: 16, rubberRes: 2 },
-  ultra:  { name: 'ultra',  tex: 2048, shadowMap: 4096, shadowHalf: 130, shadowRadius: 2.5, staticShadowMap: 8192, crowdRange: 260, crowdDensity: 1.0,  detail: 1.3,  aniso: 16, rubberRes: 2 },
+  ultra:  { name: 'ultra',  tex: 2048, shadowMap: 4096, shadowHalf: 130, shadowRadius: 2.5, staticShadowMap: 4096, crowdRange: 260, crowdDensity: 1.0,  detail: 1.3,  aniso: 16, rubberRes: 2 },
 };
 
 export function createMaterials({ renderer, quality: Q, sky, track }) {

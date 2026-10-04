@@ -35205,8 +35205,8 @@ void main() {
       tDepth: { value: null },
       uInvViewProj: { value: new Matrix4() },
       uPrevViewProj: { value: new Matrix4() },
-      uStrength: { value: 0.5 },
-      uMaxBlur: { value: 0.035 },
+      uStrength: { value: 0.3 },
+      uMaxBlur: { value: 0.016 },
       uRadial: { value: 0 }
     },
     vertexShader: (
@@ -35312,6 +35312,7 @@ void main() {
       r.toneMapping = toneMapping;
       r.toneMappingExposure = 1;
       this.exposure = exposure;
+      r.info.autoReset = false;
       r.shadowMap.enabled = true;
       r.shadowMap.type = PCFShadowMap;
       r.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -35420,9 +35421,10 @@ void main() {
         u.uInvViewProj.value.copy(this.curVP).invert();
         u.uPrevViewProj.value.copy(this.prevVP);
         u.tDepth.value = this.composer.readBuffer.depthTexture;
-        u.uStrength.value = 0.55;
-        u.uRadial.value = this.speedBlur * 0.35;
+        u.uStrength.value = 0.3;
+        u.uRadial.value = this.speedBlur * 0.16;
       }
+      this.renderer.info.reset();
       this.finish.uniforms.uTime.value = this.time;
       this.finish.uniforms.uAspect.value = this.size.x / this.size.y;
       this.composer.render(dt);
@@ -37614,7 +37616,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
   float rough = r1.r;
   // racing groove: lower in the turns, middle on the straights; secondary high line in the turns
   float gc = mix( 1.0, 3.5, turn );
-  float groove = exp( -pow( ( n - gc ) / 5.0, 2.0 ) ) * 0.85 + turn * 0.5 * exp( -pow( ( n + 7.5 ) / 2.6, 2.0 ) );
+  float groove = exp( -pow( ( n - gc ) / 4.2, 2.0 ) ) * ( 0.75 + 0.35 * turn ) + turn * 0.45 * exp( -pow( ( n + 7.0 ) / 2.4, 2.0 ) ) + ( 1.0 - turn ) * 0.35 * exp( -pow( ( n + 4.5 ) / 3.0, 2.0 ) );
   // long tyre streaks along s
   float streak = texture2D( uNoise, vec2( n * 0.55, s * 0.0016 ) ).b;
   float streak2 = texture2D( uNoise, vec2( n * 1.7 + 0.3, s * 0.0041 ) ).g;
@@ -37629,7 +37631,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     rub = rub + rr * 2.2;
   }
   rub *= step( n, HW + 0.3 ) * step( ON - 0.2, n );
-  asph *= 1.0 - 0.42 * clamp( rub, 0.0, 1.4 ) / 1.4 * 1.2;
+  asph *= 1.0 - 0.55 * clamp( rub, 0.0, 1.4 ) / 1.4;
   rough -= 0.16 * clamp( rub, 0.0, 1.0 );
   // marbles + dust near the wall (outside the groove), cleaner but dustier edges
   float marbleZone = smoothstep( -HW + 3.5, -HW + 1.0, n ) * ( 0.35 + 0.65 * turn );
@@ -38298,7 +38300,9 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     function profileFor(c) {
       const pts = [];
       const treads = [];
+      const fascia2 = [];
       const deckY = -1.6, setback = 6.5;
+      fascia2.push({ dn: -setback, y0: 0.95, y1: 2, kind: "ads" });
       pts.push([0, deckY], [-setback, deckY]);
       let y0 = 1.1;
       pts.push([-setback, y0 + 1.05], [-setback - 0.35, y0 + 1.05], [-setback - 0.35, y0]);
@@ -38318,6 +38322,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
         pts.push([suiteFront, y + 6.6]);
         pts.push([suiteFront + 3.2, y + 7.2]);
         pts.push([suiteFront + 3.2, y + 8.4]);
+        fascia2.push({ dn: suiteFront + 3.2, y0: y + 7.25, y1: y + 8.35, kind: "banner" });
         y = y + 8.4 + 0.4;
         x = suiteFront + 3.2;
         pts.push([x - 0.3, y + 0.75], [x - 0.6, y + 0.75], [x - 0.6, y]);
@@ -38332,7 +38337,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
         y = y + (c.R2 - 1) * c.rise2;
       }
       pts.push([x, y + 1.5], [x - 0.5, y + 1.5], [x - 0.5, -16]);
-      return { pts, treads, top: y + 1.5, back: x - 0.5 };
+      return { pts, treads, fascia: fascia2, top: y + 1.5, back: x - 0.5 };
     }
     const n0 = on - 0.6;
     const concLight = colorArr("#c9c5bc"), concMid = colorArr("#aaa69d"), concDark = colorArr("#8d8a83");
@@ -38351,6 +38356,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     const crowdMatNear = crowdMaterial(mats, crowdUniforms, false);
     const crowdMatFar = crowdMaterial(mats, crowdUniforms, true);
     let totalFans = 0;
+    const glassGeos = [];
     for (let c0 = 0; c0 < nSec; c0 += CH) {
       const geos = [];
       const fans = [];
@@ -38360,17 +38366,25 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
         const prof = S.prof;
         const nSeg = prof.pts.length - 1;
         const segCols = [];
+        const glassSegs = [];
         for (let j = 0; j < nSeg; j++) {
           const a = prof.pts[j], b = prof.pts[j + 1];
           const vertical = Math.abs(b[0] - a[0]) < 1e-3;
           const horiz = Math.abs(b[1] - a[1]) < 1e-3;
           let col = horiz ? concLight : vertical ? concMid : concDark;
-          if (vertical && b[1] - a[1] > 5) col = S.c.suites ? glass : concMid;
+          if (vertical && b[1] - a[1] > 5) {
+            col = concMid;
+            if (S.c.suites) glassSegs.push(j);
+          }
           if (vertical && b[1] < -5) col = concMid;
           segCols.push(col);
         }
         const step = 5.5;
         geos.push(sweep(track, { s0: S.sa, s1: S.sb, step, n0, profile: prof.pts, baseY: wallTop, segColor: (j) => segCols[j], flipFaces: true, uScale: 0.25, vScale: 0.25 }));
+        for (const j of glassSegs) {
+          const a = prof.pts[j], b = prof.pts[j + 1];
+          glassGeos.push(sweep(track, { s0: S.sa, s1: S.sb, step, n0: n0 + 0.04, profile: [a, b], baseY: wallTop, color: [1, 1, 1], flipFaces: true, uScale: 0.25, vScale: 0.25 }));
+        }
         const prev = sections[(k - 1 + nSec) % nSec], next = sections[(k + 1) % nSec];
         if (!sameCfg(prev.c, S.c)) geos.push(capGeo(track, S.sa, n0, prof, wallTop, 1, concMid));
         if (!sameCfg(next.c, S.c)) geos.push(capGeo(track, S.sb, n0, prof, wallTop, -1, concMid));
@@ -38436,6 +38450,12 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       chunks.push(chunk);
     }
     ctx.stats.fans = totalFans;
+    if (glassGeos.length) {
+      const gm = new Mesh(merge(glassGeos), suiteGlassMaterial(mats));
+      gm.name = "suite-glass";
+      gm.receiveShadow = true;
+      scene.add(gm);
+    }
     ctx.stands = { sections, chunks, n0, wallTop, profileFor, cfgAt };
     ctx.updaters.push((dt, time, camera) => {
       crowdUniforms.uTime.value = time;
@@ -38457,6 +38477,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     buildPressBox(ctx, sections, n0, wallTop, profileFor);
     buildLightTowers(ctx);
     buildFacades(ctx);
+    buildFasciaAds(ctx);
   }
   function sameCfg(a, b) {
     if (!a || !b) return false;
@@ -38541,7 +38562,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
           break;
         }
       }
-      const k = 0.72 + r() * 0.3, y = 0.2126 * pick[0] + 0.7152 * pick[1] + 0.0722 * pick[2], d = 0.15 + r() * 0.25;
+      const k = 0.55 + r() * 0.3, y = 0.2126 * pick[0] + 0.7152 * pick[1] + 0.0722 * pick[2], d = 0.3 + r() * 0.3;
       return pick.map((v) => (v * (1 - d) + y * d) * k);
     };
   }
@@ -38651,6 +38672,10 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     };
     const g = sweep(track, { s0: track.wrapS(s0), s1: track.wrapS(s0) + (s1 - s0), step: 5, n0, profile: pb, baseY: wallTop, segColor: segCol, flipFaces: true });
     geos.push(g);
+    for (let j = 0; j < pb.length - 1; j++) {
+      if (segCol(j) !== glassC) continue;
+      glassG.push(sweep(track, { s0: track.wrapS(s0), s1: track.wrapS(s0) + (s1 - s0), step: 5, n0: n0 + 0.04, profile: [pb[j], pb[j + 1]], baseY: wallTop, color: [1, 1, 1], flipFaces: true, uScale: 0.25, vScale: 0.25 }));
+    }
     geos.push(capGeo(track, track.wrapS(s0), n0, { pts: pb.slice(0, -1) }, wallTop, 1, white));
     geos.push(capGeo(track, track.wrapS(s1), n0, { pts: pb.slice(0, -1) }, wallTop, -1, white));
     {
@@ -38672,6 +38697,11 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     m.receiveShadow = true;
     m.name = "press-box";
     scene.add(m);
+    if (glassG.length) {
+      const gm = new Mesh(merge(glassG), suiteGlassMaterial(mats));
+      gm.name = "press-box-glass";
+      scene.add(gm);
+    }
   }
   function buildLightTowers(ctx) {
     const { track, mats, scene, stands } = ctx;
@@ -38885,6 +38915,80 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       flame.scale.set(1 + 0.08 * Math.sin(t * 9.1), 1 + 0.12 * Math.sin(t * 6.3 + 1), 1 + 0.08 * Math.cos(t * 7.7));
       flame.position.y = -(H + 12.5) * (flame.scale.y - 1);
     });
+  }
+  function buildFasciaAds(ctx) {
+    const { track, mats, scene, signs } = ctx;
+    if (!signs) return;
+    const { sections, n0, wallTop } = ctx.stands;
+    const pos = [], uv = [], nor = [];
+    const cells = signs.cells, ban = signs.banners;
+    let k = 0;
+    for (const S of sections) {
+      if (!S.prof) continue;
+      for (const f of S.prof.fascia) {
+        const nn = n0 + f.dn + 0.03;
+        const span = S.sb - S.sa;
+        const panel = f.kind === "banner" ? span / 2 : 11;
+        const nP = Math.max(1, Math.round(span / panel));
+        for (let p = 0; p < nP; p++) {
+          const sa = S.sa + span * p / nP + 0.15, sb = S.sa + span * (p + 1) / nP - 0.15;
+          let cell;
+          if (f.kind === "banner") cell = [ban.lais, ban.pistoncup, ban.lightyear, ban.tiebreaker, ban.dinoco, ban.welcome][k % 6];
+          else cell = cells[(k * 5 + 3) % cells.length];
+          k++;
+          const sub = 3;
+          for (let i = 0; i < sub; i++) {
+            const s0 = sa + (sb - sa) * i / sub, s1 = sa + (sb - sa) * (i + 1) / sub;
+            const A = track.sample(s0), B = track.sample(s1);
+            const ya = wallTop(s0), yb = wallTop(s1);
+            const ua = cell.u1 - (cell.u1 - cell.u0) * i / sub, ub = cell.u1 - (cell.u1 - cell.u0) * (i + 1) / sub;
+            const P2 = (c, y) => [c.x + c.lx * nn, y, c.z + c.lz * nn];
+            const a0 = P2(A, ya + f.y0), a1 = P2(A, ya + f.y1), b0 = P2(B, yb + f.y0), b1 = P2(B, yb + f.y1);
+            for (const [pp, u, v, c] of [[a0, ua, cell.v0, A], [b0, ub, cell.v0, B], [a1, ua, cell.v1, A], [a1, ua, cell.v1, A], [b0, ub, cell.v0, B], [b1, ub, cell.v1, B]]) {
+              pos.push(...pp);
+              uv.push(u, v);
+              nor.push(c.lx, 0, c.lz);
+            }
+          }
+        }
+      }
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new Float32BufferAttribute(nor, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    fixWinding(g);
+    const m = mats.lit(new MeshStandardMaterial({ name: "fascia-ads", map: signs.texture, roughness: 0.55, emissive: 16777215, emissiveMap: signs.texture, emissiveIntensity: 0.12, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), null, "fascia-ads");
+    const mesh = new Mesh(g, m);
+    mesh.name = "fascia-ads";
+    mesh.receiveShadow = true;
+    mesh.userData.noStaticShadow = true;
+    scene.add(mesh);
+  }
+  var _suiteGlass = null;
+  function suiteGlassMaterial(mats) {
+    if (_suiteGlass && _suiteGlass.userData.mats === mats) return _suiteGlass;
+    const m = new MeshStandardMaterial({ name: "suite-glass", color: 2766144, roughness: 0.08, metalness: 0, envMapIntensity: 1.4 });
+    mats.lit(m, (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vUvG;").replace("#include <map_fragment>", `#include <map_fragment>
+        {
+          vec2 g = vUvG * 4.0;                // metres
+          vec2 f = abs( fract( g / vec2( 1.6, 2.2 ) ) - 0.5 );
+          float aa = fwidth( g.x ) + 0.01;
+          float mull = 1.0 - smoothstep( 0.46 - aa, 0.48, max( f.x, f.y ) * 1.0 );
+          float mullion = 1.0 - mull;
+          diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.55, 0.56, 0.58 ), mullion );
+          glassMask = mull;
+          // occasional lit / curtained suites
+          float h = fract( sin( dot( floor( g / vec2( 4.8, 4.4 ) ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+          diffuseColor.rgb += mull * vec3( 0.25, 0.22, 0.17 ) * step( 0.82, h );
+        }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix( 0.6, 0.06, glassMask );");
+      sh.fragmentShader = sh.fragmentShader.replace("void main() {", "void main() {\n float glassMask = 1.0;");
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vUvG;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvG = uv;");
+    }, "suite-glass");
+    m.userData.mats = mats;
+    _suiteGlass = m;
+    return m;
   }
 
   // src/world/infield.js
@@ -40533,8 +40637,8 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       deckIn: 0.07,
       deckRise: 0.018,
       deck: K2([[zR, 0.965], [zR + 0.12, 0.995], [-1.75, 1], [-1.2, 0.975], [0, 0.935], [0.65, 0.93], [1.25, 0.885], [zF - 0.45, 0.815], [zF - 0.18, 0.735], [zF, 0.655]]),
-      top: K2([[-1.86, 1], [-1.55, 1.08], [-1.2, 1.185], [-0.9, 1.258], [-0.6, 1.292], [-0.3, 1.3], [-0.05, 1.29], [0.15, 1.235], [0.4, 1.09], [0.6, 0.97], [0.72, 0.928]]),
-      topRange: [-1.86, 0.74],
+      top: K2([[-1.74, 1], [-1.52, 1.1], [-1.25, 1.205], [-1, 1.272], [-0.72, 1.296], [-0.3, 1.3], [-0.05, 1.29], [0.15, 1.235], [0.4, 1.09], [0.6, 0.97], [0.72, 0.928]]),
+      topRange: [-1.75, 0.74],
       ghBase: K2([[-1.95, 0.6], [-1.65, 0.75], [-1, 0.795], [0, 0.8], [0.45, 0.77], [0.78, 0.66]]),
       tumble: 0.42,
       roofCrown: 0.045,
@@ -40542,8 +40646,8 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       setR: 0.08,
       zCowl: 0.7,
       zHeader: -0.04,
-      zRoofBack: -0.82,
-      zBackBase: -1.82,
+      zRoofBack: -0.92,
+      zBackBase: -1.72,
       capF: { rz: 0.12, rx: 0.1, ry: 0.09 },
       capR: { rz: 0.08, rx: 0.07, ry: 0.06 },
       spoiler: { h: 0.16, ang: 0.95, inset: 0.035 },
@@ -40560,17 +40664,17 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       deckIn: 0.07,
       deckRise: 0.016,
       deck: K2([[zR, 0.95], [zR + 0.12, 0.98], [-1.8, 0.985], [-1.2, 0.96], [0, 0.92], [0.65, 0.915], [1.25, 0.87], [zF - 0.45, 0.8], [zF - 0.18, 0.72], [zF, 0.64]]),
-      top: K2([[-1.98, 0.985], [-1.62, 1.07], [-1.25, 1.165], [-0.9, 1.235], [-0.55, 1.262], [-0.3, 1.27], [-0.05, 1.255], [0.18, 1.18], [0.42, 1.04], [0.62, 0.945], [0.74, 0.915]]),
-      topRange: [-1.98, 0.76],
-      ghBase: K2([[-2.05, 0.58], [-1.75, 0.74], [-1, 0.795], [0, 0.8], [0.45, 0.77], [0.8, 0.65]]),
+      top: K2([[-2.12, 0.98], [-1.75, 1.055], [-1.35, 1.14], [-0.95, 1.215], [-0.6, 1.258], [-0.3, 1.27], [-0.05, 1.255], [0.18, 1.18], [0.42, 1.04], [0.62, 0.945], [0.74, 0.915]]),
+      topRange: [-2.13, 0.76],
+      ghBase: K2([[-2.2, 0.56], [-1.85, 0.73], [-1, 0.795], [0, 0.8], [0.45, 0.77], [0.8, 0.65]]),
       tumble: 0.46,
       roofCrown: 0.045,
       setF: 0.16,
       setR: 0.1,
       zCowl: 0.72,
       zHeader: -0.06,
-      zRoofBack: -0.62,
-      zBackBase: -1.95,
+      zRoofBack: -0.5,
+      zBackBase: -2.1,
       capF: { rz: 0.13, rx: 0.11, ry: 0.1 },
       capR: { rz: 0.08, rx: 0.07, ry: 0.06 },
       spoiler: { h: 0.15, ang: 1, inset: 0.035 },
@@ -40579,43 +40683,43 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     })),
     mcqueen: make("mcqueen", (zF, zR) => ({
       hw: K2([[zR, 0.7], [zR + 0.08, 0.85], [zR + 0.25, 0.935], [zR + 0.55, 0.975], [-0.9, 0.97], [0.05, 0.952], [0.8, 0.965], [zF - 0.6, 0.958], [zF - 0.32, 0.905], [zF - 0.14, 0.81], [zF, 0.66]]),
-      floor: K2([[zR, 0.27], [zR + 0.32, 0.17], [-1.65, 0.105], [-1.25, 0.095], [1.2, 0.095], [zF - 0.25, 0.1], [zF, 0.13]]),
+      floor: K2([[zR, 0.27], [zR + 0.32, 0.17], [-1.65, 0.105], [-1.25, 0.095], [1.2, 0.095], [zF - 0.25, 0.1], [zF, 0.12]]),
       rk: K2([[zR, 0.31], [zR + 0.3, 0.22], [-1.7, 0.2], [1.6, 0.2], [zF - 0.2, 0.2], [zF, 0.2]]),
       mid: K2([[zR, 0.52], [zR + 0.4, 0.46], [0, 0.44], [zF - 0.3, 0.42], [zF, 0.38]]),
-      belt: K2([[zR, 0.8], [zR + 0.25, 0.87], [-1.45, 0.905], [-0.95, 0.865], [-0.35, 0.8], [0.35, 0.785], [1, 0.83], [1.45, 0.845], [zF - 0.45, 0.79], [zF - 0.16, 0.66], [zF, 0.54]]),
+      belt: K2([[zR, 0.8], [zR + 0.25, 0.87], [-1.45, 0.905], [-0.95, 0.865], [-0.35, 0.8], [0.35, 0.785], [1, 0.83], [1.45, 0.845], [zF - 0.5, 0.775], [zF - 0.2, 0.62], [zF, 0.49]]),
       beltIn: K2([[zR, 0.05], [-1.4, 0.06], [0, 0.045], [1.4, 0.06], [zF, 0.06]]),
       deckIn: 0.09,
       deckRise: 0.02,
-      deck: K2([[zR, 0.84], [zR + 0.14, 0.895], [-1.7, 0.915], [-1.2, 0.895], [-0.4, 0.845], [0.3, 0.83], [0.9, 0.79], [zF - 0.55, 0.74], [zF - 0.22, 0.65], [zF, 0.555]]),
-      top: K2([[-1.78, 0.915], [-1.5, 0.985], [-1.15, 1.085], [-0.8, 1.168], [-0.5, 1.208], [-0.28, 1.22], [-0.08, 1.2], [0.12, 1.125], [0.32, 0.99], [0.48, 0.885], [0.58, 0.85]]),
-      topRange: [-1.8, 0.6],
-      ghBase: K2([[-1.85, 0.52], [-1.5, 0.68], [-0.9, 0.745], [-0.1, 0.745], [0.3, 0.71], [0.62, 0.58]]),
+      deck: K2([[zR, 0.84], [zR + 0.14, 0.895], [-1.7, 0.912], [-1.2, 0.892], [-0.4, 0.85], [0.3, 0.835], [1, 0.8], [zF - 0.6, 0.735], [zF - 0.25, 0.635], [zF, 0.51]]),
+      top: K2([[-1.62, 0.915], [-1.35, 0.995], [-1.05, 1.085], [-0.75, 1.16], [-0.45, 1.205], [-0.2, 1.22], [0.02, 1.205], [0.25, 1.15], [0.5, 1.055], [0.75, 0.955], [0.92, 0.885], [1, 0.86]]),
+      topRange: [-1.64, 1.02],
+      ghBase: K2([[-1.7, 0.52], [-1.35, 0.68], [-0.7, 0.745], [0.2, 0.745], [0.7, 0.71], [1.04, 0.6]]),
       tumble: 0.58,
       roofCrown: 0.06,
       setF: 0.17,
       setR: -0.02,
-      zCowl: 0.56,
-      zHeader: -0.1,
-      zRoofBack: -0.6,
-      zBackBase: -1.78,
+      zCowl: 0.98,
+      zHeader: 0.14,
+      zRoofBack: -0.42,
+      zBackBase: -1.6,
       capF: { rz: 0.24, rx: 0.3, ry: 0.15 },
       capR: { rz: 0.14, rx: 0.2, ry: 0.11 },
       spoiler: { h: 0.11, ang: 1.05, inset: 0.05 },
       archRv: 0.405,
       flareLen: 0.42,
       mouth: { y: 0.275, hw: 0.45, hh: 0.05, smile: 0.065 },
-      lamps: { head: { x: 0.56, y: 0.43, w: 0.3, h: 0.1, slant: 0.07 }, tail: { x: 0.56, y: 0.7, w: 0.3, h: 0.09 } }
+      lamps: { head: { x: 0.5, y: 0.41, w: 0.28, h: 0.085, slant: 0.06 }, tail: { x: 0.56, y: 0.7, w: 0.3, h: 0.09 } }
     })),
     superbird: make("superbird", (zF, zR) => ({
-      hw: K2([[zR, 0.8], [zR + 0.08, 0.915], [zR + 0.3, 0.972], [-1, 0.98], [1.2, 0.976], [1.72, 0.95], [2.05, 0.84], [2.4, 0.64], [2.65, 0.5], [zF, 0.4]]),
-      floor: K2([[zR, 0.3], [zR + 0.3, 0.2], [-1.6, 0.115], [-1.2, 0.1], [1.25, 0.1], [1.9, 0.12], [2.5, 0.17], [zF, 0.2]]),
-      rk: K2([[zR, 0.34], [zR + 0.3, 0.24], [-1.6, 0.22], [1.7, 0.22], [2.1, 0.235], [2.6, 0.265], [zF, 0.28]]),
-      mid: K2([[zR, 0.56], [zR + 0.4, 0.49], [0, 0.48], [1.8, 0.47], [2.3, 0.42], [2.6, 0.385], [zF, 0.36]]),
-      belt: K2([[zR, 0.875], [zR + 0.3, 0.9], [-1, 0.885], [0.5, 0.86], [1.55, 0.85], [1.95, 0.77], [2.35, 0.62], [2.65, 0.53], [zF, 0.45]]),
+      hw: K2([[zR, 0.8], [zR + 0.08, 0.915], [zR + 0.3, 0.972], [-1, 0.98], [1.2, 0.976], [1.72, 0.95], [2.05, 0.83], [2.35, 0.64], [2.6, 0.48], [zF, 0.36]]),
+      floor: K2([[zR, 0.3], [zR + 0.3, 0.2], [-1.6, 0.115], [-1.2, 0.1], [1.25, 0.1], [1.9, 0.125], [2.45, 0.18], [zF, 0.215]]),
+      rk: K2([[zR, 0.34], [zR + 0.3, 0.24], [-1.6, 0.22], [1.7, 0.22], [2.1, 0.235], [2.55, 0.255], [zF, 0.265]]),
+      mid: K2([[zR, 0.56], [zR + 0.4, 0.49], [0, 0.48], [1.8, 0.47], [2.25, 0.4], [2.6, 0.335], [zF, 0.31]]),
+      belt: K2([[zR, 0.875], [zR + 0.3, 0.9], [-1, 0.885], [0.5, 0.86], [1.55, 0.85], [1.95, 0.765], [2.35, 0.59], [2.65, 0.47], [zF, 0.395]]),
       beltIn: K2([[zR, 0.03], [0, 0.035], [1.8, 0.04], [zF, 0.05]]),
       deckIn: 0.06,
       deckRise: 0.014,
-      deck: K2([[zR, 0.925], [zR + 0.12, 0.96], [-1.7, 0.965], [-1.2, 0.955], [0, 0.93], [0.55, 0.928], [1.2, 0.905], [1.75, 0.865], [2.15, 0.75], [2.5, 0.615], [2.72, 0.54], [zF, 0.49]]),
+      deck: K2([[zR, 0.925], [zR + 0.12, 0.96], [-1.7, 0.965], [-1.2, 0.955], [0, 0.93], [0.55, 0.928], [1.2, 0.905], [1.75, 0.86], [2.15, 0.735], [2.5, 0.585], [2.72, 0.49], [zF, 0.43]]),
       top: K2([[-1.74, 0.965], [-1.5, 1.05], [-1.15, 1.19], [-0.88, 1.315], [-0.6, 1.355], [-0.3, 1.36], [-0.1, 1.345], [0.1, 1.28], [0.3, 1.135], [0.48, 0.995], [0.6, 0.935]]),
       topRange: [-1.76, 0.62],
       ghBase: K2([[-1.85, 0.6], [-1.55, 0.74], [-0.8, 0.795], [0, 0.8], [0.4, 0.765], [0.65, 0.66]]),
@@ -40627,10 +40731,10 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       zHeader: -0.12,
       zRoofBack: -0.78,
       zBackBase: -1.74,
-      capF: { rz: 0.11, rx: 0.11, ry: 0.09 },
+      capF: { rz: 0.1, rx: 0.13, ry: 0.06 },
       capR: { rz: 0.07, rx: 0.07, ry: 0.06 },
       wing: { z: -2.12, chord: 0.36, span: 1.62, top: BODY.superbird.wingHeight || 1.62 },
-      mouth: { y: 0.305, hw: 0.26, hh: 0.035, smile: 0.035 },
+      mouth: { y: 0.29, hw: 0.24, hh: 0.032, smile: 0.03 },
       lamps: { head: { x: 0, y: 0, w: 0, h: 0 }, tail: { x: 0.56, y: 0.78, w: 0.46, h: 0.085 } }
     })),
     hicks: make("hicks", (zF, zR) => ({
@@ -41461,20 +41565,24 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
     return d;
   }
   function buildArchetypeMaps(archName, res) {
+    const t0 = performance.now();
+    const tl = [];
+    const mark = (n) => tl.push(n + ":" + Math.round(performance.now() - t0));
     const lay = getBodyLayout(archName);
     const a = lay.a;
     const W = res === "hi" ? 2048 : 1024, H = W / 2;
     const det = archDetails(lay);
-    const chan = () => {
+    const chan = (rf = false) => {
       const c = makeCanvas2(W, H);
-      const g = c.getContext("2d");
+      const g = c.getContext("2d", rf ? { willReadFrequently: true } : void 0);
       g.fillStyle = "#000";
       g.fillRect(0, 0, W, H);
       g.fillStyle = "#fff";
       g.strokeStyle = "#fff";
       return { c, g, p: new AtlasPainter(g, W, H, lay) };
     };
-    const R3 = chan(), G = chan(), B = chan(), A = chan(), Hh = chan();
+    const R3 = chan(), G = chan(), B = chan(), Hh = chan(true);
+    const A = B;
     Hh.g.fillStyle = "#808080";
     Hh.g.fillRect(0, 0, W, H);
     const dlo = (inset = 0) => {
@@ -41532,6 +41640,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       Hh.g.lineWidth = 8e-3 * Hh.p.sx;
       Hh.g.stroke();
     }
+    mark("dlo");
     {
       const pts = [], z0 = a.zBackBase + 0.05, z1 = a.zRoofBack - 0.04, n = 24;
       for (let i = 0; i <= n; i++) {
@@ -41566,6 +41675,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
         Hh.g.fill();
       }
     }
+    mark("glass");
     const groove = (draw, w2 = 6e-3) => {
       Hh.g.strokeStyle = "#2a2a2a";
       Hh.g.lineWidth = Math.max(1.5, w2 * Hh.p.sx);
@@ -41635,11 +41745,6 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       Hh.g.beginPath();
       Hh.g.ellipse(px2, py2, 0.014 * Hh.p.sx, 0.014 * Hh.p.ty, 0, 0, 7);
       Hh.g.fill();
-      B.g.fillStyle = "#fff";
-      const [bx, by] = B.p.top(z, w2);
-      B.g.beginPath();
-      B.g.ellipse(bx, by, 0.016 * B.p.sx, 0.016 * B.p.ty, 0, 0, 7);
-      B.g.fill();
     };
     for (const s2 of [1, -1]) {
       pin(det.hoodFront - 0.12, s2 * 0.42);
@@ -41664,6 +41769,7 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
         Hh.g.stroke();
       }
     }
+    mark("panels");
     const L2 = a.lamps;
     const lampPoly = (end, l, sgn) => {
       const x0 = sgn * (l.x - l.w / 2), x1 = sgn * (l.x + l.w / 2), y0 = l.y - l.h / 2, y1 = l.y + l.h / 2;
@@ -41682,57 +41788,60 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       G.g.fill();
     }
     {
-      const r0 = lay.rearOutline;
+      const r0 = lay.rearRing;
       let ymin = 1e9;
       for (const p of r0) ymin = Math.min(ymin, p[1]);
-      G.p.pathEnd("rear", [[-0.85, ymin - 0.05], [0.85, ymin - 0.05], [0.8, ymin + 0.07], [-0.8, ymin + 0.07]]);
+      G.p.pathEnd("rear", [[-0.85, ymin - 0.05], [0.85, ymin - 0.05], [0.8, ymin + 0.045], [-0.8, ymin + 0.045]]);
       G.g.fill();
-      const f0 = lay.frontOutline;
+      const f0 = lay.frontRing;
       let fmin = 1e9;
       for (const p of f0) fmin = Math.min(fmin, p[1]);
       G.p.pathEnd("front", [[-0.9, fmin - 0.05], [0.9, fmin - 0.05], [0.9, fmin + 0.03], [-0.9, fmin + 0.03]]);
       G.g.fill();
     }
-    const pack = (chans) => {
-      const datas = chans.map((ch) => ch.g.getImageData(0, 0, W, H).data);
-      const out = new Uint8Array(W * H * 4);
-      for (let y = 0; y < H; y++) {
-        const so = y * W * 4, dO = (H - 1 - y) * W * 4;
-        for (let x = 0; x < W * 4; x += 4) for (let k2 = 0; k2 < 4; k2++) out[dO + x + k2] = datas[k2][so + x];
-      }
-      return out;
-    };
-    const maskData = pack([R3, G, B, A]);
-    const mask = new DataTexture(maskData, W, H, RGBAFormat);
+    mark("ends");
+    const M = makeCanvas2(W, H), mg = M.getContext("2d");
+    mg.fillStyle = "#000";
+    mg.fillRect(0, 0, W, H);
+    mg.globalCompositeOperation = "lighter";
+    for (const [C2, colr] of [[R3, "#ff0000"], [G, "#00ff00"], [B, "#0000ff"]]) {
+      C2.g.save();
+      C2.g.globalCompositeOperation = "multiply";
+      C2.g.fillStyle = colr;
+      C2.g.fillRect(0, 0, W, H);
+      C2.g.restore();
+      mg.drawImage(C2.c, 0, 0);
+    }
+    const mask = new CanvasTexture(M);
+    mask.colorSpace = NoColorSpace;
     mask.generateMipmaps = true;
     mask.minFilter = LinearMipmapLinearFilter;
     mask.magFilter = LinearFilter;
     mask.anisotropy = 8;
-    mask.needsUpdate = true;
-    const hb = makeCanvas2(W, H), hg = hb.getContext("2d");
-    hg.filter = "blur(0.8px)";
-    hg.drawImage(Hh.c, 0, 0);
-    hg.filter = "none";
+    mark("mask");
+    const hg = Hh.g;
+    mark("blur");
     const hd = hg.getImageData(0, 0, W, H).data;
+    mark("getImage");
     const nd = new Uint8Array(W * H * 4);
-    const h2 = (x, y) => hd[(Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4] / 255;
-    const k = res === "hi" ? 3 : 1.6;
+    const k = (res === "hi" ? 3 : 1.6) / 255;
+    const W4 = W * 4;
     for (let y = 0; y < H; y++) {
-      const dO = (H - 1 - y) * W * 4;
+      const dO = (H - 1 - y) * W4, row = y * W4;
+      const up = (y > 0 ? y - 1 : 0) * W4, dn = (y < H - 1 ? y + 1 : H - 1) * W4;
       for (let x = 0; x < W; x++) {
-        const dx = (h2(x + 1, y) - h2(x - 1, y)) * k, dy = (h2(x, y + 1) - h2(x, y - 1)) * k;
-        let nx = -dx, ny = dy, nz = 1;
-        const l = Math.hypot(nx, ny, nz);
-        nx /= l;
-        ny /= l;
-        nz /= l;
-        const i = dO + x * 4, hv = h2(x, y);
-        nd[i] = (nx * 0.5 + 0.5) * 255;
-        nd[i + 1] = (ny * 0.5 + 0.5) * 255;
-        nd[i + 2] = (nz * 0.5 + 0.5) * 255;
-        nd[i + 3] = Math.max(0, Math.min(255, (0.35 + hv / 0.502 * 0.65) * 255));
+        const xl = (x > 0 ? x - 1 : 0) * 4, xr = (x < W - 1 ? x + 1 : W - 1) * 4, x4 = x * 4;
+        const dx = (hd[row + xr] - hd[row + xl]) * k, dy = (hd[dn + x4] - hd[up + x4]) * k;
+        const il = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+        const i = dO + x4, hv = hd[row + x4];
+        nd[i] = (0.5 - dx * il * 0.5) * 255;
+        nd[i + 1] = (0.5 + dy * il * 0.5) * 255;
+        nd[i + 2] = (0.5 + il * 0.5) * 255;
+        const cav = 89 + hv * 1.27;
+        nd[i + 3] = cav > 255 ? 255 : cav;
       }
     }
+    mark("sobel");
     const normal = new DataTexture(nd, W, H, RGBAFormat);
     normal.generateMipmaps = true;
     normal.minFilter = LinearMipmapLinearFilter;
@@ -42574,13 +42683,8 @@ float boxMask( vec2 p, vec2 lo, vec2 hi, vec2 aa ) {
       }
       P2.endShape("rear", (gg) => drawTaillight(gg, sgn, L2.tail, racer, spec));
     }
-    P2.endShape("front", (gg) => {
-      let ymin = 1e9;
-      for (const p of lay.frontOutline) ymin = Math.min(ymin, p[1]);
-      gg.fillStyle = "#0e0e0e";
-      gg.fillRect(-1.2, -(ymin + 0.05), 2.4, 0.08);
-    });
-    if (a.name !== "superbird") P2.endText("front", 0, a.mouth.y + 0.17, (gg) => fitText(gg, (spec.logoText || racer.sponsor).toUpperCase(), 0, 0, 0.6, 0.045, { fill: contrast2(spec.hood && false ? spec.hood : base), italic: true }));
+    if (a.name !== "superbird" && a.name !== "hicks") P2.endText("front", 0, a.mouth.y + a.mouth.hh + 0.07, (gg) => fitText(gg, (spec.logoText || racer.sponsor).toUpperCase(), 0, 0, 0.5, 0.04, { fill: contrast2(base), italic: true }));
+    if (a.name === "hicks") P2.endText("front", 0, a.mouth.y + 0.33, (gg) => fitText(gg, "HOSTILE TAKEOVER BANK", 0, 0, 0.6, 0.035, { fill: "#f7d117", italic: false }));
     P2.endText("rear", 0, a.lamps.tail.y + 0.01, (gg) => drawNumber(gg, racer.number, 0.11, { ...spec.num, skew: 0.12 }));
     if (!spec.rearBumper) P2.endText("rear", 0, 0.4, (gg) => fitText(gg, (spec.logoText || racer.sponsor).toUpperCase(), 0, 0, 0.9, 0.07, { fill: contrast2(spec.trunk || base) }));
     for (const sd of sides) {
@@ -43140,7 +43244,9 @@ vec4 pcTri(float sc) {
   pcCol = mix(pcCol, vec3(0.008), pcMask.g); pcRough = mix(pcRough, 0.75, pcMask.g); pcCC *= 1.0 - pcMask.g;
   pcMetal *= 1.0 - pcMask.g; pcFlake *= 1.0 - pcMask.g; pcAO *= 1.0 - 0.7 * pcMask.g;
   // window net strands
-  float pcNet = pcMask.b * (1.0 - pcMask.r);
+  float pcEndN = smoothstep(0.35, 0.6, abs(vObjN.z));
+  float pcLampM = pcMask.b * pcEndN;
+  float pcNet = pcMask.b * (1.0 - pcEndN) * (1.0 - pcMask.r);
   pcCol = mix(pcCol, vec3(0.045, 0.045, 0.05), pcNet); pcRough = mix(pcRough, 0.9, pcNet); pcCC *= 1.0 - pcNet;
   // ---- mouth on the front fascia
   float pcFace = smoothstep(0.12, 0.42, vObjN.z) * step(uMouthB.z - 0.6, vObj.z);
@@ -43186,8 +43292,8 @@ vec4 pcTri(float sc) {
   }
   // ---- lamps (decal area marked in mask alpha)
   float pcRear = 1.0 - step(0.0, vObj.z);
-  pcEmis += pcMask.a * pcRear * vec3(1.0, 0.03, 0.015) * (uLamp.z + uLamp.x * 9.0);
-  pcEmis += pcMask.a * (1.0 - pcRear) * vec3(1.0, 0.92, 0.78) * (uLamp.w + uLamp.y * 5.0);
+  pcEmis += pcLampM * pcRear * vec3(1.0, 0.03, 0.015) * (uLamp.z + uLamp.x * 9.0);
+  pcEmis += pcLampM * (1.0 - pcRear) * vec3(1.0, 0.92, 0.78) * (uLamp.w + uLamp.y * 5.0);
   // ---- road grime, rubber pick-up
   vec4 pcN1 = pcTri(0.45);
   float pcLow = 1.0 - smoothstep(0.05, 0.55, vObj.y);
@@ -43724,7 +43830,7 @@ varying float vPart;
     {
       const zR = a.zR, yb = a.floor(zR + 0.15);
       for (const x of lo ? [-0.3, 0.3] : [-0.6, -0.3, 0, 0.3, 0.6]) {
-        L2.push(extrudeX([[zR + 0.5, a.floor(zR + 0.5) - 5e-3], [zR + 0.03, yb - 0.09], [zR + 0.03, yb], [zR + 0.5, a.floor(zR + 0.5) + 0.02]], x - 5e-3, x + 5e-3, 0, PART.BLACK));
+        L2.push(extrudeX([[zR + 0.5, a.floor(zR + 0.5) + 5e-3], [zR + 0.06, yb - 0.035], [zR + 0.06, yb + 0.02], [zR + 0.5, a.floor(zR + 0.5) + 0.025]], x - 5e-3, x + 5e-3, 0, PART.BLACK));
       }
     }
     {
@@ -43848,7 +43954,7 @@ varying float vPart;
       mask: maps.mask,
       normal: maps.normal,
       envMap,
-      paint: { roughness: 0.3, metalness: spec.paint?.metalness ?? 0.18 + rng2(racer.id)() * 0.18, flake: spec.paint?.flake ?? 0.1, ccRough: 0.03, dirt: 0.32, rubber: 0.35 },
+      paint: { roughness: 0.3, metalness: spec.paint?.metalness ?? 0.18 + rng2(racer.id)() * 0.18, flake: spec.paint?.flake ?? 0.1, ccRough: 0.03, dirt: 0.14, rubber: 0.3 },
       body: { zF: a.zF, zR: a.zR, mouth: { ...a.mouth, ...spec.mouth || {} }, mouthStyle: spec.mouth?.style ?? (archName === "superbird" ? 2 : 0) }
     });
     const body0 = buildBody(archName, "hi");
@@ -44214,9 +44320,9 @@ varying float vPart;
       // fraction of critical damping
       dampKnee: 0.12,
       // m/s, digressive above
-      arbF: 255e3,
-      arbR: 55e3,
-      // N/m of left-right travel difference (sized for the 1.66 m track)
+      arbF: 14e4,
+      arbR: 72e3,
+      // N/m of left-right travel difference (1.66 m track; mild limit understeer)
       bumpGapF: 0.04,
       bumpGapR: 0.055,
       // compression from static at which the bump stops engage
@@ -44389,7 +44495,7 @@ varying float vPart;
     spec.mass = spec.massRef;
     spec.drag = spec.aero.CdA;
     spec.downforce = spec.aero.ClA;
-    spec.fuelPerLap = spec.engine.bsfc * curve2.peakPower * 0.86 * 40.5;
+    spec.fuelPerLap = spec.engine.bsfc * curve2.peakPower * 0.97 * 40;
     if (!_noRating) spec.rating = ratingsFor(spec);
     return spec;
   }
@@ -44453,7 +44559,7 @@ varying float vPart;
       const Df = q * ae.ClA * ae.balance * this.dfFMul, Dr = q * ae.ClA * (1 - ae.balance) * this.dfRMul;
       const Nf = Np * this.wf + Df, Nr = Np * (1 - this.wf) + Dr;
       const LT = Math.abs(Fneed) * this.h;
-      const dF = LT * this.rsF / this.tf, dR = LT * (1 - this.rsF) / this.tr;
+      const dF = Math.min(LT * this.rsF / this.tf, 0.5 * Nf), dR = Math.min(LT * (1 - this.rsF) / this.tr, 0.5 * Nr);
       const capF = t.mu * t.gripFront * this.gripF * (this._cap(0.5 * Nf + dF) + this._cap(0.5 * Nf - dF));
       let capR = t.mu * t.gripRear * this.gripR * (this._cap(0.5 * Nr + dR) + this._cap(0.5 * Nr - dR));
       const Fx = q * ae.CdA * this.dragMul + t.rollingResistance * (Nf + Nr) + 0.03 * Math.abs(Fneed);
@@ -44763,7 +44869,7 @@ varying float vPart;
       this.assists = { abs: true, tcs: true, stability: true, steerAssist: true, autoShift: true };
       this.options = { tireWearScale: 1, fuelScale: 1, damageScale: 1 };
       this.maxSubstep = 1 / 400;
-      this.groundCacheDist = 0.35;
+      this.groundCacheDist = 0.45;
       this.position = { x: 0, y: 0, z: 0 };
       this.quaternion = { x: 0, y: 0, z: 0, w: 1 };
       this.velocity = { x: 0, y: 0, z: 0 };
@@ -44893,6 +44999,13 @@ varying float vPart;
       this._gtmp = {};
       this._ptmp = {};
       this._stmp = {};
+      this._ctmp = {};
+      this._projK = 0;
+      this._tfx = 0;
+      this._tfz = 1;
+      this._tlx = 1;
+      this._tlz = 0;
+      this._tk = 0;
       this.damage = { front: 0, rear: 0, left: 0, right: 0 };
       this.lastImpact = { speed: 0, x: 0, y: 0, z: 0, type: null, t: -1 };
       this.scraping = false;
@@ -45090,8 +45203,14 @@ varying float vPart;
     // Steering helpers (also used by the AI). Angles are front-wheel angles in rad, + = left.
     maxSteerAngle(speed) {
       if (!this.assists.steerAssist) return this.spec.steer.lock;
-      this._syncEst();
-      return this._est.maxSteerAngle(speed);
+      if (!this._steerTab || this.time - this._steerTabT > 0.5 || this.time < this._steerTabT) {
+        this._syncEst();
+        const tab2 = this._steerTab || (this._steerTab = new Float64Array(122));
+        for (let i2 = 0; i2 < 122; i2++) tab2[i2] = this._est.maxSteerAngle(i2);
+        this._steerTabT = this.time;
+      }
+      const x = Math.min(120.999, Math.abs(speed)), i = x | 0, t = x - i, tab = this._steerTab;
+      return tab[i] + (tab[i + 1] - tab[i]) * t;
     }
     steerAngleFor(input, speed) {
       return clamp4(input, -1, 1) * this.maxSteerAngle(speed);
@@ -45284,8 +45403,9 @@ varying float vPart;
       const hb = clamp4(+inp.handbrake || 0, 0, 1);
       if (this._limitSpeed !== null) {
         const e2 = this._limitSpeed - vf;
-        this._limI = clamp4(this._limI + e2 * h2 * 0.25, -0.3, 0.6);
-        const cap = clamp4(0.12 * e2 + this._limI + 0.15, 0, 1);
+        const raw = 0.18 * e2 + this._limI;
+        if (raw > 0 && raw < 1) this._limI = clamp4(this._limI + e2 * h2 * 0.35, -0.2, 0.7);
+        const cap = clamp4(raw, 0, 1);
         if (thr > cap) thr = cap;
         if (e2 < -1.2) brk = Math.max(brk, clamp4(-(e2 + 1.2) * 0.12, 0, 0.6));
       }
@@ -45868,13 +45988,13 @@ varying float vPart;
       this.engineOmega = we;
       this.clutchSlip = capC > 0 ? we - hG * (w2 + w3) : 0;
       if (capC > 0 && Math.abs(this.clutchSlip) * RPM < 40 && Math.abs(lc) < capC * 0.98) this._clutchLocked = true;
-      const wn = [w0, w1, w2, w3];
       const sigX = tp.relaxLong;
       for (let i = 0; i < 4; i++) {
         const Wh = W[i];
-        const dw = wn[i] - Wh.omega;
-        Wh.Fx = Wh.Fx0 + Wh.Kf / r * dw;
-        Wh.omega = wn[i];
+        const wi = i === 0 ? w0 : i === 1 ? w1 : i === 2 ? w2 : w3;
+        const dw = wi - Wh.omega;
+        Wh.Fx = Wh.Fx0 + Wh.Kf * dw;
+        Wh.omega = wi;
         if (Wh.onGround) {
           Wh.defX = (Wh.defX + (Wh.omega * r - Wh.Vx) * h2) / Wh.axDen;
           const kx = Wh.defX / sigX / Wh.kP;
@@ -45908,12 +46028,28 @@ varying float vPart;
       this._pvy = v.y;
       this._pvz = v.z;
       if (this.track && this.track.project) {
-        const pr = this.track.project(p.x, p.z, this.s, this._stmp);
-        this.s = pr.s;
-        this.n = pr.n;
-        if (Number.isFinite(pr.s + pr.n)) {
-          this._goodS = pr.s;
-          this._goodN = pr.n;
+        if (h2 === 0 || ++this._projK >= 4) {
+          this._projK = 0;
+          const tr = this.track, pr = tr.project(p.x, p.z, this.s, this._stmp);
+          this.s = pr.s;
+          this.n = pr.n;
+          if (Number.isFinite(pr.s + pr.n)) {
+            this._goodS = pr.s;
+            this._goodN = pr.n;
+          }
+          const c = tr.sample(pr.s, this._ctmp);
+          this._tfx = c.tx;
+          this._tfz = c.tz;
+          this._tlx = c.lx;
+          this._tlz = c.lz;
+          this._tk = c.curv || 0;
+        } else {
+          const vt = v.x * this._tfx + v.z * this._tfz, vn = v.x * this._tlx + v.z * this._tlz;
+          this.s += h2 * vt / Math.max(0.2, 1 - this._tk * this.n);
+          this.n += h2 * vn;
+          const L2 = this.track.length;
+          if (this.s >= L2) this.s -= L2;
+          else if (this.s < 0) this.s += L2;
         }
       }
       let wear = 0;
@@ -46061,7 +46197,7 @@ varying float vPart;
           const fd = g < this.draftFull ? 1 : Math.pow(1 - (g - this.draftFull) / (this.draftLength - this.draftFull), 1.6);
           const str = fl * fd * clamp4((Ld.speed - 15) / 25, 0, 1);
           F._draftAcc *= 1 - 0.85 * str;
-          if (g < 8) Ld._leadPen = Math.max(Ld._leadPen, fl * (1 - g / 8));
+          if (g < 10) Ld._leadPen = Math.max(Ld._leadPen, fl * (1 - smoothstep4(3, 10, g)));
         }
       }
       for (let i = 0; i < N; i++) {
@@ -46272,8 +46408,20 @@ varying float vPart;
           }
         }
         if (d1 - d2 < 0.12) {
-          cx = 0.5 * (x1 + x2);
-          cz = 0.5 * (z1 + z2);
+          const ref = axisOwner === 0 ? A : B, RM = axisOwner === 0 ? ma : mb;
+          const rcx = axisOwner === 0 ? ax : bx, rcz = axisOwner === 0 ? az : bz;
+          let tx2 = uy * bnz - uz * bny, tz2 = ux * bny - uy * bnx;
+          const tl = Math.hypot(tx2, tz2) || 1;
+          tx2 /= tl;
+          tz2 /= tl;
+          const ext = ref.boxHW * Math.abs(RM[0] * tx2 + RM[2] * tz2) + ref.boxHL * Math.abs(RM[6] * tx2 + RM[8] * tz2);
+          const rc = rcx * tx2 + rcz * tz2;
+          const p1 = x1 * tx2 + z1 * tz2, p2 = x2 * tx2 + z2 * tz2;
+          const lo = Math.max(Math.min(p1, p2), rc - ext), hi = Math.min(Math.max(p1, p2), rc + ext);
+          const mid = lo <= hi ? 0.5 * (lo + hi) : 0.5 * (p1 + p2);
+          const u = Math.abs(p2 - p1) > 1e-6 ? (mid - p1) / (p2 - p1) : 0.5;
+          cx = x1 + (x2 - x1) * u;
+          cz = z1 + (z2 - z1) * u;
         } else {
           cx = x1;
           cz = z1;
@@ -53390,7 +53538,7 @@ varying float vPart;
             cyl: 8,
             idle: 1e3,
             max: 9e3,
-            seed: hashString(id) | 0 || 1,
+            seed: hashString(id) >>> 8 || 1,
             detune: 0,
             t: this.time - 1,
             prevRpm: -1,
@@ -53649,7 +53797,7 @@ varying float vPart;
       v.shiftSeen = c.shiftN;
       v.connect(c.isPlayer ? this.eqP.input : this.eqO.input);
       const P2 = this._PA;
-      P2.seed = c.seed % 2147483647;
+      P2.seed = c.seed;
       P2.maxRpm = c.max;
       P2.idleRpm = c.idle;
       P2.cyl = c.cyl;
@@ -54465,9 +54613,11 @@ varying float vPart;
         if (this.countdown <= 0) race.begin();
       }
       const pv = race.player.vehicle;
-      this.shaper.update(this.ui.menuOpen ? { throttle: 0, brake: 0, steer: 0, handbrake: 0, device: raw.device } : raw, dt, pv);
-      pv.input.shiftUp = !!raw.shiftUp;
-      pv.input.shiftDown = !!raw.shiftDown;
+      if (!race.player.driver) {
+        this.shaper.update(this.ui.menuOpen ? { throttle: 0, brake: 0, steer: 0, handbrake: 0, device: raw.device } : raw, dt, pv);
+        pv.input.shiftUp = !!raw.shiftUp;
+        pv.input.shiftDown = !!raw.shiftDown;
+      }
       this.physics.step(dt);
       race.update(dt);
       const cp = this.camera.position;
@@ -54515,6 +54665,14 @@ varying float vPart;
       const hs = race.hudState();
       if (race.playerPit) hs.pit = race.playerPit.hud();
       this.ui.hud.update(hs);
+    }
+    // let the AI drive the player's car (attract mode / headless QA); pass false to give control back
+    setAutopilot(on) {
+      const race = this.race;
+      if (!race) return;
+      const c = race.player;
+      if (on && !c.driver) c.driver = new Driver({ racer: c.racer, vehicle: c.vehicle, track: this.track, line: race.line, est: c.vehicle, difficulty: this.raceOpts?.difficulty || "pro", seed: 3, length: (BODY[c.racer.archetype] || BODY.stock).length });
+      if (!on) c.driver = null;
     }
     // headless-test helpers ---------------------------------------------------------------------------
     advance(seconds, step = 1 / 60) {

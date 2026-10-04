@@ -36,16 +36,15 @@ export class PitPlan {
   }
 
   targetSpeed(s, v) {
-    const t = this.track, rel = this.relS(s), r = this.rel;
+    const rel = this.relS(s), r = this.rel;
     const lim = this.limit * 0.985;
+    const dLimit = r.laneStart - rel;                                  // distance to the pit-limit line
+    const vApproach = dLimit > 0 ? Math.sqrt(lim * lim + 2 * 6 * dLimit) : lim;   // brake so we cross the line at the limit
     switch (this.phase) {
-      case 'approach': {
-        const d = r.laneStart - rel;                      // distance to the pit-limit line
-        return d > 0 ? Math.max(lim, Math.sqrt(lim * lim + 2 * 8 * d)) : lim;
-      }
+      case 'approach': return vApproach;
       case 'lane': case 'stopping': {
         const dist = this.stopDist(s);
-        return Math.min(lim, Math.sqrt(Math.max(0, 2 * 4.5 * Math.max(0, dist - 0.6))) + 0.4);
+        return Math.min(vApproach, Math.sqrt(Math.max(0, 2 * 4.5 * Math.max(0, dist - 0.6))) + 0.4);
       }
       case 'service': return 0;
       case 'exit': return rel < r.laneEnd ? lim : 40 + (rel - r.laneEnd) * 0.25;
@@ -112,8 +111,9 @@ export function wantsPit(car, race) {
   const fuelPct = spec.fuelCapacity ? v.fuel / spec.fuelCapacity : 1;
   let wear = 1; if (v.wheels) { let m = 1; for (const w of v.wheels) if (w.wear !== undefined) m = Math.min(m, 1 - w.wear); wear = m; } else if (v.tireWear !== undefined) wear = v.tireWear;
   const dmg = v.damage ? Math.max(v.damage.front || 0, v.damage.rear || 0, v.damage.left || 0, v.damage.right || 0) : 0;
-  const lapFuel = spec.fuelPerLap || (spec.fuelCapacity ? spec.fuelCapacity / 60 : 1);
-  const enough = fuelPct * (spec.fuelCapacity || 1) > lapFuel * Math.min(lapsLeft + 1, 3);
+  const lapFuel = car.fuelPerLap || spec.fuelPerLap || (spec.fuelCapacity ? spec.fuelCapacity / 60 : 1);
+  if (car.pitReserve === undefined) car.pitReserve = 2.3 + Math.random() * 6;        // spread the stops over several laps
+  const enough = (v.fuel ?? 1e9) > lapFuel * Math.min(lapsLeft + 0.5, car.pitReserve);     // must reach the next pit entry with a margin
   const caution = race.phase === 'yellow';
   const lowFuel = !enough && lapsLeft > 1;
   const lowTires = wear < (caution ? 0.55 : 0.28) && lapsLeft > 6;

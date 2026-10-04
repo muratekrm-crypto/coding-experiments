@@ -23,13 +23,13 @@ export const BASELINE = {
     droopF: 0.060, droopR: 0.070,      // available droop travel below static (m)
     bumpRatio: 0.32, reboundRatio: 0.62, // fraction of critical damping
     dampKnee: 0.12,                    // m/s, digressive above
-    arbF: 255000, arbR: 55000,         // N/m of left-right travel difference (sized for the 1.66 m track)
+    arbF: 230000, arbR: 58000,         // N/m of left-right travel difference (1.66 m track; stable limit understeer)
     bumpGapF: 0.040, bumpGapR: 0.055,  // compression from static at which the bump stops engage
     bumpStopK: 260000, bumpStopK2: 1.2e7, // N/m and N/m^2 (progressive rubber stop)
     rcF: 0.06, rcR: 0.22,              // roll-centre heights (m)
   },
   tire: {
-    mu: 1.62, muX: 1.68,               // peak friction at Fz0 (lateral / longitudinal)
+    mu: 1.66, muX: 1.72,               // peak friction at Fz0 (lateral / longitudinal)
     Fz0: 4000, loadSens: 0.12,         // dmu/mu per unit of (Fz/Fz0 - 1)
     slipAnglePeak: 6.0 * DEG, slipRatioPeak: 0.09, peakSlipLoad: 0.18,
     C: 1.45, E: 0.3,                   // Magic Formula shape (f(1)=1 peak, slides keep ~80-85 %)
@@ -66,7 +66,7 @@ export const BASELINE = {
   },
   diff: { preload: 140, powerRamp: 0.45, coastRamp: 0.25 },
   aero: {
-    rho: 1.2, CdA: 0.655, ClA: 1.25, balance: 0.43,   // balance = front share of downforce
+    rho: 1.2, CdA: 0.655, ClA: 1.60, balance: 0.43,   // balance = front share of downforce
     cpHeight: 0.55, heightSensF: 0.35, heightSensR: 0.20, yawDrag: 1.8,
   },
 };
@@ -122,8 +122,8 @@ export function buildSpec(perf = {}, archetype = 'stock', _noRating = false) {
   spec.power = curve.peakPower;
   spec.mass = spec.massRef;
   spec.drag = spec.aero.CdA; spec.downforce = spec.aero.ClA;
-  // fuel hint: full-throttle consumption per lap of the 2-mile oval (~40 s at ~85% mean power)
-  spec.fuelPerLap = spec.engine.bsfc * curve.peakPower * 0.86 * 40.5;
+  // fuel hint: flat-out consumption per lap of the 2-mile oval (~40 s near peak power all the way round)
+  spec.fuelPerLap = spec.engine.bsfc * curve.peakPower * 0.97 * 40;
   if (!_noRating) spec.rating = ratingsFor(spec);
   return spec;
 }
@@ -178,7 +178,8 @@ export class Estimator {
     const Df = q * ae.ClA * ae.balance * this.dfFMul, Dr = q * ae.ClA * (1 - ae.balance) * this.dfRMul;
     const Nf = Np * this.wf + Df, Nr = Np * (1 - this.wf) + Dr;
     const LT = Math.abs(Fneed) * this.h;
-    const dF = LT * this.rsF / this.tf, dR = LT * (1 - this.rsF) / this.tr;
+    // lateral load transfer per axle (the inside wheel cannot go below zero load)
+    const dF = Math.min(LT * this.rsF / this.tf, 0.5 * Nf), dR = Math.min(LT * (1 - this.rsF) / this.tr, 0.5 * Nr);
     const capF = t.mu * t.gripFront * this.gripF * (this._cap(0.5 * Nf + dF) + this._cap(0.5 * Nf - dF));
     let capR = t.mu * t.gripRear * this.gripR * (this._cap(0.5 * Nr + dR) + this._cap(0.5 * Nr - dR));
     // rear tyres must also deliver the drive force that holds the speed (aero + rolling + cornering drag)
