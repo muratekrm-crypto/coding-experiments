@@ -5,6 +5,7 @@ import { LIMITS } from '@nexus/shared';
 import { randomUUID } from 'node:crypto';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import { services, type CoreRuntime } from '@nexus/core';
+import { registerGraphQL } from './graphql/index.js';
 import { sendError } from './http/errors.js';
 import { buildOpenApi } from './http/openapi.js';
 import { registerRoutes, type RouteRuntime } from './http/register.js';
@@ -152,6 +153,8 @@ export async function buildServer(options: ServerOptions): Promise<BuiltServer> 
     );
     registerRoutes(child, rt, inboundRoutes(deps));
   });
+
+  await registerGraphQL(app, deps, validator);
 
   const openapi = buildOpenApi([...routes, ...inboundRoutes(deps)], {
     version: options.version ?? '1.0.0',

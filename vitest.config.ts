@@ -1,4 +1,13 @@
+import { createRequire } from 'node:module';
 import { defineConfig } from 'vitest/config';
+
+// graphql@16 has no `exports` map: Node loads its CommonJS build, while Vite would pick
+// the `module` (ESM) build for our sources — two realms, and graphql-js rejects schema
+// objects from the other one. Pin every import to the build Node itself uses.
+const graphqlEntry = createRequire(new URL('./apps/api/package.json', import.meta.url)).resolve(
+  'graphql',
+);
+const sharedResolve = { alias: [{ find: /^graphql$/, replacement: graphqlEntry }] };
 
 /**
  * Test layout:
@@ -12,6 +21,7 @@ export default defineConfig({
   test: {
     projects: [
       {
+        resolve: sharedResolve,
         test: {
           name: 'unit',
           include: ['packages/*/test/**/*.test.ts', 'apps/*/test/unit/**/*.test.ts'],
@@ -20,6 +30,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: sharedResolve,
         test: {
           name: 'integration',
           include: ['packages/*/test/**/*.int.test.ts', 'apps/*/test/**/*.int.test.ts'],

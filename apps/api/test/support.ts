@@ -5,6 +5,8 @@ import {
   testConfig,
   type CoreRuntime,
   type EmailTransport,
+  type Metrics,
+  type MetricName,
   type OutgoingEmail,
   type RateLimiter,
 } from '@nexus/core';
@@ -39,8 +41,27 @@ export interface ApiEnv {
   baseUrl: string;
 }
 
+/** Counts database queries (the runtime reports each one as a duration observation). */
+export class QueryCounter implements Metrics {
+  readonly contentType = 'text/plain';
+  queries = 0;
+  increment(): void {}
+  gauge(): void {}
+  observe(name: MetricName): void {
+    if (name === 'db_query_duration_seconds') this.queries += 1;
+  }
+  async render(): Promise<string> {
+    return '';
+  }
+}
+
 export async function setupApi(
-  options: { rateLimiter?: RateLimiter; config?: Record<string, string>; listen?: boolean } = {},
+  options: {
+    rateLimiter?: RateLimiter;
+    config?: Record<string, string>;
+    listen?: boolean;
+    metrics?: Metrics;
+  } = {},
 ): Promise<ApiEnv> {
   const emails = new CapturingTransport();
   const realtime = new MemoryRealtimePublisher();
@@ -52,6 +73,7 @@ export async function setupApi(
       // Listening servers exercise the real Redis pub/sub path end to end.
       ...(options.listen ? {} : { realtime }),
       rateLimiter: options.rateLimiter ?? new NoopRateLimiter(),
+      ...(options.metrics ? { metrics: options.metrics } : {}),
     },
   );
   const { app, validator, bus } = await buildServer({ runtime });
