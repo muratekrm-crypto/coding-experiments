@@ -21,6 +21,8 @@ export default {
   members: 'Üyeler',
   invitations: 'Davetler',
   teams: 'Takımlar',
+  labels: 'Etiketler',
+  customFields: 'Özel alanlar',
   apiKeys: 'API anahtarları',
   webhooks: "Webhook'lar",
   integrations: 'Entegrasyonlar',
