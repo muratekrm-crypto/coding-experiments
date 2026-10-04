@@ -37,7 +37,7 @@ try {
   const ids = await page.evaluate(() => window.__specIds());
   for (const id of ids) {
     const url = await page.evaluate((id) => window.__png(id), id);
-    fs.writeFileSync(path.join(out, id + '.png'.replace(/\s+/g, '_')), Buffer.from(url.split(',')[1], 'base64'));
+    fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(url.split(',')[1], 'base64'));
   }
   fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(res, null, 1));
   console.log(`\n${res.total - res.fails}/${res.total} checks passed. ${names.length} WAV clips + ${ids.length} spectrograms written to ${out}`);

@@ -1,6 +1,6 @@
 // Procedural crowd: a dense murmur bed (loop) plus cheer and gasp one-shots.
 // Built from many short "syllables" (glottal pulse train -> two vowel formants) over a band-limited noise roar.
-import { mulberry32, Res, Biquad, makeLoop } from './dsp.js';
+import { mulberry32, Res, Biquad, makeLoop, fadeOut } from './dsp.js';
 
 const TAU = Math.PI * 2;
 const yieldNow = () => new Promise((r) => setTimeout(r, 0));
@@ -88,6 +88,7 @@ export async function genCheer(sr = 22050, seed = 21) {
   }
   const g = (t) => Math.min(1, t / 0.28) * (t < 1.7 ? 1 : Math.exp(-(t - 1.7) / 0.95));
   for (let i = 0; i < n; i++) { const e = g(i / sr); L[i] *= e; R[i] *= e; }
+  fadeOut(L, Math.floor(sr * 0.5)); fadeOut(R, Math.floor(sr * 0.5));
   let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(R[i]));
   const k = 0.85 / (m || 1); for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; }
   return { L, R, sr };
@@ -111,6 +112,7 @@ export async function genGasp(sr = 22050, seed = 31) {
     const t0 = 0.28 + 0.45 * rnd(), dur = 0.35 + 0.8 * rnd(), f0 = rnd() < 0.4 ? 190 + 70 * rnd() : 105 + 50 * rnd();
     addSyllable(L, R, sr, rnd, t0, dur, f0 * 0.95, f0 * 1.18, 0.03 * Math.pow(3, rnd()), 420 + 120 * rnd(), 900 + 200 * rnd(), rnd() * 2 - 1, false, (u) => Math.exp(-u * 2.4) * Math.min(1, u * 9));
   }
+  fadeOut(L, Math.floor(sr * 0.5)); fadeOut(R, Math.floor(sr * 0.5));
   let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(R[i]));
   const k = 0.85 / (m || 1); for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; }
   return { L, R, sr };

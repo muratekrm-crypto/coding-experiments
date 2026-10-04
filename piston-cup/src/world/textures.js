@@ -81,14 +81,14 @@ export function asphaltTextures(N, aniso) {
     const u = x / N, v = y / N;
     const st = stones.d1[i], sid = stones.id[i];
     const edge = stones.d2[i] - st;
-    const stone = smoothstep(1.0, 0.55, st) * smoothstep(0.0, 0.12, edge);
+    const stone = smoothstep(1.0, 0.55, st) * smoothstep(0.0, 0.12, edge) * 0.85;
     const fine = smoothstep(1.0, 0.4, fines.d1[i]) * 0.5;
     const m = big(u, v);
     // height: stones protrude, binder fills
     h[i] = stone * (0.55 + 0.45 * Math.sqrt(Math.max(0, 1 - st * st))) + fine * 0.25 + (m - 0.5) * 0.1;
     // albedo: binder very dark, aggregate mid grey with per-stone variation (some light quartz, some dark basalt)
-    const sv = sid < 0.18 ? 0.36 + sid * 0.6 : sid < 0.8 ? 0.13 + (sid - 0.18) * 0.17 : 0.06 + (sid - 0.8) * 0.2;
-    const binder = 0.038 + 0.02 * m + fine * 0.05;
+    const sv = sid < 0.07 ? 0.24 + sid * 1.0 : sid < 0.8 ? 0.085 + (sid - 0.07) * 0.1 : 0.045 + (sid - 0.8) * 0.12;
+    const binder = 0.03 + 0.014 * m + fine * 0.03;
     let a = binder + (sv * (0.82 + 0.18 * Math.sqrt(Math.max(0, 1 - st))) - binder) * stone;
     // dust in the low spots (between stones) lightens slightly
     a += (1 - stone) * 0.02 * (fines.id[i]);

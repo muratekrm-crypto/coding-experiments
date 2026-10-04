@@ -68,6 +68,7 @@ export class TireModel {
 
   // Grip vs remaining tread (1 = new, 0 = worn out).
   wearFactor(w) {
-    return 1 - this.p.wearGripLoss * (1 - Math.sqrt(clamp(w, 0, 1)));
+    const worn = 1 - clamp(w, 0, 1);
+    return 1 - this.p.wearGripLoss * worn * (0.6 + 0.4 * worn);
   }
 }

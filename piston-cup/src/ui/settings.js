@@ -61,13 +61,13 @@ export const SCHEMA = [
   { id: 'video', label: 'Video', rows: [
     { key: 'quality', label: 'Graphics quality', type: 'choice', opts: [opt('low', 'Low'), opt('medium', 'Medium'), opt('high', 'High'), opt('ultra', 'Ultra')], info: 'Shadows, reflections, post-FX and crowd density.' },
     { key: 'resScale', label: 'Resolution scale', type: 'slider', min: 0.5, max: 1.5, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', info: 'Lower for more FPS, higher for sharper edges.' },
-    { key: 'fov', label: 'Field of view', type: 'slider', min: 50, max: 110, step: 1, fmt: (v) => v + '°' },
+    { key: 'fov', label: 'Field of view', type: 'slider', min: 50, max: 110, step: 1, fmt: (v) => v + '°', info: 'Vertical field of view of the in-race camera.' },
   ] },
   { id: 'audio', label: 'Audio', rows: [
-    { key: 'master', label: 'Master volume', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%' },
-    { key: 'engine', label: 'Engine', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%' },
-    { key: 'ambience', label: 'Ambience & crowd', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%' },
-    { key: 'sfx', label: 'Effects & UI', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%' },
+    { key: 'master', label: 'Master volume', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', info: 'Overall level of everything.' },
+    { key: 'engine', label: 'Engine', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', info: 'Engine and exhaust of all cars.' },
+    { key: 'ambience', label: 'Ambience & crowd', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', info: 'Grandstand crowd, wind and track ambience.' },
+    { key: 'sfx', label: 'Effects & UI', type: 'slider', min: 0, max: 1, step: 0.05, fmt: (v) => Math.round(v * 100) + '%', info: 'Impacts, pit gun, horn and menu sounds.' },
   ] },
 ];
 

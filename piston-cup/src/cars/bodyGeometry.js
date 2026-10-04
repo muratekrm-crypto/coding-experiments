@@ -13,7 +13,7 @@ export const ATLAS = {
   top: { y0: 0.606, y1: 0.856 },
   ends: { y0: 0.866, y1: 0.996 },
   x0: 0.004, x1: 0.996,
-  endHalfW: 1.12, endY0: 0.0, endY1: 1.02,
+  endHalfW: 1.12, endY0: 0.0, endY1: 1.27,
 };
 
 // rows per segment (16 segments between the 17 control points)
@@ -272,7 +272,7 @@ export function buildBody(archName, level = 'hi') {
   for (const [r] of wsY) { wsHalfW += r.arc[(NP - 1) * DENSE] - r.arc[P.E1 * DENSE]; wsN++; }
   wsHalfW /= Math.max(1, wsN);
 
-  const G = [{ pos: [], uv: [] }, { pos: [], uv: [] }, { pos: [], uv: [] }];
+  const G = [{ pos: [], uv: [] }, { pos: [], uv: [] }];
   const Dd = P.D * DENSE, Cd = (NP - 1) * DENSE;
   // vertex position + uv for (ring, row index, side) in a given region
   const vert = (ring, ri, side, region) => {
@@ -284,7 +284,7 @@ export function buildBody(archName, level = 'hi') {
     if (region === 'side') { u = lay.sideX(z, side); v = lay.sideY(ring.arc[Dd] - ring.arc[d], side); }
     else if (region === 'top') { const w = (ring.arc[Cd] - ring.arc[d]) * (side === 'right' ? -1 : 1); u = lay.topX(z); v = lay.topY(w); }
     else if (region === 'front' || region === 'rear') { u = lay.endX(x, region); v = lay.endY(y); }
-    else if (region === 'under') { u = x * 0.5; v = z * 0.5; return [x, y, z, u, v]; }
+    else if (region === 'under') { return [x, y, z, 0.3 + x * 0.05 + z * 0.02, 0.0016]; }
     else if (region === 'ws') {
       const hw = ring.arc[Cd] - ring.arc[P.E1 * DENSE];
       const w = (ring.arc[Cd] - ring.arc[d]) * (side === 'right' ? -1 : 1);
@@ -307,10 +307,10 @@ export function buildBody(archName, level = 'hi') {
     const isWs = A.kind === 'reg' && B.kind === 'reg' && Math.min(A.z, B.z) >= a.zHeader - 1e-6 && Math.max(A.z, B.z) <= a.zCowl + 1e-6;
     for (let ri = 0; ri < NR - 1; ri++) {
       let region, g = 0;
-      if (ri < rR0 && !end) { region = 'under'; g = 1; }
+      if (ri < rR0 && !end) { region = 'under'; g = 0; }
       else if (end) region = end;
       else if (ri < rE) region = 'side';
-      else if (isWs && ri >= rE1) { region = 'ws'; g = 2; }
+      else if (isWs && ri >= rE1) { region = 'ws'; g = 1; }
       else region = 'top';
       for (const side of ['left', 'right']) {
         const a0 = vert(A, ri, side, region), a1 = vert(A, ri + 1, side, region);
@@ -321,9 +321,47 @@ export function buildBody(archName, level = 'hi') {
       }
     }
   }
+  if (a.spoiler) addSpoiler(a, reg, lay, G[0], level);
   const geo = finalize(G);
   geo.userData = { level, archetype: archName, triangles: geo.index.count / 3, wsHalfW, wsH: H };
   const res = { geometry: geo, layout: lay, wsHalfW, wsH: H };
   cache.set(ck, res);
   return res;
+}
+
+// Rear deck spoiler blade (part of the paint group; its back face maps to the spoiler artwork strip of the rear region).
+function addSpoiler(a, reg, lay, G, level) {
+  const sp = a.spoiler;
+  const zs = a.zR + a.capR.rz + 0.012;
+  let ring = reg[0]; for (const r of reg) if (Math.abs(r.z - zs) < Math.abs(ring.z - zs)) ring = r;
+  const D = P.D * DENSE, C = (NP - 1) * DENSE;
+  const yAt = (x) => { // deck height at |x| from the dense ring (rows D..C)
+    x = Math.abs(x);
+    for (let i = D; i < C; i++) { const x0 = ring.xy[2 * i], x1 = ring.xy[2 * i + 2]; if ((x0 - x) * (x1 - x) <= 0 && x0 !== x1) { const t = (x - x0) / (x1 - x0); return ring.xy[2 * i + 1] + (ring.xy[2 * i + 3] - ring.xy[2 * i + 1]) * t; } }
+    return ring.xy[2 * C + 1];
+  };
+  const X = ring.xy[2 * D] - sp.inset;
+  const n = level === 'lo' ? 3 : level === 'mid' ? 6 : 12;
+  const ca = Math.cos(sp.ang), sa = Math.sin(sp.ang), th = 0.007;
+  const up = [0, sa, -ca], nr = [0, ca, sa];
+  const pt = (x, t, side) => { const yb = yAt(x) - 0.006; const o = side * th / 2; return [x + 0, yb + up[1] * sp.h * t + nr[1] * o, ring.z + up[2] * sp.h * t + nr[2] * o]; };
+  const uvB = (x, t) => [lay.endX(x, 'rear'), 1 - lay.endY(1.02 + 0.17 * t)];
+  const uvF = (x, t) => [lay.endX(x, 'rear'), 1 - lay.endY(1.215 + 0.03 * t)];
+  const push = (p, u) => { G.pos.push(p[0], p[1], p[2]); G.uv.push(u[0], u[1]); };
+  const quad = (a_, b_, c_, d_, ua, ub, uc, ud) => { push(a_, ua); push(b_, ub); push(c_, uc); push(a_, ua); push(c_, uc); push(d_, ud); };
+  for (let i = 0; i < n; i++) {
+    const x0 = -X + (2 * X * i) / n, x1 = -X + (2 * X * (i + 1)) / n;
+    // front face (normal ~ +nr): order so that the winding faces forward/up
+    quad(pt(x0, 0, 1), pt(x1, 0, 1), pt(x1, 1, 1), pt(x0, 1, 1), uvF(x0, 0), uvF(x1, 0), uvF(x1, 1), uvF(x0, 1));
+    // back face
+    quad(pt(x1, 0, -1), pt(x0, 0, -1), pt(x0, 1, -1), pt(x1, 1, -1), uvB(x1, 0), uvB(x0, 0), uvB(x0, 1), uvB(x1, 1));
+    // top edge
+    quad(pt(x0, 1, 1), pt(x1, 1, 1), pt(x1, 1, -1), pt(x0, 1, -1), uvF(x0, 1), uvF(x1, 1), uvF(x1, 1), uvF(x0, 1));
+  }
+  for (const sx of [-1, 1]) {
+    const x = sx * X;
+    const q = [pt(x, 0, 1), pt(x, 1, 1), pt(x, 1, -1), pt(x, 0, -1)];
+    const u = uvF(x, 0.5);
+    if (sx > 0) quad(q[0], q[3], q[2], q[1], u, u, u, u); else quad(q[0], q[1], q[2], q[3], u, u, u, u);
+  }
 }

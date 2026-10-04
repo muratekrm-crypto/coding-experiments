@@ -18,7 +18,7 @@ export class Driver {
     this.diff = typeof difficulty === 'number' ? difficulty : (DIFFICULTY[difficulty] ?? 0.965);
     this.rng = mulberry32(seed * 7919 + (racer.number || 1));
     const sk = this.ai.skill;
-    this.paceScale = this.diff * (0.955 + 0.05 * sk) * (0.995 + 0.01 * this.rng());
+    this.paceScale = this.diff * (0.972 + 0.028 * sk) * (0.997 + 0.006 * this.rng());
     this.profile = buildSpeedProfile(line, est, { margin: 0.93 + 0.05 * sk, accelUse: 0.9 + 0.06 * sk, brakeUse: 0.7 + 0.12 * sk });
     this.length = length;
     // lane preference (negative = towards the outside wall, positive = towards the infield) relative to the fast line
@@ -34,6 +34,9 @@ export class Driver {
     this.pit = null;                  // set by the race manager when this driver is in pit mode
     this.stuck = 0;
     this.lastS = null;
+    this._slowT = null; this._slowV0 = 0;
+    this.accBrake = 0;
+    this.followBase = 5 + 3 * (1 - this.ai.skill) + this.rng() * 2;        // careful drivers leave more room
     this.targetSpeed = 0;
     this.debug = {};
   }
@@ -50,20 +53,24 @@ export class Driver {
     const rnd = this.rng;
 
     // ---------------------------------------------------------------- traffic scan
+    // ahead/behind = cars in our lane band, clear of us longitudinally; leftCar/rightCar = cars alongside; blocked = lateral intervals we must not enter
+    const len = this.length;
     let ahead = null, aheadGap = 1e9, behind = null, behindGap = 1e9;
     let leftSep = 1e9, rightSep = 1e9, leftCar = null, rightCar = null;
-    const others = ctx.others;
+    const blocked = this._blocked || (this._blocked = []); blocked.length = 0;
+    const others = ctx.others; this._ctxOthers = others;
     for (let i = 0; i < others.length; i++) {
       const o = others[i]; if (o.vehicle === v || o.out) continue;
       const ds = track.deltaS(s, o.vehicle.s);
       const dn = o.vehicle.n - n;
       const adn = Math.abs(dn);
-      if (ds > 0 && ds < 90 && adn < 3.3) { const g = ds - this.length; if (g < aheadGap) { aheadGap = g; ahead = o; } }
-      else if (ds <= 0 && ds > -45 && adn < 3.3) { const g = -ds - this.length; if (g < behindGap) { behindGap = g; behind = o; } }
-      if (Math.abs(ds) < 7.0 && adn < 5.2) {
+      if (ds > 2.5 && ds < 90 && adn < 2.7) { const g = Math.max(0, ds - len); if (g < aheadGap) { aheadGap = g; ahead = o; } }
+      else if (ds < -2.5 && ds > -45 && adn < 2.7) { const g = Math.max(0, -ds - len); if (g < behindGap) { behindGap = g; behind = o; } }
+      if (Math.abs(ds) < len + 2.0 && adn < 5.2) {
         if (dn > 0 && adn < leftSep) { leftSep = adn; leftCar = o; }
         else if (dn < 0 && adn < rightSep) { rightSep = adn; rightCar = o; }
       }
+      if (Math.abs(ds) < len + 5.0) blocked.push(o.vehicle.n + (o.nDot || 0) * 0.45);       // someone is (nearly) level with us at this lateral position
     }
 
     // ---------------------------------------------------------------- lateral target
@@ -90,12 +97,24 @@ export class Driver {
       if (this.mistake > 0) { this.mistake -= dt; nT = clamp(nT + this.mistakeSide * 2.2, nLo, nHi); }
       else if (rnd() < (1 - this.ai.consistency) * 0.06 * dt * (ahead && aheadGap < 15 ? 2 : 1)) { this.mistake = 1.2; this.mistakeSide = rnd() < 0.5 ? -1 : 1; }
     }
-    // never steer into a car alongside
-    if (leftCar && leftSep < 3.6 && nT > n) nT = Math.min(nT, n - (3.6 - leftSep) * 0.6);
-    if (rightCar && rightSep < 3.6 && nT < n) nT = Math.max(nT, n + (3.6 - rightSep) * 0.6);
+    // keep clear of cars level with us: pick the nearest free lateral position to the desired one
+    this.blockedNow = false;
+    if (blocked.length) {
+      const W = 3.0;                                                // half-width of the space another car occupies (car + margin)
+      const free = (x) => { for (let k = 0; k < blocked.length; k++) if (Math.abs(x - blocked[k]) < W) return false; return x >= nLo - 0.5 && x <= nHi + 0.5; };
+      if (!free(nT)) {
+        let best = null, bd = 1e9;
+        for (let k = 0; k < blocked.length; k++) for (const sg of [-1, 1]) {
+          const c = blocked[k] + sg * (W + 0.05);
+          if (free(c)) { const d = Math.abs(c - nT); if (d < bd) { bd = d; best = c; } }
+        }
+        if (best === null) { this.blockedNow = true; best = n; }      // boxed in: hold position and slow down
+        nT = best;
+      }
+    }
 
     if (this.nSmooth === null) this.nSmooth = n;
-    const rate = (racing ? 3.2 : 2.2) * dt;
+    const rate = (racing ? (this.state === 'passing' ? 2.0 : 1.5) : 2.0) * dt;
     this.nSmooth += clamp(nT - this.nSmooth, -rate, rate);
 
     // ---------------------------------------------------------------- steering (pure pursuit on the planned path + understeer comp.)
@@ -119,30 +138,42 @@ export class Driver {
     const eh = alpha;
 
     // ---------------------------------------------------------------- speed target
+    this.accBrake = 0;
     let vProf = this.profile.at(s + speed * 0.12 + 3) * this.paceScale;
     if (inPit) {
       vProf = Math.min(vProf, this.pit.targetSpeed(s, v));
       if (ahead && aheadGap < 30) vProf = Math.min(vProf, ahead.vehicle.speed + clamp((aheadGap - 5) * 0.5, -6, 4));
     } else if (ctx.mode === 'pace' || ctx.mode === 'yellow' || ctx.mode === 'grid') {
       let vp = ctx.paceSpeed || 30;
+      // slow down progressively (everyone lifts together) instead of standing on the brakes
+      if (this._slowT === null) { this._slowT = 0; this._slowV0 = speed; }
+      this._slowT += dt;
+      vp = Math.max(vp, this._slowV0 - 5.5 * this._slowT);
       // keep spacing to the car ahead in the same lane (rank-2 car) – approximated with the nearest ahead in our lateral band
-      if (ahead) vp = Math.min(vp * 1.12, ahead.vehicle.speed + clamp((aheadGap - 14) * 0.45, -8, 6));
+      if (ahead) {
+        const closing = speed - ahead.vehicle.speed;
+        const aCmd = 0.2 * (aheadGap - (8 + 0.12 * speed)) - 1.0 * closing;
+        vp = Math.min(vp * 1.15, speed + aCmd * 0.8);
+        if (aCmd < -1.5) this.accBrake = clamp((-aCmd - 1.0) / 10, 0, 1);
+      }
       vProf = Math.min(vProf, Math.max(0, vp));
     } else if (racing && ahead) {
+      // adaptive cruise control: hold a speed-proportional gap, react to closing speed (predictive braking)
       const rel = ahead.vehicle.speed;
-      const gMin = 2.2;
-      const vMax = rel + clamp((aheadGap - gMin) * 0.7, -5, 16);
-      if (this.state !== 'passing' || aheadGap < 7) vProf = Math.min(vProf, vMax);
-      else vProf = Math.min(vProf, rel + 14);
-      // emergency braking if time-to-collision is short and we are on the same line
       const closing = speed - rel;
-      if (closing > 1 && aheadGap / closing < 0.9 && Math.abs(ahead.vehicle.n - n) < 2.4) vProf = Math.min(vProf, rel - 3);
+      const gDes = this.followBase + 0.24 * speed;                    // ~17 m at 70 m/s
+      let aCmd = 0.17 * (aheadGap - gDes) - 0.95 * closing;
+      if (closing > 0.5) aCmd = Math.min(aCmd, -(closing * closing) / (2 * Math.max(aheadGap - 1.5, 0.6)));   // brake-to-match distance
+      if (this.state === 'passing' && aheadGap > 6) aCmd = Math.max(aCmd, 0.5);                                // committed to a pass: don't back off
+      if (aCmd < 0.6) { vProf = Math.min(vProf, speed + aCmd * 0.7); this.accBrake = clamp((-aCmd - 1.2) / Math.max(6, (this.est.brakeAt ? this.est.brakeAt(speed) : 12)), 0, 1); }
     }
+    if (this.blockedNow && racing) vProf = Math.min(vProf, speed - 0.8);
     // damage / tyre wear / dirty-air handling: lift if the car is sliding
     const slipMag = Math.abs(slipA);
-    if (slipMag > 0.14) vProf = Math.min(vProf, speed - (slipMag - 0.14) * 60);
+    this.sliding = slipMag > 0.10;     // sliding: lift off and steer into it; never stand on the brakes at speed
     this.targetSpeed = vProf;
 
+    if (!(this.pit && this.pit.active) && !(ctx.mode === 'pace' || ctx.mode === 'yellow' || ctx.mode === 'grid')) this._slowT = null;
     // ---------------------------------------------------------------- longitudinal PI
     const err = vProf - speed;
     this.thrI = clamp(this.thrI + err * dt * 0.06, -0.2, 0.7);
@@ -154,9 +185,14 @@ export class Driver {
       thr = 0; this.thrI *= 0.97;
       brk = clamp((-err - 0.3) * 0.11, 0, 1);
     }
+    if (this.accBrake > brk) { brk = this.accBrake; thr = 0; }
+    if (this.sliding) { thr = 0; brk = Math.min(brk, 0.12); }
+    { const emergency = brk > 0.85; const maxRise = (emergency ? 20 : 5) * dt; this._brk = this._brk ?? 0; this._brk = brk > this._brk ? Math.min(brk, this._brk + maxRise) : brk; brk = this._brk; if (brk > 0.02) thr = 0; }
     if (ctx.mode === 'finished') { thr = 0; brk = 0.12; }
     if (speed < 2 && ctx.mode === 'grid') { thr = 0; brk = 1; }
     if (inPit && this.pit.phase === 'service') { thr = 0; brk = 1; }
+    if (!(thr === thr)) thr = 0; if (!(brk === brk)) brk = 0;      // never feed NaN into the physics
+    if (!(inp.steer === inp.steer)) { inp.steer = 0; this.steerCmd = 0; }
     inp.throttle = thr; inp.brake = brk; inp.handbrake = 0; inp.shiftUp = false; inp.shiftDown = false;
 
     // stuck detection (wrecked AI) – reported to the race manager
@@ -193,12 +229,12 @@ export class Driver {
       }
       return;
     }
-    // consider starting a pass
-    if (ahead && aheadGap < 22 && aheadGap > 0.5) {
+    // consider starting a pass (not in the first moments after a green flag: the field is still sorting itself out)
+    if (ahead && aheadGap < 26 && aheadGap > 0.5 && ctx.sinceGreen > 14) {
       const aSpeed = ahead.vehicle.speed;
       const myPace = Math.min(this.profile.at(v.s + 20) * this.paceScale, speed + 6);
       const pace = myPace * (1 + 0.07 * Math.min(1, v.drafting || 0));
-      if (pace > aSpeed + 0.4 && speed > aSpeed - 2.5) {
+      if (pace > aSpeed + 1.1 + 1.2 * (1 - this.ai.aggression) && speed > aSpeed - 2.5) {
         const canL = this._sideFree(ahead, +1, leftCar, leftSep, rightCar, rightSep, nHiBound, nLoBound);
         const canR = this._sideFree(ahead, -1, leftCar, leftSep, rightCar, rightSep, nHiBound, nLoBound);
         if (canL || canR) {
@@ -223,11 +259,19 @@ export class Driver {
   }
 
   _sideFree(ahead, side, leftCar, leftSep, rightCar, rightSep, nHi, nLo) {
+    const v = this.v, track = this.track;
     const nTarget = ahead.vehicle.n + side * 3.7;
     if (nTarget > nHi + 0.6 || nTarget < nLo - 0.6) return false;
-    // is there someone already alongside on that side?
-    if (side > 0 && leftCar && leftSep < 4.5) return false;
-    if (side < 0 && rightCar && rightSep < 4.5) return false;
+    // the whole corridor we will sweep through (from our position to the target lane) must be clear from ~12 m behind to ~16 m ahead
+    const lo = Math.min(v.n, nTarget) - 2.9, hi = Math.max(v.n, nTarget) + 2.9;
+    const others = this._ctxOthers;
+    if (others) for (let i = 0; i < others.length; i++) {
+      const o = others[i]; if (o.vehicle === v || o === ahead || o.out) continue;
+      const ds = track.deltaS(v.s, o.vehicle.s);
+      if (ds < -(this.length + 9) || ds > this.length + 14) continue;
+      const on = o.vehicle.n + (o.nDot || 0) * 0.8;
+      if (on > lo && on < hi) return false;
+    }
     return true;
   }
 }

@@ -5,7 +5,7 @@
 //                   each with its own propagation-delay line (physical Doppler), ITD/ILD panning and air-absorption low-pass.
 //                   Fallback without AudioWorklet: oscillator voices (src/audio/fallbackVoice.js).
 //   buses         : player EQ / cars EQ (camera-mode filtering) -> engine gain ; ambience (wind, road, crowd) ; sfx
-//   master        : gain -> compressor -> limiter -> soft clipper (never exceeds ~ -1 dBFS)
+//   master        : gain -> compressor (6:1, soft knee) -> soft clipper (output never exceeds ~ -0.8 dBFS)
 //
 // Everything public is wrapped so that it never throws and silently no-ops when WebAudio is missing.
 import { SURFACE } from '../track/Track.js';
@@ -163,18 +163,16 @@ export class GameAudio {
   // ------------------------------------------------------------------ graph
   _buildGraph() {
     const ctx = this.ctx, now = ctx.currentTime;
-    // ---- master chain: gain -> compressor -> limiter -> soft clip -> out
+    // ---- master chain: gain -> compressor -> soft clip -> out
     this.master = ctx.createGain(); this.master.gain.value = 0;
-    this.comp = ctx.createDynamicsCompressor();
-    this.comp.threshold.value = -16; this.comp.knee.value = 22; this.comp.ratio.value = 2.8; this.comp.attack.value = 0.005; this.comp.release.value = 0.22;
-    this.limiter = ctx.createDynamicsCompressor();
-    this.limiter.threshold.value = -5; this.limiter.knee.value = 1; this.limiter.ratio.value = 20; this.limiter.attack.value = 0.001; this.limiter.release.value = 0.08;
+    this.comp = ctx.createDynamicsCompressor();       // soft-knee glue compressor with limiter-like ratio
+    this.comp.threshold.value = -15; this.comp.knee.value = 18; this.comp.ratio.value = 6; this.comp.attack.value = 0.003; this.comp.release.value = 0.2;
     this.preClip = ctx.createGain(); this.preClip.gain.value = 0.62;
     this.clip = ctx.createWaveShaper();
     const N = 2048, curve = new Float32Array(N), top = 0.97;
     for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1; curve[i] = top * Math.tanh(u / 0.62 / top); }
-    this.clip.curve = curve; try { this.clip.oversample = '2x'; } catch (e) { /* */ }
-    this.master.connect(this.comp); this.comp.connect(this.limiter); this.limiter.connect(this.preClip); this.preClip.connect(this.clip); this.clip.connect(ctx.destination);
+    this.clip.curve = curve;      // soft clipper: |y| <= ~0.91 whatever comes in (the compressor above makes it a rarely-used safety net)
+    this.master.connect(this.comp); this.comp.connect(this.preClip); this.preClip.connect(this.clip); this.clip.connect(ctx.destination);
 
     // ---- buses
     this.engineGain = ctx.createGain(); this.ambGain = ctx.createGain(); this.sfxGain = ctx.createGain();
@@ -197,14 +195,15 @@ export class GameAudio {
     // wind
     this.windBP = ctx.createBiquadFilter(); this.windBP.type = 'bandpass'; this.windBP.frequency.value = 500; this.windBP.Q.value = 0.55;
     this.windGain = ctx.createGain(); this.windGain.gain.value = 0;
-    loopSrc(pink, 1).connect(this.windBP); this.windBP.connect(this.windGain); this.windGain.connect(this.ambGain);
+    this.windMod = ctx.createGain(); this.windMod.gain.value = 1;      // turbulence flutter (multiplies, so zero wind stays silent)
+    loopSrc(pink, 1).connect(this.windBP); this.windBP.connect(this.windMod); this.windMod.connect(this.windGain); this.windGain.connect(this.ambGain);
     this.hissHP = ctx.createBiquadFilter(); this.hissHP.type = 'highpass'; this.hissHP.frequency.value = 2600;
     this.hissGain = ctx.createGain(); this.hissGain.gain.value = 0;
     loopSrc(pink, 0.93).connect(this.hissHP); this.hissHP.connect(this.hissGain); this.hissGain.connect(this.ambGain);
     try {   // turbulence: slow random-ish gain flutter
       for (const [f, d] of [[0.83, 0.18], [2.7, 0.10]]) {
         const lfo = ctx.createOscillator(); lfo.frequency.value = f; const dg = ctx.createGain(); dg.gain.value = d;
-        lfo.connect(dg); dg.connect(this.windGain.gain); lfo.start();
+        lfo.connect(dg); dg.connect(this.windMod.gain); lfo.start();
       }
     } catch (e) { /* */ }
     // road / aero rumble + tyre roar
@@ -261,7 +260,7 @@ export class GameAudio {
     const t = this.ctx.currentTime, tc = immediate ? 0.001 : 0.03, v = this.volumes;
     const set = (p, x) => { try { p.setTargetAtTime(x, t, tc); } catch (e) { p.value = x; } };
     set(this.master.gain, this.muted ? 0 : v.master);
-    set(this.engineGain.gain, v.engine * 0.9); set(this.ambGain.gain, v.ambience); set(this.sfxGain.gain, v.sfx);
+    set(this.engineGain.gain, v.engine * 0.5); set(this.ambGain.gain, v.ambience); set(this.sfxGain.gain, v.sfx);
   }
 
   // ------------------------------------------------------------------ public API
@@ -290,7 +289,7 @@ export class GameAudio {
       if (!c) {
         c = {
           id, rpm: 1000, throttle: 0, load: 0, speed: 0, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, isPlayer: false, skid: 0, surface: 0,
-          cyl: 8, idle: 1000, max: 9000, seed: hashString(id) | 0 || 1, detune: 0, t: this.time - 1, prevRpm: -1, drop: 0, blip: 0, gear: undefined,
+          cyl: 8, idle: 1000, max: 9000, seed: (hashString(id) >>> 8) || 1,       // 24-bit: AudioParams are float32 detune: 0, t: this.time - 1, prevRpm: -1, drop: 0, blip: 0, gear: undefined,
           voice: null, stamp: -1, dist: 0, score: 0, shiftN: 0,
         };
         this.cars.set(id, c); this.carList.push(c);
@@ -455,7 +454,7 @@ export class GameAudio {
     v.car = c; c.voice = v; v.state = 1; v.shiftSeen = c.shiftN;
     v.connect(c.isPlayer ? this.eqP.input : this.eqO.input);
     const P = this._PA;
-    P.seed = c.seed % 2147483647; P.maxRpm = c.max; P.idleRpm = c.idle; P.cyl = c.cyl;
+    P.seed = c.seed; P.maxRpm = c.max; P.idleRpm = c.idle; P.cyl = c.cyl;
     P.rpm = c.rpm; P.throttle = c.throttle; P.load = c.load; P.skid = 0; P.dirt = 0; P.speed = Math.abs(c.speed);
     P.gain = 0; P.delay = 0; P.drate = 0; P.pan = 0; P.front = 1; P.lp = 16000; P.active = 1; P.lod = 1;
     v.apply(P);
@@ -483,7 +482,7 @@ export class GameAudio {
     const swell = 1 + 0.16 * Math.sin(t * 0.21) + 0.10 * Math.sin(t * 0.53 + 1.3) + 0.06 * Math.sin(t * 1.3 + 4);
     A.cheer = Math.max(0, A.cheer - dt / 5);
     A.crowd = sm(A.crowd, z.gain * swell * (1 + 0.8 * A.cheer) * C.amb, 0.8);
-    if (this.crowdOn) this.crowdGain.gain.value = A.crowd * 0.55;
+    if (this.crowdOn) this.crowdGain.gain.value = A.crowd * 0.2;
     this.crowdLP.frequency.value = sm(this.crowdLP.frequency.value, z.lp, 0.6);
     // scrape layer: auto-release when not retriggered
     const S = this._scrape;

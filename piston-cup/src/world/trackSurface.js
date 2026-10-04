@@ -248,7 +248,7 @@ const TRACK_MAP = /* glsl */`
     patchEdge = patchM - boxMask( pl, lo + vec2( 0.006, 0.01 ), hi - vec2( 0.006, 0.01 ), paa );
   }
   asph *= mix( 1.0, 0.78 + 0.1 * ph * 10.0, patchM );
-  asph *= 1.0 - 0.5 * max( max( seamL, seamT ), patchEdge );
+  asph *= 1.0 - 0.28 * max( max( seamL * 0.7, seamT ), patchEdge );
   rough -= 0.08 * max( seamL, patchEdge );
   // ---------------- apron: older, lighter, less rubber
   vec3 apron = mix( a1, a2, 0.5 ) * ( 1.18 + 0.2 * nz.g ) * vec3( 1.0, 0.99, 0.97 );

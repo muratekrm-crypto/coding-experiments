@@ -62,7 +62,7 @@ export const cssBase = /* css */ `
   clip-path:polygon(0 0, calc(100% - 1.1em) 0, 100% 1.1em, 100% 100%, 1.1em 100%, 0 calc(100% - 1.1em));
 }
 .pc-ui .panel > .ph, .pc-ui .ph {
-  display:flex; align-items:center; gap:.7em; height:2.3em; padding:0 1.2em 0 1em; font-family:var(--f-disp); font-weight:900; font-style:italic; text-transform:uppercase; letter-spacing:.1em; font-size:.95em;
+  flex:none; display:flex; align-items:center; gap:.7em; height:2.3em; padding:0 1.2em 0 1em; font-family:var(--f-disp); font-weight:900; font-style:italic; text-transform:uppercase; letter-spacing:.1em; font-size:.95em;
   background:linear-gradient(90deg, var(--red) 0, var(--red2) 55%, rgba(152,9,29,0) 100%); position:relative;
 }
 .pc-ui .ph::after { content:''; position:absolute; left:0; right:0; bottom:0; height:.16em; background:linear-gradient(90deg, var(--yel), rgba(255,194,14,0) 85%); }

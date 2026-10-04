@@ -68,7 +68,7 @@ export class Hud {
   <div class="tw-rows"></div>
 </div></div>
 
-<div class="hud-tc"><div class="lp">
+<div class="hud-tc"><div class="hud-btns"><button type="button" class="hb-pause" aria-label="Pause">II</button><button type="button" class="hb-pit" aria-label="Request pit stop">PIT</button></div><div class="lp">
   <div class="lp-a"><span class="lp-k">Lap</span><b class="lp-n">1</b><span class="lp-of">/ 10</span></div>
   <div class="lp-b"><span class="lp-ck">Elapsed</span><b class="lp-clk">0:00</b></div>
   <i class="lp-strip"></i>
@@ -136,6 +136,8 @@ export class Hud {
     const q = (s) => el.querySelector(s);
     const R = this.r = {};
     R.tw = q('.tw'); R.twRows = q('.tw-rows'); R.twFlag = q('.tw-flag'); R.twLap = new Txt(q('.tw-lap'), '');
+    q('.hb-pause').addEventListener('click', () => this.ui.emit('pause'));
+    q('.hb-pit').addEventListener('click', () => this.ui.emit('pit-request'));
     R.lp = q('.lp'); R.lpN = new Txt(q('.lp-n'), '1'); R.lpOf = new Txt(q('.lp-of'), '/ 10'); R.lpClk = new Txt(q('.lp-clk'), '0:00'); R.lpK = new Txt(q('.lp-k'), 'Lap'); R.lpCk = q('.lp-ck');
     R.mm = q('.mm-svg'); R.tb = q('.tb');
     R.cur = new Txt(q('.tb-r.cur .v'), '-:--.---'); R.last = new Txt(q('.tb-r.last .v'), '-:--.---'); R.best = new Txt(q('.tb-r.best .v'), '-:--.---'); R.lastD = new Txt(q('.tb-r.last .d'), '');
@@ -179,6 +181,12 @@ export class Hud {
   }
 
   _gapRow(e) { return { e, nb: e.querySelector('.nb'), n: new Txt(e.querySelector('.gn'), ''), v: new Txt(e.querySelector('.gv'), ''), id: null, k: -9 }; }
+
+  /** swap the circuit (rebuilds the minimap polyline + pit lane) */
+  setTrack(track) {
+    this.track = track; this.r.mm.textContent = ''; this._buildMap();
+    this._c.nrows = -1;
+  }
 
   _buildMap() {
     const t = this.track, svg = this.r.mm;
@@ -253,13 +261,16 @@ export class Hud {
   layout(W, H, fs, compact) {
     this.compact = compact;
     const em = H / fs; // visible height in em
-    let rows = Math.floor((em - 23) / 1.78);
+    let rows = Math.floor((em - 17.5) / 1.78);
     rows = compact ? Math.min(rows, 8) : rows;
     this.maxRows = clamp(rows, 6, TOWER_MAX);
     this._c.nrows = -1; this._tTower = 0;
     if (this.last) this._tower(this.last, 1e9);
   }
-  reset() { this._c = { max: this._c.max, red: this._c.red }; this._tTower = this._tMap = this._tCur = 0; for (const r of this.r.rows) { r.id = null; r.pos = -1; r.st = -1; r.gk = -99999; r.el.hidden = true; } this.r.cdN.textContent = ''; }
+  reset() {
+    this.r.toasts.textContent = ''; this.r.radio.hidden = true; this.r.flag.hidden = true; this._flag = null; this.r.cd.hidden = true; this._cd = null;
+    clearTimeout(this._flagTimer); clearTimeout(this._radioTimer); clearTimeout(this._cdT);
+    this._c = { max: this._c.max, red: this._c.red }; this._tTower = this._tMap = this._tCur = 0; for (const r of this.r.rows) { r.id = null; r.pos = -1; r.st = -1; r.gk = -99999; r.el.hidden = true; } this.r.cdN.textContent = ''; }
 
   // ------------------------------------------------------------------ per-frame update
   update(state) {
@@ -267,9 +278,9 @@ export class Hud {
     this.last = state;
     const now = performance.now();
     const p = state.player, r = state.race;
+    if (state.standings && now - this._tTower > 100) { this._tTower = now; this._tower(state, now); }
     if (p) this._player(p, r, now);
     if (r) this._race(r, p);
-    if (state.standings && now - this._tTower > 100) { this._tTower = now; this._tower(state, now); }
     if (state.cars && now - this._tMap > 33) { this._tMap = now; this._map(state.cars); }
   }
 

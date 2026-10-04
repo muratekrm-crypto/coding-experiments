@@ -87,7 +87,8 @@ export function buildWalls(ctx) {
         const A = track.sample(sa), B = track.sample(sb);
         const ya = base(sa), yb = base(sb);
         const na = on + 0.012;
-        const ua = cell.u0 + ((cell.u1 - cell.u0) * i) / sub, ub = cell.u0 + ((cell.u1 - cell.u0) * (i + 1)) / sub;
+        // text must read left->right for a driver looking at the wall on his right: u decreases with s
+        const ua = cell.u1 - ((cell.u1 - cell.u0) * i) / sub, ub = cell.u1 - ((cell.u1 - cell.u0) * (i + 1)) / sub;
         const p = (c, y, yy) => [c.x + c.lx * na, y + yy, c.z + c.lz * na];
         const a0 = p(A, ya, y0), a1 = p(A, ya, y1), b0 = p(B, yb, y0), b1 = p(B, yb, y1);
         // face towards +n (track side)
@@ -111,8 +112,8 @@ export function buildWalls(ctx) {
   const topAt = (s) => base(s) + (inSafer(s) ? wallH + 0.12 : wallH);
   {
     const postGeo = merge([
-      new THREE.CylinderGeometry(0.065, 0.075, fenceH, 6, 1).translate(0, fenceH / 2, 0),
-      new THREE.CylinderGeometry(0.055, 0.055, over * 1.25, 6, 1).translate(0, over * 0.62, 0).rotateX(0).applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.85)).translate(0, fenceH - 0.05, 0),
+      new THREE.CylinderGeometry(0.065, 0.075, fenceH, 5, 1, true).translate(0, fenceH / 2, 0),
+      new THREE.CylinderGeometry(0.055, 0.055, over * 1.25, 4, 1, true).translate(0, over * 0.62, 0).rotateX(0).applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.85)).translate(0, fenceH - 0.05, 0),
     ].map((g) => { g.deleteAttribute('uv'); return g; }));
     // post local: +X = towards the track (left/infield). Rotation about Z by -0.85 tilts +Y towards +X.
     const spacing = 3.8;

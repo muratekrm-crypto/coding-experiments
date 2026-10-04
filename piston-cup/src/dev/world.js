@@ -68,7 +68,7 @@ const SHOTS = {
   'aerial-overview': { fov: 50, setup() { return [new THREE.Vector3(-820, 560, 980), new THREE.Vector3(40, 0, -40)]; } },
   'stands-close': { fov: 62, setup() { placeCar(70, -6, carColors[5]); return [tp(40, -8.5, 1.6), tp(95, -60, 26)]; } },
   'infield': { fov: 58, setup() { return [new THREE.Vector3(-120, 9, 140), new THREE.Vector3(120, 0, 60)]; } },
-  'skyline-horizon': { fov: 45, setup() { return [new THREE.Vector3(-560, 48, 260), new THREE.Vector3(-3000, 60, 650)]; } },
+  'skyline-horizon': { fov: 40, setup() { return [new THREE.Vector3(-775, 50, 40), new THREE.Vector3(-3700, 30, 660)]; } },
   'sunset-backlit': { fov: 60, time: 'sunset', setup() { placeCar(1580, -2, carColors[0]); placeCar(1610, 1.5, carColors[1]); return [tp(1570, -2, 1.3), tp(1700, -2.5, 1.6)]; } },
 };
 const presetNames = Object.keys(SHOTS);
@@ -106,6 +106,22 @@ function renderOnce() {
 }
 
 window.__shot = (name) => applyShot(name);
+// per-object triangle estimate for objects inside the camera frustum (instances x tris)
+window.__tris = () => {
+  const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const rows = [];
+  world.scene.traverseVisible((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry; if (!g) return;
+    const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+    const inst = o.isInstancedMesh ? o.count : 1;
+    if (o.frustumCulled) { if (!g.boundingSphere) g.computeBoundingSphere(); const sp = (o.isInstancedMesh && o.boundingSphere ? o.boundingSphere : g.boundingSphere).clone().applyMatrix4(o.matrixWorld); if (!fr.intersectsSphere(sp)) return; }
+    rows.push([o.name || o.type, Math.round(tris * inst), o.castShadow ? 'S' : '']);
+  });
+  rows.sort((a, b) => b[1] - a[1]);
+  const tot = rows.reduce((a, r) => a + r[1], 0);
+  return 'total ' + tot + ' | ' + rows.slice(0, 14).map((r) => r.join(':')).join(' ');
+};
 window.__world = () => world;
 window.__camera = camera;
 window.__render = renderOnce;

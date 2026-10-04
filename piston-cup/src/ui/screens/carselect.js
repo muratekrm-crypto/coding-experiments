@@ -201,6 +201,7 @@ export function createCarSelect(ui) {
     onBack: () => ui._back(),
     onTab: (d) => step(d),
     onSlash: () => { input.focus(); },
+    searchExit: () => { const r = visible.find((v) => v.id === ui.selectedId) || visible[0]; return r ? cards.get(r.id) : null; },
     onClearSearch: () => clearSearch(),
     onFocus: (el, o) => { if (!o.mouse && el._r && el._r.id !== ui.selectedId) ui.selectCar(el._r.id); },
     onKey: (e) => { // typing a letter/number jumps into search? keep it explicit ('/') to avoid clashing with WASD

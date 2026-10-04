@@ -4,13 +4,13 @@
 // (no bundler helpers may be referenced from inside it - keep it self-contained, no class fields, no imports).
 // The same source is evaluated in Node by tests/audio.test.mjs with a tiny AudioWorklet shim.
 //
-// Signal flow (per voice, mono until the spatialiser at the very end):
+// Signal flow (per voice, mono until the spatialiser at the very end). The whole synthesis core runs at sr/2 (24 kHz) and is
+// linearly up-sampled into the full-rate spatialiser - this halves the cost; the engine has no useful energy above ~10 kHz.
 //   crank phase (rpm/120 cycles/s) --> 8 cylinder windows (firing order, per-cylinder gain/timing = "burble")
 //     --> exhaust pulse table (soft hump <-> bright blowdown crossfaded by load), multiplicative combustion noise
-//     --> parallel bank of 8 two-pole resonators (header/collector/pipe modes, fixed in Hz => formant sweeps) + dry pulse
-//     + intake roar (band-passed noise, AM at firing rate) + valve tick (noise bursts) + gear/accessory whine
-//     --> soft saturation (load dependent) --> tone low-pass
-//   + tyre layer (squeal resonators, dirt rumble/gravel, road roar)
+//     --> dry pulse + parallel bank of 9 two-pole resonators (header/collector/pipe modes, fixed in Hz => formant sweeps)
+//     --> radiation tilt shelf + intake roar (band-passed noise, AM at firing rate) + valve tick + gear/accessory whine
+//     --> soft saturation (load dependent) --> tone low-pass --> pops (lift-off / limiter / shift) + tyre layer
 //   --> delay line (propagation delay => physical Doppler, driven by `delay` + `drate`) --> per-ear taps (ITD)
 //   --> per-ear 2x one-pole low-pass (air absorption / head shadow) --> equal-power pan --> out L/R
 export function engineWorkletMain() {
@@ -110,7 +110,7 @@ export function engineWorkletMain() {
       this.dcx = 0; this.dcy = 0; this.f1 = 0; this.f2 = 0; this.lpT = 0;
       this.iy1 = 0; this.iy2 = 0; this.rumb = 0; this.vy1 = 0; this.vy2 = 0;
       this.wx1 = 1; this.wy1 = 0; this.wx2 = 1; this.wy2 = 0;
-      this.popE = 0; this.popKick = 0;
+      this.popE = 0; this.pa1 = 0; this.pa2 = 0; this.pb1 = 0; this.pb2 = 0; this.xPrev = 0;
       this.thr = 0; this.ld = 0; this.skid = 0; this.dirt = 0;
       this.cutT = 0; this.limPh = 0; this.limCut = 0; this.limOn = 0;
       // tyres
@@ -121,7 +121,7 @@ export function engineWorkletMain() {
       this.l1 = 0; this.l2 = 0; this.r1l = 0; this.r2l = 0;
       this.fade = 0;
       // previous-block control values (for per-sample interpolation)
-      this.c_ampE = 0; this.c_intK = 0; this.c_drv = 1; this.c_wS = 1; this.c_wB = 0; this.c_gOut = 0;
+      this.c_ampE = 0; this.c_intK = 0; this.c_drv = 1; this.c_wS = 1; this.c_wB = 0;
       this.c_sq = 0; this.c_scr = 0; this.c_roar = 0; this.c_mech = 0; this.c_gain = 0;
       this.pSkip = 0; this.lump = 0.1; this.limNow = 0;
       this.firstBlock = true;
@@ -147,7 +147,8 @@ export function engineWorkletMain() {
     process(inputs, outputs, P) {
       const out = outputs[0];
       const L = out[0], R = out.length > 1 ? out[1] : out[0];
-      const n = L.length, sr = this.sr, bd = n / sr, inv = 1 / n;
+      const n = L.length, sr = this.sr, srC = sr * 0.5, bd = n / sr, nh = n >> 1, invC = 1 / nh, inv = 1 / n;
+      if (n < 2) return true;
 
       if (P.reset[0] !== this.lastReset) { this.init(P); this.lastReset = P.reset[0]; }
       const active = P.active[0] > 0.5;
@@ -174,12 +175,12 @@ export function engineWorkletMain() {
       const thr = this.thr, ld = this.ld, skid = this.skid, dirt = this.dirt;
       const rn = clamp((this.r2 - idleRpm) / (maxRpm - idleRpm), 0, 1.15);
 
-      // shift event (upshift ignition cut)
-      if (P.shift[0] !== this.lastShift) { this.lastShift = P.shift[0]; this.cutT = 0.075; this.popE += 0.25; }
+      // shift event (upshift ignition cut + mechanical pop)
+      if (P.shift[0] !== this.lastShift) { this.lastShift = P.shift[0]; this.cutT = 0.08; this.popE += 0.7; }
       let cutF = 1;
-      if (this.cutT > 0) { this.cutT -= bd; cutF = 0.22; }
+      if (this.cutT > 0) { this.cutT -= bd; cutF = 0.12; }
 
-      // rev limiter: ignition cut pattern ~13 Hz, pops on each cut
+      // rev limiter: ignition-cut pattern ~13 Hz, pops on each cut
       const limWant = rpmT >= maxRpm * 0.982 && thrT > 0.5;
       this.limOn += ((limWant ? 1 : 0) - this.limOn) * Math.min(1, bd / 0.03);
       let limCutNow = 0;
@@ -188,23 +189,24 @@ export function engineWorkletMain() {
         this.limPh += bd * 13;
         const fr = this.limPh - Math.floor(this.limPh);
         limCutNow = fr < 0.52 ? 1 : 0;
-        if (Math.floor(this.limPh) !== Math.floor(was)) this.popE += 0.55;
+        if (Math.floor(this.limPh) !== Math.floor(was)) this.popE += 1.0;
       }
       this.limNow = limCutNow;
       this.limCut += (limCutNow - this.limCut) * Math.min(1, bd / 0.012);
-      const rpmMod = 1 - 0.011 * this.limCut * this.limOn;
+      const limK = this.limCut * this.limOn;
+      const rpmMod = 1 - 0.011 * limK;
 
       // overrun / lift-off burble and pops
       const ov = (1 - thr) * clamp((this.r2 - 2400) / 3200, 0, 1);
       this.pSkip = 0.30 * ov * (0.5 + 0.5 * this.rough) + 0.035 * Math.pow(1 - clamp(rn, 0, 1), 3) * (1 - 0.5 * thr);
       this.lump = 0.04 + 0.26 * Math.pow(1 - clamp(rn, 0, 1), 2) + 0.10 * this.rough * (1 - ld);
-      if (ov > 0.05 && this.rnd2() < ov * ov * 38 * bd) { this.popE += 0.35 + 0.9 * this.rnd2(); this.popKick = 0.6 + this.rnd2(); }
+      if (ov > 0.05 && this.rnd2() < ov * ov * 9 * bd) this.popE += 0.9 + 1.3 * this.rnd2();
 
       // engine levels
       const lvl = 0.30 + 0.70 * Math.pow(Math.min(rn, 1.1), 0.75);
       const loadAmp = 0.17 + 0.83 * Math.pow(ld, 0.85);
-      const ampE1 = loadAmp * lvl * cutF * (1 - 0.8 * this.limCut * this.limOn);
-      const intK1 = (0.035 + 0.965 * Math.pow(thr, 0.9)) * (0.30 + 0.70 * rn) * 0.40 * (full ? 1 : 0.8);
+      const ampE1 = loadAmp * lvl * cutF * (1 - 0.88 * limK);
+      const intK1 = (0.035 + 0.965 * Math.pow(thr, 0.9)) * (0.30 + 0.70 * rn) * 0.40 * (full ? 1 : 0.8) * (1 - 0.7 * limK) * (cutF < 1 ? 0.4 : 1);
       const drv1 = 1 + 1.7 * ld * (0.45 + 0.55 * rn);
       const lm = clamp(0.10 + 0.90 * ld, 0, 1) * this.brightC;
       const wS1 = 1 - 0.55 * lm, wB1 = 2.0 * lm;
@@ -213,53 +215,73 @@ export function engineWorkletMain() {
       // exhaust mode coefficients (temperature rises with load -> modes shift up a few %)
       const tf = this.pitch * (1 + 0.035 * ld);
       const Y1 = this.Y1, Y2 = this.Y2, C1 = this.C1, C2 = this.C2, G = this.G;
-      const nm = full ? NM : 6;
-      for (let m = 0; m < nm; m++) {
-        const f = MODE_F[m] * tf, w0 = TWO_PI * f / sr, r = Math.exp(-PI * f / (MODE_Q[m] * sr));
+      for (let m = 0; m < NM; m++) {
+        const f = MODE_F[m] * tf, w0 = TWO_PI * f / srC, r = Math.exp(-PI * f / (MODE_Q[m] * srC));
         C1[m] = 2 * r * Math.cos(w0); C2[m] = -r * r;
         G[m] = MODE_G[m] * (1 - r) * Math.sqrt(1 + r * r - 2 * r * Math.cos(2 * w0));
       }
-      // intake band-pass (centre follows rpm), valve tick band-pass
+      const g0 = G[0], a0 = C1[0], b0 = C2[0];
+      const g1 = G[1], a1 = C1[1], b1 = C2[1];
+      const g2 = G[2], a2 = C1[2], b2 = C2[2];
+      const g3 = G[3], a3 = C1[3], b3 = C2[3];
+      const g4 = G[4], a4 = C1[4], b4 = C2[4];
+      const g5 = G[5], a5 = C1[5], b5 = C2[5];
+      const g6 = G[6], a6 = C1[6], b6 = C2[6];
+      const g7 = G[7], a7 = C1[7], b7 = C2[7];
+      const g8 = G[8], a8 = C1[8], b8 = C2[8];
+      let u0 = Y1[0], v0 = Y2[0];
+      let u1 = Y1[1], v1 = Y2[1];
+      let u2 = Y1[2], v2 = Y2[2];
+      let u3 = Y1[3], v3 = Y2[3];
+      let u4 = Y1[4], v4 = Y2[4];
+      let u5 = Y1[5], v5 = Y2[5];
+      let u6 = Y1[6], v6 = Y2[6];
+      let u7 = Y1[7], v7 = Y2[7];
+      let u8 = Y1[8], v8 = Y2[8];
+      // intake band-pass (centre follows rpm), valve tick band-pass, pop "bark" resonators
       const fi = (260 + 700 * clamp(rn, 0, 1.1)) * this.intakeF;
-      const wi = TWO_PI * fi / sr, ri = Math.exp(-PI * fi / (1.4 * sr));
+      const wi = TWO_PI * fi / srC, ri = Math.exp(-PI * fi / (1.4 * srC));
       const ci1 = 2 * ri * Math.cos(wi), ci2 = -ri * ri, gi = (1 - ri) * Math.sqrt(1 + ri * ri - 2 * ri * Math.cos(2 * wi)) * 2.2;
-      const wv = TWO_PI * 3800 / sr, rv = Math.exp(-PI * 3800 / (1.1 * sr));
+      const wv = TWO_PI * 3800 / srC, rv = Math.exp(-PI * 3800 / (1.1 * srC));
       const cv1 = 2 * rv * Math.cos(wv), cv2 = -rv * rv, gv = (1 - rv) * Math.sqrt(1 + rv * rv - 2 * rv * Math.cos(2 * wv)) * 1.8;
-      const vdec = Math.exp(-1 / (sr * 0.00055));
-      const krum = 1 - Math.exp(-TWO_PI * 140 / sr);
-      const popDec = Math.exp(-1 / (sr * (0.010 + 0.012 * this.rough)));
+      const vdec = Math.exp(-1 / (srC * 0.00055));
+      const krum = 1 - Math.exp(-TWO_PI * 140 / srC);
+      const popDec = Math.exp(-1 / (srC * (0.010 + 0.012 * this.rough)));
+      const wpa = TWO_PI * 420 / srC, rpa = Math.exp(-PI * 420 / (1.8 * srC)), cpa1 = 2 * rpa * Math.cos(wpa), cpa2 = -rpa * rpa, gpa = (1 - rpa) * 1.6;
+      const wpb = TWO_PI * 1350 / srC, rpb = Math.exp(-PI * 1350 / (1.4 * srC)), cpb1 = 2 * rpb * Math.cos(wpb), cpb2 = -rpb * rpb, gpb = (1 - rpb) * 1.6;
       // whine phasors
       const rps = this.r2 / 60;
-      const cw1 = Math.cos(TWO_PI * rps * this.whO1 / sr), sw1 = Math.sin(TWO_PI * rps * this.whO1 / sr);
-      const cw2 = Math.cos(TWO_PI * rps * this.whO2 / sr), sw2 = Math.sin(TWO_PI * rps * this.whO2 / sr);
+      const cw1 = Math.cos(TWO_PI * rps * this.whO1 / srC), sw1 = Math.sin(TWO_PI * rps * this.whO1 / srC);
+      const cw2 = Math.cos(TWO_PI * rps * this.whO2 / srC), sw2 = Math.sin(TWO_PI * rps * this.whO2 / srC);
       const whK = full ? 0.016 * clamp(rn * 1.4 - 0.1, 0, 1) * (0.3 + 0.7 * ld) : 0;
       // output tone low-pass: brighter at WOT
       const fcT = 2600 + 6800 * clamp(0.2 + 0.8 * ld, 0, 1);
-      const kf = 1 - Math.exp(-TWO_PI * fcT / sr);
-      const ks = 1 - Math.exp(-1 / (sr * 0.012));    // rpm smoothing (2 poles, ~12 ms each)
-      const phInc = 1 / (120 * sr);
-      const kT = 1 - Math.exp(-TWO_PI * 800 / sr), tilt = 1.2 + 1.3 * ld;
+      const kf = 1 - Math.exp(-TWO_PI * fcT / srC);
+      const ks = 1 - Math.exp(-1 / (srC * 0.012));    // rpm smoothing (2 poles, ~12 ms each)
+      const phInc = 1 / (120 * srC);
+      const kT = 1 - Math.exp(-TWO_PI * 800 / srC), tilt = 1.2 + 1.3 * ld;
 
       // ---------------------------------------------------------------- tyre layer constants
       this.fsw += (this.rnd2() - 0.5) * 0.10 - this.fsw * 0.04;
       const sqF = (600 + 5.5 * spd + 260 * skid) * (1 + 0.07 * this.fsw);
       const sq1 = this.sq1, sq2 = this.sq2;
-      const rq1 = Math.exp(-PI * sqF / (34 * sr)), cq11 = 2 * rq1 * Math.cos(TWO_PI * sqF / sr), cq12 = -rq1 * rq1;
-      const gq1 = (1 - rq1) * Math.sqrt(1 + rq1 * rq1 - 2 * rq1 * Math.cos(2 * TWO_PI * sqF / sr)) * 1.0;
+      const rq1 = Math.exp(-PI * sqF / (34 * srC)), cq11 = 2 * rq1 * Math.cos(TWO_PI * sqF / srC), cq12 = -rq1 * rq1;
+      const gq1 = (1 - rq1) * Math.sqrt(1 + rq1 * rq1 - 2 * rq1 * Math.cos(2 * TWO_PI * sqF / srC));
       const sF2 = sqF * 1.507;
-      const rq2 = Math.exp(-PI * sF2 / (22 * sr)), cq21 = 2 * rq2 * Math.cos(TWO_PI * sF2 / sr), cq22 = -rq2 * rq2;
-      const gq2 = (1 - rq2) * Math.sqrt(1 + rq2 * rq2 - 2 * rq2 * Math.cos(2 * TWO_PI * sF2 / sr)) * 0.8;
-      const fsc = 1900 + 40 * spd; const rsc = Math.exp(-PI * fsc / (0.9 * sr));
-      const csc1 = 2 * rsc * Math.cos(TWO_PI * fsc / sr), csc2 = -rsc * rsc, gsc = (1 - rsc) * 1.6;
-      const sqL1 = full ? Math.pow(skid, 1.35) * (1 - dirt) * 0.42 : 0;
-      const scr1 = full ? (skid * 0.10 * (1 - dirt) + dirt * Math.min(1, spd / 40) * 0.11 * (0.5 + 0.5 * skid)) : 0;
+      const rq2 = Math.exp(-PI * sF2 / (22 * srC)), cq21 = 2 * rq2 * Math.cos(TWO_PI * sF2 / srC), cq22 = -rq2 * rq2;
+      const gq2 = (1 - rq2) * Math.sqrt(1 + rq2 * rq2 - 2 * rq2 * Math.cos(2 * TWO_PI * sF2 / srC)) * 0.8;
+      const fsc = 1900 + 40 * spd; const rsc = Math.exp(-PI * fsc / (0.9 * srC));
+      const csc1 = 2 * rsc * Math.cos(TWO_PI * fsc / srC), csc2 = -rsc * rsc, gsc = (1 - rsc) * 1.6;
+      const sqL1 = full ? Math.pow(skid, 1.35) * (1 - dirt) * 1.0 : 0;
+      const scr1 = full ? (skid * 0.16 * (1 - dirt) + dirt * Math.min(1, spd / 40) * 0.10 * (0.5 + 0.5 * skid)) : 0;
+      const dirtK = full ? dirt * Math.min(1, spd / 40) * (0.6 + 0.4 * skid) : 0;      // low rumble of grass / sand
       const roar1 = full ? Math.pow(Math.min(spd, 120) / 90, 1.4) * 0.05 * (1 - 0.4 * dirt) : 0;
-      const krr = 1 - Math.exp(-TWO_PI * (180 + 5 * spd) / sr);
-      const krg = 1 - Math.exp(-TWO_PI * 700 / sr);
-      const gravP = dirt * Math.min(1, spd / 30) * 2200 / sr;
-      const tyreOn = (sqL1 > 0.002) || (scr1 > 0.002) || (roar1 > 0.002) || this.c_sq > 0.002 || this.c_scr > 0.002 || this.c_roar > 0.002;
+      const krr = 1 - Math.exp(-TWO_PI * (180 + 5 * spd) / srC);
+      const krg = 1 - Math.exp(-TWO_PI * 700 / srC);
+      const gravP = dirt * Math.min(1, spd / 30) * 2200 / srC;
+      const tyreOn = (dirtK > 0.002) || (sqL1 > 0.002) || (scr1 > 0.002) || (roar1 > 0.002) || this.c_sq > 0.002 || this.c_scr > 0.002 || this.c_roar > 0.002;
 
-      // ---------------------------------------------------------------- spatial constants
+      // ---------------------------------------------------------------- spatial constants (full rate)
       const delayT = clamp(fin(P.delay[0], 0), 0, 1.3), drateT = clamp(fin(P.drate[0], 0), -2, 2);
       this.drateS += (drateT - this.drateS) * (1 - Math.exp(-bd / 0.012));
       const drate = this.drateS;
@@ -285,40 +307,39 @@ export function engineWorkletMain() {
       const fadeA0 = Math.sin(fade0 * PI * 0.5), fadeA1 = Math.sin(fade1 * PI * 0.5);
 
       // ---------------------------------------------------------------- per-sample interpolation setup
-      let ampE = this.firstBlock ? ampE1 : this.c_ampE, dAmpE = (ampE1 - ampE) * inv;
-      let intK = this.firstBlock ? intK1 : this.c_intK, dIntK = (intK1 - intK) * inv;
-      let drv = this.firstBlock ? drv1 : this.c_drv, dDrv = (drv1 - drv) * inv;
-      let wS = this.firstBlock ? wS1 : this.c_wS, dwS = (wS1 - wS) * inv;
-      let wB = this.firstBlock ? wB1 : this.c_wB, dwB = (wB1 - wB) * inv;
-      let mechK = this.firstBlock ? mech1 : this.c_mech, dMech = (mech1 - mechK) * inv;
-      let sqL = this.c_sq, dSq = (sqL1 - sqL) * inv;
-      let scrL = this.c_scr, dScr = (scr1 - scrL) * inv;
-      let roarL = this.c_roar, dRoar = (roar1 - roarL) * inv;
-      let gOut = gain0 * fadeA0, dG = (gain1 * fadeA1 - gOut) * inv;
+      const fb = this.firstBlock;
+      let ampE = fb ? ampE1 : this.c_ampE, dAmpE = (ampE1 - ampE) * invC;
+      let intK = fb ? intK1 : this.c_intK, dIntK = (intK1 - intK) * invC;
+      let drv = fb ? drv1 : this.c_drv, dDrv = (drv1 - drv) * invC;
+      let wS = fb ? wS1 : this.c_wS, dwS = (wS1 - wS) * invC;
+      let wB = fb ? wB1 : this.c_wB, dwB = (wB1 - wB) * invC;
+      let mechK = fb ? mech1 : this.c_mech, dMech = (mech1 - mechK) * invC;
+      let sqL = this.c_sq, dSq = (sqL1 - sqL) * invC;
+      let scrL = this.c_scr, dScr = (scr1 - scrL) * invC;
+      let roarL = this.c_roar, dRoar = (roar1 - roarL) * invC;
+      let gOut = gain0 * fadeA0; const dG = (gain1 * fadeA1 - gOut) * inv;
       this.firstBlock = false;
 
       let r1 = this.r1, r2 = this.r2, ph = this.ph, lastC = this.lastC, curAmp = this.curAmp, curJit = this.curJit, venv = this.venv;
       let rs = this.rs, dcx = this.dcx, dcy = this.dcy, f1 = this.f1, f2 = this.f2, lpT = this.lpT;
       let iy1 = this.iy1, iy2 = this.iy2, rumb = this.rumb, vy1 = this.vy1, vy2 = this.vy2;
       let wx1 = this.wx1, wy1 = this.wy1, wx2 = this.wx2, wy2 = this.wy2;
-      let popE = this.popE, popKick = this.popKick;
+      let popE = this.popE, pa1 = this.pa1, pa2 = this.pa2, pb1 = this.pb1, pb2 = this.pb2;
       let sa1 = sq1[0], sa2 = sq1[1], sb1 = sq2[0], sb2 = sq2[1];
-      let sc1 = this.sc1, sc2 = this.sc2, ro1 = this.ro1, ro2 = this.ro2, gr1 = this.gr1, gr2 = this.gr2, tr1 = this.tr1, sqAM = this.sqAM;
-      let l1 = this.l1, l2 = this.l2, q1 = this.r1l, q2 = this.r2l;
+      let sc1 = this.sc1, sc2 = this.sc2, ro1 = this.ro1, ro2 = this.ro2, gr1 = this.gr1, gr2 = this.gr2, sqAM = this.sqAM;
+      let l1 = this.l1, l2 = this.l2, q1 = this.r1l, q2 = this.r2l, xPrev = this.xPrev;
       const dl = this.dl, kap = this.kap;
       let wp = this.wp;
       const wetW = 0.5, dryW = 1.0;
-      const invDrvMk = 1;
 
-      for (let i = 0; i < n; i++) {
-        // ---- crank phase
+      for (let i = 0; i < n; i += 2) {
+        // =============== synthesis core, runs at sr/2 ===============
         r1 += (rpmT - r1) * ks; r2 += (r1 - r2) * ks;
         ph += r2 * rpmMod * phInc; if (ph >= 1) ph -= 1;
         const cf = ph * nCyl; let c = cf | 0; if (c >= nCyl) c = nCyl - 1;
         const u = cf - c;
         if (c !== lastC) { lastC = c; curAmp = this.fire(c); curJit = this.cylJ[c]; venv = 1; }
 
-        // ---- noise
         rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5;
         const w = rs * 4.656612875245797e-10;
 
@@ -333,23 +354,28 @@ export function engineWorkletMain() {
         }
         const p = curAmp * pe;
         const pd = p - dcx + 0.997 * dcy; dcx = p; dcy = pd;
+        const e = p * (1 + kap * w);
 
-        // ---- excitation (combustion noise rides the pulse) + pops
-        let e = p * (1 + kap * w);
-        if (popE > 1e-4) { e += popE * w * 1.4 + popKick; popKick = 0; popE *= popDec; }
-
-        // ---- exhaust modes
-        let wet = 0;
-        for (let m = 0; m < nm; m++) {
-          const y = G[m] * e + C1[m] * Y1[m] + C2[m] * Y2[m];
-          Y2[m] = Y1[m]; Y1[m] = y; wet += y;
+        // ---- exhaust modes (unrolled)
+        let wet = 0, y;
+        y = g0 * e + a0 * u0 + b0 * v0; v0 = u0; u0 = y; wet += y;
+        y = g1 * e + a1 * u1 + b1 * v1; v1 = u1; u1 = y; wet += y;
+        y = g2 * e + a2 * u2 + b2 * v2; v2 = u2; u2 = y; wet += y;
+        y = g3 * e + a3 * u3 + b3 * v3; v3 = u3; u3 = y; wet += y;
+        y = g4 * e + a4 * u4 + b4 * v4; v4 = u4; u4 = y; wet += y;
+        if (full) {
+          y = g5 * e + a5 * u5 + b5 * v5; v5 = u5; u5 = y; wet += y;
+          y = g6 * e + a6 * u6 + b6 * v6; v6 = u6; u6 = y; wet += y;
+          y = g7 * e + a7 * u7 + b7 * v7; v7 = u7; u7 = y; wet += y;
+          y = g8 * e + a8 * u8 + b8 * v8; v8 = u8; u8 = y; wet += y;
         }
         let x = (wetW * wet + dryW * pd) * ampE;
         // open-pipe radiation: rising high-frequency tilt (shelf above ~800 Hz)
-        lpT += kT * (x - lpT); x += tilt * (x - lpT);
+        if (full) { lpT += kT * (x - lpT); x += tilt * (x - lpT); } else x *= 1.8;
 
         // ---- intake roar (noise band, AM at firing rate) + low rumble
-        const yi = gi * w + ci1 * iy1 + ci2 * iy2; iy2 = iy1; iy1 = yi;
+        let yi;
+        if (full) { yi = gi * w + ci1 * iy1 + ci2 * iy2; iy2 = iy1; iy1 = yi; } else yi = w * 0.35;
         rumb += krum * (w - rumb);
         x += (yi * (0.55 + 0.45 * pe) + rumb * 1.6) * intK;
 
@@ -371,15 +397,24 @@ export function engineWorkletMain() {
         x = sat / drv * (1 + 0.30 * (drv - 1));
         f1 += kf * (x - f1); f2 += kf * (f1 - f2); x = f2;
 
+        // ---- pops (burble / limiter / shift): decaying noise burst through two "bark" resonators, independent of engine level
+        if (popE > 1e-4) {
+          const pn = w * popE;
+          const ya = gpa * pn + cpa1 * pa1 + cpa2 * pa2; pa2 = pa1; pa1 = ya;
+          const yb = gpb * pn + cpb1 * pb1 + cpb2 * pb2; pb2 = pb1; pb1 = yb;
+          x += (ya + 0.6 * yb) * 0.27 + pn * 0.018;
+          popE *= popDec;
+        }
+
         // ---- tyres
         if (tyreOn) {
           const ya = gq1 * w + cq11 * sa1 + cq12 * sa2; sa2 = sa1; sa1 = ya;
           const yb = gq2 * w + cq21 * sb1 + cq22 * sb2; sb2 = sb1; sb1 = yb;
-          sqAM += 0.0007 * (w - sqAM);                                   // slow random AM (~15 Hz)
-          const am = 0.75 + 6 * sqAM;
+          sqAM += 0.0014 * (w - sqAM);                                   // slow random AM
+          const am = 0.75 + 8 * sqAM;
           const ys = gsc * w + csc1 * sc1 + csc2 * sc2; sc2 = sc1; sc1 = ys;
           ro1 += krr * (w - ro1); ro2 += krr * (ro1 - ro2);
-          let tyre = (ya * 5.0 + yb * 3.2) * sqL * (am < 0.2 ? 0.2 : am) + ys * scrL * 1.2 + ro2 * 3.0 * roarL;
+          let tyre = (ya * 10.0 + yb * 6.4) * sqL * (am < 0.2 ? 0.2 : am) + ys * scrL * 1.2 + ro2 * (3.0 * roarL + 2.5 * dirtK);
           if (gravP > 0) {
             rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5;
             const wg = rs * 4.656612875245797e-10;
@@ -390,32 +425,45 @@ export function engineWorkletMain() {
           x += tyre;
           sqL += dSq; scrL += dScr; roarL += dRoar;
         }
+        ampE += dAmpE; intK += dIntK; drv += dDrv; wS += dwS; wB += dwB; mechK += dMech;
 
-        // ---- spatialiser: delay line (Doppler), ITD taps, per-ear low-pass, pan
-        dl[wp] = x;
-        const D = D0 + dD * i;
-        let rp = wp - D - itdL, i0 = Math.floor(rp), fr0 = rp - i0; i0 &= MASK;
-        const sL = dl[i0] + (dl[(i0 + 1) & MASK] - dl[i0]) * fr0;
-        rp = wp - D - itdR; i0 = Math.floor(rp); fr0 = rp - i0; i0 &= MASK;
-        const sR = dl[i0] + (dl[(i0 + 1) & MASK] - dl[i0]) * fr0;
-        wp = (wp + 1) & MASK;
-        l1 += aL * (sL - l1); l2 += aL * (l1 - l2);
-        q1 += aR * (sR - q1); q2 += aR * (q1 - q2);
-        L[i] = l2 * pgL * gOut; R[i] = q2 * pgR * gOut;
-
-        gOut += dG; ampE += dAmpE; intK += dIntK; drv += dDrv; wS += dwS; wB += dwB; mechK += dMech;
+        // =============== 2x upsample (linear) + spatialiser at full rate ===============
+        const xa = 0.5 * (xPrev + x); xPrev = x;
+        for (let h = 0; h < 2; h++) {
+          const xs = h ? x : xa, ii = i + h;
+          dl[wp] = xs;
+          const D = D0 + dD * ii;
+          let rp = wp + DL - D - itdL, i0 = rp | 0, fr0 = rp - i0; i0 &= MASK;
+          const sL = dl[i0] + (dl[(i0 + 1) & MASK] - dl[i0]) * fr0;
+          let sR = sL;
+          if (itd > 0) { rp = wp + DL - D - itdR; i0 = rp | 0; fr0 = rp - i0; i0 &= MASK; sR = dl[i0] + (dl[(i0 + 1) & MASK] - dl[i0]) * fr0; }
+          wp = (wp + 1) & MASK;
+          l1 += aL * (sL - l1); l2 += aL * (l1 - l2);
+          q1 += aR * (sR - q1); q2 += aR * (q1 - q2);
+          L[ii] = l2 * pgL * gOut; R[ii] = q2 * pgR * gOut;
+          gOut += dG;
+        }
       }
 
       // ---- write back
       this.r1 = r1; this.r2 = r2; this.ph = ph; this.lastC = lastC; this.curAmp = curAmp; this.curJit = curJit; this.venv = venv;
       this.rs = rs; this.dcx = dcx; this.dcy = dcy; this.f1 = f1; this.f2 = f2; this.lpT = lpT;
       this.iy1 = iy1; this.iy2 = iy2; this.rumb = rumb; this.vy1 = vy1; this.vy2 = vy2;
+      Y1[0] = u0; Y2[0] = v0;
+      Y1[1] = u1; Y2[1] = v1;
+      Y1[2] = u2; Y2[2] = v2;
+      Y1[3] = u3; Y2[3] = v3;
+      Y1[4] = u4; Y2[4] = v4;
+      Y1[5] = u5; Y2[5] = v5;
+      Y1[6] = u6; Y2[6] = v6;
+      Y1[7] = u7; Y2[7] = v7;
+      Y1[8] = u8; Y2[8] = v8;
       const mn1 = 1 / Math.sqrt(wx1 * wx1 + wy1 * wy1 + 1e-30), mn2 = 1 / Math.sqrt(wx2 * wx2 + wy2 * wy2 + 1e-30);
       this.wx1 = wx1 * mn1; this.wy1 = wy1 * mn1; this.wx2 = wx2 * mn2; this.wy2 = wy2 * mn2;
-      this.popE = popE; this.popKick = popKick;
+      this.popE = popE; this.pa1 = pa1; this.pa2 = pa2; this.pb1 = pb1; this.pb2 = pb2;
       sq1[0] = sa1; sq1[1] = sa2; sq2[0] = sb1; sq2[1] = sb2;
-      this.sc1 = sc1; this.sc2 = sc2; this.ro1 = ro1; this.ro2 = ro2; this.gr1 = gr1; this.gr2 = gr2; this.tr1 = tr1; this.sqAM = sqAM;
-      this.l1 = l1; this.l2 = l2; this.r1l = q1; this.r2l = q2;
+      this.sc1 = sc1; this.sc2 = sc2; this.ro1 = ro1; this.ro2 = ro2; this.gr1 = gr1; this.gr2 = gr2; this.sqAM = sqAM;
+      this.l1 = l1; this.l2 = l2; this.r1l = q1; this.r2l = q2; this.xPrev = xPrev;
       this.wp = wp;
       this.c_ampE = ampE1; this.c_intK = intK1; this.c_drv = drv1; this.c_wS = wS1; this.c_wB = wB1; this.c_mech = mech1;
       this.c_sq = sqL1; this.c_scr = scr1; this.c_roar = roar1; this.c_gain = gain1;

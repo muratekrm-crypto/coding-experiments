@@ -57,7 +57,7 @@ export class Vehicle {
     this.assists = { abs: true, tcs: true, stability: true, steerAssist: true, autoShift: true };
     this.options = { tireWearScale: 1, fuelScale: 1, damageScale: 1 };
     this.maxSubstep = 1 / 400;
-    this.groundCacheDist = 0.35;     // m between full ground queries per wheel (tangent plane in between)
+    this.groundCacheDist = 0.45;     // m between full ground queries per wheel (tangent plane in between)
 
     this.position = { x: 0, y: 0, z: 0 };
     this.quaternion = { x: 0, y: 0, z: 0, w: 1 };
@@ -109,6 +109,7 @@ export class Vehicle {
       const cc = 2 * Math.sqrt(W.k * Fstatic / GRAVITY);
       W.cBump = su.bumpRatio * cc; W.cReb = su.reboundRatio * cc;
       W.bumpGap = front ? su.bumpGapF : su.bumpGapR;
+      W.maxTravel = W.droop + W.bumpGap + 0.07;
       W.rc = front ? su.rcF : su.rcR;
       W.track = tw;
       W.kP = spec.tire.slipRatioPeak;
@@ -121,7 +122,8 @@ export class Vehicle {
       this._edges.push(track.hw, -track.hw);
       if (track.def && track.def.apronWidth) this._edges.push(track.hw + track.def.apronWidth);
     }
-    this._gtmp = {}; this._ptmp = {}; this._stmp = {};
+    this._gtmp = {}; this._ptmp = {}; this._stmp = {}; this._ctmp = {};
+    this._projK = 0; this._tfx = 0; this._tfz = 1; this._tlx = 1; this._tlz = 0; this._tk = 0;
 
     // outputs / state not reset by reset()
     this.damage = { front: 0, rear: 0, left: 0, right: 0 };
@@ -129,7 +131,8 @@ export class Vehicle {
     this.scraping = false; this.scrapePoint = { x: 0, y: 0, z: 0 }; this.scrapeIntensity = 0; this._scrapeT = -1;
     this.drafting = 0; this.draftDragMul = 1; this.draftFrontDfMul = 1; this.draftRearDfMul = 1;
     this.time = 0;
-    this.s = 0; this.n = 0;
+    this.s = 0; this.n = 0; this._goodS = 0; this._goodN = 0;
+    this.softContact = false;   // set true on AI cars: AI-vs-AI contacts use PhysicsWorld soft contact
     this._limitSpeed = null; this._limI = 0;
     this.reset();
   }
@@ -150,7 +153,7 @@ export class Vehicle {
     this.gear = 1; this._shiftT = 0; this._sinceShift = 10; this._manualHold = 0; this._prevUp = false; this._prevDown = false;
     this.engineOmega = sp.engine.idleRpm / RPM; this.rpm = sp.engine.idleRpm; this._limiterCut = false;
     this._rack = 0; this._brakeP = 0; this._tcs = 1; this._escThr = 1; this._thrE = 0; this.engineLoad = 0; this.engineTorque = 0;
-    this.clutch = 0;
+    this.clutch = 0; this._clutchLocked = false; this.clutchSlip = 0;
     this.speed = 0; this.speedKph = 0; this.latG = 0; this.longG = 0; this.heading = 0; this.lateralVelocity = 0; this.slipAngle = 0;
     this.yawRate = 0; this.brakeLights = false; this.ffb = 0; this.tireWear = 1; this.flipped = false; this._flipT = 0;
     this.lastImpact.type = null; this.lastImpact.t = -1; this.lastImpact.speed = 0;
@@ -242,8 +245,15 @@ export class Vehicle {
   // Steering helpers (also used by the AI). Angles are front-wheel angles in rad, + = left.
   maxSteerAngle(speed) {
     if (!this.assists.steerAssist) return this.spec.steer.lock;
-    this._syncEst();
-    return this._est.maxSteerAngle(speed);
+    // table over speed (1 m/s bins), rebuilt every 0.5 s of sim time (tyre/damage state changes slowly)
+    if (!this._steerTab || this.time - this._steerTabT > 0.5 || this.time < this._steerTabT) {
+      this._syncEst();
+      const tab = this._steerTab || (this._steerTab = new Float64Array(122));
+      for (let i = 0; i < 122; i++) tab[i] = this._est.maxSteerAngle(i);
+      this._steerTabT = this.time;
+    }
+    const x = Math.min(120.999, Math.abs(speed)), i = x | 0, t = x - i, tab = this._steerTab;
+    return tab[i] + (tab[i + 1] - tab[i]) * t;
   }
   steerAngleFor(input, speed) { return clamp(input, -1, 1) * this.maxSteerAngle(speed); }
   steerInputFor(angle, speed) { return clamp(angle / this.maxSteerAngle(speed), -1, 1); }
@@ -270,7 +280,27 @@ export class Vehicle {
     if (!(dt > 0)) return;
     const n = Math.max(1, Math.ceil(dt / this.maxSubstep - 1e-6));
     const h = dt / n;
+    if (!this._finite()) this._sanitize();
     for (let i = 0; i < n; i++) this._substep(h);
+    if (!this._finite()) this._sanitize();
+  }
+
+  _finite() {
+    const p = this.position, v = this.velocity, w = this.angularVelocity, q = this.quaternion, W = this.wheels;
+    return Number.isFinite(p.x + p.y + p.z + v.x + v.y + v.z + w.x + w.y + w.z + q.x + q.y + q.z + q.w + this.engineOmega +
+      W[0].omega + W[1].omega + W[2].omega + W[3].omega + W[0].defX + W[1].defX + W[2].defX + W[3].defX + W[0].defY + W[1].defY + W[2].defY + W[3].defY + W[0].tempC);
+  }
+
+  // Last-resort guard: a non-finite state never propagates; the car is put back at rest on the track.
+  _sanitize() {
+    this.nanResets = (this.nanResets || 0) + 1;
+    this.s = this._goodS; this.n = this._goodN;
+    this.quaternion.x = this.quaternion.y = this.quaternion.z = 0; this.quaternion.w = 1;
+    for (const W of this.wheels) { if (!Number.isFinite(W.tempC)) W.tempC = this.spec.tire.tempStart; W.Fx = W.Fy = W.Fz = W.Fs = 0; }
+    this._fyAxle[0] = this._fyAxle[1] = 0;
+    this.latG = this.longG = 0; this._pvx = this._pvy = this._pvz = undefined;
+    const hw = this.track.hw || 10;
+    this.placeOnTrack(this._goodS, clamp(this._goodN, -hw + 2.5, hw - 2.5), 0);
   }
 
   // ------------------------------------------------------------------------------------------------ rigid-body helpers
@@ -544,13 +574,13 @@ export class Vehicle {
       Wh.cosA = cosA;
       const x = cosA > 0.25 ? (r - dist) / cosA : -1;
       if (x > 0) {
-        Wh.onGround = true; Wh.travel = x;
+        Wh.onGround = true; Wh.travel = x < Wh.maxTravel ? x : Wh.maxTravel;
         const rx = hx - p.x, ry = hy - p.y, rz = hz - p.z;
         const vhx = v.x + w.y * rz - w.z * ry, vhy = v.y + w.z * rx - w.x * rz, vhz = v.z + w.x * ry - w.y * rx;
         Wh.xdot = -(vhx * nx + vhy * ny + vhz * nz) / cosA;
       } else { Wh.onGround = false; Wh.travel = 0; Wh.xdot = 0; }
     }
-    const su = sp.susp, knee = su.dampKnee, kbs = su.bumpStopK;
+    const su = sp.susp, knee = su.dampKnee, kbs = su.bumpStopK, kbs2 = su.bumpStopK2;
     for (let ax = 0; ax < 2; ax++) {
       const L = W[2 * ax], R = W[2 * ax + 1];
       const arb = (ax === 0 ? su.arbF : su.arbR) * (L.travel - R.travel);
@@ -562,10 +592,11 @@ export class Vehicle {
         const xd = Wh.xdot, axd = xd < 0 ? -xd : xd, c = xd > 0 ? Wh.cBump : Wh.cReb;
         const Fd = axd < knee ? c * axd : c * (knee + 0.45 * (axd - knee));
         F += xd > 0 ? Fd : -Fd;
-        const e = x - Wh.droop - Wh.bumpGap;
-        if (e > 0) F += kbs * e * (1 + e / 0.008);
+        let e = x - Wh.droop - Wh.bumpGap;
+        if (e > 0) { if (e > 0.06) e = 0.06; F += kbs * e + kbs2 * e * e; }
         F += sd === 0 ? arb : -arb;
-        Wh.Fs = F > 0 ? F / Wh.cosA : 0;
+        // bounded: beyond full bump the floor/sill body contacts carry the load
+        Wh.Fs = F > 0 ? Math.min(F / Wh.cosA, 70000) : 0;
       }
     }
 
@@ -620,7 +651,7 @@ export class Vehicle {
       // load incl. geometric (roll-centre) lateral load transfer from the previous step
       const ax = i < 2 ? 0 : 1;
       const geo = this._fyAxle[ax] * Wh.rc / Wh.track * (Wh.left ? -1 : 1);
-      let Fz = Wh.Fs + geo; if (Fz < 0) Fz = 0;
+      let Fz = Wh.Fs + geo; if (Fz < 0) Fz = 0; else if (Fz > 45000) Fz = 45000;
       Wh.Fz = Fz;
       // wheel heading projected on the ground plane
       const cs = Math.cos(Wh.steer), sn = Math.sin(Wh.steer);
@@ -659,9 +690,16 @@ export class Vehicle {
       let s = Math.sqrt(sx * sx + sy * sy);
       if (s > S_MAX) { const k = S_MAX / s; sx *= k; sy *= k; s = S_MAX; Wh.defY *= k; }
       Wh.sN = s; Wh.kN = sx; Wh.aN = sy;
+      // rubber friction falls with sliding speed once the patch is fully sliding (past the peak): spun / locked
+      // tyres slide on at ~70 % of peak instead of tripping the car on the banking
+      if (s > 0.9) {
+        const vs = Math.sqrt(slipV * slipV + Vy * Vy);
+        const red = 1 - tp.slideFade * smoothstep(0.9, 2.6, s) * smoothstep(2, 16, vs);
+        Wh.mu *= red; Wh.muX *= red;
+      }
       const fos = tm.shapeOverS(s);
       Wh.Fx0 = Wh.muX * Fz * fos * sx;
-      Wh.Fy = -mu * Fz * fos * sy;
+      Wh.Fy = -Wh.mu * Fz * fos * sy;
       // d(Fx)/d(omega) (secant): implicit tyre damping for the driveline solve
       Wh.Kf = Wh.muX * Fz * fos / kP * r * (h / dX + tauD * low) / sigX;
     }
@@ -736,6 +774,13 @@ export class Vehicle {
       wbx += h * (tbx - gx) / Ix; wby += h * (tby - gy) / Iy; wbz += h * (tbz - gz) / Iz;
       w.x = Xx * wbx + Yx * wby + Zx * wbz; w.y = Xy * wbx + Yy * wby + Zy * wbz; w.z = Xz * wbx + Yz * wby + Zz * wbz;
     }
+    {
+      // safety net (never reached in normal driving): bounded body rates
+      const w2 = w.x * w.x + w.y * w.y + w.z * w.z;
+      if (w2 > 900) { const k = 30 / Math.sqrt(w2); w.x *= k; w.y *= k; w.z *= k; }
+      const v2 = v.x * v.x + v.y * v.y + v.z * v.z;
+      if (v2 > 40000) { const k = 200 / Math.sqrt(v2); v.x *= k; v.y *= k; v.z *= k; }
+    }
     p.x += v.x * h; p.y += v.y * h; p.z += v.z * h;
     {
       const q = this.quaternion, hh = 0.5 * h;
@@ -760,7 +805,8 @@ export class Vehicle {
         const sv = Wh.omega * r - Wh.Vx;
         Pslip = Math.abs(Wh.Fx * sv) + Math.abs(Wh.Fy * Wh.Vy);
         Proll = tp.rollingResistance * Wh.Fz * Math.abs(Wh.Vx);
-        Wh.wear = Math.min(1, Wh.wear + h * wearScale * SURF_WEAR[Wh.gSurf] * (tp.wearSlip * Pslip + tp.wearRoll * Wh.Fz * Math.abs(Wh.Vx)));
+        const hot = Wh.tempC > 110 ? 1 + (Wh.tempC - 110) / 40 : 1;   // overheated rubber wears faster
+        Wh.wear = Math.min(1, Wh.wear + h * wearScale * hot * SURF_WEAR[Wh.gSurf] * (tp.wearSlip * Pslip + tp.wearRoll * Wh.Fz * Math.abs(Wh.Vx)));
       }
       Wh.slidePower = Pslip;
       Wh.tempC += h * (tp.heatSlip * Pslip + tp.heatRoll * Proll - cool * (Wh.tempC - tp.tempAmbient)) / tp.heatCapacity;
@@ -790,10 +836,15 @@ export class Vehicle {
     if (G !== 0) {
       const wR = 0.5 * (W[2].omega + W[3].omega);
       const carrierRpm = Math.abs(wR * G) * RPM;
-      const e1 = smoothstep(e.idleRpm * 1.05, e.idleRpm * 1.7, carrierRpm);
-      const e2 = this._thrIn > 0.02 ? smoothstep(e.idleRpm + 250, gb.launchRpm, rpm) : 0;
-      cap = gb.clutchTorque * Math.max(e1, e2);
-    }
+      // e1: drivetrain turning fast enough -> fully engaged; e2: launch, slip the clutch so the engine sits near
+      // launchRpm (capacity rises steeply with engine speed, like a centrifugal / launch-control clutch)
+      if (this._clutchLocked && carrierRpm < e.idleRpm * 1.1) this._clutchLocked = false;
+      let eng;
+      if (this._clutchLocked) eng = 1;
+      else if (this._thrIn > 0.02) eng = carrierRpm > rpm - 150 ? 1 : smoothstep(gb.launchRpm - 1600, gb.launchRpm + 400, rpm);
+      else eng = smoothstep(e.idleRpm * 1.05, e.idleRpm * 1.7, carrierRpm);
+      cap = gb.clutchTorque * eng;
+    } else this._clutchLocked = false;
     this.clutch = cap / gb.clutchTorque;
     if (cap > 0 && Te > 0) Te *= gb.efficiency;            // driveline losses on the driving torque
     let we = this.engineOmega + h * Te / Ie;
@@ -838,13 +889,14 @@ export class Vehicle {
     if (we < 0) we = 0;
     this.engineOmega = we;
     this.clutchSlip = capC > 0 ? we - hG * (w2 + w3) : 0;
-    const wn = [w0, w1, w2, w3];
+    if (capC > 0 && Math.abs(this.clutchSlip) * RPM < 40 && Math.abs(lc) < capC * 0.98) this._clutchLocked = true;
     const sigX = tp.relaxLong;
     for (let i = 0; i < 4; i++) {
       const Wh = W[i];
-      const dw = wn[i] - Wh.omega;
-      Wh.Fx = Wh.Fx0 + Wh.Kf / r * dw;   // Kf includes the factor r (torque units) -> force
-      Wh.omega = wn[i];
+      const wi = i === 0 ? w0 : i === 1 ? w1 : i === 2 ? w2 : w3;
+      const dw = wi - Wh.omega;
+      Wh.Fx = Wh.Fx0 + Wh.Kf * dw;   // Kf = dFx/domega: body force consistent with the wheel's implicit reaction
+      Wh.omega = wi;
       if (Wh.onGround) {
         Wh.defX = (Wh.defX + (Wh.omega * r - Wh.Vx) * h) / Wh.axDen;
         // keep the combined deflection bounded (same clamp as the force evaluation)
@@ -877,8 +929,20 @@ export class Vehicle {
     this._pvx = v.x; this._pvy = v.y; this._pvz = v.z;
     // track position
     if (this.track && this.track.project) {
-      const pr = this.track.project(p.x, p.z, this.s, this._stmp);
-      this.s = pr.s; this.n = pr.n;
+      // exact projection at ~120 Hz, dead reckoning along the local track frame in between
+      if (h === 0 || ++this._projK >= 4) {
+        this._projK = 0;
+        const tr = this.track, pr = tr.project(p.x, p.z, this.s, this._stmp);
+        this.s = pr.s; this.n = pr.n;
+        if (Number.isFinite(pr.s + pr.n)) { this._goodS = pr.s; this._goodN = pr.n; }
+        const c = tr.sample(pr.s, this._ctmp);
+        this._tfx = c.tx; this._tfz = c.tz; this._tlx = c.lx; this._tlz = c.lz; this._tk = c.curv || 0;
+      } else {
+        const vt = v.x * this._tfx + v.z * this._tfz, vn = v.x * this._tlx + v.z * this._tlz;
+        this.s += h * vt / Math.max(0.2, 1 - this._tk * this.n);
+        this.n += h * vn;
+        const L = this.track.length; if (this.s >= L) this.s -= L; else if (this.s < 0) this.s += L;
+      }
     }
     // wheels
     let wear = 0;

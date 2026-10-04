@@ -8,7 +8,8 @@ const track = new Track(LAIS);
 const ui = new UI(document.getElementById('ui-root'), { roster: ROSTER, track });
 window.__ui = ui;
 const log = (...a) => console.log(...a);
-ui.onAction = (type, payload) => log('[action]', type, payload && payload.id ? payload.id : payload && payload.key ? payload.key + '=' + payload.value : type === 'start-race' ? JSON.stringify(payload) : '');
+window.__actions = [];
+ui.onAction = (type, payload) => { window.__actions.push({ type, payload }); log('[action]', type, payload && payload.id ? payload.id : payload && payload.key ? payload.key + '=' + payload.value : type === 'start-race' ? JSON.stringify(payload) : ''); };
 ui.onSound = (n) => { window.__sounds = (window.__sounds || 0) + 1; };
 
 // ---------------------------------------------------------------- fake 3D car in the preview hole (dev only)
@@ -72,7 +73,7 @@ const results = () => {
 const sizes = {};
 window.__screen = (name, arg) => {
   const hudOn = name.startsWith('hud');
-  ui.hideAll(); ui.showHud(false); ui.setCountdown(null); ui.showFlag(null);
+  ui.hideAll(); ui.showHud(false); ui.hud.reset();
   switch (name) {
     case 'main': ui.showMainMenu(); break;
     case 'carselect': ui.showCarSelect({ selectedId: 'lightning-mcqueen' }); break;

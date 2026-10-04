@@ -85,3 +85,10 @@ export function makeLoop(x, xf) {
   }
   return out;
 }
+
+/** Cosine fade-out over the last `n` samples (so truncated tails never end in a click). */
+export function fadeOut(x, n) {
+  n = Math.min(n | 0, x.length);
+  for (let i = 0; i < n; i++) x[x.length - n + i] *= 0.5 + 0.5 * Math.cos(Math.PI * (i + 1) / n);
+  return x;
+}

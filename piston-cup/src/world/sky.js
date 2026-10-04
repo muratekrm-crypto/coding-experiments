@@ -12,7 +12,7 @@ export const SKY_SCALE = 0.14;
 
 export const TIME_PRESETS = {
   // late afternoon, sun in the WNW behind turn 3/4 (world -x = west, -z = north)
-  afternoon: { elevation: 31, azimuth: -112, turbidity: 5.5, rayleigh: 1.6, mieCoefficient: 0.0045, mieG: 0.8, cloudCover: 0.32, whiten: 0.18 },
+  afternoon: { elevation: 31, azimuth: -112, turbidity: 5.5, rayleigh: 1.6, mieCoefficient: 0.0045, mieG: 0.8, cloudCover: 0.3, whiten: 0.22 },
   // low golden sun for backlit shots
   sunset: { elevation: 7.5, azimuth: -100, turbidity: 6.5, rayleigh: 2.2, mieCoefficient: 0.006, mieG: 0.82, cloudCover: 0.38, whiten: 0.1 },
   noon: { elevation: 62, azimuth: -170, turbidity: 4.5, rayleigh: 1.4, mieCoefficient: 0.004, mieG: 0.8, cloudCover: 0.25, whiten: 0.2 },
@@ -163,17 +163,36 @@ float c_fbm( vec2 p ) {
   for ( int i = 0; i < 5; i ++ ) { s += a * c_noise( p ); p = r * p; a *= 0.5; }
   return s;
 }
+vec2 c_hash2( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.xx + p3.yz ) * p3.zy ); }
+float c_worley( vec2 p ) {
+  vec2 i = floor( p ), f = fract( p );
+  float d = 1.0;
+  for ( int y = -1; y <= 1; y ++ ) for ( int x = -1; x <= 1; x ++ ) {
+    vec2 o = vec2( float( x ), float( y ) );
+    vec2 r = o + c_hash2( i + o ) * 0.85 + 0.075 - f;
+    d = min( d, dot( r, r ) );
+  }
+  return sqrt( d );
+}
+// fair-weather cumulus: billowy cellular blobs modulated by a large-scale coverage field
 float cumulusDensity( vec2 p ) {
-  vec2 q = p * 0.00042 + vec2( uTime * 0.0021, uTime * 0.0006 );
-  float region = c_noise( q * 0.23 + 7.1 );
-  float cov = uCloudCover + ( region - 0.5 ) * 0.5;
-  float n = c_fbm( q );
-  return smoothstep( 1.0 - cov, 1.0 - cov + 0.22, n );
+  vec2 q = p * 0.00032 + vec2( uTime * 0.0021, uTime * 0.0006 );
+  float region = c_fbm( q * 0.35 + 7.1 );
+  float cov = uCloudCover + ( region - 0.5 ) * 0.7;
+  float b1 = 1.0 - c_worley( q * 1.3 );
+  float b2 = 1.0 - c_worley( q * 3.1 + 1.7 );
+  float b3 = c_noise( q * 9.0 );
+  float n = b1 * 0.55 + b2 * 0.3 + b3 * 0.15;
+  n = n * ( 0.65 + 0.7 * region );
+  n -= 0.06 * c_noise( q * 23.0 );
+  return smoothstep( 1.0 - cov, 1.0 - cov + 0.24, n );
 }
 float cirrus( vec2 p ) {
-  vec2 q = p * vec2( 0.00006, 0.00022 ) + vec2( uTime * 0.0009, 0.0 );
-  float n = c_fbm( q + c_fbm( q * 2.0 + 3.0 ) * 0.8 );
-  return smoothstep( 0.52, 0.85, n ) * 0.55;
+  // thin fibrous veil: stretched along one wind direction, no domain warping
+  vec2 q = p * vec2( 0.00005, 0.00021 ) + vec2( uTime * 0.0009, 0.0 );
+  float n = c_fbm( q ) * 0.7 + c_fbm( q * vec2( 1.0, 3.0 ) + 5.0 ) * 0.3;
+  float big = c_noise( p * 0.00002 + 2.0 );
+  return smoothstep( 0.52, 0.8, n ) * smoothstep( 0.45, 0.75, big ) * 0.22;
 }
 // returns premultiplied cloud colour (rgb) and coverage (a)
 vec4 cloudLayer( vec3 dir, vec3 sky, vec3 Fex, float cosTheta, vec3 camPos ) {
@@ -189,18 +208,18 @@ vec4 cloudLayer( vec3 dir, vec3 sky, vec3 Fex, float cosTheta, vec3 camPos ) {
   if ( d > 0.001 ) {
     vec2 ls = uSunDir.xz / max( uSunDir.y, 0.12 ) * 260.0;
     float l1 = cumulusDensity( p + ls * 0.35 ), l2 = cumulusDensity( p + ls );
-    float shade = exp( -( l1 * 1.3 + l2 * 1.0 ) * 1.5 );
-    float base = mix( 0.62, 1.0, smoothstep( 0.0, 0.9, d ) );
-    vec3 c = sunCol * ( 0.28 + 1.05 * shade ) * hg * base + amb * ( 0.9 - 0.35 * d );
+    float shade = exp( -( l1 * 1.4 + l2 * 1.1 ) * 1.6 );
+    float base = mix( 1.0, 0.55, smoothstep( 0.2, 1.0, d ) );
+    vec3 c = sunCol * ( 0.18 + 1.15 * shade ) * hg * base + amb * ( 1.0 - 0.45 * d );
     float a = smoothstep( 0.0, 0.55, d ) * 0.97;
     float haze = 1.0 - exp( -t * 0.000035 );
     c = mix( c, sky, haze );
-    a *= smoothstep( 0.004, 0.06, dir.y );
+    a *= smoothstep( 0.03, 0.12, dir.y );
     res = vec4( c * a, a );
   }
   // cirrus veil
   float t2 = ( 9000.0 - camPos.y ) / dir.y;
-  float ci = cirrus( camPos.xz + dir.xz * t2 ) * smoothstep( 0.02, 0.2, dir.y );
+  float ci = cirrus( camPos.xz + dir.xz * t2 ) * smoothstep( 0.05, 0.3, dir.y );
   vec3 cc = sunCol * 0.9 * ( 0.6 + 0.8 * hg ) + amb;
   res.rgb += ( 1.0 - res.a ) * cc * ci;
   res.a += ( 1.0 - res.a ) * ci;

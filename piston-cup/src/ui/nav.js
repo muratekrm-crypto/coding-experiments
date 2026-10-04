@@ -127,9 +127,9 @@ export class Nav {
       if (k === 'Escape') {
         eat();
         if (t.value && this.scope.onClearSearch) { this.scope.onClearSearch(t); return; }
-        t.blur(); this.focus(this._after(w)); return;
+        t.blur(); this.focus(this._exitInput(w)); return;
       }
-      if (k === 'ArrowDown' || k === 'Enter' || k === 'NumpadEnter') { eat(); t.blur(); this.focus(this._after(w)); return; }
+      if (k === 'ArrowDown' || k === 'Enter' || k === 'NumpadEnter') { eat(); t.blur(); this.focus(this._exitInput(w)); return; }
       e.stopImmediatePropagation(); // keep typed letters away from game hot-keys
       return;
     }
@@ -148,6 +148,7 @@ export class Nav {
         if (this.scope.onKey && this.scope.onKey(e)) eat();
     }
   }
+  _exitInput(w) { const sc = this.scope; return (sc && sc.searchExit && sc.searchExit()) || this._after(w); }
   _after(el) {
     const l = this.list(); const i = l.indexOf(el);
     return l[i + 1] || l[0];

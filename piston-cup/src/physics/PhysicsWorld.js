@@ -16,8 +16,9 @@ export class PhysicsWorld {
     this.drafting = opts.drafting !== false;
     this.collisions = opts.collisions !== false;
     // tunables
-    this.wallRestitution = 0.18; this.wallFriction = 0.42;
+    this.wallK = 2.2e6; this.wallC = 32000; this.wallFriction = 0.42; this.wallMaxDepth = 0.22;
     this.carRestitution = 0.1; this.carFriction = 0.3;
+    this.softScale = 0.35; this.softDamage = 0.3;   // AI-vs-AI soft contact (both vehicle.softContact === true)
     this.draftLength = 40; this.draftFull = 9; this.draftMaxDrag = 0.33; this.draftFrontDf = 0.30; this.leaderPenalty = 0.035;
     this._order = [];
     this.alpha = 0;   // render interpolation fraction (remaining accumulator / fixedDt)
@@ -43,6 +44,7 @@ export class PhysicsWorld {
   }
 
   _substep(h) {
+    this._h = h;
     const vs = this.vehicles;
     for (let i = 0; i < vs.length; i++) if (!vs[i].frozen) vs[i].step(h);
     this.time += h;
@@ -74,7 +76,7 @@ export class PhysicsWorld {
         const Ld = a[(i + k) % N];         // candidate leader ahead in s
         let ds = Ld.s - F.s; if (ds < 0) ds += L;
         if (ds > this.draftLength + 6) break;
-        if (Ld.frozen || Ld.speed < 15) continue;
+        if (Ld.speed < 15) continue;   // (frozen = kinematic cars still make a wake)
         // follower position in the leader's frame
         const lm = Ld._m;
         const dx = F.position.x - Ld.position.x, dy = F.position.y - Ld.position.y, dz = F.position.z - Ld.position.z;
@@ -92,7 +94,7 @@ export class PhysicsWorld {
         const str = fl * fd * clamp((Ld.speed - 15) / 25, 0, 1);
         F._draftAcc *= (1 - 0.85 * str);
         // leader penalty (follower's bow wave disturbs the leader's base pressure), only very close
-        if (g < 8) Ld._leadPen = Math.max(Ld._leadPen, fl * (1 - g / 8));
+        if (g < 10) Ld._leadPen = Math.max(Ld._leadPen, fl * (1 - smoothstep(3, 10, g)));
       }
     }
     for (let i = 0; i < N; i++) {
@@ -123,40 +125,53 @@ export class PhysicsWorld {
     if (tr.innerN !== undefined && n + ext > tr.innerN - 0.05) near = true;
     if (tr.pit && tr.pit.nWall !== undefined && Math.abs(n - tr.pit.nWall) < ext + tr.pit.wallHalf + 0.1) near = true;
     if (!near) return;
-    const p = v.position, pts = v.perim;
-    const yOff = 0;   // probe at CG height
-    let maxDepth = 0, mnx = 0, mnz = 0;
+    const p = v.position, pts = v.perim, h = this._h;
+    let maxDepth = 0, mnx = 0, mnz = 0, any = false;
     for (let k = 0; k < pts.length; k += 2) {
       const bx = pts[k], bz = pts[k + 1];
-      const qx = p.x + m[0] * bx + m[3] * yOff + m[6] * bz;
-      const qy = p.y + m[1] * bx + m[4] * yOff + m[7] * bz;
-      const qz = p.z + m[2] * bx + m[5] * yOff + m[8] * bz;
+      const qx = p.x + m[0] * bx + m[6] * bz;
+      const qy = p.y + m[1] * bx + m[7] * bz;
+      const qz = p.z + m[2] * bx + m[8] * bz;
       const hit = tr.wallContact(qx, qz, v.s, _c, n);
       if (!hit) continue;
       this.stats.wallContacts++;
-      const nx = hit.nx, nz = hit.nz;
-      this._resolveWall(v, qx, qy, qz, nx, nz, hit.wall);
-      if (hit.depth > maxDepth) { maxDepth = hit.depth; mnx = nx; mnz = nz; }
+      any = true;
+      this._wallForce(v, qx, qy, qz, hit.nx, hit.nz, hit.depth, h);
+      if (hit.depth > maxDepth) { maxDepth = hit.depth; mnx = hit.nx; mnz = hit.nz; }
     }
-    if (maxDepth > 0.002) {
-      const corr = Math.min(maxDepth, 0.25) * 0.9;
+    if (!any) { v._wallVn = 0; return; }
+    // rigid backstop: never deeper than the barrier + crush allowance (no tunnelling)
+    if (maxDepth > this.wallMaxDepth) {
+      const corr = maxDepth - this.wallMaxDepth;
       p.x += mnx * corr; p.z += mnz * corr;
+      const vn = v.velocity.x * mnx + v.velocity.z * mnz;
+      if (vn < 0) { v.velocity.x -= vn * mnx; v.velocity.z -= vn * mnz; }
     }
   }
 
-  _resolveWall(v, qx, qy, qz, nx, nz, type) {
+  // Compliant SAFER-barrier contact at one body point: progressive spring + damper along the wall normal (projected
+  // into the car's body plane) and Coulomb friction along the wall, applied as an impulse over the substep. The
+  // compliance spreads a hit over ~40 ms so the rear corner can "slap" the wall like a real car instead of a single
+  // rigid corner impulse spinning it.
+  _wallForce(v, qx, qy, qz, wnx, wnz, depth, h) {
+    const m = v._m, ux = m[3], uy = m[4], uz = m[5];
+    const du = wnx * ux + wnz * uz;
+    let nx = wnx - du * ux, ny = -du * uy, nz = wnz - du * uz;
+    const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    if (nl < 0.3) { nx = wnx; ny = 0; nz = wnz; } else { nx /= nl; ny /= nl; nz /= nl; }
     const vel = v.velocityAt(qx, qy, qz, _va);
-    const vn = vel.x * nx + vel.z * nz;
-    if (vn >= 0) return;
-    const kn = v.invMassAt(qx, qy, qz, nx, 0, nz);
-    const imp = -vn;
-    // SAFER barrier: restitution drops with impact speed (energy absorbed by the foam/steel)
-    const e = imp > 0.6 ? this.wallRestitution * (1 - 0.55 * smoothstep(4, 22, imp)) : 0;
-    const jn = (1 + e) * imp / kn;
-    // Coulomb friction along the wall (tangent in the horizontal plane + vertical)
-    let tx = vel.x - vn * nx, ty = vel.y, tz = vel.z - vn * nz;
+    const vn = vel.x * nx + vel.y * ny + vel.z * nz;          // + = separating
+    let Fn = this.wallK * depth * (1 + depth / 0.08) - this.wallC * vn;
+    if (Fn <= 0) return;
+    // never more than the impulse that would stop the approach plus push out (stability for very stiff contact)
+    const kn = v.invMassAt(qx, qy, qz, nx, ny, nz);
+    let jn = Fn * h;
+    const jStop = (Math.max(0, -vn) + depth * 6) / kn;
+    if (jn > jStop * 1.6) jn = jStop * 1.6;
+    let jx = nx * jn, jy = ny * jn, jz = nz * jn;
+    let tx = vel.x - vn * nx, ty = vel.y - vn * ny, tz = vel.z - vn * nz;
+    const tu = tx * ux + ty * uy + tz * uz; tx -= tu * ux; ty -= tu * uy; tz -= tu * uz;
     const vt = Math.sqrt(tx * tx + ty * ty + tz * tz);
-    let jx = nx * jn, jy = 0, jz = nz * jn;
     if (vt > 1e-4) {
       tx /= vt; ty /= vt; tz /= vt;
       const kt = v.invMassAt(qx, qy, qz, tx, ty, tz);
@@ -164,12 +179,14 @@ export class PhysicsWorld {
       jx -= tx * jt; jy -= ty * jt; jz -= tz * jt;
     }
     v.applyImpulse(qx, qy, qz, jx, jy, jz);
-    if (imp > 1.0) {
-      const energy = 0.5 * imp * imp / kn * (1 - e * e);
-      v.addDamage(qx, qy, qz, Math.max(0, energy - 4000));
-      if (imp > v.lastImpact.speed * 0.5 || v.time - v.lastImpact.t > 0.25) this._impact(v, imp, qx, qy, qz, 'wall');
+    // impact bookkeeping: approach speed at first touch of this contact episode
+    const imp = -vn;
+    if (imp > 1.0 && (v.time - v.lastImpact.t > 0.3 || imp > v.lastImpact.speed + 2)) {
+      const energy = 0.5 * imp * imp / kn;
+      v.addDamage(qx, qy, qz, Math.max(0, energy - 4000) * 0.85);
+      this._impact(v, imp, qx, qy, qz, 'wall');
     }
-    if (vt > 3) v._markScrape(qx, qy, qz, Math.min(1, jn / 40 + 0.25) * Math.min(1, vt / 30));
+    if (vt > 3) v._markScrape(qx, qy, qz, Math.min(1, jn / (h * 30000) + 0.25) * Math.min(1, vt / 30));
   }
 
   _impact(v, speed, x, y, z, type) {
@@ -241,7 +258,20 @@ export class PhysicsWorld {
         if (d > d1) { d2 = d1; x2 = x1; z2 = z1; d1 = d; x1 = vx; z1 = vz; }
         else if (d > d2) { d2 = d; x2 = vx; z2 = vz; }
       }
-      if (d1 - d2 < 0.12) { cx = 0.5 * (x1 + x2); cz = 0.5 * (z1 + z2); } else { cx = x1; cz = z1; }
+      if (d1 - d2 < 0.12) {
+        // parallel edges: contact at the middle of the overlap of the incident edge with the reference face
+        const ref = axisOwner === 0 ? A : B, RM = axisOwner === 0 ? ma : mb;
+        const rcx = axisOwner === 0 ? ax : bx, rcz = axisOwner === 0 ? az : bz;
+        let tx = uy * bnz - uz * bny, tz = ux * bny - uy * bnx;   // tangent = up x n (horizontal part)
+        const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
+        const ext = ref.boxHW * Math.abs(RM[0] * tx + RM[2] * tz) + ref.boxHL * Math.abs(RM[6] * tx + RM[8] * tz);
+        const rc = rcx * tx + rcz * tz;
+        const p1 = x1 * tx + z1 * tz, p2 = x2 * tx + z2 * tz;
+        const lo = Math.max(Math.min(p1, p2), rc - ext), hi = Math.min(Math.max(p1, p2), rc + ext);
+        const mid = lo <= hi ? 0.5 * (lo + hi) : 0.5 * (p1 + p2);
+        const u = Math.abs(p2 - p1) > 1e-6 ? (mid - p1) / (p2 - p1) : 0.5;
+        cx = x1 + (x2 - x1) * u; cz = z1 + (z2 - z1) * u;
+      } else { cx = x1; cz = z1; }
       // move the contact point to the middle of the overlap along n
       cx -= sgn * bnx * best * 0.5; cz -= sgn * bnz * best * 0.5;
     }
@@ -259,15 +289,19 @@ export class PhysicsWorld {
     }
     if (vn >= 0) return;
     const kn = A.invMassAt(cx, cy, cz, bnx, bny, bnz) + B.invMassAt(cx, cy, cz, bnx, bny, bnz);
+    // soft contact between two AI cars (both flagged): weaker, spread-out impulse and less damage; geometry
+    // separation and friction unchanged. Anything involving a human car stays fully physical.
+    const soft = A.softContact === true && B.softContact === true;
     const e = -vn > 1.0 ? this.carRestitution : 0;
-    const jn = -(1 + e) * vn / kn;
+    const jFull = -(1 + e) * vn / kn;
+    const jn = soft ? jFull * this.softScale : jFull;
     let jx = bnx * jn, jy = bny * jn, jz = bnz * jn;
     let tx = rvx - vn * bnx, ty = rvy - vn * bny, tz = rvz - vn * bnz;
     const vt = Math.hypot(tx, ty, tz);
     if (vt > 1e-4) {
       tx /= vt; ty /= vt; tz /= vt;
       const kt = A.invMassAt(cx, cy, cz, tx, ty, tz) + B.invMassAt(cx, cy, cz, tx, ty, tz);
-      const jt = Math.min(vt / kt, this.carFriction * jn);
+      const jt = Math.min(vt / kt, this.carFriction * jFull);
       jx -= tx * jt; jy -= ty * jt; jz -= tz * jt;
     }
     B.applyImpulse(cx, cy, cz, jx, jy, jz);
@@ -275,7 +309,7 @@ export class PhysicsWorld {
     const imp = -vn;
     if (imp > 1.0) {
       const energy = 0.5 * imp * imp / kn * (1 - e * e);
-      const ed = Math.max(0, energy - 3000);
+      const ed = Math.max(0, energy - 3000) * (soft ? this.softDamage : 1);
       A.addDamage(cx, cy, cz, ed); B.addDamage(cx, cy, cz, ed);
       this._impact(A, imp, cx, cy, cz, 'car'); this._impact(B, imp, cx, cy, cz, 'car');
     }

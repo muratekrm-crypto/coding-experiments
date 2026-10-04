@@ -2,8 +2,8 @@
 // estimate(spec) -> Estimator: allocation-free analytic limits (corner speed, accel, braking, steering) shared by
 //                   the AI planner and by Vehicle (which feeds it the live mass / tyre / damage state).
 //
-// Baseline: a Piston Cup / NASCAR Cup-style stock car. 358 ci "750 hp-class" V8 run with the superspeedway tapered
-// spacer (~550 hp at the crank), ~1,500 kg with driver and fuel, CG 0.50 m, 52/48 F/R, 2.79 m wheelbase,
+// Baseline: a Piston Cup / NASCAR Cup-style stock car. 358 ci "750 hp-class" V8 run with the tapered spacer
+// (~465 hp at the crank, LAIS superspeedway package), ~1,500 kg with driver and fuel, CG 0.50 m, 52/48 F/R, 2.79 m wheelbase,
 // 4-speed + reverse, spool-like clutch-type LSD, radial racing slicks. See docs/PHYSICS.md for the parameter table.
 import { CAR, BODY } from '../data/dims.js';
 import { GRAVITY, RPM, clamp } from './math.js';
@@ -23,9 +23,9 @@ export const BASELINE = {
     droopF: 0.060, droopR: 0.070,      // available droop travel below static (m)
     bumpRatio: 0.32, reboundRatio: 0.62, // fraction of critical damping
     dampKnee: 0.12,                    // m/s, digressive above
-    arbF: 210000, arbR: 45000,         // N/m of left-right travel difference
+    arbF: 255000, arbR: 55000,         // N/m of left-right travel difference (sized for the 1.66 m track)
     bumpGapF: 0.040, bumpGapR: 0.055,  // compression from static at which the bump stops engage
-    bumpStopK: 260000,                 // N/m (progressive)
+    bumpStopK: 260000, bumpStopK2: 1.2e7, // N/m and N/m^2 (progressive rubber stop)
     rcF: 0.06, rcR: 0.22,              // roll-centre heights (m)
   },
   tire: {
@@ -35,37 +35,38 @@ export const BASELINE = {
     C: 1.45, E: 0.3,                   // Magic Formula shape (f(1)=1 peak, slides keep ~80-85 %)
     relaxLat: 0.35, relaxLong: 0.12,   // relaxation lengths (m)
     lowSpeedDamp: 0.05,                // s, extra deflection damping below ~4 m/s
+    slideFade: 0.28,                   // friction lost at high sliding speed (fully sliding patch)
     rollingResistance: 0.013,
     wheelInertia: 1.35,                // kg m^2 (wheel + tyre + rotor + hub)
     tempOpt: 95, tempWidth: 45, tempMinGrip: 0.82, tempAmbient: 32, tempStart: 75, tempNew: 70,
     heatCapacity: 9000,                // J/K, effective surface/carcass layer
-    heatSlip: 0.16, heatRoll: 0.9,     // fraction of slip power / rolling-loss power that heats the tyre
-    coolBase: 22, coolSpeed: 7.5,      // W/K + W/K per sqrt(m/s)
-    wearSlip: 5.5e-9,                  // wear per J of slip energy
+    heatSlip: 0.10, heatRoll: 0.6,      // fraction of slip power / rolling-loss power that heats the tyre
+    coolBase: 25, coolSpeed: 8.5,      // W/K + W/K per sqrt(m/s)
+    wearSlip: 1.4e-8,                  // wear per J of slip energy
     wearRoll: 1.0e-10,                 // wear per N*m rolled (abrasion baseline)
-    wearGripLoss: 0.135,               // grip lost when wear = 1 (fully worn set)
+    wearGripLoss: 0.15,                // grip lost when wear = 1 (fully worn set)
     gripFront: 1.0, gripRear: 1.0,
   },
   steer: { lock: 0.33, ackermann: 0.25, rate: 3.2, assistMargin: 0.9, minAssist: 0.04 },
-  brakes: { maxTorque: 5900, bias: 0.57, handbrakeTorque: 2600, lag: 0.05 },
+  brakes: { maxTorque: 5200, bias: 0.64, handbrakeTorque: 2600, lag: 0.05 },
   engine: {
     // unrestricted 750-hp-class curve (rpm, Nm net at the flywheel)
     curve: [[1000, 330], [2000, 420], [3000, 515], [4000, 595], [5000, 655], [6000, 698], [6500, 708],
       [7000, 704], [7500, 690], [8000, 666], [8500, 628], [9000, 580], [9500, 505]],
-    restrictor: 0.74, restrictorStart: 3500, restrictorFull: 7600,   // tapered spacer (1 = unrestricted 750 hp)
+    restrictor: 0.62, restrictorStart: 2600, restrictorFull: 6800,   // tapered spacer (1 = unrestricted 750 hp) -> ~465 hp
     powerMul: 1,
     idleRpm: 1000, limitRpm: 9000, maxRpm: 9500,
     inertia: 0.16,                       // kg m^2 crank + flywheel + clutch
     friction: [18, 6, 1.25],             // Nm: c0 + c1*krpm + c2*krpm^2 (closed throttle)
-    bsfc: 5.6e-8,                        // kg of fuel per J of crank work (calibrated: ~0.9 kg / 2-mile lap)
+    bsfc: 6.7e-8,                        // kg of fuel per J of crank work (0.24 kg/kWh; ~0.9 kg per 2-mile lap)
   },
   gearbox: {
     ratios: [2.25, 1.62, 1.27, 1.00], reverse: -2.90, final: 3.50,
-    shiftTime: 0.13, efficiency: 0.90, clutchTorque: 1050, launchRpm: 4300,
+    shiftTime: 0.22, efficiency: 0.90, clutchTorque: 1050, launchRpm: 4300,
   },
   diff: { preload: 140, powerRamp: 0.45, coastRamp: 0.25 },
   aero: {
-    rho: 1.2, CdA: 0.80, ClA: 1.25, balance: 0.43,   // balance = front share of downforce
+    rho: 1.2, CdA: 0.655, ClA: 1.25, balance: 0.43,   // balance = front share of downforce
     cpHeight: 0.55, heightSensF: 0.35, heightSensR: 0.20, yawDrag: 1.8,
   },
 };
@@ -320,7 +321,7 @@ function rawScores(spec) {
   // 0-100 mph point-mass integration with 0.13 s shift gaps
   let v = 0, t = 0; const dt = 0.01, target = 44.704;
   while (v < target && t < 30) { v += est.accelAt(v) * dt; t += dt; }
-  const t100 = t + 0.13 * 1;
+  const t100 = t + spec.gearbox.shiftTime;
   const aLat = est.maxLateralAccel(45, 0);
   const dec = est.brakeAt(26.8);
   return { vTop, t100, aLat, dec };

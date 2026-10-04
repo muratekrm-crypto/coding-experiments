@@ -72,6 +72,7 @@ export class UI {
     this.root.addEventListener('pointerdown', () => this._inputMode('kb'), { passive: true });
     addEventListener('gamepadconnected', () => { this._padPresent = true; });
     try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.root.classList.add('reduced'); } catch (e) { /* ignore */ }
+    try { if (matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) this.root.classList.add('touch'); } catch (e) { /* ignore */ }
   }
 
   // ================================================================== events
@@ -132,6 +133,7 @@ export class UI {
     s.root.classList.add('is-active');
     if (s.scope) this.nav.setBase(s.scope); else this.nav.clear();
     this.emit('screen', { name });
+    if (name === 'carselect') this.emit('open-carselect', { selectedId: this.selectedId });
     if (name === 'carselect' || name === 'main') requestAnimationFrame(() => this.emit('preview-rect', this.carPreviewRect));
     return s;
   }
@@ -158,6 +160,18 @@ export class UI {
   showSettings() { this._go('setup', 'settings'); }
   showControls() { this._go('controls'); }
   showAbout() { this._go('about'); }
+  /** swap the circuit: rebuilds the minimap and the track facts on the About / Setup screens */
+  setTrack(track) {
+    this.track = track || null;
+    this.trackName = (track && track.def && track.def.name) || this.trackName;
+    const L = track ? track.length : 3219;
+    this.lapSeconds = L / 80;
+    Object.assign(this.setupCtx, { lapMi: (L / 1609.344).toFixed(1), lapKm: (L / 1000).toFixed(2) });
+    this.hud.setTrack(this.track);
+    const cur = this.curName, arg = this._curArg;
+    for (const n of ['main', 'about', 'setup']) { const s = this.screens[n]; if (s) { s.root.remove(); delete this.screens[n]; } }
+    if (this.cur && ['main', 'about', 'setup'].includes(cur)) { this.cur = null; this.curName = ''; this._go(cur, arg, { noHistory: true }); }
+  }
   /** progress 0..1, status text. Stays up until hideLoading()/hideAll()/another show*. */
   showLoading(progress = 0, text) {
     if (this.curName !== 'loading') { this._go('loading', null, { push: false, noHistory: true }); }
@@ -213,8 +227,8 @@ export class UI {
   _confirmCar() {
     const r = this.byId[this.selectedId];
     this._persist();
+    this._back();                       // first return to the previous screen, so a handler of 'confirm-car' can show something else
     this.emit('confirm-car', { id: r.id, racer: r });
-    this._back();
   }
 
   // ================================================================== settings
@@ -282,7 +296,10 @@ export class UI {
   }
   _resultsAction(id) {
     if (id === 'race-again') this.emit('race-again', this.lastRaceOptions ? { ...this.lastRaceOptions } : { mode: 'race', carId: this.selectedId, ...this.getOptions('race') });
-    else if (id === 'change-car') { this._go('carselect', null, { push: false }); this.selectCar(this.selectedId, { force: true }); this.emit('change-car'); }
+    else if (id === 'change-car') {
+      this._go('setup', this.mode, { noHistory: false });          // confirm-car returns to the race setup
+      this._go('carselect', null, { push: true }); this.selectCar(this.selectedId, { force: true }); this.emit('change-car');
+    }
     else if (id === 'main-menu') { this.showMainMenu(); this.emit('main-menu'); }
   }
 

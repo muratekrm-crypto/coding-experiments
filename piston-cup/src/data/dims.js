@@ -7,8 +7,8 @@
 
 export const CAR = {
   wheelbase: 2.79,       // Gen-6/Next-Gen Cup style (110 in)
-  trackFront: 1.83,
-  trackRear: 1.83,
+  trackFront: 1.66,      // 65 in – tyre outer faces line up with the body sides (BODY.width 1.94 m)
+  trackRear: 1.66,
   wheelRadius: 0.355,    // 28 in tall tyre
   tireWidth: 0.30,
   rimRadius: 0.228,      // 18 in rim -> visible sidewall

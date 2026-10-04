@@ -13,7 +13,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setPixelRatio(1);
 renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = Number(params.get("exp") || 0.8);
+renderer.toneMappingExposure = Number(params.get("exp") || 0.5);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -26,7 +26,7 @@ const camera = new THREE.PerspectiveCamera(32, W / H, 0.05, 8000);
 const sky = new Sky();
 sky.scale.setScalar(6000);
 const su = sky.material.uniforms;
-su.turbidity.value = 3.2; su.rayleigh.value = 1.4; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
+su.turbidity.value = 2.2; su.rayleigh.value = 1.1; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
 if (su.cloudCoverage) { su.cloudCoverage.value = 0.25; su.cloudDensity.value = 0.35; }
 const elev = Number(params.get('elev') || 38), azim = Number(params.get('azim') || 145);
 const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
@@ -51,9 +51,9 @@ for (let i = 0; i < 14; i++) {
 }
 const envRT = pmrem.fromScene(envScene, 0.02, 0.1, 3000);
 scene.environment = envRT.texture;
-scene.environmentIntensity = Number(params.get("envi") || 0.45);
+scene.environmentIntensity = Number(params.get("envi") || 1.0);
 
-const sun = new THREE.DirectionalLight(0xfff3e2, Number(params.get("sun") || 4.5));
+const sun = new THREE.DirectionalLight(0xfff3e2, Number(params.get("sun") || 3.2));
 sun.position.copy(sunDir).multiplyScalar(40);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -94,12 +94,19 @@ function clearCars() { for (const c of cars) { scene.remove(c.model.object3d); c
 function addCar(id, x, z, yaw, q = quality) {
   const racer = BY_ID[id] || ROSTER.find((r) => r.id === id) || ROSTER[0];
   const t0 = performance.now();
-  const model = createCarModel(racer, { quality: q, envMap: envRT.texture });
+  const model = createCarModel(racer, { quality: q, envMap: envRT.texture, debugTiming: true });
   const ms = performance.now() - t0;
   model.object3d.position.set(x, 0, z); model.object3d.rotation.y = yaw;
   scene.add(model.object3d);
   const st = staticState(params);
   model.update(st, 0.016);
+  if (params.get('clay')) {
+    const body = model.object3d.getObjectByName('body');
+    const grey = new THREE.DataTexture(new Uint8Array([200, 200, 200, 255]), 1, 1); grey.needsUpdate = true; grey.colorSpace = THREE.SRGBColorSpace;
+    body.material[0].map = grey;
+  }
+  if (params.get('lod')) model.setLOD(Number(params.get('lod')));
+  model.object3d.userData.model = model;
   cars.push({ id, model, ms });
   return model;
 }
@@ -134,6 +141,7 @@ function setView(v) {
 }
 function render() { renderer.render(scene, camera); }
 
+window.__info = () => { renderer.info.reset(); renderer.info.autoReset = false; render(); const r = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, textures: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; };
 window.__show = (id, view = 'front34') => {
   clearCars(); addCar(id, 0, 0, 0); setView(view);
   sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.updateProjectionMatrix();

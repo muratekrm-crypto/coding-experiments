@@ -54,6 +54,7 @@ vec4 pcTri(float sc) {
 `;
 const PAINT_MAIN = /* glsl */`
   vec4 pcMask = texture2D(uMask, vMapUv);
+  if (vMapUv.y < 0.0036) pcMask = vec4(0.0, 1.0, 0.0, 0.0);
   float pcGloss = sampledDiffuseColor.a;
   vec3 pcCol = diffuseColor.rgb;
   float pcRough = roughness, pcMetal = metalness, pcCC = 1.0, pcFlake = uGrime.z, pcAO = 1.0, pcDent = 0.0;
@@ -72,18 +73,20 @@ const PAINT_MAIN = /* glsl */`
   pcCol = mix(pcCol, vec3(0.008), pcMask.g); pcRough = mix(pcRough, 0.75, pcMask.g); pcCC *= 1.0 - pcMask.g;
   pcMetal *= 1.0 - pcMask.g; pcFlake *= 1.0 - pcMask.g; pcAO *= 1.0 - 0.7 * pcMask.g;
   // window net strands
-  float pcNet = pcMask.b * (1.0 - pcMask.r);
+  float pcEndN = smoothstep(0.35, 0.6, abs(vObjN.z));
+  float pcLampM = pcMask.b * pcEndN;
+  float pcNet = pcMask.b * (1.0 - pcEndN) * (1.0 - pcMask.r);
   pcCol = mix(pcCol, vec3(0.045, 0.045, 0.05), pcNet); pcRough = mix(pcRough, 0.9, pcNet); pcCC *= 1.0 - pcNet;
   // ---- mouth on the front fascia
-  float pcFace = smoothstep(0.25, 0.6, vObjN.z) * step(uMouthB.z - 0.45, vObj.z);
+  float pcFace = smoothstep(0.12, 0.42, vObjN.z) * step(uMouthB.z - 0.6, vObj.z);
   if (pcFace > 0.0) {
     vec2 mp = vec2(vObj.x, vObj.y - uMouthA.w);
     float hw = uMouthA.z, hh = uMouthB.x, open = uMouthA.x;
     float xn = mp.x / hw;
     float lens = sqrt(max(0.0, 1.0 - xn * xn));
     float cl = uMouthB.y * xn * xn + uMouthB.w * xn * 0.5 * hw;
-    float up = cl + hh * (0.22 + 0.5 * open) * lens;
-    float lo = cl - hh * (0.45 + 1.25 * open) * lens;
+    float up = cl + hh * (0.38 + 0.45 * open) * pow(lens, 0.7);
+    float lo = cl - hh * (0.62 + 1.3 * open) * pow(lens, 0.8);
     float dIn = min(mp.y - lo, up - mp.y);
     float aa = max(fwidth(mp.y), fwidth(mp.x)) * 1.2 + 0.0008;
     float inside = smoothstep(-aa, aa, dIn) * step(abs(xn), 0.999) * pcFace;
@@ -98,30 +101,32 @@ const PAINT_MAIN = /* glsl */`
     pcAO *= 1.0 - 0.8 * inside;
     pcBump.y += lipBand * sign(dIn) * 0.35 * (1.0 - inside);
     if (uMouthA.y > 0.5 && uMouthA.y < 1.5) {
-      // Chick Hicks: big chrome moustache grille above the mouth
-      float ax = abs(mp.x) / 0.5;
-      float mUp = 0.15 - 0.02 * ax - 0.07 * ax * ax * ax - 0.022 * exp(-mp.x * mp.x / 0.003);
-      float mLo = 0.045 + 0.02 * ax - 0.13 * ax * ax;
-      float din2 = min(mp.y - mLo, mUp - mp.y);
+      // Chick Hicks: big chrome moustache grille above the mouth (two drooping lobes, notch in the middle)
+      vec2 q = vec2(mp.x, mp.y - 0.2);
+      float ax = abs(q.x) / 0.56;
+      float cy = 0.035 - 0.11 * ax * ax - 0.018 * exp(-q.x * q.x / 0.0015);
+      float th = 0.075 * pow(max(0.0, 1.0 - ax), 0.55) * (0.45 + 1.1 * ax);
+      float din2 = th - abs(q.y - cy);
       float must = smoothstep(-aa, aa, din2) * step(ax, 1.0) * pcFace;
-      float bars = smoothstep(0.18, 0.3, abs(fract(mp.x * 30.0) - 0.5));
-      vec3 chrome = mix(vec3(0.02), vec3(0.92), bars);
-      float edge = 1.0 - smoothstep(0.0, 0.012, din2);
-      pcCol = mix(pcCol, mix(chrome, vec3(0.75), edge), must);
-      pcMetal = mix(pcMetal, mix(0.0, 1.0, max(bars, edge)), must);
-      pcRough = mix(pcRough, mix(0.6, 0.12, max(bars, edge)), must);
-      pcCC *= 1.0 - must * 0.5; pcFlake *= 1.0 - must;
-      pcBump.y += must * edge * sign(mp.y - (mUp + mLo) * 0.5) * 0.5;
+      float bars = smoothstep(0.16, 0.3, abs(fract(q.x * 28.0) - 0.5));
+      vec3 chrome = mix(vec3(0.015), vec3(0.95), bars);
+      float edge = 1.0 - smoothstep(0.0, 0.014, din2);
+      pcCol = mix(pcCol, mix(chrome, vec3(0.85), edge), must);
+      pcMetal = mix(pcMetal, max(bars, edge), must);
+      pcRough = mix(pcRough, mix(0.6, 0.1, max(bars, edge)), must);
+      pcCC *= 1.0 - must * 0.5; pcFlake *= 1.0 - must; pcAO *= 1.0 - 0.5 * must * (1.0 - bars);
+      float mUp = cy + th, mLo = cy - th;
+      pcBump.y += must * edge * sign(q.y - cy) * 0.5;
     }
   }
   // ---- lamps (decal area marked in mask alpha)
   float pcRear = 1.0 - step(0.0, vObj.z);
-  pcEmis += pcMask.a * pcRear * vec3(1.0, 0.03, 0.015) * (uLamp.z + uLamp.x * 9.0);
-  pcEmis += pcMask.a * (1.0 - pcRear) * vec3(1.0, 0.92, 0.78) * (uLamp.w + uLamp.y * 5.0);
+  pcEmis += pcLampM * pcRear * vec3(1.0, 0.03, 0.015) * (uLamp.z + uLamp.x * 9.0);
+  pcEmis += pcLampM * (1.0 - pcRear) * vec3(1.0, 0.92, 0.78) * (uLamp.w + uLamp.y * 5.0);
   // ---- road grime, rubber pick-up
   vec4 pcN1 = pcTri(0.45);
   float pcLow = 1.0 - smoothstep(0.05, 0.55, vObj.y);
-  float pcDirt = uGrime.x * pcLow * smoothstep(0.35, 0.8, pcN1.b + 0.3 * pcLow);
+  float pcDirt = uGrime.x * pcLow * pcLow * smoothstep(0.45, 0.85, pcN1.b * 0.7 + 0.45 * pcLow);
   pcCol = mix(pcCol, vec3(0.15, 0.135, 0.12), pcDirt * 0.75);
   pcRough = mix(pcRough, 0.8, pcDirt); pcCC *= 1.0 - 0.75 * pcDirt; pcFlake *= 1.0 - pcDirt;
   float pcSideW = smoothstep(0.55, 0.9, abs(vObj.x));
@@ -297,7 +302,7 @@ export function createEyeMaterial({ iris, lid, envMap, aspect = 1.2, character =
     name: 'car-windshield-eyes', color: 0xffffff, roughness: 0.3, metalness: 0,
     clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 1.0,
   });
-  m.defines = { USE_UV: '' };
+  m.defines = { ...(m.defines || {}), USE_UV: '' };
   if (envMap) m.envMap = envMap;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -307,6 +312,54 @@ export function createEyeMaterial({ iris, lid, envMap, aspect = 1.2, character =
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = eyeRough;');
   };
   m.customProgramCacheKey = () => 'pc-eyes-v2';
+  m.userData.u = u;
+  return m;
+}
+
+// ------------------------------------------------------------------ multi-part material (wheels, calipers, static parts)
+// Part ids (see wheels.js PART): 0 tyre(tex) 1 rim 2 chrome 3 rotor 4 caliper 5 matte black 6 body colour 7 exhaust 8 spoiler 9 nut
+const MP_PARS = /* glsl */`
+uniform vec3 uPartCol[10];
+uniform vec4 uPartPBR[10];   // roughness, metalness, clearcoat, unused
+uniform sampler2D uTyre;
+uniform float uTyreWear;
+varying float vPart;
+`;
+export function createPartsMaterial({ rim, caliper, body, spoiler, envMap }) {
+  const lin = (c) => new THREE.Color(c);
+  const cols = [lin('#151515'), lin(rim), lin('#e8e8e8'), lin('#5c5854'), lin(caliper), lin('#0c0c0d'), lin(body), lin('#6e5a48'), lin(spoiler), lin('#c9c9c9')];
+  const pbr = [
+    new THREE.Vector4(0.82, 0, 0, 0), new THREE.Vector4(0.32, 0.4, 0.9, 0), new THREE.Vector4(0.08, 1, 0, 0), new THREE.Vector4(0.38, 1, 0, 0),
+    new THREE.Vector4(0.35, 0.1, 0.7, 0), new THREE.Vector4(0.6, 0, 0.15, 0), new THREE.Vector4(0.32, 0.25, 1, 0), new THREE.Vector4(0.3, 1, 0, 0),
+    new THREE.Vector4(0.32, 0.25, 1, 0), new THREE.Vector4(0.2, 1, 0, 0),
+  ];
+  const u = { uPartCol: { value: cols }, uPartPBR: { value: pbr }, uTyre: { value: null }, uTyreWear: { value: 0 } };
+  const m = new THREE.MeshPhysicalMaterial({ name: 'car-parts', color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06 });
+  m.defines = { ...(m.defines || {}), USE_UV: '' };
+  if (envMap) m.envMap = envMap;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aPart;\nvarying float vPart;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + MP_PARS)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        int pid = int(vPart + 0.5);
+        vec3 mpCol = uPartCol[pid];
+        vec4 mpP = uPartPBR[pid];
+        if (pid == 0) {
+          vec3 t = texture2D(uTyre, vUv).rgb;
+          mpCol = t;
+          // scuffed tread: lighter, rougher in the middle of the tread band
+          float tread = smoothstep(0.31, 0.36, vUv.y) * (1.0 - smoothstep(0.64, 0.69, vUv.y));
+          mpP.x = mix(0.78, 0.62, tread);
+        }
+        diffuseColor.rgb = mpCol;`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n roughnessFactor = mpP.x; metalnessFactor = mpP.y;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= mpP.z;');
+  };
+  m.customProgramCacheKey = () => 'pc-parts-v1';
   m.userData.u = u;
   return m;
 }

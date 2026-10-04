@@ -29,6 +29,9 @@ export const cssHud = /* css */ `
 
 /* ------------------------------------------------------------ lap plate (top-centre) */
 .pc-ui .hud-tc { left:50%; top:1.1em; transform:translateX(-50%); }
+.pc-ui .hud-btns { position:absolute; left:calc(100% + .9em); top:0; display:none; gap:.4em; pointer-events:auto; }
+.pc-ui.touch .hud-btns { display:flex; }
+.pc-ui .hud-btns button { height:2.6em; min-width:2.8em; padding:0 .8em; font-family:var(--f-disp); font-weight:900; font-style:italic; letter-spacing:.1em; background:rgba(5,8,15,.85); box-shadow:inset 0 0 0 1px rgba(255,255,255,.3); clip-path:polygon(.4em 0,100% 0,calc(100% - .4em) 100%,0 100%); }
 .pc-ui .lp { position:relative; display:flex; align-items:center; gap:1.4em; height:3.1em; padding:0 2.4em 0 1.9em; background:linear-gradient(180deg, rgba(10,15,27,.9), rgba(5,8,15,.88)); clip-path:polygon(1em 0,calc(100% - 1em) 0,100% 100%,0 100%); filter:drop-shadow(0 .2em .5em rgba(0,0,0,.5)); }
 .pc-ui .lp-a { display:flex; align-items:baseline; gap:.5em; }
 .pc-ui .lp-k { font-family:var(--f-disp); font-style:italic; font-weight:900; text-transform:uppercase; letter-spacing:.16em; font-size:.82em; color:#fff; background:var(--red); padding:.15em .8em .15em .6em; align-self:center; clip-path:polygon(0 0,100% 0,calc(100% - .4em) 100%,0 100%); }
@@ -183,7 +186,7 @@ export const cssHud = /* css */ `
 .pc-ui .flag.pop { animation:pc-drop .35s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes pc-drop { from { transform:translate(-50%,-1.2em); opacity:0; } to { transform:translate(-50%,0); opacity:1; } }
 
-.pc-ui .toasts { position:absolute; left:50%; top:30%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.5em; }
+.pc-ui .toasts { position:absolute; left:50%; top:33%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:.5em; }
 .pc-ui .toast { position:relative; padding:.5em 2.6em .5em 2.2em; background:linear-gradient(90deg, rgba(5,8,15,.92), rgba(10,15,27,.82)); clip-path:polygon(.9em 0,100% 0,calc(100% - .9em) 100%,0 100%);
   font-family:var(--f-disp); font-style:italic; font-weight:900; text-transform:uppercase; letter-spacing:.11em; font-size:1.75em; white-space:nowrap; animation:pc-toast .38s cubic-bezier(.2,.9,.3,1.15) both; }
 .pc-ui .toast i { position:absolute; left:0; top:0; bottom:0; width:.5em; background:var(--blue3); }
@@ -193,20 +196,20 @@ export const cssHud = /* css */ `
 @keyframes pc-toast { from { transform:translateY(.8em) scale(.9); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes pc-toast-out { to { transform:translateY(-.5em); opacity:0; } }
 
-.pc-ui .radio { position:absolute; left:1.2em; bottom:18.4em; display:flex; align-items:center; gap:.9em; width:23em; padding:.6em 1.4em .6em .9em; background:linear-gradient(90deg, rgba(10,15,27,.94), rgba(5,8,15,.84)); clip-path:polygon(0 0,100% 0,calc(100% - .8em) 100%,0 100%); box-shadow:inset .28em 0 0 var(--blue3); }
+.pc-ui .radio { position:absolute; left:50%; top:9.6em; transform:translateX(-50%); display:flex; align-items:center; gap:.9em; width:23em; padding:.6em 1.4em .6em .9em; background:linear-gradient(90deg, rgba(10,15,27,.94), rgba(5,8,15,.84)); clip-path:polygon(0 0,100% 0,calc(100% - .8em) 100%,0 100%); box-shadow:inset .28em 0 0 var(--blue3); }
 .pc-ui .rd-i { width:1.8em; height:1.8em; flex:none; color:var(--blue3); } .pc-ui .rd-i svg { width:100%; height:100%; display:block; }
 .pc-ui .rd-t { display:flex; flex-direction:column; min-width:0; line-height:1.18; }
 .pc-ui .rd-t b { font-size:.68em; letter-spacing:.26em; text-transform:uppercase; color:var(--blue3); }
 .pc-ui .rd-t span { font-size:.95em; font-weight:700; letter-spacing:.02em; }
 .pc-ui .radio.pop { animation:pc-slide .3s cubic-bezier(.2,.9,.3,1.1) both; }
-@keyframes pc-slide { from { transform:translateX(-2em); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes pc-slide { from { transform:translate(-50%,-.8em); opacity:0; } to { transform:translate(-50%,0); opacity:1; } }
 
 /* ------------------------------------------------------------ compact layouts */
 .pc-ui.ui-xs .tw { width:14.5em; } .pc-ui.ui-xs .tw-lap { display:none; }
 .pc-ui.ui-xs .hud-tr { width:13em; } .pc-ui.ui-xs .gp, .pc-ui.ui-xs .tb-r.last { display:none; }
 .pc-ui.ui-xs .st { width:12em; padding:.5em .6em; } .pc-ui.ui-xs .st-car { grid-template-rows:3em 3em; grid-template-columns:2.6em 1fr 2.6em; } .pc-ui.ui-xs .draft { display:none; } .pc-ui.ui-xs .ty .t { display:none; }
 .pc-ui.ui-xs .dial { width:11em; height:11em; } .pc-ui.ui-xs .pedal { height:6em; }
-.pc-ui.ui-xs .pos-n { font-size:3.4em; } .pc-ui.ui-xs .radio { bottom:14em; width:19em; }
+.pc-ui.ui-xs .pos-n { font-size:3.4em; } .pc-ui.ui-xs .radio { top:7.6em; width:19em; }
 .pc-ui.ui-xs .lp { height:2.6em; } .pc-ui.ui-xs .flag { top:4.6em; }
 .pc-ui.ui-sm .tb-r.last .d { display:none; }
 `;

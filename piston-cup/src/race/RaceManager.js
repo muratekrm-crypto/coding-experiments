@@ -34,7 +34,9 @@ export class RaceManager {
     let picks;
     const player = roster.find((r) => r.id === playerId) || roster[0];
     if (o.mode === 'timetrial') picks = [player];
-    else if (o.preset === 'tiebreaker') {
+    else if (o.opponentIds && o.opponentIds.length) {
+      picks = [player, ...o.opponentIds.map((id) => roster.find((r) => r.id === id)).filter((r) => r && r.id !== player.id)];
+    } else if (o.preset === 'tiebreaker') {
       const ids = TIEBREAKER_IDS.slice(); if (!ids.includes(player.id)) ids[ids.length - 1] = player.id;
       picks = ids.map((id) => roster.find((r) => r.id === id)).filter(Boolean);
     } else {
@@ -57,6 +59,7 @@ export class RaceManager {
     // AI drivers + grid order (qualifying = estimated lap time with a little noise; film grid for the tie-breaker preset)
     for (const c of cars) {
       if (!c.isPlayer) {
+        c.vehicle.softContact = true;      // AI-vs-AI contact is softened by the physics (human contact stays fully physical)
         c.vehicle.assists = Object.assign(c.vehicle.assists || {}, { abs: true, tcs: true, stability: true, steerAssist: false, autoShift: true });
         c.driver = new Driver({ racer: c.racer, vehicle: c.vehicle, track: this.track, line: this.line, est: c.vehicle, difficulty: o.difficulty, seed: 17, length: (BODY[c.racer.archetype] || BODY.stock).length });
         c.qualTime = c.driver.profile.lapTime() / c.driver.paceScale * (1 + (Math.random() - 0.5) * 0.004);
@@ -83,22 +86,29 @@ export class RaceManager {
   _placeOnGrid() {
     const t = this.track, rolling = this.opt.start === 'rolling';
     const n = this.cars.length;
-    const rowStart = n > 6 ? 150 : 60;
+    const rowStart = rolling ? (n > 6 ? 300 : 150) : (n > 6 ? 150 : 60);
     this.cars.forEach((c, i) => {
       const row = Math.floor(i / 2), inside = i % 2 === 0;
       const s = -(rowStart + row * FIELD_GAP_ROWS) - (inside ? 0 : 5);
       const lane = inside ? 3.6 : -3.6;
       const sw = t.wrapS(s);
-      c.vehicle.placeOnTrack(sw, n === 1 ? 0 : lane, 0);
+      c.vehicle.placeOnTrack(sw, n === 1 ? 0 : lane, rolling ? PACE_SPEED : 0);
       c.prevS = sw; c.dist = s;
       c.lapsCompleted = 0;
-      if (c.driver) { c.driver.nSmooth = lane; c.driver.lane = c.driver.laneBase = (inside ? 1 : -1) * 0.0 + (c.driver.laneBase); }
+      if (c.driver) {
+        // keep the formation lane after the green flag (lane is relative to the fast line)
+        const rel = Math.max(-14, Math.min(1.5, lane - this.line.nAt(sw + 14)));
+        c.driver.nSmooth = lane; c.driver.setLane(rel);
+      }
     });
     this.time = 0;
   }
 
   // ------------------------------------------------------------------ control
-  startCountdown() { this.phase = 'grid'; this.phaseTime = 0; this.flag = 'grid'; this._emit('phase', 'grid'); }
+  startCountdown() {
+    if (this.opt.start === 'rolling' && this.opt.mode !== 'timetrial') { this.begin(); return; }   // field is already rolling behind the pace car
+    this.phase = 'grid'; this.phaseTime = 0; this.flag = 'grid'; this._emit('phase', 'grid');
+  }
   begin() { // leave the grid: rolling start behind the pace car
     this.phase = 'pace'; this.phaseTime = 0; this.flag = 'pace';
     if (this.opt.mode === 'timetrial') { this._green(true); return; }
@@ -119,7 +129,8 @@ export class RaceManager {
     this.time += dt; this.phaseTime += dt;
     const L = this.track.length;
     const racing = this.phase === 'green' || this.phase === 'white' || this.phase === 'checkered';
-    if (racing) this.raceTime += dt;
+    if (racing) this.started = true;
+    if (this.started && this.phase !== 'finished') this.raceTime += dt;        // the clock keeps running under yellow
 
     // --- progress, laps, timing
     for (const c of this.cars) {
@@ -128,6 +139,9 @@ export class RaceManager {
       const ds = this.track.deltaS(c.prevS, v.s);
       if (Math.abs(ds) < 80) c.dist += ds; else c.dist = this._resync(c, v);
       c.prevS = v.s;
+      // lateral velocity along the track (smoothed) – the AI predicts neighbours' lane changes with it
+      const nd = c.prevN === undefined ? 0 : (v.n - c.prevN) / Math.max(dt, 1e-4);
+      c.nDot = c.nDot === undefined ? 0 : c.nDot + (Math.max(-12, Math.min(12, nd)) - c.nDot) * 0.25; c.prevN = v.n;
       const laps = Math.floor(c.dist / L);
       if (laps > c.lapsCompleted && racing && this.phase !== 'grid') {
         c.lapsCompleted = laps;
@@ -205,7 +219,7 @@ export class RaceManager {
     const slow = v.speed < 5 && this.phaseTime > 8;
     c.stopped = slow ? c.stopped + dt : Math.max(0, c.stopped - dt * 2);
     const d = v.damage ? Math.max(v.damage.front || 0, v.damage.rear || 0, v.damage.left || 0, v.damage.right || 0) : 0;
-    if (!c.wreck && (upY < 0.3 || c.stopped > 6 || d > 0.95)) c.wreck = { t: this.raceTime, reported: false, reason: upY < 0.3 ? 'flipped' : c.stopped > 6 ? 'stopped' : 'damage' };
+    if (!c.wreck && (upY < 0.3 || c.stopped > 6 || d > 0.95)) c.wreck = { t: this.time, reported: false, reason: upY < 0.3 ? 'flipped' : c.stopped > 6 ? 'stopped' : 'damage' };
     if (c.wreck && upY > 0.7 && v.speed > 12 && c.stopped < 1) c.wreck = null;   // drove away
   }
 
@@ -215,12 +229,13 @@ export class RaceManager {
   }
 
   _yellowStep(dt) {
-    // tow wrecked AI cars away after a delay; player can recover with R
+    // keep watching for stopped/flipped cars under yellow, tow wrecked AI cars away after a delay; player can recover with R
+    for (const c of this.cars) { if (!c.out && !c.finished && !c.inPit) this._watch(c, dt); }
     let wrecks = 0;
     for (const c of this.cars) {
       if (c.out || !c.wreck) continue;
-      if (c.isPlayer) { wrecks++; continue; }
-      if (this.raceTime - c.wreck.t > 14) this._retire(c, 'wrecked');
+      if (c.isPlayer) { if (this.time - c.wreck.t > 22) { this.recover(c); this._emit('towed', { car: c }); } else wrecks++; continue; }   // player: recover with R, or get towed back after 22 s
+      if (this.time - c.wreck.t > 14) this._retire(c, 'wrecked');
       else wrecks++;
     }
     // bunch check: biggest gap between consecutive running cars
@@ -309,6 +324,7 @@ export class RaceManager {
     for (const c of this.cars) ctx.others.push(c);
     ctx.mode = mode === 'pace' || mode === 'yellow' || mode === 'grid' || mode === 'finished' ? mode : 'green';
     ctx.paceSpeed = PACE_SPEED;
+    ctx.sinceGreen = (this.phase === 'green' || this.phase === 'white') ? this.phaseTime : 0;
     let rank = 0;
     for (const c of this.standings) {
       if (c.out) continue;

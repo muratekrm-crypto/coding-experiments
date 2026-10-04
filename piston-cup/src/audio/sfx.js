@@ -1,6 +1,6 @@
 // Offline generators for the one-shot / looped sound effects (rendered once into Float32Arrays, cached by GameAudio).
 // Everything is procedural: noise bursts, modal metal rings, swept sines, grain clouds.
-import { mulberry32, Biquad, Res, normalize, addModes, makeLoop, gauss } from './dsp.js';
+import { mulberry32, Biquad, Res, normalize, addModes, makeLoop, gauss, fadeOut } from './dsp.js';
 
 const TAU = Math.PI * 2;
 
@@ -20,7 +20,7 @@ export function genImpactWall(sr, seed = 1) {
     v += 0.9 * clp.p(chp.p(rnd() * 2 - 1)) * Math.exp(-t / 0.011);          // concrete crack
     thud[i] = v * att;
   }
-  normalize(thud, 0.95);
+  fadeOut(thud, Math.floor(sr * 0.25)); normalize(thud, 0.95);
 
   const crunch = new Float32Array(Math.floor(sr * 1.4));
   addModes(crunch, sr, 0, [[186, 0.5, 0.33], [341, 0.42, 0.27], [623, 0.36, 0.21], [1017, 0.30, 0.17], [1762, 0.24, 0.11], [2790, 0.2, 0.08], [4310, 0.12, 0.05]], 0.9, rnd, 0.04);
@@ -43,7 +43,7 @@ export function genImpactWall(sr, seed = 1) {
     const s0 = Math.floor(sr * (0.04 + 0.7 * rnd() * rnd())), f = 3800 + 5200 * rnd(), dec = 0.02 + 0.05 * rnd();
     addModes(crunch, sr, s0, [[f, 0.12 + 0.2 * rnd(), dec], [f * 1.51, 0.08, dec * 0.7]], 1);
   }
-  normalize(crunch, 0.95);
+  fadeOut(crunch, Math.floor(sr * 0.3)); normalize(crunch, 0.95);
   return { thud, crunch };
 }
 
@@ -57,7 +57,7 @@ export function genImpactCar(sr, seed = 2) {
     const t = i / sr; ph += TAU * (52 + 60 * Math.exp(-t / 0.03)) / sr;
     bump[i] = (Math.sin(ph) * Math.exp(-t / 0.08) + 1.2 * nlp.p(rnd() * 2 - 1) * Math.exp(-t / 0.035)) * (1 - Math.exp(-t / 0.0008));
   }
-  normalize(bump, 0.95);
+  fadeOut(bump, Math.floor(sr * 0.12)); normalize(bump, 0.95);
   const metal = new Float32Array(Math.floor(sr * 0.9));
   addModes(metal, sr, 0, [[412, 0.5, 0.16], [690, 0.42, 0.12], [1220, 0.4, 0.10], [1980, 0.3, 0.07], [3350, 0.2, 0.05]], 1, rnd, 0.05);
   const hp = new Biquad().set('hp', 1500, 0.7, sr);
@@ -70,7 +70,7 @@ export function genImpactCar(sr, seed = 2) {
     const e = Math.min(1, t / 0.006) * Math.exp(-t / 0.17);
     metal[i] += bp.p(rnd() * 2 - 1) * e * (0.7 + 0.9 * Math.abs(rnd() - 0.5)) * 0.9;
   }
-  normalize(metal, 0.95);
+  fadeOut(metal, Math.floor(sr * 0.25)); normalize(metal, 0.95);
   return { bump, metal };
 }
 
@@ -114,7 +114,7 @@ export function genGear(sr, seed = 4) {
   addModes(x, sr, 0, [[2400, 0.35, 0.012], [3900, 0.18, 0.008], [1350, 0.25, 0.02]], 1);
   const hp = new Biquad().set('hp', 1800, 0.7, sr);
   for (let i = 0; i < sr * 0.004; i++) x[i] += hp.p(rnd() * 2 - 1) * 0.7;
-  return normalize(x, 0.95);
+  return normalize(fadeOut(x, Math.floor(sr * 0.06)), 0.95);
 }
 
 /** Air impact wrench: spin-up, ~36 Hz hammering with metallic rattle, spin-down. */

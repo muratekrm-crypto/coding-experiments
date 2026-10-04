@@ -150,7 +150,7 @@ export const cssMenus = /* css */ `
 .pc-ui .tabs > .tab-sh:first-child { margin:0 .6em 0 0; }
 .pc-ui .su-rows { flex:1; min-height:0; padding:.55em 1.1em; overflow:hidden; }
 .pc-ui .row { position:relative; display:flex; align-items:center; gap:1em; height:2.75em; margin:.16em 0; padding:0 1.1em; background:linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,.025)); clip-path:polygon(0 0,100% 0,calc(100% - .6em) 100%,0 100%); transition:background .12s; }
-.pc-ui .row.is-focus { background:linear-gradient(90deg, rgba(255,194,14,.3), rgba(255,194,14,.05)); box-shadow:inset .26em 0 0 var(--yel); }
+.pc-ui .row.is-focus { background:linear-gradient(90deg, rgba(255,194,14,.4), rgba(255,194,14,.07)); box-shadow:inset .26em 0 0 var(--yel); }
 .pc-ui .row.locked { opacity:.62; }
 .pc-ui .r-l { flex:none; width:13em; font-size:.88em; white-space:nowrap; font-weight:800; letter-spacing:.11em; text-transform:uppercase; display:flex; align-items:center; gap:.5em; }
 .pc-ui .r-lock { display:none; font-size:.75em; }
@@ -178,18 +178,18 @@ export const cssMenus = /* css */ `
 .pc-ui .su-go { min-width:13em; height:2.9em; }
 
 .pc-ui .su-side { position:absolute; right:3.2em; top:6.4em; bottom:3.6em; width:23.8em; display:flex; flex-direction:column; }
-.pc-ui .sd-car { display:flex; align-items:center; gap:1em; padding:1em 1.2em .8em; flex-wrap:wrap; }
+.pc-ui .sd-car { display:flex; align-items:center; gap:.9em; padding:.8em 1.2em .6em; flex-wrap:wrap; }
 .pc-ui .sd-t { flex:1; min-width:0; }
 .pc-ui .sd-n { font-family:var(--f-disp); font-style:italic; font-weight:900; text-transform:uppercase; font-size:1.2em; line-height:1.05; }
 .pc-ui .sd-s { font-size:.8em; letter-spacing:.16em; text-transform:uppercase; color:var(--yel); margin-top:.25em; }
 .pc-ui .sd-chg { flex:none; width:100%; min-width:0; margin-top:.2em; }
 .pc-ui .sub-ph { margin-top:.4em; background:linear-gradient(90deg, var(--blue2), rgba(11,58,143,0)); }
 .pc-ui .su-side.is-settings .sub-ph, .pc-ui .su-side.is-settings .sd-kv { display:none; }
-.pc-ui .sd-kv { padding:.7em 1.2em .3em; }
-.pc-ui .kv { display:flex; align-items:baseline; justify-content:space-between; gap:1em; padding:.42em 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:.92em; }
+.pc-ui .sd-kv { padding:.5em 1.2em .2em; }
+.pc-ui .kv { display:flex; align-items:baseline; justify-content:space-between; gap:1em; padding:.3em 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:.92em; }
 .pc-ui .kv .k { font-size:.82em; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); font-weight:800; white-space:nowrap; }
 .pc-ui .kv .v { text-align:right; font-weight:800; letter-spacing:.03em; }
-.pc-ui .sd-track { margin:.8em 1.2em .2em; padding:.6em .9em; background:rgba(255,255,255,.06); border-left:.22em solid var(--red); display:flex; flex-direction:column; }
+.pc-ui .sd-track { margin:.6em 1.2em .9em; padding:.5em .9em; background:rgba(255,255,255,.06); border-left:.22em solid var(--red); display:flex; flex-direction:column; }
 .pc-ui .tr-k { font-size:.68em; letter-spacing:.3em; text-transform:uppercase; color:var(--yel); }
 .pc-ui .tr-v { font-family:var(--f-disp); font-style:italic; font-weight:900; text-transform:uppercase; font-size:1.05em; }
 .pc-ui .tr-s { font-size:.78em; color:var(--dim); letter-spacing:.06em; }

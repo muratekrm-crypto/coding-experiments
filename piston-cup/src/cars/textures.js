@@ -91,13 +91,15 @@ export function archDetails(lay) {
 function sidePolys(P, lay, fnZ) { return fnZ; }
 
 function buildArchetypeMaps(archName, res) {
+  const t0 = performance.now(); const tl = []; const mark = (n) => tl.push(n + ':' + Math.round(performance.now() - t0));
   const lay = getBodyLayout(archName);
   const a = lay.a;
   const W = res === 'hi' ? 2048 : 1024, H = W / 2;
   const det = archDetails(lay);
   // ---------------- mask channels drawn separately (white on black), then packed
-  const chan = () => { const c = makeCanvas(W, H); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; return { c, g, p: new AtlasPainter(g, W, H, lay) }; };
-  const R = chan(), G = chan(), B = chan(), A = chan(), Hh = chan();
+  const chan = (rf = false) => { const c = makeCanvas(W, H); const g = c.getContext('2d', rf ? { willReadFrequently: true } : undefined); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; return { c, g, p: new AtlasPainter(g, W, H, lay) }; };
+  const R = chan(), G = chan(), B = chan(), Hh = chan(true);
+  const A = B; // lamp mask shares the blue channel (only on the end faces; the shader separates by normal)
   Hh.g.fillStyle = '#808080'; Hh.g.fillRect(0, 0, W, H);
 
   // side window opening (DLO) polygon in (z, s)
@@ -141,6 +143,7 @@ function buildArchetypeMaps(archName, res) {
     // window frame groove
     Hh.p.pathSide(side, poly); Hh.g.strokeStyle = '#3a3a3a'; Hh.g.lineWidth = 0.008 * Hh.p.sx; Hh.g.stroke();
   }
+  mark('dlo');
   // rear window
   {
     const pts = [], z0 = a.zBackBase + 0.05, z1 = a.zRoofBack - 0.04, n = 24;
@@ -160,6 +163,7 @@ function buildArchetypeMaps(archName, res) {
     Hh.g.fillStyle = '#505050';
     for (let i = -6; i <= 6; i++) { Hh.p.pathTop([[z0 + 0.012, i * 0.09 - 0.03], [z0 + 0.012, i * 0.09 + 0.03], [z0 + 0.04, i * 0.09 + 0.03], [z0 + 0.04, i * 0.09 - 0.03]]); Hh.g.fill(); }
   }
+  mark('glass');
   // ---------------- panel lines (height map: dark = groove)
   const groove = (draw, w = 0.006) => { Hh.g.strokeStyle = '#2a2a2a'; Hh.g.lineWidth = Math.max(1.5, w * Hh.p.sx); Hh.g.lineCap = 'round'; Hh.g.lineJoin = 'round'; draw(); Hh.g.stroke(); };
   for (const side of ['left', 'right']) {
@@ -194,7 +198,6 @@ function buildArchetypeMaps(archName, res) {
     const [px, py] = Hh.p.top(z, w);
     Hh.g.fillStyle = '#3a3a3a'; Hh.g.beginPath(); Hh.g.ellipse(px, py, 0.022 * Hh.p.sx, 0.022 * Hh.p.ty, 0, 0, 7); Hh.g.fill();
     Hh.g.fillStyle = '#b8b8b8'; Hh.g.beginPath(); Hh.g.ellipse(px, py, 0.014 * Hh.p.sx, 0.014 * Hh.p.ty, 0, 0, 7); Hh.g.fill();
-    B.g.fillStyle = '#fff'; const [bx, by] = B.p.top(z, w); B.g.beginPath(); B.g.ellipse(bx, by, 0.016 * B.p.sx, 0.016 * B.p.ty, 0, 0, 7); B.g.fill();
   };
   for (const s of [1, -1]) { pin(det.hoodFront - 0.12, s * 0.42); pin(a.zCowl + 0.16, s * 0.5); pin(det.trunkRear + 0.12, s * 0.5); }
   // NASCAR roof flaps (two panels near the back of the roof, one angled) + roof rails
@@ -210,6 +213,7 @@ function buildArchetypeMaps(archName, res) {
     Hh.g.strokeStyle = '#c8c8c8'; Hh.g.lineWidth = 0.012 * Hh.p.ty;
     for (const s of [1, -1]) { const pts = []; for (let z = a.zRoofBack + 0.05; z <= a.zHeader - 0.08; z += 0.05) pts.push([z, s * (lay.at(z).w.E1 - 0.035)]); Hh.p.pathTop(pts, false); Hh.g.stroke(); }
   }
+  mark('panels');
   // ---------------- front & rear ends
   const L = a.lamps;
   const lampPoly = (end, l, sgn) => {
@@ -231,37 +235,39 @@ function buildArchetypeMaps(archName, res) {
     const f0 = lay.frontOutline; let fmin = 1e9; for (const p of f0) fmin = Math.min(fmin, p[1]);
     G.p.pathEnd('front', [[-0.9, fmin - 0.05], [0.9, fmin - 0.05], [0.9, fmin + 0.03], [-0.9, fmin + 0.03]]); G.g.fill();
   }
-  // ---------------- pack mask
-  const pack = (chans) => {
-    const datas = chans.map((ch) => ch.g.getImageData(0, 0, W, H).data);
-    const out = new Uint8Array(W * H * 4);
-    for (let y = 0; y < H; y++) {
-      const so = y * W * 4, dO = (H - 1 - y) * W * 4;
-      for (let x = 0; x < W * 4; x += 4) for (let k = 0; k < 4; k++) out[dO + x + k] = datas[k][so + x];
-    }
-    return out;
-  };
-  const maskData = pack([R, G, B, A]);
-  const mask = new THREE.DataTexture(maskData, W, H, THREE.RGBAFormat);
-  mask.generateMipmaps = true; mask.minFilter = THREE.LinearMipmapLinearFilter; mask.magFilter = THREE.LinearFilter; mask.anisotropy = 8; mask.needsUpdate = true;
+  mark('ends');
+  // ---------------- combine the mask channels with native compositing (white -> channel colour, then additive)
+  const M = makeCanvas(W, H), mg = M.getContext('2d');
+  mg.fillStyle = '#000'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'lighter';
+  for (const [C, colr] of [[R, '#ff0000'], [G, '#00ff00'], [B, '#0000ff']]) {
+    C.g.save(); C.g.globalCompositeOperation = 'multiply'; C.g.fillStyle = colr; C.g.fillRect(0, 0, W, H); C.g.restore();
+    mg.drawImage(C.c, 0, 0);
+  }
+  const mask = new THREE.CanvasTexture(M);
+  mask.colorSpace = THREE.NoColorSpace;
+  mask.generateMipmaps = true; mask.minFilter = THREE.LinearMipmapLinearFilter; mask.magFilter = THREE.LinearFilter; mask.anisotropy = 8;
   // ---------------- normal map from height (Sobel), with slight pre-blur
-  const hb = makeCanvas(W, H), hg = hb.getContext('2d');
-  hg.filter = 'blur(0.8px)'; hg.drawImage(Hh.c, 0, 0); hg.filter = 'none';
+  mark('mask');
+  const hg = Hh.g;
+  mark('blur');
   const hd = hg.getImageData(0, 0, W, H).data;
+  mark('getImage');
   const nd = new Uint8Array(W * H * 4);
-  const h = (x, y) => hd[((Math.min(H - 1, Math.max(0, y)) * W) + Math.min(W - 1, Math.max(0, x))) * 4] / 255;
-  const k = res === 'hi' ? 3.0 : 1.6;
+  const k = (res === 'hi' ? 3.0 : 1.6) / 255;
+  const W4 = W * 4;
   for (let y = 0; y < H; y++) {
-    const dO = (H - 1 - y) * W * 4;
+    const dO = (H - 1 - y) * W4, row = y * W4;
+    const up = (y > 0 ? y - 1 : 0) * W4, dn = (y < H - 1 ? y + 1 : H - 1) * W4;
     for (let x = 0; x < W; x++) {
-      const dx = (h(x + 1, y) - h(x - 1, y)) * k, dy = (h(x, y + 1) - h(x, y - 1)) * k;
-      // tangent space: +x = +u, +y = +v (v up = canvas up)
-      let nx = -dx, ny = dy, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
-      const i = dO + x * 4, hv = h(x, y);
-      nd[i] = (nx * 0.5 + 0.5) * 255; nd[i + 1] = (ny * 0.5 + 0.5) * 255; nd[i + 2] = (nz * 0.5 + 0.5) * 255;
-      nd[i + 3] = Math.max(0, Math.min(255, (0.35 + (hv / 0.502) * 0.65) * 255));
+      const xl = (x > 0 ? x - 1 : 0) * 4, xr = (x < W - 1 ? x + 1 : W - 1) * 4, x4 = x * 4;
+      const dx = (hd[row + xr] - hd[row + xl]) * k, dy = (hd[dn + x4] - hd[up + x4]) * k;
+      const il = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const i = dO + x4, hv = hd[row + x4];
+      nd[i] = (0.5 - dx * il * 0.5) * 255; nd[i + 1] = (0.5 + dy * il * 0.5) * 255; nd[i + 2] = (0.5 + il * 0.5) * 255;
+      const cav = 89 + hv * 1.27; nd[i + 3] = cav > 255 ? 255 : cav;
     }
   }
+  mark('sobel');
   const normal = new THREE.DataTexture(nd, W, H, THREE.RGBAFormat);
   normal.generateMipmaps = true; normal.minFilter = THREE.LinearMipmapLinearFilter; normal.magFilter = THREE.LinearFilter; normal.anisotropy = 8; normal.needsUpdate = true;
   return { mask, normal, W, H, details: det };
