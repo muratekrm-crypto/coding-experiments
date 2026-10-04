@@ -11,6 +11,8 @@ import {
   loadDocument,
   loadIssue,
   loadProject,
+  readableSpaceIds,
+  readableTeamIds,
 } from '../../authz/resources';
 import { loadOrgContext } from '../../authz/org-context';
 import type { Principal } from '../../auth/principal';
@@ -35,6 +37,7 @@ export function toNotificationDto(
   row: NotificationRow,
   actor: UserSummary | null,
   group?: { count: number; unreadCount: number },
+  accessible = true,
 ): Notification {
   const data = row.data as Notification['data'];
   return {
@@ -44,7 +47,11 @@ export function toNotificationDto(
     entityType: row.entityType,
     entityId: row.entityId,
     groupKey: row.groupKey,
-    data: { ...data, title: String(data.title ?? ''), url: String(data.url ?? '') },
+    // The render snapshot reveals titles and excerpts: never show it once access is gone.
+    data: accessible
+      ? { ...data, title: String(data.title ?? ''), url: String(data.url ?? '') }
+      : { title: '', url: '' },
+    accessible,
     readAt: row.readAt?.toISOString() ?? null,
     archivedAt: row.archivedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
@@ -360,6 +367,112 @@ function filterCondition(filter: NC.ListNotificationsQuery['filter']): SQL {
  * exact and immune to timestamp precision loss. With `grouped`, items sharing a group key are
  * collapsed into the newest one (window functions), and the keyset runs over those.
  */
+/** What a stored notification is about, for re-checking access when it is read. */
+export function accessOfRow(
+  row: Pick<NotificationRow, 'entityType' | 'entityId' | 'data'>,
+): AccessCheck | null {
+  switch (row.entityType) {
+    case 'issue':
+      return { kind: 'issue', id: row.entityId };
+    case 'document':
+      return { kind: 'document', id: row.entityId };
+    case 'project':
+      return { kind: 'project', id: row.entityId };
+    case 'message': {
+      const channelId = (row.data as { channelId?: unknown }).channelId;
+      return typeof channelId === 'string' && isUuid(channelId)
+        ? { kind: 'channel', id: channelId }
+        : null;
+    }
+    default:
+      return { kind: 'org' };
+  }
+}
+
+/**
+ * Ids of the notifications whose subject the viewer can no longer read. Issues and pages (the bulk
+ * of an inbox) are checked in batch against the readable teams/spaces; the rarer project and
+ * channel subjects one distinct id at a time.
+ */
+async function inaccessibleIds(
+  db: Executor,
+  org: OrgContext,
+  rows: readonly NotificationRow[],
+): Promise<Set<string>> {
+  const hidden = new Set<string>();
+  const checks = rows.map((row) => ({ row, access: accessOfRow(row) }));
+  const ids = (kind: AccessCheck['kind']) => [
+    ...new Set(
+      checks.flatMap((c) => (c.access?.kind === kind ? [(c.access as { id: string }).id] : [])),
+    ),
+  ];
+  const readable = new Set<string>();
+
+  const issueIds = ids('issue');
+  if (issueIds.length > 0) {
+    const teams = new Set(await readableTeamIds(db, org));
+    const found = await db
+      .select({ id: schema.issues.id, teamId: schema.issues.teamId })
+      .from(schema.issues)
+      .where(and(eq(schema.issues.organizationId, org.id), inArray(schema.issues.id, issueIds)));
+    for (const i of found) if (teams.has(i.teamId)) readable.add(`issue:${i.id}`);
+  }
+  const documentIds = ids('document');
+  if (documentIds.length > 0) {
+    const spaces = new Set(await readableSpaceIds(db, org));
+    const found = await db
+      .select({ id: schema.documents.id, spaceId: schema.documents.spaceId })
+      .from(schema.documents)
+      .where(
+        and(eq(schema.documents.organizationId, org.id), inArray(schema.documents.id, documentIds)),
+      );
+    for (const d of found) if (spaces.has(d.spaceId)) readable.add(`document:${d.id}`);
+  }
+  for (const kind of ['project', 'channel'] as const)
+    for (const id of ids(kind))
+      if (await canAccess(db, org, { kind, id })) readable.add(`${kind}:${id}`);
+
+  for (const { row, access } of checks) {
+    if (!access) hidden.add(row.id);
+    else if (access.kind === 'org') continue;
+    else if (!readable.has(`${access.kind}:${access.id}`)) hidden.add(row.id);
+  }
+  return hidden;
+}
+
+/**
+ * The rows (all of one recipient in one organization) whose subject the recipient can still read,
+ * for emails assembled after the fact (digests, throttled instant emails). Empty when the recipient
+ * is no longer a member.
+ */
+export async function accessibleRowsFor<R extends NotificationRow>(
+  db: Executor,
+  userId: string,
+  orgId: string,
+  rows: readonly R[],
+): Promise<R[]> {
+  if (rows.length === 0) return [];
+  const [user] = await db
+    .select({
+      id: schema.users.id,
+      email: schema.users.email,
+      name: schema.users.name,
+      avatarUrl: schema.users.avatarUrl,
+      locale: schema.users.locale,
+      timezone: schema.users.timezone,
+      emailVerifiedAt: schema.users.emailVerifiedAt,
+      deletedAt: schema.users.deletedAt,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .limit(1);
+  if (!user) return [];
+  const org = await recipientOrgContext({ db }, user, orgId);
+  if (!org) return [];
+  const hidden = await inaccessibleIds(db, org, rows);
+  return rows.filter((r) => !hidden.has(r.id));
+}
+
 export async function listNotifications(
   ctx: AppContext,
   org: OrgContext,
@@ -426,8 +539,13 @@ export async function listNotifications(
   const hasMore = items.length > query.limit;
   const page = items.slice(0, query.limit);
   const last = page.at(-1);
+  const hidden = await inaccessibleIds(
+    ctx.db,
+    org,
+    page.map((i) => i.row),
+  );
   return {
-    data: page.map((i) => toNotificationDto(i.row, i.actor, i.group)),
+    data: page.map((i) => toNotificationDto(i.row, i.actor, i.group, !hidden.has(i.row.id))),
     pageInfo: {
       hasMore,
       nextCursor:
@@ -455,7 +573,13 @@ async function getOwn(ctx: AppContext, org: OrgContext, id: string): Promise<Not
     .where(and(ownScope(org), eq(n.id, id)))
     .limit(1);
   if (!r) throw new NotFoundError('Notification');
-  return toNotificationDto(r.row, actorOf({ actorId: r.row.actorId, ...r }));
+  const hidden = await inaccessibleIds(ctx.db, org, [r.row]);
+  return toNotificationDto(
+    r.row,
+    actorOf({ actorId: r.row.actorId, ...r }),
+    undefined,
+    !hidden.has(r.row.id),
+  );
 }
 
 type Change = { read: boolean } | { archived: boolean };

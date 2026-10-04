@@ -51,7 +51,7 @@ export function NotificationRow({
   const { t, formatRelative, formatDate } = useI18n();
   const unread = n.readAt === null;
   const Icon = NOTIFICATION_ICONS[n.type];
-  const title = notificationTitle(n);
+  const title = notificationTitle(t, n);
   const summary = notificationSummary(t, n);
   const group = groupDescription(t, n);
   const tab = focused ? 0 : -1;

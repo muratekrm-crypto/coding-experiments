@@ -1,6 +1,6 @@
 'use client';
 
-import { NOTIFICATION_TYPES, orgUrl, type NotificationType } from '@nexus/shared';
+import { NOTIFICATION_TYPES, orgRoutes, orgUrl, type NotificationType } from '@nexus/shared';
 import { formatRoom } from '@nexus/shared/realtime';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
@@ -268,7 +268,9 @@ function InboxList({
 
   useEffect(() => dispatch({ type: 'sync', ids }), [ids]);
 
-  const hrefOf = (n: Notification) => orgUrl(org.slug, n.data.url);
+  // Without access there is nothing to open: the row only opens its preview.
+  const hrefOf = (n: Notification) =>
+    orgUrl(org.slug, n.accessible ? n.data.url : orgRoutes.inbox());
 
   const run = (change: InboxChange) => mutation.mutate(change);
   const toggleRead = (targets: string[]) => {
@@ -300,7 +302,7 @@ function InboxList({
     const n = event.data as Notification;
     if (!n || typeof n !== 'object' || !matchesList(n, params)) return;
     setAnnouncement(
-      t('inbox.live.new', { summary: notificationSummary(t, n), title: notificationTitle(n) }),
+      t('inbox.live.new', { summary: notificationSummary(t, n), title: notificationTitle(t, n) }),
     );
   });
 

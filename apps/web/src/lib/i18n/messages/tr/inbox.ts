@@ -41,6 +41,9 @@ export default {
     automation: '{actor} bir otomasyon çalıştırdı',
   },
   someone: 'Biri',
+  unavailable: 'Artık erişiminiz yok',
+  unavailableBody:
+    'Bu bildirimin konusu olan öğeye artık erişiminiz yok (taşınmış, gizli yapılmış ya da erişiminiz kaldırılmış olabilir).',
   system: 'NEXUS',
   unread: 'Okunmamış',
   unreadCount: {
