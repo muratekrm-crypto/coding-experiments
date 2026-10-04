@@ -15,6 +15,7 @@ import { registerErrorHandling } from './http/plugins/errors';
 import { registerRoute, type AnyRoute } from './http/route';
 import { loggerOptions } from './lib/logger';
 import { moduleRoutes } from './modules';
+import { closeWebSocketsGoingAway } from './realtime/gateway';
 import { registerExtensions } from './modules/extensions';
 
 const REQUEST_ID_RE = /^[A-Za-z0-9._-]{8,64}$/;
@@ -122,7 +123,11 @@ export async function buildApp(
       headerPairs: 50,
     },
   });
-  await app.register(websocket, { options: { maxPayload: 2 * 1024 * 1024 } });
+  await app.register(websocket, {
+    options: { maxPayload: 2 * 1024 * 1024 },
+    // Close sockets with 1001 "going away" on shutdown (the default sends no status code).
+    preClose: closeWebSocketsGoingAway,
+  });
 
   registerErrorHandling(app);
   await registerAuth(app, ctx);

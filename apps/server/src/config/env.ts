@@ -65,6 +65,10 @@ const envSchema = z
     GRAPHQL_MAX_COST: z.coerce.number().int().min(100).default(5000),
 
     RATE_LIMIT_ENABLED: bool.default(true),
+    /** WebSocket ping interval; sockets missing two pongs are closed (shortened in tests). */
+    WS_HEARTBEAT_INTERVAL_MS: z.coerce.number().int().min(50).max(300_000).default(25_000),
+    /** Periodic re-authorization of every WebSocket subscription. */
+    WS_REVALIDATE_INTERVAL_MS: z.coerce.number().int().min(1_000).default(300_000),
     METRICS_TOKEN: z.string().optional(),
     /** Allow webhooks to private/loopback addresses (local development and tests only). */
     WEBHOOKS_ALLOW_PRIVATE_URLS: bool.default(false),
