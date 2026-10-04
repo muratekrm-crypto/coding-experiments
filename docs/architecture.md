@@ -65,6 +65,30 @@ flowchart TB
   T -->|commit| H[afterCommit hooks:<br/>realtime publish, queue nudge]
 ```
 
+### 3.0 API conventions and limits
+
+- **Envelopes:** single resources `{ data }`; lists `{ data, pageInfo: { nextCursor, hasMore } }`
+  with keyset cursors and `limit ≤ 100`; errors `{ error: { code, message, status, requestId,
+details? } }`. Validation failures are 400 `validation_error` (unknown body fields included:
+  bodies are strict), business-rule refusals 422, concealed resources 404.
+- **Partial updates:** every PATCH body must set at least one field; `{}` is a 400 rather than a
+  silent no-op write (`hasSomeField` in `contracts/common.ts`). Concurrent editors send the
+  resource `version` and get 409 on a stale write.
+- **Reference data is bounded, not paginated.** Sets that pickers, sidebars and settings pages load
+  whole are capped at creation by `QUOTAS` (`packages/shared/src/domain/constants.ts`): teams,
+  labels, spaces, custom fields, templates, milestones, pending invitations, organizations per
+  person (refused with 422 `details.reason = 'quota_exceeded'`), channel pins and document
+  favorites; active sessions per person evict the least recently used one instead of refusing a
+  sign-in. Quota checks run under a scope lock (`lib/quota.ts`) so concurrent creators cannot
+  overshoot.
+- **Rate limits:** a global per-principal budget (`RATE_LIMITS.api`, per IP when anonymous) plus
+  per-route rules; responses carry `RateLimit-Limit`/`RateLimit-Remaining` and 429s `Retry-After`.
+- **Compatibility:** `docs/api/openapi.json` and `docs/api/schema.graphql` are committed
+  snapshots; CI fails on breaking changes to them (`src/http/api-compat.ts`).
+- **Conformance:** `test/http/conformance.test.ts` drives every org-scoped operation with
+  degenerate input (empty PATCH, malformed ids, unknown fields, malformed JSON, wrong content
+  type) and requires a 4xx with the error envelope.
+
 ### 3.1 Modules
 
 Each module under `apps/server/src/modules/` owns its routes (`routes.ts`), services and tests

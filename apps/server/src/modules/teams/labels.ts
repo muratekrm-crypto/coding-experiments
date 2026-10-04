@@ -1,11 +1,12 @@
 import { and, asc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
-import { isUuid } from '@nexus/shared';
+import { isUuid, QUOTAS } from '@nexus/shared';
 import type { TeamCtx } from '@nexus/shared/authz';
 import type { labelsContract } from '@nexus/shared/contracts';
 import { schema, type Executor } from '@nexus/db';
 import { inTransaction, type AppContext } from '../../context';
 import { authorize, loadTeam, readableTeamIds } from '../../authz/resources';
 import { isUniqueViolation } from '../../lib/db-errors';
+import { assertQuota } from '../../lib/quota';
 import { ConflictError, NotFoundError } from '../../lib/errors';
 import type { OrgContext } from '../../http/route';
 import { lockAndLoadTeam, lockNamespace, publishScoped } from './shared';
@@ -136,6 +137,13 @@ export async function createLabel(
       const team = teamId ? (await lockAndLoadTeam(tx, org, teamId, 'share')).ctx : null;
       authorize(org, 'create', { kind: 'label', team }, teamId ? 'Team' : 'Label');
       await lockNamespace(tx, 'labels', org.id);
+      await assertQuota(
+        tx,
+        schema.labels,
+        eq(schema.labels.organizationId, org.id),
+        QUOTAS.labelsPerOrg,
+        'labels per organization',
+      );
       await assertNameFree(tx, org.id, teamId, input.name);
       const [row] = await tx
         .insert(schema.labels)
