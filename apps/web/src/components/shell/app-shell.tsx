@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog as D } from 'radix-ui';
 import { Menu as MenuIcon } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { formatRoom } from '@nexus/shared/realtime';
 import { LogoMark } from '@/components/brand/logo';
@@ -30,6 +30,14 @@ function ShellInner({ children }: { children: ReactNode }) {
   const { refetch: refetchMe, user } = useAuth();
   const { setOpen, open, openWith } = useCommandRegistry();
   const [drawer, setDrawer] = useState(false);
+  // Close the mobile navigation drawer on any route change (sidebar sections, command palette,
+  // in-page links) — adjusting state during render instead of in an effect.
+  const pathname = usePathname();
+  const [drawerPath, setDrawerPath] = useState(pathname);
+  if (pathname !== drawerPath) {
+    setDrawerPath(pathname);
+    if (drawer) setDrawer(false);
+  }
   const [shortcuts, setShortcuts] = useState(false);
 
   // Org-wide realtime: membership changes refresh member lists and (for us) our own role.

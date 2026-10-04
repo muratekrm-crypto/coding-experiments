@@ -187,9 +187,9 @@ sequenceDiagram
   redaction and pattern scrubbing (`src/lib/redact.ts`), and query strings are scrubbed of tokens.
 - **Request ids**: accepted from the proxy (`X-Request-Id`) or generated, echoed in responses and
   error bodies, attached to logs, jobs and events.
-- **Metrics**: Prometheus via `/metrics` (bearer token required in production): HTTP latency and
-  counts per route, WebSocket connections/messages, job outcomes and durations, outbox lag, DB
-  pool usage, rate-limit hits.
+- **Metrics**: Prometheus via `/metrics` on the API and on the worker's health port (bearer token
+  required in production): HTTP latency and counts per route, WebSocket connections/messages, job
+  outcomes and durations, undispatched outbox events, DB pool usage, rate-limit hits.
 - **Tracing**: `withSpan()` over the OpenTelemetry API; a no-op unless an SDK/exporter is registered
   at startup, so tracing can be enabled per deployment without code changes.
 - **Health**: `/health` (liveness), `/ready` (database + Redis, 503 when degraded); the worker has

@@ -23,10 +23,9 @@ import {
   queryBoolean,
   userSummarySchema,
   uuidSchema,
+  EMPTY_UPDATE_MESSAGE,
+  hasSomeField,
 } from './common';
-
-const atLeastOneField = (b: Record<string, unknown>) =>
-  Object.values(b).some((v) => v !== undefined);
 
 // ------------------------------------------------------------------------------------ spaces
 
@@ -64,7 +63,7 @@ export const updateSpaceBody = z
     teamId: uuidSchema.nullable().optional(),
   })
   .strict()
-  .refine(atLeastOneField, 'Provide at least one field to update');
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 export type UpdateSpaceInput = z.infer<typeof updateSpaceBody>;
 
 export const listSpacesQuery = z.object({ includeArchived: queryBoolean.optional() });
@@ -187,7 +186,7 @@ export const updateDocumentBody = z
     cover: documentCoverSchema.nullable().optional(),
   })
   .strict()
-  .refine(atLeastOneField, 'Provide at least one field to update');
+  .refine(hasSomeField, EMPTY_UPDATE_MESSAGE);
 export type UpdateDocumentInput = z.infer<typeof updateDocumentBody>;
 
 export const moveDocumentBody = z

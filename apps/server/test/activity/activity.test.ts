@@ -29,6 +29,7 @@ interface ActivityRow {
   action: string;
   actor: { id: string; name: string } | null;
   actorType: string;
+  entity: { title: string; identifier: string | null; path: string | null } | null;
 }
 
 async function act(input: {
@@ -106,6 +107,13 @@ describe('entity feed', () => {
       changes: { comment: { from: null, to: res.json().data.id } },
     });
     expect(rows[1]!.actor).toMatchObject({ id: f.owner.id });
+    // Display data for linking the entry (batched, org-scoped).
+    for (const row of rows)
+      expect(row.entity).toEqual({
+        title: `Issue ${issue.identifier.split('-')[1]}`,
+        identifier: issue.identifier,
+        path: `/issue/${issue.identifier}`,
+      });
   });
 
   it('authorizes through the entity loaders (404 when not visible)', async () => {

@@ -1,11 +1,13 @@
 import { buildApp } from './app';
 import { closeAppContext, createAppContext } from './bootstrap';
 import { EnvValidationError, loadEnv } from './config/env';
+import { markDraining } from './health/routes';
 
 /**
  * API process: REST + GraphQL + WebSocket gateway.
- * Graceful shutdown: stop accepting connections, let in-flight requests finish (bounded),
- * close WebSockets with "going away", then release pools.
+ * Graceful shutdown: report not-ready for SHUTDOWN_DRAIN_MS so load balancers stop routing
+ * here, then stop accepting connections, let in-flight requests finish (bounded), close
+ * WebSockets with "going away", and release pools.
  */
 async function main(): Promise<void> {
   let env;
@@ -25,13 +27,16 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
-    ctx.logger.info({ signal }, 'shutting down');
+    ctx.logger.info({ signal, drainMs: env.SHUTDOWN_DRAIN_MS }, 'shutting down');
     const timer = setTimeout(() => {
       ctx.logger.error('forced shutdown after timeout');
       process.exit(1);
-    }, 15_000);
+    }, env.SHUTDOWN_DRAIN_MS + 15_000);
     timer.unref();
     try {
+      markDraining(ctx);
+      if (env.SHUTDOWN_DRAIN_MS > 0)
+        await new Promise((resolve) => setTimeout(resolve, env.SHUTDOWN_DRAIN_MS));
       await app.close();
       await closeAppContext(ctx);
       clearTimeout(timer);
