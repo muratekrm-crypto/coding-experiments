@@ -189,7 +189,11 @@ export const IssueRow = memo(function IssueRow({
         ) : null}
         {has(columns, 'startDate') && issue.startDate ? (
           <span className="hidden shrink-0 text-xs text-fg-muted xl:inline">
-            {formatCalendarDate(issue.startDate, { month: 'short', day: 'numeric' })}
+            {formatCalendarDate(issue.startDate, {
+              dateStyle: undefined,
+              month: 'short',
+              day: 'numeric',
+            })}
           </span>
         ) : null}
         {has(columns, 'dueDate') && issue.dueDate ? (
@@ -200,7 +204,11 @@ export const IssueRow = memo(function IssueRow({
             )}
           >
             {overdue ? <span className="sr-only">{t('issues.overdue')}: </span> : null}
-            {formatCalendarDate(issue.dueDate, { month: 'short', day: 'numeric' })}
+            {formatCalendarDate(issue.dueDate, {
+              dateStyle: undefined,
+              month: 'short',
+              day: 'numeric',
+            })}
           </span>
         ) : null}
         {has(columns, 'createdAt') ? (

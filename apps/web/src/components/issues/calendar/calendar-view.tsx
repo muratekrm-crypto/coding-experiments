@@ -9,6 +9,9 @@ import {
   useDroppable,
   useSensor,
   useSensors,
+  pointerWithin,
+  rectIntersection,
+  type CollisionDetection,
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -61,6 +64,12 @@ import {
 } from './calendar-model';
 
 const MONTH_CHIPS = 3;
+
+/** Drop on the day under the pointer (a chip overlaps several days while dragged). */
+const dropUnderPointer: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length ? hits : rectIntersection(args);
+};
 const ANY = '__any__';
 
 interface Moving {
@@ -147,7 +156,13 @@ function CalendarInner() {
   }, [t, org.name]);
 
   const longDate = (d: string) =>
-    formatCalendarDate(d, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    formatCalendarDate(d, {
+      dateStyle: undefined,
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
 
   const reschedule = (issue: IssueSummary, date: string) => {
     if (issue.dueDate === date) return;
@@ -265,7 +280,11 @@ function CalendarInner() {
   const weeks = mode === 'month' ? monthGrid(anchor, weekStart) : [weekRow(anchor, weekStart)];
   const title =
     mode === 'month'
-      ? formatCalendarDate(`${anchor.slice(0, 7)}-01`, { month: 'long', year: 'numeric' })
+      ? formatCalendarDate(`${anchor.slice(0, 7)}-01`, {
+          dateStyle: undefined,
+          month: 'long',
+          year: 'numeric',
+        })
       : `${formatCalendarDate(weeks[0]![0]!)} – ${formatCalendarDate(weeks[0]![6]!)}`;
   const tabDate = weeks.flat().includes(focusDate)
     ? focusDate
@@ -373,6 +392,7 @@ function CalendarInner() {
       </div>
       <DndContext
         sensors={sensors}
+        collisionDetection={dropUnderPointer}
         onDragStart={(e) => {
           const issue = issues.find((i) => i.id === e.active.id) ?? null;
           setDragging(issue);
@@ -404,10 +424,10 @@ function CalendarInner() {
                     className="px-2 py-1.5 text-xs font-medium text-fg-muted"
                   >
                     <abbr
-                      title={formatCalendarDate(d, { weekday: 'long' })}
+                      title={formatCalendarDate(d, { dateStyle: undefined, weekday: 'long' })}
                       className="no-underline"
                     >
-                      {formatCalendarDate(d, { weekday: 'short' })}
+                      {formatCalendarDate(d, { dateStyle: undefined, weekday: 'short' })}
                     </abbr>
                   </div>
                 ))}
@@ -432,7 +452,7 @@ function CalendarInner() {
                         date: longDate(date),
                         count: display.get(date)?.length ?? 0,
                       })}
-                      dayNumber={formatCalendarDate(date, { day: 'numeric' })}
+                      dayNumber={formatCalendarDate(date, { dateStyle: undefined, day: 'numeric' })}
                       onCellKeyDown={onCellKeyDown}
                       onChipKeyDown={onChipKeyDown}
                       onFocusDate={setFocusDate}

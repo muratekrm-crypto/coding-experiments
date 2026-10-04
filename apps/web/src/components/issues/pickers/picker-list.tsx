@@ -114,6 +114,8 @@ export function PickerList({
         value={query}
         onValueChange={setQuery}
         onKeyDown={onKeyDown}
+        // Focus the search box first (dialogs would otherwise focus their close button).
+        autoFocus
         placeholder={label}
         aria-label={label}
         className="h-9 w-full border-b border-border bg-transparent px-3 text-sm outline-none placeholder:text-fg-subtle"

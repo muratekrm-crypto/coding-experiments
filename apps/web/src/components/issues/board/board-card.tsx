@@ -57,7 +57,9 @@ export const CardBody = memo(function CardBody({
       <p className="line-clamp-3 break-words text-sm font-medium text-fg">{issue.title}</p>
       <div className="flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
         {has('priority') ? <PriorityIcon priority={issue.priority} /> : null}
-        {has('labels') ? <LabelChips labels={issue.labels} max={2} /> : null}
+        {has('labels') ? (
+          <LabelChips labels={issue.labels} max={2} className="min-w-0 flex-wrap" />
+        ) : null}
         {has('project') && issue.project ? (
           <span className="max-w-[8rem] truncate">{issue.project.name}</span>
         ) : null}
@@ -66,7 +68,11 @@ export const CardBody = memo(function CardBody({
         ) : null}
         {has('dueDate') && issue.dueDate ? (
           <span className={cn(overdue && 'font-medium text-danger')}>
-            {formatCalendarDate(issue.dueDate, { month: 'short', day: 'numeric' })}
+            {formatCalendarDate(issue.dueDate, {
+              dateStyle: undefined,
+              month: 'short',
+              day: 'numeric',
+            })}
             {overdue ? <span className="sr-only"> ({t('issues.overdue')})</span> : null}
           </span>
         ) : null}
