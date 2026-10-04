@@ -1,0 +1,272 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components use semantic utilities (bg-surface, text-muted, …) that
+ * resolve to these variables, so light and dark themes are a variable swap. All text
+ * pairs meet WCAG 2.2 AA contrast (≥ 4.5:1 for body text, ≥ 3:1 for large text and
+ * UI boundaries); see docs/reviews/accessibility.md for the measured ratios.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --canvas: #ffffff;
+  --surface: #f7f7f8;
+  --surface-2: #efeff1;
+  --surface-3: #e4e4e8;
+  --border: #dcdce1;
+  --border-strong: #85858f;
+  --fg: #16161d;
+  --muted: #4c4c59;
+  --subtle: #63636f;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-fg: #ffffff;
+  --accent-soft: #eef0ff;
+  --danger: #c4231d;
+  --danger-soft: #fdecec;
+  --warning: #9a5b00;
+  --warning-soft: #fff4e0;
+  --success: #137537;
+  --success-soft: #e8f6ed;
+  --ring: #4f46e5;
+  --overlay: rgb(15 15 20 / 0.45);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --canvas: #0d0e12;
+  --surface: #15161c;
+  --surface-2: #1d1e26;
+  --surface-3: #272833;
+  --border: #2c2d38;
+  --border-strong: #6c6d7d;
+  --fg: #ececf1;
+  --muted: #b0b1bd;
+  --subtle: #9293a1;
+  --accent: #8b8ff8;
+  --accent-hover: #a3a6fa;
+  --accent-fg: #0d0e12;
+  --accent-soft: #23243d;
+  --danger: #ff7a73;
+  --danger-soft: #3a1717;
+  --warning: #f2b14b;
+  --warning-soft: #352713;
+  --success: #5fd38a;
+  --success-soft: #13301f;
+  --ring: #a3a6fa;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --shadow-pop: var(--shadow);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Visible focus for keyboard users everywhere (WCAG 2.4.7 / 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Rich text (TipTap) content. */
+.prose-nexus {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.prose-nexus:focus {
+  outline: none;
+}
+.prose-nexus > * + * {
+  margin-top: 0.6em;
+}
+.prose-nexus h1 {
+  font-size: 1.6em;
+  font-weight: 650;
+  line-height: 1.25;
+  margin-top: 1.1em;
+}
+.prose-nexus h2 {
+  font-size: 1.3em;
+  font-weight: 650;
+  margin-top: 1em;
+}
+.prose-nexus h3 {
+  font-size: 1.12em;
+  font-weight: 600;
+  margin-top: 0.9em;
+}
+.prose-nexus h4 {
+  font-weight: 600;
+}
+.prose-nexus ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.prose-nexus ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-nexus ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.prose-nexus ul[data-type='taskList'] li {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+.prose-nexus ul[data-type='taskList'] li > label {
+  margin-top: 0.2em;
+}
+.prose-nexus ul[data-type='taskList'] li[data-checked='true'] > div {
+  color: var(--subtle);
+  text-decoration: line-through;
+}
+.prose-nexus blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 0.9em;
+  color: var(--muted);
+}
+.prose-nexus code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.prose-nexus pre {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.prose-nexus pre code {
+  background: none;
+  padding: 0;
+}
+.prose-nexus a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.prose-nexus hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.2em 0;
+}
+.prose-nexus table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.prose-nexus td,
+.prose-nexus th {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.6em;
+  vertical-align: top;
+}
+.prose-nexus th {
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+}
+.prose-nexus img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+.prose-nexus .mention {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 0 0.2em;
+  font-weight: 500;
+}
+.prose-nexus p.is-editor-empty:first-child::before,
+.prose-nexus .is-empty::before {
+  content: attr(data-placeholder);
+  color: var(--subtle);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+/* Collaboration carets */
+.collaboration-carets__caret {
+  border-left: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
+}
+.collaboration-carets__label {
+  border-radius: 3px 3px 3px 0;
+  color: #0d0e12;
+  font-size: 11px;
+  font-weight: 600;
+  left: -1px;
+  line-height: normal;
+  padding: 0.1rem 0.3rem;
+  position: absolute;
+  top: -1.4em;
+  user-select: none;
+  white-space: nowrap;
+}

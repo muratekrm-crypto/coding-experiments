@@ -9,6 +9,7 @@ export * from './utils/recurrence.js';
 export * from './utils/identifiers.js';
 export * from './utils/fuzzy.js';
 export * from './utils/mentions.js';
+export * from './utils/json.js';
 export * from './domain/workflow.js';
 export * from './domain/automation.js';
 export * from './domain/database.js';

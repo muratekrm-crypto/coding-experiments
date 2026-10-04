@@ -260,6 +260,34 @@ describe('issues', () => {
   });
 });
 
+describe('issue description autosave', () => {
+  it('re-saving an identical description is not a change (no version bump, no activity)', async () => {
+    const org = await createOrg(deps);
+    const description = {
+      type: 'doc' as const,
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Same text' }] }],
+    };
+    const issue = await issues.createIssue(deps, org.ownerCtx, {
+      teamId: org.generalTeamId,
+      title: 'Autosave',
+      priority: 0,
+      labelIds: [],
+      description,
+    });
+    const activityBefore = await deps.db.activity.count({ where: { entityId: issue.id } });
+    const again = await issues.updateIssue(deps, org.ownerCtx, issue.id, { description });
+    expect(again.version).toBe(issue.version);
+    expect(await deps.db.activity.count({ where: { entityId: issue.id } })).toBe(activityBefore);
+    const changed = await issues.updateIssue(deps, org.ownerCtx, issue.id, {
+      description: {
+        ...description,
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'New text' }] }],
+      },
+    });
+    expect(changed.version).toBeGreaterThan(issue.version);
+  });
+});
+
 describe('tenant isolation', () => {
   it('ids from another organization are indistinguishable from missing ones', async () => {
     const victim = await createOrg(deps);

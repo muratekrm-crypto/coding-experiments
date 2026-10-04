@@ -9,6 +9,7 @@ import {
   todayInTimeZone,
   type IssueSnapshot,
   type RecurrenceRule,
+  jsonEqual,
 } from '@nexus/shared';
 import {
   extractMentionedUserIds,
@@ -359,19 +360,22 @@ export async function applyIssueUpdate(
     }
     let mentionsAdded: string[] = [];
     if (input.description !== undefined) {
-      data.description = asJson(input.description);
-      data.descriptionText = richTextToPlainText(input.description);
-      changes['description'] = { from: null, to: null };
       const before = await tx.issue.findUniqueOrThrow({
         where: { id: issue.id },
         select: { description: true },
       });
-      const oldMentions = new Set(
-        extractMentionedUserIds(before.description as RichTextDoc | null),
-      );
-      mentionsAdded = extractMentionedUserIds(input.description).filter(
-        (id) => !oldMentions.has(id),
-      );
+      // Re-saving identical content (autosave, retries) is not a change.
+      if (!jsonEqual(before.description, input.description)) {
+        data.description = asJson(input.description);
+        data.descriptionText = richTextToPlainText(input.description);
+        changes['description'] = { from: null, to: null };
+        const oldMentions = new Set(
+          extractMentionedUserIds(before.description as RichTextDoc | null),
+        );
+        mentionsAdded = extractMentionedUserIds(input.description).filter(
+          (id) => !oldMentions.has(id),
+        );
+      }
     }
     if (input.stateId !== undefined && input.stateId !== issue.stateId) {
       const state = await assertStateInWorkflow(
