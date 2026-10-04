@@ -147,11 +147,11 @@ function useIssueRoom(issue: Issue, routeIdentifier: string, onDeleted: () => vo
         return;
       case 'attachment.created':
         if (data.attachment && (!data.attachment.target || data.attachment.target.id === issue.id))
-          addIssueAttachment(qc, orgId, issue.id, data.attachment);
+          void addIssueAttachment(qc, orgId, issue.id, data.attachment);
         return;
       case 'attachment.deleted':
         if (data.attachmentId && (!data.target?.id || data.target.id === issue.id))
-          removeIssueAttachment(qc, orgId, issue.id, data.attachmentId);
+          void removeIssueAttachment(qc, orgId, issue.id, data.attachmentId);
         return;
     }
   });

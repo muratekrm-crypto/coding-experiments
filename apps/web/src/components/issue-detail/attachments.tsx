@@ -44,10 +44,12 @@ export function IssueAttachments({
 
   const uploader = useCallback<typeof uploadAttachment>(
     (o, file, opts) =>
-      uploadAttachment(o, file, { ...opts, target: { type: 'issue', id: issueId } }).then((a) => {
-        addIssueAttachment(qc, o, issueId, a);
-        return a;
-      }),
+      uploadAttachment(o, file, { ...opts, target: { type: 'issue', id: issueId } }).then(
+        async (a) => {
+          await addIssueAttachment(qc, o, issueId, a);
+          return a;
+        },
+      ),
     [qc, issueId],
   );
   const uploads = useAttachmentUploads({ orgId, uploader });
@@ -72,8 +74,8 @@ export function IssueAttachments({
       .catch((err: unknown) => {
         if (!(err instanceof ApiError && err.status === 404)) throw err;
       })
-      .then(() => {
-        removeIssueAttachment(qc, orgId, issueId, a.id);
+      .then(async () => {
+        await removeIssueAttachment(qc, orgId, issueId, a.id);
         setRemoving(null);
         toast.success(t('issues.detail.attachments.removed', { name: a.filename }));
       })

@@ -76,6 +76,7 @@ export function IssueDescription({
   );
   const snap = useSyncExternalStore(autosave.subscribe, autosave.getSnapshot, autosave.getSnapshot);
   const editing = useRef(false);
+  const [focused, setFocused] = useState(false);
 
   // Server copy changed (realtime refresh, other edits): keep the autosave base in sync.
   useEffect(() => {
@@ -131,14 +132,19 @@ export function IssueDescription({
           className="rounded-md px-1 -mx-1 focus-within:ring-2 focus-within:ring-accent/40"
           onFocus={() => {
             editing.current = true;
+            setFocused(true);
           }}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) editing.current = false;
+            if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+            editing.current = false;
+            setFocused(false);
           }}
         >
           <RichTextEditor
-            // A reload replaces the text even while the editor has focus.
+            // New server text (reload, someone else's edit while I have nothing unsaved) replaces
+            // the content even while the editor has focus; focus is kept.
             key={snap.resetSignal}
+            autoFocus={focused}
             variant="full"
             orgId={orgId}
             value={content}

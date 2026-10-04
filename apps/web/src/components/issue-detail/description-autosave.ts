@@ -155,8 +155,9 @@ export class DescriptionAutosave {
     }
     const draft = this.snap.draft;
     if (draft === null && this.snap.status !== 'saving' && this.snap.status !== 'conflict') {
+      // Nothing unsaved: show their text, even in an editor that has focus.
       this.base = server;
-      this.set({ status: 'idle', error: null });
+      this.set({ status: 'idle', error: null, resetSignal: this.snap.resetSignal + 1 });
       return;
     }
     if (draft !== null && sameDoc(server.description, draft)) {

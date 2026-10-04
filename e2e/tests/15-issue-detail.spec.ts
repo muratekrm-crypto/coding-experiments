@@ -334,6 +334,33 @@ test.describe.serial('issue detail', () => {
     assertClean();
   });
 
+  test('concurrent description edits: my text is kept, I choose to keep it', async () => {
+    const problems = [a, b].map((p) => trackProblems(p, ALLOWED_CONSOLE));
+    const issue = await createIssue('Decide the rollout plan');
+    await openIssue(a, issue.identifier, issue.title);
+    await openIssue(b, issue.identifier, issue.title);
+    const descA = a.getByRole('textbox', { name: 'Description' });
+    const descB = b.getByRole('textbox', { name: 'Description' });
+
+    // B types steadily (no pause long enough to autosave) while A saves a different text.
+    await descB.click();
+    const typing = descB.pressSequentially('B: ship it behind a flag on Monday', { delay: 120 });
+    await descA.click();
+    await descA.pressSequentially('A: ship on Friday', { delay: 5 });
+    await expect(a.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+    const conflict = b.getByRole('alert').filter({ hasText: 'updated by someone else' });
+    await expect(conflict).toBeVisible();
+    await typing;
+    // B's text is still there; nothing of A's was merged into it.
+    await expect(descB).toHaveText('B: ship it behind a flag on Monday');
+    await conflict.getByRole('button', { name: 'Keep mine' }).click();
+    await expect(b.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+    await expect(conflict).toBeHidden();
+    await a.locator('main').click({ position: { x: 5, y: 5 } });
+    await expect(descA).toHaveText('B: ship it behind a flag on Monday');
+    problems.forEach((p) => p.assertClean());
+  });
+
   test('moving to another team asks first, then follows the new identifier', async () => {
     const { assertClean } = trackProblems(a, ALLOWED_CONSOLE);
     const ops = await api<{ data: { id: string; key: string; name: string } }>(

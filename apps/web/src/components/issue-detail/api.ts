@@ -32,16 +32,20 @@ const detailKeys = {
 const messageOf = (err: unknown, fallback: string) =>
   err instanceof ApiError ? err.message : fallback;
 
-/** Patch every cached detail copy of an issue (fields that do not bump the version). */
-function patchIssueDetail(
+/**
+ * Patch every cached detail copy of an issue (fields that do not bump the version). Fetches in
+ * flight are cancelled first (awaited: a cancelled fetch reverts the cache asynchronously): a
+ * response computed before this change must not land on top of it.
+ */
+async function patchIssueDetail(
   qc: QueryClient,
   orgId: string,
   issueId: string,
   fn: (issue: Issue) => Issue,
-): void {
-  for (const [key, data] of qc.getQueriesData<Issue>({
-    queryKey: [...issueKeys.all(orgId), 'detail'],
-  })) {
+): Promise<void> {
+  const prefix = [...issueKeys.all(orgId), 'detail'];
+  await qc.cancelQueries({ queryKey: prefix });
+  for (const [key, data] of qc.getQueriesData<Issue>({ queryKey: prefix })) {
     if (data && typeof data === 'object' && 'relations' in data && data.id === issueId)
       qc.setQueryData(key, fn(data));
   }
@@ -81,9 +85,9 @@ export function useToggleWatch(
             orgPath(orgId, 'issues', issue.id, 'watchers', 'me'),
           )
       ).then((r) => r.data),
-    onMutate: (watch) => {
+    onMutate: async (watch) => {
       const before = { isWatching: issue.isWatching, watcherCount: issue.watcherCount };
-      patchIssueDetail(qc, orgId, issue.id, (i) => ({
+      await patchIssueDetail(qc, orgId, issue.id, (i) => ({
         ...i,
         isWatching: watch,
         watcherCount: Math.max(0, i.watcherCount + (watch === i.isWatching ? 0 : watch ? 1 : -1)),
@@ -91,11 +95,11 @@ export function useToggleWatch(
       return before;
     },
     onSuccess: (state) => {
-      patchIssueDetail(qc, orgId, issue.id, (i) => ({ ...i, ...state }));
+      void patchIssueDetail(qc, orgId, issue.id, (i) => ({ ...i, ...state }));
       void qc.invalidateQueries({ queryKey: detailKeys.watchers(orgId, issue.id) });
     },
     onError: (err, _watch, before) => {
-      if (before) patchIssueDetail(qc, orgId, issue.id, (i) => ({ ...i, ...before }));
+      if (before) void patchIssueDetail(qc, orgId, issue.id, (i) => ({ ...i, ...before }));
       toast.error(
         t('issues.detail.errors.watch', { message: messageOf(err, t('common.unknownError')) }),
       );
@@ -121,19 +125,22 @@ export function useRelationMutations(orgId: string, issueId: string) {
             state: related.state,
           },
         };
-        patchIssueDetail(qc, orgId, issueId, (i) => ({ ...i, relations: [...i.relations, temp] }));
+        await patchIssueDetail(qc, orgId, issueId, (i) => ({
+          ...i,
+          relations: [...i.relations, temp],
+        }));
         try {
           const res = await http.post<{ data: Issue['relations'][number] }>(
             orgPath(orgId, 'issues', issueId, 'relations'),
             { type, relatedIssueId: related.id },
           );
-          patchIssueDetail(qc, orgId, issueId, (i) => ({
+          await patchIssueDetail(qc, orgId, issueId, (i) => ({
             ...i,
             relations: i.relations.map((r) => (r.id === temp.id ? res.data : r)),
           }));
           return true;
         } catch (err) {
-          patchIssueDetail(qc, orgId, issueId, (i) => ({
+          await patchIssueDetail(qc, orgId, issueId, (i) => ({
             ...i,
             relations: i.relations.filter((r) => r.id !== temp.id),
           }));
@@ -149,7 +156,7 @@ export function useRelationMutations(orgId: string, issueId: string) {
       },
       async remove(relationId: string): Promise<boolean> {
         let removed: Issue['relations'] = [];
-        patchIssueDetail(qc, orgId, issueId, (i) => {
+        await patchIssueDetail(qc, orgId, issueId, (i) => {
           removed = i.relations.filter((r) => r.id === relationId);
           return { ...i, relations: i.relations.filter((r) => r.id !== relationId) };
         });
@@ -158,7 +165,7 @@ export function useRelationMutations(orgId: string, issueId: string) {
           return true;
         } catch (err) {
           if (err instanceof ApiError && err.status === 404) return true;
-          patchIssueDetail(qc, orgId, issueId, (i) => ({
+          await patchIssueDetail(qc, orgId, issueId, (i) => ({
             ...i,
             relations: [...i.relations, ...removed],
           }));
@@ -202,13 +209,17 @@ export function useIssueAttachments(orgId: string, issueId: string) {
   });
 }
 
-/** Add (or replace) an attachment in the issue's cached list. */
-export function addIssueAttachment(
+/**
+ * Add (or replace) an attachment in the issue's cached list. A list fetch already in flight
+ * may predate the upload: it is cancelled (awaited) so it cannot drop the new file.
+ */
+export async function addIssueAttachment(
   qc: QueryClient,
   orgId: string,
   issueId: string,
   attachment: Attachment,
-): void {
+): Promise<void> {
+  await qc.cancelQueries({ queryKey: detailKeys.attachments(orgId, issueId) });
   qc.setQueryData<Attachment[]>(detailKeys.attachments(orgId, issueId), (list) =>
     list
       ? list.some((a) => a.id === attachment.id)
@@ -218,12 +229,13 @@ export function addIssueAttachment(
   );
 }
 
-export function removeIssueAttachment(
+export async function removeIssueAttachment(
   qc: QueryClient,
   orgId: string,
   issueId: string,
   attachmentId: string,
-): void {
+): Promise<void> {
+  await qc.cancelQueries({ queryKey: detailKeys.attachments(orgId, issueId) });
   qc.setQueryData<Attachment[]>(detailKeys.attachments(orgId, issueId), (list) =>
     list?.filter((a) => a.id !== attachmentId),
   );

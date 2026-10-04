@@ -570,6 +570,22 @@ function commitsOf(v: unknown): ActivityCommit[] {
   });
 }
 
+/** Files and comments: the same sentences for issues and documents. */
+function contributionLines(
+  action: 'attachment_added' | 'attachment_removed' | 'commented',
+  changes: Record<string, { from: unknown; to: unknown }>,
+  ctx: FormatContext,
+): ActivityLine[] {
+  if (action === 'commented') return [line('activity.issue.commented')];
+  const added = action === 'attachment_added';
+  const file = text(added ? changes.attachment?.to : changes.attachment?.from);
+  return [
+    line(added ? 'activity.issue.attachmentAdded' : 'activity.issue.attachmentRemoved', {
+      file: file ?? ctx.t('activity.unknown.file'),
+    }),
+  ];
+}
+
 function issueLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
   const changes = changesOf(entry);
   switch (entry.action) {
@@ -606,19 +622,9 @@ function issueLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
     case 'relation_removed':
       return [relationLine(entry, ctx, false)];
     case 'attachment_added':
-      return [
-        line('activity.issue.attachmentAdded', {
-          file: text(changes.attachment?.to) ?? ctx.t('activity.unknown.file'),
-        }),
-      ];
     case 'attachment_removed':
-      return [
-        line('activity.issue.attachmentRemoved', {
-          file: text(changes.attachment?.from) ?? ctx.t('activity.unknown.file'),
-        }),
-      ];
     case 'commented':
-      return [line('activity.issue.commented')];
+      return contributionLines(entry.action, changes, ctx);
     case 'github.pr_opened':
     case 'github.pr_merged':
       return [
@@ -815,19 +821,9 @@ function documentLines(entry: Activity, ctx: FormatContext): ActivityLine[] {
         line('activity.document.versionRestored', { version: text(changes.version?.to) ?? '?' }),
       ];
     case 'attachment_added':
-      return [
-        line('activity.issue.attachmentAdded', {
-          file: text(changes.attachment?.to) ?? ctx.t('activity.unknown.file'),
-        }),
-      ];
     case 'attachment_removed':
-      return [
-        line('activity.issue.attachmentRemoved', {
-          file: text(changes.attachment?.from) ?? ctx.t('activity.unknown.file'),
-        }),
-      ];
     case 'commented':
-      return [line('activity.issue.commented')];
+      return contributionLines(entry.action, changes, ctx);
     default:
       return genericAction(entry, changes, ctx);
   }

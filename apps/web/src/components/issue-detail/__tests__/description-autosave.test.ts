@@ -190,6 +190,8 @@ describe('DescriptionAutosave', () => {
     a.serverChanged({ version: 2, description: doc('theirs') });
     expect(a.getSnapshot().status).toBe('idle');
     expect(a.content).toEqual(doc('theirs'));
+    // The editor is reset to show it even if it has focus (nothing of mine is lost).
+    expect(a.getSnapshot().resetSignal).toBe(1);
     a.change(doc('same'));
     a.serverChanged({ version: 3, description: doc('same') });
     expect(a.getSnapshot()).toMatchObject({ status: 'saved', draft: null });
