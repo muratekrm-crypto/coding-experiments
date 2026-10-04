@@ -43,6 +43,8 @@ export interface SelectOption {
 }
 
 export interface PropertyConfig {
+  /** Marks the database's title property (its value is the row `title` column). */
+  isTitle?: boolean;
   options?: SelectOption[];
   numberFormat?: 'number' | 'percent' | 'currency';
   currency?: string;
