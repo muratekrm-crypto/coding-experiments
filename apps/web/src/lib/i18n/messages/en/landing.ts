@@ -1,5 +1,4 @@
 export default {
-  metaDescription: 'Plan, document and discuss work in one place.',
   accountNav: 'Account',
   signIn: 'Sign in',
   getStarted: 'Get started',

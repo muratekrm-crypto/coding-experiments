@@ -133,6 +133,8 @@ describe('invitation for another account', () => {
         'Bu davet bob@example.com adresine gönderildi. ada@example.com olarak oturum açtınız.',
       ),
     ).toBeInTheDocument();
+    // Public pages localize their title on the client (server metadata stays static).
+    expect(document.title).toBe('Davetler · NEXUS');
   });
 });
 

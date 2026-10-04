@@ -2,7 +2,6 @@ import type { Messages } from '../../types';
 import type en from '../en/landing';
 
 export default {
-  metaDescription: 'İşi tek bir yerde planlayın, belgeleyin ve tartışın.',
   accountNav: 'Hesap',
   signIn: 'Giriş yap',
   getStarted: 'Hemen başla',

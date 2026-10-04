@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import { requestLocale, requestTimeZone, serverTranslator } from '@/lib/i18n/server';
+import { requestLocale, requestTimeZone } from '@/lib/i18n/server';
 import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/theme/theme';
 import { Providers } from './providers';
 import './globals.css';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await serverTranslator();
-  return {
-    title: { default: 'NEXUS', template: '%s · NEXUS' },
-    description: t('landing.metaDescription'),
-    icons: { icon: '/icon.svg' },
-  };
-}
+/**
+ * Static on purpose: async `generateMetadata` is streamed after the body, leaving pages briefly
+ * without a <title>. Pages localize their title on the client (document.title).
+ */
+export const metadata: Metadata = {
+  title: { default: 'NEXUS', template: '%s · NEXUS' },
+  description: 'Plan, document and discuss work in one place.',
+  icons: { icon: '/icon.svg' },
+};
 
 export const viewport: Viewport = {
   width: 'device-width',

@@ -12,11 +12,13 @@ import { Checkbox } from '@/components/ui/misc';
 import { ApiError, http } from '@/lib/api/client';
 import { usePostAuthRedirect } from '@/lib/auth/use-post-auth-redirect';
 import { oauthStartUrl } from '@/lib/auth/oauth';
+import { useDocumentTitle } from '@/lib/hooks/use-document-title';
 import { useI18n } from '@/lib/i18n/provider';
 import { safeNext } from '@/lib/utils/navigation';
 
 export function LoginForm() {
   const { t, locale, timeZone } = useI18n();
+  useDocumentTitle(t('auth.signIn'));
   const params = useSearchParams();
   const redirect = usePostAuthRedirect();
   const [email, setEmail] = useState('');

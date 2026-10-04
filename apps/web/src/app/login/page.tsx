@@ -1,12 +1,7 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { serverTranslator } from '@/lib/i18n/server';
 import { LoginForm } from './login-form';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await serverTranslator();
-  return { title: t('auth.signIn') };
-}
+// Title: set (localized) by the page's client component, see useDocumentTitle.
 
 export default function LoginPage() {
   return (

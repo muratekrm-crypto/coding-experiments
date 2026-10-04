@@ -10,11 +10,13 @@ import { Field, FormError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ApiError, http } from '@/lib/api/client';
 import { usePostAuthRedirect } from '@/lib/auth/use-post-auth-redirect';
+import { useDocumentTitle } from '@/lib/hooks/use-document-title';
 import { useI18n } from '@/lib/i18n/provider';
 import { safeNext } from '@/lib/utils/navigation';
 
 export function RegisterForm() {
   const { t, locale, timeZone } = useI18n();
+  useDocumentTitle(t('auth.signUp'));
   const params = useSearchParams();
   const redirect = usePostAuthRedirect();
   const [name, setName] = useState('');
