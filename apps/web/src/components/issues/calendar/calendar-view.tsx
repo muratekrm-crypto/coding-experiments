@@ -26,6 +26,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react';
 import { isUuid, orgRoutes, orgUrl, todayInTimeZone } from '@nexus/shared';
 import { PageHeader } from '@/components/shell/page-header';
@@ -82,6 +83,10 @@ interface Moving {
  * days (PageUp/PageDown change month, Home/End week edges). Issues can be dragged to another
  * day, or with the keyboard: Space/Enter to pick up, arrows to choose a day, Space/Enter to
  * drop, Escape to cancel. Rescheduling is optimistic (rolled back with a toast on failure).
+ *
+ * The page is split into reusable pieces (also used by the project calendar):
+ * `useCalendarNavigation` (mode/date URL state), `CalendarModeToggle` and `IssueCalendar`
+ * (toolbar + grid + rescheduling; the caller fetches the issues).
  */
 export function CalendarView() {
   return (
@@ -91,22 +96,26 @@ export function CalendarView() {
   );
 }
 
-function CalendarInner() {
-  const { t, locale, timeZone, formatCalendarDate } = useI18n();
-  const { org } = useOrg();
-  const router = useRouter();
+export interface CalendarNavigation {
+  mode: CalendarMode;
+  anchor: string;
+  today: string;
+  weekStart: number;
+  /** Visible date range (inclusive). */
+  range: { from: string; to: string };
+  /** Update query-string parameters (`date`, `mode`, page filters); other keys are kept. */
+  setParams: (patch: Record<string, string | undefined>, replace?: boolean) => void;
+}
+
+/** Calendar mode / anchor date in the URL (`?mode=week&date=YYYY-MM-DD`). Needs Suspense. */
+export function useCalendarNavigation(): CalendarNavigation {
+  const { locale, timeZone } = useI18n();
   const pathname = usePathname();
   const params = useSearchParams();
   const today = useMemo(() => todayInTimeZone(timeZone), [timeZone]);
   const weekStart = useMemo(() => weekStartFor(locale), [locale]);
   const mode: CalendarMode = params.get('mode') === 'week' ? 'week' : 'month';
   const anchor = parseAnchor(params.get('date'), today);
-  const teamParam = params.get('team');
-  const teamId = teamParam && isUuid(teamParam) ? teamParam : undefined;
-  const assigneeParam = params.get('assignee');
-  const assigneeId =
-    assigneeParam === 'me' || (assigneeParam && isUuid(assigneeParam)) ? assigneeParam : undefined;
-
   const setParams = useCallback(
     (patch: Record<string, string | undefined>, replace = false) => {
       const next = new URLSearchParams(window.location.search);
@@ -121,9 +130,50 @@ function CalendarInner() {
     },
     [pathname],
   );
+  const range = useMemo(() => visibleRange(mode, anchor, weekStart), [mode, anchor, weekStart]);
+  return { mode, anchor, today, weekStart, range, setParams };
+}
 
-  const range = visibleRange(mode, anchor, weekStart);
-  const calendar = useCalendarIssues({ ...range, teamId, assigneeId });
+/** Month / week switch (radio group). */
+export function CalendarModeToggle({ nav }: { nav: CalendarNavigation }) {
+  const { t } = useI18n();
+  return (
+    <div
+      role="radiogroup"
+      aria-label={t('issues.calendar.mode')}
+      className="inline-flex items-center gap-0.5 rounded-md border border-border bg-surface-2 p-0.5"
+    >
+      {(['month', 'week'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          role="radio"
+          aria-checked={nav.mode === m}
+          onClick={() => nav.setParams({ mode: m === 'month' ? undefined : m })}
+          className={cn(
+            'h-7 rounded px-2 text-xs font-medium',
+            nav.mode === m ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
+          )}
+        >
+          {t(`issues.calendar.${m}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CalendarInner() {
+  const { t } = useI18n();
+  const { org } = useOrg();
+  const params = useSearchParams();
+  const nav = useCalendarNavigation();
+  const teamParam = params.get('team');
+  const teamId = teamParam && isUuid(teamParam) ? teamParam : undefined;
+  const assigneeParam = params.get('assignee');
+  const assigneeId =
+    assigneeParam === 'me' || (assigneeParam && isUuid(assigneeParam)) ? assigneeParam : undefined;
+
+  const calendar = useCalendarIssues({ ...nav.range, teamId, assigneeId });
   const teams = useTeams();
   const members = useMembers();
   const roomTeams = useMemo(
@@ -131,12 +181,107 @@ function CalendarInner() {
     [teamId, teams.data],
   );
   useIssueRealtime(roomTeams);
+
+  useEffect(() => {
+    document.title = `${t('issues.calendar.title')} · ${org.name}`;
+  }, [t, org.name]);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <PageHeader
+        title={t('issues.calendar.title')}
+        icon={<CalendarDays className="h-4 w-4" />}
+        actions={<CalendarModeToggle nav={nav} />}
+      />
+      <IssueCalendar
+        nav={nav}
+        issues={calendar.issues}
+        isLoading={calendar.isLoading}
+        error={calendar.error}
+        onRetry={() => void calendar.refetch()}
+        truncated={calendar.truncated}
+        filters={
+          <>
+            <div className="w-40">
+              <Select
+                aria-label={t('issues.calendar.team')}
+                value={teamId ?? ANY}
+                onValueChange={(v) => nav.setParams({ team: v === ANY ? undefined : v })}
+                options={[
+                  { value: ANY, label: t('issues.calendar.allTeams') },
+                  ...(teams.data ?? [])
+                    .filter((x) => !x.archivedAt)
+                    .map((x) => ({ value: x.id, label: x.name })),
+                ]}
+              />
+            </div>
+            <div className="w-40">
+              <Select
+                aria-label={t('issues.calendar.assignee')}
+                value={assigneeId ?? ANY}
+                onValueChange={(v) => nav.setParams({ assignee: v === ANY ? undefined : v })}
+                options={[
+                  { value: ANY, label: t('issues.calendar.anyone') },
+                  { value: 'me', label: t('issues.filters.me') },
+                  ...(members.data ?? []).map((m) => ({ value: m.userId, label: m.name })),
+                ]}
+              />
+            </div>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+/** Non-issue content of a day (e.g. project milestones), with its text for the cell label. */
+export interface CalendarDayExtra {
+  content: ReactNode;
+  /** Appended to the day cell's accessible name (", 1 milestone"). */
+  label: string;
+}
+
+export interface IssueCalendarProps {
+  nav: CalendarNavigation;
+  /** Issues of the visible range (pending optimistic changes applied). */
+  issues: readonly IssueSummary[];
+  isLoading: boolean;
+  error: unknown;
+  onRetry: () => void;
+  truncated: boolean;
+  /** Filter controls for the toolbar (right side). */
+  filters?: ReactNode;
+  /** Extra content per day (rendered before the issue chips). */
+  dayExtras?: (date: string) => CalendarDayExtra | null;
+  /** Show the month/week switch in the toolbar (embedded calendars without a page header). */
+  modeToggle?: boolean;
+}
+
+/**
+ * The calendar body: navigation toolbar, month/week grid and rescheduling (drag + keyboard).
+ * Must be rendered inside an IssueActionsProvider. Data fetching is the caller's.
+ */
+export function IssueCalendar({
+  nav,
+  issues: liveIssues,
+  isLoading,
+  error,
+  onRetry,
+  truncated,
+  filters,
+  dayExtras,
+  modeToggle = false,
+}: IssueCalendarProps) {
+  const { t, formatCalendarDate } = useI18n();
+  const { org } = useOrg();
+  const router = useRouter();
+  const { mode, anchor, today, weekStart, setParams } = nav;
   const mutations = useIssueMutations();
   const permissions = useIssuePermissions();
 
   // Freeze the data while dragging so a refetch never yanks the chip being dragged.
-  const [frozen, setFrozen] = useState<IssueSummary[] | null>(null);
-  const issues = frozen ?? calendar.issues;
+  const [frozen, setFrozen] = useState<readonly IssueSummary[] | null>(null);
+  const issues = frozen ?? liveIssues;
   const byDate = useMemo(() => issuesByDate(issues), [issues]);
 
   const [focusDate, setFocusDate] = useState(anchor);
@@ -150,10 +295,6 @@ function CalendarInner() {
   const [announcement, setAnnouncement] = useState('');
   const gridRef = useRef<HTMLDivElement>(null);
   const instructionsId = useId();
-
-  useEffect(() => {
-    document.title = `${t('issues.calendar.title')} · ${org.name}`;
-  }, [t, org.name]);
 
   const longDate = (d: string) =>
     formatCalendarDate(d, {
@@ -293,34 +434,7 @@ function CalendarInner() {
       : weeks[0]![0]!;
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <PageHeader
-        title={t('issues.calendar.title')}
-        icon={<CalendarDays className="h-4 w-4" />}
-        actions={
-          <div
-            role="radiogroup"
-            aria-label={t('issues.calendar.mode')}
-            className="inline-flex items-center gap-0.5 rounded-md border border-border bg-surface-2 p-0.5"
-          >
-            {(['month', 'week'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => setParams({ mode: m === 'month' ? undefined : m })}
-                className={cn(
-                  'h-7 rounded px-2 text-xs font-medium',
-                  mode === m ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg',
-                )}
-              >
-                {t(`issues.calendar.${m}`)}
-              </button>
-            ))}
-          </div>
-        }
-      />
+    <>
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 sm:px-6">
         <IconButton
           label={
@@ -342,33 +456,10 @@ function CalendarInner() {
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold" aria-live="polite">
           {title}
         </h2>
-        <div className="w-40">
-          <Select
-            aria-label={t('issues.calendar.team')}
-            value={teamId ?? ANY}
-            onValueChange={(v) => setParams({ team: v === ANY ? undefined : v })}
-            options={[
-              { value: ANY, label: t('issues.calendar.allTeams') },
-              ...(teams.data ?? [])
-                .filter((x) => !x.archivedAt)
-                .map((x) => ({ value: x.id, label: x.name })),
-            ]}
-          />
-        </div>
-        <div className="w-40">
-          <Select
-            aria-label={t('issues.calendar.assignee')}
-            value={assigneeId ?? ANY}
-            onValueChange={(v) => setParams({ assignee: v === ANY ? undefined : v })}
-            options={[
-              { value: ANY, label: t('issues.calendar.anyone') },
-              { value: 'me', label: t('issues.filters.me') },
-              ...(members.data ?? []).map((m) => ({ value: m.userId, label: m.name })),
-            ]}
-          />
-        </div>
+        {modeToggle ? <CalendarModeToggle nav={nav} /> : null}
+        {filters}
       </div>
-      {calendar.truncated ? (
+      {truncated ? (
         <p
           role="status"
           className="border-b border-border bg-warning-soft px-4 py-1.5 text-xs text-warning sm:px-6"
@@ -376,10 +467,10 @@ function CalendarInner() {
           {t('issues.calendar.truncated')}
         </p>
       ) : null}
-      {calendar.error ? (
+      {error ? (
         <div role="alert" className="flex items-center gap-3 px-6 py-3 text-sm text-danger">
           {t('issues.calendar.loadError')}
-          <Button size="sm" onClick={() => void calendar.refetch()}>
+          <Button size="sm" onClick={onRetry}>
             {t('common.retry')}
           </Button>
         </div>
@@ -396,7 +487,7 @@ function CalendarInner() {
         onDragStart={(e) => {
           const issue = issues.find((i) => i.id === e.active.id) ?? null;
           setDragging(issue);
-          setFrozen(calendar.issues);
+          setFrozen(liveIssues);
           setMoving(null);
         }}
         onDragEnd={onDragEnd}
@@ -406,7 +497,7 @@ function CalendarInner() {
         }}
       >
         <div className="relative min-h-0 flex-1 overflow-auto p-2 sm:p-4">
-          {calendar.isLoading ? (
+          {isLoading ? (
             <Skeleton className="h-96 w-full" />
           ) : (
             <div
@@ -438,28 +529,36 @@ function CalendarInner() {
                   key={week[0]}
                   className="grid grid-cols-7 border-b border-border last:border-b-0"
                 >
-                  {week.map((date) => (
-                    <DayCell
-                      key={date}
-                      date={date}
-                      issues={display.get(date) ?? []}
-                      mode={mode}
-                      outside={mode === 'month' && !isInMonth(date, anchor)}
-                      isToday={date === today}
-                      focusable={date === tabDate}
-                      movingId={moving?.issue.id ?? null}
-                      label={t('issues.calendar.dayLabel', {
-                        date: longDate(date),
-                        count: display.get(date)?.length ?? 0,
-                      })}
-                      dayNumber={formatCalendarDate(date, { dateStyle: undefined, day: 'numeric' })}
-                      onCellKeyDown={onCellKeyDown}
-                      onChipKeyDown={onChipKeyDown}
-                      onFocusDate={setFocusDate}
-                      canMove={(i) => permissions(i).canUpdate}
-                      slug={org.slug}
-                    />
-                  ))}
+                  {week.map((date) => {
+                    const extra = dayExtras?.(date) ?? null;
+                    const label = t('issues.calendar.dayLabel', {
+                      date: longDate(date),
+                      count: display.get(date)?.length ?? 0,
+                    });
+                    return (
+                      <DayCell
+                        key={date}
+                        date={date}
+                        issues={display.get(date) ?? []}
+                        extra={extra?.content}
+                        mode={mode}
+                        outside={mode === 'month' && !isInMonth(date, anchor)}
+                        isToday={date === today}
+                        focusable={date === tabDate}
+                        movingId={moving?.issue.id ?? null}
+                        label={extra ? `${label}, ${extra.label}` : label}
+                        dayNumber={formatCalendarDate(date, {
+                          dateStyle: undefined,
+                          day: 'numeric',
+                        })}
+                        onCellKeyDown={onCellKeyDown}
+                        onChipKeyDown={onChipKeyDown}
+                        onFocusDate={setFocusDate}
+                        canMove={(i) => permissions(i).canUpdate}
+                        slug={org.slug}
+                      />
+                    );
+                  })}
                 </div>
               ))}
             </div>
@@ -471,13 +570,15 @@ function CalendarInner() {
           ) : null}
         </DragOverlay>
       </DndContext>
-    </div>
+    </>
   );
 }
 
 interface DayCellProps {
   date: string;
   issues: IssueSummary[];
+  /** Non-issue content (e.g. milestones) shown above the issue chips. */
+  extra?: ReactNode;
   mode: CalendarMode;
   outside: boolean;
   isToday: boolean;
@@ -495,6 +596,7 @@ interface DayCellProps {
 function DayCell({
   date,
   issues,
+  extra,
   mode,
   outside,
   isToday,
@@ -555,6 +657,7 @@ function DayCell({
       >
         {dayNumber}
       </span>
+      {extra}
       {shown.map(chip)}
       {hidden.length ? (
         <P.Root>
