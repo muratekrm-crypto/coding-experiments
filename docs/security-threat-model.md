@@ -43,15 +43,16 @@ flowchart LR
 
 ### Spoofing
 
-| Threat                                                              | Mitigation                                                                                                                                                                        |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Password guessing / credential stuffing                             | argon2id hashing (`lib/password.ts`); rate limits per IP and per account (`RATE_LIMITS.loginIp`, `loginAccount`); identical error and similar timing for unknown accounts.        |
-| Stolen access token                                                 | 15-minute lifetime; session id claim re-checked on every request so revocation is immediate (`auth/authenticate.ts`).                                                             |
-| Stolen refresh token                                                | Rotation on each use, hash-only storage, reuse detection (older token after the 30 s grace) revokes the session and is audited (`auth/sessions.ts`).                              |
-| Login CSRF / OAuth account confusion                                | PKCE, server-side state in Redis, browser-binding cookie, same-origin redirect paths only (`auth/oauth.ts`, `safeRedirectPath`).                                                  |
-| Forged inbound webhooks (GitHub, email)                             | HMAC `X-Hub-Signature-256` verified over the raw body with constant-time compare; per-integration bearer token for email ingress; delivery-id dedupe; per-integration rate limit. |
-| Forged WebSocket identity                                           | Connections require a single-use, 30-second ticket from an authenticated HTTPS call; cookies are not used on the socket; Origin checked.                                          |
-| Email-link takeover (reset, magic link, verification, email change) | Single-use, short-lived, hashed tokens consumed atomically; email change requires confirmation from the new address and notifies the old one.                                     |
+| Threat                                                              | Mitigation                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password guessing / credential stuffing                             | argon2id hashing (`lib/password.ts`); rate limits per IP and per account (`RATE_LIMITS.loginIp`, `loginAccount`); identical error and similar timing for unknown accounts; re-authentication checks are throttled too (`passwordChangeUser`, `passwordConfirmUser` for ownership transfer). |
+| Stolen access token                                                 | 15-minute lifetime; session id claim re-checked on every request so revocation is immediate (`auth/authenticate.ts`).                                                                                                                                                                       |
+| Stolen refresh token                                                | Rotation on each use, hash-only storage, reuse detection (older token after the 30 s grace) revokes the session and is audited (`auth/sessions.ts`).                                                                                                                                        |
+| Login CSRF / OAuth account confusion                                | PKCE, server-side state in Redis, browser-binding cookie, same-origin redirect paths only — checked after URL normalization, plus an origin pin on the callback (`auth/oauth.ts`, `safeRedirectPath`; web `safeNext`).                                                                      |
+| Pre-account takeover (attacker pre-registers the victim's address)  | The first proof of mailbox ownership through OAuth or a magic link on a never-verified account clears its password and revokes its sessions and API keys (`claimUnverifiedAccount`, audited `auth.unverified_account_claimed`).                                                             |
+| Forged inbound webhooks (GitHub, email)                             | HMAC `X-Hub-Signature-256` verified over the raw body with constant-time compare; per-integration bearer token for email ingress; delivery-id dedupe; per-integration rate limit.                                                                                                           |
+| Forged WebSocket identity                                           | Connections require a single-use, 30-second ticket from an authenticated HTTPS call; cookies are not used on the socket; Origin checked.                                                                                                                                                    |
+| Email-link takeover (reset, magic link, verification, email change) | Single-use, short-lived, hashed tokens consumed atomically; email change requires confirmation from the new address and notifies the old one.                                                                                                                                               |
 
 ### Tampering
 
@@ -84,7 +85,8 @@ flowchart LR
 | Over-broad realtime subscriptions after role change | Control channel re-validates subscriptions on membership/role/session changes and periodically; revoked sessions are disconnected.                                                                                            |
 | Secrets in logs                                     | pino path redaction + pattern scrubbing for tokens/keys/passwords (`lib/redact.ts`), URL query scrubbing, job-failure payload redaction; tests assert secrets never appear.                                                   |
 | Secrets at rest                                     | Tokens and API keys stored as SHA-256 hashes; webhook/integration secrets encrypted with AES-256-GCM (`lib/crypto.ts`, `ENCRYPTION_KEY`) and shown to users only once.                                                        |
-| Emails of members to low-privilege users            | Member emails are hidden from guests and viewers in APIs and search.                                                                                                                                                          |
+| Emails of members to low-privilege users            | Member emails are hidden from guests and viewers in APIs and search, and they cannot filter the directory by email either (no substring oracle).                                                                              |
+| Names of objects in hidden containers               | References from readable objects to unreadable ones (an issue's project / milestone, parents, relations) are returned as null in REST and GraphQL.                                                                            |
 | Error detail leaks                                  | Central error handler returns codes + messages, never stacks or constraint names; DB errors are mapped (`lib/db-errors.ts`).                                                                                                  |
 | Metrics / operational data                          | `/metrics` requires a bearer token in production and is not routed by the proxy; `/ready` reports only dependency up/down and pool counts.                                                                                    |
 
@@ -95,6 +97,7 @@ flowchart LR
 | Request floods             | Per-principal and per-IP rate limits (`RATE_LIMITS` in `lib/rate-limit.ts`, Redis-backed so they hold across replicas); `429` with `Retry-After`.                           |
 | Oversized payloads         | Body limit 1 MB (uploads 25 MB), rich-text node/depth/length limits, list `limit` ≤ 100, bulk operations ≤ 100 items, WebSocket frame size and per-connection message rate. |
 | Expensive queries          | Keyset pagination only; capped calendar ranges; search candidate caps; GraphQL depth/cost/alias limits and per-principal rate limit.                                        |
+| ReDoS                      | Regexes over user input are linear (no nested or overlapping adjacent quantifiers); reviewed with an AST-extracted `safe-regex` scan plus timing of candidates.             |
 | Automation / webhook loops | Automation recursion depth limit and self-trigger suppression; per-automation run budget; webhooks auto-disable after repeated failures; retries with capped backoff.       |
 | Slow outbound endpoints    | 10 s timeout, no redirects, bounded concurrency per worker queue.                                                                                                           |
 
@@ -104,7 +107,8 @@ flowchart LR
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Role escalation (member → admin, admin → owner) | Single policy (`can()`), role-change rules (cannot grant above own role, single owner enforced by a unique index, ownership transfer only by the owner).                                                                                    |
 | Guest/viewer acting beyond scope                | Guests see only teams/projects/spaces/channels they belong to; viewers are read-only; the generated matrix and per-module tests cover every action.                                                                                         |
-| API key scope bypass                            | Keys bound to one org; scopes checked per route (`allowApiKey`, scope requirements); keys revoked when their creator leaves the org.                                                                                                        |
+| API key scope bypass                            | Keys bound to one org; scopes checked per route (`allowApiKey`, scope requirements) and a read-only key cannot make any non-GET request (backstop in `registerRoute`); keys revoked when their creator leaves the org.                      |
+| Privilege by proxy (invitations, automations)   | Invitation `teamIds` require `administer` on each team; automation rules may only reference projects their author can read (rules run with a system context).                                                                               |
 | SSRF via webhooks/integrations                  | URL validation at configuration (scheme, credentials, ports, private literals) plus connect-time DNS resolution check against private/link-local/loopback ranges (`lib/ssrf.ts`), which also defeats DNS rebinding; redirects not followed. |
 | Path traversal in storage                       | Storage keys are server-generated random ids; user file names are only used in `Content-Disposition` (RFC 6266 encoded).                                                                                                                    |
 
@@ -118,12 +122,21 @@ flowchart LR
 - **Email ingress** relies on a bearer token rather than provider-specific signatures.
 - **Recent documents** live in Redis and are best-effort.
 - **Dependency risk**: `pnpm audit` runs in CI; see [reviews/security-review.md](reviews/security-review.md)
-  for the latest results and accepted findings.
+  for the latest results and accepted findings (all current findings are development tooling).
+- **Email ingress sender identity** is the `From` header (no SPF/DKIM/DMARC verification).
+- **Account enumeration** through registration (409 for an existing address), rate limited.
+- **No per-organization storage quota** for attachments (per-user upload rate limits only).
+- **Development routes** (`/api/v1/dev/*`, unauthenticated email previews) are opt-in outside
+  tests (`DEV_ROUTES=true`) and always off in production.
 
 ## 5. Security testing
 
 - Authorization matrix tests (roles × resources × actions, including non-members) and per-module
   cross-tenant tests.
+- Automated scanners in `apps/server/test/security/`: REST cross-tenant and privilege
+  escalation (incl. read-only API keys), same-org concealed resources (private team / space /
+  channel), schema-driven GraphQL (foreign ids per argument + a deep walk for hidden content),
+  and WebSocket rooms / frames / end-to-end event delivery.
 - Property/fuzz tests for the rich-text sanitizer, URL validation, cursors, slug handling, search
   highlighting and JSON parsing.
 - Integration tests for CSRF, refresh-token reuse, session revocation on the socket, SSRF blocks,
