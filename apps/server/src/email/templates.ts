@@ -16,7 +16,14 @@ export interface TemplateData {
     role: string;
     expiresDays: number;
   };
-  mention: { actorName: string; contextTitle: string; excerpt: string; url: string };
+  mention: {
+    actorName: string;
+    contextTitle: string;
+    excerpt: string;
+    url: string;
+    /** 'assignment' renders "X assigned you …" (instant notification emails); default 'mention'. */
+    kind?: 'mention' | 'assignment';
+  };
   digest: {
     name: string;
     orgName: string;
@@ -66,6 +73,7 @@ const t = {
       `${i} invited you to join ${o} as ${r}. The invitation expires in ${d} days.`,
     invite_cta: 'Accept invitation',
     mention_subject: (a: string, c: string) => `${a} mentioned you in ${c}`,
+    assign_subject: (a: string, c: string) => `${a} assigned you to ${c}`,
     mention_cta: 'Open in NEXUS',
     digest_subject: (o: string) => `Your daily summary for ${o}`,
     digest_body: (n: string) => `Hi ${n}, here is what happened while you were away:`,
@@ -98,6 +106,7 @@ const t = {
       `${i}, sizi ${o} organizasyonuna ${r} rolüyle davet etti. Davet ${d} gün içinde sona erer.`,
     invite_cta: 'Daveti kabul et',
     mention_subject: (a: string, c: string) => `${a} sizden ${c} içinde bahsetti`,
+    assign_subject: (a: string, c: string) => `${a} sizi ${c} görevine atadı`,
     mention_cta: "NEXUS'ta aç",
     digest_subject: (o: string) => `${o} için günlük özetiniz`,
     digest_body: (n: string) => `Merhaba ${n}, siz yokken olanlar:`,
@@ -179,7 +188,11 @@ export function renderEmail<K extends EmailTemplate>(
     }
     case 'mention': {
       const d = data as TemplateData['mention'];
-      return build(locale, s.mention_subject(d.actorName, d.contextTitle), [d.excerpt], {
+      const subject =
+        d.kind === 'assignment'
+          ? s.assign_subject(d.actorName, d.contextTitle)
+          : s.mention_subject(d.actorName, d.contextTitle);
+      return build(locale, subject, [d.excerpt], {
         label: s.mention_cta,
         url: d.url,
       });

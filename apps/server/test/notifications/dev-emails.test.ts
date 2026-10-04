@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { notificationsContract as C } from '@nexus/shared/contracts';
+import { z } from 'zod';
+import { extractLinks } from '../../src/modules/dev/routes';
+import { apiClient, createTestApp, registerUser, uniqueEmail } from '../helpers/app';
+
+describe('dev email previews (enabled outside production)', () => {
+  it('lists, filters, shows and clears emails; hidden from OpenAPI', async () => {
+    const t = await createTestApp();
+    expect(t.ctx.env.devRoutes).toBe(true);
+    const api = apiClient(t.app);
+    const email = uniqueEmail('preview');
+    await registerUser(t.app, { email, name: 'Preview Person' });
+    const other = await registerUser(t.app);
+
+    const list = await api.get(`/api/v1/dev/emails?to=${encodeURIComponent(email.toUpperCase())}`);
+    expect(list.statusCode).toBe(200);
+    const items = z.object({ data: z.array(C.devEmailSummarySchema) }).parse(list.json()).data;
+    expect(items.length).toBeGreaterThanOrEqual(1);
+    expect(items.every((i) => i.to === email)).toBe(true);
+    const verify = items.find((i) => i.template === 'verify_email')!;
+    expect(verify.subject).toBe('Verify your email address');
+
+    const all = (await api.get('/api/v1/dev/emails?limit=100')).json().data as Array<{
+      to: string;
+    }>;
+    expect(all.some((i) => i.to === other.email)).toBe(true);
+
+    const detail = await api.get(`/api/v1/dev/emails/${verify.id}`);
+    expect(detail.statusCode).toBe(200);
+    const d = z.object({ data: C.devEmailSchema }).parse(detail.json()).data;
+    expect(d.html).toContain('<!doctype html>');
+    expect(d.links.some((l) => l.startsWith('http://localhost:3000/verify-email?token='))).toBe(
+      true,
+    );
+    // The link works end to end: verifying with the previewed token succeeds.
+    const token = new URL(d.links.find((l) => l.includes('/verify-email'))!).searchParams.get(
+      'token',
+    );
+    const verified = await api.post('/api/v1/auth/verify-email', { token });
+    expect(verified.statusCode).toBe(200);
+    expect(verified.json().user.emailVerified).toBe(true);
+
+    expect((await api.get(`/api/v1/dev/emails/${crypto.randomUUID()}`)).statusCode).toBe(404);
+    expect((await api.get('/api/v1/dev/emails/not-a-uuid')).statusCode).toBe(400);
+    expect((await api.get('/api/v1/dev/emails?limit=1000')).statusCode).toBe(400);
+
+    // Clear one recipient, then everything.
+    expect(
+      (await api.delete(`/api/v1/dev/emails?to=${encodeURIComponent(email)}`)).statusCode,
+    ).toBe(204);
+    expect(
+      (await api.get(`/api/v1/dev/emails?to=${encodeURIComponent(email)}`)).json().data,
+    ).toEqual([]);
+    expect(
+      (await api.get(`/api/v1/dev/emails?to=${encodeURIComponent(other.email)}`)).json().data
+        .length,
+    ).toBeGreaterThan(0);
+    expect((await api.delete('/api/v1/dev/emails')).statusCode).toBe(204);
+    expect((await api.get('/api/v1/dev/emails')).json().data).toEqual([]);
+
+    const openapi = (await api.get('/api/v1/openapi.json')).json() as {
+      paths: Record<string, unknown>;
+    };
+    expect(Object.keys(openapi.paths).some((p) => p.startsWith('/api/v1/dev'))).toBe(false);
+    expect(Object.keys(openapi.paths)).toContain('/api/v1/orgs/{orgId}/notifications');
+  });
+
+  it('extracts unique absolute links from text bodies', () => {
+    expect(
+      extractLinks(
+        'Open: https://a.test/x?token=1\n\nOr http://b.test/y (https://a.test/x?token=1)',
+      ),
+    ).toEqual(['https://a.test/x?token=1', 'http://b.test/y']);
+  });
+});
+
+describe('dev email previews (disabled)', () => {
+  it('DEV_ROUTES=false → 404 everywhere', async () => {
+    const t = await createTestApp({ env: { DEV_ROUTES: 'false' } });
+    const api = apiClient(t.app);
+    expect(t.ctx.env.devRoutes).toBe(false);
+    expect((await api.get('/api/v1/dev/emails')).statusCode).toBe(404);
+    expect((await api.get(`/api/v1/dev/emails/${crypto.randomUUID()}`)).statusCode).toBe(404);
+    expect((await api.delete('/api/v1/dev/emails')).statusCode).toBe(404);
+  });
+
+  it('production configuration forces dev routes off even when DEV_ROUTES=true', async () => {
+    const t = await createTestApp({
+      env: {
+        NODE_ENV: 'production',
+        DEV_ROUTES: 'true',
+        OAUTH_DEV_PROVIDER: 'false',
+        WEBHOOKS_ALLOW_PRIVATE_URLS: 'false',
+      },
+    });
+    expect(t.ctx.env.isProd).toBe(true);
+    expect(t.ctx.env.devRoutes).toBe(false);
+    const api = apiClient(t.app);
+    const res = await api.get('/api/v1/dev/emails');
+    expect(res.statusCode).toBe(404);
+    expect(res.body).not.toContain('@');
+    expect((await api.delete('/api/v1/dev/emails')).statusCode).toBe(404);
+  });
+});

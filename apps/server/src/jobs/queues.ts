@@ -25,6 +25,8 @@ export interface JobPayloads {
   'notifications:event': { eventId: string };
   'email:send': { emailId: string };
   'webhooks:deliver': { deliveryId: string; manual?: boolean };
+  /** Outbox event handed to the webhooks consumer (it creates deliveries). */
+  'webhooks:event': { eventId: string };
   'automations:event': { eventId: string };
   'integrations:event': { eventId: string };
   'maintenance:task': { task: MaintenanceTask };
