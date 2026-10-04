@@ -262,6 +262,19 @@ describe('IssueList keyboard navigation and selection', () => {
     expect(screen.queryByRole('link', { name: /First/ })).not.toBeInTheDocument();
   });
 
+  it('J starts on the first issue (group headers are skipped; they are reached with Tab)', async () => {
+    const user = userEvent.setup();
+    renderWith(<IssueList {...listProps} groupBy="priority" />);
+    await user.keyboard('j');
+    expect(activeLink()).toHaveTextContent('First');
+    await user.keyboard('j');
+    expect(activeLink()).toHaveTextContent('Second');
+    await user.keyboard('x');
+    expect(screen.getByRole('toolbar', { name: 'Bulk actions' })).toHaveTextContent(
+      '1 issue selected',
+    );
+  });
+
   it('shows the empty state', () => {
     renderWith(<IssueList {...listProps} issues={[]} />);
     expect(screen.getByRole('heading', { name: 'No issues' })).toBeInTheDocument();

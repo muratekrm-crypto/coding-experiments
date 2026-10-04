@@ -130,7 +130,7 @@ function IssuesViewInner({
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 sm:px-6">
-        <div className="min-w-0 flex-1">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <FilterBar
             filters={state.filters}
             onChange={onFilters}

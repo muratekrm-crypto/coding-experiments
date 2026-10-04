@@ -30,7 +30,9 @@ export interface IssueRowProps {
   onToggle: (issueId: string, rowKey: string, range: boolean) => void;
   onActivate: (rowKey: string) => void;
   onOpen: (issue: IssueSummary) => void;
-  style?: React.CSSProperties;
+  /** Virtual position (numbers, not a style object, so memoization holds). */
+  start: number;
+  size: number;
 }
 
 const has = (cols: readonly ViewColumn[], c: ViewColumn) => cols.includes(c);
@@ -57,7 +59,8 @@ export const IssueRow = memo(function IssueRow({
   onToggle,
   onActivate,
   onOpen,
-  style,
+  start,
+  size,
 }: IssueRowProps) {
   const { t, formatCalendarDate, formatRelative } = useI18n();
   const tab = active ? 0 : -1;
@@ -85,7 +88,14 @@ export const IssueRow = memo(function IssueRow({
         data-row-key={rowKey}
         data-active={active || undefined}
         data-selected={selected || undefined}
-        style={style}
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: size,
+          transform: `translateY(${start}px)`,
+        }}
         onClick={onRowClick}
         onFocus={() => onActivate(rowKey)}
         className={cn(
@@ -159,7 +169,9 @@ export const IssueRow = memo(function IssueRow({
           </span>
         ) : null}
         {has(columns, 'labels') ? (
-          <LabelChips labels={issue.labels} max={2} className="hidden lg:inline-flex" />
+          <span className="hidden min-w-0 lg:inline-flex">
+            <LabelChips labels={issue.labels} max={2} />
+          </span>
         ) : null}
         {has(columns, 'project') && issue.project ? (
           <span className="hidden max-w-[10rem] shrink-0 truncate text-xs text-fg-muted lg:inline">

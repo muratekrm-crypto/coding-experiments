@@ -365,7 +365,8 @@ export function IssueList({
                 onToggle={onToggle}
                 onActivate={onActivate}
                 onOpen={onOpen}
-                style={style}
+                start={item.start}
+                size={item.size}
               />
             );
           })}

@@ -405,7 +405,7 @@ function CalendarInner() {
           setFrozen(null);
         }}
       >
-        <div className="min-h-0 flex-1 overflow-auto p-2 sm:p-4">
+        <div className="relative min-h-0 flex-1 overflow-auto p-2 sm:p-4">
           {calendar.isLoading ? (
             <Skeleton className="h-96 w-full" />
           ) : (

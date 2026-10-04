@@ -474,7 +474,8 @@ export function Board({
           screenReaderInstructions: { draggable: t('issues.board.instructions') },
         }}
       >
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto">
+        {/* Positioned: absolutely positioned descendants (sr-only text) are clipped here too. */}
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-auto">
           <div className="flex min-h-0 w-max min-w-full flex-1 flex-col gap-3 p-3 sm:px-6">
             {layout.lanes.map((lane) => (
               <section
