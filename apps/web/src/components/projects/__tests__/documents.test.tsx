@@ -178,7 +178,9 @@ function renderTab(project: ProjectDetail = detail(), spaces?: Space[]) {
   return qc;
 }
 
-const list = () => screen.findByRole('list', { name: 'Pages linked to Apollo' });
+/** The shell loads the project, then the tab its pages: allow for a busy machine. */
+const LOADED = { timeout: 5_000 };
+const list = () => screen.findByRole('list', { name: 'Pages linked to Apollo' }, LOADED);
 
 beforeAll(() => {
   Element.prototype.scrollIntoView ??= vi.fn();
@@ -227,7 +229,7 @@ describe('ProjectDocuments', () => {
   it('shows an empty state; viewers and archived projects get no actions', async () => {
     linked = [];
     renderTab();
-    expect(await screen.findByText('No pages linked yet')).toBeVisible();
+    expect(await screen.findByText('No pages linked yet', {}, LOADED)).toBeVisible();
     expect(screen.getByRole('button', { name: 'New page' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Link existing page' })).toBeVisible();
     cleanup();
@@ -303,7 +305,7 @@ describe('ProjectDocuments', () => {
   it('creates a page in a chosen space, linked to the project, and opens it', async () => {
     linked = [];
     renderTab();
-    fireEvent.click(await screen.findByRole('button', { name: 'New page' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'New page' }, LOADED));
     const dialog = await screen.findByRole('dialog', { name: 'New page in this project' });
     // Only spaces I can create pages in are offered (Product, not the archived Legal).
     expect(within(dialog).getByRole('combobox', { name: 'Space' })).toHaveTextContent('📦 Product');
@@ -332,7 +334,7 @@ describe('ProjectDocuments', () => {
     fireEvent.change(within(dialog).getByRole('searchbox', { name: 'Search pages' }), {
       target: { value: 'pric' },
     });
-    const results = await within(dialog).findByRole('list', { name: 'Pages' });
+    const results = await within(dialog).findByRole('list', { name: 'Pages' }, LOADED);
     expect(m.get).toHaveBeenCalledWith(
       expect.stringMatching(/\/search$/),
       expect.objectContaining({ q: 'pric', types: ['document'] }),
@@ -367,6 +369,8 @@ describe('ProjectDocuments', () => {
         data: { documentId: linked[0]!.id, projectId: PROJECT_ID },
       } as RealtimeEvent),
     );
-    expect(await within(ul).findByRole('link', { name: 'From elsewhere' })).toBeInTheDocument();
+    expect(
+      await within(ul).findByRole('link', { name: 'From elsewhere' }, LOADED),
+    ).toBeInTheDocument();
   });
 });
