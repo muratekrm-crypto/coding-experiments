@@ -47,8 +47,6 @@ export default {
       one: '{count} çalışma · {failures} başarısız',
       other: '{count} çalışma · {failures} başarısız',
     },
-    conditions: { zero: 'Koşul yok', one: '{count} koşul', other: '{count} koşul' },
-    actions: { one: '{count} eylem', other: '{count} eylem' },
   },
   filters: {
     label: 'Otomasyonları filtrele',
@@ -201,7 +199,6 @@ export default {
     noActions: 'henüz bir şey yapma',
   },
   builder: {
-    createTitle: 'Yeni otomasyon',
     details: 'Ayrıntılar',
     name: 'Ad',
     description: 'Açıklama',
@@ -230,8 +227,6 @@ export default {
     selected: 'Seçili değerler',
     removeValue: 'Kaldır: {value}',
     stateNeedsTeam: '(yalnızca takım kuralları)',
-    statesNeedTeam:
-      'Durum yalnızca takım kurallarında kullanılabilir. Kuruluş geneli kurallarda “Durum kategorisi”ni kullanın.',
     addCondition: 'Koşul ekle',
     addAction: 'Eylem ekle',
     moveUp: 'Yukarı taşı: {row}',

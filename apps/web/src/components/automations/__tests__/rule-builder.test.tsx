@@ -399,4 +399,22 @@ describe('RuleBuilder: saving', { timeout: 30_000 }, () => {
     rerender(<RuleBuilder automation={automation({ version: 2, name: 'Fresh' })} />);
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Fresh');
   });
+
+  it('is fully localized (Turkish)', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <RuleBuilder
+        initialDraft={emptyDraft(TEAM_ID)}
+        scopes={{ orgWide: true, teamIds: [TEAM_ID] }}
+      />,
+      'tr',
+    );
+    await user.click(screen.getByRole('button', { name: 'Koşul ekle' }));
+    await user.selectOptions(screen.getByLabelText('Koşul 1 Alan'), 'priority');
+    await user.selectOptions(screen.getByLabelText('Koşul 1 Değer'), '1');
+    expect(screen.getByTestId('rule-summary')).toHaveTextContent(
+      'Bir iş güncellendiğinde, şu koşullar sağlanırsa (öncelik Acil olarak değişti): izleyicileri bilgilendir.',
+    );
+    expect(screen.getByRole('button', { name: 'Otomasyonu oluştur' })).toBeInTheDocument();
+  });
 });

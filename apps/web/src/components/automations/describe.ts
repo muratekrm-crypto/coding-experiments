@@ -91,10 +91,7 @@ export function listFormat(
 
 /** Quoted user text in a sentence: one line, at most `max` characters, no closing period. */
 function truncate(text: string, max = 60): string {
-  const flat = text
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/\.+$/, '');
+  const flat = text.replace(/\s+/g, ' ').trim().replace(/\.+$/, '');
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 

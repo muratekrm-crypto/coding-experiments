@@ -40,8 +40,6 @@ export default {
       one: '{count} run · {failures} failed',
       other: '{count} runs · {failures} failed',
     },
-    conditions: { zero: 'No conditions', one: '{count} condition', other: '{count} conditions' },
-    actions: { one: '{count} action', other: '{count} actions' },
   },
   filters: {
     label: 'Filter automations',
@@ -194,7 +192,6 @@ export default {
     noActions: 'do nothing yet',
   },
   builder: {
-    createTitle: 'New automation',
     details: 'Details',
     name: 'Name',
     description: 'Description',
@@ -223,8 +220,6 @@ export default {
     selected: 'Selected values',
     removeValue: 'Remove {value}',
     stateNeedsTeam: '(team rules only)',
-    statesNeedTeam:
-      'Status is only available for team rules. Use “Status category” for org-wide rules.',
     addCondition: 'Add condition',
     addAction: 'Add action',
     moveUp: 'Move {row} up',
