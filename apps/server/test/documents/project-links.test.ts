@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { documentsContract } from '@nexus/shared/contracts';
 import { pageOf } from '@nexus/shared/contracts';
+import { RecordingRealtimePublisher } from '../../src/realtime/publisher';
 import { apiClient, createTestApp, type TestApp } from '../helpers/app';
 import { createOrgFixture, type OrgFixture } from '../helpers/fixtures';
 import { createProject, createTeam } from '../projects/helpers';
@@ -12,12 +13,13 @@ let t: TestApp;
 let f: OrgFixture;
 let other: OrgFixture;
 let projectId: string;
+const rt = new RecordingRealtimePublisher();
 const owner = () => apiClient(t.app).as(f.owner);
 const listUrl = (id: string, qs = '') => `${orgPath(f)}/projects/${id}/documents${qs}`;
 const listSchema = pageOf(documentsContract.documentSummarySchema);
 
 beforeAll(async () => {
-  t = await createTestApp();
+  t = await createTestApp({ overrides: { realtime: rt } });
   f = await createOrgFixture(t, 'Project Docs Org');
   other = await createOrgFixture(t, 'Other Project Docs Org');
   projectId = await createProject(t, f.orgId, f.owner, { teamIds: [f.teamId] });
@@ -123,6 +125,46 @@ describe('project documents', () => {
       (await owner().patch(`${orgPath(f)}/documents/${page.id}`, { projectId: 'nope' })).statusCode,
     ).toBe(400);
     expect((await owner().get(listUrl(projectId, '?limit=500'))).statusCode).toBe(400);
+  });
+
+  it('announces links on the old and new project rooms, including pages created in a project', async () => {
+    const second = await createProject(t, f.orgId, f.owner, { teamIds: [f.teamId] });
+    const changes = (documentId: string) =>
+      rt.published
+        .filter(
+          (e) =>
+            e.event.type === 'project.documents_changed' &&
+            (e.event.data as { documentId: string }).documentId === documentId,
+        )
+        .map((e) => ({ rooms: [...e.rooms].sort(), data: e.event.data }));
+
+    const created = await createPage(owner(), f, f.spaceId, { title: 'Brief', projectId });
+    expect(changes(created.id)).toEqual([
+      { rooms: [`project:${projectId}`], data: { documentId: created.id, projectId } },
+    ]);
+    // Created in the project: the creation is in the project's feed.
+    const feed = await owner().get(
+      `${orgPath(f)}/activity?entityType=project&entityId=${projectId}&limit=50`,
+    );
+    expect(
+      (feed.json().data as Array<{ entityId: string; action: string }>).some(
+        (e) => e.entityId === created.id && e.action === 'created',
+      ),
+    ).toBe(true);
+
+    await owner().patch(`${orgPath(f)}/documents/${created.id}`, { projectId: second });
+    await owner().patch(`${orgPath(f)}/documents/${created.id}`, { projectId: null });
+    expect(changes(created.id).slice(1)).toEqual([
+      {
+        rooms: [`project:${projectId}`, `project:${second}`].sort(),
+        data: { documentId: created.id, projectId: second },
+      },
+      { rooms: [`project:${second}`], data: { documentId: created.id, projectId: null } },
+    ]);
+
+    // Pages created outside a project announce nothing to project rooms.
+    const plain = await createPage(owner(), f, f.spaceId, { title: 'Plain' });
+    expect(changes(plain.id)).toEqual([]);
   });
 
   it('a viewer can list but not link', async () => {
