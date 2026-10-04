@@ -350,14 +350,12 @@ export async function completeOAuth(
           })
           .returning();
       }
-      await tx
-        .insert(schema.userIdentities)
-        .values({
-          userId: user!.id,
-          provider: provider.id,
-          providerUserId: profile.providerUserId,
-          email: profile.email,
-        });
+      await tx.insert(schema.userIdentities).values({
+        userId: user!.id,
+        provider: provider.id,
+        providerUserId: profile.providerUserId,
+        email: profile.email,
+      });
     }
     await tx.update(schema.users).set({ lastLoginAt: now }).where(eq(schema.users.id, user!.id));
     const tokens = await createSession(ctx, tx, user!.id, true, meta);

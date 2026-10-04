@@ -85,14 +85,12 @@ export async function createSession(
     })
     .returning({ id: schema.sessions.id });
   const refreshToken = randomToken(32);
-  await tx
-    .insert(schema.refreshTokens)
-    .values({
-      sessionId: session!.id,
-      tokenHash: sha256Hex(refreshToken),
-      expiresAt,
-      createdAt: now,
-    });
+  await tx.insert(schema.refreshTokens).values({
+    sessionId: session!.id,
+    tokenHash: sha256Hex(refreshToken),
+    expiresAt,
+    createdAt: now,
+  });
   const access = await ctx.jwt.signAccessToken({ sub: userId, sid: session!.id });
   return {
     sessionId: session!.id,

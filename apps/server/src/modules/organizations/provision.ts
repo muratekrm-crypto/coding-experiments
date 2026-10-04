@@ -65,17 +65,15 @@ export async function createDefaultWorkflow(
   orgId: string,
   teamId: string,
 ): Promise<void> {
-  await tx
-    .insert(schema.workflowStates)
-    .values(
-      DEFAULT_WORKFLOW.map((s) => ({
-        organizationId: orgId,
-        teamId,
-        name: s.name,
-        type: s.type,
-        color: s.color,
-        position: s.position,
-        isDefault: s.isDefault,
-      })),
-    );
+  await tx.insert(schema.workflowStates).values(
+    DEFAULT_WORKFLOW.map((s) => ({
+      organizationId: orgId,
+      teamId,
+      name: s.name,
+      type: s.type,
+      color: s.color,
+      position: s.position,
+      isDefault: s.isDefault,
+    })),
+  );
 }

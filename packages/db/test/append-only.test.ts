@@ -58,34 +58,28 @@ async function fixture() {
     .insert(s.documents)
     .values({ organizationId: org!.id, spaceId: space!.id, title: 'D' })
     .returning();
-  await db
-    .insert(s.activities)
-    .values({
-      organizationId: org!.id,
-      actorType: 'user',
-      actorId: user!.id,
-      entityType: 'document',
-      entityId: doc!.id,
-      action: 'created',
-    });
-  await db
-    .insert(s.auditLogs)
-    .values({
-      organizationId: org!.id,
-      actorType: 'user',
-      actorUserId: user!.id,
-      action: 'org.created',
-    });
-  await db
-    .insert(s.documentVersions)
-    .values({
-      organizationId: org!.id,
-      documentId: doc!.id,
-      version: 1,
-      title: 'D',
-      reason: 'manual',
-      createdById: user!.id,
-    });
+  await db.insert(s.activities).values({
+    organizationId: org!.id,
+    actorType: 'user',
+    actorId: user!.id,
+    entityType: 'document',
+    entityId: doc!.id,
+    action: 'created',
+  });
+  await db.insert(s.auditLogs).values({
+    organizationId: org!.id,
+    actorType: 'user',
+    actorUserId: user!.id,
+    action: 'org.created',
+  });
+  await db.insert(s.documentVersions).values({
+    organizationId: org!.id,
+    documentId: doc!.id,
+    version: 1,
+    title: 'D',
+    reason: 'manual',
+    createdById: user!.id,
+  });
   return { user: user!, org: org! };
 }
 

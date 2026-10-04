@@ -7,7 +7,16 @@ import { UUID_RE } from '../utils/identifiers';
  * never trusted — the gateway authorizes each subscription against the database.
  */
 
-export const ROOM_KINDS = ['org', 'team', 'project', 'issue', 'channel', 'doc', 'space', 'user'] as const;
+export const ROOM_KINDS = [
+  'org',
+  'team',
+  'project',
+  'issue',
+  'channel',
+  'doc',
+  'space',
+  'user',
+] as const;
 export type RoomKind = (typeof ROOM_KINDS)[number];
 
 export interface Room {

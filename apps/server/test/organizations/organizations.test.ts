@@ -99,12 +99,10 @@ describe('organization lifecycle', () => {
 
   it('transfers ownership atomically (exactly one owner afterwards)', async () => {
     const g = await createOrgFixture(t, 'Transfer');
-    const res = await api()
-      .as(g.owner)
-      .post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
-        newOwnerUserId: g.admin.id,
-        password: g.owner.password,
-      });
+    const res = await api().as(g.owner).post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
+      newOwnerUserId: g.admin.id,
+      password: g.owner.password,
+    });
     expect(res.statusCode).toBe(200);
     const owners = await t.ctx.db
       .select()
@@ -123,22 +121,18 @@ describe('organization lifecycle', () => {
     const g = await createOrgFixture(t, 'Transfer2');
     expect(
       (
-        await api()
-          .as(g.owner)
-          .post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
-            newOwnerUserId: g.guest.id,
-            password: g.owner.password,
-          })
+        await api().as(g.owner).post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
+          newOwnerUserId: g.guest.id,
+          password: g.owner.password,
+        })
       ).statusCode,
     ).toBe(422);
     expect(
       (
-        await api()
-          .as(g.owner)
-          .post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
-            newOwnerUserId: g.admin.id,
-            password: 'wrong-password',
-          })
+        await api().as(g.owner).post(`/api/v1/orgs/${g.orgId}/transfer-ownership`, {
+          newOwnerUserId: g.admin.id,
+          password: 'wrong-password',
+        })
       ).statusCode,
     ).toBe(400);
   });

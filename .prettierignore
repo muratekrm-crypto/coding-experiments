@@ -9,3 +9,4 @@ test-results
 packages/db/migrations/meta
 storage
 .stryker-tmp
+.claude
