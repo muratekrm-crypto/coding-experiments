@@ -236,9 +236,14 @@ export function withScope(user: IssueFilterValues, scope: IssueFilterValues): Is
 export type ViewConfig = viewsContract.ViewConfig;
 export type ViewFilters = viewsContract.ViewFilters;
 
-/** Saved-view filters (the view API has no "no project" filter). */
+/**
+ * Saved-view filters: the view API has no "no project" filter and rejects an inverted due
+ * range (the list API accepts it and matches nothing), so an inverted range is swapped.
+ */
 export function toViewFilters(f: IssueFilterValues): ViewFilters {
   const { projectId, ...rest } = normalizeFilters(f);
+  if (rest.dueFrom && rest.dueTo && rest.dueFrom > rest.dueTo)
+    [rest.dueFrom, rest.dueTo] = [rest.dueTo, rest.dueFrom];
   return { ...rest, ...(projectId && projectId !== 'none' ? { projectId } : {}) };
 }
 

@@ -686,9 +686,11 @@ function serial<T>(qc: QueryClient, issueId: string, fn: () => Promise<T>): Prom
   const prev = map.get(issueId) ?? Promise.resolve();
   const run = prev.catch(() => undefined).then(fn);
   map.set(issueId, run);
-  void run.finally(() => {
+  // Cleanup on both outcomes; the caller handles the rejection (no unhandled derived promise).
+  const cleanup = () => {
     if (map.get(issueId) === run) map.delete(issueId);
-  });
+  };
+  run.then(cleanup, cleanup);
   return run;
 }
 

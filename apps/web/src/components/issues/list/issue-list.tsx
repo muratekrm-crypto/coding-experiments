@@ -174,9 +174,13 @@ export function IssueList({
       virtualizer.scrollToIndex(index, { align: 'auto' });
       let tries = 0;
       const attempt = () => {
-        const el = listRef.current?.querySelector<HTMLElement>(
-          `[data-row-key="${CSS.escape(rowKey)}"] [data-row-link], [data-row-key="${CSS.escape(rowKey)}"] button[aria-expanded]`,
+        const row = listRef.current?.querySelector<HTMLElement>(
+          `[data-row-key="${CSS.escape(rowKey)}"]`,
         );
+        // Issue rows: the title link; group headers: their collapse button.
+        const el =
+          row?.querySelector<HTMLElement>('[data-row-link]') ??
+          row?.querySelector<HTMLElement>('h2 button[aria-expanded]');
         if (el) el.focus({ preventScroll: true });
         else if (tries++ < 5) requestAnimationFrame(attempt);
       };
