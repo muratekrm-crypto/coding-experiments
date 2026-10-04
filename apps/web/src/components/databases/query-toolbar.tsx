@@ -295,7 +295,7 @@ function FilterValue({
       return (
         <Select
           aria-label={label}
-          value={typeof filter.value === 'string' && filter.value ? filter.value : undefined}
+          value={typeof filter.value === 'string' ? filter.value : ''}
           placeholder={t('docs.db.chooseValue')}
           onValueChange={(v) => set(v)}
           options={choices}

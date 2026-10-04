@@ -139,7 +139,7 @@ function SpaceMembers({ space }: { space: Space }) {
   const members = useSpaceMembers(space.id);
   const orgMembers = useMembers();
   const { add, setRole, remove } = useSpaceMemberMutations(space.id);
-  const [newUser, setNewUser] = useState<string | undefined>(undefined);
+  const [newUser, setNewUser] = useState('');
   const [newRole, setNewRole] = useState<'member' | 'admin'>('member');
   const [removing, setRemoving] = useState<{ userId: string; name: string } | null>(null);
   const list = members.data ?? [];
@@ -162,7 +162,7 @@ function SpaceMembers({ space }: { space: Space }) {
             { userId: newUser, role: newRole },
             {
               onSuccess: () => {
-                setNewUser(undefined);
+                setNewUser('');
                 toast.success(t('docs.space.memberAdded'));
               },
               onError: fail,

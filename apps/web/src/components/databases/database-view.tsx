@@ -247,7 +247,7 @@ function DatabaseInner({
               <div className="w-48">
                 <Select
                   aria-label={t('docs.db.groupBy')}
-                  value={view.config.groupByPropertyId ?? undefined}
+                  value={view.config.groupByPropertyId ?? ''}
                   placeholder={t('docs.db.groupBy')}
                   onValueChange={(id) => updateConfig({ groupByPropertyId: id })}
                   options={db.properties

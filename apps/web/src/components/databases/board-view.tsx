@@ -78,7 +78,7 @@ export function BoardView({
               <div className="w-56">
                 <Select
                   aria-label={t('docs.db.groupBy')}
-                  value={undefined}
+                  value=""
                   placeholder={t('docs.db.groupBy')}
                   onValueChange={onGroupBy}
                   options={groupable.map((p) => ({ value: p.id, label: p.name }))}
@@ -336,27 +336,28 @@ function GroupCards({
             }}
             onDragEnd={onDragEnd}
             data-card={row.id}
-            className="group relative rounded-lg border border-border bg-surface shadow-sm hover:border-border-strong"
+            onClick={(e) => {
+              // Mouse convenience: the whole card opens the row (keyboard: the title button).
+              if (!(e.target as HTMLElement).closest('button, a')) onOpenRow(row.id);
+            }}
+            className="group relative flex cursor-pointer flex-col gap-1.5 rounded-lg border border-border bg-surface p-2.5 pr-8 text-sm shadow-sm hover:border-border-strong"
           >
             <button
               type="button"
               onClick={() => onOpenRow(row.id)}
-              className="flex w-full flex-col gap-1.5 rounded-lg p-2.5 pr-8 text-left text-sm"
+              className="self-start rounded text-left font-medium hover:underline"
             >
-              <span className="font-medium">{row.title || t('docs.untitled')}</span>
-              {cardProps
-                .filter((p) => !isEmptyCell(row.values[p.id]) || p.type === 'checkbox')
-                .slice(0, 4)
-                .map((p) => (
-                  <span
-                    key={p.id}
-                    className="flex min-w-0 items-center gap-1 text-xs text-fg-muted"
-                  >
-                    <span className="sr-only">{p.name}: </span>
-                    <CellDisplay prop={p} value={row.values[p.id]} ctx={ctx} />
-                  </span>
-                ))}
+              {row.title || t('docs.untitled')}
             </button>
+            {cardProps
+              .filter((p) => !isEmptyCell(row.values[p.id]) || p.type === 'checkbox')
+              .slice(0, 4)
+              .map((p) => (
+                <span key={p.id} className="flex min-w-0 items-center gap-1 text-xs text-fg-muted">
+                  <span className="sr-only">{p.name}: </span>
+                  <CellDisplay prop={p} value={row.values[p.id]} ctx={ctx} />
+                </span>
+              ))}
             {canEdit ? (
               <Menu modal={false}>
                 <MenuTrigger asChild>
