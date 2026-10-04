@@ -58,7 +58,14 @@ export const integrationEvents = pgTable(
     error: varchar('error', { length: 1000 }),
     createdAt: createdAt(),
   },
-  (t) => [uniqueIndex('integration_events_external_key').on(t.integrationId, t.externalId)],
+  (t) => [
+    uniqueIndex('integration_events_external_key').on(t.integrationId, t.externalId),
+    // Event log of one integration, newest first (keyset on the time-ordered UUIDv7 id); the
+    // unique key above cannot order it, so every page sorted all of the integration's events.
+    index('integration_events_integration_id_idx').on(t.integrationId, t.id),
+    // Retention sweep (events older than RETENTION.integrationEventMs).
+    index('integration_events_created_idx').on(t.createdAt),
+  ],
 );
 
 export const webhookEndpoints = pgTable(
@@ -108,16 +115,28 @@ export const webhookDeliveries = pgTable(
     lastAttemptAt: tsz('last_attempt_at'),
     lastResponseStatus: integer('last_response_status'),
     lastError: varchar('last_error', { length: 1000 }),
+    /**
+     * Lease of the attempt in flight: set when a worker claims the delivery, cleared when the
+     * outcome is recorded. The HTTP request runs outside any transaction (no row lock or pooled
+     * connection is held while waiting on the receiver); others skip the delivery until the
+     * lease ends, and an expired lease (crashed worker) lets the next attempt proceed.
+     */
+    lockedUntil: tsz('locked_until'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex('webhook_deliveries_endpoint_event_key').on(t.endpointId, t.eventId),
-    index('webhook_deliveries_endpoint_created_idx').on(t.endpointId, t.createdAt),
+    // Delivery log of an endpoint, newest first (keyset on the time-ordered UUIDv7 id) and the
+    // ON DELETE CASCADE from endpoints. Replaces (endpoint_id, created_at), which could not
+    // order the list by id, so every page sorted all of the endpoint's deliveries.
+    index('webhook_deliveries_endpoint_id_idx').on(t.endpointId, t.id),
     // Retry sweeper: due deliveries only.
     index('webhook_deliveries_due_idx')
       .on(t.nextAttemptAt)
       .where(sql`${t.status} IN ('pending', 'retrying')`),
+    // Retention sweep by age (attempts cascade); the endpoint-led index cannot serve it.
+    index('webhook_deliveries_created_idx').on(t.createdAt),
   ],
 );
 

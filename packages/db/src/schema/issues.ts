@@ -92,6 +92,12 @@ export const issues = pgTable(
     index('issues_team_state_order_idx')
       .on(t.teamId, t.stateId, t.sortOrder)
       .where(sql`${t.archivedAt} IS NULL`),
+    // Board / manual-order lists: a team's issues across all states by (sort_order, id). Without
+    // it every page sorted the whole team (database review: 45.9 ms → 0.28 ms per page at 27k
+    // issues; the board loads up to 25 pages).
+    index('issues_team_sort_order_idx')
+      .on(t.teamId, t.sortOrder, t.id)
+      .where(sql`${t.archivedAt} IS NULL`),
     // "My issues" across teams.
     index('issues_assignee_idx')
       .on(t.assigneeId, t.organizationId, t.updatedAt)
