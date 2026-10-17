@@ -1,0 +1,784 @@
+{
+  "id": "hirohito",
+  "featured": false,
+  "camp": "axis",
+  "born": "1901-04-29",
+  "died": "1989-01-07",
+  "months": [
+    "prologue",
+    "1941-07",
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-12",
+    "1945-02",
+    "1945-04",
+    "1945-06",
+    "1945-07",
+    "1945-08",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "hirohito-01",
+      "type": "book",
+      "author": "Herbert P. Bix",
+      "title": "Hirohito and the Making of Modern Japan",
+      "publisher": "HarperCollins",
+      "year": "2000",
+      "url": "",
+      "note": "Pulitzer Prize-winning biography: the emperor as an active war leader; Manchuria, poison gas, the 1941 conferences, the Konoe memorial of February 1945, the exemption from trial.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-02",
+      "type": "book",
+      "author": "Peter Wetzler",
+      "title": "Hirohito and War: Imperial Tradition and Military Decision Making in Prewar Japan",
+      "publisher": "University of Hawai'i Press",
+      "year": "1998",
+      "url": "",
+      "note": "The emperor's involvement in military planning within a collective decision-making tradition.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-03",
+      "type": "book",
+      "author": "Noriko Kawamura",
+      "title": "Emperor Hirohito and the Pacific War",
+      "publisher": "University of Washington Press",
+      "year": "2015",
+      "url": "",
+      "note": "Balanced reassessment of the emperor's role from 1941 to 1945; sole author (not co-written with Wetzler).",
+      "checked": false
+    },
+    {
+      "id": "hirohito-04",
+      "type": "book",
+      "author": "John W. Dower",
+      "title": "Embracing Defeat: Japan in the Wake of World War II",
+      "publisher": "W. W. Norton & Company / The New Press",
+      "year": "1999",
+      "url": "",
+      "note": "The surrender broadcast, the MacArthur meeting, the 1946 rescript, the decision not to try the emperor, Tojo's testimony.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-05",
+      "type": "book",
+      "author": "Stephen S. Large",
+      "title": "Emperor Hirohito and Shōwa Japan: A Political Biography",
+      "publisher": "Routledge",
+      "year": "1992",
+      "url": "",
+      "note": "Political biography; the emperor's constitutional position, 1936 and 1945.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-06",
+      "type": "book",
+      "author": "Eri Hotta",
+      "title": "Japan 1941: Countdown to Infamy",
+      "publisher": "Alfred A. Knopf",
+      "year": "2013",
+      "url": "",
+      "note": "The imperial conferences of 1941, the Meiji poem of 6 September, Tojo's appointment, the rescript of 8 December.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-07",
+      "type": "book",
+      "author": "Robert J. C. Butow",
+      "title": "Japan's Decision to Surrender",
+      "publisher": "Stanford University Press",
+      "year": "1954",
+      "url": "",
+      "note": "The Supreme Council, the imperial conferences of August 1945, the 'sacred decision'.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-08",
+      "type": "book",
+      "author": "Tsuyoshi Hasegawa",
+      "title": "Racing the Enemy: Stalin, Truman, and the Surrender of Japan",
+      "publisher": "Belknap Press of Harvard University Press",
+      "year": "2005",
+      "url": "",
+      "note": "The hope of Soviet mediation and the roles of the Soviet entry and the atomic bombs in the surrender.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-09",
+      "type": "book",
+      "author": "Richard B. Frank",
+      "title": "Downfall: The End of the Imperial Japanese Empire",
+      "publisher": "Random House",
+      "year": "1999",
+      "url": "",
+      "note": "The last months of the war: the Tokyo fire raid, Okinawa, the surrender decision.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-10",
+      "type": "book",
+      "author": "Rana Mitter",
+      "title": "China's War with Japan, 1937–1945: The Struggle for Survival",
+      "publisher": "Allen Lane",
+      "year": "2013",
+      "url": "",
+      "note": "The war in China, the Nanjing massacre and the 'Three Alls' campaigns.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-11",
+      "type": "book",
+      "author": "Yoshimi Yoshiaki",
+      "title": "Comfort Women: Sexual Slavery in the Japanese Military During World War II",
+      "publisher": "Columbia University Press",
+      "year": "2000",
+      "url": "",
+      "note": "The military 'comfort station' system (English translation by Suzanne O'Brien).",
+      "checked": false
+    },
+    {
+      "id": "hirohito-12",
+      "type": "document",
+      "author": "Emperor Hirohito (Shōwa)",
+      "title": "Imperial Rescript declaring war on the United States and the British Empire, 8 December 1941",
+      "publisher": "Imperial Japanese Government (official English translation)",
+      "year": "1941",
+      "url": "",
+      "note": "Formal declaration of war issued in Tokyo on 8 December 1941, Japan time. Wording not re-checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-13",
+      "type": "document",
+      "author": "Emperor Hirohito (Shōwa)",
+      "title": "Imperial Rescript on the Termination of the War (recorded 14 August, broadcast 15 August 1945)",
+      "publisher": "Government of Japan; standard contemporary English translation",
+      "year": "1945",
+      "url": "",
+      "note": "Text of the 'Jewel Voice Broadcast'. Wording not re-checked online in this session; matches the site's chapter for August 1945.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-14",
+      "type": "document",
+      "author": "Emperor Hirohito (Shōwa)",
+      "title": "Imperial Rescript of 1 January 1946 (the 'Declaration of Humanity')",
+      "publisher": "Government of Japan; official English translation",
+      "year": "1946",
+      "url": "",
+      "note": "New Year rescript rejecting the emperor's divinity. Wording not re-checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-15",
+      "type": "memoir",
+      "author": "Douglas MacArthur",
+      "title": "Reminiscences",
+      "publisher": "McGraw-Hill",
+      "year": "1964",
+      "url": "",
+      "note": "MacArthur's account of the meeting of 27 September 1945, including his claim that the emperor offered to bear sole responsibility (treated with caution by historians).",
+      "checked": false
+    },
+    {
+      "id": "hirohito-16",
+      "type": "book",
+      "author": "Yuma Totani",
+      "title": "The Tokyo War Crimes Trial: The Pursuit of Justice in the Wake of World War II",
+      "publisher": "Harvard University Asia Center",
+      "year": "2008",
+      "url": "",
+      "note": "The tribunal, its judges' opinions and the emperor's absence from the dock.",
+      "checked": false
+    },
+    {
+      "id": "hirohito-17",
+      "type": "memoir",
+      "author": "Emperor Hirohito (Shōwa), recorded by his aides",
+      "title": "Shōwa Tennō dokuhakuroku (The Shōwa Emperor's Monologue)",
+      "publisher": "Bungei Shunjū",
+      "year": "1990",
+      "url": "",
+      "note": "Recollections dictated to five aides in March–April 1946; first published in 1990. Source of his remarks on the Tanaka affair of 1929.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Emperor Hirohito",
+    "fullName": "Hirohito, known after his death as Emperor Shōwa (Shōwa Tennō)",
+    "role": "Emperor of Japan, 1926–1989 (regent from 1921)",
+    "nation": "Japan",
+    "bornPlace": "Aoyama Palace, Tokyo, Japan",
+    "diedPlace": "Fukiage Palace, Tokyo, Japan",
+    "deathNote": "Died of cancer at the age of 87, after the longest reign of any Japanese emperor in recorded history.",
+    "summary": "Hirohito was Emperor of Japan from 1926 until his death in 1989, and the monarch in whose name Japan fought in China from 1937 and against the United States, the British Empire and their allies from 1941 to 1945. Under the Meiji constitution he was sovereign and supreme commander of the army and navy, yet custom expected him to approve what his ministers and generals decided rather than to decide himself. He sanctioned the decisions for war in 1941 and followed the fighting closely; in August 1945 he broke the deadlock among Japan's leaders and accepted surrender. How far he shaped the war, and why he was never put on trial, remain among the most disputed questions in modern Japanese history.",
+    "facts": [
+      [
+        "Reign",
+        "25 December 1926 – 7 January 1989 (the Shōwa era)"
+      ],
+      [
+        "Regent",
+        "1921–1926, for his sick father, Emperor Taishō"
+      ],
+      [
+        "Position under the Meiji constitution",
+        "Sovereign; supreme commander of the army and navy"
+      ],
+      [
+        "Position under the 1947 constitution",
+        "'Symbol of the State and of the unity of the people'"
+      ],
+      [
+        "Married",
+        "Princess Nagako (Empress Kōjun), 1924; seven children"
+      ],
+      [
+        "Successor",
+        "His son Akihito, emperor 1989–2019"
+      ],
+      [
+        "Scientific work",
+        "Marine biologist; studied hydrozoans"
+      ],
+      [
+        "Tokyo trial",
+        "Never indicted"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A prince raised for the throne",
+        "paragraphs": [
+          "Hirohito was born on 29 April 1901 at the Aoyama Palace in Tokyo, the eldest son of Crown Prince Yoshihito and grandson of Emperor Meiji, under whose rule Japan had turned itself within a generation from an isolated feudal country into a modern industrial and military power. Following court custom, the baby was taken from his parents at about ten weeks old and brought up in the household of a retired admiral. When his grandfather died in 1912 and his father became emperor, the eleven-year-old Hirohito became heir to the throne.",
+          "His education was meant to produce a soldier-monarch. He attended the Peers' School, headed by General Nogi Maresuke, a hero of the war against Russia, and from 1914 he was taught at a special institute set up for him alone and directed by Admiral Tōgō Heihachirō, the victor of the naval battle of Tsushima. He was taught that his family descended in an unbroken line from the sun goddess Amaterasu and that the emperor was the sacred centre of the nation. Shy and physically awkward, Hirohito was also serious, dutiful and curious, and he developed a lifelong passion for biology.",
+          "In 1921 he became the first Japanese crown prince to travel abroad. During six months in Europe he stayed with King George V in Britain, toured the battlefields of the First World War in France and Belgium, and saw how a constitutional monarch lived. He spoke of the journey with great fondness for the rest of his life, and he later pointed to the British model of a king who reigns but does not govern when he described his own role."
+        ]
+      },
+      {
+        "heading": "Regent, emperor and the Meiji constitution",
+        "paragraphs": [
+          "Hirohito's father suffered from a neurological illness that left him unable to carry out his duties, and on 25 November 1921 the twenty-year-old prince was made regent. On 27 December 1923 a young radical tried to assassinate him in Tokyo; he was unhurt. In January 1924 he married Princess Nagako, a distant cousin. The marriage was close, and Hirohito resisted pressure to take a concubine when their first children were all daughters. They had seven children; their son and heir, Akihito, was born in 1933.",
+          "On 25 December 1926 his father died and Hirohito became the 124th emperor in the traditional count. His reign was given the name Shōwa, usually translated as 'enlightened peace'. Under the Meiji constitution of 1889 the emperor was 'sacred and inviolable', head of the state and supreme commander of the army and navy; he declared war, made peace and concluded treaties. In practice he was expected to approve the decisions of his cabinet and military chiefs, not to make his own. His advisers at court, above all the Lord Keeper of the Privy Seal, guarded this tradition so that the throne would never be blamed for a failure.",
+          "One feature of the system gave the armed forces great power. The army and navy chiefs had the 'right of supreme command': they reported directly to the emperor on military operations, bypassing the civilian cabinet. And because the army and navy ministers had to be generals or admirals, the services could bring down a government by withdrawing their minister or refusing to name one. Hirohito soon learned how hard his position was. In 1928 officers of the Kwantung Army, Japan's garrison in Manchuria, assassinated the Chinese warlord Zhang Zuolin. When Prime Minister Tanaka Giichi failed to punish them, the young emperor rebuked him so sharply that Tanaka resigned in 1929. Hirohito later said that after this he resolved not to oppose his governments' decisions openly."
+        ]
+      },
+      {
+        "heading": "Manchuria, mutiny and war in China",
+        "paragraphs": [
+          "On 18 September 1931 Kwantung Army officers staged an explosion on a Japanese-owned railway near Mukden and blamed Chinese soldiers. Within months, without orders from Tokyo, the army had conquered all of Manchuria, and in 1932 Japan set up the puppet state of Manchukuo. Hirohito was angered that the army had acted on its own, but he did not have those responsible punished; he accepted the conquest and in January 1932 praised the Kwantung Army in an imperial rescript. When the League of Nations condemned the invasion, Japan left the League in 1933.",
+          "At home, young officers and ultranationalists tried to sweep away party politicians and big business by violence; Prime Minister Inukai Tsuyoshi was assassinated in May 1932. On 26 February 1936 some 1,400 soldiers led by junior officers seized the centre of Tokyo and killed several of the emperor's senior ministers and advisers, claiming to act in his name. This time Hirohito reacted at once. He called them mutineers, demanded that the revolt be crushed and, when his generals hesitated, said that he would lead the Imperial Guard against the rebels himself if necessary. The revolt collapsed within days. The episode showed that the emperor could act decisively when he chose to, a point his critics later stressed.",
+          "In July 1937 a clash at the Marco Polo Bridge near Beijing grew into full-scale war with China. Hirohito sanctioned the dispatch of more and more divisions in the hope of a quick, decisive blow, and in November an Imperial General Headquarters was set up inside the palace, where he attended military conferences. In December Japanese troops captured the Chinese capital, Nanjing, and for weeks murdered prisoners and civilians and raped women and girls on a massive scale; estimates of the dead range from tens of thousands to 300,000. One of the commanders at Nanjing was the emperor's uncle by marriage, Prince Asaka Yasuhiko. Historians have found no record of what Hirohito was told about the massacre, although reports of it reached the army leadership and the Foreign Ministry in Tokyo.",
+          "The war in China brought other crimes by forces that fought in the emperor's name. The army used poison gas, and the biological-warfare unit known as Unit 731 carried out lethal experiments on thousands of prisoners in Manchuria. The army also organised military brothels in which women from Korea, China and other occupied lands, the so-called 'comfort women', were forced into sexual slavery. Herbert Bix argues, drawing on wartime army orders published by Japanese historians, that Hirohito sanctioned the use of poison gas in China; what he knew about Unit 731 is not documented."
+        ]
+      },
+      {
+        "heading": "The decisions of 1941",
+        "paragraphs": [
+          "In September 1940 Japan joined Germany and Italy in the Tripartite Pact, which Hirohito approved despite misgivings. The army and navy now looked south, to the oil, rubber and tin of the European colonies in South-East Asia. At an Imperial Conference on 2 July 1941, a formal meeting of ministers and military chiefs in the emperor's presence, Japan's leaders decided to occupy southern French Indochina even at the risk of war with Britain and the United States. Washington answered by freezing Japanese assets and stopping oil exports. Japan had oil for perhaps two years, and the navy argued that it had to strike before its tanks ran dry.",
+          "Hirohito was uneasy. On 5 September, according to the account of Prime Minister Konoe Fumimaro, he questioned the army chief of staff, General Sugiyama Hajime, sharply, reminding him that he had once predicted a quick end to the war in China and remarking that if China's interior was vast, the Pacific was vaster still. At the Imperial Conference the next day, which agreed to prepare for war while negotiations went on, he broke with custom and spoke. He read aloud a poem by his grandfather Emperor Meiji asking why winds and waves should rise in a world where all the seas are brothers. But he did not reject the decision. Some historians see the poem as a plea for peace; others see an emperor recording his doubts while still letting the plans go ahead.",
+          "When Konoe resigned in October, Hirohito appointed the army minister, General Tojo Hideki, as prime minister on the advice of his closest adviser, the Lord Keeper of the Privy Seal Kido Kōichi. Kido reasoned that only a loyal general could hold the army back if peace became possible, and the emperor asked the new government to reconsider the war plans from the beginning. The review confirmed them. On 5 November an Imperial Conference set early December as the deadline for diplomacy, and after the American note of 26 November demanded that Japan withdraw from China and Indochina, the Imperial Conference of 1 December approved war against the United States, Britain and the Netherlands. Hirohito sat silent and gave his sanction.",
+          "On 8 December (7 December in Hawaii) Japanese carrier aircraft attacked the US Pacific Fleet at Pearl Harbor while Japanese troops landed in Malaya. The same day an imperial rescript in Hirohito's name declared war on the United States and the British Empire. The emperor followed the opening campaigns closely and was pleased by the string of victories that followed, from Hong Kong to Singapore."
+        ]
+      },
+      {
+        "heading": "An emperor at war",
+        "paragraphs": [
+          "Throughout the war Hirohito received regular reports from the army and navy chiefs, studied maps, asked detailed questions and at times pressed for particular operations. He was told the truth about the disaster at Midway in June 1942, which was hidden from the Japanese public. During the long struggle for Guadalcanal he repeatedly asked why the island could not be retaken, and at a conference in his presence on 31 December 1942 his commanders decided to abandon it. As defeats mounted in 1943 and 1944, he urged his generals to win a decisive battle somewhere, hoping that one great victory would let Japan negotiate from strength.",
+          "The war waged in his name brought immense suffering. Across occupied Asia, Japanese forces conscripted labourers, seized food and punished resistance with massacres; in northern China the campaigns the Chinese called the 'Three Alls' (kill all, burn all, loot all) devastated whole regions. Prisoners of war were starved, beaten and worked to death, as on the Burma–Thailand 'Death Railway'. Hirohito was not told everything, but he was far better informed than ordinary Japanese, and there is no record that he ever used his authority to stop the mistreatment of prisoners and civilians.",
+          "In July 1944 the loss of Saipan, which brought Japanese cities within range of American bombers, led the senior statesmen and Kido to withdraw their support from Tojo, and his government fell. Hirohito accepted the change but not yet the idea of defeat. When Prince Konoe warned him on 14 February 1945 that defeat was inevitable and that a long war might bring a communist revolution, Hirohito replied that it would be difficult to make peace unless Japan first won another military success."
+        ]
+      },
+      {
+        "heading": "The 'sacred decision' of 1945",
+        "paragraphs": [
+          "By the spring of 1945 Japan's cities were burning. On the night of 9–10 March an American fire raid on Tokyo killed between 80,000 and 100,000 people, and on 18 March the emperor toured the ruins. In April he appointed the elderly admiral Suzuki Kantarō, his former grand chamberlain, as prime minister. After the battle for Okinawa was lost, he took a first step: on 22 June he told the six members of the Supreme Council for the Direction of the War, the 'Big Six', that they should consider concrete ways of ending the war. Tokyo asked the Soviet Union to mediate, but Moscow, which had promised its allies to enter the war against Japan, played for time.",
+          "The atomic bombing of Hiroshima on 6 August, the Soviet declaration of war on 8 August and the bombing of Nagasaki on 9 August still did not break the deadlock: three of the Big Six wanted to fight on unless the Allies accepted further conditions. In the early hours of 10 August, at an imperial conference in an air-raid shelter beneath the palace, Prime Minister Suzuki did something without precedent and asked the emperor to decide. Hirohito said that Japan could not go on with the war and must accept the Allied terms, on the understanding that the throne would be preserved. When the Allied reply proved ambiguous, he repeated his decision on the morning of 14 August.",
+          "That night he recorded a rescript announcing the end of the war. A group of army officers tried to seize the recordings and stop the broadcast, but their coup failed. At noon on 15 August the Japanese people heard their emperor's voice on the radio for the first time. In formal court language that many listeners struggled to follow, he never used the word 'surrender'. He spoke of a war situation that had 'developed not necessarily to Japan's advantage', of the enemy's 'new and most cruel bomb', and of 'enduring the unendurable'. Millions of soldiers across Asia laid down their arms because the order came from him."
+        ]
+      },
+      {
+        "heading": "From living god to symbol",
+        "paragraphs": [
+          "On 27 September 1945 Hirohito called on General Douglas MacArthur, the Supreme Commander for the Allied Powers, at the American embassy in Tokyo. A photograph of the tall general in open-necked khaki beside the small emperor in morning dress showed every Japanese where power now lay. MacArthur later wrote that the emperor offered to bear sole responsibility for the war; the Japanese interpreter's notes of the meeting, released decades later, do not contain such words, and historians disagree about what was said. MacArthur had in any case concluded that keeping the emperor would make the occupation easier.",
+          "On 1 January 1946 an imperial rescript, later called the 'Declaration of Humanity', rejected the 'false conception' that the emperor was divine. Hirohito then travelled across the country, meeting ordinary people as no emperor had done before. The new constitution, in force from 3 May 1947, made him the 'symbol of the State and of the unity of the people', with no powers related to government.",
+          "He was never put on trial. The International Military Tribunal for the Far East, which sat in Tokyo from 1946 to 1948, did not indict him. MacArthur warned Washington that charging the emperor could throw Japan into chaos and require a large army of occupation, and the American prosecutors worked to keep him out of the courtroom. When the former prime minister Tojo said in court that no Japanese subject would act against the emperor's will, he was persuaded to correct his testimony. Australia and other Allied governments wanted Hirohito tried, and some Japanese close to the court hoped that he would abdicate, but he remained on the throne. Critics, among them the historian John Dower, argue that shielding him blurred Japan's reckoning with its war.",
+          "In later life Hirohito was a reserved figure devoted to his marine research. He visited Europe in 1971, where he met protests in Britain and the Netherlands, and the United States in 1975. Asked at a press conference after his return about his responsibility for the war, he replied that he could not comment on such questions of wording because he had not studied literature. He died on 7 January 1989 after a reign of 62 years and was given the posthumous name Shōwa. The official chronicle of his life, released by the Imperial Household Agency in 2014, added much detail but settled none of the great arguments."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1931-09-18",
+        "month": "prologue",
+        "text": "The Kwantung Army stages an explosion near Mukden and goes on to seize Manchuria without orders from Tokyo; Hirohito accepts the conquest."
+      },
+      {
+        "date": "1936-02-26",
+        "month": "prologue",
+        "text": "Army rebels seize central Tokyo in his name; Hirohito insists that the mutiny be crushed."
+      },
+      {
+        "date": "1937-07-07",
+        "month": "prologue",
+        "text": "A clash at the Marco Polo Bridge grows into full-scale war with China; in December Japanese troops take Nanjing and massacre prisoners and civilians."
+      },
+      {
+        "date": "1941-07-02",
+        "month": "1941-07",
+        "text": "An Imperial Conference in his presence decides to advance into southern French Indochina, accepting the risk of war with Britain and the United States."
+      },
+      {
+        "date": "1941-09-06",
+        "month": "1941-09",
+        "text": "At the Imperial Conference that agrees to prepare for war, he reads out a poem by Emperor Meiji about peace but does not reject the decision."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "Appoints General Tojo Hideki prime minister and asks for the war plans to be reconsidered."
+      },
+      {
+        "date": "1941-12-01",
+        "month": "1941-12",
+        "text": "The Imperial Conference approves war against the United States, Britain and the Netherlands; Hirohito gives his sanction."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Japan attacks Pearl Harbor and Malaya; an imperial rescript in his name declares war on the United States and the British Empire."
+      },
+      {
+        "date": "1942-12-31",
+        "month": "1942-12",
+        "text": "At a conference in his presence, Imperial General Headquarters decides to abandon Guadalcanal."
+      },
+      {
+        "date": "1945-02-14",
+        "month": "1945-02",
+        "text": "Rejects Prince Konoe's appeal for an early peace, saying that another military success is needed first."
+      },
+      {
+        "date": "1945-06-22",
+        "month": "1945-06",
+        "text": "Asks the 'Big Six' to consider concrete ways of ending the war."
+      },
+      {
+        "date": "1945-08-10",
+        "month": "1945-08",
+        "text": "In the early hours, his first 'sacred decision': Japan will accept the Potsdam terms if the throne is preserved."
+      },
+      {
+        "date": "1945-08-15",
+        "month": "1945-08",
+        "text": "At noon his recorded rescript announcing the end of the war is broadcast across Japan and the empire."
+      },
+      {
+        "date": "1945-09-27",
+        "month": "1945-09",
+        "text": "Calls on General MacArthur at the American embassy in Tokyo."
+      },
+      {
+        "date": "1946-01-01",
+        "month": "epilogue",
+        "text": "A New Year rescript rejects the 'false conception' that the emperor is divine."
+      },
+      {
+        "date": "1989-01-07",
+        "month": "epilogue",
+        "text": "Dies in Tokyo after a reign of 62 years."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "In a world where the seas on every side are, I believe, all brothers, why then do the winds and waves rise in such turmoil?",
+        "original": "",
+        "date": "1941-09-06",
+        "context": "Imperial Conference in Tokyo, which agreed to prepare for war if diplomacy failed. Breaking the custom that the emperor stayed silent, Hirohito read aloud this short poem by his grandfather Emperor Meiji (it begins 'Yomo no umi', 'the seas on every side'). Translation; English versions vary.",
+        "sourceIds": [
+          "hirohito-06",
+          "hirohito-01"
+        ]
+      },
+      {
+        "text": "We hereby declare War on the United States of America and the British Empire.",
+        "original": "",
+        "date": "1941-12-08",
+        "context": "Imperial Rescript declaring war, issued in Tokyo on 8 December 1941 (Japan time), the day of the attack on Pearl Harbor; official English translation of the time.",
+        "sourceIds": [
+          "hirohito-12",
+          "hirohito-06"
+        ]
+      },
+      {
+        "text": "…it is according to the dictate of time and fate that We have resolved to pave the way for a grand peace for all the generations to come by enduring the unendurable and suffering what is insufferable.",
+        "original": "",
+        "date": "1945-08-15",
+        "context": "Imperial Rescript on the Termination of the War, recorded on the night of 14 August and broadcast at noon on 15 August (the 'Jewel Voice Broadcast'); standard contemporary English translation. In Japanese the key words are 'taegataki o tae, shinobigataki o shinobi'.",
+        "sourceIds": [
+          "hirohito-13",
+          "hirohito-04"
+        ]
+      },
+      {
+        "text": "The ties between Us and Our people have always stood upon mutual trust and affection. They do not depend upon mere legends and myths. They are not predicated on the false conception that the Emperor is divine, and that the Japanese people are superior to other races and fated to rule the world.",
+        "original": "",
+        "date": "1946-01-01",
+        "context": "New Year's Day rescript, later known as the 'Declaration of Humanity', prepared with the encouragement of the American occupation authorities; official English translation.",
+        "sourceIds": [
+          "hirohito-14",
+          "hirohito-04"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was Hirohito a powerless figurehead or an active war leader?",
+        "positions": [
+          "For decades after 1945 the dominant picture, encouraged by the imperial court and the American occupation, was of a peace-loving constitutional monarch who disliked the war but was bound by custom to approve what his ministers decided, and who acted on his own only twice: against the mutiny of 1936 and for surrender in 1945.",
+          "Herbert Bix, in his Pulitzer Prize-winning biography (2000), argued that Hirohito was an active, well-informed commander-in-chief who took part in shaping strategy, sanctioned the widening of the war in China and the decision for war in 1941, and pressed his commanders for victories. The image of a passive figurehead, he argued, was built after the war.",
+          "Peter Wetzler (1998) and Noriko Kawamura (2015) stand between these poles. Wetzler shows the emperor deeply involved in military planning, but inside a system of collective decision-making and imperial tradition. Kawamura portrays a cautious, conflicted monarch who preferred diplomacy in 1941 but lacked the will or the means to overrule his military, and whose intervention was decisive in 1945."
+        ]
+      },
+      {
+        "question": "Could the emperor have ended the war sooner?",
+        "positions": [
+          "Critics point out that in February 1945 Hirohito turned down Konoe's appeal for peace in the hope of one more victory. In the months that followed, the battles of Iwo Jima and Okinawa, the fire raids and the atomic bombs killed hundreds of thousands of people. In their view an earlier imperial intervention could have saved many of them.",
+          "Others argue that before August 1945 the army would not have obeyed an order to surrender, and that even then a group of officers tried to stop it; only the shock of the atomic bombs and the Soviet declaration of war gave the emperor and the peace party the chance to act. Historians such as Tsuyoshi Hasegawa stress that Japan's leaders, the emperor included, also clung to the hope of Soviet mediation and to the preservation of the throne."
+        ]
+      },
+      {
+        "question": "Should Hirohito have been tried, or should he have abdicated?",
+        "positions": [
+          "The United States, led by MacArthur, decided that the emperor was indispensable for a peaceful occupation. The prosecutors at the Tokyo trial kept him out of the case, and the defendants took care not to implicate him.",
+          "Australia and other Allied governments called for him to be tried. The Australian president of the tribunal, Sir William Webb, wrote that the emperor's immunity should be borne in mind when the other defendants were sentenced, and the French judge objected to his absence. In Japan some of the emperor's own relatives and advisers suggested between 1945 and 1948 that he abdicate to take moral responsibility; he did not."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Herbert P. Bix",
+        "work": "Hirohito and the Making of Modern Japan (2000)",
+        "point": "Argues that Hirohito was an active, informed and at times assertive war leader who shared responsibility for Japan's aggression, and that the postwar image of a pacifist figurehead was built by the court and the occupation."
+      },
+      {
+        "historian": "Peter Wetzler",
+        "work": "Hirohito and War: Imperial Tradition and Military Decision Making in Prewar Japan (1998)",
+        "point": "Shows from army and court records that the emperor was briefed on military planning and took part in it, but places his role inside a tradition of collective decision-making in which no single person decided."
+      },
+      {
+        "historian": "Noriko Kawamura",
+        "work": "Emperor Hirohito and the Pacific War (2015)",
+        "point": "Offers a balanced reassessment: a cautious, often conflicted monarch who worked within the constitutional limits his advisers insisted on, failed to prevent war in 1941, but whose intervention was essential to ending it in 1945."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Describes how MacArthur and his staff, together with the court, worked to keep Hirohito on the throne and away from the Tokyo trial and recast him as a man of peace, a decision that, Dower argues, blurred Japan's reckoning with war responsibility for decades."
+      }
+    ],
+    "legacy": [
+      "In Japan, Hirohito's long reign is remembered in two halves: the militarism, war and catastrophe of the first twenty years, and the peace, democracy and extraordinary economic growth of the next forty-four. Many older Japanese remember him as a gentle, scholarly man who shared the nation's suffering and saved it from destruction in 1945. His birthday, 29 April, is still a national holiday, now called Shōwa Day.",
+      "Elsewhere in Asia, and among Allied veterans, memories are harsher. In China, Korea and South-East Asia the war had been fought in his name, and his visits abroad in the 1970s drew protests from former prisoners of war. The question of his responsibility, legal, political and moral, has never been officially settled, and it remains entangled with arguments over Yasukuni Shrine, school textbooks and apologies for wartime crimes.",
+      "Historians now have far more evidence than in 1945: the diaries of his advisers, the 'monologue' he dictated to aides in 1946, which was published in 1990, and the official chronicle released in 2014. These sources show an emperor who was neither the all-powerful dictator of wartime Allied propaganda nor the helpless prisoner of his generals, but a well-informed participant in a system of shared, and therefore easily denied, responsibility."
+    ],
+    "didYouKnow": [
+      "Hirohito was a serious marine biologist. He had a laboratory in the palace grounds and published research on hydrozoans, small sea creatures related to jellyfish.",
+      "The broadcast of 15 August 1945 was the first time ordinary Japanese had heard their emperor's voice, and the word 'surrender' does not appear in it.",
+      "His reign of 62 years, from 1926 to 1989, was the longest of any Japanese emperor in recorded history.",
+      "Hirohito never visited Yasukuni Shrine again after 1975. Notes kept by a senior court official, published in 2006, record his displeasure at the shrine's decision in 1978 to honour men convicted or charged as Class A war criminals."
+    ]
+  },
+  "tr": {
+    "name": "İmparator Hirohito",
+    "fullName": "Hirohito; ölümünden sonra İmparator Shōwa (Shōwa Tennō) adıyla anılır",
+    "role": "Japonya İmparatoru, 1926–1989 (1921'den itibaren naip)",
+    "nation": "Japonya",
+    "bornPlace": "Aoyama Sarayı, Tokyo, Japonya",
+    "diedPlace": "Fukiage Sarayı, Tokyo, Japonya",
+    "deathNote": "Kayıtlı tarihteki en uzun Japon imparatorluk saltanatının ardından 87 yaşında kanserden öldü.",
+    "summary": "Hirohito, 1926'dan 1989'daki ölümüne kadar Japonya İmparatoru'ydu; Japonya 1937'den itibaren Çin'de, 1941–1945 arasında da ABD'ye, Britanya İmparatorluğu'na ve müttefiklerine karşı onun adına savaştı. Meiji anayasasına göre egemenlik onundu ve kara ile deniz kuvvetlerinin başkomutanıydı; ama gelenek, kendisinin karar vermesini değil, bakanlarıyla generallerinin aldığı kararları onaylamasını beklerdi. 1941'de savaş kararlarını onayladı ve çarpışmaları yakından izledi; Ağustos 1945'te ise Japon liderler arasındaki kilitlenmeyi kırarak teslimiyeti kabul etti. Savaşa ne ölçüde yön verdiği ve neden hiç yargılanmadığı, modern Japon tarihinin en tartışmalı soruları arasında yer almaya devam ediyor.",
+    "facts": [
+      [
+        "Saltanatı",
+        "25 Aralık 1926 – 7 Ocak 1989 (Shōwa dönemi)"
+      ],
+      [
+        "Naipliği",
+        "1921–1926, hasta babası İmparator Taishō adına"
+      ],
+      [
+        "Meiji anayasasındaki konumu",
+        "Egemen hükümdar; kara ve deniz kuvvetlerinin başkomutanı"
+      ],
+      [
+        "1947 anayasasındaki konumu",
+        "“Devletin ve halkın birliğinin simgesi”"
+      ],
+      [
+        "Evliliği",
+        "Prenses Nagako (İmparatoriçe Kōjun), 1924; yedi çocuk"
+      ],
+      [
+        "Halefi",
+        "Oğlu Akihito, 1989–2019 arasında imparator"
+      ],
+      [
+        "Bilimsel çalışması",
+        "Deniz biyoloğu; hidrozoaları inceledi"
+      ],
+      [
+        "Tokyo davası",
+        "Hiç suçlanmadı"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Tahta hazırlanan bir prens",
+        "paragraphs": [
+          "Hirohito, 29 Nisan 1901'de Tokyo'daki Aoyama Sarayı'nda, Veliaht Prens Yoshihito'nun en büyük oğlu olarak dünyaya geldi. Dedesi İmparator Meiji'nin hükümdarlığında Japonya, bir kuşak içinde dünyaya kapalı feodal bir ülkeden modern bir sanayi ve askerî güce dönüşmüştü. Saray geleneği gereği bebek, henüz on haftalıkken ailesinden alındı ve emekli bir amiralin evinde büyütüldü. Dedesi 1912'de ölüp babası tahta çıkınca on bir yaşındaki Hirohito veliaht oldu.",
+          "Aldığı eğitim, onu asker bir hükümdar olarak yetiştirmeyi amaçlıyordu. Rusya'ya karşı savaşın kahramanlarından General Nogi Maresuke'nin yönettiği Soylular Okulu'na gitti; 1914'ten itibaren de yalnızca onun için kurulan ve Tsuşima deniz savaşının galibi Amiral Tōgō Heihachirō'nun yönettiği özel bir okulda eğitim gördü. Ona, ailesinin güneş tanrıçası Amaterasu'dan kesintisiz bir soyla geldiği ve imparatorun ulusun kutsal merkezi olduğu öğretildi. Utangaç ve fiziksel olarak biraz beceriksiz olan Hirohito aynı zamanda ciddi, görevine bağlı ve meraklı bir gençti; biyolojiye ömür boyu sürecek bir tutku duydu.",
+          "1921'de yurt dışına çıkan ilk Japon veliahtı oldu. Avrupa'da geçirdiği altı ay boyunca İngiltere'de Kral V. George'un konuğu oldu, Fransa ve Belçika'da Birinci Dünya Savaşı'nın muharebe alanlarını gezdi ve anayasal bir hükümdarın nasıl yaşadığını gördü. Bu yolculuğu hayatının sonuna dek büyük bir sevgiyle andı; daha sonra kendi rolünü anlatırken de hüküm süren ama yönetmeyen bir kralın İngiliz modelini örnek gösterdi."
+        ]
+      },
+      {
+        "heading": "Naip, imparator ve Meiji anayasası",
+        "paragraphs": [
+          "Hirohito'nun babası, görevlerini yerine getirmesini imkânsız kılan bir sinir hastalığına yakalanmıştı; bu yüzden yirmi yaşındaki prens 25 Kasım 1921'de naip ilan edildi. 27 Aralık 1923'te genç bir radikal Tokyo'da ona suikast girişiminde bulundu; Hirohito yara almadı. Ocak 1924'te uzaktan kuzeni Prenses Nagako ile evlendi. Evlilikleri sıcaktı; ilk çocuklarının hepsi kız olunca Hirohito, bir cariye alması yönündeki baskılara direndi. Çiftin yedi çocuğu oldu; oğulları ve veliahtları Akihito 1933'te doğdu.",
+          "Babası 25 Aralık 1926'da ölünce Hirohito, geleneksel sıralamaya göre 124. imparator olarak tahta çıktı. Saltanat dönemine, genellikle “aydınlanmış barış” diye çevrilen Shōwa adı verildi. 1889 tarihli Meiji anayasasına göre imparator “kutsal ve dokunulmaz”dı; devletin başı, kara ve deniz kuvvetlerinin başkomutanıydı; savaş ilan eder, barış yapar ve antlaşmalar imzalardı. Uygulamada ise kendi kararlarını alması değil, kabinesinin ve askerî şeflerinin kararlarını onaylaması beklenirdi. Saraydaki danışmanları, en başta da İmparatorluk Mührü Muhafızı, tahtın hiçbir başarısızlıktan sorumlu tutulmaması için bu geleneği titizlikle korurdu.",
+          "Sistemin bir özelliği silahlı kuvvetlere büyük bir güç veriyordu. Kara ve deniz kuvvetlerinin şefleri “yüksek komuta hakkına” sahipti: Askerî harekâtla ilgili olarak sivil kabineyi atlayıp doğrudan imparatora rapor verirlerdi. Ayrıca savaş ve deniz bakanlarının general ya da amiral olması gerektiğinden ordu ve donanma, bakanlarını çekerek ya da bakan göstermeyi reddederek bir hükümeti düşürebilirdi. Hirohito konumunun ne kadar zor olduğunu kısa sürede öğrendi. 1928'de Japonya'nın Mançurya'daki garnizonu olan Kwantung Ordusu'nun subayları, Çinli savaş beyi Zhang Zuolin'e suikast düzenledi. Başbakan Tanaka Giichi onları cezalandırmayınca genç imparator onu öyle sert bir dille azarladı ki Tanaka 1929'da istifa etti. Hirohito sonradan, bu olaydan sonra hükümetlerinin kararlarına açıkça karşı çıkmamaya karar verdiğini söyleyecekti."
+        ]
+      },
+      {
+        "heading": "Mançurya, isyan ve Çin'de savaş",
+        "paragraphs": [
+          "18 Eylül 1931'de Kwantung Ordusu subayları, Mukden yakınlarında Japonlara ait bir demiryolu hattında bir patlama tertipleyip suçu Çinli askerlerin üzerine attı. Ordu, Tokyo'dan emir almadan birkaç ay içinde bütün Mançurya'yı fethetti ve Japonya 1932'de kukla devlet Mançukuo'yu kurdu. Hirohito ordunun kendi başına hareket etmesine öfkelendi, ama sorumluları cezalandırtmadı; fethi kabullendi ve Ocak 1932'de bir imparatorluk fermanıyla Kwantung Ordusu'nu övdü. Milletler Cemiyeti işgali kınayınca Japonya 1933'te Cemiyet'ten ayrıldı.",
+          "Ülke içinde genç subaylar ve aşırı milliyetçiler, parti politikacılarını ve büyük şirketleri şiddet yoluyla tasfiye etmeye çalıştı; Başbakan Inukai Tsuyoshi Mayıs 1932'de suikaste kurban gitti. 26 Şubat 1936'da genç subayların önderliğindeki 1.400 kadar asker Tokyo'nun merkezini ele geçirdi ve imparator adına hareket ettiklerini iddia ederek onun kıdemli bakanlarından ve danışmanlarından birkaçını öldürdü. Bu kez Hirohito hemen tepki gösterdi. İsyancıları asi ilan etti, ayaklanmanın bastırılmasını istedi; generalleri tereddüt edince de gerekirse İmparatorluk Muhafızları'nın başına geçip asilerin üzerine bizzat yürüyeceğini söyledi. Ayaklanma birkaç gün içinde çöktü. Olay, imparatorun istediğinde kararlı davranabildiğini gösterdi; eleştirmenleri ileride bu noktanın altını çizecekti.",
+          "Temmuz 1937'de Pekin yakınlarındaki Marco Polo Köprüsü'nde çıkan bir çatışma Çin'le topyekûn bir savaşa dönüştü. Hirohito hızlı ve kesin bir darbe umuduyla gittikçe daha fazla tümen gönderilmesini onayladı; kasımda saray içinde bir İmparatorluk Genel Karargâhı kuruldu ve imparator buradaki askerî toplantılara katıldı. Aralıkta Japon birlikleri Çin'in başkenti Nankin'i ele geçirdi ve haftalar boyunca esirleri ve sivilleri katletti, kadınlara ve kız çocuklarına çok büyük çapta tecavüz etti; ölü sayısına ilişkin tahminler on binlerden 300.000'e kadar uzanır. Nankin'deki komutanlardan biri, imparatorun evlilik yoluyla amcası olan Prens Asaka Yasuhiko'ydu. Tarihçiler, Hirohito'ya katliam hakkında ne anlatıldığını gösteren bir kayıt bulamadı; ama katliama ilişkin raporlar Tokyo'da ordunun yönetimine ve Dışişleri Bakanlığı'na ulaşmıştı.",
+          "Çin'deki savaş, imparator adına savaşan kuvvetlerin işlediği başka suçları da beraberinde getirdi. Ordu zehirli gaz kullandı; Birim 731 adıyla bilinen biyolojik savaş birimi Mançurya'da binlerce tutuklu üzerinde öldürücü deneyler yaptı. Ordu ayrıca Kore'den, Çin'den ve işgal altındaki başka ülkelerden kadınların, “teselli kadınları” denen kadınların, cinsel köleliğe zorlandığı askerî genelevler kurdu. Herbert Bix, Japon tarihçilerin yayımladığı savaş dönemi ordu emirlerine dayanarak Hirohito'nun Çin'de zehirli gaz kullanılmasını onayladığını savunur; Birim 731 hakkında ne bildiği ise belgelenmiş değildir."
+        ]
+      },
+      {
+        "heading": "1941'in kararları",
+        "paragraphs": [
+          "Eylül 1940'ta Japonya, Almanya ve İtalya ile Üçlü Pakt'a katıldı; Hirohito kaygılarına rağmen bu antlaşmayı onayladı. Ordu ve donanma artık gözünü güneye, Güneydoğu Asya'daki Avrupa sömürgelerinin petrolüne, kauçuğuna ve kalayına dikmişti. 2 Temmuz 1941'deki İmparatorluk Konferansı'nda (bakanların ve askerî şeflerin imparatorun huzurunda yaptığı resmî toplantı) Japon liderler, İngiltere ve ABD ile savaş pahasına da olsa güney Fransız Hindiçini'sini işgal etmeye karar verdi. Washington buna Japon varlıklarını dondurarak ve petrol ihracatını durdurarak karşılık verdi. Japonya'nın belki iki yıl yetecek petrolü vardı; donanma, depolar boşalmadan saldırmak gerektiğini savunuyordu.",
+          "Hirohito tedirgindi. Başbakan Konoe Fumimaro'nun anlattığına göre 5 Eylül'de ordunun kurmay başkanı General Sugiyama Hajime'yi sert bir dille sorguya çekti; ona bir zamanlar Çin'deki savaşın çabucak biteceğini öngördüğünü hatırlattı ve Çin'in içerileri genişse Pasifik'in daha da geniş olduğunu söyledi. Ertesi gün, müzakereler sürerken savaşa hazırlanılmasını kararlaştıran İmparatorluk Konferansı'nda geleneği bozarak söz aldı. Dedesi İmparator Meiji'nin, bütün denizlerin kardeş olduğu bir dünyada rüzgârların ve dalgaların neden kabardığını soran bir şiirini yüksek sesle okudu. Ama kararı reddetmedi. Bazı tarihçiler şiiri bir barış çağrısı olarak görür; bazılarıysa kuşkularını kayda geçiren, ama planların ilerlemesine yine de izin veren bir imparatorun tavrı olarak.",
+          "Konoe ekimde istifa edince Hirohito, en yakın danışmanı İmparatorluk Mührü Muhafızı Kido Kōichi'nin tavsiyesiyle Savaş Bakanı General Tojo Hideki'yi başbakanlığa atadı. Kido'nun hesabına göre barış mümkün hâle gelirse orduyu ancak sadık bir general dizginleyebilirdi; imparator da yeni hükümetten savaş planlarını en baştan yeniden gözden geçirmesini istedi. Bu inceleme planları doğruladı. 5 Kasım'da bir İmparatorluk Konferansı diplomasi için son tarih olarak aralık başını belirledi; 26 Kasım'daki Amerikan notası Japonya'nın Çin'den ve Hindiçini'den çekilmesini isteyince de 1 Aralık'taki İmparatorluk Konferansı ABD, İngiltere ve Hollanda'ya karşı savaşı onayladı. Hirohito sessizce oturdu ve onayını verdi.",
+          "8 Aralık'ta (Hawaii saatiyle 7 Aralık) Japon uçak gemilerinden kalkan uçaklar Pearl Harbor'daki ABD Pasifik Filosu'na saldırırken Japon birlikleri Malaya'ya çıkarma yaptı. Aynı gün Hirohito adına yayımlanan bir imparatorluk fermanı ABD'ye ve Britanya İmparatorluğu'na savaş ilan etti. İmparator ilk harekâtları yakından izledi ve Hong Kong'dan Singapur'a uzanan zaferler zincirinden memnun kaldı."
+        ]
+      },
+      {
+        "heading": "Savaştaki imparator",
+        "paragraphs": [
+          "Savaş boyunca Hirohito ordu ve donanma şeflerinden düzenli raporlar aldı, haritaları inceledi, ayrıntılı sorular sordu ve zaman zaman belirli harekâtlar için baskı yaptı. Haziran 1942'deki Midway felaketinin gerçek boyutu Japon kamuoyundan gizlendi, ama imparatora anlatıldı. Guadalcanal için verilen uzun mücadele sırasında adanın neden geri alınamadığını defalarca sordu; 31 Aralık 1942'de onun huzurunda yapılan bir toplantıda komutanları adayı terk etmeye karar verdi. 1943 ve 1944'te yenilgiler arttıkça generallerini herhangi bir yerde kesin bir muharebe kazanmaya zorladı; tek bir büyük zaferin Japonya'ya güçlü bir konumdan pazarlık imkânı vereceğini umuyordu.",
+          "Onun adına yürütülen savaş büyük acılara yol açtı. İşgal altındaki Asya'nın her yerinde Japon kuvvetleri insanları zorla çalıştırdı, yiyeceklere el koydu ve direnişi katliamlarla cezalandırdı; kuzey Çin'de Çinlilerin “Üç Hepsi” (hepsini öldür, hepsini yak, hepsini yağmala) diye adlandırdığı harekâtlar koca bölgeleri harap etti. Savaş esirleri, Birmanya–Tayland “Ölüm Demiryolu”nda olduğu gibi aç bırakıldı, dövüldü ve ölene dek çalıştırıldı. Hirohito'ya her şey anlatılmıyordu, ama sıradan Japonlardan çok daha iyi bilgilendiriliyordu; esirlere ve sivillere yapılan kötü muameleyi durdurmak için yetkisini bir kez olsun kullandığına dair hiçbir kayıt yoktur.",
+          "Temmuz 1944'te Japon şehirlerini Amerikan bombardıman uçaklarının menziline sokan Saipan'ın kaybı üzerine kıdemli devlet adamları ve Kido, Tojo'dan desteklerini çekti ve hükümeti düştü. Hirohito bu değişikliği kabullendi, ama yenilgi fikrini henüz kabullenmedi. Prens Konoe 14 Şubat 1945'te ona yenilginin kaçınılmaz olduğunu ve uzun bir savaşın komünist bir devrime yol açabileceğini söylediğinde Hirohito, Japonya önce bir askerî başarı daha kazanmadıkça barış yapmanın zor olacağı karşılığını verdi."
+        ]
+      },
+      {
+        "heading": "1945'in “kutsal kararı”",
+        "paragraphs": [
+          "1945 baharında Japonya'nın şehirleri yanıyordu. 9–10 Mart gecesi Tokyo'ya yapılan Amerikan yangın bombası saldırısı 80.000 ile 100.000 arasında insanı öldürdü; imparator 18 Mart'ta yıkıntıları gezdi. Nisanda eski başmabeyincisi, yaşlı amiral Suzuki Kantarō'yu başbakanlığa getirdi. Okinawa muharebesi kaybedildikten sonra ilk adımı attı: 22 Haziran'da Savaşın Yönetimi Yüksek Konseyi'nin altı üyesine, yani “Büyük Altılı”ya, savaşı bitirmenin somut yollarını da düşünmeleri gerektiğini söyledi. Tokyo, Sovyetler Birliği'nden arabuluculuk istedi; ama müttefiklerine Japonya'ya karşı savaşa gireceği sözünü vermiş olan Moskova oyalama yoluna gitti.",
+          "6 Ağustos'ta Hiroşima'ya atılan atom bombası, 8 Ağustos'taki Sovyet savaş ilanı ve 9 Ağustos'ta Nagazaki'nin bombalanması bile kilitlenmeyi çözmedi: Büyük Altılı'nın üç üyesi, Müttefikler başka koşulları da kabul etmedikçe savaşa devam etmek istiyordu. 10 Ağustos'un ilk saatlerinde, sarayın altındaki bir hava saldırısı sığınağında toplanan imparatorluk konferansında Başbakan Suzuki eşi görülmemiş bir şey yaptı ve kararı imparatora bıraktı. Hirohito, Japonya'nın savaşa devam edemeyeceğini ve tahtın korunması anlayışıyla Müttefik koşullarını kabul etmesi gerektiğini söyledi. Müttefiklerin yanıtı muğlak çıkınca 14 Ağustos sabahı kararını yineledi.",
+          "O gece savaşın sona erdiğini duyuran fermanı kayda okudu. Bir grup ordu subayı kayıtları ele geçirip yayını engellemeye çalıştı, ama darbe girişimleri başarısız oldu. 15 Ağustos öğlen Japon halkı imparatorlarının sesini radyoda ilk kez duydu. Birçok dinleyicinin anlamakta zorlandığı resmî saray diliyle konuşan imparator, “teslimiyet” sözcüğünü hiç kullanmadı. Savaş durumunun “pek de Japonya'nın lehine gelişmediğinden”, düşmanın kullandığı “yeni ve son derece acımasız bir bomba”dan ve “katlanılamaz olana katlanmaktan” söz etti. Asya'nın dört bir yanındaki milyonlarca asker, emir ondan geldiği için silah bıraktı."
+        ]
+      },
+      {
+        "heading": "Yaşayan tanrıdan simgeye",
+        "paragraphs": [
+          "27 Eylül 1945'te Hirohito, Müttefik Devletler Başkomutanı General Douglas MacArthur'u Tokyo'daki Amerikan büyükelçiliğinde ziyaret etti. Yakası açık haki üniformalı uzun boylu generalin, resmî redingotlu ufak tefek imparatorun yanında durduğu fotoğraf, gücün artık kimde olduğunu bütün Japonlara gösterdi. MacArthur sonradan imparatorun savaşın bütün sorumluluğunu tek başına üstlenmeyi önerdiğini yazdı; ama görüşmenin onlarca yıl sonra açıklanan Japon tercüman notlarında böyle sözler yer almaz ve tarihçiler ne konuşulduğu konusunda farklı düşünür. MacArthur her hâlükârda imparatoru yerinde tutmanın işgali kolaylaştıracağı sonucuna varmıştı.",
+          "1 Ocak 1946'da yayımlanan ve sonradan “İnsanlık Bildirisi” olarak anılan bir imparatorluk fermanı, imparatorun tanrısal olduğu yönündeki “yanlış düşünceyi” reddetti. Hirohito ardından ülkeyi dolaşarak sıradan insanlarla, daha önce hiçbir imparatorun yapmadığı biçimde yüz yüze görüştü. 3 Mayıs 1947'de yürürlüğe giren yeni anayasa onu “Devletin ve halkın birliğinin simgesi” yaptı ve ona yönetimle ilgili hiçbir yetki tanımadı.",
+          "Hiç yargılanmadı. 1946'dan 1948'e kadar Tokyo'da toplanan Uzak Doğu Uluslararası Askerî Mahkemesi onu suçlamadı. MacArthur, imparatorun suçlanmasının Japonya'yı kaosa sürükleyebileceği ve büyük bir işgal ordusu gerektirebileceği uyarısında bulundu; Amerikalı savcılar da onu mahkeme salonunun dışında tutmak için çalıştı. Eski başbakan Tojo mahkemede hiçbir Japon tebaasının imparatorun iradesine karşı hareket etmeyeceğini söyleyince ifadesini düzeltmeye ikna edildi. Avustralya ve başka Müttefik hükümetler Hirohito'nun yargılanmasını istiyordu; saraya yakın bazı Japonlar da tahttan çekilmesini umuyordu; ama o tahtta kaldı. Aralarında tarihçi John Dower'ın da bulunduğu eleştirmenlere göre onun korunması, Japonya'nın savaşıyla hesaplaşmasını bulanıklaştırdı.",
+          "Hirohito ileri yaşlarında kendini deniz araştırmalarına adamış, içine kapanık bir figürdü. 1971'de İngiltere'de ve Hollanda'da protestolarla karşılaştığı Avrupa'yı, 1975'te de ABD'yi ziyaret etti. Dönüşünde bir basın toplantısında savaştaki sorumluluğu sorulunca, edebiyatla pek uğraşmadığı için böyle söz inceliklerine dair yorum yapamayacağını söyledi. 7 Ocak 1989'da, 62 yıllık bir saltanatın ardından öldü ve kendisine ölümünden sonra Shōwa adı verildi. İmparatorluk Hanedanı Ajansı'nın 2014'te kamuoyuna açtığı resmî hayat kronolojisi pek çok ayrıntı ekledi, ama büyük tartışmaların hiçbirini sonuçlandırmadı."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1931-09-18",
+        "month": "prologue",
+        "text": "Kwantung Ordusu Mukden yakınlarında bir patlama tertipler ve Tokyo'dan emir almadan Mançurya'yı ele geçirmeye girişir; Hirohito bu işgali kabullenir."
+      },
+      {
+        "date": "1936-02-26",
+        "month": "prologue",
+        "text": "İsyancı askerler onun adına Tokyo'nun merkezini ele geçirir; Hirohito ayaklanmanın bastırılmasında ısrar eder."
+      },
+      {
+        "date": "1937-07-07",
+        "month": "prologue",
+        "text": "Marco Polo Köprüsü'ndeki bir çatışma Çin'le topyekûn savaşa dönüşür; aralıkta Japon birlikleri Nankin'i alır ve esirlerle sivilleri katleder."
+      },
+      {
+        "date": "1941-07-02",
+        "month": "1941-07",
+        "text": "Onun huzurunda toplanan İmparatorluk Konferansı, İngiltere ve ABD ile savaş riskini göze alarak güney Fransız Hindiçini'sine ilerleme kararı alır."
+      },
+      {
+        "date": "1941-09-06",
+        "month": "1941-09",
+        "text": "Savaşa hazırlanmayı kararlaştıran İmparatorluk Konferansı'nda İmparator Meiji'nin barış üzerine bir şiirini okur, ama kararı reddetmez."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "General Tojo Hideki'yi başbakanlığa atar ve savaş planlarının yeniden gözden geçirilmesini ister."
+      },
+      {
+        "date": "1941-12-01",
+        "month": "1941-12",
+        "text": "İmparatorluk Konferansı ABD, İngiltere ve Hollanda'ya karşı savaşı onaylar; Hirohito onayını verir."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Japonya Pearl Harbor'a ve Malaya'ya saldırır; onun adıyla yayımlanan bir imparatorluk fermanı ABD'ye ve Britanya İmparatorluğu'na savaş ilan eder."
+      },
+      {
+        "date": "1942-12-31",
+        "month": "1942-12",
+        "text": "Onun huzurundaki bir toplantıda İmparatorluk Genel Karargâhı Guadalcanal'dan çekilme kararı alır."
+      },
+      {
+        "date": "1945-02-14",
+        "month": "1945-02",
+        "text": "Prens Konoe'nin erken barış çağrısını, önce bir askerî başarı daha gerektiğini söyleyerek geri çevirir."
+      },
+      {
+        "date": "1945-06-22",
+        "month": "1945-06",
+        "text": "“Büyük Altılı”dan savaşı bitirmenin somut yollarını düşünmelerini ister."
+      },
+      {
+        "date": "1945-08-10",
+        "month": "1945-08",
+        "text": "Gecenin ilk saatlerinde ilk “kutsal kararını” verir: Japonya, tahtın korunması şartıyla Potsdam koşullarını kabul edecektir."
+      },
+      {
+        "date": "1945-08-15",
+        "month": "1945-08",
+        "text": "Savaşın sona erdiğini duyuran ve önceden kaydedilen fermanı öğlen saatlerinde Japonya'da ve imparatorluğun her yanında yayınlanır."
+      },
+      {
+        "date": "1945-09-27",
+        "month": "1945-09",
+        "text": "Tokyo'daki Amerikan büyükelçiliğinde General MacArthur'u ziyaret eder."
+      },
+      {
+        "date": "1946-01-01",
+        "month": "epilogue",
+        "text": "Bir yeni yıl fermanı, imparatorun tanrısal olduğu yönündeki “yanlış düşünceyi” reddeder."
+      },
+      {
+        "date": "1989-01-07",
+        "month": "epilogue",
+        "text": "62 yıllık bir saltanatın ardından Tokyo'da ölür."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Dört bir yandaki denizlerin hepsinin kardeş olduğuna inandığım bu dünyada, rüzgârlar ve dalgalar neden böyle kabarıp çalkalanır?",
+        "original": "",
+        "date": "1941-09-06",
+        "context": "Diplomasi başarısız olursa savaşa hazırlanmayı kararlaştıran, Tokyo'daki İmparatorluk Konferansı. İmparatorun sessiz kalması geleneğini bozan Hirohito, dedesi İmparator Meiji'nin bu kısa şiirini yüksek sesle okudu (şiir “Yomo no umi”, yani “dört bir yandaki denizler” diye başlar). Çeviri; farklı çevirileri vardır.",
+        "sourceIds": [
+          "hirohito-06",
+          "hirohito-01"
+        ]
+      },
+      {
+        "text": "İşbu fermanla Amerika Birleşik Devletleri'ne ve Britanya İmparatorluğu'na savaş ilan ediyoruz.",
+        "original": "",
+        "date": "1941-12-08",
+        "context": "Pearl Harbor Baskını'nın yapıldığı gün, 8 Aralık 1941'de (Japonya saatiyle) Tokyo'da yayımlanan savaş ilanı fermanı; dönemin resmî İngilizce çevirisinden aktarılmıştır.",
+        "sourceIds": [
+          "hirohito-12",
+          "hirohito-06"
+        ]
+      },
+      {
+        "text": "…zamanın ve kaderin buyruğu uyarınca, katlanılamaz olana katlanarak ve dayanılmaz olana dayanarak gelecek bütün kuşaklar için büyük bir barışın yolunu açmaya karar verdik.",
+        "original": "",
+        "date": "1945-08-15",
+        "context": "Savaşın Sona Erdirilmesine Dair İmparatorluk Fermanı; 14 Ağustos gecesi kaydedildi ve 15 Ağustos öğlen yayınlandı (“Mücevher Sesli Yayın”). Dönemin standart İngilizce çevirisinden aktarılmıştır. Japonca metindeki kilit sözler: “taegataki o tae, shinobigataki o shinobi”.",
+        "sourceIds": [
+          "hirohito-13",
+          "hirohito-04"
+        ]
+      },
+      {
+        "text": "Bizimle halkımız arasındaki bağlar her zaman karşılıklı güvene ve sevgiye dayanmıştır. Bu bağlar salt efsanelere ve mitlere bağlı değildir. İmparatorun tanrısal olduğu, Japon halkının öteki ırklardan üstün olduğu ve dünyaya hükmetmeye yazgılı bulunduğu yönündeki yanlış düşünceye de dayanmaz.",
+        "original": "",
+        "date": "1946-01-01",
+        "context": "Sonradan “İnsanlık Bildirisi” olarak anılan yılbaşı fermanı; Amerikan işgal yönetiminin teşvikiyle hazırlandı. Resmî İngilizce çevirisinden aktarılmıştır.",
+        "sourceIds": [
+          "hirohito-14",
+          "hirohito-04"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Hirohito yetkisiz bir sembol müydü, yoksa savaşa etkin biçimde katılan bir lider mi?",
+        "positions": [
+          "1945'ten sonra onlarca yıl boyunca, imparatorluk sarayının ve Amerikan işgal yönetiminin de desteklediği hâkim tablo şuydu: Savaşı sevmeyen ama geleneğe bağlı kalarak bakanlarının kararlarını onaylamak zorunda olan, barışsever bir anayasal hükümdar. Bu tabloya göre Hirohito yalnızca iki kez kendi başına harekete geçmişti: 1936'daki isyana karşı ve 1945'te teslimiyet için.",
+          "Herbert Bix, Pulitzer Ödülü kazanan biyografisinde (2000), Hirohito'nun strateji belirlemeye katılan, iyi bilgilendirilmiş ve etkin bir başkomutan olduğunu; Çin'deki savaşın genişletilmesini ve 1941'deki savaş kararını onayladığını, komutanlarını zafer için zorladığını savundu. Ona göre edilgen bir sembol imajı savaştan sonra inşa edilmişti.",
+          "Peter Wetzler (1998) ve Noriko Kawamura (2015) bu iki uç arasında bir yerde durur. Wetzler imparatoru askerî planlamaya derinden dahil olmuş, ama bunu ortak karar alma sistemi ve hanedan geleneği içinde yapan biri olarak gösterir. Kawamura ise 1941'de diplomasiyi tercih eden ama ordusunu geçersiz kılacak iradeye ya da imkâna sahip olmayan, temkinli ve ikilem içindeki bir hükümdar çizer; ona göre imparatorun 1945'teki müdahalesi belirleyici olmuştur."
+        ]
+      },
+      {
+        "question": "İmparator savaşı daha erken bitirebilir miydi?",
+        "positions": [
+          "Eleştirmenler, Hirohito'nun Şubat 1945'te bir zafer daha kazanma umuduyla Konoe'nin barış çağrısını geri çevirdiğine dikkat çeker. Sonraki aylarda Iwo Jima ve Okinawa muharebeleri, yangın bombardımanları ve atom bombaları yüz binlerce insanın ölümüne yol açtı. Onlara göre imparatorun daha erken müdahalesi bu insanların birçoğunu kurtarabilirdi.",
+          "Başkaları ise Ağustos 1945'ten önce ordunun teslimiyet emrine uymayacağını, nitekim o zaman bile bir grup subayın bunu engellemeye çalıştığını, imparatorla barış yanlılarına harekete geçme fırsatını ancak atom bombalarının ve Sovyet savaş ilanının yarattığı şokun verdiğini savunur. Tsuyoshi Hasegawa gibi tarihçiler, imparator dahil Japon liderlerin Sovyet arabuluculuğu umuduna ve tahtın korunmasına da sımsıkı sarıldığını vurgular."
+        ]
+      },
+      {
+        "question": "Hirohito yargılanmalı ya da tahttan çekilmeli miydi?",
+        "positions": [
+          "MacArthur'un önderliğindeki ABD, barışçıl bir işgal için imparatorun vazgeçilmez olduğuna karar verdi. Tokyo davasının savcıları onu davanın dışında tuttu; sanıklar da onu suçlamamaya özen gösterdi.",
+          "Avustralya ve başka Müttefik hükümetler onun yargılanmasını istedi. Mahkemenin Avustralyalı başkanı Sir William Webb, imparatora tanınan dokunulmazlığın öteki sanıkların cezaları belirlenirken göz önünde bulundurulması gerektiğini yazdı; Fransız yargıç da onun yokluğuna itiraz etti. Japonya'da imparatorun kendi akrabalarından ve danışmanlarından bazıları, 1945–1948 arasında ahlaki sorumluluğu üstlenmesi için tahttan çekilmesini önerdi; ama o çekilmedi."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Herbert P. Bix",
+        "work": "Hirohito and the Making of Modern Japan (2000)",
+        "point": "Hirohito'nun Japonya'nın saldırganlığında sorumluluk payı olan, etkin, bilgili ve zaman zaman kararlı bir savaş lideri olduğunu; savaş sonrasının barışsever sembol imajının saray ve işgal yönetimi tarafından inşa edildiğini savunur."
+      },
+      {
+        "historian": "Peter Wetzler",
+        "work": "Hirohito and War: Imperial Tradition and Military Decision Making in Prewar Japan (1998)",
+        "point": "Ordu ve saray kayıtlarına dayanarak imparatorun askerî planlama hakkında bilgilendirildiğini ve bu planlamaya katıldığını gösterir; ama onun rolünü, tek bir kişinin karar vermediği bir ortak karar alma geleneğinin içine yerleştirir."
+      },
+      {
+        "historian": "Noriko Kawamura",
+        "work": "Emperor Hirohito and the Pacific War (2015)",
+        "point": "Dengeli bir yeniden değerlendirme sunar: Danışmanlarının ısrar ettiği anayasal sınırlar içinde hareket eden, temkinli ve çoğu zaman ikilem içindeki bir hükümdar; 1941'de savaşı önleyemedi, ama 1945'te savaşın sona ermesinde müdahalesi vazgeçilmez oldu."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "MacArthur ve kurmaylarının sarayla birlikte Hirohito'yu tahtta ve Tokyo davasının dışında tutmak, onu bir barış insanı olarak yeniden tanımlamak için nasıl çalıştığını anlatır; Dower'a göre bu karar, Japonya'nın savaş sorumluluğuyla hesaplaşmasını onlarca yıl bulanıklaştırdı."
+      }
+    ],
+    "legacy": [
+      "Japonya'da Hirohito'nun uzun saltanatı iki yarı hâlinde hatırlanır: İlk yirmi yılın militarizmi, savaşı ve felaketi; sonraki kırk dört yılın barışı, demokrasisi ve olağanüstü ekonomik büyümesi. Yaşlı kuşaktan pek çok Japon onu, ulusun acısını paylaşan ve 1945'te onu yok olmaktan kurtaran nazik ve bilgin bir insan olarak hatırlar. Doğum günü olan 29 Nisan bugün de resmî tatildir ve artık Shōwa Günü diye anılır.",
+      "Asya'nın başka yerlerinde ve Müttefik gaziler arasında anılar daha serttir. Çin'de, Kore'de ve Güneydoğu Asya'da savaş onun adına yürütülmüştü; 1970'lerdeki yurt dışı ziyaretleri eski savaş esirlerinin protestolarına yol açtı. Hukuki, siyasi ve ahlaki sorumluluğu meselesi hiçbir zaman resmen çözülmedi; Yasukuni Tapınağı, okul kitapları ve savaş suçları için özür tartışmalarıyla iç içe geçmiş durumdadır.",
+      "Tarihçilerin elinde artık 1945'tekinden çok daha fazla kanıt var: Danışmanlarının günlükleri, 1946'da yardımcılarına dikte ettirdiği ve 1990'da yayımlanan “monolog” ve 2014'te kamuoyuna açılan resmî kronoloji. Bu kaynaklar, ne Müttefiklerin savaş propagandasındaki her şeye kadir diktatöre ne de generallerinin çaresiz tutsağına benzeyen bir imparator gösterir: Paylaşılan, bu yüzden de kolayca inkâr edilebilen bir sorumluluk sistemi içinde iyi bilgilendirilmiş bir katılımcı."
+    ],
+    "didYouKnow": [
+      "Hirohito ciddi bir deniz biyoloğuydu. Saray bahçesinde bir laboratuvarı vardı ve denizanalarının akrabası olan küçük deniz canlıları, yani hidrozoalar üzerine araştırmalar yayımladı.",
+      "15 Ağustos 1945 yayını, sıradan Japonların imparatorlarının sesini ilk kez duyduğu andı; üstelik yayında “teslimiyet” sözcüğü geçmez.",
+      "1926'dan 1989'a kadar süren 62 yıllık saltanatı, kayıtlı tarihteki en uzun Japon imparatorluk saltanatıdır.",
+      "Hirohito 1975'ten sonra Yasukuni Tapınağı'nı bir daha hiç ziyaret etmedi. Saraydaki üst düzey bir görevlinin tuttuğu ve 2006'da yayımlanan notlar, tapınağın 1978'de A sınıfı savaş suçlusu olarak mahkûm edilmiş ya da yargılanmış kişileri anma kararından duyduğu hoşnutsuzluğu kaydeder."
+    ]
+  }
+}
