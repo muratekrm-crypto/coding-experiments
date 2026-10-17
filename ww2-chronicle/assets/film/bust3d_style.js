@@ -276,7 +276,8 @@
   // ------------------------------------------------------------------ hair
   // hairline elevation threshold (deg) by |azimuth| for a standard male hairline
   const HAIRLINE = [[0, 30], [25, 29], [45, 21], [62, 12], [72, 2], [80, -9], [86, -2], [95, 7], [110, -6], [130, -22], [155, -36], [180, -41]];
-  function hairMask(style) {
+  function hairMask(style, fl) {
+    fl = fl || 0;
     return (x, y, z) => {
       const s = sph(x, y, z);
       const a = Math.abs(s.az);
@@ -303,10 +304,16 @@
           const side = s.az > partAz ? 1 : -1;
           flow = side > 0 ? [1, -0.35, -0.25] : [-1, -0.25, 0.15];
           if (Math.abs(s.az - partAz) < 3 && s.el > 30) return null;
-          // a lock falling over the right side of the forehead
+          // a lock falling over the right side of the forehead (deeper with look.forelock)
           if (s.az < 5 && s.az > -35 && s.el > 14 && s.el < 32) {
             thr = 14 + Math.max(0, s.az + 20) * 0.5;
             flow = [-0.7, -1, 0.2];
+          }
+          if (fl > 0 && s.az < 12 && s.az > -42 && s.el < 34) {
+            // diagonal: lowest towards the right temple, rising to the parting
+            thr = Math.min(thr, 20 - 14 * fl + Math.max(0, s.az + 34) * 0.42);
+            th = Math.max(th, 0.1);
+            flow = [-0.8, -1, 0.25];
           }
           break;
         }
@@ -367,7 +374,7 @@
     if (!h.style || h.style === 'none') return;
     const seed = (NF.seedOf ? NF.seedOf(rig.id) : 3) % 50;
     const N = h.style === 'bald' || h.style === 'wisps' ? 3 : 6;
-    const full = hairMask(h.style);
+    const full = hairMask(h.style, h.forelock);
     const capped = look.hat && look.hat !== 'none' && look.hat !== 'garrison';
     const mask = !capped
       ? full
@@ -425,15 +432,22 @@
           const ax = Math.abs(x);
           let x1, y0, y1, th;
           if (st === 'toothbrush') {
-            x1 = 0.1;
-            y0 = 6.655;
-            y1 = 6.735;
-            th = 0.035;
+            // as wide as the nose, from the nostrils to the lip
+            x1 = 0.165;
+            y0 = 6.615;
+            y1 = 6.79;
+            th = 0.06;
           } else if (st === 'walrus') {
-            x1 = 0.31;
-            y0 = 6.585 - 0.06 * smooth(0.12, 0.31, ax);
-            y1 = 6.745 - 0.03 * smooth(0.1, 0.3, ax);
-            th = 0.045;
+            x1 = 0.34;
+            y0 = 6.565 - 0.07 * smooth(0.12, 0.34, ax);
+            y1 = 6.79 - 0.035 * smooth(0.1, 0.32, ax);
+            th = 0.075;
+          } else if (st === 'lenin') {
+            // trimmed, its ends turning down to meet the beard
+            x1 = 0.29;
+            y0 = 6.585 - 0.1 * smooth(0.16, 0.29, ax);
+            y1 = 6.77 - 0.04 * smooth(0.1, 0.28, ax);
+            th = 0.05;
           } else if (st === 'thin') {
             x1 = 0.2;
             y0 = 6.672;
@@ -454,6 +468,30 @@
         const layer = i / 3;
         const smat = hairMaterial(look.stacheColor || col, { spec: 0.1, strand: 45, seed: 17, coarse: 0.4, layer, layers: 4 });
         shell(rig, stMask, smat, { taper: 0.9, order: 3 + i * 0.01, scaleTh: 0.25 + 0.75 * layer, tint: i === 0 ? [look.stacheColor || col, 0.9] : null });
+      }
+    }
+    if (look.beard === 'lenin') {
+      const bmat = hairMaterial(look.stacheColor || col, { spec: 0.15, strand: 55, seed: 29, coarse: 0.5 });
+      for (let i = 0; i < 3; i++) {
+        const layer = i / 2;
+        shell(
+          rig,
+          (x, y, z) => {
+            const ax = Math.abs(x);
+            if (z < 0.55 || y > 6.62) return null;
+            // the chin: down to a blunt point under the middle of the jaw
+            const bottom = 5.93 + 0.13 * smooth(0, 0.34, ax);
+            if (y < bottom) return null;
+            if (ax > 0.4) return null;
+            // keep the lower lip clear; join the moustache at the corners of the mouth
+            if (y > 6.47 && ax < 0.21) return null;
+            if (y > 6.5 && z > 1.25 && ax < 0.26) return null;
+            const w = smooth(0.4, 0.3, ax) * smooth(bottom, bottom + 0.05, y) * smooth(6.62, 6.55, y);
+            return { w, th: 0.075 * (1 - 0.35 * smooth(0.15, 0.38, ax)), flow: [x * 0.4, -1, 0.35] };
+          },
+          bmat,
+          { taper: 0.85, order: 3 + i * 0.01, scaleTh: 0.3 + 0.7 * layer, tint: i === 0 ? [look.stacheColor || col, 0.85] : null }
+        );
       }
     }
     if (look.beard === 'goatee' || look.beard === 'full') {
@@ -956,6 +994,15 @@
         if (type === 'fedora') brim.rotation.x = 0.08;
         break;
       }
+      case 'beret': {
+        // Montgomery's: a tight band, the soft top pulled down over the right side, two badges
+        const felt = cloth(hc, { weave: 0.4, sheen: 0.15 });
+        // one soft shape from the headband up, pulled forward and down over the right side
+        add(lathe([[R + 0.03, -0.02], [R + 0.08, 0.1], [R + 0.26, 0.22], [R + 0.3, 0.32], [R + 0.14, 0.42], [0.001, 0.45]], 56), felt, [-0.12, -0.02, 0.1], [0.14, 0, 0.3], [1, 0.85, 1.05]);
+        add(new THREE.CylinderGeometry(0.075, 0.075, 0.03, 18), flat(look.badge || '#b8a060', 0.9), [0.28, 0.16, R + 0.2], [Math.PI / 2 - 0.15, 0.35, 0]);
+        add(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 18), flat('#c8c0a8', 0.9), [0.1, 0.16, R + 0.26], [Math.PI / 2 - 0.15, 0.15, 0]);
+        break;
+      }
       case 'kepi':
         add(lathe([[R + 0.03, 0], [R + 0.02, 0.62], [R - 0.06, 0.66], [0.001, 0.66]]), cloth(hc, { weave: 0.6 }), [0, 0, 0.02], [-0.12, 0, 0]);
         add(lathe([[R + 0.04, 0.02], [R + 0.05, 0.18], [R + 0.04, 0.2]]), cloth(look.hatBand || '#1c1c20', { weave: 0.4 }));
@@ -1019,7 +1066,7 @@
       default:
         return null;
     }
-    const YS = { homburg: 1.6, fedora: 1.6, porkpie: 1.45, bowler: 1.55, tophat: 1.12, peaked: 1.35, peaked_us: 1.35, peaked_jp: 1.3, naval: 1.35, kepi: 1.45, kalpak: 1.55, ushanka: 1.45, fez_fascist: 1.5, lady: 1.3, pith: 1.4, slouch: 1.35, campaign: 1.45, flying: 1.2 };
+    const YS = { beret: 1.15, homburg: 1.6, fedora: 1.6, porkpie: 1.45, bowler: 1.55, tophat: 1.12, peaked: 1.35, peaked_us: 1.35, peaked_jp: 1.3, naval: 1.35, kepi: 1.45, kalpak: 1.55, ushanka: 1.45, fez_fascist: 1.5, lady: 1.3, pith: 1.4, slouch: 1.35, campaign: 1.45, flying: 1.2 };
     g.userData.yScale = YS[type] || (type.startsWith('helmet') ? 1.3 : 1);
     return g;
   }
@@ -1028,7 +1075,7 @@
   function glasses(rig, look) {
     const type = look.glasses;
     if (!type || type === 'none') return;
-    const metal = flat(type === 'round' ? '#16120e' : '#a89c80', 0.9);
+    const metal = flat(look.glassesCol || (type === 'round' ? '#16120e' : '#a89c80'), 0.9);
     const lensR = type === 'pince' ? 0.17 : type === 'monocle' ? 0.19 : type === 'aviator' ? 0.23 : 0.2;
     const g = new THREE.Group();
     const sides = type === 'monocle' ? [-1] : [-1, 1];
@@ -1036,7 +1083,8 @@
       const ring = new THREE.Mesh(new THREE.TorusGeometry(lensR, type === 'round' ? 0.022 : 0.012, 8, 40), metal);
       ring.position.set(s * 0.31, 0, 0);
       g.add(ring);
-      const glass = new THREE.Mesh(new THREE.CircleGeometry(lensR, 32), glassMat());
+      // sunglasses (MacArthur's aviators): dark, nearly opaque lenses
+      const glass = new THREE.Mesh(new THREE.CircleGeometry(lensR, 32), look.shades ? flat('#0b0c0e', 0.95) : glassMat());
       glass.position.set(s * 0.31, 0, 0.004);
       g.add(glass);
       if (type !== 'pince' && type !== 'monocle') {
@@ -1301,13 +1349,15 @@
   // likeness overrides for the principal figures (ages are for 1939–45)
   const LOOK = {
     churchill: { age: 67, weight: 0.95, muscle: 0.3, skin: '#d4a894', blush: '#c0685a', stubble: 0.05, hair: { style: 'wisps', color: '#9a8a74' }, tie: 'bow', tieCol: '#1a1c2c', targets: { 'head/head-round': 0.6, 'neck/neck-double-incr': 1, 'cheek/l-cheek-volume-incr': 0.8, 'cheek/r-cheek-volume-incr': 0.8, 'nose/nose-scale-vert-decr': 0.5, 'nose/nose-point-up': 0.4, 'mouth/mouth-angles-down': 0.6, 'chin/chin-prominent-decr': 0.3 }, sad: 0.25, press: 0.2 },
-    stalin: { age: 63, weight: 0.62, muscle: 0.55, skin: '#b88a6c', stubble: 0.2, hair: { style: 'swept', color: '#3a342e' }, stache: 'walrus', stacheColor: '#3a322a', brows: { thick: 1.4 }, outfit: 'tunic_high', cloth: '#63645a', collar: '#63645a', buttons: '#8a7a50', targets: { 'nose/nose-scale-vert-incr': 0.4, 'nose/nose-hump-incr': 0.3, 'head/head-square': 0.4, 'cheek/l-cheek-bones-incr': 0.4, 'cheek/r-cheek-bones-incr': 0.4 } },
-    hitler: { age: 52, weight: 0.45, skin: '#c8a08a', stubble: 0.15, hair: { style: 'sidepart', color: '#241a12' }, stache: 'toothbrush', stacheColor: '#1c140e', outfit: 'tunic', cloth: '#4a4a3e', shirt: '#e0dcd2', tieCol: '#141414', targets: { 'nose/nose-scale-vert-incr': 0.5, 'nose/nose-scale-depth-incr': 0.4, 'eyebrows/eyebrows-trans-forward': 0.3 } },
+    stalin: { age: 64, weight: 0.85, muscle: 0.5, skin: '#b8906e', stubble: 0.15, hair: { style: 'swept', color: '#6a645a' }, stache: 'walrus', stacheColor: '#4e463c', brows: { thick: 1.5, color: '#3a3228' }, outfit: 'tunic_high', cloth: '#63645a', collar: '#63645a', buttons: '#8a7a50', targets: { 'nose/nose-scale-horiz-incr': 0.5, 'nose/nose-flaring-incr': 0.5, 'nose/nose-scale-vert-incr': 0.2, 'nose/nose-point-width-incr': 0.5, 'head/head-square': 0.5, 'head/head-fat-incr': 0.5, 'cheek/l-cheek-bones-incr': 0.5, 'cheek/r-cheek-bones-incr': 0.5, 'cheek/l-cheek-volume-incr': 0.4, 'cheek/r-cheek-volume-incr': 0.4, 'forehead/forehead-scale-vert-decr': 0.6, 'eyebrows/eyebrows-angle-down': 0.4, 'neck/neck-double-incr': 0.4, 'mouth/mouth-scale-horiz-incr': 0.3 } },
+    hitler: { age: 52, weight: 0.45, skin: '#c8a08a', stubble: 0.15, hair: { style: 'sidepart', color: '#241a12', forelock: 1.1 }, stache: 'toothbrush', stacheColor: '#1c140e', outfit: 'tunic', cloth: '#4a4a3e', shirt: '#e0dcd2', tieCol: '#141414', targets: { 'nose/nose-scale-vert-incr': 0.55, 'nose/nose-scale-depth-incr': 0.45, 'nose/nose-point-width-incr': 0.4, 'nose/nose-flaring-incr': 0.3, 'eyebrows/eyebrows-trans-forward': 0.3, 'eyebrows/eyebrows-angle-down': 0.2, 'mouth/mouth-scale-horiz-decr': 0.3, 'cheek/l-cheek-bones-incr': 0.3, 'cheek/r-cheek-bones-incr': 0.3, 'chin/chin-prominent-decr': 0.2 } },
     roosevelt: { age: 60, weight: 0.5, muscle: 0.5, skin: '#cba08a', stubble: 0.05, hair: { style: 'receding', color: '#7a746a' }, glasses: 'pince', outfit: 'cape', cloth: '#26282e', targets: { 'head/head-rectangular': 0.5, 'chin/chin-prominent-incr': 0.6, 'chin/chin-width-incr': 0.5, 'nose/nose-scale-vert-incr': 0.3 }, smile: 0.25 },
+    // c. 1920: the great bald dome, a short reddish beard and moustache, narrowed eyes
+    lenin: { age: 50, weight: 0.42, muscle: 0.45, skin: '#d2aa92', stubble: 0.05, ethnic: { caucasian: 0.8, asian: 0.2 }, hair: { style: 'bald', color: '#6e3e26' }, stache: 'lenin', beard: 'lenin', stacheColor: '#6a3a22', brows: { thick: 1.05, color: '#5a3220' }, outfit: 'suit', cloth: '#2a2826', tieCol: '#1c1e2a', targets: { 'head/head-scale-vert-incr': 0.35, 'forehead/forehead-scale-vert-incr': 0.7, 'forehead/forehead-trans-forward': 0.3, 'cheek/l-cheek-bones-incr': 0.7, 'cheek/r-cheek-bones-incr': 0.7, 'nose/nose-scale-horiz-incr': 0.3, 'nose/nose-flaring-incr': 0.4, 'nose/nose-scale-vert-decr': 0.2, 'eyebrows/eyebrows-angle-down': 0.25, 'chin/chin-prominent-incr': 0.2 } },
     inonu: { age: 57, weight: 0.3, skin: '#c09478', hair: { style: 'receding', color: '#7a746a' }, stache: 'small', stacheColor: '#5a544a', targets: { 'nose/nose-scale-vert-incr': 0.6, 'nose/nose-hump-incr': 0.5 } },
     mussolini: { hat: 'none', age: 58, weight: 0.62, muscle: 0.6, hair: { style: 'bald', color: '#3a342e' }, targets: { 'chin/chin-prominent-incr': 1, 'chin/chin-width-incr': 0.9, 'head/head-square': 0.5, 'mouth/mouth-scale-horiz-incr': 0.3 }, press: 0.35 },
     degaulle: { age: 51, weight: 0.4, hair: { style: 'short', color: '#2a2018' }, stache: 'small', targets: { 'nose/nose-scale-vert-incr': 1, 'nose/nose-scale-depth-incr': 0.9, 'head/head-scale-vert-incr': 0.4, 'chin/chin-prominent-decr': 0.4 } },
-    chamberlain: { age: 70, weight: 0.3, hair: { style: 'short', color: '#8a8478' }, stache: 'small', stacheColor: '#8a8478', targets: { 'nose/nose-scale-vert-incr': 0.5, 'neck/neck-scale-vert-incr': 0.5 } },
+    chamberlain: { age: 70, weight: 0.25, hair: { style: 'sidepart', color: '#a8a298' }, stache: 'small', stacheColor: '#8a8478', brows: { thick: 1.5, color: '#6a645a' }, targets: { 'nose/nose-scale-vert-incr': 0.7, 'nose/nose-hump-incr': 0.4, 'nose/nose-point-down': 0.3, 'neck/neck-scale-vert-incr': 0.5, 'cheek/l-cheek-volume-decr': 0.5, 'cheek/r-cheek-volume-decr': 0.5, 'eyebrows/eyebrows-trans-forward': 0.4, 'head/head-age-incr': 0.6 } },
     tojo: { age: 57, ethnic: { asian: 1 }, skin: SKIN.asian, hair: { style: 'bald', color: '#2a2622' }, stache: 'small', glasses: 'round', stubble: 0.1 },
     hirohito: { age: 40, ethnic: { asian: 1 }, skin: SKIN.asian, hair: { style: 'short', color: '#15110d' }, stache: 'thin', glasses: 'round' },
     molotov: { age: 51, weight: 0.55, hair: { style: 'receding', color: '#3a342e' }, stache: 'small', glasses: 'pince', targets: { 'head/head-round': 0.4, 'forehead/forehead-scale-vert-incr': 0.5 } },

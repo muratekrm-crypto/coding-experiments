@@ -81,11 +81,119 @@ def film_duration(film):
     return round(t + END)
 
 
+# ---------------------------------------------------------------- characters
+PEOPLE_ORDER = ['hitler', 'churchill', 'roosevelt', 'stalin', 'lenin',
+                'truman', 'de_gaulle', 'chiang', 'eisenhower', 'zhukov', 'montgomery', 'macarthur', 'chamberlain',
+                'mussolini', 'hirohito', 'tojo', 'goering', 'goebbels', 'himmler', 'rommel', 'yamamoto', 'petain',
+                'inonu', 'franco', 'ataturk']
+# how each name is written in the English chapters (for counting mentions)
+PEOPLE_NAMES = {
+    'hitler': r'Hitler', 'churchill': r'Churchill', 'roosevelt': r'Roosevelt', 'stalin': r'Stalin(?!grad|o)',
+    'lenin': r'Lenin(?!grad)', 'mussolini': r'Mussolini', 'hirohito': r'Hirohito', 'tojo': r'T[oō]j[oō]',
+    'goering': r'G(?:ö|oe)ring', 'goebbels': r'Goebbels', 'himmler': r'Himmler', 'truman': r'Truman',
+    'de_gaulle': r'de Gaulle', 'chiang': r'Chiang', 'eisenhower': r'Eisenhower', 'zhukov': r'Zhukov',
+    'montgomery': r'Montgomery', 'macarthur': r'MacArthur', 'rommel': r'Rommel', 'yamamoto': r'Yamamoto',
+    'chamberlain': r'Chamberlain', 'petain': r'P[ée]tain', 'franco': r'Franco(?![-‐–])', 'inonu': r'(?:İ|I)n[öo]n[üu]',
+    'ataturk': r'Atat[üu]rk',
+}
+
+
+def load_people():
+    out = []
+    for f in sorted(glob.glob(D('people', '*.json'))):
+        b = os.path.basename(f)
+        if b.startswith('_') or b == 'index.json':
+            continue
+        pr = load(f)
+        if not isinstance(pr, dict) or not pr.get('id'):
+            continue
+        for lang in ('en', 'tr'):
+            if not isinstance(pr.get(lang), dict) or not pr[lang].get('name'):
+                warn(f"people/{b}: no {lang} name")
+        out.append(pr)
+    rank = {k: i for i, k in enumerate(PEOPLE_ORDER)}
+    out.sort(key=lambda p: (rank.get(p['id'], 999), p['id']))
+    return out
+
+
+def people_index(profiles, chapters, stats):
+    """data/people/index.json: who is where in the films and the chapters."""
+    films = {}
+    for ch in chapters:
+        fp = D('films', ch['id'] + '.json')
+        if ch.get('film') and os.path.exists(fp):
+            films[ch['id']] = load(fp) or {}
+    texts = {}
+    for ch in chapters:
+        mo = load(D('months', ch['id'] + '.json')) or {}
+        texts[ch['id']] = json.dumps(mo.get('en', {}), ensure_ascii=False)
+    people, words_en, words_tr = [], 0, 0
+    for pr in profiles:
+        pid = pr['id']
+        apps = []
+        for cid in ORDER:
+            fi = films.get(cid)
+            if not fi:
+                continue
+            for i, sc in enumerate(fi.get('scenes', [])):
+                lines = sum(1 for L in sc.get('lines', []) if L.get('speaker') == pid)
+                if pid in (sc.get('characters') or []) or lines:
+                    cap = sc.get('caption') or {}
+                    apps.append({'ch': cid, 'i': i, 'cap': {'en': cap.get('en', ''), 'tr': cap.get('tr', '')}, 'kit': sc.get('kit'), 'lines': lines})
+        rx = re.compile(PEOPLE_NAMES.get(pid, re.escape(pr.get('en', {}).get('name', pid).split()[-1])))
+        men = [(cid, len(rx.findall(texts.get(cid, '')))) for cid in ORDER]
+        men = [m for m in men if m[1]]
+        we = sum(words(x.get('paragraphs', [])) for x in pr.get('en', {}).get('sections', []))
+        wt = sum(words(x.get('paragraphs', [])) for x in pr.get('tr', {}).get('sections', []))
+        words_en += words(pr.get('en', {}))
+        words_tr += words(pr.get('tr', {}))
+        for m in pr.get('months', []):
+            if m not in ORDER:
+                warn(f"people/{pid}: unknown chapter {m}")
+        people.append({
+            'id': pid, 'featured': bool(pr.get('featured')), 'camp': pr.get('camp'), 'born': pr.get('born'), 'died': pr.get('died'),
+            'months': pr.get('months', []),
+            'en': {k: pr.get('en', {}).get(k, '') for k in ('name', 'role', 'nation', 'summary')},
+            'tr': {k: pr.get('tr', {}).get(k, '') for k in ('name', 'role', 'nation', 'summary')},
+            'films': apps,
+            'mentions': {'total': sum(n for _, n in men), 'chapters': len(men), 'top': sorted(men, key=lambda m: -m[1])[:10]},
+            'words': {'en': we, 'tr': wt},
+            'sources': len(pr.get('sources', [])),
+        })
+    os.makedirs(D('people'), exist_ok=True)
+    with open(D('people', 'index.json'), 'w', encoding='utf-8') as f:
+        json.dump({'people': people}, f, ensure_ascii=False, separators=(',', ':'))
+    stats['people'] = len(people)
+    stats['people_words_en'] = words_en
+    stats['people_words_tr'] = words_tr
+
+
 def main():
     strict = '--strict' in sys.argv
     known_chars = char_ids()
     # ---------------- sources
     all_src, aliases, by_key, stats_src = [], {}, {}, {'files': 0, 'raw': 0}
+    def add_source(s):
+        stats_src['raw'] += 1
+        url = (s.get('url') or '').strip()
+        if url:
+            key = re.sub(r'^https?://(www\.)?', '', url.lower()).rstrip('/')
+        else:
+            key = re.sub(r'[^a-z0-9]+', '', ((s.get('author') or '') + '|' + (s.get('title') or '')).lower())
+        if not key:
+            key = s['id']
+        if key in by_key:
+            canon = by_key[key]
+            aliases[s['id']] = canon['id']
+            canon['months'] = sorted(set(canon.get('months', []) + (s.get('months') or [])))
+            if s.get('topics'):
+                canon['topics'] = sorted(set(canon.get('topics', []) + s['topics']))
+            return
+        entry = {k: s.get(k) for k in ('id', 'type', 'author', 'title', 'publisher', 'year', 'url', 'months', 'note', 'topics', 'verified') if s.get(k) not in (None, '', [])}
+        entry['months'] = sorted(set(s.get('months') or []))
+        by_key[key] = entry
+        all_src.append(entry)
+
     for f in sorted(glob.glob(D('sources', '*.json'))):
         if os.path.basename(f) == 'all.json':
             continue
@@ -94,25 +202,14 @@ def main():
             continue
         stats_src['files'] += 1
         for s in arr:
-            if not isinstance(s, dict) or 'id' not in s:
-                continue
-            stats_src['raw'] += 1
-            url = (s.get('url') or '').strip()
-            if url:
-                key = re.sub(r'^https?://(www\.)?', '', url.lower()).rstrip('/')
-            else:
-                key = re.sub(r'[^a-z0-9]+', '', ((s.get('author') or '') + '|' + (s.get('title') or '')).lower())
-            if not key:
-                key = s['id']
-            if key in by_key:
-                canon = by_key[key]
-                aliases[s['id']] = canon['id']
-                canon['months'] = sorted(set(canon.get('months', []) + (s.get('months') or [])))
-                continue
-            entry = {k: s.get(k) for k in ('id', 'type', 'author', 'title', 'publisher', 'year', 'url', 'months', 'note', 'topics', 'verified') if s.get(k) not in (None, '', [])}
-            entry['months'] = sorted(set(s.get('months') or []))
-            by_key[key] = entry
-            all_src.append(entry)
+            if isinstance(s, dict) and 'id' in s:
+                add_source(s)
+    # the character profiles' sources join the bibliography under the topic 'people'
+    profiles = load_people()
+    for pr in profiles:
+        for s in pr.get('sources', []):
+            if isinstance(s, dict) and s.get('id'):
+                add_source(dict(s, topics=['people'], verified=bool(s.get('checked')) or None))
     with_url = sum(1 for s in all_src if s.get('url'))
     types = {}
     for s in all_src:
@@ -201,6 +298,7 @@ def main():
         'sources_by_type': types,
         'sources_search_verified': sum(1 for s in all_src if s.get('verified') is True),
     }
+    people_index(profiles, chapters, stats)
     # per-chapter resolved source lists (small files the chapter pages load)
     canon = {s['id']: s for s in all_src}
     def resolve(ids):

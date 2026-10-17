@@ -389,7 +389,8 @@
       /* fullscreen not available */
     }
   }
-  async function open(id, opener) {
+  // at: optional scene index to start from (the Characters pages open a film where someone appears)
+  async function open(id, opener, at) {
     if (!P) build();
     const idx = App.index || (App.index = await App.json('data/index.json'));
     const ch = idx.chapters.find((c) => c.id === id);
@@ -412,9 +413,10 @@
       if (P.ch !== ch) return;
       if (!P.post) P.post = new NF.Post(P.canvas);
       const film = new NF.Film(brief, metaFor(ch));
+      const from = at != null && film.scenes[at] ? at : 0;
       // build the sets of the first two scenes while the spinner shows, so the film starts
       // without a stall (the rest are built at their cuts, in the dip to black)
-      for (const sc of film.scenes.slice(0, 2)) {
+      for (const sc of film.scenes.slice(from, from + 2)) {
         await new Promise((r) => setTimeout(r, 30));
         if (P.ch !== ch) return;
         try {
@@ -425,6 +427,8 @@
       }
       if (P.ch !== ch) return;
       P.film = film;
+      // start a moment before the scene, in the dip to black
+      if (from) P.T = Math.max(0, film.scenes[from].start - 0.4);
       sizeStage();
       labels();
       P.spin.hidden = true;

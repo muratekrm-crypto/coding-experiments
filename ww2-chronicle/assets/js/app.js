@@ -61,6 +61,37 @@
       shown: (a, b) => `Showing ${a} of ${b}`,
       footer: 'A bilingual chronicle of the Second World War. Films are dramatisations based on the historical record.',
       themeNote: '',
+      navPeople: 'Characters',
+      peopleTitle: 'Characters of the War',
+      peopleDek: 'The leaders, commanders and figures who made the Second World War — and Lenin, whose revolution built the state that Stalin led into it. Each profile tells the life, the war month by month, their own documented words, the controversies and what historians argue.',
+      featured: 'Five who shaped the century',
+      camps: { allies: 'The Allies', axis: 'The Axis and its collaborators', neutral: 'The neutrals', prewar: 'Before the war' },
+      portraitNote: 'The portraits are engravings made from the 3D models of the chronicle’s films: likenesses, not photographs.',
+      portraitAlt: (n) => `Engraved portrait of ${n}`,
+      allPeople: 'All characters',
+      pLife: 'Life',
+      pWar: 'The war, month by month',
+      pWords: 'In their own words',
+      pDebates: 'Controversies',
+      pLegacy: 'Legacy',
+      pDyk: 'Did you know?',
+      pSources: 'Sources',
+      pFacts: 'Key facts',
+      pFilms: 'In the films',
+      pChapters: 'In the chronicle',
+      pBorn: 'Born',
+      pDied: 'Died',
+      pInFilms: (n, m) => `Appears in ${n} ${n === 1 ? 'scene' : 'scenes'} of ${m} ${m === 1 ? 'film' : 'films'}`,
+      pNotInFilms: 'Does not appear on screen in the films',
+      pMentions: (n) => `Named in ${n} ${n === 1 ? 'chapter' : 'chapters'}`,
+      pPlayFirst: 'Play the first appearance',
+      pPlayScene: 'Play from this scene',
+      pSpeaks: (n) => `${n} ${n === 1 ? 'line' : 'lines'}`,
+      pChecked: 'checked online',
+      pOriginal: 'Original',
+      peopleInChapter: 'Characters in this chapter',
+      peopleTeaser: 'The people of the war',
+      peopleTeaserLead: 'Hitler, Churchill, Roosevelt, Stalin, Lenin and twenty more: their lives, their words and their part in each month of the war.',
     },
     tr: {
       brand: 'İkinci Dünya Savaşı',
@@ -119,6 +150,37 @@
       shown: (a, b) => `${b} kaynaktan ${a} tanesi gösteriliyor`,
       footer: 'İkinci Dünya Savaşı’nın iki dilli kroniği. Filmler, tarihî kayıtlara dayanan dramatizasyonlardır.',
       themeNote: '',
+      navPeople: 'Şahsiyetler',
+      peopleTitle: 'Savaşın Şahsiyetleri',
+      peopleDek: 'İkinci Dünya Savaşı’nı yapan liderler, komutanlar ve figürler — ve devrimiyle Stalin’in savaşa soktuğu devleti kuran Lenin. Her profil hayatı, ay ay savaşı, belgelenmiş kendi sözlerini, tartışmaları ve tarihçilerin görüşlerini anlatır.',
+      featured: 'Yüzyılı biçimlendiren beş kişi',
+      camps: { allies: 'Müttefikler', axis: 'Mihver ve işbirlikçileri', neutral: 'Tarafsızlar', prewar: 'Savaştan önce' },
+      portraitNote: 'Portreler, kroniğin filmlerindeki 3B modellerden yapılmış gravürlerdir: fotoğraf değil, benzetmedir.',
+      portraitAlt: (n) => `${n} gravür portresi`,
+      allPeople: 'Tüm şahsiyetler',
+      pLife: 'Hayatı',
+      pWar: 'Ay ay savaş',
+      pWords: 'Kendi sözleriyle',
+      pDebates: 'Tartışmalar',
+      pLegacy: 'Miras',
+      pDyk: 'Biliyor muydunuz?',
+      pSources: 'Kaynaklar',
+      pFacts: 'Temel bilgiler',
+      pFilms: 'Filmlerde',
+      pChapters: 'Kronikte',
+      pBorn: 'Doğum',
+      pDied: 'Ölüm',
+      pInFilms: (n, m) => `${m} filmde, ${n} sahnede görünüyor`,
+      pNotInFilms: 'Filmlerde ekranda görünmüyor',
+      pMentions: (n) => `${n} bölümde adı geçiyor`,
+      pPlayFirst: 'İlk göründüğü sahneyi oynat',
+      pPlayScene: 'Bu sahneden oynat',
+      pSpeaks: (n) => `${n} satır`,
+      pChecked: 'çevrimiçi doğrulandı',
+      pOriginal: 'Aslı',
+      peopleInChapter: 'Bu bölümdeki şahsiyetler',
+      peopleTeaser: 'Savaşın insanları',
+      peopleTeaserLead: 'Hitler, Churchill, Roosevelt, Stalin, Lenin ve yirmi kişi daha: hayatları, sözleri ve savaşın her ayındaki rolleri.',
     },
   };
   const MONTHS = {
@@ -193,7 +255,7 @@
     $('#brand-mark').textContent = t('brand');
     $('#brand-yrs').textContent = t('years');
     const nav = $('#nav');
-    nav.innerHTML = `<a href="#home" data-r="home">${t('navChronicle')}</a><a href="#turkey" data-r="turkey">${t('navTurkey')}</a><a href="#sources" data-r="sources">${t('navSources')}</a>`;
+    nav.innerHTML = `<a href="#home" data-r="home">${t('navChronicle')}</a><a href="#people" data-r="people">${t('navPeople')}</a><a href="#turkey" data-r="turkey">${t('navTurkey')}</a><a href="#sources" data-r="sources">${t('navSources')}</a>`;
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
     $('#foot-text').textContent = t('footer');
     const fs = $('#foot-src');
@@ -222,6 +284,12 @@
       } else if (h === 'prologue' || h === 'epilogue') {
         r = 'chapter';
         await viewChapter(h);
+      } else if (h === 'people') {
+        r = 'people';
+        await viewPeople();
+      } else if (/^p-[a-z_]+$/.test(h)) {
+        r = 'people';
+        await viewPerson(h.slice(2));
       } else if (h === 'turkey') {
         r = 'turkey';
         await viewTurkey();
@@ -327,6 +395,7 @@
             <p><a href="#turkey">${esc(t('navTurkey'))} →</a><br><a href="#sources">${esc(t('navSources'))} →</a></p>
           </aside>
         </section>
+        <section class="pteaser" id="home-people" aria-labelledby="pt-h"></section>
         ${special(pro, t('prologue'), t('prologueSub'))}
         ${Object.keys(byYear).sort().map((y) => `
           <section class="year" id="y${y}" aria-label="${y}">
@@ -336,6 +405,15 @@
         ${special(epi, t('epilogue'), t('epilogueSub'))}
       </div>`;
     if (App.renderHero) App.renderHero($('#hero-canvas'));
+    peopleIndex()
+      .then((ix) => {
+        const box = $('#home-people');
+        const feat = (ix.people || []).filter((p) => p.featured);
+        if (!box || !feat.length || App.lang !== L) return;
+        box.innerHTML = `<div class="pt-text"><h2 id="pt-h">${esc(t('peopleTeaser'))}</h2><p>${esc(t('peopleTeaserLead'))}</p><a class="read" href="#people">${esc(t('allPeople'))} (${(ix.people || []).length}) →</a></div>
+          <ul class="pt-row">${feat.map((p) => `<li><a href="#p-${esc(p.id)}"><img src="${portrait(p.id, true)}" alt="${esc(t('portraitAlt')((p[L] || p.en).name))}" width="288" height="360" loading="lazy"><span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul>`;
+      })
+      .catch(() => {});
   }
 
   // ------------------------------------------------------------------ CHAPTER
@@ -416,12 +494,149 @@
             </nav>
           </article>
           <aside class="side">
+            <div id="ch-people"></div>
             ${(c.keyDates || []).length ? `<section><h2>${esc(t('keyDates'))}</h2><ol class="dates">${c.keyDates.map((d) => `<li><time datetime="${esc(d.date)}">${fmtDate(d.date, L)}</time>${esc(d.text)}</li>`).join('')}</ol></section>` : ''}
             ${(c.numbers || []).length ? `<section><h2>${esc(t('inNumbers'))}</h2><div class="numbers">${c.numbers.map((n) => `<div><b>${esc(n.value)}</b><span>${esc(n.label)}</span></div>`).join('')}</div></section>` : ''}
           </aside>
         </div>
       </div>`;
     if (App.renderPoster && ch.film && film) App.renderPoster($('#poster-canvas'), film, ch);
+    peopleIndex()
+      .then((ix) => {
+        const box = $('#ch-people');
+        if (box && App.lang === L) box.innerHTML = chapterPeople(ix, id, L);
+      })
+      .catch(() => {});
+  }
+
+  // ------------------------------------------------------------------ CHARACTERS
+  const peopleIndex = () => App.json('data/people/index.json');
+  const lifeYears = (p) => `${(p.born || '').slice(0, 4)}–${(p.died || '').slice(0, 4)}`;
+  const portrait = (id, small) => `assets/img/people/${id}${small ? '_s' : ''}.jpg`;
+  App.peopleIndex = peopleIndex;
+  // films a person appears in: [{ch, scenes: [...]}] in chronicle order
+  function filmGroups(p) {
+    const out = [];
+    for (const a of p.films || []) {
+      const last = out[out.length - 1];
+      if (last && last.ch === a.ch) last.scenes.push(a);
+      else out.push({ ch: a.ch, scenes: [a] });
+    }
+    return out;
+  }
+  function personCard(p, L, big) {
+    const c = p[L] || p.en;
+    return `<a class="pcard${big ? ' big' : ''}" href="#p-${esc(p.id)}">
+      <img src="${portrait(p.id, !big)}" alt="${esc(t('portraitAlt')(c.name))}" loading="lazy" width="${big ? 720 : 288}" height="${big ? 900 : 360}">
+      <span class="pc-body"><span class="pc-name">${esc(c.name)}</span><span class="pc-dates mono">${lifeYears(p)}</span><span class="pc-role">${esc(c.role)}</span></span></a>`;
+  }
+  async function viewPeople() {
+    view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
+    const ix = await peopleIndex();
+    const L = App.lang;
+    const all = ix.people || [];
+    const feat = all.filter((p) => p.featured);
+    const camps = ['allies', 'axis', 'neutral', 'prewar'];
+    view().innerHTML = `
+      <div class="wrap page people">
+        <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><span>${esc(t('navPeople'))}</span></div>
+        <h1>${esc(t('peopleTitle'))}</h1>
+        <p class="dek">${esc(t('peopleDek'))}</p>
+        ${feat.length ? `<section class="pfeat" aria-labelledby="pf-h"><h2 id="pf-h" class="camp-h">${esc(t('featured'))}</h2><div class="pgrid-big">${feat.map((p) => personCard(p, L, true)).join('')}</div></section>` : ''}
+        ${camps.map((k) => {
+          const list = all.filter((p) => !p.featured && p.camp === k);
+          return list.length ? `<section class="pcamp" aria-labelledby="pc-${k}"><h2 id="pc-${k}" class="camp-h">${esc(t('camps')[k])}</h2><div class="pgrid">${list.map((p) => personCard(p, L)).join('')}</div></section>` : '';
+        }).join('')}
+        <p class="pnote">${esc(t('portraitNote'))}</p>
+      </div>`;
+  }
+  async function viewPerson(id) {
+    view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
+    const [ix, pr, idx] = await Promise.all([peopleIndex(), App.json(`data/people/${id}.json`), App.index ? Promise.resolve(App.index) : App.json('data/index.json')]);
+    App.index = idx;
+    const L = App.lang;
+    const c = pr[L] || pr.en;
+    const all = ix.people || [];
+    const me = all.find((p) => p.id === id) || { films: [], mentions: { chapters: 0 } };
+    const pos = all.indexOf(me);
+    const prev = all[pos - 1], next = all[pos + 1];
+    const chOf = (cid) => idx.chapters.find((x) => x.id === cid);
+    const chLabel = (cid) => {
+      const ch = chOf(cid);
+      return ch ? App.chapterLabel(ch, L) : cid;
+    };
+    const srcById = {};
+    (pr.sources || []).forEach((x) => (srcById[x.id] = x));
+    const srcName = (sid) => {
+      const x = srcById[sid];
+      return x ? (x.author ? x.author + ', ' : '') + (x.title || '') : '';
+    };
+    const groups = filmGroups(me);
+    const nScenes = (me.films || []).length;
+    const first = (me.films || [])[0];
+    const sceneBtn = (a, label) => `<button class="play-sm" type="button" data-play="${esc(a.ch)}" data-scene="${a.i}" aria-label="${esc(label)}: ${esc(chLabel(a.ch))}"><span class="tri" aria-hidden="true"></span>${esc(label)}</button>`;
+    const born = `${fmtDate(pr.born, L)}${c.bornPlace ? ', ' + esc(c.bornPlace) : ''}`;
+    const died = `${fmtDate(pr.died, L)}${c.diedPlace ? ', ' + esc(c.diedPlace) : ''}`;
+    const srcLi = (x) => {
+      const au = x.author ? `${esc(x.author)}, ` : '';
+      const ti = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>` : `<span class="t">${esc(x.title || '')}</span>`;
+      const pub = [x.publisher, x.year].filter(Boolean).map(esc).join(', ');
+      const flag = x.checked && x.url ? ` <span class="flag ok">${esc(t('pChecked'))}</span>` : x.url ? '' : ` <span class="flag">${esc(T[L].noUrl)}</span>`;
+      return `<li id="src-${esc(x.id)}">${au}${ti}${pub ? ' — ' + pub : ''}${flag}</li>`;
+    };
+    view().innerHTML = `
+      <div class="wrap page person">
+        <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><a href="#people">${esc(t('navPeople'))}</a><span>·</span><span>${esc(c.name)}</span></div>
+        <header class="p-head">
+          <figure class="p-plate">
+            <img src="${portrait(id)}" alt="${esc(t('portraitAlt')(c.name))}" width="720" height="900">
+            <figcaption>${esc(t('portraitNote'))}</figcaption>
+          </figure>
+          <div class="p-title">
+            <div class="p-camp mono">${esc((t('camps')[pr.camp] || '') + (c.nation ? ' · ' + c.nation : ''))}</div>
+            <h1>${esc(c.name)}</h1>
+            ${c.fullName && c.fullName !== c.name ? `<div class="p-full">${esc(c.fullName)}</div>` : ''}
+            <div class="p-life mono">${lifeYears(pr)}</div>
+            <p class="p-role">${esc(c.role)}</p>
+            <p class="p-summary">${esc(c.summary)}</p>
+            <div class="row p-actions">${first ? sceneBtn(first, t('pPlayFirst')) : ''}<span class="mono p-count">${nScenes ? esc(t('pInFilms')(nScenes, groups.length)) : esc(t('pNotInFilms'))}${me.mentions && me.mentions.chapters ? ' · ' + esc(t('pMentions')(me.mentions.chapters)) : ''}</span></div>
+          </div>
+        </header>
+        <div class="layout">
+          <article class="prose">
+            ${(c.sections || []).map((x, i) => `<h2>${i === 0 ? `<span class="theatre">${esc(t('pLife'))}</span>` : ''}${esc(x.heading)}</h2>${(x.paragraphs || []).map((q) => `<p>${esc(q)}</p>`).join('')}`).join('')}
+            ${(c.war || []).length ? `<h2>${esc(t('pWar'))}</h2><ol class="dates pwar">${c.war.map((w) => `<li><time datetime="${esc(w.date)}">${fmtDate(w.date, L)}</time>${esc(w.text)}${chOf(w.month) ? ` <a class="pw-ch" href="${chapterHref(chOf(w.month))}">${esc(chLabel(w.month))} →</a>` : ''}</li>`).join('')}</ol>` : ''}
+            ${(c.quotes || []).length ? `<h2>${esc(t('pWords'))}</h2><div class="voices">${c.quotes.map((q) => `
+              <figure class="voice"><blockquote>${esc(q.text)}</blockquote>${q.original ? `<p class="orig"><span class="mono">${esc(t('pOriginal'))}:</span> ${esc(q.original)}</p>` : ''}
+              <figcaption>${q.date ? fmtDate(q.date, L) : ''}${q.context ? (q.date ? ' · ' : '') + esc(q.context) : ''}${(q.sourceIds || []).length ? `<br><span>${q.sourceIds.map(srcName).filter(Boolean).map(esc).join('; ')}</span>` : ''}</figcaption></figure>`).join('')}</div>` : ''}
+            ${(c.debates || []).length ? `<h2>${esc(t('pDebates'))}</h2>${c.debates.map((d) => `<section class="why"><h3>${esc(d.question)}</h3>${(d.positions || []).map((q) => `<p>${esc(q)}</p>`).join('')}</section>`).join('')}` : ''}
+            ${(c.historians || []).length ? `<h2>${esc(t('historians'))}</h2><div class="hist">${c.historians.map((h) => `<article><h3>${esc(h.historian)}</h3><span class="work">${esc(h.work || '')}</span><p>${esc(h.point)}</p></article>`).join('')}</div>` : ''}
+            ${(c.legacy || []).length ? `<h2>${esc(t('pLegacy'))}</h2>${c.legacy.map((q) => `<p>${esc(q)}</p>`).join('')}` : ''}
+            ${(c.didYouKnow || []).length ? `<h2>${esc(t('pDyk'))}</h2><ul class="dyk">${c.didYouKnow.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
+            <h2>${esc(t('pSources'))}</h2>
+            <ol class="srcs">${(pr.sources || []).map(srcLi).join('')}</ol>
+            <nav class="pager" aria-label="${esc(t('navPeople'))}">
+              ${prev ? `<a class="prev" href="#p-${esc(prev.id)}"><small>← ${esc(t('prev'))}</small>${esc((prev[L] || prev.en).name)}</a>` : `<a class="prev" href="#people"><small>← ${esc(t('allPeople'))}</small>${esc(t('peopleTitle'))}</a>`}
+              ${next ? `<a class="next" href="#p-${esc(next.id)}"><small>${esc(t('next'))} →</small>${esc((next[L] || next.en).name)}</a>` : `<a class="next" href="#people"><small>${esc(t('allPeople'))} →</small>${esc(t('peopleTitle'))}</a>`}
+            </nav>
+          </article>
+          <aside class="side">
+            <section><h2>${esc(t('pFacts'))}</h2><dl class="facts">
+              <dt>${esc(t('pBorn'))}</dt><dd>${born}</dd>
+              <dt>${esc(t('pDied'))}</dt><dd>${died}${c.deathNote ? `<br><span class="dn">${esc(c.deathNote)}</span>` : ''}</dd>
+              ${(c.facts || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}
+            </dl></section>
+            ${groups.length ? `<section><h2>${esc(t('pFilms'))}</h2><ol class="pfilms">${groups.map((g) => `<li><a href="${chOf(g.ch) ? chapterHref(chOf(g.ch)) : '#people'}" class="pf-ch">${esc(chLabel(g.ch))}</a>${g.scenes.map((a) => `<div class="pf-scene"><span>${esc((a.cap && (a.cap[L] || a.cap.en)) || '')}${a.lines ? ` <i class="mono">· ${esc(t('pSpeaks')(a.lines))}</i>` : ''}</span><button class="pf-play" type="button" data-play="${esc(a.ch)}" data-scene="${a.i}" aria-label="${esc(t('pPlayScene'))}: ${esc(chLabel(a.ch))}"><span class="tri" aria-hidden="true"></span></button></div>`).join('')}</li>`).join('')}</ol></section>` : ''}
+            ${(pr.months || []).length ? `<section><h2>${esc(t('pChapters'))}</h2><ul class="pch">${pr.months.filter(chOf).map((m) => `<li><a href="${chapterHref(chOf(m))}">${esc(chLabel(m))}</a> <span>${esc((chOf(m)[L] || chOf(m).en).title)}</span></li>`).join('')}</ul></section>` : ''}
+          </aside>
+        </div>
+      </div>`;
+  }
+  // a strip of the characters of one chapter (the chapter page's sidebar)
+  function chapterPeople(ix, cid, L) {
+    const list = (ix.people || []).filter((p) => (p.months || []).includes(cid) || (p.films || []).some((a) => a.ch === cid));
+    if (!list.length) return '';
+    return `<section class="pstrip"><h2>${esc(t('peopleInChapter'))}</h2><ul>${list.map((p) => `<li><a href="#p-${esc(p.id)}"><img src="${portrait(p.id, true)}" alt="" width="44" height="55" loading="lazy"><span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul></section>`;
   }
 
   // ------------------------------------------------------------------ TURKEY
@@ -474,6 +689,10 @@
       ['Turkish historians', [
         'The Turkey page collects what could be documented of İlber Ortaylı’s public views on the war; no quotation is given unless its wording was found. For Celal Şengör, the geologist and public intellectual, his research on the North Anatolian Fault is used where the chronicle discusses the 1939–1944 earthquakes; his comments on the war itself could not be documented in this edition.',
       ]],
+      ['The characters', [
+        'The Characters section was added in a later edition, when live web search was available again. Every quotation on a profile was checked against an online copy of the speech, letter, order or document it comes from; sources opened online during that research are marked “checked online”, and standard books cited from the historiography are marked “print”.',
+        'The portraits are engravings made by the chronicle itself from the 3D models used in its films: likenesses built from proportions, hair, moustaches, glasses and hats, not photographs. The lists of film scenes on each profile are generated from the films, so a Play button opens the film at the moment that person appears.',
+      ]],
     ],
     tr: [
       ['Bu kronik nasıl hazırlandı', [
@@ -492,6 +711,10 @@
       ]],
       ['Türk tarihçiler', [
         'Türkiye sayfası, İlber Ortaylı’nın savaş hakkındaki kamuya açık görüşlerinden belgelenebilenleri bir araya getirir; ifadesi bulunamayan hiçbir söz alıntı olarak verilmez. Jeolog ve kamusal aydın Celal Şengör’ün Kuzey Anadolu Fayı üzerine araştırmaları, kroniğin 1939–1944 depremlerini ele aldığı yerlerde kullanılmıştır; savaşın kendisine ilişkin yorumları bu baskıda belgelenemedi.',
+      ]],
+      ['Şahsiyetler', [
+        'Şahsiyetler bölümü, canlı web araması yeniden kullanılabildiğinde, daha sonraki bir baskıda eklendi. Profillerdeki her alıntı, geldiği konuşmanın, mektubun, emrin ya da belgenin çevrimiçi bir kopyasıyla karşılaştırıldı; bu araştırma sırasında çevrimiçi açılan kaynaklar “çevrimiçi doğrulandı”, tarih yazımından gösterilen standart kitaplar ise “basılı” olarak işaretlenmiştir.',
+        'Portreler, kroniğin filmlerinde kullanılan 3B modellerden yine kroniğin kendisinin yaptığı gravürlerdir: oranlardan, saçtan, bıyıktan, gözlükten ve şapkadan kurulmuş benzetmelerdir, fotoğraf değildir. Her profildeki film sahneleri listesi doğrudan filmlerden üretilir; böylece Oynat düğmesi filmi o kişinin göründüğü anda açar.',
       ]],
     ],
   };
@@ -619,7 +842,7 @@
     const b = e.target.closest('[data-play]');
     if (b) {
       e.preventDefault();
-      if (App.openFilm) App.openFilm(b.dataset.play, b);
+      if (App.openFilm) App.openFilm(b.dataset.play, b, b.dataset.scene != null ? +b.dataset.scene : null);
       return;
     }
     const lb = e.target.closest('.lang button');

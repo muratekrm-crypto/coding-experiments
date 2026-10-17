@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Character portraits</title>
+<style>html,body{margin:0;background:#111}#out{display:block}</style></head>
+<body><canvas id="out" width="900" height="1125"></canvas>
+<script src="../assets/film/core.js"></script>
+<script>NF.assetBase = '../';</script>
+<script src="../assets/film/figures.js"></script>
+<script src="../assets/film/bust3d.js"></script>
+<script src="../assets/film/bust3d_style.js"></script>
+<script src="portrait.js"></script>
+<script>
+(async function () {
+  await NF.B3.init('../');
+  const out = document.getElementById('out');
+  // one portrait into #out; returns a JPEG data URL
+  window.portrait = function (o) {
+    const cv = NF.portrait(o);
+    out.width = cv.width;
+    out.height = cv.height;
+    out.getContext('2d').drawImage(cv, 0, 0);
+    return cv.toDataURL('image/jpeg', o.q || 0.86);
+  };
+  // a contact sheet of several portraits side by side (for review)
+  window.sheet = function (list, w) {
+    w = w || 360;
+    const h = Math.round(w * 1.25);
+    out.width = w * list.length;
+    out.height = h;
+    const g = out.getContext('2d');
+    list.forEach((o, i) => g.drawImage(NF.portrait(Object.assign({ size: w * 2 }, o)), i * w, 0, w, h));
+    return true;
+  };
+  window.ready = NF.B3.ready;
+  window.failed = NF.B3.failed;
+})();
+</script></body></html>

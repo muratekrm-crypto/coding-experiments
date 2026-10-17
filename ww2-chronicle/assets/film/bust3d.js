@@ -607,17 +607,16 @@
     rig.eg.computeVertexNormals();
   }
 
-  // who: character id, or a spec object {id, hat, ...} whose fields override the look
+  // who: character id, or a spec object {id, hat, outfit, glasses, glassesCol, acc} whose fields
+  // override the look (stills use this; the films pass hat and outfit)
+  const OVR = ['hat', 'outfit', 'glasses', 'glassesCol', 'shades', 'acc'];
   function rigFor(who) {
     const id = typeof who === 'string' ? who : (who && who.id) || 'anon';
-    const key = typeof who === 'string' ? id : id + '|' + (who.hat || '') + '|' + (who.outfit || '');
+    const key = typeof who === 'string' ? id : id + '|' + OVR.map((k) => (who[k] == null ? '' : JSON.stringify(who[k]))).join('|');
     let rig = R.cache.get(key);
     if (!rig) {
       const look = B3.lookFor ? B3.lookFor(id) : { age: 45 };
-      if (typeof who !== 'string' && who) {
-        if (who.hat) look.hat = who.hat;
-        if (who.outfit) look.outfit = who.outfit;
-      }
+      if (typeof who !== 'string' && who) for (const k of OVR) if (who[k]) look[k] = who[k];
       rig = buildRig(id, look);
       R.cache.set(key, rig);
       if (R.cache.size > 24) {
@@ -682,7 +681,10 @@
     // framing
     const frame = o.frame || 'close';
     const tgt = frame === 'close' ? new THREE.Vector3(0, 7.05, 0.55) : frame === 'medium' ? new THREE.Vector3(0, 6.55, 0.5) : new THREE.Vector3(0, 6.1, 0.4);
-    const dist = frame === 'close' ? 13.6 : frame === 'medium' ? 17.5 : 22;
+    let dist = frame === 'close' ? 13.6 : frame === 'medium' ? 17.5 : 22;
+    // stills may set their own framing
+    if (o.tgtY != null) tgt.y = o.tgtY;
+    if (o.dist != null) dist = o.dist;
     // frame half-height at the target plane is 2.4 dm at aspect 1; extra height goes below
     tgt.y -= 2.4 * ((o.aspect || 1) - 1);
     const cam = R.camera;
