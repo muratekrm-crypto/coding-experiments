@@ -1048,10 +1048,10 @@
     "time": "night",
     "map": {
      "region": [
-      27.9,
-      39.25,
-      31.3,
-      40.85
+      28.8,
+      39.45,
+      30.85,
+      40.42
      ],
      "title": {
       "en": "Western Anatolia, 1921",
@@ -1067,29 +1067,38 @@
       {
        "at": [
         30.52,
-        39.735
+        39.74
        ],
        "en": "Eskişehir",
        "tr": "Eskişehir",
-       "size": 0.9
+       "size": 1.2
       },
       {
        "at": [
         29.51,
-        40.03
+        40.035
        ],
        "en": "İnegöl",
        "tr": "İnegöl",
-       "size": 0.8
+       "size": 1.1
       },
       {
        "at": [
         29.98,
-        39.955
+        39.95
        ],
        "en": "Bozüyük",
        "tr": "Bozüyük",
-       "size": 0.8
+       "size": 1.1
+      },
+      {
+       "at": [
+        29.98,
+        40.14
+       ],
+       "en": "Bilecik",
+       "tr": "Bilecik",
+       "size": 1.1
       },
       {
        "at": [
@@ -1098,7 +1107,7 @@
        ],
        "en": "İNÖNÜ",
        "tr": "İNÖNÜ",
-       "size": 1.25,
+       "size": 1.5,
        "color": "red",
        "t": 2.6
       }
@@ -1176,12 +1185,12 @@
      {
       "t": 0,
       "pos": [
-       0.25,
+       -0.05,
        1.72,
-       2.6
+       2.0
       ],
       "look": [
-       0.15,
+       -0.05,
        1.7,
        0
       ],
@@ -1190,12 +1199,12 @@
      {
       "t": 6.2,
       "pos": [
-       0.32,
+       0.08,
        1.72,
-       2.3
+       1.75
       ],
       "look": [
-       0.2,
+       0.08,
        1.7,
        0
       ],
@@ -1324,96 +1333,26 @@
     "type": "room",
     "style": "telegraph",
     "time": "night",
-    "weather": "clear",
-    "lamps": false
+    "weather": "clear"
    },
-   "props": [
-    {
-     "type": "document",
-     "id": "telegram",
-     "at": [
-      0.05,
-      0.79,
-      -0.3
-     ],
-     "face": 0,
-     "doc": {
-      "font": "hand",
-      "title": "",
-      "body": "",
-      "tint": [
-       226,
-       216,
-       190
-      ],
-      "seed": 21
-     }
-    },
-    {
-     "type": "lamp",
-     "kind": "student",
-     "at": [
-      -0.45,
-      0.79,
-      -0.35
-     ],
-     "power": 2.2,
-     "shadow": true
-    },
-    {
-     "type": "telegraph",
-     "at": [
-      0.42,
-      0.79,
-      -0.38
-     ]
-    }
-   ],
    "actors": [
     {
      "id": "telegraphist",
      "at": [
-      0,
-      -0.75
+      -1.75,
+      0.1
      ],
      "face": 0,
-     "pose": "sit_write",
-     "lookAt": "telegram"
+     "pose": "sit_write"
     }
    ],
    "cam": {
-    "type": "keys",
-    "on": "telegram",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       0.34,
-       1.24,
-       0.24
-      ],
-      "look": [
-       0.08,
-       0.8,
-       -0.33
-      ],
-      "fov": 38
-     },
-     {
-      "t": 7.9,
-      "pos": [
-       0.28,
-       1.15,
-       0.13
-      ],
-      "look": [
-       0.08,
-       0.8,
-       -0.33
-      ],
-      "fov": 38
-     }
-    ]
+    "type": "medium",
+    "on": "telegraphist",
+    "angle": 50,
+    "elev": 6,
+    "move": "push",
+    "amount": 0.15
    },
    "subs": [
     {
