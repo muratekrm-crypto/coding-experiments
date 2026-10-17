@@ -1,0 +1,659 @@
+{
+  "id": "yamamoto",
+  "featured": false,
+  "camp": "axis",
+  "born": "1884-04-04",
+  "died": "1943-04-18",
+  "months": [
+    "prologue",
+    "1940-09",
+    "1941-01",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-04",
+    "1942-06",
+    "1942-08",
+    "1943-02",
+    "1943-04",
+    "1943-05",
+    "1943-06"
+  ],
+  "sources": [
+    {
+      "id": "yamamoto-01",
+      "type": "book",
+      "author": "Hiroyuki Agawa (trans. John Bester)",
+      "title": "The Reluctant Admiral: Yamamoto and the Imperial Navy",
+      "publisher": "Kodansha International",
+      "year": "1979",
+      "url": "",
+      "note": "English translation of Agawa's Japanese biography Yamamoto Isoroku (Shinchōsha); the standard sympathetic life, based on interviews with family, friends and fellow officers.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-02",
+      "type": "book",
+      "author": "Gordon W. Prange, with Donald M. Goldstein and Katherine V. Dillon",
+      "title": "At Dawn We Slept: The Untold Story of Pearl Harbor",
+      "publisher": "McGraw-Hill",
+      "year": "1981",
+      "url": "",
+      "note": "The planning of the attack: Yamamoto's letter to Oikawa of 7 January 1941, the work of Genda, the Naval General Staff's resistance, the ‘Niitaka-yama nobore 1208’ signal; Konoe's account of Yamamoto's warning.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-03",
+      "type": "book",
+      "author": "Gordon W. Prange, with Donald M. Goldstein and Katherine V. Dillon",
+      "title": "Miracle at Midway",
+      "publisher": "McGraw-Hill",
+      "year": "1982",
+      "url": "",
+      "note": "Classic narrative of the battle, drawing on interviews with Japanese and American participants.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-04",
+      "type": "book",
+      "author": "Jonathan Parshall and Anthony Tully",
+      "title": "Shattered Sword: The Untold Story of the Battle of Midway",
+      "publisher": "Potomac Books",
+      "year": "2005",
+      "url": "",
+      "note": "Reconstruction of the battle from Japanese sources; rejects the ‘five fateful minutes’ story and criticises Yamamoto's plan.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-05",
+      "type": "memoir",
+      "author": "Konoe Fumimaro",
+      "title": "Heiwa e no doryoku (Efforts for Peace)",
+      "publisher": "Nihon Denpō Tsūshinsha, Tokyo",
+      "year": "1946",
+      "url": "",
+      "note": "The former Prime Minister's memoir, which records Yamamoto's warning about the first six months to a year of a war with America.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-06",
+      "type": "article",
+      "author": "Jonathan Parshall",
+      "title": "Reflecting on Fuchida, or ‘A Tale of Three Whoppers’",
+      "publisher": "Naval War College Review, vol. 63, no. 2",
+      "year": "2010",
+      "url": "",
+      "note": "Examines the unreliable post-war testimony of Fuchida Mitsuo, including the ‘five minutes’ story of Midway.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-07",
+      "type": "book",
+      "author": "Ian W. Toll",
+      "title": "Pacific Crucible: War at Sea in the Pacific, 1941–1942",
+      "publisher": "W. W. Norton",
+      "year": "2011",
+      "url": "",
+      "note": "Pearl Harbor, the first six months of the Pacific war and Midway.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-08",
+      "type": "book",
+      "author": "Ian W. Toll",
+      "title": "The Conquering Tide: War in the Pacific Islands, 1942–1944",
+      "publisher": "W. W. Norton",
+      "year": "2015",
+      "url": "",
+      "note": "Guadalcanal, Operation I-Go and Operation Vengeance, the interception that killed Yamamoto.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-09",
+      "type": "book",
+      "author": "Sadao Asada",
+      "title": "From Mahan to Pearl Harbor: The Imperial Japanese Navy and the United States",
+      "publisher": "Naval Institute Press",
+      "year": "2006",
+      "url": "",
+      "note": "The Japanese navy's thinking about America, the naval treaties of 1922–1936 and the road to war.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-10",
+      "type": "book",
+      "author": "David C. Evans and Mark R. Peattie",
+      "title": "Kaigun: Strategy, Tactics, and Technology in the Imperial Japanese Navy, 1887–1941",
+      "publisher": "Naval Institute Press",
+      "year": "1997",
+      "url": "",
+      "note": "The navy's doctrine of the ‘decisive battle’, the rise of naval aviation and the planning that led to Pearl Harbor.",
+      "checked": false
+    },
+    {
+      "id": "yamamoto-11",
+      "type": "book",
+      "author": "Donald A. Davis",
+      "title": "Lightning Strike: The Secret Mission to Kill Admiral Yamamoto and Avenge Pearl Harbor",
+      "publisher": "St. Martin's Press",
+      "year": "2005",
+      "url": "",
+      "note": "Operation Vengeance, 18 April 1943, and the long dispute between Thomas Lanphier and Rex Barber.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Isoroku Yamamoto",
+    "fullName": "Yamamoto Isoroku (山本五十六), born Takano Isoroku",
+    "role": "Commander-in-Chief of Japan's Combined Fleet, 1939–1943",
+    "nation": "Japan",
+    "bornPlace": "Nagaoka, Niigata Prefecture, Japan",
+    "diedPlace": "Near Buin, Bougainville (today Papua New Guinea)",
+    "deathNote": "Killed when US fighters, sent after American codebreakers had read his travel plans, shot down his aircraft.",
+    "summary": "Isoroku Yamamoto commanded Japan's Combined Fleet, the navy's main fighting force, from 1939 until his death in 1943. He knew the United States well, opposed Japan's alliance with Nazi Germany and warned that Japan could not win a long war against America — yet he planned the surprise attack on Pearl Harbor that began that war in December 1941. His plan to destroy the American carriers at Midway in June 1942 ended in a decisive Japanese defeat. In April 1943, after American codebreakers had read his travel plans, US fighters shot down his aircraft over Bougainville.",
+    "facts": [
+      [
+        "Rank",
+        "Admiral (1940); marshal admiral, posthumously (1943)"
+      ],
+      [
+        "Command",
+        "Commander-in-Chief, Combined Fleet, 1939–1943"
+      ],
+      [
+        "Earlier posts",
+        "Naval attaché in Washington, 1926–1928; navy vice-minister, 1936–1939"
+      ],
+      [
+        "Education",
+        "Imperial Naval Academy, Etajima (1904); Harvard University (1919–1921)"
+      ],
+      [
+        "Married",
+        "Mihashi Reiko, 1918; four children"
+      ],
+      [
+        "Wounded",
+        "Battle of Tsushima, 1905: lost two fingers of his left hand"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "‘Fifty-six’",
+        "paragraphs": [
+          "Yamamoto Isoroku — in Japanese the family name comes first — was born Takano Isoroku on 4 April 1884 in Nagaoka, a castle town in Niigata Prefecture on the Sea of Japan coast. His father, Takano Sadayoshi, a former samurai of the Nagaoka domain, was fifty-six when the boy was born, and named him accordingly: Isoroku means ‘fifty-six’. Nagaoka had fought on the losing side against the Emperor's forces in the civil war of 1868, and the town had been burned. Its people kept a proud, stubborn sense of honour, and the family was poor.",
+          "In 1901 he entered the Imperial Naval Academy at Etajima, and he graduated in 1904, in time for the war with Russia. On 27 May 1905, as a midshipman on the cruiser Nisshin, he fought in the Battle of Tsushima, in which Admiral Tōgō Heihachirō's fleet destroyed the Russian fleet sent from the Baltic. An explosion on board cost him two fingers of his left hand. In 1916, as was common in Japan, he was adopted by the Yamamoto family, an old samurai family of Nagaoka without a male heir, and took its name. In 1918 he married Mihashi Reiko; they had four children."
+        ]
+      },
+      {
+        "heading": "America and the air",
+        "paragraphs": [
+          "Few Japanese officers knew the United States as well as Yamamoto. From 1919 to 1921 he studied at Harvard University, and he travelled widely; he was struck above all by America's oil industry and its car factories. From 1926 to 1928 he was naval attaché at the Japanese embassy in Washington. He came away convinced that Japan, which had to import most of its oil, steel and machinery, could not win a long war against so great an industrial power. He also took to American card games and played poker and bridge with passion, as he played the Japanese board game shōgi.",
+          "He was one of the first Japanese admirals to understand the coming power of aircraft. In 1924 he became second-in-command of the naval air station at Kasumigaura, the centre of naval flight training; later he commanded the aircraft carrier Akagi and then headed the navy's aviation department. He pushed for carriers and long-range bombers at a time when most admirals still believed that battleships would decide the next war. At the London naval talks of 1930 and 1934 he argued hard for Japan's claims to a larger fleet, but he did not want an arms race that Japan could not afford."
+        ]
+      },
+      {
+        "heading": "Against the alliance with Germany",
+        "paragraphs": [
+          "From December 1936 Yamamoto was navy vice-minister, the second man in the Navy Ministry, serving for most of that time under Admiral Yonai Mitsumasa. In 1938 and 1939 the army and pro-German politicians pressed for a military alliance with Nazi Germany and Fascist Italy. Yonai, Yamamoto and Rear Admiral Inoue Shigeyoshi led the navy's resistance, fearing that such an alliance would drag Japan into a war with Britain and the United States that it could not win. Ultra-nationalists threatened to kill Yamamoto. On 30 August 1939, partly to get him out of danger in Tokyo, he was made commander-in-chief of the Combined Fleet, the navy's main fighting force. Two days later Germany invaded Poland.",
+          "In September 1940 the government of Prince Konoe Fumimaro signed the Tripartite Pact with Germany and Italy, which Yamamoto had opposed to the end. Konoe later recalled that, when he asked the admiral about the navy's chances in a war with America, Yamamoto answered that he could ‘run wild’ for six months or a year but had no confidence at all for the second or third year — and urged Konoe to do everything he could to avoid such a war."
+        ]
+      },
+      {
+        "heading": "Planning Pearl Harbor",
+        "paragraphs": [
+          "Yamamoto's reasoning was grim. If war came, Japan would need the oil and rubber of South-East Asia, and the American Pacific Fleet at Pearl Harbor in Hawaii could strike at the flank of any Japanese advance there. For decades the navy's plans had assumed that it would wait for the American fleet to cross the Pacific and then fight a great decisive battle near Japan. Yamamoto believed that the Americans would not oblige. On 7 January 1941 he set out a different idea in a letter to the navy minister, Oikawa Koshirō: to open any war with a surprise attack by carrier aircraft on the American fleet at Pearl Harbor, crippling it and breaking American morale at the very start.",
+          "Staff officers, among them the aviator Commander Genda Minoru, worked out the details: six aircraft carriers, torpedoes adapted to the shallow waters of the harbour, and a secret approach across the stormy northern Pacific. The Naval General Staff in Tokyo thought the plan far too risky. In the summer of 1941 Japanese troops moved into southern French Indochina, and the United States, Britain and the Netherlands cut off Japan's oil; war came closer. In October Yamamoto reportedly let it be known that he would resign if his plan were rejected, and the staff gave way.",
+          "Yamamoto did not want the war, but he did not refuse to plan it. In January 1941 he had written to the nationalist politician Sasakawa Ryōichi that, to win a war against America, Japan would have to march into Washington and dictate peace in the White House, and he asked whether the politicians who talked so lightly of war were ready for such sacrifices. After Pearl Harbor, American newspapers printed the first part of the letter as a boast and left out the warning.",
+          "On 26 November 1941 the carrier force under Vice Admiral Nagumo Chūichi sailed from Hitokappu Bay in the Kuril Islands. On 2 December Yamamoto's headquarters sent the coded signal ‘Climb Mount Niitaka 1208’: the attack would go ahead on 8 December, Japan time. At dawn on Sunday 7 December, Hawaiian time, about 350 aircraft in two waves struck the American fleet at anchor. Eight battleships were sunk or damaged and about 2,400 Americans were killed. But the American carriers were at sea, and the oil tanks and repair yards were left largely intact. Japan's note breaking off negotiations reached the US government only after the bombs had begun to fall, although Yamamoto had wanted it delivered first. For Americans the raid became the ‘sneak attack’ of a ‘date which will live in infamy’, in President Roosevelt's words."
+        ]
+      },
+      {
+        "heading": "Midway",
+        "paragraphs": [
+          "For half a year the Japanese did run wild. They took Malaya, Singapore, the Philippines, the Dutch East Indies and Burma, and their carriers struck as far as Darwin in Australia and Ceylon in the Indian Ocean. At home Yamamoto was a national hero. But he knew that time was against Japan, and he wanted to destroy the American carriers before American shipyards could replace them. He chose to attack Midway, a small atoll at the western end of the Hawaiian chain, which the Americans would have to defend. The Naval General Staff accepted the plan in early April 1942; the Doolittle Raid of 18 April, when American bombers launched from a carrier struck Tokyo, silenced the last objections.",
+          "The plan was huge and complicated: a diversion to the Aleutian Islands in the far north, an invasion force for Midway, Nagumo's four fleet carriers to destroy the American carriers when they came out, and far behind them a main body of battleships, commanded by Yamamoto himself from the giant new battleship Yamato. But American codebreakers at Pearl Harbor had read enough of the Japanese navy's code to know the target and the approximate date, and Admiral Chester Nimitz placed his three carriers in wait north-east of Midway.",
+          "On 4 June 1942 American dive bombers caught the carriers Akagi, Kaga and Sōryū while they were refuelling and rearming their aircraft, and set all three ablaze within minutes. The fourth, Hiryū, was hit later that day, after its aircraft had crippled the USS Yorktown. Yamamoto, still hundreds of kilometres away, called off the operation early on 5 June. Japan lost four fleet carriers, a heavy cruiser and about 3,000 men, among them many skilled aircraft mechanics and experienced airmen; the Americans lost the Yorktown, a destroyer and about 300 men. The Japanese public was told little of the defeat. The navy never regained the initiative."
+        ]
+      },
+      {
+        "heading": "Guadalcanal and Bougainville",
+        "paragraphs": [
+          "In August 1942 the Americans landed on Guadalcanal in the Solomon Islands. For six months Yamamoto fed warships, aircraft and men into the struggle for the island from his flagship at Truk, the navy's great anchorage in the central Pacific. Japan lost the battle of attrition — in ships, in aircraft and above all in trained pilots — and in February 1943 it withdrew its last troops from the island. In April Yamamoto moved to Rabaul to direct Operation I-Go, an air offensive against Allied bases in the Solomons and New Guinea; its results were far smaller than his airmen claimed.",
+          "To raise morale, he planned a one-day tour of bases near Bougainville on 18 April 1943. The radio message giving his itinerary was intercepted and decoded by American codebreakers. With Admiral Nimitz's approval, sixteen long-range P-38 Lightning fighters flew from Guadalcanal, low over the sea for more than 600 kilometres, and met his two bombers exactly on time over Bougainville. Yamamoto's aircraft was shot down in flames into the jungle near Buin, and he was killed. His chief of staff, Vice Admiral Ugaki Matome, survived the crash of the second bomber in the sea. Which American pilot fired the fatal shots — Thomas Lanphier or Rex Barber — was disputed for decades.",
+          "Tokyo announced his death only on 21 May. On 5 June 1943 he was given a state funeral in Tokyo — the first for a naval commander since that of Admiral Tōgō in 1934 — and he was made a marshal admiral after his death, the navy's highest honour."
+        ]
+      },
+      {
+        "heading": "The man and the legend",
+        "paragraphs": [
+          "Yamamoto was a short, sturdy man, quick-witted, proud and often blunt. He wrote poetry and fine calligraphy, loved games of skill and chance, and inspired great loyalty in his officers. His long relationship with a Tokyo geisha, Kawai Chiyoko, became public only after the war.",
+          "After 1945 his image changed to suit each country. In Japan he became the ‘reluctant admiral’ who had opposed the war and fought it out of duty, the picture drawn by the novelist and navy veteran Agawa Hiroyuki. In the United States he remained the planner of the ‘sneak attack’, but also a respected enemy whose warning — that Japan could win only at the start — had come true. Films turned him into a prophet: in Tora! Tora! Tora! (1970) he says that Japan has only ‘awakened a sleeping giant’, a line that no wartime document shows he ever spoke or wrote."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-30",
+        "month": "prologue",
+        "text": "Becomes commander-in-chief of the Combined Fleet, partly to remove him from the threats of ultra-nationalists in Tokyo."
+      },
+      {
+        "date": "1940-09-27",
+        "month": "1940-09",
+        "text": "Japan signs the Tripartite Pact with Germany and Italy, which Yamamoto had opposed."
+      },
+      {
+        "date": "1941-01-07",
+        "month": "1941-01",
+        "text": "Sends Navy Minister Oikawa his first written outline of a surprise carrier attack on the US fleet at Pearl Harbor."
+      },
+      {
+        "date": "1941-10",
+        "month": "1941-10",
+        "text": "The Naval General Staff accepts his Pearl Harbor plan after he reportedly threatens to resign."
+      },
+      {
+        "date": "1941-11-26",
+        "month": "1941-11",
+        "text": "Nagumo's carrier force sails in secret from Hitokappu Bay in the Kuril Islands."
+      },
+      {
+        "date": "1941-12-02",
+        "month": "1941-12",
+        "text": "His headquarters signals ‘Climb Mount Niitaka 1208’, fixing the attack for 8 December, Japan time."
+      },
+      {
+        "date": "1941-12-07",
+        "month": "1941-12",
+        "text": "Carrier aircraft attack the US Pacific Fleet at Pearl Harbor; about 2,400 Americans are killed."
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "The Doolittle Raid on Tokyo silences the last objections to his plan to attack Midway."
+      },
+      {
+        "date": "1942-06-04",
+        "month": "1942-06",
+        "text": "Four Japanese carriers are sunk at Midway; early on 5 June Yamamoto calls off the operation."
+      },
+      {
+        "date": "1942-08",
+        "month": "1942-08",
+        "text": "After the American landing on Guadalcanal (7 August), he moves the main fleet to Truk to direct the struggle for the Solomons."
+      },
+      {
+        "date": "1943-02",
+        "month": "1943-02",
+        "text": "Japan withdraws its last troops from Guadalcanal after six months of costly fighting."
+      },
+      {
+        "date": "1943-04-07",
+        "month": "1943-04",
+        "text": "Directs Operation I-Go, an air offensive against Allied bases in the Solomons and New Guinea."
+      },
+      {
+        "date": "1943-04-18",
+        "month": "1943-04",
+        "text": "Killed when US P-38 fighters shoot down his aircraft over Bougainville."
+      },
+      {
+        "date": "1943-05-21",
+        "month": "1943-05",
+        "text": "Tokyo announces his death; Admiral Koga Mineichi succeeds him."
+      },
+      {
+        "date": "1943-06-05",
+        "month": "1943-06",
+        "text": "State funeral in Tokyo."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "If I am told to fight regardless of the consequences, I shall run wild for the first six months or a year, but I have utterly no confidence for the second or third year.",
+        "original": "",
+        "date": "1940-09",
+        "context": "His reply when Prime Minister Konoe Fumimaro asked about the navy's prospects in a war with the United States, soon after the signing of the Tripartite Pact, as Konoe recorded it in his post-war memoir (English translation; versions differ in wording).",
+        "sourceIds": [
+          "yamamoto-05",
+          "yamamoto-01",
+          "yamamoto-02"
+        ]
+      },
+      {
+        "text": "The most important thing we have to do first of all in a war with the U.S., I firmly believe, is to fiercely attack and destroy the U.S. main fleet at the outset of the war, so that the morale of the U.S. Navy and her people goes down to such an extent that it cannot be recovered.",
+        "original": "",
+        "date": "1941-01-07",
+        "context": "Letter to the navy minister, Oikawa Koshirō, in which he first set out on paper the idea of the attack on Pearl Harbor (English translation).",
+        "sourceIds": [
+          "yamamoto-02"
+        ]
+      },
+      {
+        "text": "Climb Mount Niitaka 1208.",
+        "original": "ニイタカヤマノボレ一二〇八 (Niitakayama nobore 1208)",
+        "date": "1941-12-02",
+        "context": "Coded signal from Yamamoto's Combined Fleet headquarters to the carrier force at sea: the attack on Pearl Harbor would go ahead on 8 December (12/08), Japan time.",
+        "sourceIds": [
+          "yamamoto-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was the attack on Pearl Harbor a stroke of genius or a strategic blunder?",
+        "positions": [
+          "As an operation it was a brilliant success: the first great carrier strike in history, prepared in secret and carried out with very small losses. Gordon Prange's At Dawn We Slept presents Yamamoto as its daring and imaginative mastermind.",
+          "As strategy, most historians judge it a disaster. The American carriers, oil tanks and repair yards survived; most of the damaged battleships were raised and returned to service; and the surprise attack — made worse by the late delivery of Japan's note — united a divided American public behind a war to the finish, the very outcome Yamamoto had feared.",
+          "Yamamoto's defenders reply that once Japan's leaders had chosen war there was no good option: the navy's traditional plan of waiting for the American fleet would also have failed, and only a crippling first blow offered any hope of a negotiated peace."
+        ]
+      },
+      {
+        "question": "Why did Japan lose at Midway?",
+        "positions": [
+          "The older view, shaped by Japanese participants such as the aviator Fuchida Mitsuo and taken up in Prange's Miracle at Midway, stressed American codebreaking, Japanese bad luck and ‘five fateful minutes’: the Japanese carriers were said to have been about to launch their counter-strike when the American dive bombers arrived.",
+          "Jonathan Parshall and Anthony Tully (Shattered Sword, 2005) showed from Japanese records that the carriers were not about to launch, and traced the defeat to deeper causes: Yamamoto's over-complicated plan, which scattered his forces across the Pacific; false assumptions about what the Americans would do; and weaknesses in Japanese carrier doctrine, scouting and damage control."
+        ]
+      },
+      {
+        "question": "How reluctant was the ‘reluctant admiral’?",
+        "positions": [
+          "Agawa Hiroyuki and other sympathetic writers stress his long opposition to the alliance with Germany and to war with America, his warnings to Konoe, and the courage with which he faced death threats from ultra-nationalists.",
+          "Critics point out that his warnings were private, that once war became likely he used all his prestige — even the threat to resign — to impose the boldest possible opening, and that his plan helped make a war against the United States look winnable to Japan's leaders, at least at the start."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Hiroyuki Agawa",
+        "work": "The Reluctant Admiral: Yamamoto and the Imperial Navy (English translation, 1979)",
+        "point": "A novelist who had served in the navy, Agawa drew on interviews with Yamamoto's family, friends and fellow officers to portray a witty, humane and liberal-minded man who opposed the alliance with Germany and the war with America, and then fought it out of loyalty. His portrait shaped Yamamoto's image in Japan and abroad."
+      },
+      {
+        "historian": "Gordon W. Prange",
+        "work": "At Dawn We Slept (1981) and Miracle at Midway (1982)",
+        "point": "Using hundreds of interviews with Japanese and American participants, Prange presented Yamamoto as the bold, imaginative mastermind of Pearl Harbor, and Midway as an American victory won against the odds with the help of codebreaking and luck. Both books were completed after his death by Donald Goldstein and Katherine Dillon."
+      },
+      {
+        "historian": "Jonathan Parshall and Anthony Tully",
+        "work": "Shattered Sword: The Untold Story of the Battle of Midway (2005)",
+        "point": "Working from Japanese records, they overturned long-accepted stories about Midway, above all the ‘five fateful minutes’, and argued that the defeat grew out of Yamamoto's flawed plan and of the Japanese navy's doctrine, not from bad luck alone."
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "The Conquering Tide (2015)",
+        "point": "Toll describes the operation that killed Yamamoto as a product of codebreaking and long-range air power, and argues that his death deprived the Japanese navy of its most famous and charismatic leader just as it was being forced onto the defensive."
+      }
+    ],
+    "legacy": [
+      "In Japan Yamamoto is remembered with respect and some sympathy: a far-sighted, cosmopolitan officer who warned against war with America and then, out of duty, planned the attack that began it. His home town of Nagaoka has a museum devoted to him, and Japanese films and novels portray him as a tragic and humane figure.",
+      "In the United States he is remembered above all as the architect of Pearl Harbor, and his death in 1943 was celebrated at the time as revenge. Historians in both countries now see a gifted but flawed commander: imaginative, bold and willing to take great risks, but given to plans that were too complicated and too dependent on surprise, and slow to imagine that the enemy might know what was coming.",
+      "Memory and history disagree in two places. The image of the ‘reluctant admiral’ can hide the fact that his own plan shaped how the war began, and that he used all his prestige to push it through. And the most quoted words attributed to him, about a ‘sleeping giant’, come from a film; his real warnings, recorded by Konoe and in his letters, were private, and Japan's leaders did not heed them."
+    ],
+    "didYouKnow": [
+      "His given name, Isoroku, means ‘fifty-six’ — his father's age when he was born.",
+      "‘Mount Niitaka’, in the signal that confirmed the attack on Pearl Harbor, was then the highest mountain in the Japanese Empire. It stands in Taiwan and is known today as Yushan (Jade Mountain).",
+      "The famous line about awakening ‘a sleeping giant’ and filling him with ‘a terrible resolve’ comes from the 1970 film Tora! Tora! Tora!; no letter, diary or other document has been found in which Yamamoto said or wrote it.",
+      "He lost two fingers of his left hand at the Battle of Tsushima in 1905, when he was twenty-one.",
+      "Japan kept his death secret for more than a month: he was killed on 18 April 1943, and it was announced on 21 May."
+    ]
+  },
+  "tr": {
+    "name": "İsoroku Yamamoto",
+    "fullName": "Yamamoto İsoroku (山本五十六), doğum adı Takano İsoroku",
+    "role": "Japon Birleşik Filosu Başkomutanı, 1939–1943",
+    "nation": "Japonya",
+    "bornPlace": "Nagaoka, Niigata ili, Japonya",
+    "diedPlace": "Buin yakınları, Bougainville (bugün Papua Yeni Gine)",
+    "deathNote": "Amerikan şifre çözücüleri yolculuk planını okuduktan sonra gönderilen ABD avcı uçakları uçağını düşürünce hayatını kaybetti.",
+    "summary": "İsoroku Yamamoto, 1939'dan 1943'teki ölümüne kadar Japon donanmasının ana muharebe gücü olan Birleşik Filo'ya komuta etti. ABD'yi iyi tanıyordu; Japonya'nın Nazi Almanyası ile ittifakına karşı çıktı ve Japonya'nın Amerika'ya karşı uzun bir savaşı kazanamayacağı uyarısında bulundu. Yine de bu savaşı Aralık 1941'de başlatan Pearl Harbor baskınını o planladı. Haziran 1942'de Amerikan uçak gemilerini Midway'de yok etme planı, Japonya için kesin bir yenilgiyle sonuçlandı. Nisan 1943'te Amerikan şifre çözücüleri yolculuk planını okuduktan sonra ABD avcı uçakları onun uçağını Bougainville üzerinde düşürdü.",
+    "facts": [
+      [
+        "Rütbe",
+        "Amiral (1940); ölümünden sonra büyük amiral (gensui, 1943)"
+      ],
+      [
+        "Komuta",
+        "Birleşik Filo Başkomutanı, 1939–1943"
+      ],
+      [
+        "Önceki görevleri",
+        "Washington'da deniz ataşesi, 1926–1928; Donanma Bakan Yardımcısı, 1936–1939"
+      ],
+      [
+        "Eğitimi",
+        "Etajima İmparatorluk Deniz Harp Okulu (1904); Harvard Üniversitesi (1919–1921)"
+      ],
+      [
+        "Evlilik",
+        "Mihaşi Reiko, 1918; dört çocuk"
+      ],
+      [
+        "Yaralanması",
+        "Tsuşima Muharebesi, 1905: sol elinin iki parmağını kaybetti"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "“Elli altı”",
+        "paragraphs": [
+          "Yamamoto İsoroku — Japoncada soyadı önce gelir — 4 Nisan 1884'te Japon Denizi kıyısındaki Niigata ilinin bir kale kenti olan Nagaoka'da Takano İsoroku adıyla doğdu. Babası, Nagaoka beyliğinin eski samuraylarından Takano Sadayoşi, oğlu doğduğunda elli altı yaşındaydı ve ona bu yüzden bu adı verdi: İsoroku “elli altı” demektir. Nagaoka, 1868 iç savaşında İmparator'un kuvvetlerine karşı kaybeden tarafta savaşmış, kent yakılmıştı. Halkı gururlu ve inatçı bir onur duygusunu korudu; aile ise yoksuldu.",
+          "1901'de Etajima'daki İmparatorluk Deniz Harp Okulu'na girdi ve Rusya ile savaşa yetişecek biçimde 1904'te mezun oldu. 27 Mayıs 1905'te Nişin kruvazöründe bir deniz harbiyeli olarak, Amiral Togo Heihaçiro'nun filosunun Baltık'tan gönderilen Rus filosunu yok ettiği Tsuşima Muharebesi'nde savaştı. Gemideki bir patlamada sol elinin iki parmağını kaybetti. 1916'da, Japonya'da sık rastlanan bir gelenekle, erkek varisi olmayan eski bir Nagaoka samuray ailesi olan Yamamotolar tarafından evlat edinildi ve onların soyadını aldı. 1918'de Mihaşi Reiko ile evlendi; dört çocukları oldu."
+        ]
+      },
+      {
+        "heading": "Amerika ve hava gücü",
+        "paragraphs": [
+          "ABD'yi Yamamoto kadar iyi tanıyan Japon subayı azdı. 1919'dan 1921'e kadar Harvard Üniversitesi'nde okudu ve ülkeyi baştan başa dolaştı; en çok da Amerika'nın petrol sanayisinden ve otomobil fabrikalarından etkilendi. 1926'dan 1928'e kadar Japonya'nın Washington Büyükelçiliği'nde deniz ataşesi olarak görev yaptı. Petrolünün, çeliğinin ve makinelerinin çoğunu dışarıdan almak zorunda olan Japonya'nın böylesine büyük bir sanayi gücüne karşı uzun bir savaşı kazanamayacağına inanarak döndü. Amerikan kâğıt oyunlarını da sevdi; Japon tahta oyunu şogiyi oynadığı gibi pokeri ve briçi de tutkuyla oynardı.",
+          "Hava gücünün yükselişini kavrayan ilk Japon amirallerinden biriydi. 1924'te deniz pilotlarının eğitim merkezi olan Kasumigaura deniz hava üssünün komutan yardımcılığına getirildi; sonra Akagi uçak gemisinin komutanı, ardından donanmanın havacılık dairesinin başkanı oldu. Amirallerin çoğu bir sonraki savaşı zırhlıların belirleyeceğine inanırken o uçak gemileri ve uzun menzilli bombardıman uçakları için bastırdı. 1930 ve 1934'teki Londra deniz görüşmelerinde Japonya'nın daha büyük bir filo talebini sertçe savundu; ama Japonya'nın kaldıramayacağı bir silahlanma yarışını istemiyordu."
+        ]
+      },
+      {
+        "heading": "Almanya ile ittifaka karşı",
+        "paragraphs": [
+          "Aralık 1936'dan itibaren Yamamoto, Donanma Bakanlığı'nın iki numaralı adamı olan bakan yardımcısıydı ve bu sürenin çoğunda Amiral Yonai Mitsumasa'nın yanında çalıştı. 1938 ve 1939'da ordu ve Almanya yanlısı politikacılar, Nazi Almanyası ve Faşist İtalya ile askerî bir ittifak için bastırıyordu. Yonai, Yamamoto ve Tuğamiral İnoue Şigeyoşi donanmanın direnişine öncülük etti; böyle bir ittifakın Japonya'yı İngiltere ve ABD ile kazanamayacağı bir savaşa sürükleyeceğinden korkuyorlardı. Aşırı milliyetçiler Yamamoto'yu öldürmekle tehdit etti. 30 Ağustos 1939'da, kısmen onu Tokyo'daki tehlikeden uzaklaştırmak için, donanmanın ana muharebe gücü olan Birleşik Filo'nun başkomutanlığına atandı. İki gün sonra Almanya Polonya'yı işgal etti.",
+          "Eylül 1940'ta Prens Konoe Fumimaro hükûmeti, Yamamoto'nun sonuna kadar karşı çıktığı Üçlü Pakt'ı Almanya ve İtalya ile imzaladı. Konoe sonradan, Amerika ile bir savaşta donanmanın şansını sorduğunda amiralin altı ay ya da bir yıl boyunca “at koşturabileceğini”, ama ikinci ya da üçüncü yıl için hiçbir güveni olmadığını söylediğini ve kendisinden böyle bir savaştan kaçınmak için elinden geleni yapmasını istediğini anlattı."
+        ]
+      },
+      {
+        "heading": "Pearl Harbor'ın planlanması",
+        "paragraphs": [
+          "Yamamoto'nun hesabı karanlıktı. Savaş çıkarsa Japonya'nın Güneydoğu Asya'nın petrolüne ve kauçuğuna ihtiyacı olacaktı; Hawaii'deki Pearl Harbor'da demirli Amerikan Pasifik Filosu ise oraya yönelecek her Japon ilerleyişini yandan vurabilirdi. Donanmanın planları onlarca yıldır Amerikan filosunun Pasifik'i geçmesini bekleyip Japonya yakınlarında büyük bir kesin muharebe yapmayı öngörüyordu. Yamamoto Amerikalıların bu beklentiye uymayacağını düşünüyordu. 7 Ocak 1941'de Donanma Bakanı Oikawa Koşiro'ya yazdığı bir mektupta farklı bir fikir ortaya koydu: Olası bir savaşı Pearl Harbor'daki Amerikan filosuna uçak gemilerinden kalkan uçaklarla yapılacak ani bir saldırıyla açmak, filoyu daha en başta felç etmek ve Amerikalıların moralini kırmak.",
+          "Aralarında havacı Binbaşı Genda Minoru'nun da bulunduğu kurmay subaylar ayrıntıları hazırladı: altı uçak gemisi, limanın sığ sularına uyarlanmış torpidolar ve fırtınalı Kuzey Pasifik üzerinden gizli bir yaklaşma. Tokyo'daki Deniz Kuvvetleri Genelkurmayı planı fazlasıyla riskli buluyordu. 1941 yazında Japon birlikleri Fransız Çinhindi'nin güneyine girdi; ABD, İngiltere ve Hollanda da Japonya'ya petrolü kesti ve savaş yaklaştı. Söylendiğine göre Yamamoto ekimde, planı reddedilirse istifa edeceğini hissettirdi; genelkurmay geri adım attı.",
+          "Yamamoto savaşı istemiyordu, ama onu planlamayı da reddetmedi. Ocak 1941'de milliyetçi politikacı Sasakawa Ryoiçi'ye yazdığı mektupta, Amerika'ya karşı bir savaşı kazanmak için Japonya'nın Washington'a yürüyüp barışı Beyaz Saray'da dikte etmesi gerekeceğini yazmış ve savaştan bu kadar hafifçe söz eden politikacıların böyle fedakârlıklara hazır olup olmadığını sormuştu. Pearl Harbor'dan sonra Amerikan gazeteleri mektubun ilk kısmını bir böbürlenme gibi yayımladı, uyarıyı ise atladı.",
+          "26 Kasım 1941'de Koramiral Nagumo Çuiçi komutasındaki uçak gemisi kuvveti Kuril Adaları'ndaki Hitokappu Körfezi'nden denize açıldı. 2 Aralık'ta Yamamoto'nun karargâhı şifreli “Niitaka Dağı'na tırman 1208” işaretini gönderdi: Saldırı Japonya saatiyle 8 Aralık'ta yapılacaktı. Hawaii saatiyle 7 Aralık Pazar günü şafak vakti, iki dalga hâlinde gelen yaklaşık 350 uçak limanda demirli Amerikan filosunu vurdu. Sekiz zırhlı batırıldı ya da hasar gördü, yaklaşık 2.400 Amerikalı öldü. Ama Amerikan uçak gemileri denizdeydi; akaryakıt depoları ve onarım tersaneleri de büyük ölçüde sağlam kaldı. Japonya'nın müzakereleri kestiğini bildiren nota ABD hükûmetine ancak bombalar düşmeye başladıktan sonra ulaştı; oysa Yamamoto notanın önce verilmesini istemişti. Amerikalılar için baskın, Başkan Roosevelt'in sözleriyle “utançla anılacak bir tarih”te yapılmış bir “sinsi saldırı” oldu."
+        ]
+      },
+      {
+        "heading": "Midway",
+        "paragraphs": [
+          "Altı ay boyunca Japonlar gerçekten at koşturdu. Malaya'yı, Singapur'u, Filipinler'i, Hollanda Doğu Hint Adaları'nı ve Burma'yı aldılar; uçak gemileri Avustralya'da Darwin'e ve Hint Okyanusu'nda Seylan'a kadar saldırdı. Yamamoto ülkesinde bir ulusal kahramandı. Ama zamanın Japonya'nın aleyhine işlediğini biliyordu ve Amerikan tersaneleri kayıplarını yerine koymadan Amerikan uçak gemilerini yok etmek istiyordu. Amerikalıların savunmak zorunda kalacağı, Hawaii takımadalarının batı ucundaki küçük Midway mercan adasına saldırmayı seçti. Deniz Kuvvetleri Genelkurmayı planı Nisan 1942'nin başında kabul etti; bir uçak gemisinden kalkan Amerikan bombardıman uçaklarının Tokyo'yu vurduğu 18 Nisan'daki Doolittle Akını da son itirazları susturdu.",
+          "Plan devasa ve karmaşıktı: kuzeyde Aleut Adaları'na bir oyalama harekâtı, Midway için bir çıkarma kuvveti, ortaya çıkacak Amerikan uçak gemilerini yok edecek olan Nagumo'nun dört büyük uçak gemisi ve onların çok gerisinde, Yamamoto'nun yeni ve dev zırhlı Yamato'dan bizzat komuta ettiği zırhlılardan oluşan ana kuvvet. Ama Pearl Harbor'daki Amerikan şifre çözücüleri Japon donanmasının şifresini hedefi ve yaklaşık tarihi bilecek kadar okumuştu; Amiral Chester Nimitz de üç uçak gemisini Midway'in kuzeydoğusunda pusuya yatırdı.",
+          "4 Haziran 1942'de Amerikan pike bombardıman uçakları Akagi, Kaga ve Soryu uçak gemilerini uçaklarına yakıt ve cephane yüklerken yakaladı ve üçünü de birkaç dakika içinde alevler içinde bıraktı. Dördüncüsü Hiryu, uçakları USS Yorktown'ı ağır hasara uğrattıktan sonra, aynı gün daha geç saatlerde vuruldu. Hâlâ yüzlerce kilometre uzakta bulunan Yamamoto 5 Haziran'ın ilk saatlerinde harekâtı durdurdu. Japonya dört büyük uçak gemisini, bir ağır kruvazörü ve aralarında pek çok usta uçak teknisyeni ile deneyimli havacının bulunduğu yaklaşık 3.000 kişiyi kaybetti; Amerikalılar ise Yorktown'ı, bir muhribi ve yaklaşık 300 kişiyi yitirdi. Japon kamuoyuna yenilgi hakkında pek az şey söylendi. Donanma inisiyatifi bir daha hiç ele geçiremedi."
+        ]
+      },
+      {
+        "heading": "Guadalcanal ve Bougainville",
+        "paragraphs": [
+          "Ağustos 1942'de Amerikalılar Solomon Adaları'ndaki Guadalcanal'a çıktı. Yamamoto altı ay boyunca, donanmanın Orta Pasifik'teki büyük demir yeri Truk'taki amiral gemisinden, ada için verilen mücadeleye savaş gemileri, uçaklar ve askerler sürdü. Japonya bu yıpratma savaşını — gemide, uçakta ve hepsinden çok yetişmiş pilotta — kaybetti ve Şubat 1943'te son askerlerini adadan çekti. Nisanda Yamamoto, Solomon Adaları ve Yeni Gine'deki Müttefik üslerine karşı bir hava taarruzu olan I-Go Harekâtı'nı yönetmek için Rabaul'a geçti; harekâtın sonuçları havacılarının iddia ettiğinden çok daha küçüktü.",
+          "Moral yükseltmek için 18 Nisan 1943'te Bougainville yakınlarındaki üsleri bir günde dolaşmayı planladı. Yolculuk programını bildiren telsiz mesajı Amerikan şifre çözücüleri tarafından yakalanıp çözüldü. Amiral Nimitz'in onayıyla on altı uzun menzilli P-38 Lightning avcı uçağı Guadalcanal'dan kalktı, 600 kilometreden fazla yolu denizin üzerinde alçaktan uçarak geçti ve Bougainville üzerinde onun iki bombardıman uçağını tam zamanında karşıladı. Yamamoto'nun uçağı alevler içinde Buin yakınlarındaki ormana düştü ve Yamamoto öldü. Kurmay başkanı Koramiral Ugaki Matome, denize düşen ikinci bombardıman uçağından sağ kurtuldu. Ölümcül atışları hangi Amerikan pilotunun yaptığı — Thomas Lanphier mi, Rex Barber mı — onlarca yıl tartışıldı.",
+          "Tokyo onun ölümünü ancak 21 Mayıs'ta duyurdu. 5 Haziran 1943'te Tokyo'da devlet töreniyle uğurlandı — bu, 1934'teki Amiral Togo töreninden beri bir deniz komutanı için yapılan ilk devlet töreniydi — ve ölümünden sonra donanmanın en yüksek onuru olan büyük amiralliğe yükseltildi."
+        ]
+      },
+      {
+        "heading": "İnsan ve efsane",
+        "paragraphs": [
+          "Yamamoto kısa boylu, yapılı, hazırcevap, gururlu ve çoğu zaman dobra bir adamdı. Şiir yazar, güzel hat çalışırdı; beceri ve şans oyunlarını severdi ve subaylarında büyük bir bağlılık uyandırırdı. Tokyolu bir geyşa olan Kavai Çiyoko ile uzun süren ilişkisi ancak savaştan sonra duyuldu.",
+          "1945'ten sonra imgesi her ülkenin ihtiyacına göre değişti. Japonya'da, romancı ve donanma gazisi Agava Hiroyuki'nin çizdiği tabloya uygun olarak, savaşa karşı çıkan ama görev bilinciyle savaşan “gönülsüz amiral” oldu. ABD'de ise “sinsi saldırının” planlayıcısı olarak kaldı; ama aynı zamanda, Japonya'nın ancak başlangıçta kazanabileceği yolundaki uyarısı doğru çıkmış, saygı duyulan bir düşmandı. Filmler onu bir kâhine dönüştürdü: Tora! Tora! Tora! (1970) filminde Japonya'nın yalnızca “uyuyan bir devi uyandırdığını” söyler; oysa savaş döneminden hiçbir belge onun bu sözü söylediğini ya da yazdığını göstermez."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-30",
+        "month": "prologue",
+        "text": "Kısmen Tokyo'daki aşırı milliyetçilerin tehditlerinden uzaklaştırılmak için Birleşik Filo başkomutanlığına atanır."
+      },
+      {
+        "date": "1940-09-27",
+        "month": "1940-09",
+        "text": "Japonya, Yamamoto'nun karşı çıktığı Üçlü Pakt'ı Almanya ve İtalya ile imzalar."
+      },
+      {
+        "date": "1941-01-07",
+        "month": "1941-01",
+        "text": "Donanma Bakanı Oikawa'ya Pearl Harbor'daki ABD filosuna uçak gemileriyle ani bir saldırının ilk yazılı taslağını gönderir."
+      },
+      {
+        "date": "1941-10",
+        "month": "1941-10",
+        "text": "Söylendiğine göre istifa etmekle tehdit etmesinin ardından Deniz Kuvvetleri Genelkurmayı Pearl Harbor planını kabul eder."
+      },
+      {
+        "date": "1941-11-26",
+        "month": "1941-11",
+        "text": "Nagumo'nun uçak gemisi kuvveti Kuril Adaları'ndaki Hitokappu Körfezi'nden gizlice denize açılır."
+      },
+      {
+        "date": "1941-12-02",
+        "month": "1941-12",
+        "text": "Karargâhı “Niitaka Dağı'na tırman 1208” işaretini göndererek saldırıyı Japonya saatiyle 8 Aralık'a sabitler."
+      },
+      {
+        "date": "1941-12-07",
+        "month": "1941-12",
+        "text": "Uçak gemilerinden kalkan uçaklar Pearl Harbor'daki ABD Pasifik Filosu'na saldırır; yaklaşık 2.400 Amerikalı ölür."
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "Tokyo'ya yapılan Doolittle Akını, Midway'e saldırı planına yönelik son itirazları susturur."
+      },
+      {
+        "date": "1942-06-04",
+        "month": "1942-06",
+        "text": "Midway'de dört Japon uçak gemisi batırılır; Yamamoto 5 Haziran'ın ilk saatlerinde harekâtı durdurur."
+      },
+      {
+        "date": "1942-08",
+        "month": "1942-08",
+        "text": "Amerikalıların Guadalcanal'a çıkmasının (7 Ağustos) ardından Solomon Adaları'ndaki mücadeleyi yönetmek için ana filoyu Truk'a götürür."
+      },
+      {
+        "date": "1943-02",
+        "month": "1943-02",
+        "text": "Altı ay süren ağır çarpışmalardan sonra Japonya son askerlerini Guadalcanal'dan çeker."
+      },
+      {
+        "date": "1943-04-07",
+        "month": "1943-04",
+        "text": "Solomon Adaları ve Yeni Gine'deki Müttefik üslerine karşı bir hava taarruzu olan I-Go Harekâtı'nı yönetir."
+      },
+      {
+        "date": "1943-04-18",
+        "month": "1943-04",
+        "text": "ABD'nin P-38 avcı uçakları uçağını Bougainville üzerinde düşürür; Yamamoto ölür."
+      },
+      {
+        "date": "1943-05-21",
+        "month": "1943-05",
+        "text": "Tokyo onun ölümünü duyurur; yerine Amiral Koga Mineiçi geçer."
+      },
+      {
+        "date": "1943-06-05",
+        "month": "1943-06",
+        "text": "Tokyo'da devlet töreniyle uğurlanır."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Sonuçları ne olursa olsun savaşmam söylenirse, ilk altı ay ya da bir yıl boyunca at koştururum; ama ikinci ya da üçüncü yıl için hiçbir güvenim yok.",
+        "original": "",
+        "date": "1940-09",
+        "context": "Üçlü Pakt'ın imzalanmasından kısa süre sonra Başbakan Konoe Fumimaro'nun, ABD ile bir savaşta donanmanın şansını sorması üzerine verdiği cevap; Konoe bunu savaştan sonra yayımlanan anılarına kaydetti (İngilizce çeviriden aktarılmıştır; çevirilerin ifadeleri farklıdır).",
+        "sourceIds": [
+          "yamamoto-05",
+          "yamamoto-01",
+          "yamamoto-02"
+        ]
+      },
+      {
+        "text": "ABD'ye karşı bir savaşta her şeyden önce yapmamız gereken en önemli şeyin, savaşın daha başında ABD ana filosuna şiddetle saldırıp onu yok etmek olduğuna kesinlikle inanıyorum; öyle ki ABD donanmasının ve halkının morali bir daha toparlanamayacak kadar çöksün.",
+        "original": "",
+        "date": "1941-01-07",
+        "context": "Pearl Harbor saldırısı fikrini ilk kez kâğıda döktüğü, Donanma Bakanı Oikawa Koşiro'ya yazdığı mektup (İngilizce çeviriden aktarılmıştır).",
+        "sourceIds": [
+          "yamamoto-02"
+        ]
+      },
+      {
+        "text": "Niitaka Dağı'na tırman 1208.",
+        "original": "ニイタカヤマノボレ一二〇八 (Niitakayama nobore 1208)",
+        "date": "1941-12-02",
+        "context": "Yamamoto'nun Birleşik Filo karargâhından denizdeki uçak gemisi kuvvetine gönderilen şifreli işaret: Pearl Harbor saldırısı Japonya saatiyle 8 Aralık'ta (12/08) yapılacaktı.",
+        "sourceIds": [
+          "yamamoto-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Pearl Harbor saldırısı bir deha işi miydi, yoksa stratejik bir hata mı?",
+        "positions": [
+          "Bir harekât olarak parlak bir başarıydı: tarihteki ilk büyük uçak gemisi saldırısıydı, gizlilik içinde hazırlanmış ve çok az kayıpla yürütülmüştü. Gordon Prange'in At Dawn We Slept adlı kitabı Yamamoto'yu bu saldırının cüretkâr ve yaratıcı beyni olarak sunar.",
+          "Strateji olarak ise tarihçilerin çoğu onu bir felaket sayar. Amerikan uçak gemileri, akaryakıt depoları ve onarım tersaneleri kurtuldu; hasar gören zırhlıların çoğu yüzdürülüp yeniden hizmete girdi; Japon notasının geç verilmesiyle daha da ağırlaşan baskın ise bölünmüş Amerikan kamuoyunu sonuna kadar sürecek bir savaşın arkasında birleştirdi — Yamamoto'nun tam da korktuğu sonuç buydu.",
+          "Yamamoto'yu savunanlar, Japonya'nın liderleri savaşa karar verdikten sonra iyi bir seçenek kalmadığını söyler: Donanmanın Amerikan filosunu beklemeye dayanan geleneksel planı da başarısız olacaktı; pazarlıkla bir barış için umut verebilecek tek şey felç edici bir ilk darbeydi."
+        ]
+      },
+      {
+        "question": "Japonya Midway'de neden kaybetti?",
+        "positions": [
+          "Havacı Fuçida Mitsuo gibi Japon katılımcıların anlatılarıyla biçimlenen ve Prange'in Miracle at Midway kitabında da benimsenen eski görüş; Amerikan şifre çözücülüğünü, Japonların şanssızlığını ve “kader belirleyen beş dakika”yı öne çıkarıyordu: Amerikan pike bombardıman uçakları geldiğinde Japon uçak gemilerinin karşı saldırıyı başlatmak üzere olduğu söyleniyordu.",
+          "Jonathan Parshall ve Anthony Tully (Shattered Sword, 2005) Japon kayıtlarından uçak gemilerinin kalkışa hazır olmadığını gösterdi ve yenilgiyi daha derin nedenlere bağladı: kuvvetlerini Pasifik'e dağıtan, aşırı karmaşık Yamamoto planına; Amerikalıların ne yapacağına dair yanlış varsayımlara; Japon uçak gemisi doktrinindeki, keşifteki ve hasar kontrolündeki zaaflara."
+        ]
+      },
+      {
+        "question": "“Gönülsüz amiral” ne kadar gönülsüzdü?",
+        "positions": [
+          "Agava Hiroyuki ve ona yakın yazarlar, onun Almanya ile ittifaka ve Amerika ile savaşa karşı uzun süren muhalefetini, Konoe'ye yaptığı uyarıları ve aşırı milliyetçilerin ölüm tehditlerine karşı gösterdiği cesareti vurgular.",
+          "Eleştirmenler ise uyarılarının özel konuşmalarda kaldığını, savaş ihtimali belirdiğinde bütün itibarını — istifa tehdidi dahil — mümkün olan en cüretkâr açılış planını kabul ettirmek için kullandığını ve planının, hiç değilse başlangıç için, ABD'ye karşı bir savaşı Japon liderlere kazanılabilir gösterdiğini hatırlatır."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Hiroyuki Agawa",
+        "work": "The Reluctant Admiral: Yamamoto and the Imperial Navy (İngilizce çevirisi, 1979)",
+        "point": "Donanmada görev yapmış bir romancı olan Agava, Yamamoto'nun ailesi, dostları ve silah arkadaşlarıyla yaptığı söyleşilere dayanarak onu Almanya ile ittifaka ve Amerika ile savaşa karşı çıkan, sonra da bu savaşı sadakat duygusuyla yürüten, esprili, insancıl ve özgür düşünceli bir adam olarak resmeder. Bu portre Yamamoto'nun Japonya'daki ve dünyadaki imgesini biçimlendirdi."
+      },
+      {
+        "historian": "Gordon W. Prange",
+        "work": "At Dawn We Slept (1981) ve Miracle at Midway (1982)",
+        "point": "Japon ve Amerikalı katılımcılarla yaptığı yüzlerce söyleşiye dayanan Prange, Yamamoto'yu Pearl Harbor'ın cüretkâr ve yaratıcı beyni, Midway'i ise şifre çözücülüğün ve şansın yardımıyla her şeye rağmen kazanılmış bir Amerikan zaferi olarak sundu. Her iki kitabı da onun ölümünden sonra Donald Goldstein ve Katherine Dillon tamamladı."
+      },
+      {
+        "historian": "Jonathan Parshall and Anthony Tully",
+        "work": "Shattered Sword: The Untold Story of the Battle of Midway (2005)",
+        "point": "Japon kayıtlarından yola çıkarak Midway hakkında uzun süre kabul görmüş anlatıları, özellikle “kader belirleyen beş dakika” hikâyesini çürüttüler; yenilginin yalnızca şanssızlıktan değil, Yamamoto'nun kusurlu planından ve Japon donanmasının doktrininden kaynaklandığını savundular."
+      },
+      {
+        "historian": "Ian W. Toll",
+        "work": "The Conquering Tide (2015)",
+        "point": "Toll, Yamamoto'yu öldüren harekâtı şifre çözücülüğün ve uzun menzilli hava gücünün bir ürünü olarak anlatır; onun ölümünün, Japon donanmasını tam savunmaya itildiği bir anda en ünlü ve karizmatik liderinden yoksun bıraktığını savunur."
+      }
+    ],
+    "legacy": [
+      "Japonya'da Yamamoto saygıyla ve biraz da yakınlıkla anılır: Amerika ile savaşa karşı uyarıda bulunan, sonra görev bilinciyle o savaşı başlatan saldırıyı planlayan, ileri görüşlü ve dünyayı tanıyan bir subay. Doğduğu kent Nagaoka'da ona ayrılmış bir müze vardır; Japon filmleri ve romanları onu trajik ve insancıl bir figür olarak canlandırır.",
+      "ABD'de ise her şeyden önce Pearl Harbor'ın mimarı olarak hatırlanır; 1943'teki ölümü o dönemde bir intikam olarak kutlanmıştı. İki ülkenin tarihçileri bugün onu yetenekli ama kusurlu bir komutan olarak görüyor: yaratıcı, cesur ve büyük riskler almaya hazır; ama fazla karmaşık ve fazlasıyla baskına dayanan planlara yatkın, düşmanın neler olacağını bilebileceğini düşünmekte de yavaş.",
+      "Hafıza ile tarih iki noktada ayrılır. “Gönülsüz amiral” imgesi, savaşın nasıl başlayacağını onun kendi planının belirlediğini ve bu planı kabul ettirmek için bütün itibarını kullandığını gölgeleyebilir. Ona atfedilen en ünlü söz, yani “uyuyan dev” sözü ise bir filmden gelir; Konoe'nin ve kendi mektuplarının kaydettiği gerçek uyarıları özel konuşmalarda kaldı ve Japonya'nın liderleri bunlara kulak asmadı."
+    ],
+    "didYouKnow": [
+      "Adı olan İsoroku “elli altı” demektir: Babası o doğduğunda elli altı yaşındaydı.",
+      "Pearl Harbor saldırısını onaylayan işaretteki “Niitaka Dağı”, o dönemde Japon İmparatorluğu'nun en yüksek dağıydı. Tayvan'daki bu dağ bugün Yuşan (Yeşim Dağı) adıyla bilinir.",
+      "Bir “uyuyan devi” uyandırıp onu “korkunç bir kararlılıkla” doldurmaya dair ünlü söz 1970 yapımı Tora! Tora! Tora! filminden gelir; Yamamoto'nun bunu söylediğini ya da yazdığını gösteren hiçbir mektup, günlük ya da başka belge bulunamamıştır.",
+      "Sol elinin iki parmağını 1905'teki Tsuşima Muharebesi'nde, yirmi bir yaşındayken kaybetti.",
+      "Japonya onun ölümünü bir aydan uzun süre gizli tuttu: 18 Nisan 1943'te öldü, ölümü 21 Mayıs'ta duyuruldu."
+    ]
+  }
+}
