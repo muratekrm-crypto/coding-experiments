@@ -1,0 +1,106 @@
+{
+ "checked": "The featured profiles of Hitler, Churchill and Roosevelt: dates and places of birth and death, offices, the facts lists, the war timelines and the main numbers (deaths, casualties, votes, aid). Three documented Hitler quotations (the Gemlich letter, Liebmann's notes of 3 February 1933, the Nero Decree) were added after their wording was confirmed on GHDI and other archive pages; the existing quotations were left as they were.",
+ "corrections": [
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "en.sections[10].paragraphs[3]",
+   "before": "some 3 million died in German hands",
+   "after": "about 3.3 million died in German hands",
+   "reason": "The US Holocaust Memorial Museum gives about 3.3 million deaths among the 5.7 million Soviet soldiers held by Germany; 'some 3 million' understated the standard figure.",
+   "reason_tr": "ABD Holokost Anma Müzesi, Almanya'nın elindeki 5,7 milyon Sovyet askerinden yaklaşık 3,3 milyonunun öldüğünü belirtir; “3 milyon kadar” ifadesi bu yerleşik rakamın altında kalıyordu."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "tr.sections[10].paragraphs[3]",
+   "before": "3 milyon kadarı Alman elinde öldü",
+   "after": "3,3 milyon kadarı Alman elinde öldü",
+   "reason": "The US Holocaust Memorial Museum gives about 3.3 million deaths among the 5.7 million Soviet soldiers held by Germany; 'some 3 million' understated the standard figure.",
+   "reason_tr": "ABD Holokost Anma Müzesi, Almanya'nın elindeki 5,7 milyon Sovyet askerinden yaklaşık 3,3 milyonunun öldüğünü belirtir; “3 milyon kadar” ifadesi bu yerleşik rakamın altında kalıyordu."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "en.quotes[0].text",
+   "before": "",
+   "after": "Its final aim, however, must be the uncompromising removal of the Jews altogether.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "tr.quotes[0].text",
+   "before": "",
+   "after": "Ancak nihai hedefi, şaşmaz biçimde, Yahudilerin topyekûn uzaklaştırılması olmalıdır.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "en.quotes[1].text",
+   "before": "",
+   "after": "…perhaps—and probably better—the conquest of new living space in the east and its ruthless Germanization.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "tr.quotes[1].text",
+   "before": "",
+   "after": "…belki de – ve muhtemelen daha iyisi – Doğu'da yeni hayat sahasının fethedilmesi ve buranın acımasızca Almanlaştırılması.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "en.quotes[6].text",
+   "before": "",
+   "after": "All military traffic, communications, industrial and supply installations as well as objects within Reich territory that might be used by the enemy in the continuation of his fight, either now or later, are to be destroyed.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "tr.quotes[6].text",
+   "before": "",
+   "after": "Reich topraklarında, düşmanın savaşını sürdürmek için hemen ya da yakın bir gelecekte herhangi bir biçimde kullanabileceği bütün askerî ulaşım, haberleşme, sanayi ve ikmal tesisleri ile maddi değerler yok edilecektir.",
+   "reason": "Added a documented quotation, confirmed on German History in Documents and Images (GHDI), to bring the profile up to the eight quotations the brief requires.",
+   "reason_tr": "Profilin, rehberin istediği sekiz alıntıya ulaşması için German History in Documents and Images (GHDI) sitesinde doğrulanmış, belgeye dayalı bir alıntı eklendi."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "en.sections",
+   "before": "he wrote a letter to a former soldier, Adolf Gemlich,",
+   "after": "he wrote a letter to Adolf Gemlich, who had attended one of the army's political instruction courses,",
+   "reason": "Gemlich had attended one of the army's political instruction courses (German History in Documents and Images); he is not known to have left the army by then.",
+   "reason_tr": "Gemlich, ordunun siyasi eğitim kurslarından birine katılmıştı (German History in Documents and Images); o tarihte ordudan ayrıldığı bilinmiyor."
+  },
+  {
+   "chapter": "p-hitler",
+   "file": "data/people/hitler.json",
+   "field": "tr.sections",
+   "before": "Mayr'ın isteği üzerine eski bir asker olan Adolf Gemlich'e bir mektup yazdı;",
+   "after": "Mayr'ın isteği üzerine ordunun siyasi eğitim kurslarından birine katılmış olan Adolf Gemlich'e bir mektup yazdı;",
+   "reason": "Gemlich had attended one of the army's political instruction courses (German History in Documents and Images); he is not known to have left the army by then.",
+   "reason_tr": "Gemlich, ordunun siyasi eğitim kurslarından birine katılmıştı (German History in Documents and Images); o tarihte ordudan ayrıldığı bilinmiyor."
+  }
+ ],
+ "notes": [
+  "Hitler: Halder's diary note of 30 March 1941 ('Kampf zweier Weltanschauungen… Vernichtungskampf') was not added. In three searches its wording turned up only on blogs and Wikipedia, not on a reliable page. Its substance stays in the narrative as a paraphrase without quotation marks. The USHMM timeline confirms the audience of about 250 senior officers.",
+  "Hitler: no Mein Kampf passage on 'living space' was added. GHDI offers only an abstract of volume 2, and no reliable page quoting the passage on Russia and its border states turned up in English or German.",
+  "Hitler, Gemlich letter: published English translations differ in wording; the profile uses GHDI's. The narrative calls Gemlich 'a former soldier', while GHDI describes him as a participant in one of the army's courses, so he may still have been serving. Left unchanged.",
+  "Hitler, Liebmann's notes: they are notes, not a transcript. The Bavarian State Library's edition says that a second record of the evening, by Hammerstein's adjutant Horst von Mellenthin, agrees on the main points but speaks of 'colonies' where Liebmann has 'ruthless Germanization'; Andreas Wirsching (IfZ, 2001) points to the Mellenthin record's line that only the soil, not the people, could be Germanized.",
+  "Hitler, Nero Decree: the profile uses GHDI's English translation, which differs from the older standard one ('All military transport and communication facilities…'). A Stuttgarter Zeitung article quotes the German as 'zur Fortsetzung seines Kampfes'; GHDI and bpb read 'für die Fortsetzung', which the profile follows.",
+  "Churchill: the death toll of the Hamburg raids of July 1943 is given as 34,000 to 46,000. The Imperial War Museum, the National WWII Museum and Britannica give about 40,000 to 45,000. Left unchanged because the range contains these figures, but its lower bound was not confirmed on a reliable page.",
+  "Roosevelt: the date of his third nomination (18 July 1940) matches the National Archives' FDR Library blog; some accounts give 17 July. Left unchanged.",
+  "Confirmed online and left unchanged: Turkey's Lend-Lease findings of 23 March and 7 November 1941 and the announcement of 3 December (FRUS 1941, vol. III; American Presidency Project); the Guillain-Barré study's 51 against 39 per cent (Scientific American); Schwerin von Krosigk's 'iron curtain' broadcast of 2 May 1945 and Churchill's six earlier uses of the phrase (Hillsdale Churchill Project); about 10,000 Mahdist dead and 48 Anglo-Egyptian dead at Omdurman (National Army Museum, Britannica).",
+  "The other dates and numbers in the three profiles (election results and electoral votes, the Enabling Act and 1942 censure votes, Mers-el-Kébir, the Lend-Lease total, the Bengal famine range, the Kristallnacht figures and the rest) agree with standard references but were not each searched online, to save the shared search budget."
+ ]
+}

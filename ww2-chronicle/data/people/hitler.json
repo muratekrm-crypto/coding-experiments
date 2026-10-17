@@ -447,6 +447,83 @@
       "url": "",
       "note": "Examination in 2017 of the teeth fragments kept in Moscow.",
       "checked": false
+    },
+    {
+      "id": "hitler-36",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "Hitler's First Written Statement on Antisemitism: Reply to Adolf Gemlich (September 16, 1919)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1919",
+      "url": "https://germanhistorydocs.org/en/weimar-germany-1918-1933/hitler-s-first-major-statement-on-anti-semitism-reply-to-adolf-gemlich-september-16-1919",
+      "note": "English translation of the letter. The sentence 'Its final aim, however, must be the uncompromising removal of the Jews altogether' and the phrase 'antisemitism based on reason' were confirmed in search extracts of this page.",
+      "checked": true
+    },
+    {
+      "id": "hitler-37",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "Hitlers erste antisemitische Äußerungen in seinem Brief an Adolf Gemlich (16. September 1919)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1919",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/hitlers-erste-antisemitische-aeusserungen-in-seinem-brief-an-adolf-gemlich-16-september-1919",
+      "note": "German text of the letter; the closing words 'die Entfernung der Juden überhaupt' were confirmed in a search extract of this page.",
+      "checked": true
+    },
+    {
+      "id": "hitler-38",
+      "type": "document",
+      "author": "Curt Liebmann (notes)",
+      "title": "Hitler's Comments at a Dinner with the Chiefs of the Army and the Navy (February 3, 1933)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1933",
+      "url": "https://germanhistorydocs.org/en/nazi-germany-1933-1945/hitlers-comments-at-a-dinner-with-the-chiefs-of-the-army-and-the-navy-february-3-1933",
+      "note": "English translation of General Liebmann's notes, with the setting at General von Hammerstein-Equord's home. The passage 'perhaps—and probably better—the conquest of new living space in the east and its ruthless Germanization' was confirmed in a search extract of this page.",
+      "checked": true
+    },
+    {
+      "id": "hitler-39",
+      "type": "document",
+      "author": "Curt Liebmann (notes)",
+      "title": "Rede Adolf Hitlers vor den Spitzen der Reichswehr, 3. Februar 1933 (Volltext)",
+      "publisher": "100(0) Schlüsseldokumente zur deutschen Geschichte im 20. Jahrhundert, Bayerische Staatsbibliothek",
+      "year": "1933",
+      "url": "https://www.1000dokumente.de/Dokumente/Volltext:Rede_Adolf_Hitlers_vor_den_Spitzen_der_Reichswehr",
+      "note": "German text of Liebmann's notes, with an introduction on the surviving records of the speech. The sentence 'vielleicht – und wohl besser – Eroberung neuen Lebensraums im Osten u. dessen rücksichtslose Germanisierung' was confirmed in a search extract; the notes were first published by Thilo Vogelsang in the Vierteljahrshefte für Zeitgeschichte in 1954.",
+      "checked": true
+    },
+    {
+      "id": "hitler-40",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "Hitler's 'Scorched Earth' Decree (Nero Decree) (March 19, 1945) and Albert Speer's Response (March 29, 1945)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1945",
+      "url": "https://germanhistorydocs.org/en/nazi-germany-1933-1945/hitlers-scorched-earth-decree-nero-decree-march-19-1945-and-albert-speers-response-march-29-1945",
+      "note": "English translation of the order and of Speer's letter; the wording of the first point was confirmed in a search extract of this page.",
+      "checked": true
+    },
+    {
+      "id": "hitler-41",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "Hitlers „Verbrannte Erde“ Befehl (Nero-Befehl) (19. März 1945) und Albert Speers Antwort (29. März 1945)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1945",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/hitlers-verbrannte-erde-befehl-nero-befehl-19-maerz-1945-und-albert-speers-antwort-29-maerz-1945",
+      "note": "German text of the order 'Zerstörungsmaßnahmen im Reichsgebiet'. The wording of the first point was confirmed in search extracts of this page and of the bpb page 'Endphase und Kriegsende'.",
+      "checked": true
+    },
+    {
+      "id": "hitler-42",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Labor Deployment of Soviet Prisoners of War",
+      "publisher": "USHMM",
+      "year": "",
+      "url": "https://perspectives.ushmm.org/item/labor-deployment-of-soviet-prisoners-of-war",
+      "note": "Gives roughly 3.3 million deaths among the 5.7 million Soviet soldiers held by German forces; confirmed in a search extract of this page.",
+      "checked": true
     }
   ],
   "en": {
@@ -522,7 +599,7 @@
         "heading": "1919: from soldier to agitator",
         "paragraphs": [
           "Back in Munich, Hitler stayed in the army, which gave him food, pay and a roof. Bavaria was in turmoil: a revolution in November 1918 was followed in April 1919 by a Soviet Republic, which army and Freikorps troops crushed in early May at the cost of hundreds of lives. Hitler stayed with his unit throughout and was even elected one of its representatives under the revolutionary government; for Weber, his political path was still open in the spring of 1919.",
-          "Then the army's propaganda section under Captain Karl Mayr trained him to lecture the troops against Bolshevism, and in August 1919 Hitler discovered that he could hold an audience. On 16 September 1919, at Mayr's request, he wrote a letter to a former soldier, Adolf Gemlich, which is the earliest written record of his antisemitism. He rejected pogroms driven by emotion and called for an 'antisemitism of reason' that would take away the rights of Jews by law; its final aim, he wrote, must be the removal of the Jews altogether.",
+          "Then the army's propaganda section under Captain Karl Mayr trained him to lecture the troops against Bolshevism, and in August 1919 Hitler discovered that he could hold an audience. On 16 September 1919, at Mayr's request, he wrote a letter to Adolf Gemlich, who had attended one of the army's political instruction courses, which is the earliest written record of his antisemitism. He rejected pogroms driven by emotion and called for an 'antisemitism of reason' that would take away the rights of Jews by law; its final aim, he wrote, must be the removal of the Jews altogether.",
           "Mayr also sent him to observe small political groups. On 12 September 1919 Hitler attended a meeting of the tiny German Workers' Party (DAP) and soon joined it, quickly becoming its star speaker. On 24 February 1920, before some 2,000 people in Munich's Hofbräuhaus beer hall, he presented its 25-point programme: a Greater Germany uniting all Germans, the cancellation of the Treaty of Versailles, land and colonies, and no citizenship for Jews. The party took the name National Socialist German Workers' Party (NSDAP); its opponents called its members 'Nazis'.",
           "In July 1921, after threatening to resign, Hitler became party chairman with almost unlimited powers. Around him grew the Sturmabteilung (SA), uniformed 'storm troopers' who guarded meetings and beat up opponents; the army captain Ernst Röhm helped to arm them. The swastika flag, mass rallies and the cult of the 'Führer' became the movement's trademarks."
         ]
@@ -584,7 +661,7 @@
           "Even before Britain was beaten, Hitler turned east. On 31 July 1940 he told his commanders that the Soviet Union must be destroyed in the spring of 1941: once Russia was gone, Britain's last hope on the continent would vanish. Strategy and ideology pointed the same way, for to Hitler the Soviet Union was the home of 'Jewish Bolshevism' and the 'living space' promised in Mein Kampf. On 18 December 1940 he signed Directive No. 21, 'Case Barbarossa'.",
           "In the spring of 1941 he first had to rescue Mussolini, whose invasion of Greece had failed. When officers in Belgrade overthrew Yugoslavia's pro-Axis government, Hitler ordered the country crushed; on 6 April German bombers struck Belgrade, and within weeks Yugoslavia and Greece were conquered. On 18 June 1941, four days before the attack on the Soviet Union, Germany and Turkey signed a treaty of friendship and non-aggression in Ankara, securing Hitler's southern flank while Turkey stayed neutral.",
           "Hitler planned the war against the USSR as a war of annihilation. On 30 March 1941 he told about 250 senior officers that it would be a struggle between two worldviews, a war of extermination in which the usual rules would not apply. On Hitler's instructions the military leadership then issued orders that freed soldiers from prosecution for crimes against Soviet civilians and, on 6 June, the 'Commissar Order', which required captured Red Army political officers to be shot. Economic planners led by the state secretary Herbert Backe calculated that millions of Soviet citizens would starve if the German armies fed themselves from the occupied land: the so-called Hunger Plan. Hitler himself decided that Leningrad and Moscow should be razed rather than fed.",
-          "On 22 June 1941 more than three million German soldiers, joined by Romanian and Finnish troops, invaded the Soviet Union and won huge battles of encirclement. In August Hitler overruled his generals and turned strong forces south to take Ukraine; at Kiev alone Germany claimed some 665,000 prisoners. Of about 5.7 million Red Army soldiers captured during the war, some 3 million died in German hands, most from deliberate starvation, cold and disease. In the siege of Leningrad some 800,000 civilians or more died, most of them of hunger.",
+          "On 22 June 1941 more than three million German soldiers, joined by Romanian and Finnish troops, invaded the Soviet Union and won huge battles of encirclement. In August Hitler overruled his generals and turned strong forces south to take Ukraine; at Kiev alone Germany claimed some 665,000 prisoners. Of about 5.7 million Red Army soldiers captured during the war, about 3.3 million died in German hands, most from deliberate starvation, cold and disease. In the siege of Leningrad some 800,000 civilians or more died, most of them of hunger.",
           "In early December the attack on Moscow stalled in snow and bitter cold, and on 5 December the Red Army counter-attacked. Hitler forbade any retreat, dismissed the army's commander-in-chief, Field Marshal Walther von Brauchitsch, and on 19 December took command of the army himself. His order to stand fast may have prevented a rout, but it convinced him that his will counted for more than his generals' judgement."
         ]
       },
@@ -823,6 +900,26 @@
     ],
     "quotes": [
       {
+        "text": "Its final aim, however, must be the uncompromising removal of the Jews altogether.",
+        "original": "Sein letztes Ziel aber muß unverrückbar die Entfernung der Juden überhaupt sein.",
+        "date": "1919-09-16",
+        "context": "From his letter to Adolf Gemlich, who had attended one of the army's political instruction courses, written at the request of his superior, Captain Karl Mayr: the earliest surviving written statement of Hitler's antisemitism. He rejected pogroms driven by emotion and called instead for an antisemitism 'based on reason' that would strip Jews of their rights by law; this sentence states its final aim. What he meant by 'removal' in 1919 is debated, and many historians read it as expulsion, not yet murder. But the letter shows that from the start his aim was more than discrimination: the Jews were to disappear from German life altogether (GHDI translation).",
+        "sourceIds": [
+          "hitler-36",
+          "hitler-37"
+        ]
+      },
+      {
+        "text": "…perhaps—and probably better—the conquest of new living space in the east and its ruthless Germanization.",
+        "original": "…vielleicht – und wohl besser – Eroberung neuen Lebensraums im Osten u. dessen rücksichtslose Germanisierung.",
+        "date": "1933-02-03",
+        "context": "From the notes taken by General Curt Liebmann of Hitler's address to the army and navy commanders at a dinner in the home of the army chief, General Kurt von Hammerstein-Equord, four days after Hitler became Chancellor. On the question of how political power should be used once it had been won, Hitler named two possibilities: fighting for new export possibilities or, 'probably better', conquest in the East. No text of the speech exists and the notes are one listener's summary, but they show that the conquest of 'living space' demanded in Mein Kampf was also his programme as head of government (GHDI translation).",
+        "sourceIds": [
+          "hitler-38",
+          "hitler-39"
+        ]
+      },
+      {
         "text": "If the international Jewish financiers in and outside Europe should succeed in plunging the nations once more into a world war, then the result will not be the Bolshevization of the earth, and thus the victory of Jewry, but the annihilation of the Jewish race in Europe!",
         "original": "Wenn es dem internationalen Finanzjudentum in- und außerhalb Europas gelingen sollte, die Völker noch einmal in einen Weltkrieg zu stürzen, dann wird das Ergebnis nicht die Bolschewisierung der Erde und damit der Sieg des Judentums sein, sondern die Vernichtung der jüdischen Rasse in Europa!",
         "date": "1939-01-30",
@@ -861,6 +958,16 @@
         "sourceIds": [
           "hitler-08",
           "hitler-09"
+        ]
+      },
+      {
+        "text": "All military traffic, communications, industrial and supply installations as well as objects within Reich territory that might be used by the enemy in the continuation of his fight, either now or later, are to be destroyed.",
+        "original": "Alle militärischen Verkehrs-, Nachrichten-, Industrie- und Versorgungsanlagen sowie Sachwerte innerhalb des Reichsgebietes, die sich der Feind für die Fortsetzung seines Kampfes irgendwie sofort oder in absehbarer Zeit nutzbar machen kann, sind zu zerstören.",
+        "date": "1945-03-19",
+        "context": "First point of Hitler's order on destruction measures in the Reich (Zerstörungsmaßnahmen im Reichsgebiet), known as the 'Nero Decree'. He presented it as a way to weaken the enemy's fighting power and slow his advance. Carried out in full, it would have destroyed much of what Germans needed to survive after the war. Albert Speer, the armaments minister, protested in a letter of 29 March, and much of the order was never carried out (GHDI translation).",
+        "sourceIds": [
+          "hitler-40",
+          "hitler-41"
         ]
       },
       {
@@ -1058,7 +1165,7 @@
         "heading": "1919: askerlikten kışkırtıcılığa",
         "paragraphs": [
           "Münih'e dönen Hitler, ona yiyecek, maaş ve barınak sağlayan orduda kaldı. Bavyera çalkantı içindeydi: Kasım 1918'deki devrimi Nisan 1919'da bir Sovyet Cumhuriyeti izledi; bu cumhuriyet mayıs başında ordu ve Freikorps (gönüllü birlikler) tarafından yüzlerce kişinin canına mal olarak bastırıldı. Hitler bu süre boyunca birliğinde kaldı, hatta devrimci hükûmet döneminde birliğinin temsilcilerinden biri seçildi; Weber'e göre bu, 1919 baharında Hitler'in siyasi yolunun henüz belli olmadığını gösteriyor.",
-          "Ardından ordunun Yüzbaşı Karl Mayr yönetimindeki propaganda şubesi onu askerlere Bolşevizm karşıtı dersler vermek üzere yetiştirdi; Hitler Ağustos 1919'da bir dinleyici kitlesini etkisi altına alabildiğini keşfetti. 16 Eylül 1919'da Mayr'ın isteği üzerine eski bir asker olan Adolf Gemlich'e bir mektup yazdı; bu mektup, onun antisemitizminin bilinen en eski yazılı kaydıdır. Mektupta duygulara dayalı pogromları reddediyor, Yahudilerin haklarını yasayla ellerinden alacak “akla dayalı bir antisemitizm” istiyordu; yazdığına göre bunun nihai hedefi Yahudilerin topyekûn uzaklaştırılması olmalıydı.",
+          "Ardından ordunun Yüzbaşı Karl Mayr yönetimindeki propaganda şubesi onu askerlere Bolşevizm karşıtı dersler vermek üzere yetiştirdi; Hitler Ağustos 1919'da bir dinleyici kitlesini etkisi altına alabildiğini keşfetti. 16 Eylül 1919'da Mayr'ın isteği üzerine ordunun siyasi eğitim kurslarından birine katılmış olan Adolf Gemlich'e bir mektup yazdı; bu mektup, onun antisemitizminin bilinen en eski yazılı kaydıdır. Mektupta duygulara dayalı pogromları reddediyor, Yahudilerin haklarını yasayla ellerinden alacak “akla dayalı bir antisemitizm” istiyordu; yazdığına göre bunun nihai hedefi Yahudilerin topyekûn uzaklaştırılması olmalıydı.",
           "Mayr onu küçük siyasi grupları gözlemlemeye de gönderdi. Hitler 12 Eylül 1919'da küçücük Alman İşçi Partisi'nin (DAP) bir toplantısına katıldı, kısa süre sonra partiye girdi ve hızla en etkili hatibi oldu. 24 Şubat 1920'de Münih'teki Hofbräuhaus birahanesinde yaklaşık 2.000 kişinin önünde partinin 25 maddelik programını açıkladı: bütün Almanları birleştiren bir Büyük Almanya, Versay Antlaşması'nın iptali, toprak ve sömürgeler, Yahudilere vatandaşlık hakkı tanınmaması. Parti Nasyonal Sosyalist Alman İşçi Partisi (NSDAP) adını aldı; muhalifleri üyelerine “Nazi” dedi.",
           "Temmuz 1921'de istifa tehdidinde bulunduktan sonra Hitler neredeyse sınırsız yetkilerle parti başkanı oldu. Çevresinde, toplantıları koruyan ve muhalifleri döven üniformalı “hücum kıtaları”, yani Sturmabteilung (SA) büyüdü; ordudan Yüzbaşı Ernst Röhm onların silahlanmasına yardım etti. Gamalı haç bayrağı, kitle mitingleri ve “Führer” kültü hareketin alametifarikası oldu."
         ]
@@ -1120,7 +1227,7 @@
           "Hitler daha İngiltere'yi yenmeden yüzünü doğuya çevirdi. 31 Temmuz 1940'ta komutanlarına Sovyetler Birliği'nin 1941 baharında yok edilmesi gerektiğini söyledi: Rusya ortadan kalkınca İngiltere'nin kıtadaki son umudu da yok olacaktı. Strateji ile ideoloji aynı yönü gösteriyordu; çünkü Hitler'e göre Sovyetler Birliği “Yahudi Bolşevizmi”nin yurdu ve Kavgam'da vaat edilen “hayat sahası”ydı. 18 Aralık 1940'ta 21 Numaralı Direktifi, yani “Barbarossa Harekâtı”nı imzaladı.",
           "1941 baharında önce, Yunanistan'ı işgal girişimi başarısız olan Mussolini'yi kurtarmak zorunda kaldı. Belgrad'da subaylar Yugoslavya'nın Mihver yanlısı hükûmetini devirince Hitler ülkenin ezilmesini emretti; 6 Nisan'da Alman bombardıman uçakları Belgrad'ı vurdu ve birkaç hafta içinde Yugoslavya ile Yunanistan fethedildi. Sovyetler Birliği'ne saldırıdan dört gün önce, 18 Haziran 1941'de Ankara'da Türk-Alman Dostluk ve Saldırmazlık Antlaşması imzalandı; Türkiye tarafsız kalırken bu antlaşma Hitler'in güney kanadını güvenceye aldı.",
           "Hitler Sovyetler Birliği'ne karşı savaşı bir yok etme savaşı olarak planladı. 30 Mart 1941'de yaklaşık 250 üst düzey subaya, bunun iki dünya görüşü arasında bir mücadele, olağan kuralların geçerli olmayacağı bir imha savaşı olacağını söyledi. Askerî yönetim ardından, Hitler'in talimatıyla, askerleri Sovyet sivillerine karşı işledikleri suçlardan ötürü kovuşturmadan muaf tutan emirler yayımladı; 6 Haziran'da da yakalanan Kızıl Ordu siyasi subaylarının kurşuna dizilmesini öngören “Komiser Emri”ni çıkardı. Devlet sekreteri Herbert Backe'nin başını çektiği ekonomi planlamacıları, Alman orduları işgal edilen topraklardan beslenirse milyonlarca Sovyet yurttaşının açlıktan öleceğini hesapladı: “Açlık Planı” denen şey buydu. Hitler de Leningrad ile Moskova'nın beslenmek yerine yerle bir edilmesine bizzat karar verdi.",
-          "22 Haziran 1941'de üç milyondan fazla Alman askeri, Romen ve Fin birlikleriyle birlikte Sovyetler Birliği'ni işgal etti ve büyük kuşatma muharebeleri kazandı. Ağustosta Hitler generallerinin itirazlarını hiçe sayarak güçlü birlikleri Ukrayna'yı almak üzere güneye çevirdi; yalnızca Kiev'de Almanya 665.000 kadar esir aldığını açıkladı. Savaş boyunca esir düşen yaklaşık 5,7 milyon Kızıl Ordu askerinden 3 milyon kadarı Alman elinde öldü; çoğu kasıtlı olarak aç bırakıldı, soğuktan ve hastalıktan kırıldı. Leningrad Kuşatması'nda 800.000 ya da daha fazla sivil hayatını kaybetti; çoğu açlıktan öldü.",
+          "22 Haziran 1941'de üç milyondan fazla Alman askeri, Romen ve Fin birlikleriyle birlikte Sovyetler Birliği'ni işgal etti ve büyük kuşatma muharebeleri kazandı. Ağustosta Hitler generallerinin itirazlarını hiçe sayarak güçlü birlikleri Ukrayna'yı almak üzere güneye çevirdi; yalnızca Kiev'de Almanya 665.000 kadar esir aldığını açıkladı. Savaş boyunca esir düşen yaklaşık 5,7 milyon Kızıl Ordu askerinden 3,3 milyon kadarı Alman elinde öldü; çoğu kasıtlı olarak aç bırakıldı, soğuktan ve hastalıktan kırıldı. Leningrad Kuşatması'nda 800.000 ya da daha fazla sivil hayatını kaybetti; çoğu açlıktan öldü.",
           "Aralık başında Moskova'ya yönelik saldırı kar ve dondurucu soğukta tıkandı; 5 Aralık'ta Kızıl Ordu karşı taarruza geçti. Hitler her türlü geri çekilmeyi yasakladı, Kara Kuvvetleri Başkomutanı Mareşal Walther von Brauchitsch'i görevden aldı ve 19 Aralık'ta ordunun komutasını bizzat üstlendi. “Yerinde direnin” emri belki bir bozgunu önledi, ama Hitler'i kendi iradesinin generallerinin muhakemesinden daha ağır bastığına inandırdı."
         ]
       },
@@ -1359,6 +1466,26 @@
     ],
     "quotes": [
       {
+        "text": "Ancak nihai hedefi, şaşmaz biçimde, Yahudilerin topyekûn uzaklaştırılması olmalıdır.",
+        "original": "Sein letztes Ziel aber muß unverrückbar die Entfernung der Juden überhaupt sein.",
+        "date": "1919-09-16",
+        "context": "Ordunun siyasi eğitim kurslarından birine katılmış olan Adolf Gemlich'e, amiri Yüzbaşı Karl Mayr'ın isteği üzerine yazdığı mektuptan; Hitler'in antisemitizmini gösteren, elde kalan en eski yazılı belge. Hitler duygulara dayalı pogromları reddediyor, bunun yerine Yahudileri yasa yoluyla haklarından yoksun bırakacak, “akla dayalı” bir antisemitizm istiyordu; bu cümle onun nihai hedefini dile getirir. Hitler'in 1919'da “uzaklaştırma” sözüyle neyi kastettiği tartışmalıdır; birçok tarihçi bunu henüz öldürme değil, sürgün olarak yorumlar. Ama mektup, hedefinin baştan beri ayrımcılıktan fazlası olduğunu gösterir: Yahudiler Alman yaşamından tamamen çıkarılacaktı (çeviri).",
+        "sourceIds": [
+          "hitler-36",
+          "hitler-37"
+        ]
+      },
+      {
+        "text": "…belki de – ve muhtemelen daha iyisi – Doğu'da yeni hayat sahasının fethedilmesi ve buranın acımasızca Almanlaştırılması.",
+        "original": "…vielleicht – und wohl besser – Eroberung neuen Lebensraums im Osten u. dessen rücksichtslose Germanisierung.",
+        "date": "1933-02-03",
+        "context": "Şansölye olmasından dört gün sonra, Kara Kuvvetleri Komutanı General Kurt von Hammerstein-Equord'un evinde verilen bir akşam yemeğinde kara ve deniz kuvvetlerinin komutanlarına yaptığı konuşma üzerine General Curt Liebmann'ın tuttuğu notlardan. Siyasi iktidarın ele geçirildikten sonra nasıl kullanılacağı sorusuna Hitler iki olasılık gösterdi: yeni ihracat olanakları için mücadele ya da, “muhtemelen daha iyisi”, Doğu'da fetih. Konuşmanın metni yoktur ve bu notlar dinleyicilerden birinin tuttuğu bir özettir; yine de Kavgam'da istenen “hayat sahası” fethinin, hükûmetin başına geçen Hitler'in de programı olduğunu gösterir (çeviri).",
+        "sourceIds": [
+          "hitler-38",
+          "hitler-39"
+        ]
+      },
+      {
         "text": "Avrupa içinde ve dışındaki uluslararası Yahudi finans çevreleri ulusları bir kez daha bir dünya savaşına sürüklemeyi başarırsa, bunun sonucu dünyanın Bolşevikleşmesi ve dolayısıyla Yahudiliğin zaferi değil, Avrupa'daki Yahudi ırkının yok edilmesi olacaktır!",
         "original": "Wenn es dem internationalen Finanzjudentum in- und außerhalb Europas gelingen sollte, die Völker noch einmal in einen Weltkrieg zu stürzen, dann wird das Ergebnis nicht die Bolschewisierung der Erde und damit der Sieg des Judentums sein, sondern die Vernichtung der jüdischen Rasse in Europa!",
         "date": "1939-01-30",
@@ -1397,6 +1524,16 @@
         "sourceIds": [
           "hitler-08",
           "hitler-09"
+        ]
+      },
+      {
+        "text": "Reich topraklarında, düşmanın savaşını sürdürmek için hemen ya da yakın bir gelecekte herhangi bir biçimde kullanabileceği bütün askerî ulaşım, haberleşme, sanayi ve ikmal tesisleri ile maddi değerler yok edilecektir.",
+        "original": "Alle militärischen Verkehrs-, Nachrichten-, Industrie- und Versorgungsanlagen sowie Sachwerte innerhalb des Reichsgebietes, die sich der Feind für die Fortsetzung seines Kampfes irgendwie sofort oder in absehbarer Zeit nutzbar machen kann, sind zu zerstören.",
+        "date": "1945-03-19",
+        "context": "Hitler'in Reich topraklarında yıkım önlemlerine ilişkin (Zerstörungsmaßnahmen im Reichsgebiet) ve “Neron Kararnamesi” diye bilinen emrinin ilk maddesi. Hitler bu emri, düşmanın savaş gücünü zayıflatmanın ve ilerleyişini yavaşlatmanın bir yolu olarak sundu. Eksiksiz uygulansaydı, Almanların savaştan sonra hayatta kalmak için ihtiyaç duyacağı şeylerin çoğu yok olacaktı. Silahlanma Bakanı Albert Speer 29 Mart'ta bir mektupla itiraz etti; emrin büyük kısmı hiç uygulanmadı (çeviri).",
+        "sourceIds": [
+          "hitler-40",
+          "hitler-41"
         ]
       },
       {
