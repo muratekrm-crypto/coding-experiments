@@ -95,7 +95,8 @@ export class Player {
     else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
   }
 
-  async open(id) {
+  // at: start the film at this moment (seconds), e.g. where a figure first appears
+  async open(id, at = 0) {
     this.opener = document.activeElement;
     this.id = id;
     this.isOpen = true;
@@ -143,7 +144,7 @@ export class Player {
       this.marks();
       this.fit();
       e.loading.hidden = true;
-      this.time = 0;
+      this.time = Math.max(0, Math.min(this.engine.duration - 1, +at || 0));
       this.subKey = null;
       this.frames = 0;
       this.ema = 16;
@@ -295,7 +296,10 @@ export class Player {
         box.appendChild(el);
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
       }
-      const h = `<span class="nm-n">${esc(pick(n.name, L))}</span>${n.role ? `<span class="nm-r">${esc(pick(n.role, L))}</span>` : ""}${n.aka ? `<span class="nm-a">${esc(pick(n.aka, L))}</span>` : ""}`;
+      const nm = pick(n.name, L);
+      // Turkish capitals for Turkish names only (VLADIMIR LENIN, not VLADİMİR LENİN)
+      const nl = L === "tr" && !/[ğüşöçıİĞÜŞÖÇ]|Paşa|Bey\b/.test(nm) ? ' lang="en"' : "";
+      const h = `<span class="nm-n"${nl}>${esc(nm)}</span>${n.role ? `<span class="nm-r">${esc(pick(n.role, L))}</span>` : ""}${n.aka ? `<span class="nm-a">${esc(pick(n.aka, L))}</span>` : ""}`;
       if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
     }
   }

@@ -129,6 +129,13 @@ const S = {
   backHome: ["Back to the calendar", "Takvime dön"],
 
   filmsTitle: ["The films", "Filmler"],
+  figuresJump: ["Who appears in the films ↓", "Filmlerde kimler var ↓"],
+  figuresTitle: ["Who appears in the films", "Filmlerde kimler var"],
+  figuresLede: [
+    "The leading figures of the war, in the films of the months they shaped. Each button opens the film where the figure first appears; their office or rank at the time is on the card.",
+    "Savaşın önde gelen isimleri, rol oynadıkları ayların filmlerinde. Her düğme filmi o kişinin ilk göründüğü anda açar; o tarihteki görevi ya da rütbesi kartında yazar.",
+  ],
+  figuresAlso: ["Also in the films", "Filmlerde ayrıca"],
   filmsLede: [
     "One short film for every chapter. They are drawn in a dark, inked comic-book style and rendered live in your browser. The subtitles switch with the site language.",
     "Her bölüm için kısa bir film. Karanlık, mürekkepli bir çizgi roman üslubuyla çizilir ve tarayıcınızda canlı olarak oluşturulur. Altyazılar sitenin diliyle birlikte değişir.",
@@ -171,8 +178,8 @@ const S = {
   pCredits: ["Sources of the quoted words", "Alıntılanan sözlerin kaynakları"],
   pNoQuotes: ["This film uses narration and documents only; no spoken lines are quoted.", "Bu filmde yalnızca anlatım ve belgeler kullanılmıştır; konuşma alıntısı yoktur."],
   pHonest: [
-    "Spoken lines are quoted or shortened from the sources below. Narration follows the chapter's sources. Faces are artistic reconstructions.",
-    "Konuşmalar aşağıdaki kaynaklardan alıntılanmış ya da kısaltılmıştır. Anlatım, bölümün kaynaklarına dayanır. Yüzler sanatsal canlandırmadır.",
+    "Spoken lines are quoted or shortened from the sources below. Narration follows the chapter's sources. Name cards give each figure's office or rank at the time. Faces are artistic reconstructions.",
+    "Konuşmalar aşağıdaki kaynaklardan alıntılanmış ya da kısaltılmıştır. Anlatım, bölümün kaynaklarına dayanır. İsim kartları kişilerin o tarihteki görevini ya da rütbesini verir. Yüzler sanatsal canlandırmadır.",
   ],
   pNoGL: [
     "This browser could not start WebGL, which the films need. Try a recent version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on.",

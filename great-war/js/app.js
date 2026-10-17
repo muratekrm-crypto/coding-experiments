@@ -72,7 +72,7 @@ function setCurrentNav(route) {
 
 // ---------------------------------------------------------------- film player (loaded on first use)
 let player = null;
-async function openFilm(id) {
+async function openFilm(id, at = 0) {
   if (!player) {
     const { Player } = await import("./player.js");
     player = new Player($("#player"), {
@@ -84,11 +84,11 @@ async function openFilm(id) {
       onLang: (l) => setLang(l),
     });
   }
-  player.open(id);
+  player.open(id, at);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-film]");
-  if (b && !b.classList.contains("pending")) { e.preventDefault(); openFilm(b.dataset.film); }
+  if (b && !b.classList.contains("pending")) { e.preventDefault(); openFilm(b.dataset.film, +(b.dataset.at || 0)); }
 });
 
 // ---------------------------------------------------------------- pages
@@ -267,10 +267,41 @@ function renderFilms() {
   main.innerHTML = `<div class="wrap page wide">
     <div class="eyebrow">${esc(tt("heroEyebrow"))}</div>
     <h1>${esc(tt("filmsTitle"))}</h1>
-    <p>${esc(tt("filmsLede"))}</p>
+    <p>${esc(tt("filmsLede"))}${index.stats.figures ? ` <a href="#films" id="toFigures">${esc(tt("figuresJump"))}</a>` : ""}</p>
     <div class="filmgrid">${cards}</div>
+    <section class="figures" id="figures" aria-labelledby="figH"></section>
   </div>`;
   document.title = `${tt("filmsTitle")} — ${tt("docTitle")}`;
+  const jump = $("#toFigures");
+  if (jump) jump.addEventListener("click", (e) => { e.preventDefault(); $("#figures").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  renderFigures();
+}
+
+// Who appears in the films: each figure with a chip per film, opening it where they first appear.
+async function renderFigures() {
+  const box = $("#figures");
+  if (!box || !index.stats.figures) return;
+  let list;
+  try { list = await getJSON("data/bundle/figures.json"); } catch { return; }
+  if (!box.isConnected) return;
+  const chip = (f) => {
+    const lb = chapterLabel(f.id);
+    const when = lb.y ? `${lb.short} ${lb.small}` : lb.big;
+    const role = f.role ? L(f.role) : "";
+    return `<button type="button" class="fig-chip" data-film="${f.id}" data-at="${Math.max(0, f.t - 0.6)}" title="${esc(role)}" aria-label="${esc(tt("play"))}: ${esc(when)}${role ? " — " + esc(role) : ""}"><span class="play-ico"></span>${esc(when)}</button>`;
+  };
+  // Turkish capitals for Turkish names only (VLADIMIR LENIN, not VLADİMİR LENİN)
+  const nl = (n) => lang === "tr" && !/[ğüşöçıİĞÜŞÖÇ]|Paşa|Bey\b/.test(n) ? ' lang="en"' : "";
+  const card = (g) => `<div class="fig">
+      <b${nl(L(g.name))}>${esc(L(g.name))}</b>${g.aka ? `<span class="aka">${esc(L(g.aka))}</span>` : ""}
+      <small>${esc(L(g.films[0].role))}${g.films.length > 1 ? " …" : ""}</small>
+      <div class="fig-films">${g.films.map(chip).join("")}</div>
+    </div>`;
+  const major = list.filter((g) => g.major), others = list.filter((g) => !g.major);
+  box.innerHTML = `<h2 id="figH">${esc(tt("figuresTitle"))}</h2>
+    <p class="muted">${esc(tt("figuresLede"))}</p>
+    <div class="figgrid">${major.map(card).join("")}</div>
+    ${others.length ? `<h3>${esc(tt("figuresAlso"))}</h3><div class="figgrid small">${others.map(card).join("")}</div>` : ""}`;
 }
 
 async function renderSources() {

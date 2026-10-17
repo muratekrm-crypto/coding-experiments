@@ -312,11 +312,12 @@
       ],
       "cam": { "type": "keys", "on": "redguard3", "keys": [ { "t": 0, "pos": [-1.4,1.1,-0.4], "look": [0.1,1.2,-4.2], "fov": 40 },{ "t": 7.4, "pos": [-1.2,1.08,-0.9], "look": [0.1,1.2,-4.2], "fov": 40 } ] },
       "subs": [
-        { "t": 0.4, "d": 6.8, "who": "narrator", "en": "On 23 February new German terms arrive, harsher than before. Lenin threatens to resign unless they are accepted.", "tr": "23 Şubat’ta yeni Alman şartları geliyor; öncekilerden de ağır. Lenin, kabul edilmezse istifa edeceğini söylüyor." }
+        { "t": 0.4, "d": 6.8, "who": "narrator", "en": "On 23 February new German terms arrive, harsher than before.", "tr": "23 Şubat’ta yeni Alman şartları geliyor; öncekilerden de ağır." }
       ],
       "key": { "on": "redguard3", "side": "right", "angle": 0, "elev": -25, "power": 2.2, "color": "#ff9a50" },
       "exposure": 1.25
     },
+    {"dur": 4.8, "set": {"type": "room", "style": "cabinet", "time": "night", "weather": "snow", "view": "snow", "override": {"wall": "#b8b0a0", "wallFinish": "plaster", "cloth": "#3a3028"}}, "actors": [{"id": "lenin", "at": [0, -3.4], "face": 0, "pose": "behind", "lookAt": [0, 1.2, -1.0], "acts": [{"t": 1.6, "pose": "orate", "dur": 0.9}]}, {"id": "b1", "as": "bolshevik", "at": [-0.98, -2], "face": 90, "pose": "sit", "lookAt": "lenin"}, {"id": "b2", "as": "bolshevik", "at": [0.98, -2], "face": -90, "pose": "sit", "lookAt": "lenin", "look": {"beard": "short", "glasses": true}}], "props": [{"type": "papers", "kind": "telegrams", "at": [0.1, 0.775, -2.6], "n": 5}], "fx": [{"type": "smoke", "at": [0, 1.8, -2.6], "n": 10, "life": 10, "rise": 0.1, "spread": 1.2, "size0": 50, "size1": 220, "wind": 0.04, "color0": "#8a8680", "color1": "#5a5854", "opacity": 0.14}], "cam": {"type": "keys", "on": "lenin", "keys": [{"t": 0, "pos": [0.62, 1.52, -2.0], "look": [0, 1.5, -3.4], "fov": 30}, {"t": 4.8, "pos": [0.52, 1.53, -2.25], "look": [0, 1.52, -3.4], "fov": 30}]}, "key": {"on": "lenin", "side": "left", "angle": 60, "elev": 35, "power": 6, "color": "#ffd2a0"}, "subs": [{"t": 0.3, "d": 4.3, "who": "narrator", "en": "Lenin threatens to resign unless they are accepted.", "tr": "Lenin, kabul edilmezse istifa edeceğini söylüyor."}]},
     {
       "dur": 6.4,
       "set": { "type": "room", "style": "cabinet", "time": "night", "weather": "snow", "view": "snow", "override": { "wall": "#b8b0a0", "wallFinish": "plaster", "cloth": "#3a3028" } },

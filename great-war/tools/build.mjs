@@ -3,9 +3,11 @@
 //   data/bundle/index.json   — chapter list with titles, taglines, leads, film titles/durations
 //   data/bundle/<group>.json — full chapters grouped by year (prologue, 1914 … 1918, epilogue)
 //   data/bundle/sources.json — every cited source, deduplicated, with the chapters citing it
+//   data/bundle/figures.json — the historical figures named in the films, with where they appear
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyCasting, nameCards } from "../js/film/cast.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const monthsDir = path.join(root, "data", "months");
@@ -69,6 +71,47 @@ const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a
 const seen = new Set(sources.map((s) => norm(s.author || s.site) + "|" + norm(s.title)));
 const citedDistinct = seen.size;   // the same work cited with slightly different spelling counts once
 const bibExtra = bib ? bib.works.filter((w) => !seen.has(norm(w.author) + "|" + norm(w.title))).length : 0;
+// The historical figures the films name on screen: one entry per person (a casting-directory
+// figure is the same person in every film), with the films they appear in, the moment their
+// name card shows and their office at the time.
+const casting = JSON.parse(fs.readFileSync(path.join(filmsDir, "_casting.json"), "utf8"));
+const figures = new Map();
+// a film may rename a directory figure with the name of the day (Enver Bey, Mustafa Kemal Pasha)
+// or borrow the look for someone else (Sir John French in Haig's): the same person shares a name
+const TITLES = new Set(["sir", "pasha", "paşa", "bey", "general", "field", "marshal", "lord", "admiral", "count", "baron", "emperor", "king", "sultan", "colonel", "lt", "captain", "major", "mareşal", "prince", "the", "of"]);
+const nameWords = (n) => String(n || "").toLowerCase().split(/[\s,.()-]+/).filter((w) => w.length > 2 && !TITLES.has(w) && !/\d/.test(w));
+const samePerson = (a, b) => { const A = new Set(nameWords(a)); return nameWords(b).some((w) => A.has(w)); };
+// a figure written into one film who is a directory figure at another age (Franz Joseph, 1848)
+const sameName = (a, b) => { const A = nameWords(a).sort().join(" "), B = nameWords(b).sort().join(" "); return A && A === B; };
+const dirByName = (n) => Object.keys(casting).find((k) => casting[k].roles && sameName(casting[k].name?.en, n));
+for (const id of ORDER) {
+  const ff = path.join(filmsDir, id + ".json");
+  if (!fs.existsSync(ff)) continue;
+  const raw = JSON.parse(fs.readFileSync(ff, "utf8"));
+  const film = applyCasting(raw, casting);
+  let t = 0;
+  const starts = film.shots.map((s) => { const v = t; t += s.dur || 6; return v; });
+  for (const c of nameCards(film)) {
+    if (c.name) continue;   // group cards
+    const src = raw.cast[c.id] || {};
+    const who = film.cast[c.id];
+    const ref = src.ref && casting[src.ref]?.roles && (!src.name || samePerson(src.name.en, casting[src.ref].name.en)) ? src.ref : !src.ref ? dirByName(who.name?.en) : null;
+    const dir = ref ? casting[ref] : null;
+    const key = dir ? ref : "x:" + (who.name?.en || c.id);
+    if (!figures.has(key)) figures.set(key, { key, name: dir ? dir.name : who.name, aka: (dir ? dir.aka : who.aka) || null, major: !!dir, films: [] });
+    const fig = figures.get(key);
+    if (!fig.films.some((x) => x.id === id)) fig.films.push({ id, t: +(starts[c.shot] + c.t0).toFixed(1), role: c.role || who.role });
+  }
+}
+// the figures the reader most likely looks for first, then by how many films they appear in
+const FIRST = ["kemal", "ismet", "churchill", "lenin", "enver", "talat", "cemal", "wilhelm", "trotsky", "lloydgeorge", "clemenceau", "wilson"];
+const figList = [...figures.values()].sort((a, b) => {
+  const fa = FIRST.indexOf(a.key), fb = FIRST.indexOf(b.key);
+  if (fa >= 0 || fb >= 0) return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb);
+  return (b.major - a.major) || (b.films.length - a.films.length) || (a.name?.en || "").localeCompare(b.name?.en || "");
+});
+fs.writeFileSync(path.join(outDir, "figures.json"), JSON.stringify(figList));
+
 const index = {
   built: new Date().toISOString().slice(0, 10),
   hero: fs.existsSync(path.join(root, "assets", "hero.jpg")) ? "assets/hero.jpg" : null,
@@ -78,8 +121,9 @@ const index = {
     chapters: chapters.length, events: chapters.reduce((a, c) => a + c.eventCount, 0),
     sources: citedDistinct, bibliography: bib ? bib.works.length : 0, bibExtra, allSources: citedDistinct + bibExtra,
     films: chapters.filter((c) => c.film && !c.film.pending).length,
+    figures: figList.length,
   },
 };
 fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(index));
-console.log(`chapters ${chapters.length}/${ORDER.length}; events ${index.stats.events}; sources ${citedDistinct}; bibliography ${index.stats.bibliography} (${bibExtra} not cited in chapters; ${index.stats.allSources} distinct works); films ${index.stats.films}`);
+console.log(`chapters ${chapters.length}/${ORDER.length}; events ${index.stats.events}; sources ${citedDistinct}; bibliography ${index.stats.bibliography} (${bibExtra} not cited in chapters; ${index.stats.allSources} distinct works); films ${index.stats.films}; figures ${figList.length}`);
 if (missing.length) console.log("missing:", missing.join(" "));

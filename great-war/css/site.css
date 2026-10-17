@@ -294,6 +294,19 @@ footer.site .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-cont
 .fcard .m { font: 600 0.7rem/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass); margin-top: 6px; }
 .fcard b { font: 500 1.16rem/1.2 var(--display); }
 .fcard small { color: var(--ink-3); font-size: 0.84rem; }
+.figures { margin-top: 64px; border-top: 1px solid var(--rule); padding-top: 28px; scroll-margin-top: 80px; }
+.figures h2 { font: 500 1.7rem/1.15 var(--display); margin: 0 0 6px; }
+.figures h3 { font: 600 0.74rem/1 var(--text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--brass); margin: 36px 0 0; }
+.figgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px 22px; margin-top: 18px; }
+.fig { display: grid; gap: 3px; align-content: start; border-left: 2px solid var(--brass); padding: 2px 0 4px 12px; }
+.fig b { font: 500 1.05rem/1.2 var(--display); letter-spacing: 0.06em; text-transform: uppercase; }
+.fig .aka { font: 600 0.66rem/1.4 var(--text); letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
+.fig small { color: var(--ink-3); font-size: 0.82rem; font-style: italic; }
+.figgrid.small .fig b { font-size: 0.92rem; }
+.fig-films { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.fig-chip { display: inline-flex; align-items: center; gap: 6px; font: 600 0.72rem/1 var(--text); letter-spacing: 0.06em; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 10px 6px 8px; cursor: pointer; }
+.fig-chip:hover, .fig-chip:focus-visible { border-color: var(--brass); color: var(--ink); }
+.fig-chip .play-ico { border-left-width: 6px; border-top-width: 4px; border-bottom-width: 4px; color: var(--poppy); }
 .fcard.pending { cursor: default; opacity: 0.7; }
 .fcard.pending .reel-play { background: rgba(80, 80, 72, 0.8); }
 

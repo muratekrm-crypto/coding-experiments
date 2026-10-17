@@ -1619,7 +1619,10 @@
      "src": "Mustafa Kemal, report of 20 September 1917 from Aleppo; modern Turkish rendering of the text as reprinted in collections of Atatürk's writings and widely quoted"
     }
    ],
-   "out": "dissolve"
+   "out": "dissolve",
+   "names": [
+    "kemal"
+   ]
   },
   {
    "dur": 7,

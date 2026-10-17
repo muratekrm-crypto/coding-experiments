@@ -313,8 +313,9 @@
         {"t": 0.4, "d": 3.3, "who": "narrator", "en": "Russia had asked for help against the Turks.", "tr": "Rusya Türklere karşı yardım istemişti."}
       ]
     },
+    {"dur": 4.4, "set": {"type": "room", "style": "cabinet", "time": "day", "weather": "fog"}, "props": [{"type": "mapsheet", "id": "chart", "at": [-0.35, 0.77, 0.4], "w": 0.7, "face": 90, "map": {"region": "dardanelles"}}, {"type": "lamp", "id": "lamp", "kind": "green", "at": [0.15, 0.77, -0.2], "power": 6}, {"type": "lamp", "id": "lamp2", "kind": "green", "at": [0.1, 0.77, -2.9], "power": 4}], "actors": [{"id": "churchill", "at": [-1, 0.4], "face": 90, "pose": "lean_table", "lookAt": "chart", "acts": [{"t": 2.6, "look": "kitchener"}]}, {"id": "kitchener", "at": [0.98, 0.9], "face": -90, "pose": "sit", "lookAt": "churchill"}, {"id": "grey", "at": [0.98, -1.2], "face": -90, "pose": "sit", "lookAt": "churchill"}, {"id": "asquith", "at": [0, -3.75], "face": 0, "pose": "sit", "lookAt": "churchill"}, {"id": "hankey", "at": [-0.98, 2], "face": 90, "pose": "sit_write"}], "cam": {"type": "keys", "on": "churchill", "keys": [{"t": 0, "pos": [0.5, 1.62, 1.55], "look": [-0.95, 1.36, 0.4], "fov": 30}, {"t": 4.4, "pos": [0.4, 1.6, 1.42], "look": [-0.95, 1.37, 0.4], "fov": 30}]}, "key": {"on": "churchill", "side": "left", "color": 16767136, "power": 7}, "subs": [{"t": 0.4, "d": 3.6, "who": "caption", "en": "War Council, 13 January:", "tr": "Savaş Konseyi, 13 Ocak:"}], "exposure": 1.3, "names": ["churchill"]},
     {
-      "dur": 11.2,
+      "dur": 7.4,
       "set": {"type": "room", "style": "cabinet", "time": "day", "weather": "fog"},
       "props": [
         {"type": "mapsheet", "id": "chart", "at": [-0.35, 0.77, 0.4], "w": 0.7, "face": 90, "map": {"region": "dardanelles"}},
@@ -322,17 +323,16 @@
         {"type": "lamp", "id": "lamp2", "kind": "green", "at": [0.1, 0.77, -2.9], "power": 4}
       ],
       "actors": [
-        {"id": "churchill", "at": [-1, 0.4], "face": 90, "pose": "lean_table", "lookAt": "chart", "acts": [{"t": 5, "pose": "point", "dur": 0.8}, {"t": 5.4, "look": "kitchener"}]},
+        {"id": "churchill", "at": [-1, 0.4], "face": 90, "pose": "lean_table", "lookAt": "chart", "acts": [{"t": 1.2, "look": "kitchener"}]},
         {"id": "kitchener", "at": [0.98, 0.9], "face": -90, "pose": "sit", "lookAt": "churchill"},
         {"id": "grey", "at": [0.98, -1.2], "face": -90, "pose": "sit", "lookAt": "churchill"},
         {"id": "asquith", "at": [0, -3.75], "face": 0, "pose": "sit", "lookAt": "churchill"},
         {"id": "hankey", "at": [-0.98, 2], "face": 90, "pose": "sit_write"}
       ],
-      "cam": {"type": "keys", "on": "churchill", "keys": [{"t": 0, "pos": [2, 1.4, 1.9], "look": [-0.9, 1.2, 0.3], "fov": 36}, {"t": 11.2, "pos": [1.8, 1.36, 1.6], "look": [-0.9, 1.2, 0.3], "fov": 36}]},
+      "cam": {"type": "keys", "on": "churchill", "keys": [{"t": 0, "pos": [2, 1.4, 1.9], "look": [-0.9, 1.2, 0.3], "fov": 36}, {"t": 7.4, "pos": [1.8, 1.36, 1.6], "look": [-0.9, 1.2, 0.3], "fov": 36}]},
       "key": {"on": "churchill", "side": "left", "color": 16767136, "power": 7},
       "subs": [
-        {"t": 0.4, "d": 2.4, "who": "caption", "en": "War Council, 13 January:", "tr": "Savaş Konseyi, 13 Ocak:"},
-        {"t": 2.9, "d": 8, "who": "caption", "en": "“…prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective.”", "tr": "“Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlansın.”", "src": "War Council minutes, 13 January 1915; Dardanelles Commission, First Report (1917)"}
+                {"t": 0.3, "d": 6.8, "who": "caption", "en": "“…prepare for a naval expedition in February to bombard and take the Gallipoli Peninsula, with Constantinople as its objective.”", "tr": "“Şubat’ta, hedefi İstanbul olmak üzere Gelibolu Yarımadası’nı bombalamak ve ele geçirmek için bir deniz seferi hazırlansın.”", "src": "War Council minutes, 13 January 1915; Dardanelles Commission, First Report (1917)"}
       ],
       "exposure": 1.1
     },
