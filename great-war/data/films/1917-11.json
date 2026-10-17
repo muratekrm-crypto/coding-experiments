@@ -68,10 +68,9 @@
   "lenin": {
    "ref": "lenin",
    "hat": "none",
-   "beard": "stubble",
+   "beard": "none",
    "mustache": "none",
-   "stubble": 0.7,
-   "beardColor": "#5a3e2c"
+   "stubble": 0.45
   },
   "printer": {
    "ref": "worker",
@@ -2063,45 +2062,45 @@
    ],
    "cam": {
     "type": "keys",
-    "on": "hall",
+    "on": "lenin",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -0.62,
-       2.32,
-       -5.25
+       0.9,
+       4.7,
+       5.4
       ],
       "look": [
-       0.55,
-       1.65,
-       4.5
+       0,
+       1.85,
+       -4
       ],
-      "fov": 40
+      "fov": 34
      },
      {
       "t": 4.2,
       "pos": [
-       -0.55,
-       2.3,
-       -5.05
+       0.75,
+       4.5,
+       4.8
       ],
       "look": [
-       0.5,
-       1.7,
-       4.5
+       0,
+       1.9,
+       -4
       ],
-      "fov": 39
+      "fov": 33
      }
     ]
    },
    "key": {
     "on": "lenin",
     "side": "right",
-    "angle": 150,
-    "elev": 25,
+    "angle": 40,
+    "elev": 35,
     "power": 3,
-    "color": "#ffe8c8"
+    "color": "#f2eadc"
    },
    "rimAmt": 1.4,
    "exposure": 1.05,
