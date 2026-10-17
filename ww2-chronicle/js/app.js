@@ -7,6 +7,7 @@
  *                          sources, method, voices, notes, glossary, people)
  *         window.WW2FILMS  the month films (only to know which exist, and how long)
  *         window.CINEMA    the player: play(key, opts) and poster(key, canvas, opts)
+ *         window.WW2.narration  the spoken month introductions (audio/<lang>/<yyyy-mm>.mp3)
  * Writes  #app, document.documentElement.lang, localStorage "ww2.lang".
  * Exposes window.WW2APP = { lang(), setLang(l), render() }.
  *
@@ -29,6 +30,7 @@
   var searchIndex = null;                   // built lazily, per render
   var find = { open: false, q: '', tags: {}, limit: 40, fid: null, timer: 0 };
   var lastFilm = null;
+  var narr = { el: null, key: null, lang: null, timer: 0 };   // the one narration player
   var wasLocked = false;
   var posterIO = null;
   var spyIO = null;
@@ -80,6 +82,9 @@
     runtime: ['Running time', 'Süre'],
     secs: ['{n} sec', '{n} sn'],
     silent: ['silent, with subtitles', 'sessiz, altyazılı'],
+    listen: ['Listen to this month', 'Bu ayı dinle'],
+    listenOf: ['the narration for {m}', '{m} anlatımı'],
+    listenFail: ['The narration could not be played.', 'Anlatım oynatılamadı.'],
     phNote: ['A silent film with subtitles', 'Altyazılı sessiz film'],
     filmFail: ['The film could not be started.', 'Film başlatılamadı.'],
     preKicker: ['Prologue · 1919–1939', 'Giriş · 1919–1939'],
@@ -149,6 +154,8 @@
     colFilms: ['The films are silent: subtitles carry every spoken line, with the speaker’s name above it.',
       'Filmler sessizdir: bütün konuşmalar altyazıyla verilir, konuşanın adı satırın üstünde yazar.'],
     colNotes: ['Margin notes are paraphrases, not quotations.', 'Kenar notları doğrudan alıntı değil, serbest aktarımdır.'],
+    colVoice: ['Each month’s introduction can also be heard. The narration was generated with ElevenLabs (Eleven v3) in the voice “{v}”.',
+      'Her ayın girişi sesli olarak da dinlenebilir. Anlatım ElevenLabs (Eleven v3) ile “{v}” sesiyle üretildi.'],
     colMade: ['Made for study and remembrance.', 'Öğrenmek ve anmak için hazırlandı.'],
     findTitle: ['Find in the chronicle', 'Kronolojide ara'],
     findKicker: ['Search every event', 'Bütün olaylarda ara'],
@@ -232,6 +239,7 @@
     return NaN;
   }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(s) { s = Math.max(0, Math.round(num(s) || 0)); return Math.floor(s / 60) + ':' + pad2(s % 60); }
   function now() { return (window.performance && performance.now) ? performance.now() : new Date().getTime(); }
 
   /* The string for the current language, falling back to the other one. */
@@ -558,6 +566,21 @@
     return { secs: total > 0 ? Math.round(total + 3) : 0 };
   }
 
+  // The narration clip lengths for a month, in seconds, per language; null when none exists.
+  function narrInfo(key) {
+    var W = window.WW2;
+    var N = isObj(W) && isObj(W.narration) ? W.narration : null;
+    var c = N && isObj(N.clips) ? N.clips[key] : null;
+    if (!isObj(c)) return null;
+    var out = null;
+    for (var i = 0; i < 2; i++) {
+      var l = i ? 'tr' : 'en';
+      var s = num(c[l]);
+      if (s > 0) { out = out || {}; out[l] = s; }
+    }
+    return out;
+  }
+
   function buildModel() {
     var W = window.WW2;
     if (!isObj(W)) W = {};
@@ -592,6 +615,7 @@
         m.eventCount += mo.events.length;
         mo.film = filmInfo(mo.key);
         if (mo.film) m.films++;
+        mo.narr = narrInfo(mo.key);
       }
     }
     m.total = m.months.length;
@@ -808,6 +832,7 @@
       '<span class="ex-no">No. ' + mo.no + '/' + M.total + '</span></p>' +
       '<h3 class="ex-title" id="' + id + '-t"><span class="ex-mn">' + esc(monthName(mo.m)) + '</span> <span class="ex-yr">' + mo.y + '</span></h3>' +
       (title ? '<p class="ex-headline">' + rich(title) + '</p>' : '') +
+      renderListen(mo, mname) +
       '<span class="rule rule--panel" aria-hidden="true"></span>' +
       '</header>' +
       '<div class="ex-body' + (notes.length ? ' has-notes' : '') + (why ? ' has-why' : '') + '">';
@@ -866,6 +891,18 @@
       '<p class="note-x">' + rich(L(n.x)) + '</p>' +
       '<p class="note-src">' + esc(t('paraphrase')) + (src ? ' · ' + esc(t('source')) + ': ' + rich(src) : '') + '</p>' +
       '</figure>';
+  }
+
+  function renderListen(mo, mname) {
+    var secs = mo.narr ? mo.narr[lang] : 0;
+    if (!(secs > 0)) return '';
+    return '<div class="listen">' +
+      '<button type="button" class="listen-btn" data-listen="' + mo.key + '" data-secs="' + secs + '" aria-pressed="false">' +
+      '<span class="listen-g" aria-hidden="true">▶</span>' +
+      '<span class="listen-l">' + esc(t('listen')) + '<span class="vh">, ' + esc(fmt(t('listenOf'), { m: mname })) + '</span></span>' +
+      '<span class="listen-t">' + clock(secs) + '</span></button>' +
+      '<p class="listen-msg" role="status" hidden></p>' +
+      '</div>';
   }
 
   function renderFilm(mo, mname) {
@@ -1239,6 +1276,7 @@
       '<ul class="colophon-list">' +
       '<li>' + esc(t('colFilms')) + '</li>' +
       '<li>' + esc(t('colNotes')) + '</li>' +
+      (narrVoice() ? '<li>' + esc(fmt(t('colVoice'), { v: narrVoice() })) + '</li>' : '') +
       '<li>' + esc(t('colMaps')) + '</li>' +
       '<li>' + esc(t('colType')) + '</li>' +
       '</ul>' +
@@ -1362,6 +1400,7 @@
     try { layoutPass(); } catch (e) { /* cosmetic only */ }
     try { setupPosters(); } catch (e) { /* posters are optional */ }
     try { setupSpy(); } catch (e) { /* the scroll spy is optional */ }
+    try { syncListen(); } catch (e) { /* narration is optional */ }
     if (find.open) {
       var box = doc.getElementById('find');
       if (box) {
@@ -1498,6 +1537,7 @@
     var C = window.CINEMA;
     var ok = false;
     lastFilm = key;
+    if (narr.el && !narr.el.paused) { try { narr.el.pause(); } catch (e) { /* ignore */ } }
     if (C && typeof C.play === 'function') {
       try { ok = C.play(key, { lang: lang, title: btn.getAttribute('data-mname') }); } catch (e) { ok = false; }
     }
@@ -1524,6 +1564,122 @@
     if (r.top < navBottom() || r.bottom > vh) {
       try { b.scrollIntoView({ block: 'center' }); } catch (e) { b.scrollIntoView(); }
     }
+  }
+
+  /* ------------------------------------------------------------------ narration */
+
+  // The narrator's name in the current language, from W.narration.voices.
+  function narrVoice() {
+    var W = window.WW2;
+    var v = isObj(W) && isObj(W.narration) && isObj(W.narration.voices) ? W.narration.voices[lang] : '';
+    return str(v);
+  }
+
+  function narrSrc(key, l) {
+    var W = window.WW2;
+    var base = isObj(W) && isObj(W.narration) && str(W.narration.path) ? str(W.narration.path) : 'audio/';
+    return base + l + '/' + key + '.mp3';
+  }
+
+  function listenBtn() {
+    return narr.key && appEl ? appEl.querySelector('.listen-btn[data-listen="' + narr.key + '"]') : null;
+  }
+
+  // Bring the playing month's button in line with the player: glyph, pressed state and clock.
+  function paintListen() {
+    var b = listenBtn();
+    var a = narr.el;
+    if (!b || !a) return;
+    var on = !a.paused && !a.ended;
+    var total = (a.duration > 0 && isFinite(a.duration)) ? a.duration : num(b.getAttribute('data-secs'));
+    var at = a.ended ? 0 : a.currentTime;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) addClass(b, 'is-on'); else removeClass(b, 'is-on');
+    var g = b.querySelector('.listen-g');
+    if (g) g.textContent = on ? '❚❚' : '▶';
+    var c = b.querySelector('.listen-t');
+    if (c) c.textContent = (at > 0.5 ? clock(at) + ' / ' : '') + clock(total);
+    b.style.setProperty('--listen-p', total > 0 ? Math.min(1, at / total).toFixed(4) : '0');
+  }
+
+  function resetListen(b) {
+    if (!b) return;
+    b.setAttribute('aria-pressed', 'false');
+    removeClass(b, 'is-on');
+    var g = b.querySelector('.listen-g');
+    if (g) g.textContent = '▶';
+    var c = b.querySelector('.listen-t');
+    if (c) c.textContent = clock(b.getAttribute('data-secs'));
+    b.style.removeProperty('--listen-p');
+  }
+
+  function failListen(b) {
+    var box = b ? closest(b, '.listen') : null;
+    var msg = box ? box.querySelector('.listen-msg') : null;
+    resetListen(b);
+    narr.key = null;
+    if (!msg) return;
+    msg.textContent = t('listenFail');
+    msg.hidden = false;
+    if (narr.timer) clearTimeout(narr.timer);
+    narr.timer = setTimeout(function () { narr.timer = 0; msg.hidden = true; }, 4000);
+  }
+
+  function makeAudio() {
+    var a;
+    try { a = new window.Audio(); } catch (e) { return null; }
+    a.preload = 'none';
+    var paint = function () { paintListen(); };
+    a.addEventListener('play', paint, false);
+    a.addEventListener('pause', paint, false);
+    a.addEventListener('ended', paint, false);
+    a.addEventListener('timeupdate', paint, false);
+    a.addEventListener('durationchange', paint, false);
+    a.addEventListener('error', function () { if (narr.key) failListen(listenBtn()); }, false);
+    return a;
+  }
+
+  function startAudio(a, b) {
+    var p;
+    try { p = a.play(); } catch (e) { failListen(b); return; }
+    if (p && typeof p.then === 'function') {
+      p.then(null, function (err) {
+        if (err && err.name === 'AbortError') return;   // another month was chosen meanwhile
+        failListen(listenBtn() || b);
+      });
+    }
+  }
+
+  function stopListen() {
+    var b = listenBtn();
+    if (narr.el) { try { narr.el.pause(); } catch (e) { /* ignore */ } }
+    narr.key = null;
+    narr.lang = null;
+    resetListen(b);
+  }
+
+  // One narration plays at a time: the same button pauses and resumes, another month starts afresh.
+  function toggleListen(b) {
+    var key = b.getAttribute('data-listen');
+    var a = narr.el;
+    if (a && narr.key === key && narr.lang === lang) {
+      if (a.paused || a.ended) startAudio(a, b); else a.pause();
+      return;
+    }
+    stopListen();
+    if (!a) a = narr.el = makeAudio();
+    if (!a) { failListen(b); return; }
+    narr.key = key;
+    narr.lang = lang;
+    a.src = narrSrc(key, lang);
+    startAudio(a, b);
+  }
+
+  // After a render: a narration in the other language stops; otherwise its button is repainted.
+  function syncListen() {
+    if (!narr.key) return;
+    if (narr.lang !== lang || !listenBtn()) { stopListen(); return; }
+    paintListen();
   }
 
   function watchLock() {
@@ -1944,6 +2100,7 @@
     if (!appEl || !el || !appEl.contains(el)) return;
     var b;
     if ((b = closest(el, '[data-lang]'))) { e.preventDefault(); setLang(b.getAttribute('data-lang')); return; }
+    if ((b = closest(el, '[data-listen]'))) { e.preventDefault(); toggleListen(b); return; }
     if ((b = closest(el, '[data-film]'))) { e.preventDefault(); playFilm(b); return; }
     if ((b = closest(el, '[data-screen]'))) {
       var fb = appEl.querySelector('.film-btn[data-film="' + b.getAttribute('data-screen') + '"]');

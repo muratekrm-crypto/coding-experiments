@@ -155,6 +155,7 @@ ww2-chronicle/
   js/data/y1945.js  extra.js                                     DATA-D
   js/data/voices.js  notes.js                                    VOICES
   js/data/reference.js                                           REFERENCE
+  js/data/narration.js  audio/en/  audio/tr/                     NARRATION
   js/films/f1939.js  f1940.js  f1941.js                          FILMS-A
   js/films/f1942.js  f1943.js                                    FILMS-B
   js/films/f1944.js  f1945.js                                    FILMS-C
@@ -162,7 +163,7 @@ ww2-chronicle/
 ```
 
 `index.html` loads, in this order: `js/data/prelude.js`, `y1939.js` …
-`y1945.js`, `voices.js`, `notes.js`, `extra.js`, `reference.js`, `js/geo.js`,
+`y1945.js`, `voices.js`, `notes.js`, `extra.js`, `reference.js`, `narration.js`, `js/geo.js`,
 `js/cinema-lib.js`, `js/scenes-a.js`, `js/scenes-b.js`, `js/cinema.js`,
 `js/films/f1939.js` … `f1945.js`, `js/app.js`.
 
@@ -240,6 +241,23 @@ W.notes = { "1943-01": [{ who: "o"|"s", x: {en,tr}, src: "…" }], … };   // k
 W.glossary = [{ k: {en,tr}, x: {en,tr} }];                              // 50–65 terms
 W.people   = [{ n: "Winston Churchill", life: "1874–1965", role: {en,tr}, x: {en,tr},
                 side: "allied"|"axis"|"neutral"|"tr" }];                // 45–55 people
+```
+
+### 6.6 Narration (`narration.js`, `audio/`)
+
+Each month's heading, introduction and "Why it mattered" note, read aloud
+(ElevenLabs, Eleven v3; English voice "K. V. Hagen", Turkish voice "Göksel").
+The clips are `audio/<lang>/<yyyy-mm>.mp3`, loudness-normalised to one level (about -18 LUFS),
+48 kbps mono. `clips` holds each clip's length in seconds; a month or language
+without an entry gets no Listen button. Regenerate the clips whenever an
+`intro`, `why` or month `title` changes.
+
+```js
+W.narration = {
+  path: "audio/",
+  voices: { en: "K. V. Hagen", tr: "Göksel" },
+  clips: { "1939-09": { en: 60.3, tr: 62.3 }, … }
+};
 ```
 
 ---------------------------------------------------------------------------
@@ -354,6 +372,11 @@ Find panel names the medal behind each ribbon. Verify ribbon designs if unsure.
 - One delegated click handler; `[data-film]` →
   `CINEMA.play(key, { lang: currentLang, title: btn.getAttribute('data-mname') })`.
   Render the film block only if `window.WW2FILMS && WW2FILMS[key]`.
+- Narration: `[data-listen]` toggles one shared `Audio` element on
+  `audio/<lang>/<key>.mp3` (play, pause, resume; another month starts afresh).
+  The button shows elapsed / total time and a gilt hairline of progress, uses
+  `aria-pressed`, and says so if the file cannot be played. Switching language
+  or starting a film stops or pauses it.
 - Posters: IntersectionObserver + `requestIdleCallback` (fallback
   `setTimeout`) → `CINEMA.poster(key, canvas, { lang })`; never block the first
   paint; the page is complete at rest without them.
@@ -373,6 +396,8 @@ doctype, charset and viewport). So: do not rely on attributes written in
 page's `<title>` is **WWII Chronicle**; the only markup in `<body>` is
 `<div id="app"></div>`; fonts are referenced from `css/style.css` as
 `url("../fonts/<file>.woff2")` (the orchestrator inlines them as data URIs).
+The narration clips stay external: publish `audio/` beside the page, or leave
+`narration.js` out and the Listen buttons disappear.
 
 ---------------------------------------------------------------------------
 ## 8. The map data (`geo.js`, GEO owns it; ENGINE draws it)

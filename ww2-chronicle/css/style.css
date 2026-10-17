@@ -1123,6 +1123,74 @@ button {
   margin-bottom: 0;
 }
 
+/* The month's narration: a quiet gilt-edged control under the headline. A hairline
+   along its foot fills as the narration plays. */
+.listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.listen-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.15rem 0.48rem;
+  overflow: hidden;
+  border: 1px solid var(--gilt-a40);
+  background: transparent;
+  color: var(--ivory);
+  font: 600 0.84rem/1.1 var(--f-caps);
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.listen-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--gilt);
+  transform: scaleX(var(--listen-p, 0));
+  transform-origin: left center;
+}
+
+.listen-btn:hover,
+.listen-btn.is-on {
+  border-color: var(--gilt);
+  background: var(--gilt-a06);
+}
+
+.listen-btn:active {
+  transform: translateY(1px);
+}
+
+.listen-g {
+  min-width: 1.1em;
+  font: 400 0.8em/1 var(--f-sym);
+  color: var(--gilt-hi);
+  text-align: center;
+}
+
+.listen-t {
+  font: 400 0.76rem/1 var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ivory-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.listen-msg {
+  font: italic 400 0.95rem/1.4 var(--f-serif);
+  color: var(--ivory);
+}
+
 .ex-body {
   display: flex;
   flex-direction: column;

@@ -1,6 +1,6 @@
 # The Second World War, Month by Month
 
-A bilingual (English / Turkish) educational website that tells the Second World War one month at a time, from September 1939 to September 1945: 73 months, each with a short introduction, a "Why it mattered" note and seven or eight dated events. Every month also has a short silent animated film whose dialogue appears as subtitles.
+A bilingual (English / Turkish) educational website that tells the Second World War one month at a time, from September 1939 to September 1945: 73 months, each with a short introduction, a "Why it mattered" note and seven or eight dated events. Every month's introduction can be heard read aloud in either language, and every month also has a short silent animated film whose dialogue appears as subtitles.
 
 The design is called "The Picture Palace": a dark Art Deco page in the manner of a 1940s cinema and memorial hall.
 
@@ -9,6 +9,7 @@ The design is called "The Picture Palace": a dark Art Deco page in the manner of
 - **EN | TR switch** in the header and the navigation bar. The choice is remembered (`localStorage` key `ww2.lang`). A first visit follows the browser language. Switching keeps your place on the page.
 - **Month exhibits**, each with a datestamp, introduction, "Why it mattered" and a timeline of events. Each event is tagged with small medal ribbons for its theatre (Western Front, Eastern Front, Pacific, and so on).
 - **Margin notes** from the historian İlber Ortaylı (1947–2026) and the geologist and historian of science Celâl Şengör, placed in the months they discuss. They are paraphrases with named sources, not quotations.
+- **Narration for every month**: press **▶ Listen to this month** under a month's title to hear its introduction and "Why it mattered" read aloud, in English or in Turkish to match the page. The same button pauses and resumes; a gilt hairline shows the progress. The clips were generated with ElevenLabs (Eleven v3) in the library voices "K. V. Hagen" (English) and "Göksel" (Turkish).
 - **A film for every month**, shown on a widescreen still. Press **▶ Watch this month’s film** to play it. There is no sound; each spoken line appears as a subtitle with the speaker's name above it. A click or Space pauses, ← and → seek, and Esc closes.
 - **The Road to War** (1919–1939) and **Aftermath** (1945–1957) timelines.
 - **Voices**: the two scholars' views, with sources.
@@ -36,7 +37,8 @@ Then visit <http://localhost:8000/>.
 index.html            the page shell; loads every script in order (see SPEC.md §5)
 css/style.css         the whole visual system, including the film player's overlay
 js/app.js             the bilingual renderer and page behaviour (window.WW2APP)
-js/data/*.js          the chronicle: prelude, y1939–y1945, voices, notes, extra, reference
+js/data/*.js          the chronicle: prelude, y1939–y1945, voices, notes, extra, reference, narration
+audio/en, audio/tr    the spoken month introductions (MP3, one per month and language)
 js/geo.js             map geography for the films (Natural Earth)
 js/cinema-lib.js      shared drawing library for the films
 js/cinema.js          the film player (window.CINEMA)
@@ -55,6 +57,7 @@ The chronicle follows the consensus of the standard scholarly literature listed 
 
 ## Credits
 
+- Narration: generated with [ElevenLabs](https://elevenlabs.io/) (Eleven v3), voices "K. V. Hagen" (English) and "Göksel" (Turkish) from the ElevenLabs Voice Library.
 - Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Typefaces, all under the SIL Open Font License 1.1 (full text and copyright notices in `fonts/OFL.txt`):
   - Limelight by Eben Sorkin (Sorkin Type Co)
