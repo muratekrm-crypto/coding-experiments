@@ -34,8 +34,9 @@ def check(path):
     if p.get('camp') not in CAMPS:
         errs.append(f'camp {p.get("camp")!r} not one of {sorted(CAMPS)}')
     for k in ('born', 'died'):
-        if not DATE.match(str(p.get(k, ''))):
-            errs.append(f'{k} {p.get(k)!r} is not YYYY-MM-DD')
+        # a bare year where the exact day is unknown (Atatürk's birth)
+        if not DATE.match(str(p.get(k, ''))) and not re.match(r'^\d{4}$', str(p.get(k, ''))):
+            errs.append(f'{k} {p.get(k)!r} is not YYYY-MM-DD (or YYYY)')
     months = p.get('months') or []
     for m in months:
         if m not in CHAPTERS:
