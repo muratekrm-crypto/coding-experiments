@@ -151,6 +151,17 @@
       "url": "",
       "note": "Saipan, the Battle of the Philippine Sea and the fall of Tojo's government.",
       "checked": false
+    },
+    {
+      "id": "tojo-13",
+      "type": "web",
+      "author": "Kotobank",
+      "title": "Senjinkun (戦陣訓), Japanese encyclopaedia entries",
+      "publisher": "Kotobank (The Asahi Shimbun Company)",
+      "year": "",
+      "url": "https://kotobank.jp/word/%E6%88%A6%E9%99%A3%E8%A8%93",
+      "note": "Search extract confirms that the code was issued within the army in Army Minister Tōjō Hideki's name on 8 January 1941 and that its line reads 生きて虜囚の辱を受けず、死して罪禍の汚名を残すこと勿れ; a paper in the Ochanomizu University repository quotes the same line (https://teapot.lib.ocha.ac.jp/record/39344/files/p.215-223.pdf). The English rendering in this profile was checked against the Japanese.",
+      "checked": true
     }
   ],
   "en": {
@@ -345,29 +356,9 @@
         "date": "1941-01-08",
         "context": "Field Service Code (Senjinkun), issued to the whole army by Army Minister Tojo. The first half of the line, 'ikite ryoshū no hazukashime o ukezu', became notorious. Translation.",
         "sourceIds": [
+          "tojo-13",
           "tojo-07",
           "tojo-04"
-        ]
-      },
-      {
-        "text": "As to the other question, the responsibility for defeat, I feel that it is mine as the Premier. The responsibility in that sense I am not only willing but sincerely desire to accept fully.",
-        "original": "",
-        "date": "1947-12-26",
-        "context": "Closing words of the long affidavit presented for Tojo at the Tokyo trial, in which he insisted that Japan had fought a war of self-defence (official court translation).",
-        "sourceIds": [
-          "tojo-08",
-          "tojo-01"
-        ]
-      },
-      {
-        "text": "There is no Japanese subject who would go against the will of His Majesty; more particularly, among high officials of the Japanese government.",
-        "original": "",
-        "date": "1947-12-31",
-        "context": "Answer at the Tokyo trial to a question from the lawyer for Kido Kōichi (official court translation). Because the words implied that the emperor had approved the war, Tojo was persuaded to qualify them on 6 January 1948.",
-        "sourceIds": [
-          "tojo-08",
-          "tojo-03",
-          "tojo-05"
         ]
       }
     ],
@@ -613,29 +604,9 @@
         "date": "1941-01-08",
         "context": "Savaş Bakanı Tojo'nun bütün orduya yayımladığı Savaş Meydanı Talimatnamesi (Senjinkun). Satırın ilk yarısı, “ikite ryoshū no hazukashime o ukezu”, kötü bir ün kazandı. Çeviri.",
         "sourceIds": [
+          "tojo-13",
           "tojo-07",
           "tojo-04"
-        ]
-      },
-      {
-        "text": "Diğer soruya, yani yenilginin sorumluluğuna gelince, bu sorumluluğun başbakan olarak bana ait olduğunu düşünüyorum. Bu anlamdaki sorumluluğu tümüyle üstlenmeye yalnızca hazır değilim, bunu içtenlikle istiyorum.",
-        "original": "",
-        "date": "1947-12-26",
-        "context": "Tokyo davasında Tojo adına sunulan ve Japonya'nın bir meşru müdafaa savaşı verdiğini savunduğu uzun yazılı ifadenin son sözleri (mahkemenin resmî İngilizce çevirisinden).",
-        "sourceIds": [
-          "tojo-08",
-          "tojo-01"
-        ]
-      },
-      {
-        "text": "İmparator Hazretleri'nin iradesine karşı gelecek hiçbir Japon tebaası yoktur; hele Japon hükümetinin üst düzey yetkilileri arasında hiç yoktur.",
-        "original": "",
-        "date": "1947-12-31",
-        "context": "Tokyo davasında Kido Kōichi'nin avukatının bir sorusuna verilen yanıt (mahkemenin resmî İngilizce çevirisinden). Sözler imparatorun savaşı onayladığı anlamına geldiği için Tojo, 6 Ocak 1948'de bunları yumuşatmaya ikna edildi.",
-        "sourceIds": [
-          "tojo-08",
-          "tojo-03",
-          "tojo-05"
         ]
       }
     ],

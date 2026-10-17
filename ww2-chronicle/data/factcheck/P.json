@@ -1,0 +1,54 @@
+{
+  "checked": "Every quotation whose sources were all unchecked in the profiles of Mussolini (4), Pétain (4), Goebbels (1: diary entry of 27 March 1942) and Yamamoto (3), plus the attribution of ‘Ils ne passeront pas’ to Nivelle in the Pétain narrative; 25 web searches. Seven quotations were confirmed and given a checked source, two were removed and three were left in place unconfirmed. Field indices for Yamamoto refer to the quote lists before the removals.",
+  "corrections": [
+    {
+      "chapter": "p-yamamoto",
+      "file": "data/people/yamamoto.json",
+      "field": "en.quotes[0].text",
+      "before": "If I am told to fight regardless of the consequences, I shall run wild for the first six months or a year, but I have utterly no confidence for the second or third year.",
+      "after": "(removed)",
+      "reason": "This English wording could not be confirmed on any reliable page, and published versions of Konoe's account differ in wording and date; the substance stays in the narrative as a paraphrase.",
+      "reason_tr": "Bu İngilizce ifade güvenilir hiçbir kaynakta doğrulanamadı; Konoe'nin anlattıklarının yayımlanmış sürümleri hem ifade hem de tarih bakımından birbirinden ayrılıyor. Sözün özü anlatı bölümünde dolaylı anlatımla korunuyor."
+    },
+    {
+      "chapter": "p-yamamoto",
+      "file": "data/people/yamamoto.json",
+      "field": "tr.quotes[0].text",
+      "before": "Sonuçları ne olursa olsun savaşmam söylenirse, ilk altı ay ya da bir yıl boyunca at koştururum; ama ikinci ya da üçüncü yıl için hiçbir güvenim yok.",
+      "after": "(removed)",
+      "reason": "This English wording could not be confirmed on any reliable page, and published versions of Konoe's account differ in wording and date; the substance stays in the narrative as a paraphrase.",
+      "reason_tr": "Bu İngilizce ifade güvenilir hiçbir kaynakta doğrulanamadı; Konoe'nin anlattıklarının yayımlanmış sürümleri hem ifade hem de tarih bakımından birbirinden ayrılıyor. Sözün özü anlatı bölümünde dolaylı anlatımla korunuyor."
+    },
+    {
+      "chapter": "p-yamamoto",
+      "file": "data/people/yamamoto.json",
+      "field": "en.quotes[1].text",
+      "before": "The most important thing we have to do first of all in a war with the U.S., I firmly believe, is to fiercely attack and destroy the U.S. main fleet at the outset of the war, so that the morale of the U.S. Navy and her people goes down to such an extent that it cannot be recovered.",
+      "after": "(removed)",
+      "reason": "No trace of this English translation of the letter of 7 January 1941 was found on any page, so its wording could not be confirmed; the letter's content stays in the narrative as a paraphrase.",
+      "reason_tr": "7 Ocak 1941 tarihli mektubun bu İngilizce çevirisine hiçbir sayfada rastlanmadı, bu yüzden ifadesi doğrulanamadı; mektubun içeriği anlatı bölümünde dolaylı anlatımla korunuyor."
+    },
+    {
+      "chapter": "p-yamamoto",
+      "file": "data/people/yamamoto.json",
+      "field": "tr.quotes[1].text",
+      "before": "ABD'ye karşı bir savaşta her şeyden önce yapmamız gereken en önemli şeyin, savaşın daha başında ABD ana filosuna şiddetle saldırıp onu yok etmek olduğuna kesinlikle inanıyorum; öyle ki ABD donanmasının ve halkının morali bir daha toparlanamayacak kadar çöksün.",
+      "after": "(removed)",
+      "reason": "No trace of this English translation of the letter of 7 January 1941 was found on any page, so its wording could not be confirmed; the letter's content stays in the narrative as a paraphrase.",
+      "reason_tr": "7 Ocak 1941 tarihli mektubun bu İngilizce çevirisine hiçbir sayfada rastlanmadı, bu yüzden ifadesi doğrulanamadı; mektubun içeriği anlatı bölümünde dolaylı anlatımla korunuyor."
+    }
+  ],
+  "notes": [
+    "Yamamoto now has a single quotation (the ‘Niitakayama nobore 1208’ signal). Konoe's remark is itself well attested: his memoir on the Tripartite Pact was Tokyo trial exhibit 2735A. But published English versions differ (Spector, for example, has ‘six to twelve months’ and ‘no expectation of success’), and the conversation is dated variously as September 1940, ‘late 1940’ and November 1940. A version confirmed from the exhibit translation, or from Agawa or Prange with a page reference, could be restored later. The narrative paraphrase does not date the conversation and needed no change.",
+    "Yamamoto's letter to Oikawa: its date (7 January 1941), recipient and argument are confirmed by a Japanese Ministry of Defense symposium paper and the US National Park Service. Two exact-phrase searches found no trace of the English wording, and the cited source, At Dawn We Slept, could not be checked online.",
+    "Mussolini, 3 January 1925: left in place but unconfirmed. Search results confirm the speech and the passage, but no reliable page showed the exact wording, and reproductions online vary slightly (‘io mi assumo … di quanto è avvenuto’ against the profile's ‘io assumo … di tutto quanto è avvenuto’). The profile follows the commonly printed text; it should ideally be checked against the stenographic record (Atti parlamentari, Camera dei deputati, sitting of 3 January 1925).",
+    "Mussolini, 9 May 1936: the English (‘finally had its empire’), the date and the place are confirmed by an academic article (University of Coimbra). The Italian ‘L'Italia ha finalmente il suo impero’ matched an exact-phrase search, but no extract from a reliable page displayed it.",
+    "Ciano's diary, 12 October 1940: left in place but unconfirmed. The exact English wording (Gibson edition) appeared only on a general history website (warhistory.org), which does not count as reliable, and that extract gave ‘October 1940’ without the day. It is the standard, widely quoted text and there is no reason to doubt it.",
+    "Pétain, 25 June 1940: left in place but unconfirmed. ‘La terre, elle, ne ment pas’ was traced to this speech only by a quotations website (citing Discours aux Français, Albin Michel 1989, p. 66), and ‘Je hais les mensonges qui vous ont fait tant de mal’ did not appear in the results. Both are standard lines of a famous broadcast. A search extract of an interview with Marc Ferro (Hérodote.net) supports the narrative's statement that Emmanuel Berl, who was Jewish, wrote speeches for Pétain.",
+    "Pétain, 30 October 1940: the extracts write ‘l'histoire’ in lower case; the profile's ‘l'Histoire’ is a typographical variant and was left. One university teaching PDF has ‘sur la voie de la collaboration’, but the INA and Chemins de mémoire extracts have ‘dans la voie’, as the profile does. The Chemins de mémoire page misdates the Montoire meeting to 30 October; the profile's dates (meeting 24 October, broadcast 30 October) are correct.",
+    "‘Ils ne passeront pas’: the Pétain narrative says the slogan ‘is usually attributed to Nivelle’, which is correct. Search results, among them the French Sculpture Census, credit Nivelle rather than Pétain, but none settles exactly where the phrase came from. No change.",
+    "Goebbels, 27 March 1942: the German original could not be confirmed (an archive.org scan of a German edition matched the search, but no extract showed the text), so ‘original’ stays empty. One search summary mentioned a page listing the ‘pretty barbaric’ passage under 6 March 1942, but the Klarsfeld documentation page dates it 27 March 1942, the generally cited date. No change.",
+    "Limits of the confirmations: for Mussolini on 10 June 1940 (Il Post), Goebbels's diary (Klarsfeld page) and the sentence ‘C'est le cœur serré … il faut cesser le combat’ (17 June 1940), the confirmation rests on exact-phrase searches that matched those pages, together with extracts confirming the occasion and date. The extract text itself did not display every word of the quotation.",
+    "Niitaka signal: the Naval History and Heritage Command gives it as ‘Climb NIITAKAYAMA 1208, repeat 1208’, sent by the Combined Fleet with an effective time of 1730 on 2 December 1941. The profile's ‘Climb Mount Niitaka 1208’ is the standard English rendering and was left as it is. The signal went out as a broadcast that the carrier force picked up, and 8 December was the opening date of hostilities generally, so the profile's context (‘to the carrier force at sea … the attack on Pearl Harbor would go ahead on 8 December’) is a fair simplification. A search extract also supports the Yamamoto didYouKnow item: Niitaka-yama (Mount Morrison) on Formosa was then the highest point of the Japanese Empire."
+  ]
+}

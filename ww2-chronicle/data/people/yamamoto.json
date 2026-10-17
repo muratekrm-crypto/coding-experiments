@@ -140,6 +140,17 @@
       "url": "",
       "note": "Operation Vengeance, 18 April 1943, and the long dispute between Thomas Lanphier and Rex Barber.",
       "checked": false
+    },
+    {
+      "id": "yamamoto-12",
+      "type": "book",
+      "author": "Frederick D. Parker",
+      "title": "Pearl Harbor Revisited: United States Navy Communications Intelligence, 1924–1941, Appendix A",
+      "publisher": "Naval History and Heritage Command (first published by the Center for Cryptologic History, National Security Agency)",
+      "year": "1994",
+      "url": "https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/p/pearl-harbor-revisited-usn-communications-intelligence/appendix-a.html",
+      "note": "Appendix of Japanese naval messages, giving the signal as ‘Climb NIITAKAYAMA 1208, repeat 1208’, sent by the Combined Fleet with an effective time of 1730 on 2 December 1941; confirmed in a search extract of this page. The Naval History and Heritage Command's H-Gram 001 explains it as the go-ahead for the attack on 8 December, Tokyo time (7 December at Pearl Harbor).",
+      "checked": true
     }
   ],
   "en": {
@@ -311,32 +322,13 @@
     ],
     "quotes": [
       {
-        "text": "If I am told to fight regardless of the consequences, I shall run wild for the first six months or a year, but I have utterly no confidence for the second or third year.",
-        "original": "",
-        "date": "1940-09",
-        "context": "His reply when Prime Minister Konoe Fumimaro asked about the navy's prospects in a war with the United States, soon after the signing of the Tripartite Pact, as Konoe recorded it in his post-war memoir (English translation; versions differ in wording).",
-        "sourceIds": [
-          "yamamoto-05",
-          "yamamoto-01",
-          "yamamoto-02"
-        ]
-      },
-      {
-        "text": "The most important thing we have to do first of all in a war with the U.S., I firmly believe, is to fiercely attack and destroy the U.S. main fleet at the outset of the war, so that the morale of the U.S. Navy and her people goes down to such an extent that it cannot be recovered.",
-        "original": "",
-        "date": "1941-01-07",
-        "context": "Letter to the navy minister, Oikawa Koshirō, in which he first set out on paper the idea of the attack on Pearl Harbor (English translation).",
-        "sourceIds": [
-          "yamamoto-02"
-        ]
-      },
-      {
         "text": "Climb Mount Niitaka 1208.",
         "original": "ニイタカヤマノボレ一二〇八 (Niitakayama nobore 1208)",
         "date": "1941-12-02",
         "context": "Coded signal from Yamamoto's Combined Fleet headquarters to the carrier force at sea: the attack on Pearl Harbor would go ahead on 8 December (12/08), Japan time.",
         "sourceIds": [
-          "yamamoto-02"
+          "yamamoto-02",
+          "yamamoto-12"
         ]
       }
     ],
@@ -568,32 +560,13 @@
     ],
     "quotes": [
       {
-        "text": "Sonuçları ne olursa olsun savaşmam söylenirse, ilk altı ay ya da bir yıl boyunca at koştururum; ama ikinci ya da üçüncü yıl için hiçbir güvenim yok.",
-        "original": "",
-        "date": "1940-09",
-        "context": "Üçlü Pakt'ın imzalanmasından kısa süre sonra Başbakan Konoe Fumimaro'nun, ABD ile bir savaşta donanmanın şansını sorması üzerine verdiği cevap; Konoe bunu savaştan sonra yayımlanan anılarına kaydetti (İngilizce çeviriden aktarılmıştır; çevirilerin ifadeleri farklıdır).",
-        "sourceIds": [
-          "yamamoto-05",
-          "yamamoto-01",
-          "yamamoto-02"
-        ]
-      },
-      {
-        "text": "ABD'ye karşı bir savaşta her şeyden önce yapmamız gereken en önemli şeyin, savaşın daha başında ABD ana filosuna şiddetle saldırıp onu yok etmek olduğuna kesinlikle inanıyorum; öyle ki ABD donanmasının ve halkının morali bir daha toparlanamayacak kadar çöksün.",
-        "original": "",
-        "date": "1941-01-07",
-        "context": "Pearl Harbor saldırısı fikrini ilk kez kâğıda döktüğü, Donanma Bakanı Oikawa Koşiro'ya yazdığı mektup (İngilizce çeviriden aktarılmıştır).",
-        "sourceIds": [
-          "yamamoto-02"
-        ]
-      },
-      {
         "text": "Niitaka Dağı'na tırman 1208.",
         "original": "ニイタカヤマノボレ一二〇八 (Niitakayama nobore 1208)",
         "date": "1941-12-02",
         "context": "Yamamoto'nun Birleşik Filo karargâhından denizdeki uçak gemisi kuvvetine gönderilen şifreli işaret: Pearl Harbor saldırısı Japonya saatiyle 8 Aralık'ta (12/08) yapılacaktı.",
         "sourceIds": [
-          "yamamoto-02"
+          "yamamoto-02",
+          "yamamoto-12"
         ]
       }
     ],

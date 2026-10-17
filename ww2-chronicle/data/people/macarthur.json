@@ -112,20 +112,20 @@
       "title": "Address to a joint meeting of Congress, 19 April 1951 ('Old soldiers never die')",
       "publisher": "Congressional Record, 82nd Congress",
       "year": "1951",
-      "url": "",
-      "note": "Not re-checked online in this session (search budget exhausted).",
-      "checked": false
+      "url": "https://history.iowa.gov/history/education/educator-resources/primary-source-sets/cold-war/old-soldiers-never-die-address-gen",
+      "note": "Closing passage confirmed by an exact-phrase search for its last sentence, which returned this transcript in the State Historical Society of Iowa's primary-source sets; the extract confirms the date, the occasion and the ballad line.",
+      "checked": true
     },
     {
       "id": "macarthur-09",
       "type": "speech",
       "author": "Douglas MacArthur",
       "title": "Remarks at the surrender ceremony aboard USS Missouri, Tokyo Bay, 2 September 1945",
-      "publisher": "",
+      "publisher": "Naval History and Heritage Command (online text)",
       "year": "1945",
-      "url": "",
-      "note": "Opening and closing remarks at the signing. Not re-checked online in this session (search budget exhausted).",
-      "checked": false
+      "url": "https://www.history.navy.mil/research/archives/digital-exhibits-highlights/vj-day/surrender/macarthur-speech.html",
+      "note": "Opening and closing remarks at the signing. Wording checked against search extracts of this Naval History and Heritage Command page and of the Command's H-Gram 053, which give 'It is my earnest hope, and indeed the hope of all mankind, that from this solemn occasion a better world shall emerge…'.",
+      "checked": true
     },
     {
       "id": "macarthur-10",
@@ -203,6 +203,39 @@
       "url": "",
       "note": "The dismissal.",
       "checked": false
+    },
+    {
+      "id": "macarthur-17",
+      "type": "web",
+      "author": "American Experience (PBS)",
+      "title": "The Siege of Bataan",
+      "publisher": "PBS / WGBH",
+      "year": "",
+      "url": "https://www.pbs.org/wgbh/americanexperience/features/macarthur-siege-bataan/",
+      "note": "A search extract of this page shows the message's words 'Thousands of troops and hundreds of planes are being dispatched' and 'The exact time of arrival of reinforcements is unknown', and an exact-phrase search for both quoted sentences returned it. The page gives no exact date; 15 January 1942 is the date in the Army's official history (Morton).",
+      "checked": true
+    },
+    {
+      "id": "macarthur-18",
+      "type": "article",
+      "author": "Smithsonian Magazine",
+      "title": "General MacArthur's Dramatic WWII Comeback Began in Australia. Trace His Journey From the Outback to the Queensland Coast",
+      "publisher": "Smithsonian Magazine",
+      "year": "",
+      "url": "https://www.smithsonianmag.com/history/general-macarthur-australia-wwii-comeback-180984897/",
+      "note": "Exact-phrase searches for both halves of the Terowie statement returned this article; the search extracts confirm the place and date (the railway station at Terowie, South Australia, 20 March 1942) and the closing words 'I came through and I shall return'. The search for the closing sentence also returned the State Library of South Australia's SA Memory page: https://www.samemory.sa.gov.au/site/page.cfm?c=3806",
+      "checked": true
+    },
+    {
+      "id": "macarthur-19",
+      "type": "speech",
+      "author": "Douglas MacArthur",
+      "title": "Radio address upon returning to the Philippines, Leyte, 20 October 1944",
+      "publisher": "Teaching American History (Ashbrook Center, Ashland University)",
+      "year": "1944",
+      "url": "https://teachingamericanhistory.org/document/radio-address-upon-returning-to-the-philippines/",
+      "note": "Wording confirmed in a search extract of this page, where the printed text is headed 'To the People of the Philippines:' and continues 'I have returned. By the grace of Almighty God our forces stand again on Philippine soil – soil consecrated in the blood of our two peoples.'",
+      "checked": true
     }
   ],
   "en": {
@@ -404,6 +437,7 @@
         "date": "1942-01-15",
         "context": "Message read to the troops on Bataan. No relief force was on its way, and none came.",
         "sourceIds": [
+          "macarthur-17",
           "macarthur-05",
           "macarthur-01"
         ]
@@ -414,6 +448,7 @@
         "date": "1942-03-20",
         "context": "Statement to reporters at Terowie railway station, South Australia, three days after he reached Australia.",
         "sourceIds": [
+          "macarthur-18",
           "macarthur-04",
           "macarthur-01"
         ]
@@ -424,12 +459,13 @@
         "date": "1944-10-20",
         "context": "Radio broadcast from the beach on Leyte, a few hours after the first landings.",
         "sourceIds": [
+          "macarthur-19",
           "macarthur-04",
           "macarthur-06"
         ]
       },
       {
-        "text": "It is my earnest hope — indeed the hope of all mankind — that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
+        "text": "It is my earnest hope, and indeed the hope of all mankind, that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
         "original": "",
         "date": "1945-09-02",
         "context": "Opening remarks at the surrender ceremony on the deck of USS Missouri in Tokyo Bay.",
@@ -709,6 +745,7 @@
         "date": "1942-01-15",
         "context": "Bataan'daki birliklere okunan mesaj. Yolda hiçbir yardım kuvveti yoktu ve hiçbiri gelmedi.",
         "sourceIds": [
+          "macarthur-17",
           "macarthur-05",
           "macarthur-01"
         ]
@@ -719,6 +756,7 @@
         "date": "1942-03-20",
         "context": "Avustralya'ya ulaşmasından üç gün sonra, Güney Avustralya'daki Terowie tren istasyonunda gazetecilere yaptığı açıklama.",
         "sourceIds": [
+          "macarthur-18",
           "macarthur-04",
           "macarthur-01"
         ]
@@ -729,13 +767,14 @@
         "date": "1944-10-20",
         "context": "İlk çıkarmalardan birkaç saat sonra Leyte'deki sahilden yaptığı radyo konuşması.",
         "sourceIds": [
+          "macarthur-19",
           "macarthur-04",
           "macarthur-06"
         ]
       },
       {
         "text": "İçten umudum, hatta bütün insanlığın umudu, bu ciddi törenden, geçmişin kanından ve kıyımından daha iyi bir dünyanın doğmasıdır.",
-        "original": "It is my earnest hope — indeed the hope of all mankind — that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
+        "original": "It is my earnest hope, and indeed the hope of all mankind, that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
         "date": "1945-09-02",
         "context": "Tokyo Körfezi'nde USS Missouri'nin güvertesindeki teslim töreninin açılış konuşması.",
         "sourceIds": [

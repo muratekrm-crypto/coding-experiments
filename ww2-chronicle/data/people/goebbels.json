@@ -184,6 +184,17 @@
       "url": "https://www.wissen.de/lexikon/goebbels-joseph",
       "note": "Gives the German wording of the 30 April 1928 passage ('Wir kommen als Feinde…'); it places the article in the Völkischer Beobachter, whereas the Calvin edition places it in Der Angriff.",
       "checked": true
+    },
+    {
+      "id": "goebbels-16",
+      "type": "book",
+      "author": "Serge Klarsfeld (ed.)",
+      "title": "The Holocaust and the Neo-Nazi Mythomania",
+      "publisher": "Beate Klarsfeld Foundation; online edition by the Holocaust History Project, archived at phdn.org",
+      "year": "1978",
+      "url": "https://phdn.org/archives/holocaust-history.org/klarsfeld/mythomania/T068.shtml",
+      "note": "Document page reproducing Goebbels's diary entry of 27 March 1942 in Lochner's translation. Exact-phrase searches for ‘Beginning with Lublin, the Jews in the General Government are now being evacuated eastward’ and ‘The procedure is a pretty barbaric one and not to be described here more definitely’ matched this page, and a search extract of it confirms the date (‘On March 27, 1942, Goebbels wrote in his personal diary’). The German original could not be confirmed online.",
+      "checked": true
     }
   ],
   "en": {
@@ -390,7 +401,8 @@
         "context": "Diary entry on the deportations from the Lublin district to the Bełżec extermination camp, where the deportees were murdered on arrival (translation by Louis P. Lochner, 1948).",
         "sourceIds": [
           "goebbels-12",
-          "goebbels-13"
+          "goebbels-13",
+          "goebbels-16"
         ]
       },
       {
@@ -666,7 +678,8 @@
         "context": "Lublin bölgesinden, sürülenlerin varır varmaz öldürüldüğü Bełżec imha kampına yapılan sürgünler üzerine günlüğüne yazdığı not (Louis P. Lochner'in 1948 tarihli İngilizce çevirisinden).",
         "sourceIds": [
           "goebbels-12",
-          "goebbels-13"
+          "goebbels-13",
+          "goebbels-16"
         ]
       },
       {

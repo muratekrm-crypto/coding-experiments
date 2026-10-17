@@ -149,9 +149,9 @@
       "title": "Imperial Rescript declaring war on the United States and the British Empire, 8 December 1941",
       "publisher": "Imperial Japanese Government (official English translation)",
       "year": "1941",
-      "url": "",
-      "note": "Formal declaration of war issued in Tokyo on 8 December 1941, Japan time. Wording not re-checked online in this session.",
-      "checked": false
+      "url": "https://worldjpn.net/documents/texts/docs/19411208.O1E.html",
+      "note": "Formal declaration of war issued in Tokyo on 8 December 1941, Japan time. Wording confirmed by an exact-phrase search; this page of 'The World and Japan' database (University of Tokyo / GRIPS) gives the official English text as printed in the Japan Times & Advertiser.",
+      "checked": true
     },
     {
       "id": "hirohito-13",
@@ -160,9 +160,9 @@
       "title": "Imperial Rescript on the Termination of the War (recorded 14 August, broadcast 15 August 1945)",
       "publisher": "Government of Japan; standard contemporary English translation",
       "year": "1945",
-      "url": "",
-      "note": "Text of the 'Jewel Voice Broadcast'. Wording not re-checked online in this session; matches the site's chapter for August 1945.",
-      "checked": false
+      "url": "https://www.airandspaceforces.com/article/0812keeperfile/",
+      "note": "Text of the 'Jewel Voice Broadcast'. Exact wording confirmed in a search extract of this full-text reprint (Air & Space Forces Magazine, 'Keeper File', August 2012); the same exact-phrase search also returned the Tampa Bay Times archive.",
+      "checked": true
     },
     {
       "id": "hirohito-14",
@@ -171,9 +171,9 @@
       "title": "Imperial Rescript of 1 January 1946 (the 'Declaration of Humanity')",
       "publisher": "Government of Japan; official English translation",
       "year": "1946",
-      "url": "",
-      "note": "New Year rescript rejecting the emperor's divinity. Wording not re-checked online in this session.",
-      "checked": false
+      "url": "https://www.ministrymagazine.org/archive/1946/03/significant-changes-in-japan",
+      "note": "New Year rescript rejecting the emperor's divinity. An exact-phrase search for the key sentence ('They are not predicated on the false conception that the Emperor is divine…') returned this contemporary reprint of the full official English text (Ministry magazine, March 1946) and several academic publications.",
+      "checked": true
     },
     {
       "id": "hirohito-15",
@@ -207,6 +207,17 @@
       "url": "",
       "note": "Recollections dictated to five aides in March–April 1946; first published in 1990. Source of his remarks on the Tanaka affair of 1929.",
       "checked": false
+    },
+    {
+      "id": "hirohito-18",
+      "type": "book",
+      "author": "Hirayama Shūkichi",
+      "title": "Shōwa Tennō 'Yomo no umi' no nazo (昭和天皇「よもの海」の謎)",
+      "publisher": "Shinchōsha (Shinchō sensho)",
+      "year": "2019",
+      "url": "https://www.shinchosha.co.jp/book/603745/",
+      "note": "Study of the Meiji poem Hirohito read aloud at the Imperial Conference of 6 September 1941. An exact-phrase search for the poem's Japanese text (四方の海 みなはらからと思ふ世に など波風のたちさわぐらむ) returned this publisher's page and a paper in the International Christian University repository (https://icu.repo.nii.ac.jp/record/4102/files/46-06homma.pdf); their extracts confirm that the emperor read the poem to steer away from war and that Emperor Meiji wrote it in 1904. The English rendering in this profile was checked against the Japanese.",
+      "checked": true
     }
   ],
   "en": {
@@ -402,6 +413,7 @@
         "date": "1941-09-06",
         "context": "Imperial Conference in Tokyo, which agreed to prepare for war if diplomacy failed. Breaking the custom that the emperor stayed silent, Hirohito read aloud this short poem by his grandfather Emperor Meiji (it begins 'Yomo no umi', 'the seas on every side'). Translation; English versions vary.",
         "sourceIds": [
+          "hirohito-18",
           "hirohito-06",
           "hirohito-01"
         ]
@@ -688,6 +700,7 @@
         "date": "1941-09-06",
         "context": "Diplomasi başarısız olursa savaşa hazırlanmayı kararlaştıran, Tokyo'daki İmparatorluk Konferansı. İmparatorun sessiz kalması geleneğini bozan Hirohito, dedesi İmparator Meiji'nin bu kısa şiirini yüksek sesle okudu (şiir “Yomo no umi”, yani “dört bir yandaki denizler” diye başlar). Çeviri; farklı çevirileri vardır.",
         "sourceIds": [
+          "hirohito-18",
           "hirohito-06",
           "hirohito-01"
         ]

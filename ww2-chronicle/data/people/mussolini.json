@@ -219,6 +219,28 @@
       "url": "",
       "note": "Critique of the 'consent' thesis; the limits of popular support for the regime.",
       "checked": false
+    },
+    {
+      "id": "mussolini-19",
+      "type": "article",
+      "author": "",
+      "title": "It is a Fascist Empire. Some points of discussion on the nature of the Italy’s colonialism during the Fascist period",
+      "publisher": "Estudos do Século XX (University of Coimbra)",
+      "year": "",
+      "url": "https://impactum-journals.uc.pt/estudossecxx/article/view/15449",
+      "note": "Academic article: ‘On May 9, 1936, in one of his most celebrated speeches delivered from the balcony of Rome's Palazzo Venezia, Mussolini announced to Italy and the world that the nation “finally had its empire”’, a few days after Italian troops entered Addis Ababa. Date, place and wording confirmed in a search extract of this page; the Italian ‘L'Italia ha finalmente il suo impero’ is the standard text of the speech but was not shown in an extract.",
+      "checked": true
+    },
+    {
+      "id": "mussolini-20",
+      "type": "article",
+      "author": "Il Post",
+      "title": "Article on Italy's entry into the Second World War, 10 June 2020",
+      "publisher": "Il Post",
+      "year": "2020",
+      "url": "https://www.ilpost.it/2020/06/10/entrata-seconda-guerra-mondiale-italia/",
+      "note": "Article published on the 80th anniversary, reproducing the opening lines of the speech that Mussolini gave from his balcony at about 6 p.m. on 10 June 1940, after receiving the British and French ambassadors; the wording ‘Un'ora segnata dal destino batte nel cielo della nostra patria. L'ora delle decisioni irrevocabili.’ confirmed by an exact-phrase search matching this page.",
+      "checked": true
     }
   ],
   "en": {
@@ -433,7 +455,8 @@
         "context": "Speech from the balcony of the Palazzo Venezia in Rome proclaiming the annexation of Ethiopia, four days after Italian troops entered Addis Ababa (translation).",
         "sourceIds": [
           "mussolini-12",
-          "mussolini-02"
+          "mussolini-02",
+          "mussolini-19"
         ]
       },
       {
@@ -443,7 +466,8 @@
         "context": "Announcing Italy's declaration of war on Britain and France to the crowd below the balcony of the Palazzo Venezia; the speech was broadcast across Italy (translation).",
         "sourceIds": [
           "mussolini-13",
-          "mussolini-01"
+          "mussolini-01",
+          "mussolini-20"
         ]
       },
       {
@@ -730,7 +754,8 @@
         "context": "İtalyan birliklerinin Addis Ababa'ya girişinden dört gün sonra, Roma'daki Venedik Sarayı'nın balkonundan Etiyopya'nın ilhakını ilan ettiği konuşma (çeviri).",
         "sourceIds": [
           "mussolini-12",
-          "mussolini-02"
+          "mussolini-02",
+          "mussolini-19"
         ]
       },
       {
@@ -740,7 +765,8 @@
         "context": "Venedik Sarayı'nın balkonundan aşağıdaki kalabalığa İtalya'nın İngiltere ve Fransa'ya savaş ilan ettiğini duyururken; konuşma bütün İtalya'da radyodan yayımlandı (çeviri).",
         "sourceIds": [
           "mussolini-13",
-          "mussolini-01"
+          "mussolini-01",
+          "mussolini-20"
         ]
       },
       {

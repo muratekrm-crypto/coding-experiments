@@ -1,0 +1,71 @@
+{
+  "checked": "All 17 quotations in the profiles of Eisenhower, MacArthur, Hirohito and Tojo whose sources were all unchecked, each searched online for its exact wording, date and occasion (data/people/eisenhower.json, macarthur.json, hirohito.json, tojo.json). Indices in the Tojo entries refer to the file before the removals.",
+  "corrections": [
+    {
+      "chapter": "p-macarthur",
+      "file": "data/people/macarthur.json",
+      "field": "en.quotes[3].text",
+      "before": "It is my earnest hope — indeed the hope of all mankind — that",
+      "after": "It is my earnest hope, and indeed the hope of all mankind, that",
+      "reason": "The Naval History and Heritage Command's text of the Missouri remarks reads 'It is my earnest hope, and indeed the hope of all mankind, that…'; the version with dashes had dropped the word 'and'.",
+      "reason_tr": "Deniz Tarihi ve Mirası Komutanlığı'nın (NHHC) yayımladığı Missouri konuşması metninde cümle 'It is my earnest hope, and indeed the hope of all mankind, that…' biçimindedir; tirelerle verilen alıntıda 'and' sözcüğü atlanmıştı."
+    },
+    {
+      "chapter": "p-macarthur",
+      "file": "data/people/macarthur.json",
+      "field": "tr.quotes[3].original",
+      "before": "It is my earnest hope — indeed the hope of all mankind — that",
+      "after": "It is my earnest hope, and indeed the hope of all mankind, that",
+      "reason": "The English original shown on the Turkish page now matches the corrected wording of the Missouri remarks; the Turkish translation ('hatta') already fits it.",
+      "reason_tr": "Türkçe sayfada gösterilen İngilizce özgün metin, Missouri konuşmasının düzeltilmiş ifadesine uyduruldu; Türkçe çeviri ('hatta') bu ifadeye zaten uygun."
+    },
+    {
+      "chapter": "p-tojo",
+      "file": "data/people/tojo.json",
+      "field": "en.quotes[1]",
+      "before": "As to the other question, the responsibility for defeat, I feel that it is mine as the Premier. The responsibility in that sense I am not only willing but sincerely desire to accept fully.",
+      "after": "(removed)",
+      "reason": "This wording could not be confirmed online, and TIME's 1948 report of the same affidavit gives a different translation ('the responsibility of defeat devolves on myself as Premier'), so the quotation is removed; the narrative already says he accepted responsibility for the defeat as prime minister.",
+      "reason_tr": "Bu ifade internette doğrulanamadı; TIME dergisinin 1948'deki haberi aynı yazılı ifadeden farklı bir çeviri aktarıyor ('the responsibility of defeat devolves on myself as Premier'). Bu yüzden alıntı çıkarıldı; anlatı, Tojo'nun yenilginin sorumluluğunu başbakan olarak üstlendiğini zaten belirtiyor."
+    },
+    {
+      "chapter": "p-tojo",
+      "file": "data/people/tojo.json",
+      "field": "tr.quotes[1]",
+      "before": "Diğer soruya, yani yenilginin sorumluluğuna gelince, bu sorumluluğun başbakan olarak bana ait olduğunu düşünüyorum. Bu anlamdaki sorumluluğu tümüyle üstlenmeye yalnızca hazır değilim, bunu içtenlikle istiyorum.",
+      "after": "(removed)",
+      "reason": "Removed together with its English twin: the wording could not be confirmed and TIME's 1948 report gives a different translation.",
+      "reason_tr": "İngilizce karşılığıyla birlikte çıkarıldı: ifade doğrulanamadı ve TIME dergisinin 1948'deki haberi farklı bir çeviri veriyor."
+    },
+    {
+      "chapter": "p-tojo",
+      "file": "data/people/tojo.json",
+      "field": "en.quotes[2]",
+      "before": "There is no Japanese subject who would go against the will of His Majesty; more particularly, among high officials of the Japanese government.",
+      "after": "(removed)",
+      "reason": "Two searches found no reliable page showing this wording (Dower's account confirms only the date and the substance), so the quotation is removed; the narrative already reports the answer of 31 December 1947 as a paraphrase.",
+      "reason_tr": "İki aramada bu ifadeyi gösteren güvenilir bir sayfa bulunamadı (Dower'ın anlatımı yalnızca tarihi ve içeriği doğruluyor). Bu yüzden alıntı çıkarıldı; anlatı, 31 Aralık 1947'deki yanıtı zaten kendi sözcükleriyle aktarıyor."
+    },
+    {
+      "chapter": "p-tojo",
+      "file": "data/people/tojo.json",
+      "field": "tr.quotes[2]",
+      "before": "İmparator Hazretleri'nin iradesine karşı gelecek hiçbir Japon tebaası yoktur; hele Japon hükümetinin üst düzey yetkilileri arasında hiç yoktur.",
+      "after": "(removed)",
+      "reason": "Removed together with its English twin: no reliable page showing the wording was found.",
+      "reason_tr": "İngilizce karşılığıyla birlikte çıkarıldı: bu ifadeyi gösteren güvenilir bir sayfa bulunamadı."
+    }
+  ],
+  "notes": [
+    "Tojo now has a single quotation (the Senjinkun line). The 31 December 1947 answer is probably genuine: it is printed in Bix and Dower, and Dower's account of that day was seen, but only in a reader's excerpt. It could be restored if someone checks the wording against the IMTFE transcript (University of Virginia IMTFE collection) or the books themselves.",
+    "Tojo affidavit: English versions conflict (the profile's wording against TIME's 'the responsibility of defeat devolves on myself as Premier'). If the quotation is wanted back, take the wording from the IMTFE transcript. The profile's date of 26 December 1947 was the day the affidavit was presented; its closing words may have been read a few days later.",
+    "Hirohito, 1946 rescript: the exact-phrase match covered the key sentence ('They are not predicated on the false conception that the Emperor is divine…'); the first two quoted sentences were not shown in any extract, though they belong to the same standard official translation. The confirming page is a contemporary reprint in Ministry, a magazine for clergy (March 1946), not an archive.",
+    "MacArthur, Terowie statement: the extracts paraphrased the first half, so its exact wording rests on exact-phrase matches (Smithsonian Magazine; State Library of South Australia) rather than a visible extract. MacArthur's own Reminiscences (macarthur-04, still cited for this quotation) place the statement at Batchelor Field near Darwin; contemporary reports put it at Terowie on 20 March 1942, as the profile does.",
+    "MacArthur, 'Help is on the way': the PBS extract showed the second sentence word for word; the first rests on an exact-phrase match. The date of 15 January 1942 comes from the Army's official history (Morton) and a History News Network article, not from the PBS page.",
+    "MacArthur, Leyte: the printed text on Teaching American History is headed 'To the People of the Philippines:' and begins 'I have returned.' The profile's 'People of the Philippines, I have returned.' is the usual form of the spoken opening, so it was left as written.",
+    "MacArthur, USS Missouri: the quotation ends at 'of the past', but the sentence continues ('— a world founded upon faith and understanding…'). That is acceptable, though an ellipsis could mark the cut.",
+    "Hirohito's Meiji poem and Tojo's Senjinkun line are the writers' own English translations. Both were checked against the confirmed Japanese and are faithful. The originals could be added to 'original': 四方の海 みなはらからと思ふ世に など波風のたちさわぐらむ (Emperor Meiji, 1904) and 生きて虜囚の辱を受けず、死して罪禍の汚名を残すこと勿れ (spellings vary slightly between sources, e.g. 辱め, 罪過).",
+    "New source hirohito-18 (Hirayama Shūkichi's study of the poem): the publication year 2019 was not shown in the search extract.",
+    "Four sources that were not themselves checked still carry the writers' internal remark 'Not re-checked online in this session' in their notes, which the build publishes in the bibliography: eisenhower-11, macarthur-04, tojo-07, tojo-08."
+  ]
+}
