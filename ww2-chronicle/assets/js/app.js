@@ -392,8 +392,12 @@
             <h3>${esc(t('asideTitle'))}</h3>
             <p>${L === 'tr'
               ? `${st.months} aylık bölüm, bir giriş ve bir sonsöz; toplam ${fmt(st.words_tr)} kelime Türkçe, ${fmt(st.words_en)} kelime İngilizce metin. ${st.films} film, yaklaşık ${st.film_minutes} dakika; ${st.film_lines} altyazı satırının ${st.film_quotes} tanesi belgelenmiş sözlerdir.`
-              : `${st.months} monthly chapters plus a prologue and an epilogue: ${fmt(st.words_en)} words in English and ${fmt(st.words_tr)} in Turkish. ${st.films} films, about ${st.film_minutes} minutes in all; ${st.film_quotes} of their ${st.film_lines} subtitle lines are documented words.`}</p>
-            <p><a href="#turkey">${esc(t('navTurkey'))} →</a><br><a href="#sources">${esc(t('navSources'))} →</a></p>
+              : `${st.months} monthly chapters plus a prologue and an epilogue: ${fmt(st.words_en)} words in English and ${fmt(st.words_tr)} in Turkish. ${st.films} films, about ${st.film_minutes} minutes in all; ${st.film_quotes} of their ${st.film_lines} subtitle lines are documented words.`}${st.people
+              ? (L === 'tr'
+                ? ` Ayrıca ${st.people} şahsiyet profili: ${fmt(st.people_words_tr)} kelime Türkçe, ${fmt(st.people_words_en)} kelime İngilizce.`
+                : ` And ${st.people} character profiles: ${fmt(st.people_words_en)} words in English and ${fmt(st.people_words_tr)} in Turkish.`)
+              : ''}</p>
+            <p><a href="#people">${esc(t('navPeople'))} →</a><br><a href="#turkey">${esc(t('navTurkey'))} →</a><br><a href="#sources">${esc(t('navSources'))} →</a></p>
           </aside>
         </section>
         <section class="pteaser" id="home-people" aria-labelledby="pt-h"></section>
