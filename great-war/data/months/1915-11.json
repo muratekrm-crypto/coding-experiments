@@ -1039,7 +1039,7 @@
       },
       {
         "id": "s5b",
-        "setting": "London, a lamp-lit study on the night of 11 November 1915: Churchill writes his letter of resignation to the Prime Minister",
+        "setting": "London, 11 November 1915: in a lamp-lit study Churchill writes his letter of resignation to the Prime Minister",
         "place": {
           "en": "London",
           "tr": "Londra"
@@ -1072,15 +1072,15 @@
       },
       {
         "id": "s5c",
-        "setting": "A flooded British front-line trench near Neuve Chapelle, French Flanders, on a rainy night in late November 1915, held by the 2nd Battalion, Grenadier Guards",
+        "setting": "A flooded British front-line trench near Neuve Chapelle, French Flanders, on a rainy evening in late November 1915, held by the 2nd Battalion, Grenadier Guards",
         "place": {
           "en": "Near Neuve Chapelle, French Flanders",
           "tr": "Neuve Chapelle yakınları, Fransız Flandrası"
         },
         "date": "1915-11-23",
-        "time": "night",
+        "time": "dusk",
         "weather": "rain",
-        "visual": "Rain hisses on sandbagged breastworks; brown water stands over the duckboards. A flare climbs over no man's land and hangs there, throwing hard white light along the trench. Guardsmen in greatcoats stand on the fire step. Major Churchill, in a khaki greatcoat and peaked cap, wades along the duckboards, stops beside a sentry and looks out into the dark. Close-up: his round face, wet and lit by the falling flare.",
+        "visual": "Rain falls on sandbagged breastworks in the last grey light; brown water stands over the duckboards. Guardsmen in greatcoats stand on the fire step, dark against the sky. Major Churchill, in a khaki greatcoat and peaked cap, wades along the duckboards towards the camera, then stops and looks out over the parapet towards the enemy line. Low-angle medium close-up: his round face, wet, lit by the cold evening light.",
         "cast": [
           {
             "id": "churchill",

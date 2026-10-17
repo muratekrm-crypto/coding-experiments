@@ -548,7 +548,8 @@
      "face": 0,
      "speed": 0,
      "smoke": "light",
-     "ensign": false
+     "ensign": "none",
+     "jack": "none"
     },
     {
      "type": "ship",
@@ -661,7 +662,7 @@
        13,
        -10
       ],
-      "fov": 38
+      "fov": 36
      },
      {
       "t": 3.3,
@@ -675,7 +676,7 @@
        13,
        -12
       ],
-      "fov": 38
+      "fov": 36
      }
     ]
    },

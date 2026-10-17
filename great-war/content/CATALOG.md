@@ -667,7 +667,8 @@ simple period flags drawn on canvas
 A sheet of paper with text on a surface; optional reveal animation (typing / writing).
 A sheet of paper lying on a surface (or upright), with its text drawn on it.
 Options: doc: { letterhead, title, body ("\n" for new paragraphs), signature, seal (true: wax seal),
-  font: "type" (typewriter) | default (engraved serif), tint: [r, g, b] paper colour, ink: "#hex", seed }
+  font: "type" (typewriter) | default (engraved serif), tint: [r, g, b] paper colour (0–255 each,
+  e.g. [226, 216, 190]), ink: "#hex", seed }
   — plain strings, not {en, tr}: write the text in the document's original language (or English)
   and give the translation as a caption subtitle. at [x, z] | [x, y, z], y (default 0.79 = desk top),
   face (deg), w (sheet width, 0.21 m), upright (true: stands in its XY plane, e.g. held or pinned),
@@ -1282,7 +1283,10 @@ Explosion at time t0: flash + fireball + debris + smoke column, with light, expo
 
 ### fx `fire` — fx.js
 
-(no option notes)
+```
+fire: size (1 = a campfire or brazier, 4 = a burning cart, 10+ = a burning building) scales the
+flames, their spread and rise, and the light; explicit size0/size1/spread/power still win
+```
 
 ### fx `flare` — fx.js
 
@@ -1305,7 +1309,10 @@ Low fog banks: stacked translucent noise planes
 
 ### fx `funnel` — fx.js
 
-(no option notes)
+```
+fire: size (1 = a campfire or brazier, 4 = a burning cart, 10+ = a burning building) scales the
+flames, their spread and rise, and the light; explicit size0/size1/spread/power still win
+```
 
 ### fx `gas` — fx.js
 

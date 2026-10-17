@@ -809,6 +809,9 @@ export function buildShip(o = {}) {
     // flags
     const flags = [];
     if (lod < 2) for (const fl of L.meta.flags) {
+      // ensign: false / jack: false (or "none") fly no flag: a ship not yet commissioned
+      const own = fl.kind === "ensign" ? o.ensign : o.jack;
+      if (own === false || own === "none") continue;
       const kindF = fl.kind === "ensign" ? (o.ensign || pal.ensign) : (o.jack || pal.jack || pal.ensign);
       if (!kindF) continue;
       const w = (fl.kind === "ensign" ? 0.028 : 0.018) * Math.max(form.L, 30) + 0.4;

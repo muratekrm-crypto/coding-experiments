@@ -899,7 +899,7 @@
       },
       {
         "id": "s1b",
-        "setting": "London, the Admiralty: the First Lord's room at night in mid-March 1915, a chart of the Dardanelles spread on a table",
+        "setting": "London, the Admiralty: the First Lord's room in mid-March 1915, a chart of the Dardanelles spread on a table",
         "place": {
           "en": "London, the Admiralty",
           "tr": "Londra, Amirallik"
@@ -907,7 +907,7 @@
         "date": "1915-03-13",
         "time": "night",
         "weather": "fog",
-        "visual": "Fog presses against tall windows; inside, a single green-shaded lamp. Churchill, First Lord of the Admiralty, round-faced, a cigar between his fingers, leans over a chart of the Dardanelles spread on a table and stabs a finger at the Narrows. Insert: a telegram form lies under the lamp beside the chart, its typed words legible, while cigar smoke curls through the light.",
+        "visual": "Fog presses against tall windows; inside, a single green-shaded lamp. Churchill, First Lord of the Admiralty, round-faced, a cigar between his fingers, leans over a chart of the Dardanelles spread on a table, then straightens, cigar raised to his lips, a large wall map of the Straits glowing behind him. Insert: a telegram form lies under the lamp beside the chart, its typed words legible, while cigar smoke curls through the light.",
         "cast": [
           {
             "id": "churchill",
